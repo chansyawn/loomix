@@ -52,9 +52,9 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
     {
       id: "gelian",
       prices: [
-        { priceLabel: "290 碎钱", currencyImage: "coin.webp", note: null },
-        { priceLabel: "360 碎钱", currencyImage: "coin.webp", note: "任务/限时货架" },
+        { amountLabel: "290", priceLabel: "290 碎钱", currencyImage: "coin.webp", note: null },
         { priceLabel: "290 碎钱", currencyImage: "other-coin.webp", note: null },
+        { priceLabel: "360 碎钱", currencyImage: "coin.webp", note: "任务/限时货架" },
       ],
     },
     {
@@ -64,7 +64,7 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
     },
   ]);
   expect(purchasePriceSummary(quotes)).toBe(
-    "格连 290 碎钱 / 格连 360 碎钱 / 格连 290 碎钱 / 友邻衣橱 290 碎钱",
+    "格连 290 碎钱 / 格连 290 碎钱 / 格连 360 碎钱 / 友邻衣橱 290 碎钱",
   );
 });
 
@@ -107,7 +107,7 @@ test.each([false, true])("同价只显示一次短注，有未注来源时省略
   expect(purchasePriceSummary(quotes.get(1))).toBe("150 碎钱");
 });
 
-test("次数价按明确的购买次数展示，保留重复金额、零价和档位缺口", () => {
+test("次数价仅合并连续的同价次数，保留零价和档位缺口", () => {
   const { catalog, gameplayTags } = catalogFixture();
   addFixtureRecords(
     catalog,
@@ -152,7 +152,7 @@ test("次数价按明确的购买次数展示，保留重复金额、零价和�
         kind: "dailyPurchaseCount",
         entries: [
           { purchasedToday: 0, amount: 100 },
-          { purchasedToday: 2, amount: 200 },
+          { purchasedToday: 2, amount: 100 },
         ],
       },
     },
@@ -160,9 +160,13 @@ test("次数价按明确的购买次数展示，保留重复金额、零价和�
     { ...ticket, id: "starryMarket:3", price: { kind: "fixed", amount: 0 } },
   );
   const quotes = indexPurchaseQuotes(catalog, createImageResolver(imageIndexFixture(catalog)));
+  expect(quotes.get(1)?.[0].prices.map((quote) => quote.amountLabel)).toEqual([
+    "当日第 1 次 100，第 2–3 次 200",
+    "当日第 1 次 100，第 3 次 100",
+  ]);
   expect(quotes.get(1)?.[0].prices.map((quote) => quote.priceLabel)).toEqual([
-    "当日第 1 次 100 足迹，当日第 2 次 200 足迹，当日第 3 次 200 足迹",
-    "当日第 1 次 100 足迹，当日第 3 次 200 足迹",
+    "当日第 1 次 100 足迹，第 2–3 次 200 足迹",
+    "当日第 1 次 100 足迹，第 3 次 100 足迹",
   ]);
   expect(quotes.get(2)?.[0].prices.map((quote) => quote.priceLabel)).toEqual([
     "当日第 1 次 0 街乐果冻",
