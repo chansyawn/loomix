@@ -1,4 +1,5 @@
 import { InspoCardFace } from "@/features/omnidex/inspo-card-face";
+import { RecipeLayout } from "@/features/omnidex/recipe-layout";
 import { catalogEntryLocation, relatedItemLocation } from "@/features/omnidex/entry-location";
 import { GameplayRelationItem } from "@/features/omnidex/gameplay-relation-item";
 import { gameplayAnchor } from "@/features/omnidex/gameplay-anchors";
@@ -13,19 +14,10 @@ export function FurnitureRecipes({
   productName: string;
 }) {
   return (
-    <ul className="@container/recipes flex min-w-0 flex-col gap-4">
+    <ul className="flex min-w-0 flex-col gap-4">
       {recipes.map((recipe) => (
-        <li
-          key={recipe.id}
-          id={gameplayAnchor("recipe", recipe.id)}
-          className="grid grid-cols-1 items-start gap-3 @min-[26rem]/recipes:grid-cols-[7.5rem_minmax(0,1fr)] @min-[26rem]/recipes:gap-4"
-        >
-          <InspoCardFace
-            {...recipe.face}
-            productName={productName}
-            className="mx-auto max-w-30 @min-[26rem]/recipes:mx-0 @min-[26rem]/recipes:max-w-none"
-          />
-          <div className="flex min-w-0 flex-col gap-3">
+        <li key={recipe.id} id={gameplayAnchor("recipe", recipe.id)}>
+          <RecipeLayout face={<InspoCardFace {...recipe.face} productName={productName} />}>
             <h3 className="text-sm font-medium">{recipe.name}</h3>
             {recipe.inspoBoxName && <p className="text-sm">所属创想卡集 · {recipe.inspoBoxName}</p>}
             {recipe.inspoBoxHint && (
@@ -77,7 +69,7 @@ export function FurnitureRecipes({
                 ))}
               </ul>
             )}
-          </div>
+          </RecipeLayout>
         </li>
       ))}
     </ul>

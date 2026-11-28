@@ -1,5 +1,9 @@
-import { CatalogItemCard } from "../omnidex/catalog-item-card";
-import { catalogEntryLocation, relatedItemLocation } from "../omnidex/entry-location";
+import { Link } from "@tanstack/react-router";
+import { useOmnidexOrigin } from "../omnidex/navigation";
+import { RecipeLayout } from "../omnidex/recipe-layout";
+import { RecordImage } from "../omnidex/record-image";
+import { RecipeItemImage } from "./recipe-item-image";
+import { catalogEntryLocation, dishRecipeLocation } from "../omnidex/entry-location";
 import { gameplayAnchor, useGameplayAccordion } from "../omnidex/gameplay-anchors";
 import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
 import {
@@ -105,22 +109,35 @@ function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
 
 export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "item" }> }) {
   const { record, ingredientTagSource, ingredientItemsById } = detail;
+  const origin = useOmnidexOrigin();
   const slots = buildDishRecipeSlots(record.slots, ingredientTagSource.byId, ingredientItemsById);
+  if (!record.recipeItems.length) return <DishRecipeSlots slots={slots} />;
+
+  const link = { ...dishRecipeLocation(record.id), state: { omnidexOrigin: origin } };
   return (
-    <div className="grid gap-4">
-      {record.recipeItems.length > 0 && (
-        <ul
-          aria-label="菜谱物品"
-          className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-3"
-        >
-          {record.recipeItems.map((item) => (
-            <li key={item.id} className="min-w-0">
-              <CatalogItemCard item={item} itemId={item.id} link={relatedItemLocation(item)} />
-            </li>
-          ))}
-        </ul>
-      )}
+    <RecipeLayout
+      face={record.recipeItems.map((item) => (
+        <Link key={item.id} {...link} aria-label={item.name} tabIndex={-1} className="grid">
+          {item.cardBackground ? (
+            <RecipeItemImage
+              background={item.cardBackground}
+              image={item.image}
+              className="aspect-212/254 w-full"
+            />
+          ) : (
+            <RecordImage image={item.image} name={item.name} inset="sm" fallback="icon" />
+          )}
+        </Link>
+      ))}
+    >
+      {record.recipeItems.map((item) => (
+        <h3 key={item.id} className="text-sm font-medium">
+          <Link {...link} className="wrap-anywhere hover:underline">
+            {item.name}
+          </Link>
+        </h3>
+      ))}
       <DishRecipeSlots slots={slots} />
-    </div>
+    </RecipeLayout>
   );
 }

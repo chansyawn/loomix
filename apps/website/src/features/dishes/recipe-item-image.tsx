@@ -15,13 +15,9 @@ export function RecipeItemImage({
       aria-hidden="true"
       className={cn("relative inline-grid shrink-0 place-items-center", className)}
     >
-      <img
-        src={resourceUrl(background)}
-        alt=""
-        className="absolute h-[88%] w-auto rotate-15 object-contain"
-      />
+      <img src={resourceUrl(background)} alt="" className="absolute size-full object-contain" />
       {image && (
-        <img src={resourceUrl(image)} alt="" className="relative size-2/3 object-contain" />
+        <img src={resourceUrl(image)} alt="" className="relative size-[86%] object-contain" />
       )}
     </span>
   );

@@ -50,12 +50,15 @@ export function catalogEntryLocation(entry: { id: number }) {
   };
 }
 
+export function dishRecipeLocation(dishId: number) {
+  return { ...catalogEntryLocation({ id: dishId }), hash: dishRecipeAnchor };
+}
+
 export function relatedItemLocation(item: {
   id: number;
   browsable?: boolean;
   cookingProductId?: number;
 }) {
-  if (item.cookingProductId !== undefined)
-    return { ...catalogEntryLocation({ id: item.cookingProductId }), hash: dishRecipeAnchor };
+  if (item.cookingProductId !== undefined) return dishRecipeLocation(item.cookingProductId);
   return item.browsable === false ? undefined : catalogEntryLocation(item);
 }
