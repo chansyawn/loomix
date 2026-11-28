@@ -1,6 +1,10 @@
 import type { VignetteDetail } from "./view";
 
-export function VignettePlacementRules({ rules }: { rules: VignetteDetail["placementRules"] }) {
+export function VignettePlacementRules({
+  rules,
+}: {
+  rules: VignetteDetail["unassignedItemRules"];
+}) {
   if (!rules.length) return null;
   return (
     <ul id="vignette-rules" aria-label="摆放规则" className="flex flex-wrap gap-2">

@@ -106,7 +106,7 @@ test("物品匹配要求标签相交且包含子标签，承载条件显示为�
     sizeLabel: null,
     examples: [{ item: { id: 2 }, quantity: 1 }],
   });
-  expect(detail?.placementRules).toEqual([]);
+  expect(detail?.unassignedItemRules).toEqual([]);
 });
 
 test("尺寸标签约束摆放家具，详情与反查使用相同条件", () => {
@@ -235,7 +235,7 @@ test("未收录的指定物品用补名生成示例", () => {
   expect(toVignetteDetail(9999, { ...dataset, imageIndex: assets })).toBeNull();
 });
 
-test("物品相邻和靠水规则进入对应行，布景级条件只展示额外规则", () => {
+test("物品相邻和靠水规则进入对应行，保留任务指定地点", () => {
   const dataset = datasetFixture();
   const template = vignette();
   const requirement = template.requirements[0]!;
@@ -250,8 +250,8 @@ test("物品相邻和靠水规则进入对应行，布景级条件只展示额�
   template.placementRules.push(
     { kind: "adjacent", ruleId: 2, text: null, targets: [bench, ruleShrubs] },
     { kind: "near-water", ruleId: 4, text: null, target: ruleShrubs },
-    { kind: "align-water", ruleId: 9, text: null },
   );
+  template.taskPlacementHints.push({ zh: "在指定区域布景", en: "Set up in the designated area" });
   dataset.vignettes.templates.push(template);
   dataset.catalog.items = [
     { ...material(2), name: "长椅" },
@@ -268,7 +268,8 @@ test("物品相邻和靠水规则进入对应行，布景级条件只展示额�
     ["与长椅相邻摆放", "靠近水域"],
     [],
   ]);
-  expect(detail?.placementRules).toEqual([{ id: 9, label: "与水边对齐", targets: [] }]);
+  expect(detail?.unassignedItemRules).toEqual([]);
+  expect(detail?.taskPlacementHints).toEqual(["在指定区域布景"]);
 });
 
 test("成组相邻沿用客户端文案，无法唯一定位的规则保留在表格上方", () => {
@@ -300,5 +301,5 @@ test("成组相邻沿用客户端文案，无法唯一定位的规则保留在�
     [],
     [],
   ]);
-  expect(detail?.placementRules.map(({ id }) => id)).toEqual([8]);
+  expect(detail?.unassignedItemRules.map(({ id }) => id)).toEqual([8]);
 });

@@ -36,10 +36,10 @@ export const vignette = (id = 1002): Vignette => ({
       examples: [],
     },
   ],
-  placementRules: [{ kind: "range", ruleId: 1, text: null }],
+  placementRules: [],
   creatureItemIds: [],
   neighborIds: [],
-  hints: [],
+  taskPlacementHints: [],
 });
 
 const listed = {
