@@ -10,7 +10,7 @@ import type { PlantsData } from "./data";
 import { PlantsCard, PlantSeriesCard, SeedCard } from "./plants-card";
 import { filterGroups, queryPlants } from "./query";
 import { emptyQuery, seedSortOptions, sortOptions, updateViewQuery } from "./search";
-import type { PlantsSearch, ViewQuery } from "./search";
+import type { PlantsSearch, View, ViewQuery } from "./search";
 import { ListEmpty } from "../list-page/states";
 import { plantsTableColumns } from "./table-columns";
 import { title, tabs, listPresentation } from "./list-presentation";
@@ -36,6 +36,7 @@ export function PlantsPage({
   const viewLabel = tabs.find((tab) => tab.value === search.view)!.label;
   const result = queryPlants(data, search.view, query);
   const groups = filterGroups(data, search.view);
+  const count = (view: View) => data[view === "harvestablePlants" ? "stocks" : view].length;
   const resultKey = JSON.stringify([search.view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
     void onSearchChange((previous) => updateViewQuery(previous, patch), replace);
@@ -53,7 +54,7 @@ export function PlantsPage({
   return (
     <ListPage
       title={title}
-      tabs={tabs.map((tab) => ({ ...tab, count: data[tab.value].length }))}
+      tabs={tabs.map((tab) => ({ ...tab, count: count(tab.value) }))}
       view={search.view}
       onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
     >
@@ -101,9 +102,7 @@ export function PlantsPage({
           if ("stockCategory" in row || "category" in row) return <PlantsCard item={row} />;
           return <PlantSeriesCard series={row} />;
         }}
-        empty={
-          <ListEmpty title={viewLabel} onClear={data[search.view].length ? clear : undefined} />
-        }
+        empty={<ListEmpty title={viewLabel} onClear={count(search.view) ? clear : undefined} />}
       />
     </ListPage>
   );

@@ -95,6 +95,7 @@ export function catalogEntryDetail(data: OmnidexCatalog, id: number) {
       };
     case "cropPlant":
     case "flowerPlant":
+    case "growthStage":
       return {
         category: "plants" as const,
         detail: plantsDetail(view.plants, "harvestablePlants", id),

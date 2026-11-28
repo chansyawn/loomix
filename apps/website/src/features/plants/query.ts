@@ -36,7 +36,7 @@ export function filterGroups(data: PlantsData, view: View = "items"): FilterGrou
       {
         key: "categories",
         label: "分类",
-        options: options(data.harvestablePlants.map((stock) => stock.stockCategory)),
+        options: options(data.stocks.map((stock) => stock.stockCategory)),
       },
     ];
   if (view === "seeds") {
@@ -139,7 +139,7 @@ export function queryPlants(data: PlantsData, view: View, query: ViewQuery) {
   const matchesName = createNameMatcher(query.q);
   const memberships = indexMembership(data.series, (group) => group.plantIds);
   if (view === "harvestablePlants") {
-    const rows = data.harvestablePlants.filter(
+    const rows = data.stocks.filter(
       (stock) => matchesName(stock.name) && matches(query.categories, [stock.stockCategory]),
     );
     return { rows: sortRecords(rows, query.sort), total: rows.length, memberships };

@@ -1,11 +1,8 @@
 import { z } from "zod";
 import { IdSchema, NullableTextSchema } from "../common/identity.ts";
-import { ImageRefSchema } from "../assets/index.ts";
 
 const stage = z.strictObject({
   id: IdSchema,
-  name: z.string().min(1),
-  image: ImageRefSchema.nullable(),
   plantId: IdSchema.nullable(),
 });
 const stages = stage.array().min(1);

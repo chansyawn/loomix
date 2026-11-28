@@ -3,6 +3,7 @@ import type { Catalog, PurchaseOffer, PurchasePrice, Shop } from "@loomix/schema
 
 interface PurchaseQuote {
   key: string;
+  amountLabel: string;
   priceLabel: string;
   currencyImage: string | null;
   note: string | null;
@@ -12,11 +13,24 @@ export interface ShopPurchaseQuotes extends Shop {
   prices: PurchaseQuote[];
 }
 
-function formatPrice(price: PurchasePrice, currency: string): string {
-  if (price.kind === "fixed") return `${price.amount} ${currency}`;
-  return price.entries
-    .map(({ purchasedToday, amount }) => `当日第 ${purchasedToday + 1} 次 ${amount} ${currency}`)
-    .join("，");
+function formatPrice(price: PurchasePrice, currency?: string): string {
+  const unit = currency ? ` ${currency}` : "";
+  if (price.kind === "fixed") return `${price.amount}${unit}`;
+  const ranges: { first: number; last: number; amount: number }[] = [];
+  for (const { purchasedToday, amount } of price.entries) {
+    const count = purchasedToday + 1;
+    const previous = ranges.at(-1);
+    if (previous && previous.last + 1 === count && previous.amount === amount) {
+      previous.last = count;
+    } else {
+      ranges.push({ first: count, last: count, amount });
+    }
+  }
+  const labels = ranges.map(({ first, last, amount }) => {
+    const count = first === last ? first : `${first}–${last}`;
+    return `第 ${count} 次 ${amount}${unit}`;
+  });
+  return `当日${labels.join("，")}`;
 }
 
 function priceKey({ currencyItemId, price }: PurchaseOffer): string {
@@ -51,11 +65,15 @@ export function indexPurchaseQuotes(
   )) {
     const groups: ShopPurchaseQuotes[] = [];
     for (const [shopId, shopOffers] of groupOffers(offers, (offer) => offer.shopId)) {
+      shopOffers.sort(
+        (left, right) => Number(left.note !== undefined) - Number(right.note !== undefined),
+      );
       const prices = Array.from(groupOffers(shopOffers, priceKey), ([key, sources]) => {
         const { currencyItemId, price, note } = sources[0];
         const currency = items.get(currencyItemId)!;
         return {
           key,
+          amountLabel: formatPrice(price),
           priceLabel: formatPrice(price, currency.name),
           currencyImage: image(currency.image),
           note: note && sources.every((source) => source.note === note) ? note : null,

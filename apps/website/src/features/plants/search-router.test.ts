@@ -94,7 +94,7 @@ describe("compact plant URLs", () => {
     const initial = plantsSearchSchema.parse({
       view: "harvestablePlants",
       layout: "table",
-      harvestablePlants: { categories: ["花株"], sort: "quality-desc" },
+      harvestablePlants: { categories: ["花株", "生长阶段"], sort: "quality-desc" },
       seeds: { q: "番茄" },
     });
     const href = (search: typeof initial) => router.buildLocation({ to: "/plants", search });
@@ -103,6 +103,7 @@ describe("compact plant URLs", () => {
     );
     expect(seeds.layout).toBe("table");
     expect(seeds.seeds.q).toBe("番茄");
+    expect(seeds.harvestablePlants.categories).toEqual(["花株", "生长阶段"]);
     expect(href({ ...seeds, view: "harvestablePlants" }).href).toBe(href(initial).href);
     expect(href(plantsSearchSchema.parse({ view: "harvestablePlants" })).href).toBe(
       "/plants?view=harvestablePlants",

@@ -136,7 +136,7 @@ test("共享目录为植物、种子和系列保留独立详情及公共字段",
     }),
   });
   const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
-  expect(data.rows).toHaveLength(3);
+  expect(data.rows).toHaveLength(4);
   expect(data.byId.get(10)?.record).toMatchObject({ memberKind: "plant", memberIds: [1] });
   expect(catalogEntryDetail(data, 10)).toMatchObject({
     category: "plants",
@@ -145,6 +145,7 @@ test("共享目录为植物、种子和系列保留独立详情及公共字段",
   for (const [id, kind] of [
     [1, "item"],
     [20, "seed"],
+    [21, "growthStage"],
     [10, "series"],
   ] as const) {
     const row = data.byId.get(id)!;

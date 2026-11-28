@@ -30,42 +30,44 @@ function setup(
     description: null,
     category: "发型",
   };
-  const resources = catalogFixture({
-    clothing: {
-      items: [],
-      outfits: [],
-      neighborOutfit: [],
-      appearances: [
-        { ...appearance, id: 40 },
-        { ...appearance, id: 41, category: "面部" },
-        { ...appearance, id: 42 },
-      ],
+  const resources = catalogFixture(
+    {
+      clothing: {
+        items: [],
+        outfits: [],
+        neighborOutfit: [],
+        appearances: [
+          { ...appearance, id: 40 },
+          { ...appearance, id: 41, category: "面部" },
+          { ...appearance, id: 42 },
+        ],
+      },
+      plants: plantsDataFixture({
+        items: [
+          plantItemFixture({ id: 1, category: "作物" }),
+          ...[2, 3, 4].map((id) => plantItemFixture({ id, category: "花" })),
+        ],
+        seeds: [plantSeedFixture({ id: 20, plantIds: [1] })],
+        series: [
+          plantSeriesFixture({ id: 100, plantIds: [1] }),
+          plantSeriesFixture({
+            id: 110,
+            plantIds: [2, 3, 4, 1],
+            flowerHybridization: [
+              { parentItemIds: [2, 2], productItemId: 3 },
+              { parentItemIds: [1, 2], productItemId: 3 },
+            ],
+          }),
+        ],
+      }),
     },
-    plants: plantsDataFixture({
-      items: [
-        plantItemFixture({ id: 1, category: "作物" }),
-        ...[2, 3, 4].map((id) => plantItemFixture({ id, category: "花" })),
-      ],
-      seeds: [plantSeedFixture({ id: 20, plantIds: [1] })],
-      series: [
-        plantSeriesFixture({ id: 100, plantIds: [1] }),
-        plantSeriesFixture({
-          id: 110,
-          plantIds: [2, 3, 4, 1],
-          flowerHybridization: [
-            { parentItemIds: [2, 2], productItemId: 3 },
-            { parentItemIds: [1, 2], productItemId: 3 },
-          ],
-        }),
-      ],
-    }),
-  });
+    [{ kind: "cropPlant", id: 1001, name: "番茄株", harvestItemId: 1 }],
+  );
   const { catalog, gameplayTags } = resources;
   addFixtureRecords(
     catalog,
     gameplayTags,
     { kind: "clothing", id: 50, name: "眠月睡袍" },
-    { kind: "cropPlant", id: 1001, name: "番茄株", harvestItemId: 1 },
     { kind: "flowerPlant", id: 56000, name: "百合株", harvestItemId: 2 },
     { kind: "neighborOutfit", id: 51, name: "眠月睡袍", playerItemId: 50, neighborId: 1 },
     { kind: "reference", id: 99, name: "发型" },
@@ -174,8 +176,8 @@ test.each([
     {
       name: "络米电视购",
       prices: [
-        { priceLabel: "1500 足迹", note: "任务/限时货架" },
         { priceLabel: "1800 足迹", note: null },
+        { priceLabel: "1500 足迹", note: "任务/限时货架" },
       ],
     },
   ],

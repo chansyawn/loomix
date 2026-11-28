@@ -26,7 +26,7 @@ export function RecordImage({
 }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div
+    <span
       className={cn(
         "relative flex aspect-square items-center justify-center overflow-hidden",
         background === "muted" && "bg-muted",
@@ -47,11 +47,11 @@ export function RecordImage({
           )}
         />
       ) : (
-        <div className="flex flex-col items-center gap-2 text-muted-foreground">
+        <span className="flex flex-col items-center gap-2 text-muted-foreground">
           <ImageOffIcon className={cn(fallback === "icon" ? "size-4" : "size-7", "opacity-40")} />
           {fallback === "label" && <span className="text-xs">暂无图片</span>}
-        </div>
+        </span>
       )}
-    </div>
+    </span>
   );
 }

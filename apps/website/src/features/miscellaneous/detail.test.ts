@@ -6,6 +6,7 @@ import { toOmnidexView } from "../omnidex-view.ts";
 import type { FurnitureItem, MiscellaneousItem } from "../omnidex-view.ts";
 import type { InspoCardView } from "../omnidex/inspo-card.ts";
 import { createOmnidexCatalog } from "../omnidex/catalog";
+import { catalogEntryLocation } from "../omnidex/entry-location";
 import { catalogGameplayUses } from "../omnidex/gameplay-uses-model";
 import { plantItemFixture, plantsDataFixture } from "../plants/fixture";
 import { categoryExpression, recipeFixture, recipeSlot } from "../ingredients/fixture";
@@ -195,15 +196,12 @@ describe("miscellaneous details", () => {
     }
   });
 
-  it("制作用途逐条显示用量，并保留各配方的链接和锚点", () => {
+  it("材料命中多张配方时，制作用途只链接一次对应家具", () => {
     const { catalog, gameplayTags } = relatedCatalog();
     const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
-    expect(catalogGameplayUses(data, 100).crafting[0]?.conditions).toEqual([
-      { hash: "recipe-17", summary: "用量 ×1", linkLabel: "查看制作配方" },
-    ]);
-    expect(catalogGameplayUses(data, item.id).crafting[0]?.conditions).toEqual([
-      { hash: "recipe-12", summary: "用量 ×3", linkLabel: "查看配方 · 创想卡 12" },
-      { hash: "recipe-13", summary: "用量 ×5", linkLabel: "查看配方 · 创想卡 13" },
+    expect(catalogGameplayUses(data, item.id).crafting.map((entry) => entry.destination)).toEqual([
+      catalogEntryLocation({ id: 100 }),
+      catalogEntryLocation({ id: 101 }),
     ]);
   });
 

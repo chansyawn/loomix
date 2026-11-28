@@ -1,4 +1,4 @@
-import { CatalogItemCard } from "../omnidex/catalog-item-card";
+import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
 import { InspoCardFace } from "../omnidex/inspo-card-face";
 import { relatedItemLocation } from "../omnidex/entry-location";
 import type { PlantDrop, PlantDrops } from "./model";
@@ -24,10 +24,10 @@ export function PlantDropsInfo({ drops }: { drops: PlantDrops }) {
               entries.length > 0 && (
                 <div key={title} className="flex flex-col gap-3">
                   <h4 className="text-sm text-muted-foreground">{title}</h4>
-                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-2">
                     {entries.map((entry) => (
                       <li key={`${entry.source}:${entry.itemId}`} className="max-w-full min-w-0">
-                        <PlantDropCard drop={entry} />
+                        <PlantDropItem drop={entry} />
                       </li>
                     ))}
                   </ul>
@@ -40,25 +40,21 @@ export function PlantDropsInfo({ drops }: { drops: PlantDrops }) {
   );
 }
 
-function PlantDropCard({ drop: { item, itemId, inspoCard } }: { drop: PlantDrop }) {
+function PlantDropItem({ drop: { item, itemId, inspoCard } }: { drop: PlantDrop }) {
   const target = inspoCard?.product ?? item;
   return (
-    <CatalogItemCard
-      item={item}
-      itemId={itemId}
-      link={target ? relatedItemLocation(target) : undefined}
+    <GameplayRelationItem
+      name={item?.name ?? `未知物品 #${itemId}`}
+      image={item?.image ?? null}
+      cardBackground={item?.cardBackground}
+      destination={target ? relatedItemLocation(target) : undefined}
       thumbnail={
         inspoCard ? (
-          <div
-            aria-hidden="true"
-            className="flex size-full items-center justify-center bg-muted p-2"
-          >
-            <InspoCardFace
-              {...inspoCard.face}
-              productName={inspoCard.product.name}
-              className="h-full w-auto"
-            />
-          </div>
+          <InspoCardFace
+            {...inspoCard.face}
+            productName={inspoCard.product.name}
+            className="h-full w-auto"
+          />
         ) : undefined
       }
     />

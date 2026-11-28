@@ -103,7 +103,7 @@ export function CatalogEntryPage({
       ...(model.category === "creatures" && model.detail.kind === "item"
         ? relatedVignetteFields(vignettes)
         : []),
-      { kind: "prices", label: "购买报价（每次）", value: quotes ?? [], anchor: "purchase-offers" },
+      { kind: "prices", label: "购买价格", value: quotes ?? [], anchor: "purchase-offers" },
     ],
     encounterFields,
     giftPreferences: giftPreferenceGroup(gifts),

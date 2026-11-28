@@ -55,6 +55,7 @@ export function catalogFixture(
   view: Partial<OmnidexView> & {
     ingredientCategories?: readonly FixtureIngredientCategory[];
   } = {},
+  extraItems: object[] = [],
 ) {
   const catalog: Catalog = {
     items: [],
@@ -72,6 +73,7 @@ export function catalogFixture(
       parentId: category.parentId,
     });
   const add = (...items: object[]) => addFixtureRecords(catalog, gameplayTags, ...items);
+  add(...extraItems);
   const group = (
     record: CatalogEntrySummary,
     memberKind: CollectionMemberKind,
@@ -136,18 +138,22 @@ export function catalogFixture(
       flowerColors: record.flowerColors,
       drops: record.treeDrops,
     });
-  for (const record of view.plants?.seeds ?? [])
+  for (const record of view.plants?.seeds ?? []) {
+    for (const stage of record.growth.stages)
+      if (!catalog.items.some((item) => item.id === stage.id))
+        add({
+          ...catalogBase({ ...stage, description: null, quality: null }),
+          kind: "growthStage",
+        });
     add({
       ...catalogBase(record),
       kind: "seed",
       growth: {
         ...record.growth,
-        stages: record.growth.stages.map((stage) => ({
-          ...stage,
-          image: stage.image ? { assetId: stage.image, variant: "icon" } : null,
-        })),
+        stages: record.growth.stages.map(({ id, plantId }) => ({ id, plantId })),
       },
     });
+  }
   for (const record of view.plants?.series ?? [])
     group(record, "plant", record.plantIds, record.flowerHybridization);
   for (const record of view.dishes?.items ?? []) {

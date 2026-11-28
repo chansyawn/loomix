@@ -45,11 +45,11 @@ describe("plant URL state", () => {
           series: ["95000"],
           harvestCounts: ["3", "-1", "__missing"],
         },
-        harvestablePlants: { categories: ["花株", "花", "花株"], qualities: ["3"] },
+        harvestablePlants: { categories: ["花株", "生长阶段", "花", "花株"], qualities: ["3"] },
       }),
     ).toEqual({
       view: "items",
-      harvestablePlants: { ...emptyQuery(), categories: ["花株"] },
+      harvestablePlants: { ...emptyQuery(), categories: ["花株", "生长阶段"] },
       items: {
         ...emptyQuery(),
         categories: ["作物", "未见分类"],

@@ -13,7 +13,7 @@ import type {
   ItemOf,
   RecipeSlot,
 } from "@loomix/schema/catalog";
-import { readHarvestablePlants } from "./plants/harvestable-plants.ts";
+import { readPlantStages } from "./plants/stage-items.ts";
 import type { CollectionObservations } from "../../schema.ts";
 import type { ContentContext } from "./context.ts";
 import { splitTags } from "./model.ts";
@@ -46,11 +46,8 @@ function furnitureSize(value: string | null): ItemOf<"furniture">["size"] {
   return { width, depth };
 }
 
-function toGrowth(
-  growth: ObservedGrowth,
-  assets: { image: (use: string | null) => ImageUse | null },
-): WithImageUses<Growth> {
-  const stages = growth.stages.map((stage) => ({ ...stage, image: assets.image(stage.image) }));
+function toGrowth(growth: ObservedGrowth): Growth {
+  const stages = growth.stages.map(({ id, plantId }) => ({ id, plantId }));
   if (growth.kind === "staged") return { kind: "staged", stages };
   return {
     kind: "crop",
@@ -158,15 +155,11 @@ export function readCatalog({
   for (const entry of categories.values())
     entry.itemIds = [...new Set(entry.itemIds)].sort((a, b) => a - b);
   const cooking = new Map(observations.cookingRecipes.map((recipe) => [recipe.productId, recipe]));
-  const stocks = readHarvestablePlants(context, observations.growths, images, tagIds);
   const admitted = new Set([
     ...context.scope.ids,
     ...observations.seeds.map((seed) => seed.id),
-    ...stocks.items.map((stock) => stock.id),
     ...neighborOutfits.map((outfit) => outfit.id),
   ]);
-  items.push(...stocks.items);
-  proofs.push(...stocks.proofs);
   const display = (id: number, field: number, name: string): string[] | null => {
     const values = splitTags(tables.string(context.ui.get(id), field)).map((key) =>
       context.vocabulary.renderDisplay(key),
@@ -309,7 +302,7 @@ export function readCatalog({
       quality: seed.quality,
       image: assets.image(seed.image),
       tagIds: tagIds(seed.id),
-      growth: toGrowth(growth, assets),
+      growth: toGrowth(growth),
     });
   }
   const outfits = readOutfits(context, neighborOutfits, outfitSourcesById, neighborImage);
@@ -327,6 +320,12 @@ export function readCatalog({
     items.push(card);
   }
   proofs.push(...cardProofs, ...cookingItems.proofs);
+  const existing = new Map<number, string>(items.map((item) => [item.id, item.kind]));
+  for (const group of collections) existing.set(group.id, "collection");
+  const stages = readPlantStages(context, observations.growths, existing, images, tagIds);
+  for (const stage of stages.items) admitted.add(stage.id);
+  items.push(...stages.items);
+  proofs.push(...stages.proofs);
   const formal = new Set([...items, ...collections].map((entry) => entry.id));
   if (formal.size !== items.length + collections.length)
     throw new Error("Catalog classification conflict");
@@ -361,7 +360,7 @@ export function readCatalog({
     catalog: { items, collections, inspoBoxes: sets, ...purchases } satisfies CatalogObservation,
     proofs,
     crafting: crafting.audit,
-    harvestableExclusions: stocks.exclusions,
+    harvestableExclusions: stages.exclusions,
     cookingItemExclusions: cookingItems.exclusions,
   };
 }
