@@ -1,4 +1,9 @@
-import { catalogEntryLocation } from "../omnidex/entry-location";
+import { Link } from "@tanstack/react-router";
+import { useOmnidexOrigin } from "../omnidex/navigation";
+import { RecipeLayout } from "../omnidex/recipe-layout";
+import { RecordImage } from "../omnidex/record-image";
+import { RecipeItemImage } from "./recipe-item-image";
+import { catalogEntryLocation, dishRecipeLocation } from "../omnidex/entry-location";
 import { gameplayAnchor, useGameplayAccordion } from "../omnidex/gameplay-anchors";
 import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
 import {
@@ -70,17 +75,12 @@ function CandidateItems({ slot, index }: { slot: DishRecipeSlotView; index: numb
   );
 }
 
-export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "item" }> }) {
-  const slots = buildDishRecipeSlots(
-    detail.record.slots,
-    detail.ingredientTagSource.byId,
-    detail.ingredientItemsById,
-  );
+function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
   const expansion = useGameplayAccordion(
     "slot",
     slots.map((_, index) => index + 1),
   );
-  if (slots.length === 0) return null;
+  if (slots.length === 0) return <p className="text-sm text-muted-foreground">食材条件尚未确认</p>;
 
   return (
     <Accordion multiple {...expansion}>
@@ -104,5 +104,38 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
         );
       })}
     </Accordion>
+  );
+}
+
+export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "item" }> }) {
+  const { record, ingredientTagSource, ingredientItemsById } = detail;
+  const origin = useOmnidexOrigin();
+  const slots = buildDishRecipeSlots(record.slots, ingredientTagSource.byId, ingredientItemsById);
+  if (!record.recipeItems.length) return <DishRecipeSlots slots={slots} />;
+
+  const link = { ...dishRecipeLocation(record.id), state: { omnidexOrigin: origin } };
+  return (
+    <RecipeLayout
+      face={record.recipeItems.map((item) => (
+        <Link
+          key={item.id}
+          {...link}
+          aria-label={item.name}
+          className="grid rounded-md focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {item.cardBackground ? (
+            <RecipeItemImage
+              background={item.cardBackground}
+              image={item.image}
+              className="aspect-212/254 w-full"
+            />
+          ) : (
+            <RecordImage image={item.image} name={item.name} inset="sm" fallback="icon" />
+          )}
+        </Link>
+      ))}
+    >
+      <DishRecipeSlots slots={slots} />
+    </RecipeLayout>
   );
 }

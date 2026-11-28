@@ -9,6 +9,7 @@ export type DetailEntry = {
   key: string | number;
   name: string;
   image: string | null;
+  cardBackground?: string | null;
   destination?: Destination;
   note?: string;
   links?: readonly { id: number; name: string; destination: Destination }[];
@@ -27,6 +28,7 @@ export type DetailField = { label: string; anchor?: string; fullWidth?: boolean 
       note?: string;
     }
   | { kind: "entries"; value: readonly DetailEntry[]; moreLabel?: string; note?: string }
+  | { kind: "inlineEntries"; value: readonly DetailEntry[] }
   | { kind: "effects"; value: NonNullable<DishItem["effects"]> }
   | { kind: "prices"; value: readonly ShopPurchaseQuotes[] }
 );

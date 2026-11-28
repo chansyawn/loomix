@@ -1,13 +1,14 @@
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
-import { createCatalogIndex, isListedItem, type Catalog } from "@loomix/schema/catalog";
+import { createCatalogIndex, type Catalog } from "@loomix/schema/catalog";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
 import { neighborAvatar } from "../neighbors/portrait";
 import { hasCatalogItemDetail } from "../omnidex/catalog";
+import { cookingItemView } from "../dishes/recipe-items";
 
 type Islet = Starsea["islets"][number];
 type Region = Starsea["regions"][number];
-type StarseaRegion = Pick<Region, "id" | "name" | "galaxyName" | "unlockTip">;
+type StarseaRegion = Pick<Region, "id" | "name" | "galaxyName">;
 
 type RegionMembership = {
   region: StarseaRegion;
@@ -32,8 +33,8 @@ function indexStarsea(starsea: Starsea, image: ReturnType<typeof createImageReso
   const membershipsByIslet = new Map<number, RegionMembership[]>();
 
   const regions = starsea.regions.map((source) => {
-    const { id, name, galaxyName, unlockTip } = source;
-    const region = { id, name, galaxyName, unlockTip };
+    const { id, name, galaxyName } = source;
+    const region = { id, name, galaxyName };
     const local = new Map<number, RegionMembership>(
       source.explorationIsletIds.map((isletId) => [
         isletId,
@@ -69,7 +70,6 @@ function indexStarsea(starsea: Starsea, image: ReturnType<typeof createImageReso
       image: illustration ?? image(style.icon),
       illustrated: illustration !== null,
       regions: memberships.map(({ region }) => region),
-      encounterOnly: memberships.every(({ exploration }) => !exploration),
     };
   }
 
@@ -177,8 +177,9 @@ export function toStarseaDetail(
         return {
           id,
           name: item.name,
-          image: isListedItem(item) ? image(item.image) : null,
+          image: image(item.image),
           browsable: hasCatalogItemDetail(item),
+          ...cookingItemView(item, items, image),
         };
       }) ?? null
     );
@@ -188,9 +189,8 @@ export function toStarseaDetail(
     ...summarize(islet, memberships),
     creatures: displayItems(islet.displayedCreatureIds),
     specialties: displayItems(islet.displayedSpecialtyIds),
-    regions: memberships.map(({ region, exploration, neighborIds }) => ({
+    regions: memberships.map(({ region, neighborIds }) => ({
       ...region,
-      exploration,
       encounterAnchor: encounterAnchor(memberships, region),
       neighbors: Array.from(neighborIds, (id) =>
         neighborAvatar(requireEntry(neighborById, id, "neighbor"), image),

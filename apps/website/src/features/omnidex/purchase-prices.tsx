@@ -1,35 +1,65 @@
+import { useId, useState } from "react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import type { ShopPurchaseQuotes } from "./purchase-quotes";
 import { RecordImage } from "./record-image";
 
-export function PurchasePrices({ shops }: { shops: readonly ShopPurchaseQuotes[] }) {
+function PriceTooltip({
+  shop,
+  price,
+}: {
+  shop: ShopPurchaseQuotes;
+  price: ShopPurchaseQuotes["prices"][number];
+}) {
+  const [open, setOpen] = useState(false);
+  const tooltipId = useId();
+  const note = price.note ? `（${price.note}）` : "";
   return (
-    <dl className="grid gap-2">
-      {shops.map(({ id, name, paymentNote, prices }) => (
-        <div key={id} className="flex flex-wrap items-start gap-x-2">
-          <dt className="py-1 font-medium">{name}</dt>
-          <dd className="grid min-w-0">
-            {prices.map(({ key, priceLabel, currencyImage, note }) => (
-              <div key={key} className="flex items-start gap-1 py-1 tabular-nums">
-                {currencyImage && (
-                  <RecordImage
-                    image={currencyImage}
-                    name=""
-                    inset="none"
-                    background="none"
-                    fallback="icon"
-                    className="mt-0.5 size-5 shrink-0"
-                  />
-                )}
-                <span>
-                  {priceLabel}
-                  {note && <span className="text-muted-foreground">（{note}）</span>}
-                </span>
-              </div>
-            ))}
-            {paymentNote && <p className="text-muted-foreground">{paymentNote}</p>}
-          </dd>
-        </div>
+    <Tooltip open={open} onOpenChange={setOpen}>
+      <TooltipTrigger
+        aria-label={`${price.priceLabel}${note}`}
+        aria-describedby={open ? tooltipId : undefined}
+        closeOnClick={false}
+        onClick={() => setOpen(true)}
+        className="max-w-full cursor-help"
+      >
+        <span className="flex items-center gap-1 text-left tabular-nums">
+          {price.currencyImage && (
+            <RecordImage
+              image={price.currencyImage}
+              name=""
+              inset="none"
+              background="none"
+              fallback="icon"
+              className="size-5 shrink-0"
+            />
+          )}
+          <span>
+            {price.amountLabel}
+            {note && <span className="text-muted-foreground">{note}</span>}
+          </span>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent id={tooltipId} role="tooltip">
+        <span className="grid gap-1">
+          <span>{shop.name}</span>
+          {shop.paymentNote && <span>{shop.paymentNote}</span>}
+        </span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+export function PurchasePrices({ shops }: { shops: readonly ShopPurchaseQuotes[] }) {
+  const prices = shops
+    .flatMap((shop) => shop.prices.map((price) => ({ shop, price })))
+    .sort((left, right) => Number(left.price.note !== null) - Number(right.price.note !== null));
+  return (
+    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1">
+      {prices.map(({ shop, price }) => (
+        <li key={`${shop.id}:${price.key}`} className="flex max-w-full min-w-0">
+          <PriceTooltip shop={shop} price={price} />
+        </li>
       ))}
-    </dl>
+    </ul>
   );
 }

@@ -176,8 +176,8 @@ test.each([
     {
       name: "络米电视购",
       prices: [
-        { priceLabel: "1500 足迹", note: "任务/限时货架" },
         { priceLabel: "1800 足迹", note: null },
+        { priceLabel: "1500 足迹", note: "任务/限时货架" },
       ],
     },
   ],

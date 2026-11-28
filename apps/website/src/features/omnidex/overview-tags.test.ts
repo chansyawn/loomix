@@ -101,8 +101,7 @@ test("通用信息以单个字段按引用顺序平铺所有筛选链接，包�
   const groups = overviewFieldGroups(
     overview,
     { image: null, sections: [], consumptionEffects: effects },
-    [],
-    preferences,
+    { giftPreferences: preferences },
   );
   expect(groups).toMatchObject([
     { title: "基本信息" },
@@ -152,7 +151,7 @@ test("食材浏览保留祖先入口，筛选标签只链接全部页可筛选�
     tagPolicy: CATALOG_TAG_FILTER_POLICY,
   });
   const groups = (id: number) =>
-    overviewFieldGroups(entryOverview(data, data.byId.get(id)!), { image: null, sections: [] }, []);
+    overviewFieldGroups(entryOverview(data, data.byId.get(id)!), { image: null, sections: [] });
   expect(groups(31)).toMatchObject([
     {
       title: "基本信息",

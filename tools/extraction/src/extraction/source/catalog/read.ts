@@ -19,6 +19,7 @@ import { splitTags } from "./model.ts";
 import { ingredientExpressionItemIds } from "./recipes.ts";
 import type { readCraftingRecipes } from "./crafting/read.ts";
 import { readInspoCards } from "./crafting/cards.ts";
+import { readCookingItems } from "./cooking-items.ts";
 import type { imageCollector } from "../images.ts";
 import { readCatalogMetadata } from "./metadata/read.ts";
 import type { NeighborOutfit } from "../neighbors/types.ts";
@@ -309,12 +310,13 @@ export function readCatalog({
     sets,
     proofs: cardProofs,
   } = readInspoCards(context, crafting.recipes, images, tagIds);
-  for (const card of cards) {
-    if (admitted.has(card.id)) throw new Error(`Conflicting creation card identity ${card.id}`);
+  const cookingItems = readCookingItems(context, new Set(cooking.keys()), images, tagIds);
+  for (const card of [...cards, ...cookingItems.items]) {
+    if (admitted.has(card.id)) throw new Error(`Conflicting ${card.kind} identity ${card.id}`);
     admitted.add(card.id);
     items.push(card);
   }
-  proofs.push(...cardProofs);
+  proofs.push(...cardProofs, ...cookingItems.proofs);
   const existing = new Map<number, string>(items.map((item) => [item.id, item.kind]));
   for (const group of collections) existing.set(group.id, "collection");
   const stages = readPlantStages(context, observations.growths, existing, images, tagIds);
@@ -353,6 +355,7 @@ export function readCatalog({
     proofs,
     crafting: crafting.audit,
     harvestableExclusions: stages.exclusions,
+    cookingItemExclusions: cookingItems.exclusions,
   };
 }
 

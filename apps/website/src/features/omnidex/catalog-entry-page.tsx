@@ -20,8 +20,8 @@ import { gameplayUseSections } from "./gameplay-uses";
 import type { catalogGameplayUses } from "./gameplay-uses-model";
 import type { ItemRelationReaders } from "./item-relations";
 import {
-  explorationSection,
   giftPreferenceGroup,
+  isletRelationFields,
   outfitOwnerFields,
   relatedVignetteFields,
   RelationLoadError,
@@ -95,20 +95,19 @@ export function CatalogEntryPage({
   const presentation = catalogDetailPresentation(model, overview.detailTags, hairDyeing);
   const { image, classification, sections, titleActions, navigation } = presentation;
   const detailSections = [...sections];
-  const hints = explorationSection(islets);
-  if (hints) detailSections.push(hints);
-  const groups = overviewFieldGroups(
-    overview,
-    presentation,
-    [
+  const { basicFields, encounterFields } = isletRelationFields(islets);
+  const groups = overviewFieldGroups(overview, presentation, {
+    basicFields: [
       ...outfitOwnerFields(owner),
+      ...basicFields,
       ...(model.category === "creatures" && model.detail.kind === "item"
         ? relatedVignetteFields(vignettes)
         : []),
-      { kind: "prices", label: "购买报价（每次）", value: quotes ?? [], anchor: "purchase-offers" },
+      { kind: "prices", label: "购买价格", value: quotes ?? [], anchor: "purchase-offers" },
     ],
-    giftPreferenceGroup(gifts),
-  );
+    encounterFields,
+    giftPreferences: giftPreferenceGroup(gifts),
+  });
   if (useSections) detailSections.push(...useSections);
   if (
     flowerDyeing?.status === "error" ||

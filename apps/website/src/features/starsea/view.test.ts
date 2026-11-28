@@ -124,9 +124,6 @@ test("星屿按区域与探索顺序排列，候选去重并保留可筛选的�
   const list = toStarseaList(starseaFixture(), imageIndex);
   expect(list.regions.map(({ id }) => id)).toEqual([1, 2]);
   expect(list.islets.map(({ id }) => id)).toEqual([125, 24, 79, 76]);
-  expect(list.islets.filter(({ encounterOnly }) => encounterOnly).map(({ id }) => id)).toEqual([
-    79, 76,
-  ]);
   expect(filterIslets(list.islets, { q: "", region: 1 }).map(({ id }) => id)).toEqual([
     125, 24, 79, 76,
   ]);
@@ -151,14 +148,14 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     catalog,
     gameplayTags,
     { id: 11, name: "同名鱼", kind: "creature", image: { assetId: "item", variant: "icon" } },
-    { id: 12, name: "同名鱼", kind: "reference" },
+    { id: 12, name: "同名鱼", kind: "reference", image: icon },
     { id: 13, name: "创想卡", kind: "inspoCard" },
     { id: 14, name: "友邻服饰", kind: "neighborOutfit" },
   );
   starsea.islets.find(({ id }) => id === 125)!.displayedCreatureIds!.push(13, 14);
   const detail = toStarseaDetail(125, starsea, relatedImages, catalog, database);
   expect(detail?.creatures).toEqual([
-    { id: 12, name: "同名鱼", image: null, browsable: false },
+    { id: 12, name: "同名鱼", image: imageIndex.images[1].file, browsable: false },
     { id: 11, name: "同名鱼", image: `assets/${"5".repeat(64)}.webp`, browsable: true },
     { id: 13, name: "创想卡", image: null, browsable: false },
     { id: 14, name: "友邻服饰", image: null, browsable: true },
@@ -166,7 +163,8 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
   expect(detail?.specialties).toEqual([]);
   expect(detail?.regions).toMatchObject([
     {
-      exploration: true,
+      id: 1,
+      encounterAnchor: "encounters",
       neighbors: [{ id: 1, name: "蛮蛮", avatar: `assets/${"c".repeat(64)}.webp` }],
     },
   ]);
@@ -175,18 +173,18 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
   expect(candidate?.regions).toMatchObject([
     {
       id: 1,
-      exploration: false,
+      encounterAnchor: "encounters",
       neighbors: [
         { id: 1, avatar: null },
         { id: 2, avatar: null },
       ],
     },
-    { id: 2, exploration: false, neighbors: [{ id: 1, avatar: null }] },
+    { id: 2, encounterAnchor: "encounters-2", neighbors: [{ id: 1, avatar: null }] },
   ]);
   expect(candidate?.specialties).toBeNull();
   expect(toStarseaDetail(24, starsea, imageIndex, catalog, database)?.regions).toMatchObject([
-    { exploration: true, neighbors: [] },
-    { exploration: true, neighbors: [] },
+    { id: 1, neighbors: [] },
+    { id: 2, neighbors: [] },
   ]);
   expect(toStarseaDetail(999, starsea, imageIndex, catalog, database)).toBeNull();
 });
