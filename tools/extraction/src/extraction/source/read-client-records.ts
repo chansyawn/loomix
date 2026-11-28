@@ -105,24 +105,6 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       false,
       iconReferences(seed.id),
     );
-  const stageUses = new Map<number, string>();
-  for (const growth of collection.catalog.growths)
-    for (const stage of growth.stages) {
-      let use = stageUses.get(stage.id);
-      if (!use) {
-        use = images.need(
-          { kind: "stage", id: stage.id, field: "image" },
-          collection.stageImages.filter((image) => image.id === stage.id),
-          "icon",
-          displaySources(stage.id),
-          "stage_image_not_configured_or_matched",
-          false,
-          iconReferences(stage.id),
-        );
-        stageUses.set(stage.id, use);
-      }
-      stage.image = use;
-    }
   const neighbors = extractNeighborBundle({
     tables: context.tables,
     source: { ...catalogSource, manifestId: profile.manifestId },

@@ -152,7 +152,7 @@ test("只有集合时结果为空，动态筛选排除集合属性及空品阶",
   });
 });
 
-test("集合黑名单允许外观和种子参与搜索与类别筛选", () => {
+test("外观、种子和生长阶段可按名称和类别查找", () => {
   const { catalog, gameplayTags } = catalogFixture({
     plants: plantsDataFixture({
       items: [plantItemFixture({ id: 10, name: "植株" })],
@@ -170,7 +170,12 @@ test("集合黑名单允许外观和种子参与搜索与类别筛选", () => {
     category: "发型",
   });
   const source = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
-  expect(queryCatalog(source, emptyQuery()).rows.map((row) => row.id)).toEqual([10, 20, 30]);
+  expect(queryCatalog(source, emptyQuery()).rows.map((row) => row.id)).toEqual([10, 20, 30, 1010]);
+  expect(
+    queryCatalog(source, { ...emptyQuery(), q: "植株", categories: ["plants"] }).rows.map(
+      (row) => row.id,
+    ),
+  ).toEqual([10, 1010]);
   for (const [q, category, id] of [
     ["种子", "plants", 20],
     ["发型", "clothing", 30],

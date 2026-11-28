@@ -1,5 +1,5 @@
 import type { DetailField, DetailSection } from "@/features/detail-page/detail-page";
-import { addRelationField } from "../omnidex/detail-relations";
+import { catalogRelationEntry } from "../omnidex/detail-relations";
 import type { CatalogDetailPresentation } from "../omnidex/catalog-detail-presentation";
 import { RecordImage } from "../omnidex/record-image";
 import type { PlantsDetail } from "./detail";
@@ -18,7 +18,13 @@ export function seedDetailPresentation(
     { id: "plant-growth-heading", title: "生长阶段", content: <SeedGrowthStages seed={record} /> },
   ];
   if (detail.items.length) {
-    addRelationField(fields, "关联植物", "seed-plants", detail.items);
+    fields.push({
+      kind: "entries",
+      label: "关联植物",
+      anchor: "seed-plants",
+      value: detail.items.map(catalogRelationEntry),
+      fullWidth: detail.items.length > 1,
+    });
   } else {
     fields.push(quantityField("关联植物", "0 种植物"));
   }

@@ -11,7 +11,9 @@ import type { PlantExclusion } from "./read.ts";
 import type { ObservedGrowth } from "./schema.ts";
 
 type Stock = ItemOf<"cropPlant" | "flowerPlant">;
-type Admission = Pick<Stock, "kind" | "harvestItemId"> & { sources: TableFieldSource[] };
+type Admission = (Pick<Stock, "kind" | "harvestItemId"> | { kind: "growthStage" }) & {
+  sources: TableFieldSource[];
+};
 
 function source(row: TableRow, fields: number[]): TableFieldSource {
   return {
@@ -23,9 +25,10 @@ function source(row: TableRow, fields: number[]): TableFieldSource {
   };
 }
 
-export function readHarvestablePlants(
+export function readPlantStages(
   context: ContentContext,
   growths: readonly ObservedGrowth[],
+  existing: ReadonlyMap<number, string>,
   images: Pick<ReturnType<typeof imageCollector>, "need">,
   tagIds: (id: number) => number[],
 ) {
@@ -50,7 +53,7 @@ export function readHarvestablePlants(
         throw new Error(`Invalid crop harvest ${growth.id}:${stageId}`);
       const sources = [source(crop, [0, 8, 10]), source(stage, [0, 1])];
       const previous = admissions.get(stageId);
-      if (previous && previous.harvestItemId !== harvestItemId)
+      if (previous && (previous.kind !== "cropPlant" || previous.harvestItemId !== harvestItemId))
         throw new Error(`Conflicting crop harvest ${stageId}`);
       if (previous) previous.sources.push(sources[0]);
       else admissions.set(stageId, { kind: "cropPlant", harvestItemId, sources });
@@ -85,6 +88,15 @@ export function readHarvestablePlants(
       throw new Error(`Conflicting flower harvest ${id}`);
     admissions.set(id, { kind: "flowerPlant", harvestItemId, sources: [proof] });
   }
+  for (const growth of growths) {
+    for (const { id } of growth.stages) {
+      const kind = existing.get(id);
+      if (kind !== undefined) {
+        if (kind !== "plant" || admissions.has(id))
+          throw new Error(`Conflicting ${kind} identity for seed ${growth.id}, stage ${id}`);
+      } else if (!admissions.has(id)) admissions.set(id, { kind: "growthStage", sources: [] });
+    }
+  }
   const display = tables.byId(
     325,
     (row) => [
@@ -97,11 +109,12 @@ export function readHarvestablePlants(
   );
   const proofs: SourceProof[] = [];
   const items = [...admissions].map(
-    ([id, { kind, harvestItemId, sources }]): WithImageUses<Stock> => {
+    ([id, admission]): WithImageUses<Stock | ItemOf<"growthStage">> => {
+      const { sources, ...identity } = admission;
       const row = main.get(id),
         ui = display.get(id);
       const name = plainText(tables.text(row, 1));
-      if (!row || !name) throw new Error(`Missing harvestable plant identity ${id}`);
+      if (!row || !name) throw new Error(`Missing plant stage identity ${id}`);
       const description = plainText(tables.text(ui, 27));
       const quality = ui ? tables.uint(ui, 15, 0) : null;
       const localized = (entry: TableRow | undefined, fields: number[]) =>
@@ -113,8 +126,12 @@ export function readHarvestablePlants(
           fields,
         }));
       for (const [field, value, evidence] of [
-        ["kind", kind, sources],
-        ["harvestItemId", harvestItemId, sources],
+        ...(identity.kind === "growthStage"
+          ? []
+          : [
+              ["kind", identity.kind, sources] as const,
+              ["harvestItemId", identity.harvestItemId, sources] as const,
+            ]),
         ["name", name, localized(row, [0, 1])],
         ["description", description, localized(ui, [0, 27])],
         ["quality", quality, ui ? [source(ui, [0, 15])] : []],
@@ -125,7 +142,10 @@ export function readHarvestablePlants(
           field,
           status: value === null ? "unresolved" : "confirmed",
           sources: evidence,
-          ruleId: "client.plants.harvestable",
+          ruleId:
+            identity.kind === "growthStage"
+              ? "client.plants.growth_stage"
+              : "client.plants.harvestable",
           reasonCode: value === null ? "display_field_unresolved" : null,
         });
       }
@@ -140,10 +160,9 @@ export function readHarvestablePlants(
         icons.references.flatMap((icon) => icon.reference || []),
       );
       return {
-        kind,
+        ...identity,
         id,
         name,
-        harvestItemId,
         description,
         quality,
         tagIds: tagIds(id),

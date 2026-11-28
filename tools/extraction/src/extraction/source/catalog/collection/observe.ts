@@ -41,7 +41,6 @@ export function extendCollection(base: Catalog, context: ContentContext) {
     catalog,
     evidence: proofs.records,
     seedImages: images.seeds,
-    stageImages: images.stages,
     plants,
     imageAudit: images.audit,
   };

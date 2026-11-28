@@ -1,5 +1,6 @@
 import type { PlantItem, PlantSeed, PlantSeries, PlantSummary, PlantsData } from "./model";
 import { splitPlantValues } from "./catalog";
+import { indexStageSeeds } from "./growth";
 
 export function plantSummaryFixture(fields: Partial<PlantSummary> = {}): PlantSummary {
   return {
@@ -84,7 +85,8 @@ export function plantsDataFixture(
 ): PlantsData {
   return {
     ...fields,
-    harvestablePlants: [],
+    stocks: [],
+    stageSeedsById: indexStageSeeds(fields.seeds ?? []),
     seeds: fields.seeds ?? [],
     itemRefs: new Map(
       fields.items.map((item) => [

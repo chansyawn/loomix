@@ -39,11 +39,10 @@ export function plantsDetail(
   ingredients: IngredientsData | null = null,
 ) {
   if (view === "harvestablePlants") {
-    const record = data.harvestablePlants.find((stock) => stock.id === id);
+    const record = data.stocks.find((stock) => stock.id === id);
     if (!record) throw notFound();
-    const seeds = data.seeds.filter((seed) =>
-      seed.growth.stages.some((stage) => stage.stockId === id),
-    );
+    const seeds = data.stageSeedsById.get(id) ?? [];
+    if (record.stockCategory === "生长阶段") return { kind: "growthStage" as const, record, seeds };
     return { kind: "harvestablePlant" as const, record, seeds };
   }
   const itemsById = new Map(data.items.map((item) => [item.id, item]));
@@ -52,13 +51,20 @@ export function plantsDetail(
     const record = itemsById.get(id);
     if (!record) throw notFound();
     const seeds = data.seeds.filter((seed) => seed.plantIds.includes(id));
-    const stocks = data.harvestablePlants.filter((stock) => stock.harvest.id === id);
+    const stageSeeds = data.stageSeedsById.get(id) ?? [];
+    const stageSeedIds = new Set(stageSeeds.map((seed) => seed.id));
+    const stocks = data.stocks.filter((stock) => "harvest" in stock && stock.harvest.id === id);
     return {
       kind: "item" as const,
       record,
       navigation,
       matureForms: plantMatureForms(seeds, id, stocks),
-      seeds,
+      seeds: [
+        ...stageSeeds,
+        ...seeds
+          .filter((seed) => !stageSeedIds.has(seed.id))
+          .map(({ id, name, image }) => ({ id, name, image })),
+      ],
       stocks,
       cooking: ingredients ? ingredientUsage(ingredients, id) : null,
       sourceTrees: sourceTreesForItem(data, id),

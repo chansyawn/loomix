@@ -11,6 +11,7 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const inspoBoxs = new Set(catalog.inspoBoxes.map((entry) => entry.id));
   const usedInspoBoxs = new Set<number>();
   const items = new Map<number, Item>(catalog.items.map((item) => [item.id, item]));
+  const stageIds = new Set<number>();
   unique(catalog.shops, (shop) => shop.id, ["shops"]);
   unique(catalog.purchaseOffers, (offer) => offer.id, ["purchaseOffers"]);
   const shops = new Set(catalog.shops.map((shop) => shop.id));
@@ -93,6 +94,12 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
         checkItems(growthPlantIds(item.growth), [...path, "growth", "stages"], ["plant"]);
         for (const [stageIndex, stage] of item.growth.stages.entries()) {
           const stock = items.get(stage.id);
+          stageIds.add(stage.id);
+          if (!stock || !["growthStage", "plant", "cropPlant", "flowerPlant"].includes(stock.kind))
+            issue(
+              [...path, "growth", "stages", stageIndex, "id"],
+              `Invalid growth stage ${stage.id}`,
+            );
           if (
             (stock?.kind === "cropPlant" || stock?.kind === "flowerPlant") &&
             stock.harvestItemId !== stage.plantId
@@ -108,6 +115,10 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
           unique(item.cooking.tastes, (taste) => taste, [...path, "cooking", "tastes"]);
         break;
     }
+  });
+  catalog.items.forEach((item, index) => {
+    if (item.kind === "growthStage" && !stageIds.has(item.id))
+      issue(["items", index, "id"], `Growth stage ${item.id} has no seed`);
   });
   catalog.collections.forEach((collection, index) => {
     if (collection.memberIds !== null)

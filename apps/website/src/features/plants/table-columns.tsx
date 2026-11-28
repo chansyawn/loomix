@@ -4,7 +4,7 @@ import { RecordImage } from "@/features/omnidex/record-image";
 import { CatalogItemLink } from "@/features/omnidex/item-link";
 import type { PlantItem, PlantSeries } from "../omnidex-view";
 import type { PlantsData } from "./data";
-import type { HarvestablePlant, PlantSeed } from "./model";
+import type { PlantSeed, PlantStock } from "./model";
 import { recordColumns, MembershipCell } from "../omnidex/table-columns";
 import { textColumn, tableLinkClassName } from "../list-page/table-columns";
 import type { ListColumn } from "../list-page/table-columns";
@@ -15,7 +15,7 @@ import type { View } from "./search";
 import { catalogEntryLocation } from "../omnidex/entry-location";
 import { PlantSeedLinks, SeedNameLink } from "./seed-info";
 
-export type PlantsRow = PlantItem | PlantSeries | PlantSeed | HarvestablePlant;
+export type PlantsRow = PlantItem | PlantSeries | PlantSeed | PlantStock;
 
 function isSeedRow(record: PlantsRow): record is PlantSeed {
   return "growth" in record;

@@ -94,8 +94,8 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
       (growth) => growth.id === seed.growthId,
     )!;
     assert.deepEqual(
-      item.growth.stages.map(({ image: _image, ...stage }) => stage),
-      growth.stages.map(({ image: _image, ...stage }) => stage),
+      item.growth.stages,
+      growth.stages.map(({ id, plantId }) => ({ id, plantId })),
       "Published planting stage relationships",
     );
     assert.equal(item.growth.kind, growth.kind, "Published growth kind");
