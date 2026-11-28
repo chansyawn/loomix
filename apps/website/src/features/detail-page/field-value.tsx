@@ -3,26 +3,9 @@ import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
 import { DishEffects } from "../dishes/effects";
 import { NeighborAvatarLink } from "../neighbors/avatar-link";
-import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
 import { PurchasePrices } from "../omnidex/purchase-prices";
-import type { DetailEntry, DetailField } from "./field-model";
-
-function EntryList({ entries }: { entries: readonly DetailEntry[] }) {
-  return (
-    <ul className="flex flex-wrap items-start gap-x-4">
-      {entries.map(({ key, links, ...item }) => (
-        <li key={key} className="flex min-h-8 max-w-full min-w-0 flex-wrap items-center gap-x-2">
-          <GameplayRelationItem {...item} variant="overview" />
-          {links?.map(({ id, name, destination }) => (
-            <Link key={id} {...destination} className="text-xs/6 underline underline-offset-4">
-              {name}
-            </Link>
-          ))}
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { EntryList, InlineEntryList } from "./entry-list";
+import type { DetailField } from "./field-model";
 
 export function FieldValue({ field }: { field: DetailField }) {
   switch (field.kind) {
@@ -95,6 +78,8 @@ export function FieldValue({ field }: { field: DetailField }) {
           {field.note && <p className="text-muted-foreground">{field.note}</p>}
         </>
       );
+    case "inlineEntries":
+      return <InlineEntryList entries={field.value} label={field.label} />;
     case "entries": {
       const fold = field.moreLabel && field.value.length > 1;
       return (

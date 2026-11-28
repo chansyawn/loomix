@@ -4,6 +4,7 @@ import { catalogFixture, fixtureRequest, imageIndexFixture } from "../omnidex-fi
 import type { CreatureItem, CreatureSeries } from "../omnidex-view.ts";
 import { createOmnidexCatalog } from "../omnidex/catalog";
 import { entryOverview } from "../omnidex/entry-overview";
+import { isletRelationFields } from "../omnidex/item-relation-presentation";
 import { overviewFieldGroups } from "../omnidex/overview-fields";
 import { creaturesDetail, loadCreaturesDetail, parseCreaturesId } from "./detail";
 import { creaturesDetailPresentation } from "./detail-presentation";
@@ -39,7 +40,7 @@ const data = { items: [first, second], series: [group, { ...group, id: 4, creatu
 afterEach(() => vi.unstubAllGlobals());
 
 describe("creatures details", () => {
-  it("出没条件逐项列出地区、栖息地、季节、时段和天气，排在友邻喜好之前", () => {
+  it("基本信息列出特产来源，出没条件列出出没星屿，各自链接到对应栏目", () => {
     const fish = {
       ...first,
       region: "全地区",
@@ -53,7 +54,41 @@ describe("creatures details", () => {
     const overview = entryOverview(index, index.byId.get(fish.id)!);
     const detail = creaturesDetailPresentation(creaturesDetail(creatures, "items", fish.id));
     const preferences = { title: "友邻喜好", fields: [] };
-    expect(overviewFieldGroups(overview, detail, [], preferences)).toMatchObject([
+    const islet = {
+      id: 28,
+      name: "灰矿之屿",
+      image: null,
+      regions: [{ name: "禾夏H83区", exploration: true, encounter: false }],
+    };
+    const relations = isletRelationFields({
+      status: "ready",
+      value: [
+        { ...islet, creature: true, specialty: true },
+        {
+          ...islet,
+          id: 9,
+          name: "心海之屿",
+          creature: true,
+          specialty: false,
+          regions: [{ name: "禾夏H83区", exploration: true, encounter: true }],
+        },
+      ],
+    });
+    const groups = overviewFieldGroups(overview, detail, {
+      ...relations,
+      giftPreferences: preferences,
+    });
+    expect(groups[0].fields.find(({ label }) => label === "特产来源")).toMatchObject({
+      kind: "inlineEntries",
+      value: [
+        {
+          key: 28,
+          note: "禾夏H83区",
+          destination: { to: "/starsea/islets/$id", params: { id: "28" }, hash: "specialties" },
+        },
+      ],
+    });
+    expect(groups).toMatchObject([
       { title: "基本信息" },
       {
         title: "出没条件",
@@ -63,6 +98,22 @@ describe("creatures details", () => {
           { label: "季节", value: "春、夏" },
           { label: "时段", value: "白天" },
           { label: "天气", value: null },
+          {
+            kind: "inlineEntries",
+            label: "出没星屿",
+            value: [
+              {
+                key: 28,
+                note: "禾夏H83区",
+                destination: { params: { id: "28" }, hash: "creatures" },
+              },
+              {
+                key: 9,
+                note: "禾夏H83区 · 邂逅候选",
+                destination: { params: { id: "9" }, hash: "creatures" },
+              },
+            ],
+          },
         ],
       },
       preferences,

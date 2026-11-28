@@ -44,8 +44,15 @@ export function CatalogTitleMetadata({
 export function overviewFieldGroups(
   overview: EntryOverview,
   presentation: CatalogDetailPresentation,
-  extraFields: readonly DetailField[],
-  giftPreferences?: DetailFieldGroup,
+  {
+    basicFields = [],
+    encounterFields = [],
+    giftPreferences,
+  }: {
+    basicFields?: readonly DetailField[];
+    encounterFields?: readonly DetailField[];
+    giftPreferences?: DetailFieldGroup;
+  } = {},
 ): DetailFieldGroup[] {
   const fields = overview.tagGroups.map(({ label, tags }) => catalogTagField(label, tags));
   if (overview.ingredientTags.length)
@@ -76,11 +83,15 @@ export function overviewFieldGroups(
       fullWidth: overview.memberships.length > 1 || overview.hasUnconfirmedMembership,
     });
   }
-  fields.push(...(presentation.fields ?? []), ...extraFields);
+  fields.push(...(presentation.fields ?? []), ...basicFields);
   if (overview.filterTags.length)
     fields.push({ ...catalogTagField("筛选标签", overview.filterTags), fullWidth: true });
   const groups: DetailFieldGroup[] = [{ title: "基本信息", fields }];
-  if (presentation.encounterConditions) groups.push(presentation.encounterConditions);
+  if (presentation.encounterConditions)
+    groups.push({
+      ...presentation.encounterConditions,
+      fields: [...presentation.encounterConditions.fields, ...encounterFields],
+    });
   if (giftPreferences) groups.push(giftPreferences);
   if (presentation.consumptionEffects) groups.push(presentation.consumptionEffects);
   return groups;
