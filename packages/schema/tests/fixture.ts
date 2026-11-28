@@ -91,6 +91,7 @@ export const neighbor = (id: number): Neighbor => ({
   images: { favour: null, role: null },
   stars: [],
   abilities: [],
+  upgrades: [],
   house: null,
   stories: [],
   gifts: { love: noGift, favor: noGift, dislike: noGift },

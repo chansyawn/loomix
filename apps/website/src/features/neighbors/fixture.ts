@@ -25,7 +25,7 @@ const profiles: Neighbor["profile"][] = [
 ];
 
 export function neighborFixture() {
-  const neighbors = ["蛮蛮", "幻雪", "图塔", "纳蕾娜"].map((name, index): Neighbor => ({
+  const neighbors = ["蛮蛮", "绵朵莉", "云果", "纳蕾娜"].map((name, index): Neighbor => ({
     id: index + 1,
     name,
     bodyType: "medium",
@@ -41,7 +41,18 @@ export function neighborFixture() {
         image: illustration("star"),
       },
     ],
-    abilities: index === 0 ? [{ unlockLevel: 6, name: "切磋", description: "可以和蛮蛮切磋" }] : [],
+    abilities:
+      index === 0
+        ? [
+            {
+              unlockLevel: 6,
+              name: "切磋",
+              description: "可以和蛮蛮切磋",
+              additionalRequirement: null,
+            },
+          ]
+        : [],
+    upgrades: [],
     house:
       index === 0
         ? {
@@ -69,6 +80,8 @@ export function neighborFixture() {
       index === 0
         ? [2, 1].map((chapter) => ({
             chapter,
+            unlockLevel: chapter * 2,
+            readingReward: { itemId: 106, quantity: chapter * 100 },
             title: chapter === 1 ? "启程" : "归来",
             paragraphs: [
               {
@@ -90,7 +103,7 @@ export function neighborFixture() {
           ? { love: { itemIds: [107, 1201], tagIds: [] }, favor: noGift, dislike: noGift }
           : { love: noGift, favor: noGift, dislike: noGift },
   }));
-  const database = parseNeighbors({ neighbors });
+  const database = parseNeighbors({ commonUnlocks: [], neighbors });
   const mapping: ImageIndex = {
     images: [
       asset("star", "illustration", "a".repeat(64)),

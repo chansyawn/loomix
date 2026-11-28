@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { BodyTypeSchema } from "@loomix/schema/catalog";
-import { HouseUpgradeSchema, StoryLayoutSchema } from "@loomix/schema/neighbors";
+import {
+  AbilitySchema,
+  FriendshipUnlockSchema,
+  FriendshipUpgradeSchema,
+  HouseUpgradeSchema,
+  StoryLayoutSchema,
+} from "@loomix/schema/neighbors";
+import { ItemAmountSchema } from "@loomix/schema/catalog";
 
 const source = z.strictObject({
   gameVersion: z.string().min(1),
@@ -34,7 +41,8 @@ const record = z.strictObject({
       })
       .nullable(),
   }),
-  abilities: z.strictObject({ unlockLevel: neighborId, name: text, description: text }).array(),
+  abilities: AbilitySchema.array(),
+  upgrades: FriendshipUpgradeSchema.array(),
   house: z
     .strictObject({
       id: neighborId,
@@ -68,6 +76,8 @@ const story = z.strictObject({
   npcId: neighborId,
   chapter: z.number().int().positive(),
   titleZh: z.string().min(1),
+  unlockLevel: neighborId,
+  readingReward: ItemAmountSchema,
   paragraphs: z
     .strictObject({
       sequence: z.number().int().positive(),
@@ -147,6 +157,7 @@ export const NeighborDatabaseSchema = z
   .strictObject({
     source,
     neighbors: record.array(),
+    commonUnlocks: FriendshipUnlockSchema.array(),
     stars: star.array(),
     stories: story.array(),
     giftPreferences: giftPreference.array(),

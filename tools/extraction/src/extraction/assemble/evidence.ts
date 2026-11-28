@@ -33,7 +33,7 @@ interface AuditRecord {
   key: string | number;
   source:
     | { kind?: "table"; file: string; table: number; rowOffset: number; fields: number[] }
-    | { kind: "asset"; file: string; pathId: string };
+    | Exclude<EvidenceSource, { kind: "table" }>;
 }
 
 const tableSource = (source: {
@@ -49,7 +49,7 @@ const tableSource = (source: {
   fields: source.fields,
 });
 const auditSource = (source: AuditRecord["source"]): EvidenceSource =>
-  source.kind === "asset" ? source : tableSource(source);
+  "rowOffset" in source ? tableSource(source) : source;
 
 function classificationOf(group: string): { collection: string; kind: string | null } {
   const [category, kind] = group.split(".");
@@ -59,15 +59,28 @@ function classificationOf(group: string): { collection: string; kind: string | n
 }
 
 // 友邻审计记录按友邻实体归并，子数据的路径转为友邻上的字段路径。
-function neighborTarget(proof: AuditRecord): { id: string; fieldPath: string } | null {
-  const [owner] = String(proof.key).split(":");
+function neighborTarget(
+  proof: AuditRecord,
+  dataset: Dataset,
+): { id: string; fieldPath: string } | null {
+  const [owner, chapter] = String(proof.key).split(":");
   switch (proof.collection) {
     case "neighbors":
+    case "commonUnlocks":
       return { id: String(proof.key), fieldPath: proof.fieldPath ?? "$" };
     case "stars":
       return { id: owner!, fieldPath: "stars" };
-    case "stories":
+    case "stories": {
+      if (proof.fieldPath) {
+        const index = dataset.neighbors.neighbors
+          .find((neighbor) => String(neighbor.id) === owner)
+          ?.stories.findIndex((story) => story.chapter === Number(chapter));
+        if (index === undefined || index < 0)
+          throw new Error(`Missing story evidence owner ${proof.key}`);
+        return { id: owner!, fieldPath: `stories.${index}.${proof.fieldPath}` };
+      }
       return { id: owner!, fieldPath: "stories" };
+    }
     case "giftPreferences":
       return { id: owner!, fieldPath: "gifts" };
     default:
@@ -183,15 +196,17 @@ export function buildDomainEvidence(
         });
       continue;
     }
-    const target = neighborTarget(proof);
+    const target = neighborTarget(proof, dataset);
     if (!target) continue;
-    const entity = published("neighbors.neighbors", target.id, target.fieldPath);
+    const collection =
+      proof.collection === "commonUnlocks" ? "neighbors.commonUnlocks" : "neighbors.neighbors";
+    const entity = published(collection, target.id, target.fieldPath);
     if (!entity) continue;
     const value = evidenceField(entity, target.fieldPath).value;
     const missingImage =
       proof.status === "confirmed" && target.fieldPath.endsWith("image") && value === null;
     add({
-      entity: { collection: "neighbors.neighbors", id: target.id },
+      entity: { collection, id: target.id },
       fieldPath: target.fieldPath,
       status: missingImage ? "unresolved" : (proof.status ?? "confirmed"),
       sources: [auditSource(proof.source)],

@@ -9,6 +9,7 @@ import { detailInvestigation } from "./catalog/collection/details/investigation.
 import { readAcquisitionHints } from "./catalog/acquisition-hints.ts";
 import { extractNeighborBundle } from "./neighbors/extract.ts";
 import { neighborReferencedItemIds } from "./neighbors/references.ts";
+import { readMemoEntries } from "./neighbors/memo-entries.ts";
 import { collectNeighborOutfitImage } from "./neighbors/outfit-image.ts";
 import {
   selectAdditionalNeighborImages,
@@ -124,13 +125,16 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       stage.image = use;
     }
   const neighbors = extractNeighborBundle({
+    memoEntries: readMemoEntries(source),
     tables: context.tables,
     source: { ...catalogSource, manifestId: profile.manifestId },
     tagIndex: context.gameplayTags.index,
   });
   const neighborSources = (id: number): EvidenceSource[] =>
     neighbors.audit.records
-      .filter((entry) => entry.collection === "neighbors" && Number(entry.key) === id)
+      .filter(
+        (entry) => entry.collection === "neighbors" && Number(entry.key) === id && !entry.fieldPath,
+      )
       .map((entry) => entry.source);
   for (const star of neighbors.database.stars)
     star.illustrationPath = images.configured(

@@ -18,7 +18,7 @@ const textures = indexed.filter((asset) => asset.Type === "Texture2D");
 const sprites = indexed.filter((asset) => asset.Type === "Sprite");
 
 test("只保留网站展示的好感图与角色图，且每位友邻至多一张", () => {
-  expect(selections.filter((selection) => selection.category === "role")).toHaveLength(12);
+  expect(selections.filter((selection) => selection.category === "role")).toHaveLength(11);
   expect(selections.filter((selection) => selection.category === "favour")).toHaveLength(11);
   const keys = selections.map((selection) => `${selection.category}:${selection.npcId}`);
   expect(new Set(keys).size).toBe(keys.length);

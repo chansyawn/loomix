@@ -1,6 +1,7 @@
 import { enrichFieldEvidence } from "./observations.ts";
 import { readProfile } from "./profiles.ts";
-import { readAbilities } from "./abilities.ts";
+import { readAbilities, readUnlocks } from "./abilities.ts";
+import { readUpgrades } from "./upgrades.ts";
 import { readHouse } from "./housing.ts";
 import { readRoster, readStars, readStories } from "./adapters.ts";
 import { readGiftPreferences } from "./preferences.ts";
@@ -33,6 +34,7 @@ export function extractNeighborBundle(input: NeighborExtractionInput): {
     ...neighbor,
     ...readProfile(tables, neighbor.id, records),
     ...readAbilities(tables, neighbor.id, records),
+    upgrades: readUpgrades(tables, neighbor.id, input.memoEntries, records),
     house: readHouse(tables, neighbor.id, itemIds, records),
   }));
   const accepted = new Set(neighbors.map((n) => n.id));
@@ -50,6 +52,7 @@ export function extractNeighborBundle(input: NeighborExtractionInput): {
   }).items;
   const database: NeighborDatabase = {
     source: { ...source },
+    commonUnlocks: readUnlocks(tables, 0, records),
     neighbors,
     stars: readStars(tables, accepted, records),
     stories: readStories(tables, accepted, records),

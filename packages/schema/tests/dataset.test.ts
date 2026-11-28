@@ -71,6 +71,31 @@ test("房屋建材和订单图纸须引用目录物品，且同阶段的建材�
   expect(messages(dataset)).toContain("Duplicate identity 10");
 });
 
+test("故事奖励需要有效物品，升级等级和共通解锁等级各自唯一", () => {
+  const dataset = datasetFixture();
+  const owner = neighbor(11);
+  owner.stories.push({
+    chapter: 1,
+    title: "初遇",
+    unlockLevel: 2,
+    readingReward: { itemId: 200002, quantity: 100 },
+    paragraphs: [{ text: "见面了", image: null, layout: "text" }],
+  });
+  owner.upgrades.push({
+    targetLevel: 2,
+    memoTitle: null,
+    routes: [{ route: "default", kind: "secondEncounter" }],
+  });
+  dataset.neighbors.neighbors.push(owner);
+  dataset.neighbors.commonUnlocks.push({ unlockLevel: 2, name: "故事", description: null });
+  expect(messages(dataset)).toContain("Unknown reward 200002");
+  dataset.catalog.items.push(reference(200002));
+  expect(parseDataset(dataset)).toEqual(dataset);
+  owner.upgrades.push(owner.upgrades[0]!);
+  dataset.neighbors.commonUnlocks.push(dataset.neighbors.commonUnlocks[0]!);
+  expect(messages(dataset)).toEqual(["Duplicate identity 2", "Duplicate identity 2"]);
+});
+
 test("物品和集合的正式契约拒绝旧获取字段", () => {
   const item = plant(1);
   const group = collection(10, "plant", [1]);
@@ -344,13 +369,26 @@ test("友邻子数据按友邻内嵌，礼物引用物品与标签字典", () =>
   const owner = neighbor(11);
   owner.gifts.love = { itemIds: [1, 1], tagIds: [7] };
   owner.stories = [
-    { chapter: 1, title: "故事", paragraphs: [{ layout: "text", text: "正文", image: null }] },
-    { chapter: 1, title: "故事", paragraphs: [{ layout: "text", text: "正文", image: null }] },
+    {
+      chapter: 1,
+      title: "故事",
+      unlockLevel: 2,
+      readingReward: { itemId: 99, quantity: 100 },
+      paragraphs: [{ layout: "text", text: "正文", image: null }],
+    },
+    {
+      chapter: 1,
+      title: "故事",
+      unlockLevel: 2,
+      readingReward: { itemId: 99, quantity: 100 },
+      paragraphs: [{ layout: "text", text: "正文", image: null }],
+    },
   ];
   dataset.neighbors.neighbors.push(owner);
   const result = messages(dataset);
   expect(result).toContain("Duplicate identity 1");
   expect(result).toContain("Unknown item 1");
+  expect(result).toContain("Unknown reward 99");
   expect(result).toContain("Unknown tag 7");
 });
 
@@ -360,7 +398,13 @@ test("所有嵌套图片引用使用同一遍历并校验资源覆盖", () => {
   const story = { assetId: "story", variant: "illustration" as const };
   const owner = neighbor(11);
   owner.stories = [
-    { chapter: 1, title: "故事", paragraphs: [{ layout: "image", text: null, image: story }] },
+    {
+      chapter: 1,
+      title: "故事",
+      unlockLevel: 2,
+      readingReward: { itemId: 1, quantity: 100 },
+      paragraphs: [{ layout: "image", text: null, image: story }],
+    },
   ];
   dataset.neighbors.neighbors.push(owner);
   dataset.catalog.items.push({ ...material(1), image });

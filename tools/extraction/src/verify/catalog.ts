@@ -409,6 +409,7 @@ export function verifyCatalogSources(
     for (const id of islet.displayedSpecialtyIds ?? []) references.add(id);
   }
   for (const neighbor of dataset.neighbors.neighbors) {
+    for (const story of neighbor.stories) references.add(story.readingReward.itemId);
     for (const preference of Object.values(neighbor.gifts))
       for (const id of preference.itemIds) references.add(id);
     for (const { upgrade } of neighbor.house?.stages ?? []) {

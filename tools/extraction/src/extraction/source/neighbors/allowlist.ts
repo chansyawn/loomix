@@ -2,7 +2,6 @@
 export const neighborAllowlist = [
   { id: 11, name: "蛮蛮" },
   { id: 12, name: "绵朵莉" },
-  { id: 1005, name: "幻雪" },
   { id: 1008, name: "热贝尔" },
   { id: 1009, name: "伊佐奇" },
   { id: 1010, name: "云果" },

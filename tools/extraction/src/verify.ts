@@ -9,6 +9,7 @@ import { openClientSnapshot } from "./client/snapshot.ts";
 import { profile } from "./profile.ts";
 import { verifyDyeingExport } from "./extraction/source/hair-dyeing/inputs.ts";
 import { verifyVignetteDiscoveryExport } from "./extraction/source/vignettes/inputs.ts";
+import { verifyBinDataExport } from "./extraction/source/decode/bin-assets.ts";
 import { readJson } from "./workflow/json.ts";
 import type { ConfigSource } from "./environment/config-source.ts";
 import type { IndexedAsset } from "./extraction/types.ts";
@@ -44,6 +45,7 @@ export async function verifyResourcePackage(
       snapshot.resolvePath,
     );
     await verifyVignetteDiscoveryExport(source, index, snapshot.resolvePath);
+    await verifyBinDataExport(source, index, snapshot.resolvePath);
   }
   await verifySealedResourcePackage(directory, manifest, extraction);
   return manifest;

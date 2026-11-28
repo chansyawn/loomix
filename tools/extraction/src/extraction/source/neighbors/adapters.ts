@@ -41,6 +41,9 @@ const layouts = {
     illustration: [5, "string"],
     isVertical: [6, "uint"],
     isImageLeft: [7, "uint"],
+    rewardItem: [8, "uint"],
+    quantity: [9, "uint"],
+    unlockLevel: [10, "uint"],
   },
 } as const satisfies Record<string, Layout>;
 
@@ -161,20 +164,51 @@ export function readStories(
   records: NeighborEvidence[],
 ): NeighborStoryChapter[] {
   const chapters = new Map<string, NeighborStoryChapter>();
-  for (const row of tables.rows(profile.roots.neighborStories)) {
+  const rows = tables
+    .rows(profile.roots.neighborStories)
+    .filter((row) => accepted.has(tables.uint(row, 0, 0)))
+    .sort((first, second) => requiredId(tables, first, 3) - requiredId(tables, second, 3));
+  for (const row of rows) {
     assertLayout(tables, row, layouts.story, 11);
     const npcId = requiredId(tables, row, 0);
-    if (!accepted.has(npcId)) continue;
     const chapter = requiredId(tables, row, 1);
     const key = `${npcId}:${chapter}`;
     const title = localized(tables, row, 2);
-    const entry = chapters.get(key) ?? { key, npcId, chapter, titleZh: "", paragraphs: [] };
+    const sequence = requiredId(tables, row, 3);
+    let entry = chapters.get(key);
+    if (!entry) {
+      if (sequence !== 1) throw new Error(`Missing first story paragraph ${key}`);
+      entry = {
+        key,
+        npcId,
+        chapter,
+        titleZh: "",
+        paragraphs: [],
+        unlockLevel: requiredId(tables, row, 10),
+        readingReward: { itemId: requiredId(tables, row, 8), quantity: requiredId(tables, row, 9) },
+      };
+      for (const [fieldPath, field] of [
+        ["unlockLevel", 10],
+        ["readingReward.itemId", 8],
+        ["readingReward.quantity", 9],
+      ] as const)
+        records.push({ ...evidence("stories", key, row, [0, 1, 3, field]), fieldPath });
+    } else {
+      for (const [field, expected] of [
+        [8, entry.readingReward.itemId],
+        [9, entry.readingReward.quantity],
+        [10, entry.unlockLevel],
+      ] as const) {
+        const value = tables.uint(row, field);
+        if (value !== null && value !== expected)
+          throw new Error(`Conflicting story reward ${key}:${field}`);
+      }
+    }
     if (title !== null) {
       if (entry.titleZh && entry.titleZh !== title)
         throw new Error(`Conflicting story title ${key}`);
       entry.titleZh = title;
     }
-    const sequence = requiredId(tables, row, 3);
     if (entry.paragraphs.some((p) => p.sequence === sequence))
       throw new Error(`Duplicate story paragraph ${key}/${sequence}`);
     const bodyZh = localized(tables, row, 4);

@@ -33,6 +33,8 @@ export function enrichFieldEvidence(tables: Tables, records: NeighborEvidence[])
     415: [1],
     471: [2],
     222: [3, 4],
+    461: [5],
+    429: [5, 6],
     315: [3, 18],
   };
   for (const proof of records) {

@@ -19,15 +19,6 @@
   },
   {
     "category": "role",
-    "npcId": 1005,
-    "assetType": "Texture2D",
-    "resourceName": "1005NPC_Huanxue_s",
-    "container": "assets/moleres/rel/sres/uisprite/load/roleitem/1005npc_huanxue_s.png",
-    "source": "PetitPlanet_Data/StreamingAssets/AssetBundle/blocks/00/00144068.blk",
-    "pathId": "-8899300381191084207"
-  },
-  {
-    "category": "role",
     "npcId": 1008,
     "assetType": "Texture2D",
     "resourceName": "1008Npc_Rebeier_s",

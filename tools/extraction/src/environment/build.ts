@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { FORMAT_VERSION } from "@loomix/schema/common";
 import { buildAssetIndex } from "../client/asset-map.ts";
+import { binDataNames } from "../extraction/source/decode/bin-assets.ts";
 import { buildAssetMap, ensureAnimeStudio } from "../client/anime-studio/index.ts";
 import { isHairDyeingConfigCandidate } from "../extraction/source/hair-dyeing/inputs.ts";
 import { isVignetteDiscoveryCandidate } from "../extraction/source/vignettes/inputs.ts";
@@ -86,7 +87,7 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
         logFile: path.join(staging, "logs/asset-map.log"),
       });
       const { entries, audit } = await buildAssetIndex(map, {
-        binDataNames: new Set(Object.values(profile.binData)),
+        binDataNames,
         additionalTextAsset: (asset) =>
           isHairDyeingConfigCandidate(asset) || isVignetteDiscoveryCandidate(asset),
       });

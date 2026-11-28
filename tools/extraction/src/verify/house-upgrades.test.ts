@@ -64,7 +64,8 @@ test("房屋阶段保留共用建材和各自的图纸，独立验收核对来�
   const ids = neighborReferencedItemIds(database);
   expect(ids).toEqual(expect.arrayContaining([30031, 30104, 29000, 29002]));
   expect(ids).not.toContain(29001);
-  expect(ids).not.toContain(200002);
+  expect(ids).toContain(200002);
+  expect(neighborReferencedItemIds({ ...database, stories: [] })).not.toContain(200002);
 
   const materialProof = evidence.find(
     (entry) =>

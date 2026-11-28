@@ -31,6 +31,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
     purchaseProofs: [],
     ingredientItemIds: [],
     neighbors: {
+      commonUnlocks: [],
       source: dataset.source,
       neighbors: [],
       stars: [],

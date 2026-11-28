@@ -16,7 +16,7 @@ test("读取资料、能力与住宅，并记录字段来源", ({ onTestFinished
   const neighbor = database.neighbors.find((row) => row.id === 1010)!;
   expect(neighbor.profile).toMatchObject({ nickname: "闷果儿", birthday: { month: 9, day: 19 } });
   expect(neighbor.abilities).toEqual([
-    { unlockLevel: 5, name: "作物浇水", description: "帮忙浇水" },
+    { unlockLevel: 5, name: "作物浇水", description: "帮忙浇水", additionalRequirement: null },
   ]);
   expect(neighbor.house?.stages.length).toBeGreaterThan(0);
   expect(audit.records).toEqual(

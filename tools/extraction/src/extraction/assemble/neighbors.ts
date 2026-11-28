@@ -38,11 +38,8 @@ export function buildNeighbors(
         galaxy: star.galaxyNameZh,
         image: image(star.illustrationPath, neighbor.id, `stars.${index}.image`),
       })),
-    abilities: neighbor.abilities.map(({ unlockLevel, name, description }) => ({
-      unlockLevel,
-      name,
-      description,
-    })),
+    abilities: neighbor.abilities,
+    upgrades: neighbor.upgrades,
     house: neighbor.house?.stages.length
       ? {
           stages: neighbor.house.stages.map((stage, index) => ({
@@ -60,6 +57,8 @@ export function buildNeighbors(
       .map((story, storyIndex) => ({
         chapter: story.chapter,
         title: story.titleZh,
+        unlockLevel: story.unlockLevel,
+        readingReward: story.readingReward,
         paragraphs: story.paragraphs.map((paragraph, index) => ({
           text: paragraph.bodyZh,
           image: image(
@@ -85,5 +84,5 @@ export function buildNeighbors(
       }),
     ) as Neighbor["gifts"],
   }));
-  return parseNeighbors({ neighbors });
+  return parseNeighbors({ commonUnlocks: database.commonUnlocks, neighbors });
 }

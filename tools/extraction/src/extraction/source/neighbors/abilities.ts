@@ -1,15 +1,13 @@
+import assert from "node:assert/strict";
 import type { Tables } from "../decode/tables.ts";
+import { evidence } from "./adapters.ts";
 import type { NeighborEvidence, NeighborRecord } from "./types.ts";
-import { fieldProof, nullableText } from "./observations.ts";
+import { nullableText } from "./observations.ts";
 
-export function readAbilities(
-  tables: Tables,
-  id: number,
-  records: NeighborEvidence[],
-): Pick<NeighborRecord, "abilities"> {
-  const abilities = tables
+export function readUnlocks(tables: Tables, id: number, records: NeighborEvidence[]) {
+  return tables
     .rows(222)
-    .filter((row) => tables.uint(row, 1) === id)
+    .filter((row) => tables.uint(row, 1, 0) === id)
     .sort((a, b) => tables.id(a) - tables.id(b))
     .map((row, index) => {
       const value = {
@@ -22,15 +20,71 @@ export function readAbilities(
         ["name", [3]],
         ["description", [4]],
       ] as const)
-        fieldProof(
-          records,
-          id,
-          `abilities.${index}.${field}`,
-          row,
-          [...columns],
-          value[field] === null ? "ability_field_not_configured" : null,
-        );
+        records.push({
+          ...evidence(id ? "neighbors" : "commonUnlocks", String(id || value.unlockLevel), row, [
+            ...columns,
+          ]),
+          fieldPath: id ? `abilities.${index}.${field}` : field,
+          status: value[field] === null ? "absent" : "confirmed",
+          reasonCode: value[field] === null ? "ability_field_not_configured" : null,
+        });
       return value;
     });
+}
+
+export function readAbilities(
+  tables: Tables,
+  id: number,
+  records: NeighborEvidence[],
+): Pick<NeighborRecord, "abilities"> {
+  const rows = tables
+    .rows(461)
+    .filter(
+      (row) => tables.id(row) === id && tables.string(row, 4)?.startsWith(`NpcStar_Ability_${id}_`),
+    );
+  const unlocks = readUnlocks(tables, id, records);
+  for (const row of rows) {
+    const description = tables.text(row, 5);
+    assert.ok(
+      unlocks.some(
+        ({ unlockLevel }) =>
+          description === `亲密度达到${unlockLevel}级解锁` ||
+          description === `亲密度达到${unlockLevel}级，完成后续对话解锁`,
+      ),
+      `Unknown ability requirement ${id}: ${description}`,
+    );
+  }
+  const abilities = unlocks.map((unlock, index) => {
+    const matches = rows.filter(
+      (row) => tables.text(row, 5) === `亲密度达到${unlock.unlockLevel}级，完成后续对话解锁`,
+    );
+    assert.ok(
+      matches.length <= 1,
+      `Ambiguous additional ability requirement ${id}:${unlock.unlockLevel}`,
+    );
+    const row = matches[0];
+    const fieldPath = `abilities.${index}.additionalRequirement`;
+    if (!row) {
+      records.push({
+        collection: "neighbors",
+        key: String(id),
+        fieldPath,
+        status: "absent",
+        reasonCode: "no_additional_ability_requirement",
+        source: { kind: "tableScan", table: 461, file: "prepared/ed.obb" },
+      });
+      return { ...unlock, additionalRequirement: null };
+    }
+    const task = tables.string(row, 8);
+    assert.ok(
+      task && /^[1-9]\d*$/.test(task),
+      `Expected dialogue task ${id}:${unlock.unlockLevel}`,
+    );
+    records.push({ ...evidence("neighbors", String(id), row, [0, 4, 5, 8]), fieldPath });
+    return {
+      ...unlock,
+      additionalRequirement: { description: tables.text(row, 5)!, taskId: Number(task) },
+    };
+  });
   return { abilities };
 }

@@ -28,6 +28,8 @@ import { readDyeingInputs } from "./source/hair-dyeing/inputs.ts";
 import { verifyAcquisitionHints } from "../verify/acquisition-hints.ts";
 import type { IndexedAsset } from "./types.ts";
 import { profile } from "../profile.ts";
+import { verifyFriendship } from "../verify/friendship.ts";
+import { readMemoEntries } from "./source/neighbors/memo-entries.ts";
 
 export async function verifyCandidate(directory: string, writeReport = true): Promise<void> {
   const bundle = readCandidate(directory);
@@ -120,6 +122,7 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
     }
   }
   verifyNeighborDetails(observations.neighbors, tables);
+  verifyFriendship(dataset, tables, readMemoEntries(source), fieldEvidence.fields);
   verifyHouseUpgrades(tables, observations.neighbors, dataset.neighbors, fieldEvidence.fields);
   verifyNeighborImages(
     observations.neighborImages,

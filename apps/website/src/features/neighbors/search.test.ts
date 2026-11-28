@@ -11,10 +11,10 @@ function view() {
 
 test("只匹配友邻显示名称及其拼音", () => {
   const data = view();
-  for (const q of ["幻雪", "huanxue", "hx"]) {
+  for (const q of ["绵朵莉", "mianduoli", "mdl"]) {
     expect(queryNeighbors(data, { q, galaxy: "" }).map((neighbor) => neighbor.id)).toEqual([2]);
   }
-  for (const q of ["manna", "咪朵", "图塔的星球"]) {
+  for (const q of ["manna", "咪朵", "云果的星球", "幻雪"]) {
     expect(queryNeighbors(data, { q, galaxy: "" })).toEqual([]);
   }
 });
@@ -25,5 +25,5 @@ test("keeps galaxy filtering and ignores blank queries", () => {
   expect(queryNeighbors(data, { q: "", galaxy: "禾夏" }).map((neighbor) => neighbor.id)).toEqual([
     1, 2,
   ]);
-  expect(queryNeighbors(data, { q: "huanxue", galaxy: "帕沙" })).toEqual([]);
+  expect(queryNeighbors(data, { q: "mianduoli", galaxy: "帕沙" })).toEqual([]);
 });
