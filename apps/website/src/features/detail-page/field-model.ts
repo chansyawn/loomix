@@ -28,6 +28,7 @@ export type DetailField = { label: string; anchor?: string; fullWidth?: boolean 
       note?: string;
     }
   | { kind: "entries"; value: readonly DetailEntry[]; moreLabel?: string; note?: string }
+  | { kind: "inlineEntries"; value: readonly DetailEntry[] }
   | { kind: "effects"; value: NonNullable<DishItem["effects"]> }
   | { kind: "prices"; value: readonly ShopPurchaseQuotes[] }
 );
