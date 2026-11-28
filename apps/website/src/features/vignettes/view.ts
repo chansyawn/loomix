@@ -44,17 +44,13 @@ function describePlacement(template: Vignette, targetName: (target: RequirementT
   const labels = {
     adjacent: "相邻摆放",
     "near-water": "靠近水域",
-    "align-water": "与水边对齐",
-    "on-beach": "在沙滩上摆放",
   };
-  const placementRules = template.placementRules.flatMap((rule) => {
-    if (rule.kind === "range") return [];
-    const targets =
-      rule.kind === "adjacent" ? rule.targets : rule.kind === "near-water" ? [rule.target] : [];
+  const unassignedItemRules = template.placementRules.flatMap((rule) => {
+    const targets = rule.kind === "adjacent" ? rule.targets : [rule.target];
     const names = targets.map(targetName);
     const rows = targets.flatMap((target) => rowByTarget.get(targetKey(target)) ?? []);
     const label = rule.text?.zh ?? labels[rule.kind];
-    if (!rows.length || rows.length !== targets.length) {
+    if (rows.length !== targets.length) {
       return [{ id: rule.ruleId, label, targets: [...new Set(names)] }];
     }
 
@@ -69,7 +65,7 @@ function describePlacement(template: Vignette, targetName: (target: RequirementT
     }
     return [];
   });
-  return { rowInstructions, placementRules };
+  return { rowInstructions, unassignedItemRules };
 }
 
 function requiredEntry<Entry>(entry: Entry | undefined | null, description: string): Entry {
@@ -203,16 +199,11 @@ export function toVignetteDetail(
       : target.allTagIds.map((tagId) => tagLabel(tagIndex.get(tagId))).join(" 且 ");
   }
 
-  const { rowInstructions, placementRules } = describePlacement(template, describeTargetName);
+  const { rowInstructions, unassignedItemRules } = describePlacement(template, describeTargetName);
 
   return {
     ...summarize(template, image),
-    acquisitionHints: template.hints
-      .filter((hint) => hint.kind === "acquisition")
-      .map((hint) => hint.text.zh),
-    taskPlacementHints: template.hints
-      .filter((hint) => hint.kind === "task-placement")
-      .map((hint) => hint.text.zh),
+    taskPlacementHints: template.taskPlacementHints.map((text) => text.zh),
     requirements: template.requirements.map(
       ({ label, target, support, area, quantity, examples }, index) => {
         const size = resolveRequirementSize(area, tagIndex);
@@ -238,7 +229,7 @@ export function toVignetteDetail(
         };
       },
     ),
-    placementRules,
+    unassignedItemRules,
     creatures: template.creatureItemIds.map((itemId) => {
       const item = items.get(itemId);
       return describeItem(

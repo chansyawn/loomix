@@ -19,7 +19,6 @@ type DisplayItem = Extract<Requirement["target"], { kind: "tags" }>["matches"][n
 
 const columns = [
   { label: "物品", className: "w-1/3" },
-  { label: "显示数量", className: "w-20 text-center" },
   { label: "示例", className: "w-44" },
   { label: "摆放规则" },
 ];
@@ -71,7 +70,9 @@ function RequirementRows({
       <TableRow id={anchor}>
         <TableHead scope="row" className="h-auto wrap-anywhere whitespace-normal">
           <div className="flex items-center gap-1">
-            <span className="min-w-0 font-semibold">{name}</span>
+            <span className="min-w-0 font-semibold">
+              {name} <span className="whitespace-nowrap tabular-nums">x{quantity}</span>
+            </span>
             {matchCount > 0 ? (
               <Button
                 type="button"
@@ -97,9 +98,6 @@ function RequirementRows({
             ) : null}
           </div>
         </TableHead>
-        <TableCell className="text-center">
-          <span className="font-semibold tabular-nums">×{quantity}</span>
-        </TableCell>
         <TableCell>
           {examples.length ? (
             <ul className="flex flex-col gap-1.5">

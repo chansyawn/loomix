@@ -83,7 +83,7 @@ export function readVignettes(
   const candidates = new Map<number, Vignettes["fallbackItems"][number]>();
   const proofs: FieldEvidence[] = [];
   const knownIds = new Set(admissionRows.map(({ id }) => id));
-  const { hints: hintEntries, sha256: hintHash } = vignetteHints;
+  const { taskPlacementHints: hintEntries, sha256: hintHash } = vignetteHints;
   for (const [id] of hintEntries) assert.ok(knownIds.has(id), `Unknown vignette hint ${id}`);
   const observe = admissionRows.map(
     ({ id, play, shown, order, discoveryKey, decision, sources: discoverySources }) => {
@@ -142,12 +142,7 @@ export function readVignettes(
         tagId("座椅"),
       );
       const ruleIds = tables.vector(shown, display.rules);
-      assert.ok(
-        ruleIds &&
-          ruleIds.includes(9) === (siteCode === 2) &&
-          ruleIds.includes(10) === (siteCode === 4),
-        `Vignette site rules ${id}`,
-      );
+      assert.ok(ruleIds, `Missing vignette rules ${id}`);
       const ruleSources: EvidenceSource[] = [];
       const placementRules = readPlacementRules(
         ruleIds,
@@ -172,24 +167,23 @@ export function readVignettes(
         );
       if (neighborId !== null)
         assert.ok(neighbors.has(neighborId), `Unknown vignette neighbor ${neighborId}`);
-      const hints: Vignette["hints"] = [];
+      const taskPlacementHints: Vignette["taskPlacementHints"] = [];
       const hintSources: EvidenceSource[] = [
-        { kind: "manual", file: vignetteHintsFile, pointer: "/hints", sha256: hintHash },
+        {
+          kind: "manual",
+          file: vignetteHintsFile,
+          pointer: "/taskPlacementHints",
+          sha256: hintHash,
+        },
       ];
-      for (const [hintIndex, [templateId, kind, hash, excerpt]] of hintEntries.entries()) {
+      for (const [hintIndex, [templateId, hash]] of hintEntries.entries()) {
         if (templateId !== id) continue;
         const entry = localized(tables, hash);
-        const cleaned = cleanText(entry.text);
-        if (excerpt)
-          assert.ok(
-            cleaned.zh.includes(excerpt.zh) && cleaned.en.includes(excerpt.en),
-            `Vignette hint excerpt ${id}:${hash}`,
-          );
-        hints.push({ kind, text: excerpt ?? cleaned });
+        taskPlacementHints.push(cleanText(entry.text));
         hintSources.push(entry.source, {
           kind: "manual",
           file: vignetteHintsFile,
-          pointer: `/hints/${hintIndex}`,
+          pointer: `/taskPlacementHints/${hintIndex}`,
           sha256: hintHash,
         });
       }
@@ -222,7 +216,7 @@ export function readVignettes(
         placementRules,
         creatureItemIds: creatureId === null ? [] : [creatureId],
         neighborIds: neighborId === null ? [] : [neighborId],
-        hints,
+        taskPlacementHints,
       });
       const sourcesByField = {
         name: [table(shown, display.name), shownName.source, ...admissionSources],
@@ -241,7 +235,7 @@ export function readVignettes(
         ],
         creatureItemIds: [table(play, gameplay.creature)],
         neighborIds: [table(play, gameplay.neighbor)],
-        hints: hintSources,
+        taskPlacementHints: hintSources,
       };
       for (const [field, sources] of Object.entries(sourcesByField))
         proofs.push(proof("vignettes.templates", id, field, sources));

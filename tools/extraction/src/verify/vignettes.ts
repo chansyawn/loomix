@@ -51,8 +51,8 @@ export function verifyVignettes(
     );
     assert.deepEqual(
       template.placementRules.map(({ ruleId }) => ruleId),
-      tables.vector(row, 8),
-      `Vignette rule sequence ${id}`,
+      tables.vector(row, 8)?.filter((ruleId) => ruleId >= 2 && ruleId <= 8),
+      `Vignette item rule sequence ${id}`,
     );
     const creature = tables.string(play, 12)?.split(",")[0];
     const neighbor = tables.uint(play, 14);
