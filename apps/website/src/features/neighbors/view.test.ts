@@ -124,12 +124,80 @@ test("formats profile fields for display", () => {
   });
 });
 
-test("maps abilities with their unlock level", () => {
+test("亲密度按升级条件与能力生成等级行，故事独立按章节展示", () => {
   const { view } = fixture();
-  expect(view.neighbors[0].abilities).toEqual([
-    { unlockLevel: 6, name: "切磋", description: "可以和蛮蛮切磋" },
+  const levels = view.neighbors[0].friendshipLevels;
+  expect(levels.map((entry) => entry.level)).toEqual([1, 2, 3, 6, 7]);
+  expect(levels.find((entry) => entry.level === 6)?.unlocks).toMatchObject([
+    { name: "米友家装", personal: false },
+    { name: "切磋", personal: true, description: "可以和蛮蛮切磋" },
   ]);
-  expect(view.neighbors[1].abilities).toEqual([]);
+  expect(view.neighbors[1].friendshipLevels.map((entry) => entry.level)).toEqual([1, 6]);
+  expect(view.neighbors[0].stories[1]).toMatchObject({ chapter: 2, unlockLevel: 4, title: "归来" });
+  expect(levels.flatMap((entry) => entry.conditions)).toEqual([
+    { title: null, routes: ["与友邻再会"] },
+    { title: "《寻物》", routes: ["星屿", "主星"] },
+    { title: "完成备忘《约定》", routes: [] },
+  ]);
+});
+
+test("隐藏只有编号的任务，保留同级能力附加条件和章节，并按奖励物品解析图标", () => {
+  const { database, mapping, catalog, gameplayTags } = neighborFixture();
+  const neighbor = database.neighbors[0];
+  neighbor.upgrades[2].routes = [{ route: "default", kind: "completeTask", taskId: 4266 }];
+  neighbor.abilities[0].additionalRequirement = { description: "完成后续对话", taskId: 901 };
+  neighbor.stories[0].unlockLevel = 2;
+  neighbor.stories[0].readingReward = { itemId: 999, quantity: 17 };
+  const detail = toNeighborsView(database, createImageResolver(mapping), catalog, gameplayTags)
+    .neighbors[0];
+  expect(detail.friendshipLevels.find((entry) => entry.level === 2)).toMatchObject({
+    conditions: [],
+  });
+  expect(detail.friendshipLevels.find((entry) => entry.level === 6)?.unlocks).toMatchObject([
+    { additionalRequirement: null },
+    { additionalRequirement: { description: "完成后续对话", taskId: 901 } },
+  ]);
+  expect(detail.stories).toMatchObject([
+    {
+      chapter: 1,
+      unlockLevel: 2,
+      readingReward: { name: "碎钱", quantity: 100, image: `assets/${"5".repeat(64)}.webp` },
+    },
+    {
+      chapter: 2,
+      unlockLevel: 2,
+      readingReward: { name: "未收录物品（999）", quantity: 17, image: null },
+    },
+  ]);
+});
+
+test("隐藏任务编号时保留单线备忘标题和双路线中的再会条件", () => {
+  const { database, mapping, catalog, gameplayTags } = neighborFixture();
+  database.neighbors[0].upgrades = [
+    {
+      targetLevel: 3,
+      memoTitle: "寻物",
+      routes: [{ route: "default", kind: "completeTask", taskId: 27 }],
+    },
+    {
+      targetLevel: 2,
+      memoTitle: null,
+      routes: [
+        { route: "homePlanet", kind: "completeTask", taskId: 91 },
+        { route: "islet", kind: "secondEncounter" },
+      ],
+    },
+  ];
+  const { neighbors } = toNeighborsView(
+    database,
+    createImageResolver(mapping),
+    catalog,
+    gameplayTags,
+  );
+  expect(neighbors[0].friendshipLevels.flatMap((row) => row.conditions)).toEqual([
+    { title: null, routes: ["主星", "星屿 · 与友邻再会"] },
+    { title: "《寻物》", routes: [] },
+  ]);
 });
 
 test("resolves house stages", () => {
@@ -137,6 +205,13 @@ test("resolves house stages", () => {
   const house = view.neighbors[0].house;
   expect(house?.stages.map((stage) => stage.name)).toEqual(["蛮蛮的草顶小棚", "蛮蛮的小屋"]);
   expect(house?.stages[0].image).toBe(`assets/${"4".repeat(64)}.webp`);
+  expect(house?.stages.map((stage) => stage.upgrade)).toEqual([
+    null,
+    {
+      blueprint: { itemId: 107, name: "海岛卡片", quantity: 1 },
+      materials: [{ itemId: 1201, name: "星星石", quantity: 8 }],
+    },
+  ]);
   expect(view.neighbors[1].house).toBeNull();
 });
 

@@ -6,7 +6,7 @@ import { neighborPlaceFields, neighborProfileFields } from "./overview-fields";
 import { NeighborImage } from "./image";
 import { NeighborPreferences } from "./preferences";
 import { NeighborStories } from "./reading";
-import { NeighborAbilitiesSection } from "./abilities-section";
+import { NeighborFriendshipSection } from "./friendship-section";
 import { NeighborHouseSection } from "./house-section";
 
 export function NeighborDetailPage({
@@ -23,23 +23,23 @@ export function NeighborDetailPage({
       title: "友邻喜好",
       content: <NeighborPreferences preferences={neighbor.preferences} />,
     });
-  if (neighbor.abilities.length)
-    sections.push({
-      id: "abilities",
-      title: "能力与亲密度",
-      content: <NeighborAbilitiesSection abilities={neighbor.abilities} />,
-    });
   if (neighbor.house?.stages.length)
     sections.push({
       id: "house",
       title: "房屋",
       content: <NeighborHouseSection stages={neighbor.house.stages} />,
     });
+  if (neighbor.friendshipLevels.length)
+    sections.push({
+      id: "friendship",
+      title: "亲密度",
+      content: <NeighborFriendshipSection levels={neighbor.friendshipLevels} />,
+    });
   if (neighbor.stories.length)
     sections.push({
       id: "stories",
       title: "友邻故事",
-      content: <NeighborStories neighbor={neighbor} />,
+      content: <NeighborStories stories={neighbor.stories} />,
     });
   return (
     <DetailPage

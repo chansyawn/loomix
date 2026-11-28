@@ -52,7 +52,29 @@ export function neighborFixture() {
             },
           ]
         : [],
-    upgrades: [],
+    upgrades:
+      index === 0
+        ? [
+            {
+              targetLevel: 7,
+              memoTitle: "约定",
+              routes: [{ route: "default", kind: "completeMemo" }],
+            },
+            {
+              targetLevel: 3,
+              memoTitle: "寻物",
+              routes: [
+                { route: "islet", kind: "completeTask", taskId: 91 },
+                { route: "homePlanet", kind: "completeTask", taskId: 27 },
+              ],
+            },
+            {
+              targetLevel: 2,
+              memoTitle: null,
+              routes: [{ route: "default", kind: "secondEncounter" }],
+            },
+          ]
+        : [],
     house:
       index === 0
         ? {
@@ -69,7 +91,10 @@ export function neighborFixture() {
                 id: 1012,
                 level: 2,
                 name: "蛮蛮的小屋",
-                upgrade: null,
+                upgrade: {
+                  blueprint: { itemId: 107, quantity: 1 },
+                  materials: [{ itemId: 1201, quantity: 8 }],
+                },
                 description: "小屋说明",
                 image: illustration("houseStage"),
               },
@@ -81,7 +106,7 @@ export function neighborFixture() {
         ? [2, 1].map((chapter) => ({
             chapter,
             unlockLevel: chapter * 2,
-            readingReward: { itemId: 106, quantity: chapter * 100 },
+            readingReward: { itemId: 200002, quantity: chapter * 100 },
             title: chapter === 1 ? "启程" : "归来",
             paragraphs: [
               {
@@ -103,7 +128,13 @@ export function neighborFixture() {
           ? { love: { itemIds: [107, 1201], tagIds: [] }, favor: noGift, dislike: noGift }
           : { love: noGift, favor: noGift, dislike: noGift },
   }));
-  const database = parseNeighbors({ commonUnlocks: [], neighbors });
+  const database = parseNeighbors({
+    commonUnlocks: [
+      { unlockLevel: 6, name: "米友家装", description: "帮助友邻装修" },
+      { unlockLevel: 1, name: "交换联络方式", description: null },
+    ],
+    neighbors,
+  });
   const mapping: ImageIndex = {
     images: [
       asset("star", "illustration", "a".repeat(64)),
@@ -132,6 +163,7 @@ export function neighborFixture() {
     gameplayTags,
     { kind: "reference", id: 106, name: "星空卡片" },
     { kind: "reference", id: 107, name: "海岛卡片" },
+    { kind: "reference", id: 200002, name: "碎钱", image: { assetId: "item", variant: "icon" } },
     {
       kind: "material",
       id: 1201,

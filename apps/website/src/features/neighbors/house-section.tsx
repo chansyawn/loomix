@@ -30,6 +30,27 @@ export function NeighborHouseSection({
               </p>
             )}
           </ItemContent>
+          {stage.upgrade && (
+            <details className="min-w-0 basis-full border-t pt-2">
+              <summary className="cursor-pointer font-medium">升级所需</summary>
+              <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
+                <dt className="text-muted-foreground">订单图纸</dt>
+                <dd className="wrap-anywhere">
+                  {stage.upgrade.blueprint.name} ×{stage.upgrade.blueprint.quantity}
+                </dd>
+                <dt className="text-muted-foreground">建材</dt>
+                <dd>
+                  <ul className="grid gap-0.5">
+                    {stage.upgrade.materials.map((material) => (
+                      <li key={material.itemId} className="wrap-anywhere">
+                        {material.name} ×{material.quantity}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </dl>
+            </details>
+          )}
         </Item>
       ))}
     </div>
