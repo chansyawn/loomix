@@ -54,7 +54,7 @@ export function NeighborPreferences({
               )}
               {group.tags.length > 0 && (
                 <div className="flex flex-col gap-2">
-                  <dt className="text-xs text-muted-foreground">偏好标签</dt>
+                  <dt className="text-xs text-muted-foreground">标签</dt>
                   <dd className="flex flex-wrap gap-2">
                     {group.tags.map((tag) => (
                       <Badge

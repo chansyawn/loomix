@@ -7,44 +7,37 @@ import { NeighborImage } from "./image";
 
 type HouseStage = NonNullable<NeighborDetail["house"]>["stages"][number];
 
-function HouseUpgradeRequirements({
-  level,
-  upgrade,
-}: {
-  level: number;
-  upgrade: NonNullable<HouseStage["upgrade"]>;
-}) {
+function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage["upgrade"]> }) {
   const { blueprint, materials } = upgrade;
   return (
-    <section className="grid gap-3">
-      <h3 className="font-medium">升至 {level} 级所需</h3>
-      <div className="grid items-start gap-4 @min-[26rem]/detail-content:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <figure className="mx-auto grid w-full max-w-56 gap-2 text-center">
-          <NeighborImage image={blueprint.image} name={blueprint.name} className="aspect-3/2" />
-          <figcaption className="text-sm font-medium wrap-anywhere">
-            {blueprint.name}{" "}
-            <span className="whitespace-nowrap tabular-nums">×{blueprint.quantity}</span>
-          </figcaption>
-        </figure>
-        <div className="grid gap-2">
-          <h4 className="text-sm text-muted-foreground">建材</h4>
-          <ul className="grid gap-2">
-            {materials.map((material) => (
-              <li key={material.itemId} className="min-w-0">
-                <GameplayRelationItem
-                  name={material.name}
-                  image={material.image}
-                  quantity={material.quantity}
-                  destination={relatedItemLocation({
-                    id: material.itemId,
-                    browsable: material.browsable,
-                  })}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+    <section
+      aria-label="升级所需"
+      className="grid items-start gap-4 @min-[26rem]/detail-content:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+    >
+      <figure className="mx-auto grid w-full max-w-56 gap-2 text-center">
+        <NeighborImage image={blueprint.image} name={blueprint.name} className="aspect-3/2" />
+        <figcaption className="text-sm font-medium wrap-anywhere">
+          {blueprint.name}
+          {blueprint.quantity > 1 && (
+            <span className="ms-1 whitespace-nowrap tabular-nums">×{blueprint.quantity}</span>
+          )}
+        </figcaption>
+      </figure>
+      <ul aria-label="建材" className="grid gap-2">
+        {materials.map((material) => (
+          <li key={material.itemId} className="min-w-0">
+            <GameplayRelationItem
+              name={material.name}
+              image={material.image}
+              quantity={material.quantity}
+              destination={relatedItemLocation({
+                id: material.itemId,
+                browsable: material.browsable,
+              })}
+            />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -85,9 +78,7 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
               {stage.description}
             </p>
           )}
-          {stage.upgrade && (
-            <HouseUpgradeRequirements level={stage.level} upgrade={stage.upgrade} />
-          )}
+          {stage.upgrade && <HouseUpgradeRequirements upgrade={stage.upgrade} />}
         </Fragment>
       ))}
     </div>

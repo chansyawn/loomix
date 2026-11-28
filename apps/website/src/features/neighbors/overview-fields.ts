@@ -33,7 +33,7 @@ export function neighborPlaceFields(
   islets: DetailResourceState<ReturnType<typeof neighborEncounterIslets>> | undefined,
   vignettes: DetailResourceState<ReturnType<typeof neighborVignettes>> | undefined,
 ): DetailField[] {
-  const isletLabel = "邂逅候选星屿";
+  const isletLabel = "邂逅星屿";
   const vignetteLabel = "关联小栖地";
   return [
     placeField(isletLabel, islets, ({ islets: candidates, unconfirmedRegions }) => {
