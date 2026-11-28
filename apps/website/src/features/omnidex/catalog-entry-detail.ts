@@ -6,7 +6,7 @@ import { furnitureDetailData } from "../furniture/data";
 import { clothingDetail } from "../clothing/detail";
 import { clothingCounterpart } from "../clothing/counterpart";
 import { creaturesDetail } from "../creatures/detail";
-import { plantsDetail } from "../plants/detail";
+import { growthStageDetail, plantsDetail } from "../plants/detail";
 import { dishesDetail } from "../dishes/detail";
 import { buildMiscellaneousDetail } from "../miscellaneous/detail";
 import { ingredientUsage } from "../ingredients/model";
@@ -99,6 +99,8 @@ export function catalogEntryDetail(data: OmnidexCatalog, id: number) {
         category: "plants" as const,
         detail: plantsDetail(view.plants, "harvestablePlants", id),
       };
+    case "growthStage":
+      return { category: "plants" as const, detail: growthStageDetail(view.plants, row) };
     case "dish":
       return {
         category: "dishes" as const,

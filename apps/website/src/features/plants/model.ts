@@ -4,7 +4,7 @@ import type { InspoCardFaceData } from "../omnidex/inspo-card";
 
 type ResolvedGrowth<G extends Growth = Growth> = G extends Growth
   ? Omit<G, "stages"> & {
-      stages: (Omit<G["stages"][number], "image"> & { image: string | null; stockId?: number })[];
+      stages: (G["stages"][number] & Pick<CatalogEntrySummary, "name" | "image">)[];
     }
   : never;
 export type PlantGrowth = ResolvedGrowth;
@@ -64,6 +64,7 @@ export type FlowerHybridizationSeries = {
   recipes: FlowerHybridizationRecipe[];
 };
 export interface PlantsData {
+  stageSeedsById: ReadonlyMap<number, StageSeed[]>;
   harvestablePlants: HarvestablePlant[];
   items: PlantItem[];
   series: PlantSeries[];
@@ -71,6 +72,8 @@ export interface PlantsData {
   itemRefs: ReadonlyMap<number, IngredientItem>;
   sourceTreesByItemId: ReadonlyMap<number, PlantItem[]>;
 }
+
+export type StageSeed = Pick<PlantSeed, "id" | "name" | "image"> & { note: string };
 
 export function seedSeries(seed: PlantSeed, groups: PlantSeries[]): PlantSeries[] {
   const plantIds = new Set(seed.plantIds);

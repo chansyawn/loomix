@@ -6,14 +6,8 @@ import { createImageResolver } from "@loomix/schema/assets";
 import type { ImageIndex } from "@loomix/schema/assets";
 import type { IngredientItem } from "../omnidex-view";
 import type { InspoCardReference } from "../omnidex/inspo-card";
-import type {
-  HarvestablePlant,
-  PlantItem,
-  PlantSeed,
-  PlantSummary,
-  PlantsData,
-  PlantGrowth,
-} from "./model";
+import { indexStageSeeds, isNormalMatureForm } from "./growth";
+import type { HarvestablePlant, PlantItem, PlantSeed, PlantSummary, PlantsData } from "./model";
 
 export function splitPlantValues(value: string | null): string[] {
   return value
@@ -30,9 +24,7 @@ export function plantSeriesImage(name: string, members: PlantItem[]): string | n
       member.summary.growths.flatMap(({ growth }) =>
         growth.kind === "crop"
           ? growth.matureStages
-              .filter(
-                (stage) => stage.tag === "CROP_TAG_NORMAL" || stage.rank === "CROP_RANK_NORMAL",
-              )
+              .filter(isNormalMatureForm)
               .flatMap(
                 (mature) =>
                   growth.stages.find((stage) => stage.id === mature.stageId)?.plantId ?? [],
@@ -61,7 +53,6 @@ export function buildPlantsData(
   const stocks = catalog.items.filter(
     (item) => item.kind === "cropPlant" || item.kind === "flowerPlant",
   );
-  const stockIds = new Set(stocks.map((item) => item.id));
   const seeds: PlantSeed[] = catalog.items
     .filter((item): item is ItemOf<"seed"> => item.kind === "seed")
     .map(({ kind: _kind, tagIds: _tagIds, growth, ...seed }) => ({
@@ -70,12 +61,12 @@ export function buildPlantsData(
       plantIds: growthPlantIds(growth),
       growth: {
         ...growth,
-        stages: growth.stages.map((stage) => ({
-          ...stage,
-          image: image(stage.image),
-          ...(stockIds.has(stage.id) ? { stockId: stage.id } : {}),
-        })),
-      } as PlantGrowth,
+        stages: growth.stages.map((stage) => {
+          const record = itemRefs.get(stage.id);
+          if (!record) throw new Error(`Missing growth stage ${stage.id} for seed ${seed.id}`);
+          return { ...stage, name: record.name, image: record.image };
+        }),
+      },
     }));
   const seedsByPlant = new Map<number, PlantSeed[]>();
   for (const seed of seeds)
@@ -92,7 +83,7 @@ export function buildPlantsData(
         [...ids].flatMap((id) => seedsByPlant.get(id) ?? []).map((seed) => [seed.id, seed]),
       ).values(),
     ];
-    const configurations = new Map<number, { id: number; name: string; growth: PlantGrowth }>();
+    const configurations = new Map<number, PlantSummary["growths"][number]>();
     for (const seed of relatedSeeds)
       configurations.set(seed.id, {
         id: seed.id,
@@ -197,5 +188,13 @@ export function buildPlantsData(
   for (const tree of items)
     for (const id of unique(tree.treeDrops?.map((drop) => drop.itemId) ?? []))
       sourceTreesByItemId.set(id, [...(sourceTreesByItemId.get(id) ?? []), tree]);
-  return { items, series, seeds, harvestablePlants, itemRefs, sourceTreesByItemId };
+  return {
+    items,
+    series,
+    seeds,
+    harvestablePlants,
+    itemRefs,
+    sourceTreesByItemId,
+    stageSeedsById: indexStageSeeds(seeds),
+  };
 }

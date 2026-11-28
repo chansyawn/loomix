@@ -8,6 +8,7 @@ import { plantMatureForms } from "./growth";
 import { sourceTreesForItem } from "./model";
 import type { View } from "./search";
 import type { FlowerHybridizationSeries, PlantItem, PlantSeries } from "./model";
+import type { CatalogEntrySummary } from "../omnidex-view";
 
 function flowerHybridizationSeries(
   series: PlantSeries,
@@ -41,9 +42,7 @@ export function plantsDetail(
   if (view === "harvestablePlants") {
     const record = data.harvestablePlants.find((stock) => stock.id === id);
     if (!record) throw notFound();
-    const seeds = data.seeds.filter((seed) =>
-      seed.growth.stages.some((stage) => stage.stockId === id),
-    );
+    const seeds = data.stageSeedsById.get(id) ?? [];
     return { kind: "harvestablePlant" as const, record, seeds };
   }
   const itemsById = new Map(data.items.map((item) => [item.id, item]));
@@ -52,13 +51,20 @@ export function plantsDetail(
     const record = itemsById.get(id);
     if (!record) throw notFound();
     const seeds = data.seeds.filter((seed) => seed.plantIds.includes(id));
+    const stageSeeds = data.stageSeedsById.get(id) ?? [];
+    const stageSeedIds = new Set(stageSeeds.map((seed) => seed.id));
     const stocks = data.harvestablePlants.filter((stock) => stock.harvest.id === id);
     return {
       kind: "item" as const,
       record,
       navigation,
       matureForms: plantMatureForms(seeds, id, stocks),
-      seeds,
+      seeds: [
+        ...stageSeeds,
+        ...seeds
+          .filter((seed) => !stageSeedIds.has(seed.id))
+          .map(({ id, name, image }) => ({ id, name, image, note: null })),
+      ],
       stocks,
       cooking: ingredients ? ingredientUsage(ingredients, id) : null,
       sourceTrees: sourceTreesForItem(data, id),
@@ -92,7 +98,11 @@ export function plantsDetail(
   };
 }
 
-export type PlantsDetail = ReturnType<typeof plantsDetail>;
+export function growthStageDetail(data: PlantsData, record: CatalogEntrySummary) {
+  return { kind: "growthStage" as const, record, seeds: data.stageSeedsById.get(record.id) ?? [] };
+}
+
+export type PlantsDetail = ReturnType<typeof plantsDetail | typeof growthStageDetail>;
 
 export async function loadPlantsDetail(view: View, value: string): Promise<PlantsDetail> {
   const id = parsePlantId(value);

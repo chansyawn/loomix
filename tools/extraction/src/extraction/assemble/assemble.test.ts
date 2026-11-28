@@ -113,10 +113,10 @@ test("同一源对象跨用途共享原图，组装同时投影图片引用和�
   expect(JSON.stringify(assemble(observations, [original], input))).toBe(JSON.stringify(result));
 });
 
-test("种子和同号阶段保留独立用途，缺图原因投影到嵌套字段", () => {
+test("种子引用正式阶段，缺图原因归属阶段物品", () => {
   const observations = clientReadRecordsFixture();
   const seed = need("seed", 1, "icon");
-  const stage = need("stage", 1, "icon");
+  const stage = need("item", 3, "icon");
   stage.references = [];
   stage.candidates = [];
   observations.imageObjects = [object];
@@ -128,9 +128,10 @@ test("种子和同号阶段保留独立用途，缺图原因投影到嵌套字�
       image: { use: seed.id },
       growth: {
         kind: "staged",
-        stages: [{ id: 1, name: "幼苗", plantId: 2, image: { use: stage.id } }],
+        stages: [{ id: 3, plantId: 2 }],
       },
     },
+    { ...material(3), kind: "growthStage", image: { use: stage.id } },
   ];
   observations.catalog.items.push({
     ...material(2),
@@ -155,8 +156,8 @@ test("种子和同号阶段保留独立用途，缺图原因投影到嵌套字�
   );
   expect(result.fieldEvidence.fields).toContainEqual(
     expect.objectContaining({
-      entity: { collection: "catalog.items", id: 1 },
-      fieldPath: "growth.stages.0.image",
+      entity: { collection: "catalog.items", id: 3 },
+      fieldPath: "image",
       status: "unresolved",
       reasonCode: stage.reason,
     }),

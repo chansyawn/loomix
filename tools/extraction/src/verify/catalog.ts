@@ -264,6 +264,20 @@ export function verifyCatalogSources(
     ...cardIds,
     ...outfits.map((row) => tables.id(row)),
   ]);
+  const expectedStages = new Set(
+    observations.diagnostics.collection.growths.flatMap((growth) =>
+      growth.stages.map((stage) => stage.id),
+    ),
+  );
+  const extraStages = [...expectedStages].filter((id) => !expectedFormal.has(id));
+  assert.deepEqual(
+    sorted(
+      dataset.catalog.items.filter((item) => item.kind === "growthStage").map((item) => item.id),
+    ),
+    sorted(extraStages),
+    "Exact additional growth stage admission",
+  );
+  for (const id of extraStages) expectedFormal.add(id);
   const actualFormal = [
     ...dataset.catalog.items.filter((entry) => entry.kind !== "reference"),
     ...dataset.catalog.collections,
@@ -273,6 +287,19 @@ export function verifyCatalogSources(
     if (item.kind === "reference") continue;
     const row = main.get(item.id);
     assert.ok(row);
+    if (item.kind === "growthStage") {
+      assert.equal(item.name, text(tables.text(row, 1)), `Independent stage name ${item.id}`);
+      assert.equal(
+        item.description,
+        text(tables.text(ui.get(item.id), 27)),
+        `Independent stage description ${item.id}`,
+      );
+      assert.equal(
+        item.quality,
+        ui.has(item.id) ? tables.uint(ui.get(item.id), 15, 0) : null,
+        `Independent stage quality ${item.id}`,
+      );
+    }
     const type = tables.byId(716).get(tables.uint(row, 2, 0));
     assert.ok(type);
     const names = [

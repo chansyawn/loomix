@@ -128,6 +128,7 @@ const categoryByKind = {
   neighborOutfit: "neighborOutfit",
   creature: "creatures",
   plant: "plants",
+  growthStage: "plants",
   cropPlant: "plants",
   flowerPlant: "plants",
   seed: "plants",
@@ -180,6 +181,7 @@ export function toOmnidexView(
     furnitureUsesByMaterialId: new Map(),
     creatures: { series: [], items: [] },
     plants: {
+      stageSeedsById: new Map(),
       harvestablePlants: [],
       series: [],
       items: [],

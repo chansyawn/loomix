@@ -26,24 +26,7 @@ export function assembleCatalog(
         image: image(item.image?.use ?? null, "catalog.items", item.id, "image"),
       };
     }
-    if (item.kind !== "seed")
-      return { ...item, image: image(item.image?.use ?? null, "catalog.items", item.id, "image") };
-    return {
-      ...item,
-      image: image(item.image?.use ?? null, "catalog.items", item.id, "image"),
-      growth: {
-        ...item.growth,
-        stages: item.growth.stages.map((stage, index) => ({
-          ...stage,
-          image: image(
-            stage.image?.use ?? null,
-            "catalog.items",
-            item.id,
-            `growth.stages.${index}.image`,
-          ),
-        })),
-      },
-    };
+    return { ...item, image: image(item.image?.use ?? null, "catalog.items", item.id, "image") };
   });
   const collections = observed.collections.map((entry) => ({
     ...entry,

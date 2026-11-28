@@ -276,9 +276,12 @@ test("种子内嵌生长配置，阶段必须指向正式植物", () => {
   const dataset = datasetFixture();
   const growth = {
     kind: "staged" as const,
-    stages: [{ id: 20, name: "植株", image: null, plantId: 1 }],
+    stages: [{ id: 20, plantId: 1 }],
   };
-  dataset.catalog.items.push(reference(1), seed(10, growth));
+  dataset.catalog.items.push(reference(1), seed(10, growth), {
+    ...material(20),
+    kind: "growthStage",
+  });
   expect(messages(dataset)).toContain("Unknown plant 1");
   dataset.catalog.items[0] = plant(1);
   expect(validateDataset(dataset)).toEqual([]);

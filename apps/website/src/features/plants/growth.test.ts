@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { growthStageGroups, plantMatureForms } from "./growth";
+import { cropGrowthStages, indexStageSeeds, plantMatureForms } from "./growth";
 import { plantSeedFixture } from "./fixture";
 import type { PlantGrowth } from "./model";
 
@@ -21,18 +21,27 @@ const growth: Extract<PlantGrowth, { kind: "crop" }> = {
   ],
 };
 
-test("按明确阶段角色分组，成熟形态使用角色顺序而非阶段数组顺序", () => {
-  expect(growthStageGroups(growth)).toEqual([
-    { label: "初始生长", ids: [11] },
-    { label: "成熟形态", ids: [13, 12] },
-    { label: "再次生长", ids: [11] },
-    { label: "枯萎形态", ids: [14] },
-  ]);
+test("生长阶段串起苗期、代表成熟株和枯萎株，成熟形态列表保留配置顺序", () => {
+  const stages = cropGrowthStages(growth);
+  expect(stages.sequence.map(({ id }) => id)).toEqual([11, 13, 14]);
+  expect(stages.mature.map(({ id }) => id)).toEqual([13, 12]);
+  expect(stages.regrowth).toBe("repeat-initial");
   const seed = plantSeedFixture({ id: 10, growth });
   expect(plantMatureForms([seed], 1, []).map(({ stage }) => stage.image)).toEqual([
     "second",
     "first",
   ]);
+});
+
+test.each([
+  { tag: "CROP_TAG_NORMAL", rank: null },
+  { tag: null, rank: "CROP_RANK_NORMAL" },
+])("优先使用普通成熟株作为代表形态 %o", (normal) => {
+  const stages = cropGrowthStages({
+    ...growth,
+    matureStages: [growth.matureStages[0], { stageId: 12, ...normal }],
+  });
+  expect(stages.sequence.map(({ id }) => id)).toEqual([11, 12, 14]);
 });
 
 test("保留全部种子来源，过滤其他产物、非成熟阶段和缺失阶段", () => {
@@ -64,7 +73,7 @@ test("保留全部种子来源，过滤其他产物、非成熟阶段和缺失�
 
 test("仅省略与来源植株编号、名称和图片均相同的形态，保留同编号的变体", () => {
   const stock = { id: 12, name: "番茄株", image: "tomato" };
-  const stage = { ...stock, stockId: stock.id, plantId: 1 };
+  const stage = { ...stock, plantId: 1 };
   const variants = [stage, { ...stage, name: "变种" }, { ...stage, image: "other" }];
   const seeds = variants.map((variant, index) =>
     plantSeedFixture({
@@ -75,15 +84,37 @@ test("仅省略与来源植株编号、名称和图片均相同的形态，保�
   expect(plantMatureForms(seeds, 1, [stock]).map((form) => form.stage)).toEqual(variants.slice(1));
 });
 
-test("普通阶段仅保留既有顺序，不推测成熟状态；缺失生长角色不创建空组", () => {
+test("普通阶段不推测成熟状态，单茬作物可缺少再生与枯萎配置", () => {
   const seed = plantSeedFixture({ id: 30, plantIds: [2, 1] });
-  expect(growthStageGroups(seed.growth)).toEqual([
-    { label: "阶段", ids: seed.growth.stages.map((stage) => stage.id) },
-  ]);
   expect(plantMatureForms([seed], 1, [])).toEqual([]);
-  expect(
-    growthStageGroups({ ...growth, regrowthStageIds: [], witheredStageId: null }).map(
-      (group) => group.label,
-    ),
-  ).toEqual(["初始生长", "成熟形态"]);
+  const stages = cropGrowthStages({ ...growth, regrowthStageIds: [], witheredStageId: null });
+  expect(stages.regrowth).toEqual([]);
+  expect(stages.sequence.map(({ id }) => id)).toEqual([11, 13]);
+});
+
+test("阶段反查按种子合并所有角色，普通生长链保留位置", () => {
+  const first = plantSeedFixture({ id: 100, growth });
+  const second = plantSeedFixture({
+    id: 101,
+    growth: { kind: "staged", stages: [growth.stages[2]!, growth.stages[0]!] },
+  });
+  const sources = indexStageSeeds([first, second]);
+  expect(sources.get(11)).toMatchObject([
+    { id: 100, note: "初次生长 · 第 1 阶段、再次生长 · 第 1 阶段" },
+    { id: 101, note: "第 2 / 2 阶段" },
+  ]);
+  expect(sources.get(12)).toMatchObject([{ id: 100, note: "成熟形态" }]);
+  expect(sources.get(14)).toMatchObject([{ id: 100, note: "枯萎" }]);
+});
+
+test("再生阶段仅在编号和顺序与初始阶段完全相同时合并", () => {
+  const first = growth.stages[0];
+  const second = { ...first, id: 15 };
+  const crop = { ...growth, initialStageIds: [11, 15], stages: [...growth.stages, second] };
+  expect(cropGrowthStages({ ...crop, regrowthStageIds: [11, 15] }).regrowth).toBe("repeat-initial");
+  expect(cropGrowthStages({ ...crop, regrowthStageIds: [15, 11] }).regrowth).toEqual([
+    second,
+    first,
+  ]);
+  expect(cropGrowthStages({ ...crop, regrowthStageIds: [15] }).regrowth).toEqual([second]);
 });

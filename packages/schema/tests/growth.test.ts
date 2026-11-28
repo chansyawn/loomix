@@ -11,9 +11,9 @@ import { datasetFixture, material, plant, seed } from "./fixture.ts";
 const staged: Growth = {
   kind: "staged",
   stages: [
-    { id: 20, name: "幼苗", image: null, plantId: null },
-    { id: 21, name: "植株", image: null, plantId: 1 },
-    { id: 22, name: "后续形态", image: null, plantId: null },
+    { id: 20, plantId: null },
+    { id: 21, plantId: 1 },
+    { id: 22, plantId: null },
   ],
 };
 const crop: Growth = {
@@ -32,13 +32,17 @@ test("植株使用独立物品 ID，收获物分类及阶段关联必须一致",
   const flower = { ...plant(2), category: "花" };
   const stock = { ...material(21), kind: "cropPlant" as const, harvestItemId: 1 };
   const flowerStock = { ...material(50), kind: "flowerPlant" as const, harvestItemId: 2 };
-  const valid = [tomato, flower, seed(30, crop), stock, flowerStock];
+  const stages = [20, 22].map((id) => ({ ...material(id), kind: "growthStage" as const }));
+  const valid = [tomato, flower, seed(30, crop), ...stages, stock, flowerStock];
   expect(validateCatalog({ ...catalog, items: valid })).toEqual([]);
   for (const changed of [
     [...valid, stock],
-    [...valid.slice(0, 3), { ...stock, harvestItemId: 2 }],
+    [...valid.filter((item) => item.id !== 21), { ...stock, harvestItemId: 2 }],
     [tomato, flower, { ...flowerStock, harvestItemId: 99 }],
-    [...valid.slice(0, 3), { ...flowerStock, id: 21 }],
+    [...valid.filter((item) => item.id !== 21), { ...flowerStock, id: 21 }],
+    valid.filter((item) => item.id !== 20),
+    [...valid.filter((item) => item.id !== 20), material(20)],
+    [...valid, { ...stages[0]!, id: 99 }],
   ])
     expect(validateCatalog({ ...catalog, items: changed })).not.toEqual([]);
 });
