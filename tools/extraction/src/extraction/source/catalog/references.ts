@@ -4,14 +4,21 @@ import type { SourceProof, WithImageUses } from "../../model.ts";
 import type { Row } from "../../types.ts";
 import type { imageCollector } from "../images.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
+import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
 import { plainText } from "./model.ts";
 import { localizedSources } from "./collection/evidence.ts";
 
 export function readReferences(
   context: Pick<ContentContext, "tables" | "main">,
   ids: readonly number[],
-  currencyIds: ReadonlySet<number>,
-  images: Pick<ReturnType<typeof imageCollector>, "configured">,
+  {
+    currencyIds,
+    blueprintImages,
+  }: {
+    currencyIds: ReadonlySet<number>;
+    blueprintImages: ReadonlyMap<number, NeighborImageSlot>;
+  },
+  images: Pick<ReturnType<typeof imageCollector>, "configured" | "need">,
 ) {
   const { tables, main } = context;
   const iconPaths = (row: Row) => [
@@ -49,7 +56,29 @@ export function readReferences(
         reasonCode: value === null ? "item_detail_not_configured" : null,
       });
     let image = null;
-    if (currencyIds.has(id)) {
+    const blueprint = blueprintImages.get(id);
+    if (blueprint) {
+      const [config] = blueprint.configuration;
+      if (!config) throw new Error(`Missing blueprint image configuration ${id}`);
+      image = {
+        use: images.need(
+          { kind: "item", id, field: "image" },
+          [{ object: blueprint.object, reference: config.reference }],
+          "illustration",
+          [
+            {
+              kind: "table",
+              file: "prepared/ed.obb",
+              table: config.table,
+              rowOffset: config.rowOffset,
+              fields: [0, config.field],
+            },
+          ],
+          "configured_resource_missing",
+          true,
+        ),
+      };
+    } else if (currencyIds.has(id)) {
       const sources: EvidenceSource[] = rows.map((row) => ({
         kind: "table",
         file: "prepared/ed.obb",

@@ -87,7 +87,14 @@ export function toNeighborsView(
 ) {
   const index = createCatalogIndex(catalog);
   function namedAmount({ itemId, quantity }: ItemAmount) {
-    return { itemId, name: index.items.get(itemId)?.name ?? `未收录物品（${itemId}）`, quantity };
+    const item = index.items.get(itemId);
+    return {
+      itemId,
+      name: item?.name ?? `未收录物品（${itemId}）`,
+      quantity,
+      image: image(item?.image ?? null),
+      browsable: !!item && hasCatalogItemDetail(item),
+    };
   }
   const tags = createGameplayTagIndex(gameplayTags.tags);
   const filterableTags = visibleTagIds(
@@ -129,10 +136,7 @@ export function toNeighborsView(
           chapter: story.chapter,
           title: story.title,
           unlockLevel: story.unlockLevel,
-          readingReward: {
-            ...namedAmount(story.readingReward),
-            image: image(index.items.get(story.readingReward.itemId)?.image ?? null),
-          },
+          readingReward: namedAmount(story.readingReward),
           paragraphs: story.paragraphs.map((paragraph) => ({
             text: paragraph.text,
             layout: paragraph.layout,

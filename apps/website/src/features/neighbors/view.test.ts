@@ -200,7 +200,7 @@ test("隐藏任务编号时保留单线备忘标题和双路线中的再会条�
   ]);
 });
 
-test("resolves house stages", () => {
+test("房屋升级保留图纸大图、建材图标和可跳转的建材条目", () => {
   const { view } = fixture();
   const house = view.neighbors[0].house;
   expect(house?.stages.map((stage) => stage.name)).toEqual(["蛮蛮的草顶小棚", "蛮蛮的小屋"]);
@@ -208,8 +208,22 @@ test("resolves house stages", () => {
   expect(house?.stages.map((stage) => stage.upgrade)).toEqual([
     null,
     {
-      blueprint: { itemId: 107, name: "海岛卡片", quantity: 1 },
-      materials: [{ itemId: 1201, name: "星星石", quantity: 8 }],
+      blueprint: {
+        itemId: 29011,
+        name: "桃穗侠舍小屋图纸",
+        quantity: 1,
+        image: `assets/${"6".repeat(64)}.webp`,
+        browsable: false,
+      },
+      materials: [
+        {
+          itemId: 1201,
+          name: "星星石",
+          quantity: 8,
+          image: `assets/${"5".repeat(64)}.webp`,
+          browsable: true,
+        },
+      ],
     },
   ]);
   expect(view.neighbors[1].house).toBeNull();

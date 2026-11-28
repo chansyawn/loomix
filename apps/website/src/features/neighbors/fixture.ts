@@ -92,7 +92,7 @@ export function neighborFixture() {
                 level: 2,
                 name: "蛮蛮的小屋",
                 upgrade: {
-                  blueprint: { itemId: 107, quantity: 1 },
+                  blueprint: { itemId: 29011, quantity: 1 },
                   materials: [{ itemId: 1201, quantity: 8 }],
                 },
                 description: "小屋说明",
@@ -142,6 +142,7 @@ export function neighborFixture() {
       asset("favour", "illustration", "b".repeat(64)),
       asset("role", "illustration", "c".repeat(64)),
       asset("houseStage", "illustration", "4".repeat(64)),
+      asset("houseBlueprint", "illustration", "6".repeat(64)),
       asset("item", "icon", "5".repeat(64)),
     ],
   };
@@ -163,6 +164,12 @@ export function neighborFixture() {
     gameplayTags,
     { kind: "reference", id: 106, name: "星空卡片" },
     { kind: "reference", id: 107, name: "海岛卡片" },
+    {
+      kind: "reference",
+      id: 29011,
+      name: "桃穗侠舍小屋图纸",
+      image: illustration("houseBlueprint"),
+    },
     { kind: "reference", id: 200002, name: "碎钱", image: { assetId: "item", variant: "icon" } },
     {
       kind: "material",

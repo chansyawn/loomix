@@ -211,12 +211,23 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
   );
   const discovery = readVignetteDiscovery(source, index);
   const purchases = readPurchaseOffers(context.tables, discovery, profile.dataRevision);
+  const neighborImages = readNeighborImages(
+    context.tables,
+    neighbors.database.neighbors,
+    index,
+    images.locate,
+  );
   const catalog = readCatalog({
     purchases: purchases.data,
     observations: collection.catalog,
     context,
     crafting,
     images,
+    blueprintImages: new Map(
+      neighborImages.flatMap(({ blueprints }) =>
+        blueprints.map(({ itemId, large }) => [itemId, large] as const),
+      ),
+    ),
     referencedItemIds: [
       ...neighborReferencedItemIds(neighbors.database),
       ...starseaItemIds(starsea.data.islets),
@@ -264,12 +275,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       context.recipesByProduct,
       clientIconResolver(index, images.locate),
     ),
-    neighborImages: readNeighborImages(
-      context.tables,
-      neighbors.database.neighbors,
-      index,
-      images.locate,
-    ),
+    neighborImages,
     hairDyeing,
     vignettes: readVignettes(
       context.tables,

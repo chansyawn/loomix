@@ -2,10 +2,48 @@ import { expect, onTestFinished, test } from "vite-plus/test";
 import { createFixture } from "../neighbors/fixtures/tables.ts";
 import { imageCollector } from "../images.ts";
 import { readReferences } from "./references.ts";
+import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
 
 const small = "UISprite/Coins/Small";
 const large = "UISprite/Coins/Large";
 const missing = "UISprite/Coins/Missing";
+
+test("房屋图纸按物品 ID 绑定已提取的大图，仅供引用的同名物品不取图", ({ onTestFinished }) => {
+  const fixture = createFixture({
+    318: [
+      [11, { text: "小屋图纸" }],
+      [12, { text: "小屋图纸" }],
+    ],
+    325: [],
+  });
+  onTestFinished(fixture.cleanup);
+  const { tables } = fixture.input;
+  const large: NeighborImageSlot = {
+    resourceName: "HouseLarge",
+    object: "b".repeat(64),
+    ownership: "table-relation",
+    configuration: [
+      { table: 325, field: 5, rowOffset: 20, reference: "UISprite/Load/Item/HouseLarge" },
+    ],
+  };
+  const images = imageCollector([], new Map());
+  const { items } = readReferences(
+    { tables, main: tables.byId(318) },
+    [11, 12],
+    { currencyIds: new Set(), blueprintImages: new Map([[11, large]]) },
+    images,
+  );
+  expect(items.map(({ image }) => image)).toEqual([{ use: "item:11:image" }, null]);
+  expect(images.needs).toMatchObject([
+    {
+      id: "item:11:image",
+      required: true,
+      variant: "illustration",
+      candidates: [{ object: large.object, reference: large.configuration[0]!.reference, rank: 0 }],
+      sources: [{ table: 325, fields: [0, 5], rowOffset: 20 }],
+    },
+  ]);
+});
 
 test.each([
   { smallPath: small, largePath: large, expected: small, rank: 0 },
@@ -47,7 +85,7 @@ test.each([
     const { items } = readReferences(
       { tables, main: tables.byId(318) },
       [1, 2],
-      new Set([2]),
+      { currencyIds: new Set([2]), blueprintImages: new Map() },
       images,
     );
     expect(items.map((item) => item.image)).toEqual([null, { use: "item:2:image" }]);
