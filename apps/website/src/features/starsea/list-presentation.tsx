@@ -46,7 +46,6 @@ function IsletLink({
 }
 
 export function IsletCard({ islet, origin }: { islet: StarseaIslet; origin: Origin }) {
-  const region = regionNames(islet);
   return (
     <ListCard
       name={islet.name}
@@ -61,7 +60,7 @@ export function IsletCard({ islet, origin }: { islet: StarseaIslet; origin: Orig
         />
       }
       titleLink={<IsletLink islet={islet} origin={origin} />}
-      tags={islet.encounterOnly ? `${region} · 邂逅候选` : region}
+      tags={regionNames(islet)}
     />
   );
 }
@@ -88,6 +87,5 @@ export function isletColumns(origin?: Origin): ListColumn<StarseaIslet>[] {
       ),
     },
     textColumn("region", "所属星海", 160, regionNames),
-    textColumn("encounter", "备注", 96, (islet) => (islet.encounterOnly ? "邂逅候选" : "—")),
   ];
 }

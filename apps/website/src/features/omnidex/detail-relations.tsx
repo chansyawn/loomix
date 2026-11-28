@@ -73,13 +73,25 @@ type RelatedEntry = Pick<CatalogEntrySummary, "id" | "name" | "image"> & {
   note?: string;
 };
 
-export function CatalogRelations({ items }: { items: readonly RelatedEntry[] }) {
+export function CatalogRelations({
+  items,
+  variant = "inline",
+}: {
+  items: readonly RelatedEntry[];
+  variant?: "default" | "inline";
+}) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-2">
+    <ul
+      className={
+        variant === "default"
+          ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-2"
+          : "flex flex-wrap gap-x-4 gap-y-2"
+      }
+    >
       {items.map((item) => (
         <li key={item.id} className="max-w-full min-w-0">
           <GameplayRelationItem
-            variant="inline"
+            variant={variant}
             name={item.name}
             image={item.image}
             note={item.note}
