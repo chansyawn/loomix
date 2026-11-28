@@ -1,3 +1,4 @@
+import { cn } from "@/ui/lib/utils";
 import type { NeighborDetail } from "./data";
 import { NeighborImage } from "./image";
 import { StoryText } from "./rich-text";
@@ -14,29 +15,28 @@ export function StoryParagraph({
   title: string;
 }) {
   const { layout, text } = paragraph;
+  const inline = layout === "image-left" || layout === "image-right";
   const illustration = layout !== "text" && (
     <NeighborImage
       image={paragraph.image}
       name={`${title} · 插图 ${sequence}`}
-      className={
-        layout === "portrait-image"
-          ? "mx-auto aspect-2/3 w-full max-w-86.5"
-          : layout === "image"
-            ? "mx-auto aspect-square w-full max-w-lg"
-            : "mx-auto aspect-square w-full max-w-90"
-      }
+      className={cn(
+        "mx-auto w-full rounded-lg bg-story-illustration p-2 **:[[role=img]]:text-story-illustration-foreground",
+        layout === "portrait-image" ? "aspect-2/3" : "aspect-square",
+        inline ? "max-w-40 @min-[32.5rem]:max-w-48" : "max-w-50 @min-[32.5rem]:max-w-60",
+      )}
     />
   );
   const content = text && <StoryText text={text} />;
   return (
     <div
-      className={
-        layout === "image-left"
-          ? "grid items-start gap-5 @3xl:grid-cols-[minmax(0,18fr)_minmax(0,29fr)]"
-          : layout === "image-right"
-            ? "grid items-start gap-5 @3xl:grid-cols-[minmax(0,29fr)_minmax(0,18fr)]"
-            : "flex flex-col gap-5"
-      }
+      className={cn(
+        "grid items-start gap-4",
+        layout === "image-left" &&
+          "@min-[32.5rem]:grid-cols-[clamp(11rem,32cqw,12rem)_minmax(0,1fr)]",
+        layout === "image-right" &&
+          "@min-[32.5rem]:grid-cols-[minmax(0,1fr)_clamp(11rem,32cqw,12rem)]",
+      )}
     >
       {layout === "image-left" ? illustration : content}
       {layout === "image-left" ? content : illustration}
