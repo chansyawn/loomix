@@ -92,19 +92,19 @@ test("普通阶段不推测成熟状态，单茬作物可缺少再生与枯萎�
   expect(stages.sequence.map(({ id }) => id)).toEqual([11, 13]);
 });
 
-test("阶段反查按种子合并所有角色，普通生长链保留位置", () => {
+test("每个阶段可反查全部关联种子，同一作物的初生和再生共用一条关联", () => {
   const first = plantSeedFixture({ id: 100, growth });
   const second = plantSeedFixture({
     id: 101,
     growth: { kind: "staged", stages: [growth.stages[2]!, growth.stages[0]!] },
   });
   const sources = indexStageSeeds([first, second]);
-  expect(sources.get(11)).toMatchObject([
-    { id: 100, note: "初次生长 · 第 1 阶段、再次生长 · 第 1 阶段" },
-    { id: 101, note: "第 2 / 2 阶段" },
+  expect(sources.get(11)).toEqual([
+    { id: first.id, name: first.name, image: first.image },
+    { id: second.id, name: second.name, image: second.image },
   ]);
-  expect(sources.get(12)).toMatchObject([{ id: 100, note: "成熟形态" }]);
-  expect(sources.get(14)).toMatchObject([{ id: 100, note: "枯萎" }]);
+  expect(sources.get(12)).toMatchObject([{ id: first.id }]);
+  expect(sources.get(14)).toMatchObject([{ id: first.id }]);
 });
 
 test("再生阶段仅在编号和顺序与初始阶段完全相同时合并", () => {

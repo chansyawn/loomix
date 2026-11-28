@@ -182,7 +182,7 @@ export function toOmnidexView(
     creatures: { series: [], items: [] },
     plants: {
       stageSeedsById: new Map(),
-      harvestablePlants: [],
+      stocks: [],
       series: [],
       items: [],
       seeds: [],

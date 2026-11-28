@@ -47,10 +47,8 @@ export type PlantItem = CatalogEntrySummary & {
   treeDrops: PlantRecord["drops"];
   summary: PlantSummary;
 };
-export type HarvestablePlant = CatalogEntrySummary & {
-  stockCategory: "作物株" | "花株";
-  harvest: PlantItem;
-};
+export type PlantStock = CatalogEntrySummary &
+  ({ stockCategory: "作物株" | "花株"; harvest: PlantItem } | { stockCategory: "生长阶段" });
 export type PlantSeries = CatalogEntrySummary & {
   seriesName: string | null;
   plantIds: number[] | null;
@@ -65,7 +63,7 @@ export type FlowerHybridizationSeries = {
 };
 export interface PlantsData {
   stageSeedsById: ReadonlyMap<number, StageSeed[]>;
-  harvestablePlants: HarvestablePlant[];
+  stocks: PlantStock[];
   items: PlantItem[];
   series: PlantSeries[];
   seeds: PlantSeed[];
@@ -73,7 +71,7 @@ export interface PlantsData {
   sourceTreesByItemId: ReadonlyMap<number, PlantItem[]>;
 }
 
-export type StageSeed = Pick<PlantSeed, "id" | "name" | "image"> & { note: string };
+export type StageSeed = Pick<PlantSeed, "id" | "name" | "image">;
 
 export function seedSeries(seed: PlantSeed, groups: PlantSeries[]): PlantSeries[] {
   const plantIds = new Set(seed.plantIds);

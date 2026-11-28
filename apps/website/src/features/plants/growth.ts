@@ -1,34 +1,15 @@
-import type { HarvestablePlant, PlantGrowth, PlantSeed, StageSeed } from "./model";
+import type { PlantGrowth, PlantSeed, PlantStock, StageSeed } from "./model";
 
 type CropGrowth = Extract<PlantGrowth, { kind: "crop" }>;
 
 export function indexStageSeeds(seeds: readonly PlantSeed[]) {
   const sources = new Map<number, StageSeed[]>();
   for (const { id, name, image, growth } of seeds) {
-    const roles = new Map<number, string[]>();
-    const add = (stageId: number, role: string) => {
-      const labels = roles.get(stageId) ?? [];
-      labels.push(role);
-      roles.set(stageId, labels);
-    };
-    if (growth.kind === "crop") {
-      growth.initialStageIds.forEach((stageId, index) =>
-        add(stageId, `初次生长 · 第 ${index + 1} 阶段`),
-      );
-      growth.regrowthStageIds.forEach((stageId, index) =>
-        add(stageId, `再次生长 · 第 ${index + 1} 阶段`),
-      );
-      for (const { stageId } of growth.matureStages) add(stageId, "成熟形态");
-      if (growth.witheredStageId !== null) add(growth.witheredStageId, "枯萎");
-    } else {
-      growth.stages.forEach((stage, index) =>
-        add(stage.id, `第 ${index + 1} / ${growth.stages.length} 阶段`),
-      );
-    }
-    for (const [stageId, labels] of roles) {
-      const related = sources.get(stageId) ?? [];
-      related.push({ id, name, image, note: labels.join("、") });
-      sources.set(stageId, related);
+    const seed = { id, name, image };
+    for (const stage of growth.stages) {
+      const related = sources.get(stage.id) ?? [];
+      related.push(seed);
+      sources.set(stage.id, related);
     }
   }
   return sources;
@@ -61,7 +42,7 @@ export function cropGrowthStages(growth: CropGrowth) {
 export function plantMatureForms(
   seeds: readonly PlantSeed[],
   plantId: number,
-  stocks: readonly Pick<HarvestablePlant, "id" | "name" | "image">[],
+  stocks: readonly Pick<PlantStock, "id" | "name" | "image">[],
 ) {
   type Stage = PlantGrowth["stages"][number];
   const forms = new Map<string, { key: string; stage: Stage; seeds: PlantSeed[] }>();

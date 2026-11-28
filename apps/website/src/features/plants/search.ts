@@ -87,7 +87,9 @@ const harvestableQuerySchema = viewQuerySchema
   .transform((query): ViewQuery => ({
     ...emptyQuery(),
     ...query,
-    categories: query.categories.filter((category) => category === "作物株" || category === "花株"),
+    categories: query.categories.filter((category) =>
+      ["作物株", "花株", "生长阶段"].includes(category),
+    ),
   }));
 const seedQuerySchema = z
   .object({

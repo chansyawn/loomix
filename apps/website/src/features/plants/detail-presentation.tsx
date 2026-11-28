@@ -22,12 +22,11 @@ function addSeedField(
     kind: "entries",
     label: "关联种子",
     anchor: "plant-seeds",
-    fullWidth: seeds.length > 1 || seeds.some((seed) => seed.note),
+    fullWidth: seeds.length > 1,
     value: seeds.map((seed) => ({
       key: seed.id,
       name: seed.name,
       image: seed.image,
-      note: seed.note ?? undefined,
       destination: { ...catalogEntryLocation(seed), hash: "plant-growth-heading" },
     })),
   });
@@ -45,7 +44,7 @@ export function plantsDetailPresentation(
     addSeedField(fields, detail.seeds);
     return {
       image: <RecordImage image={record.image} name={record.name} eager />,
-      classification: detail.kind === "harvestablePlant" ? detail.record.stockCategory : "生长阶段",
+      classification: record.stockCategory,
       fields,
       sections: [],
     };

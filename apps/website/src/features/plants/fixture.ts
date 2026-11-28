@@ -85,7 +85,7 @@ export function plantsDataFixture(
 ): PlantsData {
   return {
     ...fields,
-    harvestablePlants: [],
+    stocks: [],
     stageSeedsById: indexStageSeeds(fields.seeds ?? []),
     seeds: fields.seeds ?? [],
     itemRefs: new Map(

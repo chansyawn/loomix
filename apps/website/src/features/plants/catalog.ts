@@ -7,7 +7,7 @@ import type { ImageIndex } from "@loomix/schema/assets";
 import type { IngredientItem } from "../omnidex-view";
 import type { InspoCardReference } from "../omnidex/inspo-card";
 import { indexStageSeeds, isNormalMatureForm } from "./growth";
-import type { HarvestablePlant, PlantItem, PlantSeed, PlantSummary, PlantsData } from "./model";
+import type { PlantItem, PlantSeed, PlantStock, PlantSummary, PlantsData } from "./model";
 
 export function splitPlantValues(value: string | null): string[] {
   return value
@@ -50,9 +50,6 @@ export function buildPlantsData(
 ): PlantsData {
   const image = createImageResolver(imageIndex);
   const tagsFor = createRecordTagResolver(tagIndex);
-  const stocks = catalog.items.filter(
-    (item) => item.kind === "cropPlant" || item.kind === "flowerPlant",
-  );
   const seeds: PlantSeed[] = catalog.items
     .filter((item): item is ItemOf<"seed"> => item.kind === "seed")
     .map(({ kind: _kind, tagIds: _tagIds, growth, ...seed }) => ({
@@ -155,19 +152,24 @@ export function buildPlantsData(
     return { ...item, summary: summarize([item]) };
   });
   const itemsById = new Map(items.map((item) => [item.id, item]));
-  const harvestablePlants = stocks.map((stock): HarvestablePlant => {
-    const harvest = itemsById.get(stock.harvestItemId);
-    if (!harvest) throw new Error(`Missing harvest ${stock.harvestItemId} for ${stock.id}`);
-    return {
-      id: stock.id,
-      name: stock.name,
-      description: stock.description,
-      image: image(stock.image),
-      quality: stock.quality,
-      stockCategory: stock.kind === "cropPlant" ? "作物株" : "花株",
-      harvest,
-    };
-  });
+  const stocks = catalog.items
+    .filter(
+      (item) =>
+        item.kind === "cropPlant" || item.kind === "flowerPlant" || item.kind === "growthStage",
+    )
+    .map((stock): PlantStock => {
+      const record = {
+        id: stock.id,
+        name: stock.name,
+        description: stock.description,
+        image: image(stock.image),
+        quality: stock.quality,
+      };
+      if (stock.kind === "growthStage") return { ...record, stockCategory: "生长阶段" };
+      const harvest = itemsById.get(stock.harvestItemId);
+      if (!harvest) throw new Error(`Missing harvest ${stock.harvestItemId} for ${stock.id}`);
+      return { ...record, stockCategory: stock.kind === "cropPlant" ? "作物株" : "花株", harvest };
+    });
   const series = catalog.collections
     .filter((group) => group.memberKind === "plant")
     .map((group) => {
@@ -192,7 +194,7 @@ export function buildPlantsData(
     items,
     series,
     seeds,
-    harvestablePlants,
+    stocks,
     itemRefs,
     sourceTreesByItemId,
     stageSeedsById: indexStageSeeds(seeds),
