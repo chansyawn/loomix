@@ -78,7 +78,9 @@ function plantOrSeriesPresentation(
           })),
         })),
       });
-    addRelationField(fields, "来源树木", "plant-source-trees", detail.sourceTrees);
+    addRelationField(fields, "来源树木", "plant-source-trees", detail.sourceTrees, {
+      collapsible: false,
+    });
     if (detail.record.summary.drops.groups.length > 0)
       sections.push({
         id: "plant-drops",

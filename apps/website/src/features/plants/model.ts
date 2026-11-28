@@ -80,9 +80,12 @@ export function seedSeries(seed: PlantSeed, groups: PlantSeries[]): PlantSeries[
 export function sourceTreesForItem(data: PlantsData, itemId: number) {
   return (data.sourceTreesByItemId.get(itemId) ?? []).flatMap((tree) => {
     const item = data.itemRefs.get(tree.id);
-    const methods = tree.treeDrops
-      ?.filter((drop) => drop.itemId === itemId)
-      .map((drop) => (drop.source === "fruit" ? "果实产物" : "砍树掉落"));
-    return item ? [{ ...item, note: [...new Set(methods)].join("、") }] : [];
+    if (!item) return [];
+    const sources = new Set(
+      tree.treeDrops?.filter((drop) => drop.itemId === itemId).map((drop) => drop.source),
+    );
+    let note: string | undefined;
+    if (sources.has("fruit")) note = sources.has("felling") ? "果实产物、砍树掉落" : "果实产物";
+    return [{ ...item, note }];
   });
 }

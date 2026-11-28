@@ -8,7 +8,9 @@ export function miscellaneousDetailPresentation(
   detail: MiscellaneousDetail,
 ): CatalogDetailPresentation {
   const fields: DetailField[] = [];
-  addRelationField(fields, "来源树木", "miscellaneous-source-trees", detail.sourceTrees);
+  addRelationField(fields, "来源树木", "miscellaneous-source-trees", detail.sourceTrees, {
+    collapsible: false,
+  });
   return {
     image: <RecordImage image={detail.record.image} name={detail.record.name} eager />,
     fields,
