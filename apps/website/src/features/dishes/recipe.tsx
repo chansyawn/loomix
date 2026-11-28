@@ -117,7 +117,12 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
   return (
     <RecipeLayout
       face={record.recipeItems.map((item) => (
-        <Link key={item.id} {...link} aria-label={item.name} tabIndex={-1} className="grid">
+        <Link
+          key={item.id}
+          {...link}
+          aria-label={item.name}
+          className="grid rounded-md focus-visible:ring-2 focus-visible:ring-ring"
+        >
           {item.cardBackground ? (
             <RecipeItemImage
               background={item.cardBackground}
@@ -130,13 +135,6 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
         </Link>
       ))}
     >
-      {record.recipeItems.map((item) => (
-        <h3 key={item.id} className="text-sm font-medium">
-          <Link {...link} className="wrap-anywhere hover:underline">
-            {item.name}
-          </Link>
-        </h3>
-      ))}
       <DishRecipeSlots slots={slots} />
     </RecipeLayout>
   );
