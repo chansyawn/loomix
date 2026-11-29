@@ -25,6 +25,7 @@ import type { PlantsData } from "./plants/model";
 import { indexInspoCards, type InspoCardView } from "./omnidex/inspo-card";
 import { indexCookingItems, type CookingRecipeItemView } from "./dishes/recipe-items";
 import { indexPurchaseQuotes, purchasePriceSummary } from "./omnidex/purchase-quotes";
+import type { ShopPurchaseQuotes } from "./omnidex/purchase-quotes";
 export type { PlantItem, PlantSeries } from "./plants/model";
 export type { DishEffect } from "@loomix/schema/catalog";
 
@@ -73,7 +74,13 @@ export type ClothingItem = CategorizedRecord & {
   materials: string[] | null;
   styles: string[] | null;
 };
-export type ClothingAppearance = CategorizedRecord;
+export interface AppearanceUnlockCard {
+  id: number;
+  name: string;
+  background: string;
+  shops: ShopPurchaseQuotes[];
+}
+export type ClothingAppearance = CategorizedRecord & { unlockCards: AppearanceUnlockCard[] };
 export type NeighborOutfitItem = CategorizedRecord &
   Pick<ItemOf<"neighborOutfit">, "bodyTypes"> & { priceLabel: string | null };
 export type MiscellaneousItem = CatalogEntrySummary;
@@ -208,7 +215,20 @@ export function toOmnidexView(
     clothing: { outfits: [], items: [], appearances: [], neighborOutfit: [] },
     miscellaneous: [],
   };
+  const unlockCards = new Map<number, AppearanceUnlockCard[]>();
   for (const item of catalog.items) {
+    if (item.kind === "reference" && item.unlocksAppearanceId !== undefined && item.front) {
+      const background = image(item.front.background);
+      if (!background) throw new Error(`Missing appearance unlock card background ${item.id}`);
+      const group = unlockCards.get(item.unlocksAppearanceId) ?? [];
+      group.push({
+        id: item.id,
+        name: item.name,
+        background,
+        shops: purchaseQuotes.get(item.id) ?? [],
+      });
+      unlockCards.set(item.unlocksAppearanceId, group);
+    }
     // 友邻服饰有独立详情，但与仅供引用物品一样，不参与通用关联视图的浏览与链接。
     view.ingredientItemsById.set(item.id, {
       id: item.id,
@@ -245,7 +265,11 @@ export function toOmnidexView(
         });
         break;
       case "appearance":
-        view.clothing.appearances.push({ ...common, category: item.category });
+        view.clothing.appearances.push({
+          ...common,
+          category: item.category,
+          unlockCards: unlockCards.get(item.id) ?? [],
+        });
         break;
       case "neighborOutfit":
         view.clothing.neighborOutfit.push({

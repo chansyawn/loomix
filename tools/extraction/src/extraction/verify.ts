@@ -9,6 +9,7 @@ import { ObbReader } from "./source/decode/obb.ts";
 import { readJson, writeJson } from "../workflow/json.ts";
 import { verifyCatalogSources } from "../verify/catalog.ts";
 import { verifyCatalogReferences } from "../verify/catalog-references.ts";
+import { verifyAppearanceUnlockCards } from "../verify/appearance-unlock-cards.ts";
 import { verifyPurchaseOffers } from "../verify/purchases.ts";
 import { verifyCraftingRelations } from "../verify/crafting.ts";
 import { verifyCookingRecipes } from "../verify/cooking.ts";
@@ -80,6 +81,14 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
     fieldEvidence.fields,
   );
   verifyCatalogReferences(dataset.catalog, tables, fieldEvidence.fields);
+  verifyAppearanceUnlockCards(
+    dataset.catalog,
+    tables,
+    fieldEvidence.fields,
+    imageBindings,
+    observations.imageObjects,
+    observations.diagnostics.appearanceUnlockExclusions,
+  );
   verifyHairDyeing(
     dataset,
     tables,

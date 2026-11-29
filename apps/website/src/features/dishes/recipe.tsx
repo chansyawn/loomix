@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useOmnidexOrigin } from "../omnidex/navigation";
 import { RecipeLayout } from "../omnidex/recipe-layout";
 import { RecordImage } from "../omnidex/record-image";
-import { RecipeItemImage } from "./recipe-item-image";
+import { CardFaceImage } from "../omnidex/card-face-image";
 import { catalogEntryLocation, dishRecipeLocation } from "../omnidex/entry-location";
 import { gameplayAnchor, useGameplayAccordion } from "../omnidex/gameplay-anchors";
 import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
@@ -148,7 +148,7 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
           className="grid rounded-md focus-visible:ring-2 focus-visible:ring-ring"
         >
           {item.cardBackground ? (
-            <RecipeItemImage
+            <CardFaceImage
               background={item.cardBackground}
               image={item.image}
               className="aspect-212/254 w-full"

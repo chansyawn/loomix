@@ -63,7 +63,15 @@ const data: ClothingData = {
     },
   ],
   appearances: [
-    { id: 5, name: "卷发", image: null, description: null, quality: 0, category: "发型" },
+    {
+      id: 5,
+      name: "卷发",
+      image: null,
+      description: null,
+      quality: 0,
+      category: "发型",
+      unlockCards: [],
+    },
   ],
   neighborOutfit: [
     {

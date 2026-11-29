@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/ui/components/card";
 import { cn } from "@/ui/lib/utils";
 import type { CatalogEntrySummary } from "../omnidex-view";
 import { RecordImage } from "./record-image";
-import { RecipeItemImage } from "../dishes/recipe-item-image";
+import { CardFaceImage } from "./card-face-image";
 import { useOmnidexOrigin } from "./navigation";
 
 export function CatalogItemCard({
@@ -34,7 +34,7 @@ export function CatalogItemCard({
       <div className="size-20 shrink-0 overflow-hidden rounded-lg border bg-muted/30">
         {thumbnail ??
           (item?.cardBackground ? (
-            <RecipeItemImage
+            <CardFaceImage
               background={item.cardBackground}
               image={item.image}
               className="size-full"

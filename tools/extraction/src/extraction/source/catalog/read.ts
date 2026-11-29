@@ -4,6 +4,8 @@ import type { EvidenceSource } from "../../evidence/domain-schema.ts";
 import { readOutfits } from "./outfits.ts";
 import { purchaseItemIds, recipeSlotItemIds, type PurchaseCatalog } from "@loomix/schema/catalog";
 import { readReferences } from "./references.ts";
+import { readAppearanceUnlockCards } from "./appearance-unlock-cards.ts";
+import type { IndexedAsset } from "../../types.ts";
 import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
 import { localizedSources, tableSource } from "./collection/evidence.ts";
 import type { CollectionMemberKind, Growth, Item, ItemOf } from "@loomix/schema/catalog";
@@ -58,6 +60,7 @@ export function readCatalog({
   context,
   crafting,
   images,
+  assetIndex,
   blueprintImages,
   referencedItemIds = [],
   neighborOutfits = [],
@@ -69,6 +72,7 @@ export function readCatalog({
   context: ContentContext;
   crafting: ReturnType<typeof readCraftingRecipes>;
   images: ReturnType<typeof imageCollector>;
+  assetIndex: readonly IndexedAsset[];
   blueprintImages: ReadonlyMap<number, NeighborImageSlot>;
   referencedItemIds?: readonly number[];
   neighborOutfits?: readonly NeighborOutfit[];
@@ -334,8 +338,15 @@ export function readCatalog({
     },
     images,
   );
-  items.push(...referenced.items);
-  proofs.push(...referenced.proofs);
+  const unlockCards = readAppearanceUnlockCards(
+    context,
+    referenced.items,
+    new Set(items.filter((item) => item.kind === "appearance").map(({ id }) => id)),
+    assetIndex,
+    images,
+  );
+  items.push(...unlockCards.items);
+  proofs.push(...referenced.proofs, ...unlockCards.proofs);
   items.sort((a, b) => a.id - b.id);
   collections.sort((a, b) => a.id - b.id);
   return {
@@ -344,6 +355,7 @@ export function readCatalog({
     crafting: crafting.audit,
     harvestableExclusions: stages.exclusions,
     cookingItemExclusions: cookingItems.exclusions,
+    appearanceUnlockExclusions: unlockCards.exclusions,
   };
 }
 

@@ -35,7 +35,19 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   };
   catalog.items.forEach((item, index) => {
     const path = ["items", index];
-    if (item.kind === "reference") return;
+    if (item.kind === "reference") {
+      if (Boolean(item.front) !== (item.unlocksAppearanceId !== undefined))
+        issue([...path, "front"], `Incomplete appearance unlock card ${item.id}`);
+      if (item.unlocksAppearanceId !== undefined) {
+        const appearance = items.get(item.unlocksAppearanceId);
+        if (appearance?.kind !== "appearance" || !appearance.image)
+          issue(
+            [...path, "unlocksAppearanceId"],
+            `Expected appearance with icon for card ${item.id}`,
+          );
+      }
+      return;
+    }
     unique(item.tagIds, (id) => id, [...path, "tagIds"]);
     switch (item.kind) {
       case "cookingRecipeItem": {

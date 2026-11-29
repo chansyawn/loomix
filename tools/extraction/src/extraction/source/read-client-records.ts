@@ -200,6 +200,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     images.locate,
   );
   const catalog = readCatalog({
+    assetIndex: index,
     purchases: purchases.data,
     observations: collection.catalog,
     context,
@@ -299,6 +300,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       cooking: content.cookingAudit,
       crafting: catalog.crafting,
       cookingItemExclusions: catalog.cookingItemExclusions,
+      appearanceUnlockExclusions: catalog.appearanceUnlockExclusions,
       neighbors: neighbors.audit,
     },
   };

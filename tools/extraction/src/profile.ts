@@ -16,9 +16,12 @@ export const profile = {
   shortMask: 0x5555,
   assetPrefix: "assets/moleres/rel/sres/",
   appearance: {
+    spriteAtlas:
+      "assets/moleres/rel/sres/uisprite/load/appearance/suits/20014_sashuitongskin01_appearance.png",
     tables: { cards: 113, goods: 659, pools: 267, rewards: 269, gifts: 153, giftItems: 154 },
     fields: {
       cardItem: 3,
+      cardBackground: 5,
       initial: 4,
       goodsGroup: 1,
       goodsCard: 2,
@@ -39,8 +42,6 @@ export const profile = {
     regionText: { base: 2263953776, partial: 2263953777 },
     configPackage: "PetitPlanet_Data/Persistent/AssetBundle/blocks/00/00000002.blk",
     spritePackage: "PetitPlanet_Data/Persistent/AssetBundle/blocks/00/00000003.blk",
-    spriteAtlas:
-      "assets/moleres/rel/sres/uisprite/load/appearance/suits/20014_sashuitongskin01_appearance.png",
     groupsName: "cdf350c7",
     blocksName: "2cd2a87d",
   },

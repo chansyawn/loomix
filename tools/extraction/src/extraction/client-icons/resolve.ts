@@ -16,7 +16,7 @@ export function clientIconAtlas(reference: string): string | null {
       reference,
     )
   )
-    return profile.hairDyeing.spriteAtlas;
+    return profile.appearance.spriteAtlas;
   return null;
 }
 

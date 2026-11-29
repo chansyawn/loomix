@@ -3,7 +3,7 @@ import { ArrowUpRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Item, ItemActions, ItemContent, ItemMedia } from "@/ui/components/item";
 import { cn } from "@/ui/lib/utils";
-import { RecipeItemImage } from "../dishes/recipe-item-image";
+import { CardFaceImage } from "./card-face-image";
 import { useOmnidexOrigin } from "./navigation";
 import { RecordImage } from "./record-image";
 
@@ -53,7 +53,7 @@ export function GameplayRelationItem({
   );
 
   const defaultThumbnail = cardBackground ? (
-    <RecipeItemImage
+    <CardFaceImage
       background={cardBackground}
       image={image}
       className={variant === "default" ? "size-full" : "size-8"}

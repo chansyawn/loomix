@@ -8,7 +8,8 @@ export function resolveDyeingIcon(index: readonly IndexedAsset[], reference: str
   const match = spritePath.exec(reference);
   const name = match?.[1] ?? match?.[2];
   if (!name) throw new Error(`Unsupported dyeing icon path ${reference}`);
-  const { spritePackage, spriteAtlas } = profile.hairDyeing;
+  const { spritePackage } = profile.hairDyeing;
+  const { spriteAtlas } = profile.appearance;
   const matches = index.filter(
     (asset) =>
       asset.Source === spritePackage &&

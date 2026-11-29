@@ -1,7 +1,7 @@
 import { resourceUrl } from "@/infrastructure/resources";
 import { cn } from "@/ui/lib/utils";
 
-export function RecipeItemImage({
+export function CardFaceImage({
   background,
   image,
   className,

@@ -7,6 +7,7 @@ import { HairDyeingPalette, hairDyeingSectionId } from "./hair-dyeing-palette";
 import type { DetailResourceState } from "../detail-page/use-detail-resource";
 import type { HairDyeingRegion } from "./hair-dyeing";
 import { textField } from "../detail-page/field-model";
+import { AppearanceUnlockCards } from "./appearance-unlock-cards";
 
 export function clothingDetailPresentation(
   detail: ClothingPageDetail,
@@ -21,6 +22,12 @@ export function clothingDetailPresentation(
     sections.push(...members.sections);
   } else if (detail.kind === "neighborOutfit") {
     fields.push(textField("部位", detail.slotName), textField("可用体型", detail.modelSizes));
+  } else if (detail.kind === "appearance" && detail.record.unlockCards.length) {
+    sections.push({
+      id: "appearance-unlock-cards",
+      title: "外观解锁卡",
+      content: <AppearanceUnlockCards appearance={detail.record} />,
+    });
   }
   if (hairDyeing && (hairDyeing.status !== "ready" || hairDyeing.value.length > 0))
     sections.push({

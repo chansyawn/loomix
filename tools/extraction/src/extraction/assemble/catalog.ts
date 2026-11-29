@@ -10,10 +10,19 @@ export function assembleCatalog(
   referencedItemIds: readonly number[],
 ): Catalog {
   const items: Item[] = observed.items.map((item): Item => {
-    if (item.kind === "reference" && !item.image) return { ...item, image: null };
-    if (item.kind === "inspoCard" || item.kind === "cookingRecipeItem") {
+    const art =
+      item.kind === "reference" && !item.image
+        ? null
+        : image(item.image?.use ?? null, "catalog.items", item.id, "image");
+    if (
+      item.kind === "reference" ||
+      item.kind === "inspoCard" ||
+      item.kind === "cookingRecipeItem"
+    ) {
+      const { front, ...rest } = item;
+      if (!front && rest.kind === "reference") return { ...rest, image: art };
       const background = image(
-        item.front.background.use,
+        front?.background.use ?? null,
         "catalog.items",
         item.id,
         "front.background",
@@ -21,12 +30,12 @@ export function assembleCatalog(
       if (background?.variant !== "card-background")
         throw new Error(`Missing ${item.kind} background ${item.id}`);
       return {
-        ...item,
+        ...rest,
         front: { background: { ...background, variant: background.variant } },
-        image: image(item.image?.use ?? null, "catalog.items", item.id, "image"),
+        image: art,
       };
     }
-    return { ...item, image: image(item.image?.use ?? null, "catalog.items", item.id, "image") };
+    return { ...item, image: art };
   });
   const collections = observed.collections.map((entry) => ({
     ...entry,

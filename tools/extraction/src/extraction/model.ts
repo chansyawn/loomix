@@ -59,6 +59,9 @@ export interface ClientReadRecords {
   plantProofs: CollectionEvidence[];
   neighborProofs: NeighborEvidence[];
   diagnostics: {
+    appearanceUnlockExclusions: ReturnType<
+      typeof import("./source/catalog/appearance-unlock-cards.ts").readAppearanceUnlockCards
+    >["exclusions"];
     purchases: ReturnType<typeof readPurchaseOffers>["diagnostics"];
     collection: CollectionObservations;
     admissions: import("./source/catalog/admissions.ts").RecordEvidence[];

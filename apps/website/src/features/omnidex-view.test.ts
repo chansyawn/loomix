@@ -10,6 +10,69 @@ import {
 } from "./omnidex-fixture";
 import { toOmnidexView } from "./omnidex-view";
 
+test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自交付物", () => {
+  const { catalog, gameplayTags } = emptyDataset(fixtureContext, fixtureSource);
+  const front = { background: { assetId: "底纹", variant: "card-background" as const } };
+  const appearance = {
+    kind: "appearance" as const,
+    name: "卷发",
+    category: "发型",
+    quality: null,
+    description: null,
+    image: { assetId: "发型图标", variant: "icon" as const },
+    tagIds: [],
+  };
+  const card = {
+    kind: "reference" as const,
+    name: "外观卡",
+    description: null,
+    image: null,
+    front,
+    unlocksAppearanceId: 20,
+  };
+  catalog.items.push(
+    { ...appearance, id: 20 },
+    { ...appearance, id: 21 },
+    ...[1, 2, 3].map((id) => ({ ...card, id })),
+    { kind: "reference", id: 8, name: "足迹", description: null, image: null },
+  );
+  catalog.shops.push({ id: "luomiTv", name: "络米电视购", paymentNote: "支付说明" });
+  for (const id of [20, 1, 3])
+    catalog.purchaseOffers.push({
+      id: `luomiTv:${id}`,
+      shopId: "luomiTv",
+      deliveredItemId: id,
+      currencyItemId: 8,
+      price: { kind: "fixed", amount: id === 20 ? 1 : 2500 },
+      note: "购买说明",
+    });
+  const view = toOmnidexView(
+    catalog,
+    imageIndexFixture(catalog),
+    createGameplayTagIndex(gameplayTags.tags),
+  );
+  const shops = [
+    {
+      name: "络米电视购",
+      paymentNote: "支付说明",
+      prices: [{ priceLabel: "2500 足迹", note: "购买说明" }],
+    },
+  ];
+  expect(view.clothing.appearances).toMatchObject([
+    {
+      id: 20,
+      image: "发型图标",
+      unlockCards: [
+        { id: 1, background: "底纹", shops },
+        { id: 2, background: "底纹", shops: [] },
+        { id: 3, background: "底纹", shops },
+      ],
+    },
+    { id: 21, unlockCards: [] },
+  ]);
+  expect(view.purchaseQuotes.get(20)?.[0]?.prices[0]?.priceLabel).toBe("1 足迹");
+});
+
 test("catalog entries control listing while reference entities remain available to relationships", () => {
   const { catalog, gameplayTags } = emptyDataset(fixtureContext, fixtureSource);
   const base = { name: "材料", image: null, quality: null, description: null };

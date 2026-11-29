@@ -98,6 +98,8 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     name: z.string().min(1),
     description: NullableTextSchema,
     image: ImageRefSchema.nullable(),
+    unlocksAppearanceId: IdSchema.optional(),
+    front: cardFront.optional(),
   }),
 ]);
 

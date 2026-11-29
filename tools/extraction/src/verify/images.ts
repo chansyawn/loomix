@@ -19,6 +19,8 @@ import type { IndexedAsset, SourceAudit, BinDataAsset } from "../extraction/type
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { dyeingSourceFiles, readDyeingInputs } from "../extraction/source/hair-dyeing/inputs.ts";
 import { resolveDyeingIcon } from "../extraction/source/hair-dyeing/icons.ts";
+import { profile } from "../profile.ts";
+import { fieldSource } from "../extraction/evidence/table.ts";
 
 const normalize = (value: string) =>
   value
@@ -348,7 +350,22 @@ export function verifyImages(
             ? "banner"
             : "icon";
     assert.equal(need.variant, variant, `Independent image variant ${need.id}`);
-    let references = configuredReferences(need, observations, tables, source, dyeingIcons);
+    const unlockCard =
+      need.owner.kind === "item" &&
+      need.owner.field === "front.background" &&
+      observations.catalog.items.some(
+        (item) => item.id === need.owner.id && item.kind === "reference",
+      );
+    let references: string[];
+    if (unlockCard) {
+      const row = tables.rows(113).find((entry) => tables.id(entry) === need.owner.id);
+      const name = tables.string(row, 5);
+      assert.ok(row && name, `Missing appearance unlock card background ${need.id}`);
+      assert.deepEqual(need.sources, [fieldSource(row, [0, 5])]);
+      references = [name];
+    } else {
+      references = configuredReferences(need, observations, tables, source, dyeingIcons);
+    }
     if (blueprint) {
       const config = blueprint.configuration[0]!;
       references = [config.reference];
@@ -434,6 +451,27 @@ export function verifyImages(
     const candidates = eligible.flatMap((reference, rank) => {
       if (placeholderOnly) return [];
       if (blueprint) return [{ reference, rank, object: blueprint.object }];
+      if (unlockCard) {
+        const members = (
+          byContainer.get(`Sprite:${normalize(profile.appearance.spriteAtlas)}`) ?? []
+        ).filter((entry) => entry.Name === reference);
+        const overlays = members.filter((entry) => entry.Source.includes("/Persistent/"));
+        const active = overlays.length ? overlays : members;
+        const sprite = active[0];
+        assert.ok(
+          sprite && new Set(active.map((entry) => `${entry.Source}:${entry.PathID}`)).size === 1,
+          `Unique appearance unlock card sprite ${need.id}`,
+        );
+        const packageSha256 = packages.get(sprite.Source);
+        assert.ok(packageSha256);
+        return [
+          {
+            reference,
+            rank,
+            object: identity({ packageSha256, assetType: "Sprite", pathId: sprite.PathID }),
+          },
+        ];
+      }
       if (dyeing) {
         const asset = resolveDyeingIcon(index, reference);
         return [

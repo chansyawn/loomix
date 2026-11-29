@@ -29,6 +29,7 @@ function setup(
     quality: null,
     description: null,
     category: "发型",
+    unlockCards: [],
   };
   const resources = catalogFixture(
     {

@@ -27,7 +27,15 @@ const set: ClothingOutfit = {
 };
 const data = {
   appearances: [
-    { id: 5, name: "卷发", image: null, quality: null, description: null, category: "发型" },
+    {
+      id: 5,
+      name: "卷发",
+      image: null,
+      quality: null,
+      description: null,
+      category: "发型",
+      unlockCards: [],
+    },
   ],
   items: [first, second],
   outfits: [set, { ...set, id: 4, componentIds: [1] }],

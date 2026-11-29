@@ -54,7 +54,13 @@ test("引用描述区分无配置、未解析的原键和已解析正文，逐�
     "absent",
   ]);
   const catalog = datasetFixture().catalog;
-  catalog.items = items.map((item) => ({ ...item, image: null }));
+  catalog.items = items.map(({ id, kind, name, description }) => ({
+    id,
+    kind,
+    name,
+    description,
+    image: null,
+  }));
   const verify = () => verifyCatalogReferences(catalog, tables, fields);
   verify();
   expect(() => read([6])).toThrow(/Conflicting referenced item details/);
