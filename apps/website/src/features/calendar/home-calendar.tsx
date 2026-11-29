@@ -2,7 +2,6 @@ import { useCalendarController } from "@fullcalendar/react";
 import { useEffect, useState } from "react";
 import { EventCalendar } from "@/ui/components/event-calendar";
 import { useDetailResource } from "../detail-page/use-detail-resource";
-import { EventList } from "../events/event-list";
 import { siteEvents } from "../events/events";
 import { beijingDay, timeZone } from "../events/time";
 import { loadBirthdays } from "./birthdays";
@@ -62,12 +61,9 @@ function MonthCalendar({ now }: { now: number }) {
             return "popover";
           }}
         />
-        <div className="grid min-w-0 gap-6">
-          {range && (
-            <DayDetails date={date} entries={dayEntries(entries, date)} birthdays={birthdays} />
-          )}
-          <EventList now={now} />
-        </div>
+        {range && (
+          <DayDetails date={date} entries={dayEntries(entries, date)} birthdays={birthdays} />
+        )}
       </div>
     </section>
   );

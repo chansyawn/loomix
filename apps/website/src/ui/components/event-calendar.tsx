@@ -25,7 +25,7 @@ export function EventCalendar({
         locale={zhCN}
         initialView="dayGridMonth"
         height="auto"
-        fixedWeekCount={false}
+        fixedWeekCount
         firstDay={1}
         navLinks
         dayMaxEvents={2}
