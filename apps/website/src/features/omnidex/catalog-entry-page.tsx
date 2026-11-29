@@ -28,7 +28,7 @@ import {
 } from "./item-relation-presentation";
 import { useOmnidexOrigin } from "./navigation";
 import { QualityMarker } from "./quality";
-import { FlowerDyeingUses } from "../clothing/flower-dyeing-uses";
+import { FlowerDyeingResults } from "../topics/hair-dyeing/flower-dyeing-results";
 import { useElementScrollRestoration, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useRef } from "react";
 
@@ -109,21 +109,17 @@ export function CatalogEntryPage({
     giftPreferences: giftPreferenceGroup(gifts),
   });
   if (useSections) detailSections.push(...useSections);
-  if (
-    flowerDyeing?.status === "error" ||
-    (flowerDyeing?.status === "ready" && flowerDyeing.value.length)
-  ) {
-    detailSections.push({
-      id: "flower-dyeing",
-      title: "用于染发",
-      content:
-        flowerDyeing.status === "error" ? (
-          <RelationLoadError label="花朵染发用途" retry={flowerDyeing.retry} />
-        ) : (
-          <FlowerDyeingUses groups={flowerDyeing.value} />
-        ),
-    });
-  }
+  const dyeingContent =
+    flowerDyeing?.status === "error" ? (
+      <RelationLoadError label="花朵染发用途" retry={flowerDyeing.retry} />
+    ) : flowerDyeing?.status === "ready" && flowerDyeing.value ? (
+      <>
+        <p className="mb-3 text-sm text-muted-foreground">染发匹配色 · {flowerDyeing.value.tag}</p>
+        <FlowerDyeingResults flowerName={record.name} results={flowerDyeing.value.results} />
+      </>
+    ) : null;
+  if (dyeingContent)
+    detailSections.push({ id: "flower-dyeing", title: "用于染发", content: dyeingContent });
   return (
     <div ref={content}>
       <DetailPage

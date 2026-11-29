@@ -8,7 +8,8 @@ import { creatureVignettes } from "../vignettes/view";
 import type { CatalogEntryRow, OmnidexCatalog } from "./catalog";
 import { vignetteGameplayUses } from "./gameplay-uses-model";
 import { readHairDyeingData } from "../clothing/hair-dyeing";
-import { flowerDyeingUses } from "../clothing/flower-dyeing";
+import { buildDyeingTopic } from "../topics/hair-dyeing/model";
+import { flowerDyeingUses } from "../topics/hair-dyeing/query";
 
 export function itemRelationReaders(
   read: ReturnType<typeof createResourceReader>,
@@ -18,8 +19,10 @@ export function itemRelationReaders(
   return {
     flowerDyeing:
       item.kind === "plant" && item.category === "花"
-        ? async () =>
-            flowerDyeingUses(await readHairDyeingData(read), item.id, data.view.ingredientItemsById)
+        ? async () => {
+            const rules = await readHairDyeingData(read);
+            return flowerDyeingUses(buildDyeingTopic(rules, data.catalog, data.image), item.id);
+          }
         : undefined,
     gifts: async () =>
       itemGiftPreferences(await readNeighborDocument(read), item, data.tagIndex, data.image),

@@ -1,4 +1,4 @@
-import type { DyeFlower, DyeingTopic, DyeRecipe } from "./model";
+import type { DyeFlower, DyeGroup, DyeingTopic, DyeRecipe } from "./model";
 
 type FlowerPick = { kind: "cell"; familyId: number | null; tag: string };
 type RecipePick = { kind: "recipe"; recipe: DyeRecipe; rowTag: string };
@@ -40,19 +40,31 @@ export function flowerChoices(
   );
 }
 
-export function recipesForFlower(
+export interface FlowerDyeingResult {
+  group: DyeGroup;
+  single: boolean;
+  partners: { tag: string; flowers: DyeFlower[] }[];
+}
+
+export function flowerDyeingResults(
   data: DyeingTopic,
   tag: string,
   flower: DyeFlower,
   quality: number | null,
-) {
+): FlowerDyeingResult[] {
   if (quality !== null && flower.quality !== quality) return [];
   return data.targets.flatMap((group) => {
     const recipes = data.availableRecipes.filter(
       (recipe) =>
         recipe.group?.id === group.id && usesColor(recipe, tag) && matchesQuality(recipe, quality),
     );
-    return recipes.length ? [{ group, recipes }] : [];
+    if (!recipes.length) return [];
+    const partners = recipes.flatMap((recipe) => {
+      if (recipe.kind === "single") return [];
+      const partner = recipe.first === tag ? recipe.second : recipe.first;
+      return [{ tag: partner, flowers: flowerChoices(data, partner, quality, flower.id) }];
+    });
+    return [{ group, single: recipes.some((recipe) => recipe.kind === "single"), partners }];
   });
 }
 
@@ -60,6 +72,16 @@ export function usesColor(recipe: DyeRecipe, tag: string) {
   return recipe.kind === "single"
     ? recipe.tag === tag
     : recipe.first === tag || recipe.second === tag;
+}
+
+export function flowerDyeingUses(data: DyeingTopic, itemId: number) {
+  for (const [tag, flowers] of data.flowersByColor) {
+    const flower = flowers.find(({ id }) => id === itemId);
+    if (!flower) continue;
+    const results = flowerDyeingResults(data, tag, flower, null);
+    return results.length ? { tag, results } : null;
+  }
+  return null;
 }
 
 export function isPickedRecipe(choice: RecipePick | null, recipe: DyeRecipe, rowTag: string) {

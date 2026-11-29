@@ -1,4 +1,4 @@
-import { parseImageIndex } from "@loomix/schema/assets";
+import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { parseCatalog } from "@loomix/schema/catalog";
 import { readHairDyeingData } from "@/features/clothing/hair-dyeing";
 import { createResourceReader } from "@/infrastructure/resources";
@@ -10,5 +10,5 @@ export async function loadDyeingTopic(read = createResourceReader()) {
     read("catalog", parseCatalog),
     read("image-index", parseImageIndex),
   ]);
-  return buildDyeingTopic(rules, catalog, imageIndex);
+  return buildDyeingTopic(rules, catalog, createImageResolver(imageIndex));
 }

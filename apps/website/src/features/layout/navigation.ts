@@ -30,7 +30,7 @@ export const omnidexNavigation = {
 
 export const topicsNavigation = {
   title: "专题",
-  items: [{ title: "染发", to: "/topics/hair-dyeing", icon: PaletteIcon }],
+  items: [{ title: "染发", to: "/hair-dyeing", icon: PaletteIcon }],
 } as const;
 
 export const navigationGroups = [omnidexNavigation, topicsNavigation] as const;

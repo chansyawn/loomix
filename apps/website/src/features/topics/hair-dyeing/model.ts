@@ -1,4 +1,4 @@
-import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
+import type { createImageResolver } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import { createFlowerDyeingIndex, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import { hexColor } from "@/features/clothing/hair-dyeing";
@@ -55,10 +55,9 @@ function combinationCount(counts: Map<string, number>, first: string, second?: s
 export function buildDyeingTopic(
   data: HairDyeing,
   catalog: Pick<Catalog, "collections" | "items">,
-  imageIndex: ImageIndex,
+  resolveImage: ReturnType<typeof createImageResolver>,
 ) {
   const index = createFlowerDyeingIndex(data);
-  const resolveImage = createImageResolver(imageIndex);
   const swatches = new Map(
     data.colorBlocks.map((block) => [
       block.id,

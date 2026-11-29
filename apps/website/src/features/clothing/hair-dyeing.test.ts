@@ -2,7 +2,6 @@ import { createImageResolver } from "@loomix/schema/assets";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import { expect, test } from "vite-plus/test";
 import { hairstylePalette } from "./hair-dyeing";
-import { flowerDyeingUses } from "./flower-dyeing";
 
 const colors: HairDyeing["colorGroups"][number]["displayColor"] = [12, 34, 56, 255];
 const icon = { assetId: "material", variant: "icon" as const };
@@ -127,31 +126,4 @@ test("色系分别保留解锁与染发费用，可区分仅供引用的支付�
   const [region] = hairstylePalette(data, 1, () => null, new Map([[51, payment]]));
   expect(region.groups[0].unlockCost).toEqual({ ...payment, quantity: 3 });
   expect(region.groups[0].dyeCost).toMatchObject({ id: 52, quantity: 1, browsable: false });
-});
-
-test("分别列出单花结果、配对花朵和可选用该色系的发型", () => {
-  const color = paletteData.colorGroups[0];
-  const data: HairDyeing = {
-    ...paletteData,
-    flowerInputs: [
-      { itemId: 11, colorTags: ["白"] },
-      { itemId: 12, colorTags: ["红"] },
-    ],
-    colorGroups: [{ ...color, unlock: { ...color.unlock, flowerMatchEnabled: true } }],
-    flowerRules: [
-      { id: 100, groupId: color.id, singleTag: "白", pairTags: ["红", "白"], outputTag: null },
-    ],
-    hairstyleConfigs: [
-      ...paletteData.hairstyleConfigs,
-      { itemId: 3, regions: [{ ...overall, colorGroupIds: [4] }] },
-    ],
-  };
-  const items = new Map([1, 2, 3, 11, 12].map((id) => [id, { id, name: String(id), image: null }]));
-  expect(flowerDyeingUses(data, 11, items)).toMatchObject([
-    { single: true, partners: [{ id: 12 }], hairstyles: [{ id: 1 }, { id: 2 }] },
-  ]);
-  expect(flowerDyeingUses(data, 12, items)).toMatchObject([
-    { single: false, partners: [{ id: 11 }] },
-  ]);
-  expect(flowerDyeingUses(data, 99, items)).toEqual([]);
 });
