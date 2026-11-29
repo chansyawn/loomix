@@ -71,37 +71,12 @@ describe("furniture details", () => {
       }
     }
   });
-  it("家具单品保留自身字段，无套组时不生成切换项", () => {
+  it("家具单品保留自身字段", () => {
     expect(furnitureDetail(data, "items", 1)).toMatchObject({
       kind: "item",
       record: first,
       recipes: [],
     });
-    expect(furnitureDetail({ ...data, sets: [] }, "items", 1).navigation.groups).toEqual([]);
-  });
-  it("同组导航仅包含直接归属，不扩展间接关联的套组", () => {
-    const third = { ...first, id: 5, name: "木凳" };
-    const overlapping = {
-      ...data,
-      items: [...data.items, third],
-      sets: [
-        { ...set, componentIds: [5, 2, 1] },
-        { ...set, id: 4, componentIds: [2, 5] },
-      ],
-    };
-    expect(
-      furnitureDetail(overlapping, "items", 1).navigation.groups.map((group) =>
-        group.entries.map((entry) => entry.id),
-      ),
-    ).toEqual([[3, 5, 2, 1]]);
-  });
-  it("家具和套组详情提供同组切换，概览与成员顺序一致", () => {
-    const item = furnitureDetail(data, "items", 1);
-    expect(item.navigation.groups.map((group) => group.entries.map((entry) => entry.id))).toEqual([
-      [3, 2, 1],
-      [4, 1],
-    ]);
-    expect(furnitureDetail(data, "sets", 3).navigation.groups).toEqual([item.navigation.groups[0]]);
   });
   it("resolves crafting materials and keeps unknown materials as null", () => {
     const recipeData = {

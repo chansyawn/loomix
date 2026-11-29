@@ -23,6 +23,8 @@
 - 在 [features](src/features/) 下按领域组织查询和展示，由 [routes](src/routes/) 接入路由。路由树自动生成。
 - 新列表向[共享列表](src/features/list-page/)提供查询结果、筛选控件、表格列和卡片内容。
 - 详情页使用[共享详情组件](src/features/detail-page/)。便于扫读的属性放在概览，需要比较候选、核对用量或按顺序阅读的内容放入独立章节。可参考[菜肴详情](src/features/dishes/detail-presentation.tsx)。
+- 物品详情的「关联物品」按玩家会来回对照的关系分组，例如同款服饰、同一友邻的其他服饰、种植与收获。家具套组、服饰套装和生物、植物、菜肴系列都按目录顺序展示完整成员。集合概览可切换到任一成员，成员页可切换到概览和其余成员。
+- [关联导航查询](src/features/omnidex/detail-navigation-model.ts)保留所有非空分组。每组列出所有可打开的其他详情，组内按物品 ID 去重。同一物品属于多个分组时，在每组内分别展示。
 - 玩法专题使用顶层路由（如 `/hair-dyeing`），在[导航分组](src/features/layout/navigation.ts)登记。[染发专题](src/features/topics/hair-dyeing/data.ts)从同一资源清单读取染发数据、物品目录和图片索引，和花朵详情共用鲜花匹配规则。
 
 ## 数据与资源

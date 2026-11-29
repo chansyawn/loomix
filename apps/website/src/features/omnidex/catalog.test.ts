@@ -190,18 +190,18 @@ test("同名的玩家款和友邻款共享配对和套装导航，导航只含�
     { id: 44, name: "露草外观", kind: "appearance" },
   );
   const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
-  const counterpart = { kind: "pair", playerId: 41, neighborId: 40 };
-  const navigation = { groups: [{ entries: [{ id: 43 }, { id: 41 }, { id: 42 }] }] };
   expect(catalogEntryDetail(data, 40)).toMatchObject({
     category: "clothing",
     detail: {
       kind: "neighborOutfit",
       record: { id: 40 },
-      counterpart,
-      navigation: { ...navigation, highlightedId: 41 },
       slotName: "帽子",
       modelSizes: "中型、大型",
     },
+    navigation: [
+      { label: "同款服饰", entries: [{ id: 41, label: "玩家款 · 露草斗笠" }] },
+      { label: "玩家款所属套装 · 露草耕种", entries: [{ id: 43 }, { id: 41 }, { id: 42 }] },
+    ],
   });
   expect(entryOverview(data, data.byId.get(40)!).memberships).toEqual([]);
   expect(catalogEntryDetail(data, 41)).toMatchObject({
@@ -209,16 +209,19 @@ test("同名的玩家款和友邻款共享配对和套装导航，导航只含�
     detail: {
       kind: "item",
       record: { id: 41 },
-      counterpart,
-      navigation,
     },
+    navigation: [
+      { label: "同款服饰", entries: [{ id: 40, label: "友邻款 · 露草斗笠", image: null }] },
+      { label: "同套装 · 露草耕种", entries: [{ id: 43 }, { id: 42 }] },
+    ],
   });
-  for (const id of [42, 43, 44]) {
-    expect(catalogEntryDetail(data, id)).toMatchObject({ detail: { counterpart: null } });
-  }
+  expect(catalogEntryDetail(data, 43).navigation).toMatchObject([
+    { entries: [{ id: 41 }, { id: 42 }] },
+  ]);
+  expect(catalogEntryDetail(data, 44).navigation).toEqual([]);
 });
 
-test("多件友邻款指向同一玩家款时，各友邻款保留单向链接", () => {
+test("多件友邻款与同一玩家款逐一互切", () => {
   const { catalog, gameplayTags } = catalogFixture();
   addFixtureRecords(
     catalog,
@@ -229,14 +232,11 @@ test("多件友邻款指向同一玩家款时，各友邻款保留单向链接",
   );
   const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
   for (const id of [40, 41]) {
-    expect(catalogEntryDetail(data, id)).toMatchObject({
-      detail: {
-        counterpart: { kind: "player-link", playerId: 42 },
-        navigation: null,
-      },
-    });
+    expect(catalogEntryDetail(data, id).navigation).toMatchObject([{ entries: [{ id: 42 }] }]);
   }
-  expect(catalogEntryDetail(data, 42)).toMatchObject({ detail: { counterpart: null } });
+  expect(catalogEntryDetail(data, 42).navigation).toMatchObject([
+    { entries: [{ id: 40 }, { id: 41 }] },
+  ]);
 });
 
 test("友邻款的对应玩家物品为空、缺失或仅供引用时不生成链接", () => {
@@ -251,8 +251,6 @@ test("友邻款的对应玩家物品为空、缺失或仅供引用时不生成�
   );
   const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
   for (const id of [40, 41, 42]) {
-    expect(catalogEntryDetail(data, id)).toMatchObject({
-      detail: { counterpart: null, navigation: null },
-    });
+    expect(catalogEntryDetail(data, id).navigation).toEqual([]);
   }
 });

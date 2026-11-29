@@ -3,19 +3,12 @@ import type { CollectionMemberKind } from "@loomix/schema/catalog";
 import type { DetailField, DetailSection } from "../detail-page/detail-page";
 import type { CatalogEntrySummary } from "../omnidex-view";
 import { catalogEntryLocation, relatedItemLocation } from "./entry-location";
+import { collectionLabels } from "./collection-labels";
 import { GameplayRelationItem } from "./gameplay-relation-item";
 import { RecordListCard } from "./record-list-card";
 import { RecordImage } from "./record-image";
 import { useOmnidexOrigin } from "./navigation";
 import { quantityField, type DetailEntry } from "../detail-page/field-model";
-
-export const collectionLabels = {
-  furniture: { name: "家具套组", group: "套组", unit: "件家具", anchor: "related-furniture" },
-  clothing: { name: "服饰套装", group: "套装", unit: "件服装", anchor: "related-clothing" },
-  creature: { name: "生物系列", group: "系列", unit: "种生物", anchor: "related-creatures" },
-  plant: { name: "植物系列", group: "系列", unit: "种植物", anchor: "plant-members" },
-  dish: { name: "菜肴系列", group: "系列", unit: "道菜肴", anchor: "related-dishes" },
-} satisfies Record<CollectionMemberKind, object>;
 
 function MemberCard({ item }: { item: CatalogEntrySummary }) {
   const origin = useOmnidexOrigin();

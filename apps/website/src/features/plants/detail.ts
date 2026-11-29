@@ -3,7 +3,6 @@ import type { PlantsData } from "./data";
 import { loadOmnidexView } from "../omnidex-loader";
 import { buildIngredientsData, ingredientUsage } from "../ingredients/model";
 import type { IngredientsData } from "../ingredients/model";
-import { plantDetailNavigation } from "./detail-navigation-model";
 import { flowerHybridizationSeries } from "./flower-hybridization-series";
 import { plantMatureForms } from "./growth";
 import { sourceTreesForItem } from "./model";
@@ -29,7 +28,6 @@ export function plantsDetail(
     return { kind: "harvestablePlant" as const, record, seeds };
   }
   const itemsById = new Map(data.items.map((item) => [item.id, item]));
-  const navigation = plantDetailNavigation(data, id);
   if (view === "items") {
     const record = itemsById.get(id);
     if (!record) throw notFound();
@@ -40,7 +38,6 @@ export function plantsDetail(
     return {
       kind: "item" as const,
       record,
-      navigation,
       matureForms: plantMatureForms(seeds, id, stocks),
       seeds: [
         ...stageSeeds,
@@ -66,7 +63,6 @@ export function plantsDetail(
     return {
       kind: "seed" as const,
       record,
-      navigation,
       items: record.plantIds.flatMap((plantId) => itemsById.get(plantId) ?? []),
     };
   }
@@ -75,7 +71,6 @@ export function plantsDetail(
   return {
     kind: "series" as const,
     record,
-    navigation,
     items: record.plantIds?.flatMap((plantId) => itemsById.get(plantId) ?? []) ?? null,
     hybridization: flowerHybridizationSeries(record, itemsById),
   };

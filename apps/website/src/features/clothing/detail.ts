@@ -1,11 +1,6 @@
 import { notFound } from "@tanstack/react-router";
 import { loadClothing } from "./data";
 import type { ClothingData } from "./data";
-import type { ClothingCounterpart } from "./counterpart";
-import {
-  setDetailNavigation,
-  type DetailNavigationModel,
-} from "../omnidex/detail-navigation-model";
 import type { NeighborOutfitDetail } from "../neighbor-outfit/detail";
 
 type PlayerClothingData = Pick<ClothingData, "items" | "outfits" | "appearances">;
@@ -17,20 +12,15 @@ export function parseClothingId(value: string): number {
   return id;
 }
 export function clothingDetail(data: PlayerClothingData, view: PlayerClothingView, id: number) {
-  const navigation = setDetailNavigation({ items: data.items, sets: data.outfits }, id, "套装");
   if (view === "items") {
     const record = data.items.find((row) => row.id === id);
     if (!record) throw notFound();
-    return {
-      kind: "item" as const,
-      record,
-      navigation,
-    };
+    return { kind: "item" as const, record };
   }
   if (view === "appearances") {
     const record = data.appearances.find((row) => row.id === id);
     if (!record) throw notFound();
-    return { kind: "appearance" as const, record, navigation };
+    return { kind: "appearance" as const, record };
   }
   const record = data.outfits.find((row) => row.id === id);
   if (!record) throw notFound();
@@ -38,15 +28,11 @@ export function clothingDetail(data: PlayerClothingData, view: PlayerClothingVie
   return {
     kind: "set" as const,
     record,
-    navigation,
     items: record.componentIds === null ? null : record.componentIds.map((id) => items.get(id)!),
   };
 }
 export type ClothingDetail = ReturnType<typeof clothingDetail>;
-export type ClothingPageDetail = (ClothingDetail | NeighborOutfitDetail) & {
-  navigation: DetailNavigationModel | null;
-  counterpart: ClothingCounterpart | null;
-};
+export type ClothingPageDetail = ClothingDetail | NeighborOutfitDetail;
 
 export async function loadClothingDetail(
   view: PlayerClothingView,

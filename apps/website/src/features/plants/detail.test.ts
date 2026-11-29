@@ -58,7 +58,7 @@ test("种子、普通植物与作物都有自身详情，含作物的系列仍�
   expect(plantsDetail(input, "seeds", 10, ingredients)).not.toHaveProperty("cooking");
 });
 
-test("独立种子保留关联植物顺序，单品通过顶部导航关联种子", () => {
+test("独立种子保留关联植物顺序，单品记录来源种子", () => {
   expect(plantsDetail(data, "seeds", 10)).toMatchObject({
     kind: "seed",
     record: seed,
@@ -69,12 +69,8 @@ test("独立种子保留关联植物顺序，单品通过顶部导航关联种�
     record: first,
     cooking: null,
     matureForms: [],
-    navigation: { hasUnconfirmedMembership: true },
+    seeds: [{ id: seed.id }],
   });
-  const detail = plantsDetail({ ...data, series: [] }, "items", 1);
-  if (detail.kind !== "item") throw new Error("应为单品详情");
-  expect(detail.record).toBe(first);
-  expect(detail.navigation.groups[0].entries.map((entry) => entry.id)).toEqual([10, 2, 1]);
 });
 
 test("系列成员保留顺序，未知成员与空列表分开表达", () => {

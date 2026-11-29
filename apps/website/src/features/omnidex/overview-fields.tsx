@@ -5,7 +5,8 @@ import {
 } from "../detail-page/detail-fields";
 import { ingredientFiltersForTag } from "../ingredients/search";
 import { categoryNames, type CatalogEntryRow } from "./catalog";
-import { catalogRelationEntry, collectionLabels } from "./detail-relations";
+import { collectionLabels } from "./collection-labels";
+import { catalogRelationEntry } from "./detail-relations";
 import type { EntryOverview } from "./entry-overview";
 import { catalogTagField } from "./overview-tags";
 import type { CatalogDetailPresentation } from "./catalog-detail-presentation";

@@ -11,6 +11,7 @@ import { catalogCategory, hasCatalogItemDetail, toOmnidexView } from "../omnidex
 export { hasCatalogItemDetail };
 import { createOmnidexTagFilter, type TagTreePolicy } from "./tags";
 import { buildIngredientsData, type IngredientsData } from "../ingredients/model";
+import { createRelatedNavigation } from "./detail-navigation-model";
 
 export const categoryNames = {
   furniture: "家具",
@@ -52,16 +53,22 @@ export function createOmnidexCatalog(
     };
   };
   const rows = [...items, ...catalog.collections].map(row).sort((a, b) => a.id - b.id);
+  const byId = new Map(rows.map((entry) => [entry.id, entry]));
   const view = toOmnidexView(catalog, imageIndex, tagIndex);
   let ingredients: IngredientsData | undefined;
+  let navigation: ReturnType<typeof createRelatedNavigation> | undefined;
   return {
     catalog,
     tagIndex,
     image,
     tags: createOmnidexTagFilter(gameplayTags.tags, tagIndex, items, options.tagPolicy),
     rows,
-    byId: new Map(rows.map((entry) => [entry.id, entry])),
+    byId,
     view,
+    relatedNavigationFor(id: number) {
+      navigation ??= createRelatedNavigation(catalog, byId, view.plants);
+      return navigation(id);
+    },
     get ingredients() {
       return (ingredients ??= buildIngredientsData(view));
     },

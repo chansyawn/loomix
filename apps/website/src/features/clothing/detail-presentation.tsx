@@ -1,4 +1,3 @@
-import { ClothingCounterpartSwitch } from "./counterpart-switch";
 import type { DetailField, DetailSection } from "@/features/detail-page/detail-page";
 import type { CatalogDetailPresentation } from "../omnidex/catalog-detail-presentation";
 import { collectionMembers } from "../omnidex/detail-relations";
@@ -13,7 +12,7 @@ export function clothingDetailPresentation(
   detail: ClothingPageDetail,
   hairDyeing?: DetailResourceState<HairDyeingRegion[]>,
 ): CatalogDetailPresentation {
-  const { record, navigation, counterpart } = detail;
+  const { record } = detail;
   const fields: DetailField[] = [];
   const sections: DetailSection[] = [];
   if (detail.kind === "set") {
@@ -31,10 +30,6 @@ export function clothingDetailPresentation(
     });
   return {
     image: <RecordImage image={record.image} name={record.name} eager />,
-    titleActions: counterpart && (
-      <ClothingCounterpartSwitch counterpart={counterpart} currentId={record.id} />
-    ),
-    navigation: navigation ?? undefined,
     fields,
     classification:
       detail.kind === "item" || detail.kind === "appearance" ? detail.record.category : null,

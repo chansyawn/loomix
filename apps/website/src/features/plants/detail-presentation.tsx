@@ -49,15 +49,9 @@ export function plantsDetailPresentation(
       sections: [],
     };
   }
-  return {
-    ...(detail.kind === "seed"
-      ? seedDetailPresentation(detail)
-      : plantOrSeriesPresentation(detail, origins)),
-    navigation: {
-      groups: detail.navigation.groups,
-      notice: detail.navigation.hasUnconfirmedMembership ? "其他系列的成员关系未确认" : undefined,
-    },
-  };
+  return detail.kind === "seed"
+    ? seedDetailPresentation(detail)
+    : plantOrSeriesPresentation(detail, origins);
 }
 
 function plantOrSeriesPresentation(

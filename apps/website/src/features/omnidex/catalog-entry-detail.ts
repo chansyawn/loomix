@@ -4,14 +4,12 @@ import type { OmnidexCatalog, CatalogEntryRow } from "./catalog";
 import { furnitureDetail } from "../furniture/detail";
 import { furnitureDetailData } from "../furniture/data";
 import { clothingDetail } from "../clothing/detail";
-import { clothingCounterpart } from "../clothing/counterpart";
 import { creaturesDetail } from "../creatures/detail";
 import { plantsDetail } from "../plants/detail";
 import { dishesDetail } from "../dishes/detail";
 import { buildMiscellaneousDetail } from "../miscellaneous/detail";
 import { ingredientUsage } from "../ingredients/model";
 import { neighborOutfitDetail } from "../neighbor-outfit/detail";
-import { setDetailNavigation } from "./detail-navigation-model";
 
 export function parseCatalogEntryId(value: string) {
   const id = Number(value);
@@ -29,6 +27,11 @@ function detailKind(row: CatalogEntryRow) {
 export function catalogEntryDetail(data: OmnidexCatalog, id: number) {
   const row = data.byId.get(id);
   if (!row) throw notFound();
+  return { ...categoryDetail(data, row), navigation: data.relatedNavigationFor(id) };
+}
+
+function categoryDetail(data: OmnidexCatalog, row: CatalogEntryRow) {
+  const { id } = row;
   const view = data.view;
   const { kind, collection } = detailKind(row);
   switch (kind) {
@@ -41,37 +44,17 @@ export function catalogEntryDetail(data: OmnidexCatalog, id: number) {
     case "appearance":
       return {
         category: "clothing" as const,
-        detail: {
-          ...clothingDetail(
-            view.clothing,
-            collection ? "outfits" : kind === "appearance" ? "appearances" : "items",
-            id,
-          ),
-          counterpart:
-            kind === "clothing" && !collection ? clothingCounterpart(data.byId, id) : null,
-        },
+        detail: clothingDetail(
+          view.clothing,
+          collection ? "outfits" : kind === "appearance" ? "appearances" : "items",
+          id,
+        ),
       };
-    case "neighborOutfit": {
-      const counterpart = clothingCounterpart(data.byId, id);
-      const navigation = counterpart
-        ? setDetailNavigation(
-            { items: view.clothing.items, sets: view.clothing.outfits },
-            counterpart.playerId,
-            "套装",
-          )
-        : null;
+    case "neighborOutfit":
       return {
         category: "clothing" as const,
-        detail: {
-          ...neighborOutfitDetail(row as CatalogEntryRow & { record: ItemOf<"neighborOutfit"> }),
-          counterpart,
-          navigation:
-            counterpart && navigation?.groups.length
-              ? { ...navigation, highlightedId: counterpart.playerId }
-              : null,
-        },
+        detail: neighborOutfitDetail(row as CatalogEntryRow & { record: ItemOf<"neighborOutfit"> }),
       };
-    }
     case "creature":
       return {
         category: "creatures" as const,

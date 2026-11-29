@@ -99,7 +99,7 @@ export function CatalogEntryPage({
     );
   const hairDyeing = useDetailResource(readHairDyeing);
   const presentation = catalogDetailPresentation(model, overview.detailTags, hairDyeing);
-  const { image, classification, sections, titleActions, navigation } = presentation;
+  const { image, classification, sections } = presentation;
   const detailSections = [...sections];
   const { basicFields, encounterFields } = isletRelationFields(islets);
   const groups = overviewFieldGroups(overview, presentation, {
@@ -136,7 +136,6 @@ export function CatalogEntryPage({
         image={image}
         title={record.name}
         titleLeading={record.quality !== null && <QualityMarker quality={record.quality} />}
-        titleActions={titleActions}
         titleMetadata={<CatalogTitleMetadata row={record} classification={classification} />}
         description={
           record.description && (
@@ -147,7 +146,7 @@ export function CatalogEntryPage({
         }
         fieldGroups={groups}
         sections={detailSections}
-        relatedNavigation={catalogEntryNavigation(navigation, record.id, origin)}
+        relatedNavigation={catalogEntryNavigation(model.navigation, origin)}
       />
     </div>
   );

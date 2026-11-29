@@ -57,7 +57,6 @@ export function furnitureDetailPresentation(
     ),
     fields,
     classification,
-    navigation: detail.navigation,
     sections,
   };
 }
