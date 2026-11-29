@@ -1,8 +1,20 @@
 import { expect, test } from "vite-plus/test";
+import type { Catalog } from "@loomix/schema/catalog";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import { flowerDyeingUses } from "@/features/clothing/flower-dyeing";
-import { buildDyeingTopic } from "./model";
-import { isRelatedRecipe, sameSelection, usesColor } from "./query";
+import { buildDyeingTopic, type DyeRecipe } from "./model";
+import {
+  allColors,
+  allowedFlowerTags,
+  canPickRecipe,
+  flowerPreview,
+  isPickedRecipe,
+  pickMatrixItem,
+  recipePreview,
+  usesColor,
+  type MatrixPick,
+  type MatrixSelection,
+} from "./query";
 
 const group = (id: number, name: string): HairDyeing["colorGroups"][number] => ({
   id,
@@ -39,10 +51,29 @@ const rules: HairDyeing = {
     rule(4, 3, "绿色", ["黄色", "黄色"]),
     rule(5, 1, "黄色", null),
   ],
-  colorGroups: [group(1, "紫色系"), group(2, "黑色系"), group(3, "绿色系")],
-  colorBlocks: [{ id: 1, displayColor: [1, 2, 3, 255], visualKind: "tint", icon: null }],
+  colorGroups: [
+    { ...group(1, "紫色系"), colorBlockIds: [2, 1] },
+    group(2, "黑色系"),
+    group(3, "绿色系"),
+  ],
+  colorBlocks: [
+    { id: 1, displayColor: [1, 2, 3, 255], visualKind: "tint", icon: null },
+    { id: 2, displayColor: [123, 101, 159, 255], visualKind: "tint", icon: null },
+  ],
 };
-const topic = buildDyeingTopic(rules, {
+const catalog = {
+  items: ["黑绒百合", "紫霞百合", "黄花", "绿花"].map((name, index) => ({
+    id: index + 1,
+    name,
+    kind: "plant" as const,
+    category: "花",
+    description: null,
+    quality: null,
+    image: null,
+    tagIds: [],
+    flowerColors: null,
+    drops: null,
+  })),
   collections: [
     {
       id: 10,
@@ -55,10 +86,15 @@ const topic = buildDyeingTopic(rules, {
       flowerHybridization: null,
     },
   ],
-});
+} satisfies Pick<Catalog, "items" | "collections">;
+const topic = buildDyeingTopic(rules, catalog);
 const lilyCell = { kind: "cell", familyId: 10, tag: "紫色" } as const;
 const at = (first: string, second: string) =>
   topic.matrix[topic.colors.indexOf(first)][topic.colors.indexOf(second)];
+const target = (targetId: number): MatrixSelection => ({ ...allColors, targetId });
+const choose = (recipe: DyeRecipe, rowTag = recipe.kind === "pair" ? recipe.first : recipe.tag) =>
+  ({ kind: "recipe", recipe, rowTag }) as const;
+const pick = (state: MatrixSelection, action: MatrixPick) => pickMatrixItem(topic, state, action);
 
 test("完整矩阵区分缺花材、无规则，按无序且不同的花材计数", () => {
   expect(at("紫色", "黄色")).toBe(at("黄色", "紫色"));
@@ -75,45 +111,116 @@ test("对角线按匹配色计算单花数量，也保留独立的同色双花�
   const yellow = at("黄色", "黄色");
   expect(topic.singleByColor.get("黄色")).toMatchObject({ count: 1, group: { id: 1 } });
   expect(yellow).toMatchObject({ count: 0, group: { id: 3 } });
-  expect(sameSelection(topic.singleByColor.get("黄色")!, yellow)).toBe(false);
+  expect(isPickedRecipe(choose(topic.singleByColor.get("黄色")!), yellow, "黄色")).toBe(false);
 });
 
 test("无匹配花材的颜色隐藏在色轴上，仍可作为配方结果", () => {
   expect(topic.colors).toEqual(["黄色", "紫色", "绿色"]);
   expect(at("黄色", "紫色").group?.name).toBe("黑色系");
   expect(at("紫色", "绿色").group?.name).toBe("黑色系");
-  expect(buildDyeingTopic({ ...rules, flowerInputs: [] }, { collections: [] }).colors).toEqual([]);
+  expect(buildDyeingTopic({ ...rules, flowerInputs: [] }, catalog).colors).toEqual([]);
+});
+
+test("目标发色从可用配方去重，包含仅能通过双花染出的色系", () => {
+  const withoutGreen = buildDyeingTopic(
+    { ...rules, flowerInputs: rules.flowerInputs.filter((flower) => flower.itemId !== 4) },
+    catalog,
+  );
+  expect(withoutGreen.targets.map((target) => target.id)).toEqual([1, 2]);
+  expect(withoutGreen.targets.map((target) => target.recipeCount)).toEqual([2, 1]);
+  const black = target(2);
+  const hits = topic.matrix.flat().filter((recipe) => canPickRecipe(recipe, black));
+  expect(new Set(hits)).toEqual(new Set([at("黄色", "紫色"), at("紫色", "绿色")]));
+  expect(hits).toHaveLength(4);
+  expect(canPickRecipe(topic.singleByColor.get("紫色")!, black)).toBe(false);
+  expect(canPickRecipe(at("黄色", "黄色"), target(3))).toBe(false);
 });
 
 test("资源加入首种黑色匹配花材后，色轴自动显示黑色", () => {
   const updated = buildDyeingTopic(
     { ...rules, flowerInputs: [...rules.flowerInputs, { itemId: 5, colorTags: ["黑色"] }] },
-    { collections: [] },
+    { ...catalog, collections: [] },
   );
   expect(updated.colors).toEqual(["黄色", "紫色", "绿色", "黑色"]);
   expect(updated.singleByColor.get("黑色")).toMatchObject({ count: 1, group: { id: 2 } });
+  expect(canPickRecipe(updated.singleByColor.get("黑色")!, target(2))).toBe(true);
   const black = updated.colors.indexOf("黑色");
   expect(updated.matrix[black][0]).toMatchObject({ first: "黄色", second: "黑色" });
   expect(updated.matrix[0][black]).toBe(updated.matrix[black][0]);
-  expect(updated.families[0].counts.get("黑色")).toBe(1);
+  expect(updated.families[0].flowersByColor.get("黑色")).toEqual(["花材 #5"]);
+});
+
+test("目标发色分开统计可用配法与色调，保留客户端色卡顺序", () => {
+  expect(recipePreview(topic, target(1))).toEqual({
+    label: "紫色系 · 2 种配法 · 2 个色调",
+    swatches: [
+      { id: 2, color: "#7B659F" },
+      { id: 1, color: "#010203" },
+    ],
+  });
+  expect(recipePreview(topic, target(2))?.label).toBe("黑色系 · 2 种配法 · 1 个色调");
+  expect(recipePreview(topic, target(3))?.label).toBe("绿色系 · 1 种配法 · 1 个色调");
+});
+
+test("配方预览显示单花或双花公式，缺花材的配方保留标识", () => {
+  const yellow = topic.singleByColor.get("黄色")!;
+  expect(recipePreview(topic, pick(allColors, choose(yellow)))).toEqual({
+    label: "单花黄 → 紫色系",
+    swatches: yellow.group?.swatches,
+  });
+  expect(recipePreview(topic, pick(allColors, choose(at("黄色", "紫色"))))?.label).toBe(
+    "黄＋紫 → 黑色系",
+  );
+  expect(recipePreview(topic, pick(allColors, choose(at("黄色", "黄色"))))?.label).toBe(
+    "黄＋黄 → 绿色系（缺花材）",
+  );
+  expect(recipePreview(topic, allColors)).toBeNull();
 });
 
 test("系列按匹配色去重计数，点花材格只关联可用的配方", () => {
-  expect(topic.families[0].counts).toEqual(new Map([["紫色", 2]]));
-  expect(topic.families[1]).toMatchObject({
-    id: null,
-    counts: new Map([
-      ["黄色", 1],
-      ["绿色", 1],
-    ]),
+  expect(flowerPreview(topic, lilyCell)).toEqual({
+    label: "百合 · 紫色匹配 · 2 种",
+    flowers: ["黑绒百合", "紫霞百合"],
+  });
+  expect(flowerPreview(topic, { kind: "cell", familyId: null, tag: "绿色" })).toEqual({
+    label: "未分系列 · 绿色匹配 · 1 种",
+    flowers: ["绿花"],
   });
   expect(topic.counts.get("紫色")).toBe(2);
-  expect(isRelatedRecipe(topic.singleByColor.get("紫色")!, lilyCell)).toBe(true);
-  expect(isRelatedRecipe(at("紫色", "黄色"), lilyCell)).toBe(true);
-  expect(isRelatedRecipe(at("紫色", "紫色"), lilyCell)).toBe(false);
-  expect(sameSelection(lilyCell, { ...lilyCell })).toBe(true);
-  expect(sameSelection(lilyCell, { ...lilyCell, familyId: null })).toBe(false);
-  expect(sameSelection(at("黄色", "紫色"), at("紫色", "黄色"))).toBe(true);
+  const state = pick(allColors, lilyCell);
+  expect(canPickRecipe(topic.singleByColor.get("紫色")!, state)).toBe(true);
+  expect(canPickRecipe(at("紫色", "黄色"), state)).toBe(true);
+  expect(canPickRecipe(at("紫色", "紫色"), state)).toBe(false);
+});
+
+test("目标筛选下可同时查看公式与花名，取消配方回到该发色，全部重置查询", () => {
+  const black = pick(allColors, { kind: "target", groupId: 2 });
+  const pair = choose(at("黄色", "紫色"));
+  const chosen = pick(black, pair);
+  expect(allowedFlowerTags(topic, chosen)).toEqual(new Set(["黄色", "紫色"]));
+  expect(pick(chosen, { kind: "cell", familyId: null, tag: "绿色" })).toBe(chosen);
+  const withFlower = pick(chosen, lilyCell);
+  expect(withFlower.targetId).toBe(2);
+  expect(recipePreview(topic, withFlower)?.label).toBe("黄＋紫 → 黑色系");
+  expect(flowerPreview(topic, withFlower.flower)?.flowers).toHaveLength(2);
+  expect(pick(withFlower, lilyCell)).toEqual(chosen);
+  expect(pick(withFlower, pair)).toEqual(black);
+  expect(pick(withFlower, { kind: "target", groupId: 1 })).toEqual(target(1));
+  expect(pick(withFlower, { kind: "target", groupId: null })).toEqual(allColors);
+});
+
+test("从花材反查时可以保留花名，两侧镜像配方只有点击格直接选中", () => {
+  const fromFlower = pick(allColors, lilyCell);
+  expect(recipePreview(topic, fromFlower)?.label).toBe("紫色匹配 · 3 种配法");
+  expect(pick(fromFlower, choose(at("黄色", "黄色")))).toBe(fromFlower);
+  const pair = at("黄色", "紫色");
+  const chosen = pick(fromFlower, choose(pair));
+  expect(chosen.flower).toEqual(lilyCell);
+  expect(isPickedRecipe(chosen.choice, pair, "黄色")).toBe(true);
+  expect(isPickedRecipe(chosen.choice, pair, "紫色")).toBe(false);
+  const mirror = pick(chosen, choose(pair, "紫色"));
+  expect(isPickedRecipe(mirror.choice, pair, "紫色")).toBe(true);
+  expect(pick(mirror, choose(pair, "紫色"))).toEqual(fromFlower);
 });
 
 test("百合格关联的结果色系与双色花详情一致", () => {
@@ -127,7 +234,7 @@ test("百合格关联的结果色系与双色花详情一致", () => {
   expect(topic.singleByColor.get("紫色")?.group?.id).toBe(uses.find((entry) => entry.single)?.id);
   const groups = topic.matrix
     .flat()
-    .filter((pair) => isRelatedRecipe(pair, lilyCell))
+    .filter((pair) => canPickRecipe(pair, { ...allColors, flower: lilyCell }))
     .map((pair) => pair.group?.id);
   expect(new Set(groups)).toEqual(
     new Set(uses.filter((entry) => entry.partners.length).map((entry) => entry.id)),

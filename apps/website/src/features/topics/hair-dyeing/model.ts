@@ -6,6 +6,7 @@ export interface DyeGroup {
   id: number;
   name: string;
   color: string;
+  swatches: { id: number; color: string }[];
 }
 
 export interface ColorPair {
@@ -25,10 +26,25 @@ export interface SingleColor {
 
 export type DyeRecipe = SingleColor | ColorPair;
 
+interface FlowerFamily {
+  id: number | null;
+  name: string;
+  flowersByColor: Map<string, string[]>;
+}
+
 const colorOrder = ["白色", "黄色", "橙色", "粉色", "红色", "紫色", "蓝色", "青色", "绿色", "黑色"];
 
-export function buildDyeingTopic(data: HairDyeing, catalog: Pick<Catalog, "collections">) {
+export function buildDyeingTopic(
+  data: HairDyeing,
+  catalog: Pick<Catalog, "collections" | "items">,
+) {
   const index = createFlowerDyeingIndex(data);
+  const swatches = new Map(
+    data.colorBlocks.map((block) => [
+      block.id,
+      { id: block.id, color: hexColor(block.displayColor) },
+    ]),
+  );
   const groupsById = new Map(
     data.colorGroups.map((group) => [
       group.id,
@@ -36,29 +52,40 @@ export function buildDyeingTopic(data: HairDyeing, catalog: Pick<Catalog, "colle
         id: group.id,
         name: group.name || `色系 #${group.id}`,
         color: hexColor(group.displayColor),
+        swatches: group.colorBlockIds.flatMap((id) => swatches.get(id) ?? []),
       },
     ]),
   );
   const flowerIds = new Set(data.flowerInputs.map(({ itemId }) => itemId));
-  function countColors(ids: Iterable<number>) {
-    const counts = new Map<string, number>();
+  const flowerNames = new Map(
+    catalog.items.filter((item) => flowerIds.has(item.id)).map((item) => [item.id, item.name]),
+  );
+  function flowersByColor(ids: Iterable<number>) {
+    const matches = new Map<string, string[]>();
     for (const id of ids) {
       const tag = index.colorForFlower(id);
-      if (tag !== null) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      if (tag === null) continue;
+      const name = flowerNames.get(id) ?? `花材 #${id}`;
+      const flowers = matches.get(tag);
+      if (flowers) flowers.push(name);
+      else matches.set(tag, [name]);
     }
-    return counts;
+    return matches;
   }
-  const counts = countColors(flowerIds);
+  const counts = new Map(
+    [...flowersByColor(flowerIds)].map(([tag, flowers]) => [tag, flowers.length]),
+  );
   const ungrouped = new Set(flowerIds);
-  const families: { id: number | null; name: string; counts: Map<string, number> }[] = [];
+  const families: FlowerFamily[] = [];
   for (const group of catalog.collections) {
     if (group.memberKind !== "plant") continue;
     const members = new Set(group.memberIds?.filter((id) => flowerIds.has(id)));
     if (!members.size) continue;
-    families.push({ id: group.id, name: group.name, counts: countColors(members) });
+    families.push({ id: group.id, name: group.name, flowersByColor: flowersByColor(members) });
     for (const id of members) ungrouped.delete(id);
   }
-  if (ungrouped.size) families.push({ id: null, name: "未分系列", counts: countColors(ungrouped) });
+  if (ungrouped.size)
+    families.push({ id: null, name: "未分系列", flowersByColor: flowersByColor(ungrouped) });
 
   const colors = [...new Set([...colorOrder.filter((tag) => counts.has(tag)), ...counts.keys()])];
   const singleByColor = new Map<string, SingleColor>(
@@ -85,7 +112,16 @@ export function buildDyeingTopic(data: HairDyeing, catalog: Pick<Catalog, "colle
       matrix[row][column] = matrix[column][row] = pair;
     }
   }
-  return { colors, families, counts, singleByColor, matrix };
+  const recipeCounts = new Map<DyeGroup, number>();
+  const pairs = matrix.flatMap((row, index) => row.slice(index));
+  const availableRecipes = [...singleByColor.values(), ...pairs].filter(
+    (recipe) => recipe.count > 0,
+  );
+  for (const recipe of availableRecipes) {
+    if (recipe.group) recipeCounts.set(recipe.group, (recipeCounts.get(recipe.group) ?? 0) + 1);
+  }
+  const targets = [...recipeCounts].map(([group, recipeCount]) => ({ ...group, recipeCount }));
+  return { colors, families, counts, singleByColor, matrix, targets, availableRecipes };
 }
 
 export type DyeingTopic = ReturnType<typeof buildDyeingTopic>;

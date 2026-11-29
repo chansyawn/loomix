@@ -1,5 +1,5 @@
 .dye-topic {
-  --dye-selection: color-mix(in oklab, var(--primary) 53%, var(--foreground));
+  --dye-selection: var(--foreground);
   container-type: inline-size;
   padding-block: 0.5rem 2rem;
 }
@@ -16,9 +16,8 @@
   text-align: center;
   font-size: 0.75rem;
 }
-.dye-grid caption {
-  caption-side: top;
-  padding-bottom: 0.5rem;
+.matrix-title {
+  padding-bottom: 0.2rem;
   text-align: start;
   font-size: 1.12rem;
   font-weight: 650;
@@ -29,10 +28,59 @@
 .dye-grid thead th {
   height: 1.7rem;
 }
+.dye-grid thead th[data-linked] {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 .dye-grid tfoot :is(th, td) {
   border-top: 1px solid var(--border);
   padding-top: 0.2rem;
   font-variant-numeric: tabular-nums;
+}
+.target-colors {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+}
+.target-colors > span {
+  margin-inline-end: 0.3rem;
+  font-weight: 600;
+}
+.target-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 1.9rem;
+  padding-inline: 0.3rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+.target-color[aria-pressed="true"] {
+  background: var(--secondary);
+  border-color: var(--dye-selection);
+}
+.shade-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  block-size: 2.25rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.shade-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 .dye-grid th:first-child {
   width: 2.1rem;
@@ -61,16 +109,9 @@
   height: auto;
   overflow: visible;
 }
-.dye-swatch[data-dim] .swatch-chip {
-  opacity: 0.42;
-}
 .dye-swatch:disabled {
   cursor: default;
-  opacity: 0.5;
-}
-.dye-swatch[data-hit] [data-slot="swatch-outline"] {
-  stroke: var(--dye-selection);
-  stroke-width: 2px;
+  opacity: 0.28;
 }
 .dye-swatch[aria-pressed="true"] [data-slot="swatch-outline"] {
   stroke: var(--dye-selection);
@@ -84,8 +125,8 @@
   height: 0.8rem;
   padding: 1px;
   border-radius: 50%;
-  color: var(--primary-foreground);
-  background: var(--primary);
+  color: var(--background);
+  background: var(--dye-selection);
   box-shadow: 0 0 0 1.5px var(--background);
 }
 .dye-swatch[data-missing] .swatch-chip::before {
@@ -102,38 +143,39 @@
   width: 100%;
   height: 1.8rem;
   padding: 2px;
-  border: 1px solid color-mix(in srgb, var(--cell-paint) 45%, var(--border));
+  border: 1px solid transparent;
   border-radius: 0.3rem;
-  background: color-mix(in srgb, var(--cell-paint) 28%, var(--card));
+  background: var(--muted);
   cursor: pointer;
   font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
 }
-.dye-cell[data-dim] {
+.dye-cell:disabled {
   color: var(--muted-foreground);
-  border-color: var(--border);
-  background: var(--muted);
+  background: transparent;
+  cursor: default;
 }
 .dye-cell[data-hit] {
+  background: var(--secondary);
+  font-weight: 700;
+}
+.dye-cell[aria-pressed="true"] {
   border-color: var(--dye-selection);
   box-shadow: inset 0 0 0 1px var(--dye-selection);
 }
-.dye-cell[aria-pressed="true"] {
-  color: var(--primary-foreground);
-  background: var(--primary);
-  border-color: var(--dye-selection);
-}
 .dye-swatch:focus-visible,
+.target-color:focus-visible,
 .dye-cell:focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: -1px;
 }
 @media (hover: hover) {
-  .dye-swatch:not(:disabled):hover {
+  .dye-swatch:not(:disabled):hover,
+  .target-color:not([aria-pressed="true"]):hover {
     background: var(--accent);
   }
-  .dye-cell:hover {
+  .dye-cell:not(:disabled):hover {
     border-color: var(--dye-selection);
   }
 }
