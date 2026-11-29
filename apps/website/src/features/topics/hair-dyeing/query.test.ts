@@ -3,6 +3,7 @@ import type { ImageIndex } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import { flowerDyeingUses } from "@/features/clothing/flower-dyeing";
+import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { buildDyeingTopic, type DyeRecipe } from "./model";
 import {
   allColors,
@@ -114,6 +115,24 @@ const choose = (recipe: DyeRecipe, rowTag = recipe.kind === "pair" ? recipe.firs
   ({ kind: "recipe", recipe, rowTag }) as const;
 const pick = (state: MatrixSelection, action: MatrixPick) => pickMatrixItem(topic, state, action);
 
+test("花材链接使用花朵自己的图鉴 ID，仅供引用及缺失条目保留名称", () => {
+  const data = buildDyeingTopic(
+    rules,
+    {
+      ...catalog,
+      items: [
+        catalog.items[0],
+        { id: 2, name: "紫霞百合", kind: "reference", description: null, image: null },
+      ],
+    },
+    imageIndex,
+  );
+  const [lily, reference] = data.flowersByColor.get("紫色")!;
+  expect(relatedItemLocation(lily)).toMatchObject({ to: "/catalog/$id", params: { id: "1" } });
+  expect(relatedItemLocation(reference)).toBeUndefined();
+  expect(relatedItemLocation(data.flowersByColor.get("黄色")![0])).toBeUndefined();
+});
+
 test("完整矩阵区分缺花材、无规则，按无序且不同的花材计数", () => {
   expect(at("紫色", "黄色")).toBe(at("黄色", "紫色"));
   expect(at("紫色", "黄色").count).toBe(2);
@@ -168,7 +187,7 @@ test("资源加入首种黑色匹配花材后，色轴自动显示黑色", () =>
   expect(updated.matrix[black][0]).toMatchObject({ first: "黄色", second: "黑色" });
   expect(updated.matrix[0][black]).toBe(updated.matrix[black][0]);
   expect(updated.families[0].flowersByColor.get("黑色")).toEqual([
-    { id: 5, name: "花材 #5", image: null, quality: null },
+    { id: 5, name: "花材 #5", image: null, quality: null, browsable: false },
   ]);
 });
 
@@ -203,13 +222,13 @@ test("系列按匹配色去重计数，点花材格只关联可用的配方", ()
   expect(flowerPreview(topic, lilyCell)).toEqual({
     label: "百合 · 紫色匹配 · 2 种",
     flowers: [
-      { id: 1, name: "黑绒百合", quality: 2, image: iconFile },
-      { id: 2, name: "紫霞百合", quality: 0, image: null },
+      { id: 1, name: "黑绒百合", quality: 2, image: iconFile, browsable: true },
+      { id: 2, name: "紫霞百合", quality: 0, image: null, browsable: true },
     ],
   });
   expect(flowerPreview(topic, { kind: "cell", familyId: null, tag: "绿色" })).toEqual({
     label: "未分系列 · 绿色匹配 · 1 种",
-    flowers: [{ id: 4, name: "绿花", quality: 2, image: null }],
+    flowers: [{ id: 4, name: "绿花", quality: 2, image: null, browsable: true }],
   });
   expect(topic.qualities).toEqual([0, 2]);
   expect(topic.counts.get("紫色")).toBe(2);

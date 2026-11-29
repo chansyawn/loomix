@@ -11,9 +11,10 @@ import { Button } from "@/ui/components/button";
 import { Empty, EmptyDescription } from "@/ui/components/empty";
 import { SearchInput } from "@/ui/components/search-input";
 import { QualityFilter } from "./filters";
+import { FlowerRelation } from "./flower-relation";
 import type { ColorPair, DyeFlower, DyeingTopic } from "./model";
 import { flowerChoices, recipesForFlower } from "./query";
-import { CandidateShades, FlowerName, MaterialGroup } from "./recipe-materials";
+import { CandidateShades, MaterialGroup } from "./recipe-materials";
 import styles from "./topic.module.css";
 
 type FlowerSelection = { tag: string; flower: DyeFlower };
@@ -132,9 +133,9 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
       {selected ? (
         <>
           <div className="my-4 flex flex-wrap items-center gap-3">
-            <h2 aria-live="polite">
-              <FlowerName flower={selected.flower} />
-            </h2>
+            <div aria-live="polite">
+              <FlowerRelation flower={selected.flower} />
+            </div>
             <span className="text-sm text-muted-foreground">染发匹配色 · {selected.tag}</span>
             <Button variant="outline" size="sm" onClick={() => setSelected(null)}>
               更换花材
@@ -153,18 +154,24 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
             选择花材{" "}
             <small className="font-normal text-muted-foreground">{candidates.length} 种</small>
           </h2>
-          <div className={styles["flower-picker"]}>
+          <ul className={styles["flower-picker"]}>
             {candidates.map((candidate) => (
-              <Button
+              <li
                 key={candidate.flower.id}
-                variant="ghost"
-                className="h-auto justify-start"
-                onClick={() => setSelected(candidate)}
+                className="flex min-w-0 items-center justify-between gap-2"
               >
-                <FlowerName flower={candidate.flower} />
-              </Button>
+                <FlowerRelation flower={candidate.flower} />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={`查${candidate.flower.name}的染发配方`}
+                  onClick={() => setSelected(candidate)}
+                >
+                  查配方
+                </Button>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ) : (
         <Empty>

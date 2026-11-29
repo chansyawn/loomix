@@ -1,6 +1,5 @@
 import { SwatchFace } from "@/features/clothing/swatch-face";
-import { qualityNames } from "@/features/omnidex/quality";
-import { FlowerImage } from "./flower-avatar";
+import { FlowerRelation } from "./flower-relation";
 import type { DyeFlower, DyeGroup, DyeingTopic, DyeRecipe } from "./model";
 import { flowerChoices } from "./query";
 import styles from "./topic.module.css";
@@ -25,16 +24,6 @@ export function CandidateShades({ group }: { group: DyeGroup }) {
   );
 }
 
-export function FlowerName({ flower }: { flower: DyeFlower }) {
-  return (
-    <span className={styles["flower-name"]}>
-      <FlowerImage flower={flower} />
-      <span>{flower.name}</span>
-      <small>{flower.quality === null ? "品阶未提供" : qualityNames[flower.quality]}</small>
-    </span>
-  );
-}
-
 export function MaterialGroup({ tag, flowers }: { tag: string; flowers: DyeFlower[] }) {
   return (
     <div className={styles["material-group"]}>
@@ -44,7 +33,7 @@ export function MaterialGroup({ tag, flowers }: { tag: string; flowers: DyeFlowe
       <ul>
         {flowers.map((flower) => (
           <li key={flower.id}>
-            <FlowerName flower={flower} />
+            <FlowerRelation flower={flower} />
           </li>
         ))}
       </ul>

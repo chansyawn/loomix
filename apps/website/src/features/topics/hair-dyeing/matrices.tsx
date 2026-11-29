@@ -1,8 +1,9 @@
 import { CheckIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
+import { QualityBar } from "@/features/omnidex/quality";
 import { Table } from "@/ui/components/table";
-import { FlowerAvatar, flowerLabel } from "./flower-avatar";
+import { FlowerRelation } from "./flower-relation";
 import type { DyeingTopic, DyeRecipe } from "./model";
 import {
   allowedFlowerTags,
@@ -189,14 +190,18 @@ export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
     selection.quality === null ? data.counts : data.countsByQuality.get(selection.quality);
   const hint =
     selection.choice && tags?.size
-      ? `点花材格查看${[...tags].map(shortColorName).join("、")}色花材`
-      : "点花材格查看花名和品阶";
+      ? `可选${[...tags].map(shortColorName).join("、")}色花材`
+      : "点数量筛选配方，点花材查看详情";
   return (
     <section className="min-w-0">
       <h2 className={styles["matrix-title"]}>花材矩阵</h2>
       <p className="text-xs text-muted-foreground">按花卉系列和染发匹配色查看花材。</p>
       <PreviewRow label={preview?.label} hint={tags?.size === 0 ? "当前条件下没有可用花材" : hint}>
-        {preview?.flowers.map(flowerLabel).join("、")}
+        {preview?.flowers.map((flower) => (
+          <div key={flower.id} className="shrink-0">
+            <FlowerRelation flower={flower} />
+          </div>
+        ))}
       </PreviewRow>
       <Table
         id="dye-flowers"
@@ -221,33 +226,37 @@ export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
                 const linked = tags?.has(tag);
                 const matches = flowersForQuality(flowers, selection.quality);
                 const empty = matches.length === 0;
-                const description = empty
-                  ? "无符合品阶的花材"
-                  : `${matches.length} 种，${matches.map(flowerLabel).join("、")}`;
+                const label = `${family.name} × ${tag}，${matches.length} 种花材，筛选配方`;
                 return (
                   <td key={tag}>
-                    <button
-                      type="button"
-                      className={styles["dye-cell"]}
-                      aria-label={`${family.name} × ${tag}，${description}${linked && !empty ? "，符合当前筛选" : ""}`}
-                      aria-pressed={
-                        selection.flower?.familyId === family.id && selection.flower.tag === tag
-                      }
-                      disabled={empty || linked === false}
+                    <div
+                      className={styles["matrix-flowers"]}
                       data-hit={(linked && !empty) || undefined}
-                      data-empty={empty || undefined}
-                      onClick={() => onPick(cell)}
                     >
-                      {flowers.map((flower) => (
-                        <FlowerAvatar
-                          key={flower.id}
-                          flower={flower}
-                          hidden={
-                            selection.quality !== null && selection.quality !== flower.quality
-                          }
-                        />
+                      {matches.map((flower) => (
+                        <span key={flower.id} className="relative inline-flex">
+                          <FlowerRelation flower={flower} variant="thumbnail" />
+                          <QualityBar quality={flower.quality} className="h-0.5" />
+                        </span>
                       ))}
-                    </button>
+                      {empty ? (
+                        "·"
+                      ) : (
+                        <button
+                          type="button"
+                          className={styles["dye-cell"]}
+                          aria-label={label}
+                          title={label}
+                          aria-pressed={
+                            selection.flower?.familyId === family.id && selection.flower.tag === tag
+                          }
+                          disabled={linked === false}
+                          onClick={() => onPick(cell)}
+                        >
+                          {matches.length}
+                        </button>
+                      )}
+                    </div>
                   </td>
                 );
               })}

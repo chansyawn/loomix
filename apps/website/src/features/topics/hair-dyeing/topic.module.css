@@ -77,13 +77,10 @@
   border-bottom: 1px solid var(--border);
   font-weight: 600;
 }
-.material-group h4 small,
-.flower-name small {
+.material-group h4 small {
   color: var(--muted-foreground);
   font-size: 0.75rem;
   font-weight: 400;
-}
-.material-group h4 small {
   margin-inline-start: 0.35rem;
 }
 .material-group ul,
@@ -95,15 +92,8 @@
 .material-group ul {
   margin-top: 0.6rem;
 }
-.flower-name {
-  display: inline-grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.35rem;
-  text-align: start;
-  white-space: normal;
-}
 .flower-picker {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   max-height: 22rem;
   overflow-y: auto;
   padding: 0.25rem;
@@ -116,20 +106,8 @@
   .material-group:only-child {
     grid-column: 1 / -1;
   }
-  .material-group ul,
-  .flower-picker {
+  .material-group ul {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
-  }
-  .flower-name {
-    grid-template-columns: auto minmax(0, 1fr);
-    row-gap: 0;
-    line-height: 1.25;
-  }
-  .flower-name > [data-slot="avatar"] {
-    grid-row: span 2;
-  }
-  .flower-name small {
-    grid-column: 2;
   }
 }
 .shade-preview {
@@ -208,34 +186,32 @@
   background: var(--foreground);
   box-shadow: 0 0 0 1px var(--background);
 }
-.dye-cell {
-  position: relative;
+.matrix-flowers {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: 100%;
-  min-height: 2rem;
   padding-block: 2px;
-  border: 1px solid transparent;
+  border-radius: 0.3rem;
+}
+.matrix-flowers[data-hit] {
+  background: var(--secondary);
+}
+.dye-cell {
+  width: 100%;
+  min-height: 1.5rem;
+  border: 1px solid var(--border);
   border-radius: 0.3rem;
   cursor: pointer;
-}
-.dye-cell:disabled {
-  opacity: 0.28;
-  cursor: default;
-}
-.dye-cell[data-empty]::after {
-  content: "·";
-  position: absolute;
-}
-.dye-cell[data-hit] {
-  background: var(--secondary);
 }
 .dye-cell[aria-pressed="true"] {
   border-color: var(--dye-selection);
   box-shadow: inset 0 0 0 1px var(--dye-selection);
+}
+.dye-cell:disabled {
+  opacity: 0.28;
+  cursor: default;
 }
 .dye-swatch:focus-visible,
 .dye-cell:focus-visible {

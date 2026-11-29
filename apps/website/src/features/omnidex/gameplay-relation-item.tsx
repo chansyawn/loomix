@@ -21,7 +21,7 @@ export function GameplayRelationItem({
   quantity?: number;
   note?: string;
   destination?: LinkComponentProps<"a">;
-  variant?: "default" | "inline" | "overview";
+  variant?: "default" | "inline" | "overview" | "thumbnail";
 }) {
   const origin = useOmnidexOrigin();
   const link = destination ? { ...destination, state: { omnidexOrigin: origin } } : undefined;
@@ -61,12 +61,29 @@ export function GameplayRelationItem({
         "shrink-0",
         variant === "default"
           ? "size-full"
-          : variant === "overview"
-            ? "size-6 rounded-md"
-            : "size-7 rounded-md",
+          : variant === "inline"
+            ? "size-7 rounded-md"
+            : "size-6 rounded-md",
       )}
     />
   );
+  if (variant === "thumbnail") {
+    const description = note ? `${name}（${note}）` : name;
+    return link ? (
+      <Link
+        {...link}
+        aria-label={description}
+        title={description}
+        className="inline-flex rounded-md focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {thumbnail}
+      </Link>
+    ) : (
+      <span role="img" aria-label={description} title={description}>
+        {thumbnail}
+      </span>
+    );
+  }
   if (variant !== "default") {
     const layoutClass = cn(
       "inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap",

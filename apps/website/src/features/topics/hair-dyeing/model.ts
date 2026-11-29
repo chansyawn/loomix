@@ -2,6 +2,7 @@ import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import { createFlowerDyeingIndex, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import { hexColor } from "@/features/clothing/hair-dyeing";
+import { hasCatalogItemDetail } from "@/features/omnidex-view";
 
 export interface DyeGroup {
   id: number;
@@ -34,6 +35,7 @@ export interface DyeFlower {
   name: string;
   image: string | null;
   quality: number | null;
+  browsable: boolean;
 }
 
 interface FlowerFamily {
@@ -85,6 +87,7 @@ export function buildDyeingTopic(
           name: item.name,
           image: resolveImage(item.image),
           quality: "quality" in item ? item.quality : null,
+          browsable: hasCatalogItemDetail(item),
         },
       ]),
   );
@@ -93,7 +96,13 @@ export function buildDyeingTopic(
     for (const id of ids) {
       const tag = index.colorForFlower(id);
       if (tag === null) continue;
-      const flower = flowerItems.get(id) ?? { id, name: `花材 #${id}`, image: null, quality: null };
+      const flower = flowerItems.get(id) ?? {
+        id,
+        name: `花材 #${id}`,
+        image: null,
+        quality: null,
+        browsable: false,
+      };
       const flowers = matches.get(tag);
       if (flowers) flowers.push(flower);
       else matches.set(tag, [flower]);
