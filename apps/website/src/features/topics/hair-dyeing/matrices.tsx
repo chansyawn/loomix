@@ -1,4 +1,6 @@
+import { CheckIcon } from "lucide-react";
 import type { CSSProperties } from "react";
+import { SwatchFace } from "@/features/clothing/swatch-face";
 import { Table } from "@/ui/components/table";
 import type { DyeingTopic, DyeRecipe } from "./model";
 import { isRelatedRecipe, sameSelection, usesColor, type MatrixSelection } from "./query";
@@ -46,21 +48,30 @@ function RecipeCell({
   const missing = Boolean(recipe.group && !recipe.count);
   const selected = sameSelection(selection, recipe);
   const related = isRelatedRecipe(recipe, selection);
+  const label = `${input}，${recipe.group?.name ?? "无规则"}${missing ? "，缺花材" : ""}`;
   return (
     <button
       type="button"
-      className={styles["dye-cell"]}
-      style={ink(recipe.group?.color)}
-      aria-label={`${input}，${recipe.group?.name ?? "无规则"}${missing ? "，缺花材" : ""}`}
+      className={styles["dye-swatch"]}
+      title={label}
+      aria-label={label}
       aria-pressed={selected}
       disabled={!recipe.group}
-      data-kind={recipe.kind}
       data-dim={(selection?.kind === "cell" && !related) || undefined}
       data-hit={related || undefined}
       data-missing={missing || undefined}
       onClick={() => onPick(recipe)}
     >
-      {recipe.group ? short(recipe.group.name) : "—"}
+      <span className={styles["swatch-chip"]}>
+        <SwatchFace
+          shape="group"
+          color={recipe.group?.color ?? "transparent"}
+          className={styles["swatch-face"]}
+        />
+        {selected && (
+          <CheckIcon aria-hidden="true" strokeWidth={3} className={styles["swatch-check"]} />
+        )}
+      </span>
     </button>
   );
 }

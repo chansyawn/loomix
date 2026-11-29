@@ -1,4 +1,5 @@
 .dye-topic {
+  --dye-selection: color-mix(in oklab, var(--primary) 53%, var(--foreground));
   container-type: inline-size;
   padding-block: 0.5rem 2rem;
 }
@@ -40,6 +41,62 @@
   width: 4.3rem;
   text-align: start;
 }
+.dye-swatch {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 3px;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.swatch-chip {
+  position: relative;
+  display: block;
+  width: min(100%, 1.875rem);
+}
+.swatch-face {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dye-swatch[data-dim] .swatch-chip {
+  opacity: 0.42;
+}
+.dye-swatch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.dye-swatch[data-hit] [data-slot="swatch-outline"] {
+  stroke: var(--dye-selection);
+  stroke-width: 2px;
+}
+.dye-swatch[aria-pressed="true"] [data-slot="swatch-outline"] {
+  stroke: var(--dye-selection);
+  stroke-width: 3px;
+}
+.swatch-check {
+  position: absolute;
+  inset-inline-end: -1px;
+  inset-block-end: -1px;
+  width: 0.8rem;
+  height: 0.8rem;
+  padding: 1px;
+  border-radius: 50%;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  box-shadow: 0 0 0 1.5px var(--background);
+}
+.dye-swatch[data-missing] .swatch-chip::before {
+  content: "";
+  position: absolute;
+  inset: 50% 15% auto;
+  height: 2px;
+  transform: rotate(-45deg);
+  background: var(--foreground);
+  box-shadow: 0 0 0 1px var(--background);
+}
 .dye-cell {
   display: block;
   width: 100%;
@@ -53,40 +110,42 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.dye-cell[data-kind="single"] {
-  border-style: dashed;
-  border-color: var(--muted-foreground);
-}
 .dye-cell[data-dim] {
-  opacity: 0.48;
-}
-.dye-cell:disabled {
-  cursor: default;
+  color: var(--muted-foreground);
+  border-color: var(--border);
+  background: var(--muted);
 }
 .dye-cell[data-hit] {
-  border-bottom-width: 3px;
-  border-bottom-color: currentColor;
-}
-.dye-cell[data-missing] {
-  background-image: repeating-linear-gradient(
-    135deg,
-    transparent 0 4px,
-    color-mix(in srgb, var(--foreground) 15%, transparent) 4px 6px
-  );
+  border-color: var(--dye-selection);
+  box-shadow: inset 0 0 0 1px var(--dye-selection);
 }
 .dye-cell[aria-pressed="true"] {
-  outline: 2px solid var(--foreground);
-  outline-offset: -2px;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--dye-selection);
 }
+.dye-swatch:focus-visible,
 .dye-cell:focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: -2px;
+  outline: 2px solid var(--foreground);
+  outline-offset: -1px;
 }
-.dye-cell[data-kind="single"]:is([aria-pressed="true"], :focus-visible) {
-  outline-offset: -4px;
+@media (hover: hover) {
+  .dye-swatch:not(:disabled):hover {
+    background: var(--accent);
+  }
+  .dye-cell:hover {
+    border-color: var(--dye-selection);
+  }
 }
-.dye-cell:not(:disabled):hover {
-  border-color: var(--foreground);
+@media (prefers-reduced-motion: no-preference) {
+  .swatch-chip {
+    transition:
+      transform 120ms ease-out,
+      opacity 120ms ease-out;
+  }
+  .dye-swatch:not(:disabled):active .swatch-chip {
+    transform: scale(0.92);
+  }
 }
 .dye-dot {
   display: inline-block;
