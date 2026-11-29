@@ -9,6 +9,7 @@ import {
   parseWebsiteResourceManifest,
 } from "../src/website-resources/index.ts";
 import { referencedImages } from "../src/dataset/images.ts";
+import { VignetteSchema } from "../src/vignettes/index.ts";
 import {
   collection,
   context,
@@ -22,6 +23,16 @@ import {
   source,
   vignette,
 } from "./fixture.ts";
+
+test("小栖地的生物和友邻只能是单个 ID 或空值", () => {
+  const template = vignette();
+  for (const field of ["creatureItemId", "neighborId"] as const) {
+    for (const value of [null, 1])
+      expect(VignetteSchema.safeParse({ ...template, [field]: value }).success).toBe(true);
+    for (const value of [[], [1], [1, 2]])
+      expect(VignetteSchema.safeParse({ ...template, [field]: value }).success).toBe(false);
+  }
+});
 
 const messages = (dataset: ReturnType<typeof datasetFixture>) =>
   validateDataset(dataset).map((issue) => issue.message);
@@ -184,8 +195,8 @@ test("小栖地的引用须由同一数据集覆盖", () => {
     ],
   });
   dataset.catalog.items.push(material(2));
-  entry.creatureItemIds.push(2);
-  entry.neighborIds.push(3);
+  entry.creatureItemId = 2;
+  entry.neighborId = 3;
   expect(messages(dataset)).toEqual(
     expect.arrayContaining([
       "Duplicate identity 1002",

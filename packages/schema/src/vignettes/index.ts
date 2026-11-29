@@ -31,8 +31,8 @@ export const VignetteSchema = z.strictObject({
   site: z.enum(["land", "water-edge", "beach"]),
   requirements: requirement.array().min(1),
   placementRules: placementRule.array(),
-  creatureItemIds: IdSchema.array(),
-  neighborIds: IdSchema.array(),
+  creatureItemId: IdSchema.nullable(),
+  neighborId: IdSchema.nullable(),
   taskPlacementHints: VignetteTextSchema.array(),
 });
 export const VignettesSchema = z.strictObject({

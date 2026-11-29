@@ -7,7 +7,8 @@ import type { Tables } from "../extraction/source/decode/tables.ts";
 import { hashTextKey } from "../extraction/source/decode/tables.ts";
 import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domain-schema.ts";
 import type { BinDataAsset } from "../extraction/types.ts";
-import { parseTagBinData } from "../extraction/source/decode/bindata.ts";
+import { parseCreatureDisplay, parseTagBinData } from "../extraction/source/decode/bindata.ts";
+import { verifyListAttributes } from "./collection-fields.ts";
 import { readJson } from "../workflow/json.ts";
 import type { SupplementalAdmissions } from "../extraction/source/catalog/admissions.ts";
 import { verifyAppearanceAdmissions } from "./appearance.ts";
@@ -58,6 +59,16 @@ export function verifyCatalogSources(
     "Independent gameplay tag definitions",
   );
   const byName = new Map(tags.map((tag) => [tag.TagName, tag]));
+  const seasonDisplay = dataset.catalog.items.some((item) => item.kind === "creature")
+    ? parseCreatureDisplay(raw("15896ba2"))
+    : {};
+  verifyListAttributes(dataset, observations, tables, (key) => {
+    const direct = tables.key(seasonDisplay[key]?.textContent?.textId ?? key);
+    if (direct !== null) return direct;
+    const matches = tags.filter((tag) => tag.EnumName === key);
+    assert.ok(matches.length <= 1, `Ambiguous season key ${key}`);
+    return tables.key(tagDisplay[matches[0]?.TagId ?? -1]?.nameInGame?.textId);
+  });
   const ancestors = (names: string[]): Set<string> => {
     const result = new Set<string>();
     for (const name of names) {

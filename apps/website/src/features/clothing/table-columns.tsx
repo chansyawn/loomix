@@ -1,3 +1,4 @@
+import { displayValues } from "../omnidex-view";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
 import type { ClothingOutfit } from "../omnidex-view";
@@ -87,11 +88,15 @@ export function clothingTableColumns(
   return [
     ...common,
     textColumn("category", "分类", 112, (record) => ("styles" in record ? record.category : null)),
-    textColumn("colors", "颜色", 144, (record) => ("styles" in record ? record.colors : null)),
-    textColumn("materials", "材质", 144, (record) =>
-      "styles" in record ? record.materials : null,
+    textColumn("colors", "颜色", 144, (record) =>
+      "styles" in record ? displayValues(record.colors) : null,
     ),
-    textColumn("styles", "风格", 144, (record) => ("styles" in record ? record.styles : null)),
+    textColumn("materials", "材质", 144, (record) =>
+      "styles" in record ? displayValues(record.materials) : null,
+    ),
+    textColumn("styles", "风格", 144, (record) =>
+      "styles" in record ? displayValues(record.styles) : null,
+    ),
     {
       id: "outfits",
       header: "所属套装",

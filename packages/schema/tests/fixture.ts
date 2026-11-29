@@ -37,8 +37,8 @@ export const vignette = (id = 1002): Vignette => ({
     },
   ],
   placementRules: [],
-  creatureItemIds: [],
-  neighborIds: [],
+  creatureItemId: null,
+  neighborId: null,
   taskPlacementHints: [],
 });
 

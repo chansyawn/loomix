@@ -13,6 +13,17 @@ export interface Subgroup {
   filters: string[];
 }
 
+export function localizedLabels(
+  keys: string[],
+  translate: (key: string) => string | null,
+): string[] | null {
+  const labels = keys.map(translate);
+  return labels.length &&
+    labels.every((label): label is string => label !== null && label.length > 0)
+    ? labels
+    : null;
+}
+
 export interface Vocabulary {
   tagIndex: GameplayTagIndex;
   qualityLabels: Map<number, string | null>;
@@ -25,9 +36,9 @@ export interface Vocabulary {
   difficulties: Map<number | null, TableRow>;
   cropsByProduct: Map<number, TableRow>;
   tags(row: Row, field: number): string[];
-  translateTag(name: string): string | null;
+  translateTag: (name: string) => string | null;
   renderTags(values: string[]): string | null;
-  renderDisplay(value: string | null): string | null;
+  renderDisplay: (value: string | null) => string | null;
 }
 
 const GROUP_NAMES: Record<number, RecordType> = {

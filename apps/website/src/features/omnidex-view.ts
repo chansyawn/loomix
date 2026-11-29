@@ -39,8 +39,8 @@ type CategorizedRecord = CatalogEntrySummary & { category: string | null };
 export type FurnitureItem = CategorizedRecord & {
   furnitureCategory: string | null;
   size: string | null;
-  colors: string | null;
-  materials: string | null;
+  colors: string[] | null;
+  materials: string[] | null;
   inspoCards: InspoCardView[];
 };
 export type FurnitureMaterialUse = {
@@ -49,17 +49,17 @@ export type FurnitureMaterialUse = {
 };
 export type CreatureItem = CategorizedRecord & {
   scientificName: string | null;
-  region: string | null;
-  habitat: string | null;
-  activeSeasons: string | null;
-  activeTimes: string | null;
-  activeWeather: string | null;
+  region: string[] | null;
+  habitat: string[] | null;
+  activeSeasons: string[] | null;
+  activeTimes: string[] | null;
+  activeWeather: string[] | null;
   sizeRange: string | null;
 };
 export type DishItem = CatalogEntrySummary & {
   recipeItems: CookingRecipeItemView[];
   difficulty: string | null;
-  galaxyFlavor: string | null;
+  galaxyFlavor: string[] | null;
   cookware: string | null;
   strength: number | null;
   effects: DishEffect[] | null;
@@ -69,9 +69,9 @@ export type DishItem = CatalogEntrySummary & {
   slots: RecipeSlot[];
 };
 export type ClothingItem = CategorizedRecord & {
-  colors: string | null;
-  materials: string | null;
-  styles: string | null;
+  colors: string[] | null;
+  materials: string[] | null;
+  styles: string[] | null;
 };
 export type ClothingAppearance = CategorizedRecord;
 export type NeighborOutfitItem = CategorizedRecord &
@@ -174,7 +174,10 @@ export function toOmnidexView(
   const tagsFor = (
     record: { tagIds: readonly number[] },
     facet: Parameters<typeof resolveTags>[1],
-  ) => displayValues(resolveTags(record, facet).map(tagLabel));
+  ) => {
+    const tags = resolveTags(record, facet);
+    return tags.length ? tags.map(tagLabel) : null;
+  };
   const base = (
     record: Pick<ListedItem | Collection, "id" | "name" | "description" | "quality" | "image">,
   ): CatalogEntrySummary => ({
@@ -257,11 +260,11 @@ export function toOmnidexView(
           ...common,
           category: item.category,
           scientificName: item.scientificName,
-          region: displayValues(item.region),
-          habitat: displayValues(item.habitat),
-          activeSeasons: displayValues(item.activeSeasons),
-          activeTimes: displayValues(item.activeTimes),
-          activeWeather: displayValues(item.activeWeather),
+          region: item.region,
+          habitat: item.habitat,
+          activeSeasons: item.activeSeasons,
+          activeTimes: item.activeTimes,
+          activeWeather: item.activeWeather,
           sizeRange: sizeRange(item.size),
         });
         break;

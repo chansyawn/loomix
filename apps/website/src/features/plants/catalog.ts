@@ -9,14 +9,6 @@ import type { InspoCardReference } from "../omnidex/inspo-card";
 import { indexStageSeeds, isNormalMatureForm } from "./growth";
 import type { PlantItem, PlantSeed, PlantStock, PlantSummary, PlantsData } from "./model";
 
-export function splitPlantValues(value: string | null): string[] {
-  return value
-    ? value
-        .split("，")
-        .map((part) => part.trim())
-        .filter(Boolean)
-    : [];
-}
 const unique = <T>(values: T[]): T[] => [...new Set(values)];
 export function plantSeriesImage(name: string, members: PlantItem[]): string | null {
   const normalIds = new Set(
@@ -89,11 +81,7 @@ export function buildPlantsData(
       });
     return {
       categories: unique(items.flatMap((item) => (item.category ? [item.category] : []))),
-      galaxies: unique(
-        items.flatMap((item) =>
-          records.has(item.id) ? tagsFor(records.get(item.id)!, "origins").map(tagLabel) : [],
-        ),
-      ),
+      galaxies: unique(items.flatMap((item) => item.originGalaxy ?? [])),
       flowerColors: unique(items.flatMap((item) => item.flowerColors ?? [])),
       harvestCounts: unique(
         [...configurations.values()].flatMap(({ growth }) =>
@@ -137,6 +125,7 @@ export function buildPlantsData(
           : [],
       ),
     );
+    const origins = tagsFor(record, "origins").map(tagLabel);
     const item: Omit<PlantItem, "summary"> = {
       id: record.id,
       name: record.name,
@@ -144,7 +133,7 @@ export function buildPlantsData(
       description: record.description,
       quality: record.quality,
       category: record.category,
-      originGalaxy: tagsFor(record, "origins").map(tagLabel).join("，") || null,
+      originGalaxy: origins.length ? origins : null,
       harvestCount: harvestCounts.length === 1 ? harvestCounts[0] : null,
       flowerColors: record.flowerColors,
       treeDrops: record.drops,

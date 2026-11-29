@@ -1,5 +1,4 @@
 import type { PlantItem, PlantSeed, PlantSeries, PlantSummary, PlantsData } from "./model";
-import { splitPlantValues } from "./catalog";
 import { indexStageSeeds } from "./growth";
 
 export function plantSummaryFixture(fields: Partial<PlantSummary> = {}): PlantSummary {
@@ -32,7 +31,7 @@ export function plantItemFixture(fields: Partial<PlantItem> = {}): PlantItem {
       fields.summary ??
       plantSummaryFixture({
         categories: fields.category ? [fields.category] : [],
-        galaxies: splitPlantValues(fields.originGalaxy ?? null),
+        galaxies: fields.originGalaxy ?? [],
         flowerColors: fields.flowerColors ?? [],
         harvestCounts:
           fields.harvestCount === null || fields.harvestCount === undefined

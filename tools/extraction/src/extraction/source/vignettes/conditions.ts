@@ -28,6 +28,18 @@ export function targetReader(tagId: (name: string) => number | undefined) {
 
 type ReadTarget = ReturnType<typeof targetReader>;
 
+export function readEcologyCreature(id: number, raw: string | null): number | null {
+  if (raw === null || raw === "") return null;
+  const parts = raw.split(",");
+  assert.ok(
+    parts.length === 4 &&
+      parts.every((part) => /^(0|[1-9]\d*)$/.test(part) && Number.isSafeInteger(Number(part))) &&
+      Number(parts[0]) > 0,
+    `Invalid vignette ecology 288.12 (${id}): ${raw}`,
+  );
+  return Number(parts[0]);
+}
+
 function requirements(text: string, target: ReadTarget, display: boolean) {
   return text
     .replace(/;$/, "")

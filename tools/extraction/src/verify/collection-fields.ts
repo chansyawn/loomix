@@ -7,6 +7,102 @@ import {
   scaledCreatureSize,
 } from "../extraction/source/catalog/model.ts";
 import { verifyTreeDrops } from "./tree-drops.ts";
+import type { ClientReadRecords } from "../extraction/model.ts";
+import type { Dataset } from "@loomix/schema/dataset";
+import type { Row } from "../extraction/types.ts";
+
+export function verifyListAttributes(
+  dataset: Dataset,
+  observed: ClientReadRecords,
+  tables: Tables,
+  seasonLabel: (key: string) => string | null,
+) {
+  const main = tables.byId(318);
+  const items = new Map(dataset.catalog.items.map((item) => [item.id, item]));
+  const display = tables.byId(
+    325,
+    (row) => tables.string(row, 34),
+    new Set(
+      dataset.catalog.items.filter((item) => item.kind === "creature").map((item) => item.id),
+    ),
+  );
+  const tags = new Map(dataset.gameplayTags.tags.map((tag) => [tag.internalName, tag.displayName]));
+  const tagLabel = (key: string) => tags.get(key) ?? null;
+  const proofs = new Map(
+    observed.recordProofs.map((proof) => [`${proof.id}:${proof.field}`, proof]),
+  );
+  for (const record of observed.diagnostics.collection.items) {
+    if (record.kind !== "item") continue;
+    const check = (
+      name: string,
+      column: number,
+      row: Row,
+      actual: string[] | null,
+      translate: (key: string) => string | null,
+    ) => {
+      const keys = (tables.string(row, column) ?? "")
+        .split(/[,;，]/)
+        .map((key) => key.trim())
+        .filter(Boolean);
+      const labels = keys.map(translate);
+      const expected = labels.length && labels.every(Boolean) ? labels : null;
+      const field = `${record.id}:attributes.${name}`;
+      const proof = proofs.get(field);
+      assert.ok(proof, `Missing list evidence ${field}`);
+      assert.deepEqual(actual, expected, field);
+      assert.deepEqual(proof.value, expected, field);
+      assert.equal(proof.status, expected === null ? "unconfirmed" : "confirmed", field);
+      if (expected === null) {
+        const reason =
+          name === "activeSeasons"
+            ? keys.length
+              ? "display_key_unresolved"
+              : "display_key_not_configured"
+            : keys.length
+              ? "tag_display_unresolved"
+              : "tag_not_configured";
+        assert.equal(proof.reason, reason, field);
+      }
+      assert.deepEqual(
+        proof.sources,
+        row
+          ? [
+              {
+                file: "prepared/ed.obb",
+                table: row.root,
+                rowOffset: row.rowOffset,
+                fields: [column],
+              },
+            ]
+          : [],
+        field,
+      );
+    };
+    if (record.category === "furniture" || record.category === "clothing") {
+      const row = main.get(record.id);
+      check("colors", 9, row, record.attributes.colors, tagLabel);
+      check("materials", 11, row, record.attributes.materials, tagLabel);
+      if (record.category === "clothing")
+        check("styles", 12, row, record.attributes.styles, tagLabel);
+    }
+    if (record.category === "creatures") {
+      check(
+        "activeSeasons",
+        34,
+        display.get(record.id),
+        record.attributes.activeSeasons,
+        seasonLabel,
+      );
+      const item = items.get(record.id);
+      assert.ok(item?.kind === "creature");
+      assert.deepEqual(
+        item.activeSeasons,
+        record.attributes.activeSeasons,
+        `Published seasons ${record.id}`,
+      );
+    }
+  }
+}
 
 export function verifyCollectionFields(catalog: CollectionObservations, tables: Tables) {
   const content = tables.byId(93);

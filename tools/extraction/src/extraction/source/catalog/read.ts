@@ -128,14 +128,20 @@ export function readCatalog({
     ...observations.seeds.map((seed) => seed.id),
     ...neighborOutfits.map((outfit) => outfit.id),
   ]);
-  const display = (id: number, field: number, name: string): string[] | null => {
+  const displayValues = (id: number, field: number): string[] | null => {
     const values = splitTags(tables.string(context.ui.get(id), field)).map((key) =>
       context.vocabulary.renderDisplay(key),
     );
-    const value =
-      values.length && values.every((value): value is string => value !== null)
-        ? [...new Set(values)]
-        : null;
+    return values.length && values.every((value): value is string => value !== null)
+      ? [...new Set(values)]
+      : null;
+  };
+  const display = (
+    id: number,
+    field: number,
+    name: string,
+    value = displayValues(id, field),
+  ): string[] | null => {
     proof(
       id,
       name,
@@ -191,7 +197,12 @@ export function readCatalog({
           scientificName: record.attributes.scientificName,
           region: display(record.id, profile.fields.ui.region, "region"),
           habitat: display(record.id, profile.fields.ui.habitat, "habitat"),
-          activeSeasons: display(record.id, profile.fields.ui.seasons, "activeSeasons"),
+          activeSeasons: display(
+            record.id,
+            profile.fields.ui.seasons,
+            "activeSeasons",
+            record.attributes.activeSeasons,
+          ),
           activeTimes: display(record.id, profile.fields.ui.times, "activeTimes"),
           activeWeather: display(record.id, profile.fields.ui.weather, "activeWeather"),
           size:

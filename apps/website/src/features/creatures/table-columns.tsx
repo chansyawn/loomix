@@ -1,3 +1,4 @@
+import { displayValues } from "../omnidex-view";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
 import type { CreatureItem, CreatureSeries } from "../omnidex-view";
@@ -68,18 +69,20 @@ export function creaturesTableColumns(
     textColumn("category", "分类", 112, (record) =>
       "category" in record ? record.category : null,
     ),
-    textColumn("region", "地区", 160, (record) => ("category" in record ? record.region : null)),
+    textColumn("region", "地区", 160, (record) =>
+      "category" in record ? displayValues(record.region) : null,
+    ),
     textColumn("habitat", "栖息地", 160, (record) =>
-      "category" in record ? record.habitat : null,
+      "category" in record ? displayValues(record.habitat) : null,
     ),
     textColumn("activeSeasons", "出没季节", 144, (record) =>
-      "category" in record ? record.activeSeasons : null,
+      "category" in record ? displayValues(record.activeSeasons) : null,
     ),
     textColumn("activeTimes", "出没时段", 144, (record) =>
-      "category" in record ? record.activeTimes : null,
+      "category" in record ? displayValues(record.activeTimes) : null,
     ),
     textColumn("activeWeather", "出没天气", 144, (record) =>
-      "category" in record ? record.activeWeather : null,
+      "category" in record ? displayValues(record.activeWeather) : null,
     ),
     textColumn("sizeRange", "体型范围", 144, (record) =>
       "category" in record ? record.sizeRange : null,

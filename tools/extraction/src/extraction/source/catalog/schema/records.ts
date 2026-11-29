@@ -24,6 +24,7 @@ export const IngredientCategorySchema = z.strictObject({
   itemIds: ItemIdSchema.array(),
 });
 const text = z.string().nullable();
+const labels = z.array(z.string().min(1)).min(1).nullable();
 const members = z.array(ItemIdSchema).nullable();
 export const DeliveredImageSchema = z
   .string()
@@ -33,14 +34,14 @@ export const attributeSchemas = {
   furniture: z.strictObject({
     type: text,
     size: text,
-    colors: text,
-    materials: text,
+    colors: labels,
+    materials: labels,
   }),
-  clothing: z.strictObject({ colors: text, materials: text, styles: text }),
+  clothing: z.strictObject({ colors: labels, materials: labels, styles: labels }),
   creatures: z.strictObject({
     region: text,
     habitat: text,
-    activeSeasons: text,
+    activeSeasons: labels,
     activeTimes: text,
     activeWeather: text,
     sizeRange: text,

@@ -3,6 +3,7 @@ import type { RecordBuilder } from "../field.ts";
 import type { ContentContext } from "../context.ts";
 import type { RecordContext } from "./types.ts";
 import { evidence } from "./common.ts";
+import { localizedLabels } from "../vocabulary.ts";
 
 export function buildFurnitureItem(
   builder: RecordBuilder,
@@ -14,13 +15,15 @@ export function buildFurnitureItem(
   for (const [field, index] of [
     ["attributes.colors", 9],
     ["attributes.materials", 11],
-  ] as const)
+  ] as const) {
+    const keys = vocabulary.tags(main, index);
     builder.put(
       field,
-      vocabulary.renderTags(vocabulary.tags(main, index)),
+      localizedLabels(keys, vocabulary.translateTag),
       evidence(context, main, index, "GameplayTag → TagUIData → TextMap"),
-      "tag_missing_or_display_unresolved",
+      keys.length ? "tag_display_unresolved" : "tag_not_configured",
     );
+  }
 
   const direct = new Set(vocabulary.tags(main, 6));
   let matches = vocabulary.furnitureTypes.filter((row) =>

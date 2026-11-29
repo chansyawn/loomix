@@ -13,7 +13,7 @@ const first: DishItem = {
   description: "香气浓郁",
   quality: 2,
   difficulty: "中等",
-  galaxyFlavor: "星屿，禾夏",
+  galaxyFlavor: ["星屿", "禾夏"],
   cookware: "烤架",
   strength: null,
   effects: [

@@ -1,3 +1,4 @@
+import { filterValues } from "../omnidex/filter-types";
 import { createNameMatcher } from "@/infrastructure/name-search";
 import type { DishItem, DishSeries } from "../omnidex-view.ts";
 import { indexMembership } from "../omnidex/membership";
@@ -18,23 +19,14 @@ import type { FilterKey, DishView as View, ViewQuery } from "./search";
 
 export type FilterGroup = ListFilterGroup<FilterKey>;
 
-export function splitValues(value: string | null): string[] {
-  return value
-    ? value
-        .split("，")
-        .map((part) => part.trim())
-        .filter(Boolean)
-    : [missing];
-}
-
 function optionList(normalized: string[]) {
   return [...new Set(normalized)]
     .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, "zh-CN")))
     .map((value) => ({ value, label: value === missing ? "未提供" : value }));
 }
 
-function options(values: (string | null)[], split = false) {
-  return optionList(values.flatMap((value) => (split ? splitValues(value) : [value || missing])));
+function options(values: (string | null)[]) {
+  return optionList(values.map((value) => value || missing));
 }
 
 function multiOptions(values: (string[] | null)[]) {
@@ -74,10 +66,7 @@ export function filterGroups(
     {
       key: "galaxyFlavors",
       label: "星系风味",
-      options: options(
-        data.items.map((row) => row.galaxyFlavor),
-        true,
-      ),
+      options: multiOptions(data.items.map((row) => row.galaxyFlavor)),
       fullWidth: true,
     },
     { key: "cookwares", label: "炊具", options: options(data.items.map((row) => row.cookware)) },
@@ -131,7 +120,7 @@ export function queryDishes(data: DishesBrowserData, view: View, query: ViewQuer
       matches(query.difficulties, [row.difficulty || missing]) &&
       matches(query.difficultyRequirements, unlock === null ? [] : [unlock]) &&
       matches(query.tastes, row.tastes?.length ? row.tastes : [missing]) &&
-      matches(query.galaxyFlavors, splitValues(row.galaxyFlavor)) &&
+      matches(query.galaxyFlavors, filterValues(row.galaxyFlavor, missing)) &&
       matches(query.cookwares, [row.cookware || missing]) &&
       matches(query.effects, effects.length > 0 ? effects : [missing]) &&
       matches(

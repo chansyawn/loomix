@@ -1,3 +1,4 @@
+import { filterValues } from "../omnidex/filter-types";
 import { createNameMatcher } from "@/infrastructure/name-search";
 import type { FurnitureItem, FurnitureSet } from "../omnidex-view.ts";
 import { indexMembership } from "../omnidex/membership";
@@ -9,15 +10,6 @@ import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-p
 import { qualityNames } from "@/features/omnidex/quality";
 export type Option = { value: string; label: string };
 export type FilterGroup = ListFilterGroup<FilterKey>;
-
-export function splitValues(value: string | null): string[] {
-  return value
-    ? value
-        .split("，")
-        .map((part) => part.trim())
-        .filter(Boolean)
-    : [missing];
-}
 
 function options(values: (string | null)[]): Option[] {
   return [...new Set(values.map((value) => value ?? missing))]
@@ -58,12 +50,12 @@ export function filterGroups(data: FurnitureData): FilterGroup[] {
     {
       key: "colors",
       label: "颜色",
-      options: options(data.items.flatMap((row) => splitValues(row.colors))),
+      options: options(data.items.flatMap((row) => filterValues(row.colors, missing))),
     },
     {
       key: "materials",
       label: "材质",
-      options: options(data.items.flatMap((row) => splitValues(row.materials))),
+      options: options(data.items.flatMap((row) => filterValues(row.materials, missing))),
     },
   ];
 }
@@ -88,8 +80,8 @@ export function queryFurniture(data: FurnitureData, view: View, query: ViewQuery
       matches(query.categories, [row.category ?? missing]) &&
       matches(query.types, [row.furnitureCategory ?? missing]) &&
       matches(query.sets, memberSets?.map((set) => String(set.id)) ?? [ungrouped]) &&
-      matches(query.colors, splitValues(row.colors)) &&
-      matches(query.materials, splitValues(row.materials))
+      matches(query.colors, filterValues(row.colors, missing)) &&
+      matches(query.materials, filterValues(row.materials, missing))
     );
   });
   if (query.sort !== "original")

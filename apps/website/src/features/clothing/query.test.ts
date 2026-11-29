@@ -11,9 +11,9 @@ const first: ClothingItem = {
   description: null,
   quality: 1,
   category: "上装",
-  colors: "白色，蓝色",
-  materials: "布艺，毛线",
-  styles: "青春，古典",
+  colors: ["白色", "蓝色"],
+  materials: ["布艺", "毛线"],
+  styles: ["青春", "古典"],
 };
 const second: ClothingItem = {
   ...first,
@@ -21,10 +21,24 @@ const second: ClothingItem = {
   name: "运动鞋",
   quality: 3,
   category: "鞋子",
-  colors: "黑色",
-  materials: "橡胶",
-  styles: "运动",
+  colors: ["黑色"],
+  materials: ["橡胶"],
+  styles: ["运动"],
 };
+
+it("含中文逗号的一个颜色标签始终是一个筛选项", () => {
+  const clothing = { ...data, items: [{ ...first, colors: ["甲，乙", "蓝色"] }] };
+  const options = filterGroups(clothing, "items").find((group) => group.key === "colors")!.options;
+  expect(options.map(({ value }) => value).sort()).toEqual(["甲，乙", "蓝色"]);
+  for (const [value, total] of [
+    ["甲，乙", 1],
+    ["蓝色", 1],
+    ["甲", 0],
+  ] as const)
+    expect(queryClothing(clothing, "items", { ...emptyQuery(), colors: [value] }).total).toBe(
+      total,
+    );
+});
 const third: ClothingItem = {
   ...first,
   id: 3,

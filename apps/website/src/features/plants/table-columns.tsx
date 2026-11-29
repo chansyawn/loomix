@@ -1,3 +1,4 @@
+import { displayValues } from "../omnidex-view";
 import { Link } from "@tanstack/react-router";
 import { Skeleton } from "@/ui/components/skeleton";
 import { RecordImage } from "@/features/omnidex/record-image";
@@ -195,7 +196,7 @@ export function plantsTableColumns(
       "category" in record ? record.category : null,
     ),
     textColumn("originGalaxy", "产区", 160, (record) =>
-      "category" in record ? record.originGalaxy : null,
+      "category" in record ? displayValues(record.originGalaxy) : null,
     ),
     textColumn("harvestCount", "收获茬数", 112, (record) =>
       "category" in record ? record.harvestCount : null,

@@ -40,7 +40,7 @@ function furnitureFixture(
     furnitureCategory: null,
     size: null,
     colors: null,
-    materials: item.name,
+    materials: [item.name],
     inspoCards: recipes.map((recipe) => ({
       ...recipe,
       name: `创想卡 ${recipe.id}`,

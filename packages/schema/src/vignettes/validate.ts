@@ -25,11 +25,11 @@ export function validateVignettes(
       if ("allTagIds" in target)
         for (const id of target.allTagIds)
           if (!tags.has(id)) issue(path, `Unknown vignette tag ${id}`);
-    for (const id of template.creatureItemIds)
-      if (items.get(id)?.kind !== "creature")
-        issue([...path, "creatureItemIds"], `Invalid vignette creature ${id}`);
-    for (const id of template.neighborIds)
-      if (!neighbors.has(id)) issue([...path, "neighborIds"], `Unknown vignette neighbor ${id}`);
+    const { creatureItemId, neighborId } = template;
+    if (creatureItemId !== null && items.get(creatureItemId)?.kind !== "creature")
+      issue([...path, "creatureItemId"], `Invalid vignette creature ${creatureItemId}`);
+    if (neighborId !== null && !neighbors.has(neighborId))
+      issue([...path, "neighborId"], `Unknown vignette neighbor ${neighborId}`);
   });
   fallbackItems.forEach(({ id }, index) => {
     if (!requiredFallback.has(id))

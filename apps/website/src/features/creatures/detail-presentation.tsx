@@ -1,3 +1,4 @@
+import { displayValues } from "../omnidex-view";
 import { RecordImage } from "../omnidex/record-image";
 import type { CatalogDetailPresentation } from "../omnidex/catalog-detail-presentation";
 import { collectionMembers } from "../omnidex/detail-relations";
@@ -29,11 +30,11 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): CatalogDet
     encounterConditions: {
       title: "出没条件",
       fields: [
-        textField("地区", record.region),
-        textField("栖息地", record.habitat),
-        textField("季节", record.activeSeasons),
-        textField("时段", record.activeTimes),
-        textField("天气", record.activeWeather),
+        textField("地区", displayValues(record.region)),
+        textField("栖息地", displayValues(record.habitat)),
+        textField("季节", displayValues(record.activeSeasons)),
+        textField("时段", displayValues(record.activeTimes)),
+        textField("天气", displayValues(record.activeWeather)),
       ],
     },
     sections: [],

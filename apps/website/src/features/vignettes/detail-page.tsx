@@ -53,13 +53,13 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
             {
               kind: "neighbors",
               label: "关联友邻",
-              value: entry.neighbors,
+              value: entry.neighbor ? [entry.neighbor] : [],
               anchor: "related-neighbors",
             },
             {
               kind: "entries",
               label: "关联生物",
-              value: entry.creatures.map(catalogRelationEntry),
+              value: entry.creature ? [catalogRelationEntry(entry.creature)] : [],
               anchor: "related-creatures",
             },
           ],

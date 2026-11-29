@@ -1,5 +1,23 @@
 import { expect, test } from "vite-plus/test";
-import { readPlacementRules, readRequirements, targetReader } from "./conditions.ts";
+import {
+  readEcologyCreature,
+  readPlacementRules,
+  readRequirements,
+  targetReader,
+} from "./conditions.ts";
+
+test("生态配置完整对应一个生物，保留零参数", () => {
+  expect(readEcologyCreature(1002, "44103,2,0,16")).toBe(44103);
+  expect(readEcologyCreature(1002, null)).toBeNull();
+  for (const raw of [
+    "44103,2,,16",
+    "44103,2,0",
+    "44103,2,0,16;44104,1,0,1",
+    "0,2,0,16",
+    "44103,2,0,9007199254740992",
+  ])
+    expect(() => readEcologyCreature(1002, raw)).toThrow("288.12 (1002)");
+});
 
 const tagIds = new Map([
   ["座椅", 30008],

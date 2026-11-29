@@ -41,7 +41,7 @@ export interface PlantSummary {
 }
 export type PlantItem = CatalogEntrySummary & {
   category: string | null;
-  originGalaxy: string | null;
+  originGalaxy: string[] | null;
   harvestCount: number | null;
   flowerColors: PlantRecord["flowerColors"];
   treeDrops: PlantRecord["drops"];

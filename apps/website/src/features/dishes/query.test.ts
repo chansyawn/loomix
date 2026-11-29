@@ -42,7 +42,7 @@ const items = [
     name: "星露烤鱼",
     quality: 2,
     difficulty: "中等",
-    galaxyFlavor: "星屿，禾夏",
+    galaxyFlavor: ["星屿", "禾夏"],
     cookware: "烤架",
     strength: 5,
     effects: [
@@ -62,7 +62,7 @@ const items = [
     name: "星露蒸鱼",
     quality: 0,
     difficulty: "简单",
-    galaxyFlavor: "禾夏",
+    galaxyFlavor: ["禾夏"],
     cookware: "蒸锅",
     tastes: ["甜", "咸"],
   }),

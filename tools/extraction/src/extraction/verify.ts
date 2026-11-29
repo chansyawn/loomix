@@ -70,6 +70,7 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
     observations.vignettes,
     imageBindings,
     originals,
+    fieldEvidence.fields,
   );
   const hairstyleIds = verifyCatalogSources(
     dataset,

@@ -103,7 +103,7 @@ export function creatureVignettes(
   image: ImageResolver,
 ) {
   return templates
-    .filter(({ creatureItemIds }) => creatureItemIds.includes(creatureId))
+    .filter(({ creatureItemId }) => creatureItemId === creatureId)
     .map(({ id, name, illustration }) => ({ id, name: name.zh, image: image(illustration) }));
 }
 
@@ -113,7 +113,7 @@ export function neighborVignettes(
   image: ImageResolver,
 ) {
   return templates
-    .filter((template) => template.neighborIds.includes(neighborId))
+    .filter((template) => template.neighborId === neighborId)
     .map(({ id, name, illustration }) => ({ id, name: name.zh, image: image(illustration) }));
 }
 
@@ -140,6 +140,7 @@ export function toVignetteDetail(
   const { items } = createCatalogIndex(catalog);
   const fallback = new Map(vignettes.fallbackItems.map((entry) => [entry.id, entry.name.zh]));
   const neighborById = new Map(neighbors.neighbors.map((entry) => [entry.id, entry]));
+  const creature = template.creatureItemId === null ? null : items.get(template.creatureItemId);
   const tagIndex = createGameplayTagIndex(gameplayTags.tags);
   const matchesRequirement = createRequirementMatcher(tagIndex);
   const tagMatches = new Map<string, DisplayItem[]>();
@@ -230,16 +231,22 @@ export function toVignetteDetail(
       },
     ),
     unassignedItemRules,
-    creatures: template.creatureItemIds.map((itemId) => {
-      const item = items.get(itemId);
-      return describeItem(
-        requiredEntry(item?.kind === "creature" ? item : undefined, `creature ${itemId}`),
-      );
-    }),
-    neighbors: template.neighborIds.map((neighborId) => {
-      const neighbor = requiredEntry(neighborById.get(neighborId), `neighbor ${neighborId}`);
-      return neighborAvatar(neighbor, image);
-    }),
+    creature:
+      template.creatureItemId === null
+        ? null
+        : describeItem(
+            requiredEntry(
+              creature?.kind === "creature" ? creature : undefined,
+              `creature ${template.creatureItemId}`,
+            ),
+          ),
+    neighbor:
+      template.neighborId === null
+        ? null
+        : neighborAvatar(
+            requiredEntry(neighborById.get(template.neighborId), `neighbor ${template.neighborId}`),
+            image,
+          ),
   };
 }
 

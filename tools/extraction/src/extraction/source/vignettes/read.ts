@@ -10,7 +10,7 @@ import { admitted, readVignetteAdmissionRows } from "./admissions.ts";
 import type { readVignetteHints } from "./hints.ts";
 import type { DiscoveryEvidence } from "./inputs.ts";
 import {
-  positiveInteger,
+  readEcologyCreature,
   readPlacementRules,
   readRequirements,
   targetReader,
@@ -54,14 +54,15 @@ function proof(
   id: number,
   fieldPath: string,
   sources: EvidenceSource[],
+  absent = false,
 ): FieldEvidence {
   return {
     entity: { collection, id },
     fieldPath,
     sources,
-    status: "confirmed",
+    status: absent ? "absent" : "confirmed",
     ruleId: "client.vignettes.configuration",
-    reasonCode: null,
+    reasonCode: absent ? "not_configured" : null,
   };
 }
 
@@ -159,14 +160,17 @@ export function readVignettes(
           return label.text;
         },
       );
-      const creatureId = ecology ? positiveInteger(ecology.split(",")[0]) : null;
-      if (creatureId !== null)
+      const creatureItemId = readEcologyCreature(id, ecology);
+      if (creatureItemId !== null)
         assert.ok(
-          creatures.has(creatureId) && items.has(creatureId),
-          `Unknown vignette creature ${creatureId}`,
+          creatures.has(creatureItemId) && items.has(creatureItemId),
+          `Unknown vignette creature 288.12 (${id}): ${creatureItemId}`,
         );
       if (neighborId !== null)
-        assert.ok(neighbors.has(neighborId), `Unknown vignette neighbor ${neighborId}`);
+        assert.ok(
+          neighbors.has(neighborId),
+          `Unknown vignette neighbor 288.14 (${id}): ${neighborId}`,
+        );
       const taskPlacementHints: Vignette["taskPlacementHints"] = [];
       const hintSources: EvidenceSource[] = [
         {
@@ -214,8 +218,8 @@ export function readVignettes(
         site,
         requirements,
         placementRules,
-        creatureItemIds: creatureId === null ? [] : [creatureId],
-        neighborIds: neighborId === null ? [] : [neighborId],
+        creatureItemId,
+        neighborId,
         taskPlacementHints,
       });
       const sourcesByField = {
@@ -233,10 +237,24 @@ export function readVignettes(
           table(shown, display.rules),
           ...ruleSources,
         ],
-        creatureItemIds: [table(play, gameplay.creature)],
-        neighborIds: [table(play, gameplay.neighbor)],
         taskPlacementHints: hintSources,
       };
+      proofs.push(
+        proof(
+          "vignettes.templates",
+          id,
+          "creatureItemId",
+          [table(play, gameplay.creature)],
+          creatureItemId === null,
+        ),
+        proof(
+          "vignettes.templates",
+          id,
+          "neighborId",
+          [table(play, gameplay.neighbor)],
+          neighborId === null,
+        ),
+      );
       for (const [field, sources] of Object.entries(sourcesByField))
         proofs.push(proof("vignettes.templates", id, field, sources));
       return observation;

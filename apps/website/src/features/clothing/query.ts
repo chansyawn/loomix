@@ -1,3 +1,4 @@
+import { filterValues } from "../omnidex/filter-types";
 import { createNameMatcher } from "@/infrastructure/name-search";
 import { indexMembership } from "../omnidex/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
@@ -6,14 +7,6 @@ import type { ClothingData } from "./data";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 
-export function splitValues(value: string | null): string[] {
-  return value
-    ? value
-        .split("，")
-        .map((part) => part.trim())
-        .filter(Boolean)
-    : [missing];
-}
 function options(values: (string | null)[]) {
   return [...new Set(values.map((value) => value ?? missing))]
     .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, "zh-CN")))
@@ -52,7 +45,7 @@ export function filterGroups(data: ClothingData, view: View): FilterGroup<Filter
       groups.push({
         key,
         label,
-        options: options(data.items.flatMap((row) => splitValues(row[key]))),
+        options: options(data.items.flatMap((row) => filterValues(row[key], missing))),
       });
   }
   return groups;
@@ -78,9 +71,9 @@ export function queryClothing(data: ClothingData, view: View, query: ViewQuery) 
         query.outfits,
         memberships?.get(row.id)?.map((set) => String(set.id)) ?? [ungrouped],
       ) &&
-      matches(query.colors, splitValues(row.colors)) &&
-      matches(query.materials, splitValues(row.materials)) &&
-      matches(query.styles, splitValues(row.styles))
+      matches(query.colors, filterValues(row.colors, missing)) &&
+      matches(query.materials, filterValues(row.materials, missing)) &&
+      matches(query.styles, filterValues(row.styles, missing))
     );
   });
   if (query.sort !== "original")

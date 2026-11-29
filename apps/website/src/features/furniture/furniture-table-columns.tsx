@@ -1,3 +1,4 @@
+import { displayValues } from "../omnidex-view";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
 import type { FurnitureItem, FurnitureSet } from "../omnidex-view";
@@ -71,9 +72,11 @@ export function furnitureTableColumns(
       "category" in record ? record.furnitureCategory : null,
     ),
     textColumn("size", "尺寸", 112, (record) => ("category" in record ? record.size : null)),
-    textColumn("colors", "颜色", 144, (record) => ("category" in record ? record.colors : null)),
+    textColumn("colors", "颜色", 144, (record) =>
+      "category" in record ? displayValues(record.colors) : null,
+    ),
     textColumn("materials", "材质", 144, (record) =>
-      "category" in record ? record.materials : null,
+      "category" in record ? displayValues(record.materials) : null,
     ),
     {
       id: "sets",
