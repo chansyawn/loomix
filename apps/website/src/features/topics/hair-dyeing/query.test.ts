@@ -8,10 +8,12 @@ import {
   allColors,
   allowedFlowerTags,
   canPickRecipe,
+  flowerChoices,
   flowerPreview,
   isPickedRecipe,
   pickMatrixItem,
   recipePreview,
+  recipesForFlower,
   usesColor,
   type MatrixPick,
   type MatrixSelection,
@@ -315,4 +317,19 @@ test("同色双花必须有两种不同的同品阶花材", () => {
     imageIndex,
   );
   expect(together.matrix[purple][purple].qualities).toEqual([2]);
+  const lily = together.flowersByColor.get("紫色")![0];
+  expect(flowerChoices(together, "紫色", 2, lily.id).map((flower) => flower.id)).toEqual([2]);
+  expect(
+    recipesForFlower(together, "紫色", lily, 2).find(({ group }) => group.id === 1)?.recipes,
+  ).toContain(together.matrix[purple][purple]);
+});
+
+test("从具体花材反查时按结果色系合并配方，品阶同时约束选花和搭配", () => {
+  const lily = topic.flowersByColor.get("紫色")![0];
+  const black = recipesForFlower(topic, "紫色", lily, null).find(({ group }) => group.id === 2);
+  expect(black?.recipes).toEqual([at("黄色", "紫色"), at("紫色", "绿色")]);
+  expect(recipesForFlower(topic, "紫色", lily, 0)).toEqual([]);
+  const rare = recipesForFlower(topic, "紫色", lily, 2).find(({ group }) => group.id === 2);
+  expect(rare?.recipes).toEqual([at("紫色", "绿色")]);
+  expect(flowerChoices(topic, "绿色", 2, lily.id).map((flower) => flower.name)).toEqual(["绿花"]);
 });

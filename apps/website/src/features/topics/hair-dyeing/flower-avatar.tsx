@@ -9,6 +9,17 @@ export function flowerLabel(flower: DyeFlower) {
   return `${flower.name}（${quality}）`;
 }
 
+export function FlowerImage({ flower }: { flower: DyeFlower }) {
+  return (
+    <Avatar size="sm" aria-hidden="true">
+      {flower.image && (
+        <AvatarImage src={resourceUrl(flower.image)} alt="" className="object-contain" />
+      )}
+      <AvatarFallback>{flower.name.slice(0, 1)}</AvatarFallback>
+    </Avatar>
+  );
+}
+
 export function FlowerAvatar({ flower, hidden }: { flower: DyeFlower; hidden: boolean }) {
   return (
     <span
@@ -22,12 +33,7 @@ export function FlowerAvatar({ flower, hidden }: { flower: DyeFlower; hidden: bo
       title={flowerLabel(flower)}
       aria-hidden="true"
     >
-      <Avatar size="sm">
-        {flower.image && (
-          <AvatarImage src={resourceUrl(flower.image)} alt="" className="object-contain" />
-        )}
-        <AvatarFallback>{flower.name.slice(0, 1)}</AvatarFallback>
-      </Avatar>
+      <FlowerImage flower={flower} />
     </span>
   );
 }

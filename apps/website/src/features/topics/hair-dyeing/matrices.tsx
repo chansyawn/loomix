@@ -129,7 +129,8 @@ export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
   const preview = recipePreview(data, selection);
   return (
     <section className="min-w-0">
-      <h2 className={styles["matrix-title"]}>查配方</h2>
+      <h2 className={styles["matrix-title"]}>配色矩阵</h2>
+      <p className="text-xs text-muted-foreground">行列是花材的染发匹配色，格内是结果色系。</p>
       <PreviewRow label={preview?.label} hint="点配色格查看公式">
         {preview?.swatches?.length === 0 && <span className="text-muted-foreground">暂无色卡</span>}
         {preview?.swatches?.map((swatch, index) => (
@@ -192,7 +193,8 @@ export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
       : "点花材格查看花名和品阶";
   return (
     <section className="min-w-0">
-      <h2 className={styles["matrix-title"]}>找花材</h2>
+      <h2 className={styles["matrix-title"]}>花材矩阵</h2>
+      <p className="text-xs text-muted-foreground">按花卉系列和染发匹配色查看花材。</p>
       <PreviewRow label={preview?.label} hint={tags?.size === 0 ? "当前条件下没有可用花材" : hint}>
         {preview?.flowers.map(flowerLabel).join("、")}
       </PreviewRow>

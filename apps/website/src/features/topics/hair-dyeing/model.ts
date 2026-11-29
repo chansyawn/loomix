@@ -164,6 +164,7 @@ export function buildDyeingTopic(
   const targets = [...recipeCounts].map(([group, recipeCount]) => ({ ...group, recipeCount }));
   return {
     colors,
+    flowersByColor: allFlowers,
     families,
     counts,
     countsByQuality,

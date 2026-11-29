@@ -23,6 +23,39 @@ export const allColors: MatrixSelection = {
 };
 export const shortColorName = (tag: string) => tag.replace(/色系?$|系$/u, "") || tag;
 
+export function recipeName(recipe: DyeRecipe) {
+  return recipe.kind === "single"
+    ? `单花${shortColorName(recipe.tag)}`
+    : `${shortColorName(recipe.first)}＋${shortColorName(recipe.second)}`;
+}
+
+export function flowerChoices(
+  data: DyeingTopic,
+  tag: string,
+  quality: number | null,
+  omitId?: number,
+) {
+  return flowersForQuality(data.flowersByColor.get(tag) ?? [], quality).filter(
+    (flower) => flower.id !== omitId,
+  );
+}
+
+export function recipesForFlower(
+  data: DyeingTopic,
+  tag: string,
+  flower: DyeFlower,
+  quality: number | null,
+) {
+  if (quality !== null && flower.quality !== quality) return [];
+  return data.targets.flatMap((group) => {
+    const recipes = data.availableRecipes.filter(
+      (recipe) =>
+        recipe.group?.id === group.id && usesColor(recipe, tag) && matchesQuality(recipe, quality),
+    );
+    return recipes.length ? [{ group, recipes }] : [];
+  });
+}
+
 export function usesColor(recipe: DyeRecipe, tag: string) {
   return recipe.kind === "single"
     ? recipe.tag === tag
@@ -106,12 +139,8 @@ export function pickMatrixItem(
 export function recipePreview(data: DyeingTopic, selection: MatrixSelection) {
   const recipe = selection.choice?.recipe;
   if (recipe?.group) {
-    const input =
-      recipe.kind === "single"
-        ? `单花${shortColorName(recipe.tag)}`
-        : `${shortColorName(recipe.first)}＋${shortColorName(recipe.second)}`;
     return {
-      label: `${input} → ${recipe.group.name}${recipe.count ? "" : "（缺花材）"}`,
+      label: `${recipeName(recipe)} → ${recipe.group.name}${recipe.count ? "" : "（缺花材）"}`,
       swatches: recipe.group.swatches,
     };
   }
