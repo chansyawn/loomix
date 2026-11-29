@@ -37,13 +37,14 @@ export function recipeFixture(id: number, slots: DishItem["slots"]): DishItem {
     effects: null,
     tastes: null,
     unlockCondition: null,
+    chanceSource: null,
     slots,
     recipeItems: [],
   };
 }
 
-export function recipeSlot(expression: IngredientExpression, itemIds: number[]) {
-  return { expression, itemIds };
+export function recipeSlot(expression: IngredientExpression, itemIds: number[], position = 1) {
+  return { kind: "tags" as const, position, expression, itemIds };
 }
 
 function tag(
@@ -103,7 +104,7 @@ export function ingredientsFixture() {
   const dishes = [
     recipeFixture(100, [
       recipeSlot(categoryExpression(11), [1, 1, 2, 3]),
-      recipeSlot(categoryExpression(11), [1, 2, 3]),
+      recipeSlot(categoryExpression(11), [1, 2, 3], 2),
     ]),
     recipeFixture(101, [
       recipeSlot({ kind: "all", terms: [categoryExpression(13), categoryExpression(31)] }, [6]),

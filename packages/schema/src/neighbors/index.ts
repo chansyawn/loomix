@@ -40,6 +40,38 @@ export const HouseUpgradeSchema = z.strictObject({
   blueprint: ItemAmountSchema,
 });
 
+export const FriendshipUnlockSchema = z.strictObject({
+  unlockLevel: IdSchema,
+  name: NullableTextSchema,
+  description: NullableTextSchema,
+});
+export const AbilitySchema = FriendshipUnlockSchema.extend({
+  additionalRequirement: z
+    .strictObject({ description: z.string().min(1), taskId: IdSchema })
+    .nullable(),
+});
+const route = z.enum(["default", "homePlanet", "islet"]);
+export const FriendshipUpgradeSchema = z
+  .strictObject({
+    targetLevel: z.number().int().min(2),
+    memoTitle: NullableTextSchema,
+    routes: z
+      .discriminatedUnion("kind", [
+        z.strictObject({ route, kind: z.literal("secondEncounter") }),
+        z.strictObject({ route, kind: z.literal("completeTask"), taskId: IdSchema }),
+        z.strictObject({ route, kind: z.literal("completeMemo") }),
+      ])
+      .array()
+      .min(1),
+  })
+  .superRefine((upgrade, ctx) => {
+    const routes = upgrade.routes.map((entry) => entry.route);
+    if (new Set(routes).size !== routes.length || (routes.length > 1 && routes.includes("default")))
+      ctx.addIssue({ code: "custom", path: ["routes"], message: "Ambiguous friendship routes" });
+    if (upgrade.routes.some((entry) => entry.kind === "completeMemo") && !upgrade.memoTitle)
+      ctx.addIssue({ code: "custom", path: ["memoTitle"], message: "Expected named memo" });
+  });
+
 export const NeighborSchema = z.strictObject({
   id: IdSchema,
   name: z.string().min(1),
@@ -65,13 +97,8 @@ export const NeighborSchema = z.strictObject({
       image: ImageRefSchema.nullable(),
     })
     .array(),
-  abilities: z
-    .strictObject({
-      unlockLevel: IdSchema,
-      name: NullableTextSchema,
-      description: NullableTextSchema,
-    })
-    .array(),
+  abilities: AbilitySchema.array(),
+  upgrades: FriendshipUpgradeSchema.array(),
   house: z
     .strictObject({
       stages: z
@@ -90,6 +117,8 @@ export const NeighborSchema = z.strictObject({
   stories: z
     .strictObject({
       chapter: z.number().int().positive(),
+      unlockLevel: IdSchema,
+      readingReward: ItemAmountSchema,
       title: z.string().min(1),
       paragraphs: StoryParagraphSchema.array().min(1),
     })
@@ -97,7 +126,10 @@ export const NeighborSchema = z.strictObject({
   gifts: z.strictObject({ love: gift, favor: gift, dislike: gift }),
 });
 
-export const NeighborsSchema = z.strictObject({ neighbors: NeighborSchema.array() });
+export const NeighborsSchema = z.strictObject({
+  commonUnlocks: FriendshipUnlockSchema.array(),
+  neighbors: NeighborSchema.array(),
+});
 export type Neighbor = z.infer<typeof NeighborSchema>;
 export type Neighbors = z.infer<typeof NeighborsSchema>;
 export type GiftLevel = z.infer<typeof GiftLevelSchema>;

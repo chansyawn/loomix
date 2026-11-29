@@ -8,10 +8,20 @@ import type { ContentContext } from "./context.ts";
 import { buildRecord } from "./records/index.ts";
 import type { RecordContext } from "./records/types.ts";
 import { buildCookingAudit } from "./recipes.ts";
+import { readCookingChanceSources } from "./cooking-chance.ts";
 
 export function readContent(context: ContentContext) {
   const content = emptyCatalog(catalogSource);
-  const cookingRecipes = readCookingRecipes(context);
+  const chance = readCookingChanceSources(context.tables, new Set(context.recipesByProduct.keys()));
+  const cookingAudit = buildCookingAudit({
+    tables: context.tables,
+    main: context.main,
+    recipeRows: context.recipeRows,
+    scope: context.scope,
+    categoryBuild: context.ingredientCategoryBuild,
+    tagSources: context.gameplayTags.sources,
+  });
+  const cookingRecipes = readCookingRecipes(context, cookingAudit.records, chance);
   content.cookingRecipes = cookingRecipes;
   content.ingredientCategories = context.ingredientCategoryBuild.categories;
   const proofs: EvidenceRecord[] = [];
@@ -48,17 +58,8 @@ export function readContent(context: ContentContext) {
     new Set(context.vocabulary.qualityLabels.keys()),
   );
 
-  const cookingAudit = buildCookingAudit({
-    tables: context.tables,
-    recipeRows: context.recipeRows,
-    scope: context.scope,
-    categoryBuild: context.ingredientCategoryBuild,
-    tagSources: context.gameplayTags.sources,
-  });
   if (
     cookingAudit.counts.dishRecipes !== 121 ||
-    cookingAudit.counts.dishRecipesWithExpressions !== 112 ||
-    cookingAudit.counts.dishRecipesWithoutExpressions !== 9 ||
     cookingAudit.counts.plantProductCandidates !== 40 ||
     cookingAudit.counts.outsideScopeProducts !== 10
   )
@@ -67,7 +68,7 @@ export function readContent(context: ContentContext) {
     content,
     proofs: [...proofs, ...diagnostics],
     candidateImages,
-    cookingEvidence: cookingEvidence(context, cookingRecipes),
-    cookingAudit,
+    cookingEvidence: cookingEvidence(context, cookingRecipes, chance),
+    cookingAudit: { ...cookingAudit, chanceSources: chance.records },
   };
 }

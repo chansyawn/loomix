@@ -1,5 +1,6 @@
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
 import { ArrowUpRightIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { Item, ItemActions, ItemContent, ItemMedia } from "@/ui/components/item";
 import { cn } from "@/ui/lib/utils";
 import { RecipeItemImage } from "../dishes/recipe-item-image";
@@ -9,6 +10,8 @@ import { RecordImage } from "./record-image";
 export function GameplayRelationItem({
   name,
   image,
+  imageFallback = "icon",
+  thumbnail,
   cardBackground,
   quantity,
   note,
@@ -18,6 +21,8 @@ export function GameplayRelationItem({
 }: {
   name: string;
   image: string | null;
+  imageFallback?: "icon" | "none";
+  thumbnail?: ReactNode;
   cardBackground?: string | null;
   quantity?: number;
   note?: string;
@@ -47,7 +52,7 @@ export function GameplayRelationItem({
     </span>
   );
 
-  const thumbnail = cardBackground ? (
+  const defaultThumbnail = cardBackground ? (
     <RecipeItemImage
       background={cardBackground}
       image={image}
@@ -55,11 +60,12 @@ export function GameplayRelationItem({
     />
   ) : (
     <RecordImage
+      key={image}
       image={image}
       name=""
       inset="none"
       background="none"
-      fallback="icon"
+      fallback={imageFallback}
       className={cn(
         "shrink-0",
         variant === "default"
@@ -94,7 +100,7 @@ export function GameplayRelationItem({
     );
     const content = (
       <>
-        {thumbnail}
+        {thumbnail ?? defaultThumbnail}
         {label}
         {quantityLabel && (
           <span className="shrink-0 text-xs font-medium tabular-nums">{quantityLabel}</span>
@@ -125,7 +131,7 @@ export function GameplayRelationItem({
       className="min-w-0 flex-nowrap"
     >
       <ItemMedia aria-hidden="true" variant="image">
-        {thumbnail}
+        {thumbnail ?? defaultThumbnail}
       </ItemMedia>
       <ItemContent className="min-w-0">{label}</ItemContent>
       {(quantityLabel || destination) && (

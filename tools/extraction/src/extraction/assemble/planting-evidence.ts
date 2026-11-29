@@ -1,42 +1,55 @@
 import type { Dataset } from "@loomix/schema/dataset";
 import type { FieldEvidence } from "../evidence/domain-schema.ts";
 import type { CollectionEvidence } from "../source/catalog/collection/evidence.ts";
-import { evidenceEntity, evidenceField } from "./validate-evidence.ts";
+import { evidenceField } from "./validate-evidence.ts";
 
 export function plantingDomainEvidence(
   proofs: CollectionEvidence[],
   dataset: Dataset,
 ): FieldEvidence[] {
-  const fields: FieldEvidence[] = proofs.flatMap((proof): FieldEvidence[] => {
+  const items = new Map(dataset.catalog.items.map((item) => [item.id, item]));
+  return proofs.flatMap((proof): FieldEvidence[] => {
     // 生长配置已内嵌到同 ID 的种子，配置字段映射到 growth 下。
     if (proof.field === "image" || proof.field.endsWith(".image")) return [];
     let fieldPath = proof.owner === "seed" ? proof.field : `growth.${proof.field}`;
+    const seed = items.get(proof.id);
+    if (seed?.kind !== "seed") throw new Error(`Missing growth owner ${proof.id}`);
+    const sources: FieldEvidence["sources"] = proof.sources.map(
+      ({ file, table, rowOffset, fields }) => ({
+        kind: "table",
+        file,
+        table,
+        rowOffset,
+        fields,
+      }),
+    );
+    const admissions: FieldEvidence[] = [];
     if (proof.owner === "growth" && proof.field.startsWith("stages.")) {
       const [, stageId, field] = proof.field.split(".");
-      const item = dataset.catalog.items.find((item) => item.id === proof.id);
-      if (!item || item.kind !== "seed") throw new Error(`Missing growth owner ${proof.id}`);
-      const index = item.growth.stages.findIndex((stage) => stage.id === Number(stageId));
+      const index = seed.growth.stages.findIndex((stage) => stage.id === Number(stageId));
       if (index < 0) throw new Error(`Missing growth stage ${stageId}`);
       fieldPath = `growth.stages.${index}.${field}`;
+      if (field === "id" && items.get(Number(stageId))?.kind === "growthStage")
+        admissions.push({
+          entity: { collection: "catalog.items", id: Number(stageId) },
+          fieldPath: "kind",
+          status: "confirmed",
+          sources,
+          ruleId: "client.plants.admitted_seed_stage",
+          reasonCode: null,
+        });
     }
-    const seed = evidenceEntity(dataset, "catalog.items", proof.id);
-    if (!seed || !evidenceField(seed, fieldPath).found) return [];
+    if (!evidenceField(seed, fieldPath).found) return [];
     return [
+      ...admissions,
       {
         entity: { collection: "catalog.items", id: proof.id },
         fieldPath,
-        status: proof.status === "confirmed" ? "confirmed" : "unresolved",
-        sources: proof.sources.map(({ file, table, rowOffset, fields }) => ({
-          kind: "table",
-          file,
-          table,
-          rowOffset,
-          fields,
-        })),
+        status: proof.status === "unconfirmed" ? "unresolved" : proof.status,
+        sources,
         ruleId: "client.planting.explicit_configuration",
         reasonCode: proof.reason ?? null,
       },
     ];
   });
-  return fields;
 }

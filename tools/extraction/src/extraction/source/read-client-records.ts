@@ -9,6 +9,7 @@ import { detailInvestigation } from "./catalog/collection/details/investigation.
 import { readAcquisitionHints } from "./catalog/acquisition-hints.ts";
 import { extractNeighborBundle } from "./neighbors/extract.ts";
 import { neighborReferencedItemIds } from "./neighbors/references.ts";
+import { readMemoEntries } from "./neighbors/memo-entries.ts";
 import { collectNeighborOutfitImage } from "./neighbors/outfit-image.ts";
 import {
   selectAdditionalNeighborImages,
@@ -105,32 +106,17 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       false,
       iconReferences(seed.id),
     );
-  const stageUses = new Map<number, string>();
-  for (const growth of collection.catalog.growths)
-    for (const stage of growth.stages) {
-      let use = stageUses.get(stage.id);
-      if (!use) {
-        use = images.need(
-          { kind: "stage", id: stage.id, field: "image" },
-          collection.stageImages.filter((image) => image.id === stage.id),
-          "icon",
-          displaySources(stage.id),
-          "stage_image_not_configured_or_matched",
-          false,
-          iconReferences(stage.id),
-        );
-        stageUses.set(stage.id, use);
-      }
-      stage.image = use;
-    }
   const neighbors = extractNeighborBundle({
+    memoEntries: readMemoEntries(source),
     tables: context.tables,
     source: { ...catalogSource, manifestId: profile.manifestId },
     tagIndex: context.gameplayTags.index,
   });
   const neighborSources = (id: number): EvidenceSource[] =>
     neighbors.audit.records
-      .filter((entry) => entry.collection === "neighbors" && Number(entry.key) === id)
+      .filter(
+        (entry) => entry.collection === "neighbors" && Number(entry.key) === id && !entry.fieldPath,
+      )
       .map((entry) => entry.source);
   for (const star of neighbors.database.stars)
     star.illustrationPath = images.configured(
@@ -207,12 +193,23 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
   );
   const discovery = readVignetteDiscovery(source, index);
   const purchases = readPurchaseOffers(context.tables, discovery, profile.dataRevision);
+  const neighborImages = readNeighborImages(
+    context.tables,
+    neighbors.database.neighbors,
+    index,
+    images.locate,
+  );
   const catalog = readCatalog({
     purchases: purchases.data,
     observations: collection.catalog,
     context,
     crafting,
     images,
+    blueprintImages: new Map(
+      neighborImages.flatMap(({ blueprints }) =>
+        blueprints.map(({ itemId, large }) => [itemId, large] as const),
+      ),
+    ),
     referencedItemIds: [
       ...neighborReferencedItemIds(neighbors.database),
       ...starseaItemIds(starsea.data.islets),
@@ -260,12 +257,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       context.recipesByProduct,
       clientIconResolver(index, images.locate),
     ),
-    neighborImages: readNeighborImages(
-      context.tables,
-      neighbors.database.neighbors,
-      index,
-      images.locate,
-    ),
+    neighborImages,
     hairDyeing,
     vignettes: readVignettes(
       context.tables,

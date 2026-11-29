@@ -1,5 +1,5 @@
 import type { Catalog, InspoBox, Item } from "@loomix/schema/catalog";
-import { purchaseItemIds } from "@loomix/schema/catalog";
+import { purchaseItemIds, recipeSlotItemIds } from "@loomix/schema/catalog";
 import type { ImageRef } from "@loomix/schema/assets";
 import type { CatalogObservation } from "../model.ts";
 
@@ -26,24 +26,7 @@ export function assembleCatalog(
         image: image(item.image?.use ?? null, "catalog.items", item.id, "image"),
       };
     }
-    if (item.kind !== "seed")
-      return { ...item, image: image(item.image?.use ?? null, "catalog.items", item.id, "image") };
-    return {
-      ...item,
-      image: image(item.image?.use ?? null, "catalog.items", item.id, "image"),
-      growth: {
-        ...item.growth,
-        stages: item.growth.stages.map((stage, index) => ({
-          ...stage,
-          image: image(
-            stage.image?.use ?? null,
-            "catalog.items",
-            item.id,
-            `growth.stages.${index}.image`,
-          ),
-        })),
-      },
-    };
+    return { ...item, image: image(item.image?.use ?? null, "catalog.items", item.id, "image") };
   });
   const collections = observed.collections.map((entry) => ({
     ...entry,
@@ -65,6 +48,8 @@ export function assembleCatalog(
     ...purchaseItemIds(observed),
   ]);
   for (const item of items) {
+    if (item.kind === "dish")
+      for (const id of item.cooking?.slots.flatMap(recipeSlotItemIds) ?? []) references.add(id);
     if (item.kind === "inspoCard")
       for (const material of item.recipe.materials ?? []) references.add(material.itemId);
     if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);

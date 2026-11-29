@@ -37,15 +37,25 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
         issue([...path, "neighborId"], `Unknown neighbor ${item.neighborId}`);
     if (item.kind === "dish")
       item.cooking?.slots.forEach((slot, slotIndex) => {
+        if (slot.kind !== "tags") return;
         for (const id of ingredientExpressionTagIds(slot.expression))
           if (!ingredientTags.has(id))
             issue([...path, "cooking", "slots", slotIndex], `Unknown ingredient tag ${id}`);
       });
   });
   unique(neighbors.neighbors, (neighbor) => neighbor.id, ["neighbors", "neighbors"]);
+  unique(neighbors.commonUnlocks, (entry) => entry.unlockLevel, ["neighbors", "commonUnlocks"]);
   neighbors.neighbors.forEach((neighbor, index) => {
     const path = ["neighbors", "neighbors", index];
     unique(neighbor.stories, (story) => story.chapter, [...path, "stories"]);
+    unique(neighbor.upgrades, (upgrade) => upgrade.targetLevel, [...path, "upgrades"]);
+    neighbor.stories.forEach(({ readingReward }, storyIndex) => {
+      if (!items.has(readingReward.itemId))
+        issue(
+          [...path, "stories", storyIndex, "readingReward", "itemId"],
+          `Unknown reward ${readingReward.itemId}`,
+        );
+    });
     unique(neighbor.abilities, (ability) => ability.unlockLevel, [...path, "abilities"]);
     if (neighbor.house) {
       unique(neighbor.house.stages, (stage) => stage.id, [...path, "house", "stages"]);

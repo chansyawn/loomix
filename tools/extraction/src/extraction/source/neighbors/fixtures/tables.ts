@@ -80,6 +80,7 @@ export function fixtureRows(): FixtureRows {
     641: neighborAllowlist.map(({ id }) => [id]),
     222: [],
     461: [],
+    429: [],
     310: neighborAllowlist.map(({ id }) => [id, null, id]),
     315: neighborAllowlist.map(({ id, name }) => {
       const row: Cell[] = Array(27).fill(null);
@@ -112,8 +113,8 @@ export function fixtureRows(): FixtureRows {
     630: [star(1011), star(1009), star(1010), star(1005), star(1020), star(90001)],
     668: [
       [1010, 1, 0, 2, text("<i>原始正文\n第二段</i>"), null],
-      [1010, 1, text("种子旅行"), 1, 0, "UISprite/Story.png"],
-      [1010, 2, text("下一章"), 1, text("尾声"), null],
+      [1010, 1, text("种子旅行"), 1, 0, "UISprite/Story.png", null, null, 200002, 100, 2],
+      [1010, 2, text("下一章"), 1, text("尾声"), null, null, null, 200002, 200, 4],
     ],
     643: [
       [null, 1, "Get_Items_Num_In_Travel", "10", null, 1, 1, "Reaction_Happy", 0],
@@ -309,6 +310,7 @@ export function createFixture(rows = fixtureRows()): {
   return {
     directory,
     input: {
+      memoEntries: [],
       tables,
       content,
       source,

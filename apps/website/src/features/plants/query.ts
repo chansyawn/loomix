@@ -1,3 +1,4 @@
+import { filterValues } from "../omnidex/filter-types";
 import { indexMembership } from "../omnidex/membership";
 import type { PlantItem, PlantSeries } from "../omnidex-view.ts";
 import type { PlantsData } from "./data";
@@ -10,15 +11,6 @@ import { createNameMatcher } from "@/infrastructure/name-search";
 
 export type Option = { value: string; label: string };
 export type FilterGroup = ListFilterGroup<FilterKey>;
-
-export function splitValues(value: string | null): string[] {
-  return value
-    ? value
-        .split("，")
-        .map((part) => part.trim())
-        .filter(Boolean)
-    : [missing];
-}
 
 export function seedSeriesIndex(data: PlantsData): Map<number, PlantSeries[]> {
   return new Map(data.seeds.map((seed) => [seed.id, seedSeries(seed, data.series)]));
@@ -36,7 +28,7 @@ export function filterGroups(data: PlantsData, view: View = "items"): FilterGrou
       {
         key: "categories",
         label: "分类",
-        options: options(data.harvestablePlants.map((stock) => stock.stockCategory)),
+        options: options(data.stocks.map((stock) => stock.stockCategory)),
       },
     ];
   if (view === "seeds") {
@@ -91,7 +83,7 @@ export function filterGroups(data: PlantsData, view: View = "items"): FilterGrou
     {
       key: "galaxies",
       label: "产区",
-      options: options(data.items.flatMap((row) => splitValues(row.originGalaxy))),
+      options: options(data.items.flatMap((row) => filterValues(row.originGalaxy, missing))),
       fullWidth: true,
     },
     {
@@ -139,7 +131,7 @@ export function queryPlants(data: PlantsData, view: View, query: ViewQuery) {
   const matchesName = createNameMatcher(query.q);
   const memberships = indexMembership(data.series, (group) => group.plantIds);
   if (view === "harvestablePlants") {
-    const rows = data.harvestablePlants.filter(
+    const rows = data.stocks.filter(
       (stock) => matchesName(stock.name) && matches(query.categories, [stock.stockCategory]),
     );
     return { rows: sortRecords(rows, query.sort), total: rows.length, memberships };
@@ -183,7 +175,7 @@ export function queryPlants(data: PlantsData, view: View, query: ViewQuery) {
     if (!("category" in row)) return true;
     return (
       matches(query.categories, [row.category || missing]) &&
-      matches(query.galaxies, splitValues(row.originGalaxy)) &&
+      matches(query.galaxies, filterValues(row.originGalaxy, missing)) &&
       matches(
         query.series,
         memberships.get(row.id)?.map((group) => String(group.id)) ??

@@ -9,6 +9,7 @@ export const evidenceCollections = {
   "catalog.collections": (dataset: Dataset) => dataset.catalog.collections,
   "catalog.inspoBoxes": (dataset: Dataset) => dataset.catalog.inspoBoxes,
   "neighbors.neighbors": (dataset: Dataset) => dataset.neighbors.neighbors,
+  "neighbors.commonUnlocks": (dataset: Dataset) => dataset.neighbors.commonUnlocks,
   "gameplayTags.tags": (dataset: Dataset) => dataset.gameplayTags.tags,
   "starsea.regions": (dataset: Dataset) => dataset.starsea.regions,
   "starsea.islets": (dataset: Dataset) => dataset.starsea.islets,
@@ -28,6 +29,10 @@ export function evidenceEntity(
   collection: string,
   id: string | number,
 ): object | undefined {
+  if (collection === "neighbors.commonUnlocks")
+    return dataset.neighbors.commonUnlocks.find(
+      (unlock) => String(unlock.unlockLevel) === String(id),
+    );
   const entries = Reflect.get(evidenceCollections, collection) as
     | ((dataset: Dataset) => readonly ({ id: string | number } | { itemId: number })[])
     | undefined;

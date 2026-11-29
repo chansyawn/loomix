@@ -13,14 +13,13 @@ import {
 } from "./gameplay-uses-model";
 
 const use: GameplayUse = {
-  id: 1,
+  key: 1,
   name: "示例",
   image: null,
   destination: catalogEntryLocation({ id: 1 }),
-  conditions: [{ hash: "slot-1", summary: "可用作第 1 个食材", linkLabel: "查看食材 1" }],
 };
 
-test("烹饪用途标明候选食材位，并保留食材条件和对应锚点", () => {
+test("同一食材匹配多个槽位时，烹饪用途只链接一次菜肴详情", () => {
   const { catalog, gameplayTags } = catalogFixture({
     miscellaneous: [{ id: 2, name: "虾", image: null, description: null, quality: null }],
     ingredientCategories: [
@@ -29,18 +28,23 @@ test("烹饪用途标明候选食材位，并保留食材条件和对应锚点",
       { id: 12, name: "虾类", tagName: "食材_荤菜_虾类", parentId: 11, itemIds: [2] },
     ],
     dishes: {
-      items: [recipeFixture(900, [recipeSlot(categoryExpression(12), [2])])],
+      items: [
+        recipeFixture(900, [
+          recipeSlot(categoryExpression(12), [2]),
+          recipeSlot(categoryExpression(12), [2], 2),
+        ]),
+      ],
       series: [],
     },
   });
   const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
 
-  expect(catalogGameplayUses(data, 2).cooking[0]?.conditions).toEqual([
-    { hash: "slot-1", summary: "可用作第 1 个食材", linkLabel: "查看食材 1 · 虾类" },
+  expect(catalogGameplayUses(data, 2).cooking).toEqual([
+    { key: 900, name: "菜肴900", image: null, destination: catalogEntryLocation({ id: 900 }) },
   ]);
 });
 
-test("小栖地用途区分指定摆放物和候选承载物，并保留各自锚点", () => {
+test("同时匹配摆放物和承载物时，小栖地用途只链接一次布景详情", () => {
   const item = { ...material(2), tagIds: [10] };
   const template = vignette();
   template.requirements[0]!.support = { allTagIds: [10] };
@@ -49,17 +53,12 @@ test("小栖地用途区分指定摆放物和候选承载物，并保留各自�
   gameplayTags.tags.push({ id: 10, internalName: "矮桌", displayName: null, parentId: null });
   const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
 
-  const [use] = vignetteGameplayUses(data, item, { templates: [template], fallbackItems: [] });
-  expect(use?.conditions).toEqual([
+  expect(vignetteGameplayUses(data, item, { templates: [template], fallbackItems: [] })).toEqual([
     {
-      hash: "requirement-1",
-      summary: "指定摆放物 ×6",
-      linkLabel: "查看第 1 条布景要求 · 任意花株",
-    },
-    {
-      hash: "vignette-support-1",
-      summary: "可作为承载物",
-      linkLabel: "查看第 1 条布景要求的承载物 · 任意花株 · 矮桌",
+      key: template.id,
+      name: template.name.zh,
+      image: data.image(template.illustration),
+      destination: { to: "/vignettes/$id", params: { id: String(template.id) } },
     },
   ]);
 });

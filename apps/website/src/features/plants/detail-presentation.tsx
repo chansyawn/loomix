@@ -13,15 +13,35 @@ import { FlowerHybridization, flowerHybridizationSectionId } from "./flower-hybr
 
 type PlantOrSeriesDetail = Extract<PlantsDetail, { kind: "item" | "series" }>;
 
+function addSeedField(
+  fields: DetailField[],
+  seeds: Extract<PlantsDetail, { kind: "item" }>["seeds"],
+) {
+  if (!seeds.length) return;
+  fields.push({
+    kind: "entries",
+    label: "关联种子",
+    anchor: "plant-seeds",
+    fullWidth: seeds.length > 1,
+    value: seeds.map((seed) => ({
+      key: seed.id,
+      name: seed.name,
+      image: seed.image,
+      destination: { ...catalogEntryLocation(seed), hash: "plant-growth-heading" },
+    })),
+  });
+}
+
 export function plantsDetailPresentation(
   detail: PlantsDetail,
   origins: readonly OverviewTag[],
 ): CatalogDetailPresentation {
-  if (detail.kind === "harvestablePlant") {
+  if (detail.kind === "harvestablePlant" || detail.kind === "growthStage") {
     const { record } = detail;
     const fields: DetailField[] = [];
-    addRelationField(fields, "可收获", "plant-harvest", [record.harvest]);
-    addRelationField(fields, "关联种子", "plant-seeds", detail.seeds);
+    if (detail.kind === "harvestablePlant")
+      addRelationField(fields, "可收获", "plant-harvest", [detail.record.harvest]);
+    addSeedField(fields, detail.seeds);
     return {
       image: <RecordImage image={record.image} name={record.name} eager />,
       classification: record.stockCategory,
@@ -58,7 +78,7 @@ function plantOrSeriesPresentation(
       : plantSeriesFields(detail.record);
   const sections: DetailSection[] = [];
   if (detail.kind === "item") {
-    addRelationField(fields, "关联种子", "plant-seeds", detail.seeds);
+    addSeedField(fields, detail.seeds);
     addRelationField(fields, "来源植株", "plant-stocks", detail.stocks);
     if (detail.matureForms.length)
       fields.push({
@@ -70,7 +90,7 @@ function plantOrSeriesPresentation(
           key,
           name: stage.name,
           image: stage.image,
-          destination: stage.stockId ? catalogEntryLocation({ id: stage.stockId }) : undefined,
+          destination: catalogEntryLocation(stage),
           links: seeds.map((seed) => ({
             id: seed.id,
             name: `${seed.name}的生长阶段`,
@@ -78,7 +98,9 @@ function plantOrSeriesPresentation(
           })),
         })),
       });
-    addRelationField(fields, "来源树木", "plant-source-trees", detail.sourceTrees);
+    addRelationField(fields, "来源树木", "plant-source-trees", detail.sourceTrees, {
+      collapsible: false,
+    });
     if (detail.record.summary.drops.groups.length > 0)
       sections.push({
         id: "plant-drops",

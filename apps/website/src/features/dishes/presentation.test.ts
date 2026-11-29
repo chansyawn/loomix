@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { DishItem } from "../omnidex-view.ts";
-import { unlockConditionLabel, effectSummary, effectValues, formatTastes } from "./presentation";
+import {
+  chanceSourceLabel,
+  dishUnlockLabel,
+  unlockConditionLabel,
+  effectSummary,
+  effectValues,
+  formatTastes,
+} from "./presentation";
 
 const dish: DishItem = {
   id: 1,
@@ -25,10 +32,19 @@ const dish: DishItem = {
   tastes: ["甜", "咸"],
   unlockCondition: null,
   slots: [],
+  chanceSource: null,
   recipeItems: [],
 };
 
 describe("dish presentation", () => {
+  it("盛宴只在获得方式中说明等级，普通空配方保留解锁提示", () => {
+    const chanceSource = { dishCategory: "炖菜", minChefLevel: 4, increasedChanceAtChefLevel: 9 };
+    expect(dishUnlockLabel({ ...dish, chanceSource })).toBeNull();
+    expect(dishUnlockLabel(dish)).toBe("无额外条件");
+    expect(chanceSourceLabel(chanceSource)).toBe(
+      "烹饪等级达到 4 级后，制作炖菜时有概率获得。9 级时获得概率提升。",
+    );
+  });
   it("formats tastes and combines basic and structured effect values", () => {
     expect(formatTastes(dish.tastes)).toBe("甜 / 咸");
     expect(formatTastes(null)).toBeNull();

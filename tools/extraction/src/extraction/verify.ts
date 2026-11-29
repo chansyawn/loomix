@@ -8,6 +8,7 @@ import { decodeTextMap } from "./source/decode/textmap.ts";
 import { ObbReader } from "./source/decode/obb.ts";
 import { readJson, writeJson } from "../workflow/json.ts";
 import { verifyCatalogSources } from "../verify/catalog.ts";
+import { verifyCatalogReferences } from "../verify/catalog-references.ts";
 import { verifyPurchaseOffers } from "../verify/purchases.ts";
 import { verifyCraftingRelations } from "../verify/crafting.ts";
 import { verifyCookingRecipes } from "../verify/cooking.ts";
@@ -28,6 +29,8 @@ import { readDyeingInputs } from "./source/hair-dyeing/inputs.ts";
 import { verifyAcquisitionHints } from "../verify/acquisition-hints.ts";
 import type { IndexedAsset } from "./types.ts";
 import { profile } from "../profile.ts";
+import { verifyFriendship } from "../verify/friendship.ts";
+import { readMemoEntries } from "./source/neighbors/memo-entries.ts";
 
 export async function verifyCandidate(directory: string, writeReport = true): Promise<void> {
   const bundle = readCandidate(directory);
@@ -67,6 +70,7 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
     observations.vignettes,
     imageBindings,
     originals,
+    fieldEvidence.fields,
   );
   const hairstyleIds = verifyCatalogSources(
     dataset,
@@ -75,6 +79,7 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
     source,
     fieldEvidence.fields,
   );
+  verifyCatalogReferences(dataset.catalog, tables, fieldEvidence.fields);
   verifyHairDyeing(
     dataset,
     tables,
@@ -86,7 +91,7 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
   verifyFlowerHybridization(dataset.catalog, fieldEvidence.fields, bundle.flowerHybridization);
   verifyCollectionFields(observations.diagnostics.collection, tables);
   for (const proof of observations.detailProofs) verifyProofSources(proof, tables);
-  verifyPlantings(observations.diagnostics.collection, source);
+  verifyPlantings(observations.diagnostics.collection, tables, fieldEvidence.fields);
   for (const seed of observations.diagnostics.collection.seeds) {
     const item = dataset.catalog.items.find((item) => item.id === seed.id);
     assert.ok(item && item.kind === "seed");
@@ -94,8 +99,8 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
       (growth) => growth.id === seed.growthId,
     )!;
     assert.deepEqual(
-      item.growth.stages.map(({ image: _image, ...stage }) => stage),
-      growth.stages.map(({ image: _image, ...stage }) => stage),
+      item.growth.stages,
+      growth.stages.map(({ id, plantId }) => ({ id, plantId })),
       "Published planting stage relationships",
     );
     assert.equal(item.growth.kind, growth.kind, "Published growth kind");
@@ -120,6 +125,7 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
     }
   }
   verifyNeighborDetails(observations.neighbors, tables);
+  verifyFriendship(dataset, tables, readMemoEntries(source), fieldEvidence.fields);
   verifyHouseUpgrades(tables, observations.neighbors, dataset.neighbors, fieldEvidence.fields);
   verifyNeighborImages(
     observations.neighborImages,
@@ -128,7 +134,7 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
     index,
     observations.imageObjects,
   );
-  verifyCookingRecipes(dataset.catalog, tables);
+  verifyCookingRecipes(dataset.catalog, tables, fieldEvidence.fields);
   const cookingItems = dataset.catalog.items.filter((item) => item.kind === "cookingRecipeItem");
   const exclusions = observations.diagnostics.cookingItemExclusions;
   assert.deepEqual(

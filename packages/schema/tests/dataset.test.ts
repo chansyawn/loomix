@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { parseDataset, validateDataset } from "../src/dataset/index.ts";
-import { CatalogSchema } from "../src/catalog/index.ts";
+import { CatalogSchema, CookingRecipeSchema } from "../src/catalog/index.ts";
 import type { ItemOf } from "../src/catalog/index.ts";
 import {
   WebsiteResourceDocumentTypeSchema,
@@ -9,6 +9,7 @@ import {
   parseWebsiteResourceManifest,
 } from "../src/website-resources/index.ts";
 import { referencedImages } from "../src/dataset/images.ts";
+import { VignetteSchema } from "../src/vignettes/index.ts";
 import {
   collection,
   context,
@@ -23,8 +24,51 @@ import {
   vignette,
 } from "./fixture.ts";
 
+test("小栖地的生物和友邻只能是单个 ID 或空值", () => {
+  const template = vignette();
+  for (const field of ["creatureItemId", "neighborId"] as const) {
+    for (const value of [null, 1])
+      expect(VignetteSchema.safeParse({ ...template, [field]: value }).success).toBe(true);
+    for (const value of [[], [1], [1, 2]])
+      expect(VignetteSchema.safeParse({ ...template, [field]: value }).success).toBe(false);
+  }
+});
+
 const messages = (dataset: ReturnType<typeof datasetFixture>) =>
   validateDataset(dataset).map((issue) => issue.message);
+
+test("槽号允许空档，同一物品可被指定或作为唯一候选", () => {
+  const fixed = { kind: "item" as const, position: 1, itemId: 24 };
+  const tags = {
+    kind: "tags" as const,
+    position: 3,
+    itemIds: [24],
+    expression: { kind: "tag" as const, tagId: 10 },
+  };
+  const cooking = {
+    difficulty: null,
+    unlockCondition: null,
+    cookware: null,
+    tastes: null,
+    slots: [fixed, tags],
+    chanceSource: null,
+  };
+  expect(CookingRecipeSchema.parse(cooking)).toEqual(cooking);
+  for (const slots of [
+    [tags, fixed],
+    [fixed, fixed],
+    [{ ...fixed, position: 0 }],
+    [{ ...fixed, position: 5 }],
+    [{ ...tags, itemIds: [24, 24] }],
+    [{ ...fixed, itemIds: [24] }],
+  ])
+    expect(CookingRecipeSchema.safeParse({ ...cooking, slots }).success).toBe(false);
+  const dataset = datasetFixture();
+  dataset.catalog.items = [{ ...dish(2), cooking }];
+  expect(messages(dataset)).toContain("Unknown item 24");
+  dataset.catalog.items.push(reference(24));
+  expect(messages(dataset)).not.toContain("Unknown item 24");
+});
 
 test("菜谱物品关联有烹饪配置的菜肴，卡面可引用成品图", () => {
   const dataset = datasetFixture();
@@ -39,6 +83,7 @@ test("菜谱物品关联有烹饪配置的菜肴，卡面可引用成品图", ()
   dataset.catalog.items = [card, product];
   expect(messages(dataset)).toContain("Expected dish with cooking recipe 2");
   product.cooking = {
+    chanceSource: null,
     slots: [],
     tastes: null,
     difficulty: null,
@@ -69,6 +114,31 @@ test("房屋建材和订单图纸须引用目录物品，且同阶段的建材�
   expect(parseDataset(dataset)).toEqual(dataset);
   upgrade.materials.push({ itemId: 10, quantity: 5 });
   expect(messages(dataset)).toContain("Duplicate identity 10");
+});
+
+test("故事奖励需要有效物品，升级等级和共通解锁等级各自唯一", () => {
+  const dataset = datasetFixture();
+  const owner = neighbor(11);
+  owner.stories.push({
+    chapter: 1,
+    title: "初遇",
+    unlockLevel: 2,
+    readingReward: { itemId: 200002, quantity: 100 },
+    paragraphs: [{ text: "见面了", image: null, layout: "text" }],
+  });
+  owner.upgrades.push({
+    targetLevel: 2,
+    memoTitle: null,
+    routes: [{ route: "default", kind: "secondEncounter" }],
+  });
+  dataset.neighbors.neighbors.push(owner);
+  dataset.neighbors.commonUnlocks.push({ unlockLevel: 2, name: "故事", description: null });
+  expect(messages(dataset)).toContain("Unknown reward 200002");
+  dataset.catalog.items.push(reference(200002));
+  expect(parseDataset(dataset)).toEqual(dataset);
+  owner.upgrades.push(owner.upgrades[0]!);
+  dataset.neighbors.commonUnlocks.push(dataset.neighbors.commonUnlocks[0]!);
+  expect(messages(dataset)).toEqual(["Duplicate identity 2", "Duplicate identity 2"]);
 });
 
 test("物品和集合的正式契约拒绝旧获取字段", () => {
@@ -125,8 +195,8 @@ test("小栖地的引用须由同一数据集覆盖", () => {
     ],
   });
   dataset.catalog.items.push(material(2));
-  entry.creatureItemIds.push(2);
-  entry.neighborIds.push(3);
+  entry.creatureItemId = 2;
+  entry.neighborId = 3;
   expect(messages(dataset)).toEqual(
     expect.arrayContaining([
       "Duplicate identity 1002",
@@ -304,9 +374,12 @@ test("种子内嵌生长配置，阶段必须指向正式植物", () => {
   const dataset = datasetFixture();
   const growth = {
     kind: "staged" as const,
-    stages: [{ id: 20, name: "植株", image: null, plantId: 1 }],
+    stages: [{ id: 20, plantId: 1 }],
   };
-  dataset.catalog.items.push(reference(1), seed(10, growth));
+  dataset.catalog.items.push(reference(1), seed(10, growth), {
+    ...material(20),
+    kind: "growthStage",
+  });
   expect(messages(dataset)).toContain("Unknown plant 1");
   dataset.catalog.items[0] = plant(1);
   expect(validateDataset(dataset)).toEqual([]);
@@ -344,13 +417,26 @@ test("友邻子数据按友邻内嵌，礼物引用物品与标签字典", () =>
   const owner = neighbor(11);
   owner.gifts.love = { itemIds: [1, 1], tagIds: [7] };
   owner.stories = [
-    { chapter: 1, title: "故事", paragraphs: [{ layout: "text", text: "正文", image: null }] },
-    { chapter: 1, title: "故事", paragraphs: [{ layout: "text", text: "正文", image: null }] },
+    {
+      chapter: 1,
+      title: "故事",
+      unlockLevel: 2,
+      readingReward: { itemId: 99, quantity: 100 },
+      paragraphs: [{ layout: "text", text: "正文", image: null }],
+    },
+    {
+      chapter: 1,
+      title: "故事",
+      unlockLevel: 2,
+      readingReward: { itemId: 99, quantity: 100 },
+      paragraphs: [{ layout: "text", text: "正文", image: null }],
+    },
   ];
   dataset.neighbors.neighbors.push(owner);
   const result = messages(dataset);
   expect(result).toContain("Duplicate identity 1");
   expect(result).toContain("Unknown item 1");
+  expect(result).toContain("Unknown reward 99");
   expect(result).toContain("Unknown tag 7");
 });
 
@@ -360,7 +446,13 @@ test("所有嵌套图片引用使用同一遍历并校验资源覆盖", () => {
   const story = { assetId: "story", variant: "illustration" as const };
   const owner = neighbor(11);
   owner.stories = [
-    { chapter: 1, title: "故事", paragraphs: [{ layout: "image", text: null, image: story }] },
+    {
+      chapter: 1,
+      title: "故事",
+      unlockLevel: 2,
+      readingReward: { itemId: 1, quantity: 100 },
+      paragraphs: [{ layout: "image", text: null, image: story }],
+    },
   ];
   dataset.neighbors.neighbors.push(owner);
   dataset.catalog.items.push({ ...material(1), image });

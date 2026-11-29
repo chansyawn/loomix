@@ -24,7 +24,6 @@ const ImageOwnerKindSchema = z.enum([
   "collection",
   "inspoBox",
   "seed",
-  "stage",
   "neighbor",
   "neighborOutfit",
   "starseaRegion",

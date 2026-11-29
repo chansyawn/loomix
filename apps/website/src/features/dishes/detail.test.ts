@@ -13,7 +13,7 @@ const first: DishItem = {
   description: "香气浓郁",
   quality: 2,
   difficulty: "中等",
-  galaxyFlavor: "星屿，禾夏",
+  galaxyFlavor: ["星屿", "禾夏"],
   cookware: "烤架",
   strength: null,
   effects: [
@@ -29,6 +29,7 @@ const first: DishItem = {
   tastes: ["甜"],
   unlockCondition: { kind: "chefLevelGreaterOrEqual", level: 5 },
   slots: [],
+  chanceSource: null,
   recipeItems: [],
 };
 const second: DishItem = { ...first, id: 2, name: "星露蒸鱼" };

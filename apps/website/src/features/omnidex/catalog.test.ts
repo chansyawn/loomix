@@ -16,7 +16,14 @@ test("菜谱与秘方只从关联入口跳到产物配方，缺图时使用成�
   const dish = {
     kind: "dish",
     image: { assetId: "dish.webp", variant: "icon" },
-    cooking: { slots: [], cookware: null, difficulty: null, tastes: null, unlockCondition: null },
+    cooking: {
+      slots: [],
+      cookware: null,
+      difficulty: null,
+      tastes: null,
+      unlockCondition: null,
+      chanceSource: null,
+    },
   };
   const card = {
     kind: "cookingRecipeItem",
@@ -136,7 +143,7 @@ test("共享目录为植物、种子和系列保留独立详情及公共字段",
     }),
   });
   const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
-  expect(data.rows).toHaveLength(3);
+  expect(data.rows).toHaveLength(4);
   expect(data.byId.get(10)?.record).toMatchObject({ memberKind: "plant", memberIds: [1] });
   expect(catalogEntryDetail(data, 10)).toMatchObject({
     category: "plants",
@@ -145,6 +152,7 @@ test("共享目录为植物、种子和系列保留独立详情及公共字段",
   for (const [id, kind] of [
     [1, "item"],
     [20, "seed"],
+    [21, "growthStage"],
     [10, "series"],
   ] as const) {
     const row = data.byId.get(id)!;

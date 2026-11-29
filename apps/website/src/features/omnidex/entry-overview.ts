@@ -17,7 +17,10 @@ export function entryOverview(data: OmnidexCatalog, { record }: CatalogEntryRow)
     .map((group) => ({
       id: group.id,
       name: group.name,
-      image: data.image(group.image),
+      image:
+        group.memberKind === "plant"
+          ? (data.view.plants.series.find((series) => series.id === group.id)?.image ?? null)
+          : data.image(group.image),
       kind: group.memberKind,
     }));
   return {

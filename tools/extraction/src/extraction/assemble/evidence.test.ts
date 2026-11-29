@@ -13,7 +13,13 @@ test("友邻子数据的来源归并到所属友邻的字段上，未发布集�
   const dataset = datasetFixture();
   const owner = neighbor(1);
   owner.stories = [
-    { chapter: 2, title: "Chapter", paragraphs: [{ layout: "text", text: "正文", image: null }] },
+    {
+      chapter: 2,
+      title: "Chapter",
+      unlockLevel: 4,
+      readingReward: { itemId: 1, quantity: 200 },
+      paragraphs: [{ layout: "text", text: "正文", image: null }],
+    },
   ];
   dataset.neighbors.neighbors.push(owner);
   const result = buildDomainEvidence(
@@ -100,7 +106,9 @@ test("最终 kind 合并分类规则来源，展示分类映射到公开字段",
 test("友邻字段保留精确路径和未确认原因，图片交给统一组装投影", () => {
   const dataset = datasetFixture();
   const owner = neighbor(1010);
-  owner.abilities = [{ unlockLevel: 5, name: "作物浇水", description: null }];
+  owner.abilities = [
+    { unlockLevel: 5, name: "作物浇水", description: null, additionalRequirement: null },
+  ];
   owner.house = {
     stages: [{ id: 1, level: 1, name: "房屋", description: null, image: null, upgrade: null }],
   };

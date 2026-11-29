@@ -8,7 +8,12 @@ import { DishRecipe } from "./recipe";
 import { dishRecipeAnchor } from "../omnidex/entry-location";
 import { hintField, textField } from "../detail-page/field-model";
 import { catalogTagField, type OverviewTag } from "../omnidex/overview-tags";
-import { dishCardAttributes, strengthText, unlockConditionLabel } from "./presentation";
+import {
+  chanceSourceLabel,
+  dishCardAttributes,
+  dishUnlockLabel,
+  strengthText,
+} from "./presentation";
 
 export function dishesDetailPresentation(
   detail: DishesDetail,
@@ -30,6 +35,7 @@ export function dishesDetailPresentation(
     };
   }
   const { record } = detail;
+  const unlock = dishUnlockLabel(record);
   const sections: DetailSection[] = [];
   if (record.slots.length || record.recipeItems.length)
     sections.push({
@@ -41,7 +47,10 @@ export function dishesDetailPresentation(
     image: <RecordImage image={record.image} name={record.name} eager />,
     fields: [
       textField("难度", record.difficulty),
-      hintField("解锁条件", unlockConditionLabel(record.unlockCondition)),
+      ...(unlock === null ? [] : [hintField("解锁条件", unlock)]),
+      ...(record.chanceSource
+        ? [textField("获得方式", chanceSourceLabel(record.chanceSource))]
+        : []),
       textField("口味", record.tastes?.join("、")),
       catalogTagField("星系风味", origins),
       textField("炊具", record.cookware),

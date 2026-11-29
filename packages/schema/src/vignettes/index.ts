@@ -19,11 +19,8 @@ const requirement = z.strictObject({
 });
 const rule = z.strictObject({ ruleId: IdSchema, text: VignetteTextSchema.nullable() });
 const placementRule = z.discriminatedUnion("kind", [
-  rule.extend({ kind: z.literal("range") }),
   rule.extend({ kind: z.literal("adjacent"), targets: target.array().min(2) }),
   rule.extend({ kind: z.literal("near-water"), target }),
-  rule.extend({ kind: z.literal("align-water") }),
-  rule.extend({ kind: z.literal("on-beach") }),
 ]);
 export const VignetteSchema = z.strictObject({
   id: IdSchema,
@@ -33,15 +30,10 @@ export const VignetteSchema = z.strictObject({
   footprint: size,
   site: z.enum(["land", "water-edge", "beach"]),
   requirements: requirement.array().min(1),
-  placementRules: placementRule.array().min(1),
-  creatureItemIds: IdSchema.array(),
-  neighborIds: IdSchema.array(),
-  hints: z
-    .strictObject({
-      kind: z.enum(["acquisition", "task-placement"]),
-      text: VignetteTextSchema,
-    })
-    .array(),
+  placementRules: placementRule.array(),
+  creatureItemId: IdSchema.nullable(),
+  neighborId: IdSchema.nullable(),
+  taskPlacementHints: VignetteTextSchema.array(),
 });
 export const VignettesSchema = z.strictObject({
   templates: VignetteSchema.array(),
@@ -57,7 +49,7 @@ export function vignetteTargets(template: Pick<Vignette, "requirements" | "place
       support ? [target, support] : [target],
     ),
     ...template.placementRules.flatMap((rule) =>
-      rule.kind === "adjacent" ? rule.targets : rule.kind === "near-water" ? [rule.target] : [],
+      rule.kind === "adjacent" ? rule.targets : [rule.target],
     ),
   ];
 }

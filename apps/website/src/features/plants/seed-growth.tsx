@@ -1,36 +1,97 @@
-import { CatalogItemCard } from "../omnidex/catalog-item-card";
+import { Link } from "@tanstack/react-router";
+import { cn } from "cn";
+import { ArrowRightIcon } from "lucide-react";
 import { catalogEntryLocation } from "../omnidex/entry-location";
-import { growthStageGroups } from "./growth";
-import type { PlantSeed } from "./model";
+import { useOmnidexOrigin } from "../omnidex/navigation";
+import { RecordImage } from "../omnidex/record-image";
+import { cropGrowthStages } from "./growth";
+import type { PlantGrowth, PlantSeed } from "./model";
 
-export function SeedGrowthStages({ seed }: { seed: PlantSeed }) {
-  const stages = new Map(seed.growth.stages.map((stage) => [stage.id, stage]));
+type Stage = PlantGrowth["stages"][number];
+
+const stageRow = "flex items-start gap-x-2 p-1 *:w-24 *:shrink-0 sm:gap-x-7 sm:*:w-26";
+
+function StageThumbnail({ stage, position }: { stage: Stage; position?: number }) {
+  const origin = useOmnidexOrigin();
   return (
-    <div className="flex flex-col gap-6">
-      {growthStageGroups(seed.growth).map((group) => (
-        <div key={group.label} className="flex flex-col gap-3">
-          {seed.growth.kind === "crop" && <h3 className="text-sm font-medium">{group.label}</h3>}
-          <div className="flex flex-wrap items-stretch gap-3">
-            {group.ids.map((id, index) => {
-              const stage = stages.get(id);
-              if (!stage) return null;
-              const entryId = stage.stockId ?? stage.plantId;
-              return (
-                <div key={id} className="w-72 max-w-full">
-                  <CatalogItemCard
-                    item={stage}
-                    itemId={id}
-                    description={
-                      group.label === "成熟形态" ? undefined : `${group.label} ${index + 1}`
-                    }
-                    link={entryId === null ? undefined : catalogEntryLocation({ id: entryId })}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        </div>
+    <Link
+      {...catalogEntryLocation(stage)}
+      state={{ omnidexOrigin: origin }}
+      className="block rounded-md outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <RecordImage
+        image={stage.image}
+        name=""
+        inset="none"
+        fallback="icon"
+        background="none"
+        className="mx-auto size-14 max-w-full"
+      />
+      <span className="block text-center text-xs/5 wrap-anywhere">
+        {stage.name}
+        {position !== undefined && <span className="text-muted-foreground"> · {position}</span>}
+      </span>
+    </Link>
+  );
+}
+
+function StageSequence({ stages }: { stages: Stage[] }) {
+  return (
+    <ol className={cn(stageRow, "overflow-x-auto")}>
+      {stages.map((stage, index) => (
+        <li key={`${stage.id}-${index}`} className="relative">
+          {index > 0 && (
+            <ArrowRightIcon
+              aria-hidden="true"
+              className="absolute top-5 -left-3 size-4 text-muted-foreground sm:-left-5.5"
+            />
+          )}
+          <StageThumbnail
+            stage={stage}
+            position={
+              stages.some((other) => other.id !== stage.id && other.name === stage.name)
+                ? index + 1
+                : undefined
+            }
+          />
+        </li>
       ))}
+    </ol>
+  );
+}
+
+function CropStages({ growth }: { growth: Extract<PlantGrowth, { kind: "crop" }> }) {
+  const { sequence, mature, regrowth } = cropGrowthStages(growth);
+  return (
+    <div className="grid min-w-0 gap-4">
+      <div className="grid gap-2">
+        <h3 className="text-sm font-medium text-muted-foreground">生长过程</h3>
+        <StageSequence stages={sequence} />
+      </div>
+      <div className="grid gap-2">
+        <h3 className="text-sm font-medium text-muted-foreground">成熟形态</h3>
+        <ul className={cn(stageRow, "flex-wrap gap-y-2")}>
+          {mature.map((stage) => (
+            <li key={stage.id}>
+              <StageThumbnail stage={stage} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      {regrowth !== "repeat-initial" && regrowth.length > 0 && (
+        <div className="grid gap-2">
+          <h3 className="text-sm font-medium">再次生长</h3>
+          <StageSequence stages={regrowth} />
+        </div>
+      )}
     </div>
+  );
+}
+
+export function SeedGrowthStages({ seed: { growth } }: { seed: PlantSeed }) {
+  return growth.kind === "staged" ? (
+    <StageSequence stages={growth.stages} />
+  ) : (
+    <CropStages growth={growth} />
   );
 }

@@ -39,7 +39,6 @@ export function assemble(
       throw new Error(`Image use must be explicit ${collection}:${id}:${fieldPath}`);
     const result = bound.image(use);
     const need = needs.get(use)!;
-    let ownerId = id;
     let ownerKind: typeof need.owner.kind;
     if (collection === "catalog.collections") ownerKind = "collection";
     else if (collection === "catalog.inspoBoxes") ownerKind = "inspoBox";
@@ -53,20 +52,10 @@ export function assemble(
     else {
       const item = observations.catalog.items.find((item) => item.id === id);
       if (!item) throw new Error(`Missing image owner ${id}`);
-      if (fieldPath.startsWith("growth.stages.") && item.kind === "seed") {
-        const stage = item.growth.stages[Number(fieldPath.split(".")[2])];
-        if (!stage) throw new Error(`Missing stage image owner ${id}.${fieldPath}`);
-        ownerKind = "stage";
-        ownerId = stage.id;
-      } else
-        ownerKind =
-          item.kind === "seed"
-            ? "seed"
-            : item.kind === "neighborOutfit"
-              ? "neighborOutfit"
-              : "item";
+      ownerKind =
+        item.kind === "seed" ? "seed" : item.kind === "neighborOutfit" ? "neighborOutfit" : "item";
     }
-    if (need.owner.id !== ownerId || need.owner.kind !== ownerKind)
+    if (need.owner.id !== id || need.owner.kind !== ownerKind)
       throw new Error(`Image use belongs to a different owner ${use} → ${collection}:${id}`);
     const object = result ? objects.get(result.assetId) : null;
     if (result && !object) throw new Error(`Missing image object ${result.assetId}`);

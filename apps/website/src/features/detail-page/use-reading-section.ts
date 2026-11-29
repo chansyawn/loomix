@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
-import { findWikiScroll } from "@/infrastructure/wiki-scroll";
+import { anchorScrollTop, findWikiScroll } from "@/infrastructure/wiki-scroll";
 
 function anchorOffset(target: HTMLElement) {
   return Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
@@ -50,9 +50,7 @@ export function useReadingSection({
       const maxScroll = Math.max(0, scrollHeight - clientHeight);
       const top = scrollport.getBoundingClientRect().top + clientTop;
       if (pinHash && hashTarget && hashSection) {
-        const targetTop = hashTarget.getBoundingClientRect().top - top + scrollTop;
-        const targetScroll = Math.min(maxScroll, Math.max(0, targetTop - anchorOffset(hashTarget)));
-        if (Math.abs(scrollTop - (landing ?? targetScroll)) <= 1) {
+        if (Math.abs(scrollTop - (landing ?? anchorScrollTop(scrollport, hashTarget))) <= 1) {
           landing ??= scrollTop;
           setActiveId(hashSection);
           return;

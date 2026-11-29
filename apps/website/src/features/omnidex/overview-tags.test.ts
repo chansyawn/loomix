@@ -6,6 +6,51 @@ import { entryOverview } from "./entry-overview";
 import { giftPreferenceGroup } from "./item-relation-presentation";
 import { overviewFieldGroups } from "./overview-fields";
 
+test("所属集合优先展示自身图，只有植物使用代表图，无图的集合保留名称链接", () => {
+  const { catalog, gameplayTags } = catalogFixture();
+  const memberImage = { assetId: "member.webp", variant: "icon" };
+  const cover = { assetId: "cover.webp", variant: "icon" };
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    { id: 1, name: "番茄", kind: "plant", image: memberImage },
+    { id: 2, name: "炒鲜蔬", kind: "dish", image: memberImage },
+    { id: 3, name: "无图植物", kind: "plant" },
+    { id: 10, name: "番茄", memberKind: "plant", memberIds: [1] },
+    { id: 11, name: "有封面的作物", memberKind: "plant", memberIds: [1], image: cover },
+    { id: 12, name: "炒菜", memberKind: "dish", memberIds: [2] },
+    { id: 13, name: "有封面的菜肴", memberKind: "dish", memberIds: [2], image: cover },
+    { id: 14, name: "无图系列", memberKind: "plant", memberIds: [3] },
+  );
+  const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
+  const memberships = (id: number) => {
+    const overview = entryOverview(data, data.byId.get(id)!);
+    return overviewFieldGroups(overview, { image: null, sections: [] })[0].fields.find(
+      (field) => field.label === "所属系列",
+    );
+  };
+  expect(memberships(1)).toMatchObject({
+    value: [
+      { key: 10, image: "member.webp" },
+      { key: 11, image: "cover.webp" },
+    ],
+  });
+  expect(memberships(2)).toMatchObject({
+    value: [
+      {
+        name: "炒菜",
+        image: null,
+        imageFallback: "none",
+        destination: { to: "/catalog/$id", params: { id: "12" } },
+      },
+      { key: 13, image: "cover.webp" },
+    ],
+  });
+  expect(memberships(3)).toMatchObject({
+    value: [{ key: 14, image: null, imageFallback: "none" }],
+  });
+});
+
 function tag(
   id: number,
   internalName: string,

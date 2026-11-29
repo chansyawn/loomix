@@ -26,7 +26,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
     source: { ...source },
     gameplayTags: { tags: [] },
     catalog: { items: [], collections: [], inspoBoxes: [], shops: [], purchaseOffers: [] },
-    neighbors: { neighbors: [] },
+    neighbors: { commonUnlocks: [], neighbors: [] },
     starsea: { regions: [], islets: [], iconStyles: [] },
     vignettes: { templates: [], fallbackItems: [] },
     hairDyeing: emptyHairDyeing(),

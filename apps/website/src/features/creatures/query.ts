@@ -1,3 +1,4 @@
+import { filterValues } from "../omnidex/filter-types";
 import { createNameMatcher } from "@/infrastructure/name-search";
 import type { CreatureItem, CreatureSeries } from "../omnidex-view.ts";
 import { indexMembership } from "../omnidex/membership";
@@ -7,14 +8,6 @@ import type { CreaturesData } from "./data";
 import { categories, missing, ungrouped, seasons, times, weather } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 
-function splitValues(value: string | null): string[] {
-  const values =
-    value
-      ?.split("，")
-      .map((part) => part.trim())
-      .filter(Boolean) ?? [];
-  return values.length > 0 ? values : [missing];
-}
 function options(values: (string | null)[]) {
   return [...new Set(values.map((value) => value || missing))]
     .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, "zh-CN")))
@@ -48,16 +41,20 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
     {
       key: "regions",
       label: "地区",
-      options: options(data.items.map((row) => row.region)),
+      options: options(data.items.flatMap((row) => filterValues(row.region, missing))),
       fullWidth: true,
     },
-    { key: "habitats", label: "栖息地", options: options(data.items.map((row) => row.habitat)) },
+    {
+      key: "habitats",
+      label: "栖息地",
+      options: options(data.items.flatMap((row) => filterValues(row.habitat, missing))),
+    },
     {
       key: "seasons",
       label: "出没季节",
       options: withMissing(
         seasons,
-        data.items.some((row) => !row.activeSeasons),
+        data.items.some((row) => !row.activeSeasons?.length),
       ),
     },
     {
@@ -65,7 +62,7 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
       label: "出没时段",
       options: withMissing(
         times,
-        data.items.some((row) => !row.activeTimes),
+        data.items.some((row) => !row.activeTimes?.length),
       ),
     },
     {
@@ -73,7 +70,7 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
       label: "出没天气",
       options: withMissing(
         weather,
-        data.items.some((row) => !row.activeWeather),
+        data.items.some((row) => !row.activeWeather?.length),
       ),
     },
     {
@@ -89,8 +86,8 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
 function matches(selected: string[], values: string[]): boolean {
   return selected.length === 0 || selected.some((value) => values.includes(value));
 }
-function matchesCondition(selected: string[], raw: string | null, universal: string): boolean {
-  const values = splitValues(raw);
+function matchesCondition(selected: string[], raw: string[] | null, universal: string): boolean {
+  const values = filterValues(raw, missing);
   return (
     selected.length === 0 ||
     selected.some(
@@ -111,8 +108,8 @@ export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery
     if (!("category" in row)) return true;
     return (
       matches(query.categories, [row.category || missing]) &&
-      matches(query.regions, [row.region || missing]) &&
-      matches(query.habitats, [row.habitat || missing]) &&
+      matches(query.regions, filterValues(row.region, missing)) &&
+      matches(query.habitats, filterValues(row.habitat, missing)) &&
       matches(
         query.series,
         memberships.get(row.id)?.map((group) => String(group.id)) ?? [ungrouped],

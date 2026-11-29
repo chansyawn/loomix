@@ -1,18 +1,10 @@
 import assert from "node:assert/strict";
 import type { Shop } from "@loomix/schema/catalog";
-import type { TableRow } from "../../../types.ts";
 import type { TableFieldSource } from "../../../evidence/domain-schema.ts";
+import { fieldSource } from "../../../evidence/table.ts";
 import type { Tables } from "../../decode/tables.ts";
 
-export function fieldSource(row: TableRow, fields: number[]): TableFieldSource {
-  return {
-    kind: "table",
-    file: "prepared/ed.obb",
-    table: row.root,
-    rowOffset: row.rowOffset,
-    fields,
-  };
-}
+export { fieldSource };
 
 export function textSource(tables: Tables, key: number, excerpt: string): TableFieldSource {
   const entry = tables.textmap[key];

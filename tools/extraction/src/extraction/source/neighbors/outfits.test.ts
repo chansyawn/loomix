@@ -9,6 +9,10 @@ import {
 } from "./index.ts";
 import { neighborImagePaths } from "./schema.ts";
 import { createFixture, fixtureRows, type FixtureRows } from "./fixtures/tables.ts";
+import { readOutfits } from "../catalog/outfits.ts";
+import { readNeighborOutfits } from "./outfits.ts";
+import { verifyCatalogReferences } from "../../../verify/catalog-references.ts";
+import { datasetFixture } from "../../../../../../packages/schema/tests/fixture.ts";
 
 type Cell = FixtureRows[number][number][number];
 
@@ -58,6 +62,48 @@ function outfitRows(): FixtureRows {
   );
   return rows;
 }
+
+test("玩家同款区分无编号、编号找不到物品和对应物品已确认", ({ onTestFinished }) => {
+  const rows = outfitRows();
+  rows[474]!.push(cells(12, { 0: 60006, 1: 11, 2: 5001, 7: "NpcOutfits/Small/60006" }));
+  rows[318] = [...rows[318]!.map((row) => row.slice(0, 2)), [60006, { text: "无同款帽子" }]];
+  rows[325]!.push(cells(28, { 0: 60006, 5: "UISprite/60006" }));
+  rows[716] = [[0]];
+  const fixture = createFixture(rows);
+  onTestFinished(fixture.cleanup);
+  const { tables, tagIndex } = fixture.input;
+  const clothing = readNeighborOutfits(tables, new Set([11]), [], []);
+  const result = readOutfits(
+    {
+      tables,
+      main: tables.byId(318),
+      gameplayTags: { tags: [], index: tagIndex, sources: () => [] },
+    },
+    clothing.map(({ value }) => value),
+    new Map(clothing.map(({ value, sources }) => [value.id, sources])),
+    () => ({ use: "image" }),
+  );
+  const fields = result.proofs
+    .filter((proof) => proof.field === "playerItemId")
+    .map(({ id, field, ...proof }) => ({
+      ...proof,
+      entity: { collection: "catalog.items", id },
+      fieldPath: field,
+    }));
+  assert.deepEqual(
+    fields.map((proof) => proof.status),
+    ["unresolved", "absent", "confirmed"],
+  );
+  const catalog = datasetFixture().catalog;
+  catalog.items = result.items.map((item) => ({
+    ...item,
+    image: { assetId: "hat", variant: "icon" },
+  }));
+  const verify = () => verifyCatalogReferences(catalog, tables, fields);
+  verify();
+  fields[0]!.status = "absent";
+  assert.throws(verify, /field evidence status/);
+});
 
 test("提取已确认的友邻服饰、玩家同款关系与配置表依据", (context) => {
   const fixture = createFixture(outfitRows());

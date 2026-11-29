@@ -2,28 +2,21 @@ import assert from "node:assert/strict";
 import type { CatalogObservation, WithImageUses, ImageUse, SourceProof } from "../../model.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
 import { readOutfits } from "./outfits.ts";
-import { purchaseItemIds, type PurchaseCatalog } from "@loomix/schema/catalog";
+import { purchaseItemIds, recipeSlotItemIds, type PurchaseCatalog } from "@loomix/schema/catalog";
 import { readReferences } from "./references.ts";
+import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
 import { localizedSources, tableSource } from "./collection/evidence.ts";
-import type {
-  CollectionMemberKind,
-  Growth,
-  Item,
-  ItemOf,
-  RecipeSlot,
-} from "@loomix/schema/catalog";
-import { readHarvestablePlants } from "./plants/harvestable-plants.ts";
+import type { CollectionMemberKind, Growth, Item, ItemOf } from "@loomix/schema/catalog";
+import { readPlantStages } from "./plants/stage-items.ts";
 import type { CollectionObservations } from "../../schema.ts";
 import type { ContentContext } from "./context.ts";
 import { splitTags } from "./model.ts";
-import { ingredientExpressionItemIds } from "./recipes.ts";
 import type { readCraftingRecipes } from "./crafting/read.ts";
 import { readInspoCards } from "./crafting/cards.ts";
 import { readCookingItems } from "./cooking-items.ts";
 import type { imageCollector } from "../images.ts";
 import { readCatalogMetadata } from "./metadata/read.ts";
 import type { NeighborOutfit } from "../neighbors/types.ts";
-import type { ObservedRecipeSlot } from "../../schemas/observed.ts";
 import { profile } from "../../../profile.ts";
 
 type ObservedItem = CollectionObservations["items"][number];
@@ -45,11 +38,8 @@ function furnitureSize(value: string | null): ItemOf<"furniture">["size"] {
   return { width, depth };
 }
 
-function toGrowth(
-  growth: ObservedGrowth,
-  assets: { image: (use: string | null) => ImageUse | null },
-): WithImageUses<Growth> {
-  const stages = growth.stages.map((stage) => ({ ...stage, image: assets.image(stage.image) }));
+function toGrowth(growth: ObservedGrowth): Growth {
+  const stages = growth.stages.map(({ id, plantId }) => ({ id, plantId }));
   if (growth.kind === "staged") return { kind: "staged", stages };
   return {
     kind: "crop",
@@ -62,28 +52,13 @@ function toGrowth(
   };
 }
 
-// 表达式无法解析的槽位不得以部分结果发布，直接中止以便修正解析规则。
-function toSlots(
-  productId: number,
-  slots: readonly ObservedRecipeSlot[] | null,
-  categories: ReadonlyMap<number, { itemIds: number[] }>,
-): RecipeSlot[] {
-  return (slots ?? []).map((slot) => {
-    if (slot.expression === null)
-      throw new Error(`Unresolved ingredient expression ${productId}: ${slot.rawExpression}`);
-    return {
-      expression: slot.expression,
-      itemIds: ingredientExpressionItemIds(slot.expression, categories),
-    };
-  });
-}
-
 export function readCatalog({
   purchases,
   observations,
   context,
   crafting,
   images,
+  blueprintImages,
   referencedItemIds = [],
   neighborOutfits = [],
   neighborImage,
@@ -94,6 +69,7 @@ export function readCatalog({
   context: ContentContext;
   crafting: ReturnType<typeof readCraftingRecipes>;
   images: ReturnType<typeof imageCollector>;
+  blueprintImages: ReadonlyMap<number, NeighborImageSlot>;
   referencedItemIds?: readonly number[];
   neighborOutfits?: readonly NeighborOutfit[];
   neighborImage: (reference: string, id: number) => ImageUse | null;
@@ -146,32 +122,26 @@ export function readCatalog({
   const items: WithImageUses<Item>[] = [];
   const collections: CatalogObservation["collections"] = [];
   const details = new Map(observations.details.map((detail) => [detail.id, detail]));
-  const categories = new Map<number, { itemIds: number[] }>();
-  for (const { categoryId, itemId } of context.ingredientCategoryBuild.associations) {
-    const entry = categories.get(categoryId) ?? { itemIds: [] };
-    entry.itemIds.push(itemId);
-    categories.set(categoryId, entry);
-  }
-  for (const entry of categories.values())
-    entry.itemIds = [...new Set(entry.itemIds)].sort((a, b) => a - b);
   const cooking = new Map(observations.cookingRecipes.map((recipe) => [recipe.productId, recipe]));
-  const stocks = readHarvestablePlants(context, observations.growths, images, tagIds);
   const admitted = new Set([
     ...context.scope.ids,
     ...observations.seeds.map((seed) => seed.id),
-    ...stocks.items.map((stock) => stock.id),
     ...neighborOutfits.map((outfit) => outfit.id),
   ]);
-  items.push(...stocks.items);
-  proofs.push(...stocks.proofs);
-  const display = (id: number, field: number, name: string): string[] | null => {
+  const displayValues = (id: number, field: number): string[] | null => {
     const values = splitTags(tables.string(context.ui.get(id), field)).map((key) =>
       context.vocabulary.renderDisplay(key),
     );
-    const value =
-      values.length && values.every((value): value is string => value !== null)
-        ? [...new Set(values)]
-        : null;
+    return values.length && values.every((value): value is string => value !== null)
+      ? [...new Set(values)]
+      : null;
+  };
+  const display = (
+    id: number,
+    field: number,
+    name: string,
+    value = displayValues(id, field),
+  ): string[] | null => {
     proof(
       id,
       name,
@@ -227,7 +197,12 @@ export function readCatalog({
           scientificName: record.attributes.scientificName,
           region: display(record.id, profile.fields.ui.region, "region"),
           habitat: display(record.id, profile.fields.ui.habitat, "habitat"),
-          activeSeasons: display(record.id, profile.fields.ui.seasons, "activeSeasons"),
+          activeSeasons: display(
+            record.id,
+            profile.fields.ui.seasons,
+            "activeSeasons",
+            record.attributes.activeSeasons,
+          ),
           activeTimes: display(record.id, profile.fields.ui.times, "activeTimes"),
           activeWeather: display(record.id, profile.fields.ui.weather, "activeWeather"),
           size:
@@ -280,7 +255,8 @@ export function readCatalog({
                 unlockCondition: recipe.unlockCondition,
                 cookware: recipe.cookware,
                 tastes: recipe.tastes,
-                slots: toSlots(record.id, recipe.slots, categories),
+                slots: recipe.slots,
+                chanceSource: recipe.chanceSource,
               }
             : null,
         };
@@ -306,7 +282,7 @@ export function readCatalog({
       quality: seed.quality,
       image: assets.image(seed.image),
       tagIds: tagIds(seed.id),
-      growth: toGrowth(growth, assets),
+      growth: toGrowth(growth),
     });
   }
   const outfits = readOutfits(context, neighborOutfits, outfitSourcesById, neighborImage);
@@ -324,6 +300,12 @@ export function readCatalog({
     items.push(card);
   }
   proofs.push(...cardProofs, ...cookingItems.proofs);
+  const existing = new Map<number, string>(items.map((item) => [item.id, item.kind]));
+  for (const group of collections) existing.set(group.id, "collection");
+  const stages = readPlantStages(context, observations.growths, existing, images, tagIds);
+  for (const stage of stages.items) admitted.add(stage.id);
+  items.push(...stages.items);
+  proofs.push(...stages.proofs);
   const formal = new Set([...items, ...collections].map((entry) => entry.id));
   if (formal.size !== items.length + collections.length)
     throw new Error("Catalog classification conflict");
@@ -335,6 +317,8 @@ export function readCatalog({
     ...context.ingredientCategoryBuild.associations.map((association) => association.itemId),
   ]);
   for (const item of items) {
+    if (item.kind === "dish")
+      for (const id of item.cooking?.slots.flatMap(recipeSlotItemIds) ?? []) references.add(id);
     if (item.kind === "inspoCard")
       for (const material of item.recipe.materials ?? []) references.add(material.itemId);
     if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
@@ -344,7 +328,10 @@ export function readCatalog({
   const referenced = readReferences(
     context,
     [...references].filter((id) => !formal.has(id)).sort((a, b) => a - b),
-    new Set(purchases.purchaseOffers.map((offer) => offer.currencyItemId)),
+    {
+      currencyIds: new Set(purchases.purchaseOffers.map((offer) => offer.currencyItemId)),
+      blueprintImages,
+    },
     images,
   );
   items.push(...referenced.items);
@@ -355,7 +342,7 @@ export function readCatalog({
     catalog: { items, collections, inspoBoxes: sets, ...purchases } satisfies CatalogObservation,
     proofs,
     crafting: crafting.audit,
-    harvestableExclusions: stocks.exclusions,
+    harvestableExclusions: stages.exclusions,
     cookingItemExclusions: cookingItems.exclusions,
   };
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { clientIconSlots } from "../extraction/client-icons/model.ts";
 import { clientIconAtlas } from "../extraction/client-icons/resolve.ts";
-import { neighborImageSlots } from "../extraction/neighbor-images/model.ts";
+import { neighborImageSlots, type NeighborImageSlot } from "../extraction/neighbor-images/model.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
@@ -311,23 +311,32 @@ export function verifyImages(
   const paymentIds = new Set(
     observations.catalog.purchaseOffers.map((offer) => offer.currencyItemId),
   );
+  const blueprints = new Map<string, NeighborImageSlot>(
+    observations.neighborImages.flatMap(({ blueprints }) =>
+      blueprints.map(({ itemId, large }) => [`item:${itemId}:image`, large] as const),
+    ),
+  );
   const currencyUses = new Set<string>();
   for (const item of observations.catalog.items) {
     if (item.kind !== "reference") continue;
     const use = `item:${item.id}:image`;
-    if (paymentIds.has(item.id)) {
+    if (blueprints.has(use)) {
+      assert.deepEqual(item.image, { use }, `Blueprint image owner ${item.id}`);
+    } else if (paymentIds.has(item.id)) {
       assert.deepEqual(item.image, { use }, `Currency image owner ${item.id}`);
       currencyUses.add(use);
     } else assert.equal(item.image, null, `Reference image scope ${item.id}`);
   }
   for (const need of observations.imageNeeds) {
+    const blueprint = blueprints.get(need.id);
     const record = observations.diagnostics.collection.items.find(
       (entry) => entry.id === need.owner.id,
     );
     const variant =
       need.owner.field === "front.background"
         ? "card-background"
-        : need.owner.kind === "neighbor" ||
+        : blueprint ||
+            need.owner.kind === "neighbor" ||
             need.owner.kind === "inspoBox" ||
             need.owner.kind === "starseaRegion" ||
             need.owner.kind === "vignette" ||
@@ -340,6 +349,21 @@ export function verifyImages(
             : "icon";
     assert.equal(need.variant, variant, `Independent image variant ${need.id}`);
     let references = configuredReferences(need, observations, tables, source, dyeingIcons);
+    if (blueprint) {
+      const config = blueprint.configuration[0]!;
+      references = [config.reference];
+      assert.equal(need.required, true, `Required blueprint illustration ${need.id}`);
+      assert.deepEqual(need.sources, [
+        {
+          kind: "table",
+          file: "prepared/ed.obb",
+          table: 325,
+          rowOffset: config.rowOffset,
+          fields: [0, 5],
+        },
+      ]);
+      blueprints.delete(need.id);
+    }
     const currency = currencyUses.delete(need.id);
     if (currency) {
       assert.deepEqual(need.owner, { kind: "item", id: need.owner.id, field: "image" });
@@ -409,6 +433,7 @@ export function verifyImages(
       : references;
     const candidates = eligible.flatMap((reference, rank) => {
       if (placeholderOnly) return [];
+      if (blueprint) return [{ reference, rank, object: blueprint.object }];
       if (dyeing) {
         const asset = resolveDyeingIcon(index, reference);
         return [
@@ -484,6 +509,7 @@ export function verifyImages(
     });
   }
   assert.equal(currencyUses.size, 0, "Every payment reference has an image lookup");
+  assert.equal(blueprints.size, 0, "Every house blueprint has its large illustration");
   assert.deepEqual(
     [...objects.keys()].sort(),
     [...candidateKeys].sort(),

@@ -15,6 +15,7 @@ export type GiftPreferenceLevel = "love" | "favor" | "dislike";
 
 export interface NeighborExtractionInput {
   tables: Tables;
+  memoEntries: import("./memo-entries.ts").MemoEntry[];
   source: NeighborSource;
   tagIndex: import("../gameplay-tags/client.ts").ClientGameplayTagIndex;
 }
@@ -44,15 +45,7 @@ export interface NeighborExclusion {
   sources: NeighborEvidenceSource[];
 }
 
-export type NeighborEvidenceSource =
-  | {
-      kind: "table";
-      file: "prepared/ed.obb";
-      table: number;
-      rowOffset: number;
-      fields: number[];
-    }
-  | { kind: "asset"; file: string; pathId: string };
+export type NeighborEvidenceSource = import("../../evidence/domain-schema.ts").EvidenceSource;
 
 export interface NeighborEvidence {
   fieldPath?: string;

@@ -1,10 +1,11 @@
 import type { createImageResolver } from "@loomix/schema/assets";
 import { createCatalogIndex, isListedItem, type Catalog } from "@loomix/schema/catalog";
-import type { CatalogIndex } from "@loomix/schema/catalog";
+import type { CatalogIndex, ItemAmount } from "@loomix/schema/catalog";
 import { createGameplayTagIndex, tagLabel } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex, GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
 import { neighborAvatar, resolveNeighborPortrait } from "./portrait";
+import { friendshipLevelsOf } from "./friendship";
 import { hasCatalogItemDetail } from "../omnidex/catalog";
 import { cookingItemView } from "../dishes/recipe-items";
 import { visibleTagIds } from "../omnidex/tags";
@@ -85,6 +86,16 @@ export function toNeighborsView(
   gameplayTags: GameplayTags,
 ) {
   const index = createCatalogIndex(catalog);
+  function namedAmount({ itemId, quantity }: ItemAmount) {
+    const item = index.items.get(itemId);
+    return {
+      itemId,
+      name: item?.name ?? `未收录物品（${itemId}）`,
+      quantity,
+      image: image(item?.image ?? null),
+      browsable: !!item && hasCatalogItemDetail(item),
+    };
+  }
   const tags = createGameplayTagIndex(gameplayTags.tags);
   const filterableTags = visibleTagIds(
     tags,
@@ -107,13 +118,16 @@ export function toNeighborsView(
         nickname: neighbor.profile.nickname,
         birthday: birthday === null ? null : `${birthday.month} 月 ${birthday.day} 日`,
       },
-      abilities: neighbor.abilities.map((ability) => ({
-        unlockLevel: ability.unlockLevel,
-        name: ability.name ?? "未命名能力",
-        description: ability.description,
-      })),
+      friendshipLevels: friendshipLevelsOf(neighbor, database.commonUnlocks),
       house: neighbor.house && {
-        stages: neighbor.house.stages.map((stage) => ({ ...stage, image: image(stage.image) })),
+        stages: neighbor.house.stages.map((stage) => ({
+          ...stage,
+          image: image(stage.image),
+          upgrade: stage.upgrade && {
+            blueprint: namedAmount(stage.upgrade.blueprint),
+            materials: stage.upgrade.materials.map(namedAmount),
+          },
+        })),
       },
       preferences: preferencesOf(neighbor, index, tags, filterableTags, image),
       stories: [...neighbor.stories]
@@ -121,6 +135,8 @@ export function toNeighborsView(
         .map((story) => ({
           chapter: story.chapter,
           title: story.title,
+          unlockLevel: story.unlockLevel,
+          readingReward: namedAmount(story.readingReward),
           paragraphs: story.paragraphs.map((paragraph) => ({
             text: paragraph.text,
             layout: paragraph.layout,

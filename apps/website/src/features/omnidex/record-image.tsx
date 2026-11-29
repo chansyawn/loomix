@@ -20,11 +20,12 @@ export function RecordImage({
   fit?: "contain" | "cover";
   inset?: "none" | "sm" | "lg";
   background?: "muted" | "none";
-  fallback?: "label" | "icon";
+  fallback?: "label" | "icon" | "none";
   eager?: boolean;
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
+  if (fallback === "none" && (!image || failed)) return null;
   return (
     <span
       className={cn(

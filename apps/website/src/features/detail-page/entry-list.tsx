@@ -14,6 +14,7 @@ function EntryContent({ entry }: { entry: DetailEntry }) {
       <GameplayRelationItem
         name={name}
         image={image}
+        imageFallback={entry.imageFallback}
         cardBackground={entry.cardBackground}
         destination={destination}
         note={note}

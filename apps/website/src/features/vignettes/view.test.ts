@@ -29,38 +29,39 @@ const assets = {
 
 test("关联小栖地只查询生物名单，摆放物、示例和同号友邻各自独立", () => {
   const related = vignette(1002);
-  related.creatureItemIds = [44103];
+  related.creatureItemId = 44103;
   const placement = vignette(2000);
   placement.requirements[0]!.target = { itemId: 44103 };
   placement.requirements[0]!.examples = [{ itemId: 44103, quantity: 1 }];
-  placement.neighborIds = [44103];
-  const data = { templates: [related, placement], fallbackItems: [] };
+  placement.neighborId = 44103;
+  const second = { ...related, id: 2001, neighborId: 44103 };
+  const data = { templates: [related, placement, second], fallbackItems: [] };
   const image = createImageResolver(assets);
   expect(creatureVignettes(data, 44103, image)).toEqual([
     { id: 1002, name: "微风花丛地", image: assets.images[0]!.file },
+    { id: 2001, name: "微风花丛地", image: assets.images[0]!.file },
   ]);
   expect(creatureVignettes(data, 2, image)).toEqual([]);
-  expect(neighborVignettes(data, 44103, image).map(({ id }) => id)).toEqual([2000]);
+  expect(neighborVignettes(data, 44103, image).map(({ id }) => id)).toEqual([2000, 2001]);
   expect(neighborVignettes(data, 2, image)).toEqual([]);
 });
 
-test("关联友邻取头部小像，缺图时保留友邻身份", () => {
+test.each([
+  [1, `assets/${"c".repeat(64)}.webp`],
+  [4, null],
+] as const)("关联友邻 %s 取头部小像，缺图时保留友邻身份", (id, avatar) => {
   const dataset = datasetFixture();
   const { database, mapping } = neighborFixture();
   const template = vignette();
   template.requirements = [];
-  template.neighborIds = [1, 2, 4];
+  template.neighborId = id;
   dataset.vignettes.templates.push(template);
   const detail = toVignetteDetail(template.id, {
     ...dataset,
     neighbors: database,
     imageIndex: { images: [...assets.images, ...mapping.images] },
   });
-  expect(detail?.neighbors.map(({ avatar }) => avatar)).toEqual([
-    `assets/${"c".repeat(64)}.webp`,
-    `assets/${"c".repeat(64)}.webp`,
-    null,
-  ]);
+  expect(detail?.neighbor).toMatchObject({ id, avatar });
 });
 
 test("列表按模板 ID 排序并解析地形和配图", () => {
@@ -106,7 +107,7 @@ test("物品匹配要求标签相交且包含子标签，承载条件显示为�
     sizeLabel: null,
     examples: [{ item: { id: 2 }, quantity: 1 }],
   });
-  expect(detail?.placementRules).toEqual([]);
+  expect(detail?.unassignedItemRules).toEqual([]);
 });
 
 test("尺寸标签约束摆放家具，详情与反查使用相同条件", () => {
@@ -217,7 +218,7 @@ test("指定物品补入示例，已有的同物品示例沿用客户端数量",
 test("未收录的指定物品用补名生成示例", () => {
   const dataset = datasetFixture();
   const template = vignette();
-  template.neighborIds = [3];
+  template.neighborId = 3;
   template.requirements[0]!.support = { allTagIds: [8] };
   dataset.vignettes.templates.push(template);
   dataset.vignettes.fallbackItems.push({ id: 2, name: { zh: "花株", en: "Flower" } });
@@ -231,11 +232,11 @@ test("未收录的指定物品用补名生成示例", () => {
     support: "桌子",
     examples: [{ item: { name: "花株", browsable: false } }],
   });
-  expect(detail?.neighbors).toMatchObject([{ id: 3, name: "蛮蛮" }]);
+  expect(detail?.neighbor).toMatchObject({ id: 3, name: "蛮蛮" });
   expect(toVignetteDetail(9999, { ...dataset, imageIndex: assets })).toBeNull();
 });
 
-test("物品相邻和靠水规则进入对应行，布景级条件只展示额外规则", () => {
+test("物品相邻和靠水规则进入对应行，保留任务指定地点", () => {
   const dataset = datasetFixture();
   const template = vignette();
   const requirement = template.requirements[0]!;
@@ -250,8 +251,8 @@ test("物品相邻和靠水规则进入对应行，布景级条件只展示额�
   template.placementRules.push(
     { kind: "adjacent", ruleId: 2, text: null, targets: [bench, ruleShrubs] },
     { kind: "near-water", ruleId: 4, text: null, target: ruleShrubs },
-    { kind: "align-water", ruleId: 9, text: null },
   );
+  template.taskPlacementHints.push({ zh: "在指定区域布景", en: "Set up in the designated area" });
   dataset.vignettes.templates.push(template);
   dataset.catalog.items = [
     { ...material(2), name: "长椅" },
@@ -268,7 +269,8 @@ test("物品相邻和靠水规则进入对应行，布景级条件只展示额�
     ["与长椅相邻摆放", "靠近水域"],
     [],
   ]);
-  expect(detail?.placementRules).toEqual([{ id: 9, label: "与水边对齐", targets: [] }]);
+  expect(detail?.unassignedItemRules).toEqual([]);
+  expect(detail?.taskPlacementHints).toEqual(["在指定区域布景"]);
 });
 
 test("成组相邻沿用客户端文案，无法唯一定位的规则保留在表格上方", () => {
@@ -300,5 +302,5 @@ test("成组相邻沿用客户端文案，无法唯一定位的规则保留在�
     [],
     [],
   ]);
-  expect(detail?.placementRules.map(({ id }) => id)).toEqual([8]);
+  expect(detail?.unassignedItemRules.map(({ id }) => id)).toEqual([8]);
 });

@@ -111,6 +111,7 @@ export function addRelationField(
   label: string,
   anchor: string,
   items: readonly RelatedEntry[],
+  { collapsible = true }: { collapsible?: boolean } = {},
 ) {
   if (!items.length) return;
   fields.push({
@@ -118,7 +119,7 @@ export function addRelationField(
     label,
     anchor,
     value: items.map(catalogRelationEntry),
-    moreLabel: `其他${label}`,
+    moreLabel: collapsible ? `其他${label}` : undefined,
     fullWidth: items.length > 1,
   });
 }

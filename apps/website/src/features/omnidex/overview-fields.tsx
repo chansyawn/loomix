@@ -78,7 +78,10 @@ export function overviewFieldGroups(
       label: `所属${group}`,
       anchor,
       moreLabel: `其他${group}`,
-      value: overview.memberships.map(catalogRelationEntry),
+      value: overview.memberships.map((group) => ({
+        ...catalogRelationEntry(group),
+        imageFallback: "none",
+      })),
       note: overview.hasUnconfirmedMembership ? `其他${group}的成员关系未确认` : undefined,
       fullWidth: overview.memberships.length > 1 || overview.hasUnconfirmedMembership,
     });

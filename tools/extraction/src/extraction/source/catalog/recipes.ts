@@ -1,5 +1,5 @@
 import type { IngredientCategory, IngredientExpression, ItemId, RecipeSlot } from "../../schema.ts";
-import type { Row, TableRow } from "../../types.ts";
+import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
 import type { Vocabulary } from "./vocabulary.ts";
 import type { Scope } from "./scope.ts";
@@ -135,43 +135,64 @@ export function ingredientExpressionItemIds(
   return [...first].filter((id) => rest.every((set) => set.has(id))).sort((a, b) => a - b);
 }
 
-export function recipeSlots(
-  recipe: Row,
-  tables: Pick<Tables, "string">,
-  categories: ReadonlyMap<string, IngredientCategory>,
-  byId: ReadonlyMap<number, IngredientCategory>,
-): {
-  slots: RecipeSlot[] | null;
-  fields: {
-    field: RecipeSlot["field"];
-    rawExpression: string | null;
-    parsed: ParsedIngredientExpression;
-  }[];
-} {
-  const slots: RecipeSlot[] = [];
-  const fields: {
-    field: RecipeSlot["field"];
-    rawExpression: string | null;
-    parsed: ParsedIngredientExpression;
-  }[] = [];
-  for (const field of [20, 25, 30, 35] as const) {
-    const rawExpression = tables.string(recipe, field);
-    if (rawExpression === null) continue;
-    const parsed = parseIngredientExpression(rawExpression, categories);
-    fields.push({ field, rawExpression, parsed });
-    slots.push({
-      field,
-      rawExpression,
-      expression: parsed.expression,
-      itemIds:
-        parsed.expression === null ? null : ingredientExpressionItemIds(parsed.expression, byId),
-    });
-  }
-  return { slots: slots.length ? slots : null, fields };
+export const slotTagColumns = [20, 25, 30, 35] as const;
+
+function readSlot(
+  tables: Tables,
+  row: TableRow,
+  tagField: number,
+  position: number,
+  byTagName: IngredientCategoryBuild["byTagName"],
+  memberships: Map<number, { itemIds: number[] }>,
+  items: ReadonlyMap<number | null, TableRow>,
+) {
+  const rawExpression = tables.string(row, tagField);
+  const itemId = tables.uint(row, tagField + 1);
+  const auxiliary = [tagField + 2, tagField + 3, tagField + 4].flatMap((field) => {
+    const fields = tables.fields(row);
+    const offset = fields[field];
+    if (offset == null) return [];
+    const reader = tables.reader;
+    const rowEnd = row.rowOffset + reader.u16(row.rowOffset - reader.i32(row.rowOffset) + 2);
+    const end = Math.min(
+      rowEnd,
+      ...fields.filter((next): next is number => next !== null && next > offset),
+    );
+    return [{ field, offset, bytes: reader.b.subarray(offset, end).toString("hex") }];
+  });
+  if (rawExpression === null && itemId === null && !auxiliary.length) return null;
+  let slot: RecipeSlot | null = null;
+  let reason: string | null = null;
+  if (rawExpression !== null && itemId !== null) reason = "conflicting_slot_fields";
+  else if (itemId !== null) {
+    if (itemId > 0 && items.has(itemId)) slot = { position, kind: "item", itemId };
+    else reason = "unknown_item";
+  } else if (rawExpression !== null) {
+    const parsed = parseIngredientExpression(rawExpression, byTagName);
+    if (parsed.expression)
+      slot = {
+        position,
+        kind: "tags",
+        expression: parsed.expression,
+        itemIds: ingredientExpressionItemIds(parsed.expression, memberships),
+      };
+    else reason = parsed.reason;
+  } else reason = "missing_slot_requirement";
+  return {
+    position,
+    tagField,
+    itemField: tagField + 1,
+    rawExpression,
+    itemId,
+    auxiliary,
+    slot,
+    reason,
+  };
 }
 
 export interface CookingAuditInput {
-  tables: Pick<Tables, "uint" | "string" | "rows">;
+  tables: Tables;
+  main: ReadonlyMap<number | null, TableRow>;
   recipeRows: TableRow[];
   scope: Pick<Scope, "groups">;
   categoryBuild: IngredientCategoryBuild;
@@ -180,15 +201,35 @@ export interface CookingAuditInput {
 
 export function buildCookingAudit(input: CookingAuditInput) {
   const { tables, recipeRows, scope, categoryBuild, tagSources } = input;
-  const categoriesById = new Map(
-    categoryBuild.categories.map((category) => [category.id, category]),
-  );
+  const memberships = new Map<number, { itemIds: number[] }>();
+  for (const { categoryId, itemId } of categoryBuild.associations) {
+    const members = memberships.get(categoryId);
+    if (members) members.itemIds.push(itemId);
+    else memberships.set(categoryId, { itemIds: [itemId] });
+  }
+  for (const members of memberships.values())
+    members.itemIds = [...new Set(members.itemIds)].sort((left, right) => left - right);
   const records = recipeRows.map((row) => {
     const recipeId = tables.uint(row, 0);
     const productId = tables.uint(row, 4);
     if (recipeId === null || productId === null) throw new Error("Recipe row missing ID/product");
     const group = scope.groups.get(productId) ?? null;
-    const slotData = recipeSlots(row, tables, categoryBuild.byTagName, categoriesById);
+    const ingredientSlots = slotTagColumns.flatMap((field, index) => {
+      const result = readSlot(
+        tables,
+        row,
+        field,
+        index + 1,
+        categoryBuild.byTagName,
+        memberships,
+        input.main,
+      );
+      if (result?.reason && group === "dishes.item")
+        throw new Error(
+          `Recipe ${recipeId} product ${productId} slot ${index + 1} fields ${field}/${field + 1}: ${result.reason} (${result.rawExpression ?? result.itemId ?? "empty"})`,
+        );
+      return result ? [result] : [];
+    });
     return {
       recipeId,
       productId,
@@ -202,26 +243,21 @@ export function buildCookingAudit(input: CookingAuditInput) {
       fields: {
         difficultyId: tables.uint(row, 2),
         cookwareId: tables.uint(row, 16),
-        ingredientSlots: slotData.fields.map((entry) => ({
-          field: entry.field,
-          rawExpression: entry.rawExpression,
-          expression: entry.parsed.expression,
-          itemIds:
-            entry.parsed.expression === null
-              ? null
-              : ingredientExpressionItemIds(entry.parsed.expression, categoriesById),
-          parseReason: entry.parsed.reason,
-          semanticStatus: "unconfirmed",
-          semanticReason:
-            "Expression syntax is parsed from client configuration; runtime ingredient-slot meaning and quantities are unconfirmed",
-        })),
+        ingredientSlots,
       },
       source: {
         file: "prepared/ed.obb",
         table: profile.roots.recipes,
         row: recipeId,
         rowOffset: row.rowOffset,
-        fields: [0, 2, 4, 16, 20, 25, 30, 35],
+        fields: [
+          0,
+          2,
+          4,
+          16,
+          ...slotTagColumns.flatMap((field) => [field, field + 1]),
+          ...ingredientSlots.flatMap((entry) => entry.auxiliary.map(({ field }) => field)),
+        ],
       },
     };
   });
@@ -230,14 +266,16 @@ export function buildCookingAudit(input: CookingAuditInput) {
     (record) => record.disposition === "plant_ingredient_candidate",
   );
   const outsideRecords = records.filter((record) => record.disposition === "outside_scope");
-  const dishRecordsWithExpressions = dishRecords.filter(
-    (record) => record.fields.ingredientSlots.length > 0,
+  const dishRecordsWithExpressions = dishRecords.filter((record) =>
+    record.fields.ingredientSlots.some((entry) => entry.slot?.kind === "tags"),
   );
   return {
     source: { gameVersion: profile.gameVersion, dataRevision: profile.dataRevision },
     counts: {
       table122Rows: records.length,
       dishRecipes: dishRecords.length,
+      dishRecipesWithSlots: dishRecords.filter((record) => record.fields.ingredientSlots.length)
+        .length,
       dishRecipesWithExpressions: dishRecordsWithExpressions.length,
       dishRecipesWithoutExpressions: dishRecords.length - dishRecordsWithExpressions.length,
       plantProductCandidates: plantCandidates.length,

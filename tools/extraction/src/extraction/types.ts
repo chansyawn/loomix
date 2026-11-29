@@ -65,7 +65,13 @@ export interface TextEntry {
 export interface TextMap {
   byHash: Record<number, TextEntry>;
 }
-export type FieldValue = string | number | number[] | { slots: RecipeSlot[] | null } | null;
+export type FieldValue =
+  | string
+  | number
+  | number[]
+  | string[]
+  | { slots: RecipeSlot[] | null }
+  | null;
 export interface TableEvidence {
   table: number;
   field: number | number[];

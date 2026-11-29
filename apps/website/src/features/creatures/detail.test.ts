@@ -43,10 +43,10 @@ describe("creatures details", () => {
   it("基本信息列出特产来源，出没条件列出出没星屿，各自链接到对应栏目", () => {
     const fish = {
       ...first,
-      region: "全地区",
-      habitat: "河流、湖泊",
-      activeSeasons: "春、夏",
-      activeTimes: "白天",
+      region: ["全地区"],
+      habitat: ["河流、湖泊"],
+      activeSeasons: ["春、夏"],
+      activeTimes: ["白天"],
     };
     const creatures = { items: [fish], series: [] };
     const { catalog, gameplayTags } = catalogFixture({ creatures });

@@ -20,7 +20,7 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
               {hint}
             </p>
           ))}
-          <VignettePlacementRules rules={entry.placementRules} />
+          <VignettePlacementRules rules={entry.unassignedItemRules} />
           <VignetteRequirements requirements={entry.requirements} />
         </>
       ),
@@ -51,21 +51,15 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
             quantityField("尺寸", entry.size),
             textField("地形", entry.terrain),
             {
-              kind: "hint",
-              label: "获取提示",
-              value: entry.acquisitionHints.join("\n"),
-              fullWidth: true,
-            },
-            {
               kind: "neighbors",
               label: "关联友邻",
-              value: entry.neighbors,
+              value: entry.neighbor ? [entry.neighbor] : [],
               anchor: "related-neighbors",
             },
             {
               kind: "entries",
               label: "关联生物",
-              value: entry.creatures.map(catalogRelationEntry),
+              value: entry.creature ? [catalogRelationEntry(entry.creature)] : [],
               anchor: "related-creatures",
             },
           ],

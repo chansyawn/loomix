@@ -1,16 +1,15 @@
 import { SeedNameLink } from "./seed-info";
 import { Link } from "@tanstack/react-router";
 import type { PlantItem, PlantSeries } from "../omnidex-view.ts";
-import type { HarvestablePlant, PlantSeed } from "./model";
+import type { PlantSeed, PlantStock } from "./model";
 import { RecordImage } from "@/features/omnidex/record-image";
 import { RecordListCard } from "@/features/omnidex/record-list-card";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { catalogEntryLocation } from "../omnidex/entry-location";
 
-export function PlantsCard({ item }: { item: PlantItem | HarvestablePlant }) {
+export function PlantsCard({ item }: { item: PlantItem | PlantStock }) {
   const origin = useOmnidexOrigin();
-  const category =
-    "stockCategory" in item ? `${item.stockCategory} · 可收获${item.harvest.name}` : item.category;
+  const category = "stockCategory" in item ? item.stockCategory : item.category;
   return (
     <RecordListCard
       name={item.name}
@@ -21,7 +20,7 @@ export function PlantsCard({ item }: { item: PlantItem | HarvestablePlant }) {
           {item.name}
         </Link>
       }
-      tags={category}
+      tags={"harvest" in item ? `${category} · 可收获${item.harvest.name}` : category}
     />
   );
 }

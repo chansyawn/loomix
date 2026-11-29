@@ -26,39 +26,39 @@ const items = [
     name: "春鱼",
     quality: 2,
     category: "水生生物",
-    region: "禾夏",
-    habitat: "河流",
-    activeSeasons: "春季，夏季",
-    activeTimes: "白天",
-    activeWeather: "雨天",
+    region: ["禾夏"],
+    habitat: ["河流"],
+    activeSeasons: ["春季", "夏季"],
+    activeTimes: ["白天"],
+    activeWeather: ["雨天"],
   }),
   item(2, {
     name: "常见鱼",
     quality: 0,
     category: "水生生物",
-    region: "全地区",
-    habitat: "河流",
-    activeSeasons: "全年",
-    activeTimes: "全天",
-    activeWeather: "任意天气",
+    region: ["全地区"],
+    habitat: ["河流"],
+    activeSeasons: ["全年"],
+    activeTimes: ["全天"],
+    activeWeather: ["任意天气"],
   }),
   item(3, {
     name: "雪虫",
     quality: 3,
     category: "陆地生物",
-    region: "禾夏H83区星屿特产",
-    habitat: "草地",
-    activeSeasons: "冬季，春季",
-    activeTimes: "夜晚",
-    activeWeather: "雪天",
+    region: ["禾夏H83区星屿特产"],
+    habitat: ["草地"],
+    activeSeasons: ["冬季", "春季"],
+    activeTimes: ["夜晚"],
+    activeWeather: ["雪天"],
   }),
   item(4),
   item(5, {
     name: "Alpha",
     quality: 2,
-    activeSeasons: "夏季",
-    activeTimes: "白天",
-    activeWeather: "晴天",
+    activeSeasons: ["夏季"],
+    activeTimes: ["白天"],
+    activeWeather: ["晴天"],
   }),
 ];
 const series: CreatureSeries[] = [
@@ -82,6 +82,27 @@ const series: CreatureSeries[] = [
   },
 ];
 const data = { items, series };
+
+it("生物的多个地区和栖息地分别出现在筛选项中并可命中", () => {
+  const creatures = {
+    items: [item(8, { region: ["东区", "西区"], habitat: ["河流", "湖泊"] })],
+    series: [],
+  };
+  const groups = filterGroups(creatures);
+  for (const [key, labels] of [
+    ["regions", ["东区", "西区"]],
+    ["habitats", ["河流", "湖泊"]],
+  ] as const) {
+    expect(
+      groups
+        .find((group) => group.key === key)
+        ?.options.map(({ value }) => value)
+        .sort(),
+    ).toEqual([...labels].sort());
+    for (const label of labels)
+      expect(queryCreatures(creatures, "items", { ...emptyQuery(), [key]: [label] }).total).toBe(1);
+  }
+});
 const ids = (rows: { id: number }[]) => rows.map((row) => row.id);
 const search = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
   queryCreatures(data, "items", { ...emptyQuery(), ...patch });

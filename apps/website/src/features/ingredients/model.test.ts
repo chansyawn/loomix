@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { categoryExpression, ingredientsFixture } from "./fixture";
+import { categoryExpression, ingredientsFixture, recipeFixture } from "./fixture";
 import {
   buildIngredientsData,
   ingredientConditionLabel,
@@ -8,6 +8,23 @@ import {
 } from "./model";
 
 describe("ingredient relationships", () => {
+  it("可浏览的无标签物品按指定槽反查，多个命中保留槽号", () => {
+    const { input } = ingredientsFixture();
+    input.dishes.items.push(
+      recipeFixture(110, [
+        { position: 2, kind: "item", itemId: 8 },
+        { position: 3, kind: "item", itemId: 9 },
+        { position: 4, kind: "item", itemId: 8 },
+      ]),
+    );
+    const data = buildIngredientsData(input);
+    expect(ingredientUsage(data, 8)).toMatchObject({
+      tags: [],
+      dishes: [{ dish: { id: 110 }, conditions: [{ position: 2 }, { position: 4 }] }],
+    });
+    expect(data.ingredientCandidatesByDishId.get(110)).toEqual([8]);
+    expect(ingredientUsage(data, 9)).toBeNull();
+  });
   it("indexes browsable ingredients with group assignments from the tag source", () => {
     const { data } = ingredientsFixture();
     expect([...data.itemsById.keys()]).toEqual([5, 6, 1, 2, 3, 4]);

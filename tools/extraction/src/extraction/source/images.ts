@@ -1,7 +1,7 @@
 import type { ImageRef } from "@loomix/schema/assets";
 import type { EvidenceSource } from "../evidence/domain-schema.ts";
 import type { IndexedAsset } from "../types.ts";
-import type { ImageOwner, ImageNeed, ImageObject } from "../images/model.ts";
+import type { ImageCandidate, ImageOwner, ImageNeed, ImageObject } from "../images/model.ts";
 import { objectIdentity, uniqueObjects } from "../images/model.ts";
 import type { IconMatch } from "../types.ts";
 import { createIconResolver } from "../images/resolve.ts";
@@ -57,7 +57,7 @@ export function imageCollector(index: IndexedAsset[], packages: ReadonlyMap<stri
   };
   const need = (
     owner: ImageOwner,
-    candidates: readonly LocatedImage[],
+    candidates: readonly (LocatedImage | Pick<ImageCandidate, "reference" | "object">)[],
     variant: ImageRef["variant"],
     sources: EvidenceSource[],
     reason: string,
@@ -81,7 +81,8 @@ export function imageCollector(index: IndexedAsset[], packages: ReadonlyMap<stri
         );
         if (rank < 0) throw new Error(`Candidate has no configured rank ${asset.reference}`);
         lastRank = rank;
-        return { object: locate(asset).key, reference: asset.reference, rank };
+        const object = "object" in asset ? asset.object : locate(asset).key;
+        return { object, reference: asset.reference, rank };
       }),
     });
     return id;

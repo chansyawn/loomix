@@ -20,5 +20,7 @@
   "menuColor": "default",
   "menuAccent": "subtle",
   "rsc": false,
-  "registries": {}
+  "registries": {
+    "@fullcalendar": "https://shadcn-registry.fullcalendar.io/{name}.json"
+  }
 }

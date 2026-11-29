@@ -9,6 +9,10 @@ export type FilterOption = {
   defaultExpanded?: boolean;
 };
 
+export function filterValues(values: string[] | null, missing: string): string[] {
+  return values?.length ? values : [missing];
+}
+
 export type FilterGroup<K extends string> = {
   key: K;
   label: string;

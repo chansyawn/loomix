@@ -28,6 +28,18 @@ export function targetReader(tagId: (name: string) => number | undefined) {
 
 type ReadTarget = ReturnType<typeof targetReader>;
 
+export function readEcologyCreature(id: number, raw: string | null): number | null {
+  if (raw === null || raw === "") return null;
+  const parts = raw.split(",");
+  assert.ok(
+    parts.length === 4 &&
+      parts.every((part) => /^(0|[1-9]\d*)$/.test(part) && Number.isSafeInteger(Number(part))) &&
+      Number(parts[0]) > 0,
+    `Invalid vignette ecology 288.12 (${id}): ${raw}`,
+  );
+  return Number(parts[0]);
+}
+
 function requirements(text: string, target: ReadTarget, display: boolean) {
   return text
     .replace(/;$/, "")
@@ -109,22 +121,14 @@ export function readPlacementRules(
   target: ReadTarget,
   text: (id: number) => Vignette["name"] | null,
 ): Vignette["placementRules"] {
-  assert.ok(
-    ids[0] === 1 && new Set(ids).size === ids.length,
-    "Invalid vignette placement rule list",
-  );
-  const objectIds = ids.filter((id) => id >= 2 && id <= 8);
+  assert.equal(new Set(ids).size, ids.length, "Invalid vignette placement rule list");
+  const objectIds = ids.filter((id) => id !== 1 && id !== 9 && id !== 10);
+  for (const id of objectIds)
+    assert.ok(id >= 2 && id <= 8, `Unknown vignette placement rule ${id}`);
   assert.equal(objectIds.length, objectRule ? 1 : 0, "Vignette object rule coverage");
-  return ids.map((ruleId) => {
+  return objectIds.map((ruleId) => {
     const result = { ruleId, text: text(ruleId) };
-    if (ruleId === 1) return { ...result, kind: "range" };
-    if (ruleId === 9) return { ...result, kind: "align-water" };
-    if (ruleId === 10) return { ...result, kind: "on-beach" };
     const [mode, ...objects] = (objectRule ?? "").split(",").map((part) => part.trim());
-    if ([2, 3, 6, 7, 8].includes(ruleId)) {
-      assert.ok(mode === "1" && objects.length >= 2, `Invalid adjacent rule: ${objectRule}`);
-      return { ...result, kind: "adjacent", targets: objects.map(target) };
-    }
     if (ruleId === 4 || ruleId === 5) {
       assert.ok(
         mode === "2" && objects.length === 2 && objects[1] === "水域",
@@ -132,6 +136,7 @@ export function readPlacementRules(
       );
       return { ...result, kind: "near-water", target: target(objects[0]) };
     }
-    throw new Error(`Unknown vignette placement rule ${ruleId}`);
+    assert.ok(mode === "1" && objects.length >= 2, `Invalid adjacent rule: ${objectRule}`);
+    return { ...result, kind: "adjacent", targets: objects.map(target) };
   });
 }

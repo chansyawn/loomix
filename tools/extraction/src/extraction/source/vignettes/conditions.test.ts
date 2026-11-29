@@ -1,5 +1,23 @@
 import { expect, test } from "vite-plus/test";
-import { readPlacementRules, readRequirements, targetReader } from "./conditions.ts";
+import {
+  readEcologyCreature,
+  readPlacementRules,
+  readRequirements,
+  targetReader,
+} from "./conditions.ts";
+
+test("生态配置完整对应一个生物，保留零参数", () => {
+  expect(readEcologyCreature(1002, "44103,2,0,16")).toBe(44103);
+  expect(readEcologyCreature(1002, null)).toBeNull();
+  for (const raw of [
+    "44103,2,,16",
+    "44103,2,0",
+    "44103,2,0,16;44104,1,0,1",
+    "0,2,0,16",
+    "44103,2,0,9007199254740992",
+  ])
+    expect(() => readEcologyCreature(1002, raw)).toThrow("288.12 (1002)");
+});
 
 const tagIds = new Map([
   ["座椅", 30008],
@@ -51,9 +69,13 @@ test("只允许已登记的露营地座椅差异", () => {
   expect(() => target("未知标签")).toThrow("Unknown vignette tag");
 });
 
-test("按显示次序保留规则，并保留重复相邻对象", () => {
-  expect(readPlacementRules([1, 3], "1,花株,花株", target, () => null)).toEqual([
-    { kind: "range", ruleId: 1, text: null },
+test("只读取物品规则的文案，并保留重复相邻对象", () => {
+  const readText = (id: number) => {
+    expect([3, 5]).toContain(id);
+    return null;
+  };
+  expect(readPlacementRules([1, 10], null, target, readText)).toEqual([]);
+  expect(readPlacementRules([1, 3], "1,花株,花株", target, readText)).toEqual([
     {
       kind: "adjacent",
       ruleId: 3,
@@ -61,9 +83,9 @@ test("按显示次序保留规则，并保留重复相邻对象", () => {
       text: null,
     },
   ]);
-  expect(readPlacementRules([1, 9, 5], "2,花株,水域", target, () => null).at(-1)).toMatchObject({
-    kind: "near-water",
-  });
+  expect(readPlacementRules([1, 9, 5], "2,花株,水域", target, readText)).toEqual([
+    { kind: "near-water", ruleId: 5, target: { allTagIds: [668592871] }, text: null },
+  ]);
   expect(() => readPlacementRules([1, 9, 5], "2,花株,草地", target, () => null)).toThrow(
     "near-water",
   );

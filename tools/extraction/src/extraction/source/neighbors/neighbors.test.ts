@@ -15,11 +15,12 @@ test("extracts the fixed allowlist independently of dedicated configurations", (
     database.neighbors.map((n) => [n.id, n.nameZh]),
     neighborAllowlist.map((n) => [n.id, n.name]),
   );
-  assert.equal(database.stars.length, 4);
+  assert.equal(database.stars.length, 3);
   assert.ok(database.stories.every((story) => story.npcId !== 1005));
   assert.deepEqual(
     audit.exclusions.filter((e) => e.kind === "npc").map((e) => [e.key, e.reason]),
     [
+      ["1005", "not_in_allowlist"],
       ["1012", "not_in_allowlist"],
       ["1014", "not_in_allowlist"],
       ["1016", "not_in_allowlist"],
@@ -49,7 +50,7 @@ test("groups all story rows by chapter, sorts paragraphs and preserves styled te
 test("decodes story layout flags and records their source fields", (context) => {
   const rows = fixtureRows();
   rows[668] = [
-    [1010, 1, { text: "布局" }, 1, { text: "左图" }, "UISprite/Left.png", null, 1],
+    [1010, 1, { text: "布局" }, 1, { text: "左图" }, "UISprite/Left.png", null, 1, 200002, 100, 2],
     [1010, 1, null, 2, { text: "右图" }, "UISprite/Right.png"],
     [1010, 1, null, 3, null, "UISprite/Portrait.png", 1],
     [1010, 1, null, 4, null, "UISprite/Square.png"],
@@ -62,7 +63,7 @@ test("decodes story layout flags and records their source fields", (context) => 
     database.stories[0]!.paragraphs.map((p) => p.layout),
     ["image-left", "image-right", "portrait-image", "image", "text"],
   );
-  for (const record of audit.records.filter((r) => r.collection === "stories")) {
+  for (const record of audit.records.filter((r) => r.collection === "stories" && !r.fieldPath)) {
     assert.equal(record.source.kind, "table");
     assert.deepEqual(record.source.fields, [0, 1, 2, 3, 4, 5, 6, 7]);
   }
@@ -71,7 +72,6 @@ test("decodes story layout flags and records their source fields", (context) => 
 for (const field of [6, 7]) {
   test(`rejects unsupported story layout flag in field ${field}`, (context) => {
     const rows = fixtureRows();
-    rows[668]![1]!.push(null, null);
     rows[668]![1]![field] = 2;
     const fixture = createFixture(rows);
     context.onTestFinished(fixture.cleanup);
@@ -85,6 +85,28 @@ test("rejects empty story paragraphs", (context) => {
   const fixture = createFixture(rows);
   context.onTestFinished(fixture.cleanup);
   assert.throws(() => extractNeighbors(fixture.input), /Empty story paragraph/);
+});
+
+test("故事奖励以唯一首段为准，并校验后段重复配置", ({ onTestFinished }) => {
+  for (const change of [
+    "missingReward",
+    "noFirst",
+    "duplicateFirst",
+    "conflictingQuantity",
+  ] as const) {
+    const rows = fixtureRows();
+    const paragraphs = rows[668]!;
+    if (change === "missingReward") paragraphs[1]![8] = null;
+    if (change === "noFirst") paragraphs.splice(1, 1);
+    if (change === "duplicateFirst") paragraphs.push([...paragraphs[1]!]);
+    if (change === "conflictingQuantity") paragraphs[0]!.push(null, null, null, 101);
+    const fixture = createFixture(rows);
+    onTestFinished(fixture.cleanup);
+    assert.throws(
+      () => extractNeighbors(fixture.input),
+      /Invalid neighbor ID|first story paragraph|Duplicate story paragraph|Conflicting story reward/,
+    );
+  }
 });
 
 test("extracts gift rules by namespace, normalizes category rows, and audits non-allowlisted neighbors", (context) => {
@@ -138,9 +160,9 @@ test("independent verification rejects a self-consistent missing neighbor, chang
   context.onTestFinished(fixture.cleanup);
   const database = extractNeighbors(fixture.input);
   const missing = structuredClone(database);
-  missing.neighbors = missing.neighbors.filter((n) => n.id !== 1005);
-  missing.stars = missing.stars.filter((s) => s.npcId !== 1005);
-  missing.giftPreferences = missing.giftPreferences.filter((p) => p.npcId !== 1005);
+  missing.neighbors = missing.neighbors.filter((n) => n.id !== 1011);
+  missing.stars = missing.stars.filter((s) => s.npcId !== 1011);
+  missing.giftPreferences = missing.giftPreferences.filter((p) => p.npcId !== 1011);
   parseNeighborDatabase(missing);
   assert.throws(() => verifyNeighbors(missing, fixture.input), /roster/);
   const renamed = structuredClone(database);

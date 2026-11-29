@@ -5,6 +5,8 @@ import type { ClientReadRecords } from "../extraction/model.ts";
 import type { ImageBinding, OriginalImage } from "../extraction/images/model.ts";
 import { admitted, readVignetteAdmissionRows } from "../extraction/source/vignettes/admissions.ts";
 import type { DiscoveryEvidence } from "../extraction/source/vignettes/inputs.ts";
+import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import { verifyFieldSources } from "./evidence.ts";
 
 export function verifyVignettes(
   tables: Tables,
@@ -13,6 +15,7 @@ export function verifyVignettes(
   observed: ClientReadRecords["vignettes"],
   bindings: readonly ImageBinding[],
   originals: readonly OriginalImage[],
+  fields: readonly FieldEvidence[],
 ): void {
   const admissions = readVignetteAdmissionRows(tables, discovery);
   const templates = new Map(data.templates.map((entry) => [entry.id, entry]));
@@ -36,6 +39,8 @@ export function verifyVignettes(
     assert.deepEqual(recorded.discoverySources, sources, `Vignette admission sources ${id}`);
     assert.equal(recorded.order, order, `Vignette source order ${id}`);
     assert.equal(recorded.discoveryKey, discoveryKey, `Vignette source discovery key ${id}`);
+    const ecology = tables.string(play, 12);
+    assert.equal(recorded.ecology, ecology, `Vignette raw ecology ${id}`);
     const template = templates.get(id);
     if (!template) continue;
     assert.deepEqual(
@@ -51,21 +56,42 @@ export function verifyVignettes(
     );
     assert.deepEqual(
       template.placementRules.map(({ ruleId }) => ruleId),
-      tables.vector(row, 8),
-      `Vignette rule sequence ${id}`,
+      tables.vector(row, 8)?.filter((ruleId) => ruleId >= 2 && ruleId <= 8),
+      `Vignette item rule sequence ${id}`,
     );
-    const creature = tables.string(play, 12)?.split(",")[0];
+    const configuration = ecology
+      ? /^([1-9]\d*),(0|[1-9]\d*),(0|[1-9]\d*),(0|[1-9]\d*)$/.exec(ecology)
+      : null;
+    if (ecology)
+      assert.ok(
+        configuration && configuration.slice(1).every((part) => Number.isSafeInteger(Number(part))),
+        `Invalid ecology 288.12 (${id}): ${ecology}`,
+      );
+    const creature = configuration ? Number(configuration[1]) : null;
     const neighbor = tables.uint(play, 14);
-    assert.deepEqual(
-      template.creatureItemIds,
-      creature ? [Number(creature)] : [],
-      `Vignette creature link ${id}`,
-    );
-    assert.deepEqual(
-      template.neighborIds,
-      neighbor === null ? [] : [neighbor],
-      `Vignette neighbor link ${id}`,
-    );
+    for (const [name, column, value] of [
+      ["creatureItemId", 12, creature],
+      ["neighborId", 14, neighbor],
+    ] as const) {
+      assert.equal(template[name], value, `Vignette ${name} ${id}`);
+      verifyFieldSources(
+        fields,
+        "vignettes.templates",
+        id,
+        name,
+        [
+          {
+            kind: "table",
+            file: "prepared/ed.obb",
+            table: 288,
+            rowOffset: play.rowOffset,
+            fields: [column],
+          },
+        ],
+        value === null ? "absent" : "confirmed",
+        value === null ? "not_configured" : null,
+      );
+    }
     assert.equal(
       imageBindings.get(`vignette:${id}:illustration`),
       template.illustration.assetId,

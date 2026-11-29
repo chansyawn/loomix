@@ -2,7 +2,8 @@ import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { expect, test } from "vite-plus/test";
 import { addFixtureRecords, imageIndexFixture, catalogFixture } from "../omnidex-fixture";
 import { toOmnidexView } from "../omnidex-view";
-import { queryPlants } from "./query";
+import { plantsDetail } from "./detail";
+import { filterGroups, queryPlants } from "./query";
 import { emptyQuery } from "./search";
 import {
   plantItemFixture,
@@ -12,32 +13,32 @@ import {
 } from "./fixture";
 
 test("按植株自身身份检索种子链内作物和链外花株", () => {
-  const { catalog, gameplayTags } = catalogFixture({
-    plants: plantsDataFixture({
-      items: [
-        plantItemFixture({ id: 1, name: "番茄", category: "作物" }),
-        plantItemFixture({ id: 2, name: "灿黄百合", category: "花" }),
-      ],
-      seeds: [plantSeedFixture({ plantIds: [1] })],
-      series: [],
-    }),
-  });
-  addFixtureRecords(
-    catalog,
-    gameplayTags,
-    { id: 1001, kind: "cropPlant", name: "番茄株", harvestItemId: 1, quality: 0 },
-    { id: 56000, kind: "flowerPlant", name: "灿黄百合株", harvestItemId: 2, quality: 3 },
+  const { catalog, gameplayTags } = catalogFixture(
+    {
+      plants: plantsDataFixture({
+        items: [
+          plantItemFixture({ id: 1, name: "番茄", category: "作物" }),
+          plantItemFixture({ id: 2, name: "灿黄百合", category: "花" }),
+        ],
+        seeds: [plantSeedFixture({ plantIds: [1] })],
+        series: [],
+      }),
+    },
+    [
+      { id: 1001, kind: "cropPlant", name: "番茄株", harvestItemId: 1, quality: 0 },
+      { id: 56000, kind: "flowerPlant", name: "灿黄百合株", harvestItemId: 2, quality: 3 },
+    ],
   );
   const { plants } = toOmnidexView(
     catalog,
     imageIndexFixture(catalog),
     createGameplayTagIndex(gameplayTags.tags),
   );
-  expect(plants.seeds[0].growth.stages).toMatchObject([{ id: 1001, plantId: 1, stockId: 1001 }]);
+  expect(plants.seeds[0].growth.stages).toMatchObject([{ id: 1001, plantId: 1, name: "番茄株" }]);
   expect(plants.items.map((item) => item.id)).toEqual([1, 2]);
-  expect(plants.harvestablePlants.map((stock) => [stock.id, stock.harvest.id])).toEqual([
-    [1001, 1],
-    [56000, 2],
+  expect(plants.stocks).toMatchObject([
+    { id: 1001, harvest: { id: 1 } },
+    { id: 56000, harvest: { id: 2 } },
   ]);
   const rows = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
     queryPlants(plants, "harvestablePlants", { ...emptyQuery(), ...patch }).rows.map(
@@ -51,6 +52,40 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
   expect(rows({ sort: "quality-asc" })).toEqual([1001, 56000]);
   expect(rows({ sort: "quality-desc" })).toEqual([56000, 1001]);
   expect(rows({ sort: "name-asc" })).toEqual([56000, 1001]);
+});
+
+test("植株分类可检索同名生长阶段，按物品编号区分并关联种子", () => {
+  const stages = [50161, 50162].map((id) => ({ id, name: "番茄苗", image: null, plantId: null }));
+  const growth = { kind: "staged" as const, stages };
+  const { catalog, gameplayTags } = catalogFixture({
+    plants: plantsDataFixture({
+      items: [],
+      series: [],
+      seeds: [plantSeedFixture({ id: 20, growth }), plantSeedFixture({ id: 21, growth })],
+    }),
+  });
+  const { plants } = toOmnidexView(
+    catalog,
+    imageIndexFixture(catalog),
+    createGameplayTagIndex(gameplayTags.tags),
+  );
+  expect(filterGroups(plants, "harvestablePlants")[0].options).toEqual([
+    { label: "生长阶段", value: "生长阶段" },
+  ]);
+  const query = { ...emptyQuery(), categories: ["生长阶段"], q: "fanqiemiao" };
+  expect(queryPlants(plants, "harvestablePlants", query).rows.map((row) => row.id)).toEqual([
+    50161, 50162,
+  ]);
+  expect(queryPlants(plants, "harvestablePlants", { ...query, categories: ["作物株"] }).total).toBe(
+    0,
+  );
+  const detail = plantsDetail(plants, "harvestablePlants", 50162);
+  expect(detail).toMatchObject({
+    kind: "growthStage",
+    record: { id: 50162, stockCategory: "生长阶段" },
+    seeds: [{ id: 20 }, { id: 21 }],
+  });
+  expect(detail.record).not.toHaveProperty("harvest");
 });
 
 test("植物视图保留种子和单品关联，共享食材使用物品自身身份", () => {
@@ -244,4 +279,8 @@ test("flower and tree stage mappings include formal intermediate shrubs without 
   expect(data.items[2].summary.seeds.map((seed) => seed.id)).toEqual([21]);
   expect(data.series[0].summary.growths).toHaveLength(2);
   expect(data.items[0].summary.growths[0].growth.stages.at(-1)?.id).toBe(11);
+  expect(plantsDetail(data, "items", 1)).toMatchObject({
+    seeds: [{ id: 20 }],
+  });
+  expect(data.stageSeedsById.get(11)).toMatchObject([{ id: 20 }]);
 });

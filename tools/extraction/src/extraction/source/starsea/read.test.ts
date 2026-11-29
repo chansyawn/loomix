@@ -63,6 +63,7 @@ test("区域关系可反查，未知候选与空候选独立，星屿物品引�
       bodyType: null,
       profile: { englishName: null, nickname: null, birthday: null },
       abilities: [],
+      upgrades: [],
       house: null,
     }));
     observations.catalog.items = [reference(20), reference(21)];

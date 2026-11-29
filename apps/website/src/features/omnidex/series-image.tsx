@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import type { CatalogEntrySummary } from "../omnidex-view.ts";
 import { RecordImage } from "./record-image";
 import { seriesPreview } from "./series-preview";
@@ -29,15 +30,22 @@ export function SeriesImage({
       />
     );
   return (
-    <div className="grid aspect-2/1 grid-cols-3 grid-rows-2 gap-1 overflow-hidden bg-muted p-2 [&_img]:p-2 [&>div]:aspect-auto [&>div]:min-h-0">
-      {Array.from({ length: 6 }, (_, index) => {
-        const item = preview[index];
-        return item ? (
-          <RecordImage key={item.id} image={item.image} name={item.name} eager={eager} />
-        ) : (
-          <div key={`empty-${index}`} />
-        );
-      })}
+    <div
+      className={cn(
+        "grid aspect-2/1 gap-1 bg-muted p-2",
+        preview.length <= 3 ? "auto-cols-fr grid-flow-col grid-rows-1" : "grid-cols-3 grid-rows-2",
+      )}
+    >
+      {preview.map((item) => (
+        <RecordImage
+          key={item.id}
+          image={item.image}
+          name={item.name}
+          inset="sm"
+          className="aspect-auto size-full min-h-0 min-w-0"
+          eager={eager}
+        />
+      ))}
     </div>
   );
 }
