@@ -138,12 +138,14 @@ function SectionRow({
   title,
   columns,
   label,
+  summary,
   hint,
   children,
 }: {
   title: string;
   columns: number;
   label?: string;
+  summary?: string | null;
   hint: string;
   children?: ReactNode;
 }) {
@@ -159,9 +161,8 @@ function SectionRow({
         >
           {label ? (
             <Fragment key={label}>
-              <span className="max-w-3/4 shrink-0 truncate font-semibold" title={label}>
-                {label}
-              </span>
+              <span className="text-sm font-semibold wrap-anywhere">{label}</span>
+              {summary && <span className="text-xs text-muted-foreground">{summary}</span>}
               {children}
             </Fragment>
           ) : (
@@ -181,6 +182,7 @@ function RecipeRows({ data, selection, onPick }: MatrixProps) {
         title="配方"
         columns={data.colors.length}
         label={preview?.label}
+        summary={preview?.summary}
         hint="花色搭配不分先后，点色块查看配方"
       >
         {preview?.swatches?.length === 0 && <span className="text-muted-foreground">暂无色卡</span>}
@@ -251,6 +253,7 @@ function FlowerRows({
           title="花材"
           columns={data.colors.length}
           label={preview?.label}
+          summary={preview?.summary}
           hint={tags?.size === 0 ? "当前条件下没有可用花材" : hint}
         >
           {preview?.flowers.map((flower) => (

@@ -195,20 +195,28 @@ test("资源加入首种黑色匹配花材后，色轴自动显示黑色", () =>
 
 test("目标发色分开统计可用配法与色调，保留客户端色卡顺序", () => {
   expect(recipePreview(topic, target(1))).toEqual({
-    label: "紫色系 · 2 种配法 · 2 个色调",
+    label: "紫色系",
+    summary: "2 种配法 · 2 个色调",
     swatches: [
       { id: 2, color: "#7B659F" },
       { id: 1, color: "#010203" },
     ],
   });
-  expect(recipePreview(topic, target(2))?.label).toBe("黑色系 · 2 种配法 · 1 个色调");
-  expect(recipePreview(topic, target(3))?.label).toBe("绿色系 · 1 种配法 · 1 个色调");
+  expect(recipePreview(topic, target(2))).toMatchObject({
+    label: "黑色系",
+    summary: "2 种配法 · 1 个色调",
+  });
+  expect(recipePreview(topic, target(3))).toMatchObject({
+    label: "绿色系",
+    summary: "1 种配法 · 1 个色调",
+  });
 });
 
 test("配方预览显示单花或双花公式，缺花材的配方保留标识", () => {
   const yellow = topic.singleByColor.get("黄色")!;
   expect(recipePreview(topic, pick(allColors, choose(yellow)))).toEqual({
     label: "单花黄 → 紫色系",
+    summary: null,
     swatches: yellow.group?.swatches,
   });
   expect(recipePreview(topic, pick(allColors, choose(at("黄色", "紫色"))))?.label).toBe(
@@ -222,14 +230,16 @@ test("配方预览显示单花或双花公式，缺花材的配方保留标识",
 
 test("系列按匹配色去重计数，点花材格只关联可用的配方", () => {
   expect(flowerPreview(topic, lilyCell)).toEqual({
-    label: "百合 · 紫色匹配 · 2 种",
+    label: "百合 · 紫色匹配",
+    summary: "2 种",
     flowers: [
       { id: 1, name: "黑绒百合", quality: 2, image: iconFile, browsable: true },
       { id: 2, name: "紫霞百合", quality: 0, image: null, browsable: true },
     ],
   });
   expect(flowerPreview(topic, { kind: "cell", familyId: null, tag: "绿色" })).toEqual({
-    label: "未分系列 · 绿色匹配 · 1 种",
+    label: "未分系列 · 绿色匹配",
+    summary: "1 种",
     flowers: [{ id: 4, name: "绿花", quality: 2, image: null, browsable: true }],
   });
   expect(topic.qualities).toEqual([0, 2]);
@@ -258,7 +268,10 @@ test("目标筛选下可同时查看公式与花名，取消配方回到该发�
 
 test("从花材反查时可以保留花名，两侧镜像配方只有点击格直接选中", () => {
   const fromFlower = pick(allColors, lilyCell);
-  expect(recipePreview(topic, fromFlower)?.label).toBe("紫色匹配 · 3 种配法");
+  expect(recipePreview(topic, fromFlower)).toMatchObject({
+    label: "紫色匹配",
+    summary: "3 种配法",
+  });
   expect(pick(fromFlower, choose(at("黄色", "黄色")))).toBe(fromFlower);
   const pair = at("黄色", "紫色");
   const chosen = pick(fromFlower, choose(pair));
@@ -309,14 +322,20 @@ test("品阶与目标发色取交集，花名、数量和可用配方按同一�
     ]),
   );
   expect(allowedFlowerTags(topic, rare)).toEqual(new Set(["绿色", "紫色"]));
-  expect(recipePreview(topic, rare)?.label).toBe("黑色系 · 1 种配法 · 1 个色调");
+  expect(recipePreview(topic, rare)).toMatchObject({
+    label: "黑色系",
+    summary: "1 种配法 · 1 个色调",
+  });
   expect(canPickRecipe(at("黄色", "紫色"), rare)).toBe(false);
   expect(canPickRecipe(at("紫色", "绿色"), rare)).toBe(true);
 
   const common = pick(pick(rare, lilyCell), { kind: "quality", quality: 0 });
   expect(common.flower).toBeNull();
   expect(allowedFlowerTags(topic, common)).toEqual(new Set());
-  expect(recipePreview(topic, common)?.label).toBe("黑色系 · 0 种配法 · 1 个色调");
+  expect(recipePreview(topic, common)).toMatchObject({
+    label: "黑色系",
+    summary: "0 种配法 · 1 个色调",
+  });
   expect(pick(common, lilyCell)).toBe(common);
   const allTargets = pick(common, { kind: "target", groupId: null });
   expect(allTargets.quality).toBe(0);

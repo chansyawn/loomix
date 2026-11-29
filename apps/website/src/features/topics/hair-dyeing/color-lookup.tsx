@@ -6,7 +6,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import { LookupFilters, QualityFilter, TargetFilter } from "./filters";
 import type { DyeingTopic } from "./model";
 import { allColors, canPickRecipe, recipeName } from "./query";
-import { CandidateShades, RecipeMaterials } from "./recipe-materials";
+import { CandidateShades, RecipeMaterials, ResultCount } from "./recipe-materials";
 
 export function ColorLookup({ data }: { data: DyeingTopic }) {
   const [targetId, setTargetId] = useState<number | null>(data.targets[0]?.id ?? null);
@@ -39,9 +39,8 @@ export function ColorLookup({ data }: { data: DyeingTopic }) {
       {selected ? (
         <>
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <h3 className="font-semibold">
-              可用配方{" "}
-              <small className="font-normal text-muted-foreground">{recipes.length} 种</small>
+            <h3 className="text-sm font-semibold">
+              可用配方 <ResultCount count={recipes.length} />
             </h3>
             <ToggleGroup
               aria-label="可用配方"
@@ -66,7 +65,7 @@ export function ColorLookup({ data }: { data: DyeingTopic }) {
       ) : (
         <Empty>
           <EmptyDescription>当前品阶没有可用配方</EmptyDescription>
-          <Button variant="outline" size="sm" onClick={() => setQuality(null)}>
+          <Button variant="outline" className="h-7" onClick={() => setQuality(null)}>
             查看全部品阶
           </Button>
         </Empty>

@@ -24,8 +24,8 @@ function FilterRow({
 }) {
   const selected = value?.toString() ?? "all";
   return (
-    <div className="flex items-start gap-2 text-xs">
-      <span className="flex-none leading-8 font-semibold">{label}</span>
+    <div className="flex items-start gap-2 text-sm">
+      <span className="flex-none leading-8 font-medium">{label}</span>
       <ToggleGroup
         aria-label={label}
         className="min-w-0 flex-wrap"

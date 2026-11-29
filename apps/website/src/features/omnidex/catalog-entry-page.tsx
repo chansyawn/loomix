@@ -114,8 +114,12 @@ export function CatalogEntryPage({
       <RelationLoadError label="花朵染发用途" retry={flowerDyeing.retry} />
     ) : flowerDyeing?.status === "ready" && flowerDyeing.value ? (
       <>
-        <p className="mb-3 text-sm text-muted-foreground">染发匹配色 · {flowerDyeing.value.tag}</p>
-        <FlowerDyeingResults flowerName={record.name} results={flowerDyeing.value.results} />
+        <p className="mb-3 text-xs text-muted-foreground">染发匹配色 · {flowerDyeing.value.tag}</p>
+        <FlowerDyeingResults
+          heading="h3"
+          flowerName={record.name}
+          results={flowerDyeing.value.results}
+        />
       </>
     ) : null;
   if (dyeingContent)

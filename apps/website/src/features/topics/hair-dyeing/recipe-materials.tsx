@@ -32,13 +32,24 @@ export function FlowerList({ children }: { children: ReactNode }) {
   );
 }
 
-export function MaterialGroup({ tag, flowers }: { tag: string; flowers: DyeFlower[] }) {
+export function ResultCount({ count }: { count: number }) {
+  return <small className="text-xs font-normal text-muted-foreground">{count} 种</small>;
+}
+
+export function MaterialGroup({
+  tag,
+  flowers,
+  heading: Heading = "h4",
+}: {
+  tag: string;
+  flowers: DyeFlower[];
+  heading?: "h4" | "h5";
+}) {
   return (
     <div className="min-w-0 only:col-span-full">
-      <h4 className="mb-2 border-b pb-2 font-semibold">
-        {tag}匹配{" "}
-        <small className="text-xs font-normal text-muted-foreground">{flowers.length} 种</small>
-      </h4>
+      <Heading className="mb-2 border-b pb-2 text-sm font-semibold">
+        {tag}匹配 <ResultCount count={flowers.length} />
+      </Heading>
       <FlowerList>
         {flowers.map((flower) => (
           <li key={flower.id}>

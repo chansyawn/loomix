@@ -8,7 +8,7 @@ import { FlowerDyeingResults } from "./flower-dyeing-results";
 import { FlowerRelation } from "./flower-relation";
 import type { DyeFlower, DyeingTopic } from "./model";
 import { flowerChoices, flowerDyeingResults } from "./query";
-import { FlowerList } from "./recipe-materials";
+import { FlowerList, ResultCount } from "./recipe-materials";
 
 type FlowerSelection = { tag: string; flower: DyeFlower };
 
@@ -52,22 +52,22 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
             <div aria-live="polite" className="flex min-w-0 items-center">
               <FlowerRelation flower={selected.flower} />
             </div>
-            <span className="text-sm text-muted-foreground">染发匹配色 · {selected.tag}</span>
-            <Button variant="outline" size="sm" onClick={() => setSelected(null)}>
+            <span className="text-xs text-muted-foreground">染发匹配色 · {selected.tag}</span>
+            <Button variant="outline" className="h-7" onClick={() => setSelected(null)}>
               更换花材
             </Button>
           </div>
           <FlowerDyeingResults
             key={selected.flower.id}
+            heading="h2"
             flowerName={selected.flower.name}
             results={flowerDyeingResults(data, selected.tag, selected.flower, quality)}
           />
         </>
       ) : candidates.length ? (
         <section aria-label="选择花材">
-          <h2 className="mb-2 font-semibold">
-            选择花材{" "}
-            <small className="font-normal text-muted-foreground">{candidates.length} 种</small>
+          <h2 className="mb-2 text-xl font-semibold">
+            选择花材 <ResultCount count={candidates.length} />
           </h2>
           <FlowerList>
             {candidates.map((candidate) => (

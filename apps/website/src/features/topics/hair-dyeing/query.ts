@@ -163,24 +163,27 @@ export function recipePreview(data: DyeingTopic, selection: MatrixSelection) {
   if (recipe?.group) {
     return {
       label: `${recipeName(recipe)} → ${recipe.group.name}${recipe.count ? "" : "（缺花材）"}`,
+      summary: null,
       swatches: recipe.group.swatches,
     };
   }
   const target = data.targets.find((entry) => entry.id === selection.targetId);
   const count = data.availableRecipes.filter((entry) => canPickRecipe(entry, selection)).length;
   if (selection.flower) {
-    const match = `${selection.flower.tag}匹配 · ${count} 种配法`;
+    const match = `${selection.flower.tag}匹配`;
     return {
       label: target ? `${target.name} · ${match}` : match,
+      summary: `${count} 种配法`,
       swatches: target?.swatches ?? null,
     };
   }
   if (!target)
     return selection.quality === null
       ? null
-      : { label: `当前品阶 · ${count} 种配法`, swatches: null };
+      : { label: "当前品阶", summary: `${count} 种配法`, swatches: null };
   return {
-    label: `${target.name} · ${count} 种配法 · ${target.swatches.length} 个色调`,
+    label: target.name,
+    summary: `${count} 种配法 · ${target.swatches.length} 个色调`,
     swatches: target.swatches,
   };
 }
@@ -198,6 +201,6 @@ export function flowerPreview(
   const family = data.families.find((entry) => entry.id === flower.familyId);
   const flowers = flowersForQuality(family?.flowersByColor.get(flower.tag) ?? [], quality);
   return family && flowers?.length
-    ? { label: `${family.name} · ${flower.tag}匹配 · ${flowers.length} 种`, flowers }
+    ? { label: `${family.name} · ${flower.tag}匹配`, summary: `${flowers.length} 种`, flowers }
     : null;
 }
