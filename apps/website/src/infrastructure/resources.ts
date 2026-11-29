@@ -13,14 +13,14 @@ export function resourceUrl(path: string): string {
   return `${resourceBase}${path}`;
 }
 
+export async function loadResourceManifest(request: typeof fetch = fetch) {
+  const response = await request(resourceUrl(WEBSITE_RESOURCE_MANIFEST_FILE));
+  if (!response.ok) throw new Error(`Unable to load website resource manifest: ${response.status}`);
+  return WebsiteResourceManifestSchema.parse(await response.json());
+}
+
 export function createResourceReader(request: typeof fetch = fetch) {
-  const pendingManifest = request(resourceUrl(WEBSITE_RESOURCE_MANIFEST_FILE)).then(
-    async (response) => {
-      if (!response.ok)
-        throw new Error(`Unable to load website resource manifest: ${response.status}`);
-      return WebsiteResourceManifestSchema.parse(await response.json());
-    },
-  );
+  const pendingManifest = loadResourceManifest(request);
   // 文档通过清单中的哈希绑定到同一套网站资源，无需逐个核对上下文。
   return async function loadResourceDocument<T>(
     kind: WebsiteResourceDocumentType,
