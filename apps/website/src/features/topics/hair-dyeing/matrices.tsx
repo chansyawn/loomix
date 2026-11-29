@@ -55,6 +55,20 @@ export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
   );
 }
 
+function FilteredMark({ label }: { label: string }) {
+  const description = `${label}，已过滤`;
+  return (
+    <span
+      className={styles["filtered-mark"]}
+      role="img"
+      aria-label={description}
+      title={description}
+    >
+      —
+    </span>
+  );
+}
+
 function RecipeCell({
   recipe,
   rowTag,
@@ -72,6 +86,7 @@ function RecipeCell({
   const filtering =
     selection.targetId !== null || selection.quality !== null || selection.flower !== null;
   const label = `${input}，${recipe.group?.name ?? "无规则"}${missing ? "，缺花材" : ""}`;
+  if (filtering && !enabled && recipe.group && !missing) return <FilteredMark label={label} />;
   return (
     <Toggle
       className={styles["dye-swatch"]}
@@ -154,6 +169,7 @@ function RecipeRows({ data, selection, onPick }: MatrixProps) {
             <SwatchFace shape="color" color={swatch.color} className="block size-6" />
           </span>
         ))}
+        <span className="text-muted-foreground">— 表示已过滤</span>
       </SectionRow>
       {data.matrix.map((row, index) => (
         <tr key={data.colors[index]}>
@@ -229,16 +245,18 @@ function FlowerRows({
               const cell = { kind: "cell", familyId: family.id, tag } as const;
               const linked = tags?.has(tag);
               const matches = flowersForQuality(flowers, selection.quality);
-              const empty = matches.length === 0;
-              if (empty)
+              const cellName = `${family.name} × ${tag}`;
+              if (!matches.length || linked === false)
                 return (
-                  <td key={tag} aria-label="无符合品阶的花材">
-                    ·
+                  <td key={tag}>
+                    <FilteredMark
+                      label={matches.length ? cellName : `${cellName}，无符合品阶的花材`}
+                    />
                   </td>
                 );
               const selected =
                 selection.flower?.familyId === family.id && selection.flower.tag === tag;
-              const label = `${family.name} × ${tag}，${matches.map((flower) => flower.name).join("、")}，筛选配方`;
+              const label = `${cellName}，${matches.map((flower) => flower.name).join("、")}，筛选配方`;
               return (
                 <td key={tag}>
                   <Toggle
@@ -246,7 +264,6 @@ function FlowerRows({
                     data-hit={linked || undefined}
                     aria-label={label}
                     pressed={selected}
-                    disabled={linked === false}
                     onPressedChange={() => onPick(cell)}
                   >
                     {matches.map((flower) => (

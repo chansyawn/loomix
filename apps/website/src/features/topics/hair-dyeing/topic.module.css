@@ -7,6 +7,7 @@
 }
 .dye-grid {
   --row-label-width: 5rem;
+  --matrix-cell-height: 2.25rem;
   --cell-padding: 1px;
   width: 100%;
   table-layout: fixed;
@@ -135,10 +136,10 @@
   min-width: 0;
 }
 .flower-rows {
-  --flower-cell-height: 2rem;
+  --matrix-cell-height: 2rem;
 }
 .flower-rows th[scope="row"] {
-  height: calc(var(--flower-cell-height) + 2 * var(--cell-padding));
+  height: calc(var(--matrix-cell-height) + 2 * var(--cell-padding));
 }
 .flower-rows .shade-strip {
   display: contents;
@@ -153,10 +154,16 @@
   display: flex;
   width: 100%;
   min-width: 0;
+  min-height: var(--matrix-cell-height);
   height: auto;
 }
+.filtered-mark {
+  display: grid;
+  min-height: var(--matrix-cell-height);
+  place-items: center;
+  color: var(--muted-foreground);
+}
 .dye-swatch {
-  min-height: 2.25rem;
   padding: 3px;
 }
 .swatch-chip {
@@ -201,7 +208,6 @@
   position: relative;
   flex-wrap: wrap;
   gap: 2px;
-  min-height: var(--flower-cell-height);
   padding: 2px 0;
 }
 .dye-cell > .matrix-check {
