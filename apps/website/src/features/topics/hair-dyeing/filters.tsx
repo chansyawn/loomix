@@ -30,7 +30,9 @@ function FilterRow({
         aria-label={label}
         className="min-w-0 flex-wrap"
         value={[selected]}
-        onValueChange={([next = selected]) => onChange(next === "all" ? null : Number(next))}
+        onValueChange={([next]) => {
+          if (next !== undefined) onChange(next === "all" ? null : Number(next));
+        }}
       >
         {allowAll && <ToggleGroupItem value="all">全部</ToggleGroupItem>}
         {children}

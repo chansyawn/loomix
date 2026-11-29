@@ -1,8 +1,9 @@
 import { cn } from "cn";
 import { CheckIcon } from "lucide-react";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
-import { QualityBar } from "@/features/omnidex/quality";
+import { QualityBar, qualityNames } from "@/features/omnidex/quality";
+import { RecordImage } from "@/features/omnidex/record-image";
 import { Table } from "@/ui/components/table";
 import { Toggle } from "@/ui/components/toggle";
 import { FlowerRelation } from "./flower-relation";
@@ -12,7 +13,6 @@ import {
   canPickRecipe,
   flowerPreview,
   flowersForQuality,
-  isPickedRecipe,
   recipePreview,
   shortColorName,
   type MatrixPick,
@@ -87,17 +87,15 @@ function FilteredMark({ label }: { label: string }) {
 
 function RecipeCell({
   recipe,
-  rowTag,
   selection,
   onPick,
 }: Pick<MatrixProps, "selection" | "onPick"> & {
   recipe: DyeRecipe;
-  rowTag: string;
 }) {
   const single = recipe.kind === "single";
   const input = single ? `单花 ${recipe.tag}` : `双花 ${recipe.first}＋${recipe.second}`;
   const missing = Boolean(recipe.group && !recipe.count);
-  const selected = isPickedRecipe(selection.choice, recipe, rowTag);
+  const selected = selection.choice === recipe;
   const enabled = canPickRecipe(recipe, selection);
   const filtering =
     selection.targetId !== null || selection.quality !== null || selection.flower !== null;
@@ -111,7 +109,7 @@ function RecipeCell({
       aria-label={enabled && filtering ? `${label}，符合当前筛选` : label}
       pressed={selected}
       disabled={!enabled}
-      onPressedChange={() => onPick({ kind: "recipe", recipe, rowTag })}
+      onPressedChange={() => onPick({ kind: "recipe", recipe })}
     >
       <span className="relative size-6 motion-safe:transition-transform motion-safe:group-active/toggle:scale-95">
         <SwatchFace
@@ -160,11 +158,11 @@ function SectionRow({
           role="status"
         >
           {label ? (
-            <Fragment key={label}>
+            <>
               <span className="text-sm font-semibold wrap-anywhere">{label}</span>
               {summary && <span className="text-xs text-muted-foreground">{summary}</span>}
               {children}
-            </Fragment>
+            </>
           ) : (
             <span className="truncate text-muted-foreground">{hint}</span>
           )}
@@ -204,25 +202,13 @@ function RecipeRows({ data, selection, onPick }: MatrixProps) {
           <th scope="row" className={rowHeadingClass}>
             {shortColorName(data.colors[index])}
           </th>
-          {row.slice(0, index + 1).map((pair, column) => {
+          {row.map((pair, column) => {
             const single = index === column ? data.singleByColor.get(pair.first) : null;
             return (
               <td key={data.colors[column]}>
-                {single && (
-                  <RecipeCell
-                    recipe={single}
-                    rowTag={data.colors[index]}
-                    selection={selection}
-                    onPick={onPick}
-                  />
-                )}
+                {single && <RecipeCell recipe={single} selection={selection} onPick={onPick} />}
                 {(!single || pair.group) && (
-                  <RecipeCell
-                    recipe={pair}
-                    rowTag={data.colors[index]}
-                    selection={selection}
-                    onPick={onPick}
-                  />
+                  <RecipeCell recipe={pair} selection={selection} onPick={onPick} />
                 )}
               </td>
             );
@@ -288,23 +274,31 @@ function FlowerRows({
                 );
               const selected =
                 selection.flower?.familyId === family.id && selection.flower.tag === tag;
-              const label = `${cellName}，${matches.map((flower) => flower.name).join("、")}，筛选配方`;
+              const flowerNames = matches.map(
+                (flower) =>
+                  `${flower.name}（${flower.quality === null ? "品阶未提供" : qualityNames[flower.quality]}）`,
+              );
+              const label = `${cellName}，${flowerNames.join("、")}，筛选配方`;
               return (
                 <td key={tag}>
                   <Toggle
                     size="icon"
                     className="relative flex h-auto min-h-8 w-full"
                     aria-label={label}
+                    title={label}
                     pressed={selected}
                     onPressedChange={() => onPick(cell)}
                   >
                     <span className="flex flex-wrap items-center justify-center gap-0.5 py-0.5">
                       {matches.map((flower) => (
                         <span key={flower.id} className="relative isolate inline-flex">
-                          <FlowerRelation
-                            flower={flower}
-                            variant="thumbnail"
-                            linkToDetail={false}
+                          <RecordImage
+                            image={flower.image}
+                            name=""
+                            fallback="icon"
+                            inset="none"
+                            background="none"
+                            className="size-6 rounded-md"
                           />
                           <QualityBar quality={flower.quality} className="h-0.5" />
                         </span>

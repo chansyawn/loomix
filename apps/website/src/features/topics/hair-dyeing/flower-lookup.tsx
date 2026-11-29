@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createNameMatcher } from "@/infrastructure/name-search";
 import { Button } from "@/ui/components/button";
 import { Empty, EmptyDescription } from "@/ui/components/empty";
@@ -6,23 +6,25 @@ import { SearchInput } from "@/ui/components/search-input";
 import { LookupFilters, QualityFilter } from "./filters";
 import { FlowerDyeingResults } from "./flower-dyeing-results";
 import { FlowerRelation } from "./flower-relation";
-import type { DyeFlower, DyeingTopic } from "./model";
-import { flowerChoices, flowerDyeingResults } from "./query";
+import type { DyeingTopic } from "./model";
+import { flowerDyeingResults } from "./query";
 import { FlowerList, ResultCount } from "./recipe-materials";
-
-type FlowerSelection = { tag: string; flower: DyeFlower };
 
 export function FlowerLookup({ data }: { data: DyeingTopic }) {
   const [keyword, setKeyword] = useState("");
   const [quality, setQuality] = useState<number | null>(null);
-  const [selected, setSelected] = useState<FlowerSelection | null>(null);
+  const [selectedId, setSelected] = useState<number | null>(null);
+  const returnFocusTo = useRef<number | null>(null);
+  const selected = selectedId === null ? undefined : data.flowersById.get(selectedId);
   const matches = createNameMatcher(keyword);
   const candidates = selected
     ? []
     : data.colors.flatMap((tag) =>
-        flowerChoices(data, tag, quality)
-          .filter((flower) => matches(flower.name))
-          .map((flower) => ({ flower, tag })),
+        data.flowersByColor
+          .get(tag)!
+          .filter(
+            (flower) => (quality === null || flower.quality === quality) && matches(flower.name),
+          ),
       );
   return (
     <>
@@ -42,7 +44,7 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
           value={quality}
           onChange={(value) => {
             setQuality(value);
-            if (value !== null && selected?.flower.quality !== value) setSelected(null);
+            if (value !== null && selected?.quality !== value) setSelected(null);
           }}
         />
       </LookupFilters>
@@ -50,18 +52,27 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
         <>
           <div className="my-4 flex flex-wrap items-center gap-3">
             <div aria-live="polite" className="flex min-w-0 items-center">
-              <FlowerRelation flower={selected.flower} />
+              <FlowerRelation flower={selected} />
             </div>
             <span className="text-xs text-muted-foreground">染发匹配色 · {selected.tag}</span>
-            <Button variant="outline" className="h-7" onClick={() => setSelected(null)}>
+            <Button
+              variant="outline"
+              className="h-7"
+              autoFocus
+              aria-label={`更换花材，当前为${selected.name}`}
+              onClick={() => {
+                returnFocusTo.current = selected.id;
+                setSelected(null);
+              }}
+            >
               更换花材
             </Button>
           </div>
           <FlowerDyeingResults
-            key={selected.flower.id}
+            key={selected.id}
             heading="h2"
-            flowerName={selected.flower.name}
-            results={flowerDyeingResults(data, selected.tag, selected.flower, quality)}
+            flowerName={selected.name}
+            results={flowerDyeingResults(data, selected, quality)}
           />
         </>
       ) : candidates.length ? (
@@ -71,13 +82,19 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
           </h2>
           <FlowerList>
             {candidates.map((candidate) => (
-              <li key={candidate.flower.id} className="min-w-0">
+              <li key={candidate.id} className="min-w-0">
                 <Button
                   variant="ghost"
                   className="h-auto w-full justify-start"
-                  onClick={() => setSelected(candidate)}
+                  ref={(button) => {
+                    if (button && returnFocusTo.current === candidate.id) {
+                      returnFocusTo.current = null;
+                      button.focus();
+                    }
+                  }}
+                  onClick={() => setSelected(candidate.id)}
                 >
-                  <FlowerRelation flower={candidate.flower} linkToDetail={false} />
+                  <FlowerRelation flower={candidate} linkToDetail={false} />
                 </Button>
               </li>
             ))}

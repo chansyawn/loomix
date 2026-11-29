@@ -5,11 +5,9 @@ import type { DyeFlower } from "./model";
 
 export function FlowerRelation({
   flower,
-  variant = "inline",
   linkToDetail = true,
 }: {
   flower: DyeFlower;
-  variant?: "inline" | "thumbnail";
   linkToDetail?: boolean;
 }) {
   return (
@@ -19,7 +17,7 @@ export function FlowerRelation({
       note={flower.quality === null ? "品阶未提供" : qualityNames[flower.quality]}
       labelClassName="font-normal"
       destination={linkToDetail ? relatedItemLocation(flower) : undefined}
-      variant={variant}
+      variant="inline"
     />
   );
 }

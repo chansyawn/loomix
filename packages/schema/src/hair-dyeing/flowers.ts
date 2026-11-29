@@ -44,7 +44,3 @@ export function createFlowerDyeingIndex(data: FlowerData) {
   }
   return { match, ruleForColors, colorForFlower: (id: number) => tags.get(id) ?? null };
 }
-
-export function createFlowerDyeingMatcher(data: FlowerData) {
-  return createFlowerDyeingIndex(data).match;
-}

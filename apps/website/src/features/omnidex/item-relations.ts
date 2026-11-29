@@ -8,7 +8,7 @@ import { creatureVignettes } from "../vignettes/view";
 import type { CatalogEntryRow, OmnidexCatalog } from "./catalog";
 import { vignetteGameplayUses } from "./gameplay-uses-model";
 import { readHairDyeingData } from "../clothing/hair-dyeing";
-import { buildDyeingTopic } from "../topics/hair-dyeing/model";
+import { buildFlowerDyeing } from "../topics/hair-dyeing/model";
 import { flowerDyeingUses } from "../topics/hair-dyeing/query";
 
 export function itemRelationReaders(
@@ -21,7 +21,10 @@ export function itemRelationReaders(
       item.kind === "plant" && item.category === "花"
         ? async () => {
             const rules = await readHairDyeingData(read);
-            return flowerDyeingUses(buildDyeingTopic(rules, data.catalog, data.image), item.id);
+            return flowerDyeingUses(
+              buildFlowerDyeing(rules, data.view.ingredientItemsById),
+              item.id,
+            );
           }
         : undefined,
     gifts: async () =>

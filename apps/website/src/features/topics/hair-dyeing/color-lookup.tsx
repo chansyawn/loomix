@@ -5,7 +5,7 @@ import { Empty, EmptyDescription } from "@/ui/components/empty";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import { LookupFilters, QualityFilter, TargetFilter } from "./filters";
 import type { DyeingTopic } from "./model";
-import { allColors, canPickRecipe, recipeName } from "./query";
+import { matchesQuality, recipeName } from "./query";
 import { CandidateShades, RecipeMaterials, ResultCount } from "./recipe-materials";
 
 export function ColorLookup({ data }: { data: DyeingTopic }) {
@@ -13,8 +13,8 @@ export function ColorLookup({ data }: { data: DyeingTopic }) {
   const [quality, setQuality] = useState<number | null>(null);
   const [choice, setChoice] = useState<string>();
   const target = data.targets.find((group) => group.id === targetId);
-  const recipes = data.availableRecipes.filter((recipe) =>
-    canPickRecipe(recipe, { ...allColors, targetId, quality }),
+  const recipes = data.availableRecipes.filter(
+    (recipe) => recipe.group?.id === targetId && matchesQuality(recipe, quality),
   );
   const selected = recipes.find((recipe) => recipeName(recipe) === choice) ?? recipes[0];
   if (!target)

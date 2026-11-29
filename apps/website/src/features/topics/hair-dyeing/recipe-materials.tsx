@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
 import { FlowerRelation } from "./flower-relation";
 import type { DyeFlower, DyeGroup, DyeingTopic, DyeRecipe } from "./model";
-import { flowerChoices } from "./query";
+import { flowersForQuality } from "./query";
 
 export function CandidateShades({ group }: { group: DyeGroup }) {
   return (
@@ -86,7 +86,11 @@ export function RecipeMaterials({
   return (
     <MaterialPanel label="可用花材">
       {tags.map((tag) => (
-        <MaterialGroup key={tag} tag={tag} flowers={flowerChoices(data, tag, quality)} />
+        <MaterialGroup
+          key={tag}
+          tag={tag}
+          flowers={flowersForQuality(data.flowersByColor.get(tag) ?? [], quality)}
+        />
       ))}
     </MaterialPanel>
   );

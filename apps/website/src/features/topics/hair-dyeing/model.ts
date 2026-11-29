@@ -35,8 +35,10 @@ export interface DyeFlower {
   name: string;
   image: string | null;
   quality: number | null;
-  browsable: boolean;
+  browsable?: boolean;
 }
+
+export type MatchedFlower = DyeFlower & { tag: string };
 
 interface FlowerFamily {
   id: number | null;
@@ -46,17 +48,23 @@ interface FlowerFamily {
 
 const colorOrder = ["白色", "黄色", "橙色", "粉色", "红色", "紫色", "蓝色", "青色", "绿色", "黑色"];
 
+function groupFlowers(flowers: Iterable<MatchedFlower>) {
+  const groups = new Map<string, MatchedFlower[]>();
+  for (const flower of flowers) {
+    const matches = groups.get(flower.tag);
+    if (matches) matches.push(flower);
+    else groups.set(flower.tag, [flower]);
+  }
+  return groups;
+}
+
 function combinationCount(counts: Map<string, number>, first: string, second?: string) {
   const total = counts.get(first) ?? 0;
   if (second === undefined) return total;
   return first === second ? (total * (total - 1)) / 2 : total * (counts.get(second) ?? 0);
 }
 
-export function buildDyeingTopic(
-  data: HairDyeing,
-  catalog: Pick<Catalog, "collections" | "items">,
-  resolveImage: ReturnType<typeof createImageResolver>,
-) {
+export function buildFlowerDyeing(data: HairDyeing, items: ReadonlyMap<number, DyeFlower>) {
   const index = createFlowerDyeingIndex(data);
   const swatches = new Map(
     data.colorBlocks.map((block) => [
@@ -75,8 +83,39 @@ export function buildDyeingTopic(
       },
     ]),
   );
+  const flowersById = new Map<number, MatchedFlower>();
+  for (const { itemId } of data.flowerInputs) {
+    const tag = index.colorForFlower(itemId);
+    if (tag === null) continue;
+    const flower = items.get(itemId) ?? {
+      id: itemId,
+      name: `花材 #${itemId}`,
+      image: null,
+      quality: null,
+      browsable: false,
+    };
+    flowersById.set(itemId, { ...flower, tag });
+  }
+  const flowersByColor = groupFlowers(flowersById.values());
+  const colors = [
+    ...new Set([...colorOrder.filter((tag) => flowersByColor.has(tag)), ...flowersByColor.keys()]),
+  ];
+  function groupForColors(first: string, second?: string) {
+    const rule = index.ruleForColors(first, second);
+    return rule ? (groupsById.get(rule.groupId) ?? null) : null;
+  }
+  return { colors, flowersById, flowersByColor, groupForColors };
+}
+
+export type FlowerDyeing = ReturnType<typeof buildFlowerDyeing>;
+
+export function buildDyeingTopic(
+  data: HairDyeing,
+  catalog: Pick<Catalog, "collections" | "items">,
+  resolveImage: ReturnType<typeof createImageResolver>,
+) {
   const flowerIds = new Set(data.flowerInputs.map(({ itemId }) => itemId));
-  const flowerItems = new Map(
+  const items = new Map(
     catalog.items
       .filter((item) => flowerIds.has(item.id))
       .map((item) => [
@@ -90,28 +129,11 @@ export function buildDyeingTopic(
         },
       ]),
   );
-  function flowersByColor(ids: Iterable<number>) {
-    const matches = new Map<string, DyeFlower[]>();
-    for (const id of ids) {
-      const tag = index.colorForFlower(id);
-      if (tag === null) continue;
-      const flower = flowerItems.get(id) ?? {
-        id,
-        name: `花材 #${id}`,
-        image: null,
-        quality: null,
-        browsable: false,
-      };
-      const flowers = matches.get(tag);
-      if (flowers) flowers.push(flower);
-      else matches.set(tag, [flower]);
-    }
-    return matches;
-  }
-  const allFlowers = flowersByColor(flowerIds);
-  const counts = new Map([...allFlowers].map(([tag, flowers]) => [tag, flowers.length]));
+  const catalogData = buildFlowerDyeing(data, items);
+  const { colors, flowersById, flowersByColor, groupForColors } = catalogData;
+  const counts = new Map([...flowersByColor].map(([tag, flowers]) => [tag, flowers.length]));
   const countsByQuality = new Map<number, Map<string, number>>();
-  for (const [tag, flowers] of allFlowers) {
+  for (const [tag, flowers] of flowersByColor) {
     for (const { quality } of flowers) {
       if (quality === null) continue;
       const totals = countsByQuality.get(quality) ?? new Map<string, number>();
@@ -120,22 +142,20 @@ export function buildDyeingTopic(
     }
   }
   const qualities = [...countsByQuality.keys()].sort((first, second) => first - second);
-  const ungrouped = new Set(flowerIds);
+  const ungrouped = new Set(flowersById.values());
   const families: FlowerFamily[] = [];
   for (const group of catalog.collections) {
     if (group.memberKind !== "plant") continue;
-    const members = new Set(group.memberIds?.filter((id) => flowerIds.has(id)));
-    if (!members.size) continue;
-    families.push({ id: group.id, name: group.name, flowersByColor: flowersByColor(members) });
-    for (const id of members) ungrouped.delete(id);
+    const members = [...new Set(group.memberIds)].flatMap((id) => flowersById.get(id) ?? []);
+    if (!members.length) continue;
+    families.push({ id: group.id, name: group.name, flowersByColor: groupFlowers(members) });
+    for (const flower of members) ungrouped.delete(flower);
   }
   if (ungrouped.size)
-    families.push({ id: null, name: "未分系列", flowersByColor: flowersByColor(ungrouped) });
+    families.push({ id: null, name: "未分系列", flowersByColor: groupFlowers(ungrouped) });
 
-  const colors = [...new Set([...colorOrder.filter((tag) => counts.has(tag)), ...counts.keys()])];
   function recipeResult(first: string, second?: string): RecipeResult {
-    const rule = index.ruleForColors(first, second);
-    const group = rule ? (groupsById.get(rule.groupId) ?? null) : null;
+    const group = groupForColors(first, second);
     if (!group) return { group, count: 0, qualities: [] };
     return {
       group,
@@ -148,31 +168,20 @@ export function buildDyeingTopic(
   const singleByColor = new Map<string, SingleColor>(
     colors.map((tag) => [tag, { kind: "single", tag, ...recipeResult(tag) }]),
   );
-  const matrix: ColorPair[][] = colors.map(() => []);
-  for (const [row, first] of colors.entries()) {
-    for (let column = row; column < colors.length; column++) {
-      const second = colors[column];
-      const pair: ColorPair = {
-        kind: "pair",
-        first,
-        second,
-        ...recipeResult(first, second),
-      };
-      matrix[row][column] = matrix[column][row] = pair;
-    }
-  }
-  const recipeCounts = new Map<DyeGroup, number>();
-  const pairs = matrix.flatMap((row, index) => row.slice(index));
-  const availableRecipes = [...singleByColor.values(), ...pairs].filter(
+  const matrix = colors.map((second, row) =>
+    colors.slice(0, row + 1).map((first): ColorPair => ({
+      kind: "pair",
+      first,
+      second,
+      ...recipeResult(first, second),
+    })),
+  );
+  const availableRecipes = [...singleByColor.values(), ...matrix.flat()].filter(
     (recipe) => recipe.count > 0,
   );
-  for (const recipe of availableRecipes) {
-    if (recipe.group) recipeCounts.set(recipe.group, (recipeCounts.get(recipe.group) ?? 0) + 1);
-  }
-  const targets = [...recipeCounts].map(([group, recipeCount]) => ({ ...group, recipeCount }));
+  const targets = [...new Set(availableRecipes.flatMap((recipe) => recipe.group ?? []))];
   return {
-    colors,
-    flowersByColor: allFlowers,
+    ...catalogData,
     families,
     counts,
     countsByQuality,

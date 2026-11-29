@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ImageRefSchema } from "../assets/index.ts";
 import { ItemAmountSchema } from "../catalog/recipes.ts";
 import { IdSchema, NullableTextSchema } from "../common/identity.ts";
-export { createFlowerDyeingIndex, createFlowerDyeingMatcher } from "./flowers.ts";
+export { createFlowerDyeingIndex } from "./flowers.ts";
 
 const tag = z.string().min(1);
 const channel = z.number().int().min(0).max(255);
