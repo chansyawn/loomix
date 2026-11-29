@@ -1,5 +1,6 @@
+import { cn } from "cn";
 import { CheckIcon } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
 import { QualityBar } from "@/features/omnidex/quality";
 import { Table } from "@/ui/components/table";
@@ -17,7 +18,6 @@ import {
   type MatrixPick,
   type MatrixSelection,
 } from "./query";
-import styles from "./topic.module.css";
 
 interface MatrixProps {
   data: DyeingTopic;
@@ -25,23 +25,39 @@ interface MatrixProps {
   onPick: (pick: MatrixPick) => void;
 }
 
-function ink(color?: string): CSSProperties {
-  return { "--cell-paint": color ?? "var(--muted)" } as CSSProperties;
+const rowHeadingClass = "sticky inset-s-0 z-20 bg-background ps-1.5 text-start font-semibold";
+
+function MatrixCheck() {
+  return (
+    <CheckIcon
+      aria-hidden="true"
+      strokeWidth={3}
+      className="pointer-events-none absolute inset-e-0 bottom-0 z-10 size-3 rounded-full bg-primary p-px text-primary-foreground ring-1 ring-background"
+    />
+  );
 }
 
 export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
   const tags = allowedFlowerTags(data, selection);
   return (
-    <div className={styles["matrix-layout"]}>
-      <Table aria-label="染发配方与花材总览" className={styles["dye-grid"]}>
-        <thead>
-          <tr>
-            <th scope="col">匹配色</th>
+    <div className="min-w-0 *:scroll-ps-20 @md/dyeing:*:overflow-visible">
+      <Table aria-label="染发配方与花材总览" className="min-w-md table-fixed text-center">
+        <thead className="sticky top-0 z-30 bg-background text-xs">
+          <tr className="*:h-8 *:border-b *:font-semibold">
+            <th scope="col" className={cn(rowHeadingClass, "w-20")}>
+              匹配色
+            </th>
             {data.colors.map((tag) => (
-              <th key={tag} scope="col" title={tag} data-linked={tags?.has(tag) || undefined}>
+              <th
+                key={tag}
+                scope="col"
+                title={tag}
+                className={tags?.has(tag) ? "underline underline-offset-4" : undefined}
+              >
                 <i
-                  className={styles["dye-dot"]}
-                  style={ink(data.singleByColor.get(tag)?.group?.color)}
+                  aria-hidden="true"
+                  className="me-0.5 hidden size-2 rounded-full border bg-muted @lg/dyeing:inline-block"
+                  style={{ backgroundColor: data.singleByColor.get(tag)?.group?.color }}
                 />
                 {shortColorName(tag)}
               </th>
@@ -59,7 +75,7 @@ function FilteredMark({ label }: { label: string }) {
   const description = `${label}，已过滤`;
   return (
     <span
-      className={styles["filtered-mark"]}
+      className="grid min-h-8 place-items-center text-muted-foreground"
       role="img"
       aria-label={description}
       title={description}
@@ -89,23 +105,30 @@ function RecipeCell({
   if (filtering && !enabled && recipe.group && !missing) return <FilteredMark label={label} />;
   return (
     <Toggle
-      className={styles["dye-swatch"]}
+      size="icon"
+      className="flex w-full"
       title={label}
       aria-label={enabled && filtering ? `${label}，符合当前筛选` : label}
       pressed={selected}
       disabled={!enabled}
-      data-missing={missing || undefined}
       onPressedChange={() => onPick({ kind: "recipe", recipe, rowTag })}
     >
-      <span className={styles["swatch-chip"]}>
+      <span className="relative size-6 motion-safe:transition-transform motion-safe:group-active/toggle:scale-95">
         <SwatchFace
           shape="group"
           color={recipe.group?.color ?? "transparent"}
-          className={styles["swatch-face"]}
+          className={cn(
+            "block size-full overflow-visible",
+            selected && "**:data-[slot=swatch-outline]:stroke-primary",
+          )}
         />
-        {selected && (
-          <CheckIcon aria-hidden="true" strokeWidth={3} className={styles["matrix-check"]} />
+        {missing && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-1 top-1/2 h-0.5 -rotate-45 bg-foreground ring-1 ring-background"
+          />
         )}
+        {selected && <MatrixCheck />}
       </span>
     </Toggle>
   );
@@ -125,19 +148,22 @@ function SectionRow({
   children?: ReactNode;
 }) {
   return (
-    <tr className={styles["matrix-section"]}>
-      <th scope="rowgroup">{title}</th>
+    <tr className="bg-muted">
+      <th scope="rowgroup" className={cn(rowHeadingClass, "bg-muted text-sm")}>
+        {title}
+      </th>
       <td colSpan={columns}>
-        <div className={styles["shade-preview"]} role="status">
+        <div
+          className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-1 py-1 text-start"
+          role="status"
+        >
           {label ? (
-            <>
+            <Fragment key={label}>
               <span className="max-w-3/4 shrink-0 truncate font-semibold" title={label}>
                 {label}
               </span>
-              <div key={label} className={styles["shade-strip"]}>
-                {children}
-              </div>
-            </>
+              {children}
+            </Fragment>
           ) : (
             <span className="truncate text-muted-foreground">{hint}</span>
           )}
@@ -150,7 +176,7 @@ function SectionRow({
 function RecipeRows({ data, selection, onPick }: MatrixProps) {
   const preview = recipePreview(data, selection);
   return (
-    <tbody id="dye-pairs" aria-label="配方">
+    <tbody id="dye-pairs" aria-label="配方" className="text-xs [&_td]:p-px">
       <SectionRow
         title="配方"
         columns={data.colors.length}
@@ -173,7 +199,9 @@ function RecipeRows({ data, selection, onPick }: MatrixProps) {
       </SectionRow>
       {data.matrix.map((row, index) => (
         <tr key={data.colors[index]}>
-          <th scope="row">{shortColorName(data.colors[index])}</th>
+          <th scope="row" className={rowHeadingClass}>
+            {shortColorName(data.colors[index])}
+          </th>
           {row.slice(0, index + 1).map((pair, column) => {
             const single = index === column ? data.singleByColor.get(pair.first) : null;
             return (
@@ -218,7 +246,7 @@ function FlowerRows({
       : "点花材格查看花名并筛选配方";
   return (
     <>
-      <tbody id="dye-flowers" aria-label="花材" className={styles["flower-rows"]}>
+      <tbody id="dye-flowers" aria-label="花材" className="text-xs [&_td]:p-px">
         <SectionRow
           title="花材"
           columns={data.colors.length}
@@ -232,8 +260,10 @@ function FlowerRows({
           ))}
         </SectionRow>
         {data.families.map((family) => (
-          <tr key={family.id ?? "other"}>
-            <th scope="row">{family.name}</th>
+          <tr key={family.id ?? "other"} className="h-8.5">
+            <th scope="row" className={rowHeadingClass}>
+              {family.name}
+            </th>
             {data.colors.map((tag) => {
               const flowers = family.flowersByColor.get(tag);
               if (!flowers?.length)
@@ -243,10 +273,9 @@ function FlowerRows({
                   </td>
                 );
               const cell = { kind: "cell", familyId: family.id, tag } as const;
-              const linked = tags?.has(tag);
               const matches = flowersForQuality(flowers, selection.quality);
               const cellName = `${family.name} × ${tag}`;
-              if (!matches.length || linked === false)
+              if (!matches.length || (tags && !tags.has(tag)))
                 return (
                   <td key={tag}>
                     <FilteredMark
@@ -260,25 +289,25 @@ function FlowerRows({
               return (
                 <td key={tag}>
                   <Toggle
-                    className={styles["dye-cell"]}
-                    data-hit={linked || undefined}
+                    size="icon"
+                    className="relative flex h-auto min-h-8 w-full"
                     aria-label={label}
                     pressed={selected}
                     onPressedChange={() => onPick(cell)}
                   >
-                    {matches.map((flower) => (
-                      <span key={flower.id} className="relative isolate inline-flex">
-                        <FlowerRelation flower={flower} variant="thumbnail" linkToDetail={false} />
-                        <QualityBar quality={flower.quality} className="h-0.5" />
-                      </span>
-                    ))}
-                    {selected && (
-                      <CheckIcon
-                        aria-hidden="true"
-                        strokeWidth={3}
-                        className={styles["matrix-check"]}
-                      />
-                    )}
+                    <span className="flex flex-wrap items-center justify-center gap-0.5 py-0.5">
+                      {matches.map((flower) => (
+                        <span key={flower.id} className="relative isolate inline-flex">
+                          <FlowerRelation
+                            flower={flower}
+                            variant="thumbnail"
+                            linkToDetail={false}
+                          />
+                          <QualityBar quality={flower.quality} className="h-0.5" />
+                        </span>
+                      ))}
+                    </span>
+                    {selected && <MatrixCheck />}
                   </Toggle>
                 </td>
               );
@@ -286,9 +315,11 @@ function FlowerRows({
           </tr>
         ))}
       </tbody>
-      <tfoot>
-        <tr>
-          <th scope="row">各色合计</th>
+      <tfoot className="text-xs">
+        <tr className="tabular-nums *:border-t *:pt-1">
+          <th scope="row" className={rowHeadingClass}>
+            各色合计
+          </th>
           {data.colors.map((tag) => (
             <td key={tag}>{tags && !tags.has(tag) ? 0 : (counts?.get(tag) ?? 0)}</td>
           ))}

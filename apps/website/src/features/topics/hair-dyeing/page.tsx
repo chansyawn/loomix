@@ -2,18 +2,17 @@ import { useState } from "react";
 import { ListEmpty } from "@/features/list-page/states";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { ColorLookup } from "./color-lookup";
-import { QualityFilter, TargetFilter } from "./filters";
+import { LookupFilters, QualityFilter, TargetFilter } from "./filters";
 import { FlowerLookup } from "./flower-lookup";
 import { DyeingMatrix } from "./matrices";
 import type { DyeingTopic } from "./model";
 import { allColors, pickMatrixItem, type MatrixPick } from "./query";
-import styles from "./topic.module.css";
 
 export function DyeingPage({ data }: { data: DyeingTopic }) {
   const [openedFlower, setOpenedFlower] = useState(false);
   if (!data.colors.length) return <ListEmpty title="染发" />;
   return (
-    <article className={styles["dye-topic"]} aria-label="染发">
+    <article className="@container/dyeing pt-2 pb-8" aria-label="染发">
       <h1 className="mb-4 text-3xl font-semibold tracking-tight">染发</h1>
       <Tabs
         defaultValue="color"
@@ -48,7 +47,7 @@ function Overview({ data }: { data: DyeingTopic }) {
 
   return (
     <>
-      <div className={styles.filters}>
+      <LookupFilters>
         <TargetFilter
           data={data}
           value={selection.targetId}
@@ -59,7 +58,7 @@ function Overview({ data }: { data: DyeingTopic }) {
           value={selection.quality}
           onChange={(quality) => select({ kind: "quality", quality })}
         />
-      </div>
+      </LookupFilters>
       <DyeingMatrix data={data} selection={selection} onPick={select} />
     </>
   );

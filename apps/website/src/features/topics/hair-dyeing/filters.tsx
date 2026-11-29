@@ -4,7 +4,10 @@ import { qualityBackgrounds, qualityNames } from "@/features/omnidex/quality";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import type { DyeingTopic } from "./model";
 import { shortColorName } from "./query";
-import styles from "./topic.module.css";
+
+export function LookupFilters({ children }: { children: ReactNode }) {
+  return <div className="mb-3 grid gap-2.5 border-b pb-4">{children}</div>;
+}
 
 function FilterRow({
   label,
@@ -21,8 +24,8 @@ function FilterRow({
 }) {
   const selected = value?.toString() ?? "all";
   return (
-    <div className={styles["filter-row"]}>
-      <span>{label}</span>
+    <div className="flex items-start gap-2 text-xs">
+      <span className="flex-none leading-8 font-semibold">{label}</span>
       <ToggleGroup
         aria-label={label}
         className="min-w-0 flex-wrap"

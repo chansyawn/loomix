@@ -3,11 +3,10 @@ import { SwatchFace } from "@/features/clothing/swatch-face";
 import { Button } from "@/ui/components/button";
 import { Empty, EmptyDescription } from "@/ui/components/empty";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
-import { QualityFilter, TargetFilter } from "./filters";
+import { LookupFilters, QualityFilter, TargetFilter } from "./filters";
 import type { DyeingTopic } from "./model";
 import { allColors, canPickRecipe, recipeName } from "./query";
 import { CandidateShades, RecipeMaterials } from "./recipe-materials";
-import styles from "./topic.module.css";
 
 export function ColorLookup({ data }: { data: DyeingTopic }) {
   const [targetId, setTargetId] = useState<number | null>(data.targets[0]?.id ?? null);
@@ -26,10 +25,10 @@ export function ColorLookup({ data }: { data: DyeingTopic }) {
     );
   return (
     <>
-      <div className={styles.filters}>
+      <LookupFilters>
         <TargetFilter data={data} value={targetId} allowAll={false} onChange={setTargetId} />
         <QualityFilter data={data} value={quality} onChange={setQuality} />
-      </div>
+      </LookupFilters>
       <div className="my-5 flex items-center gap-3">
         <SwatchFace shape="group" color={target.color} scaleOutline className="size-12" />
         <div className="grid gap-1">

@@ -10,12 +10,11 @@ import {
 import { Button } from "@/ui/components/button";
 import { Empty, EmptyDescription } from "@/ui/components/empty";
 import { SearchInput } from "@/ui/components/search-input";
-import { QualityFilter } from "./filters";
+import { LookupFilters, QualityFilter } from "./filters";
 import { FlowerRelation } from "./flower-relation";
 import type { ColorPair, DyeFlower, DyeingTopic } from "./model";
 import { flowerChoices, recipesForFlower } from "./query";
-import { CandidateShades, MaterialGroup } from "./recipe-materials";
-import styles from "./topic.module.css";
+import { CandidateShades, FlowerList, MaterialGroup, MaterialPanel } from "./recipe-materials";
 
 type FlowerSelection = { tag: string; flower: DyeFlower };
 
@@ -69,24 +68,19 @@ function FlowerResults({
                 <p className="mt-2">单独使用{flower.name}即可染出此色系。</p>
               )}
               {recipes.some((recipe) => recipe.kind === "pair") && (
-                <div className={styles["material-panel"]}>
-                  <h4 className="font-semibold">
-                    搭配花材 <small className="font-normal text-muted-foreground">任选一种</small>
-                  </h4>
-                  <div className={styles["material-groups"]}>
-                    {recipes.flatMap((recipe) => {
-                      if (recipe.kind === "single") return [];
-                      const partner = partnerColor(recipe, tag);
-                      return (
-                        <MaterialGroup
-                          key={partner}
-                          tag={partner}
-                          flowers={flowerChoices(data, partner, quality, flower.id)}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
+                <MaterialPanel title="搭配花材" instruction="任选一种" heading="h4">
+                  {recipes.flatMap((recipe) => {
+                    if (recipe.kind === "single") return [];
+                    const partner = partnerColor(recipe, tag);
+                    return (
+                      <MaterialGroup
+                        key={partner}
+                        tag={partner}
+                        flowers={flowerChoices(data, partner, quality, flower.id)}
+                      />
+                    );
+                  })}
+                </MaterialPanel>
               )}
             </AccordionContent>
           </AccordionItem>
@@ -110,7 +104,7 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
       );
   return (
     <>
-      <div className={styles.filters}>
+      <LookupFilters>
         <SearchInput
           ariaLabel="搜索花材"
           placeholder="搜索花名、拼音或首字母"
@@ -129,7 +123,7 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
             if (value !== null && selected?.flower.quality !== value) setSelected(null);
           }}
         />
-      </div>
+      </LookupFilters>
       {selected ? (
         <>
           <div className="my-4 flex flex-wrap items-center gap-3">
@@ -154,7 +148,7 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
             选择花材{" "}
             <small className="font-normal text-muted-foreground">{candidates.length} 种</small>
           </h2>
-          <ul className={styles["flower-picker"]}>
+          <FlowerList>
             {candidates.map((candidate) => (
               <li key={candidate.flower.id} className="min-w-0">
                 <Button
@@ -166,7 +160,7 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
                 </Button>
               </li>
             ))}
-          </ul>
+          </FlowerList>
         </section>
       ) : (
         <Empty>
