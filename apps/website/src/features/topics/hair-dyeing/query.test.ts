@@ -63,7 +63,6 @@ const at = (first: string, second: string) =>
 test("完整矩阵区分缺花材、无规则，按无序且不同的花材计数", () => {
   expect(at("紫色", "黄色")).toBe(at("黄色", "紫色"));
   expect(at("紫色", "黄色").count).toBe(2);
-  expect(at("红色", "黑色")).toMatchObject({ count: 0, group: { id: 1 } });
   expect(at("黄色", "黄色")).toMatchObject({ count: 0, group: { id: 3 } });
   expect(at("紫色", "紫色").group).toBeNull();
 });
@@ -79,12 +78,24 @@ test("对角线按匹配色计算单花数量，也保留独立的同色双花�
   expect(sameSelection(topic.singleByColor.get("黄色")!, yellow)).toBe(false);
 });
 
-test("单花缺花材时仍可按规则的目标色查询可用双花", () => {
-  const black = topic.singleByColor.get("黑色")!;
-  expect(black).toMatchObject({ count: 0, group: { id: 2 } });
-  const related = new Set(topic.matrix.flat().filter((pair) => isRelatedRecipe(pair, black)));
-  expect(related).toEqual(new Set([at("黄色", "紫色"), at("绿色", "紫色")]));
-  expect(topic.singleByColor.get("红色")?.group).toBeNull();
+test("无匹配花材的颜色隐藏在色轴上，仍可作为配方结果", () => {
+  expect(topic.colors).toEqual(["黄色", "紫色", "绿色"]);
+  expect(at("黄色", "紫色").group?.name).toBe("黑色系");
+  expect(at("紫色", "绿色").group?.name).toBe("黑色系");
+  expect(buildDyeingTopic({ ...rules, flowerInputs: [] }, { collections: [] }).colors).toEqual([]);
+});
+
+test("资源加入首种黑色匹配花材后，色轴自动显示黑色", () => {
+  const updated = buildDyeingTopic(
+    { ...rules, flowerInputs: [...rules.flowerInputs, { itemId: 5, colorTags: ["黑色"] }] },
+    { collections: [] },
+  );
+  expect(updated.colors).toEqual(["黄色", "紫色", "绿色", "黑色"]);
+  expect(updated.singleByColor.get("黑色")).toMatchObject({ count: 1, group: { id: 2 } });
+  const black = updated.colors.indexOf("黑色");
+  expect(updated.matrix[black][0]).toMatchObject({ first: "黄色", second: "黑色" });
+  expect(updated.matrix[0][black]).toBe(updated.matrix[black][0]);
+  expect(updated.families[0].counts.get("黑色")).toBe(1);
 });
 
 test("系列按匹配色去重计数，点花材格只关联可用的配方", () => {

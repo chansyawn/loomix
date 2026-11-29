@@ -60,14 +60,7 @@ export function buildDyeingTopic(data: HairDyeing, catalog: Pick<Catalog, "colle
   }
   if (ungrouped.size) families.push({ id: null, name: "未分系列", counts: countColors(ungrouped) });
 
-  const tags = new Set(counts.keys());
-  for (const rule of data.flowerRules) {
-    if (rule.singleTag && index.ruleForColors(rule.singleTag)) tags.add(rule.singleTag);
-    if (rule.pairTags && index.ruleForColors(...rule.pairTags)) {
-      for (const tag of rule.pairTags) tags.add(tag);
-    }
-  }
-  const colors = [...new Set([...colorOrder.filter((tag) => tags.has(tag)), ...tags])];
+  const colors = [...new Set([...colorOrder.filter((tag) => counts.has(tag)), ...counts.keys()])];
   const singleByColor = new Map<string, SingleColor>(
     colors.map((tag) => {
       const group = groupsById.get(index.ruleForColors(tag)?.groupId ?? -1) ?? null;

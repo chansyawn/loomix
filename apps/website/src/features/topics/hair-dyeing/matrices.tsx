@@ -46,9 +46,6 @@ function RecipeCell({
   const missing = Boolean(recipe.group && !recipe.count);
   const selected = sameSelection(selection, recipe);
   const related = isRelatedRecipe(recipe, selection);
-  const searching =
-    selection?.kind === "cell" ||
-    (selection?.kind === "single" && !selection.count && selection.group !== null);
   return (
     <button
       type="button"
@@ -58,12 +55,12 @@ function RecipeCell({
       aria-pressed={selected}
       disabled={!recipe.group}
       data-kind={recipe.kind}
-      data-dim={(searching && !related && !selected) || undefined}
+      data-dim={(selection?.kind === "cell" && !related) || undefined}
       data-hit={related || undefined}
       data-missing={missing || undefined}
       onClick={() => onPick(recipe)}
     >
-      {single && missing ? "暂无" : recipe.group ? short(recipe.group.name) : "—"}
+      {recipe.group ? short(recipe.group.name) : "—"}
     </button>
   );
 }

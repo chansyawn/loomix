@@ -24,13 +24,5 @@ export function usesColor(recipe: DyeRecipe, tag: string) {
 }
 
 export function isRelatedRecipe(recipe: DyeRecipe, selection: MatrixSelection | null) {
-  if (!recipe.count) return false;
-  if (selection?.kind === "cell") return usesColor(recipe, selection.tag);
-  return (
-    selection?.kind === "single" &&
-    !selection.count &&
-    selection.group !== null &&
-    recipe.kind === "pair" &&
-    recipe.group?.id === selection.group.id
-  );
+  return selection?.kind === "cell" && recipe.count > 0 && usesColor(recipe, selection.tag);
 }
