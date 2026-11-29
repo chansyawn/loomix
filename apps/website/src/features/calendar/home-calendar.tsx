@@ -31,12 +31,9 @@ function MonthCalendar({ now }: { now: number }) {
 
   return (
     <section aria-labelledby="home-calendar" className="@container/calendar grid min-w-0 gap-4">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 id="home-calendar" className="font-heading text-lg font-semibold">
-          活动日历
-        </h2>
-        <span className="text-xs text-muted-foreground">北京时间</span>
-      </div>
+      <h2 id="home-calendar" className="font-heading text-lg font-semibold">
+        活动日历
+      </h2>
       <div className="grid min-w-0 grid-cols-1 items-start gap-4 @min-[56rem]/calendar:grid-cols-2 @min-[56rem]/calendar:gap-6">
         <EventCalendar
           navigation={{

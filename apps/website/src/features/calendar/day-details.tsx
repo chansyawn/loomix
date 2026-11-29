@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { CalendarDaysIcon, ChevronRightIcon } from "lucide-react";
 import { Temporal } from "temporal-polyfill";
 import { Button } from "@/ui/components/button";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/ui/components/empty";
 import {
   Item,
   ItemActions,
@@ -70,16 +71,23 @@ export function DayDetails({
         </ItemGroup>
       )}
       {birthdays?.status === "ready" && entries.length === 0 && (
-        <p className="text-sm text-muted-foreground">当天没有事件或友邻生日。</p>
+        <Empty variant="outline">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <CalendarDaysIcon aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle>当天暂无事件</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
       )}
       {birthdays?.status === "loading" && (
         <p role="status" className="text-sm text-muted-foreground">
-          正在加载友邻生日…
+          正在加载日历数据…
         </p>
       )}
       {birthdays?.status === "error" && (
         <div className="flex items-center gap-2 text-sm">
-          <span role="status">生日资料加载失败</span>
+          <span role="status">部分日历数据加载失败</span>
           <Button variant="outline" size="sm" onClick={birthdays.retry}>
             重试
           </Button>
