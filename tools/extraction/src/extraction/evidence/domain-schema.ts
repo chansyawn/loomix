@@ -5,13 +5,18 @@ export const EntityRefSchema = z.strictObject({
   collection: z.string().min(1),
   id: z.union([IdSchema, z.string().min(1)]),
 });
-export const TableFieldSourceSchema = z.strictObject({
-  kind: z.literal("table"),
-  file: z.string().min(1),
-  table: z.number().int().nonnegative(),
-  rowOffset: z.number().int().nonnegative(),
-  fields: z.number().int().nonnegative().array().min(1),
-});
+export const TableFieldSourceSchema = z
+  .strictObject({
+    kind: z.literal("table"),
+    file: z.string().min(1),
+    table: z.number().int().nonnegative(),
+    rowOffset: z.number().int().nonnegative(),
+    fields: z.number().int().nonnegative().array().min(1),
+    rawUint: z.uint32().optional(),
+  })
+  .refine((source) => source.rawUint === undefined || source.fields.length === 1, {
+    message: "A raw unsigned value must identify exactly one field",
+  });
 export type TableFieldSource = z.infer<typeof TableFieldSourceSchema>;
 export const AssetJsonSourceSchema = z.strictObject({
   kind: z.literal("assetJson"),

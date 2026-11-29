@@ -1,5 +1,6 @@
 import type { SourceProof } from "../../model.ts";
-import type { CookingContext } from "./cooking.ts";
+import { cookwareRows, type CookingContext } from "./cooking.ts";
+import { fieldSource, uintSource } from "../../evidence/table.ts";
 import { localizedSources, tableSource, type CollectionSource } from "./collection/evidence.ts";
 import type { ObservedCookingRecipe } from "../../schemas/observed.ts";
 import { slotTagColumns } from "./recipes.ts";
@@ -7,7 +8,7 @@ import type { readCookingChanceSources } from "./cooking-chance.ts";
 import { profile } from "../../../profile.ts";
 
 // 证据挂在菜肴的内嵌字段上，与发布契约中 cooking 的位置一致。
-const publishedFields = ["difficulty", "unlockCondition", "cookware", "tastes"] as const;
+const publishedFields = ["difficulty", "unlockCondition", "tastes"] as const;
 const asSource = ({ file, table, rowOffset, fields }: CollectionSource) => ({
   kind: "table" as const,
   file,
@@ -24,6 +25,8 @@ export function cookingEvidence(
   return recipes.flatMap((recipe) => {
     const row = context.recipesByProduct.get(recipe.productId)!;
     const difficulty = context.vocabulary.difficulties.get(context.tables.uint(row, 2));
+    const cookwareCode = context.tables.uint(row, 16);
+    const cookware = cookwareRows(context, cookwareCode);
     const sources = [
       tableSource(context.tables, row, [0, 2, 4, 15, 16]),
       ...(difficulty
@@ -32,9 +35,7 @@ export function cookingEvidence(
             ...localizedSources(context.tables, difficulty, [1]),
           ]
         : []),
-      ...context.vocabulary.cookware
-        .filter((entry) => context.tables.uint(entry, 2) === context.tables.uint(row, 16))
-        .map((entry) => tableSource(context.tables, entry, [1, 2])),
+      ...cookware.map((entry) => tableSource(context.tables, entry, [1, 2])),
     ].map(asSource);
     const proof = (
       field: string,
@@ -50,8 +51,20 @@ export function cookingEvidence(
       reasonCode: present ? null : "cooking_field_not_configured",
     });
     const chanceEntry = chance.byProduct.get(recipe.productId);
+    const cookwareSources: SourceProof["sources"] = [
+      uintSource(row, 16, cookwareCode),
+      ...cookware.map((entry) => fieldSource(entry, [1, 2])),
+    ];
+    if (cookwareCode !== null && !cookware.length)
+      cookwareSources.push({ kind: "tableScan", file: "prepared/ed.obb", table: 126 });
+    const cookwareProof = proof("cookware", cookwareSources, recipe.cookware !== null);
+    if (recipe.cookware === null && cookwareCode !== null) {
+      cookwareProof.status = "unresolved";
+      cookwareProof.reasonCode = "cookware_code_unresolved";
+    }
     return [
       ...publishedFields.map((field) => proof(field, sources, recipe[field] !== null)),
+      cookwareProof,
       proof(
         "slots",
         [

@@ -9,6 +9,10 @@ export type CookingContext = Pick<ContentContext, "tables" | "recipesByProduct" 
   vocabulary: Pick<ContentContext["vocabulary"], "difficulties" | "cookware">;
 };
 
+export function cookwareRows({ tables, vocabulary }: CookingContext, code: number | null) {
+  return code === null ? [] : vocabulary.cookware.filter((entry) => tables.uint(entry, 2) === code);
+}
+
 export function readCookingRecipes(
   context: CookingContext,
   records: ReturnType<typeof buildCookingAudit>["records"],
@@ -25,9 +29,7 @@ export function readCookingRecipes(
     .map((row) => {
       const difficulty = vocabulary.difficulties.get(tables.uint(row, 2));
       const rawCondition = tables.string(difficulty, 2);
-      const cookware = vocabulary.cookware.filter(
-        (entry) => tables.uint(entry, 2) === tables.uint(row, 16),
-      );
+      const cookware = cookwareRows(context, tables.uint(row, 16));
       const rawTaste = tables.string(row, 15);
       return {
         id: tables.id(row),

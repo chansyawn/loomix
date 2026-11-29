@@ -93,12 +93,37 @@ export function verifyCookingRecipes(
     assert.equal(dish.cooking.unlockCondition === null, tables.string(difficulty, 2) === null);
     const taste = tables.string(row, 15);
     assert.deepEqual(dish.cooking.tastes, taste ? [...new Set(taste.split("|"))] : null);
+    const code = tables.uint(row, 16);
     const cookware = tables
       .rows(126)
-      .filter((entry) => tables.uint(entry, 2) === tables.uint(row, 16));
-    assert.equal(
-      dish.cooking.cookware,
-      cookware.length === 1 ? tables.string(cookware[0], 1) : null,
+      .filter((entry) => code !== null && tables.uint(entry, 2) === code);
+    const cookwareName = cookware.length === 1 ? tables.string(cookware[0], 1) : null;
+    assert.equal(dish.cooking.cookware, cookwareName);
+    const cookwareSources: EvidenceSource[] = [
+      {
+        kind: "table",
+        file,
+        table: 122,
+        rowOffset: row.rowOffset,
+        fields: [16],
+        ...(code === null ? {} : { rawUint: code }),
+      },
+      ...cookware.map((entry) => source(entry, [1, 2])),
+    ];
+    if (code !== null && !cookware.length)
+      cookwareSources.push({ kind: "tableScan", table: 126, file });
+    verifyFieldSources(
+      evidence,
+      "catalog.items",
+      dish.id,
+      "cooking.cookware",
+      cookwareSources,
+      code === null ? "absent" : cookwareName === null ? "unresolved" : "confirmed",
+      code === null
+        ? "cooking_field_not_configured"
+        : cookwareName === null
+          ? "cookware_code_unresolved"
+          : null,
     );
     const verify = (field: string, sources: EvidenceSource[], present: boolean) =>
       verifyFieldSources(

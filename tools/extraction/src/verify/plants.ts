@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
-import path from "node:path";
 import type { CollectionObservations } from "../extraction/schema.ts";
-import { Tables } from "../extraction/source/decode/tables.ts";
+import type { Tables } from "../extraction/source/decode/tables.ts";
+import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
+import { fieldSource } from "../extraction/evidence/table.ts";
+import { verifyFieldSources } from "./evidence.ts";
 import { plainText } from "../extraction/source/catalog/model.ts";
 import type { ObservedGrowth } from "../extraction/source/catalog/plants/schema.ts";
 
-export function verifyPlantings(catalog: CollectionObservations, bundle: string) {
-  const tables = new Tables(path.join(bundle, "prepared"));
+export function verifyPlantings(
+  catalog: CollectionObservations,
+  tables: Tables,
+  evidence: readonly FieldEvidence[],
+) {
   const main = tables.byId(318),
     next = tables.byId(709),
     flowers = tables.byId(241);
@@ -23,6 +28,15 @@ export function verifyPlantings(catalog: CollectionObservations, bundle: string)
     if (!products.some((id) => plants.has(id))) continue;
     const initialStageIds = tables.vector(row, 4) ?? [];
     const regrowthStageIds = tables.vector(row, 6);
+    verifyFieldSources(
+      evidence,
+      "catalog.items",
+      id,
+      "growth.regrowthStageIds",
+      [fieldSource(row, [0, 6])],
+      regrowthStageIds === null ? "absent" : "confirmed",
+      regrowthStageIds === null ? "regrowth_stages_not_configured" : null,
+    );
     const matureIds = tables.vector(row, 8) ?? [];
     const witheredStageId = tables.uint(row, 9);
     const links = new Map(matureIds.map((id) => [id, tables.byId(137).get(id)]));

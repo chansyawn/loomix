@@ -18,12 +18,14 @@ export const collectionEvidenceSchema = z
     sources: collectionSourceSchema.array(),
     association: z.string().min(1),
     transformation: z.string().min(1),
-    status: z.enum(["confirmed", "unconfirmed"]),
+    status: z.enum(["confirmed", "unconfirmed", "absent"]),
     reason: z.string().min(1).optional(),
   })
   .superRefine((proof, ctx) => {
-    if (proof.value === null && (proof.status !== "unconfirmed" || !proof.reason))
+    if (proof.value === null && (proof.status === "confirmed" || !proof.reason))
       ctx.addIssue({ code: "custom", message: "Unknown collection fields require a reason" });
+    if (proof.status === "absent" && !proof.sources.length)
+      ctx.addIssue({ code: "custom", message: "Absent collection fields require a source" });
     if (proof.value !== null && (proof.status !== "confirmed" || !proof.sources.length))
       ctx.addIssue({ code: "custom", message: "Collection values require concrete provenance" });
   });
@@ -77,6 +79,7 @@ export class CollectionEvidenceBuilder {
     association: string,
     transformation: string,
     reason = "configuration_missing",
+    nullStatus: "unconfirmed" | "absent" = "unconfirmed",
   ): void {
     this.records.push(
       collectionEvidenceSchema.parse({
@@ -87,7 +90,7 @@ export class CollectionEvidenceBuilder {
         sources,
         association,
         transformation,
-        status: value === null ? "unconfirmed" : "confirmed",
+        status: value === null ? nullStatus : "confirmed",
         ...(value === null ? { reason } : {}),
       }),
     );

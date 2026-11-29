@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, onTestFinished, test } from "vite-plus/test";
 import { createFixture, type FixtureRows } from "../neighbors/fixtures/tables.ts";
 import { readCookingRecipes } from "./cooking.ts";
 import { cookingEvidence } from "./cooking-evidence.ts";
@@ -14,7 +14,11 @@ import {
 import { profile } from "../../../profile.ts";
 
 const ingredient = { id: 101, name: "竹子", tagName: "食材_竹子", parentId: null, itemIds: [] };
-function cookingFixture(recipeFields: Record<number, string | number>, levels: number[] = []) {
+function cookingFixture(
+  recipeFields: Record<number, string | number>,
+  levels: number[] = [],
+  cookware: FixtureRows[number] = [],
+) {
   const recipe: FixtureRows[number][number] = Array(40).fill(null);
   Object.assign(recipe, { 0: 200, 4: 300 }, recipeFields);
   const hints = new Map([
@@ -25,7 +29,7 @@ function cookingFixture(recipeFields: Record<number, string | number>, levels: n
     318: [[400], [401]],
     121: [],
     122: [recipe],
-    126: [],
+    126: cookware,
     125: levels.map((level) => [300, "炖菜", "0:10", level]),
     88: Array.from({ length: 10 }, (_, index) => [
       index + 1,
@@ -74,6 +78,43 @@ test("跳过空槽仍保留物理槽号和单候选标签", ({ onTestFinished })
     { kind: "item", position: 1, itemId: 400 },
     { kind: "tags", position: 3, expression: { kind: "tag", tagId: 101 }, itemIds: [400] },
   ]);
+});
+test.each([
+  { code: null, rows: [[1, "无编号"]], status: "absent", value: null },
+  { code: 1, rows: [[1, "锅", 2]], status: "unresolved", value: null },
+  { code: 2, rows: [[1, "锅", 2]], status: "confirmed", value: "锅" },
+  {
+    code: 2,
+    rows: [
+      [1, "锅", 2],
+      [2, "烤箱", 2],
+    ],
+    status: "unresolved",
+    value: null,
+  },
+])("厨具代码 $code 和映射表决定依据 $status", ({ code, rows, status, value }) => {
+  const levels = Array.from({ length: 10 }, (_, index) => index + 1);
+  const fixture = cookingFixture(code === null ? {} : { 16: code }, levels, rows);
+  onTestFinished(fixture.cleanup);
+  const chance = fixture.chance();
+  const recipes = readCookingRecipes(fixture.context, fixture.audit().records, chance);
+  expect(recipes[0]!.cookware).toBe(value);
+  const catalog = datasetFixture().catalog;
+  catalog.items = [{ ...dish(300), cooking: recipes[0]! }];
+  catalog.collections = [collection(95208, "dish", [300])];
+  const fields = cookingEvidence(fixture.context, recipes, chance).map(
+    ({ id, field, ...proof }) => ({
+      ...proof,
+      entity: { collection: "catalog.items", id },
+      fieldPath: field,
+    }),
+  );
+  const proof = fields.find((entry) => entry.fieldPath === "cooking.cookware")!;
+  expect(proof.status).toBe(status);
+  const verify = () => verifyCookingRecipes(catalog, fixture.context.tables, fields);
+  verify();
+  proof.status = status === "absent" ? "unresolved" : "absent";
+  expect(verify).toThrow(/field evidence status/);
 });
 const invalidSlots: Record<number, string | number>[] = [
   { 20: "食材_竹子", 21: 400 },

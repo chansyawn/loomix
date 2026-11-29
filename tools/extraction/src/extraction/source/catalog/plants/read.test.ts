@@ -135,6 +135,25 @@ test("unconfigured images produce no candidates without inventing replacements",
   expect(images.audit.every((entry) => entry.reason === "missing_display_row")).toBe(true);
 });
 
+test.each([null, [], [1]].map((vector) => ({ vector })))(
+  "作物再生向量 $vector 保留配置状态及来源",
+  ({ vector }) => {
+    const rows = [
+      row(318, 100),
+      row(318, 1),
+      row(144, 100, { 4: [1], 5: 1, 6: vector, 8: [1], 10: [11] }),
+      row(137, 1, { 1: 11 }),
+    ];
+    const { evidence } = readPlantings(context(rows, [11]));
+    expect(evidence.find((entry) => entry.field === "regrowthStageIds")).toMatchObject({
+      value: vector,
+      status: vector === null ? "absent" : "confirmed",
+      ...(vector === null ? { reason: "regrowth_stages_not_configured" } : {}),
+      sources: [{ table: 144, row: 100, fields: [0, 6] }],
+    });
+  },
+);
+
 test("image audits distinguish missing rows, empty configuration and unmatched resource references", () => {
   const ctx = context(
     [...tree(), row(325, 30225, { 4: "UISprite/missing" }), row(325, 50260)],

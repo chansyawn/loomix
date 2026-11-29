@@ -2,18 +2,21 @@ import type { ContentContext } from "./context.ts";
 import type { NeighborOutfit } from "../neighbors/types.ts";
 import type { ImageUse, SourceProof, WithImageUses } from "../../model.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
+import { fieldSource, uintSource } from "../../evidence/table.ts";
 import type { ItemOf } from "@loomix/schema/catalog";
 import { readCatalogMetadata } from "./metadata/read.ts";
 import { localizedSources } from "./collection/evidence.ts";
 
 export function readOutfits(
-  context: ContentContext,
+  context: Pick<ContentContext, "tables" | "main" | "gameplayTags">,
   outfits: readonly NeighborOutfit[],
   sourcesById: ReadonlyMap<number, EvidenceSource[]>,
   image: (reference: string, id: number) => ImageUse | null,
 ) {
   const { tables } = context;
+  if (!outfits.length) return { items: [], proofs: [] };
   const metadata = readCatalogMetadata(tables, context.gameplayTags.index);
+  const outfitRows = tables.byId(474);
   const proofs: SourceProof[] = [];
   const items = outfits.map((outfit): WithImageUses<ItemOf<"neighborOutfit">> => {
     const rows = tables.rows(325).filter((row) => tables.id(row) === outfit.id);
@@ -23,6 +26,8 @@ export function readOutfits(
     const use = image(outfit.imagePath, outfit.id);
     if (!use) throw new Error(`Missing neighbor clothing image ${outfit.id}`);
     const tags = metadata.record(outfit.id);
+    const targetId = outfit.playerItemId;
+    const target = targetId === null ? undefined : context.main.get(targetId);
     const value: WithImageUses<ItemOf<"neighborOutfit">> = {
       id: outfit.id,
       kind: "neighborOutfit",
@@ -33,10 +38,7 @@ export function readOutfits(
       tagIds: tags.value.tagIds,
       category: outfit.slotNameZh,
       neighborId: outfit.neighborId,
-      playerItemId:
-        outfit.playerItemId !== null && context.main.has(outfit.playerItemId)
-          ? outfit.playerItemId
-          : null,
+      playerItemId: target ? targetId : null,
       bodyTypes: outfit.bodyTypes,
     };
     const sources = sourcesById.get(outfit.id) ?? [];
@@ -47,7 +49,6 @@ export function readOutfits(
       "neighborId",
       "category",
       "bodyTypes",
-      "playerItemId",
     ] as const)
       proofs.push({
         owner: "item",
@@ -58,6 +59,25 @@ export function readOutfits(
         ruleId: "client.neighborOutfit.explicit_configuration",
         reasonCode: value[field] === null ? "not_configured" : null,
       });
+    const relationSources: EvidenceSource[] = [
+      uintSource(outfitRows.get(outfit.id)!, 11, targetId),
+    ];
+    if (target) relationSources.push(fieldSource(target, [0]));
+    else if (targetId !== null)
+      relationSources.push({ kind: "tableScan", file: "prepared/ed.obb", table: 318 });
+    proofs.push({
+      owner: "item",
+      id: outfit.id,
+      field: "playerItemId",
+      status: target ? "confirmed" : targetId === null ? "absent" : "unresolved",
+      sources: relationSources,
+      ruleId: "client.neighborOutfit.explicit_configuration",
+      reasonCode: target
+        ? null
+        : targetId === null
+          ? "not_configured"
+          : "player_item_id_unresolved",
+    });
     proofs.push({
       owner: "item",
       id: outfit.id,

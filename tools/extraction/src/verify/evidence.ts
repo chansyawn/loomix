@@ -96,11 +96,15 @@ export function verifyEvidence(
         }
       } else {
         assert.equal(source.file, "source/prepared/ed.obb");
-        if (source.table === 1) {
-          assert.ok(
-            source.kind === "table" && textRows.has(source.rowOffset),
-            "Exact localized evidence row",
+        if (source.kind === "table" && source.rawUint !== undefined)
+          assert.equal(
+            tables.uint({ root: source.table, rowOffset: source.rowOffset }, source.fields[0]!),
+            source.rawUint,
+            `Raw client value ${proof.entity.id}.${proof.fieldPath}`,
           );
+        if (source.table === 1) {
+          if (source.kind === "table")
+            assert.ok(textRows.has(source.rowOffset), "Exact localized evidence row");
           continue;
         }
         let offsets = rowOffsets.get(source.table);

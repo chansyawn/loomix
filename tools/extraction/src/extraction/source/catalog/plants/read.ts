@@ -9,6 +9,7 @@ import {
   tableSource,
 } from "../collection/evidence.ts";
 import type { CollectionSource } from "../collection/evidence.ts";
+import type { TableRow } from "../../../types.ts";
 
 export interface PlantExclusion {
   id: number;
@@ -50,6 +51,7 @@ function recordEvidence(
   observation: ReturnType<typeof seedObservation>,
   growth: ObservedGrowth,
   sources: CollectionSource[],
+  crop: TableRow | undefined,
 ) {
   const { tables, main } = context;
   const { seed, display } = observation;
@@ -59,6 +61,7 @@ function recordEvidence(
     value: unknown,
     proofSources: CollectionSource[],
     reason?: string,
+    nullStatus?: "absent",
   ) =>
     builder.put(
       owner,
@@ -69,6 +72,7 @@ function recordEvidence(
       "客户端明确 ID 关系",
       "保留确认的配置值；不推断运行时规则",
       reason,
+      nullStatus,
     );
   for (const field of ["id", "name"] as const)
     put(
@@ -86,8 +90,19 @@ function recordEvidence(
       localizedSources(tables, display, [0, 15, 27]),
       "seed_display_configuration_missing",
     );
-  for (const [field, value] of Object.entries(growth))
-    if (field !== "stages") put("growth", field, value, sources, "elapsed_days_not_confirmed");
+  for (const [field, value] of Object.entries(growth)) {
+    if (field === "stages") continue;
+    if (field === "regrowthStageIds" && crop)
+      put(
+        "growth",
+        field,
+        value,
+        [tableSource(tables, crop, [0, 6])],
+        "regrowth_stages_not_configured",
+        "absent",
+      );
+    else put("growth", field, value, sources, "elapsed_days_not_confirmed");
+  }
   growth.stages.forEach((stage) => {
     for (const field of ["id", "name", "plantId"] as const)
       put(
@@ -158,7 +173,7 @@ export function readPlantings(context: PlantingContext) {
     const observation = seedObservation(context, id);
     seeds.push(observation.seed);
     growths.push(result.growth);
-    recordEvidence(context, evidence, observation, result.growth, result.sources);
+    recordEvidence(context, evidence, observation, result.growth, result.sources, crop);
   }
   return {
     seeds,

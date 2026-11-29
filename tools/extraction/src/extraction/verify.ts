@@ -8,6 +8,7 @@ import { decodeTextMap } from "./source/decode/textmap.ts";
 import { ObbReader } from "./source/decode/obb.ts";
 import { readJson, writeJson } from "../workflow/json.ts";
 import { verifyCatalogSources } from "../verify/catalog.ts";
+import { verifyCatalogReferences } from "../verify/catalog-references.ts";
 import { verifyPurchaseOffers } from "../verify/purchases.ts";
 import { verifyCraftingRelations } from "../verify/crafting.ts";
 import { verifyCookingRecipes } from "../verify/cooking.ts";
@@ -77,6 +78,7 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
     source,
     fieldEvidence.fields,
   );
+  verifyCatalogReferences(dataset.catalog, tables, fieldEvidence.fields);
   verifyHairDyeing(
     dataset,
     tables,
@@ -88,7 +90,7 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
   verifyFlowerHybridization(dataset.catalog, fieldEvidence.fields, bundle.flowerHybridization);
   verifyCollectionFields(observations.diagnostics.collection, tables);
   for (const proof of observations.detailProofs) verifyProofSources(proof, tables);
-  verifyPlantings(observations.diagnostics.collection, source);
+  verifyPlantings(observations.diagnostics.collection, tables, fieldEvidence.fields);
   for (const seed of observations.diagnostics.collection.seeds) {
     const item = dataset.catalog.items.find((item) => item.id === seed.id);
     assert.ok(item && item.kind === "seed");

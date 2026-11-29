@@ -45,7 +45,7 @@ export function plantingDomainEvidence(
       {
         entity: { collection: "catalog.items", id: proof.id },
         fieldPath,
-        status: proof.status === "confirmed" ? "confirmed" : "unresolved",
+        status: proof.status === "unconfirmed" ? "unresolved" : proof.status,
         sources,
         ruleId: "client.planting.explicit_configuration",
         reasonCode: proof.reason ?? null,
