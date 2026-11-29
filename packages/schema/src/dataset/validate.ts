@@ -37,6 +37,7 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
         issue([...path, "neighborId"], `Unknown neighbor ${item.neighborId}`);
     if (item.kind === "dish")
       item.cooking?.slots.forEach((slot, slotIndex) => {
+        if (slot.kind !== "tags") return;
         for (const id of ingredientExpressionTagIds(slot.expression))
           if (!ingredientTags.has(id))
             issue([...path, "cooking", "slots", slotIndex], `Unknown ingredient tag ${id}`);

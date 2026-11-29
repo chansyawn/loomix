@@ -108,9 +108,12 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
         }
         break;
       case "dish":
-        item.cooking?.slots.forEach((slot, slotIndex) =>
-          checkItems(slot.itemIds, [...path, "cooking", "slots", slotIndex, "itemIds"]),
-        );
+        item.cooking?.slots.forEach((slot, slotIndex) => {
+          const slotPath = [...path, "cooking", "slots", slotIndex];
+          if (slot.kind === "tags") checkItems(slot.itemIds, [...slotPath, "itemIds"]);
+          else if (!items.has(slot.itemId))
+            issue([...slotPath, "itemId"], `Unknown item ${slot.itemId}`);
+        });
         if (item.cooking?.tastes)
           unique(item.cooking.tastes, (taste) => taste, [...path, "cooking", "tastes"]);
         break;

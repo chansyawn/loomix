@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import type { Dataset } from "@loomix/schema/dataset";
+import type { IngredientExpression, RecipeSlot } from "@loomix/schema/catalog";
 import type { ClientReadRecords } from "../extraction/model.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { hashTextKey } from "../extraction/source/decode/tables.ts";
@@ -285,6 +286,7 @@ export function verifyCatalogSources(
     ...dataset.catalog.collections,
   ].map((entry) => entry.id);
   assert.deepEqual(sorted(actualFormal), sorted(expectedFormal), "Exact formal admission union");
+  const directIngredientIds = new Set<number>();
   for (const item of dataset.catalog.items) {
     if (item.kind === "reference") continue;
     const row = main.get(item.id);
@@ -342,10 +344,6 @@ export function verifyCatalogSources(
     if (item.kind === "dish" && item.cooking) {
       const row = tables.rows(122).find((row) => tables.uint(row, 4) === item.id);
       assert.ok(row);
-      const rawSlots = [20, 25, 30, 35].flatMap((field) => {
-        const raw = tables.string(row, field);
-        return raw === null ? [] : [raw];
-      });
       const candidates = (name: string): number[] =>
         [...main].flatMap(([id, row]) =>
           id !== null &&
@@ -357,7 +355,25 @@ export function verifyCatalogSources(
             ? [id]
             : [],
         );
-      const expectedSlots = rawSlots.map((raw) => {
+      const expectedSlots = [20, 25, 30, 35].flatMap<RecipeSlot>((field, index) => {
+        const position = index + 1,
+          raw = tables.string(row, field),
+          itemId = tables.uint(row, field + 1);
+        if (itemId !== null) {
+          assert.ok(
+            main.has(itemId) && raw === null,
+            `Invalid direct ingredient ${item.id} slot ${position}`,
+          );
+          directIngredientIds.add(itemId);
+          return [{ position, kind: "item", itemId }];
+        }
+        if (raw === null) {
+          assert.ok(
+            [2, 3, 4].every((offset) => tables.fields(row)[field + offset] == null),
+            `Incomplete slot ${item.id}/${position}`,
+          );
+          return [];
+        }
         const alternatives = raw
           .trim()
           .split("|")
@@ -369,11 +385,11 @@ export function verifyCatalogSources(
             return { kind: "tag" as const, tagId: tag.TagId };
           }),
         );
-        const expression =
+        const expression: IngredientExpression =
           terms.length === 1
             ? terms[0]!.length === 1
               ? terms[0]![0]!
-              : { kind: "all", terms: terms[0] }
+              : { kind: "all", terms: terms[0]! }
             : {
                 kind: "any",
                 terms: terms.map((terms) =>
@@ -386,7 +402,7 @@ export function verifyCatalogSources(
             return first!.filter((id) => rest.every((values) => values.includes(id)));
           }),
         );
-        return { expression, itemIds: sorted(ids) };
+        return [{ position, kind: "tags", expression, itemIds: sorted(ids) }];
       });
       assert.deepEqual(
         item.cooking.slots,
@@ -447,6 +463,7 @@ export function verifyCatalogSources(
   }
   // 食材引用来自原始食材标签，不能只依赖发布槽位中已经使用的候选。
   const ingredientRoot = byName.get("食材");
+  for (const id of directIngredientIds) references.add(id);
   if (ingredientRoot)
     for (const [id, row] of main)
       if (

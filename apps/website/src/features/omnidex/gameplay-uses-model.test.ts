@@ -31,7 +31,7 @@ test("同一食材匹配多个槽位时，烹饪用途只链接一次菜肴详�
       items: [
         recipeFixture(900, [
           recipeSlot(categoryExpression(12), [2]),
-          recipeSlot(categoryExpression(12), [2]),
+          recipeSlot(categoryExpression(12), [2], 2),
         ]),
       ],
       series: [],

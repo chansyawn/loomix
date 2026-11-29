@@ -30,6 +30,7 @@ function item(id: number, fields: Partial<DishItem> = {}): DishItem {
     effects: null,
     tastes: null,
     unlockCondition: null,
+    chanceSource: null,
     slots: [],
     recipeItems: [],
     ...fields,
@@ -120,6 +121,23 @@ const search = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
   queryDishes(data, "items", { ...emptyQuery(), ...patch });
 
 describe("dish catalog", () => {
+  it("盛宴参与普通浏览，配方解锁筛选只匹配适用的菜肴", () => {
+    const feast = item(301, {
+      chanceSource: { dishCategory: "炖菜", minChefLevel: 4, increasedChanceAtChefLevel: 9 },
+    });
+    const input = browserData([feast, item(302, {})]);
+    expect(ids(queryDishes(input, "items", emptyQuery()).rows)).toEqual([301, 302]);
+    expect(
+      ids(
+        queryDishes(input, "items", { ...emptyQuery(), difficultyRequirements: ["无额外条件"] })
+          .rows,
+      ),
+    ).toEqual([302]);
+    expect(
+      filterGroups(browserData([feast])).find((group) => group.key === "difficultyRequirements")
+        ?.options,
+    ).toEqual([]);
+  });
   it("preserves source order and searches dish and series names", () => {
     expect(queryDishes(data, "items", emptyQuery()).rows).toEqual(items);
     expect(queryDishes(data, "series", emptyQuery()).rows).toEqual(series);
@@ -248,7 +266,7 @@ describe("dish catalog", () => {
     const { input } = ingredientsFixture();
     const crossSlotDish = recipeFixture(110, [
       recipeSlot(categoryExpression(13), [5]),
-      recipeSlot(categoryExpression(31), [2]),
+      recipeSlot(categoryExpression(31), [2], 2),
     ]);
     const ingredients = buildIngredientsData({
       ...input,

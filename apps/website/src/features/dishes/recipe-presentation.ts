@@ -11,11 +11,16 @@ export type RecipeConditionToken =
   | { kind: "operator"; value: "且" | "或" }
   | { kind: "punctuation"; value: "(" | ")" };
 
-export type DishRecipeSlotView = {
+export type DishTagsSlotView = {
+  kind: "tags";
+  position: number;
   conditionTokens: RecipeConditionToken[];
   candidates: IngredientItem[];
   references: IngredientItem[];
 };
+export type DishRecipeSlotView =
+  | DishTagsSlotView
+  | { kind: "item"; position: number; item: IngredientItem };
 
 function appendConditionTokens(
   expression: IngredientExpression,
@@ -71,8 +76,15 @@ export function buildDishRecipeSlots(
   items: ReadonlyMap<number, IngredientItem>,
 ): DishRecipeSlotView[] {
   return slots.map((slot) => {
+    if (slot.kind === "item") {
+      const item = items.get(slot.itemId);
+      if (!item) throw new Error(`Missing cooking ingredient ${slot.itemId}`);
+      return { kind: "item", position: slot.position, item };
+    }
     const matches = candidateItems(slot.itemIds, items);
     return {
+      kind: "tags",
+      position: slot.position,
       conditionTokens: conditionTokens(slot.expression, tags),
       candidates: matches.filter((item) => item.browsable !== false),
       references: matches.filter((item) => item.browsable === false),

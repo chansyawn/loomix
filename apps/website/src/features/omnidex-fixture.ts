@@ -172,6 +172,7 @@ export function catalogFixture(
               cookware: record.cookware,
               tastes: record.tastes,
               slots: record.slots,
+              chanceSource: record.chanceSource,
             },
     });
     for (const card of record.recipeItems) {

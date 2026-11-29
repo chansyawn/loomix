@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { parseDataset, validateDataset } from "../src/dataset/index.ts";
-import { CatalogSchema } from "../src/catalog/index.ts";
+import { CatalogSchema, CookingRecipeSchema } from "../src/catalog/index.ts";
 import type { ItemOf } from "../src/catalog/index.ts";
 import {
   WebsiteResourceDocumentTypeSchema,
@@ -26,6 +26,39 @@ import {
 const messages = (dataset: ReturnType<typeof datasetFixture>) =>
   validateDataset(dataset).map((issue) => issue.message);
 
+test("槽号允许空档，同一物品可被指定或作为唯一候选", () => {
+  const fixed = { kind: "item" as const, position: 1, itemId: 24 };
+  const tags = {
+    kind: "tags" as const,
+    position: 3,
+    itemIds: [24],
+    expression: { kind: "tag" as const, tagId: 10 },
+  };
+  const cooking = {
+    difficulty: null,
+    unlockCondition: null,
+    cookware: null,
+    tastes: null,
+    slots: [fixed, tags],
+    chanceSource: null,
+  };
+  expect(CookingRecipeSchema.parse(cooking)).toEqual(cooking);
+  for (const slots of [
+    [tags, fixed],
+    [fixed, fixed],
+    [{ ...fixed, position: 0 }],
+    [{ ...fixed, position: 5 }],
+    [{ ...tags, itemIds: [24, 24] }],
+    [{ ...fixed, itemIds: [24] }],
+  ])
+    expect(CookingRecipeSchema.safeParse({ ...cooking, slots }).success).toBe(false);
+  const dataset = datasetFixture();
+  dataset.catalog.items = [{ ...dish(2), cooking }];
+  expect(messages(dataset)).toContain("Unknown item 24");
+  dataset.catalog.items.push(reference(24));
+  expect(messages(dataset)).not.toContain("Unknown item 24");
+});
+
 test("菜谱物品关联有烹饪配置的菜肴，卡面可引用成品图", () => {
   const dataset = datasetFixture();
   const product = dish(2);
@@ -39,6 +72,7 @@ test("菜谱物品关联有烹饪配置的菜肴，卡面可引用成品图", ()
   dataset.catalog.items = [card, product];
   expect(messages(dataset)).toContain("Expected dish with cooking recipe 2");
   product.cooking = {
+    chanceSource: null,
     slots: [],
     tastes: null,
     difficulty: null,

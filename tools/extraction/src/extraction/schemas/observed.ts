@@ -1,27 +1,11 @@
 import { z } from "zod";
 import { IdSchema, NullableTextSchema } from "@loomix/schema/common";
-import {
-  IngredientExpressionSchema,
-  QualitySchema,
-  TastesSchema,
-  UnlockConditionSchema,
-} from "@loomix/schema/catalog";
+import { CookingRecipeSchema, QualitySchema } from "@loomix/schema/catalog";
 
 // 提取观察保留客户端原始字段与关联，发布契约只在领域组装时按需投影。
-export const ObservedRecipeSlotSchema = z.strictObject({
-  field: z.union([z.literal(20), z.literal(25), z.literal(30), z.literal(35)]),
-  rawExpression: z.string().min(1),
-  expression: IngredientExpressionSchema.nullable(),
-  itemIds: IdSchema.array().nullable(),
-});
-export const ObservedCookingRecipeSchema = z.strictObject({
+export const ObservedCookingRecipeSchema = CookingRecipeSchema.extend({
   id: IdSchema,
   productId: IdSchema,
-  difficulty: NullableTextSchema,
-  unlockCondition: UnlockConditionSchema.nullable(),
-  cookware: NullableTextSchema,
-  tastes: TastesSchema.nullable(),
-  slots: ObservedRecipeSlotSchema.array().nullable(),
 });
 export const ObservedDropSchema = z.strictObject({
   itemId: IdSchema,
@@ -64,7 +48,6 @@ export function createObservedSeedSchema<I extends z.ZodType>(image: I) {
   });
 }
 
-export type ObservedRecipeSlot = z.infer<typeof ObservedRecipeSlotSchema>;
 export type ObservedCookingRecipe = z.infer<typeof ObservedCookingRecipeSchema>;
 export type ObservedDrop = z.infer<typeof ObservedDropSchema>;
 

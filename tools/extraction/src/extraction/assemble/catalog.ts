@@ -1,5 +1,5 @@
 import type { Catalog, InspoBox, Item } from "@loomix/schema/catalog";
-import { purchaseItemIds } from "@loomix/schema/catalog";
+import { purchaseItemIds, recipeSlotItemIds } from "@loomix/schema/catalog";
 import type { ImageRef } from "@loomix/schema/assets";
 import type { CatalogObservation } from "../model.ts";
 
@@ -48,6 +48,8 @@ export function assembleCatalog(
     ...purchaseItemIds(observed),
   ]);
   for (const item of items) {
+    if (item.kind === "dish")
+      for (const id of item.cooking?.slots.flatMap(recipeSlotItemIds) ?? []) references.add(id);
     if (item.kind === "inspoCard")
       for (const material of item.recipe.materials ?? []) references.add(material.itemId);
     if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);

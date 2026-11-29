@@ -148,58 +148,9 @@ export function createCatalogSchema(image: z.ZodType<string | null> = DeliveredI
           });
         recipeIds.add(record.id);
         recipeProducts.add(record.productId);
-        const slotFields = new Set<number>();
-        record.slots?.forEach((slot, slotIndex) => {
+        record.slots.forEach((slot, slotIndex) => {
           const path = ["cookingRecipes", index, "slots", slotIndex];
-          if (slotFields.has(slot.field))
-            ctx.addIssue({
-              code: "custom",
-              path: [...path, "field"],
-              message: `Duplicate recipe slot field ${slot.field}`,
-            });
-          slotFields.add(slot.field);
-          if (slot.expression === null) {
-            if (slot.itemIds !== null)
-              ctx.addIssue({
-                code: "custom",
-                path: [...path, "itemIds"],
-                message: "Unknown expression requires null itemIds",
-              });
-          } else {
-            validateExpression(slot.expression, [...path, "expression"]);
-            const seen = new Set<number>();
-            if (slot.itemIds === null)
-              ctx.addIssue({
-                code: "custom",
-                path: [...path, "itemIds"],
-                message: "Known expression requires itemIds",
-              });
-            else {
-              const itemIds = slot.itemIds;
-              itemIds.forEach((id, itemIndex) => {
-                if (seen.has(id))
-                  ctx.addIssue({
-                    code: "custom",
-                    path: [...path, "itemIds", itemIndex],
-                    message: `Duplicate recipe item ID ${id}`,
-                  });
-                const item = records.get(id);
-                if (!item || item.kind !== "item")
-                  ctx.addIssue({
-                    code: "custom",
-                    path: [...path, "itemIds", itemIndex],
-                    message: `Recipe candidate ${id} must be a catalog item`,
-                  });
-                if (itemIndex > 0 && itemIds[itemIndex - 1]! >= id)
-                  ctx.addIssue({
-                    code: "custom",
-                    path: [...path, "itemIds", itemIndex],
-                    message: "Recipe item IDs must be sorted and unique",
-                  });
-                seen.add(id);
-              });
-            }
-          }
+          if (slot.kind === "tags") validateExpression(slot.expression, [...path, "expression"]);
         });
       });
     });

@@ -131,7 +131,7 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
     index,
     observations.imageObjects,
   );
-  verifyCookingRecipes(dataset.catalog, tables);
+  verifyCookingRecipes(dataset.catalog, tables, fieldEvidence.fields);
   const cookingItems = dataset.catalog.items.filter((item) => item.kind === "cookingRecipeItem");
   const exclusions = observations.diagnostics.cookingItemExclusions;
   assert.deepEqual(

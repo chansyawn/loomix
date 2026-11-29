@@ -34,3 +34,12 @@ export function unlockConditionLabel(condition: DishItem["unlockCondition"]): st
       return `学会指定类别菜谱（类别 ${condition.categoryId}）`;
   }
 }
+
+export function dishUnlockLabel(dish: DishItem): string | null {
+  if (dish.chanceSource && dish.unlockCondition === null) return null;
+  return unlockConditionLabel(dish.unlockCondition);
+}
+
+export function chanceSourceLabel(source: NonNullable<DishItem["chanceSource"]>): string {
+  return `烹饪等级达到 ${source.minChefLevel} 级后，制作${source.dishCategory}时有概率获得。${source.increasedChanceAtChefLevel} 级时获得概率提升。`;
+}

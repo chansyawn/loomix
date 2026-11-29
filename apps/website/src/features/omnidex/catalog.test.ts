@@ -16,7 +16,14 @@ test("菜谱与秘方只从关联入口跳到产物配方，缺图时使用成�
   const dish = {
     kind: "dish",
     image: { assetId: "dish.webp", variant: "icon" },
-    cooking: { slots: [], cookware: null, difficulty: null, tastes: null, unlockCondition: null },
+    cooking: {
+      slots: [],
+      cookware: null,
+      difficulty: null,
+      tastes: null,
+      unlockCondition: null,
+      chanceSource: null,
+    },
   };
   const card = {
     kind: "cookingRecipeItem",

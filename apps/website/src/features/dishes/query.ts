@@ -12,7 +12,7 @@ import {
 } from "../ingredients/tag-filter";
 import type { IngredientTagCounts } from "../ingredients/tag-filter";
 import type { DishesBrowserData } from "./data";
-import { unlockConditionLabel, effectValues } from "./presentation";
+import { dishUnlockLabel, effectValues } from "./presentation";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, DishView as View, ViewQuery } from "./search";
 
@@ -63,7 +63,7 @@ export function filterGroups(
     {
       key: "difficultyRequirements",
       label: "解锁条件",
-      options: options(data.items.map((row) => unlockConditionLabel(row.unlockCondition))),
+      options: options(data.items.flatMap((row) => dishUnlockLabel(row) ?? [])),
       fullWidth: true,
     },
     {
@@ -126,9 +126,10 @@ export function queryDishes(data: DishesBrowserData, view: View, query: ViewQuer
       return false;
     if (!("difficulty" in row)) return true;
     const effects = effectValues(row);
+    const unlock = dishUnlockLabel(row);
     return (
       matches(query.difficulties, [row.difficulty || missing]) &&
-      matches(query.difficultyRequirements, [unlockConditionLabel(row.unlockCondition)]) &&
+      matches(query.difficultyRequirements, unlock === null ? [] : [unlock]) &&
       matches(query.tastes, row.tastes?.length ? row.tastes : [missing]) &&
       matches(query.galaxyFlavors, splitValues(row.galaxyFlavor)) &&
       matches(query.cookwares, [row.cookware || missing]) &&

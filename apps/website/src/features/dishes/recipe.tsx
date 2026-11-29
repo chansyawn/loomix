@@ -17,6 +17,7 @@ import type { DishesDetail } from "./detail";
 import {
   buildDishRecipeSlots,
   type DishRecipeSlotView,
+  type DishTagsSlotView,
   type RecipeConditionToken,
 } from "./recipe-presentation";
 
@@ -34,7 +35,7 @@ function ConditionToken({ token }: { token: RecipeConditionToken }) {
   );
 }
 
-function ConditionSummary({ slot }: { slot: DishRecipeSlotView }) {
+function ConditionSummary({ slot }: { slot: DishTagsSlotView }) {
   const conditionText = slot.conditionTokens
     .map((token) => (token.kind === "tag" ? token.label : token.value))
     .join(" ");
@@ -50,14 +51,14 @@ function ConditionSummary({ slot }: { slot: DishRecipeSlotView }) {
   );
 }
 
-function CandidateItems({ slot, index }: { slot: DishRecipeSlotView; index: number }) {
+function CandidateItems({ slot }: { slot: DishTagsSlotView }) {
   const matches = [...slot.candidates, ...slot.references];
   if (!matches.length)
     return <p className="py-4 text-sm text-muted-foreground">暂无已收录的匹配食材</p>;
 
   return (
     <ul
-      aria-label={`食材条件 ${index + 1} 的候选食材`}
+      aria-label={`食材条件 ${slot.position} 的候选食材`}
       className="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2 overflow-y-auto overscroll-contain rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
       tabIndex={0}
     >
@@ -78,19 +79,32 @@ function CandidateItems({ slot, index }: { slot: DishRecipeSlotView; index: numb
 function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
   const expansion = useGameplayAccordion(
     "slot",
-    slots.map((_, index) => index + 1),
+    slots.map((slot) => slot.position),
   );
   if (slots.length === 0) return <p className="text-sm text-muted-foreground">食材条件尚未确认</p>;
 
   return (
     <Accordion multiple {...expansion}>
-      {slots.map((slot, index) => {
-        const anchor = gameplayAnchor("slot", index + 1);
+      {slots.map((slot) => {
+        const anchor = gameplayAnchor("slot", slot.position);
+        if (slot.kind === "item")
+          return (
+            <div key={anchor} id={anchor} className="flex items-center gap-2 py-2">
+              <span className="shrink-0">食材 {slot.position}：</span>
+              <GameplayRelationItem
+                name={slot.item.name}
+                image={slot.item.image}
+                destination={
+                  slot.item.browsable === false ? undefined : catalogEntryLocation(slot.item)
+                }
+              />
+            </div>
+          );
         return (
           <AccordionItem key={anchor} id={anchor} value={anchor}>
             <AccordionTrigger className="items-start">
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                <span className="shrink-0 whitespace-nowrap">食材 {index + 1}：</span>
+                <span className="shrink-0 whitespace-nowrap">食材 {slot.position}：</span>
                 <ConditionSummary slot={slot} />
                 <Badge variant="outline">
                   {slot.candidates.length + slot.references.length} 项候选
@@ -98,7 +112,7 @@ function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
               </span>
             </AccordionTrigger>
             <AccordionContent>
-              <CandidateItems slot={slot} index={index} />
+              <CandidateItems slot={slot} />
             </AccordionContent>
           </AccordionItem>
         );

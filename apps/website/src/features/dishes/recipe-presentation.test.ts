@@ -21,6 +21,8 @@ function ingredient(id: number, browsable = true): IngredientItem {
 }
 
 const slot = (expression: IngredientExpression, itemIds: number[]): RecipeSlot => ({
+  kind: "tags",
+  position: 1,
   expression,
   itemIds,
 });
@@ -30,6 +32,16 @@ function conditionText(tokens: RecipeConditionToken[]): string {
 }
 
 describe("dish recipe presentation", () => {
+  it("指定物品直接显示，保留槽号和仅供引用身份", () => {
+    const reference = ingredient(7, false);
+    expect(
+      buildDishRecipeSlots(
+        [{ kind: "item", position: 3, itemId: 7 }],
+        tagLabels,
+        new Map([[7, reference]]),
+      ),
+    ).toEqual([{ kind: "item", position: 3, item: reference }]);
+  });
   it("creates readable tokens while preserving nested boolean grouping", () => {
     const [view] = buildDishRecipeSlots(
       [
@@ -54,7 +66,8 @@ describe("dish recipe presentation", () => {
       new Map(),
     );
 
-    expect(conditionText(view!.conditionTokens)).toBe("( 蔬菜 或 紫色 ) 且 未收录类别");
+    if (view?.kind !== "tags") throw new Error("Expected tag slot");
+    expect(conditionText(view.conditionTokens)).toBe("( 蔬菜 或 紫色 ) 且 未收录类别");
     expect(view?.conditionTokens.at(-1)).toMatchObject({ kind: "tag", resolved: false });
   });
 
@@ -71,7 +84,8 @@ describe("dish recipe presentation", () => {
       items,
     );
 
-    expect(view?.candidates.map((item) => item.id)).toEqual([3, 1]);
+    if (view?.kind !== "tags") throw new Error("Expected tag slot");
+    expect(view.candidates.map((item) => item.id)).toEqual([3, 1]);
     expect(view?.references.map((item) => item.id)).toEqual([2]);
     expect(conditionText(view!.conditionTokens)).toBe("蔬菜");
   });
@@ -82,7 +96,7 @@ describe("dish recipe presentation", () => {
       tagLabels,
       new Map(),
     );
-    expect(views.map((view) => view.candidates)).toEqual([[]]);
+    expect(views).toMatchObject([{ kind: "tags", candidates: [] }]);
     expect(buildDishRecipeSlots([], tagLabels, new Map())).toEqual([]);
   });
 });

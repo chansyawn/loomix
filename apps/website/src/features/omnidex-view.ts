@@ -65,6 +65,7 @@ export type DishItem = CatalogEntrySummary & {
   effects: DishEffect[] | null;
   tastes: CookingRecipe["tastes"];
   unlockCondition: UnlockCondition | null | undefined;
+  chanceSource: CookingRecipe["chanceSource"];
   slots: RecipeSlot[];
 };
 export type ClothingItem = CategorizedRecord & {
@@ -275,6 +276,7 @@ export function toOmnidexView(
           effects: item.effects,
           tastes: item.cooking?.tastes ?? null,
           unlockCondition: item.cooking?.unlockCondition,
+          chanceSource: item.cooking?.chanceSource ?? null,
           slots: item.cooking?.slots ?? [],
         });
         break;

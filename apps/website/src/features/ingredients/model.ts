@@ -1,11 +1,11 @@
 import type { IngredientExpression } from "@loomix/schema/catalog";
+import { recipeSlotItemIds } from "@loomix/schema/catalog";
 import type { OmnidexView, DishItem, IngredientItem } from "../omnidex-view";
 import { ingredientLeafTags as leafTagsOf, ingredientUsageTags } from "./tag-filter";
 import type { IngredientTag, IngredientTagSource } from "./tag-source";
 
 export type IngredientCondition = {
   position: number;
-  expression: IngredientExpression;
   label: string;
 };
 export type IngredientDishMatch = { dish: DishItem; conditions: IngredientCondition[] };
@@ -56,21 +56,19 @@ export function buildIngredientsData(
   const byItem: MatchIndex = new Map();
   const ingredientCandidatesByDishId = new Map<number, Set<number>>();
   for (const dish of view.dishes.items) {
-    dish.slots.forEach((slot, index) => {
-      const condition = {
-        position: index + 1,
-        expression: slot.expression,
-        label: ingredientConditionLabel(slot.expression, tagSource.byId),
-      };
-      // 解析后的候选项保留交集（all）与并集（any）语义。
-      for (const id of new Set(slot.itemIds)) {
-        if (!itemsById.has(id)) continue;
-        addMatch(byItem, id, dish, condition);
-        const candidates = ingredientCandidatesByDishId.get(dish.id) ?? new Set<number>();
+    const candidates = new Set<number>();
+    for (const slot of dish.slots) {
+      const tagLabel =
+        slot.kind === "tags" ? ingredientConditionLabel(slot.expression, tagSource.byId) : null;
+      for (const id of new Set(recipeSlotItemIds(slot))) {
+        const item = view.ingredientItemsById.get(id);
+        if (!item || item.browsable === false) continue;
+        itemsById.set(id, item);
+        addMatch(byItem, id, dish, { position: slot.position, label: tagLabel ?? item.name });
         candidates.add(id);
-        ingredientCandidatesByDishId.set(dish.id, candidates);
       }
-    });
+    }
+    if (candidates.size) ingredientCandidatesByDishId.set(dish.id, candidates);
   }
   return {
     tagSource,
@@ -85,12 +83,8 @@ export function buildIngredientsData(
 export function ingredientUsage(data: IngredientsData, itemId: number): IngredientUsage | null {
   if (!data.itemsById.has(itemId)) return null;
   const tags = ingredientUsageTags(data.tagSource, itemId);
-  return tags.length
-    ? {
-        tags,
-        dishes: data.dishesByItemId.get(itemId) ?? [],
-      }
-    : null;
+  const dishes = data.dishesByItemId.get(itemId) ?? [];
+  return tags.length || dishes.length ? { tags, dishes } : null;
 }
 
 export function ingredientLeafTags(data: IngredientsData, itemId: number): IngredientTag[] {

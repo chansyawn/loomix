@@ -70,6 +70,8 @@ export const profile = {
     qualities: 83,
     recipeDifficulty: 121,
     recipes: 122,
+    cookingChanceSources: 125,
+    chefLevels: 88,
     cookware: 126,
     creatureScale: 132,
     habits: 134,
@@ -151,6 +153,7 @@ export const profile = {
     },
   ],
   expected: { textmap: 116673, tables: 724 },
+  cookingChance: { unlockText: 735256585, increaseText: 735256590 },
   cookingRecipeItems: {
     type: 300,
     background: {

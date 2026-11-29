@@ -56,7 +56,15 @@ test("物品与食谱引用同一标签身份，食谱受食材子树约束", ()
       unlockCondition: null,
       cookware: null,
       tastes: null,
-      slots: [{ expression: { kind: "tag" as const, tagId: 11 }, itemIds: [1] }],
+      chanceSource: null,
+      slots: [
+        {
+          position: 1,
+          kind: "tags" as const,
+          expression: { kind: "tag" as const, tagId: 11 },
+          itemIds: [1],
+        },
+      ],
     },
   };
   dataset.catalog.items.push(reference(1), meal);

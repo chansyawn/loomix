@@ -18,6 +18,7 @@ function setRecipe(
             difficulty: null,
             unlockCondition: null,
             cookware: null,
+            chanceSource: null,
             tastes: null,
             ...recipe,
           },
@@ -262,8 +263,8 @@ test("ingredient categories and recursive recipes validate catalog references", 
   setRecipe(catalog, dish.id, {
     slots: [
       {
-        field: 20,
-        rawExpression: "食材_A&食材_B|食材_A",
+        position: 1,
+        kind: "tags",
         expression: {
           kind: "any",
           terms: [
@@ -300,7 +301,7 @@ test("ingredient and recipe references reject duplicates, invalid kinds, and unk
     { id: 101, tagName: "食材_A", name: "A", parentId: 100, itemIds: [] },
   ];
   setRecipe(catalog, dish.id, {
-    slots: [{ field: 20, rawExpression: "食材_A", expression: null, itemIds: null }],
+    slots: [{ position: 2, kind: "item", itemId: plant.id }],
   });
   expect(parseCatalog(catalog)).toEqual(catalog);
 
@@ -318,8 +319,8 @@ test("ingredient and recipe references reject duplicates, invalid kinds, and unk
       setRecipe(value, record.id, {
         slots: [
           {
-            field: 20,
-            rawExpression: "食材_A",
+            position: 1,
+            kind: "tags",
             expression: { kind: "tag", tagId: 999 },
             itemIds: [],
           },
@@ -334,10 +335,10 @@ test("ingredient and recipe references reject duplicates, invalid kinds, and unk
       setRecipe(value, record.id, {
         slots: [
           {
-            field: 20,
-            rawExpression: "食材_A",
+            position: 1,
+            kind: "tags",
             expression: { kind: "tag", tagId: 101 },
-            itemIds: null,
+            itemIds: [plant.id, plant.id],
           },
         ],
       });
@@ -349,8 +350,6 @@ test("ingredient and recipe references reject duplicates, invalid kinds, and unk
     expect(() => parseCatalog(value)).toThrow();
   }
   setRecipe(catalog, dish.id, { slots: [] });
-  expect(parseCatalog(catalog)).toEqual(catalog);
-  setRecipe(catalog, dish.id, { slots: null });
   expect(parseCatalog(catalog)).toEqual(catalog);
   setRecipe(catalog, dish.id, null);
   expect(parseCatalog(catalog)).toEqual(catalog);

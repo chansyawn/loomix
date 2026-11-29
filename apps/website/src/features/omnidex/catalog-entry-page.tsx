@@ -4,7 +4,7 @@ import { CatalogTitleMetadata, overviewFieldGroups } from "./overview-fields";
 import type { CatalogEntryDetail } from "./catalog-entry-detail";
 import type { ShopPurchaseQuotes } from "./purchase-quotes";
 import { DetailPage } from "@/features/detail-page/detail-page";
-import { findWikiScroll, wikiScrollId } from "@/infrastructure/wiki-scroll";
+import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/infrastructure/wiki-scroll";
 import { clothingDetailPresentation } from "../clothing/detail-presentation";
 import type { HairDyeingRegion, ReadHairDyeing } from "../clothing/hair-dyeing";
 import { useDetailResource, type DetailResourceState } from "../detail-page/use-detail-resource";
@@ -58,9 +58,15 @@ export function CatalogEntryPage({
   const pendingScroll = useRef<{ element: HTMLElement; from: number; to: number } | null>(null);
   const pendingAnchor = useRef<string | undefined>(undefined);
   function beforeRelationsChange() {
-    if (hash && !content.current?.querySelector(`#${CSS.escape(hash)}`))
-      pendingAnchor.current = hash;
     const element = findWikiScroll(content.current);
+    if (hash) {
+      const target = content.current?.querySelector<HTMLElement>(`#${CSS.escape(hash)}`);
+      if (
+        !target ||
+        (element && Math.abs(element.scrollTop - anchorScrollTop(element, target)) <= 1)
+      )
+        pendingAnchor.current = hash;
+    }
     if (!element || !restore) return;
     const maxScroll = Math.max(0, element.scrollHeight - element.clientHeight);
     if (restore.scrollY > maxScroll && element.scrollTop === maxScroll)

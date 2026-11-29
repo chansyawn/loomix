@@ -6,7 +6,7 @@ import { textColumn, tableLinkClassName } from "../list-page/table-columns";
 import type { ListColumn } from "../list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "../omnidex/membership";
-import { unlockConditionLabel, effectSummary, formatTastes } from "./presentation";
+import { dishUnlockLabel, effectSummary, formatTastes } from "./presentation";
 import type { DishView as View } from "./search";
 
 export type DishesRow = DishItem | DishSeries;
@@ -74,7 +74,7 @@ export function dishesTableColumns(view: View, groups: DishSeries[] = []): ListC
       "difficulty" in record ? record.cookware : null,
     ),
     textColumn("unlockCondition", "解锁条件", 240, (record) =>
-      "difficulty" in record ? unlockConditionLabel(record.unlockCondition) : null,
+      "difficulty" in record ? (dishUnlockLabel(record) ?? "—") : null,
     ),
     textColumn("effects", "效果", 320, (record) =>
       "difficulty" in record ? effectSummary(record) : null,

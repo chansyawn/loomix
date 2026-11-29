@@ -182,6 +182,7 @@ test("dish details retain tastes, structured effects and unlock requirements", (
       cookware: "烤箱",
       tastes: ["甜", "咸"],
       slots: [],
+      chanceSource: null,
       unlockCondition: { kind: "chefLevelGreaterOrEqual", level: 5 },
     },
   });
