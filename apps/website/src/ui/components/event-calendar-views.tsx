@@ -20,9 +20,7 @@ export function EventCalendarViews({
       dayHeaderAlign="center"
       dayHeaderClass="justify-center border-y bg-muted/40"
       dayHeaderInnerClass="py-2 text-xs text-muted-foreground"
-      dayCellClass={(info) =>
-        cn("border", isSelectedDay(info.date) && "bg-accent/60 inset-ring-2 inset-ring-ring")
-      }
+      dayCellClass="border"
       dayCellTopClass="flex justify-center"
       dayCellTopContent={(info) =>
         info.textParts.find((part) => part.type === "day")?.value ?? info.dayNumberText
@@ -31,7 +29,9 @@ export function EventCalendarViews({
         cn(
           "m-1 inline-flex size-7 items-center justify-center rounded-full text-sm whitespace-nowrap hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
           info.isOther && "text-muted-foreground",
-          info.isToday && "bg-primary font-semibold text-primary-foreground hover:bg-primary",
+          info.isToday && "bg-secondary font-semibold text-secondary-foreground hover:bg-secondary",
+          isSelectedDay(info.date) &&
+            "bg-primary font-semibold text-primary-foreground hover:bg-primary",
         )
       }
       dayCellBottomClass="min-h-4 sm:min-h-6"
