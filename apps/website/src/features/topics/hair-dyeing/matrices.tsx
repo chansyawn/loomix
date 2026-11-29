@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
 import { QualityBar } from "@/features/omnidex/quality";
 import { Table } from "@/ui/components/table";
+import { Toggle } from "@/ui/components/toggle";
 import { FlowerRelation } from "./flower-relation";
 import type { DyeingTopic, DyeRecipe } from "./model";
 import {
@@ -75,15 +76,14 @@ function RecipeCell({
     selection.targetId !== null || selection.quality !== null || selection.flower !== null;
   const label = `${input}，${recipe.group?.name ?? "无规则"}${missing ? "，缺花材" : ""}`;
   return (
-    <button
-      type="button"
+    <Toggle
       className={styles["dye-swatch"]}
       title={label}
       aria-label={enabled && filtering ? `${label}，符合当前筛选` : label}
-      aria-pressed={selected}
+      pressed={selected}
       disabled={!enabled}
       data-missing={missing || undefined}
-      onClick={() => onPick({ kind: "recipe", recipe, rowTag })}
+      onPressedChange={() => onPick({ kind: "recipe", recipe, rowTag })}
     >
       <span className={styles["swatch-chip"]}>
         <SwatchFace
@@ -95,7 +95,7 @@ function RecipeCell({
           <CheckIcon aria-hidden="true" strokeWidth={3} className={styles["swatch-check"]} />
         )}
       </span>
-    </button>
+    </Toggle>
   );
 }
 
@@ -235,16 +235,15 @@ export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
                 const label = `${family.name} × ${tag}，${matches.map((flower) => flower.name).join("、")}，筛选配方`;
                 return (
                   <td key={tag}>
-                    <button
-                      type="button"
+                    <Toggle
                       className={styles["dye-cell"]}
                       data-hit={linked || undefined}
                       aria-label={label}
-                      aria-pressed={
+                      pressed={
                         selection.flower?.familyId === family.id && selection.flower.tag === tag
                       }
                       disabled={linked === false}
-                      onClick={() => onPick(cell)}
+                      onPressedChange={() => onPick(cell)}
                     >
                       {matches.map((flower) => (
                         <span key={flower.id} className="relative inline-flex">
@@ -256,7 +255,7 @@ export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
                           <QualityBar quality={flower.quality} className="h-0.5" />
                         </span>
                       ))}
-                    </button>
+                    </Toggle>
                   </td>
                 );
               })}

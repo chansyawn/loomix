@@ -135,14 +135,16 @@
 .dye-families th:first-child {
   text-align: start;
 }
-.dye-swatch {
-  display: grid;
-  place-items: center;
+.dye-swatch,
+.dye-cell {
+  display: flex;
   width: 100%;
+  min-width: 0;
+  height: auto;
+}
+.dye-swatch {
   min-height: 2.25rem;
   padding: 3px;
-  border-radius: 0.5rem;
-  cursor: pointer;
 }
 .swatch-chip {
   position: relative;
@@ -155,11 +157,7 @@
   height: auto;
   overflow: visible;
 }
-.dye-swatch:disabled {
-  cursor: default;
-  opacity: 0.28;
-}
-.dye-swatch[aria-pressed="true"] [data-slot="swatch-outline"] {
+.dye-swatch[data-pressed] [data-slot="swatch-outline"] {
   stroke: var(--dye-selection);
   stroke-width: 3px;
 }
@@ -185,41 +183,13 @@
   box-shadow: 0 0 0 1px var(--background);
 }
 .dye-cell {
-  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
   gap: 2px;
-  width: 100%;
   min-height: 2rem;
-  padding-block: 2px;
-  border: 1px solid transparent;
-  border-radius: 0.3rem;
-  cursor: pointer;
+  padding: 2px 0;
 }
-.dye-cell[data-hit] {
+.dye-cell[data-hit]:not([data-pressed], :hover) {
   background: var(--secondary);
-}
-.dye-cell[aria-pressed="true"] {
-  border-color: var(--dye-selection);
-  box-shadow: inset 0 0 0 1px var(--dye-selection);
-}
-.dye-cell:disabled {
-  opacity: 0.28;
-  cursor: default;
-}
-.dye-swatch:focus-visible,
-.dye-cell:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: -1px;
-}
-@media (hover: hover) {
-  .dye-swatch:not(:disabled):hover {
-    background: var(--accent);
-  }
-  .dye-cell:not(:disabled):hover {
-    border-color: var(--dye-selection);
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .swatch-chip {
