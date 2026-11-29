@@ -10,6 +10,7 @@ import { RecordImage } from "./record-image";
 export function GameplayRelationItem({
   name,
   image,
+  imageFallback = "icon",
   thumbnail,
   cardBackground,
   quantity,
@@ -19,6 +20,7 @@ export function GameplayRelationItem({
 }: {
   name: string;
   image: string | null;
+  imageFallback?: "icon" | "none";
   thumbnail?: ReactNode;
   cardBackground?: string | null;
   quantity?: number;
@@ -55,11 +57,12 @@ export function GameplayRelationItem({
     />
   ) : (
     <RecordImage
+      key={image}
       image={image}
       name=""
       inset="none"
       background="none"
-      fallback="icon"
+      fallback={imageFallback}
       className={cn(
         "shrink-0",
         variant === "default"

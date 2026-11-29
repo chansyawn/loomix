@@ -9,6 +9,7 @@ export type DetailEntry = {
   key: string | number;
   name: string;
   image: string | null;
+  imageFallback?: "icon" | "none";
   cardBackground?: string | null;
   destination?: Destination;
   note?: string;
