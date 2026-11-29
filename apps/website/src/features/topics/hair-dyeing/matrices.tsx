@@ -2,6 +2,7 @@ import { CheckIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
 import { Table } from "@/ui/components/table";
+import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import type { DyeingTopic, DyeRecipe } from "./model";
 import {
   allowedFlowerTags,
@@ -97,35 +98,37 @@ function RecipeCell({
 
 export function TargetColors({ data, selection, onPick }: MatrixProps) {
   if (!data.targets.length) return null;
+  const selected = selection.targetId?.toString() ?? "all";
   return (
-    <div className={styles["target-colors"]} role="group" aria-label="按目标发色反查">
+    <div className={styles["target-colors"]}>
       <span>目标发色</span>
-      <button
-        className={styles["target-color"]}
-        type="button"
-        aria-pressed={selection.targetId === null}
-        onClick={() => onPick({ kind: "target", groupId: null })}
+      <ToggleGroup
+        aria-label="按目标发色反查"
+        variant="outline"
+        size="sm"
+        spacing={1}
+        className="min-w-0 flex-wrap"
+        value={[selected]}
+        onValueChange={([value = selected]) =>
+          onPick({ kind: "target", groupId: value === "all" ? null : Number(value) })
+        }
       >
-        全部
-      </button>
-      {data.targets.map((group) => {
-        const target = { kind: "target", groupId: group.id } as const;
-        const label = `反查${group.name}的配方`;
-        return (
-          <button
-            key={group.id}
-            className={styles["target-color"]}
-            type="button"
-            aria-label={label}
-            title={label}
-            aria-pressed={selection.targetId === group.id}
-            onClick={() => onPick(target)}
-          >
-            <SwatchFace shape="group" color={group.color} className="size-4" />
-            {shortColorName(group.name)}
-          </button>
-        );
-      })}
+        <ToggleGroupItem value="all">全部</ToggleGroupItem>
+        {data.targets.map((group) => {
+          const label = `反查${group.name}的配方`;
+          return (
+            <ToggleGroupItem
+              key={group.id}
+              value={String(group.id)}
+              aria-label={label}
+              title={label}
+            >
+              <SwatchFace shape="group" color={group.color} className="size-4" />
+              {shortColorName(group.name)}
+            </ToggleGroupItem>
+          );
+        })}
+      </ToggleGroup>
     </div>
   );
 }
