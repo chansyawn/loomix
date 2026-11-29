@@ -89,7 +89,7 @@ export function DetailChapter({
     >
       <div
         ref={headingRef}
-        className="sticky top-(--detail-sticky-top) z-10 flex items-center justify-between gap-2 border-b bg-background py-2"
+        className="sticky top-(--detail-sticky-top) z-10 -mx-px flex items-center justify-between gap-2 border-b bg-background px-px py-2"
       >
         <h2
           id={headingId}
