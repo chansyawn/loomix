@@ -89,7 +89,7 @@ export function DetailChapter({
     >
       <div
         ref={headingRef}
-        className="sticky top-(--detail-sticky-top) z-10 -mx-px flex items-center justify-between gap-2 border-b bg-background px-px py-2"
+        className="sticky top-0 z-10 -mx-px flex items-center justify-between gap-2 border-b bg-background px-px py-2"
       >
         <h2
           id={headingId}
@@ -104,7 +104,7 @@ export function DetailChapter({
       </div>
       <div
         id={contentId}
-        className="min-w-0 [--detail-anchor-offset:calc(var(--detail-sticky-top)+var(--detail-heading-height,0px))]"
+        className="min-w-0 [--detail-anchor-offset:var(--detail-heading-height,0px)]"
       >
         {previewGrid ? (
           <ul

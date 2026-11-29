@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { LayersIcon } from "lucide-react";
 import type { DetailNavigation } from "@/features/detail-page/detail-nav-group";
 import { catalogEntryLocation, type OmnidexOrigin } from "./entry-location";
 import { RecordImage } from "./record-image";
@@ -14,8 +13,6 @@ export function catalogEntryNavigation(
   const highlightedId = model.highlightedId ?? currentId;
   return {
     title: "关联物品",
-    icon: LayersIcon,
-    align: "end",
     notice: model.notice,
     lists: model.groups.map((group) => ({
       key: group.key,

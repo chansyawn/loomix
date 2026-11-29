@@ -7,14 +7,12 @@ function anchorOffset(target: HTMLElement) {
 
 export function useReadingSection({
   contentRef,
-  navigationRef,
   sectionsKey,
   hash,
   historyKey,
   revisit,
 }: {
   contentRef: RefObject<HTMLDivElement | null>;
-  navigationRef: RefObject<HTMLDivElement | null>;
   sectionsKey: string;
   hash: string;
   historyKey?: string;
@@ -24,7 +22,6 @@ export function useReadingSection({
 
   useEffect(() => {
     const content = contentRef.current;
-    const navigation = navigationRef.current;
     const scrollport = findWikiScroll(content);
     if (!content || !scrollport) return;
 
@@ -75,7 +72,6 @@ export function useReadingSection({
     const observer = new ResizeObserver(schedule);
     observer.observe(scrollport);
     observer.observe(content);
-    if (navigation) observer.observe(navigation);
     for (const { container } of sections) observer.observe(container);
     scrollport.addEventListener("scroll", schedule, { passive: true });
     schedule();
@@ -85,7 +81,7 @@ export function useReadingSection({
       observer.disconnect();
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
-  }, [contentRef, navigationRef, sectionsKey, hash, historyKey, revisit]);
+  }, [contentRef, sectionsKey, hash, historyKey, revisit]);
 
   return activeId;
 }

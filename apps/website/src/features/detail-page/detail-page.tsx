@@ -1,10 +1,19 @@
-import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import {
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { createPortal } from "react-dom";
+import { HeaderActionsContext } from "@/features/layout/header-actions";
 import { findWikiScroll } from "@/infrastructure/wiki-scroll";
 import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
 import { DetailChapter, type DetailSection } from "./detail-headings";
-import { DetailNavGroup, type DetailNavigation } from "./detail-nav-group";
-import { DetailToc } from "./detail-toc";
+import { DetailNavGroup, DetailNavMenu, type DetailNavigation } from "./detail-nav-group";
+import { useDetailToc } from "./use-detail-toc";
 import { DetailFields, type DetailFieldGroup } from "./detail-fields";
 
 export type { DetailField } from "./detail-fields";
@@ -39,22 +48,17 @@ export function DetailPage({
   relatedNavigation,
 }: DetailPageProps) {
   const contentRef = useRef<HTMLDivElement>(null);
-  const navigationRef = useRef<HTMLDivElement>(null);
-  const targets = [{ id: overviewId, title: "概览" }, ...sections];
+  const toc = useDetailToc({
+    targets: sections.length ? [{ id: overviewId, title: "概览" }, ...sections] : [],
+    contentRef,
+  });
+  const groups = [toc, relatedNavigation].filter((group) => group !== undefined);
 
   return (
     <DetailFrame
       image={image}
       contentRef={contentRef}
-      navigationRef={navigationRef}
-      navigation={
-        <>
-          {sections.length > 0 && (
-            <DetailToc targets={targets} contentRef={contentRef} navigationRef={navigationRef} />
-          )}
-          {relatedNavigation && <DetailNavGroup {...relatedNavigation} />}
-        </>
-      }
+      navigation={groups.length > 0 && <DetailNavigationPanel groups={groups} />}
     >
       <section
         id={overviewId}
@@ -85,62 +89,73 @@ export function DetailPage({
   );
 }
 
+function DetailNavigationPanel({
+  groups = [],
+  children,
+}: {
+  groups?: readonly DetailNavigation[];
+  children?: ReactNode;
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const headerActions = useContext(HeaderActionsContext);
+  const [compact, setCompact] = useState(false);
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const scrollport = findWikiScroll(panel);
+    if (!panel || !scrollport) return;
+    const measure = () => {
+      setCompact(getComputedStyle(panel).display === "none");
+      panel.style.setProperty("--detail-scrollport-height", `${scrollport.clientHeight}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    observer.observe(scrollport);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={panelRef}
+      className="sticky top-4 hidden max-h-[calc(var(--detail-scrollport-height,100svh)-2rem)] min-w-0 shrink-0 flex-col gap-2 overflow-y-auto rounded-2xl border bg-background p-2.5 @min-[48rem]/detail-page:flex"
+    >
+      {compact && headerActions && groups.length > 0
+        ? createPortal(<DetailNavMenu groups={groups} />, headerActions)
+        : (children ?? groups.map((group) => <DetailNavGroup key={group.title} {...group} />))}
+    </div>
+  );
+}
+
 function DetailFrame({
   image,
   navigation,
   children,
   contentRef,
-  navigationRef,
   loadingLabel,
 }: {
   image: ReactNode;
   navigation: ReactNode;
   children: ReactNode;
   contentRef?: RefObject<HTMLDivElement | null>;
-  navigationRef?: RefObject<HTMLDivElement | null>;
   loadingLabel?: string;
 }) {
-  const frameRef = useRef<HTMLElement>(null);
-
-  useLayoutEffect(() => {
-    const frame = frameRef.current;
-    const navigation = navigationRef?.current;
-    const scrollport = findWikiScroll(frame);
-    if (!frame || !navigation || !scrollport) return;
-
-    const measure = () => {
-      frame.style.setProperty("--detail-scrollport-height", `${scrollport.clientHeight}px`);
-      frame.style.setProperty("--detail-nav-height", `${navigation.offsetHeight}px`);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(scrollport);
-    observer.observe(navigation);
-    return () => observer.disconnect();
-  }, [navigationRef]);
-
   return (
     <article
-      ref={frameRef}
       aria-label={loadingLabel}
       aria-busy={loadingLabel ? true : undefined}
       className="@container/detail-page mx-auto w-full max-w-6xl"
     >
       <div className="grid items-start gap-6 pb-10 @min-[48rem]/detail-page:grid-cols-[clamp(14rem,25%,18rem)_minmax(0,1fr)] @min-[48rem]/detail-page:gap-10 @min-[48rem]/detail-page:pt-6">
         <div className="contents @min-[48rem]/detail-page:flex @min-[48rem]/detail-page:flex-col @min-[48rem]/detail-page:self-stretch">
-          <div
-            ref={navigationRef}
-            className="sticky top-0 z-20 flex min-w-0 items-center justify-between gap-1 border-b bg-background py-1 empty:hidden @max-[48rem]/detail-page:-mx-px @max-[48rem]/detail-page:px-px @min-[48rem]/detail-page:top-4 @min-[48rem]/detail-page:max-h-[calc(var(--detail-scrollport-height,100svh)-2rem)] @min-[48rem]/detail-page:shrink-0 @min-[48rem]/detail-page:flex-col @min-[48rem]/detail-page:items-stretch @min-[48rem]/detail-page:gap-2 @min-[48rem]/detail-page:overflow-y-auto @min-[48rem]/detail-page:rounded-2xl @min-[48rem]/detail-page:border @min-[48rem]/detail-page:p-2.5"
-          >
-            {navigation}
-          </div>
-          <div className="mx-auto w-full max-w-72 overflow-hidden rounded-3xl border bg-muted/30 @min-[48rem]/detail-page:order-first @min-[48rem]/detail-page:mb-4">
+          <div className="mx-auto w-full max-w-72 overflow-hidden rounded-3xl border bg-muted/30 @min-[48rem]/detail-page:mb-4">
             {image}
           </div>
+          {navigation}
         </div>
         <div
           ref={contentRef}
-          className="@container/detail-content mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-7 [--detail-anchor-offset:var(--detail-sticky-top)] [--detail-sticky-top:var(--detail-nav-height,0px)] sm:gap-8 @min-[48rem]/detail-page:[--detail-sticky-top:0px] **:[[id]]:scroll-mt-(--detail-anchor-offset)"
+          className="@container/detail-content mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-7 sm:gap-8 **:[[id]]:scroll-mt-(--detail-anchor-offset,0px)"
         >
           {children}
         </div>
@@ -161,11 +176,11 @@ export function DetailPageLoading({
       loadingLabel={label}
       image={<Skeleton className={cn("w-full", imageAspect)} />}
       navigation={
-        <>
-          <Skeleton className="h-11 w-24 @min-[48rem]/detail-page:h-4" />
-          <Skeleton className="hidden h-8 w-full @min-[48rem]/detail-page:block" />
-          <Skeleton className="hidden h-8 w-full @min-[48rem]/detail-page:block" />
-        </>
+        <DetailNavigationPanel>
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+        </DetailNavigationPanel>
       }
     >
       <Skeleton className="h-10 w-2/3" />

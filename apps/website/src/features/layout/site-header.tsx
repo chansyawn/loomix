@@ -22,8 +22,9 @@ import {
 } from "@/ui/components/breadcrumb";
 import { Separator } from "@/ui/components/separator";
 import { SidebarTrigger } from "@/ui/components/sidebar";
+import type { Ref } from "react";
 
-export function SiteHeader() {
+export function SiteHeader({ actionsRef }: { actionsRef: Ref<HTMLDivElement> }) {
   const { pathname, detail, detailTitle } = useRouterState({
     select: (state) => {
       const data: unknown = state.matches.at(-1)?.loaderData;
@@ -62,8 +63,8 @@ export function SiteHeader() {
         orientation="vertical"
         className="mr-2 data-vertical:h-4 data-vertical:self-center"
       />
-      <Breadcrumb aria-label="页面导航">
-        <BreadcrumbList>
+      <Breadcrumb aria-label="页面导航" className="min-w-0">
+        <BreadcrumbList className="flex-nowrap whitespace-nowrap">
           {group && (
             <>
               <BreadcrumbItem
@@ -113,14 +114,17 @@ export function SiteHeader() {
             </>
           )}
           <BreadcrumbItem className="min-w-0">
-            <BreadcrumbPage>
-              {detail || neighborDetail || starseaDetail || vignetteDetail
-                ? (detailTitle ?? "详情")
-                : title}
+            <BreadcrumbPage className="min-w-0">
+              <span className="block truncate">
+                {detail || neighborDetail || starseaDetail || vignetteDetail
+                  ? (detailTitle ?? "详情")
+                  : title}
+              </span>
             </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
+      <div ref={actionsRef} className="ms-auto shrink-0 empty:hidden" />
     </header>
   );
 }

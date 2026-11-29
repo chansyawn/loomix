@@ -1,7 +1,6 @@
 import { createLink, useRouterState } from "@tanstack/react-router";
-import { ListIcon } from "lucide-react";
 import { useState, type ComponentProps, type MouseEvent, type RefObject } from "react";
-import { DetailNavGroup } from "./detail-nav-group";
+import type { DetailNavigation } from "./detail-nav-group";
 import { useReadingSection } from "./use-reading-section";
 
 type DetailTocEntry = { id: string; title: string };
@@ -19,15 +18,13 @@ const SectionLink = createLink(function SectionAnchor({
   );
 });
 
-export function DetailToc({
+export function useDetailToc({
   targets,
   contentRef,
-  navigationRef,
 }: {
   targets: readonly DetailTocEntry[];
   contentRef: RefObject<HTMLDivElement | null>;
-  navigationRef: RefObject<HTMLDivElement | null>;
-}) {
+}): DetailNavigation | undefined {
   const { hash, historyKey } = useRouterState({
     select: ({ location }) => ({ hash: location.hash, historyKey: location.state.__TSR_key }),
     structuralSharing: true,
@@ -37,7 +34,6 @@ export function DetailToc({
   const sectionsKey = targetIds.join(" ");
   const readingSection = useReadingSection({
     contentRef,
-    navigationRef,
     sectionsKey,
     hash,
     historyKey,
@@ -80,14 +76,10 @@ export function DetailToc({
       ),
     };
   }
-  const items = targets.map(sectionLink);
-
-  return (
-    <DetailNavGroup
-      title="目录"
-      label="页面目录"
-      icon={ListIcon}
-      lists={[{ key: "sections", items }]}
-    />
-  );
+  if (!targets.length) return undefined;
+  return {
+    title: "目录",
+    label: "本页目录",
+    lists: [{ key: "sections", items: targets.map(sectionLink) }],
+  };
 }

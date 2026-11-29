@@ -2,15 +2,20 @@ import { AppSidebar } from "@/features/layout/app-sidebar";
 import { SiteHeader } from "@/features/layout/site-header";
 import { wikiScrollId } from "@/infrastructure/wiki-scroll";
 import { SidebarInset, SidebarProvider } from "@/ui/components/sidebar";
+import { useState } from "react";
+import { HeaderActionsContext } from "./header-actions";
 
 export function WikiLayout({ children }: { children: React.ReactNode }) {
+  const [headerActions, setHeaderActions] = useState<HTMLDivElement | null>(null);
   return (
     <SidebarProvider className="h-svh overflow-hidden">
       <AppSidebar />
       <SidebarInset className="min-h-0 min-w-0 overflow-clip">
-        <SiteHeader />
+        <SiteHeader actionsRef={setHeaderActions} />
         <div className="min-h-0 flex-1 overflow-y-auto" data-scroll-restoration-id={wikiScrollId}>
-          <div className="container mx-auto px-4 md:px-6">{children}</div>
+          <div className="container mx-auto px-4 md:px-6">
+            <HeaderActionsContext value={headerActions}>{children}</HeaderActionsContext>
+          </div>
         </div>
       </SidebarInset>
     </SidebarProvider>
