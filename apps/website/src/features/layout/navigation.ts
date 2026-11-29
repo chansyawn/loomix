@@ -2,6 +2,7 @@ import {
   ArmchairIcon,
   BugIcon,
   CookingPotIcon,
+  Flower2Icon,
   OrbitIcon,
   HomeIcon,
   PackageIcon,
@@ -30,7 +31,10 @@ export const omnidexNavigation = {
 
 export const topicsNavigation = {
   title: "专题",
-  items: [{ title: "染发", to: "/hair-dyeing", icon: PaletteIcon }],
+  items: [
+    { title: "染发", to: "/hair-dyeing", icon: PaletteIcon },
+    { title: "花卉", to: "/flowers", icon: Flower2Icon },
+  ],
 } as const;
 
 export const navigationGroups = [omnidexNavigation, topicsNavigation] as const;
