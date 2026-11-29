@@ -29,32 +29,29 @@ function ink(color?: string): CSSProperties {
   return { "--cell-paint": color ?? "var(--muted)" } as CSSProperties;
 }
 
-function MatrixHead({
-  data,
-  label,
-  linkedTags,
-}: {
-  data: DyeingTopic;
-  label: string;
-  linkedTags?: ReadonlySet<string> | null;
-}) {
+export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
+  const tags = allowedFlowerTags(data, selection);
   return (
-    <thead>
-      <tr>
-        <th scope="col">{label}</th>
-        {data.colors.map((tag) => (
-          <th key={tag} scope="col" title={tag} data-linked={linkedTags?.has(tag) || undefined}>
-            {label === "配色" && (
-              <i
-                className={styles["dye-dot"]}
-                style={ink(data.singleByColor.get(tag)?.group?.color)}
-              />
-            )}
-            {shortColorName(tag)}
-          </th>
-        ))}
-      </tr>
-    </thead>
+    <div className={styles["matrix-layout"]}>
+      <Table aria-label="染发配方与花材总览" className={styles["dye-grid"]}>
+        <thead>
+          <tr>
+            <th scope="col">匹配色</th>
+            {data.colors.map((tag) => (
+              <th key={tag} scope="col" title={tag} data-linked={tags?.has(tag) || undefined}>
+                <i
+                  className={styles["dye-dot"]}
+                  style={ink(data.singleByColor.get(tag)?.group?.color)}
+                />
+                {shortColorName(tag)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <RecipeRows data={data} selection={selection} onPick={onPick} />
+        <FlowerRows data={data} selection={selection} onPick={onPick} tags={tags} />
+      </Table>
+    </div>
   );
 }
 
@@ -99,40 +96,52 @@ function RecipeCell({
   );
 }
 
-function PreviewRow({
+function SectionRow({
+  title,
+  columns,
   label,
   hint,
   children,
 }: {
+  title: string;
+  columns: number;
   label?: string;
   hint: string;
   children?: ReactNode;
 }) {
   return (
-    <div className={styles["shade-preview"]} role="status">
-      {label ? (
-        <>
-          <span className="max-w-3/4 shrink-0 truncate font-semibold" title={label}>
-            {label}
-          </span>
-          <div key={label} className={styles["shade-strip"]}>
-            {children}
-          </div>
-        </>
-      ) : (
-        <span className="truncate text-muted-foreground">{hint}</span>
-      )}
-    </div>
+    <tr className={styles["matrix-section"]}>
+      <th scope="rowgroup">{title}</th>
+      <td colSpan={columns}>
+        <div className={styles["shade-preview"]} role="status">
+          {label ? (
+            <>
+              <span className="max-w-3/4 shrink-0 truncate font-semibold" title={label}>
+                {label}
+              </span>
+              <div key={label} className={styles["shade-strip"]}>
+                {children}
+              </div>
+            </>
+          ) : (
+            <span className="truncate text-muted-foreground">{hint}</span>
+          )}
+        </div>
+      </td>
+    </tr>
   );
 }
 
-export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
+function RecipeRows({ data, selection, onPick }: MatrixProps) {
   const preview = recipePreview(data, selection);
   return (
-    <section className="min-w-0">
-      <h2 className={styles["matrix-title"]}>配色矩阵</h2>
-      <p className="text-xs text-muted-foreground">行列是花材的染发匹配色，格内是结果色系。</p>
-      <PreviewRow label={preview?.label} hint="点配色格查看公式">
+    <tbody id="dye-pairs" aria-label="配方">
+      <SectionRow
+        title="配方"
+        columns={data.colors.length}
+        label={preview?.label}
+        hint="花色搭配不分先后，点色块查看配方"
+      >
         {preview?.swatches?.length === 0 && <span className="text-muted-foreground">暂无色卡</span>}
         {preview?.swatches?.map((swatch, index) => (
           <span
@@ -145,46 +154,45 @@ export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
             <SwatchFace shape="color" color={swatch.color} className="block size-6" />
           </span>
         ))}
-      </PreviewRow>
-      <Table id="dye-pairs" aria-label="染发配色矩阵" className={styles["dye-grid"]}>
-        <MatrixHead data={data} label="配色" />
-        <tbody>
-          {data.matrix.map((row, index) => (
-            <tr key={data.colors[index]}>
-              <th scope="row">{shortColorName(data.colors[index])}</th>
-              {row.map((pair, column) => {
-                const single = index === column ? data.singleByColor.get(pair.first) : null;
-                return (
-                  <td key={data.colors[column]}>
-                    {single && (
-                      <RecipeCell
-                        recipe={single}
-                        rowTag={data.colors[index]}
-                        selection={selection}
-                        onPick={onPick}
-                      />
-                    )}
-                    {(!single || pair.group) && (
-                      <RecipeCell
-                        recipe={pair}
-                        rowTag={data.colors[index]}
-                        selection={selection}
-                        onPick={onPick}
-                      />
-                    )}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    </section>
+      </SectionRow>
+      {data.matrix.map((row, index) => (
+        <tr key={data.colors[index]}>
+          <th scope="row">{shortColorName(data.colors[index])}</th>
+          {row.slice(0, index + 1).map((pair, column) => {
+            const single = index === column ? data.singleByColor.get(pair.first) : null;
+            return (
+              <td key={data.colors[column]}>
+                {single && (
+                  <RecipeCell
+                    recipe={single}
+                    rowTag={data.colors[index]}
+                    selection={selection}
+                    onPick={onPick}
+                  />
+                )}
+                {(!single || pair.group) && (
+                  <RecipeCell
+                    recipe={pair}
+                    rowTag={data.colors[index]}
+                    selection={selection}
+                    onPick={onPick}
+                  />
+                )}
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
   );
 }
 
-export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
-  const tags = allowedFlowerTags(data, selection);
+function FlowerRows({
+  data,
+  selection,
+  onPick,
+  tags,
+}: MatrixProps & { tags: ReadonlySet<string> | null }) {
   const preview = flowerPreview(data, selection.flower, selection.quality);
   const counts =
     selection.quality === null ? data.counts : data.countsByQuality.get(selection.quality);
@@ -193,91 +201,82 @@ export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
       ? `可选${[...tags].map(shortColorName).join("、")}色花材`
       : "点花材格查看花名并筛选配方";
   return (
-    <section className="min-w-0">
-      <h2 className={styles["matrix-title"]}>花材矩阵</h2>
-      <p className="text-xs text-muted-foreground">按花卉系列和染发匹配色查看花材。</p>
-      <PreviewRow label={preview?.label} hint={tags?.size === 0 ? "当前条件下没有可用花材" : hint}>
-        {preview?.flowers.map((flower) => (
-          <div key={flower.id} className="shrink-0">
-            <FlowerRelation flower={flower} />
-          </div>
-        ))}
-      </PreviewRow>
-      <Table
-        id="dye-flowers"
-        aria-label="花卉系列 × 染发匹配色"
-        className={`${styles["dye-grid"]} ${styles["dye-families"]}`}
-        style={{ "--flower-columns": data.colors.length } as CSSProperties}
-      >
-        <MatrixHead data={data} label="系列" linkedTags={tags} />
-        <tbody>
-          {data.families.map((family) => (
-            <tr key={family.id ?? "other"}>
-              <th scope="row">{family.name}</th>
-              {data.colors.map((tag) => {
-                const flowers = family.flowersByColor.get(tag);
-                if (!flowers?.length)
-                  return (
-                    <td key={tag} aria-label="无花材">
-                      ·
-                    </td>
-                  );
-                const cell = { kind: "cell", familyId: family.id, tag } as const;
-                const linked = tags?.has(tag);
-                const matches = flowersForQuality(flowers, selection.quality);
-                const empty = matches.length === 0;
-                if (empty)
-                  return (
-                    <td key={tag} aria-label="无符合品阶的花材">
-                      ·
-                    </td>
-                  );
-                const selected =
-                  selection.flower?.familyId === family.id && selection.flower.tag === tag;
-                const label = `${family.name} × ${tag}，${matches.map((flower) => flower.name).join("、")}，筛选配方`;
+    <>
+      <tbody id="dye-flowers" aria-label="花材" className={styles["flower-rows"]}>
+        <SectionRow
+          title="花材"
+          columns={data.colors.length}
+          label={preview?.label}
+          hint={tags?.size === 0 ? "当前条件下没有可用花材" : hint}
+        >
+          {preview?.flowers.map((flower) => (
+            <div key={flower.id} className="flex max-w-full shrink-0">
+              <FlowerRelation flower={flower} />
+            </div>
+          ))}
+        </SectionRow>
+        {data.families.map((family) => (
+          <tr key={family.id ?? "other"}>
+            <th scope="row">{family.name}</th>
+            {data.colors.map((tag) => {
+              const flowers = family.flowersByColor.get(tag);
+              if (!flowers?.length)
                 return (
-                  <td key={tag}>
-                    <Toggle
-                      className={styles["dye-cell"]}
-                      data-hit={linked || undefined}
-                      aria-label={label}
-                      pressed={selected}
-                      disabled={linked === false}
-                      onPressedChange={() => onPick(cell)}
-                    >
-                      {matches.map((flower) => (
-                        <span key={flower.id} className="relative isolate inline-flex">
-                          <FlowerRelation
-                            flower={flower}
-                            variant="thumbnail"
-                            linkToDetail={false}
-                          />
-                          <QualityBar quality={flower.quality} className="h-0.5" />
-                        </span>
-                      ))}
-                      {selected && (
-                        <CheckIcon
-                          aria-hidden="true"
-                          strokeWidth={3}
-                          className={styles["matrix-check"]}
-                        />
-                      )}
-                    </Toggle>
+                  <td key={tag} aria-label="无花材">
+                    ·
                   </td>
                 );
-              })}
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">各色合计</th>
-            {data.colors.map((tag) => (
-              <td key={tag}>{tags && !tags.has(tag) ? 0 : (counts?.get(tag) ?? 0)}</td>
-            ))}
+              const cell = { kind: "cell", familyId: family.id, tag } as const;
+              const linked = tags?.has(tag);
+              const matches = flowersForQuality(flowers, selection.quality);
+              const empty = matches.length === 0;
+              if (empty)
+                return (
+                  <td key={tag} aria-label="无符合品阶的花材">
+                    ·
+                  </td>
+                );
+              const selected =
+                selection.flower?.familyId === family.id && selection.flower.tag === tag;
+              const label = `${family.name} × ${tag}，${matches.map((flower) => flower.name).join("、")}，筛选配方`;
+              return (
+                <td key={tag}>
+                  <Toggle
+                    className={styles["dye-cell"]}
+                    data-hit={linked || undefined}
+                    aria-label={label}
+                    pressed={selected}
+                    disabled={linked === false}
+                    onPressedChange={() => onPick(cell)}
+                  >
+                    {matches.map((flower) => (
+                      <span key={flower.id} className="relative isolate inline-flex">
+                        <FlowerRelation flower={flower} variant="thumbnail" linkToDetail={false} />
+                        <QualityBar quality={flower.quality} className="h-0.5" />
+                      </span>
+                    ))}
+                    {selected && (
+                      <CheckIcon
+                        aria-hidden="true"
+                        strokeWidth={3}
+                        className={styles["matrix-check"]}
+                      />
+                    )}
+                  </Toggle>
+                </td>
+              );
+            })}
           </tr>
-        </tfoot>
-      </Table>
-    </section>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">各色合计</th>
+          {data.colors.map((tag) => (
+            <td key={tag}>{tags && !tags.has(tag) ? 0 : (counts?.get(tag) ?? 0)}</td>
+          ))}
+        </tr>
+      </tfoot>
+    </>
   );
 }

@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { ColorLookup } from "./color-lookup";
 import { QualityFilter, TargetFilter } from "./filters";
 import { FlowerLookup } from "./flower-lookup";
-import { DyeingMatrix, FlowerMatrix } from "./matrices";
+import { DyeingMatrix } from "./matrices";
 import type { DyeingTopic } from "./model";
 import { allColors, pickMatrixItem, type MatrixPick } from "./query";
 import styles from "./topic.module.css";
@@ -60,10 +60,7 @@ function Overview({ data }: { data: DyeingTopic }) {
           onChange={(quality) => select({ kind: "quality", quality })}
         />
       </div>
-      <div className={styles["dye-matrices"]}>
-        <DyeingMatrix data={data} selection={selection} onPick={select} />
-        <FlowerMatrix data={data} selection={selection} onPick={select} />
-      </div>
+      <DyeingMatrix data={data} selection={selection} onPick={select} />
     </>
   );
 }
