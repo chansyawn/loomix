@@ -176,6 +176,15 @@
   font-size: 0.62rem;
   line-height: 1;
 }
+.dye-cell[data-kind] {
+  gap: 1px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.dye-cell[data-kind="single"] {
+  border-style: dashed;
+  border-color: var(--muted-foreground);
+}
 .dye-cell > .dye-strip {
   max-width: 3rem;
 }
@@ -186,7 +195,8 @@
   cursor: default;
 }
 .dye-cell[data-hit] {
-  border-bottom: 3px solid currentColor;
+  border-bottom-width: 3px;
+  border-bottom-color: currentColor;
 }
 .dye-cell[data-missing] {
   background-image: repeating-linear-gradient(
@@ -203,6 +213,9 @@
 .dye-cell:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: -2px;
+}
+.dye-cell[data-kind="single"]:is([aria-pressed="true"], :focus-visible) {
+  outline-offset: -4px;
 }
 .dye-cell:not(:disabled):hover {
   border-color: var(--foreground);

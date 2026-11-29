@@ -1,4 +1,4 @@
-import type { ColorPair, DyeingTopic, Flower } from "./model";
+import type { ColorPair, DyeingTopic, DyeRecipe, Flower } from "./model";
 
 export type FlowerSelection =
   | { kind: "flower"; flower: Flower }
@@ -38,4 +38,17 @@ export function pairIngredients(data: DyeingTopic, pair: ColorPair, preferred: F
     null;
   const first = choose(pair.first);
   return [first, choose(pair.second, first?.id)] as const;
+}
+
+export function recipeTags(recipe: DyeRecipe) {
+  return recipe.kind === "single" ? [recipe.tag] : [recipe.first, recipe.second];
+}
+
+export function recipeIngredients(data: DyeingTopic, recipe: DyeRecipe, preferred: Flower[]) {
+  if (recipe.kind === "pair") return pairIngredients(data, recipe, preferred);
+  return [
+    preferred.find((flower) => flower.match === recipe.tag) ??
+      data.byColor.get(recipe.tag)?.[0] ??
+      null,
+  ];
 }

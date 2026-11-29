@@ -4,9 +4,9 @@ import { Checkbox } from "@/ui/components/checkbox";
 import { SearchInput } from "@/ui/components/search-input";
 import { ListEmpty } from "@/features/list-page/states";
 import { createNameMatcher } from "@/infrastructure/name-search";
-import type { ColorPair, DyeingTopic, Flower } from "./model";
-import { pairIngredients, queryDyeing, type FlowerSelection } from "./query";
-import { FlowerMatrix, PairMatrix } from "./matrices";
+import type { DyeingTopic, DyeRecipe, Flower } from "./model";
+import { recipeIngredients, recipeTags, queryDyeing, type FlowerSelection } from "./query";
+import { FlowerMatrix, DyeingMatrix } from "./matrices";
 import { Choice, Recipe } from "./recipe";
 import styles from "./topic.module.css";
 
@@ -31,7 +31,7 @@ function FlowerChoices({
 export function DyeingPage({ data }: { data: DyeingTopic }) {
   const [target, setTarget] = useState<number | null>(null);
   const [selection, setSelection] = useState<FlowerSelection | null>(null);
-  const [pair, setPair] = useState<ColorPair | null>(
+  const [active, setActive] = useState<DyeRecipe | null>(
     () => data.pairs.find((entry) => entry.count > 0) ?? null,
   );
   const [ingredients, setIngredients] = useState<Flower[]>([]);
@@ -55,47 +55,73 @@ export function DyeingPage({ data }: { data: DyeingTopic }) {
 
   function selectFlowers(next: FlowerSelection) {
     setSelection(next);
-    setPair(null);
+    setActive(null);
     setIngredients([]);
     setKeyword("");
   }
   function selectFlower(flower: Flower) {
     selectFlowers({ kind: "flower", flower });
   }
-  function selectPair(next: ColorPair) {
-    if (selection && !result.pairs.includes(next)) setSelection(null);
-    setIngredients([]);
-    setPair(next);
+  function selectRecipe(next: DyeRecipe) {
+    if (next.kind === "single") {
+      setIngredients(selection ? result.flowers : []);
+      setSelection(null);
+      if (next.group && !next.count) setTarget(next.group.id);
+    } else {
+      if (selection && !result.pairs.includes(next)) setSelection(null);
+      setIngredients([]);
+    }
+    setActive(next);
     setKeyword("");
   }
   function clear() {
     setTarget(null);
     setSelection(null);
-    setPair(null);
+    setActive(null);
     setIngredients([]);
     setKeyword("");
   }
-  const single = !pair && searching ? result.singles[0] : undefined;
-  const example = pair ?? (!single && searching ? result.pairs[0] : undefined);
+  const firstTag = result.singles[0]?.match;
+  const firstSingle = firstTag ? data.singleByColor.get(firstTag) : undefined;
+  const example = active ?? (searching ? (firstSingle ?? result.pairs[0]) : null);
   const preferred = [...ingredients, ...(selection ? result.flowers : [])];
-  const slots = example ? pairIngredients(data, example, preferred) : single ? [single] : [];
-  const group =
-    example?.group ??
-    (single ? data.groups.find((entry) => entry.id === single.singleGroup) : null) ??
-    null;
-  const tags = example ? [example.first, example.second] : single?.match ? [single.match] : [];
+  const slots = example ? recipeIngredients(data, example, preferred) : [];
+  const group = example?.group ?? null;
+  const tags = example ? recipeTags(example) : [];
   const missing = slots.some((flower) => flower === null);
-  const message = example
-    ? !example.group
-      ? "这两种匹配色没有双花规则。"
-      : missing
-        ? "规则已收录，当前花材无法凑齐这组配方。"
-        : `${tags.join(" ＋ ")} 可染出${group?.name}。可在花名处更换同匹配色的花材。`
-    : single
-      ? `${single.name}单独使用即可染出${group?.name}。`
-      : searching
+  const singleChoices =
+    active?.kind === "single" && active.count ? data.byColor.get(active.tag) : undefined;
+  function changeIngredient(index: number, flower: Flower) {
+    if (!example) return;
+    setIngredients(
+      slots.map((item, slot) => (slot === index ? flower : item)).filter((item) => item !== null),
+    );
+    const replaced = slots[index];
+    const updateSelection =
+      selection?.kind === "flower"
+        ? replaced?.id === selection.flower.id
+        : selection
+          ? selection.flowers.some((item) => item.id === replaced?.id)
+          : example.kind === "pair";
+    if (updateSelection) setSelection({ kind: "flower", flower });
+    setActive(example);
+  }
+  function recipeMessage() {
+    if (!example)
+      return searching
         ? `${scope}没有可用的单花或双花配方。可更换花材或目标发色。`
-        : "选择目标发色、花材或矩阵中的一个色对，查看配方。";
+        : "选择目标发色、花材或矩阵中的一个格子，查看配方。";
+    if (example.kind === "single") {
+      if (!group) return `${example.tag}没有单花规则。`;
+      if (missing)
+        return `当前没有匹配${example.tag}的花材可单独染出${group.name}。${result.pairs.length ? "矩阵已标出可用的双花搭配。" : ""}`;
+      return `${slots[0]?.name}单独使用即可染出${group.name}。`;
+    }
+    if (!group) return "这两种匹配色没有双花规则。";
+    return missing
+      ? "规则已收录，当前花材无法凑齐这组配方。"
+      : `${tags.join(" ＋ ")} 可染出${group.name}。可在花名处更换同匹配色的花材。`;
+  }
   return (
     <article className={styles["dye-topic"]}>
       <Recipe
@@ -103,31 +129,11 @@ export function DyeingPage({ data }: { data: DyeingTopic }) {
         tags={tags}
         group={group}
         missing={missing}
-        message={message}
-        choices={
-          example
-            ? tags.map((tag, index) =>
-                (data.byColor.get(tag) ?? []).filter(
-                  (flower) => flower.id !== slots[1 - index]?.id,
-                ),
-              )
-            : []
-        }
-        onPick={(index, flower) => {
-          if (!example) return;
-          const other = slots[1 - index];
-          setIngredients(
-            index === 0 ? [flower, ...(other ? [other] : [])] : [...(other ? [other] : []), flower],
-          );
-          if (
-            !selection ||
-            (selection.kind === "flower" && slots[index]?.id === selection.flower.id) ||
-            (selection.kind === "cell" &&
-              selection.flowers.some((item) => item.id === slots[index]?.id))
-          )
-            setSelection({ kind: "flower", flower });
-          setPair(example);
-        }}
+        message={recipeMessage()}
+        choices={tags.map((tag, index) =>
+          (data.byColor.get(tag) ?? []).filter((flower) => flower.id !== slots[1 - index]?.id),
+        )}
+        onPick={changeIngredient}
       />
       <div className={styles["dye-controls"]}>
         <div className={styles["dye-control"]}>
@@ -141,7 +147,7 @@ export function DyeingPage({ data }: { data: DyeingTopic }) {
             }}
             onChange={(next) => {
               setTarget(next === "all" ? null : Number(next));
-              setPair(null);
+              setActive(null);
               setIngredients([]);
             }}
           />
@@ -182,7 +188,7 @@ export function DyeingPage({ data }: { data: DyeingTopic }) {
               <FlowerChoices flowers={selection.flowers} onPick={selectFlower} />
             </>
           )}
-          {target !== null && result.singles.length > 0 && (
+          {target !== null && !singleChoices && result.singles.length > 0 && (
             <>
               <p>单花可得{groupName}</p>
               <FlowerChoices flowers={result.singles} onPick={selectFlower} />
@@ -191,20 +197,28 @@ export function DyeingPage({ data }: { data: DyeingTopic }) {
           {result.pairs.length > 0 && <p>染发矩阵已标出可用色对。点色对查看搭档。</p>}
         </section>
       )}
+      {singleChoices && active?.kind === "single" && (
+        <section className={styles["dye-readout"]} aria-label="单花可用花材">
+          <h3>
+            {active.tag}单花 · {singleChoices.length} 种可用花材
+          </h3>
+          <FlowerChoices flowers={singleChoices} onPick={(flower) => changeIngredient(0, flower)} />
+        </section>
+      )}
       <div className={styles["dye-matrices"]}>
-        <PairMatrix
+        <DyeingMatrix
           data={data}
-          active={pair}
-          available={result.pairs}
+          active={active}
+          available={result}
           searching={searching}
           target={target}
           details={details}
-          onPick={selectPair}
+          onPick={selectRecipe}
         />
         <FlowerMatrix
           data={data}
           details={details}
-          pair={pair}
+          active={active}
           selection={selection}
           onPick={(family, tag, flowers) =>
             flowers.length === 1

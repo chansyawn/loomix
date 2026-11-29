@@ -2,7 +2,13 @@ import { expect, test } from "vite-plus/test";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import { flowerDyeingUses } from "@/features/clothing/flower-dyeing";
 import { buildDyeingTopic } from "./model";
-import { flowersInCell, pairIngredients, queryDyeing } from "./query";
+import {
+  flowersInCell,
+  pairIngredients,
+  queryDyeing,
+  recipeIngredients,
+  recipeTags,
+} from "./query";
 
 const group = (id: number, name: string): HairDyeing["colorGroups"][number] => ({
   id,
@@ -16,7 +22,7 @@ const rule = (
   id: number,
   groupId: number,
   singleTag: string,
-  pairTags: [string, string],
+  pairTags: [string, string] | null,
 ): HairDyeing["flowerRules"][number] => ({
   id,
   groupId,
@@ -37,6 +43,7 @@ const rules: HairDyeing = {
     rule(2, 2, "黑色", ["紫色", "黄色"]),
     rule(3, 2, "黑色", ["绿色", "紫色"]),
     rule(4, 3, "绿色", ["黄色", "黄色"]),
+    rule(5, 1, "黄色", null),
   ],
   colorGroups: [group(1, "紫色系"), group(2, "黑色系"), group(3, "绿色系")],
   colorBlocks: [{ id: 1, displayColor: [1, 2, 3, 255], visualKind: "tint", icon: null }],
@@ -85,6 +92,31 @@ test("完整矩阵区分缺花材、无规则，按无序且不同的花材计�
   expect(at("红色", "黑色")).toMatchObject({ count: 0, group: { id: 1, swatches: ["#010203"] } });
   expect(at("黄色", "黄色")).toMatchObject({ count: 0, group: { id: 3 } });
   expect(at("紫色", "紫色").group).toBeNull();
+});
+
+test("对角线按匹配色列出单花，可选择双色花，也保留独立的同色双花规则", () => {
+  const purple = topic.singleByColor.get("紫色")!;
+  expect(purple).toMatchObject({ count: 2, group: { id: 1 } });
+  expect(recipeTags(purple)).toEqual(["紫色"]);
+  expect(recipeIngredients(topic, purple, [topic.flowers[1]])).toEqual([topic.flowers[1]]);
+  expect(recipeIngredients(topic, purple, [lily])).toEqual([lily]);
+  const yellow = at("黄色", "黄色");
+  expect(topic.singleByColor.get("黄色")).toMatchObject({ count: 1, group: { id: 1 } });
+  expect(yellow).toMatchObject({ count: 0, group: { id: 3 } });
+  expect(recipeTags(yellow)).toEqual(["黄色", "黄色"]);
+});
+
+test("单花缺花材时仍可按规则的目标色查询可用双花", () => {
+  const black = topic.singleByColor.get("黑色")!;
+  expect(black).toMatchObject({ count: 0, group: { id: 2 } });
+  expect(recipeIngredients(topic, black, [lily])).toEqual([null]);
+  const result = queryDyeing(topic, black.group!.id, null);
+  expect(result.singles).toEqual([]);
+  expect(result.pairs.map(recipeTags)).toEqual([
+    ["黄色", "紫色"],
+    ["紫色", "绿色"],
+  ]);
+  expect(topic.singleByColor.get("红色")?.group).toBeNull();
 });
 
 test("双色花只计入染发匹配色，可从多花格反查配方", () => {

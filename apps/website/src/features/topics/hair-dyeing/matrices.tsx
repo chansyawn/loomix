@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Table } from "@/ui/components/table";
-import type { ColorPair, DyeingTopic, Flower } from "./model";
-import { flowersInCell, type FlowerSelection } from "./query";
+import type { DyeingTopic, DyeRecipe, Flower } from "./model";
+import { flowersInCell, recipeTags, type FlowerSelection, type queryDyeing } from "./query";
 import { ColorStrip, FlowerImage } from "./recipe";
 import styles from "./topic.module.css";
 
@@ -26,7 +26,56 @@ function MatrixHead({ data, label }: { data: DyeingTopic; label: string }) {
   );
 }
 
-export function PairMatrix({
+function RecipeCell({
+  recipe,
+  active,
+  related,
+  searching,
+  target,
+  details,
+  onPick,
+}: {
+  recipe: DyeRecipe;
+  active: boolean;
+  related: boolean;
+  searching: boolean;
+  target: number | null;
+  details: boolean;
+  onPick: (recipe: DyeRecipe) => void;
+}) {
+  const { group, count } = recipe;
+  const single = recipe.kind === "single";
+  const kind = single ? "单花" : "双花";
+  const missing = Boolean(group && !count);
+  const label = `${kind} ${recipeTags(recipe).join("＋")}，${group ? `${group.name}，${count}${single ? " 种花材" : " 组花材"}` : `无${kind}规则`}`;
+  return (
+    <button
+      type="button"
+      className={styles["dye-cell"]}
+      style={ink(group?.color)}
+      aria-label={label}
+      aria-pressed={active}
+      title={label}
+      disabled={target !== null && group?.id !== target}
+      data-kind={recipe.kind}
+      data-dim={(searching && !related) || undefined}
+      data-hit={related || undefined}
+      data-missing={missing || undefined}
+      onClick={() => onPick(recipe)}
+    >
+      {recipe.kind === "pair" && recipe.first === recipe.second && <small>双花</small>}
+      <b>{single && missing ? "暂无" : group ? short(group.name) : "—"}</b>
+      {details && group && (
+        <>
+          <ColorStrip group={group} />
+          <small>{count}</small>
+        </>
+      )}
+    </button>
+  );
+}
+
+export function DyeingMatrix({
   data,
   active,
   available,
@@ -36,50 +85,49 @@ export function PairMatrix({
   onPick,
 }: {
   data: DyeingTopic;
-  active: ColorPair | null;
-  available: ColorPair[];
+  active: DyeRecipe | null;
+  available: ReturnType<typeof queryDyeing>;
   searching: boolean;
   target: number | null;
   details: boolean;
-  onPick: (pair: ColorPair) => void;
+  onPick: (recipe: DyeRecipe) => void;
 }) {
-  const hits = new Set(available);
+  const pairs = new Set(available.pairs);
+  const singleTags = new Set(available.singles.map((flower) => flower.match));
   return (
     <section id="dye-pairs" aria-labelledby="dye-pairs-title">
-      <h2 id="dye-pairs-title">双色染发矩阵</h2>
-      <p className={styles["dye-caption"]}>行、列是两种花材的匹配色。点交叉格查看结果和花材。</p>
-      <Table className={styles["dye-grid"]} aria-label="双色染发矩阵">
+      <h2 id="dye-pairs-title">染发配色矩阵</h2>
+      <p className={styles["dye-caption"]}>
+        对角线看单花，其余交叉格看两种花材的匹配色搭配。点格子查看配方。
+      </p>
+      <Table className={styles["dye-grid"]} aria-labelledby="dye-pairs-title">
         <MatrixHead data={data} label="配色" />
         <tbody>
           {data.matrix.map((row, index) => (
             <tr key={data.colors[index]}>
               <th scope="row">{short(data.colors[index])}</th>
               {row.map((pair, column) => {
-                const label = `${data.colors[index]}＋${data.colors[column]}，${pair.group?.name ?? "无双花规则"}`;
-                const related = searching && hits.has(pair);
+                const single = index === column ? data.singleByColor.get(pair.first) : null;
+                const entries = single ? (pair.group ? [single, pair] : [single]) : [pair];
                 return (
                   <td key={data.colors[column]}>
-                    <button
-                      type="button"
-                      className={styles["dye-cell"]}
-                      style={ink(pair.group?.color)}
-                      aria-label={`${label}${pair.group ? `，${pair.count} 组花材` : ""}`}
-                      aria-pressed={pair === active}
-                      title={label}
-                      disabled={target !== null && pair.group?.id !== target}
-                      data-dim={(searching && !related) || undefined}
-                      data-hit={related || undefined}
-                      data-missing={Boolean(pair.group && !pair.count) || undefined}
-                      onClick={() => onPick(pair)}
-                    >
-                      <b>{pair.group ? short(pair.group.name) : "—"}</b>
-                      {details && pair.group && (
-                        <>
-                          <ColorStrip group={pair.group} />
-                          <small>{pair.count}</small>
-                        </>
-                      )}
-                    </button>
+                    {entries.map((recipe) => (
+                      <RecipeCell
+                        key={recipe.kind}
+                        recipe={recipe}
+                        active={recipe === active}
+                        related={
+                          searching &&
+                          (recipe.kind === "single"
+                            ? singleTags.has(recipe.tag)
+                            : pairs.has(recipe))
+                        }
+                        searching={searching}
+                        target={target}
+                        details={details}
+                        onPick={onPick}
+                      />
+                    ))}
                   </td>
                 );
               })}
@@ -88,8 +136,8 @@ export function PairMatrix({
         </tbody>
       </Table>
       <p className={styles["dye-legend"]}>
-        粗底线表示可用配方，斜纹表示有规则但缺花材，横线表示无双花规则。
-        {details && "数字为花材组合数。"}
+        虚线框表示单花，粗底线表示可用配方，斜纹表示有规则但缺花材，横线表示无规则。
+        {details && "单花格的数字为花材种数，双花格为花材组合数。"}
       </p>
       <a className={styles["dye-jump"]} href="#dye-flowers">
         查看花材矩阵 ↓
@@ -101,16 +149,17 @@ export function PairMatrix({
 export function FlowerMatrix({
   data,
   details,
-  pair,
+  active,
   selection,
   onPick,
 }: {
   data: DyeingTopic;
   details: boolean;
-  pair: ColorPair | null;
+  active: DyeRecipe | null;
   selection: FlowerSelection | null;
   onPick: (family: string, tag: string, flowers: Flower[]) => void;
 }) {
+  const linkedTags = active?.group ? recipeTags(active) : [];
   return (
     <section id="dye-flowers" aria-labelledby="dye-flowers-title">
       <h2 id="dye-flowers-title">花卉系列 × 染发匹配色</h2>
@@ -134,7 +183,7 @@ export function FlowerMatrix({
                       ·
                     </td>
                   );
-                const linked = pair?.group && (tag === pair.first || tag === pair.second);
+                const linked = linkedTags.includes(tag);
                 const selected =
                   selection?.kind === "flower"
                     ? flowers.some((flower) => flower.id === selection.flower.id)
@@ -150,7 +199,7 @@ export function FlowerMatrix({
                       aria-label={`${family.name} × ${tag}，${flowers.length} 种${linked ? "，匹配当前配方" : ""}`}
                       aria-pressed={Boolean(selected)}
                       data-hit={linked || undefined}
-                      data-dim={(pair !== null && !linked) || undefined}
+                      data-dim={(active !== null && !linked) || undefined}
                       onClick={() => onPick(family.name, tag, flowers)}
                     >
                       {details && (
