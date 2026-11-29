@@ -17,7 +17,7 @@
 - 在 [features](src/features/) 下按领域组织查询和展示，由 [routes](src/routes/) 接入路由。路由树自动生成。
 - 新列表向[共享列表](src/features/list-page/)提供查询结果、筛选控件、表格列和卡片内容。
 - 详情页使用[共享详情组件](src/features/detail-page/)。便于扫读的属性放在概览，需要比较候选、核对用量或按顺序阅读的内容放入独立章节。可参考[菜肴详情](src/features/dishes/detail-presentation.tsx)。
-- 玩法专题在[导航分组](src/features/layout/navigation.ts)登记，由 `topics.*` 路由接入。[染发专题](src/features/topics/hair-dyeing/data.ts)从同一资源清单读取染发、物品目录与图片索引，和花朵详情共用鲜花匹配规则。
+- 玩法专题在[导航分组](src/features/layout/navigation.ts)登记，由 `topics.*` 路由接入。[染发专题](src/features/topics/hair-dyeing/data.ts)从同一资源清单读取染发数据与物品目录，和花朵详情共用鲜花匹配规则。
 
 ## 数据与资源
 
