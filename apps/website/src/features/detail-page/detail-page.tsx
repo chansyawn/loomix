@@ -144,7 +144,7 @@ function DetailFrame({
     <article
       aria-label={loadingLabel}
       aria-busy={loadingLabel ? true : undefined}
-      className="@container/detail-page mx-auto w-full max-w-6xl"
+      className="@container/detail-page"
     >
       <div className="grid items-start gap-6 pb-10 @min-[48rem]/detail-page:grid-cols-[clamp(14rem,25%,18rem)_minmax(0,1fr)] @min-[48rem]/detail-page:gap-10 @min-[48rem]/detail-page:pt-6">
         <div className="contents @min-[48rem]/detail-page:flex @min-[48rem]/detail-page:flex-col @min-[48rem]/detail-page:self-stretch">
@@ -155,7 +155,7 @@ function DetailFrame({
         </div>
         <div
           ref={contentRef}
-          className="@container/detail-content mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-7 sm:gap-8 **:[[id]]:scroll-mt-(--detail-anchor-offset,0px)"
+          className="@container/detail-content flex min-w-0 flex-col gap-7 sm:gap-8 **:[[id]]:scroll-mt-(--detail-anchor-offset,0px)"
         >
           {children}
         </div>
