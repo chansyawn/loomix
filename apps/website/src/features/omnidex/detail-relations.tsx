@@ -17,14 +17,14 @@ export const collectionLabels = {
   dish: { name: "菜肴系列", group: "系列", unit: "道菜肴", anchor: "related-dishes" },
 } satisfies Record<CollectionMemberKind, object>;
 
-function MemberCard({ item, tags }: { item: CatalogEntrySummary; tags: string | null }) {
+function MemberCard({ item }: { item: CatalogEntrySummary }) {
   const origin = useOmnidexOrigin();
   return (
     <RecordListCard
+      size="sm"
       titleAs="p"
       name={item.name}
       quality={item.quality}
-      tags={tags}
       image={<RecordImage image={item.image} name={item.name} />}
       titleLink={
         <Link {...catalogEntryLocation(item)} state={{ omnidexOrigin: origin }}>
@@ -35,10 +35,9 @@ function MemberCard({ item, tags }: { item: CatalogEntrySummary; tags: string | 
   );
 }
 
-export function collectionMembers<Member extends CatalogEntrySummary>(
+export function collectionMembers(
   kind: CollectionMemberKind,
-  items: Member[] | null,
-  memberTags: (item: Member) => string | null,
+  items: readonly CatalogEntrySummary[] | null,
 ): { fields: DetailField[]; sections: DetailSection[] } {
   const { group, anchor, unit } = collectionLabels[kind];
   const title = `${group}成员`;
@@ -51,10 +50,10 @@ export function collectionMembers<Member extends CatalogEntrySummary>(
         id: anchor,
         title,
         content: items?.length ? (
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-3">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-2">
             {items.map((item) => (
               <li className="min-w-0" key={item.id}>
-                <MemberCard item={item} tags={memberTags(item)} />
+                <MemberCard item={item} />
               </li>
             ))}
           </ul>

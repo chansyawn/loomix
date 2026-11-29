@@ -8,12 +8,7 @@ import { DishRecipe } from "./recipe";
 import { dishRecipeAnchor } from "../omnidex/entry-location";
 import { hintField, textField } from "../detail-page/field-model";
 import { catalogTagField, type OverviewTag } from "../omnidex/overview-tags";
-import {
-  chanceSourceLabel,
-  dishCardAttributes,
-  dishUnlockLabel,
-  strengthText,
-} from "./presentation";
+import { chanceSourceLabel, dishUnlockLabel, strengthText } from "./presentation";
 
 export function dishesDetailPresentation(
   detail: DishesDetail,
@@ -31,7 +26,7 @@ export function dishesDetailPresentation(
           eager
         />
       ),
-      ...collectionMembers("dish", items, dishCardAttributes),
+      ...collectionMembers("dish", items),
     };
   }
   const { record } = detail;

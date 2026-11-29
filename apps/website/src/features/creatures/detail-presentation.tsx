@@ -19,7 +19,7 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): CatalogDet
           eager
         />
       ),
-      ...collectionMembers("creature", items, (item) => item.category),
+      ...collectionMembers("creature", items),
     };
   }
   const { record } = detail;

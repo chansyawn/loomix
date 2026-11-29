@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "cn";
 import { Card, CardHeader, CardMedia } from "@/ui/components/card";
 
-type ListCardProps = Pick<ComponentProps<"div">, "className" | "ref"> & {
+type ListCardProps = Pick<ComponentProps<typeof Card>, "className" | "ref" | "size"> & {
   name: string;
   image: ReactNode;
   imageOverlay?: ReactNode;
@@ -20,9 +20,10 @@ export function ListCard({
   tags,
   className,
   ref,
+  size,
 }: ListCardProps) {
   return (
-    <Card ref={ref} role="article" className={cn("relative min-w-0", className)}>
+    <Card ref={ref} size={size} role="article" className={cn("relative min-w-0", className)}>
       <CardMedia>
         {image}
         {imageOverlay}

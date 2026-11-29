@@ -17,7 +17,7 @@ export function clothingDetailPresentation(
   const fields: DetailField[] = [];
   const sections: DetailSection[] = [];
   if (detail.kind === "set") {
-    const members = collectionMembers("clothing", detail.items, (item) => item.category);
+    const members = collectionMembers("clothing", detail.items);
     fields.push(...members.fields);
     sections.push(...members.sections);
   } else if (detail.kind === "neighborOutfit") {

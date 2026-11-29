@@ -120,11 +120,7 @@ function plantOrSeriesPresentation(
       ),
     });
   if (detail.kind === "series") {
-    const [category] = summary.categories;
-    const sharedCategory = category && detail.items?.every((item) => item.category === category);
-    const members = collectionMembers("plant", detail.items, (item) =>
-      sharedCategory ? null : item.category,
-    );
+    const members = collectionMembers("plant", detail.items);
     fields.push(...members.fields);
     sections.unshift(...members.sections);
   }

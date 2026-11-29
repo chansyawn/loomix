@@ -16,7 +16,7 @@ export function furnitureDetailPresentation(
   const sections: DetailSection[] = [];
   let classification: string | null = null;
   if (detail.kind === "set") {
-    const members = collectionMembers("furniture", detail.items, (item) => item.furnitureCategory);
+    const members = collectionMembers("furniture", detail.items);
     fields.push(...members.fields);
     sections.push(...members.sections);
   } else {
