@@ -31,7 +31,7 @@ export function ColorLookup({ data }: { data: DyeingTopic }) {
         <QualityFilter data={data} value={quality} onChange={setQuality} />
       </div>
       <div className="my-5 flex items-center gap-3">
-        <SwatchFace shape="group" color={target.color} className="size-12" />
+        <SwatchFace shape="group" color={target.color} scaleOutline className="size-12" />
         <div className="grid gap-1">
           <h2 className="text-xl font-semibold">{target.name}</h2>
           <CandidateShades group={target} />

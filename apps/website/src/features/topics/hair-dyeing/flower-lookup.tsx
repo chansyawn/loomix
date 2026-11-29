@@ -133,7 +133,7 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
       {selected ? (
         <>
           <div className="my-4 flex flex-wrap items-center gap-3">
-            <div aria-live="polite">
+            <div aria-live="polite" className="flex min-w-0 items-center">
               <FlowerRelation flower={selected.flower} />
             </div>
             <span className="text-sm text-muted-foreground">染发匹配色 · {selected.tag}</span>
@@ -156,18 +156,13 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
           </h2>
           <ul className={styles["flower-picker"]}>
             {candidates.map((candidate) => (
-              <li
-                key={candidate.flower.id}
-                className="flex min-w-0 items-center justify-between gap-2"
-              >
-                <FlowerRelation flower={candidate.flower} />
+              <li key={candidate.flower.id} className="min-w-0">
                 <Button
-                  variant="outline"
-                  size="sm"
-                  aria-label={`查${candidate.flower.name}的染发配方`}
+                  variant="ghost"
+                  className="h-auto w-full justify-start"
                   onClick={() => setSelected(candidate)}
                 >
-                  查配方
+                  <FlowerRelation flower={candidate.flower} linkToDetail={false} />
                 </Button>
               </li>
             ))}

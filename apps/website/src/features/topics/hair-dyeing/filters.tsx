@@ -54,7 +54,7 @@ export function TargetFilter({
         const label = `反查${group.name}的配方`;
         return (
           <ToggleGroupItem key={group.id} value={String(group.id)} aria-label={label} title={label}>
-            <SwatchFace shape="group" color={group.color} className="size-4" />
+            <SwatchFace shape="group" color={group.color} scaleOutline className="size-4" />
             {shortColorName(group.name)}
           </ToggleGroupItem>
         );
@@ -67,25 +67,21 @@ export function QualityFilter({
   data,
   value,
   onChange,
-  showMarkers = false,
 }: {
   data: DyeingTopic;
   value: number | null;
   onChange: (quality: number | null) => void;
-  showMarkers?: boolean;
 }) {
   if (!data.qualities.length) return null;
   return (
     <FilterRow label="花材品阶" value={value} onChange={onChange}>
       {data.qualities.map((quality) => (
         <ToggleGroupItem key={quality} value={String(quality)}>
-          {showMarkers && (
-            <span
-              aria-hidden="true"
-              className="size-2 rounded-full"
-              style={{ background: qualityBackgrounds[quality] }}
-            />
-          )}
+          <span
+            aria-hidden="true"
+            className="size-2 rounded-full"
+            style={{ background: qualityBackgrounds[quality] }}
+          />
           {qualityNames[quality]}
         </ToggleGroupItem>
       ))}

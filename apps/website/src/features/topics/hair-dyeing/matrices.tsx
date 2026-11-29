@@ -191,7 +191,7 @@ export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
   const hint =
     selection.choice && tags?.size
       ? `可选${[...tags].map(shortColorName).join("、")}色花材`
-      : "点数量筛选配方，点花材查看详情";
+      : "点花材格查看花名并筛选配方";
   return (
     <section className="min-w-0">
       <h2 className={styles["matrix-title"]}>花材矩阵</h2>
@@ -226,37 +226,37 @@ export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
                 const linked = tags?.has(tag);
                 const matches = flowersForQuality(flowers, selection.quality);
                 const empty = matches.length === 0;
-                const label = `${family.name} × ${tag}，${matches.length} 种花材，筛选配方`;
+                if (empty)
+                  return (
+                    <td key={tag} aria-label="无符合品阶的花材">
+                      ·
+                    </td>
+                  );
+                const label = `${family.name} × ${tag}，${matches.map((flower) => flower.name).join("、")}，筛选配方`;
                 return (
                   <td key={tag}>
-                    <div
-                      className={styles["matrix-flowers"]}
-                      data-hit={(linked && !empty) || undefined}
+                    <button
+                      type="button"
+                      className={styles["dye-cell"]}
+                      data-hit={linked || undefined}
+                      aria-label={label}
+                      aria-pressed={
+                        selection.flower?.familyId === family.id && selection.flower.tag === tag
+                      }
+                      disabled={linked === false}
+                      onClick={() => onPick(cell)}
                     >
                       {matches.map((flower) => (
                         <span key={flower.id} className="relative inline-flex">
-                          <FlowerRelation flower={flower} variant="thumbnail" />
+                          <FlowerRelation
+                            flower={flower}
+                            variant="thumbnail"
+                            linkToDetail={false}
+                          />
                           <QualityBar quality={flower.quality} className="h-0.5" />
                         </span>
                       ))}
-                      {empty ? (
-                        "·"
-                      ) : (
-                        <button
-                          type="button"
-                          className={styles["dye-cell"]}
-                          aria-label={label}
-                          title={label}
-                          aria-pressed={
-                            selection.flower?.familyId === family.id && selection.flower.tag === tag
-                          }
-                          disabled={linked === false}
-                          onClick={() => onPick(cell)}
-                        >
-                          {matches.length}
-                        </button>
-                      )}
-                    </div>
+                    </button>
                   </td>
                 );
               })}

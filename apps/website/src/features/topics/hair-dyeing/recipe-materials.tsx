@@ -16,7 +16,7 @@ export function CandidateShades({ group }: { group: DyeGroup }) {
             aria-label={`色调 ${index + 1}，${swatch.color}`}
             title={swatch.color}
           >
-            <SwatchFace shape="color" color={swatch.color} className="block size-5" />
+            <SwatchFace shape="color" color={swatch.color} scaleOutline className="block size-5" />
           </span>
         ))}
       </div>

@@ -110,7 +110,7 @@ export function GameplayRelationItem({
         {content}
       </Link>
     ) : (
-      <div className={layoutClass}>{content}</div>
+      <span className={layoutClass}>{content}</span>
     );
   }
 

@@ -15,12 +15,14 @@ export function SwatchFace({
   color,
   image,
   material = false,
+  scaleOutline = false,
   className,
 }: {
   shape: "group" | "color";
   color: string;
   image?: string | null;
   material?: boolean;
+  scaleOutline?: boolean;
   className?: string;
 }) {
   const clipId = useId();
@@ -30,7 +32,7 @@ export function SwatchFace({
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 100 100"
+      viewBox={scaleOutline ? "-2 -2 104 104" : "0 0 100 100"}
       className={cn(
         "inline-block flex-none align-middle",
         shape === "group" ? "size-7.5" : "size-9",
@@ -60,7 +62,10 @@ export function SwatchFace({
       <path
         data-slot="swatch-outline"
         d={path}
-        className="fill-none stroke-[color-mix(in_oklab,var(--ring)_40%,var(--background))] stroke-3 [stroke-linejoin:round] [vector-effect:non-scaling-stroke]"
+        className={cn(
+          "fill-none stroke-[color-mix(in_oklab,var(--ring)_40%,var(--background))] [stroke-linejoin:round]",
+          scaleOutline ? "stroke-9" : "stroke-3 [vector-effect:non-scaling-stroke]",
+        )}
       />
     </svg>
   );

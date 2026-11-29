@@ -55,7 +55,6 @@ function Overview({ data }: { data: DyeingTopic }) {
           onChange={(groupId) => select({ kind: "target", groupId })}
         />
         <QualityFilter
-          showMarkers
           data={data}
           value={selection.quality}
           onChange={(quality) => select({ kind: "quality", quality })}
