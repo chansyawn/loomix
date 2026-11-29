@@ -50,26 +50,13 @@ export function MaterialGroup({ tag, flowers }: { tag: string; flowers: DyeFlowe
   );
 }
 
-export function MaterialPanel({
-  title,
-  instruction,
-  heading: Heading,
-  children,
-}: {
-  title: string;
-  instruction: string;
-  heading: "h3" | "h4";
-  children: ReactNode;
-}) {
+export function MaterialPanel({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="mt-3 rounded-lg border bg-card p-3 @lg/dyeing:p-5">
-      <div className="flex items-baseline gap-3">
-        <Heading className="font-semibold">{title}</Heading>
-        <span className="text-xs text-muted-foreground">{instruction}</span>
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-3 @lg/dyeing:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] @lg/dyeing:gap-4">
-        {children}
-      </div>
+    <section
+      aria-label={label}
+      className="mt-3 grid grid-cols-2 gap-3 rounded-lg border bg-card p-3 @lg/dyeing:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] @lg/dyeing:gap-4 @lg/dyeing:p-5"
+    >
+      {children}
     </section>
   );
 }
@@ -85,10 +72,8 @@ export function RecipeMaterials({
 }) {
   const tags =
     recipe.kind === "single" ? [recipe.tag] : [...new Set([recipe.first, recipe.second])];
-  const instruction =
-    recipe.kind === "single" ? "任选一种" : tags.length === 1 ? "任选两种不同花材" : "两组各选一种";
   return (
-    <MaterialPanel title="可用花材" instruction={instruction} heading="h3">
+    <MaterialPanel label="可用花材">
       {tags.map((tag) => (
         <MaterialGroup key={tag} tag={tag} flowers={flowerChoices(data, tag, quality)} />
       ))}

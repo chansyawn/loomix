@@ -68,7 +68,7 @@ function FlowerResults({
                 <p className="mt-2">单独使用{flower.name}即可染出此色系。</p>
               )}
               {recipes.some((recipe) => recipe.kind === "pair") && (
-                <MaterialPanel title="搭配花材" instruction="任选一种" heading="h4">
+                <MaterialPanel label="搭配花材">
                   {recipes.flatMap((recipe) => {
                     if (recipe.kind === "single") return [];
                     const partner = partnerColor(recipe, tag);
