@@ -40,7 +40,7 @@ function ConditionSummary({ slot }: { slot: DishTagsSlotView }) {
     .map((token) => (token.kind === "tag" ? token.label : token.value))
     .join(" ");
   return (
-    <span className="min-w-0">
+    <span className="min-w-0 flex-1">
       <span className="sr-only">{conditionText}</span>
       <span aria-hidden="true" className="flex min-w-0 flex-wrap items-center gap-1.5">
         {slot.conditionTokens.map((token, index) => (
@@ -76,6 +76,8 @@ function CandidateItems({ slot }: { slot: DishTagsSlotView }) {
   );
 }
 
+const slotSummaryClass = "flex min-w-0 items-center gap-2";
+
 function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
   const expansion = useGameplayAccordion(
     "slot",
@@ -87,11 +89,19 @@ function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
     <Accordion multiple {...expansion}>
       {slots.map((slot) => {
         const anchor = gameplayAnchor("slot", slot.position);
+        const label = (
+          <span className="w-12 shrink-0 font-medium whitespace-nowrap">食材 {slot.position}</span>
+        );
         if (slot.kind === "item")
           return (
-            <div key={anchor} id={anchor} className="flex items-center gap-2 py-2">
-              <span className="shrink-0">食材 {slot.position}：</span>
+            <div
+              key={anchor}
+              id={anchor}
+              className={`${slotSummaryClass} min-h-12 px-px py-2.5 text-sm not-last:border-b`}
+            >
+              {label}
               <GameplayRelationItem
+                variant="inline"
                 name={slot.item.name}
                 image={slot.item.image}
                 destination={
@@ -102,13 +112,13 @@ function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
           );
         return (
           <AccordionItem key={anchor} id={anchor} value={anchor}>
-            <AccordionTrigger className="items-start">
-              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                <span className="shrink-0 whitespace-nowrap">食材 {slot.position}：</span>
+            <AccordionTrigger className="min-h-12 items-center">
+              <span className={`${slotSummaryClass} flex-1 pr-2`}>
+                {label}
                 <ConditionSummary slot={slot} />
-                <Badge variant="outline">
+                <span className="shrink-0 text-xs font-normal whitespace-nowrap text-muted-foreground tabular-nums">
                   {slot.candidates.length + slot.references.length} 项候选
-                </Badge>
+                </span>
               </span>
             </AccordionTrigger>
             <AccordionContent>
