@@ -5,6 +5,7 @@ import {
   OrbitIcon,
   HomeIcon,
   PackageIcon,
+  PaletteIcon,
   ShirtIcon,
   SproutIcon,
   Trees,
@@ -26,6 +27,13 @@ export const omnidexNavigation = {
     { title: "烹饪", to: "/dishes", icon: CookingPotIcon },
   ],
 } as const;
+
+export const topicsNavigation = {
+  title: "专题",
+  items: [{ title: "染发", to: "/topics/hair-dyeing", icon: PaletteIcon }],
+} as const;
+
+export const navigationGroups = [omnidexNavigation, topicsNavigation] as const;
 
 export const neighborsItem = { title: "友邻", to: "/neighbors", icon: UsersRoundIcon } as const;
 export const starseaItem = { title: "星海", to: "/starsea", icon: OrbitIcon } as const;

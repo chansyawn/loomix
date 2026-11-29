@@ -5,7 +5,8 @@ import { VignetteReturnLink } from "@/features/vignettes/navigation";
 import { OmnidexReturnLink, useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { catalogEntryRouteId, omnidexReturnLocation } from "@/features/omnidex/entry-location";
 import {
-  omnidexNavigation,
+  navigationGroups,
+  topicsNavigation,
   homeItem,
   neighborsItem,
   starseaItem,
@@ -46,9 +47,11 @@ export function SiteHeader() {
   const starseaDetail = /^\/starsea\/islets\/[^/]+\/?$/.test(pathname);
   const vignetteDetail = /^\/vignettes\/[^/]+\/?$/.test(pathname);
   const listPath = detail ? omnidexReturnLocation(origin).to : pathname;
-  const omnidexItem = omnidexNavigation.items.find((item) => item.to === listPath);
+  const path = listPath.replace(/\/$/, "");
+  const group = navigationGroups.find((entry) => entry.items.some((item) => item.to === path));
+  const currentItem = group?.items.find((item) => item.to === path);
   const title =
-    omnidexItem?.title ??
+    currentItem?.title ??
     [homeItem, neighborsItem, starseaItem, vignettesItem].find((item) => item.to === pathname)
       ?.title ??
     "页面未找到";
@@ -61,19 +64,23 @@ export function SiteHeader() {
       />
       <Breadcrumb aria-label="页面导航">
         <BreadcrumbList>
-          {omnidexItem && (
+          {group && (
             <>
-              <BreadcrumbItem className="hidden md:inline-flex">
-                {omnidexNavigation.title}
+              <BreadcrumbItem
+                className={group === topicsNavigation ? undefined : "hidden md:inline-flex"}
+              >
+                {group.title}
               </BreadcrumbItem>
-              <BreadcrumbSeparator className="hidden md:block" />
+              <BreadcrumbSeparator
+                className={group === topicsNavigation ? undefined : "hidden md:block"}
+              />
             </>
           )}
           {detail && (
             <>
               <BreadcrumbItem>
                 <BreadcrumbLink render={<OmnidexReturnLink />}>
-                  {omnidexItem?.title ?? "全部"}
+                  {currentItem?.title ?? "全部"}
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />

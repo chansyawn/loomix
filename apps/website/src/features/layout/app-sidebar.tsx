@@ -8,7 +8,7 @@ import { site } from "@/site";
 import { InstallAppButton, useAppInstall } from "./install-app-button";
 import { SiteNoticePopover } from "./site-notice";
 import {
-  omnidexNavigation,
+  navigationGroups,
   homeItem,
   neighborsItem,
   starseaItem,
@@ -25,6 +25,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/ui/components/sidebar";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -36,6 +37,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   });
   const origin = useOmnidexOrigin();
   const appInstall = useAppInstall();
+  const { isMobile, setOpenMobile } = useSidebar();
   const activePath = detail ? omnidexReturnLocation(origin).to : pathname;
   return (
     <Sidebar variant="inset" {...props}>
@@ -102,30 +104,35 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>{omnidexNavigation.title}</SidebarGroupLabel>
-          <SidebarMenu>
-            {omnidexNavigation.items.map((item) => {
-              const Icon = item.icon;
-              return (
-                <SidebarMenuItem key={item.to}>
-                  <SidebarMenuButton
-                    render={
-                      <Link
-                        to={item.to}
-                        data-active={activePath === item.to || undefined}
-                        activeOptions={{ exact: true }}
-                      />
-                    }
-                  >
-                    <Icon />
-                    <span>{item.title}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              );
-            })}
-          </SidebarMenu>
-        </SidebarGroup>
+        {navigationGroups.map((group) => (
+          <SidebarGroup key={group.title}>
+            <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+            <SidebarMenu>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <SidebarMenuItem key={item.to}>
+                    <SidebarMenuButton
+                      render={
+                        <Link
+                          to={item.to}
+                          data-active={activePath.replace(/\/$/, "") === item.to || undefined}
+                          onClick={() => {
+                            if (isMobile) setOpenMobile(false);
+                          }}
+                          activeOptions={{ exact: true }}
+                        />
+                      }
+                    >
+                      <Icon />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
       <SidebarFooter>
         <div className="flex flex-wrap items-center gap-1 px-2">

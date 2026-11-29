@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { createFlowerDyeingMatcher, emptyHairDyeing } from "../src/hair-dyeing/index.ts";
+import { createFlowerDyeingIndex, emptyHairDyeing } from "../src/hair-dyeing/index.ts";
 import type { HairDyeing } from "../src/hair-dyeing/index.ts";
 import { parseDataset } from "../src/dataset/index.ts";
 import { referencedImages } from "../src/dataset/images.ts";
@@ -25,7 +25,7 @@ test("鲜花双标签先折叠，配花无序并按色组排序及规则 ID 取�
     singleTag: "橙色",
     pairTags: ["白色", "黄色"],
   } satisfies HairDyeing["flowerRules"][number];
-  const match = createFlowerDyeingMatcher({
+  const { match, ruleForColors, colorForFlower } = createFlowerDyeingIndex({
     ...emptyHairDyeing(),
     flowerInputs: [
       { itemId: 50199, colorTags: ["白色"] },
@@ -49,6 +49,10 @@ test("鲜花双标签先折叠，配花无序并按色组排序及规则 ID 取�
   expect(match(50203, 56001)).toBeNull();
   expect(match(56002)).toBeNull();
   expect(match(1)).toBeNull();
+  expect(colorForFlower(56237)).toBe("橙色");
+  expect(colorForFlower(56002)).toBeNull();
+  expect(ruleForColors("橙色")).toEqual(match(56237));
+  expect(ruleForColors("黄色", "白色")).toEqual(match(50203, 50199));
 });
 
 test("校验染色跨文档引用并保留区域缺省、显式空和组外默认色", () => {

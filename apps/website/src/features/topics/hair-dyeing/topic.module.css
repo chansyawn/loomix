@@ -1,0 +1,281 @@
+.dye-topic {
+  container-type: inline-size;
+  display: grid;
+  gap: 1.15rem;
+  padding-block: 0.5rem 2rem;
+}
+.dye-recipe {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: clamp(0.8rem, 2vw, 1.35rem);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--chart-2) 10%, var(--card)),
+    var(--card) 85%
+  );
+}
+.dye-recipe header,
+.dye-controls,
+.dye-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.dye-recipe header {
+  justify-content: space-between;
+}
+.dye-recipe h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 650;
+  letter-spacing: 0.05em;
+}
+.dye-recipe details[open] {
+  flex-basis: 100%;
+}
+.dye-recipe summary {
+  cursor: pointer;
+  width: fit-content;
+  font-size: 0.85rem;
+}
+.dye-recipe ul {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+  margin-block: 0.5rem;
+}
+.dye-recipe p,
+.dye-caption,
+.dye-legend,
+.dye-recipe ul,
+.dye-readout p {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.dye-equation {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 0.25rem;
+  margin-block: 0.65rem;
+  padding-block: 0.75rem;
+  border-block: 1px solid var(--border);
+}
+.dye-specimen,
+.dye-result {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1;
+  text-align: center;
+}
+.dye-specimen [data-slot="select-trigger"] {
+  max-width: 100%;
+}
+.dye-portrait {
+  width: 3.6rem;
+  height: 3.6rem;
+  display: grid;
+  place-items: center;
+}
+.dye-specimen small,
+.dye-result small,
+.dye-control {
+  font-size: 0.75rem;
+}
+.dye-result strong {
+  font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+}
+.dye-operator {
+  color: var(--muted-foreground);
+}
+.dye-strip {
+  display: flex;
+  gap: 1px;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.dye-strip i {
+  flex: 1;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+.dye-result .dye-strip {
+  height: 1.4rem;
+  max-width: 8rem;
+}
+.dye-controls {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.75rem;
+}
+.dye-control {
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+.dye-matrices {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+}
+.dye-matrices section {
+  min-width: 0;
+  scroll-margin-block: 1rem;
+}
+.dye-matrices h2 {
+  font-size: 1.12rem;
+  font-weight: 650;
+}
+.dye-caption {
+  margin: 0.35rem 0 0.6rem;
+}
+.dye-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 2px;
+  text-align: center;
+  font-size: 0.75rem;
+}
+.dye-grid th {
+  font-weight: 600;
+}
+.dye-grid thead th {
+  height: 1.7rem;
+}
+.dye-grid tfoot :is(th, td) {
+  border-top: 1px solid var(--border);
+  padding-top: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.dye-grid th:first-child {
+  width: 2.1rem;
+}
+.dye-families th:first-child {
+  width: 4.3rem;
+  text-align: start;
+}
+.dye-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 2.85rem;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--cell-paint) 45%, var(--border));
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--cell-paint) 28%, var(--card));
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.dye-cell small {
+  font-size: 0.62rem;
+  line-height: 1;
+}
+.dye-cell > .dye-strip {
+  max-width: 3rem;
+}
+.dye-cell[data-dim] {
+  opacity: 0.48;
+}
+.dye-cell[disabled] {
+  cursor: default;
+}
+.dye-cell[data-hit] {
+  border-bottom: 3px solid currentColor;
+}
+.dye-cell[data-missing] {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 4px,
+    color-mix(in srgb, var(--foreground) 15%, transparent) 4px 6px
+  );
+}
+.dye-cell[aria-pressed="true"] {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
+  opacity: 1;
+}
+.dye-cell:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -2px;
+}
+.dye-cell:not(:disabled):hover {
+  border-color: var(--foreground);
+}
+.dye-topic:has(.dye-controls [role="checkbox"][aria-checked="false"]) .dye-cell {
+  height: 1.8rem;
+}
+.dye-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  margin-inline-end: 0.12rem;
+  background: var(--cell-paint);
+  border: 1px solid var(--border);
+}
+.dye-thumb {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+.dye-legend {
+  font-size: 0.73rem;
+  margin-block: 0.55rem;
+}
+.dye-readout {
+  display: grid;
+  gap: 0.45rem;
+  border-inline-start: 3px solid var(--primary);
+  padding-inline-start: 0.75rem;
+}
+.dye-readout h3 {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.dye-jump {
+  width: fit-content;
+  font-size: 0.83rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+@container (min-width: 44rem) {
+  .dye-matrices {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: 1.1rem;
+  }
+  .dye-jump {
+    display: none;
+  }
+}
+@container (max-width: 52rem) {
+  .dye-dot {
+    display: none;
+  }
+  .dye-grid {
+    border-spacing: 1px 2px;
+  }
+  .dye-grid th:first-child {
+    width: 1.7rem;
+  }
+  .dye-families th:first-child {
+    width: 3.5rem;
+  }
+}
+@container (max-width: 25rem) {
+  .dye-equation {
+    gap: 0.1rem;
+  }
+  .dye-portrait {
+    height: 2.7rem;
+    width: 2.7rem;
+  }
+  .dye-specimen small,
+  .dye-result small {
+    font-size: 0.65rem;
+  }
+}

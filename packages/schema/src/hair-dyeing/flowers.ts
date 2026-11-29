@@ -6,9 +6,9 @@ function pairKey(first: string, second: string): string {
   return JSON.stringify(first <= second ? [first, second] : [second, first]);
 }
 
-export function createFlowerDyeingMatcher(
-  data: Pick<HairDyeing, "flowerInputs" | "flowerRules" | "colorGroups">,
-) {
+type FlowerData = Pick<HairDyeing, "flowerInputs" | "flowerRules" | "colorGroups">;
+
+export function createFlowerDyeingIndex(data: FlowerData) {
   const groups = new Map(data.colorGroups.map(({ id, unlock }) => [id, unlock]));
   const ordered = data.flowerRules
     .filter((rule) => groups.get(rule.groupId)?.flowerMatchEnabled)
@@ -32,11 +32,19 @@ export function createFlowerDyeingMatcher(
       return [itemId, rule?.singleTag ?? rule?.outputTag ?? null];
     }),
   );
-  return (firstItemId: number, secondItemId?: number): FlowerRule | null => {
+  function ruleForColors(first: string, second?: string) {
+    return (second === undefined ? single.get(first) : pairs.get(pairKey(first, second))) ?? null;
+  }
+  function match(firstItemId: number, secondItemId?: number): FlowerRule | null {
     const first = tags.get(firstItemId);
     if (!first || firstItemId === secondItemId) return null;
-    if (secondItemId === undefined) return single.get(first) ?? null;
+    if (secondItemId === undefined) return ruleForColors(first);
     const second = tags.get(secondItemId);
-    return second ? (pairs.get(pairKey(first, second)) ?? null) : null;
-  };
+    return second ? ruleForColors(first, second) : null;
+  }
+  return { match, ruleForColors, colorForFlower: (id: number) => tags.get(id) ?? null };
+}
+
+export function createFlowerDyeingMatcher(data: FlowerData) {
+  return createFlowerDyeingIndex(data).match;
 }

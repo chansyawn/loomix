@@ -34,7 +34,7 @@ export type HairDyeingRegion = {
 };
 export type ReadHairDyeing = () => Promise<HairDyeingRegion[]>;
 
-function hexColor(channels: ColorChannels) {
+export function hexColor(channels: ColorChannels) {
   const bytes = channels[3] === 255 ? channels.slice(0, 3) : channels;
   return `#${bytes
     .map((channel) => channel.toString(16).padStart(2, "0"))

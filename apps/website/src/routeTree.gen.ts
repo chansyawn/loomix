@@ -22,6 +22,7 @@ import { Route as StarseaRouteImport } from './routes/starsea'
 import { Route as VignettesRouteImport } from './routes/vignettes'
 import { Route as CatalogIdRouteImport } from './routes/catalog_.$id'
 import { Route as NeighborsIdRouteImport } from './routes/neighbors_.$id'
+import { Route as TopicsHairDyeingRouteImport } from './routes/topics.hair-dyeing'
 import { Route as VignettesIdRouteImport } from './routes/vignettes_.$id'
 import { Route as StarseaIsletsIdRouteImport } from './routes/starsea_.islets.$id'
 
@@ -90,6 +91,11 @@ const NeighborsIdRoute = NeighborsIdRouteImport.update({
   path: '/neighbors/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TopicsHairDyeingRoute = TopicsHairDyeingRouteImport.update({
+  id: '/topics/hair-dyeing',
+  path: '/topics/hair-dyeing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VignettesIdRoute = VignettesIdRouteImport.update({
   id: '/vignettes_/$id',
   path: '/vignettes/$id',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/vignettes': typeof VignettesRoute
   '/catalog/$id': typeof CatalogIdRoute
   '/neighbors/$id': typeof NeighborsIdRoute
+  '/topics/hair-dyeing': typeof TopicsHairDyeingRoute
   '/vignettes/$id': typeof VignettesIdRoute
   '/starsea/islets/$id': typeof StarseaIsletsIdRoute
 }
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/vignettes': typeof VignettesRoute
   '/catalog/$id': typeof CatalogIdRoute
   '/neighbors/$id': typeof NeighborsIdRoute
+  '/topics/hair-dyeing': typeof TopicsHairDyeingRoute
   '/vignettes/$id': typeof VignettesIdRoute
   '/starsea/islets/$id': typeof StarseaIsletsIdRoute
 }
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/vignettes': typeof VignettesRoute
   '/catalog_/$id': typeof CatalogIdRoute
   '/neighbors_/$id': typeof NeighborsIdRoute
+  '/topics/hair-dyeing': typeof TopicsHairDyeingRoute
   '/vignettes_/$id': typeof VignettesIdRoute
   '/starsea_/islets/$id': typeof StarseaIsletsIdRoute
 }
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/vignettes'
     | '/catalog/$id'
     | '/neighbors/$id'
+    | '/topics/hair-dyeing'
     | '/vignettes/$id'
     | '/starsea/islets/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/vignettes'
     | '/catalog/$id'
     | '/neighbors/$id'
+    | '/topics/hair-dyeing'
     | '/vignettes/$id'
     | '/starsea/islets/$id'
   id:
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/vignettes'
     | '/catalog_/$id'
     | '/neighbors_/$id'
+    | '/topics/hair-dyeing'
     | '/vignettes_/$id'
     | '/starsea_/islets/$id'
   fileRoutesById: FileRoutesById
@@ -221,6 +233,7 @@ export interface RootRouteChildren {
   VignettesRoute: typeof VignettesRoute
   CatalogIdRoute: typeof CatalogIdRoute
   NeighborsIdRoute: typeof NeighborsIdRoute
+  TopicsHairDyeingRoute: typeof TopicsHairDyeingRoute
   VignettesIdRoute: typeof VignettesIdRoute
   StarseaIsletsIdRoute: typeof StarseaIsletsIdRoute
 }
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NeighborsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/topics/hair-dyeing': {
+      id: '/topics/hair-dyeing'
+      path: '/topics/hair-dyeing'
+      fullPath: '/topics/hair-dyeing'
+      preLoaderRoute: typeof TopicsHairDyeingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vignettes_/$id': {
       id: '/vignettes_/$id'
       path: '/vignettes/$id'
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   VignettesRoute: VignettesRoute,
   CatalogIdRoute: CatalogIdRoute,
   NeighborsIdRoute: NeighborsIdRoute,
+  TopicsHairDyeingRoute: TopicsHairDyeingRoute,
   VignettesIdRoute: VignettesIdRoute,
   StarseaIsletsIdRoute: StarseaIsletsIdRoute,
 }
