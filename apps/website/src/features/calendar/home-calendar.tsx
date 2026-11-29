@@ -34,7 +34,7 @@ function MonthCalendar({ now }: { now: number }) {
       <h2 id="home-calendar" className="font-heading text-lg font-semibold">
         活动日历
       </h2>
-      <div className="grid min-w-0 grid-cols-1 items-start gap-4 @min-[56rem]/calendar:grid-cols-2 @min-[56rem]/calendar:gap-6">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-4 @min-[56rem]/calendar:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @min-[56rem]/calendar:gap-6">
         <EventCalendar
           navigation={{
             monthTitle: `${month.slice(0, 4)} 年 ${Number(month.slice(5, 7))} 月`,
