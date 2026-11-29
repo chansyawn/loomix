@@ -10,7 +10,7 @@ export function WikiLayout({ children }: { children: React.ReactNode }) {
   const [headerActions, setHeaderActions] = useState<HTMLDivElement | null>(null);
   return (
     <DataSourceVersionProvider>
-      <SidebarProvider className="h-svh overflow-hidden">
+      <SidebarProvider className="h-dvh overflow-hidden md:h-svh">
         <AppSidebar />
         <SidebarInset className="min-h-0 min-w-0 overflow-clip">
           <SiteHeader actionsRef={setHeaderActions} />
