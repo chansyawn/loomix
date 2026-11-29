@@ -18,6 +18,8 @@
 
 ## 数据与资源
 
+首页月历以北京时间展示[配置事件](src/features/events/events.ts)和友邻生日。维护事件时使用唯一 ID，开服或截止等时点填写 `kind: "point"` 和 `at`，持续活动填写 `kind: "interval"`、`startsAt` 和 `endsAt`。时刻使用带时区的 ISO 格式，例如 `2026-12-04T10:00:00+08:00`。结束时刻不计入活动区间。生日随友邻资料按年展示，只需维护友邻的生日月日。
+
 [资源读取器](src/infrastructure/resources.ts)按资源清单校验并加载领域文档。解释物品和集合的身份时查[领域术语表](../../GLOSSARY.md#收录与图鉴)。例如，关联视图中的 `browsable` 只控制该处的链接，用它判断正式收录会漏掉有独立详情的友邻服饰。
 
 涉及购买报价、星屿探索或小栖地条件时，以[业务确认与调查](../../tools/extraction/docs/business-investigation.md)中的证据区分客户端配置和游戏实际行为。调整跨页面筛选入口时，查[标签筛选策略](docs/tag-filter-policy.md)。

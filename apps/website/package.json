@@ -15,6 +15,7 @@
   "dependencies": {
     "@base-ui/react": "catalog:",
     "@fontsource-variable/inter": "catalog:",
+    "@fullcalendar/react": "catalog:",
     "@loomix/schema": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/react-router": "catalog:",
@@ -29,6 +30,7 @@
     "react-dom": "catalog:",
     "shadcn": "catalog:",
     "tailwindcss": "catalog:",
+    "temporal-polyfill": "catalog:",
     "tw-animate-css": "catalog:",
     "zod": "catalog:"
   },

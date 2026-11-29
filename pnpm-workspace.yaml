@@ -49,6 +49,8 @@ catalog:
   "@shadcn/lint": ^0.2.3
   eslint-plugin-better-tailwindcss: ^4.10.0
   vite-plugin-svgr: ^5.2.0
+  "@fullcalendar/react": ^7.1.5
+  temporal-polyfill: ^1.0.8
 catalogs:
   website:
     typescript: ^6.0.2
