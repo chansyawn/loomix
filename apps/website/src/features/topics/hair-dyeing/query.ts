@@ -1,16 +1,26 @@
-import type { DyeingTopic, DyeRecipe } from "./model";
+import type { DyeFlower, DyeingTopic, DyeRecipe } from "./model";
 
 type FlowerPick = { kind: "cell"; familyId: number | null; tag: string };
 type RecipePick = { kind: "recipe"; recipe: DyeRecipe; rowTag: string };
-export type MatrixPick = FlowerPick | RecipePick | { kind: "target"; groupId: number | null };
+export type MatrixPick =
+  | FlowerPick
+  | RecipePick
+  | { kind: "target"; groupId: number | null }
+  | { kind: "quality"; quality: number | null };
 
 export interface MatrixSelection {
   targetId: number | null;
+  quality: number | null;
   choice: RecipePick | null;
   flower: FlowerPick | null;
 }
 
-export const allColors: MatrixSelection = { targetId: null, choice: null, flower: null };
+export const allColors: MatrixSelection = {
+  targetId: null,
+  quality: null,
+  choice: null,
+  flower: null,
+};
 export const shortColorName = (tag: string) => tag.replace(/色系?$|系$/u, "") || tag;
 
 export function usesColor(recipe: DyeRecipe, tag: string) {
@@ -27,8 +37,12 @@ export function isPickedRecipe(choice: RecipePick | null, recipe: DyeRecipe, row
     : current.kind === "pair" && current.first === recipe.first && current.second === recipe.second;
 }
 
-export function canPickRecipe(recipe: DyeRecipe, { targetId, flower }: MatrixSelection) {
-  if (!recipe.group) return false;
+function matchesQuality(recipe: DyeRecipe, quality: number | null) {
+  return quality === null || recipe.qualities.includes(quality);
+}
+
+export function canPickRecipe(recipe: DyeRecipe, { targetId, quality, flower }: MatrixSelection) {
+  if (!recipe.group || !matchesQuality(recipe, quality)) return false;
   if (targetId === null && !flower) return true;
   return (
     recipe.count > 0 &&
@@ -37,7 +51,10 @@ export function canPickRecipe(recipe: DyeRecipe, { targetId, flower }: MatrixSel
   );
 }
 
-export function allowedFlowerTags(data: DyeingTopic, { targetId, choice }: MatrixSelection) {
+export function allowedFlowerTags(
+  data: DyeingTopic,
+  { targetId, choice, quality }: MatrixSelection,
+) {
   if (choice) {
     const { recipe } = choice;
     if (!recipe.count) return new Set<string>();
@@ -46,7 +63,7 @@ export function allowedFlowerTags(data: DyeingTopic, { targetId, choice }: Matri
   if (targetId === null) return null;
   const tags = new Set<string>();
   for (const recipe of data.availableRecipes) {
-    if (recipe.group?.id !== targetId) continue;
+    if (recipe.group?.id !== targetId || !matchesQuality(recipe, quality)) continue;
     if (recipe.kind === "single") tags.add(recipe.tag);
     else {
       tags.add(recipe.first);
@@ -63,10 +80,13 @@ export function pickMatrixItem(
 ): MatrixSelection {
   switch (pick.kind) {
     case "target":
-      return { ...allColors, targetId: pick.groupId };
+      return { ...allColors, targetId: pick.groupId, quality: selection.quality };
+    case "quality":
+      return { ...allColors, targetId: selection.targetId, quality: pick.quality };
     case "cell": {
       const allowed = allowedFlowerTags(data, selection);
-      if (allowed && !allowed.has(pick.tag)) return selection;
+      if ((allowed && !allowed.has(pick.tag)) || !flowerPreview(data, pick, selection.quality))
+        return selection;
       const current = selection.flower;
       const same = current?.tag === pick.tag && current.familyId === pick.familyId;
       return { ...selection, flower: same ? null : pick };
@@ -96,26 +116,37 @@ export function recipePreview(data: DyeingTopic, selection: MatrixSelection) {
     };
   }
   const target = data.targets.find((entry) => entry.id === selection.targetId);
+  const count = data.availableRecipes.filter((entry) => canPickRecipe(entry, selection)).length;
   if (selection.flower) {
-    const count = data.availableRecipes.filter((entry) => canPickRecipe(entry, selection)).length;
     const match = `${selection.flower.tag}匹配 · ${count} 种配法`;
     return {
       label: target ? `${target.name} · ${match}` : match,
       swatches: target?.swatches ?? null,
     };
   }
-  if (!target) return null;
+  if (!target)
+    return selection.quality === null
+      ? null
+      : { label: `当前品阶 · ${count} 种配法`, swatches: null };
   return {
-    label: `${target.name} · ${target.recipeCount} 种配法 · ${target.swatches.length} 个色调`,
+    label: `${target.name} · ${count} 种配法 · ${target.swatches.length} 个色调`,
     swatches: target.swatches,
   };
 }
 
-export function flowerPreview(data: DyeingTopic, flower: FlowerPick | null) {
+export function flowersForQuality(flowers: DyeFlower[], quality: number | null) {
+  return quality === null ? flowers : flowers.filter((flower) => flower.quality === quality);
+}
+
+export function flowerPreview(
+  data: DyeingTopic,
+  flower: FlowerPick | null,
+  quality: number | null = null,
+) {
   if (!flower) return null;
   const family = data.families.find((entry) => entry.id === flower.familyId);
-  const names = family?.flowersByColor.get(flower.tag);
-  return family && names?.length
-    ? { label: `${family.name} · ${flower.tag}匹配 · ${names.length} 种`, flowers: names }
+  const flowers = flowersForQuality(family?.flowersByColor.get(flower.tag) ?? [], quality);
+  return family && flowers?.length
+    ? { label: `${family.name} · ${flower.tag}匹配 · ${flowers.length} 种`, flowers }
     : null;
 }

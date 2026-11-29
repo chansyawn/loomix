@@ -7,7 +7,7 @@ import ExcellentMarker from "@/assets/quality-markers/excellent.svg?react";
 import MiracleMarker from "@/assets/quality-markers/miracle.svg?react";
 
 export const qualityNames = ["普通", "优质", "珍稀", "特等", "奇迹"];
-const qualityBackgrounds = [
+export const qualityBackgrounds = [
   "var(--quality-common)",
   "var(--quality-fine)",
   "var(--quality-rare)",

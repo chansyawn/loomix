@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ListEmpty } from "@/features/list-page/states";
-import { DyeingMatrix, FlowerMatrix, TargetColors } from "./matrices";
+import { DyeingFilters } from "./filters";
+import { DyeingMatrix, FlowerMatrix } from "./matrices";
 import type { DyeingTopic } from "./model";
 import { allColors, pickMatrixItem, type MatrixPick } from "./query";
 import styles from "./topic.module.css";
@@ -15,7 +16,7 @@ export function DyeingPage({ data }: { data: DyeingTopic }) {
 
   return (
     <article className={styles["dye-topic"]} aria-label="染发">
-      <TargetColors data={data} selection={selection} onPick={select} />
+      <DyeingFilters data={data} selection={selection} onPick={select} />
       <div className={styles["dye-matrices"]}>
         <DyeingMatrix data={data} selection={selection} onPick={select} />
         <FlowerMatrix data={data} selection={selection} onPick={select} />

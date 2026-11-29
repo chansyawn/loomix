@@ -9,6 +9,7 @@
   gap: 1.5rem;
 }
 .dye-grid {
+  --row-label-width: 2.1rem;
   width: 100%;
   table-layout: fixed;
   border-collapse: separate;
@@ -37,16 +38,20 @@
   padding-top: 0.2rem;
   font-variant-numeric: tabular-nums;
 }
-.target-colors {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.45rem;
+.filters {
+  display: grid;
+  gap: 0.4rem;
   margin-bottom: 0.85rem;
   padding-bottom: 0.55rem;
   border-bottom: 1px solid var(--border);
+}
+.filter-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
   font-size: 0.75rem;
 }
-.target-colors > span {
+.filter-row > span {
   flex: none;
   line-height: 1.75rem;
   font-weight: 600;
@@ -69,10 +74,13 @@
   scrollbar-width: thin;
 }
 .dye-grid th:first-child {
-  width: 2.1rem;
+  width: var(--row-label-width);
+}
+.dye-families {
+  --row-label-width: 4.3rem;
+  min-width: calc(var(--row-label-width) + var(--flower-columns) * 1.875rem);
 }
 .dye-families th:first-child {
-  width: 4.3rem;
   text-align: start;
 }
 .dye-swatch {
@@ -125,26 +133,29 @@
   box-shadow: 0 0 0 1px var(--background);
 }
 .dye-cell {
-  display: block;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   width: 100%;
-  height: 1.8rem;
-  padding: 2px;
+  min-height: 2rem;
+  padding-block: 2px;
   border: 1px solid transparent;
   border-radius: 0.3rem;
-  background: var(--muted);
   cursor: pointer;
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
 }
 .dye-cell:disabled {
-  color: var(--muted-foreground);
-  background: transparent;
+  opacity: 0.28;
   cursor: default;
+}
+.dye-cell[data-empty]::after {
+  content: "·";
+  position: absolute;
 }
 .dye-cell[data-hit] {
   background: var(--secondary);
-  font-weight: 700;
 }
 .dye-cell[aria-pressed="true"] {
   border-color: var(--dye-selection);
@@ -193,12 +204,10 @@
     display: none;
   }
   .dye-grid {
+    --row-label-width: 1.7rem;
     border-spacing: 1px 2px;
   }
-  .dye-grid th:first-child {
-    width: 1.7rem;
-  }
-  .dye-families th:first-child {
-    width: 3.5rem;
+  .dye-families {
+    --row-label-width: 3.5rem;
   }
 }
