@@ -92,7 +92,7 @@ function RecipeCell({
           className={styles["swatch-face"]}
         />
         {selected && (
-          <CheckIcon aria-hidden="true" strokeWidth={3} className={styles["swatch-check"]} />
+          <CheckIcon aria-hidden="true" strokeWidth={3} className={styles["matrix-check"]} />
         )}
       </span>
     </Toggle>
@@ -232,6 +232,8 @@ export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
                       ·
                     </td>
                   );
+                const selected =
+                  selection.flower?.familyId === family.id && selection.flower.tag === tag;
                 const label = `${family.name} × ${tag}，${matches.map((flower) => flower.name).join("、")}，筛选配方`;
                 return (
                   <td key={tag}>
@@ -239,14 +241,12 @@ export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
                       className={styles["dye-cell"]}
                       data-hit={linked || undefined}
                       aria-label={label}
-                      pressed={
-                        selection.flower?.familyId === family.id && selection.flower.tag === tag
-                      }
+                      pressed={selected}
                       disabled={linked === false}
                       onPressedChange={() => onPick(cell)}
                     >
                       {matches.map((flower) => (
-                        <span key={flower.id} className="relative inline-flex">
+                        <span key={flower.id} className="relative isolate inline-flex">
                           <FlowerRelation
                             flower={flower}
                             variant="thumbnail"
@@ -255,6 +255,13 @@ export function FlowerMatrix({ data, selection, onPick }: MatrixProps) {
                           <QualityBar quality={flower.quality} className="h-0.5" />
                         </span>
                       ))}
+                      {selected && (
+                        <CheckIcon
+                          aria-hidden="true"
+                          strokeWidth={3}
+                          className={styles["matrix-check"]}
+                        />
+                      )}
                     </Toggle>
                   </td>
                 );

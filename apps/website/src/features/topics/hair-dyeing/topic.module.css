@@ -1,5 +1,4 @@
 .dye-topic {
-  --dye-selection: var(--foreground);
   container-type: inline-size;
   padding-block: 0.5rem 2rem;
 }
@@ -158,20 +157,22 @@
   overflow: visible;
 }
 .dye-swatch[data-pressed] [data-slot="swatch-outline"] {
-  stroke: var(--dye-selection);
+  stroke: var(--primary);
   stroke-width: 3px;
 }
-.swatch-check {
+.matrix-check {
   position: absolute;
-  inset-inline-end: -1px;
-  inset-block-end: -1px;
   width: 0.8rem;
   height: 0.8rem;
   padding: 1px;
   border-radius: 50%;
-  color: var(--background);
-  background: var(--dye-selection);
+  color: var(--primary-foreground);
+  background: var(--primary);
   box-shadow: 0 0 0 1.5px var(--background);
+}
+.swatch-chip > .matrix-check {
+  inset-inline-end: -1px;
+  inset-block-end: -1px;
 }
 .dye-swatch[data-missing] .swatch-chip::before {
   content: "";
@@ -183,10 +184,15 @@
   box-shadow: 0 0 0 1px var(--background);
 }
 .dye-cell {
+  position: relative;
   flex-wrap: wrap;
   gap: 2px;
   min-height: 2rem;
   padding: 2px 0;
+}
+.dye-cell > .matrix-check {
+  inset-inline-end: 2px;
+  inset-block-end: 1px;
 }
 .dye-cell[data-hit]:not([data-pressed], :hover) {
   background: var(--secondary);
