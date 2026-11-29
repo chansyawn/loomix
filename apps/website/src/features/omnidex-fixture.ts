@@ -232,11 +232,13 @@ export function fixtureRequest({
   gameplayTags,
   hairDyeing = emptyHairDyeing(),
   neighbors = { commonUnlocks: [], neighbors: [] },
+  imageIndex = imageIndexFixture(catalog, hairDyeing),
 }: {
   catalog: Catalog;
   gameplayTags: GameplayTags;
   hairDyeing?: HairDyeing;
   neighbors?: Neighbors;
+  imageIndex?: ImageIndex;
 }): typeof fetch {
   const documents = {
     "gameplay-tags": gameplayTags,
@@ -245,7 +247,7 @@ export function fixtureRequest({
     starsea: { regions: [], islets: [], iconStyles: [] },
     vignettes: { templates: [], fallbackItems: [] },
     "hair-dyeing": hairDyeing,
-    "image-index": imageIndexFixture(catalog, hairDyeing),
+    "image-index": imageIndex,
   };
   const files = WebsiteResourceDocumentTypeSchema.options.map((kind) => {
     const bytes = JSON.stringify(documents[kind]);

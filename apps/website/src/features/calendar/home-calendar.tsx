@@ -4,6 +4,7 @@ import { EventCalendar } from "@/ui/components/event-calendar";
 import { useDetailResource } from "../detail-page/use-detail-resource";
 import { siteEvents } from "../events/events";
 import { beijingDay, timeZone } from "../events/time";
+import { BirthdayAvatar } from "./birthday-avatar";
 import { loadBirthdays } from "./birthdays";
 import { useCalendarClock } from "./clock";
 import { DayDetails } from "./day-details";
@@ -20,6 +21,7 @@ function MonthCalendar({ now }: { now: number }) {
   const entries = range
     ? calendarEntries(siteEvents, birthdays?.status === "ready" ? birthdays.value : [], range)
     : [];
+  const entriesById = new Map(entries.map((entry) => [entry.display.id, entry]));
 
   useEffect(() => {
     if (controller.view && beijingDay(controller.view.currentStart).toString() !== month) {
@@ -46,6 +48,16 @@ function MonthCalendar({ now }: { now: number }) {
           initialDate={today}
           timeZone={timeZone}
           events={entries.map((entry) => entry.display)}
+          eventContent={({ event }) => {
+            const entry = entriesById.get(event.id);
+            if (!entry?.neighbor) return true;
+            return (
+              <span className="flex min-w-0 items-center gap-1 overflow-hidden">
+                <BirthdayAvatar avatar={entry.neighbor.avatar} className="size-4 shrink-0" />
+                <span className="truncate">{entry.title}</span>
+              </span>
+            );
+          }}
           datesSet={(info) => {
             const start = info.startStr.slice(0, 10);
             const end = info.endStr.slice(0, 10);

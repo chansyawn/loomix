@@ -1,16 +1,23 @@
+import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { createResourceReader } from "@/infrastructure/resources";
 import { readNeighborDocument } from "../neighbors/data";
+import { neighborAvatar } from "../neighbors/portrait";
 
-export interface Birthday {
-  id: number;
-  name: string;
+export type Birthday = ReturnType<typeof neighborAvatar> & {
   month: number;
   day: number;
-}
+};
 
 export async function loadBirthdays(request: typeof fetch = fetch): Promise<Birthday[]> {
-  const { neighbors } = await readNeighborDocument(createResourceReader(request));
-  return neighbors.flatMap(({ id, name, profile }) =>
-    profile.birthday ? [{ id, name, ...profile.birthday }] : [],
+  const read = createResourceReader(request);
+  const [{ neighbors }, images] = await Promise.all([
+    readNeighborDocument(read),
+    read("image-index", parseImageIndex).catch(() => ({ images: [] })),
+  ]);
+  const image = createImageResolver(images);
+  return neighbors.flatMap((neighbor) =>
+    neighbor.profile.birthday
+      ? [{ ...neighborAvatar(neighbor, image), ...neighbor.profile.birthday }]
+      : [],
   );
 }

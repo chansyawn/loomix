@@ -15,7 +15,7 @@ export interface CalendarEntry extends DayRange {
   time: string;
   order: number;
   description?: string;
-  neighborId?: number;
+  neighbor?: Birthday;
 }
 
 function fromEvent(event: SiteEvent): CalendarEntry {
@@ -63,9 +63,17 @@ export function calendarEntries(
         end,
         title,
         time: "全天",
-        neighborId: birthday.id,
+        neighbor: birthday,
         order: -Infinity,
-        display: { id: `birthday:${birthday.id}:${date.year}`, title, start, end, allDay: true },
+        display: {
+          id: `birthday:${birthday.id}:${date.year}`,
+          title,
+          start,
+          end,
+          allDay: true,
+          color: "var(--calendar-birthday)",
+          contrastColor: "var(--calendar-birthday-foreground)",
+        },
       });
     }
   }

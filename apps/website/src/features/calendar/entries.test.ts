@@ -22,7 +22,7 @@ const events: SiteEvent[] = [
     endsAt: "2027-01-01T16:01:00Z",
   },
 ];
-const birthdays = [{ id: 1, name: "蛮蛮", month: 1, day: 1 }];
+const birthdays = [{ id: 1, name: "蛮蛮", month: 1, day: 1, avatar: "role.webp" }];
 
 test("跨年补位、北京时间 23:59 时点、跨午夜时段与全天生日共用日期归属", () => {
   const entries = calendarEntries(events, birthdays, range);
@@ -36,6 +36,7 @@ test("跨年补位、北京时间 23:59 时点、跨午夜时段与全天生日�
   ]);
   expect(select("2027-01-02")).toEqual(["event:late"]);
   expect(select("2027-01-03")).toEqual([]);
+  expect(dayEntries(entries, "2027-01-01")[0].neighbor).toEqual(birthdays[0]);
   expect(entries.find((entry) => entry.display.id === "event:night")?.display).toMatchObject({
     start: "2027-01-01",
     end: "2027-01-02",
@@ -46,8 +47,8 @@ test("跨年补位、北京时间 23:59 时点、跨午夜时段与全天生日�
 
 test("闰日按年份生成，跳过不存在的月日", () => {
   const birthdays = [
-    { id: 2, name: "闰日", month: 2, day: 29 },
-    { id: 3, name: "无效", month: 4, day: 31 },
+    { id: 2, name: "闰日", month: 2, day: 29, avatar: null },
+    { id: 3, name: "无效", month: 4, day: 31, avatar: null },
   ];
   for (const year of [2027, 2028]) {
     const entries = calendarEntries([], birthdays, {

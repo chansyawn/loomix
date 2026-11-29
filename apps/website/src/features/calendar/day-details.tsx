@@ -1,8 +1,19 @@
 import { Link } from "@tanstack/react-router";
+import { CalendarDaysIcon, ChevronRightIcon } from "lucide-react";
 import { Temporal } from "temporal-polyfill";
 import { Button } from "@/ui/components/button";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@/ui/components/item";
 import type { DetailResourceState } from "../detail-page/use-detail-resource";
 import type { Birthday } from "./birthdays";
+import { BirthdayAvatar } from "./birthday-avatar";
 import type { CalendarEntry } from "./entries";
 
 export function DayDetails({
@@ -24,27 +35,39 @@ export function DayDetails({
         })}
       </h3>
       {entries.length > 0 && (
-        <ul className="divide-y rounded-lg border px-3">
+        <ItemGroup className="grid auto-rows-fr">
           {entries.map((entry) => (
-            <li key={entry.display.id} className="grid gap-1 py-2 text-sm">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                {entry.neighborId === undefined ? (
-                  <span className="font-medium">{entry.title}</span>
-                ) : (
-                  <Link
-                    to="/neighbors/$id"
-                    params={{ id: String(entry.neighborId) }}
-                    className="font-medium underline underline-offset-4"
-                  >
-                    {entry.title}
-                  </Link>
+            <div role="listitem" key={entry.display.id}>
+              <Item
+                variant="outline"
+                className="h-full flex-nowrap"
+                render={
+                  entry.neighbor && (
+                    <Link to="/neighbors/$id" params={{ id: String(entry.neighbor.id) }} />
+                  )
+                }
+              >
+                <ItemMedia variant="image" aria-hidden="true">
+                  {entry.neighbor ? (
+                    <BirthdayAvatar avatar={entry.neighbor.avatar} className="size-9" />
+                  ) : (
+                    <CalendarDaysIcon className="size-5" />
+                  )}
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemTitle>{entry.title}</ItemTitle>
+                  <ItemDescription>{entry.time}</ItemDescription>
+                  {entry.description && <p>{entry.description}</p>}
+                </ItemContent>
+                {entry.neighbor && (
+                  <ItemActions aria-hidden="true">
+                    <ChevronRightIcon className="size-4 text-muted-foreground" />
+                  </ItemActions>
                 )}
-                <span className="text-muted-foreground">{entry.time}</span>
-              </div>
-              {entry.description && <p>{entry.description}</p>}
-            </li>
+              </Item>
+            </div>
           ))}
-        </ul>
+        </ItemGroup>
       )}
       {birthdays?.status === "ready" && entries.length === 0 && (
         <p className="text-sm text-muted-foreground">当天没有事件或友邻生日。</p>
