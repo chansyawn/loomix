@@ -18,7 +18,7 @@ test("清单和索引可分别重试，命中同版缓存后只复核清单", as
   let failIndex = true;
   const requested: string[] = [];
   const request: typeof fetch = async (input, init) => {
-    const url = String(input);
+    const url = input instanceof Request ? input.url : input.toString();
     requested.push(url);
     if (url.endsWith("resource-manifest.json") && failManifest) {
       failManifest = false;
