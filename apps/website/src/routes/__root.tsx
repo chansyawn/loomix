@@ -1,5 +1,6 @@
 import { HeadContent, Link, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 import { PageNotFound } from "@/features/layout/page-not-found";
+import { ThemeModeContext, themeModeScript, useRootThemeMode } from "@/features/layout/theme-mode";
 import { WikiLayout } from "@/features/layout/wiki-layout";
 import { site } from "@/site";
 import { Button } from "@/ui/components/button";
@@ -72,13 +73,16 @@ function NotFoundPage() {
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const themeMode = useRootThemeMode();
+
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: themeModeScript }} />
       </head>
       <body className="antialiased">
-        {children}
+        <ThemeModeContext value={themeMode}>{children}</ThemeModeContext>
         <Scripts />
       </body>
     </html>

@@ -8,6 +8,7 @@ import { site } from "@/site";
 import { DataSourceVersion } from "./data-source-version";
 import { InstallAppButton, useAppInstall } from "./install-app-button";
 import { SiteNoticePopover } from "./site-notice";
+import { ThemeModeButton } from "./theme-mode-button";
 import {
   navigationGroups,
   homeItem,
@@ -140,6 +141,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           数据来源 · <DataSourceVersion />
         </p>
         <div className="flex flex-wrap items-center gap-1 px-2">
+          <ThemeModeButton />
           <Button
             variant="ghost"
             size="icon"
