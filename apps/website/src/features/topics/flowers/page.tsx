@@ -27,27 +27,7 @@ export function FlowersPage({
           <span role="status" className="sr-only">
             正在加载花卉杂交配方
           </span>
-          <div aria-hidden="true" className="flex flex-wrap gap-2">
-            {Array.from({ length: 6 }, (_, index) => (
-              <Skeleton key={index} className="h-8 w-16" />
-            ))}
-          </div>
-          <div aria-hidden="true" className="min-w-0 rounded-xl border p-2">
-            <div className="flex justify-end gap-1">
-              {Array.from({ length: 3 }, (_, index) => (
-                <Skeleton key={index} className="size-8" />
-              ))}
-            </div>
-            <div className="grid min-h-45 place-content-evenly justify-items-center gap-4 py-4">
-              {[3, 2, 1].map((count) => (
-                <div key={count} className="flex gap-3">
-                  {Array.from({ length: count }, (_, index) => (
-                    <Skeleton key={index} className="h-12 w-16 sm:w-24" />
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
+          <Skeleton aria-hidden="true" className="h-72 w-full" />
         </>
       ) : selected ? (
         <>
