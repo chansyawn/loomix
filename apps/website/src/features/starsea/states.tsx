@@ -18,6 +18,7 @@ export function StarseaListLoading() {
   const { toolbar, grid, card } = starseaListPresentation;
   return (
     <ListLoading
+      selectedFilters={search.region ? [search.region] : []}
       grid={grid}
       card={card}
       columns={isletColumns()}

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ListCardSkeleton } from "@/features/list-page/card-skeleton";
+import { ListCardSkeleton, WideNameCellSkeleton } from "@/features/list-page/card-skeleton";
 import { wideGrid } from "@/features/list-page/grid-layout";
 import {
   textColumn,
@@ -45,6 +45,7 @@ export function vignetteColumns(origin?: VignetteOrigin): ListColumn<VignetteSum
       id: "name",
       header: "名称",
       width: 240,
+      skeleton: <WideNameCellSkeleton />,
       cell: (entry) => (
         <div className="flex min-w-0 items-center gap-2">
           <RecordImage

@@ -14,6 +14,7 @@ export function MiscellaneousLoading() {
   const presentation = listPresentation();
   return (
     <ListLoading
+      selectedFilters={query.qualities}
       {...presentation}
       columns={miscellaneousTableColumns()}
       toolbar={{

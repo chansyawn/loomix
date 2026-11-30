@@ -1,7 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "../list-page/loading";
 import { useListLayout } from "../list-page/use-list-layout";
-import { catalogSearchSchema, sortOptions } from "./search";
+import { catalogSearchSchema, filterKeys, sortOptions } from "./search";
 import { catalogColumns, catalogListPresentation } from "./presentation";
 
 export function CatalogLoading() {
@@ -11,6 +11,7 @@ export function CatalogLoading() {
   const { grid, card, toolbar } = catalogListPresentation;
   return (
     <ListLoading
+      selectedFilters={filterKeys.flatMap((key) => search.items[key])}
       grid={grid}
       card={card}
       columns={catalogColumns()}

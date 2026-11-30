@@ -1,6 +1,7 @@
 import { FlowerHybridization } from "@/features/plants/flower-hybridization";
 import type { FlowerHybridizationSeries } from "@/features/plants/model";
 import { Button } from "@/ui/components/button";
+import { Skeleton } from "@/ui/components/skeleton";
 import { Empty, EmptyHeader, EmptyTitle } from "@/ui/components/empty";
 import { selectedFlowerSeries } from "./search";
 
@@ -9,15 +10,26 @@ export function FlowersPage({
   selectedId,
   onSelect,
 }: {
-  series: FlowerHybridizationSeries[];
+  series?: FlowerHybridizationSeries[];
   selectedId?: number;
-  onSelect: (id: number) => void;
+  onSelect?: (id: number) => void;
 }) {
-  const selected = selectedFlowerSeries(series, selectedId);
+  const selected = series && selectedFlowerSeries(series, selectedId);
   return (
-    <article aria-label="花卉" className="flex min-w-0 flex-col gap-4 pt-2 pb-8">
+    <article
+      aria-label="花卉"
+      aria-busy={!series}
+      className="flex min-w-0 flex-col gap-4 pt-2 pb-8"
+    >
       <h1 className="text-3xl font-semibold tracking-tight">花卉</h1>
-      {selected ? (
+      {!series ? (
+        <>
+          <span role="status" className="sr-only">
+            正在加载花卉杂交配方
+          </span>
+          <Skeleton aria-hidden="true" className="h-72 w-full" />
+        </>
+      ) : selected ? (
         <>
           <div role="group" aria-label="花卉品种" className="flex flex-wrap gap-2">
             {series.map((group) => (
@@ -26,7 +38,7 @@ export function FlowersPage({
                 type="button"
                 variant={group.id === selected.id ? "default" : "outline"}
                 aria-pressed={group.id === selected.id}
-                onClick={() => onSelect(group.id)}
+                onClick={() => onSelect?.(group.id)}
               >
                 {group.name}
               </Button>

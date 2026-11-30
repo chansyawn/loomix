@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ListCardSkeleton } from "@/features/list-page/card-skeleton";
+import { ListCardSkeleton, WideNameCellSkeleton } from "@/features/list-page/card-skeleton";
 import { wideGrid } from "@/features/list-page/grid-layout";
 import {
   textColumn,
@@ -71,6 +71,7 @@ export function isletColumns(origin?: Origin): ListColumn<StarseaIslet>[] {
       id: "name",
       header: "星屿",
       width: 210,
+      skeleton: <WideNameCellSkeleton />,
       cell: (islet) => (
         <div className="flex min-w-0 items-center gap-2">
           <RecordImage

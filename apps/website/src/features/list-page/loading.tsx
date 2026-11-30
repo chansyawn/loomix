@@ -25,6 +25,7 @@ export function ListLoading<V extends string, S extends string>({
   grid,
   card,
   columns,
+  selectedFilters,
   toolbar,
 }: {
   title?: string;
@@ -33,6 +34,7 @@ export function ListLoading<V extends string, S extends string>({
   grid: GridLayout;
   card: ReactNode;
   columns: readonly ListColumnMetadata[];
+  selectedFilters: readonly (string | number)[];
   toolbar: ListToolbarProps<S>;
 }) {
   return (
@@ -49,7 +51,12 @@ export function ListLoading<V extends string, S extends string>({
           )
         }
       />
-      <FilterSummary status={<Skeleton className="h-4 w-24" />} chips={[]} onClear={() => {}} />
+      <FilterSummary
+        status={<Skeleton className="h-4 w-24" />}
+        chips={[...(toolbar.query.trim() ? ["q"] : []), ...selectedFilters].map((_, index) => (
+          <Skeleton key={index} aria-hidden="true" className="h-6 w-20 shrink-0" />
+        ))}
+      />
       <div aria-hidden="true">
         {toolbar.layout === "table" ? (
           <TableFrame>

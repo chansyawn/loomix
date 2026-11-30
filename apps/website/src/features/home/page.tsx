@@ -4,6 +4,7 @@ import { Alert, AlertTitle } from "@/ui/components/alert";
 import { DataSourceVersion } from "../layout/data-source-version";
 import { SiteNoticeFooter } from "../layout/site-notice";
 import { IntroSearch } from "./intro-search";
+import { CalendarLoading } from "../calendar/calendar-frame";
 import { OmnidexShortcuts } from "./shortcuts";
 
 const HomeCalendar = lazy(async () => ({
@@ -24,7 +25,7 @@ export function HomePage() {
       <div className="grid gap-8 pb-6">
         <IntroSearch />
         <OmnidexShortcuts />
-        <Suspense fallback={null}>
+        <Suspense fallback={<CalendarLoading />}>
           <HomeCalendar />
         </Suspense>
         <SiteNoticeFooter />

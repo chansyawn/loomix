@@ -20,8 +20,12 @@ export type { DetailField } from "./detail-fields";
 
 export type { DetailSection } from "./detail-headings";
 
+type ImageAspect = "aspect-square" | "aspect-video" | "aspect-2/1";
+const overviewLayout = "@container/detail-fields flex min-w-0 flex-col gap-4";
+
 export type DetailPageProps = {
   image: ReactNode;
+  imageAspect?: ImageAspect;
   title: string;
   titleId?: string;
   titleLeading?: ReactNode;
@@ -36,6 +40,7 @@ export type DetailPageProps = {
 
 export function DetailPage({
   image,
+  imageAspect,
   title,
   titleId,
   titleLeading,
@@ -57,6 +62,7 @@ export function DetailPage({
   return (
     <DetailFrame
       image={image}
+      imageAspect={imageAspect}
       contentRef={contentRef}
       navigation={groups.length > 0 && <DetailNavigationPanel groups={groups} />}
     >
@@ -64,7 +70,7 @@ export function DetailPage({
         id={overviewId}
         data-detail-section={overviewId}
         aria-labelledby={titleId}
-        className="@container/detail-fields flex min-w-0 flex-col gap-4"
+        className={overviewLayout}
       >
         <div className="grid gap-1.5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -129,12 +135,14 @@ function DetailNavigationPanel({
 
 function DetailFrame({
   image,
+  imageAspect = "aspect-square",
   navigation,
   children,
   contentRef,
   loadingLabel,
 }: {
   image: ReactNode;
+  imageAspect?: ImageAspect;
   navigation: ReactNode;
   children: ReactNode;
   contentRef?: RefObject<HTMLDivElement | null>;
@@ -148,7 +156,12 @@ function DetailFrame({
     >
       <div className="grid items-start gap-6 pb-10 @min-[48rem]/detail-page:grid-cols-[clamp(14rem,25%,18rem)_minmax(0,1fr)] @min-[48rem]/detail-page:gap-10 @min-[48rem]/detail-page:pt-6">
         <div className="contents @min-[48rem]/detail-page:flex @min-[48rem]/detail-page:flex-col @min-[48rem]/detail-page:self-stretch">
-          <div className="mx-auto w-full max-w-72 overflow-hidden rounded-3xl border bg-muted/30 @min-[48rem]/detail-page:mb-4">
+          <div
+            className={cn(
+              "mx-auto grid w-full max-w-72 items-center overflow-hidden rounded-3xl border bg-muted/30 *:w-full @min-[48rem]/detail-page:mb-4",
+              imageAspect,
+            )}
+          >
             {image}
           </div>
           {navigation}
@@ -166,26 +179,58 @@ function DetailFrame({
 
 export function DetailPageLoading({
   label,
-  imageAspect = "aspect-square",
+  imageAspect,
+  sectionTitle,
 }: {
   label: string;
-  imageAspect?: "aspect-square" | "aspect-video" | "aspect-2/1";
+  imageAspect?: ImageAspect;
+  sectionTitle?: string;
 }) {
   return (
     <DetailFrame
       loadingLabel={label}
-      image={<Skeleton className={cn("w-full", imageAspect)} />}
+      imageAspect={imageAspect}
+      image={<Skeleton className="size-full" />}
       navigation={
-        <DetailNavigationPanel>
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-full" />
-        </DetailNavigationPanel>
+        sectionTitle && (
+          <DetailNavigationPanel>
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-8 w-full" />
+          </DetailNavigationPanel>
+        )
       }
     >
-      <Skeleton className="h-10 w-2/3" />
-      <Skeleton className="h-24 w-full" />
-      <Skeleton className="h-48 w-full" />
+      <div aria-hidden="true" className={overviewLayout}>
+        <div className="grid gap-1.5">
+          <Skeleton className="h-9 w-2/3 sm:h-10" />
+          <Skeleton className="h-5 w-40" />
+        </div>
+        <div className="grid gap-2 border-t pt-3">
+          <Skeleton className="h-5 w-16" />
+          <div className="grid gap-x-5 gap-y-2 @min-[27rem]/detail-fields:grid-cols-2">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div key={index} className="flex min-h-8 items-center gap-2.5">
+                <Skeleton className="h-4 w-12" />
+                <Skeleton className="h-5 w-1/2" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      {sectionTitle && (
+        <DetailChapter
+          id="pending-chapter"
+          title={sectionTitle}
+          content={
+            <div aria-hidden="true" className="grid gap-2 rounded-lg border p-3">
+              {[0, 1, 2].map((index) => (
+                <Skeleton key={index} className="h-8 w-full" />
+              ))}
+            </div>
+          }
+        />
+      )}
     </DetailFrame>
   );
 }

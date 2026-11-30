@@ -8,6 +8,7 @@ import { BirthdayAvatar } from "./birthday-avatar";
 import { loadBirthdays } from "./birthdays";
 import { useCalendarClock } from "./clock";
 import { DayDetails } from "./day-details";
+import { CalendarFrame, CalendarLoading, DayDetailsLoading } from "./calendar-frame";
 import { calendarEntries, dayEntries, type DayRange } from "./entries";
 import { moveMonth, selectDate, type CalendarSelection } from "./navigation";
 
@@ -30,55 +31,52 @@ function MonthCalendar({ now }: { now: number }) {
   }, [controller, month]);
 
   return (
-    <section aria-labelledby="home-calendar" className="@container/calendar grid min-w-0 gap-4">
-      <h2 id="home-calendar" className="font-heading text-lg font-semibold">
-        活动日历
-      </h2>
-      <div className="grid min-w-0 grid-cols-1 items-start gap-4 @min-[56rem]/calendar:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @min-[56rem]/calendar:gap-6">
-        <EventCalendar
-          navigation={{
-            monthTitle: `${month.slice(0, 4)} 年 ${Number(month.slice(5, 7))} 月`,
-            onToday: () => setManual(null),
-            onMonthChange: (step) => setManual(moveMonth(month, step)),
-          }}
-          controller={controller}
-          initialDate={today}
-          timeZone={timeZone}
-          events={entries.map((entry) => entry.display)}
-          eventContent={({ event }) => {
-            const entry = entriesById.get(event.id);
-            if (!entry?.neighbor) return true;
-            return (
-              <span className="flex min-w-0 items-center gap-1 overflow-hidden">
-                <BirthdayAvatar avatar={entry.neighbor.avatar} className="size-4 shrink-0" />
-                <span className="truncate">{entry.title}</span>
-              </span>
-            );
-          }}
-          datesSet={(info) => {
-            const start = info.startStr.slice(0, 10);
-            const end = info.endStr.slice(0, 10);
-            setRange((previous) =>
-              previous?.start === start && previous.end === end ? previous : { start, end },
-            );
-          }}
-          isSelectedDay={(value) => beijingDay(value).toString() === date}
-          dateClick={(info) => setManual(selectDate(info.dateStr))}
-          navLinkDayClick={(value) => setManual(selectDate(beijingDay(value).toString()))}
-          moreLinkClick={(info) => {
-            setManual({ month, date: beijingDay(info.date).toString() });
-            return "popover";
-          }}
-        />
-        {range && (
-          <DayDetails date={date} entries={dayEntries(entries, date)} birthdays={birthdays} />
-        )}
-      </div>
-    </section>
+    <CalendarFrame>
+      <EventCalendar
+        navigation={{
+          monthTitle: `${month.slice(0, 4)} 年 ${Number(month.slice(5, 7))} 月`,
+          onToday: () => setManual(null),
+          onMonthChange: (step) => setManual(moveMonth(month, step)),
+        }}
+        controller={controller}
+        initialDate={today}
+        timeZone={timeZone}
+        events={entries.map((entry) => entry.display)}
+        eventContent={({ event }) => {
+          const entry = entriesById.get(event.id);
+          if (!entry?.neighbor) return true;
+          return (
+            <span className="flex min-w-0 items-center gap-1 overflow-hidden">
+              <BirthdayAvatar avatar={entry.neighbor.avatar} className="size-4 shrink-0" />
+              <span className="truncate">{entry.title}</span>
+            </span>
+          );
+        }}
+        datesSet={(info) => {
+          const start = info.startStr.slice(0, 10);
+          const end = info.endStr.slice(0, 10);
+          setRange((previous) =>
+            previous?.start === start && previous.end === end ? previous : { start, end },
+          );
+        }}
+        isSelectedDay={(value) => beijingDay(value).toString() === date}
+        dateClick={(info) => setManual(selectDate(info.dateStr))}
+        navLinkDayClick={(value) => setManual(selectDate(beijingDay(value).toString()))}
+        moreLinkClick={(info) => {
+          setManual({ month, date: beijingDay(info.date).toString() });
+          return "popover";
+        }}
+      />
+      {range ? (
+        <DayDetails date={date} entries={dayEntries(entries, date)} birthdays={birthdays} />
+      ) : (
+        <DayDetailsLoading />
+      )}
+    </CalendarFrame>
   );
 }
 
 export function HomeCalendar() {
   const now = useCalendarClock();
-  return now === null ? null : <MonthCalendar now={now} />;
+  return now === null ? <CalendarLoading /> : <MonthCalendar now={now} />;
 }

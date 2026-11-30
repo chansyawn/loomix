@@ -18,6 +18,7 @@ export function VignetteListLoading() {
   const { toolbar, choice, options, grid, card } = vignetteListPresentation;
   return (
     <ListLoading
+      selectedFilters={search.site ? [search.site] : []}
       grid={grid}
       card={card}
       columns={vignetteColumns()}
@@ -34,7 +35,13 @@ export function VignetteListLoading() {
 }
 
 export function VignetteDetailLoading() {
-  return <DetailPageLoading label="正在加载小栖地资料" imageAspect="aspect-2/1" />;
+  return (
+    <DetailPageLoading
+      label="正在加载小栖地资料"
+      imageAspect="aspect-2/1"
+      sectionTitle="布景要求"
+    />
+  );
 }
 
 export function VignetteError() {

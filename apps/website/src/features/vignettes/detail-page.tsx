@@ -28,6 +28,7 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
   ];
   return (
     <DetailPage
+      imageAspect="aspect-2/1"
       image={
         <RecordImage
           key={entry.image}

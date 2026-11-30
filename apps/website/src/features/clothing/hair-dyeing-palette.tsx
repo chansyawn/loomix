@@ -19,9 +19,30 @@ const swatchTypeNames = {
 export function HairDyeingPalette({ state }: { state: DetailResourceState<HairDyeingRegion[]> }) {
   if (state.status === "loading")
     return (
-      <div role="status" className="grid gap-3">
-        <span className="text-sm text-muted-foreground">正在加载染发数据</span>
-        <Skeleton className="h-20 w-full" />
+      <div role="status" className="grid min-w-0 gap-3">
+        <span className="sr-only">正在加载染发数据</span>
+        <Skeleton aria-hidden="true" className="h-8 w-28" />
+        <Skeleton aria-hidden="true" className="h-6 w-36" />
+        <Table aria-hidden="true">
+          <thead className="bg-muted/50">
+            <tr className="border-b">
+              {["色系", "颜色", "解锁费用", "染发费用"].map((label) => (
+                <TableHead key={label}>{label}</TableHead>
+              ))}
+            </tr>
+          </thead>
+          <TableBody>
+            {[0, 1, 2].map((row) => (
+              <tr key={row} className="border-b">
+                {[0, 1, 2, 3].map((column) => (
+                  <TableCell key={column}>
+                    <Skeleton className="h-6 w-full" />
+                  </TableCell>
+                ))}
+              </tr>
+            ))}
+          </TableBody>
+        </Table>
       </div>
     );
   if (state.status === "error")

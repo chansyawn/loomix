@@ -22,6 +22,7 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
   }
   return (
     <DetailPage
+      imageAspect="aspect-video"
       image={
         <RecordImage
           key={islet.image}

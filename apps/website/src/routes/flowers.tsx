@@ -10,11 +10,7 @@ export const Route = createFileRoute("/flowers")({
   validateSearch: flowersSearchSchema,
   staleTime: Infinity,
   loader: () => loadFlowersTopic(),
-  pendingComponent: () => (
-    <p role="status" className="py-8 text-muted-foreground">
-      正在加载花卉杂交配方…
-    </p>
-  ),
+  pendingComponent: () => <FlowersPage />,
   errorComponent: FlowersError,
   component: FlowersRoute,
 });
