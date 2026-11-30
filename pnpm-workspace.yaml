@@ -51,6 +51,7 @@ catalog:
   vite-plugin-svgr: ^5.2.0
   "@fullcalendar/react": ^7.1.5
   temporal-polyfill: ^1.0.8
+  cmdk: ^1.1.1
 catalogs:
   website:
     typescript: ^6.0.2

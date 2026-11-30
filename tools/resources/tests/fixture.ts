@@ -7,6 +7,7 @@ import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
   documentPath,
+  buildSearchIndex,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceDocumentTypeSchema,
 } from "@loomix/schema/website-resources";
@@ -27,6 +28,7 @@ export function emptyWebsiteResources() {
 }
 export async function writeDocuments(directory: string, dataset: Dataset, imageIndex: ImageIndex) {
   const documents = {
+    "search-index": buildSearchIndex(dataset),
     "gameplay-tags": dataset.gameplayTags,
     catalog: dataset.catalog,
     neighbors: dataset.neighbors,

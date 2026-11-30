@@ -26,11 +26,7 @@ export const desktopLayouts = [
     columns: 3,
     rowHeight: "5.125rem",
     artSize: "3.5rem",
-    slots: [
-      { id: "search", family: "bar", columns: 3, rows: 1 },
-      "remainingApps",
-      { id: "calendar", family: "small", columns: 3, rows: 2 },
-    ],
+    slots: ["remainingApps", { id: "calendar", family: "small", columns: 3, rows: 2 }],
   },
   {
     visibility: "hidden @xs/home:block",
@@ -38,7 +34,6 @@ export const desktopLayouts = [
     rowHeight: "5.375rem",
     artSize: "3.5rem",
     slots: [
-      { id: "search", family: "bar", columns: 4, rows: 1 },
       "/catalog",
       "/neighbors",
       "/starsea",
@@ -53,7 +48,10 @@ export const desktopLayouts = [
     rowHeight: "5.375rem",
     artSize: "3.5rem",
     slots: [
-      { id: "search", family: "bar", columns: 4, rows: 1 },
+      "/catalog",
+      "/neighbors",
+      "/starsea",
+      "/vignettes",
       { id: "calendar", family: "small", columns: 2, rows: 2 },
       "remainingApps",
     ],
@@ -64,7 +62,10 @@ export const desktopLayouts = [
     rowHeight: "6.625rem",
     artSize: "4rem",
     slots: [
-      { id: "search", family: "bar", columns: 4, rows: 1 },
+      "/catalog",
+      "/neighbors",
+      "/starsea",
+      "/vignettes",
       { id: "calendar", family: "large", columns: 5, rows: 4 },
       "remainingApps",
     ],

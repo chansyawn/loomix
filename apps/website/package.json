@@ -23,6 +23,7 @@
     "@tanstack/react-table": "catalog:",
     "@tanstack/react-virtual": "catalog:",
     "class-variance-authority": "catalog:",
+    "cmdk": "catalog:",
     "cn": "catalog:",
     "lucide-react": "catalog:",
     "pinyin-pro": "catalog:",

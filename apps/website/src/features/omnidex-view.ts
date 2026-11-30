@@ -6,14 +6,13 @@ import {
   type ConceptValue,
 } from "./omnidex/concept-images.ts";
 import { formatFurnitureSize } from "./furniture/size";
-import { createRecordTagResolver, isListedItem } from "@loomix/schema/catalog";
+import { createRecordTagResolver, hasCatalogItemDetail } from "@loomix/schema/catalog";
 import type {
   Catalog,
   Collection,
   CollectionMemberKind,
   DishEffect,
   ItemKind,
-  Item,
   ItemOf,
   ListedItem,
   Quality,
@@ -187,9 +186,7 @@ export function catalogCategory(
 export const isCollection = (entry: ListedItem | Collection): entry is Collection =>
   "memberKind" in entry;
 
-export function hasCatalogItemDetail(item: Item) {
-  return isListedItem(item) && item.kind !== "inspoCard" && item.kind !== "cookingRecipeItem";
-}
+export { hasCatalogItemDetail };
 
 export const displayValues = (values: readonly string[] | null): string | null =>
   values?.join("，") || null;

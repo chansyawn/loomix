@@ -14,6 +14,7 @@ import { ImageRefSchema, type ImageIndex, type ImageRef } from "@loomix/schema/a
 import { emptyDataset } from "@loomix/schema/dataset";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import {
+  buildSearchIndex,
   documentPath,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceDocumentTypeSchema,
@@ -245,6 +246,13 @@ export function fixtureRequest({
   imageIndex?: ImageIndex;
 }): typeof fetch {
   const documents = {
+    "search-index": buildSearchIndex({
+      ...emptyDataset(fixtureContext, fixtureSource),
+      catalog,
+      gameplayTags,
+      neighbors,
+      hairDyeing,
+    }),
     "gameplay-tags": gameplayTags,
     catalog,
     neighbors,

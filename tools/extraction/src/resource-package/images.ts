@@ -4,6 +4,7 @@ import { ImageIndexSchema, conceptImages } from "@loomix/schema/assets";
 import type { WebsiteImageFile } from "@loomix/schema/assets";
 import {
   documentPath,
+  buildSearchIndex,
   parseWebsiteResources,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceDocumentTypeSchema,
@@ -63,6 +64,7 @@ export async function renderImages(
   }
   const imageIndex = ImageIndexSchema.parse({ images, conceptIcons });
   const documents = {
+    "search-index": buildSearchIndex(dataset),
     "gameplay-tags": dataset.gameplayTags,
     catalog: dataset.catalog,
     neighbors: dataset.neighbors,
@@ -79,7 +81,7 @@ export async function renderImages(
     files.push({ kind, path: file, sha256: digest(bytes), bytes: bytes.length });
   }
   const manifest: WebsiteResourceManifest = { ...dataset.context, source: dataset.source, files };
-  parseWebsiteResources({ manifest, dataset, imageIndex });
+  parseWebsiteResources({ manifest, dataset, imageIndex, searchIndex: documents["search-index"] });
   writeJson(path.join(website, WEBSITE_RESOURCE_MANIFEST_FILE), manifest);
   writeJson(path.join(directory, IMAGE_PROCESSING_REPORT_FILE), imageProcessing);
 }

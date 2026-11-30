@@ -7,7 +7,6 @@ import {
   topicsNavigation,
   vignettesItem,
 } from "../layout/navigation";
-import { SearchWidget } from "./widgets/search-widget";
 
 const artwork = import.meta.glob<string>("../../assets/home/*.webp", {
   eager: true,
@@ -42,7 +41,6 @@ function widget<const Family extends string>(
 }
 
 export const widgets = {
-  search: widget(["bar"], SearchWidget),
   calendar: widget(["small", "large"], HomeCalendar),
 };
 

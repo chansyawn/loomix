@@ -240,6 +240,7 @@ test("网站资源清单须包含唯一的小栖地文档，图片索引须包�
     parseWebsiteResources({
       manifest,
       dataset,
+      searchIndex: [],
       imageIndex: { conceptIcons: emptyConceptIcons(), images: [] },
     }),
   ).toThrow("Missing image flowerbed:illustration");
@@ -248,6 +249,7 @@ test("网站资源清单须包含唯一的小栖地文档，图片索引须包�
     parseWebsiteResources({
       manifest,
       dataset: datasetFixture(),
+      searchIndex: [],
       imageIndex: {
         images: [],
         conceptIcons: {
@@ -493,6 +495,7 @@ test("所有嵌套图片引用使用同一遍历并校验资源覆盖", () => {
         })),
       },
       dataset,
+      searchIndex: [],
       imageIndex: { conceptIcons: emptyConceptIcons(), images: [] },
     }),
   ).toThrow("Missing image");

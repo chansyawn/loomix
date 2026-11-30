@@ -11,10 +11,13 @@ import { NeighborsSchema } from "../neighbors/index.ts";
 import { StarseaSchema } from "../starsea/index.ts";
 import { VignettesSchema } from "../vignettes/index.ts";
 import { HairDyeingSchema } from "../hair-dyeing/index.ts";
+import { buildSearchIndex, SearchIndexSchema } from "./search-index.ts";
+export * from "./search-index.ts";
 
 export const WEBSITE_RESOURCE_MANIFEST_FILE = "resource-manifest.json";
 
 export const documentSchemas = {
+  "search-index": SearchIndexSchema,
   "gameplay-tags": GameplayTagsSchema,
   catalog: CatalogSchema,
   neighbors: NeighborsSchema,
@@ -24,6 +27,7 @@ export const documentSchemas = {
   "image-index": ImageIndexSchema,
 };
 export const WebsiteResourceDocumentTypeSchema = z.enum([
+  "search-index",
   "gameplay-tags",
   "catalog",
   "neighbors",
@@ -67,6 +71,7 @@ export const WebsiteResourcesSchema = z.strictObject({
   manifest: WebsiteResourceManifestSchema,
   dataset: DatasetSchema,
   imageIndex: ImageIndexSchema,
+  searchIndex: SearchIndexSchema,
 });
 export type WebsiteResourceManifest = z.infer<typeof WebsiteResourceManifestSchema>;
 export type WebsiteResources = z.infer<typeof WebsiteResourcesSchema>;
@@ -80,6 +85,11 @@ function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[
   const { dataset, imageIndex, manifest } = resources;
   const { issues, issue } = createIssueCollector("invalid_website_resources");
   issues.push(...validateDataset(dataset));
+  if (
+    JSON.stringify(resources.searchIndex) !==
+    JSON.stringify(SearchIndexSchema.parse(buildSearchIndex(dataset)))
+  )
+    issue(["searchIndex"], "Search index does not match dataset");
   for (const field of ["datasetId", "locale", "formatVersion"] as const)
     if (manifest[field] !== dataset.context[field])
       issue(["manifest", field], "Website resource context mismatch");
@@ -136,5 +146,6 @@ export function assembleWebsiteResources(
       hairDyeing: documents.get("hair-dyeing"),
     },
     imageIndex: documents.get("image-index"),
+    searchIndex: documents.get("search-index"),
   });
 }

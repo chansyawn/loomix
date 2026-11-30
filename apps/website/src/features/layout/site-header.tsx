@@ -23,6 +23,7 @@ import {
 import { Separator } from "@/ui/components/separator";
 import { SidebarTrigger } from "@/ui/components/sidebar";
 import type { Ref } from "react";
+import { GlobalSearch } from "../global-search/trigger";
 
 export function SiteHeader({ actionsRef }: { actionsRef: Ref<HTMLDivElement> }) {
   const { pathname, detail, detailTitle } = useRouterState({
@@ -124,7 +125,10 @@ export function SiteHeader({ actionsRef }: { actionsRef: Ref<HTMLDivElement> }) 
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <div ref={actionsRef} className="ms-auto shrink-0 empty:hidden" />
+      <div className="ms-auto flex shrink-0 items-center gap-2">
+        <GlobalSearch />
+        <div ref={actionsRef} className="empty:hidden" />
+      </div>
     </header>
   );
 }
