@@ -1,5 +1,6 @@
 import { InfoIcon } from "lucide-react";
 
+import { site } from "@/site";
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/components/popover";
 import { DataSourceVersion } from "./data-source-version";
@@ -11,7 +12,8 @@ function SiteNoticeText() {
   return (
     <div className="flex flex-col gap-2">
       <p>
-        络米星集是由《星布谷地》游戏爱好者维护的非官方工具与资料站。网站所涉及的公司名称、商标、产品等均为其各自所有者的资产，仅供识别。
+        {site.name}
+        是由《星布谷地》游戏爱好者维护的非官方工具与资料站。网站所涉及的公司名称、商标、产品等均为其各自所有者的资产，仅供识别。
       </p>
       <p>
         网站内使用的游戏图片、动画、音频、文本原文等素材，仅用于更好地展示和介绍游戏资料，其版权归属于上海米哈游网络科技股份有限公司及其关联公司或相应权利人。

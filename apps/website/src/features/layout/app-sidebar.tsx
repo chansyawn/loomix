@@ -50,9 +50,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <img
             src="/logo.png"
             alt=""
-            width={32}
-            height={32}
-            className="size-8 shrink-0 rounded-full object-cover"
+            width={40}
+            height={40}
+            className="size-10 shrink-0 rounded-full object-cover"
           />
           <span className="flex min-w-0 flex-col gap-1">
             <span className="truncate leading-none">{site.name}</span>

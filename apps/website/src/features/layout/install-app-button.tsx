@@ -1,6 +1,7 @@
 import { ChevronDownIcon } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import LayoutGridPlus from "@/assets/icons/layout-grid-plus.svg?react";
+import { site } from "@/site";
 import { Button } from "@/ui/components/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/components/collapsible";
 import {
@@ -121,7 +122,7 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>安装络米星集</DialogTitle>
+          <DialogTitle>安装{site.name}</DialogTitle>
           <DialogDescription>通过浏览器菜单安装到桌面或主屏幕。</DialogDescription>
         </DialogHeader>
         {guidePlatform && <InstallGuideSteps guide={installGuides[guidePlatform]} />}

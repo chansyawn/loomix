@@ -3,10 +3,11 @@ import { ListLoadError } from "@/features/list-page/states";
 import { loadFlowersTopic } from "@/features/topics/flowers/data";
 import { FlowersPage } from "@/features/topics/flowers/page";
 import { flowersSearchSchema } from "@/features/topics/flowers/search";
+import { site } from "@/site";
 
 export const Route = createFileRoute("/flowers")({
   ssr: false,
-  head: () => ({ meta: [{ title: "花卉 · 专题 · 络米星集" }] }),
+  head: () => ({ meta: [{ title: `花卉 · 专题 · ${site.name}` }] }),
   validateSearch: flowersSearchSchema,
   staleTime: Infinity,
   loader: () => loadFlowersTopic(),

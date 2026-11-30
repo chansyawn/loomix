@@ -11,7 +11,7 @@ export function HomePage() {
   return (
     <div className="grid gap-6 pb-4">
       <header className="flex items-center gap-3">
-        <img src={mark} alt="" className="size-12 object-contain" />
+        <img src={mark} alt="" className="size-14 shrink-0 object-contain" />
         <div className="flex-1">
           <h1 className="font-heading text-2xl font-bold">{site.name}</h1>
           <p className="text-sm text-muted-foreground">星布谷地 · 工具与资料</p>
