@@ -2,7 +2,6 @@ import mark from "@/assets/home/mark.webp";
 import { site } from "@/site";
 import { useEventClock } from "../events/clock";
 import { beijingDay } from "../events/time";
-import { DataSourceVersion } from "../layout/data-source-version";
 import { SiteNoticeFooter } from "../layout/site-notice";
 import { DesktopGrid } from "./desktop-grid";
 
@@ -26,9 +25,6 @@ export function HomePage() {
         )}
       </header>
       <DesktopGrid />
-      <p className="text-xs text-muted-foreground">
-        客户端数据 · <DataSourceVersion />
-      </p>
       <SiteNoticeFooter />
     </div>
   );

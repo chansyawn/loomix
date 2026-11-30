@@ -1,8 +1,8 @@
 import { InfoIcon } from "lucide-react";
-import { useId } from "react";
 
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/components/popover";
+import { DataSourceVersion } from "./data-source-version";
 
 const noticeTitle = "网站声明";
 const licenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans";
@@ -28,16 +28,22 @@ function SiteNoticeText() {
 }
 
 export function SiteNoticeFooter() {
-  const headingId = useId();
-
   return (
-    <footer aria-labelledby={headingId} className="border-t border-border pt-5">
-      <h2 id={headingId} className="mb-2 font-heading text-sm font-semibold">
-        {noticeTitle}
-      </h2>
-      <div className="text-sm/relaxed text-muted-foreground">
-        <SiteNoticeText />
-      </div>
+    <footer aria-label="客户端数据与网站声明" className="grid gap-4 border-t border-border pt-5">
+      <section>
+        <h2 className="mb-2 font-heading text-sm font-semibold">客户端数据</h2>
+        <p className="text-sm/relaxed text-muted-foreground">
+          本站资料基于《星布谷地》
+          <DataSourceVersion />
+          的客户端数据整理，实际内容以游戏内为准。
+        </p>
+      </section>
+      <section>
+        <h2 className="mb-2 font-heading text-sm font-semibold">{noticeTitle}</h2>
+        <div className="text-sm/relaxed text-muted-foreground">
+          <SiteNoticeText />
+        </div>
+      </section>
     </footer>
   );
 }
