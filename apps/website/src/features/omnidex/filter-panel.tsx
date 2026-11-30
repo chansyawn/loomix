@@ -74,6 +74,7 @@ function FilterOptions<K extends string>({
   const selectableCount = flattenFilterOptions(group.options).filter(
     (option) => option.selectable !== false,
   ).length;
+  const description = group.description && <FieldDescription>{group.description}</FieldDescription>;
   const setExpandedValue = (value: string, open: boolean) =>
     setExpansionOverrides((previous) => {
       const next = new Map(previous);
@@ -114,52 +115,57 @@ function FilterOptions<K extends string>({
               onValueChange={setTerm}
             />
           )}
-          {group.description && <FieldDescription>{group.description}</FieldDescription>}
           {group.tree ? (
-            <ul className="flex flex-col gap-0.5 py-1">
-              {options.map((option) => (
-                <FilterTreeOption
-                  key={option.value}
-                  option={option}
-                  depth={0}
-                  selected={selected}
-                  expanded={expanded}
-                  searchActive={searchActive}
-                  selectionMode={group.selectionMode}
-                  onToggleValue={(value, checked) =>
-                    onChange(toggleFilterSelection(group, value, checked, selected))
-                  }
-                  onExpandedChange={setExpandedValue}
-                />
-              ))}
-            </ul>
-          ) : (
-            <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2">
-              {options.map((option) => (
-                <Field
-                  key={option.value}
-                  orientation="horizontal"
-                  className={cn("min-w-0", group.fullWidth && "col-span-2")}
-                >
-                  <Checkbox
-                    id={`${id}-${option.value}`}
-                    checked={selected.includes(option.value)}
-                    onCheckedChange={(checked) =>
-                      onChange(
-                        toggleFilterSelection(group, option.value, checked === true, selected),
-                      )
+            <div className="flex flex-col gap-3 [&>p]:mb-0!">
+              {description}
+              <ul className="flex flex-col gap-0.5 pb-1">
+                {options.map((option) => (
+                  <FilterTreeOption
+                    key={option.value}
+                    option={option}
+                    depth={0}
+                    selected={selected}
+                    expanded={expanded}
+                    searchActive={searchActive}
+                    selectionMode={group.selectionMode}
+                    onToggleValue={(value, checked) =>
+                      onChange(toggleFilterSelection(group, value, checked, selected))
                     }
+                    onExpandedChange={setExpandedValue}
                   />
-                  <FieldLabel
-                    htmlFor={`${id}-${option.value}`}
-                    className="min-w-0 cursor-pointer wrap-anywhere"
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <>
+              {description}
+              <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2">
+                {options.map((option) => (
+                  <Field
+                    key={option.value}
+                    orientation="horizontal"
+                    className={cn("min-w-0", group.fullWidth && "col-span-2")}
                   >
-                    <ConceptIcon icon={option.icon} />
-                    {option.label}
-                  </FieldLabel>
-                </Field>
-              ))}
-            </FieldGroup>
+                    <Checkbox
+                      id={`${id}-${option.value}`}
+                      checked={selected.includes(option.value)}
+                      onCheckedChange={(checked) =>
+                        onChange(
+                          toggleFilterSelection(group, option.value, checked === true, selected),
+                        )
+                      }
+                    />
+                    <FieldLabel
+                      htmlFor={`${id}-${option.value}`}
+                      className="min-w-0 cursor-pointer wrap-anywhere"
+                    >
+                      <ConceptIcon icon={option.icon} />
+                      {option.label}
+                    </FieldLabel>
+                  </Field>
+                ))}
+              </FieldGroup>
+            </>
           )}
           {options.length === 0 && <p className="text-xs text-muted-foreground">没有匹配的选项</p>}
         </FieldSet>
@@ -202,11 +208,7 @@ export function FilterPanel<K extends string>({
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-4">
-          <Accordion
-            defaultValue={groups[0] ? [groups[0].key] : []}
-            multiple
-            className="overflow-visible"
-          >
+          <Accordion defaultValue={groups[0] ? [groups[0].key] : []} multiple>
             {groups.map((group) => (
               <FilterOptions
                 key={group.key}
