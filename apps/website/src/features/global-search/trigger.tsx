@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { SearchIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
+import { Kbd } from "@/ui/components/kbd";
 
 const Panel = lazy(async () => ({ default: (await import("./panel")).SearchPanel }));
 
@@ -45,7 +46,7 @@ export function GlobalSearch() {
       >
         <SearchIcon />
         <span className="hidden md:inline">搜索</span>
-        <kbd className="hidden md:inline">{shortcutLabel}</kbd>
+        <Kbd className="hidden md:inline-flex">{shortcutLabel}</Kbd>
       </Button>
       {open && (
         <Suspense>
