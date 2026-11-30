@@ -1,11 +1,11 @@
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "base-nova",
+  "style": "base-rhea",
   "tsx": true,
   "tailwind": {
     "config": "",
     "css": "src/styles.css",
-    "baseColor": "neutral",
+    "baseColor": "olive",
     "cssVariables": true
   },
   "aliases": {
@@ -19,5 +19,6 @@
   "rtl": false,
   "menuColor": "default",
   "menuAccent": "subtle",
-  "rsc": false
+  "rsc": false,
+  "registries": {}
 }
