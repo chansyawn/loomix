@@ -1,3 +1,4 @@
+import { emptyConceptIcons } from "@loomix/schema/assets";
 import { context, material, source } from "../../../packages/schema/tests/fixture.ts";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -19,7 +20,10 @@ export const remoteImageKey = `images/${sha256(webp)}.webp`;
 
 export { context, source };
 export function emptyWebsiteResources() {
-  return { dataset: emptyDataset(context, source), imageIndex: { images: [] } as ImageIndex };
+  return {
+    dataset: emptyDataset(context, source),
+    imageIndex: { conceptIcons: emptyConceptIcons(), images: [] } as ImageIndex,
+  };
 }
 export async function writeDocuments(directory: string, dataset: Dataset, imageIndex: ImageIndex) {
   const documents = {

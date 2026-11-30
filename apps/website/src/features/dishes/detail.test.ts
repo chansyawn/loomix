@@ -12,6 +12,8 @@ const first: DishItem = {
   image: null,
   description: "香气浓郁",
   quality: 2,
+  difficultyIcon: null,
+  cookwareIcon: null,
   difficulty: "中等",
   galaxyFlavor: ["星屿", "禾夏"],
   cookware: "烤架",

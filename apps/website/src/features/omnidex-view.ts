@@ -1,3 +1,10 @@
+import {
+  indexConceptImages,
+  conceptValues,
+  type NamedImages,
+  type ConceptImage,
+  type ConceptValue,
+} from "./omnidex/concept-images.ts";
 import { formatFurnitureSize } from "./furniture/size";
 import { createRecordTagResolver, isListedItem } from "@loomix/schema/catalog";
 import type {
@@ -15,7 +22,7 @@ import type {
   CookingRecipe,
 } from "@loomix/schema/catalog";
 import type { ImageIndex } from "@loomix/schema/assets";
-import { createImageResolver, resolveConceptIcons } from "@loomix/schema/assets";
+import { createImageResolver } from "@loomix/schema/assets";
 import { tagLabel } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { createIngredientTagSource } from "./ingredients/tag-source";
@@ -49,6 +56,7 @@ export type FurnitureMaterialUse = {
   recipes: { id: number; name: string; quantity: number }[];
 };
 export type CreatureItem = CategorizedRecord & {
+  habitValues: { activeTimes: ConceptValue[]; activeWeather: ConceptValue[] };
   scientificName: string | null;
   region: string[] | null;
   habitat: string[] | null;
@@ -63,7 +71,9 @@ export type DishItem = CatalogEntrySummary & {
   galaxyFlavor: string[] | null;
   cookware: string | null;
   strength: number | null;
-  effects: DishEffect[] | null;
+  difficultyIcon: ConceptImage | null;
+  cookwareIcon: ConceptImage | null;
+  effects: (DishEffect & { icon?: ConceptImage | null })[] | null;
   tastes: CookingRecipe["tastes"];
   unlockCondition: UnlockCondition | null | undefined;
   chanceSource: CookingRecipe["chanceSource"];
@@ -116,16 +126,33 @@ export type IngredientItem = CatalogEntrySummary & {
   cardBackground?: string | null;
 };
 export interface OmnidexView {
-  conceptIcons: Record<string, string>;
   purchaseQuotes: ReturnType<typeof indexPurchaseQuotes>;
   ingredientTagSource: IngredientTagSource;
   ingredientItemsById: Map<number, IngredientItem>;
-  furniture: { sets: FurnitureSet[]; items: FurnitureItem[] };
+  furniture: {
+    categoryIcons?: NamedImages;
+    typeIcons?: NamedImages;
+    sets: FurnitureSet[];
+    items: FurnitureItem[];
+  };
   furnitureUsesByMaterialId: Map<number, FurnitureMaterialUse[]>;
-  creatures: { series: CreatureSeries[]; items: CreatureItem[] };
+  creatures: {
+    categoryIcons?: NamedImages;
+    habitIcons?: NamedImages;
+    series: CreatureSeries[];
+    items: CreatureItem[];
+  };
   plants: PlantsData;
-  dishes: { series: DishSeries[]; items: DishItem[] };
+  dishes: {
+    difficultyIcons?: NamedImages;
+    cookwareIcons?: NamedImages;
+    effectIcons?: NamedImages;
+    series: DishSeries[];
+    items: DishItem[];
+  };
   clothing: {
+    categoryIcons?: NamedImages;
+    partIcons?: NamedImages;
     outfits: ClothingOutfit[];
     items: ClothingItem[];
     appearances: ClothingAppearance[];
@@ -173,8 +200,9 @@ export function toOmnidexView(
   catalog: Catalog,
   imageIndex: ImageIndex,
   tagIndex: GameplayTagIndex,
+  image = createImageResolver(imageIndex),
+  icons = indexConceptImages(imageIndex.conceptIcons, image),
 ): OmnidexView {
-  const image = createImageResolver(imageIndex);
   const cards = indexInspoCards(catalog, imageIndex);
   const cookingItems = indexCookingItems(catalog, image);
   const purchaseQuotes = indexPurchaseQuotes(catalog, image);
@@ -197,13 +225,22 @@ export function toOmnidexView(
   });
   const listed = catalog.items.filter(hasCatalogItemDetail);
   const view: OmnidexView = {
-    conceptIcons: resolveConceptIcons(imageIndex, image),
     purchaseQuotes,
     ingredientTagSource: createIngredientTagSource(tagIndex, listed),
     ingredientItemsById: new Map(),
-    furniture: { sets: [], items: [] },
+    furniture: {
+      categoryIcons: icons.tabs.get(4)?.byName,
+      typeIcons: icons.furnitureTypes.byName,
+      sets: [],
+      items: [],
+    },
     furnitureUsesByMaterialId: new Map(),
-    creatures: { series: [], items: [] },
+    creatures: {
+      categoryIcons: icons.tabs.get(1)?.byName,
+      habitIcons: icons.habits.byName,
+      series: [],
+      items: [],
+    },
     plants: {
       stageSeedsById: new Map(),
       stocks: [],
@@ -213,8 +250,21 @@ export function toOmnidexView(
       itemRefs: new Map(),
       sourceTreesByItemId: new Map(),
     },
-    dishes: { series: [], items: [] },
-    clothing: { outfits: [], items: [], appearances: [], neighborOutfit: [] },
+    dishes: {
+      difficultyIcons: icons.difficulties.byName,
+      cookwareIcons: icons.cookware.byName,
+      effectIcons: icons.effects.byName,
+      series: [],
+      items: [],
+    },
+    clothing: {
+      categoryIcons: icons.tabs.get(5)?.byName,
+      partIcons: icons.clothingParts.byName,
+      outfits: [],
+      items: [],
+      appearances: [],
+      neighborOutfit: [],
+    },
     miscellaneous: [],
   };
   const unlockCards = new Map<number, AppearanceUnlockCard[]>();
@@ -285,6 +335,10 @@ export function toOmnidexView(
         view.creatures.items.push({
           ...common,
           category: item.category,
+          habitValues: {
+            activeTimes: conceptValues(item.activeTimes, icons.habits.byName),
+            activeWeather: conceptValues(item.activeWeather, icons.habits.byName),
+          },
           scientificName: item.scientificName,
           region: item.region,
           habitat: item.habitat,
@@ -302,7 +356,17 @@ export function toOmnidexView(
           galaxyFlavor: tagsFor(item, "origins"),
           cookware: item.cooking?.cookware ?? null,
           strength: item.strength,
-          effects: item.effects,
+          effects:
+            item.effects?.map((effect) => ({
+              ...effect,
+              icon: icons.effects.byId.get(effect.effectId) ?? null,
+            })) ?? null,
+          difficultyIcon: item.cooking?.difficultyId
+            ? (icons.difficulties.byId.get(item.cooking.difficultyId) ?? null)
+            : null,
+          cookwareIcon: item.cooking?.cookwareId
+            ? (icons.cookware.byId.get(item.cooking.cookwareId) ?? null)
+            : null,
           tastes: item.cooking?.tastes ?? null,
           unlockCondition: item.cooking?.unlockCondition,
           chanceSource: item.cooking?.chanceSource ?? null,
@@ -367,5 +431,6 @@ export function toOmnidexView(
     tagIndex,
     cards.byId,
   );
+  view.plants.categoryIcons = icons.tabs.get(2)?.byName;
   return view;
 }

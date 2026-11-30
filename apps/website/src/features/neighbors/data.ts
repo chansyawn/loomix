@@ -1,4 +1,5 @@
-import { createImageResolver, parseImageIndex, resolveConceptIcons } from "@loomix/schema/assets";
+import { indexConceptImages } from "../omnidex/concept-images";
+import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { parseCatalog } from "@loomix/schema/catalog";
 import { parseGameplayTags } from "@loomix/schema/gameplay-tags";
 import { parseNeighbors, type Neighbors } from "@loomix/schema/neighbors";
@@ -22,9 +23,14 @@ export async function readNeighborsData(load: ReturnType<typeof createResourceRe
   ]);
   const image = createImageResolver(imageIndex);
   return {
-    view: toNeighborsView(database, image, catalog, gameplayTags),
+    view: toNeighborsView(
+      database,
+      image,
+      catalog,
+      gameplayTags,
+      indexConceptImages(imageIndex.conceptIcons, image).giftPreferences.byId,
+    ),
     image,
-    conceptIcons: resolveConceptIcons(imageIndex, image),
   };
 }
 

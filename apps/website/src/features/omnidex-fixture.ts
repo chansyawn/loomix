@@ -1,3 +1,4 @@
+import { emptyConceptIcons } from "@loomix/schema/assets";
 import { createHash } from "node:crypto";
 import { FORMAT_VERSION } from "@loomix/schema/common";
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
@@ -161,11 +162,13 @@ export function catalogFixture(
       kind: "dish",
       origins: record.galaxyFlavor,
       strength: record.strength,
-      effects: record.effects,
+      effects: record.effects?.map(({ icon: _icon, ...effect }) => effect) ?? null,
       cooking:
         record.unlockCondition === undefined
           ? null
           : {
+              difficultyId: null,
+              cookwareId: null,
               difficulty: record.difficulty,
               unlockCondition: record.unlockCondition,
               cookware: record.cookware,
@@ -217,6 +220,7 @@ export function imageIndexFixture(catalog: Catalog, hairDyeing = emptyHairDyeing
   dataset.catalog = catalog;
   dataset.hairDyeing = hairDyeing;
   return {
+    conceptIcons: emptyConceptIcons(),
     images: referencedImages(dataset).map((image: ImageRef) => ({
       ...image,
       file: image.assetId,

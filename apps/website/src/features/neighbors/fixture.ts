@@ -1,3 +1,4 @@
+import { emptyConceptIcons } from "@loomix/schema/assets";
 import { addFixtureRecords } from "../omnidex-fixture";
 import { parseNeighbors } from "@loomix/schema/neighbors";
 import type { Neighbor } from "@loomix/schema/neighbors";
@@ -136,6 +137,7 @@ export function neighborFixture() {
     neighbors,
   });
   const mapping: ImageIndex = {
+    conceptIcons: emptyConceptIcons(),
     images: [
       asset("star", "illustration", "a".repeat(64)),
       asset("story", "illustration", "a".repeat(64)),

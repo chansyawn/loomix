@@ -1,3 +1,4 @@
+import type { ConceptImage } from "../omnidex/concept-images";
 import type { createImageResolver } from "@loomix/schema/assets";
 import { createCatalogIndex, isListedItem, type Catalog } from "@loomix/schema/catalog";
 import type { CatalogIndex, ItemAmount } from "@loomix/schema/catalog";
@@ -53,6 +54,7 @@ function preferencesOf(
   tags: GameplayTagIndex,
   filterableTags: ReadonlySet<number>,
   image: ImageResolver,
+  icons: ReadonlyMap<number, ConceptImage | null>,
 ) {
   return giftLevels
     .filter(
@@ -61,6 +63,7 @@ function preferencesOf(
     .map(([level, name]) => ({
       level,
       name,
+      icon: icons.get({ love: 1, favor: 2, dislike: 4 }[level]) ?? null,
       items: neighbor.gifts[level].itemIds.map((id) => {
         const item = index.items.get(id);
         return {
@@ -84,6 +87,7 @@ export function toNeighborsView(
   image: ImageResolver,
   catalog: Catalog,
   gameplayTags: GameplayTags,
+  icons: ReadonlyMap<number, ConceptImage | null> = new Map(),
 ) {
   const index = createCatalogIndex(catalog);
   function namedAmount({ itemId, quantity }: ItemAmount) {
@@ -129,7 +133,7 @@ export function toNeighborsView(
           },
         })),
       },
-      preferences: preferencesOf(neighbor, index, tags, filterableTags, image),
+      preferences: preferencesOf(neighbor, index, tags, filterableTags, image, icons),
       stories: [...neighbor.stories]
         .sort((a, b) => a.chapter - b.chapter)
         .map((story) => ({

@@ -1,3 +1,4 @@
+import type { ConceptImageIndex } from "./concept-images.ts";
 import {
   tagLabel,
   type GameplayTag,
@@ -5,7 +6,7 @@ import {
   type GameplayTags,
 } from "@loomix/schema/gameplay-tags";
 import type { FilterOption } from "./filter-types";
-import { clothingPartIconKey } from "../clothing/part-icon.ts";
+import { clothingPartName } from "../clothing/part-icon.ts";
 
 export type TagMatchMode = "and" | "or";
 
@@ -66,17 +67,18 @@ export function createOmnidexTagFilter(
   index: GameplayTagIndex,
   records: readonly { id: number; tagIds: readonly number[] }[],
   policy?: TagTreePolicy,
+  icons?: ConceptImageIndex,
 ) {
   const label = (tag: GameplayTag) => resolveTagFilterLabel(tag, policy);
   const optionsById = new Map<number, FilterOption>();
   for (const tag of tags) {
     const ancestors = index.ancestors(tag.id).reverse();
     const path = ancestors.map(label);
-    const iconKey = tagIconKey(ancestors);
+    const icon = icons && tagIcon(ancestors, icons);
     optionsById.set(tag.id, {
       value: String(tag.id),
       label: label(tag),
-      ...(iconKey && { iconKey }),
+      ...(icon && { icon }),
       chipLabel: `标签：${path.join(" / ")}`,
       children: [],
     });
@@ -123,13 +125,13 @@ export function createOmnidexTagFilter(
   };
 }
 
-function tagIconKey(path: readonly GameplayTag[]): string | undefined {
+function tagIcon(path: readonly GameplayTag[], icons: ConceptImageIndex) {
   const [root, category, child] = path;
   if (!category) return;
   if (root?.internalName === "服装" && path.length === 2)
-    return clothingPartIconKey(category.internalName);
+    return icons.clothingParts.byName.get(clothingPartName(category.internalName));
   if (root?.internalName !== "家具") return;
-  if (path.length === 2) return `tab:4:${category.internalName}`;
+  if (path.length === 2) return icons.tabs.get(4)?.byName.get(category.internalName);
   if (path.length !== 3 || !child) return;
   const categories: Readonly<Record<string, string>> = {
     起居: "基础家具",
@@ -141,5 +143,5 @@ function tagIconKey(path: readonly GameplayTag[]): string | undefined {
     其他: "其他",
   };
   const type = categories[category.internalName];
-  return type && `furniture:${type}·${tagLabel(child)}`;
+  return type ? icons.furnitureTypes.byName.get(`${type}·${tagLabel(child)}`) : null;
 }

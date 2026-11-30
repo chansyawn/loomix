@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GameplayTagsSchema } from "../gameplay-tags/index.ts";
-import { ImageIndexSchema, imageKey } from "../assets/index.ts";
+import { ImageIndexSchema, conceptImages, imageKey } from "../assets/index.ts";
 import { CatalogSchema } from "../catalog/index.ts";
 import { ContextSchema, HashSchema, SourceSchema, assertValid } from "../common/identity.ts";
 import { createIssueCollector } from "../common/identity.ts";
@@ -87,8 +87,7 @@ function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[
     if (manifest.source[field] !== dataset.source[field])
       issue(["manifest", "source", field], "Website resource source mismatch");
   const expected = new Set(referencedImages(dataset).map(imageKey));
-  for (const assetId of Object.values(imageIndex.conceptIcons ?? {}))
-    expected.add(imageKey({ assetId, variant: "concept-icon" }));
+  for (const image of conceptImages(imageIndex.conceptIcons)) expected.add(imageKey(image));
   const seen = new Set<string>();
   const files = new Map<string, (typeof imageIndex.images)[number]>();
   for (const [index, image] of imageIndex.images.entries()) {

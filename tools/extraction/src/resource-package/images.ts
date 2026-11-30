@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ImageIndexSchema } from "@loomix/schema/assets";
+import { ImageIndexSchema, conceptImages } from "@loomix/schema/assets";
 import type { WebsiteImageFile } from "@loomix/schema/assets";
 import {
   documentPath,
@@ -19,14 +19,16 @@ import { IMAGE_PROCESSING_REPORT_FILE, WEBSITE_RESOURCE_DIRECTORY } from "./file
 
 export async function renderImages(
   directory: string,
-  extraction: Pick<VerifiedExtraction, "directory" | "dataset" | "imageJobs"> &
-    Partial<Pick<VerifiedExtraction, "clientIcons" | "originals">>,
+  extraction: Pick<
+    VerifiedExtraction,
+    "directory" | "dataset" | "imageJobs" | "clientIcons" | "originals"
+  >,
 ): Promise<void> {
   const { dataset } = extraction;
   const jobs = [...extraction.imageJobs];
-  const conceptIcons = extraction.clientIcons && conceptIconIndex(extraction.clientIcons);
-  const originals = new Map(extraction.originals?.map((original) => [original.object, original]));
-  for (const assetId of new Set(Object.values(conceptIcons ?? {}))) {
+  const conceptIcons = conceptIconIndex(extraction.clientIcons);
+  const originals = new Map(extraction.originals.map((original) => [original.object, original]));
+  for (const assetId of new Set(conceptImages(conceptIcons).map((image) => image.assetId))) {
     const original = originals.get(assetId);
     if (!original) throw new Error(`Missing concept icon original ${assetId}`);
     jobs.push({ assetId, variant: "concept-icon", original });

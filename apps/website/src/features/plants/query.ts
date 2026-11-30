@@ -1,4 +1,4 @@
-import { filterValues } from "../omnidex/filter-types";
+import { filterValues, withOptionIcons } from "../omnidex/filter-types";
 import { indexMembership } from "../omnidex/membership";
 import type { PlantItem, PlantSeries } from "../omnidex-view.ts";
 import type { PlantsData } from "./data";
@@ -71,8 +71,7 @@ export function filterGroups(data: PlantsData, view: View = "items"): FilterGrou
     {
       key: "categories",
       label: "分类",
-      iconGroup: "tab:2",
-      options: options(data.items.map((row) => row.category)),
+      options: withOptionIcons(options(data.items.map((row) => row.category)), data.categoryIcons),
     },
     {
       key: "qualities",

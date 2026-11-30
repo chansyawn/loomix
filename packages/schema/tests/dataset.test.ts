@@ -1,3 +1,4 @@
+import { emptyConceptIcons } from "../src/assets/index.ts";
 import { expect, test } from "vite-plus/test";
 import { parseDataset, validateDataset } from "../src/dataset/index.ts";
 import { CatalogSchema, CookingRecipeSchema } from "../src/catalog/index.ts";
@@ -46,6 +47,8 @@ test("槽号允许空档，同一物品可被指定或作为唯一候选", () =>
     expression: { kind: "tag" as const, tagId: 10 },
   };
   const cooking = {
+    difficultyId: null,
+    cookwareId: null,
     difficulty: null,
     unlockCondition: null,
     cookware: null,
@@ -86,6 +89,8 @@ test("菜谱物品关联有烹饪配置的菜肴，卡面可引用成品图", ()
     chanceSource: null,
     slots: [],
     tastes: null,
+    difficultyId: null,
+    cookwareId: null,
     difficulty: null,
     cookware: null,
     unlockCondition: null,
@@ -231,9 +236,27 @@ test("网站资源清单须包含唯一的小栖地文档，图片索引须包�
   expect(() =>
     parseWebsiteResourceManifest({ ...manifest, files: [...files, vignetteFile] }),
   ).toThrow("Exactly one document");
-  expect(() => parseWebsiteResources({ manifest, dataset, imageIndex: { images: [] } })).toThrow(
-    "Missing image flowerbed:illustration",
-  );
+  expect(() =>
+    parseWebsiteResources({
+      manifest,
+      dataset,
+      imageIndex: { conceptIcons: emptyConceptIcons(), images: [] },
+    }),
+  ).toThrow("Missing image flowerbed:illustration");
+  const assetId = "a".repeat(64);
+  expect(() =>
+    parseWebsiteResources({
+      manifest,
+      dataset: datasetFixture(),
+      imageIndex: {
+        images: [],
+        conceptIcons: {
+          ...emptyConceptIcons(),
+          habits: [{ id: 1, name: "白天出没", image: { assetId, variant: "concept-icon" } }],
+        },
+      },
+    }),
+  ).toThrow(`Missing image ${assetId}:concept-icon`);
 });
 
 test("网站资源清单使用资料集 ID 与全局图片索引，并拒绝旧格式", () => {
@@ -470,7 +493,7 @@ test("所有嵌套图片引用使用同一遍历并校验资源覆盖", () => {
         })),
       },
       dataset,
-      imageIndex: { images: [] },
+      imageIndex: { conceptIcons: emptyConceptIcons(), images: [] },
     }),
   ).toThrow("Missing image");
 });

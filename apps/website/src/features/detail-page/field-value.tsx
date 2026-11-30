@@ -13,11 +13,7 @@ export function FieldValue({ field }: { field: DetailField }) {
     case "text":
       return (
         <p className="py-1 whitespace-pre-line">
-          {field.iconGroup && field.values ? (
-            <ConceptValues group={field.iconGroup} values={field.values} />
-          ) : (
-            field.value
-          )}
+          {field.values ? <ConceptValues values={field.values} /> : field.value}
         </p>
       );
     case "quantity":

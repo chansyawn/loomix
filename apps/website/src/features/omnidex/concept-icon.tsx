@@ -1,15 +1,12 @@
-import { createContext, useContext, type ReactNode } from "react";
+import type { ConceptImage, ConceptValue } from "./concept-images";
 import { resourceUrl } from "@/infrastructure/resources";
 import { cn } from "@/ui/lib/utils";
 
-export const ConceptIcons = createContext<Readonly<Record<string, string>>>({});
-
-export function ConceptIcon({ name, fallback = null }: { name: string; fallback?: ReactNode }) {
-  const file = useContext(ConceptIcons)[name];
-  if (!file) return fallback;
+export function ConceptIcon({ icon }: { icon?: ConceptImage | null }) {
+  if (!icon) return null;
   return (
     <img
-      src={resourceUrl(file)}
+      src={resourceUrl(icon.file)}
       alt=""
       width={20}
       height={20}
@@ -17,19 +14,17 @@ export function ConceptIcon({ name, fallback = null }: { name: string; fallback?
       decoding="async"
       className={cn(
         "inline-block size-5 shrink-0 object-contain align-middle",
-        !name.startsWith("cookware:") &&
-          !name.startsWith("habits:") &&
-          "brightness-30 dark:brightness-100",
+        icon.tone === "monochrome" && "brightness-30 dark:brightness-100",
       )}
     />
   );
 }
 
-export function ConceptValues({ group, values }: { group: string; values: readonly string[] }) {
+export function ConceptValues({ values }: { values: readonly ConceptValue[] }) {
   return values.map((value, index) => (
-    <span key={value}>
+    <span key={value.label}>
       {index > 0 && "，"}
-      <ConceptIcon name={`${group}:${value}`} /> {value}
+      <ConceptIcon icon={value.icon} /> {value.label}
     </span>
   ));
 }

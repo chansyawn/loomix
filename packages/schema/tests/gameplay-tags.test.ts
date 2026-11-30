@@ -52,6 +52,8 @@ test("物品与食谱引用同一标签身份，食谱受食材子树约束", ()
     ...dish(2),
     tagIds: [11],
     cooking: {
+      difficultyId: null,
+      cookwareId: null,
       difficulty: null,
       unlockCondition: null,
       cookware: null,

@@ -8,7 +8,7 @@ import type { readCookingChanceSources } from "./cooking-chance.ts";
 import { profile } from "../../../profile.ts";
 
 // 证据挂在菜肴的内嵌字段上，与发布契约中 cooking 的位置一致。
-const publishedFields = ["difficulty", "unlockCondition", "tastes"] as const;
+const publishedFields = ["difficultyId", "difficulty", "unlockCondition", "tastes"] as const;
 const asSource = ({ file, table, rowOffset, fields }: CollectionSource) => ({
   kind: "table" as const,
   file,
@@ -65,6 +65,11 @@ export function cookingEvidence(
     return [
       ...publishedFields.map((field) => proof(field, sources, recipe[field] !== null)),
       cookwareProof,
+      {
+        ...cookwareProof,
+        field: "cooking.cookwareId",
+        sources: [...cookwareSources, ...cookware.map((entry) => fieldSource(entry, [0]))],
+      },
       proof(
         "slots",
         [

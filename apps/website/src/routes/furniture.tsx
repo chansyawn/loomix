@@ -1,7 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 
 import { loadFurniture } from "@/features/furniture/data";
-import { ConceptIcons } from "@/features/omnidex/concept-icon";
 import { FurniturePage } from "@/features/furniture/furniture-page";
 import {
   furnitureSearchSchema,
@@ -25,15 +24,13 @@ function FurnitureRoute() {
   const navigate = Route.useNavigate();
 
   return (
-    <ConceptIcons value={data.conceptIcons}>
-      <FurniturePage
-        data={data}
-        search={search}
-        onSearchChange={(update, replace = false) =>
-          navigate({ search: update, replace, resetScroll: true })
-        }
-      />
-    </ConceptIcons>
+    <FurniturePage
+      data={data}
+      search={search}
+      onSearchChange={(update, replace = false) =>
+        navigate({ search: update, replace, resetScroll: true })
+      }
+    />
   );
 }
 

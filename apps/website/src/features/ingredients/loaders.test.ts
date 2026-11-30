@@ -18,6 +18,7 @@ function setupResources() {
     quality: null,
     category: null,
     scientificName: null,
+    habitValues: { activeTimes: [], activeWeather: [] },
     region: null,
     habitat: null,
     activeSeasons: null,

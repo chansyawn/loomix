@@ -17,6 +17,7 @@ const first: CreatureItem = {
   description: null,
   category: null,
   scientificName: null,
+  habitValues: { activeTimes: [], activeWeather: [] },
   region: null,
   habitat: null,
   activeSeasons: null,
@@ -47,6 +48,7 @@ describe("creatures details", () => {
       habitat: ["河流、湖泊"],
       activeSeasons: ["春、夏"],
       activeTimes: ["白天"],
+      habitValues: { activeTimes: [{ label: "白天", icon: null }], activeWeather: [] },
     };
     const creatures = { items: [fish], series: [] };
     const { catalog, gameplayTags } = catalogFixture({ creatures });

@@ -13,7 +13,6 @@ import { catalogGameplayUses } from "@/features/omnidex/gameplay-uses-model";
 import { itemRelationReaders } from "@/features/omnidex/item-relations";
 import { hairstylePalette, readHairDyeingData } from "@/features/clothing/hair-dyeing";
 import { Button } from "@/ui/components/button";
-import { ConceptIcons } from "@/features/omnidex/concept-icon";
 export const Route = createFileRoute("/catalog_/$id")({
   ssr: false,
   loader: async ({ params }) => {
@@ -28,12 +27,10 @@ export const Route = createFileRoute("/catalog_/$id")({
       "kind" in record && record.kind === "neighborOutfit" ? record.neighborId : null;
     const model = catalogEntryDetail(data, id);
     const overview = entryOverview(data, row);
-    const conceptIcons = data.view.conceptIcons;
-    if (!("kind" in record)) return { record: row, model, overview, conceptIcons };
+    if (!("kind" in record)) return { record: row, model, overview };
     return {
       record: row,
       model,
-      conceptIcons,
       overview,
       readOwner:
         neighborId === null ? undefined : () => readOutfitNeighbor(load, neighborId, data.image),
@@ -67,31 +64,20 @@ export const Route = createFileRoute("/catalog_/$id")({
   component: DetailRoute,
 });
 function DetailRoute() {
-  const {
-    record,
-    model,
-    overview,
-    uses,
-    quotes,
-    readOwner,
-    relations,
-    readHairDyeing,
-    conceptIcons,
-  } = Route.useLoaderData();
+  const { record, model, overview, uses, quotes, readOwner, relations, readHairDyeing } =
+    Route.useLoaderData();
   return (
-    <ConceptIcons value={conceptIcons}>
-      <CatalogEntryPage
-        key={record.id}
-        record={record}
-        model={model}
-        overview={overview}
-        readOwner={readOwner}
-        quotes={quotes}
-        uses={uses}
-        relations={relations}
-        readHairDyeing={readHairDyeing}
-      />
-    </ConceptIcons>
+    <CatalogEntryPage
+      key={record.id}
+      record={record}
+      model={model}
+      overview={overview}
+      readOwner={readOwner}
+      quotes={quotes}
+      uses={uses}
+      relations={relations}
+      readHairDyeing={readHairDyeing}
+    />
   );
 }
 function DetailError() {

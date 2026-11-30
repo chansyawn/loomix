@@ -15,6 +15,8 @@ function setRecipe(
           {
             id: 1000,
             productId,
+            difficultyId: null,
+            cookwareId: null,
             difficulty: null,
             unlockCondition: null,
             cookware: null,

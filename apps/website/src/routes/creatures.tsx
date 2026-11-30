@@ -1,7 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 
 import { loadCreatures } from "@/features/creatures/data";
-import { ConceptIcons } from "@/features/omnidex/concept-icon";
 import { CreaturesPage } from "@/features/creatures/creatures-page";
 import {
   creaturesSearchSchema,
@@ -25,15 +24,13 @@ function CreaturesRoute() {
   const navigate = Route.useNavigate();
 
   return (
-    <ConceptIcons value={data.conceptIcons}>
-      <CreaturesPage
-        data={data}
-        search={search}
-        onSearchChange={(update, replace = false) =>
-          navigate({ search: update, replace, resetScroll: true })
-        }
-      />
-    </ConceptIcons>
+    <CreaturesPage
+      data={data}
+      search={search}
+      onSearchChange={(update, replace = false) =>
+        navigate({ search: update, replace, resetScroll: true })
+      }
+    />
   );
 }
 

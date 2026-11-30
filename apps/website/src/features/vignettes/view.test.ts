@@ -1,3 +1,4 @@
+import { emptyConceptIcons } from "@loomix/schema/assets";
 import type { ItemOf } from "@loomix/schema/catalog";
 import { createImageResolver } from "@loomix/schema/assets";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
@@ -15,6 +16,7 @@ import { neighborFixture } from "../neighbors/fixture";
 
 const entry = vignette();
 const assets = {
+  conceptIcons: emptyConceptIcons(),
   images: [
     {
       ...entry.illustration,
@@ -59,7 +61,10 @@ test.each([
   const detail = toVignetteDetail(template.id, {
     ...dataset,
     neighbors: database,
-    imageIndex: { images: [...assets.images, ...mapping.images] },
+    imageIndex: {
+      conceptIcons: emptyConceptIcons(),
+      images: [...assets.images, ...mapping.images],
+    },
   });
   expect(detail?.neighbor).toMatchObject({ id, avatar });
 });
@@ -71,7 +76,9 @@ test("列表按模板 ID 排序并解析地形和配图", () => {
     expect.objectContaining({ id: 1002, terrain: "陆地", size: "6 × 6 格", stars: "2 星" }),
     expect.objectContaining({ id: 2001, terrain: "水边", image: assets.images[0]!.file }),
   ]);
-  expect(() => toVignetteList(vignettes, { images: [] })).toThrow("illustration");
+  expect(() =>
+    toVignetteList(vignettes, { conceptIcons: emptyConceptIcons(), images: [] }),
+  ).toThrow("illustration");
 });
 
 test("物品匹配要求标签相交且包含子标签，承载条件显示为描述", () => {

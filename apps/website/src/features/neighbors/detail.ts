@@ -9,12 +9,11 @@ import { readNeighborsData } from "./data";
 export async function loadNeighborDetail(id: string, request: typeof fetch = fetch) {
   if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) throw notFound();
   const read = createResourceReader(request);
-  const { view, image, conceptIcons } = await readNeighborsData(read);
+  const { view, image } = await readNeighborsData(read);
   const neighbor = view.neighbors.find((entry) => entry.id === Number(id));
   if (!neighbor) throw notFound();
   return {
     neighbor,
-    conceptIcons,
     readIslets: async () =>
       neighborEncounterIslets(await readStarseaDocument(read), neighbor.id, image),
     readVignettes: async () =>

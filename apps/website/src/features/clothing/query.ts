@@ -6,7 +6,7 @@ import { qualityNames } from "@/features/omnidex/quality";
 import type { ClothingData } from "./data";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
-import { clothingPartIconKey } from "./part-icon";
+import { clothingPartName } from "./part-icon";
 
 function options(values: (string | null)[]) {
   return [...new Set(values.map((value) => value ?? missing))]
@@ -21,7 +21,10 @@ export function filterGroups(data: ClothingData, view: View): FilterGroup<Filter
       label: view === "neighborOutfit" ? "部位" : "分类",
       options: options(data[view].map((row) => row.category)).map((option) => ({
         ...option,
-        iconKey: view === "items" ? `tab:5:${option.value}` : clothingPartIconKey(option.value),
+        icon:
+          (view === "items"
+            ? data.categoryIcons?.get(option.value)
+            : data.partIcons?.get(clothingPartName(option.value))) ?? undefined,
       })),
     });
   groups.push({

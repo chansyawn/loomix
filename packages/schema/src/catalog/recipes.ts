@@ -37,6 +37,8 @@ export const UnlockConditionSchema = z.discriminatedUnion("kind", [
 ]);
 export const TastesSchema = z.array(z.enum(["甜", "咸"])).min(1);
 export const CookingRecipeSchema = z.strictObject({
+  difficultyId: IdSchema.nullable(),
+  cookwareId: IdSchema.nullable(),
   difficulty: NullableTextSchema,
   unlockCondition: UnlockConditionSchema.nullable(),
   cookware: NullableTextSchema,

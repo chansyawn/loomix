@@ -214,6 +214,8 @@ test("无固定槽位记录缺失依据，配方和同号物品保留独立身�
     {
       id: 200,
       productId: 300,
+      difficultyId: 4,
+      cookwareId: null,
       difficulty: "入门",
       unlockCondition: null,
       cookware: null,

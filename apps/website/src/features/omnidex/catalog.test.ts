@@ -19,6 +19,8 @@ test("菜谱与秘方只从关联入口跳到产物配方，缺图时使用成�
     cooking: {
       slots: [],
       cookware: null,
+      difficultyId: null,
+      cookwareId: null,
       difficulty: null,
       tastes: null,
       unlockCondition: null,

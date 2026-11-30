@@ -98,6 +98,23 @@ const data: ClothingData = {
 };
 const query = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
   queryClothing(data, "items", { ...emptyQuery(), ...patch }).rows.map((row) => row.id);
+
+it("服饰部位别名只用于取图，筛选值沿用图鉴名称", () => {
+  const icon = { file: "head.webp", tone: "monochrome" as const };
+  const groups = filterGroups(
+    {
+      ...data,
+      appearances: [{ ...data.appearances[0], category: "头戴物" }],
+      partIcons: new Map([["头部饰品", icon]]),
+    },
+    "appearances",
+  );
+  expect(groups.flatMap((group) => group.options)).toContainEqual({
+    label: "头戴物",
+    value: "头戴物",
+    icon,
+  });
+});
 describe("clothing queries", () => {
   it("combines groups with AND and selections within each group with OR", () => {
     expect(

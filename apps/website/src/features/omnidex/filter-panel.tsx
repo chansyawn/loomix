@@ -154,9 +154,7 @@ function FilterOptions<K extends string>({
                     htmlFor={`${id}-${option.value}`}
                     className="min-w-0 cursor-pointer wrap-anywhere"
                   >
-                    {option.iconKey || group.iconGroup ? (
-                      <ConceptIcon name={option.iconKey ?? `${group.iconGroup}:${option.value}`} />
-                    ) : null}
+                    <ConceptIcon icon={option.icon} />
                     {option.label}
                   </FieldLabel>
                 </Field>

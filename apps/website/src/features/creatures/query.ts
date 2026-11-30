@@ -1,4 +1,4 @@
-import { filterValues } from "../omnidex/filter-types";
+import { filterValues, withOptionIcons } from "../omnidex/filter-types";
 import { createNameMatcher } from "@/infrastructure/name-search";
 import type { CreatureItem, CreatureSeries } from "../omnidex-view.ts";
 import { indexMembership } from "../omnidex/membership";
@@ -21,11 +21,13 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
   return [
     {
       key: "categories",
-      iconGroup: "tab:1",
       label: "分类",
-      options: withMissing(
-        categories,
-        data.items.some((row) => !row.category),
+      options: withOptionIcons(
+        withMissing(
+          categories,
+          data.items.some((row) => !row.category),
+        ),
+        data.categoryIcons,
       ),
     },
     {
@@ -60,20 +62,24 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
     },
     {
       key: "times",
-      iconGroup: "habits",
       label: "出没时段",
-      options: withMissing(
-        times,
-        data.items.some((row) => !row.activeTimes?.length),
+      options: withOptionIcons(
+        withMissing(
+          times,
+          data.items.some((row) => !row.activeTimes?.length),
+        ),
+        data.habitIcons,
       ),
     },
     {
       key: "weather",
-      iconGroup: "habits",
       label: "出没天气",
-      options: withMissing(
-        weather,
-        data.items.some((row) => !row.activeWeather?.length),
+      options: withOptionIcons(
+        withMissing(
+          weather,
+          data.items.some((row) => !row.activeWeather?.length),
+        ),
+        data.habitIcons,
       ),
     },
     {

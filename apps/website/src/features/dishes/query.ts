@@ -1,4 +1,4 @@
-import { filterValues } from "../omnidex/filter-types";
+import { filterValues, withOptionIcons } from "../omnidex/filter-types";
 import { createNameMatcher } from "@/infrastructure/name-search";
 import type { DishItem, DishSeries } from "../omnidex-view.ts";
 import { indexMembership } from "../omnidex/membership";
@@ -49,9 +49,11 @@ export function filterGroups(
     ...buildIngredientFilterGroups(data.ingredients.tagSource, ingredientTagCounts),
     {
       key: "difficulties",
-      iconGroup: "difficulties",
       label: "难度",
-      options: options(data.items.map((row) => row.difficulty)),
+      options: withOptionIcons(
+        options(data.items.map((row) => row.difficulty)),
+        data.difficultyIcons,
+      ),
     },
     {
       key: "difficultyRequirements",
@@ -73,18 +75,19 @@ export function filterGroups(
     {
       key: "cookwares",
       label: "炊具",
-      iconGroup: "cookware",
-      options: options(data.items.map((row) => row.cookware)),
+      options: withOptionIcons(options(data.items.map((row) => row.cookware)), data.cookwareIcons),
     },
     {
       key: "effects",
-      iconGroup: "effects",
       label: "效果",
-      options: multiOptions(
-        data.items.map((row) => {
-          const values = effectValues(row);
-          return values.length > 0 ? values : null;
-        }),
+      options: withOptionIcons(
+        multiOptions(
+          data.items.map((row) => {
+            const values = effectValues(row);
+            return values.length > 0 ? values : null;
+          }),
+        ),
+        data.effectIcons,
       ),
       fullWidth: true,
     },

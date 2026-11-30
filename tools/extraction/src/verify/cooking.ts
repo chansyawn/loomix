@@ -89,6 +89,7 @@ export function verifyCookingRecipes(
     const row = rows.get(dish.id);
     if (!row || !dish.cooking) continue;
     const difficulty = tables.byId(121).get(tables.uint(row, 2));
+    assert.equal(dish.cooking.difficultyId, tables.uint(row, 2));
     assert.equal(dish.cooking.difficulty, tables.text(difficulty, 1));
     assert.equal(dish.cooking.unlockCondition === null, tables.string(difficulty, 2) === null);
     const taste = tables.string(row, 15);
@@ -98,6 +99,7 @@ export function verifyCookingRecipes(
       .rows(126)
       .filter((entry) => code !== null && tables.uint(entry, 2) === code);
     const cookwareName = cookware.length === 1 ? tables.string(cookware[0], 1) : null;
+    assert.equal(dish.cooking.cookwareId, cookware.length === 1 ? tables.id(cookware[0]!) : null);
     assert.equal(dish.cooking.cookware, cookwareName);
     const cookwareSources: EvidenceSource[] = [
       {

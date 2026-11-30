@@ -86,7 +86,7 @@ export function FilterTreeOption({
                 disabled ? "cursor-not-allowed" : "cursor-pointer",
               )}
             >
-              {option.iconKey && <ConceptIcon name={option.iconKey} />}
+              <ConceptIcon icon={option.icon} />
               {option.label}
             </FieldLabel>
           </Field>

@@ -71,6 +71,7 @@ function fixture() {
       createImageResolver(value.mapping),
       value.catalog,
       value.gameplayTags,
+      new Map([1, 2, 4].map((id) => [id, { file: `${id}.webp`, tone: "monochrome" }])),
     ),
   };
 }
@@ -235,12 +236,14 @@ test("resolves ordered preferences with record links without mixing neighbors", 
     {
       level: "love",
       name: "喜爱",
+      icon: { file: "1.webp", tone: "monochrome" },
       items: [{ id: 106, name: "星空卡片", recordId: null, image: null }],
       tags: [],
     },
     {
       level: "favor",
       name: "好感",
+      icon: { file: "2.webp", tone: "monochrome" },
       items: [],
       tags: [
         { id: 1, name: "树生水果", filterable: false },
@@ -250,6 +253,7 @@ test("resolves ordered preferences with record links without mixing neighbors", 
     {
       level: "dislike",
       name: "反感",
+      icon: { file: "4.webp", tone: "monochrome" },
       items: [{ id: 107, name: "海岛卡片", recordId: null, image: null }],
       tags: [],
     },
@@ -315,6 +319,7 @@ test("rejects unknown tags and names unknown preference items", () => {
   ).toEqual({
     level: "love",
     name: "喜爱",
+    icon: null,
     items: [
       { id: 106, name: "星空卡片", recordId: null, image: null },
       { id: 999, name: "未收录物品（999）", recordId: null, image: null },

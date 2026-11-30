@@ -23,6 +23,8 @@ function item(id: number, fields: Partial<DishItem> = {}): DishItem {
     image: null,
     description: null,
     quality: null,
+    difficultyIcon: null,
+    cookwareIcon: null,
     difficulty: null,
     galaxyFlavor: null,
     cookware: null,

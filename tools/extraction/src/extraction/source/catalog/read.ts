@@ -255,6 +255,8 @@ export function readCatalog({
           effects: detail.dishEffects,
           cooking: recipe
             ? {
+                difficultyId: recipe.difficultyId,
+                cookwareId: recipe.cookwareId,
                 difficulty: recipe.difficulty,
                 unlockCondition: recipe.unlockCondition,
                 cookware: recipe.cookware,

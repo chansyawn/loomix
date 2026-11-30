@@ -1,3 +1,4 @@
+import { emptyConceptIcons } from "@loomix/schema/assets";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Starsea } from "@loomix/schema/starsea";
 import { expect, test } from "vite-plus/test";
@@ -14,6 +15,7 @@ import {
 const illustration = { assetId: "islet", variant: "illustration" } as const;
 const icon = { assetId: "radar", variant: "icon" } as const;
 const imageIndex: ImageIndex = {
+  conceptIcons: emptyConceptIcons(),
   images: [illustration, icon].map((ref) => {
     const sha256 = (ref === illustration ? "a" : "b").repeat(64);
     return { ...ref, file: `assets/${sha256}.webp`, sha256, bytes: 1, width: 10, height: 10 };
@@ -97,11 +99,16 @@ test("星屿图片依次使用插画、雷达图标和占位", () => {
     image: imageIndex.images[0].file,
     illustrated: true,
   });
-  expect(toStarseaList(starsea, { images: [imageIndex.images[1]] }).islets[0]).toMatchObject({
+  expect(
+    toStarseaList(starsea, { conceptIcons: emptyConceptIcons(), images: [imageIndex.images[1]] })
+      .islets[0],
+  ).toMatchObject({
     image: imageIndex.images[1].file,
     illustrated: false,
   });
-  expect(toStarseaList(starsea, { images: [] }).islets[0].image).toBeNull();
+  expect(
+    toStarseaList(starsea, { conceptIcons: emptyConceptIcons(), images: [] }).islets[0].image,
+  ).toBeNull();
 });
 
 test("友邻回链合并明确的候选星屿，保留各自区域并区分未知与空候选", () => {
@@ -143,7 +150,10 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
   const starsea = starseaFixture();
   const { database, mapping } = neighborFixture();
   const { catalog, gameplayTags } = catalogFixture();
-  const relatedImages = { images: [...imageIndex.images, ...mapping.images] };
+  const relatedImages = {
+    conceptIcons: emptyConceptIcons(),
+    images: [...imageIndex.images, ...mapping.images],
+  };
   addFixtureRecords(
     catalog,
     gameplayTags,
@@ -168,7 +178,10 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
       neighbors: [{ id: 1, name: "蛮蛮", avatar: `assets/${"c".repeat(64)}.webp` }],
     },
   ]);
-  const missingRole = { images: relatedImages.images.filter((image) => image.assetId !== "role") };
+  const missingRole = {
+    ...relatedImages,
+    images: relatedImages.images.filter((image) => image.assetId !== "role"),
+  };
   const candidate = toStarseaDetail(79, starsea, missingRole, catalog, database);
   expect(candidate?.regions).toMatchObject([
     {

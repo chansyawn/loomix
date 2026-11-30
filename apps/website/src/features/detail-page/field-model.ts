@@ -1,3 +1,4 @@
+import type { ConceptValue } from "../omnidex/concept-images";
 import type { LinkComponentProps } from "@tanstack/react-router";
 import type { DishItem } from "../omnidex-view";
 import type { ShopPurchaseQuotes } from "../omnidex/purchase-quotes";
@@ -21,8 +22,7 @@ export type DetailField = { label: string; anchor?: string; fullWidth?: boolean 
   | {
       kind: "text";
       value: string | null | undefined;
-      iconGroup?: string;
-      values?: readonly string[];
+      values?: readonly ConceptValue[];
     }
   | { kind: "quantity"; value: string | number | null; hash?: string }
   | { kind: "hint"; value: string | null; retry?: () => void; live?: boolean }
@@ -50,13 +50,13 @@ export function textField(label: string, value: string | null | undefined): Deta
   return { kind: "text", label, value };
 }
 
-export function conceptField(
-  label: string,
-  iconGroup: string,
-  values: string | readonly string[] | null,
-): DetailField {
-  const items = typeof values === "string" ? [values] : (values ?? []);
-  return { kind: "text", label, value: items.join("，") || null, iconGroup, values: items };
+export function conceptField(label: string, values: readonly ConceptValue[]): DetailField {
+  return {
+    kind: "text",
+    label,
+    value: values.map((item) => item.label).join("，") || null,
+    values,
+  };
 }
 
 export function quantityField(

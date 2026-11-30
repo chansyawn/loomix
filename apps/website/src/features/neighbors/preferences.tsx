@@ -28,7 +28,7 @@ export function NeighborPreferences({
               id={`preference-${group.level}`}
               className="flex items-center gap-1.5 text-sm font-medium"
             >
-              <ConceptIcon name={`giftPreferences:${group.name}`} />
+              <ConceptIcon icon={group.icon} />
               {group.name}
             </h3>
           </CardHeader>

@@ -14,7 +14,6 @@ export async function loadDishes() {
   const view = await loadOmnidexView();
   return {
     ...view.dishes,
-    conceptIcons: view.conceptIcons,
     ingredientTagSource: view.ingredientTagSource,
     ingredientItemsById: view.ingredientItemsById,
     ingredients: buildIngredientsData(view),

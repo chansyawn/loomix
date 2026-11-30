@@ -1,3 +1,4 @@
+import { emptyConceptIcons } from "@loomix/schema/assets";
 import { expect, test, vi } from "vite-plus/test";
 import {
   documentPath,
@@ -42,6 +43,7 @@ function fixture() {
     const prefix = `releases/${id}/`;
     const index = Buffer.from(
       JSON.stringify({
+        conceptIcons: emptyConceptIcons(),
         images: images.map(({ file, sha256 }) => ({
           file,
           sha256,

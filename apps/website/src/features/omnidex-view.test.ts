@@ -241,6 +241,8 @@ test("dish details retain tastes, structured effects and unlock requirements", (
       },
     ],
     cooking: {
+      difficultyId: 2,
+      cookwareId: 1,
       difficulty: "招牌",
       cookware: "烤箱",
       tastes: ["甜", "咸"],
@@ -250,12 +252,31 @@ test("dish details retain tastes, structured effects and unlock requirements", (
     },
   });
 
-  expect(
-    toOmnidexView(catalog, imageIndexFixture(catalog), createGameplayTagIndex(gameplayTags.tags))
-      .dishes.items[0],
-  ).toMatchObject({
+  const index = imageIndexFixture(catalog);
+  const entries = ["a", "b"].map((char, index) => {
+    const assetId = char.repeat(64);
+    const image = { assetId, variant: "concept-icon" as const };
+    return { id: index + 1, name: "招牌", image };
+  });
+  for (const { image } of entries)
+    index.images.push({
+      ...image,
+      file: `assets/${image.assetId}.webp`,
+      sha256: image.assetId,
+      bytes: 1,
+      width: 1,
+      height: 1,
+    });
+  index.conceptIcons.difficulties = entries;
+  index.conceptIcons.cookware = [{ ...entries[0], name: "烤箱" }];
+  index.conceptIcons.effects = [{ ...entries[0], id: 1000201, name: "大力播洒 一阶" }];
+  const { dishes } = toOmnidexView(catalog, index, createGameplayTagIndex(gameplayTags.tags));
+  expect(dishes.difficultyIcons?.get("招牌")).toBeNull();
+  expect(dishes.items[0]).toMatchObject({
     strength: 40,
-    effects: [{ name: "大力播洒 一阶", durationSeconds: 10 }],
+    difficultyIcon: { file: index.images.at(-1)?.file, tone: "monochrome" },
+    cookwareIcon: { file: index.images.at(-2)?.file, tone: "original" },
+    effects: [{ name: "大力播洒 一阶", durationSeconds: 10, icon: { tone: "monochrome" } }],
     tastes: ["甜", "咸"],
     cookware: "烤箱",
     unlockCondition: { kind: "chefLevelGreaterOrEqual", level: 5 },

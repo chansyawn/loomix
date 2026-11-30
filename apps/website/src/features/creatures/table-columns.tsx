@@ -84,9 +84,9 @@ export function creaturesTableColumns(
       header: id === "activeTimes" ? "出没时段" : "出没天气",
       width: 144,
       cell: (record: CreaturesRow) => {
-        const values = "category" in record && record[id];
+        const values = "category" in record && record.habitValues[id];
         return values && values.length ? (
-          <ConceptValues group="habits" values={values} />
+          <ConceptValues values={values} />
         ) : (
           <TextCell value={null} />
         );

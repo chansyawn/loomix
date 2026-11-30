@@ -1,6 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { loadDishes } from "@/features/dishes/data";
-import { ConceptIcons } from "@/features/omnidex/concept-icon";
 import { DishesPage } from "@/features/dishes/dishes-page";
 import { compactDishesSearchMiddleware, dishesSearchSchema } from "@/features/dishes/search";
 import { DishesLoadError, DishesLoading } from "@/features/dishes/states";
@@ -21,15 +20,13 @@ function DishesRoute() {
   const navigate = Route.useNavigate();
 
   return (
-    <ConceptIcons value={data.conceptIcons}>
-      <DishesPage
-        data={data}
-        search={search}
-        onSearchChange={(update, replace = false) =>
-          navigate({ search: update, replace, resetScroll: true })
-        }
-      />
-    </ConceptIcons>
+    <DishesPage
+      data={data}
+      search={search}
+      onSearchChange={(update, replace = false) =>
+        navigate({ search: update, replace, resetScroll: true })
+      }
+    />
   );
 }
 

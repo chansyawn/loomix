@@ -5,5 +5,5 @@ export type CreaturesData = OmnidexView["creatures"];
 
 export async function loadCreatures() {
   const view = await loadOmnidexView();
-  return { ...view.creatures, conceptIcons: view.conceptIcons };
+  return view.creatures;
 }

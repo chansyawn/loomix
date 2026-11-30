@@ -30,6 +30,8 @@ export function recipeFixture(id: number, slots: DishItem["slots"]): DishItem {
     image: null,
     description: null,
     quality: null,
+    difficultyIcon: null,
+    cookwareIcon: null,
     difficulty: null,
     galaxyFlavor: null,
     cookware: null,

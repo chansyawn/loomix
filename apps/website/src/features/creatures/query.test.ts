@@ -12,6 +12,7 @@ function item(id: number, fields: Partial<CreatureItem> = {}): CreatureItem {
     quality: null,
     category: null,
     scientificName: null,
+    habitValues: { activeTimes: [], activeWeather: [] },
     region: null,
     habitat: null,
     activeSeasons: null,
@@ -82,6 +83,16 @@ const series: CreatureSeries[] = [
   },
 ];
 const data = { items, series };
+
+it("零命中的固定时段筛选项仍使用客户端习性图标", () => {
+  const icon = { file: "day.webp", tone: "original" as const };
+  const groups = filterGroups({ items: [], series: [], habitIcons: new Map([["白天", icon]]) });
+  expect(groups.find((group) => group.key === "times")?.options).toContainEqual({
+    value: "白天",
+    label: "白天",
+    icon,
+  });
+});
 
 it("生物的多个地区和栖息地分别出现在筛选项中并可命中", () => {
   const creatures = {

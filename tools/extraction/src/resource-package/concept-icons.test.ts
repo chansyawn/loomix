@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 import type { ClientIconSlot } from "../extraction/client-icons/model.ts";
 import { conceptIconIndex } from "./concept-icons.ts";
 
-test("同名家具子类有多种原图时只保留精确编号，页签按组区分", () => {
+test("投影保留同名家具子类的每行原图和页签组编号", () => {
   const slot = (object: string): ClientIconSlot => ({
     table: 265,
     rowOffset: 0,
@@ -35,9 +35,13 @@ test("同名家具子类有多种原图时只保留精确编号，页签按组�
       icon,
     })),
   });
-  expect(icons["furniture:装饰·摆件"]).toBeUndefined();
-  expect(icons["furnitureSubcategory:1"]).toBe(first.image!.object);
-  expect(icons["furnitureSubcategory:2"]).toBe(second.image!.object);
-  expect(icons["tab:1:1"]).toBe(first.image!.object);
-  expect(icons["tab:2:1"]).toBe(second.image!.object);
+  expect(icons.furnitureCategories.map((row) => row.subcategoryImage?.assetId)).toEqual([
+    first.image!.object,
+    second.image!.object,
+    first.image!.object,
+  ]);
+  expect(icons.omnidexTabs.map((row) => [row.groupId, row.id, row.image?.assetId])).toEqual([
+    [1, 1, first.image!.object],
+    [2, 1, second.image!.object],
+  ]);
 });

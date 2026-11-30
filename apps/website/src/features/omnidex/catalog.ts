@@ -1,3 +1,4 @@
+import { indexConceptImages } from "./concept-images.ts";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import {
   createRecordTagResolver,
@@ -54,14 +55,15 @@ export function createOmnidexCatalog(
   };
   const rows = [...items, ...catalog.collections].map(row).sort((a, b) => a.id - b.id);
   const byId = new Map(rows.map((entry) => [entry.id, entry]));
-  const view = toOmnidexView(catalog, imageIndex, tagIndex);
+  const icons = indexConceptImages(imageIndex.conceptIcons, image);
+  const view = toOmnidexView(catalog, imageIndex, tagIndex, image, icons);
   let ingredients: IngredientsData | undefined;
   let navigation: ReturnType<typeof createRelatedNavigation> | undefined;
   return {
     catalog,
     tagIndex,
     image,
-    tags: createOmnidexTagFilter(gameplayTags.tags, tagIndex, items, options.tagPolicy),
+    tags: createOmnidexTagFilter(gameplayTags.tags, tagIndex, items, options.tagPolicy, icons),
     rows,
     byId,
     view,

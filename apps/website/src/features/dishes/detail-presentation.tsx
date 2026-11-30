@@ -41,14 +41,20 @@ export function dishesDetailPresentation(
   return {
     image: <RecordImage image={record.image} name={record.name} eager />,
     fields: [
-      conceptField("难度", "difficulties", record.difficulty),
+      conceptField(
+        "难度",
+        record.difficulty ? [{ label: record.difficulty, icon: record.difficultyIcon }] : [],
+      ),
       ...(unlock === null ? [] : [hintField("解锁条件", unlock)]),
       ...(record.chanceSource
         ? [textField("获得方式", chanceSourceLabel(record.chanceSource))]
         : []),
       textField("口味", record.tastes?.join("、")),
       catalogTagField("星系风味", origins),
-      conceptField("炊具", "cookware", record.cookware),
+      conceptField(
+        "炊具",
+        record.cookware ? [{ label: record.cookware, icon: record.cookwareIcon }] : [],
+      ),
     ],
     consumptionEffects: {
       title: "食用效果",
