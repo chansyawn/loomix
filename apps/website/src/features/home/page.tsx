@@ -3,7 +3,7 @@ import { site } from "@/site";
 import { useCalendarClock } from "../calendar/clock";
 import { beijingDay } from "../events/time";
 import { DataSourceVersion } from "../layout/data-source-version";
-import { SiteNoticePopover } from "../layout/site-notice";
+import { SiteNoticeFooter } from "../layout/site-notice";
 import { DesktopGrid } from "./desktop-grid";
 
 export function HomePage() {
@@ -26,12 +26,10 @@ export function HomePage() {
         )}
       </header>
       <DesktopGrid />
-      <footer className="flex items-center justify-between border-t pt-2 text-xs text-muted-foreground">
-        <span>
-          客户端数据 · <DataSourceVersion />
-        </span>
-        <SiteNoticePopover />
-      </footer>
+      <p className="text-xs text-muted-foreground">
+        客户端数据 · <DataSourceVersion />
+      </p>
+      <SiteNoticeFooter />
     </div>
   );
 }
