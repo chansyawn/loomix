@@ -1,13 +1,13 @@
 import mark from "@/assets/home/mark.webp";
 import { site } from "@/site";
-import { useCalendarClock } from "../calendar/clock";
+import { useEventClock } from "../events/clock";
 import { beijingDay } from "../events/time";
 import { DataSourceVersion } from "../layout/data-source-version";
 import { SiteNoticeFooter } from "../layout/site-notice";
 import { DesktopGrid } from "./desktop-grid";
 
 export function HomePage() {
-  const now = useCalendarClock();
+  const now = useEventClock();
   const today = now === null ? null : beijingDay(now);
   return (
     <div className="grid gap-6 pb-4">

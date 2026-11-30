@@ -33,7 +33,7 @@
 
 首页 App 与 widget 在[桌面目录](src/features/home/desktop-items.ts)注册。万象收藏及其分类沿用导航路由。调整顺序、widget 尺寸、占格或容器宽度断点时，编辑[桌面布局](src/features/home/desktop-layout.ts)。各档的 `remainingApps` 会按目录顺序放入尚未单独指定位置的 App。
 
-首页月历以北京时间展示[配置事件](src/features/events/events.ts)和友邻生日。维护事件时使用唯一 ID，开服或截止等时点填写 `kind: "point"` 和 `at`，持续活动填写 `kind: "interval"`、`startsAt` 和 `endsAt`。时刻使用带时区的 ISO 格式，例如 `2026-12-04T10:00:00+08:00`。结束时刻不计入活动区间。生日随友邻资料按年展示，只需维护友邻的生日月日。
+首页「近期活动」以北京时间展示[配置事件](src/features/events/events.ts)和友邻生日，展示范围见[活动筛选](src/features/events/recent-entries.ts)。维护事件时使用唯一 ID，开服或截止等时点填写 `kind: "point"` 和 `at`，持续活动填写 `kind: "interval"`、`startsAt` 和 `endsAt`。时刻使用带时区的 ISO 格式，例如 `2026-12-04T10:00:00+08:00`。结束时刻不计入活动区间。友邻生日只需维护月日。
 
 [资源读取器](src/infrastructure/resources.ts)按资源清单校验并加载领域文档。解释物品和集合的身份时查[领域术语表](../../GLOSSARY.md#收录与图鉴)。例如，关联视图中的 `browsable` 只控制该处的链接，用它判断正式收录会漏掉有独立详情的友邻服饰。
 

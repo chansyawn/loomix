@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
-import { siteEvents } from "../events/events";
-import { eventStart, type SiteEvent } from "../events/model";
-import { beijingDay, timeZone } from "../events/time";
+import { siteEvents } from "./events";
+import { eventStart, type SiteEvent } from "./model";
+import { beijingDay, timeZone } from "./time";
 
 export function clockWindow(now: number, events: readonly SiteEvent[]) {
   const today = beijingDay(now);
@@ -40,6 +40,6 @@ function subscribe(update: () => void) {
 const getSnapshot = () => clockWindow(Date.now(), siteEvents).current;
 const serverSnapshot = () => null;
 
-export function useCalendarClock() {
+export function useEventClock() {
   return useSyncExternalStore(subscribe, getSnapshot, serverSnapshot);
 }

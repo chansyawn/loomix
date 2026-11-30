@@ -4,6 +4,10 @@
   grid-auto-rows: minmax(var(--row-height), auto);
   gap: 0.625rem;
 }
+.widget {
+  min-width: 0;
+  contain: size;
+}
 .app {
   min-width: 0;
   display: flex;

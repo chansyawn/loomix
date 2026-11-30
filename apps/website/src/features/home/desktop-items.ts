@@ -13,8 +13,8 @@ const artwork = import.meta.glob<string>("../../assets/home/*.webp", {
   import: "default",
   query: "?url",
 });
-const HomeCalendar = lazy(async () => ({
-  default: (await import("../calendar/home-calendar")).HomeCalendar,
+const RecentActivity = lazy(async () => ({
+  default: (await import("../events/recent-activity")).RecentActivity,
 }));
 
 const entries = [
@@ -41,7 +41,7 @@ function widget<const Family extends string>(
 }
 
 export const widgets = {
-  calendar: widget(["small", "large"], HomeCalendar),
+  recentActivity: widget(["list"], RecentActivity),
 };
 
 export const desktopApps = entries.map(({ to, title, icon }) => ({

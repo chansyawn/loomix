@@ -46,8 +46,12 @@ export function DesktopGrid() {
           "id" in item ? (
             <div
               key={item.id}
-              className="min-w-0"
-              style={{ gridColumn: `span ${item.columns}`, gridRow: `span ${item.rows}` }}
+              className={styles.widget}
+              style={{
+                gridColumn:
+                  item.placement === "right" ? `span ${item.columns} / -1` : `span ${item.columns}`,
+                gridRow: item.placement === "right" ? `1 / span ${item.rows}` : `span ${item.rows}`,
+              }}
             >
               <Suspense
                 fallback={

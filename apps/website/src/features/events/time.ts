@@ -11,21 +11,14 @@ export function beijingDay(time: number | Date) {
 
 const dateTime = new Intl.DateTimeFormat("zh-CN", {
   timeZone,
-  dateStyle: "long",
+  dateStyle: "short",
   timeStyle: "short",
   hourCycle: "h23",
 });
 
-export const clockTime = new Intl.DateTimeFormat("zh-CN", {
-  timeZone,
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
 export function eventTime(event: SiteEvent) {
-  const start = dateTime.format(eventStart(event));
+  const start = eventStart(event);
   return event.kind === "point"
-    ? start
-    : `${start} 至 ${dateTime.format(Date.parse(event.endsAt))}`;
+    ? dateTime.format(start)
+    : dateTime.formatRange(start, Date.parse(event.endsAt));
 }

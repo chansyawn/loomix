@@ -38,9 +38,3 @@ export function parseEvents(input: unknown): SiteEvent[] {
     (left, right) => eventStart(left) - eventStart(right) || left.id.localeCompare(right.id),
   );
 }
-
-export function eventStatus(event: SiteEvent, now: number) {
-  if (event.kind === "point") return now < eventStart(event) ? "即将发生" : "已发生";
-  if (now < eventStart(event)) return "即将开始";
-  return now < Date.parse(event.endsAt) ? "进行中" : "已结束";
-}

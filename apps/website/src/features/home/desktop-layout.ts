@@ -6,6 +6,7 @@ type WidgetSlot = {
     family: (typeof widgets)[Id]["families"][number];
     columns: number;
     rows: number;
+    placement?: "right";
   };
 }[keyof typeof widgets];
 
@@ -26,21 +27,14 @@ export const desktopLayouts = [
     columns: 3,
     rowHeight: "5.125rem",
     artSize: "3.5rem",
-    slots: ["remainingApps", { id: "calendar", family: "small", columns: 3, rows: 2 }],
+    slots: ["remainingApps", { id: "recentActivity", family: "list", columns: 3, rows: 3 }],
   },
   {
     visibility: "hidden @xs/home:block",
     columns: 4,
     rowHeight: "5.375rem",
     artSize: "3.5rem",
-    slots: [
-      "/catalog",
-      "/neighbors",
-      "/starsea",
-      "/vignettes",
-      { id: "calendar", family: "small", columns: 4, rows: 2 },
-      "remainingApps",
-    ],
+    slots: ["remainingApps", { id: "recentActivity", family: "list", columns: 4, rows: 3 }],
   },
   {
     visibility: "hidden @3xl/home:block",
@@ -48,12 +42,8 @@ export const desktopLayouts = [
     rowHeight: "5.375rem",
     artSize: "3.5rem",
     slots: [
-      "/catalog",
-      "/neighbors",
-      "/starsea",
-      "/vignettes",
-      { id: "calendar", family: "small", columns: 2, rows: 2 },
       "remainingApps",
+      { id: "recentActivity", family: "list", columns: 2, rows: 3, placement: "right" },
     ],
   },
   {
@@ -62,12 +52,8 @@ export const desktopLayouts = [
     rowHeight: "6.625rem",
     artSize: "4rem",
     slots: [
-      "/catalog",
-      "/neighbors",
-      "/starsea",
-      "/vignettes",
-      { id: "calendar", family: "large", columns: 5, rows: 4 },
       "remainingApps",
+      { id: "recentActivity", family: "list", columns: 3, rows: 2, placement: "right" },
     ],
   },
 ] as const satisfies readonly DesktopLayout[];

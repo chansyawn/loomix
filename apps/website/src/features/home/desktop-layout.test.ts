@@ -29,6 +29,19 @@ describe("首页桌面布局", () => {
     }
   });
 
+  it("近期活动在窄屏占满底部，在宽屏固定于右侧", () => {
+    for (const layout of desktopLayouts) {
+      const tile = layoutTiles(layout).at(-1);
+      expect(tile).toMatchObject({ id: "recentActivity", family: "list" });
+      if (layout.columns < 6) {
+        expect(tile).toMatchObject({ columns: layout.columns });
+        expect(tile).not.toHaveProperty("placement");
+      } else {
+        expect(tile).toMatchObject({ columns: layout.columns / 3, placement: "right" });
+      }
+    }
+  });
+
   it("显式排列的 App 从其余入口中排除", () => {
     const tiles = layoutTiles({ ...desktopLayouts[0], slots: ["remainingApps", "/catalog"] });
     expect(tiles.at(-1)).toMatchObject({ to: "/catalog" });
