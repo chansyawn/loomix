@@ -14,15 +14,7 @@ import { createOmnidexTagFilter, type TagTreePolicy } from "./tags";
 import { buildIngredientsData, type IngredientsData } from "../ingredients/model";
 import { createRelatedNavigation } from "./detail-navigation-model";
 
-export const categoryNames = {
-  furniture: "家具",
-  clothing: "服饰",
-  neighborOutfit: "友邻服饰",
-  creatures: "生物",
-  plants: "植物",
-  dishes: "烹饪",
-  miscellaneous: "杂物",
-};
+export { categoryNames } from "./category.ts";
 
 export type ListedEntry =
   | Exclude<ListedItem, { kind: "inspoCard" | "cookingRecipeItem" }>

@@ -23,6 +23,7 @@ test("领域记录共用数字 ID，保留昵称与本地化名称，排除无�
     ["vignette", 1],
   ]);
   expect(records[1]?.aliases).toEqual(["阿蛮", "Manna"]);
+  expect(records[0]).toMatchObject({ itemKind: "material" });
   dataset.context.locale = "en-US";
   expect(buildSearchIndex(dataset).at(-1)).toMatchObject({
     name: "Breezy Flowerbed",

@@ -1,26 +1,32 @@
 import { z } from "zod";
-import { flowerSeriesRecipes, hasCatalogItemDetail } from "../catalog/items.ts";
+import {
+  CollectionMemberKindSchema,
+  ItemSchema,
+  flowerSeriesRecipes,
+  hasCatalogItemDetail,
+} from "../catalog/items.ts";
 import { IdSchema } from "../common/identity.ts";
 import type { Dataset } from "../dataset/index.ts";
 
 const record = z.strictObject({
-  kind: z.enum([
-    "item",
-    "collection",
-    "recipe",
-    "neighbor",
-    "region",
-    "islet",
-    "vignette",
-    "flowerSeries",
-  ]),
   id: IdSchema,
   name: z.string().min(1),
   aliases: z.array(z.string().min(1)).optional(),
   keywords: z.array(z.string().min(1)).optional(),
 });
-export const SearchIndexSchema = record.array();
-export type SearchRecord = z.infer<typeof record>;
+export const SearchIndexSchema = z
+  .discriminatedUnion("kind", [
+    record.extend({
+      kind: z.literal("item"),
+      itemKind: z.enum(ItemSchema.options.map((option) => option.shape.kind.value)),
+    }),
+    record.extend({ kind: z.literal("collection"), memberKind: CollectionMemberKindSchema }),
+    record.extend({
+      kind: z.enum(["recipe", "neighbor", "region", "islet", "vignette", "flowerSeries"]),
+    }),
+  ])
+  .array();
+export type SearchRecord = z.infer<typeof SearchIndexSchema>[number];
 
 export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
   const { catalog, neighbors, starsea, vignettes } = dataset;
@@ -29,7 +35,7 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
   const recipeNames = new Map<number, Set<string>>();
   const itemRows = new Map<number, SearchRecord>();
   for (const item of catalog.items.filter(hasCatalogItemDetail)) {
-    const row: SearchRecord = { kind: "item", id: item.id, name: item.name };
+    const row: SearchRecord = { kind: "item", itemKind: item.kind, id: item.id, name: item.name };
     if ("category" in item && item.category) row.keywords = [item.category];
     if (item.kind === "creature" && item.scientificName) row.aliases = [item.scientificName];
     if (item.kind === "plant" && item.category === "花") flowers.add(item.id);
@@ -59,7 +65,7 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
   }
   for (const series of catalog.collections) {
     const { id, name } = series;
-    rows.push({ kind: "collection", id, name });
+    rows.push({ kind: "collection", memberKind: series.memberKind, id, name });
     if (
       series.memberKind === "plant" &&
       flowerSeriesRecipes(

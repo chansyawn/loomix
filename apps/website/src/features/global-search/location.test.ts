@@ -14,7 +14,9 @@ test("从友邻列表搜索保留来源，跨域时使用目标领域的返回�
     params: { id: "1" },
     state: { neighborsOrigin: { href: origin.href, index: 0 } },
   });
-  expect(searchLocation({ kind: "item", id: 1, name: "桌子" }, origin)).toMatchObject({
+  expect(
+    searchLocation({ kind: "item", itemKind: "furniture", id: 1, name: "桌子" }, origin),
+  ).toMatchObject({
     to: "/catalog/$id",
     state: { omnidexOrigin: undefined },
   });

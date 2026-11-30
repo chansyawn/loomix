@@ -10,14 +10,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/ui/components/command";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/ui/components/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { loadSearchRows } from "./data";
 import { useDetailResource } from "../detail-page/use-detail-resource";
 import { searchLocation } from "./location";
@@ -64,67 +57,75 @@ export function SearchPanel({ close }: { close: () => void }) {
             setLimit(pageSize);
           }}
         />
-        <div onKeyDown={(event) => event.stopPropagation()}>
-          <Select
-            value={scope}
-            items={scopes.map((value) => ({ label: value, value }))}
-            onValueChange={(value) => {
-              if (value) {
-                setScope(value);
-                setLimit(pageSize);
-              }
+        <Tabs
+          value={scope}
+          onValueChange={(value) => {
+            const next = scopes.find((item) => item === value);
+            if (next) {
+              setScope(next);
+              setLimit(pageSize);
+            }
+          }}
+        >
+          <div
+            className="@container/scopes px-1 pt-2"
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") event.stopPropagation();
             }}
           >
-            <SelectTrigger aria-label="搜索范围" size="sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent finalFocus={input}>
-              <SelectGroup>
-                {scopes.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {value}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-        <CommandList>
-          {!data || data.status === "loading" ? (
-            <CommandEmpty>正在加载搜索资料…</CommandEmpty>
-          ) : data.status === "error" ? (
-            <CommandGroup heading="搜索资料加载失败">
-              <CommandItem value="retry" onSelect={data.retry}>
-                重新加载
-              </CommandItem>
-            </CommandGroup>
-          ) : (
-            <>
-              <CommandEmpty>没有找到相关内容，试试其他名称或搜索范围。</CommandEmpty>
-              <CommandGroup
-                heading={
-                  keyword.trim()
-                    ? `搜索结果 · ${rows.length}`
-                    : scope === "全部"
-                      ? "常用入口"
-                      : scope
-                }
-              >
-                {rows.slice(0, limit).map(({ key, target, label }) => (
-                  <CommandItem key={key} value={key} onSelect={() => select(target)}>
-                    {target.name}
-                    <CommandShortcut>{label}</CommandShortcut>
+            <TabsList
+              aria-label="搜索范围"
+              activateOnFocus
+              className="grid h-auto! w-full grid-cols-3 @min-[19rem]/scopes:flex"
+            >
+              {scopes.map((value) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  className="h-7"
+                  onClick={(event) => {
+                    if (event.detail > 0) input.current?.focus();
+                  }}
+                >
+                  {value}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+          <TabsContent value={scope}>
+            <CommandList>
+              {!data || data.status === "loading" ? (
+                <CommandEmpty>正在加载搜索资料…</CommandEmpty>
+              ) : data.status === "error" ? (
+                <CommandGroup heading="搜索资料加载失败">
+                  <CommandItem value="retry" onSelect={data.retry}>
+                    重新加载
                   </CommandItem>
-                ))}
-                {rows.length > limit && (
-                  <CommandItem value="more" onSelect={() => setLimit(limit + pageSize)}>
-                    显示更多结果
-                  </CommandItem>
-                )}
-              </CommandGroup>
-            </>
-          )}
-        </CommandList>
+                </CommandGroup>
+              ) : (
+                <>
+                  <CommandEmpty>没有找到相关内容，试试其他名称或搜索范围。</CommandEmpty>
+                  <CommandGroup
+                    heading={!keyword.trim() && scope === "全部" ? "搜索示例" : undefined}
+                    aria-label="搜索结果"
+                  >
+                    {rows.slice(0, limit).map(({ key, target, label }) => (
+                      <CommandItem key={key} value={key} onSelect={() => select(target)}>
+                        {target.name}
+                        <CommandShortcut>{label}</CommandShortcut>
+                      </CommandItem>
+                    ))}
+                    {rows.length > limit && (
+                      <CommandItem value="more" onSelect={() => setLimit(limit + pageSize)}>
+                        显示更多（已显示 {limit} / {rows.length}）
+                      </CommandItem>
+                    )}
+                  </CommandGroup>
+                </>
+              )}
+            </CommandList>
+          </TabsContent>
+        </Tabs>
       </Command>
     </CommandDialog>
   );
