@@ -10,17 +10,22 @@ export function WikiLayout({ children }: { children: React.ReactNode }) {
   const [headerActions, setHeaderActions] = useState<HTMLDivElement | null>(null);
   return (
     <DataSourceVersionProvider>
-      <SidebarProvider className="h-dvh overflow-hidden md:h-svh">
-        <AppSidebar />
-        <SidebarInset className="min-h-0 min-w-0 overflow-clip">
-          <SiteHeader actionsRef={setHeaderActions} />
-          <div className="min-h-0 flex-1 overflow-y-auto" data-scroll-restoration-id={wikiScrollId}>
-            <div className="container mx-auto px-4 md:px-6 2xl:max-w-7xl">
-              <HeaderActionsContext value={headerActions}>{children}</HeaderActionsContext>
+      <div className="flex h-dvh overflow-hidden max-md:not-dark:bg-sidebar md:h-svh">
+        <SidebarProvider className="min-h-0 overflow-hidden">
+          <AppSidebar />
+          <SidebarInset className="min-h-0 min-w-0 overflow-clip">
+            <SiteHeader actionsRef={setHeaderActions} />
+            <div
+              className="min-h-0 flex-1 overflow-y-auto"
+              data-scroll-restoration-id={wikiScrollId}
+            >
+              <div className="container mx-auto px-4 md:px-6 2xl:max-w-7xl">
+                <HeaderActionsContext value={headerActions}>{children}</HeaderActionsContext>
+              </div>
             </div>
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
+          </SidebarInset>
+        </SidebarProvider>
+      </div>
     </DataSourceVersionProvider>
   );
 }
