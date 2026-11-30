@@ -1,5 +1,14 @@
-import { Card, CardHeader, CardMedia, CardTitle } from "@/ui/components/card";
+import { Card, CardHeader, CardMedia } from "@/ui/components/card";
 import { Skeleton } from "@/ui/components/skeleton";
+
+export function WideNameCellSkeleton() {
+  return (
+    <div className="flex min-w-0 items-center gap-2">
+      <Skeleton className="aspect-2/1 w-12 shrink-0" />
+      <Skeleton className="h-4 w-20" />
+    </div>
+  );
+}
 
 export function ListCardSkeleton({
   imageClassName = "aspect-square",
@@ -14,9 +23,9 @@ export function ListCardSkeleton({
         <Skeleton className={imageClassName} />
       </CardMedia>
       <CardHeader>
-        <CardTitle>
-          <Skeleton className="my-1 h-4 w-2/3" />
-        </CardTitle>
+        <div className="flex h-lh items-center text-sm/snug">
+          <Skeleton className="h-4 w-2/3" />
+        </div>
         {tags ? <Skeleton className="h-4 w-1/2" /> : null}
       </CardHeader>
     </Card>

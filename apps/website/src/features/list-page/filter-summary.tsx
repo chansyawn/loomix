@@ -4,7 +4,7 @@ import { Button } from "@/ui/components/button";
 export interface FilterSummaryProps {
   status: ReactNode;
   chips: ReactNode[];
-  onClear: () => void;
+  onClear?: () => void;
 }
 
 export function FilterSummary({ status, chips, onClear }: FilterSummaryProps) {
@@ -29,6 +29,7 @@ export function FilterSummary({ status, chips, onClear }: FilterSummaryProps) {
             variant="ghost"
             size="sm"
             className="col-start-2 row-start-1 justify-self-end whitespace-nowrap @min-[28rem]/filter-summary:col-start-3"
+            disabled={!onClear}
             onClick={onClear}
           >
             清空筛选

@@ -7,11 +7,7 @@ export const Route = createFileRoute("/hair-dyeing")({
   ssr: false,
   head: () => ({ meta: [{ title: "染发 · 专题 · 络米星集" }] }),
   loader: () => loadDyeingTopic(),
-  pendingComponent: () => (
-    <p role="status" className="py-8 text-muted-foreground">
-      正在加载染发配方和花材…
-    </p>
-  ),
+  pendingComponent: () => <DyeingPage />,
   errorComponent: DyeingError,
   component: DyeingRoute,
 });

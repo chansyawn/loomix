@@ -2,7 +2,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "../list-page/loading";
 import { ListLoadError } from "../list-page/states";
 import { useListLayout } from "../list-page/use-list-layout";
-import { creaturesSearchSchema, sortOptions } from "./search";
+import { creaturesSearchSchema, filterKeys, sortOptions } from "./search";
 import { creaturesTableColumns } from "./table-columns";
 import { title, tabs, listPresentation } from "./list-presentation";
 
@@ -14,6 +14,7 @@ export function CreaturesLoading() {
   const presentation = listPresentation(search.view);
   return (
     <ListLoading
+      selectedFilters={filterKeys.flatMap((key) => query[key])}
       tabs={tabs}
       view={search.view}
       {...presentation}

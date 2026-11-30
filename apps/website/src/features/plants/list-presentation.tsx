@@ -25,6 +25,6 @@ export function listPresentation(view: View) {
   return {
     ...entry,
     grid: compactGrid(view === "items" ? 78 : 124),
-    card: <ListCardSkeleton tags />,
+    card: <ListCardSkeleton tags={view !== "seeds"} />,
   };
 }
