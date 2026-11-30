@@ -7,7 +7,7 @@ const Panel = lazy(async () => ({ default: (await import("./panel")).SearchPanel
 
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
-  const [shortcutLabel, setShortcutLabel] = useState("Ctrl K");
+  const [shortcutLabel, setShortcutLabel] = useState<string | null>(null);
   const previous = useRef<HTMLElement | null>(null);
   function show() {
     previous.current =
@@ -15,7 +15,7 @@ export function GlobalSearch() {
     setOpen(true);
   }
   useEffect(() => {
-    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcutLabel("⌘K");
+    setShortcutLabel(/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K");
   }, []);
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
@@ -46,7 +46,9 @@ export function GlobalSearch() {
       >
         <SearchIcon />
         <span className="hidden md:inline">搜索</span>
-        <Kbd className="hidden md:inline-flex">{shortcutLabel}</Kbd>
+        <Kbd className="hidden w-11 whitespace-nowrap md:inline-flex" aria-hidden={!shortcutLabel}>
+          {shortcutLabel}
+        </Kbd>
       </Button>
       {open && (
         <Suspense>

@@ -1,74 +1,41 @@
-import { Suspense, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense } from "react";
 import { Link } from "@tanstack/react-router";
-import { cn } from "cn";
-import { widgets } from "./desktop-items";
-import { desktopLayouts, layoutTiles } from "./desktop-layout";
+import { desktopApps } from "./desktop-items";
 import styles from "./desktop-grid.module.css";
 
+const RecentActivity = lazy(async () => ({
+  default: (await import("../events/recent-activity")).RecentActivity,
+}));
+
 export function DesktopGrid() {
-  const breakpoints = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState<(typeof desktopLayouts)[number]>(desktopLayouts[0]);
-  useLayoutEffect(() => {
-    const element = breakpoints.current;
-    if (!element) return;
-    const updateLayout = () => {
-      const active = Array.from(element.children).filter(
-        (marker) => marker.getClientRects().length,
-      );
-      setLayout(desktopLayouts[active.length - 1] ?? desktopLayouts[0]);
-    };
-    updateLayout();
-    const observer = new ResizeObserver(updateLayout);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
   return (
-    <div className="@container/home relative">
-      <div
-        ref={breakpoints}
-        aria-hidden="true"
-        className="pointer-events-none invisible absolute flex w-max"
-      >
-        {desktopLayouts.map((item) => (
-          <span key={item.columns} className={`size-px ${item.visibility}`} />
+    <div className="@container/home">
+      <div className={styles.desktop}>
+        {desktopApps.map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            search={{}}
+            preload={false}
+            className={`${styles.app} flex h-full min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] text-[0.875rem] font-[550]`}
+          >
+            <span className={styles.art}>
+              {item.artwork ? (
+                <img src={item.artwork} alt="" className="size-full object-contain" />
+              ) : (
+                <item.icon aria-hidden="true" />
+              )}
+            </span>
+            <span>{item.title}</span>
+          </Link>
         ))}
-      </div>
-      <div
-        className={styles.desktop}
-        style={
-          {
-            "--columns": layout.columns,
-            "--row-height": layout.rowHeight,
-            "--art-size": layout.artSize,
-          } as CSSProperties
-        }
-      >
-        {layoutTiles(layout).map((item) =>
-          "id" in item ? (
-            <div
-              key={item.id}
-              className={cn(styles.widget, "overflow-clip rounded-2xl")}
-              style={{ gridColumn: `span ${item.columns}`, gridRow: `span ${item.rows}` }}
-            >
-              <Suspense
-                fallback={<div className="h-full animate-pulse bg-muted" aria-label="加载中" />}
-              >
-                {widgets[item.id].render(item.family)}
-              </Suspense>
-            </div>
-          ) : (
-            <Link key={item.to} to={item.to} search={{}} preload={false} className={styles.app}>
-              <span className={styles.art}>
-                {item.artwork ? (
-                  <img src={item.artwork} alt="" />
-                ) : (
-                  <item.icon aria-hidden="true" />
-                )}
-              </span>
-              <span>{item.title}</span>
-            </Link>
-          ),
-        )}
+        <div className={`${styles.activity} overflow-clip rounded-2xl`}>
+          <Suspense
+            fallback={<div className="h-full animate-pulse bg-muted" aria-label="加载中" />}
+          >
+            <RecentActivity />
+          </Suspense>
+        </div>
       </div>
     </div>
   );

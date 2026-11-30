@@ -1,24 +1,42 @@
 .desktop {
+  --columns: 3;
+  --row-height: 5.125rem;
+  --art-size: 3.5rem;
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   grid-auto-rows: minmax(var(--row-height), auto);
   gap: 0.625rem;
 }
-.widget {
+.activity {
+  grid-column: 1 / -1;
+  grid-row: span 3;
   min-width: 0;
   contain: size;
 }
-.app {
-  min-width: 0;
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  font-size: 0.875rem;
-  font-weight: 550;
-  border-radius: 1rem;
+@container home (width >= 20rem) {
+  .desktop {
+    --columns: 4;
+    --row-height: 5.375rem;
+  }
+}
+@container home (width >= 48rem) {
+  .desktop {
+    --columns: 6;
+  }
+  .activity {
+    grid-column: -3 / -1;
+    grid-row: 1 / span 3;
+  }
+}
+@container home (width >= 64rem) {
+  .desktop {
+    --columns: 9;
+    --row-height: 6.625rem;
+    --art-size: 4rem;
+  }
+  .activity {
+    grid-column: -4 / -1;
+  }
 }
 .art {
   display: grid;
@@ -31,11 +49,6 @@
   box-shadow:
     inset 0 0 0 1px var(--border),
     0 2px 2px color-mix(in srgb, var(--foreground) 10%, transparent);
-}
-.art img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 .app:hover .art {
   outline: 2px solid var(--ring);
