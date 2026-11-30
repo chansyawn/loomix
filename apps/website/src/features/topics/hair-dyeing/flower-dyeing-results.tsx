@@ -33,7 +33,7 @@ export function FlowerDyeingResults({
       <Accordion>
         {results.map(({ group, single, partners }) => (
           <AccordionItem key={group.id} value={group.id}>
-            <AccordionTrigger heading={Heading === "h2" ? "h3" : "h4"}>
+            <AccordionTrigger>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="flex items-center gap-2">
                   <SwatchFace shape="group" color={group.color} className="size-6" />
