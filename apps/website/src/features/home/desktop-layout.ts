@@ -6,12 +6,11 @@ type WidgetSlot = {
     family: (typeof widgets)[Id]["families"][number];
     columns: number;
     rows: number;
-    placement?: "right";
   };
 }[keyof typeof widgets];
 
 type AppRoute = (typeof desktopApps)[number]["to"];
-type Slot = WidgetSlot | AppRoute | "remainingApps";
+type Slot = WidgetSlot | AppRoute;
 
 interface DesktopLayout {
   visibility: string;
@@ -27,14 +26,42 @@ export const desktopLayouts = [
     columns: 3,
     rowHeight: "5.125rem",
     artSize: "3.5rem",
-    slots: ["remainingApps", { id: "recentActivity", family: "list", columns: 3, rows: 3 }],
+    slots: [
+      "/catalog",
+      "/neighbors",
+      "/starsea",
+      "/vignettes",
+      "/hair-dyeing",
+      "/flowers",
+      "/furniture",
+      "/plants",
+      "/creatures",
+      "/miscellaneous",
+      "/clothing",
+      "/dishes",
+      { id: "recentActivity", family: "list", columns: 3, rows: 3 },
+    ],
   },
   {
     visibility: "hidden @xs/home:block",
     columns: 4,
     rowHeight: "5.375rem",
     artSize: "3.5rem",
-    slots: ["remainingApps", { id: "recentActivity", family: "list", columns: 4, rows: 3 }],
+    slots: [
+      "/catalog",
+      "/neighbors",
+      "/starsea",
+      "/vignettes",
+      "/hair-dyeing",
+      "/flowers",
+      "/furniture",
+      "/plants",
+      "/creatures",
+      "/miscellaneous",
+      "/clothing",
+      "/dishes",
+      { id: "recentActivity", family: "list", columns: 4, rows: 3 },
+    ],
   },
   {
     visibility: "hidden @3xl/home:block",
@@ -42,8 +69,19 @@ export const desktopLayouts = [
     rowHeight: "5.375rem",
     artSize: "3.5rem",
     slots: [
-      "remainingApps",
-      { id: "recentActivity", family: "list", columns: 2, rows: 3, placement: "right" },
+      "/catalog",
+      "/neighbors",
+      "/starsea",
+      "/vignettes",
+      { id: "recentActivity", family: "list", columns: 2, rows: 3 },
+      "/hair-dyeing",
+      "/flowers",
+      "/furniture",
+      "/plants",
+      "/creatures",
+      "/miscellaneous",
+      "/clothing",
+      "/dishes",
     ],
   },
   {
@@ -52,22 +90,25 @@ export const desktopLayouts = [
     rowHeight: "6.625rem",
     artSize: "4rem",
     slots: [
-      "remainingApps",
-      { id: "recentActivity", family: "list", columns: 3, rows: 2, placement: "right" },
+      "/catalog",
+      "/neighbors",
+      "/starsea",
+      "/vignettes",
+      "/hair-dyeing",
+      "/flowers",
+      { id: "recentActivity", family: "list", columns: 3, rows: 3 },
+      "/furniture",
+      "/plants",
+      "/creatures",
+      "/miscellaneous",
+      "/clothing",
+      "/dishes",
     ],
   },
 ] as const satisfies readonly DesktopLayout[];
 
 export function layoutTiles(layout: DesktopLayout) {
-  const tiles: (WidgetSlot | (typeof desktopApps)[number])[] = [];
-  for (const slot of layout.slots) {
-    if (slot === "remainingApps") {
-      tiles.push(...desktopApps.filter((app) => !layout.slots.includes(app.to)));
-    } else if (typeof slot === "string") {
-      tiles.push(...desktopApps.filter((app) => app.to === slot));
-    } else {
-      tiles.push(slot);
-    }
-  }
-  return tiles;
+  return layout.slots.flatMap<WidgetSlot | (typeof desktopApps)[number]>((slot) =>
+    typeof slot === "string" ? desktopApps.filter((app) => app.to === slot) : [slot],
+  );
 }

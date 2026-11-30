@@ -36,11 +36,10 @@ export function RecentActivity() {
   const loading = now === null || birthdays?.status === "loading";
 
   return (
-    <section
-      aria-label="近期活动"
-      className="flex h-full min-h-0 flex-col gap-1 rounded-2xl border bg-card px-2 py-1.5 text-card-foreground"
-    >
-      <h2 className="px-1 font-heading text-sm font-semibold">近期活动</h2>
+    <section aria-label="近期活动" className="flex h-full min-h-0 flex-col gap-2 bg-secondary p-3">
+      <h2 className="px-1 font-heading text-sm font-semibold text-secondary-foreground">
+        近期活动
+      </h2>
       {entries.length > 0 && (
         <div
           role="region"

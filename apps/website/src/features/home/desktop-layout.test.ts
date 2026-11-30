@@ -4,11 +4,12 @@ import { desktopApps, widgets } from "./desktop-items";
 import { desktopLayouts, layoutTiles } from "./desktop-layout";
 
 describe("首页桌面布局", () => {
-  it("每一档完整且无重复，组件占格均能容纳", () => {
+  it("各档按清单顺序展示，入口完整且组件占格均能容纳", () => {
     for (const layout of desktopLayouts) {
       const tiles = layoutTiles(layout);
       const apps = tiles.filter((tile) => "to" in tile);
       const slots = tiles.filter((tile) => "family" in tile);
+      expect(tiles.map((tile) => ("to" in tile ? tile.to : tile))).toEqual(layout.slots);
       expect(apps.map((app) => app.to).sort()).toEqual(
         [...new Set(desktopApps.map((app) => app.to))].sort(),
       );
@@ -29,22 +30,11 @@ describe("首页桌面布局", () => {
     }
   });
 
-  it("近期活动在窄屏占满底部，在宽屏固定于右侧", () => {
-    for (const layout of desktopLayouts) {
-      const tile = layoutTiles(layout).at(-1);
-      expect(tile).toMatchObject({ id: "recentActivity", family: "list" });
-      if (layout.columns < 6) {
-        expect(tile).toMatchObject({ columns: layout.columns });
-        expect(tile).not.toHaveProperty("placement");
-      } else {
-        expect(tile).toMatchObject({ columns: layout.columns / 3, placement: "right" });
-      }
-    }
-  });
-
-  it("显式排列的 App 从其余入口中排除", () => {
-    const tiles = layoutTiles({ ...desktopLayouts[0], slots: ["remainingApps", "/catalog"] });
-    expect(tiles.at(-1)).toMatchObject({ to: "/catalog" });
-    expect(tiles).toHaveLength(desktopApps.length);
+  it("近期活动在三、四列排全宽末行，在六、九列接在首行 App 之后", () => {
+    const [three, four, six, nine] = desktopLayouts;
+    expect(three.slots.at(-1)).toMatchObject({ id: "recentActivity", columns: 3 });
+    expect(four.slots.at(-1)).toMatchObject({ id: "recentActivity", columns: 4 });
+    expect(six.slots[4]).toMatchObject({ id: "recentActivity", columns: 2, rows: 3 });
+    expect(nine.slots[6]).toMatchObject({ id: "recentActivity", columns: 3, rows: 2 });
   });
 });

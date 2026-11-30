@@ -1,5 +1,6 @@
 import { Suspense, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
+import { cn } from "cn";
 import { widgets } from "./desktop-items";
 import { desktopLayouts, layoutTiles } from "./desktop-layout";
 import styles from "./desktop-grid.module.css";
@@ -46,17 +47,11 @@ export function DesktopGrid() {
           "id" in item ? (
             <div
               key={item.id}
-              className={styles.widget}
-              style={{
-                gridColumn:
-                  item.placement === "right" ? `span ${item.columns} / -1` : `span ${item.columns}`,
-                gridRow: item.placement === "right" ? `1 / span ${item.rows}` : `span ${item.rows}`,
-              }}
+              className={cn(styles.widget, "overflow-clip rounded-2xl")}
+              style={{ gridColumn: `span ${item.columns}`, gridRow: `span ${item.rows}` }}
             >
               <Suspense
-                fallback={
-                  <div className="h-full animate-pulse rounded-2xl bg-muted" aria-label="加载中" />
-                }
+                fallback={<div className="h-full animate-pulse bg-muted" aria-label="加载中" />}
               >
                 {widgets[item.id].render(item.family)}
               </Suspense>
