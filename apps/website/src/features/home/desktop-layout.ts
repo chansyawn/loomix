@@ -13,7 +13,7 @@ type AppRoute = (typeof desktopApps)[number]["to"];
 type Slot = WidgetSlot | AppRoute | "remainingApps";
 
 interface DesktopLayout {
-  minWidth: number;
+  visibility: string;
   columns: number;
   rowHeight: string;
   artSize: string;
@@ -22,7 +22,7 @@ interface DesktopLayout {
 
 export const desktopLayouts = [
   {
-    minWidth: 0,
+    visibility: "block",
     columns: 3,
     rowHeight: "5.125rem",
     artSize: "3.5rem",
@@ -33,7 +33,7 @@ export const desktopLayouts = [
     ],
   },
   {
-    minWidth: 320,
+    visibility: "hidden @xs/home:block",
     columns: 4,
     rowHeight: "5.375rem",
     artSize: "3.5rem",
@@ -48,7 +48,18 @@ export const desktopLayouts = [
     ],
   },
   {
-    minWidth: 960,
+    visibility: "hidden @3xl/home:block",
+    columns: 6,
+    rowHeight: "5.375rem",
+    artSize: "3.5rem",
+    slots: [
+      { id: "search", family: "bar", columns: 4, rows: 1 },
+      { id: "calendar", family: "small", columns: 2, rows: 2 },
+      "remainingApps",
+    ],
+  },
+  {
+    visibility: "hidden @5xl/home:block",
     columns: 9,
     rowHeight: "6.625rem",
     artSize: "4rem",
@@ -59,12 +70,6 @@ export const desktopLayouts = [
     ],
   },
 ] as const satisfies readonly DesktopLayout[];
-
-const widestFirst = [...desktopLayouts].reverse();
-
-export function layoutForWidth(width: number) {
-  return widestFirst.find((layout) => width >= layout.minWidth) ?? desktopLayouts[0];
-}
 
 export function layoutTiles(layout: DesktopLayout) {
   const tiles: (WidgetSlot | (typeof desktopApps)[number])[] = [];

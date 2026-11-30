@@ -1,16 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import { catalogItem, omnidexNavigation } from "../layout/navigation";
 import { desktopApps, widgets } from "./desktop-items";
-import { desktopLayouts, layoutForWidth, layoutTiles } from "./desktop-layout";
+import { desktopLayouts, layoutTiles } from "./desktop-layout";
 
 describe("首页桌面布局", () => {
-  it("按容器可用宽度切换", () => {
-    for (const [index, layout] of desktopLayouts.entries()) {
-      expect(layoutForWidth(layout.minWidth)).toBe(layout);
-      if (index > 0) expect(layoutForWidth(layout.minWidth - 1)).toBe(desktopLayouts[index - 1]);
-    }
-  });
-
   it("每一档完整且无重复，组件占格均能容纳", () => {
     for (const layout of desktopLayouts) {
       const tiles = layoutTiles(layout);
