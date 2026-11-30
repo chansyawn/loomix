@@ -10,10 +10,11 @@ export type DishesData = OmnidexView["dishes"] & {
 };
 export type DishesBrowserData = DishesData & { ingredients: IngredientsData };
 
-export async function loadDishes(): Promise<DishesBrowserData> {
+export async function loadDishes() {
   const view = await loadOmnidexView();
   return {
     ...view.dishes,
+    conceptIcons: view.conceptIcons,
     ingredientTagSource: view.ingredientTagSource,
     ingredientItemsById: view.ingredientItemsById,
     ingredients: buildIngredientsData(view),

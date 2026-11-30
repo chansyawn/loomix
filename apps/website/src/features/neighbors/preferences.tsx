@@ -1,4 +1,5 @@
 import { catalogItem } from "@/features/layout/navigation";
+import { ConceptIcon } from "../omnidex/concept-icon";
 import { Badge } from "@/ui/components/badge";
 import { Card, CardContent, CardHeader } from "@/ui/components/card";
 import type { NeighborDetail } from "./data";
@@ -23,7 +24,11 @@ export function NeighborPreferences({
           className="min-w-0"
         >
           <CardHeader>
-            <h3 id={`preference-${group.level}`} className="text-sm font-medium">
+            <h3
+              id={`preference-${group.level}`}
+              className="flex items-center gap-1.5 text-sm font-medium"
+            >
+              <ConceptIcon name={`giftPreferences:${group.name}`} />
               {group.name}
             </h3>
           </CardHeader>

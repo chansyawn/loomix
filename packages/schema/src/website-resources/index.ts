@@ -87,6 +87,8 @@ function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[
     if (manifest.source[field] !== dataset.source[field])
       issue(["manifest", "source", field], "Website resource source mismatch");
   const expected = new Set(referencedImages(dataset).map(imageKey));
+  for (const assetId of Object.values(imageIndex.conceptIcons ?? {}))
+    expected.add(imageKey({ assetId, variant: "concept-icon" }));
   const seen = new Set<string>();
   const files = new Map<string, (typeof imageIndex.images)[number]>();
   for (const [index, image] of imageIndex.images.entries()) {

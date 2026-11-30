@@ -5,6 +5,7 @@ import {
   type GameplayTags,
 } from "@loomix/schema/gameplay-tags";
 import type { FilterOption } from "./filter-types";
+import { clothingPartIconKey } from "../clothing/part-icon.ts";
 
 export type TagMatchMode = "and" | "or";
 
@@ -69,10 +70,13 @@ export function createOmnidexTagFilter(
   const label = (tag: GameplayTag) => resolveTagFilterLabel(tag, policy);
   const optionsById = new Map<number, FilterOption>();
   for (const tag of tags) {
-    const path = index.ancestors(tag.id).reverse().map(label);
+    const ancestors = index.ancestors(tag.id).reverse();
+    const path = ancestors.map(label);
+    const iconKey = tagIconKey(ancestors);
     optionsById.set(tag.id, {
       value: String(tag.id),
       label: label(tag),
+      ...(iconKey && { iconKey }),
       chipLabel: `标签：${path.join(" / ")}`,
       children: [],
     });
@@ -117,4 +121,25 @@ export function createOmnidexTagFilter(
       return selectedIds.filter((id) => visibleValues.has(id));
     },
   };
+}
+
+function tagIconKey(path: readonly GameplayTag[]): string | undefined {
+  const [root, category, child] = path;
+  if (!category) return;
+  if (root?.internalName === "服装" && path.length === 2)
+    return clothingPartIconKey(category.internalName);
+  if (root?.internalName !== "家具") return;
+  if (path.length === 2) return `tab:4:${category.internalName}`;
+  if (path.length !== 3 || !child) return;
+  const categories: Readonly<Record<string, string>> = {
+    起居: "基础家具",
+    功能家具: "功能",
+    装饰物: "装饰",
+    户外布设: "户外",
+    硬装: "硬装",
+    绿植: "绿植",
+    其他: "其他",
+  };
+  const type = categories[category.internalName];
+  return type && `furniture:${type}·${tagLabel(child)}`;
 }

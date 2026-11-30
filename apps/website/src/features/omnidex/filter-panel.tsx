@@ -37,6 +37,7 @@ import {
 } from "./filter-types";
 import type { FilterGroup } from "./filter-types";
 import { FilterTreeOption } from "./filter-tree";
+import { ConceptIcon } from "./concept-icon";
 
 export type { FilterGroup, FilterOption } from "./filter-types";
 
@@ -153,6 +154,9 @@ function FilterOptions<K extends string>({
                     htmlFor={`${id}-${option.value}`}
                     className="min-w-0 cursor-pointer wrap-anywhere"
                   >
+                    {option.iconKey || group.iconGroup ? (
+                      <ConceptIcon name={option.iconKey ?? `${group.iconGroup}:${option.value}`} />
+                    ) : null}
                     {option.label}
                   </FieldLabel>
                 </Field>

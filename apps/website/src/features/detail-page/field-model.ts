@@ -18,7 +18,12 @@ export type DetailEntry = {
 export type NeighborAvatar = ReturnType<typeof neighborAvatar>;
 
 export type DetailField = { label: string; anchor?: string; fullWidth?: boolean } & (
-  | { kind: "text"; value: string | null | undefined }
+  | {
+      kind: "text";
+      value: string | null | undefined;
+      iconGroup?: string;
+      values?: readonly string[];
+    }
   | { kind: "quantity"; value: string | number | null; hash?: string }
   | { kind: "hint"; value: string | null; retry?: () => void; live?: boolean }
   | { kind: "tags"; value: readonly DetailTag[] }
@@ -43,6 +48,15 @@ export type DetailFieldGroup = {
 
 export function textField(label: string, value: string | null | undefined): DetailField {
   return { kind: "text", label, value };
+}
+
+export function conceptField(
+  label: string,
+  iconGroup: string,
+  values: string | readonly string[] | null,
+): DetailField {
+  const items = typeof values === "string" ? [values] : (values ?? []);
+  return { kind: "text", label, value: items.join("，") || null, iconGroup, values: items };
 }
 
 export function quantityField(

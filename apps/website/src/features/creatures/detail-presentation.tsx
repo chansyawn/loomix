@@ -4,7 +4,7 @@ import type { CatalogDetailPresentation } from "../omnidex/catalog-detail-presen
 import { collectionMembers } from "../omnidex/detail-relations";
 import { SeriesImage } from "../omnidex/series-image";
 import type { CreaturesDetail } from "./detail";
-import { quantityField, textField } from "../detail-page/field-model";
+import { conceptField, quantityField, textField } from "../detail-page/field-model";
 
 export function creaturesDetailPresentation(detail: CreaturesDetail): CatalogDetailPresentation {
   if (detail.kind === "series") {
@@ -33,8 +33,8 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): CatalogDet
         textField("地区", displayValues(record.region)),
         textField("栖息地", displayValues(record.habitat)),
         textField("季节", displayValues(record.activeSeasons)),
-        textField("时段", displayValues(record.activeTimes)),
-        textField("天气", displayValues(record.activeWeather)),
+        conceptField("时段", "habits", record.activeTimes),
+        conceptField("天气", "habits", record.activeWeather),
       ],
     },
     sections: [],

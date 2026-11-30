@@ -49,6 +49,7 @@ export function filterGroups(
     ...buildIngredientFilterGroups(data.ingredients.tagSource, ingredientTagCounts),
     {
       key: "difficulties",
+      iconGroup: "difficulties",
       label: "难度",
       options: options(data.items.map((row) => row.difficulty)),
     },
@@ -69,9 +70,15 @@ export function filterGroups(
       options: multiOptions(data.items.map((row) => row.galaxyFlavor)),
       fullWidth: true,
     },
-    { key: "cookwares", label: "炊具", options: options(data.items.map((row) => row.cookware)) },
+    {
+      key: "cookwares",
+      label: "炊具",
+      iconGroup: "cookware",
+      options: options(data.items.map((row) => row.cookware)),
+    },
     {
       key: "effects",
+      iconGroup: "effects",
       label: "效果",
       options: multiOptions(
         data.items.map((row) => {

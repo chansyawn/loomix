@@ -68,7 +68,12 @@ export function filterGroups(data: PlantsData, view: View = "items"): FilterGrou
         data.items.flatMap((row) => (row.flowerColors?.length ? row.flowerColors : [null])),
       ),
     },
-    { key: "categories", label: "分类", options: options(data.items.map((row) => row.category)) },
+    {
+      key: "categories",
+      label: "分类",
+      iconGroup: "tab:2",
+      options: options(data.items.map((row) => row.category)),
+    },
     {
       key: "qualities",
       label: "品阶",

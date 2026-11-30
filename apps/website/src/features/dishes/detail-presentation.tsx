@@ -6,7 +6,7 @@ import type { CatalogDetailPresentation } from "../omnidex/catalog-detail-presen
 import type { DishesDetail } from "./detail";
 import { DishRecipe } from "./recipe";
 import { dishRecipeAnchor } from "../omnidex/entry-location";
-import { hintField, textField } from "../detail-page/field-model";
+import { conceptField, hintField, textField } from "../detail-page/field-model";
 import { catalogTagField, type OverviewTag } from "../omnidex/overview-tags";
 import { chanceSourceLabel, dishUnlockLabel, strengthText } from "./presentation";
 
@@ -41,14 +41,14 @@ export function dishesDetailPresentation(
   return {
     image: <RecordImage image={record.image} name={record.name} eager />,
     fields: [
-      textField("难度", record.difficulty),
+      conceptField("难度", "difficulties", record.difficulty),
       ...(unlock === null ? [] : [hintField("解锁条件", unlock)]),
       ...(record.chanceSource
         ? [textField("获得方式", chanceSourceLabel(record.chanceSource))]
         : []),
       textField("口味", record.tastes?.join("、")),
       catalogTagField("星系风味", origins),
-      textField("炊具", record.cookware),
+      conceptField("炊具", "cookware", record.cookware),
     ],
     consumptionEffects: {
       title: "食用效果",

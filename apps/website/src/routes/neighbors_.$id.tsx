@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadNeighborDetail } from "@/features/neighbors/detail";
+import { ConceptIcons } from "@/features/omnidex/concept-icon";
 import { NeighborDetailPage } from "@/features/neighbors/detail-page";
 import {
   NeighborDetailLoading,
@@ -17,5 +18,9 @@ export const Route = createFileRoute("/neighbors_/$id")({
 });
 function NeighborRoute() {
   const detail = Route.useLoaderData();
-  return <NeighborDetailPage key={detail.neighbor.id} {...detail} />;
+  return (
+    <ConceptIcons value={detail.conceptIcons}>
+      <NeighborDetailPage key={detail.neighbor.id} {...detail} />
+    </ConceptIcons>
+  );
 }

@@ -14,6 +14,7 @@ export function furnitureDetailData(collection: OmnidexView): FurnitureData {
   };
 }
 
-export async function loadFurniture(): Promise<FurnitureData> {
-  return furnitureDetailData(await loadOmnidexView());
+export async function loadFurniture() {
+  const view = await loadOmnidexView();
+  return { ...furnitureDetailData(view), conceptIcons: view.conceptIcons };
 }

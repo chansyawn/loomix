@@ -3,7 +3,8 @@ import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
 import type { CreatureItem, CreatureSeries } from "../omnidex-view";
 import { recordColumns, MembershipCell } from "../omnidex/table-columns";
-import { textColumn, tableLinkClassName } from "../list-page/table-columns";
+import { TextCell, textColumn, tableLinkClassName } from "../list-page/table-columns";
+import { ConceptValues } from "../omnidex/concept-icon";
 import type { ListColumn } from "../list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "../omnidex/membership";
@@ -78,12 +79,19 @@ export function creaturesTableColumns(
     textColumn("activeSeasons", "出没季节", 144, (record) =>
       "category" in record ? displayValues(record.activeSeasons) : null,
     ),
-    textColumn("activeTimes", "出没时段", 144, (record) =>
-      "category" in record ? displayValues(record.activeTimes) : null,
-    ),
-    textColumn("activeWeather", "出没天气", 144, (record) =>
-      "category" in record ? displayValues(record.activeWeather) : null,
-    ),
+    ...(["activeTimes", "activeWeather"] as const).map((id) => ({
+      id,
+      header: id === "activeTimes" ? "出没时段" : "出没天气",
+      width: 144,
+      cell: (record: CreaturesRow) => {
+        const values = "category" in record && record[id];
+        return values && values.length ? (
+          <ConceptValues group="habits" values={values} />
+        ) : (
+          <TextCell value={null} />
+        );
+      },
+    })),
     textColumn("sizeRange", "体型范围", 144, (record) =>
       "category" in record ? record.sizeRange : null,
     ),

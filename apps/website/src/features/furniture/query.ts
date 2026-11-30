@@ -21,11 +21,13 @@ export function filterGroups(data: FurnitureData): FilterGroup[] {
   return [
     {
       key: "categories",
+      iconGroup: "tab:4",
       label: "分类",
       options: categories.map((value) => ({ value, label: value })),
     },
     {
       key: "types",
+      iconGroup: "furniture",
       label: "类型",
       options: options(data.items.map((row) => row.furnitureCategory)),
     },

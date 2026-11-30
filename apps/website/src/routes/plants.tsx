@@ -1,6 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 
 import { loadPlants } from "@/features/plants/data";
+import { ConceptIcons } from "@/features/omnidex/concept-icon";
 import { PlantsPage } from "@/features/plants/plants-page";
 import { compactPlantsSearchMiddleware, plantsSearchSchema } from "@/features/plants/search";
 import { PlantsLoadError, PlantsLoading } from "@/features/plants/states";
@@ -21,13 +22,15 @@ function PlantsRoute() {
   const navigate = Route.useNavigate();
 
   return (
-    <PlantsPage
-      data={data}
-      search={search}
-      onSearchChange={(update, replace = false) =>
-        navigate({ search: update, replace, resetScroll: true })
-      }
-    />
+    <ConceptIcons value={data.conceptIcons}>
+      <PlantsPage
+        data={data}
+        search={search}
+        onSearchChange={(update, replace = false) =>
+          navigate({ search: update, replace, resetScroll: true })
+        }
+      />
+    </ConceptIcons>
   );
 }
 

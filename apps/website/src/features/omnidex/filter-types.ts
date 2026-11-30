@@ -2,6 +2,7 @@ export type FilterOption = {
   value: string;
   label: string;
   chipLabel?: string;
+  iconKey?: string;
   children?: FilterOption[];
   count?: number;
   disabled?: boolean;
@@ -17,6 +18,7 @@ export type FilterGroup<K extends string> = {
   key: K;
   label: string;
   options: FilterOption[];
+  iconGroup?: string;
   fullWidth?: boolean;
   tree?: boolean;
   selectionMode?: "cascade" | "independent";

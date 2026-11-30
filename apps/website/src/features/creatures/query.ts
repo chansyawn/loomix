@@ -21,6 +21,7 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
   return [
     {
       key: "categories",
+      iconGroup: "tab:1",
       label: "分类",
       options: withMissing(
         categories,
@@ -59,6 +60,7 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
     },
     {
       key: "times",
+      iconGroup: "habits",
       label: "出没时段",
       options: withMissing(
         times,
@@ -67,6 +69,7 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
     },
     {
       key: "weather",
+      iconGroup: "habits",
       label: "出没天气",
       options: withMissing(
         weather,

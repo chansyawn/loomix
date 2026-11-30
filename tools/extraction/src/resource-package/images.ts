@@ -14,14 +14,23 @@ import { writeJson } from "../workflow/json.ts";
 import { digest } from "../workflow/hashing.ts";
 import { within } from "../paths.ts";
 import { processImage } from "./image.ts";
+import { conceptIconIndex } from "./concept-icons.ts";
 import { IMAGE_PROCESSING_REPORT_FILE, WEBSITE_RESOURCE_DIRECTORY } from "./files.ts";
 
 export async function renderImages(
   directory: string,
-  extraction: Pick<VerifiedExtraction, "directory" | "dataset" | "imageJobs">,
+  extraction: Pick<VerifiedExtraction, "directory" | "dataset" | "imageJobs"> &
+    Partial<Pick<VerifiedExtraction, "clientIcons" | "originals">>,
 ): Promise<void> {
   const { dataset } = extraction;
-  const jobs = extraction.imageJobs;
+  const jobs = [...extraction.imageJobs];
+  const conceptIcons = extraction.clientIcons && conceptIconIndex(extraction.clientIcons);
+  const originals = new Map(extraction.originals?.map((original) => [original.object, original]));
+  for (const assetId of new Set(Object.values(conceptIcons ?? {}))) {
+    const original = originals.get(assetId);
+    if (!original) throw new Error(`Missing concept icon original ${assetId}`);
+    jobs.push({ assetId, variant: "concept-icon", original });
+  }
   const website = path.join(directory, WEBSITE_RESOURCE_DIRECTORY);
   fs.mkdirSync(path.join(website, "assets"), { recursive: true });
   const images = [];
@@ -50,7 +59,7 @@ export async function renderImages(
     images.push({ assetId: job.assetId, variant: job.variant, ...result });
     imageProcessing.push({ ...job, websiteImageFile: result });
   }
-  const imageIndex = ImageIndexSchema.parse({ images });
+  const imageIndex = ImageIndexSchema.parse({ images, conceptIcons });
   const documents = {
     "gameplay-tags": dataset.gameplayTags,
     catalog: dataset.catalog,

@@ -16,7 +16,7 @@ export async function decodeWebp(bytes: Buffer) {
 
 export async function processImage(bytes: Buffer, variant: ImageRef["variant"]) {
   if (variant === "illustration") return processNeighborImage(bytes);
-  if (variant === "card-background") {
+  if (variant === "card-background" || variant === "concept-icon") {
     const output = await sharp(bytes, { failOn: "warning" })
       .webp({ quality: 85, alphaQuality: 100, effort: 4 })
       .toBuffer();

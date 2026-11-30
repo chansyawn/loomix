@@ -15,7 +15,7 @@ import type {
   CookingRecipe,
 } from "@loomix/schema/catalog";
 import type { ImageIndex } from "@loomix/schema/assets";
-import { createImageResolver } from "@loomix/schema/assets";
+import { createImageResolver, resolveConceptIcons } from "@loomix/schema/assets";
 import { tagLabel } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { createIngredientTagSource } from "./ingredients/tag-source";
@@ -116,6 +116,7 @@ export type IngredientItem = CatalogEntrySummary & {
   cardBackground?: string | null;
 };
 export interface OmnidexView {
+  conceptIcons: Record<string, string>;
   purchaseQuotes: ReturnType<typeof indexPurchaseQuotes>;
   ingredientTagSource: IngredientTagSource;
   ingredientItemsById: Map<number, IngredientItem>;
@@ -196,6 +197,7 @@ export function toOmnidexView(
   });
   const listed = catalog.items.filter(hasCatalogItemDetail);
   const view: OmnidexView = {
+    conceptIcons: resolveConceptIcons(imageIndex, image),
     purchaseQuotes,
     ingredientTagSource: createIngredientTagSource(tagIndex, listed),
     ingredientItemsById: new Map(),

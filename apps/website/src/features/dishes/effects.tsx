@@ -1,4 +1,5 @@
 import { Badge } from "@/ui/components/badge";
+import { ConceptIcon } from "../omnidex/concept-icon";
 import type { DishItem } from "../omnidex-view";
 
 function effectMetadata(effect: NonNullable<DishItem["effects"]>[number]): string[] {
@@ -18,6 +19,7 @@ export function DishEffects({ effects }: { effects: DishItem["effects"] }) {
         return (
           <li key={`${effect.effectId}-${index}`} className="grid">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 py-1 tabular-nums">
+              <ConceptIcon name={`effects:${effect.effectId}`} />
               <span className="font-medium">{effect.name || "未命名效果"}</span>
               {metadata.map((value) => (
                 <Badge key={value} variant="outline" className="h-6">

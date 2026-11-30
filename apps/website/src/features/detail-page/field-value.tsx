@@ -6,11 +6,20 @@ import { NeighborAvatarLink } from "../neighbors/avatar-link";
 import { PurchasePrices } from "../omnidex/purchase-prices";
 import { EntryList, InlineEntryList } from "./entry-list";
 import type { DetailField } from "./field-model";
+import { ConceptValues } from "../omnidex/concept-icon";
 
 export function FieldValue({ field }: { field: DetailField }) {
   switch (field.kind) {
     case "text":
-      return <p className="py-1 whitespace-pre-line">{field.value}</p>;
+      return (
+        <p className="py-1 whitespace-pre-line">
+          {field.iconGroup && field.values ? (
+            <ConceptValues group={field.iconGroup} values={field.values} />
+          ) : (
+            field.value
+          )}
+        </p>
+      );
     case "quantity":
       return (
         <p className="py-1 tabular-nums">
