@@ -1,23 +1,38 @@
 import { Link } from "@tanstack/react-router";
-import { ListCardSkeleton, WideNameCellSkeleton } from "@/features/list-page/card-skeleton";
+import type { ReactNode } from "react";
+import { WideNameCellSkeleton } from "@/features/list-page/card-skeleton";
 import { wideGrid } from "@/features/list-page/grid-layout";
 import {
   textColumn,
   tableLinkClassName,
   type ListColumn,
 } from "@/features/list-page/table-columns";
-import { ListCard } from "@/features/list-page/list-card";
 import { RecordImage } from "@/features/omnidex/record-image";
+import { Skeleton } from "@/ui/components/skeleton";
 import type { StarseaSearch } from "./search";
 import type { StarseaIslet } from "./view";
 
 type Origin = { search: StarseaSearch; index: number };
 
+const cardClass =
+  "block min-w-0 overflow-hidden rounded-2xl bg-[#5b554c] px-1.5 pt-1.5 text-[#fff7e6] dark:bg-[#51463c]";
+const coverClass = "aspect-2/1 w-full rounded-xl";
+const captionClass = "flex h-10 min-w-0 items-center justify-center px-2 text-center";
+
 export const starseaListPresentation = {
   toolbar: { title: "星海", searchLabel: "搜索星屿名", placeholder: "搜索星屿名或拼音…" },
   choice: { label: "星海区域筛选", allLabel: "全部星海" },
-  grid: wideGrid(80),
-  card: <ListCardSkeleton imageClassName="aspect-2/1" tags />,
+  grid: wideGrid(40),
+  card: (
+    <div aria-hidden="true" className={cardClass}>
+      <div className={`${coverClass} overflow-hidden bg-muted`}>
+        <Skeleton className="size-full" />
+      </div>
+      <div className={captionClass}>
+        <Skeleton className="h-5 w-3/5" />
+      </div>
+    </div>
+  ),
 };
 
 function regionNames(islet: StarseaIslet) {
@@ -28,10 +43,12 @@ function IsletLink({
   islet,
   origin,
   className,
+  children,
 }: {
   islet: StarseaIslet;
   origin?: Origin;
   className?: string;
+  children?: ReactNode;
 }) {
   return (
     <Link
@@ -40,28 +57,31 @@ function IsletLink({
       state={origin && { starseaOrigin: origin }}
       className={className}
     >
-      {islet.name}
+      {children ?? islet.name}
     </Link>
   );
 }
 
 export function IsletCard({ islet, origin }: { islet: StarseaIslet; origin: Origin }) {
   return (
-    <ListCard
-      name={islet.name}
-      image={
-        <RecordImage
-          key={islet.image}
-          image={islet.image}
-          name={islet.name}
-          fit={islet.illustrated ? "cover" : "contain"}
-          inset={islet.illustrated ? "none" : "lg"}
-          className="aspect-2/1"
-        />
-      }
-      titleLink={<IsletLink islet={islet} origin={origin} />}
-      tags={regionNames(islet)}
-    />
+    <IsletLink
+      islet={islet}
+      origin={origin}
+      className={`${cardClass} outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+    >
+      <RecordImage
+        key={islet.image}
+        image={islet.image}
+        name=""
+        fit={islet.illustrated ? "cover" : "contain"}
+        inset={islet.illustrated ? "none" : "lg"}
+        fallback="icon"
+        className={coverClass}
+      />
+      <h2 className={`${captionClass} font-heading text-base/6 font-semibold`} title={islet.name}>
+        <span className="truncate">{islet.name}</span>
+      </h2>
+    </IsletLink>
   );
 }
 
