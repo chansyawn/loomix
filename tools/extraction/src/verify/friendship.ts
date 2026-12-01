@@ -103,10 +103,7 @@ function verifyUnlocks(dataset: Dataset, tables: Tables, { hasRow }: FriendshipE
           description: tables.text(row, 5),
           taskId: Number(tables.string(row, 8)),
         });
-        assert.equal(
-          ability.additionalRequirement?.taskId,
-          profile.gameVersion === "1.0.0" ? 2047002 : 2011004,
-        );
+        assert.equal(ability.additionalRequirement?.taskId, 2047002);
         hasRow(id, field, row, 8);
       } else assert.equal(ability.additionalRequirement, null);
     });

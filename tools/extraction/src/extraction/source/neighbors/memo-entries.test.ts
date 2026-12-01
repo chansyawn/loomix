@@ -29,7 +29,7 @@ test("章节入口须属于章节，且恰有一个匹配角色和等级的亲�
         isNot: false,
         nodeList: [
           { leaf: { isNot: false, checkInScene: {} } },
-          { leaf: { isNot: false, npcFavorAtLevelUp: { npcConfigId, targetLevel } } },
+          { leaf: { isNot: false, npcFavorLevelUnlock: { npcConfigId, targetLevel } } },
         ],
       },
     },
@@ -48,7 +48,7 @@ test("章节入口须属于章节，且恰有一个匹配角色和等级的亲�
   const entries = readMemoEntries(source);
   expect(entries).toHaveLength(15);
   expect(entries[0]?.sources[1]).toMatchObject({
-    pointer: "/gettaskconditiontree/childList/nodeList/1/leaf/npcFavorAtLevelUp",
+    pointer: "/gettaskconditiontree/childList/nodeList/1/leaf/npcFavorLevelUnlock",
   });
   for (const [npc, level] of [
     [1019, 4],

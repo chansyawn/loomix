@@ -12,8 +12,8 @@ function fixture() {
     [2, "苹果"],
     [3, "未核验食物"],
   ]);
-  const rows = [{ root: 93, rowOffset: 1 }];
-  const main = new Map([...names.keys()].map((id) => [id, { root: 318, rowOffset: id }]));
+  const rows = [{ root: 96, rowOffset: 1 }];
+  const main = new Map([...names.keys()].map((id) => [id, { root: 327, rowOffset: id }]));
   const tables = {
     rows: () => rows,
     id: (row: TableRow) => row.rowOffset,
@@ -70,7 +70,7 @@ test("admission is encyclopedia union confirmed IDs, never all named main items"
         sha256: f.admissions().sha256,
       },
     ],
-    encyclopedia: { state: "absent", file: "prepared/ed.obb", table: 93 },
+    encyclopedia: { state: "absent", file: "prepared/ed.obb", table: 96 },
   });
 });
 test("overlapping admission yields one record and preserves both sources", () => {

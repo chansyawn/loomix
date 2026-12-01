@@ -1,9 +1,4 @@
-import { profile } from "../../../profile.ts";
-
-export const vignetteTables =
-  profile.gameVersion === "1.0.0"
-    ? { gameplay: 295, architectLevels: 296, rules: 297, display: 298 }
-    : { gameplay: 288, architectLevels: 289, rules: 290, display: 291 };
+export const vignetteTables = { gameplay: 295, architectLevels: 296, rules: 297, display: 298 };
 export const vignetteHintsFile = "vignette-hints.json";
 
 export const vignetteFields = {

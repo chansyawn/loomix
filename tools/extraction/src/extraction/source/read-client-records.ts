@@ -192,7 +192,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     ),
   );
   const discovery = readVignetteDiscovery(source, index);
-  const purchases = readPurchaseOffers(context.tables, discovery, profile.dataRevision);
+  const purchases = readPurchaseOffers(context.tables);
   const neighborImages = readNeighborImages(
     context.tables,
     neighbors.database.neighbors,

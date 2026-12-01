@@ -26,12 +26,12 @@ function cookingFixture(
     [9, [profile.cookingChance.increaseText, "烹饪时获得奇迹盛宴的概率提升了"] as const],
   ]);
   const fixture = createFixture({
-    318: [[400], [401]],
-    121: [],
-    122: [recipe],
-    126: cookware,
-    125: levels.map((level) => [300, "炖菜", "0:10", level]),
-    88: Array.from({ length: 10 }, (_, index) => [
+    327: [[400], [401]],
+    124: [],
+    125: [recipe],
+    129: cookware,
+    128: levels.map((level) => [300, "炖菜", "0:10", level]),
+    91: Array.from({ length: 10 }, (_, index) => [
       index + 1,
       index + 1,
       ...Array<null>(8).fill(null),
@@ -44,19 +44,19 @@ function cookingFixture(
       index: level,
       nameZh,
       nameEn: null,
-      rowOffset: tables.rows(88)[level - 1]!.rowOffset,
+      rowOffset: tables.rows(91)[level - 1]!.rowOffset,
     };
   const context = {
     tables,
-    main: tables.byId(318),
-    recipesByProduct: new Map([[300, tables.rows(122)[0]!]]),
-    vocabulary: { difficulties: tables.byId(121), cookware: tables.rows(126) },
+    main: tables.byId(327),
+    recipesByProduct: new Map([[300, tables.rows(125)[0]!]]),
+    vocabulary: { difficulties: tables.byId(124), cookware: tables.rows(129) },
   };
   const audit = () =>
     buildCookingAudit({
       tables,
       main: context.main,
-      recipeRows: tables.rows(122),
+      recipeRows: tables.rows(125),
       scope: { groups: new Map([[300, "dishes.item"]]) },
       categoryBuild: {
         categories: [ingredient],
@@ -71,7 +71,7 @@ function cookingFixture(
 }
 
 test("跳过空槽仍保留物理槽号和单候选标签", ({ onTestFinished }) => {
-  const fixture = cookingFixture({ 21: 400, 30: "食材_竹子", 33: 1 });
+  const fixture = cookingFixture({ 24: 400, 33: "食材_竹子", 36: 1 });
   onTestFinished(fixture.cleanup);
   const [recipe] = readCookingRecipes(fixture.context, fixture.audit().records, fixture.chance());
   expect(recipe?.slots).toEqual([
@@ -94,7 +94,7 @@ test.each([
   },
 ])("厨具代码 $code 和映射表决定依据 $status", ({ code, rows, status, value }) => {
   const levels = Array.from({ length: 10 }, (_, index) => index + 1);
-  const fixture = cookingFixture(code === null ? {} : { 16: code }, levels, rows);
+  const fixture = cookingFixture(code === null ? {} : { 19: code }, levels, rows);
   onTestFinished(fixture.cleanup);
   const chance = fixture.chance();
   const recipes = readCookingRecipes(fixture.context, fixture.audit().records, chance);
@@ -117,15 +117,15 @@ test.each([
   expect(verify).toThrow(/field evidence status/);
 });
 const invalidSlots: Record<number, string | number>[] = [
-  { 20: "食材_竹子", 21: 400 },
-  { 21: 402 },
-  { 23: 1 },
-  { 20: "食材_未知" },
+  { 23: "食材_竹子", 24: 400 },
+  { 24: 402 },
+  { 26: 1 },
+  { 23: "食材_未知" },
 ];
 test.each(invalidSlots)("无法确定的正式槽位拒绝发布", (fields) => {
   const fixture = cookingFixture(fields);
   try {
-    expect(fixture.audit).toThrow(/Recipe 200 product 300 slot 1 fields 20\/21/);
+    expect(fixture.audit).toThrow(/Recipe 200 product 300 slot 1 fields 23\/24/);
   } finally {
     fixture.cleanup();
   }
@@ -165,29 +165,29 @@ test("盛宴等级逐项验收，并拒绝同时改错的产出和字段依据",
 
 test("无固定槽位记录缺失依据，配方和同号物品保留独立身份", ({ onTestFinished }) => {
   const fixture = createFixture({
-    318: [[200, { text: "同号菜肴" }, 204]],
-    122: [[200, null, 4, null, 300]],
-    121: [[4, { text: "入门" }]],
-    126: [],
+    327: [[200, { text: "同号菜肴" }, 204]],
+    125: [[200, null, 4, null, 300]],
+    124: [[4, { text: "入门" }]],
+    129: [],
   });
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
   const context = {
     tables,
-    main: tables.byId(318),
-    recipesByProduct: new Map([[300, tables.rows(122)[0]!]]),
+    main: tables.byId(327),
+    recipesByProduct: new Map([[300, tables.rows(125)[0]!]]),
     ingredientCategoryBuild: {
       categories: [],
       byTagName: new Map(),
       unlistedReferences: [],
       associations: [],
     },
-    vocabulary: { difficulties: tables.byId(121), cookware: tables.rows(126) },
+    vocabulary: { difficulties: tables.byId(124), cookware: tables.rows(129) },
   };
   const audit = buildCookingAudit({
     tables,
     main: context.main,
-    recipeRows: tables.rows(122),
+    recipeRows: tables.rows(125),
     scope: { groups: new Map([[300, "dishes.item"]]) },
     categoryBuild: context.ingredientCategoryBuild,
     tagSources: () => [],

@@ -58,7 +58,7 @@ export function verifyAppearanceUnlockCards(
         assert.equal(
           tables.string(display, field),
           tables.string(targetRow, field),
-          `Card ${card.id} foreground 325.${field}`,
+          `Card ${card.id} foreground ${profile.roots.ui}.${field}`,
         );
     const bound = bindings.find((entry) => entry.use === `item:${card.id}:front.background`);
     const sprite = objects.find((entry) => entry.key === bound?.object);

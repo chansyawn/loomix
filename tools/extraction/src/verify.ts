@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { openClientSnapshot } from "./client/snapshot.ts";
 import { profile } from "./profile.ts";
+import { profileHash } from "./workflow/identity.ts";
 import { verifyDyeingExport } from "./extraction/source/hair-dyeing/inputs.ts";
 import { verifyVignetteDiscoveryExport } from "./extraction/source/vignettes/inputs.ts";
 import { verifyBinDataExport } from "./extraction/source/decode/bin-assets.ts";
@@ -22,6 +23,8 @@ export async function verifyResourcePackage(
   { reexportClientSources = false } = {},
 ): Promise<StageManifest<"resource-package">> {
   const manifest = await readManifest(directory, "resource-package", id);
+  if (manifest.profileHash !== profileHash)
+    throw new Error("Resource package profile differs from the current profile; run refresh");
   const extractionStage = resolveStage("extraction", manifest.inputs.id);
   const extraction = await verifyExtraction(extractionStage.directory, extractionStage.id);
   const environmentStage = resolveStage("environment", extraction.manifest.inputs.id);

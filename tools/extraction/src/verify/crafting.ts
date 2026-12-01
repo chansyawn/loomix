@@ -56,9 +56,6 @@ export function verifyCraftingRelations(
   for (const row of expected) {
     const card = cards.get(tables.id(row))!;
     const { recipe } = card;
-    const quantityField = profile.fields.craftingProductQuantity;
-    if (quantityField !== null)
-      assert.equal(tables.uint(row, quantityField), 1, `Crafting product quantity ${card.id}`);
     assert.equal(recipe.productId, tables.uint(row, 1), `Crafting product ${card.id}`);
     assert.equal(card.inspoBoxId, tables.uint(row, 3), `Crafting card set ${card.id}`);
     if (card.inspoBoxId !== null) usedSets.add(card.inspoBoxId);

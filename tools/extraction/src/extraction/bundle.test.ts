@@ -71,6 +71,14 @@ test("失败构建不封存；有效结果验证后复用，不调用会失败�
         build(staging, `${id.slice(0, 12)}${"d".repeat(52)}`),
       ),
     ).rejects.toThrow("Extraction seal identity mismatch");
+    await expect(
+      sealExtraction(destination, async (staging) => {
+        const manifest = await build(staging, id);
+        writeJson(path.join(staging, "validation.json"), { passed: false, datasetId: id });
+        return { ...manifest, outputs: await inventory(staging) };
+      }),
+    ).rejects.toThrow("Sealed acceptance result");
+    expect(fs.existsSync(directory)).toBe(false);
     await sealExtraction(destination, (staging) => build(staging, id));
     const before = await inventory(directory);
     fs.mkdirSync(path.join(root, "cache"));

@@ -12,7 +12,6 @@ import type {
   TableFieldSource,
 } from "../../../evidence/domain-schema.ts";
 import type { Tables } from "../../decode/tables.ts";
-import type { DiscoveryEvidence } from "../../vignettes/inputs.ts";
 import { fieldSource, readEntrances, shopLabels, textSource } from "./channels.ts";
 import type { Entrance } from "./channels.ts";
 import { readShelfNotes, type ShelfOffer } from "./notes.ts";
@@ -49,11 +48,7 @@ function currencyEvidence(tables: Tables) {
   };
 }
 
-export function readPurchaseOffers(
-  tables: Tables,
-  discovery: Pick<DiscoveryEvidence, "tracker">,
-  dataRevision: number,
-) {
+export function readPurchaseOffers(tables: Tables) {
   const { entrances, tvPageLinks, missingTvPages, testGroups } = readEntrances(tables);
   const currencyIdentity = currencyEvidence(tables);
   const proofs: FieldEvidence[] = [];
@@ -189,12 +184,7 @@ export function readPurchaseOffers(
       source: fieldSource(row, [0, 1, 2, 6, 7, 8, 9, 10, 11, 12, 13, 17, 18, 21, 22, 23, 24]),
     };
   });
-  for (const { offer, note, sources } of readShelfNotes(
-    shelfOffers,
-    tables,
-    discovery,
-    dataRevision,
-  )) {
+  for (const { offer, note, sources } of readShelfNotes(shelfOffers, tables)) {
     offer.note = note;
     prove("catalog.purchaseOffers", offer.id, "note", sources);
   }

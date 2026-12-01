@@ -49,27 +49,27 @@ function context(rows: FakeRow[]) {
     },
     textmap: {},
   };
-  const main = new Set(rows.filter((entry) => entry.root === 318).map((entry) => entry.values[0]));
+  const main = new Set(rows.filter((entry) => entry.root === 327).map((entry) => entry.values[0]));
   return {
     tables,
     main: { has: (id: number) => main.has(id) },
     vocabulary: {
       scales: new Map(
-        rows.filter((entry) => entry.root === 132).map((entry) => [entry.values[0], entry]),
+        rows.filter((entry) => entry.root === 135).map((entry) => [entry.values[0], entry]),
       ),
     },
   } as unknown as ContentContext;
 }
 
 test("creature size multiplies table endpoints by the configured size factor", () => {
-  const scale = row(132, 43052, { 3: 100, 4: 26, 5: 46, 6: 0.2 });
+  const scale = row(135, 43052, { 3: 100, 4: 26, 5: 46, 6: 0.2 });
   const result = creatureSize(context([scale]), 43052);
 
   expect(result.value).toEqual({ min: 5.2, max: 9.2, unit: "厘" });
   expect(result.sources).toEqual([
     {
       file: "prepared/ed.obb",
-      table: 132,
+      table: 135,
       row: 43052,
       rowOffset: 430520,
       fields: [0, 3, 4, 5, 6],
@@ -78,21 +78,21 @@ test("creature size multiplies table endpoints by the configured size factor", (
 });
 
 test("creature size remains null for incomplete settings and rejects inverted ranges", () => {
-  const incomplete = creatureSize(context([row(132, 41001, { 4: 60 })]), 41001);
+  const incomplete = creatureSize(context([row(135, 41001, { 4: 60 })]), 41001);
   expect(incomplete.value).toBeNull();
 
-  const missingMultiplier = creatureSize(context([row(132, 41001, { 4: 60, 5: 120 })]), 41001);
+  const missingMultiplier = creatureSize(context([row(135, 41001, { 4: 60, 5: 120 })]), 41001);
   expect(missingMultiplier.value).toBeNull();
 
-  expect(() => creatureSize(context([row(132, 41001, { 4: 120, 5: 60 })]), 41001)).toThrow(
+  expect(() => creatureSize(context([row(135, 41001, { 4: 120, 5: 60 })]), 41001)).toThrow(
     /minimum size exceeds maximum/,
   );
 });
 
 test("tree drops join by configured group and leave unsupported quantity and chance null", () => {
-  const tree = row(708, 50193, { 1: 30161, 5: 40000 });
-  const drop = row(563, 40000, { 1: 1, 2: 30108, 5: 270 });
-  const result = treeDrops(context([tree, drop, row(318, 30161, {}), row(318, 30108, {})]), 50193);
+  const tree = row(722, 50193, { 1: 30161, 5: 40000 });
+  const drop = row(575, 40000, { 1: 1, 2: 30108, 5: 270 });
+  const result = treeDrops(context([tree, drop, row(327, 30161, {}), row(327, 30108, {})]), 50193);
 
   expect(result.value).toEqual([
     {
@@ -111,15 +111,15 @@ test("tree drops join by configured group and leave unsupported quantity and cha
 
 function weightedTree(weights: number[], mode = 2) {
   const rewards = weights.map((weight, index) => ({
-    ...row(563, 40000, { 1: mode, 2: 30100 + index, 4: 1, 5: weight, 15: index === 3 ? 1 : null }),
+    ...row(575, 40000, { 1: mode, 2: 30100 + index, 4: 1, 5: weight, 15: index === 3 ? 1 : null }),
     rowOffset: 400000 + index,
   }));
   return context([
-    row(708, 50193, { 1: 30161, 2: 3, 3: "65,30,5", 5: 40000 }),
-    row(318, 30161, {}),
-    ...weights.map((_, index) => row(318, 30100 + index, {})),
+    row(722, 50193, { 1: 30161, 2: 3, 3: "65,30,5", 5: 40000 }),
+    row(327, 30161, {}),
+    ...weights.map((_, index) => row(327, 30100 + index, {})),
     ...rewards,
-    row(327, 1, { 1: 2, 2: 2 }),
+    row(336, 1, { 1: 2, 2: 2 }),
   ]);
 }
 
@@ -135,7 +135,7 @@ test.each([
   const result = treeDrops(source, 50193);
   expect(result.value?.slice(1).map((drop) => drop.weight)).toEqual(weights);
   expect(result.value?.[0]).toMatchObject({ dropGroupId: null, weight: null });
-  expect(result.sources.filter((entry) => entry.table === 563)).toHaveLength(weights.length);
+  expect(result.sources.filter((entry) => entry.table === 575)).toHaveLength(weights.length);
   verifyTreeDrops(source.tables, 50193, result.value);
 });
 
@@ -147,12 +147,12 @@ test("未知模式和零总权重保持概率为空，非法配置停止提取",
   }
   for (const weights of [[-1], [0.5], [Number.NaN]])
     expect(() => treeDrops(weightedTree(weights), 50193)).toThrow(/Invalid tree drop weight/);
-  expect(() => treeDrops(context([row(708, 1, { 5: 99 })]), 1)).toThrow(/Missing tree drop group/);
-  expect(() => treeDrops(context([row(708, 1, { 1: 99 })]), 1)).toThrow(/Unresolved tree fruit/);
+  expect(() => treeDrops(context([row(722, 1, { 5: 99 })]), 1)).toThrow(/Missing tree drop group/);
+  expect(() => treeDrops(context([row(722, 1, { 1: 99 })]), 1)).toThrow(/Unresolved tree fruit/);
   expect(() =>
-    treeDrops(context([row(708, 1, { 5: 99 }), row(563, 99, { 1: 2, 2: 3, 5: 1 })]), 1),
+    treeDrops(context([row(722, 1, { 5: 99 }), row(575, 99, { 1: 2, 2: 3, 5: 1 })]), 1),
   ).toThrow(/Unresolved tree drop item/);
-  expect(treeDrops(context([row(708, 1, {})]), 1).value).toBeNull();
+  expect(treeDrops(context([row(722, 1, {})]), 1).value).toBeNull();
 });
 
 test("独立校验拒绝概率、权重和掉落条目篡改", () => {

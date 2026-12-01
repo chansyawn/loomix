@@ -80,7 +80,7 @@ export const recordEvidenceSchema = z.strictObject({
 });
 export const appearanceInvestigationSchema = z.strictObject({
   id: ItemIdSchema,
-  tag: z.enum(["发型", "眼睛", "眉毛", "肤色", "面饰", "面妆"]),
+  tag: z.enum(["发型", "眼睛", "眉毛", "肤色", "面妆"]),
   reason: z.enum(["no_confirmed_acquisition", "unconfirmed_shop_group"]),
   encyclopedia: encyclopediaEvidenceSchema,
   rows: TableFieldSourceSchema.array(),

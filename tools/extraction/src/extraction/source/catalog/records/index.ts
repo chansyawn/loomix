@@ -10,7 +10,7 @@ import { buildDishItem } from "./dishes.ts";
 import { buildClothingItem } from "./clothing.ts";
 export function buildRecord(context: ContentContext, record: RecordContext): RecordBuilder {
   const listed = record.row
-    ? context.tables.byte(record.row, profile.fields.content.appearanceFlag, 0) === 0
+    ? context.tables.byte(record.row, profile.fields.content.roadUnlock, 0) === 0
     : null;
   const builder = new RecordBuilder(record.group, record.id, listed);
   buildCommon(builder, context, record);

@@ -11,14 +11,14 @@ import { verifyHarvestablePlants } from "./harvestable-plants.ts";
 
 test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished }) => {
   const fixture = createFixture({
-    318: [
+    327: [
       [20, { text: "白花株" }],
       [21, { text: "红花株" }],
     ],
-    137: [],
-    144: [],
-    325: [],
-    241: [
+    140: [],
+    147: [],
+    334: [],
+    245: [
       [20, 10, 10],
       [21, 11, 11],
       [22, 99, 99],
@@ -39,7 +39,7 @@ test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished
     stock,
     { ...stock, id: 21, name: "红花株", harvestItemId: 11 },
   ];
-  const [white, red, other] = tables.rows(241);
+  const [white, red, other] = tables.rows(245);
   const proofs: FieldEvidence[] = [white, red].flatMap((row) =>
     ["kind", "harvestItemId"].map((fieldPath) => ({
       entity: { collection: "catalog.items", id: tables.id(row) },
@@ -51,7 +51,7 @@ test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished
         {
           kind: "table" as const,
           file: "source/prepared/ed.obb",
-          table: 241,
+          table: 245,
           rowOffset: row.rowOffset,
           fields: [0, 1, 2],
         },
@@ -64,7 +64,7 @@ test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished
     sources: [
       {
         file: "prepared/ed.obb" as const,
-        table: 241,
+        table: 245,
         row: 22,
         rowOffset: other.rowOffset,
         fields: [0, 1, 2],
@@ -86,25 +86,25 @@ test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished
 // 验收直接读取真实字节 fixture，不调用生产分类或事实 reader 生成 expected。
 test("数据和证据同时篡改品阶、分类、标签或收录，独立来源仍拒绝", ({ onTestFinished }) => {
   const fixture = createFixture({
-    318: [[1, { text: "物品" }, 1]],
-    144: [],
-    137: [],
-    241: [],
-    325: [],
-    716: [[1]],
-    93: [],
-    111: [],
-    113: [],
-    153: [],
-    154: [],
-    267: [],
-    269: [],
-    659: [],
-    474: [],
-    708: [],
-    563: [],
-    568: [],
-    122: [],
+    327: [[1, { text: "物品" }, 1]],
+    147: [],
+    140: [],
+    245: [],
+    334: [],
+    730: [[1]],
+    96: [],
+    114: [],
+    116: [],
+    156: [],
+    157: [],
+    271: [],
+    273: [],
+    672: [],
+    487: [],
+    722: [],
+    575: [],
+    580: [],
+    125: [],
   });
   onTestFinished(fixture.cleanup);
   const source = path.join(fixture.directory, "independent");
@@ -173,28 +173,28 @@ test("数据和证据同时篡改品阶、分类、标签或收录，独立来�
 
 test("表外外观通过独立准入，能识别指向同表无关行的证据", ({ onTestFinished }) => {
   const fixture = createFixture({
-    318: [[601, { text: "短发" }, 1, null, null, null, "发型"]],
-    144: [],
-    137: [],
-    241: [],
-    716: [[1]],
-    325: [],
-    93: [],
-    113: [
+    327: [[601, { text: "短发" }, 1, null, null, null, "发型"]],
+    147: [],
+    140: [],
+    245: [],
+    730: [[1]],
+    334: [],
+    96: [],
+    116: [
       [21, null, null, 601, 1],
       [22, null, null, null, 1],
     ],
-    153: [],
-    154: [],
-    267: [],
-    269: [],
-    659: [],
-    111: [],
-    474: [],
-    708: [],
-    563: [],
-    568: [],
-    122: [],
+    156: [],
+    157: [],
+    271: [],
+    273: [],
+    672: [],
+    114: [],
+    487: [],
+    722: [],
+    575: [],
+    580: [],
+    125: [],
   });
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
@@ -242,14 +242,14 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
   const card = {
     kind: "table" as const,
     file: "prepared/ed.obb",
-    table: 113,
-    rowOffset: tables.rows(113)[0]!.rowOffset,
+    table: 116,
+    rowOffset: tables.rows(116)[0]!.rowOffset,
     fields: [0, 3, 4],
   };
   observations.diagnostics.admissions = [
     {
       id: 601,
-      encyclopedia: { state: "absent", file: "prepared/ed.obb", table: 93 },
+      encyclopedia: { state: "absent", file: "prepared/ed.obb", table: 96 },
       admissionSources: [{ kind: "initial", rows: [card] }],
     },
   ];
@@ -265,7 +265,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
     ...kindProof,
     fieldPath: "category",
     sources: [
-      { ...card, table: 318, rowOffset: tables.rows(318)[0]!.rowOffset, fields: [6] },
+      { ...card, table: 327, rowOffset: tables.rows(327)[0]!.rowOffset, fields: [6] },
       { kind: "asset", file: "test.blk", pathId: "1" },
       { kind: "asset", file: "test.blk", pathId: "2" },
     ],
@@ -273,7 +273,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
   expect([
     ...verifyCatalogSources(dataset, observations, tables, source, [kindProof, categoryProof]),
   ]).toEqual([601]);
-  const unrelated = { ...card, rowOffset: tables.rows(113)[1]!.rowOffset };
+  const unrelated = { ...card, rowOffset: tables.rows(116)[1]!.rowOffset };
   const changedProof = { ...kindProof, sources: [unrelated] };
   expect(() =>
     verifyCatalogSources(dataset, observations, tables, source, [changedProof, categoryProof]),

@@ -62,14 +62,13 @@ interface AssetLocation {
 }
 
 interface ConfigObject extends AssetLocation {
-  source?: string;
+  source: string;
   name: string;
   pathId: string;
   sha256: string;
 }
 
 interface DyeingSourceManifest {
-  source?: string;
   groups: ConfigObject;
   blocks: ConfigObject;
   configs: (ConfigObject & { id: number; assetType: number })[];
@@ -217,10 +216,9 @@ export function readDyeingInputs(work: string, index: IndexedAsset[]) {
     readConfigAssets(work, index).map((asset) => `${asset.Source}:${asset.Name}:${asset.PathID}`),
   );
   const checkLocation = (entry: ConfigObject, location: AssetLocation | undefined) => {
-    const source = entry.source ?? manifest.source;
     assert.ok(
       location &&
-        indexed.has(`${source}:${entry.name}:${entry.pathId}`) &&
+        indexed.has(`${entry.source}:${entry.name}:${entry.pathId}`) &&
         configAssetName.test(entry.name),
       "Exact dyeing configuration locator",
     );
@@ -230,12 +228,10 @@ export function readDyeingInputs(work: string, index: IndexedAsset[]) {
     const file = `${folder}/${entry.name}.json`;
     const bytes = fs.readFileSync(path.join(work, file));
     assert.equal(digest(bytes), entry.sha256, `Frozen dyeing JSON ${entry.logicalPath}`);
-    const source = entry.source ?? manifest.source;
-    assert.ok(source, `Missing dyeing source ${entry.logicalPath}`);
     return {
       value: schema.parse(JSON.parse(bytes.toString())),
       file,
-      source,
+      source: entry.source,
       pathId: entry.pathId,
       sha256: entry.sha256,
     };
@@ -270,11 +266,7 @@ export function dyeingSourceFiles(work: string): string[] {
   const manifest = readJson<DyeingSourceManifest>(file);
   return [
     ...new Set(
-      [manifest.groups, manifest.blocks, ...manifest.configs].map((entry) => {
-        const source = entry.source ?? manifest.source;
-        assert.ok(source, `Missing dyeing source ${entry.logicalPath}`);
-        return source;
-      }),
+      [manifest.groups, manifest.blocks, ...manifest.configs].map((entry) => entry.source),
     ),
   ];
 }
@@ -298,14 +290,9 @@ export function verifyDyeingExport(
     writeDyeingInputs(work, new ObbReader(clientBytes), exported);
     const actual = readJson<DyeingSourceManifest>(path.join(work, manifestFile));
     const expected = readJson<DyeingSourceManifest>(path.join(source, manifestFile));
-    const locators = (manifest: DyeingSourceManifest) =>
-      [manifest.groups, manifest.blocks, ...manifest.configs].map((entry) => ({
-        ...entry,
-        source: entry.source ?? manifest.source,
-      }));
     assert.deepEqual(
-      locators(actual),
-      locators(expected),
+      actual,
+      expected,
       "Dyeing object locators and bytes match the client snapshot",
     );
   } finally {

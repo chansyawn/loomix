@@ -24,6 +24,10 @@ export function readInspoCards(
     new Set(recipes.map(({ id }) => id)),
   );
   const setRows = tables.byId(profile.roots.inspoBoxes);
+  const recipeFields = [
+    1,
+    ...profile.fields.craftingMaterialSlots.flatMap((field) => [field, field + 1]),
+  ];
   const sets = new Map<number, WithImageUses<InspoBox>>();
   const proofs: SourceProof[] = [];
   const source = (row: TableRow | undefined, ...fields: number[]): EvidenceSource[] =>
@@ -96,7 +100,7 @@ export function readInspoCards(
         tables.string(row, 9),
         "card-background",
         tableFields(row, 9),
-        profile.fields.craftingCardBackgroundRequired,
+        false,
       );
       const recipe = { productId, materials };
       proof("item", id, "kind", "inspoCard", tableFields(mainRow, 2));
@@ -104,18 +108,7 @@ export function readInspoCards(
       proof("item", id, "description", description, source(uiRow, 27));
       proof("item", id, "quality", quality, tableFields(uiRow, 15));
       proof("item", id, "inspoBoxId", inspoBoxId, tableFields(row, 3));
-      const materialFields = profile.fields.craftingMaterialSlots.flatMap((field) => [
-        field,
-        field + 1,
-      ]);
-      const quantityField = profile.fields.craftingProductQuantity;
-      proof(
-        "item",
-        id,
-        "recipe",
-        recipe,
-        tableFields(row, 1, ...(quantityField === null ? [] : [quantityField]), ...materialFields),
-      );
+      proof("item", id, "recipe", recipe, tableFields(row, ...recipeFields));
       return {
         id,
         kind: "inspoCard",

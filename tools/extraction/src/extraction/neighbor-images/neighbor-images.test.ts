@@ -92,20 +92,20 @@ test("区分图片配置和友邻归属，保留共用物品图标的每个槽�
     sprite("shared_b", imageFolders.item, 31),
   ];
   const fixture = createFixture({
-    547: [[88, null, "UISprite/Load/Social/Img_Common_Npc_Avatar0011"]],
-    420: [[11, "UISprite/Load/BigPic/NpcHousePic/NPC_decor_11"]],
-    325: items.map((id) => [id, null, null, null, id === 29011 ? large : small, large]),
+    559: [[88, null, "UISprite/Load/Social/Img_Common_Npc_Avatar0011"]],
+    433: [[11, "UISprite/Load/BigPic/NpcHousePic/NPC_decor_11"]],
+    334: items.map((id) => [id, null, null, null, id === 29011 ? large : small, large]),
   });
   onTestFinished(fixture.cleanup);
   const collector = imageCollector(index, packages);
   const records = readNeighborImages(fixture.input.tables, neighbors, index, collector.locate);
   expect(records[0]?.socialAvatar).toMatchObject({
     ownership: "asset-name",
-    configuration: [{ table: 547, field: 2 }],
+    configuration: [{ table: 559, field: 2 }],
   });
   expect(records[0]?.interior).toMatchObject({
     ownership: "table-relation",
-    configuration: [{ table: 420, field: 1 }],
+    configuration: [{ table: 433, field: 1 }],
   });
   expect(records[1]?.interior).toMatchObject({ ownership: "asset-name", configuration: [] });
   const [manman, huanxue, naleina] = records.map((record) => record.blueprints[0]!);
@@ -115,8 +115,9 @@ test("区分图片配置和友邻归属，保留共用物品图标的每个槽�
   expect(huanxue!.small.object).toBe(naleina!.small.object);
   expect(huanxue!.small.configuration[0]?.field).toBe(4);
   expect(huanxue!.large.configuration[0]?.field).toBe(5);
-  expect(neighborImageSlots(records)).toHaveLength(12);
-  expect(new Set(neighborImageSlots(records).map((slot) => slot.object)).size).toBe(8);
+  expect(records[2]?.interior).toBeNull();
+  expect(neighborImageSlots(records)).toHaveLength(11);
+  expect(new Set(neighborImageSlots(records).map((slot) => slot.object)).size).toBe(7);
   expect(() => assembleNeighborImages("c".repeat(64), records, [])).toThrow(
     "Missing neighbor image original",
   );
@@ -129,9 +130,9 @@ test("区分图片配置和友邻归属，保留共用物品图标的每个槽�
     ),
   ).toThrow("shared_s");
   const wrongRoom = createFixture({
-    547: [],
-    420: [[11, "UISprite/Load/BigPic/NpcHousePic/NPC_decor_1015"]],
-    325: [],
+    559: [],
+    433: [[11, "UISprite/Load/BigPic/NpcHousePic/NPC_decor_1015"]],
+    334: [],
   });
   onTestFinished(wrongRoom.cleanup);
   expect(() =>

@@ -1,5 +1,5 @@
 {
-  "target": { "gameVersion": "0.95.2", "dataRevision": 1449213 },
+  "target": { "gameVersion": "1.0.0", "dataRevision": 1729823 },
   "recipes": [
     { "seriesId": 95100, "parentItemIds": [50195, 50197], "productItemId": 56200 },
     { "seriesId": 95100, "parentItemIds": [50304, 50304], "productItemId": 56201 },

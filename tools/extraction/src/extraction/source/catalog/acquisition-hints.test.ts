@@ -10,12 +10,12 @@ interface FixtureRow extends TableRow {
 }
 
 const rows: FixtureRow[] = [
-  { root: 325, rowOffset: 1, values: { 0: 10, 2: [156, 999, 156] } },
-  { root: 325, rowOffset: 2, values: { 0: 10, 2: [] } },
-  { root: 325, rowOffset: 3, values: { 0: 20 } },
-  { root: 618, rowOffset: 4, values: { 0: 156, 1: 123, 2: "UI跳转", 3: 1, 4: 9, 5: 8 } },
-  { root: 618, rowOffset: 5, values: { 0: 100, 1: 456, 2: "", 4: 9 } },
-  { root: 618, rowOffset: 6, values: { 0: 101 } },
+  { root: 334, rowOffset: 1, values: { 0: 10, 2: [156, 999, 156] } },
+  { root: 334, rowOffset: 2, values: { 0: 10, 2: [] } },
+  { root: 334, rowOffset: 3, values: { 0: 20 } },
+  { root: 631, rowOffset: 4, values: { 0: 156, 1: 123, 2: "UI跳转", 3: 1, 4: 9, 5: 8 } },
+  { root: 631, rowOffset: 5, values: { 0: 100, 1: 456, 2: "", 4: 9 } },
+  { root: 631, rowOffset: 6, values: { 0: 101 } },
 ];
 
 function fixtureTables(): Tables {
@@ -74,8 +74,8 @@ test("调查保留原行、缺省值及未解析的引用", () => {
 test("正式显示行的去重只比较正式使用的字段", () => {
   const tables = fixtureTables();
   const signature = uiSignature(tables);
-  expect(tables.byId(325, signature).size).toBe(2);
-  const [first, second] = tables.rows(325);
+  expect(tables.byId(334, signature).size).toBe(2);
+  const [first, second] = tables.rows(334);
   const changed: FixtureRow = { ...second!, values: { 0: 10, 15: 3 } };
   expect(signature(first!)).not.toEqual(signature(changed));
 });

@@ -430,11 +430,7 @@ export function verifyImages(
       const craftingCard = observations.catalog.items.some(
         (item) => item.id === need.owner.id && item.kind === "inspoCard",
       );
-      assert.equal(
-        need.required,
-        !craftingCard || profile.fields.craftingCardBackgroundRequired,
-        `Required card background ${need.id}`,
-      );
+      assert.equal(need.required, !craftingCard, `Required card background ${need.id}`);
     }
     if (need.owner.kind === "vignette")
       assert.equal(need.required, true, `Required vignette illustration ${need.id}`);

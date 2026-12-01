@@ -12,7 +12,7 @@ import type { IndexedAsset } from "../../types.ts";
 import { configAssetName, readConfigAssets } from "../decode/config-assets.ts";
 import type { ExportedConfigAsset } from "../decode/config-assets.ts";
 
-const { configPackage, trackerName } = profile.vignettes;
+const { trackerName } = profile.vignettes;
 const directory = "prepared/vignette-discovery";
 const manifestFile = `${directory}/manifest.json`;
 const unlockType = "miHoYo.HYG.HYGProtoTool.Effect_UnlockHabitat, Assembly-CSharp";
@@ -20,7 +20,7 @@ const questTextId = /^quest_chapter_\d+_task_(\d+)_step_\d+_name$/;
 
 const locatorSchema = z.strictObject({
   name: z.string().regex(configAssetName),
-  source: z.string().min(1).optional(),
+  source: z.string().min(1),
   pathId: z.string().min(1),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
 });
@@ -82,12 +82,7 @@ export function readVignetteDiscovery(work: string, index: IndexedAsset[]): Disc
   const locators = new Set(
     readConfigAssets(work, index).map((asset) => `${asset.Source}:${asset.Name}:${asset.PathID}`),
   );
-  const load = ({
-    name,
-    source = configPackage,
-    pathId,
-    sha256,
-  }: z.infer<typeof locatorSchema>) => {
+  const load = ({ name, source, pathId, sha256 }: z.infer<typeof locatorSchema>) => {
     assert.ok(
       locators.has(`${source}:${name}:${pathId}`),
       `Exact vignette discovery locator ${name}`,
@@ -137,7 +132,7 @@ export function vignetteSourceFiles(work: string): string[] {
   const file = path.join(work, manifestFile);
   if (!fs.existsSync(file)) return [];
   const { tracker, tasks } = manifestSchema.parse(readJson(file));
-  return [...new Set([tracker, ...tasks].map((asset) => asset.source ?? configPackage))];
+  return [...new Set([tracker, ...tasks].map((asset) => asset.source))];
 }
 
 export function verifyVignetteDiscoveryExport(
@@ -147,16 +142,11 @@ export function verifyVignetteDiscoveryExport(
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-verify-vignettes-"));
   try {
     writeVignetteDiscovery(work, exported);
-    const locators = (work: string) => {
-      const { tracker, tasks } = manifestSchema.parse(readJson(path.join(work, manifestFile)));
-      return [tracker, ...tasks].map((entry) => ({
-        ...entry,
-        source: entry.source ?? configPackage,
-      }));
-    };
+    const readManifest = (work: string) =>
+      manifestSchema.parse(readJson(path.join(work, manifestFile)));
     assert.deepEqual(
-      locators(work),
-      locators(source),
+      readManifest(work),
+      readManifest(source),
       "Vignette discovery object locators and bytes match the client snapshot",
     );
   } finally {

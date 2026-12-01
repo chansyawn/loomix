@@ -23,7 +23,7 @@ function setup() {
   const config = (id: number, target: number | null) => [id, null, null, target, null, "CardBase"];
   const display = (id: number, small = "Small") => [id, null, null, null, small, "Large"];
   const fixture = createFixture({
-    113: [
+    116: [
       config(1, 20),
       config(2, 20),
       config(3, null),
@@ -34,8 +34,8 @@ function setup() {
       config(8, 20),
       config(8, 20),
     ],
-    318: [[20], [21]],
-    325: [display(1), display(2), display(20), display(7, "Other")],
+    327: [[20], [21]],
+    334: [display(1), display(2), display(20), display(7, "Other")],
   });
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
@@ -48,7 +48,7 @@ function setup() {
       ]),
     );
     const result = readAppearanceUnlockCards(
-      { tables, main: tables.byId(318) },
+      { tables, main: tables.byId(327) },
       ids.map(reference),
       new Set([20]),
       assets,
@@ -134,15 +134,15 @@ test("仅组装已有引用的卡，核验双层素材、正式目标和逐字�
       replace({ ...card, front: { background: { variant: "card-background", assetId: "wrong" } } }),
     ),
   ).toThrow(/Published card face/);
-  fields[0]!.sources = [fieldSource(tables.byId(113, undefined, new Set([1])).get(1)!, [0, 3])];
+  fields[0]!.sources = [fieldSource(tables.byId(116, undefined, new Set([1])).get(1)!, [0, 3])];
   expect(() => verify()).toThrow(/field evidence sources/);
 });
 
 test("拒绝悬空、前景配置不符、生效层重名和卡底缺失", () => {
   const { read } = setup();
   expect(() => read([5])).toThrow(/Dangling/);
-  expect(() => read([7])).toThrow(/325.4\/5/);
+  expect(() => read([7])).toThrow(/334\.4\/5/);
   expect(() => read([8])).toThrow(/duplicate/);
   expect(() => read([1], [sprite, { ...sprite, PathID: "12" }])).toThrow(/ambiguous/);
-  expect(() => read([1], [])).toThrow(/113.5/);
+  expect(() => read([1], [])).toThrow(/116\.5/);
 });

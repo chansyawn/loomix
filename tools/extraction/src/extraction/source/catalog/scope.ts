@@ -56,9 +56,9 @@ export function classify(
     const item = main.get(id);
     if (!item) throw new Error(`No main item ${id}`);
     if (
-      tables.byte(row, profile.fields.content.appearanceFlag, 0) === 1 ||
+      tables.byte(row, profile.fields.content.roadUnlock, 0) === 1 ||
       appearances.admitted.has(id) ||
-      (profile.gameVersion === "1.0.0" && unconfirmedAppearances.has(id))
+      unconfirmedAppearances.has(id)
     )
       continue;
     ids.add(id);

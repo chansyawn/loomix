@@ -16,35 +16,35 @@ function fixtureRows(): FixtureRows {
     style: number,
     display: string | null,
   ): FixtureRows[number][number] => {
-    const row: FixtureRows[number][number] = Array(28).fill(null);
+    const row: FixtureRows[number][number] = Array(29).fill(null);
     row[0] = id;
     row[1] = { text: `星屿${id}` };
     row[16] = id + 1000;
     row[17] = style;
-    row[25] = display;
+    row[26] = display;
     return row;
   };
   return {
-    318: [[20, { text: "贝壳" }]],
-    563: [[81, 2, 20, null, 1, 100]],
-    628: [
+    327: [[20, { text: "贝壳" }]],
+    575: [[81, 2, 20, null, 1, 100]],
+    641: [
       [1, { text: "昆虫" }],
       [10, { text: "NPC岛" }],
     ],
-    650: [[1, { text: "禾夏" }]],
-    651: [[1, 1, 1, { vector: [1] }]],
-    652: [
+    663: [[1, { text: "禾夏" }]],
+    664: [[1, 1, 1, { vector: [1] }]],
+    665: [
       [1, 1, null, 1, { text: "禾夏H83区" }, 1001, { vector: [1] }],
       [2, 1, null, 2, { text: "沐雪季·禾夏H84区" }, 1002, { vector: [] }],
     ],
-    653: [
+    666: [
       [11, 100, null, { vector: [2] }, { vector: [1] }],
       [12, 100, null, { vector: [2] }, { vector: [1] }],
       [13, 100, null, { vector: [3] }, { vector: [1, 2] }],
       [14, 100, null, { vector: [] }, { vector: [2] }],
     ],
-    654: [islet(1, 1, "20,20"), islet(2, 10, null), islet(3, 10, null), islet(101, 1, null)],
-    655: [[1, 1, null, "特产:81"]],
+    667: [islet(1, 1, "20,20"), islet(2, 10, null), islet(3, 10, null), islet(101, 1, null)],
+    668: [[1, 1, null, "特产:81"]],
   };
 }
 

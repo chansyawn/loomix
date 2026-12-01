@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "source": {
-    "gameVersion": "0.95.2",
-    "dataRevision": 1449213,
-    "resourceRevision": 1391927
+    "gameVersion": "1.0.0",
+    "dataRevision": 1729823,
+    "resourceRevision": 1698995
   },
   "confirmation": {
     "kind": "manual",
-    "note": "用户确认已实装及指定分类；分类为人工收录决策，并非游戏原始分类。"
+    "note": "按用户确认沿用 0.95.2 的人工收录与分类，已核对 1.0.0 客户端中的物品 ID 和名称。"
   },
   "entries": [
     {

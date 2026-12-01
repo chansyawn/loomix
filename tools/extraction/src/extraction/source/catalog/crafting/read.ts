@@ -16,20 +16,13 @@ export function readCraftingRecipes(
   const audit = [];
   const recipeRows = tables.byId(profile.roots.craftingRecipes);
   const slots = profile.fields.craftingMaterialSlots;
-  const quantityField = profile.fields.craftingProductQuantity;
+  const evidenceFields = [0, 1, 3, 9, ...slots.flatMap((field) => [field, field + 1])];
   for (const row of recipeRows.values()) {
     const id = tables.id(row);
     const productId = tables.uint(row, 1);
     const validCard = tables.uint(main.get(id), 2) === 19;
     const included = validCard && productId !== null && furnitureIds.has(productId);
-    const source = tableSource(tables, row, [
-      0,
-      1,
-      ...(quantityField === null ? [] : [quantityField]),
-      3,
-      9,
-      ...slots.flatMap((field) => [field, field + 1]),
-    ]);
+    const source = tableSource(tables, row, evidenceFields);
     audit.push({
       id,
       productId,
@@ -37,11 +30,6 @@ export function readCraftingRecipes(
       source,
     });
     if (!included || productId === null) continue;
-    const quantity = quantityField === null ? null : tables.uint(row, quantityField);
-    if (quantityField !== null && quantity !== 1)
-      throw new Error(
-        `Unsupported crafting product quantity ${id}: table ${row.root}, field ${quantityField} = ${quantity ?? "missing"}`,
-      );
     const materials = slots.flatMap((field) => {
       const itemId = tables.uint(row, field),
         quantity = tables.uint(row, field + 1);

@@ -31,7 +31,7 @@ import {
   publishManifest,
   stageManifestFile,
 } from "../workflow/manifest.ts";
-import type { Manifest, StageLocation } from "../workflow/manifest.ts";
+import type { Manifest, StageLocation, StageManifest } from "../workflow/manifest.ts";
 import type { Assembly } from "./assemble/index.ts";
 import { assemble } from "./assemble/index.ts";
 import {
@@ -121,6 +121,10 @@ export function readCandidate(directory: string) {
 
 export async function readVerifiedExtraction(directory: string, expectedId?: string) {
   const manifest = await readManifest(directory, "extraction", expectedId);
+  return { manifest, ...verifySealedContents(directory, manifest) };
+}
+
+function verifySealedContents(directory: string, manifest: StageManifest<"extraction">) {
   assert.deepEqual(
     filesWithin(directory)
       .filter((file) => file !== stageManifestFile("extraction"))
@@ -148,21 +152,20 @@ export async function readVerifiedExtraction(directory: string, expectedId?: str
   );
   assert.equal(validation.passed, true, "Sealed acceptance result");
   assert.equal(validation.datasetId, manifest.id, "Sealed acceptance dataset identity");
-  return { manifest, ...bundle };
+  return bundle;
 }
 export type VerifiedExtraction = Awaited<ReturnType<typeof readVerifiedExtraction>>;
 
 export async function sealExtraction(
   destination: StageLocation,
   build: (staging: string) => Promise<Manifest>,
-): Promise<void> {
+): Promise<StageManifest<"extraction">> {
   const { directory, id } = destination;
-  await withLock(`${directory}.lock`, async () => {
+  return withLock(`${directory}.lock`, async () => {
     assertStageDestination("extraction", destination);
     if (fs.existsSync(directory)) {
       try {
-        await readVerifiedExtraction(directory, id);
-        return;
+        return (await readVerifiedExtraction(directory, id)).manifest;
       } catch {
         fs.renameSync(directory, `${directory}.corrupt-${crypto.randomUUID()}`);
       }
@@ -174,7 +177,9 @@ export async function sealExtraction(
       if (manifest.kind !== "extraction" || manifest.id !== id)
         throw new Error("Extraction seal identity mismatch");
       await publishManifest(staging, manifest);
+      verifySealedContents(staging, manifest);
       fs.renameSync(staging, directory);
+      return manifest;
     } finally {
       fs.rmSync(staging, { recursive: true, force: true });
     }

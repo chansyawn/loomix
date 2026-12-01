@@ -15,7 +15,7 @@ import type { TableRow } from "../extraction/types.ts";
 import { verifyFieldSources } from "./evidence.ts";
 import { profile } from "../profile.ts";
 
-const appearanceTags = ["发型", "眼睛", "眉毛", "肤色", "面饰", "面妆"] as const;
+const appearanceTags = ["发型", "眼睛", "眉毛", "肤色", "面妆"] as const;
 const cite = (row: TableRow, fields: number[]): TableFieldSource => ({
   kind: "table",
   file: "prepared/ed.obb",
@@ -45,19 +45,15 @@ export function verifyAppearanceAdmissions(
     .filter((row) => tables.id(row) === 160007 && tables.uint(row, 1) === 60673);
   const admissions = new Map<number, (typeof appearanceTags)[number]>();
   const investigations: AppearanceInvestigation[] = [];
-  const closedBeta = profile.gameVersion === "0.95.2";
   for (const item of [...tables.rows(profile.roots.items)].sort(
     (left, right) => tables.id(left) - tables.id(right),
   )) {
     const id = tables.id(item);
     const encyclopediaRow = content.get(id);
     const listed = tables.byte(encyclopediaRow, 1, 0) === 0;
-    const marked = closedBeta && tables.byte(encyclopediaRow, 1, 0) === 1;
     const tags = resolveTags(item);
-    const matching = appearanceTags.filter(
-      (tag) => tags.has(tag) && (tag !== "面饰" || marked) && (tag !== "面妆" || !closedBeta),
-    );
-    if (!marked && !matching.length) continue;
+    const matching = appearanceTags.filter((tag) => tags.has(tag));
+    if (!matching.length) continue;
     assert.equal(matching.length, 1, `Independent appearance tag ${id}`);
     const tag = matching[0]!;
     const encyclopedia: RecordEvidence["encyclopedia"] = encyclopediaRow
@@ -94,12 +90,7 @@ export function verifyAppearanceAdmissions(
             rows: [cite(pool, [0, 7]), cite(reward, [0, 4, 13]), cite(card, [0, 3])],
           });
       }
-    if (
-      id === 60673 &&
-      tag === (closedBeta ? "面饰" : "面妆") &&
-      presentGift &&
-      giftContents.length
-    )
+    if (id === 60673 && tag === "面妆" && presentGift && giftContents.length)
       sources.push({
         kind: "gift",
         rows: [cite(presentGift, [0]), ...giftContents.map((row) => cite(row, [0, 1]))],
@@ -107,8 +98,7 @@ export function verifyAppearanceAdmissions(
 
     const admission = observations.admissions.find((entry) => entry.id === id);
     if (!sources.length) {
-      if (marked || !closedBeta)
-        assert.equal(admission, undefined, `Excluded appearance admitted ${id}`);
+      assert.equal(admission, undefined, `Excluded appearance admitted ${id}`);
       investigations.push({
         id,
         tag,

@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { exportAssets } from "../../../client/anime-studio/index.ts";
@@ -11,7 +12,8 @@ const configAssetType = "MiHoYoBinData";
 
 export function readConfigAssets(work: string, index: readonly IndexedAsset[]): IndexedAsset[] {
   const config = readJson<ConfigSource>(path.join(work, "prepared/active-config-source.json"));
-  const packages = new Set(config.dataBundles ?? [profile.hairDyeing.configPackage]);
+  assert.ok(config.dataBundles.length, "Missing frozen data bundle paths");
+  const packages = new Set(config.dataBundles);
   return index.filter(
     (asset) =>
       asset.Type === configAssetType &&

@@ -2,9 +2,12 @@ import { expect, test } from "vite-plus/test";
 import { verifyPurchaseOffers } from "../../../../verify/purchases.ts";
 import type { TableRow } from "../../../types.ts";
 import { Tables } from "../../decode/tables.ts";
-import type { DiscoveryEvidence } from "../../vignettes/inputs.ts";
+import { profile } from "../../../../profile.ts";
 import { fieldSource } from "./channels.ts";
 import { readPurchaseOffers } from "./read.ts";
+
+const purchaseTablesByKind = profile.purchases;
+const { items, ui } = profile.roots;
 
 type Cells = Record<number, number | string>;
 interface FixtureRow extends TableRow {
@@ -32,8 +35,6 @@ function purchaseTables() {
     23: "每日上新",
     24: "test测试活动",
     25: "用碎钱购买",
-    216535044: "帮绵朵莉准备家具——找格连购买，粉白陶瓷杯",
-    2452989747: "在络米电视购中，购买眠月睡袍，并为自己换装",
   };
   const rows: FixtureRow[] = [];
   function add(root: number, cells: Cells) {
@@ -49,26 +50,28 @@ function purchaseTables() {
     [200005, 14, 99],
     [200006, 15, 99],
   ] as const)
-    add(318, { 0: id, 1: key, 2: type });
-  add(661, { 0: 1, 1: "STORE_TYPE_NPC" });
-  add(661, { 0: 8, 1: "STORE_TYPE_NPC_FRIEND" });
-  add(665, { 0: 1, 1: 1, 6: 101, 11: "2026-01-01", 12: "2026-02-01" });
-  add(665, { 0: 2, 1: 1, 6: 101 });
-  add(665, { 0: 502, 1: 8, 6: 504 });
-  add(712, { 0: 1, 2: 21, 3: 200003 });
-  add(712, { 0: 2, 2: 22, 3: 200003 });
-  add(713, { 0: 1, 4: 23, 6: 101 });
-  add(713, { 0: 2, 4: 24, 6: 88 });
-  add(713, { 0: 3, 4: 23, 6: 89 });
-  add(713, { 0: 4, 4: 23 });
-  add(714, { 0: 1, 1: 1, 6: "1,2,4,18,20" });
-  add(714, { 0: 2, 1: 2, 6: "3" });
-  add(714, { 0: 3, 1: 1, 6: "" });
-  add(46, { 0: 1, 6: 81 });
-  add(47, { 0: 1, 1: 81 });
-  add(46, { 0: 2, 6: 82 });
-  add(47, { 0: 2, 1: 82 });
-  add(659, {
+    add(items, { 0: id, 1: key, 2: type });
+  const { stores, pages, tvStores, tvPages, tvTabs, npcLabels, npcShops, goods, tiers, gifts } =
+    purchaseTablesByKind;
+  add(stores, { 0: 1, 1: "STORE_TYPE_NPC" });
+  add(stores, { 0: 8, 1: "STORE_TYPE_NPC_FRIEND" });
+  add(pages, { 0: 1, 1: 1, 6: 101, 11: "2026-01-01", 12: "2026-02-01" });
+  add(pages, { 0: 2, 1: 1, 6: 101 });
+  add(pages, { 0: 502, 1: 8, 6: 504 });
+  add(tvStores, { 0: 1, 2: 21, 3: 200003 });
+  add(tvStores, { 0: 2, 2: 22, 3: 200003 });
+  add(tvPages, { 0: 1, 4: 23, 6: 101 });
+  add(tvPages, { 0: 2, 4: 24, 6: 88 });
+  add(tvPages, { 0: 3, 4: 23, 6: 89 });
+  add(tvPages, { 0: 4, 4: 23 });
+  add(tvTabs, { 0: 1, 1: 1, 6: "1,2,4,18,20" });
+  add(tvTabs, { 0: 2, 1: 2, 6: "3" });
+  add(tvTabs, { 0: 3, 1: 1, 6: "" });
+  add(npcLabels, { 0: 1, 6: 81 });
+  add(npcShops, { 0: 1, 1: 81 });
+  add(npcLabels, { 0: 2, 6: 82 });
+  add(npcShops, { 0: 2, 1: 82 });
+  add(goods, {
     0: 1,
     1: 101,
     2: 501,
@@ -79,29 +82,29 @@ function purchaseTables() {
     18: "1",
     24: "orphan",
   });
-  add(659, { 0: 2, 1: 101, 2: 502, 10: 300 });
-  add(663, { 0: 2, 1: "SHOP_GOODS_PRICE_TYPE_DAILY_COUNT", 2: "0:100,1:200,2:200" });
-  add(659, { 0: 3, 1: 101, 2: 501, 10: 2 });
-  add(659, { 0: 4, 1: 101, 2: 503, 11: 200014 });
-  add(659, { 0: 5, 1: 88, 2: 995, 10: 25, 11: 200003 });
-  add(659, { 0: 6, 1: 89, 2: 996, 10: 25, 11: 200003 });
-  add(659, { 0: 7, 1: 82, 2: 997 });
-  add(659, { 0: 8101, 1: 81, 2: 200007, 10: 2 });
-  add(663, { 0: 8101, 1: "SHOP_GOODS_PRICE_TYPE_DAILY_COUNT", 2: "0:0,1:2" });
+  add(goods, { 0: 2, 1: 101, 2: 502, 10: 300 });
+  add(tiers, { 0: 2, 1: "SHOP_GOODS_PRICE_TYPE_DAILY_COUNT", 2: "0:100,1:200,2:200" });
+  add(goods, { 0: 3, 1: 101, 2: 501, 10: 2 });
+  add(goods, { 0: 4, 1: 101, 2: 503, 11: 200014 });
+  add(goods, { 0: 5, 1: 88, 2: 995, 10: 25, 11: 200003 });
+  add(goods, { 0: 6, 1: 89, 2: 996, 10: 25, 11: 200003 });
+  add(goods, { 0: 7, 1: 82, 2: 997 });
+  add(goods, { 0: 8101, 1: 81, 2: 200007, 10: 2 });
+  add(tiers, { 0: 8101, 1: "SHOP_GOODS_PRICE_TYPE_DAILY_COUNT", 2: "0:0,1:2" });
   for (const [id, item, price] of [
     [50301, 1161381, 1000],
     [50302, 1161380, 1500],
     [50303, 1161382, 1000],
   ] as const)
-    add(659, { 0: id, 1: 503, 2: item, 10: price, 11: 200014 });
-  add(672, { 0: 1, 1: 2256, 4: 25, 5: 200005 });
-  add(672, { 0: 2, 1: 2255, 4: 35, 5: 200005 });
-  add(672, { 0: 9, 1: 2190, 4: 0, 5: 200005 });
-  add(672, { 0: 9, 1: 2191, 5: 200005 });
-  add(672, { 0: 9, 1: 2192, 4: 0 });
-  add(672, { 0: 9, 1: 2193 });
-  add(672, { 0: 9, 1: 2194, 4: 50, 5: 10010 });
-  add(325, { 0: 501, 13: 25, 14: 5 });
+    add(goods, { 0: id, 1: 503, 2: item, 10: price, 11: 200014 });
+  add(gifts, { 0: 1, 1: 2256, 4: 25, 5: 200005 });
+  add(gifts, { 0: 2, 1: 2255, 4: 35, 5: 200005 });
+  add(gifts, { 0: 9, 1: 2190, 4: 0, 5: 200005 });
+  add(gifts, { 0: 9, 1: 2191, 5: 200005 });
+  add(gifts, { 0: 9, 1: 2192, 4: 0 });
+  add(gifts, { 0: 9, 1: 2193 });
+  add(gifts, { 0: 9, 1: 2194, 4: 50, 5: 10010 });
+  add(ui, { 0: 501, 13: 25, 14: 5 });
   const tables = Object.assign(Object.create(Tables.prototype) as Tables, {
     rows: (root: number) => rows.filter((row) => row.root === root),
     uint: (row: FixtureRow | undefined, field: number, fallback: number | null = null) => {
@@ -122,37 +125,13 @@ function purchaseTables() {
   function cells(root: number, id: number) {
     return rows.find((row) => row.root === root && row.cells[0] === id)!.cells;
   }
-  const conditions = new Map<number, unknown>();
-  const discovery: Pick<DiscoveryEvidence, "tracker"> = {
-    tracker(key) {
-      if (conditions.has(key))
-        return {
-          condition: conditions.get(key),
-          source: {
-            kind: "assetJson",
-            file: "prepared/vignette-discovery/4f3420ed.json",
-            source: "game/quests",
-            pathId: "13",
-            pointer: `/${key}/conditionjson`,
-            sha256: "a".repeat(64),
-          },
-        };
-    },
-  };
-  return { tables, cells, add, conditions, discovery };
+  return { tables, cells, add };
 }
 
-function extract(fixture = purchaseTables(), revision = 0) {
-  const result = readPurchaseOffers(fixture.tables, fixture.discovery, revision);
+function extract(fixture = purchaseTables()) {
+  const result = readPurchaseOffers(fixture.tables);
   const verify = () =>
-    verifyPurchaseOffers(
-      result.data,
-      result.proofs,
-      fixture.tables,
-      result.diagnostics,
-      revision,
-      fixture.discovery,
-    );
+    verifyPurchaseOffers(result.data, result.proofs, fixture.tables, result.diagnostics);
   function offerProof(id: string, field: string) {
     return result.proofs.find((proof) => proof.entity.id === id && proof.fieldPath === field)!;
   }
@@ -171,7 +150,7 @@ test("同一商品按店分别报价，同店合并入口并保留同价商品�
   ]);
   expect(
     offerProof("gelian:1", "shopId").sources.filter(
-      (source) => source.kind === "table" && source.table === 665,
+      (source) => source.kind === "table" && source.table === purchaseTablesByKind.pages,
     ),
   ).toHaveLength(2);
   expect(diagnostics.rows[0]).toMatchObject({
@@ -220,17 +199,18 @@ const shelfNote = "任务/限时货架";
 test("同店按直接交付物、币种和完整价格规则比较；零价、异序和未注明的入口分别保留", () => {
   const fixture = purchaseTables();
   const { add, cells } = fixture;
-  add(665, { 0: 70, 1: 1, 6: 3114, 11: startsAt, 12: endsAt });
-  add(659, { 0: 21, 1: 3114, 2: 800, 10: 0 });
-  add(659, { 0: 22, 1: 101, 2: 800, 10: 0 });
-  add(663, { 0: 21, 1: "SHOP_GOODS_PRICE_TYPE_DAILY_COUNT", 2: "0:0,1:2" });
-  add(663, { 0: 22, 1: "SHOP_GOODS_PRICE_TYPE_DAILY_COUNT", 2: "0:0,1:2" });
-  add(659, { 0: 23, 1: 3114, 2: 801, 10: 100 });
-  add(659, { 0: 24, 1: 3114, 2: 800, 10: 100, 11: 200014 });
+  const { pages, goods, tiers } = purchaseTablesByKind;
+  add(pages, { 0: 70, 1: 1, 6: 3114, 11: startsAt, 12: endsAt });
+  add(goods, { 0: 21, 1: 3114, 2: 800, 10: 0 });
+  add(goods, { 0: 22, 1: 101, 2: 800, 10: 0 });
+  add(tiers, { 0: 21, 1: "SHOP_GOODS_PRICE_TYPE_DAILY_COUNT", 2: "0:0,1:2" });
+  add(tiers, { 0: 22, 1: "SHOP_GOODS_PRICE_TYPE_DAILY_COUNT", 2: "0:0,1:2" });
+  add(goods, { 0: 23, 1: 3114, 2: 801, 10: 100 });
+  add(goods, { 0: 24, 1: 3114, 2: 800, 10: 100, 11: 200014 });
   const sameRule = extract(fixture);
   expect(sameRule.data.purchaseOffers.every((offer) => !offer.note)).toBe(true);
   expect(sameRule.verify).not.toThrow();
-  cells(663, 22)[2] = "0:0,1:3";
+  cells(tiers, 22)[2] = "0:0,1:3";
   const mixed = extract(fixture);
   const noted = mixed.data.purchaseOffers.filter((offer) => offer.note);
   expect(noted.map(({ id, note }) => [id, note])).toEqual([["gelian:21", shelfNote]]);
@@ -239,85 +219,17 @@ test("同店按直接交付物、币种和完整价格规则比较；零价、�
   expect(mixed.verify).not.toThrow();
   const proof = mixed.offerProof("gelian:21", "note");
   const original = proof.sources;
-  proof.sources = proof.sources.filter((source) => source.kind !== "table" || source.table !== 663);
+  proof.sources = proof.sources.filter(
+    (source) => source.kind !== "table" || source.table !== tiers,
+  );
   expect(mixed.verify).toThrow("Independent field evidence sources");
   proof.sources = original;
   noted[0]!.note = "常驻货架";
   expect(mixed.verify).toThrow("Frozen shelf note gelian:21");
-  add(665, { 0: 71, 1: 1, 6: 3114 });
+  add(pages, { 0: 71, 1: 1, 6: 3114 });
   const mixedPages = extract(fixture);
   expect(mixedPages.data.purchaseOffers.every((offer) => !offer.note)).toBe(true);
   expect(mixedPages.verify).not.toThrow();
-});
-
-test("修订、商品行、追踪目标与任务文案共同证明短注，同价的任务和限时来源可以并存", () => {
-  const fixture = purchaseTables();
-  const { add, cells, conditions } = fixture;
-  add(665, { 0: 49, 1: 1, 6: 3093 });
-  add(665, { 0: 70, 1: 1, 6: 3114, 11: startsAt, 12: endsAt });
-  add(659, { 0: 305302, 1: 101, 2: 1155, 10: 100 });
-  add(659, { 0: 311401, 1: 3114, 2: 1155, 10: 150 });
-  const taskCells = {
-    0: 309306,
-    1: 3093,
-    2: 1155,
-    10: 150,
-    17: "SHOP_SALE_CONDITION_TRACKER_GOAL_DONE",
-    18: "3551,0",
-    23: "SHOP_SALE_CONDITION_TRACKER_GOAL_DONE",
-    24: "3507,0",
-  };
-  add(659, taskCells);
-  add(659, { ...taskCells, 0: 999 });
-  add(659, { ...taskCells, 0: 302, 1: 101, 2: 60515, 10: 1500, 18: "3509,0", 24: "3510,0" });
-  add(659, { 0: 515, 1: 101, 2: 60515, 10: 1800 });
-  conditions.set(3551, { thresh: 1, finishTaskCount: { taskIds: [12002052] } });
-  conditions.set(3507, { thresh: 1, finishTaskCount: { taskIds: [12002018] } });
-  conditions.set(3509, { taskStage: { taskId: 4319 } });
-  conditions.set(3510, { taskStage: { taskId: 4323 } });
-  const current = () => extract(fixture, 1449213);
-  const notes = () =>
-    current()
-      .data.purchaseOffers.filter((offer) => offer.note)
-      .map(({ id, note }) => [id, note]);
-  expect(notes()).toEqual([
-    ["gelian:309306", shelfNote],
-    ["gelian:311401", shelfNote],
-    ["luomiTv:302", shelfNote],
-  ]);
-  const result = current();
-  const proof = result.offerProof("gelian:309306", "note");
-  expect(
-    proof.sources.filter((source) => source.kind === "assetJson").map((source) => source.pointer),
-  ).toEqual(["/3551/conditionjson", "/3507/conditionjson"]);
-  proof.sources = proof.sources.filter((source) => source.kind !== "assetJson");
-  expect(result.verify).toThrow("Independent field evidence sources");
-  const taskPage = cells(665, 49);
-  Object.assign(taskPage, { 11: startsAt, 12: endsAt });
-  const overlap = current();
-  expect(overlap.data.purchaseOffers.find((offer) => offer.id === "gelian:309306")?.note).toBe(
-    shelfNote,
-  );
-  const overlapProof = overlap.offerProof("gelian:309306", "note");
-  expect(overlapProof.sources).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({ kind: "assetJson", pointer: "/3551/conditionjson" }),
-      expect.objectContaining({ kind: "table", table: 665, fields: [11, 12] }),
-    ]),
-  );
-  delete taskPage[11];
-  delete taskPage[12];
-  expect(
-    extract(fixture, 1449214)
-      .data.purchaseOffers.filter((offer) => offer.note)
-      .map((offer) => offer.id),
-  ).toEqual(["gelian:311401"]);
-  cells(659, 305302)[10] = 150;
-  expect(notes()).toEqual([["luomiTv:302", shelfNote]]);
-  cells(659, 305302)[10] = 100;
-  conditions.set(3551, { thresh: 1, finishTaskCount: { taskIds: [4319] } });
-  conditions.delete(3510);
-  expect(notes()).toEqual([["gelian:311401", shelfNote]]);
 });
 
 test("衣橱说明点名两种货币，字段依据绑定教程与各自的物品身份", () => {
@@ -413,8 +325,8 @@ test("独立验收拒绝报价与依据一起改指同名碎钱、同值无关�
   const original = proof.sources;
   offer.currencyItemId = 10010;
   proof.sources = original.map((source) =>
-    source.kind === "table" && source.table === 318
-      ? fieldSource(tables.byId(318).get(10010)!, [0, 1, 2])
+    source.kind === "table" && source.table === items
+      ? fieldSource(tables.byId(items).get(10010)!, [0, 1, 2])
       : source,
   );
   expect(verify).toThrow("Frozen purchase gelian:1");
@@ -433,7 +345,7 @@ test("独立验收拒绝报价与依据一起改指同名碎钱、同值无关�
 
 test("独立验收从冻结表检查货币类型、名称和入口诊断", () => {
   const { cells, diagnostics, verify } = extract();
-  const currency = cells(318, 200002);
+  const currency = cells(items, 200002);
   currency[2] = 34;
   expect(verify).toThrow("Frozen currency type 200002");
   currency[2] = 99;
@@ -450,14 +362,14 @@ test("独立验收从冻结表检查货币类型、名称和入口诊断", () =>
 test.each(["0:0,0:2", "1:2,0:0", "0:", "0:9007199254740992"])(
   "商品次数价 %s 解析失败时中止",
   (raw) => {
-    const { tables, cells, discovery } = purchaseTables();
-    cells(663, 2)[2] = raw;
-    expect(() => readPurchaseOffers(tables, discovery, 0)).toThrow();
+    const { tables, cells } = purchaseTables();
+    cells(purchaseTablesByKind.tiers, 2)[2] = raw;
+    expect(() => readPurchaseOffers(tables)).toThrow();
   },
 );
 
 test("相同万礼馆复合身份的冲突价格中止提取", () => {
-  const { tables, add, discovery } = purchaseTables();
-  add(672, { 0: 1, 1: 2256, 4: 50, 5: 200005 });
-  expect(() => readPurchaseOffers(tables, discovery, 0)).toThrow("Duplicate gift row");
+  const { tables, add } = purchaseTables();
+  add(purchaseTablesByKind.gifts, { 0: 1, 1: 2256, 4: 50, 5: 200005 });
+  expect(() => readPurchaseOffers(tables)).toThrow("Duplicate gift row");
 });

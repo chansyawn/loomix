@@ -9,7 +9,7 @@ import { verifyHouseUpgrades } from "./house-upgrades.ts";
 
 function houseRows() {
   const rows = fixtureRows();
-  rows[310]!.push([1, null, null], [2, null, null], [4, null, 1012]);
+  rows[319]!.push([1, null, null], [2, null, null], [4, null, 1012]);
   for (const [id, house, materials, blueprint] of [
     [302, 1010, 1018, 10014],
     [502, 1009, 1018, 10004],
@@ -17,15 +17,15 @@ function houseRows() {
     [204, 2, 1006, 10014],
     [402, 4, 1006, 10006],
   ] as const) {
-    const stage = [...rows[315]![0]!];
+    const stage = [...rows[324]![0]!];
     stage[0] = id;
     stage[1] = house;
     stage[2] = 2;
     stage[11] = materials;
-    stage[26] = blueprint;
-    rows[315]!.push(stage);
+    stage[27] = blueprint;
+    rows[324]!.push(stage);
   }
-  rows[377] = [
+  rows[390] = [
     [1018, 30031, 10, 10],
     [10014, 29000, 1, 1],
     [1018, 30104, 15, 15],
@@ -33,7 +33,7 @@ function houseRows() {
     [10006, 29001, 1, 1],
     [1006, 200002, 10, 500],
   ];
-  rows[318]!.push([30031], [30104], [29000], [29002], [29001], [200002]);
+  rows[327]!.push([30031], [30104], [29000], [29002], [29001], [200002]);
   return rows;
 }
 
@@ -88,9 +88,9 @@ test("房屋阶段保留共用建材和各自的图纸，独立验收核对来�
   expect(verify).toThrow("Independent neighbor house upgrades");
 });
 
-test.each([11, 26])("已配置的升级阶段缺少组字段 %i 时停止采集", (field) => {
+test.each([11, 27])("已配置的升级阶段缺少组字段 %i 时停止采集", (field) => {
   const rows = houseRows();
-  rows[315]!.find((row) => row[0] === 302)![field] = null;
+  rows[324]!.find((row) => row[0] === 302)![field] = null;
   const fixture = createFixture(rows);
   try {
     expect(() => extractNeighborBundle(fixture.input)).toThrow(
@@ -127,8 +127,8 @@ test.each([
   ["未知物品", 1018, [[999999, 1, 1]], /item/],
 ] as const)("拒绝%s的房屋升级配置", (_label, group, changed, message) => {
   const rows = houseRows();
-  rows[377] = [
-    ...rows[377]!.filter((row) => row[0] !== group),
+  rows[390] = [
+    ...rows[390]!.filter((row) => row[0] !== group),
     ...changed.map((row) => [group, ...row]),
   ];
   const fixture = createFixture(rows);

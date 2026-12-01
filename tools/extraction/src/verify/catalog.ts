@@ -38,16 +38,16 @@ export function verifyCatalogSources(
   fieldEvidence: readonly FieldEvidence[] = [],
 ): ReadonlySet<number> {
   const manifest = readJson<BinDataAsset[]>(path.join(source, "bindata-manifest.json"));
-  const raw = (name: string) => {
+  const asset = (name: string) => {
     const entry = manifest.find((entry) => entry.Name === name);
     assert.ok(entry, `Frozen BinData ${name}`);
-    return readJson(path.join(source, entry.file));
+    return entry;
   };
+  const raw = (entry: BinDataAsset) => readJson(path.join(source, entry.file));
   // 此处仅复用字节结构解码，标签合并、祖先遍历与目录规则独立计算。
-  const tagAsset = manifest.find((entry) => entry.Name === "633e15d6");
-  const displayAsset = manifest.find((entry) => entry.Name === "b429c67e");
-  assert.ok(tagAsset && displayAsset, "Frozen gameplay tag inputs");
-  const { tree, tagDisplay } = parseTagBinData(raw(tagAsset.Name), raw(displayAsset.Name));
+  const tagAsset = asset(profile.binData.tags);
+  const displayAsset = asset(profile.binData.tagDisplay);
+  const { tree, tagDisplay } = parseTagBinData(raw(tagAsset), raw(displayAsset));
   const tags = Object.values(tree).sort((a, b) => a.TagId - b.TagId);
   assert.deepEqual(
     dataset.gameplayTags.tags,
@@ -61,7 +61,7 @@ export function verifyCatalogSources(
   );
   const byName = new Map(tags.map((tag) => [tag.TagName, tag]));
   const seasonDisplay = dataset.catalog.items.some((item) => item.kind === "creature")
-    ? parseCreatureDisplay(raw("15896ba2"))
+    ? parseCreatureDisplay(raw(asset(profile.binData.creatureDisplay)))
     : {};
   verifyListAttributes(dataset, observations, tables, (key) => {
     const direct = tables.key(seasonDisplay[key]?.textContent?.textId ?? key);
@@ -120,11 +120,7 @@ export function verifyCatalogSources(
   const expectedBase = new Set([
     ...tables
       .rows(profile.roots.content)
-      .filter(
-        (row) =>
-          tables.byte(row, 1, 0) !== 1 &&
-          (profile.gameVersion !== "1.0.0" || !unconfirmedAppearances.has(tables.id(row))),
-      )
+      .filter((row) => tables.byte(row, 1, 0) !== 1 && !unconfirmedAppearances.has(tables.id(row)))
       .map((row) => tables.id(row)),
     ...manual.entries.map((entry) => entry.id),
     ...appearance.keys(),

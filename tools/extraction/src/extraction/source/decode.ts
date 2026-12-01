@@ -46,7 +46,7 @@ function freezeConfig(environment: string, prepared: string, gameRoot: string): 
     dataRevision: source.dataRevision,
     relativeDirectory,
     files,
-    dataBundles: source.dataBundles?.map((bundle) => `${profile.paths.gameRoot}/${bundle.path}`),
+    dataBundles: source.dataBundles.map((bundle) => `${profile.paths.gameRoot}/${bundle.path}`),
   };
   writeJson(path.join(prepared, "active-config-source.json"), config);
   return config;
@@ -74,12 +74,8 @@ export async function prepareSource({
 
   const assets = readJson<AssetMapAsset[]>(path.join(environment, "asset-index.json"));
   writeJson(path.join(prepared, "asset-index.json"), assets);
-  const textures: IndexedAsset[] = assets
-    .filter((asset) => asset.Type === "Texture2D")
-    .map((asset) => ({ ...asset, PathID: asset.PathID, Source: asset.Source }));
-  const sprites: IndexedAsset[] = assets
-    .filter((asset) => asset.Type === "Sprite")
-    .map((asset) => ({ ...asset, PathID: asset.PathID, Source: asset.Source }));
+  const textures: IndexedAsset[] = assets.filter((asset) => asset.Type === "Texture2D");
+  const sprites: IndexedAsset[] = assets.filter((asset) => asset.Type === "Sprite");
   writeJson(path.join(prepared, "textures.json"), textures);
   writeJson(path.join(prepared, "sprites.json"), sprites);
 

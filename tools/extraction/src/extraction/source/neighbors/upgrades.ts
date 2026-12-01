@@ -94,7 +94,7 @@ export function readUpgrades(
   }
   for (const entry of entries.filter((value) => value.npcId === npcId)) {
     const { targetLevel, sources } = entry;
-    if (profile.gameVersion === "1.0.0" && levels.has(targetLevel)) continue;
+    if (levels.has(targetLevel)) continue;
     const anchors = rows.filter((row) => tables.uint(row, 1) === 2);
     assert.equal(anchors.length, 1, `Expected single level 3 anchor ${npcId}:${targetLevel}`);
     const anchor = anchors[0]!;
