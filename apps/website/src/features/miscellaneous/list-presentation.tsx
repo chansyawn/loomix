@@ -1,5 +1,4 @@
-import { ListCardSkeleton } from "../list-page/card-skeleton";
-import { compactGrid } from "../list-page/grid-layout";
+import { itemDisplayPresentation } from "../omnidex/item-display-card";
 
 export const title = "杂物";
 export function listPresentation() {
@@ -10,7 +9,6 @@ export function listPresentation() {
   };
   return {
     ...entry,
-    grid: compactGrid(56),
-    card: <ListCardSkeleton />,
+    ...itemDisplayPresentation({ showSubtitle: false }),
   };
 }

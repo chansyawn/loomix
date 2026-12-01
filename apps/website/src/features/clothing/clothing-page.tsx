@@ -7,7 +7,8 @@ import { ListResults } from "../list-page/results";
 import { recordTableSorting } from "../omnidex/sort";
 import { useListLayout } from "../list-page/use-list-layout";
 import type { ClothingData } from "./data";
-import { ClothingCard } from "./clothing-card";
+import { ClothingOutfitCard } from "./clothing-card";
+import { ItemDisplayCard } from "../omnidex/item-display-card";
 import { filterGroups, queryClothing } from "./query";
 import { emptyQuery, sortOptions, updateViewQuery } from "./search";
 import type { ClothingSearch, ViewQuery } from "./search";
@@ -87,7 +88,13 @@ export function ClothingPage({
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
         virtual={search.view !== "outfits"}
-        renderCard={(row) => <ClothingCard record={row} />}
+        renderCard={(row) =>
+          "componentIds" in row ? (
+            <ClothingOutfitCard outfit={row} />
+          ) : (
+            <ItemDisplayCard item={row} subtitle={row.category} />
+          )
+        }
         empty={<ListEmpty title={title} onClear={data[search.view].length ? clear : undefined} />}
       />
     </ListPage>

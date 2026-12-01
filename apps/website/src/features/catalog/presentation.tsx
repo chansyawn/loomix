@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ListCardSkeleton } from "../list-page/card-skeleton";
-import { compactGrid } from "../list-page/grid-layout";
+import { ItemDisplayCard, itemDisplayPresentation } from "../omnidex/item-display-card";
 import { RecordListCard } from "../omnidex/record-list-card";
 import { RecordImage } from "../omnidex/record-image";
 import { recordColumns } from "../omnidex/table-columns";
@@ -11,8 +10,7 @@ import { catalogEntryLocation } from "../omnidex/entry-location";
 
 export const catalogListPresentation = {
   toolbar: { title: "全部", searchLabel: "搜索物品名称", placeholder: "搜索物品名称或拼音…" },
-  grid: compactGrid(164),
-  card: <ListCardSkeleton tags />,
+  ...itemDisplayPresentation(),
 };
 
 export function RecordNameLink({
@@ -30,6 +28,9 @@ export function RecordNameLink({
   );
 }
 export function CatalogCard({ record }: { record: CatalogEntryRow }) {
+  if ("kind" in record.record)
+    return <ItemDisplayCard item={record} subtitle={categoryNames[record.category]} />;
+
   return (
     <RecordListCard
       name={record.name}

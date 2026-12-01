@@ -1,26 +1,13 @@
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
 import type { CreatureItem, CreatureSeries } from "../omnidex-view.ts";
-import { RecordImage } from "@/features/omnidex/record-image";
+import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { RecordListCard } from "@/features/omnidex/record-list-card";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { SeriesImage } from "../omnidex/series-image";
 
 export function CreaturesCard({ item }: { item: CreatureItem }) {
-  const origin = useOmnidexOrigin();
-  return (
-    <RecordListCard
-      name={item.name}
-      quality={item.quality}
-      image={<RecordImage key={item.image} image={item.image} name={item.name} />}
-      titleLink={
-        <Link {...catalogEntryLocation(item)} state={{ omnidexOrigin: origin }}>
-          {item.name}
-        </Link>
-      }
-      tags={item.category}
-    />
-  );
+  return <ItemDisplayCard item={item} subtitle={item.category} />;
 }
 
 export function CreatureSeriesCard({

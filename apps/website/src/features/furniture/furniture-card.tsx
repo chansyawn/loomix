@@ -4,22 +4,10 @@ import { RecordImage as FurnitureImage } from "@/features/omnidex/record-image";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import type { FurnitureItem, FurnitureSet } from "../omnidex-view.ts";
 import { RecordListCard } from "@/features/omnidex/record-list-card";
+import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 
 export function FurnitureCard({ item }: { item: FurnitureItem }) {
-  const origin = useOmnidexOrigin();
-  return (
-    <RecordListCard
-      name={item.name}
-      quality={item.quality}
-      image={<FurnitureImage key={item.image} image={item.image} name={item.name} />}
-      titleLink={
-        <Link {...catalogEntryLocation(item)} state={{ omnidexOrigin: origin }}>
-          {item.name}
-        </Link>
-      }
-      tags={item.furnitureCategory}
-    />
-  );
+  return <ItemDisplayCard item={item} subtitle={item.furnitureCategory} />;
 }
 
 export function FurnitureSetCard({ set }: { set: FurnitureSet }) {

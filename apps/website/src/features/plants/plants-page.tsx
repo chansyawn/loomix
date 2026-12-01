@@ -7,7 +7,8 @@ import { ListResults } from "../list-page/results";
 import { recordTableSorting } from "../omnidex/sort";
 import { useListLayout } from "../list-page/use-list-layout";
 import type { PlantsData } from "./data";
-import { PlantsCard, PlantSeriesCard, SeedCard } from "./plants-card";
+import { PlantsCard, PlantSeriesCard } from "./plants-card";
+import { ItemDisplayCard } from "../omnidex/item-display-card";
 import { filterGroups, queryPlants } from "./query";
 import { emptyQuery, seedSortOptions, sortOptions, updateViewQuery } from "./search";
 import type { PlantsSearch, View, ViewQuery } from "./search";
@@ -98,7 +99,7 @@ export function PlantsPage({
         grid={presentation.grid}
         virtual
         renderCard={(row) => {
-          if ("growth" in row) return <SeedCard seed={row} />;
+          if ("growth" in row) return <ItemDisplayCard item={row} />;
           if ("stockCategory" in row || "category" in row) return <PlantsCard item={row} />;
           return <PlantSeriesCard series={row} />;
         }}

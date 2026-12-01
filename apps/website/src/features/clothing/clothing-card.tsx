@@ -1,29 +1,23 @@
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
-import type { ClothingRow } from "./data";
+import type { ClothingOutfit } from "../omnidex-view";
 import { Link } from "@tanstack/react-router";
 import { RecordListCard } from "@/features/omnidex/record-list-card";
 import { RecordImage } from "@/features/omnidex/record-image";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 
-export function ClothingCard({ record }: { record: ClothingRow }) {
+export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
   const origin = useOmnidexOrigin();
   return (
     <RecordListCard
-      name={record.name}
-      quality={record.quality}
-      image={<RecordImage key={record.image} image={record.image} name={record.name} />}
+      name={outfit.name}
+      quality={outfit.quality}
+      image={<RecordImage key={outfit.image} image={outfit.image} name={outfit.name} />}
       titleLink={
-        <Link {...catalogEntryLocation(record)} state={{ omnidexOrigin: origin }}>
-          {record.name}
+        <Link {...catalogEntryLocation(outfit)} state={{ omnidexOrigin: origin }}>
+          {outfit.name}
         </Link>
       }
-      tags={
-        "componentIds" in record
-          ? record.componentIds === null
-            ? null
-            : `${record.componentIds.length} 件服装`
-          : record.category
-      }
+      tags={outfit.componentIds === null ? null : `${outfit.componentIds.length} 件服装`}
     />
   );
 }

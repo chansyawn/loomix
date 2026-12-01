@@ -7,7 +7,7 @@ import { ListResults } from "../list-page/results";
 import { recordTableSorting } from "../omnidex/sort";
 import { useListLayout } from "../list-page/use-list-layout";
 import type { MiscellaneousData } from "./data";
-import { MiscellaneousCard } from "./miscellaneous-card";
+import { ItemDisplayCard } from "../omnidex/item-display-card";
 import { filterGroups, queryMiscellaneous } from "./query";
 import { emptyQuery, sortOptions } from "./search";
 import type { MiscellaneousSearch, MiscellaneousQuery } from "./search";
@@ -83,7 +83,7 @@ export function MiscellaneousPage({
         label={`${title}表格`}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
-        renderCard={(row) => <MiscellaneousCard item={row} />}
+        renderCard={(row) => <ItemDisplayCard item={row} />}
         empty={<ListEmpty title={title} onClear={data.length ? clear : undefined} />}
       />
     </ListPage>
