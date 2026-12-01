@@ -12,9 +12,7 @@
 vp run @loomix/extraction#client -- import --source /path/to/client
 ```
 
-导入会校验并冻结客户端，打印快照 ID。`init` 和 `refresh` 需要匹配当前[版本配置](src/profile.ts)的快照，有多个匹配时加 `--snapshot <完整 ID>`。客户端换版时先确认版本适配，再导入新快照。
-
-提取器对应公测预下载快照 `1.0.0`，数据修订 `1729823`、资源修订 `1698995`、清单 `6985709`。`init` 和 `refresh` 自动匹配该快照。换版时更新[版本配置](src/profile.ts)和相关读取逻辑。见[公测复核记录](docs/business-investigation.md#公测-100-复核)。
+导入会校验并冻结客户端，打印快照 ID。提取器仅支持[版本配置](src/profile.ts)指定的公测 `1.0.0` 预下载版本。`init` 和 `refresh` 自动选择匹配的快照，有多个匹配时加 `--snapshot <完整 ID>`。客户端换版时，先更新版本配置并复核提取规则，再导入新快照。
 
 ## 提取、打包与本地安装
 
@@ -25,7 +23,7 @@ vp run @loomix/extraction#verify --resource-package <resource-package-id>
 vp run @loomix/extraction#install-resources --resource-package <resource-package-id>
 ```
 
-`refresh` 依次准备提取环境、提取数据及原图、生成资源包。提取结果封存前独立验收，复用时核对文件内容和封存验收记录。`verify` 重新验收整条产物链，并从客户端复核配置导出。`install-resources` 校验资源包及其上游后，整体替换当前 worktree 的 `resources/website/`。当前版本配置已有资源包及其完整上游链时，可直接安装。
+`refresh` 生成已验收的资源包。`verify` 重新验收整条产物链，并从客户端复核配置导出。共享目录中已有匹配当前版本配置的资源包及完整上游产物时，可直接运行 `install-resources`。安装通过校验后整体替换当前 worktree 的 `resources/website/`。
 
 分阶段运行的命令和参数见 `vp run @loomix/extraction#refresh -- --help`。引用阶段产物时可传完整 ID 或准确的目录名。
 
@@ -47,13 +45,11 @@ vp run @loomix/extraction#install-resources --resource-package <resource-package
 
 **查原图**时打开提取结果目录。客户端图标在 `client-icons.json` 中按业务 ID 查 `image.object`（图鉴页签需同时匹配 `groupId` 和 `id`）。友邻头像、房屋、图纸和日记在 `neighbor-images.json` 中按 `neighborId` 查槽位的 `object`。用该值匹配同目录 `originals.json` 的 `object`，按 `file` 打开 PNG。[图标索引结构](src/extraction/client-icons/model.ts) · [友邻原图索引结构](src/extraction/neighbor-images/model.ts)
 
-网站资源将概念图标按客户端记录分组写入 `image-index.json`，菜谱保留炊具和难度 ID。升级时从客户端快照运行 `refresh`，再验证并安装其输出的资源包。
-
 旧提取结果缺少索引时，运行 `vp run @loomix/extraction#init`，再用 `vp run @loomix/extraction#extract --environment <环境ID>` 重新提取。只查原图无需打包或安装。
 
 ## 故障恢复与清理
 
 - **提取失败**时按阶段查看共享根下的日志。工具准备查 `cache/anime-studio/logs/`，提取查 `cache/failures/`，解码与原图批次查 `cache/decode/failures/` 和 `cache/originals/failures/`。修复后直接重跑，可复用通过复验的批次。下载失效时核对固定的工具版本与摘要。
-- **产物格式不兼容**时，用匹配当前工具的快照重新运行 `refresh`，验收并安装新资源包。
+- **资源包与当前版本配置不匹配，或产物格式不兼容**时，用匹配当前提取器的快照重新运行 `refresh`，验收并安装新资源包。
 - **升级前**停止当前 worktree 的安装和发布。安装会替换本地目录，切换期间资源可能短暂不可用。记下可用提交和资源包 ID，保留资源包、提取结果、提取环境及客户端快照。回滚时用兼容工具重新安装旧包，跨格式时同步恢复网站代码。线上回滚见[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)。
 - **清理共享目录**前，等使用该目录的任务结束，保留各 worktree 在用及回滚所需的完整产物链。目录哈希冲突或身份不明时先核对清单，移走占用目录再重试。
