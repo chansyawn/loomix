@@ -1,7 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { ItemDisplayCard, itemDisplayPresentation } from "../omnidex/item-display-card";
-import { RecordListCard } from "../omnidex/record-list-card";
-import { RecordImage } from "../omnidex/record-image";
 import { recordColumns } from "../omnidex/table-columns";
 import { textColumn, tableLinkClassName } from "../list-page/table-columns";
 import { useOmnidexOrigin } from "../omnidex/navigation";
@@ -28,18 +26,7 @@ export function RecordNameLink({
   );
 }
 export function CatalogCard({ record }: { record: CatalogEntryRow }) {
-  if ("kind" in record.record)
-    return <ItemDisplayCard item={record} subtitle={categoryNames[record.category]} />;
-
-  return (
-    <RecordListCard
-      name={record.name}
-      image={<RecordImage image={record.image} name={record.name} />}
-      quality={record.quality}
-      tags={categoryNames[record.category]}
-      titleLink={<RecordNameLink record={record} />}
-    />
-  );
+  return <ItemDisplayCard item={record} subtitle={categoryNames[record.category]} />;
 }
 export function catalogColumns() {
   return [
