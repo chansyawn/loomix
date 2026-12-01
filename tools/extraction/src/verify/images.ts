@@ -20,6 +20,7 @@ import type { Tables } from "../extraction/source/decode/tables.ts";
 import { dyeingSourceFiles, readDyeingInputs } from "../extraction/source/hair-dyeing/inputs.ts";
 import { resolveDyeingIcon } from "../extraction/source/hair-dyeing/icons.ts";
 import { profile } from "../profile.ts";
+import { vignetteTables } from "../extraction/source/vignettes/profile.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 
 const normalize = (value: string) =>
@@ -52,36 +53,25 @@ function configuredReferences(
     return reference ? [reference] : [];
   }
   if (owner.kind === "vignette") {
-    const row = tables.byId(291).get(owner.id);
+    const row = tables.byId(vignetteTables.display).get(owner.id);
     assert.ok(row && owner.field === "illustration", `Independent vignette image owner ${need.id}`);
     const reference = tables.string(row, 3);
     assert.ok(reference, `Missing vignette image reference ${need.id}`);
     return [reference];
   }
-  if (owner.kind === "inspoBox" || owner.field === "front.background") {
-    if (owner.kind === "item" && tables.uint(tables.byId(318).get(owner.id), 2) === 300) {
-      assert.deepEqual(need.sources, [
-        {
-          kind: "asset",
-          file: "PetitPlanet_Data/Persistent/AssetBundle/blocks/00/00000003.blk",
-          pathId: "9104971417108201751",
-        },
-      ]);
-      return ["UISprite/Load/Cooking/Bg_Cooking_Parket_Icon_Normal"];
-    }
-    const [root, field] = owner.kind === "inspoBox" ? [180, 11] : [568, 9];
-    const row = tables.rows(root).find((entry) => tables.id(entry) === owner.id);
-    assert.ok(row, `Independent crafting image owner ${need.id}`);
-    const value = tables.string(row, field);
+  if (owner.kind === "inspoBox") {
+    const row = tables.byId(profile.roots.inspoBoxes).get(owner.id);
+    assert.ok(row && owner.field === "image", `Independent card set image owner ${need.id}`);
+    const value = tables.string(row, 11);
     return value ? [value] : [];
   }
   if (owner.kind.startsWith("starsea")) {
     const [root, field] =
       owner.kind === "starseaRegion"
-        ? [652, 13]
+        ? [profile.starsea.regions, 13]
         : owner.kind === "starseaIslet"
-          ? [654, 27]
-          : [628, 2];
+          ? [profile.starsea.islets, profile.fields.starseaIslets.illustration]
+          : [profile.starsea.iconStyles, 2];
     const row = tables.rows(root).find((entry) => tables.id(entry) === owner.id);
     assert.ok(row, `Independent starsea image owner ${need.id}`);
     const value = tables.string(row, field)?.trim().replaceAll("\\", "/");
@@ -90,7 +80,7 @@ function configuredReferences(
   if (owner.kind !== "neighbor") {
     const record = observations.diagnostics.collection.items.find((entry) => entry.id === owner.id);
     if (owner.kind === "collection" && record?.kind === "series") return [];
-    const row = tables.rows(325).find((row) => tables.id(row) === owner.id);
+    const row = tables.rows(profile.roots.ui).find((row) => tables.id(row) === owner.id);
     return [5, 4].flatMap((field) => {
       const value = tables.string(row, field);
       return value ? [value] : [];
@@ -108,7 +98,7 @@ function configuredReferences(
   let value: string | null = null;
   if (field === "stars") {
     const row = tables
-      .rows(630)
+      .rows(profile.roots.neighborStars)
       .find(
         (row) =>
           `${tables.uint(row, 5)}:${tables.uint(row, 0)}:${tables.uint(row, 2)}:${tables.uint(row, 3)}` ===
@@ -118,12 +108,14 @@ function configuredReferences(
     value = tables.string(row, 15);
   } else if (field === "house") {
     const stageId = Number(owner.field.split(".")[2]);
-    const row = tables.rows(315).find((row) => tables.id(row) === stageId);
+    const row = tables
+      .rows(profile.roots.neighborHouseStages)
+      .find((row) => tables.id(row) === stageId);
     assert.ok(row, `Independent house image owner ${need.id}`);
-    value = tables.string(row, 21);
+    value = tables.string(row, profile.fields.neighborHouseImage);
   } else if (field === "stories") {
     const rows = tables
-      .rows(668)
+      .rows(profile.roots.neighborStories)
       .filter((row) => tables.uint(row, 0) === owner.id && tables.uint(row, 1) === Number(key))
       .sort((a, b) => tables.uint(a, 3, 0) - tables.uint(b, 3, 0));
     const row = rows[Number(paragraph)];
@@ -310,6 +302,13 @@ export function verifyImages(
           : [],
     ),
   );
+  const inspoCardUses = new Set<string>();
+  for (const item of observations.catalog.items) {
+    if (item.kind !== "inspoCard") continue;
+    const use = `item:${item.id}:front.background`;
+    assert.deepEqual(item.front.background, { use }, `Creation card image owner ${item.id}`);
+    inspoCardUses.add(use);
+  }
   const paymentIds = new Set(
     observations.catalog.purchaseOffers.map((offer) => offer.currencyItemId),
   );
@@ -356,13 +355,40 @@ export function verifyImages(
       observations.catalog.items.some(
         (item) => item.id === need.owner.id && item.kind === "reference",
       );
+    const inspoCard =
+      need.owner.kind === "item" &&
+      need.owner.field === "front.background" &&
+      inspoCardUses.delete(`item:${need.owner.id}:front.background`);
+    const cardBackground = inspoCard
+      ? profile.inspoCardBackground
+      : variant === "card-background" && !unlockCard
+        ? profile.cookingRecipeItems.background
+        : null;
     let references: string[];
     if (unlockCard) {
-      const row = tables.rows(113).find((entry) => tables.id(entry) === need.owner.id);
+      const row = tables
+        .rows(profile.appearance.tables.cards)
+        .find((entry) => tables.id(entry) === need.owner.id);
       const name = tables.string(row, 5);
       assert.ok(row && name, `Missing appearance unlock card background ${need.id}`);
       assert.deepEqual(need.sources, [fieldSource(row, [0, 5])]);
       references = [name];
+    } else if (cardBackground) {
+      assert.equal(need.owner.kind, "item");
+      assert.equal(
+        need.id,
+        `item:${need.owner.id}:front.background`,
+        `Card background identity ${need.id}`,
+      );
+      assert.equal(
+        tables.uint(tables.byId(profile.roots.items).get(need.owner.id), 2),
+        inspoCard ? 19 : profile.cookingRecipeItems.type,
+        `Card background owner type ${need.id}`,
+      );
+      assert.deepEqual(need.sources, [
+        { kind: "asset", file: cardBackground.source, pathId: cardBackground.pathId },
+      ]);
+      references = [cardBackground.reference];
     } else {
       references = configuredReferences(need, observations, tables, source, dyeingIcons);
     }
@@ -374,7 +400,7 @@ export function verifyImages(
         {
           kind: "table",
           file: "prepared/ed.obb",
-          table: 325,
+          table: profile.roots.ui,
           rowOffset: config.rowOffset,
           fields: [0, 5],
         },
@@ -384,7 +410,7 @@ export function verifyImages(
     const currency = currencyUses.delete(need.id);
     if (currency) {
       assert.deepEqual(need.owner, { kind: "item", id: need.owner.id, field: "image" });
-      const rows = tables.rows(325).filter((row) => tables.id(row) === need.owner.id);
+      const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === need.owner.id);
       const paths = (row: (typeof rows)[number] | undefined) => [
         ...new Set([4, 5].flatMap((field) => tables.string(row, field) || [])),
       ];
@@ -396,11 +422,11 @@ export function verifyImages(
           ? rows.map((row) => ({
               kind: "table",
               file: "prepared/ed.obb",
-              table: 325,
+              table: profile.roots.ui,
               rowOffset: row.rowOffset,
               fields: [0, 4, 5],
             }))
-          : [{ kind: "tableScan", file: "prepared/ed.obb", table: 325 }],
+          : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }],
         `Currency image provenance ${need.id}`,
       );
     }
@@ -415,7 +441,7 @@ export function verifyImages(
       references = references.filter(
         (reference) => normalize(reference.trim()) !== "uisprite/load/item/cloud",
       );
-    if (need.owner.field === "front.background")
+    if (variant === "card-background")
       assert.equal(need.required, true, `Required card background ${need.id}`);
     if (need.owner.kind === "vignette")
       assert.equal(need.required, true, `Required vignette illustration ${need.id}`);
@@ -451,6 +477,18 @@ export function verifyImages(
     const candidates = eligible.flatMap((reference, rank) => {
       if (placeholderOnly) return [];
       if (blueprint) return [{ reference, rank, object: blueprint.object }];
+      if (inspoCard) {
+        const { source, pathId } = profile.inspoCardBackground;
+        const packageSha256 = packages.get(source);
+        assert.ok(packageSha256, `Frozen creation card sprite ${need.id}`);
+        const object = identity({ packageSha256, assetType: "Sprite", pathId });
+        assert.equal(
+          objects.get(object)?.resourceName,
+          reference,
+          `Creation card sprite ${need.id}`,
+        );
+        return [{ reference, rank, object }];
+      }
       if (unlockCard) {
         const members = (
           byContainer.get(`Sprite:${normalize(profile.appearance.spriteAtlas)}`) ?? []
@@ -508,11 +546,11 @@ export function verifyImages(
         reference,
         currency || need.owner.kind.startsWith("starsea") || variant === "card-background",
       );
-      if (variant === "card-background" && need.sources[0]?.kind === "asset") {
+      if (cardBackground) {
         assert.equal(asset?.Type, "Sprite");
-        assert.equal(asset.Name, "Bg_Cooking_Parket_Icon_Normal");
-        assert.equal(asset.Source, need.sources[0].file);
-        assert.equal(asset.PathID, need.sources[0].pathId);
+        assert.equal(asset.Name, reference.split("/").at(-1));
+        assert.equal(asset.Source, cardBackground.source);
+        assert.equal(asset.PathID, cardBackground.pathId);
       }
       return asset
         ? [
@@ -546,6 +584,7 @@ export function verifyImages(
       reason: ordered.length ? null : need.reason,
     });
   }
+  assert.equal(inspoCardUses.size, 0, "Every creation card has a background lookup");
   assert.equal(currencyUses.size, 0, "Every payment reference has an image lookup");
   assert.equal(blueprints.size, 0, "Every house blueprint has its large illustration");
   assert.deepEqual(

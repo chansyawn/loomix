@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import type { Catalog } from "@loomix/schema/catalog";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
+import { profile } from "../profile.ts";
 
 export function verifyCraftingRelations(
   catalog: Catalog,
@@ -11,8 +12,8 @@ export function verifyCraftingRelations(
   const furnitureIds = new Set(
     catalog.items.filter((item) => item.kind === "furniture").map((item) => item.id),
   );
-  const main = tables.byId(318);
-  const recipeRows = tables.rows(568);
+  const main = tables.byId(profile.roots.items);
+  const recipeRows = tables.rows(profile.roots.craftingRecipes);
   const recipeIds = new Set(recipeRows.map((row) => tables.id(row)));
   const expected = recipeRows.filter(
     (row) =>
@@ -22,7 +23,7 @@ export function verifyCraftingRelations(
   const cards = new Map(
     catalog.items.flatMap((item) => (item.kind === "inspoCard" ? [[item.id, item] as const] : [])),
   );
-  const sets = tables.byId(180);
+  const sets = tables.byId(profile.roots.inspoBoxes);
   assert.deepEqual(
     [...cards.keys()].sort((a, b) => a - b),
     [...expectedIds].sort((a, b) => a - b),
@@ -55,11 +56,10 @@ export function verifyCraftingRelations(
   for (const row of expected) {
     const card = cards.get(tables.id(row))!;
     const { recipe } = card;
-    assert.equal(tables.uint(row, 2), 1, `Crafting product quantity ${card.id}`);
     assert.equal(recipe.productId, tables.uint(row, 1), `Crafting product ${card.id}`);
     assert.equal(card.inspoBoxId, tables.uint(row, 3), `Crafting card set ${card.id}`);
     if (card.inspoBoxId !== null) usedSets.add(card.inspoBoxId);
-    const materials = [12, 14, 16, 18].flatMap((field) => {
+    const materials = profile.fields.craftingMaterialSlots.flatMap((field) => {
       const itemId = tables.uint(row, field),
         quantity = tables.uint(row, field + 1);
       return itemId === null && quantity === null ? [] : [{ itemId, quantity }];

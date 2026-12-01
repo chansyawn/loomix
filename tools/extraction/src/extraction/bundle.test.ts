@@ -56,7 +56,7 @@ async function build(staging: string, id: string): Promise<Manifest> {
 test("失败构建不封存；有效结果验证后复用，不调用会失败的构建，也不依赖缓存存活", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-seal-"));
   const id = extractionId(identityInputs);
-  const directory = path.join(root, `0.95.2--${id.slice(0, 12)}`);
+  const directory = path.join(root, `1.0.0--${id.slice(0, 12)}`);
   const destination = { id, directory };
   try {
     await expect(
@@ -71,6 +71,14 @@ test("失败构建不封存；有效结果验证后复用，不调用会失败�
         build(staging, `${id.slice(0, 12)}${"d".repeat(52)}`),
       ),
     ).rejects.toThrow("Extraction seal identity mismatch");
+    await expect(
+      sealExtraction(destination, async (staging) => {
+        const manifest = await build(staging, id);
+        writeJson(path.join(staging, "validation.json"), { passed: false, datasetId: id });
+        return { ...manifest, outputs: await inventory(staging) };
+      }),
+    ).rejects.toThrow("Sealed acceptance result");
+    expect(fs.existsSync(directory)).toBe(false);
     await sealExtraction(destination, (staging) => build(staging, id));
     const before = await inventory(directory);
     fs.mkdirSync(path.join(root, "cache"));
@@ -88,7 +96,7 @@ test("失败构建不封存；有效结果验证后复用，不调用会失败�
 test("仅在封存完整性损坏时隔离旧目录；新封存必须覆盖精确文件集", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-seal-corrupt-"));
   const id = extractionId(identityInputs);
-  const directory = path.join(root, `0.95.2--${id.slice(0, 12)}`);
+  const directory = path.join(root, `1.0.0--${id.slice(0, 12)}`);
   const destination = { id, directory };
   try {
     await sealExtraction(destination, (staging) => build(staging, id));
@@ -155,7 +163,7 @@ test("读取封存时拒绝被改写的图标索引，并为缺少索引的旧�
 test("重写外部 JSON 和输出清单不能沿用原提取身份", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-seal-external-"));
   const id = extractionId(identityInputs);
-  const directory = path.join(root, `0.95.2--${id.slice(0, 12)}`);
+  const directory = path.join(root, `1.0.0--${id.slice(0, 12)}`);
   try {
     await sealExtraction({ id, directory }, (staging) => build(staging, id));
     const { manifest } = await readVerifiedExtraction(directory, id);

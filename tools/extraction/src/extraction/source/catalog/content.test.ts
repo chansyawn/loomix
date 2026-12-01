@@ -8,7 +8,7 @@ import path from "node:path";
 import { test } from "vite-plus/test";
 import { ObbReader } from "../decode/obb.ts";
 import { createIconResolver } from "../../images/resolve.ts";
-import { profile } from "../../../profile.ts";
+import { catalogSource, profile } from "../../../profile.ts";
 import { repoRoot } from "../../../paths.ts";
 import { hashTextKey, readUIntVector, Tables } from "../decode/tables.ts";
 import { validateModel, expandTags, furnitureSize, creatureSizeRange } from "./model.ts";
@@ -21,7 +21,7 @@ const fixtures: {
 } = JSON.parse(
   fs.readFileSync(new URL("../decode/fixtures/obb-samples.json", import.meta.url), "utf8"),
 );
-test("actual client bytes preserve the appearance flag and float", () => {
+test("actual client bytes preserve the road unlock flag and display scale", () => {
   for (const sample of fixtures.scalars) {
     const b = Buffer.from(sample.hex, "hex"),
       r = new ObbReader(b);
@@ -32,10 +32,9 @@ test("actual client bytes preserve the appearance flag and float", () => {
 });
 test("actual crop product vector references decode with bounds checks", () => {
   const r = new ObbReader(Buffer.from(fixtures.vector.hex, "hex"));
-  assert.deepEqual(readUIntVector(r, 0), [30219, 30220, 30221, 30222, 30223]);
   assert.deepEqual(readUIntVector(r, 0), fixtures.vector.expected);
   assert.throws(() => readUIntVector(new ObbReader(r.b.subarray(0, r.b.length - 1)), 0), /length/);
-  assert.throws(() => readUIntVector(r, 0, 4), /length/);
+  assert.throws(() => readUIntVector(r, 0, fixtures.vector.expected.length - 1), /length/);
   assert.equal(readUIntVector(r, null), null);
 });
 test("current habitat localization keys and furniture sizes", () => {
@@ -68,11 +67,7 @@ test("tag ancestry preserves class membership and detects cycles", () => {
   );
 });
 test("field whitelist and same-category member references are strict", () => {
-  const content = emptyCatalog({
-    gameVersion: "0.95.2",
-    dataRevision: 1449213,
-    resourceRevision: 1391927,
-  });
+  const content = emptyCatalog(catalogSource);
   const item = recordSchemas["furniture.item"].parse({
     id: 1101,
     name: "手工图桌",

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { profile } from "../../../profile.ts";
 import type { Tables } from "../decode/tables.ts";
 import { evidence } from "./adapters.ts";
 import type { NeighborEvidence, NeighborRecord } from "./types.ts";
@@ -6,7 +7,7 @@ import { nullableText } from "./observations.ts";
 
 export function readUnlocks(tables: Tables, id: number, records: NeighborEvidence[]) {
   return tables
-    .rows(222)
+    .rows(profile.roots.neighborUnlocks)
     .filter((row) => tables.uint(row, 1, 0) === id)
     .sort((a, b) => tables.id(a) - tables.id(b))
     .map((row, index) => {
@@ -38,7 +39,7 @@ export function readAbilities(
   records: NeighborEvidence[],
 ): Pick<NeighborRecord, "abilities"> {
   const rows = tables
-    .rows(461)
+    .rows(profile.roots.neighborAbilityRequirements)
     .filter(
       (row) => tables.id(row) === id && tables.string(row, 4)?.startsWith(`NpcStar_Ability_${id}_`),
     );
@@ -71,7 +72,11 @@ export function readAbilities(
         fieldPath,
         status: "absent",
         reasonCode: "no_additional_ability_requirement",
-        source: { kind: "tableScan", table: 461, file: "prepared/ed.obb" },
+        source: {
+          kind: "tableScan",
+          table: profile.roots.neighborAbilityRequirements,
+          file: "prepared/ed.obb",
+        },
       });
       return { ...unlock, additionalRequirement: null };
     }

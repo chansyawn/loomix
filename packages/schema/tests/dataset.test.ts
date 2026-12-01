@@ -103,6 +103,29 @@ test("菜谱物品关联有烹饪配置的菜肴，卡面可引用成品图", ()
   expect(messages(dataset)).toContain("Expected dish with cooking recipe 1");
 });
 
+test("创想卡缺少卡底时保留配方及可用成品图", () => {
+  const dataset = datasetFixture();
+  const card: ItemOf<"inspoCard"> = {
+    ...material(1),
+    kind: "inspoCard",
+    inspoBoxId: null,
+    recipe: { productId: 2, materials: [{ itemId: 3, quantity: 5 }] },
+    front: { background: null },
+  };
+  const product: ItemOf<"furniture"> = {
+    ...material(2),
+    kind: "furniture",
+    category: null,
+    furnitureCategory: null,
+    size: null,
+    image: { assetId: "product", variant: "icon" },
+  };
+  dataset.catalog.items = [card, product, material(3)];
+  const parsed = parseDataset(dataset);
+  expect(parsed.catalog.items[0]).toEqual(card);
+  expect(referencedImages(parsed)).toEqual([product.image]);
+});
+
 test("房屋建材和订单图纸须引用目录物品，且同阶段的建材唯一", () => {
   const dataset = datasetFixture();
   const owner = neighbor(11);

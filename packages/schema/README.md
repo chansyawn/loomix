@@ -8,7 +8,7 @@
 - 从属资料内嵌在所属实体中，关系只保存一个方向。消费方按需反查，例如从植物查种子时沿种子的生长阶段查找。玩法标签同样只保存直接引用，祖先由[标签树](src/gameplay-tags/index.ts)推导。
 - 按字段解释 `null`。制作配方的 `materials: null` 表示材料未知，已知时至少有一项。友邻房屋的 `upgrade: null` 表示该阶段未配置升级要求。[制作配方](src/catalog/recipes.ts) · [友邻房屋](src/neighbors/index.ts)
 
-调整购买报价时，用[报价样例](examples/catalog-purchase-offers.jsonc)核对直接交付物、货币与价格条件。判断哪些报价或物品可以正式收录，查[业务确认与调查](../../tools/extraction/docs/business-investigation.md)。
+购买报价的直接交付物、货币与价格条件见[购买报价契约](src/catalog/purchase.ts)。收录条件见[业务确认与调查](../../tools/extraction/docs/business-investigation.md#购买报价)。
 
 ## 资料集、图片与发布
 

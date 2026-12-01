@@ -31,6 +31,7 @@ export const TAG_LABEL_OVERRIDES: Readonly<Record<string, string>> = {
   含谷物父级: "含谷物类",
   含蔬菜父级: "含蔬菜类",
   含海鲜父级: "含海鲜类",
+  含原料父级: "含肉蛋奶",
   容器_水果: "水果容器",
   食材_颜色: "颜色分类",
   Diy素材: "DIY 材料",

@@ -8,6 +8,7 @@ import { readGiftPreferences } from "./preferences.ts";
 import { readNeighborOutfits } from "./outfits.ts";
 import { compareText, normalizeNeighborOutfit, normalizeNeighbors } from "./normalize.ts";
 import { parseNeighborOutfitDatabase, parseNeighborDatabase } from "./schema.ts";
+import { profile } from "../../../profile.ts";
 import type {
   GiftPreferenceLevel,
   NeighborDatabase,
@@ -29,7 +30,7 @@ export function extractNeighborBundle(input: NeighborExtractionInput): {
   const { tables, source } = input;
   const records: NeighborEvidence[] = [];
   const exclusions: NeighborExclusion[] = [];
-  const itemIds = new Set(tables.rows(318).map((row) => tables.id(row)));
+  const itemIds = new Set(tables.rows(profile.roots.items).map((row) => tables.id(row)));
   const neighbors = readRoster(tables, records, exclusions).map((neighbor) => ({
     ...neighbor,
     ...readProfile(tables, neighbor.id, records),

@@ -6,6 +6,7 @@ import type { Tables } from "../decode/tables.ts";
 import { evidence } from "./adapters.ts";
 import type { MemoEntry } from "./memo-entries.ts";
 import type { NeighborEvidence, NeighborRecord, NeighborEvidenceSource } from "./types.ts";
+import { profile } from "../../../profile.ts";
 
 type Upgrade = NeighborRecord["upgrades"][number];
 type Route = Upgrade["routes"][number];
@@ -60,7 +61,9 @@ export function readUpgrades(
   entries: MemoEntry[],
   records: NeighborEvidence[],
 ): Upgrade[] {
-  const rows = tables.rows(429).filter((row) => tables.id(row) === npcId);
+  const rows = tables
+    .rows(profile.roots.neighborUpgrades)
+    .filter((row) => tables.id(row) === npcId);
   const levels = new Map<number, Reading[]>();
   const proof = (row: TableRow, fields: number[]) =>
     evidence("neighbors", String(npcId), row, fields).source;
@@ -91,6 +94,7 @@ export function readUpgrades(
   }
   for (const entry of entries.filter((value) => value.npcId === npcId)) {
     const { targetLevel, sources } = entry;
+    if (levels.has(targetLevel)) continue;
     const anchors = rows.filter((row) => tables.uint(row, 1) === 2);
     assert.equal(anchors.length, 1, `Expected single level 3 anchor ${npcId}:${targetLevel}`);
     const anchor = anchors[0]!;

@@ -3,13 +3,14 @@ import type { CollectionDetail } from "../extraction/schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { detailInvestigationSchema } from "../extraction/source/catalog/collection/details/investigation.ts";
 import type { z } from "zod";
+import { profile } from "../profile.ts";
 
 export function verifyTreeDrops(
   tables: Tables,
   id: number,
   actual: CollectionDetail["treeDrops"],
 ): void {
-  const tree = tables.rows(708).find((row) => tables.id(row) === id);
+  const tree = tables.rows(profile.roots.treeGrowth).find((row) => tables.id(row) === id);
   if (!tree) {
     assert.equal(actual, null, `Unexpected tree drops ${id}`);
     return;
@@ -17,9 +18,11 @@ export function verifyTreeDrops(
   const expected: NonNullable<CollectionDetail["treeDrops"]> = [];
   const fruit = tables.uint(tree, 1);
   const group = tables.uint(tree, 5);
-  const rewards = tables.rows(563).filter((row) => group !== null && tables.id(row) === group);
+  const rewards = tables
+    .rows(profile.starsea.dropGroups)
+    .filter((row) => group !== null && tables.id(row) === group);
   assert.ok(group === null || rewards.length > 0, `Missing tree reward group ${id}`);
-  const mainIds = new Set(tables.rows(318).map((row) => tables.id(row)));
+  const mainIds = new Set(tables.rows(profile.roots.items).map((row) => tables.id(row)));
   if (fruit !== null) {
     assert.ok(mainIds.has(fruit), `Missing tree fruit ${id}:${fruit}`);
     expected.push({
@@ -53,13 +56,13 @@ export function verifyTreeInvestigation(
   records: z.infer<typeof detailInvestigationSchema>["records"],
 ): void {
   const actual = records.filter((record) => record.field === "detail.treeDrops");
-  const expected = tables.rows(708).map((tree) => {
+  const expected = tables.rows(profile.roots.treeGrowth).map((tree) => {
     const dropGroupId = tables.uint(tree, 5);
     const rows = tables
-      .rows(563)
+      .rows(profile.starsea.dropGroups)
       .filter((row) => dropGroupId !== null && tables.id(row) === dropGroupId);
     const weights = rows.map((row) => tables.uint(row, 5));
-    const rules = tables.rows(327);
+    const rules = tables.rows(profile.roots.treeDrops);
     const source = (row: (typeof rows)[number], fields: number[]) => ({
       file: "prepared/ed.obb",
       table: row.root,

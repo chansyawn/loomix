@@ -66,7 +66,7 @@ function verifyUnlocks(dataset: Dataset, tables: Tables, { hasRow }: FriendshipE
   const { commonUnlocks, neighbors } = dataset.neighbors;
   const unlockRows = (id: number) =>
     tables
-      .rows(222)
+      .rows(profile.roots.neighborUnlocks)
       .filter((row) => tables.uint(row, 1, 0) === id)
       .sort((first, second) => tables.id(first) - tables.id(second));
   const unlock = (row: TableRow) => ({
@@ -92,7 +92,7 @@ function verifyUnlocks(dataset: Dataset, tables: Tables, { hasRow }: FriendshipE
       const field = `abilities.${index}.additionalRequirement`;
       if (id === 1018 && ability.unlockLevel === 4) {
         const rows = tables
-          .rows(461)
+          .rows(profile.roots.neighborAbilityRequirements)
           .filter(
             (row) =>
               tables.uint(row, 0) === id && tables.string(row, 4) === "NpcStar_Ability_1018_1",
@@ -103,7 +103,7 @@ function verifyUnlocks(dataset: Dataset, tables: Tables, { hasRow }: FriendshipE
           description: tables.text(row, 5),
           taskId: Number(tables.string(row, 8)),
         });
-        assert.equal(ability.additionalRequirement?.taskId, 2011004);
+        assert.equal(ability.additionalRequirement?.taskId, 2047002);
         hasRow(id, field, row, 8);
       } else assert.equal(ability.additionalRequirement, null);
     });
@@ -112,7 +112,7 @@ function verifyUnlocks(dataset: Dataset, tables: Tables, { hasRow }: FriendshipE
 
 function verifyStories(neighbor: Neighbor, tables: Tables, { hasRow }: FriendshipEvidence) {
   const id = neighbor.id;
-  const stories = tables.rows(668).filter((row) => tables.id(row) === id);
+  const stories = tables.rows(profile.roots.neighborStories).filter((row) => tables.id(row) === id);
   const first = stories
     .filter((row) => tables.uint(row, 3) === 1)
     .sort((left, right) => tables.uint(left, 1, 0) - tables.uint(right, 1, 0));
@@ -145,7 +145,7 @@ function verifyUpgrades(
   { origins, hasRow }: FriendshipEvidence,
 ) {
   const id = neighbor.id;
-  const direct = tables.rows(429).filter((row) => tables.id(row) === id);
+  const direct = tables.rows(profile.roots.neighborUpgrades).filter((row) => tables.id(row) === id);
   assert.deepEqual(
     neighbor.upgrades.map((entry) => entry.targetLevel),
     [2, 3, 4, 5, 6, 7, 8],
@@ -229,7 +229,11 @@ export function verifyFriendship(
       neighbors.flatMap((neighbor) => neighbor.stories).length,
       neighbors.flatMap((neighbor) => neighbor.stories.flatMap((story) => story.paragraphs)).length,
     ],
-    [13, 44, 220],
+    [
+      profile.expectedNeighborDetails.abilities,
+      profile.expectedNeighbors.stories,
+      profile.expectedNeighbors.storyParagraphs,
+    ],
   );
   const prefs = profile.expectedNeighborPreferences;
   for (const level of ["love", "favor", "dislike"] as const) {

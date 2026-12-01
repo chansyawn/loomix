@@ -54,16 +54,16 @@ test("保留页签复合键、复用及空槽位，独立验收拒绝串换和�
     reference,
   ];
   const fixture = createFixture({
-    33: [tab(1, 101), tab(2, 101)],
-    70: [],
-    86: [],
-    121: [],
-    122: [],
-    126: [],
-    134: [[5, { text: "雨天出没" }, reference]],
-    265: [[1, null, { text: "起居" }, null, { text: "床" }, "单人床", reference, null]],
-    325: [],
-    337: [
+    36: [tab(1, 101), tab(2, 101)],
+    73: [],
+    89: [],
+    124: [],
+    125: [],
+    129: [],
+    137: [[5, { text: "雨天出没" }, reference]],
+    269: [[1, null, { text: "起居" }, null, { text: "床" }, "单人床", reference, null]],
+    334: [],
+    346: [
       [1, null, { text: "喜爱" }],
       [2, null, { text: "好感" }],
       [4, null, { text: "反感" }],
@@ -113,31 +113,31 @@ test("厨具按配方对应的小图取材，保留无匹配厨具的菜肴", ({
     id + 100,
     null,
     "10;11",
-    ...Array<null>(9).fill(null),
+    ...Array<null>(12).fill(null),
     code,
   ];
   const fixture = createFixture({
-    33: [],
-    70: [],
-    86: [],
-    121: [],
-    122: [recipe(1, 2), recipe(2, 1)],
-    126: [[2000021, "煮锅", 2]],
-    134: [],
-    265: [],
-    325: [[2000021, null, null, null, "UISprite/Pot_s", "UISprite/Pot_b"]],
-    337: [],
+    36: [],
+    73: [],
+    89: [],
+    124: [],
+    125: [recipe(1, 2), recipe(2, 1)],
+    129: [[2000021, "煮锅", 2]],
+    137: [],
+    269: [],
+    334: [[2000021, null, null, null, "UISprite/Pot_s", "UISprite/Pot_b"]],
+    346: [],
   });
   onTestFinished(fixture.cleanup);
   const tables = fixture.input.tables;
-  const recipes = new Map(tables.rows(122).map((row) => [tables.uint(row, 4)!, row]));
+  const recipes = new Map(tables.rows(125).map((row) => [tables.uint(row, 4)!, row]));
   const icons = readClientIcons(tables, recipes, (ref) => ({
     reference: ref,
     object: "a".repeat(64),
     method: "exact_config_path",
   }));
   expect(icons.cookware[0]?.icon).toMatchObject({
-    table: 325,
+    table: 334,
     field: 4,
     image: { reference: "UISprite/Pot_s" },
   });
@@ -149,5 +149,5 @@ test("厨具按配方对应的小图取材，保留无匹配厨具的菜肴", ({
     readClientIcons(tables, recipes, () => {
       throw new Error("missing");
     }),
-  ).toThrow(/325:2000021.*Pot_s/);
+  ).toThrow(/334:2000021.*Pot_s/);
 });

@@ -50,13 +50,15 @@ export function classify(
   const ids = new Set<number>();
   const groups = new Map<number, RecordType>();
   const categories = new Map<number, string | null>();
+  const unconfirmedAppearances = new Set(appearances.investigation.map(({ id }) => id));
   for (const row of rows) {
     const id = tables.id(row);
     const item = main.get(id);
     if (!item) throw new Error(`No main item ${id}`);
     if (
-      tables.byte(row, profile.fields.content.appearanceFlag, 0) === 1 ||
-      appearances.admitted.has(id)
+      tables.byte(row, profile.fields.content.roadUnlock, 0) === 1 ||
+      appearances.admitted.has(id) ||
+      unconfirmedAppearances.has(id)
     )
       continue;
     ids.add(id);
@@ -93,7 +95,7 @@ export function classify(
       {
         kind: "encyclopedia",
         file: "prepared/ed.obb",
-        table: 93,
+        table: profile.roots.content,
         rowOffset: encyclopedia.get(id)!.rowOffset,
       },
     ],

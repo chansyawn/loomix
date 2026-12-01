@@ -65,7 +65,7 @@ export function verifyVignettes(
     if (ecology)
       assert.ok(
         configuration && configuration.slice(1).every((part) => Number.isSafeInteger(Number(part))),
-        `Invalid ecology 288.12 (${id}): ${ecology}`,
+        `Invalid ecology ${play.root}.12 (${id}): ${ecology}`,
       );
     const creature = configuration ? Number(configuration[1]) : null;
     const neighbor = tables.uint(play, 14);
@@ -83,7 +83,7 @@ export function verifyVignettes(
           {
             kind: "table",
             file: "prepared/ed.obb",
-            table: 288,
+            table: play.root,
             rowOffset: play.rowOffset,
             fields: [column],
           },

@@ -6,14 +6,14 @@ import { verifyCookingItems } from "./cooking.ts";
 
 test("源表逐对校验菜谱产物，并区分同号异类、分享装和范围外产物", ({ onTestFinished }) => {
   const fixture = createFixture({
-    318: [
+    327: [
       [11, { text: "秘方:甲" }, 300],
       [12, { text: "菜谱:乙" }, 300],
       [13, { text: "分享装" }, 300],
       [14, { text: "菜谱:未收录" }, 300],
       [21, { text: "同号成品" }, 204],
     ],
-    122: [
+    125: [
       [11, null, null, null, 21],
       [12, null, null, null, 22],
       [14, null, null, null, 23],
@@ -26,7 +26,7 @@ test("源表逐对校验菜谱产物，并区分同号异类、分享装和范�
   const card = (id: number, productId: number): ItemOf<"cookingRecipeItem"> => ({
     ...material(id),
     kind: "cookingRecipeItem",
-    name: tables.text(tables.byId(318).get(id), 1)!,
+    name: tables.text(tables.byId(327).get(id), 1)!,
     productId,
     front: { background: { assetId: "bg", variant: "card-background" } },
   });

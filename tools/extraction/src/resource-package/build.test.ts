@@ -52,7 +52,7 @@ vi.mock("../paths.ts", async (original) => ({
 let extractionId: string;
 const environmentId = "d".repeat(64);
 const clientSnapshotId = digest([]);
-const snapshotName = `0.95.2-d1449213-r1391927-m5662883--${clientSnapshotId.slice(0, 12)}`;
+const snapshotName = `1.0.0-d1729823-r1698995-m6985709--${clientSnapshotId.slice(0, 12)}`;
 const stage = {
   stageManifestVersion: STAGE_MANIFEST_VERSION,
   status: "verified",

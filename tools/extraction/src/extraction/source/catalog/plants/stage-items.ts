@@ -1,4 +1,5 @@
 import type { ItemOf } from "@loomix/schema/catalog";
+import { profile } from "../../../../profile.ts";
 import type { TableFieldSource } from "../../../evidence/domain-schema.ts";
 import type { SourceProof, WithImageUses } from "../../../model.ts";
 import type { TableRow } from "../../../types.ts";
@@ -35,8 +36,8 @@ export function readPlantStages(
   const { tables, main, scope } = context;
   const admissions = new Map<number, Admission>();
   const exclusions: PlantExclusion[] = [];
-  const crops = tables.byId(144),
-    mature = tables.byId(137);
+  const crops = tables.byId(profile.roots.crops),
+    mature = tables.byId(profile.roots.matureCrops);
   for (const growth of growths) {
     if (growth.kind !== "crop") continue;
     const crop = crops.get(growth.id)!;
@@ -68,7 +69,7 @@ export function readPlantStages(
         sources: [tableSource(tables, row, [0, 1])],
       });
   }
-  for (const row of tables.byId(241).values()) {
+  for (const row of tables.byId(profile.roots.flowerStages).values()) {
     const id = tables.id(row);
     const targets = new Set([1, 2].flatMap((field) => tables.uint(row, field) ?? []));
     const harvestItemId = [...targets].find(
@@ -98,7 +99,7 @@ export function readPlantStages(
     }
   }
   const display = tables.byId(
-    325,
+    profile.roots.ui,
     (row) => [
       tables.uint(row, 15, 0),
       tables.uint(row, 27),
@@ -154,7 +155,9 @@ export function readPlantStages(
         { kind: "item", id, field: "image" },
         icons.matches,
         "icon",
-        ui ? [source(ui, [0, 4, 5])] : [{ kind: "tableScan", file: "prepared/ed.obb", table: 325 }],
+        ui
+          ? [source(ui, [0, 4, 5])]
+          : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }],
         "plant_image_not_configured_or_matched",
         false,
         icons.references.flatMap((icon) => icon.reference || []),

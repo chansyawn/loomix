@@ -16,6 +16,7 @@ import {
   targetReader,
 } from "./conditions.ts";
 import { vignetteHintsFile, vignetteFields, vignetteTables } from "./profile.ts";
+import { profile } from "../../../profile.ts";
 
 const { gameplay, display } = vignetteFields;
 const file = "prepared/ed.obb";
@@ -75,9 +76,9 @@ export function readVignettes(
 ) {
   const admissionRows = readVignetteAdmissionRows(tables, discovery);
   const rules = tables.byId(vignetteTables.rules);
-  const items = tables.byId(318);
-  const creatures = new Set(tables.rows(186).map((row) => tables.id(row)));
-  const neighbors = new Set(tables.rows(41).map((row) => tables.id(row)));
+  const items = tables.byId(profile.roots.items);
+  const creatures = new Set(tables.rows(profile.roots.creatures).map((row) => tables.id(row)));
+  const neighbors = new Set(tables.rows(profile.roots.neighborsNpc).map((row) => tables.id(row)));
   const tagId = (name: string) => tags.findByName(name)?.id;
   const target = targetReader(tagId);
   const templates: (Omit<Vignette, "illustration"> & { illustration: { use: string } })[] = [];

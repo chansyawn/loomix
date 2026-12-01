@@ -24,7 +24,7 @@ function cells(length: number, fields: Readonly<Record<number, Cell>>): Cell[] {
 
 function outfitRows(): FixtureRows {
   const rows = fixtureRows();
-  rows[318]!.push(
+  rows[327]!.push(
     cells(14, { 0: 60001, 1: { text: "玩家同款帽子" } }),
     cells(14, {
       0: 1160001,
@@ -36,7 +36,7 @@ function outfitRows(): FixtureRows {
     cells(14, { 0: 60002, 1: { text: "蛮蛮原生帽子" }, 13: "友邻专属" }),
   );
   for (const id of [1160001, 60002])
-    rows[325]!.push(
+    rows[334]!.push(
       cells(28, {
         0: id,
         4: `UISprite/Load/Item/${id}_s`,
@@ -44,31 +44,31 @@ function outfitRows(): FixtureRows {
         27: { text: "帽子描述" },
       }),
     );
-  rows[416]!.push([5, null, null, null, { text: "头戴物" }]);
-  rows[474]!.push(
-    cells(12, {
+  rows[429]!.push([5, null, null, null, { text: "头戴物" }]);
+  rows[487]!.push(
+    cells(8, {
       0: 1160001,
       2: 5001,
-      7: "NpcOutfits/Small/1160001",
-      8: "NpcOutfits/Medium/1160001",
-      9: "NpcOutfits/Big/1160001",
-      10: { byte: 1 },
-      11: 60001,
+      3: "NpcOutfits/Small/1160001",
+      4: "NpcOutfits/Medium/1160001",
+      5: "NpcOutfits/Big/1160001",
+      6: { byte: 1 },
+      7: 60001,
     }),
-    cells(12, { 0: 60002, 1: 11, 2: 5001, 7: "NpcOutfits/Small/60002", 11: 60003 }),
-    cells(12, { 0: 1160002, 2: 5001, 7: "NpcOutfits/Small/1160002" }),
-    cells(12, { 0: 60004, 1: 1014, 2: 5001, 7: "NpcOutfits/Small/60004" }),
-    cells(12, { 0: 60005, 2: 5001, 7: "NpcOutfits/Small/60005" }),
+    cells(8, { 0: 60002, 1: 11, 2: 5001, 3: "NpcOutfits/Small/60002", 7: 60003 }),
+    cells(8, { 0: 1160002, 2: 5001, 3: "NpcOutfits/Small/1160002" }),
+    cells(8, { 0: 60004, 1: 1014, 2: 5001, 3: "NpcOutfits/Small/60004" }),
+    cells(8, { 0: 60005, 2: 5001, 3: "NpcOutfits/Small/60005" }),
   );
   return rows;
 }
 
 test("玩家同款区分无编号、编号找不到物品和对应物品已确认", ({ onTestFinished }) => {
   const rows = outfitRows();
-  rows[474]!.push(cells(12, { 0: 60006, 1: 11, 2: 5001, 7: "NpcOutfits/Small/60006" }));
-  rows[318] = [...rows[318]!.map((row) => row.slice(0, 2)), [60006, { text: "无同款帽子" }]];
-  rows[325]!.push(cells(28, { 0: 60006, 5: "UISprite/60006" }));
-  rows[716] = [[0]];
+  rows[487]!.push(cells(8, { 0: 60006, 1: 11, 2: 5001, 3: "NpcOutfits/Small/60006" }));
+  rows[327] = [...rows[327]!.map((row) => row.slice(0, 2)), [60006, { text: "无同款帽子" }]];
+  rows[334]!.push(cells(28, { 0: 60006, 5: "UISprite/60006" }));
+  rows[730] = [[0]];
   const fixture = createFixture(rows);
   onTestFinished(fixture.cleanup);
   const { tables, tagIndex } = fixture.input;
@@ -76,7 +76,7 @@ test("玩家同款区分无编号、编号找不到物品和对应物品已确�
   const result = readOutfits(
     {
       tables,
-      main: tables.byId(318),
+      main: tables.byId(327),
       gameplayTags: { tags: [], index: tagIndex, sources: () => [] },
     },
     clothing.map(({ value }) => value),
@@ -145,7 +145,7 @@ test("提取已确认的友邻服饰、玩家同款关系与配置表依据", (c
         proofs.flatMap((entry) => (entry.source.kind === "table" ? [entry.source.table] : [])),
       ),
     ].sort((a, b) => a - b),
-    [318, 325, 416, 474],
+    [327, 334, 429, 487],
   );
   assert.ok(
     neighborImagePaths(database).every(
@@ -159,7 +159,7 @@ test("提取已确认的友邻服饰、玩家同款关系与配置表依据", (c
 test("outfit serialization is stable across row order and equivalent duplicate displays", (context) => {
   const rows = outfitRows();
   const first = createFixture(rows);
-  rows[325]!.push([...rows[325]![0]!]);
+  rows[334]!.push([...rows[334]![0]!]);
   for (const records of Object.values(rows)) records.reverse();
   const second = createFixture(rows);
   context.onTestFinished(first.cleanup);
@@ -174,49 +174,49 @@ const invalidSources: { name: string; change: (rows: FixtureRows) => void; error
   {
     name: "duplicate outfit ID",
     change: (rows) => {
-      rows[474]!.push([...rows[474]![0]!]);
+      rows[487]!.push([...rows[487]![0]!]);
     },
     error: /Duplicate neighbor outfit/,
   },
   {
     name: "missing item",
     change: (rows) => {
-      rows[318] = rows[318]!.filter((row) => row[0] !== 1160001);
+      rows[327] = rows[327]!.filter((row) => row[0] !== 1160001);
     },
     error: /Missing neighbor outfit item/,
   },
   {
     name: "missing display",
     change: (rows) => {
-      rows[325] = rows[325]!.filter((row) => row[0] !== 1160001);
+      rows[334] = rows[334]!.filter((row) => row[0] !== 1160001);
     },
     error: /Missing neighbor outfit item/,
   },
   {
     name: "conflicting item reference",
     change: (rows) => {
-      rows[318]!.push(cells(14, { 0: 1160001, 1: { text: "不同名称" } }));
+      rows[327]!.push(cells(14, { 0: 1160001, 1: { text: "不同名称" } }));
     },
     error: /Conflicting/,
   },
   {
     name: "unknown slot",
     change: (rows) => {
-      rows[474]![0]![2] = 9001;
+      rows[487]![0]![2] = 9001;
     },
     error: /Unknown neighbor outfit slot/,
   },
   {
     name: "missing size models",
     change: (rows) => {
-      rows[474]![0]!.splice(7, 3, null, null, null);
+      rows[487]![0]!.splice(3, 3, null, null, null);
     },
     error: /Missing neighbor outfit models/,
   },
   {
     name: "changed flag width",
     change: (rows) => {
-      rows[474]![0]![10] = 1;
+      rows[487]![0]![6] = 1;
     },
     error: /byte width/,
   },

@@ -1,5 +1,5 @@
 import type { InspoBox, ItemOf, Quality } from "@loomix/schema/catalog";
-import type { TableRow } from "../../../types.ts";
+import type { IndexedAsset, TableRow } from "../../../types.ts";
 import type { SourceProof, WithImageUses } from "../../../model.ts";
 import type { EvidenceSource } from "../../../evidence/domain-schema.ts";
 import type { imageCollector } from "../../images.ts";
@@ -9,16 +9,26 @@ import { uiSignature } from "../context.ts";
 import { localizedSources } from "../collection/evidence.ts";
 import { plainText } from "../model.ts";
 import type { readCraftingRecipes } from "./read.ts";
+import { profile } from "../../../../profile.ts";
 
 export function readInspoCards(
   context: ContentContext,
   recipes: ReturnType<typeof readCraftingRecipes>["recipes"],
+  assets: readonly IndexedAsset[],
   images: ReturnType<typeof imageCollector>,
   tagIds: (id: number) => number[],
 ) {
   const { tables, main } = context;
-  const ui = tables.byId(325, uiSignature(tables), new Set(recipes.map(({ id }) => id)));
-  const setRows = tables.byId(180);
+  const ui = tables.byId(
+    profile.roots.ui,
+    uiSignature(tables),
+    new Set(recipes.map(({ id }) => id)),
+  );
+  const setRows = tables.byId(profile.roots.inspoBoxes);
+  const recipeFields = [
+    1,
+    ...profile.fields.craftingMaterialSlots.flatMap((field) => [field, field + 1]),
+  ];
   const sets = new Map<number, WithImageUses<InspoBox>>();
   const proofs: SourceProof[] = [];
   const source = (row: TableRow | undefined, ...fields: number[]): EvidenceSource[] =>
@@ -75,6 +85,14 @@ export function readInspoCards(
     sets.set(inspoBoxId, { id: inspoBoxId, name, acquisitionHint, image: { use } });
   }
 
+  const cardBackground = profile.inspoCardBackground;
+  const sprite = assets.find(
+    (asset) =>
+      asset.Type === "Sprite" &&
+      asset.Source === cardBackground.source &&
+      asset.PathID === cardBackground.pathId &&
+      asset.Name === cardBackground.reference,
+  );
   const cards = recipes.map(
     ({ id, inspoBoxId, row, productId, materials }): WithImageUses<ItemOf<"inspoCard">> => {
       const mainRow = main.get(id)!;
@@ -86,11 +104,23 @@ export function readInspoCards(
       if (quality !== null && !context.vocabulary.qualityLabels.has(quality))
         throw new Error(`Unknown creation card quality ${id}:${quality}`);
       const icon = cardIcon(context, images, id, uiRow, tableFields(uiRow, 4, 5));
-      const background = images.configured(
+      if (!sprite?.Container)
+        throw new Error(`Missing creation card sprite ${cardBackground.reference}`);
+      const background = images.need(
         { kind: "item", id, field: "front.background" },
-        tables.string(row, 9),
+        [
+          {
+            reference: cardBackground.reference,
+            assetType: "Sprite",
+            source: sprite.Source,
+            pathId: sprite.PathID,
+            container: sprite.Container,
+            resourceName: cardBackground.reference,
+          },
+        ],
         "card-background",
-        tableFields(row, 9),
+        [{ kind: "asset", file: sprite.Source, pathId: sprite.PathID }],
+        "configured_resource_missing",
         true,
       );
       const recipe = { productId, materials };
@@ -99,7 +129,7 @@ export function readInspoCards(
       proof("item", id, "description", description, source(uiRow, 27));
       proof("item", id, "quality", quality, tableFields(uiRow, 15));
       proof("item", id, "inspoBoxId", inspoBoxId, tableFields(row, 3));
-      proof("item", id, "recipe", recipe, tableFields(row, 1, 2, 12, 13, 14, 15, 16, 17, 18, 19));
+      proof("item", id, "recipe", recipe, tableFields(row, ...recipeFields));
       return {
         id,
         kind: "inspoCard",

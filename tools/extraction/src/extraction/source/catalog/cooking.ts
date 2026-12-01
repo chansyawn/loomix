@@ -4,6 +4,7 @@ import type { readCookingChanceSources } from "./cooking-chance.ts";
 import { parseUnlockCondition } from "./collection/conditions.ts";
 import { TastesSchema } from "@loomix/schema/catalog";
 import type { ObservedCookingRecipe } from "../../schemas/observed.ts";
+import { profile } from "../../../profile.ts";
 
 export type CookingContext = Pick<ContentContext, "tables" | "recipesByProduct" | "main"> & {
   vocabulary: Pick<ContentContext["vocabulary"], "difficulties" | "cookware">;
@@ -29,8 +30,8 @@ export function readCookingRecipes(
     .map((row) => {
       const difficulty = vocabulary.difficulties.get(tables.uint(row, 2));
       const rawCondition = tables.string(difficulty, 2);
-      const cookware = cookwareRows(context, tables.uint(row, 16));
-      const rawTaste = tables.string(row, 15);
+      const cookware = cookwareRows(context, tables.uint(row, profile.fields.recipes.cookware));
+      const rawTaste = tables.string(row, profile.fields.recipes.tastes);
       return {
         id: tables.id(row),
         productId: tables.uint(row, 4)!,

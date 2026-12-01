@@ -17,8 +17,8 @@ test("引用描述区分无配置、未解析的原键和已解析正文，逐�
     value,
   ];
   const fixture = createFixture({
-    318: [1, 2, 3, 4, 5, 6].map((id) => [id, { text: "引用物品" }]),
-    325: [
+    327: [1, 2, 3, 4, 5, 6].map((id) => [id, { text: "引用物品" }]),
+    334: [
       display(2, 0),
       display(3, 4108365555),
       display(3, 33),
@@ -27,13 +27,13 @@ test("引用描述区分无配置、未解析的原键和已解析正文，逐�
       display(6, null),
       display(6, 33),
     ],
-    474: [],
+    487: [],
   });
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
   const read = (ids: number[]) =>
     readReferences(
-      { tables, main: tables.byId(318) },
+      { tables, main: tables.byId(327) },
       ids,
       { currencyIds: new Set(), blueprintImages: new Map() },
       imageCollector([], new Map()),
@@ -78,11 +78,11 @@ test("引用描述区分无配置、未解析的原键和已解析正文，逐�
 
 test("房屋图纸按物品 ID 绑定已提取的大图，仅供引用的同名物品不取图", ({ onTestFinished }) => {
   const fixture = createFixture({
-    318: [
+    327: [
       [11, { text: "小屋图纸" }],
       [12, { text: "小屋图纸" }],
     ],
-    325: [],
+    334: [],
   });
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
@@ -91,12 +91,12 @@ test("房屋图纸按物品 ID 绑定已提取的大图，仅供引用的同名�
     object: "b".repeat(64),
     ownership: "table-relation",
     configuration: [
-      { table: 325, field: 5, rowOffset: 20, reference: "UISprite/Load/Item/HouseLarge" },
+      { table: 334, field: 5, rowOffset: 20, reference: "UISprite/Load/Item/HouseLarge" },
     ],
   };
   const images = imageCollector([], new Map());
   const { items } = readReferences(
-    { tables, main: tables.byId(318) },
+    { tables, main: tables.byId(327) },
     [11, 12],
     { currencyIds: new Set(), blueprintImages: new Map([[11, large]]) },
     images,
@@ -108,7 +108,7 @@ test("房屋图纸按物品 ID 绑定已提取的大图，仅供引用的同名�
       required: true,
       variant: "illustration",
       candidates: [{ object: large.object, reference: large.configuration[0]!.reference, rank: 0 }],
-      sources: [{ table: 325, fields: [0, 5], rowOffset: 20 }],
+      sources: [{ table: 334, fields: [0, 5], rowOffset: 20 }],
     },
   ]);
 });
@@ -122,11 +122,11 @@ test.each([
   "支付货币按物品身份取图，小图 $smallPath、大图 $largePath",
   ({ smallPath, largePath, expected, rank }) => {
     const fixture = createFixture({
-      318: [
+      327: [
         [1, { text: "碎钱" }],
         [2, { text: "碎钱" }],
       ],
-      325: [1, 2].map((id) => [id, null, null, null, smallPath, largePath]),
+      334: [1, 2].map((id) => [id, null, null, null, smallPath, largePath]),
     });
     onTestFinished(fixture.cleanup);
     const { tables } = fixture.input;
@@ -151,7 +151,7 @@ test.each([
       new Map([["coins", "a".repeat(64)]]),
     );
     const { items } = readReferences(
-      { tables, main: tables.byId(318) },
+      { tables, main: tables.byId(327) },
       [1, 2],
       { currencyIds: new Set([2]), blueprintImages: new Map() },
       images,

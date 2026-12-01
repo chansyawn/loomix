@@ -25,7 +25,7 @@ test("manifests reject corrupt outputs, unsupported schema and unsafe paths", as
     fs.rmSync(root, { recursive: true, force: true });
   });
   const id = digest("environment");
-  const { directory } = stageOutput("environment", id, `0.95.2--${"a".repeat(12)}`);
+  const { directory } = stageOutput("environment", id, `1.0.0--${"a".repeat(12)}`);
   fs.mkdirSync(directory, { recursive: true });
   fs.writeFileSync(path.join(directory, "output.json"), "{}");
   const manifest: Manifest = {
@@ -83,11 +83,11 @@ test("阶段引用使用完整 ID 或准确目录名，并检查短哈希冲突"
   });
   const id = "a".repeat(64);
   const otherId = "a".repeat(12) + "b".repeat(52);
-  const upstream = "0.95.2-d1449213-r1391927-m5662883--cccccccccccc";
+  const upstream = "1.0.0-d1729823-r1698995-m6985709--cccccccccccc";
   const kind = "environment";
   const stage = stageOutput(kind, id, upstream);
   const name = path.basename(stage.directory);
-  assert.equal(name, "0.95.2-d1449213-r1391927-m5662883--aaaaaaaaaaaa");
+  assert.equal(name, "1.0.0-d1729823-r1698995-m6985709--aaaaaaaaaaaa");
 
   const parent = path.dirname(stage.directory);
   const legacy = path.join(parent, id);
@@ -125,7 +125,7 @@ test("阶段引用使用完整 ID 或准确目录名，并检查短哈希冲突"
     /Stage directory collision/,
   );
 
-  const other = stageOutput(kind, otherId, "0.95.2--cccccccccccc");
+  const other = stageOutput(kind, otherId, "1.0.0--cccccccccccc");
   fs.symlinkSync(stage.directory, other.directory);
   assert.throws(() => resolveStage(kind, path.basename(other.directory)), /symbolic link/);
   fs.unlinkSync(other.directory);

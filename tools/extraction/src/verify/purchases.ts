@@ -8,17 +8,19 @@ import type {
 import { fieldSource, textSource } from "../extraction/source/catalog/purchases/channels.ts";
 import type { readPurchaseOffers } from "../extraction/source/catalog/purchases/read.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
-import type { DiscoveryEvidence } from "../extraction/source/vignettes/inputs.ts";
 import type { TableRow } from "../extraction/types.ts";
 import { verifyFieldSources } from "./evidence.ts";
+import { profile } from "../profile.ts";
+
+const purchaseTables = profile.purchases;
 
 type Diagnostics = ReturnType<typeof readPurchaseOffers>["diagnostics"];
 type Entrance = Diagnostics["entrances"][number];
 
 function frozenEntrances(tables: Tables, diagnostics: Diagnostics) {
   const entrances: Entrance[] = [];
-  const stores = tables.byId(661);
-  for (const page of tables.rows(665)) {
+  const stores = tables.byId(purchaseTables.stores);
+  for (const page of tables.rows(purchaseTables.pages)) {
     const owner = tables.uint(page, 1);
     if (owner !== 1 && owner !== 8) continue;
     const store = stores.get(owner);
@@ -38,10 +40,10 @@ function frozenEntrances(tables: Tables, diagnostics: Diagnostics) {
     });
   }
 
-  const tvStores = tables.byId(712);
-  const pages = tables.byId(713);
+  const tvStores = tables.byId(purchaseTables.tvStores);
+  const pages = tables.byId(purchaseTables.tvPages);
   const links: Diagnostics["tvPageLinks"] = [];
-  for (const tab of tables.rows(714)) {
+  for (const tab of tables.rows(purchaseTables.tvTabs)) {
     const store = tvStores.get(tables.uint(tab, 1));
     assert.ok(store);
     const storeId = tables.id(store);
@@ -98,8 +100,8 @@ function frozenEntrances(tables: Tables, diagnostics: Diagnostics) {
     "Frozen missing TV pages",
   );
 
-  const labels = tables.byId(46);
-  for (const page of tables.rows(47)) {
+  const labels = tables.byId(purchaseTables.npcLabels);
+  for (const page of tables.rows(purchaseTables.npcShops)) {
     const pageId = tables.id(page);
     const label = labels.get(pageId);
     const groupId = tables.uint(page, 1);
@@ -136,7 +138,7 @@ function frozenCurrencies(tables: Tables) {
     [200006, "街乐果冻"],
     [200014, "友邻服饰币"],
   ]);
-  const rows = tables.byId(318, undefined, new Set(names.keys()));
+  const rows = tables.byId(profile.roots.items, undefined, new Set(names.keys()));
   return (id: number | null) => {
     if (id === null || !names.has(id)) return null;
     const row = rows.get(id);
@@ -178,132 +180,11 @@ function frozenPrice(
   return { kind: "dailyPurchaseCount", entries };
 }
 
-function snapshotShelfSamples() {
-  const samples: [Shop["id"], number, number, number, "task" | "window" | undefined, number[]][] = [
-    ["gelian", 1803, 200002, 460, undefined, [305146, 305247]],
-    ["gelian", 1803, 200002, 460, "task", [309924, 310024, 310124]],
-    ["gelian", 1803, 200002, 510, "task", [309305, 309405, 309505]],
-    ["gelian", 1155, 200002, 100, undefined, [305302, 305402, 305502]],
-    ["gelian", 1155, 200002, 150, "task", [309306, 309406, 309506]],
-    ["gelian", 1155, 200002, 150, "window", [311401]],
-    ["gelian", 1163, 200002, 290, undefined, [305303, 305404, 305504]],
-    ["gelian", 1163, 200002, 360, "window", [311502]],
-    ["gelian", 1557, 200002, 350, undefined, [305360, 305468, 305569]],
-    ["gelian", 1557, 200002, 420, "task", [309309, 309409, 309509]],
-    ["luomiTv", 60515, 200003, 1500, "task", [302]],
-    ["luomiTv", 60515, 200003, 1800, undefined, [515]],
-    ["neighborWardrobe", 1160515, 200014, 600, undefined, [50001, 50601]],
-  ];
-  return new Map(
-    samples.flatMap(([shopId, item, currency, amount, shelf, goods]) =>
-      goods.map(
-        (id) =>
-          [`${shopId}:${id}`, { item, currency, price: { kind: "fixed", amount }, shelf }] as const,
-      ),
-    ),
-  );
-}
-
-const samples1449213 = snapshotShelfSamples();
-
-function checkSnapshot1449213(catalog: PurchaseCatalog, diagnostics: Diagnostics) {
-  assert.equal(catalog.purchaseOffers.length, 2724);
-  const items = new Set([...samples1449213.values()].map((sample) => sample.item));
-  assert.deepEqual(
-    new Map(
-      catalog.purchaseOffers
-        .filter((offer) => items.has(offer.deliveredItemId) || offer.note)
-        .map((offer) => [
-          offer.id,
-          {
-            item: offer.deliveredItemId,
-            currency: offer.currencyItemId,
-            price: offer.price,
-            note: offer.note,
-          },
-        ]),
-    ),
-    new Map(
-      [...samples1449213].map(([id, { shelf, ...sample }]) => [
-        id,
-        { ...sample, note: shelf ? "任务/限时货架" : undefined },
-      ]),
-    ),
-    "Frozen snapshot purchase contexts",
-  );
-  const wardrobe = catalog.purchaseOffers.filter((offer) => offer.shopId === "neighborWardrobe");
-  assert.equal(wardrobe.length, 182);
-  assert.equal(new Set(wardrobe.map((offer) => offer.deliveredItemId)).size, 91);
-  const candidates = diagnostics.rows.filter((row) => row.groupId === 503);
-  assert.deepEqual(
-    candidates.map(({ goodsId, itemId, amount, currency }) => [goodsId, itemId, amount, currency]),
-    [
-      [50301, 1161381, 1000, 200014],
-      [50302, 1161380, 1500, 200014],
-      [50303, 1161382, 1000, 200014],
-    ],
-  );
-  for (const candidate of candidates) {
-    assert.deepEqual(candidate.outcomes, [{ shopId: null, reason: "unlinked_goods_group" }]);
-    assert.ok(!wardrobe.some((offer) => offer.deliveredItemId === candidate.itemId));
-  }
-  assert.deepEqual(diagnostics.missingTvPages, [18, 20]);
-  assert.deepEqual(diagnostics.emptyGroups, [504]);
-  assert.equal(diagnostics.giftRows.length, 14);
-}
-
-function frozenTaskSources(
-  tables: Tables,
-  row: TableRow,
-  discovery: Pick<DiscoveryEvidence, "tracker">,
-) {
-  const expectedTargets: Record<number, object> = {
-    3549: { thresh: 1, finishTaskCount: { taskIds: [2038004] } },
-    3554: { thresh: 1, finishTaskCount: { taskIds: [2038009] } },
-    3602: { thresh: 1, finishTaskCount: { taskIds: [2021078] } },
-    3603: { habitatRestored: { habitatId: 3009 } },
-    3551: { thresh: 1, finishTaskCount: { taskIds: [12002052] } },
-    3507: { thresh: 1, finishTaskCount: { taskIds: [12002018] } },
-    3582: { thresh: 1, finishTaskCount: { taskIds: [2051012] } },
-    3583: { thresh: 1, finishTaskCount: { taskIds: [2051014] } },
-    3509: { taskStage: { taskId: 4319 } },
-    3510: { taskStage: { taskId: 4323 } },
-  };
-  const taskTexts: Record<string, [number, string]> = {
-    "1803:3549:3554": [2825703257, "找格连购买，花叶拼布沙发椅"],
-    "1803:3602:3603": [3743521915, "绵朵莉与玩偶灵感"],
-    "1155:3551:3507": [216535044, "找格连购买，粉白陶瓷杯"],
-    "1557:3582:3583": [715774891, "找格连购买，温暖日光灯"],
-    "60515:3509:3510": [2452989747, "购买眠月睡袍，并为自己换装"],
-  };
-  const sources: EvidenceSource[] = [fieldSource(row, [17, 18, 23, 24])];
-  const keys = [17, 23].map((field) => {
-    assert.equal(tables.string(row, field), "SHOP_SALE_CONDITION_TRACKER_GOAL_DONE");
-    const match = /^(\d+),0$/.exec(tables.string(row, field + 1) ?? "");
-    assert.ok(match, `Frozen tracker parameters ${tables.id(row)}`);
-    const key = Number(match[1]);
-    const tracker = discovery.tracker(key);
-    assert.ok(
-      tracker && Object.hasOwn(expectedTargets, key),
-      `Missing frozen task shelf tracker ${key}`,
-    );
-    assert.deepEqual(tracker.condition, expectedTargets[key], `Frozen task shelf tracker ${key}`);
-    sources.push(tracker.source);
-    return key;
-  });
-  const text = taskTexts[[tables.uint(row, 2), ...keys].join(":")];
-  assert.ok(text, `Frozen task shelf identity ${tables.id(row)}`);
-  sources.push(textSource(tables, ...text));
-  return sources;
-}
-
 function verifyShelfNotes(
   offers: PurchaseOffer[],
   tables: Tables,
   groups: ReturnType<typeof frozenEntrances>["groups"],
   evidence: Map<string | number, FieldEvidence[]>,
-  dataRevision: number,
-  discovery: Pick<DiscoveryEvidence, "tracker">,
 ) {
   const groupKey = (offer: PurchaseOffer) =>
     `${offer.shopId}:${offer.currencyItemId}:${offer.deliveredItemId}`;
@@ -321,9 +202,9 @@ function verifyShelfNotes(
     );
     prices.set(key, rules);
   }
-  const goods = tables.byId(659);
-  const tiers = tables.byId(663);
-  const npcPages = tables.byId(665);
+  const goods = tables.byId(purchaseTables.goods);
+  const tiers = tables.byId(purchaseTables.tiers);
+  const npcPages = tables.byId(purchaseTables.pages);
   for (const offer of offers) {
     const sources: EvidenceSource[] = [];
     const shelfSources: EvidenceSource[] = [];
@@ -334,11 +215,6 @@ function verifyShelfNotes(
       const tier = tiers.get(goodsId);
       sources.push(fieldSource(row, [0, 1, 2, 10, 11]), ...pages.flatMap((page) => page.sources));
       if (tier) sources.push(fieldSource(tier, [0, 1, 2]));
-      if (
-        dataRevision === 1449213 &&
-        samples1449213.get(`${offer.shopId}:${goodsId}`)?.shelf === "task"
-      )
-        shelfSources.push(...frozenTaskSources(tables, row, discovery));
       const starts = new Set(pages.map((page) => page.startsAt));
       const ends = new Set(pages.map((page) => page.endsAt));
       const [start] = starts;
@@ -382,8 +258,6 @@ export function verifyPurchaseOffers(
   fields: FieldEvidence[],
   tables: Tables,
   diagnostics: Diagnostics,
-  dataRevision: number,
-  discovery: Pick<DiscoveryEvidence, "tracker">,
 ) {
   const { groups, testGroups } = frozenEntrances(tables, diagnostics);
   const currencyIdentity = frozenCurrencies(tables);
@@ -449,8 +323,8 @@ export function verifyPurchaseOffers(
       );
   }
 
-  const tiers = tables.byId(663);
-  const goods = tables.byId(659);
+  const tiers = tables.byId(purchaseTables.tiers);
+  const goods = tables.byId(purchaseTables.goods);
   const goodsGroups = new Set<number>();
   for (const id of tiers.keys()) assert.ok(goods.has(id), `Orphan frozen daily price ${id}`);
   assert.equal(diagnostics.rows.length, goods.size, "Frozen goods coverage");
@@ -547,7 +421,7 @@ export function verifyPurchaseOffers(
     [...groups.keys()].filter((id) => !goodsGroups.has(id)).sort((left, right) => left - right),
     "Frozen empty goods groups",
   );
-  const giftRows = tables.rows(672);
+  const giftRows = tables.rows(purchaseTables.gifts);
   assert.equal(diagnostics.giftRows.length, giftRows.length, "Frozen gift coverage");
   for (const [index, row] of giftRows.entries()) {
     const goodsId = tables.id(row);
@@ -595,11 +469,11 @@ export function verifyPurchaseOffers(
     );
   }
   assert.equal(remaining.size, 0, "Unexpected purchase records");
-  verifyShelfNotes(catalog.purchaseOffers, tables, groups, evidence, dataRevision, discovery);
+  verifyShelfNotes(catalog.purchaseOffers, tables, groups, evidence);
   assert.deepEqual(
     diagnostics.recycleCandidates,
     tables
-      .rows(325)
+      .rows(profile.roots.ui)
       .filter((row) => tables.uint(row, 14) !== null)
       .map((row) => ({
         itemId: tables.id(row),
@@ -610,5 +484,4 @@ export function verifyPurchaseOffers(
       })),
     "Frozen recycle candidates",
   );
-  if (dataRevision === 1449213) checkSnapshot1449213(catalog, diagnostics);
 }

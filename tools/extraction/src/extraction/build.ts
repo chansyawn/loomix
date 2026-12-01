@@ -29,8 +29,8 @@ import { CLIENT_READ_RECORDS_FILE } from "./files.ts";
 import { assemble } from "./assemble/index.ts";
 import { exportOriginals } from "./images/originals.ts";
 import { audit } from "./audit.ts";
-import { verifyExtraction, verifyCandidate } from "./verify.ts";
-import { writeAssembly, sealExtraction } from "./bundle.ts";
+import { verifyCandidate } from "./verify.ts";
+import { readCandidate, writeAssembly, sealExtraction } from "./bundle.ts";
 import { parseVignetteHints } from "./source/vignettes/hints.ts";
 import { vignetteHintsFile } from "./source/vignettes/profile.ts";
 import {
@@ -63,7 +63,7 @@ export async function extract(environmentReference: string): Promise<StageLocati
   const vignetteBytes = fs.readFileSync(new URL("./source/vignettes/hints.json", import.meta.url));
   const vignetteHints = parseVignetteHints(vignetteBytes);
   const flowerBytes = fs.readFileSync(
-    new URL(`../../data/${flowerHybridizationFile}`, import.meta.url),
+    new URL("../../data/external/flower-hybridization.json", import.meta.url),
   );
   const flowerHybridization = parseFlowerHybridization(flowerBytes, catalogSource);
   const identityInputs: ExtractionIdentity = {
@@ -80,7 +80,7 @@ export async function extract(environmentReference: string): Promise<StageLocati
   };
   const id = extractionId(identityInputs);
   const destination = stageOutput("extraction", id, environmentDirectory);
-  await sealExtraction(destination, async (staging) => {
+  const manifest = await sealExtraction(destination, async (staging) => {
     try {
       const decoded = await cachedDirectory(
         path.join(cacheRoot(), "decode"),
@@ -113,14 +113,9 @@ export async function extract(environmentReference: string): Promise<StageLocati
       );
       writeJson(path.join(source, "neighbor-allowlist.json"), neighborAllowlist);
       writeJson(path.join(source, "client-files.json"), snapshot.files);
+      const assetIndex = readJson<IndexedAsset[]>(path.join(source, "prepared/asset-index.json"));
       const files = new Map(snapshot.files.map((file) => [file.path, file.sha256]));
-      const packages = [
-        ...new Set(
-          readJson<IndexedAsset[]>(path.join(source, "prepared/asset-index.json")).map(
-            (asset) => asset.Source,
-          ),
-        ),
-      ]
+      const packages = [...new Set(assetIndex.map((asset) => asset.Source))]
         .sort()
         .map((source) => {
           const sha256 = files.get(source);
@@ -132,7 +127,7 @@ export async function extract(environmentReference: string): Promise<StageLocati
       writeJson(path.join(staging, CLIENT_READ_RECORDS_FILE), clientReadRecords);
       const originals = await exportOriginals({
         objects: clientReadRecords.imageObjects,
-        index: readJson<IndexedAsset[]>(path.join(source, "prepared/asset-index.json")),
+        index: assetIndex,
         cache: path.join(cacheRoot(), "originals"),
         work: staging,
         resolvePath: snapshot.resolvePath,
@@ -142,7 +137,13 @@ export async function extract(environmentReference: string): Promise<StageLocati
       writeJson(path.join(staging, "originals.json"), originals);
       writeAssembly(staging, assemble(clientReadRecords, originals, flowerHybridization));
       await audit(staging, snapshot.resolvePath, source, clientReadRecords.imageObjects);
-      await verifyCandidate(staging);
+      verifyCandidate(readCandidate(staging));
+      writeJson(path.join(staging, "validation.json"), {
+        passed: true,
+        independentSources: true,
+        reproducible: true,
+        datasetId: id,
+      });
       await snapshot.verify();
       if (
         (await ensureAnimeStudio()) !== tool ||
@@ -176,7 +177,6 @@ export async function extract(environmentReference: string): Promise<StageLocati
       throw error;
     }
   });
-  const { manifest } = await verifyExtraction(destination.directory, id);
   await verifyStageInputs(manifest, environmentDirectory, environment);
   return destination;
 }

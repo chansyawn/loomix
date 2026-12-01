@@ -298,7 +298,7 @@ export function readCatalog({
     cards,
     sets,
     proofs: cardProofs,
-  } = readInspoCards(context, crafting.recipes, images, tagIds);
+  } = readInspoCards(context, crafting.recipes, assetIndex, images, tagIds);
   const cookingItems = readCookingItems(context, new Set(cooking.keys()), images, tagIds);
   for (const card of [...cards, ...cookingItems.items]) {
     if (admitted.has(card.id)) throw new Error(`Conflicting ${card.kind} identity ${card.id}`);

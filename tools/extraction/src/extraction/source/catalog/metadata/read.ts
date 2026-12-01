@@ -34,7 +34,9 @@ export interface RecordTagSources {
 
 export function readCatalogMetadata(tables: MetadataTables, tags: GameplayTagIndex) {
   const main = tables.byId(profile.roots.items);
-  const typeRows = tables.byId(profile.roots.types);
+  const typeRows = tables.byId(profile.roots.types, (row) =>
+    tables.string(row, profile.fields.types.typetag),
+  );
   const source = (row: TableRow, fields: number[]): FieldEvidence["sources"][number] => ({
     kind: "table",
     file: "prepared/ed.obb",
@@ -63,12 +65,14 @@ export function readCatalogMetadata(tables: MetadataTables, tags: GameplayTagInd
     const cached = cache.get(id);
     if (cached) return cached;
     const row = main.get(id);
-    if (!row) throw new Error(`Missing BIdCfg 318 item ${id}`);
+    if (!row) throw new Error(`Missing BIdCfg ${profile.roots.items} item ${id}`);
     const type = tables.uint(row, profile.fields.items.type, 0);
     const typeRow = typeRows.get(type);
     const typeTagIds = typeTags.get(type);
     if (!typeRow || !typeTagIds)
-      throw new Error(`Missing BTypeCfg 716 type ${type} for BIdCfg 318.2 item ${id}`);
+      throw new Error(
+        `Missing BTypeCfg ${profile.roots.types} type ${type} for BIdCfg ${profile.roots.items}.${profile.fields.items.type} item ${id}`,
+      );
     const fields = Object.fromEntries(
       TAG_SOURCE_FIELD_NAMES.map((field) => [field, parseTags(row, id, TAG_SOURCE_FIELDS[field])]),
     ) as Record<TagSourceField, number[]>;

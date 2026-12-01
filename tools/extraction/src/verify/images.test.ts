@@ -13,7 +13,7 @@ import type { ImageObject } from "../extraction/images/model.ts";
 
 test("删除候选或篡改绑定及其生产审计仍被独立配置和尺寸断言拒绝", ({ onTestFinished }) => {
   const refs = ["UISprite/Large", "UISprite/Small"];
-  const fixture = createFixture({ 325: [[1, null, null, null, refs[1]!, refs[0]!]] });
+  const fixture = createFixture({ 334: [[1, null, null, null, refs[1]!, refs[0]!]] });
   onTestFinished(fixture.cleanup);
   const directory = path.join(fixture.directory, "bundle");
   const source = path.join(directory, "source");
@@ -107,7 +107,7 @@ test("删除候选或篡改绑定及其生产审计仍被独立配置和尺寸�
 
 test("从源表核对友邻服饰的云朵占位图与缺图原因", ({ onTestFinished }) => {
   const references = ["UISprite/Load/Item/Cloud", "uisprite\\load\\item\\cloud.png"];
-  const fixture = createFixture({ 325: [[1, null, null, null, references[1]!, references[0]!]] });
+  const fixture = createFixture({ 334: [[1, null, null, null, references[1]!, references[0]!]] });
   onTestFinished(fixture.cleanup);
   const directory = path.join(fixture.directory, "bundle");
   const source = path.join(directory, "source");

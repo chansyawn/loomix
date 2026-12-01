@@ -1,9 +1,4 @@
-export const vignetteTables = {
-  gameplay: 288,
-  architectLevels: 289,
-  rules: 290,
-  display: 291,
-} as const;
+export const vignetteTables = { gameplay: 295, architectLevels: 296, rules: 297, display: 298 };
 export const vignetteHintsFile = "vignette-hints.json";
 
 export const vignetteFields = {

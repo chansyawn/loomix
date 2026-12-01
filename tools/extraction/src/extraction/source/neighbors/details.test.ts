@@ -5,7 +5,7 @@ import { verifyNeighborDetails } from "./verify-details.ts";
 
 function detailsFixture() {
   const rows = fixtureRows();
-  rows[222] = [[5, 1010, "UISprite/Watering", { text: "作物浇水" }, { text: "帮忙浇水" }]];
+  rows[226] = [[5, 1010, "UISprite/Watering", { text: "作物浇水" }, { text: "帮忙浇水" }]];
   return createFixture(rows);
 }
 

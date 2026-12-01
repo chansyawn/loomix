@@ -1,4 +1,5 @@
 import { growthPlantIds } from "@loomix/schema/catalog";
+import { profile } from "../../../../profile.ts";
 import type { ObservedGrowth, ObservedSeed } from "./schema.ts";
 import type { PlantingContext } from "./growth.ts";
 import { plantingItemName, readCropGrowth, readStagedGrowth } from "./growth.ts";
@@ -22,23 +23,14 @@ export interface PlantExclusion {
   sources: CollectionSource[];
 }
 
-function seedObservation(context: PlantingContext, id: number) {
+function seedObservation(context: PlantingContext, id: number, display: TableRow | undefined) {
   const { tables } = context;
-  const display = tables
-    .byId(
-      325,
-      (row) => ({
-        numbers: [15, 27].map((field) => tables.uint(row, field)),
-        icons: [4, 5].map((field) => tables.string(row, field)),
-      }),
-      new Set([id]),
-    )
-    .get(id);
+  const fields = profile.fields.ui;
   const seed: ObservedSeed = {
     id,
     name: plantingItemName(context, id),
-    description: plainText(tables.text(display, 27)),
-    quality: display ? tables.uint(display, 15, 0) : null,
+    description: plainText(tables.text(display, fields.description)),
+    quality: display ? tables.uint(display, fields.quality, 0) : null,
     image: null,
     growthId: id,
   };
@@ -87,7 +79,7 @@ function recordEvidence(
       "seed",
       field,
       seed[field],
-      localizedSources(tables, display, [0, 15, 27]),
+      localizedSources(tables, display, [0, profile.fields.ui[field]]),
       "seed_display_configuration_missing",
     );
   for (const [field, value] of Object.entries(growth)) {
@@ -117,10 +109,14 @@ function recordEvidence(
 
 export function readPlantings(context: PlantingContext) {
   const { tables, main, scope } = context;
-  const crops = tables.byId(144),
-    uses = tables.byId(334);
-  const seeds: ObservedSeed[] = [],
-    growths: ObservedGrowth[] = [];
+  const crops = tables.byId(profile.roots.crops),
+    uses = tables.byId(profile.roots.itemUses);
+  const admitted: {
+    id: number;
+    crop: TableRow | undefined;
+    growth: ObservedGrowth;
+    sources: CollectionSource[];
+  }[] = [];
   const exclusions: PlantExclusion[] = [];
   const investigation: ReturnType<typeof readStagedGrowth>["investigation"] = [];
   const evidence = new CollectionEvidenceBuilder();
@@ -170,14 +166,22 @@ export function readPlantings(context: PlantingContext) {
         continue;
       }
     }
-    const observation = seedObservation(context, id);
-    seeds.push(observation.seed);
-    growths.push(result.growth);
-    recordEvidence(context, evidence, observation, result.growth, result.sources, crop);
+    admitted.push({ id, crop, ...result });
   }
+  const fields = profile.fields.ui;
+  const displayRows = tables.byId(
+    profile.roots.ui,
+    (row) => [tables.uint(row, fields.quality, 0), tables.uint(row, fields.description)],
+    new Set(admitted.map(({ id }) => id)),
+  );
+  const seeds = admitted.map(({ id, crop, growth, sources }) => {
+    const observation = seedObservation(context, id, displayRows.get(id));
+    recordEvidence(context, evidence, observation, growth, sources, crop);
+    return observation.seed;
+  });
   return {
     seeds,
-    growths,
+    growths: admitted.map(({ growth }) => growth),
     evidence: evidence.records,
     exclusions,
     investigation: [...new Map(investigation.map((record) => [record.id, record])).values()].sort(

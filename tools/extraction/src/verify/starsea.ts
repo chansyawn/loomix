@@ -3,6 +3,7 @@ import type { Dataset } from "@loomix/schema/dataset";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { TableRow } from "../extraction/types.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
+import { profile } from "../profile.ts";
 
 export function verifyStarseaSources(
   { starsea, neighbors }: Dataset,
@@ -13,14 +14,15 @@ export function verifyStarseaSources(
     [...tables.rows(root)].sort((first, second) => tables.id(first) - tables.id(second));
   const text = (row: TableRow, field: number) => tables.text(row, field);
   const vector = (row: TableRow, field: number) => tables.vector(row, field);
-  const npcPool = tables.rows(653);
+  const roots = profile.starsea;
+  const npcPool = tables.rows(roots.encounters);
   const listedNeighbors = new Set(neighbors.neighbors.map((entry) => entry.id));
-  const explorerRows = byId(651);
+  const explorerRows = byId(roots.explorationLists);
   const linkedIslets = new Set<number>();
-  const expectedRegions = byId(652).map((row) => {
+  const expectedRegions = byId(roots.regions).map((row) => {
     const id = tables.id(row);
     const galaxyId = tables.uint(row, 1);
-    const galaxy = tables.rows(650).find((entry) => tables.id(entry) === galaxyId);
+    const galaxy = tables.rows(roots.galaxies).find((entry) => tables.id(entry) === galaxyId);
     assert.ok(galaxy, `Independent region galaxy ${id}`);
     const explorationIsletIds = vector(row, 6);
     assert.ok(explorationIsletIds, `Independent region exploration ${id}`);
@@ -51,7 +53,9 @@ export function verifyStarseaSources(
           continue;
         }
         for (const isletId of islets) {
-          const islet = tables.rows(654).find((candidate) => tables.id(candidate) === isletId);
+          const islet = tables
+            .rows(roots.islets)
+            .find((candidate) => tables.id(candidate) === isletId);
           assert.ok(
             islet && tables.uint(islet, 17) === 10,
             `Independent encounter NPC islet ${isletId}`,
@@ -79,7 +83,7 @@ export function verifyStarseaSources(
     expectedRegions,
     "Independent starsea region and encounter configuration",
   );
-  const isletRows = byId(654);
+  const isletRows = byId(roots.islets);
   assert.deepEqual(
     observed.islets.map(({ id }) => id),
     isletRows.map((row) => tables.id(row)),
@@ -97,17 +101,17 @@ export function verifyStarseaSources(
         id: tables.id(row),
         name: text(row, 1),
         iconStyleId: tables.uint(row, 17),
-        displayedCreatureIds: readDisplayList(row, 25),
-        displayedSpecialtyIds: readDisplayList(row, 26),
+        displayedCreatureIds: readDisplayList(row, profile.fields.starseaIslets.creatures),
+        displayedSpecialtyIds: readDisplayList(row, profile.fields.starseaIslets.specialties),
       })),
     "Independent starsea islets and display lists",
   );
   assert.deepEqual(
     starsea.iconStyles.map(({ icon: _icon, ...style }) => style),
-    byId(628).map((row) => ({ id: tables.id(row), name: text(row, 1) })),
+    byId(roots.iconStyles).map((row) => ({ id: tables.id(row), name: text(row, 1) })),
     "Independent starsea icon styles",
   );
-  const rawResources = tables.rows(655).map((row) => ({
+  const rawResources = tables.rows(roots.resourceProfiles).map((row) => ({
     id: tables.id(row),
     field1: tables.uint(row, 1),
     field2: tables.uint(row, 2),
@@ -129,7 +133,7 @@ export function verifyStarseaSources(
       rawResources.flatMap((row) => row.mappings?.map((entry) => entry.dropGroupId) ?? []),
     ),
   ].sort((first, second) => first - second);
-  const items = tables.byId(318, (row) => text(row, 1));
+  const items = tables.byId(profile.roots.items, (row) => text(row, 1));
   assert.deepEqual(
     observed.resourceGroups.map((group) => ({
       id: group.id,
@@ -138,7 +142,7 @@ export function verifyStarseaSources(
     groupIds.map((id) => ({
       id,
       entries: tables
-        .rows(563)
+        .rows(roots.dropGroups)
         .filter((row) => tables.id(row) === id)
         .map((row) => ({
           itemId: tables.uint(row, 2),

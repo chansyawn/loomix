@@ -107,7 +107,7 @@ export function verifyNeighborImages(
     const social = "uisprite/load/social";
     assert.equal(socialAvatar.resourceName.toLowerCase(), avatar);
     const avatars = tables
-      .rows(547)
+      .rows(profile.roots.neighborAvatars)
       .filter((row) => normalize(tables.string(row, 2) ?? "") === `${social}/${avatar}`);
     assert.equal(avatars.length, includesId(expected.assetOnlyAvatars, id) ? 0 : 1);
     check(
@@ -117,18 +117,28 @@ export function verifyNeighborImages(
       avatars.map((row) => config(row, 2)),
     );
 
-    const rooms = tables.rows(420).filter((row) => tables.id(row) === id);
+    const rooms = tables
+      .rows(profile.roots.neighborInteriors)
+      .filter((row) => tables.id(row) === id);
     assert.equal(rooms.length, includesId(expected.assetOnlyInteriors, id) ? 0 : 1);
     const roomFolder = "uisprite/load/bigpic/npchousepic";
-    assert.equal(interior.resourceName.toLowerCase(), `npc_decor_${id}`);
     for (const row of rooms)
       assert.equal(normalize(config(row, 1).reference), `${roomFolder}/npc_decor_${id}`);
-    check(
-      interior,
-      roomFolder,
-      rooms.length ? "table-relation" : "asset-name",
-      rooms.map((row) => config(row, 1)),
-    );
+    if (profile.missingNeighborInteriors.includes(id)) {
+      assert.equal(interior, null);
+      assert.ok(
+        !candidates.has(`${profile.assetPrefix}${roomFolder}/npc_decor_${id}/npc_decor_${id}`),
+      );
+    } else {
+      assert.ok(interior);
+      assert.equal(interior.resourceName.toLowerCase(), `npc_decor_${id}`);
+      check(
+        interior,
+        roomFolder,
+        rooms.length ? "table-relation" : "asset-name",
+        rooms.map((row) => config(row, 1)),
+      );
+    }
 
     const house = database.neighbors.find((neighbor) => neighbor.id === id)?.house;
     assert.ok(house);
@@ -139,7 +149,7 @@ export function verifyNeighborImages(
       ),
     );
     for (const { itemId, small, large } of blueprints) {
-      const rows = tables.rows(325).filter((row) => tables.id(row) === itemId);
+      const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === itemId);
       assert.ok(rows.length);
       for (const [slot, field] of [
         [small, 4],

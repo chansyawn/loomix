@@ -54,14 +54,14 @@ test("按解锁配置过滤色组，保留组外默认色、共享色块及客�
   expect(images.needs.map(({ id }) => id)).not.toContain("hairColorGroup:244:icon");
 });
 
-test("旧材质仅接受单区且所有已配置的可选组都是全染", ({ onTestFinished }) => {
+test("未识别的染发材质只保留在未收录发型的诊断中", ({ onTestFinished }) => {
   const { inputs, tables, hairstyleIds, flowerIds, cleanup } = hairDyeingFixture();
   onTestFinished(cleanup);
   const config = inputs.hairstyles[0]!.value;
   config.regions = [
     {
       regionId: 40,
-      regionName: "Legacy",
+      regionName: "旧头发换色",
       colorMaterial: {
         matProperties: ["R", "G", "B", "A"].map((channel) => ({
           propertyName: `_TintColor${channel}`,
@@ -72,11 +72,14 @@ test("旧材质仅接受单区且所有已配置的可选组都是全染", ({ on
   const run = () =>
     observeHairDyeing(inputs, tables, [], imageCollector([], new Map()), hairstyleIds, flowerIds);
   config.regionToColorGroups = { 40: [262, 244] };
-  expect(run().data.hairstyleConfigs[0]?.regions[0]?.name).toBe("整体发色");
-  config.regionToColorGroups = { 40: [262, 263] };
   expect(run).toThrow(/Unknown dyeing material for 601:40/);
-  config.regionToColorGroups = { 40: [244] };
-  expect(run).toThrow(/Unknown dyeing material for 601:40/);
+  hairstyleIds.delete(601);
+  const { data, diagnostics } = run();
+  expect(data.hairstyleConfigs).toEqual([]);
+  expect(diagnostics.hairstyles[0]?.regions[0]).toMatchObject({
+    materialProperties: ["_TintColorR", "_TintColorG", "_TintColorB", "_TintColorA"],
+    textHash: null,
+  });
 });
 
 test("混合发色参数、缺少区域文案或色组名称冲突时停止生成", ({ onTestFinished }) => {

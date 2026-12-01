@@ -12,7 +12,7 @@ const title = { text: "《约定》" };
 
 test("双路线按友邻辨认主星和星屿，调换源行仍生成相同的升级和依据", ({ onTestFinished }) => {
   const fixture = createFixture({
-    429: [
+    442: [
       [1009, 2, 2, task(2010003), null, null, title],
       [1013, 2, 1, task(2009006), null, null, title],
       [1009, 2, 1, task(10077), null, null, title],
@@ -38,7 +38,7 @@ test("双路线按友邻辨认主星和星屿，调换源行仍生成相同的�
         ],
       },
     ]);
-    tables.rows(429).reverse();
+    tables.rows(442).reverse();
     const reversed: NeighborEvidence[] = [];
     expect(readUpgrades(tables, id, [], reversed)).toEqual(upgrades);
     expect(reversed).toEqual(records);
@@ -74,14 +74,14 @@ test("拒绝重复路线、多条件、未知条件和指向其他友邻的再�
     ],
   ];
   for (const rows of invalid) {
-    const fixture = createFixture({ 429: rows });
+    const fixture = createFixture({ 442: rows });
     onTestFinished(fixture.cleanup);
     expect(() => readUpgrades(fixture.input.tables, 1010, [], [])).toThrow();
   }
 });
 
 test("个人章节标题须同时符合目标等级的长短文本", ({ onTestFinished }) => {
-  const fixture = createFixture({ 429: [[1019, 2, null, task(2048004), null, 100, 200]] });
+  const fixture = createFixture({ 442: [[1019, 2, null, task(2048004), null, 100, 200]] });
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
   for (const [key, text] of [
@@ -102,11 +102,11 @@ test("个人章节标题须同时符合目标等级的长短文本", ({ onTestFi
 
 test("能力按解锁文案匹配等级及附加对话", ({ onTestFinished }) => {
   const fixture = createFixture({
-    222: [
+    226: [
       [6, 11],
       [4, 1018],
     ],
-    461: [
+    474: [
       [
         11,
         null,
@@ -127,7 +127,7 @@ test("能力按解锁文案匹配等级及附加对话", ({ onTestFinished }) =>
         { text: "亲密度达到4级，完成后续对话解锁" },
         null,
         null,
-        "2011004",
+        "2047002",
       ],
     ],
   });
@@ -138,7 +138,7 @@ test("能力按解锁文案匹配等级及附加对话", ({ onTestFinished }) =>
   expect(readAbilities(fixture.input.tables, 1018, []).abilities[0]?.additionalRequirement).toEqual(
     {
       description: "亲密度达到4级，完成后续对话解锁",
-      taskId: 2011004,
+      taskId: 2047002,
     },
   );
 });

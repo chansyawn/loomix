@@ -64,7 +64,7 @@ export function buildCommon(
   );
   if (!builder.record.name) throw new Error(`Unresolved item name ${id}`);
 
-  // 根字段 93 的生物介绍已本地化，优先于物品的简短说明。
+  // 图鉴的生物介绍已本地化，优先于物品的简短说明。
   const description =
     tables.text(row, 4) ??
     tables.string(creature, fields.creatures.description) ??

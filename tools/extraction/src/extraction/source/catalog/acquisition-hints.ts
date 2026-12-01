@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { profile } from "../../../profile.ts";
 import type { Tables } from "../decode/tables.ts";
 import { collectionSourceSchema, localizedSources, tableSource } from "./collection/evidence.ts";
 
@@ -29,12 +30,12 @@ export type AcquisitionHints = z.infer<typeof acquisitionHintsSchema>;
 
 export function readAcquisitionHints(tables: Tables): AcquisitionHints {
   return {
-    displayRows: tables.rows(325).map((row) => ({
+    displayRows: tables.rows(profile.roots.ui).map((row) => ({
       id: tables.id(row),
       sourceIds: tables.vector(row, 2),
       source: tableSource(tables, row, [0, 2]),
     })),
-    hintRows: tables.rows(618).map((row) => ({
+    hintRows: tables.rows(profile.roots.acquisitionHints).map((row) => ({
       sourceId: tables.id(row),
       textKey: tables.uint(row, 1),
       label: tables.text(row, 1),

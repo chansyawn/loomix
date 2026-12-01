@@ -44,6 +44,7 @@ export interface ConfigSource {
   dataRevision: number;
   relativeDirectory: string;
   files: ConfigFile[];
+  dataBundles: string[];
 }
 export interface TableIndex {
   field: number;

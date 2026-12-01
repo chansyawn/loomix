@@ -45,23 +45,23 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     new Map(packages.map((entry) => [entry.source, entry.sha256])),
   );
   const displaySources = (id: number): EvidenceSource[] => {
-    const row = context.tables.rows(325).find((row) => context.tables.id(row) === id);
+    const row = context.tables.rows(profile.roots.ui).find((row) => context.tables.id(row) === id);
     return row
       ? [
           {
             kind: "table",
             file: "prepared/ed.obb",
-            table: 325,
+            table: profile.roots.ui,
             rowOffset: row.rowOffset,
             fields: [0, 4, 5],
           },
         ]
-      : [{ kind: "tableScan", file: "prepared/ed.obb", table: 325 }];
+      : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }];
   };
   const iconReferences = (id: number) =>
     [5, 4].flatMap((field) => {
       const value = context.tables.string(
-        context.tables.rows(325).find((row) => context.tables.id(row) === id),
+        context.tables.rows(profile.roots.ui).find((row) => context.tables.id(row) === id),
         field,
       );
       return value ? [value] : [];
@@ -192,7 +192,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     ),
   );
   const discovery = readVignetteDiscovery(source, index);
-  const purchases = readPurchaseOffers(context.tables, discovery, profile.dataRevision);
+  const purchases = readPurchaseOffers(context.tables);
   const neighborImages = readNeighborImages(
     context.tables,
     neighbors.database.neighbors,

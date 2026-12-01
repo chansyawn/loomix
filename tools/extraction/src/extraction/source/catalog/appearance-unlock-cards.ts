@@ -14,12 +14,8 @@ export function readAppearanceUnlockCards(
   assets: readonly IndexedAsset[],
   images: Pick<ReturnType<typeof imageCollector>, "need">,
 ) {
-  const { fields, spriteAtlas } = profile.appearance;
-  const configs = tables.byId(
-    profile.appearance.tables.cards,
-    undefined,
-    new Set(references.map(({ id }) => id)),
-  );
+  const { tables: roots, fields, spriteAtlas } = profile.appearance;
+  const configs = tables.byId(roots.cards, undefined, new Set(references.map(({ id }) => id)));
   const displayIds = new Set<number>();
   for (const [id, row] of configs) {
     const target = tables.uint(row, fields.cardItem);
@@ -40,7 +36,9 @@ export function readAppearanceUnlockCards(
     const targetId = tables.uint(row, fields.cardItem);
     if (!row || !targetId) return card;
     if (!main.has(targetId))
-      throw new Error(`Dangling appearance unlock card ${card.id}: 113.3 = ${targetId}`);
+      throw new Error(
+        `Dangling appearance unlock card ${card.id}: ${roots.cards}.${fields.cardItem} = ${targetId}`,
+      );
     if (!appearances.has(targetId)) {
       exclusions.push({ id: card.id, targetId, rowOffset: row.rowOffset });
       return card;
@@ -51,7 +49,9 @@ export function readAppearanceUnlockCards(
       !cardIcons.some((icon) => icon && !isPlaceholderIcon(icon)) ||
       cardIcons.some((icon, index) => icon !== targetIcons[index])
     )
-      throw new Error(`Appearance unlock card ${card.id}: inconsistent 325.4/5 for ${targetId}`);
+      throw new Error(
+        `Appearance unlock card ${card.id}: inconsistent ${profile.roots.ui}.4/5 for ${targetId}`,
+      );
     const name = tables.string(row, fields.cardBackground);
     const matches = sprites.filter((sprite) => sprite.Name === name);
     const overlays = matches.filter((sprite) => sprite.Source.includes("/Persistent/"));
@@ -63,7 +63,7 @@ export function readAppearanceUnlockCards(
       new Set(active.map((entry) => `${entry.Source}:${entry.PathID}`)).size !== 1
     )
       throw new Error(
-        `Appearance unlock card ${card.id}: missing or ambiguous 113.5 sprite ${name}`,
+        `Appearance unlock card ${card.id}: missing or ambiguous ${roots.cards}.${fields.cardBackground} sprite ${name}`,
       );
     const use = images.need(
       { kind: "item", id: card.id, field: "front.background" },

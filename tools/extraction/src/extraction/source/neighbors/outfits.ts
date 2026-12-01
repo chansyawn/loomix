@@ -4,6 +4,9 @@ import type { TableRow } from "../../types.ts";
 import { assertLayout, requiredText } from "./fields.ts";
 import type { NeighborEvidence, NeighborExclusion, NeighborOutfit } from "./types.ts";
 
+const modelField = profile.fields.neighborOutfitModels;
+const playerItemField = modelField + 4;
+
 type OutfitCandidate = Pick<
   NeighborOutfit,
   "id" | "neighborId" | "relationship" | "playerItemId"
@@ -95,20 +98,20 @@ function readCandidates(
         id: [0, "uint"],
         neighborId: [1, "uint"],
         slot: [2, "uint"],
-        smallModel: [7, "string"],
-        mediumModel: [8, "string"],
-        largeModel: [9, "string"],
-        unusedFlag: [10, "byte"],
-        playerItem: [11, "uint"],
+        smallModel: [modelField, "string"],
+        mediumModel: [modelField + 1, "string"],
+        largeModel: [modelField + 2, "string"],
+        unusedFlag: [modelField + 3, "byte"],
+        playerItem: [playerItemField, "uint"],
       },
-      12,
+      playerItemField + 1,
     );
     const id = tables.id(row);
     if (seenIds.has(id)) throw new Error(`Duplicate neighbor outfit ${id}`);
     seenIds.add(id);
 
     const rawNeighborId = tables.uint(row, 1);
-    const playerItemId = tables.uint(row, 11);
+    const playerItemId = tables.uint(row, playerItemField);
     const neighborId =
       rawNeighborId !== null && acceptedNeighborIds.has(rawNeighborId) ? rawNeighborId : null;
     // 仅在存在明确对应项时，才将百万区间判定为匹配。
@@ -132,7 +135,7 @@ function readCandidates(
           id >= 1_000_000
             ? "missing_explicit_player_counterpart"
             : "unconfirmed_neighbor_association",
-        sources: [fieldSource(tables, row, [0, 1, 11])],
+        sources: [fieldSource(tables, row, [0, 1, playerItemField])],
       });
       continue;
     }
@@ -182,11 +185,19 @@ function buildOutfit(
   if (!imagePath) throw new Error(`Missing neighbor outfit icon ${id}`);
   // 只有配置了模型的体型才能穿戴该服饰。
   const bodyTypes = (["small", "medium", "big"] as const).filter((_, index) =>
-    Boolean(tables.string(row, 7 + index)),
+    Boolean(tables.string(row, modelField + index)),
   );
   if (!bodyTypes.length) throw new Error(`Missing neighbor outfit models ${id}`);
 
-  addEvidence(records, id, tables, row, [0, 1, 2, 7, 8, 9, 11]);
+  addEvidence(records, id, tables, row, [
+    0,
+    1,
+    2,
+    modelField,
+    modelField + 1,
+    modelField + 2,
+    playerItemField,
+  ]);
   addEvidence(records, id, tables, slot.row, [0, 4]);
   addEvidence(records, id, tables, item, [0, 1, 2, 6, 7, 9, 11, 12, 13]);
   addEvidence(records, id, tables, display, [0, 4, 5, 27]);

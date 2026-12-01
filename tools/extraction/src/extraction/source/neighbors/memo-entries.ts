@@ -25,7 +25,7 @@ const taskSchema = z.object({
         z.object({
           leaf: z.object({
             isNot: z.literal(false),
-            npcFavorAtLevelUp: z
+            npcFavorLevelUnlock: z
               .object({ npcConfigId: IdSchema, targetLevel: IdSchema })
               .optional(),
           }),
@@ -70,11 +70,11 @@ export function readMemoEntries(source: string): MemoEntry[] {
       );
       assert.equal(input.name_l10n.textId, `quest_chapter_${id}_task_${input.id}_0_name`);
       const nodes = input.gettaskconditiontree.childList.nodeList;
-      const gates = nodes.flatMap(({ leaf }, index) => (leaf.npcFavorAtLevelUp ? [index] : []));
+      const gates = nodes.flatMap(({ leaf }, index) => (leaf.npcFavorLevelUnlock ? [index] : []));
       assert.equal(gates.length, 1, `Expected one friendship gate ${npcId}:${targetLevel}`);
       const gate = gates[0]!;
       assert.deepEqual(
-        nodes[gate]!.leaf.npcFavorAtLevelUp,
+        nodes[gate]!.leaf.npcFavorLevelUnlock,
         { npcConfigId: npcId, targetLevel },
         `Friendship entry ${npcId} level ${targetLevel}`,
       );
@@ -83,7 +83,7 @@ export function readMemoEntries(source: string): MemoEntry[] {
         targetLevel,
         sources: [
           chapter.proof(`/alltaskid/${position}`),
-          task.proof(`/gettaskconditiontree/childList/nodeList/${gate}/leaf/npcFavorAtLevelUp`),
+          task.proof(`/gettaskconditiontree/childList/nodeList/${gate}/leaf/npcFavorLevelUnlock`),
         ],
       };
     });

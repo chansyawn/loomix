@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { profile } from "../profile.ts";
 import type { Catalog, ItemOf } from "@loomix/schema/catalog";
 import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
@@ -20,13 +21,13 @@ export function verifyHarvestablePlants(
     ),
   );
   const owners = new Map<number, TableRow[]>();
-  for (const crop of tables.rows(144)) {
+  for (const crop of tables.rows(profile.roots.crops)) {
     if (!tables.vector(crop, 10)?.some((id) => products.get(id) === "作物")) continue;
     for (const id of tables.vector(crop, 8) ?? [])
       owners.set(id, [...(owners.get(id) ?? []), crop]);
   }
-  const main = tables.byId(318),
-    ui = new Map(tables.rows(325).map((row) => [tables.id(row), row]));
+  const main = tables.byId(profile.roots.items),
+    ui = new Map(tables.rows(profile.roots.ui).map((row) => [tables.id(row), row]));
   const actual = new Map(
     catalog.items.flatMap((item) =>
       item.kind === "cropPlant" || item.kind === "flowerPlant" ? [[item.id, item] as const] : [],
@@ -77,12 +78,17 @@ export function verifyHarvestablePlants(
           file: "prepared/ed.obb",
           table: source.root,
           rowOffset: source.rowOffset,
-          fields: source.root === 144 ? [0, 8, 10] : source.root === 241 ? [0, 1, 2] : [0, 1],
+          fields:
+            source.root === profile.roots.crops
+              ? [0, 8, 10]
+              : source.root === profile.roots.flowerStages
+                ? [0, 1, 2]
+                : [0, 1],
         })),
       );
     }
   };
-  for (const row of tables.rows(137)) {
+  for (const row of tables.rows(profile.roots.matureCrops)) {
     const crops = owners.get(tables.id(row));
     if (!crops) {
       exclude(row, "outside_admitted_crop_growth", [0, 1]);
@@ -94,7 +100,7 @@ export function verifyHarvestablePlants(
     check(row, "cropPlant", harvest, [...crops, row]);
   }
   assert.deepEqual(new Set(owners.keys()), expected, "Missing mature crop configuration");
-  for (const row of tables.rows(241)) {
+  for (const row of tables.rows(profile.roots.flowerStages)) {
     const targets = [tables.uint(row, 1), tables.uint(row, 2)].filter((id) => id !== null);
     if (!targets.some((id) => products.get(id) === "花")) {
       exclude(row, "no_listed_flower", [0, 1, 2]);

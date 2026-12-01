@@ -5,6 +5,7 @@ import type { ClientReadRecords } from "../extraction/model.ts";
 import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domain-schema.ts";
 import type { TableRow } from "../extraction/types.ts";
 import { verifyFieldSources } from "./evidence.ts";
+import { profile } from "../profile.ts";
 
 export function verifyCookingItems(
   catalog: Catalog,
@@ -14,10 +15,10 @@ export function verifyCookingItems(
   const products = new Set(
     catalog.items.filter((item) => item.kind === "dish").map((item) => item.id),
   );
-  const recipes = tables.byId(122);
+  const recipes = tables.byId(profile.roots.recipes);
   const expected = new Map<number, number>();
   const excluded = new Map<number, { productId: number | null; reason: string }>();
-  for (const row of tables.rows(318)) {
+  for (const row of tables.rows(profile.roots.items)) {
     if (tables.uint(row, 2) !== 300) continue;
     const id = tables.id(row);
     const recipe = recipes.get(id);
@@ -38,7 +39,7 @@ export function verifyCookingItems(
     "Independent cooking item exclusions",
   );
   assert.equal(exclusions.length, excluded.size);
-  const main = tables.byId(318);
+  const main = tables.byId(profile.roots.items);
   for (const item of items) assert.equal(item.name, tables.text(main.get(item.id), 1)?.trim());
   return expected.keys();
 }
@@ -57,15 +58,18 @@ export function verifyCookingRecipes(
     rowOffset: row.rowOffset,
     fields,
   });
-  const main = tables.byId(318);
-  const chanceRows = tables.rows(125);
+  const main = tables.byId(profile.roots.items);
+  const chanceRows = tables.rows(profile.roots.cookingChanceSources);
+  const recipeFields = profile.fields.recipes;
   const feast = catalog.collections.find((collection) => collection.id === 95208);
   assert.deepEqual(
     [...new Set(chanceRows.map((row) => tables.id(row)))].sort((left, right) => left - right),
     feast?.memberIds,
   );
   const milestones = ["烹饪时可能获得奇迹盛宴", "烹饪时获得奇迹盛宴的概率提升了"].map((text) => {
-    const rows = tables.rows(88).filter((row) => tables.text(row, 10) === text);
+    const rows = tables
+      .rows(profile.roots.chefLevels)
+      .filter((row) => tables.text(row, 10) === text);
     assert.equal(rows.length, 1, text);
     return rows[0]!;
   });
@@ -76,7 +80,7 @@ export function verifyCookingRecipes(
   ]);
   const rows = new Map(
     tables
-      .rows(122)
+      .rows(profile.roots.recipes)
       .filter((row) => dishes.some((dish) => dish.id === tables.uint(row, 4, 0)))
       .map((row) => [tables.uint(row, 4)!, row]),
   );
@@ -88,15 +92,15 @@ export function verifyCookingRecipes(
   for (const dish of dishes) {
     const row = rows.get(dish.id);
     if (!row || !dish.cooking) continue;
-    const difficulty = tables.byId(121).get(tables.uint(row, 2));
+    const difficulty = tables.byId(profile.roots.recipeDifficulty).get(tables.uint(row, 2));
     assert.equal(dish.cooking.difficultyId, tables.uint(row, 2));
     assert.equal(dish.cooking.difficulty, tables.text(difficulty, 1));
     assert.equal(dish.cooking.unlockCondition === null, tables.string(difficulty, 2) === null);
-    const taste = tables.string(row, 15);
+    const taste = tables.string(row, recipeFields.tastes);
     assert.deepEqual(dish.cooking.tastes, taste ? [...new Set(taste.split("|"))] : null);
-    const code = tables.uint(row, 16);
+    const code = tables.uint(row, recipeFields.cookware);
     const cookware = tables
-      .rows(126)
+      .rows(profile.roots.cookware)
       .filter((entry) => code !== null && tables.uint(entry, 2) === code);
     const cookwareName = cookware.length === 1 ? tables.string(cookware[0], 1) : null;
     assert.equal(dish.cooking.cookwareId, cookware.length === 1 ? tables.id(cookware[0]!) : null);
@@ -105,15 +109,15 @@ export function verifyCookingRecipes(
       {
         kind: "table",
         file,
-        table: 122,
+        table: profile.roots.recipes,
         rowOffset: row.rowOffset,
-        fields: [16],
+        fields: [recipeFields.cookware],
         ...(code === null ? {} : { rawUint: code }),
       },
       ...cookware.map((entry) => source(entry, [1, 2])),
     ];
     if (code !== null && !cookware.length)
-      cookwareSources.push({ kind: "tableScan", table: 126, file });
+      cookwareSources.push({ kind: "tableScan", table: profile.roots.cookware, file });
     verifyFieldSources(
       evidence,
       "catalog.items",
@@ -137,13 +141,13 @@ export function verifyCookingRecipes(
         present ? "confirmed" : "absent",
         present ? null : "cooking_field_not_configured",
       );
-    const fields = [20, 21, 25, 26, 30, 31, 35, 36];
+    const itemFields = recipeFields.slotTags.map((field) => field + 1);
+    const fields = recipeFields.slotTags.flatMap((field) => [field, field + 1]);
     const slots = fields.filter((field) => tables.fields(row)[field] != null);
     verify("slots", [source(row, [0, 4, ...fields])], slots.length > 0);
     slots.forEach((field, index) => {
       const sources = [source(row, [0, 4, field])];
-      if ([21, 26, 31, 36].includes(field))
-        sources.push(source(main.get(tables.uint(row, field))!, [0]));
+      if (itemFields.includes(field)) sources.push(source(main.get(tables.uint(row, field))!, [0]));
       verify(`slots.${index}`, sources, true);
     });
     const matches = chanceRows.filter((entry) => tables.id(entry) === dish.id);
@@ -166,7 +170,11 @@ export function verifyCookingRecipes(
       );
     } else {
       assert.equal(dish.cooking.chanceSource, null);
-      verify("chanceSource", [{ kind: "tableScan", file, table: 125 }], false);
+      verify(
+        "chanceSource",
+        [{ kind: "tableScan", file, table: profile.roots.cookingChanceSources }],
+        false,
+      );
     }
   }
 }

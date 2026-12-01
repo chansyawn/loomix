@@ -8,6 +8,7 @@ import { fieldSource, uintSource } from "../../evidence/table.ts";
 import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
 import { plainText } from "./model.ts";
 import { localizedSources } from "./collection/evidence.ts";
+import { profile } from "../../../profile.ts";
 
 export function readReferences(
   context: Pick<ContentContext, "tables" | "main">,
@@ -27,12 +28,12 @@ export function readReferences(
       [4, 5].map((field) => tables.string(row, field)).filter((path): path is string => !!path),
     ),
   ];
-  const currencyRows = tables.byId(325, iconPaths, new Set(currencyIds));
+  const currencyRows = tables.byId(profile.roots.ui, iconPaths, new Set(currencyIds));
   const proofs: SourceProof[] = [];
   const items = ids.map((id): WithImageUses<ItemOf<"reference">> => {
     const name = plainText(tables.text(main.get(id), 1));
     if (!name) throw new Error(`Unresolved referenced item ${id}`);
-    const rows = tables.rows(325).filter((row) => tables.id(row) === id);
+    const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === id);
     const details = rows.map((row) => {
       const key = tables.uint(row, 27);
       const entry = key ? tables.textmap[key] : undefined;
@@ -57,7 +58,7 @@ export function readReferences(
       status,
       sources: details.length
         ? details.flatMap((detail) => detail.sources)
-        : [{ kind: "tableScan", file: "prepared/ed.obb", table: 325 }],
+        : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }],
       ruleId: "client.catalog.reference_details",
       reasonCode:
         status === "confirmed"
@@ -112,11 +113,12 @@ export function readReferences(
       const sources: EvidenceSource[] = rows.map((row) => ({
         kind: "table",
         file: "prepared/ed.obb",
-        table: 325,
+        table: profile.roots.ui,
         rowOffset: row.rowOffset,
         fields: [0, 4, 5],
       }));
-      if (!sources.length) sources.push({ kind: "tableScan", file: "prepared/ed.obb", table: 325 });
+      if (!sources.length)
+        sources.push({ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui });
       image = {
         use: images.configured(
           { kind: "item", id, field: "image" },

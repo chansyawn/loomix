@@ -2,7 +2,7 @@ import { cookingEvidence } from "./cooking-evidence.ts";
 import { readCookingRecipes } from "./cooking.ts";
 import { emptyCatalog, recordSchemas } from "../../schema.ts";
 import type { EvidenceRecord, SelectedImage } from "../../types.ts";
-import { catalogSource, expectedCatalog } from "../../../profile.ts";
+import { catalogSource, profile } from "../../../profile.ts";
 import { validateModel } from "./model.ts";
 import type { ContentContext } from "./context.ts";
 import { buildRecord } from "./records/index.ts";
@@ -54,14 +54,15 @@ export function readContent(context: ContentContext) {
   validateModel(
     content,
     context.scope.ids,
-    expectedCatalog,
+    profile.expectedCatalog,
     new Set(context.vocabulary.qualityLabels.keys()),
   );
 
   if (
-    cookingAudit.counts.dishRecipes !== 121 ||
-    cookingAudit.counts.plantProductCandidates !== 40 ||
-    cookingAudit.counts.outsideScopeProducts !== 10
+    cookingAudit.counts.dishRecipes !== profile.expectedCookingScope.dishRecipes ||
+    cookingAudit.counts.plantProductCandidates !==
+      profile.expectedCookingScope.plantProductCandidates ||
+    cookingAudit.counts.outsideScopeProducts !== profile.expectedCookingScope.outsideScopeProducts
   )
     throw new Error(`Cooking scope changed: ${JSON.stringify(cookingAudit.counts)}`);
   return {

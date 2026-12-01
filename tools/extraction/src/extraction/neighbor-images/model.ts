@@ -28,7 +28,7 @@ const neighbor = z.strictObject({
   neighborId: IdSchema,
   name: z.string().min(1),
   socialAvatar: slot,
-  interior: slot,
+  interior: slot.nullable(),
   blueprints: z
     .strictObject({ stageId: IdSchema, itemId: IdSchema, small: slot, large: slot })
     .array(),
@@ -42,7 +42,7 @@ export type DiaryKind = z.infer<typeof diaryKind>;
 export function neighborImageSlots(records: NeighborImageRecords): NeighborImageSlot[] {
   return records.flatMap(({ socialAvatar, interior, blueprints, diary }) => [
     socialAvatar,
-    interior,
+    ...(interior ? [interior] : []),
     ...blueprints.flatMap(({ small, large }) => [small, large]),
     ...diary,
   ]);

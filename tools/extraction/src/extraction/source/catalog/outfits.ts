@@ -6,6 +6,7 @@ import { fieldSource, uintSource } from "../../evidence/table.ts";
 import type { ItemOf } from "@loomix/schema/catalog";
 import { readCatalogMetadata } from "./metadata/read.ts";
 import { localizedSources } from "./collection/evidence.ts";
+import { profile } from "../../../profile.ts";
 
 export function readOutfits(
   context: Pick<ContentContext, "tables" | "main" | "gameplayTags">,
@@ -16,10 +17,10 @@ export function readOutfits(
   const { tables } = context;
   if (!outfits.length) return { items: [], proofs: [] };
   const metadata = readCatalogMetadata(tables, context.gameplayTags.index);
-  const outfitRows = tables.byId(474);
+  const outfitRows = tables.byId(profile.roots.neighborOutfits);
   const proofs: SourceProof[] = [];
   const items = outfits.map((outfit): WithImageUses<ItemOf<"neighborOutfit">> => {
-    const rows = tables.rows(325).filter((row) => tables.id(row) === outfit.id);
+    const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === outfit.id);
     const qualities = rows.map((row) => tables.uint(row, 15, 0));
     if (new Set(qualities).size > 1)
       throw new Error(`Conflicting neighbor clothing qualities ${outfit.id}`);
@@ -60,11 +61,15 @@ export function readOutfits(
         reasonCode: value[field] === null ? "not_configured" : null,
       });
     const relationSources: EvidenceSource[] = [
-      uintSource(outfitRows.get(outfit.id)!, 11, targetId),
+      uintSource(outfitRows.get(outfit.id)!, profile.fields.neighborOutfitModels + 4, targetId),
     ];
     if (target) relationSources.push(fieldSource(target, [0]));
     else if (targetId !== null)
-      relationSources.push({ kind: "tableScan", file: "prepared/ed.obb", table: 318 });
+      relationSources.push({
+        kind: "tableScan",
+        file: "prepared/ed.obb",
+        table: profile.roots.items,
+      });
     proofs.push({
       owner: "item",
       id: outfit.id,

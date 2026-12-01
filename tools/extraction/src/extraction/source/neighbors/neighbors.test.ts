@@ -49,7 +49,7 @@ test("groups all story rows by chapter, sorts paragraphs and preserves styled te
 
 test("decodes story layout flags and records their source fields", (context) => {
   const rows = fixtureRows();
-  rows[668] = [
+  rows[681] = [
     [1010, 1, { text: "布局" }, 1, { text: "左图" }, "UISprite/Left.png", null, 1, 200002, 100, 2],
     [1010, 1, null, 2, { text: "右图" }, "UISprite/Right.png"],
     [1010, 1, null, 3, null, "UISprite/Portrait.png", 1],
@@ -72,7 +72,7 @@ test("decodes story layout flags and records their source fields", (context) => 
 for (const field of [6, 7]) {
   test(`rejects unsupported story layout flag in field ${field}`, (context) => {
     const rows = fixtureRows();
-    rows[668]![1]![field] = 2;
+    rows[681]![1]![field] = 2;
     const fixture = createFixture(rows);
     context.onTestFinished(fixture.cleanup);
     assert.throws(() => extractNeighbors(fixture.input), /Invalid story layout flags/);
@@ -81,7 +81,7 @@ for (const field of [6, 7]) {
 
 test("rejects empty story paragraphs", (context) => {
   const rows = fixtureRows();
-  rows[668]![0]![4] = null;
+  rows[681]![0]![4] = null;
   const fixture = createFixture(rows);
   context.onTestFinished(fixture.cleanup);
   assert.throws(() => extractNeighbors(fixture.input), /Empty story paragraph/);
@@ -95,7 +95,7 @@ test("故事奖励以唯一首段为准，并校验后段重复配置", ({ onTes
     "conflictingQuantity",
   ] as const) {
     const rows = fixtureRows();
-    const paragraphs = rows[668]!;
+    const paragraphs = rows[681]!;
     if (change === "missingReward") paragraphs[1]![8] = null;
     if (change === "noFirst") paragraphs.splice(1, 1);
     if (change === "duplicateFirst") paragraphs.push([...paragraphs[1]!]);
@@ -197,12 +197,12 @@ test("serialization is byte-stable when source rows arrive in a different order"
 
 test("adapter rejects changed scalar widths and unresolved TextMap hashes", (context) => {
   const rows = fixtureRows();
-  rows[41]![0]![4] = { byte: 117 };
+  rows[44]![0]![4] = { byte: 117 };
   const narrow = createFixture(rows);
   context.onTestFinished(narrow.cleanup);
   assert.throws(() => extractNeighbors(narrow.input), /width/);
   const badRows = fixtureRows();
-  badRows[668]![0]![4] = 999999;
+  badRows[681]![0]![4] = 999999;
   const unresolved = createFixture(badRows);
   context.onTestFinished(unresolved.cleanup);
   assert.throws(() => extractNeighbors(unresolved.input), /TextMap/);
@@ -221,7 +221,7 @@ test("invalid references and unexpected table fields stop extraction", (context)
     /out of bounds/,
   );
   const rows = fixtureRows();
-  rows[668]![0]!.push(...Array<null>(10).fill(null), 1);
+  rows[681]![0]!.push(...Array<null>(10).fill(null), 1);
   const changed = createFixture(rows);
   context.onTestFinished(changed.cleanup);
   assert.throws(() => extractNeighbors(changed.input), /layout/);
@@ -230,8 +230,8 @@ test("invalid references and unexpected table fields stop extraction", (context)
 test("rejects missing, incomplete or renamed allowlisted masters", (context) => {
   for (const change of ["missing", "model", "name"] as const) {
     const rows = fixtureRows();
-    const row = rows[41]!.find((row) => row[0] === 11)!;
-    if (change === "missing") rows[41] = rows[41]!.filter((candidate) => candidate !== row);
+    const row = rows[44]!.find((row) => row[0] === 11)!;
+    if (change === "missing") rows[44] = rows[44]!.filter((candidate) => candidate !== row);
     else if (change === "model") row[3] = null;
     else row[1] = { text: "不同名称" };
     const fixture = createFixture(rows);
@@ -242,8 +242,8 @@ test("rejects missing, incomplete or renamed allowlisted masters", (context) => 
 
 test("excludes fully configured non-allowlisted neighbors", (context) => {
   const rows = fixtureRows();
-  rows[630]!.push(rows[630]![0]!.map((cell, index) => (index === 5 ? 1014 : cell)));
-  rows[668]!.push([1014, 1, { text: "图塔故事" }, 1, { text: "正文" }, null]);
+  rows[643]!.push(rows[643]![0]!.map((cell, index) => (index === 5 ? 1014 : cell)));
+  rows[681]!.push([1014, 1, { text: "图塔故事" }, 1, { text: "正文" }, null]);
   const fixture = createFixture(rows);
   context.onTestFinished(fixture.cleanup);
   const database = extractNeighbors(fixture.input);

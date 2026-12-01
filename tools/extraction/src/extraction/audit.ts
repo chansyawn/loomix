@@ -13,6 +13,7 @@ import type { ClientSnapshot } from "../client/snapshot.ts";
 import { readJson, writeJson } from "../workflow/json.ts";
 import { manifestEntry, readManifestMaps } from "../client/versions.ts";
 import { dyeingSourceFiles } from "./source/hair-dyeing/inputs.ts";
+import { vignetteSourceFiles } from "./source/vignettes/inputs.ts";
 
 export async function audit(
   work: string,
@@ -27,6 +28,7 @@ export async function audit(
     ...images.map((image) => image.source),
     ...bindata.map((asset) => asset.Source),
     ...dyeingSourceFiles(sourceRoot),
+    ...vignetteSourceFiles(sourceRoot),
   ]);
   const records: SourceCheck[] = [];
   const configChecks: SourceAudit["configChecks"] = [];

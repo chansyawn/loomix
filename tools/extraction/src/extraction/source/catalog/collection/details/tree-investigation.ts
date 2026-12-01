@@ -1,12 +1,15 @@
 import type { Tables } from "../../../decode/tables.ts";
 import { tableSource } from "../evidence.ts";
+import { profile } from "../../../../../profile.ts";
 
 export function treeInvestigation(tables: Tables) {
-  const rules = tables.rows(327);
-  return tables.rows(708).map((tree) => {
+  const rules = tables.rows(profile.roots.treeDrops);
+  return tables.rows(profile.roots.treeGrowth).map((tree) => {
     const groupId = tables.uint(tree, 5);
     const rewards =
-      groupId === null ? [] : tables.rows(563).filter((row) => tables.id(row) === groupId);
+      groupId === null
+        ? []
+        : tables.rows(profile.starsea.dropGroups).filter((row) => tables.id(row) === groupId);
     const weights = rewards.map((row) => tables.uint(row, 5));
     return {
       id: tables.id(tree),

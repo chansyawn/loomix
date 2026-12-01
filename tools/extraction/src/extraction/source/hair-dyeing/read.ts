@@ -12,6 +12,7 @@ import type { DyeingInputs, FrozenDyeingJson } from "./inputs.ts";
 import { readDyeingInputs } from "./inputs.ts";
 import { resolveDyeingIcon } from "./icons.ts";
 import { materialProperties, resolveDyeingRegion } from "./regions.ts";
+import { profile } from "../../../profile.ts";
 
 export const dyeingDiagnosticsSchema = z.strictObject({
   hairstyles: z
@@ -55,9 +56,7 @@ export interface DyeingObservation {
   diagnostics: z.infer<typeof dyeingDiagnosticsSchema>;
 }
 
-const ruleTable = 110;
-const unlockTable = 111;
-const itemTable = 318;
+const { ruleTable, unlockTable, unavailableGroups } = profile.hairDyeing;
 const modes = new Map<number, HairDyeing["colorGroups"][number]["unlock"]["mode"]>([
   [1, "full"],
   [2, "partial"],
@@ -149,31 +148,36 @@ export function observeHairDyeing(
   const groupsById = byId(inputs.groups.value.colorGroups);
   const blocksById = byId(inputs.blocks.value.colorBlocks);
   const diagnostics: DyeingObservation["diagnostics"] = { hairstyles: [], colorGroups: [] };
+  const unlockRows = tables.byId(unlockTable);
   const unlocks = new Map(
-    tables.rows(unlockTable).map((row) => {
+    [...unlockRows.values()].flatMap((row) => {
       const id = tables.id(row);
       const mode = modes.get(tables.uint(row, 4, 0));
-      assert.ok(mode && groupsById.has(id), `Invalid dyeing unlock ${id}`);
+      assert.ok(mode, `Invalid dyeing unlock ${id}`);
+      if (!groupsById.has(id)) {
+        assert.ok(unavailableGroups.includes(id), `Missing dyeing unlock color group ${id}`);
+        return [];
+      }
       const match = tables.uint(row, 2, 0);
       assert.ok(match === 0 || match === 1, `Invalid flower match setting ${id}`);
       return [
-        id,
-        {
-          data: {
-            mode,
-            sort: tables.uint(row, 1, 0),
-            flowerMatchEnabled: match === 1,
-            unlockCost: amount(tables, row, 3),
-            dyeCost: mode === "partial" ? amount(tables, row, 5) : null,
+        [
+          id,
+          {
+            data: {
+              mode,
+              sort: tables.uint(row, 1, 0),
+              flowerMatchEnabled: match === 1,
+              unlockCost: amount(tables, row, 3),
+              dyeCost: mode === "partial" ? amount(tables, row, 5) : null,
+            },
+            source: table(row, 0, 1, 2, 3, 4, ...(mode === "partial" ? [5] : [])),
+            flowerMatchSource: table(row, 0, 2),
           },
-          source: table(row, 0, 1, 2, 3, 4, ...(mode === "partial" ? [5] : [])),
-          flowerMatchSource: table(row, 0, 2),
-          modeSource: table(row, 0, 4),
-        },
-      ] as const;
+        ] as const,
+      ];
     }),
   );
-  assert.equal(unlocks.size, tables.rows(unlockTable).length, "Duplicate dyeing unlock ID");
   const textMap = (hash: number | null) => {
     const text = hash === null ? undefined : tables.textmap[hash];
     const name = text?.nameZh?.trim() || null;
@@ -243,19 +247,14 @@ export function observeHairDyeing(
         const defaultColorBlockId = regionIdToDefaultColor?.[id] ?? null;
         const properties = materialProperties(region);
         const eligibleGroups = (originalIds ?? []).flatMap((groupId) => {
-          assert.ok(groupsById.has(groupId), `Unknown dyeing group ${itemId}:${id}:${groupId}`);
+          assert.ok(
+            groupsById.has(groupId) || unavailableGroups.includes(groupId),
+            `Unknown dyeing group ${itemId}:${id}:${groupId}`,
+          );
           const unlock = unlocks.get(groupId);
           return unlock ? [{ groupId, unlock }] : [];
         });
-        const purpose = published
-          ? resolveDyeingRegion(
-              itemId,
-              id,
-              properties,
-              regions.length,
-              eligibleGroups.map(({ unlock }) => unlock.data.mode),
-            )
-          : null;
+        const purpose = published ? resolveDyeingRegion(itemId, id, properties) : null;
         observed.push({
           id,
           internalName,
@@ -276,12 +275,6 @@ export function observeHairDyeing(
           ...purpose.properties.map(({ pointer }) =>
             assetJson(input, `/regions/${regionIndex}${pointer}`),
           ),
-          ...(purpose.legacy
-            ? [
-                assetJson(input, "/regions"),
-                ...eligibleGroups.map(({ unlock }) => unlock.modeSource),
-              ]
-            : []),
           textSource,
         ]);
         prove(
@@ -313,7 +306,7 @@ export function observeHairDyeing(
     .sort((left, right) => left.itemId - right.itemId);
 
   const flowerInputs = tables
-    .rows(itemTable)
+    .rows(profile.roots.items)
     .filter((row) => flowerIds.has(tables.id(row)))
     .flatMap((row) => {
       const itemId = tables.id(row);

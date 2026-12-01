@@ -93,6 +93,7 @@ export function readStarsea(
   });
 
   const activeIslets = new Set<number>();
+  const display = profile.fields.starseaIslets;
   const regions: WithImageUses<Starsea["regions"]> = regionRows.map((row) => {
     const id = tables.id(row);
     const galaxyId = tables.uint(row, 1);
@@ -186,15 +187,28 @@ export function readStarsea(
     condition: tables.string(row, 20),
     internalLabel: tables.string(row, 21),
     field22: tables.uint(row, 22),
-    displayedCreatureIds: itemIds(row, 25),
-    displayedSpecialtyIds: itemIds(row, 26),
-    illustrationPath: asset(row, 27),
+    displayedCreatureIds: itemIds(row, display.creatures),
+    displayedSpecialtyIds: itemIds(row, display.specialties),
+    illustrationPath: asset(row, display.illustration),
     disposition: activeIslets.has(tables.id(row))
       ? "linked"
       : excluded.has(tables.id(row))
         ? "test"
         : "unplaced",
-    source: tableSource(row, 0, 1, 16, 17, 18, 20, 21, 22, 25, 26, 27),
+    source: tableSource(
+      row,
+      0,
+      1,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22,
+      display.creatures,
+      display.specialties,
+      display.illustration,
+    ),
   }));
   const islets: WithImageUses<Starsea["islets"]> = rawIslets.flatMap((islet, index) => {
     const { id, name, iconStyleId, displayedCreatureIds, displayedSpecialtyIds } = islet;
@@ -207,21 +221,21 @@ export function readStarsea(
       collection,
       id,
       "displayedCreatureIds",
-      [tableSource(row, 25)],
+      [tableSource(row, display.creatures)],
       displayedCreatureIds ? undefined : "display_list_not_configured",
     );
     recordProof(
       collection,
       id,
       "displayedSpecialtyIds",
-      [tableSource(row, 26)],
+      [tableSource(row, display.specialties)],
       displayedSpecialtyIds ? undefined : "display_list_not_configured",
     );
     const use = images.configured(
       { kind: "starseaIslet", id, field: "illustration" },
       islet.illustrationPath,
       "illustration",
-      [tableSource(row, 27)],
+      [tableSource(row, display.illustration)],
     );
     return [
       { id, name, iconStyleId, displayedCreatureIds, displayedSpecialtyIds, illustration: { use } },

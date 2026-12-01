@@ -2,6 +2,7 @@ import type { CraftingRecipe } from "@loomix/schema/catalog";
 import type { TableRow } from "../../../types.ts";
 import type { Tables } from "../../decode/tables.ts";
 import { tableSource } from "../collection/evidence.ts";
+import { profile } from "../../../../profile.ts";
 
 type CraftingContext = { tables: Tables };
 
@@ -9,17 +10,19 @@ export function readCraftingRecipes(
   { tables }: CraftingContext,
   furnitureIds: ReadonlySet<number>,
 ) {
-  const main = tables.byId(318);
-  const sets = tables.byId(180);
+  const main = tables.byId(profile.roots.items);
+  const sets = tables.byId(profile.roots.inspoBoxes);
   const recipes: (CraftingRecipe & { id: number; inspoBoxId: number | null; row: TableRow })[] = [];
   const audit = [];
-  const recipeRows = tables.byId(568);
+  const recipeRows = tables.byId(profile.roots.craftingRecipes);
+  const slots = profile.fields.craftingMaterialSlots;
+  const evidenceFields = [0, 1, 3, ...slots.flatMap((field) => [field, field + 1])];
   for (const row of recipeRows.values()) {
     const id = tables.id(row);
     const productId = tables.uint(row, 1);
     const validCard = tables.uint(main.get(id), 2) === 19;
     const included = validCard && productId !== null && furnitureIds.has(productId);
-    const source = tableSource(tables, row, [0, 1, 2, 3, 9, 12, 13, 14, 15, 16, 17, 18, 19]);
+    const source = tableSource(tables, row, evidenceFields);
     audit.push({
       id,
       productId,
@@ -27,8 +30,7 @@ export function readCraftingRecipes(
       source,
     });
     if (!included || productId === null) continue;
-    if (tables.uint(row, 2) !== 1) throw new Error(`Unsupported crafting product quantity ${id}`);
-    const materials = [12, 14, 16, 18].flatMap((field) => {
+    const materials = slots.flatMap((field) => {
       const itemId = tables.uint(row, field),
         quantity = tables.uint(row, field + 1);
       if (itemId === null && quantity === null) return [];

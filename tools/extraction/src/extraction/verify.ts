@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { readCandidate, readVerifiedExtraction } from "./bundle.ts";
+import { type readCandidate, readVerifiedExtraction } from "./bundle.ts";
 import { readClientRecords } from "./source/read-client-records.ts";
 import { readVignetteDiscovery } from "./source/vignettes/inputs.ts";
 import { Tables, indexTables } from "./source/decode/tables.ts";
 import { decodeTextMap } from "./source/decode/textmap.ts";
 import { ObbReader } from "./source/decode/obb.ts";
-import { readJson, writeJson } from "../workflow/json.ts";
+import { readJson } from "../workflow/json.ts";
 import { verifyCatalogSources } from "../verify/catalog.ts";
 import { verifyCatalogReferences } from "../verify/catalog-references.ts";
 import { verifyAppearanceUnlockCards } from "../verify/appearance-unlock-cards.ts";
@@ -33,9 +33,9 @@ import { profile } from "../profile.ts";
 import { verifyFriendship } from "../verify/friendship.ts";
 import { readMemoEntries } from "./source/neighbors/memo-entries.ts";
 
-export async function verifyCandidate(directory: string, writeReport = true): Promise<void> {
-  const bundle = readCandidate(directory);
+export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void {
   const {
+    directory,
     dataset,
     clientReadRecords: observations,
     originals,
@@ -59,8 +59,6 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
     fieldEvidence.fields,
     tables,
     observations.diagnostics.purchases,
-    dataset.source.dataRevision,
-    discovery,
   );
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
   verifyStarseaSources(dataset, observations.starsea.diagnostics, tables);
@@ -156,7 +154,8 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
   );
   assert.deepEqual(
     cookingItems.filter((item) => !item.image).map((item) => [item.id, item.productId]),
-    [[2110336, 2010336]],
+    [],
+    "Missing cooking recipe item images",
   );
   verifyClientIconSources(observations.clientIcons, dataset.catalog, tables);
   verifyCraftingRelations(dataset.catalog, tables, observations.diagnostics.crafting);
@@ -168,17 +167,10 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
     readClientRecords(source, dataset.context.datasetId),
     "Reproducible client read records",
   );
-  if (writeReport)
-    writeJson(path.join(directory, "validation.json"), {
-      passed: true,
-      independentSources: true,
-      reproducible: true,
-      datasetId: dataset.context.datasetId,
-    });
 }
 
 export async function verifyExtraction(directory: string, expectedId?: string) {
   const bundle = await readVerifiedExtraction(directory, expectedId);
-  await verifyCandidate(directory, false);
+  verifyCandidate(bundle);
   return bundle;
 }

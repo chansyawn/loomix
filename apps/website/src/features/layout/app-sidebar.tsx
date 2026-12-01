@@ -5,7 +5,6 @@ import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import GithubIcon from "@/assets/icons/github.svg?react";
 import { site } from "@/site";
-import { DataSourceVersion } from "./data-source-version";
 import { InstallAppButton, useAppInstall } from "./install-app-button";
 import { SiteNoticePopover } from "./site-notice";
 import { ThemeModeButton } from "./theme-mode-button";
@@ -137,9 +136,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <p className="px-2 text-xs text-sidebar-foreground/65">
-          数据来源 · <DataSourceVersion />
-        </p>
         <div className="flex flex-wrap items-center gap-1 px-2">
           <ThemeModeButton />
           <Button
