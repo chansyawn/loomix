@@ -9,15 +9,15 @@ export interface CardSize {
 }
 
 export const compactGrid: GridLayout = {
-  breakpoints: [320, 488, 656, 824, 992, 1160],
+  breakpoints: [256, 488, 656, 824, 992, 1160],
   className:
-    "grid grid-cols-1 gap-4 @min-[320px]:grid-cols-2 @min-[488px]:grid-cols-3 @min-[656px]:grid-cols-4 @min-[824px]:grid-cols-5 @min-[992px]:grid-cols-6 @min-[1160px]:grid-cols-7",
+    "grid grid-cols-1 gap-4 @min-[256px]:grid-cols-2 @min-[488px]:grid-cols-3 @min-[656px]:grid-cols-4 @min-[824px]:grid-cols-5 @min-[992px]:grid-cols-6 @min-[1160px]:grid-cols-7",
 };
 
 export const wideGrid: GridLayout = {
-  breakpoints: [464, 704, 944, 1184],
+  breakpoints: [256, 704, 944, 1184],
   className:
-    "grid grid-cols-1 gap-4 @min-[464px]:grid-cols-2 @min-[704px]:grid-cols-3 @min-[944px]:grid-cols-4 @min-[1184px]:grid-cols-5",
+    "grid grid-cols-1 gap-4 @min-[256px]:grid-cols-2 @min-[704px]:grid-cols-3 @min-[944px]:grid-cols-4 @min-[1184px]:grid-cols-5",
 };
 
 export function gridGeometry(

@@ -4,8 +4,10 @@ import { compactGrid, gridGeometry, gridRow, wideGrid } from "./grid-layout";
 describe("collection grid geometry", () => {
   it.each([
     [100, 1],
-    [319, 1],
-    [320, 2],
+    [255, 1],
+    [256, 2],
+    [262, 2],
+    [288, 2],
     [487, 2],
     [488, 3],
     [655, 3],
@@ -26,14 +28,16 @@ describe("collection grid geometry", () => {
     );
     expect(result.columns).toBe(columns);
     expect(result.cardWidth * columns + (columns - 1) * 16).toBeCloseTo(width);
-    expect(result.cardWidth).toBeGreaterThanOrEqual(Math.min(width, 152));
+    expect(result.cardWidth).toBeGreaterThanOrEqual(Math.min(width, columns === 2 ? 120 : 152));
     expect(result.rowHeight).toBeCloseTo(result.cardWidth * 0.75 + 52);
   });
 
   it.each([
     [100, 1],
-    [463, 1],
-    [464, 2],
+    [255, 1],
+    [256, 2],
+    [262, 2],
+    [288, 2],
     [703, 2],
     [704, 3],
     [943, 3],
@@ -50,7 +54,7 @@ describe("collection grid geometry", () => {
     );
     expect(result.columns).toBe(columns);
     expect(result.cardWidth * columns + (columns - 1) * 16).toBeCloseTo(width);
-    expect(result.cardWidth).toBeGreaterThanOrEqual(Math.min(width, 224));
+    expect(result.cardWidth).toBeGreaterThanOrEqual(Math.min(width, columns === 2 ? 120 : 224));
     expect(result.rowHeight).toBeCloseTo((result.cardWidth * 4) / 7 + 36);
   });
 
