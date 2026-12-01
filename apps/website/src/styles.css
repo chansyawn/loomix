@@ -150,18 +150,6 @@ body {
   }
 }
 
-@layer components {
-  @variant max-md {
-    [data-slot="sidebar-wrapper"] {
-      @apply bg-sidebar;
-    }
-
-    [data-slot="sidebar-wrapper"] > [data-slot="sidebar-inset"] {
-      @apply m-2 rounded-2xl shadow-sm;
-    }
-  }
-}
-
 [data-slot="sidebar-wrapper"] > [data-slot="sidebar"][data-variant="inset"] {
   --sidebar-width: 14rem;
 }
