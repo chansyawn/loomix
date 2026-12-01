@@ -19,6 +19,6 @@ export const TAG_FILTER_ROOT_NAMES = [
 
 export const CATALOG_TAG_FILTER_POLICY: TagTreePolicy = {
   rootNames: TAG_FILTER_ROOT_NAMES,
-  labelOverrides: { ...TAG_LABEL_OVERRIDES, 含原料父级: "含肉蛋奶" },
+  labelOverrides: TAG_LABEL_OVERRIDES,
   labelPrefixes: TAG_LABEL_PREFIXES,
 };
