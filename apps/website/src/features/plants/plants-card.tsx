@@ -1,11 +1,8 @@
-import { Link } from "@tanstack/react-router";
 import type { PlantItem, PlantSeries } from "../omnidex-view.ts";
 import type { PlantStock } from "./model";
+import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { RecordImage } from "@/features/omnidex/record-image";
-import { RecordListCard } from "@/features/omnidex/record-list-card";
-import { useOmnidexOrigin } from "@/features/omnidex/navigation";
-import { catalogEntryLocation } from "../omnidex/entry-location";
 
 export function PlantsCard({ item }: { item: PlantItem | PlantStock }) {
   const category = "stockCategory" in item ? item.stockCategory : item.category;
@@ -14,18 +11,20 @@ export function PlantsCard({ item }: { item: PlantItem | PlantStock }) {
 }
 
 export function PlantSeriesCard({ series }: { series: PlantSeries }) {
-  const origin = useOmnidexOrigin();
   return (
-    <RecordListCard
-      name={series.name}
-      quality={series.quality}
-      image={<RecordImage key={series.image} image={series.image} name={series.name} />}
-      titleLink={
-        <Link {...catalogEntryLocation(series)} state={{ omnidexOrigin: origin }}>
-          {series.name}
-        </Link>
+    <CollectionDisplayCard
+      collection={series}
+      cover={
+        <RecordImage
+          key={series.image}
+          image={series.image}
+          name=""
+          background="none"
+          className="aspect-auto size-full"
+        />
       }
-      tags={series.plantIds === null ? null : `${series.plantIds.length} 种植物`}
+      memberCount={series.plantIds?.length ?? null}
+      unit="种植物"
     />
   );
 }

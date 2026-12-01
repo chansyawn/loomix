@@ -9,13 +9,16 @@ export function SeriesImage({
   memberIds,
   items,
   eager = false,
+  variant = "detail",
 }: {
   name: string;
   image: string | null;
   memberIds: readonly number[] | null;
   items: readonly Pick<CatalogEntrySummary, "id" | "name" | "image">[];
   eager?: boolean;
+  variant?: "detail" | "card";
 }) {
+  const sizeClass = variant === "card" ? "aspect-auto size-full" : "aspect-2/1";
   const preview = image ? [] : seriesPreview(memberIds, items);
   if (image || preview.length === 0)
     return (
@@ -25,15 +28,17 @@ export function SeriesImage({
         name={name}
         fit="cover"
         inset="none"
-        className="aspect-2/1"
+        className={sizeClass}
         eager={eager}
       />
     );
   return (
     <div
       className={cn(
-        "grid aspect-2/1 gap-1 bg-muted p-2",
+        "grid gap-1 bg-muted p-2",
         preview.length <= 3 ? "auto-cols-fr grid-flow-col grid-rows-1" : "grid-cols-3 grid-rows-2",
+        sizeClass,
+        variant === "card" && "pb-8",
       )}
     >
       {preview.map((item) => (

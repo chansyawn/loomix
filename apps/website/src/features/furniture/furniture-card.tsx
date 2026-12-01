@@ -1,9 +1,6 @@
-import { catalogEntryLocation } from "@/features/omnidex/entry-location";
-import { Link } from "@tanstack/react-router";
-import { RecordImage as FurnitureImage } from "@/features/omnidex/record-image";
-import { useOmnidexOrigin } from "@/features/omnidex/navigation";
+import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
+import { RecordImage } from "@/features/omnidex/record-image";
 import type { FurnitureItem, FurnitureSet } from "../omnidex-view.ts";
-import { RecordListCard } from "@/features/omnidex/record-list-card";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 
 export function FurnitureCard({ item }: { item: FurnitureItem }) {
@@ -11,27 +8,22 @@ export function FurnitureCard({ item }: { item: FurnitureItem }) {
 }
 
 export function FurnitureSetCard({ set }: { set: FurnitureSet }) {
-  const origin = useOmnidexOrigin();
   return (
-    <RecordListCard
-      name={set.name}
-      quality={set.quality}
-      image={
-        <FurnitureImage
+    <CollectionDisplayCard
+      collection={set}
+      cover={
+        <RecordImage
           key={set.image}
           image={set.image}
-          name={set.name}
+          name=""
           fit="cover"
           inset="none"
-          className="aspect-2/1"
+          background="none"
+          className="aspect-auto size-full"
         />
       }
-      titleLink={
-        <Link {...catalogEntryLocation(set)} state={{ omnidexOrigin: origin }}>
-          {set.name}
-        </Link>
-      }
-      tags={set.componentIds === null ? null : `${set.componentIds.length} 件家具`}
+      memberCount={set.componentIds?.length ?? null}
+      unit="件家具"
     />
   );
 }

@@ -1,7 +1,6 @@
 import { CarrotIcon, CookingPotIcon, LayersIcon } from "lucide-react";
-import { ListCardSkeleton } from "../list-page/card-skeleton";
-import { wideGrid } from "../list-page/grid-layout";
 import type { ListTab } from "../list-page/page";
+import { collectionDisplayPresentation } from "../omnidex/collection-display-card";
 import { itemDisplayPresentation } from "../omnidex/item-display-card";
 import type { DishView, View } from "./search";
 
@@ -18,8 +17,6 @@ export function listPresentation(view: DishView) {
   }[view];
   return {
     ...entry,
-    ...(view === "items"
-      ? itemDisplayPresentation()
-      : { grid: wideGrid(124), card: <ListCardSkeleton imageClassName="aspect-2/1" tags /> }),
+    ...(view === "items" ? itemDisplayPresentation() : collectionDisplayPresentation),
   };
 }

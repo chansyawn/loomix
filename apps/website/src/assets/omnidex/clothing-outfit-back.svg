@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" preserveAspectRatio="none" fill="none">
+  <path
+    d="M2 58C2 38 12 28 31 22C54 15 65 4 94 4C127 3 136 13 165 21C188 27 198 39 198 58V178H2Z"
+    fill="var(--muted)"
+  />
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 72" preserveAspectRatio="none" fill="none">
+  <path
+    d="M2 16C49 2 143-1 198 15V45C198 59 187 68 170 69C130 72 67 72 31 69C12 68 2 61 2 45Z"
+    fill="var(--secondary)"
+  />
+  <path
+    d="M2 43C5 56 16 61 32 62C77 66 129 66 169 63C185 62 194 54 198 45C198 59 187 68 170 69C130 72 67 72 31 69C12 68 2 61 2 45Z"
+    fill="currentColor"
+    fill-opacity=".38"
+  />
+</svg>
