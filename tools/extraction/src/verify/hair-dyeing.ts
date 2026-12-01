@@ -49,7 +49,6 @@ const partialProperties = new Set([
   "_TintColorHairPartial2",
   "_TintColorHairPartialShadow",
 ]);
-const legacyProperties = new Set(["_TintColorR", "_TintColorG", "_TintColorB", "_TintColorA"]);
 
 function labelAt(tables: Tables, hash: number | null) {
   const row = hash !== null ? tables.textmap[hash] : undefined;
@@ -118,26 +117,14 @@ function verifyHairstyles(
         !bases.length || !partials.length,
         `Independent mixed dyeing material ${itemId}:${id}`,
       );
-      let matches = bases.length ? bases : partials;
-      const sources: EvidenceSource[] = [];
-      if (!matches.length) {
-        matches = properties.filter(([property]) => legacyProperties.has(property));
-        assert.ok(
-          config.regions.length === 1 &&
-            new Set(matches.map(([property]) => property)).size === 4 &&
-            rows.length > 0 &&
-            rows.every((row) => tables.uint(row, 4) === 1),
-          `Independent unknown dyeing material ${itemId}:${id}`,
-        );
-        sources.push(asset(input, "/regions"), ...rows.map((row) => rowSource(row, [0, 4])));
-      }
+      const matches = bases.length ? bases : partials;
+      assert.ok(matches.length, `Independent unknown dyeing material ${itemId}:${id}`);
       const textHash = partials.length ? 2263953777 : 2263953776;
       const { name, textSource } = labelAt(tables, textHash);
       assert.ok(name && textSource, `Independent missing dyeing region text ${itemId}:${id}`);
       const field = `regions.${index}`;
       prove("hairstyleConfigs", itemId, `${field}.name`, [
         ...matches.map(([, pointer]) => asset(input, pointer)),
-        ...sources,
         textSource,
       ]);
       prove(

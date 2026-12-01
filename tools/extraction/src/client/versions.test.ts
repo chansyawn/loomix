@@ -74,25 +74,25 @@ test("client version and revisions are read from the snapshot", (t) => {
   const layout = { clientIni: "config.ini", gameRoot: "Game_Data" };
   const versions = path.join(root, layout.gameRoot, "Persistent/versions");
   const current = path.join(versions, "1");
-  fs.writeFileSync(clientIni, "game_version=0.95.2\n");
+  fs.writeFileSync(clientIni, "game_version=1.0.0\n");
   fs.mkdirSync(current, { recursive: true });
   assert.equal(readRevisions(current), undefined);
-  assert.equal(clientVersionLabel(root, layout), "0.95.2");
+  assert.equal(clientVersionLabel(root, layout), "1.0.0");
   fs.writeFileSync(
     path.join(current, "data_revision.json"),
-    JSON.stringify({ revision: 1449213, branch: "live_0.95" }),
+    JSON.stringify({ revision: 1729823, branch: "live_1.0" }),
   );
   assert.throws(() => readRevisions(current), /Incomplete revisions/);
-  fs.writeFileSync(path.join(current, "res_revision.json"), JSON.stringify({ revision: 1391927 }));
+  fs.writeFileSync(path.join(current, "res_revision.json"), JSON.stringify({ revision: 1698995 }));
   assert.deepEqual(readRevisions(current), {
-    data: { revision: 1449213, branch: "live_0.95" },
-    resource: { revision: 1391927 },
+    data: { revision: 1729823, branch: "live_1.0" },
+    resource: { revision: 1698995 },
   });
-  assert.equal(clientVersionLabel(root, layout), "0.95.2-d1449213-r1391927-m1");
+  assert.equal(clientVersionLabel(root, layout), "1.0.0-d1729823-r1698995-m1");
   fs.cpSync(current, path.join(versions, "2"), { recursive: true });
-  assert.equal(clientVersionLabel(root, layout), "0.95.2");
+  assert.equal(clientVersionLabel(root, layout), "1.0.0");
   fs.writeFileSync(path.join(current, "res_revision.json"), '{"revision":-1}');
   assert.throws(() => readRevisions(current));
-  fs.writeFileSync(clientIni, "game_version=../0.95.2\n");
+  fs.writeFileSync(clientIni, "game_version=../1.0.0\n");
   assert.throws(() => readClientVersion(clientIni), /Invalid game_version/);
 });

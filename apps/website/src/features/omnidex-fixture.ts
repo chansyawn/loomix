@@ -28,10 +28,10 @@ export const fixtureContext = {
   locale: "zh-CN",
 } as const;
 export const fixtureSource = {
-  gameVersion: "0.95.2",
-  dataRevision: 1449213,
-  resourceRevision: 1391927,
-  manifestId: "5662883",
+  gameVersion: "1.0.0",
+  dataRevision: 1729823,
+  resourceRevision: 1698995,
+  manifestId: "6985709",
 };
 
 export function catalogBase(record: CatalogEntrySummary) {

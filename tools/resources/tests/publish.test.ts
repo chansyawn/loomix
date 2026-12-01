@@ -213,9 +213,9 @@ test.each(["../escape", "r1/path", "", ".", ".."])("rejects unsafe release ID %s
 });
 
 test("requires an immutable HTTPS release base", () => {
-  expect(parseReleaseBase("https://assets.loomix.fun/releases/0.95.2-r1/").pathname).toBe(
-    "/releases/0.95.2-r1/",
-  );
+  expect(
+    parseReleaseBase("https://assets.loomix.fun/releases/20261201-g1.0.0-f35-r001/").pathname,
+  ).toBe("/releases/20261201-g1.0.0-f35-r001/");
   for (const value of [
     "http://assets.loomix.fun/releases/r1/",
     "https://assets.loomix.fun/latest/",

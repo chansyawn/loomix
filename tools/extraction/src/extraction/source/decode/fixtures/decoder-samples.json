@@ -1,15 +1,15 @@
 {
   "source": {
-    "version": "0.95.2",
-    "dataRevision": 1379138,
-    "edSha256": "be33202931fb067a49a0a99f61735e4fcfc32fda0271e012e205695511197367"
+    "version": "1.0.0",
+    "dataRevision": 1729823,
+    "edSha256": "827dcdb7cb05e42086e2d158704864fab38101ea0b9e5a9a072dd9273b9307f0"
   },
   "samples": [
     {
       "label": "odd icon path",
       "length": 71,
-      "encodedHex": "776c452f75745c7571765b646367477175506a6f6277736279725a553f6c477456615c605a564f6a5a6d72655b6358587c463f625c527768772d74605a4e3f64416b6271664b45",
-      "expected": "UISprite/Load/BigPic/DIYHandbook_TopicFurn/TopicFurn_Representative.png"
+      "encodedHex": "725d526f716b4d6e716b516f7175406e7463516f7968526f71775d5e7e635c6b7963577f546b683005314f6f4777565e0c3b25301a6f75757c2d74605a4e3f64416b6271664b45",
+      "expected": "UISprite/Load/Item/1599_Furn_301xiaobaijian_huangjindadouwandiaoxiang_b"
     },
     {
       "label": "long Chinese description",
@@ -24,21 +24,21 @@
       "expected": null
     },
     {
-      "encodedHex": "62452672010e3f5f",
+      "encodedHex": "624526720177055f",
       "expected": {
         "hash": 1028068211,
-        "index": 15165
+        "index": 16903
       }
     }
   ],
   "scalars": [
     {
-      "encodedHex": "530207bb",
-      "expectedUnsigned": 1512
+      "encodedHex": "5302045f",
+      "expectedUnsigned": 1548
     },
     {
-      "encodedHex": "acfdfd9f",
-      "expectedSigned": -52
+      "encodedHex": "acfdfd5b",
+      "expectedSigned": -248
     }
   ]
 }

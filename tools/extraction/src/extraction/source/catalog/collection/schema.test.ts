@@ -1,4 +1,5 @@
 import { expect, test } from "vite-plus/test";
+import { catalogSource } from "../../../../profile.ts";
 import { emptyCatalog } from "../schema/catalog.ts";
 import {
   emptyCollectionDetail,
@@ -7,11 +8,7 @@ import {
 } from "./schema.ts";
 
 function fixture() {
-  const base = emptyCatalog({
-    gameVersion: "0.95.2",
-    dataRevision: 1449213,
-    resourceRevision: 1391927,
-  });
+  const base = emptyCatalog(catalogSource);
   return {
     ...base,
     items: [

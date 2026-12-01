@@ -173,7 +173,6 @@ export function observeHairDyeing(
             },
             source: table(row, 0, 1, 2, 3, 4, ...(mode === "partial" ? [5] : [])),
             flowerMatchSource: table(row, 0, 2),
-            modeSource: table(row, 0, 4),
           },
         ] as const,
       ];
@@ -255,15 +254,7 @@ export function observeHairDyeing(
           const unlock = unlocks.get(groupId);
           return unlock ? [{ groupId, unlock }] : [];
         });
-        const purpose = published
-          ? resolveDyeingRegion(
-              itemId,
-              id,
-              properties,
-              regions.length,
-              eligibleGroups.map(({ unlock }) => unlock.data.mode),
-            )
-          : null;
+        const purpose = published ? resolveDyeingRegion(itemId, id, properties) : null;
         observed.push({
           id,
           internalName,
@@ -284,12 +275,6 @@ export function observeHairDyeing(
           ...purpose.properties.map(({ pointer }) =>
             assetJson(input, `/regions/${regionIndex}${pointer}`),
           ),
-          ...(purpose.legacy
-            ? [
-                assetJson(input, "/regions"),
-                ...eligibleGroups.map(({ unlock }) => unlock.modeSource),
-              ]
-            : []),
           textSource,
         ]);
         prove(

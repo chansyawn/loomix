@@ -1,4 +1,5 @@
 import { expect, expectTypeOf, test } from "vite-plus/test";
+import { catalogSource as source } from "../../../../profile.ts";
 import { CatalogSchema, emptyCatalog, parseCatalog, recordFields, recordTypes } from "./catalog.ts";
 import { attributeSchemas, recordSchemas } from "./records.ts";
 import type { Catalog } from "./catalog.ts";
@@ -26,7 +27,6 @@ function setRecipe(
           },
         ];
 }
-const source = { gameVersion: "0.95.2", dataRevision: 1449213, resourceRevision: 1391927 };
 const base = {
   name: "fixture",
   image: null,
