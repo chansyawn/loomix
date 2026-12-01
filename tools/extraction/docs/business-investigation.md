@@ -37,7 +37,9 @@
 
 ### 创想卡
 
-公测制作配方中未配置单次产出数量、所属创想盒和卡底。产物、材料与材料数量按配方收录，单次产出数量仍待确认。[创想卡配方读取](../src/extraction/source/catalog/crafting/read.ts)
+公测制作配方中未配置单次产出数量、所属创想卡集和逐卡卡底。创想卡集表也没有配置卡面。产物、材料与材料数量按配方收录。[创想卡配方读取](../src/extraction/source/catalog/crafting/read.ts)
+
+公测背包、物品详情和学习成功弹窗的创想卡底节点均绑定 `CardBag_001`。正式创想手册的列表样板绑定 `Bg_DIYCardItem`，详情区的 `BG_Recipe/img_bg` 未绑定 Sprite。逐卡换图仍缺少公测运行时依据。网站暂用与 `CardBag_001` 同图案的公测竖版素材 `CardBg_001`。[创想卡素材读取](../src/extraction/source/catalog/crafting/cards.ts)
 
 ## 菜谱与秘方
 

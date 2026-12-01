@@ -198,6 +198,11 @@ export const profile = {
   expected: { textmap: 129154, tables: 740 },
   expectedPlantStageCount: 385,
   cookingChance: { unlockText: 735256585, increaseText: 735256590 },
+  inspoCardBackground: {
+    reference: "CardBg_001",
+    source: "PetitPlanet_Data/StreamingAssets/AssetBundle/blocks/00/07320769.blk",
+    pathId: "3403744666632405638",
+  },
   cookingRecipeItems: {
     type: 300,
     background: {

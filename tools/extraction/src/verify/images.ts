@@ -59,27 +59,10 @@ function configuredReferences(
     assert.ok(reference, `Missing vignette image reference ${need.id}`);
     return [reference];
   }
-  if (owner.kind === "inspoBox" || owner.field === "front.background") {
-    if (
-      owner.kind === "item" &&
-      tables.uint(tables.byId(profile.roots.items).get(owner.id), 2) === 300
-    ) {
-      assert.deepEqual(need.sources, [
-        {
-          kind: "asset",
-          file: profile.cookingRecipeItems.background.source,
-          pathId: profile.cookingRecipeItems.background.pathId,
-        },
-      ]);
-      return ["UISprite/Load/Cooking/Bg_Cooking_Parket_Icon_Normal"];
-    }
-    const [root, field] =
-      owner.kind === "inspoBox"
-        ? [profile.roots.inspoBoxes, 11]
-        : [profile.roots.craftingRecipes, 9];
-    const row = tables.rows(root).find((entry) => tables.id(entry) === owner.id);
-    assert.ok(row, `Independent crafting image owner ${need.id}`);
-    const value = tables.string(row, field);
+  if (owner.kind === "inspoBox") {
+    const row = tables.byId(profile.roots.inspoBoxes).get(owner.id);
+    assert.ok(row && owner.field === "image", `Independent card set image owner ${need.id}`);
+    const value = tables.string(row, 11);
     return value ? [value] : [];
   }
   if (owner.kind.startsWith("starsea")) {
@@ -319,6 +302,13 @@ export function verifyImages(
           : [],
     ),
   );
+  const inspoCardUses = new Set<string>();
+  for (const item of observations.catalog.items) {
+    if (item.kind !== "inspoCard") continue;
+    const use = `item:${item.id}:front.background`;
+    assert.deepEqual(item.front.background, { use }, `Creation card image owner ${item.id}`);
+    inspoCardUses.add(use);
+  }
   const paymentIds = new Set(
     observations.catalog.purchaseOffers.map((offer) => offer.currencyItemId),
   );
@@ -365,6 +355,15 @@ export function verifyImages(
       observations.catalog.items.some(
         (item) => item.id === need.owner.id && item.kind === "reference",
       );
+    const inspoCard =
+      need.owner.kind === "item" &&
+      need.owner.field === "front.background" &&
+      inspoCardUses.delete(`item:${need.owner.id}:front.background`);
+    const cardBackground = inspoCard
+      ? profile.inspoCardBackground
+      : variant === "card-background" && !unlockCard
+        ? profile.cookingRecipeItems.background
+        : null;
     let references: string[];
     if (unlockCard) {
       const row = tables
@@ -374,6 +373,22 @@ export function verifyImages(
       assert.ok(row && name, `Missing appearance unlock card background ${need.id}`);
       assert.deepEqual(need.sources, [fieldSource(row, [0, 5])]);
       references = [name];
+    } else if (cardBackground) {
+      assert.equal(need.owner.kind, "item");
+      assert.equal(
+        need.id,
+        `item:${need.owner.id}:front.background`,
+        `Card background identity ${need.id}`,
+      );
+      assert.equal(
+        tables.uint(tables.byId(profile.roots.items).get(need.owner.id), 2),
+        inspoCard ? 19 : profile.cookingRecipeItems.type,
+        `Card background owner type ${need.id}`,
+      );
+      assert.deepEqual(need.sources, [
+        { kind: "asset", file: cardBackground.source, pathId: cardBackground.pathId },
+      ]);
+      references = [cardBackground.reference];
     } else {
       references = configuredReferences(need, observations, tables, source, dyeingIcons);
     }
@@ -426,12 +441,8 @@ export function verifyImages(
       references = references.filter(
         (reference) => normalize(reference.trim()) !== "uisprite/load/item/cloud",
       );
-    if (need.owner.field === "front.background") {
-      const craftingCard = observations.catalog.items.some(
-        (item) => item.id === need.owner.id && item.kind === "inspoCard",
-      );
-      assert.equal(need.required, !craftingCard, `Required card background ${need.id}`);
-    }
+    if (variant === "card-background")
+      assert.equal(need.required, true, `Required card background ${need.id}`);
     if (need.owner.kind === "vignette")
       assert.equal(need.required, true, `Required vignette illustration ${need.id}`);
     let placeholderOnly = false;
@@ -466,6 +477,18 @@ export function verifyImages(
     const candidates = eligible.flatMap((reference, rank) => {
       if (placeholderOnly) return [];
       if (blueprint) return [{ reference, rank, object: blueprint.object }];
+      if (inspoCard) {
+        const { source, pathId } = profile.inspoCardBackground;
+        const packageSha256 = packages.get(source);
+        assert.ok(packageSha256, `Frozen creation card sprite ${need.id}`);
+        const object = identity({ packageSha256, assetType: "Sprite", pathId });
+        assert.equal(
+          objects.get(object)?.resourceName,
+          reference,
+          `Creation card sprite ${need.id}`,
+        );
+        return [{ reference, rank, object }];
+      }
       if (unlockCard) {
         const members = (
           byContainer.get(`Sprite:${normalize(profile.appearance.spriteAtlas)}`) ?? []
@@ -523,11 +546,11 @@ export function verifyImages(
         reference,
         currency || need.owner.kind.startsWith("starsea") || variant === "card-background",
       );
-      if (variant === "card-background" && need.sources[0]?.kind === "asset") {
+      if (cardBackground) {
         assert.equal(asset?.Type, "Sprite");
-        assert.equal(asset.Name, "Bg_Cooking_Parket_Icon_Normal");
-        assert.equal(asset.Source, need.sources[0].file);
-        assert.equal(asset.PathID, need.sources[0].pathId);
+        assert.equal(asset.Name, reference.split("/").at(-1));
+        assert.equal(asset.Source, cardBackground.source);
+        assert.equal(asset.PathID, cardBackground.pathId);
       }
       return asset
         ? [
@@ -561,6 +584,7 @@ export function verifyImages(
       reason: ordered.length ? null : need.reason,
     });
   }
+  assert.equal(inspoCardUses.size, 0, "Every creation card has a background lookup");
   assert.equal(currencyUses.size, 0, "Every payment reference has an image lookup");
   assert.equal(blueprints.size, 0, "Every house blueprint has its large illustration");
   assert.deepEqual(

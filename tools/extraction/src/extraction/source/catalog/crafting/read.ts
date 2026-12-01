@@ -16,7 +16,7 @@ export function readCraftingRecipes(
   const audit = [];
   const recipeRows = tables.byId(profile.roots.craftingRecipes);
   const slots = profile.fields.craftingMaterialSlots;
-  const evidenceFields = [0, 1, 3, 9, ...slots.flatMap((field) => [field, field + 1])];
+  const evidenceFields = [0, 1, 3, ...slots.flatMap((field) => [field, field + 1])];
   for (const row of recipeRows.values()) {
     const id = tables.id(row);
     const productId = tables.uint(row, 1);
