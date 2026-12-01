@@ -65,7 +65,7 @@ export function ColorLookup({ data }: { data: DyeingTopic }) {
       ) : (
         <Empty>
           <EmptyDescription>当前品阶没有可用配方</EmptyDescription>
-          <Button variant="outline" className="h-7" onClick={() => setQuality(null)}>
+          <Button variant="secondary" className="h-7" onClick={() => setQuality(null)}>
             查看全部品阶
           </Button>
         </Empty>

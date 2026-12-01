@@ -44,7 +44,7 @@ export function ListLoading<V extends string, S extends string>({
         disabled
         filters={
           toolbar.filters ?? (
-            <Button variant="outline" disabled>
+            <Button variant="secondary" disabled>
               <SlidersHorizontalIcon data-icon="inline-start" />
               筛选
             </Button>

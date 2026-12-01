@@ -16,8 +16,7 @@ export function ListLayoutToggle({
   return (
     <ToggleGroup
       aria-label={`${title}展示方式`}
-      variant="outline"
-      spacing={0}
+      spacing={1}
       value={[layout]}
       disabled={disabled}
       onValueChange={([value]) => {

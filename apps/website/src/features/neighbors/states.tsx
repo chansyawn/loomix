@@ -45,7 +45,7 @@ export function NeighborNotFound() {
     <PageNotFound
       title="没有找到这位友邻"
       action={
-        <Button variant="outline" nativeButton={false} render={<NeighborsReturnLink />}>
+        <Button nativeButton={false} render={<NeighborsReturnLink />}>
           返回友邻列表
         </Button>
       }

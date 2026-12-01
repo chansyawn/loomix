@@ -55,7 +55,7 @@ export const Route = createFileRoute("/catalog_/$id")({
     <PageNotFound
       title="未找到已收录物品"
       action={
-        <Button variant="outline" nativeButton={false} render={<OmnidexReturnLink />}>
+        <Button nativeButton={false} render={<OmnidexReturnLink />}>
           返回图鉴列表
         </Button>
       }

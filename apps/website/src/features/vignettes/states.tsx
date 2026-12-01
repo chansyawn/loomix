@@ -54,7 +54,7 @@ export function VignetteNotFound() {
     <PageNotFound
       title="未找到小栖地"
       action={
-        <Button variant="outline" nativeButton={false} render={<VignetteReturnLink />}>
+        <Button nativeButton={false} render={<VignetteReturnLink />}>
           返回小栖地列表
         </Button>
       }

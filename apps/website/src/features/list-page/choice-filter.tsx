@@ -33,7 +33,6 @@ export function ListChoiceFilter({
     <ToggleGroup
       aria-label={label}
       className="max-w-full flex-wrap"
-      variant="outline"
       value={[value]}
       disabled={disabled}
       onValueChange={([next]) => {

@@ -46,7 +46,7 @@ export function StarseaNotFound() {
     <PageNotFound
       title="未找到星屿"
       action={
-        <Button variant="outline" nativeButton={false} render={<StarseaReturnLink />}>
+        <Button nativeButton={false} render={<StarseaReturnLink />}>
           返回星海列表
         </Button>
       }

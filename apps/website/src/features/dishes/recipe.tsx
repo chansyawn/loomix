@@ -23,7 +23,7 @@ import {
 
 function ConditionToken({ token }: { token: RecipeConditionToken }) {
   if (token.kind === "tag")
-    return <Badge variant={token.resolved ? "secondary" : "outline"}>{token.label}</Badge>;
+    return <Badge variant={token.resolved ? "secondary" : "ghost"}>{token.label}</Badge>;
   return (
     <span
       className={

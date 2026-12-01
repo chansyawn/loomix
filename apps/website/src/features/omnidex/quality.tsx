@@ -26,7 +26,7 @@ export function QualityMarker({ quality }: { quality: number }) {
 export function QualityBadge({ quality }: { quality: number | null }) {
   if (quality === null) return null;
   return (
-    <Badge variant="outline">
+    <Badge variant="ghost">
       <span className="size-1.5 rounded-full" style={{ background: qualityBackgrounds[quality] }} />
       {qualityNames[quality]}
     </Badge>

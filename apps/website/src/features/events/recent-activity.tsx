@@ -21,7 +21,7 @@ import { siteEvents } from "./events";
 import { recentEntries } from "./recent-entries";
 
 const statusVariants = {
-  已结束: "outline",
+  已结束: "ghost",
   即将开始: "secondary",
   进行中: "default",
 } as const;
@@ -51,9 +51,9 @@ export function RecentActivity() {
             {entries.map(({ id, title, time, status, description, neighbor }) => (
               <div key={id} role="listitem">
                 <Item
-                  variant="outline"
                   size="xs"
                   className="flex-nowrap"
+                  variant="muted"
                   render={
                     neighbor && <Link to="/neighbors/$id" params={{ id: String(neighbor.id) }} />
                   }

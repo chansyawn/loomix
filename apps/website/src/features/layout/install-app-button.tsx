@@ -127,7 +127,7 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
         </DialogHeader>
         {guidePlatform && <InstallGuideSteps guide={installGuides[guidePlatform]} />}
         <Collapsible>
-          <CollapsibleTrigger render={<Button variant="outline" size="sm" />}>
+          <CollapsibleTrigger render={<Button variant="secondary" size="sm" />}>
             {guidePlatform ? "其他平台" : "查看各平台安装步骤"}
             <ChevronDownIcon
               aria-hidden="true"
@@ -148,7 +148,7 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
           </CollapsibleContent>
         </Collapsible>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>关闭</DialogClose>
+          <DialogClose render={<Button variant="secondary" />}>关闭</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

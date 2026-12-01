@@ -23,7 +23,7 @@ export function ListEmpty({ title, onClear }: { title: string; onClear?: () => v
       </EmptyHeader>
       {onClear && (
         <EmptyContent>
-          <Button variant="outline" onClick={onClear}>
+          <Button variant="secondary" onClick={onClear}>
             清空筛选
           </Button>
         </EmptyContent>

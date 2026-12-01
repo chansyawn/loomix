@@ -36,7 +36,7 @@ export function FlowersPage({
               <Button
                 key={group.id}
                 type="button"
-                variant={group.id === selected.id ? "default" : "outline"}
+                variant={group.id === selected.id ? "default" : "ghost"}
                 aria-pressed={group.id === selected.id}
                 onClick={() => onSelect?.(group.id)}
               >

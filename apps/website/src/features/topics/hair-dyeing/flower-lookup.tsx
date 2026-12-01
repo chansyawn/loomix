@@ -56,7 +56,7 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
             </div>
             <span className="text-xs text-muted-foreground">染发匹配色 · {selected.tag}</span>
             <Button
-              variant="outline"
+              variant="secondary"
               className="h-7"
               autoFocus
               aria-label={`更换花材，当前为${selected.name}`}

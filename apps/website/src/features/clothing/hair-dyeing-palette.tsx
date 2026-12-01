@@ -51,7 +51,7 @@ export function HairDyeingPalette({ state }: { state: DetailResourceState<HairDy
         <p role="status" className="text-sm text-muted-foreground">
           染发数据暂时无法加载
         </p>
-        <Button variant="outline" size="sm" onClick={state.retry}>
+        <Button variant="secondary" size="sm" onClick={state.retry}>
           重新加载
         </Button>
       </div>

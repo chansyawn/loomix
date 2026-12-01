@@ -22,7 +22,7 @@ export function DishEffects({ effects }: { effects: DishItem["effects"] }) {
               <ConceptIcon icon={effect.icon} />
               <span className="font-medium">{effect.name || "未命名效果"}</span>
               {metadata.map((value) => (
-                <Badge key={value} variant="outline" className="h-6">
+                <Badge key={value} variant="secondary" className="h-6">
                   {value}
                 </Badge>
               ))}

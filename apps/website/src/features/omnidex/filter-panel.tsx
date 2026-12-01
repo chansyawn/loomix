@@ -198,7 +198,7 @@ export function FilterPanel<K extends string>({
   );
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button variant="outline" />}>
+      <SheetTrigger render={<Button variant="secondary" />}>
         <SlidersHorizontalIcon data-icon="inline-start" />
         筛选
         {count > 0 && <Badge>{count}</Badge>}

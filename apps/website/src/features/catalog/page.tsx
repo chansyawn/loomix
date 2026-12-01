@@ -72,7 +72,6 @@ export function CatalogPage({
               group.key === "tags" ? (
                 <ToggleGroup
                   aria-label="标签匹配方式"
-                  variant="outline"
                   value={[query.tagMode]}
                   onValueChange={([mode]) => {
                     if (mode === "and" || mode === "or") update({ tagMode: mode });
