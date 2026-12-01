@@ -73,7 +73,7 @@ test("列表按模板 ID 排序并解析地形和配图", () => {
   const vignettes = { templates: [vignette(2001), entry], fallbackItems: [] };
   vignettes.templates[0]!.site = "water-edge";
   expect(toVignetteList(vignettes, assets)).toEqual([
-    expect.objectContaining({ id: 1002, terrain: "陆地", size: "6 × 6 格", stars: "2 星" }),
+    expect.objectContaining({ id: 1002, terrain: "陆地", size: "6 × 6 格", stars: 2 }),
     expect.objectContaining({ id: 2001, terrain: "水边", image: assets.images[0]!.file }),
   ]);
   expect(() =>

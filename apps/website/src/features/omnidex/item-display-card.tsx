@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { cn } from "cn";
 import ItemDisplayBase from "@/assets/omnidex/item-display-base.svg?react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid, type GridLayout } from "../list-page/grid-layout";
@@ -21,13 +22,16 @@ const itemDisplayGrid: GridLayout = {
 export function ItemDisplayCard({
   item,
   subtitle,
+  variant = "list",
 }: {
   item: Pick<CatalogEntrySummary, "id" | "name" | "image" | "quality">;
   subtitle?: string | null;
+  variant?: "list" | "member";
 }) {
   const origin = useOmnidexOrigin();
   const { image, name, quality } = item;
   const tint = quality === null ? "var(--border)" : displayTints[quality];
+  const Title = variant === "member" ? "p" : "h2";
 
   return (
     <Link
@@ -48,9 +52,15 @@ export function ItemDisplayCard({
         />
       </span>
       <div className={captionClass}>
-        <h2 className="max-w-full truncate font-heading text-base/6 font-semibold" title={name}>
+        <Title
+          className={cn(
+            "max-w-full font-heading font-semibold",
+            variant === "member" ? "line-clamp-2 text-sm/5" : "truncate text-base/6",
+          )}
+          title={name}
+        >
           {name}
-        </h2>
+        </Title>
         {subtitle?.trim() ? (
           <span className="max-w-full truncate text-xs/4 text-muted-foreground" title={subtitle}>
             {subtitle}

@@ -1,6 +1,4 @@
-import { ListCard } from "@/features/list-page/list-card";
 import { ListPage } from "@/features/list-page/page";
-import { RecordImage } from "@/features/omnidex/record-image";
 import { ListToolbar } from "@/features/list-page/toolbar";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/list-page/choice-filter";
 import { ListResultsSummary } from "@/features/list-page/results-summary";
@@ -14,7 +12,8 @@ import {
   type VignetteSearch,
 } from "./search";
 import { siteLabels, type VignetteSummary } from "./view";
-import { vignetteColumns, VignetteLink, vignetteListPresentation } from "./list-presentation";
+import { vignetteColumns, vignetteListPresentation } from "./list-presentation";
+import { VignetteCard } from "./vignette-card";
 
 export function VignetteListPage({
   entries,
@@ -67,21 +66,7 @@ export function VignetteListPage({
         getRowId={(entry) => String(entry.id)}
         label="小栖地表格"
         grid={grid}
-        renderCard={(entry) => (
-          <ListCard
-            name={entry.name}
-            image={
-              <RecordImage
-                image={entry.image}
-                name={entry.name}
-                inset="none"
-                className="aspect-2/1"
-              />
-            }
-            titleLink={<VignetteLink entry={entry} origin={origin} />}
-            tags={`${entry.size} · ${entry.stars} · ${entry.terrain}`}
-          />
-        )}
+        renderCard={(entry) => <VignetteCard entry={entry} origin={origin} />}
         empty={<ListEmpty title="小栖地" onClear={entries.length ? clear : undefined} />}
       />
     </ListPage>

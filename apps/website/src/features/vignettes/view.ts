@@ -82,7 +82,7 @@ function summarize(
     name: name.zh,
     image: requiredEntry(image(illustration), `illustration ${id}`),
     size: `${footprint.width} × ${footprint.height} 格`,
-    stars: `${stars} 星`,
+    stars,
     site,
     terrain: siteLabels[site],
   };

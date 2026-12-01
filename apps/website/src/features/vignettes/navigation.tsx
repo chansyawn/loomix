@@ -1,6 +1,7 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { vignetteSearchDefaults, type VignetteSearch } from "./search";
+import type { VignetteSummary } from "./view";
 
 export type VignetteOrigin = { search: VignetteSearch; index: number };
 
@@ -8,6 +9,29 @@ declare module "@tanstack/react-router" {
   interface HistoryState {
     vignetteOrigin?: VignetteOrigin;
   }
+}
+
+export function VignetteLink({
+  entry,
+  origin,
+  className,
+  children,
+}: {
+  entry: VignetteSummary;
+  origin?: VignetteOrigin;
+  className?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <Link
+      to="/vignettes/$id"
+      params={{ id: String(entry.id) }}
+      state={origin && { vignetteOrigin: origin }}
+      className={className}
+    >
+      {children ?? entry.name}
+    </Link>
+  );
 }
 
 export function VignetteReturnLink({ children, ...props }: Omit<ComponentProps<"a">, "href">) {

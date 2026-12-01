@@ -42,7 +42,7 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
       title={entry.name}
       titleMetadata={
         <DetailTitleMetadata id={entry.id} category="小栖地">
-          {entry.stars}
+          {entry.stars} 星
         </DetailTitleMetadata>
       }
       fieldGroups={[

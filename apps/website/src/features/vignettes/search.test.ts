@@ -19,7 +19,7 @@ test("拼音和地形条件同时参与筛选", () => {
     name: "微风花丛地",
     image: "image.webp",
     size: "6 × 6 格",
-    stars: "2 星",
+    stars: 2,
     site: "land",
     terrain: "陆地",
   };

@@ -1,32 +1,11 @@
-import { Link } from "@tanstack/react-router";
 import type { CollectionMemberKind } from "@loomix/schema/catalog";
 import type { DetailField, DetailSection } from "../detail-page/detail-page";
 import type { CatalogEntrySummary } from "../omnidex-view";
-import { catalogEntryLocation, relatedItemLocation } from "./entry-location";
+import { relatedItemLocation } from "./entry-location";
 import { collectionLabels } from "./collection-labels";
 import { GameplayRelationItem } from "./gameplay-relation-item";
-import { RecordListCard } from "./record-list-card";
-import { RecordImage } from "./record-image";
-import { useOmnidexOrigin } from "./navigation";
+import { ItemDisplayCard } from "./item-display-card";
 import { quantityField, type DetailEntry } from "../detail-page/field-model";
-
-function MemberCard({ item }: { item: CatalogEntrySummary }) {
-  const origin = useOmnidexOrigin();
-  return (
-    <RecordListCard
-      size="sm"
-      titleAs="p"
-      name={item.name}
-      quality={item.quality}
-      image={<RecordImage image={item.image} name={item.name} />}
-      titleLink={
-        <Link {...catalogEntryLocation(item)} state={{ omnidexOrigin: origin }}>
-          {item.name}
-        </Link>
-      }
-    />
-  );
-}
 
 export function collectionMembers(
   kind: CollectionMemberKind,
@@ -46,7 +25,7 @@ export function collectionMembers(
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-2">
             {items.map((item) => (
               <li className="min-w-0" key={item.id}>
-                <MemberCard item={item} />
+                <ItemDisplayCard item={item} variant="member" />
               </li>
             ))}
           </ul>
