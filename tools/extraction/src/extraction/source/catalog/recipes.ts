@@ -135,7 +135,7 @@ export function ingredientExpressionItemIds(
   return [...first].filter((id) => rest.every((set) => set.has(id))).sort((a, b) => a - b);
 }
 
-export const slotTagColumns = [20, 25, 30, 35] as const;
+export const slotTagColumns = profile.fields.recipes.slotTags;
 
 function readSlot(
   tables: Tables,
@@ -242,7 +242,7 @@ export function buildCookingAudit(input: CookingAuditInput) {
             : "outside_scope",
       fields: {
         difficultyId: tables.uint(row, 2),
-        cookwareId: tables.uint(row, 16),
+        cookwareId: tables.uint(row, profile.fields.recipes.cookware),
         ingredientSlots,
       },
       source: {
@@ -254,7 +254,7 @@ export function buildCookingAudit(input: CookingAuditInput) {
           0,
           2,
           4,
-          16,
+          profile.fields.recipes.cookware,
           ...slotTagColumns.flatMap((field) => [field, field + 1]),
           ...ingredientSlots.flatMap((entry) => entry.auxiliary.map(({ field }) => field)),
         ],

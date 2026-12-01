@@ -2,6 +2,7 @@ import type { ContentContext } from "../context.ts";
 import type { SelectedImage, IconMatch } from "../../../types.ts";
 import type { readPlantings } from "./read.ts";
 import type { TableRow } from "../../../types.ts";
+import { profile } from "../../../../profile.ts";
 
 export interface PlantImageAudit {
   kind: "seed" | "stage";
@@ -48,7 +49,7 @@ export function plantingImageCandidates(
     ...plants.growths.flatMap((growth) => growth.stages.map((stage) => stage.id)),
   ]);
   const rows = context.tables.byId(
-    325,
+    profile.roots.ui,
     (row) => [4, 5].map((field) => context.tables.string(row, field)),
     ids,
   );

@@ -10,6 +10,7 @@ import { verifyTreeDrops } from "./tree-drops.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
 import type { Dataset } from "@loomix/schema/dataset";
 import type { Row } from "../extraction/types.ts";
+import { profile } from "../profile.ts";
 
 export function verifyListAttributes(
   dataset: Dataset,
@@ -17,10 +18,10 @@ export function verifyListAttributes(
   tables: Tables,
   seasonLabel: (key: string) => string | null,
 ) {
-  const main = tables.byId(318);
+  const main = tables.byId(profile.roots.items);
   const items = new Map(dataset.catalog.items.map((item) => [item.id, item]));
   const display = tables.byId(
-    325,
+    profile.roots.ui,
     (row) => tables.string(row, 34),
     new Set(
       dataset.catalog.items.filter((item) => item.kind === "creature").map((item) => item.id),
@@ -105,8 +106,8 @@ export function verifyListAttributes(
 }
 
 export function verifyCollectionFields(catalog: CollectionObservations, tables: Tables) {
-  const content = tables.byId(93);
-  const creatureScales = tables.byId(132);
+  const content = tables.byId(profile.roots.content);
+  const creatureScales = tables.byId(profile.roots.creatureScale);
   const requiredFields = new Map<string, unknown>();
   for (const record of catalog.items) {
     const detail = catalog.details.find((entry) => entry.id === record.id);

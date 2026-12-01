@@ -9,12 +9,13 @@ import { removeWithin } from "../../workflow/fs.ts";
 import type { AssetMapAsset } from "../../client/asset-map.ts";
 import type { ConfigSource as EnvironmentConfigSource } from "../../environment/config-source.ts";
 import { exportBinData } from "./decode/bin-assets.ts";
+import { readConfigAssets, withConfigAssets } from "./decode/config-assets.ts";
 import { ObbReader } from "./decode/obb.ts";
 import { decodeTextMap } from "./decode/textmap.ts";
 import { indexTables, Tables } from "./decode/tables.ts";
 import type { ConfigFile, ConfigSource, IndexedAsset } from "../types.ts";
-import { extractDyeingInputs } from "./hair-dyeing/inputs.ts";
-import { extractVignetteDiscovery } from "./vignettes/inputs.ts";
+import { writeDyeingInputs } from "./hair-dyeing/inputs.ts";
+import { writeVignetteDiscovery } from "./vignettes/inputs.ts";
 
 interface DecodeOptions {
   work: string;
@@ -45,6 +46,7 @@ function freezeConfig(environment: string, prepared: string, gameRoot: string): 
     dataRevision: source.dataRevision,
     relativeDirectory,
     files,
+    dataBundles: source.dataBundles?.map((bundle) => `${profile.paths.gameRoot}/${bundle.path}`),
   };
   writeJson(path.join(prepared, "active-config-source.json"), config);
   return config;
@@ -85,13 +87,10 @@ export async function prepareSource({
     path.join(work, "bindata-manifest.json"),
     await exportBinData(assets, work, resolvePath),
   );
-  await extractDyeingInputs(
-    work,
-    new ObbReader(path.join(prepared, "cs.obb")),
-    assets,
-    resolvePath,
-  );
-  await extractVignetteDiscovery(work, assets, resolvePath);
+  await withConfigAssets(readConfigAssets(work, assets), work, resolvePath, (exported) => {
+    writeDyeingInputs(work, new ObbReader(path.join(prepared, "cs.obb")), exported);
+    writeVignetteDiscovery(work, exported);
+  });
 }
 
 export function openSource(work: string): Tables {

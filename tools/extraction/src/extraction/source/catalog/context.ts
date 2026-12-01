@@ -63,7 +63,8 @@ export function createContentContext(work: string): ContentContext {
   const creatures = tables.byId(profile.roots.creatures);
   const contentRows = tables.rows(profile.roots.content);
   const encyclopedia = new Map(contentRows.map((row) => [tables.id(row), row]));
-  if (encyclopedia.size !== contentRows.length) throw new Error("Duplicate root 93 IDs");
+  if (encyclopedia.size !== contentRows.length)
+    throw new Error(`Duplicate IDs in content table ${profile.roots.content}`);
   const classification = classify(
     tables,
     vocabulary,

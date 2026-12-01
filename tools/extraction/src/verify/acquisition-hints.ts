@@ -1,20 +1,22 @@
 import assert from "node:assert/strict";
 import type { AcquisitionHints } from "../extraction/source/catalog/acquisition-hints.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
+import { profile } from "../profile.ts";
 
 export function verifyAcquisitionHints(records: AcquisitionHints, tables: Tables): void {
-  const displayRows = new Map(tables.rows(325).map((row) => [row.rowOffset, row]));
-  const hintRows = new Map(tables.rows(618).map((row) => [row.rowOffset, row]));
+  const { ui, acquisitionHints } = profile.roots;
+  const displayRows = new Map(tables.rows(ui).map((row) => [row.rowOffset, row]));
+  const hintRows = new Map(tables.rows(acquisitionHints).map((row) => [row.rowOffset, row]));
   for (const { id, sourceIds, source } of records.displayRows) {
     const row = displayRows.get(source.rowOffset);
-    assert.ok(row && source.table === 325 && source.row === id && tables.id(row) === id);
+    assert.ok(row && source.table === ui && source.row === id && tables.id(row) === id);
     assert.deepEqual(source.fields, [0, 2]);
     assert.deepEqual(sourceIds, tables.vector(row, 2), `Acquisition hint references ${id}`);
   }
   for (const hint of records.hintRows) {
     const source = hint.sources[0]!;
     const row = hintRows.get(source.rowOffset);
-    assert.ok(row && source.table === 618 && source.row === hint.sourceId);
+    assert.ok(row && source.table === acquisitionHints && source.row === hint.sourceId);
     assert.deepEqual(source.fields, [0, 1, 2, 3, 4, 5]);
     assert.deepEqual(
       [

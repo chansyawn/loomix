@@ -7,6 +7,7 @@ import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { DyeingInputs, FrozenDyeingJson } from "../extraction/source/hair-dyeing/inputs.ts";
 import type { DyeingObservation } from "../extraction/source/hair-dyeing/read.ts";
 import { verifyFieldSources } from "./evidence.ts";
+import { profile } from "../profile.ts";
 
 const sortedIds = (ids: Iterable<number>) => [...ids].sort((left, right) => left - right);
 const orderByItem = (left: { itemId: number }, right: { itemId: number }) =>
@@ -147,7 +148,7 @@ function verifyHairstyles(
           ? [asset(input, prefix)]
           : [
               asset(input, `/regionToColorGroups/${id}`),
-              tableScan(111),
+              tableScan(profile.hairDyeing.unlockTable),
               ...rows.map((row) => rowSource(row, [0])),
             ],
         groupIds === null ? "absent" : "confirmed",
@@ -188,8 +189,15 @@ export function verifyHairDyeing(
   fieldEvidence: readonly FieldEvidence[],
 ): void {
   const { hairDyeing, catalog } = dataset;
-  const unlocks = tables.byId(111);
-  const ruleRows = tables.rows(110);
+  const { ruleTable, unlockTable, unavailableGroups } = profile.hairDyeing;
+  const sourceGroups = new Set(inputs.groups.value.colorGroups.map(({ id }) => id));
+  const unlocks = tables.byId(unlockTable);
+  for (const id of unlocks.keys())
+    if (id !== null && !sourceGroups.has(id)) {
+      assert.ok(unavailableGroups.includes(id), `Unexpected missing color group ${id}`);
+      unlocks.delete(id);
+    }
+  const ruleRows = tables.rows(ruleTable);
   const prove: VerifyProof = (collection, id, field, sources, status, reason) =>
     verifyFieldSources(
       fieldEvidence,
@@ -210,7 +218,7 @@ export function verifyHairDyeing(
     prove,
   );
 
-  const main = tables.byId(318);
+  const main = tables.byId(profile.roots.items);
   const flowerInputs = catalog.items
     .flatMap((item) => {
       if (item.kind !== "plant" || item.category !== "花") return [];
@@ -264,7 +272,7 @@ export function verifyHairDyeing(
   );
   assert.deepEqual(
     hairDyeing.colorGroups.map(({ id }) => id),
-    sortedIds(tables.rows(111).map((row) => tables.id(row))),
+    sortedIds([...unlocks.values()].map((row) => tables.id(row))),
     "Exact unlocked color groups",
   );
   const sourceBlocks = new Map(
@@ -324,7 +332,7 @@ export function verifyHairDyeing(
         "colorGroups",
         id,
         "name",
-        nameRows.length ? labelSources : [tableScan(110)],
+        nameRows.length ? labelSources : [tableScan(ruleTable)],
         name ? "confirmed" : nameRows.length ? "unresolved" : "absent",
         name ? undefined : nameRows.length ? "textmap_unresolved" : "configuration_not_present",
       );

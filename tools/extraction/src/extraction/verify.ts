@@ -156,7 +156,7 @@ export async function verifyCandidate(directory: string, writeReport = true): Pr
   );
   assert.deepEqual(
     cookingItems.filter((item) => !item.image).map((item) => [item.id, item.productId]),
-    [[2110336, 2010336]],
+    profile.cookingRecipeItems.missingImages,
   );
   verifyClientIconSources(observations.clientIcons, dataset.catalog, tables);
   verifyCraftingRelations(dataset.catalog, tables, observations.diagnostics.crafting);

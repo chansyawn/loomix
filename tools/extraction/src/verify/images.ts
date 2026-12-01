@@ -20,6 +20,7 @@ import type { Tables } from "../extraction/source/decode/tables.ts";
 import { dyeingSourceFiles, readDyeingInputs } from "../extraction/source/hair-dyeing/inputs.ts";
 import { resolveDyeingIcon } from "../extraction/source/hair-dyeing/icons.ts";
 import { profile } from "../profile.ts";
+import { vignetteTables } from "../extraction/source/vignettes/profile.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 
 const normalize = (value: string) =>
@@ -52,24 +53,30 @@ function configuredReferences(
     return reference ? [reference] : [];
   }
   if (owner.kind === "vignette") {
-    const row = tables.byId(291).get(owner.id);
+    const row = tables.byId(vignetteTables.display).get(owner.id);
     assert.ok(row && owner.field === "illustration", `Independent vignette image owner ${need.id}`);
     const reference = tables.string(row, 3);
     assert.ok(reference, `Missing vignette image reference ${need.id}`);
     return [reference];
   }
   if (owner.kind === "inspoBox" || owner.field === "front.background") {
-    if (owner.kind === "item" && tables.uint(tables.byId(318).get(owner.id), 2) === 300) {
+    if (
+      owner.kind === "item" &&
+      tables.uint(tables.byId(profile.roots.items).get(owner.id), 2) === 300
+    ) {
       assert.deepEqual(need.sources, [
         {
           kind: "asset",
-          file: "PetitPlanet_Data/Persistent/AssetBundle/blocks/00/00000003.blk",
-          pathId: "9104971417108201751",
+          file: profile.cookingRecipeItems.background.source,
+          pathId: profile.cookingRecipeItems.background.pathId,
         },
       ]);
       return ["UISprite/Load/Cooking/Bg_Cooking_Parket_Icon_Normal"];
     }
-    const [root, field] = owner.kind === "inspoBox" ? [180, 11] : [568, 9];
+    const [root, field] =
+      owner.kind === "inspoBox"
+        ? [profile.roots.inspoBoxes, 11]
+        : [profile.roots.craftingRecipes, 9];
     const row = tables.rows(root).find((entry) => tables.id(entry) === owner.id);
     assert.ok(row, `Independent crafting image owner ${need.id}`);
     const value = tables.string(row, field);
@@ -78,10 +85,10 @@ function configuredReferences(
   if (owner.kind.startsWith("starsea")) {
     const [root, field] =
       owner.kind === "starseaRegion"
-        ? [652, 13]
+        ? [profile.starsea.regions, 13]
         : owner.kind === "starseaIslet"
-          ? [654, 27]
-          : [628, 2];
+          ? [profile.starsea.islets, profile.fields.starseaIslets.illustration]
+          : [profile.starsea.iconStyles, 2];
     const row = tables.rows(root).find((entry) => tables.id(entry) === owner.id);
     assert.ok(row, `Independent starsea image owner ${need.id}`);
     const value = tables.string(row, field)?.trim().replaceAll("\\", "/");
@@ -90,7 +97,7 @@ function configuredReferences(
   if (owner.kind !== "neighbor") {
     const record = observations.diagnostics.collection.items.find((entry) => entry.id === owner.id);
     if (owner.kind === "collection" && record?.kind === "series") return [];
-    const row = tables.rows(325).find((row) => tables.id(row) === owner.id);
+    const row = tables.rows(profile.roots.ui).find((row) => tables.id(row) === owner.id);
     return [5, 4].flatMap((field) => {
       const value = tables.string(row, field);
       return value ? [value] : [];
@@ -108,7 +115,7 @@ function configuredReferences(
   let value: string | null = null;
   if (field === "stars") {
     const row = tables
-      .rows(630)
+      .rows(profile.roots.neighborStars)
       .find(
         (row) =>
           `${tables.uint(row, 5)}:${tables.uint(row, 0)}:${tables.uint(row, 2)}:${tables.uint(row, 3)}` ===
@@ -118,12 +125,14 @@ function configuredReferences(
     value = tables.string(row, 15);
   } else if (field === "house") {
     const stageId = Number(owner.field.split(".")[2]);
-    const row = tables.rows(315).find((row) => tables.id(row) === stageId);
+    const row = tables
+      .rows(profile.roots.neighborHouseStages)
+      .find((row) => tables.id(row) === stageId);
     assert.ok(row, `Independent house image owner ${need.id}`);
-    value = tables.string(row, 21);
+    value = tables.string(row, profile.fields.neighborHouseImage);
   } else if (field === "stories") {
     const rows = tables
-      .rows(668)
+      .rows(profile.roots.neighborStories)
       .filter((row) => tables.uint(row, 0) === owner.id && tables.uint(row, 1) === Number(key))
       .sort((a, b) => tables.uint(a, 3, 0) - tables.uint(b, 3, 0));
     const row = rows[Number(paragraph)];
@@ -358,7 +367,9 @@ export function verifyImages(
       );
     let references: string[];
     if (unlockCard) {
-      const row = tables.rows(113).find((entry) => tables.id(entry) === need.owner.id);
+      const row = tables
+        .rows(profile.appearance.tables.cards)
+        .find((entry) => tables.id(entry) === need.owner.id);
       const name = tables.string(row, 5);
       assert.ok(row && name, `Missing appearance unlock card background ${need.id}`);
       assert.deepEqual(need.sources, [fieldSource(row, [0, 5])]);
@@ -374,7 +385,7 @@ export function verifyImages(
         {
           kind: "table",
           file: "prepared/ed.obb",
-          table: 325,
+          table: profile.roots.ui,
           rowOffset: config.rowOffset,
           fields: [0, 5],
         },
@@ -384,7 +395,7 @@ export function verifyImages(
     const currency = currencyUses.delete(need.id);
     if (currency) {
       assert.deepEqual(need.owner, { kind: "item", id: need.owner.id, field: "image" });
-      const rows = tables.rows(325).filter((row) => tables.id(row) === need.owner.id);
+      const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === need.owner.id);
       const paths = (row: (typeof rows)[number] | undefined) => [
         ...new Set([4, 5].flatMap((field) => tables.string(row, field) || [])),
       ];
@@ -396,11 +407,11 @@ export function verifyImages(
           ? rows.map((row) => ({
               kind: "table",
               file: "prepared/ed.obb",
-              table: 325,
+              table: profile.roots.ui,
               rowOffset: row.rowOffset,
               fields: [0, 4, 5],
             }))
-          : [{ kind: "tableScan", file: "prepared/ed.obb", table: 325 }],
+          : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }],
         `Currency image provenance ${need.id}`,
       );
     }
@@ -415,8 +426,16 @@ export function verifyImages(
       references = references.filter(
         (reference) => normalize(reference.trim()) !== "uisprite/load/item/cloud",
       );
-    if (need.owner.field === "front.background")
-      assert.equal(need.required, true, `Required card background ${need.id}`);
+    if (need.owner.field === "front.background") {
+      const craftingCard = observations.catalog.items.some(
+        (item) => item.id === need.owner.id && item.kind === "inspoCard",
+      );
+      assert.equal(
+        need.required,
+        !craftingCard || profile.fields.craftingCardBackgroundRequired,
+        `Required card background ${need.id}`,
+      );
+    }
     if (need.owner.kind === "vignette")
       assert.equal(need.required, true, `Required vignette illustration ${need.id}`);
     let placeholderOnly = false;

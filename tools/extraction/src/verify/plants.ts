@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { profile } from "../profile.ts";
 import type { CollectionObservations } from "../extraction/schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
@@ -12,9 +13,9 @@ export function verifyPlantings(
   tables: Tables,
   evidence: readonly FieldEvidence[],
 ) {
-  const main = tables.byId(318),
-    next = tables.byId(709),
-    flowers = tables.byId(241);
+  const main = tables.byId(profile.roots.items),
+    next = tables.byId(profile.roots.plantStageLinks),
+    flowers = tables.byId(profile.roots.flowerStages);
   const plants = new Set(
     catalog.items
       .filter((record) => record.kind === "item" && record.category === "plants")
@@ -22,7 +23,7 @@ export function verifyPlantings(
   );
   const expected: ObservedGrowth[] = [];
   const seedIds = new Set<number>();
-  for (const row of tables.rows(144)) {
+  for (const row of tables.rows(profile.roots.crops)) {
     const id = tables.id(row);
     const products = tables.vector(row, 10) ?? [];
     if (!products.some((id) => plants.has(id))) continue;
@@ -39,7 +40,9 @@ export function verifyPlantings(
     );
     const matureIds = tables.vector(row, 8) ?? [];
     const witheredStageId = tables.uint(row, 9);
-    const links = new Map(matureIds.map((id) => [id, tables.byId(137).get(id)]));
+    const links = new Map(
+      matureIds.map((id) => [id, tables.byId(profile.roots.matureCrops).get(id)]),
+    );
     const stageIds = [
       ...new Set([
         ...initialStageIds,
@@ -70,7 +73,7 @@ export function verifyPlantings(
     });
     seedIds.add(id);
   }
-  const uses = tables.byId(334);
+  const uses = tables.byId(profile.roots.itemUses);
   for (const [id, item] of main) {
     if (id === null || tables.uint(item, 2) !== 77) continue;
     const use = uses.get(id),
@@ -133,6 +136,6 @@ export function verifyPlantings(
   assert.equal(catalog.growths.filter((growth) => growth.kind === "staged").length, 62);
   assert.equal(
     new Set(catalog.growths.flatMap((growth) => growth.stages.map((stage) => stage.id))).size,
-    317,
+    profile.expectedPlantStageCount,
   );
 }

@@ -29,7 +29,8 @@ export function indexInspoCards(catalog: Catalog, imageIndex: ImageIndex) {
   for (const card of catalog.items) {
     if (card.kind !== "inspoCard") continue;
     const product = items.get(card.recipe.productId);
-    const asset = images.get(imageKey(card.front.background));
+    const background = card.front.background;
+    const asset = background ? images.get(imageKey(background)) : undefined;
     const foreground = product?.image ?? card.image;
     const box = card.inspoBoxId === null ? undefined : boxes.get(card.inspoBoxId);
     const entry: InspoCardView = {

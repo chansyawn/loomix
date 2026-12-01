@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { profile } from "../../../../profile.ts";
 import type { Shop } from "@loomix/schema/catalog";
 import type { TableFieldSource } from "../../../evidence/domain-schema.ts";
 import { fieldSource } from "../../../evidence/table.ts";
@@ -45,8 +46,8 @@ export function readEntrances(tables: Tables) {
   const missingTvPages = new Set<number>();
   const tvPageLinks: TvPageLink[] = [];
   const testGroups = new Set<number>();
-  const stores = tables.byId(661);
-  for (const page of tables.byId(665).values()) {
+  const stores = tables.byId(profile.purchases.stores);
+  for (const page of tables.byId(profile.purchases.pages).values()) {
     const storeId = tables.uint(page, 1);
     if (storeId !== 1 && storeId !== 8) continue;
     const store = stores.get(storeId);
@@ -68,9 +69,9 @@ export function readEntrances(tables: Tables) {
       endsAt: tables.string(page, 12),
     });
   }
-  const tvStores = tables.byId(712);
-  const pages = tables.byId(713);
-  for (const tab of tables.rows(714)) {
+  const tvStores = tables.byId(profile.purchases.tvStores);
+  const pages = tables.byId(profile.purchases.tvPages);
+  for (const tab of tables.rows(profile.purchases.tvTabs)) {
     const storeId = tables.uint(tab, 1);
     const store = tvStores.get(storeId);
     assert.ok(store);
@@ -129,8 +130,8 @@ export function readEntrances(tables: Tables) {
       });
     }
   }
-  const labels = tables.byId(46);
-  for (const row of tables.byId(47).values()) {
+  const labels = tables.byId(profile.purchases.npcLabels);
+  for (const row of tables.byId(profile.purchases.npcShops).values()) {
     const id = tables.id(row);
     const label = labels.get(id);
     const groupId = tables.uint(row, 1);

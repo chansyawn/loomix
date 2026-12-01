@@ -5,6 +5,7 @@ import type { imageCollector } from "../source/images.ts";
 import type { IndexedAsset, TableRow } from "../types.ts";
 import type { NeighborImageRecords, NeighborImageSlot } from "./model.ts";
 import { imageFolders, neighborSprites, spritePath } from "./sprites.ts";
+import { profile } from "../../profile.ts";
 
 type ImageOwner = Pick<NeighborRecord, "id" | "nameZh"> & {
   house: {
@@ -31,14 +32,14 @@ export function readNeighborImages(
     return { table: row.root, rowOffset: row.rowOffset, field, reference };
   };
   const avatarConfig = new Map<number, NeighborImageSlot["configuration"]>();
-  for (const row of tables.rows(547)) {
+  for (const row of tables.rows(profile.roots.neighborAvatars)) {
     const reference = tables.string(row, 2);
     const match = reference && spritePath(reference).match(/(?:^|\/)img_common_npc_avatar(\d+)$/);
     if (!match || !ids.has(Number(match[1]))) continue;
     const id = Number(match[1]);
     avatarConfig.set(id, [...(avatarConfig.get(id) ?? []), rowConfig(row, 2)]);
   }
-  const interiors = tables.byId(420, undefined, ids);
+  const interiors = tables.byId(profile.roots.neighborInteriors, undefined, ids);
   const blueprintIds = new Set(
     neighbors.flatMap(
       ({ house }) =>
@@ -46,7 +47,7 @@ export function readNeighborImages(
     ),
   );
   const itemRows = tables.byId(
-    325,
+    profile.roots.ui,
     (row) => [tables.string(row, 4), tables.string(row, 5)],
     blueprintIds,
   );
@@ -83,11 +84,9 @@ export function readNeighborImages(
         neighborId: id,
         name: nameZh,
         socialAvatar: slot(sprites.configured(avatar), "asset-name", avatarRows),
-        interior: slot(
-          sprites.configured(interior),
-          interiorRow ? "table-relation" : "asset-name",
-          room,
-        ),
+        interior: profile.missingNeighborInteriors.includes(id)
+          ? null
+          : slot(sprites.configured(interior), interiorRow ? "table-relation" : "asset-name", room),
         blueprints: (house?.stages ?? []).flatMap(({ id: stageId, upgrade }) => {
           if (!upgrade) return [];
           const itemId = upgrade.blueprint.itemId,

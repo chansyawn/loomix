@@ -1,4 +1,5 @@
 import { growthPlantIds } from "@loomix/schema/catalog";
+import { profile } from "../../../../profile.ts";
 import type { ObservedGrowth, ObservedSeed } from "./schema.ts";
 import type { PlantingContext } from "./growth.ts";
 import { plantingItemName, readCropGrowth, readStagedGrowth } from "./growth.ts";
@@ -117,8 +118,8 @@ function recordEvidence(
 
 export function readPlantings(context: PlantingContext) {
   const { tables, main, scope } = context;
-  const crops = tables.byId(144),
-    uses = tables.byId(334);
+  const crops = tables.byId(profile.roots.crops),
+    uses = tables.byId(profile.roots.itemUses);
   const seeds: ObservedSeed[] = [],
     growths: ObservedGrowth[] = [];
   const exclusions: PlantExclusion[] = [];

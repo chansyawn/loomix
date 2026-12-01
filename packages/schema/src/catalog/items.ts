@@ -44,7 +44,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     kind: z.literal("inspoCard"),
     inspoBoxId: IdSchema.nullable(),
     recipe: CraftingRecipeSchema,
-    front: cardFront,
+    front: cardFront.extend({ background: cardFront.shape.background.nullable() }),
   }),
   item.extend({
     kind: z.literal("cookingRecipeItem"),

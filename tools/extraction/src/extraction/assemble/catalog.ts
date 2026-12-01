@@ -14,11 +14,24 @@ export function assembleCatalog(
       item.kind === "reference" && !item.image
         ? null
         : image(item.image?.use ?? null, "catalog.items", item.id, "image");
-    if (
-      item.kind === "reference" ||
-      item.kind === "inspoCard" ||
-      item.kind === "cookingRecipeItem"
-    ) {
+    if (item.kind === "inspoCard") {
+      const background = image(
+        item.front.background?.use ?? null,
+        "catalog.items",
+        item.id,
+        "front.background",
+      );
+      if (background && background.variant !== "card-background")
+        throw new Error(`Invalid creation card background ${item.id}`);
+      return {
+        ...item,
+        front: {
+          background: background && { assetId: background.assetId, variant: "card-background" },
+        },
+        image: art,
+      };
+    }
+    if (item.kind === "reference" || item.kind === "cookingRecipeItem") {
       const { front, ...rest } = item;
       if (!front && rest.kind === "reference") return { ...rest, image: art };
       const background = image(

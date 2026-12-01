@@ -23,12 +23,13 @@ export function cookingEvidence(
   chance: ReturnType<typeof readCookingChanceSources>,
 ): SourceProof[] {
   return recipes.flatMap((recipe) => {
+    const fields = profile.fields.recipes;
     const row = context.recipesByProduct.get(recipe.productId)!;
     const difficulty = context.vocabulary.difficulties.get(context.tables.uint(row, 2));
-    const cookwareCode = context.tables.uint(row, 16);
+    const cookwareCode = context.tables.uint(row, fields.cookware);
     const cookware = cookwareRows(context, cookwareCode);
     const sources = [
-      tableSource(context.tables, row, [0, 2, 4, 15, 16]),
+      tableSource(context.tables, row, [0, 2, 4, fields.tastes, fields.cookware]),
       ...(difficulty
         ? [
             tableSource(context.tables, difficulty, [0, 2]),
@@ -52,11 +53,15 @@ export function cookingEvidence(
     });
     const chanceEntry = chance.byProduct.get(recipe.productId);
     const cookwareSources: SourceProof["sources"] = [
-      uintSource(row, 16, cookwareCode),
+      uintSource(row, fields.cookware, cookwareCode),
       ...cookware.map((entry) => fieldSource(entry, [1, 2])),
     ];
     if (cookwareCode !== null && !cookware.length)
-      cookwareSources.push({ kind: "tableScan", file: "prepared/ed.obb", table: 126 });
+      cookwareSources.push({
+        kind: "tableScan",
+        file: "prepared/ed.obb",
+        table: profile.roots.cookware,
+      });
     const cookwareProof = proof("cookware", cookwareSources, recipe.cookware !== null);
     if (recipe.cookware === null && cookwareCode !== null) {
       cookwareProof.status = "unresolved";

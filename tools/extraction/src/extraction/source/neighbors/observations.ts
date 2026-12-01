@@ -3,6 +3,7 @@ import type { Tables } from "../decode/tables.ts";
 import type { TableRow } from "../../types.ts";
 import type { NeighborEvidence } from "./types.ts";
 import { evidence } from "./adapters.ts";
+import { profile } from "../../../profile.ts";
 
 export function fieldProof(
   records: NeighborEvidence[],
@@ -30,12 +31,12 @@ export function nullableText(
 export function enrichFieldEvidence(tables: Tables, records: NeighborEvidence[]): void {
   const localized: NeighborEvidence[] = [];
   const textFields: Record<number, readonly number[]> = {
-    415: [1],
-    471: [2],
-    222: [3, 4],
-    461: [5],
-    429: [5, 6],
-    315: [3, 18],
+    [profile.roots.neighborProfiles]: [1],
+    [profile.roots.neighborNicknames]: [2],
+    [profile.roots.neighborUnlocks]: [3, 4],
+    [profile.roots.neighborAbilityRequirements]: [5],
+    [profile.roots.neighborUpgrades]: [5, 6],
+    [profile.roots.neighborHouseStages]: [3, profile.fields.neighborHouseDescription],
   };
   for (const proof of records) {
     if (!proof.fieldPath || proof.source.kind !== "table" || proof.source.table === 1) continue;

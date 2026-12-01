@@ -32,12 +32,15 @@ export function verifyHouseUpgrades(
       )
       .map((proof) => [`${proof.entity.id}:${proof.fieldPath}`, proof]),
   );
-  const itemIds = new Set(tables.rows(318).map((row) => tables.id(row)));
+  const blueprintField = profile.fields.neighborHouseBlueprint;
+  const itemIds = new Set(tables.rows(profile.roots.items).map((row) => tables.id(row)));
   const expected = neighborAllowlist.map(({ id }) => {
-    const houses = tables.rows(310).filter((row) => tables.uint(row, 2) === id);
+    const houses = tables
+      .rows(profile.roots.neighborHouses)
+      .filter((row) => tables.uint(row, 2) === id);
     assert.equal(houses.length, 1, `Expected one house for ${id}`);
     const stages = tables
-      .rows(315)
+      .rows(profile.roots.neighborHouseStages)
       .filter((row) => tables.uint(row, 1) === tables.id(houses[0]))
       .sort((first, second) => tables.uint(first, 2, 0) - tables.uint(second, 2, 0))
       .map((stage, index) => {
@@ -57,15 +60,15 @@ export function verifyHouseUpgrades(
           proofs.delete(key);
         };
         const materialGroup = tables.uint(stage, 11);
-        const blueprintGroup = tables.uint(stage, 26);
+        const blueprintGroup = tables.uint(stage, blueprintField);
         if (materialGroup === null && blueprintGroup === null) {
-          checkProof("", [tableSource(stage, [11, 26])], true);
+          checkProof("", [tableSource(stage, [11, blueprintField])], true);
           return { id: stageId, upgrade: null };
         }
         assert.ok(materialGroup && blueprintGroup, `Incomplete house upgrade ${stageId}`);
         const amounts = (group: number, field: number) =>
           tables
-            .rows(377)
+            .rows(profile.roots.neighborHouseItems)
             .filter((row) => tables.uint(row, 0) === group)
             .map((row, position) => {
               const itemId = tables.uint(row, 1, 0);
@@ -86,7 +89,7 @@ export function verifyHouseUpgrades(
               return { itemId, quantity };
             });
         const materials = amounts(materialGroup, 11);
-        const blueprints = amounts(blueprintGroup, 26);
+        const blueprints = amounts(blueprintGroup, blueprintField);
         assert.ok(
           materials.length > 0 &&
             new Set(materials.map((entry) => entry.itemId)).size === materials.length,

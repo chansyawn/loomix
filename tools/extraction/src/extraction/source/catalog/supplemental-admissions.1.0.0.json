@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "gameVersion": "1.0.0",
+    "dataRevision": 1729823,
+    "resourceRevision": 1698995
+  },
+  "confirmation": {
+    "kind": "manual",
+    "note": "已核对旧版 13 条补充物品的公测配置身份，待确认公测实装后再补充收录。"
+  },
+  "entries": []
+}

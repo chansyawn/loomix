@@ -34,7 +34,9 @@ export interface RecordTagSources {
 
 export function readCatalogMetadata(tables: MetadataTables, tags: GameplayTagIndex) {
   const main = tables.byId(profile.roots.items);
-  const typeRows = tables.byId(profile.roots.types);
+  const typeRows = tables.byId(profile.roots.types, (row) =>
+    tables.string(row, profile.fields.types.typetag),
+  );
   const source = (row: TableRow, fields: number[]): FieldEvidence["sources"][number] => ({
     kind: "table",
     file: "prepared/ed.obb",

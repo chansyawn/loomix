@@ -14,6 +14,8 @@ vp run @loomix/extraction#client -- import --source /path/to/client
 
 导入会校验并冻结客户端，打印快照 ID。`init` 和 `refresh` 需要匹配当前[版本配置](src/profile.ts)的快照，有多个匹配时加 `--snapshot <完整 ID>`。客户端换版时先确认版本适配，再导入新快照。
 
+公测预下载快照 `1.0.0` 可用 `LOOMIX_CLIENT_PROFILE=1.0.0 vp run @loomix/extraction#init -- --snapshot <完整 ID>` 准备环境。已适配基础目录、烹饪与小栖地读取。公测完整提取仍在核对，默认版本为 `0.95.2`。见[公测复核记录](docs/business-investigation.md#公测-100-复核)。
+
 ## 提取、打包与本地安装
 
 ```sh

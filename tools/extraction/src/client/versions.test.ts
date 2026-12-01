@@ -58,6 +58,16 @@ test("data manifests override matching resource-update entries", (t) => {
   );
 });
 
+test("resource manifests accept and validate package IDs", () => {
+  const header = "FilePath,md5,FileSize,packageId";
+  const row = "AssetBundle/a.blk,0123456789abcdef0123456789abcdef,12";
+  assert.deepEqual(parseVersionManifest(`${header}\r\n${row},99999\r\n`), [
+    { path: "AssetBundle/a.blk", md5: "0123456789abcdef0123456789abcdef", bytes: 12 },
+  ]);
+  for (const invalidRow of [row, `${row},`, `${row},-1`, `${row},a`, `${row},1,2`])
+    assert.throws(() => parseVersionManifest(`${header}\n${invalidRow}`), /Invalid/);
+});
+
 test("client version and revisions are read from the snapshot", (t) => {
   const root = fixture(t);
   const clientIni = path.join(root, "config.ini");

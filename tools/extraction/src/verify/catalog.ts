@@ -14,6 +14,7 @@ import type { SupplementalAdmissions } from "../extraction/source/catalog/admiss
 import { verifyAppearanceAdmissions } from "./appearance.ts";
 import { verifyHarvestablePlants } from "./harvestable-plants.ts";
 import { verifyCookingItems } from "./cooking.ts";
+import { profile } from "../profile.ts";
 
 const text = (value: string | null) =>
   value
@@ -84,8 +85,8 @@ export function verifyCatalogSources(
     }
     return result;
   };
-  const main = tables.byId(318),
-    ui = new Map(tables.rows(325).map((row) => [tables.id(row), row]));
+  const main = tables.byId(profile.roots.items),
+    ui = new Map(tables.rows(profile.roots.ui).map((row) => [tables.id(row), row]));
   const manual = readJson<SupplementalAdmissions>(
     path.join(source, "supplemental-admissions.json"),
   );
@@ -113,10 +114,17 @@ export function verifyCatalogSources(
       return sources;
     },
   );
+  const unconfirmedAppearances = new Set(
+    observations.diagnostics.investigation.appearances.map(({ id }) => id),
+  );
   const expectedBase = new Set([
     ...tables
-      .rows(93)
-      .filter((row) => tables.byte(row, 1, 0) !== 1)
+      .rows(profile.roots.content)
+      .filter(
+        (row) =>
+          tables.byte(row, 1, 0) !== 1 &&
+          (profile.gameVersion !== "1.0.0" || !unconfirmedAppearances.has(tables.id(row))),
+      )
       .map((row) => tables.id(row)),
     ...manual.entries.map((entry) => entry.id),
     ...appearance.keys(),
@@ -170,7 +178,7 @@ export function verifyCatalogSources(
       `Independent quality ${id}`,
     );
     const override = manual.entries.find((entry) => entry.id === id);
-    const encyclopedia = tables.rows(93).find((row) => tables.id(row) === id);
+    const encyclopedia = tables.rows(profile.roots.content).find((row) => tables.id(row) === id);
     let kind: string;
     let category: string | null = null;
     const appearanceTag = appearance.get(id);
@@ -189,13 +197,14 @@ export function verifyCatalogSources(
       kind = categories[0]!;
       assert.ok(collection);
       assert.equal(collection.memberKind, kind, `Independent collection classification ${id}`);
-      const table = kind === "furniture" ? 262 : kind === "clothing" ? 519 : 325;
-      const field = table === 325 ? 35 : 9;
+      const { furniture, clothing, ui } = profile.roots;
+      const table = kind === "furniture" ? furniture : kind === "clothing" ? clothing : ui;
+      const field = table === ui ? 35 : 9;
       const members = new Set<number>();
-      for (const sourceTable of new Set([325, table]))
+      for (const sourceTable of new Set([ui, table]))
         for (const row of tables.rows(sourceTable))
           if (
-            tables.uint(row, sourceTable === 325 ? 35 : field) === id &&
+            tables.uint(row, sourceTable === ui ? 35 : field) === id &&
             expectedBase.has(tables.id(row)) &&
             dataset.catalog.items.some((item) => item.id === tables.id(row) && item.kind === kind)
           )
@@ -212,7 +221,7 @@ export function verifyCatalogSources(
         ...tokens(tables.string(row, 15)),
       ]);
       const matched = tables
-        .rows(33)
+        .rows(profile.roots.categories)
         .filter((row) => tokens(tables.string(row, 5)).some((name) => names.has(name)));
       assert.equal(matched.length, 1, `Independent category ${id}`);
       kind = groups[tables.id(matched[0])]!;
@@ -237,9 +246,9 @@ export function verifyCatalogSources(
     allowed,
     "Independent frozen neighbor admission",
   );
-  const outfits = tables.rows(474).filter((row) => {
+  const outfits = tables.rows(profile.roots.neighborOutfits).filter((row) => {
     const npc = tables.uint(row, 1),
-      player = tables.uint(row, 11);
+      player = tables.uint(row, profile.fields.neighborOutfitModels + 4);
     return (
       (npc === null || allowedIds.has(npc)) &&
       (npc !== null || (tables.id(row) >= 1_000_000 && player !== null))
@@ -258,7 +267,7 @@ export function verifyCatalogSources(
   const craftingProducts = new Set(
     dataset.catalog.items.filter((item) => item.kind === "furniture").map((item) => item.id),
   );
-  const cardIds = tables.rows(568).flatMap((row) => {
+  const cardIds = tables.rows(profile.roots.craftingRecipes).flatMap((row) => {
     const id = tables.id(row);
     return tables.uint(main.get(id), 2) === 19 && craftingProducts.has(tables.uint(row, 1, 0))
       ? [id]
@@ -298,6 +307,9 @@ export function verifyCatalogSources(
   ].map((entry) => entry.id);
   assert.deepEqual(sorted(actualFormal), sorted(expectedFormal), "Exact formal admission union");
   const directIngredientIds = new Set<number>();
+  const types = tables.byId(profile.roots.types, (row) =>
+    tables.string(row, profile.fields.types.typetag),
+  );
   for (const item of dataset.catalog.items) {
     if (item.kind === "reference") continue;
     const row = main.get(item.id);
@@ -315,7 +327,7 @@ export function verifyCatalogSources(
         `Independent stage quality ${item.id}`,
       );
     }
-    const type = tables.byId(716).get(tables.uint(row, 2, 0));
+    const type = types.get(tables.uint(row, 2, 0));
     assert.ok(type);
     const names = [
       ...[6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].flatMap((field) =>
@@ -336,13 +348,15 @@ export function verifyCatalogSources(
   }
   for (const item of dataset.catalog.items) {
     if (item.kind === "plant") {
-      const treeRow = tables.rows(708).find((row) => tables.id(row) === item.id);
+      const treeRow = tables
+        .rows(profile.roots.treeGrowth)
+        .find((row) => tables.id(row) === item.id);
       const fruit = tables.uint(treeRow, 1),
         group = tables.uint(treeRow, 5);
       const expected = [
         ...(fruit === null ? [] : [{ itemId: fruit, source: "fruit" }]),
         ...tables
-          .rows(563)
+          .rows(profile.starsea.dropGroups)
           .filter((row) => group !== null && tables.id(row) === group)
           .map((row) => ({ itemId: tables.uint(row, 2), source: "felling" })),
       ];
@@ -353,7 +367,7 @@ export function verifyCatalogSources(
       );
     }
     if (item.kind === "dish" && item.cooking) {
-      const row = tables.rows(122).find((row) => tables.uint(row, 4) === item.id);
+      const row = tables.rows(profile.roots.recipes).find((row) => tables.uint(row, 4) === item.id);
       assert.ok(row);
       const candidates = (name: string): number[] =>
         [...main].flatMap(([id, row]) =>
@@ -366,7 +380,7 @@ export function verifyCatalogSources(
             ? [id]
             : [],
         );
-      const expectedSlots = [20, 25, 30, 35].flatMap<RecipeSlot>((field, index) => {
+      const expectedSlots = profile.fields.recipes.slotTags.flatMap<RecipeSlot>((field, index) => {
         const position = index + 1,
           raw = tables.string(row, field),
           itemId = tables.uint(row, field + 1);
@@ -429,7 +443,7 @@ export function verifyCatalogSources(
       [4, "dislike"],
     ] as const) {
       const rows = tables
-        .rows(426)
+        .rows(profile.roots.neighborGiftPreferences)
         .filter((row) => tables.uint(row, 0) === neighbor.id && tables.uint(row, 1) === code);
       const ids = (field: number) =>
         [
@@ -452,7 +466,8 @@ export function verifyCatalogSources(
       offer.currencyItemId,
     ]),
   );
-  for (const row of tables.rows(111)) {
+  for (const row of tables.rows(profile.hairDyeing.unlockTable)) {
+    if (profile.hairDyeing.unavailableGroups.includes(tables.id(row))) continue;
     for (const field of tables.uint(row, 4) === 2 ? [3, 5] : [3]) {
       const cost = tables.string(row, field)?.trim();
       if (cost) references.add(Number(cost.split("_")[0]));

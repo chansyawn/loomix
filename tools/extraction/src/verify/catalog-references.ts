@@ -5,6 +5,7 @@ import { fieldSource } from "../extraction/evidence/table.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { plainText } from "../extraction/source/catalog/model.ts";
 import { verifyFieldSources } from "./evidence.ts";
+import { profile } from "../profile.ts";
 
 export function verifyCatalogReferences(
   catalog: Catalog,
@@ -14,9 +15,10 @@ export function verifyCatalogReferences(
   const fields = evidence.filter(
     (proof) => proof.fieldPath === "description" || proof.fieldPath === "playerItemId",
   );
-  const outfits = tables.byId(474);
-  const main = tables.byId(318);
-  const displays = tables.rows(325);
+  const outfits = tables.byId(profile.roots.neighborOutfits);
+  const main = tables.byId(profile.roots.items);
+  const displays = tables.rows(profile.roots.ui);
+  const playerItemField = profile.fields.neighborOutfitModels + 4;
   const scan = (table: number): EvidenceSource => ({
     kind: "tableScan",
     table,
@@ -26,13 +28,13 @@ export function verifyCatalogReferences(
     if (item.kind === "neighborOutfit") {
       const row = outfits.get(item.id);
       assert.ok(row);
-      const id = tables.uint(row, 11);
+      const id = tables.uint(row, playerItemField);
       const target = main.get(id);
       assert.equal(item.playerItemId, target ? id : null, `Player item for outfit ${item.id}`);
-      const source = fieldSource(row, [11]);
+      const source = fieldSource(row, [playerItemField]);
       if (id !== null) source.rawUint = id;
       const sources: EvidenceSource[] = [source];
-      if (id !== null) sources.push(target ? fieldSource(target, [0]) : scan(318));
+      if (id !== null) sources.push(target ? fieldSource(target, [0]) : scan(profile.roots.items));
       verifyFieldSources(
         fields,
         "catalog.items",
@@ -65,7 +67,7 @@ export function verifyCatalogReferences(
       assert.ok(configured.size <= 1, `Conflicting description configuration ${item.id}`);
       if (!rows.length) {
         assert.equal(item.description, null);
-        sources.push(scan(325));
+        sources.push(scan(profile.roots.ui));
       }
       const status =
         item.description !== null ? "confirmed" : configured.has(true) ? "unresolved" : "absent";

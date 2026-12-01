@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import type { Tables } from "../decode/tables.ts";
 import type { NeighborDatabase } from "./types.ts";
+import { profile } from "../../../profile.ts";
 
 export function verifyNeighborDetails(database: NeighborDatabase, tables: Tables): void {
   const accepted = new Set(database.neighbors.map((neighbor) => neighbor.id));
@@ -14,7 +15,7 @@ export function verifyNeighborDetails(database: NeighborDatabase, tables: Tables
     ),
     tuples(
       tables
-        .rows(310)
+        .rows(profile.roots.neighborHouses)
         .filter((row) => accepted.has(tables.uint(row, 2, 0)))
         .map((row) => [tables.uint(row, 2), tables.id(row)]),
     ),
@@ -37,7 +38,7 @@ export function verifyNeighborDetails(database: NeighborDatabase, tables: Tables
     ),
     tuples(
       tables
-        .rows(315)
+        .rows(profile.roots.neighborHouseStages)
         .filter((row) => houseIds.has(tables.uint(row, 1, 0)))
         .map((row) => [
           tables.uint(row, 1),
@@ -61,7 +62,7 @@ export function verifyNeighborDetails(database: NeighborDatabase, tables: Tables
     ),
     tuples(
       tables
-        .rows(222)
+        .rows(profile.roots.neighborUnlocks)
         .filter((row) => accepted.has(tables.uint(row, 1, 0)))
         .map((row) => [
           tables.uint(row, 1),
@@ -73,7 +74,7 @@ export function verifyNeighborDetails(database: NeighborDatabase, tables: Tables
     "Independent ability links",
   );
   for (const neighbor of database.neighbors) {
-    const row = tables.byId(415).get(neighbor.id)!;
+    const row = tables.byId(profile.roots.neighborProfiles).get(neighbor.id)!;
     const month = tables.uint(row, 16),
       day = tables.uint(row, 17);
     assert.deepEqual(

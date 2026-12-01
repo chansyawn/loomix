@@ -42,11 +42,14 @@ export interface ManifestMaps {
 
 export function parseVersionManifest(text: string): VersionEntry[] {
   const lines = text.trim().split(/\r?\n/);
-  if (lines.shift() !== "FilePath,md5,FileSize")
+  const header = lines.shift();
+  const hasPackageId = header === "FilePath,md5,FileSize,packageId";
+  if (!hasPackageId && header !== "FilePath,md5,FileSize")
     throw new Error("Invalid resource manifest header");
   const seen = new Set<string>();
   return lines.map((line) => {
-    const [file, md5, size, extra] = line.split(",");
+    const columns = line.split(",");
+    const [file, md5, size, packageId] = columns;
     const bytes = Number(size);
     if (
       !file ||
@@ -56,7 +59,8 @@ export function parseVersionManifest(text: string): VersionEntry[] {
       !(md5 === "0" || /^[a-f0-9]{32}$/.test(md5)) ||
       !Number.isSafeInteger(bytes) ||
       bytes < 0 ||
-      extra !== undefined ||
+      columns.length !== (hasPackageId ? 4 : 3) ||
+      (hasPackageId && (!/^\d+$/.test(packageId) || !Number.isSafeInteger(Number(packageId)))) ||
       seen.has(file)
     )
       throw new Error(`Invalid resource manifest entry: ${line}`);

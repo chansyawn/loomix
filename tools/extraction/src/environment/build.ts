@@ -4,8 +4,7 @@ import { FORMAT_VERSION } from "@loomix/schema/common";
 import { buildAssetIndex } from "../client/asset-map.ts";
 import { binDataNames } from "../extraction/source/decode/bin-assets.ts";
 import { buildAssetMap, ensureAnimeStudio } from "../client/anime-studio/index.ts";
-import { isHairDyeingConfigCandidate } from "../extraction/source/hair-dyeing/inputs.ts";
-import { isVignetteDiscoveryCandidate } from "../extraction/source/vignettes/inputs.ts";
+import { configAssetName } from "../extraction/source/decode/config-assets.ts";
 import { resolveClientSnapshot } from "../client/snapshot.ts";
 import { profile } from "../profile.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
@@ -86,10 +85,13 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
         game: profile.animeGame,
         logFile: path.join(staging, "logs/asset-map.log"),
       });
+      const configBundles = new Set(
+        configSource.dataBundles.map((bundle) => `${profile.paths.gameRoot}/${bundle.path}`),
+      );
       const { entries, audit } = await buildAssetIndex(map, {
         binDataNames,
         additionalTextAsset: (asset) =>
-          isHairDyeingConfigCandidate(asset) || isVignetteDiscoveryCandidate(asset),
+          configBundles.has(asset.Source) && configAssetName.test(asset.Name ?? ""),
       });
       writeJson(path.join(staging, "asset-index.json"), entries);
       writeJson(path.join(staging, "asset-map-audit.json"), audit);

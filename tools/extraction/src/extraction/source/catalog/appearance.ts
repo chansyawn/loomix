@@ -12,7 +12,7 @@ import type {
 import { expandTags } from "./model.ts";
 import type { Vocabulary } from "./vocabulary.ts";
 
-const tags = ["发型", "眼睛", "眉毛", "肤色", "面饰"] as const;
+const tags = ["发型", "眼睛", "眉毛", "肤色", "面饰", "面妆"] as const;
 type AppearanceTag = (typeof tags)[number];
 type AppearanceTables = Pick<Tables, "rows" | "id" | "uint" | "byte">;
 
@@ -34,7 +34,7 @@ export function encyclopediaEvidence(
   tables: Pick<Tables, "byte">,
   row: TableRow | undefined,
 ): EncyclopediaEvidence {
-  const locator = { file: "prepared/ed.obb", table: 93 } as const;
+  const locator = { file: "prepared/ed.obb", table: profile.roots.content } as const;
   return row
     ? {
         ...locator,
@@ -60,15 +60,22 @@ export function readAppearanceAdmissions(
     faceGift,
   } = profile.appearance;
   const candidates = new Map<number, AppearanceAdmission>();
+  const usesEncyclopediaAppearanceFlag = profile.gameVersion === "0.95.2";
   for (const [id, row] of main) {
     if (id === null) continue;
     const marked =
+      usesEncyclopediaAppearanceFlag &&
       tables.byte(encyclopedia.get(id), profile.fields.content.appearanceFlag, 0) === 1;
     const ancestors = expandTags(
       vocabulary.tags(row, profile.fields.items.tagType),
       vocabulary.tagIndex,
     );
-    const matches = tags.filter((tag) => ancestors.has(tag) && (tag !== "面饰" || marked));
+    const matches = tags.filter(
+      (tag) =>
+        ancestors.has(tag) &&
+        (tag !== "面饰" || marked) &&
+        (tag !== "面妆" || !usesEncyclopediaAppearanceFlag),
+    );
     if (marked || matches.length) assert.equal(matches.length, 1, `Unclassified appearance ${id}`);
     const tag = matches[0];
     if (tag)
@@ -146,7 +153,7 @@ export function readAppearanceAdmissions(
           tables.id(row) === faceGift.giftId &&
           tables.uint(row, fields.giftItem) === faceGift.itemId,
       );
-    assert.equal(face.tag, "面饰");
+    assert.equal(face.tag, usesEncyclopediaAppearanceFlag ? "面饰" : "面妆");
     assert.ok(gift && contents.length, `Missing confirmed face gift ${faceGift.giftId}`);
     face.sources.push({
       kind: "gift",

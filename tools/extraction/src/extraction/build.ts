@@ -15,7 +15,7 @@ import { digest, inventory } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash, toolIdentity } from "../workflow/identity.ts";
 import { extractionId } from "../workflow/extraction-identity.ts";
 import type { ExtractionIdentity } from "../workflow/extraction-identity.ts";
-import { catalogSource } from "../profile.ts";
+import { catalogSource, profile } from "../profile.ts";
 import { ensureAnimeStudio } from "../client/anime-studio/index.ts";
 import { openClientSnapshot } from "../client/snapshot.ts";
 import { readJson, writeJson } from "../workflow/json.ts";
@@ -56,14 +56,17 @@ export async function extract(environmentReference: string): Promise<StageLocati
   await snapshot.verify();
   const implementation = await implementationRevision();
   const inputs = await stageInputs(environmentDirectory, environment);
+  const inputSuffix = profile.gameVersion === "1.0.0" ? ".1.0.0" : "";
   const admissionsBytes = fs.readFileSync(
-    new URL("./source/catalog/supplemental-admissions.json", import.meta.url),
+    new URL(`./source/catalog/supplemental-admissions${inputSuffix}.json`, import.meta.url),
   );
   const admissions = parseAdmissions(admissionsBytes);
-  const vignetteBytes = fs.readFileSync(new URL("./source/vignettes/hints.json", import.meta.url));
+  const vignetteBytes = fs.readFileSync(
+    new URL(`./source/vignettes/hints${inputSuffix}.json`, import.meta.url),
+  );
   const vignetteHints = parseVignetteHints(vignetteBytes);
   const flowerBytes = fs.readFileSync(
-    new URL(`../../data/${flowerHybridizationFile}`, import.meta.url),
+    new URL(`../../data/external/flower-hybridization${inputSuffix}.json`, import.meta.url),
   );
   const flowerHybridization = parseFlowerHybridization(flowerBytes, catalogSource);
   const identityInputs: ExtractionIdentity = {
@@ -108,7 +111,7 @@ export async function extract(environmentReference: string): Promise<StageLocati
       fs.mkdirSync(path.dirname(flowerFile), { recursive: true });
       fs.writeFileSync(flowerFile, flowerBytes);
       fs.copyFileSync(
-        new URL("./source/neighbors/additional-images.json", import.meta.url),
+        new URL(`./source/neighbors/additional-images${inputSuffix}.json`, import.meta.url),
         path.join(source, "additional-images.json"),
       );
       writeJson(path.join(source, "neighbor-allowlist.json"), neighborAllowlist);

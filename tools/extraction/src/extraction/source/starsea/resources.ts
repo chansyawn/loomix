@@ -24,7 +24,7 @@ export function readResourceGroups(
       source: source(row, 0, 1, 2, 3),
     };
   });
-  const itemRows = tables.byId(318, (row) => tables.text(row, 1));
+  const itemRows = tables.byId(profile.roots.items, (row) => tables.text(row, 1));
   const groups = new Map<number, TableRow[]>();
   for (const row of tables.rows(profile.starsea.dropGroups)) {
     const id = tables.id(row);

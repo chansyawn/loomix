@@ -5,23 +5,22 @@ import path from "node:path";
 import { z } from "zod";
 import { IdSchema } from "@loomix/schema/common";
 import { profile } from "../../../profile.ts";
-import { exportAssets } from "../../../client/anime-studio/index.ts";
-import type { ClientSnapshot } from "../../../client/snapshot.ts";
 import { digest } from "../../../workflow/hashing.ts";
 import { readJson, writeJson } from "../../../workflow/json.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
 import type { IndexedAsset } from "../../types.ts";
+import { configAssetName, readConfigAssets } from "../decode/config-assets.ts";
+import type { ExportedConfigAsset } from "../decode/config-assets.ts";
 
 const { configPackage, trackerName } = profile.vignettes;
-const textAssetType = "MiHoYoBinData";
-const objectName = /^[a-f0-9]{8}$/;
 const directory = "prepared/vignette-discovery";
 const manifestFile = `${directory}/manifest.json`;
 const unlockType = "miHoYo.HYG.HYGProtoTool.Effect_UnlockHabitat, Assembly-CSharp";
 const questTextId = /^quest_chapter_\d+_task_(\d+)_step_\d+_name$/;
 
 const locatorSchema = z.strictObject({
-  name: z.string().regex(objectName),
+  name: z.string().regex(configAssetName),
+  source: z.string().min(1).optional(),
   pathId: z.string().min(1),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
 });
@@ -33,14 +32,6 @@ const taskSchema = z.object({
 const unlockSchema = z.object({ habitatIdList: IdSchema.array().min(1) });
 const trackerSchema = z.object({ isobsolete: z.boolean(), conditionjson: z.string() });
 const trackersSchema = z.record(z.string(), z.unknown());
-
-export function isVignetteDiscoveryCandidate(asset: IndexedAsset): boolean {
-  return (
-    asset.Type === textAssetType &&
-    asset.Source === configPackage &&
-    objectName.test(asset.Name ?? "")
-  );
-}
 
 function taskUnlocks(input: unknown) {
   const task = taskSchema.safeParse(input);
@@ -57,61 +48,27 @@ function taskUnlocks(input: unknown) {
   });
 }
 
-function candidateLocators(index: IndexedAsset[]) {
-  const locators = new Map<string, string[]>();
-  for (const asset of index) {
-    if (!isVignetteDiscoveryCandidate(asset) || !asset.Name) continue;
-    const matches = locators.get(asset.Name) ?? [];
-    matches.push(asset.PathID);
-    locators.set(asset.Name, matches);
-  }
-  return locators;
-}
-
-export async function extractVignetteDiscovery(
-  work: string,
-  index: IndexedAsset[],
-  resolvePath: ClientSnapshot["resolvePath"],
-) {
-  const staging = fs.mkdtempSync(path.join(work, "vignette-export-"));
+export function writeVignetteDiscovery(work: string, exported: readonly ExportedConfigAsset[]) {
   const destination = path.join(work, directory);
   fs.mkdirSync(destination, { recursive: true });
-  try {
-    await exportAssets({
-      input: resolvePath(configPackage),
-      output: staging,
-      game: profile.animeGame,
-      types: [textAssetType],
-      names: [objectName.source],
-      logFile: path.join(work, "logs/vignette-discovery.log"),
-    });
-    const exported = path.join(staging, textAssetType);
-    const locators = candidateLocators(index);
-    const retain = (name: string, bytes: Buffer) => {
-      const matches = locators.get(name);
-      assert.equal(matches?.length, 1, `Exact vignette discovery object ${name}`);
-      fs.writeFileSync(path.join(destination, `${name}.json`), bytes);
-      return { name, pathId: matches[0], sha256: digest(bytes) };
-    };
-    const tracker = retain(
-      trackerName,
-      fs.readFileSync(path.join(exported, `${trackerName}.json`)),
-    );
-    const tasks = fs
-      .readdirSync(exported)
-      .sort()
-      .flatMap((entry) => {
-        const name = path.basename(entry, ".json");
-        if (!entry.endsWith(".json") || !objectName.test(name) || name === trackerName) return [];
-        const bytes = fs.readFileSync(path.join(exported, entry));
-        const text = bytes.toString();
-        if (!text.includes(unlockType) || !taskUnlocks(JSON.parse(text)).length) return [];
-        return [retain(name, bytes)];
-      });
-    writeJson(path.join(work, manifestFile), { tracker, tasks });
-  } finally {
-    fs.rmSync(staging, { recursive: true, force: true });
-  }
+  const names = new Set<string>();
+  const retain = ({ name, source, pathId }: ExportedConfigAsset, bytes: Buffer) => {
+    assert.ok(!names.has(name), `Duplicate vignette discovery object ${name}`);
+    names.add(name);
+    fs.writeFileSync(path.join(destination, `${name}.json`), bytes);
+    return { name, source, pathId, sha256: digest(bytes) };
+  };
+  const trackers = exported.filter((asset) => asset.name === trackerName);
+  assert.equal(trackers.length, 1, `Exact vignette discovery object ${trackerName}`);
+  const tracker = retain(trackers[0], fs.readFileSync(trackers[0].file));
+  const tasks = exported.flatMap((entry) => {
+    if (entry.name === trackerName) return [];
+    const bytes = fs.readFileSync(entry.file);
+    const text = bytes.toString();
+    if (!text.includes(unlockType) || !taskUnlocks(JSON.parse(text)).length) return [];
+    return [retain(entry, bytes)];
+  });
+  writeJson(path.join(work, manifestFile), { tracker, tasks });
 }
 
 export interface DiscoveryEvidence {
@@ -122,9 +79,19 @@ export interface DiscoveryEvidence {
 export function readVignetteDiscovery(work: string, index: IndexedAsset[]): DiscoveryEvidence {
   const manifest = manifestSchema.parse(readJson(path.join(work, manifestFile)));
   assert.equal(manifest.tracker.name, trackerName);
-  const locators = candidateLocators(index);
-  const load = ({ name, pathId, sha256 }: z.infer<typeof locatorSchema>) => {
-    assert.deepEqual(locators.get(name), [pathId], `Exact vignette discovery locator ${name}`);
+  const locators = new Set(
+    readConfigAssets(work, index).map((asset) => `${asset.Source}:${asset.Name}:${asset.PathID}`),
+  );
+  const load = ({
+    name,
+    source = configPackage,
+    pathId,
+    sha256,
+  }: z.infer<typeof locatorSchema>) => {
+    assert.ok(
+      locators.has(`${source}:${name}:${pathId}`),
+      `Exact vignette discovery locator ${name}`,
+    );
     const file = `${directory}/${name}.json`;
     const bytes = fs.readFileSync(path.join(work, file));
     assert.equal(digest(bytes), sha256, `Frozen vignette discovery JSON ${name}`);
@@ -133,7 +100,7 @@ export function readVignetteDiscovery(work: string, index: IndexedAsset[]): Disc
       source: (pointer: string): EvidenceSource => ({
         kind: "assetJson",
         file,
-        source: configPackage,
+        source,
         pathId,
         pointer,
         sha256,
@@ -166,17 +133,30 @@ export function readVignetteDiscovery(work: string, index: IndexedAsset[]): Disc
   };
 }
 
-export async function verifyVignetteDiscoveryExport(
+export function vignetteSourceFiles(work: string): string[] {
+  const file = path.join(work, manifestFile);
+  if (!fs.existsSync(file)) return [];
+  const { tracker, tasks } = manifestSchema.parse(readJson(file));
+  return [...new Set([tracker, ...tasks].map((asset) => asset.source ?? configPackage))];
+}
+
+export function verifyVignetteDiscoveryExport(
   source: string,
-  index: IndexedAsset[],
-  resolvePath: ClientSnapshot["resolvePath"],
+  exported: readonly ExportedConfigAsset[],
 ) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-verify-vignettes-"));
   try {
-    await extractVignetteDiscovery(work, index, resolvePath);
+    writeVignetteDiscovery(work, exported);
+    const locators = (work: string) => {
+      const { tracker, tasks } = manifestSchema.parse(readJson(path.join(work, manifestFile)));
+      return [tracker, ...tasks].map((entry) => ({
+        ...entry,
+        source: entry.source ?? configPackage,
+      }));
+    };
     assert.deepEqual(
-      readJson(path.join(work, manifestFile)),
-      readJson(path.join(source, manifestFile)),
+      locators(work),
+      locators(source),
       "Vignette discovery object locators and bytes match the client snapshot",
     );
   } finally {

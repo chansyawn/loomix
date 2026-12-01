@@ -136,6 +136,8 @@ test("export preserves exact filters and paths with spaces without shell interpr
     "Sprite",
     "Texture2D",
     "Shader:None",
+    "MeshRenderer:None",
+    "SkinnedMeshRenderer:None",
     "--names",
     "^(A|B)$",
     "--containers",

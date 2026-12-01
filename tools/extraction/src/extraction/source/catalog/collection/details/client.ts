@@ -8,6 +8,7 @@ import { localizedSources, tableSource } from "../evidence.ts";
 
 import { treeDrops } from "./tree-drops.ts";
 import { recipeEffectIds } from "../../effect-ids.ts";
+import { profile } from "../../../../../profile.ts";
 
 export interface DetailResult<T> {
   value: T;
@@ -44,7 +45,7 @@ export function dishEffects(
   const ids = recipeEffectIds(tables.string(recipe, 6), id);
   if (!ids.length)
     return { value: null, sources, reason: "special_effect_not_configured_in_recipe" };
-  const buffs = tables.byId(70);
+  const buffs = tables.byId(profile.roots.buffs);
   const value = ids.map((effectId) => {
     const buff = buffs.get(effectId);
     if (!buff) throw new Error(`Unknown recipe effect ${id}:${effectId}`);
@@ -118,12 +119,12 @@ export function buildItemDetail(
           reason: tags.length ? "color_tag_unresolved" : "flower_color_tag_not_configured",
         });
         const candidates = context.tables
-          .rows(241)
+          .rows(profile.roots.flowerStages)
           .filter((row) =>
             [1, 2, 3].some((field) => context.tables.uint(row, field) === record.id),
           );
         const groups = context.tables
-          .rows(244)
+          .rows(profile.roots.flowerGroups)
           .filter((row) => context.tables.vector(row, 2)?.includes(record.id) ?? false);
         recordDetail(proofs, "item", record.id, "detail.hybridRecipes", {
           value: null,

@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { profile } from "../../../../profile.ts";
 import type { PurchaseOffer } from "@loomix/schema/catalog";
 import type { EvidenceSource } from "../../../evidence/domain-schema.ts";
 import type { TableRow } from "../../../types.ts";
@@ -128,7 +129,7 @@ export function readShelfNotes(
     group.push(entry);
     groups.set(key, group);
   }
-  const pageRows = tables.byId(665);
+  const pageRows = tables.byId(profile.purchases.pages);
   for (const group of groups.values()) {
     if (group.every(({ offer }) => isDeepStrictEqual(offer.price, group[0]!.offer.price))) continue;
     for (const entry of group) {

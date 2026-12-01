@@ -3,6 +3,7 @@ import type { Catalog } from "@loomix/schema/catalog";
 import type { ClientIconRecords, ClientIconSlot } from "../extraction/client-icons/model.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { TableRow } from "../extraction/types.ts";
+import { profile } from "../profile.ts";
 
 function checkKeys(actual: readonly number[], expected: readonly number[], label: string) {
   assert.equal(new Set(actual).size, actual.length, `Duplicate ${label} key`);
@@ -23,9 +24,10 @@ export function verifyClientIconSources(
     assert.equal(slot.image?.reference ?? null, tables.string(row, field) || null);
   };
   const dishes = catalog.items.filter((item) => item.kind === "dish");
-  const recipes = tables.byId(122);
-  const tools = tables.byId(126);
-  const difficulties = tables.byId(121);
+  const { roots } = profile;
+  const recipes = tables.byId(roots.recipes);
+  const tools = tables.byId(roots.cookware);
+  const difficulties = tables.byId(roots.recipeDifficulty);
   checkKeys(
     records.dishes.map((dish) => dish.id),
     dishes.filter((dish) => dish.cooking).map((dish) => dish.id),
@@ -46,8 +48,9 @@ export function verifyClientIconSources(
     for (const id of dish.effectIds) effectIds.add(id);
     assert.equal(dish.difficultyId, tables.uint(recipe, 2));
     assert.ok(dish.difficultyId === null || difficulties.has(dish.difficultyId));
+    const cookwareType = tables.uint(recipe, profile.fields.recipes.cookware);
     const tool = [...tools.values()].filter(
-      (row) => tables.uint(row, 2) !== null && tables.uint(row, 2) === tables.uint(recipe, 16),
+      (row) => cookwareType !== null && tables.uint(row, 2) === cookwareType,
     );
     assert.ok(tool.length <= 1);
     assert.equal(dish.cookwareId, tool[0] ? tables.id(tool[0]) : null);
@@ -73,23 +76,23 @@ export function verifyClientIconSources(
       verifySlot(entry.icon, row, field);
     }
   };
-  verifyEntries(records.effects, 70, 1, 18, [...effectIds]);
-  verifyEntries(records.difficulties, 121, 1, 6);
-  verifyEntries(records.habits, 134, 1, 2);
-  verifyEntries(records.giftPreferences, 337, 2, 1, [1, 2, 4]);
-  verifyEntries(records.clothingParts, 86, 1, 4);
+  verifyEntries(records.effects, roots.buffs, 1, 18, [...effectIds]);
+  verifyEntries(records.difficulties, roots.recipeDifficulty, 1, 6);
+  verifyEntries(records.habits, roots.habits, 1, 2);
+  verifyEntries(records.giftPreferences, roots.neighborPreferenceCategories, 2, 1, [1, 2, 4]);
+  verifyEntries(records.clothingParts, roots.clothingParts, 1, 4);
   checkKeys(
     records.cookware.map((entry) => entry.id),
     [...cookwareIds],
     "cookware",
   );
   for (const entry of records.cookware) {
-    const display = tables.rows(325).find((row) => tables.uint(row, 0) === entry.id);
+    const display = tables.rows(roots.ui).find((row) => tables.uint(row, 0) === entry.id);
     assert.ok(display);
     assert.equal(entry.name, tables.string(tools.get(entry.id), 1));
     verifySlot(entry.icon, display, 4);
   }
-  const tabs = tables.rows(33);
+  const tabs = tables.rows(roots.categories);
   const keys = records.omnidexTabs.map((tab) => `${tab.groupId}/${tab.id}`);
   assert.equal(new Set(keys).size, keys.length);
   assert.deepEqual(
@@ -105,7 +108,7 @@ export function verifyClientIconSources(
     assert.equal(tab.groupName, tables.text(row, 2));
     verifySlot(tab.icon, row, 9);
   }
-  const furniture = tables.byId(265);
+  const furniture = tables.byId(roots.furnitureTypes);
   checkKeys(
     records.furnitureCategories.map((entry) => entry.id),
     [...furniture.values()].map((row) => tables.id(row)),

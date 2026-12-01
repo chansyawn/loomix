@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { profile } from "../../../../profile.ts";
 import {
   PurchasePriceSchema,
   type PurchaseOffer,
@@ -35,7 +36,7 @@ function currencyEvidence(tables: Tables) {
     [200006, "街乐果冻"],
     [200014, "友邻服饰币"],
   ]);
-  const rows = tables.byId(318, undefined, new Set(names.keys()));
+  const rows = tables.byId(profile.roots.items, undefined, new Set(names.keys()));
   return (id: number) => {
     const name = names.get(id);
     if (!name) return null;
@@ -95,7 +96,7 @@ export function readPurchaseOffers(
     prove("catalog.purchaseOffers", offer.id, "price", [price]);
     return offer;
   }
-  const tiers = tables.byId(663);
+  const tiers = tables.byId(profile.purchases.tiers);
   const groups = new Map<number, Map<Shop["id"], Entrance[]>>();
   for (const entry of entrances) {
     const shopsByGroup = groups.get(entry.groupId) ?? new Map<Shop["id"], Entrance[]>();
@@ -104,7 +105,7 @@ export function readPurchaseOffers(
     shopsByGroup.set(entry.shopId, pages);
     groups.set(entry.groupId, shopsByGroup);
   }
-  const goods = tables.byId(659);
+  const goods = tables.byId(profile.purchases.goods);
   const shelfOffers: ShelfOffer[] = [];
   const seenGroups = new Set<number>();
   for (const key of tiers.keys()) assert.ok(goods.has(key), `Unknown daily price goods ${key}`);
@@ -198,7 +199,7 @@ export function readPurchaseOffers(
     prove("catalog.purchaseOffers", offer.id, "note", sources);
   }
   const giftIds = new Set<string>();
-  const giftRows = tables.rows(672).map((row) => {
+  const giftRows = tables.rows(profile.purchases.gifts).map((row) => {
     const goodsId = tables.id(row);
     const itemId = tables.uint(row, 1);
     const amount = tables.uint(row, 4);
@@ -242,7 +243,7 @@ export function readPurchaseOffers(
       source: fieldSource(row, [0, 1, 2, 3, 4, 5, 6]),
     };
   });
-  const recycleCandidates = tables.rows(325).flatMap((row) => {
+  const recycleCandidates = tables.rows(profile.roots.ui).flatMap((row) => {
     const value = tables.uint(row, 14);
     return value === null
       ? []

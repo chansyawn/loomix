@@ -9,6 +9,7 @@ import { uiSignature } from "../context.ts";
 import { localizedSources } from "../collection/evidence.ts";
 import { plainText } from "../model.ts";
 import type { readCraftingRecipes } from "./read.ts";
+import { profile } from "../../../../profile.ts";
 
 export function readInspoCards(
   context: ContentContext,
@@ -17,8 +18,12 @@ export function readInspoCards(
   tagIds: (id: number) => number[],
 ) {
   const { tables, main } = context;
-  const ui = tables.byId(325, uiSignature(tables), new Set(recipes.map(({ id }) => id)));
-  const setRows = tables.byId(180);
+  const ui = tables.byId(
+    profile.roots.ui,
+    uiSignature(tables),
+    new Set(recipes.map(({ id }) => id)),
+  );
+  const setRows = tables.byId(profile.roots.inspoBoxes);
   const sets = new Map<number, WithImageUses<InspoBox>>();
   const proofs: SourceProof[] = [];
   const source = (row: TableRow | undefined, ...fields: number[]): EvidenceSource[] =>
@@ -91,7 +96,7 @@ export function readInspoCards(
         tables.string(row, 9),
         "card-background",
         tableFields(row, 9),
-        true,
+        profile.fields.craftingCardBackgroundRequired,
       );
       const recipe = { productId, materials };
       proof("item", id, "kind", "inspoCard", tableFields(mainRow, 2));
@@ -99,7 +104,18 @@ export function readInspoCards(
       proof("item", id, "description", description, source(uiRow, 27));
       proof("item", id, "quality", quality, tableFields(uiRow, 15));
       proof("item", id, "inspoBoxId", inspoBoxId, tableFields(row, 3));
-      proof("item", id, "recipe", recipe, tableFields(row, 1, 2, 12, 13, 14, 15, 16, 17, 18, 19));
+      const materialFields = profile.fields.craftingMaterialSlots.flatMap((field) => [
+        field,
+        field + 1,
+      ]);
+      const quantityField = profile.fields.craftingProductQuantity;
+      proof(
+        "item",
+        id,
+        "recipe",
+        recipe,
+        tableFields(row, 1, ...(quantityField === null ? [] : [quantityField]), ...materialFields),
+      );
       return {
         id,
         kind: "inspoCard",

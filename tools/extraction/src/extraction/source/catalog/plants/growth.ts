@@ -3,6 +3,7 @@ import type { TableRow } from "../../../types.ts";
 import type { ObservedGrowth } from "./schema.ts";
 import { plainText } from "../model.ts";
 import { tableSource } from "../collection/evidence.ts";
+import { profile } from "../../../../profile.ts";
 
 export type PlantingContext = Pick<ContentContext, "tables" | "main" | "scope" | "vocabulary">;
 export function plantingItemName(context: PlantingContext, id: number) {
@@ -18,7 +19,7 @@ export function readCropGrowth(context: PlantingContext, crop: TableRow) {
   if (!products.every((product) => scope.groups.get(product) === "plants.item"))
     throw new Error(`Crop has nonformal products ${id}`);
   const sources = [tableSource(tables, crop, [0, 3, 4, 5, 6, 8, 9, 10])];
-  const mature = tables.byId(137);
+  const mature = tables.byId(profile.roots.matureCrops);
   const matureIds = tables.vector(crop, 8) ?? [];
   const stagePlants = new Map<number, number>();
   const matureStages = matureIds.map((stageId) => {
@@ -67,8 +68,8 @@ export function readStagedGrowth(context: PlantingContext, id: number, use: Tabl
   const parameter = tables.string(use, 2);
   if (!parameter || !/^[1-9]\d*$/.test(parameter) || !Number.isSafeInteger(Number(parameter)))
     throw new Error(`Invalid seed parameter ${id}:${parameter}`);
-  const links = tables.byId(709),
-    flowers = tables.byId(241);
+  const links = tables.byId(profile.roots.plantStageLinks),
+    flowers = tables.byId(profile.roots.flowerStages);
   const sources = [tableSource(tables, use, [0, 1, 2])];
   const investigation: {
     id: number;

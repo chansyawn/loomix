@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ContentContext } from "../../context.ts";
 import { collectionSourceSchema, tableSource } from "../evidence.ts";
 import { treeInvestigation } from "./tree-investigation.ts";
-import { catalogSource } from "../../../../../profile.ts";
+import { catalogSource, profile } from "../../../../../profile.ts";
 
 export const detailInvestigationSchema = z.strictObject({
   source: z.strictObject({
@@ -27,7 +27,7 @@ export function detailInvestigation(context: ContentContext) {
   const records: z.infer<typeof detailInvestigationSchema>["records"] = [];
   for (const [id, group] of scope.groups) {
     if (group === "creatures.item") {
-      const scale = tables.byId(132).get(id);
+      const scale = tables.byId(profile.roots.creatureScale).get(id);
       const ui = context.ui.get(id);
       const min = tables.uint(scale, 4);
       const max = tables.uint(scale, 5);
@@ -60,10 +60,10 @@ export function detailInvestigation(context: ContentContext) {
     }
     if (group === "plants.item") {
       const flowerRows = tables
-        .rows(241)
+        .rows(profile.roots.flowerStages)
         .filter((row) => [1, 2, 3].some((field) => tables.uint(row, field) === id));
       const flowerGroupRows = tables
-        .rows(244)
+        .rows(profile.roots.flowerGroups)
         .filter((row) => tables.vector(row, 2)?.includes(id) ?? false);
       records.push({
         id,

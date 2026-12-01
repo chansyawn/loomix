@@ -19,7 +19,7 @@ export interface ConfigSource {
   branch: string;
   relativeDirectory: string;
   files: ConfigSourceFile[];
-  dataBundle: ConfigSourceFile;
+  dataBundles: ConfigSourceFile[];
   candidates: { relativeDirectory: string; files: ConfigSourceFile[] }[];
 }
 
@@ -65,19 +65,22 @@ export function selectConfigSource(gameRoot: string, clientIni: string): ConfigS
   );
   if (!selected)
     throw new Error("No complete config pair matches the selected local data manifest");
-  const dataBundle = inspect(
-    gameRoot,
-    "Persistent/AssetBundle/blocks/00/00000002.blk",
-    expected("AssetBundle/blocks/00/00000002.blk"),
-  );
-  if (!dataBundle.matchesManifest) throw new Error("Data bundle does not match data manifest");
+  const dataBundles = manifest
+    .filter(({ path: file }) => file.startsWith("AssetBundle/") && file.endsWith(".blk"))
+    .map((entry) => {
+      const bundle = inspect(gameRoot, `Persistent/${entry.path}`, entry);
+      if (!bundle.matchesManifest)
+        throw new Error(`Data bundle does not match data manifest: ${entry.path}`);
+      return bundle;
+    });
+  if (!dataBundles.length) throw new Error("No data bundles in the selected local data manifest");
 
   return {
     dataRevision: profile.dataRevision,
     branch: profile.branch,
     relativeDirectory: selected.relativeDirectory,
     files: selected.files,
-    dataBundle,
+    dataBundles,
     candidates,
   };
 }

@@ -6,6 +6,7 @@ import type { ImageBinding, ImageObject } from "../extraction/images/model.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { verifyFieldSources } from "./evidence.ts";
+import { profile } from "../profile.ts";
 
 export function verifyAppearanceUnlockCards(
   catalog: Catalog,
@@ -16,11 +17,15 @@ export function verifyAppearanceUnlockCards(
   exclusions: ClientReadRecords["diagnostics"]["appearanceUnlockExclusions"],
 ) {
   const references = catalog.items.filter((item) => item.kind === "reference");
-  const configs = tables.byId(113, undefined, new Set(references.map(({ id }) => id)));
+  const configs = tables.byId(
+    profile.appearance.tables.cards,
+    undefined,
+    new Set(references.map(({ id }) => id)),
+  );
   const appearances = new Map(
     catalog.items.filter((item) => item.kind === "appearance").map((item) => [item.id, item]),
   );
-  const main = tables.byId(318);
+  const main = tables.byId(profile.roots.items);
   const excluded = [];
   for (const card of references) {
     const row = configs.get(card.id);
@@ -41,7 +46,7 @@ export function verifyAppearanceUnlockCards(
       uintSource(row, 3, target),
     ]);
     const displays = tables
-      .rows(325)
+      .rows(profile.roots.ui)
       .filter((entry) => [target, card.id].includes(tables.id(entry)));
     const targetRow = displays.find((entry) => tables.id(entry) === target);
     assert.ok(

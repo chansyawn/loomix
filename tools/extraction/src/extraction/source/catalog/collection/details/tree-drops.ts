@@ -2,17 +2,21 @@ import type { ContentContext } from "../../context.ts";
 import type { CollectionDetail } from "../../../../schema.ts";
 import { tableSource } from "../evidence.ts";
 import type { DetailResult } from "./client.ts";
+import { profile } from "../../../../../profile.ts";
 
 export function treeDrops(
   context: ContentContext,
   id: number,
 ): DetailResult<CollectionDetail["treeDrops"]> {
   const { tables } = context;
-  const tree = tables.byId(708).get(id);
+  const tree = tables.byId(profile.roots.treeGrowth).get(id);
   if (!tree) return { value: null, sources: [], reason: "no_tree_configuration" };
   const sources = [tableSource(tables, tree, [0, 1, 2, 3, 5])];
   const groupId = tables.uint(tree, 5);
-  const rows = groupId === null ? [] : tables.rows(563).filter((row) => tables.id(row) === groupId);
+  const rows =
+    groupId === null
+      ? []
+      : tables.rows(profile.starsea.dropGroups).filter((row) => tables.id(row) === groupId);
   if (groupId !== null && !rows.length) throw new Error(`Missing tree drop group ${id}:${groupId}`);
   const weights = rows.map((row) => {
     const weight = tables.uint(row, 5);

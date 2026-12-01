@@ -3,6 +3,13 @@ import type { TableRow } from "../../types.ts";
 import type { NeighborEvidence, NeighborRecord } from "./types.ts";
 import { evidence } from "./adapters.ts";
 import { fieldProof, nullableText } from "./observations.ts";
+import { profile } from "../../../profile.ts";
+
+const {
+  neighborHouseBlueprint: blueprintField,
+  neighborHouseDescription: descriptionField,
+  neighborHouseImage: imageField,
+} = profile.fields;
 
 function readUpgrade(
   tables: Tables,
@@ -13,10 +20,10 @@ function readUpgrade(
   records: NeighborEvidence[],
 ) {
   const materialsGroup = tables.uint(stage, 11);
-  const blueprintGroup = tables.uint(stage, 26);
+  const blueprintGroup = tables.uint(stage, blueprintField);
   if (materialsGroup === null && blueprintGroup === null) {
     records.push({
-      ...evidence("neighbors", String(neighborId), stage, [11, 26]),
+      ...evidence("neighbors", String(neighborId), stage, [11, blueprintField]),
       fieldPath,
       status: "absent",
       reasonCode: "house_upgrade_not_configured",
@@ -25,7 +32,8 @@ function readUpgrade(
   }
   const label = `house stage ${tables.id(stage)} (materials ${materialsGroup}, blueprint ${blueprintGroup})`;
   if (!materialsGroup || !blueprintGroup) throw new Error(`Incomplete upgrade for ${label}`);
-  const groupRows = (group: number) => tables.rows(377).filter((row) => tables.id(row) === group);
+  const groupRows = (group: number) =>
+    tables.rows(profile.roots.neighborHouseItems).filter((row) => tables.id(row) === group);
   const materialRows = groupRows(materialsGroup);
   const blueprintRows = groupRows(blueprintGroup);
   if (!materialRows.length || blueprintRows.length !== 1)
@@ -45,7 +53,10 @@ function readUpgrade(
   );
   if (new Set(materials.map(({ itemId }) => itemId)).size !== materials.length)
     throw new Error(`Duplicate upgrade material for ${label}`);
-  return { materials, blueprint: amount(blueprintRows[0]!, 26, `${fieldPath}.blueprint`) };
+  return {
+    materials,
+    blueprint: amount(blueprintRows[0]!, blueprintField, `${fieldPath}.blueprint`),
+  };
 }
 
 export function readHouse(
@@ -54,12 +65,14 @@ export function readHouse(
   itemIds: ReadonlySet<number>,
   records: NeighborEvidence[],
 ): NeighborRecord["house"] {
-  const houses = tables.rows(310).filter((row) => tables.uint(row, 2) === id);
+  const houses = tables
+    .rows(profile.roots.neighborHouses)
+    .filter((row) => tables.uint(row, 2) === id);
   if (houses.length !== 1) throw new Error(`Unexpected house count ${id}:${houses.length}`);
   const house = houses[0]!,
     houseId = tables.id(house);
   const stages = tables
-    .rows(315)
+    .rows(profile.roots.neighborHouseStages)
     .filter((row) => tables.uint(row, 1) === houseId)
     .sort((a, b) => tables.uint(a, 2, 0) - tables.uint(b, 2, 0))
     .map((row, index) => {
@@ -67,16 +80,16 @@ export function readHouse(
         id: tables.id(row),
         level: tables.uint(row, 2, 0),
         name: nullableText(tables, row, 3)!,
-        description: nullableText(tables, row, 18),
-        image: tables.string(row, 21) || null,
+        description: nullableText(tables, row, descriptionField),
+        image: tables.string(row, imageField) || null,
         upgrade: readUpgrade(tables, row, itemIds, id, `house.stages.${index}.upgrade`, records),
       };
       for (const [field, fields] of [
         ["id", [0]],
         ["level", [2]],
         ["name", [3]],
-        ["description", [18]],
-        ["image", [21]],
+        ["description", [descriptionField]],
+        ["image", [imageField]],
       ] as const)
         fieldProof(
           records,
