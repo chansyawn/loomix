@@ -7,6 +7,7 @@ const defaultMode = "system";
 const storageKey = "loomix:theme-mode:v1";
 const systemDarkQuery = "(prefers-color-scheme: dark)";
 const modeChangeEvent = "loomix:theme-mode-change";
+const themeColorSelector = 'meta[name="theme-color"]';
 
 export const themeModeScript = `
 (() => {
@@ -21,6 +22,10 @@ export const themeModeScript = `
     "dark",
     mode === "dark" || (mode === "system" && matchMedia(${JSON.stringify(systemDarkQuery)}).matches)
   );
+  const background = getComputedStyle(root).getPropertyValue("--background").trim();
+  if (background) {
+    document.querySelector(${JSON.stringify(themeColorSelector)})?.setAttribute("content", background);
+  }
 })();
 `;
 
@@ -34,10 +39,12 @@ function readThemeMode(): ThemeMode {
 }
 
 function applyThemeMode(mode: ThemeMode, systemIsDark: boolean) {
-  document.documentElement.classList.toggle(
-    "dark",
-    mode === "dark" || (mode === "system" && systemIsDark),
-  );
+  const root = document.documentElement;
+  root.classList.toggle("dark", mode === "dark" || (mode === "system" && systemIsDark));
+  const background = getComputedStyle(root).getPropertyValue("--background").trim();
+  if (background) {
+    document.querySelector(themeColorSelector)?.setAttribute("content", background);
+  }
 }
 
 function setThemeMode(mode: ThemeMode) {

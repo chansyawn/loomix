@@ -14,7 +14,7 @@ export const Route = createRootRoute({
       },
       {
         name: "viewport",
-        content: "width=device-width, initial-scale=1",
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
       {
         title: site.title,
@@ -79,6 +79,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <meta name="theme-color" content="#f2eddd" suppressHydrationWarning />
         <script dangerouslySetInnerHTML={{ __html: themeModeScript }} />
       </head>
       <body className="antialiased">

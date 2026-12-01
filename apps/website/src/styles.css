@@ -154,7 +154,30 @@ body {
   --sidebar-width: 14rem;
 }
 
+[data-slot="sidebar"][data-variant="inset"] > [data-slot="sidebar-container"][data-side="left"] {
+  top: env(safe-area-inset-top);
+  left: env(safe-area-inset-left);
+  height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+[data-slot="sidebar"][data-variant="inset"][data-collapsible="offcanvas"]
+  > [data-slot="sidebar-container"][data-side="left"] {
+  left: calc(env(safe-area-inset-left) - var(--sidebar-width));
+}
+
 [data-slot="sidebar"][data-mobile="true"] {
   width: min(70vw, 16rem);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
   border-right-width: 0;
+}
+
+[data-omnidex-filter-sheet] {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+[data-omnidex-filter-sheet] > [data-slot="sheet-close"] {
+  top: calc(env(safe-area-inset-top) + --spacing(4));
+  right: calc(env(safe-area-inset-right) + --spacing(4));
 }

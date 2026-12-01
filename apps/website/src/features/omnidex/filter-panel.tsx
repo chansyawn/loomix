@@ -203,7 +203,10 @@ export function FilterPanel<K extends string>({
         筛选
         {count > 0 && <Badge>{count}</Badge>}
       </SheetTrigger>
-      <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-md">
+      <SheetContent
+        className="data-[side=right]:w-full data-[side=right]:sm:max-w-md"
+        data-omnidex-filter-sheet=""
+      >
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>
