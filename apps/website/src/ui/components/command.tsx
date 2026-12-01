@@ -32,12 +32,14 @@ function CommandDialog({
   description = "Search for a command to run...",
   children,
   className,
+  contentRef,
   showCloseButton = false,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
   title?: string;
   description?: string;
   className?: string;
+  contentRef?: React.Ref<HTMLDivElement>;
   showCloseButton?: boolean;
   children: React.ReactNode;
 }) {
@@ -48,6 +50,7 @@ function CommandDialog({
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <DialogContent
+        ref={contentRef}
         className={cn("top-1/3 translate-y-0 overflow-hidden rounded-3xl! p-0", className)}
         showCloseButton={showCloseButton}
       >

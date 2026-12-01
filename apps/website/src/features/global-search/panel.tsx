@@ -17,6 +17,27 @@ import { searchLocation } from "./location";
 import { findResults, scopes, type Scope, type SearchTarget } from "./search";
 
 const pageSize = 20;
+
+function fitSearchViewport(panel: HTMLDivElement | null) {
+  if (!panel) return;
+  panel.dataset.searchPanel = "";
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+
+  const updateViewport = () => {
+    panel.style.setProperty("--search-viewport-top", `${viewport.offsetTop}px`);
+    panel.style.setProperty("--search-viewport-height", `${viewport.height}px`);
+  };
+
+  updateViewport();
+  viewport.addEventListener("resize", updateViewport);
+  viewport.addEventListener("scroll", updateViewport);
+  return () => {
+    viewport.removeEventListener("resize", updateViewport);
+    viewport.removeEventListener("scroll", updateViewport);
+  };
+}
+
 export function SearchPanel({ close }: { close: () => void }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -33,6 +54,7 @@ export function SearchPanel({ close }: { close: () => void }) {
   return (
     <CommandDialog
       open
+      contentRef={fitSearchViewport}
       onOpenChange={(open) => {
         if (!open) close();
       }}
@@ -68,7 +90,7 @@ export function SearchPanel({ close }: { close: () => void }) {
           }}
         >
           <div
-            className="@container/scopes px-1 pt-2"
+            className="@container/scopes shrink-0 px-1 pt-2"
             onKeyDown={(event) => {
               if (event.key !== "Escape") event.stopPropagation();
             }}
