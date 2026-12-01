@@ -29,12 +29,11 @@ export const omnidexNavigation = {
   ],
 } as const;
 
+export const flowersItem = { title: "花卉杂交", to: "/flowers", icon: Flower2Icon } as const;
+
 export const topicsNavigation = {
   title: "专题",
-  items: [
-    { title: "染发", to: "/hair-dyeing", icon: PaletteIcon },
-    { title: "花卉", to: "/flowers", icon: Flower2Icon },
-  ],
+  items: [{ title: "染发", to: "/hair-dyeing", icon: PaletteIcon }, flowersItem],
 } as const;
 
 export const navigationGroups = [omnidexNavigation, topicsNavigation] as const;

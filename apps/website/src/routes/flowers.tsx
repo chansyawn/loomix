@@ -1,4 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { flowersItem } from "@/features/layout/navigation";
 import { ListLoadError } from "@/features/list-page/states";
 import { loadFlowersTopic } from "@/features/topics/flowers/data";
 import { FlowersPage } from "@/features/topics/flowers/page";
@@ -7,7 +8,7 @@ import { site } from "@/site";
 
 export const Route = createFileRoute("/flowers")({
   ssr: false,
-  head: () => ({ meta: [{ title: `花卉 · 专题 · ${site.name}` }] }),
+  head: () => ({ meta: [{ title: `${flowersItem.title} · 专题 · ${site.name}` }] }),
   validateSearch: flowersSearchSchema,
   staleTime: Infinity,
   loader: () => loadFlowersTopic(),
@@ -33,5 +34,10 @@ function FlowersRoute() {
 
 function FlowersError() {
   const router = useRouter();
-  return <ListLoadError title="花卉专题暂时无法加载" onRetry={() => void router.invalidate()} />;
+  return (
+    <ListLoadError
+      title={`${flowersItem.title}暂时无法加载`}
+      onRetry={() => void router.invalidate()}
+    />
+  );
 }

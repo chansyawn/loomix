@@ -1,3 +1,4 @@
+import { flowersItem } from "@/features/layout/navigation";
 import { FlowerHybridization } from "@/features/plants/flower-hybridization";
 import type { FlowerHybridizationSeries } from "@/features/plants/model";
 import { Button } from "@/ui/components/button";
@@ -17,11 +18,11 @@ export function FlowersPage({
   const selected = series && selectedFlowerSeries(series, selectedId);
   return (
     <article
-      aria-label="花卉"
+      aria-label={flowersItem.title}
       aria-busy={!series}
       className="flex min-w-0 flex-col gap-4 pt-2 pb-8"
     >
-      <h1 className="text-3xl font-semibold tracking-tight">花卉</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">{flowersItem.title}</h1>
       {!series ? (
         <>
           <span role="status" className="sr-only">
