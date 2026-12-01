@@ -1,18 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import ItemDisplayBase from "@/assets/omnidex/item-display-base.svg?react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid, type GridLayout } from "../list-page/grid-layout";
 import type { CatalogEntrySummary } from "../omnidex-view";
 import { catalogEntryLocation } from "./entry-location";
+import { ItemDisplayBase } from "./item-display-base";
 import { useOmnidexOrigin } from "./navigation";
-import { qualityBackgrounds, qualityNames } from "./quality";
+import { qualityNames } from "./quality";
 import { RecordImage } from "./record-image";
 
 const stageClass = "relative isolate aspect-4/3";
 const captionClass = "flex h-13 min-w-0 flex-col items-center px-2 pt-1";
-const baseClass = "absolute inset-x-[6%] bottom-[6%] w-[88%]";
-const displayTints = [...qualityBackgrounds.slice(0, 2), "#b39cba", "#d3a73f", "#aa8ac2"];
 
 const itemDisplayGrid: GridLayout = {
   ...compactGrid(52),
@@ -30,7 +28,6 @@ export function ItemDisplayCard({
 }) {
   const origin = useOmnidexOrigin();
   const { image, name, quality } = item;
-  const tint = quality === null ? "var(--border)" : displayTints[quality];
   const Title = variant === "member" ? "p" : "h2";
 
   return (
@@ -40,7 +37,7 @@ export function ItemDisplayCard({
       className="group block min-w-0 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span aria-hidden="true" className={`${stageClass} block`}>
-        <ItemDisplayBase className={baseClass} style={{ color: tint }} />
+        <ItemDisplayBase quality={quality} />
         <RecordImage
           key={image}
           image={image}
@@ -78,7 +75,7 @@ export function itemDisplayPresentation({ showSubtitle = true }: { showSubtitle?
     card: (
       <div aria-hidden="true">
         <div className={stageClass}>
-          <ItemDisplayBase className={`${baseClass} text-muted`} />
+          <ItemDisplayBase />
         </div>
         <div className={`${captionClass} gap-1`}>
           <Skeleton className="h-5 w-3/5" />
