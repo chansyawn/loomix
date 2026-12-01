@@ -16,7 +16,6 @@ import { ListToolbar, type ListToolbarProps } from "./toolbar";
 import { FilterSummary } from "./filter-summary";
 import type { GridLayout } from "./grid-layout";
 import type { ListColumnMetadata } from "./table-columns";
-import { TableFrame } from "./table-frame";
 
 export function ListLoading<V extends string, S extends string>({
   title,
@@ -59,42 +58,40 @@ export function ListLoading<V extends string, S extends string>({
       />
       <div aria-hidden="true">
         {toolbar.layout === "table" ? (
-          <TableFrame>
-            <Table
-              className="table-fixed"
-              style={{ minWidth: columns.reduce((total, column) => total + column.width, 0) }}
-            >
-              <colgroup>
+          <Table
+            className="table-fixed"
+            style={{ minWidth: columns.reduce((total, column) => total + column.width, 0) }}
+          >
+            <colgroup>
+              {columns.map((column) => (
+                <col key={column.id} style={{ width: column.width }} />
+              ))}
+            </colgroup>
+            <TableHeader>
+              <TableRow>
                 {columns.map((column) => (
-                  <col key={column.id} style={{ width: column.width }} />
+                  <TableHead key={column.id}>
+                    {column.sortable ? (
+                      <span className="inline-flex h-8 items-center">{column.header}</span>
+                    ) : (
+                      column.header
+                    )}
+                  </TableHead>
                 ))}
-              </colgroup>
-              <TableHeader>
-                <TableRow>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {Array.from({ length: 12 }, (_, index) => (
+                <TableRow key={index} className="h-16">
                   {columns.map((column) => (
-                    <TableHead key={column.id}>
-                      {column.sortable ? (
-                        <span className="inline-flex h-8 items-center">{column.header}</span>
-                      ) : (
-                        column.header
-                      )}
-                    </TableHead>
+                    <TableCell key={column.id}>
+                      {column.skeleton ?? <Skeleton className="h-4 w-2/3" />}
+                    </TableCell>
                   ))}
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {Array.from({ length: 12 }, (_, index) => (
-                  <TableRow key={index} className="h-16">
-                    {columns.map((column) => (
-                      <TableCell key={column.id}>
-                        {column.skeleton ?? <Skeleton className="h-4 w-2/3" />}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableFrame>
+              ))}
+            </TableBody>
+          </Table>
         ) : (
           <div className={grid.className}>
             {Array.from({ length: 12 }, (_, index) => (

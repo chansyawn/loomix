@@ -21,7 +21,6 @@ import {
   TableRow,
 } from "@/ui/components/table";
 import type { ListColumn } from "./table-columns";
-import { TableFrame } from "./table-frame";
 import { useScrollGeometry } from "./use-scroll-geometry";
 
 const listTableFeatures = tableFeatures({ rowSortingFeature });
@@ -72,64 +71,62 @@ export function ListTable<T extends object>({
   const width = leafColumns.reduce((total, column) => total + widths[column.id]!, 0);
 
   return (
-    <TableFrame>
-      <Table
-        aria-label={label}
-        aria-rowcount={rows.length + 1}
-        className="table-fixed"
-        style={{ minWidth: width }}
-      >
-        <colgroup>
-          {leafColumns.map((column) => (
-            <col key={column.id} style={{ width: widths[column.id] }} />
-          ))}
-        </colgroup>
-        <TableHeader>
-          {table.getHeaderGroups().map((group) => (
-            <TableRow key={group.id} aria-rowindex={1}>
-              {group.headers.map((header) => {
-                const direction = sorting?.value.find((entry) => entry.id === header.column.id);
-                const Icon = direction
-                  ? direction.desc
-                    ? ArrowDownIcon
-                    : ArrowUpIcon
-                  : ArrowDownUpIcon;
-                return (
-                  <TableHead
-                    key={header.id}
-                    scope="col"
-                    aria-sort={
-                      header.column.getCanSort()
-                        ? direction
-                          ? direction.desc
-                            ? "descending"
-                            : "ascending"
-                          : "none"
-                        : undefined
-                    }
-                  >
-                    {header.column.getCanSort() ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="-ml-2"
-                        onClick={header.column.getToggleSortingHandler()}
-                      >
-                        <table.FlexRender header={header} />
-                        <Icon data-icon="inline-end" />
-                      </Button>
-                    ) : (
+    <Table
+      aria-label={label}
+      aria-rowcount={rows.length + 1}
+      className="table-fixed"
+      style={{ minWidth: width }}
+    >
+      <colgroup>
+        {leafColumns.map((column) => (
+          <col key={column.id} style={{ width: widths[column.id] }} />
+        ))}
+      </colgroup>
+      <TableHeader>
+        {table.getHeaderGroups().map((group) => (
+          <TableRow key={group.id} aria-rowindex={1}>
+            {group.headers.map((header) => {
+              const direction = sorting?.value.find((entry) => entry.id === header.column.id);
+              const Icon = direction
+                ? direction.desc
+                  ? ArrowDownIcon
+                  : ArrowUpIcon
+                : ArrowDownUpIcon;
+              return (
+                <TableHead
+                  key={header.id}
+                  scope="col"
+                  aria-sort={
+                    header.column.getCanSort()
+                      ? direction
+                        ? direction.desc
+                          ? "descending"
+                          : "ascending"
+                        : "none"
+                      : undefined
+                  }
+                >
+                  {header.column.getCanSort() ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="-ml-2"
+                      onClick={header.column.getToggleSortingHandler()}
+                    >
                       <table.FlexRender header={header} />
-                    )}
-                  </TableHead>
-                );
-              })}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <ListTableBody key={resultKey} table={table} rows={table.getRowModel().rows} />
-      </Table>
-    </TableFrame>
+                      <Icon data-icon="inline-end" />
+                    </Button>
+                  ) : (
+                    <table.FlexRender header={header} />
+                  )}
+                </TableHead>
+              );
+            })}
+          </TableRow>
+        ))}
+      </TableHeader>
+      <ListTableBody key={resultKey} table={table} rows={table.getRowModel().rows} />
+    </Table>
   );
 }
 

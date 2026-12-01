@@ -1,5 +1,4 @@
 import { ChevronDownIcon } from "lucide-react";
-import { TableFrame } from "@/features/list-page/table-frame";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { gameplayAnchor, useGameplayAccordion } from "@/features/omnidex/gameplay-anchors";
 import { GameplayRelationItem } from "@/features/omnidex/gameplay-relation-item";
@@ -152,7 +151,7 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
   );
 
   return (
-    <TableFrame className="@container">
+    <div className="@container min-w-0">
       <Table aria-label="布景要求" className="min-w-md table-fixed">
         <TableHeader>
           <TableRow>
@@ -187,6 +186,6 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
           })}
         </TableBody>
       </Table>
-    </TableFrame>
+    </div>
   );
 }
