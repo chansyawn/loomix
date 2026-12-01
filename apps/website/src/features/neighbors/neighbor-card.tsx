@@ -1,15 +1,22 @@
 import { Link } from "@tanstack/react-router";
-import { ListCard } from "../list-page/list-card";
+import type { ReactNode } from "react";
+import { Skeleton } from "@/ui/components/skeleton";
+import { ItemDisplayBase } from "../omnidex/item-display-base";
+import { RecordImage } from "../omnidex/record-image";
 import type { NeighborDetail } from "./data";
-import { NeighborImage } from "./image";
 import { useNeighborsOrigin } from "./navigation";
+
+const stageClass = "relative isolate aspect-5/4";
+const captionClass = "flex h-11 min-w-0 flex-col items-center px-2 pt-1";
 
 export function NeighborLink({
   neighbor,
   className,
+  children,
 }: {
   neighbor: NeighborDetail;
   className?: string;
+  children?: ReactNode;
 }) {
   const origin = useNeighborsOrigin();
   return (
@@ -19,7 +26,7 @@ export function NeighborLink({
       state={{ neighborsOrigin: origin }}
       className={className}
     >
-      {neighbor.name}
+      {children ?? neighbor.name}
     </Link>
   );
 }
@@ -29,18 +36,49 @@ export function galaxyNames(neighbor: NeighborDetail) {
 }
 
 export function NeighborCard({ neighbor }: { neighbor: NeighborDetail }) {
+  const { name, portrait } = neighbor;
+  const galaxies = galaxyNames(neighbor);
+
   return (
-    <ListCard
-      name={neighbor.name}
-      image={
-        <NeighborImage
-          image={neighbor.portrait?.image ?? null}
-          name={`${neighbor.name}的${neighbor.portrait?.label ?? "肖像"}`}
-          className="aspect-square bg-muted p-4"
+    <NeighborLink
+      neighbor={neighbor}
+      className="block min-w-0 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <div aria-hidden="true" className={stageClass}>
+        <ItemDisplayBase quality={null} />
+        <RecordImage
+          key={portrait?.image}
+          image={portrait?.image ?? null}
+          name=""
+          inset="none"
+          background="none"
+          className="absolute inset-x-[5%] top-[-8%] aspect-auto h-[99%]"
         />
-      }
-      titleLink={<NeighborLink neighbor={neighbor} />}
-      tags={galaxyNames(neighbor)}
-    />
+      </div>
+      <div className={captionClass}>
+        <h2 className="max-w-full truncate font-heading text-base/6 font-semibold" title={name}>
+          {name}
+        </h2>
+        {galaxies ? (
+          <p className="max-w-full truncate text-xs/4 text-muted-foreground" title={galaxies}>
+            {galaxies}
+          </p>
+        ) : null}
+      </div>
+    </NeighborLink>
+  );
+}
+
+export function NeighborCardSkeleton() {
+  return (
+    <div aria-hidden="true">
+      <div className={stageClass}>
+        <ItemDisplayBase quality={null} />
+      </div>
+      <div className={`${captionClass} gap-1`}>
+        <Skeleton className="h-5 w-3/5" />
+        <Skeleton className="h-3 w-1/3" />
+      </div>
+    </div>
   );
 }

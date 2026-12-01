@@ -1,9 +1,8 @@
 import { Skeleton } from "@/ui/components/skeleton";
-import { ListCardSkeleton } from "../list-page/card-skeleton";
 import { compactGrid } from "../list-page/grid-layout";
 import { tableLinkClassName, textColumn, type ListColumn } from "../list-page/table-columns";
 import { RecordImage } from "../omnidex/record-image";
-import { galaxyNames, NeighborLink } from "./neighbor-card";
+import { galaxyNames, NeighborCardSkeleton, NeighborLink } from "./neighbor-card";
 import { galaxies } from "./search";
 import type { NeighborDetail } from "./view";
 
@@ -11,8 +10,8 @@ export const neighborsListPresentation = {
   toolbar: { title: "友邻", searchLabel: "搜索友邻名称", placeholder: "搜索友邻名称或拼音…" },
   choice: { label: "星系筛选", allLabel: "全部星系" },
   options: galaxies.map((galaxy) => ({ value: galaxy, label: galaxy })),
-  grid: compactGrid(78),
-  card: <ListCardSkeleton tags />,
+  grid: { ...compactGrid(44), estimateHeight: (width: number) => width * 0.8 + 44 },
+  card: <NeighborCardSkeleton />,
 };
 
 export const neighborColumns: ListColumn<NeighborDetail>[] = [
