@@ -1,11 +1,6 @@
 import type { CreatureItem, CreatureSeries } from "../omnidex-view.ts";
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
-import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { SeriesImage } from "../omnidex/series-image";
-
-export function CreaturesCard({ item }: { item: CreatureItem }) {
-  return <ItemDisplayCard item={item} subtitle={item.category} />;
-}
 
 export function CreatureSeriesCard({
   series,

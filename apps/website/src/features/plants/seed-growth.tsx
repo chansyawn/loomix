@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { ArrowRightIcon } from "lucide-react";
 import { catalogEntryLocation } from "../omnidex/entry-location";
 import { useOmnidexOrigin } from "../omnidex/navigation";
-import { RecordImage } from "../omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { cropGrowthStages } from "./growth";
 import type { PlantGrowth, PlantSeed } from "./model";
 
@@ -19,7 +19,7 @@ function StageThumbnail({ stage, position }: { stage: Stage; position?: number }
       state={{ omnidexOrigin: origin }}
       className="block rounded-md outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <RecordImage
+      <ResourceImage
         image={stage.image}
         name=""
         inset="none"

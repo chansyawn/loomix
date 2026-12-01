@@ -1,5 +1,5 @@
 import { displayValues } from "../omnidex-view";
-import { RecordImage } from "../omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import type { CatalogDetailPresentation } from "../omnidex/catalog-detail-presentation";
 import { collectionMembers } from "../omnidex/detail-relations";
 import { SeriesImage } from "../omnidex/series-image";
@@ -24,7 +24,7 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): CatalogDet
   }
   const { record } = detail;
   return {
-    image: <RecordImage image={record.image} name={record.name} eager />,
+    image: <ResourceImage image={record.image} name={record.name} eager />,
     classification: record.category,
     fields: [textField("学名", record.scientificName), quantityField("尺寸范围", record.sizeRange)],
     encounterConditions: {

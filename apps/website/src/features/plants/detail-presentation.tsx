@@ -1,7 +1,7 @@
 import type { DetailField, DetailSection } from "@/features/detail-page/detail-page";
 import { addRelationField, collectionMembers } from "../omnidex/detail-relations";
 import type { CatalogDetailPresentation } from "../omnidex/catalog-detail-presentation";
-import { RecordImage } from "@/features/omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { quantityField } from "../detail-page/field-model";
 import { catalogTagField, type OverviewTag } from "../omnidex/overview-tags";
 import { catalogEntryLocation } from "../omnidex/entry-location";
@@ -43,7 +43,7 @@ export function plantsDetailPresentation(
       addRelationField(fields, "可收获", "plant-harvest", [detail.record.harvest]);
     addSeedField(fields, detail.seeds);
     return {
-      image: <RecordImage image={record.image} name={record.name} eager />,
+      image: <ResourceImage image={record.image} name={record.name} eager />,
       classification: record.stockCategory,
       fields,
       sections: [],
@@ -119,7 +119,7 @@ function plantOrSeriesPresentation(
     sections.unshift(...members.sections);
   }
   return {
-    image: <RecordImage image={record.image} name={record.name} eager />,
+    image: <ResourceImage image={record.image} name={record.name} eager />,
     classification: detail.kind === "item" ? detail.record.category : summary.categories.join("、"),
     fields,
     sections,

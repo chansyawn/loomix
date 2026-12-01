@@ -3,10 +3,10 @@ import ClothingOutfitBack from "@/assets/omnidex/clothing-outfit-back.svg?react"
 import ClothingOutfitBase from "@/assets/omnidex/clothing-outfit-base.svg?react";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { qualityBackgrounds, qualityNames } from "@/features/omnidex/quality";
-import { RecordImage } from "@/features/omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { Skeleton } from "@/ui/components/skeleton";
-import { compactGrid, type GridLayout } from "../list-page/grid-layout";
+import { compactGrid } from "../list-page/grid-layout";
 import type { ClothingOutfit } from "../omnidex-view";
 
 const stageClass = "relative isolate aspect-2/3";
@@ -15,10 +15,6 @@ const baseClass = "pointer-events-none absolute inset-x-0 bottom-0 h-[35%] w-ful
 const captionClass =
   "absolute inset-x-[9%] top-[69%] bottom-[6%] flex min-w-0 flex-col items-center justify-center";
 const outfitEdgeColors = [...qualityBackgrounds.slice(0, 4), "var(--chart-4)"];
-const outfitGrid: GridLayout = {
-  ...compactGrid(0),
-  estimateHeight: (width) => width * 1.5,
-};
 
 export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
   const origin = useOmnidexOrigin();
@@ -31,8 +27,7 @@ export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
       className={`${stageClass} group block min-w-0 rounded-3xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring`}
     >
       <ClothingOutfitBack aria-hidden="true" className={backClass} />
-      <RecordImage
-        key={image}
+      <ResourceImage
         image={image}
         name=""
         fit="cover"
@@ -68,7 +63,8 @@ export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
 }
 
 export const outfitDisplayPresentation = {
-  grid: outfitGrid,
+  grid: compactGrid,
+  virtualCardSize: undefined,
   card: (
     <div aria-hidden="true" className={stageClass}>
       <ClothingOutfitBack className={backClass} />

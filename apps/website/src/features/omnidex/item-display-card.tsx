@@ -1,21 +1,21 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Skeleton } from "@/ui/components/skeleton";
-import { compactGrid, type GridLayout } from "../list-page/grid-layout";
+import { DisplayBase, DisplayBaseTint } from "../list-page/display-base";
+import { compactGrid } from "../list-page/grid-layout";
 import type { CatalogEntrySummary } from "../omnidex-view";
 import { catalogEntryLocation } from "./entry-location";
-import { ItemDisplayBase } from "./item-display-base";
 import { useOmnidexOrigin } from "./navigation";
+import { PrismaticBaseLayers } from "./prismatic-base-layers";
 import { qualityNames } from "./quality";
-import { RecordImage } from "./record-image";
+import { ResourceImage } from "@/ui/resource-image";
 
-const stageClass = "relative isolate aspect-4/3";
-const captionClass = "flex h-13 min-w-0 flex-col items-center px-2 pt-1";
-
-const itemDisplayGrid: GridLayout = {
-  ...compactGrid(52),
-  estimateHeight: (width) => width * 0.75 + 52,
-};
+const cardSize = { aspectRatio: 4 / 3, captionHeightRem: 3.25 };
+const stageClass = "relative isolate";
+const stageStyle = { aspectRatio: cardSize.aspectRatio };
+const captionClass = "flex min-w-0 flex-col items-center px-2 pt-1";
+const captionStyle = { height: `${cardSize.captionHeightRem}rem` };
+const qualityTints = ["#b2b1aa", "#83b4ba", "#b59abd", "#d3a436"] as const;
 
 export function ItemDisplayCard({
   item,
@@ -36,10 +36,18 @@ export function ItemDisplayCard({
       state={{ omnidexOrigin: origin }}
       className="group block min-w-0 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span aria-hidden="true" className={`${stageClass} block`}>
-        <ItemDisplayBase quality={quality} />
-        <RecordImage
-          key={image}
+      <span aria-hidden="true" className={`${stageClass} block`} style={stageStyle}>
+        <DisplayBase>
+          {quality === 4 ? (
+            <PrismaticBaseLayers />
+          ) : (
+            <DisplayBaseTint
+              fill={qualityTints[quality ?? -1] ?? "var(--border)"}
+              cornerOpacity={quality === 3 ? 0.83 : undefined}
+            />
+          )}
+        </DisplayBase>
+        <ResourceImage
           image={image}
           name=""
           inset="none"
@@ -48,7 +56,7 @@ export function ItemDisplayCard({
           className="absolute inset-x-[12%] top-[-4%] aspect-auto h-[90%] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
         />
       </span>
-      <div className={captionClass}>
+      <div className={captionClass} style={captionStyle}>
         <Title
           className={cn(
             "max-w-full font-heading font-semibold",
@@ -71,13 +79,16 @@ export function ItemDisplayCard({
 
 export function itemDisplayPresentation({ showSubtitle = true }: { showSubtitle?: boolean } = {}) {
   return {
-    grid: itemDisplayGrid,
+    grid: compactGrid,
+    virtualCardSize: cardSize,
     card: (
       <div aria-hidden="true">
-        <div className={stageClass}>
-          <ItemDisplayBase />
+        <div className={stageClass} style={stageStyle}>
+          <DisplayBase>
+            <DisplayBaseTint fill="var(--muted)" />
+          </DisplayBase>
         </div>
-        <div className={`${captionClass} gap-1`}>
+        <div className={`${captionClass} gap-1`} style={captionStyle}>
           <Skeleton className="h-5 w-3/5" />
           {showSubtitle ? <Skeleton className="h-3 w-1/3" /> : null}
         </div>

@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
-import { ItemDisplayBase } from "../omnidex/item-display-base";
-import { RecordImage } from "../omnidex/record-image";
+import { DisplayBase } from "../list-page/display-base";
+import { ResourceImage } from "@/ui/resource-image";
 import type { NeighborDetail } from "./data";
 import { useNeighborsOrigin } from "./navigation";
 
@@ -45,9 +45,8 @@ export function NeighborCard({ neighbor }: { neighbor: NeighborDetail }) {
       className="block min-w-0 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div aria-hidden="true" className={stageClass}>
-        <ItemDisplayBase quality={null} />
-        <RecordImage
-          key={portrait?.image}
+        <DisplayBase />
+        <ResourceImage
           image={portrait?.image ?? null}
           name=""
           inset="none"
@@ -73,7 +72,7 @@ export function NeighborCardSkeleton() {
   return (
     <div aria-hidden="true">
       <div className={stageClass}>
-        <ItemDisplayBase quality={null} />
+        <DisplayBase />
       </div>
       <div className={`${captionClass} gap-1`}>
         <Skeleton className="h-5 w-3/5" />

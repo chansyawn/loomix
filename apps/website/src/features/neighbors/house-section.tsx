@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
 import { relatedItemLocation } from "../omnidex/entry-location";
 import type { NeighborDetail } from "./data";
-import { NeighborImage } from "./image";
+import { ResourceImage } from "@/ui/resource-image";
 
 type HouseStage = NonNullable<NeighborDetail["house"]>["stages"][number];
 
@@ -15,7 +15,12 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
       className="grid items-start gap-4 @min-[26rem]/detail-content:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
     >
       <figure className="mx-auto grid w-full max-w-56 gap-2 text-center">
-        <NeighborImage image={blueprint.image} name={blueprint.name} className="aspect-3/2" />
+        <ResourceImage
+          variant="illustration"
+          image={blueprint.image}
+          name={blueprint.name}
+          className="aspect-3/2"
+        />
         <figcaption className="text-sm font-medium wrap-anywhere">
           {blueprint.name}
           {blueprint.quantity > 1 && (
@@ -55,7 +60,8 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
                   className="absolute top-1/2 -left-3 size-5 -translate-1/2 text-muted-foreground"
                 />
               )}
-              <NeighborImage
+              <ResourceImage
+                variant="illustration"
                 image={stage.image}
                 name={`${stage.name}插图`}
                 className="h-[clamp(6.875rem,23cqw,10.5rem)]"

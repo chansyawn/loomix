@@ -4,6 +4,7 @@ export function useScrollGeometry<T extends HTMLElement>() {
   const container = useRef<T>(null);
   const [geometry, setGeometry] = useState<{
     width: number;
+    remSize: number;
     scrollMargin: number;
     scrollElement: HTMLDivElement;
   } | null>(null);
@@ -14,6 +15,9 @@ export function useScrollGeometry<T extends HTMLElement>() {
     if (!element || !scrollElement) return;
     const measure = () => {
       const rect = element.getBoundingClientRect();
+      const remSize = Number.parseFloat(
+        getComputedStyle(element.ownerDocument.documentElement).fontSize,
+      );
       const scrollMargin =
         rect.top -
         scrollElement.getBoundingClientRect().top -
@@ -21,10 +25,11 @@ export function useScrollGeometry<T extends HTMLElement>() {
         scrollElement.scrollTop;
       setGeometry((previous) =>
         previous?.width === rect.width &&
+        previous.remSize === remSize &&
         previous.scrollMargin === scrollMargin &&
         previous.scrollElement === scrollElement
           ? previous
-          : { width: rect.width, scrollMargin, scrollElement },
+          : { width: rect.width, remSize, scrollMargin, scrollElement },
       );
     };
     measure();

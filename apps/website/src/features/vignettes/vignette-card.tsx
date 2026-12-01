@@ -1,6 +1,6 @@
 import { SparkleIcon } from "lucide-react";
 import { wideGrid } from "@/features/list-page/grid-layout";
-import { RecordImage } from "@/features/omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import { VignetteLink, type VignetteOrigin } from "./navigation";
 import type { VignetteSummary } from "./view";
@@ -27,8 +27,7 @@ export function VignetteCard({
     >
       <div className={frameClass}>
         <div className={coverClass}>
-          <RecordImage
-            key={entry.image}
+          <ResourceImage
             image={entry.image}
             name=""
             fit="cover"
@@ -65,7 +64,7 @@ export function VignetteCard({
 }
 
 export const vignetteCardPresentation = {
-  grid: wideGrid(40),
+  grid: wideGrid,
   card: (
     <div aria-hidden="true" className={cardClass}>
       <div className={frameClass}>

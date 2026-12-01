@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { DetailNavigation } from "@/features/detail-page/detail-nav-group";
 import { catalogEntryLocation, type OmnidexOrigin } from "./entry-location";
-import { RecordImage } from "./record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import type { DetailNavigationGroup } from "./detail-navigation-model";
 
 export function catalogEntryNavigation(
@@ -24,8 +24,7 @@ export function catalogEntryNavigation(
             resetScroll={false}
           >
             <span aria-hidden="true" className="size-6 shrink-0 overflow-hidden rounded-md">
-              <RecordImage
-                key={entry.image}
+              <ResourceImage
                 image={entry.image}
                 name={entry.name}
                 inset="none"

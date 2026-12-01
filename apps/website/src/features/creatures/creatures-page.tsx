@@ -7,7 +7,8 @@ import { ListResults } from "../list-page/results";
 import { recordTableSorting } from "../omnidex/sort";
 import { useListLayout } from "../list-page/use-list-layout";
 import type { CreaturesData } from "./data";
-import { CreaturesCard, CreatureSeriesCard } from "./creatures-card";
+import { ItemDisplayCard } from "../omnidex/item-display-card";
+import { CreatureSeriesCard } from "./creatures-card";
 import { filterGroups, queryCreatures } from "./query";
 import { emptyQuery, sortOptions, updateViewQuery } from "./search";
 import type { CreaturesSearch, ViewQuery } from "./search";
@@ -88,10 +89,10 @@ export function CreaturesPage({
         label={`${title}表格`}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
-        virtual
+        virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>
           "category" in row ? (
-            <CreaturesCard item={row} />
+            <ItemDisplayCard item={row} subtitle={row.category} />
           ) : (
             <CreatureSeriesCard series={row} items={data.items} />
           )

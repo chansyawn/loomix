@@ -87,7 +87,7 @@ export function ClothingPage({
         label={`${title}表格`}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
-        virtual={search.view !== "outfits"}
+        virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>
           "componentIds" in row ? (
             <ClothingOutfitCard outfit={row} />

@@ -1,7 +1,7 @@
 import { displayValues } from "../omnidex-view";
 import { Link } from "@tanstack/react-router";
 import { Skeleton } from "@/ui/components/skeleton";
-import { RecordImage } from "@/features/omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { CatalogItemLink } from "@/features/omnidex/item-link";
 import type { PlantItem, PlantSeries } from "../omnidex-view";
 import type { PlantsData } from "./data";
@@ -96,7 +96,7 @@ function seedTableColumns(data?: Pick<PlantsData, "series" | "itemRefs">): ListC
       cell: (record) => (
         <div className="flex min-w-0 items-center gap-3">
           <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
-            <RecordImage image={record.image} name={record.name} inset="sm" fallback="icon" />
+            <ResourceImage image={record.image} name={record.name} inset="sm" fallback="icon" />
           </div>
           <NameLink record={record} />
         </div>

@@ -1,17 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
-import { wideGrid, type GridLayout } from "../list-page/grid-layout";
+import { wideGrid } from "../list-page/grid-layout";
 import { catalogEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 
-const coverClass = "relative isolate aspect-7/4 overflow-hidden rounded-3xl bg-muted";
-const titleClass = "flex h-9 items-center justify-center px-2";
-
-const collectionGrid: GridLayout = {
-  ...wideGrid(36),
-  estimateHeight: (width) => (width * 4) / 7 + 36,
-};
+const cardSize = { aspectRatio: 7 / 4, captionHeightRem: 2.25 };
+const coverClass = "relative isolate overflow-hidden rounded-3xl bg-muted";
+const coverStyle = { aspectRatio: cardSize.aspectRatio };
+const titleClass = "flex items-center justify-center px-2";
+const titleStyle = { height: `${cardSize.captionHeightRem}rem` };
 
 export function CollectionDisplayCard({
   collection,
@@ -32,7 +30,7 @@ export function CollectionDisplayCard({
       state={{ omnidexOrigin: origin }}
       className="block min-w-0 rounded-3xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <div className={coverClass}>
+      <div className={coverClass} style={coverStyle}>
         <div aria-hidden="true" className="absolute inset-0">
           {cover}
         </div>
@@ -42,7 +40,7 @@ export function CollectionDisplayCard({
           </span>
         )}
       </div>
-      <div className={titleClass}>
+      <div className={titleClass} style={titleStyle}>
         <h2 className="truncate font-heading text-base/6 font-semibold" title={collection.name}>
           {collection.name}
         </h2>
@@ -52,13 +50,14 @@ export function CollectionDisplayCard({
 }
 
 export const collectionDisplayPresentation = {
-  grid: collectionGrid,
+  grid: wideGrid,
+  virtualCardSize: cardSize,
   card: (
     <div aria-hidden="true">
-      <div className={coverClass}>
+      <div className={coverClass} style={coverStyle}>
         <Skeleton className="size-full" />
       </div>
-      <div className={titleClass}>
+      <div className={titleClass} style={titleStyle}>
         <Skeleton className="h-5 w-3/5" />
       </div>
     </div>

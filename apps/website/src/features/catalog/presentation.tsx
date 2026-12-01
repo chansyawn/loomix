@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ItemDisplayCard, itemDisplayPresentation } from "../omnidex/item-display-card";
+import { itemDisplayPresentation } from "../omnidex/item-display-card";
 import { recordColumns } from "../omnidex/table-columns";
 import { textColumn, tableLinkClassName } from "../list-page/table-columns";
 import { useOmnidexOrigin } from "../omnidex/navigation";
@@ -24,9 +24,6 @@ export function RecordNameLink({
       {record.name}
     </Link>
   );
-}
-export function CatalogCard({ record }: { record: CatalogEntryRow }) {
-  return <ItemDisplayCard item={record} subtitle={categoryNames[record.category]} />;
 }
 export function catalogColumns() {
   return [

@@ -18,11 +18,16 @@ describe("collection grid geometry", () => {
     [1160, 7],
     [1800, 7],
   ])("fits standard cards at width %i without exceeding seven columns", (width, columns) => {
-    const result = gridGeometry(width, compactGrid(78));
+    const result = gridGeometry(
+      width,
+      compactGrid,
+      { aspectRatio: 4 / 3, captionHeightRem: 3.25 },
+      16,
+    );
     expect(result.columns).toBe(columns);
     expect(result.cardWidth * columns + (columns - 1) * 16).toBeCloseTo(width);
     expect(result.cardWidth).toBeGreaterThanOrEqual(Math.min(width, 152));
-    expect(result.rowHeight).toBeCloseTo(result.cardWidth + 78);
+    expect(result.rowHeight).toBeCloseTo(result.cardWidth * 0.75 + 52);
   });
 
   it.each([
@@ -37,11 +42,28 @@ describe("collection grid geometry", () => {
     [1184, 5],
     [2400, 5],
   ])("fits wide cards at width %i without exceeding five columns", (width, columns) => {
-    const result = gridGeometry(width, wideGrid(124));
+    const result = gridGeometry(
+      width,
+      wideGrid,
+      { aspectRatio: 7 / 4, captionHeightRem: 2.25 },
+      16,
+    );
     expect(result.columns).toBe(columns);
     expect(result.cardWidth * columns + (columns - 1) * 16).toBeCloseTo(width);
     expect(result.cardWidth).toBeGreaterThanOrEqual(Math.min(width, 224));
-    expect(result.rowHeight).toBeCloseTo(result.cardWidth / 2 + 124);
+    expect(result.rowHeight).toBeCloseTo((result.cardWidth * 4) / 7 + 36);
+  });
+
+  it("scales the caption height and gap with the root font size", () => {
+    const result = gridGeometry(
+      320,
+      compactGrid,
+      { aspectRatio: 4 / 3, captionHeightRem: 3.25 },
+      20,
+    );
+    expect(result.gap).toBe(20);
+    expect(result.cardWidth).toBe(150);
+    expect(result.rowHeight).toBeCloseTo(150 * 0.75 + 65);
   });
 
   it("groups partial final rows without losing records", () => {

@@ -3,7 +3,7 @@ import { CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
 import { QualityBar, qualityNames } from "@/features/omnidex/quality";
-import { RecordImage } from "@/features/omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { Table } from "@/ui/components/table";
 import { Toggle } from "@/ui/components/toggle";
 import { FlowerRelation } from "./flower-relation";
@@ -292,7 +292,7 @@ function FlowerRows({
                     <span className="flex flex-wrap items-center justify-center gap-0.5 py-0.5">
                       {matches.map((flower) => (
                         <span key={flower.id} className="relative isolate inline-flex">
-                          <RecordImage
+                          <ResourceImage
                             image={flower.image}
                             name=""
                             fallback="icon"

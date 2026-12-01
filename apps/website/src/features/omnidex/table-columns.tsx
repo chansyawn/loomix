@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { QualityBadge } from "./quality";
-import { RecordImage } from "./record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { TextCell, type ListColumn } from "../list-page/table-columns";
 
 export function recordColumns<
@@ -17,7 +17,7 @@ export function recordColumns<
       cell: (record) => (
         <div className="flex min-w-0 items-center gap-3">
           <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
-            <RecordImage image={record.image} name={record.name} inset="sm" fallback="icon" />
+            <ResourceImage image={record.image} name={record.name} inset="sm" fallback="icon" />
           </div>
           {link(record)}
         </div>

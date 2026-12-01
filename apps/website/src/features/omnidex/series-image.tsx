@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { CatalogEntrySummary } from "../omnidex-view.ts";
-import { RecordImage } from "./record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { seriesPreview } from "./series-preview";
 
 export function SeriesImage({
@@ -22,8 +22,7 @@ export function SeriesImage({
   const preview = image ? [] : seriesPreview(memberIds, items);
   if (image || preview.length === 0)
     return (
-      <RecordImage
-        key={image}
+      <ResourceImage
         image={image}
         name={name}
         fit="cover"
@@ -42,7 +41,7 @@ export function SeriesImage({
       )}
     >
       {preview.map((item) => (
-        <RecordImage
+        <ResourceImage
           key={item.id}
           image={item.image}
           name={item.name}

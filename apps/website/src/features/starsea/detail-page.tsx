@@ -1,7 +1,7 @@
 import { DetailPage, type DetailSection } from "@/features/detail-page/detail-page";
 import { DetailTitleMetadata, type DetailField } from "@/features/detail-page/detail-fields";
 import { CatalogRelations } from "@/features/omnidex/detail-relations";
-import { RecordImage } from "@/features/omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import type { StarseaDetail } from "./view";
 
 export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
@@ -24,8 +24,7 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
     <DetailPage
       imageAspect="aspect-video"
       image={
-        <RecordImage
-          key={islet.image}
+        <ResourceImage
           image={islet.image}
           name={islet.name}
           fit={islet.illustrated ? "cover" : "contain"}

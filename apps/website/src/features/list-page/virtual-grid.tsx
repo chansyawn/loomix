@@ -3,7 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useLayoutEffect, useRef } from "react";
 import type { Key, ReactNode } from "react";
 import { gridGeometry, gridRow } from "./grid-layout";
-import type { GridLayout } from "./grid-layout";
+import type { CardSize, GridLayout } from "./grid-layout";
 import { useScrollGeometry } from "./use-scroll-geometry";
 
 interface GridProps<T> {
@@ -11,6 +11,7 @@ interface GridProps<T> {
   getKey: (row: T) => Key;
   renderCard: (row: T) => ReactNode;
   layout: GridLayout;
+  cardSize: CardSize;
 }
 
 export function VirtualGrid<T>(props: GridProps<T>) {
@@ -27,15 +28,16 @@ function VirtualRows<T>({
   getKey,
   renderCard,
   layout,
+  cardSize,
   geometry,
 }: GridProps<T> & {
-  geometry: { width: number; scrollMargin: number; scrollElement: HTMLDivElement };
+  geometry: { width: number; remSize: number; scrollMargin: number; scrollElement: HTMLDivElement };
 }) {
   "use no memo";
   // Virtual v3 暴露的实例可变，每次滚动触发渲染时都需重新读取其范围。
-  const { width, scrollMargin, scrollElement } = geometry;
-  const { columns, rowHeight } = gridGeometry(width, layout);
-  const measuredWidth = useRef(width);
+  const { width, remSize, scrollMargin, scrollElement } = geometry;
+  const { columns, gap, rowHeight } = gridGeometry(width, layout, cardSize, remSize);
+  const measured = useRef({ width, rowHeight });
   const scrollEntry = useElementScrollRestoration({ id: "wiki-content" });
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
     count: Math.ceil(rows.length / columns),
@@ -44,14 +46,14 @@ function VirtualRows<T>({
     getItemKey: (index) => JSON.stringify(gridRow(rows, index, columns).map(getKey)),
     initialOffset: scrollEntry?.scrollY ?? scrollElement.scrollTop,
     scrollMargin,
-    gap: 16,
+    gap,
     overscan: 3,
   });
   useLayoutEffect(() => {
-    if (measuredWidth.current === width) return;
-    measuredWidth.current = width;
+    if (measured.current.width === width && measured.current.rowHeight === rowHeight) return;
+    measured.current = { width, rowHeight };
     virtualizer.measure();
-  }, [virtualizer, width]);
+  }, [virtualizer, width, rowHeight]);
 
   return (
     <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
@@ -60,8 +62,9 @@ function VirtualRows<T>({
           key={row.key}
           ref={(element) => virtualizer.measureElement(element)}
           data-index={row.index}
-          className="absolute top-0 left-0 grid w-full gap-4"
+          className="absolute top-0 left-0 grid w-full"
           style={{
+            columnGap: gap,
             gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
             transform: `translateY(${row.start - scrollMargin}px)`,
           }}

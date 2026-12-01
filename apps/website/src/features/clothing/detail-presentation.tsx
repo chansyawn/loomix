@@ -1,7 +1,7 @@
 import type { DetailField, DetailSection } from "@/features/detail-page/detail-page";
 import type { CatalogDetailPresentation } from "../omnidex/catalog-detail-presentation";
 import { collectionMembers } from "../omnidex/detail-relations";
-import { RecordImage } from "../omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import type { ClothingPageDetail } from "./detail";
 import { HairDyeingPalette, hairDyeingSectionId } from "./hair-dyeing-palette";
 import type { DetailResourceState } from "../detail-page/use-detail-resource";
@@ -36,7 +36,7 @@ export function clothingDetailPresentation(
       content: <HairDyeingPalette state={hairDyeing} />,
     });
   return {
-    image: <RecordImage image={record.image} name={record.name} eager />,
+    image: <ResourceImage image={record.image} name={record.name} eager />,
     fields,
     classification:
       detail.kind === "item" || detail.kind === "appearance" ? detail.record.category : null,

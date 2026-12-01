@@ -1,7 +1,7 @@
 import type { DetailField, DetailSection } from "@/features/detail-page/detail-page";
 import { collectionMembers } from "../omnidex/detail-relations";
 import type { CatalogDetailPresentation } from "../omnidex/catalog-detail-presentation";
-import { RecordImage as FurnitureImage } from "@/features/omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import type { FurnitureDetail } from "./detail";
 import { FurnitureRecipes } from "./recipes";
 import { quantityField, textField } from "../detail-page/field-model";
@@ -45,8 +45,7 @@ export function furnitureDetailPresentation(
   }
   return {
     image: (
-      <FurnitureImage
-        key={record.image}
+      <ResourceImage
         image={record.image}
         name={record.name}
         fit={detail.kind === "set" ? "cover" : "contain"}

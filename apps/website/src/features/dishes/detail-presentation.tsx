@@ -1,4 +1,4 @@
-import { RecordImage } from "@/features/omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { SeriesImage } from "../omnidex/series-image";
 import type { DetailSection } from "@/features/detail-page/detail-page";
 import { collectionMembers } from "../omnidex/detail-relations";
@@ -39,7 +39,7 @@ export function dishesDetailPresentation(
       content: <DishRecipe detail={detail} />,
     });
   return {
-    image: <RecordImage image={record.image} name={record.name} eager />,
+    image: <ResourceImage image={record.image} name={record.name} eager />,
     fields: [
       conceptField(
         "难度",

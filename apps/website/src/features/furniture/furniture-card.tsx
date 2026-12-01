@@ -1,19 +1,13 @@
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
-import { RecordImage } from "@/features/omnidex/record-image";
-import type { FurnitureItem, FurnitureSet } from "../omnidex-view.ts";
-import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
-
-export function FurnitureCard({ item }: { item: FurnitureItem }) {
-  return <ItemDisplayCard item={item} subtitle={item.furnitureCategory} />;
-}
+import { ResourceImage } from "@/ui/resource-image";
+import type { FurnitureSet } from "../omnidex-view.ts";
 
 export function FurnitureSetCard({ set }: { set: FurnitureSet }) {
   return (
     <CollectionDisplayCard
       collection={set}
       cover={
-        <RecordImage
-          key={set.image}
+        <ResourceImage
           image={set.image}
           name=""
           fit="cover"

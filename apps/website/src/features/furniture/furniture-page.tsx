@@ -7,7 +7,8 @@ import { ListResults } from "../list-page/results";
 import { recordTableSorting } from "../omnidex/sort";
 import { useListLayout } from "../list-page/use-list-layout";
 import type { FurnitureData } from "./data";
-import { FurnitureCard, FurnitureSetCard } from "./furniture-card";
+import { ItemDisplayCard } from "../omnidex/item-display-card";
+import { FurnitureSetCard } from "./furniture-card";
 import { filterGroups, queryFurniture } from "./query";
 import { emptyQuery, sortOptions, updateViewQuery } from "./search";
 import type { FurnitureSearch, ViewQuery } from "./search";
@@ -88,9 +89,13 @@ export function FurniturePage({
         label={`${title}表格`}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
-        virtual
+        virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>
-          "category" in row ? <FurnitureCard item={row} /> : <FurnitureSetCard set={row} />
+          "category" in row ? (
+            <ItemDisplayCard item={row} subtitle={row.furnitureCategory} />
+          ) : (
+            <FurnitureSetCard set={row} />
+          )
         }
         empty={
           <ListEmpty

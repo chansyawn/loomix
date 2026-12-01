@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import type { GridLayout } from "./grid-layout";
+import type { CardSize, GridLayout } from "./grid-layout";
 import type { ListLayout } from "./layout";
 import { ListTable } from "./table";
 import { VirtualGrid } from "./virtual-grid";
@@ -7,20 +7,20 @@ import { VirtualGrid } from "./virtual-grid";
 export function ListResults<T extends object>({
   layout,
   grid,
-  virtual = false,
+  virtualCardSize,
   renderCard,
   empty,
   ...table
 }: ComponentProps<typeof ListTable<T>> & {
   layout: ListLayout;
   grid: GridLayout;
-  virtual?: boolean;
+  virtualCardSize?: CardSize;
   renderCard: (row: T) => ReactNode;
   empty: ReactNode;
 }) {
   if (table.rows.length === 0) return empty;
   if (layout === "table") return <ListTable {...table} />;
-  if (virtual)
+  if (virtualCardSize)
     return (
       <VirtualGrid
         key={table.resultKey}
@@ -28,6 +28,7 @@ export function ListResults<T extends object>({
         getKey={table.getRowId}
         renderCard={renderCard}
         layout={grid}
+        cardSize={virtualCardSize}
       />
     );
 

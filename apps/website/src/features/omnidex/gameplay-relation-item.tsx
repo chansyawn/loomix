@@ -5,7 +5,7 @@ import { Item, ItemActions, ItemContent, ItemMedia } from "@/ui/components/item"
 import { cn } from "@/ui/lib/utils";
 import { CardFaceImage } from "./card-face-image";
 import { useOmnidexOrigin } from "./navigation";
-import { RecordImage } from "./record-image";
+import { ResourceImage } from "@/ui/resource-image";
 
 export function GameplayRelationItem({
   name,
@@ -59,8 +59,7 @@ export function GameplayRelationItem({
       className={variant === "default" ? "size-full" : "size-8"}
     />
   ) : (
-    <RecordImage
-      key={image}
+    <ResourceImage
       image={image}
       name=""
       inset="none"

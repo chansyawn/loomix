@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import type { ShopPurchaseQuotes } from "./purchase-quotes";
-import { RecordImage } from "./record-image";
+import { ResourceImage } from "@/ui/resource-image";
 
 function PriceTooltip({
   shop,
@@ -24,7 +24,7 @@ function PriceTooltip({
       >
         <span className="flex items-center gap-1 text-left tabular-nums">
           {price.currencyImage && (
-            <RecordImage
+            <ResourceImage
               image={price.currencyImage}
               name=""
               inset="none"

@@ -1,6 +1,6 @@
 import { cn } from "@/ui/lib/utils";
 import type { NeighborDetail } from "./data";
-import { NeighborImage } from "./image";
+import { ResourceImage } from "@/ui/resource-image";
 import { StoryText } from "./rich-text";
 
 type Paragraph = NeighborDetail["stories"][number]["paragraphs"][number];
@@ -17,7 +17,8 @@ export function StoryParagraph({
   const { layout, text } = paragraph;
   const inline = layout === "image-left" || layout === "image-right";
   const illustration = layout !== "text" && (
-    <NeighborImage
+    <ResourceImage
+      variant="illustration"
       image={paragraph.image}
       name={`${title} · 插图 ${sequence}`}
       className={cn(

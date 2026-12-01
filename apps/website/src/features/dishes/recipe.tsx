@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useOmnidexOrigin } from "../omnidex/navigation";
 import { RecipeLayout } from "../omnidex/recipe-layout";
-import { RecordImage } from "../omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { CardFaceImage } from "../omnidex/card-face-image";
 import { catalogEntryLocation, dishRecipeLocation } from "../omnidex/entry-location";
 import { gameplayAnchor, useGameplayAccordion } from "../omnidex/gameplay-anchors";
@@ -154,7 +154,7 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
               className="aspect-212/254 w-full"
             />
           ) : (
-            <RecordImage image={item.image} name={item.name} inset="sm" fallback="icon" />
+            <ResourceImage image={item.image} name={item.name} inset="sm" fallback="icon" />
           )}
         </Link>
       ))}

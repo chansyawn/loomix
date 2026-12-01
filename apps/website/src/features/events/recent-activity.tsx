@@ -14,7 +14,7 @@ import {
 } from "@/ui/components/item";
 import { Skeleton } from "@/ui/components/skeleton";
 import { useDetailResource } from "../detail-page/use-detail-resource";
-import { RecordImage } from "../omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { loadBirthdays } from "./birthdays";
 import { useEventClock } from "./clock";
 import { siteEvents } from "./events";
@@ -60,8 +60,7 @@ export function RecentActivity() {
                 >
                   <ItemMedia variant="image" aria-hidden="true">
                     {neighbor ? (
-                      <RecordImage
-                        key={neighbor.avatar}
+                      <ResourceImage
                         image={neighbor.avatar}
                         name=""
                         inset="none"

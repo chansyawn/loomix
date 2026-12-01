@@ -6,7 +6,9 @@ import { ListResults } from "../list-page/results";
 import { recordTableSorting } from "../omnidex/sort";
 import type { useListLayout } from "../list-page/use-list-layout";
 import type { DishesBrowserData } from "./data";
-import { DishesCard, DishSeriesCard } from "./dishes-card";
+import { ItemDisplayCard } from "../omnidex/item-display-card";
+import { DishSeriesCard } from "./dishes-card";
+import { dishCardAttributes } from "./presentation";
 import { filterGroups, queryDishes } from "./query";
 import { emptyQuery, sortOptions, updateViewQuery } from "./search";
 import type { DishesSearch, DishView, FilterKey, ViewQuery } from "./search";
@@ -88,10 +90,10 @@ export function DishResults({
         label={`${title}表格`}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
-        virtual
+        virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>
           "difficulty" in row ? (
-            <DishesCard item={row} />
+            <ItemDisplayCard item={row} subtitle={dishCardAttributes(row)} />
           ) : (
             <DishSeriesCard series={row} items={data.items} />
           )

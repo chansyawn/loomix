@@ -4,7 +4,7 @@ import {
   tableLinkClassName,
   type ListColumn,
 } from "@/features/list-page/table-columns";
-import { RecordImage } from "@/features/omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { VignetteLink, type VignetteOrigin } from "./navigation";
 import { vignetteCardPresentation } from "./vignette-card";
 import { siteLabels, type VignetteSummary } from "./view";
@@ -25,7 +25,7 @@ export function vignetteColumns(origin?: VignetteOrigin): ListColumn<VignetteSum
       skeleton: <WideNameCellSkeleton />,
       cell: (entry) => (
         <div className="flex min-w-0 items-center gap-2">
-          <RecordImage
+          <ResourceImage
             image={entry.image}
             name=""
             inset="none"

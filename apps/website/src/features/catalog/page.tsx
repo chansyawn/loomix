@@ -6,8 +6,9 @@ import { FilterPanel } from "../omnidex/filter-panel";
 import { ListResults } from "../list-page/results";
 import { recordTableSorting } from "../omnidex/sort";
 import { useListLayout } from "../list-page/use-list-layout";
-import type { OmnidexCatalog } from "../omnidex/catalog";
-import { CatalogCard, catalogColumns, catalogListPresentation } from "./presentation";
+import { categoryNames, type OmnidexCatalog } from "../omnidex/catalog";
+import { ItemDisplayCard } from "../omnidex/item-display-card";
+import { catalogColumns, catalogListPresentation } from "./presentation";
 import { ListEmpty } from "../list-page/states";
 import { filterGroups, queryCatalog } from "./query";
 import { emptyQuery, sortOptions } from "./search";
@@ -35,7 +36,7 @@ export function CatalogPage({
     (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
   );
   const { layout } = layoutState;
-  const { grid, toolbar } = catalogListPresentation;
+  const { grid, toolbar, virtualCardSize } = catalogListPresentation;
   const { title } = toolbar;
   const result = queryCatalog(data, query);
   const groups = filterGroups(data, query.tags);
@@ -95,8 +96,10 @@ export function CatalogPage({
         label={`${title}表格`}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={grid}
-        virtual
-        renderCard={(record) => <CatalogCard record={record} />}
+        virtualCardSize={virtualCardSize}
+        renderCard={(record) => (
+          <ItemDisplayCard item={record} subtitle={categoryNames[record.category]} />
+        )}
         empty={<ListEmpty title={"物品"} onClear={data.rows.length ? clear : undefined} />}
       />
     </ListPage>

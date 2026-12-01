@@ -1,7 +1,7 @@
 import type { DetailField, DetailSection } from "@/features/detail-page/detail-page";
 import { catalogRelationEntry } from "../omnidex/detail-relations";
 import type { CatalogDetailPresentation } from "../omnidex/catalog-detail-presentation";
-import { RecordImage } from "../omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import type { PlantsDetail } from "./detail";
 import { SeedGrowthStages } from "./seed-growth";
 import { quantityField } from "../detail-page/field-model";
@@ -29,7 +29,7 @@ export function seedDetailPresentation(
     fields.push(quantityField("关联植物", "0 种植物"));
   }
   return {
-    image: <RecordImage image={record.image} name={record.name} eager />,
+    image: <ResourceImage image={record.image} name={record.name} eager />,
     classification: "种子",
     fields,
     sections,

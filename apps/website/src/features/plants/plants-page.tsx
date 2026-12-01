@@ -97,7 +97,7 @@ export function PlantsPage({
         label={`${viewLabel}表格`}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
-        virtual
+        virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) => {
           if ("growth" in row) return <ItemDisplayCard item={row} />;
           if ("stockCategory" in row || "category" in row) return <PlantsCard item={row} />;

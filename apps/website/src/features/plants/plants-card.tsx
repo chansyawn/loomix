@@ -2,7 +2,7 @@ import type { PlantItem, PlantSeries } from "../omnidex-view.ts";
 import type { PlantStock } from "./model";
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
-import { RecordImage } from "@/features/omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 
 export function PlantsCard({ item }: { item: PlantItem | PlantStock }) {
   const category = "stockCategory" in item ? item.stockCategory : item.category;
@@ -15,8 +15,7 @@ export function PlantSeriesCard({ series }: { series: PlantSeries }) {
     <CollectionDisplayCard
       collection={series}
       cover={
-        <RecordImage
-          key={series.image}
+        <ResourceImage
           image={series.image}
           name=""
           background="none"

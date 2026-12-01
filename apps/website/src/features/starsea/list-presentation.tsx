@@ -7,7 +7,7 @@ import {
   tableLinkClassName,
   type ListColumn,
 } from "@/features/list-page/table-columns";
-import { RecordImage } from "@/features/omnidex/record-image";
+import { ResourceImage } from "@/ui/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import type { StarseaSearch } from "./search";
 import type { StarseaIslet } from "./view";
@@ -22,7 +22,7 @@ const captionClass = "flex h-10 min-w-0 items-center justify-center px-2 text-ce
 export const starseaListPresentation = {
   toolbar: { title: "星海", searchLabel: "搜索星屿名", placeholder: "搜索星屿名或拼音…" },
   choice: { label: "星海区域筛选", allLabel: "全部星海" },
-  grid: wideGrid(40),
+  grid: wideGrid,
   card: (
     <div aria-hidden="true" className={cardClass}>
       <div className={`${coverClass} overflow-hidden bg-muted`}>
@@ -69,8 +69,7 @@ export function IsletCard({ islet, origin }: { islet: StarseaIslet; origin: Orig
       origin={origin}
       className={`${cardClass} outline-none focus-visible:ring-2 focus-visible:ring-ring`}
     >
-      <RecordImage
-        key={islet.image}
+      <ResourceImage
         image={islet.image}
         name=""
         fit={islet.illustrated ? "cover" : "contain"}
@@ -94,8 +93,7 @@ export function isletColumns(origin?: Origin): ListColumn<StarseaIslet>[] {
       skeleton: <WideNameCellSkeleton />,
       cell: (islet) => (
         <div className="flex min-w-0 items-center gap-2">
-          <RecordImage
-            key={islet.image}
+          <ResourceImage
             image={islet.image}
             name=""
             fit={islet.illustrated ? "cover" : "contain"}
