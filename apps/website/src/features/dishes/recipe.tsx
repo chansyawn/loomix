@@ -97,7 +97,7 @@ function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
             <div
               key={anchor}
               id={anchor}
-              className={`${slotSummaryClass} min-h-12 px-px py-2.5 text-sm not-last:border-b`}
+              className={`${slotSummaryClass} min-h-12 border-x border-x-transparent px-4 py-2.5 text-sm not-last:border-b`}
             >
               {label}
               <GameplayRelationItem
