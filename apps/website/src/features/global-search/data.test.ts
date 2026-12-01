@@ -12,6 +12,7 @@ test("清单和索引可分别重试，命中同版缓存后只复核清单", as
     quality: null,
     image: null,
     tagIds: [],
+    acquisitionHints: null,
   });
   const serve = fixtureRequest(fixture);
   let failManifest = true;

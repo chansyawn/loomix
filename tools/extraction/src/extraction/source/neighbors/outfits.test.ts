@@ -97,6 +97,7 @@ test("玩家同款区分无编号、编号找不到物品和对应物品已确�
   const catalog = datasetFixture().catalog;
   catalog.items = result.items.map((item) => ({
     ...item,
+    acquisitionHints: null,
     image: { assetId: "hat", variant: "icon" },
   }));
   const verify = () => verifyCatalogReferences(catalog, tables, fields);

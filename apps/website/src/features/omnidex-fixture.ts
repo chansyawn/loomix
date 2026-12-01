@@ -86,6 +86,9 @@ export function catalogFixture(
       memberKind,
       memberIds,
       flowerHybridization,
+      ...(memberKind === "furniture" || memberKind === "clothing"
+        ? { acquisitionHints: null }
+        : {}),
     });
   for (const record of view.furniture?.items ?? []) {
     const [width, depth] = record.size?.split("x").map(Number) ?? [];
@@ -360,6 +363,9 @@ export function addFixtureRecords(
         quality: null,
         memberIds: null,
         flowerHybridization: null,
+        ...(raw.memberKind === "furniture" || raw.memberKind === "clothing"
+          ? { acquisitionHints: null }
+          : {}),
         ...raw,
       } as Collection);
       continue;
@@ -376,6 +382,7 @@ export function addFixtureRecords(
       description: null,
       image: null,
       quality: null,
+      acquisitionHints: null,
       ...kindDefaults[String(raw.kind)],
       ...raw,
       tagIds: [...tagIds],

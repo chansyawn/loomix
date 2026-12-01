@@ -5,6 +5,13 @@ import { GrowthSchema } from "./growth.ts";
 import { CookingRecipeSchema, CraftingRecipeSchema } from "./recipes.ts";
 
 const texts = z.string().min(1).array().nullable();
+const acquisitionHints = z
+  .string()
+  .refine((text) => text.trim().length > 0)
+  .array()
+  .min(1)
+  .refine((hints) => new Set(hints).size === hints.length)
+  .nullable();
 
 export const QualitySchema = z.number().int().min(0).max(4);
 export const BodyTypeSchema = z.enum(["small", "medium", "big"]);
@@ -28,7 +35,7 @@ const listed = {
   image: ImageRefSchema.nullable(),
   quality: QualitySchema.nullable(),
 };
-const item = z.strictObject({ ...listed, tagIds: IdSchema.array() });
+const item = z.strictObject({ ...listed, tagIds: IdSchema.array(), acquisitionHints });
 const categorized = item.extend({ category: NullableTextSchema });
 const cardFront = z.strictObject({
   background: ImageRefSchema.extend({ variant: z.literal("card-background") }),
@@ -100,6 +107,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     image: ImageRefSchema.nullable(),
     unlocksAppearanceId: IdSchema.optional(),
     front: cardFront.optional(),
+    acquisitionHints: acquisitionHints.optional(),
   }),
 ]);
 
@@ -119,6 +127,7 @@ export const CollectionSchema = z.strictObject({
   memberKind: CollectionMemberKindSchema,
   memberIds: IdSchema.array().nullable(),
   flowerHybridization: FlowerHybridizationRecipeSchema.array().min(1).nullable(),
+  acquisitionHints: acquisitionHints.optional(),
 });
 
 export type Quality = z.infer<typeof QualitySchema>;

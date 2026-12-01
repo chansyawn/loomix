@@ -3,6 +3,7 @@ import { useOmnidexOrigin } from "../omnidex/navigation";
 import { RecipeLayout } from "../omnidex/recipe-layout";
 import { ResourceImage } from "@/ui/resource-image";
 import { CardFaceImage } from "../omnidex/card-face-image";
+import { CardAcquisitionHints } from "../omnidex/card-acquisition-hints";
 import { catalogEntryLocation, dishRecipeLocation } from "../omnidex/entry-location";
 import { gameplayAnchor, useGameplayAccordion } from "../omnidex/gameplay-anchors";
 import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
@@ -138,6 +139,7 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
   if (!record.recipeItems.length) return <DishRecipeSlots slots={slots} />;
 
   const link = { ...dishRecipeLocation(record.id), state: { omnidexOrigin: origin } };
+  const cardsWithHints = record.recipeItems.filter(({ acquisitionHints }) => acquisitionHints);
   return (
     <RecipeLayout
       face={record.recipeItems.map((item) => (
@@ -159,6 +161,16 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
         </Link>
       ))}
     >
+      {cardsWithHints.length > 0 && (
+        <ul className="grid gap-3">
+          {cardsWithHints.map((card) => (
+            <li key={card.id} className="grid min-w-0 gap-1">
+              <span className="text-sm font-medium">{card.name}</span>
+              <CardAcquisitionHints hints={card.acquisitionHints} />
+            </li>
+          ))}
+        </ul>
+      )}
       <DishRecipeSlots slots={slots} />
     </RecipeLayout>
   );

@@ -38,6 +38,31 @@ test("小栖地的生物和友邻只能是单个 ID 或空值", () => {
 const messages = (dataset: ReturnType<typeof datasetFixture>) =>
   validateDataset(dataset).map((issue) => issue.message);
 
+test("获取提示要求范围内字段，保留文本原序并拒绝空列表或重复", () => {
+  const dataset = datasetFixture();
+  const entry = { ...material(1), acquisitionHints: ["完成相关备忘事项", "采集"] };
+  dataset.catalog.items = [entry];
+  dataset.catalog.collections = [collection(2, "furniture", null)];
+  expect(parseDataset(dataset).catalog.items[0]?.acquisitionHints).toEqual(entry.acquisitionHints);
+  for (const acquisitionHints of [[], [" "], ["采集", "采集"], undefined])
+    expect(
+      CatalogSchema.safeParse({
+        ...dataset.catalog,
+        items: [{ ...entry, acquisitionHints }],
+      }).success,
+    ).toBe(false);
+  const { acquisitionHints: _hints, ...group } = dataset.catalog.collections[0]!;
+  expect(() =>
+    parseDataset({ ...dataset, catalog: { ...dataset.catalog, collections: [group] } }),
+  ).toThrow(/acquisitionHints/);
+  expect(() =>
+    parseDataset({
+      ...dataset,
+      catalog: { ...dataset.catalog, items: [{ ...reference(1), acquisitionHints: null }] },
+    }),
+  ).toThrow(/acquisitionHints/);
+});
+
 test("槽号允许空档，同一物品可被指定或作为唯一候选", () => {
   const fixed = { kind: "item" as const, position: 1, itemId: 24 };
   const tags = {

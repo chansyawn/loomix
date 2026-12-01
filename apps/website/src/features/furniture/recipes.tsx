@@ -3,6 +3,7 @@ import { RecipeLayout } from "@/features/omnidex/recipe-layout";
 import { catalogEntryLocation, relatedItemLocation } from "@/features/omnidex/entry-location";
 import { GameplayRelationItem } from "@/features/omnidex/gameplay-relation-item";
 import { gameplayAnchor } from "@/features/omnidex/gameplay-anchors";
+import { CardAcquisitionHints } from "@/features/omnidex/card-acquisition-hints";
 import type { FurnitureDetail } from "./detail";
 
 type Recipe = Extract<FurnitureDetail, { kind: "item" }>["recipes"][number];
@@ -19,6 +20,7 @@ export function FurnitureRecipes({
         <li key={recipe.id} id={gameplayAnchor("recipe", recipe.id)}>
           <RecipeLayout face={<InspoCardFace {...recipe.face} productName={productName} />}>
             <h3 className="text-sm font-medium">{recipe.name}</h3>
+            <CardAcquisitionHints hints={recipe.acquisitionHints} />
             {recipe.inspoBoxName && <p className="text-sm">所属创想卡集 · {recipe.inspoBoxName}</p>}
             {recipe.inspoBoxHint && (
               <p className="text-sm whitespace-pre-line text-muted-foreground">

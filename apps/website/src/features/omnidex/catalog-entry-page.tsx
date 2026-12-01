@@ -4,6 +4,7 @@ import { CatalogTitleMetadata, overviewFieldGroups } from "./overview-fields";
 import type { CatalogEntryDetail } from "./catalog-entry-detail";
 import type { ShopPurchaseQuotes } from "./purchase-quotes";
 import { DetailPage } from "@/features/detail-page/detail-page";
+import { textField } from "@/features/detail-page/field-model";
 import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/infrastructure/wiki-scroll";
 import { clothingDetailPresentation } from "../clothing/detail-presentation";
 import type { HairDyeingRegion, ReadHairDyeing } from "../clothing/hair-dyeing";
@@ -102,6 +103,13 @@ export function CatalogEntryPage({
   const { image, classification, sections } = presentation;
   const detailSections = [...sections];
   const { basicFields, encounterFields } = isletRelationFields(islets);
+  const { acquisitionHints } = record.record;
+  const acquisitionLabel =
+    "memberKind" in record.record
+      ? record.record.memberKind === "furniture"
+        ? "套组获取提示"
+        : "套装获取提示"
+      : "获取方式";
   const groups = overviewFieldGroups(overview, presentation, {
     basicFields: [
       ...outfitOwnerFields(owner),
@@ -109,6 +117,10 @@ export function CatalogEntryPage({
       ...(model.category === "creatures" && model.detail.kind === "item"
         ? relatedVignetteFields(vignettes)
         : []),
+      {
+        ...textField(acquisitionLabel, acquisitionHints?.join("\n")),
+        fullWidth: true,
+      },
       { kind: "prices", label: "购买价格", value: quotes ?? [], anchor: "purchase-offers" },
     ],
     encounterFields,

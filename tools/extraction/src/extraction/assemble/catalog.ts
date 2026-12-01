@@ -8,6 +8,10 @@ export function assembleCatalog(
   image: (use: string | null, collection: string, id: number, field: string) => ImageRef | null,
   ingredientIds: readonly number[],
   referencedItemIds: readonly number[],
+  acquisitionHints: (
+    collection: "catalog.items" | "catalog.collections",
+    id: number,
+  ) => string[] | null,
 ): Catalog {
   const items: Item[] = observed.items.map((item): Item => {
     const art =
@@ -29,6 +33,7 @@ export function assembleCatalog(
           background: background && { assetId: background.assetId, variant: "card-background" },
         },
         image: art,
+        acquisitionHints: acquisitionHints("catalog.items", item.id),
       };
     }
     if (item.kind === "reference" || item.kind === "cookingRecipeItem") {
@@ -42,18 +47,28 @@ export function assembleCatalog(
       );
       if (background?.variant !== "card-background")
         throw new Error(`Missing ${item.kind} background ${item.id}`);
+      if (rest.kind === "reference")
+        return {
+          ...rest,
+          front: { background: { ...background, variant: background.variant } },
+          image: art,
+        };
       return {
         ...rest,
         front: { background: { ...background, variant: background.variant } },
         image: art,
+        acquisitionHints: acquisitionHints("catalog.items", item.id),
       };
     }
-    return { ...item, image: art };
+    return { ...item, image: art, acquisitionHints: acquisitionHints("catalog.items", item.id) };
   });
   const collections = observed.collections.map((entry) => ({
     ...entry,
     image: image(entry.image?.use ?? null, "catalog.collections", entry.id, "image"),
     flowerHybridization: null,
+    ...(entry.memberKind === "furniture" || entry.memberKind === "clothing"
+      ? { acquisitionHints: acquisitionHints("catalog.collections", entry.id) }
+      : {}),
   }));
   const inspoBoxes = observed.inspoBoxes.map((entry): InspoBox => {
     const art = image(entry.image?.use ?? null, "catalog.inspoBoxes", entry.id, "image");
@@ -81,14 +96,20 @@ export function assembleCatalog(
   const available = new Map(items.map((item) => [item.id, item]));
   for (const id of references)
     if (!available.has(id) && !formal.has(id)) throw new Error(`Missing reference identity ${id}`);
+  const selectedItems = items
+    .filter(
+      (item) => item.kind !== "reference" || (references.has(item.id) && !formal.has(item.id)),
+    )
+    .map((item) =>
+      item.kind === "reference" && item.unlocksAppearanceId !== undefined
+        ? { ...item, acquisitionHints: acquisitionHints("catalog.items", item.id) }
+        : item,
+    )
+    .sort((a, b) => a.id - b.id);
   return {
     shops: observed.shops,
     purchaseOffers: observed.purchaseOffers,
-    items: items
-      .filter(
-        (item) => item.kind !== "reference" || (references.has(item.id) && !formal.has(item.id)),
-      )
-      .sort((a, b) => a.id - b.id),
+    items: selectedItems,
     collections: collections.sort((a, b) => a.id - b.id),
     inspoBoxes: inspoBoxes.sort((a, b) => a.id - b.id),
   };

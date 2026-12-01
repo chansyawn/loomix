@@ -7,6 +7,7 @@ export type CookingRecipeItemView = {
   cookingProductId: number;
   image: string | null;
   cardBackground: string | null;
+  acquisitionHints: string[] | null;
 };
 
 export function cookingItemView(
@@ -21,6 +22,7 @@ export function cookingItemView(
     cookingProductId: item.productId,
     image: image(item.image) ?? image(items.get(item.productId)?.image ?? null),
     cardBackground: image(item.front.background),
+    acquisitionHints: item.acquisitionHints,
   };
 }
 

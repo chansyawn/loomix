@@ -5,6 +5,8 @@ import { emptyFlowerHybridization } from "../fixtures/flower-hybridization.ts";
 import { assemble } from "./index.ts";
 import { objectIdentity } from "../images/model.ts";
 import type { ImageNeed, ImageObject } from "../images/model.ts";
+import type { AcquisitionHints } from "../source/catalog/acquisition-hints.ts";
+import { profile } from "../../profile.ts";
 
 const object: ImageObject = {
   key: objectIdentity("a".repeat(64), "Sprite", "1"),
@@ -98,19 +100,104 @@ test("同一源对象跨用途共享原图，组装同时投影图片引用和�
       }),
     ]),
   );
-  observations.diagnostics.investigation.acquisitionHints.displayRows = [
+  expect(JSON.stringify(assemble(observations, [original], input))).toBe(JSON.stringify(result));
+});
+
+test("物品与套组各自保留原序获取文案和来源，并拒绝冲突或未知引用", () => {
+  const observations = clientReadRecordsFixture();
+  observations.imageObjects = [object];
+  observations.imageNeeds = [need("item", 1, "icon"), need("collection", 2, "banner")];
+  observations.catalog.items = [
     {
-      id: 1,
-      sourceIds: [156],
-      source: { file: "prepared/ed.obb", table: 325, row: 1, rowOffset: 2, fields: [0, 2] },
-    },
-    {
-      id: 1,
-      sourceIds: [999],
-      source: { file: "prepared/ed.obb", table: 325, row: 1, rowOffset: 3, fields: [0, 2] },
+      ...material(1),
+      kind: "furniture",
+      category: null,
+      furnitureCategory: null,
+      size: null,
+      image: { use: "item:1:image" },
     },
   ];
-  expect(JSON.stringify(assemble(observations, [original], input))).toBe(JSON.stringify(result));
+  observations.catalog.collections = [
+    {
+      ...collection(2, "furniture", [1]),
+      image: { use: "collection:2:image" },
+    },
+  ];
+  const source = (table: number, row: number, rowOffset: number, fields: number[]) => ({
+    file: "prepared/ed.obb" as const,
+    table,
+    row,
+    rowOffset,
+    fields,
+  });
+  const display = (id: number, rowOffset: number, sourceIds: number[]) => ({
+    id,
+    sourceIds,
+    source: source(profile.roots.ui, id, rowOffset, [0, 2]),
+  });
+  const hint = (sourceId: number, label: string | null): AcquisitionHints["hintRows"][number] => ({
+    sourceId,
+    label,
+    textKey: sourceId + 100,
+    actionText: null,
+    actionCode: null,
+    systemJump: null,
+    openStateCfgId: null,
+    sources: [
+      source(profile.roots.acquisitionHints, sourceId, sourceId + 500, [0, 1, 2, 3, 4, 5]),
+      ...(label ? [source(profile.roots.textmap, sourceId + 100, sourceId + 900, [1])] : []),
+    ],
+  });
+  const records = observations.diagnostics.investigation.acquisitionHints;
+  records.displayRows = [
+    display(1, 10, [102, 0, 101, 103, 108]),
+    display(1, 11, [102, 101]),
+    display(2, 12, [111]),
+  ];
+  records.hintRows = [
+    hint(101, "采集"),
+    hint(102, "完成相关备忘事项"),
+    hint(103, "采集"),
+    hint(108, null),
+    hint(111, "格连商店购买"),
+  ];
+  const build = () =>
+    assemble(observations, [original], emptyFlowerHybridization(observations.source));
+  const result = build();
+  expect(result.dataset.catalog.items[0]?.acquisitionHints).toEqual(["完成相关备忘事项", "采集"]);
+  expect(result.dataset.catalog.collections[0]?.acquisitionHints).toEqual(["格连商店购买"]);
+  expect(result.fieldEvidence.fields).toContainEqual(
+    expect.objectContaining({
+      entity: { collection: "catalog.items", id: 1 },
+      fieldPath: "acquisitionHints",
+      status: "confirmed",
+      sources: expect.arrayContaining([
+        expect.objectContaining({ table: profile.roots.ui, rowOffset: 11 }),
+        expect.objectContaining({ table: profile.roots.acquisitionHints, rowOffset: 601 }),
+        expect.objectContaining({ table: profile.roots.textmap, rowOffset: 1001 }),
+      ]),
+    }),
+  );
+  records.displayRows[1] = display(1, 11, [101, 102]);
+  expect(build).toThrow("Conflicting acquisition hints for 1 at 10, 11");
+  records.displayRows[1] = display(1, 11, [999]);
+  expect(build).toThrow("Unknown acquisition hint 999 for 1 at 11");
+  records.displayRows = [display(1, 10, [0]), display(2, 12, [108])];
+  const missing = build();
+  expect(missing.dataset.catalog.items[0]?.acquisitionHints).toBeNull();
+  expect(missing.dataset.catalog.collections[0]?.acquisitionHints).toBeNull();
+  expect(missing.fieldEvidence.fields).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        entity: { collection: "catalog.items", id: 1 },
+        reasonCode: "only_zero_acquisition_hint",
+      }),
+      expect.objectContaining({
+        entity: { collection: "catalog.collections", id: 2 },
+        reasonCode: "localized_text_missing",
+      }),
+    ]),
+  );
 });
 
 test("种子引用正式阶段，缺图原因归属阶段物品", () => {

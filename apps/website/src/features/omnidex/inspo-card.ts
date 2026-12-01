@@ -14,6 +14,7 @@ export type InspoCardView = {
   name: string;
   inspoBoxName: string | null;
   inspoBoxHint: string | null;
+  acquisitionHints: string[] | null;
   face: InspoCardFaceData;
   materials: ItemAmount[] | null;
 };
@@ -38,6 +39,7 @@ export function indexInspoCards(catalog: Catalog, imageIndex: ImageIndex) {
       name: card.name,
       inspoBoxName: box?.name ?? null,
       inspoBoxHint: box?.acquisitionHint ?? null,
+      acquisitionHints: card.acquisitionHints,
       materials: card.recipe.materials,
       face: {
         background: asset ? { file: asset.file, width: asset.width, height: asset.height } : null,

@@ -94,6 +94,7 @@ test("仅组装已有引用的卡，核验双层素材、正式目标和逐字�
         : { variant: "card-background", assetId: object.key },
     [],
     [1, 2, 3, 4],
+    () => null,
   );
   expect(validateCatalog(catalog)).toEqual([]);
   expect(catalog.items.map((item) => item.id)).toEqual([1, 2, 3, 4, 20]);

@@ -36,6 +36,11 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   catalog.items.forEach((item, index) => {
     const path = ["items", index];
     if (item.kind === "reference") {
+      if ((item.acquisitionHints !== undefined) !== (item.unlocksAppearanceId !== undefined))
+        issue(
+          [...path, "acquisitionHints"],
+          "Only appearance unlock cards require acquisition hints",
+        );
       if (Boolean(item.front) !== (item.unlocksAppearanceId !== undefined))
         issue([...path, "front"], `Incomplete appearance unlock card ${item.id}`);
       if (item.unlocksAppearanceId !== undefined) {
@@ -136,6 +141,13 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
       issue(["items", index, "id"], `Growth stage ${item.id} has no seed`);
   });
   catalog.collections.forEach((collection, index) => {
+    const hasAcquisitionHints =
+      collection.memberKind === "furniture" || collection.memberKind === "clothing";
+    if ((collection.acquisitionHints !== undefined) !== hasAcquisitionHints)
+      issue(
+        ["collections", index, "acquisitionHints"],
+        "Only furniture and clothing collections require acquisition hints",
+      );
     if (collection.memberIds !== null)
       checkItems(
         collection.memberIds,

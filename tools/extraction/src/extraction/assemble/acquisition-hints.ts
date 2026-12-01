@@ -1,0 +1,67 @@
+import type { FieldEvidence, TableFieldSource } from "../evidence/domain-schema.ts";
+import type { AcquisitionHints } from "../source/catalog/acquisition-hints.ts";
+import type { CollectionSource } from "../source/catalog/collection/evidence.ts";
+import { profile } from "../../profile.ts";
+
+function tableSource({ file, table, rowOffset, fields }: CollectionSource): TableFieldSource {
+  return { kind: "table", file, table, rowOffset, fields };
+}
+
+export function acquisitionHintIndex({ displayRows, hintRows }: AcquisitionHints) {
+  const displays = new Map<number, AcquisitionHints["displayRows"]>();
+  for (const row of displayRows) {
+    const rows = displays.get(row.id) ?? [];
+    rows.push(row);
+    displays.set(row.id, rows);
+  }
+  const definitions = new Map(hintRows.map((hint) => [hint.sourceId, hint]));
+  return (entity: FieldEvidence["entity"]) => {
+    const id = Number(entity.id);
+    const rows = displays.get(id) ?? [];
+    const sources: FieldEvidence["sources"] = [];
+    const usedDefinitions = new Set<number>();
+    let expected: string[] | undefined;
+    for (const row of rows) {
+      sources.push(tableSource(row.source));
+      const labels = new Set<string>();
+      for (const sourceId of row.sourceIds ?? []) {
+        if (sourceId === 0) continue;
+        const hint = definitions.get(sourceId);
+        if (!hint)
+          throw new Error(
+            `Unknown acquisition hint ${sourceId} for ${id} at ${row.source.rowOffset}`,
+          );
+        if (!usedDefinitions.has(sourceId)) {
+          usedDefinitions.add(sourceId);
+          sources.push(...hint.sources.map(tableSource));
+        }
+        if (hint.label?.trim()) labels.add(hint.label);
+      }
+      const sequence = [...labels];
+      if (expected && JSON.stringify(expected) !== JSON.stringify(sequence))
+        throw new Error(
+          `Conflicting acquisition hints for ${id} at ${rows.map(({ source }) => source.rowOffset).join(", ")}`,
+        );
+      expected = sequence;
+    }
+    if (!rows.length)
+      sources.push({ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui });
+    const value = expected?.length ? expected : null;
+    const reasonCode = value
+      ? null
+      : usedDefinitions.size
+        ? "localized_text_missing"
+        : rows.some(({ sourceIds }) => sourceIds?.includes(0))
+          ? "only_zero_acquisition_hint"
+          : "configuration_missing";
+    const proof: FieldEvidence = {
+      entity,
+      fieldPath: "acquisitionHints",
+      status: value ? "confirmed" : usedDefinitions.size ? "unresolved" : "absent",
+      sources,
+      ruleId: "client.catalog.acquisition_hints",
+      reasonCode,
+    };
+    return { value, proof };
+  };
+}

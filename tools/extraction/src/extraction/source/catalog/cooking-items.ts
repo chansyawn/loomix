@@ -1,7 +1,6 @@
-import type { ItemOf } from "@loomix/schema/catalog";
 import { profile } from "../../../profile.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
-import type { SourceProof, WithImageUses } from "../../model.ts";
+import type { ObservedItemOf, SourceProof } from "../../model.ts";
 import type { imageCollector } from "../images.ts";
 import { cardIcon } from "./card-display.ts";
 import { localizedSources, tableSource, type CollectionSource } from "./collection/evidence.ts";
@@ -49,7 +48,7 @@ export function readCookingItems(
   const background = profile.cookingRecipeItems.background;
   const proofs: SourceProof[] = [];
   const items = admitted.map(
-    ({ id, main, productId, sources }): WithImageUses<ItemOf<"cookingRecipeItem">> => {
+    ({ id, main, productId, sources }): ObservedItemOf<"cookingRecipeItem"> => {
       const ui = display.get(id);
       const name = plainText(tables.text(main, 1));
       if (!name) throw new Error(`Missing cooking recipe item name ${id}`);

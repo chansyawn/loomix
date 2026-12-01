@@ -1,5 +1,6 @@
 import type { ClothingAppearance } from "../omnidex-view";
 import { CardFaceImage } from "../omnidex/card-face-image";
+import { CardAcquisitionHints } from "../omnidex/card-acquisition-hints";
 
 export function AppearanceUnlockCards({ appearance }: { appearance: ClothingAppearance }) {
   return (
@@ -13,6 +14,7 @@ export function AppearanceUnlockCards({ appearance }: { appearance: ClothingAppe
           />
           <div className="grid min-w-0 gap-1">
             <span className="font-medium">{card.name}</span>
+            <CardAcquisitionHints hints={card.acquisitionHints} />
             {card.shops.map((shop) => (
               <div key={shop.id} className="text-sm">
                 <span>{shop.name}</span>

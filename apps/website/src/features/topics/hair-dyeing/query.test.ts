@@ -89,6 +89,7 @@ const catalog = {
     image: { assetId: `flower-${index + 1}`, variant: "icon" as const },
     tagIds: [],
     flowerColors: null,
+    acquisitionHints: null,
     drops: null,
   })),
   collections: [

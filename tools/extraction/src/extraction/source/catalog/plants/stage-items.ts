@@ -1,7 +1,7 @@
 import type { ItemOf } from "@loomix/schema/catalog";
 import { profile } from "../../../../profile.ts";
 import type { TableFieldSource } from "../../../evidence/domain-schema.ts";
-import type { SourceProof, WithImageUses } from "../../../model.ts";
+import type { ObservedItemOf, SourceProof } from "../../../model.ts";
 import type { TableRow } from "../../../types.ts";
 import type { imageCollector } from "../../images.ts";
 import { localizedSources, tableSource } from "../collection/evidence.ts";
@@ -110,7 +110,7 @@ export function readPlantStages(
   );
   const proofs: SourceProof[] = [];
   const items = [...admissions].map(
-    ([id, admission]): WithImageUses<Stock | ItemOf<"growthStage">> => {
+    ([id, admission]): ObservedItemOf<"cropPlant" | "flowerPlant" | "growthStage"> => {
       const { sources, ...identity } = admission;
       const row = main.get(id),
         ui = display.get(id);

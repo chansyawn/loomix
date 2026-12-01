@@ -1,9 +1,8 @@
 import type { ContentContext } from "./context.ts";
 import type { NeighborOutfit } from "../neighbors/types.ts";
-import type { ImageUse, SourceProof, WithImageUses } from "../../model.ts";
+import type { ImageUse, ObservedItemOf, SourceProof } from "../../model.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
 import { fieldSource, uintSource } from "../../evidence/table.ts";
-import type { ItemOf } from "@loomix/schema/catalog";
 import { readCatalogMetadata } from "./metadata/read.ts";
 import { localizedSources } from "./collection/evidence.ts";
 import { profile } from "../../../profile.ts";
@@ -19,7 +18,7 @@ export function readOutfits(
   const metadata = readCatalogMetadata(tables, context.gameplayTags.index);
   const outfitRows = tables.byId(profile.roots.neighborOutfits);
   const proofs: SourceProof[] = [];
-  const items = outfits.map((outfit): WithImageUses<ItemOf<"neighborOutfit">> => {
+  const items = outfits.map((outfit): ObservedItemOf<"neighborOutfit"> => {
     const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === outfit.id);
     const qualities = rows.map((row) => tables.uint(row, 15, 0));
     if (new Set(qualities).size > 1)
@@ -29,7 +28,7 @@ export function readOutfits(
     const tags = metadata.record(outfit.id);
     const targetId = outfit.playerItemId;
     const target = targetId === null ? undefined : context.main.get(targetId);
-    const value: WithImageUses<ItemOf<"neighborOutfit">> = {
+    const value: ObservedItemOf<"neighborOutfit"> = {
       id: outfit.id,
       kind: "neighborOutfit",
       name: outfit.nameZh,

@@ -66,6 +66,7 @@ export function plantSeedFixture(fields: Partial<PlantSeed> = {}): PlantSeed {
     description: null,
     quality: null,
     plantIds,
+    acquisitionHints: null,
     growth: {
       kind: "staged",
       stages: plantIds.map((plantId) => ({

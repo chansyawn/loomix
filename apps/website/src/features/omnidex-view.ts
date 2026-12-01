@@ -88,6 +88,7 @@ export interface AppearanceUnlockCard {
   name: string;
   background: string;
   shops: ShopPurchaseQuotes[];
+  acquisitionHints: string[] | null;
 }
 export type ClothingAppearance = CategorizedRecord & { unlockCards: AppearanceUnlockCard[] };
 export type NeighborOutfitItem = CategorizedRecord &
@@ -244,6 +245,7 @@ export function toOmnidexView(
         name: item.name,
         background,
         shops: purchaseQuotes.get(item.id) ?? [],
+        acquisitionHints: item.acquisitionHints ?? null,
       });
       unlockCards.set(item.unlocksAppearanceId, group);
     }

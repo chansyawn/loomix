@@ -25,11 +25,17 @@ export type WithImageUses<T> = T extends ImageRef
   : T extends object
     ? { [Key in keyof T]: WithImageUses<T[Key]> }
     : T;
-export type CatalogObservation = WithImageUses<
-  Omit<Catalog, "collections"> & {
-    collections: Omit<Catalog["collections"][number], "flowerHybridization">[];
-  }
+type WithoutAcquisitionHints<T> = T extends object ? Omit<T, "acquisitionHints"> : T;
+export type ObservedItem = WithImageUses<WithoutAcquisitionHints<Catalog["items"][number]>>;
+export type ObservedItemOf<Kind extends ObservedItem["kind"]> = Extract<
+  ObservedItem,
+  { kind: Kind }
 >;
+export type CatalogObservation = WithImageUses<
+  Omit<Catalog, "collections" | "items"> & {
+    collections: Omit<Catalog["collections"][number], "flowerHybridization" | "acquisitionHints">[];
+  }
+> & { items: ObservedItem[] };
 
 export interface SourceProof extends Omit<FieldEvidence, "entity" | "fieldPath"> {
   owner: "item" | "collection" | "inspoBox" | "tag";

@@ -48,6 +48,7 @@ const listed = {
   image: null,
   quality: null,
   tagIds: [] as number[],
+  acquisitionHints: null,
 };
 
 export const material = (id: number): ItemOf<"material"> => ({ ...listed, id, kind: "material" });
@@ -102,6 +103,12 @@ export const collection = (
   memberKind: Collection["memberKind"],
   memberIds: number[] | null,
 ): Collection => {
-  const { kind: _kind, tagIds: _tagIds, ...base } = material(id);
-  return { ...base, memberKind, memberIds, flowerHybridization: null };
+  const { kind: _kind, tagIds: _tagIds, acquisitionHints: _hints, ...base } = material(id);
+  return {
+    ...base,
+    memberKind,
+    memberIds,
+    flowerHybridization: null,
+    ...(memberKind === "furniture" || memberKind === "clothing" ? { acquisitionHints: null } : {}),
+  };
 };

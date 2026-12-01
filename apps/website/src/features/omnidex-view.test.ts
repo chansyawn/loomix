@@ -21,6 +21,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
     description: null,
     image: { assetId: "发型图标", variant: "icon" as const },
     tagIds: [],
+    acquisitionHints: null,
   };
   const card = {
     kind: "reference" as const,
@@ -29,6 +30,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
     image: null,
     front,
     unlocksAppearanceId: 20,
+    acquisitionHints: ["络米电视购"],
   };
   catalog.items.push(
     { ...appearance, id: 20 },
@@ -63,7 +65,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
       id: 20,
       image: "发型图标",
       unlockCards: [
-        { id: 1, background: "底纹", shops },
+        { id: 1, background: "底纹", shops, acquisitionHints: ["络米电视购"] },
         { id: 2, background: "底纹", shops: [] },
         { id: 3, background: "底纹", shops },
       ],

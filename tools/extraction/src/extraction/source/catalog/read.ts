@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
-import type { CatalogObservation, WithImageUses, ImageUse, SourceProof } from "../../model.ts";
+import type {
+  CatalogObservation,
+  ObservedItem as ObservedCatalogItem,
+  ImageUse,
+  SourceProof,
+} from "../../model.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
 import { readOutfits } from "./outfits.ts";
 import { purchaseItemIds, recipeSlotItemIds, type PurchaseCatalog } from "@loomix/schema/catalog";
@@ -8,7 +13,7 @@ import { readAppearanceUnlockCards } from "./appearance-unlock-cards.ts";
 import type { IndexedAsset } from "../../types.ts";
 import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
 import { localizedSources, tableSource } from "./collection/evidence.ts";
-import type { CollectionMemberKind, Growth, Item, ItemOf } from "@loomix/schema/catalog";
+import type { CollectionMemberKind, Growth, ItemOf } from "@loomix/schema/catalog";
 import { readPlantStages } from "./plants/stage-items.ts";
 import type { CollectionObservations } from "../../schema.ts";
 import type { ContentContext } from "./context.ts";
@@ -123,7 +128,7 @@ export function readCatalog({
     );
     return record.value.tagIds;
   };
-  const items: WithImageUses<Item>[] = [];
+  const items: ObservedCatalogItem[] = [];
   const collections: CatalogObservation["collections"] = [];
   const details = new Map(observations.details.map((detail) => [detail.id, detail]));
   const cooking = new Map(observations.cookingRecipes.map((recipe) => [recipe.productId, recipe]));
@@ -158,7 +163,7 @@ export function readCatalog({
 
   const toItem = (
     record: ObservedItem,
-  ): WithImageUses<Item> | CatalogObservation["collections"][number] => {
+  ): ObservedCatalogItem | CatalogObservation["collections"][number] => {
     const base = {
       id: record.id,
       name: record.name,
@@ -363,7 +368,7 @@ export function readCatalog({
 
 function verifyIngredientMemberships(
   context: ContentContext,
-  items: readonly WithImageUses<Item>[],
+  items: readonly ObservedCatalogItem[],
 ): void {
   const index = context.vocabulary.tagIndex;
   const root = index.findByName("食材");

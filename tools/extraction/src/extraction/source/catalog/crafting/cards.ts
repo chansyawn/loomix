@@ -1,6 +1,6 @@
-import type { InspoBox, ItemOf, Quality } from "@loomix/schema/catalog";
+import type { InspoBox, Quality } from "@loomix/schema/catalog";
 import type { IndexedAsset, TableRow } from "../../../types.ts";
-import type { SourceProof, WithImageUses } from "../../../model.ts";
+import type { ObservedItemOf, SourceProof, WithImageUses } from "../../../model.ts";
 import type { EvidenceSource } from "../../../evidence/domain-schema.ts";
 import type { imageCollector } from "../../images.ts";
 import { cardIcon } from "../card-display.ts";
@@ -94,7 +94,7 @@ export function readInspoCards(
       asset.Name === cardBackground.reference,
   );
   const cards = recipes.map(
-    ({ id, inspoBoxId, row, productId, materials }): WithImageUses<ItemOf<"inspoCard">> => {
+    ({ id, inspoBoxId, row, productId, materials }): ObservedItemOf<"inspoCard"> => {
       const mainRow = main.get(id)!;
       const uiRow = ui.get(id);
       const name = plainText(tables.text(mainRow, 1));

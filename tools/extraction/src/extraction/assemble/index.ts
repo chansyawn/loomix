@@ -19,6 +19,7 @@ import { starseaItemIds } from "../source/starsea/read.ts";
 import { assembleFlowerHybridization } from "../external/flower-hybridization.ts";
 import type { FrozenFlowerHybridization } from "../external/flower-hybridization.ts";
 import { dyeMaterialIds } from "../source/hair-dyeing/read.ts";
+import { acquisitionHintIndex } from "./acquisition-hints.ts";
 
 export function assemble(
   observations: ClientReadRecords,
@@ -72,6 +73,10 @@ export function assemble(
     });
     return result;
   };
+  const readAcquisitionHint = acquisitionHintIndex(
+    observations.diagnostics.investigation.acquisitionHints,
+  );
+  const acquisitionProofs: FieldEvidence[] = [];
   const clientCatalog = assembleCatalog(
     observations.catalog,
     image,
@@ -81,6 +86,11 @@ export function assemble(
       ...starseaItemIds(observations.starsea.data.islets),
       ...dyeMaterialIds(observations.hairDyeing.data),
     ],
+    (collection, id) => {
+      const { value, proof } = readAcquisitionHint({ collection, id });
+      acquisitionProofs.push(proof);
+      return value;
+    },
   );
   const { catalog, fields: flowerProofs } = assembleFlowerHybridization(
     clientCatalog,
@@ -160,6 +170,7 @@ export function assemble(
     },
   });
   const fields = [
+    ...acquisitionProofs,
     ...observations.purchaseProofs,
     ...flowerProofs,
     ...buildDomainEvidence(

@@ -1,12 +1,25 @@
 import assert from "node:assert/strict";
+import type { Catalog } from "@loomix/schema/catalog";
+import { acquisitionHintIndex } from "../extraction/assemble/acquisition-hints.ts";
+import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
 import type { AcquisitionHints } from "../extraction/source/catalog/acquisition-hints.ts";
+import { readAcquisitionHints } from "../extraction/source/catalog/acquisition-hints.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { profile } from "../profile.ts";
+import { verifyFieldSources } from "./evidence.ts";
 
 export function verifyAcquisitionHints(records: AcquisitionHints, tables: Tables): void {
   const { ui, acquisitionHints } = profile.roots;
   const displayRows = new Map(tables.rows(ui).map((row) => [row.rowOffset, row]));
   const hintRows = new Map(tables.rows(acquisitionHints).map((row) => [row.rowOffset, row]));
+  assert.equal(
+    new Set(records.displayRows.map(({ source }) => source.rowOffset)).size,
+    displayRows.size,
+  );
+  assert.equal(
+    new Set(records.hintRows.map(({ sources }) => sources[0]?.rowOffset)).size,
+    hintRows.size,
+  );
   for (const { id, sourceIds, source } of records.displayRows) {
     const row = displayRows.get(source.rowOffset);
     assert.ok(row && source.table === ui && source.row === id && tables.id(row) === id);
@@ -52,4 +65,72 @@ export function verifyAcquisitionHints(records: AcquisitionHints, tables: Tables
         : [],
     );
   }
+}
+
+export function verifyPublishedAcquisitionHints(
+  catalog: Catalog,
+  fields: readonly FieldEvidence[],
+  tables: Tables,
+): void {
+  const displayRows = tables.rows(profile.roots.ui);
+  const displays = new Map<number, typeof displayRows>();
+  for (const row of displayRows) {
+    const id = tables.id(row);
+    const rows = displays.get(id) ?? [];
+    rows.push(row);
+    displays.set(id, rows);
+  }
+  const definitions = tables.byId(profile.roots.acquisitionHints);
+  const expectedEvidence = acquisitionHintIndex(readAcquisitionHints(tables));
+  const proofs = new Map<string, FieldEvidence>();
+  for (const field of fields) {
+    if (field.fieldPath !== "acquisitionHints") continue;
+    const key = `${field.entity.collection}:${field.entity.id}`;
+    assert.ok(!proofs.has(key), `Duplicate acquisition hint evidence ${key}`);
+    proofs.set(key, field);
+  }
+  for (const [collection, entries] of [
+    ["catalog.items", catalog.items],
+    ["catalog.collections", catalog.collections],
+  ] as const) {
+    for (const entry of entries) {
+      const eligible =
+        "kind" in entry
+          ? entry.kind !== "reference" || entry.unlocksAppearanceId !== undefined
+          : entry.memberKind === "furniture" || entry.memberKind === "clothing";
+      const key = `${collection}:${entry.id}`;
+      if (!eligible) {
+        assert.equal(entry.acquisitionHints, undefined, key);
+        assert.equal(proofs.has(key), false, key);
+        continue;
+      }
+      const displaysForEntry = displays.get(entry.id) ?? [];
+      if (!displaysForEntry.length) assert.equal(entry.acquisitionHints, null, key);
+      for (const row of displaysForEntry) {
+        const labels = (tables.vector(row, 2) ?? []).flatMap((sourceId) => {
+          if (sourceId === 0) return [];
+          const definition = definitions.get(sourceId);
+          assert.ok(definition, `Unknown acquisition hint ${sourceId} for ${key}`);
+          const text = tables.text(definition, 1);
+          return text?.trim() ? [text] : [];
+        });
+        assert.deepEqual(entry.acquisitionHints, labels.length ? [...new Set(labels)] : null, key);
+      }
+      const { proof } = expectedEvidence({ collection, id: entry.id });
+      const found = proofs.get(key);
+      assert.ok(found, key);
+      assert.equal(found.ruleId, proof.ruleId, key);
+      verifyFieldSources(
+        [found],
+        collection,
+        entry.id,
+        proof.fieldPath,
+        proof.sources,
+        proof.status,
+        proof.reasonCode,
+      );
+      proofs.delete(key);
+    }
+  }
+  assert.equal(proofs.size, 0, "Unexpected acquisition hint evidence");
 }

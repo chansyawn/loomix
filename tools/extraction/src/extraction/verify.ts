@@ -27,7 +27,10 @@ import { verifyVignettes } from "../verify/vignettes.ts";
 import { verifyFlowerHybridization } from "../verify/flower-hybridization.ts";
 import { verifyHairDyeing } from "../verify/hair-dyeing.ts";
 import { readDyeingInputs } from "./source/hair-dyeing/inputs.ts";
-import { verifyAcquisitionHints } from "../verify/acquisition-hints.ts";
+import {
+  verifyAcquisitionHints,
+  verifyPublishedAcquisitionHints,
+} from "../verify/acquisition-hints.ts";
 import type { IndexedAsset } from "./types.ts";
 import { profile } from "../profile.ts";
 import { verifyFriendship } from "../verify/friendship.ts";
@@ -61,6 +64,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     observations.diagnostics.purchases,
   );
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
+  verifyPublishedAcquisitionHints(dataset.catalog, fieldEvidence.fields, tables);
   verifyStarseaSources(dataset, observations.starsea.diagnostics, tables);
   verifyVignettes(
     tables,
