@@ -444,7 +444,7 @@ const publicBeta: typeof closedBeta = {
     "clothing.appearance": 59,
     "miscellaneous.item": 16,
   },
-  expectedCookingScope: { dishRecipes: 157, plantProductCandidates: 63, outsideScopeProducts: 15 },
+  expectedCookingScope: { dishRecipes: 157, plantProductCandidates: 68, outsideScopeProducts: 10 },
 };
 
 export const profile = process.env.LOOMIX_CLIENT_PROFILE === "1.0.0" ? publicBeta : closedBeta;
@@ -456,7 +456,7 @@ export const catalogSource = {
 };
 export const expectedCatalog =
   profile.gameVersion === "1.0.0"
-    ? profile.expectedEncyclopedia
+    ? { ...profile.expectedEncyclopedia, "plants.item": 276, "miscellaneous.item": 23 }
     : {
         ...profile.expectedEncyclopedia,
         "plants.item": 208,
