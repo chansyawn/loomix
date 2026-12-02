@@ -23,11 +23,12 @@ type DetailNavLink = {
   link: ReactElement<{ className?: string }>;
 };
 
-const headingClass = "px-2.5 py-1.5 text-xs font-medium wrap-break-word text-muted-foreground";
+const groupClass = "flex min-w-0 flex-col gap-1";
+const listClass = "flex min-w-0 flex-col gap-0.5";
+const headingClass = "block text-sm font-semibold wrap-break-word text-foreground";
+const listHeadingClass = "block text-xs font-medium wrap-break-word text-muted-foreground";
 const linkClass =
-  "flex min-h-9 min-w-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm wrap-break-word text-muted-foreground outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-current:bg-muted data-current:text-foreground";
-const menuLinkClass =
-  "flex min-h-11 min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-sm wrap-break-word outline-hidden select-none data-current:bg-muted data-highlighted:bg-accent data-highlighted:text-accent-foreground";
+  "flex min-h-9 min-w-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm wrap-break-word text-muted-foreground outline-hidden hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-current:bg-muted data-current:text-foreground data-highlighted:bg-muted/60 data-highlighted:text-foreground";
 const noteClass = "px-2.5 py-1.5 text-xs/5 text-muted-foreground";
 
 export type DetailNavigation = {
@@ -48,29 +49,41 @@ export function DetailNavMenu({ groups }: { groups: readonly DetailNavigation[] 
         导航
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 max-w-(--available-width)">
-        {groups.map(({ title, label, lists, notice }, index) => (
-          <Fragment key={title}>
-            {index > 0 && <DropdownMenuSeparator />}
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>{label ?? title}</DropdownMenuLabel>
-              {lists.map((list) => (
-                <DropdownMenuGroup key={list.key}>
-                  {list.label && <DropdownMenuLabel>{list.label}</DropdownMenuLabel>}
-                  {list.items.map(({ key, label, link }) => (
-                    <Menu.LinkItem
-                      key={key}
-                      label={label}
-                      render={link}
-                      closeOnClick
-                      className={menuLinkClass}
-                    />
+        <div className="flex flex-col gap-1 p-1.5">
+          {groups.map(({ title, lists, notice }, index) => (
+            <Fragment key={title}>
+              {index > 0 && <DropdownMenuSeparator />}
+              <DropdownMenuGroup>
+                <div className={groupClass}>
+                  <DropdownMenuLabel>
+                    <span className={headingClass}>{title}</span>
+                  </DropdownMenuLabel>
+                  {lists.map((list) => (
+                    <DropdownMenuGroup key={list.key}>
+                      <div className={listClass}>
+                        {list.label && (
+                          <DropdownMenuLabel>
+                            <span className={listHeadingClass}>{list.label}</span>
+                          </DropdownMenuLabel>
+                        )}
+                        {list.items.map(({ key, label, link }) => (
+                          <Menu.LinkItem
+                            key={key}
+                            label={label}
+                            render={link}
+                            closeOnClick
+                            className={linkClass}
+                          />
+                        ))}
+                      </div>
+                    </DropdownMenuGroup>
                   ))}
-                </DropdownMenuGroup>
-              ))}
-              {notice && <p className={noteClass}>{notice}</p>}
-            </DropdownMenuGroup>
-          </Fragment>
-        ))}
+                  {notice && <p className={noteClass}>{notice}</p>}
+                </div>
+              </DropdownMenuGroup>
+            </Fragment>
+          ))}
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -80,13 +93,13 @@ export function DetailNavGroup({ title, label = title, lists, notice }: DetailNa
   return (
     <nav
       aria-label={label}
-      className="flex min-w-0 flex-col gap-1 not-first:border-t not-first:pt-2"
+      className={`${groupClass} not-first:border-t not-first:border-border/50 not-first:pt-2`}
     >
-      <p className={headingClass}>{title}</p>
+      <p className={`${headingClass} px-2 py-1`}>{title}</p>
       {lists.map((list) => (
-        <div key={list.key}>
-          {list.label && <p className={headingClass}>{list.label}</p>}
-          <ul className="flex flex-col gap-0.5" aria-label={list.label}>
+        <div key={list.key} className={listClass}>
+          {list.label && <p className={`${listHeadingClass} px-2 py-1`}>{list.label}</p>}
+          <ul className={listClass} aria-label={list.label}>
             {list.items.map(({ key, link }) => (
               <li key={key}>{cloneElement(link, { className: linkClass })}</li>
             ))}
