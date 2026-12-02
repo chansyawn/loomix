@@ -2,6 +2,7 @@ import { InspoCardFace } from "@/features/omnidex/inspo-card-face";
 import { RecipeLayout } from "@/features/omnidex/recipe-layout";
 import { catalogEntryLocation, relatedItemLocation } from "@/features/omnidex/entry-location";
 import { GameplayRelationItem } from "@/features/omnidex/gameplay-relation-item";
+import { cardFaceMedia } from "@/features/omnidex/card-face-image";
 import { gameplayAnchor } from "@/features/omnidex/gameplay-anchors";
 import { CardAcquisitionHints } from "@/features/omnidex/card-acquisition-hints";
 import type { FurnitureDetail } from "./detail";
@@ -36,7 +37,7 @@ export function FurnitureRecipes({
                       <GameplayRelationItem
                         variant="inline"
                         name={tree.name}
-                        image={tree.image}
+                        media={tree.image}
                         destination={catalogEntryLocation(tree)}
                         note={tree.sources
                           .map((source) => (source === "felling" ? "砍树掉落" : "果实产物"))
@@ -61,9 +62,8 @@ export function FurnitureRecipes({
                   <li key={itemId} className="min-w-0">
                     <GameplayRelationItem
                       name={item?.name ?? `未知材料 #${itemId}`}
-                      image={item?.image ?? null}
+                      media={cardFaceMedia(item?.image ?? null, item?.cardBackground)}
                       quantity={quantity}
-                      cardBackground={item?.cardBackground}
                       note={item && !relatedItemLocation(item) ? "无图鉴详情" : undefined}
                       destination={item ? relatedItemLocation(item) : undefined}
                     />

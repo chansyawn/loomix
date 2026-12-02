@@ -9,8 +9,7 @@ export type DetailTag = { key: string | number; name: string; destination?: Dest
 export type DetailEntry = {
   key: string | number;
   name: string;
-  image: string | null;
-  imageFallback?: "icon" | "none";
+  image?: string | null;
   cardBackground?: string | null;
   destination?: Destination;
   note?: string;

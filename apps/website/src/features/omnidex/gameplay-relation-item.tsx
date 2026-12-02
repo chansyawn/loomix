@@ -1,44 +1,35 @@
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
 import { ArrowUpRightIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 import { Item, ItemActions, ItemContent, ItemMedia } from "@/ui/components/item";
 import { cn } from "@/ui/lib/utils";
-import { CardFaceImage } from "./card-face-image";
 import { useOmnidexOrigin } from "./navigation";
 import { ResourceImage } from "@/ui/resource-image";
 
 export function GameplayRelationItem({
   name,
-  image,
-  imageFallback = "icon",
-  thumbnail,
-  cardBackground,
+  media,
   quantity,
   note,
-  labelClassName,
   destination,
   variant = "default",
 }: {
   name: string;
-  image: string | null;
-  imageFallback?: "icon" | "none";
-  thumbnail?: ReactNode;
-  cardBackground?: string | null;
+  media?: string | null | ReactElement;
   quantity?: number;
   note?: string;
-  labelClassName?: string;
   destination?: LinkComponentProps<"a">;
-  variant?: "default" | "inline" | "overview";
+  variant?: "default" | "inline";
 }) {
   const origin = useOmnidexOrigin();
   const link = destination ? { ...destination, state: { omnidexOrigin: origin } } : undefined;
   const quantityLabel = quantity === undefined ? undefined : `×${quantity}`;
+  const inline = variant === "inline";
   const label = (
     <span
       className={cn(
-        "min-w-0 flex-1",
-        cardBackground ? "wrap-anywhere whitespace-normal" : "truncate",
-        labelClassName,
+        "min-w-0 flex-1 font-normal",
+        inline ? "truncate" : "line-clamp-2 text-sm/4 wrap-anywhere",
       )}
       title={note ? `${name} ${note}` : name}
     >
@@ -52,37 +43,34 @@ export function GameplayRelationItem({
     </span>
   );
 
-  const defaultThumbnail = cardBackground ? (
-    <CardFaceImage
-      background={cardBackground}
-      image={image}
-      className={variant === "default" ? "size-full" : "size-8"}
-    />
-  ) : (
-    <ResourceImage
-      image={image}
-      name=""
-      inset="none"
-      background="none"
-      fallback={imageFallback}
+  const MediaFrame = inline ? "span" : "div";
+  const thumbnail = media !== undefined && (
+    <MediaFrame
+      aria-hidden="true"
       className={cn(
-        "shrink-0",
-        variant === "default"
-          ? "size-full"
-          : variant === "overview"
-            ? "size-6 rounded-md"
-            : "size-7 rounded-md",
+        "inline-grid shrink-0 place-items-center overflow-hidden",
+        inline ? "size-6 rounded-md" : "size-8 rounded-xl",
       )}
-    />
+    >
+      {typeof media === "string" || media === null ? (
+        <ResourceImage
+          image={media}
+          name=""
+          inset="none"
+          background="none"
+          fallback="icon"
+          className="size-full"
+        />
+      ) : (
+        media
+      )}
+    </MediaFrame>
   );
-  if (variant !== "default") {
-    const layoutClass = cn(
-      "inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap",
-      variant === "overview" ? "min-h-8 text-sm/6" : "text-sm/5",
-    );
+  if (inline) {
+    const layoutClass = "inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5 text-sm/6";
     const content = (
       <>
-        {thumbnail ?? defaultThumbnail}
+        {thumbnail}
         {label}
         {quantityLabel && (
           <span className="shrink-0 text-xs font-medium tabular-nums">{quantityLabel}</span>
@@ -112,9 +100,7 @@ export function GameplayRelationItem({
       render={link ? <Link {...link} /> : undefined}
       className="min-w-0 flex-nowrap"
     >
-      <ItemMedia aria-hidden="true" variant="image">
-        {thumbnail ?? defaultThumbnail}
-      </ItemMedia>
+      {thumbnail && <ItemMedia>{thumbnail}</ItemMedia>}
       <ItemContent className="min-w-0">{label}</ItemContent>
       {(quantityLabel || destination) && (
         <ItemActions className="max-w-1/2 min-w-0 shrink-0">

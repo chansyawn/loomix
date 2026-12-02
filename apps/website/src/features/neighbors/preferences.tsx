@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { catalogSearchForTag } from "../catalog/search";
 import { relatedItemLocation } from "../omnidex/entry-location";
 import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
+import { cardFaceMedia } from "../omnidex/card-face-image";
 
 export function NeighborPreferences({
   preferences,
@@ -43,8 +44,7 @@ export function NeighborPreferences({
                         <li key={item.id} className="flex max-w-full min-w-0">
                           <GameplayRelationItem
                             name={item.name}
-                            image={item.image}
-                            cardBackground={item.cardBackground}
+                            media={cardFaceMedia(item.image, item.cardBackground)}
                             variant="inline"
                             destination={relatedItemLocation({
                               ...item,

@@ -13,9 +13,8 @@ export function FlowerRelation({
   return (
     <GameplayRelationItem
       name={flower.name}
-      image={flower.image}
+      media={flower.image}
       note={flower.quality === null ? "品阶未提供" : qualityNames[flower.quality]}
-      labelClassName="font-normal"
       destination={linkToDetail ? relatedItemLocation(flower) : undefined}
       variant="inline"
     />

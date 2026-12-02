@@ -141,7 +141,9 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
               <TableCell key={index}>
                 {cost ? (
                   <GameplayRelationItem
-                    {...cost}
+                    name={cost.name}
+                    media={cost.image}
+                    quantity={cost.quantity}
                     variant="inline"
                     destination={cost.browsable === false ? undefined : catalogEntryLocation(cost)}
                   />

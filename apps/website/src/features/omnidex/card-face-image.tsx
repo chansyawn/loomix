@@ -1,6 +1,14 @@
 import { resourceUrl } from "@/infrastructure/resources";
 import { cn } from "@/ui/lib/utils";
 
+export function cardFaceMedia(image: string | null | undefined, background?: string | null) {
+  return background ? (
+    <CardFaceImage background={background} image={image ?? null} className="size-full" />
+  ) : (
+    image
+  );
+}
+
 export function CardFaceImage({
   background,
   image,

@@ -4,6 +4,7 @@ import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
 import { cn } from "@/ui/lib/utils";
 import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
+import { cardFaceMedia } from "../omnidex/card-face-image";
 import type { DetailEntry } from "./field-model";
 import { visibleEntryCount } from "./visible-entry-count";
 
@@ -13,12 +14,10 @@ function EntryContent({ entry }: { entry: DetailEntry }) {
     <>
       <GameplayRelationItem
         name={name}
-        image={image}
-        imageFallback={entry.imageFallback}
-        cardBackground={entry.cardBackground}
+        media={cardFaceMedia(image, entry.cardBackground)}
         destination={destination}
         note={note}
-        variant="overview"
+        variant="inline"
       />
       {links?.map(({ id, name, destination }) => (
         <Link key={id} {...destination} className="text-xs/6 underline underline-offset-4">

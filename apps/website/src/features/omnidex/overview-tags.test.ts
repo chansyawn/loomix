@@ -39,15 +39,14 @@ test("所属集合优先展示自身图，只有植物使用代表图，无图�
     value: [
       {
         name: "炒菜",
-        image: null,
-        imageFallback: "none",
+        image: undefined,
         destination: { to: "/catalog/$id", params: { id: "12" } },
       },
       { key: 13, image: "cover.webp" },
     ],
   });
   expect(memberships(3)).toMatchObject({
-    value: [{ key: 14, image: null, imageFallback: "none" }],
+    value: [{ key: 14, image: undefined }],
   });
 });
 

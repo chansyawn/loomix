@@ -3,6 +3,7 @@ import type { DetailField, DetailSection } from "../detail-page/detail-page";
 import type { CatalogEntrySummary } from "../omnidex-view";
 import { relatedItemLocation } from "./entry-location";
 import { collectionLabels } from "./collection-labels";
+import { cardFaceMedia } from "./card-face-image";
 import { GameplayRelationItem } from "./gameplay-relation-item";
 import { ItemDisplayCard } from "./item-display-card";
 import { quantityField, type DetailEntry } from "../detail-page/field-model";
@@ -66,8 +67,7 @@ export function CatalogRelations({
           <GameplayRelationItem
             variant={variant}
             name={item.name}
-            image={item.image}
-            cardBackground={item.cardBackground}
+            media={cardFaceMedia(item.image, item.cardBackground)}
             note={item.note}
             destination={relatedItemLocation(item)}
           />

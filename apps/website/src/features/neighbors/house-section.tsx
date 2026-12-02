@@ -33,7 +33,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
           <li key={material.itemId} className="min-w-0">
             <GameplayRelationItem
               name={material.name}
-              image={material.image}
+              media={material.image}
               quantity={material.quantity}
               destination={relatedItemLocation({
                 id: material.itemId,

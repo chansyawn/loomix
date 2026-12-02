@@ -2,6 +2,7 @@ import { ChevronDownIcon } from "lucide-react";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { gameplayAnchor, useGameplayAccordion } from "@/features/omnidex/gameplay-anchors";
 import { GameplayRelationItem } from "@/features/omnidex/gameplay-relation-item";
+import { cardFaceMedia } from "@/features/omnidex/card-face-image";
 import { Button } from "@/ui/components/button";
 import {
   Table,
@@ -34,8 +35,7 @@ function MatchingItems({ id, label, items }: { id: string; label: string; items:
         <li key={item.id} className="min-w-0">
           <GameplayRelationItem
             name={item.name}
-            image={item.image}
-            cardBackground={item.cardBackground}
+            media={cardFaceMedia(item.image, item.cardBackground)}
             note={relatedItemLocation(item) ? undefined : "无图鉴详情"}
             destination={relatedItemLocation(item)}
           />
@@ -104,10 +104,9 @@ function RequirementRows({
                 <li key={`${item.id}-${exampleIndex}`}>
                   <GameplayRelationItem
                     name={item.name}
-                    image={item.image}
+                    media={cardFaceMedia(item.image, item.cardBackground)}
                     quantity={exampleQuantity}
                     variant="inline"
-                    cardBackground={item.cardBackground}
                     destination={relatedItemLocation(item)}
                   />
                 </li>

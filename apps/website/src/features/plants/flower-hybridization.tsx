@@ -14,12 +14,12 @@ export const flowerHybridizationSectionId = "flower-hybridization";
 
 function FlowerHybridizationCard({
   name,
-  image,
+  media,
   destination,
   style,
   highlighted,
   reference = false,
-}: Pick<ComponentProps<typeof GameplayRelationItem>, "name" | "image" | "destination"> & {
+}: Pick<ComponentProps<typeof GameplayRelationItem>, "name" | "media" | "destination"> & {
   style: CSSProperties;
   highlighted?: boolean;
   reference?: boolean;
@@ -35,7 +35,7 @@ function FlowerHybridizationCard({
       )}
       style={{ ...style, maxWidth: flowerCardMaxWidth }}
     >
-      <GameplayRelationItem name={name} image={image} destination={destination} />
+      <GameplayRelationItem name={name} media={media} destination={destination} />
     </div>
   );
 }
@@ -150,7 +150,7 @@ function FlowerHybridizationGraph({
             <FlowerHybridizationCard
               key={id}
               name={name}
-              image={image}
+              media={image}
               destination={{
                 ...destinationFor(id),
                 "aria-current": current ? "page" : undefined,
@@ -179,7 +179,7 @@ function FlowerHybridizationGraph({
                   key={id}
                   reference
                   name={name}
-                  image={image}
+                  media={image}
                   destination={{
                     ...destinationFor(id),
                     "aria-label": `${name}（配方亲本）`,

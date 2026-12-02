@@ -1,4 +1,5 @@
 import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
+import { cardFaceMedia } from "../omnidex/card-face-image";
 import { InspoCardFace } from "../omnidex/inspo-card-face";
 import { relatedItemLocation } from "../omnidex/entry-location";
 import type { PlantDrop, PlantDrops } from "./model";
@@ -45,17 +46,17 @@ function PlantDropItem({ drop: { item, itemId, inspoCard } }: { drop: PlantDrop 
   return (
     <GameplayRelationItem
       name={item?.name ?? `未知物品 #${itemId}`}
-      image={item?.image ?? null}
-      cardBackground={item?.cardBackground}
       destination={target ? relatedItemLocation(target) : undefined}
-      thumbnail={
+      media={
         inspoCard ? (
           <InspoCardFace
             {...inspoCard.face}
             productName={inspoCard.product.name}
             className="h-full w-auto"
           />
-        ) : undefined
+        ) : (
+          cardFaceMedia(item?.image ?? null, item?.cardBackground)
+        )
       }
     />
   );
