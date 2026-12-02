@@ -14,7 +14,7 @@ export function HomePage() {
         <img src={mark} alt="" className="size-14 shrink-0 object-contain" />
         <div className="flex-1">
           <h1 className="font-heading text-2xl font-bold">{site.name}</h1>
-          <p className="text-sm text-muted-foreground">星布谷地 · 工具与资料</p>
+          <p className="text-sm text-muted-foreground">《星布谷地》非官方 Wiki · 图鉴与工具</p>
         </div>
         {today && (
           <time dateTime={today.toString()} className="text-right text-sm text-muted-foreground">
