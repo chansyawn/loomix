@@ -158,7 +158,7 @@ function DetailFrame({
         <div className="contents @min-[48rem]/detail-page:flex @min-[48rem]/detail-page:flex-col @min-[48rem]/detail-page:self-stretch">
           <div
             className={cn(
-              "mx-auto grid w-full max-w-72 items-center overflow-hidden rounded-3xl border bg-muted/30 *:w-full @min-[48rem]/detail-page:mb-4",
+              "mx-auto grid w-full max-w-72 items-center overflow-hidden rounded-3xl bg-muted/30 *:w-full @min-[48rem]/detail-page:mb-4",
               imageAspect,
             )}
           >
