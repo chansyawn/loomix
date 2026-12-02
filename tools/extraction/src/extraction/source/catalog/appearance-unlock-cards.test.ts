@@ -19,7 +19,17 @@ const sprite = {
   Source: "Client/Persistent/cards.blk",
 };
 const builtin = { ...sprite, Source: "Client/StreamingAssets/cards.blk" };
-function setup() {
+const appearance = {
+  kind: "appearance" as const,
+  id: 20,
+  name: "外观",
+  image: { use: "foreground" },
+  description: null,
+  category: null,
+  tagIds: [],
+  quality: null,
+};
+function setup(duplicate = false) {
   const config = (id: number, target: number | null) => [id, null, null, target, null, "CardBase"];
   const display = (id: number, small = "Small") => [id, null, null, null, small, "Large"];
   const fixture = createFixture({
@@ -31,15 +41,14 @@ function setup() {
       config(5, 22),
       config(6, 20),
       config(7, 20),
-      config(8, 20),
-      config(8, 20),
+      ...(duplicate ? [config(8, 20), config(8, 20)] : []),
     ],
-    327: [[20], [21]],
+    327: [...[1, 2, 3, 4, 5, 7].map((id) => [id, { text: "解锁卡" }, 6]), [20], [21]],
     334: [display(1), display(2), display(20), display(7, "Other")],
   });
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
-  const read = (ids: number[], assets = [builtin, sprite]) => {
+  const read = (assets = [builtin, sprite]) => {
     const images = imageCollector(
       assets,
       new Map([
@@ -49,40 +58,33 @@ function setup() {
     );
     const result = readAppearanceUnlockCards(
       { tables, main: tables.byId(327) },
-      ids.map(reference),
-      new Set([20]),
+      [appearance],
       assets,
       images,
+      () => [],
     );
     return { ...result, images };
   };
   return { tables, read };
 }
 
-test("仅组装已有引用的卡，核验双层素材、正式目标和逐字段依据", () => {
+test("按同 ID 卡片配置准入并核验双层素材、正式目标和逐字段依据", () => {
   const { tables, read } = setup();
-  const { items, exclusions, proofs, images } = read([1, 2, 3, 4]);
+  const { items, diagnostics, proofs, images } = read();
   const object = images.objects[0]!;
   expect(object.source).toBe(sprite.Source);
   expect(
     new Set(images.needs.flatMap((need) => need.candidates.map((candidate) => candidate.object))),
   ).toEqual(new Set([object.key]));
-  expect(exclusions).toMatchObject([{ id: 4, targetId: 21 }]);
+  expect(diagnostics).toMatchObject([
+    { id: 3, reason: "missing_target" },
+    { id: 4, reason: "outside_appearances" },
+    { id: 5, reason: "missing_target" },
+    { id: 7, reason: "foreground_mismatch" },
+  ]);
   const catalog = assembleCatalog(
     {
-      items: [
-        ...items,
-        {
-          kind: "appearance",
-          id: 20,
-          name: "外观",
-          image: { use: "foreground" },
-          description: null,
-          category: null,
-          tagIds: [],
-          quality: null,
-        },
-      ],
+      items: [...items, appearance, reference(4)],
       collections: [],
       inspoBoxes: [],
       purchaseOffers: [],
@@ -93,11 +95,15 @@ test("仅组装已有引用的卡，核验双层素材、正式目标和逐字�
         ? { variant: "icon", assetId: "icon" }
         : { variant: "card-background", assetId: object.key },
     [],
-    [1, 2, 3, 4],
+    [4],
     () => null,
   );
   expect(validateCatalog(catalog)).toEqual([]);
-  expect(catalog.items.map((item) => item.id)).toEqual([1, 2, 3, 4, 20]);
+  expect(catalog.items.map((item) => item.id)).toEqual([1, 2, 4, 7, 20]);
+  expect(catalog.items.find((item) => item.id === 7)).toMatchObject({
+    kind: "appearanceUnlockCard",
+    front: null,
+  });
   const fields: FieldEvidence[] = proofs.map(({ id, field, ...proof }) => ({
     ...proof,
     entity: { collection: "catalog.items", id },
@@ -115,19 +121,21 @@ test("仅组装已有引用的卡，核验双层素材、正式目标和逐字�
     return { use: need.id, object: object.key, reason: null };
   });
   const verify = (data: Catalog = catalog) =>
-    verifyAppearanceUnlockCards(data, tables, fields, bindings, images.objects, exclusions);
+    verifyAppearanceUnlockCards(data, tables, fields, bindings, images.objects, diagnostics, [
+      builtin,
+      sprite,
+    ]);
   verify();
   const card = catalog.items[0]!;
-  if (card.kind !== "reference") throw new Error("Expected reference card");
+  if (card.kind !== "appearanceUnlockCard") throw new Error("Expected appearance unlock card");
   expect(card.image).toBeNull();
   expect(card.unlocksAppearanceId).toBe(20);
-  const replace = (item: typeof card): Catalog => ({
+  const replace = (item: Catalog["items"][number]): Catalog => ({
     ...catalog,
     items: [item, ...catalog.items.slice(1)],
   });
-  expect(() => verify(replace(reference(1)))).toThrow(/Appearance target/);
+  expect(() => verify(replace(reference(1)))).toThrow(/Missing admitted/);
   expect(() => verify(replace({ ...card, unlocksAppearanceId: 21 }))).toThrow(/Appearance target/);
-  expect(validateCatalog(replace({ ...card, front: undefined }))).not.toEqual([]);
   expect(validateCatalog(replace({ ...card, unlocksAppearanceId: 2 }))).not.toEqual([]);
   expect(validateCatalog(replace({ ...card, unlocksAppearanceId: 99 }))).not.toEqual([]);
   expect(() =>
@@ -135,15 +143,23 @@ test("仅组装已有引用的卡，核验双层素材、正式目标和逐字�
       replace({ ...card, front: { background: { variant: "card-background", assetId: "wrong" } } }),
     ),
   ).toThrow(/Published card face/);
-  fields[0]!.sources = [fieldSource(tables.byId(116, undefined, new Set([1])).get(1)!, [0, 3])];
+  fields.find(
+    (entry) => entry.entity.id === 1 && entry.fieldPath === "unlocksAppearanceId",
+  )!.sources = [fieldSource(tables.byId(116).get(1)!, [0, 3])];
   expect(() => verify()).toThrow(/field evidence sources/);
 });
 
-test("拒绝悬空、前景配置不符、生效层重名和卡底缺失", () => {
+test("卡底缺失或生效层歧义时保留物品身份和解锁目标", () => {
   const { read } = setup();
-  expect(() => read([5])).toThrow(/Dangling/);
-  expect(() => read([7])).toThrow(/334\.4\/5/);
-  expect(() => read([8])).toThrow(/duplicate/);
-  expect(() => read([1], [sprite, { ...sprite, PathID: "12" }])).toThrow(/ambiguous/);
-  expect(() => read([1], [])).toThrow(/116\.5/);
+  for (const assets of [[sprite, { ...sprite, PathID: "12" }], []]) {
+    const { items, diagnostics } = read(assets);
+    expect(items[0]).toMatchObject({ id: 1, unlocksAppearanceId: 20, front: null });
+    expect(diagnostics).toContainEqual(
+      expect.objectContaining({ id: 1, reason: "background_unresolved" }),
+    );
+  }
+});
+
+test("拒绝重复外观卡配置", () => {
+  expect(() => setup(true).read()).toThrow(/duplicate/);
 });

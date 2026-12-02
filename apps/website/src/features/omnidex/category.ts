@@ -16,6 +16,7 @@ const categoryByKind = {
   inspoCard: "furniture",
   clothing: "clothing",
   appearance: "clothing",
+  appearanceUnlockCard: "clothing",
   neighborOutfit: "neighborOutfit",
   creature: "creatures",
   plant: "plants",
@@ -26,6 +27,7 @@ const categoryByKind = {
   dish: "dishes",
   cookingRecipeItem: "dishes",
   material: "miscellaneous",
+  neighborHouseBlueprint: "miscellaneous",
   reference: "miscellaneous",
 } as const satisfies Record<ItemKind, CatalogCategory>;
 

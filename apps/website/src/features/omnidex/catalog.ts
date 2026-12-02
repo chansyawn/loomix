@@ -17,7 +17,12 @@ import { createRelatedNavigation } from "./detail-navigation-model";
 export { categoryNames } from "./category.ts";
 
 export type ListedEntry =
-  | Exclude<ListedItem, { kind: "inspoCard" | "cookingRecipeItem" }>
+  | Exclude<
+      ListedItem,
+      {
+        kind: "inspoCard" | "cookingRecipeItem" | "appearanceUnlockCard" | "neighborHouseBlueprint";
+      }
+    >
   | Collection;
 
 export function createOmnidexCatalog(

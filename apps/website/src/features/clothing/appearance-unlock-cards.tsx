@@ -7,11 +7,13 @@ export function AppearanceUnlockCards({ appearance }: { appearance: ClothingAppe
     <ul className="grid gap-4">
       {appearance.unlockCards.map((card) => (
         <li key={card.id} className="flex items-center gap-4">
-          <CardFaceImage
-            background={card.background}
-            image={appearance.image}
-            className="aspect-212/252 w-16 sm:w-20"
-          />
+          {card.background && (
+            <CardFaceImage
+              background={card.background}
+              image={appearance.image}
+              className="aspect-212/252 w-16 sm:w-20"
+            />
+          )}
           <div className="grid min-w-0 gap-1">
             <span className="font-medium">{card.name}</span>
             <CardAcquisitionHints hints={card.acquisitionHints} />

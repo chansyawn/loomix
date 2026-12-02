@@ -167,7 +167,7 @@ export function neighborFixture() {
     { kind: "reference", id: 106, name: "星空卡片" },
     { kind: "reference", id: 107, name: "海岛卡片" },
     {
-      kind: "reference",
+      kind: "neighborHouseBlueprint",
       id: 29011,
       name: "桃穗侠舍小屋图纸",
       image: illustration("houseBlueprint"),

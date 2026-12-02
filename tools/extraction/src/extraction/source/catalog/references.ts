@@ -4,8 +4,7 @@ import type { SourceProof, WithImageUses } from "../../model.ts";
 import type { Row } from "../../types.ts";
 import type { imageCollector } from "../images.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
-import { fieldSource, uintSource } from "../../evidence/table.ts";
-import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
+import { readItemDescription } from "./related-item-details.ts";
 import { plainText } from "./model.ts";
 import { localizedSources } from "./collection/evidence.ts";
 import { profile } from "../../../profile.ts";
@@ -13,14 +12,8 @@ import { profile } from "../../../profile.ts";
 export function readReferences(
   context: Pick<ContentContext, "tables" | "main">,
   ids: readonly number[],
-  {
-    currencyIds,
-    blueprintImages,
-  }: {
-    currencyIds: ReadonlySet<number>;
-    blueprintImages: ReadonlyMap<number, NeighborImageSlot>;
-  },
-  images: Pick<ReturnType<typeof imageCollector>, "configured" | "need">,
+  currencyIds: ReadonlySet<number>,
+  images: Pick<ReturnType<typeof imageCollector>, "configured">,
 ) {
   const { tables, main } = context;
   const iconPaths = (row: Row) => [
@@ -34,39 +27,13 @@ export function readReferences(
     const name = plainText(tables.text(main.get(id), 1));
     if (!name) throw new Error(`Unresolved referenced item ${id}`);
     const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === id);
-    const details = rows.map((row) => {
-      const key = tables.uint(row, 27);
-      const entry = key ? tables.textmap[key] : undefined;
-      const value = plainText(entry?.nameZh);
-      const sources: EvidenceSource[] = [uintSource(row, 27, key)];
-      if (entry) sources.push(fieldSource({ root: 1, rowOffset: entry.rowOffset }, [1]));
-      else if (key) sources.push({ kind: "tableScan", file: "prepared/ed.obb", table: 1 });
-      return {
-        value,
-        status: value ? "confirmed" : key ? "unresolved" : "absent",
-        sources,
-      } as const;
-    });
-    const description = details[0]?.value ?? null;
-    const status = details[0]?.status ?? "absent";
-    if (details.some((detail) => detail.value !== description || detail.status !== status))
-      throw new Error(`Conflicting referenced item details ${id}`);
-    proofs.push({
-      owner: "item",
+    const { description, proof } = readItemDescription(
+      tables,
       id,
-      field: "description",
-      status,
-      sources: details.length
-        ? details.flatMap((detail) => detail.sources)
-        : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }],
-      ruleId: "client.catalog.reference_details",
-      reasonCode:
-        status === "confirmed"
-          ? null
-          : status === "absent"
-            ? "item_detail_not_configured"
-            : "item_detail_text_unresolved",
-    });
+      rows,
+      "client.catalog.reference_details",
+    );
+    proofs.push(proof);
     for (const [field, sources] of [
       ["kind", localizedSources(tables, main.get(id), [0])],
       ["name", localizedSources(tables, main.get(id), [0, 1])],
@@ -87,29 +54,7 @@ export function readReferences(
         reasonCode: null,
       });
     let image = null;
-    const blueprint = blueprintImages.get(id);
-    if (blueprint) {
-      const [config] = blueprint.configuration;
-      if (!config) throw new Error(`Missing blueprint image configuration ${id}`);
-      image = {
-        use: images.need(
-          { kind: "item", id, field: "image" },
-          [{ object: blueprint.object, reference: config.reference }],
-          "illustration",
-          [
-            {
-              kind: "table",
-              file: "prepared/ed.obb",
-              table: config.table,
-              rowOffset: config.rowOffset,
-              fields: [0, config.field],
-            },
-          ],
-          "configured_resource_missing",
-          true,
-        ),
-      };
-    } else if (currencyIds.has(id)) {
+    if (currencyIds.has(id)) {
       const sources: EvidenceSource[] = rows.map((row) => ({
         kind: "table",
         file: "prepared/ed.obb",

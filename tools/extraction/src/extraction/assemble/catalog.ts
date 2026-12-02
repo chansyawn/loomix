@@ -15,7 +15,7 @@ export function assembleCatalog(
 ): Catalog {
   const items: Item[] = observed.items.map((item): Item => {
     const art =
-      item.kind === "reference" && !item.image
+      (item.kind === "reference" || item.kind === "appearanceUnlockCard") && !item.image
         ? null
         : image(item.image?.use ?? null, "catalog.items", item.id, "image");
     if (item.kind === "inspoCard") {
@@ -36,9 +36,12 @@ export function assembleCatalog(
         acquisitionHints: acquisitionHints("catalog.items", item.id),
       };
     }
-    if (item.kind === "reference" || item.kind === "cookingRecipeItem") {
+    if (item.kind === "reference") return { ...item, image: art };
+    if (item.kind === "appearanceUnlockCard" || item.kind === "cookingRecipeItem") {
       const { front, ...rest } = item;
-      if (!front && rest.kind === "reference") return { ...rest, image: art };
+      const hints = acquisitionHints("catalog.items", item.id);
+      if (rest.kind === "appearanceUnlockCard" && !front)
+        return { ...rest, image: art, front: null, acquisitionHints: hints };
       const background = image(
         front?.background.use ?? null,
         "catalog.items",
@@ -47,17 +50,11 @@ export function assembleCatalog(
       );
       if (background?.variant !== "card-background")
         throw new Error(`Missing ${item.kind} background ${item.id}`);
-      if (rest.kind === "reference")
-        return {
-          ...rest,
-          front: { background: { ...background, variant: background.variant } },
-          image: art,
-        };
       return {
         ...rest,
         front: { background: { ...background, variant: background.variant } },
         image: art,
-        acquisitionHints: acquisitionHints("catalog.items", item.id),
+        acquisitionHints: hints,
       };
     }
     return { ...item, image: art, acquisitionHints: acquisitionHints("catalog.items", item.id) };
@@ -99,11 +96,6 @@ export function assembleCatalog(
   const selectedItems = items
     .filter(
       (item) => item.kind !== "reference" || (references.has(item.id) && !formal.has(item.id)),
-    )
-    .map((item) =>
-      item.kind === "reference" && item.unlocksAppearanceId !== undefined
-        ? { ...item, acquisitionHints: acquisitionHints("catalog.items", item.id) }
-        : item,
     )
     .sort((a, b) => a.id - b.id);
   return {

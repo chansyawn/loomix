@@ -75,22 +75,31 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     originals,
     fieldEvidence.fields,
   );
+  const unlockCardIds = verifyAppearanceUnlockCards(
+    dataset.catalog,
+    tables,
+    fieldEvidence.fields,
+    imageBindings,
+    observations.imageObjects,
+    observations.diagnostics.appearanceUnlockDiagnostics,
+    index,
+  );
+  const blueprintIds = verifyHouseUpgrades(
+    tables,
+    observations.neighbors,
+    dataset.neighbors,
+    fieldEvidence.fields,
+    dataset.catalog,
+  );
   const hairstyleIds = verifyCatalogSources(
     dataset,
     observations,
     tables,
     source,
     fieldEvidence.fields,
+    [...unlockCardIds, ...blueprintIds],
   );
   verifyCatalogReferences(dataset.catalog, tables, fieldEvidence.fields);
-  verifyAppearanceUnlockCards(
-    dataset.catalog,
-    tables,
-    fieldEvidence.fields,
-    imageBindings,
-    observations.imageObjects,
-    observations.diagnostics.appearanceUnlockExclusions,
-  );
   verifyHairDyeing(
     dataset,
     tables,
@@ -137,7 +146,6 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   }
   verifyNeighborDetails(observations.neighbors, tables);
   verifyFriendship(dataset, tables, readMemoEntries(source), fieldEvidence.fields);
-  verifyHouseUpgrades(tables, observations.neighbors, dataset.neighbors, fieldEvidence.fields);
   verifyNeighborImages(
     observations.neighborImages,
     observations.neighbors,

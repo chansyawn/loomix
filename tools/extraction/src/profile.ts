@@ -16,6 +16,7 @@ export const profile = {
   shortMask: 0x5555,
   assetPrefix: "assets/moleres/rel/sres/",
   appearance: {
+    cardType: 6,
     spriteAtlas:
       "assets/moleres/rel/sres/uisprite/load/appearance/suits/20014_sashuitongskin01_appearance.png",
     tables: { cards: 116, goods: 672, pools: 271, rewards: 273, gifts: 156, giftItems: 157 },
@@ -203,6 +204,7 @@ export const profile = {
     source: "PetitPlanet_Data/StreamingAssets/AssetBundle/blocks/00/07320769.blk",
     pathId: "3403744666632405638",
   },
+  neighborHouseBlueprintType: 31,
   cookingRecipeItems: {
     type: 300,
     background: {

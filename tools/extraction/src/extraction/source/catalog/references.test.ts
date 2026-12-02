@@ -2,6 +2,7 @@ import { expect, onTestFinished, test } from "vite-plus/test";
 import { createFixture } from "../neighbors/fixtures/tables.ts";
 import { imageCollector } from "../images.ts";
 import { readReferences } from "./references.ts";
+import { readHouseBlueprints } from "./house-blueprints.ts";
 import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
 import { verifyCatalogReferences } from "../../../verify/catalog-references.ts";
 import { datasetFixture } from "../../../../../../packages/schema/tests/fixture.ts";
@@ -35,7 +36,7 @@ test("引用描述区分无配置、未解析的原键和已解析正文，逐�
     readReferences(
       { tables, main: tables.byId(327) },
       ids,
-      { currencyIds: new Set(), blueprintImages: new Map() },
+      new Set(),
       imageCollector([], new Map()),
     );
   const { items, proofs } = read([1, 2, 3, 4, 5]);
@@ -63,7 +64,7 @@ test("引用描述区分无配置、未解析的原键和已解析正文，逐�
   }));
   const verify = () => verifyCatalogReferences(catalog, tables, fields);
   verify();
-  expect(() => read([6])).toThrow(/Conflicting referenced item details/);
+  expect(() => read([6])).toThrow(/Conflicting item details/);
   const unresolved = fields[2]!;
   unresolved.status = "absent";
   expect(verify).toThrow(/field evidence status/);
@@ -79,10 +80,12 @@ test("引用描述区分无配置、未解析的原键和已解析正文，逐�
 test("房屋图纸按物品 ID 绑定已提取的大图，仅供引用的同名物品不取图", ({ onTestFinished }) => {
   const fixture = createFixture({
     327: [
-      [11, { text: "小屋图纸" }],
-      [12, { text: "小屋图纸" }],
+      [11, { text: "小屋图纸" }, 31],
+      [12, { text: "小屋图纸" }, 31],
     ],
     334: [],
+    324: [21, 22].map((stage) => [stage, ...Array<null>(26).fill(null), 30]),
+    390: [[30, 11, 1, 1]],
   });
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
@@ -95,20 +98,34 @@ test("房屋图纸按物品 ID 绑定已提取的大图，仅供引用的同名�
     ],
   };
   const images = imageCollector([], new Map());
-  const { items } = readReferences(
+  const { items } = readHouseBlueprints(
     { tables, main: tables.byId(327) },
-    [11, 12],
-    { currencyIds: new Set(), blueprintImages: new Map([[11, large]]) },
+    [
+      {
+        neighborId: 1,
+        name: "友邻",
+        socialAvatar: large,
+        interior: null,
+        diary: [],
+        blueprints: [21, 22].map((stageId) => ({ stageId, itemId: 11, small: large, large })),
+      },
+    ],
     images,
+    () => [],
   );
-  expect(items.map(({ image }) => image)).toEqual([{ use: "item:11:image" }, null]);
+  expect(items.map(({ id, image }) => ({ id, image }))).toEqual([
+    { id: 11, image: { use: "item:11:image" } },
+  ]);
   expect(images.needs).toMatchObject([
     {
       id: "item:11:image",
       required: true,
       variant: "illustration",
       candidates: [{ object: large.object, reference: large.configuration[0]!.reference, rank: 0 }],
-      sources: [{ table: 334, fields: [0, 5], rowOffset: 20 }],
+      sources: [
+        { table: 334, fields: [0, 5], rowOffset: 20 },
+        { table: 334, fields: [0, 5], rowOffset: 20 },
+      ],
     },
   ]);
 });
@@ -153,7 +170,7 @@ test.each([
     const { items } = readReferences(
       { tables, main: tables.byId(327) },
       [1, 2],
-      { currencyIds: new Set([2]), blueprintImages: new Map() },
+      new Set([2]),
       images,
     );
     expect(items.map((item) => item.image)).toEqual([null, { use: "item:2:image" }]);

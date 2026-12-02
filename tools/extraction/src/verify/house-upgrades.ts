@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import type { Neighbors } from "@loomix/schema/neighbors";
+import type { Catalog } from "@loomix/schema/catalog";
 import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { neighborAllowlist } from "../extraction/source/neighbors/allowlist.ts";
 import type { NeighborDatabase } from "../extraction/source/neighbors/schema.ts";
 import type { TableRow } from "../extraction/types.ts";
 import { profile } from "../profile.ts";
+import { plainText } from "../extraction/source/catalog/model.ts";
+import { verifyFieldSources } from "./evidence.ts";
 
 function tableSource(row: TableRow, fields: number[]) {
   return {
@@ -22,6 +25,7 @@ export function verifyHouseUpgrades(
   records: NeighborDatabase,
   published: Neighbors,
   evidence: readonly FieldEvidence[],
+  catalog?: Catalog,
 ) {
   const proofs = new Map(
     evidence
@@ -33,7 +37,8 @@ export function verifyHouseUpgrades(
       .map((proof) => [`${proof.entity.id}:${proof.fieldPath}`, proof]),
   );
   const blueprintField = profile.fields.neighborHouseBlueprint;
-  const itemIds = new Set(tables.rows(profile.roots.items).map((row) => tables.id(row)));
+  const main = tables.byId(profile.roots.items);
+  const blueprintSources = new Map<number, ReturnType<typeof tableSource>[]>();
   const expected = neighborAllowlist.map(({ id }) => {
     const houses = tables
       .rows(profile.roots.neighborHouses)
@@ -73,10 +78,7 @@ export function verifyHouseUpgrades(
             .map((row, position) => {
               const itemId = tables.uint(row, 1, 0);
               const quantity = tables.uint(row, 3, 0);
-              assert.ok(
-                itemIds.has(itemId) && quantity > 0,
-                `Invalid house item ${group}:${itemId}`,
-              );
+              assert.ok(main.has(itemId) && quantity > 0, `Invalid house item ${group}:${itemId}`);
               assert.equal(
                 quantity,
                 tables.uint(row, 2),
@@ -86,6 +88,11 @@ export function verifyHouseUpgrades(
                 tableSource(stage, [field]),
                 tableSource(row, [0, 1, 2, 3]),
               ]);
+              if (field === blueprintField) {
+                const sources = blueprintSources.get(itemId) ?? [];
+                sources.push(tableSource(stage, [0, field]), tableSource(row, [0, 1, 2, 3]));
+                blueprintSources.set(itemId, sources);
+              }
               return { itemId, quantity };
             });
         const materials = amounts(materialGroup, 11);
@@ -108,6 +115,21 @@ export function verifyHouseUpgrades(
     assert.deepEqual(actual, expected, "Independent neighbor house upgrades");
   }
   assert.equal(proofs.size, 0, "Unexpected house upgrade evidence");
+  if (catalog) {
+    const items = catalog.items.filter((item) => item.kind === "neighborHouseBlueprint");
+    assert.deepEqual(new Set(items.map((item) => item.id)), new Set(blueprintSources.keys()));
+    for (const item of items) {
+      const row = main.get(item.id);
+      assert.ok(row);
+      assert.equal(tables.uint(row, 2), profile.neighborHouseBlueprintType);
+      assert.equal(item.name, plainText(tables.text(row, 1)));
+      assert.equal(item.image?.variant, "illustration");
+      verifyFieldSources(evidence, "catalog.items", item.id, "kind", [
+        tableSource(row, [0, 2]),
+        ...blueprintSources.get(item.id)!,
+      ]);
+    }
+  }
   if (
     records.source.gameVersion === profile.gameVersion &&
     records.source.dataRevision === profile.dataRevision
@@ -128,4 +150,5 @@ export function verifyHouseUpgrades(
     );
     assert.ok(upgrades.every((upgrade) => upgrade.blueprint.quantity === 1));
   }
+  return [...blueprintSources.keys()];
 }

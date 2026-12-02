@@ -36,6 +36,7 @@ export function verifyCatalogSources(
   tables: Tables,
   source: string,
   fieldEvidence: readonly FieldEvidence[] = [],
+  relatedItemIds: readonly number[] = [],
 ): ReadonlySet<number> {
   const manifest = readJson<BinDataAsset[]>(path.join(source, "bindata-manifest.json"));
   const asset = (name: string) => {
@@ -282,6 +283,7 @@ export function verifyCatalogSources(
     ...cardIds,
     ...verifyCookingItems(dataset.catalog, tables, observations.diagnostics.cookingItemExclusions),
     ...outfits.map((row) => tables.id(row)),
+    ...relatedItemIds,
   ]);
   const expectedStages = new Set(
     observations.diagnostics.collection.growths.flatMap((growth) =>

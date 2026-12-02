@@ -35,26 +35,21 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   };
   catalog.items.forEach((item, index) => {
     const path = ["items", index];
-    if (item.kind === "reference") {
-      if ((item.acquisitionHints !== undefined) !== (item.unlocksAppearanceId !== undefined))
-        issue(
-          [...path, "acquisitionHints"],
-          "Only appearance unlock cards require acquisition hints",
-        );
-      if (Boolean(item.front) !== (item.unlocksAppearanceId !== undefined))
-        issue([...path, "front"], `Incomplete appearance unlock card ${item.id}`);
-      if (item.unlocksAppearanceId !== undefined) {
-        const appearance = items.get(item.unlocksAppearanceId);
-        if (appearance?.kind !== "appearance" || !appearance.image)
-          issue(
-            [...path, "unlocksAppearanceId"],
-            `Expected appearance with icon for card ${item.id}`,
-          );
-      }
-      return;
-    }
+    if (item.kind === "reference") return;
     unique(item.tagIds, (id) => id, [...path, "tagIds"]);
     switch (item.kind) {
+      case "appearanceUnlockCard": {
+        const appearance = items.get(item.unlocksAppearanceId);
+        if (appearance?.kind !== "appearance")
+          issue([...path, "unlocksAppearanceId"], `Expected appearance for card ${item.id}`);
+        else if (item.front && !appearance.image)
+          issue([...path, "front"], `Missing appearance icon for card ${item.id}`);
+        break;
+      }
+      case "neighborHouseBlueprint":
+        if (item.image?.variant !== "illustration")
+          issue([...path, "image"], `Missing blueprint illustration ${item.id}`);
+        break;
       case "cookingRecipeItem": {
         const product = items.get(item.productId);
         if (product?.kind !== "dish" || !product.cooking)

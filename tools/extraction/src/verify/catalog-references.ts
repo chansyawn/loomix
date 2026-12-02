@@ -13,7 +13,10 @@ export function verifyCatalogReferences(
   evidence: readonly FieldEvidence[],
 ) {
   const fields = evidence.filter(
-    (proof) => proof.fieldPath === "description" || proof.fieldPath === "playerItemId",
+    (proof) =>
+      proof.fieldPath === "description" ||
+      proof.fieldPath === "playerItemId" ||
+      proof.fieldPath === "quality",
   );
   const outfits = tables.byId(profile.roots.neighborOutfits);
   const main = tables.byId(profile.roots.items);
@@ -45,7 +48,11 @@ export function verifyCatalogReferences(
         id === null ? "not_configured" : target ? null : "player_item_id_unresolved",
       );
     }
-    if (item.kind === "reference") {
+    if (
+      item.kind === "reference" ||
+      item.kind === "appearanceUnlockCard" ||
+      item.kind === "neighborHouseBlueprint"
+    ) {
       const rows = displays.filter((row) => tables.id(row) === item.id);
       const sources: EvidenceSource[] = [];
       const configured = new Set<boolean>();
@@ -56,7 +63,7 @@ export function verifyCatalogReferences(
         assert.equal(
           item.description,
           plainText(entry?.nameZh),
-          `Reference description ${item.id}`,
+          `Related item description ${item.id}`,
         );
         const source = fieldSource(row, [27]);
         if (key !== null) source.rawUint = key;
@@ -84,6 +91,20 @@ export function verifyCatalogReferences(
             ? "item_detail_not_configured"
             : null,
       );
+      if (item.kind !== "reference") {
+        for (const row of rows)
+          assert.equal(item.quality, tables.uint(row, 15, 0), `Related item quality ${item.id}`);
+        if (!rows.length) assert.equal(item.quality, null);
+        verifyFieldSources(
+          fields,
+          "catalog.items",
+          item.id,
+          "quality",
+          rows.length ? rows.map((row) => fieldSource(row, [0, 15])) : [scan(profile.roots.ui)],
+          rows.length ? "confirmed" : "absent",
+          rows.length ? null : "configuration_missing",
+        );
+      }
     }
   }
 }

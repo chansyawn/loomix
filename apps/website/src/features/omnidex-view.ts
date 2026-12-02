@@ -86,7 +86,7 @@ export type ClothingItem = CategorizedRecord & {
 export interface AppearanceUnlockCard {
   id: number;
   name: string;
-  background: string;
+  background: string | null;
   shops: ShopPurchaseQuotes[];
   acquisitionHints: string[] | null;
 }
@@ -236,16 +236,17 @@ export function toOmnidexView(
   };
   const unlockCards = new Map<number, AppearanceUnlockCard[]>();
   for (const item of catalog.items) {
-    if (item.kind === "reference" && item.unlocksAppearanceId !== undefined && item.front) {
-      const background = image(item.front.background);
-      if (!background) throw new Error(`Missing appearance unlock card background ${item.id}`);
+    if (item.kind === "appearanceUnlockCard") {
+      const background = item.front ? image(item.front.background) : null;
+      if (item.front && !background)
+        throw new Error(`Missing appearance unlock card background ${item.id}`);
       const group = unlockCards.get(item.unlocksAppearanceId) ?? [];
       group.push({
         id: item.id,
         name: item.name,
         background,
         shops: purchaseQuotes.get(item.id) ?? [],
-        acquisitionHints: item.acquisitionHints ?? null,
+        acquisitionHints: item.acquisitionHints,
       });
       unlockCards.set(item.unlocksAppearanceId, group);
     }

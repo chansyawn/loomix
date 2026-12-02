@@ -49,7 +49,7 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
       recipeNames.set(item.productId, names);
     }
     const targetId =
-      item.kind === "reference"
+      item.kind === "appearanceUnlockCard"
         ? item.unlocksAppearanceId
         : item.kind === "inspoCard"
           ? item.recipe.productId

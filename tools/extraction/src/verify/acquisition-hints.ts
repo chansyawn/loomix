@@ -96,16 +96,17 @@ export function verifyPublishedAcquisitionHints(
     for (const entry of entries) {
       const eligible =
         "kind" in entry
-          ? entry.kind !== "reference" || entry.unlocksAppearanceId !== undefined
+          ? entry.kind !== "reference"
           : entry.memberKind === "furniture" || entry.memberKind === "clothing";
       const key = `${collection}:${entry.id}`;
+      const hints = "acquisitionHints" in entry ? entry.acquisitionHints : undefined;
       if (!eligible) {
-        assert.equal(entry.acquisitionHints, undefined, key);
+        assert.equal(hints, undefined, key);
         assert.equal(proofs.has(key), false, key);
         continue;
       }
       const displaysForEntry = displays.get(entry.id) ?? [];
-      if (!displaysForEntry.length) assert.equal(entry.acquisitionHints, null, key);
+      if (!displaysForEntry.length) assert.equal(hints, null, key);
       for (const row of displaysForEntry) {
         const labels = (tables.vector(row, 2) ?? []).flatMap((sourceId) => {
           if (sourceId === 0) return [];
@@ -114,7 +115,7 @@ export function verifyPublishedAcquisitionHints(
           const text = tables.text(definition, 1);
           return text?.trim() ? [text] : [];
         });
-        assert.deepEqual(entry.acquisitionHints, labels.length ? [...new Set(labels)] : null, key);
+        assert.deepEqual(hints, labels.length ? [...new Set(labels)] : null, key);
       }
       const { proof } = expectedEvidence({ collection, id: entry.id });
       const found = proofs.get(key);

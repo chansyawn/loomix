@@ -164,7 +164,9 @@ test("物品与套组各自保留原序获取文案和来源，并拒绝冲突�
   const build = () =>
     assemble(observations, [original], emptyFlowerHybridization(observations.source));
   const result = build();
-  expect(result.dataset.catalog.items[0]?.acquisitionHints).toEqual(["完成相关备忘事项", "采集"]);
+  expect(result.dataset.catalog.items[0]).toMatchObject({
+    acquisitionHints: ["完成相关备忘事项", "采集"],
+  });
   expect(result.dataset.catalog.collections[0]?.acquisitionHints).toEqual(["格连商店购买"]);
   expect(result.fieldEvidence.fields).toContainEqual(
     expect.objectContaining({
@@ -184,7 +186,7 @@ test("物品与套组各自保留原序获取文案和来源，并拒绝冲突�
   expect(build).toThrow("Unknown acquisition hint 999 for 1 at 11");
   records.displayRows = [display(1, 10, [0]), display(2, 12, [108])];
   const missing = build();
-  expect(missing.dataset.catalog.items[0]?.acquisitionHints).toBeNull();
+  expect(missing.dataset.catalog.items[0]).toMatchObject({ acquisitionHints: null });
   expect(missing.dataset.catalog.collections[0]?.acquisitionHints).toBeNull();
   expect(missing.fieldEvidence.fields).toEqual(
     expect.arrayContaining([

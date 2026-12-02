@@ -24,10 +24,12 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
     acquisitionHints: null,
   };
   const card = {
-    kind: "reference" as const,
+    kind: "appearanceUnlockCard" as const,
     name: "外观卡",
     description: null,
     image: null,
+    quality: null,
+    tagIds: [],
     front,
     unlocksAppearanceId: 20,
     acquisitionHints: ["络米电视购"],
@@ -35,7 +37,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
   catalog.items.push(
     { ...appearance, id: 20 },
     { ...appearance, id: 21 },
-    ...[1, 2, 3].map((id) => ({ ...card, id })),
+    ...[1, 2, 3].map((id) => ({ ...card, id, front: id === 2 ? null : front })),
     { kind: "reference", id: 8, name: "足迹", description: null, image: null },
   );
   catalog.shops.push({ id: "luomiTv", name: "络米电视购", paymentNote: "支付说明" });
@@ -66,7 +68,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
       image: "发型图标",
       unlockCards: [
         { id: 1, background: "底纹", shops, acquisitionHints: ["络米电视购"] },
-        { id: 2, background: "底纹", shops: [] },
+        { id: 2, background: null, shops: [] },
         { id: 3, background: "底纹", shops },
       ],
     },

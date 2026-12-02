@@ -60,6 +60,12 @@ export const ItemSchema = z.discriminatedUnion("kind", [
   }),
   categorized.extend({ kind: z.literal("clothing") }),
   categorized.extend({ kind: z.literal("appearance") }),
+  item.extend({
+    kind: z.literal("appearanceUnlockCard"),
+    unlocksAppearanceId: IdSchema,
+    front: cardFront.nullable(),
+  }),
+  item.extend({ kind: z.literal("neighborHouseBlueprint") }),
   categorized.extend({
     kind: z.literal("neighborOutfit"),
     neighborId: IdSchema.nullable(),
@@ -105,9 +111,6 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     name: z.string().min(1),
     description: NullableTextSchema,
     image: ImageRefSchema.nullable(),
-    unlocksAppearanceId: IdSchema.optional(),
-    front: cardFront.optional(),
-    acquisitionHints: acquisitionHints.optional(),
   }),
 ]);
 
@@ -145,7 +148,13 @@ export type CollectionMemberKind = z.infer<typeof CollectionMemberKindSchema>;
 export const isListedItem = (item: Item): item is ListedItem => item.kind !== "reference";
 
 export function hasCatalogItemDetail(item: Item) {
-  return isListedItem(item) && item.kind !== "inspoCard" && item.kind !== "cookingRecipeItem";
+  return (
+    isListedItem(item) &&
+    item.kind !== "inspoCard" &&
+    item.kind !== "cookingRecipeItem" &&
+    item.kind !== "appearanceUnlockCard" &&
+    item.kind !== "neighborHouseBlueprint"
+  );
 }
 
 export function flowerSeriesRecipes(

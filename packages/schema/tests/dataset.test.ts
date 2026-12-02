@@ -43,7 +43,9 @@ test("获取提示要求范围内字段，保留文本原序并拒绝空列表�
   const entry = { ...material(1), acquisitionHints: ["完成相关备忘事项", "采集"] };
   dataset.catalog.items = [entry];
   dataset.catalog.collections = [collection(2, "furniture", null)];
-  expect(parseDataset(dataset).catalog.items[0]?.acquisitionHints).toEqual(entry.acquisitionHints);
+  expect(parseDataset(dataset).catalog.items[0]).toMatchObject({
+    acquisitionHints: entry.acquisitionHints,
+  });
   for (const acquisitionHints of [[], [" "], ["采集", "采集"], undefined])
     expect(
       CatalogSchema.safeParse({
@@ -162,11 +164,23 @@ test("房屋建材和订单图纸须引用目录物品，且同阶段的建材�
     stages: [{ id: 1012, level: 2, name: "特色小屋", description: null, image: null, upgrade }],
   };
   dataset.neighbors.neighbors.push(owner);
-  expect(messages(dataset)).toEqual(["Unknown material 10", "Unknown blueprint 20"]);
+  expect(messages(dataset)).toEqual([
+    "Unknown material 10",
+    "Expected neighbor house blueprint 20",
+  ]);
   dataset.catalog.items.push(material(10), reference(20));
+  expect(messages(dataset)).toEqual(["Expected neighbor house blueprint 20"]);
+  const blueprint: ItemOf<"neighborHouseBlueprint"> = {
+    ...material(20),
+    kind: "neighborHouseBlueprint",
+    image: { assetId: "plan", variant: "illustration" },
+  };
+  dataset.catalog.items[1] = blueprint;
   expect(parseDataset(dataset)).toEqual(dataset);
   upgrade.materials.push({ itemId: 10, quantity: 5 });
   expect(messages(dataset)).toContain("Duplicate identity 10");
+  owner.house.stages[0]!.upgrade = null;
+  expect(messages(dataset)).toEqual(["Blueprint 20 has no house upgrade"]);
 });
 
 test("故事奖励需要有效物品，升级等级和共通解锁等级各自唯一", () => {

@@ -1,97 +1,165 @@
-import type { ItemOf } from "@loomix/schema/catalog";
 import { profile } from "../../../profile.ts";
+import { groupBy } from "../../../workflow/group-by.ts";
 import { fieldSource, uintSource } from "../../evidence/table.ts";
-import type { WithImageUses, SourceProof } from "../../model.ts";
+import type { ObservedItemOf, SourceProof } from "../../model.ts";
 import type { IndexedAsset, Row } from "../../types.ts";
 import type { imageCollector } from "../images.ts";
 import type { ContentContext } from "./context.ts";
 import { isPlaceholderIcon } from "./card-display.ts";
+import { plainText } from "./model.ts";
+import { readRelatedItemDetails } from "./related-item-details.ts";
+
+type Diagnostic = {
+  id: number;
+  targetId: number | null;
+  rowOffset: number;
+  reason:
+    | "missing_target"
+    | "outside_appearances"
+    | "unresolved_card_name"
+    | "foreground_placeholder"
+    | "foreground_mismatch"
+    | "background_unresolved";
+};
 
 export function readAppearanceUnlockCards(
   { tables, main }: Pick<ContentContext, "tables" | "main">,
-  references: readonly WithImageUses<ItemOf<"reference">>[],
-  appearances: ReadonlySet<number>,
+  appearances: readonly ObservedItemOf<"appearance">[],
   assets: readonly IndexedAsset[],
   images: Pick<ReturnType<typeof imageCollector>, "need">,
+  tagIds: (id: number) => number[],
 ) {
-  const { tables: roots, fields, spriteAtlas } = profile.appearance;
-  const configs = tables.byId(roots.cards, undefined, new Set(references.map(({ id }) => id)));
-  const displayIds = new Set<number>();
-  for (const [id, row] of configs) {
-    const target = tables.uint(row, fields.cardItem);
-    if (id !== null && target && appearances.has(target)) {
-      displayIds.add(id);
-      displayIds.add(target);
-    }
-  }
+  const { tables: roots, fields, spriteAtlas, cardType } = profile.appearance;
+  const configs = tables.byId(roots.cards);
+  const targets = new Map(appearances.map((appearance) => [appearance.id, appearance]));
   const icons = (row: Row) => [4, 5].map((field) => tables.string(row, field));
-  const displays = tables.byId(profile.roots.ui, icons, displayIds);
+  const displays = groupBy(tables.rows(profile.roots.ui), (row) => tables.id(row));
   const sprites = assets.filter(
     (asset) => asset.Type === "Sprite" && asset.Container === spriteAtlas,
   );
-  const exclusions: { id: number; targetId: number; rowOffset: number }[] = [];
+  const diagnostics: Diagnostic[] = [];
   const proofs: SourceProof[] = [];
-  const items = references.map((card) => {
-    const row = configs.get(card.id);
+  const items: ObservedItemOf<"appearanceUnlockCard">[] = [];
+  const ruleId = "client.catalog.appearance_unlock_card";
+  for (const row of configs.values()) {
+    const id = tables.id(row);
+    const item = main.get(id);
+    if (!item || tables.uint(item, profile.fields.items.type) !== cardType) continue;
     const targetId = tables.uint(row, fields.cardItem);
-    if (!row || !targetId) return card;
-    if (!main.has(targetId))
-      throw new Error(
-        `Dangling appearance unlock card ${card.id}: ${roots.cards}.${fields.cardItem} = ${targetId}`,
-      );
-    if (!appearances.has(targetId)) {
-      exclusions.push({ id: card.id, targetId, rowOffset: row.rowOffset });
-      return card;
+    const note = (reason: Diagnostic["reason"]) =>
+      diagnostics.push({ id, targetId, rowOffset: row.rowOffset, reason });
+    if (!targetId || !main.has(targetId)) {
+      note("missing_target");
+      continue;
     }
-    const targetIcons = icons(displays.get(targetId));
-    const cardIcons = icons(displays.get(card.id));
-    if (
-      !cardIcons.some((icon) => icon && !isPlaceholderIcon(icon)) ||
-      cardIcons.some((icon, index) => icon !== targetIcons[index])
-    )
-      throw new Error(
-        `Appearance unlock card ${card.id}: inconsistent ${profile.roots.ui}.4/5 for ${targetId}`,
-      );
+    if (!targets.has(targetId)) {
+      note("outside_appearances");
+      continue;
+    }
+    if (id === targetId) throw new Error(`Appearance unlock card targets itself ${id}`);
+    if (!plainText(tables.text(item, profile.fields.items.name))) {
+      note("unresolved_card_name");
+      continue;
+    }
+    const cardRows = displays.get(id) ?? [];
+    const targetRows = displays.get(targetId) ?? [];
+    const cardIcons = icons(cardRows[0]);
+    const targetIcons = icons(targetRows[0]);
     const name = tables.string(row, fields.cardBackground);
     const matches = sprites.filter((sprite) => sprite.Name === name);
     const overlays = matches.filter((sprite) => sprite.Source.includes("/Persistent/"));
     const active = overlays.length ? overlays : matches;
     const sprite = active[0];
-    if (
+    let front: ObservedItemOf<"appearanceUnlockCard">["front"] = null;
+    let faceIssue: Diagnostic["reason"] | null = null;
+    if (!cardIcons.some((icon) => icon && !isPlaceholderIcon(icon)))
+      faceIssue = "foreground_placeholder";
+    else if (
+      !targets.get(targetId)?.image ||
+      !cardRows
+        .concat(targetRows)
+        .every((display) => icons(display).every((icon, index) => icon === targetIcons[index]))
+    )
+      faceIssue = "foreground_mismatch";
+    else if (
       !name ||
       !sprite ||
       new Set(active.map((entry) => `${entry.Source}:${entry.PathID}`)).size !== 1
     )
-      throw new Error(
-        `Appearance unlock card ${card.id}: missing or ambiguous ${roots.cards}.${fields.cardBackground} sprite ${name}`,
+      faceIssue = "background_unresolved";
+    else {
+      const use = images.need(
+        { kind: "item", id, field: "front.background" },
+        [
+          {
+            reference: name,
+            assetType: "Sprite",
+            source: sprite.Source,
+            pathId: sprite.PathID,
+            container: spriteAtlas,
+            resourceName: name,
+          },
+        ],
+        "card-background",
+        [fieldSource(row, [0, fields.cardBackground])],
+        "configured_resource_missing",
+        true,
       );
-    const use = images.need(
-      { kind: "item", id: card.id, field: "front.background" },
-      [
-        {
-          reference: name,
-          assetType: "Sprite",
-          source: sprite.Source,
-          pathId: sprite.PathID,
-          container: spriteAtlas,
-          resourceName: name,
-        },
-      ],
-      "card-background",
-      [fieldSource(row, [0, fields.cardBackground])],
-      "configured_resource_missing",
-      true,
+      front = { background: { use } };
+    }
+    const relation = [uintSource(row, 0, id), uintSource(row, fields.cardItem, targetId)];
+    if (faceIssue) {
+      note(faceIssue);
+      proofs.push({
+        owner: "item",
+        id,
+        field: "front",
+        status: "unresolved",
+        sources: [
+          fieldSource(row, [0, fields.cardItem, fields.cardBackground]),
+          ...[...cardRows, ...targetRows].map((display) => fieldSource(display, [0, 4, 5])),
+        ],
+        ruleId,
+        reasonCode: faceIssue,
+      });
+    }
+    proofs.push(
+      {
+        owner: "item",
+        id,
+        field: "image",
+        status: "absent",
+        sources: relation,
+        ruleId,
+        reasonCode: "appearance_card_uses_target_icon",
+      },
+      {
+        owner: "item",
+        id,
+        field: "unlocksAppearanceId",
+        status: "confirmed",
+        sources: relation,
+        ruleId,
+        reasonCode: null,
+      },
+      {
+        owner: "item",
+        id,
+        field: "kind",
+        status: "confirmed",
+        sources: [fieldSource(item, [0, profile.fields.items.type]), ...relation],
+        ruleId,
+        reasonCode: null,
+      },
     );
-    proofs.push({
-      owner: "item",
-      id: card.id,
-      field: "unlocksAppearanceId",
-      status: "confirmed",
-      sources: [uintSource(row, 0, card.id), uintSource(row, fields.cardItem, targetId)],
-      ruleId: "client.catalog.appearance_unlock_card",
-      reasonCode: null,
+    items.push({
+      ...readRelatedItemDetails(tables, id, item, cardRows, proofs, ruleId),
+      kind: "appearanceUnlockCard",
+      unlocksAppearanceId: targetId,
+      image: null,
+      front,
+      tagIds: tagIds(id),
     });
-    return { ...card, unlocksAppearanceId: targetId, front: { background: { use } } };
-  });
-  return { items, exclusions, proofs };
+  }
+  return { items, diagnostics, proofs };
 }

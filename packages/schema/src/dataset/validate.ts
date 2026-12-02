@@ -17,6 +17,7 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
   const tags = new Set(dataset.gameplayTags.tags.map((tag) => tag.id));
   const items = new Map(catalog.items.map((item) => [item.id, item]));
   const neighborIds = new Set(neighbors.neighbors.map((neighbor) => neighbor.id));
+  const upgradeBlueprintIds = new Set<number>();
   issues.push(...validateStarsea(dataset.starsea, items, neighborIds));
   issues.push(...validateVignettes(dataset.vignettes, items, tags, neighborIds));
   issues.push(...validateHairDyeing(dataset.hairDyeing, items));
@@ -68,10 +69,12 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
           if (!items.has(itemId))
             issue([...upgradePath, "materials", index, "itemId"], `Unknown material ${itemId}`);
         });
-        if (!items.has(upgrade.blueprint.itemId))
+        const { itemId } = upgrade.blueprint;
+        upgradeBlueprintIds.add(itemId);
+        if (items.get(itemId)?.kind !== "neighborHouseBlueprint")
           issue(
             [...upgradePath, "blueprint", "itemId"],
-            `Unknown blueprint ${upgrade.blueprint.itemId}`,
+            `Expected neighbor house blueprint ${itemId}`,
           );
       });
     }
@@ -84,6 +87,10 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
         if (!items.has(id)) issue([...giftPath, "itemIds"], `Unknown item ${id}`);
       checkTags(gift.tagIds, [...giftPath, "tagIds"]);
     }
+  });
+  catalog.items.forEach((item, index) => {
+    if (item.kind === "neighborHouseBlueprint" && !upgradeBlueprintIds.has(item.id))
+      issue(["catalog", "items", index, "id"], `Blueprint ${item.id} has no house upgrade`);
   });
   return issues;
 }
