@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { listLayoutSchema } from "../list-page/layout";
+import { categoryNames } from "../omnidex/category";
 export { sortOptions } from "../furniture/search";
 export const filterKeys = ["tags", "categories", "qualities"] as const;
 export type FilterKey = (typeof filterKeys)[number];
@@ -15,7 +16,9 @@ const querySchema = z.object({
     .enum(["original", "name-asc", "name-desc", "quality-asc", "quality-desc"])
     .catch("original")
     .default("original"),
-  categories: list,
+  categories: list.transform((values) =>
+    values.filter((value) => Object.hasOwn(categoryNames, value)),
+  ),
   qualities: list,
   tags: z
     .array(z.string())

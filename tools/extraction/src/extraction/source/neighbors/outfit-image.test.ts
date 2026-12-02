@@ -30,7 +30,7 @@ test("仅配置云朵图时保留原始引用与缺图原因，且不导出占�
   expect(images.needs[0]).toMatchObject({ references, candidates: [], required: false });
   expect(images.objects).toEqual([]);
   expect(bound.bindings).toEqual([
-    { use, object: null, reason: "neighbor_clothing_placeholder_icon" },
+    { use, object: null, reason: "neighbor_outfit_placeholder_icon" },
   ]);
   expect(bound.image(use)).toBeNull();
 });

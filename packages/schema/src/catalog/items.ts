@@ -58,7 +58,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     productId: IdSchema,
     front: cardFront,
   }),
-  categorized.extend({ kind: z.literal("clothing") }),
+  categorized.extend({ kind: z.literal("dressUp") }),
   categorized.extend({ kind: z.literal("appearance") }),
   item.extend({
     kind: z.literal("appearanceUnlockCard"),
@@ -117,7 +117,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
 
 export const CollectionMemberKindSchema = z.enum([
   "furniture",
-  "clothing",
+  "dressUp",
   "creature",
   "plant",
   "dish",

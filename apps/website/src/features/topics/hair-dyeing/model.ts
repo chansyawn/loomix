@@ -1,7 +1,7 @@
 import type { createImageResolver } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import { createFlowerDyeingIndex, type HairDyeing } from "@loomix/schema/hair-dyeing";
-import { hexColor } from "@/features/clothing/hair-dyeing";
+import { hexColor } from "@/features/dress-up/hair-dyeing";
 import { hasCatalogItemDetail } from "@/features/omnidex-view";
 
 export interface DyeGroup {

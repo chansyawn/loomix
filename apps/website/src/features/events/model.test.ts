@@ -16,9 +16,9 @@ const interval = {
   endsAt: "2026-12-11T10:00:00+08:00",
 } satisfies SiteEvent;
 
-test("公测开启保留原时刻", () => {
+test("公测于北京时间 9 点开启", () => {
   const event = siteEvents.find((item) => item.id === "open-beta")!;
-  expect(event).toMatchObject({ kind: "point", at: "2026-12-04T10:00:00+08:00" });
+  expect(event).toMatchObject({ kind: "point", at: "2026-12-04T09:00:00+08:00" });
 });
 
 test("拒绝矛盾字段、重复身份、非法时刻与倒置时段", () => {

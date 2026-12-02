@@ -1,10 +1,10 @@
 import { isNotFound } from "@tanstack/react-router";
 import { describe, expect, it, vi, afterEach } from "vite-plus/test";
 import { catalogFixture, fixtureRequest } from "../omnidex-fixture.ts";
-import type { ClothingItem, ClothingOutfit } from "../omnidex-view.ts";
-import { clothingDetail, loadClothingDetail, parseClothingId } from "./detail";
+import type { DressUpItem, DressUpOutfit } from "../omnidex-view.ts";
+import { dressUpDetail, loadDressUpDetail, parseDressUpId } from "./detail";
 
-const first: ClothingItem = {
+const first: DressUpItem = {
   id: 1,
   name: "木椅",
   image: null,
@@ -15,8 +15,14 @@ const first: ClothingItem = {
   colors: null,
   materials: null,
 };
-const second: ClothingItem = { ...first, id: 2, name: "木桌" };
-const set: ClothingOutfit = {
+const second = {
+  ...first,
+  id: 2,
+  name: "木制水壶",
+  category: "工具",
+  acquisitionHints: ["活动奖励"],
+};
+const set: DressUpOutfit = {
   id: 3,
   name: "木制套装",
   image: null,
@@ -37,19 +43,20 @@ const data = {
       unlockCards: [],
     },
   ],
-  items: [first, second],
+  items: [first],
   outfits: [set, { ...set, id: 4, componentIds: [1] }],
   neighborOutfit: [],
+  toolSkins: [second],
 };
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("clothing details", () => {
+describe("dressUp details", () => {
   it("accepts positive safe integer IDs and rejects malformed addresses", () => {
-    expect(parseClothingId("1")).toBe(1);
+    expect(parseDressUpId("1")).toBe(1);
     for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"]) {
       try {
-        parseClothingId(value);
+        parseDressUpId(value);
         throw new Error("Expected not found");
       } catch (error) {
         expect(isNotFound(error)).toBe(true);
@@ -57,22 +64,22 @@ describe("clothing details", () => {
     }
   });
   it("单品保留自身字段", () => {
-    expect(clothingDetail(data, "items", 1)).toMatchObject({
+    expect(dressUpDetail(data, "items", 1)).toMatchObject({
       kind: "item",
       record: first,
     });
   });
   it("preserves member order and distinguishes unavailable from empty members", () => {
-    expect(clothingDetail(data, "outfits", 3)).toMatchObject({ items: [second, first] });
+    expect(dressUpDetail(data, "outfits", 3)).toMatchObject({ items: [second, first] });
     expect(
-      clothingDetail({ ...data, outfits: [{ ...set, componentIds: null }] }, "outfits", 3),
+      dressUpDetail({ ...data, outfits: [{ ...set, componentIds: null }] }, "outfits", 3),
     ).toMatchObject({ items: null });
     expect(
-      clothingDetail({ ...data, outfits: [{ ...set, componentIds: [] }] }, "outfits", 3),
+      dressUpDetail({ ...data, outfits: [{ ...set, componentIds: [] }] }, "outfits", 3),
     ).toMatchObject({ items: [] });
   });
-  it("shows appearances independently from clothing items", () => {
-    expect(clothingDetail(data, "appearances", 5)).toEqual({
+  it("shows appearances independently from dressUp items", () => {
+    expect(dressUpDetail(data, "appearances", 5)).toEqual({
       kind: "appearance",
       record: data.appearances[0],
     });
@@ -86,7 +93,7 @@ describe("clothing details", () => {
       ["outfits", 5],
     ] as const) {
       try {
-        clothingDetail(data, view, id);
+        dressUpDetail(data, view, id);
         throw new Error("Expected not found");
       } catch (error) {
         expect(isNotFound(error)).toBe(true);
@@ -94,11 +101,13 @@ describe("clothing details", () => {
     }
   });
   it("loads real schema data and keeps network or validation failures retryable", async () => {
-    vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ clothing: data }))));
-    expect(await loadClothingDetail("items", "1")).toMatchObject({ record: first });
+    vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ dressUp: data }))));
+    expect(await loadDressUpDetail("items", "1")).toMatchObject({ record: first });
+    expect(await loadDressUpDetail("toolSkins", "2")).toMatchObject({ record: second });
+    expect(await loadDressUpDetail("outfits", "3")).toMatchObject({ items: [second, first] });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadClothingDetail("items", "1")).rejects.toThrow("503");
+    await expect(loadDressUpDetail("items", "1")).rejects.toThrow("503");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-    await expect(loadClothingDetail("items", "1")).rejects.toThrow();
+    await expect(loadDressUpDetail("items", "1")).rejects.toThrow();
   });
 });

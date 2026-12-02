@@ -186,14 +186,14 @@ test("同名的玩家款和友邻款共享配对和套装导航，导航只含�
       playerItemId: 41,
       bodyTypes: ["medium", "big"],
     },
-    { id: 41, name: "露草斗笠", kind: "clothing", category: "帽子" },
-    { id: 42, name: "露草上衣", kind: "clothing" },
-    { id: 43, name: "露草耕种", memberKind: "clothing", memberIds: [41, 42] },
+    { id: 41, name: "露草斗笠", kind: "dressUp", category: "帽子" },
+    { id: 42, name: "露草上衣", kind: "dressUp" },
+    { id: 43, name: "露草耕种", memberKind: "dressUp", memberIds: [41, 42] },
     { id: 44, name: "露草外观", kind: "appearance" },
   );
   const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
   expect(catalogEntryDetail(data, 40)).toMatchObject({
-    category: "clothing",
+    category: "dressUp",
     detail: {
       kind: "neighborOutfit",
       record: { id: 40 },
@@ -201,19 +201,19 @@ test("同名的玩家款和友邻款共享配对和套装导航，导航只含�
       modelSizes: "中型、大型",
     },
     navigation: [
-      { label: "同款服饰", entries: [{ id: 41, label: "玩家款 · 露草斗笠" }] },
+      { label: "同款装扮", entries: [{ id: 41, label: "玩家款 · 露草斗笠" }] },
       { label: "玩家款所属套装 · 露草耕种", entries: [{ id: 43 }, { id: 41 }, { id: 42 }] },
     ],
   });
   expect(entryOverview(data, data.byId.get(40)!).memberships).toEqual([]);
   expect(catalogEntryDetail(data, 41)).toMatchObject({
-    category: "clothing",
+    category: "dressUp",
     detail: {
       kind: "item",
       record: { id: 41 },
     },
     navigation: [
-      { label: "同款服饰", entries: [{ id: 40, label: "友邻款 · 露草斗笠", image: null }] },
+      { label: "同款装扮", entries: [{ id: 40, label: "友邻款 · 露草斗笠", image: null }] },
       { label: "同套装 · 露草耕种", entries: [{ id: 43 }, { id: 42 }] },
     ],
   });
@@ -230,7 +230,7 @@ test("多件友邻款与同一玩家款逐一互切", () => {
     gameplayTags,
     { id: 40, name: "友邻帽子甲", kind: "neighborOutfit", playerItemId: 42 },
     { id: 41, name: "友邻帽子乙", kind: "neighborOutfit", playerItemId: 42 },
-    { id: 42, name: "玩家帽子", kind: "clothing" },
+    { id: 42, name: "玩家帽子", kind: "dressUp" },
   );
   const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
   for (const id of [40, 41]) {

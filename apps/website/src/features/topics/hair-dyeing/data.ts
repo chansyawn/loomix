@@ -1,6 +1,6 @@
 import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { parseCatalog } from "@loomix/schema/catalog";
-import { readHairDyeingData } from "@/features/clothing/hair-dyeing";
+import { readHairDyeingData } from "@/features/dress-up/hair-dyeing";
 import { createResourceReader } from "@/infrastructure/resources";
 import { buildDyeingTopic } from "./model";
 

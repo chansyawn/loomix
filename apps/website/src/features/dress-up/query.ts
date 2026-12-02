@@ -3,19 +3,19 @@ import { createNameMatcher } from "@/infrastructure/name-search";
 import { indexMembership } from "../omnidex/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
 import { qualityNames } from "@/features/omnidex/quality";
-import type { ClothingData } from "./data";
+import type { DressUpData } from "./data";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
-import { clothingPartName } from "./part-icon";
+import { dressUpPartName } from "./part-icon";
 
 function options(values: (string | null)[]) {
   return [...new Set(values.map((value) => value ?? missing))]
     .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, "zh-CN")))
     .map((value) => ({ value, label: value === missing ? "未提供" : value }));
 }
-export function filterGroups(data: ClothingData, view: View): FilterGroup<FilterKey>[] {
+export function filterGroups(data: DressUpData, view: View): FilterGroup<FilterKey>[] {
   const groups: FilterGroup<FilterKey>[] = [];
-  if (view !== "outfits")
+  if (view !== "outfits" && view !== "toolSkins")
     groups.push({
       key: "categories",
       label: view === "neighborOutfit" ? "部位" : "分类",
@@ -24,7 +24,7 @@ export function filterGroups(data: ClothingData, view: View): FilterGroup<Filter
         icon:
           (view === "items"
             ? data.categoryIcons?.get(option.value)
-            : data.partIcons?.get(clothingPartName(option.value))) ?? undefined,
+            : data.partIcons?.get(dressUpPartName(option.value))) ?? undefined,
       })),
     });
   groups.push({
@@ -60,7 +60,7 @@ export function filterGroups(data: ClothingData, view: View): FilterGroup<Filter
 function matches(selected: string[], values: string[]): boolean {
   return selected.length === 0 || selected.some((value) => values.includes(value));
 }
-export function queryClothing(data: ClothingData, view: View, query: ViewQuery) {
+export function queryDressUp(data: DressUpData, view: View, query: ViewQuery) {
   const memberships =
     view === "items" ? indexMembership(data.outfits, (set) => set.componentIds) : null;
   const matchesName = createNameMatcher(query.q);
@@ -70,9 +70,9 @@ export function queryClothing(data: ClothingData, view: View, query: ViewQuery) 
       !matches(query.qualities, [row.quality === null ? missing : String(row.quality)])
     )
       return false;
-    if (!("category" in row)) return true;
+    if (view === "toolSkins" || !("category" in row)) return true;
     if (!matches(query.categories, [row.category ?? missing])) return false;
-    if (!("styles" in row)) return true;
+    if (view !== "items" || !("styles" in row)) return true;
     return (
       matches(
         query.outfits,

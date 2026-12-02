@@ -6,25 +6,26 @@ import { FilterPanel } from "../omnidex/filter-panel";
 import { ListResults } from "../list-page/results";
 import { recordTableSorting } from "../omnidex/sort";
 import { useListLayout } from "../list-page/use-list-layout";
-import type { ClothingData } from "./data";
-import { ClothingOutfitCard } from "./clothing-card";
+import type { DressUpData } from "./data";
+import { DressUpOutfitCard } from "./dress-up-card";
 import { ItemDisplayCard } from "../omnidex/item-display-card";
-import { filterGroups, queryClothing } from "./query";
+import { filterGroups, queryDressUp } from "./query";
 import { emptyQuery, sortOptions, updateViewQuery } from "./search";
-import type { ClothingSearch, ViewQuery } from "./search";
+import type { DressUpSearch, ViewQuery } from "./search";
 import { ListEmpty } from "../list-page/states";
-import { clothingTableColumns } from "./table-columns";
+import { dressUpTableColumns } from "./table-columns";
 import { title, tabs, listPresentation } from "./list-presentation";
+import { displayValues } from "../omnidex-view";
 
-type SearchUpdate = ClothingSearch | ((previous: ClothingSearch) => ClothingSearch);
+type SearchUpdate = DressUpSearch | ((previous: DressUpSearch) => DressUpSearch);
 
-export function ClothingPage({
+export function DressUpPage({
   data,
   search,
   onSearchChange,
 }: {
-  data: ClothingData;
-  search: ClothingSearch;
+  data: DressUpData;
+  search: DressUpSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
   const query = search[search.view];
@@ -34,7 +35,7 @@ export function ClothingPage({
   );
   const { layout } = layoutState;
   const presentation = listPresentation(search.view);
-  const result = queryClothing(data, search.view, query);
+  const result = queryDressUp(data, search.view, query);
   const groups = filterGroups(data, search.view);
   const resultKey = JSON.stringify([search.view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
@@ -45,7 +46,7 @@ export function ClothingPage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
-  const columns = clothingTableColumns(search.view, data.outfits);
+  const columns = dressUpTableColumns(search.view, data.outfits);
   return (
     <ListPage
       title={title}
@@ -90,9 +91,14 @@ export function ClothingPage({
         virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>
           "componentIds" in row ? (
-            <ClothingOutfitCard outfit={row} />
+            <DressUpOutfitCard outfit={row} />
           ) : (
-            <ItemDisplayCard item={row} subtitle={row.category} />
+            <ItemDisplayCard
+              item={row}
+              subtitle={
+                "acquisitionHints" in row ? displayValues(row.acquisitionHints) : row.category
+              }
+            />
           )
         }
         empty={<ListEmpty title={title} onClear={data[search.view].length ? clear : undefined} />}

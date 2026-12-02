@@ -11,9 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CatalogRouteImport } from './routes/catalog'
-import { Route as ClothingRouteImport } from './routes/clothing'
 import { Route as CreaturesRouteImport } from './routes/creatures'
 import { Route as DishesRouteImport } from './routes/dishes'
+import { Route as DressUpRouteImport } from './routes/dress-up'
 import { Route as FlowersRouteImport } from './routes/flowers'
 import { Route as FurnitureRouteImport } from './routes/furniture'
 import { Route as HairDyeingRouteImport } from './routes/hair-dyeing'
@@ -38,11 +38,6 @@ const CatalogRoute = CatalogRouteImport.update({
   path: '/catalog',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ClothingRoute = ClothingRouteImport.update({
-  id: '/clothing',
-  path: '/clothing',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CreaturesRoute = CreaturesRouteImport.update({
   id: '/creatures',
   path: '/creatures',
@@ -51,6 +46,11 @@ const CreaturesRoute = CreaturesRouteImport.update({
 const DishesRoute = DishesRouteImport.update({
   id: '/dishes',
   path: '/dishes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DressUpRoute = DressUpRouteImport.update({
+  id: '/dress-up',
+  path: '/dress-up',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FlowersRoute = FlowersRouteImport.update({
@@ -122,9 +122,9 @@ const StarseaIsletsIdRoute = StarseaIsletsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
-  '/clothing': typeof ClothingRoute
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
+  '/dress-up': typeof DressUpRoute
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
@@ -142,9 +142,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
-  '/clothing': typeof ClothingRoute
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
+  '/dress-up': typeof DressUpRoute
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
@@ -163,9 +163,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
-  '/clothing': typeof ClothingRoute
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
+  '/dress-up': typeof DressUpRoute
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
@@ -185,9 +185,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/catalog'
-    | '/clothing'
     | '/creatures'
     | '/dishes'
+    | '/dress-up'
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
@@ -205,9 +205,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/catalog'
-    | '/clothing'
     | '/creatures'
     | '/dishes'
+    | '/dress-up'
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
@@ -225,9 +225,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/catalog'
-    | '/clothing'
     | '/creatures'
     | '/dishes'
+    | '/dress-up'
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
@@ -246,9 +246,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CatalogRoute: typeof CatalogRoute
-  ClothingRoute: typeof ClothingRoute
   CreaturesRoute: typeof CreaturesRoute
   DishesRoute: typeof DishesRoute
+  DressUpRoute: typeof DressUpRoute
   FlowersRoute: typeof FlowersRoute
   FurnitureRoute: typeof FurnitureRoute
   HairDyeingRoute: typeof HairDyeingRoute
@@ -280,13 +280,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/clothing': {
-      id: '/clothing'
-      path: '/clothing'
-      fullPath: '/clothing'
-      preLoaderRoute: typeof ClothingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/creatures': {
       id: '/creatures'
       path: '/creatures'
@@ -299,6 +292,13 @@ declare module '@tanstack/react-router' {
       path: '/dishes'
       fullPath: '/dishes'
       preLoaderRoute: typeof DishesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dress-up': {
+      id: '/dress-up'
+      path: '/dress-up'
+      fullPath: '/dress-up'
+      preLoaderRoute: typeof DressUpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/flowers': {
@@ -398,9 +398,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CatalogRoute: CatalogRoute,
-  ClothingRoute: ClothingRoute,
   CreaturesRoute: CreaturesRoute,
   DishesRoute: DishesRoute,
+  DressUpRoute: DressUpRoute,
   FlowersRoute: FlowersRoute,
   FurnitureRoute: FurnitureRoute,
   HairDyeingRoute: HairDyeingRoute,

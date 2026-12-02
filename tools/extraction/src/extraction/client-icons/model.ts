@@ -32,7 +32,7 @@ export const clientIconRecordsSchema = z.strictObject({
       subcategoryIcon: slot,
     })
     .array(),
-  clothingParts: entry.array(),
+  dressUpParts: entry.array(),
   dishes: z
     .strictObject({
       id,
@@ -55,7 +55,7 @@ export function clientIconSlots(records: ClientIconRecords): ClientIconSlot[] {
     ...records.habits,
     ...records.giftPreferences,
     ...records.omnidexTabs,
-    ...records.clothingParts,
+    ...records.dressUpParts,
   ];
   return [
     ...single.map((entry) => entry.icon),
@@ -72,5 +72,5 @@ export function assembleClientIcons(
   for (const { image } of clientIconSlots(records))
     if (image && !objects.has(image.object))
       throw new Error(`Missing client icon original ${image.reference}`);
-  return { version: 1, datasetId, ...records };
+  return { version: 2, datasetId, ...records };
 }

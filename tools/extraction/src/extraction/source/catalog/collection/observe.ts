@@ -23,7 +23,7 @@ export function extendCollection(base: Catalog, context: ContentContext) {
   const items = base.items.map((record: CatalogRecord) => {
     details.push(buildItemDetail(context, record, proofs));
     if (record.kind !== "item") return record;
-    if (record.category === "clothing") return record;
+    if (record.category === "dressUp") return record;
     if (record.category === "creatures") {
       const { scientificName } = readCreatureFields(context, record.id, proofs);
       return { ...record, attributes: { ...record.attributes, scientificName } };

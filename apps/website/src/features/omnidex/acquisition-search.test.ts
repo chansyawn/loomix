@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { catalogSearchSchema, compactCatalogSearch } from "../catalog/search";
 import { compactFurnitureSearch, furnitureSearchSchema } from "../furniture/search";
-import { clothingSearchSchema, compactClothingSearch } from "../clothing/search";
+import { dressUpSearchSchema, compactDressUpSearch } from "../dress-up/search";
 import { compactPlantsSearch, plantsSearchSchema } from "../plants/search";
 
 test("目录旧链接忽略获取来源参数并保留其它筛选", () => {
@@ -11,7 +11,7 @@ test("目录旧链接忽略获取来源参数并保留其它筛选", () => {
   const compactions = [
     compactCatalogSearch(catalogSearchSchema.parse(input)),
     compactFurnitureSearch(furnitureSearchSchema.parse(input)),
-    compactClothingSearch(clothingSearchSchema.parse(input)),
+    compactDressUpSearch(dressUpSearchSchema.parse(input)),
     compactPlantsSearch(plantsSearchSchema.parse(input)),
   ];
   for (const compact of compactions) {

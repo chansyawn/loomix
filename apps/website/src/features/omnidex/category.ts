@@ -2,8 +2,8 @@ import type { CollectionMemberKind, ItemKind } from "@loomix/schema/catalog";
 
 export const categoryNames = {
   furniture: "家具",
-  clothing: "服饰",
-  neighborOutfit: "友邻服饰",
+  dressUp: "装扮",
+  neighborOutfit: "友邻装扮",
   creatures: "生物",
   plants: "植物",
   dishes: "烹饪",
@@ -14,9 +14,9 @@ export type CatalogCategory = keyof typeof categoryNames;
 const categoryByKind = {
   furniture: "furniture",
   inspoCard: "furniture",
-  clothing: "clothing",
-  appearance: "clothing",
-  appearanceUnlockCard: "clothing",
+  dressUp: "dressUp",
+  appearance: "dressUp",
+  appearanceUnlockCard: "dressUp",
   neighborOutfit: "neighborOutfit",
   creature: "creatures",
   plant: "plants",

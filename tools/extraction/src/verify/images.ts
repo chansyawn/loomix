@@ -464,7 +464,7 @@ export function verifyImages(
     let placeholderOnly = false;
     if (need.owner.kind === "neighborOutfit") {
       references = references.filter((reference) => reference.trim());
-      assert.ok(references.length, `Missing neighbor clothing icon configuration ${need.id}`);
+      assert.ok(references.length, `Missing neighbor outfit icon configuration ${need.id}`);
       const selected = references.find(
         (reference) => normalize(reference.trim()) !== "uisprite/load/item/cloud",
       );
@@ -477,7 +477,7 @@ export function verifyImages(
       );
       assert.equal(
         need.reason,
-        placeholderOnly ? "neighbor_clothing_placeholder_icon" : "configured_resource_missing",
+        placeholderOnly ? "neighbor_outfit_placeholder_icon" : "configured_resource_missing",
         `Independent outfit image reason ${need.id}`,
       );
     }

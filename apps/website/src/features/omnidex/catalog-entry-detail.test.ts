@@ -33,10 +33,11 @@ function setup(
   };
   const resources = catalogFixture(
     {
-      clothing: {
+      dressUp: {
         items: [],
         outfits: [],
         neighborOutfit: [],
+        toolSkins: [],
         appearances: [
           { ...appearance, id: 40 },
           { ...appearance, id: 41, category: "面部" },
@@ -68,7 +69,14 @@ function setup(
   addFixtureRecords(
     catalog,
     gameplayTags,
-    { kind: "clothing", id: 50, name: "眠月睡袍" },
+    { kind: "dressUp", id: 50, name: "眠月睡袍" },
+    {
+      kind: "dressUp",
+      id: 52,
+      name: "贝壳水壶",
+      category: "工具",
+      acquisitionHints: ["活动奖励"],
+    },
     { kind: "flowerPlant", id: 56000, name: "百合株", harvestItemId: 2 },
     { kind: "neighborOutfit", id: 51, name: "眠月睡袍", playerItemId: 50, neighborId: 1 },
     { kind: "reference", id: 99, name: "发型" },
@@ -171,6 +179,18 @@ function detailLoaderData(router: ReturnType<typeof setup>) {
   return router.state.matches.at(-1)?.loaderData as LoaderData | undefined;
 }
 
+test("工具皮肤沿用图鉴详情地址，并提供专属默认返回目标", async () => {
+  const router = setup("/catalog/52");
+  await router.load();
+  expect(detailLoaderData(router)).toMatchObject({
+    model: {
+      category: "dressUp",
+      detail: { kind: "item", record: { id: 52, acquisitionHints: ["活动奖励"] } },
+    },
+    defaultReturnLocation: { to: "/dress-up", search: { view: "toolSkins" } },
+  });
+});
+
 test.each([
   [
     50,
@@ -190,7 +210,7 @@ test.each([
       prices: [{ priceLabel: "600 友邻服饰币", note: null }],
     },
   ],
-] as const)("同名服饰详情 %i 只展示直接交付给该款的商店报价", async (id, shop) => {
+] as const)("同名装扮详情 %i 只展示直接交付给该款的商店报价", async (id, shop) => {
   const router = setup(`/catalog/${id}#purchase-offers`);
   await router.load();
   expect(router.state.matches.at(-1)?.status).toBe("success");
@@ -335,7 +355,7 @@ test("图鉴列表直接挂在根路径，旧路径不再匹配", () => {
     "/plants",
     "/creatures",
     "/miscellaneous",
-    "/clothing",
+    "/dress-up",
     "/dishes",
   ]) {
     const matches = router.matchRoutes(path, {});

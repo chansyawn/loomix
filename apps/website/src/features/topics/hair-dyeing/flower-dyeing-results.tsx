@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { SwatchFace } from "@/features/clothing/swatch-face";
+import { SwatchFace } from "@/features/dress-up/swatch-face";
 import {
   Accordion,
   AccordionContent,

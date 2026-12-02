@@ -87,9 +87,7 @@ export function catalogFixture(
       memberKind,
       memberIds,
       flowerHybridization,
-      ...(memberKind === "furniture" || memberKind === "clothing"
-        ? { acquisitionHints: null }
-        : {}),
+      ...(memberKind === "furniture" || memberKind === "dressUp" ? { acquisitionHints: null } : {}),
     });
   for (const record of view.furniture?.items ?? []) {
     const [width, depth] = record.size?.split("x").map(Number) ?? [];
@@ -195,17 +193,18 @@ export function catalogFixture(
     }
   }
   for (const record of view.dishes?.series ?? []) group(record, "dish", record.dishIds);
-  for (const record of view.clothing?.items ?? [])
+  for (const record of [...(view.dressUp?.items ?? []), ...(view.dressUp?.toolSkins ?? [])])
     add({
       ...catalogBase(record),
-      kind: "clothing",
+      kind: "dressUp",
       category: record.category,
       colors: record.colors,
       materials: record.materials,
       styles: record.styles,
+      acquisitionHints: "acquisitionHints" in record ? record.acquisitionHints : null,
     });
-  for (const record of view.clothing?.outfits ?? []) group(record, "clothing", record.componentIds);
-  for (const record of view.clothing?.appearances ?? [])
+  for (const record of view.dressUp?.outfits ?? []) group(record, "dressUp", record.componentIds);
+  for (const record of view.dressUp?.appearances ?? [])
     add({ ...catalogBase(record), kind: "appearance", category: record.category });
   for (const record of view.miscellaneous ?? [])
     add({
@@ -318,7 +317,7 @@ function facetTag(gameplayTags: GameplayTags, rootName: string, label: string): 
 const kindDefaults: Record<string, Record<string, unknown>> = {
   furniture: { category: null, furnitureCategory: null, size: null },
   inspoCard: {},
-  clothing: { category: null },
+  dressUp: { category: null },
   appearance: { category: null },
   creature: {
     category: null,
@@ -366,7 +365,7 @@ export function addFixtureRecords(
         quality: null,
         memberIds: null,
         flowerHybridization: null,
-        ...(raw.memberKind === "furniture" || raw.memberKind === "clothing"
+        ...(raw.memberKind === "furniture" || raw.memberKind === "dressUp"
           ? { acquisitionHints: null }
           : {}),
         ...raw,

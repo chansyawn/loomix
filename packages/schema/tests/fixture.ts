@@ -109,6 +109,6 @@ export const collection = (
     memberKind,
     memberIds,
     flowerHybridization: null,
-    ...(memberKind === "furniture" || memberKind === "clothing" ? { acquisitionHints: null } : {}),
+    ...(memberKind === "furniture" || memberKind === "dressUp" ? { acquisitionHints: null } : {}),
   };
 };

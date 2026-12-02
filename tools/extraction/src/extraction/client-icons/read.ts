@@ -87,7 +87,7 @@ export function readClientIcons(
       categoryIcon: slot(row, 6),
       subcategoryIcon: slot(row, 7),
     })),
-    clothingParts: ordered(profile.roots.clothingParts).map((row) => entry(row, 1, 4)),
+    dressUpParts: ordered(profile.roots.dressUpParts).map((row) => entry(row, 1, 4)),
     dishes,
   };
 }

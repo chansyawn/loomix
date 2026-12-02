@@ -26,7 +26,7 @@ export function normalizeNeighbors(database: NeighborDatabase): NeighborDatabase
   return database;
 }
 
-export function normalizeNeighborOutfit<T extends { id: number }>(clothing: T[]): T[] {
-  clothing.sort((a, b) => a.id - b.id);
-  return clothing;
+export function normalizeNeighborOutfit<T extends { id: number }>(outfits: T[]): T[] {
+  outfits.sort((a, b) => a.id - b.id);
+  return outfits;
 }

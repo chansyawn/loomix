@@ -46,13 +46,13 @@ const GROUP_NAMES: Record<number, RecordType> = {
   2: "plants.item",
   3: "dishes.item",
   4: "furniture.item",
-  5: "clothing.item",
+  5: "dressUp.item",
   6: "miscellaneous.item",
 };
 
 const SET_TAGS: Record<string, RecordType> = {
   家具套组: "furniture.set",
-  服装套组: "clothing.set",
+  服装套组: "dressUp.set",
   鱼套组: "creatures.series",
   昆虫套组: "creatures.series",
   赶海生物套组: "creatures.series",

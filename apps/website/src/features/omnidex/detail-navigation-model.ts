@@ -1,5 +1,5 @@
 import type { Catalog, Collection } from "@loomix/schema/catalog";
-import { createClothingNavigation } from "../clothing/detail-navigation-model";
+import { createDressUpNavigation } from "../dress-up/detail-navigation-model";
 import { createPlantNavigation } from "../plants/detail-navigation-model";
 import type { PlantsData } from "../plants/model";
 import type { CatalogEntrySummary } from "../omnidex-view";
@@ -36,7 +36,7 @@ export function createRelatedNavigation(
   plants: PlantsData,
 ) {
   const memberships = indexMembership(catalog.collections, (group) => group.memberIds);
-  const clothingNavigation = createClothingNavigation(catalog.items);
+  const dressUpNavigation = createDressUpNavigation(catalog.items);
   const plantNavigation = createPlantNavigation(plants);
   const seriesImages = new Map(plants.series.map((series) => [series.id, series.image]));
 
@@ -44,13 +44,13 @@ export function createRelatedNavigation(
     if ("memberKind" in record) return [collectionCandidate(record, false)];
     const groups: NavigationCandidate[] = [];
     let memberId: number | null = record.id;
-    if (record.kind === "neighborOutfit" || record.kind === "clothing") {
+    if (record.kind === "neighborOutfit" || record.kind === "dressUp") {
       if (record.kind === "neighborOutfit") {
         const player =
           record.playerItemId === null ? undefined : byId.get(record.playerItemId)?.record;
-        memberId = player && "kind" in player && player.kind === "clothing" ? player.id : null;
+        memberId = player && "kind" in player && player.kind === "dressUp" ? player.id : null;
       }
-      groups.push(...clothingNavigation(record, memberId));
+      groups.push(...dressUpNavigation(record, memberId));
     } else {
       const ids = plantNavigation(record);
       if (ids.length) groups.push({ key: "growth", label: "种植与收获", ids });

@@ -33,7 +33,15 @@ export function omnidexOrigin(location: ParsedLocation): OmnidexOrigin | undefin
     return origin;
 }
 
-export function omnidexReturnLocation(origin: OmnidexOrigin | undefined) {
+type OmnidexListDestination = {
+  to: NonNullable<ReturnType<typeof omnidexListPath>>;
+  search: Record<string, unknown>;
+};
+
+export function omnidexReturnLocation(
+  origin: OmnidexOrigin | undefined,
+  fallback: OmnidexListDestination = { to: catalogItem.to, search: {} },
+) {
   if (origin) {
     const to = omnidexListPath(origin.href);
     if (to) {
@@ -41,7 +49,7 @@ export function omnidexReturnLocation(origin: OmnidexOrigin | undefined) {
       return { to, search: defaultParseSearch(url.search), hash: url.hash.slice(1) };
     }
   }
-  return { to: catalogItem.to, search: {}, hash: "" };
+  return { ...fallback, hash: "" };
 }
 
 export function catalogEntryLocation(entry: { id: number }) {

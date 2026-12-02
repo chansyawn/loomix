@@ -63,7 +63,7 @@ export function assembleCatalog(
     ...entry,
     image: image(entry.image?.use ?? null, "catalog.collections", entry.id, "image"),
     flowerHybridization: null,
-    ...(entry.memberKind === "furniture" || entry.memberKind === "clothing"
+    ...(entry.memberKind === "furniture" || entry.memberKind === "dressUp"
       ? { acquisitionHints: acquisitionHints("catalog.collections", entry.id) }
       : {}),
   }));

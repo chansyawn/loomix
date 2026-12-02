@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
-import { catalogEntryRouteId, omnidexReturnLocation } from "../omnidex/entry-location";
-import { useOmnidexOrigin } from "../omnidex/navigation";
+import { catalogEntryRouteId } from "../omnidex/entry-location";
+import { useOmnidexReturn } from "../omnidex/navigation";
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import GithubIcon from "@/assets/icons/github.svg?react";
@@ -36,10 +36,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       pathname: state.location.pathname,
     }),
   });
-  const origin = useOmnidexOrigin();
+  const { location: returnLocation } = useOmnidexReturn();
   const appInstall = useAppInstall();
   const { isMobile, setOpenMobile } = useSidebar();
-  const activePath = detail ? omnidexReturnLocation(origin).to : pathname;
+  const activePath = detail ? returnLocation.to : pathname;
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader>

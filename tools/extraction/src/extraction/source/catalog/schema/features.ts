@@ -24,9 +24,9 @@ export function createObservedRecordSchema(image: z.ZodType<string | null> = Del
   return z.union([
     s["furniture.item"],
     s["furniture.set"],
-    s["clothing.item"],
-    s["clothing.set"],
-    s["clothing.appearance"],
+    s["dressUp.item"],
+    s["dressUp.set"],
+    s["dressUp.appearance"],
     s["creatures.item"],
     s["creatures.series"],
     s["plants.item"],

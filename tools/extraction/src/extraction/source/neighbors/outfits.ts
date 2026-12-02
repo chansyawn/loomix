@@ -1,8 +1,14 @@
 import { profile } from "../../../profile.ts";
 import type { Tables } from "../decode/tables.ts";
 import type { TableRow } from "../../types.ts";
+import { uintSource } from "../../evidence/table.ts";
 import { assertLayout, requiredText } from "./fields.ts";
-import type { NeighborEvidence, NeighborExclusion, NeighborOutfit } from "./types.ts";
+import type {
+  NeighborEvidence,
+  NeighborExclusion,
+  NeighborOutfit,
+  NeighborOutfitAdmission,
+} from "./types.ts";
 
 const modelField = profile.fields.neighborOutfitModels;
 const playerItemField = modelField + 4;
@@ -84,6 +90,7 @@ function addEvidence(
 function readCandidates(
   tables: Tables,
   acceptedNeighborIds: ReadonlySet<number>,
+  admission: NeighborOutfitAdmission,
   exclusions: NeighborExclusion[],
 ): OutfitCandidate[] {
   const sourceRows = tables.rows(profile.roots.neighborOutfits);
@@ -94,30 +101,15 @@ function readCandidates(
     assertLayout(
       tables,
       row,
-      {
-        id: [0, "uint"],
-        neighborId: [1, "uint"],
-        slot: [2, "uint"],
-        smallModel: [modelField, "string"],
-        mediumModel: [modelField + 1, "string"],
-        largeModel: [modelField + 2, "string"],
-        unusedFlag: [modelField + 3, "byte"],
-        playerItem: [playerItemField, "uint"],
-      },
+      { id: [0, "uint"], neighborId: [1, "uint"], playerItem: [playerItemField, "uint"] },
       playerItemField + 1,
     );
     const id = tables.id(row);
     if (seenIds.has(id)) throw new Error(`Duplicate neighbor outfit ${id}`);
     seenIds.add(id);
 
-    const rawNeighborId = tables.uint(row, 1);
-    const playerItemId = tables.uint(row, playerItemField);
-    const neighborId =
-      rawNeighborId !== null && acceptedNeighborIds.has(rawNeighborId) ? rawNeighborId : null;
-    // 仅在存在明确对应项时，才将百万区间判定为匹配。
-    const matching = id >= 1_000_000 && playerItemId !== null;
-
-    if (rawNeighborId !== null && !acceptedNeighborIds.has(rawNeighborId)) {
+    const neighborId = tables.uint(row, 1);
+    if (neighborId !== null && !acceptedNeighborIds.has(neighborId)) {
       exclusions.push({
         kind: "outfit",
         key: String(id),
@@ -127,24 +119,41 @@ function readCandidates(
       continue;
     }
 
-    if (!matching && neighborId === null) {
+    const rawPlayerItemId = tables.uint(row, playerItemField);
+    const playerItemId =
+      id >= 1_000_000 && rawPlayerItemId !== null && admission.playerDressUpIds.has(rawPlayerItemId)
+        ? rawPlayerItemId
+        : null;
+    if (playerItemId === null && (neighborId === null || !admission.wardrobeItemIds.has(id))) {
       exclusions.push({
         kind: "outfit",
         key: String(id),
-        reason:
-          id >= 1_000_000
-            ? "missing_explicit_player_counterpart"
-            : "unconfirmed_neighbor_association",
-        sources: [fieldSource(tables, row, [0, 1, playerItemField])],
+        reason: "no_wardrobe_delivery_or_player_counterpart",
+        sources: [
+          fieldSource(tables, row, [0, 1]),
+          uintSource(row, playerItemField, rawPlayerItemId),
+        ],
       });
       continue;
     }
 
+    assertLayout(
+      tables,
+      row,
+      {
+        slot: [2, "uint"],
+        smallModel: [modelField, "string"],
+        mediumModel: [modelField + 1, "string"],
+        largeModel: [modelField + 2, "string"],
+        unusedFlag: [modelField + 3, "byte"],
+      },
+      playerItemField + 1,
+    );
     candidates.push({
       row,
       id,
       neighborId,
-      relationship: matching ? "matching" : "neighbor-specific",
+      relationship: playerItemId === null ? "neighbor-specific" : "matching",
       playerItemId,
     });
   }
@@ -183,7 +192,7 @@ function buildOutfit(
     .map((field) => tables.string(display, field))
     .find((reference) => reference?.trim());
   if (!imagePath) throw new Error(`Missing neighbor outfit icon ${id}`);
-  // 只有配置了模型的体型才能穿戴该服饰。
+  // 只有配置了模型的体型才能穿戴该装扮。
   const bodyTypes = (["small", "medium", "big"] as const).filter((_, index) =>
     Boolean(tables.string(row, modelField + index)),
   );
@@ -220,10 +229,11 @@ function buildOutfit(
 export function readNeighborOutfits(
   tables: Tables,
   acceptedNeighborIds: ReadonlySet<number>,
+  admission: NeighborOutfitAdmission,
   records: NeighborEvidence[],
   exclusions: NeighborExclusion[],
 ): { value: NeighborOutfit; sources: NeighborEvidence["source"][] }[] {
-  const candidates = readCandidates(tables, acceptedNeighborIds, exclusions);
+  const candidates = readCandidates(tables, acceptedNeighborIds, admission, exclusions);
   const outfitIds = new Set(candidates.map(({ id }) => id));
   const playerIds = candidates.flatMap(({ playerItemId }) =>
     playerItemId === null ? [] : [playerItemId],

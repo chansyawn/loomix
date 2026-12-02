@@ -38,7 +38,7 @@ test("每个所属集合都按目录顺序展示成员，共享成员在各组�
 
 test.each([
   ["furniture", "同套组"],
-  ["clothing", "同套装"],
+  ["dressUp", "同套装"],
   ["plant", "同系列"],
   ["creature", "同系列"],
   ["dish", "同系列"],
@@ -56,28 +56,28 @@ test.each([
     expect(groups(id)).toEqual([{ label, ids: [100, ...ids.filter((other) => other !== id)] }]);
 });
 
-test("友邻款可同时切换同款、同一友邻的其他服饰和玩家款所属套装", () => {
+test("友邻款可同时切换同款、同一友邻的其他装扮和玩家款所属套装", () => {
   const groups = detailGroups(
-    { id: 1, name: "帽", kind: "clothing" },
-    { id: 2, name: "衫", kind: "clothing" },
+    { id: 1, name: "帽", kind: "dressUp" },
+    { id: 2, name: "衫", kind: "dressUp" },
     { id: 3, name: "帽", kind: "neighborOutfit", neighborId: 10, playerItemId: 1 },
     { id: 4, name: "鞋", kind: "neighborOutfit", neighborId: 10 },
     { id: 5, name: "另一顶帽", kind: "neighborOutfit", neighborId: 11 },
-    { id: 100, name: "耕种", memberKind: "clothing", memberIds: [1, 2] },
+    { id: 100, name: "耕种", memberKind: "dressUp", memberIds: [1, 2] },
   );
   expect(groups(3)).toEqual([
-    { label: "同款服饰", ids: [1] },
-    { label: "同一友邻的其他服饰", ids: [4] },
+    { label: "同款装扮", ids: [1] },
+    { label: "同一友邻的其他装扮", ids: [4] },
     { label: "玩家款所属套装 · 耕种", ids: [100, 1, 2] },
   ]);
-  expect(groups(4)).toEqual([{ label: "同一友邻的其他服饰", ids: [3] }]);
+  expect(groups(4)).toEqual([{ label: "同一友邻的其他装扮", ids: [3] }]);
   expect(groups(5)).toEqual([]);
 });
 
-test("玩家款列出全部同款友邻服饰，每件友邻款都能切回玩家款", () => {
+test("玩家款列出全部同款友邻装扮，每件友邻款都能切回玩家款", () => {
   const outfitIds = Array.from({ length: 13 }, (_, index) => index + 2);
   const groups = detailGroups(
-    { id: 1, name: "帽", kind: "clothing" },
+    { id: 1, name: "帽", kind: "dressUp" },
     ...outfitIds.map((id) => ({
       id,
       name: `帽${id}`,
@@ -85,8 +85,8 @@ test("玩家款列出全部同款友邻服饰，每件友邻款都能切回玩�
       playerItemId: 1,
     })),
   );
-  expect(groups(1)).toEqual([{ label: "同款服饰", ids: outfitIds }]);
-  for (const id of outfitIds) expect(groups(id)).toEqual([{ label: "同款服饰", ids: [1] }]);
+  expect(groups(1)).toEqual([{ label: "同款装扮", ids: outfitIds }]);
+  for (const id of outfitIds) expect(groups(id)).toEqual([{ label: "同款装扮", ids: [1] }]);
 });
 
 test("植物系列只含正式成员，每个花色只关联自己的种子与花株", () => {

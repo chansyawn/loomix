@@ -160,7 +160,7 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     { id: 11, name: "同名鱼", kind: "creature", image: { assetId: "item", variant: "icon" } },
     { id: 12, name: "同名鱼", kind: "reference", image: icon },
     { id: 13, name: "创想卡", kind: "inspoCard" },
-    { id: 14, name: "友邻服饰", kind: "neighborOutfit" },
+    { id: 14, name: "友邻装扮", kind: "neighborOutfit" },
   );
   starsea.islets.find(({ id }) => id === 125)!.displayedCreatureIds!.push(13, 14);
   const detail = toStarseaDetail(125, starsea, relatedImages, catalog, database);
@@ -168,7 +168,7 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     { id: 12, name: "同名鱼", image: imageIndex.images[1].file, browsable: false },
     { id: 11, name: "同名鱼", image: `assets/${"5".repeat(64)}.webp`, browsable: true },
     { id: 13, name: "创想卡", image: null, browsable: false },
-    { id: 14, name: "友邻服饰", image: null, browsable: true },
+    { id: 14, name: "友邻装扮", image: null, browsable: true },
   ]);
   expect(detail?.specialties).toEqual([]);
   expect(detail?.regions).toMatchObject([

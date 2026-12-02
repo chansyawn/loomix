@@ -2,7 +2,7 @@ import type { Item, ItemOf } from "@loomix/schema/catalog";
 import type { NavigationCandidate } from "../omnidex/detail-navigation-model";
 import { indexMembership } from "../omnidex/membership";
 
-export function createClothingNavigation(items: readonly Item[]) {
+export function createDressUpNavigation(items: readonly Item[]) {
   const outfits = items.filter((item) => item.kind === "neighborOutfit");
   const byPlayer = indexMembership(outfits, (outfit) =>
     outfit.playerItemId === null ? [] : [outfit.playerItemId],
@@ -12,18 +12,18 @@ export function createClothingNavigation(items: readonly Item[]) {
   );
 
   return (
-    current: ItemOf<"clothing" | "neighborOutfit">,
+    current: ItemOf<"dressUp" | "neighborOutfit">,
     playerId: number | null,
   ): NavigationCandidate[] => {
     const groups: NavigationCandidate[] = [];
     if (playerId !== null) {
       const ids =
-        current.kind === "clothing"
+        current.kind === "dressUp"
           ? (byPlayer.get(playerId) ?? []).map((outfit) => outfit.id)
           : [playerId];
       groups.push({
         key: "counterparts",
-        label: "同款服饰",
+        label: "同款装扮",
         ids,
         entryLabel: (entry) => `${entry.id === playerId ? "玩家款" : "友邻款"} · ${entry.name}`,
       });
@@ -31,7 +31,7 @@ export function createClothingNavigation(items: readonly Item[]) {
     if (current.kind === "neighborOutfit" && current.neighborId !== null)
       groups.push({
         key: "neighbor-outfits",
-        label: "同一友邻的其他服饰",
+        label: "同一友邻的其他装扮",
         ids: (byNeighbor.get(current.neighborId) ?? []).map((outfit) => outfit.id),
       });
     return groups;

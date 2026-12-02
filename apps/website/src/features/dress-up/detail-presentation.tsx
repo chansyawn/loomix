@@ -2,7 +2,7 @@ import type { DetailField, DetailSection } from "@/features/detail-page/detail-p
 import type { CatalogDetailPresentation } from "../omnidex/catalog-detail-presentation";
 import { collectionMembers } from "../omnidex/detail-relations";
 import { ResourceImage } from "@/ui/resource-image";
-import type { ClothingPageDetail } from "./detail";
+import type { DressUpPageDetail } from "./detail";
 import { HairDyeingPalette, hairDyeingSectionId } from "./hair-dyeing-palette";
 import type { DetailResourceState } from "../detail-page/use-detail-resource";
 import type { HairDyeingRegion } from "./hair-dyeing";
@@ -10,15 +10,15 @@ import { textField } from "../detail-page/field-model";
 import { AppearanceUnlockCards } from "./appearance-unlock-cards";
 import { appearanceUnlockCardsAnchor } from "../omnidex/entry-location";
 
-export function clothingDetailPresentation(
-  detail: ClothingPageDetail,
+export function dressUpDetailPresentation(
+  detail: DressUpPageDetail,
   hairDyeing?: DetailResourceState<HairDyeingRegion[]>,
 ): CatalogDetailPresentation {
   const { record } = detail;
   const fields: DetailField[] = [];
   const sections: DetailSection[] = [];
   if (detail.kind === "set") {
-    const members = collectionMembers("clothing", detail.items);
+    const members = collectionMembers("dressUp", detail.items);
     fields.push(...members.fields);
     sections.push(...members.sections);
   } else if (detail.kind === "neighborOutfit") {

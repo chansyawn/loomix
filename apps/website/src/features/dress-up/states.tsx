@@ -2,13 +2,13 @@ import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "../list-page/loading";
 import { ListLoadError } from "../list-page/states";
 import { useListLayout } from "../list-page/use-list-layout";
-import { clothingSearchSchema, filterKeys, sortOptions } from "./search";
-import { clothingTableColumns } from "./table-columns";
+import { dressUpSearchSchema, filterKeys, sortOptions } from "./search";
+import { dressUpTableColumns } from "./table-columns";
 import { title, tabs, listPresentation } from "./list-presentation";
 
-export function ClothingLoading() {
+export function DressUpLoading() {
   const raw = useRouterState({ select: (state) => state.location.search });
-  const search = clothingSearchSchema.parse(raw);
+  const search = dressUpSearchSchema.parse(raw);
   const query = search[search.view];
   const { layout } = useListLayout(search.layout);
   const presentation = listPresentation(search.view);
@@ -18,7 +18,7 @@ export function ClothingLoading() {
       tabs={tabs}
       view={search.view}
       {...presentation}
-      columns={clothingTableColumns(search.view)}
+      columns={dressUpTableColumns(search.view)}
       toolbar={{
         title,
         layout,
@@ -31,6 +31,6 @@ export function ClothingLoading() {
   );
 }
 
-export function ClothingLoadError({ onRetry }: { onRetry: () => void }) {
+export function DressUpLoadError({ onRetry }: { onRetry: () => void }) {
   return <ListLoadError title={`${title}图鉴暂时无法加载`} onRetry={onRetry} />;
 }

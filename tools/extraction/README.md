@@ -41,7 +41,7 @@ vp run @loomix/extraction#install-resources --resource-package <resource-package
 
 产物位置见阶段清单的 `outputs`。查候选和排除项用 `client-read-records.json`，查最终字段依据用 `field-evidence.json`。客户端源路径以快照根目录为准。
 
-核对友邻服饰的玩家同款、引用物品的描述或菜肴厨具时，表来源中的 `rawUint` 是 `fields` 所指单列的客户端原值。即使目标物品、中文描述或厨具名称未能解析，也可以用这个编号回查配置。
+核对友邻装扮的玩家同款、引用物品的描述或菜肴厨具时，表来源中的 `rawUint` 是 `fields` 所指单列的客户端原值。即使目标物品、中文描述或厨具名称未能解析，也可以用这个编号回查配置。
 
 **查原图**时打开提取结果目录。客户端图标在 `client-icons.json` 中按业务 ID 查 `image.object`（图鉴页签需同时匹配 `groupId` 和 `id`）。友邻头像、房屋、图纸和日记在 `neighbor-images.json` 中按 `neighborId` 查槽位的 `object`。用该值匹配同目录 `originals.json` 的 `object`，按 `file` 打开 PNG。[图标索引结构](src/extraction/client-icons/model.ts) · [友邻原图索引结构](src/extraction/neighbor-images/model.ts)
 

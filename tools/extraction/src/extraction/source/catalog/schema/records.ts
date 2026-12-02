@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const CategorySchema = z.enum([
   "furniture",
-  "clothing",
+  "dressUp",
   "creatures",
   "plants",
   "dishes",
@@ -37,7 +37,7 @@ export const attributeSchemas = {
     colors: labels,
     materials: labels,
   }),
-  clothing: z.strictObject({ colors: labels, materials: labels, styles: labels }),
+  dressUp: z.strictObject({ colors: labels, materials: labels, styles: labels }),
   creatures: z.strictObject({
     region: text,
     habitat: text,
@@ -81,10 +81,10 @@ export function createRecordSchemas(image: z.ZodType<string | null> = DeliveredI
   return {
     "furniture.item": item("furniture"),
     "furniture.set": collection("furniture", "set"),
-    "clothing.item": item("clothing"),
-    "clothing.set": collection("clothing", "set"),
-    "clothing.appearance": base.extend({
-      category: z.literal("clothing"),
+    "dressUp.item": item("dressUp"),
+    "dressUp.set": collection("dressUp", "set"),
+    "dressUp.appearance": base.extend({
+      category: z.literal("dressUp"),
       kind: z.literal("appearance"),
       subcategory: text,
     }),
@@ -103,9 +103,9 @@ export function createCatalogRecordSchema(image: z.ZodType<string | null> = Deli
   return z.union([
     s["furniture.item"],
     s["furniture.set"],
-    s["clothing.item"],
-    s["clothing.set"],
-    s["clothing.appearance"],
+    s["dressUp.item"],
+    s["dressUp.set"],
+    s["dressUp.appearance"],
     s["creatures.item"],
     s["creatures.series"],
     s["plants.item"],

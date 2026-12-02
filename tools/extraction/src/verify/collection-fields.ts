@@ -79,11 +79,11 @@ export function verifyListAttributes(
         field,
       );
     };
-    if (record.category === "furniture" || record.category === "clothing") {
+    if (record.category === "furniture" || record.category === "dressUp") {
       const row = main.get(record.id);
       check("colors", 9, row, record.attributes.colors, tagLabel);
       check("materials", 11, row, record.attributes.materials, tagLabel);
-      if (record.category === "clothing")
+      if (record.category === "dressUp")
         check("styles", 12, row, record.attributes.styles, tagLabel);
     }
     if (record.category === "creatures") {
@@ -129,7 +129,7 @@ export function verifyCollectionFields(catalog: CollectionObservations, tables: 
       assert.deepEqual(actual, expected, `${record.id}.${field}`);
       requiredFields.set(`item:${record.id}:${field}`, actual);
     };
-    if (record.category === "clothing") continue;
+    if (record.category === "dressUp") continue;
     if (record.category === "plants") {
       verifyTreeDrops(tables, record.id, detail.treeDrops);
     }

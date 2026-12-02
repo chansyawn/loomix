@@ -34,7 +34,7 @@ type ObservedGrowth = CollectionObservations["growths"][number];
 
 const memberKinds: Record<string, CollectionMemberKind> = {
   furniture: "furniture",
-  clothing: "clothing",
+  dressUp: "dressUp",
   creatures: "creature",
   plants: "plant",
   dishes: "dish",
@@ -203,8 +203,8 @@ export function readCatalog({
           furnitureCategory: record.attributes.type,
           size: furnitureSize(record.attributes.size),
         };
-      case "clothing":
-        return { ...listed, kind: "clothing", category };
+      case "dressUp":
+        return { ...listed, kind: "dressUp", category };
       case "creatures":
         return {
           ...listed,

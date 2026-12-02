@@ -147,7 +147,7 @@ export const NeighborOutfitDatabaseSchema = z
   .superRefine((database, ctx) => {
     const ids = database.items.map((item) => item.id);
     if (new Set(ids).size !== ids.length)
-      ctx.addIssue({ code: "custom", path: ["items"], message: "Duplicate neighbor clothing ID" });
+      ctx.addIssue({ code: "custom", path: ["items"], message: "Duplicate neighbor outfit ID" });
     for (let index = 1; index < ids.length; index++)
       if (ids[index - 1]! >= ids[index]!)
         ctx.addIssue({ code: "custom", path: ["items"], message: "Items must be sorted by ID" });

@@ -13,7 +13,8 @@ import { createResourceReader } from "@/infrastructure/resources";
 import { readOutfitNeighbor } from "@/features/neighbor-outfit/detail";
 import { catalogGameplayUses } from "@/features/omnidex/gameplay-uses-model";
 import { itemRelationReaders } from "@/features/omnidex/item-relations";
-import { hairstylePalette, readHairDyeingData } from "@/features/clothing/hair-dyeing";
+import { hairstylePalette, readHairDyeingData } from "@/features/dress-up/hair-dyeing";
+import { isToolSkin } from "@/features/dress-up/tool-skin";
 import { Button } from "@/ui/components/button";
 export const Route = createFileRoute("/catalog_/$id")({
   ssr: false,
@@ -46,6 +47,9 @@ export const Route = createFileRoute("/catalog_/$id")({
       record: row,
       model,
       overview,
+      defaultReturnLocation: isToolSkin(record)
+        ? ({ to: "/dress-up", search: { view: "toolSkins" } } as const)
+        : undefined,
       readOwner:
         neighborId === null ? undefined : () => readOutfitNeighbor(load, neighborId, data.image),
       quotes: data.view.purchaseQuotes.get(id),

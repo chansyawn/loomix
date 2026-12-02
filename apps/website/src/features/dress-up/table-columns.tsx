@@ -1,7 +1,7 @@
 import { displayValues } from "../omnidex-view";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
-import type { ClothingOutfit } from "../omnidex-view";
+import type { DressUpOutfit } from "../omnidex-view";
 import { formatNeighborOutfitBodyTypes } from "../neighbor-outfit/presentation";
 import { recordColumns, MembershipCell } from "../omnidex/table-columns";
 import { textColumn, tableLinkClassName } from "../list-page/table-columns";
@@ -9,9 +9,9 @@ import type { ListColumn } from "../list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "../omnidex/membership";
 import type { View } from "./search";
-import type { ClothingRow } from "./data";
+import type { DressUpRow } from "./data";
 
-function MemberLinks({ groups, complete }: { groups: ClothingOutfit[]; complete: boolean }) {
+function MemberLinks({ groups, complete }: { groups: DressUpOutfit[]; complete: boolean }) {
   const origin = useOmnidexOrigin();
   return (
     <MembershipCell
@@ -32,18 +32,18 @@ function MemberLinks({ groups, complete }: { groups: ClothingOutfit[]; complete:
   );
 }
 
-export function clothingTableColumns(
+export function dressUpTableColumns(
   view: View,
-  groups: ClothingOutfit[] = [],
-): ListColumn<ClothingRow>[] {
-  const common = recordColumns<ClothingRow>();
+  groups: DressUpOutfit[] = [],
+): ListColumn<DressUpRow>[] {
+  const common = recordColumns<DressUpRow>();
   if (view === "outfits")
     return [
       ...common,
 
       textColumn("members", "成员数量", 128, (record) =>
         "componentIds" in record && record.componentIds !== null
-          ? `${record.componentIds.length} 件服装`
+          ? `${record.componentIds.length} 件单品`
           : null,
       ),
       textColumn("description", "描述", 320, (record) => record.description),
@@ -67,6 +67,13 @@ export function clothingTableColumns(
       ),
       textColumn("price", "配置价格", 176, (record) =>
         "priceLabel" in record ? record.priceLabel : null,
+      ),
+    ];
+  if (view === "toolSkins")
+    return [
+      ...common,
+      textColumn("acquisition", "获取方式", 320, (record) =>
+        "acquisitionHints" in record ? displayValues(record.acquisitionHints) : null,
       ),
     ];
   const memberships = indexMembership(groups, (group) => group.componentIds);

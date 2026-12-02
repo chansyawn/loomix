@@ -6,7 +6,7 @@ export const sitemapPaths = [
   "/furniture",
   "/plants",
   "/creatures",
-  "/clothing",
+  "/dress-up",
   "/dishes",
   "/miscellaneous",
   "/neighbors",

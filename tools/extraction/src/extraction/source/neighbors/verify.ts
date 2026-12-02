@@ -107,24 +107,20 @@ export function verifyNeighbors(value: unknown, input: NeighborExtractionInput):
 }
 
 export function verifyNeighborOutfit(value: unknown, input: NeighborExtractionInput) {
-  const clothing = parseNeighborOutfitDatabase(value);
+  const outfits = parseNeighborOutfitDatabase(value);
   const extracted = extractNeighborBundle(input);
-  assert.deepEqual(clothing.source, input.source, "Neighbor clothing source metadata");
-  assert.deepEqual(
-    clothing.items,
-    extracted.clothing,
-    "Neighbor clothing differs from frozen sources",
-  );
-  if (clothing.source.manifestId === profile.manifestId)
+  assert.deepEqual(outfits.source, input.source, "Neighbor outfit source metadata");
+  assert.deepEqual(outfits.items, extracted.outfits, "Neighbor outfit differs from frozen sources");
+  if (outfits.source.manifestId === profile.manifestId)
     assert.deepEqual(
       {
-        total: clothing.items.length,
-        matching: clothing.items.filter((item) => item.relationship === "matching").length,
-        neighborSpecific: clothing.items.filter((item) => item.relationship === "neighbor-specific")
+        total: outfits.items.length,
+        matching: outfits.items.filter((item) => item.relationship === "matching").length,
+        neighborSpecific: outfits.items.filter((item) => item.relationship === "neighbor-specific")
           .length,
       },
       profile.expectedNeighborOutfits,
-      "Neighbor clothing counts changed; re-confirm the layout and profile",
+      "Neighbor outfit counts changed; re-confirm the layout and profile",
     );
-  return clothing;
+  return outfits;
 }

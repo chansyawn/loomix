@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
 @import "./scrollbar.css";
+@import "./cursors.css";
 
 @custom-variant dark (&:is(.dark *));
 
