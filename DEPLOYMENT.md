@@ -31,6 +31,25 @@ vp run website#release
 
 ## 资源域名与 CORS
 
-Worker 域名和预览路由在 [wrangler.jsonc](apps/website/wrangler.jsonc) 配置。资源域名 `assets.loomix.fun` 与 CORS 在 Cloudflare 的 `loomix-assets` 桶设置，允许 `https://loomix.fun` 和 `https://*.preview.loomix.fun` 的 `GET`、`HEAD` 请求。
+- Worker 的正式域名、预览域名和日志配置见 [wrangler.jsonc](apps/website/wrangler.jsonc)。
+- R2 桶 `loomix-assets` 使用 Standard 存储，通过 `assets.loomix.fun` 公开资源，最低 TLS 1.3，关闭 `r2.dev` 公网访问。桶的 CORS 允许 `https://loomix.fun` 和 `https://*.preview.loomix.fun` 发起 `GET`、`HEAD` 请求。
 
-为资源域名配置 CDN 时，让 `/releases/*/_complete.json` 绕过缓存。`/images/*.webp` 的成功响应应保留对象上的不可变缓存头，`404` 须绕过缓存，以便图片回收并重新发布后能立即访问。
+### 资源边缘缓存
+
+在 Cloudflare 的 `loomix.fun` 区域维护资源域名的两条规则，保存后直接生效。
+
+- **`Loomix versioned JSON`** 在 **Caching → Cache Rules** 中设为 **Eligible for cache**。Edge TTL 遵循源站 `Cache-Control`，缺少该头时绕过缓存。Browser TTL 遵循源站，保留默认缓存键以区分 CORS 来源。每次发布使用新路径，发布校验所用的 `_complete.json` 保持 `no-store`。
+- **`共享 WebP 图片的 404 不缓存`** 在响应缓存规则中匹配 `assets.loomix.fun/images/*.webp` 的 `404`，设置 `Cache-Control: no-store`，以便缺失图片补发后立即可用。成功响应沿用对象的不可变缓存头。
+
+JSON 规则表达式如下。
+
+```text
+(http.host eq "assets.loomix.fun"
+ and starts_with(http.request.uri.path, "/releases/")
+ and ends_with(http.request.uri.path, ".json")
+ and not ends_with(http.request.uri.path, "/_complete.json"))
+```
+
+修改后，分别带正式站和活跃预览的 `Origin` 连续 GET 同一版本的 `zh-CN/catalog.json`，确认出现 `CF-Cache-Status: HIT` 且 CORS 响应头匹配。抽查缺失 WebP 的 `404` 带 `no-store`，再运行 `vp run resources verify` 校验发布标记和资源。
+
+排查用量时，Workers 看每日请求与 `exceededCpuTime`，R2 分开看用户回源相关的 `GetObject` 和发布校验使用的 `HeadObject`。
