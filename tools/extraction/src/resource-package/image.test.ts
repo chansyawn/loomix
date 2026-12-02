@@ -47,6 +47,32 @@ for (const size of [256, 512]) {
   });
 }
 
+test("非正方形图标以透明像素补边并保留完整内容", async () => {
+  for (const [width, height] of [
+    [512, 256],
+    [256, 512],
+  ]) {
+    const png = await sharp({ create: { width, height, channels: 4, background: "red" } })
+      .png()
+      .toBuffer();
+    const output = await processImage(png, "icon");
+    const { data, info } = await sharp(output.bytes)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    assert.deepEqual([info.width, info.height], [256, 256]);
+    const alpha = (column: number, row: number) =>
+      data[(row * info.width + column) * info.channels + 3];
+    assert.equal(alpha(0, 0), 0);
+    const opaqueAlong =
+      width > height ? alpha : (column: number, row: number) => alpha(row, column);
+    assert.equal(opaqueAlong(0, 64), 255);
+    assert.equal(opaqueAlong(255, 191), 255);
+    assert.equal(opaqueAlong(0, 63), 0);
+    assert.equal(opaqueAlong(255, 192), 0);
+  }
+});
+
 test("创想卡底图保留原始比例、尺寸和透明度", async () => {
   for (const [width, height] of [
     [390, 560],

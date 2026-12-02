@@ -27,7 +27,7 @@ export async function processImage(bytes: Buffer, variant: ImageRef["variant"]) 
   const output = await sharp(bytes, { failOn: "warning" })
     .resize({
       ...dimensions,
-      fit: "cover",
+      fit: variant === "banner" ? "cover" : "contain",
       position: "centre",
       background: { r: 0, g: 0, b: 0, alpha: 0 },
       kernel: "lanczos3",
