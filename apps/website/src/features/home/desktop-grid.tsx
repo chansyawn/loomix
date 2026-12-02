@@ -30,9 +30,7 @@ export function DesktopGrid() {
           </Link>
         ))}
         <div className={`${styles.activity} overflow-clip rounded-2xl`}>
-          <Suspense
-            fallback={<div className="h-full animate-pulse bg-muted" aria-label="加载中" />}
-          >
+          <Suspense fallback={<div className="h-full animate-pulse bg-card" aria-label="加载中" />}>
             <RecentActivity />
           </Suspense>
         </div>

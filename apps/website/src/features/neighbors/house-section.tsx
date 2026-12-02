@@ -50,7 +50,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
 export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
   return (
     <div className="grid gap-3">
-      <div className="grid auto-cols-fr grid-flow-col gap-6 rounded-xl bg-muted/60 px-2 py-3 @min-[27rem]/detail-content:p-4">
+      <div className="grid auto-cols-fr grid-flow-col gap-6 rounded-xl bg-card px-2 py-3 @min-[27rem]/detail-content:p-4">
         {stages.map((stage, index) => (
           <figure key={stage.id} className="min-w-0 text-center">
             <div className="relative">

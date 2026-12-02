@@ -92,7 +92,7 @@ function FlowerHybridizationGraph({
   }
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl bg-muted/40 p-2">
+    <div className="min-w-0 overflow-hidden rounded-xl bg-card p-2">
       <FlowerHybridizationViewport
         width={layout.width}
         height={layout.height}

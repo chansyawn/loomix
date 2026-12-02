@@ -59,7 +59,7 @@ body {
   color-scheme: light;
   --background: #f2eddd;
   --foreground: #584630;
-  --card: #faf5e3;
+  --card: #eee9d7;
   --card-foreground: var(--foreground);
   --popover: #fffae9;
   --popover-foreground: var(--foreground);
@@ -107,7 +107,7 @@ body {
   color-scheme: dark;
   --background: #211d19;
   --foreground: #e7d9bc;
-  --card: #2d2721;
+  --card: #27221d;
   --card-foreground: var(--foreground);
   --popover: #362e26;
   --popover-foreground: var(--foreground);
