@@ -24,5 +24,5 @@ function DyeingRoute() {
 
 function DyeingError() {
   const router = useRouter();
-  return <ListLoadError title="染发专题暂时无法加载" onRetry={() => void router.invalidate()} />;
+  return <ListLoadError title="染发配方暂时无法加载" onRetry={() => void router.invalidate()} />;
 }

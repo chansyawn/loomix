@@ -12,17 +12,17 @@ import { allColors, pickMatrixItem, type MatrixPick } from "./query";
 
 export function DyeingPage({ data }: { data?: DyeingTopic }) {
   const [openedFlower, setOpenedFlower] = useState(false);
-  if (data && !data.colors.length) return <ListEmpty title="染发" />;
+  if (data && !data.colors.length) return <ListEmpty title="染发配方" />;
   return (
-    <article className="@container/dyeing pt-2 pb-8" aria-label="染发" aria-busy={!data}>
-      <h1 className="mb-4 text-3xl font-semibold tracking-tight">染发</h1>
+    <article className="@container/dyeing pt-2 pb-8" aria-label="染发配方" aria-busy={!data}>
+      <h1 className="mb-4 text-3xl font-semibold tracking-tight">染发配方</h1>
       <Tabs
         defaultValue="color"
         onValueChange={(value) => {
           if (value === "flower") setOpenedFlower(true);
         }}
       >
-        <TabsList aria-label="染发查询方式" className="mb-3">
+        <TabsList aria-label="染发配方查询方式" className="mb-3">
           <TabsTrigger value="color" disabled={!data}>
             按发色查
           </TabsTrigger>

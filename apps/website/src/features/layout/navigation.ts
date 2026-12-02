@@ -32,8 +32,8 @@ export const omnidexNavigation = {
 export const flowersItem = { title: "花卉杂交", to: "/flowers", icon: Flower2Icon } as const;
 
 export const topicsNavigation = {
-  title: "专题",
-  items: [{ title: "染发", to: "/hair-dyeing", icon: PaletteIcon }, flowersItem],
+  title: "谷地工具",
+  items: [{ title: "染发配方", to: "/hair-dyeing", icon: PaletteIcon }, flowersItem],
 } as const;
 
 export const navigationGroups = [omnidexNavigation, topicsNavigation] as const;
