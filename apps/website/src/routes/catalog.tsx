@@ -4,8 +4,16 @@ import { CatalogPage } from "@/features/catalog/page";
 import { catalogSearchSchema, compactCatalogSearchMiddleware } from "@/features/catalog/search";
 import { CatalogLoading } from "@/features/catalog/states";
 import { ListLoadError } from "@/features/list-page/states";
+import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
+
 export const Route = createFileRoute("/catalog")({
   ssr: false,
+  head: ({ match }) =>
+    pageHead(
+      match.fullPath,
+      formatPageTitle("星布谷地万象收藏图鉴"),
+      "浏览《星布谷地》的家具、服饰、生物、植物、菜肴和杂物，按分类筛选或搜索名称，打开条目查看详细资料。",
+    ),
   validateSearch: catalogSearchSchema,
   search: { middlewares: [compactCatalogSearchMiddleware] },
   loader: () => loadCatalogOverview(),

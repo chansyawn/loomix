@@ -7,9 +7,16 @@ import {
   compactCreaturesSearchMiddleware,
 } from "@/features/creatures/search";
 import { CreaturesLoading, CreaturesLoadError } from "@/features/creatures/states";
+import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
 
 export const Route = createFileRoute("/creatures")({
   ssr: false,
+  head: ({ match }) =>
+    pageHead(
+      match.fullPath,
+      formatPageTitle("星布谷地生物图鉴"),
+      "查找《星布谷地》的生物，按类别和品阶筛选，浏览生物系列并查看各条目的资料。",
+    ),
   validateSearch: creaturesSearchSchema,
   search: { middlewares: [compactCreaturesSearchMiddleware] },
   loader: () => loadCreatures(),

@@ -4,11 +4,16 @@ import { ListLoadError } from "@/features/list-page/states";
 import { loadFlowersTopic } from "@/features/topics/flowers/data";
 import { FlowersPage } from "@/features/topics/flowers/page";
 import { flowersSearchSchema } from "@/features/topics/flowers/search";
-import { site } from "@/site";
+import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
 
 export const Route = createFileRoute("/flowers")({
   ssr: false,
-  head: () => ({ meta: [{ title: `${flowersItem.title} · 专题 · ${site.name}` }] }),
+  head: ({ match }) =>
+    pageHead(
+      match.fullPath,
+      formatPageTitle(`星布谷地${flowersItem.title}图谱`),
+      "按花卉品种查看《星布谷地》的杂交派生图，查找不同花色的亲本组合，并打开花朵的图鉴资料。",
+    ),
   validateSearch: flowersSearchSchema,
   staleTime: Infinity,
   loader: () => loadFlowersTopic(),

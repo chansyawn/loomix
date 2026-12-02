@@ -6,9 +6,16 @@ import {
   miscellaneousSearchSchema,
 } from "@/features/miscellaneous/search";
 import { MiscellaneousLoadError, MiscellaneousLoading } from "@/features/miscellaneous/states";
+import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
 
 export const Route = createFileRoute("/miscellaneous")({
   ssr: false,
+  head: ({ match }) =>
+    pageHead(
+      match.fullPath,
+      formatPageTitle("星布谷地杂物图鉴"),
+      "查找《星布谷地》的材料、道具和货币等杂物，按类别或名称筛选，打开详情查看物品资料与用途。",
+    ),
   validateSearch: miscellaneousSearchSchema,
   search: { middlewares: [compactMiscellaneousSearchMiddleware] },
   loader: () => loadMiscellaneous(),

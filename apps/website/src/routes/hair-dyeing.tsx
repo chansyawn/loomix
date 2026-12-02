@@ -2,11 +2,16 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { ListLoadError } from "@/features/list-page/states";
 import { loadDyeingTopic } from "@/features/topics/hair-dyeing/data";
 import { DyeingPage } from "@/features/topics/hair-dyeing/page";
-import { site } from "@/site";
+import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
 
 export const Route = createFileRoute("/hair-dyeing")({
   ssr: false,
-  head: () => ({ meta: [{ title: `染发 · 专题 · ${site.name}` }] }),
+  head: ({ match }) =>
+    pageHead(
+      match.fullPath,
+      formatPageTitle("星布谷地染发配方与花材"),
+      "按目标发色查询《星布谷地》的染发配方，或用手头的花材反查可染发色，查看单花和双花搭配。",
+    ),
   loader: () => loadDyeingTopic(),
   pendingComponent: () => <DyeingPage />,
   errorComponent: DyeingError,

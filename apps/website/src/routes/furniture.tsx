@@ -7,9 +7,16 @@ import {
   compactFurnitureSearchMiddleware,
 } from "@/features/furniture/search";
 import { FurnitureLoading, FurnitureLoadError } from "@/features/furniture/states";
+import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
 
 export const Route = createFileRoute("/furniture")({
   ssr: false,
+  head: ({ match }) =>
+    pageHead(
+      match.fullPath,
+      formatPageTitle("星布谷地家具图鉴"),
+      "查询《星布谷地》的家具与套组，按类别、品阶、颜色和材质筛选家具，查看同套家具和物品资料。",
+    ),
   validateSearch: furnitureSearchSchema,
   search: { middlewares: [compactFurnitureSearchMiddleware] },
   loader: () => loadFurniture(),

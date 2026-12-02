@@ -7,9 +7,16 @@ import {
   starseaSearchSchema,
 } from "@/features/starsea/search";
 import { StarseaError, StarseaListLoading } from "@/features/starsea/states";
+import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
 
 export const Route = createFileRoute("/starsea")({
   ssr: false,
+  head: ({ match }) =>
+    pageHead(
+      match.fullPath,
+      formatPageTitle("星布谷地星海与星屿资料"),
+      "按星海区域查找《星布谷地》的星屿，打开星屿资料查看生物、特产和友邻邂逅提示。",
+    ),
   validateSearch: starseaSearchSchema,
   search: { middlewares: [starseaSearchMiddleware] },
   loader: () => loadStarseaList(),

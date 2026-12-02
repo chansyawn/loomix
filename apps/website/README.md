@@ -30,6 +30,7 @@
 - 物品详情的「关联物品」按玩家会来回对照的关系分组，例如同款服饰、同一友邻的其他服饰、种植与收获。家具套组、服饰套装和生物、植物、菜肴系列都按目录顺序展示完整成员。集合概览可切换到任一成员，成员页可切换到概览和其余成员。
 - [关联导航查询](src/features/omnidex/detail-navigation-model.ts)保留所有非空分组。每组列出所有可打开的其他详情，组内按物品 ID 去重。同一物品属于多个分组时，在每组内分别展示。
 - 玩法专题使用顶层路由（如 `/hair-dyeing`），在[导航分组](src/features/layout/navigation.ts)登记。[染发专题](src/features/topics/hair-dyeing/data.ts)从同一资源清单读取染发数据、物品目录和图片索引，和花朵详情共用鲜花匹配规则。
+- 为公开入口在路由的 `head` 中维护独立标题和描述，通过[共享 SEO 函数](src/infrastructure/seo/head.ts)生成规范 URL。希望搜索引擎收录该入口时，在 [sitemap 清单](src/infrastructure/seo/sitemap.ts)登记规范路径，并检查初始 HTML 的 `canonical` 与 sitemap 一致。
 
 ## 数据与资源
 

@@ -4,9 +4,16 @@ import { loadPlants } from "@/features/plants/data";
 import { PlantsPage } from "@/features/plants/plants-page";
 import { compactPlantsSearchMiddleware, plantsSearchSchema } from "@/features/plants/search";
 import { PlantsLoadError, PlantsLoading } from "@/features/plants/states";
+import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
 
 export const Route = createFileRoute("/plants")({
   ssr: false,
+  head: ({ match }) =>
+    pageHead(
+      match.fullPath,
+      formatPageTitle("星布谷地植物图鉴"),
+      "查找《星布谷地》的作物和花卉，浏览植物系列，查看种植、收获及花卉杂交相关资料。",
+    ),
   validateSearch: plantsSearchSchema,
   search: { middlewares: [compactPlantsSearchMiddleware] },
   loader: () => loadPlants(),
