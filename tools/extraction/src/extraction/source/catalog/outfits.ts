@@ -27,7 +27,10 @@ export function readOutfits(
     if (!use) throw new Error(`Missing neighbor outfit image ${outfit.id}`);
     const tags = metadata.record(outfit.id);
     const targetId = outfit.playerItemId;
-    const target = targetId === null ? undefined : context.main.get(targetId);
+    const sourceRow = outfitRows.get(outfit.id)!;
+    const playerItemField = profile.fields.neighborOutfitModels + 4;
+    const rawTargetId = tables.uint(sourceRow, playerItemField);
+    const target = context.main.get(rawTargetId);
     const value: ObservedItemOf<"neighborOutfit"> = {
       id: outfit.id,
       kind: "neighborOutfit",
@@ -38,7 +41,7 @@ export function readOutfits(
       tagIds: tags.value.tagIds,
       category: outfit.slotNameZh,
       neighborId: outfit.neighborId,
-      playerItemId: target ? targetId : null,
+      playerItemId: targetId,
       bodyTypes: outfit.bodyTypes,
     };
     const sources = sourcesById.get(outfit.id) ?? [];
@@ -59,11 +62,9 @@ export function readOutfits(
         ruleId: "client.neighborOutfit.explicit_configuration",
         reasonCode: value[field] === null ? "not_configured" : null,
       });
-    const relationSources: EvidenceSource[] = [
-      uintSource(outfitRows.get(outfit.id)!, profile.fields.neighborOutfitModels + 4, targetId),
-    ];
+    const relationSources: EvidenceSource[] = [uintSource(sourceRow, playerItemField, rawTargetId)];
     if (target) relationSources.push(fieldSource(target, [0]));
-    else if (targetId !== null)
+    else if (rawTargetId !== null)
       relationSources.push({
         kind: "tableScan",
         file: "prepared/ed.obb",
@@ -73,14 +74,17 @@ export function readOutfits(
       owner: "item",
       id: outfit.id,
       field: "playerItemId",
-      status: target ? "confirmed" : targetId === null ? "absent" : "unresolved",
+      status: targetId !== null ? "confirmed" : rawTargetId === null ? "absent" : "unresolved",
       sources: relationSources,
       ruleId: "client.neighborOutfit.explicit_configuration",
-      reasonCode: target
-        ? null
-        : targetId === null
-          ? "not_configured"
-          : "player_item_id_unresolved",
+      reasonCode:
+        targetId !== null
+          ? null
+          : rawTargetId === null
+            ? "not_configured"
+            : target
+              ? "player_item_id_outside_matching_scope"
+              : "player_item_id_unresolved",
     });
     proofs.push({
       owner: "item",

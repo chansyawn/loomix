@@ -12,7 +12,7 @@ import { createFixture, fixtureRows, type FixtureRows } from "./fixtures/tables.
 import { readOutfits } from "../catalog/outfits.ts";
 import { readNeighborOutfits } from "./outfits.ts";
 import { verifyCatalogReferences } from "../../../verify/catalog-references.ts";
-import { datasetFixture } from "../../../../../../packages/schema/tests/fixture.ts";
+import { datasetFixture, material } from "../../../../../../packages/schema/tests/fixture.ts";
 
 type Cell = FixtureRows[number][number][number];
 
@@ -26,6 +26,7 @@ function outfitRows(): FixtureRows {
   const rows = fixtureRows();
   rows[327]!.push(
     cells(14, { 0: 60001, 1: { text: "玩家同款帽子" } }),
+    cells(14, { 0: 60009, 1: { text: "非装扮物品" } }),
     cells(14, {
       0: 1160001,
       1: { text: "友邻同款帽子" },
@@ -39,8 +40,8 @@ function outfitRows(): FixtureRows {
     rows[334]!.push(
       cells(28, {
         0: id,
-        4: `UISprite/Load/Item/${id}_s`,
-        5: `UISprite/Load/Item/${id}_b`,
+        4: id === 60002 ? "UISprite/Load/Item/Cloud" : `UISprite/Load/Item/${id}_s`,
+        5: id === 60002 ? "UISprite/Load/Item/Cloud" : `UISprite/Load/Item/${id}_b`,
         27: { text: "帽子描述" },
       }),
     );
@@ -57,22 +58,42 @@ function outfitRows(): FixtureRows {
     }),
     cells(8, { 0: 60002, 1: 11, 2: 5001, 3: "NpcOutfits/Small/60002", 7: 60003 }),
     cells(8, { 0: 1160002, 2: 5001, 3: "NpcOutfits/Small/1160002" }),
-    cells(8, { 0: 60004, 1: 1014, 2: 5001, 3: "NpcOutfits/Small/60004" }),
+    cells(8, { 0: 1160003, 1: 11, 7: 60009 }),
+    cells(8, { 0: 1160004, 1: 1014, 7: 60001 }),
     cells(8, { 0: 60005, 2: 5001, 3: "NpcOutfits/Small/60005" }),
+    cells(8, { 0: 60008, 1: 11, 7: 60001 }),
   );
   return rows;
 }
 
-test("玩家同款区分无编号、编号找不到物品和对应物品已确认", ({ onTestFinished }) => {
+function outfitFixture(rows = outfitRows(), wardrobeIds = [60002, 60005, 1160004]) {
+  const fixture = createFixture(rows);
+  fixture.input.outfitAdmission = {
+    wardrobeItemIds: new Set(wardrobeIds),
+    playerDressUpIds: new Set([60001]),
+  };
+  return fixture;
+}
+
+test("同款证据保留未解析和不符合准入的原始物品编号", ({ onTestFinished }) => {
   const rows = outfitRows();
   rows[487]!.push(cells(8, { 0: 60006, 1: 11, 2: 5001, 3: "NpcOutfits/Small/60006" }));
-  rows[327] = [...rows[327]!.map((row) => row.slice(0, 2)), [60006, { text: "无同款帽子" }]];
-  rows[334]!.push(cells(28, { 0: 60006, 5: "UISprite/60006" }));
+  rows[487]![3]![2] = 5001;
+  rows[487]![3]![3] = "NpcOutfits/Small/1160003";
+  rows[327] = [
+    ...rows[327]!.map((row) => row.slice(0, 2)),
+    [60006, { text: "无同款帽子" }],
+    [1160003, { text: "衣橱帽子" }],
+  ];
+  rows[334]!.push(
+    cells(28, { 0: 60006, 5: "UISprite/60006" }),
+    cells(28, { 0: 1160003, 5: "UISprite/1160003" }),
+  );
   rows[730] = [[0]];
-  const fixture = createFixture(rows);
+  const fixture = outfitFixture(rows, [60002, 60006, 1160003]);
   onTestFinished(fixture.cleanup);
-  const { tables, tagIndex } = fixture.input;
-  const outfits = readNeighborOutfits(tables, new Set([11]), [], []);
+  const { tables, tagIndex, outfitAdmission } = fixture.input;
+  const outfits = readNeighborOutfits(tables, new Set([11]), outfitAdmission, [], []);
   const result = readOutfits(
     {
       tables,
@@ -91,8 +112,20 @@ test("玩家同款区分无编号、编号找不到物品和对应物品已确�
       fieldPath: field,
     }));
   assert.deepEqual(
-    fields.map((proof) => proof.status),
-    ["unresolved", "absent", "confirmed"],
+    fields.map(({ status, reasonCode }) => [status, reasonCode]),
+    [
+      ["unresolved", "player_item_id_unresolved"],
+      ["absent", "not_configured"],
+      ["confirmed", null],
+      ["unresolved", "player_item_id_outside_matching_scope"],
+    ],
+  );
+  assert.deepEqual(
+    result.items.map(({ playerItemId }) => playerItemId),
+    [null, null, 60001, null],
+  );
+  assert.ok(
+    fields[3]!.sources.some((source) => source.kind === "table" && source.rawUint === 60009),
   );
   const catalog = datasetFixture().catalog;
   catalog.items = result.items.map((item) => ({
@@ -100,6 +133,7 @@ test("玩家同款区分无编号、编号找不到物品和对应物品已确�
     acquisitionHints: null,
     image: { assetId: "hat", variant: "icon" },
   }));
+  catalog.items.push({ ...material(60001), kind: "dressUp", category: "头戴物" }, material(60009));
   const verify = () => verifyCatalogReferences(catalog, tables, fields);
   verify();
   fields[0]!.status = "absent";
@@ -107,7 +141,7 @@ test("玩家同款区分无编号、编号找不到物品和对应物品已确�
 });
 
 test("提取已确认的友邻装扮、玩家同款关系与配置表依据", (context) => {
-  const fixture = createFixture(outfitRows());
+  const fixture = outfitFixture();
   context.onTestFinished(fixture.cleanup);
   const { database, outfits, audit } = extractNeighborBundle(fixture.input);
   assert.deepEqual(
@@ -122,15 +156,18 @@ test("提取已确认的友邻装扮、玩家同款关系与配置表依据", (c
   assert.equal(matching.slotNameZh, "头戴物");
   assert.deepEqual(matching.bodyTypes, ["small", "medium", "big"]);
   const native = outfits[0]!;
-  assert.equal(native.playerItemId, 60003);
+  assert.equal(native.playerItemId, null);
+  assert.equal(native.imagePath, "UISprite/Load/Item/Cloud");
   assert.deepEqual(
     audit.exclusions
       .filter((entry) => entry.kind === "outfit")
       .map(({ key, reason }) => [key, reason]),
     [
-      ["1160002", "missing_explicit_player_counterpart"],
-      ["60004", "not_in_allowlist"],
-      ["60005", "unconfirmed_neighbor_association"],
+      ["1160002", "no_wardrobe_delivery_or_player_counterpart"],
+      ["1160003", "no_wardrobe_delivery_or_player_counterpart"],
+      ["1160004", "not_in_allowlist"],
+      ["60005", "no_wardrobe_delivery_or_player_counterpart"],
+      ["60008", "no_wardrobe_delivery_or_player_counterpart"],
     ],
   );
   assert.equal(audit.counts.outfits, 2);
@@ -159,10 +196,10 @@ test("提取已确认的友邻装扮、玩家同款关系与配置表依据", (c
 
 test("outfit serialization is stable across row order and equivalent duplicate displays", (context) => {
   const rows = outfitRows();
-  const first = createFixture(rows);
+  const first = outfitFixture(rows);
   rows[334]!.push([...rows[334]![0]!]);
   for (const records of Object.values(rows)) records.reverse();
-  const second = createFixture(rows);
+  const second = outfitFixture(rows);
   context.onTestFinished(first.cleanup);
   context.onTestFinished(second.cleanup);
   assert.equal(
@@ -227,13 +264,13 @@ for (const { name, change, error } of invalidSources)
   test(`rejects ${name} in outfit source tables`, (context) => {
     const rows = outfitRows();
     change(rows);
-    const fixture = createFixture(rows);
+    const fixture = outfitFixture(rows);
     context.onTestFinished(fixture.cleanup);
     assert.throws(() => extractNeighbors(fixture.input), error);
   });
 
 test("outfit validation and frozen-source verification reject incomplete or tampered records", (context) => {
-  const fixture = createFixture(outfitRows());
+  const fixture = outfitFixture();
   context.onTestFinished(fixture.cleanup);
   const bundle = extractNeighborBundle(fixture.input);
   const outfitData = {

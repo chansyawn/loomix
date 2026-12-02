@@ -259,9 +259,9 @@ export const profile = {
     tags: { love: 0, favor: 51, dislike: 18 },
   },
   expectedNeighborOutfits: {
-    total: 217,
+    total: 182,
     matching: 182,
-    neighborSpecific: 35,
+    neighborSpecific: 0,
   },
   expectedCatalog: {
     "furniture.set": 44,

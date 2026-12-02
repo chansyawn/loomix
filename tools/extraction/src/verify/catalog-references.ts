@@ -20,6 +20,9 @@ export function verifyCatalogReferences(
   );
   const outfits = tables.byId(profile.roots.neighborOutfits);
   const main = tables.byId(profile.roots.items);
+  const playerDressUpIds = new Set(
+    catalog.items.filter((item) => item.kind === "dressUp").map((item) => item.id),
+  );
   const displays = tables.rows(profile.roots.ui);
   const playerItemField = profile.fields.neighborOutfitModels + 4;
   const scan = (table: number): EvidenceSource => ({
@@ -33,7 +36,8 @@ export function verifyCatalogReferences(
       assert.ok(row);
       const id = tables.uint(row, playerItemField);
       const target = main.get(id);
-      assert.equal(item.playerItemId, target ? id : null, `Player item for outfit ${item.id}`);
+      const matching = item.id >= 1_000_000 && id !== null && playerDressUpIds.has(id);
+      assert.equal(item.playerItemId, matching ? id : null, `Player item for outfit ${item.id}`);
       const source = fieldSource(row, [playerItemField]);
       if (id !== null) source.rawUint = id;
       const sources: EvidenceSource[] = [source];
@@ -44,8 +48,14 @@ export function verifyCatalogReferences(
         item.id,
         "playerItemId",
         sources,
-        id === null ? "absent" : target ? "confirmed" : "unresolved",
-        id === null ? "not_configured" : target ? null : "player_item_id_unresolved",
+        id === null ? "absent" : matching ? "confirmed" : "unresolved",
+        id === null
+          ? "not_configured"
+          : matching
+            ? null
+            : target
+              ? "player_item_id_outside_matching_scope"
+              : "player_item_id_unresolved",
       );
     }
     if (

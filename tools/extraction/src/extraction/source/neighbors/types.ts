@@ -13,11 +13,17 @@ export type NeighborStoryParagraph = NeighborStoryChapter["paragraphs"][number];
 
 export type GiftPreferenceLevel = "love" | "favor" | "dislike";
 
+export interface NeighborOutfitAdmission {
+  wardrobeItemIds: ReadonlySet<number>;
+  playerDressUpIds: ReadonlySet<number>;
+}
+
 export interface NeighborExtractionInput {
   tables: Tables;
   memoEntries: import("./memo-entries.ts").MemoEntry[];
   source: NeighborSource;
   tagIndex: import("../gameplay-tags/client.ts").ClientGameplayTagIndex;
+  outfitAdmission: NeighborOutfitAdmission;
 }
 
 export interface NeighborExtractionAudit {

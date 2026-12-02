@@ -106,11 +106,22 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       false,
       iconReferences(seed.id),
     );
+  const purchases = readPurchaseOffers(context.tables);
   const neighbors = extractNeighborBundle({
     memoEntries: readMemoEntries(source),
     tables: context.tables,
     source: { ...catalogSource, manifestId: profile.manifestId },
     tagIndex: context.gameplayTags.index,
+    outfitAdmission: {
+      wardrobeItemIds: new Set(
+        purchases.data.purchaseOffers
+          .filter(({ shopId }) => shopId === "neighborWardrobe")
+          .map(({ deliveredItemId }) => deliveredItemId),
+      ),
+      playerDressUpIds: new Set(
+        [...context.scope.groups].filter(([, group]) => group === "dressUp.item").map(([id]) => id),
+      ),
+    },
   });
   const neighborSources = (id: number): EvidenceSource[] =>
     neighbors.audit.records
@@ -192,7 +203,6 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     ),
   );
   const discovery = readVignetteDiscovery(source, index);
-  const purchases = readPurchaseOffers(context.tables);
   const neighborImages = readNeighborImages(
     context.tables,
     neighbors.database.neighbors,

@@ -229,6 +229,7 @@ export function createFixture(rows = fixtureRows()): {
       tables,
       content,
       source,
+      outfitAdmission: { wardrobeItemIds: new Set(), playerDressUpIds: new Set() },
       tagIndex: createGameplayTagIndex([
         { id: 50000, internalName: "食物", displayName: "食物", enumName: null, parentId: null },
       ]),

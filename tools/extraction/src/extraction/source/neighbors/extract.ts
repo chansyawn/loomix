@@ -46,7 +46,13 @@ export function extractNeighborBundle(input: NeighborExtractionInput): {
     records,
     exclusions,
   );
-  const outfitReadings = readNeighborOutfits(tables, accepted, records, exclusions);
+  const outfitReadings = readNeighborOutfits(
+    tables,
+    accepted,
+    input.outfitAdmission,
+    records,
+    exclusions,
+  );
   const outfits = parseNeighborOutfitDatabase({
     source,
     items: normalizeNeighborOutfit(outfitReadings.map((reading) => reading.value)),

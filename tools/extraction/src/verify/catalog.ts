@@ -158,6 +158,7 @@ export function verifyCatalogSources(
     花套组: "plant",
     烹饪套组: "dish",
   };
+  const playerDressUpIds = new Set<number>();
   for (const id of expectedBase) {
     const item = dataset.catalog.items.find((entry) => entry.id === id);
     const collection = dataset.catalog.collections.find((entry) => entry.id === id);
@@ -232,6 +233,7 @@ export function verifyCatalogSources(
     }
     assert.ok(item && item.kind !== "reference");
     assert.equal(item.kind, kind, `Independent item classification ${id}`);
+    if (kind === "dressUp") playerDressUpIds.add(id);
     if ("category" in item)
       assert.equal(item.category, category, `Independent display category ${id}`);
   }
@@ -244,13 +246,18 @@ export function verifyCatalogSources(
     allowed,
     "Independent frozen neighbor admission",
   );
-  const outfits = tables.rows(profile.roots.neighborOutfits).filter((row) => {
+  const wardrobeItemIds = new Set(
+    dataset.catalog.purchaseOffers
+      .filter((offer) => offer.shopId === "neighborWardrobe")
+      .map((offer) => offer.deliveredItemId),
+  );
+  const outfits = tables.rows(profile.roots.neighborOutfits).flatMap((row) => {
+    const id = tables.id(row);
     const npc = tables.uint(row, 1),
       player = tables.uint(row, profile.fields.neighborOutfitModels + 4);
-    return (
-      (npc === null || allowedIds.has(npc)) &&
-      (npc !== null || (tables.id(row) >= 1_000_000 && player !== null))
-    );
+    if (npc !== null && !allowedIds.has(npc)) return [];
+    if (id >= 1_000_000 && player !== null && playerDressUpIds.has(player)) return [id];
+    return npc !== null && wardrobeItemIds.has(id) ? [id] : [];
   });
   assert.deepEqual(
     sorted(
@@ -258,7 +265,7 @@ export function verifyCatalogSources(
         .filter((entry) => entry.kind === "neighborOutfit")
         .map((entry) => entry.id),
     ),
-    sorted(outfits.map((row) => tables.id(row))),
+    sorted(outfits),
     "Independent outfit admission",
   );
   const seedIds = observations.diagnostics.collection.seeds.map((entry) => entry.id);
@@ -283,7 +290,7 @@ export function verifyCatalogSources(
     ...seedIds,
     ...cardIds,
     ...verifyCookingItems(dataset.catalog, tables, observations.diagnostics.cookingItemExclusions),
-    ...outfits.map((row) => tables.id(row)),
+    ...outfits,
     ...relatedItemIds,
   ]);
   const expectedStages = new Set(
