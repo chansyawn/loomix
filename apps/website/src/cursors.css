@@ -1,10 +1,10 @@
 @layer base {
   @media (any-pointer: fine) {
     html {
-      --cursor-pointer: url("./assets/cursors/pointer.png") 9 1, pointer;
+      --cursor-pointer: url("./assets/cursors/pointer.svg") 9 1, pointer;
 
       cursor:
-        url("./assets/cursors/default.png") 0 0,
+        url("./assets/cursors/default.svg") 0 0,
         auto;
     }
 
