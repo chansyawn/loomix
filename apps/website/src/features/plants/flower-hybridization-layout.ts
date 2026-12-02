@@ -1,7 +1,7 @@
 import { orderFlowerHybridizationRows } from "./flower-hybridization-order";
 import type { FlowerHybridizationSeries } from "./model";
 
-export const flowerCardHeight = 54;
+export const flowerCardHeight = 58;
 export const flowerCardMaxWidth = 190;
 
 const padding = 14;

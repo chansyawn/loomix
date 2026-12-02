@@ -27,13 +27,13 @@ function FlowerHybridizationCard({
   return (
     <div
       className={cn(
-        "absolute w-max rounded-lg focus-within:z-10",
+        "absolute w-max rounded-2xl *:h-full focus-within:z-10",
         reference
           ? "outline-1 -outline-offset-1 outline-border outline-dashed"
           : "-translate-x-1/2",
         highlighted && "outline-2 outline-ring",
       )}
-      style={{ ...style, maxWidth: flowerCardMaxWidth }}
+      style={{ ...style, height: flowerCardHeight, maxWidth: flowerCardMaxWidth }}
     >
       <GameplayRelationItem name={name} media={media} destination={destination} />
     </div>
@@ -92,7 +92,7 @@ function FlowerHybridizationGraph({
   }
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border bg-background p-2">
+    <div className="min-w-0 overflow-hidden rounded-xl bg-muted/40 p-2">
       <FlowerHybridizationViewport
         width={layout.width}
         height={layout.height}
@@ -128,9 +128,11 @@ function FlowerHybridizationGraph({
               strokeWidth={1.3}
             >
               {inputs.map(({ id, path }) => (
-                <path key={id} d={path} />
+                <path key={id} d={path} strokeLinecap="butt" />
               ))}
-              {referenceStem && <path d={referenceStem} strokeDasharray="2 2" />}
+              {referenceStem && (
+                <path d={referenceStem} strokeDasharray="2 2" strokeLinecap="butt" />
+              )}
               <path d={outputPath} markerEnd={`url(#${markerId})`} />
             </g>
           ))}
