@@ -2,7 +2,8 @@ import { displayValues } from "../omnidex-view";
 import { Link } from "@tanstack/react-router";
 import { Skeleton } from "@/ui/components/skeleton";
 import { ResourceImage } from "@/ui/resource-image";
-import { CatalogItemLink } from "@/features/omnidex/item-link";
+import { GameplayRelationItem } from "@/features/omnidex/gameplay-relation-item";
+import { cardFaceMedia } from "@/features/omnidex/card-face-image";
 import type { PlantItem, PlantSeries } from "../omnidex-view";
 import type { PlantsData } from "./data";
 import type { PlantSeed, PlantStock } from "./model";
@@ -13,7 +14,7 @@ import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "../omnidex/membership";
 import { seedSeries } from "./model";
 import type { View } from "./search";
-import { catalogEntryLocation } from "../omnidex/entry-location";
+import { catalogEntryLocation, relatedItemLocation } from "../omnidex/entry-location";
 import { PlantSeedLinks, SeedNameLink } from "./seed-info";
 
 export type PlantsRow = PlantItem | PlantSeries | PlantSeed | PlantStock;
@@ -65,14 +66,19 @@ function SeedProductLinks({
   seed: PlantSeed;
   itemRefs: PlantsData["itemRefs"] | undefined;
 }) {
-  const origin = useOmnidexOrigin();
   if (!itemRefs) return null;
   return (
-    <div className="flex flex-wrap gap-x-3 gap-y-1">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
       {seed.plantIds.map((id) => {
         const product = itemRefs.get(id);
         return product ? (
-          <CatalogItemLink key={id} item={product} state={{ omnidexOrigin: origin }} />
+          <GameplayRelationItem
+            key={id}
+            variant="inline"
+            name={product.name}
+            media={cardFaceMedia(product.image, product.cardBackground)}
+            destination={relatedItemLocation(product)}
+          />
         ) : (
           <span key={id} className="text-muted-foreground">
             未收录
@@ -151,7 +157,15 @@ export function plantsTableColumns(
         id: "harvest",
         header: "可收获",
         width: 180,
-        cell: (row) => ("harvest" in row ? <NameLink record={row.harvest} /> : null),
+        cell: (row) =>
+          "harvest" in row ? (
+            <GameplayRelationItem
+              variant="inline"
+              name={row.harvest.name}
+              media={row.harvest.image}
+              destination={catalogEntryLocation(row.harvest)}
+            />
+          ) : null,
       },
     ];
   const memberships = indexMembership(groups, (group) => group.plantIds);
