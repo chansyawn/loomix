@@ -42,9 +42,9 @@ export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
   return (
     <div className="min-w-0 *:scroll-ps-20 @md/dyeing:*:overflow-visible">
       <Table aria-label="染发配方与花材总览" className="min-w-md table-fixed text-center">
-        <thead className="sticky top-0 z-30 bg-background text-xs">
-          <tr className="*:h-8 *:border-b *:font-semibold">
-            <th scope="col" className={cn(rowHeadingClass, "w-20")}>
+        <thead className="sticky top-0 z-30 bg-muted text-xs">
+          <tr className="*:h-8 *:font-semibold">
+            <th scope="col" className={cn(rowHeadingClass, "w-20 bg-muted")}>
               匹配色
             </th>
             {data.colors.map((tag) => (
@@ -312,9 +312,9 @@ function FlowerRows({
           </tr>
         ))}
       </tbody>
-      <tfoot className="text-xs">
-        <tr className="tabular-nums *:border-t *:pt-1">
-          <th scope="row" className={rowHeadingClass}>
+      <tfoot className="bg-muted text-xs font-medium">
+        <tr className="tabular-nums *:py-2">
+          <th scope="row" className={cn(rowHeadingClass, "bg-muted")}>
             各色合计
           </th>
           {data.colors.map((tag) => (

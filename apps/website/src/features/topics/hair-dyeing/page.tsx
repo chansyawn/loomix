@@ -6,6 +6,7 @@ import { ColorLookup } from "./color-lookup";
 import { LookupFilters, QualityFilter, TargetFilter } from "./filters";
 import { FlowerLookup } from "./flower-lookup";
 import { DyeingMatrix } from "./matrices";
+import { MaterialPanel } from "./recipe-materials";
 import type { DyeingTopic } from "./model";
 import { allColors, pickMatrixItem, type MatrixPick } from "./query";
 
@@ -55,22 +56,22 @@ function ColorLookupLoading() {
           <Skeleton className="h-8 w-full max-w-96" />
           <Skeleton className="h-8 w-full max-w-64" />
         </LookupFilters>
-        <div className="my-5 flex items-center gap-3">
-          <Skeleton className="size-12" />
+        <div className="mb-5 flex items-center gap-3">
+          <Skeleton className="size-14 shrink-0" />
           <div className="grid gap-1">
             <Skeleton className="h-7 w-24" />
             <Skeleton className="h-5 w-36" />
           </div>
         </div>
         <Skeleton className="mb-3 h-8 w-full max-w-64" />
-        <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg border p-3 @lg/dyeing:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] @lg/dyeing:p-5">
+        <MaterialPanel label="可用花材">
           {[0, 1].map((index) => (
             <div key={index} className="grid gap-2">
               <Skeleton className="h-6 w-2/3" />
               <Skeleton className="h-12 w-full" />
             </div>
           ))}
-        </div>
+        </MaterialPanel>
       </div>
     </>
   );

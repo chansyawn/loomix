@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
+import { cn } from "@/ui/lib/utils";
 import { FlowerRelation } from "./flower-relation";
 import type { DyeFlower, DyeGroup, DyeingTopic, DyeRecipe } from "./model";
 import { flowersForQuality } from "./query";
@@ -47,7 +48,7 @@ export function MaterialGroup({
 }) {
   return (
     <div className="min-w-0 only:col-span-full">
-      <Heading className="mb-2 border-b pb-2 text-sm font-semibold">
+      <Heading className="mb-2 text-sm font-semibold">
         {tag}匹配 <ResultCount count={flowers.length} />
       </Heading>
       <FlowerList>
@@ -61,11 +62,22 @@ export function MaterialGroup({
   );
 }
 
-export function MaterialPanel({ label, children }: { label: string; children: ReactNode }) {
+export function MaterialPanel({
+  label,
+  children,
+  inset = "default",
+}: {
+  label: string;
+  children: ReactNode;
+  inset?: "default" | "flush";
+}) {
   return (
     <section
       aria-label={label}
-      className="mt-3 grid grid-cols-2 gap-3 rounded-lg border bg-card p-3 @lg/dyeing:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] @lg/dyeing:gap-4 @lg/dyeing:p-5"
+      className={cn(
+        "mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-5 rounded-2xl bg-card py-4 @lg/dyeing:py-5",
+        inset === "default" && "px-4 @lg/dyeing:px-5",
+      )}
     >
       {children}
     </section>

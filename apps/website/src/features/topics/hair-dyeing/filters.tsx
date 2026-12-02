@@ -6,7 +6,7 @@ import type { DyeingTopic } from "./model";
 import { shortColorName } from "./query";
 
 export function LookupFilters({ children }: { children: ReactNode }) {
-  return <div className="mb-3 grid gap-2.5 border-b pb-4">{children}</div>;
+  return <div className="mb-6 grid gap-2.5">{children}</div>;
 }
 
 function FilterRow({
@@ -25,7 +25,7 @@ function FilterRow({
   const selected = value?.toString() ?? "all";
   return (
     <div className="flex items-start gap-2 text-sm">
-      <span className="flex-none leading-8 font-medium">{label}</span>
+      <span className="flex-none text-xs/8 font-medium text-muted-foreground">{label}</span>
       <ToggleGroup
         aria-label={label}
         className="min-w-0 flex-wrap"

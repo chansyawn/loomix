@@ -29,10 +29,10 @@ export function ColorLookup({ data }: { data: DyeingTopic }) {
         <TargetFilter data={data} value={targetId} allowAll={false} onChange={setTargetId} />
         <QualityFilter data={data} value={quality} onChange={setQuality} />
       </LookupFilters>
-      <div className="my-5 flex items-center gap-3">
-        <SwatchFace shape="group" color={target.color} scaleOutline className="size-12" />
-        <div className="grid gap-1">
-          <h2 className="text-xl font-semibold">{target.name}</h2>
+      <div className="mb-5 flex items-center gap-3">
+        <SwatchFace shape="group" color={target.color} scaleOutline className="size-14 shrink-0" />
+        <div className="grid min-w-0 gap-1">
+          <h2 className="font-heading text-2xl/tight font-semibold">{target.name}</h2>
           <CandidateShades group={target} />
         </div>
       </div>
@@ -65,7 +65,7 @@ export function ColorLookup({ data }: { data: DyeingTopic }) {
       ) : (
         <Empty>
           <EmptyDescription>当前品阶没有可用配方</EmptyDescription>
-          <Button variant="secondary" className="h-7" onClick={() => setQuality(null)}>
+          <Button variant="secondary" size="sm" onClick={() => setQuality(null)}>
             查看全部品阶
           </Button>
         </Empty>

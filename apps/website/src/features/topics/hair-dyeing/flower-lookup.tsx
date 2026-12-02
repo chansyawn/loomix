@@ -50,14 +50,14 @@ export function FlowerLookup({ data }: { data: DyeingTopic }) {
       </LookupFilters>
       {selected ? (
         <>
-          <div className="my-4 flex flex-wrap items-center gap-3">
-            <div aria-live="polite" className="flex min-w-0 items-center">
+          <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div aria-live="polite" className="grid min-w-0 justify-items-start">
               <FlowerRelation flower={selected} />
+              <span className="text-xs text-muted-foreground">染发匹配色 · {selected.tag}</span>
             </div>
-            <span className="text-xs text-muted-foreground">染发匹配色 · {selected.tag}</span>
             <Button
               variant="secondary"
-              className="h-7"
+              size="sm"
               autoFocus
               aria-label={`更换花材，当前为${selected.name}`}
               onClick={() => {

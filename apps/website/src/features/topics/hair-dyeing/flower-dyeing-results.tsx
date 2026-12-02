@@ -36,7 +36,7 @@ export function FlowerDyeingResults({
             <AccordionTrigger>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="flex items-center gap-2">
-                  <SwatchFace shape="group" color={group.color} className="size-6" />
+                  <SwatchFace shape="group" color={group.color} scaleOutline className="size-6" />
                   {group.name}
                 </span>
                 <span className="text-xs font-normal text-muted-foreground">
@@ -51,7 +51,7 @@ export function FlowerDyeingResults({
               <CandidateShades group={group} />
               {single && <p className="mt-2">单独使用{flowerName}即可染出此色系。</p>}
               {partners.length > 0 && (
-                <MaterialPanel label="搭配花材">
+                <MaterialPanel label="搭配花材" inset="flush">
                   {partners.map(({ tag, flowers }) => (
                     <MaterialGroup
                       key={tag}
