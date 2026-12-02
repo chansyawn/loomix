@@ -10,6 +10,13 @@ export interface ListTab<V extends string = string> {
   count?: number;
 }
 
+const tabDecorationBreakpoints = {
+  2: { icon: "@min-[16rem]:[&>svg]:block", count: "@min-[18rem]:inline-flex" },
+  3: { icon: "@min-[19rem]:[&>svg]:block", count: "@sm:inline-flex" },
+  4: { icon: "@min-[26rem]:[&>svg]:block", count: "@lg:inline-flex" },
+  5: { icon: "@lg:[&>svg]:block", count: "@min-[38rem]:inline-flex" },
+};
+
 export function ListPage<V extends string>({
   title,
   tabs = [],
@@ -25,7 +32,9 @@ export function ListPage<V extends string>({
   loading?: boolean;
   children: ReactNode;
 }) {
-  const compactTabs = tabs.length > 2;
+  const tabCount = tabs.length;
+  const decoration =
+    tabDecorationBreakpoints[tabCount === 3 || tabCount === 4 ? tabCount : tabCount >= 5 ? 5 : 2];
   const tabStripRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const strip = tabStripRef.current;
@@ -47,7 +56,7 @@ export function ListPage<V extends string>({
     observer.observe(strip);
     observer.observe(list);
     return () => observer.disconnect();
-  }, [view, tabs.length]);
+  }, [view, tabCount]);
 
   return (
     <section
@@ -58,7 +67,7 @@ export function ListPage<V extends string>({
       <div className="md:mb-4">
         <h1 className="sr-only text-3xl font-semibold tracking-tight md:not-sr-only">{title}</h1>
       </div>
-      {tabs.length > 0 ? (
+      {tabCount > 0 ? (
         <Tabs
           value={view}
           onValueChange={(value) => {
@@ -76,14 +85,11 @@ export function ListPage<V extends string>({
                   key={tab.value}
                   value={tab.value}
                   disabled={loading}
-                  className={cn("flex-none", compactTabs && "[&_svg]:hidden @md:[&_svg]:block")}
+                  className={cn("flex-none [&>svg]:hidden", decoration.icon)}
                 >
                   {tab.icon}
                   {tab.label}
-                  <Badge
-                    variant="secondary"
-                    className={cn(compactTabs && "hidden @md:inline-flex")}
-                  >
+                  <Badge variant="secondary" className={cn("hidden", decoration.count)}>
                     {tab.count ?? "—"}
                   </Badge>
                 </TabsTrigger>
