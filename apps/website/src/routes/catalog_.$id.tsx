@@ -1,7 +1,9 @@
-import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
+import { Await, createFileRoute, notFound, useRouter } from "@tanstack/react-router";
+import { parseCatalog } from "@loomix/schema/catalog";
 import { loadCatalogOverview } from "@/features/omnidex-loader";
 import { entryOverview } from "@/features/omnidex/entry-overview";
 import { parseCatalogEntryId, catalogEntryDetail } from "@/features/omnidex/catalog-entry-detail";
+import { catalogCategory, catalogDetailImageAspect } from "@/features/omnidex/category";
 import { CatalogEntryPage } from "@/features/omnidex/catalog-entry-page";
 import { DetailPageLoading } from "@/features/detail-page/detail-page";
 import { PageNotFound } from "@/features/layout/page-not-found";
@@ -15,11 +17,23 @@ import { hairstylePalette, readHairDyeingData } from "@/features/clothing/hair-d
 import { Button } from "@/ui/components/button";
 export const Route = createFileRoute("/catalog_/$id")({
   ssr: false,
-  loader: async ({ params }) => {
-    const id = parseCatalogEntryId(params.id);
-    if (id === null) throw notFound();
-    const load = createResourceReader();
-    const data = await loadCatalogOverview(load);
+  beforeLoad: ({ params }) => {
+    const request = catalogEntryRequest(params.id);
+    const { id, catalogDocument } = request;
+    const imageAspect = catalogDocument.then(
+      ({ items, collections }) => {
+        const entry =
+          items.find((item) => item.id === id) ??
+          collections.find((collection) => collection.id === id);
+        return entry ? catalogDetailImageAspect(catalogCategory(entry)) : null;
+      },
+      () => null,
+    );
+    return { request, imageAspect };
+  },
+  loader: async ({ context, params }) => {
+    const { id, load, catalogDocument } = context.request ?? catalogEntryRequest(params.id);
+    const data = await loadCatalogOverview(load, catalogDocument);
     const row = data.byId.get(id);
     if (!row) throw notFound();
     const { record } = row;
@@ -49,7 +63,7 @@ export const Route = createFileRoute("/catalog_/$id")({
           : undefined,
     };
   },
-  pendingComponent: () => <DetailPageLoading label="正在加载物品详情" />,
+  pendingComponent: DetailPending,
   errorComponent: DetailError,
   notFoundComponent: () => (
     <PageNotFound
@@ -63,6 +77,28 @@ export const Route = createFileRoute("/catalog_/$id")({
   ),
   component: DetailRoute,
 });
+function catalogEntryRequest(entryId: string) {
+  const id = parseCatalogEntryId(entryId);
+  if (id === null) throw notFound();
+  const load = createResourceReader();
+  return { id, load, catalogDocument: load("catalog", parseCatalog) };
+}
+function DetailPending() {
+  const imageAspect = Route.useRouteContext({ select: (context) => context.imageAspect });
+  const status = (
+    <p role="status" className="sr-only">
+      正在加载物品详情
+    </p>
+  );
+  if (!imageAspect) return status;
+  return (
+    <Await promise={imageAspect} fallback={status}>
+      {(aspect) =>
+        aspect ? <DetailPageLoading label="正在加载物品详情" imageAspect={aspect} /> : status
+      }
+    </Await>
+  );
+}
 function DetailRoute() {
   const { record, model, overview, uses, quotes, readOwner, relations, readHairDyeing } =
     Route.useLoaderData();

@@ -39,7 +39,7 @@ export function dishesDetailPresentation(
       content: <DishRecipe detail={detail} />,
     });
   return {
-    image: <ResourceImage image={record.image} name={record.name} eager />,
+    image: <ResourceImage image={record.image} name={record.name} className="aspect-2/1" eager />,
     fields: [
       conceptField(
         "难度",

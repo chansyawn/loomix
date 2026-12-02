@@ -11,6 +11,10 @@ export const categoryNames = {
 } as const;
 export type CatalogCategory = keyof typeof categoryNames;
 
+export function catalogDetailImageAspect(category: CatalogCategory) {
+  return category === "dishes" || category === "creatures" ? "aspect-2/1" : "aspect-square";
+}
+
 const categoryByKind = {
   furniture: "furniture",
   inspoCard: "furniture",

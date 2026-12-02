@@ -2,6 +2,7 @@ import type { CatalogEntryRow } from "./catalog";
 import type { EntryOverview } from "./entry-overview";
 import { CatalogTitleMetadata, overviewFieldGroups } from "./overview-fields";
 import type { CatalogEntryDetail } from "./catalog-entry-detail";
+import { catalogDetailImageAspect } from "./category";
 import type { ShopPurchaseQuotes } from "./purchase-quotes";
 import { DetailPage } from "@/features/detail-page/detail-page";
 import { textField } from "@/features/detail-page/field-model";
@@ -150,6 +151,7 @@ export function CatalogEntryPage({
     <div ref={content}>
       <DetailPage
         image={image}
+        imageAspect={catalogDetailImageAspect(record.category)}
         title={record.name}
         titleLeading={record.quality !== null && <QualityMarker quality={record.quality} />}
         titleMetadata={
