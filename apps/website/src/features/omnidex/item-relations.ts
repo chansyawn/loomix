@@ -10,6 +10,7 @@ import { vignetteGameplayUses } from "./gameplay-uses-model";
 import { readHairDyeingData } from "../clothing/hair-dyeing";
 import { buildFlowerDyeing } from "../topics/hair-dyeing/model";
 import { flowerDyeingUses } from "../topics/hair-dyeing/query";
+import { utilityDyeingUses } from "../miscellaneous/utility-uses";
 
 export function itemRelationReaders(
   read: ReturnType<typeof createResourceReader>,
@@ -17,6 +18,10 @@ export function itemRelationReaders(
   item: Extract<CatalogEntryRow["record"], { kind: string }>,
 ) {
   return {
+    utilityDyeing:
+      item.kind === "utilityItem"
+        ? async () => utilityDyeingUses(await readHairDyeingData(read), item.id)
+        : undefined,
     flowerDyeing:
       item.kind === "plant" && item.category === "花"
         ? async () => {

@@ -51,7 +51,8 @@ export function verifyCatalogReferences(
     if (
       item.kind === "reference" ||
       item.kind === "appearanceUnlockCard" ||
-      item.kind === "neighborHouseBlueprint"
+      item.kind === "neighborHouseBlueprint" ||
+      item.kind === "utilityItem"
     ) {
       const rows = displays.filter((row) => tables.id(row) === item.id);
       const sources: EvidenceSource[] = [];

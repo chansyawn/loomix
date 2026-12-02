@@ -151,6 +151,7 @@ export interface OmnidexView {
     neighborOutfit: NeighborOutfitItem[];
   };
   miscellaneous: MiscellaneousItem[];
+  utilityItems: MiscellaneousItem[];
 }
 
 export const isCollection = (entry: ListedItem | Collection): entry is Collection =>
@@ -233,6 +234,7 @@ export function toOmnidexView(
       neighborOutfit: [],
     },
     miscellaneous: [],
+    utilityItems: [],
   };
   const unlockCards = new Map<number, AppearanceUnlockCard[]>();
   for (const item of catalog.items) {
@@ -344,6 +346,9 @@ export function toOmnidexView(
         break;
       case "material":
         view.miscellaneous.push(common);
+        break;
+      case "utilityItem":
+        view.utilityItems.push(common);
         break;
     }
   }

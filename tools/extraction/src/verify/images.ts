@@ -310,14 +310,11 @@ export function verifyImages(
     assert.deepEqual(item.front.background, { use }, `Creation card image owner ${item.id}`);
     inspoCardUses.add(use);
   }
-  const paymentIds = new Set(
-    observations.catalog.purchaseOffers.map((offer) => offer.currencyItemId),
-  );
   const blueprints = groupBy(
     observations.neighborImages.flatMap(({ blueprints }) => blueprints),
     ({ itemId }) => `item:${itemId}:image`,
   );
-  const currencyUses = new Set<string>();
+  const relatedIconUses = new Set<string>();
   for (const item of observations.catalog.items) {
     const use = `item:${item.id}:image`;
     if (item.kind === "neighborHouseBlueprint") {
@@ -325,11 +322,12 @@ export function verifyImages(
       assert.deepEqual(item.image, { use }, `Blueprint image owner ${item.id}`);
       continue;
     }
-    if (item.kind !== "reference") continue;
-    if (paymentIds.has(item.id)) {
-      assert.deepEqual(item.image, { use }, `Currency image owner ${item.id}`);
-      currencyUses.add(use);
-    } else assert.equal(item.image, null, `Reference image scope ${item.id}`);
+    if (item.kind === "utilityItem") {
+      assert.deepEqual(item.image, { use }, `Related item icon owner ${item.id}`);
+      relatedIconUses.add(use);
+    } else if (item.kind === "reference") {
+      assert.equal(item.image, null, `Reference image scope ${item.id}`);
+    }
   }
   for (const need of observations.imageNeeds) {
     const blueprintUsages = blueprints.get(need.id);
@@ -411,15 +409,16 @@ export function verifyImages(
       );
       blueprints.delete(need.id);
     }
-    const currency = currencyUses.delete(need.id);
-    if (currency) {
+    const relatedIcon = relatedIconUses.delete(need.id);
+    if (relatedIcon) {
       assert.deepEqual(need.owner, { kind: "item", id: need.owner.id, field: "image" });
       const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === need.owner.id);
       const paths = (row: (typeof rows)[number] | undefined) => [
         ...new Set([4, 5].flatMap((field) => tables.string(row, field) || [])),
       ];
       references = paths(rows[0]);
-      for (const row of rows) assert.deepEqual(paths(row), references, "Consistent currency icons");
+      for (const row of rows)
+        assert.deepEqual(paths(row), references, "Consistent related item icons");
       assert.deepEqual(
         need.sources,
         rows.length
@@ -431,7 +430,7 @@ export function verifyImages(
               fields: [0, 4, 5],
             }))
           : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }],
-        `Currency image provenance ${need.id}`,
+        `Related item icon provenance ${need.id}`,
       );
     }
     const dyeing = need.owner.kind === "hairColorGroup" || need.owner.kind === "hairColorBlock";
@@ -472,7 +471,7 @@ export function verifyImages(
     assert.deepEqual(need.references, references, `Independent image configuration ${need.id}`);
     const additional = need.owner.kind === "neighbor" && need.owner.field.startsWith("images.");
     // 支付物品选首个可定位的配置，小图优先于大图。
-    const eligible = currency
+    const eligible = relatedIcon
       ? references.slice(
           0,
           references.findIndex((ref) => ref.startsWith("UISprite/") && resolved(ref, true)) + 1,
@@ -548,7 +547,7 @@ export function verifyImages(
       if (!reference.startsWith("UISprite/")) return [];
       const asset = resolved(
         reference,
-        currency || need.owner.kind.startsWith("starsea") || variant === "card-background",
+        relatedIcon || need.owner.kind.startsWith("starsea") || variant === "card-background",
       );
       if (cardBackground) {
         assert.equal(asset?.Type, "Sprite");
@@ -589,7 +588,7 @@ export function verifyImages(
     });
   }
   assert.equal(inspoCardUses.size, 0, "Every creation card has a background lookup");
-  assert.equal(currencyUses.size, 0, "Every payment reference has an image lookup");
+  assert.equal(relatedIconUses.size, 0, "Every related item icon has an image lookup");
   assert.equal(blueprints.size, 0, "Every house blueprint has its large illustration");
   assert.deepEqual(
     [...objects.keys()].sort(),

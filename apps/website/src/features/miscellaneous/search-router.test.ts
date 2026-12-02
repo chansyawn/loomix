@@ -58,10 +58,32 @@ describe("compact miscellaneous URLs", () => {
     const restored = miscellaneousSearchSchema.parse(
       defaultParseSearch(defaultStringifySearch(compact)),
     );
-    expect(restored).toEqual({
+    expect(restored).toMatchObject({
       items: { q: '贝壳 + # ? "', sort: "original", qualities: ["1", "__missing"] },
     });
     expect(compactMiscellaneousSearch(compact)).toEqual(compact);
+  });
+
+  it("keeps material and utility queries independent across tab transitions", async () => {
+    const router = setup("/miscellaneous?tab=utilities");
+    await router.load();
+    const search = miscellaneousSearchSchema.parse({
+      tab: "utilities",
+      items: { q: "木" },
+      utilities: { q: "泡泡", sort: "name-asc" },
+    });
+    const selected = router.buildLocation({ to: "/miscellaneous", search });
+    expect(defaultParseSearch(selected.searchStr)).toEqual({
+      tab: "utilities",
+      items: { q: "木" },
+      utilities: { q: "泡泡", sort: "name-asc" },
+    });
+    const defaults = compactMiscellaneousSearch({ ...search, tab: "items" });
+    expect(defaults.tab).toBeUndefined();
+    expect(miscellaneousSearchSchema.parse({ ...defaults, tab: "bad" })).toEqual({
+      ...search,
+      tab: "items",
+    });
   });
 
   it("preserves parent parameters while stripping unsupported fields", async () => {

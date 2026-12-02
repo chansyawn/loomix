@@ -100,6 +100,11 @@ test("校验染色跨文档引用并保留区域缺省、显式空和组外默�
     ],
   };
   expect(parseDataset(dataset).hairDyeing).toEqual(dataset.hairDyeing);
+  const promoted = parseDataset(dataset);
+  promoted.catalog.items[1] = { ...material(200023), kind: "utilityItem" };
+  expect(parseDataset(promoted).catalog.items[1]?.kind).toBe("utilityItem");
+  promoted.hairDyeing.colorGroups[0]!.unlock.unlockCost = null;
+  expect(() => parseDataset(promoted)).toThrow(/Utility item 200023 has no supported use/);
   expect(referencedImages(dataset)).toEqual([{ assetId: "default-hair-color", variant: "icon" }]);
   const unlockedGroup = dataset.hairDyeing.colorGroups[0]!;
   expect(() =>

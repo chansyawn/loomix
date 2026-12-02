@@ -23,7 +23,9 @@ export function buildMiscellaneousDetail(
   id: number,
   ingredients = buildIngredientsData(collection),
 ) {
-  const record = collection.miscellaneous.find((item) => item.id === id);
+  const record =
+    collection.miscellaneous.find((item) => item.id === id) ??
+    collection.utilityItems.find((item) => item.id === id);
   if (!record) throw notFound();
   return {
     record,

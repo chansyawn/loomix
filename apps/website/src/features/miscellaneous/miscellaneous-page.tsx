@@ -6,14 +6,14 @@ import { FilterPanel } from "../omnidex/filter-panel";
 import { ListResults } from "../list-page/results";
 import { recordTableSorting } from "../omnidex/sort";
 import { useListLayout } from "../list-page/use-list-layout";
-import type { MiscellaneousData } from "./data";
+import type { loadMiscellaneous } from "./data";
 import { ItemDisplayCard } from "../omnidex/item-display-card";
 import { filterGroups, queryMiscellaneous } from "./query";
 import { emptyQuery, sortOptions } from "./search";
 import type { MiscellaneousSearch, MiscellaneousQuery } from "./search";
 import { ListEmpty } from "../list-page/states";
 import { miscellaneousTableColumns } from "./table-columns";
-import { title, listPresentation } from "./list-presentation";
+import { title, listPresentation, miscellaneousTabs } from "./list-presentation";
 
 type SearchUpdate = MiscellaneousSearch | ((previous: MiscellaneousSearch) => MiscellaneousSearch);
 
@@ -22,33 +22,40 @@ export function MiscellaneousPage({
   search,
   onSearchChange,
 }: {
-  data: MiscellaneousData;
+  data: Awaited<ReturnType<typeof loadMiscellaneous>>;
   search: MiscellaneousSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const query = search.items;
+  const { tab } = search;
+  const items = data[tab];
+  const query = search[tab];
   const layoutState = useListLayout(
     search.layout,
     (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
   );
   const { layout } = layoutState;
-  const presentation = listPresentation();
-  const result = queryMiscellaneous(data, query);
-  const groups = filterGroups(data);
-  const resultKey = JSON.stringify([layout, query]);
+  const presentation = listPresentation(tab);
+  const result = queryMiscellaneous(items, query);
+  const groups = filterGroups(items);
+  const resultKey = JSON.stringify([tab, layout, query]);
   const update = (patch: Partial<MiscellaneousQuery>, replace = false) =>
     void onSearchChange(
-      (previous) => ({ ...previous, items: { ...previous.items, ...patch } }),
+      (previous) => ({ ...previous, [tab]: { ...previous[tab], ...patch } }),
       replace,
     );
-  const clear = () => void onSearchChange((previous) => ({ ...previous, items: emptyQuery() }));
+  const clear = () => void onSearchChange((previous) => ({ ...previous, [tab]: emptyQuery() }));
   const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }), {
     value: query.q,
     clear: () => update({ q: "" }),
   });
   const columns = miscellaneousTableColumns();
   return (
-    <ListPage title={title}>
+    <ListPage
+      title={title}
+      tabs={miscellaneousTabs({ items: data.items.length, utilities: data.utilities.length })}
+      view={tab}
+      onViewChange={(next) => void onSearchChange((previous) => ({ ...previous, tab: next }))}
+    >
       <ListToolbar
         title={title}
         searchLabel={presentation.searchLabel}
@@ -59,7 +66,7 @@ export function MiscellaneousPage({
         {...layoutState}
         filters={
           <FilterPanel
-            title={`筛选${title}`}
+            title={`筛选${presentation.label}`}
             groups={groups}
             query={query}
             total={result.total}
@@ -80,11 +87,11 @@ export function MiscellaneousPage({
         rows={result.rows}
         columns={columns}
         getRowId={(row) => String(row.id)}
-        label={`${title}表格`}
+        label={`${presentation.label}表格`}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
         renderCard={(row) => <ItemDisplayCard item={row} />}
-        empty={<ListEmpty title={title} onClear={data.length ? clear : undefined} />}
+        empty={<ListEmpty title={presentation.label} onClear={items.length ? clear : undefined} />}
       />
     </ListPage>
   );

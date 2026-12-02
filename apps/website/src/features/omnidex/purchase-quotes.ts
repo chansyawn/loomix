@@ -13,7 +13,7 @@ export interface ShopPurchaseQuotes extends Shop {
   prices: PurchaseQuote[];
 }
 
-function formatPrice(price: PurchasePrice, currency?: string): string {
+export function formatPurchasePrice(price: PurchasePrice, currency?: string): string {
   const unit = currency ? ` ${currency}` : "";
   if (price.kind === "fixed") return `${price.amount}${unit}`;
   const ranges: { first: number; last: number; amount: number }[] = [];
@@ -73,8 +73,8 @@ export function indexPurchaseQuotes(
         const currency = items.get(currencyItemId)!;
         return {
           key,
-          amountLabel: formatPrice(price),
-          priceLabel: formatPrice(price, currency.name),
+          amountLabel: formatPurchasePrice(price),
+          priceLabel: formatPurchasePrice(price, currency.name),
           currencyImage: image(currency.image),
           note: note && sources.every((source) => source.note === note) ? note : null,
         };

@@ -14,6 +14,7 @@ import { creaturesDetailPresentation } from "../creatures/detail-presentation";
 import { dishesDetailPresentation } from "../dishes/detail-presentation";
 import { furnitureDetailPresentation } from "../furniture/detail-presentation";
 import { miscellaneousDetailPresentation } from "../miscellaneous/detail-presentation";
+import { utilityUseSections } from "../miscellaneous/utility-uses-presentation";
 import { plantsDetailPresentation } from "../plants/detail-presentation";
 import type { CatalogDetailPresentation } from "./catalog-detail-presentation";
 import { catalogEntryNavigation } from "./detail-navigation";
@@ -78,6 +79,7 @@ export function CatalogEntryPage({
   const islets = useDetailResource(relations?.islets, beforeRelationsChange);
   const vignettes = useDetailResource(relations?.vignettes, beforeRelationsChange);
   const flowerDyeing = useDetailResource(relations?.flowerDyeing, beforeRelationsChange);
+  const utilityDyeing = useDetailResource(relations?.utilityDyeing, beforeRelationsChange);
   useLayoutEffect(() => {
     const target =
       hash && pendingAnchor.current === hash
@@ -89,7 +91,7 @@ export function CatalogEntryPage({
     if (target) target.scrollIntoView();
     else if (scroll && scroll.element.scrollTop === scroll.from)
       scroll.element.scrollTop = scroll.to;
-  }, [hash, gifts, islets, vignettes, flowerDyeing, owner]);
+  }, [hash, gifts, islets, vignettes, flowerDyeing, utilityDyeing, owner]);
   const useSections =
     uses &&
     gameplayUseSections(
@@ -102,6 +104,8 @@ export function CatalogEntryPage({
   const presentation = catalogDetailPresentation(model, overview.detailTags, hairDyeing);
   const { image, classification, sections } = presentation;
   const detailSections = [...sections];
+  if (model.category === "miscellaneous")
+    detailSections.push(...utilityUseSections(model.payments, utilityDyeing));
   const { basicFields, encounterFields } = isletRelationFields(islets);
   const { acquisitionHints } = record.record;
   const acquisitionLabel =
@@ -148,7 +152,16 @@ export function CatalogEntryPage({
         image={image}
         title={record.name}
         titleLeading={record.quality !== null && <QualityMarker quality={record.quality} />}
-        titleMetadata={<CatalogTitleMetadata row={record} classification={classification} />}
+        titleMetadata={
+          <CatalogTitleMetadata
+            row={record}
+            classification={
+              "kind" in record.record && record.record.kind === "utilityItem"
+                ? "道具"
+                : classification
+            }
+          />
+        }
         description={
           record.description && (
             <p className="text-sm/7 whitespace-pre-line text-muted-foreground">

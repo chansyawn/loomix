@@ -14,6 +14,7 @@ import type { SupplementalAdmissions } from "../extraction/source/catalog/admiss
 import { verifyAppearanceAdmissions } from "./appearance.ts";
 import { verifyHarvestablePlants } from "./harvestable-plants.ts";
 import { verifyCookingItems } from "./cooking.ts";
+import { verifyUtilityItems } from "./utility-items.ts";
 import { profile } from "../profile.ts";
 
 const text = (value: string | null) =>
@@ -299,6 +300,8 @@ export function verifyCatalogSources(
     "Exact additional growth stage admission",
   );
   for (const id of extraStages) expectedFormal.add(id);
+  for (const id of verifyUtilityItems(dataset, tables, fieldEvidence, expectedFormal))
+    expectedFormal.add(id);
   const actualFormal = [
     ...dataset.catalog.items.filter((entry) => entry.kind !== "reference"),
     ...dataset.catalog.collections,

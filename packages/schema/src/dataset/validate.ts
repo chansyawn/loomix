@@ -21,6 +21,11 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
   issues.push(...validateStarsea(dataset.starsea, items, neighborIds));
   issues.push(...validateVignettes(dataset.vignettes, items, tags, neighborIds));
   issues.push(...validateHairDyeing(dataset.hairDyeing, items));
+  const utilityUses = new Set(catalog.purchaseOffers.map(({ currencyItemId }) => currencyItemId));
+  for (const { unlock } of dataset.hairDyeing.colorGroups) {
+    if (unlock.unlockCost) utilityUses.add(unlock.unlockCost.itemId);
+    if (unlock.dyeCost) utilityUses.add(unlock.dyeCost.itemId);
+  }
   const checkTags = (ids: readonly number[], path: (string | number)[]) => {
     for (const id of ids) if (!tags.has(id)) issue(path, `Unknown tag ${id}`);
   };
@@ -32,6 +37,8 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
   catalog.items.forEach((item, index) => {
     const path = ["catalog", "items", index];
     if (item.kind === "reference") return;
+    if (item.kind === "utilityItem" && !utilityUses.has(item.id))
+      issue([...path, "id"], `Utility item ${item.id} has no supported use`);
     checkTags(item.tagIds, [...path, "tagIds"]);
     if (item.kind === "neighborOutfit" && item.neighborId !== null)
       if (!neighborIds.has(item.neighborId))

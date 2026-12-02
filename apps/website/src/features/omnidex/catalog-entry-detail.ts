@@ -10,6 +10,7 @@ import { dishesDetail } from "../dishes/detail";
 import { buildMiscellaneousDetail } from "../miscellaneous/detail";
 import { ingredientUsage } from "../ingredients/model";
 import { neighborOutfitDetail } from "../neighbor-outfit/detail";
+import { utilityPaymentUses } from "../miscellaneous/utility-uses";
 
 export function parseCatalogEntryId(value: string) {
   const id = Number(value);
@@ -97,9 +98,11 @@ function categoryDetail(data: OmnidexCatalog, row: CatalogEntryRow) {
         ),
       };
     case "material":
+    case "utilityItem":
       return {
         category: "miscellaneous" as const,
         detail: buildMiscellaneousDetail(view, id, data.ingredients),
+        payments: kind === "utilityItem" ? utilityPaymentUses(data.catalog, id) : [],
       };
   }
 }

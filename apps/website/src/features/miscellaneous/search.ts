@@ -41,7 +41,9 @@ export function emptyQuery(): MiscellaneousQuery {
 
 export const miscellaneousSearchSchema = z.object({
   layout: listLayoutSchema,
+  tab: z.enum(["items", "utilities"]).catch("items").default("items"),
   items: itemQuerySchema.prefault({}).catch(emptyQuery),
+  utilities: itemQuerySchema.prefault({}).catch(emptyQuery),
 });
 
 function compactQuery(query: MiscellaneousQuery): Partial<MiscellaneousQuery> {
@@ -57,9 +59,12 @@ export function compactMiscellaneousSearch(
 ): MiscellaneousSearchInput {
   const search = miscellaneousSearchSchema.parse(input);
   const items = compactQuery(search.items);
+  const utilities = compactQuery(search.utilities);
   return {
     ...(search.layout ? { layout: search.layout } : {}),
+    ...(search.tab !== "items" ? { tab: search.tab } : {}),
     ...(Object.keys(items).length > 0 ? { items } : {}),
+    ...(Object.keys(utilities).length > 0 ? { utilities } : {}),
   };
 }
 
@@ -68,6 +73,6 @@ export const compactMiscellaneousSearchMiddleware: SearchMiddleware<Miscellaneou
   next,
 }) => {
   const result = next(search);
-  const { layout: _layout, items: _items, ...other } = result;
+  const { layout: _layout, tab: _tab, items: _items, utilities: _utilities, ...other } = result;
   return { ...other, ...compactMiscellaneousSearch(result) } as MiscellaneousSearch;
 };

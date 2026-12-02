@@ -202,6 +202,8 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
   const catalog = readCatalog({
     assetIndex: index,
     purchases: purchases.data,
+    purchaseProofs: purchases.proofs,
+    hairDyeing,
     observations: collection.catalog,
     context,
     crafting,

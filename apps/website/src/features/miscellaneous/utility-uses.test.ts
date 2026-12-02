@@ -1,0 +1,87 @@
+import { expect, test } from "vite-plus/test";
+import { emptyDataset } from "@loomix/schema/dataset";
+import { buildSearchIndex } from "@loomix/schema/website-resources";
+import { catalogEntryDetail } from "../omnidex/catalog-entry-detail";
+import { createOmnidexCatalog } from "../omnidex/catalog";
+import { fixtureContext, fixtureSource, imageIndexFixture } from "../omnidex-fixture";
+import { utilityDyeingUses } from "./utility-uses";
+
+test("道具同时提供染发和支付关系，并以原 ID 进入杂物详情和全站搜索", () => {
+  const dataset = emptyDataset(fixtureContext, fixtureSource);
+  const common = {
+    image: null,
+    description: null,
+    quality: null,
+    tagIds: [],
+    acquisitionHints: null,
+  };
+  dataset.catalog.items = [
+    { ...common, id: 11, name: "花签", kind: "utilityItem" },
+    { id: 12, name: "货品", description: null, image: null, kind: "reference" },
+    { ...common, id: 13, name: "材料", kind: "material" },
+  ];
+  dataset.catalog.shops = [{ id: "gelian", name: "格连商店" }];
+  dataset.catalog.purchaseOffers = [
+    {
+      id: "gelian:1",
+      shopId: "gelian",
+      deliveredItemId: 12,
+      currencyItemId: 11,
+      price: { kind: "dailyPurchaseCount", entries: [{ purchasedToday: 0, amount: 3 }] },
+    },
+    {
+      id: "gelian:2",
+      shopId: "gelian",
+      deliveredItemId: 11,
+      currencyItemId: 12,
+      price: { kind: "fixed", amount: 7 },
+    },
+  ];
+  dataset.hairDyeing.colorGroups = [
+    {
+      id: 21,
+      name: "青色系",
+      colorBlockIds: [],
+      displayColor: [0, 60, 10, 255],
+      icon: null,
+      unlock: {
+        mode: "partial",
+        sort: 1,
+        flowerMatchEnabled: false,
+        unlockCost: { itemId: 11, quantity: 4 },
+        dyeCost: { itemId: 11, quantity: 2 },
+      },
+    },
+  ];
+
+  const { catalog, gameplayTags } = dataset;
+  const data = createOmnidexCatalog(catalog, imageIndexFixture(catalog), gameplayTags);
+  expect(data.view.miscellaneous.map(({ id }) => id)).toEqual([13]);
+  expect(data.view.utilityItems.map(({ id }) => id)).toEqual([11]);
+  expect(data.view.purchaseQuotes.get(12)?.[0]?.prices[0]?.priceLabel).toBe("当日第 1 次 3 花签");
+  expect(catalogEntryDetail(data, 11)).toMatchObject({
+    category: "miscellaneous",
+    detail: { record: { id: 11 } },
+    payments: [
+      {
+        offers: [
+          {
+            id: "gelian:1",
+            item: { id: 12, browsable: false },
+            price: catalog.purchaseOffers[0]?.price,
+          },
+        ],
+      },
+    ],
+  });
+  expect(utilityDyeingUses(dataset.hairDyeing, 11)).toEqual([
+    { groupId: 21, name: "青色系", field: "unlockCost", quantity: 4 },
+    { groupId: 21, name: "青色系", field: "dyeCost", quantity: 2 },
+  ]);
+  expect(buildSearchIndex(dataset)).toContainEqual({
+    kind: "item",
+    itemKind: "utilityItem",
+    id: 11,
+    name: "花签",
+  });
+});

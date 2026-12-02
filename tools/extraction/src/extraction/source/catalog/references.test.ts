@@ -2,6 +2,10 @@ import { expect, onTestFinished, test } from "vite-plus/test";
 import { createFixture } from "../neighbors/fixtures/tables.ts";
 import { imageCollector } from "../images.ts";
 import { readReferences } from "./references.ts";
+import { readUtilityItems } from "./utility-items.ts";
+import { emptyHairDyeing } from "@loomix/schema/hair-dyeing";
+import { fieldSource } from "../../evidence/table.ts";
+import type { FieldEvidence } from "../../evidence/domain-schema.ts";
 import { readHouseBlueprints } from "./house-blueprints.ts";
 import type { NeighborImageSlot } from "../../neighbor-images/model.ts";
 import { verifyCatalogReferences } from "../../../verify/catalog-references.ts";
@@ -32,13 +36,7 @@ test("引用描述区分无配置、未解析的原键和已解析正文，逐�
   });
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
-  const read = (ids: number[]) =>
-    readReferences(
-      { tables, main: tables.byId(327) },
-      ids,
-      new Set(),
-      imageCollector([], new Map()),
-    );
+  const read = (ids: number[]) => readReferences({ tables, main: tables.byId(327) }, ids);
   const { items, proofs } = read([1, 2, 3, 4, 5]);
   const fields = proofs
     .filter((proof) => proof.field === "description")
@@ -140,8 +138,8 @@ test.each([
   ({ smallPath, largePath, expected, rank }) => {
     const fixture = createFixture({
       327: [
-        [1, { text: "碎钱" }],
-        [2, { text: "碎钱" }],
+        [1, { text: "碎钱" }, 99],
+        [2, { text: "碎钱" }, 99],
       ],
       334: [1, 2].map((id) => [id, null, null, null, smallPath, largePath]),
     });
@@ -167,13 +165,40 @@ test.each([
       ],
       new Map([["coins", "a".repeat(64)]]),
     );
-    const { items } = readReferences(
-      { tables, main: tables.byId(327) },
-      [1, 2],
-      new Set([2]),
+    const main = tables.byId(327);
+    const currency = 2;
+    const { items } = readUtilityItems(
+      { tables, main },
+      new Set(),
+      { data: { ...emptyHairDyeing(), colorGroups: [], colorBlocks: [] }, proofs: [] },
+      {
+        shops: [{ id: "gelian", name: "格连" }],
+        purchaseOffers: [
+          {
+            id: "gelian:1",
+            shopId: "gelian",
+            deliveredItemId: 1,
+            currencyItemId: currency,
+            price: { kind: "fixed", amount: 3 },
+          },
+        ],
+      },
+      [
+        {
+          entity: { collection: "catalog.purchaseOffers", id: "gelian:1" },
+          fieldPath: "currencyItemId",
+          status: "confirmed",
+          ruleId: "test",
+          sources: [fieldSource(main.get(currency)!, [0, 2])],
+          reasonCode: null,
+        },
+      ],
       images,
+      () => [],
     );
-    expect(items.map((item) => item.image)).toEqual([null, { use: "item:2:image" }]);
+    expect(items).toMatchObject([
+      { id: currency, kind: "utilityItem", image: { use: "item:2:image" } },
+    ]);
     expect(images.needs).toHaveLength(1);
     expect(images.needs[0]!.references).toEqual([
       ...new Set([smallPath, largePath].filter(Boolean)),
@@ -183,3 +208,97 @@ test.each([
     );
   },
 );
+
+test("道具按身份合并染发和报价证据，保留已准入物品并拒绝无效支付类型", () => {
+  const fixture = createFixture({
+    327: [
+      [11, { text: "花签" }, 99],
+      [12, { text: "泡泡" }, 8],
+    ],
+    334: [],
+    114: [[21, 1, 0, "11_3", 2, "12_2"]],
+  });
+  onTestFinished(fixture.cleanup);
+  const { tables } = fixture.input;
+  const main = tables.byId(327);
+  const group = tables.byId(114).get(21)!;
+  const proof = (
+    collection: string,
+    id: string | number,
+    fieldPath: string,
+    source: FieldEvidence["sources"][number],
+  ): FieldEvidence => ({
+    entity: { collection, id },
+    fieldPath,
+    status: "confirmed",
+    ruleId: "test",
+    sources: [source],
+    reasonCode: null,
+  });
+  const dyeSource = fieldSource(group, [0, 3, 5]);
+  const hairDyeing = {
+    data: {
+      ...emptyHairDyeing(),
+      colorBlocks: [],
+      colorGroups: [
+        {
+          id: 21,
+          name: "色系",
+          colorBlockIds: [],
+          displayColor: [0, 0, 0, 0] as [number, number, number, number],
+          icon: null,
+          unlock: {
+            mode: "partial" as const,
+            sort: 1,
+            flowerMatchEnabled: false,
+            unlockCost: { itemId: 11, quantity: 3 },
+            dyeCost: { itemId: 12, quantity: 2 },
+          },
+        },
+      ],
+    },
+    proofs: [proof("hairDyeing.colorGroups", 21, "unlock", dyeSource)],
+  };
+  const read = (currencyItemId: number, admitted: number[] = []) => {
+    const images = imageCollector([], new Map());
+    const result = readUtilityItems(
+      { tables, main },
+      new Set(admitted),
+      hairDyeing,
+      {
+        shops: [{ id: "gelian", name: "格连" }],
+        purchaseOffers: [
+          {
+            id: "gelian:1",
+            shopId: "gelian",
+            deliveredItemId: 12,
+            currencyItemId,
+            price: { kind: "fixed", amount: 2 },
+          },
+        ],
+      },
+      [
+        proof(
+          "catalog.purchaseOffers",
+          "gelian:1",
+          "currencyItemId",
+          fieldSource(main.get(11)!, [0]),
+        ),
+      ],
+      images,
+      () => [],
+    );
+    return { ...result, needs: images.needs };
+  };
+  const { items, proofs, needs } = read(11);
+  expect(items.map(({ id }) => id)).toEqual([11, 12]);
+  expect(proofs.find(({ id, field }) => id === 11 && field === "kind")?.sources).toContainEqual(
+    dyeSource,
+  );
+  expect(needs.map(({ required, candidates }) => ({ required, candidates }))).toEqual([
+    { required: false, candidates: [] },
+    { required: false, candidates: [] },
+  ]);
+  expect(read(11, [12]).items.map(({ id }) => id)).toEqual([11]);
+  expect(() => read(12)).toThrow(/Invalid utility item identity 12/);
+});

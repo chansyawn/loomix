@@ -27,6 +27,7 @@ const categoryByKind = {
   dish: "dishes",
   cookingRecipeItem: "dishes",
   material: "miscellaneous",
+  utilityItem: "miscellaneous",
   neighborHouseBlueprint: "miscellaneous",
   reference: "miscellaneous",
 } as const satisfies Record<ItemKind, CatalogCategory>;

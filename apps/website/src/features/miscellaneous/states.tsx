@@ -4,17 +4,19 @@ import { ListLoadError } from "../list-page/states";
 import { useListLayout } from "../list-page/use-list-layout";
 import { miscellaneousSearchSchema, sortOptions } from "./search";
 import { miscellaneousTableColumns } from "./table-columns";
-import { title, listPresentation } from "./list-presentation";
+import { title, listPresentation, miscellaneousTabs } from "./list-presentation";
 
 export function MiscellaneousLoading() {
   const raw = useRouterState({ select: (state) => state.location.search });
   const search = miscellaneousSearchSchema.parse(raw);
-  const query = search.items;
+  const query = search[search.tab];
   const { layout } = useListLayout(search.layout);
-  const presentation = listPresentation();
+  const presentation = listPresentation(search.tab);
   return (
     <ListLoading
       selectedFilters={query.qualities}
+      tabs={miscellaneousTabs()}
+      view={search.tab}
       {...presentation}
       columns={miscellaneousTableColumns()}
       toolbar={{

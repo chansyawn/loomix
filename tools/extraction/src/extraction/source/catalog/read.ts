@@ -5,12 +5,14 @@ import type {
   ImageUse,
   SourceProof,
 } from "../../model.ts";
-import type { EvidenceSource } from "../../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldEvidence } from "../../evidence/domain-schema.ts";
 import { readOutfits } from "./outfits.ts";
 import { purchaseItemIds, recipeSlotItemIds, type PurchaseCatalog } from "@loomix/schema/catalog";
 import { readReferences } from "./references.ts";
 import { readAppearanceUnlockCards } from "./appearance-unlock-cards.ts";
 import { readHouseBlueprints } from "./house-blueprints.ts";
+import { readUtilityItems } from "./utility-items.ts";
+import type { DyeingObservation } from "../hair-dyeing/read.ts";
 import type { IndexedAsset } from "../../types.ts";
 import type { NeighborImageRecords } from "../../neighbor-images/model.ts";
 import { localizedSources, tableSource } from "./collection/evidence.ts";
@@ -62,6 +64,8 @@ function toGrowth(growth: ObservedGrowth): Growth {
 
 export function readCatalog({
   purchases,
+  purchaseProofs,
+  hairDyeing,
   observations,
   context,
   crafting,
@@ -74,6 +78,8 @@ export function readCatalog({
   outfitSourcesById,
 }: {
   purchases: PurchaseCatalog;
+  purchaseProofs: readonly FieldEvidence[];
+  hairDyeing: Pick<DyeingObservation, "data" | "proofs">;
   observations: CollectionObservations;
   context: ContentContext;
   crafting: ReturnType<typeof readCraftingRecipes>;
@@ -332,6 +338,18 @@ export function readCatalog({
     items.push(item);
   }
   proofs.push(...unlockCards.proofs, ...blueprints.proofs);
+  const utility = readUtilityItems(
+    context,
+    admitted,
+    hairDyeing,
+    purchases,
+    purchaseProofs,
+    images,
+    tagIds,
+  );
+  for (const item of utility.items) admitted.add(item.id);
+  items.push(...utility.items);
+  proofs.push(...utility.proofs);
   const formal = new Set([...items, ...collections].map((entry) => entry.id));
   if (formal.size !== items.length + collections.length)
     throw new Error("Catalog classification conflict");
@@ -354,8 +372,6 @@ export function readCatalog({
   const referenced = readReferences(
     context,
     [...references].filter((id) => !formal.has(id)).sort((a, b) => a - b),
-    new Set(purchases.purchaseOffers.map((offer) => offer.currencyItemId)),
-    images,
   );
   items.push(...referenced.items);
   proofs.push(...referenced.proofs);
