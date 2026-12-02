@@ -3,21 +3,30 @@ import { InfoIcon } from "lucide-react";
 import { site } from "@/site";
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
-import { DataSourceVersion } from "./data-source-version";
+import { useDataSourceVersion } from "./data-source-version";
 
 const siteNoticeLabel = "客户端数据与网站声明";
 const licenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans";
 
 function SiteNoticeSections() {
+  const gameVersion = useDataSourceVersion();
+
   return (
     <>
       <section>
         <h2 className="mb-2 font-heading text-sm font-semibold">客户端数据</h2>
         <div className="flex flex-col gap-2 text-sm/relaxed text-muted-foreground">
           <p>
-            本站资料基于《星布谷地》
-            <DataSourceVersion />
-            的客户端数据整理，实际内容以游戏内为准。
+            本站资料根据《星布谷地》客户端
+            {gameVersion ? (
+              <>
+                {" "}
+                <code className="rounded-sm bg-muted px-1 py-0.5 font-mono text-xs whitespace-nowrap text-foreground">
+                  {gameVersion}
+                </code>{" "}
+              </>
+            ) : null}
+            的数据整理，实际内容以游戏内为准。
           </p>
           <p>
             客户端数据中可能包含尚未上线或尚未实装的内容。本站无意披露此类内容，如有发现，欢迎反馈。我们会在核实后第一时间移除相关内容。

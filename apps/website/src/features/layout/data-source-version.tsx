@@ -10,7 +10,6 @@ export function DataSourceVersionProvider({ children }: { children: ReactNode })
   return <GameVersionContext value={gameVersion}>{children}</GameVersionContext>;
 }
 
-export function DataSourceVersion() {
-  const gameVersion = use(GameVersionContext);
-  return gameVersion ? `客户端 ${gameVersion}` : "客户端版本";
+export function useDataSourceVersion() {
+  return use(GameVersionContext);
 }
