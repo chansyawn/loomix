@@ -11,6 +11,20 @@ export type LocatedImage = Pick<ImageObject, "source" | "pathId" | "container" |
   assetType: string;
 };
 
+function locatedIcon(match: IconMatch | null): LocatedImage[] {
+  return match?.matched && match.source && match.pathId && match.container && match.resourceName
+    ? [
+        {
+          ...match,
+          source: match.source,
+          pathId: match.pathId,
+          container: match.container,
+          resourceName: match.resourceName,
+        },
+      ]
+    : [];
+}
+
 export function imageCollector(index: IndexedAsset[], packages: ReadonlyMap<string, string>) {
   const needs: ImageNeed[] = [];
   const objects: ImageObject[] = [];
@@ -101,21 +115,9 @@ export function imageCollector(index: IndexedAsset[], packages: ReadonlyMap<stri
       match = resolve(path, allowAtlasName);
       if (match?.matched) break;
     }
-    const candidates =
-      match?.matched && match.source && match.pathId && match.container && match.resourceName
-        ? [
-            {
-              ...match,
-              source: match.source,
-              pathId: match.pathId,
-              container: match.container,
-              resourceName: match.resourceName,
-            },
-          ]
-        : [];
     return need(
       owner,
-      candidates,
+      locatedIcon(match),
       variant,
       sources,
       references.length ? "configured_resource_missing" : "image_not_configured",
@@ -123,5 +125,15 @@ export function imageCollector(index: IndexedAsset[], packages: ReadonlyMap<stri
       references,
     );
   };
-  return { needs, objects, need, configured, locate };
+  const itemIcon = (id: number, references: string[], sources: EvidenceSource[]): string =>
+    need(
+      { kind: "item", id, field: "image" },
+      references.flatMap((reference) => locatedIcon(resolve(reference, true, "Sprite"))),
+      "icon",
+      sources,
+      references.length ? "configured_resource_missing" : "image_not_configured",
+      false,
+      references,
+    );
+  return { needs, objects, need, configured, itemIcon, locate };
 }

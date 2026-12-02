@@ -33,20 +33,27 @@ export function createIconResolver(textures: IndexedAsset[], sprites: IndexedAss
       );
     return active[0];
   };
-  return (reference: string, allowAtlasName = false): IconMatch | null => {
+  return (
+    reference: string,
+    allowAtlasName = false,
+    preferredType: "Texture2D" | "Sprite" = "Texture2D",
+  ): IconMatch | null => {
     if (!reference?.startsWith("UISprite/")) return null;
     const key = normalizeAssetPath(profile.assetPrefix + reference);
-    let variants = assets.get(key) ?? [],
-      preferred = preferOverlay(variants),
-      assetType = "Texture2D";
-    if (!preferred || preferred.Name?.startsWith("sactx-")) {
-      variants =
-        spriteAssets.get(key + "|" + normalizeAssetPath(reference.split("/").at(-1)!)) ?? [];
+    const exactSprite = () =>
+      spriteAssets.get(key + "|" + normalizeAssetPath(reference.split("/").at(-1)!)) ?? [];
+    let assetType: "Texture2D" | "Sprite" = preferredType;
+    let variants = assetType === "Sprite" ? exactSprite() : (assets.get(key) ?? []);
+    let preferred = preferOverlay(variants);
+    if (!preferred || (assetType === "Texture2D" && preferred.Name?.startsWith("sactx-"))) {
+      assetType = assetType === "Sprite" ? "Texture2D" : "Sprite";
+      variants = assetType === "Sprite" ? exactSprite() : (assets.get(key) ?? []);
       preferred = preferOverlay(variants);
-      assetType = "Sprite";
+      if (assetType === "Texture2D" && preferred?.Name?.startsWith("sactx-")) preferred = undefined;
     }
     let matchMethod = preferred ? "exact_config_path" : null;
     if (!preferred && allowAtlasName) {
+      assetType = "Sprite";
       variants = spritesByFolderName.get(key) ?? [];
       preferred = preferOverlay(variants);
       if (preferred) matchMethod = "unique_sprite_name";

@@ -16,7 +16,7 @@ export function readUtilityItems(
   hairDyeing: Pick<DyeingObservation, "data" | "proofs">,
   purchases: PurchaseCatalog,
   purchaseProofs: readonly FieldEvidence[],
-  images: Pick<ReturnType<typeof imageCollector>, "configured">,
+  images: Pick<ReturnType<typeof imageCollector>, "itemIcon">,
   tagIds: (id: number) => number[],
 ) {
   const unlockProofs = new Map(
@@ -81,21 +81,19 @@ export function readUtilityItems(
       ruleId,
       reasonCode: null,
     });
+    const { largeIcon, smallIcon } = profile.fields.ui;
     const paths = rows.map((row) => [
-      ...new Set([4, 5].flatMap((field) => tables.string(row, field) || [])),
+      ...new Set([largeIcon, smallIcon].flatMap((field) => tables.string(row, field) || [])),
     ]);
     if (paths.some((path) => path.join("\0") !== paths[0]?.join("\0")))
       throw new Error(`Conflicting utility item icons ${id}`);
     const image = {
-      use: images.configured(
-        { kind: "item", id, field: "image" },
+      use: images.itemIcon(
+        id,
         paths[0] ?? [],
-        "icon",
         rows.length
           ? rows.map((row) => fieldSource(row, [0, 4, 5]))
           : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }],
-        false,
-        true,
       ),
     };
     items.push({ ...details, kind: "utilityItem", tagIds: tagIds(id), image });

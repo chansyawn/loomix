@@ -231,7 +231,11 @@ export function verifyImages(
       "Decoded original dimensions",
     );
   }
-  const resolved = (reference: string, allowAtlasName: boolean): IndexedAsset | undefined => {
+  const resolved = (
+    reference: string,
+    allowAtlasName: boolean,
+    preferSprite: boolean,
+  ): IndexedAsset | undefined => {
     const key = normalize(`assets/moleres/rel/sres/${reference}`);
     const preferred = (entries: IndexedAsset[]) => {
       const overlays = entries.filter((entry) => /(?:^|\/)Persistent\//i.test(entry.Source));
@@ -242,14 +246,23 @@ export function verifyImages(
       );
       return active[0];
     };
+    const sprite = () =>
+      preferred(
+        (byContainer.get(`Sprite:${key}`) ?? []).filter(
+          (entry) =>
+            entry.Name && normalize(entry.Name) === normalize(reference.split("/").at(-1)!),
+        ),
+      );
+    if (preferSprite) {
+      const exact = sprite();
+      if (exact) return exact;
+    }
     const texture = preferred(byContainer.get(`Texture2D:${key}`) ?? []);
     if (texture && !texture.Name?.startsWith("sactx-")) return texture;
-    const sprite = preferred(
-      (byContainer.get(`Sprite:${key}`) ?? []).filter(
-        (entry) => entry.Name && normalize(entry.Name) === normalize(reference.split("/").at(-1)!),
-      ),
+    return (
+      (!preferSprite ? sprite() : undefined) ??
+      (allowAtlasName ? preferred(bySpriteFolderAndName.get(key) ?? []) : undefined)
     );
-    return sprite ?? (allowAtlasName ? preferred(bySpriteFolderAndName.get(key) ?? []) : undefined);
   };
   const expectedBindings: ImageBinding[] = [];
   const candidateKeys = new Set(
@@ -414,7 +427,7 @@ export function verifyImages(
       assert.deepEqual(need.owner, { kind: "item", id: need.owner.id, field: "image" });
       const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === need.owner.id);
       const paths = (row: (typeof rows)[number] | undefined) => [
-        ...new Set([4, 5].flatMap((field) => tables.string(row, field) || [])),
+        ...new Set([5, 4].flatMap((field) => tables.string(row, field) || [])),
       ];
       references = paths(rows[0]);
       for (const row of rows)
@@ -470,14 +483,7 @@ export function verifyImages(
     }
     assert.deepEqual(need.references, references, `Independent image configuration ${need.id}`);
     const additional = need.owner.kind === "neighbor" && need.owner.field.startsWith("images.");
-    // 支付物品选首个可定位的配置，小图优先于大图。
-    const eligible = relatedIcon
-      ? references.slice(
-          0,
-          references.findIndex((ref) => ref.startsWith("UISprite/") && resolved(ref, true)) + 1,
-        )
-      : references;
-    const candidates = eligible.flatMap((reference, rank) => {
+    const candidates = references.flatMap((reference, rank) => {
       if (placeholderOnly) return [];
       if (blueprint) return [{ reference, rank, object: blueprint.object }];
       if (inspoCard) {
@@ -548,6 +554,7 @@ export function verifyImages(
       const asset = resolved(
         reference,
         relatedIcon || need.owner.kind.startsWith("starsea") || variant === "card-background",
+        relatedIcon,
       );
       if (cardBackground) {
         assert.equal(asset?.Type, "Sprite");
