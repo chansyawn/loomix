@@ -7,7 +7,7 @@ import { buildFurnitureItem } from "./furniture.ts";
 import { buildCreatureItem } from "./creatures.ts";
 import { buildPlantItem } from "./plants.ts";
 import { buildDishItem } from "./dishes.ts";
-import { buildClothingItem } from "./clothing.ts";
+import { buildDressUpItem } from "./dress-up.ts";
 export function buildRecord(context: ContentContext, record: RecordContext): RecordBuilder {
   const listed = record.row
     ? context.tables.byte(record.row, profile.fields.content.roadUnlock, 0) === 0
@@ -66,8 +66,8 @@ export function buildRecord(context: ContentContext, record: RecordContext): Rec
       case "dishes.item":
         buildDishItem(builder, context, record);
         break;
-      case "clothing.item":
-        buildClothingItem(builder, context, record);
+      case "dressUp.item":
+        buildDressUpItem(builder, context, record);
         break;
     }
   }

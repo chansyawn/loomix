@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { ClothingItem } from "../omnidex-view.ts";
-import type { ClothingData } from "./data";
-import { filterGroups, queryClothing } from "./query";
-import { clothingSearchSchema, emptyQuery, missing, ungrouped, updateViewQuery } from "./search";
+import type { DressUpItem } from "../omnidex-view.ts";
+import type { DressUpData } from "./data";
+import { filterGroups, queryDressUp } from "./query";
+import { dressUpSearchSchema, emptyQuery, missing, ungrouped, updateViewQuery } from "./search";
 
-const first: ClothingItem = {
+const first: DressUpItem = {
   id: 1,
   name: "白色毛衣",
   image: null,
@@ -15,7 +15,7 @@ const first: ClothingItem = {
   materials: ["布艺", "毛线"],
   styles: ["青春", "古典"],
 };
-const second: ClothingItem = {
+const second: DressUpItem = {
   ...first,
   id: 2,
   name: "运动鞋",
@@ -27,29 +27,27 @@ const second: ClothingItem = {
 };
 
 it("含中文逗号的一个颜色标签始终是一个筛选项", () => {
-  const clothing = { ...data, items: [{ ...first, colors: ["甲，乙", "蓝色"] }] };
-  const options = filterGroups(clothing, "items").find((group) => group.key === "colors")!.options;
+  const dressUp = { ...data, items: [{ ...first, colors: ["甲，乙", "蓝色"] }] };
+  const options = filterGroups(dressUp, "items").find((group) => group.key === "colors")!.options;
   expect(options.map(({ value }) => value).sort()).toEqual(["甲，乙", "蓝色"]);
   for (const [value, total] of [
     ["甲，乙", 1],
     ["蓝色", 1],
     ["甲", 0],
   ] as const)
-    expect(queryClothing(clothing, "items", { ...emptyQuery(), colors: [value] }).total).toBe(
-      total,
-    );
+    expect(queryDressUp(dressUp, "items", { ...emptyQuery(), colors: [value] }).total).toBe(total);
 });
-const third: ClothingItem = {
+const third: DressUpItem = {
   ...first,
   id: 3,
-  name: "未知服装",
+  name: "未知单品",
   quality: null,
   category: null,
   colors: null,
   materials: null,
   styles: null,
 };
-const data: ClothingData = {
+const data: DressUpData = {
   items: [first, second, third],
   outfits: [
     {
@@ -97,9 +95,9 @@ const data: ClothingData = {
   ],
 };
 const query = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
-  queryClothing(data, "items", { ...emptyQuery(), ...patch }).rows.map((row) => row.id);
+  queryDressUp(data, "items", { ...emptyQuery(), ...patch }).rows.map((row) => row.id);
 
-it("服饰部位别名只用于取图，筛选值沿用图鉴名称", () => {
+it("装扮部位别名只用于取图，筛选值沿用图鉴名称", () => {
   const icon = { file: "head.webp", tone: "monochrome" as const };
   const groups = filterGroups(
     {
@@ -115,7 +113,7 @@ it("服饰部位别名只用于取图，筛选值沿用图鉴名称", () => {
     icon,
   });
 });
-describe("clothing queries", () => {
+describe("dressUp queries", () => {
   it("combines groups with AND and selections within each group with OR", () => {
     expect(
       query({
@@ -131,7 +129,7 @@ describe("clothing queries", () => {
     expect(query({ q: "  毛衣  " })).toEqual([1]);
     expect(query({ q: "不存在" })).toEqual([]);
   });
-  it("filters missing attributes and ungrouped clothing", () => {
+  it("filters missing attributes and ungrouped dressUp", () => {
     expect(
       query({
         categories: [missing],
@@ -153,11 +151,11 @@ describe("clothing queries", () => {
   });
   it("supports set and appearance queries with appropriate filter options", () => {
     expect(
-      queryClothing(data, "outfits", { ...emptyQuery(), q: "冬", qualities: ["2"] }).total,
+      queryDressUp(data, "outfits", { ...emptyQuery(), q: "冬", qualities: ["2"] }).total,
     ).toBe(1);
-    expect(
-      queryClothing(data, "appearances", { ...emptyQuery(), categories: ["眼睛"] }).total,
-    ).toBe(0);
+    expect(queryDressUp(data, "appearances", { ...emptyQuery(), categories: ["眼睛"] }).total).toBe(
+      0,
+    );
     expect(filterGroups(data, "outfits").map((group) => group.key)).toEqual(["qualities"]);
     expect(filterGroups(data, "appearances").map((group) => group.key)).toEqual([
       "categories",
@@ -167,9 +165,9 @@ describe("clothing queries", () => {
       filterGroups(data, "items").find((group) => group.key === "styles")?.options,
     ).toContainEqual({ value: "古典", label: "古典" });
   });
-  it("按部位和品阶筛选友邻服饰，并保留缺图条目", () => {
+  it("按部位和品阶筛选友邻装扮，并保留缺图条目", () => {
     const neighborQuery = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
-      queryClothing(data, "neighborOutfit", { ...emptyQuery(), ...patch });
+      queryDressUp(data, "neighborOutfit", { ...emptyQuery(), ...patch });
     expect(neighborQuery({ sort: "quality-desc" }).rows.map((row) => row.id)).toEqual([7, 6]);
     expect(neighborQuery({ q: " 丰年 ", categories: ["连衣裙"], qualities: ["1"] }).rows).toEqual([
       data.neighborOutfit[0],
@@ -181,7 +179,7 @@ describe("clothing queries", () => {
     ]);
   });
   it("retains independent view state and recovers malformed search parameters", () => {
-    const search = clothingSearchSchema.parse({
+    const search = dressUpSearchSchema.parse({
       view: "appearances",
       items: { q: "毛衣" },
       appearances: { categories: ["发型"] },
@@ -190,7 +188,7 @@ describe("clothing queries", () => {
     expect(updated.items.q).toBe("毛衣");
     expect(updated.appearances.categories).toEqual(["发型"]);
     expect(
-      clothingSearchSchema.parse({
+      dressUpSearchSchema.parse({
         view: "bad",
         items: { q: 42, sort: "bad", qualities: ["9", 0, "1", "1"], colors: "bad" },
         outfits: null,

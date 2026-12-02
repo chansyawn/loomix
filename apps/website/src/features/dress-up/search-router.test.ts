@@ -9,42 +9,42 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 import {
-  compactClothingSearch,
-  compactClothingSearchMiddleware,
-  clothingSearchSchema,
+  compactDressUpSearch,
+  compactDressUpSearchMiddleware,
+  dressUpSearchSchema,
   updateViewQuery,
 } from "./search";
 
-function setup(initialEntry = "/clothing") {
+function setup(initialEntry = "/dress-up") {
   const root = createRootRoute({ validateSearch: z.object({ lang: z.string().optional() }) });
-  const clothing = createRoute({
+  const dressUp = createRoute({
     getParentRoute: () => root,
-    path: "/clothing",
-    validateSearch: clothingSearchSchema,
-    search: { middlewares: [compactClothingSearchMiddleware] },
+    path: "/dress-up",
+    validateSearch: dressUpSearchSchema,
+    search: { middlewares: [compactDressUpSearchMiddleware] },
   });
   const history = createMemoryHistory({ initialEntries: [initialEntry] });
   const router = createRouter({
-    routeTree: root.addChildren([clothing]),
+    routeTree: root.addChildren([dressUp]),
     history,
   });
   return { router };
 }
 
-describe("compact clothing URLs", () => {
+describe("compact dressUp URLs", () => {
   it("omits all defaults and only serializes meaningful nested fields", () => {
     const { router } = setup();
     const empty = router.buildLocation({
-      to: "/clothing",
-      from: "/clothing",
-      search: clothingSearchSchema.parse({}),
+      to: "/dress-up",
+      from: "/dress-up",
+      search: dressUpSearchSchema.parse({}),
     });
-    expect(empty.href).toBe("/clothing");
-    expect(clothingSearchSchema.parse(defaultParseSearch(empty.searchStr)).view).toBe("items");
+    expect(empty.href).toBe("/dress-up");
+    expect(dressUpSearchSchema.parse(defaultParseSearch(empty.searchStr)).view).toBe("items");
     const selected = router.buildLocation({
-      to: "/clothing",
-      from: "/clothing",
-      search: clothingSearchSchema.parse({
+      to: "/dress-up",
+      from: "/dress-up",
+      search: dressUpSearchSchema.parse({
         items: { q: "桌", colors: ["白色"], sort: "quality-desc" },
       }),
     });
@@ -54,7 +54,7 @@ describe("compact clothing URLs", () => {
   });
 
   it("round trips through URL encoding and compacts idempotently", () => {
-    const search = clothingSearchSchema.parse({
+    const search = dressUpSearchSchema.parse({
       view: "outfits",
       items: {
         q: '桌 & + # ? "',
@@ -65,23 +65,21 @@ describe("compact clothing URLs", () => {
       appearances: { q: "卷发", categories: ["发型"], sort: "name-desc" },
       outfits: { q: "套装", qualities: ["__missing", "2"], sort: "name-asc" },
     });
-    const compact = compactClothingSearch(search);
-    const restored = clothingSearchSchema.parse(
-      defaultParseSearch(defaultStringifySearch(compact)),
-    );
+    const compact = compactDressUpSearch(search);
+    const restored = dressUpSearchSchema.parse(defaultParseSearch(defaultStringifySearch(compact)));
     expect(restored).toEqual(search);
-    expect(compactClothingSearch(compact)).toEqual(compact);
+    expect(compactDressUpSearch(compact)).toEqual(compact);
   });
 
-  it("preserves parent parameters while stripping unsupported clothing fields", async () => {
+  it("preserves parent parameters while stripping unsupported dressUp fields", async () => {
     const { router } = setup(
-      `/clothing${defaultStringifySearch({ lang: "zh", items: { categories: ["上装"], page: 4 } })}`,
+      `/dress-up${defaultStringifySearch({ lang: "zh", items: { categories: ["上装"], page: 4 } })}`,
     );
     await router.load();
     const location = router.buildLocation({
-      to: "/clothing",
-      from: "/clothing",
-      search: (previous) => ({ ...previous, ...clothingSearchSchema.parse(previous) }),
+      to: "/dress-up",
+      from: "/dress-up",
+      search: (previous) => ({ ...previous, ...dressUpSearchSchema.parse(previous) }),
     });
     expect(defaultParseSearch(location.searchStr)).toEqual({
       lang: "zh",
@@ -89,9 +87,9 @@ describe("compact clothing URLs", () => {
     });
   });
 
-  it("友邻服饰可直达且切换标签后恢复独立查询条件", async () => {
+  it("友邻装扮可直达且切换标签后恢复独立查询条件", async () => {
     const { router } = setup(
-      `/clothing${defaultStringifySearch({
+      `/dress-up${defaultStringifySearch({
         view: "neighborOutfit",
         items: { q: "毛衣" },
         neighborOutfit: {
@@ -104,22 +102,22 @@ describe("compact clothing URLs", () => {
     );
     await router.load();
     const location = router.buildLocation({
-      to: "/clothing",
-      from: "/clothing",
-      search: (previous) => ({ ...clothingSearchSchema.parse(previous), view: "items" }),
+      to: "/dress-up",
+      from: "/dress-up",
+      search: (previous) => ({ ...dressUpSearchSchema.parse(previous), view: "items" }),
     });
     const expected = { q: "丰年", categories: ["手套"], sort: "quality-desc" };
     expect(defaultParseSearch(location.searchStr)).toEqual({
       items: { q: "毛衣" },
       neighborOutfit: expected,
     });
-    const restored = clothingSearchSchema.parse({
+    const restored = dressUpSearchSchema.parse({
       ...defaultParseSearch(location.searchStr),
       view: "neighborOutfit",
     });
     expect(restored.neighborOutfit).toMatchObject(expected);
     expect(updateViewQuery(restored, { q: "云果" }).items.q).toBe("毛衣");
-    expect(compactClothingSearch(restored).view).toBe("neighborOutfit");
+    expect(compactDressUpSearch(restored).view).toBe("neighborOutfit");
   });
 });
 
@@ -128,25 +126,25 @@ describe("layout URL overrides", () => {
     "preserves explicit %s layout through URLs and query updates",
     (layout) => {
       const { router } = setup();
-      const search = clothingSearchSchema.parse({ layout, items: { q: "测试" } });
-      const compact = compactClothingSearch(search);
+      const search = dressUpSearchSchema.parse({ layout, items: { q: "测试" } });
+      const compact = compactDressUpSearch(search);
       expect(
-        clothingSearchSchema.parse(defaultParseSearch(defaultStringifySearch(compact))),
+        dressUpSearchSchema.parse(defaultParseSearch(defaultStringifySearch(compact))),
       ).toEqual(search);
-      const location = router.buildLocation({ to: "/clothing", search });
+      const location = router.buildLocation({ to: "/dress-up", search });
       expect(defaultParseSearch(location.searchStr)).toMatchObject({ layout });
       const cleared = router.buildLocation({
-        to: "/clothing",
-        search: clothingSearchSchema.parse({ ...search, items: {} }),
+        to: "/dress-up",
+        search: dressUpSearchSchema.parse({ ...search, items: {} }),
       });
       expect(defaultParseSearch(cleared.searchStr)).toEqual({ layout });
     },
   );
   it("omits absent and malformed layouts so local preferences can apply", () => {
     for (const layout of [undefined, null, "bad", 42, []]) {
-      const parsed = clothingSearchSchema.parse({ layout });
+      const parsed = dressUpSearchSchema.parse({ layout });
       expect(parsed.layout).toBeUndefined();
-      expect(compactClothingSearch(parsed).layout).toBeUndefined();
+      expect(compactDressUpSearch(parsed).layout).toBeUndefined();
     }
   });
 });

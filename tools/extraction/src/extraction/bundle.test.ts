@@ -154,7 +154,7 @@ test("读取封存时拒绝被改写的图标索引，并为缺少索引的旧�
   expect(() => readCandidate(directory)).toThrow("缺少友邻图像索引");
   writeAssembly(directory, assembly);
   const index = path.join(directory, "client-icons.json");
-  writeJson(index, { ...assembly.clientIcons, version: 2 });
+  writeJson(index, { ...assembly.clientIcons, version: 1 });
   expect(() => readCandidate(directory)).toThrow("Client icon index");
   fs.unlinkSync(index);
   expect(() => readCandidate(directory)).toThrow("请重新提取");

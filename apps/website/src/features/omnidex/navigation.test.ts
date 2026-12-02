@@ -6,7 +6,7 @@ function setup(href: string) {
     router = createRouter({ history, routeTree: createRootRoute() });
   return { history, location: () => router.parseLocation(history.location) };
 }
-test.each(["catalog", "furniture", "clothing", "creatures", "plants", "dishes", "miscellaneous"])(
+test.each(["catalog", "furniture", "dress-up", "creatures", "plants", "dishes", "miscellaneous"])(
   "%s列表来源跨详情保留，历史返回恢复原筛选",
   (segment) => {
     const { history, location } = setup(`/${segment}?q=保留筛选#results`),
@@ -36,6 +36,7 @@ test("直接访问没有来源，拒绝外部地址、详情地址和无效历�
       omnidexOrigin({ ...current, state: { ...current.state, omnidexOrigin: origin } }),
     ).toBeUndefined();
   expect(omnidexListPath("/catalog?q=x")).toBe("/catalog");
+  expect(omnidexListPath("/clothing")).toBeUndefined();
   expect(omnidexListPath("/collections/all")).toBeUndefined();
   expect(omnidexReturnLocation(undefined)).toEqual({ to: "/catalog", search: {}, hash: "" });
   expect(omnidexReturnLocation({ href: "/plants?q=番茄#results", index: 0 })).toEqual({

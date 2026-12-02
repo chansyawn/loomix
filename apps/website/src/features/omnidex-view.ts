@@ -78,7 +78,7 @@ export type DishItem = CatalogEntrySummary & {
   chanceSource: CookingRecipe["chanceSource"];
   slots: RecipeSlot[];
 };
-export type ClothingItem = CategorizedRecord & {
+export type DressUpItem = CategorizedRecord & {
   colors: string[] | null;
   materials: string[] | null;
   styles: string[] | null;
@@ -90,7 +90,7 @@ export interface AppearanceUnlockCard {
   shops: ShopPurchaseQuotes[];
   acquisitionHints: string[] | null;
 }
-export type ClothingAppearance = CategorizedRecord & { unlockCards: AppearanceUnlockCard[] };
+export type DressUpAppearance = CategorizedRecord & { unlockCards: AppearanceUnlockCard[] };
 export type NeighborOutfitItem = CategorizedRecord &
   Pick<ItemOf<"neighborOutfit">, "bodyTypes"> & { priceLabel: string | null };
 export type MiscellaneousItem = CatalogEntrySummary;
@@ -98,7 +98,7 @@ export type FurnitureSet = CatalogEntrySummary & {
   seriesName: string | null;
   componentIds: number[] | null;
 };
-export type ClothingOutfit = CatalogEntrySummary & {
+export type DressUpOutfit = CatalogEntrySummary & {
   outfitName: string | null;
   componentIds: number[] | null;
 };
@@ -142,12 +142,12 @@ export interface OmnidexView {
     series: DishSeries[];
     items: DishItem[];
   };
-  clothing: {
+  dressUp: {
     categoryIcons?: NamedImages;
     partIcons?: NamedImages;
-    outfits: ClothingOutfit[];
-    items: ClothingItem[];
-    appearances: ClothingAppearance[];
+    outfits: DressUpOutfit[];
+    items: DressUpItem[];
+    appearances: DressUpAppearance[];
     neighborOutfit: NeighborOutfitItem[];
   };
   miscellaneous: MiscellaneousItem[];
@@ -225,9 +225,9 @@ export function toOmnidexView(
       series: [],
       items: [],
     },
-    clothing: {
+    dressUp: {
       categoryIcons: icons.tabs.get(5)?.byName,
-      partIcons: icons.clothingParts.byName,
+      partIcons: icons.dressUpParts.byName,
       outfits: [],
       items: [],
       appearances: [],
@@ -252,7 +252,7 @@ export function toOmnidexView(
       });
       unlockCards.set(item.unlocksAppearanceId, group);
     }
-    // 友邻服饰有独立详情，但与仅供引用物品一样，不参与通用关联视图的浏览与链接。
+    // 友邻装扮有独立详情，但与仅供引用物品一样，不参与通用关联视图的浏览与链接。
     view.ingredientItemsById.set(item.id, {
       id: item.id,
       name: item.name,
@@ -278,8 +278,8 @@ export function toOmnidexView(
           inspoCards: cards.byProduct.get(item.id) ?? [],
         });
         break;
-      case "clothing":
-        view.clothing.items.push({
+      case "dressUp":
+        view.dressUp.items.push({
           ...common,
           category: item.category,
           colors: tagsFor(item, "colors"),
@@ -288,14 +288,14 @@ export function toOmnidexView(
         });
         break;
       case "appearance":
-        view.clothing.appearances.push({
+        view.dressUp.appearances.push({
           ...common,
           category: item.category,
           unlockCards: unlockCards.get(item.id) ?? [],
         });
         break;
       case "neighborOutfit":
-        view.clothing.neighborOutfit.push({
+        view.dressUp.neighborOutfit.push({
           ...common,
           category: item.category,
           bodyTypes: item.bodyTypes,
@@ -363,8 +363,8 @@ export function toOmnidexView(
           componentIds: memberIds,
         });
         break;
-      case "clothing":
-        view.clothing.outfits.push({
+      case "dressUp":
+        view.dressUp.outfits.push({
           ...common,
           outfitName: collection.name,
           componentIds: memberIds,

@@ -1,17 +1,17 @@
 import { notFound } from "@tanstack/react-router";
-import { loadClothing } from "./data";
-import type { ClothingData } from "./data";
+import { loadDressUp } from "./data";
+import type { DressUpData } from "./data";
 import type { NeighborOutfitDetail } from "../neighbor-outfit/detail";
 
-type PlayerClothingData = Pick<ClothingData, "items" | "outfits" | "appearances">;
-type PlayerClothingView = keyof PlayerClothingData;
+type PlayerDressUpData = Pick<DressUpData, "items" | "outfits" | "appearances">;
+type PlayerDressUpView = keyof PlayerDressUpData;
 
-export function parseClothingId(value: string): number {
+export function parseDressUpId(value: string): number {
   const id = Number(value);
   if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(id)) throw notFound();
   return id;
 }
-export function clothingDetail(data: PlayerClothingData, view: PlayerClothingView, id: number) {
+export function dressUpDetail(data: PlayerDressUpData, view: PlayerDressUpView, id: number) {
   if (view === "items") {
     const record = data.items.find((row) => row.id === id);
     if (!record) throw notFound();
@@ -31,13 +31,13 @@ export function clothingDetail(data: PlayerClothingData, view: PlayerClothingVie
     items: record.componentIds === null ? null : record.componentIds.map((id) => items.get(id)!),
   };
 }
-export type ClothingDetail = ReturnType<typeof clothingDetail>;
-export type ClothingPageDetail = ClothingDetail | NeighborOutfitDetail;
+export type DressUpDetail = ReturnType<typeof dressUpDetail>;
+export type DressUpPageDetail = DressUpDetail | NeighborOutfitDetail;
 
-export async function loadClothingDetail(
-  view: PlayerClothingView,
+export async function loadDressUpDetail(
+  view: PlayerDressUpView,
   value: string,
-): Promise<ClothingDetail> {
-  const id = parseClothingId(value);
-  return clothingDetail(await loadClothing(), view, id);
+): Promise<DressUpDetail> {
+  const id = parseDressUpId(value);
+  return dressUpDetail(await loadDressUp(), view, id);
 }

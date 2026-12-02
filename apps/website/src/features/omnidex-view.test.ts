@@ -62,7 +62,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
       prices: [{ priceLabel: "2500 足迹", note: "购买说明" }],
     },
   ];
-  expect(view.clothing.appearances).toMatchObject([
+  expect(view.dressUp.appearances).toMatchObject([
     {
       id: 20,
       image: "发型图标",
@@ -113,11 +113,11 @@ test("external appearance records retain their identity without entering item li
   });
   expect(
     toOmnidexView(catalog, imageIndexFixture(catalog), createGameplayTagIndex(gameplayTags.tags))
-      .clothing.appearances[0].id,
+      .dressUp.appearances[0].id,
   ).toBe(8);
 });
 
-test("有图和缺图的友邻服饰均进入专属列表", () => {
+test("有图和缺图的友邻装扮均进入专属列表", () => {
   const { catalog, gameplayTags } = emptyDataset(fixtureContext, fixtureSource);
   const file = `assets/${"a".repeat(64)}.webp`;
   addFixtureRecords(
@@ -166,9 +166,9 @@ test("有图和缺图的友邻服饰均进入专属列表", () => {
     imageIndexFixture(catalog),
     createGameplayTagIndex(gameplayTags.tags),
   );
-  expect(view.clothing.items).toEqual([]);
-  expect(view.clothing.appearances).toEqual([]);
-  expect(view.clothing.neighborOutfit).toMatchObject([
+  expect(view.dressUp.items).toEqual([]);
+  expect(view.dressUp.appearances).toEqual([]);
+  expect(view.dressUp.neighborOutfit).toMatchObject([
     {
       id: 9,
       name: "丰年连衣裙",

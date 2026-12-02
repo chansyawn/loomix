@@ -11,7 +11,7 @@ import { createResourceReader } from "@/infrastructure/resources";
 import { readOutfitNeighbor } from "@/features/neighbor-outfit/detail";
 import { catalogGameplayUses } from "@/features/omnidex/gameplay-uses-model";
 import { itemRelationReaders } from "@/features/omnidex/item-relations";
-import { hairstylePalette, readHairDyeingData } from "@/features/clothing/hair-dyeing";
+import { hairstylePalette, readHairDyeingData } from "@/features/dress-up/hair-dyeing";
 import { Button } from "@/ui/components/button";
 export const Route = createFileRoute("/catalog_/$id")({
   ssr: false,

@@ -97,7 +97,7 @@ test("最终 kind 合并分类规则来源，展示分类映射到公开字段",
     ruleId: "client.catalog.classification.furniture.item",
     sources: [{ table: 33 }, { table: 318 }],
   });
-  Reflect.set(furniture, "kind", "clothing");
+  Reflect.set(furniture, "kind", "dressUp");
   expect(() => buildDomainEvidence(dataset, observed, [], [])).toThrow(
     "Classification evidence mismatch",
   );

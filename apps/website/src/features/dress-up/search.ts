@@ -54,7 +54,7 @@ const categorizedQuery = base
   .extend({ categories: stringList.default([]) })
   .transform((query) => ({ ...emptyQuery(), ...query }));
 const views = ["items", "outfits", "appearances", "neighborOutfit"] as const;
-export const clothingSearchSchema = z.object({
+export const dressUpSearchSchema = z.object({
   layout: listLayoutSchema,
   view: z.enum(views).catch("items").default("items"),
   items: viewQuerySchema.prefault({}).catch(emptyQuery),
@@ -62,10 +62,10 @@ export const clothingSearchSchema = z.object({
   appearances: categorizedQuery.prefault({}).catch(emptyQuery),
   neighborOutfit: categorizedQuery.prefault({}).catch(emptyQuery),
 });
-export type ClothingSearchInput = z.input<typeof clothingSearchSchema>;
-export type ClothingSearch = z.output<typeof clothingSearchSchema>;
-export type View = ClothingSearch["view"];
-export function updateViewQuery(search: ClothingSearch, patch: Partial<ViewQuery>): ClothingSearch {
+export type DressUpSearchInput = z.input<typeof dressUpSearchSchema>;
+export type DressUpSearch = z.output<typeof dressUpSearchSchema>;
+export type View = DressUpSearch["view"];
+export function updateViewQuery(search: DressUpSearch, patch: Partial<ViewQuery>): DressUpSearch {
   return { ...search, [search.view]: { ...search[search.view], ...patch } };
 }
 function compactQuery(query: ViewQuery): Partial<ViewQuery> {
@@ -75,8 +75,8 @@ function compactQuery(query: ViewQuery): Partial<ViewQuery> {
   for (const key of filterKeys) if (query[key].length) result[key] = query[key];
   return result;
 }
-export function compactClothingSearch(input: ClothingSearchInput): ClothingSearchInput {
-  const search = clothingSearchSchema.parse(input);
+export function compactDressUpSearch(input: DressUpSearchInput): DressUpSearchInput {
+  const search = dressUpSearchSchema.parse(input);
   return {
     ...(search.layout ? { layout: search.layout } : {}),
     ...(search.view !== "items" ? { view: search.view } : {}),
@@ -88,7 +88,7 @@ export function compactClothingSearch(input: ClothingSearchInput): ClothingSearc
     ),
   };
 }
-export const compactClothingSearchMiddleware: SearchMiddleware<ClothingSearch> = ({
+export const compactDressUpSearchMiddleware: SearchMiddleware<DressUpSearch> = ({
   search,
   next,
 }) => {
@@ -103,5 +103,5 @@ export const compactClothingSearchMiddleware: SearchMiddleware<ClothingSearch> =
     ...other
   } = result;
   // 校验时从精简的 URL 表示中恢复必需的默认值。
-  return { ...other, ...compactClothingSearch(result) } as ClothingSearch;
+  return { ...other, ...compactDressUpSearch(result) } as DressUpSearch;
 };

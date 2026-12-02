@@ -103,7 +103,7 @@ export function classify(
   }));
   for (const [id, appearance] of appearances.admitted) {
     ids.add(id);
-    groups.set(id, "clothing.appearance");
+    groups.set(id, "dressUp.appearance");
     categories.set(id, appearance.category);
     admissionEvidence.push({
       id,
@@ -196,7 +196,7 @@ export function resolveMemberships(tables: Tables, classification: Classificatio
   }
   for (const [table, field, targetGroup] of [
     [profile.roots.furniture, 9, "furniture.item"],
-    [profile.roots.clothing, 9, "clothing.item"],
+    [profile.roots.dressUp, 9, "dressUp.item"],
   ] as const) {
     for (const row of tables.rows(table)) {
       const id = tables.id(row);

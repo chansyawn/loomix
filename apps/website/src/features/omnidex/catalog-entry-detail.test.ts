@@ -33,7 +33,7 @@ function setup(
   };
   const resources = catalogFixture(
     {
-      clothing: {
+      dressUp: {
         items: [],
         outfits: [],
         neighborOutfit: [],
@@ -68,7 +68,7 @@ function setup(
   addFixtureRecords(
     catalog,
     gameplayTags,
-    { kind: "clothing", id: 50, name: "眠月睡袍" },
+    { kind: "dressUp", id: 50, name: "眠月睡袍" },
     { kind: "flowerPlant", id: 56000, name: "百合株", harvestItemId: 2 },
     { kind: "neighborOutfit", id: 51, name: "眠月睡袍", playerItemId: 50, neighborId: 1 },
     { kind: "reference", id: 99, name: "发型" },
@@ -190,7 +190,7 @@ test.each([
       prices: [{ priceLabel: "600 友邻服饰币", note: null }],
     },
   ],
-] as const)("同名服饰详情 %i 只展示直接交付给该款的商店报价", async (id, shop) => {
+] as const)("同名装扮详情 %i 只展示直接交付给该款的商店报价", async (id, shop) => {
   const router = setup(`/catalog/${id}#purchase-offers`);
   await router.load();
   expect(router.state.matches.at(-1)?.status).toBe("success");
@@ -335,7 +335,7 @@ test("图鉴列表直接挂在根路径，旧路径不再匹配", () => {
     "/plants",
     "/creatures",
     "/miscellaneous",
-    "/clothing",
+    "/dress-up",
     "/dishes",
   ]) {
     const matches = router.matchRoutes(path, {});

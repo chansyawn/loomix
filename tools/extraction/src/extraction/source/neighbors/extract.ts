@@ -23,8 +23,8 @@ const giftLevels: readonly GiftPreferenceLevel[] = ["love", "favor", "dislike"];
 
 export function extractNeighborBundle(input: NeighborExtractionInput): {
   database: NeighborDatabase;
-  clothing: NeighborOutfit[];
-  clothingSources: Map<number, import("./types.ts").NeighborEvidenceSource[]>;
+  outfits: NeighborOutfit[];
+  outfitSources: Map<number, import("./types.ts").NeighborEvidenceSource[]>;
   audit: NeighborExtractionAudit;
 } {
   const { tables, source } = input;
@@ -47,7 +47,7 @@ export function extractNeighborBundle(input: NeighborExtractionInput): {
     exclusions,
   );
   const outfitReadings = readNeighborOutfits(tables, accepted, records, exclusions);
-  const clothing = parseNeighborOutfitDatabase({
+  const outfits = parseNeighborOutfitDatabase({
     source,
     items: normalizeNeighborOutfit(outfitReadings.map((reading) => reading.value)),
   }).items;
@@ -81,9 +81,9 @@ export function extractNeighborBundle(input: NeighborExtractionInput): {
       giftPreferences: result.giftPreferences.length,
       giftPreferenceItems: giftCounts("itemIds"),
       giftPreferenceTags: giftCounts("tagIds"),
-      outfits: clothing.length,
-      matchingOutfits: clothing.filter((outfit) => outfit.relationship === "matching").length,
-      neighborSpecificOutfits: clothing.filter(
+      outfits: outfits.length,
+      matchingOutfits: outfits.filter((outfit) => outfit.relationship === "matching").length,
+      neighborSpecificOutfits: outfits.filter(
         (outfit) => outfit.relationship === "neighbor-specific",
       ).length,
     },
@@ -98,8 +98,8 @@ export function extractNeighborBundle(input: NeighborExtractionInput): {
   };
   return {
     database: result,
-    clothing,
-    clothingSources: new Map(outfitReadings.map((reading) => [reading.value.id, reading.sources])),
+    outfits,
+    outfitSources: new Map(outfitReadings.map((reading) => [reading.value.id, reading.sources])),
     audit,
   };
 }

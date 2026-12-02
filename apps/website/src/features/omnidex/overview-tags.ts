@@ -82,12 +82,8 @@ function primaryTags(record: ItemRecord, direct: DirectTag[]) {
     );
     add("原料特征", mostSpecific(branch("烹饪原料").filter(({ path }) => path.length > 1)));
   }
-  if (
-    record.kind === "clothing" ||
-    record.kind === "appearance" ||
-    record.kind === "neighborOutfit"
-  )
-    add("服饰款式", mostSpecific(branch("服装").filter(({ path }) => path.length > 2)));
+  if (record.kind === "dressUp" || record.kind === "appearance" || record.kind === "neighborOutfit")
+    add("装扮款式", mostSpecific(branch("服装").filter(({ path }) => path.length > 2)));
   if (record.kind === "creature")
     add("生物分类", mostSpecific(branch("生物").filter(({ path }) => path.length > 3)));
   if (record.kind === "furniture") {

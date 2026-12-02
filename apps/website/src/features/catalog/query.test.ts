@@ -9,7 +9,7 @@ import { catalogSearchSchema, compactCatalogSearch, emptyQuery } from "./search"
 import { plantItemFixture, plantSeedFixture, plantsDataFixture } from "../plants/fixture";
 
 function groupRecords(memberIds: number[] | null) {
-  return (["furniture", "clothing", "creature", "plant", "dish"] as const).map(
+  return (["furniture", "dressUp", "creature", "plant", "dish"] as const).map(
     (memberKind, index) => ({
       id: 1000 + index,
       name: `集合${memberKind}`,
@@ -97,7 +97,7 @@ test("标签与文本、类别、品阶取交集", () => {
     }).rows.map((row) => row.id),
   ).toEqual([1]);
   expect(queryCatalog(source, { ...emptyQuery(), tags: ["11"], qualities: ["1"] }).total).toBe(0);
-  for (const patch of [{ q: "不存在" }, { categories: ["clothing"] }]) {
+  for (const patch of [{ q: "不存在" }, { categories: ["dressUp"] }]) {
     expect(queryCatalog(source, { ...emptyQuery(), tags: ["11"], ...patch }).total).toBe(0);
   }
   expect(filterGroups(source).map((group) => group.key)).toEqual([
@@ -135,7 +135,7 @@ test.each([{ memberIds: [] }, { memberIds: null }])(
       for (const q of [String(group.id), group.name, group.description])
         expect(queryCatalog(source, { ...emptyQuery(), q }).total).toBe(0);
     }
-    for (const category of ["furniture", "clothing", "creatures", "plants", "dishes"])
+    for (const category of ["furniture", "dressUp", "creatures", "plants", "dishes"])
       expect(queryCatalog(source, { ...emptyQuery(), categories: [category] }).total).toBe(0);
   },
 );
@@ -178,7 +178,7 @@ test("外观、种子和生长阶段可按名称和类别查找", () => {
   ).toEqual([10, 1010]);
   for (const [q, category, id] of [
     ["种子", "plants", 20],
-    ["发型", "clothing", 30],
+    ["发型", "dressUp", 30],
   ] as const)
     expect(
       queryCatalog(source, { ...emptyQuery(), q, categories: [category] }).rows.map(
@@ -187,11 +187,11 @@ test("外观、种子和生长阶段可按名称和类别查找", () => {
     ).toEqual([id]);
 });
 
-test("友邻服饰进入全部页搜索和独立类别筛选", () => {
+test("友邻装扮进入全部页搜索和独立类别筛选", () => {
   const source = data({
     id: 40,
     name: "云果手套",
-    description: "友邻服饰",
+    description: "友邻装扮",
     quality: 1,
     image: null,
     kind: "neighborOutfit",

@@ -335,6 +335,7 @@ test("网站资源清单使用资料集 ID 与全局图片索引，并拒绝旧�
     })),
   };
   expect(parseWebsiteResourceManifest(manifest).datasetId).toBe(context.datasetId);
+  expect(() => parseWebsiteResourceManifest({ ...manifest, formatVersion: 38 })).toThrow();
   expect(documentPath("image-index", "en-US")).toBe("image-index.json");
   const { datasetId, ...previousManifest } = manifest;
   expect(() =>
@@ -472,7 +473,25 @@ test("种子内嵌生长配置，阶段必须指向正式植物", () => {
   expect(validateDataset(dataset)).toEqual([]);
 });
 
-test("友邻服饰必须关联已知友邻或玩家服饰", () => {
+test("装扮物品和套装只接受新版类别", () => {
+  const dataset = datasetFixture();
+  const item = { ...material(1), category: "上装", kind: "dressUp" as const };
+  const outfit = collection(2, "dressUp", [item.id]);
+  const catalog = { ...dataset.catalog, items: [item], collections: [outfit] };
+
+  expect(parseDataset({ ...dataset, catalog }).catalog).toEqual(catalog);
+  expect(
+    CatalogSchema.safeParse({ ...catalog, items: [{ ...item, kind: "clothing" }] }).success,
+  ).toBe(false);
+  expect(
+    CatalogSchema.safeParse({
+      ...catalog,
+      collections: [{ ...outfit, memberKind: "clothing" }],
+    }).success,
+  ).toBe(false);
+});
+
+test("友邻装扮必须关联已知友邻或玩家装扮", () => {
   const dataset = datasetFixture();
   const outfit: ItemOf<"neighborOutfit"> = {
     ...material(1160001),
@@ -493,10 +512,10 @@ test("友邻服饰必须关联已知友邻或玩家服饰", () => {
   dataset.catalog.items.push(material(2));
   const result = messages(dataset);
   expect(result).toContain("Unknown neighbor 999");
-  expect(result).toContain("Unknown clothing/reference 2");
+  expect(result).toContain("Unknown dressUp/reference 2");
   outfit.neighborId = null;
   outfit.playerItemId = null;
-  expect(messages(dataset)).toContain("Neighbor clothing needs a resolvable association");
+  expect(messages(dataset)).toContain("Neighbor outfit needs a resolvable association");
 });
 
 test("友邻子数据按友邻内嵌，礼物引用物品与标签字典", () => {

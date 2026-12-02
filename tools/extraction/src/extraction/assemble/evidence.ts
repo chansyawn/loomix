@@ -18,7 +18,7 @@ const fields: Record<string, string> = {
 };
 const itemKinds: Record<string, string> = {
   furniture: "furniture",
-  clothing: "clothing",
+  dressUp: "dressUp",
   creatures: "creature",
   plants: "plant",
   dishes: "dish",

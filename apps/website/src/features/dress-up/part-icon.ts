@@ -6,6 +6,6 @@ const partNames: Readonly<Record<string, string>> = {
   眉毛: "眉形",
 };
 
-export function clothingPartName(name: string) {
+export function dressUpPartName(name: string) {
   return partNames[name] ?? name;
 }

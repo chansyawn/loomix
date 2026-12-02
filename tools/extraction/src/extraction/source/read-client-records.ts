@@ -146,7 +146,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
         neighborSources(story.npcId),
       );
   const outfitImages = new Map(
-    neighbors.clothing.map(({ id }) => [
+    neighbors.outfits.map(({ id }) => [
       id,
       collectNeighborOutfitImage(images, id, iconReferences(id), displaySources(id)),
     ]),
@@ -214,8 +214,8 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       ...starseaItemIds(starsea.data.islets),
       ...dyeMaterialIds(hairDyeing.data),
     ],
-    neighborOutfits: neighbors.clothing,
-    outfitSourcesById: neighbors.clothingSources,
+    neighborOutfits: neighbors.outfits,
+    outfitSourcesById: neighbors.outfitSources,
     neighborImage: (reference, id) => {
       const use = outfitImages.get(id);
       if (!use) throw new Error(`Missing outfit image use ${reference}`);

@@ -3,7 +3,7 @@ import type { ItemOf } from "@loomix/schema/catalog";
 import type { OmnidexCatalog, CatalogEntryRow } from "./catalog";
 import { furnitureDetail } from "../furniture/detail";
 import { furnitureDetailData } from "../furniture/data";
-import { clothingDetail } from "../clothing/detail";
+import { dressUpDetail } from "../dress-up/detail";
 import { creaturesDetail } from "../creatures/detail";
 import { plantsDetail } from "../plants/detail";
 import { dishesDetail } from "../dishes/detail";
@@ -41,19 +41,19 @@ function categoryDetail(data: OmnidexCatalog, row: CatalogEntryRow) {
         category: "furniture" as const,
         detail: furnitureDetail(furnitureDetailData(view), collection ? "sets" : "items", id),
       };
-    case "clothing":
+    case "dressUp":
     case "appearance":
       return {
-        category: "clothing" as const,
-        detail: clothingDetail(
-          view.clothing,
+        category: "dressUp" as const,
+        detail: dressUpDetail(
+          view.dressUp,
           collection ? "outfits" : kind === "appearance" ? "appearances" : "items",
           id,
         ),
       };
     case "neighborOutfit":
       return {
-        category: "clothing" as const,
+        category: "dressUp" as const,
         detail: neighborOutfitDetail(row as CatalogEntryRow & { record: ItemOf<"neighborOutfit"> }),
       };
     case "creature":

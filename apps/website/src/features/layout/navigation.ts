@@ -12,6 +12,7 @@ import {
   Trees,
   UsersRoundIcon,
 } from "lucide-react";
+import { categoryNames } from "../omnidex/category";
 
 export const homeItem = { title: "首页", to: "/", icon: HomeIcon } as const;
 export const catalogItem = { title: "全部", to: "/catalog", icon: PackageIcon } as const;
@@ -23,7 +24,7 @@ export const omnidexNavigation = {
     { title: "家具", to: "/furniture", icon: ArmchairIcon },
     { title: "植物", to: "/plants", icon: SproutIcon },
     { title: "生物", to: "/creatures", icon: BugIcon },
-    { title: "服饰", to: "/clothing", icon: ShirtIcon },
+    { title: categoryNames.dressUp, to: "/dress-up", icon: ShirtIcon },
     { title: "烹饪", to: "/dishes", icon: CookingPotIcon },
     { title: "杂物", to: "/miscellaneous", icon: PackageIcon },
   ],

@@ -6,8 +6,8 @@ import type { ShopPurchaseQuotes } from "./purchase-quotes";
 import { DetailPage } from "@/features/detail-page/detail-page";
 import { textField } from "@/features/detail-page/field-model";
 import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/infrastructure/wiki-scroll";
-import { clothingDetailPresentation } from "../clothing/detail-presentation";
-import type { HairDyeingRegion, ReadHairDyeing } from "../clothing/hair-dyeing";
+import { dressUpDetailPresentation } from "../dress-up/detail-presentation";
+import type { HairDyeingRegion, ReadHairDyeing } from "../dress-up/hair-dyeing";
 import { useDetailResource, type DetailResourceState } from "../detail-page/use-detail-resource";
 import type { readOutfitNeighbor } from "../neighbor-outfit/detail";
 import { creaturesDetailPresentation } from "../creatures/detail-presentation";
@@ -185,8 +185,8 @@ function catalogDetailPresentation(
   switch (model.category) {
     case "furniture":
       return furnitureDetailPresentation(model.detail, tags);
-    case "clothing":
-      return clothingDetailPresentation(model.detail, hairDyeing);
+    case "dressUp":
+      return dressUpDetailPresentation(model.detail, hairDyeing);
     case "creatures":
       return creaturesDetailPresentation(model.detail);
     case "plants":

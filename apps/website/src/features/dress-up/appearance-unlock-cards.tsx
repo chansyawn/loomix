@@ -1,8 +1,8 @@
-import type { ClothingAppearance } from "../omnidex-view";
+import type { DressUpAppearance } from "../omnidex-view";
 import { CardFaceImage } from "../omnidex/card-face-image";
 import { CardAcquisitionHints } from "../omnidex/card-acquisition-hints";
 
-export function AppearanceUnlockCards({ appearance }: { appearance: ClothingAppearance }) {
+export function AppearanceUnlockCards({ appearance }: { appearance: DressUpAppearance }) {
   return (
     <ul className="grid gap-4">
       {appearance.unlockCards.map((card) => (

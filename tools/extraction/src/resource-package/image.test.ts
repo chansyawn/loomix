@@ -171,7 +171,7 @@ test("website image files deduplicate identical outputs and separate target dime
     await renderImages(work, {
       directory: work,
       dataset: parseDataset(readJson(path.join(work, "dataset.json"))),
-      clientIcons: { ...clientReadRecordsFixture().clientIcons, version: 1, datasetId: "test" },
+      clientIcons: { ...clientReadRecordsFixture().clientIcons, version: 2, datasetId: "test" },
       originals: [],
       imageJobs: readJson<ImageJob[]>(path.join(work, "image-jobs.json")),
     });
@@ -202,7 +202,7 @@ test("resource packaging rejects an invalid dataset before converting images", a
         renderImages(work, {
           directory: work,
           dataset: parseDataset(readJson(path.join(work, "dataset.json"))),
-          clientIcons: { ...clientReadRecordsFixture().clientIcons, version: 1, datasetId: "test" },
+          clientIcons: { ...clientReadRecordsFixture().clientIcons, version: 2, datasetId: "test" },
           originals: [],
           imageJobs: [],
         }),
@@ -286,7 +286,7 @@ test("website neighbor illustrations retain references, original size and alpha"
     await renderImages(work, {
       directory: work,
       dataset: parseDataset(readJson(path.join(work, "dataset.json"))),
-      clientIcons: { ...clientReadRecordsFixture().clientIcons, version: 1, datasetId: "test" },
+      clientIcons: { ...clientReadRecordsFixture().clientIcons, version: 2, datasetId: "test" },
       originals: [],
       imageJobs: readJson<ImageJob[]>(path.join(work, "image-jobs.json")),
     });

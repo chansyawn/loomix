@@ -72,15 +72,15 @@ test("玩家同款区分无编号、编号找不到物品和对应物品已确�
   const fixture = createFixture(rows);
   onTestFinished(fixture.cleanup);
   const { tables, tagIndex } = fixture.input;
-  const clothing = readNeighborOutfits(tables, new Set([11]), [], []);
+  const outfits = readNeighborOutfits(tables, new Set([11]), [], []);
   const result = readOutfits(
     {
       tables,
       main: tables.byId(327),
       gameplayTags: { tags: [], index: tagIndex, sources: () => [] },
     },
-    clothing.map(({ value }) => value),
-    new Map(clothing.map(({ value, sources }) => [value.id, sources])),
+    outfits.map(({ value }) => value),
+    new Map(outfits.map(({ value, sources }) => [value.id, sources])),
     () => ({ use: "image" }),
   );
   const fields = result.proofs
@@ -106,22 +106,22 @@ test("玩家同款区分无编号、编号找不到物品和对应物品已确�
   assert.throws(verify, /field evidence status/);
 });
 
-test("提取已确认的友邻服饰、玩家同款关系与配置表依据", (context) => {
+test("提取已确认的友邻装扮、玩家同款关系与配置表依据", (context) => {
   const fixture = createFixture(outfitRows());
   context.onTestFinished(fixture.cleanup);
-  const { database, clothing, audit } = extractNeighborBundle(fixture.input);
+  const { database, outfits, audit } = extractNeighborBundle(fixture.input);
   assert.deepEqual(
-    clothing.map(({ id, relationship, neighborId }) => [id, relationship, neighborId]),
+    outfits.map(({ id, relationship, neighborId }) => [id, relationship, neighborId]),
     [
       [60002, "neighbor-specific", 11],
       [1160001, "matching", null],
     ],
   );
-  const matching = clothing[1]!;
+  const matching = outfits[1]!;
   assert.equal(matching.playerItemId, 60001);
   assert.equal(matching.slotNameZh, "头戴物");
   assert.deepEqual(matching.bodyTypes, ["small", "medium", "big"]);
-  const native = clothing[0]!;
+  const native = outfits[0]!;
   assert.equal(native.playerItemId, 60003);
   assert.deepEqual(
     audit.exclusions
@@ -150,11 +150,11 @@ test("提取已确认的友邻服饰、玩家同款关系与配置表依据", (c
   );
   assert.ok(
     neighborImagePaths(database).every(
-      (imagePath) => !clothing.some((item) => item.imagePath === imagePath),
+      (imagePath) => !outfits.some((item) => item.imagePath === imagePath),
     ),
   );
   verifyNeighbors(database, fixture.input);
-  verifyNeighborOutfit({ source: database.source, items: clothing }, fixture.input);
+  verifyNeighborOutfit({ source: database.source, items: outfits }, fixture.input);
 });
 
 test("outfit serialization is stable across row order and equivalent duplicate displays", (context) => {
@@ -236,38 +236,38 @@ test("outfit validation and frozen-source verification reject incomplete or tamp
   const fixture = createFixture(outfitRows());
   context.onTestFinished(fixture.cleanup);
   const bundle = extractNeighborBundle(fixture.input);
-  const clothingData = {
+  const outfitData = {
     source: bundle.database.source,
-    items: bundle.clothing,
+    items: bundle.outfits,
   };
   for (const change of [
-    (value: typeof clothingData) => {
+    (value: typeof outfitData) => {
       value.items[1]!.playerItemId = null;
     },
-    (value: typeof clothingData) => {
+    (value: typeof outfitData) => {
       value.items[0]!.neighborId = null;
     },
-    (value: typeof clothingData) => {
+    (value: typeof outfitData) => {
       value.items[0]!.neighborId = 999;
     },
-    (value: typeof clothingData) => {
+    (value: typeof outfitData) => {
       value.items[0]!.bodyTypes = [];
     },
-    (value: typeof clothingData) => {
+    (value: typeof outfitData) => {
       value.items.push(value.items[0]!);
     },
   ]) {
-    const invalid = structuredClone(clothingData);
+    const invalid = structuredClone(outfitData);
     change(invalid);
     assert.throws(() => {
       parseNeighborOutfitDatabase(invalid);
       verifyNeighborOutfit(invalid, fixture.input);
     });
   }
-  const missing = structuredClone(clothingData);
+  const missing = structuredClone(outfitData);
   missing.items.pop();
   assert.throws(() => verifyNeighborOutfit(missing, fixture.input), /frozen sources/);
-  const changed = structuredClone(clothingData);
-  changed.items[1]!.nameZh = "其他服饰";
+  const changed = structuredClone(outfitData);
+  changed.items[1]!.nameZh = "其他装扮";
   assert.throws(() => verifyNeighborOutfit(changed, fixture.input), /frozen sources/);
 });

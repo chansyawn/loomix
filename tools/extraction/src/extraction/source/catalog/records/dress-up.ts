@@ -4,7 +4,7 @@ import type { RecordContext } from "./types.ts";
 import { evidence } from "./common.ts";
 import { localizedLabels } from "../vocabulary.ts";
 
-export function buildClothingItem(
+export function buildDressUpItem(
   builder: RecordBuilder,
   context: ContentContext,
   record: RecordContext,

@@ -7,7 +7,7 @@ import { readVignetteTemplates } from "../vignettes/data";
 import { creatureVignettes } from "../vignettes/view";
 import type { CatalogEntryRow, OmnidexCatalog } from "./catalog";
 import { vignetteGameplayUses } from "./gameplay-uses-model";
-import { readHairDyeingData } from "../clothing/hair-dyeing";
+import { readHairDyeingData } from "../dress-up/hair-dyeing";
 import { buildFlowerDyeing } from "../topics/hair-dyeing/model";
 import { flowerDyeingUses } from "../topics/hair-dyeing/query";
 import { utilityDyeingUses } from "../miscellaneous/utility-uses";

@@ -1,19 +1,20 @@
 import { ShirtIcon, LayersIcon, SparklesIcon, UsersIcon } from "lucide-react";
 import type { ListTab } from "../list-page/page";
+import { categoryNames } from "../omnidex/category";
 import { itemDisplayPresentation } from "../omnidex/item-display-card";
-import { outfitDisplayPresentation } from "./clothing-card";
+import { outfitDisplayPresentation } from "./dress-up-card";
 import type { View } from "./search";
 
-export const title = "服饰";
+export const title = categoryNames.dressUp;
 export const tabs: ListTab<View>[] = [
-  { value: "items", label: "服装", icon: <ShirtIcon /> },
+  { value: "items", label: "穿搭", icon: <ShirtIcon /> },
   { value: "outfits", label: "套装", icon: <LayersIcon /> },
   { value: "appearances", label: "外观", icon: <SparklesIcon /> },
-  { value: "neighborOutfit", label: "友邻服饰", icon: <UsersIcon /> },
+  { value: "neighborOutfit", label: categoryNames.neighborOutfit, icon: <UsersIcon /> },
 ];
 export function listPresentation(view: View) {
   const entry = {
-    items: { unit: "件服装", searchLabel: "搜索服装名称", placeholder: "搜索服装名称或拼音…" },
+    items: { unit: "件单品", searchLabel: "搜索单品名称", placeholder: "搜索单品名称或拼音…" },
     outfits: { unit: "个套装", searchLabel: "搜索套装名称", placeholder: "搜索套装名称或拼音…" },
     appearances: {
       unit: "项外观",
@@ -21,9 +22,9 @@ export function listPresentation(view: View) {
       placeholder: "搜索外观名称或拼音…",
     },
     neighborOutfit: {
-      unit: "件友邻服饰",
-      searchLabel: "搜索友邻服饰名称",
-      placeholder: "搜索友邻服饰名称或拼音…",
+      unit: "件友邻装扮",
+      searchLabel: "搜索友邻装扮名称",
+      placeholder: "搜索友邻装扮名称或拼音…",
     },
   }[view];
   return {

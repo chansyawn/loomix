@@ -27,7 +27,7 @@
 - 在 [features](src/features/) 下按领域组织查询和展示，由 [routes](src/routes/) 接入路由。路由树自动生成。
 - 新列表向[共享列表](src/features/list-page/)提供查询结果、筛选控件、表格列和卡片内容。
 - 详情页使用[共享详情组件](src/features/detail-page/)。便于扫读的属性放在概览，需要比较候选、核对用量或按顺序阅读的内容放入独立章节。可参考[菜肴详情](src/features/dishes/detail-presentation.tsx)。
-- 物品详情的「关联物品」按玩家会来回对照的关系分组，例如同款服饰、同一友邻的其他服饰、种植与收获。家具套组、服饰套装和生物、植物、菜肴系列都按目录顺序展示完整成员。集合概览可切换到任一成员，成员页可切换到概览和其余成员。
+- 物品详情的「关联物品」按玩家会来回对照的关系分组，例如同款装扮、同一友邻的其他装扮、种植与收获。家具套组、装扮套装和生物、植物、菜肴系列都按目录顺序展示完整成员。集合概览可切换到任一成员，成员页可切换到概览和其余成员。
 - [关联导航查询](src/features/omnidex/detail-navigation-model.ts)保留所有非空分组。每组列出所有可打开的其他详情，组内按物品 ID 去重。同一物品属于多个分组时，在每组内分别展示。
 - 玩法专题使用顶层路由（如 `/hair-dyeing`），在[导航分组](src/features/layout/navigation.ts)登记。[染发专题](src/features/topics/hair-dyeing/data.ts)从同一资源清单读取染发数据、物品目录和图片索引，和花朵详情共用鲜花匹配规则。
 - 为公开入口在路由的 `head` 中维护独立标题和描述，通过[共享 SEO 函数](src/infrastructure/seo/head.ts)生成规范 URL。希望搜索引擎收录该入口时，在 [sitemap 清单](src/infrastructure/seo/sitemap.ts)登记规范路径，并检查初始 HTML 的 `canonical` 与 sitemap 一致。
@@ -38,7 +38,7 @@
 
 首页「近期活动」以北京时间展示[配置事件](src/features/events/events.ts)和友邻生日，展示范围见[活动筛选](src/features/events/recent-entries.ts)。维护事件时使用唯一 ID，开服或截止等时点填写 `kind: "point"` 和 `at`，持续活动填写 `kind: "interval"`、`startsAt` 和 `endsAt`。时刻使用带时区的 ISO 格式，例如 `2026-12-04T10:00:00+08:00`。结束时刻不计入活动区间。友邻生日只需维护月日。
 
-[资源读取器](src/infrastructure/resources.ts)按资源清单校验并加载领域文档。解释物品和集合的身份时查[领域术语表](../../GLOSSARY.md#收录与图鉴)。例如，关联视图中的 `browsable` 只控制该处的链接，用它判断正式收录会漏掉有独立详情的友邻服饰。
+[资源读取器](src/infrastructure/resources.ts)按资源清单校验并加载领域文档。解释物品和集合的身份时查[领域术语表](../../GLOSSARY.md#收录与图鉴)。例如，关联视图中的 `browsable` 只控制该处的链接，用它判断正式收录会漏掉有独立详情的友邻装扮。
 
 涉及购买报价、星屿探索或小栖地条件时，以[业务确认与调查](../../tools/extraction/docs/business-investigation.md)中的证据区分客户端配置和游戏实际行为。调整跨页面筛选入口时，查[标签筛选策略](docs/tag-filter-policy.md)。
 

@@ -134,7 +134,7 @@ export function verifyCatalogSources(
   );
   const memberKinds: Record<string, string> = {
     furniture: "furniture",
-    clothing: "clothing",
+    dressUp: "dressUp",
     creatures: "creature",
     plants: "plant",
     dishes: "dish",
@@ -145,12 +145,12 @@ export function verifyCatalogSources(
     2: "plant",
     3: "dish",
     4: "furniture",
-    5: "clothing",
+    5: "dressUp",
     6: "material",
   };
   const collectionKinds: Record<string, string> = {
     家具套组: "furniture",
-    服装套组: "clothing",
+    服装套组: "dressUp",
     鱼套组: "creature",
     昆虫套组: "creature",
     赶海生物套组: "creature",
@@ -195,8 +195,8 @@ export function verifyCatalogSources(
       kind = categories[0]!;
       assert.ok(collection);
       assert.equal(collection.memberKind, kind, `Independent collection classification ${id}`);
-      const { furniture, clothing, ui } = profile.roots;
-      const table = kind === "furniture" ? furniture : kind === "clothing" ? clothing : ui;
+      const { furniture, dressUp, ui } = profile.roots;
+      const table = kind === "furniture" ? furniture : kind === "dressUp" ? dressUp : ui;
       const field = table === ui ? 35 : 9;
       const members = new Set<number>();
       for (const sourceTable of new Set([ui, table]))

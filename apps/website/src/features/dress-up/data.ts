@@ -1,14 +1,14 @@
 import { loadOmnidexView } from "../omnidex-loader.ts";
 import type { OmnidexView } from "../omnidex-view.ts";
 
-export type ClothingData = OmnidexView["clothing"];
-export type ClothingRow = ClothingData[
+export type DressUpData = OmnidexView["dressUp"];
+export type DressUpRow = DressUpData[
   | "items"
   | "outfits"
   | "appearances"
   | "neighborOutfit"][number];
 
-export async function loadClothing() {
+export async function loadDressUp() {
   const view = await loadOmnidexView();
-  return view.clothing;
+  return view.dressUp;
 }

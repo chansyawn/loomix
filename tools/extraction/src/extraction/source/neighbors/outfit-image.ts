@@ -20,7 +20,7 @@ export function collectNeighborOutfitImage(
     [],
     "icon",
     sources,
-    "neighbor_clothing_placeholder_icon",
+    "neighbor_outfit_placeholder_icon",
     false,
     configured,
   );

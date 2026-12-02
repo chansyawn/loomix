@@ -45,6 +45,15 @@ test("URL 往返保留标签和模式，默认值压缩，清空后恢复 AND", 
   expect(compactCatalogSearch({})).toEqual({});
 });
 
+test("类别筛选保留装扮与其他有效类别，清除未知类别", () => {
+  const search = defaultStringifySearch({
+    items: { categories: ["clothing", "dressUp", "furniture", "dressUp", "unknown"] },
+  });
+  expect(compactCatalogSearch(defaultParseSearch(search))).toEqual({
+    items: { categories: ["dressUp", "furniture"] },
+  });
+});
+
 test("从友邻进入全部页只携带单标签，不继承已有查询", async () => {
   const root = createRootRoute();
   const all = createRoute({

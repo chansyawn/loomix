@@ -183,7 +183,7 @@ function buildOutfit(
     .map((field) => tables.string(display, field))
     .find((reference) => reference?.trim());
   if (!imagePath) throw new Error(`Missing neighbor outfit icon ${id}`);
-  // 只有配置了模型的体型才能穿戴该服饰。
+  // 只有配置了模型的体型才能穿戴该装扮。
   const bodyTypes = (["small", "medium", "big"] as const).filter((_, index) =>
     Boolean(tables.string(row, modelField + index)),
   );

@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import ClothingOutfitBack from "@/assets/omnidex/clothing-outfit-back.svg?react";
-import ClothingOutfitBase from "@/assets/omnidex/clothing-outfit-base.svg?react";
+import DressUpOutfitBack from "@/assets/omnidex/dress-up-outfit-back.svg?react";
+import DressUpOutfitBase from "@/assets/omnidex/dress-up-outfit-base.svg?react";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { qualityBackgrounds, qualityNames } from "@/features/omnidex/quality";
 import { ResourceImage } from "@/ui/resource-image";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "../list-page/grid-layout";
-import type { ClothingOutfit } from "../omnidex-view";
+import type { DressUpOutfit } from "../omnidex-view";
 
 const stageClass = "relative isolate aspect-2/3";
 const backClass = "pointer-events-none absolute inset-x-0 top-[7%] h-[76%] w-full";
@@ -16,7 +16,7 @@ const captionClass =
   "absolute inset-x-[9%] top-[69%] bottom-[6%] flex min-w-0 flex-col items-center justify-center";
 const outfitEdgeColors = [...qualityBackgrounds.slice(0, 4), "var(--chart-4)"];
 
-export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
+export function DressUpOutfitCard({ outfit }: { outfit: DressUpOutfit }) {
   const origin = useOmnidexOrigin();
   const { name, image, quality, componentIds } = outfit;
 
@@ -26,7 +26,7 @@ export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
       state={{ omnidexOrigin: origin }}
       className={`${stageClass} group block min-w-0 rounded-3xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring`}
     >
-      <ClothingOutfitBack aria-hidden="true" className={backClass} />
+      <DressUpOutfitBack aria-hidden="true" className={backClass} />
       <ResourceImage
         image={image}
         name=""
@@ -36,7 +36,7 @@ export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
         fallback="icon"
         className="absolute inset-x-0 top-[-2%] aspect-auto h-[103%] [clip-path:inset(0_1%_24%)] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
       />
-      <ClothingOutfitBase
+      <DressUpOutfitBase
         aria-hidden="true"
         className={baseClass}
         style={quality === null ? undefined : { color: outfitEdgeColors[quality] }}
@@ -53,7 +53,7 @@ export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
             <strong className="text-xl/6 font-bold text-foreground tabular-nums">
               {componentIds.length}
             </strong>
-            件服装
+            件单品
           </span>
         )}
       </div>
@@ -67,8 +67,8 @@ export const outfitDisplayPresentation = {
   virtualCardSize: undefined,
   card: (
     <div aria-hidden="true" className={stageClass}>
-      <ClothingOutfitBack className={backClass} />
-      <ClothingOutfitBase className={baseClass} />
+      <DressUpOutfitBack className={backClass} />
+      <DressUpOutfitBase className={baseClass} />
       <div className={`${captionClass} gap-1`}>
         <Skeleton className="h-3 w-1/3" />
         <Skeleton className="h-5 w-3/5" />
