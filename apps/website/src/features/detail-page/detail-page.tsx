@@ -124,7 +124,7 @@ function DetailNavigationPanel({
   return (
     <div
       ref={panelRef}
-      className="sticky top-4 hidden max-h-[calc(var(--detail-scrollport-height,100svh)-2rem)] min-w-0 shrink-0 flex-col gap-2 overflow-y-auto rounded-2xl bg-muted p-2.5 @min-[48rem]/detail-page:flex"
+      className="sticky top-4 hidden max-h-[calc(var(--detail-scrollport-height,100svh)-2rem)] min-w-0 shrink-0 flex-col gap-2 overflow-y-auto rounded-2xl bg-secondary p-2.5 @min-[48rem]/detail-page:flex"
     >
       {compact && headerActions && groups.length > 0
         ? createPortal(<DetailNavMenu groups={groups} />, headerActions)
