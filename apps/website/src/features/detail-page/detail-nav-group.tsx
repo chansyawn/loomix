@@ -28,7 +28,7 @@ const listClass = "flex min-w-0 flex-col gap-0.5";
 const headingClass = "block text-sm font-semibold wrap-break-word text-foreground";
 const listHeadingClass = "block text-xs font-medium wrap-break-word text-muted-foreground";
 const linkClass =
-  "flex min-h-9 min-w-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm wrap-break-word text-muted-foreground outline-hidden hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-current:bg-muted data-current:text-foreground data-highlighted:bg-muted/60 data-highlighted:text-foreground";
+  "flex min-h-9 min-w-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm wrap-break-word text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
 const noteClass = "px-2.5 py-1.5 text-xs/5 text-muted-foreground";
 
 export type DetailNavigation = {
@@ -72,7 +72,7 @@ export function DetailNavMenu({ groups }: { groups: readonly DetailNavigation[] 
                             label={label}
                             render={link}
                             closeOnClick
-                            className={linkClass}
+                            className={`${linkClass} hover:bg-muted/60 data-current:bg-muted data-current:text-foreground data-highlighted:bg-muted/60 data-highlighted:text-foreground`}
                           />
                         ))}
                       </div>
@@ -101,7 +101,11 @@ export function DetailNavGroup({ title, label = title, lists, notice }: DetailNa
           {list.label && <p className={`${listHeadingClass} px-2 py-1`}>{list.label}</p>}
           <ul className={listClass} aria-label={list.label}>
             {list.items.map(({ key, link }) => (
-              <li key={key}>{cloneElement(link, { className: linkClass })}</li>
+              <li key={key}>
+                {cloneElement(link, {
+                  className: `${linkClass} transition-colors hover:bg-[color-mix(in_oklch,var(--muted),var(--secondary)_60%)] data-current:bg-secondary data-current:font-medium data-current:text-secondary-foreground data-current:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]`,
+                })}
+              </li>
             ))}
           </ul>
         </div>
