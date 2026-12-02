@@ -11,6 +11,7 @@ type RelationItemMedia = string | null | ReactElement;
 type RelationItemContentProps = {
   name: string;
   media?: RelationItemMedia;
+  thumbnailSize?: "default" | "wide";
   quantity?: number;
   note?: string;
 };
@@ -19,6 +20,13 @@ const labelClasses = {
   default: "line-clamp-2 text-sm/4 wrap-anywhere",
   inline: "truncate",
   navigation: "wrap-anywhere",
+};
+
+const thumbnailClasses = {
+  default: "size-8 rounded-xl",
+  inline: "size-6 rounded-md",
+  navigation: "size-6 rounded-md",
+  wide: "h-8 w-16 rounded-md",
 };
 
 export function GameplayRelationItem({
@@ -74,6 +82,7 @@ export function GameplayRelationItem({
 export function RelationItemContent({
   name,
   media,
+  thumbnailSize = "default",
   quantity,
   note,
   layout,
@@ -86,7 +95,7 @@ export function RelationItemContent({
           aria-hidden="true"
           className={cn(
             "grid shrink-0 place-items-center overflow-hidden [&_svg]:pointer-events-none",
-            layout === "default" ? "size-8 rounded-xl" : "size-6 rounded-md",
+            thumbnailClasses[thumbnailSize === "default" ? layout : thumbnailSize],
           )}
         >
           {typeof media === "string" || media === null ? (

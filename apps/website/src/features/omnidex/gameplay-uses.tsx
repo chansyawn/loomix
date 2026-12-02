@@ -24,7 +24,12 @@ export function gameplayUseSections(
         rows: 4,
         items: entries.map(({ key, name, image, destination }) => (
           <li key={key} className="min-w-0">
-            <GameplayRelationItem name={name} media={image} destination={destination} />
+            <GameplayRelationItem
+              name={name}
+              media={image}
+              thumbnailSize={category === "vignette" ? "wide" : "default"}
+              destination={destination}
+            />
           </li>
         )),
       },
