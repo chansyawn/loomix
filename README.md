@@ -47,3 +47,7 @@
 | [业务确认与调查](tools/extraction/docs/business-investigation.md)  | 复核准入依据、版本证据与待确认事项     |
 | [网站资源管理](tools/resources/README.md)                          | 校验、发布或清理 R2 资源               |
 | [共享数据契约](packages/schema/README.md)                          | 修改跨包数据结构或校验规则             |
+
+## 许可
+
+本仓库中项目作者有权授权的原创源代码和文档采用 [MIT 许可](LICENSE)。授权范围排除游戏素材、从游戏客户端提取的资源包、站点名称和标志。第三方内容遵循各自的许可，网站原创内容的授权见[网站声明](apps/website/src/features/layout/site-notice.tsx)。
