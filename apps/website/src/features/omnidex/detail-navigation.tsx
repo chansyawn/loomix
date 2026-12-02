@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { DetailNavigation } from "@/features/detail-page/detail-nav-group";
 import { catalogEntryLocation, type OmnidexOrigin } from "./entry-location";
-import { ResourceImage } from "@/ui/resource-image";
 import type { DetailNavigationGroup } from "./detail-navigation-model";
+import { RelationItemContent } from "./gameplay-relation-item";
 
 export function catalogEntryNavigation(
   groups: readonly DetailNavigationGroup[],
@@ -23,16 +23,11 @@ export function catalogEntryNavigation(
             state={{ omnidexOrigin: origin }}
             resetScroll={false}
           >
-            <span aria-hidden="true" className="size-6 shrink-0 overflow-hidden rounded-md">
-              <ResourceImage
-                image={entry.image}
-                name={entry.name}
-                inset="none"
-                background="none"
-                fallback="icon"
-              />
-            </span>
-            <span className="min-w-0">{entry.label ?? entry.name}</span>
+            <RelationItemContent
+              name={entry.label ?? entry.name}
+              media={entry.image}
+              layout="navigation"
+            />
           </Link>
         ),
       })),
