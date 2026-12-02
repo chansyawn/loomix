@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { useRef, useState } from "react";
@@ -13,15 +12,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/ui/components/table";
-import { ResourceImage } from "@/ui/resource-image";
 import { TitleHint } from "../detail-page/detail-fields";
-import { useOmnidexOrigin } from "../omnidex/navigation";
+import { GameplayRelationItem } from "../omnidex/gameplay-relation-item";
 import { formatCurrencyAmount, type utilityPaymentUses } from "./utility-uses";
 
 type PaymentUses = NonNullable<ReturnType<typeof utilityPaymentUses>>;
 type PaymentRow = PaymentUses["rows"][number];
 const itemNameOrder = new Intl.Collator("zh-CN");
-const estimatedRowHeight = 52;
+const estimatedRowHeight = 48;
 
 export function UtilityPaymentTable({ uses }: { uses: PaymentUses }) {
   const [query, setQuery] = useState("");
@@ -146,7 +144,6 @@ function PaymentRows({
   showSupplemental: boolean;
 }) {
   "use no memo";
-  const origin = useOmnidexOrigin();
   const columns = showSupplemental ? 3 : 2;
   const virtual = rows.length > 50;
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
@@ -184,7 +181,13 @@ function PaymentRows({
           ref={virtual ? virtualizer.measureElement : undefined}
         >
           <TableCell>
-            <PaymentItem row={row} origin={origin} />
+            <GameplayRelationItem
+              variant="inline"
+              name={row.name}
+              media={row.image}
+              note={row.category}
+              destination={row.destination}
+            />
           </TableCell>
           <TableCell className="text-right">
             <span className="font-semibold tabular-nums">{formatCurrencyAmount(row.amount)}</span>
@@ -213,48 +216,6 @@ function PaymentRows({
       ))}
       {bottom > 0 && <PaymentSpacer height={bottom} columns={columns} />}
     </TableBody>
-  );
-}
-
-function PaymentItem({
-  row,
-  origin,
-}: {
-  row: PaymentRow;
-  origin: ReturnType<typeof useOmnidexOrigin>;
-}) {
-  const layout = "flex items-center gap-1.5 @md/quotes:gap-2";
-  const content = (
-    <>
-      <ResourceImage
-        name=""
-        image={row.image}
-        inset="sm"
-        fallback="icon"
-        className="size-7 shrink-0 rounded-md @md/quotes:size-9"
-      />
-      <span className="min-w-0">
-        <span className="block truncate font-medium group-hover:underline group-focus-visible:underline">
-          {row.name}
-        </span>
-        <span className="block text-xs text-muted-foreground">{row.category}</span>
-      </span>
-    </>
-  );
-  return row.destination ? (
-    <Link
-      {...row.destination}
-      state={{ omnidexOrigin: origin }}
-      title={row.name}
-      aria-label={row.name}
-      className={`${layout} group rounded-sm underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
-    >
-      {content}
-    </Link>
-  ) : (
-    <span className={layout} title={row.name}>
-      {content}
-    </span>
   );
 }
 
