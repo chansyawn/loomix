@@ -21,10 +21,12 @@ export function ItemDisplayCard({
   item,
   subtitle,
   variant = "list",
+  imageSize = "default",
 }: {
   item: Pick<CatalogEntrySummary, "id" | "name" | "image" | "quality">;
   subtitle?: string | null;
   variant?: "list" | "member";
+  imageSize?: "default" | "compact";
 }) {
   const origin = useOmnidexOrigin();
   const { image, name, quality } = item;
@@ -53,7 +55,12 @@ export function ItemDisplayCard({
           inset="none"
           background="none"
           fallback="icon"
-          className="absolute inset-x-[12%] top-[-4%] aspect-auto h-[90%] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
+          className={cn(
+            "absolute aspect-auto motion-safe:transition-transform motion-safe:group-hover:-translate-y-1",
+            imageSize === "compact"
+              ? "inset-x-[20%] bottom-[14%] h-[74%]"
+              : "inset-x-[12%] top-[-4%] h-[90%]",
+          )}
         />
       </span>
       <div className={captionClass} style={captionStyle}>

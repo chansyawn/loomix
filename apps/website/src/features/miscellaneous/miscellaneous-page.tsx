@@ -90,7 +90,9 @@ export function MiscellaneousPage({
         label={`${presentation.label}表格`}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
-        renderCard={(row) => <ItemDisplayCard item={row} />}
+        renderCard={(row) => (
+          <ItemDisplayCard item={row} imageSize={tab === "utilities" ? "compact" : "default"} />
+        )}
         empty={<ListEmpty title={presentation.label} onClear={items.length ? clear : undefined} />}
       />
     </ListPage>
