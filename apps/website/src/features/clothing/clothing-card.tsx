@@ -30,10 +30,7 @@ export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
       <ResourceImage
         image={image}
         name=""
-        fit="cover"
-        background="none"
-        inset="none"
-        fallback="icon"
+        variant="cover"
         className="absolute inset-x-0 top-[-2%] aspect-auto h-[103%] [clip-path:inset(0_1%_24%)] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
       />
       <ClothingOutfitBase

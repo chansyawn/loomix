@@ -295,9 +295,7 @@ function FlowerRows({
                           <ResourceImage
                             image={flower.image}
                             name=""
-                            fallback="icon"
-                            inset="none"
-                            background="none"
+                            variant="thumbnail"
                             className="size-6 rounded-md"
                           />
                           <QualityBar quality={flower.quality} className="h-0.5" />

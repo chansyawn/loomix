@@ -156,7 +156,7 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
               className="aspect-212/254 w-full"
             />
           ) : (
-            <ResourceImage image={item.image} name={item.name} inset="sm" fallback="icon" />
+            <ResourceImage image={item.image} name={item.name} variant="thumbnail" />
           )}
         </Link>
       ))}

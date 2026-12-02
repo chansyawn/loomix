@@ -89,14 +89,7 @@ export function RelationItemContent({
           )}
         >
           {typeof media === "string" || media === null ? (
-            <ResourceImage
-              image={media}
-              name=""
-              inset="none"
-              background="none"
-              fallback="icon"
-              className="size-full"
-            />
+            <ResourceImage image={media} name="" variant="thumbnail" className="size-full" />
           ) : (
             media
           )}

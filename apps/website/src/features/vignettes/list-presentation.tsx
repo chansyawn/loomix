@@ -28,8 +28,7 @@ export function vignetteColumns(origin?: VignetteOrigin): ListColumn<VignetteSum
           <ResourceImage
             image={entry.image}
             name=""
-            inset="none"
-            fallback="icon"
+            variant="thumbnail"
             className="aspect-2/1 w-12 shrink-0 rounded-md"
           />
           <VignetteLink entry={entry} origin={origin} className={tableLinkClassName} />

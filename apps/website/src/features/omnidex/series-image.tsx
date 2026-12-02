@@ -25,8 +25,7 @@ export function SeriesImage({
       <ResourceImage
         image={image}
         name={name}
-        fit="cover"
-        inset="none"
+        variant="cover"
         className={sizeClass}
         eager={eager}
       />
@@ -45,7 +44,7 @@ export function SeriesImage({
           key={item.id}
           image={item.image}
           name={item.name}
-          inset="sm"
+          variant="thumbnail"
           className="aspect-auto size-full min-h-0 min-w-0"
           eager={eager}
         />

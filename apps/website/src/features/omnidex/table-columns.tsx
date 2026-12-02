@@ -14,7 +14,7 @@ function CatalogNameCell({ record }: { record: CatalogNameRecord }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
       <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
-        <ResourceImage image={record.image} name="" inset="sm" fallback="icon" />
+        <ResourceImage image={record.image} name="" variant="thumbnail" />
       </div>
       <Link
         {...catalogEntryLocation(record)}

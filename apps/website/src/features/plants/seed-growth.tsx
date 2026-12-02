@@ -22,9 +22,7 @@ function StageThumbnail({ stage, position }: { stage: Stage; position?: number }
       <ResourceImage
         image={stage.image}
         name=""
-        inset="none"
-        fallback="icon"
-        background="none"
+        variant="thumbnail"
         className="mx-auto size-14 max-w-full"
       />
       <span className="block text-center text-xs/5 wrap-anywhere">

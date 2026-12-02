@@ -52,9 +52,7 @@ export function ItemDisplayCard({
         <ResourceImage
           image={image}
           name=""
-          inset="none"
-          background="none"
-          fallback="icon"
+          variant="thumbnail"
           className={cn(
             "absolute aspect-auto motion-safe:transition-transform motion-safe:group-hover:-translate-y-1",
             imageSize === "compact"

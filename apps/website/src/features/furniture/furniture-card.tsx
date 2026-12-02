@@ -10,9 +10,7 @@ export function FurnitureSetCard({ set }: { set: FurnitureSet }) {
         <ResourceImage
           image={set.image}
           name=""
-          fit="cover"
-          inset="none"
-          background="none"
+          variant="cover"
           className="aspect-auto size-full"
         />
       }

@@ -24,8 +24,7 @@ export const neighborColumns: ListColumn<NeighborDetail>[] = [
         <ResourceImage
           image={neighbor.portrait?.image ?? null}
           name=""
-          inset="sm"
-          fallback="icon"
+          variant="thumbnail"
           className="size-10 shrink-0 rounded-md"
         />
         <NeighborLink neighbor={neighbor} className={tableLinkClassName} />

@@ -27,9 +27,7 @@ function PriceTooltip({
             <ResourceImage
               image={price.currencyImage}
               name=""
-              inset="none"
-              background="none"
-              fallback="icon"
+              variant="thumbnail"
               className="size-5 shrink-0"
             />
           )}

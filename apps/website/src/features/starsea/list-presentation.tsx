@@ -72,9 +72,7 @@ export function IsletCard({ islet, origin }: { islet: StarseaIslet; origin: Orig
       <ResourceImage
         image={islet.image}
         name=""
-        fit={islet.illustrated ? "cover" : "contain"}
-        inset={islet.illustrated ? "none" : "lg"}
-        fallback="icon"
+        variant={islet.illustrated ? "cover" : "tile"}
         className={coverClass}
       />
       <h2 className={`${captionClass} font-heading text-base/6 font-semibold`} title={islet.name}>
@@ -96,9 +94,7 @@ export function isletColumns(origin?: Origin): ListColumn<StarseaIslet>[] {
           <ResourceImage
             image={islet.image}
             name=""
-            fit={islet.illustrated ? "cover" : "contain"}
-            inset="none"
-            fallback="icon"
+            variant="thumbnail"
             className="aspect-2/1 w-12 shrink-0 rounded-md"
           />
           <IsletLink islet={islet} origin={origin} className={tableLinkClassName} />

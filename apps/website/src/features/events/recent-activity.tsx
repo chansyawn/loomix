@@ -63,9 +63,7 @@ export function RecentActivity() {
                       <ResourceImage
                         image={neighbor.avatar}
                         name=""
-                        inset="none"
-                        background="none"
-                        fallback="icon"
+                        variant="thumbnail"
                         className="size-full"
                       />
                     ) : (
