@@ -1,0 +1,28 @@
+@layer base {
+  @media (any-pointer: fine) {
+    html {
+      --cursor-pointer: url("./assets/cursors/pointer.png") 9 1, pointer;
+
+      cursor:
+        url("./assets/cursors/default.png") 0 0,
+        auto;
+    }
+
+    :where(
+      :is(a[href], button, summary, select, label[for], [role="button"], [role="link"]):not(
+        :disabled,
+        [aria-disabled="true"],
+        [data-disabled],
+        label:has(:disabled)
+      )
+    ) {
+      cursor: var(--cursor-pointer);
+    }
+  }
+}
+
+@utility cursor-pointer {
+  @media (any-pointer: fine) {
+    cursor: var(--cursor-pointer);
+  }
+}
