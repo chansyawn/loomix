@@ -1,5 +1,4 @@
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
-import { ArrowUpRightIcon } from "lucide-react";
 import type { ReactElement } from "react";
 import { Item } from "@/ui/components/item";
 import { cn } from "@/ui/lib/utils";
@@ -66,15 +65,6 @@ export function GameplayRelationItem({
       className="min-w-0 flex-nowrap"
     >
       {content}
-      {link && (
-        <ArrowUpRightIcon
-          aria-hidden="true"
-          className={cn(
-            "size-3.5 shrink-0 text-muted-foreground",
-            contentProps.quantity !== undefined && "-ms-1.5",
-          )}
-        />
-      )}
     </Item>
   );
 }
