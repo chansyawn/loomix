@@ -2,9 +2,10 @@ import { DetailPage, type DetailSection } from "@/features/detail-page/detail-pa
 import { DetailTitleMetadata, type DetailField } from "@/features/detail-page/detail-fields";
 import { CatalogRelations } from "@/features/omnidex/detail-relations";
 import { ResourceImage } from "@/ui/resource-image";
-import type { StarseaDetail } from "./view";
+import { starseaDetailImageAspect, type StarseaDetail } from "./view";
 
 export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
+  const imageAspect = starseaDetailImageAspect(islet.illustrated);
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
   const neighborFields = islet.regions.map<DetailField>((region) => ({
     kind: "neighbors",
@@ -22,14 +23,14 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
   }
   return (
     <DetailPage
-      imageAspect="aspect-video"
+      imageAspect={imageAspect}
       image={
         <ResourceImage
           image={islet.image}
           name={islet.name}
           variant={islet.illustrated ? "cover" : "tile"}
           eager
-          className={islet.illustrated ? "aspect-video" : "aspect-2/1"}
+          className={imageAspect}
         />
       }
       title={islet.name}

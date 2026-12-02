@@ -92,6 +92,10 @@ export function toStarseaList(starsea: Starsea, imageIndex: ImageIndex) {
 export type StarseaList = ReturnType<typeof toStarseaList>;
 export type StarseaIslet = StarseaList["islets"][number];
 
+export function starseaDetailImageAspect(illustrated: boolean) {
+  return illustrated ? "aspect-video" : "aspect-2/1";
+}
+
 export function neighborEncounterIslets(
   starsea: Starsea,
   neighborId: number,

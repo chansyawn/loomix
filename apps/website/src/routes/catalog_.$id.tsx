@@ -3,7 +3,7 @@ import { parseCatalog } from "@loomix/schema/catalog";
 import { loadCatalogOverview } from "@/features/omnidex-loader";
 import { entryOverview } from "@/features/omnidex/entry-overview";
 import { parseCatalogEntryId, catalogEntryDetail } from "@/features/omnidex/catalog-entry-detail";
-import { catalogCategory, catalogDetailImageAspect } from "@/features/omnidex/category";
+import { catalogDetailImageAspect } from "@/features/omnidex/category";
 import { CatalogEntryPage } from "@/features/omnidex/catalog-entry-page";
 import { DetailPageLoading } from "@/features/detail-page/detail-page";
 import { PageNotFound } from "@/features/layout/page-not-found";
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/catalog_/$id")({
         const entry =
           items.find((item) => item.id === id) ??
           collections.find((collection) => collection.id === id);
-        return entry ? catalogDetailImageAspect(catalogCategory(entry)) : null;
+        return entry ? catalogDetailImageAspect(entry) : null;
       },
       () => null,
     );

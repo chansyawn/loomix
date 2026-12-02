@@ -53,11 +53,9 @@ export function NeighborDetailPage({
       }
       image={
         <ResourceImage
-          variant="illustration"
           image={neighbor.portrait?.image ?? null}
           name={`${neighbor.name}的${neighbor.portrait?.label ?? "肖像"}`}
           eager
-          className="aspect-square p-4 sm:p-6"
         />
       }
       fieldGroups={[

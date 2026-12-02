@@ -1,5 +1,4 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { DetailPageLoading } from "@/features/detail-page/detail-page";
 import { PageNotFound } from "@/features/layout/page-not-found";
 import { ListLoading } from "@/features/list-page/loading";
 import { useListLayout } from "@/features/list-page/use-list-layout";
@@ -30,10 +29,6 @@ export function StarseaListLoading() {
       }}
     />
   );
-}
-
-export function StarseaDetailLoading() {
-  return <DetailPageLoading label="正在加载星屿资料" imageAspect="aspect-video" />;
 }
 
 export function StarseaError() {

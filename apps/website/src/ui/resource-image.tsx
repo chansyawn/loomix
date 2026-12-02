@@ -4,7 +4,7 @@ import { useState } from "react";
 import { resourceUrl } from "@/infrastructure/resources";
 
 const imageVariants = {
-  tile: { frame: "relative aspect-square bg-muted", image: "object-contain p-5" },
+  tile: { frame: "relative aspect-square bg-card", image: "object-contain p-5" },
   thumbnail: { frame: "relative aspect-square", image: "object-contain" },
   cover: { frame: "relative aspect-square", image: "object-cover" },
   illustration: { frame: "", image: "object-contain" },

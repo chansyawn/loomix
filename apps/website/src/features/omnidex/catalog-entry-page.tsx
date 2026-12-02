@@ -151,7 +151,7 @@ export function CatalogEntryPage({
     <div ref={content}>
       <DetailPage
         image={image}
-        imageAspect={catalogDetailImageAspect(record.category)}
+        imageAspect={catalogDetailImageAspect(record.record)}
         title={record.name}
         titleLeading={record.quality !== null && <QualityMarker quality={record.quality} />}
         titleMetadata={

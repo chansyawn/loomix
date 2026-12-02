@@ -103,7 +103,7 @@ export function DetailNavGroup({ title, label = title, lists, notice }: DetailNa
             {list.items.map(({ key, link }) => (
               <li key={key}>
                 {cloneElement(link, {
-                  className: `${linkClass} transition-colors hover:bg-[color-mix(in_oklch,var(--muted),var(--secondary)_60%)] data-current:bg-secondary data-current:font-medium data-current:text-secondary-foreground data-current:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]`,
+                  className: `${linkClass} transition-colors hover:bg-muted data-current:bg-muted data-current:font-medium data-current:text-foreground`,
                 })}
               </li>
             ))}

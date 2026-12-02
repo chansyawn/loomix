@@ -11,10 +11,6 @@ export const categoryNames = {
 } as const;
 export type CatalogCategory = keyof typeof categoryNames;
 
-export function catalogDetailImageAspect(category: CatalogCategory) {
-  return category === "dishes" || category === "creatures" ? "aspect-2/1" : "aspect-square";
-}
-
 const categoryByKind = {
   furniture: "furniture",
   inspoCard: "furniture",
@@ -36,8 +32,16 @@ const categoryByKind = {
   reference: "miscellaneous",
 } as const satisfies Record<ItemKind, CatalogCategory>;
 
-export function catalogCategory(
-  entry: { kind: ItemKind } | { memberKind: CollectionMemberKind },
-): CatalogCategory {
+type CategorizedEntry = { kind: ItemKind } | { memberKind: CollectionMemberKind };
+
+export function catalogCategory(entry: CategorizedEntry): CatalogCategory {
   return categoryByKind["kind" in entry ? entry.kind : entry.memberKind];
+}
+
+export function catalogDetailImageAspect(entry: CategorizedEntry) {
+  const category = catalogCategory(entry);
+  const furnitureSet = "memberKind" in entry && entry.memberKind === "furniture";
+  return category === "dishes" || category === "creatures" || furnitureSet
+    ? "aspect-2/1"
+    : "aspect-square";
 }
