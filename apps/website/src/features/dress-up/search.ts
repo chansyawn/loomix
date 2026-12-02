@@ -49,18 +49,19 @@ export type ViewQuery = z.output<typeof viewQuerySchema>;
 export function emptyQuery(): ViewQuery {
   return viewQuerySchema.parse({});
 }
-const outfitQuery = base.transform((query) => ({ ...emptyQuery(), ...query }));
+const basicQuery = base.transform((query) => ({ ...emptyQuery(), ...query }));
 const categorizedQuery = base
   .extend({ categories: stringList.default([]) })
   .transform((query) => ({ ...emptyQuery(), ...query }));
-const views = ["items", "outfits", "appearances", "neighborOutfit"] as const;
+const views = ["items", "outfits", "appearances", "neighborOutfit", "toolSkins"] as const;
 export const dressUpSearchSchema = z.object({
   layout: listLayoutSchema,
   view: z.enum(views).catch("items").default("items"),
   items: viewQuerySchema.prefault({}).catch(emptyQuery),
-  outfits: outfitQuery.prefault({}).catch(emptyQuery),
+  outfits: basicQuery.prefault({}).catch(emptyQuery),
   appearances: categorizedQuery.prefault({}).catch(emptyQuery),
   neighborOutfit: categorizedQuery.prefault({}).catch(emptyQuery),
+  toolSkins: basicQuery.prefault({}).catch(emptyQuery),
 });
 export type DressUpSearchInput = z.input<typeof dressUpSearchSchema>;
 export type DressUpSearch = z.output<typeof dressUpSearchSchema>;
@@ -100,6 +101,7 @@ export const compactDressUpSearchMiddleware: SearchMiddleware<DressUpSearch> = (
     outfits: _outfits,
     appearances: _appearances,
     neighborOutfit: _neighborOutfit,
+    toolSkins: _toolSkins,
     ...other
   } = result;
   // 校验时从精简的 URL 表示中恢复必需的默认值。

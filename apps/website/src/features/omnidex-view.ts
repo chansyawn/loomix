@@ -6,6 +6,7 @@ import {
   type ConceptValue,
 } from "./omnidex/concept-images.ts";
 import { formatFurnitureSize } from "./furniture/size";
+import { isToolSkin } from "./dress-up/tool-skin";
 import { createRecordTagResolver, hasCatalogItemDetail } from "@loomix/schema/catalog";
 import type {
   Catalog,
@@ -83,6 +84,7 @@ export type DressUpItem = CategorizedRecord & {
   materials: string[] | null;
   styles: string[] | null;
 };
+export type ToolSkin = DressUpItem & Pick<ItemOf<"dressUp">, "acquisitionHints">;
 export interface AppearanceUnlockCard {
   id: number;
   name: string;
@@ -149,6 +151,7 @@ export interface OmnidexView {
     items: DressUpItem[];
     appearances: DressUpAppearance[];
     neighborOutfit: NeighborOutfitItem[];
+    toolSkins: ToolSkin[];
   };
   miscellaneous: MiscellaneousItem[];
   utilityItems: MiscellaneousItem[];
@@ -232,6 +235,7 @@ export function toOmnidexView(
       items: [],
       appearances: [],
       neighborOutfit: [],
+      toolSkins: [],
     },
     miscellaneous: [],
     utilityItems: [],
@@ -278,15 +282,21 @@ export function toOmnidexView(
           inspoCards: cards.byProduct.get(item.id) ?? [],
         });
         break;
-      case "dressUp":
-        view.dressUp.items.push({
+      case "dressUp": {
+        const row: DressUpItem = {
           ...common,
           category: item.category,
           colors: tagsFor(item, "colors"),
           materials: tagsFor(item, "materials"),
           styles: tagsFor(item, "styles"),
-        });
+        };
+        if (isToolSkin(item)) {
+          view.dressUp.toolSkins.push({ ...row, acquisitionHints: item.acquisitionHints });
+        } else {
+          view.dressUp.items.push(row);
+        }
         break;
+      }
       case "appearance":
         view.dressUp.appearances.push({
           ...common,

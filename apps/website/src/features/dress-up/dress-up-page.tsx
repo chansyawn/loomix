@@ -15,6 +15,7 @@ import type { DressUpSearch, ViewQuery } from "./search";
 import { ListEmpty } from "../list-page/states";
 import { dressUpTableColumns } from "./table-columns";
 import { title, tabs, listPresentation } from "./list-presentation";
+import { displayValues } from "../omnidex-view";
 
 type SearchUpdate = DressUpSearch | ((previous: DressUpSearch) => DressUpSearch);
 
@@ -92,7 +93,12 @@ export function DressUpPage({
           "componentIds" in row ? (
             <DressUpOutfitCard outfit={row} />
           ) : (
-            <ItemDisplayCard item={row} subtitle={row.category} />
+            <ItemDisplayCard
+              item={row}
+              subtitle={
+                "acquisitionHints" in row ? displayValues(row.acquisitionHints) : row.category
+              }
+            />
           )
         }
         empty={<ListEmpty title={title} onClear={data[search.view].length ? clear : undefined} />}

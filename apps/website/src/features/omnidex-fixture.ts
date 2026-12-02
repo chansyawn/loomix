@@ -192,7 +192,7 @@ export function catalogFixture(
     }
   }
   for (const record of view.dishes?.series ?? []) group(record, "dish", record.dishIds);
-  for (const record of view.dressUp?.items ?? [])
+  for (const record of [...(view.dressUp?.items ?? []), ...(view.dressUp?.toolSkins ?? [])])
     add({
       ...catalogBase(record),
       kind: "dressUp",
@@ -200,6 +200,7 @@ export function catalogFixture(
       colors: record.colors,
       materials: record.materials,
       styles: record.styles,
+      acquisitionHints: "acquisitionHints" in record ? record.acquisitionHints : null,
     });
   for (const record of view.dressUp?.outfits ?? []) group(record, "dressUp", record.componentIds);
   for (const record of view.dressUp?.appearances ?? [])

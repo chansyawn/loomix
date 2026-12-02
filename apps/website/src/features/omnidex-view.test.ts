@@ -10,6 +10,27 @@ import {
 } from "./omnidex-fixture";
 import { toOmnidexView } from "./omnidex-view";
 
+test("工具皮肤与普通穿搭分流，并携带原始获取提示", () => {
+  const { catalog, gameplayTags } = emptyDataset(fixtureContext, fixtureSource);
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    { kind: "dressUp", id: 1, name: "围巾", category: "围巾" },
+    { kind: "dressUp", id: 2, name: "贝壳水壶", category: "工具", acquisitionHints: ["活动奖励"] },
+    { kind: "dressUp", id: 3, name: "星光鱼竿", category: "工具" },
+  );
+  const view = toOmnidexView(
+    catalog,
+    imageIndexFixture(catalog),
+    createGameplayTagIndex(gameplayTags.tags),
+  );
+  expect(view.dressUp.items.map(({ id }) => id)).toEqual([1]);
+  expect(view.dressUp.toolSkins).toMatchObject([
+    { id: 2, acquisitionHints: ["活动奖励"] },
+    { id: 3, acquisitionHints: null },
+  ]);
+});
+
 test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自交付物", () => {
   const { catalog, gameplayTags } = emptyDataset(fixtureContext, fixtureSource);
   const front = { background: { assetId: "底纹", variant: "card-background" as const } };

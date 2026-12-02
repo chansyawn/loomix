@@ -4,6 +4,7 @@ import type { OmnidexCatalog, CatalogEntryRow } from "./catalog";
 import { furnitureDetail } from "../furniture/detail";
 import { furnitureDetailData } from "../furniture/data";
 import { dressUpDetail } from "../dress-up/detail";
+import { isToolSkin } from "../dress-up/tool-skin";
 import { creaturesDetail } from "../creatures/detail";
 import { plantsDetail } from "../plants/detail";
 import { dishesDetail } from "../dishes/detail";
@@ -47,7 +48,13 @@ function categoryDetail(data: OmnidexCatalog, row: CatalogEntryRow) {
         category: "dressUp" as const,
         detail: dressUpDetail(
           view.dressUp,
-          collection ? "outfits" : kind === "appearance" ? "appearances" : "items",
+          collection
+            ? "outfits"
+            : kind === "appearance"
+              ? "appearances"
+              : isToolSkin(row.record)
+                ? "toolSkins"
+                : "items",
           id,
         ),
       };

@@ -15,7 +15,13 @@ const first: DressUpItem = {
   colors: null,
   materials: null,
 };
-const second: DressUpItem = { ...first, id: 2, name: "木桌" };
+const second = {
+  ...first,
+  id: 2,
+  name: "木制水壶",
+  category: "工具",
+  acquisitionHints: ["活动奖励"],
+};
 const set: DressUpOutfit = {
   id: 3,
   name: "木制套装",
@@ -37,9 +43,10 @@ const data = {
       unlockCards: [],
     },
   ],
-  items: [first, second],
+  items: [first],
   outfits: [set, { ...set, id: 4, componentIds: [1] }],
   neighborOutfit: [],
+  toolSkins: [second],
 };
 
 afterEach(() => vi.unstubAllGlobals());
@@ -96,6 +103,8 @@ describe("dressUp details", () => {
   it("loads real schema data and keeps network or validation failures retryable", async () => {
     vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ dressUp: data }))));
     expect(await loadDressUpDetail("items", "1")).toMatchObject({ record: first });
+    expect(await loadDressUpDetail("toolSkins", "2")).toMatchObject({ record: second });
+    expect(await loadDressUpDetail("outfits", "3")).toMatchObject({ items: [second, first] });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
     await expect(loadDressUpDetail("items", "1")).rejects.toThrow("503");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));

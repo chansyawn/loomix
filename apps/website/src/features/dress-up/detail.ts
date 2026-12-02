@@ -3,7 +3,7 @@ import { loadDressUp } from "./data";
 import type { DressUpData } from "./data";
 import type { NeighborOutfitDetail } from "../neighbor-outfit/detail";
 
-type PlayerDressUpData = Pick<DressUpData, "items" | "outfits" | "appearances">;
+type PlayerDressUpData = Pick<DressUpData, "items" | "outfits" | "appearances" | "toolSkins">;
 type PlayerDressUpView = keyof PlayerDressUpData;
 
 export function parseDressUpId(value: string): number {
@@ -12,8 +12,8 @@ export function parseDressUpId(value: string): number {
   return id;
 }
 export function dressUpDetail(data: PlayerDressUpData, view: PlayerDressUpView, id: number) {
-  if (view === "items") {
-    const record = data.items.find((row) => row.id === id);
+  if (view === "items" || view === "toolSkins") {
+    const record = data[view].find((row) => row.id === id);
     if (!record) throw notFound();
     return { kind: "item" as const, record };
   }
@@ -24,7 +24,7 @@ export function dressUpDetail(data: PlayerDressUpData, view: PlayerDressUpView, 
   }
   const record = data.outfits.find((row) => row.id === id);
   if (!record) throw notFound();
-  const items = new Map(data.items.map((item) => [item.id, item]));
+  const items = new Map([...data.items, ...data.toolSkins].map((item) => [item.id, item]));
   return {
     kind: "set" as const,
     record,

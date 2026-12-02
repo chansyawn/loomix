@@ -2,8 +2,8 @@ import { useRouterState } from "@tanstack/react-router";
 import { NeighborsReturnLink } from "@/features/neighbors/navigation";
 import { StarseaReturnLink } from "@/features/starsea/navigation";
 import { VignetteReturnLink } from "@/features/vignettes/navigation";
-import { OmnidexReturnLink, useOmnidexOrigin } from "@/features/omnidex/navigation";
-import { catalogEntryRouteId, omnidexReturnLocation } from "@/features/omnidex/entry-location";
+import { OmnidexReturnLink, useOmnidexReturn } from "@/features/omnidex/navigation";
+import { catalogEntryRouteId } from "@/features/omnidex/entry-location";
 import {
   navigationGroups,
   topicsNavigation,
@@ -44,11 +44,11 @@ export function SiteHeader({ actionsRef }: { actionsRef: Ref<HTMLDivElement> }) 
       };
     },
   });
-  const origin = useOmnidexOrigin();
+  const { location: returnLocation } = useOmnidexReturn();
   const neighborDetail = /^\/neighbors\/[^/]+\/?$/.test(pathname);
   const starseaDetail = /^\/starsea\/islets\/[^/]+\/?$/.test(pathname);
   const vignetteDetail = /^\/vignettes\/[^/]+\/?$/.test(pathname);
-  const listPath = detail ? omnidexReturnLocation(origin).to : pathname;
+  const listPath = detail ? returnLocation.to : pathname;
   const path = listPath.replace(/\/$/, "");
   const group = navigationGroups.find((entry) => entry.items.some((item) => item.to === path));
   const currentItem = group?.items.find((item) => item.to === path);

@@ -15,7 +15,7 @@ function options(values: (string | null)[]) {
 }
 export function filterGroups(data: DressUpData, view: View): FilterGroup<FilterKey>[] {
   const groups: FilterGroup<FilterKey>[] = [];
-  if (view !== "outfits")
+  if (view !== "outfits" && view !== "toolSkins")
     groups.push({
       key: "categories",
       label: view === "neighborOutfit" ? "部位" : "分类",
@@ -70,9 +70,9 @@ export function queryDressUp(data: DressUpData, view: View, query: ViewQuery) {
       !matches(query.qualities, [row.quality === null ? missing : String(row.quality)])
     )
       return false;
-    if (!("category" in row)) return true;
+    if (view === "toolSkins" || !("category" in row)) return true;
     if (!matches(query.categories, [row.category ?? missing])) return false;
-    if (!("styles" in row)) return true;
+    if (view !== "items" || !("styles" in row)) return true;
     return (
       matches(
         query.outfits,

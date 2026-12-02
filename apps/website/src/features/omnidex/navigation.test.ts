@@ -45,3 +45,25 @@ test("直接访问没有来源，拒绝外部地址、详情地址和无效历�
     hash: "results",
   });
 });
+
+test.each(["/", "/catalog?q=水壶", "/dress-up?view=toolSkins&layout=table"])(
+  "工具皮肤详情优先返回 %s 中可用的列表来源",
+  (href) => {
+    const { history, location } = setup(href);
+    const initial = location();
+    history.push("/catalog/52", { omnidexOrigin: omnidexOrigin(initial) });
+    const origin = omnidexOrigin(location());
+    const fallback = { to: "/dress-up", search: { view: "toolSkins" } } as const;
+    const result = omnidexReturnLocation(origin, fallback);
+    if (href === "/") {
+      expect(origin).toBeUndefined();
+      expect(result).toEqual({ ...fallback, hash: "" });
+    } else {
+      expect(origin).toEqual({ href: initial.href, index: initial.state.__TSR_index });
+      expect(result).toEqual({ to: initial.pathname, search: initial.search, hash: "" });
+      history.go(origin!.index - location().state.__TSR_index);
+      expect(location().href).toBe(initial.href);
+      expect(location().state.__TSR_key).toBe(initial.state.__TSR_key);
+    }
+  },
+);

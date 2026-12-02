@@ -37,6 +37,7 @@ function setup(
         items: [],
         outfits: [],
         neighborOutfit: [],
+        toolSkins: [],
         appearances: [
           { ...appearance, id: 40 },
           { ...appearance, id: 41, category: "面部" },
@@ -69,6 +70,13 @@ function setup(
     catalog,
     gameplayTags,
     { kind: "dressUp", id: 50, name: "眠月睡袍" },
+    {
+      kind: "dressUp",
+      id: 52,
+      name: "贝壳水壶",
+      category: "工具",
+      acquisitionHints: ["活动奖励"],
+    },
     { kind: "flowerPlant", id: 56000, name: "百合株", harvestItemId: 2 },
     { kind: "neighborOutfit", id: 51, name: "眠月睡袍", playerItemId: 50, neighborId: 1 },
     { kind: "reference", id: 99, name: "发型" },
@@ -170,6 +178,18 @@ function detailLoaderData(router: ReturnType<typeof setup>) {
   type LoaderData = typeof CatalogEntryRoute.types.loaderData;
   return router.state.matches.at(-1)?.loaderData as LoaderData | undefined;
 }
+
+test("工具皮肤沿用图鉴详情地址，并提供专属默认返回目标", async () => {
+  const router = setup("/catalog/52");
+  await router.load();
+  expect(detailLoaderData(router)).toMatchObject({
+    model: {
+      category: "dressUp",
+      detail: { kind: "item", record: { id: 52, acquisitionHints: ["活动奖励"] } },
+    },
+    defaultReturnLocation: { to: "/dress-up", search: { view: "toolSkins" } },
+  });
+});
 
 test.each([
   [

@@ -12,6 +12,7 @@ import {
   compactDressUpSearch,
   compactDressUpSearchMiddleware,
   dressUpSearchSchema,
+  emptyQuery,
   updateViewQuery,
 } from "./search";
 
@@ -118,6 +119,48 @@ describe("compact dressUp URLs", () => {
     expect(restored.neighborOutfit).toMatchObject(expected);
     expect(updateViewQuery(restored, { q: "云果" }).items.q).toBe("毛衣");
     expect(compactDressUpSearch(restored).view).toBe("neighborOutfit");
+  });
+
+  it("工具皮肤保留独立查询，清空后只移除该查询参数", async () => {
+    const { router } = setup(
+      `/dress-up${defaultStringifySearch({
+        lang: "zh",
+        view: "toolSkins",
+        layout: "table",
+        items: { q: "毛衣" },
+        toolSkins: { q: "水壶", qualities: ["1"], sort: "quality-desc", categories: ["工具"] },
+      })}`,
+    );
+    await router.load();
+    expect(router.state.location.search.view).toBe("toolSkins");
+    const switched = router.buildLocation({
+      to: "/dress-up",
+      search: (previous) => ({
+        ...previous,
+        ...dressUpSearchSchema.parse(previous),
+        view: "items",
+      }),
+    });
+    expect(defaultParseSearch(switched.searchStr)).toEqual({
+      lang: "zh",
+      layout: "table",
+      items: { q: "毛衣" },
+      toolSkins: { q: "水壶", qualities: ["1"], sort: "quality-desc" },
+    });
+    const cleared = router.buildLocation({
+      to: "/dress-up",
+      search: (previous) => ({
+        ...previous,
+        ...dressUpSearchSchema.parse(previous),
+        toolSkins: emptyQuery(),
+      }),
+    });
+    expect(defaultParseSearch(cleared.searchStr)).toEqual({
+      lang: "zh",
+      view: "toolSkins",
+      layout: "table",
+      items: { q: "毛衣" },
+    });
   });
 });
 

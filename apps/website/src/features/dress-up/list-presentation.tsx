@@ -1,4 +1,4 @@
-import { ShirtIcon, LayersIcon, SparklesIcon, UsersIcon } from "lucide-react";
+import { ShirtIcon, LayersIcon, SparklesIcon, UsersIcon, WrenchIcon } from "lucide-react";
 import type { ListTab } from "../list-page/page";
 import { categoryNames } from "../omnidex/category";
 import { itemDisplayPresentation } from "../omnidex/item-display-card";
@@ -10,7 +10,8 @@ export const tabs: ListTab<View>[] = [
   { value: "items", label: "穿搭", icon: <ShirtIcon /> },
   { value: "outfits", label: "套装", icon: <LayersIcon /> },
   { value: "appearances", label: "外观", icon: <SparklesIcon /> },
-  { value: "neighborOutfit", label: categoryNames.neighborOutfit, icon: <UsersIcon /> },
+  { value: "neighborOutfit", label: "友邻", icon: <UsersIcon /> },
+  { value: "toolSkins", label: "工具", icon: <WrenchIcon /> },
 ];
 export function listPresentation(view: View) {
   const entry = {
@@ -22,9 +23,14 @@ export function listPresentation(view: View) {
       placeholder: "搜索外观名称或拼音…",
     },
     neighborOutfit: {
-      unit: "件友邻装扮",
-      searchLabel: "搜索友邻装扮名称",
-      placeholder: "搜索友邻装扮名称或拼音…",
+      unit: "件装扮",
+      searchLabel: "搜索装扮名称",
+      placeholder: "搜索装扮名称或拼音…",
+    },
+    toolSkins: {
+      unit: "件工具",
+      searchLabel: "搜索工具名称",
+      placeholder: "搜索工具名称或拼音…",
     },
   }[view];
   return {

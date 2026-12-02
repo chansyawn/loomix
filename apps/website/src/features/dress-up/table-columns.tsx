@@ -83,6 +83,13 @@ export function dressUpTableColumns(
         "priceLabel" in record ? record.priceLabel : null,
       ),
     ];
+  if (view === "toolSkins")
+    return [
+      ...common,
+      textColumn("acquisition", "获取方式", 320, (record) =>
+        "acquisitionHints" in record ? displayValues(record.acquisitionHints) : null,
+      ),
+    ];
   const memberships = indexMembership(groups, (group) => group.componentIds);
   const complete = groups.every((entry) => entry.componentIds !== null);
   return [

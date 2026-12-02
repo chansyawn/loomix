@@ -93,6 +93,10 @@ const data: DressUpData = {
       priceLabel: "20 友邻服饰币",
     },
   ],
+  toolSkins: [
+    { ...first, id: 8, name: "贝壳水壶", category: "工具", acquisitionHints: ["活动奖励"] },
+    { ...second, id: 9, name: "星光水壶", category: "工具", acquisitionHints: null },
+  ],
 };
 const query = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
   queryDressUp(data, "items", { ...emptyQuery(), ...patch }).rows.map((row) => row.id);
@@ -176,6 +180,15 @@ describe("dressUp queries", () => {
     expect(filterGroups(data, "neighborOutfit").map(({ key, label }) => [key, label])).toEqual([
       ["categories", "部位"],
       ["qualities", "品阶"],
+    ]);
+  });
+  it("工具皮肤可用拼音搜索并按品阶筛选和排序", () => {
+    expect(filterGroups(data, "toolSkins").map(({ key }) => key)).toEqual(["qualities"]);
+    expect(
+      queryDressUp(data, "toolSkins", { ...emptyQuery(), q: "shuihu", sort: "quality-desc" }).rows,
+    ).toEqual([data.toolSkins[1], data.toolSkins[0]]);
+    expect(queryDressUp(data, "toolSkins", { ...emptyQuery(), qualities: ["1"] }).rows).toEqual([
+      data.toolSkins[0],
     ]);
   });
   it("retains independent view state and recovers malformed search parameters", () => {
