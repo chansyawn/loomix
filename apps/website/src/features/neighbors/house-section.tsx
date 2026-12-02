@@ -67,11 +67,8 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
                 className="h-[clamp(6.875rem,23cqw,10.5rem)]"
               />
             </div>
-            <figcaption className="mt-1 grid gap-0.5">
-              <span className="text-xs font-medium text-primary-foreground dark:text-primary">
-                {stage.level} 级
-              </span>
-              <strong className="text-sm font-semibold wrap-anywhere">{stage.name}</strong>
+            <figcaption className="mt-3 text-sm font-semibold wrap-anywhere">
+              {stage.name}
             </figcaption>
           </figure>
         ))}
