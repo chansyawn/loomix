@@ -23,9 +23,9 @@ export const omnidexNavigation = {
     { title: "家具", to: "/furniture", icon: ArmchairIcon },
     { title: "植物", to: "/plants", icon: SproutIcon },
     { title: "生物", to: "/creatures", icon: BugIcon },
-    { title: "杂物", to: "/miscellaneous", icon: PackageIcon },
     { title: "服饰", to: "/clothing", icon: ShirtIcon },
     { title: "烹饪", to: "/dishes", icon: CookingPotIcon },
+    { title: "杂物", to: "/miscellaneous", icon: PackageIcon },
   ],
 } as const;
 
