@@ -102,7 +102,7 @@ function categoryDetail(data: OmnidexCatalog, row: CatalogEntryRow) {
       return {
         category: "miscellaneous" as const,
         detail: buildMiscellaneousDetail(view, id, data.ingredients),
-        payments: kind === "utilityItem" ? utilityPaymentUses(data.catalog, id) : [],
+        payments: kind === "utilityItem" ? utilityPaymentUses(data.catalog, id, data.image) : null,
       };
   }
 }

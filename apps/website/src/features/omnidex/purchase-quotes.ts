@@ -13,9 +13,7 @@ export interface ShopPurchaseQuotes extends Shop {
   prices: PurchaseQuote[];
 }
 
-export function formatPurchasePrice(price: PurchasePrice, currency?: string): string {
-  const unit = currency ? ` ${currency}` : "";
-  if (price.kind === "fixed") return `${price.amount}${unit}`;
+export function purchasePriceTiers(price: Extract<PurchasePrice, { kind: "dailyPurchaseCount" }>) {
   const ranges: { first: number; last: number; amount: number }[] = [];
   for (const { purchasedToday, amount } of price.entries) {
     const count = purchasedToday + 1;
@@ -26,10 +24,16 @@ export function formatPurchasePrice(price: PurchasePrice, currency?: string): st
       ranges.push({ first: count, last: count, amount });
     }
   }
-  const labels = ranges.map(({ first, last, amount }) => {
+  return ranges.map(({ first, last, amount }) => {
     const count = first === last ? first : `${first}–${last}`;
-    return `第 ${count} 次 ${amount}${unit}`;
+    return { label: `第 ${count} 次`, amount };
   });
+}
+
+export function formatPurchasePrice(price: PurchasePrice, currency?: string): string {
+  const unit = currency ? ` ${currency}` : "";
+  if (price.kind === "fixed") return `${price.amount}${unit}`;
+  const labels = purchasePriceTiers(price).map(({ label, amount }) => `${label} ${amount}${unit}`);
   return `当日${labels.join("，")}`;
 }
 

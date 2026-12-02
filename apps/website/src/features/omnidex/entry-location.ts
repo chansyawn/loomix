@@ -4,6 +4,8 @@ import { catalogItem, omnidexNavigation } from "../layout/navigation";
 export const catalogEntryPath = "/catalog/$id";
 export const catalogEntryRouteId = "/catalog_/$id";
 export const dishRecipeAnchor = "dish-recipe";
+export const furnitureRecipesAnchor = "furniture-recipes";
+export const appearanceUnlockCardsAnchor = "appearance-unlock-cards";
 
 export type OmnidexOrigin = { href: string; index: number };
 declare module "@tanstack/react-router" {

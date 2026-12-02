@@ -6,6 +6,7 @@ import type { FurnitureDetail } from "./detail";
 import { FurnitureRecipes } from "./recipes";
 import { quantityField, textField } from "../detail-page/field-model";
 import { catalogTagField, type OverviewTag } from "../omnidex/overview-tags";
+import { furnitureRecipesAnchor } from "../omnidex/entry-location";
 
 export function furnitureDetailPresentation(
   detail: FurnitureDetail,
@@ -38,7 +39,7 @@ export function furnitureDetailPresentation(
     );
     if (detail.recipes.length)
       sections.push({
-        id: "furniture-recipes",
+        id: furnitureRecipesAnchor,
         title: "制作配方",
         content: <FurnitureRecipes recipes={detail.recipes} productName={record.name} />,
       });

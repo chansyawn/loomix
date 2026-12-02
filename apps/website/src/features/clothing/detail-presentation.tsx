@@ -8,6 +8,7 @@ import type { DetailResourceState } from "../detail-page/use-detail-resource";
 import type { HairDyeingRegion } from "./hair-dyeing";
 import { textField } from "../detail-page/field-model";
 import { AppearanceUnlockCards } from "./appearance-unlock-cards";
+import { appearanceUnlockCardsAnchor } from "../omnidex/entry-location";
 
 export function clothingDetailPresentation(
   detail: ClothingPageDetail,
@@ -24,7 +25,7 @@ export function clothingDetailPresentation(
     fields.push(textField("部位", detail.slotName), textField("可用体型", detail.modelSizes));
   } else if (detail.kind === "appearance" && detail.record.unlockCards.length) {
     sections.push({
-      id: "appearance-unlock-cards",
+      id: appearanceUnlockCardsAnchor,
       title: "外观解锁卡",
       content: <AppearanceUnlockCards appearance={detail.record} />,
     });

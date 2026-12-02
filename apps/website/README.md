@@ -41,4 +41,6 @@
 
 涉及购买报价、星屿探索或小栖地条件时，以[业务确认与调查](../../tools/extraction/docs/business-investigation.md)中的证据区分客户端配置和游戏实际行为。调整跨页面筛选入口时，查[标签筛选策略](docs/tag-filter-policy.md)。
 
+货币道具详情的「商店支付」按直接交付的正式物品汇总报价。按价格排序时采用左列显示值，限时价可能低于该值。见[报价汇总](src/features/miscellaneous/utility-uses.ts)。
+
 数据或图片加载失败时，先按[根 README](../../README.md#环境配置)确认资源地址，再按[发布契约检查](docs/release-checks.md#运行方式)验证对应版本。

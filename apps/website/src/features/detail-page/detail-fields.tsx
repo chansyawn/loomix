@@ -32,7 +32,7 @@ export function DetailTitleMetadata({
   );
 }
 
-function TitleHint({ title, hint }: { title: string; hint: string }) {
+export function TitleHint({ title, hint }: { title: string; hint: string }) {
   const [open, setOpen] = useState(false);
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
