@@ -5,7 +5,9 @@ import { VignetteReturnLink } from "@/features/vignettes/navigation";
 import { OmnidexReturnLink, useOmnidexReturn } from "@/features/omnidex/navigation";
 import { catalogEntryRouteId } from "@/features/omnidex/entry-location";
 import {
+  catalogItem,
   navigationGroups,
+  omnidexNavigation,
   topicsNavigation,
   homeItem,
   neighborsItem,
@@ -52,6 +54,7 @@ export function SiteHeader({ actionsRef }: { actionsRef: Ref<HTMLDivElement> }) 
   const path = listPath.replace(/\/$/, "");
   const group = navigationGroups.find((entry) => entry.items.some((item) => item.to === path));
   const currentItem = group?.items.find((item) => item.to === path);
+  const catalogList = !detail && currentItem === catalogItem;
   const title =
     currentItem?.title ??
     [homeItem, neighborsItem, starseaItem, vignettesItem].find((item) => item.to === pathname)
@@ -116,11 +119,18 @@ export function SiteHeader({ actionsRef }: { actionsRef: Ref<HTMLDivElement> }) 
           )}
           <BreadcrumbItem className="min-w-0">
             <BreadcrumbPage className="min-w-0">
-              <span className="block truncate">
-                {detail || neighborDetail || starseaDetail || vignetteDetail
-                  ? (detailTitle ?? "详情")
-                  : title}
-              </span>
+              {catalogList ? (
+                <>
+                  <span className="block truncate md:hidden">{omnidexNavigation.title}</span>
+                  <span className="hidden truncate md:block">{title}</span>
+                </>
+              ) : (
+                <span className="block truncate">
+                  {detail || neighborDetail || starseaDetail || vignetteDetail
+                    ? (detailTitle ?? "详情")
+                    : title}
+                </span>
+              )}
             </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>

@@ -55,8 +55,8 @@ export function ListPage<V extends string>({
       aria-busy={loading || undefined}
       aria-label={loading ? `正在加载${title}` : undefined}
     >
-      <div className="mb-4">
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <div className="md:mb-4">
+        <h1 className="sr-only text-3xl font-semibold tracking-tight md:not-sr-only">{title}</h1>
       </div>
       {tabs.length > 0 ? (
         <Tabs
