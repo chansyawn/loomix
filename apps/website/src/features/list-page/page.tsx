@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Badge } from "@/ui/components/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { cn } from "#/ui/lib/utils";
@@ -25,6 +25,30 @@ export function ListPage<V extends string>({
   loading?: boolean;
   children: ReactNode;
 }) {
+  const compactTabs = tabs.length > 2;
+  const tabStripRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = tabStripRef.current;
+    const list = strip?.querySelector('[role="tablist"]');
+    const selected = list?.querySelector('[role="tab"][aria-selected="true"]');
+    if (!strip || !list || !selected) return;
+
+    const revealSelected = () => {
+      const viewport = strip.getBoundingClientRect();
+      const tab = selected.getBoundingClientRect();
+      const inset = Number.parseFloat(getComputedStyle(strip).scrollPaddingLeft);
+      const left = tab.left - viewport.left - inset;
+      const right = tab.right - viewport.right + inset;
+      if (left < 0) strip.scrollBy({ left });
+      else if (right > 0) strip.scrollBy({ left: right });
+    };
+    revealSelected();
+    const observer = new ResizeObserver(revealSelected);
+    observer.observe(strip);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [view, tabs.length]);
+
   return (
     <section
       className="@container pb-8"
@@ -42,30 +66,30 @@ export function ListPage<V extends string>({
             if (tab) onViewChange?.(tab.value);
           }}
         >
-          <TabsList
-            aria-label={`${title}视图`}
-            className={cn(
-              "mb-1",
-              tabs.length > 2 && "w-fit max-w-full",
-              tabs.length > 3 && "@max-md:grid @max-md:h-auto! @max-md:grid-cols-2",
-            )}
+          <div
+            ref={tabStripRef}
+            className="mb-1 w-fit max-w-full scroll-px-3 scrollbar-none overflow-x-auto rounded-2xl scroll-fade-3 supports-[animation-timeline:scroll()]:not-has-focus-visible:scroll-fade-x"
           >
-            {tabs.map((tab) => (
-              <TabsTrigger
-                key={tab.value}
-                value={tab.value}
-                disabled={loading}
-                className={cn(
-                  tabs.length > 2 && "min-w-0 flex-initial [&_svg]:hidden @md:[&_svg]:block",
-                  tabs.length > 3 && "@max-md:h-auto",
-                )}
-              >
-                {tab.icon}
-                {tab.label}
-                <Badge variant="secondary">{tab.count ?? "—"}</Badge>
-              </TabsTrigger>
-            ))}
-          </TabsList>
+            <TabsList aria-label={`${title}视图`} className="w-max">
+              {tabs.map((tab) => (
+                <TabsTrigger
+                  key={tab.value}
+                  value={tab.value}
+                  disabled={loading}
+                  className={cn("flex-none", compactTabs && "[&_svg]:hidden @md:[&_svg]:block")}
+                >
+                  {tab.icon}
+                  {tab.label}
+                  <Badge
+                    variant="secondary"
+                    className={cn(compactTabs && "hidden @md:inline-flex")}
+                  >
+                    {tab.count ?? "—"}
+                  </Badge>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
           {tabs.map((tab) => (
             <TabsContent key={tab.value} value={tab.value}>
               {view === tab.value ? children : null}
