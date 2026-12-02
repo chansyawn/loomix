@@ -1,35 +1,16 @@
-import { Link } from "@tanstack/react-router";
 import { itemDisplayPresentation } from "../omnidex/item-display-card";
 import { recordColumns } from "../omnidex/table-columns";
-import { textColumn, tableLinkClassName } from "../list-page/table-columns";
-import { useOmnidexOrigin } from "../omnidex/navigation";
+import { textColumn } from "../list-page/table-columns";
 import { categoryNames, type CatalogEntryRow } from "../omnidex/catalog";
-import { catalogEntryLocation } from "../omnidex/entry-location";
 
 export const catalogListPresentation = {
   toolbar: { title: "全部", searchLabel: "搜索物品名称", placeholder: "搜索物品名称或拼音…" },
   ...itemDisplayPresentation(),
 };
 
-export function RecordNameLink({
-  record,
-  className,
-}: {
-  record: CatalogEntryRow;
-  className?: string;
-}) {
-  const origin = useOmnidexOrigin();
-  return (
-    <Link {...catalogEntryLocation(record)} state={{ omnidexOrigin: origin }} className={className}>
-      {record.name}
-    </Link>
-  );
-}
 export function catalogColumns() {
   return [
-    ...recordColumns<CatalogEntryRow>((record) => (
-      <RecordNameLink record={record} className={tableLinkClassName} />
-    )),
+    ...recordColumns<CatalogEntryRow>(),
     textColumn<CatalogEntryRow>("id", "编号", 112, (record) => record.id),
     textColumn<CatalogEntryRow>(
       "category",

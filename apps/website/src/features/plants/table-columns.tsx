@@ -1,13 +1,11 @@
 import { displayValues } from "../omnidex-view";
 import { Link } from "@tanstack/react-router";
-import { Skeleton } from "@/ui/components/skeleton";
-import { ResourceImage } from "@/ui/resource-image";
 import { GameplayRelationItem } from "@/features/omnidex/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/omnidex/card-face-image";
 import type { PlantItem, PlantSeries } from "../omnidex-view";
 import type { PlantsData } from "./data";
 import type { PlantSeed, PlantStock } from "./model";
-import { recordColumns, MembershipCell } from "../omnidex/table-columns";
+import { catalogNameColumn, recordColumns, MembershipCell } from "../omnidex/table-columns";
 import { textColumn, tableLinkClassName } from "../list-page/table-columns";
 import type { ListColumn } from "../list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
@@ -15,27 +13,12 @@ import { indexMembership } from "../omnidex/membership";
 import { seedSeries } from "./model";
 import type { View } from "./search";
 import { catalogEntryLocation, relatedItemLocation } from "../omnidex/entry-location";
-import { PlantSeedLinks, SeedNameLink } from "./seed-info";
+import { PlantSeedLinks } from "./seed-info";
 
 export type PlantsRow = PlantItem | PlantSeries | PlantSeed | PlantStock;
 
 function isSeedRow(record: PlantsRow): record is PlantSeed {
   return "growth" in record;
-}
-
-function NameLink({ record }: { record: PlantsRow }) {
-  const origin = useOmnidexOrigin();
-  if (isSeedRow(record)) return <SeedNameLink seed={record} />;
-  return (
-    <Link
-      {...catalogEntryLocation(record)}
-      state={{ omnidexOrigin: origin }}
-      className={tableLinkClassName}
-      title={record.name}
-    >
-      {record.name}
-    </Link>
-  );
 }
 
 function MemberLinks({ groups, complete }: { groups: PlantSeries[]; complete: boolean }) {
@@ -93,27 +76,7 @@ function seedTableColumns(data?: Pick<PlantsData, "series" | "itemRefs">): ListC
   const groups = data?.series ?? [];
   const complete = groups.every((group) => group.plantIds !== null);
   return [
-    {
-      id: "name",
-      header: "名称",
-      width: 240,
-      sortable: true,
-      value: (record) => record.name,
-      cell: (record) => (
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
-            <ResourceImage image={record.image} name={record.name} inset="sm" fallback="icon" />
-          </div>
-          <NameLink record={record} />
-        </div>
-      ),
-      skeleton: (
-        <div className="flex items-center gap-3">
-          <Skeleton className="size-10 shrink-0" />
-          <Skeleton className="h-4 w-24" />
-        </div>
-      ),
-    },
+    catalogNameColumn<PlantsRow>(),
     {
       id: "series",
       header: "所属系列",
@@ -146,7 +109,7 @@ export function plantsTableColumns(
 ): ListColumn<PlantsRow>[] {
   if (view === "seeds") return seedTableColumns(data);
   const groups = data?.series ?? [];
-  const common = recordColumns<PlantsRow>((record) => <NameLink record={record} />);
+  const common = recordColumns<PlantsRow>();
   if (view === "harvestablePlants")
     return [
       ...common,

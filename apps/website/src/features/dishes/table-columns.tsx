@@ -12,20 +12,6 @@ import type { DishView as View } from "./search";
 
 export type DishesRow = DishItem | DishSeries;
 
-function NameLink({ record }: { record: DishesRow }) {
-  const origin = useOmnidexOrigin();
-  return (
-    <Link
-      {...catalogEntryLocation(record)}
-      state={{ omnidexOrigin: origin }}
-      className={tableLinkClassName}
-      title={record.name}
-    >
-      {record.name}
-    </Link>
-  );
-}
-
 function MemberLinks({ groups, complete }: { groups: DishSeries[]; complete: boolean }) {
   const origin = useOmnidexOrigin();
   return (
@@ -48,7 +34,7 @@ function MemberLinks({ groups, complete }: { groups: DishSeries[]; complete: boo
 }
 
 export function dishesTableColumns(view: View, groups: DishSeries[] = []): ListColumn<DishesRow>[] {
-  const common = recordColumns<DishesRow>((record) => <NameLink record={record} />);
+  const common = recordColumns<DishesRow>();
   if (view === "series")
     return [
       ...common,

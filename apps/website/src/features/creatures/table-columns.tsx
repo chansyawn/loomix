@@ -12,20 +12,6 @@ import type { View } from "./search";
 
 export type CreaturesRow = CreatureItem | CreatureSeries;
 
-function NameLink({ record }: { record: CreaturesRow }) {
-  const origin = useOmnidexOrigin();
-  return (
-    <Link
-      {...catalogEntryLocation(record)}
-      state={{ omnidexOrigin: origin }}
-      className={tableLinkClassName}
-      title={record.name}
-    >
-      {record.name}
-    </Link>
-  );
-}
-
 function MemberLinks({ groups, complete }: { groups: CreatureSeries[]; complete: boolean }) {
   const origin = useOmnidexOrigin();
   return (
@@ -51,7 +37,7 @@ export function creaturesTableColumns(
   view: View,
   groups: CreatureSeries[] = [],
 ): ListColumn<CreaturesRow>[] {
-  const common = recordColumns<CreaturesRow>((record) => <NameLink record={record} />);
+  const common = recordColumns<CreaturesRow>();
   if (view === "series")
     return [
       ...common,

@@ -11,20 +11,6 @@ import type { View } from "./search";
 
 export type FurnitureRow = FurnitureItem | FurnitureSet;
 
-function NameLink({ record }: { record: FurnitureRow }) {
-  const origin = useOmnidexOrigin();
-  return (
-    <Link
-      {...catalogEntryLocation(record)}
-      state={{ omnidexOrigin: origin }}
-      className={tableLinkClassName}
-      title={record.name}
-    >
-      {record.name}
-    </Link>
-  );
-}
-
 function MemberLinks({ groups, complete }: { groups: FurnitureSet[]; complete: boolean }) {
   const origin = useOmnidexOrigin();
   return (
@@ -50,7 +36,7 @@ export function furnitureTableColumns(
   view: View,
   groups: FurnitureSet[] = [],
 ): ListColumn<FurnitureRow>[] {
-  const common = recordColumns<FurnitureRow>((record) => <NameLink record={record} />);
+  const common = recordColumns<FurnitureRow>();
   if (view === "sets")
     return [
       ...common,

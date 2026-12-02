@@ -1,34 +1,55 @@
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { QualityBadge } from "./quality";
 import { ResourceImage } from "@/ui/resource-image";
-import { TextCell, type ListColumn } from "../list-page/table-columns";
+import { tableLinkClassName, TextCell, type ListColumn } from "../list-page/table-columns";
+import { catalogEntryLocation } from "./entry-location";
+import { useOmnidexOrigin } from "./navigation";
+
+type CatalogNameRecord = { id: number; name: string; image: string | null };
+
+function CatalogNameCell({ record }: { record: CatalogNameRecord }) {
+  const origin = useOmnidexOrigin();
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
+        <ResourceImage image={record.image} name="" inset="sm" fallback="icon" />
+      </div>
+      <Link
+        {...catalogEntryLocation(record)}
+        state={{ omnidexOrigin: origin }}
+        className={tableLinkClassName}
+        title={record.name}
+      >
+        {record.name}
+      </Link>
+    </div>
+  );
+}
+
+export function catalogNameColumn<T extends CatalogNameRecord>(header = "名称"): ListColumn<T> {
+  return {
+    id: "name",
+    header,
+    width: 240,
+    sortable: true,
+    value: (record) => record.name,
+    cell: (record) => <CatalogNameCell record={record} />,
+    skeleton: (
+      <div className="flex items-center gap-3">
+        <Skeleton className="size-10 shrink-0" />
+        <Skeleton className="h-4 w-24" />
+      </div>
+    ),
+  };
+}
 
 export function recordColumns<
-  T extends { name: string; image: string | null; quality: number | null },
->(link: (record: T) => ReactNode): ListColumn<T>[] {
+  T extends CatalogNameRecord & { quality: number | null },
+>(): ListColumn<T>[] {
   return [
-    {
-      id: "name",
-      header: "名称",
-      width: 240,
-      sortable: true,
-      value: (record) => record.name,
-      cell: (record) => (
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
-            <ResourceImage image={record.image} name={record.name} inset="sm" fallback="icon" />
-          </div>
-          {link(record)}
-        </div>
-      ),
-      skeleton: (
-        <div className="flex items-center gap-3">
-          <Skeleton className="size-10 shrink-0" />
-          <Skeleton className="h-4 w-24" />
-        </div>
-      ),
-    },
+    catalogNameColumn<T>(),
     {
       id: "quality",
       header: "品阶",
