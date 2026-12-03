@@ -4,7 +4,7 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { recordTableSorting } from "../sort";
+import { listSortSelection, recordTableSorting } from "../sort";
 import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { loadMiscellaneous } from "./data";
@@ -29,7 +29,9 @@ export function MiscellaneousPage({
 }) {
   const { tab } = search;
   const items = data[tab];
-  const query = search[tab];
+  const columns = commonListColumns(items, miscellaneousTableColumns());
+  const sort = listSortSelection(search[tab].sort, sortOptions, columns);
+  const query = { ...search[tab], sort: sort.value };
   const layoutState = useListLayout(
     search.layout,
     (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
@@ -49,7 +51,6 @@ export function MiscellaneousPage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
-  const columns = commonListColumns(items, miscellaneousTableColumns());
   return (
     <ListPage
       title={title}
@@ -63,7 +64,7 @@ export function MiscellaneousPage({
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions, onChange: (sort) => update({ sort }) }}
+        sort={{ ...sort, onChange: (sort) => update({ sort }) }}
         {...layoutState}
         filters={
           <FilterPanel
@@ -89,7 +90,7 @@ export function MiscellaneousPage({
         columns={columns}
         getRowId={(row) => String(row.id)}
         label={`${presentation.label}表格`}
-        sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
+        sorting={recordTableSorting(query.sort, (value) => update({ sort: value }), sort.options)}
         grid={presentation.grid}
         renderCard={(row) => (
           <ItemDisplayCard item={row} imageSize={tab === "utilities" ? "compact" : "default"} />

@@ -3,6 +3,7 @@ import {
   compareListCount,
   listSort,
   listSortOptions,
+  listSortSelection,
   recordTableSorting,
   tableSorting,
 } from "./sort";
@@ -44,8 +45,23 @@ it("sorts known counts numerically with unknown counts last in both directions",
   ]);
 });
 
-it("offers new sorts only for visible sortable fields while preserving historical sorts", () => {
-  const options = { original: "默认", "recipes-asc": "少到多", "recipes-desc": "多到少" };
-  expect(listSortOptions(options, [])).toEqual({ original: "默认", "recipes-desc": "多到少" });
-  expect(listSortOptions(options, [{ id: "recipes", sortable: true }])).toEqual(options);
+it("offers sorts only for visible sortable fields and falls back to the default", () => {
+  const options = {
+    original: "默认",
+    "recipes-asc": "少到多",
+    "recipes-desc": "多到少",
+    "quality-desc": "高到低",
+  };
+  expect(listSortOptions(options, [{ id: "quality", sortable: false }])).toEqual({
+    original: "默认",
+  });
+  expect(listSortSelection("recipes-desc", options, [])).toEqual({
+    value: "original",
+    options: { original: "默认" },
+  });
+  expect(listSortOptions(options, [{ id: "recipes", sortable: true }])).toEqual({
+    original: "默认",
+    "recipes-asc": "少到多",
+    "recipes-desc": "多到少",
+  });
 });

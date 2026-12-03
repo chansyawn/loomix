@@ -4,6 +4,7 @@ import { ListLoadError } from "@/features/wiki-pages/list-page/states";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { dressUpSearchSchema, filterKeys, sortOptions } from "./search";
 import { dressUpTableColumns } from "./table-columns";
+import { listSortSelection } from "../sort";
 import { title, tabs, listPresentation } from "./list-presentation";
 
 export function DressUpLoading() {
@@ -12,20 +13,21 @@ export function DressUpLoading() {
   const query = search[search.view];
   const { layout } = useListLayout(search.layout);
   const presentation = listPresentation(search.view);
+  const columns = dressUpTableColumns(search.view);
   return (
     <ListLoading
       selectedFilters={filterKeys.flatMap((key) => query[key])}
       tabs={tabs}
       view={search.view}
       {...presentation}
-      columns={dressUpTableColumns(search.view)}
+      columns={columns}
       toolbar={{
         title,
         layout,
         searchLabel: presentation.searchLabel,
         placeholder: presentation.placeholder,
         query: query.q,
-        sort: { value: query.sort, options: sortOptions },
+        sort: listSortSelection(query.sort, sortOptions, columns),
       }}
     />
   );

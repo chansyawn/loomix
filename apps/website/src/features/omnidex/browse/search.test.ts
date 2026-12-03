@@ -13,7 +13,24 @@ import {
   compactCatalogSearch,
   compactCatalogSearchMiddleware,
   emptyQuery,
+  sortOptions,
 } from "./search";
+
+test("全部页只提供名称和品阶排序，成员数量排序回退到默认", () => {
+  expect(Object.keys(sortOptions)).toEqual([
+    "original",
+    "name-asc",
+    "name-desc",
+    "quality-asc",
+    "quality-desc",
+  ]);
+  const search = defaultParseSearch(
+    defaultStringifySearch({ items: { sort: "members-desc", q: "桌" } }),
+  );
+  expect(compactCatalogSearch(search)).toEqual({
+    items: { q: "桌" },
+  });
+});
 
 test("标签只接受正安全整数的十进制字符串并去重，非法模式回退 AND", () => {
   const search = catalogSearchSchema.parse({

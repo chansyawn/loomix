@@ -4,7 +4,7 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { recordTableSorting } from "../sort";
+import { listSortSelection, recordTableSorting } from "../sort";
 import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { categoryNames, type CatalogIndex } from "../data/catalog";
@@ -28,10 +28,9 @@ export function CatalogPage({
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
   const selectedTags = data.tags.acceptSelection(search.items.tags);
-  const query =
-    selectedTags.length === search.items.tags.length
-      ? search.items
-      : { ...search.items, tags: selectedTags };
+  const columns = commonListColumns(allRecords(data), catalogColumns());
+  const sort = listSortSelection(search.items.sort, sortOptions, columns);
+  const query = { ...search.items, tags: selectedTags, sort: sort.value };
   const layoutState = useListLayout(
     search.layout,
     (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
@@ -52,14 +51,13 @@ export function CatalogPage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
-  const columns = commonListColumns(allRecords(data), catalogColumns());
   return (
     <ListPage title={title}>
       <ListToolbar
         {...toolbar}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions, onChange: (sort) => update({ sort }) }}
+        sort={{ ...sort, onChange: (sort) => update({ sort }) }}
         {...layoutState}
         filters={
           <FilterPanel
@@ -94,7 +92,7 @@ export function CatalogPage({
         columns={columns}
         getRowId={(row) => String(row.id)}
         label={`${title}表格`}
-        sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
+        sorting={recordTableSorting(query.sort, (value) => update({ sort: value }), sort.options)}
         grid={grid}
         virtualCardSize={virtualCardSize}
         renderCard={(record) => (
