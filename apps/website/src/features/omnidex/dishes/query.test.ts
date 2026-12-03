@@ -9,7 +9,8 @@ import {
 } from "../ingredients/fixture";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { buildIngredientsData } from "@loomix/schema/website-views/omnidex/ingredients/model";
-import type { IngredientsData } from "@loomix/schema/website-views/omnidex/ingredients/model";
+import type { IngredientsListData } from "@loomix/schema/website-views/omnidex/ingredients/model";
+import { openIngredients, packIngredients } from "@loomix/schema/website-views/documents";
 import { createIngredientTagSource } from "@loomix/schema/website-views/omnidex/ingredients/tag-source";
 import type { DishesBrowserData } from "./data";
 import { filterGroups, queryDishes } from "./query";
@@ -100,11 +101,11 @@ const series: DishSeries[] = [
     dishIds: null,
   },
 ];
-const emptyIngredients = (): IngredientsData => ({
+const emptyIngredients = (): IngredientsListData => ({
   tagSource: createIngredientTagSource(createGameplayTagIndex([]), []),
   itemsById: new Map(),
   ingredientCandidatesByDishId: new Map(),
-  dishesByItemId: new Map(),
+  dishCountsByItemId: new Map(),
 });
 const browserData = (
   items: DishItem[],
@@ -236,12 +237,7 @@ describe("dish catalog", () => {
 
   it("filters dishes through the shared ingredient tag semantics", () => {
     const { input, data: ingredients } = ingredientsFixture();
-    const data = {
-      ...input.dishes,
-      ingredients,
-      ingredientTagSource: ingredients.tagSource,
-      ingredientItemsById: ingredients.itemsById,
-    };
+    const data = browserData(input.dishes.items, [], openIngredients(packIngredients(ingredients)));
     const search = (patch: Partial<ViewQuery>, q = "") =>
       queryDishes(data, "items", { ...emptyQuery(), q, ...patch }).rows;
     expect(ids(search({ ingredientCategories: ["11"] }))).toEqual([100, 102]);
@@ -272,12 +268,7 @@ describe("dish catalog", () => {
       ...input,
       dishes: { ...input.dishes, items: [...input.dishes.items, crossSlotDish] },
     });
-    const data = {
-      ...input.dishes,
-      ingredients,
-      ingredientTagSource: ingredients.tagSource,
-      ingredientItemsById: ingredients.itemsById,
-    };
+    const data = browserData(input.dishes.items, [], openIngredients(packIngredients(ingredients)));
 
     expect(
       ids(

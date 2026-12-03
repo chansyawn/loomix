@@ -2,7 +2,6 @@ import type { OmnidexIndexes } from "../data/indexes.ts";
 import type { NamedImages } from "../data/concept-images.ts";
 import type { DishItem, DishSeries } from "./model.ts";
 import type { IngredientItem } from "../data/entry.ts";
-import { type IngredientsData } from "../ingredients/model.ts";
 import type { IngredientTagSource } from "../ingredients/tag-source.ts";
 
 type DishProjection = {
@@ -17,7 +16,6 @@ export type DishesData = DishProjection & {
   ingredientTagSource: IngredientTagSource;
   ingredientItemsById: ReadonlyMap<number, IngredientItem>;
 };
-export type DishesBrowserData = DishesData & { ingredients: IngredientsData };
 
 export function projectDishes({
   catalog,

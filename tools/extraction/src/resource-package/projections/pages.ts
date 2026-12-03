@@ -12,11 +12,7 @@ import type { PlantItem, PlantSummary } from "@loomix/schema/website-views/omnid
 import { flowerHybridizationSeries } from "@loomix/schema/website-views/omnidex/plants/flower-hybridization-series";
 import { neighborAvatar } from "@loomix/schema/website-views/neighbors/portrait";
 import { toNeighborsView } from "@loomix/schema/website-views/neighbors/view";
-import {
-  neighborEncounterIslets,
-  toStarseaDetail,
-  toStarseaList,
-} from "@loomix/schema/website-views/starsea/view";
+import { createStarseaView } from "@loomix/schema/website-views/starsea/view";
 import {
   neighborVignettes,
   toVignetteDetail,
@@ -86,7 +82,8 @@ export function projectPages(
   const data = createCatalogDetailData(index);
   const { view } = data;
   const { image } = index;
-  const catalogDetails = projectCatalogDetails(dataset, data);
+  const starseaView = createStarseaView(starsea, image, catalog, neighbors);
+  const catalogDetails = projectCatalogDetails(dataset, data, starseaView.itemExplorationHints);
   emit("lists/catalog", projectCatalogList(index));
 
   const { categoryIcons: furnitureCategories, typeIcons, sets, items: furniture } = view.furniture;
@@ -157,8 +154,7 @@ export function projectPages(
       portrait,
     })),
   });
-  const starseaList = toStarseaList(starsea, imageIndex);
-  emit("lists/starsea", starseaList);
+  emit("lists/starsea", starseaView.list);
   emit("lists/vignettes", toVignetteList(vignettes, imageIndex));
   emit(
     "home/birthdays",
@@ -182,11 +178,11 @@ export function projectPages(
   for (const neighbor of neighborView.neighbors)
     emit(detailPage("neighbors", neighbor.id), {
       neighbor,
-      islets: neighborEncounterIslets(starsea, neighbor.id, image),
+      islets: starseaView.neighborEncounterIslets(neighbor.id),
       vignettes: neighborVignettes(vignettes, neighbor.id, image),
     });
-  for (const { id } of starseaList.islets) {
-    const detail = toStarseaDetail(id, starsea, imageIndex, catalog, neighbors);
+  for (const { id } of starseaView.list.islets) {
+    const detail = starseaView.detail(id);
     if (!detail) throw new Error(`Missing islet detail ${id}`);
     emit(detailPage("islets", id), detail);
   }

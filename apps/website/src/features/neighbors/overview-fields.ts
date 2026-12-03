@@ -3,7 +3,7 @@ import {
   textField,
   type DetailField,
 } from "@/features/wiki-pages/detail-page/field-model";
-import type { neighborEncounterIslets } from "@loomix/schema/website-views/starsea/view";
+import type { NeighborDetailDocument } from "@loomix/schema/website-views/documents";
 import type { neighborVignettes } from "@loomix/schema/website-views/vignettes/view";
 import type { NeighborDetail } from "@loomix/schema/website-views/neighbors/view";
 
@@ -22,7 +22,7 @@ export function neighborProfileFields({ profile, stars }: NeighborDetail): Detai
 }
 
 export function neighborPlaceFields(
-  { islets: candidates, unconfirmedRegions }: ReturnType<typeof neighborEncounterIslets>,
+  { islets: candidates, unconfirmedRegions }: NeighborDetailDocument["islets"],
   vignettes: ReturnType<typeof neighborVignettes>,
 ): DetailField[] {
   const isletLabel = "邂逅星屿";

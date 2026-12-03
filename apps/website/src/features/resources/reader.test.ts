@@ -6,6 +6,7 @@ import { loadNeighborDetail } from "@/features/neighbors/data";
 import { neighborFixture } from "@/features/neighbors/fixture";
 import { loadCatalogEntry } from "@/features/omnidex/entry-detail/entry-request";
 import { loadStarseaList } from "@/features/starsea/data";
+import { recipeFixture } from "@/features/omnidex/ingredients/fixture";
 import { readDetail, readPage } from "./reader";
 
 test("列表、地点与搜索各自读取一个页面文件", async () => {
@@ -58,6 +59,38 @@ test("同一页面的并发读取合并，失败后可重试", async () => {
     sets: [],
   });
   expect(request).toHaveBeenCalledTimes(2);
+});
+
+test("全站搜索复用成功结果，失败可重试", async () => {
+  const request = vi
+    .fn(fixtureRequest(catalogFixture()))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }));
+  await expect(loadSearchRows(request)).rejects.toThrow("503");
+  const rows = await loadSearchRows(request);
+  expect(await loadSearchRows(request)).toBe(rows);
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
+test("图鉴详情拒绝缺少必需字段和内外身份不符的文档", async () => {
+  const fixture = catalogFixture({ dishes: { items: [recipeFixture(100, [])], series: [] } });
+  const document = await readDetail("catalog", "100", fixtureRequest(fixture));
+  const { model } = document;
+  if (model.category !== "dishes" || model.detail.kind !== "item")
+    throw new Error("测试资料应为菜肴详情");
+  const { slots: _slots, ...rest } = model.detail.record;
+  const altered = (record: object) => ({
+    ...document,
+    model: { ...model, detail: { ...model.detail, record } },
+  });
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(altered(rest)))
+    .mockResolvedValueOnce(Response.json(altered({ ...model.detail.record, id: 101 })));
+  await expect(readDetail("catalog", "100", request)).rejects.toThrow("slots");
+  await expect(readDetail("catalog", "100", request)).rejects.toThrow("identity mismatch");
+  await expect(readDetail("catalog", "101", async () => Response.json(document))).rejects.toThrow(
+    "Page identity mismatch",
+  );
 });
 
 test("详情 404、列表 404 与损坏文档分别进入正确状态", async () => {

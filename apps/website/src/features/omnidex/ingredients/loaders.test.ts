@@ -57,6 +57,12 @@ describe("ingredient data loading", () => {
     const request = setupResources();
     const dishes = await loadDishes();
     expect(dishes.ingredients.itemsById.size).toBe(3);
+    expect([...dishes.ingredients.dishCountsByItemId]).toEqual([
+      [1, 1],
+      [2, 1],
+      [3, 1],
+    ]);
+    expect(dishes.ingredients).not.toHaveProperty("dishesByItemId");
     expect(request).toHaveBeenCalledTimes(1);
   });
 

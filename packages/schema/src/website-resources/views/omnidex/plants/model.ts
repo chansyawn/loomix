@@ -91,6 +91,6 @@ export function sourceTreesForItem(data: PlantsData, itemId: number) {
     );
     let note: string | undefined;
     if (sources.has("fruit")) note = sources.has("felling") ? "果实产物、砍树掉落" : "果实产物";
-    return [{ ...item, note }];
+    return [{ ...item, ...(note === undefined ? {} : { note }) }];
   });
 }

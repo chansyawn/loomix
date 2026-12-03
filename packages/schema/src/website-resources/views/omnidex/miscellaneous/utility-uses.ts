@@ -49,12 +49,13 @@ export function utilityPaymentUses(
 
   const rows = Array.from(byItem, ([itemId, group]) => {
     const item = listedById.get(itemId)!;
+    const destination = paymentItemLocation(item, listedById);
     return {
       id: itemId,
       name: item.name,
       image: image(item.image),
       category: categoryNames[catalogCategory(item)],
-      destination: paymentItemLocation(item, listedById),
+      ...(destination ? { destination } : {}),
       ...summarizePaymentOffers(group, shopNames),
     };
   });

@@ -6,13 +6,6 @@ import type {
 } from "@loomix/schema/website-resources";
 import { parsePage } from "@loomix/schema/website-views/documents";
 
-const routeDetails: Readonly<Record<string, DetailName>> = {
-  "/catalog/$id": "catalog",
-  "/neighbors/$id": "neighbors",
-  "/starsea/islets/$id": "islets",
-  "/vignettes/$id": "vignettes",
-};
-
 export function createPageReferenceValidator(manifest: WebsiteResourceManifest) {
   const paths = new Set(manifest.files.map((file) => file.path));
   const images = new Set(manifest.images.map(({ file }) => file));
@@ -34,18 +27,6 @@ export function createPageReferenceValidator(manifest: WebsiteResourceManifest) 
         value.forEach(visit);
         return;
       }
-      if ("to" in value && typeof value.to === "string" && "params" in value) {
-        const target = routeDetails[value.to];
-        const { params } = value;
-        if (target) {
-          const id =
-            params && typeof params === "object" && "id" in params && typeof params.id === "string"
-              ? parseDetailId(params.id)
-              : null;
-          if (id === null) throw new Error(`Invalid destination in ${page}`);
-          assertTarget(page, target, id);
-        }
-      }
       if ("cookingProductId" in value && typeof value.cookingProductId === "number")
         assertTarget(page, "catalog", value.cookingProductId);
       if ("browsable" in value && value.browsable === true) {
@@ -54,28 +35,43 @@ export function createPageReferenceValidator(manifest: WebsiteResourceManifest) 
       }
       Object.values(value).forEach(visit);
     }
-    visit(data);
-
+    function read<Key extends PageKey>(key: Key) {
+      const document = parsePage(key, data);
+      visit(document);
+      return document;
+    }
     const check = (name: DetailName, rows: readonly { id: number }[]) =>
       rows.forEach(({ id }) => assertTarget(page, name, id));
+    const checkDestination = (
+      name: "catalog" | "vignettes",
+      { params }: { params: { id: string } },
+    ) => assertTarget(page, name, Number(params.id));
     if (page.startsWith("details/")) {
       const [, name, rawId] = page.split("/");
       const id = parseDetailId(rawId!)!;
       switch (name) {
         case "catalog": {
-          const { model, overview, owner, relations } = parsePage(detailPage(name, id), data);
+          const { model, overview, owner, relations, uses } = read(detailPage(name, id));
           for (const group of model.navigation) check("catalog", group.entries);
           check("catalog", overview.memberships);
           if (owner) check("neighbors", [owner]);
+          if (uses)
+            for (const { destination } of [...uses.crafting, ...uses.cooking])
+              checkDestination("catalog", destination);
+          if (model.category === "miscellaneous")
+            for (const { destination } of model.payments?.rows ?? [])
+              if (destination) checkDestination("catalog", destination);
           if (relations) {
             check("islets", relations.islets);
             for (const gift of relations.gifts) check("neighbors", gift.neighbors);
             check("vignettes", relations.vignettes.related);
+            for (const { destination } of relations.vignettes.placements)
+              checkDestination("vignettes", destination);
           }
           break;
         }
         case "neighbors": {
-          const { neighbor, islets, vignettes } = parsePage(detailPage(name, id), data);
+          const { neighbor, islets, vignettes } = read(detailPage(name, id));
           check("islets", islets.islets);
           check("vignettes", vignettes);
           for (const preference of neighbor.preferences)
@@ -84,12 +80,12 @@ export function createPageReferenceValidator(manifest: WebsiteResourceManifest) 
           break;
         }
         case "islets": {
-          const islet = parsePage(detailPage(name, id), data);
+          const islet = read(detailPage(name, id));
           for (const region of islet.regions) check("neighbors", region.neighbors);
           break;
         }
         case "vignettes": {
-          const vignette = parsePage(detailPage(name, id), data);
+          const vignette = read(detailPage(name, id));
           if (vignette.neighbor) check("neighbors", [vignette.neighbor]);
           if (vignette.creature?.browsable) check("catalog", [vignette.creature]);
           break;
@@ -99,51 +95,51 @@ export function createPageReferenceValidator(manifest: WebsiteResourceManifest) 
     }
     switch (page) {
       case "lists/catalog":
-        check("catalog", parsePage(page, data).rows);
+        check("catalog", read(page).rows);
         break;
       case "lists/furniture": {
-        const { items, sets } = parsePage(page, data);
+        const { items, sets } = read(page);
         check("catalog", [...items, ...sets]);
         break;
       }
       case "lists/dress-up": {
-        const { items, outfits, appearances, neighborOutfit, toolSkins } = parsePage(page, data);
+        const { items, outfits, appearances, neighborOutfit, toolSkins } = read(page);
         check("catalog", [...items, ...outfits, ...appearances, ...neighborOutfit, ...toolSkins]);
         break;
       }
       case "lists/creatures":
       case "lists/dishes": {
-        const { items, series } = parsePage(page, data);
+        const { items, series } = read(page);
         check("catalog", [...items, ...series]);
         break;
       }
       case "lists/plants": {
-        const { items, series, seeds, stocks } = parsePage(page, data);
+        const { items, series, seeds, stocks } = read(page);
         check("catalog", [...items, ...series, ...seeds, ...stocks]);
         break;
       }
       case "lists/miscellaneous": {
-        const { items, utilities } = parsePage(page, data);
+        const { items, utilities } = read(page);
         check("catalog", [...items, ...utilities]);
         break;
       }
       case "lists/neighbors":
-        check("neighbors", parsePage(page, data).neighbors);
+        check("neighbors", read(page).neighbors);
         break;
       case "lists/starsea": {
-        const list = parsePage(page, data);
+        const list = read(page);
         for (const { id } of list.regions) regions.add(id);
         check("islets", list.islets);
         break;
       }
       case "lists/vignettes":
-        check("vignettes", parsePage(page, data));
+        check("vignettes", read(page));
         break;
       case "home/birthdays":
-        check("neighbors", parsePage(page, data));
+        check("neighbors", read(page));
         break;
       case "tools/flowers":
-        for (const series of parsePage(page, data)) {
+        for (const series of read(page)) {
           flowerSeries.add(series.id);
           check("catalog", [series, ...series.members]);
           const members = new Set(series.members.map(({ id }) => id));
@@ -155,12 +151,12 @@ export function createPageReferenceValidator(manifest: WebsiteResourceManifest) 
       case "tools/hair-dyeing":
         check(
           "catalog",
-          parsePage(page, data).flowers.filter((flower) => flower.browsable !== false),
+          read(page).flowers.filter((flower) => flower.browsable !== false),
         );
         break;
       case "search-index": {
         const targets = new Set<string>();
-        for (const { kind, id } of parsePage(page, data)) {
+        for (const { kind, id } of read(page)) {
           const target = `${kind}/${id}`;
           if (targets.has(target)) throw new Error(`Duplicate search target ${target}`);
           targets.add(target);

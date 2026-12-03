@@ -5,12 +5,7 @@ import { expect, test } from "vite-plus/test";
 import { addFixtureRecords, catalogFixture } from "../omnidex/data/fixture";
 import { neighborFixture } from "../neighbors/fixture";
 import { filterIslets } from "./query";
-import {
-  itemExplorationHints,
-  neighborEncounterIslets,
-  toStarseaDetail,
-  toStarseaList,
-} from "@loomix/schema/website-views/starsea/view";
+import { createStarseaView } from "@loomix/schema/website-views/starsea/view";
 
 const illustration = { assetId: "islet", variant: "illustration" } as const;
 const icon = { assetId: "radar", variant: "icon" } as const;
@@ -63,14 +58,23 @@ function starseaFixture(): Starsea {
   };
 }
 
+function view(
+  starsea = starseaFixture(),
+  images = imageIndex,
+  catalog: Parameters<typeof createStarseaView>[2] = { items: [] },
+  neighbors: Parameters<typeof createStarseaView>[3] = { neighbors: [] },
+) {
+  return createStarseaView(starsea, createImageResolver(images), catalog, neighbors);
+}
+
 test("探索提示反查保留各区域探索方式、生物和特产角色，并排除无区域归属的星屿", () => {
   const starsea = starseaFixture();
   for (const islet of starsea.islets) {
     if ([125, 79, 999].includes(islet.id)) islet.displayedSpecialtyIds = [12];
   }
   starsea.regions[1]!.encounters[0]!.candidateIsletIds!.push(125);
-  const image = createImageResolver(imageIndex);
-  expect(itemExplorationHints(starsea, 12, image)).toMatchObject([
+  const { itemExplorationHints } = view(starsea);
+  expect(itemExplorationHints(12)).toMatchObject([
     {
       id: 125,
       creature: true,
@@ -90,31 +94,30 @@ test("探索提示反查保留各区域探索方式、生物和特产角色，�
       ],
     },
   ]);
-  expect(itemExplorationHints(starsea, 99, image)).toEqual([]);
+  expect(itemExplorationHints(99)).toEqual([]);
 });
 
 test("星屿图片依次使用插画、雷达图标和占位", () => {
   const starsea = starseaFixture();
-  expect(toStarseaList(starsea, imageIndex).islets[0]).toMatchObject({
+  expect(view(starsea).list.islets[0]).toMatchObject({
     image: imageIndex.images[0].file,
     illustrated: true,
   });
   expect(
-    toStarseaList(starsea, { conceptIcons: emptyConceptIcons(), images: [imageIndex.images[1]] })
+    view(starsea, { conceptIcons: emptyConceptIcons(), images: [imageIndex.images[1]] }).list
       .islets[0],
   ).toMatchObject({
     image: imageIndex.images[1].file,
     illustrated: false,
   });
   expect(
-    toStarseaList(starsea, { conceptIcons: emptyConceptIcons(), images: [] }).islets[0].image,
+    view(starsea, { conceptIcons: emptyConceptIcons(), images: [] }).list.islets[0].image,
   ).toBeNull();
 });
 
 test("友邻回链合并明确的候选星屿，保留各自区域并区分未知与空候选", () => {
   const starsea = starseaFixture();
-  const related = (id: number) =>
-    neighborEncounterIslets(starsea, id, createImageResolver(imageIndex));
+  const { neighborEncounterIslets: related } = view(starsea);
   expect(related(1).islets).toMatchObject([
     { id: 125, regions: ["禾夏H83区"] },
     { id: 79, regions: ["禾夏H83区", "沐雪季·禾夏H84区"] },
@@ -122,13 +125,13 @@ test("友邻回链合并明确的候选星屿，保留各自区域并区分未�
   expect(related(3)).toEqual({ islets: [], unconfirmedRegions: ["禾夏H83区"] });
   expect(related(4)).toEqual({ islets: [], unconfirmedRegions: [] });
   starsea.regions[1]!.encounters.push({ neighborId: 4, candidateIsletIds: [79] });
-  expect(related(4).islets).toMatchObject([
+  expect(view(starsea).neighborEncounterIslets(4).islets).toMatchObject([
     { id: 79, regions: ["沐雪季·禾夏H84区"], anchor: "encounters-2" },
   ]);
 });
 
 test("星屿按区域与探索顺序排列，候选去重并保留可筛选的区域归属", () => {
-  const list = toStarseaList(starseaFixture(), imageIndex);
+  const { list } = view();
   expect(list.regions.map(({ id }) => id)).toEqual([1, 2]);
   expect(list.islets.map(({ id }) => id)).toEqual([125, 24, 79, 76]);
   expect(filterIslets(list.islets, { q: "", region: 1 }).map(({ id }) => id)).toEqual([
@@ -138,7 +141,7 @@ test("星屿按区域与探索顺序排列，候选去重并保留可筛选的�
 });
 
 test("星海按星屿名匹配，并与区域筛选取交集", () => {
-  const { islets } = toStarseaList(starseaFixture(), imageIndex);
+  const { islets } = view().list;
   for (const q of ["星屿 7", "xing yu 7", "xy7"]) {
     expect(filterIslets(islets, { q, region: null }).map(({ id }) => id)).toEqual([79, 76]);
     expect(filterIslets(islets, { q, region: 2 }).map(({ id }) => id)).toEqual([79]);
@@ -163,7 +166,7 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     { id: 14, name: "友邻装扮", kind: "neighborOutfit" },
   );
   starsea.islets.find(({ id }) => id === 125)!.displayedCreatureIds!.push(13, 14);
-  const detail = toStarseaDetail(125, starsea, relatedImages, catalog, database);
+  const detail = view(starsea, relatedImages, catalog, database).detail(125);
   expect(detail?.creatures).toEqual([
     { id: 11, name: "同名鱼", image: `assets/${"5".repeat(64)}.webp`, browsable: true },
     { id: 13, name: "创想卡", image: null, browsable: false },
@@ -181,7 +184,8 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     ...relatedImages,
     images: relatedImages.images.filter((image) => image.assetId !== "role"),
   };
-  const candidate = toStarseaDetail(79, starsea, missingRole, catalog, database);
+  const withoutRole = view(starsea, missingRole, catalog, database);
+  const candidate = withoutRole.detail(79);
   expect(candidate?.regions).toMatchObject([
     {
       id: 1,
@@ -194,16 +198,16 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     { id: 2, encounterAnchor: "encounters-2", neighbors: [{ id: 1, avatar: null }] },
   ]);
   expect(candidate?.specialties).toBeNull();
-  expect(toStarseaDetail(24, starsea, imageIndex, catalog, database)?.regions).toMatchObject([
+  expect(withoutRole.detail(24)?.regions).toMatchObject([
     { id: 1, neighbors: [] },
     { id: 2, neighbors: [] },
   ]);
-  expect(toStarseaDetail(999, starsea, imageIndex, catalog, database)).toBeNull();
+  expect(withoutRole.detail(999)).toBeNull();
 });
 
 test("关联缺失时报告数据错误", () => {
   const starsea = starseaFixture();
   const { database, catalog } = neighborFixture();
   starsea.islets = [];
-  expect(() => toStarseaDetail(125, starsea, imageIndex, catalog, database)).toThrow("islet: 125");
+  expect(() => view(starsea, imageIndex, catalog, database)).toThrow("islet: 125");
 });

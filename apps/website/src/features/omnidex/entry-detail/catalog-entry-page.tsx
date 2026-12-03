@@ -1,7 +1,6 @@
 import type { CatalogDetailDocument } from "@loomix/schema/website-views/documents";
 import type { EntryOverview } from "@loomix/schema/website-views/omnidex/entry-detail/entry-overview";
 import { CatalogTitleMetadata, overviewFieldGroups } from "./overview-fields";
-import type { CatalogEntryDetail } from "@loomix/schema/website-views/omnidex/entry-detail/catalog-entry-detail";
 import { catalogDetailImageAspect } from "@loomix/schema/website-views/omnidex/category";
 import { DetailPage } from "@/features/wiki-pages/detail-page/detail-page";
 import { textField } from "@/features/wiki-pages/detail-page/field-model";
@@ -116,7 +115,7 @@ export function CatalogEntryPage({
 }
 
 function catalogDetailPresentation(
-  model: CatalogEntryDetail,
+  model: CatalogDetailDocument["model"],
   tags: EntryOverview["detailTags"],
   hairDyeing: HairDyeingRegion[] | undefined,
 ): CatalogDetailPresentation {

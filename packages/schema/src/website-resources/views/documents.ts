@@ -11,37 +11,27 @@ import type { CatalogEntrySummary, IngredientItem } from "./omnidex/data/entry.t
 import type { FurnitureData } from "./omnidex/furniture/data.ts";
 import type { DressUpData } from "./omnidex/dress-up/data.ts";
 import type { CreaturesData } from "./omnidex/creatures/data.ts";
-import type { DishesBrowserData } from "./omnidex/dishes/data.ts";
+import type { DishesData } from "./omnidex/dishes/data.ts";
 import type { projectMiscellaneous } from "./omnidex/miscellaneous/data.ts";
 import type { PlantsData, FlowerHybridizationSeries } from "./omnidex/plants/model.ts";
 import type { IngredientTagSource } from "./omnidex/ingredients/tag-source.ts";
-import type { IngredientsData } from "./omnidex/ingredients/model.ts";
+import type { IngredientsData, IngredientsListData } from "./omnidex/ingredients/model.ts";
 import type { CatalogTagDocument } from "./omnidex/tags.ts";
-import type { CatalogEntryDetail } from "./omnidex/entry-detail/catalog-entry-detail.ts";
-import type { EntryOverview } from "./omnidex/entry-detail/entry-overview.ts";
-import type {
-  catalogGameplayUses,
-  vignetteGameplayUses,
-} from "./omnidex/entry-detail/gameplay-uses-model.ts";
-import type { ShopPurchaseQuotes } from "./omnidex/data/purchase-quotes.ts";
-import type { HairDyeingRegion } from "./omnidex/dress-up/hair-dyeing.ts";
-import type { utilityDyeingUses } from "./omnidex/miscellaneous/utility-uses.ts";
-import type { itemGiftPreferences, NeighborDetail } from "./neighbors/view.ts";
+import {
+  CatalogDetailDocumentSchema,
+  type CatalogDetailDocument,
+} from "./omnidex/entry-detail/document.ts";
+import type { NeighborDetail } from "./neighbors/view.ts";
 import type { neighborAvatar } from "./neighbors/portrait.ts";
-import type {
-  StarseaList,
-  StarseaDetail,
-  itemExplorationHints,
-  neighborEncounterIslets,
-} from "./starsea/view.ts";
-import type {
-  VignetteDetail,
-  VignetteSummary,
-  creatureVignettes,
-  neighborVignettes,
-} from "./vignettes/view.ts";
+import type { StarseaList, StarseaDetail, StarseaView } from "./starsea/view.ts";
+import type { VignetteDetail, VignetteSummary, neighborVignettes } from "./vignettes/view.ts";
 import type { DyeingToolDocument } from "./tools/hair-dyeing/model.ts";
-import type { flowerDyeingUses } from "./tools/hair-dyeing/query.ts";
+
+export type {
+  CatalogDetailDocument,
+  CatalogHeader,
+  CatalogRelations,
+} from "./omnidex/entry-detail/document.ts";
 
 type NamedEntries = [string, ConceptImage | null][];
 type Entries<Index> = Index extends ReadonlyMap<infer Key, infer Value> ? [Key, Value][] : never;
@@ -82,10 +72,11 @@ type PlantList = Omit<IconDocuments<PlantListView, "categoryIcons">, "itemRefs">
   itemRefs: Entries<PlantsData["itemRefs"]>;
 };
 export type DishBrowserView = Omit<
-  DishesBrowserData,
+  DishesData,
   "ingredientTagSource" | "ingredientItemsById" | "items"
 > & {
-  items: Omit<DishesBrowserData["items"][number], "slots" | "recipeItems">[];
+  items: Omit<DishesData["items"][number], "slots" | "recipeItems">[];
+  ingredients: IngredientsListData;
 };
 type IngredientSourceDocument = Pick<IngredientTagSource, "tags" | "itemIds" | "groupRootIds"> & {
   visibleIds: number[];
@@ -96,7 +87,7 @@ type IngredientsDocument = {
   tagSource: IngredientSourceDocument;
   items: IngredientItem[];
   ingredientCandidatesByDishId: Entries<IngredientsData["ingredientCandidatesByDishId"]>;
-  dishesByItemId: Entries<IngredientsData["dishesByItemId"]>;
+  dishCountsByItemId: Entries<IngredientsListData["dishCountsByItemId"]>;
 };
 type DishList = Omit<
   IconDocuments<DishBrowserView, "difficultyIcons" | "cookwareIcons" | "effectIcons">,
@@ -104,42 +95,15 @@ type DishList = Omit<
 > & { ingredients: IngredientsDocument };
 export type CatalogListRow = Omit<CatalogEntryRow, "record">;
 export type CatalogListDocument = { rows: CatalogListRow[]; tags: CatalogTagDocument };
-export type CatalogHeader = CatalogListRow & {
-  record: { acquisitionHints: string[] | null } & (
-    | Pick<Extract<CatalogEntryRow["record"], { kind: string }>, "kind">
-    | Pick<Extract<CatalogEntryRow["record"], { memberKind: string }>, "memberKind">
-  );
-};
 export type NeighborListRow = Pick<
   NeighborDetail,
   "id" | "name" | "stars" | "galaxies" | "portrait"
 >;
 export type NeighborList = { neighbors: NeighborListRow[]; galaxies: string[] };
 export type Birthday = ReturnType<typeof neighborAvatar> & { month: number; day: number };
-export type CatalogRelations = {
-  gifts: ReturnType<typeof itemGiftPreferences>;
-  islets: ReturnType<typeof itemExplorationHints>;
-  vignettes: {
-    placements: ReturnType<typeof vignetteGameplayUses>;
-    related: ReturnType<typeof creatureVignettes>;
-  };
-  flowerDyeing?: ReturnType<typeof flowerDyeingUses>;
-  utilityDyeing?: ReturnType<typeof utilityDyeingUses>;
-};
-export type CatalogDetailDocument = {
-  record: CatalogHeader;
-  model: CatalogEntryDetail;
-  overview: EntryOverview;
-  owner?: ReturnType<typeof neighborAvatar> | null;
-  quotes?: ShopPurchaseQuotes[];
-  uses?: ReturnType<typeof catalogGameplayUses>;
-  relations?: CatalogRelations;
-  hairDyeing?: HairDyeingRegion[];
-  toolSkin?: true;
-};
 export type NeighborDetailDocument = {
   neighbor: NeighborDetail;
-  islets: ReturnType<typeof neighborEncounterIslets>;
+  islets: ReturnType<StarseaView["neighborEncounterIslets"]>;
   vignettes: ReturnType<typeof neighborVignettes>;
 };
 
@@ -177,7 +141,7 @@ const id = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const entry = z.looseObject({ id, name: z.string().min(1) });
 const rows = entry.array();
 const list = z.looseObject({ items: rows });
-const plantSummary = z.object({
+const plantSummary = z.looseObject({
   categories: z.string().array(),
   galaxies: z.string().array(),
   flowerColors: z.string().array(),
@@ -190,7 +154,7 @@ const dyeGroup = entry.extend({
   color: z.string(),
   swatches: z.array(z.object({ id, color: z.string() })),
 });
-const dyeResult = z.object({
+const dyeResult = z.looseObject({
   group: dyeGroup.nullable(),
   count: z.number(),
   qualities: z.number().array(),
@@ -200,7 +164,7 @@ const staticSchemas = {
   "lists/catalog": z.looseObject({
     rows,
     tags: z.object({
-      roots: z.array(z.object({ value: z.string(), label: z.string() })),
+      roots: z.array(z.looseObject({ value: z.string(), label: z.string() })),
       knownIds: id.array(),
       ancestry: z.array(z.tuple([id, z.string().array()])),
     }),
@@ -238,17 +202,7 @@ const staticSchemas = {
         tagIdsByItemId: z.array(z.tuple([id, id.array()])),
       }),
       ingredientCandidatesByDishId: z.array(z.tuple([id, id.array()])),
-      dishesByItemId: z.array(
-        z.tuple([
-          id,
-          z.array(
-            z.object({
-              dish: entry,
-              conditions: z.array(z.object({ position: z.number(), label: z.string() })),
-            }),
-          ),
-        ]),
-      ),
+      dishCountsByItemId: z.array(z.tuple([id, z.number().int().positive()])),
     }),
   }),
   "lists/miscellaneous": list.extend({ utilities: rows }),
@@ -297,40 +251,17 @@ const staticSchemas = {
 } satisfies Record<StaticPage, ZodType>;
 
 const detailSchemas = {
-  catalog: z.looseObject({
-    record: entry.extend({ record: z.object({ acquisitionHints: z.string().array().nullable() }) }),
-    model: z.object({
-      category: z.enum(["furniture", "dressUp", "creatures", "plants", "dishes", "miscellaneous"]),
-      detail: z.object({ record: entry }),
-      navigation: z.array(z.object({ key: z.string(), label: z.string(), entries: rows })),
-    }),
-    overview: z.object({
-      tagGroups: z.array(z.object({})),
-      detailTags: z.object({}),
-      filterTags: z.array(z.object({})),
-      memberships: rows,
-      ingredientTags: rows,
-      hasUnconfirmedMembership: z.boolean(),
-    }),
-    owner: entry.nullable().optional(),
-    relations: z
-      .object({
-        islets: rows,
-        gifts: z.array(z.object({ neighbors: rows })),
-        vignettes: z.object({ related: rows, placements: z.array(z.object({})) }),
-      })
-      .optional(),
-  }),
+  catalog: CatalogDetailDocumentSchema,
   neighbors: z.looseObject({
     neighbor: entry.extend({
-      stories: z.array(z.object({})),
+      stories: z.array(z.looseObject({})),
       preferences: z.array(
-        z.object({
+        z.looseObject({
           items: entry.extend({ recordId: id.nullable() }).array(),
           tags: rows,
         }),
       ),
-      friendshipLevels: z.array(z.object({})),
+      friendshipLevels: z.array(z.looseObject({})),
     }),
     islets: z.object({ islets: rows, unconfirmedRegions: z.string().array() }),
     vignettes: rows,
@@ -342,27 +273,40 @@ const detailSchemas = {
     illustrated: z.boolean(),
   }),
   vignettes: entry.extend({
-    requirements: z.array(z.object({})),
+    requirements: z.array(z.looseObject({})),
     taskPlacementHints: z.string().array(),
     neighbor: entry.nullable(),
     creature: entry.nullable(),
   }),
 } satisfies Record<DetailName, ZodType>;
 
-export function parsePage<Key extends PageKey>(key: Key, value: unknown): PageData<Key> {
-  if (key.startsWith("details/")) {
-    const [, name, rawId] = key.split("/");
-    const actualId =
-      name === "catalog"
-        ? detailSchemas.catalog.parse(value).record.id
-        : name === "neighbors"
-          ? detailSchemas.neighbors.parse(value).neighbor.id
-          : detailSchemas[name as "islets" | "vignettes"].parse(value).id;
-    if (actualId !== parseDetailId(rawId!)) throw new Error(`Page identity mismatch: ${key}`);
-  } else {
-    staticSchemas[key as StaticPage].parse(value);
+function parseDetail(name: string, value: unknown) {
+  switch (name) {
+    case "catalog": {
+      const document = detailSchemas.catalog.parse(value);
+      return { document, id: document.record.id };
+    }
+    case "neighbors": {
+      const document = detailSchemas.neighbors.parse(value);
+      return { document, id: document.neighbor.id };
+    }
+    case "islets":
+    case "vignettes": {
+      const document = detailSchemas[name].parse(value);
+      return { document, id: document.id };
+    }
+    default:
+      throw new Error(`Unknown detail page: ${name}`);
   }
-  return value as PageData<Key>;
+}
+
+export function parsePage<Key extends PageKey>(key: Key, value: unknown): PageData<Key> {
+  if (!key.startsWith("details/"))
+    return staticSchemas[key as StaticPage].parse(value) as PageData<Key>;
+  const [, name, rawId] = key.split("/");
+  const { document, id: actualId } = parseDetail(name!, value);
+  if (actualId !== parseDetailId(rawId!)) throw new Error(`Page identity mismatch: ${key}`);
+  return document as PageData<Key>;
 }
 
 export function packIngredients({
@@ -382,7 +326,7 @@ export function packIngredients({
     },
     items: [...itemsById.values()],
     ingredientCandidatesByDishId: [...ingredientCandidatesByDishId],
-    dishesByItemId: [...dishesByItemId],
+    dishCountsByItemId: Array.from(dishesByItemId, ([id, dishes]) => [id, dishes.length]),
   };
 }
 
@@ -390,8 +334,8 @@ export function openIngredients({
   tagSource,
   items,
   ingredientCandidatesByDishId,
-  dishesByItemId,
-}: IngredientsDocument): IngredientsData {
+  dishCountsByItemId,
+}: IngredientsDocument): IngredientsListData {
   return {
     tagSource: {
       ...tagSource,
@@ -402,6 +346,6 @@ export function openIngredients({
     },
     itemsById: new Map(items.map((item) => [item.id, item])),
     ingredientCandidatesByDishId: new Map(ingredientCandidatesByDishId),
-    dishesByItemId: new Map(dishesByItemId),
+    dishCountsByItemId: new Map(dishCountsByItemId),
   };
 }

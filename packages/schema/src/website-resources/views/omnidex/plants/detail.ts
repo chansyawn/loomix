@@ -3,7 +3,7 @@ import { ingredientUsage } from "../ingredients/model.ts";
 import type { IngredientsData } from "../ingredients/model.ts";
 import { flowerHybridizationSeries } from "./flower-hybridization-series.ts";
 import { plantMatureForms } from "./growth.ts";
-import { sourceTreesForItem } from "./model.ts";
+import { sourceTreesForItem, type PlantStock } from "./model.ts";
 type View = "items" | "series" | "seeds" | "harvestablePlants";
 
 export function plantsDetail(
@@ -26,7 +26,10 @@ export function plantsDetail(
     const seeds = data.seeds.filter((seed) => seed.plantIds.includes(id));
     const stageSeeds = data.stageSeedsById.get(id) ?? [];
     const stageSeedIds = new Set(stageSeeds.map((seed) => seed.id));
-    const stocks = data.stocks.filter((stock) => "harvest" in stock && stock.harvest.id === id);
+    const stocks = data.stocks.filter(
+      (stock): stock is Extract<PlantStock, { harvest: unknown }> =>
+        "harvest" in stock && stock.harvest.id === id,
+    );
     return {
       kind: "item" as const,
       record,

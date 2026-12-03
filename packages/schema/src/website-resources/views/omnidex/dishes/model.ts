@@ -18,7 +18,7 @@ export type DishItem = CatalogEntrySummary & {
   cookwareIcon: ConceptImage | null;
   effects: (DishEffect & { icon?: ConceptImage | null })[] | null;
   tastes: CookingRecipe["tastes"];
-  unlockCondition: UnlockCondition | null | undefined;
+  unlockCondition?: UnlockCondition | null;
   chanceSource: CookingRecipe["chanceSource"];
   slots: RecipeSlot[];
 };

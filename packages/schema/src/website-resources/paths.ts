@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ContextSchema, IdSchema } from "../common/identity.ts";
 
-export const WEBSITE_FORMAT_VERSION = 1;
+export const WEBSITE_FORMAT_VERSION = 2;
 export const WEBSITE_RESOURCE_MANIFEST_FILE = "resource-manifest.json";
 export const websiteLocale = ContextSchema.shape.locale;
 export type WebsiteLocale = z.infer<typeof websiteLocale>;

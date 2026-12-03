@@ -15,12 +15,16 @@ import { isToolSkin } from "@loomix/schema/website-views/omnidex/dress-up/tool-s
 import { utilityDyeingUses } from "@loomix/schema/website-views/omnidex/miscellaneous/utility-uses";
 import { itemGiftPreferences } from "@loomix/schema/website-views/neighbors/view";
 import { neighborAvatar } from "@loomix/schema/website-views/neighbors/portrait";
-import { itemExplorationHints } from "@loomix/schema/website-views/starsea/view";
+import type { StarseaView } from "@loomix/schema/website-views/starsea/view";
 import { creatureVignettes } from "@loomix/schema/website-views/vignettes/view";
 import { buildFlowerDyeing } from "@loomix/schema/website-views/tools/hair-dyeing/model";
 import { flowerDyeingUses } from "@loomix/schema/website-views/tools/hair-dyeing/query";
 
-export function projectCatalogDetails(dataset: Dataset, data: CatalogDetailData) {
+export function projectCatalogDetails(
+  dataset: Dataset,
+  data: CatalogDetailData,
+  itemExplorationHints: StarseaView["itemExplorationHints"],
+) {
   const { index, view } = data;
   const { image, tagIndex } = index;
   const neighbors = new Map(dataset.neighbors.neighbors.map((neighbor) => [neighbor.id, neighbor]));
@@ -46,7 +50,7 @@ export function projectCatalogDetails(dataset: Dataset, data: CatalogDetailData)
         : undefined;
     const relations: CatalogRelations = {
       gifts: itemGiftPreferences(dataset.neighbors, record, tagIndex, image),
-      islets: itemExplorationHints(dataset.starsea, id, image),
+      islets: itemExplorationHints(id),
       vignettes: {
         placements: vignetteGameplayUses(data, record, dataset.vignettes),
         related: record.kind === "creature" ? creatureVignettes(dataset.vignettes, id, image) : [],

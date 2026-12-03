@@ -1,7 +1,7 @@
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { IngredientItem } from "@loomix/schema/website-views/omnidex/data/entry";
 import type { FilterGroup } from "../filter-panel";
-import type { IngredientsData } from "@loomix/schema/website-views/omnidex/ingredients/model";
+import type { IngredientsListData } from "@loomix/schema/website-views/omnidex/ingredients/model";
 import type { IngredientsQuery } from "./search";
 import {
   ingredientFilterGroups as buildIngredientFilterGroups,
@@ -17,13 +17,16 @@ import type {
 import type { IngredientTagGroupKey } from "@loomix/schema/website-views/omnidex/ingredients/tag-filter-policy";
 
 export function ingredientFilterGroups(
-  data: IngredientsData,
+  data: Pick<IngredientsListData, "tagSource">,
   counts: IngredientTagCounts,
 ): FilterGroup<IngredientTagGroupKey>[] {
   return buildIngredientFilterGroups(data.tagSource, counts);
 }
 
-export function ingredientSelection(data: IngredientsData, query: IngredientsQuery) {
+export function ingredientSelection(
+  data: Pick<IngredientsListData, "tagSource">,
+  query: IngredientsQuery,
+) {
   return normalizeIngredientSelection(data.tagSource, {
     ingredientCategories: query.ingredientCategories,
     ingredientColors: query.ingredientColors,
@@ -31,7 +34,7 @@ export function ingredientSelection(data: IngredientsData, query: IngredientsQue
   });
 }
 
-export function queryIngredients(data: IngredientsData, query: IngredientsQuery) {
+export function queryIngredients(data: IngredientsListData, query: IngredientsQuery) {
   const matchesName = createNameMatcher(query.q);
   const selection: IngredientTagSelection = ingredientSelection(data, query);
   const active = Boolean(query.q.trim() || ingredientSelectedIds(selection).length);
@@ -39,7 +42,7 @@ export function queryIngredients(data: IngredientsData, query: IngredientsQuery)
   const counts = ingredientTagCounts(data.tagSource, searched);
   const matchesTags = ingredientTagMatcher(data.tagSource, selection);
   const items = searched.filter((item) => matchesTags(item.id));
-  sortRecords(items, query.sort, (item) => data.dishesByItemId.get(item.id)?.length ?? 0);
+  sortRecords(items, query.sort, (item) => data.dishCountsByItemId.get(item.id) ?? 0);
   return { items, active, counts };
 }
 

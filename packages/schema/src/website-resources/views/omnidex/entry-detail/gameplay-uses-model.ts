@@ -28,7 +28,7 @@ export function gameplayUseSectionId(category: GameplayUseCategory) {
   return `${gameplayUsesSectionId}-${category}`;
 }
 
-function catalogUse(entry: Pick<CatalogEntryRow, "id" | "name" | "image">): GameplayUse {
+function catalogUse(entry: Pick<CatalogEntryRow, "id" | "name" | "image">) {
   return {
     key: entry.id,
     name: entry.name,
@@ -50,7 +50,7 @@ export function vignetteGameplayUses(
   data: CatalogDetailData,
   item: Extract<CatalogEntryRow["record"], { kind: string }>,
   { templates }: Vignettes,
-): GameplayUse[] {
+) {
   return findVignetteUses(templates, item, data.index.tagIndex).map(({ template }) => ({
     key: template.id,
     name: template.name.zh,

@@ -1,26 +1,29 @@
 import { describe, expect, it } from "vite-plus/test";
 import { flattenFilterOptions } from "@loomix/schema/website-views/omnidex/filter-types";
+import { openIngredients, packIngredients } from "@loomix/schema/website-views/documents";
 import { ingredientsFixture } from "./fixture";
 import { ingredientFilterGroups, queryIngredients } from "./query";
 import { ingredientsQuerySchema } from "./search";
 
+const listData = () => openIngredients(packIngredients(ingredientsFixture().data));
+
 describe("ingredient browsing and filtering", () => {
   it("starts with every concrete ingredient in category-first order", () => {
-    const { data } = ingredientsFixture();
+    const data = listData();
     const result = queryIngredients(data, ingredientsQuerySchema.parse({}));
     expect(result.active).toBe(false);
     expect(result.items.map((item) => item.id)).toEqual([5, 6, 1, 2, 3, 4]);
   });
 
   it("searches concrete ingredient names without matching category names", () => {
-    const { data } = ingredientsFixture();
+    const data = listData();
     const result = queryIngredients(data, ingredientsQuerySchema.parse({ q: " fan qie " }));
     expect(result.items.map((item) => item.id)).toEqual([1, 2, 3]);
     expect(queryIngredients(data, ingredientsQuerySchema.parse({ q: "水果类" })).items).toEqual([]);
   });
 
   it("combines groups while accepting alternatives inside each group", () => {
-    const { data } = ingredientsFixture();
+    const data = listData();
     expect(
       queryIngredients(
         data,
@@ -58,7 +61,7 @@ describe("ingredient browsing and filtering", () => {
   });
 
   it("builds three groups and disables options outside the current search", () => {
-    const { data } = ingredientsFixture();
+    const data = listData();
     const result = queryIngredients(
       data,
       ingredientsQuerySchema.parse({ q: "fq", ingredientQualities: ["31"] }),
@@ -79,7 +82,7 @@ describe("ingredient browsing and filtering", () => {
   });
 
   it("sorts by unique associated dish counts without reordering source data", () => {
-    const { data } = ingredientsFixture();
+    const data = listData();
     expect(
       queryIngredients(data, ingredientsQuerySchema.parse({ sort: "recipes-desc" })).items[0].id,
     ).toBe(1);
@@ -93,7 +96,7 @@ describe("ingredient browsing and filtering", () => {
 
   it("returns an empty result for unknown names", () => {
     const result = queryIngredients(
-      ingredientsFixture().data,
+      listData(),
       ingredientsQuerySchema.parse({ q: "不存在的食材" }),
     );
     expect(result.items).toEqual([]);

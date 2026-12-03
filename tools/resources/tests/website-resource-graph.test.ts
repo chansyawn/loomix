@@ -24,11 +24,24 @@ test("友邻与目录共享同一资源目录，并校验完整引用图", async
   const manifest = await writeDocuments(directory, dataset, imageIndex);
   const content = await validateWebsiteResources(directory);
   expect(content.imageFiles).toHaveLength(1);
-  const file = manifest.files.find(({ path }) => path === "zh-CN/details/neighbors/11.json")!;
+  const file = manifest.files.find(({ path }) => path === "zh-CN/details/catalog/1.json")!;
   const filename = path.join(directory, file.path);
   const detail = JSON.parse(await readFile(filename, "utf8"));
   const bytes = Buffer.from(
-    JSON.stringify({ ...detail, relation: { to: "/catalog/$id", params: { id: "999" } } }),
+    JSON.stringify({
+      ...detail,
+      uses: {
+        crafting: [],
+        cooking: [
+          {
+            key: 999,
+            name: "未收录菜肴",
+            image: null,
+            destination: { to: "/catalog/$id", params: { id: "999" }, search: {} },
+          },
+        ],
+      },
+    }),
   );
   await writeFile(filename, bytes);
   Object.assign(file, { bytes: bytes.length, sha256: sha256(bytes) });

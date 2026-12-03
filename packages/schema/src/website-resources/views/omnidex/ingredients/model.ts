@@ -22,6 +22,10 @@ export type IngredientsData = {
   dishesByItemId: ReadonlyMap<number, IngredientDishMatch[]>;
 };
 
+export type IngredientsListData = Omit<IngredientsData, "dishesByItemId"> & {
+  dishCountsByItemId: ReadonlyMap<number, number>;
+};
+
 type MatchIndex = Map<number, Map<number, IngredientDishMatch>>;
 
 function addMatch(
@@ -97,7 +101,10 @@ export function ingredientUsage(data: IngredientsData, itemId: number): Ingredie
   return tags.length || dishes.length ? { tags, dishes } : null;
 }
 
-export function ingredientLeafTags(data: IngredientsData, itemId: number): IngredientTag[] {
+export function ingredientLeafTags(
+  data: Pick<IngredientsData, "tagSource">,
+  itemId: number,
+): IngredientTag[] {
   return leafTagsOf(data.tagSource, itemId);
 }
 
