@@ -58,11 +58,12 @@ test("道具同时提供染发和支付关系，并以原 ID 进入杂物详情�
   const data = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   expect(data.view.miscellaneous.map(({ id }) => id)).toEqual([13]);
   expect(data.view.utilityItems.map(({ id }) => id)).toEqual([11]);
-  expect(data.view.purchaseQuotes.get(12)?.[0]?.prices[0]?.priceLabel).toBe("当日第 1 次 3 花签");
+  expect(data.view.purchaseQuotes.has(12)).toBe(false);
+  expect(data.view.purchaseQuotes.has(11)).toBe(false);
   expect(catalogEntryDetail(data, 11)).toMatchObject({
     category: "miscellaneous",
     detail: { record: { id: 11 } },
-    payments: { shops: catalog.shops, rows: [] },
+    payments: null,
   });
   expect(utilityDyeingUses(dataset.hairDyeing, 11)).toEqual([
     { groupId: 21, name: "青色系", field: "unlockCost", quantity: 4 },

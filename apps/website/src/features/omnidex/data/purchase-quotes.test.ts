@@ -11,7 +11,7 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
     gameplayTags,
     { kind: "furniture", id: 1, name: "简约饮水器" },
     {
-      kind: "reference",
+      kind: "material",
       id: 200002,
       name: "碎钱",
       image: { assetId: "coin.webp", variant: "icon" },
@@ -75,7 +75,7 @@ test.each([false, true])("同价只显示一次短注，有未注来源时省略
     gameplayTags,
     { kind: "furniture", id: 1, name: "粉白陶瓷杯" },
     { kind: "furniture", id: 2, name: "花叶拼布沙发椅" },
-    { kind: "reference", id: 200002, name: "碎钱" },
+    { kind: "material", id: 200002, name: "碎钱" },
   );
   catalog.shops.push({ id: "gelian", name: "格连" });
   const cup: PurchaseOffer = {
@@ -114,8 +114,8 @@ test("次数价仅合并连续的同价次数，保留零价和档位缺口", ()
     gameplayTags,
     { kind: "material", id: 1, name: "星锚" },
     { kind: "material", id: 2, name: "礼帽魔术券" },
-    { kind: "reference", id: 200003, name: "足迹" },
-    { kind: "reference", id: 200006, name: "街乐果冻" },
+    { kind: "material", id: 200003, name: "足迹" },
+    { kind: "material", id: 200006, name: "街乐果冻" },
   );
   catalog.shops.push(
     { id: "luomiTv", name: "络米电视购" },

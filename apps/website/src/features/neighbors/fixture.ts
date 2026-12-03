@@ -172,7 +172,7 @@ export function neighborFixture() {
       name: "桃穗侠舍小屋图纸",
       image: illustration("houseBlueprint"),
     },
-    { kind: "reference", id: 200002, name: "碎钱", image: { assetId: "item", variant: "icon" } },
+    { kind: "material", id: 200002, name: "碎钱", image: { assetId: "item", variant: "icon" } },
     {
       kind: "material",
       id: 1201,

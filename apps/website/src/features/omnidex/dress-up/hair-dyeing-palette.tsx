@@ -139,7 +139,9 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
             ))}
             {[group.unlockCost, group.dyeCost].map((cost, index) => (
               <TableCell key={index}>
-                {cost ? (
+                {cost === "unlisted" ? (
+                  "材料未完整收录"
+                ) : cost ? (
                   <GameplayRelationItem
                     name={cost.name}
                     media={cost.image}

@@ -23,20 +23,22 @@ export function NeighborStories({ stories }: { stories: NeighborDetail["stories"
               </span>
               <span className="flex flex-wrap items-center gap-x-2 text-xs font-normal text-muted-foreground tabular-nums">
                 <span>亲密度 {story.unlockLevel} 级</span>
-                <span className="inline-flex items-center gap-1">
-                  阅读奖励
-                  {story.readingReward.image ? (
-                    <img
-                      src={resourceUrl(story.readingReward.image)}
-                      alt={story.readingReward.name}
-                      title={story.readingReward.name}
-                      className="size-5 object-contain"
-                    />
-                  ) : (
-                    story.readingReward.name
-                  )}
-                  <span>×{story.readingReward.quantity}</span>
-                </span>
+                {story.readingReward && (
+                  <span className="inline-flex items-center gap-1">
+                    阅读奖励
+                    {story.readingReward.image ? (
+                      <img
+                        src={resourceUrl(story.readingReward.image)}
+                        alt={story.readingReward.name}
+                        title={story.readingReward.name}
+                        className="size-5 object-contain"
+                      />
+                    ) : (
+                      story.readingReward.name
+                    )}
+                    <span>×{story.readingReward.quantity}</span>
+                  </span>
+                )}
               </span>
             </span>
           </AccordionTrigger>

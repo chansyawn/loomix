@@ -14,6 +14,7 @@ import { indexInspoCards } from "./inspo-card";
 import { indexPurchaseQuotes } from "./purchase-quotes";
 import { catalogCategory } from "../category";
 import type { CatalogEntrySummary, IngredientItem } from "./entry";
+import { indexListedItems } from "./listed-items";
 
 export function createOmnidexIndexes(
   catalog: Catalog,
@@ -52,13 +53,13 @@ export function createOmnidexIndexes(
     },
     get ingredientItemsById() {
       return (ingredientItemsById ??= new Map(
-        catalog.items.map((item) => [
+        Array.from(indexListedItems(catalog.items).values(), (item) => [
           item.id,
           {
             id: item.id,
             name: item.name,
             description: item.description,
-            quality: item.kind === "reference" ? null : item.quality,
+            quality: item.quality,
             image: image(item.image),
             catalogCategory: catalogCategory(item),
             browsable: hasCatalogItemDetail(item) && item.kind !== "neighborOutfit",

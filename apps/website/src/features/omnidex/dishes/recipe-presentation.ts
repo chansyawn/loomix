@@ -16,11 +16,10 @@ export type DishTagsSlotView = {
   position: number;
   conditionTokens: RecipeConditionToken[];
   candidates: IngredientItem[];
-  references: IngredientItem[];
 };
 export type DishRecipeSlotView =
   | DishTagsSlotView
-  | { kind: "item"; position: number; item: IngredientItem };
+  | { kind: "item"; position: number; item: IngredientItem | null };
 
 function appendConditionTokens(
   expression: IngredientExpression,
@@ -77,17 +76,13 @@ export function buildDishRecipeSlots(
 ): DishRecipeSlotView[] {
   return slots.map((slot) => {
     if (slot.kind === "item") {
-      const item = items.get(slot.itemId);
-      if (!item) throw new Error(`Missing cooking ingredient ${slot.itemId}`);
-      return { kind: "item", position: slot.position, item };
+      return { kind: "item", position: slot.position, item: items.get(slot.itemId) ?? null };
     }
-    const matches = candidateItems(slot.itemIds, items);
     return {
       kind: "tags",
       position: slot.position,
       conditionTokens: conditionTokens(slot.expression, tags),
-      candidates: matches.filter((item) => item.browsable !== false),
-      references: matches.filter((item) => item.browsable === false),
+      candidates: candidateItems(slot.itemIds, items),
     };
   });
 }

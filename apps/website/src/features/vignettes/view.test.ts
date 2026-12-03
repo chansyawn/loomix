@@ -90,7 +90,10 @@ test("物品匹配要求标签相交且包含子标签，承载条件显示为�
     label: { zh: "任意食物", en: "Any food" },
     quantity: { displayed: 2, configured: 3 },
     area: null,
-    examples: [{ itemId: 2, quantity: 1 }],
+    examples: [
+      { itemId: 2, quantity: 1 },
+      { itemId: 6, quantity: 1 },
+    ],
   };
   dataset.vignettes.templates.push(template);
   dataset.catalog.items = [

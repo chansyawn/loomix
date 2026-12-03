@@ -160,7 +160,7 @@ test("derives every seed for a plant from stage references without duplicate pro
   expect(catalog.items.find((item) => item.kind === "seed")).not.toHaveProperty("productIds");
 });
 
-test("掉落保留来源树种与果实，系列按成员分组", () => {
+test("掉落保留正式果实和来源树种，省略仅供引用物品与空分组", () => {
   const drop = { itemId: 3, source: "felling" as const };
   const { catalog, gameplayTags } = catalogFixture({
     plants: plantsDataFixture({
@@ -189,13 +189,10 @@ test("掉落保留来源树种与果实，系列按成员分组", () => {
     createGameplayTagIndex(gameplayTags.tags),
   ).plants;
   const groups = data.series[0].summary.drops.groups;
-  expect(groups.map((group) => group.treeId)).toEqual([2, 1]);
-  expect(groups[0].entries[0]).toMatchObject({
-    item: { id: 3, name: "树胶", browsable: false },
-    inspoCard: null,
-  });
-  expect(groups[1].entries[1]).toMatchObject({ itemId: 4, source: "fruit" });
-  expect(data.sourceTreesByItemId.get(3)?.map((item) => item.id)).toEqual([1, 2]);
+  expect(groups.map((group) => group.treeId)).toEqual([1]);
+  expect(groups[0].entries).toMatchObject([{ itemId: 4, source: "fruit" }]);
+  expect(data.sourceTreesByItemId.has(3)).toBe(false);
+  expect(data.sourceTreesByItemId.get(4)?.map((item) => item.id)).toEqual([1]);
 });
 
 test("树木掉落的创想卡共用配方卡面并指向产物", () => {

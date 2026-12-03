@@ -2,7 +2,7 @@ import type { createImageResolver } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import { createFlowerDyeingIndex, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import { hexColor } from "@/features/omnidex/dress-up/hair-dyeing";
-import { hasCatalogItemDetail } from "@loomix/schema/catalog";
+import { hasCatalogItemDetail, isListedItem } from "@loomix/schema/catalog";
 
 export interface DyeGroup {
   id: number;
@@ -86,14 +86,8 @@ export function buildFlowerDyeing(data: HairDyeing, items: ReadonlyMap<number, D
   const flowersById = new Map<number, MatchedFlower>();
   for (const { itemId } of data.flowerInputs) {
     const tag = index.colorForFlower(itemId);
-    if (tag === null) continue;
-    const flower = items.get(itemId) ?? {
-      id: itemId,
-      name: `花材 #${itemId}`,
-      image: null,
-      quality: null,
-      browsable: false,
-    };
+    const flower = items.get(itemId);
+    if (tag === null || !flower) continue;
     flowersById.set(itemId, { ...flower, tag });
   }
   const flowersByColor = groupFlowers(flowersById.values());
@@ -117,6 +111,7 @@ export function buildDyeingTopic(
   const flowerIds = new Set(data.flowerInputs.map(({ itemId }) => itemId));
   const items = new Map(
     catalog.items
+      .filter(isListedItem)
       .filter((item) => flowerIds.has(item.id))
       .map((item) => [
         item.id,
@@ -124,7 +119,7 @@ export function buildDyeingTopic(
           id: item.id,
           name: item.name,
           image: resolveImage(item.image),
-          quality: "quality" in item ? item.quality : null,
+          quality: item.quality,
           browsable: hasCatalogItemDetail(item),
         },
       ]),

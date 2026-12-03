@@ -1,5 +1,12 @@
 import type { createImageResolver } from "@loomix/schema/assets";
-import type { Catalog, PurchaseOffer, PurchasePrice, Shop } from "@loomix/schema/catalog";
+import type {
+  Catalog,
+  ListedItem,
+  PurchaseOffer,
+  PurchasePrice,
+  Shop,
+} from "@loomix/schema/catalog";
+import { indexListedItems } from "./listed-items";
 
 interface PurchaseQuote {
   key: string;
@@ -56,15 +63,25 @@ function groupOffers<Key>(offers: PurchaseOffer[], keyOf: (offer: PurchaseOffer)
   return groups;
 }
 
+export function listedPurchaseOffers(
+  offers: readonly PurchaseOffer[],
+  items: ReadonlyMap<number, ListedItem>,
+) {
+  return offers.filter(
+    ({ deliveredItemId, currencyItemId }) =>
+      items.has(deliveredItemId) && items.has(currencyItemId),
+  );
+}
+
 export function indexPurchaseQuotes(
   catalog: Catalog,
   image: ReturnType<typeof createImageResolver>,
 ) {
-  const items = new Map(catalog.items.map((item) => [item.id, item]));
+  const items = indexListedItems(catalog.items);
   const shops = new Map(catalog.shops.map((shop) => [shop.id, shop]));
   const byItem = new Map<number, ShopPurchaseQuotes[]>();
   for (const [itemId, offers] of groupOffers(
-    catalog.purchaseOffers,
+    listedPurchaseOffers(catalog.purchaseOffers, items),
     (offer) => offer.deliveredItemId,
   )) {
     const groups: ShopPurchaseQuotes[] = [];

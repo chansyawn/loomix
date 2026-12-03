@@ -116,7 +116,7 @@ const target = (targetId: number): MatrixSelection => ({ ...allColors, targetId 
 const choose = (recipe: DyeRecipe) => ({ kind: "recipe", recipe }) as const;
 const pick = (state: MatrixSelection, action: MatrixPick) => pickMatrixItem(topic, state, action);
 
-test("花材链接使用花朵自己的图鉴 ID，仅供引用及缺失条目保留名称", () => {
+test("花材链接使用花朵自己的图鉴 ID，候选省略未收录条目", () => {
   const data = buildDyeingTopic(
     rules,
     {
@@ -128,10 +128,11 @@ test("花材链接使用花朵自己的图鉴 ID，仅供引用及缺失条目�
     },
     resolveImage,
   );
-  const [lily, reference] = data.flowersByColor.get("紫色")!;
+  const flowers = data.flowersByColor.get("紫色")!;
+  expect(flowers.map(({ id }) => id)).toEqual([1]);
+  const [lily] = flowers;
   expect(relatedItemLocation(lily)).toMatchObject({ to: "/catalog/$id", params: { id: "1" } });
-  expect(relatedItemLocation(reference)).toBeUndefined();
-  expect(relatedItemLocation(data.flowersByColor.get("黄色")![0])).toBeUndefined();
+  expect(data.flowersByColor.has("黄色")).toBe(false);
 });
 
 test("三角矩阵各列只保留一个配方格，区分缺花材与无规则", () => {
@@ -189,7 +190,10 @@ test("目标发色从可用配方去重，包含仅能通过双花染出的色�
 test("资源加入首种黑色匹配花材后，色轴自动显示黑色", () => {
   const updated = buildDyeingTopic(
     { ...rules, flowerInputs: [...rules.flowerInputs, { itemId: 5, colorTags: ["黑色"] }] },
-    { ...catalog, collections: [] },
+    {
+      items: [...catalog.items, { ...catalog.items[0], id: 5, name: "黑花", image: null }],
+      collections: [],
+    },
     resolveImage,
   );
   expect(updated.colors).toEqual(["黄色", "紫色", "绿色", "黑色"]);
@@ -198,7 +202,7 @@ test("资源加入首种黑色匹配花材后，色轴自动显示黑色", () =>
   const black = updated.colors.indexOf("黑色");
   expect(updated.matrix[black][0]).toMatchObject({ first: "黄色", second: "黑色" });
   expect(updated.families[0].flowersByColor.get("黑色")).toMatchObject([
-    { id: 5, name: "花材 #5", image: null, quality: null, browsable: false },
+    { id: 5, name: "黑花", image: null, browsable: true },
   ]);
 });
 

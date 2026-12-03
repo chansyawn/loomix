@@ -18,26 +18,30 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
     return {
       kind: "item" as const,
       record: item,
-      recipes: item.inspoCards.map((recipe) => ({
-        ...recipe,
-        sourceTrees: (data.sourceTreesByItemId?.get(recipe.id) ?? []).map((tree) => ({
-          id: tree.id,
-          name: tree.name,
-          image: tree.image,
-          sources: [
-            ...new Set(
-              tree.treeDrops
-                ?.filter((drop) => drop.itemId === recipe.id)
-                .map((drop) => drop.source),
-            ),
-          ],
-        })),
-        materials:
-          recipe.materials?.map((material) => ({
-            ...material,
-            item: data.ingredientItemsById?.get(material.itemId) ?? null,
-          })) ?? null,
-      })),
+      recipes: item.inspoCards.map((recipe) => {
+        const materials =
+          recipe.materials?.flatMap(({ itemId, quantity }) => {
+            const item = data.ingredientItemsById?.get(itemId);
+            return item ? [{ itemId, quantity, item }] : [];
+          }) ?? null;
+        return {
+          ...recipe,
+          sourceTrees: (data.sourceTreesByItemId?.get(recipe.id) ?? []).map((tree) => ({
+            id: tree.id,
+            name: tree.name,
+            image: tree.image,
+            sources: [
+              ...new Set(
+                tree.treeDrops
+                  ?.filter((drop) => drop.itemId === recipe.id)
+                  .map((drop) => drop.source),
+              ),
+            ],
+          })),
+          materials,
+          materialsIncomplete: materials !== null && materials.length !== recipe.materials?.length,
+        };
+      }),
     };
   }
   const set = data.sets.find((row) => row.id === id);

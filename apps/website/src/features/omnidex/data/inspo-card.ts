@@ -1,7 +1,7 @@
 import type { ImageIndex } from "@loomix/schema/assets";
 import { imageKey } from "@loomix/schema/assets";
 import type { Catalog, ItemAmount } from "@loomix/schema/catalog";
-import { isListedItem } from "@loomix/schema/catalog";
+import { indexListedItems } from "./listed-items";
 
 export type InspoCardFaceData = {
   background: { file: string; width: number; height: number } | null;
@@ -23,7 +23,7 @@ export type InspoCardReference = { face: InspoCardFaceData; productId: number };
 
 export function indexInspoCards(catalog: Catalog, imageIndex: ImageIndex) {
   const images = new Map(imageIndex.images.map((entry) => [imageKey(entry), entry]));
-  const items = new Map(catalog.items.filter(isListedItem).map((item) => [item.id, item]));
+  const items = indexListedItems(catalog.items);
   const boxes = new Map(catalog.inspoBoxes.map((box) => [box.id, box]));
   const byId = new Map<number, InspoCardReference>();
   const byProduct = new Map<number, InspoCardView[]>();

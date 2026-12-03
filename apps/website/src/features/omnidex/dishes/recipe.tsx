@@ -53,7 +53,7 @@ function ConditionSummary({ slot }: { slot: DishTagsSlotView }) {
 }
 
 function CandidateItems({ slot }: { slot: DishTagsSlotView }) {
-  const matches = [...slot.candidates, ...slot.references];
+  const matches = slot.candidates;
   if (!matches.length)
     return <p className="py-4 text-sm text-muted-foreground">暂无已收录的匹配食材</p>;
 
@@ -101,14 +101,18 @@ function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
               className={`${slotSummaryClass} min-h-12 border-x border-x-transparent px-4 py-2.5 text-sm not-last:border-b`}
             >
               {label}
-              <GameplayRelationItem
-                variant="inline"
-                name={slot.item.name}
-                media={slot.item.image}
-                destination={
-                  slot.item.browsable === false ? undefined : catalogEntryLocation(slot.item)
-                }
-              />
+              {slot.item ? (
+                <GameplayRelationItem
+                  variant="inline"
+                  name={slot.item.name}
+                  media={slot.item.image}
+                  destination={
+                    slot.item.browsable === false ? undefined : catalogEntryLocation(slot.item)
+                  }
+                />
+              ) : (
+                <span className="text-muted-foreground">材料未完整收录</span>
+              )}
             </div>
           );
         return (
@@ -118,7 +122,7 @@ function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
                 {label}
                 <ConditionSummary slot={slot} />
                 <span className="shrink-0 text-xs font-normal whitespace-nowrap text-muted-foreground tabular-nums">
-                  {slot.candidates.length + slot.references.length} 项候选
+                  {slot.candidates.length} 项候选
                 </span>
               </span>
             </AccordionTrigger>

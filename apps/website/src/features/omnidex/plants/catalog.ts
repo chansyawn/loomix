@@ -136,7 +136,7 @@ export function buildPlantsData(
       originGalaxy: origins.length ? origins : null,
       harvestCount: harvestCounts.length === 1 ? harvestCounts[0] : null,
       flowerColors: record.flowerColors,
-      treeDrops: record.drops,
+      treeDrops: record.drops?.filter(({ itemId }) => itemRefs.has(itemId)) ?? null,
     };
     return { ...item, summary: summarize([item]) };
   });

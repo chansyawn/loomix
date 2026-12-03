@@ -9,7 +9,7 @@ type ColorChannels = HairDyeing["colorBlocks"][number]["displayColor"];
 type ColorBlockKind = HairDyeing["colorBlocks"][number]["visualKind"];
 type ResolveImage = ReturnType<typeof createImageResolver>;
 export type DyeingItem = Pick<IngredientItem, "id" | "name" | "image" | "browsable">;
-type DyeingCost = (DyeingItem & { quantity: number }) | null;
+type DyeingCost = (DyeingItem & { quantity: number }) | "unlisted" | null;
 
 export type HairDyeingSwatch = {
   id: number;
@@ -65,13 +65,8 @@ export function hairstylePalette(
   }
   function cost(amount: HairDyeing["colorGroups"][number]["unlock"]["unlockCost"]): DyeingCost {
     if (!amount) return null;
-    const item = items.get(amount.itemId) ?? {
-      id: amount.itemId,
-      name: `物品 #${amount.itemId}`,
-      image: null,
-      browsable: false,
-    };
-    return { ...item, quantity: amount.quantity };
+    const item = items.get(amount.itemId);
+    return item ? { ...item, quantity: amount.quantity } : "unlisted";
   }
 
   return config.regions.flatMap((region): HairDyeingRegion[] => {

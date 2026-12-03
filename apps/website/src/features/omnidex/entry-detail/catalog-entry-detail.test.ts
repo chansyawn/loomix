@@ -81,9 +81,9 @@ function setup(
     { kind: "flowerPlant", id: 56000, name: "百合株", harvestItemId: 2 },
     { kind: "neighborOutfit", id: 51, name: "眠月睡袍", playerItemId: 50, neighborId: 1 },
     { kind: "reference", id: 99, name: "发型" },
-    { kind: "reference", id: 200002, name: "碎钱" },
-    { kind: "reference", id: 200003, name: "足迹" },
-    { kind: "reference", id: 200014, name: "友邻服饰币" },
+    { kind: "material", id: 200002, name: "碎钱" },
+    { kind: "material", id: 200003, name: "足迹" },
+    { kind: "material", id: 200014, name: "友邻服饰币" },
   );
   catalog.shops.push(
     { id: "luomiTv", name: "络米电视购" },

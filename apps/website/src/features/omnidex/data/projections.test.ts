@@ -54,8 +54,8 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
     { ...appearance, id: 20 },
     { ...appearance, id: 21 },
     ...[1, 2, 3].map((id) => ({ ...card, id, front: id === 2 ? null : front })),
-    { kind: "reference", id: 8, name: "足迹", description: null, image: null },
   );
+  addFixtureRecords(catalog, gameplayTags, { kind: "material", id: 8, name: "足迹" });
   catalog.shops.push({ id: "luomiTv", name: "络米电视购", paymentNote: "支付说明" });
   for (const id of [20, 1, 3])
     catalog.purchaseOffers.push({
@@ -93,7 +93,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
   expect(view.purchaseQuotes.get(20)?.[0]?.prices[0]?.priceLabel).toBe("1 足迹");
 });
 
-test("catalog entries control listing while reference entities remain available to relationships", () => {
+test("仅供引用物品保留在目录中，关联视图索引只包含正式物品", () => {
   const { catalog, gameplayTags } = emptyDataset(fixtureContext, fixtureSource);
   const base = { name: "材料", image: null, quality: null, description: null };
   addFixtureRecords(
@@ -113,7 +113,8 @@ test("catalog entries control listing while reference entities remain available 
     createGameplayTagIndex(gameplayTags.tags),
   );
   expect(view.miscellaneous.map((item) => item.id)).toEqual([1]);
-  expect(view.ingredientItemsById.get(2)).toMatchObject({ browsable: false });
+  expect(view.ingredientItemsById.has(2)).toBe(false);
+  expect(catalog.items.some(({ id }) => id === 2)).toBe(true);
 });
 
 test("external appearance records retain their identity without entering item lists", () => {
@@ -161,7 +162,7 @@ test("有图和缺图的友邻装扮均进入专属列表", () => {
       bodyTypes: ["small"],
     },
   );
-  addFixtureRecords(catalog, gameplayTags, { kind: "reference", id: 200014, name: "友邻服饰币" });
+  addFixtureRecords(catalog, gameplayTags, { kind: "material", id: 200014, name: "友邻服饰币" });
   catalog.shops.push({
     id: "neighborWardrobe",
     name: "友邻衣橱",

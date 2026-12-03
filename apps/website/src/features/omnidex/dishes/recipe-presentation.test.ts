@@ -32,15 +32,21 @@ function conditionText(tokens: RecipeConditionToken[]): string {
 }
 
 describe("dish recipe presentation", () => {
-  it("指定物品直接显示，保留槽号和仅供引用身份", () => {
-    const reference = ingredient(7, false);
+  it("保留指定食材的槽号和正式物品，隐藏未收录的食材", () => {
+    const listed = ingredient(7, false);
     expect(
       buildDishRecipeSlots(
-        [{ kind: "item", position: 3, itemId: 7 }],
+        [
+          { kind: "item", position: 3, itemId: 7 },
+          { kind: "item", position: 4, itemId: 8 },
+        ],
         tagLabels,
-        new Map([[7, reference]]),
+        new Map([[7, listed]]),
       ),
-    ).toEqual([{ kind: "item", position: 3, item: reference }]);
+    ).toEqual([
+      { kind: "item", position: 3, item: listed },
+      { kind: "item", position: 4, item: null },
+    ]);
   });
   it("creates readable tokens while preserving nested boolean grouping", () => {
     const [view] = buildDishRecipeSlots(
@@ -85,8 +91,7 @@ describe("dish recipe presentation", () => {
     );
 
     if (view?.kind !== "tags") throw new Error("Expected tag slot");
-    expect(view.candidates.map((item) => item.id)).toEqual([3, 1]);
-    expect(view?.references.map((item) => item.id)).toEqual([2]);
+    expect(view.candidates.map((item) => item.id)).toEqual([3, 1, 2]);
     expect(conditionText(view!.conditionTokens)).toBe("蔬菜");
   });
 

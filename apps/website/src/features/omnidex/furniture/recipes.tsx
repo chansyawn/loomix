@@ -51,9 +51,9 @@ export function FurnitureRecipes({
             <p className="text-sm text-muted-foreground">制作材料</p>
             {recipe.materials === null ? (
               <p className="text-sm text-muted-foreground">材料信息未确认</p>
-            ) : recipe.materials.length === 0 ? (
+            ) : recipe.materials.length === 0 && !recipe.materialsIncomplete ? (
               <p className="text-sm text-muted-foreground">无需材料</p>
-            ) : (
+            ) : recipe.materials.length > 0 ? (
               <ul
                 aria-label="制作材料"
                 className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2"
@@ -61,15 +61,18 @@ export function FurnitureRecipes({
                 {recipe.materials.map(({ item, itemId, quantity }) => (
                   <li key={itemId} className="min-w-0">
                     <GameplayRelationItem
-                      name={item?.name ?? `未知材料 #${itemId}`}
-                      media={cardFaceMedia(item?.image ?? null, item?.cardBackground)}
+                      name={item.name}
+                      media={cardFaceMedia(item.image, item.cardBackground)}
                       quantity={quantity}
-                      note={item && !relatedItemLocation(item) ? "无图鉴详情" : undefined}
-                      destination={item ? relatedItemLocation(item) : undefined}
+                      note={!relatedItemLocation(item) ? "无图鉴详情" : undefined}
+                      destination={relatedItemLocation(item)}
                     />
                   </li>
                 ))}
               </ul>
+            ) : null}
+            {recipe.materialsIncomplete && (
+              <p className="text-sm text-muted-foreground">材料未完整收录</p>
             )}
           </RecipeLayout>
         </li>

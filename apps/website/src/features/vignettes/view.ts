@@ -1,9 +1,10 @@
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
-import { createCatalogIndex, isListedItem, type Catalog, type Item } from "@loomix/schema/catalog";
+import type { Catalog, ListedItem } from "@loomix/schema/catalog";
 import { createGameplayTagIndex, tagLabel, type GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Vignette, Vignettes } from "@loomix/schema/vignettes";
 import { hasCatalogItemDetail } from "../omnidex/data/catalog";
+import { indexListedItems } from "../omnidex/data/listed-items";
 import { cookingItemView } from "../omnidex/dishes/recipe-items";
 import { neighborAvatar } from "../neighbors/portrait";
 import {
@@ -25,7 +26,7 @@ type DisplayItem = {
   cardBackground?: string | null;
 };
 type Condition =
-  | { kind: "item"; item: DisplayItem }
+  | { kind: "item"; item: DisplayItem | null }
   | { kind: "tags"; labels: string[]; matches: DisplayItem[] };
 
 function targetKey(target: RequirementTarget) {
@@ -137,39 +138,30 @@ export function toVignetteDetail(
   if (!template) return null;
 
   const image = createImageResolver(imageIndex);
-  const { items } = createCatalogIndex(catalog);
+  const items = indexListedItems(catalog.items);
   const fallback = new Map(vignettes.fallbackItems.map((entry) => [entry.id, entry.name.zh]));
   const neighborById = new Map(neighbors.neighbors.map((entry) => [entry.id, entry]));
   const creature = template.creatureItemId === null ? null : items.get(template.creatureItemId);
   const tagIndex = createGameplayTagIndex(gameplayTags.tags);
   const matchesRequirement = createRequirementMatcher(tagIndex);
   const tagMatches = new Map<string, DisplayItem[]>();
-  const listedItems = [...items.values()]
-    .filter(isListedItem)
-    .sort((left, right) => left.id - right.id);
+  const listedItems = [...items.values()].sort((left, right) => left.id - right.id);
 
-  function describeItem(item: Item): DisplayItem {
-    return isListedItem(item)
-      ? {
-          id: item.id,
-          name: item.name,
-          image: image(item.image),
-          browsable: hasCatalogItemDetail(item),
-          ...cookingItemView(item, items, image),
-        }
-      : { id: item.id, name: item.name, image: null, browsable: false };
+  function describeItem(item: ListedItem): DisplayItem {
+    return {
+      id: item.id,
+      name: item.name,
+      image: image(item.image),
+      browsable: hasCatalogItemDetail(item),
+      ...cookingItemView(item, items, image),
+    };
   }
 
-  function describeItemId(itemId: number): DisplayItem {
+  function describeItemId(itemId: number): DisplayItem | null {
     const item = items.get(itemId);
-    return item
-      ? describeItem(item)
-      : {
-          id: itemId,
-          name: requiredEntry(fallback.get(itemId), `item ${itemId}`),
-          image: null,
-          browsable: false,
-        };
+    if (item) return describeItem(item);
+    const name = fallback.get(itemId);
+    return name === undefined ? null : { id: itemId, name, image: null, browsable: false };
   }
 
   function matchingItems(tagIds: number[], size?: RequirementSize) {
@@ -196,7 +188,7 @@ export function toVignetteDetail(
 
   function describeTargetName(target: RequirementTarget) {
     return "itemId" in target
-      ? describeItemId(target.itemId).name
+      ? (describeItemId(target.itemId)?.name ?? "未收录物品")
       : target.allTagIds.map((tagId) => tagLabel(tagIndex.get(tagId))).join(" 且 ");
   }
 
@@ -208,16 +200,14 @@ export function toVignetteDetail(
     requirements: template.requirements.map(
       ({ label, target, support, area, quantity, examples }, index) => {
         const size = resolveRequirementSize(area, tagIndex);
-        const shownExamples = examples.map(({ itemId, quantity }) => ({
-          item: describeItemId(itemId),
-          quantity,
-        }));
+        const shownExamples = examples.flatMap(({ itemId, quantity }) => {
+          const item = describeItemId(itemId);
+          return item ? [{ item, quantity }] : [];
+        });
         const condition = describeCondition(target, size);
-        if (
-          condition.kind === "item" &&
-          !examples.some(({ itemId }) => itemId === condition.item.id)
-        ) {
-          shownExamples.unshift({ item: condition.item, quantity: quantity.displayed });
+        const item = condition.kind === "item" ? condition.item : null;
+        if (item && !shownExamples.some((example) => example.item.id === item.id)) {
+          shownExamples.unshift({ item, quantity: quantity.displayed });
         }
         return {
           label: label.zh,

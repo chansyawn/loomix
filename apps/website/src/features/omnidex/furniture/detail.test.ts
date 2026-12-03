@@ -78,7 +78,7 @@ describe("furniture details", () => {
       recipes: [],
     });
   });
-  it("resolves crafting materials and keeps unknown materials as null", () => {
+  it("省略未收录的制作材料并标记清单不完整", () => {
     const recipeData = {
       ...data,
       items: [
@@ -92,7 +92,10 @@ describe("furniture details", () => {
               inspoBoxHint: null,
               acquisitionHints: null,
               face: { background: null, foreground: null, quality: null },
-              materials: [{ itemId: 2, quantity: 3 }],
+              materials: [
+                { itemId: 2, quantity: 3 },
+                { itemId: 99, quantity: 1 },
+              ],
             },
             {
               id: 11,
@@ -103,6 +106,15 @@ describe("furniture details", () => {
               face: { background: null, foreground: null, quality: null },
               materials: null,
             },
+            {
+              id: 12,
+              name: "创想卡 12",
+              inspoBoxName: null,
+              inspoBoxHint: null,
+              acquisitionHints: null,
+              face: { background: null, foreground: null, quality: null },
+              materials: [{ itemId: 99, quantity: 1 }],
+            },
           ],
         },
         second,
@@ -110,8 +122,13 @@ describe("furniture details", () => {
     };
     expect(furnitureDetail(recipeData, "items", 1)).toMatchObject({
       recipes: [
-        { id: 10, materials: [{ itemId: 2, quantity: 3, item: { name: "木桌" } }] },
-        { id: 11, materials: null },
+        {
+          id: 10,
+          materials: [{ itemId: 2, quantity: 3, item: { name: "木桌" } }],
+          materialsIncomplete: true,
+        },
+        { id: 11, materials: null, materialsIncomplete: false },
+        { id: 12, materials: [], materialsIncomplete: true },
       ],
     });
   });

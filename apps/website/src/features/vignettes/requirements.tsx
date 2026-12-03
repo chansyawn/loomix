@@ -62,7 +62,7 @@ function RequirementRows({
   onToggle: () => void;
 }) {
   const panel = `${anchor}-matches`;
-  const name = target.kind === "item" ? target.item.name : label;
+  const name = target.kind === "item" ? (target.item?.name ?? "未收录物品") : label;
   const matches = target.kind === "tags" ? target.matches : [];
   const matchCount = matches.length;
   const expanded = matchCount > 0 && open;

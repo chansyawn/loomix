@@ -1,7 +1,6 @@
 import type { createImageResolver } from "@loomix/schema/assets";
 import {
   hasCatalogItemDetail,
-  isListedItem,
   type Catalog,
   type ListedItem,
   type PurchaseOffer,
@@ -14,7 +13,8 @@ import {
   dishRecipeLocation,
   furnitureRecipesAnchor,
 } from "../entry-location";
-import { purchasePriceTiers } from "../data/purchase-quotes";
+import { listedPurchaseOffers, purchasePriceTiers } from "../data/purchase-quotes";
+import { indexListedItems } from "../data/listed-items";
 
 export function utilityDyeingUses(data: HairDyeing, id: number) {
   return data.colorGroups.flatMap(({ id: groupId, name, unlock }) =>
@@ -30,16 +30,18 @@ export function utilityPaymentUses(
   id: number,
   image: ReturnType<typeof createImageResolver>,
 ) {
-  const offers = purchaseOffers.filter((offer) => offer.currencyItemId === id);
+  const listedById = indexListedItems(items);
+  const offers = listedPurchaseOffers(
+    purchaseOffers.filter((offer) => offer.currencyItemId === id),
+    listedById,
+  );
   if (!offers.length) return null;
 
-  const listedById = new Map(items.filter(isListedItem).map((item) => [item.id, item]));
   const shopIds = new Set(offers.map((offer) => offer.shopId));
   const paymentShops = shops.filter((shop) => shopIds.has(shop.id));
   const shopNames = new Map(paymentShops.map((shop) => [shop.id, shop.name]));
   const byItem = new Map<number, PurchaseOffer[]>();
   for (const offer of offers) {
-    if (!listedById.has(offer.deliveredItemId)) continue;
     const group = byItem.get(offer.deliveredItemId);
     if (group) group.push(offer);
     else byItem.set(offer.deliveredItemId, [offer]);

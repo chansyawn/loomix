@@ -148,7 +148,7 @@ test("隐藏只有编号的任务，保留同级能力附加条件和章节，�
   neighbor.upgrades[2].routes = [{ route: "default", kind: "completeTask", taskId: 4266 }];
   neighbor.abilities[0].additionalRequirement = { description: "完成后续对话", taskId: 901 };
   neighbor.stories[0].unlockLevel = 2;
-  neighbor.stories[0].readingReward = { itemId: 999, quantity: 17 };
+  neighbor.stories[0].readingReward = { itemId: 106, quantity: 17 };
   const detail = toNeighborsView(database, createImageResolver(mapping), catalog, gameplayTags)
     .neighbors[0];
   expect(detail.friendshipLevels.find((entry) => entry.level === 2)).toMatchObject({
@@ -167,7 +167,7 @@ test("隐藏只有编号的任务，保留同级能力附加条件和章节，�
     {
       chapter: 2,
       unlockLevel: 2,
-      readingReward: { name: "未收录物品（999）", quantity: 17, image: null },
+      readingReward: null,
     },
   ]);
 });
@@ -225,21 +225,15 @@ test("房屋升级保留图纸大图、建材图标和可跳转的建材条目",
           browsable: true,
         },
       ],
+      materialsIncomplete: false,
     },
   ]);
   expect(view.neighbors[1].house).toBeNull();
 });
 
-test("resolves ordered preferences with record links without mixing neighbors", () => {
+test("隐藏仅供引用的喜好物品和由此清空的分组", () => {
   const { view } = fixture();
   expect(view.neighbors[0].preferences).toEqual([
-    {
-      level: "love",
-      name: "喜爱",
-      icon: { file: "1.webp", tone: "monochrome" },
-      items: [{ id: 106, name: "星空卡片", recordId: null, image: null }],
-      tags: [],
-    },
     {
       level: "favor",
       name: "好感",
@@ -250,16 +244,8 @@ test("resolves ordered preferences with record links without mixing neighbors", 
         { id: 2, name: "含水果", filterable: false },
       ],
     },
-    {
-      level: "dislike",
-      name: "反感",
-      icon: { file: "4.webp", tone: "monochrome" },
-      items: [{ id: 107, name: "海岛卡片", recordId: null, image: null }],
-      tags: [],
-    },
   ]);
   expect(view.neighbors[2].preferences[0].items).toEqual([
-    { id: 107, name: "海岛卡片", recordId: null, image: null },
     {
       id: 1201,
       name: "星星石",
@@ -306,7 +292,7 @@ test("多星球只列出已知的星系归属，缺失的个人资料留空", ()
   ]);
 });
 
-test("rejects unknown tags and names unknown preference items", () => {
+test("拒绝未知喜好标签并省略未收录的物品", () => {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
   database.neighbors[0]!.gifts.love = { itemIds: [106, 999], tagIds: [999] };
   const image = createImageResolver(mapping);
@@ -320,10 +306,7 @@ test("rejects unknown tags and names unknown preference items", () => {
     level: "love",
     name: "喜爱",
     icon: null,
-    items: [
-      { id: 106, name: "星空卡片", recordId: null, image: null },
-      { id: 999, name: "未收录物品（999）", recordId: null, image: null },
-    ],
+    items: [],
     tags: [{ id: 1, name: "树生水果", filterable: false }],
   });
 });

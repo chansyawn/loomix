@@ -1,13 +1,13 @@
 import type { ConceptImage } from "../omnidex/data/concept-images";
 import type { createImageResolver } from "@loomix/schema/assets";
-import { createCatalogIndex, isListedItem, type Catalog } from "@loomix/schema/catalog";
-import type { CatalogIndex, ItemAmount } from "@loomix/schema/catalog";
+import type { Catalog, ItemAmount, ListedItem } from "@loomix/schema/catalog";
 import { createGameplayTagIndex, tagLabel } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex, GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
 import { neighborAvatar, resolveNeighborPortrait } from "./portrait";
 import { friendshipLevelsOf } from "./friendship";
 import { hasCatalogItemDetail } from "../omnidex/data/catalog";
+import { indexListedItems } from "../omnidex/data/listed-items";
 import { cookingItemView } from "../omnidex/dishes/recipe-items";
 import { visibleTagIds } from "../omnidex/tags";
 import { CATALOG_TAG_FILTER_POLICY } from "../omnidex/data/tag-filter-policy";
@@ -50,36 +50,43 @@ export function itemGiftPreferences(
 
 function preferencesOf(
   neighbor: Neighbor,
-  index: CatalogIndex,
+  listedItems: ReadonlyMap<number, ListedItem>,
   tags: GameplayTagIndex,
   filterableTags: ReadonlySet<number>,
   image: ImageResolver,
   icons: ReadonlyMap<number, ConceptImage | null>,
 ) {
-  return giftLevels
-    .filter(
-      ([level]) => neighbor.gifts[level].itemIds.length || neighbor.gifts[level].tagIds.length,
-    )
-    .map(([level, name]) => ({
-      level,
-      name,
-      icon: icons.get({ love: 1, favor: 2, dislike: 4 }[level]) ?? null,
-      items: neighbor.gifts[level].itemIds.map((id) => {
-        const item = index.items.get(id);
-        return {
+  return giftLevels.flatMap(([level, name]) => {
+    const { itemIds, tagIds } = neighbor.gifts[level];
+    const items = itemIds.flatMap((id) => {
+      const item = listedItems.get(id);
+      return item
+        ? [
+            {
+              id,
+              name: item.name,
+              recordId: hasCatalogItemDetail(item) ? id : null,
+              image: image(item.image),
+              ...cookingItemView(item, listedItems, image),
+            },
+          ]
+        : [];
+    });
+    if (!items.length && !tagIds.length) return [];
+    return [
+      {
+        level,
+        name,
+        icon: icons.get({ love: 1, favor: 2, dislike: 4 }[level]) ?? null,
+        items,
+        tags: tagIds.map((id) => ({
           id,
-          name: item?.name ?? `未收录物品（${id}）`,
-          recordId: item && hasCatalogItemDetail(item) ? id : null,
-          image: item && isListedItem(item) ? image(item.image) : null,
-          ...(item && cookingItemView(item, index.items, image)),
-        };
-      }),
-      tags: neighbor.gifts[level].tagIds.map((id) => ({
-        id,
-        name: tagLabel(tags.get(id)),
-        filterable: filterableTags.has(id),
-      })),
-    }));
+          name: tagLabel(tags.get(id)),
+          filterable: filterableTags.has(id),
+        })),
+      },
+    ];
+  });
 }
 
 export function toNeighborsView(
@@ -89,15 +96,25 @@ export function toNeighborsView(
   gameplayTags: GameplayTags,
   icons: ReadonlyMap<number, ConceptImage | null> = new Map(),
 ) {
-  const index = createCatalogIndex(catalog);
+  const listedItems = indexListedItems(catalog.items);
   function namedAmount({ itemId, quantity }: ItemAmount) {
-    const item = index.items.get(itemId);
+    const item = listedItems.get(itemId);
+    if (!item) return null;
     return {
       itemId,
-      name: item?.name ?? `未收录物品（${itemId}）`,
+      name: item.name,
       quantity,
-      image: image(item?.image ?? null),
-      browsable: !!item && hasCatalogItemDetail(item),
+      image: image(item.image),
+      browsable: hasCatalogItemDetail(item),
+    };
+  }
+  function houseUpgrade(upgrade: { blueprint: ItemAmount; materials: ItemAmount[] }) {
+    const blueprint = namedAmount(upgrade.blueprint);
+    const materials = upgrade.materials.flatMap((material) => namedAmount(material) ?? []);
+    return {
+      blueprint,
+      materials,
+      materialsIncomplete: blueprint === null || materials.length !== upgrade.materials.length,
     };
   }
   const tags = createGameplayTagIndex(gameplayTags.tags);
@@ -127,13 +144,10 @@ export function toNeighborsView(
         stages: neighbor.house.stages.map((stage) => ({
           ...stage,
           image: image(stage.image),
-          upgrade: stage.upgrade && {
-            blueprint: namedAmount(stage.upgrade.blueprint),
-            materials: stage.upgrade.materials.map(namedAmount),
-          },
+          upgrade: stage.upgrade && houseUpgrade(stage.upgrade),
         })),
       },
-      preferences: preferencesOf(neighbor, index, tags, filterableTags, image, icons),
+      preferences: preferencesOf(neighbor, listedItems, tags, filterableTags, image, icons),
       stories: [...neighbor.stories]
         .sort((a, b) => a.chapter - b.chapter)
         .map((story) => ({

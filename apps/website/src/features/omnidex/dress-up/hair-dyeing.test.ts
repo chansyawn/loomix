@@ -125,5 +125,5 @@ test("色系分别保留解锁与染发费用，可区分仅供引用的支付�
   const payment = { id: 51, name: "染料", image: null, browsable: false };
   const [region] = hairstylePalette(data, 1, () => null, new Map([[51, payment]]));
   expect(region.groups[0].unlockCost).toEqual({ ...payment, quantity: 3 });
-  expect(region.groups[0].dyeCost).toMatchObject({ id: 52, quantity: 1, browsable: false });
+  expect(region.groups[0].dyeCost).toBe("unlisted");
 });

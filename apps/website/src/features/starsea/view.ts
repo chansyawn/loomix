@@ -1,9 +1,10 @@
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
-import { createCatalogIndex, type Catalog } from "@loomix/schema/catalog";
+import type { Catalog } from "@loomix/schema/catalog";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
 import { neighborAvatar } from "../neighbors/portrait";
 import { hasCatalogItemDetail } from "../omnidex/data/catalog";
+import { indexListedItems } from "../omnidex/data/listed-items";
 import { cookingItemView } from "../omnidex/dishes/recipe-items";
 
 type Islet = Starsea["islets"][number];
@@ -171,20 +172,23 @@ export function toStarseaDetail(
   const memberships = membershipsByIslet.get(isletId);
   if (!memberships) return null;
   const islet = requireEntry(isletById, isletId, "islet");
-  const { items } = createCatalogIndex(catalog);
+  const items = indexListedItems(catalog.items);
   const neighborById = new Map(neighbors.neighbors.map((neighbor) => [neighbor.id, neighbor]));
 
   function displayItems(ids: number[] | null) {
     return (
-      ids?.map((id) => {
-        const item = requireEntry(items, id, "item");
-        return {
-          id,
-          name: item.name,
-          image: image(item.image),
-          browsable: hasCatalogItemDetail(item),
-          ...cookingItemView(item, items, image),
-        };
+      ids?.flatMap((id) => {
+        const item = items.get(id);
+        if (!item) return [];
+        return [
+          {
+            id,
+            name: item.name,
+            image: image(item.image),
+            browsable: hasCatalogItemDetail(item),
+            ...cookingItemView(item, items, image),
+          },
+        ];
       }) ?? null
     );
   }
