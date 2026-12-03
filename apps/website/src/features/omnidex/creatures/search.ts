@@ -14,7 +14,6 @@ export const sortOptions = {
   "name-desc": "名称：降序",
   "quality-asc": "品阶：从低到高",
   "quality-desc": "品阶：从高到低",
-  ...memberSortOptions,
 };
 export const filterKeys = [
   "categories",
@@ -105,4 +104,3 @@ export const compactCreaturesSearchMiddleware: SearchMiddleware<CreaturesSearch>
   // 校验时恢复 URL 表示中省略的默认值。
   return { ...other, ...compactCreaturesSearch(result) } as CreaturesSearch;
 };
-import { memberSortOptions } from "../sort";

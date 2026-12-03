@@ -4,8 +4,7 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { listSortOptions, recordTableSorting } from "../sort";
-import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";
+import { recordTableSorting } from "../sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { CreaturesData } from "./data";
 import { ItemDisplayCard } from "../item-display-card";
@@ -28,13 +27,7 @@ export function CreaturesPage({
   search: CreaturesSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const columns = commonListColumns(data[search.view], creaturesTableColumns(search.view));
-  const options = listSortOptions(sortOptions, columns);
-  const selected = search[search.view];
-  const query = {
-    ...selected,
-    sort: options[selected.sort] ? selected.sort : ("original" as const),
-  };
+  const query = search[search.view];
   const layoutState = useListLayout(
     search.layout,
     (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
@@ -54,6 +47,7 @@ export function CreaturesPage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
+  const columns = creaturesTableColumns(search.view, data.series);
   return (
     <ListPage
       title={title}
@@ -67,7 +61,7 @@ export function CreaturesPage({
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options, onChange: (sort) => update({ sort }) }}
+        sort={{ value: query.sort, options: sortOptions, onChange: (sort) => update({ sort }) }}
         {...layoutState}
         filters={
           <FilterPanel
@@ -93,7 +87,7 @@ export function CreaturesPage({
         columns={columns}
         getRowId={(row) => String(row.id)}
         label={`${title}表格`}
-        sorting={recordTableSorting(query.sort, (sort) => update({ sort }), options)}
+        sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>

@@ -15,7 +15,7 @@ import type { ListTab } from "./page";
 import { ListToolbar, type ListToolbarProps } from "./toolbar";
 import { FilterSummary } from "./filter-summary";
 import type { GridLayout } from "./grid-layout";
-import { listColumnWidth, type ListColumnMetadata } from "./table-columns";
+import type { ListColumnMetadata } from "./table-columns";
 
 export function ListLoading<V extends string, S extends string>({
   title,
@@ -59,18 +59,12 @@ export function ListLoading<V extends string, S extends string>({
       <div aria-hidden="true">
         {toolbar.layout === "table" ? (
           <Table
-            pinFirstColumn
-            className="table-fixed whitespace-nowrap"
-            style={{
-              minWidth: columns.reduce(
-                (total, column, index) => total + listColumnWidth(column, index),
-                0,
-              ),
-            }}
+            className="table-fixed"
+            style={{ minWidth: columns.reduce((total, column) => total + column.width, 0) }}
           >
             <colgroup>
-              {columns.map((column, index) => (
-                <col key={column.id} style={{ width: listColumnWidth(column, index) }} />
+              {columns.map((column) => (
+                <col key={column.id} style={{ width: column.width }} />
               ))}
             </colgroup>
             <TableHeader>

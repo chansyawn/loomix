@@ -57,7 +57,7 @@ export function StarseaListPage({
         layout={layoutState.layout}
         resultKey={JSON.stringify([search.region, search.q])}
         rows={visible}
-        columns={commonListColumns(data.islets, isletColumns(origin))}
+        columns={isletColumns(origin)}
         getRowId={(row) => String(row.id)}
         label="星屿表格"
         grid={grid}
@@ -67,4 +67,3 @@ export function StarseaListPage({
     </ListPage>
   );
 }
-import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";

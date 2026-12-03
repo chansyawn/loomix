@@ -3,7 +3,6 @@ import { cn } from "cn";
 import { Skeleton } from "@/ui/components/skeleton";
 import { DisplayBase, DisplayBaseTint } from "@/features/wiki-pages/list-page/display-base";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import { CardCaption, cardCaptionClass } from "@/features/wiki-pages/list-page/card-caption";
 import type { CatalogEntrySummary } from "./data/entry";
 import { catalogEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
@@ -14,6 +13,7 @@ import { ResourceImage } from "@/features/resources/resource-image";
 const cardSize = { aspectRatio: 4 / 3, captionHeightRem: 3.25 };
 const stageClass = "relative isolate";
 const stageStyle = { aspectRatio: cardSize.aspectRatio };
+const captionClass = "flex min-w-0 flex-col items-center px-2 pt-1";
 const captionStyle = { height: `${cardSize.captionHeightRem}rem` };
 const qualityTints = ["#b2b1aa", "#83b4ba", "#b59abd", "#d3a436"] as const;
 
@@ -30,6 +30,7 @@ export function ItemDisplayCard({
 }) {
   const origin = useOmnidexOrigin();
   const { image, name, quality } = item;
+  const Title = variant === "member" ? "p" : "h2";
 
   return (
     <Link
@@ -60,32 +61,21 @@ export function ItemDisplayCard({
           )}
         />
       </span>
-      <div
-        className={
-          variant === "member" ? "flex min-w-0 flex-col items-center px-2 pt-1" : cardCaptionClass
-        }
-        style={captionStyle}
-      >
-        {variant === "member" ? (
-          <>
-            <p
-              className="line-clamp-2 max-w-full font-heading text-sm/5 font-semibold"
-              title={name}
-            >
-              {name}
-            </p>
-            {subtitle?.trim() ? (
-              <span
-                className="max-w-full truncate text-xs/4 text-muted-foreground"
-                title={subtitle}
-              >
-                {subtitle}
-              </span>
-            ) : null}
-          </>
-        ) : (
-          <CardCaption name={name} summary={subtitle} />
-        )}
+      <div className={captionClass} style={captionStyle}>
+        <Title
+          className={cn(
+            "max-w-full font-heading font-semibold",
+            variant === "member" ? "line-clamp-2 text-sm/5" : "truncate text-base/6",
+          )}
+          title={name}
+        >
+          {name}
+        </Title>
+        {subtitle?.trim() ? (
+          <span className="max-w-full truncate text-xs/4 text-muted-foreground" title={subtitle}>
+            {subtitle}
+          </span>
+        ) : null}
         {quality === null ? null : <span className="sr-only">品阶 {qualityNames[quality]}</span>}
       </div>
     </Link>
@@ -103,7 +93,7 @@ export function itemDisplayPresentation({ showSubtitle = true }: { showSubtitle?
             <DisplayBaseTint fill="var(--muted)" />
           </DisplayBase>
         </div>
-        <div className={`${cardCaptionClass} gap-1`} style={captionStyle}>
+        <div className={`${captionClass} gap-1`} style={captionStyle}>
           <Skeleton className="h-5 w-3/5" />
           {showSubtitle ? <Skeleton className="h-3 w-1/3" /> : null}
         </div>

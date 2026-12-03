@@ -4,7 +4,7 @@ import { qualityNames } from "@/features/omnidex/quality";
 import type { CatalogQuery, FilterKey } from "./search";
 import { categoryNames, type CatalogIndex } from "../data/catalog";
 
-export function allRecords(data: CatalogIndex) {
+function allRecords(data: CatalogIndex) {
   return data.rows.filter((row) => !("memberKind" in row.record));
 }
 

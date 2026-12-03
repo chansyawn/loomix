@@ -86,12 +86,6 @@ export function queryDressUp(data: DressUpData, view: View, query: ViewQuery) {
   if (query.sort !== "original")
     rows.sort((a, b) => {
       const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("members"))
-        return compareListCount(
-          "componentIds" in a ? a.componentIds?.length : null,
-          "componentIds" in b ? b.componentIds?.length : null,
-          direction,
-        );
       if (query.sort.startsWith("name")) return direction * a.name.localeCompare(b.name, "zh-CN");
       if (a.quality === null) return b.quality === null ? 0 : 1;
       if (b.quality === null) return -1;
@@ -99,4 +93,3 @@ export function queryDressUp(data: DressUpData, view: View, query: ViewQuery) {
     });
   return { rows, total: rows.length };
 }
-import { compareListCount } from "../sort";

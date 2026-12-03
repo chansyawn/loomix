@@ -2,13 +2,13 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import { CardCaption, cardCaptionClass } from "@/features/wiki-pages/list-page/card-caption";
 import { catalogEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 
-const cardSize = { aspectRatio: 7 / 4, captionHeightRem: 3.25 };
+const cardSize = { aspectRatio: 7 / 4, captionHeightRem: 2.25 };
 const coverClass = "relative isolate overflow-hidden rounded-3xl bg-muted";
 const coverStyle = { aspectRatio: cardSize.aspectRatio };
+const titleClass = "flex items-center justify-center px-2";
 const titleStyle = { height: `${cardSize.captionHeightRem}rem` };
 
 export function CollectionDisplayCard({
@@ -34,12 +34,16 @@ export function CollectionDisplayCard({
         <div aria-hidden="true" className="absolute inset-0">
           {cover}
         </div>
+        {memberCount === null ? null : (
+          <span className="absolute bottom-2 left-3 rounded-full bg-[#403931]/90 px-2.5 py-0.5 text-xs/5 font-semibold text-[#fff5d2] tabular-nums">
+            {memberCount} {unit}
+          </span>
+        )}
       </div>
-      <div className={cardCaptionClass} style={titleStyle}>
-        <CardCaption
-          name={collection.name}
-          summary={memberCount === null ? null : `${memberCount} ${unit}`}
-        />
+      <div className={titleClass} style={titleStyle}>
+        <h2 className="truncate font-heading text-base/6 font-semibold" title={collection.name}>
+          {collection.name}
+        </h2>
       </div>
     </Link>
   );
@@ -53,9 +57,8 @@ export const collectionDisplayPresentation = {
       <div className={coverClass} style={coverStyle}>
         <Skeleton className="size-full" />
       </div>
-      <div className={`${cardCaptionClass} gap-1`} style={titleStyle}>
+      <div className={titleClass} style={titleStyle}>
         <Skeleton className="h-5 w-3/5" />
-        <Skeleton className="h-3 w-1/3" />
       </div>
     </div>
   ),

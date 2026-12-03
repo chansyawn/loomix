@@ -47,9 +47,8 @@ function sortRecords<T extends Pick<IngredientItem, "id" | "name">>(
 ): void {
   if (sort === "original") return;
   records.sort((a, b) =>
-    sort === "recipes-desc" || sort === "recipes-asc"
-      ? (sort === "recipes-desc" ? -1 : 1) * (recipeCount(a) - recipeCount(b)) ||
-        a.name.localeCompare(b.name, "zh-CN")
+    sort === "recipes-desc"
+      ? recipeCount(b) - recipeCount(a) || a.name.localeCompare(b.name, "zh-CN")
       : (sort === "name-desc" ? -1 : 1) * a.name.localeCompare(b.name, "zh-CN"),
   );
 }

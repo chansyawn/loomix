@@ -9,10 +9,24 @@ export const catalogListPresentation = {
 };
 
 export function catalogColumns() {
-  return recordColumns<CatalogEntryRow>(
-    textColumn("category", "类别", 100, (record) => categoryNames[record.category]),
-    textColumn("classification", "分类", 128, ({ record }) =>
-      "category" in record ? record.category : null,
+  return [
+    ...recordColumns<CatalogEntryRow>(),
+    textColumn<CatalogEntryRow>("id", "编号", 112, (record) => record.id),
+    textColumn<CatalogEntryRow>(
+      "category",
+      "类别",
+      100,
+      (record) => categoryNames[record.category],
     ),
-  );
+    ...(
+      [
+        ["colors", "颜色"],
+        ["materials", "材质"],
+        ["styles", "风格"],
+      ] as const
+    ).map(([key, label]) =>
+      textColumn<CatalogEntryRow>(key, label, 160, (record) => record[key].join("，")),
+    ),
+    textColumn<CatalogEntryRow>("description", "介绍", 320, (record) => record.description),
+  ];
 }

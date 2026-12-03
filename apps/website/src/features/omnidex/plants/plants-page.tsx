@@ -4,8 +4,7 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { listSortOptions, recordTableSorting } from "../sort";
-import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";
+import { recordTableSorting } from "../sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { PlantsData } from "./data";
 import { PlantsCard, PlantSeriesCard } from "./plants-card";
@@ -28,19 +27,7 @@ export function PlantsPage({
   search: PlantsSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const columns = commonListColumns(
-    search.view === "harvestablePlants" ? data.stocks : data[search.view],
-    plantsTableColumns(search.view),
-  );
-  const options = listSortOptions<ViewQuery["sort"]>(
-    search.view === "seeds" ? seedSortOptions : sortOptions,
-    columns,
-  );
-  const selected = search[search.view];
-  const query = {
-    ...selected,
-    sort: options[selected.sort] ? selected.sort : ("original" as const),
-  };
+  const query = search[search.view];
   const layoutState = useListLayout(
     search.layout,
     (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
@@ -64,6 +51,7 @@ export function PlantsPage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
+  const columns = plantsTableColumns(search.view, data);
   return (
     <ListPage
       title={title}
@@ -79,7 +67,7 @@ export function PlantsPage({
         onQueryChange={(q, replace) => update({ q }, replace)}
         sort={{
           value: query.sort,
-          options,
+          options: search.view === "seeds" ? seedSortOptions : sortOptions,
           onChange: (sort) => update({ sort }),
         }}
         {...layoutState}
@@ -107,7 +95,7 @@ export function PlantsPage({
         columns={columns}
         getRowId={(row) => String(row.id)}
         label={`${viewLabel}表格`}
-        sorting={recordTableSorting(query.sort, (sort) => update({ sort }), options)}
+        sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) => {

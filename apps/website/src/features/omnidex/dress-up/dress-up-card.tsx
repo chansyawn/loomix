@@ -7,13 +7,13 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import { CardCaption, cardCaptionClass } from "@/features/wiki-pages/list-page/card-caption";
 import type { DressUpOutfit } from "./model";
 
 const stageClass = "relative isolate aspect-2/3";
 const backClass = "pointer-events-none absolute inset-x-0 top-[7%] h-[76%] w-full";
 const baseClass = "pointer-events-none absolute inset-x-0 bottom-0 h-[35%] w-full text-border";
-const captionClass = `absolute inset-x-[9%] top-[69%] bottom-[6%] ${cardCaptionClass}`;
+const captionClass =
+  "absolute inset-x-[9%] top-[69%] bottom-[6%] flex min-w-0 flex-col items-center justify-center";
 const outfitEdgeColors = [...qualityBackgrounds.slice(0, 4), "var(--chart-4)"];
 
 export function DressUpOutfitCard({ outfit }: { outfit: DressUpOutfit }) {
@@ -39,10 +39,20 @@ export function DressUpOutfitCard({ outfit }: { outfit: DressUpOutfit }) {
         style={quality === null ? undefined : { color: outfitEdgeColors[quality] }}
       />
       <div className={captionClass}>
-        <CardCaption
-          name={name}
-          summary={componentIds === null ? null : `${componentIds.length} 件单品`}
-        />
+        <h2
+          className="order-last max-w-full truncate font-heading text-base/6 font-bold"
+          title={name}
+        >
+          {name}
+        </h2>
+        {componentIds === null ? null : (
+          <span className="flex items-baseline gap-1 text-xs font-medium text-muted-foreground">
+            <strong className="text-xl/6 font-bold text-foreground tabular-nums">
+              {componentIds.length}
+            </strong>
+            件单品
+          </span>
+        )}
       </div>
       {quality === null ? null : <span className="sr-only">品阶 {qualityNames[quality]}</span>}
     </Link>
@@ -57,8 +67,8 @@ export const outfitDisplayPresentation = {
       <DressUpOutfitBack className={backClass} />
       <DressUpOutfitBase className={baseClass} />
       <div className={`${captionClass} gap-1`}>
-        <Skeleton className="h-5 w-3/5" />
         <Skeleton className="h-3 w-1/3" />
+        <Skeleton className="h-5 w-3/5" />
       </div>
     </div>
   ),

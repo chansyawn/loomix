@@ -8,14 +8,12 @@ import { title, tabs, listPresentation } from "./list-presentation";
 import { ingredientListPresentation } from "../ingredients/list-presentation";
 import { ingredientSortOptions } from "../ingredients/search";
 import { ingredientTableColumns } from "../ingredients/table-columns";
-import { listSortSelection } from "../sort";
 
 export function DishesLoading() {
   const raw = useRouterState({ select: (state) => state.location.search });
   const search = dishesSearchSchema.parse(raw);
   const { layout } = useListLayout(search.layout);
-  if (search.view === "ingredients") {
-    const columns = ingredientTableColumns();
+  if (search.view === "ingredients")
     return (
       <ListLoading
         selectedFilters={[
@@ -27,33 +25,31 @@ export function DishesLoading() {
         tabs={tabs}
         view={search.view}
         {...ingredientListPresentation}
-        columns={columns}
+        columns={ingredientTableColumns()}
         toolbar={{
           ...ingredientListPresentation.toolbar,
           layout,
           query: search.ingredients.q,
-          sort: listSortSelection(search.ingredients.sort, ingredientSortOptions, columns),
+          sort: { value: search.ingredients.sort, options: ingredientSortOptions },
         }}
       />
     );
-  }
   const query = search[search.view];
   const presentation = listPresentation(search.view);
-  const columns = dishesTableColumns(search.view);
   return (
     <ListLoading
       selectedFilters={filterKeys.flatMap((key) => query[key])}
       tabs={tabs}
       view={search.view}
       {...presentation}
-      columns={columns}
+      columns={dishesTableColumns(search.view)}
       toolbar={{
         title,
         layout,
         searchLabel: presentation.searchLabel,
         placeholder: presentation.placeholder,
         query: query.q,
-        sort: listSortSelection(query.sort, sortOptions, columns),
+        sort: { value: query.sort, options: sortOptions },
       }}
     />
   );

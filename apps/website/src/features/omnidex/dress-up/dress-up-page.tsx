@@ -4,9 +4,7 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { listSortOptions, recordTableSorting } from "../sort";
-import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";
-import { formatNeighborOutfitBodyTypes } from "../neighbor-outfit/presentation";
+import { recordTableSorting } from "../sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { DressUpData } from "./data";
 import { DressUpOutfitCard } from "./dress-up-card";
@@ -17,6 +15,7 @@ import type { DressUpSearch, ViewQuery } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { dressUpTableColumns } from "./table-columns";
 import { title, tabs, listPresentation } from "./list-presentation";
+import { displayValues } from "../display-values";
 
 type SearchUpdate = DressUpSearch | ((previous: DressUpSearch) => DressUpSearch);
 
@@ -29,13 +28,7 @@ export function DressUpPage({
   search: DressUpSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const columns = commonListColumns(data[search.view], dressUpTableColumns(search.view));
-  const options = listSortOptions(sortOptions, columns);
-  const selected = search[search.view];
-  const query = {
-    ...selected,
-    sort: options[selected.sort] ? selected.sort : ("original" as const),
-  };
+  const query = search[search.view];
   const layoutState = useListLayout(
     search.layout,
     (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
@@ -53,6 +46,7 @@ export function DressUpPage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
+  const columns = dressUpTableColumns(search.view, data.outfits);
   return (
     <ListPage
       title={title}
@@ -66,7 +60,7 @@ export function DressUpPage({
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options, onChange: (sort) => update({ sort }) }}
+        sort={{ value: query.sort, options: sortOptions, onChange: (sort) => update({ sort }) }}
         {...layoutState}
         filters={
           <FilterPanel
@@ -92,7 +86,7 @@ export function DressUpPage({
         columns={columns}
         getRowId={(row) => String(row.id)}
         label={`${title}表格`}
-        sorting={recordTableSorting(query.sort, (sort) => update({ sort }), options)}
+        sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>
@@ -102,13 +96,7 @@ export function DressUpPage({
             <ItemDisplayCard
               item={row}
               subtitle={
-                "acquisitionHints" in row
-                  ? null
-                  : "bodyTypes" in row
-                    ? [row.category, formatNeighborOutfitBodyTypes(row.bodyTypes)]
-                        .filter(Boolean)
-                        .join(" · ")
-                    : row.category
+                "acquisitionHints" in row ? displayValues(row.acquisitionHints) : row.category
               }
             />
           )

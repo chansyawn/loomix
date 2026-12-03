@@ -2,9 +2,7 @@ import { z } from "zod";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 import { categoryNames } from "../category";
-import { catalogRecordSortOptions } from "../sort";
-
-export const sortOptions = catalogRecordSortOptions;
+export { sortOptions } from "../furniture/search";
 export const filterKeys = ["tags", "categories", "qualities"] as const;
 export type FilterKey = (typeof filterKeys)[number];
 const list = z
@@ -15,7 +13,7 @@ const list = z
 const querySchema = z.object({
   q: z.string().catch("").default(""),
   sort: z
-    .enum(Object.keys(sortOptions) as (keyof typeof sortOptions)[])
+    .enum(["original", "name-asc", "name-desc", "quality-asc", "quality-desc"])
     .catch("original")
     .default("original"),
   categories: list.transform((values) =>

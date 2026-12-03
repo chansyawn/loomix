@@ -17,7 +17,6 @@ export const sortOptions = {
   "name-desc": "名称：降序",
   "quality-asc": "品阶：从低到高",
   "quality-desc": "品阶：从高到低",
-  ...memberSortOptions,
 };
 export const filterKeys = [
   "difficulties",
@@ -135,4 +134,3 @@ export const compactDishesSearchMiddleware: SearchMiddleware<DishesSearch> = ({ 
   } = result;
   return { ...other, ...compactDishesSearch(result) } as DishesSearch;
 };
-import { memberSortOptions } from "../sort";

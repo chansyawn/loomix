@@ -120,26 +120,10 @@ function matches(selected: string[], values: string[]): boolean {
   return selected.length === 0 || selected.some((value) => values.includes(value));
 }
 
-function singleHarvestCount(row: PlantStock | PlantSeed | PlantItem | PlantSeries) {
-  const counts = plantHarvestCounts(row);
-  return counts.length === 1 ? counts[0] : null;
-}
-
-function sortRecords<T extends PlantStock | PlantSeed | PlantItem | PlantSeries>(
-  rows: T[],
-  sort: Sort,
-) {
+function sortRecords<T extends { name: string; quality: number | null }>(rows: T[], sort: Sort) {
   if (sort === "original") return rows;
   const direction = sort.endsWith("desc") ? -1 : 1;
   return rows.sort((left, right) => {
-    if (sort.startsWith("harvest-count"))
-      return compareListCount(singleHarvestCount(left), singleHarvestCount(right), direction);
-    if (sort.startsWith("members"))
-      return compareListCount(
-        "summary" in left && "plantIds" in left ? left.plantIds?.length : null,
-        "summary" in right && "plantIds" in right ? right.plantIds?.length : null,
-        direction,
-      );
     if (sort.startsWith("name")) return direction * left.name.localeCompare(right.name, "zh-CN");
     if (left.quality === null) return right.quality === null ? 0 : 1;
     if (right.quality === null) return -1;
@@ -206,5 +190,3 @@ export function queryPlants(data: PlantsData, view: View, query: ViewQuery) {
   });
   return { rows: sortRecords(filtered, query.sort), total: filtered.length, memberships };
 }
-import { compareListCount } from "../sort";
-import { plantHarvestCounts, type PlantStock, type PlantSeed } from "./model";

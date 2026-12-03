@@ -131,12 +131,6 @@ export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery
   if (query.sort !== "original")
     filtered.sort((a, b) => {
       const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("members"))
-        return compareListCount(
-          "creatureIds" in a ? a.creatureIds?.length : null,
-          "creatureIds" in b ? b.creatureIds?.length : null,
-          direction,
-        );
       if (query.sort.startsWith("name")) return direction * a.name.localeCompare(b.name, "zh-CN");
       if (a.quality === null) return b.quality === null ? 0 : 1;
       if (b.quality === null) return -1;
@@ -144,4 +138,3 @@ export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery
     });
   return { rows: filtered, total: filtered.length };
 }
-import { compareListCount } from "../sort";

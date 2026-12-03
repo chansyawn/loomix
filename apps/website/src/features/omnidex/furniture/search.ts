@@ -1,12 +1,17 @@
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
-import { catalogRecordSortOptions, memberSortOptions } from "../sort";
 
 export const categories = ["起居", "装饰物", "功能家具", "硬装", "绿植", "户外布设", "其他"];
 export const missing = "__missing";
 export const ungrouped = "__ungrouped";
-export const sortOptions = { ...catalogRecordSortOptions, ...memberSortOptions };
+export const sortOptions = {
+  original: "默认顺序",
+  "name-asc": "名称：升序",
+  "name-desc": "名称：降序",
+  "quality-asc": "品阶：从低到高",
+  "quality-desc": "品阶：从高到低",
+};
 export const filterKeys = [
   "categories",
   "types",

@@ -2,13 +2,12 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { DisplayBase } from "@/features/wiki-pages/list-page/display-base";
-import { CardCaption, cardCaptionClass } from "@/features/wiki-pages/list-page/card-caption";
 import { ResourceImage } from "@/features/resources/resource-image";
 import type { NeighborDetail } from "./data";
 import { useNeighborsOrigin } from "./navigation";
 
 const stageClass = "relative isolate aspect-5/4";
-const captionClass = `h-11 ${cardCaptionClass}`;
+const captionClass = "flex h-11 min-w-0 flex-col items-center px-2 pt-1";
 
 export function NeighborLink({
   neighbor,
@@ -26,7 +25,6 @@ export function NeighborLink({
       params={{ id: String(neighbor.id) }}
       state={{ neighborsOrigin: origin }}
       className={className}
-      title={children ? undefined : neighbor.name}
     >
       {children ?? neighbor.name}
     </Link>
@@ -56,7 +54,14 @@ export function NeighborCard({ neighbor }: { neighbor: NeighborDetail }) {
         />
       </div>
       <div className={captionClass}>
-        <CardCaption name={name} summary={galaxies} />
+        <h2 className="max-w-full truncate font-heading text-base/6 font-semibold" title={name}>
+          {name}
+        </h2>
+        {galaxies ? (
+          <p className="max-w-full truncate text-xs/4 text-muted-foreground" title={galaxies}>
+            {galaxies}
+          </p>
+        ) : null}
       </div>
     </NeighborLink>
   );

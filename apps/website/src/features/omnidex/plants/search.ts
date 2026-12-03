@@ -10,14 +10,11 @@ export const sortOptions = {
   "name-desc": "名称：降序",
   "quality-asc": "品阶：从低到高",
   "quality-desc": "品阶：从高到低",
-  ...memberSortOptions,
-  ...harvestSortOptions,
 };
 export const seedSortOptions = {
   original: sortOptions.original,
   "name-asc": sortOptions["name-asc"],
   "name-desc": sortOptions["name-desc"],
-  ...harvestSortOptions,
 } satisfies Partial<Record<Sort, string>>;
 export const filterKeys = [
   "categories",
@@ -60,7 +57,7 @@ const viewQuerySchema = z.object({
 
 export type ViewQuery = z.output<typeof viewQuerySchema>;
 export type Sort = ViewQuery["sort"];
-export type SeedSort = keyof typeof seedSortOptions;
+export type SeedSort = "original" | "name-asc" | "name-desc";
 export type SeedQuery = ViewQuery & { sort: SeedSort };
 const views = ["items", "series", "seeds", "harvestablePlants"] as const;
 export type View = (typeof views)[number];
@@ -97,10 +94,7 @@ const harvestableQuerySchema = viewQuerySchema
 const seedQuerySchema = z
   .object({
     q: z.string().catch("").default(""),
-    sort: z
-      .enum(Object.keys(seedSortOptions) as SeedSort[])
-      .catch("original")
-      .default("original"),
+    sort: z.enum(["original", "name-asc", "name-desc"]).catch("original").default("original"),
     series: stringList.default([]),
     harvestCounts: stringList
       .transform((values) =>
@@ -160,4 +154,3 @@ export const compactPlantsSearchMiddleware: SearchMiddleware<PlantsSearch> = ({ 
   } = result;
   return { ...other, ...compactPlantsSearch(result) } as PlantsSearch;
 };
-import { harvestSortOptions, memberSortOptions } from "../sort";
