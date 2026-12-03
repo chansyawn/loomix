@@ -1,47 +1,23 @@
 # 网站应用
 
-> **维护范围** 开发入口、页面接入方式或数据解释规则变化时，更新本文。仅调整布局、按钮位置或图片展示顺序时，无需更新。
+> **维护范围** 开发入口、页面接入方式或资源加载与排障流程变化时，更新本文。
 
 ## 本地开发
 
 按[根 README](../../README.md#本地开发)安装依赖、准备资源并启动网站。日常在仓库根目录运行 `vp run website#test` 执行非 UI 测试，加 `watch` 可持续监听。用 `vp run website#build` 构建网站，页面交互通过人工验收。
 
-## 使用网站
-
-从顶栏打开全站搜索，在「全部」留空时可以查看每种内容的一条搜索示例。切换到具体范围即可浏览该范围的全部记录。每条结果显示正式名称和图鉴分类或内容类型，选择后进入对应详情或专题。
-
-列表支持名称片段、拼音与首字母搜索，例如 `fanqie` 或 `fq` 都能查找「番茄」。复制列表地址可分享筛选和视图。在侧栏底部选择「安装应用」可将网站安装为网页应用，安装后查询资料仍需联网。
-
-在侧栏底部打开「外观」，可切换浅色、暗色或跟随系统。网站会在当前浏览器记住选择。
-
-从侧栏「专题 → 染发」进入查询。在「按发色查」选择目标色系和配方，点可用花材的花名或花图可打开图鉴详情。在「按花材查」搜索并点选手里的花，即可查看染发匹配色和可染发色，展开色系可查看搭配花材。选定花材品阶后，双花配方的两种花材都须符合该品阶。「配色总览」中，点配色格可筛选匹配花材，点花材格可反查配方，再点同一格可取消选择。
-
-花朵详情的「用于染发」直接列出这朵花的染发匹配色和可染发色。展开色系可查看候选色调和搭配花材。
-
-配方区和花材区都用 `—` 表示被当前条件过滤的格子。花材区的 `·` 表示该系列没有这种染发匹配色的花材，配方色块上的斜杠表示缺少花材。双花配方需要两种不同的花材，匹配色相同也可以搭配。
-
-从侧栏「专题 → 花卉杂交」查看杂交派生图。点选品种可切换图谱，点图中的花朵可打开图鉴详情。复制当前地址即可分享所选品种。
-
 ## 接入列表或详情页
 
 - 在 [features](src/features/) 下按领域组织查询和展示，由 [routes](src/routes/) 接入路由。路由树自动生成。
 - 新列表向[共享列表](src/features/list-page/)提供查询结果、筛选控件、表格列和卡片内容。
-- 详情页使用[共享详情组件](src/features/detail-page/)。便于扫读的属性放在概览，需要比较候选、核对用量或按顺序阅读的内容放入独立章节。可参考[菜肴详情](src/features/dishes/detail-presentation.tsx)。
-- 物品详情的「关联物品」按玩家会来回对照的关系分组，例如同款装扮、同一友邻的其他装扮、种植与收获。家具套组、装扮套装和生物、植物、菜肴系列都按目录顺序展示完整成员。集合概览可切换到任一成员，成员页可切换到概览和其余成员。
-- [关联导航查询](src/features/omnidex/detail-navigation-model.ts)保留所有非空分组。每组列出所有可打开的其他详情，组内按物品 ID 去重。同一物品属于多个分组时，在每组内分别展示。
-- 玩法专题使用顶层路由（如 `/hair-dyeing`），在[导航分组](src/features/layout/navigation.ts)登记。[染发专题](src/features/topics/hair-dyeing/data.ts)从同一资源清单读取染发数据、物品目录和图片索引，和花朵详情共用鲜花匹配规则。
+- 详情页使用[共享详情组件](src/features/detail-page/)。
+- 玩法专题使用顶层路由，在[导航分组](src/features/layout/navigation.ts)登记。
 - 为公开入口在路由的 `head` 中维护独立标题和描述，通过[共享 SEO 函数](src/infrastructure/seo/head.ts)生成规范 URL。希望搜索引擎收录该入口时，在 [sitemap 清单](src/infrastructure/seo/sitemap.ts)登记规范路径，并检查初始 HTML 的 `canonical` 与 sitemap 一致。
 
 ## 数据与资源
 
-首页 App 与 widget 在[桌面目录](src/features/home/desktop-items.ts)注册。万象收藏及其分类沿用导航路由。在[桌面布局](src/features/home/desktop-layout.ts)的每档 `slots` 中按显示顺序添加或移动入口，并为 widget 指定占格。
+首页 App 与 widget 在[桌面目录](src/features/home/desktop-items.ts)注册。在[桌面布局](src/features/home/desktop-layout.ts)的每档 `slots` 中按显示顺序添加或移动入口，并为 widget 指定占格。
 
-首页「近期活动」以北京时间展示[配置事件](src/features/events/events.ts)和友邻生日，展示范围见[活动筛选](src/features/events/recent-entries.ts)。维护事件时使用唯一 ID，开服或截止等时点填写 `kind: "point"` 和 `at`，持续活动填写 `kind: "interval"`、`startsAt` 和 `endsAt`。时刻使用带时区的 ISO 格式，例如 `2026-12-04T10:00:00+08:00`。结束时刻不计入活动区间。友邻生日只需维护月日。
-
-[资源读取器](src/infrastructure/resources.ts)按资源清单校验并加载领域文档。解释物品和集合的身份时查[领域术语表](../../GLOSSARY.md#收录与图鉴)。例如，关联视图中的 `browsable` 只控制该处的链接，用它判断正式收录会漏掉有独立详情的友邻装扮。
-
-涉及购买报价、星屿探索或小栖地条件时，以[业务确认与调查](../../tools/extraction/docs/business-investigation.md)中的证据区分客户端配置和游戏实际行为。调整跨页面筛选入口时，查[标签筛选策略](docs/tag-filter-policy.md)。
-
-货币道具详情的「商店支付」按直接交付的正式物品汇总报价。按价格排序时采用左列显示值，限时价可能低于该值。见[报价汇总](src/features/miscellaneous/utility-uses.ts)。
+[资源读取器](src/infrastructure/resources.ts)按资源清单校验并加载数据。
 
 数据或图片加载失败时，先按[根 README](../../README.md#环境配置)确认资源地址，再按[发布契约检查](docs/release-checks.md#运行方式)验证对应版本。
