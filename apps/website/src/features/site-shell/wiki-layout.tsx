@@ -10,7 +10,7 @@ export function WikiLayout({ children }: { children: ReactNode }) {
   const [headerActions, setHeaderActions] = useState<HTMLDivElement | null>(null);
   const navigation = useSiteNavigation();
   return (
-    <div className="pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+    <div className="pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:bg-sidebar">
       <SidebarProvider className="h-dvh overflow-hidden md:h-svh">
         <AppSidebar activePath={navigation.activePath} />
         <SidebarInset className="min-h-0 min-w-0 overflow-clip">
