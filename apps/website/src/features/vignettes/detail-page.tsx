@@ -29,7 +29,15 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
   return (
     <DetailPage
       imageAspect="aspect-2/1"
-      image={<ResourceImage image={entry.image} name={entry.name} eager className="aspect-2/1" />}
+      image={
+        <ResourceImage
+          image={entry.image}
+          name={entry.name}
+          variant="cover"
+          eager
+          className="aspect-2/1"
+        />
+      }
       title={entry.name}
       titleMetadata={
         <DetailTitleMetadata id={entry.id} category="小栖地">
