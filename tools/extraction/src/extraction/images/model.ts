@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { EvidenceSourceSchema } from "../evidence/domain-schema.ts";
 import type { ImageRef } from "@loomix/schema/assets";
-import { ImageVariantSchema } from "@loomix/schema/assets";
+import { ImageRefSchema, ImageVariantSchema } from "@loomix/schema/assets";
 import type { EvidenceSource } from "../evidence/domain-schema.ts";
 import { digest } from "../../workflow/hashing.ts";
 
@@ -99,6 +99,7 @@ export const originalImageSchema = z.strictObject({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
 });
+export const imageJobSchema = ImageRefSchema.extend({ original: originalImageSchema });
 export const imageObjectSchema = z.strictObject({
   key: hashSchema,
   packageSha256: hashSchema,

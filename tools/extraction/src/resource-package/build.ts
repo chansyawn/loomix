@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { WEBSITE_FORMAT_VERSION, buildSearchIndex } from "@loomix/schema/website-resources";
 import { cacheRoot } from "../paths.ts";
 import {
   assertStageDestination,
@@ -18,28 +18,30 @@ import { digest, inventory } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash } from "../workflow/identity.ts";
 import { writeJson } from "../workflow/json.ts";
 import { withLock } from "../workflow/lock.ts";
-import { readVerifiedExtraction } from "../extraction/bundle.ts";
+import { readPackageInput } from "../extraction/bundle.ts";
 import { renderImages } from "./images.ts";
 import {
   assertPackageFileSet,
   validatePackageWebsite,
   verifySealedResourcePackage,
 } from "./verify.ts";
-import { VALIDATION_FILE } from "./files.ts";
+import { VALIDATION_FILE, WEBSITE_RESOURCE_DIRECTORY } from "./files.ts";
+import { writePages } from "./projections/write.ts";
+import { releaseChecks, runReleaseChecks } from "./checks/index.ts";
 
 export async function buildResourcePackage(extractionReference: string): Promise<StageLocation> {
   const { directory: extractionDirectory, id: extractionId } = resolveStage(
     "extraction",
     extractionReference,
   );
-  const extraction = await readVerifiedExtraction(extractionDirectory, extractionId);
+  const extraction = await readPackageInput(extractionDirectory, extractionId);
   if (extraction.manifest.profileHash !== profileHash)
     throw new Error("Extraction profile differs from the current profile; extract again");
-  const implementation = await implementationRevision();
+  const implementation = await implementationRevision("resource-package");
   const inputs = await stageInputs(extractionDirectory, extraction.manifest);
   const resourcePackageId = digest({
     stageManifestVersion: STAGE_MANIFEST_VERSION,
-    formatVersion: FORMAT_VERSION,
+    formatVersion: WEBSITE_FORMAT_VERSION,
     extractionId,
     inputs: inputs.sha256,
     implementation,
@@ -64,7 +66,16 @@ export async function buildResourcePackage(extractionReference: string): Promise
     }
     const staging = fs.mkdtempSync(`${directory}.staging-`);
     try {
-      await renderImages(staging, extraction);
+      await runReleaseChecks(
+        {
+          dataset: extraction.dataset,
+          searchIndex: buildSearchIndex(extraction.dataset),
+        },
+        releaseChecks,
+        console.error,
+      );
+      const index = await renderImages(staging, extraction);
+      writePages(path.join(staging, WEBSITE_RESOURCE_DIRECTORY), extraction.dataset, index);
       const { validation, files } = await validatePackageWebsite(staging, extraction.dataset);
       writeJson(path.join(staging, VALIDATION_FILE), validation);
       assertPackageFileSet(staging, files);
@@ -84,9 +95,9 @@ export async function buildResourcePackage(extractionReference: string): Promise
       await verifyStageInputs(
         manifest,
         extractionDirectory,
-        (await readVerifiedExtraction(extractionDirectory, extractionId)).manifest,
+        await readManifest(extractionDirectory, "extraction", extractionId),
       );
-      if ((await implementationRevision()) !== implementation)
+      if ((await implementationRevision("resource-package")) !== implementation)
         throw new Error("Implementation changed during resource packaging; rerun package");
       await publishManifest(staging, manifest);
       fs.renameSync(staging, directory);

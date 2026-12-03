@@ -5,7 +5,7 @@ import { Checkbox } from "@/ui/components/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/components/collapsible";
 import { Field, FieldLabel } from "@/ui/components/field";
 import { cn } from "@/ui/lib/utils";
-import type { FilterOption } from "./filter-types";
+import type { FilterOption } from "@loomix/schema/website-views/omnidex/filter-types";
 import { ConceptIcon } from "./concept-icon";
 
 function subtreeContainsSelected(option: FilterOption, selected: string[]): boolean {

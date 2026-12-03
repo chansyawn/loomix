@@ -50,7 +50,7 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
       return { to: "/starsea", search: { region: target.id } } as const;
     case "flowerSeries":
       return { to: "/flowers", search: { series: target.id } } as const;
-    case "topic":
+    case "tool":
       return { to: target.id, search: {} } as const;
   }
 }

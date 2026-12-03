@@ -1,8 +1,8 @@
 import type { CollectionMemberKind } from "@loomix/schema/catalog";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import type { CatalogEntrySummary } from "./data/entry";
+import type { CatalogEntrySummary } from "@loomix/schema/website-views/omnidex/data/entry";
 import { relatedItemLocation } from "./entry-location";
-import { collectionLabels } from "./collection-labels";
+import { collectionLabels } from "@loomix/schema/website-views/omnidex/collection-labels";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { ItemDisplayCard } from "./item-display-card";

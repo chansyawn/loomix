@@ -2,12 +2,11 @@ import { createHash } from "node:crypto";
 import { sharedImagePath } from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema, type ReleaseMarker } from "@loomix/schema/release";
 import {
-  assembleWebsiteResources,
+  pageKey,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceManifestSchema,
-  type WebsiteResourceDocumentType,
-  type WebsiteResources,
 } from "@loomix/schema/website-resources";
+import { parsePage } from "@loomix/schema/website-views/documents";
 
 export const immutableCacheControl = "public, max-age=31536000, immutable";
 export function sha256(bytes: Uint8Array): string {
@@ -41,10 +40,15 @@ async function requestResource(
     headers: { Origin: origin },
     cache,
   });
-  if (!response.ok) throw new Error(`Resource ${url.pathname} returned HTTP ${response.status}`);
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`Resource ${url.pathname} returned HTTP ${response.status}`);
+  }
   const allowedOrigin = response.headers.get("access-control-allow-origin");
-  if (allowedOrigin !== "*" && allowedOrigin !== origin)
+  if (allowedOrigin !== "*" && allowedOrigin !== origin) {
+    await response.body?.cancel();
     throw new Error(`Resource ${url.pathname} is missing website CORS access`);
+  }
   return response;
 }
 
@@ -100,27 +104,36 @@ export async function verifyPublishedManifest(
   return { marker, manifest };
 }
 
-export async function downloadRelease(
+export async function verifyPublishedRelease(
   value: string,
   request: typeof fetch = fetch,
   origin = "https://loomix.fun",
   expectedMarker?: ReleaseMarker,
-): Promise<WebsiteResources> {
+  { full = false } = {},
+) {
   const base = parseReleaseBase(value);
   const fetchFile = async (name: string): Promise<Buffer> =>
     Buffer.from(await (await requestResource(new URL(name, base), request, origin)).arrayBuffer());
-  const { manifest } = await verifyPublishedManifest(value, request, origin, expectedMarker);
-  const documents = new Map<WebsiteResourceDocumentType, unknown>();
-  await Promise.all(
-    manifest.files.map(async (file) => {
-      const bytes = await fetchFile(file.path);
-      if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
-        throw new Error(`Document SHA-256 or size mismatch: ${file.path}`);
-      documents.set(file.kind, JSON.parse(bytes.toString("utf8")));
-    }),
-  );
-  const resources = assembleWebsiteResources(manifest, documents);
-  const image = resources.imageIndex.images[0];
+  const release = await verifyPublishedManifest(value, request, origin, expectedMarker);
+  const { manifest } = release;
+  const details = new Set<string>();
+  const pages = full
+    ? manifest.files
+    : manifest.files.filter(({ path }) => {
+        const key = pageKey(path, manifest.locale)!;
+        if (key === "lists/furniture" || key === "lists/starsea") return true;
+        const detail = /^details\/[^/]+/.exec(key)?.[0];
+        if (!detail || details.has(detail)) return false;
+        details.add(detail);
+        return true;
+      });
+  await runInBatches(pages, async (file) => {
+    const bytes = await fetchFile(file.path);
+    if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
+      throw new Error(`Document SHA-256 or size mismatch: ${file.path}`);
+    parsePage(pageKey(file.path, manifest.locale)!, JSON.parse(bytes.toString("utf8")));
+  });
+  const image = manifest.images[0];
   if (image) {
     const response = await requestResource(
       new URL(sharedImagePath(image.file), base),
@@ -141,5 +154,17 @@ export async function downloadRelease(
     )
       throw new Error(`Public image verification failed: ${image.file}`);
   }
-  return resources;
+  return release;
+}
+
+export async function runInBatches<Entry>(
+  entries: readonly Entry[],
+  run: (entry: Entry) => Promise<void>,
+): Promise<void> {
+  const batchSize = 8;
+  for (let offset = 0; offset < entries.length; offset += batchSize) {
+    const outcomes = await Promise.allSettled(entries.slice(offset, offset + batchSize).map(run));
+    const failure = outcomes.find((outcome) => outcome.status === "rejected");
+    if (failure) throw failure.reason;
+  }
 }

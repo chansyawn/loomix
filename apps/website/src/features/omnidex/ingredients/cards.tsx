@@ -1,7 +1,7 @@
-import type { IngredientItem } from "../data/entry";
+import type { IngredientItem } from "@loomix/schema/website-views/omnidex/data/entry";
 import { ItemDisplayCard } from "../item-display-card";
-import { ingredientLeafTags } from "./model";
-import type { IngredientsData } from "./model";
+import { ingredientLeafTags } from "@loomix/schema/website-views/omnidex/ingredients/model";
+import type { IngredientsData } from "@loomix/schema/website-views/omnidex/ingredients/model";
 
 export function IngredientCard({ item, data }: { item: IngredientItem; data: IngredientsData }) {
   const tags = ingredientLeafTags(data, item.id);

@@ -1,7 +1,10 @@
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { expect, test } from "vite-plus/test";
 import { material, reference, vignette } from "../../../../../packages/schema/tests/fixture";
-import { createRequirementMatcher, findVignetteUses } from "./requirement-matching";
+import {
+  createRequirementMatcher,
+  findVignetteUses,
+} from "@loomix/schema/website-views/vignettes/requirement-matching";
 
 const tagIndex = createGameplayTagIndex([
   { id: 10, internalName: "食物", displayName: null, parentId: null },

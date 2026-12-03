@@ -10,8 +10,13 @@ import {
   reference,
   vignette,
 } from "../../../../../packages/schema/tests/fixture";
-import { findVignetteUses } from "./requirement-matching";
-import { creatureVignettes, neighborVignettes, toVignetteDetail, toVignetteList } from "./view";
+import { findVignetteUses } from "@loomix/schema/website-views/vignettes/requirement-matching";
+import {
+  creatureVignettes,
+  neighborVignettes,
+  toVignetteDetail,
+  toVignetteList,
+} from "@loomix/schema/website-views/vignettes/view";
 import { neighborFixture } from "../neighbors/fixture";
 
 const entry = vignette();

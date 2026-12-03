@@ -7,7 +7,7 @@ import {
 import { ResourceImage } from "@/features/resources/resource-image";
 import { VignetteLink, type VignetteOrigin } from "./navigation";
 import { vignetteCardPresentation } from "./vignette-card";
-import { siteLabels, type VignetteSummary } from "./view";
+import { siteLabels, type VignetteSummary } from "@loomix/schema/website-views/vignettes/view";
 
 export const vignetteListPresentation = {
   toolbar: { title: "小栖地", searchLabel: "搜索小栖地名称", placeholder: "搜索小栖地名称或拼音…" },

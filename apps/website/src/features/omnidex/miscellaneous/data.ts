@@ -1,16 +1,6 @@
-import { loadOmnidexIndexes } from "../data/load";
-import type { OmnidexIndexes } from "../data/indexes";
-import type { MiscellaneousItem } from "./model";
+import { readPage } from "@/features/resources/reader";
+export type { MiscellaneousData } from "@loomix/schema/website-views/omnidex/miscellaneous/data";
 
-export type MiscellaneousData = MiscellaneousItem[];
-
-export function projectMiscellaneous({ listed, base }: OmnidexIndexes) {
-  return {
-    items: listed.filter((item) => item.kind === "material").map(base),
-    utilities: listed.filter((item) => item.kind === "utilityItem").map(base),
-  };
-}
-
-export async function loadMiscellaneous() {
-  return projectMiscellaneous(await loadOmnidexIndexes());
+export function loadMiscellaneous() {
+  return readPage("lists/miscellaneous");
 }

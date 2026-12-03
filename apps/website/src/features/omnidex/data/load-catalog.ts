@@ -1,15 +1,7 @@
-import type { Catalog } from "@loomix/schema/catalog";
-import type { createResourceReader } from "@/features/resources/reader";
-import { readOmnidexDocuments } from "./load";
-import { createCatalogIndex } from "./catalog";
-import { CATALOG_TAG_FILTER_POLICY } from "./tag-filter-policy";
+import { readPage } from "@/features/resources/reader";
+import { catalogTagSelection } from "@loomix/schema/website-views/omnidex/tags";
 
-export async function loadCatalogIndex(
-  read?: ReturnType<typeof createResourceReader>,
-  catalogDocument?: Promise<Catalog>,
-) {
-  const { catalog, imageIndex, gameplayTags } = await readOmnidexDocuments(read, catalogDocument);
-  return createCatalogIndex(catalog, imageIndex, gameplayTags, {
-    tagPolicy: CATALOG_TAG_FILTER_POLICY,
-  });
+export async function loadCatalogIndex() {
+  const { rows, tags } = await readPage("lists/catalog");
+  return { rows, tags: catalogTagSelection(tags) };
 }

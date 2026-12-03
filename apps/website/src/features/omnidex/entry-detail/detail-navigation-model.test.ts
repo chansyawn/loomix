@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { catalogFixture, imageIndexFixture } from "../data/fixture";
 import { catalogDetailFixture } from "../data/fixture";
-import { catalogEntryDetail } from "./catalog-entry-detail";
+import { catalogEntryDetail } from "@loomix/schema/website-views/omnidex/entry-detail/catalog-entry-detail";
 
 function detailGroups(...records: object[]) {
   const { catalog, gameplayTags } = catalogFixture({}, records);

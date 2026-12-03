@@ -76,12 +76,11 @@ test("原子替换成功后清理出错仍报告配置已更新", async () => {
   expect(await readdir(path.dirname(address))).toEqual(["resource-address.json"]);
 });
 
-test("拒绝无效原配置并释放发布锁", async () => {
+test("允许用已核验地址原子替换旧配置", async () => {
   const { root, address, lock } = await fixture();
-  const action = vi.fn();
   await writeFile(address, "{}");
-  await expect(withResourceAddressConfig(root, action)).rejects.toThrow();
-  expect(action).not.toHaveBeenCalled();
-  expect(await readFile(address, "utf8")).toBe("{}");
+  const next = "https://assets.loomix.fun/releases/new/";
+  await withResourceAddressConfig(root, (session) => session.commit(next));
+  expect(JSON.parse(await readFile(address, "utf8"))).toEqual({ resourceBaseUrl: next });
   await expect(access(lock)).rejects.toThrow();
 });

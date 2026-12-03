@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { Skeleton } from "@/ui/components/skeleton";
 import { DisplayBase, DisplayBaseTint } from "@/features/wiki-pages/list-page/display-base";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import type { CatalogEntrySummary } from "./data/entry";
+import type { CatalogEntrySummary } from "@loomix/schema/website-views/omnidex/data/entry";
 import { catalogEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 import { PrismaticBaseLayers } from "./prismatic-base-layers";

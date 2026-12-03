@@ -15,7 +15,7 @@ import type { DishesSearch, DishView, FilterKey, ViewQuery } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { dishesTableColumns } from "./table-columns";
 import { title, listPresentation } from "./list-presentation";
-import { normalizeIngredientSelection } from "../ingredients/tag-filter";
+import { normalizeIngredientSelection } from "@loomix/schema/website-views/omnidex/ingredients/tag-filter";
 
 type SearchUpdate = DishesSearch | ((previous: DishesSearch) => DishesSearch);
 

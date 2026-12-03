@@ -45,7 +45,6 @@ export async function withResourceAddressConfig<T>(
       JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() }),
     );
     const original = await readFile(address);
-    parseResourceAddressConfig(JSON.parse(original.toString("utf8")));
     return await action({
       async commit(resourceBaseUrl) {
         if (committed) throw new Error("网站资源地址配置已经提交");

@@ -1,8 +1,8 @@
 import { expect, test } from "vite-plus/test";
-import { CATALOG_TAG_FILTER_POLICY } from "../data/tag-filter-policy";
+import { CATALOG_TAG_FILTER_POLICY } from "@loomix/schema/website-views/omnidex/data/tag-filter-policy";
 import { addFixtureRecords, catalogFixture, imageIndexFixture } from "../data/fixture";
 import { catalogDetailFixture } from "../data/fixture";
-import { entryOverview } from "./entry-overview";
+import { entryOverview } from "@loomix/schema/website-views/omnidex/entry-detail/entry-overview";
 import { giftPreferenceGroup } from "./item-relation-presentation";
 import { overviewFieldGroups } from "./overview-fields";
 
@@ -132,16 +132,13 @@ test("通用信息以单个字段按引用顺序平铺所有筛选链接，包�
   ]);
   expect(overview.detailTags.origin).toMatchObject([{ name: "禾夏风味", filterable: true }]);
   const effects = { title: "食用效果", fields: [] };
-  const preferences = giftPreferenceGroup({
-    status: "ready",
-    value: [
-      {
-        level: "favor",
-        name: "好感",
-        neighbors: [{ id: 1, name: "蛮蛮", avatar: null, specified: false, tags: ["含水果"] }],
-      },
-    ],
-  });
+  const preferences = giftPreferenceGroup([
+    {
+      level: "favor",
+      name: "好感",
+      neighbors: [{ id: 1, name: "蛮蛮", avatar: null, specified: false, tags: ["含水果"] }],
+    },
+  ]);
   const groups = overviewFieldGroups(
     overview,
     { image: null, sections: [], consumptionEffects: effects },

@@ -3,12 +3,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "vite-plus/test";
-import { documentPath, WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
+import { pagePath, WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
 import { inventory } from "../workflow/hashing.ts";
 import { safeOutput } from "./output.ts";
 import { replaceLocalResources } from "./replace.ts";
 
-const indexFile = documentPath("image-index", "zh-CN");
+const indexFile = pagePath("zh-CN", "lists/catalog");
 
 async function fixture(onFinished: (cleanup: () => void) => void) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-install-"));
@@ -20,6 +20,7 @@ async function fixture(onFinished: (cleanup: () => void) => void) {
     [source, "new", "b"],
   ]) {
     fs.mkdirSync(path.join(directory, "assets"), { recursive: true });
+    fs.mkdirSync(path.dirname(path.join(directory, indexFile)), { recursive: true });
     fs.writeFileSync(path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE), version);
     fs.writeFileSync(path.join(directory, indexFile), version);
     fs.writeFileSync(path.join(directory, "assets", `${hash.repeat(64)}.webp`), version);

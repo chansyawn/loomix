@@ -10,21 +10,20 @@ import {
   publishRelease,
   withUploadProgress,
 } from "@loomix/resources/release";
-import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
 import { defaultLocalResourcesPath, repoRoot } from "./resource-config.ts";
 import { publicationDependencies, publishWebsiteResources } from "./resource-publication.ts";
 import { verifyWebsiteRelease } from "./verify-release.ts";
 
 const usage = `资源命令：
   vp run resources publish [--dry-run]
-  vp run resources verify [--local | --url <地址>]
+  vp run resources verify [--local | --url <地址> [--full]]
   vp run resources list [--bucket <桶>]
   vp run resources gc [--bucket <桶>] [--release <发布 ID>]... [--apply <计划 ID>]
   vp run resources upload [--content <目录>] [--bucket <桶>] [--dry-run]
 
 发布和上传的 --dry-run 离线校验网站资源，返回未占号的候选 ID。
 gc 默认预演。准备执行前，确认指定版本已退出使用。
-upload 校验和上传网站资源。publish 还执行网站检查并更新网站资源地址配置。`;
+upload 校验和上传网站资源。publish 还执行公网全量复核并更新网站资源地址配置。`;
 
 function parseOptions<Options extends ParseArgsOptionsConfig>(args: string[], options: Options) {
   const { values } = parseArgs({
@@ -64,17 +63,18 @@ async function main([command, ...args]: string[]): Promise<void> {
       const values = parseOptions(args, {
         local: { type: "boolean" },
         url: { type: "string" },
+        full: { type: "boolean" },
       } as const);
       if (!values) return;
-      if (values.local && values.url !== undefined) throw new Error("--local 和 --url 互斥");
+      if (values.local && (values.url !== undefined || values.full))
+        throw new Error("--local 与 --url、--full 互斥");
       if (values.local) {
         const directory = path.join(repoRoot, defaultLocalResourcesPath);
         const content = await validateWebsiteResources(directory);
-        await runReleaseChecks(content.websiteResources, releaseChecks, console.error);
         printResult({ source: "local", directory, manifestSha256: content.manifestSha256 });
       } else {
         const url = values.url === undefined ? undefined : parseReleaseBase(values.url).href;
-        const resourceBaseUrl = await verifyWebsiteRelease(url, console.error);
+        const resourceBaseUrl = await verifyWebsiteRelease(url, values.full);
         printResult({ source: "remote", resourceBaseUrl });
       }
       return;

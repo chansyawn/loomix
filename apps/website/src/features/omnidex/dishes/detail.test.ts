@@ -1,10 +1,10 @@
-import { isNotFound } from "@tanstack/react-router";
+import { loadCategoryDetail } from "@/features/omnidex/data/fixture";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { catalogFixture, fixtureRequest } from "../data/fixture.ts";
-import type { DishItem, DishSeries } from "./model.ts";
-import { createIngredientTagSource } from "../ingredients/tag-source";
-import { dishesDetail, loadDishesDetail, parseDishId } from "./detail";
+import type { DishItem, DishSeries } from "@loomix/schema/website-views/omnidex/dishes/model";
+import { createIngredientTagSource } from "@loomix/schema/website-views/omnidex/ingredients/tag-source";
+import { dishesDetail } from "@loomix/schema/website-views/omnidex/dishes/detail";
 
 const first: DishItem = {
   id: 1,
@@ -58,26 +58,12 @@ const data = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("dish details", () => {
-  it("accepts positive safe integer IDs and rejects malformed addresses", () => {
-    expect(parseDishId("1")).toBe(1);
-    for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"]) {
-      try {
-        parseDishId(value);
-        throw new Error("Expected not found");
-      } catch (error) {
-        expect(isNotFound(error)).toBe(true);
-      }
-    }
-  });
-
   it("returns known series memberships and reports incomplete membership data", () => {
     expect(dishesDetail(data, "items", 1)).toEqual({
       kind: "item",
       record: first,
-      catalogItems: data.items,
-      ingredientTagSource: data.ingredientTagSource,
-      ingredientItemsById: data.ingredientItemsById,
       series: [group],
+      slots: [],
       hasUnconfirmedSeriesMembership: true,
     });
     expect(dishesDetail({ ...data, series: [] }, "items", 1)).toMatchObject({ series: [] });
@@ -102,19 +88,19 @@ describe("dish details", () => {
         dishesDetail(data, view, id);
         throw new Error("Expected not found");
       } catch (error) {
-        expect(isNotFound(error)).toBe(true);
+        expect(error).toBeInstanceOf(Error);
       }
     }
   });
 
   it("loads validated content and keeps network or schema failures retryable", async () => {
     vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ dishes: data }))));
-    expect(await loadDishesDetail("items", "1")).toMatchObject({
+    expect(await loadCategoryDetail("dishes", "1")).toMatchObject({
       record: first,
     });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadDishesDetail("items", "1")).rejects.toThrow("503");
+    await expect(loadCategoryDetail("dishes", "1")).rejects.toThrow("503");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-    await expect(loadDishesDetail("items", "1")).rejects.toThrow();
+    await expect(loadCategoryDetail("dishes", "1")).rejects.toThrow();
   });
 });

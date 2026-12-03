@@ -1,11 +1,9 @@
+import { loadCategoryDetail } from "@/features/omnidex/data/fixture";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import type { CreatureItem } from "../creatures/model";
-import type { MiscellaneousItem } from "../miscellaneous/model";
+import type { CreatureItem } from "@loomix/schema/website-views/omnidex/creatures/model";
+import type { MiscellaneousItem } from "@loomix/schema/website-views/omnidex/miscellaneous/model";
 import { catalogFixture, fixtureRequest } from "../data/fixture";
 import { plantItemFixture, plantsDataFixture } from "../plants/fixture";
-import { loadPlantsDetail } from "../plants/detail";
-import { loadCreaturesDetail } from "../creatures/detail";
-import { loadMiscellaneousDetail } from "../miscellaneous/detail";
 import { loadDishes } from "../dishes/data";
 import { categoryExpression, recipeFixture, recipeSlot } from "./fixture";
 
@@ -59,23 +57,23 @@ describe("ingredient data loading", () => {
     const request = setupResources();
     const dishes = await loadDishes();
     expect(dishes.ingredients.itemsById.size).toBe(3);
-    expect(request).toHaveBeenCalledTimes(4);
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   it("adds cooking usage to existing plant, creature and miscellaneous detail routes without separate requests", async () => {
     const request = setupResources();
-    const plant = await loadPlantsDetail("items", "1");
+    const plant = await loadCategoryDetail("plants", "1");
     expect(plant.kind === "item" && plant.cooking?.dishes[0].dish.id).toBe(100);
-    expect(request).toHaveBeenCalledTimes(4);
+    expect(request).toHaveBeenCalledTimes(1);
     request.mockClear();
-    const creature = await loadCreaturesDetail("items", "2");
+    const creature = await loadCategoryDetail("creatures", "2");
     expect(creature.kind === "item" && creature.cooking?.dishes[0].dish.id).toBe(100);
-    expect(request).toHaveBeenCalledTimes(4);
+    expect(request).toHaveBeenCalledTimes(1);
     request.mockClear();
-    const material = await loadMiscellaneousDetail("3");
+    const material = await loadCategoryDetail("miscellaneous", "3");
     expect(material.record.id).toBe(3);
     expect(material.cooking?.dishes[0].dish.id).toBe(100);
-    expect(request).toHaveBeenCalledTimes(4);
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   it("keeps ingredient-backed resource failures retryable", async () => {

@@ -1,7 +1,10 @@
 import { displayValues } from "../display-values";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
-import type { CreatureItem, CreatureSeries } from "./model";
+import type {
+  CreatureItem,
+  CreatureSeries,
+} from "@loomix/schema/website-views/omnidex/creatures/model";
 import { recordColumns, MembershipCell } from "../table-columns";
 import {
   TextCell,
@@ -11,7 +14,7 @@ import {
 import { ConceptValues } from "@/features/omnidex/concept-icon";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
-import { indexMembership } from "../data/membership";
+import { indexMembership } from "@loomix/schema/website-views/omnidex/data/membership";
 import type { View } from "./search";
 
 export type CreaturesRow = CreatureItem | CreatureSeries;

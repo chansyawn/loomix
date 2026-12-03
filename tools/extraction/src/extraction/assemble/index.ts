@@ -1,5 +1,6 @@
 import type { ImageRef } from "@loomix/schema/assets";
 import { assembleClientIcons } from "../client-icons/model.ts";
+import { conceptIconIndex } from "../client-icons/concepts.ts";
 import { assembleNeighborImages } from "../neighbor-images/model.ts";
 import { imageKey } from "@loomix/schema/assets";
 import { referencedImages } from "@loomix/schema/dataset/images";
@@ -7,7 +8,7 @@ import { parseDataset } from "@loomix/schema/dataset";
 import type { FieldEvidence } from "../evidence/domain-schema.ts";
 import { FieldEvidenceReportSchema } from "../evidence/domain-schema.ts";
 import { bindImages } from "../images/bind.ts";
-import type { OriginalImage } from "../images/model.ts";
+import type { ImageJob, OriginalImage } from "../images/model.ts";
 import type { ClientReadRecords } from "../model.ts";
 import { buildNeighbors } from "./neighbors.ts";
 import { neighborReferencedItemIds } from "../source/neighbors/references.ts";
@@ -127,6 +128,7 @@ export function assemble(
     context: observations.context,
     source: observations.source,
     gameplayTags: observations.gameplayTags,
+    conceptIcons: conceptIconIndex(observations.clientIcons),
     catalog,
     neighbors,
     starsea: {
@@ -210,10 +212,14 @@ export function assemble(
       ),
     })),
   });
-  const used = new Set(referencedImages(dataset).map(imageKey));
-  const jobs = bound.jobs.filter((job) => used.has(imageKey(job)));
-  if (jobs.length !== used.size)
-    throw new Error("Image jobs do not cover the dataset reference graph");
+  const byObject = new Map(originals.map((original) => [original.object, original]));
+  const boundJobs = new Set(bound.jobs.map(imageKey));
+  const jobs: ImageJob[] = referencedImages(dataset).map((image) => {
+    const original = byObject.get(image.assetId);
+    if (!original || (image.variant !== "concept-icon" && !boundJobs.has(imageKey(image))))
+      throw new Error(`Missing image job ${imageKey(image)}`);
+    return { ...image, original };
+  });
   return {
     dataset,
     fieldEvidence,

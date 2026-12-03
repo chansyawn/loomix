@@ -1,7 +1,7 @@
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { IngredientItem } from "../data/entry";
+import type { IngredientItem } from "@loomix/schema/website-views/omnidex/data/entry";
 import type { FilterGroup } from "../filter-panel";
-import type { IngredientsData } from "./model";
+import type { IngredientsData } from "@loomix/schema/website-views/omnidex/ingredients/model";
 import type { IngredientsQuery } from "./search";
 import {
   ingredientFilterGroups as buildIngredientFilterGroups,
@@ -9,9 +9,12 @@ import {
   ingredientTagCounts,
   ingredientTagMatcher,
   normalizeIngredientSelection,
-} from "./tag-filter";
-import type { IngredientTagCounts, IngredientTagSelection } from "./tag-filter";
-import type { IngredientTagGroupKey } from "./tag-filter-policy";
+} from "@loomix/schema/website-views/omnidex/ingredients/tag-filter";
+import type {
+  IngredientTagCounts,
+  IngredientTagSelection,
+} from "@loomix/schema/website-views/omnidex/ingredients/tag-filter";
+import type { IngredientTagGroupKey } from "@loomix/schema/website-views/omnidex/ingredients/tag-filter-policy";
 
 export function ingredientFilterGroups(
   data: IngredientsData,

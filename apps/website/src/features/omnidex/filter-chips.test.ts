@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { listFilterChips } from "./filter-chips";
-import type { FilterGroup } from "./filter-types";
+import type { FilterGroup } from "@loomix/schema/website-views/omnidex/filter-types";
 
 const treeGroup: FilterGroup<"tags"> = {
   key: "tags",

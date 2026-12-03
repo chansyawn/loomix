@@ -92,9 +92,12 @@ test("保留页签复合键、复用及空槽位，独立验收拒绝串换和�
   };
   const assembleFixture = (originals: (typeof original)[]) =>
     assemble(observations, originals, emptyFlowerHybridization(observations.source));
-  expect(() => assembleFixture([])).toThrow("Missing client icon original");
+  expect(() => assembleFixture([])).toThrow("Missing image job");
   const result = assembleFixture([original]);
-  expect(result.imageJobs).toEqual([]);
+  expect(result.imageJobs).toMatchObject([{ assetId: original.object, variant: "concept-icon" }]);
+  expect(result.dataset.conceptIcons.omnidexTabs.map(({ image }) => image)).toEqual(
+    Array(2).fill({ assetId: original.object, variant: "concept-icon" }),
+  );
   expect(result.imageBindings).toEqual([]);
   verifyClientIconSources(icons, result.dataset.catalog, tables);
   const changed = structuredClone(icons);

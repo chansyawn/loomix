@@ -2,7 +2,7 @@ import { sharedImageKey } from "@loomix/schema/assets";
 import { SHARED_IMAGE_LAYOUT } from "@loomix/schema/release";
 import { readRegularFile } from "./files.ts";
 import type { LocalImageFile, ValidatedWebsiteResources } from "./validate.ts";
-import { sha256 } from "./release.ts";
+import { runInBatches, sha256 } from "./release.ts";
 import { createReleaseId } from "./release-id.ts";
 import { PublicationError } from "./publication.ts";
 import type { ReleaseMarker } from "@loomix/schema/release";
@@ -22,7 +22,7 @@ async function reserveRelease(
   date: Date,
 ): Promise<ReleaseMarker> {
   for (let sequence = 1; sequence <= 999; sequence++) {
-    const release = createReleaseId(content.websiteResources.manifest, sequence, date);
+    const release = createReleaseId(content.manifest, sequence, date);
     const marker = {
       release,
       manifestSha256: content.manifestSha256,
@@ -44,7 +44,7 @@ async function reserveRelease(
     }
   }
   throw new Error(
-    `当日当前版本的发布序号已用尽：${createReleaseId(content.websiteResources.manifest, 999, date)}；请等待下一个 UTC 日期，不要覆盖或回收占号。`,
+    `当日当前版本的发布序号已用尽：${createReleaseId(content.manifest, 999, date)}；请等待下一个 UTC 日期，不要覆盖或回收占号。`,
   );
 }
 
@@ -93,27 +93,22 @@ async function uploadContent(
     totalBytes: content.imageFiles.reduce((sum, image) => sum + image.size, 0),
   };
   onProgress?.({ ...progress });
-  const batchSize = 8;
   let uploadedImageCount = 0;
-  let active = true;
-  try {
-    for (let offset = 0; offset < content.imageFiles.length; offset += batchSize) {
-      await Promise.all(
-        content.imageFiles.slice(offset, offset + batchSize).map(async (image) => {
-          if (await ensureImage(image, store)) uploadedImageCount++;
-          if (active) {
-            progress.completed++;
-            progress.completedBytes += image.size;
-            onProgress?.({ ...progress });
-          }
-        }),
-      );
+  let imageFailed = false;
+  await runInBatches(content.imageFiles, async (image) => {
+    try {
+      if (await ensureImage(image, store)) uploadedImageCount++;
+    } catch (error) {
+      imageFailed = true;
+      throw error;
     }
-  } finally {
-    active = false;
-  }
+    if (imageFailed) return;
+    progress.completed++;
+    progress.completedBytes += image.size;
+    onProgress?.({ ...progress });
+  });
   onProgress?.({ ...progress, phase: "finalizing" });
-  for (const document of content.documents) {
+  await runInBatches(content.documents, async (document) => {
     await store.put(
       `${prefix}${document.key}`,
       document.bytes,
@@ -121,7 +116,7 @@ async function uploadContent(
       document.sha256,
     );
     await store.verify(`${prefix}${document.key}`, document.bytes.length, document.sha256);
-  }
+  });
   const bytes = Buffer.from(JSON.stringify(marker));
   await store.put(`${prefix}_complete.json`, bytes, "application/json", sha256(bytes), "no-store");
   await store.verify(`${prefix}_complete.json`, bytes.length, sha256(bytes));

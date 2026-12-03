@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { S3Client } from "@aws-sdk/client-s3";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { WEBSITE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { publishValidatedContent } from "../src/publish.ts";
 import type { UploadProgress } from "../src/publish.ts";
@@ -13,8 +13,8 @@ import { validateWebsiteResources } from "../src/website-resources.ts";
 import { writeFixture, webp, imageKey, remoteImageKey } from "./fixture.ts";
 const directories: string[] = [];
 const date = new Date("2026-11-17T06:30:00Z");
-const firstId = `20261117-gtest-f${FORMAT_VERSION}-r001`;
-const secondId = `20261117-gtest-f${FORMAT_VERSION}-r002`;
+const firstId = `20261117-gtest-f${WEBSITE_FORMAT_VERSION}-r001`;
+const secondId = `20261117-gtest-f${WEBSITE_FORMAT_VERSION}-r002`;
 async function publishRelease(
   directory: string,
   store: ReleaseStore,
@@ -77,9 +77,9 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
     reusedImageCount: 0,
   });
   expect([...objects.keys()].at(-1)).toBe(`releases/${firstId}/_complete.json`);
-  expect(objects.has(`releases/${firstId}/zh-CN/neighbors.json`)).toBe(true);
-  expect(objects.has(`releases/${firstId}/zh-CN/starsea.json`)).toBe(true);
-  expect(objects.has(`releases/${firstId}/zh-CN/vignettes.json`)).toBe(true);
+  expect(objects.has(`releases/${firstId}/zh-CN/lists/neighbors.json`)).toBe(true);
+  expect(objects.has(`releases/${firstId}/zh-CN/lists/starsea.json`)).toBe(true);
+  expect(objects.has(`releases/${firstId}/zh-CN/lists/vignettes.json`)).toBe(true);
   const write = vi.spyOn(store, "tryReserve");
   expect(await publishRelease(directory, store)).toMatchObject({
     release: secondId,
@@ -96,7 +96,7 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
 
 test("an interrupted upload cannot produce a completion marker or reuse its release ID", async () => {
   const directory = await fixture();
-  const { store, objects } = memoryStore(`releases/${firstId}/image-index.json`);
+  const { store, objects } = memoryStore(`releases/${firstId}/zh-CN/lists/furniture.json`);
   await expect(publishRelease(directory, store)).rejects.toThrow("Write rejected");
   expect(objects.has(`releases/${firstId}/_complete.json`)).toBe(false);
   expect((await publishRelease(directory, store)).release).toBe(secondId);
@@ -197,7 +197,7 @@ test("rejects missing, extra, corrupt, and invalidly referenced images before pu
   await writeFile(path.join(directory, "assets/extra.webp"), webp);
   await expect(validateWebsiteResources(directory)).rejects.toThrow("exactly the declared");
   await rm(path.join(directory, "assets/extra.webp"));
-  await writeFile(path.join(directory, "zh-CN/catalog.json"), "{}");
+  await writeFile(path.join(directory, "zh-CN/lists/catalog.json"), "{}");
   await expect(validateWebsiteResources(directory)).rejects.toThrow();
 });
 
@@ -297,26 +297,25 @@ test("a failed upload suppresses progress from in-flight images and never comple
   const verify = store.verify.bind(store);
   const ready = deferred();
   const gate = deferred();
-  const late = deferred();
+  const failing = deferred();
   const updates: UploadProgress[] = [];
   store.verify = async (key, size, hash) => {
     await verify(key, size, hash);
     if (key === `images/${content.imageFiles[0].sha256}.webp`) {
       await ready.promise;
+      failing.resolve();
       throw new Error("Image verification failed");
     }
     ready.resolve();
     await gate.promise;
-    late.resolve();
   };
+  const publication = publishRelease(directory, store, (p) => updates.push(p));
   try {
-    await expect(publishRelease(directory, store, (p) => updates.push(p))).rejects.toThrow(
-      "Image verification failed",
-    );
+    await Promise.race([failing.promise, publication]);
   } finally {
     gate.resolve();
-    await late.promise;
   }
+  await expect(publication).rejects.toThrow("Image verification failed");
   expect(updates).toHaveLength(1);
   expect(updates[0].completed).toBe(0);
   expect(objects.has(`releases/${firstId}/_complete.json`)).toBe(false);
@@ -358,7 +357,7 @@ test("只重试已占用序号，r999 之后停止且不上传", async () => {
   );
   expect(reserve).toHaveBeenCalledTimes(999);
   expect(reserve.mock.calls.at(-1)?.[0]).toBe(
-    `releases/20261117-gtest-f${FORMAT_VERSION}-r999/_upload.json`,
+    `releases/20261117-gtest-f${WEBSITE_FORMAT_VERSION}-r999/_upload.json`,
   );
   expect(put).not.toHaveBeenCalled();
 });
@@ -369,21 +368,21 @@ test("r999 可以发布，UTC 日期或来源版本变化后重新从 r001 开�
   const reserve = vi.spyOn(store, "tryReserve");
   for (let sequence = 1; sequence < 999; sequence++) reserve.mockResolvedValueOnce(false);
   expect((await publishValidatedContent(content, store, undefined, date)).release).toBe(
-    `20261117-gtest-f${FORMAT_VERSION}-r999`,
+    `20261117-gtest-f${WEBSITE_FORMAT_VERSION}-r999`,
   );
   expect(
     (await publishValidatedContent(content, store, undefined, new Date("2026-11-18T00:00:00Z")))
       .release,
-  ).toBe(`20261118-gtest-f${FORMAT_VERSION}-r001`);
-  content.websiteResources.manifest.source.gameVersion = "new";
+  ).toBe(`20261118-gtest-f${WEBSITE_FORMAT_VERSION}-r001`);
+  content.manifest.source.gameVersion = "new";
   expect((await publishValidatedContent(content, store, undefined, date)).release).toBe(
-    `20261117-gnew-f${FORMAT_VERSION}-r001`,
+    `20261117-gnew-f${WEBSITE_FORMAT_VERSION}-r001`,
   );
 });
 
 test("不合法的来源版本在预留前失败", async () => {
   const content = await validateWebsiteResources(await fixture(0));
-  content.websiteResources.manifest.source.gameVersion = "../unsafe";
+  content.manifest.source.gameVersion = "../unsafe";
   const { store } = memoryStore();
   const reserve = vi.spyOn(store, "tryReserve");
   await expect(publishValidatedContent(content, store, undefined, date)).rejects.toThrow();

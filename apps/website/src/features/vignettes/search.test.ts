@@ -1,7 +1,7 @@
 import { defaultParseSearch, defaultStringifySearch } from "@tanstack/react-router";
 import { expect, test } from "vite-plus/test";
 import { filterVignettes, vignetteSearchDefaults, vignetteSearchSchema } from "./search";
-import type { VignetteSummary } from "./view";
+import type { VignetteSummary } from "@loomix/schema/website-views/vignettes/view";
 
 test("可分享小栖地的筛选状态，无效参数回退为默认值", () => {
   const search = { q: "weifeng", site: "land", layout: "table" };

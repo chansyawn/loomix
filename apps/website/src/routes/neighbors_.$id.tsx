@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { loadNeighborDetail } from "@/features/neighbors/detail";
+import { loadNeighborDetail } from "@/features/neighbors/data";
 import { NeighborDetailPage } from "@/features/neighbors/detail-page";
 import { neighborsItem, NeighborsReturnLink } from "@/features/neighbors/navigation";
 import type { DetailNavigationData } from "@/features/site-shell/navigation";

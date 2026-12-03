@@ -1,7 +1,10 @@
 import type { IngredientExpression, RecipeSlot } from "@loomix/schema/catalog";
 import { describe, expect, it } from "vite-plus/test";
-import type { IngredientItem } from "../data/entry";
-import { buildDishRecipeSlots, type RecipeConditionToken } from "./recipe-presentation";
+import type { IngredientItem } from "@loomix/schema/website-views/omnidex/data/entry";
+import {
+  buildDishRecipeSlots,
+  type RecipeConditionToken,
+} from "@loomix/schema/website-views/omnidex/dishes/recipe-presentation";
 
 const tagLabels = new Map([
   [10, { name: "蔬菜" }],

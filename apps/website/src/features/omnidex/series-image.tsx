@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { CatalogEntrySummary } from "./data/entry.ts";
+import type { CatalogEntrySummary } from "@loomix/schema/website-views/omnidex/data/entry";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { seriesPreview } from "./series-preview";
 

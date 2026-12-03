@@ -1,4 +1,4 @@
-import type { VignetteDetail } from "./view";
+import type { VignetteDetail } from "@loomix/schema/website-views/vignettes/view";
 
 export function VignettePlacementRules({
   rules,

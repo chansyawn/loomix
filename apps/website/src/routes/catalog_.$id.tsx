@@ -1,4 +1,4 @@
-import { Await, createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { CatalogEntryPage } from "@/features/omnidex/entry-detail/catalog-entry-page";
 import { DetailPageLoading } from "@/features/wiki-pages/detail-page/detail-page";
@@ -9,10 +9,7 @@ import { omnidexOriginPath } from "@/features/omnidex/entry-location";
 import { catalogItem } from "@/features/omnidex/list-navigation";
 import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import { Button } from "@/ui/components/button";
-import {
-  loadCatalogEntry,
-  prepareCatalogEntry,
-} from "@/features/omnidex/entry-detail/entry-request";
+import { loadCatalogEntry } from "@/features/omnidex/entry-detail/entry-request";
 
 export const Route = createFileRoute("/catalog_/$id")({
   ssr: false,
@@ -23,9 +20,8 @@ export const Route = createFileRoute("/catalog_/$id")({
       resolveOriginPath: omnidexOriginPath,
     },
   },
-  beforeLoad: ({ params }) => prepareCatalogEntry(params.id),
-  loader: async ({ context, params }) => {
-    const entry = await loadCatalogEntry(context.request ?? prepareCatalogEntry(params.id).request);
+  loader: async ({ params }) => {
+    const entry = await loadCatalogEntry(params.id);
     const navigation: DetailNavigationData = {
       title: entry.record.name,
       activePath: entry.defaultReturnLocation?.to,
@@ -56,20 +52,7 @@ function CatalogReturnLink(props: Omit<ComponentProps<"a">, "href">) {
 }
 
 function DetailPending() {
-  const imageAspect = Route.useRouteContext({ select: (context) => context.imageAspect });
-  const status = (
-    <p role="status" className="sr-only">
-      正在加载物品详情
-    </p>
-  );
-  if (!imageAspect) return status;
-  return (
-    <Await promise={imageAspect} fallback={status}>
-      {(aspect) =>
-        aspect ? <DetailPageLoading label="正在加载物品详情" imageAspect={aspect} /> : status
-      }
-    </Await>
-  );
+  return <DetailPageLoading label="正在加载物品详情" imageAspect="aspect-square" />;
 }
 function DetailRoute() {
   const { entry } = Route.useLoaderData();

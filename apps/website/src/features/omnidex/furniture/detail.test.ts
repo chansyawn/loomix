@@ -1,8 +1,11 @@
-import { isNotFound } from "@tanstack/react-router";
+import { loadCategoryDetail } from "@/features/omnidex/data/fixture";
 import { describe, expect, it, vi, afterEach } from "vite-plus/test";
 import { catalogFixture, fixtureRequest } from "../data/fixture.ts";
-import type { FurnitureItem, FurnitureSet } from "./model.ts";
-import { furnitureDetail, loadFurnitureDetail, parseFurnitureId } from "./detail";
+import type {
+  FurnitureItem,
+  FurnitureSet,
+} from "@loomix/schema/website-views/omnidex/furniture/model";
+import { furnitureDetail } from "@loomix/schema/website-views/omnidex/furniture/detail";
 
 const first: FurnitureItem = {
   id: 1,
@@ -60,17 +63,6 @@ const data = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("furniture details", () => {
-  it("accepts positive safe integer IDs and rejects malformed addresses", () => {
-    expect(parseFurnitureId("1")).toBe(1);
-    for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"]) {
-      try {
-        parseFurnitureId(value);
-        throw new Error("Expected not found");
-      } catch (error) {
-        expect(isNotFound(error)).toBe(true);
-      }
-    }
-  });
   it("家具单品保留自身字段", () => {
     expect(furnitureDetail(data, "items", 1)).toMatchObject({
       kind: "item",
@@ -165,7 +157,7 @@ describe("furniture details", () => {
         },
       });
       vi.stubGlobal("fetch", vi.fn(fixtureRequest(fixture)));
-      expect(await loadFurnitureDetail("items", "1")).toMatchObject({
+      expect(await loadCategoryDetail("furniture", "1")).toMatchObject({
         recipes: [
           {
             name: "创想卡：木椅",
@@ -198,16 +190,16 @@ describe("furniture details", () => {
         furnitureDetail(data, view, id);
         throw new Error("Expected not found");
       } catch (error) {
-        expect(isNotFound(error)).toBe(true);
+        expect(error).toBeInstanceOf(Error);
       }
     }
   });
   it("loads real schema data and keeps network or validation failures retryable", async () => {
     vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ furniture: data }))));
-    expect(await loadFurnitureDetail("items", "1")).toMatchObject({ record: first });
+    expect(await loadCategoryDetail("furniture", "1")).toMatchObject({ record: first });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadFurnitureDetail("items", "1")).rejects.toThrow("503");
+    await expect(loadCategoryDetail("furniture", "1")).rejects.toThrow("503");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-    await expect(loadFurnitureDetail("items", "1")).rejects.toThrow();
+    await expect(loadCategoryDetail("furniture", "1")).rejects.toThrow();
   });
 });

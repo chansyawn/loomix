@@ -10,7 +10,7 @@ import {
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import type { StarseaSearch } from "./search";
-import type { StarseaIslet } from "./view";
+import type { StarseaIslet } from "@loomix/schema/website-views/starsea/view";
 
 type Origin = { search: StarseaSearch; index: number };
 

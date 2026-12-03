@@ -1,7 +1,10 @@
-import { filterValues, withOptionIcons } from "../filter-types";
+import { filterValues, withOptionIcons } from "@loomix/schema/website-views/omnidex/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { CreatureItem, CreatureSeries } from "./model.ts";
-import { indexMembership } from "../data/membership";
+import type {
+  CreatureItem,
+  CreatureSeries,
+} from "@loomix/schema/website-views/omnidex/creatures/model";
+import { indexMembership } from "@loomix/schema/website-views/omnidex/data/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
 import { qualityNames } from "@/features/omnidex/quality";
 import type { CreaturesData } from "./data";

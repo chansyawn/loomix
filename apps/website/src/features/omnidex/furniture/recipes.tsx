@@ -5,7 +5,7 @@ import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relati
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { gameplayAnchor } from "@/features/omnidex/entry-detail/gameplay-anchors";
 import { CardAcquisitionHints } from "@/features/omnidex/card-acquisition-hints";
-import type { FurnitureDetail } from "./detail";
+import type { FurnitureDetail } from "@loomix/schema/website-views/omnidex/furniture/detail";
 
 type Recipe = Extract<FurnitureDetail, { kind: "item" }>["recipes"][number];
 export function FurnitureRecipes({

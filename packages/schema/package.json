@@ -14,6 +14,7 @@
     "./dataset": "./src/dataset/index.ts",
     "./release": "./src/release/index.ts",
     "./website-resources": "./src/website-resources/index.ts",
+    "./website-views/*": "./src/website-resources/views/*.ts",
     "./common": "./src/common/identity.ts",
     "./dataset/images": "./src/dataset/images.ts"
   },

@@ -4,20 +4,21 @@
 
 ## 运行方式
 
-两项检查均在仓库根目录运行。
+以下命令均在仓库根目录运行。
 
-| 检查对象                   | 命令                              |
-| -------------------------- | --------------------------------- |
-| 开发配置指向的本地资源目录 | `vp run website#verify-contracts` |
-| 生产配置指向的已发布资源   | `vp run website#verify-release`   |
+| 检查对象                     | 命令                                                             |
+| ---------------------------- | ---------------------------------------------------------------- |
+| 封存的提取结果及网站投影规则 | `vp run @loomix/extraction#package --extraction <extraction-id>` |
+| 开发配置指向的本地资源目录   | `vp run website#verify-contracts`                                |
+| 生产配置指向的已发布资源     | `vp run website#verify-release`                                  |
 
-两条命令在加载资源后运行同一组检查。远端加载还会校验完成标记、CORS 和代表图片。需要核验本地图片文件的完整性时，运行 `vp run resources verify --local`，见[网站资源管理](../../../tools/resources/README.md#校验与发布)。
+打包执行可见性、分组、命名和搜索目的地检查。本地校验覆盖清单、全部文件、WebP 和页面引用。日常远端校验覆盖完成标记、清单、代表性页面和图片及 CORS。新候选版本发布时复核公网全部页面 JSON。[网站资源管理](../../../tools/resources/README.md#校验与发布)
 
 ## 新增检查
 
-1. 按 [ReleaseCheck 接口](../scripts/release-checks/types.ts)在 [checks](../scripts/release-checks/checks/) 中实现一类假设，并加入[检查注册入口](../scripts/release-checks/index.ts)。检查函数只读 `WebsiteResources`，文件与网络访问由加载器负责。
+1. 按 [ReleaseCheck 接口](../../../tools/extraction/src/resource-package/checks/types.ts)在 [checks](../../../tools/extraction/src/resource-package/checks/checks/) 中实现一类假设，并加入[检查注册入口](../../../tools/extraction/src/resource-package/checks/index.ts)。检查函数读取游戏资料集和搜索索引。
 2. 将预期的数据问题作为 `issues` 返回，尽量给出数据位置。用有效和失败样例覆盖规则。关键预期应独立于生产配置，否则配置写错时测试也会通过。
-3. 运行 `vp run website#test`，再对实际资源运行对应的契约检查。
+3. 运行 `vp run @loomix/extraction#test`，再用真实提取结果打包验证。
 
 ## 失败处理
 

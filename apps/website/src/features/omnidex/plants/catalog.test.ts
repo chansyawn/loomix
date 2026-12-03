@@ -2,7 +2,7 @@ import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { expect, test } from "vite-plus/test";
 import { addFixtureRecords, imageIndexFixture, catalogFixture } from "../data/fixture";
 import { projectFixtureCatalog } from "../data/fixture";
-import { plantsDetail } from "./detail";
+import { plantsDetail } from "@loomix/schema/website-views/omnidex/plants/detail";
 import { filterGroups, queryPlants } from "./query";
 import { emptyQuery } from "./search";
 import {

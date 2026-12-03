@@ -1,13 +1,12 @@
-import { emptyConceptIcons } from "../src/assets/index.ts";
 import { expect, test } from "vite-plus/test";
 import { parseDataset, validateDataset } from "../src/dataset/index.ts";
 import { CatalogSchema, CookingRecipeSchema } from "../src/catalog/index.ts";
 import type { ItemOf } from "../src/catalog/index.ts";
 import {
-  WebsiteResourceDocumentTypeSchema,
-  documentPath,
-  parseWebsiteResources,
-  parseWebsiteResourceManifest,
+  WebsiteResourceManifestSchema,
+  WEBSITE_FORMAT_VERSION,
+  staticPages,
+  pagePath,
 } from "../src/website-resources/index.ts";
 import { referencedImages } from "../src/dataset/images.ts";
 import { VignetteSchema } from "../src/vignettes/index.ts";
@@ -276,79 +275,36 @@ test("小栖地的引用须由同一数据集覆盖", () => {
   );
 });
 
-test("网站资源清单须包含唯一的小栖地文档，图片索引须包含模板配图", () => {
-  const dataset = datasetFixture();
-  const entry = vignette();
-  dataset.vignettes.templates.push(entry);
-  dataset.catalog.items.push(material(2));
-  const files = WebsiteResourceDocumentTypeSchema.options.map((kind) => ({
-    kind,
-    path: documentPath(kind, context.locale),
+test("网站资源清单拒绝重复、缺失和非法页面路径", () => {
+  const files = staticPages.map((page) => ({
+    path: pagePath(context.locale, page),
     bytes: 1,
     sha256: "a".repeat(64),
   }));
-  const manifest = { ...context, source, files };
-  const vignetteFile = files.find(({ kind }) => kind === "vignettes")!;
+  const manifest = { ...context, formatVersion: WEBSITE_FORMAT_VERSION, source, files, images: [] };
+  expect(WebsiteResourceManifestSchema.parse(manifest).datasetId).toBe(context.datasetId);
+  expect(() => WebsiteResourceManifestSchema.parse({ ...manifest, files: files.slice(1) })).toThrow(
+    "Missing page",
+  );
   expect(() =>
-    parseWebsiteResourceManifest({
-      ...manifest,
-      files: files.filter((file) => file !== vignetteFile),
-    }),
-  ).toThrow("Exactly one document");
+    WebsiteResourceManifestSchema.parse({ ...manifest, files: [...files, files[0]] }),
+  ).toThrow("duplicate page path");
+  for (const path of [
+    "assets.json",
+    "en-US/lists/catalog.json",
+    "zh-CN/details/catalog/01.json",
+    "zh-CN/details/catalog/9007199254740992.json",
+    "zh-CN/lists/../catalog.json",
+  ])
+    expect(() =>
+      WebsiteResourceManifestSchema.parse({
+        ...manifest,
+        files: [...files, { ...files[0], path }],
+      }),
+    ).toThrow("Invalid or duplicate page path");
   expect(() =>
-    parseWebsiteResourceManifest({ ...manifest, files: [...files, vignetteFile] }),
-  ).toThrow("Exactly one document");
-  expect(() =>
-    parseWebsiteResources({
-      manifest,
-      dataset,
-      searchIndex: [],
-      imageIndex: { conceptIcons: emptyConceptIcons(), images: [] },
-    }),
-  ).toThrow("Missing image flowerbed:illustration");
-  const assetId = "a".repeat(64);
-  expect(() =>
-    parseWebsiteResources({
-      manifest,
-      dataset: datasetFixture(),
-      searchIndex: [],
-      imageIndex: {
-        images: [],
-        conceptIcons: {
-          ...emptyConceptIcons(),
-          habits: [{ id: 1, name: "白天出没", image: { assetId, variant: "concept-icon" } }],
-        },
-      },
-    }),
-  ).toThrow(`Missing image ${assetId}:concept-icon`);
-});
-
-test("网站资源清单使用资料集 ID 与全局图片索引，并拒绝旧格式", () => {
-  const manifest = {
-    ...context,
-    source,
-    files: WebsiteResourceDocumentTypeSchema.options.map((kind) => ({
-      kind,
-      path: documentPath(kind, context.locale),
-      sha256: "b".repeat(64),
-      bytes: 1,
-    })),
-  };
-  expect(parseWebsiteResourceManifest(manifest).datasetId).toBe(context.datasetId);
-  expect(() => parseWebsiteResourceManifest({ ...manifest, formatVersion: 38 })).toThrow();
-  expect(documentPath("image-index", "en-US")).toBe("image-index.json");
-  const { datasetId, ...previousManifest } = manifest;
-  expect(() =>
-    parseWebsiteResourceManifest({ ...previousManifest, snapshotId: datasetId, formatVersion: 15 }),
+    WebsiteResourceManifestSchema.parse({ ...manifest, formatVersion: context.formatVersion }),
   ).toThrow();
-  expect(() =>
-    parseWebsiteResourceManifest({
-      ...manifest,
-      files: manifest.files.map((file) =>
-        file.kind === "image-index" ? { ...file, path: "assets.json" } : file,
-      ),
-    }),
-  ).toThrow("Unexpected document path");
 });
 
 test("创想卡要求可展示正面，并在独立空间校验卡集", () => {
@@ -563,21 +519,4 @@ test("所有嵌套图片引用使用同一遍历并校验资源覆盖", () => {
   dataset.neighbors.neighbors.push(owner);
   dataset.catalog.items.push({ ...material(1), image });
   expect(referencedImages(dataset)).toEqual([image, story]);
-  expect(() =>
-    parseWebsiteResources({
-      manifest: {
-        ...context,
-        source,
-        files: WebsiteResourceDocumentTypeSchema.options.map((kind) => ({
-          kind,
-          path: documentPath(kind, context.locale),
-          sha256: "b".repeat(64),
-          bytes: 1,
-        })),
-      },
-      dataset,
-      searchIndex: [],
-      imageIndex: { conceptIcons: emptyConceptIcons(), images: [] },
-    }),
-  ).toThrow("Missing image");
 });

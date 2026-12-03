@@ -1,13 +1,13 @@
 import { displayValues } from "../display-values";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
-import type { DressUpOutfit } from "./model";
-import { formatNeighborOutfitBodyTypes } from "../neighbor-outfit/presentation";
+import type { DressUpOutfit } from "@loomix/schema/website-views/omnidex/dress-up/model";
+import { formatNeighborOutfitBodyTypes } from "@loomix/schema/website-views/omnidex/neighbor-outfit/presentation";
 import { recordColumns, MembershipCell } from "../table-columns";
 import { textColumn, tableLinkClassName } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
-import { indexMembership } from "../data/membership";
+import { indexMembership } from "@loomix/schema/website-views/omnidex/data/membership";
 import type { View } from "./search";
 import type { DressUpRow } from "./data";
 

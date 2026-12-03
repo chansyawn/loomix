@@ -1,4 +1,6 @@
-import type { DishItem, DishSeries } from "./model.ts";
+import type { DishesBrowserData } from "./data";
+type DishItem = DishesBrowserData["items"][number];
+type DishSeries = DishesBrowserData["series"][number];
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
 import { SeriesImage } from "../series-image";
 

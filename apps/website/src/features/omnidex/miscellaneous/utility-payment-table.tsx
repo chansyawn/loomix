@@ -14,7 +14,10 @@ import {
 } from "@/ui/components/table";
 import { TitleHint } from "@/features/wiki-pages/detail-page/detail-fields";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
-import { formatCurrencyAmount, type utilityPaymentUses } from "./utility-uses";
+import {
+  formatCurrencyAmount,
+  type utilityPaymentUses,
+} from "@loomix/schema/website-views/omnidex/miscellaneous/utility-uses";
 
 type PaymentUses = NonNullable<ReturnType<typeof utilityPaymentUses>>;
 type PaymentRow = PaymentUses["rows"][number];

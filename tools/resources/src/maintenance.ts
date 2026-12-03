@@ -1,9 +1,4 @@
-import {
-  ImageIndexSchema,
-  SHARED_IMAGE_PREFIX,
-  SharedImageKeySchema,
-  sharedImageKey,
-} from "@loomix/schema/assets";
+import { SHARED_IMAGE_PREFIX, SharedImageKeySchema, sharedImageKey } from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema } from "@loomix/schema/release";
 import {
   WEBSITE_RESOURCE_MANIFEST_FILE,
@@ -30,14 +25,7 @@ async function retainedImages(
   if (sha256(manifestBytes) !== marker.manifestSha256)
     throw new Error(`网站资源清单哈希不符：${release}`);
   const manifest = WebsiteResourceManifestSchema.parse(decode(manifestBytes));
-  const index = manifest.files.find((file) => file.kind === "image-index");
-  if (!index) throw new Error(`网站资源清单缺少图片索引：${release}`);
-  const indexBytes = await store.read(`${prefix}${index.path}`);
-  if (indexBytes.length !== index.bytes || sha256(indexBytes) !== index.sha256)
-    throw new Error(`图片索引大小或哈希不符：${release}`);
-  return ImageIndexSchema.parse(decode(indexBytes)).images.map((image) =>
-    sharedImageKey(image.sha256),
-  );
+  return manifest.images.map((image) => sharedImageKey(image.sha256));
 }
 
 async function releasesById(store: MaintenanceStore) {
@@ -80,9 +68,12 @@ export async function planCleanup(
   for (const [release, files] of releases) {
     const complete = files.get("_complete.json");
     const selectedForRemoval = selected.has(release);
-    if (complete && !selectedForRemoval) {
-      for (const key of await retainedImages(store, release, complete.key)) marked.add(key);
-      continue;
+    if (complete) {
+      const images = await retainedImages(store, release, complete.key);
+      if (!selectedForRemoval) {
+        for (const key of images) marked.add(key);
+        continue;
+      }
     }
     const upload = files.get("_upload.json");
     const content = [...files.entries()]

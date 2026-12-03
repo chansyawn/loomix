@@ -1,10 +1,13 @@
 import { expect, test } from "vite-plus/test";
 import { emptyDataset } from "@loomix/schema/dataset";
 import { buildSearchIndex } from "@loomix/schema/website-resources";
-import { catalogEntryDetail } from "../entry-detail/catalog-entry-detail";
+import { catalogEntryDetail } from "@loomix/schema/website-views/omnidex/entry-detail/catalog-entry-detail";
 import { catalogDetailFixture } from "../data/fixture";
 import { fixtureContext, fixtureSource, imageIndexFixture } from "../data/fixture";
-import { utilityDyeingUses, utilityPaymentUses } from "./utility-uses";
+import {
+  utilityDyeingUses,
+  utilityPaymentUses,
+} from "@loomix/schema/website-views/omnidex/miscellaneous/utility-uses";
 
 test("道具同时提供染发和支付关系，并以原 ID 进入杂物详情和全站搜索", () => {
   const dataset = emptyDataset(fixtureContext, fixtureSource);

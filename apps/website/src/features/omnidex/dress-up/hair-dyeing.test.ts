@@ -1,7 +1,7 @@
 import { createImageResolver } from "@loomix/schema/assets";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import { expect, test } from "vite-plus/test";
-import { hairstylePalette } from "./hair-dyeing";
+import { hairstylePalette } from "@loomix/schema/website-views/omnidex/dress-up/hair-dyeing";
 
 const colors: HairDyeing["colorGroups"][number]["displayColor"] = [12, 34, 56, 255];
 const icon = { assetId: "material", variant: "icon" as const };

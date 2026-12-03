@@ -2,7 +2,7 @@ import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relati
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { InspoCardFace } from "../inspo-card-face";
 import { relatedItemLocation } from "../entry-location";
-import type { PlantDrop, PlantDrops } from "./model";
+import type { PlantDrop, PlantDrops } from "@loomix/schema/website-views/omnidex/plants/model";
 
 export function PlantDropsInfo({ drops }: { drops: PlantDrops }) {
   if (!drops.groups.length) return null;

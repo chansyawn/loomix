@@ -1,4 +1,4 @@
-import type { PlantSeries } from "./model";
+import type { PlantSeries } from "@loomix/schema/website-views/omnidex/plants/model";
 import {
   quantityField,
   textField,

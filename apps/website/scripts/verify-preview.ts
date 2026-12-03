@@ -1,7 +1,11 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { downloadRelease } from "@loomix/resources/release";
+import { verifyPublishedRelease } from "@loomix/resources/release";
 import type { ReleaseMarker } from "@loomix/schema/release";
-import { builtResourceFile, verifyResourceBinding } from "./built-resource.ts";
+import {
+  assertResourceBinding,
+  builtResourceFile,
+  verifyResourceBinding,
+} from "./built-resource.ts";
 import { requireRemoteResources, resolveResourceConfig } from "./resource-config.ts";
 import { isPreviewHostname } from "../src/features/preview/domain.ts";
 
@@ -18,7 +22,7 @@ export async function verifyPreview(
   if (!isPreviewHostname(preview.hostname)) {
     throw new Error("Preview URL must use the preview.loomix.fun domain");
   }
-  let verifiedResourceBaseUrl = expectedResourceBaseUrl;
+  let resource: ReturnType<typeof verifyResourceBinding> | undefined;
   for (const [pathname, contentType] of [
     ["/", "text/html"],
     ["/logo.png", "image/png"],
@@ -39,16 +43,20 @@ export async function verifyPreview(
         throw new Error(`Preview ${pathname} is missing noindex`);
       }
       if (pathname === `/${builtResourceFile}`) {
-        verifiedResourceBaseUrl = verifyResourceBinding(
-          await response.json(),
-          expectedResourceBaseUrl,
-        );
+        resource = verifyResourceBinding(await response.json(), expectedResourceBaseUrl);
       }
     } finally {
       if (!response.bodyUsed) await response.body?.cancel();
     }
   }
-  await downloadRelease(verifiedResourceBaseUrl, request, preview.origin, expectedMarker);
+  if (!resource) throw new Error("Missing preview resource binding");
+  const { manifest } = await verifyPublishedRelease(
+    resource.resourceBaseUrl,
+    request,
+    preview.origin,
+    expectedMarker,
+  );
+  assertResourceBinding(resource.binding, manifest);
 }
 
 export async function retryPreview(check: () => Promise<void>): Promise<void> {

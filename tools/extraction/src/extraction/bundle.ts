@@ -6,7 +6,9 @@ import { withLock } from "../workflow/lock.ts";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { ContextSchema } from "@loomix/schema/common";
+import { imageKey } from "@loomix/schema/assets";
 import { parseDataset } from "@loomix/schema/dataset";
+import { referencedImages } from "@loomix/schema/dataset/images";
 import { FieldEvidenceReportSchema } from "./evidence/domain-schema.ts";
 import type { ClientReadRecords } from "./model.ts";
 import { acquisitionHintsSchema } from "./source/catalog/acquisition-hints.ts";
@@ -21,6 +23,7 @@ import {
   originalImageSchema,
   imageNeedSchema,
   imageObjectSchema,
+  imageJobSchema,
   uniqueObjects,
 } from "./images/model.ts";
 import { readJson, writeJson } from "../workflow/json.ts";
@@ -124,7 +127,7 @@ export async function readVerifiedExtraction(directory: string, expectedId?: str
   return { manifest, ...verifySealedContents(directory, manifest) };
 }
 
-function verifySealedContents(directory: string, manifest: StageManifest<"extraction">) {
+function assertExtractionFileSet(directory: string, manifest: StageManifest<"extraction">) {
   assert.deepEqual(
     filesWithin(directory)
       .filter((file) => file !== stageManifestFile("extraction"))
@@ -132,6 +135,45 @@ function verifySealedContents(directory: string, manifest: StageManifest<"extrac
     manifest.outputs.map((file) => file.path).sort(),
     "Sealed extraction file set",
   );
+}
+
+function assertAcceptance(
+  directory: string,
+  manifest: StageManifest<"extraction">,
+  datasetId: string,
+) {
+  assert.equal(datasetId, manifest.id, "Sealed dataset identity");
+  const validation = readJson<{ passed: boolean; datasetId: string }>(
+    path.join(directory, "validation.json"),
+  );
+  assert.equal(validation.passed, true, "Sealed acceptance result");
+  assert.equal(validation.datasetId, manifest.id, "Sealed acceptance dataset identity");
+}
+
+export async function readPackageInput(directory: string, expectedId: string) {
+  const manifest = await readManifest(directory, "extraction", expectedId);
+  assertExtractionFileSet(directory, manifest);
+  const dataset = parseDataset(readJson(path.join(directory, DATASET_FILE)));
+  assertAcceptance(directory, manifest, dataset.context.datasetId);
+  const imageJobs = imageJobSchema.array().parse(readJson(path.join(directory, "image-jobs.json")));
+  assert.deepEqual(
+    imageJobs.map(imageKey),
+    referencedImages(dataset).map(imageKey),
+    "Sealed image jobs",
+  );
+  const hashes = new Map(manifest.outputs.map((file) => [file.path, file.sha256]));
+  for (const { assetId, original } of imageJobs)
+    assert(
+      original.object === assetId && hashes.get(original.file) === original.sha256,
+      `Unsealed original for image ${assetId}`,
+    );
+  return { directory, manifest, dataset, imageJobs };
+}
+
+export type PackageInput = Awaited<ReturnType<typeof readPackageInput>>;
+
+function verifySealedContents(directory: string, manifest: StageManifest<"extraction">) {
+  assertExtractionFileSet(directory, manifest);
   const bundle = readCandidate(directory);
   const { admissions, vignetteHints, external } = manifest.identityInputs;
   const hashes = new Map(manifest.outputs.map((file) => [file.path, file.sha256]));
@@ -146,12 +188,7 @@ function verifySealedContents(directory: string, manifest: StageManifest<"extrac
     [{ path: `source/${flowerHybridizationFile}`, sha256: bundle.flowerHybridization.sha256 }],
     "Frozen external input identity",
   );
-  assert.equal(bundle.dataset.context.datasetId, manifest.id, "Sealed dataset identity");
-  const validation = readJson<{ passed: boolean; datasetId: string }>(
-    path.join(directory, "validation.json"),
-  );
-  assert.equal(validation.passed, true, "Sealed acceptance result");
-  assert.equal(validation.datasetId, manifest.id, "Sealed acceptance dataset identity");
+  assertAcceptance(directory, manifest, bundle.dataset.context.datasetId);
   return bundle;
 }
 export type VerifiedExtraction = Awaited<ReturnType<typeof readVerifiedExtraction>>;

@@ -11,7 +11,7 @@ import {
   vignetteSearchSchema,
   type VignetteSearch,
 } from "./search";
-import { siteLabels, type VignetteSummary } from "./view";
+import { siteLabels, type VignetteSummary } from "@loomix/schema/website-views/vignettes/view";
 import { vignetteColumns, vignetteListPresentation } from "./list-presentation";
 import { VignetteCard } from "./vignette-card";
 

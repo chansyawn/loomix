@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { PlantItem, PlantSeries } from "./model.ts";
-import type { PlantSeed } from "./model";
+import type { PlantItem, PlantSeries } from "@loomix/schema/website-views/omnidex/plants/model";
+import type { PlantSeed } from "@loomix/schema/website-views/omnidex/plants/model";
 import {
   plantItemFixture,
   plantSeedFixture,

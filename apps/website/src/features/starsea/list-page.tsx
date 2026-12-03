@@ -7,7 +7,7 @@ import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { filterIslets } from "./query";
 import { starseaSearchDefaults, type StarseaSearch } from "./search";
-import type { StarseaList } from "./view";
+import type { StarseaList } from "@loomix/schema/website-views/starsea/view";
 import { isletColumns, IsletCard, starseaListPresentation } from "./list-presentation";
 
 export function StarseaListPage({

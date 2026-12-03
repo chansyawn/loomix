@@ -3,9 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vite-plus/test";
 import { WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
-import { downloadRelease, immutableCacheControl, sha256 } from "../src/release.ts";
-import { writeFixture, writeDocuments, imageKey, remoteImageKey } from "./fixture.ts";
-import { material } from "../../../packages/schema/tests/fixture.ts";
+import { verifyPublishedRelease, immutableCacheControl, sha256 } from "../src/release.ts";
+import { writeFixture, imageKey, remoteImageKey } from "./fixture.ts";
 
 const directories: string[] = [];
 const base = "https://assets.loomix.fun/releases/r1/";
@@ -62,8 +61,10 @@ async function fixture() {
 }
 
 test("downloads and validates every document declared by the immutable release", async () => {
-  const { request, dataset } = await fixture();
-  expect((await downloadRelease(base, request)).dataset).toEqual(dataset);
+  const { request, manifest } = await fixture();
+  expect(
+    (await verifyPublishedRelease(base, request, undefined, undefined, { full: true })).manifest,
+  ).toEqual(manifest);
 });
 test("远程完成标记必须绑定本次上传的 ID 和清单哈希", async () => {
   const { request, files } = await fixture();
@@ -72,44 +73,47 @@ test("远程完成标记必须绑定本次上传的 ID 和清单哈希", async (
     manifestSha256: sha256(files.get(WEBSITE_RESOURCE_MANIFEST_FILE)!),
     storageLayout,
   };
-  await expect(downloadRelease(base, request, "https://loomix.fun", marker)).resolves.toBeDefined();
+  await expect(
+    verifyPublishedRelease(base, request, "https://loomix.fun", marker),
+  ).resolves.toBeDefined();
   for (const expected of [
     { ...marker, manifestSha256: "a".repeat(64) },
     { ...marker, release: "other" },
   ])
-    await expect(downloadRelease(base, request, "https://loomix.fun", expected)).rejects.toThrow(
-      "expected completion marker",
-    );
+    await expect(
+      verifyPublishedRelease(base, request, "https://loomix.fun", expected),
+    ).rejects.toThrow("expected completion marker");
 });
 test.each([
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  "zh-CN/catalog.json",
-  "zh-CN/gameplay-tags.json",
-  "zh-CN/neighbors.json",
-  "image-index.json",
+  "zh-CN/lists/furniture.json",
+  "zh-CN/lists/starsea.json",
+  "zh-CN/details/catalog/1.json",
 ])("rejects changed bytes in %s", async (file) => {
   const { files, request } = await fixture();
   files.set(file, Buffer.concat([files.get(file)!, Buffer.from("\n")]));
-  await expect(downloadRelease(base, request)).rejects.toThrow(/SHA-256/);
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow(/SHA-256/);
 });
 test("rejects missing documents and incorrect release identity", async () => {
   const { files, request } = await fixture();
-  files.delete("image-index.json");
-  await expect(downloadRelease(base, request)).rejects.toThrow("HTTP 404");
+  files.delete("zh-CN/details/catalog/1.json");
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow("HTTP 404");
   files.set(
     "_complete.json",
     Buffer.from(JSON.stringify({ release: "r2", manifestSha256: "a".repeat(64), storageLayout })),
   );
-  await expect(downloadRelease(base, request)).rejects.toThrow("does not match");
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow("does not match");
 });
 test("验证公共域名上的共享图片，缺失或字节不正确时失败", async () => {
   const { files, request } = await fixture();
   files.delete(remoteImageKey);
-  await expect(downloadRelease(base, request)).rejects.toThrow(
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow(
     `/${remoteImageKey} returned HTTP 404`,
   );
   files.set(remoteImageKey, Buffer.from("wrong"));
-  await expect(downloadRelease(base, request)).rejects.toThrow("Public image verification failed");
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow(
+    "Public image verification failed",
+  );
 });
 
 test("拒绝 CDN 缓存命中的完成标记", async () => {
@@ -119,14 +123,15 @@ test("拒绝 CDN 缓存命中的完成标记", async () => {
     response.headers.set("cf-cache-status", "HIT");
     return response;
   };
-  await expect(downloadRelease(base, cachedMarker)).rejects.toThrow("must bypass caches");
+  await expect(verifyPublishedRelease(base, cachedMarker)).rejects.toThrow("must bypass caches");
 });
-test("checks cross-document references even when all byte hashes match", async () => {
-  const fixtureData = await fixture();
-  fixtureData.dataset.catalog.items[0] = { ...material(1), tagIds: [999] };
-  await writeDocuments(fixtureData.directory, fixtureData.dataset, fixtureData.imageIndex);
-  await fixtureData.load();
-  await expect(downloadRelease(base, fixtureData.request)).rejects.toThrow("Unknown tag 999");
+test("全量核验覆盖日常抽检跳过的页面", async () => {
+  const { request, files } = await fixture();
+  files.delete("zh-CN/tools/flowers.json");
+  await expect(verifyPublishedRelease(base, request)).resolves.toBeDefined();
+  await expect(
+    verifyPublishedRelease(base, request, undefined, undefined, { full: true }),
+  ).rejects.toThrow("HTTP 404");
 });
 test("rejects resources without website CORS access", async () => {
   const { request } = await fixture();
@@ -135,11 +140,11 @@ test("rejects resources without website CORS access", async () => {
     response.headers.delete("access-control-allow-origin");
     return response;
   };
-  await expect(downloadRelease(base, withoutCors)).rejects.toThrow("CORS");
+  await expect(verifyPublishedRelease(base, withoutCors)).rejects.toThrow("CORS");
 });
 
 test("checks every resource against the requested Preview origin", async () => {
-  const { request, dataset } = await fixture();
+  const { request, manifest } = await fixture();
   const origin = "https://pr-3-loomix-website.chansyawn.workers.dev";
   const previewRequest: typeof fetch = async (input, init) => {
     expect(new Headers(init?.headers).get("Origin")).toBe(origin);
@@ -147,8 +152,8 @@ test("checks every resource against the requested Preview origin", async () => {
     response.headers.set("access-control-allow-origin", origin);
     return response;
   };
-  expect((await downloadRelease(base, previewRequest, origin)).dataset).toEqual(dataset);
-  await expect(downloadRelease(base, request, origin)).rejects.toThrow("CORS");
+  expect((await verifyPublishedRelease(base, previewRequest, origin)).manifest).toEqual(manifest);
+  await expect(verifyPublishedRelease(base, request, origin)).rejects.toThrow("CORS");
 });
 
 test("accepts resources with wildcard CORS access", async () => {
@@ -159,6 +164,10 @@ test("accepts resources with wildcard CORS access", async () => {
     return response;
   };
   await expect(
-    downloadRelease(base, wildcardRequest, "https://pr-3-loomix-website.chansyawn.workers.dev"),
+    verifyPublishedRelease(
+      base,
+      wildcardRequest,
+      "https://pr-3-loomix-website.chansyawn.workers.dev",
+    ),
   ).resolves.toBeDefined();
 });

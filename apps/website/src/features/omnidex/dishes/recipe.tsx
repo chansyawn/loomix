@@ -14,13 +14,12 @@ import {
   AccordionTrigger,
 } from "@/ui/components/accordion";
 import { Badge } from "@/ui/components/badge";
-import type { DishesDetail } from "./detail";
+import type { DishesDetail } from "@loomix/schema/website-views/omnidex/dishes/detail";
 import {
-  buildDishRecipeSlots,
   type DishRecipeSlotView,
   type DishTagsSlotView,
   type RecipeConditionToken,
-} from "./recipe-presentation";
+} from "@loomix/schema/website-views/omnidex/dishes/recipe-presentation";
 
 function ConditionToken({ token }: { token: RecipeConditionToken }) {
   if (token.kind === "tag")
@@ -137,9 +136,8 @@ function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
 }
 
 export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "item" }> }) {
-  const { record, ingredientTagSource, ingredientItemsById } = detail;
+  const { record, slots } = detail;
   const origin = useOmnidexOrigin();
-  const slots = buildDishRecipeSlots(record.slots, ingredientTagSource.byId, ingredientItemsById);
   if (!record.recipeItems.length) return <DishRecipeSlots slots={slots} />;
 
   const link = { ...dishRecipeLocation(record.id), state: { omnidexOrigin: origin } };

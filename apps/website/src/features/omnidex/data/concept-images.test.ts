@@ -1,6 +1,9 @@
 import { emptyConceptIcons } from "@loomix/schema/assets";
 import { expect, test } from "vite-plus/test";
-import { conceptValues, indexConceptImages } from "./concept-images";
+import {
+  conceptValues,
+  indexConceptImages,
+} from "@loomix/schema/website-views/omnidex/data/concept-images";
 
 test("名称歧义只影响名称查找，页签按组隔离，空槽位和未知习性保留文字", () => {
   const images = ["a", "b", "a"].map((char) => ({

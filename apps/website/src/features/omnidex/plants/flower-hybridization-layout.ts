@@ -1,5 +1,5 @@
 import { orderFlowerHybridizationRows } from "./flower-hybridization-order";
-import type { FlowerHybridizationSeries } from "./model";
+import type { FlowerHybridizationSeries } from "@loomix/schema/website-views/omnidex/plants/model";
 
 export const flowerCardHeight = 58;
 export const flowerCardMaxWidth = 190;

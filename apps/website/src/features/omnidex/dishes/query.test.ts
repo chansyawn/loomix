@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { DishItem, DishSeries } from "./model.ts";
-import { flattenFilterOptions } from "../filter-types";
+import type { DishItem, DishSeries } from "@loomix/schema/website-views/omnidex/dishes/model";
+import { flattenFilterOptions } from "@loomix/schema/website-views/omnidex/filter-types";
 import {
   categoryExpression,
   ingredientsFixture,
@@ -8,9 +8,9 @@ import {
   recipeSlot,
 } from "../ingredients/fixture";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import { buildIngredientsData } from "../ingredients/model";
-import type { IngredientsData } from "../ingredients/model";
-import { createIngredientTagSource } from "../ingredients/tag-source";
+import { buildIngredientsData } from "@loomix/schema/website-views/omnidex/ingredients/model";
+import type { IngredientsData } from "@loomix/schema/website-views/omnidex/ingredients/model";
+import { createIngredientTagSource } from "@loomix/schema/website-views/omnidex/ingredients/tag-source";
 import type { DishesBrowserData } from "./data";
 import { filterGroups, queryDishes } from "./query";
 import { emptyQuery, missing, ungrouped } from "./search";
@@ -114,8 +114,6 @@ const browserData = (
   items,
   series,
   ingredients,
-  ingredientTagSource: ingredients.tagSource,
-  ingredientItemsById: ingredients.itemsById,
 });
 const data = browserData(items, series);
 const ids = (rows: { id: number }[]) => rows.map((row) => row.id);

@@ -1,6 +1,6 @@
-import { Await, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { DetailPageLoading } from "@/features/wiki-pages/detail-page/detail-page";
-import { starseaDetailRequest } from "@/features/starsea/data";
+import { loadStarseaDetail } from "@/features/starsea/data";
 import { StarseaDetailPage } from "@/features/starsea/detail-page";
 import { starseaItem, StarseaReturnLink } from "@/features/starsea/navigation";
 import type { DetailNavigationData } from "@/features/site-shell/navigation";
@@ -11,9 +11,8 @@ export const Route = createFileRoute("/starsea_/islets/$id")({
   staticData: {
     detailNavigation: { activePath: starseaItem.to, ReturnLink: StarseaReturnLink },
   },
-  beforeLoad: ({ params }) => ({ request: starseaDetailRequest(params.id) }),
-  loader: async ({ context }) => {
-    const islet = await context.request.load();
+  loader: async ({ params }) => {
+    const islet = await loadStarseaDetail(params.id);
     const navigation: DetailNavigationData = { title: islet.name };
     return { islet, navigation };
   },
@@ -24,20 +23,7 @@ export const Route = createFileRoute("/starsea_/islets/$id")({
 });
 
 function StarseaDetailLoading() {
-  const imageAspect = Route.useRouteContext({ select: (context) => context.request?.imageAspect });
-  const status = (
-    <p role="status" className="sr-only">
-      正在加载星屿资料
-    </p>
-  );
-  if (!imageAspect) return status;
-  return (
-    <Await promise={imageAspect} fallback={status}>
-      {(aspect) =>
-        aspect ? <DetailPageLoading label="正在加载星屿资料" imageAspect={aspect} /> : status
-      }
-    </Await>
-  );
+  return <DetailPageLoading label="正在加载星屿资料" imageAspect="aspect-video" />;
 }
 
 function StarseaRoute() {

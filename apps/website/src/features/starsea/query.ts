@@ -1,6 +1,6 @@
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { StarseaSearch } from "./search";
-import type { StarseaIslet } from "./view";
+import type { StarseaIslet } from "@loomix/schema/website-views/starsea/view";
 
 export function filterIslets(
   islets: StarseaIslet[],

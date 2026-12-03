@@ -1,4 +1,3 @@
-import { clientReadRecordsFixture } from "../extraction/fixtures/client-read-records.ts";
 import {
   collection,
   datasetFixture,
@@ -11,8 +10,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { parseImageIndex } from "@loomix/schema/assets";
-import { documentPath } from "@loomix/schema/website-resources";
 import { imageKey, type ImageRef } from "@loomix/schema/assets";
 import { readJson } from "../workflow/json.ts";
 import { parseDataset } from "@loomix/schema/dataset";
@@ -171,8 +168,7 @@ test("website image files deduplicate identical outputs and separate target dime
     await renderImages(work, {
       directory: work,
       dataset: parseDataset(readJson(path.join(work, "dataset.json"))),
-      clientIcons: { ...clientReadRecordsFixture().clientIcons, version: 2, datasetId: "test" },
-      originals: [],
+
       imageJobs: readJson<ImageJob[]>(path.join(work, "image-jobs.json")),
     });
     const report: (ImageJob & { websiteImageFile: { file: string; width: number } })[] = JSON.parse(
@@ -184,10 +180,6 @@ test("website image files deduplicate identical outputs and separate target dime
     assert.equal(report[2].websiteImageFile.width, 1024);
     const website = path.join(work, WEBSITE_RESOURCE_DIRECTORY);
     assert.equal(fs.readdirSync(path.join(website, "assets")).length, 2);
-    assert.deepEqual(
-      readJson(path.join(website, documentPath("catalog", dataset.context.locale))),
-      dataset.catalog,
-    );
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
@@ -202,8 +194,7 @@ test("resource packaging rejects an invalid dataset before converting images", a
         renderImages(work, {
           directory: work,
           dataset: parseDataset(readJson(path.join(work, "dataset.json"))),
-          clientIcons: { ...clientReadRecordsFixture().clientIcons, version: 2, datasetId: "test" },
-          originals: [],
+
           imageJobs: [],
         }),
       { name: "ZodError" },
@@ -283,22 +274,14 @@ test("website neighbor illustrations retain references, original size and alpha"
     }
     fs.writeFileSync(path.join(work, "dataset.json"), JSON.stringify(dataset));
     fs.writeFileSync(path.join(work, "image-jobs.json"), JSON.stringify([...jobs.values()]));
-    await renderImages(work, {
+    const imageIndex = await renderImages(work, {
       directory: work,
       dataset: parseDataset(readJson(path.join(work, "dataset.json"))),
-      clientIcons: { ...clientReadRecordsFixture().clientIcons, version: 2, datasetId: "test" },
-      originals: [],
+
       imageJobs: readJson<ImageJob[]>(path.join(work, "image-jobs.json")),
     });
     const website = path.join(work, WEBSITE_RESOURCE_DIRECTORY);
-    const imageIndex = parseImageIndex(
-      readJson(path.join(website, documentPath("image-index", dataset.context.locale))),
-    );
     assert.equal(imageIndex.images.length, sizes.length);
-    assert.deepEqual(
-      readJson(path.join(website, documentPath("neighbors", dataset.context.locale))),
-      dataset.neighbors,
-    );
     for (const [category, width, height] of sizes) {
       const reference = images.get(category)!;
       const websiteImageFile = imageIndex.images.find(

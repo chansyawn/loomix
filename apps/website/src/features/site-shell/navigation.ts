@@ -9,7 +9,7 @@ import type { ComponentProps, ComponentType } from "react";
 import { omnidexNavigation } from "@/features/omnidex/list-navigation";
 import { neighborsItem } from "@/features/neighbors/navigation";
 import { starseaItem } from "@/features/starsea/navigation";
-import { topicsNavigation } from "@/features/topics/navigation";
+import { toolsNavigation } from "@/features/tools/navigation";
 import { vignettesItem } from "@/features/vignettes/navigation";
 
 type NavigationItem = {
@@ -48,7 +48,7 @@ export const primaryNavigation = [homeItem, neighborsItem, starseaItem, vignette
 
 export const navigationGroups = [
   { ...omnidexNavigation, hideTitleOnMobile: true },
-  topicsNavigation,
+  toolsNavigation,
 ] as const satisfies readonly NavigationGroup[];
 
 export function resolveSiteNavigation({ location, matches }: RouterState, hydrated: boolean) {

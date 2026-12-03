@@ -1,8 +1,9 @@
-import { filterValues, withOptionIcons } from "../filter-types";
-import { indexMembership } from "../data/membership";
-import type { PlantItem, PlantSeries } from "./model.ts";
+import { filterValues, withOptionIcons } from "@loomix/schema/website-views/omnidex/filter-types";
+import { indexMembership } from "@loomix/schema/website-views/omnidex/data/membership";
+type PlantItem = PlantsData["items"][number];
+type PlantSeries = PlantsData["series"][number];
 import type { PlantsData } from "./data";
-import { seedSeries } from "./model";
+import { seedSeries } from "@loomix/schema/website-views/omnidex/plants/model";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, Sort, View, ViewQuery } from "./search";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";

@@ -1,22 +1,22 @@
 import type { SearchRecord } from "@loomix/schema/website-resources";
 import { createNameMatcher, normalizeSearchText } from "@/features/name-search/matcher";
-import { topicsNavigation } from "../topics/navigation";
-import { catalogCategory, categoryNames } from "../omnidex/category";
-import { collectionLabels } from "../omnidex/collection-labels";
+import { toolsNavigation } from "@/features/tools/navigation";
+import { catalogCategory, categoryNames } from "@loomix/schema/website-views/omnidex/category";
+import { collectionLabels } from "@loomix/schema/website-views/omnidex/collection-labels";
 
-export const scopes = ["全部", "万象收藏", "友邻", "星海", "小栖地", "专题"] as const;
+export const scopes = ["全部", "万象收藏", "友邻", "星海", "小栖地", "工具"] as const;
 export type Scope = (typeof scopes)[number];
 export type SearchTarget =
   | SearchRecord
-  | { kind: "topic"; id: (typeof topicsNavigation.items)[number]["to"]; name: string };
+  | { kind: "tool"; id: (typeof toolsNavigation.items)[number]["to"]; name: string };
 const kinds = {
   recipe: ["万象收藏", "烹饪配方"],
   neighbor: ["友邻", "友邻"],
   region: ["星海", "区域"],
   islet: ["星海", "星屿"],
   vignette: ["小栖地", "小栖地"],
-  topic: ["专题", "专题"],
-  flowerSeries: ["专题", "花卉杂交"],
+  tool: ["工具", "工具"],
+  flowerSeries: ["工具", "花卉杂交"],
 } as const;
 const exampleLabels = [
   ...Object.values(categoryNames),
@@ -33,12 +33,12 @@ function classification(target: SearchTarget) {
 const collator = new Intl.Collator("zh-CN", { numeric: true });
 
 export function prepareSearch(records: SearchRecord[]) {
-  const topics: SearchTarget[] = topicsNavigation.items.map(({ to, title }) => ({
-    kind: "topic",
+  const tools: SearchTarget[] = toolsNavigation.items.map(({ to, title }) => ({
+    kind: "tool",
     id: to,
     name: title,
   }));
-  const rows = [...records, ...topics].map((target) => {
+  const rows = [...records, ...tools].map((target) => {
     const [scope, label, ...generalTerms] = classification(target);
     const name = normalizeSearchText(target.name);
     return {

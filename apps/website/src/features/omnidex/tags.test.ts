@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { createGameplayTagIndex, type GameplayTag } from "@loomix/schema/gameplay-tags";
-import { createOmnidexTagFilter } from "./tags";
-import { flattenFilterOptions } from "./filter-types";
+import { createOmnidexTagFilter } from "@loomix/schema/website-views/omnidex/tags";
+import { flattenFilterOptions } from "@loomix/schema/website-views/omnidex/filter-types";
 
 function tag(
   id: number,

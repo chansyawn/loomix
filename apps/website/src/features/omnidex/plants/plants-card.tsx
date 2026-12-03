@@ -1,5 +1,7 @@
-import type { PlantItem, PlantSeries } from "./model.ts";
-import type { PlantStock } from "./model";
+import type { PlantsData } from "./data";
+type PlantItem = PlantsData["items"][number];
+type PlantSeries = PlantsData["series"][number];
+type PlantStock = PlantsData["stocks"][number];
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { ResourceImage } from "@/features/resources/resource-image";

@@ -1,7 +1,7 @@
-import { filterValues, withOptionIcons } from "../filter-types";
+import type { FurnitureRow } from "./furniture-table-columns";
+import { filterValues, withOptionIcons } from "@loomix/schema/website-views/omnidex/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { FurnitureItem, FurnitureSet } from "./model.ts";
-import { indexMembership } from "../data/membership";
+import { indexMembership } from "@loomix/schema/website-views/omnidex/data/membership";
 import type { FurnitureData } from "./data";
 import { categories, missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
@@ -73,7 +73,7 @@ function matches(selected: string[], values: string[]): boolean {
 export function queryFurniture(data: FurnitureData, view: View, query: ViewQuery) {
   const memberships = indexMembership(data.sets, (set) => set.componentIds);
   const matchesName = createNameMatcher(query.q);
-  const rows: (FurnitureItem | FurnitureSet)[] = view === "items" ? data.items : data.sets;
+  const rows: FurnitureRow[] = view === "items" ? data.items : data.sets;
   const filtered = rows.filter((row) => {
     if (
       !matchesName(row.name) ||

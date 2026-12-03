@@ -3,7 +3,7 @@ import { SeriesImage } from "../series-image";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { collectionMembers } from "../detail-relations";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
-import type { DishesDetail } from "./detail";
+import type { DishesDetail } from "@loomix/schema/website-views/omnidex/dishes/detail";
 import { DishRecipe } from "./recipe";
 import { dishRecipeAnchor } from "../entry-location";
 import { hintField, textField } from "@/features/wiki-pages/detail-page/field-model";

@@ -8,8 +8,8 @@ import {
   toggleFilterTreeSelection,
   toggleFilterSelection,
   expandedFilterTreeValues,
-} from "./filter-types";
-import type { FilterOption } from "./filter-types";
+} from "@loomix/schema/website-views/omnidex/filter-types";
+import type { FilterOption } from "@loomix/schema/website-views/omnidex/filter-types";
 
 const options: FilterOption[] = [
   {

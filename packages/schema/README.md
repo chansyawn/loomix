@@ -14,6 +14,6 @@
 
 游戏资料集沿用提取结果 ID，线上资源版本另有发布 ID。图片用身份与用途引用，消费方通过[图片索引](src/assets/index.ts)取得对应文件。
 
-本地安装与线上发布共用[网站资源清单](src/website-resources/index.ts)，清单绑定资料文档和图片索引。[网站资源地址配置](../../apps/website/resource-address.json)选择生产构建要读取的版本。更改资源格式时，按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)一起切换契约、网站和资源地址。
+本地安装与线上发布共用[网站资源清单](src/website-resources/index.ts)，清单绑定页面文档与图片文件。[页面契约](src/website-resources/views/documents.ts)和[资源路径](src/website-resources/paths.ts)由打包器与网站共享。构建根据[资源地址配置](../../apps/website/resource-address.json)选择版本。更改资源格式时，按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)一起切换契约、网站和资源地址。
 
 全站搜索随资源包生成每种语言的 `search-index.json`。收录范围、别名和可跳转实体在[索引生成器](src/website-resources/search-index.ts)中维护，输入匹配与排序在[网站搜索模块](../../apps/website/src/features/global-search/search.ts)中维护。

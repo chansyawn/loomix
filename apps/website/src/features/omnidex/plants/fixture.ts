@@ -1,5 +1,11 @@
-import type { PlantItem, PlantSeed, PlantSeries, PlantSummary, PlantsData } from "./model";
-import { indexStageSeeds } from "./growth";
+import type {
+  PlantItem,
+  PlantSeed,
+  PlantSeries,
+  PlantSummary,
+  PlantsData,
+} from "@loomix/schema/website-views/omnidex/plants/model";
+import { indexStageSeeds } from "@loomix/schema/website-views/omnidex/plants/growth";
 
 export function plantSummaryFixture(fields: Partial<PlantSummary> = {}): PlantSummary {
   return {

@@ -1,11 +1,11 @@
 import type { IngredientExpression } from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { GameplayTag } from "@loomix/schema/gameplay-tags";
-import type { DishItem } from "../dishes/model";
-import type { IngredientItem } from "../data/entry";
-import { buildIngredientsData } from "./model";
-import { createIngredientTagSource } from "./tag-source";
-import type { IngredientTagSource } from "./tag-source";
+import type { DishItem } from "@loomix/schema/website-views/omnidex/dishes/model";
+import type { IngredientItem } from "@loomix/schema/website-views/omnidex/data/entry";
+import { buildIngredientsData } from "@loomix/schema/website-views/omnidex/ingredients/model";
+import { createIngredientTagSource } from "@loomix/schema/website-views/omnidex/ingredients/tag-source";
+import type { IngredientTagSource } from "@loomix/schema/website-views/omnidex/ingredients/tag-source";
 
 export const categoryExpression = (categoryId: number): IngredientExpression => ({
   kind: "tag",

@@ -34,12 +34,12 @@ import {
   flattenFilterOptions,
   toggleFilterSelection,
   expandedFilterTreeValues,
-} from "./filter-types";
-import type { FilterGroup } from "./filter-types";
+} from "@loomix/schema/website-views/omnidex/filter-types";
+import type { FilterGroup } from "@loomix/schema/website-views/omnidex/filter-types";
 import { FilterTreeOption } from "./filter-tree";
 import { ConceptIcon } from "./concept-icon";
 
-export type { FilterGroup, FilterOption } from "./filter-types";
+export type { FilterGroup, FilterOption } from "@loomix/schema/website-views/omnidex/filter-types";
 
 function FilterOptions<K extends string>({
   group,

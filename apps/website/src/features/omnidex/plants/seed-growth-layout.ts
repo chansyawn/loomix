@@ -1,4 +1,4 @@
-import type { PlantGrowth } from "./model";
+import type { PlantGrowth } from "@loomix/schema/website-views/omnidex/plants/model";
 
 type Stage = PlantGrowth["stages"][number];
 type GrowthNode =

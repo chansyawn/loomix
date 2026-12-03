@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { listFilterChips } from "../filter-chips";
-import { flattenFilterOptions } from "../filter-types";
+import { flattenFilterOptions } from "@loomix/schema/website-views/omnidex/filter-types";
 import { ingredientsFixture } from "./fixture";
 import {
   acceptIngredientTagIds,
@@ -10,8 +10,8 @@ import {
   ingredientTagCounts,
   ingredientTagMatcher,
   normalizeIngredientSelection,
-} from "./tag-filter";
-import type { IngredientTagSelection } from "./tag-filter";
+} from "@loomix/schema/website-views/omnidex/ingredients/tag-filter";
+import type { IngredientTagSelection } from "@loomix/schema/website-views/omnidex/ingredients/tag-filter";
 
 function selection(
   categories: string[] = [],

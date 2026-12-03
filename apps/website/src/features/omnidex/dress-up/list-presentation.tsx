@@ -1,6 +1,6 @@
 import { ShirtIcon, LayersIcon, SparklesIcon, UsersIcon, WrenchIcon } from "lucide-react";
 import type { ListTab } from "@/features/wiki-pages/list-page/page";
-import { categoryNames } from "../category";
+import { categoryNames } from "@loomix/schema/website-views/omnidex/category";
 import { itemDisplayPresentation } from "../item-display-card";
 import { outfitDisplayPresentation } from "./dress-up-card";
 import type { View } from "./search";

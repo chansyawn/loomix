@@ -7,11 +7,14 @@ import tailwindcss from "@tailwindcss/vite";
 import svgr from "vite-plugin-svgr";
 import { lazyPlugins } from "vite-plus";
 import { localResources } from "./scripts/local-resources.ts";
-import { repoRoot, resolveResourceConfig } from "./scripts/resource-config.ts";
+import {
+  repoRoot,
+  resolveResourceBinding,
+  resolveResourceConfig,
+} from "./scripts/resource-config.ts";
 import { builtResourceFile } from "./scripts/built-resource.ts";
 
 const config = defineConfig(({ mode }) => {
-  const resources = resolveResourceConfig(mode);
   return {
     envDir: repoRoot,
     run: {
@@ -48,30 +51,36 @@ const config = defineConfig(({ mode }) => {
         },
       },
     },
-    define: {
-      "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(resources.resourceBaseUrl),
-    },
     resolve: { tsconfigPaths: true },
-    plugins: lazyPlugins(() => [
-      resources.source === "local" && localResources(resources.directory),
-      resources.source === "remote" && {
-        name: "website-resource-version",
-        apply: "build",
-        generateBundle() {
-          if (this.environment.name !== "client") return;
-          this.emitFile({
-            type: "asset",
-            fileName: builtResourceFile,
-            source: JSON.stringify({ resourceBaseUrl: resources.resourceBaseUrl }),
-          });
+    plugins: lazyPlugins(async () => {
+      const resources = resolveResourceConfig(mode);
+      const binding = await resolveResourceBinding(resources, mode);
+      return [
+        {
+          name: "website-resource-binding",
+          config: () => ({
+            define: {
+              "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(resources.resourceBaseUrl),
+              __RESOURCE_BINDING__: JSON.stringify(binding),
+            },
+          }),
+          generateBundle() {
+            if (resources.source !== "remote" || this.environment.name !== "client") return;
+            this.emitFile({
+              type: "asset",
+              fileName: builtResourceFile,
+              source: JSON.stringify({ resourceBaseUrl: resources.resourceBaseUrl, binding }),
+            });
+          },
         },
-      },
-      tailwindcss(),
-      mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
-      tanstackStart(),
-      svgr(),
-      viteReact({ compiler: true }),
-    ]),
+        resources.source === "local" && localResources(resources.directory),
+        tailwindcss(),
+        mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
+        tanstackStart(),
+        svgr(),
+        viteReact({ compiler: true }),
+      ];
+    }),
   };
 });
 

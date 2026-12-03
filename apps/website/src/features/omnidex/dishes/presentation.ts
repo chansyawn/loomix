@@ -1,10 +1,10 @@
-import type { DishItem } from "./model.ts";
+import type { DishItem } from "@loomix/schema/website-views/omnidex/dishes/model";
 
 export function formatTastes(tastes: DishItem["tastes"]): string | null {
   return tastes?.join(" / ") ?? null;
 }
 
-export function dishCardAttributes(item: DishItem) {
+export function dishCardAttributes(item: Omit<DishItem, "recipeItems" | "slots">) {
   return [formatTastes(item.tastes), item.difficulty, item.cookware].filter(Boolean).join(" · ");
 }
 
@@ -12,14 +12,14 @@ export function strengthText(strength: DishItem["strength"]): string | null {
   return strength === null ? null : `增加 ${strength} 力气`;
 }
 
-export function effectValues(item: DishItem): string[] {
+export function effectValues(item: Omit<DishItem, "recipeItems" | "slots">): string[] {
   return [
     strengthText(item.strength),
     ...(item.effects?.map((effect) => effect.name) ?? []),
   ].filter((value): value is string => value !== null && value.length > 0);
 }
 
-export function effectSummary(item: DishItem): string | null {
+export function effectSummary(item: Omit<DishItem, "recipeItems" | "slots">): string | null {
   const values = [...new Set(effectValues(item))];
   return values.length > 0 ? values.join(" · ") : null;
 }
@@ -35,7 +35,9 @@ export function unlockConditionLabel(condition: DishItem["unlockCondition"]): st
   }
 }
 
-export function dishUnlockLabel(dish: DishItem): string | null {
+export function dishUnlockLabel(
+  dish: Pick<DishItem, "unlockCondition" | "chanceSource">,
+): string | null {
   if (dish.chanceSource && dish.unlockCondition === null) return null;
   return unlockConditionLabel(dish.unlockCondition);
 }

@@ -1,5 +1,4 @@
-import { loadWebsiteResources } from "@loomix/resources/website-resources";
-import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
+import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import { resolveResourceConfig } from "./resource-config.ts";
 
 const config = resolveResourceConfig("development");
@@ -9,8 +8,7 @@ if (config.source !== "local") {
   );
 }
 
-const resources = await loadWebsiteResources(config.directory);
+const { manifest, documents, imageFiles } = await validateWebsiteResources(config.directory);
 console.log(
-  `检查本地网站资源：datasetId=${resources.manifest.datasetId}，formatVersion=${resources.manifest.formatVersion}，locale=${resources.manifest.locale}`,
+  `本地资源校验通过：${manifest.datasetId}，${documents.length} 份 JSON，${imageFiles.length} 张图片`,
 );
-await runReleaseChecks(resources, releaseChecks);

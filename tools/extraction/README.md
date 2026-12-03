@@ -25,6 +25,8 @@ vp run @loomix/extraction#install-resources --resource-package <resource-package
 
 `refresh` 生成已验收的资源包。`verify` 重新验收整条产物链，并从客户端复核配置导出。共享目录中已有匹配当前版本配置的资源包及完整上游产物时，可直接运行 `install-resources`。安装通过校验后整体替换当前 worktree 的 `resources/website/`。
 
+仅调整网站投影时，运行 `vp run @loomix/extraction#package --extraction <extraction-id>` 复用已验收的提取结果。打包校验封存清单，读取 `dataset.json` 和同批图片作业，转换图片并一次生成页面文档和清单。收录、筛选和搜索跳转要求在打包阶段执行。[发布契约检查](../../apps/website/docs/release-checks.md)
+
 分阶段运行的命令和参数见 `vp run @loomix/extraction#refresh -- --help`。引用阶段产物时可传完整 ID 或准确的目录名。
 
 ## 输入、缓存与产物
@@ -51,5 +53,5 @@ vp run @loomix/extraction#install-resources --resource-package <resource-package
 
 - **提取失败**时按阶段查看共享根下的日志。工具准备查 `cache/anime-studio/logs/`，提取查 `cache/failures/`，解码与原图批次查 `cache/decode/failures/` 和 `cache/originals/failures/`。修复后直接重跑，可复用通过复验的批次。下载失效时核对固定的工具版本与摘要。
 - **资源包与当前版本配置不匹配，或产物格式不兼容**时，用匹配当前提取器的快照重新运行 `refresh`，验收并安装新资源包。
-- **升级前**停止当前 worktree 的安装和发布。安装会替换本地目录，切换期间资源可能短暂不可用。记下可用提交和资源包 ID，保留资源包、提取结果、提取环境及客户端快照。回滚时用兼容工具重新安装旧包，跨格式时同步恢复网站代码。线上回滚见[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)。
+- **升级前**停止当前 worktree 的安装和发布。跨 Web 格式时先将整个 `resources/website/` 移到可恢复的位置，再安装新包。保留可用提交、资源包 ID 和完整上游产物。回滚时恢复网站代码和对应的本地资源。线上回滚见[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)。
 - **清理共享目录**前，等使用该目录的任务结束，保留各 worktree 在用及回滚所需的完整产物链。目录哈希冲突或身份不明时先核对清单，移走占用目录再重试。

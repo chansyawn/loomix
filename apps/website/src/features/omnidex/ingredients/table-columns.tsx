@@ -1,9 +1,9 @@
-import type { IngredientItem } from "../data/entry";
+import type { IngredientItem } from "@loomix/schema/website-views/omnidex/data/entry";
 import { catalogNameColumn } from "../table-columns";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { ingredientLeafTags } from "./model";
-import type { IngredientsData } from "./model";
+import { ingredientLeafTags } from "@loomix/schema/website-views/omnidex/ingredients/model";
+import type { IngredientsData } from "@loomix/schema/website-views/omnidex/ingredients/model";
 
 export function ingredientTableColumns(data?: IngredientsData): ListColumn<IngredientItem>[] {
   return [

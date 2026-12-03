@@ -8,7 +8,7 @@ import {
   flowerHybridizationLayout,
 } from "./flower-hybridization-layout";
 import { FlowerHybridizationViewport } from "./flower-hybridization-viewport";
-import type { FlowerHybridizationSeries } from "./model";
+import type { FlowerHybridizationSeries } from "@loomix/schema/website-views/omnidex/plants/model";
 
 export const flowerHybridizationSectionId = "flower-hybridization";
 

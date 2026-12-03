@@ -1,6 +1,6 @@
 import { Badge } from "@/ui/components/badge";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
-import type { DishItem } from "./model";
+import type { DishItem } from "@loomix/schema/website-views/omnidex/dishes/model";
 
 function effectMetadata(effect: NonNullable<DishItem["effects"]>[number]): string[] {
   return [

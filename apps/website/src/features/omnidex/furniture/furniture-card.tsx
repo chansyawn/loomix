@@ -1,6 +1,6 @@
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
 import { ResourceImage } from "@/features/resources/resource-image";
-import type { FurnitureSet } from "./model.ts";
+import type { FurnitureSet } from "@loomix/schema/website-views/omnidex/furniture/model";
 
 export function FurnitureSetCard({ set }: { set: FurnitureSet }) {
   return (

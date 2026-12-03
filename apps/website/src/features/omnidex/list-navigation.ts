@@ -6,7 +6,7 @@ import {
   ShirtIcon,
   SproutIcon,
 } from "lucide-react";
-import { categoryNames } from "./category";
+import { categoryNames } from "@loomix/schema/website-views/omnidex/category";
 
 const omnidexTitle = "万象收藏";
 

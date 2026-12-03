@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
-import type { ShopPurchaseQuotes } from "./data/purchase-quotes";
+import type { ShopPurchaseQuotes } from "@loomix/schema/website-views/omnidex/data/purchase-quotes";
 import { ResourceImage } from "@/features/resources/resource-image";
 
 function PriceTooltip({

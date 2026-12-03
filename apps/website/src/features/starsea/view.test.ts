@@ -10,7 +10,7 @@ import {
   neighborEncounterIslets,
   toStarseaDetail,
   toStarseaList,
-} from "./view";
+} from "@loomix/schema/website-views/starsea/view";
 
 const illustration = { assetId: "islet", variant: "illustration" } as const;
 const icon = { assetId: "radar", variant: "icon" } as const;

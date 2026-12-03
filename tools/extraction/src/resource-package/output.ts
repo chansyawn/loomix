@@ -3,21 +3,23 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { ContextSchema } from "@loomix/schema/common";
-import {
-  documentPath,
-  WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceDocumentTypeSchema,
-} from "@loomix/schema/website-resources";
+import { pageKey, WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
 import { repoRoot } from "../paths.ts";
 
 const resourceLocales = ContextSchema.shape.locale.options;
-const resourceDirectories = new Set<string>(["assets", ...resourceLocales]);
-const resourceDocuments = new Set([
-  ".gitkeep",
-  WEBSITE_RESOURCE_MANIFEST_FILE,
-  ...resourceLocales.flatMap((locale) =>
-    WebsiteResourceDocumentTypeSchema.options.map((kind) => documentPath(kind, locale)),
-  ),
+const resourceDirectories = new Set<string>([
+  "assets",
+  ...resourceLocales.flatMap((locale) => [
+    locale,
+    `${locale}/lists`,
+    `${locale}/details`,
+    `${locale}/details/catalog`,
+    `${locale}/details/neighbors`,
+    `${locale}/details/islets`,
+    `${locale}/details/vignettes`,
+    `${locale}/tools`,
+    `${locale}/home`,
+  ]),
 ]);
 
 function contains(parent: string, child: string) {
@@ -83,7 +85,10 @@ export function safeOutput(output: string) {
         if (stat.isDirectory() && resourceDirectories.has(key)) visit(file, key);
         else if (
           !stat.isFile() ||
-          (!resourceDocuments.has(key) && !/^assets\/[a-f0-9]{64}\.webp$/.test(key))
+          (key !== ".gitkeep" &&
+            key !== WEBSITE_RESOURCE_MANIFEST_FILE &&
+            !pageKey(key) &&
+            !/^assets\/[a-f0-9]{64}\.webp$/.test(key))
         )
           throw new Error(`Output contains unrelated file: ${key}`);
       }

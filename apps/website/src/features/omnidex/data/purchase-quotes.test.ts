@@ -2,7 +2,10 @@ import { createImageResolver } from "@loomix/schema/assets";
 import type { PurchaseOffer } from "@loomix/schema/catalog";
 import { expect, test } from "vite-plus/test";
 import { addFixtureRecords, catalogFixture, imageIndexFixture } from "./fixture";
-import { indexPurchaseQuotes, purchasePriceSummary } from "./purchase-quotes";
+import {
+  indexPurchaseQuotes,
+  purchasePriceSummary,
+} from "@loomix/schema/website-views/omnidex/data/purchase-quotes";
 
 test("同店同物同币种的同价只展示一次，异价、跨店和同名异币种分别保留", () => {
   const { catalog, gameplayTags } = catalogFixture();

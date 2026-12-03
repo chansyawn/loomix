@@ -1,4 +1,4 @@
-import type { MiscellaneousItem } from "./model";
+import type { MiscellaneousItem } from "@loomix/schema/website-views/omnidex/miscellaneous/model";
 import { recordColumns } from "../table-columns";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";

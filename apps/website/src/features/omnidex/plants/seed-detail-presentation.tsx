@@ -2,7 +2,7 @@ import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-pa
 import { catalogRelationEntry } from "../detail-relations";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
 import { ResourceImage } from "@/features/resources/resource-image";
-import type { PlantsDetail } from "./detail";
+import type { PlantsDetail } from "@loomix/schema/website-views/omnidex/plants/detail";
 import { SeedGrowthStages } from "./seed-growth";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 

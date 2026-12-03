@@ -7,7 +7,7 @@ export {
 } from "./publication.ts";
 export type { UploadProgress } from "./publish.ts";
 export {
-  downloadRelease,
+  verifyPublishedRelease,
   parseReleaseBase,
   verifyPublishedManifest,
   verifyPublishedMarker,

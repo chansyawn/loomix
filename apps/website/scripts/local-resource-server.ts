@@ -1,20 +1,9 @@
-import {
-  documentPath,
-  WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceDocumentTypeSchema,
-} from "@loomix/schema/website-resources";
+import { pageKey, WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
 import { createReadStream } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
-
-const documentPaths = new Set([
-  WEBSITE_RESOURCE_MANIFEST_FILE,
-  ...["zh-CN", "en-US"].flatMap((locale) =>
-    WebsiteResourceDocumentTypeSchema.options.map((kind) => documentPath(kind, locale)),
-  ),
-]);
 
 async function serveResource(
   request: IncomingMessage,
@@ -33,7 +22,11 @@ async function serveResource(
     return;
   }
   const key = pathname.slice("/resources/".length);
-  if (!documentPaths.has(key) && !/^assets\/[a-f0-9]{64}\.webp$/.test(key)) {
+  if (
+    key !== WEBSITE_RESOURCE_MANIFEST_FILE &&
+    !pageKey(key) &&
+    !/^assets\/[a-f0-9]{64}\.webp$/.test(key)
+  ) {
     response.writeHead(404).end();
     return;
   }

@@ -7,9 +7,9 @@ import {
   plantsDataFixture,
 } from "../plants/fixture";
 import { catalogDetailFixture } from "./fixture";
-import { entryOverview } from "../entry-detail/entry-overview";
+import { entryOverview } from "@loomix/schema/website-views/omnidex/entry-detail/entry-overview";
 import { catalogEntryLocation, relatedItemLocation } from "../entry-location";
-import { catalogEntryDetail } from "../entry-detail/catalog-entry-detail";
+import { catalogEntryDetail } from "@loomix/schema/website-views/omnidex/entry-detail/catalog-entry-detail";
 
 test("菜谱与秘方只从关联入口跳到产物配方，缺图时使用成品前景", () => {
   const { catalog, gameplayTags } = catalogFixture();

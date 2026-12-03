@@ -3,7 +3,7 @@ import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import { VignetteLink, type VignetteOrigin } from "./navigation";
-import type { VignetteSummary } from "./view";
+import type { VignetteSummary } from "@loomix/schema/website-views/vignettes/view";
 
 const cardClass =
   "block min-w-0 overflow-hidden rounded-3xl bg-[#5dad91] text-center text-[#15372e] [--vignette-frame:#fffbd9] [--vignette-trim:#bbe752] dark:bg-[#31594c] dark:text-[#eef6dc] dark:[--vignette-frame:#8a9271] dark:[--vignette-trim:#7c9c52]";

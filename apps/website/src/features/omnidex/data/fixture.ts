@@ -1,10 +1,9 @@
-import { createCatalogIndex } from "./catalog";
-import { createCatalogDetailData } from "../entry-detail/data";
-import { createOmnidexIndexes } from "./indexes";
-import { createOmnidexProjections } from "./projections";
+import { createCatalogIndex } from "@loomix/schema/website-views/omnidex/data/catalog";
+import { createCatalogDetailData } from "@loomix/schema/website-views/omnidex/entry-detail/data";
+import { createOmnidexIndexes } from "@loomix/schema/website-views/omnidex/data/indexes";
+import { createOmnidexProjections } from "@loomix/schema/website-views/omnidex/data/projections";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { emptyConceptIcons } from "@loomix/schema/assets";
-import { createHash } from "node:crypto";
 import { FORMAT_VERSION } from "@loomix/schema/common";
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
@@ -19,15 +18,14 @@ import {
 import { ImageRefSchema, type ImageIndex, type ImageRef } from "@loomix/schema/assets";
 import { emptyDataset } from "@loomix/schema/dataset";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
-import {
-  buildSearchIndex,
-  documentPath,
-  WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceDocumentTypeSchema,
-} from "@loomix/schema/website-resources";
+import type { Vignettes } from "@loomix/schema/vignettes";
+import { pagePath } from "@loomix/schema/website-resources";
+import { projectPages } from "../../../../../../tools/extraction/src/resource-package/projections/pages.ts";
+import { loadCatalogEntry } from "../entry-detail/entry-request";
+import type { CatalogEntryDetail } from "@loomix/schema/website-views/omnidex/entry-detail/catalog-entry-detail";
 import { referencedImages } from "@loomix/schema/dataset/images";
-import type { CatalogEntrySummary } from "./entry.ts";
-import type { OmnidexProjections } from "./projections.ts";
+import type { CatalogEntrySummary } from "@loomix/schema/website-views/omnidex/data/entry";
+import type { OmnidexProjections } from "@loomix/schema/website-views/omnidex/data/projections";
 
 export const fixtureContext = {
   formatVersion: FORMAT_VERSION,
@@ -247,6 +245,7 @@ export function fixtureRequest({
   hairDyeing = emptyHairDyeing(),
   neighbors = { commonUnlocks: [], neighbors: [] },
   starsea = { regions: [], islets: [], iconStyles: [] },
+  vignettes = { templates: [], fallbackItems: [] },
   imageIndex = imageIndexFixture(catalog, hairDyeing),
 }: {
   catalog: Catalog;
@@ -254,38 +253,23 @@ export function fixtureRequest({
   hairDyeing?: HairDyeing;
   neighbors?: Neighbors;
   starsea?: Starsea;
+  vignettes?: Vignettes;
   imageIndex?: ImageIndex;
 }): typeof fetch {
-  const documents = {
-    "search-index": buildSearchIndex({
-      ...emptyDataset(fixtureContext, fixtureSource),
-      catalog,
-      gameplayTags,
-      neighbors,
-      hairDyeing,
-    }),
-    "gameplay-tags": gameplayTags,
+  const dataset = {
+    ...emptyDataset(fixtureContext, fixtureSource),
+    conceptIcons: imageIndex.conceptIcons,
+    gameplayTags,
     catalog,
     neighbors,
     starsea,
-    vignettes: { templates: [], fallbackItems: [] },
-    "hair-dyeing": hairDyeing,
-    "image-index": imageIndex,
+    vignettes,
+    hairDyeing,
   };
-  const files = WebsiteResourceDocumentTypeSchema.options.map((kind) => {
-    const bytes = JSON.stringify(documents[kind]);
-    return {
-      kind,
-      path: documentPath(kind, fixtureContext.locale),
-      sha256: createHash("sha256").update(bytes).digest("hex"),
-      bytes: Buffer.byteLength(bytes),
-    };
+  const responses = new Map<string, string>();
+  projectPages(dataset, imageIndex, (key, data) => {
+    responses.set(pagePath(dataset.context.locale, key), JSON.stringify(data));
   });
-  const responses = new Map(files.map((file) => [file.path, JSON.stringify(documents[file.kind])]));
-  responses.set(
-    WEBSITE_RESOURCE_MANIFEST_FILE,
-    JSON.stringify({ ...fixtureContext, source: fixtureSource, files }),
-  );
   return (input) => {
     const url = input instanceof Request ? input.url : String(input);
     const entry = [...responses].find(([key]) => url.endsWith(key));
@@ -408,4 +392,14 @@ export function projectFixtureCatalog(
 
 export function catalogDetailFixture(...options: Parameters<typeof createCatalogIndex>) {
   return createCatalogDetailData(createCatalogIndex(...options));
+}
+
+export function loadCategoryDetail<Category extends CatalogEntryDetail["category"]>(
+  category: Category,
+  id: string,
+): Promise<Extract<CatalogEntryDetail, { category: Category }>["detail"]>;
+export async function loadCategoryDetail(category: CatalogEntryDetail["category"], id: string) {
+  const { model } = await loadCatalogEntry(id);
+  if (model.category !== category) throw new Error(`Unexpected detail category ${model.category}`);
+  return model.detail;
 }

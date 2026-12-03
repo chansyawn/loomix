@@ -5,7 +5,7 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";
 import { catalogEntryLocation } from "../entry-location";
-import type { PlantsDetail } from "./detail";
+import type { PlantsDetail } from "@loomix/schema/website-views/omnidex/plants/detail";
 import { PlantDropsInfo } from "./related-items";
 import { plantSeriesFields } from "./series-fields";
 import { seedDetailPresentation } from "./seed-detail-presentation";

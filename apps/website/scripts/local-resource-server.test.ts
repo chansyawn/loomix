@@ -19,8 +19,11 @@ test("serves WebP resources with the correct MIME type for GET and HEAD", async 
     await writeFile(path.join(directory, key), bytes);
     await writeFile(path.join(directory, "resource-manifest.json"), "{}");
     await writeFile(path.join(directory, "image-index.json"), "{}");
-    await mkdir(path.join(directory, "zh-CN"));
-    await writeFile(path.join(directory, "zh-CN/gameplay-tags.json"), JSON.stringify({ tags: [] }));
+    await mkdir(path.join(directory, "zh-CN/lists"), { recursive: true });
+    await writeFile(
+      path.join(directory, "zh-CN/lists/furniture.json"),
+      JSON.stringify({ items: [] }),
+    );
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     const address = server.address();
@@ -35,11 +38,10 @@ test("serves WebP resources with the correct MIME type for GET and HEAD", async 
     expect(neighbors.headers.get("content-type")).toBe("application/json; charset=utf-8");
     expect(await neighbors.text()).toBe("{}");
     const images = await fetch(base + "image-index.json");
-    expect(images.status).toBe(200);
-    expect(images.headers.get("content-type")).toBe("application/json; charset=utf-8");
-    const tags = await fetch(base + "zh-CN/gameplay-tags.json");
+    expect(images.status).toBe(404);
+    const tags = await fetch(base + "zh-CN/lists/furniture.json");
     expect(tags.status).toBe(200);
-    expect(await tags.json()).toEqual({ tags: [] });
+    expect(await tags.json()).toEqual({ items: [] });
     const head = await fetch(base + key, { method: "HEAD" });
     expect(head.headers.get("content-type")).toBe("image/webp");
     expect(head.headers.get("content-length")).toBe(String(bytes.length));

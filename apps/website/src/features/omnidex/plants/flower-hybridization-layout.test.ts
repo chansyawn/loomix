@@ -4,7 +4,7 @@ import {
   flowerCardMaxWidth,
   flowerHybridizationLayout,
 } from "./flower-hybridization-layout";
-import type { FlowerHybridizationSeries } from "./model";
+import type { FlowerHybridizationSeries } from "@loomix/schema/website-views/omnidex/plants/model";
 
 const series: FlowerHybridizationSeries = {
   id: 10,

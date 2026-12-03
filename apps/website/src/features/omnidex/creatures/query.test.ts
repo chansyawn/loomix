@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { CreatureItem, CreatureSeries } from "./model.ts";
+import type {
+  CreatureItem,
+  CreatureSeries,
+} from "@loomix/schema/website-views/omnidex/creatures/model";
 import { filterGroups, queryCreatures } from "./query";
 import { emptyQuery, missing, ungrouped } from "./search";
 

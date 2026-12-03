@@ -1,4 +1,4 @@
-import { isNotFound } from "@tanstack/react-router";
+import { loadCategoryDetail } from "@/features/omnidex/data/fixture";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { catalogFixture, fixtureRequest } from "../data/fixture";
 import {
@@ -7,7 +7,7 @@ import {
   plantSeriesFixture,
   plantsDataFixture,
 } from "./fixture";
-import { plantsDetail, loadPlantsDetail, parsePlantId } from "./detail";
+import { plantsDetail } from "@loomix/schema/website-views/omnidex/plants/detail";
 import { ingredientsFixture } from "../ingredients/fixture";
 
 const first = plantItemFixture({ id: 1, name: "星露花" });
@@ -79,12 +79,6 @@ test("系列成员保留顺序，未知成员与空列表分开表达", () => {
   expect(plantsDetail(data, "series", 300)).toMatchObject({ items: null });
 });
 
-test("仅接受正安全整数编号", () => {
-  expect(parsePlantId("1")).toBe(1);
-  for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"])
-    expect(() => parsePlantId(value)).toThrow(expect.objectContaining({ isNotFound: true }));
-});
-
 test("错误类型和未知编号返回未找到", () => {
   for (const [view, id] of [
     ["items", 100],
@@ -97,17 +91,17 @@ test("错误类型和未知编号返回未找到", () => {
       plantsDetail(data, view, id);
       throw new Error("应返回未找到");
     } catch (error) {
-      expect(isNotFound(error)).toBe(true);
+      expect(error).toBeInstanceOf(Error);
     }
   }
 });
 
 test("加载独立种子与植物数据，资源失败仍可重试", async () => {
   vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ plants: data }))));
-  expect(await loadPlantsDetail("items", "1")).toMatchObject({ record: { id: 1 } });
-  expect(await loadPlantsDetail("seeds", "10")).toMatchObject({ record: { id: 10 } });
+  expect(await loadCategoryDetail("plants", "1")).toMatchObject({ record: { id: 1 } });
+  expect(await loadCategoryDetail("plants", "10")).toMatchObject({ record: { id: 10 } });
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-  await expect(loadPlantsDetail("seeds", "10")).rejects.toThrow("503");
+  await expect(loadCategoryDetail("plants", "10")).rejects.toThrow("503");
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-  await expect(loadPlantsDetail("items", "1")).rejects.toThrow();
+  await expect(loadCategoryDetail("plants", "1")).rejects.toThrow();
 });

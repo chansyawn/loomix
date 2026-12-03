@@ -4,8 +4,8 @@ import { ArrowRightIcon } from "lucide-react";
 import { catalogEntryLocation } from "../entry-location";
 import { useOmnidexOrigin } from "../navigation";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { cropGrowthStages } from "./growth";
-import type { PlantGrowth, PlantSeed } from "./model";
+import { cropGrowthStages } from "@loomix/schema/website-views/omnidex/plants/growth";
+import type { PlantGrowth, PlantSeed } from "@loomix/schema/website-views/omnidex/plants/model";
 
 type Stage = PlantGrowth["stages"][number];
 

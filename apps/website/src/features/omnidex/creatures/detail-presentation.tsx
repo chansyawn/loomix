@@ -3,7 +3,7 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
 import { collectionMembers } from "../detail-relations";
 import { SeriesImage } from "../series-image";
-import type { CreaturesDetail } from "./detail";
+import type { CreaturesDetail } from "@loomix/schema/website-views/omnidex/creatures/detail";
 import { quantityField, textField } from "@/features/wiki-pages/detail-page/field-model";
 import { conceptField } from "@/features/omnidex/concept-icon";
 

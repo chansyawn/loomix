@@ -1,7 +1,8 @@
 import { itemDisplayPresentation } from "../item-display-card";
 import { recordColumns } from "../table-columns";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { categoryNames, type CatalogEntryRow } from "../data/catalog";
+import { categoryNames } from "@loomix/schema/website-views/omnidex/data/catalog";
+import type { CatalogListRow } from "@loomix/schema/website-views/documents";
 
 export const catalogListPresentation = {
   toolbar: { title: "全部", searchLabel: "搜索物品名称", placeholder: "搜索物品名称或拼音…" },
@@ -10,14 +11,9 @@ export const catalogListPresentation = {
 
 export function catalogColumns() {
   return [
-    ...recordColumns<CatalogEntryRow>(),
-    textColumn<CatalogEntryRow>("id", "编号", 112, (record) => record.id),
-    textColumn<CatalogEntryRow>(
-      "category",
-      "类别",
-      100,
-      (record) => categoryNames[record.category],
-    ),
+    ...recordColumns<CatalogListRow>(),
+    textColumn<CatalogListRow>("id", "编号", 112, (record) => record.id),
+    textColumn<CatalogListRow>("category", "类别", 100, (record) => categoryNames[record.category]),
     ...(
       [
         ["colors", "颜色"],
@@ -25,8 +21,8 @@ export function catalogColumns() {
         ["styles", "风格"],
       ] as const
     ).map(([key, label]) =>
-      textColumn<CatalogEntryRow>(key, label, 160, (record) => record[key].join("，")),
+      textColumn<CatalogListRow>(key, label, 160, (record) => record[key].join("，")),
     ),
-    textColumn<CatalogEntryRow>("description", "介绍", 320, (record) => record.description),
+    textColumn<CatalogListRow>("description", "介绍", 320, (record) => record.description),
   ];
 }

@@ -1,4 +1,4 @@
-import type { MiscellaneousItem } from "./model.ts";
+import type { MiscellaneousItem } from "@loomix/schema/website-views/omnidex/miscellaneous/model";
 import { describe, expect, it } from "vite-plus/test";
 import type { MiscellaneousData } from "./data";
 import { filterGroups, queryMiscellaneous } from "./query";

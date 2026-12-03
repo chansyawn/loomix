@@ -1,4 +1,7 @@
-import type { CreatureItem, CreatureSeries } from "./model.ts";
+import type {
+  CreatureItem,
+  CreatureSeries,
+} from "@loomix/schema/website-views/omnidex/creatures/model";
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
 import { SeriesImage } from "../series-image";
 

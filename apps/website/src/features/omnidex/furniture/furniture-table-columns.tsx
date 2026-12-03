@@ -1,15 +1,16 @@
 import { displayValues } from "../display-values";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
-import type { FurnitureItem, FurnitureSet } from "./model";
+import type { FurnitureData } from "./data";
 import { recordColumns, MembershipCell } from "../table-columns";
 import { textColumn, tableLinkClassName } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
-import { indexMembership } from "../data/membership";
+import { indexMembership } from "@loomix/schema/website-views/omnidex/data/membership";
+import type { FurnitureSet } from "@loomix/schema/website-views/omnidex/furniture/model";
 import type { View } from "./search";
 
-export type FurnitureRow = FurnitureItem | FurnitureSet;
+export type FurnitureRow = FurnitureData["items"][number] | FurnitureData["sets"][number];
 
 function MemberLinks({ groups, complete }: { groups: FurnitureSet[]; complete: boolean }) {
   const origin = useOmnidexOrigin();

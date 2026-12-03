@@ -1,8 +1,11 @@
-import { isNotFound } from "@tanstack/react-router";
+import { loadCategoryDetail } from "@/features/omnidex/data/fixture";
 import { describe, expect, it, vi, afterEach } from "vite-plus/test";
 import { catalogFixture, fixtureRequest } from "../data/fixture.ts";
-import type { DressUpItem, DressUpOutfit } from "./model.ts";
-import { dressUpDetail, loadDressUpDetail, parseDressUpId } from "./detail";
+import type {
+  DressUpItem,
+  DressUpOutfit,
+} from "@loomix/schema/website-views/omnidex/dress-up/model";
+import { dressUpDetail } from "@loomix/schema/website-views/omnidex/dress-up/detail";
 
 const first: DressUpItem = {
   id: 1,
@@ -52,17 +55,6 @@ const data = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("dressUp details", () => {
-  it("accepts positive safe integer IDs and rejects malformed addresses", () => {
-    expect(parseDressUpId("1")).toBe(1);
-    for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"]) {
-      try {
-        parseDressUpId(value);
-        throw new Error("Expected not found");
-      } catch (error) {
-        expect(isNotFound(error)).toBe(true);
-      }
-    }
-  });
   it("单品保留自身字段", () => {
     expect(dressUpDetail(data, "items", 1)).toMatchObject({
       kind: "item",
@@ -96,18 +88,18 @@ describe("dressUp details", () => {
         dressUpDetail(data, view, id);
         throw new Error("Expected not found");
       } catch (error) {
-        expect(isNotFound(error)).toBe(true);
+        expect(error).toBeInstanceOf(Error);
       }
     }
   });
   it("loads real schema data and keeps network or validation failures retryable", async () => {
     vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ dressUp: data }))));
-    expect(await loadDressUpDetail("items", "1")).toMatchObject({ record: first });
-    expect(await loadDressUpDetail("toolSkins", "2")).toMatchObject({ record: second });
-    expect(await loadDressUpDetail("outfits", "3")).toMatchObject({ items: [second, first] });
+    expect(await loadCategoryDetail("dressUp", "1")).toMatchObject({ record: first });
+    expect(await loadCategoryDetail("dressUp", "2")).toMatchObject({ record: second });
+    expect(await loadCategoryDetail("dressUp", "3")).toMatchObject({ items: [second, first] });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadDressUpDetail("items", "1")).rejects.toThrow("503");
+    await expect(loadCategoryDetail("dressUp", "1")).rejects.toThrow("503");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-    await expect(loadDressUpDetail("items", "1")).rejects.toThrow();
+    await expect(loadCategoryDetail("dressUp", "1")).rejects.toThrow();
   });
 });

@@ -4,7 +4,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { expect, test } from "vite-plus/test";
 import { vignette } from "../../../../packages/schema/tests/fixture.ts";
-import { loadWebsiteResources } from "@loomix/resources/website-resources";
+import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import { assemble } from "../extraction/assemble/index.ts";
 import { freezeFlowerFixture } from "../extraction/fixtures/flower-hybridization.ts";
 import { readCandidate, writeAssembly } from "../extraction/bundle.ts";
@@ -17,6 +17,7 @@ import { renderImages } from "./images.ts";
 import { validatePackageWebsite } from "./verify.ts";
 import { replaceLocalResources } from "./replace.ts";
 import { WEBSITE_RESOURCE_DIRECTORY } from "./files.ts";
+import { writePages } from "./projections/write.ts";
 
 test("小栖地及其配图可从提取结果打包、验证并安装", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-vignette-package-"));
@@ -65,19 +66,23 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     const bundle = readCandidate(directory);
     expect(bundle.imageJobs).toMatchObject([{ assetId: object, variant: "illustration" }]);
 
-    await renderImages(work, bundle);
-    await validatePackageWebsite(work, bundle.dataset);
     const website = path.join(work, WEBSITE_RESOURCE_DIRECTORY);
+    const imageIndex = await renderImages(work, bundle);
+    writePages(website, bundle.dataset, imageIndex);
+    await validatePackageWebsite(work, bundle.dataset);
     await replaceLocalResources(website, output, await inventory(website));
-    const resources = await loadWebsiteResources(output);
-    expect(resources.dataset).toEqual(bundle.dataset);
+    const resources = await validateWebsiteResources(output);
+    expect(resources.manifest.datasetId).toBe(bundle.dataset.context.datasetId);
     expect(resources.manifest.files).toContainEqual(
-      expect.objectContaining({ kind: "vignettes", path: "zh-CN/vignettes.json" }),
+      expect.objectContaining({ path: "zh-CN/lists/vignettes.json" }),
     );
-    expect(resources.imageIndex.images).toMatchObject([
+    expect(resources.manifest.files).toContainEqual(
+      expect.objectContaining({ path: `zh-CN/details/vignettes/${template.id}.json` }),
+    );
+    expect(imageIndex.images).toMatchObject([
       { assetId: object, variant: "illustration", width: 12, height: 6 },
     ]);
-    fs.appendFileSync(path.join(website, resources.imageIndex.images[0].file), "changed");
+    fs.appendFileSync(path.join(website, imageIndex.images[0].file), "changed");
     await expect(validatePackageWebsite(work, bundle.dataset)).rejects.toThrow(
       "Image SHA-256 or size mismatch",
     );

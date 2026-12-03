@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { createImageResolver } from "@loomix/schema/assets";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import { itemGiftPreferences, toNeighborsView } from "./view";
+import { itemGiftPreferences, toNeighborsView } from "@loomix/schema/website-views/neighbors/view";
 import { neighborFixture } from "./fixture";
 import { addFixtureRecords } from "../omnidex/data/fixture";
 import { neighborProfileFields } from "./overview-fields";

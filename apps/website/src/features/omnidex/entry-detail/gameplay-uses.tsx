@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import {
@@ -7,14 +6,13 @@ import {
   visibleGameplayUseCategories,
   type GameplayUse,
   type GameplayUseCategory,
-} from "./gameplay-uses-model";
+} from "@loomix/schema/website-views/omnidex/entry-detail/gameplay-uses-model";
 
 export function gameplayUseSections(
   uses: Record<GameplayUseCategory, GameplayUse[]>,
-  vignetteError: ReactNode,
 ): DetailSection[] {
   const categories = visibleGameplayUseCategories(uses);
-  const sections: DetailSection[] = categories.map((category) => {
+  return categories.map((category) => {
     const entries = uses[category];
     return {
       id: gameplayUseSectionId(category),
@@ -35,11 +33,4 @@ export function gameplayUseSections(
       },
     };
   });
-  if (vignetteError)
-    sections.push({
-      id: gameplayUseSectionId("vignette"),
-      title: gameplayUseLabels.vignette,
-      content: vignetteError,
-    });
-  return sections;
 }

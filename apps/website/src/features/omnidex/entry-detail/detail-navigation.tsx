@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { DetailNavigation } from "@/features/wiki-pages/detail-page/detail-nav-group";
 import { catalogEntryLocation, type OmnidexOrigin } from "../entry-location";
-import type { DetailNavigationGroup } from "./detail-navigation-model";
+import type { DetailNavigationGroup } from "@loomix/schema/website-views/omnidex/entry-detail/detail-navigation-model";
 import { RelationItemContent } from "@/features/entry-relations/gameplay-relation-item";
 
 export function catalogEntryNavigation(

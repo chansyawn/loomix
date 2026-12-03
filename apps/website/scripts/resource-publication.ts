@@ -1,20 +1,17 @@
 import path from "node:path";
-import type { WebsiteResources } from "@loomix/schema/website-resources";
 import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import {
   describePublication,
-  downloadRelease,
+  verifyPublishedRelease,
   PublicationError,
   publishRelease,
   type UploadProgress,
 } from "@loomix/resources/release";
-import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
 import { defaultLocalResourcesPath } from "./resource-config.ts";
 import { withResourceAddressConfig } from "./resource-address-config.ts";
 
 export interface PublicationDependencies {
   publish: typeof publishRelease;
-  check: (resources: WebsiteResources) => Promise<void>;
   request: typeof fetch;
   now: () => Date;
   onProgress?: (progress: UploadProgress) => void;
@@ -23,7 +20,6 @@ export interface PublicationDependencies {
 
 const defaults: PublicationDependencies = {
   publish: publishRelease,
-  check: (resources) => runReleaseChecks(resources, releaseChecks, console.error),
   request: (...args) => fetch(...args),
   now: () => new Date(),
 };
@@ -39,9 +35,7 @@ export async function publishWebsiteResources(
 ) {
   const prepare = async () => {
     // 发布只读取当前工作区安装的网站资源，不受网站环境覆盖值影响。
-    const content = await validateWebsiteResources(path.join(root, defaultLocalResourcesPath));
-    await dependencies.check(content.websiteResources);
-    return content;
+    return validateWebsiteResources(path.join(root, defaultLocalResourcesPath));
   };
   if (dryRun) {
     const content = await prepare();
@@ -66,17 +60,17 @@ export async function publishWebsiteResources(
         });
       const resourceBaseUrl = resourceUrl(marker.release);
       try {
-        const remote = await downloadRelease(
+        await verifyPublishedRelease(
           resourceBaseUrl,
           dependencies.request,
           "https://loomix.fun",
           marker,
+          { full: true },
         );
-        await dependencies.check(remote);
         await address.commit(resourceBaseUrl);
       } catch (cause) {
         throw new Error(
-          `资源已上传，网站资源地址配置未更新：${resourceBaseUrl}\nmanifestSha256=${marker.manifestSha256}\n${cause instanceof Error ? cause.message : String(cause)}\n修复后可校验此已有版本，再通过 PR 更新网站资源地址配置：\nvp run resources verify --url ${resourceBaseUrl}`,
+          `资源已上传，网站资源地址配置未更新：${resourceBaseUrl}\nmanifestSha256=${marker.manifestSha256}\n${cause instanceof Error ? cause.message : String(cause)}\n修复后可校验此已有版本，再通过 PR 更新网站资源地址配置：\nvp run resources verify --url ${resourceBaseUrl} --full`,
           { cause },
         );
       }

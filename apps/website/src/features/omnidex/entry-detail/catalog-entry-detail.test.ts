@@ -17,7 +17,7 @@ import {
 } from "../plants/fixture";
 import { catalogEntryLocation, catalogEntryRouteId, omnidexOrigin } from "../entry-location";
 import { resolveSiteNavigation } from "@/features/site-shell/navigation";
-import { parseCatalogEntryId } from "./catalog-entry-detail";
+import { parseCatalogEntryId } from "@loomix/schema/website-views/omnidex/entry-detail/catalog-entry-detail";
 import { neighborFixture } from "../../neighbors/fixture";
 
 function setup(
@@ -124,11 +124,13 @@ function setup(
       price: { kind: "fixed", amount: 100 },
     },
   );
+  const neighborData = neighborFixture();
+  gameplayTags.tags.push(...neighborData.gameplayTags.tags);
   const request = vi.fn(
     intercept(
       fixtureRequest({
         ...resources,
-        neighbors: neighborFixture().database,
+        neighbors: neighborData.database,
         hairDyeing: {
           ...emptyHairDyeing(),
           hairstyleConfigs: [
@@ -297,61 +299,13 @@ test.each([
   expect(detailLoaderData(router)?.model.detail).toMatchObject(expected);
 });
 
-test("发型详情独立完成加载，延迟且失败的染色请求可重试", async () => {
-  let releaseResponse!: (response: Response) => void;
-  const response = new Promise<Response>((resolve) => {
-    releaseResponse = resolve;
-  });
-  let notifyRequested!: () => void;
-  const requested = new Promise<void>((resolve) => {
-    notifyRequested = resolve;
-  });
-  let requests = 0;
-  const router = setup("/catalog/40#hair-dyeing", (request) => (input, init) => {
-    if (typeof input === "string" && input.endsWith("/hair-dyeing.json") && ++requests === 1) {
-      notifyRequested();
-      return response;
-    }
-    return request(input, init);
-  });
-  await router.load();
-  const match = router.state.matches.at(-1);
-  expect(match?.status).toBe("success");
-  expect(requests).toBe(0);
-  const read = detailLoaderData(router)?.readHairDyeing;
-  if (!read) throw new Error("发型详情缺少染色加载函数");
-  const pending = read();
-  await requested;
-  expect(router.state.matches.at(-1)?.status).toBe("success");
-  releaseResponse(new Response(null, { status: 503 }));
-  await expect(pending).rejects.toThrow("503");
-  await expect(read()).resolves.toMatchObject([{ name: "整体发色", groups: [{ id: 50 }] }]);
-  expect(requests).toBe(2);
-});
-
 test("非发型外观省略染色加载，无配置的发型返回空调色盘", async () => {
   const face = setup("/catalog/41");
   await face.load();
-  expect(detailLoaderData(face)?.readHairDyeing).toBeUndefined();
+  expect(detailLoaderData(face)?.hairDyeing).toBeUndefined();
   const hair = setup("/catalog/42");
   await hair.load();
-  await expect(detailLoaderData(hair)?.readHairDyeing?.()).resolves.toEqual([]);
-});
-
-test("友邻款先加载基础详情，角色资料可在失败后重新读取", async () => {
-  let requests = 0;
-  const router = setup("/catalog/51", (request) => (input, init) => {
-    if (typeof input === "string" && input.endsWith("/neighbors.json") && ++requests === 1)
-      return Promise.resolve(new Response(null, { status: 503 }));
-    return request(input, init);
-  });
-  await router.load();
-  const read = detailLoaderData(router)?.readOwner;
-  if (!read) throw new Error("缺少友邻资料读取函数");
-  expect(requests).toBe(0);
-  await expect(read()).rejects.toThrow("503");
-  await expect(read()).resolves.toMatchObject({ id: 1, name: "蛮蛮" });
-  expect(requests).toBe(2);
+  expect(detailLoaderData(hair)?.hairDyeing).toEqual([]);
 });
 
 test.each(["99", "999", "0", "01", "1e2", "-1", "9007199254740992"])(

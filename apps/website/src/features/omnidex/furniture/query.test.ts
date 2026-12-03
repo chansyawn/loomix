@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { FurnitureItem, FurnitureSet } from "./model.ts";
-import { indexMembership } from "../data/membership";
+import type {
+  FurnitureItem,
+  FurnitureSet,
+} from "@loomix/schema/website-views/omnidex/furniture/model";
+import { indexMembership } from "@loomix/schema/website-views/omnidex/data/membership";
 import { filterGroups, queryFurniture } from "./query";
 import { emptyQuery, missing, ungrouped } from "./search";
 

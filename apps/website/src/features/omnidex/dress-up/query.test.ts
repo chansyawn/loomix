@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { DressUpItem } from "./model.ts";
+import type { DressUpItem } from "@loomix/schema/website-views/omnidex/dress-up/model";
 import type { DressUpData } from "./data";
 import { filterGroups, queryDressUp } from "./query";
 import { dressUpSearchSchema, emptyQuery, missing, ungrouped, updateViewQuery } from "./search";

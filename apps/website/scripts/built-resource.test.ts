@@ -21,16 +21,22 @@ async function fixture() {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-built-resource-"));
   directories.push(directory);
   const file = pathToFileURL(path.join(directory, builtResourceFile));
-  await writeFile(file, JSON.stringify({ resourceBaseUrl }));
-  await writeFixture(directory, 0);
+  const {
+    manifest: { files: _files, images: _images, ...binding },
+  } = await writeFixture(directory, 0);
+  await writeFile(file, JSON.stringify({ resourceBaseUrl, binding }));
   const manifestBytes = await readFile(
     path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE),
     "utf8",
   );
-  return { file, manifestBytes };
+  return { file, manifestBytes, directory };
 }
 
-function remote(manifest: string, manifestSha256 = sha256(Buffer.from(manifest))) {
+function remote(
+  manifest: string,
+  manifestSha256 = sha256(Buffer.from(manifest)),
+  directory?: string,
+) {
   const marker = { release: "current", manifestSha256, storageLayout: "shared-images-v1" };
   const request = vi.fn<typeof fetch>(async (input) => {
     const url = new URL(input instanceof Request ? input.url : input);
@@ -41,19 +47,25 @@ function remote(manifest: string, manifestSha256 = sha256(Buffer.from(manifest))
     if (url.pathname === `/releases/current/${WEBSITE_RESOURCE_MANIFEST_FILE}`) {
       return new Response(manifest, { headers });
     }
-    throw new Error(`Unexpected request: ${url.href}`);
+    if (!directory) throw new Error(`Unexpected request: ${url.href}`);
+    return new Response(
+      new Uint8Array(
+        await readFile(path.join(directory, url.pathname.slice("/releases/current/".length))),
+      ),
+      { headers },
+    );
   });
   return { request, marker };
 }
 
 test("部署前核对构建地址及完成标记绑定的网站资源清单", async () => {
-  const { file, manifestBytes } = await fixture();
-  const { request, marker } = remote(manifestBytes);
+  const { file, manifestBytes, directory } = await fixture();
+  const { request, marker } = remote(manifestBytes, undefined, directory);
   await expect(verifyBuiltResource(request, file, resourceBaseUrl)).resolves.toEqual({
     resourceBaseUrl,
     marker,
   });
-  expect(request).toHaveBeenCalledTimes(2);
+  expect(request).toHaveBeenCalledTimes(4);
 });
 
 test("构建绑定的地址不匹配时不请求远程资源", async () => {

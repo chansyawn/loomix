@@ -5,7 +5,7 @@ import {
   ingredientConditionLabel,
   ingredientLeafTags,
   ingredientUsage,
-} from "./model";
+} from "@loomix/schema/website-views/omnidex/ingredients/model";
 
 describe("ingredient relationships", () => {
   it("可浏览的无标签物品按指定槽反查，多个命中保留槽号", () => {

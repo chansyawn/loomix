@@ -1,7 +1,8 @@
-import { filterValues, withOptionIcons } from "../filter-types";
+import { filterValues, withOptionIcons } from "@loomix/schema/website-views/omnidex/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { DishItem, DishSeries } from "./model.ts";
-import { indexMembership } from "../data/membership";
+type DishItem = DishesBrowserData["items"][number];
+type DishSeries = DishesBrowserData["series"][number];
+import { indexMembership } from "@loomix/schema/website-views/omnidex/data/membership";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
 import { qualityNames } from "@/features/omnidex/quality";
 import {
@@ -10,8 +11,8 @@ import {
   ingredientSelectedIds,
   ingredientTagMatcher,
   normalizeIngredientSelection,
-} from "../ingredients/tag-filter";
-import type { IngredientTagCounts } from "../ingredients/tag-filter";
+} from "@loomix/schema/website-views/omnidex/ingredients/tag-filter";
+import type { IngredientTagCounts } from "@loomix/schema/website-views/omnidex/ingredients/tag-filter";
 import type { DishesBrowserData } from "./data";
 import { dishUnlockLabel, effectValues } from "./presentation";
 import { missing, ungrouped } from "./search";

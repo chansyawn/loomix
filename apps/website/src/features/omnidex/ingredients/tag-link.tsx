@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { Link } from "@tanstack/react-router";
-import type { IngredientTag } from "./tag-source";
+import type { IngredientTag } from "@loomix/schema/website-views/omnidex/ingredients/tag-source";
 import { buttonVariants } from "@/ui/components/button";
 import { ingredientFiltersForTag } from "./search";
 

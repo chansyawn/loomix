@@ -1,4 +1,4 @@
-import type { DressUpAppearance } from "./model";
+import type { DressUpAppearance } from "@loomix/schema/website-views/omnidex/dress-up/model";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { CardAcquisitionHints } from "../card-acquisition-hints";
 

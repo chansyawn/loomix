@@ -2,7 +2,7 @@ import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-pa
 import { collectionMembers } from "../detail-relations";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
 import { ResourceImage } from "@/features/resources/resource-image";
-import type { FurnitureDetail } from "./detail";
+import type { FurnitureDetail } from "@loomix/schema/website-views/omnidex/furniture/detail";
 import { FurnitureRecipes } from "./recipes";
 import { quantityField, textField } from "@/features/wiki-pages/detail-page/field-model";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";

@@ -1,11 +1,13 @@
 import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router";
 import { catalogItem, omnidexNavigation } from "./list-navigation";
 
-export const catalogEntryPath = "/catalog/$id";
+import {
+  catalogEntryLocation,
+  dishRecipeLocation,
+} from "@loomix/schema/website-views/omnidex/entry-links";
+export * from "@loomix/schema/website-views/omnidex/entry-links";
+
 export const catalogEntryRouteId = "/catalog_/$id";
-export const dishRecipeAnchor = "dish-recipe";
-export const furnitureRecipesAnchor = "furniture-recipes";
-export const appearanceUnlockCardsAnchor = "appearance-unlock-cards";
 
 export type OmnidexOrigin = { href: string; index: number };
 declare module "@tanstack/react-router" {
@@ -55,18 +57,6 @@ export function omnidexReturnLocation(
     }
   }
   return { ...fallback, hash: "" };
-}
-
-export function catalogEntryLocation(entry: { id: number }) {
-  return {
-    to: catalogEntryPath as typeof catalogEntryPath,
-    params: { id: String(entry.id) },
-    search: {},
-  };
-}
-
-export function dishRecipeLocation(dishId: number) {
-  return { ...catalogEntryLocation({ id: dishId }), hash: dishRecipeAnchor };
 }
 
 export function relatedItemLocation(item: {

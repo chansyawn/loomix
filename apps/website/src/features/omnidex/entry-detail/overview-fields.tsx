@@ -4,10 +4,11 @@ import {
   type DetailFieldGroup,
 } from "@/features/wiki-pages/detail-page/detail-fields";
 import { ingredientFiltersForTag } from "../ingredients/search";
-import { categoryNames, type CatalogEntryRow } from "../data/catalog";
-import { collectionLabels } from "../collection-labels";
+import { categoryNames } from "@loomix/schema/website-views/omnidex/data/catalog";
+import type { CatalogHeader } from "@loomix/schema/website-views/documents";
+import { collectionLabels } from "@loomix/schema/website-views/omnidex/collection-labels";
 import { catalogRelationEntry } from "../detail-relations";
-import type { EntryOverview } from "./entry-overview";
+import type { EntryOverview } from "@loomix/schema/website-views/omnidex/entry-detail/entry-overview";
 import { catalogTagField } from "./overview-tags";
 import type { CatalogDetailPresentation } from "./catalog-detail-presentation";
 import { qualityNames } from "@/features/omnidex/quality";
@@ -16,7 +17,7 @@ export function CatalogTitleMetadata({
   row,
   classification,
 }: {
-  row: CatalogEntryRow;
+  row: CatalogHeader;
   classification?: string | null;
 }) {
   const category =

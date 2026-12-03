@@ -7,7 +7,7 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import type { DressUpOutfit } from "./model";
+import type { DressUpOutfit } from "@loomix/schema/website-views/omnidex/dress-up/model";
 
 const stageClass = "relative isolate aspect-2/3";
 const backClass = "pointer-events-none absolute inset-x-0 top-[7%] h-[76%] w-full";

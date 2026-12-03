@@ -1,18 +1,16 @@
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { FilterGroup } from "../filter-types";
+import type { FilterGroup } from "@loomix/schema/website-views/omnidex/filter-types";
 import { qualityNames } from "@/features/omnidex/quality";
 import type { CatalogQuery, FilterKey } from "./search";
-import { categoryNames, type CatalogIndex } from "../data/catalog";
-
-function allRecords(data: CatalogIndex) {
-  return data.rows.filter((row) => !("memberKind" in row.record));
-}
+import { categoryNames } from "@loomix/schema/website-views/omnidex/data/catalog";
+import type { loadCatalogIndex } from "../data/load-catalog";
+type CatalogList = Awaited<ReturnType<typeof loadCatalogIndex>>;
 
 const intersects = (selected: string[], values: string[]) =>
   !selected.length || values.some((value) => selected.includes(value));
-export function queryCatalog(data: CatalogIndex, query: CatalogQuery) {
+export function queryCatalog(data: CatalogList, query: CatalogQuery) {
   const matchesName = createNameMatcher(query.q);
-  const rows = allRecords(data).filter(
+  const rows = data.rows.filter(
     (row) =>
       matchesName(row.name) &&
       intersects(query.categories, [row.category]) &&
@@ -32,10 +30,10 @@ export function queryCatalog(data: CatalogIndex, query: CatalogQuery) {
   return { rows, total: rows.length };
 }
 export function filterGroups(
-  data: CatalogIndex,
+  data: CatalogList,
   selectedTags: string[] = [],
 ): FilterGroup<FilterKey>[] {
-  const rows = allRecords(data);
+  const rows = data.rows;
   const options = (values: Record<string, string>) =>
     Object.entries(values).map(([value, label]) => ({ value, label }));
   return [

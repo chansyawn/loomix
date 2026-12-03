@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
-import { categoryNames } from "../category";
+import { categoryNames } from "@loomix/schema/website-views/omnidex/category";
 export { sortOptions } from "../furniture/search";
 export const filterKeys = ["tags", "categories", "qualities"] as const;
 export type FilterKey = (typeof filterKeys)[number];

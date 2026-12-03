@@ -13,12 +13,18 @@ export const toolIdentity = () => ({
   rid: runtimeIdentifier(process.platform, process.arch),
   patch: digest(fs.readFileSync(patchFile).toString()),
 });
-export async function implementationRevision(): Promise<string> {
+export async function implementationRevision(
+  stage: "extraction" | "resource-package" = "extraction",
+): Promise<string> {
+  const packaging = stage === "resource-package";
   const sources = await inventory(
     sourceRoot,
     filesWithin(sourceRoot).filter(
       (file) =>
-        !file.endsWith(".test.ts") && !file.includes("/docs/") && !file.includes("/fixtures/"),
+        !file.endsWith(".test.ts") &&
+        !file.includes("/docs/") &&
+        !file.includes("/fixtures/") &&
+        (packaging || !file.startsWith("resource-package/")),
     ),
   );
   const contracts = await inventory(repoRoot, [
@@ -26,7 +32,10 @@ export async function implementationRevision(): Promise<string> {
     "tools/extraction/package.json",
     "packages/schema/package.json",
     ...filesWithin(path.join(repoRoot, "packages/schema/src"))
-      .filter((file) => !file.endsWith(".test.ts"))
+      .filter(
+        (file) =>
+          !file.endsWith(".test.ts") && (packaging || !file.startsWith("website-resources/")),
+      )
       .map((file) => `packages/schema/src/${file}`),
   ]);
   return digest({

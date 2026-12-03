@@ -2,17 +2,16 @@ import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-pa
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
 import { collectionMembers } from "../detail-relations";
 import { ResourceImage } from "@/features/resources/resource-image";
-import type { DressUpPageDetail } from "./detail";
+import type { DressUpPageDetail } from "@loomix/schema/website-views/omnidex/dress-up/detail";
 import { HairDyeingPalette, hairDyeingSectionId } from "./hair-dyeing-palette";
-import type { ResourceState } from "@/features/resources/use-resource";
-import type { HairDyeingRegion } from "./hair-dyeing";
+import type { HairDyeingRegion } from "@loomix/schema/website-views/omnidex/dress-up/hair-dyeing";
 import { textField } from "@/features/wiki-pages/detail-page/field-model";
 import { AppearanceUnlockCards } from "./appearance-unlock-cards";
 import { appearanceUnlockCardsAnchor } from "../entry-location";
 
 export function dressUpDetailPresentation(
   detail: DressUpPageDetail,
-  hairDyeing?: ResourceState<HairDyeingRegion[]>,
+  hairDyeing?: HairDyeingRegion[],
 ): CatalogDetailPresentation {
   const { record } = detail;
   const fields: DetailField[] = [];
@@ -30,11 +29,11 @@ export function dressUpDetailPresentation(
       content: <AppearanceUnlockCards appearance={detail.record} />,
     });
   }
-  if (hairDyeing && (hairDyeing.status !== "ready" || hairDyeing.value.length > 0))
+  if (hairDyeing?.length)
     sections.push({
       id: hairDyeingSectionId,
       title: "染发",
-      content: <HairDyeingPalette state={hairDyeing} />,
+      content: <HairDyeingPalette regions={hairDyeing} />,
     });
   return {
     image: <ResourceImage image={record.image} name={record.name} eager />,

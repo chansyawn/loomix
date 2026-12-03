@@ -5,7 +5,7 @@ import { textField, quantityField } from "@/features/wiki-pages/detail-page/fiel
 import { ResourceImage } from "@/features/resources/resource-image";
 import { VignetteRequirements } from "./requirements";
 import { VignettePlacementRules } from "./placement-reference";
-import type { VignetteDetail } from "./view";
+import type { VignetteDetail } from "@loomix/schema/website-views/vignettes/view";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
 export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {

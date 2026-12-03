@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { DishItem } from "./model.ts";
+import type { DishItem } from "@loomix/schema/website-views/omnidex/dishes/model";
 import {
   chanceSourceLabel,
   dishUnlockLabel,

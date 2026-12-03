@@ -2,7 +2,7 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ComponentProps, ReactNode } from "react";
 import { Trees } from "lucide-react";
 import { vignetteSearchDefaults, type VignetteSearch } from "./search";
-import type { VignetteSummary } from "./view";
+import type { VignetteSummary } from "@loomix/schema/website-views/vignettes/view";
 
 export const vignettesItem = { title: "小栖地", to: "/vignettes", icon: Trees } as const;
 

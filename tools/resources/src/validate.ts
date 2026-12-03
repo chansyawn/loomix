@@ -1,13 +1,12 @@
 import { lstat, readdir } from "node:fs/promises";
 import path from "node:path";
 import {
-  assembleWebsiteResources,
+  pageKey,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceManifestSchema,
-  type WebsiteResourceDocumentType,
   type WebsiteResourceManifest,
-  type WebsiteResources,
 } from "@loomix/schema/website-resources";
+import { createPageReferenceValidator } from "./references.ts";
 import { isMissingFile, readRegularFile } from "./files.ts";
 import { sha256 } from "./release.ts";
 
@@ -23,7 +22,7 @@ export interface DocumentFile {
   sha256: string;
 }
 export interface ValidatedWebsiteResources {
-  websiteResources: WebsiteResources;
+  manifest: WebsiteResourceManifest;
   manifestSha256: string;
   documents: DocumentFile[];
   imageFiles: LocalImageFile[];
@@ -70,18 +69,17 @@ export async function validateWebsiteResources(
     );
   }
   const documents: DocumentFile[] = [];
-  const parsed = new Map<WebsiteResourceDocumentType, unknown>();
+  const references = createPageReferenceValidator(manifest);
   for (const file of manifest.files) {
     const bytes = await readRegularFile(path.join(directory, file.path));
     if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
       throw new Error(`Document SHA-256 or size mismatch: ${file.path}`);
-    parsed.set(file.kind, JSON.parse(bytes.toString("utf8")));
+    const key = pageKey(file.path, manifest.locale)!;
+    references.validate(key, JSON.parse(bytes.toString("utf8")));
     documents.push({ key: file.path, bytes, sha256: file.sha256 });
   }
-  const websiteResources = assembleWebsiteResources(manifest, parsed);
-  const expectedImages = new Map(
-    websiteResources.imageIndex.images.map((image) => [image.file, image]),
-  );
+  references.finish();
+  const expectedImages = new Map(manifest.images.map((image) => [image.file, image]));
   const expected = [
     WEBSITE_RESOURCE_MANIFEST_FILE,
     ...manifest.files.map((file) => file.path),
@@ -127,5 +125,5 @@ export async function validateWebsiteResources(
     bytes: manifestBytes,
     sha256: manifestSha256,
   });
-  return { websiteResources, manifestSha256, documents, imageFiles };
+  return { manifest, manifestSha256, documents, imageFiles };
 }

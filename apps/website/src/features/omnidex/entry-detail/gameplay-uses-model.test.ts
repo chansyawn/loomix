@@ -10,7 +10,7 @@ import {
   vignetteGameplayUses,
   visibleGameplayUseCategories,
   type GameplayUse,
-} from "./gameplay-uses-model";
+} from "@loomix/schema/website-views/omnidex/entry-detail/gameplay-uses-model";
 
 const use: GameplayUse = {
   key: 1,

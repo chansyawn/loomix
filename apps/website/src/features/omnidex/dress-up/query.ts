@@ -1,12 +1,12 @@
-import { filterValues } from "../filter-types";
+import { filterValues } from "@loomix/schema/website-views/omnidex/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import { indexMembership } from "../data/membership";
+import { indexMembership } from "@loomix/schema/website-views/omnidex/data/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
 import { qualityNames } from "@/features/omnidex/quality";
 import type { DressUpData } from "./data";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
-import { dressUpPartName } from "./part-icon";
+import { dressUpPartName } from "@loomix/schema/website-views/omnidex/dress-up/part-icon";
 
 function options(values: (string | null)[]) {
   return [...new Set(values.map((value) => value ?? missing))]

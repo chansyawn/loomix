@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/ui/components/table";
-import type { VignetteDetail } from "./view";
+import type { VignetteDetail } from "@loomix/schema/website-views/vignettes/view";
 
 type Requirement = VignetteDetail["requirements"][number];
 type DisplayItem = Extract<Requirement["target"], { kind: "tags" }>["matches"][number];

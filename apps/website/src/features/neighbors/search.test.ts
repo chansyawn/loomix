@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { createImageResolver } from "@loomix/schema/assets";
 import { neighborFixture } from "./fixture";
 import { queryNeighbors } from "./query";
-import { toNeighborsView } from "./view";
+import { toNeighborsView } from "@loomix/schema/website-views/neighbors/view";
 
 function view() {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();

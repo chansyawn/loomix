@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { IngredientTag } from "./tag-source";
+import type { IngredientTag } from "@loomix/schema/website-views/omnidex/ingredients/tag-source";
 
 export const ingredientSortOptions = {
   original: "默认顺序",

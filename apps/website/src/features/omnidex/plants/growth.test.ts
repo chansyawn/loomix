@@ -1,7 +1,11 @@
 import { expect, test } from "vite-plus/test";
-import { cropGrowthStages, indexStageSeeds, plantMatureForms } from "./growth";
+import {
+  cropGrowthStages,
+  indexStageSeeds,
+  plantMatureForms,
+} from "@loomix/schema/website-views/omnidex/plants/growth";
 import { plantSeedFixture } from "./fixture";
-import type { PlantGrowth } from "./model";
+import type { PlantGrowth } from "@loomix/schema/website-views/omnidex/plants/model";
 
 const growth: Extract<PlantGrowth, { kind: "crop" }> = {
   kind: "crop",

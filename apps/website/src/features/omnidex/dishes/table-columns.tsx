@@ -1,12 +1,14 @@
 import { displayValues } from "../display-values";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
-import type { DishItem, DishSeries } from "./model";
+import type { DishesBrowserData } from "./data";
+type DishItem = DishesBrowserData["items"][number];
+type DishSeries = DishesBrowserData["series"][number];
 import { recordColumns, MembershipCell } from "../table-columns";
 import { textColumn, tableLinkClassName } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
-import { indexMembership } from "../data/membership";
+import { indexMembership } from "@loomix/schema/website-views/omnidex/data/membership";
 import { dishUnlockLabel, effectSummary, formatTastes } from "./presentation";
 import type { DishView as View } from "./search";
 

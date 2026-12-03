@@ -8,7 +8,7 @@ import {
 import { ResourceImage } from "@/features/resources/resource-image";
 import { galaxyNames, NeighborCardSkeleton, NeighborLink } from "./neighbor-card";
 import { galaxies } from "./search";
-import type { NeighborDetail } from "./view";
+import type { NeighborListRow } from "@loomix/schema/website-views/documents";
 
 export const neighborsListPresentation = {
   toolbar: { title: "友邻", searchLabel: "搜索友邻名称", placeholder: "搜索友邻名称或拼音…" },
@@ -18,7 +18,7 @@ export const neighborsListPresentation = {
   card: <NeighborCardSkeleton />,
 };
 
-export const neighborColumns: ListColumn<NeighborDetail>[] = [
+export const neighborColumns: ListColumn<NeighborListRow>[] = [
   {
     id: "name",
     header: "友邻",

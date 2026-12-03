@@ -1,18 +1,38 @@
 import { readFile } from "node:fs/promises";
-import { verifyPublishedManifest } from "@loomix/resources/release";
-import { parseResourceAddressConfig } from "./resource-address-config.ts";
+import assert from "node:assert/strict";
+import { verifyPublishedRelease, parseReleaseBase } from "@loomix/resources/release";
+import { WebsiteResourceBindingSchema } from "@loomix/schema/website-resources";
+import type {
+  WebsiteResourceBinding,
+  WebsiteResourceManifest,
+} from "@loomix/schema/website-resources";
+import { z } from "zod";
 import { requireRemoteResources, resolveResourceConfig } from "./resource-config.ts";
 
 export const builtResourceFile = "resource-version.json";
 
-export function verifyResourceBinding(input: unknown, expectedResourceBaseUrl: string): string {
-  const { resourceBaseUrl } = parseResourceAddressConfig(input);
+const builtBindingSchema = z.strictObject({
+  resourceBaseUrl: z.string(),
+  binding: WebsiteResourceBindingSchema,
+});
+
+export function verifyResourceBinding(input: unknown, expectedResourceBaseUrl: string) {
+  const { resourceBaseUrl: value, binding } = builtBindingSchema.parse(input);
+  const resourceBaseUrl = parseReleaseBase(value).href;
   if (resourceBaseUrl !== expectedResourceBaseUrl) {
     throw new Error(
       `Website resource URL mismatch: expected ${expectedResourceBaseUrl}, found ${resourceBaseUrl}`,
     );
   }
-  return resourceBaseUrl;
+  return { resourceBaseUrl, binding };
+}
+
+export function assertResourceBinding(
+  binding: WebsiteResourceBinding,
+  manifest: WebsiteResourceManifest,
+) {
+  const { files: _files, images: _images, ...expected } = manifest;
+  assert.deepEqual(binding, expected, "Website build resource binding");
 }
 
 export async function verifyBuiltResource(
@@ -20,11 +40,12 @@ export async function verifyBuiltResource(
   file = new URL(`../dist/client/${builtResourceFile}`, import.meta.url),
   expectedResourceBaseUrl = requireRemoteResources(resolveResourceConfig("production")),
 ) {
-  const resourceBaseUrl = verifyResourceBinding(
+  const { resourceBaseUrl, binding } = verifyResourceBinding(
     JSON.parse(await readFile(file, "utf8")),
     expectedResourceBaseUrl,
   );
-  const { marker } = await verifyPublishedManifest(resourceBaseUrl, request);
+  const { marker, manifest } = await verifyPublishedRelease(resourceBaseUrl, request);
+  assertResourceBinding(binding, manifest);
   return { resourceBaseUrl, marker };
 }
 

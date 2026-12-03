@@ -23,11 +23,11 @@ vp run website#release
 
 ## 资源更新流程
 
-1. 切换资源格式前，记下当前生产提交及正式站 `/resource-version.json` 中的地址，留作回滚。
+1. 切换资源格式前，保留当前生产部署并记下对应提交及正式站 `/resource-version.json` 中的地址。暂停共享图片回收。
 2. 按[客户端资源提取](tools/extraction/README.md#提取打包与本地安装)安装本地资源，再按[网站资源管理](tools/resources/README.md#校验与发布)发布。公网复核通过后，发布命令会更新 [resource-address.json](apps/website/resource-address.json)。
-3. 将地址文件与配套的契约、网站改动一同提交 PR。移除仍指向旧版本的 `VITE_RESOURCE_BASE_URL` 覆盖，在预览中验收数据与图片，并从顶栏搜索进入一条详情，确认同版本搜索索引可用后合并。
+3. 将地址文件与配套的契约、网站改动一同提交 PR。移除仍指向旧版本的 `VITE_RESOURCE_BASE_URL` 覆盖。预览检查使用实际站点 Origin 抽查 CORS。人工验收家具列表、星海列表和图鉴详情各自发起一个首批业务 JSON 请求，并检查搜索跳转、花卉和染发工具及返回行为。
 
-回滚时一并恢复记录的网站代码和资源地址，部署后复核旧数据与图片。回收旧资源前核对在用版本和宽限期，见[网站资源管理](tools/resources/README.md#版本维护与清理)。
+回滚时恢复记录的旧部署或配套的网站代码与资源地址，复核旧数据与图片。旧版本退出使用满 30 天且无需用于回滚后，按显式版本前缀单独退役。所有保留版本使用新清单后恢复正常回收。[网站资源管理](tools/resources/README.md#版本维护与清理)
 
 ## 资源域名与 CORS
 
@@ -50,6 +50,6 @@ JSON 规则表达式如下。
  and not ends_with(http.request.uri.path, "/_complete.json"))
 ```
 
-修改后，分别带正式站和活跃预览的 `Origin` 连续 GET 同一版本的 `zh-CN/catalog.json`，确认出现 `CF-Cache-Status: HIT` 且 CORS 响应头匹配。抽查缺失 WebP 的 `404` 带 `no-store`，再运行 `vp run resources verify` 校验发布标记和资源。
+修改后，分别带正式站和活跃预览的 `Origin` 连续 GET 同一版本的 `zh-CN/lists/catalog.json`，确认出现 `CF-Cache-Status: HIT` 且 CORS 响应头匹配。抽查缺失 WebP 的 `404` 带 `no-store`，再运行 `vp run resources verify` 校验发布标记和资源。
 
-排查用量时，Workers 看每日请求与 `exceededCpuTime`，R2 分开看用户回源相关的 `GetObject` 和发布校验使用的 `HeadObject`。
+排查用量时，Workers 看每日请求与 `exceededCpuTime`。R2 按每千次详情访问比较用户回源的 `GetObject`，单独统计发布上传、`HeadObject` 及公网校验读取。

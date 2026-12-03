@@ -6,11 +6,11 @@ import { emptyDataset } from "@loomix/schema/dataset";
 import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
-  documentPath,
-  buildSearchIndex,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceDocumentTypeSchema,
+  WebsiteResourceManifestSchema,
 } from "@loomix/schema/website-resources";
+import { writePages } from "../../extraction/src/resource-package/projections/write.ts";
+import { readFile } from "node:fs/promises";
 import { sha256 } from "../src/release.ts";
 export const webp = Buffer.from(
   "UklGRuYAAABXRUJQVlA4WAoAAAAQAAAA/wAA/wAAQUxQSBIAAAABB1DAiAgAKNL//xTR/9T//gNWUDggrgAAADARAJ0BKgABAAE+bTaZSaQjIqEgKACADYlpbuF2sR7cAAAWlsnIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32rAAP7/XGb//ztbDEFS//+tt383sqAAAAAAAAAAAA==",
@@ -27,27 +27,10 @@ export function emptyWebsiteResources() {
   };
 }
 export async function writeDocuments(directory: string, dataset: Dataset, imageIndex: ImageIndex) {
-  const documents = {
-    "search-index": buildSearchIndex(dataset),
-    "gameplay-tags": dataset.gameplayTags,
-    catalog: dataset.catalog,
-    neighbors: dataset.neighbors,
-    starsea: dataset.starsea,
-    vignettes: dataset.vignettes,
-    "hair-dyeing": dataset.hairDyeing,
-    "image-index": imageIndex,
-  };
-  const files = [];
-  for (const kind of WebsiteResourceDocumentTypeSchema.options) {
-    const file = documentPath(kind, context.locale);
-    const bytes = Buffer.from(JSON.stringify(documents[kind]));
-    await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
-    await writeFile(path.join(directory, file), bytes);
-    files.push({ kind, path: file, sha256: sha256(bytes), bytes: bytes.length });
-  }
-  const manifest = { ...dataset.context, source: dataset.source, files };
-  await writeFile(path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE), JSON.stringify(manifest));
-  return manifest;
+  writePages(directory, dataset, imageIndex);
+  return WebsiteResourceManifestSchema.parse(
+    JSON.parse(await readFile(path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE), "utf8")),
+  );
 }
 export async function writeFixture(directory: string, imageCount = 1, payloads?: Buffer[]) {
   const { dataset, imageIndex } = emptyWebsiteResources();

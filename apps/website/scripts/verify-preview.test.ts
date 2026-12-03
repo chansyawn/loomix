@@ -2,9 +2,13 @@ import { expect, test, vi } from "vite-plus/test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
+import {
+  WEBSITE_FORMAT_VERSION,
+  WEBSITE_RESOURCE_MANIFEST_FILE,
+  type WebsiteResourceBinding,
+} from "@loomix/schema/website-resources";
 import { sha256 } from "../../../tools/resources/src/release.ts";
-import { writeFixture } from "../../../tools/resources/tests/fixture.ts";
+import { context, source, writeFixture } from "../../../tools/resources/tests/fixture.ts";
 import { verifyPreview, retryPreview } from "./verify-preview.ts";
 
 vi.mock("node:timers/promises", () => ({ setTimeout: vi.fn().mockResolvedValue(undefined) }));
@@ -12,10 +16,14 @@ vi.mock("node:timers/promises", () => ({ setTimeout: vi.fn().mockResolvedValue(u
 const resourceBaseUrl = "https://assets.example.com/releases/current/";
 const previewOrigin = "https://pr-42.preview.loomix.fun";
 
-function previewResponse(pathname: string, base = resourceBaseUrl): Response {
+function previewResponse(
+  pathname: string,
+  base = resourceBaseUrl,
+  binding: WebsiteResourceBinding = { ...context, formatVersion: WEBSITE_FORMAT_VERSION, source },
+): Response {
   const headers = { "x-robots-tag": "noindex" };
   if (pathname === "/resource-version.json")
-    return Response.json({ resourceBaseUrl: base }, { headers });
+    return Response.json({ resourceBaseUrl: base, binding }, { headers });
   const contentType = pathname === "/" ? "text/html" : "image/png";
   return new Response(null, { headers: { ...headers, "content-type": contentType } });
 }
@@ -108,7 +116,7 @@ test("预览实际提供的资源地址不匹配时拒绝部署结果", async ()
 test("预览实际绑定复用部署前的完成标记并以预览来源下载资源", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-preview-resources-"));
   try {
-    const { manifest } = await writeFixture(directory, 0);
+    await writeFixture(directory, 0);
     const manifestBytes = await readFile(path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE));
     const marker = {
       release: "current",
@@ -131,7 +139,7 @@ test("预览实际绑定复用部署前的完成标记并以预览来源下载�
     await expect(
       verifyPreview(previewOrigin, resourceBaseUrl, request, marker),
     ).resolves.toBeUndefined();
-    expect(request).toHaveBeenCalledTimes(3 + 2 + manifest.files.length);
+    expect(request).toHaveBeenCalledTimes(3 + 2 + 2);
     await expect(
       verifyPreview(previewOrigin, resourceBaseUrl, request, {
         ...marker,

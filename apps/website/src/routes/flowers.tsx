@@ -1,9 +1,9 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { flowersItem } from "@/features/topics/navigation";
+import { flowersItem } from "@/features/tools/navigation";
 import { ListLoadError } from "@/features/wiki-pages/list-page/states";
-import { loadFlowersTopic } from "@/features/topics/flowers/data";
-import { FlowersPage } from "@/features/topics/flowers/page";
-import { flowersSearchSchema } from "@/features/topics/flowers/search";
+import { loadFlowersTool } from "@/features/tools/flowers/data";
+import { FlowersPage } from "@/features/tools/flowers/page";
+import { flowersSearchSchema } from "@/features/tools/flowers/search";
 import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/flowers")({
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/flowers")({
     ),
   validateSearch: flowersSearchSchema,
   staleTime: Infinity,
-  loader: () => loadFlowersTopic(),
+  loader: () => loadFlowersTool(),
   pendingComponent: () => <FlowersPage />,
   errorComponent: FlowersError,
   component: FlowersRoute,

@@ -3,10 +3,9 @@ import {
   textField,
   type DetailField,
 } from "@/features/wiki-pages/detail-page/field-model";
-import type { ResourceState } from "@/features/resources/use-resource";
-import type { neighborEncounterIslets } from "../starsea/view";
-import type { neighborVignettes } from "../vignettes/view";
-import type { NeighborDetail } from "./view";
+import type { neighborEncounterIslets } from "@loomix/schema/website-views/starsea/view";
+import type { neighborVignettes } from "@loomix/schema/website-views/vignettes/view";
+import type { NeighborDetail } from "@loomix/schema/website-views/neighbors/view";
 
 export function neighborProfileFields({ profile, stars }: NeighborDetail): DetailField[] {
   const galaxies = stars.flatMap(({ name, galaxy }) => {
@@ -22,50 +21,38 @@ export function neighborProfileFields({ profile, stars }: NeighborDetail): Detai
   ];
 }
 
-function placeField<Value>(
-  label: string,
-  state: ResourceState<Value> | undefined,
-  describe: (value: Value) => DetailField,
-): DetailField {
-  if (state?.status === "ready") return describe(state.value);
-  if (state?.status === "error")
-    return { kind: "hint", label, value: "暂时无法加载", retry: state.retry };
-  return { kind: "hint", label, value: "正在加载", live: true };
-}
-
 export function neighborPlaceFields(
-  islets: ResourceState<ReturnType<typeof neighborEncounterIslets>> | undefined,
-  vignettes: ResourceState<ReturnType<typeof neighborVignettes>> | undefined,
+  { islets: candidates, unconfirmedRegions }: ReturnType<typeof neighborEncounterIslets>,
+  vignettes: ReturnType<typeof neighborVignettes>,
 ): DetailField[] {
   const isletLabel = "邂逅星屿";
   const vignetteLabel = "关联小栖地";
+  const note = unconfirmedRegions.length
+    ? `${unconfirmedRegions.join("、")}的候选星屿未确认`
+    : undefined;
   return [
-    placeField(isletLabel, islets, ({ islets: candidates, unconfirmedRegions }) => {
-      const note = unconfirmedRegions.length
-        ? `${unconfirmedRegions.join("、")}的候选星屿未确认`
-        : undefined;
-      if (!candidates.length) return hintField(isletLabel, note ?? null);
-      return {
-        kind: "entries",
-        label: isletLabel,
-        note,
-        value: candidates.map(({ id, name, image, regions, anchor }) => ({
-          key: id,
-          name,
-          image,
-          note: regions.join("、"),
-          destination: {
-            to: "/starsea/islets/$id",
-            params: { id: String(id) },
-            hash: anchor,
-          },
-        })),
-      };
-    }),
-    placeField(vignetteLabel, vignettes, (templates) => ({
+    candidates.length
+      ? {
+          kind: "entries",
+          label: isletLabel,
+          note,
+          value: candidates.map(({ id, name, image, regions, anchor }) => ({
+            key: id,
+            name,
+            image,
+            note: regions.join("、"),
+            destination: {
+              to: "/starsea/islets/$id",
+              params: { id: String(id) },
+              hash: anchor,
+            },
+          })),
+        }
+      : hintField(isletLabel, note ?? null),
+    {
       kind: "entries",
       label: vignetteLabel,
-      value: templates.map(({ id, name, image }) => ({
+      value: vignettes.map(({ id, name, image }) => ({
         key: id,
         name,
         image,
@@ -75,6 +62,6 @@ export function neighborPlaceFields(
           hash: "related-neighbors",
         },
       })),
-    })),
+    },
   ];
 }

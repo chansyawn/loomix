@@ -1,5 +1,9 @@
-import { filterSelectionValues, flattenFilterOptions, toggleFilterSelection } from "./filter-types";
-import type { FilterGroup } from "./filter-types";
+import {
+  filterSelectionValues,
+  flattenFilterOptions,
+  toggleFilterSelection,
+} from "@loomix/schema/website-views/omnidex/filter-types";
+import type { FilterGroup } from "@loomix/schema/website-views/omnidex/filter-types";
 
 import type { FilterChip } from "@/features/wiki-pages/list-page/results-summary";
 

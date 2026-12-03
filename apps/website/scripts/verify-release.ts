@@ -1,13 +1,11 @@
-import { downloadRelease } from "@loomix/resources/release";
-import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
+import { verifyPublishedRelease } from "@loomix/resources/release";
 import { requireRemoteResources, resolveResourceConfig } from "./resource-config.ts";
 
 export async function verifyWebsiteRelease(
   resourceBaseUrl = requireRemoteResources(resolveResourceConfig("production")),
-  log?: (message: string) => void,
+  full = false,
 ): Promise<string> {
-  const resources = await downloadRelease(resourceBaseUrl);
-  await runReleaseChecks(resources, releaseChecks, log);
+  await verifyPublishedRelease(resourceBaseUrl, undefined, undefined, undefined, { full });
   return resourceBaseUrl;
 }
 

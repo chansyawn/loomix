@@ -5,7 +5,10 @@ import {
 } from "@/features/wiki-pages/detail-page/detail-fields";
 import { CatalogRelations } from "@/features/omnidex/detail-relations";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { starseaDetailImageAspect, type StarseaDetail } from "./view";
+import {
+  starseaDetailImageAspect,
+  type StarseaDetail,
+} from "@loomix/schema/website-views/starsea/view";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
 export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {

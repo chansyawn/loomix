@@ -1,12 +1,15 @@
-import { isNotFound } from "@tanstack/react-router";
+import { loadCategoryDetail } from "@/features/omnidex/data/fixture";
 import { describe, expect, it, vi, afterEach } from "vite-plus/test";
 import { catalogFixture, fixtureRequest, imageIndexFixture } from "../data/fixture.ts";
-import type { CreatureItem, CreatureSeries } from "./model.ts";
+import type {
+  CreatureItem,
+  CreatureSeries,
+} from "@loomix/schema/website-views/omnidex/creatures/model";
 import { catalogDetailFixture } from "../data/fixture";
-import { entryOverview } from "../entry-detail/entry-overview";
+import { entryOverview } from "@loomix/schema/website-views/omnidex/entry-detail/entry-overview";
 import { isletRelationFields } from "../entry-detail/item-relation-presentation";
 import { overviewFieldGroups } from "../entry-detail/overview-fields";
-import { creaturesDetail, loadCreaturesDetail, parseCreaturesId } from "./detail";
+import { creaturesDetail } from "@loomix/schema/website-views/omnidex/creatures/detail";
 import { creaturesDetailPresentation } from "./detail-presentation";
 
 const first: CreatureItem = {
@@ -62,20 +65,17 @@ describe("creatures details", () => {
       image: null,
       regions: [{ name: "禾夏H83区", exploration: true, encounter: false }],
     };
-    const relations = isletRelationFields({
-      status: "ready",
-      value: [
-        { ...islet, creature: true, specialty: true },
-        {
-          ...islet,
-          id: 9,
-          name: "心海之屿",
-          creature: true,
-          specialty: false,
-          regions: [{ name: "禾夏H83区", exploration: true, encounter: true }],
-        },
-      ],
-    });
+    const relations = isletRelationFields([
+      { ...islet, creature: true, specialty: true },
+      {
+        ...islet,
+        id: 9,
+        name: "心海之屿",
+        creature: true,
+        specialty: false,
+        regions: [{ name: "禾夏H83区", exploration: true, encounter: true }],
+      },
+    ]);
     const groups = overviewFieldGroups(overview, detail, {
       ...relations,
       giftPreferences: preferences,
@@ -121,23 +121,11 @@ describe("creatures details", () => {
       preferences,
     ]);
   });
-  it("accepts positive safe integer IDs and rejects malformed addresses", () => {
-    expect(parseCreaturesId("1")).toBe(1);
-    for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"]) {
-      try {
-        parseCreaturesId(value);
-        throw new Error("Expected not found");
-      } catch (error) {
-        expect(isNotFound(error)).toBe(true);
-      }
-    }
-  });
   it("shows all memberships and preserves missing item fields", () => {
     expect(creaturesDetail(data, "items", 1)).toEqual({
       kind: "item",
       record: first,
       cooking: null,
-      catalogItems: data.items,
       series: data.series,
     });
     expect(creaturesDetail({ ...data, series: [] }, "items", 1)).toMatchObject({ series: [] });
@@ -161,16 +149,16 @@ describe("creatures details", () => {
         creaturesDetail(data, view, id);
         throw new Error("Expected not found");
       } catch (error) {
-        expect(isNotFound(error)).toBe(true);
+        expect(error).toBeInstanceOf(Error);
       }
     }
   });
   it("loads real schema data and keeps network or validation failures retryable", async () => {
     vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ creatures: data }))));
-    expect(await loadCreaturesDetail("items", "1")).toMatchObject({ record: first });
+    expect(await loadCategoryDetail("creatures", "1")).toMatchObject({ record: first });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadCreaturesDetail("items", "1")).rejects.toThrow("503");
+    await expect(loadCategoryDetail("creatures", "1")).rejects.toThrow("503");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-    await expect(loadCreaturesDetail("items", "1")).rejects.toThrow();
+    await expect(loadCategoryDetail("creatures", "1")).rejects.toThrow();
   });
 });
