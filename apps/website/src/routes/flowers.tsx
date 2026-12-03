@@ -1,10 +1,10 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { flowersItem } from "@/features/topics/navigation";
-import { ListLoadError } from "@/ui/list-page/states";
+import { ListLoadError } from "@/features/wiki-pages/list-page/states";
 import { loadFlowersTopic } from "@/features/topics/flowers/data";
 import { FlowersPage } from "@/features/topics/flowers/page";
 import { flowersSearchSchema } from "@/features/topics/flowers/search";
-import { formatPageTitle, pageHead } from "@/app/seo/head";
+import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/flowers")({
   ssr: false,

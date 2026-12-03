@@ -1,6 +1,6 @@
 import { SlidersHorizontalIcon } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
-import { createNameMatcher } from "@/app/name-search";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import {
   Accordion,
   AccordionContent,
@@ -37,7 +37,7 @@ import {
 } from "./filter-types";
 import type { FilterGroup } from "./filter-types";
 import { FilterTreeOption } from "./filter-tree";
-import { ConceptIcon } from "../../ui/business/concept-icon";
+import { ConceptIcon } from "./concept-icon";
 
 export type { FilterGroup, FilterOption } from "./filter-types";
 

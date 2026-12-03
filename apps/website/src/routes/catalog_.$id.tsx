@@ -1,9 +1,13 @@
 import { Await, createFileRoute, useRouter } from "@tanstack/react-router";
+import type { ComponentProps } from "react";
 import { CatalogEntryPage } from "@/features/omnidex/entry-detail/catalog-entry-page";
-import { DetailPageLoading } from "@/ui/detail-page/detail-page";
-import { PageNotFound } from "@/ui/page-not-found";
-import { ListLoadError } from "@/ui/list-page/states";
+import { DetailPageLoading } from "@/features/wiki-pages/detail-page/detail-page";
+import { PageNotFound } from "@/features/wiki-pages/page-not-found";
+import { ListLoadError } from "@/features/wiki-pages/list-page/states";
 import { OmnidexReturnLink } from "@/features/omnidex/navigation";
+import { omnidexOriginPath } from "@/features/omnidex/entry-location";
+import { catalogItem } from "@/features/omnidex/list-navigation";
+import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import { Button } from "@/ui/components/button";
 import {
   loadCatalogEntry,
@@ -12,16 +16,29 @@ import {
 
 export const Route = createFileRoute("/catalog_/$id")({
   ssr: false,
+  staticData: {
+    detailNavigation: {
+      activePath: catalogItem.to,
+      ReturnLink: CatalogReturnLink,
+      resolveOriginPath: omnidexOriginPath,
+    },
+  },
   beforeLoad: ({ params }) => prepareCatalogEntry(params.id),
-  loader: ({ context, params }) =>
-    loadCatalogEntry(context.request ?? prepareCatalogEntry(params.id).request),
+  loader: async ({ context, params }) => {
+    const entry = await loadCatalogEntry(context.request ?? prepareCatalogEntry(params.id).request);
+    const navigation: DetailNavigationData = {
+      title: entry.record.name,
+      activePath: entry.defaultReturnLocation?.to,
+    };
+    return { entry, navigation };
+  },
   pendingComponent: DetailPending,
   errorComponent: DetailError,
   notFoundComponent: () => (
     <PageNotFound
       title="未找到已收录物品"
       action={
-        <Button nativeButton={false} render={<OmnidexReturnLink />}>
+        <Button nativeButton={false} render={<CatalogReturnLink />}>
           返回图鉴列表
         </Button>
       }
@@ -29,6 +46,15 @@ export const Route = createFileRoute("/catalog_/$id")({
   ),
   component: DetailRoute,
 });
+
+function CatalogReturnLink(props: Omit<ComponentProps<"a">, "href">) {
+  const fallback = Route.useMatch({
+    shouldThrow: false,
+    select: (match) => match.loaderData?.entry.defaultReturnLocation,
+  });
+  return <OmnidexReturnLink {...props} fallback={fallback} />;
+}
+
 function DetailPending() {
   const imageAspect = Route.useRouteContext({ select: (context) => context.imageAspect });
   const status = (
@@ -46,7 +72,7 @@ function DetailPending() {
   );
 }
 function DetailRoute() {
-  const entry = Route.useLoaderData();
+  const { entry } = Route.useLoaderData();
   return <CatalogEntryPage key={entry.record.id} {...entry} />;
 }
 function DetailError() {

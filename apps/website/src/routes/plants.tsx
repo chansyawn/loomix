@@ -7,7 +7,7 @@ import {
   plantsSearchSchema,
 } from "@/features/omnidex/plants/search";
 import { PlantsLoadError, PlantsLoading } from "@/features/omnidex/plants/states";
-import { formatPageTitle, pageHead } from "@/app/seo/head";
+import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/plants")({
   ssr: false,

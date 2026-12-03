@@ -4,8 +4,8 @@ import { Table, TableBody, TableCell, TableHead } from "@/ui/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import type { HairDyeingRegion, HairDyeingSwatch } from "./hair-dyeing";
 import { SwatchFace } from "./swatch-face";
-import type { DetailResourceState } from "../../../ui/detail-page/use-detail-resource";
-import { GameplayRelationItem } from "../../../ui/business/gameplay-relation-item";
+import type { ResourceState } from "@/features/resources/use-resource";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { catalogEntryLocation } from "../entry-location";
 
 export const hairDyeingSectionId = "hair-dyeing";
@@ -16,7 +16,7 @@ const swatchTypeNames = {
   materialReplacement: "材质替换",
 };
 
-export function HairDyeingPalette({ state }: { state: DetailResourceState<HairDyeingRegion[]> }) {
+export function HairDyeingPalette({ state }: { state: ResourceState<HairDyeingRegion[]> }) {
   if (state.status === "loading")
     return (
       <div role="status" className="grid min-w-0 gap-3">

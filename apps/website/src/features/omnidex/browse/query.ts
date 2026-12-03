@@ -1,6 +1,6 @@
-import { createNameMatcher } from "@/app/name-search";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FilterGroup } from "../filter-types";
-import { qualityNames } from "../../../ui/business/quality";
+import { qualityNames } from "@/features/omnidex/quality";
 import type { CatalogQuery, FilterKey } from "./search";
 import { categoryNames, type CatalogIndex } from "../data/catalog";
 

@@ -1,17 +1,17 @@
-import { ListPage } from "../../../ui/list-page/page";
-import { ListToolbar } from "../../../ui/list-page/toolbar";
-import { ListResultsSummary } from "../../../ui/list-page/results-summary";
+import { ListPage } from "@/features/wiki-pages/list-page/page";
+import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
+import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
-import { ListResults } from "../../../ui/list-page/results";
+import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { recordTableSorting } from "../sort";
-import { useListLayout } from "../../../ui/list-page/use-list-layout";
+import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { loadMiscellaneous } from "./data";
 import { ItemDisplayCard } from "../item-display-card";
 import { filterGroups, queryMiscellaneous } from "./query";
 import { emptyQuery, sortOptions } from "./search";
 import type { MiscellaneousSearch, MiscellaneousQuery } from "./search";
-import { ListEmpty } from "../../../ui/list-page/states";
+import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { miscellaneousTableColumns } from "./table-columns";
 import { title, listPresentation, miscellaneousTabs } from "./list-presentation";
 

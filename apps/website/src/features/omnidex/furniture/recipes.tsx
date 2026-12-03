@@ -1,8 +1,8 @@
 import { InspoCardFace } from "@/features/omnidex/inspo-card-face";
 import { RecipeLayout } from "@/features/omnidex/recipe-layout";
 import { catalogEntryLocation, relatedItemLocation } from "@/features/omnidex/entry-location";
-import { GameplayRelationItem } from "@/ui/business/gameplay-relation-item";
-import { cardFaceMedia } from "@/ui/business/card-face-image";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { gameplayAnchor } from "@/features/omnidex/entry-detail/gameplay-anchors";
 import { CardAcquisitionHints } from "@/features/omnidex/card-acquisition-hints";
 import type { FurnitureDetail } from "./detail";

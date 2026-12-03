@@ -4,15 +4,12 @@ import { CatalogTitleMetadata, overviewFieldGroups } from "./overview-fields";
 import type { CatalogEntryDetail } from "./catalog-entry-detail";
 import { catalogDetailImageAspect } from "../category";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
-import { DetailPage } from "@/ui/detail-page/detail-page";
-import { textField } from "@/ui/detail-page/field-model";
-import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/app/wiki-scroll";
+import { DetailPage } from "@/features/wiki-pages/detail-page/detail-page";
+import { textField } from "@/features/wiki-pages/detail-page/field-model";
+import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
 import { dressUpDetailPresentation } from "../dress-up/detail-presentation";
 import type { HairDyeingRegion, ReadHairDyeing } from "../dress-up/hair-dyeing";
-import {
-  useDetailResource,
-  type DetailResourceState,
-} from "../../../ui/detail-page/use-detail-resource";
+import { useResource, type ResourceState } from "@/features/resources/use-resource";
 import type { readOutfitNeighbor } from "../neighbor-outfit/detail";
 import { creaturesDetailPresentation } from "../creatures/detail-presentation";
 import { dishesDetailPresentation } from "../dishes/detail-presentation";
@@ -33,7 +30,7 @@ import {
   RelationLoadError,
 } from "./item-relation-presentation";
 import { useOmnidexOrigin } from "../navigation";
-import { QualityMarker } from "../../../ui/business/quality";
+import { QualityMarker } from "@/features/omnidex/quality";
 import { PurchasePrices } from "../purchase-prices";
 import { FlowerDyeingResults } from "../../topics/hair-dyeing/flower-dyeing-results";
 import { useElementScrollRestoration, useRouterState } from "@tanstack/react-router";
@@ -79,12 +76,12 @@ export function CatalogEntryPage({
     if (restore.scrollY > maxScroll && element.scrollTop === maxScroll)
       pendingScroll.current = { element, from: maxScroll, to: restore.scrollY };
   }
-  const owner = useDetailResource(readOwner, beforeRelationsChange);
-  const gifts = useDetailResource(relations?.gifts, beforeRelationsChange);
-  const islets = useDetailResource(relations?.islets, beforeRelationsChange);
-  const vignettes = useDetailResource(relations?.vignettes, beforeRelationsChange);
-  const flowerDyeing = useDetailResource(relations?.flowerDyeing, beforeRelationsChange);
-  const utilityDyeing = useDetailResource(relations?.utilityDyeing, beforeRelationsChange);
+  const owner = useResource(readOwner, beforeRelationsChange);
+  const gifts = useResource(relations?.gifts, beforeRelationsChange);
+  const islets = useResource(relations?.islets, beforeRelationsChange);
+  const vignettes = useResource(relations?.vignettes, beforeRelationsChange);
+  const flowerDyeing = useResource(relations?.flowerDyeing, beforeRelationsChange);
+  const utilityDyeing = useResource(relations?.utilityDyeing, beforeRelationsChange);
   useLayoutEffect(() => {
     const target =
       hash && pendingAnchor.current === hash
@@ -105,7 +102,7 @@ export function CatalogEntryPage({
         <RelationLoadError label="小栖地布景用途" retry={vignettes.retry} />
       ),
     );
-  const hairDyeing = useDetailResource(readHairDyeing);
+  const hairDyeing = useResource(readHairDyeing);
   const presentation = catalogDetailPresentation(model, overview.detailTags, hairDyeing);
   const { image, classification, sections } = presentation;
   const detailSections = [...sections];
@@ -192,7 +189,7 @@ export function CatalogEntryPage({
 function catalogDetailPresentation(
   model: CatalogEntryDetail,
   tags: EntryOverview["detailTags"],
-  hairDyeing: DetailResourceState<HairDyeingRegion[]> | undefined,
+  hairDyeing: ResourceState<HairDyeingRegion[]> | undefined,
 ): CatalogDetailPresentation {
   switch (model.category) {
     case "furniture":

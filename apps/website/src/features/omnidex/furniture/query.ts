@@ -1,5 +1,5 @@
 import { filterValues, withOptionIcons } from "../filter-types";
-import { createNameMatcher } from "@/app/name-search";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FurnitureItem, FurnitureSet } from "./model.ts";
 import { indexMembership } from "../data/membership";
 import type { FurnitureData } from "./data";
@@ -7,7 +7,7 @@ import { categories, missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
 
-import { qualityNames } from "@/ui/business/quality";
+import { qualityNames } from "@/features/omnidex/quality";
 export type Option = { value: string; label: string };
 export type FilterGroup = ListFilterGroup<FilterKey>;
 

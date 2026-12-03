@@ -1,5 +1,5 @@
-import { GameplayRelationItem } from "../../../ui/business/gameplay-relation-item";
-import { cardFaceMedia } from "../../../ui/business/card-face-image";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { InspoCardFace } from "../inspo-card-face";
 import { relatedItemLocation } from "../entry-location";
 import type { PlantDrop, PlantDrops } from "./model";

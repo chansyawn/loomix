@@ -1,13 +1,13 @@
 import { displayValues } from "../display-values";
 import { Link } from "@tanstack/react-router";
-import { GameplayRelationItem } from "@/ui/business/gameplay-relation-item";
-import { cardFaceMedia } from "@/ui/business/card-face-image";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { cardFaceMedia } from "@/features/resources/card-face-image";
 import type { PlantItem, PlantSeries } from "./model";
 import type { PlantsData } from "./data";
 import type { PlantSeed, PlantStock } from "./model";
 import { catalogNameColumn, recordColumns, MembershipCell } from "../table-columns";
-import { textColumn, tableLinkClassName } from "../../../ui/list-page/table-columns";
-import type { ListColumn } from "../../../ui/list-page/table-columns";
+import { textColumn, tableLinkClassName } from "@/features/wiki-pages/list-page/table-columns";
+import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "../data/membership";
 import { seedSeries } from "./model";

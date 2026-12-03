@@ -1,5 +1,5 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
-import { wikiScrollSelector } from "@/app/wiki-scroll";
+import { wikiScrollSelector } from "@/features/wiki-pages/wiki-scroll";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {

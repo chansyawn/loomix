@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useState } from "react";
-import { wikiScrollSelector } from "@/app/wiki-scroll";
+import { wikiScrollSelector } from "@/features/wiki-pages/wiki-scroll";
 
 export type GameplayAnchorKind = "recipe" | "slot" | "requirement" | "vignette-support";
 

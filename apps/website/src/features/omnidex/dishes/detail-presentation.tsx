@@ -1,13 +1,13 @@
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { SeriesImage } from "../series-image";
-import type { DetailSection } from "@/ui/detail-page/detail-page";
+import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { collectionMembers } from "../detail-relations";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
 import type { DishesDetail } from "./detail";
 import { DishRecipe } from "./recipe";
 import { dishRecipeAnchor } from "../entry-location";
-import { hintField, textField } from "../../../ui/detail-page/field-model";
-import { conceptField } from "../../../ui/business/concept-icon";
+import { hintField, textField } from "@/features/wiki-pages/detail-page/field-model";
+import { conceptField } from "@/features/omnidex/concept-icon";
 import { DishEffects } from "./effects";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";
 import { chanceSourceLabel, dishUnlockLabel, strengthText } from "./presentation";

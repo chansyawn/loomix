@@ -1,5 +1,5 @@
 import type { DressUpAppearance } from "./model";
-import { CardFaceImage } from "../../../ui/business/card-face-image";
+import { CardFaceImage } from "@/features/resources/card-face-image";
 import { CardAcquisitionHints } from "../card-acquisition-hints";
 
 export function AppearanceUnlockCards({ appearance }: { appearance: DressUpAppearance }) {

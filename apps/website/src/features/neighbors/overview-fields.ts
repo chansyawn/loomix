@@ -1,5 +1,9 @@
-import { hintField, textField, type DetailField } from "../../ui/detail-page/field-model";
-import type { DetailResourceState } from "../../ui/detail-page/use-detail-resource";
+import {
+  hintField,
+  textField,
+  type DetailField,
+} from "@/features/wiki-pages/detail-page/field-model";
+import type { ResourceState } from "@/features/resources/use-resource";
 import type { neighborEncounterIslets } from "../starsea/view";
 import type { neighborVignettes } from "../vignettes/view";
 import type { NeighborDetail } from "./view";
@@ -20,7 +24,7 @@ export function neighborProfileFields({ profile, stars }: NeighborDetail): Detai
 
 function placeField<Value>(
   label: string,
-  state: DetailResourceState<Value> | undefined,
+  state: ResourceState<Value> | undefined,
   describe: (value: Value) => DetailField,
 ): DetailField {
   if (state?.status === "ready") return describe(state.value);
@@ -30,8 +34,8 @@ function placeField<Value>(
 }
 
 export function neighborPlaceFields(
-  islets: DetailResourceState<ReturnType<typeof neighborEncounterIslets>> | undefined,
-  vignettes: DetailResourceState<ReturnType<typeof neighborVignettes>> | undefined,
+  islets: ResourceState<ReturnType<typeof neighborEncounterIslets>> | undefined,
+  vignettes: ResourceState<ReturnType<typeof neighborVignettes>> | undefined,
 ): DetailField[] {
   const isletLabel = "邂逅星屿";
   const vignetteLabel = "关联小栖地";

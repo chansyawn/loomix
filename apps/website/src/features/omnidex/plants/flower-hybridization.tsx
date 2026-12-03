@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useId, useState, type ComponentProps, type CSSProperties, type PointerEvent } from "react";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
-import { GameplayRelationItem } from "@/ui/business/gameplay-relation-item";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import {
   flowerCardHeight,
   flowerCardMaxWidth,

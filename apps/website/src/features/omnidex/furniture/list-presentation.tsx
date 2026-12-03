@@ -1,5 +1,5 @@
 import { ArmchairIcon, LayersIcon } from "lucide-react";
-import type { ListTab } from "../../../ui/list-page/page";
+import type { ListTab } from "@/features/wiki-pages/list-page/page";
 import { collectionDisplayPresentation } from "../collection-display-card";
 import { itemDisplayPresentation } from "../item-display-card";
 import type { View } from "./search";

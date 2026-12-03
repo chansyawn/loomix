@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { CatalogEntrySummary } from "./data/entry.ts";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { seriesPreview } from "./series-preview";
 
 export function SeriesImage({

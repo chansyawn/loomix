@@ -3,7 +3,7 @@ import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { parseCatalog } from "@loomix/schema/catalog";
 import { parseGameplayTags } from "@loomix/schema/gameplay-tags";
 import { parseNeighbors, type Neighbors } from "@loomix/schema/neighbors";
-import { createResourceReader } from "@/app/resources";
+import { createResourceReader } from "@/features/resources/reader";
 import { toNeighborsView, type NeighborsData } from "./view";
 
 export type { NeighborDetail, NeighborsData } from "./view";

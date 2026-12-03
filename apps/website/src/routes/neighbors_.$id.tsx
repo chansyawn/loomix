@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadNeighborDetail } from "@/features/neighbors/detail";
 import { NeighborDetailPage } from "@/features/neighbors/detail-page";
+import { neighborsItem, NeighborsReturnLink } from "@/features/neighbors/navigation";
+import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import {
   NeighborDetailLoading,
   NeighborsError,
@@ -9,13 +11,20 @@ import {
 
 export const Route = createFileRoute("/neighbors_/$id")({
   ssr: false,
-  loader: ({ params }) => loadNeighborDetail(params.id),
+  staticData: {
+    detailNavigation: { activePath: neighborsItem.to, ReturnLink: NeighborsReturnLink },
+  },
+  loader: async ({ params }) => {
+    const detail = await loadNeighborDetail(params.id);
+    const navigation: DetailNavigationData = { title: detail.neighbor.name };
+    return { detail, navigation };
+  },
   pendingComponent: NeighborDetailLoading,
   errorComponent: NeighborsError,
   notFoundComponent: NeighborNotFound,
   component: NeighborRoute,
 });
 function NeighborRoute() {
-  const detail = Route.useLoaderData();
+  const { detail } = Route.useLoaderData();
   return <NeighborDetailPage key={detail.neighbor.id} {...detail} />;
 }

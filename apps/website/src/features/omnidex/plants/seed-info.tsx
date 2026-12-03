@@ -1,5 +1,5 @@
 import { catalogEntryLocation } from "../entry-location";
-import { GameplayRelationItem } from "@/ui/business/gameplay-relation-item";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import type { PlantSeed } from "./model";
 
 export function PlantSeedLinks({ seeds }: { seeds: PlantSeed[] }) {

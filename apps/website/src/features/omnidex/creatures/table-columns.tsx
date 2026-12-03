@@ -3,9 +3,13 @@ import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
 import type { CreatureItem, CreatureSeries } from "./model";
 import { recordColumns, MembershipCell } from "../table-columns";
-import { TextCell, textColumn, tableLinkClassName } from "../../../ui/list-page/table-columns";
-import { ConceptValues } from "../../../ui/business/concept-icon";
-import type { ListColumn } from "../../../ui/list-page/table-columns";
+import {
+  TextCell,
+  textColumn,
+  tableLinkClassName,
+} from "@/features/wiki-pages/list-page/table-columns";
+import { ConceptValues } from "@/features/omnidex/concept-icon";
+import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "../data/membership";
 import type { View } from "./search";

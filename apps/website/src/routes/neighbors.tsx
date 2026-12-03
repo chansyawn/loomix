@@ -3,7 +3,7 @@ import { loadNeighbors } from "@/features/neighbors/data";
 import { NeighborsPage } from "@/features/neighbors/list-page";
 import { neighborsSearchMiddleware, neighborsSearchSchema } from "@/features/neighbors/search";
 import { NeighborsLoading, NeighborsError } from "@/features/neighbors/states";
-import { formatPageTitle, pageHead } from "@/app/seo/head";
+import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/neighbors")({
   ssr: false,

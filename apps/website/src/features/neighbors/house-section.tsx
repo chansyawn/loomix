@@ -1,9 +1,9 @@
 import { ArrowRightIcon } from "lucide-react";
 import { Fragment } from "react";
-import { GameplayRelationItem } from "../../ui/business/gameplay-relation-item";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { relatedItemLocation } from "../omnidex/entry-location";
 import type { NeighborDetail } from "./data";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 
 type HouseStage = NonNullable<NeighborDetail["house"]>["stages"][number];
 

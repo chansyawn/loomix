@@ -7,7 +7,7 @@ import {
   compactFurnitureSearchMiddleware,
 } from "@/features/omnidex/furniture/search";
 import { FurnitureLoading, FurnitureLoadError } from "@/features/omnidex/furniture/states";
-import { formatPageTitle, pageHead } from "@/app/seo/head";
+import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/furniture")({
   ssr: false,

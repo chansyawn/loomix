@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
-import { ListLoading } from "../../../ui/list-page/loading";
-import { useListLayout } from "../../../ui/list-page/use-list-layout";
+import { ListLoading } from "@/features/wiki-pages/list-page/loading";
+import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { catalogSearchSchema, filterKeys, sortOptions } from "./search";
 import { catalogColumns, catalogListPresentation } from "./presentation";
 

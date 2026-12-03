@@ -1,7 +1,7 @@
 import { isNotFound } from "@tanstack/react-router";
 import { expect, test, vi } from "vite-plus/test";
 import { catalogFixture, fixtureRequest } from "../omnidex/data/fixture";
-import { createResourceReader } from "@/app/resources";
+import { createResourceReader } from "@/features/resources/reader";
 import { loadVignetteDetail, loadVignetteList, readVignetteTemplates } from "./data";
 
 const requestUrl = (input: Parameters<typeof fetch>[0]) =>

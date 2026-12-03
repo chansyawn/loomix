@@ -1,6 +1,10 @@
-import { WideNameCellSkeleton } from "@/ui/list-page/card-skeleton";
-import { textColumn, tableLinkClassName, type ListColumn } from "@/ui/list-page/table-columns";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
+import {
+  textColumn,
+  tableLinkClassName,
+  type ListColumn,
+} from "@/features/wiki-pages/list-page/table-columns";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { VignetteLink, type VignetteOrigin } from "./navigation";
 import { vignetteCardPresentation } from "./vignette-card";
 import { siteLabels, type VignetteSummary } from "./view";

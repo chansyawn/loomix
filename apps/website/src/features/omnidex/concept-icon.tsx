@@ -1,0 +1,43 @@
+import type { ConceptImage, ConceptValue } from "./data/concept-images";
+import { resourceUrl } from "@/features/resources/reader";
+import { cn } from "@/ui/lib/utils";
+import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
+
+export function conceptField(label: string, values: readonly ConceptValue[]): DetailField {
+  return {
+    kind: "content",
+    label,
+    value: values.length ? (
+      <p className="py-1 whitespace-pre-line">
+        <ConceptValues values={values} />
+      </p>
+    ) : null,
+  };
+}
+
+export function ConceptIcon({ icon }: { icon?: ConceptImage | null }) {
+  if (!icon) return null;
+  return (
+    <img
+      src={resourceUrl(icon.file)}
+      alt=""
+      width={20}
+      height={20}
+      loading="lazy"
+      decoding="async"
+      className={cn(
+        "inline-block size-5 shrink-0 object-contain align-middle",
+        icon.tone === "monochrome" && "brightness-30 dark:brightness-100",
+      )}
+    />
+  );
+}
+
+export function ConceptValues({ values }: { values: readonly ConceptValue[] }) {
+  return values.map((value, index) => (
+    <span key={value.label}>
+      {index > 0 && "，"}
+      <ConceptIcon icon={value.icon} /> {value.label}
+    </span>
+  ));
+}

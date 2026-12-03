@@ -1,7 +1,7 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { useRef, useState } from "react";
-import { createNameMatcher } from "@/app/name-search";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
 import {
@@ -12,8 +12,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/ui/components/table";
-import { TitleHint } from "../../../ui/detail-page/detail-fields";
-import { GameplayRelationItem } from "../../../ui/business/gameplay-relation-item";
+import { TitleHint } from "@/features/wiki-pages/detail-page/detail-fields";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { formatCurrencyAmount, type utilityPaymentUses } from "./utility-uses";
 
 type PaymentUses = NonNullable<ReturnType<typeof utilityPaymentUses>>;

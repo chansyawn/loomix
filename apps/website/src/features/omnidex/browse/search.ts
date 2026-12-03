@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { SearchMiddleware } from "@tanstack/react-router";
-import { listLayoutSchema } from "../../../ui/list-page/layout";
+import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 import { categoryNames } from "../category";
 export { sortOptions } from "../furniture/search";
 export const filterKeys = ["tags", "categories", "qualities"] as const;

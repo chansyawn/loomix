@@ -1,5 +1,5 @@
-import { ListPage } from "../../../ui/list-page/page";
-import { useListLayout } from "../../../ui/list-page/use-list-layout";
+import { ListPage } from "@/features/wiki-pages/list-page/page";
+import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { IngredientsBrowser } from "../ingredients/browser";
 import type { DishesBrowserData } from "./data";
 import type { DishesSearch } from "./search";

@@ -8,10 +8,17 @@ import {
 } from "lucide-react";
 import { categoryNames } from "./category";
 
-export const catalogItem = { title: "全部", to: "/catalog", icon: PackageIcon } as const;
+const omnidexTitle = "万象收藏";
+
+export const catalogItem = {
+  title: "全部",
+  compactTitle: omnidexTitle,
+  to: "/catalog",
+  icon: PackageIcon,
+} as const;
 
 export const omnidexNavigation = {
-  title: "万象收藏",
+  title: omnidexTitle,
   items: [
     catalogItem,
     { title: "家具", to: "/furniture", icon: ArmchairIcon },

@@ -12,7 +12,7 @@ import {
 } from "@/ui/components/command";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { loadSearchRows } from "./data";
-import { useDetailResource } from "../../ui/detail-page/use-detail-resource";
+import { useResource } from "@/features/resources/use-resource";
 import { searchLocation } from "./location";
 import { findResults, scopes, type Scope, type SearchTarget } from "./search";
 
@@ -44,7 +44,7 @@ export function SearchPanel({ close }: { close: () => void }) {
   const [keyword, setKeyword] = useState("");
   const [scope, setScope] = useState<Scope>("全部");
   const [limit, setLimit] = useState(pageSize);
-  const data = useDetailResource(loadSearchRows);
+  const data = useResource(loadSearchRows);
   const rows = data?.status === "ready" ? findResults(data.value, keyword, scope) : [];
   function select(target: SearchTarget) {
     const location = searchLocation(target, router.state.location);

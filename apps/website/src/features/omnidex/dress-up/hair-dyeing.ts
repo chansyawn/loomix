@@ -1,6 +1,6 @@
 import type { createImageResolver } from "@loomix/schema/assets";
 import { parseHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
-import type { createResourceReader } from "@/app/resources";
+import type { createResourceReader } from "@/features/resources/reader";
 import type { IngredientItem } from "../data/entry";
 
 const hairDyeingDocuments = new Map<string, Promise<HairDyeing>>();

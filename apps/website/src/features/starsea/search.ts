@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { stripSearchParams } from "@tanstack/react-router";
-import { listLayoutSchema } from "@/ui/list-page/layout";
+import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
 export const starseaSearchDefaults = { q: "", region: null } as const;
 

@@ -6,8 +6,8 @@ import {
   compactCatalogSearchMiddleware,
 } from "@/features/omnidex/browse/search";
 import { CatalogLoading } from "@/features/omnidex/browse/states";
-import { ListLoadError } from "@/ui/list-page/states";
-import { formatPageTitle, pageHead } from "@/app/seo/head";
+import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/catalog")({
   ssr: false,

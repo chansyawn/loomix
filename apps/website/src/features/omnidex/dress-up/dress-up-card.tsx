@@ -2,11 +2,11 @@ import { Link } from "@tanstack/react-router";
 import DressUpOutfitBack from "@/assets/omnidex/dress-up-outfit-back.svg?react";
 import DressUpOutfitBase from "@/assets/omnidex/dress-up-outfit-base.svg?react";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
-import { qualityBackgrounds, qualityNames } from "@/ui/business/quality";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { qualityBackgrounds, qualityNames } from "@/features/omnidex/quality";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { Skeleton } from "@/ui/components/skeleton";
-import { compactGrid } from "../../../ui/list-page/grid-layout";
+import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import type { DressUpOutfit } from "./model";
 
 const stageClass = "relative isolate aspect-2/3";

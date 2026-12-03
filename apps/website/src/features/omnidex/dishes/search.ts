@@ -1,6 +1,6 @@
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
-import { listLayoutSchema } from "../../../ui/list-page/layout";
+import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 import {
   compactIngredientsQuery,
   emptyIngredientsQuery,

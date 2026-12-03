@@ -1,7 +1,7 @@
-import type { DetailField } from "../../../ui/detail-page/detail-page";
+import type { DetailField } from "@/features/wiki-pages/detail-page/detail-page";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
 import { addRelationField } from "../detail-relations";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import type { MiscellaneousDetail } from "./detail";
 
 export function miscellaneousDetailPresentation(

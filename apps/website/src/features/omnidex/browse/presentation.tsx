@@ -1,6 +1,6 @@
 import { itemDisplayPresentation } from "../item-display-card";
 import { recordColumns } from "../table-columns";
-import { textColumn } from "../../../ui/list-page/table-columns";
+import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { categoryNames, type CatalogEntryRow } from "../data/catalog";
 
 export const catalogListPresentation = {

@@ -1,5 +1,5 @@
 import type { Catalog } from "@loomix/schema/catalog";
-import type { createResourceReader } from "@/app/resources";
+import type { createResourceReader } from "@/features/resources/reader";
 import { readOmnidexDocuments } from "./load";
 import { createCatalogIndex } from "./catalog";
 import { CATALOG_TAG_FILTER_POLICY } from "./tag-filter-policy";

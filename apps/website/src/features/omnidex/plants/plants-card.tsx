@@ -2,7 +2,7 @@ import type { PlantItem, PlantSeries } from "./model.ts";
 import type { PlantStock } from "./model";
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 
 export function PlantsCard({ item }: { item: PlantItem | PlantStock }) {
   const category = "stockCategory" in item ? item.stockCategory : item.category;

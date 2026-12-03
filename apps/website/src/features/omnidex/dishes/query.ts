@@ -1,9 +1,9 @@
 import { filterValues, withOptionIcons } from "../filter-types";
-import { createNameMatcher } from "@/app/name-search";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import type { DishItem, DishSeries } from "./model.ts";
 import { indexMembership } from "../data/membership";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
-import { qualityNames } from "@/ui/business/quality";
+import { qualityNames } from "@/features/omnidex/quality";
 import {
   dishIngredientTagCounts,
   ingredientFilterGroups as buildIngredientFilterGroups,

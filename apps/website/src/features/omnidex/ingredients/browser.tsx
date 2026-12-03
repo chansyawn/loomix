@@ -1,10 +1,10 @@
-import type { useListLayout } from "../../../ui/list-page/use-list-layout";
-import { ListToolbar } from "../../../ui/list-page/toolbar";
-import { ListResultsSummary } from "../../../ui/list-page/results-summary";
+import type { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
+import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
-import { ListEmpty } from "../../../ui/list-page/states";
-import { ListResults } from "../../../ui/list-page/results";
+import { ListEmpty } from "@/features/wiki-pages/list-page/states";
+import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { recordTableSorting } from "../sort";
 import type { IngredientsData } from "./model";
 import { ingredientFilterGroups, ingredientSelection, queryIngredients } from "./query";

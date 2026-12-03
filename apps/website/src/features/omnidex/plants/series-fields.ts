@@ -1,5 +1,9 @@
 import type { PlantSeries } from "./model";
-import { quantityField, textField, type DetailField } from "../../../ui/detail-page/field-model";
+import {
+  quantityField,
+  textField,
+  type DetailField,
+} from "@/features/wiki-pages/detail-page/field-model";
 
 export function plantSeriesFields(record: PlantSeries): DetailField[] {
   const { summary } = record;

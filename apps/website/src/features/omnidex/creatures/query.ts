@@ -1,9 +1,9 @@
 import { filterValues, withOptionIcons } from "../filter-types";
-import { createNameMatcher } from "@/app/name-search";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import type { CreatureItem, CreatureSeries } from "./model.ts";
 import { indexMembership } from "../data/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
-import { qualityNames } from "@/ui/business/quality";
+import { qualityNames } from "@/features/omnidex/quality";
 import type { CreaturesData } from "./data";
 import { categories, missing, ungrouped, seasons, times, weather } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";

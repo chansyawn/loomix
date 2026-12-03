@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { ImageOffIcon } from "lucide-react";
 import { useId, useState } from "react";
-import { resourceUrl } from "@/app/resources";
+import { resourceUrl } from "@/features/resources/reader";
 
 const swatchPaths = {
   group:

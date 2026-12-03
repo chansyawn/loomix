@@ -1,11 +1,11 @@
-import type { DetailSection } from "../../../ui/detail-page/detail-page";
-import type { DetailResourceState } from "../../../ui/detail-page/use-detail-resource";
+import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
+import type { ResourceState } from "@/features/resources/use-resource";
 import { RelationLoadError } from "../entry-detail/item-relation-presentation";
 import { UtilityPaymentTable } from "./utility-payment-table";
 import type { utilityDyeingUses, utilityPaymentUses } from "./utility-uses";
 
 type PaymentUses = ReturnType<typeof utilityPaymentUses>;
-type DyeingUses = DetailResourceState<ReturnType<typeof utilityDyeingUses>>;
+type DyeingUses = ResourceState<ReturnType<typeof utilityDyeingUses>>;
 
 export function utilityUseSections(
   payments: PaymentUses,

@@ -18,7 +18,7 @@ export default defineConfig({
     settings: {
       "better-tailwindcss": {
         cwd: "apps/website",
-        entryPoint: "src/styles.css",
+        entryPoint: "src/app/styles.css",
       },
     },
     rules: {

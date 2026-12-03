@@ -1,7 +1,10 @@
 import { Link, defaultParseSearch, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ParsedLocation } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
+import { UsersRoundIcon } from "lucide-react";
 import { neighborsSearchSchema } from "./search";
+
+export const neighborsItem = { title: "友邻", to: "/neighbors", icon: UsersRoundIcon } as const;
 
 type NeighborsOrigin = { href: string; index: number };
 

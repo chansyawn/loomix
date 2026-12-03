@@ -9,7 +9,7 @@ import {
   MiscellaneousLoadError,
   MiscellaneousLoading,
 } from "@/features/omnidex/miscellaneous/states";
-import { formatPageTitle, pageHead } from "@/app/seo/head";
+import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/miscellaneous")({
   ssr: false,

@@ -1,7 +1,7 @@
 import { filterSelectionValues, flattenFilterOptions, toggleFilterSelection } from "./filter-types";
 import type { FilterGroup } from "./filter-types";
 
-import type { FilterChip } from "../../ui/list-page/results-summary";
+import type { FilterChip } from "@/features/wiki-pages/list-page/results-summary";
 
 export function listFilterChips<K extends string>(
   groups: FilterGroup<K>[],

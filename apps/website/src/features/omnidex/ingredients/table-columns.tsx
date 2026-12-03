@@ -1,7 +1,7 @@
 import type { IngredientItem } from "../data/entry";
 import { catalogNameColumn } from "../table-columns";
-import { textColumn } from "../../../ui/list-page/table-columns";
-import type { ListColumn } from "../../../ui/list-page/table-columns";
+import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
+import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { ingredientLeafTags } from "./model";
 import type { IngredientsData } from "./model";
 

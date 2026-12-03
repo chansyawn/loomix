@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { createNameMatcher } from "@/app/name-search";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import { Button } from "@/ui/components/button";
 import { Empty, EmptyDescription } from "@/ui/components/empty";
 import { SearchInput } from "@/ui/components/search-input";

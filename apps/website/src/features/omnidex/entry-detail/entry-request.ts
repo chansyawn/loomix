@@ -8,7 +8,7 @@ import {
   catalogEntryDetail,
 } from "@/features/omnidex/entry-detail/catalog-entry-detail";
 import { catalogDetailImageAspect } from "@/features/omnidex/category";
-import { createResourceReader } from "@/app/resources";
+import { createResourceReader } from "@/features/resources/reader";
 import { readOutfitNeighbor } from "@/features/omnidex/neighbor-outfit/detail";
 import { catalogGameplayUses } from "@/features/omnidex/entry-detail/gameplay-uses-model";
 import { itemRelationReaders } from "@/features/omnidex/entry-detail/item-relations";

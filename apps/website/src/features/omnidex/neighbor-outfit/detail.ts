@@ -1,7 +1,7 @@
 import type { ItemOf } from "@loomix/schema/catalog";
 import type { CatalogEntryRow } from "../data/catalog";
 import { formatNeighborOutfitBodyTypes } from "./presentation";
-import type { createResourceReader } from "@/app/resources";
+import type { createResourceReader } from "@/features/resources/reader";
 import type { createImageResolver } from "@loomix/schema/assets";
 import { readNeighborDocument } from "../../neighbors/data";
 import { neighborAvatar } from "../../neighbors/portrait";

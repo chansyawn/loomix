@@ -1,6 +1,9 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
+import { OrbitIcon } from "lucide-react";
 import { starseaSearchDefaults, type StarseaSearch } from "./search";
+
+export const starseaItem = { title: "星海", to: "/starsea", icon: OrbitIcon } as const;
 
 declare module "@tanstack/react-router" {
   interface HistoryState {

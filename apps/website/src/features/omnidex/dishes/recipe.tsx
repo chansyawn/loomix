@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useOmnidexOrigin } from "../navigation";
 import { RecipeLayout } from "../recipe-layout";
-import { ResourceImage } from "@/ui/business/resource-image";
-import { CardFaceImage } from "../../../ui/business/card-face-image";
+import { ResourceImage } from "@/features/resources/resource-image";
+import { CardFaceImage } from "@/features/resources/card-face-image";
 import { CardAcquisitionHints } from "../card-acquisition-hints";
 import { catalogEntryLocation, dishRecipeLocation } from "../entry-location";
 import { gameplayAnchor, useGameplayAccordion } from "../entry-detail/gameplay-anchors";
-import { GameplayRelationItem } from "../../../ui/business/gameplay-relation-item";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import {
   Accordion,
   AccordionContent,

@@ -1,18 +1,18 @@
-import type { DetailField, DetailSection } from "@/ui/detail-page/detail-page";
+import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
 import { collectionMembers } from "../detail-relations";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import type { DressUpPageDetail } from "./detail";
 import { HairDyeingPalette, hairDyeingSectionId } from "./hair-dyeing-palette";
-import type { DetailResourceState } from "../../../ui/detail-page/use-detail-resource";
+import type { ResourceState } from "@/features/resources/use-resource";
 import type { HairDyeingRegion } from "./hair-dyeing";
-import { textField } from "../../../ui/detail-page/field-model";
+import { textField } from "@/features/wiki-pages/detail-page/field-model";
 import { AppearanceUnlockCards } from "./appearance-unlock-cards";
 import { appearanceUnlockCardsAnchor } from "../entry-location";
 
 export function dressUpDetailPresentation(
   detail: DressUpPageDetail,
-  hairDyeing?: DetailResourceState<HairDyeingRegion[]>,
+  hairDyeing?: ResourceState<HairDyeingRegion[]>,
 ): CatalogDetailPresentation {
   const { record } = detail;
   const fields: DetailField[] = [];

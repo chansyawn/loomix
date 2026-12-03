@@ -6,8 +6,8 @@ import { seedSeries } from "./model";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, Sort, View, ViewQuery } from "./search";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
-import { qualityNames } from "@/ui/business/quality";
-import { createNameMatcher } from "@/app/name-search";
+import { qualityNames } from "@/features/omnidex/quality";
+import { createNameMatcher } from "@/features/name-search/matcher";
 
 export type Option = { value: string; label: string };
 export type FilterGroup = ListFilterGroup<FilterKey>;

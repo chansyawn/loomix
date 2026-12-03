@@ -6,7 +6,7 @@ import {
   dishesSearchSchema,
 } from "@/features/omnidex/dishes/search";
 import { DishesLoadError, DishesLoading } from "@/features/omnidex/dishes/states";
-import { formatPageTitle, pageHead } from "@/app/seo/head";
+import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/dishes")({
   ssr: false,

@@ -1,5 +1,5 @@
 import { Badge } from "@/ui/components/badge";
-import { ConceptIcon } from "../../../ui/business/concept-icon";
+import { ConceptIcon } from "@/features/omnidex/concept-icon";
 import type { DishItem } from "./model";
 
 function effectMetadata(effect: NonNullable<DishItem["effects"]>[number]): string[] {

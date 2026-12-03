@@ -7,7 +7,7 @@ import {
   compactDressUpSearchMiddleware,
 } from "@/features/omnidex/dress-up/search";
 import { DressUpLoading, DressUpLoadError } from "@/features/omnidex/dress-up/states";
-import { formatPageTitle, pageHead } from "@/app/seo/head";
+import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/dress-up")({
   ssr: false,

@@ -13,8 +13,8 @@ import {
   ItemTitle,
 } from "@/ui/components/item";
 import { Skeleton } from "@/ui/components/skeleton";
-import { useDetailResource } from "../../ui/detail-page/use-detail-resource";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { useResource } from "@/features/resources/use-resource";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { loadBirthdays } from "./birthdays";
 import { useEventClock } from "./clock";
 import { siteEvents } from "./events";
@@ -28,7 +28,7 @@ const statusVariants = {
 
 export function RecentActivity() {
   const now = useEventClock();
-  const birthdays = useDetailResource(loadBirthdays);
+  const birthdays = useResource(loadBirthdays);
   const entries =
     now === null
       ? []

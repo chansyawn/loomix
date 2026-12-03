@@ -1,6 +1,6 @@
 import { itemDisplayPresentation } from "../item-display-card";
 import { PackageIcon, SparklesIcon } from "lucide-react";
-import type { ListTab } from "../../../ui/list-page/page";
+import type { ListTab } from "@/features/wiki-pages/list-page/page";
 import type { MiscellaneousSearch } from "./search";
 
 export const title = "杂物";

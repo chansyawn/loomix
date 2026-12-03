@@ -1,7 +1,7 @@
 import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { parseCatalog } from "@loomix/schema/catalog";
 import { flowerHybridizationSeries } from "@/features/omnidex/plants/flower-hybridization-series";
-import { createResourceReader } from "@/app/resources";
+import { createResourceReader } from "@/features/resources/reader";
 
 export async function loadFlowersTopic(read = createResourceReader()) {
   const [catalog, imageIndex] = await Promise.all([

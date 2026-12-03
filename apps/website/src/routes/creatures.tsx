@@ -7,7 +7,7 @@ import {
   compactCreaturesSearchMiddleware,
 } from "@/features/omnidex/creatures/search";
 import { CreaturesLoading, CreaturesLoadError } from "@/features/omnidex/creatures/states";
-import { formatPageTitle, pageHead } from "@/app/seo/head";
+import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/creatures")({
   ssr: false,

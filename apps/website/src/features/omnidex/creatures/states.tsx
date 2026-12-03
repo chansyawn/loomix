@@ -1,7 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
-import { ListLoading } from "../../../ui/list-page/loading";
-import { ListLoadError } from "../../../ui/list-page/states";
-import { useListLayout } from "../../../ui/list-page/use-list-layout";
+import { ListLoading } from "@/features/wiki-pages/list-page/loading";
+import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { creaturesSearchSchema, filterKeys, sortOptions } from "./search";
 import { creaturesTableColumns } from "./table-columns";
 import { title, tabs, listPresentation } from "./list-presentation";

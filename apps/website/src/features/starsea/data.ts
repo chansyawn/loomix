@@ -3,7 +3,7 @@ import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { parseCatalog } from "@loomix/schema/catalog";
 import { parseNeighbors } from "@loomix/schema/neighbors";
 import { parseStarsea, type Starsea } from "@loomix/schema/starsea";
-import { createResourceReader } from "@/app/resources";
+import { createResourceReader } from "@/features/resources/reader";
 import { starseaDetailImageAspect, toStarseaDetail, toStarseaList } from "./view";
 
 const starseaDocuments = new Map<string, Promise<Starsea>>();

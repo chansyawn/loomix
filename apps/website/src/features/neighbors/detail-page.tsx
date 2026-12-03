@@ -1,9 +1,9 @@
-import { DetailPage, type DetailSection } from "@/ui/detail-page/detail-page";
-import { DetailTitleMetadata } from "@/ui/detail-page/detail-fields";
-import { useDetailResource } from "../../ui/detail-page/use-detail-resource";
+import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
+import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
+import { useResource } from "@/features/resources/use-resource";
 import type { loadNeighborDetail } from "./detail";
 import { neighborPlaceFields, neighborProfileFields } from "./overview-fields";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { NeighborPreferences } from "./preferences";
 import { NeighborStories } from "./reading";
 import { NeighborFriendshipSection } from "./friendship-section";
@@ -14,8 +14,8 @@ export function NeighborDetailPage({
   readIslets,
   readVignettes,
 }: Awaited<ReturnType<typeof loadNeighborDetail>>) {
-  const islets = useDetailResource(readIslets);
-  const vignettes = useDetailResource(readVignettes);
+  const islets = useResource(readIslets);
+  const vignettes = useResource(readVignettes);
   const sections: DetailSection[] = [];
   if (neighbor.preferences.length)
     sections.push({

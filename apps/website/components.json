@@ -4,7 +4,7 @@
   "tsx": true,
   "tailwind": {
     "config": "",
-    "css": "src/styles.css",
+    "css": "src/app/styles.css",
     "baseColor": "olive",
     "cssVariables": true
   },

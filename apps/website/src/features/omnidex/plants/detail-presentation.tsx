@@ -1,8 +1,8 @@
-import type { DetailField, DetailSection } from "@/ui/detail-page/detail-page";
+import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { addRelationField, collectionMembers } from "../detail-relations";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
-import { ResourceImage } from "@/ui/business/resource-image";
-import { quantityField } from "../../../ui/detail-page/field-model";
+import { ResourceImage } from "@/features/resources/resource-image";
+import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";
 import { catalogEntryLocation } from "../entry-location";
 import type { PlantsDetail } from "./detail";

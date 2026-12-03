@@ -1,5 +1,5 @@
 import { ShirtIcon, LayersIcon, SparklesIcon, UsersIcon, WrenchIcon } from "lucide-react";
-import type { ListTab } from "../../../ui/list-page/page";
+import type { ListTab } from "@/features/wiki-pages/list-page/page";
 import { categoryNames } from "../category";
 import { itemDisplayPresentation } from "../item-display-card";
 import { outfitDisplayPresentation } from "./dress-up-card";

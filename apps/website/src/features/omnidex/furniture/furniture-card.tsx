@@ -1,5 +1,5 @@
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import type { FurnitureSet } from "./model.ts";
 
 export function FurnitureSetCard({ set }: { set: FurnitureSet }) {

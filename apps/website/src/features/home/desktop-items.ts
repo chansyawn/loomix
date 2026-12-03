@@ -1,4 +1,6 @@
-import { neighborsItem, starseaItem, vignettesItem } from "../../app/shell/navigation";
+import { neighborsItem } from "../neighbors/navigation";
+import { starseaItem } from "../starsea/navigation";
+import { vignettesItem } from "../vignettes/navigation";
 import { catalogItem, omnidexNavigation } from "../omnidex/list-navigation";
 import { topicsNavigation } from "../topics/navigation";
 

@@ -1,6 +1,6 @@
 import { cn } from "@/ui/lib/utils";
 import type { NeighborDetail } from "./data";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { StoryText } from "./rich-text";
 
 type Paragraph = NeighborDetail["stories"][number]["paragraphs"][number];

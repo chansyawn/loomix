@@ -6,7 +6,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/compon
 import { Field, FieldLabel } from "@/ui/components/field";
 import { cn } from "@/ui/lib/utils";
 import type { FilterOption } from "./filter-types";
-import { ConceptIcon } from "../../ui/business/concept-icon";
+import { ConceptIcon } from "./concept-icon";
 
 function subtreeContainsSelected(option: FilterOption, selected: string[]): boolean {
   return (

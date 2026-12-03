@@ -15,7 +15,8 @@ import {
   plantSeriesFixture,
   plantsDataFixture,
 } from "../plants/fixture";
-import { catalogEntryLocation, catalogEntryRouteId } from "../entry-location";
+import { catalogEntryLocation, catalogEntryRouteId, omnidexOrigin } from "../entry-location";
+import { resolveSiteNavigation } from "@/features/site-shell/navigation";
 import { parseCatalogEntryId } from "./catalog-entry-detail";
 import { neighborFixture } from "../../neighbors/fixture";
 
@@ -165,6 +166,7 @@ function setup(
     getParentRoute: () => root,
     path: "/catalog/$id",
     loader: CatalogEntryRoute.options.loader,
+    staticData: CatalogEntryRoute.options.staticData,
   });
   return createRouter({
     history: createMemoryHistory({ initialEntries: [href] }),
@@ -176,7 +178,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 function detailLoaderData(router: ReturnType<typeof setup>) {
   type LoaderData = typeof CatalogEntryRoute.types.loaderData;
-  return router.state.matches.at(-1)?.loaderData as LoaderData | undefined;
+  return (router.state.matches.at(-1)?.loaderData as LoaderData | undefined)?.entry;
 }
 
 test("工具皮肤沿用图鉴详情地址，并提供专属默认返回目标", async () => {
@@ -189,6 +191,20 @@ test("工具皮肤沿用图鉴详情地址，并提供专属默认返回目标",
     },
     defaultReturnLocation: { to: "/dress-up", search: { view: "toolSkins" } },
   });
+  expect(resolveSiteNavigation(router.state, true)).toMatchObject({
+    activePath: "/dress-up",
+    detailTitle: "贝壳水壶",
+  });
+});
+
+test("图鉴详情的站点导航在水合后优先使用历史列表来源", async () => {
+  const router = setup("/catalog?q=水壶");
+  const origin = omnidexOrigin(router.state.location);
+  router.history.push("/catalog/52", { omnidexOrigin: origin });
+  await router.load();
+
+  expect(resolveSiteNavigation(router.state, false).activePath).toBe("/dress-up");
+  expect(resolveSiteNavigation(router.state, true).activePath).toBe("/catalog");
 });
 
 test.each([
@@ -237,7 +253,7 @@ test.each([
   const router = setup(href);
   await router.load();
   expect(router.state.location.href).toBe(href);
-  expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+  expect(detailLoaderData(router)).toMatchObject({
     record: { id },
     model: { category: "plants", detail: { kind, record: { id } } },
   });
@@ -247,7 +263,7 @@ test.each([
 test.each([2, 4, 110])("花卉详情 %s 带上本系列已收录的花朵和配方", async (id) => {
   const router = setup(`/catalog/${id}#flower-hybridization`);
   await router.load();
-  expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+  expect(detailLoaderData(router)).toMatchObject({
     model: {
       category: "plants",
       detail: {

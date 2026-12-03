@@ -1,25 +1,25 @@
-import { Link, useHydrated, useMatch, useRouter, useRouterState } from "@tanstack/react-router";
+import { Link, useHydrated, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
-import { catalogEntryRouteId, omnidexOrigin, omnidexReturnLocation } from "./entry-location";
+import {
+  omnidexOrigin,
+  omnidexReturnLocation,
+  type OmnidexListDestination,
+} from "./entry-location";
+
 export function useOmnidexOrigin() {
   const hydrated = useHydrated();
   return useRouterState({
     select: (state) => (hydrated ? omnidexOrigin(state.location) : undefined),
   });
 }
-export function useOmnidexReturn() {
-  const origin = useOmnidexOrigin();
-  const fallback = useMatch({
-    from: catalogEntryRouteId,
-    shouldThrow: false,
-    select: (match) => match.loaderData?.defaultReturnLocation,
-  });
-  return { origin, location: omnidexReturnLocation(origin, fallback) };
-}
-
-export function OmnidexReturnLink({ children, ...props }: Omit<ComponentProps<"a">, "href">) {
+export function OmnidexReturnLink({
+  children,
+  fallback,
+  ...props
+}: Omit<ComponentProps<"a">, "href"> & { fallback?: OmnidexListDestination }) {
   const router = useRouter();
-  const { origin, location } = useOmnidexReturn();
+  const origin = useOmnidexOrigin();
+  const location = omnidexReturnLocation(origin, fallback);
   return (
     <Link
       {...props}

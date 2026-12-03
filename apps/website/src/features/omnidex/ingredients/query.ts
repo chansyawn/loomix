@@ -1,4 +1,4 @@
-import { createNameMatcher } from "@/app/name-search";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import type { IngredientItem } from "../data/entry";
 import type { FilterGroup } from "../filter-panel";
 import type { IngredientsData } from "./model";

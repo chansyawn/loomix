@@ -1,11 +1,11 @@
 import { displayValues } from "../display-values";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
 import { collectionMembers } from "../detail-relations";
 import { SeriesImage } from "../series-image";
 import type { CreaturesDetail } from "./detail";
-import { quantityField, textField } from "../../../ui/detail-page/field-model";
-import { conceptField } from "../../../ui/business/concept-icon";
+import { quantityField, textField } from "@/features/wiki-pages/detail-page/field-model";
+import { conceptField } from "@/features/omnidex/concept-icon";
 
 export function creaturesDetailPresentation(detail: CreaturesDetail): CatalogDetailPresentation {
   if (detail.kind === "series") {

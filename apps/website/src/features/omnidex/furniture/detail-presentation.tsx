@@ -1,10 +1,10 @@
-import type { DetailField, DetailSection } from "@/ui/detail-page/detail-page";
+import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { collectionMembers } from "../detail-relations";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import type { FurnitureDetail } from "./detail";
 import { FurnitureRecipes } from "./recipes";
-import { quantityField, textField } from "../../../ui/detail-page/field-model";
+import { quantityField, textField } from "@/features/wiki-pages/detail-page/field-model";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";
 import { furnitureRecipesAnchor } from "../entry-location";
 

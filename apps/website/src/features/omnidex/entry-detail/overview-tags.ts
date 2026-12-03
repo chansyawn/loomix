@@ -1,6 +1,6 @@
 import { tagLabel, type GameplayTag } from "@loomix/schema/gameplay-tags";
 import { catalogSearchForTag } from "../browse/search";
-import type { DetailField } from "../../../ui/detail-page/field-model";
+import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import { formatFurnitureSize, furnitureSizeTagName } from "../furniture/size";
 import type { CatalogEntryRow, CatalogIndex } from "../data/catalog";
 

@@ -1,10 +1,10 @@
-import type { DetailField, DetailSection } from "@/ui/detail-page/detail-page";
+import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { catalogRelationEntry } from "../detail-relations";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import type { PlantsDetail } from "./detail";
 import { SeedGrowthStages } from "./seed-growth";
-import { quantityField } from "../../../ui/detail-page/field-model";
+import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 
 export function seedDetailPresentation(
   detail: Extract<PlantsDetail, { kind: "seed" }>,

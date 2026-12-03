@@ -1,0 +1,9 @@
+[data-omnidex-filter-sheet] {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+[data-omnidex-filter-sheet] > [data-slot="sheet-close"] {
+  top: calc(env(safe-area-inset-top) + --spacing(4));
+  right: calc(env(safe-area-inset-right) + --spacing(4));
+}

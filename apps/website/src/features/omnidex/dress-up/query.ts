@@ -1,8 +1,8 @@
 import { filterValues } from "../filter-types";
-import { createNameMatcher } from "@/app/name-search";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import { indexMembership } from "../data/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
-import { qualityNames } from "@/ui/business/quality";
+import { qualityNames } from "@/features/omnidex/quality";
 import type { DressUpData } from "./data";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";

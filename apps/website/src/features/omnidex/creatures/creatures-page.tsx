@@ -1,18 +1,18 @@
-import { ListPage } from "../../../ui/list-page/page";
-import { ListToolbar } from "../../../ui/list-page/toolbar";
-import { ListResultsSummary } from "../../../ui/list-page/results-summary";
+import { ListPage } from "@/features/wiki-pages/list-page/page";
+import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
+import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
-import { ListResults } from "../../../ui/list-page/results";
+import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { recordTableSorting } from "../sort";
-import { useListLayout } from "../../../ui/list-page/use-list-layout";
+import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { CreaturesData } from "./data";
 import { ItemDisplayCard } from "../item-display-card";
 import { CreatureSeriesCard } from "./creatures-card";
 import { filterGroups, queryCreatures } from "./query";
 import { emptyQuery, sortOptions, updateViewQuery } from "./search";
 import type { CreaturesSearch, ViewQuery } from "./search";
-import { ListEmpty } from "../../../ui/list-page/states";
+import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { creaturesTableColumns } from "./table-columns";
 import { title, tabs, listPresentation } from "./list-presentation";
 

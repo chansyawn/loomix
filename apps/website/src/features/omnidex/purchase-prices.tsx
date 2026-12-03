@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import type { ShopPurchaseQuotes } from "./data/purchase-quotes";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 
 function PriceTooltip({
   shop,

@@ -1,5 +1,8 @@
 import { useId } from "react";
-import { displayBaseCorner, displayBaseOutline } from "../../ui/list-page/display-base";
+import {
+  displayBaseCorner,
+  displayBaseOutline,
+} from "@/features/wiki-pages/list-page/display-base";
 
 const prismaticBaseLavender = "#a9b0f1";
 const prismaticBaseRim = "#aeb8e7";

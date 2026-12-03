@@ -1,4 +1,4 @@
-import type { createResourceReader } from "@/app/resources";
+import type { createResourceReader } from "@/features/resources/reader";
 import { readNeighborDocument } from "../../neighbors/data";
 import { itemGiftPreferences } from "../../neighbors/view";
 import { readStarseaDocument } from "../../starsea/data";

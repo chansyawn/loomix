@@ -1,10 +1,10 @@
-import { ListPage } from "@/ui/list-page/page";
-import { ListToolbar } from "@/ui/list-page/toolbar";
-import { choiceFilterChips, ListChoiceFilter } from "@/ui/list-page/choice-filter";
-import { ListResultsSummary } from "@/ui/list-page/results-summary";
-import { ListResults } from "@/ui/list-page/results";
-import { ListEmpty } from "@/ui/list-page/states";
-import { useListLayout } from "@/ui/list-page/use-list-layout";
+import { ListPage } from "@/features/wiki-pages/list-page/page";
+import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
+import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
+import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
+import { ListResults } from "@/features/wiki-pages/list-page/results";
+import { ListEmpty } from "@/features/wiki-pages/list-page/states";
+import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { filterIslets } from "./query";
 import { starseaSearchDefaults, type StarseaSearch } from "./search";
 import type { StarseaList } from "./view";

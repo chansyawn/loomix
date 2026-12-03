@@ -1,12 +1,12 @@
-import { DetailTitleMetadata } from "@/ui/detail-page/detail-fields";
-import { DetailPage, type DetailSection } from "@/ui/detail-page/detail-page";
+import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
+import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { catalogRelationEntry } from "../omnidex/detail-relations";
-import { textField, quantityField } from "../../ui/detail-page/field-model";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { textField, quantityField } from "@/features/wiki-pages/detail-page/field-model";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { VignetteRequirements } from "./requirements";
 import { VignettePlacementRules } from "./placement-reference";
 import type { VignetteDetail } from "./view";
-import { NeighborAvatars } from "../../ui/business/avatar-link";
+import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
 export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
   const sections: DetailSection[] = [

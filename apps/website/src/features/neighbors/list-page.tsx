@@ -1,10 +1,10 @@
-import { choiceFilterChips, ListChoiceFilter } from "../../ui/list-page/choice-filter";
-import { ListPage } from "../../ui/list-page/page";
-import { ListResults } from "../../ui/list-page/results";
-import { ListResultsSummary } from "../../ui/list-page/results-summary";
-import { ListEmpty } from "../../ui/list-page/states";
-import { ListToolbar } from "../../ui/list-page/toolbar";
-import { useListLayout } from "../../ui/list-page/use-list-layout";
+import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
+import { ListPage } from "@/features/wiki-pages/list-page/page";
+import { ListResults } from "@/features/wiki-pages/list-page/results";
+import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
+import { ListEmpty } from "@/features/wiki-pages/list-page/states";
+import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
+import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { NeighborsData } from "./data";
 import { neighborColumns, neighborsListPresentation } from "./list-presentation";
 import { NeighborCard } from "./neighbor-card";

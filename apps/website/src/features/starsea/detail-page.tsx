@@ -1,9 +1,12 @@
-import { DetailPage, type DetailSection } from "@/ui/detail-page/detail-page";
-import { DetailTitleMetadata, type DetailField } from "@/ui/detail-page/detail-fields";
+import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
+import {
+  DetailTitleMetadata,
+  type DetailField,
+} from "@/features/wiki-pages/detail-page/detail-fields";
 import { CatalogRelations } from "@/features/omnidex/detail-relations";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { starseaDetailImageAspect, type StarseaDetail } from "./view";
-import { NeighborAvatars } from "../../ui/business/avatar-link";
+import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
 export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
   const imageAspect = starseaDetailImageAspect(islet.illustrated);

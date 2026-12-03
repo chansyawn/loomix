@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { DetailSection } from "@/ui/detail-page/detail-page";
-import { GameplayRelationItem } from "../../../ui/business/gameplay-relation-item";
+import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import {
   gameplayUseSectionId,
   gameplayUseLabels,

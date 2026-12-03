@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadVignetteDetail } from "@/features/vignettes/data";
 import { VignetteDetailPage } from "@/features/vignettes/detail-page";
+import { vignettesItem, VignetteReturnLink } from "@/features/vignettes/navigation";
+import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import {
   VignetteDetailLoading,
   VignetteError,
@@ -9,7 +11,14 @@ import {
 
 export const Route = createFileRoute("/vignettes_/$id")({
   ssr: false,
-  loader: ({ params }) => loadVignetteDetail(params.id),
+  staticData: {
+    detailNavigation: { activePath: vignettesItem.to, ReturnLink: VignetteReturnLink },
+  },
+  loader: async ({ params }) => {
+    const entry = await loadVignetteDetail(params.id);
+    const navigation: DetailNavigationData = { title: entry.name };
+    return { entry, navigation };
+  },
   pendingComponent: VignetteDetailLoading,
   errorComponent: VignetteError,
   notFoundComponent: VignetteNotFound,
@@ -17,6 +26,6 @@ export const Route = createFileRoute("/vignettes_/$id")({
 });
 
 function VignetteRoute() {
-  const entry = Route.useLoaderData();
+  const { entry } = Route.useLoaderData();
   return <VignetteDetailPage key={entry.id} entry={entry} />;
 }

@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { ArrowRightIcon } from "lucide-react";
 import { catalogEntryLocation } from "../entry-location";
 import { useOmnidexOrigin } from "../navigation";
-import { ResourceImage } from "@/ui/business/resource-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { cropGrowthStages } from "./growth";
 import type { PlantGrowth, PlantSeed } from "./model";
 

@@ -1,8 +1,8 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { PageNotFound } from "@/ui/page-not-found";
-import { ListLoading } from "@/ui/list-page/loading";
-import { useListLayout } from "@/ui/list-page/use-list-layout";
-import { ListLoadError } from "@/ui/list-page/states";
+import { PageNotFound } from "@/features/wiki-pages/page-not-found";
+import { ListLoading } from "@/features/wiki-pages/list-page/loading";
+import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import { ListLoadError } from "@/features/wiki-pages/list-page/states";
 import { Button } from "@/ui/components/button";
 import { Skeleton } from "@/ui/components/skeleton";
 import { StarseaReturnLink } from "./navigation";
