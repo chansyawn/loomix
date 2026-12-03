@@ -49,11 +49,19 @@ export function ListToolbar<S extends string>({
               <ArrowDownUpIcon />
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent
+              align="end"
+              collisionPadding={12}
+              className="w-max max-w-(--available-width) min-w-[min(var(--anchor-width),var(--available-width))]"
+            >
               <SelectGroup>
                 {Object.entries(sort.options).map(([value, label]) =>
                   typeof label === "string" ? (
-                    <SelectItem key={value} value={value}>
+                    <SelectItem
+                      key={value}
+                      value={value}
+                      className="[&>span:first-child]:min-w-0 [&>span:first-child]:shrink [&>span:first-child]:wrap-anywhere [&>span:first-child]:whitespace-normal"
+                    >
                       {label}
                     </SelectItem>
                   ) : null,
