@@ -7,7 +7,7 @@ const defaultMode = "system";
 const storageKey = "loomix:theme-mode:v1";
 const systemDarkQuery = "(prefers-color-scheme: dark)";
 const modeChangeEvent = "loomix:theme-mode-change";
-const themeColorSelector = 'meta[name="theme-color"]';
+const themeColorSelector = 'meta[name="theme-color"][data-theme-color]';
 
 export const themeModeScript = `
 (() => {
@@ -22,9 +22,10 @@ export const themeModeScript = `
     "dark",
     mode === "dark" || (mode === "system" && matchMedia(${JSON.stringify(systemDarkQuery)}).matches)
   );
-  const background = getComputedStyle(root).getPropertyValue("--background").trim();
-  if (background) {
-    document.querySelector(${JSON.stringify(themeColorSelector)})?.setAttribute("content", background);
+  const styles = getComputedStyle(root);
+  for (const meta of document.querySelectorAll(${JSON.stringify(themeColorSelector)})) {
+    const color = styles.getPropertyValue(meta.dataset.themeColor).trim();
+    if (color) meta.content = color;
   }
 })();
 `;
@@ -41,9 +42,10 @@ function readThemeMode(): ThemeMode {
 function applyThemeMode(mode: ThemeMode, systemIsDark: boolean) {
   const root = document.documentElement;
   root.classList.toggle("dark", mode === "dark" || (mode === "system" && systemIsDark));
-  const background = getComputedStyle(root).getPropertyValue("--background").trim();
-  if (background) {
-    document.querySelector(themeColorSelector)?.setAttribute("content", background);
+  const styles = getComputedStyle(root);
+  for (const meta of document.querySelectorAll<HTMLMetaElement>(themeColorSelector)) {
+    const color = styles.getPropertyValue(meta.dataset.themeColor ?? "").trim();
+    if (color) meta.content = color;
   }
 }
 

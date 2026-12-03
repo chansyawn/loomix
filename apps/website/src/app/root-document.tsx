@@ -28,7 +28,20 @@ export function RootDocument({ children }: { children: ReactNode }) {
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
         <HeadContent />
-        <meta name="theme-color" content="#f2eddd" suppressHydrationWarning />
+        <meta
+          name="theme-color"
+          media="(width < 48rem)"
+          content="#f2eddd"
+          data-theme-color="--background"
+          suppressHydrationWarning
+        />
+        <meta
+          name="theme-color"
+          media="(width >= 48rem)"
+          content="#443f39"
+          data-theme-color="--sidebar"
+          suppressHydrationWarning
+        />
         <script dangerouslySetInnerHTML={{ __html: themeModeScript }} />
       </head>
       <body className="antialiased">
