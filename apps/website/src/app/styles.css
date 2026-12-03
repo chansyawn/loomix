@@ -6,6 +6,8 @@
 @import "./cursors.css";
 @import "../features/site-shell/sidebar.css";
 @import "../features/omnidex/filter-sheet.css";
+@import "../features/omnidex/quality.css";
+@import "../features/neighbors/story-paragraph.css";
 @import "../features/global-search/panel.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -48,8 +50,6 @@ body {
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --color-story-illustration: #3c4655;
-  --color-story-illustration-foreground: #e2e8f0;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -85,18 +85,6 @@ body {
   --chart-4: #937196;
   --chart-5: #b35e39;
   --radius: 0.625rem;
-  --quality-common: #9b998e;
-  --quality-fine: #5a9aa2;
-  --quality-rare: #8e66a1;
-  --quality-excellent: #fac827;
-  --quality-miracle: linear-gradient(
-    90deg,
-    #787cde 0%,
-    #95ccdd 25%,
-    #f5ddae 50%,
-    #d9b9b0 75%,
-    #787cde 100%
-  );
   --sidebar: #443f39;
   --sidebar-foreground: #fff5d2;
   --sidebar-primary: #f6cf64;

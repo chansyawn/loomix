@@ -1,0 +1,14 @@
+:root {
+  --quality-common: #9b998e;
+  --quality-fine: #5a9aa2;
+  --quality-rare: #8e66a1;
+  --quality-excellent: #fac827;
+  --quality-miracle: linear-gradient(
+    90deg,
+    #787cde 0%,
+    #95ccdd 25%,
+    #f5ddae 50%,
+    #d9b9b0 75%,
+    #787cde 100%
+  );
+}
