@@ -1,5 +1,5 @@
 import { SearchIndexSchema } from "@loomix/schema/website-resources";
-import { createResourceReader } from "@/infrastructure/resources";
+import { createResourceReader } from "@/app/resources";
 import { prepareSearch, type SearchRows } from "./search";
 
 const cache = new Map<string, Promise<SearchRows>>();

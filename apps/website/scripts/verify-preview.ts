@@ -3,7 +3,7 @@ import { downloadRelease } from "@loomix/resources/release";
 import type { ReleaseMarker } from "@loomix/schema/release";
 import { builtResourceFile, verifyResourceBinding } from "./built-resource.ts";
 import { requireRemoteResources, resolveResourceConfig } from "./resource-config.ts";
-import { isPreviewHostname } from "../src/infrastructure/preview-domain.ts";
+import { isPreviewHostname } from "../src/app/preview/domain.ts";
 
 export async function verifyPreview(
   value: string,

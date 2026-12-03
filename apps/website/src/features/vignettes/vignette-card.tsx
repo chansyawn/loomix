@@ -1,6 +1,6 @@
 import { SparkleIcon } from "lucide-react";
-import { wideGrid } from "@/features/list-page/grid-layout";
-import { ResourceImage } from "@/ui/resource-image";
+import { wideGrid } from "@/ui/list-page/grid-layout";
+import { ResourceImage } from "@/ui/business/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import { VignetteLink, type VignetteOrigin } from "./navigation";
 import type { VignetteSummary } from "./view";

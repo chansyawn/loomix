@@ -1,12 +1,15 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { loadMiscellaneous } from "@/features/miscellaneous/data";
-import { MiscellaneousPage } from "@/features/miscellaneous/miscellaneous-page";
+import { loadMiscellaneous } from "@/features/omnidex/miscellaneous/data";
+import { MiscellaneousPage } from "@/features/omnidex/miscellaneous/miscellaneous-page";
 import {
   compactMiscellaneousSearchMiddleware,
   miscellaneousSearchSchema,
-} from "@/features/miscellaneous/search";
-import { MiscellaneousLoadError, MiscellaneousLoading } from "@/features/miscellaneous/states";
-import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
+} from "@/features/omnidex/miscellaneous/search";
+import {
+  MiscellaneousLoadError,
+  MiscellaneousLoading,
+} from "@/features/omnidex/miscellaneous/states";
+import { formatPageTitle, pageHead } from "@/app/seo/head";
 
 export const Route = createFileRoute("/miscellaneous")({
   ssr: false,

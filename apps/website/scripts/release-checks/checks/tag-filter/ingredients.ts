@@ -3,8 +3,8 @@ import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import {
   INGREDIENT_TAG_GROUPS,
   INGREDIENT_USAGE_EXCLUDED,
-} from "../../../../src/features/ingredients/tag-filter-policy.ts";
-import { createIngredientTagSource } from "../../../../src/features/ingredients/tag-source.ts";
+} from "../../../../src/features/omnidex/ingredients/tag-filter-policy.ts";
+import { createIngredientTagSource } from "../../../../src/features/omnidex/ingredients/tag-source.ts";
 import type { ReleaseCheck, ReleaseCheckIssue, ReleaseCheckResult } from "../../types.ts";
 import type { TagFilterInput } from "./types.ts";
 

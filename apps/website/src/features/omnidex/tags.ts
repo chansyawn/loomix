@@ -1,4 +1,4 @@
-import type { ConceptImageIndex } from "./concept-images.ts";
+import type { ConceptImageIndex } from "./data/concept-images.ts";
 import {
   tagLabel,
   type GameplayTag,
@@ -6,7 +6,7 @@ import {
   type GameplayTags,
 } from "@loomix/schema/gameplay-tags";
 import type { FilterOption } from "./filter-types";
-import { dressUpPartName } from "../dress-up/part-icon.ts";
+import { dressUpPartName } from "./dress-up/part-icon.ts";
 
 export type TagMatchMode = "and" | "or";
 

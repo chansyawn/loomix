@@ -4,7 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 import { verifyPreview, retryPreview } from "./verify-preview.ts";
 import { verifyBuiltResource } from "./built-resource.ts";
-import { selectPreviewUrl } from "../src/infrastructure/preview-domain.ts";
+import { selectPreviewUrl } from "../src/app/preview/domain.ts";
 
 const execute = promisify(execFile);
 const worker = "loomix-website";

@@ -1,0 +1,36 @@
+import { useRouterState } from "@tanstack/react-router";
+import { ListLoading } from "../../../ui/list-page/loading";
+import { ListLoadError } from "../../../ui/list-page/states";
+import { useListLayout } from "../../../ui/list-page/use-list-layout";
+import { miscellaneousSearchSchema, sortOptions } from "./search";
+import { miscellaneousTableColumns } from "./table-columns";
+import { title, listPresentation, miscellaneousTabs } from "./list-presentation";
+
+export function MiscellaneousLoading() {
+  const raw = useRouterState({ select: (state) => state.location.search });
+  const search = miscellaneousSearchSchema.parse(raw);
+  const query = search[search.tab];
+  const { layout } = useListLayout(search.layout);
+  const presentation = listPresentation(search.tab);
+  return (
+    <ListLoading
+      selectedFilters={query.qualities}
+      tabs={miscellaneousTabs()}
+      view={search.tab}
+      {...presentation}
+      columns={miscellaneousTableColumns()}
+      toolbar={{
+        title,
+        layout,
+        searchLabel: presentation.searchLabel,
+        placeholder: presentation.placeholder,
+        query: query.q,
+        sort: { value: query.sort, options: sortOptions },
+      }}
+    />
+  );
+}
+
+export function MiscellaneousLoadError({ onRetry }: { onRetry: () => void }) {
+  return <ListLoadError title={`${title}图鉴暂时无法加载`} onRetry={onRetry} />;
+}

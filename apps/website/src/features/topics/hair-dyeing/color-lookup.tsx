@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SwatchFace } from "@/features/dress-up/swatch-face";
+import { SwatchFace } from "@/features/omnidex/dress-up/swatch-face";
 import { Button } from "@/ui/components/button";
 import { Empty, EmptyDescription } from "@/ui/components/empty";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";

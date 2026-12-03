@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { SwatchFace } from "@/features/dress-up/swatch-face";
+import { SwatchFace } from "@/features/omnidex/dress-up/swatch-face";
 import {
   Accordion,
   AccordionContent,

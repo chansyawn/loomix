@@ -1,4 +1,4 @@
-import type { ConceptImage } from "../omnidex/concept-images";
+import type { ConceptImage } from "../omnidex/data/concept-images";
 import type { createImageResolver } from "@loomix/schema/assets";
 import { createCatalogIndex, isListedItem, type Catalog } from "@loomix/schema/catalog";
 import type { CatalogIndex, ItemAmount } from "@loomix/schema/catalog";
@@ -7,10 +7,10 @@ import type { GameplayTagIndex, GameplayTags } from "@loomix/schema/gameplay-tag
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
 import { neighborAvatar, resolveNeighborPortrait } from "./portrait";
 import { friendshipLevelsOf } from "./friendship";
-import { hasCatalogItemDetail } from "../omnidex/catalog";
-import { cookingItemView } from "../dishes/recipe-items";
+import { hasCatalogItemDetail } from "../omnidex/data/catalog";
+import { cookingItemView } from "../omnidex/dishes/recipe-items";
 import { visibleTagIds } from "../omnidex/tags";
-import { CATALOG_TAG_FILTER_POLICY } from "../catalog/tag-filter-policy";
+import { CATALOG_TAG_FILTER_POLICY } from "../omnidex/data/tag-filter-policy";
 
 type ImageResolver = ReturnType<typeof createImageResolver>;
 

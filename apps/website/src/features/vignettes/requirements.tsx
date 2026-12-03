@@ -1,8 +1,11 @@
 import { ChevronDownIcon } from "lucide-react";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
-import { gameplayAnchor, useGameplayAccordion } from "@/features/omnidex/gameplay-anchors";
-import { GameplayRelationItem } from "@/features/omnidex/gameplay-relation-item";
-import { cardFaceMedia } from "@/features/omnidex/card-face-image";
+import {
+  gameplayAnchor,
+  useGameplayAccordion,
+} from "@/features/omnidex/entry-detail/gameplay-anchors";
+import { GameplayRelationItem } from "@/ui/business/gameplay-relation-item";
+import { cardFaceMedia } from "@/ui/business/card-face-image";
 import { Button } from "@/ui/components/button";
 import {
   Table,

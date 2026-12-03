@@ -1,0 +1,19 @@
+import type { FileRoutesByTo } from "@/routeTree.gen";
+import { site } from "@/app/site";
+
+export type StaticRoutePath = Exclude<keyof FileRoutesByTo, `${string}$${string}`>;
+
+export function canonicalUrl(path: StaticRoutePath): string {
+  return new URL(path, `https://${site.domain}`).href;
+}
+
+export function formatPageTitle(title: string): string {
+  return `${title}｜${site.name}`;
+}
+
+export function pageHead(path: StaticRoutePath, title: string, description: string) {
+  return {
+    meta: [{ title }, { name: "description", content: description }],
+    links: [{ rel: "canonical", href: canonicalUrl(path) }],
+  };
+}

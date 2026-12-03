@@ -13,8 +13,8 @@ import {
   ItemTitle,
 } from "@/ui/components/item";
 import { Skeleton } from "@/ui/components/skeleton";
-import { useDetailResource } from "../detail-page/use-detail-resource";
-import { ResourceImage } from "@/ui/resource-image";
+import { useDetailResource } from "../../ui/detail-page/use-detail-resource";
+import { ResourceImage } from "@/ui/business/resource-image";
 import { loadBirthdays } from "./birthdays";
 import { useEventClock } from "./clock";
 import { siteEvents } from "./events";

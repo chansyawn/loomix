@@ -1,7 +1,7 @@
 import { isNotFound } from "@tanstack/react-router";
 import { emptyConceptIcons } from "@loomix/schema/assets";
 import { expect, test, vi } from "vite-plus/test";
-import { catalogFixture, fixtureRequest } from "../omnidex-fixture";
+import { catalogFixture, fixtureRequest } from "../omnidex/data/fixture";
 import { loadStarseaList, starseaDetailRequest } from "./data";
 
 const requestUrl = (input: Parameters<typeof fetch>[0]) =>

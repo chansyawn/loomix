@@ -1,4 +1,4 @@
-import { resourceUrl } from "@/infrastructure/resources";
+import { resourceUrl } from "@/app/resources";
 import {
   Accordion,
   AccordionContent,

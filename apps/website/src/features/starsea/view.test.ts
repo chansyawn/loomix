@@ -2,7 +2,7 @@ import { emptyConceptIcons } from "@loomix/schema/assets";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Starsea } from "@loomix/schema/starsea";
 import { expect, test } from "vite-plus/test";
-import { addFixtureRecords, catalogFixture } from "../omnidex-fixture";
+import { addFixtureRecords, catalogFixture } from "../omnidex/data/fixture";
 import { neighborFixture } from "../neighbors/fixture";
 import { filterIslets } from "./query";
 import {

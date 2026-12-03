@@ -12,7 +12,7 @@ import {
 } from "@/ui/components/command";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { loadSearchRows } from "./data";
-import { useDetailResource } from "../detail-page/use-detail-resource";
+import { useDetailResource } from "../../ui/detail-page/use-detail-resource";
 import { searchLocation } from "./location";
 import { findResults, scopes, type Scope, type SearchTarget } from "./search";
 

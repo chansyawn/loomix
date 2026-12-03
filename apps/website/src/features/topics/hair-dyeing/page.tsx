@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
-import { ListEmpty } from "@/features/list-page/states";
+import { ListEmpty } from "@/ui/list-page/states";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { ColorLookup } from "./color-lookup";
 import { LookupFilters, QualityFilter, TargetFilter } from "./filters";

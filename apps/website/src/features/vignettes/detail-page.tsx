@@ -1,11 +1,12 @@
-import { DetailTitleMetadata } from "@/features/detail-page/detail-fields";
-import { DetailPage, type DetailSection } from "@/features/detail-page/detail-page";
+import { DetailTitleMetadata } from "@/ui/detail-page/detail-fields";
+import { DetailPage, type DetailSection } from "@/ui/detail-page/detail-page";
 import { catalogRelationEntry } from "../omnidex/detail-relations";
-import { textField, quantityField } from "../detail-page/field-model";
-import { ResourceImage } from "@/ui/resource-image";
+import { textField, quantityField } from "../../ui/detail-page/field-model";
+import { ResourceImage } from "@/ui/business/resource-image";
 import { VignetteRequirements } from "./requirements";
 import { VignettePlacementRules } from "./placement-reference";
 import type { VignetteDetail } from "./view";
+import { NeighborAvatars } from "../../ui/business/avatar-link";
 
 export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
   const sections: DetailSection[] = [
@@ -51,9 +52,9 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
             quantityField("尺寸", entry.size),
             textField("地形", entry.terrain),
             {
-              kind: "neighbors",
+              kind: "content",
               label: "关联友邻",
-              value: entry.neighbor ? [entry.neighbor] : [],
+              value: entry.neighbor ? <NeighborAvatars neighbors={[entry.neighbor]} /> : null,
               anchor: "related-neighbors",
             },
             {

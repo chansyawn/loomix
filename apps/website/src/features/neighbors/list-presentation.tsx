@@ -1,7 +1,7 @@
 import { Skeleton } from "@/ui/components/skeleton";
-import { compactGrid } from "../list-page/grid-layout";
-import { tableLinkClassName, textColumn, type ListColumn } from "../list-page/table-columns";
-import { ResourceImage } from "@/ui/resource-image";
+import { compactGrid } from "../../ui/list-page/grid-layout";
+import { tableLinkClassName, textColumn, type ListColumn } from "../../ui/list-page/table-columns";
+import { ResourceImage } from "@/ui/business/resource-image";
 import { galaxyNames, NeighborCardSkeleton, NeighborLink } from "./neighbor-card";
 import { galaxies } from "./search";
 import type { NeighborDetail } from "./view";

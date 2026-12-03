@@ -1,6 +1,6 @@
 import type { SearchRecord } from "@loomix/schema/website-resources";
-import { createNameMatcher, normalizeSearchText } from "@/infrastructure/name-search";
-import { topicsNavigation } from "../layout/navigation";
+import { createNameMatcher, normalizeSearchText } from "@/app/name-search";
+import { topicsNavigation } from "../topics/navigation";
 import { catalogCategory, categoryNames } from "../omnidex/category";
 import { collectionLabels } from "../omnidex/collection-labels";
 

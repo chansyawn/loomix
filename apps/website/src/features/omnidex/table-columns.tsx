@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
-import { QualityBadge } from "./quality";
-import { ResourceImage } from "@/ui/resource-image";
-import { tableLinkClassName, TextCell, type ListColumn } from "../list-page/table-columns";
+import { QualityBadge } from "../../ui/business/quality";
+import { ResourceImage } from "@/ui/business/resource-image";
+import { tableLinkClassName, TextCell, type ListColumn } from "../../ui/list-page/table-columns";
 import { catalogEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 

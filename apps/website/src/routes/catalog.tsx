@@ -1,10 +1,13 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { loadCatalogOverview } from "@/features/omnidex-loader";
-import { CatalogPage } from "@/features/catalog/page";
-import { catalogSearchSchema, compactCatalogSearchMiddleware } from "@/features/catalog/search";
-import { CatalogLoading } from "@/features/catalog/states";
-import { ListLoadError } from "@/features/list-page/states";
-import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
+import { loadCatalogIndex } from "@/features/omnidex/data/load-catalog";
+import { CatalogPage } from "@/features/omnidex/browse/page";
+import {
+  catalogSearchSchema,
+  compactCatalogSearchMiddleware,
+} from "@/features/omnidex/browse/search";
+import { CatalogLoading } from "@/features/omnidex/browse/states";
+import { ListLoadError } from "@/ui/list-page/states";
+import { formatPageTitle, pageHead } from "@/app/seo/head";
 
 export const Route = createFileRoute("/catalog")({
   ssr: false,
@@ -16,7 +19,7 @@ export const Route = createFileRoute("/catalog")({
     ),
   validateSearch: catalogSearchSchema,
   search: { middlewares: [compactCatalogSearchMiddleware] },
-  loader: () => loadCatalogOverview(),
+  loader: () => loadCatalogIndex(),
   pendingComponent: CatalogLoading,
   errorComponent: CatalogError,
   component: CatalogRoute,

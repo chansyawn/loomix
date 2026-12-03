@@ -1,10 +1,10 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { DetailPageLoading } from "@/features/detail-page/detail-page";
-import { PageNotFound } from "@/features/layout/page-not-found";
-import { ListLoading } from "@/features/list-page/loading";
-import { ListChoiceFilter } from "@/features/list-page/choice-filter";
-import { useListLayout } from "@/features/list-page/use-list-layout";
-import { ListLoadError } from "@/features/list-page/states";
+import { DetailPageLoading } from "@/ui/detail-page/detail-page";
+import { PageNotFound } from "@/ui/page-not-found";
+import { ListLoading } from "@/ui/list-page/loading";
+import { ListChoiceFilter } from "@/ui/list-page/choice-filter";
+import { useListLayout } from "@/ui/list-page/use-list-layout";
+import { ListLoadError } from "@/ui/list-page/states";
 import { Button } from "@/ui/components/button";
 import { VignetteReturnLink } from "./navigation";
 import { vignetteColumns, vignetteListPresentation } from "./list-presentation";

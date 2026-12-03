@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { catalogFixture, fixtureRequest } from "../omnidex-fixture";
+import { catalogFixture, fixtureRequest } from "../omnidex/data/fixture";
 import { loadSearchRows } from "./data";
 
 test("清单和索引可分别重试，命中同版缓存后只复核清单", async () => {

@@ -1,5 +1,5 @@
-import { hintField, textField, type DetailField } from "../detail-page/field-model";
-import type { DetailResourceState } from "../detail-page/use-detail-resource";
+import { hintField, textField, type DetailField } from "../../ui/detail-page/field-model";
+import type { DetailResourceState } from "../../ui/detail-page/use-detail-resource";
 import type { neighborEncounterIslets } from "../starsea/view";
 import type { neighborVignettes } from "../vignettes/view";
 import type { NeighborDetail } from "./view";

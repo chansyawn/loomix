@@ -1,5 +1,5 @@
 import { Await, createFileRoute } from "@tanstack/react-router";
-import { DetailPageLoading } from "@/features/detail-page/detail-page";
+import { DetailPageLoading } from "@/ui/detail-page/detail-page";
 import { starseaDetailRequest } from "@/features/starsea/data";
 import { StarseaDetailPage } from "@/features/starsea/detail-page";
 import { StarseaError, StarseaNotFound } from "@/features/starsea/states";

@@ -1,9 +1,12 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { loadDishes } from "@/features/dishes/data";
-import { DishesPage } from "@/features/dishes/dishes-page";
-import { compactDishesSearchMiddleware, dishesSearchSchema } from "@/features/dishes/search";
-import { DishesLoadError, DishesLoading } from "@/features/dishes/states";
-import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
+import { loadDishes } from "@/features/omnidex/dishes/data";
+import { DishesPage } from "@/features/omnidex/dishes/dishes-page";
+import {
+  compactDishesSearchMiddleware,
+  dishesSearchSchema,
+} from "@/features/omnidex/dishes/search";
+import { DishesLoadError, DishesLoading } from "@/features/omnidex/dishes/states";
+import { formatPageTitle, pageHead } from "@/app/seo/head";
 
 export const Route = createFileRoute("/dishes")({
   ssr: false,

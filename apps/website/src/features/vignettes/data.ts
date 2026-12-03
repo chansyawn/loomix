@@ -4,7 +4,7 @@ import { parseCatalog } from "@loomix/schema/catalog";
 import { parseGameplayTags } from "@loomix/schema/gameplay-tags";
 import { parseNeighbors } from "@loomix/schema/neighbors";
 import { parseVignettes, type Vignettes } from "@loomix/schema/vignettes";
-import { createResourceReader } from "@/infrastructure/resources";
+import { createResourceReader } from "@/app/resources";
 import { toVignetteDetail, toVignetteList } from "./view";
 
 const templateCache = new Map<string, Promise<Vignettes>>();

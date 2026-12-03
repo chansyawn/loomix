@@ -1,0 +1,39 @@
+import type { Item, ItemOf } from "@loomix/schema/catalog";
+import type { NavigationCandidate } from "../entry-detail/detail-navigation-model";
+import { indexMembership } from "../data/membership";
+
+export function createDressUpNavigation(items: readonly Item[]) {
+  const outfits = items.filter((item) => item.kind === "neighborOutfit");
+  const byPlayer = indexMembership(outfits, (outfit) =>
+    outfit.playerItemId === null ? [] : [outfit.playerItemId],
+  );
+  const byNeighbor = indexMembership(outfits, (outfit) =>
+    outfit.neighborId === null ? [] : [outfit.neighborId],
+  );
+
+  return (
+    current: ItemOf<"dressUp" | "neighborOutfit">,
+    playerId: number | null,
+  ): NavigationCandidate[] => {
+    const groups: NavigationCandidate[] = [];
+    if (playerId !== null) {
+      const ids =
+        current.kind === "dressUp"
+          ? (byPlayer.get(playerId) ?? []).map((outfit) => outfit.id)
+          : [playerId];
+      groups.push({
+        key: "counterparts",
+        label: "同款装扮",
+        ids,
+        entryLabel: (entry) => `${entry.id === playerId ? "玩家款" : "友邻款"} · ${entry.name}`,
+      });
+    }
+    if (current.kind === "neighborOutfit" && current.neighborId !== null)
+      groups.push({
+        key: "neighbor-outfits",
+        label: "同一友邻的其他装扮",
+        ids: (byNeighbor.get(current.neighborId) ?? []).map((outfit) => outfit.id),
+      });
+    return groups;
+  };
+}

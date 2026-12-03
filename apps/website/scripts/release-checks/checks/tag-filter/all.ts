@@ -1,6 +1,6 @@
 import { isListedItem } from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import { CATALOG_TAG_FILTER_POLICY } from "../../../../src/features/catalog/tag-filter-policy.ts";
+import { CATALOG_TAG_FILTER_POLICY } from "../../../../src/features/omnidex/data/tag-filter-policy.ts";
 import {
   flattenFilterOptions,
   type FilterOption,

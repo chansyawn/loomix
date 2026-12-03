@@ -1,10 +1,14 @@
 // @vitest-environment happy-dom
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { catalogFixture, fixtureRequest } from "@/features/omnidex-fixture";
-import { loadPlantsDetail } from "@/features/plants/detail";
-import { flowerHybridizationSeries } from "@/features/plants/flower-hybridization-series";
-import { plantItemFixture, plantSeriesFixture, plantsDataFixture } from "@/features/plants/fixture";
+import { catalogFixture, fixtureRequest } from "@/features/omnidex/data/fixture";
+import { loadPlantsDetail } from "@/features/omnidex/plants/detail";
+import { flowerHybridizationSeries } from "@/features/omnidex/plants/flower-hybridization-series";
+import {
+  plantItemFixture,
+  plantSeriesFixture,
+  plantsDataFixture,
+} from "@/features/omnidex/plants/fixture";
 import { routeTree } from "@/routeTree.gen";
 import { loadFlowersTopic } from "./data";
 import { selectedFlowerSeries } from "./search";

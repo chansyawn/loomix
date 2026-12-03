@@ -1,13 +1,13 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 
-import { loadFurniture } from "@/features/furniture/data";
-import { FurniturePage } from "@/features/furniture/furniture-page";
+import { loadFurniture } from "@/features/omnidex/furniture/data";
+import { FurniturePage } from "@/features/omnidex/furniture/furniture-page";
 import {
   furnitureSearchSchema,
   compactFurnitureSearchMiddleware,
-} from "@/features/furniture/search";
-import { FurnitureLoading, FurnitureLoadError } from "@/features/furniture/states";
-import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
+} from "@/features/omnidex/furniture/search";
+import { FurnitureLoading, FurnitureLoadError } from "@/features/omnidex/furniture/states";
+import { formatPageTitle, pageHead } from "@/app/seo/head";
 
 export const Route = createFileRoute("/furniture")({
   ssr: false,

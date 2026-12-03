@@ -1,5 +1,5 @@
 import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router";
-import { catalogItem, omnidexNavigation } from "../layout/navigation";
+import { catalogItem, omnidexNavigation } from "./list-navigation";
 
 export const catalogEntryPath = "/catalog/$id";
 export const catalogEntryRouteId = "/catalog_/$id";

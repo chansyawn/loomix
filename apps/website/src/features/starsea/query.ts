@@ -1,4 +1,4 @@
-import { createNameMatcher } from "@/infrastructure/name-search";
+import { createNameMatcher } from "@/app/name-search";
 import type { StarseaSearch } from "./search";
 import type { StarseaIslet } from "./view";
 

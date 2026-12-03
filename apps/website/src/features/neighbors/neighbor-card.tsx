@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
-import { DisplayBase } from "../list-page/display-base";
-import { ResourceImage } from "@/ui/resource-image";
+import { DisplayBase } from "../../ui/list-page/display-base";
+import { ResourceImage } from "@/ui/business/resource-image";
 import type { NeighborDetail } from "./data";
 import { useNeighborsOrigin } from "./navigation";
 

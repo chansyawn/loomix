@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { CATALOG_TAG_FILTER_POLICY } from "../../../../src/features/catalog/tag-filter-policy.ts";
+import { CATALOG_TAG_FILTER_POLICY } from "../../../../src/features/omnidex/data/tag-filter-policy.ts";
 import { checkAllTagFilter } from "./all.ts";
 import { allFilterFixture } from "../fixture.ts";
 import type { TagFilterFixture } from "../fixture.ts";

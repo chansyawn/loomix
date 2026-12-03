@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { createNameMatcher } from "@/infrastructure/name-search";
+import { createNameMatcher } from "@/app/name-search";
 import {
   filterTree,
   flattenFilterOptions,

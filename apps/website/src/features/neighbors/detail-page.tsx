@@ -1,9 +1,9 @@
-import { DetailPage, type DetailSection } from "@/features/detail-page/detail-page";
-import { DetailTitleMetadata } from "@/features/detail-page/detail-fields";
-import { useDetailResource } from "../detail-page/use-detail-resource";
+import { DetailPage, type DetailSection } from "@/ui/detail-page/detail-page";
+import { DetailTitleMetadata } from "@/ui/detail-page/detail-fields";
+import { useDetailResource } from "../../ui/detail-page/use-detail-resource";
 import type { loadNeighborDetail } from "./detail";
 import { neighborPlaceFields, neighborProfileFields } from "./overview-fields";
-import { ResourceImage } from "@/ui/resource-image";
+import { ResourceImage } from "@/ui/business/resource-image";
 import { NeighborPreferences } from "./preferences";
 import { NeighborStories } from "./reading";
 import { NeighborFriendshipSection } from "./friendship-section";

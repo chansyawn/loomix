@@ -1,11 +1,11 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { DetailPageLoading } from "@/features/detail-page/detail-page";
+import { DetailPageLoading } from "@/ui/detail-page/detail-page";
 import { Button } from "@/ui/components/button";
-import { PageNotFound } from "../layout/page-not-found";
-import { ListChoiceFilter } from "../list-page/choice-filter";
-import { ListLoading } from "../list-page/loading";
-import { ListLoadError } from "../list-page/states";
-import { useListLayout } from "../list-page/use-list-layout";
+import { PageNotFound } from "@/ui/page-not-found";
+import { ListChoiceFilter } from "../../ui/list-page/choice-filter";
+import { ListLoading } from "../../ui/list-page/loading";
+import { ListLoadError } from "../../ui/list-page/states";
+import { useListLayout } from "../../ui/list-page/use-list-layout";
 import { neighborColumns, neighborsListPresentation } from "./list-presentation";
 import { NeighborsReturnLink } from "./navigation";
 import { neighborsSearchSchema } from "./search";

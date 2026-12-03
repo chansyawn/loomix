@@ -1,5 +1,5 @@
 import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
-import { createResourceReader } from "@/infrastructure/resources";
+import { createResourceReader } from "@/app/resources";
 import { readNeighborDocument } from "../neighbors/data";
 import { neighborAvatar } from "../neighbors/portrait";
 

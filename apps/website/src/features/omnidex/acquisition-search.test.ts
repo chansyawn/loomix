@@ -1,8 +1,8 @@
 import { expect, test } from "vite-plus/test";
-import { catalogSearchSchema, compactCatalogSearch } from "../catalog/search";
-import { compactFurnitureSearch, furnitureSearchSchema } from "../furniture/search";
-import { dressUpSearchSchema, compactDressUpSearch } from "../dress-up/search";
-import { compactPlantsSearch, plantsSearchSchema } from "../plants/search";
+import { catalogSearchSchema, compactCatalogSearch } from "./browse/search";
+import { compactFurnitureSearch, furnitureSearchSchema } from "./furniture/search";
+import { dressUpSearchSchema, compactDressUpSearch } from "./dress-up/search";
+import { compactPlantsSearch, plantsSearchSchema } from "./plants/search";
 
 test("目录旧链接忽略获取来源参数并保留其它筛选", () => {
   const input = {

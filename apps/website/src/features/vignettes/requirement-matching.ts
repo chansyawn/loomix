@@ -1,7 +1,7 @@
 import { isListedItem, type Item } from "@loomix/schema/catalog";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Vignette } from "@loomix/schema/vignettes";
-import { furnitureSizeTagName } from "../furniture/size";
+import { furnitureSizeTagName } from "../omnidex/furniture/size";
 
 type Requirement = Vignette["requirements"][number];
 export type RequirementTarget = Requirement["target"];

@@ -1,6 +1,6 @@
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
-import { GameplayRelationItem } from "@/features/omnidex/gameplay-relation-item";
-import { qualityNames } from "@/features/omnidex/quality";
+import { GameplayRelationItem } from "@/ui/business/gameplay-relation-item";
+import { qualityNames } from "@/ui/business/quality";
 import type { DyeFlower } from "./model";
 
 export function FlowerRelation({

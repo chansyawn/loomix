@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { FlowerHybridizationSeries } from "@/features/plants/model";
+import type { FlowerHybridizationSeries } from "@/features/omnidex/plants/model";
 
 export const flowersSearchSchema = z.object({
   series: z.int().positive().optional().catch(undefined),

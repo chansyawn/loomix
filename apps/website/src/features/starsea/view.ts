@@ -3,8 +3,8 @@ import { createCatalogIndex, type Catalog } from "@loomix/schema/catalog";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
 import { neighborAvatar } from "../neighbors/portrait";
-import { hasCatalogItemDetail } from "../omnidex/catalog";
-import { cookingItemView } from "../dishes/recipe-items";
+import { hasCatalogItemDetail } from "../omnidex/data/catalog";
+import { cookingItemView } from "../omnidex/dishes/recipe-items";
 
 type Islet = Starsea["islets"][number];
 type Region = Starsea["regions"][number];

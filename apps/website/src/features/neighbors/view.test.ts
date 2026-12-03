@@ -3,7 +3,7 @@ import { createImageResolver } from "@loomix/schema/assets";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { itemGiftPreferences, toNeighborsView } from "./view";
 import { neighborFixture } from "./fixture";
-import { addFixtureRecords } from "../omnidex-fixture";
+import { addFixtureRecords } from "../omnidex/data/fixture";
 import { neighborProfileFields } from "./overview-fields";
 
 test("具体礼物按物品 ID 和偏好等级反查友邻，忽略同号标签和重复点名", () => {

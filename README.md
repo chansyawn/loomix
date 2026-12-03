@@ -50,4 +50,4 @@
 
 ## 许可
 
-本仓库中项目作者有权授权的原创源代码和文档采用 [MIT 许可](LICENSE)。授权范围排除游戏素材、从游戏客户端提取的资源包、站点名称和标志。第三方内容遵循各自的许可，网站原创内容的授权见[网站声明](apps/website/src/features/layout/site-notice.tsx)。
+本仓库中项目作者有权授权的原创源代码和文档采用 [MIT 许可](LICENSE)。授权范围排除游戏素材、从游戏客户端提取的资源包、站点名称和标志。第三方内容遵循各自的许可，网站原创内容的授权见[网站声明](apps/website/src/app/shell/site-notice.tsx)。

@@ -1,13 +1,13 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 
-import { loadCreatures } from "@/features/creatures/data";
-import { CreaturesPage } from "@/features/creatures/creatures-page";
+import { loadCreatures } from "@/features/omnidex/creatures/data";
+import { CreaturesPage } from "@/features/omnidex/creatures/creatures-page";
 import {
   creaturesSearchSchema,
   compactCreaturesSearchMiddleware,
-} from "@/features/creatures/search";
-import { CreaturesLoading, CreaturesLoadError } from "@/features/creatures/states";
-import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
+} from "@/features/omnidex/creatures/search";
+import { CreaturesLoading, CreaturesLoadError } from "@/features/omnidex/creatures/states";
+import { formatPageTitle, pageHead } from "@/app/seo/head";
 
 export const Route = createFileRoute("/creatures")({
   ssr: false,

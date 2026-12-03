@@ -1,11 +1,6 @@
-import {
-  catalogItem,
-  neighborsItem,
-  omnidexNavigation,
-  starseaItem,
-  topicsNavigation,
-  vignettesItem,
-} from "../layout/navigation";
+import { neighborsItem, starseaItem, vignettesItem } from "../../app/shell/navigation";
+import { catalogItem, omnidexNavigation } from "../omnidex/list-navigation";
+import { topicsNavigation } from "../topics/navigation";
 
 const artwork = import.meta.glob<string>("../../assets/home/*.webp", {
   eager: true,

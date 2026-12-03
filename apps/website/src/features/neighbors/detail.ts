@@ -1,5 +1,5 @@
 import { notFound } from "@tanstack/react-router";
-import { createResourceReader } from "@/infrastructure/resources";
+import { createResourceReader } from "@/app/resources";
 import { readStarseaDocument } from "../starsea/data";
 import { neighborEncounterIslets } from "../starsea/view";
 import { readVignetteTemplates } from "../vignettes/data";

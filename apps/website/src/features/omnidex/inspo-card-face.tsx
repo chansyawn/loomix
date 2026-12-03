@@ -1,9 +1,9 @@
 import { cn } from "cn";
 import { useState } from "react";
 import { ImageOffIcon } from "lucide-react";
-import { QualityBar } from "./quality";
-import { resourceUrl } from "@/infrastructure/resources";
-import type { InspoCardFaceData } from "./inspo-card";
+import { QualityBar } from "../../ui/business/quality";
+import { resourceUrl } from "@/app/resources";
+import type { InspoCardFaceData } from "./data/inspo-card";
 
 const frameRatio = 390 / 560;
 

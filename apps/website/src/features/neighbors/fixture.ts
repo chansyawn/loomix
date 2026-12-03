@@ -1,5 +1,5 @@
 import { emptyConceptIcons } from "@loomix/schema/assets";
-import { addFixtureRecords } from "../omnidex-fixture";
+import { addFixtureRecords } from "../omnidex/data/fixture";
 import { parseNeighbors } from "@loomix/schema/neighbors";
 import type { Neighbor } from "@loomix/schema/neighbors";
 import type { ImageIndex } from "@loomix/schema/assets";

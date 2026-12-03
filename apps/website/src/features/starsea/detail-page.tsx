@@ -1,17 +1,18 @@
-import { DetailPage, type DetailSection } from "@/features/detail-page/detail-page";
-import { DetailTitleMetadata, type DetailField } from "@/features/detail-page/detail-fields";
+import { DetailPage, type DetailSection } from "@/ui/detail-page/detail-page";
+import { DetailTitleMetadata, type DetailField } from "@/ui/detail-page/detail-fields";
 import { CatalogRelations } from "@/features/omnidex/detail-relations";
-import { ResourceImage } from "@/ui/resource-image";
+import { ResourceImage } from "@/ui/business/resource-image";
 import { starseaDetailImageAspect, type StarseaDetail } from "./view";
+import { NeighborAvatars } from "../../ui/business/avatar-link";
 
 export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
   const imageAspect = starseaDetailImageAspect(islet.illustrated);
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
   const neighborFields = islet.regions.map<DetailField>((region) => ({
-    kind: "neighbors",
+    kind: "content",
     label: islet.regions.length > 1 ? `关联友邻（${region.name}）` : "关联友邻",
     anchor: region.encounterAnchor,
-    value: region.neighbors,
+    value: region.neighbors.length ? <NeighborAvatars neighbors={region.neighbors} /> : null,
   }));
   const sections: DetailSection[] = [];
   for (const [id, title, items] of [

@@ -1,10 +1,13 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 
-import { loadPlants } from "@/features/plants/data";
-import { PlantsPage } from "@/features/plants/plants-page";
-import { compactPlantsSearchMiddleware, plantsSearchSchema } from "@/features/plants/search";
-import { PlantsLoadError, PlantsLoading } from "@/features/plants/states";
-import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
+import { loadPlants } from "@/features/omnidex/plants/data";
+import { PlantsPage } from "@/features/omnidex/plants/plants-page";
+import {
+  compactPlantsSearchMiddleware,
+  plantsSearchSchema,
+} from "@/features/omnidex/plants/search";
+import { PlantsLoadError, PlantsLoading } from "@/features/omnidex/plants/states";
+import { formatPageTitle, pageHead } from "@/app/seo/head";
 
 export const Route = createFileRoute("/plants")({
   ssr: false,

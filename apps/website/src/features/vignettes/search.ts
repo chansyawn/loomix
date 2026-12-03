@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { stripSearchParams } from "@tanstack/react-router";
-import { listLayoutSchema } from "@/features/list-page/layout";
-import { createNameMatcher } from "@/infrastructure/name-search";
+import { listLayoutSchema } from "@/ui/list-page/layout";
+import { createNameMatcher } from "@/app/name-search";
 import type { VignetteSummary } from "./view";
 
 export const vignetteSearchDefaults = { q: "", site: null } as const;

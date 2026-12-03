@@ -1,6 +1,6 @@
-import { flowersItem } from "@/features/layout/navigation";
-import { FlowerHybridization } from "@/features/plants/flower-hybridization";
-import type { FlowerHybridizationSeries } from "@/features/plants/model";
+import { flowersItem } from "../navigation";
+import { FlowerHybridization } from "@/features/omnidex/plants/flower-hybridization";
+import type { FlowerHybridizationSeries } from "@/features/omnidex/plants/model";
 import { Button } from "@/ui/components/button";
 import { Skeleton } from "@/ui/components/skeleton";
 import { Empty, EmptyHeader, EmptyTitle } from "@/ui/components/empty";

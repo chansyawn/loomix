@@ -1,10 +1,13 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 
-import { loadDressUp } from "@/features/dress-up/data";
-import { DressUpPage } from "@/features/dress-up/dress-up-page";
-import { dressUpSearchSchema, compactDressUpSearchMiddleware } from "@/features/dress-up/search";
-import { DressUpLoading, DressUpLoadError } from "@/features/dress-up/states";
-import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
+import { loadDressUp } from "@/features/omnidex/dress-up/data";
+import { DressUpPage } from "@/features/omnidex/dress-up/dress-up-page";
+import {
+  dressUpSearchSchema,
+  compactDressUpSearchMiddleware,
+} from "@/features/omnidex/dress-up/search";
+import { DressUpLoading, DressUpLoadError } from "@/features/omnidex/dress-up/states";
+import { formatPageTitle, pageHead } from "@/app/seo/head";
 
 export const Route = createFileRoute("/dress-up")({
   ssr: false,

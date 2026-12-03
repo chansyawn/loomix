@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SwatchFace } from "@/features/dress-up/swatch-face";
+import { SwatchFace } from "@/features/omnidex/dress-up/swatch-face";
 import { cn } from "@/ui/lib/utils";
 import { FlowerRelation } from "./flower-relation";
 import type { DyeFlower, DyeGroup, DyeingTopic, DyeRecipe } from "./model";

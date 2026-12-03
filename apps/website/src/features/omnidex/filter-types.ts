@@ -1,4 +1,4 @@
-import type { ConceptImage, NamedImages } from "./concept-images";
+import type { ConceptImage, NamedImages } from "./data/concept-images";
 export function withOptionIcons(options: FilterOption[], images?: NamedImages): FilterOption[] {
   return options.map((option) => {
     const icon = images?.get(option.value);

@@ -3,8 +3,8 @@ import { createCatalogIndex, isListedItem, type Catalog, type Item } from "@loom
 import { createGameplayTagIndex, tagLabel, type GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Vignette, Vignettes } from "@loomix/schema/vignettes";
-import { hasCatalogItemDetail } from "../omnidex/catalog";
-import { cookingItemView } from "../dishes/recipe-items";
+import { hasCatalogItemDetail } from "../omnidex/data/catalog";
+import { cookingItemView } from "../omnidex/dishes/recipe-items";
 import { neighborAvatar } from "../neighbors/portrait";
 import {
   createRequirementMatcher,

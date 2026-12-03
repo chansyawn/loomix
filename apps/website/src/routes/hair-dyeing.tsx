@@ -1,8 +1,8 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { ListLoadError } from "@/features/list-page/states";
+import { ListLoadError } from "@/ui/list-page/states";
 import { loadDyeingTopic } from "@/features/topics/hair-dyeing/data";
 import { DyeingPage } from "@/features/topics/hair-dyeing/page";
-import { formatPageTitle, pageHead } from "@/infrastructure/seo/head";
+import { formatPageTitle, pageHead } from "@/app/seo/head";
 
 export const Route = createFileRoute("/hair-dyeing")({
   ssr: false,

@@ -1,5 +1,5 @@
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
-import { withPreviewHeaders } from "./infrastructure/preview-response";
+import { withPreviewHeaders } from "./app/preview/response";
 
 export default createServerEntry({
   async fetch(request, options) {

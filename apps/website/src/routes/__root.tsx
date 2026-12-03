@@ -1,8 +1,8 @@
 import { HeadContent, Link, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
-import { PageNotFound } from "@/features/layout/page-not-found";
-import { ThemeModeContext, themeModeScript, useRootThemeMode } from "@/features/layout/theme-mode";
-import { WikiLayout } from "@/features/layout/wiki-layout";
-import { site } from "@/site";
+import { PageNotFound } from "@/ui/page-not-found";
+import { ThemeModeContext, themeModeScript, useRootThemeMode } from "@/app/shell/theme-mode";
+import { WikiLayout } from "@/app/shell/wiki-layout";
+import { site } from "@/app/site";
 import { Button } from "@/ui/components/button";
 import appCss from "../styles.css?url";
 

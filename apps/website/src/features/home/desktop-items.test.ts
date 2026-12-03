@@ -1,5 +1,5 @@
 import { expect, it } from "vite-plus/test";
-import { catalogItem, omnidexNavigation } from "../layout/navigation";
+import { catalogItem, omnidexNavigation } from "../omnidex/list-navigation";
 import { desktopApps } from "./desktop-items";
 
 it("万象收藏进入全部，各子分类独立进入对应页面", () => {

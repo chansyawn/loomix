@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { SwatchFace } from "@/features/dress-up/swatch-face";
-import { qualityBackgrounds, qualityNames } from "@/features/omnidex/quality";
+import { SwatchFace } from "@/features/omnidex/dress-up/swatch-face";
+import { qualityBackgrounds, qualityNames } from "@/ui/business/quality";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import type { DyeingTopic } from "./model";
 import { shortColorName } from "./query";

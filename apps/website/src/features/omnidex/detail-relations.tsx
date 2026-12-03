@@ -1,12 +1,12 @@
 import type { CollectionMemberKind } from "@loomix/schema/catalog";
-import type { DetailField, DetailSection } from "../detail-page/detail-page";
-import type { CatalogEntrySummary } from "../omnidex-view";
+import type { DetailField, DetailSection } from "../../ui/detail-page/detail-page";
+import type { CatalogEntrySummary } from "./data/entry";
 import { relatedItemLocation } from "./entry-location";
 import { collectionLabels } from "./collection-labels";
-import { cardFaceMedia } from "./card-face-image";
-import { GameplayRelationItem } from "./gameplay-relation-item";
+import { cardFaceMedia } from "../../ui/business/card-face-image";
+import { GameplayRelationItem } from "../../ui/business/gameplay-relation-item";
 import { ItemDisplayCard } from "./item-display-card";
-import { quantityField, type DetailEntry } from "../detail-page/field-model";
+import { quantityField, type DetailEntry } from "../../ui/detail-page/field-model";
 
 export function collectionMembers(
   kind: CollectionMemberKind,

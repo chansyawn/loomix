@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vite-plus/test";
-import { catalogFixture, fixtureRequest } from "../omnidex-fixture";
+import { catalogFixture, fixtureRequest } from "../omnidex/data/fixture";
 import { loadNeighborDetail } from "./detail";
 import { neighborFixture } from "./fixture";
 
