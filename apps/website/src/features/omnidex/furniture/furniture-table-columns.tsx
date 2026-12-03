@@ -1,76 +1,26 @@
-import { displayValues } from "../display-values";
-import { catalogEntryLocation } from "@/features/omnidex/entry-location";
-import { Link } from "@tanstack/react-router";
+import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
+import { recordColumns } from "../table-columns";
 import type { FurnitureItem, FurnitureSet } from "./model";
-import { recordColumns, MembershipCell } from "../table-columns";
-import { textColumn, tableLinkClassName } from "@/features/wiki-pages/list-page/table-columns";
-import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { useOmnidexOrigin } from "@/features/omnidex/navigation";
-import { indexMembership } from "../data/membership";
 import type { View } from "./search";
 
 export type FurnitureRow = FurnitureItem | FurnitureSet;
 
-function MemberLinks({ groups, complete }: { groups: FurnitureSet[]; complete: boolean }) {
-  const origin = useOmnidexOrigin();
-  return (
-    <MembershipCell
-      groups={groups}
-      complete={complete}
-      noun="套组"
-      renderLink={(entry) => (
-        <Link
-          key={entry.id}
-          {...catalogEntryLocation(entry)}
-          state={{ omnidexOrigin: origin }}
-          className={tableLinkClassName}
-        >
-          {entry.name}
-        </Link>
-      )}
-    />
-  );
-}
-
-export function furnitureTableColumns(
-  view: View,
-  groups: FurnitureSet[] = [],
-): ListColumn<FurnitureRow>[] {
-  const common = recordColumns<FurnitureRow>();
+export function furnitureTableColumns(view: View) {
   if (view === "sets")
-    return [
-      ...common,
-      textColumn("members", "成员数量", 128, (record) =>
-        "componentIds" in record && record.componentIds !== null
-          ? String(record.componentIds.length)
-          : null,
+    return recordColumns<FurnitureRow>(
+      textColumn(
+        "members",
+        "成员数量",
+        128,
+        (row) => ("componentIds" in row ? row.componentIds?.length : null),
+        { sortable: true },
       ),
-      textColumn("description", "描述", 320, (record) => record.description),
-    ];
-  const memberships = indexMembership(groups, (group) => group.componentIds);
-  const complete = groups.every((entry) => entry.componentIds !== null);
-  return [
-    ...common,
-    textColumn("category", "分类", 112, (record) =>
-      "category" in record ? record.category : null,
+    );
+  return recordColumns<FurnitureRow>(
+    textColumn("category", "分类", 112, (row) => ("category" in row ? row.category : null)),
+    textColumn("type", "家具类型", 160, (row) =>
+      "category" in row ? row.furnitureCategory : null,
     ),
-    textColumn("type", "类型", 160, (record) =>
-      "category" in record ? record.furnitureCategory : null,
-    ),
-    textColumn("size", "尺寸", 112, (record) => ("category" in record ? record.size : null)),
-    textColumn("colors", "颜色", 144, (record) =>
-      "category" in record ? displayValues(record.colors) : null,
-    ),
-    textColumn("materials", "材质", 144, (record) =>
-      "category" in record ? displayValues(record.materials) : null,
-    ),
-    {
-      id: "sets",
-      header: "所属套组",
-      width: 240,
-      cell: (record) => (
-        <MemberLinks groups={memberships.get(record.id) ?? []} complete={complete} />
-      ),
-    },
-  ];
+    textColumn("size", "尺寸", 112, (row) => ("category" in row ? row.size : null)),
+  );
 }

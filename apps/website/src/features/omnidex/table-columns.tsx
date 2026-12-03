@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { QualityBadge } from "./quality";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -36,7 +35,7 @@ export function catalogNameColumn<T extends CatalogNameRecord>(header = "名称"
   return {
     id: "name",
     header,
-    width: 240,
+    width: 176,
     sortable: true,
     value: (record) => record.name,
     cell: (record) => <CatalogNameCell record={record} />,
@@ -49,47 +48,27 @@ export function catalogNameColumn<T extends CatalogNameRecord>(header = "名称"
   };
 }
 
-export function recordColumns<
-  T extends CatalogNameRecord & { quality: number | null },
->(): ListColumn<T>[] {
-  return [
-    catalogNameColumn<T>(),
-    {
-      id: "quality",
-      header: "品阶",
-      width: 112,
-      sortable: true,
-      value: (record) => record.quality,
-      cell: (record) =>
-        record.quality === null ? (
-          <TextCell value={null} />
-        ) : (
-          <QualityBadge quality={record.quality} />
-        ),
-      skeleton: <Skeleton className="h-5 w-14" />,
-    },
-  ];
+export function qualityColumn<T extends { quality: number | null }>(
+  sortable = true,
+): ListColumn<T> {
+  return {
+    id: "quality",
+    header: "品阶",
+    width: 112,
+    sortable,
+    value: (record) => record.quality,
+    cell: (record) =>
+      record.quality === null ? (
+        <TextCell value={null} />
+      ) : (
+        <QualityBadge quality={record.quality} />
+      ),
+    skeleton: <Skeleton className="h-5 w-14" />,
+  };
 }
 
-export function membershipStatus(hasMemberships: boolean, complete: boolean, noun: string) {
-  return hasMemberships ? undefined : complete ? `未归入${noun}` : "成员信息未提供";
-}
-
-export function MembershipCell<T>({
-  groups,
-  complete,
-  noun,
-  renderLink,
-}: {
-  groups: T[];
-  complete: boolean;
-  noun: string;
-  renderLink: (group: T) => ReactNode;
-}) {
-  const status = membershipStatus(groups.length > 0, complete, noun);
-  return status ? (
-    <span className="text-muted-foreground">{status}</span>
-  ) : (
-    <div className="flex flex-wrap gap-x-3 gap-y-1">{groups.map(renderLink)}</div>
-  );
+export function recordColumns<T extends CatalogNameRecord & { quality: number | null }>(
+  ...fields: ListColumn<T>[]
+): ListColumn<T>[] {
+  return [catalogNameColumn<T>(), ...fields, qualityColumn<T>()];
 }

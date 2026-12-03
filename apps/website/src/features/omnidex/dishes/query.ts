@@ -169,6 +169,12 @@ export function queryDishes(data: DishesBrowserData, view: View, query: ViewQuer
   if (query.sort !== "original")
     filtered.sort((a, b) => {
       const direction = query.sort.endsWith("desc") ? -1 : 1;
+      if (query.sort.startsWith("members"))
+        return compareListCount(
+          "dishIds" in a ? a.dishIds?.length : null,
+          "dishIds" in b ? b.dishIds?.length : null,
+          direction,
+        );
       if (query.sort.startsWith("name")) return direction * a.name.localeCompare(b.name, "zh-CN");
       if (a.quality === null) return b.quality === null ? 0 : 1;
       if (b.quality === null) return -1;
@@ -177,3 +183,4 @@ export function queryDishes(data: DishesBrowserData, view: View, query: ViewQuer
 
   return { rows: filtered, total: filtered.length, memberships, ingredientTagCounts };
 }
+import { compareListCount } from "../sort";

@@ -62,6 +62,7 @@ export function createOmnidexIndexes(
             quality: item.quality,
             image: image(item.image),
             catalogCategory: catalogCategory(item),
+            classification: "category" in item ? item.category : null,
             browsable: hasCatalogItemDetail(item) && item.kind !== "neighborOutfit",
             ...this.cookingItems.byId.get(item.id),
           },

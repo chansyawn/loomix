@@ -1,5 +1,6 @@
 import { SparkleIcon } from "lucide-react";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
+import { CardCaption, cardCaptionClass } from "@/features/wiki-pages/list-page/card-caption";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import { VignetteLink, type VignetteOrigin } from "./navigation";
@@ -10,7 +11,7 @@ const cardClass =
 const frameClass =
   "relative bg-[linear-gradient(to_bottom,var(--vignette-frame)_0_84%,var(--vignette-trim)_84%_88%,transparent_88%)] px-1.5 pt-1.5";
 const coverClass = "relative aspect-2/1 overflow-hidden rounded-2xl bg-muted";
-const captionClass = "flex h-10 min-w-0 items-center justify-center px-3";
+const captionClass = `h-11 ${cardCaptionClass}`;
 
 export function VignetteCard({
   entry,
@@ -50,12 +51,7 @@ export function VignetteCard({
         </span>
       </div>
       <div className={captionClass}>
-        <h2
-          className="max-w-full truncate font-heading text-base/6 font-semibold"
-          title={entry.name}
-        >
-          {entry.name}
-        </h2>
+        <CardCaption name={entry.name} summary={`${entry.terrain} · ${entry.size}`} />
       </div>
     </VignetteLink>
   );
@@ -70,8 +66,9 @@ export const vignetteCardPresentation = {
           <Skeleton className="size-full" />
         </div>
       </div>
-      <div className={captionClass}>
+      <div className={`${captionClass} gap-1`}>
         <Skeleton className="h-5 w-3/5" />
+        <Skeleton className="h-3 w-1/3" />
       </div>
     </div>
   ),

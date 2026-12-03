@@ -35,8 +35,18 @@ export function vignetteColumns(origin?: VignetteOrigin): ListColumn<VignetteSum
         </div>
       ),
     },
-    textColumn("size", "尺寸", 110, (entry) => entry.size),
-    textColumn("stars", "星级", 80, (entry) => `${entry.stars} 星`),
     textColumn("terrain", "地形", 90, (entry) => entry.terrain),
+    textColumn("size", "尺寸", 110, (entry) => entry.size),
+    {
+      id: "stars",
+      header: "星级",
+      width: 104,
+      value: (entry) => entry.stars,
+      cell: (entry) => (
+        <span role="img" aria-label={`${entry.stars} 星`} title={`${entry.stars} 星`}>
+          {"✦".repeat(entry.stars)}
+        </span>
+      ),
+    },
   ];
 }

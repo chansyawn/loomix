@@ -6,6 +6,7 @@ export const ingredientSortOptions = {
   "name-asc": "名称：升序",
   "name-desc": "名称：降序",
   "recipes-desc": "关联配方：从多到少",
+  "recipes-asc": "关联配方：从少到多",
 };
 
 export const ingredientTagIdsSchema = z
@@ -25,7 +26,7 @@ export const ingredientTagIdsSchema = z
 export const ingredientsQuerySchema = z.object({
   q: z.string().catch("").default(""),
   sort: z
-    .enum(["original", "name-asc", "name-desc", "recipes-desc"])
+    .enum(["original", "name-asc", "name-desc", "recipes-desc", "recipes-asc"])
     .catch("original")
     .default("original"),
   ingredientCategories: ingredientTagIdsSchema.default([]),

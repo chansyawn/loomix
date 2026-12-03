@@ -54,7 +54,7 @@ export function NeighborsPage({
         layout={layoutState.layout}
         resultKey={JSON.stringify([search.galaxy, search.q])}
         rows={results}
-        columns={neighborColumns}
+        columns={commonListColumns(data.neighbors, neighborColumns)}
         getRowId={(neighbor) => String(neighbor.id)}
         label="友邻表格"
         grid={grid}
@@ -64,3 +64,4 @@ export function NeighborsPage({
     </ListPage>
   );
 }
+import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";

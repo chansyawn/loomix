@@ -5,12 +5,13 @@ import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { recordTableSorting } from "../sort";
+import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { categoryNames, type CatalogIndex } from "../data/catalog";
 import { ItemDisplayCard } from "../item-display-card";
 import { catalogColumns, catalogListPresentation } from "./presentation";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
-import { filterGroups, queryCatalog } from "./query";
+import { allRecords, filterGroups, queryCatalog } from "./query";
 import { emptyQuery, sortOptions } from "./search";
 import type { CatalogSearch, CatalogQuery } from "./search";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
@@ -51,7 +52,7 @@ export function CatalogPage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
-  const columns = catalogColumns();
+  const columns = commonListColumns(allRecords(data), catalogColumns());
   return (
     <ListPage title={title}>
       <ListToolbar

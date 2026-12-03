@@ -31,6 +31,7 @@ export function VignetteLink({
       params={{ id: String(entry.id) }}
       state={origin && { vignetteOrigin: origin }}
       className={className}
+      title={children ? undefined : entry.name}
     >
       {children ?? entry.name}
     </Link>

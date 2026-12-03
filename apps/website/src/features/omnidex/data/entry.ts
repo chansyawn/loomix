@@ -11,6 +11,7 @@ export interface CatalogEntrySummary {
 
 export type IngredientItem = CatalogEntrySummary & {
   catalogCategory: CatalogCategory;
+  classification?: string | null;
   // 通用物品视图的浏览资格；菜谱的关联链接另由成品 ID 定位。
   browsable?: boolean;
   cookingProductId?: number;

@@ -42,4 +42,8 @@ export const neighborColumns: ListColumn<NeighborDetail>[] = [
     ),
   },
   textColumn("galaxies", "星系", 192, galaxyNames),
+  textColumn("stars", "所属星球", 176, (neighbor) =>
+    neighbor.stars.map(({ name }) => name).join("、"),
+  ),
+  textColumn("birthday", "生日", 112, (neighbor) => neighbor.profile.birthday),
 ];

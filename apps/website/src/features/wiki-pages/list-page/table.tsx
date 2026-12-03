@@ -10,6 +10,7 @@ import {
   type OnChangeFn,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import type { ReactNode } from "react";
 import { ArrowDownIcon, ArrowDownUpIcon, ArrowUpIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import {
@@ -20,7 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/ui/components/table";
-import type { ListColumn } from "./table-columns";
+import { listColumnWidth, type ListColumn } from "./table-columns";
 import { useScrollGeometry } from "./use-scroll-geometry";
 
 const listTableFeatures = tableFeatures({ rowSortingFeature });
@@ -35,6 +36,7 @@ export function ListTable<T extends object>({
   getRowId,
   label,
   sorting,
+  empty,
 }: {
   resultKey: string;
   rows: T[];
@@ -42,6 +44,7 @@ export function ListTable<T extends object>({
   getRowId: (record: T) => string;
   label: string;
   sorting?: { value: SortingState; onChange: OnChangeFn<SortingState> };
+  empty?: ReactNode;
 }) {
   const helper = createColumnHelper<typeof listTableFeatures, T>();
   const columns = helper.columns(
@@ -54,7 +57,9 @@ export function ListTable<T extends object>({
       }),
     ),
   );
-  const widths = Object.fromEntries(definitions.map((column) => [column.id, column.width]));
+  const widths = Object.fromEntries(
+    definitions.map((column, index) => [column.id, listColumnWidth(column, index)]),
+  );
   const table = useTable({
     features: listTableFeatures,
     data: rows,
@@ -73,8 +78,16 @@ export function ListTable<T extends object>({
   return (
     <Table
       aria-label={label}
-      aria-rowcount={rows.length + 1}
-      className="table-fixed"
+      pinFirstColumn
+      aria-rowcount={Math.max(1, rows.length) + 1}
+      className="table-fixed whitespace-nowrap"
+      containerProps={{
+        role: "region",
+        "aria-label": label,
+        tabIndex: 0,
+        className:
+          "@container focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+      }}
       style={{ minWidth: width }}
     >
       <colgroup>
@@ -125,7 +138,17 @@ export function ListTable<T extends object>({
           </TableRow>
         ))}
       </TableHeader>
-      <ListTableBody key={resultKey} table={table} rows={table.getRowModel().rows} />
+      {rows.length === 0 ? (
+        <TableBody>
+          <TableRow aria-rowindex={2}>
+            <TableCell colSpan={leafColumns.length} className="whitespace-normal">
+              <div className="sticky left-2 w-[min(100%,calc(100cqw-1rem))]">{empty}</div>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      ) : (
+        <ListTableBody key={resultKey} table={table} rows={table.getRowModel().rows} />
+      )}
     </Table>
   );
 }

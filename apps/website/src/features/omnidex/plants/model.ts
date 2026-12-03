@@ -74,6 +74,13 @@ export interface PlantsData {
 
 export type StageSeed = Pick<PlantSeed, "id" | "name" | "image">;
 
+export function plantHarvestCounts(row: PlantItem | PlantSeries | PlantSeed | PlantStock) {
+  if ("summary" in row) return row.summary.harvestCounts;
+  if ("growth" in row && row.growth.kind === "crop" && row.growth.harvestCount != null)
+    return [row.growth.harvestCount];
+  return [];
+}
+
 export function seedSeries(seed: PlantSeed, groups: PlantSeries[]): PlantSeries[] {
   const plantIds = new Set(seed.plantIds);
   return groups.filter((group) => group.plantIds?.some((id) => plantIds.has(id)));

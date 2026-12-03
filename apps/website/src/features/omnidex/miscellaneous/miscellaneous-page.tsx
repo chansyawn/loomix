@@ -5,6 +5,7 @@ import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { recordTableSorting } from "../sort";
+import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { loadMiscellaneous } from "./data";
 import { ItemDisplayCard } from "../item-display-card";
@@ -48,7 +49,7 @@ export function MiscellaneousPage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
-  const columns = miscellaneousTableColumns();
+  const columns = commonListColumns(items, miscellaneousTableColumns());
   return (
     <ListPage
       title={title}

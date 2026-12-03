@@ -9,14 +9,32 @@ export interface ListColumnMetadata {
 }
 
 export interface ListColumn<T> extends ListColumnMetadata {
-  value?: (record: T) => string | number | null;
+  value?: (record: T) => string | number | null | undefined;
   cell: (record: T) => ReactNode;
 }
 
+export function listColumnWidth(column: ListColumnMetadata, index: number) {
+  return index === 0 ? 176 : column.width;
+}
+
+export function commonListColumns<T>(rows: readonly T[], columns: ListColumn<T>[]) {
+  return columns.filter((column, index) => {
+    if (index === 0) return true;
+    let known = 0;
+    for (const row of rows) {
+      const value = column.value?.(row);
+      if (value != null && (typeof value === "number" || value.trim() !== "")) known++;
+      if (known * 2 > rows.length) return true;
+    }
+    return false;
+  });
+}
+
 export function TextCell({ value }: { value: string | number | null | undefined }) {
-  return value !== null && value !== undefined && value !== "" ? (
-    <span className="block truncate" title={String(value)}>
-      {value}
+  const label = value == null ? "" : String(value).replace(/\s+/g, " ").trim();
+  return label ? (
+    <span className="block truncate" title={label}>
+      {label}
     </span>
   ) : (
     <span className="text-muted-foreground">未提供</span>
@@ -27,9 +45,18 @@ export function textColumn<T>(
   id: string,
   header: string,
   width: number,
-  value: (record: T) => string | number | null | undefined,
+  value: NonNullable<ListColumn<T>["value"]>,
+  options?: { sortable?: boolean; applies?: (record: T) => boolean },
 ): ListColumn<T> {
-  return { id, header, width, cell: (record) => <TextCell value={value(record)} /> };
+  const applies = (record: T) => options?.applies?.(record) !== false;
+  return {
+    id,
+    header,
+    width,
+    value: (record) => (applies(record) ? value(record) : null),
+    sortable: options?.sortable,
+    cell: (record) => <TextCell value={applies(record) ? value(record) : "不适用"} />,
+  };
 }
 
 export const tableLinkClassName =

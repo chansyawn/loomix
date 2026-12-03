@@ -18,8 +18,8 @@ export function ListResults<T extends object>({
   renderCard: (row: T) => ReactNode;
   empty: ReactNode;
 }) {
+  if (layout === "table") return <ListTable {...table} empty={empty} />;
   if (table.rows.length === 0) return empty;
-  if (layout === "table") return <ListTable {...table} />;
   if (virtualCardSize)
     return (
       <VirtualGrid

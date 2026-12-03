@@ -11,6 +11,7 @@ export const sortOptions = {
   "name-desc": "名称：降序",
   "quality-asc": "品阶：从低到高",
   "quality-desc": "品阶：从高到低",
+  ...memberSortOptions,
 };
 export const filterKeys = [
   "categories",
@@ -117,3 +118,4 @@ export const compactFurnitureSearchMiddleware: SearchMiddleware<FurnitureSearch>
   // 路由中间件返回序列化表示，校验时恢复必需的默认值。
   return { ...other, ...compactFurnitureSearch(result) } as FurnitureSearch;
 };
+import { memberSortOptions } from "../sort";

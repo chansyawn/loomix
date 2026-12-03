@@ -5,7 +5,8 @@ import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { recordTableSorting } from "../sort";
+import { listSortOptions, recordTableSorting } from "../sort";
+import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";
 import type { IngredientsData } from "./model";
 import { ingredientFilterGroups, ingredientSelection, queryIngredients } from "./query";
 import { emptyIngredientsQuery, ingredientSortOptions } from "./search";
@@ -26,7 +27,10 @@ export function IngredientsBrowser({
   layoutState: ReturnType<typeof useListLayout>;
   onQueryChange: (patch: Partial<IngredientsQuery>, replace?: boolean) => void;
 }) {
-  const normalizedQuery = { ...query, ...ingredientSelection(data, query) };
+  const columns = commonListColumns([...data.itemsById.values()], ingredientTableColumns(data));
+  const options = listSortOptions(ingredientSortOptions, columns);
+  const sort = options[query.sort] ? query.sort : "original";
+  const normalizedQuery = { ...query, ...ingredientSelection(data, query), sort };
   const result = queryIngredients(data, normalizedQuery);
   const groups = ingredientFilterGroups(data, result.counts);
   const clear = () => onQueryChange(emptyIngredientsQuery());
@@ -43,8 +47,8 @@ export function IngredientsBrowser({
         query={query.q}
         onQueryChange={(q, replace) => onQueryChange({ q }, replace)}
         sort={{
-          value: query.sort,
-          options: ingredientSortOptions,
+          value: sort,
+          options,
           onChange: (sort) => onQueryChange({ sort }),
         }}
         {...layoutState}
@@ -64,16 +68,10 @@ export function IngredientsBrowser({
         layout={layoutState.layout}
         resultKey={JSON.stringify(normalizedQuery)}
         rows={result.items}
-        columns={ingredientTableColumns(data)}
+        columns={columns}
         getRowId={(item) => String(item.id)}
         label="食材表格"
-        sorting={recordTableSorting(
-          query.sort === "recipes-desc" ? "original" : query.sort,
-          (sort) =>
-            onQueryChange({
-              sort: sort === "name-asc" || sort === "name-desc" ? sort : "original",
-            }),
-        )}
+        sorting={recordTableSorting(sort, (sort) => onQueryChange({ sort }), options)}
         grid={ingredientListPresentation.grid}
         renderCard={(item) => <IngredientCard item={item} data={data} />}
         empty={<ListEmpty title="食材" onClear={data.itemsById.size ? clear : undefined} />}

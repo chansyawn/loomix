@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { CardCaption, cardCaptionClass } from "@/features/wiki-pages/list-page/card-caption";
 import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import {
@@ -17,7 +18,7 @@ type Origin = { search: StarseaSearch; index: number };
 const cardClass =
   "block min-w-0 overflow-hidden rounded-2xl bg-[#5b554c] px-1.5 pt-1.5 text-[#fff7e6] dark:bg-[#51463c]";
 const coverClass = "aspect-2/1 w-full rounded-xl";
-const captionClass = "flex h-10 min-w-0 items-center justify-center px-2 text-center";
+const captionClass = `h-11 text-center ${cardCaptionClass}`;
 
 export const starseaListPresentation = {
   toolbar: { title: "星海", searchLabel: "搜索星屿名", placeholder: "搜索星屿名或拼音…" },
@@ -28,8 +29,9 @@ export const starseaListPresentation = {
       <div className={`${coverClass} overflow-hidden bg-muted`}>
         <Skeleton className="size-full" />
       </div>
-      <div className={captionClass}>
+      <div className={`${captionClass} gap-1`}>
         <Skeleton className="h-5 w-3/5" />
+        <Skeleton className="h-3 w-1/3" />
       </div>
     </div>
   ),
@@ -56,6 +58,7 @@ function IsletLink({
       params={{ id: String(islet.id) }}
       state={origin && { starseaOrigin: origin }}
       className={className}
+      title={children ? undefined : islet.name}
     >
       {children ?? islet.name}
     </Link>
@@ -75,9 +78,9 @@ export function IsletCard({ islet, origin }: { islet: StarseaIslet; origin: Orig
         variant={islet.illustrated ? "cover" : "tile"}
         className={coverClass}
       />
-      <h2 className={`${captionClass} font-heading text-base/6 font-semibold`} title={islet.name}>
-        <span className="truncate">{islet.name}</span>
-      </h2>
+      <div className={captionClass}>
+        <CardCaption name={islet.name} summary={regionNames(islet)} />
+      </div>
     </IsletLink>
   );
 }
@@ -101,6 +104,9 @@ export function isletColumns(origin?: Origin): ListColumn<StarseaIslet>[] {
         </div>
       ),
     },
-    textColumn("region", "所属星海", 160, regionNames),
+    textColumn("region", "所属星海区域", 160, regionNames),
+    textColumn("galaxies", "星系", 128, (islet) =>
+      [...new Set(islet.regions.map(({ galaxyName }) => galaxyName).filter(Boolean))].join("、"),
+    ),
   ];
 }

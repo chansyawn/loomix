@@ -3,12 +3,12 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { recordTableSorting } from "../sort";
+import { listSortOptions, recordTableSorting } from "../sort";
+import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";
 import type { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { DishesBrowserData } from "./data";
 import { ItemDisplayCard } from "../item-display-card";
 import { DishSeriesCard } from "./dishes-card";
-import { dishCardAttributes } from "./presentation";
 import { filterGroups, queryDishes } from "./query";
 import { emptyQuery, sortOptions, updateViewQuery } from "./search";
 import type { DishesSearch, DishView, FilterKey, ViewQuery } from "./search";
@@ -31,8 +31,11 @@ export function DishResults({
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
   const viewQuery = search[search.view];
+  const columns = commonListColumns(data[search.view], dishesTableColumns(search.view));
+  const options = listSortOptions(sortOptions, columns);
   const query = {
     ...viewQuery,
+    sort: options[viewQuery.sort] ? viewQuery.sort : ("original" as const),
     ...normalizeIngredientSelection(data.ingredients.tagSource, {
       ingredientCategories: viewQuery.ingredientCategories,
       ingredientColors: viewQuery.ingredientColors,
@@ -53,7 +56,6 @@ export function DishResults({
     value: query.q,
     clear: () => update({ q: "" }),
   });
-  const columns = dishesTableColumns(search.view, data.series);
   return (
     <>
       <ListToolbar
@@ -62,7 +64,7 @@ export function DishResults({
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions, onChange: (sort) => update({ sort }) }}
+        sort={{ value: query.sort, options, onChange: (sort) => update({ sort }) }}
         {...layoutState}
         filters={
           <FilterPanel
@@ -88,12 +90,12 @@ export function DishResults({
         columns={columns}
         getRowId={(row) => String(row.id)}
         label={`${title}表格`}
-        sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
+        sorting={recordTableSorting(query.sort, (sort) => update({ sort }), options)}
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>
           "difficulty" in row ? (
-            <ItemDisplayCard item={row} subtitle={dishCardAttributes(row)} />
+            <ItemDisplayCard item={row} subtitle={row.difficulty} />
           ) : (
             <DishSeriesCard series={row} items={data.items} />
           )

@@ -62,7 +62,7 @@ export function VignetteListPage({
         layout={layoutState.layout}
         resultKey={JSON.stringify([search.site, search.q])}
         rows={visible}
-        columns={vignetteColumns(origin)}
+        columns={commonListColumns(entries, vignetteColumns(origin))}
         getRowId={(entry) => String(entry.id)}
         label="小栖地表格"
         grid={grid}
@@ -72,3 +72,4 @@ export function VignetteListPage({
     </ListPage>
   );
 }
+import { commonListColumns } from "@/features/wiki-pages/list-page/table-columns";
