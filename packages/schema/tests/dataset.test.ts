@@ -38,6 +38,28 @@ test("小栖地的生物和友邻只能是单个 ID 或空值", () => {
 const messages = (dataset: ReturnType<typeof datasetFixture>) =>
   validateDataset(dataset).map((issue) => issue.message);
 
+test("施肥道具须有肥料分支的用途标签及说明", () => {
+  const dataset = datasetFixture();
+  dataset.gameplayTags.tags.push(
+    { id: 120795024, internalName: "肥料袋", displayName: "肥料", parentId: null },
+    { id: 753781970, internalName: "增产肥", displayName: null, parentId: 120795024 },
+  );
+  const fertilizer: ItemOf<"utilityItem"> = {
+    ...material(20080),
+    kind: "utilityItem",
+    tagIds: [753781970],
+    description: "提升产生更多作物果实的概率",
+  };
+  dataset.catalog.items.push(fertilizer);
+  const unsupported = "Utility item 20080 has no supported use";
+  expect(messages(dataset)).not.toContain(unsupported);
+  fertilizer.description = null;
+  expect(messages(dataset)).toContain(unsupported);
+  fertilizer.description = "说明";
+  fertilizer.tagIds = [120795024];
+  expect(messages(dataset)).toContain(unsupported);
+});
+
 test("获取提示要求范围内字段，保留文本原序并拒绝空列表或重复", () => {
   const dataset = datasetFixture();
   const entry = { ...material(1), acquisitionHints: ["完成相关备忘事项", "采集"] };

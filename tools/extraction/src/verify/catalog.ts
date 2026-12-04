@@ -15,6 +15,8 @@ import { verifyAppearanceAdmissions } from "./appearance.ts";
 import { verifyHarvestablePlants } from "./harvestable-plants.ts";
 import { verifyCookingItems } from "./cooking.ts";
 import { verifyUtilityItems } from "./utility-items.ts";
+import { fieldSource } from "../extraction/evidence/table.ts";
+import { verifyFieldSources } from "./evidence.ts";
 import { profile } from "../profile.ts";
 
 const text = (value: string | null) =>
@@ -92,30 +94,52 @@ export function verifyCatalogSources(
   const manual = readJson<SupplementalAdmissions>(
     path.join(source, "supplemental-admissions.json"),
   );
+  const tagSources = (tag: string) => {
+    const sources: EvidenceSource[] = [tagAsset, displayAsset].map((entry) => ({
+      kind: "asset",
+      file: entry.Source,
+      pathId: String(entry.PathID),
+    }));
+    const key = tagDisplay[byName.get(tag)!.TagId]?.nameInGame?.textId;
+    const label = key ? tables.textmap[hashTextKey(key)] : undefined;
+    if (label?.nameZh)
+      sources.push({
+        kind: "table",
+        file: "prepared/ed.obb",
+        table: 1,
+        rowOffset: label.rowOffset,
+        fields: [1],
+      });
+    return sources;
+  };
   const appearance = verifyAppearanceAdmissions(
     tables,
     observations.diagnostics,
     fieldEvidence,
     (row) => ancestors(tokens(tables.string(row, 6)).filter((tag) => byName.has(tag))),
-    (tag) => {
-      const sources: EvidenceSource[] = [tagAsset, displayAsset].map((entry) => ({
-        kind: "asset",
-        file: entry.Source,
-        pathId: String(entry.PathID),
-      }));
-      const key = tagDisplay[byName.get(tag)!.TagId]?.nameInGame?.textId;
-      const label = key ? tables.textmap[hashTextKey(key)] : undefined;
-      if (label?.nameZh)
-        sources.push({
-          kind: "table",
-          file: "prepared/ed.obb",
-          table: 1,
-          rowOffset: label.rowOffset,
-          fields: [1],
-        });
-      return sources;
-    },
+    tagSources,
   );
+  const mysteryDishes = new Set<number>();
+  for (const recipe of tables.rows(profile.roots.recipes)) {
+    const product = tables.uint(recipe, 4);
+    const item = main.get(product);
+    if (
+      !item ||
+      product === null ||
+      !tokens(tables.string(item, 6)).includes("食物") ||
+      !tokens(tables.string(item, 7)).includes("神秘菜肴")
+    )
+      continue;
+    assert.ok(!mysteryDishes.has(product), `Duplicate mystery dish recipe ${product}`);
+    mysteryDishes.add(product);
+    const rows = [fieldSource(item, [0, 6, 7]), fieldSource(recipe, [0, 4])];
+    const admission = observations.diagnostics.admissions.find((entry) => entry.id === product);
+    assert.deepEqual(
+      admission?.admissionSources.filter((source) => source.kind === "mysteryDish"),
+      [{ kind: "mysteryDish", rows }],
+    );
+    verifyFieldSources(fieldEvidence, "catalog.items", product, "kind", rows);
+  }
   const unconfirmedAppearances = new Set(
     observations.diagnostics.investigation.appearances.map(({ id }) => id),
   );
@@ -126,6 +150,7 @@ export function verifyCatalogSources(
       .map((row) => tables.id(row)),
     ...manual.entries.map((entry) => entry.id),
     ...appearance.keys(),
+    ...mysteryDishes,
   ]);
   assert.deepEqual(
     sorted(observations.diagnostics.collection.items.map((entry) => entry.id)),
@@ -185,6 +210,8 @@ export function verifyCatalogSources(
       kind = "appearance";
       const tag = byName.get(appearanceTag)!;
       category = tables.key(tagDisplay[tag.TagId]?.nameInGame?.textId) ?? appearanceTag;
+    } else if (mysteryDishes.has(id)) {
+      kind = "dish";
     } else if (override && !encyclopedia) {
       kind = memberKinds[override.category]!;
       category = override.subcategory;
@@ -307,7 +334,7 @@ export function verifyCatalogSources(
     "Exact additional growth stage admission",
   );
   for (const id of extraStages) expectedFormal.add(id);
-  for (const id of verifyUtilityItems(dataset, tables, fieldEvidence, expectedFormal))
+  for (const id of verifyUtilityItems(dataset, tables, fieldEvidence, expectedFormal, tagSources))
     expectedFormal.add(id);
   const actualFormal = [
     ...dataset.catalog.items.filter((entry) => entry.kind !== "reference"),

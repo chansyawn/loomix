@@ -11,7 +11,7 @@ import { purchaseItemIds, recipeSlotItemIds, type PurchaseCatalog } from "@loomi
 import { readReferences } from "./references.ts";
 import { readAppearanceUnlockCards } from "./appearance-unlock-cards.ts";
 import { readHouseBlueprints } from "./house-blueprints.ts";
-import { readUtilityItems } from "./utility-items.ts";
+import { readFertilizerUses, readUtilityItems } from "./utility-items.ts";
 import type { DyeingObservation } from "../hair-dyeing/read.ts";
 import type { IndexedAsset } from "../../types.ts";
 import type { NeighborImageRecords } from "../../neighbor-images/model.ts";
@@ -346,6 +346,7 @@ export function readCatalog({
     purchaseProofs,
     images,
     tagIds,
+    readFertilizerUses(context),
   );
   for (const item of utility.items) admitted.add(item.id);
   items.push(...utility.items);

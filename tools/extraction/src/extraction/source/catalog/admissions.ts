@@ -72,6 +72,7 @@ const admissionSourceSchema = z.union([
     sha256: HashSchema,
   }),
   appearanceSourceSchema,
+  z.strictObject({ kind: z.literal("mysteryDish"), rows: TableFieldSourceSchema.array().min(2) }),
 ]);
 export const recordEvidenceSchema = z.strictObject({
   id: ItemIdSchema,

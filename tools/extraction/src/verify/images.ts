@@ -462,6 +462,17 @@ export function verifyImages(
     if (need.owner.kind === "vignette")
       assert.equal(need.required, true, `Required vignette illustration ${need.id}`);
     let placeholderOnly = false;
+    if (
+      record?.category === "dishes" &&
+      record.kind === "item" &&
+      need.owner.field === "image" &&
+      references.length &&
+      references.every((reference) => normalize(reference.trim()) === "uisprite/load/item/cloud")
+    ) {
+      placeholderOnly = true;
+      assert.equal(need.required, false);
+      assert.equal(need.reason, "dish_placeholder_icon");
+    }
     if (need.owner.kind === "neighborOutfit") {
       references = references.filter((reference) => reference.trim());
       assert.ok(references.length, `Missing neighbor outfit icon configuration ${need.id}`);

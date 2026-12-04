@@ -26,15 +26,21 @@ export function buildRecord(context: ContentContext, record: RecordContext): Rec
     return builder;
   }
   const manual = context.scope.manual.get(record.id);
-  const classification = manual ?? [
-    evidence(context, record.main, [2, 6, 15]),
-    ...context.tables.rows(profile.roots.categories).map((row) => evidence(context, row, [0, 5])),
-  ];
+  const mysteryDish = context.scope.mysteryDishes.get(record.id)?.map((source) => ({
+    table: source.table,
+    field: source.fields,
+    sources: [source],
+  }));
+  const classification = mysteryDish ??
+    manual ?? [
+      evidence(context, record.main, [2, 6, 15]),
+      ...context.tables.rows(profile.roots.categories).map((row) => evidence(context, row, [0, 5])),
+    ];
   builder.put("category", category, classification);
   builder.put(
     "kind",
     kind,
-    manual ?? [evidence(context, record.main, 2), evidence(context, record.row, 1)],
+    mysteryDish ?? manual ?? [evidence(context, record.main, 2), evidence(context, record.row, 1)],
   );
   if (kind === "set" || kind === "series") {
     builder.put(

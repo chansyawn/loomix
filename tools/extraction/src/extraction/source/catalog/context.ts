@@ -65,6 +65,7 @@ export function createContentContext(work: string): ContentContext {
   const encyclopedia = new Map(contentRows.map((row) => [tables.id(row), row]));
   if (encyclopedia.size !== contentRows.length)
     throw new Error(`Duplicate IDs in content table ${profile.roots.content}`);
+  const recipeRows = tables.rows(profile.roots.recipes);
   const classification = classify(
     tables,
     vocabulary,
@@ -72,12 +73,12 @@ export function createContentContext(work: string): ContentContext {
     readAdmissions(work),
     encyclopedia,
     readAppearanceAdmissions(tables, main, encyclopedia, vocabulary),
+    recipeRows,
   );
   const ui = tables.byId(profile.roots.ui, uiSignature(tables), classification.ids);
   const scope = resolveMemberships(tables, classification);
 
   const ingredientCategoryBuild = buildIngredientCategories(tables, vocabulary, scope);
-  const recipeRows = tables.rows(profile.roots.recipes);
   const recipesByProduct = new Map<number, TableRow>();
   const outsideRecipeRows: TableRow[] = [];
   for (const row of recipeRows) {

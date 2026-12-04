@@ -19,4 +19,15 @@ export function parseGameplayTags(input: unknown): GameplayTags {
 export const tagLabel = (tag: GameplayTag): string => tag.displayName ?? tag.internalName;
 export { createGameplayTagIndex } from "./query.ts";
 export type { GameplayTagIndex } from "./query.ts";
+export function fertilizerUseTags(index: import("./query.ts").GameplayTagIndex) {
+  const root = index.findByName("肥料袋");
+  return new Set(
+    root
+      ? index
+          .subtree(root.id)
+          .filter((tag) => ["增产肥", "提质肥", "缩时肥"].includes(tag.internalName))
+          .map((tag) => tag.id)
+      : [],
+  );
+}
 export { validateGameplayTags } from "./validate.ts";

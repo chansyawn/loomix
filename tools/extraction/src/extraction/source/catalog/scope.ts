@@ -6,6 +6,8 @@ import type { Evidence, TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
 import { expandTags } from "./model.ts";
 import { profile } from "../../../profile.ts";
+import { fieldSource } from "../../evidence/table.ts";
+import type { TableFieldSource } from "../../evidence/domain-schema.ts";
 import type { Vocabulary } from "./vocabulary.ts";
 import { encyclopediaEvidence } from "./appearance.ts";
 import type { readAppearanceAdmissions } from "./appearance.ts";
@@ -22,6 +24,7 @@ export interface Classification {
   encyclopedia: Map<number, TableRow>;
   admissionEvidence: RecordEvidence[];
   appearances: ReturnType<typeof readAppearanceAdmissions>;
+  mysteryDishes: Map<number, TableFieldSource[]>;
   manual: Map<number, ManualEvidence>;
   ids: Set<number>;
   groups: Map<number, RecordType>;
@@ -45,6 +48,7 @@ export function classify(
   admissions: FrozenAdmissions,
   encyclopedia: Map<number, TableRow>,
   appearances: ReturnType<typeof readAppearanceAdmissions>,
+  recipeRows: readonly TableRow[] = [],
 ): Classification {
   const rows = [...encyclopedia.values()];
   const ids = new Set<number>();
@@ -142,8 +146,46 @@ export function classify(
     groups.set(entry.id, group);
     categories.set(entry.id, entry.subcategory);
   }
+  const mysteryDishes = new Map<number, TableFieldSource[]>();
+  for (const recipe of recipeRows) {
+    const id = tables.uint(recipe, 4);
+    const item = main.get(id);
+    if (id === null || !item) continue;
+    const { tagType, tagShowType } = profile.fields.items;
+    if (
+      !vocabulary.tags(item, tagType).includes("食物") ||
+      !vocabulary.tags(item, tagShowType).includes("神秘菜肴")
+    )
+      continue;
+    if (mysteryDishes.has(id) || (ids.has(id) && groups.get(id) !== "dishes.item"))
+      throw new Error(`Conflicting mystery dish classification or recipe ${id}`);
+    const sources = [fieldSource(item, [0, tagType, tagShowType]), fieldSource(recipe, [0, 4])];
+    mysteryDishes.set(id, sources);
+    const source = { kind: "mysteryDish" as const, rows: sources };
+    const existing = admissionEvidence.find((record) => record.id === id);
+    if (existing) existing.admissionSources.push(source);
+    else
+      admissionEvidence.push({
+        id,
+        admissionSources: [source],
+        encyclopedia: encyclopediaEvidence(tables, encyclopedia.get(id)),
+      });
+    ids.add(id);
+    groups.set(id, "dishes.item");
+    categories.set(id, null);
+  }
   admissionEvidence.sort((a, b) => a.id - b.id);
-  return { rows, ids, groups, categories, encyclopedia, admissionEvidence, manual, appearances };
+  return {
+    rows,
+    ids,
+    groups,
+    categories,
+    encyclopedia,
+    admissionEvidence,
+    manual,
+    appearances,
+    mysteryDishes,
+  };
 }
 
 export function resolveMemberships(tables: Tables, classification: Classification): Scope {

@@ -2,7 +2,8 @@ import { expect, onTestFinished, test } from "vite-plus/test";
 import { createFixture } from "../neighbors/fixtures/tables.ts";
 import { imageCollector } from "../images.ts";
 import { readReferences } from "./references.ts";
-import { readUtilityItems } from "./utility-items.ts";
+import { readFertilizerUses, readUtilityItems } from "./utility-items.ts";
+import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { emptyHairDyeing } from "@loomix/schema/hair-dyeing";
 import { fieldSource } from "../../evidence/table.ts";
 import { bindImages } from "../../images/bind.ts";
@@ -15,6 +16,39 @@ import { datasetFixture } from "../../../../../../packages/schema/tests/fixture.
 const small = "UISprite/Coins/Small";
 const large = "UISprite/Coins/Large";
 const missing = "UISprite/Coins/Missing";
+
+test("施肥准入同时核对类型标签和展示说明，并保留原表证据", () => {
+  const fixture = createFixture({
+    327: [
+      [11, null, 81, null, null, null, "增产肥"],
+      [12, null, 81, null, null, null, "增产肥"],
+      [13, null, 81, null, null, null, "肥料袋"],
+    ],
+    334: [11, 13].map((id) => [id, ...Array<null>(26).fill(null), { text: "提高增产概率" }]),
+  });
+  onTestFinished(fixture.cleanup);
+  const { tables } = fixture.input;
+  const tags = [
+    { id: 1, parentId: null, internalName: "肥料袋", displayName: "肥料", enumName: null },
+    { id: 2, parentId: 1, internalName: "增产肥", displayName: null, enumName: null },
+  ];
+  const uses = readFertilizerUses({
+    tables,
+    main: tables.byId(327),
+    gameplayTags: {
+      tags,
+      index: createGameplayTagIndex(tags),
+      sources: () => [{ kind: "asset", file: "tags", pathId: "1" }],
+    },
+  });
+  expect([...uses.keys()]).toEqual([11]);
+  expect(uses.get(11)).toMatchObject([
+    { kind: "table", table: 327, fields: [0, 6] },
+    { kind: "asset" },
+    { kind: "table", table: 334, fields: [27] },
+    { kind: "table", table: 1, fields: [1] },
+  ]);
+});
 
 test("引用描述区分无配置、未解析的原键和已解析正文，逐行核验", () => {
   const display = (id: number, value: number | { text: string } | null) => [

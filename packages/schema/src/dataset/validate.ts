@@ -1,4 +1,8 @@
-import { createGameplayTagIndex, validateGameplayTags } from "../gameplay-tags/index.ts";
+import {
+  createGameplayTagIndex,
+  fertilizerUseTags,
+  validateGameplayTags,
+} from "../gameplay-tags/index.ts";
 import type { Dataset } from "./index.ts";
 import { ingredientExpressionTagIds } from "../catalog/recipes.ts";
 import { validateCatalog } from "../catalog/validate.ts";
@@ -31,13 +35,18 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
   };
   const tagIndex = treeIssues.length ? null : createGameplayTagIndex(dataset.gameplayTags.tags);
   const ingredientRoot = tagIndex?.findByName("食材");
+  const fertilizerTags = tagIndex && fertilizerUseTags(tagIndex);
   const ingredientTags = new Set(
     ingredientRoot ? tagIndex!.subtree(ingredientRoot.id).map((tag) => tag.id) : [],
   );
   catalog.items.forEach((item, index) => {
     const path = ["catalog", "items", index];
     if (item.kind === "reference") return;
-    if (item.kind === "utilityItem" && !utilityUses.has(item.id))
+    if (
+      item.kind === "utilityItem" &&
+      !utilityUses.has(item.id) &&
+      !(item.description?.trim() && item.tagIds.some((id) => fertilizerTags?.has(id)))
+    )
       issue([...path, "id"], `Utility item ${item.id} has no supported use`);
     checkTags(item.tagIds, [...path, "tagIds"]);
     if (item.kind === "neighborOutfit" && item.neighborId !== null)

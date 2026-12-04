@@ -17,12 +17,13 @@ function fixture() {
   const tables = {
     rows: () => rows,
     id: (row: TableRow) => row.rowOffset,
-    uint: (_row: Row, _field: number) => 0,
+    uint: (row: Row, field: number) => (row?.root === 125 && field === 4 ? row.rowOffset : 0),
     byte: () => 0,
     text: (row: Row) => (row ? (names.get(row.rowOffset) ?? null) : null),
   };
   const vocabulary = {
-    tags: () => ["采摘"],
+    tags: (row: Row, field: number) =>
+      row?.rowOffset === 3 ? (field === 6 ? ["食物"] : ["神秘菜肴"]) : ["采摘"],
     tagIndex: createGameplayTagIndex([]),
     renderTags: () => "采摘材料",
     setTags: {},
@@ -42,7 +43,7 @@ function fixture() {
     names,
     rows,
     admissions,
-    run: () =>
+    run: (recipes: TableRow[] = []) =>
       classify(
         tables,
         vocabulary,
@@ -50,9 +51,23 @@ function fixture() {
         admissions(),
         new Map(rows.map((row) => [tables.id(row), row])),
         { admitted: new Map(), investigation: [] },
+        recipes,
       ),
   };
 }
+test("神秘菜肴须同时具备食物标签、神秘分类与配方产物关系", () => {
+  const source = fixture();
+  const recipe = { root: 125, rowOffset: 3 };
+  expect(source.run().ids.has(3)).toBe(false);
+  expect(source.run([{ ...recipe, rowOffset: 2 }]).mysteryDishes.size).toBe(0);
+  const result = source.run([recipe]);
+  expect(result.groups.get(3)).toBe("dishes.item");
+  expect(result.admissionEvidence.find((entry) => entry.id === 3)).toMatchObject({
+    encyclopedia: { state: "absent" },
+    admissionSources: [{ kind: "mysteryDish", rows: [{ table: 327 }, { table: 125 }] }],
+  });
+  expect(() => source.run([recipe, recipe])).toThrow(/Conflicting mystery dish/);
+});
 test("admission is encyclopedia union confirmed IDs, never all named main items", () => {
   const f = fixture();
   const scope = f.run();

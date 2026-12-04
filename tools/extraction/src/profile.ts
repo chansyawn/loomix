@@ -271,13 +271,13 @@ export const profile = {
     "plants.series": 31,
     "plants.item": 276,
     "dishes.series": 10,
-    "dishes.item": 157,
+    "dishes.item": 161,
     "dressUp.set": 43,
     "dressUp.item": 698,
     "dressUp.appearance": 59,
     "miscellaneous.item": 23,
   },
-  expectedCookingScope: { dishRecipes: 157, plantProductCandidates: 68, outsideScopeProducts: 10 },
+  expectedCookingScope: { dishRecipes: 161, plantProductCandidates: 68, outsideScopeProducts: 6 },
 };
 
 export const catalogSource = {

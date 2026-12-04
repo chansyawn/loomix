@@ -1,14 +1,47 @@
 import { profile } from "../../../profile.ts";
 import { groupBy } from "../../../workflow/group-by.ts";
-import type { FieldEvidence } from "../../evidence/domain-schema.ts";
+import type { EvidenceSource, FieldEvidence } from "../../evidence/domain-schema.ts";
 import { fieldSource } from "../../evidence/table.ts";
 import type { ObservedItemOf, SourceProof } from "../../model.ts";
 import type { DyeingObservation } from "../hair-dyeing/read.ts";
 import type { imageCollector } from "../images.ts";
 import type { ContentContext } from "./context.ts";
-import { readRelatedItemDetails } from "./related-item-details.ts";
-import { plainText } from "./model.ts";
+import { readItemDescription, readRelatedItemDetails } from "./related-item-details.ts";
+import { plainText, splitTags } from "./model.ts";
+import { fertilizerUseTags } from "@loomix/schema/gameplay-tags";
 import type { PurchaseCatalog } from "@loomix/schema/catalog";
+
+export function readFertilizerUses({
+  tables,
+  main,
+  gameplayTags,
+}: Pick<ContentContext, "tables" | "main" | "gameplayTags">) {
+  const result = new Map<number, EvidenceSource[]>();
+  const useTags = fertilizerUseTags(gameplayTags.index);
+  const displays = groupBy(tables.rows(profile.roots.ui), (row) => tables.id(row));
+  for (const row of main.values()) {
+    const field = profile.fields.items.tagType;
+    const tags = splitTags(tables.string(row, field)).flatMap((name) => {
+      const tag = gameplayTags.index.findByName(name);
+      return tag && useTags.has(tag.id) ? [tag] : [];
+    });
+    if (!tags.length) continue;
+    const id = tables.id(row);
+    const { description, proof } = readItemDescription(
+      tables,
+      id,
+      displays.get(id) ?? [],
+      "client.catalog.utility_item",
+    );
+    if (description)
+      result.set(id, [
+        fieldSource(row, [0, field]),
+        ...tags.flatMap((tag) => gameplayTags.sources(tag.id)),
+        ...proof.sources,
+      ]);
+  }
+  return result;
+}
 
 export function readUtilityItems(
   { tables, main }: Pick<ContentContext, "tables" | "main">,
@@ -18,6 +51,7 @@ export function readUtilityItems(
   purchaseProofs: readonly FieldEvidence[],
   images: Pick<ReturnType<typeof imageCollector>, "itemIcon">,
   tagIds: (id: number) => number[],
+  fertilizers: ReadonlyMap<number, EvidenceSource[]> = new Map(),
 ) {
   const unlockProofs = new Map(
     hairDyeing.proofs
@@ -52,7 +86,8 @@ export function readUtilityItems(
   const proofs: SourceProof[] = [];
   const items: ObservedItemOf<"utilityItem">[] = [];
   const ruleId = "client.catalog.utility_item";
-  for (const [id, entries] of uses) {
+  for (const id of new Set([...uses.keys(), ...fertilizers.keys()])) {
+    const entries = uses.get(id) ?? [];
     const mainRow = main.get(id);
     const type = tables.uint(mainRow, profile.fields.items.type);
     const sources = entries.flatMap(({ proof, sourceId }) => {
@@ -60,6 +95,7 @@ export function readUtilityItems(
         throw new Error(`Missing utility item source ${id}:${sourceId}`);
       return proof.sources;
     });
+    sources.push(...(fertilizers.get(id) ?? []));
     if (
       !mainRow ||
       !plainText(tables.text(mainRow, profile.fields.items.name)) ||

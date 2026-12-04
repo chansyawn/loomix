@@ -77,6 +77,9 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
   );
   const craftingProductIds = new Set(crafting.recipes.map(({ productId }) => productId));
   for (const record of content.content.items) {
+    const references = record.kind === "series" ? [] : iconReferences(record.id);
+    const dishPlaceholder =
+      record.category === "dishes" && references.length > 0 && references.every(isPlaceholderIcon);
     const usable = (reference: string) =>
       !craftingProductIds.has(record.id) || !isPlaceholderIcon(reference);
     record.image = images.need(
@@ -85,14 +88,18 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
         id: record.id,
         field: "image",
       },
-      content.candidateImages.filter((image) => image.id === record.id && usable(image.reference)),
+      content.candidateImages.filter(
+        (image) => !dishPlaceholder && image.id === record.id && usable(image.reference),
+      ),
       record.category === "furniture" && record.kind === "set" ? "banner" : "icon",
       displaySources(record.id),
       record.kind === "series"
         ? "series_picture_purpose_unconfirmed"
-        : "image_not_configured_or_matched",
+        : dishPlaceholder
+          ? "dish_placeholder_icon"
+          : "image_not_configured_or_matched",
       false,
-      record.kind === "series" ? [] : iconReferences(record.id).filter(usable),
+      references.filter(usable),
     );
   }
   const collection = extendCollection(content.content, context);
