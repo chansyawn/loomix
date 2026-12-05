@@ -24,6 +24,7 @@
 
 - 开发 React 组件与 Hooks 时，优先使用 React 19 最新稳定特性；使用前核对项目安装版本及 [React 官方文档](https://react.dev/reference/react)。
 - 按场景使用 Actions、`useActionState`、`useOptimistic`、`useFormStatus`、`use` 与 Suspense；新组件直接接收 `ref` prop，Context 使用 `<Context value={...}>`。
+- 网站中手写 `import()` 按需加载 React 组件时，优先使用 TanStack Router 的 `lazyRouteComponent`，使组件与路由分包共用模块加载失败后的单次刷新机制。路由自动分包沿用框架默认行为。
 - Effect 中的非响应式逻辑使用 `useEffectEvent`；需要保留隐藏 UI 状态时使用 `Activity`，过渡动画优先使用 `ViewTransition`，无额外 DOM 的节点操作可使用 Fragment refs。
 - 项目已通过 `@vitejs/plugin-react` 的 `compiler: true` 与 `oxc-transform-react` 启用 React Compiler（Rust 实现目前为实验性）。保持组件与 Hooks 纯净，遵循 Rules of React，默认依赖编译器自动记忆化；仅在有明确需求或性能测量依据时添加 `memo`、`useMemo`、`useCallback`。
 - 修改编译器配置时查阅 [插件文档](https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#react-compiler)，运行 `vp check` 与 `vp run website#build`，并确认产物含自动记忆化代码。

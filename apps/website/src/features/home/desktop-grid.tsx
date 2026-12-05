@@ -1,11 +1,12 @@
-import { lazy, Suspense } from "react";
-import { Link } from "@tanstack/react-router";
+import { Suspense } from "react";
+import { lazyRouteComponent, Link } from "@tanstack/react-router";
 import { desktopApps } from "./desktop-items";
 import styles from "./desktop-grid.module.css";
 
-const RecentActivity = lazy(async () => ({
-  default: (await import("../events/recent-activity")).RecentActivity,
-}));
+const RecentActivity = lazyRouteComponent(
+  () => import("../events/recent-activity"),
+  "RecentActivity",
+);
 
 export function DesktopGrid() {
   return (

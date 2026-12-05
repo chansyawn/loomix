@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { lazyRouteComponent } from "@tanstack/react-router";
 import { SearchIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Kbd } from "@/ui/components/kbd";
 
-const Panel = lazy(async () => ({ default: (await import("./panel")).SearchPanel }));
+const Panel = lazyRouteComponent(() => import("./panel"), "SearchPanel");
 
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
