@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from "react";
 import { siteEvents } from "./events";
 import { eventStart, type SiteEvent } from "./model";
-import { beijingDay, timeZone } from "./time";
+import { beijingDay, beijingDayStart } from "./time";
 
 export function clockWindow(now: number, events: readonly SiteEvent[]) {
   const today = beijingDay(now);
-  let current = today.toZonedDateTime(timeZone).epochMilliseconds;
-  let next = today.add({ days: 1 }).toZonedDateTime(timeZone).epochMilliseconds;
+  let current = beijingDayStart(today);
+  let next = beijingDayStart(today.add({ days: 1 }));
   for (const event of events) {
     const boundaries =
       event.kind === "point" ? [eventStart(event)] : [eventStart(event), Date.parse(event.endsAt)];

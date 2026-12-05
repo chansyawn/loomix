@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test, vi } from "vite-plus/test";
 import { clockWindow } from "./clock";
 import type { SiteEvent } from "./model";
 import { recentEntries } from "./recent-entries";
@@ -86,4 +86,15 @@ test("时钟在北京时间午夜及活动开始和结束时更新", () => {
   expect(
     [start - 1, start, end - 1, end].map((time) => recentEntries([event], [], time)[0].status),
   ).toEqual(["即将开始", "进行中", "进行中", "已结束"]);
+});
+
+test("命名时区缺少日期分量时仍按北京时间跨年", () => {
+  const boundary = Date.parse("2026-12-31T16:00:00Z");
+  const parts = vi.spyOn(Intl.DateTimeFormat.prototype, "formatToParts").mockReturnValue([]);
+  try {
+    expect(clockWindow(boundary - 1, []).next).toBe(boundary);
+    expect(clockWindow(boundary, []).current).toBe(boundary);
+  } finally {
+    parts.mockRestore();
+  }
 });

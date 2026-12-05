@@ -1,7 +1,7 @@
 import { Temporal } from "temporal-polyfill";
 import type { Birthday } from "./birthdays";
 import { eventStart, type SiteEvent } from "./model";
-import { beijingDay, eventTime, timeZone } from "./time";
+import { beijingDay, beijingDayStart, eventTime } from "./time";
 
 interface ActivityEntry {
   id: string;
@@ -26,8 +26,8 @@ function birthdayEntry(
   for (let year = firstDate.year; ; year += 1) {
     const date = leapYearDate.with({ year });
     if (date.day !== day || Temporal.PlainDate.compare(date, firstDate) < 0) continue;
-    const startsAt = date.toZonedDateTime(timeZone).epochMilliseconds;
-    const endsAt = date.add({ days: 1 }).toZonedDateTime(timeZone).epochMilliseconds;
+    const startsAt = beijingDayStart(date);
+    const endsAt = beijingDayStart(date.add({ days: 1 }));
     return {
       id: `birthday:${birthday.id}:${year}`,
       title: `${birthday.name}的生日`,
@@ -49,8 +49,8 @@ export function recentEntries(
 ): ActivityEntry[] {
   const today = beijingDay(now);
   const earliestDate = today.subtract({ days: 3 });
-  const earliest = earliestDate.toZonedDateTime(timeZone).epochMilliseconds;
-  const upcomingEnd = today.add({ days: 8 }).toZonedDateTime(timeZone).epochMilliseconds;
+  const earliest = beijingDayStart(earliestDate);
+  const upcomingEnd = beijingDayStart(today.add({ days: 8 }));
   const entries = events.map((event): ActivityEntry => {
     const startsAt = eventStart(event);
     return {

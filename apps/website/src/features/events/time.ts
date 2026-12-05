@@ -1,16 +1,20 @@
 import { Temporal } from "temporal-polyfill";
 import { eventStart, type SiteEvent } from "./model";
 
-export const timeZone = "Asia/Shanghai";
+const beijingOffset = "+08:00";
 
 export function beijingDay(time: number | Date) {
   return Temporal.Instant.fromEpochMilliseconds(Number(time))
-    .toZonedDateTimeISO(timeZone)
+    .toZonedDateTimeISO(beijingOffset)
     .toPlainDate();
 }
 
+export function beijingDayStart(date: Temporal.PlainDate): number {
+  return date.toZonedDateTime(beijingOffset).epochMilliseconds;
+}
+
 const dateTime = new Intl.DateTimeFormat("zh-CN", {
-  timeZone,
+  timeZone: "Asia/Shanghai",
   dateStyle: "short",
   timeStyle: "short",
   hourCycle: "h23",
