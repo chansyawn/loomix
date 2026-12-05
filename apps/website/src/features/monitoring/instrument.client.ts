@@ -8,7 +8,12 @@ if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin)
     tunnel: monitoringPath,
     environment: __WEBSITE_MONITORING__.environment,
     release: __WEBSITE_MONITORING__.release,
-    initialScope: { tags: { resource_release: __WEBSITE_MONITORING__.resourceRelease } },
+    initialScope: {
+      tags: {
+        resource_release: __WEBSITE_MONITORING__.resourceRelease,
+        pr_number: __WEBSITE_MONITORING__.prNumber,
+      },
+    },
     dataCollection: {
       userInfo: false,
       cookies: false,

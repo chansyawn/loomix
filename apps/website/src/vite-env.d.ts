@@ -4,6 +4,7 @@ declare const __WEBSITE_MONITORING__: {
   dsn: string;
   origin: string;
   environment: string;
+  prNumber?: number;
   release: string;
   resourceRelease: string;
 } | null;

@@ -263,6 +263,9 @@ catalogs:
     sax:
       specifier: ^1.6.1
       version: 1.6.1
+    sentry:
+      specifier: 4.2.0
+      version: 4.2.0
     shadcn:
       specifier: ^4.23.0
       version: 4.23.0
@@ -417,6 +420,9 @@ importers:
       oxc-transform-react:
         specifier: 'catalog:'
         version: 0.154.0
+      sentry:
+        specifier: 'catalog:'
+        version: 4.2.0
       typescript:
         specifier: catalog:website
         version: 6.0.3
@@ -4421,6 +4427,11 @@ packages:
 
   sentry@0.50.0:
     resolution: {integrity: sha512-2BCdoK4xO3mN4c0QTXaMtJBJ9rjL5v1VawaV7Wd605hVWVrpZTipLbjGHEFavS8IliI0W68TGi8CuScbHALPjA==}
+    engines: {node: '>=20.0'}
+    hasBin: true
+
+  sentry@4.2.0:
+    resolution: {integrity: sha512-1ze/Jdq2ZiV/OmTnR561kWhL8afGeVaIKJrfDDYVOxk964L2Osidi+4Qed0bxbAETTSXhaXQ7qcRuyeRsRaqhQ==}
     engines: {node: '>=20.0'}
     hasBin: true
 
@@ -8481,6 +8492,8 @@ snapshots:
   semver@7.8.5: {}
 
   sentry@0.50.0: {}
+
+  sentry@4.2.0: {}
 
   seroval-plugins@1.8.0(seroval@1.8.2):
     dependencies:

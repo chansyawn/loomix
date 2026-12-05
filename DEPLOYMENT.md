@@ -27,7 +27,9 @@ vp run website#release
 
 在 GitHub Actions 仓库变量中设置正式项目的公开 `SENTRY_DSN`，在仓库 Secrets 中设置用于上传源码映射的 `SENTRY_AUTH_TOKEN`（组织 `org:ci` 权限）。正式构建检测到 DSN 后启用监控，使用当前检出的 Git 提交 SHA 作为 release。凭证缺失或上传失败会中止发布。要停用监控，移除 DSN 并重新构建部署；恢复 DSN 后再次发布即可启用。
 
-日常开发和普通 PR 预览无需配置 Sentry。手工验收时，在受信环境将 `SENTRY_DSN` 设为 `loomix-website-validation` 的 DSN，提供上传 token，并将 `SENTRY_SITE_ORIGIN` 设为具体验收源站（如 `https://pr-123.preview.loomix.fun`）。构建会为该源站选择验收项目。在已审查的提交上运行 `vp run --no-cache website#verify`，将产物部署到同一源站。图鉴加载失败时应出现一个含原始源码行号的事件，解除阻断后可重试。上线后分别从大陆移动数据和家庭宽带触发带独立标记的受控异常，以 Sentry Issues 实际收到事件为准。
+在 GitHub Actions 仓库变量 `SENTRY_PREVIEW_DSN` 中填写 `chansyawn/loomix-website-validation` 的公开 DSN。每个同仓库 PR 的预览会自动上报到这个项目。在 Issues 中按 `environment:validation pr_number:123` 查找对应 PR 的错误，用 `release` 区分同一 PR 的不同构建。
+
+预览构建只读取公开 DSN。发布步骤核对产物身份后，使用已有的 `SENTRY_AUTH_TOKEN` 上传该产物的客户端源码映射，成功后才部署。源码映射保存在工作流产物的 `dist/preview-source-maps/`，公开静态目录是 `dist/client/`。fork PR 运行常规检查，日常本地开发无需配置 Sentry。
 
 ## 资源更新流程
 
