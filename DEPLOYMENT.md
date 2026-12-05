@@ -21,6 +21,16 @@ vp run website#release
 
 仅验证时运行 `vp run website#verify`。它需要访问已发布的 HTTPS 资源，检查构建产物并执行部署 dry-run。`website#deploy` 直接部署已有产物。各任务见[网站任务配置](apps/website/vite.config.ts)。
 
+## 浏览器错误监控
+
+正式站浏览器将异常发往同源 `POST /monitoring`，Worker 转发至 Sentry 的 `chansyawn/loomix-website`。在 Issues 中用 `release` 核对网站提交，用 `resource_release` 核对游戏资源版本。Worker 自身的异常仍在 Cloudflare Observability 查看。
+
+在 GitHub Actions 仓库变量中设置正式项目的公开 `SENTRY_DSN`，在仓库 Secrets 中设置用于上传源码映射的 `SENTRY_AUTH_TOKEN`（组织 `org:ci` 权限）。正式构建检测到 DSN 后启用监控，使用当前检出的 Git 提交 SHA 作为 release。凭证缺失或上传失败会中止发布。要停用监控，移除 DSN 并重新构建部署；恢复 DSN 后再次发布即可启用。
+
+在 GitHub Actions 仓库变量 `SENTRY_PREVIEW_DSN` 中填写 `chansyawn/loomix-website-validation` 的公开 DSN。每个同仓库 PR 的预览会自动上报到这个项目。在 Issues 中按 `environment:validation pr_number:123` 查找对应 PR 的错误，用 `release` 区分同一 PR 的不同构建。
+
+预览构建只读取公开 DSN。发布步骤核对产物身份后，使用已有的 `SENTRY_AUTH_TOKEN` 上传该产物的客户端源码映射，成功后才部署。源码映射保存在工作流产物的 `dist/preview-source-maps/`，公开静态目录是 `dist/client/`。fork PR 运行常规检查，日常本地开发无需配置 Sentry。
+
 ## 资源更新流程
 
 1. 切换资源格式前，记下当前生产提交及正式站 `/resource-version.json` 中的地址，留作回滚。

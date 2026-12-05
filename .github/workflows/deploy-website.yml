@@ -26,6 +26,9 @@ jobs:
         run: vp install --frozen-lockfile
       - name: Verify website for deployment
         run: vp run --no-cache website#verify
+        env:
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
       - name: Deploy website
         run: vp run --no-cache website#deploy
         env:

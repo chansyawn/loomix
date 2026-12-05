@@ -30,7 +30,15 @@ jobs:
           cache: true
       - run: vp install --frozen-lockfile
       - name: Verify website for deployment
-        run: vp run --no-cache website#verify
+        env:
+          SAME_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          SENTRY_DSN: ${{ github.event.pull_request.head.repo.full_name == github.repository && vars.SENTRY_PREVIEW_DSN || '' }}
+        run: |
+          if [[ "$SAME_REPOSITORY" == true && -z "$SENTRY_DSN" ]]; then
+            echo "::error::缺少验收项目的 SENTRY_PREVIEW_DSN"
+            exit 1
+          fi
+          vp run --no-cache website#verify
       - name: Record build identity
         env:
           BUILD_SHA: ${{ github.sha }}
@@ -95,6 +103,13 @@ jobs:
             --arg run "$GITHUB_RUN_ID" \
             '.pr_head_sha == $head and .build_sha == $build and .run_id == $run' \
             apps/website/dist/preview-build.json
+      - name: Upload Preview source maps
+        working-directory: apps/website
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: chansyawn
+          SENTRY_PROJECT: loomix-website-validation
+        run: vp exec sentry sourcemap upload dist/preview-source-maps --release "$GITHUB_SHA" --no-rewrite
       - name: Deploy and verify Preview
         working-directory: apps/website
         run: vp exec node scripts/preview-lifecycle.ts deploy

@@ -1,7 +1,12 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { builtResourceFile } from "./built-resource.ts";
 
 const client = new URL("../dist/client/", import.meta.url);
+if (
+  readdirSync(client, { encoding: "utf8", recursive: true }).some((file) => file.endsWith(".map"))
+) {
+  throw new Error("Client source maps must be removed before deployment");
+}
 if (!existsSync(new URL("logo.png", client))) {
   throw new Error("Website logo is missing from the client build");
 }
