@@ -16,6 +16,7 @@ export interface ClientSnapshot {
   readonly directory: string;
   readonly files: readonly FileHash[];
   readonly resolvePath: (relative: string) => string;
+  readonly findFile: (relative: string) => string | undefined;
   verify(): Promise<void>;
 }
 
@@ -65,11 +66,16 @@ function readSnapshot(name: string): ClientSnapshot {
     throw new Error(`Client snapshot manifest is invalid: ${manifestFile}`);
   contentRoot(directory);
   const root = () => within(store, `${name}/game-client`);
+  const paths = new Map(manifest.files.map((file) => [file.path.toLowerCase(), file.path]));
   return {
     id: manifest.id,
     directory,
     files: manifest.files,
     resolvePath: (relative) => within(root(), relative),
+    findFile(relative) {
+      const file = paths.get(relative.toLowerCase());
+      return file === undefined ? undefined : within(root(), file);
+    },
     async verify() {
       if (digest(await inventory(root())) !== manifest.id)
         throw new Error(`Client snapshot inventory changed: ${manifest.id} (${directory})`);

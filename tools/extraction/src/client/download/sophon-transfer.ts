@@ -31,6 +31,17 @@ export interface BaseFile extends VersionEntry {
   source: DownloadSource;
 }
 
+export function readChunk(handle: number, offset: number, chunk: Payload): Buffer | undefined {
+  const bytes = Buffer.allocUnsafe(chunk.bytes);
+  if (
+    fs.readSync(handle, bytes, 0, bytes.length, offset) === bytes.length &&
+    createHash("md5").update(bytes).digest("hex") === chunk.md5
+  )
+    return bytes;
+}
+
+export type ReadPreviousChunk = (chunk: Payload) => Buffer | undefined;
+
 export async function fetchPayload(source: DownloadSource, payload: Payload): Promise<Buffer> {
   if (!/^[\w-]+$/.test(payload.id)) throw new Error(`Invalid Sophon payload ID: ${payload.id}`);
   const url = new URL(source.url_prefix);
@@ -59,6 +70,7 @@ export async function installBaseFile(
   game: string,
   partials: string,
   previous?: string,
+  readPrevious?: ReadPreviousChunk,
 ) {
   const target = within(game, entry.path);
   if (await matches(entry, target)) return 0;
@@ -78,14 +90,17 @@ export async function installBaseFile(
   let downloaded = 0;
   try {
     for (const chunk of entry.chunks) {
-      if (existingSize !== undefined && chunk.offset + chunk.bytes <= existingSize) {
-        const saved = Buffer.allocUnsafe(chunk.bytes);
-        const count = fs.readSync(handle, saved, 0, saved.length, chunk.offset);
-        if (count === chunk.bytes && createHash("md5").update(saved).digest("hex") === chunk.md5)
-          continue;
+      if (
+        existingSize !== undefined &&
+        chunk.offset + chunk.bytes <= existingSize &&
+        readChunk(handle, chunk.offset, chunk)
+      )
+        continue;
+      let data = readPrevious?.(chunk);
+      if (!data) {
+        data = await fetchPayload(entry.source, chunk);
+        downloaded += entry.source.compression ? chunk.compressedBytes : chunk.bytes;
       }
-      const data = await fetchPayload(entry.source, chunk);
-      downloaded += entry.source.compression ? chunk.compressedBytes : chunk.bytes;
       let written = 0;
       while (written < data.length) {
         const count = fs.writeSync(

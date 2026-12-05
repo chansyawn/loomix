@@ -2,7 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { profile } from "../profile.ts";
-import { clientVersionMatches, readVersionManifest } from "../client/versions.ts";
+import {
+  clientVersionMatches,
+  effectiveUpdateEntries,
+  readUpdateManifests,
+} from "../client/versions.ts";
 import type { VersionEntry } from "../client/versions.ts";
 
 export interface ConfigSourceFile {
@@ -46,9 +50,9 @@ function inspect(
 export function selectConfigSource(gameRoot: string, clientIni: string): ConfigSource {
   if (!clientVersionMatches(gameRoot, clientIni, profile))
     throw new Error("Client version and manifest revisions do not match the verified profile");
-  const versions = path.join(gameRoot, "Persistent/versions", profile.manifestId);
-  const manifest = readVersionManifest(path.join(versions, "data_versions.json"));
-  const expected = (relative: string) => manifest.find((entry) => entry.path === relative);
+  const manifest = effectiveUpdateEntries(
+    readUpdateManifests(gameRoot, profile.manifestId, ["data", "silence_data"]),
+  );
 
   const candidates = [
     "StreamingAssets/GenerateAssets",
@@ -57,7 +61,7 @@ export function selectConfigSource(gameRoot: string, clientIni: string): ConfigS
   ].map((directory) => ({
     relativeDirectory: directory,
     files: ["cs.obb", "ed.obb"].map((name) =>
-      inspect(gameRoot, `${directory}/${name}`, expected(`GenerateAssets/${name}`)),
+      inspect(gameRoot, `${directory}/${name}`, manifest.get(`generateassets/${name}`)),
     ),
   }));
   const selected = candidates.find((candidate) =>
@@ -65,8 +69,8 @@ export function selectConfigSource(gameRoot: string, clientIni: string): ConfigS
   );
   if (!selected)
     throw new Error("No complete config pair matches the selected local data manifest");
-  const dataBundles = manifest
-    .filter(({ path: file }) => file.startsWith("AssetBundle/") && file.endsWith(".blk"))
+  const dataBundles = [...manifest.values()]
+    .filter(({ path: file }) => /^AssetBundle\/.*\.blk$/i.test(file))
     .map((entry) => {
       const bundle = inspect(gameRoot, `Persistent/${entry.path}`, entry);
       if (!bundle.matchesManifest)

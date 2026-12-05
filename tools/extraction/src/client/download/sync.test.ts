@@ -4,14 +4,66 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test, vi } from "vite-plus/test";
+import { validateResourceManifests } from "../../environment/resource-audit.ts";
 import * as processRunner from "../../workflow/process.ts";
 import { removeSnapshot } from "../snapshot.ts";
+import { manifestEntry, readManifestMaps } from "../versions.ts";
 import * as dispatch from "./dispatch.ts";
 import * as sophon from "./sophon.ts";
 import type { BaseFile } from "./sophon-transfer.ts";
 import { syncClient } from "./sync.ts";
 
-const checksum = (text: string) => createHash("md5").update(text).digest("hex");
+const checksum = (text: string | Buffer) => createHash("md5").update(text).digest("hex");
+
+function varint(number: number): Buffer {
+  const bytes: number[] = [];
+  while (number >= 128) {
+    bytes.push((number % 128) + 128);
+    number = Math.floor(number / 128);
+  }
+  return Buffer.from([...bytes, number]);
+}
+
+function field(number: number, value: number | Buffer | string): Buffer {
+  if (typeof value === "number") return Buffer.concat([varint(number * 8), varint(value)]);
+  const bytes = Buffer.from(value);
+  return Buffer.concat([varint(number * 8 + 2), varint(bytes.length), bytes]);
+}
+
+function cachePack(work: string, files: BaseFile[]) {
+  const bytes = Buffer.concat(
+    files.map((file) =>
+      field(
+        1,
+        Buffer.concat([
+          field(1, file.path),
+          field(4, file.bytes),
+          field(5, file.md5),
+          ...file.chunks.map((chunk) =>
+            field(
+              2,
+              Buffer.concat([
+                field(1, chunk.id),
+                field(2, chunk.md5),
+                field(3, chunk.offset),
+                field(4, chunk.compressedBytes),
+                field(5, chunk.bytes),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    ),
+  );
+  const manifest_md5 = checksum(bytes);
+  fs.mkdirSync(path.join(work, "manifests"), { recursive: true });
+  fs.writeFileSync(path.join(work, "manifests", manifest_md5), bytes);
+  return {
+    manifest_md5,
+    files: files.length,
+    bytes: files.reduce((sum, file) => sum + file.bytes, 0),
+  };
+}
 
 function baseFile(name: string, pieces: string[]): BaseFile {
   let offset = 0;
@@ -41,17 +93,22 @@ test("同步封存首次下载，静默更新和基础构建换版只补差异�
   let build = 1;
   let silence = 1;
   let offline = false;
+  const header = "FilePath,md5,FileSize\n";
   const baseRequests: string[] = [];
   const hotRequests: string[] = [];
-  vi.spyOn(sophon, "prepareBase").mockImplementation(async () => {
+  vi.spyOn(sophon, "prepareBase").mockImplementation(async (work) => {
+    const manifest = baseFile("PetitPlanet_Data/StreamingAssets/res_versions.json", [header]);
+    manifest.chunks[0]!.id = "baseManifest";
     const files = [
+      manifest,
       baseFile(sophon.configAsset, ["config"]),
-      baseFile("game.bin", ["keep", `block${build}`]),
+      baseFile("game.bin", build === 1 ? ["keep", "block1"] : ["block2", "keep", "block1", "keep"]),
+      build === 1 ? baseFile("tree", ["old"]) : baseFile("tree/new.bin", ["removed"]),
     ];
     if (build === 1) files.push(baseFile("removed.bin", ["removed"]));
     return {
       entries: new Map(files.map((file) => [file.path.toLowerCase(), file])),
-      info: { tag: "1.0", build: String(build), packs: {} },
+      info: { tag: "1.0", build: String(build), packs: { game: cachePack(work, files) } },
     };
   });
   vi.spyOn(dispatch, "discover").mockImplementation(async (asset) => {
@@ -74,11 +131,13 @@ test("同步封存首次下载，静默更新和基础构建换版只补差异�
     );
     if (channel === "base") {
       baseRequests.push(name!);
-      return new Response(name);
+      return new Response(name === "baseManifest" ? header : name);
     }
     const revision = channel === "silence_data" ? silence : 1;
     const text = `${channel}${revision}`;
-    const manifest = `FilePath,md5,FileSize\n${channel}.bin,${checksum(text)},${text.length}\n`;
+    const shared =
+      channel === "silence_data" ? "" : `SILENCE_DATA.bin,${checksum(text)},${text.length}\n`;
+    const manifest = `${header}${channel}.bin,${checksum(text)},${text.length}\n${shared}`;
     if (name === `${channel}_versions.json`) return new Response(manifest);
     if (name === "res_package_catalog.json") return new Response("{}");
     assert.equal(name, `${channel}_revision.json`);
@@ -104,9 +163,26 @@ test("同步封存首次下载，静默更新和基础构建换版只补差异�
     );
   });
   const first = await syncClient(2);
-  assert.deepEqual(baseRequests.sort(), ["block1", "config", "keep", "removed"]);
+  assert.deepEqual(baseRequests.sort(), [
+    "baseManifest",
+    "block1",
+    "config",
+    "keep",
+    "old",
+    "removed",
+  ]);
   assert.deepEqual(hotRequests.sort(), ["data", "res", "silence_data"]);
   assert.equal(fs.statSync(first.resolvePath("game.bin")).mode & 0o222, 0);
+  const gameRoot = first.resolvePath("PetitPlanet_Data");
+  const audit = await validateResourceManifests(gameRoot, "10");
+  assert.deepEqual(
+    audit.map(({ checked }) => checked),
+    [0, 1, 1, 1],
+  );
+  assert.equal(
+    manifestEntry(readManifestMaps(gameRoot, "10"), "Persistent", "SILENCE_DATA.bin")?.md5,
+    checksum("silence_data1"),
+  );
   baseRequests.length = hotRequests.length = 0;
   assert.equal((await syncClient(2)).id, first.id);
   assert.deepEqual(baseRequests, []);
@@ -138,6 +214,7 @@ test("同步封存首次下载，静默更新和基础构建换版只补差异�
   assert.deepEqual(baseRequests, ["block2"]);
   assert.deepEqual(hotRequests, []);
   assert.equal(fs.existsSync(third.resolvePath("removed.bin")), false);
-  assert.equal(fs.readFileSync(third.resolvePath("game.bin"), "utf8"), "keepblock2");
+  assert.equal(fs.readFileSync(third.resolvePath("tree/new.bin"), "utf8"), "removed");
+  assert.equal(fs.readFileSync(third.resolvePath("game.bin"), "utf8"), "block2keepblock1keep");
   await Promise.all([first.verify(), second.verify(), third.verify()]);
 });

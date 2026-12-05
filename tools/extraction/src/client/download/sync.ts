@@ -17,12 +17,29 @@ import { atomicJson } from "../../workflow/manifest.ts";
 import { installHotUpdate, prepareHotUpdate } from "./hot-update.ts";
 import { configAsset, installBase, prepareBase } from "./sophon.ts";
 import { installBaseFile } from "./sophon-transfer.ts";
+import { previousChunkReader } from "./sophon-manifest.ts";
 
-const syncState = z.object({ release: z.hash("sha256"), snapshot: z.hash("sha256") });
+const syncState = z.object({
+  release: z.hash("sha256"),
+  snapshot: z.hash("sha256"),
+  download: z
+    .object({
+      base: z.object({ packs: z.record(z.string(), z.object({ manifest_md5: z.hash("md5") })) }),
+    })
+    .optional(),
+});
 
 async function prepareRelease(work: string, last?: z.infer<typeof syncState>) {
   const base = await prepareBase(work);
   const previous = (last && findSnapshot(last.snapshot)) ?? recentClientSnapshot(base.info.tag);
+  const readPrevious =
+    previous && previous.id === last?.snapshot && last.download
+      ? previousChunkReader(
+          work,
+          Object.values(last.download.base.packs).map((pack) => pack.manifest_md5),
+          previous,
+        )
+      : undefined;
   const config = base.entries.get(configAsset.toLowerCase());
   if (!config) throw new Error(`Missing GameConfig asset: ${configAsset}`);
   const bootstrap = within(work, "bootstrap");
@@ -30,7 +47,8 @@ async function prepareRelease(work: string, last?: z.infer<typeof syncState>) {
     config,
     bootstrap,
     within(work, "config-partials"),
-    previous?.resolvePath(config.path),
+    previous?.findFile(config.path),
+    readPrevious,
   );
   const asset = within(bootstrap, config.path);
   const { version, manifestId, channels } = await discover(asset);
@@ -38,7 +56,7 @@ async function prepareRelease(work: string, last?: z.infer<typeof syncState>) {
     throw new Error("GameConfig and launcher versions differ");
   const update = await prepareHotUpdate(channels);
   const release = digest({ base: base.info, manifestId, channels: update.identity });
-  return { base, previous, asset, bootstrapBytes, manifestId, update, release };
+  return { base, previous, readPrevious, asset, bootstrapBytes, manifestId, update, release };
 }
 
 export async function syncClient(jobs: number): Promise<ClientSnapshot> {
@@ -48,7 +66,7 @@ export async function syncClient(jobs: number): Promise<ClientSnapshot> {
   return withLock(within(work, "lock"), async () => {
     const stateFile = within(work, "current.json");
     const last = fs.existsSync(stateFile) ? syncState.parse(readJson(stateFile)) : undefined;
-    const { base, previous, asset, bootstrapBytes, manifestId, update, release } =
+    const { base, previous, readPrevious, asset, bootstrapBytes, manifestId, update, release } =
       await prepareRelease(work, last);
     const run = within(work, "pending");
     const staging = within(clientsRoot(), ".sync-staging");
@@ -72,7 +90,7 @@ export async function syncClient(jobs: number): Promise<ClientSnapshot> {
     }
     if (!fs.existsSync(within(staging, "snapshot-manifest.json"))) {
       fs.mkdirSync(game, { recursive: true });
-      const baseBytes = await installBase(base, game, run, asset, jobs, previous);
+      const baseBytes = await installBase(base, game, run, asset, jobs, previous, readPrevious);
       const result = await installHotUpdate(
         within(game, profile.paths.gameRoot),
         manifestId,

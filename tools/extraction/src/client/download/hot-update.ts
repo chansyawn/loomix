@@ -5,8 +5,13 @@ import { runProcess } from "../../workflow/process.ts";
 import { digest } from "../../workflow/hashing.ts";
 import { cloneFile } from "../../workflow/copy.ts";
 import type { ClientSnapshot } from "../snapshot.ts";
-import { parseVersionManifest, type VersionEntry } from "../versions.ts";
-import { fetchBytes, platform, type Channel, type ChannelName } from "./dispatch.ts";
+import {
+  effectiveUpdateEntries,
+  parseVersionManifest,
+  type ChannelName,
+  type VersionEntry,
+} from "../versions.ts";
+import { fetchBytes, platform, type Channel } from "./dispatch.ts";
 import { checkBytes, forEachFile, matches, stageFile, validateEntry, verifyFile } from "./files.ts";
 
 const md5 = z.string().regex(/^[a-f0-9]{32}$/);
@@ -61,7 +66,7 @@ async function channelManifest(channel: Channel) {
     if (seen.has(key)) throw new Error(`Duplicate file in ${manifestFile}: ${entry.path}`);
     seen.add(key);
   }
-  return { channel, entries, metadata, checksum: revision.version_file_md5 };
+  return { name: channel.name, channel, entries, metadata, checksum: revision.version_file_md5 };
 }
 
 export async function prepareHotUpdate(channels: Channel[]) {
@@ -97,11 +102,11 @@ async function materialize(
   if (await matches(entry, target)) return { source: "persistent", file: target };
   const base = within(gameData, `StreamingAssets/${entry.path}`);
   if (!fs.existsSync(target) && (await matches(entry, base))) {
-    if (channel.name !== "data") return { source: "streaming", file: base };
+    if (channel.name === "res") return { source: "streaming", file: base };
     await stageFile(entry, target, (temp) => cloneFile(base, temp), scratch);
     return { source: "copied_from_base", file: target };
   }
-  const old = previous?.resolvePath(`PetitPlanet_Data/Persistent/${entry.path}`);
+  const old = previous?.findFile(`PetitPlanet_Data/Persistent/${entry.path}`);
   if (old && (await matches(entry, old))) {
     await stageFile(entry, target, (temp) => cloneFile(old, temp), scratch);
     return { source: "snapshot", file: target };
@@ -146,7 +151,8 @@ export async function installHotUpdate(
 ) {
   const versions = within(gameData, `Persistent/versions/${manifestId}`);
   const reports = new Map<ChannelName, Report>();
-  const effective = new Map<string, { entry: VersionEntry; channel: Channel; report: Report }>();
+  const effective = effectiveUpdateEntries(update.manifests);
+  const files: { entry: VersionEntry; channel: Channel; report: Report }[] = [];
   fs.mkdirSync(versions, { recursive: true });
   for (const { channel, entries, checksum, metadata } of update.manifests) {
     for (const [name, bytes] of metadata) fs.writeFileSync(within(versions, name), bytes);
@@ -165,14 +171,12 @@ export async function installHotUpdate(
         report.files.other_voice = (report.files.other_voice ?? 0) + 1;
         continue;
       }
-      const key = entry.path.toLowerCase();
-      const earlier = effective.get(key);
-      if (earlier) earlier.report.files.superseded = (earlier.report.files.superseded ?? 0) + 1;
-      effective.set(key, { entry, channel, report });
+      if (effective.get(entry.path.toLowerCase()) === entry) files.push({ entry, channel, report });
+      else report.files.superseded = (report.files.superseded ?? 0) + 1;
     }
   }
   const installed: { entry: VersionEntry; file: string }[] = [];
-  await forEachFile(effective.values(), jobs, async ({ entry, channel, report }) => {
+  await forEachFile(files, jobs, async ({ entry, channel, report }) => {
     const { source, file } = await materialize(gameData, channel, entry, work, previous);
     report.files[source] = (report.files[source] ?? 0) + 1;
     if (source === "downloaded")
@@ -180,5 +184,5 @@ export async function installHotUpdate(
     installed.push({ entry, file });
   });
   await forEachFile(installed, jobs, ({ entry, file }) => verifyFile(entry, file));
-  return { hot_update: Object.fromEntries(reports), effective_files: effective.size };
+  return { hot_update: Object.fromEntries(reports), effective_files: files.length };
 }

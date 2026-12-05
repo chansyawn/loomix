@@ -4,10 +4,15 @@ import { z } from "zod";
 import { within } from "../../paths.ts";
 import { clientVersionPattern } from "../versions.ts";
 import { fetchBytes } from "./dispatch.ts";
-import { forEachFile, matches, stageFile, validateEntry } from "./files.ts";
+import { forEachFile, matches, stageFile } from "./files.ts";
 import type { ClientSnapshot } from "../snapshot.ts";
-import { Message } from "./protobuf.ts";
-import { fetchPayload, installBaseFile, type BaseFile } from "./sophon-transfer.ts";
+import { readSophonManifest } from "./sophon-manifest.ts";
+import {
+  fetchPayload,
+  installBaseFile,
+  type BaseFile,
+  type ReadPreviousChunk,
+} from "./sophon-transfer.ts";
 
 const launcher =
   "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGameBranches?launcher_id=jGHBHlcOq1";
@@ -72,30 +77,6 @@ async function currentBuild() {
   return buildSchema.parse(await launcherData(url));
 }
 
-function readFileRecord(record: Message, source: BaseFile["source"]): BaseFile {
-  const file = { path: record.text(1), bytes: record.integer(4, 0), md5: record.text(5) };
-  validateEntry(file);
-  if (record.integer(3, 0) !== 0) throw new Error(`Unsupported Sophon file flags: ${file.path}`);
-  const chunks = record
-    .messages(2)
-    .map((chunk) => ({
-      id: chunk.text(1),
-      md5: md5.parse(chunk.text(2)),
-      offset: chunk.integer(3, 0),
-      compressedBytes: chunk.integer(4, 0),
-      bytes: chunk.integer(5, 0),
-      compressedMd5: md5.optional().parse(chunk.text(7, "") || undefined),
-    }))
-    .sort((left, right) => left.offset - right.offset);
-  let end = 0;
-  for (const chunk of chunks) {
-    if (chunk.offset !== end) throw new Error(`Invalid Sophon chunk offset: ${file.path}`);
-    end += chunk.bytes;
-  }
-  if (end !== file.bytes) throw new Error(`Invalid Sophon file size: ${file.path}`);
-  return { ...file, chunks, source };
-}
-
 async function readPack(pack: z.infer<typeof packSchema>, work: string): Promise<BaseFile[]> {
   const { manifest, stats, chunk_download, manifest_download } = pack;
   if ([chunk_download, manifest_download].some((info) => info.encryption || info.password))
@@ -110,8 +91,10 @@ async function readPack(pack: z.infer<typeof packSchema>, work: string): Promise
     });
     await stageFile(entry, cached, (temporary) => fs.promises.writeFile(temporary, raw));
   }
-  const records = new Message(fs.readFileSync(cached)).messages(1);
-  const files = records.map((record) => readFileRecord(record, chunk_download));
+  const files = readSophonManifest(fs.readFileSync(cached)).map((file) => ({
+    ...file,
+    source: chunk_download,
+  }));
   if (
     !files.length ||
     files.length !== stats.file_count ||
@@ -158,6 +141,7 @@ export async function installBase(
   bootstrap: string,
   jobs: number,
   previous?: ClientSnapshot,
+  readPrevious?: ReadPreviousChunk,
 ) {
   const { entries, info } = base;
   const partials = within(work, "base-partials");
@@ -166,8 +150,8 @@ export async function installBase(
   let lastProgress = Date.now();
   console.log(`正在同步基础包 ${info.tag}，共 ${entries.size} 个文件`);
   await forEachFile(entries.values(), jobs, async (entry) => {
-    const source = entry.path === configAsset ? bootstrap : previous?.resolvePath(entry.path);
-    const bytes = await installBaseFile(entry, game, partials, source);
+    const source = entry.path === configAsset ? bootstrap : previous?.findFile(entry.path);
+    const bytes = await installBaseFile(entry, game, partials, source, readPrevious);
     downloadedBytes += bytes;
     completed++;
     if (Date.now() - lastProgress >= 15_000) {

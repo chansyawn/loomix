@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import path from "node:path";
 import { z } from "zod";
 import { within } from "../paths.ts";
 import { errorCode } from "../workflow/errors.ts";
@@ -36,9 +35,11 @@ const dataRevisionSchema = revisionSchema.extend({ branch: z.string().trim().min
 
 export interface ManifestMaps {
   base: Map<string, VersionEntry>;
-  patch: Map<string, VersionEntry>;
-  data: Map<string, VersionEntry>;
+  persistent: Map<string, VersionEntry>;
 }
+
+const channels = ["res", "data", "silence_data"] as const;
+export type ChannelName = (typeof channels)[number];
 
 export function parseVersionManifest(text: string): VersionEntry[] {
   const lines = text.trim().split(/\r?\n/);
@@ -141,26 +142,40 @@ export function clientVersionLabel(root: string, layout: ClientLayout): string {
   return labels.length === 1 ? labels[0] : version;
 }
 
+export function readUpdateManifests(
+  gameRoot: string,
+  manifestId: string,
+  names: readonly ChannelName[] = channels,
+) {
+  return names.flatMap((name) => {
+    const manifest = `Persistent/versions/${manifestId}/${name}_versions.json`;
+    const file = within(gameRoot, manifest);
+    const text =
+      name === "silence_data" ? readOptionalMetadata(file) : fs.readFileSync(file, "utf8");
+    return text === undefined ? [] : [{ name, manifest, entries: parseVersionManifest(text) }];
+  });
+}
+
+export function effectiveUpdateEntries(
+  manifests: readonly { name: ChannelName; entries: readonly VersionEntry[] }[],
+): Map<string, VersionEntry> {
+  const effective = new Map<string, VersionEntry>();
+  for (const name of channels) {
+    const manifest = manifests.find((item) => item.name === name);
+    for (const entry of manifest?.entries ?? []) effective.set(entry.path.toLowerCase(), entry);
+  }
+  return effective;
+}
+
 export function readManifestMaps(gameRoot: string, manifestId: string): ManifestMaps {
-  const versions = path.join(gameRoot, "Persistent/versions", manifestId);
   return {
     base: new Map(
       readVersionManifest(within(gameRoot, "StreamingAssets/res_versions.json")).map((entry) => [
-        entry.path,
+        entry.path.toLowerCase(),
         entry,
       ]),
     ),
-    patch: new Map(
-      readVersionManifest(
-        within(gameRoot, `Persistent/versions/${manifestId}/res_versions.json`),
-      ).map((entry) => [entry.path, entry]),
-    ),
-    data: new Map(
-      readVersionManifest(path.join(versions, "data_versions.json")).map((entry) => [
-        entry.path,
-        entry,
-      ]),
-    ),
+    persistent: effectiveUpdateEntries(readUpdateManifests(gameRoot, manifestId)),
   };
 }
 
@@ -169,6 +184,5 @@ export function manifestEntry(
   scope: "StreamingAssets" | "Persistent",
   file: string,
 ): VersionEntry | undefined {
-  if (scope === "Persistent") return maps.data.get(file) ?? maps.patch.get(file);
-  return maps.base.get(file);
+  return (scope === "Persistent" ? maps.persistent : maps.base).get(file.toLowerCase());
 }

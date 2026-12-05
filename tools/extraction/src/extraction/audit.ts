@@ -38,7 +38,11 @@ export async function audit(
   for (const selected of configuration.files) {
     const original = path.join(root, configuration.relativeDirectory, path.basename(selected.file));
     const bytes = fs.readFileSync(original);
-    const expected = manifests.data.get(`GenerateAssets/${path.basename(selected.file)}`);
+    const expected = manifestEntry(
+      manifests,
+      "Persistent",
+      `GenerateAssets/${path.basename(selected.file)}`,
+    );
     const md5 = crypto.createHash("md5").update(bytes).digest("hex");
     configChecks.push({
       file: selected.file,

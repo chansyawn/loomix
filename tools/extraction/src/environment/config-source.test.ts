@@ -58,6 +58,17 @@ test("config source selects the newest complete pair and verifies the data bundl
     source.dataBundles.map((bundle) => bundle.path),
     bundles.map((name) => `Persistent/${name}`),
   );
+  const updated = Buffer.from("silent update");
+  const updatedMd5 = crypto.createHash("md5").update(updated).digest("hex");
+  fs.writeFileSync(
+    path.join(versions, "silence_data_versions.json"),
+    `FilePath,md5,FileSize\nGenerateAssets/cs.obb,${updatedMd5},${updated.length}\n${bundles[0]},${updatedMd5},${updated.length}\n`,
+  );
+  fs.writeFileSync(path.join(config, "cs.obb"), updated);
+  fs.writeFileSync(path.join(root, "Persistent", bundles[0]!), updated);
+  const silent = selectConfigSource(root, path.join(root, "config.ini"));
+  assert.equal(silent.files.find((file) => file.path.endsWith("cs.obb"))?.md5, updatedMd5);
+  assert.equal(silent.dataBundles[0]?.md5, updatedMd5);
   fs.unlinkSync(path.join(root, "Persistent", bundles[1]));
   assert.throws(() => selectConfigSource(root, path.join(root, "config.ini")), /00000051\.blk/);
 });

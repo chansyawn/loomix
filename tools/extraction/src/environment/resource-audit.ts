@@ -2,10 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { within } from "../paths.ts";
-import { parseVersionManifest } from "../client/versions.ts";
-import type { VersionEntry } from "../client/versions.ts";
+import {
+  effectiveUpdateEntries,
+  readUpdateManifests,
+  readVersionManifest,
+} from "../client/versions.ts";
 
-export { parseVersionManifest as parseResourceManifest };
+export { parseVersionManifest as parseResourceManifest } from "../client/versions.ts";
 
 interface ManifestReport {
   manifest: string;
@@ -18,32 +21,23 @@ export async function validateResourceManifests(
   gameRoot: string,
   manifestId: string,
 ): Promise<ManifestReport[]> {
-  const dataManifest = `Persistent/versions/${manifestId}/data_versions.json`;
-  const dataPaths = new Set(
-    parseVersionManifest(fs.readFileSync(within(gameRoot, dataManifest), "utf8")).map(
-      (entry) => entry.path,
-    ),
-  );
+  const updates = readUpdateManifests(gameRoot, manifestId);
+  const effective = effectiveUpdateEntries(updates);
+  const baseManifest = "StreamingAssets/res_versions.json";
   const reports: ManifestReport[] = [];
-  for (const [scope, manifest] of [
-    ["StreamingAssets", "StreamingAssets/res_versions.json"],
-    ["Persistent", `Persistent/versions/${manifestId}/res_versions.json`],
-    ["Persistent", `Persistent/versions/${manifestId}/data_versions.json`],
-  ] as const) {
-    const entries: VersionEntry[] = parseVersionManifest(
-      fs.readFileSync(within(gameRoot, manifest), "utf8"),
-    );
+  for (const { scope, manifest, entries } of [
+    {
+      scope: "StreamingAssets",
+      manifest: baseManifest,
+      entries: readVersionManifest(within(gameRoot, baseManifest)),
+    },
+    ...updates.map((update) => ({ ...update, scope: "Persistent" })),
+  ]) {
     let checked = 0;
     const uninstalled: string[] = [];
     const withoutChecksum: string[] = [];
     for (const entry of entries) {
-      // 与来源审计逻辑一致，数据更新会覆盖资源更新中的同路径条目。
-      if (
-        scope === "Persistent" &&
-        manifest.endsWith("/res_versions.json") &&
-        dataPaths.has(entry.path)
-      )
-        continue;
+      if (scope === "Persistent" && effective.get(entry.path.toLowerCase()) !== entry) continue;
       const file = within(path.join(gameRoot, scope), entry.path);
       // 更新清单包含未变更的基础包和可选下载项。
       // 缺少覆盖文件不代表资源不存在；实际选用的来源会在提取阶段接受审计。

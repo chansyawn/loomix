@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
+import type { ChannelName } from "../versions.ts";
 import { Message } from "./protobuf.ts";
 
 export const platform = "StandaloneWindows64";
-export type ChannelName = "res" | "data" | "silence_data";
 export interface Channel {
   name: ChannelName;
   revision: number;
