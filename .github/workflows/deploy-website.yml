@@ -27,11 +27,7 @@ jobs:
       - name: Verify website for deployment
         run: vp run --no-cache website#verify
         env:
-          SENTRY_ENABLED: ${{ vars.SENTRY_ENABLED }}
           SENTRY_DSN: ${{ vars.SENTRY_DSN }}
-          SENTRY_ORG: chansyawn
-          SENTRY_PROJECT: loomix-website
-          SENTRY_RELEASE: ${{ github.sha }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
       - name: Deploy website
         run: vp run --no-cache website#deploy

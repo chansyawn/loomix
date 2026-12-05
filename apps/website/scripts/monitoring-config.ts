@@ -1,14 +1,18 @@
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { loadEnv } from "vite-plus";
 import { repoRoot, websiteRoot } from "./resource-config.ts";
 
 export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
-  const env = loadEnv(mode, repoRoot, "SENTRY_");
-  if (env.SENTRY_ENABLED !== "true" || mode !== "production") return null;
-  const { SENTRY_DSN: dsn, SENTRY_RELEASE: release, SENTRY_AUTH_TOKEN: authToken } = env;
-  if (!dsn || !release || !authToken || !env.SENTRY_ORG || !env.SENTRY_PROJECT)
-    throw new Error("Missing Sentry DSN, release, organization, project or upload token");
+  if (mode !== "production") return null;
+  const {
+    SENTRY_DSN: dsn,
+    SENTRY_AUTH_TOKEN: authToken,
+    SENTRY_SITE_ORIGIN: origin = "https://loomix.fun",
+  } = loadEnv(mode, repoRoot, "SENTRY_");
+  if (!dsn) return null;
+  if (!authToken) throw new Error("SENTRY_AUTH_TOKEN is required when SENTRY_DSN is set");
   const key = new URL(dsn);
   if (
     key.protocol !== "https:" ||
@@ -19,19 +23,23 @@ export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
     key.search
   )
     throw new Error("Expected a public Sentry project DSN");
-  const origin = env.SENTRY_SITE_ORIGIN || "https://loomix.fun";
   if (new URL(origin).origin !== origin) throw new Error("Expected an exact website origin");
+  const production = origin === "https://loomix.fun";
+  const release = execFileSync("git", ["rev-parse", "HEAD"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  }).trim();
   const config = {
     origin,
     dsn,
-    environment: origin === "https://loomix.fun" ? "production" : "validation",
+    environment: production ? "production" : "validation",
     resourceRelease: new URL(resourceBaseUrl).pathname.split("/").at(-2),
     release,
   };
   const assets = path.join(websiteRoot, "dist/client");
   const plugins = sentryVitePlugin({
-    org: env.SENTRY_ORG,
-    project: env.SENTRY_PROJECT,
+    org: "chansyawn",
+    project: production ? "loomix-website" : "loomix-website-validation",
     authToken,
     telemetry: false,
     errorHandler(error) {

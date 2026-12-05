@@ -25,9 +25,9 @@ vp run website#release
 
 正式站浏览器将异常发往同源 `POST /monitoring`，Worker 转发至 Sentry 的 `chansyawn/loomix-website`。在 Issues 中用 `release` 核对网站提交，用 `resource_release` 核对游戏资源版本。Worker 自身的异常仍在 Cloudflare Observability 查看。
 
-在 GitHub Actions 仓库变量中设置正式项目的公开 `SENTRY_DSN`、`SENTRY_ENABLED=true`，在同名仓库的 Secrets 中设置 `SENTRY_AUTH_TOKEN`（Sentry 组织 `org:ci` 权限）。正式工作流为构建提供组织、项目和提交 SHA，上传客户端源码映射后部署同一份产物。上传失败时检查凭证后重跑工作流。应急停用时将 `SENTRY_ENABLED` 设为 `false`，重新构建并部署；已打开的旧页面在刷新前仍可能请求该路径。
+在 GitHub Actions 仓库变量中设置正式项目的公开 `SENTRY_DSN`，在仓库 Secrets 中设置用于上传源码映射的 `SENTRY_AUTH_TOKEN`（组织 `org:ci` 权限）。正式构建检测到 DSN 后启用监控，使用当前检出的 Git 提交 SHA 作为 release。凭证缺失或上传失败会中止发布。要停用监控，移除 DSN 并重新构建部署；恢复 DSN 后再次发布即可启用。
 
-普通 PR 预览关闭监控。需要端到端验收时，在受信环境为已审查的提交运行 `vp run --no-cache website#verify`。设置 `SENTRY_ENABLED=true`、`SENTRY_SITE_ORIGIN` 为具体预览源站、`SENTRY_PROJECT=loomix-website-validation`、对应验收 DSN、`SENTRY_ORG=chansyawn`、`SENTRY_RELEASE` 和上传 token，再将该产物部署到同一预览源站。图鉴加载失败时应出现一个含原始源码行号的事件，解除阻断后可重试。上线后分别从大陆移动数据和家庭宽带触发带独立标记的受控异常，以 Sentry Issues 实际收到事件为准。
+日常开发和普通 PR 预览无需配置 Sentry。手工验收时，在受信环境将 `SENTRY_DSN` 设为 `loomix-website-validation` 的 DSN，提供上传 token，并将 `SENTRY_SITE_ORIGIN` 设为具体验收源站（如 `https://pr-123.preview.loomix.fun`）。构建会为该源站选择验收项目。在已审查的提交上运行 `vp run --no-cache website#verify`，将产物部署到同一源站。图鉴加载失败时应出现一个含原始源码行号的事件，解除阻断后可重试。上线后分别从大陆移动数据和家庭宽带触发带独立标记的受控异常，以 Sentry Issues 实际收到事件为准。
 
 ## 资源更新流程
 
