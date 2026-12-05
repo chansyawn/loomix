@@ -13,7 +13,7 @@ import { profile } from "./profile.ts";
 import { resolveStage, type StageLocation } from "./workflow/manifest.ts";
 
 const usage = `客户端提取
-  client download --directory PATH --sophon PATH [--jobs 1-32]
+  client download --directory PATH [--jobs 1-32]
   client import --source PATH
   init [--snapshot ID]
   extract --environment ID|NAME
@@ -54,10 +54,7 @@ async function main(): Promise<void> {
     help: { type: "boolean", short: "h" },
   };
   if (option) options[option] = { type: "string" };
-  if (command === "client download") {
-    options.sophon = { type: "string" };
-    options.jobs = { type: "string" };
-  }
+  if (command === "client download") options.jobs = { type: "string" };
   const { values, tokens } = parseArgs({
     args,
     tokens: true,
@@ -77,16 +74,9 @@ async function main(): Promise<void> {
     return;
   }
   if (command === "client download") {
-    if (!argument || typeof values.sophon !== "string" || !values.sophon)
-      throw new Error("Missing --directory or --sophon path; use --help");
+    if (!argument) throw new Error("Missing --directory path; use --help");
     const jobs = values.jobs === undefined ? 6 : Number(values.jobs);
-    console.log(
-      await downloadClient(
-        path.resolve(repoRoot, argument),
-        path.resolve(repoRoot, values.sophon),
-        jobs,
-      ),
-    );
+    console.log(await downloadClient(path.resolve(repoRoot, argument), jobs));
     return;
   }
   if (option === "source" && argument === undefined)

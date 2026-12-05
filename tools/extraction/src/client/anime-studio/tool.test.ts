@@ -248,10 +248,7 @@ test("an interrupted process does not leave an unrecoverable initialization lock
     path.join(directory, "owner.json"),
     JSON.stringify({ pid: Number(child.stdout.trim()) }),
   );
-  assert.equal(
-    await withLock(directory, () => "recovered", { interval: 5, timeout: 1000 }),
-    "recovered",
-  );
+  assert.equal(await withLock(directory, () => "recovered", { timeout: 0 }), "recovered");
   assert.ok(!fs.existsSync(directory));
 });
 

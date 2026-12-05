@@ -1,0 +1,93 @@
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { setTimeout } from "node:timers/promises";
+import { promisify } from "node:util";
+import { zstdDecompress } from "node:zlib";
+import { within } from "../../paths.ts";
+import type { VersionEntry } from "../versions.ts";
+import { fetchBytes } from "./dispatch.ts";
+import { checkBytes, matches, verifyFile } from "./files.ts";
+
+const decompress = promisify(zstdDecompress);
+
+export interface DownloadSource {
+  url_prefix: string;
+  url_suffix: string;
+  compression: boolean;
+}
+
+export interface Payload {
+  id: string;
+  bytes: number;
+  md5: string;
+  compressedBytes: number;
+  compressedMd5?: string;
+}
+
+export interface BaseFile extends VersionEntry {
+  chunks: (Payload & { offset: number })[];
+  source: DownloadSource;
+}
+
+export async function fetchPayload(source: DownloadSource, payload: Payload): Promise<Buffer> {
+  if (!/^[\w-]+$/.test(payload.id)) throw new Error(`Invalid Sophon payload ID: ${payload.id}`);
+  const url = new URL(source.url_prefix);
+  url.pathname = `${url.pathname.replace(/\/$/, "")}/${encodeURIComponent(payload.id + source.url_suffix)}`;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const raw = await fetchBytes(url);
+      const expected = source.compression ? payload.compressedBytes : payload.bytes;
+      if (raw.length !== expected) throw new Error(`Download size mismatch: ${payload.id}`);
+      if (payload.compressedMd5 && source.compression)
+        checkBytes(raw, { bytes: expected, md5: payload.compressedMd5 }, payload.id);
+      const data = source.compression
+        ? await decompress(raw, { maxOutputLength: Math.max(1, payload.bytes) })
+        : raw;
+      checkBytes(data, payload, payload.id);
+      return data;
+    } catch (error) {
+      if (attempt === 3) throw error;
+      await setTimeout(250 * 2 ** attempt);
+    }
+  }
+}
+
+export async function installBaseFile(entry: BaseFile, game: string, partials: string) {
+  const target = within(game, entry.path);
+  if (await matches(entry, target)) return;
+  const partial = within(partials, entry.path);
+  fs.mkdirSync(path.dirname(partial), { recursive: true });
+  if (!fs.existsSync(partial) && fs.existsSync(target)) fs.renameSync(target, partial);
+  const existingSize = fs.statSync(partial, { throwIfNoEntry: false })?.size;
+  const handle = fs.openSync(partial, existingSize === undefined ? "wx+" : "r+");
+  try {
+    for (const chunk of entry.chunks) {
+      if (existingSize !== undefined && chunk.offset + chunk.bytes <= existingSize) {
+        const saved = Buffer.allocUnsafe(chunk.bytes);
+        const count = fs.readSync(handle, saved, 0, saved.length, chunk.offset);
+        if (count === chunk.bytes && createHash("md5").update(saved).digest("hex") === chunk.md5)
+          continue;
+      }
+      const data = await fetchPayload(entry.source, chunk);
+      let written = 0;
+      while (written < data.length) {
+        const count = fs.writeSync(
+          handle,
+          data,
+          written,
+          data.length - written,
+          chunk.offset + written,
+        );
+        if (!count) throw new Error(`Could not write chunk: ${entry.path}`);
+        written += count;
+      }
+    }
+    fs.ftruncateSync(handle, entry.bytes);
+  } finally {
+    fs.closeSync(handle);
+  }
+  await verifyFile(entry, partial);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.renameSync(partial, target);
+}

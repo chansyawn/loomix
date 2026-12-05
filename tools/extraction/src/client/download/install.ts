@@ -7,7 +7,7 @@ import { atomicJson, pin } from "./files.ts";
 import { installHotUpdate } from "./hot-update.ts";
 import { installBase } from "./sophon.ts";
 
-export async function downloadClient(run: string, sophon: string, jobs: number): Promise<string> {
+export async function downloadClient(run: string, jobs: number): Promise<string> {
   if (!Number.isSafeInteger(jobs) || jobs < 1 || jobs > 32)
     throw new Error("--jobs must be an integer from 1 to 32");
   fs.mkdirSync(run, { recursive: true });
@@ -30,7 +30,7 @@ export async function downloadClient(run: string, sophon: string, jobs: number):
           fs.rmSync(staging, { recursive: true, force: true });
         }
       }
-      const base = await installBase(run, sophon, jobs);
+      const base = await installBase(run, jobs);
       const game = within(run, "game");
       const gameData = within(game, "PetitPlanet_Data");
       const { version, manifestId, channels } = await discover(

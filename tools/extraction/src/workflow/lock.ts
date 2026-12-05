@@ -29,6 +29,7 @@ async function removeAbandonedLock(directory: string) {
     await fs.rename(owner, abandoned);
     try {
       await fs.rmdir(directory);
+      return true;
     } finally {
       await fs.rm(abandoned, { force: true });
     }
@@ -37,7 +38,10 @@ async function removeAbandonedLock(directory: string) {
     if (errorCode(error) === "ENOENT") {
       try {
         const stat = await fs.stat(directory);
-        if (Date.now() - stat.mtimeMs > 30_000) await fs.rmdir(directory);
+        if (Date.now() - stat.mtimeMs > 30_000) {
+          await fs.rmdir(directory);
+          return true;
+        }
       } catch (missing) {
         if (!["ENOENT", "ENOTEMPTY"].includes(errorCode(missing) ?? "")) throw missing;
       }
@@ -58,7 +62,7 @@ export async function withLock<T>(
       break;
     } catch (error) {
       if (errorCode(error) !== "EEXIST") throw error;
-      await removeAbandonedLock(directory);
+      if (await removeAbandonedLock(directory)) continue;
       if (Date.now() - started >= timeout)
         throw new Error(`Timed out waiting for lock; check ${directory}`);
       await setTimeout(interval);

@@ -6,10 +6,10 @@
 
 按[根 README](../../README.md#本地开发)安装依赖，在根目录 `.env` 中将 `LOOMIX_DATA_ROOT` 设为共享数据目录的绝对路径。首次准备工具需要网络、Git 和归档解压工具，支持平台见 [AnimeStudio 配置](src/client/anime-studio/config.ts)。
 
-在 Mac 上获取国服 PC 客户端时，准备 SophonCLI（实测 v0.2.0）。将 `--sophon` 指向其可执行文件，将 `--directory` 指向新的本地下载目录。
+在 Mac 上获取国服 PC 客户端时，将 `--directory` 指向新的本地下载目录。
 
 ```sh
-vp run @loomix/extraction#client -- download --sophon /path/to/SophonCLI --directory /path/to/new-download
+vp run @loomix/extraction#client -- download --directory /path/to/new-download
 ```
 
 脚本下载游戏和中文语音，逐文件校验基础包，再从该包查询资源、普通设计数据和静默更新。结果位于下载目录的 `game/`，成功后生成 `download.json`，其中记录实际修订号、后缀和校验统计。下载中断时可以对原下载目录重跑。要获取新的修订，请使用新的空目录。
