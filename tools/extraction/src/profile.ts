@@ -2,7 +2,7 @@
 export const profile = {
   gameVersion: "1.0.0",
   branch: "live_1.0",
-  dataRevision: 1729823,
+  dataRevision: 1772055,
   resourceRevision: 1698995,
   manifestId: "6985709",
   animeGame: "HYG_CB1",
