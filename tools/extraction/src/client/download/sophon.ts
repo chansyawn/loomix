@@ -4,7 +4,8 @@ import { z } from "zod";
 import { within } from "../../paths.ts";
 import { clientVersionPattern } from "../versions.ts";
 import { fetchBytes } from "./dispatch.ts";
-import { forEachFile, matches, pin, stageFile, validateEntry } from "./files.ts";
+import { forEachFile, matches, stageFile, validateEntry } from "./files.ts";
+import type { ClientSnapshot } from "../snapshot.ts";
 import { Message } from "./protobuf.ts";
 import { fetchPayload, installBaseFile, type BaseFile } from "./sophon-transfer.ts";
 
@@ -121,10 +122,8 @@ async function readPack(pack: z.infer<typeof packSchema>, work: string): Promise
   return files;
 }
 
-export async function installBase(run: string, jobs: number) {
+export async function prepareBase(work: string) {
   const build = await currentBuild();
-  const work = within(run, "work");
-  pin(within(work, "base-build.json"), build.build_id);
   const entries = new Map<string, BaseFile>();
   const packs: Record<string, { files: number; bytes: number; manifest_md5: string }> = {};
   for (const category of ["game", "zh-cn"]) {
@@ -149,13 +148,27 @@ export async function installBase(run: string, jobs: number) {
       manifest_md5: pack.manifest.checksum,
     };
   }
-  const game = within(run, "game");
+  return { entries, info: { tag: build.tag, build: build.build_id, packs } };
+}
+
+export async function installBase(
+  base: Awaited<ReturnType<typeof prepareBase>>,
+  game: string,
+  work: string,
+  bootstrap: string,
+  jobs: number,
+  previous?: ClientSnapshot,
+) {
+  const { entries, info } = base;
   const partials = within(work, "base-partials");
+  let downloadedBytes = 0;
   let completed = 0;
   let lastProgress = Date.now();
-  console.log(`正在下载并校验基础包 ${build.tag}，共 ${entries.size} 个文件`);
+  console.log(`正在同步基础包 ${info.tag}，共 ${entries.size} 个文件`);
   await forEachFile(entries.values(), jobs, async (entry) => {
-    await installBaseFile(entry, game, partials);
+    const source = entry.path === configAsset ? bootstrap : previous?.resolvePath(entry.path);
+    const bytes = await installBaseFile(entry, game, partials, source);
+    downloadedBytes += bytes;
     completed++;
     if (Date.now() - lastProgress >= 15_000) {
       console.log(`基础包已校验 ${completed}/${entries.size} 个文件`);
@@ -163,7 +176,7 @@ export async function installBase(run: string, jobs: number) {
     }
   });
   const launcherFiles = {
-    "config.ini": `[General]\ngame_version=${build.tag}\nsophon_install_mode=CATEGORY_SCENARIO_FULL\n`,
+    "config.ini": `[General]\ngame_version=${info.tag}\nsophon_install_mode=CATEGORY_SCENARIO_FULL\n`,
     "PetitPlanet_Data/Persistent/audio_lang": "Chinese\n",
   };
   const temporary = within(work, "launcher-metadata.tmp");
@@ -175,5 +188,7 @@ export async function installBase(run: string, jobs: number) {
     fs.renameSync(temporary, target);
   }
   console.log(`基础包校验通过，共 ${entries.size} 个文件`);
-  return { tag: build.tag, build: build.build_id, packs };
+  return downloadedBytes;
 }
+
+export const configAsset = "PetitPlanet_Data/sharedassets0.assets";

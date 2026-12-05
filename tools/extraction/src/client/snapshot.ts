@@ -93,7 +93,7 @@ function makeSnapshotReadOnly(root: string): void {
   fs.chmodSync(root, 0o555);
 }
 
-function removeSnapshot(root: string): void {
+export function removeSnapshot(root: string): void {
   if (!fs.existsSync(root)) return;
   const makeWritable = (directory: string) => {
     fs.chmodSync(directory, 0o755);
@@ -110,7 +110,7 @@ function describe(snapshots: readonly ClientSnapshot[]): string {
   return snapshots.map(({ id, directory }) => `${id} ${directory}`).join("\n");
 }
 
-function findSnapshot(id: string): ClientSnapshot | undefined {
+export function findSnapshot(id: string): ClientSnapshot | undefined {
   const matches: ClientSnapshot[] = [];
   const diagnostics: string[] = [];
   const suffix = `--${id.slice(0, prefixLength)}`;
@@ -134,6 +134,19 @@ export function openClientSnapshot(id: string): ClientSnapshot {
   const snapshot = findSnapshot(id);
   if (!snapshot) throw new Error(`Missing client snapshot: ${id}`);
   return snapshot;
+}
+
+export function recentClientSnapshot(version: string): ClientSnapshot | undefined {
+  const candidates = snapshotNames().map((name) => ({
+    name,
+    sameVersion: name.startsWith(`${version}-`),
+    modified: fs.statSync(within(clientsRoot(), name)).mtimeMs,
+  }));
+  candidates.sort(
+    (left, right) =>
+      Number(right.sameVersion) - Number(left.sameVersion) || right.modified - left.modified,
+  );
+  return candidates[0] && readSnapshot(candidates[0].name);
 }
 
 export function resolveClientSnapshot(
@@ -192,7 +205,31 @@ export async function importClient(source: string, layout: ClientLayout): Promis
   )
     throw new Error(`Client source contains the snapshot store: ${input}`);
   fs.mkdirSync(store, { recursive: true });
-  const id = digest(await inventory(input));
+  const expected = digest(await inventory(input));
+  const existing = findSnapshot(expected);
+  if (existing) {
+    await existing.verify();
+    return existing;
+  }
+  const staging = fs.mkdtempSync(within(store, ".import-"));
+  try {
+    copyTree(input, path.join(staging, "game-client"));
+    return await sealClientSnapshot(staging, layout, expected);
+  } finally {
+    removeSnapshot(staging);
+  }
+}
+
+export async function sealClientSnapshot(
+  staging: string,
+  layout: ClientLayout,
+  expected?: string,
+): Promise<ClientSnapshot> {
+  const root = contentRoot(staging);
+  const files = await inventory(root);
+  const id = digest(files);
+  if (expected !== undefined && id !== expected)
+    throw new Error("Client bytes changed while importing");
   const prefix = id.slice(0, prefixLength);
   return withLock(within(clientsRoot(), `${prefix}.lock`), async () => {
     const existing = findSnapshot(id);
@@ -201,29 +238,26 @@ export async function importClient(source: string, layout: ClientLayout): Promis
       return existing;
     }
 
-    const staging = fs.mkdtempSync(within(clientsRoot(), ".import-"));
-    try {
-      const root = path.join(staging, "game-client");
-      copyTree(input, root);
-      const files = await inventory(root);
-      if (digest(files) !== id) throw new Error("Client bytes changed while importing");
-      const name = `${clientVersionLabel(root, layout)}--${prefix}`;
-      const destination = within(clientsRoot(), name);
-      if (fs.existsSync(destination))
-        throw new Error(
-          `Client snapshot directory collision: ${destination} (${readSnapshot(name).id}, ${id})`,
-        );
-      atomicJson(path.join(staging, "snapshot-manifest.json"), {
+    const name = `${clientVersionLabel(root, layout)}--${prefix}`;
+    const destination = within(clientsRoot(), name);
+    if (fs.existsSync(destination))
+      throw new Error(
+        `Client snapshot directory collision: ${destination} (${readSnapshot(name).id}, ${id})`,
+      );
+    const manifest = path.join(staging, "snapshot-manifest.json");
+    if (!fs.existsSync(manifest))
+      atomicJson(manifest, {
         schemaVersion: 1,
         id,
         files,
       });
-      makeSnapshotReadOnly(staging);
-      fs.renameSync(staging, destination);
-      return readSnapshot(name);
-    } catch (error) {
-      removeSnapshot(staging);
-      throw error;
+    else {
+      const saved = snapshotManifestSchema.parse(JSON.parse(fs.readFileSync(manifest, "utf8")));
+      if (saved.id !== id || digest(saved.files) !== id)
+        throw new Error(`Interrupted snapshot changed: ${staging}`);
     }
+    makeSnapshotReadOnly(staging);
+    fs.renameSync(staging, destination);
+    return readSnapshot(name);
   });
 }

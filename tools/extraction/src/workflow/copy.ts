@@ -1,5 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import { runProcess } from "./process.ts";
+
+export async function cloneFile(source: string, target: string): Promise<void> {
+  if (process.platform === "darwin") await runProcess("/bin/cp", ["-c", source, target]);
+  else await fs.promises.copyFile(source, target, fs.constants.COPYFILE_FICLONE);
+}
 
 export function copyTree(source: string, destination: string): void {
   const info = fs.lstatSync(source);

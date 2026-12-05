@@ -1,8 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { isDeepStrictEqual } from "node:util";
-import { readJson, writeJson } from "../../workflow/json.ts";
 import type { VersionEntry } from "../versions.ts";
 
 export function validateEntry(entry: VersionEntry): void {
@@ -37,22 +35,6 @@ export function checkBytes(
     throw new Error(`Manifest size or MD5 mismatch: ${name}`);
 }
 
-export function atomicJson(file: string, value: unknown): void {
-  const temp = `${file}.${randomUUID()}.tmp`;
-  try {
-    writeJson(temp, value);
-    fs.renameSync(temp, file);
-  } finally {
-    fs.rmSync(temp, { force: true });
-  }
-}
-
-export function pin(file: string, value: unknown): void {
-  if (!fs.existsSync(file)) atomicJson(file, value);
-  else if (!isDeepStrictEqual(readJson(file), value))
-    throw new Error("Download version changed; start in a new directory");
-}
-
 export async function forEachFile<T>(
   items: Iterable<T>,
   jobs: number,
@@ -80,9 +62,10 @@ export async function stageFile(
   entry: VersionEntry,
   target: string,
   write: (temporary: string) => Promise<void>,
+  scratch = path.dirname(target),
 ): Promise<void> {
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  const temp = `${target}.${randomUUID()}.tmp`;
+  const temp = path.join(scratch, `${randomUUID()}.tmp`);
   try {
     await write(temp);
     await verifyFile(entry, temp);

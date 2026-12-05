@@ -5,6 +5,7 @@ import { setTimeout } from "node:timers/promises";
 import { promisify } from "node:util";
 import { zstdDecompress } from "node:zlib";
 import { within } from "../../paths.ts";
+import { cloneFile } from "../../workflow/copy.ts";
 import type { VersionEntry } from "../versions.ts";
 import { fetchBytes } from "./dispatch.ts";
 import { checkBytes, matches, verifyFile } from "./files.ts";
@@ -53,14 +54,28 @@ export async function fetchPayload(source: DownloadSource, payload: Payload): Pr
   }
 }
 
-export async function installBaseFile(entry: BaseFile, game: string, partials: string) {
+export async function installBaseFile(
+  entry: BaseFile,
+  game: string,
+  partials: string,
+  previous?: string,
+) {
   const target = within(game, entry.path);
-  if (await matches(entry, target)) return;
+  if (await matches(entry, target)) return 0;
   const partial = within(partials, entry.path);
   fs.mkdirSync(path.dirname(partial), { recursive: true });
   if (!fs.existsSync(partial) && fs.existsSync(target)) fs.renameSync(target, partial);
+  if (
+    !fs.existsSync(partial) &&
+    previous &&
+    fs.lstatSync(previous, { throwIfNoEntry: false })?.isFile()
+  ) {
+    await cloneFile(previous, partial);
+  }
   const existingSize = fs.statSync(partial, { throwIfNoEntry: false })?.size;
+  if (existingSize !== undefined) fs.chmodSync(partial, 0o600);
   const handle = fs.openSync(partial, existingSize === undefined ? "wx+" : "r+");
+  let downloaded = 0;
   try {
     for (const chunk of entry.chunks) {
       if (existingSize !== undefined && chunk.offset + chunk.bytes <= existingSize) {
@@ -70,6 +85,7 @@ export async function installBaseFile(entry: BaseFile, game: string, partials: s
           continue;
       }
       const data = await fetchPayload(entry.source, chunk);
+      downloaded += entry.source.compression ? chunk.compressedBytes : chunk.bytes;
       let written = 0;
       while (written < data.length) {
         const count = fs.writeSync(
@@ -90,4 +106,5 @@ export async function installBaseFile(entry: BaseFile, game: string, partials: s
   await verifyFile(entry, partial);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.renameSync(partial, target);
+  return downloaded;
 }
