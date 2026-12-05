@@ -14,6 +14,8 @@ catalog:
   wrangler: ^4.164.0
   "@base-ui/react": ^1.8.0
   "@fontsource-variable/inter": ^5.3.0
+  "@sentry/tanstackstart-react": ^11.23.0
+  "@sentry/vite-plugin": ^11.23.0
   "@tailwindcss/vite": ^4.3.5
   "@tanstack/react-router": ^1.170.46
   "@tanstack/react-start": ^1.169.7

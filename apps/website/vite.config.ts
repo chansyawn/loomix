@@ -9,11 +9,15 @@ import { lazyPlugins } from "vite-plus";
 import { localResources } from "./scripts/local-resources.ts";
 import { repoRoot, resolveResourceConfig } from "./scripts/resource-config.ts";
 import { builtResourceFile } from "./scripts/built-resource.ts";
+import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 
-const config = defineConfig(({ mode }) => {
+const config = defineConfig(({ mode, command }) => {
   const resources = resolveResourceConfig(mode);
+  const monitoring =
+    command === "build" ? websiteMonitoring(mode, resources.resourceBaseUrl) : null;
   return {
     envDir: repoRoot,
+    environments: { client: { build: { sourcemap: monitoring ? "hidden" : false } } },
     run: {
       tasks: {
         "verify-release": { command: "node scripts/verify-release.ts", cache: false },
@@ -49,6 +53,7 @@ const config = defineConfig(({ mode }) => {
       },
     },
     define: {
+      __WEBSITE_MONITORING__: JSON.stringify(monitoring?.config ?? null),
       "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(resources.resourceBaseUrl),
     },
     resolve: { tsconfigPaths: true },
@@ -71,6 +76,7 @@ const config = defineConfig(({ mode }) => {
       tanstackStart(),
       svgr(),
       viteReact({ compiler: true }),
+      ...(monitoring?.plugins ?? []),
     ]),
   };
 });

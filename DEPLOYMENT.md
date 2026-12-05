@@ -21,6 +21,14 @@ vp run website#release
 
 仅验证时运行 `vp run website#verify`。它需要访问已发布的 HTTPS 资源，检查构建产物并执行部署 dry-run。`website#deploy` 直接部署已有产物。各任务见[网站任务配置](apps/website/vite.config.ts)。
 
+## 浏览器错误监控
+
+正式站浏览器将异常发往同源 `POST /monitoring`，Worker 转发至 Sentry 的 `chansyawn/loomix-website`。在 Issues 中用 `release` 核对网站提交，用 `resource_release` 核对游戏资源版本。Worker 自身的异常仍在 Cloudflare Observability 查看。
+
+在 GitHub Actions 仓库变量中设置正式项目的公开 `SENTRY_DSN`、`SENTRY_ENABLED=true`，在同名仓库的 Secrets 中设置 `SENTRY_AUTH_TOKEN`（Sentry 组织 `org:ci` 权限）。正式工作流为构建提供组织、项目和提交 SHA，上传客户端源码映射后部署同一份产物。上传失败时检查凭证后重跑工作流。应急停用时将 `SENTRY_ENABLED` 设为 `false`，重新构建并部署；已打开的旧页面在刷新前仍可能请求该路径。
+
+普通 PR 预览关闭监控。需要端到端验收时，在受信环境为已审查的提交运行 `vp run --no-cache website#verify`。设置 `SENTRY_ENABLED=true`、`SENTRY_SITE_ORIGIN` 为具体预览源站、`SENTRY_PROJECT=loomix-website-validation`、对应验收 DSN、`SENTRY_ORG=chansyawn`、`SENTRY_RELEASE` 和上传 token，再将该产物部署到同一预览源站。图鉴加载失败时应出现一个含原始源码行号的事件，解除阻断后可重试。上线后分别从大陆移动数据和家庭宽带触发带独立标记的受控异常，以 Sentry Issues 实际收到事件为准。
+
 ## 资源更新流程
 
 1. 切换资源格式前，记下当前生产提交及正式站 `/resource-version.json` 中的地址，留作回滚。
