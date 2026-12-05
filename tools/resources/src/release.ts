@@ -1,15 +1,19 @@
 import { createHash } from "node:crypto";
+import { z } from "zod";
 import { sharedImagePath } from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema, type ReleaseMarker } from "@loomix/schema/release";
 import {
   assembleWebsiteResources,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceManifestSchema,
+  type WebsiteResourceManifest,
   type WebsiteResourceDocumentType,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
 
 export const immutableCacheControl = "public, max-age=31536000, immutable";
+class MissingResourceError extends Error {}
+
 export function sha256(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
@@ -41,7 +45,11 @@ async function requestResource(
     headers: { Origin: origin },
     cache,
   });
-  if (!response.ok) throw new Error(`Resource ${url.pathname} returned HTTP ${response.status}`);
+  if (!response.ok) {
+    const message = `Resource ${url.pathname} returned HTTP ${response.status}`;
+    if (response.status === 404) throw new MissingResourceError(message);
+    throw new Error(message);
+  }
   const allowedOrigin = response.headers.get("access-control-allow-origin");
   if (allowedOrigin !== "*" && allowedOrigin !== origin)
     throw new Error(`Resource ${url.pathname} is missing website CORS access`);
@@ -74,13 +82,56 @@ export async function verifyPublishedMarker(
   return marker;
 }
 
+async function readManifest(
+  value: string,
+  marker: ReleaseMarker,
+  request: typeof fetch,
+  origin: string,
+): Promise<unknown> {
+  const response = await requestResource(
+    new URL(WEBSITE_RESOURCE_MANIFEST_FILE, parseReleaseBase(value)),
+    request,
+    origin,
+  );
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (sha256(bytes) !== marker.manifestSha256)
+    throw new Error("Website resource manifest SHA-256 mismatch");
+  return JSON.parse(bytes.toString("utf8"));
+}
+
+export async function matchingPublishedRelease(
+  value: string,
+  local: WebsiteResourceManifest,
+  request: typeof fetch = fetch,
+) {
+  const origin = "https://loomix.fun";
+  let marker: ReleaseMarker;
+  try {
+    marker = await verifyPublishedMarker(value, request, origin);
+  } catch (cause) {
+    if (cause instanceof MissingResourceError) return null;
+    throw cause;
+  }
+  const raw = await readManifest(value, marker, request, origin);
+  const { formatVersion } = z.object({ formatVersion: z.number().int().positive() }).parse(raw);
+  if (formatVersion !== local.formatVersion) return null;
+  const remote = WebsiteResourceManifestSchema.parse(raw);
+  if (remote.locale !== local.locale) return null;
+  const matches = local.files.every((file) =>
+    remote.files.some(
+      (other) =>
+        other.kind === file.kind && other.sha256 === file.sha256 && other.bytes === file.bytes,
+    ),
+  );
+  return matches ? marker : null;
+}
+
 export async function verifyPublishedManifest(
   value: string,
   request: typeof fetch = fetch,
   origin = "https://loomix.fun",
   expectedMarker?: ReleaseMarker,
 ) {
-  const base = parseReleaseBase(value);
   const marker = await verifyPublishedMarker(value, request, origin);
   if (
     expectedMarker &&
@@ -88,15 +139,9 @@ export async function verifyPublishedManifest(
       marker.manifestSha256 !== expectedMarker.manifestSha256)
   )
     throw new Error("Remote release does not match the expected completion marker");
-  const response = await requestResource(
-    new URL(WEBSITE_RESOURCE_MANIFEST_FILE, base),
-    request,
-    origin,
+  const manifest = WebsiteResourceManifestSchema.parse(
+    await readManifest(value, marker, request, origin),
   );
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (sha256(bytes) !== marker.manifestSha256)
-    throw new Error("Website resource manifest SHA-256 mismatch");
-  const manifest = WebsiteResourceManifestSchema.parse(JSON.parse(bytes.toString("utf8")));
   return { marker, manifest };
 }
 

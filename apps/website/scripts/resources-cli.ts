@@ -24,7 +24,7 @@ const usage = `资源命令：
 
 发布和上传的 --dry-run 离线校验网站资源，返回未占号的候选 ID。
 gc 默认预演。准备执行前，确认指定版本已退出使用。
-upload 校验和上传网站资源。publish 还执行网站检查并更新网站资源地址配置。`;
+upload 校验和上传网站资源。publish 还执行网站检查，内容一致时跳过，有变化时发布并更新网站资源地址配置。`;
 
 function parseOptions<Options extends ParseArgsOptionsConfig>(args: string[], options: Options) {
   const { values } = parseArgs({

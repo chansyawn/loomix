@@ -4,6 +4,7 @@ import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import {
   describePublication,
   downloadRelease,
+  matchingPublishedRelease,
   PublicationError,
   publishRelease,
   type UploadProgress,
@@ -54,6 +55,21 @@ export async function publishWebsiteResources(
     root,
     async (address) => {
       const content = await prepare();
+      const current = await matchingPublishedRelease(
+        address.resourceBaseUrl,
+        content.websiteResources.manifest,
+        dependencies.request,
+      );
+      if (current) {
+        return {
+          releaseId: current.release,
+          manifestSha256: current.manifestSha256,
+          resourceBaseUrl: address.resourceBaseUrl,
+          skipped: true,
+          dryRun: false,
+          resourceAddressUpdated: false,
+        } as const;
+      }
       const marker = await dependencies
         .publish(content, { onProgress: dependencies.onProgress, now: dependencies.now() })
         .catch((cause: unknown) => {
@@ -85,6 +101,7 @@ export async function publishWebsiteResources(
         releaseId,
         ...details,
         resourceBaseUrl,
+        skipped: false,
         dryRun: false,
         resourceAddressUpdated: true,
       } as const;

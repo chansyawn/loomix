@@ -1,6 +1,7 @@
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { FORMAT_VERSION } from "@loomix/schema/common";
 import { writeFixture } from "../../../tools/resources/tests/fixture.ts";
@@ -27,6 +28,22 @@ async function fixture(publishedId = firstId) {
   await mkdir(path.dirname(address), { recursive: true });
   await writeFile(address, original);
   const objects = new Map<string, Uint8Array>();
+  function setBaseline(manifest: unknown) {
+    const bytes = Buffer.from(JSON.stringify(manifest));
+    const manifestSha256 = createHash("sha256").update(bytes).digest("hex");
+    objects.set("releases/old/resource-manifest.json", bytes);
+    objects.set(
+      "releases/old/_complete.json",
+      Buffer.from(
+        JSON.stringify({
+          release: "old",
+          manifestSha256,
+          storageLayout: "shared-images-v1",
+        }),
+      ),
+    );
+    return manifestSha256;
+  }
   const publish = vi.fn<PublicationDependencies["publish"]>(async (content) => {
     const marker = {
       release: publishedId,
@@ -58,8 +75,72 @@ async function fixture(publishedId = firstId) {
     now: () => new Date("2026-11-17T06:30:00Z"),
     warn: vi.fn(),
   };
-  return { root, directory, address, objects, dependencies, ...release };
+  return { root, directory, address, objects, setBaseline, dependencies, ...release };
 }
+
+test("仅修订、资料集和清单顺序变化时复用已发布版本", async () => {
+  const { root, address, dependencies, manifest, setBaseline } = await fixture();
+  const manifestSha256 = setBaseline({
+    ...manifest,
+    datasetId: "b".repeat(64),
+    source: { ...manifest.source, dataRevision: manifest.source.dataRevision + 1 },
+    files: [...manifest.files].reverse(),
+  });
+  vi.stubEnv("VITE_RESOURCE_BASE_URL", "https://unrelated.example/releases/override/");
+  const result = await publishWebsiteResources(root, false, dependencies);
+  expect(result).toMatchObject({
+    releaseId: "old",
+    manifestSha256,
+    skipped: true,
+    resourceAddressUpdated: false,
+  });
+  expect(dependencies.publish).not.toHaveBeenCalled();
+  expect(dependencies.check).toHaveBeenCalledTimes(1);
+  expect(dependencies.request).toHaveBeenCalledTimes(2);
+  expect(await readFile(address, "utf8")).toBe(original);
+});
+
+test.each(["catalog", "image-index", "formatVersion", "locale"])(
+  "%s 变化时仍发布",
+  async (change) => {
+    const { root, manifest, setBaseline, dependencies } = await fixture();
+    if (change === "formatVersion") setBaseline({ ...manifest, formatVersion: FORMAT_VERSION - 1 });
+    else if (change === "locale")
+      setBaseline({
+        ...manifest,
+        locale: "en-US",
+        files: manifest.files.map((file) => ({
+          ...file,
+          path: file.path.replace("zh-CN/", "en-US/"),
+        })),
+      });
+    else
+      setBaseline({
+        ...manifest,
+        files: manifest.files.map((file) =>
+          file.kind === change ? { ...file, sha256: "b".repeat(64) } : file,
+        ),
+      });
+    const result = await publishWebsiteResources(root, false, dependencies);
+    expect(result).toMatchObject({
+      releaseId: firstId,
+      skipped: false,
+      resourceAddressUpdated: true,
+    });
+    expect(dependencies.publish).toHaveBeenCalledOnce();
+  },
+);
+
+test.each(["网络", "清单丢失", "清单损坏"])("比较基准%s时终止发布", async (failure) => {
+  const { root, manifest, address, setBaseline, dependencies, objects } = await fixture();
+  setBaseline(manifest);
+  if (failure === "网络") vi.mocked(dependencies.request).mockRejectedValue(new Error("网络失败"));
+  if (failure === "清单丢失") objects.delete("releases/old/resource-manifest.json");
+  if (failure === "清单损坏") objects.set("releases/old/resource-manifest.json", Buffer.from("{}"));
+  await expect(publishWebsiteResources(root, false, dependencies)).rejects.toThrow();
+  expect(dependencies.publish).not.toHaveBeenCalled();
+  expect(await readFile(address, "utf8")).toBe(original);
+});
 
 test("完整发布经过两次网站检查，最终指向实际占号的远程资源", async () => {
   const { root, address, objects, dependencies, dataset } = await fixture(secondId);
@@ -132,7 +213,7 @@ test("上传失败时报告实际 ID 和地址且保留地址配置", async () =
   await expect(publishWebsiteResources(root, false, dependencies)).rejects.toThrow(
     `资源地址：https://assets.loomix.fun/releases/${firstId}/`,
   );
-  expect(dependencies.request).not.toHaveBeenCalled();
+  expect(dependencies.request).toHaveBeenCalledTimes(1);
   expect(await readFile(address, "utf8")).toBe(original);
 });
 
@@ -140,8 +221,13 @@ test.each(["网络", "哈希", "网站检查"])(
   "远程%s失败后报告已发布版本及恢复路径，保留地址配置",
   async (failure) => {
     const { root, address, dependencies, objects } = await fixture();
-    if (failure === "网络")
-      vi.mocked(dependencies.request).mockRejectedValue(new Error("网络失败"));
+    if (failure === "网络") {
+      const request = dependencies.request;
+      dependencies.request = (input, init) =>
+        objects.has(`releases/${firstId}/_complete.json`)
+          ? Promise.reject(new Error("网络失败"))
+          : request(input, init);
+    }
     if (failure === "网站检查")
       vi.mocked(dependencies.check)
         .mockResolvedValueOnce(undefined)
@@ -149,7 +235,11 @@ test.each(["网络", "哈希", "网站检查"])(
     if (failure === "哈希") {
       const request = dependencies.request;
       dependencies.request = async (input, init) => {
-        if ((input instanceof Request ? input.url : String(input)).endsWith("_complete.json"))
+        if (
+          (input instanceof Request ? input.url : String(input)).endsWith(
+            `/${firstId}/_complete.json`,
+          )
+        )
           objects.set(
             `releases/${firstId}/_complete.json`,
             Buffer.from(

@@ -16,9 +16,9 @@
 | 离线预演发布                   | `vp run resources publish --dry-run`           |
 | 发布并更新网站资源地址         | `vp run resources publish`                     |
 
-`publish` 读取当前 worktree 的 `resources/website/`，上传到 `loomix-assets`，通过公网复核后更新 [resource-address.json](../../apps/website/resource-address.json)。随后按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)在 PR 中切换网站版本。
+`publish` 校验当前 worktree 的 `resources/website/`，与 [resource-address.json](../../apps/website/resource-address.json) 指向的已发布清单比较。格式、语言和各文档内容均相同（含图片索引）时返回 `skipped: true`，沿用原发布 ID 与地址。仅客户端来源或提取结果 ID 变化也会跳过，新修订的验收记录留在本地封存包中。有内容变化时，上传到 `loomix-assets`，通过公网复核后更新地址，再按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)在 PR 中切换网站版本。
 
-仅上传或要指定输入目录、目标桶时，用 `vp run resources upload --content <目录> --bucket <桶>`。相对目录以仓库根目录为准。`upload` 不运行网站专属检查，也不更新网站地址。`publish` 与 `upload` 的 `--dry-run` 只返回候选发布 ID，实际上传才占号。
+仅上传或要指定输入目录、目标桶时，用 `vp run resources upload --content <目录> --bucket <桶>`。相对目录以仓库根目录为准。`upload` 不运行网站专属检查，也不更新网站地址。`--dry-run` 离线校验并返回候选 ID；正式执行 `publish` 时才比较远程内容并决定是否占号。
 
 ## 失败处理
 

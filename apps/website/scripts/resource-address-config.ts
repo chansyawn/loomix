@@ -16,6 +16,7 @@ export function parseResourceAddressConfig(input: unknown): { resourceBaseUrl: s
 }
 
 interface ResourceAddressConfigUpdate {
+  resourceBaseUrl: string;
   commit(resourceBaseUrl: string): Promise<void>;
 }
 
@@ -45,8 +46,13 @@ export async function withResourceAddressConfig<T>(
       JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() }),
     );
     const original = await readFile(address);
-    parseResourceAddressConfig(JSON.parse(original.toString("utf8")));
-    return await action({
+    const { resourceBaseUrl } = parseResourceAddressConfig(JSON.parse(original.toString("utf8")));
+    async function assertUnchanged() {
+      if (!(await readFile(address)).equals(original))
+        throw new Error("发布期间网站资源地址配置已变化，请先检查当前改动。");
+    }
+    const result = await action({
+      resourceBaseUrl,
       async commit(resourceBaseUrl) {
         if (committed) throw new Error("网站资源地址配置已经提交");
         const config = parseResourceAddressConfig({ resourceBaseUrl });
@@ -57,12 +63,13 @@ export async function withResourceAddressConfig<T>(
           await file.close();
         }
         // 此检查检测已发生的编辑；锁仅约束发布命令，不能锁住外部编辑器。
-        if (!(await readFile(address)).equals(original))
-          throw new Error("发布期间网站资源地址配置已变化，拒绝覆盖。请先检查当前改动。");
+        await assertUnchanged();
         await rename(temporary, address);
         committed = true;
       },
     });
+    if (!committed) await assertUnchanged();
+    return result;
   } finally {
     // rename 是提交点；清理失败不能把已经提交的配置误报为未更新。
     for (const clean of [

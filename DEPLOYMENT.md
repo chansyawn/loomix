@@ -24,7 +24,7 @@ vp run website#release
 ## 资源更新流程
 
 1. 切换资源格式前，记下当前生产提交及正式站 `/resource-version.json` 中的地址，留作回滚。
-2. 按[客户端资源提取](tools/extraction/README.md#提取打包与本地安装)安装本地资源，再按[网站资源管理](tools/resources/README.md#校验与发布)发布。公网复核通过后，发布命令会更新 [resource-address.json](apps/website/resource-address.json)。
+2. 按[客户端资源提取](tools/extraction/README.md#提取打包与本地安装)安装本地资源，再按[网站资源管理](tools/resources/README.md#校验与发布)发布。若返回 `skipped: true`，资源更新到此完成。新资源发布并通过公网复核后，发布命令会更新 [resource-address.json](apps/website/resource-address.json)。
 3. 将地址文件与配套的契约、网站改动一同提交 PR。移除仍指向旧版本的 `VITE_RESOURCE_BASE_URL` 覆盖，在预览中验收数据与图片，并从顶栏搜索进入一条详情，确认同版本搜索索引可用后合并。
 
 回滚时一并恢复记录的网站代码和资源地址，部署后复核旧数据与图片。回收旧资源前核对在用版本和宽限期，见[网站资源管理](tools/resources/README.md#版本维护与清理)。
