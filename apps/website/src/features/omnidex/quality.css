@@ -12,3 +12,56 @@
     #787cde 100%
   );
 }
+
+@utility item-display-base {
+  position: absolute;
+  inset: auto 9% 9%;
+  aspect-ratio: 240 / 156;
+  background: #ebe9d5;
+  mask: url("../../assets/omnidex/item-base.svg") center / contain no-repeat;
+  @variant dark {
+    background: var(--muted);
+  }
+}
+
+@utility item-display-base-prismatic {
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/omnidex/item-base-prismatic.webp") center / 100% 100% no-repeat;
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 -200%;
+      background: url("../../assets/omnidex/item-base-prismatic-shine.webp") left bottom /
+        calc(200% / 3) calc(100% / 0.7) repeat-x;
+      opacity: 0.8;
+      animation: item-base-prismatic-shine 4s linear infinite;
+    }
+  }
+}
+
+@keyframes item-base-prismatic-shine {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(200% / 3));
+  }
+}
+
+@utility item-display-base-tint {
+  position: absolute;
+  inset: 0;
+  mask-image: radial-gradient(
+    ellipse 98% 114% at 48% -14%,
+    transparent 68%,
+    rgb(0 0 0 / 2%) 75%,
+    rgb(0 0 0 / 8%) 80%,
+    rgb(0 0 0 / 21%) 85%,
+    rgb(0 0 0 / 39%) 90%,
+    rgb(0 0 0 / 57%) 95%,
+    rgb(0 0 0 / 73%) 100%
+  );
+}
