@@ -11,13 +11,7 @@ import { createHash } from "node:crypto";
 import { immutableCacheControl } from "./release.ts";
 
 export interface ReleaseStore {
-  tryReserve(
-    key: string,
-    bytes: Uint8Array,
-    contentType: string,
-    hash: string,
-    cacheControl?: string,
-  ): Promise<boolean>;
+  tryReserve(key: string, bytes: Uint8Array, contentType: string, hash: string): Promise<boolean>;
   put(
     key: string,
     bytes: Uint8Array,
@@ -25,12 +19,7 @@ export interface ReleaseStore {
     hash: string,
     cacheControl?: string,
   ): Promise<void>;
-  verify(
-    key: string,
-    size: number,
-    hash: string,
-    headers?: { contentType: string; cacheControl: string },
-  ): Promise<void>;
+  verify(key: string, size: number, hash: string): Promise<void>;
 }
 
 export interface StoredObject {
@@ -66,12 +55,11 @@ export function createR2Store(
   bucket: string,
   accessKeyId: string,
   secretAccessKey: string,
-  sessionToken?: string,
 ): ReleaseStore & MaintenanceStore {
   const client = new S3Client({
     region: "auto",
     endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
-    credentials: { accessKeyId, secretAccessKey, sessionToken },
+    credentials: { accessKeyId, secretAccessKey },
     requestChecksumCalculation: "WHEN_REQUIRED",
     requestHandler: {
       connectionTimeout: 10_000,
@@ -100,9 +88,9 @@ export function createR2Store(
     );
   }
   return {
-    async tryReserve(key, bytes, contentType, hash, cacheControl) {
+    async tryReserve(key, bytes, contentType, hash) {
       try {
-        await put(key, bytes, contentType, hash, cacheControl);
+        await put(key, bytes, contentType, hash);
         return true;
       } catch (error) {
         if (isConditionalWriteConflict(error)) return false;
@@ -110,7 +98,7 @@ export function createR2Store(
       }
     },
     put,
-    async verify(key, size, hash, headers) {
+    async verify(key, size, hash) {
       const result = await client
         .send(new HeadObjectCommand({ Bucket: bucket, Key: key }))
         .catch((error: unknown) => {
@@ -120,9 +108,6 @@ export function createR2Store(
       if (
         result.ContentLength !== size ||
         result.Metadata?.sha256 !== hash ||
-        (headers &&
-          (result.ContentType !== headers.contentType ||
-            result.CacheControl !== headers.cacheControl)) ||
         (key.startsWith(SHARED_IMAGE_PREFIX) &&
           (result.ContentType !== "image/webp" || result.CacheControl !== immutableCacheControl))
       ) {

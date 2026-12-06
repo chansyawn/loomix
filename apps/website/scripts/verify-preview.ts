@@ -10,7 +10,6 @@ export async function verifyPreview(
   expectedResourceBaseUrl: string,
   request: typeof fetch = fetch,
   expectedMarker?: ReleaseMarker,
-  webAssetBase?: string,
 ): Promise<void> {
   const preview = new URL(value);
   if (preview.protocol !== "https:" || preview.username || preview.password) {
@@ -45,12 +44,6 @@ export async function verifyPreview(
           expectedResourceBaseUrl,
         );
       }
-      if (
-        pathname === "/" &&
-        webAssetBase &&
-        !(await response.text()).includes(`${webAssetBase}assets/index-`)
-      )
-        throw new Error("Preview HTML references a different web build");
     } finally {
       if (!response.bodyUsed) await response.body?.cancel();
     }

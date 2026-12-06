@@ -8,20 +8,13 @@
 
 关闭或合并 PR 后自动回收预览。回收失败时在 Actions 中重跑[预览清理工作流](.github/workflows/preview-cleanup.yml)。
 
-### R2 分包预览
-
-新发布器合入默认分支后，用仓库变量 `R2_WEB_PREVIEW` 选择一个 PR 编号做首次验收。设为 `true` 后所有同仓 PR 启用；清空变量并重新构建即可恢复同源预览。正式站仍使用同源静态文件。
-
-1. 在 GitHub 创建 `web-preview-publisher` environment，部署分支限定为 `master`。配置 `R2_PARENT_API_TOKEN` 和对应的 `R2_PARENT_ACCESS_KEY_ID`，将父令牌的对象读写权限限定到 `loomix-assets`。父令牌只存于此 environment。发布器还需现有的 `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN` 和 `SENTRY_AUTH_TOKEN`。分别核对预览 Worker 及 Sentry 权限，避免授予额外 R2 权限。
-2. [可信发布器](.github/workflows/publish-web-preview.yml)由默认分支运行，校验成功构建的 PR、提交、run/attempt 和 artifact 摘要，从构建身份推导 `web/preview/pr-<编号>/<构建 SHA>-<run>-<attempt>/`，向 Cloudflare 签发仅限该前缀、有效期 30 分钟的临时凭据。上传器采用条件写入，核对字节摘要、MIME 和缓存头，最后写入 `_complete.json`。失败可重跑发布工作流，复用原产物并重新签发；归档过期时重新构建。
-3. 在 `assets.loomix.fun` 为 `/web/preview/` 的成功文件遵循源站不可变缓存，缺失文件 `404` 不缓存，`_complete.json` 保持 `no-store`。从正式站及两个 PR 来源检查 GET、HEAD、`Access-Control-Allow-Origin`。仅在试验构建前缀验证 PUT/HEAD，并用预留的空探针键确认临时凭据向相邻构建、正式站与业务资源前缀写入被拒绝。
-4. 在试验 PR 验证 `Preview website` 成功与失败状态均落在 GitHub 实际评估的合并提交上，然后再全量开启。保留 A 版标签页，将同一 PR 更新至 B 版，首次打开搜索和图鉴详情；再将该 PR 恢复到 A 的代码，检查 B 页仍能加载 B 的文件。核实实际响应来自各自构建目录，并核对页面交互、字体及 Sentry release。
-
 ## 正式发布
 
 合并到 `master` 后，[Deploy website](.github/workflows/deploy-website.yml) 自动验证并部署到 `https://loomix.fun`。手动重新部署可在 GitHub **Actions → Deploy website → Run workflow** 触发。
 
-正式工作流在部署前把本次 `dist/client/assets/` 的精确字节和 SHA-256 清单保存为 `production-assets-<提交>-<run>-<attempt>`，保留 90 天。首次生产 CDN 切换前，从实际部署成功的 run 下载该归档，解压后用 `sha256sum -c SHA256SUMS` 核验。提前续存将跨过保留期限的兼容版本。
+正式工作流先把本次构建的 `assets/` 和 `SHA256SUMS` 存入 GitHub Actions，归档名为 `production-assets-<run>-<attempt>`，保留 90 天。随后读取线上 `/production-assets.json`，将旧页面仍可能请求的哈希文件合入本次部署。文件最后一次随当前页面发布的版本被替换时开始计时，至少保留 7 天，到期后在下一次部署清除。首次上线从第一份清单开始覆盖。
+
+历史归档失效时从当前正式站取回文件，核对清单中的 SHA-256；恢复或校验失败会中止部署。需要兼容旧标签页的回滚，请在 `master` 回退代码后走同一工作流重新发布。直接切换历史 Worker 或本地部署会绕过分包合并。验收时在发布前打开一个标签页，发布后首次进入尚未加载的路由，确认原分包 URL 仍返回 JavaScript。
 
 本地发布前先登录 Wrangler，或在根目录 `.env` 设置 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。CI 从 GitHub Secrets 读取这两个变量。本地发布命令在仓库根目录运行。
 

@@ -5,7 +5,6 @@ import { z } from "zod";
 import { verifyPreview, retryPreview } from "./verify-preview.ts";
 import { verifyBuiltResource } from "./built-resource.ts";
 import { selectPreviewUrl } from "../src/features/preview/domain.ts";
-import { previewWebBuild } from "./web-build.ts";
 
 const execute = promisify(execFile);
 const worker = "loomix-website";
@@ -146,17 +145,7 @@ async function deploy(number: number, sha: string): Promise<void> {
     .object({ urls: z.array(z.string().url()) })
     .parse(await previewRequest(number, "GET"));
   const url = selectPreviewUrl(number, output.urls);
-  const webAssetBase = process.env.BUILD_RUN
-    ? previewWebBuild({
-        sha: environment("BUILD_SHA"),
-        run: environment("BUILD_RUN"),
-        attempt: environment("BUILD_ATTEMPT"),
-        pr: String(number),
-      }).base
-    : undefined;
-  await retryPreview(() =>
-    verifyPreview(url, resourceBaseUrl, fetch, resourceMarker, webAssetBase),
-  );
+  await retryPreview(() => verifyPreview(url, resourceBaseUrl, fetch, resourceMarker));
   const latest = await currentPullRequest(number);
   if (latest.state === "closed") {
     await removePreview(number);

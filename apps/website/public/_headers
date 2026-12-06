@@ -3,3 +3,6 @@ https://:deployment.preview.loomix.fun/*
 
 /resource-version.json
   Cache-Control: no-store
+
+/production-assets.json
+  Cache-Control: no-store

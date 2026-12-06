@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -33,12 +34,13 @@ jobs:
       - name: Archive exact same-origin assets
         run: |
           cd apps/website/dist/client
-          find assets -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/SHA256SUMS"
-          tar -cf "$RUNNER_TEMP/website-assets.tar" assets -C "$RUNNER_TEMP" SHA256SUMS
+          mkdir "$RUNNER_TEMP/production-assets"
+          cp -R assets "$RUNNER_TEMP/production-assets/"
+          find assets -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/production-assets/SHA256SUMS"
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: production-assets-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/website-assets.tar
+          name: production-assets-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/production-assets
           if-no-files-found: error
           retention-days: 90
       - name: Deploy website
@@ -48,6 +50,7 @@ jobs:
             echo "跳过已被更新提交取代的构建"
             exit 0
           fi
+          vp exec node apps/website/scripts/retain-production-assets.ts
           vp run --no-cache website#deploy
         env:
           GH_TOKEN: ${{ github.token }}

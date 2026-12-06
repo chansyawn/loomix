@@ -11,7 +11,6 @@ permissions:
 env:
   PR_NUMBER: ${{ github.event.pull_request.number }}
   PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-  R2_WEB_PREVIEW: ${{ vars.R2_WEB_PREVIEW == 'true' || vars.R2_WEB_PREVIEW == format('{0}', github.event.pull_request.number) }}
 
 jobs:
   verify:
@@ -50,16 +49,15 @@ jobs:
             > apps/website/dist/preview-build.json
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: website-preview-${{ github.run_id }}${{ env.R2_WEB_PREVIEW == 'true' && format('-{0}', github.run_attempt) || '' }}
+          name: website-preview-${{ github.run_id }}
           path: apps/website/dist
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
-          overwrite: ${{ env.R2_WEB_PREVIEW != 'true' }}
+          overwrite: true
 
   deploy:
-    name: ${{ (vars.R2_WEB_PREVIEW == 'true' || vars.R2_WEB_PREVIEW == format('{0}', github.event.pull_request.number)) && 'Legacy preview disabled' || 'Preview website' }}
-    if: vars.R2_WEB_PREVIEW != 'true' && vars.R2_WEB_PREVIEW != format('{0}', github.event.pull_request.number)
+    name: Preview website
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
