@@ -1,0 +1,11 @@
+@utility starsea-card-base {
+  display: grid;
+  aspect-ratio: 290 / 179;
+  grid-template-columns: 7fr 276fr 7fr;
+  grid-template-rows: 5fr 132fr 42fr;
+  background: url("../../assets/starsea/card-base.svg") center / 100% 100% no-repeat;
+}
+
+@utility starsea-cover-mask {
+  mask: url("../../assets/starsea/cover-mask.svg") center / 100% 100% no-repeat;
+}

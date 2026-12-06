@@ -14,10 +14,10 @@ import type { StarseaIslet } from "./view";
 
 type Origin = { search: StarseaSearch; index: number };
 
-const cardClass =
-  "block min-w-0 overflow-hidden rounded-2xl bg-[#5b554c] px-1.5 pt-1.5 text-[#fff7e6] dark:bg-[#51463c]";
-const coverClass = "aspect-2/1 w-full rounded-xl";
-const captionClass = "flex h-10 min-w-0 items-center justify-center px-2 text-center";
+const cardClass = "starsea-card-base min-w-0 text-[#fff7e6]";
+const coverClass = "starsea-cover-mask col-start-2 row-start-2 aspect-auto min-h-0 min-w-0";
+const captionClass =
+  "col-start-2 row-start-3 flex min-w-0 items-center justify-center px-2 text-center";
 
 export const starseaListPresentation = {
   toolbar: { title: "星海", searchLabel: "搜索星屿名", placeholder: "搜索星屿名或拼音…" },

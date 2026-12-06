@@ -7,6 +7,7 @@
 @import "../features/site-shell/sidebar.css";
 @import "../features/omnidex/filter-sheet.css";
 @import "../features/omnidex/quality.css";
+@import "../features/starsea/card.css";
 @import "../features/vignettes/card.css";
 @import "../features/neighbors/story-paragraph.css";
 @import "../features/global-search/panel.css";
