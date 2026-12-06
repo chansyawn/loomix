@@ -182,7 +182,7 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
   const link = { ...dishRecipeLocation(record.id), state: { omnidexOrigin: origin } };
   return (
     <div className="@container/recipes min-w-0">
-      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-3 @md/recipes:grid-cols-[9rem_minmax(0,1fr)] @md/recipes:grid-rows-[auto_1fr] @md/recipes:gap-x-4">
+      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-3 @md/recipes:grid-cols-[8.5rem_minmax(0,1fr)] @md/recipes:grid-rows-[auto_1fr] @md/recipes:gap-x-4">
         <ul className="contents @md/recipes:row-span-2 @md/recipes:grid @md/recipes:gap-4">
           {record.recipeItems.map((item) => (
             <li
@@ -193,7 +193,7 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
                 {...link}
                 aria-label={item.name}
                 className={cn(
-                  "col-start-1 grid w-30 rounded-md focus-visible:ring-2 focus-visible:ring-ring",
+                  "col-start-1 grid w-full rounded-md focus-visible:ring-2 focus-visible:ring-ring",
                   requirements && "@max-md/recipes:group-last/recipe-card:row-span-2",
                 )}
               >
@@ -207,7 +207,7 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
                   <ResourceImage image={item.image} name={item.name} variant="thumbnail" />
                 )}
               </Link>
-              <div className="col-start-2 grid min-w-0 gap-1 text-sm wrap-anywhere @md/recipes:col-start-1">
+              <div className="col-start-2 grid min-w-0 gap-1 text-sm wrap-anywhere @md/recipes:col-start-1 @md/recipes:text-center">
                 <span className="font-medium">{item.name}</span>
                 <CardAcquisitionHints hints={item.acquisitionHints} showTitle={false} />
               </div>
