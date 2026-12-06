@@ -6,11 +6,10 @@ import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-p
 import type { DishesDetail } from "./detail";
 import { DishRecipe } from "./recipe";
 import { dishRecipeAnchor } from "../entry-location";
-import { hintField, textField } from "@/features/wiki-pages/detail-page/field-model";
-import { conceptField } from "@/features/omnidex/concept-icon";
+import { textField } from "@/features/wiki-pages/detail-page/field-model";
 import { DishEffects } from "./effects";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";
-import { chanceSourceLabel, dishUnlockLabel, strengthText } from "./presentation";
+import { chanceSourceLabel, strengthText } from "./presentation";
 
 export function dishesDetailPresentation(
   detail: DishesDetail,
@@ -32,9 +31,14 @@ export function dishesDetailPresentation(
     };
   }
   const { record } = detail;
-  const unlock = dishUnlockLabel(record);
   const sections: DetailSection[] = [];
-  if (record.slots.length || record.recipeItems.length)
+  if (
+    record.cookware ||
+    record.difficulty ||
+    record.unlockCondition ||
+    record.slots.length ||
+    record.recipeItems.length
+  )
     sections.push({
       id: dishRecipeAnchor,
       title: "烹饪配方",
@@ -43,20 +47,9 @@ export function dishesDetailPresentation(
   return {
     image: <ResourceImage image={record.image} name={record.name} className="aspect-2/1" eager />,
     fields: [textField("口味", record.tastes?.join("、")), catalogTagField("星系风味", origins)],
-    sourceFields: [
-      ...(record.chanceSource
-        ? [textField("概率获取条件", chanceSourceLabel(record.chanceSource))]
-        : []),
-      ...(unlock === null ? [] : [hintField("解锁条件", unlock)]),
-      conceptField(
-        "炊具",
-        record.cookware ? [{ label: record.cookware, icon: record.cookwareIcon }] : [],
-      ),
-      conceptField(
-        "难度",
-        record.difficulty ? [{ label: record.difficulty, icon: record.difficultyIcon }] : [],
-      ),
-    ],
+    sourceFields: record.chanceSource
+      ? [textField("概率获取条件", chanceSourceLabel(record.chanceSource))]
+      : [],
     consumptionEffects: {
       title: "食用效果",
       fields: [

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useOmnidexOrigin } from "../navigation";
-import { RecipeLayout } from "../recipe-layout";
+import { ConceptIcon } from "../concept-icon";
+import { unlockConditionLabel } from "./presentation";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { CardAcquisitionHints } from "../card-acquisition-hints";
@@ -140,42 +141,71 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
   const { record, ingredientTagSource, ingredientItemsById } = detail;
   const origin = useOmnidexOrigin();
   const slots = buildDishRecipeSlots(record.slots, ingredientTagSource.byId, ingredientItemsById);
-  if (!record.recipeItems.length) return <DishRecipeSlots slots={slots} />;
+  const recipe = (
+    <div className="grid min-w-0 gap-3">
+      {(record.cookware || record.difficulty || record.unlockCondition) && (
+        <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm/6">
+          {[
+            { label: "炊具", value: record.cookware, icon: record.cookwareIcon },
+            { label: "难度", value: record.difficulty, icon: record.difficultyIcon },
+          ].map(
+            ({ label, value, icon }) =>
+              value && (
+                <div key={label} className="flex items-baseline gap-2">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd>
+                    <ConceptIcon icon={icon} /> {value}
+                  </dd>
+                </div>
+              ),
+          )}
+          {record.unlockCondition && (
+            <div className="flex min-w-0 items-baseline gap-2">
+              <dt className="shrink-0 text-muted-foreground">解锁条件</dt>
+              <dd>{unlockConditionLabel(record.unlockCondition)}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+      <DishRecipeSlots slots={slots} />
+    </div>
+  );
+  if (!record.recipeItems.length) return recipe;
 
   const link = { ...dishRecipeLocation(record.id), state: { omnidexOrigin: origin } };
-  const cardsWithHints = record.recipeItems.filter(({ acquisitionHints }) => acquisitionHints);
   return (
-    <RecipeLayout
-      face={record.recipeItems.map((item) => (
-        <Link
-          key={item.id}
-          {...link}
-          aria-label={item.name}
-          className="grid rounded-md focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {item.cardBackground ? (
-            <CardFaceImage
-              background={item.cardBackground}
-              image={item.image}
-              className="aspect-212/254 w-full"
-            />
-          ) : (
-            <ResourceImage image={item.image} name={item.name} variant="thumbnail" />
-          )}
-        </Link>
-      ))}
-    >
-      {cardsWithHints.length > 0 && (
-        <ul className="grid gap-3">
-          {cardsWithHints.map((card) => (
-            <li key={card.id} className="grid min-w-0 gap-1">
-              <span className="text-sm font-medium">{card.name}</span>
-              <CardAcquisitionHints hints={card.acquisitionHints} />
+    <div className="@container/recipes min-w-0">
+      <div className="grid items-start gap-4 @min-[26rem]/recipes:grid-cols-[9rem_minmax(0,1fr)]">
+        <ul className="grid min-w-0 gap-4">
+          {record.recipeItems.map((item) => (
+            <li
+              key={item.id}
+              className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-2 @min-[26rem]/recipes:grid-cols-1"
+            >
+              <Link
+                {...link}
+                aria-label={item.name}
+                className="grid w-full max-w-30 rounded-md focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {item.cardBackground ? (
+                  <CardFaceImage
+                    background={item.cardBackground}
+                    image={item.image}
+                    className="aspect-212/254 w-full"
+                  />
+                ) : (
+                  <ResourceImage image={item.image} name={item.name} variant="thumbnail" />
+                )}
+              </Link>
+              <div className="grid min-w-0 gap-1 text-sm wrap-anywhere">
+                <span className="font-medium">{item.name}</span>
+                <CardAcquisitionHints hints={item.acquisitionHints} showTitle={false} />
+              </div>
             </li>
           ))}
         </ul>
-      )}
-      <DishRecipeSlots slots={slots} />
-    </RecipeLayout>
+        {recipe}
+      </div>
+    </div>
   );
 }
