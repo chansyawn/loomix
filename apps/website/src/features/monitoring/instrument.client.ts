@@ -14,16 +14,6 @@ if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin)
         pr_number: __WEBSITE_MONITORING__.prNumber,
       },
     },
-    dataCollection: {
-      userInfo: false,
-      cookies: false,
-      httpHeaders: false,
-      httpBodies: [],
-      urlQueryParams: false,
-    },
-    integrations: (defaults) =>
-      defaults.filter(({ name }) => !["BrowserSession", "Breadcrumbs"].includes(name)),
-    sendClientReports: false,
     beforeSend(event, hint) {
       const error = hint.originalException;
       if (
@@ -32,7 +22,6 @@ if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin)
         (error instanceof Error && error.name === "AbortError")
       )
         return null;
-      if (event.request?.url) event.request.url = event.request.url.split(/[?#]/, 1)[0];
       return event;
     },
   });
