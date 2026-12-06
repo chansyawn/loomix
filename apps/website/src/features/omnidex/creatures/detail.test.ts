@@ -41,7 +41,7 @@ const data = { items: [first, second], series: [group, { ...group, id: 4, creatu
 afterEach(() => vi.unstubAllGlobals());
 
 describe("creatures details", () => {
-  it("基本信息列出特产来源，出没条件列出出没星屿，各自链接到对应栏目", () => {
+  it("出没条件按地点和时间展示，特产来源与出没星屿各自链接到对应栏目", () => {
     const fish = {
       ...first,
       region: ["全地区"],
@@ -55,7 +55,10 @@ describe("creatures details", () => {
     const index = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
     const overview = entryOverview(index, index.index.byId.get(fish.id)!);
     const detail = creaturesDetailPresentation(creaturesDetail(creatures, "items", fish.id));
-    const preferences = { title: "友邻喜好", fields: [] };
+    const preferences = {
+      title: "友邻喜好",
+      fields: [{ kind: "text" as const, label: "好感", value: "蛮蛮" }],
+    };
     const islet = {
       id: 28,
       name: "灰矿之屿",
@@ -80,7 +83,7 @@ describe("creatures details", () => {
       ...relations,
       giftPreferences: preferences,
     });
-    expect(groups[0].fields.find(({ label }) => label === "特产来源")).toMatchObject({
+    expect(groups[1].fields.find(({ label }) => label === "特产来源")).toMatchObject({
       kind: "inlineEntries",
       value: [
         {
@@ -97,9 +100,7 @@ describe("creatures details", () => {
         fields: [
           { label: "地区", value: "全地区" },
           { label: "栖息地", value: "河流、湖泊" },
-          { label: "季节", value: "春、夏" },
-          { label: "时段", kind: "content" },
-          { label: "天气", value: null },
+          { label: "特产来源" },
           {
             kind: "inlineEntries",
             label: "出没星屿",
@@ -116,6 +117,9 @@ describe("creatures details", () => {
               },
             ],
           },
+          { label: "季节", value: "春、夏" },
+          { label: "时段", kind: "content" },
+          { label: "天气", value: null },
         ],
       },
       preferences,

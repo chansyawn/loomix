@@ -42,20 +42,19 @@ export function dishesDetailPresentation(
     });
   return {
     image: <ResourceImage image={record.image} name={record.name} className="aspect-2/1" eager />,
-    fields: [
-      conceptField(
-        "难度",
-        record.difficulty ? [{ label: record.difficulty, icon: record.difficultyIcon }] : [],
-      ),
-      ...(unlock === null ? [] : [hintField("解锁条件", unlock)]),
+    fields: [textField("口味", record.tastes?.join("、")), catalogTagField("星系风味", origins)],
+    sourceFields: [
       ...(record.chanceSource
         ? [textField("获得方式", chanceSourceLabel(record.chanceSource))]
         : []),
-      textField("口味", record.tastes?.join("、")),
-      catalogTagField("星系风味", origins),
+      ...(unlock === null ? [] : [hintField("解锁条件", unlock)]),
       conceptField(
         "炊具",
         record.cookware ? [{ label: record.cookware, icon: record.cookwareIcon }] : [],
+      ),
+      conceptField(
+        "难度",
+        record.difficulty ? [{ label: record.difficulty, icon: record.difficultyIcon }] : [],
       ),
     ],
     consumptionEffects: {

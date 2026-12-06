@@ -61,8 +61,9 @@ export function NeighborDetailPage({
       fieldGroups={[
         {
           title: "基本信息",
-          fields: [...neighborProfileFields(neighbor), ...neighborPlaceFields(islets, vignettes)],
+          fields: neighborProfileFields(neighbor),
         },
+        { title: "关联条目", fields: neighborPlaceFields(islets, vignettes) },
       ]}
       sections={sections}
     />

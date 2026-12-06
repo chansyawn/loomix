@@ -13,7 +13,7 @@ export function miscellaneousDetailPresentation(
   });
   return {
     image: <ResourceImage image={detail.record.image} name={detail.record.name} eager />,
-    fields,
+    sourceFields: fields,
     sections: [],
   };
 }

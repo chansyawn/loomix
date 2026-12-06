@@ -131,7 +131,10 @@ test("通用信息以单个字段按引用顺序平铺所有筛选链接，包�
     { label: "原料特征", tags: [{ id: 7 }] },
   ]);
   expect(overview.detailTags.origin).toMatchObject([{ name: "禾夏风味", filterable: true }]);
-  const effects = { title: "食用效果", fields: [] };
+  const effects = {
+    title: "食用效果",
+    fields: [{ kind: "text" as const, label: "基础效果", value: "恢复体力" }],
+  };
   const preferences = giftPreferenceGroup({
     status: "ready",
     value: [
@@ -149,6 +152,7 @@ test("通用信息以单个字段按引用顺序平铺所有筛选链接，包�
   );
   expect(groups).toMatchObject([
     { title: "基本信息" },
+    effects,
     {
       title: "友邻喜好",
       anchor: "gift-preferences",
@@ -160,12 +164,11 @@ test("通用信息以单个字段按引用顺序平铺所有筛选链接，包�
         },
       ],
     },
-    effects,
+    { title: "浏览标签" },
   ]);
-  expect(groups[0].fields.at(-1)).toMatchObject({
+  expect(groups.at(-1)?.fields.at(-1)).toMatchObject({
     kind: "tags",
     label: "筛选标签",
-    fullWidth: true,
     value: [
       { name: "食物", destination: { to: "/catalog", search: { items: { tags: ["1"] } } } },
       { name: "含水果", destination: { to: "/catalog", search: { items: { tags: ["7"] } } } },
@@ -200,7 +203,7 @@ test("食材浏览保留祖先入口，筛选标签只链接全部页可筛选�
     });
   expect(groups(31)).toMatchObject([
     {
-      title: "基本信息",
+      title: "浏览标签",
       fields: [
         {
           label: "食材标签",
@@ -213,5 +216,5 @@ test("食材浏览保留祖先入口，筛选标签只链接全部页可筛选�
       ],
     },
   ]);
-  expect(groups(32)[0].fields).toEqual([]);
+  expect(groups(32)).toEqual([]);
 });

@@ -5,7 +5,7 @@ import { formatFurnitureSize, furnitureSizeTagName } from "../furniture/size";
 import type { CatalogEntryRow, CatalogIndex } from "../data/catalog";
 
 export type OverviewTag = { id: number | null; name: string; filterable: boolean };
-type TagGroup = { label: string; tags: OverviewTag[] };
+type TagGroup = { label: string; tags: OverviewTag[]; classification?: boolean };
 type DirectTag = { path: GameplayTag[]; tag: OverviewTag };
 type ItemRecord = Exclude<CatalogEntryRow["record"], { memberKind: string }>;
 type DetailTags = {
@@ -18,7 +18,6 @@ export function catalogTagField(label: string, tags: readonly OverviewTag[]): De
   return {
     kind: "tags",
     label,
-    fullWidth: tags.length > 1,
     value: tags.map(({ id, name, filterable }) => ({
       key: id ?? name,
       name,
@@ -37,8 +36,8 @@ function mostSpecific(candidates: DirectTag[]) {
 function primaryTags(record: ItemRecord, direct: DirectTag[]) {
   const branch = (root: string) => direct.filter(({ path }) => path[0].internalName === root);
   const tagGroups: TagGroup[] = [];
-  const add = (label: string, tags: OverviewTag[]) => {
-    if (tags.length) tagGroups.push({ label, tags });
+  const add = (label: string, tags: OverviewTag[], classification?: boolean) => {
+    if (tags.length) tagGroups.push({ label, tags, classification });
   };
 
   let colors = branch("颜色").map(({ tag }) => tag);
@@ -79,13 +78,14 @@ function primaryTags(record: ItemRecord, direct: DirectTag[]) {
           ({ path }) => path[1]?.internalName === "食品分类" && path.length > 2,
         ),
       ),
+      true,
     );
     add("原料特征", mostSpecific(branch("烹饪原料").filter(({ path }) => path.length > 1)));
   }
   if (record.kind === "dressUp" || record.kind === "appearance" || record.kind === "neighborOutfit")
-    add("装扮款式", mostSpecific(branch("服装").filter(({ path }) => path.length > 2)));
+    add("装扮款式", mostSpecific(branch("服装").filter(({ path }) => path.length > 2)), true);
   if (record.kind === "creature")
-    add("生物分类", mostSpecific(branch("生物").filter(({ path }) => path.length > 3)));
+    add("生物分类", mostSpecific(branch("生物").filter(({ path }) => path.length > 3)), true);
   if (record.kind === "furniture") {
     detailTags.furnitureType = mostSpecific(
       branch("家具").filter(({ path }) => path.length > 2 && path[1].internalName !== "放置方式"),

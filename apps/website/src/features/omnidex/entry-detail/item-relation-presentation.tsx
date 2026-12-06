@@ -53,7 +53,7 @@ export function giftPreferenceGroup(state: RelationState<"gifts">): DetailFieldG
       kind: "content",
       label: name,
       anchor: `gift-${level}`,
-      fullWidth: true,
+      fullWidth: neighbors.length > 2,
       value: neighbors.length ? (
         <NeighborAvatars
           hash={`preference-${level}`}
@@ -68,13 +68,13 @@ export function giftPreferenceGroup(state: RelationState<"gifts">): DetailFieldG
 }
 
 export function isletRelationFields(state: RelationState<"islets">) {
-  const basicFields: DetailField[] = [];
+  const sourceFields: DetailField[] = [];
   const encounterFields: DetailField[] = [];
-  if (state?.status === "error") basicFields.push(loadErrorField("关联星屿", state.retry));
+  if (state?.status === "error") sourceFields.push(loadErrorField("关联星屿", state.retry));
   if (state?.status === "ready") {
     for (const [role, label, hash, fields] of [
       ["creature", "出没星屿", "creatures", encounterFields],
-      ["specialty", "特产来源", "specialties", basicFields],
+      ["specialty", "特产来源", "specialties", sourceFields],
     ] as const) {
       const matches = state.value.filter((islet) => islet[role]);
       if (!matches.length) continue;
@@ -94,7 +94,7 @@ export function isletRelationFields(state: RelationState<"islets">) {
       });
     }
   }
-  return { basicFields, encounterFields };
+  return { sourceFields, encounterFields };
 }
 
 export function relatedVignetteFields(state: RelationState<"vignettes">): DetailField[] {

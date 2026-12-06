@@ -12,8 +12,9 @@ export function seedDetailPresentation(
   const { record } = detail;
   const { growth } = record;
   const fields: DetailField[] = [];
+  const resultFields: DetailField[] = [];
   if (growth.kind === "crop" && growth.harvestCount !== null)
-    fields.push(quantityField("收获茬数", `${growth.harvestCount} 茬`));
+    resultFields.push(quantityField("收获茬数", `${growth.harvestCount} 茬`));
   const sections: DetailSection[] = [
     { id: "plant-growth-heading", title: "生长阶段", content: <SeedGrowthStages seed={record} /> },
   ];
@@ -31,7 +32,8 @@ export function seedDetailPresentation(
   return {
     image: <ResourceImage image={record.image} name={record.name} eager />,
     classification: "种子",
-    fields,
+    resultFields,
+    relatedFields: fields,
     sections,
   };
 }

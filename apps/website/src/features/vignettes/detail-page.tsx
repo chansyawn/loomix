@@ -48,9 +48,11 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
       fieldGroups={[
         {
           title: "基本信息",
+          fields: [quantityField("尺寸", entry.size), textField("地形", entry.terrain)],
+        },
+        {
+          title: "关联条目",
           fields: [
-            quantityField("尺寸", entry.size),
-            textField("地形", entry.terrain),
             {
               kind: "content",
               label: "关联友邻",

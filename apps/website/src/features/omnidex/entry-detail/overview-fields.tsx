@@ -47,21 +47,28 @@ export function overviewFieldGroups(
   presentation: CatalogDetailPresentation,
   {
     basicFields = [],
+    acquisitionFields = [],
+    sourceFields = [],
+    priceFields = [],
+    relatedFields = [],
     encounterFields = [],
     giftPreferences,
   }: {
     basicFields?: readonly DetailField[];
+    acquisitionFields?: readonly DetailField[];
+    sourceFields?: readonly DetailField[];
+    priceFields?: readonly DetailField[];
+    relatedFields?: readonly DetailField[];
     encounterFields?: readonly DetailField[];
     giftPreferences?: DetailFieldGroup;
   } = {},
 ): DetailFieldGroup[] {
-  const fields = overview.tagGroups.map(({ label, tags }) => catalogTagField(label, tags));
+  const tags: DetailField[] = [];
   if (overview.ingredientTags.length)
-    fields.push({
+    tags.push({
       kind: "tags",
       label: "食材标签",
       anchor: "item-ingredient-tags",
-      fullWidth: true,
       value: overview.ingredientTags.map((tag) => ({
         key: tag.id,
         name: tag.name,
@@ -71,6 +78,13 @@ export function overviewFieldGroups(
         },
       })),
     });
+  if (overview.filterTags.length) tags.push(catalogTagField("筛选标签", overview.filterTags));
+  const fields = [...(presentation.classificationFields ?? [])];
+  const attributes: DetailField[] = [];
+  for (const group of overview.tagGroups) {
+    const target = group.classification ? fields : attributes;
+    target.push(catalogTagField(group.label, group.tags));
+  }
   const first = overview.memberships[0];
   if (first) {
     const { group, anchor } = collectionLabels[first.kind];
@@ -87,16 +101,28 @@ export function overviewFieldGroups(
       fullWidth: overview.memberships.length > 1 || overview.hasUnconfirmedMembership,
     });
   }
-  fields.push(...(presentation.fields ?? []), ...basicFields);
-  if (overview.filterTags.length)
-    fields.push({ ...catalogTagField("筛选标签", overview.filterTags), fullWidth: true });
-  const groups: DetailFieldGroup[] = [{ title: "基本信息", fields }];
-  if (presentation.encounterConditions)
-    groups.push({
-      ...presentation.encounterConditions,
-      fields: [...presentation.encounterConditions.fields, ...encounterFields],
-    });
-  if (giftPreferences) groups.push(giftPreferences);
-  if (presentation.consumptionEffects) groups.push(presentation.consumptionEffects);
-  return groups;
+  fields.push(...basicFields, ...(presentation.fields ?? []), ...attributes);
+  const conditions = presentation.encounterConditions;
+  const groups: DetailFieldGroup[] = [
+    { title: "基本信息", fields },
+    {
+      title: conditions?.title ?? "获取与条件",
+      fields: [
+        ...acquisitionFields,
+        ...(presentation.sourceFields ?? []),
+        ...sourceFields,
+        ...encounterFields,
+        ...(conditions?.fields ?? []),
+        ...priceFields,
+      ],
+    },
+    presentation.consumptionEffects ?? {
+      title: "产出与效果",
+      fields: presentation.resultFields ?? [],
+    },
+    { title: "关联条目", fields: [...(presentation.relatedFields ?? []), ...relatedFields] },
+    ...(giftPreferences ? [giftPreferences] : []),
+    { title: "浏览标签", maxColumns: 2, fields: tags },
+  ];
+  return groups.filter((group) => group.fields.length);
 }

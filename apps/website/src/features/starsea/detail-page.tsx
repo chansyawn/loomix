@@ -58,9 +58,9 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
                 destination: { to: "/starsea", search: { region: id } },
               })),
             },
-            ...neighborFields,
           ],
         },
+        { title: "关联条目", fields: neighborFields },
       ]}
       sections={sections}
     />

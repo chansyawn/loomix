@@ -12,7 +12,12 @@ export type DetailEntry = {
   note?: string;
   links?: readonly { id: number; name: string; destination: Destination }[];
 };
-export type DetailField = { label: string; anchor?: string; fullWidth?: boolean } & (
+export type DetailField = {
+  label: string;
+  anchor?: string;
+  fullWidth?: boolean;
+  startRow?: boolean;
+} & (
   | {
       kind: "text";
       value: string | null | undefined;
@@ -29,6 +34,7 @@ export type DetailFieldGroup = {
   title: string;
   anchor?: string;
   titleHint?: string;
+  maxColumns?: 2;
   fields: readonly DetailField[];
 };
 

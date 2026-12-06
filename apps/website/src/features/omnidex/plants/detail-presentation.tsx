@@ -41,11 +41,13 @@ export function plantsDetailPresentation(
     const fields: DetailField[] = [];
     if (detail.kind === "harvestablePlant")
       addRelationField(fields, "可收获", "plant-harvest", [detail.record.harvest]);
-    addSeedField(fields, detail.seeds);
+    const sourceFields: DetailField[] = [];
+    addSeedField(sourceFields, detail.seeds);
     return {
       image: <ResourceImage image={record.image} name={record.name} eager />,
       classification: record.stockCategory,
-      fields,
+      resultFields: fields,
+      sourceFields,
       sections: [],
     };
   }
@@ -61,21 +63,17 @@ function plantOrSeriesPresentation(
   const { record } = detail;
   const summary = record.summary;
   const fields: DetailField[] =
-    detail.kind === "item"
-      ? [
-          catalogTagField("产区", origins),
-          quantityField(
-            "收获茬数",
-            summary.harvestCounts.length > 0 ? `${summary.harvestCounts.join("、")} 茬` : null,
-          ),
-        ]
-      : plantSeriesFields(detail.record);
+    detail.kind === "item" ? [catalogTagField("产区", origins)] : plantSeriesFields(detail.record);
+  const sourceFields: DetailField[] = [];
+  const resultFields: DetailField[] = summary.harvestCounts.length
+    ? [quantityField("收获茬数", `${summary.harvestCounts.join("、")} 茬`)]
+    : [];
   const sections: DetailSection[] = [];
   if (detail.kind === "item") {
-    addSeedField(fields, detail.seeds);
-    addRelationField(fields, "来源植株", "plant-stocks", detail.stocks);
+    addSeedField(sourceFields, detail.seeds);
+    addRelationField(sourceFields, "来源植株", "plant-stocks", detail.stocks);
     if (detail.matureForms.length)
-      fields.push({
+      resultFields.push({
         kind: "entries",
         label: "成熟形态",
         anchor: "plant-mature",
@@ -92,7 +90,7 @@ function plantOrSeriesPresentation(
           })),
         })),
       });
-    addRelationField(fields, "来源树木", "plant-source-trees", detail.sourceTrees, {
+    addRelationField(sourceFields, "来源树木", "plant-source-trees", detail.sourceTrees, {
       collapsible: false,
     });
     if (detail.record.summary.drops.groups.length > 0)
@@ -122,6 +120,8 @@ function plantOrSeriesPresentation(
     image: <ResourceImage image={record.image} name={record.name} eager />,
     classification: detail.kind === "item" ? detail.record.category : summary.categories.join("、"),
     fields,
+    sourceFields,
+    resultFields,
     sections,
   };
 }
