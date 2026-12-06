@@ -20,7 +20,7 @@ function addSeedField(
   if (!seeds.length) return;
   fields.push({
     kind: "entries",
-    label: "关联种子",
+    label: "来源种子",
     anchor: "plant-seeds",
     fullWidth: seeds.length > 1,
     value: seeds.map((seed) => ({
@@ -73,9 +73,9 @@ function plantOrSeriesPresentation(
     addSeedField(sourceFields, detail.seeds);
     addRelationField(sourceFields, "来源植株", "plant-stocks", detail.stocks);
     if (detail.matureForms.length)
-      resultFields.push({
+      sourceFields.push({
         kind: "entries",
-        label: "成熟形态",
+        label: "来源植株的成熟形态",
         anchor: "plant-mature",
         fullWidth: true,
         value: detail.matureForms.map(({ key, stage, seeds }) => ({

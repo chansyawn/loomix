@@ -33,7 +33,7 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): CatalogDet
       textField("栖息地", displayValues(record.habitat)),
     ],
     encounterConditions: {
-      title: "出没条件",
+      title: "获取与出没",
       fields: [
         { ...textField("季节", displayValues(record.activeSeasons)), startRow: true },
         conceptField("时段", record.habitValues.activeTimes),

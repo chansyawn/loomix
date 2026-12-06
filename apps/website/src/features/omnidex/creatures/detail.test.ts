@@ -41,7 +41,7 @@ const data = { items: [first, second], series: [group, { ...group, id: 4, creatu
 afterEach(() => vi.unstubAllGlobals());
 
 describe("creatures details", () => {
-  it("出没条件按地点和时间展示，特产来源与出没星屿各自链接到对应栏目", () => {
+  it("获取与出没按地点和时间展示，特产来源与出没星屿各自链接到对应栏目", () => {
     const fish = {
       ...first,
       region: ["全地区"],
@@ -96,7 +96,7 @@ describe("creatures details", () => {
     expect(groups).toMatchObject([
       { title: "基本信息" },
       {
-        title: "出没条件",
+        title: "获取与出没",
         fields: [
           { label: "地区", value: "全地区" },
           { label: "栖息地", value: "河流、湖泊" },

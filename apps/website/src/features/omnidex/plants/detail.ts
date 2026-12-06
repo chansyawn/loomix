@@ -60,10 +60,25 @@ export function plantsDetail(
   if (view === "seeds") {
     const record = data.seeds.find((seed) => seed.id === id);
     if (!record) throw notFound();
+    const stages = new Set(record.growth.stages.map((stage) => stage.id));
+    const harvestIds = new Set(
+      data.stocks.flatMap((stock) =>
+        stages.has(stock.id) && "harvest" in stock ? [stock.harvest.id] : [],
+      ),
+    );
+    const grownIds = new Set(
+      record.growth.stages.filter((stage) => stage.id === stage.plantId).map((stage) => stage.id),
+    );
+    const resolve = (ids: Iterable<number>) =>
+      Array.from(ids).flatMap((plantId) => itemsById.get(plantId) ?? []);
     return {
       kind: "seed" as const,
       record,
-      items: record.plantIds.flatMap((plantId) => itemsById.get(plantId) ?? []),
+      harvests: resolve(harvestIds),
+      grownPlants: resolve(grownIds),
+      relatedPlants: resolve(
+        record.plantIds.filter((id) => !harvestIds.has(id) && !grownIds.has(id)),
+      ),
     };
   }
   const record = data.series.find((series) => series.id === id);

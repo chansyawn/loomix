@@ -45,7 +45,7 @@ export function dishesDetailPresentation(
     fields: [textField("口味", record.tastes?.join("、")), catalogTagField("星系风味", origins)],
     sourceFields: [
       ...(record.chanceSource
-        ? [textField("获得方式", chanceSourceLabel(record.chanceSource))]
+        ? [textField("概率获取条件", chanceSourceLabel(record.chanceSource))]
         : []),
       ...(unlock === null ? [] : [hintField("解锁条件", unlock)]),
       conceptField(
