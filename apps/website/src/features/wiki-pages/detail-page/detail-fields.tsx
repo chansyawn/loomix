@@ -96,7 +96,9 @@ function FieldList({ fields, maxColumns }: Pick<DetailFieldGroup, "fields" | "ma
                 fields.length > 1 &&
                 !maxColumns &&
                 ((typeof field.value === "string" && field.value.length > 18) ||
-                  (Array.isArray(field.value) && field.value.length > 2)) &&
+                  (field.kind === "textList"
+                    ? field.value.join(field.separator).length > 18
+                    : Array.isArray(field.value) && field.value.length > 2)) &&
                 "@min-[32rem]/detail-fields:col-span-4",
               fullWidth && "col-span-full",
               field.startRow && "col-start-1",

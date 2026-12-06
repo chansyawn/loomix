@@ -22,7 +22,7 @@ function addSeedField(
     kind: "entries",
     label: "来源种子",
     anchor: "plant-seeds",
-    fullWidth: seeds.length > 1,
+    fullWidth: seeds.length > 2,
     value: seeds.map((seed) => ({
       key: seed.id,
       name: seed.name,

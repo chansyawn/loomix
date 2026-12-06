@@ -5,7 +5,6 @@ import type { CatalogEntryDetail } from "./catalog-entry-detail";
 import { catalogDetailImageAspect } from "../category";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { DetailPage } from "@/features/wiki-pages/detail-page/detail-page";
-import { textField } from "@/features/wiki-pages/detail-page/field-model";
 import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
 import { dressUpDetailPresentation } from "../dress-up/detail-presentation";
 import type { HairDyeingRegion, ReadHairDyeing } from "../dress-up/hair-dyeing";
@@ -124,8 +123,10 @@ export function CatalogEntryPage({
         : [],
     acquisitionFields: [
       {
-        ...textField(acquisitionLabel, acquisitionHints?.join("\n")),
-        fullWidth: (acquisitionHints?.length ?? 0) > 2,
+        kind: "textList",
+        label: acquisitionLabel,
+        value: acquisitionHints ?? [],
+        separator: " ·",
       },
     ],
     priceFields: [

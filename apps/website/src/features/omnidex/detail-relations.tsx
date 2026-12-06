@@ -91,7 +91,7 @@ export function addRelationField(
     anchor,
     value: items.map(catalogRelationEntry),
     moreLabel: collapsible ? `其他${label}` : undefined,
-    fullWidth: items.length > 1,
+    fullWidth: items.length > 2,
   });
 }
 

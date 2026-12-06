@@ -22,6 +22,7 @@ export type DetailField = {
       kind: "text";
       value: string | null | undefined;
     }
+  | { kind: "textList"; value: readonly string[]; separator: string }
   | { kind: "quantity"; value: string | number | null; hash?: string }
   | { kind: "hint"; value: string | null; retry?: () => void; live?: boolean }
   | { kind: "tags"; value: readonly DetailTag[] }

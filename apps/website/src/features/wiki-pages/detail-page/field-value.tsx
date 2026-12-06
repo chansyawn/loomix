@@ -8,6 +8,21 @@ export function FieldValue({ field }: { field: DetailField }) {
   switch (field.kind) {
     case "text":
       return <p className="py-1 whitespace-pre-line">{field.value}</p>;
+    case "textList":
+      return (
+        <ul className="flex flex-wrap gap-x-1 py-1">
+          {field.value.map((text, index) => (
+            <li key={`${index}-${text}`} className="max-w-full min-w-0 whitespace-pre-line">
+              {text}
+              {index < field.value.length - 1 && (
+                <span aria-hidden="true" className="text-muted-foreground">
+                  {field.separator}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      );
     case "quantity":
       return (
         <p className="py-1 tabular-nums">
