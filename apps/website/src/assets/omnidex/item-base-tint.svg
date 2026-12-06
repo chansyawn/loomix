@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="tint" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(115.2 -21.84) scale(235.2 177.84)">
+      <stop offset=".68" stop-opacity="0"/>
+      <stop offset=".75" stop-opacity=".02"/>
+      <stop offset=".8" stop-opacity=".08"/>
+      <stop offset=".85" stop-opacity=".21"/>
+      <stop offset=".9" stop-opacity=".39"/>
+      <stop offset=".95" stop-opacity=".57"/>
+      <stop offset="1" stop-opacity=".73"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#tint)"/>
+</svg>
