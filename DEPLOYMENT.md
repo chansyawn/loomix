@@ -12,6 +12,10 @@
 
 合并到 `master` 后，[Deploy website](.github/workflows/deploy-website.yml) 自动验证并部署到 `https://loomix.fun`。手动重新部署可在 GitHub **Actions → Deploy website → Run workflow** 触发。
 
+正式工作流先把本次构建的 `assets/` 和 `SHA256SUMS` 存入 GitHub Actions，归档名为 `production-assets-<run>-<attempt>`，保留 90 天。随后读取线上 `/production-assets.json`，将旧页面仍可能请求的哈希文件合入本次部署。文件最后一次随当前页面发布的版本被替换时开始计时，至少保留 7 天，到期后在下一次部署清除。首次上线从第一份清单开始覆盖。
+
+历史归档失效时从当前正式站取回文件，核对清单中的 SHA-256；恢复或校验失败会中止部署。需要兼容旧标签页的回滚，请在 `master` 回退代码后走同一工作流重新发布。直接切换历史 Worker 或本地部署会绕过分包合并。验收时在发布前打开一个标签页，发布后首次进入尚未加载的路由，确认原分包 URL 仍返回 JavaScript。
+
 本地发布前先登录 Wrangler，或在根目录 `.env` 设置 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。CI 从 GitHub Secrets 读取这两个变量。本地发布命令在仓库根目录运行。
 
 ```sh
