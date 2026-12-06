@@ -55,16 +55,12 @@ export function DetailFields({ groups }: { groups: readonly DetailFieldGroup[] }
       Array.isArray(value) ? value.length > 0 : value != null && value !== "",
     );
     if (!fields.length) return null;
-    const compact = fields.length === 1;
     return (
       <section
         key={group.title}
         id={group.anchor}
         aria-label={group.title}
-        className={cn(
-          "grid min-w-0 gap-x-4 gap-y-1 border-t pt-2",
-          compact && "@min-[27rem]/detail-fields:grid-cols-[auto_minmax(0,1fr)]",
-        )}
+        className="grid min-w-0 gap-1"
       >
         <div className="flex items-start gap-1 pt-1 text-muted-foreground">
           <h2 className="text-sm font-medium">{group.title}</h2>

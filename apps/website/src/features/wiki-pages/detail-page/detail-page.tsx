@@ -85,7 +85,7 @@ export function DetailPage({
           </div>
           {titleMetadata}
         </div>
-        {description}
+        {description && <div className="[&+section]:border-t [&+section]:pt-3">{description}</div>}
         <DetailFields groups={fieldGroups} />
       </section>
       {sections.map((section) => (
@@ -206,7 +206,7 @@ export function DetailPageLoading({
           <Skeleton className="h-9 w-2/3 sm:h-10" />
           <Skeleton className="h-5 w-40" />
         </div>
-        <div className="grid gap-2 border-t pt-3">
+        <div className="grid gap-1">
           <Skeleton className="h-5 w-16" />
           <div className="grid gap-x-5 gap-y-2 @min-[27rem]/detail-fields:grid-cols-2">
             {Array.from({ length: 4 }, (_, index) => (
