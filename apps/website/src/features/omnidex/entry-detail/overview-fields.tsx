@@ -110,8 +110,8 @@ export function overviewFieldGroups(
       fields: [
         ...acquisitionFields,
         ...(presentation.sourceFields ?? []),
-        ...sourceFields,
         ...encounterFields,
+        ...sourceFields,
         ...(conditions?.fields ?? []),
         ...priceFields,
       ],

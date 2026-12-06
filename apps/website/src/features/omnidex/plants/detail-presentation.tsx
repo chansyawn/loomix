@@ -70,7 +70,6 @@ function plantOrSeriesPresentation(
     : [];
   const sections: DetailSection[] = [];
   if (detail.kind === "item") {
-    addSeedField(sourceFields, detail.seeds);
     addRelationField(sourceFields, "来源植株", "plant-stocks", detail.stocks);
     if (detail.matureForms.length)
       sourceFields.push({
@@ -93,6 +92,7 @@ function plantOrSeriesPresentation(
     addRelationField(sourceFields, "来源树木", "plant-source-trees", detail.sourceTrees, {
       collapsible: false,
     });
+    addSeedField(sourceFields, detail.seeds);
     if (detail.record.summary.drops.groups.length > 0)
       sections.push({
         id: "plant-drops",

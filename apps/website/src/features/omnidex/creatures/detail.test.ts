@@ -100,7 +100,6 @@ describe("creatures details", () => {
         fields: [
           { label: "地区", value: "全地区" },
           { label: "栖息地", value: "河流、湖泊" },
-          { label: "特产来源" },
           {
             kind: "inlineEntries",
             label: "出没星屿",
@@ -117,6 +116,7 @@ describe("creatures details", () => {
               },
             ],
           },
+          { label: "特产来源" },
           { label: "季节", value: "春、夏" },
           { label: "时段", kind: "content" },
           { label: "天气", value: null },
