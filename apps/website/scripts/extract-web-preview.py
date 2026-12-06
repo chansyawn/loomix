@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import shutil
@@ -14,8 +15,16 @@ def extract(archive: Path, target: Path) -> None:
         r"|preview-source-maps/assets/[\w.-]+\.(?:js|map))",
         re.ASCII,
     )
-    target.mkdir(exist_ok=False)
     with zipfile.ZipFile(archive) as source:
+        identity = json.loads(source.read("preview-build.json"))
+        if (
+            identity["pr_head_sha"] != os.environ["PR_HEAD_SHA"]
+            or identity["build_sha"] != os.environ["BUILD_SHA"]
+            or identity["run_id"] != os.environ["BUILD_RUN"]
+            or identity["run_attempt"] != os.environ["BUILD_ATTEMPT"]
+        ):
+            raise ValueError("Preview archive does not match the triggering build")
+        target.mkdir(exist_ok=False)
         for item in source.infolist():
             if item.is_dir() or not allowed.fullmatch(item.filename):
                 continue
@@ -28,4 +37,5 @@ def extract(archive: Path, target: Path) -> None:
 
 
 if __name__ == "__main__":
-    extract(Path(os.environ["RUNNER_TEMP"]) / "web-preview.zip", Path(sys.argv[1]))
+    (archive,) = (Path(os.environ["RUNNER_TEMP"]) / "web-preview").iterdir()
+    extract(archive, Path(sys.argv[1]))
