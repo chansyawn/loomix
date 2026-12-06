@@ -1,16 +1,40 @@
-import { SparkleIcon } from "lucide-react";
-import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { ResourceImage } from "@/features/resources/resource-image";
+import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { Skeleton } from "@/ui/components/skeleton";
 import { VignetteLink, type VignetteOrigin } from "./navigation";
 import type { VignetteSummary } from "./view";
 
 const cardClass =
-  "block min-w-0 overflow-hidden rounded-3xl bg-[#5dad91] text-center text-[#15372e] [--vignette-frame:#fffbd9] [--vignette-trim:#bbe752] dark:bg-[#31594c] dark:text-[#eef6dc] dark:[--vignette-frame:#8a9271] dark:[--vignette-trim:#7c9c52]";
-const frameClass =
-  "relative bg-[linear-gradient(to_bottom,var(--vignette-frame)_0_84%,var(--vignette-trim)_84%_88%,transparent_88%)] px-1.5 pt-1.5";
-const coverClass = "relative aspect-2/1 overflow-hidden rounded-2xl bg-muted";
-const captionClass = "flex h-10 min-w-0 items-center justify-center px-3";
+  "vignette-card-base relative block aspect-412/272 min-w-0 rounded-[9%] text-center text-[#fffbd9]";
+const coverClass =
+  "vignette-cover-mask absolute inset-x-[2.67%] top-[4.06%] h-[74.82%] overflow-hidden bg-muted";
+const captionClass =
+  "absolute inset-x-[7.28%] bottom-[3.68%] flex h-[14.71%] items-center justify-center";
+
+function VignetteStars({ stars }: { stars: number }) {
+  const extension = (stars - 1) * 27;
+  return (
+    <svg
+      role="img"
+      aria-label={`${stars} 星`}
+      viewBox="0 0 390 204"
+      className="pointer-events-none absolute inset-0 size-full"
+    >
+      <path
+        fill="currentColor"
+        d={`M0 0H${62 + extension}c-12 0-17 2-18 8l-1 9c-1 9-9 15-21 15H15C6 32 1 37 0 46Z`}
+      />
+      {Array.from({ length: stars }, (_, index) => (
+        <path
+          key={index}
+          transform={`translate(${23 + index * 27} 15)`}
+          className="fill-current text-[#f4cb68]"
+          d="M-1-9Q2-11 4-6 5-4 8-3 12 0 8 3 5 4 4 6 2 11-1 9-3 8-5 4-11 2-9-2-8-4-5-5-3-9-1-9Z"
+        />
+      ))}
+    </svg>
+  );
+}
 
 export function VignetteCard({
   entry,
@@ -23,35 +47,20 @@ export function VignetteCard({
     <VignetteLink
       entry={entry}
       origin={origin}
-      className={`${cardClass} outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+      className={`${cardClass} @container outline-none focus-visible:ring-2 focus-visible:ring-ring`}
     >
-      <div className={frameClass}>
-        <div className={coverClass}>
-          <ResourceImage
-            image={entry.image}
-            name=""
-            variant="cover"
-            className="aspect-auto size-full"
-          />
-        </div>
-        <span
-          role="img"
-          aria-label={`${entry.stars} 星`}
-          className="absolute top-0 left-0 flex gap-0.5 rounded-br-xl bg-(--vignette-frame) pt-2 pr-2.5 pb-1.5 pl-3 text-[#bc8023] dark:text-[#4f3108]"
-        >
-          {Array.from({ length: entry.stars }, (_, index) => (
-            <SparkleIcon
-              key={index}
-              aria-hidden="true"
-              strokeWidth={3}
-              className="size-3.5 fill-current"
-            />
-          ))}
-        </span>
+      <div className={coverClass}>
+        <ResourceImage
+          image={entry.image}
+          name=""
+          variant="cover"
+          className="aspect-auto size-full"
+        />
+        <VignetteStars stars={entry.stars} />
       </div>
       <div className={captionClass}>
         <h2
-          className="max-w-full truncate font-heading text-base/6 font-semibold"
+          className="truncate font-heading text-[clamp(0.875rem,6.5cqw,1.5rem)] leading-tight font-semibold"
           title={entry.name}
         >
           {entry.name}
@@ -65,13 +74,11 @@ export const vignetteCardPresentation = {
   grid: wideGrid,
   card: (
     <div aria-hidden="true" className={cardClass}>
-      <div className={frameClass}>
-        <div className={coverClass}>
-          <Skeleton className="size-full" />
-        </div>
+      <div className={coverClass}>
+        <Skeleton className="size-full" />
       </div>
       <div className={captionClass}>
-        <Skeleton className="h-5 w-3/5" />
+        <Skeleton className="h-1/2 w-2/5" />
       </div>
     </div>
   ),
