@@ -1,0 +1,106 @@
+name: Publish verified R2 web preview
+
+on:
+  workflow_run:
+    workflows: [Preview website]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  publish:
+    if: >-
+      vars.R2_WEB_PREVIEW != '' && vars.R2_WEB_PREVIEW != 'false' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: web-preview-publisher
+    concurrency:
+      group: r2-preview-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      statuses: write
+    env:
+      BUILD_RUN: ${{ github.event.workflow_run.id }}
+      BUILD_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      R2_WEB_PREVIEW: ${{ vars.R2_WEB_PREVIEW }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify triggering build and archive
+        run: bash apps/website/scripts/preview-run.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Report pending preview
+        if: env.PR_NUMBER != ''
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$BUILD_SHA" \
+            -f context='Preview website' -f state=pending -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        if: env.PR_NUMBER != ''
+        with:
+          run-install: false
+          cache: false
+      - run: vp install --frozen-lockfile
+        if: env.PR_NUMBER != ''
+      - name: Stage verified files using trusted configuration
+        if: env.PR_NUMBER != ''
+        working-directory: apps/website
+        run: |
+          python3 scripts/extract-web-preview.py dist
+          cp public/_headers dist/client/_headers
+          jq -n --arg account "$CLOUDFLARE_ACCOUNT_ID" '{
+            name: "loomix-website", account_id: $account, main: "index.js",
+            compatibility_date: "2026-10-19", compatibility_flags: ["nodejs_compat"],
+            no_bundle: true, rules: [{type:"ESModule", globs:["**/*.js"]}],
+            assets: {directory:"../client"}, previews: {}
+          }' > dist/server/wrangler.json
+          vp exec node scripts/built-resource.ts
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Upload source maps
+        if: env.PR_NUMBER != ''
+        working-directory: apps/website
+        run: vp exec sentry sourcemap upload dist/preview-source-maps --release "$BUILD_SHA" --no-rewrite
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: chansyawn
+          SENTRY_PROJECT: loomix-website-validation
+      - name: Publish immutable assets
+        if: env.PR_NUMBER != ''
+        working-directory: apps/website
+        run: vp exec node scripts/publish-web-preview.ts
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_PARENT_API_TOKEN: ${{ secrets.R2_PARENT_API_TOKEN }}
+          R2_PARENT_ACCESS_KEY_ID: ${{ secrets.R2_PARENT_ACCESS_KEY_ID }}
+      - name: Deploy and verify
+        if: env.PR_NUMBER != ''
+        run: |
+          bash apps/website/scripts/preview-run.sh recheck
+          cd apps/website
+          vp exec node scripts/preview-lifecycle.ts deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Report verified result
+        if: always() && env.BUILD_SHA != ''
+        env:
+          JOB_STATUS: ${{ job.status }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash apps/website/scripts/preview-run.sh recheck
+          state=failure
+          if [[ "$JOB_STATUS" == success ]]; then state=success; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$BUILD_SHA" \
+            -f context='Preview website' -f state="$state" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

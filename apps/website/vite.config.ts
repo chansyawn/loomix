@@ -10,12 +10,14 @@ import { localResources } from "./scripts/local-resources.ts";
 import { repoRoot, resolveResourceConfig } from "./scripts/resource-config.ts";
 import { builtResourceFile } from "./scripts/built-resource.ts";
 import { websiteMonitoring } from "./scripts/monitoring-config.ts";
+import { previewAssetBase } from "./scripts/web-build.ts";
 
 const config = defineConfig(({ mode, command }) => {
   const resources = resolveResourceConfig(mode);
   const monitoring =
     command === "build" ? websiteMonitoring(mode, resources.resourceBaseUrl) : null;
   return {
+    base: command === "build" ? previewAssetBase(process.env) : "/",
     envDir: repoRoot,
     environments: { client: { build: { sourcemap: monitoring ? "hidden" : false } } },
     run: {
