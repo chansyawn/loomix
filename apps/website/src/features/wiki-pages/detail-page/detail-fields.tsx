@@ -60,7 +60,7 @@ export function DetailFields({ groups }: { groups: readonly DetailFieldGroup[] }
         key={group.title}
         id={group.anchor}
         aria-label={group.title}
-        className="grid min-w-0 gap-1"
+        className="grid min-w-0 gap-1 first-of-type:border-t first-of-type:pt-3"
       >
         <div className="flex items-start gap-1 pt-1 text-muted-foreground">
           <h2 className="text-sm font-medium">{group.title}</h2>

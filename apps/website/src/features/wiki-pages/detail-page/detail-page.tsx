@@ -85,7 +85,7 @@ export function DetailPage({
           </div>
           {titleMetadata}
         </div>
-        {description && <div className="[&+section]:border-t [&+section]:pt-3">{description}</div>}
+        {description && <div>{description}</div>}
         <DetailFields groups={fieldGroups} />
       </section>
       {sections.map((section) => (
