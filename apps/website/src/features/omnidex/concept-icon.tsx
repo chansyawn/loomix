@@ -37,7 +37,10 @@ export function ConceptValues({ values }: { values: readonly ConceptValue[] }) {
   return values.map((value, index) => (
     <span key={value.label}>
       {index > 0 && "，"}
-      <ConceptIcon icon={value.icon} /> {value.label}
+      <span className="inline-flex items-center gap-1">
+        <ConceptIcon icon={value.icon} />
+        <span className="self-baseline">{value.label}</span>
+      </span>
     </span>
   ));
 }

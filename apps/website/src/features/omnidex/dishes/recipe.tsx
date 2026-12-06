@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useOmnidexOrigin } from "../navigation";
-import { ConceptIcon } from "../concept-icon";
+import { ConceptValues } from "../concept-icon";
 import { unlockConditionLabel } from "./presentation";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { CardFaceImage } from "@/features/resources/card-face-image";
@@ -15,6 +15,7 @@ import {
   AccordionTrigger,
 } from "@/ui/components/accordion";
 import { Badge } from "@/ui/components/badge";
+import { Card, CardContent } from "@/ui/components/card";
 import type { DishesDetail } from "./detail";
 import {
   buildDishRecipeSlots,
@@ -144,28 +145,32 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
   const recipe = (
     <div className="grid min-w-0 gap-3">
       {(record.cookware || record.difficulty || record.unlockCondition) && (
-        <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm/6">
-          {[
-            { label: "炊具", value: record.cookware, icon: record.cookwareIcon },
-            { label: "难度", value: record.difficulty, icon: record.difficultyIcon },
-          ].map(
-            ({ label, value, icon }) =>
-              value && (
-                <div key={label} className="flex items-baseline gap-2">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd>
-                    <ConceptIcon icon={icon} /> {value}
-                  </dd>
+        <Card size="sm">
+          <CardContent>
+            <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm/6">
+              {[
+                { label: "炊具", value: record.cookware, icon: record.cookwareIcon },
+                { label: "难度", value: record.difficulty, icon: record.difficultyIcon },
+              ].map(
+                ({ label, value, icon }) =>
+                  value && (
+                    <div key={label} className="flex items-baseline gap-2">
+                      <dt className="text-muted-foreground">{label}</dt>
+                      <dd>
+                        <ConceptValues values={[{ label: value, icon }]} />
+                      </dd>
+                    </div>
+                  ),
+              )}
+              {record.unlockCondition && (
+                <div className="flex min-w-0 items-baseline gap-2">
+                  <dt className="shrink-0 text-muted-foreground">解锁条件</dt>
+                  <dd>{unlockConditionLabel(record.unlockCondition)}</dd>
                 </div>
-              ),
-          )}
-          {record.unlockCondition && (
-            <div className="flex min-w-0 items-baseline gap-2">
-              <dt className="shrink-0 text-muted-foreground">解锁条件</dt>
-              <dd>{unlockConditionLabel(record.unlockCondition)}</dd>
-            </div>
-          )}
-        </dl>
+              )}
+            </dl>
+          </CardContent>
+        </Card>
       )}
       <DishRecipeSlots slots={slots} />
     </div>
@@ -175,12 +180,12 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
   const link = { ...dishRecipeLocation(record.id), state: { omnidexOrigin: origin } };
   return (
     <div className="@container/recipes min-w-0">
-      <div className="grid items-start gap-4 @min-[26rem]/recipes:grid-cols-[9rem_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 @md/recipes:grid-cols-[9rem_minmax(0,1fr)]">
         <ul className="grid min-w-0 gap-4">
           {record.recipeItems.map((item) => (
             <li
               key={item.id}
-              className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-2 @min-[26rem]/recipes:grid-cols-1"
+              className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-2 @md/recipes:grid-cols-1"
             >
               <Link
                 {...link}
