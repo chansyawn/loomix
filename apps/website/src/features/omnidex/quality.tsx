@@ -1,10 +1,7 @@
 import { cn } from "cn";
 import { Badge } from "@/ui/components/badge";
-import CommonMarker from "@/assets/quality-markers/common.svg?react";
-import FineMarker from "@/assets/quality-markers/fine.svg?react";
-import RareMarker from "@/assets/quality-markers/rare.svg?react";
-import ExcellentMarker from "@/assets/quality-markers/excellent.svg?react";
-import MiracleMarker from "@/assets/quality-markers/miracle.svg?react";
+import prismaticMarker from "@/assets/quality-markers/prismatic.svg";
+import MarkerStar from "@/assets/quality-markers/star.svg?react";
 
 export const qualityNames = ["普通", "优质", "珍稀", "特等", "奇迹"];
 export const qualityBackgrounds = [
@@ -14,13 +11,27 @@ export const qualityBackgrounds = [
   "var(--quality-excellent)",
   "var(--quality-miracle)",
 ];
-const qualityMarkers = [CommonMarker, FineMarker, RareMarker, ExcellentMarker, MiracleMarker];
+const markerFills = ["#a49e87", "#83b4ba", "#9d84a3", "#debe4a", "#a49e87"];
 
 export function QualityMarker({ quality }: { quality: number }) {
-  const Marker = qualityMarkers[quality];
-  if (!Marker) return null;
+  const fill = markerFills[quality];
+  if (!fill) return null;
 
-  return <Marker aria-hidden="true" width={32} height={48} className="h-9 w-auto shrink-0" />;
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 33 54"
+      width="33"
+      height="54"
+      className="h-9 w-auto shrink-0"
+    >
+      <rect x="1" y="1" width="31" height="52" rx="15" fill={fill} />
+      {quality === 4 && (
+        <image href={prismaticMarker} width="33" height="54" preserveAspectRatio="none" />
+      )}
+      <MarkerStar x="6.5" y="17.4" width="20" height="19" transform="rotate(-14.2 16.5 26.9)" />
+    </svg>
+  );
 }
 
 export function QualityBadge({ quality }: { quality: number | null }) {

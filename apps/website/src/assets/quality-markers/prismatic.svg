@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 54" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="left" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e4d9c1"/>
+      <stop offset=".13" stop-color="#f0e0bf"/>
+      <stop offset=".26" stop-color="#f5e4c9"/>
+      <stop offset=".407" stop-color="#ebd9ba"/>
+      <stop offset=".556" stop-color="#e4bfa5"/>
+      <stop offset=".667" stop-color="#deb2a5"/>
+      <stop offset=".778" stop-color="#b899b2"/>
+      <stop offset=".889" stop-color="#8f84c9"/>
+      <stop offset="1" stop-color="#9880d6"/>
+    </linearGradient>
+    <linearGradient id="center" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ccd8b7"/>
+      <stop offset=".13" stop-color="#eee0be"/>
+      <stop offset=".26" stop-color="#fce8cd"/>
+      <stop offset=".407" stop-color="#f8dfb9"/>
+      <stop offset=".556" stop-color="#edc7a0"/>
+      <stop offset=".667" stop-color="#d2b0aa"/>
+      <stop offset=".778" stop-color="#a996bb"/>
+      <stop offset=".889" stop-color="#8884ca"/>
+      <stop offset="1" stop-color="#7a76d3"/>
+    </linearGradient>
+    <linearGradient id="right" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6fc1e1"/>
+      <stop offset=".13" stop-color="#8fcbcc"/>
+      <stop offset=".26" stop-color="#a9ccbc"/>
+      <stop offset=".407" stop-color="#c3ccb4"/>
+      <stop offset=".556" stop-color="#c4c9b7"/>
+      <stop offset=".667" stop-color="#a0afc7"/>
+      <stop offset=".778" stop-color="#8397d2"/>
+      <stop offset=".889" stop-color="#6779db"/>
+      <stop offset="1" stop-color="#3f58e8"/>
+    </linearGradient>
+    <linearGradient id="fade-center" gradientUnits="userSpaceOnUse" x1="2" x2="12">
+      <stop/><stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <linearGradient id="fade-right" gradientUnits="userSpaceOnUse" x1="12" x2="30">
+      <stop/><stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="center-mask"><rect width="32" height="54" fill="url(#fade-center)"/></mask>
+    <mask id="right-mask"><rect width="32" height="54" fill="url(#fade-right)"/></mask>
+    <clipPath id="capsule"><rect x="1" y="1" width="30" height="52" rx="15"/></clipPath>
+  </defs>
+  <g clip-path="url(#capsule)">
+    <rect width="32" height="54" fill="url(#left)"/>
+    <rect width="32" height="54" fill="url(#center)" mask="url(#center-mask)"/>
+    <rect width="32" height="54" fill="url(#right)" mask="url(#right-mask)"/>
+  </g>
+</svg>
