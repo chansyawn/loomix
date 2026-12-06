@@ -55,10 +55,8 @@ export function ItemDisplayCard({
           name=""
           variant="thumbnail"
           className={cn(
-            "absolute aspect-auto motion-safe:transition-transform motion-safe:group-hover:-translate-y-1",
-            imageSize === "compact"
-              ? "inset-x-[20%] bottom-[14%] h-[74%]"
-              : "inset-x-[12%] top-[-4%] h-[90%]",
+            "absolute inset-x-[12%] top-[-9%] aspect-auto h-[95%] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1",
+            imageSize === "compact" && "scale-78",
           )}
         />
       </span>
