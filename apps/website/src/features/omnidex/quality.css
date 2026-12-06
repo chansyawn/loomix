@@ -28,7 +28,10 @@
   position: absolute;
   inset: 0;
   background: url("../../assets/omnidex/item-base-prismatic.svg") center / 100% 100% no-repeat;
+  @apply prismatic-shine;
+}
 
+@utility prismatic-shine {
   @media (prefers-reduced-motion: no-preference) {
     &::after {
       content: "";
@@ -55,4 +58,34 @@
   position: absolute;
   inset: 0;
   mask: url("../../assets/omnidex/item-base-tint.svg") center / 100% 100% no-repeat;
+}
+
+@utility outfit-display-panel {
+  position: absolute;
+  inset: 2.3585% 3.5256% auto;
+  aspect-ratio: 290 / 292;
+  background: #e2e2ce;
+  mask: url("../../assets/omnidex/dress-up-outfit-panel.svg") center / contain no-repeat;
+}
+
+@utility outfit-display-tint {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 290 / 208;
+  background: currentColor;
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 68%),
+    rgb(0 0 0 / 54%) 19%,
+    rgb(0 0 0 / 29.4%) 50%,
+    rgb(0 0 0 / 8.6%) 80%,
+    transparent
+  );
+}
+
+@utility outfit-display-prismatic {
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/omnidex/dress-up-outfit-prismatic.svg") center / cover;
+  @apply prismatic-shine;
 }

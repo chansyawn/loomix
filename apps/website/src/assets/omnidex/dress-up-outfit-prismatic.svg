@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 292">
+  <defs>
+    <linearGradient id="top">
+      <stop stop-color="#99a2d9"/><stop offset=".2" stop-color="#9ca2d9"/>
+      <stop offset=".4" stop-color="#a7abd3"/><stop offset=".6" stop-color="#e1d7bd"/>
+      <stop offset=".8" stop-color="#c6c3c6"/><stop offset="1" stop-color="#9da4d8"/>
+    </linearGradient>
+    <linearGradient id="upper">
+      <stop stop-color="#a5a7d6"/><stop offset=".2" stop-color="#c3b6c6"/>
+      <stop offset=".4" stop-color="#e1d3ba"/><stop offset=".6" stop-color="#ecddba"/>
+      <stop offset=".8" stop-color="#e6dbbd"/><stop offset="1" stop-color="#acb7d3"/>
+    </linearGradient>
+    <linearGradient id="middle">
+      <stop stop-color="#d0bfc3"/><stop offset=".2" stop-color="#e1cbba"/>
+      <stop offset=".4" stop-color="#e7dbbd"/><stop offset=".6" stop-color="#e1ddc0"/>
+      <stop offset=".8" stop-color="#bbd8d1"/><stop offset="1" stop-color="#b0d3d6"/>
+    </linearGradient>
+    <linearGradient id="lower">
+      <stop stop-color="#e1d4c2"/><stop offset=".2" stop-color="#e4d7c6"/>
+      <stop offset=".4" stop-color="#e1d9c5"/><stop offset=".6" stop-color="#c6dcd3"/>
+      <stop offset=".8" stop-color="#c3dcd3"/><stop offset="1" stop-color="#c5dcd3"/>
+    </linearGradient>
+    <linearGradient id="bottom">
+      <stop stop-color="#e1dfcb"/><stop offset=".4" stop-color="#dee0ce"/>
+      <stop offset="1" stop-color="#dbe0d0"/>
+    </linearGradient>
+    <linearGradient id="fade" x2="0" y2=".5">
+      <stop stop-color="black"/><stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="blend" maskContentUnits="objectBoundingBox">
+      <rect width="1" height="1" fill="url(#fade)"/>
+    </mask>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#top)"/>
+  <rect width="100%" height="50%" fill="url(#upper)" mask="url(#blend)"/>
+  <rect y="25%" width="100%" height="50%" fill="url(#middle)" mask="url(#blend)"/>
+  <rect y="50%" width="100%" height="50%" fill="url(#lower)" mask="url(#blend)"/>
+  <rect y="75%" width="100%" height="50%" fill="url(#bottom)" mask="url(#blend)"/>
+</svg>
