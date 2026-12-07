@@ -3,7 +3,10 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { categoryNames } from "@/features/omnidex/category";
 import { purchasePriceTiers } from "@/features/omnidex/data/purchase-quotes";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
+import { InspoCardFace } from "@/features/omnidex/inspo-card-face";
 import { CatalogNameCell } from "@/features/omnidex/table-columns";
+import { CardFaceImage } from "@/features/resources/card-face-image";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { TextCell } from "@/features/wiki-pages/list-page/table-columns";
 import { useScrollGeometry } from "@/features/wiki-pages/list-page/use-scroll-geometry";
 import { wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
@@ -166,8 +169,13 @@ function ShopPriceRows({
           <TableCell>
             <CatalogNameCell
               record={row}
-              location={row.hasDetail ? priceEntryLocation(row.id, row.purchase.length > 0) : null}
+              location={
+                row.hasDetail
+                  ? priceEntryLocation(row.id, row.purchase.length > 0)
+                  : (row.card?.location ?? null)
+              }
               nameClassName="max-sm:wrap-anywhere max-sm:whitespace-normal"
+              thumbnail={row.card ? <ShopCardThumbnail card={row.card} /> : undefined}
             />
           </TableCell>
           {categoryColumn && (
@@ -200,6 +208,27 @@ function ShopPriceRows({
       ))}
       <PriceSpacer height={below} columns={columns} />
     </TableBody>
+  );
+}
+
+function ShopCardThumbnail({ card }: { card: NonNullable<ShopRow["card"]> }) {
+  return (
+    <div className="grid size-10 grid-cols-1 grid-rows-1 place-items-center">
+      {card.kind === "inspoCard" ? (
+        <InspoCardFace {...card.face} productName={card.productName} className="h-full w-auto" />
+      ) : card.background ? (
+        <CardFaceImage
+          background={card.background}
+          image={card.image}
+          className={cn(
+            "h-full",
+            card.kind === "appearanceUnlockCard" ? "aspect-212/252" : "aspect-212/254",
+          )}
+        />
+      ) : (
+        <ResourceImage image={card.image} name="" variant="thumbnail" className="size-full" />
+      )}
+    </div>
   );
 }
 

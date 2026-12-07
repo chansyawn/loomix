@@ -6,7 +6,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { expect, test } from "vite-plus/test";
-import { catalogFixture } from "@/features/omnidex/data/fixture";
+import { catalogFixture, imageIndexFixture } from "@/features/omnidex/data/fixture";
 import { indexPurchaseQuotes } from "@/features/omnidex/data/purchase-quotes";
 import { buildShopData, selectShop } from "./data";
 import { defaultShopId, shopIdFromPath, shopLocation } from "./location";
@@ -91,7 +91,7 @@ function fixture() {
     },
     { ...cup, id: "galacticBazaar:test", shopId: "galacticBazaar", deliveredItemId: 7 },
   );
-  const data = buildShopData(catalog, () => null);
+  const data = buildShopData(catalog, imageIndexFixture(catalog));
   return { catalog, data, glenns: selectShop(data, defaultShopId)! };
 }
 
@@ -133,7 +133,7 @@ test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
     });
   }
   const wardrobe = selectShop(
-    buildShopData(catalog, () => null),
+    buildShopData(catalog, imageIndexFixture(catalog)),
     "neighborWardrobe",
   )!;
   const filters = shopFilterOptions(wardrobe);
@@ -179,12 +179,15 @@ test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
 
 test("无价格的默认商店仍可打开", () => {
   const { catalog } = fixture();
-  const empty = buildShopData({ ...catalog, purchaseOffers: [], recyclePrices: [] }, () => null);
+  const empty = buildShopData(
+    { ...catalog, purchaseOffers: [], recyclePrices: [] },
+    imageIndexFixture(catalog),
+  );
   expect(selectShop(empty, defaultShopId)?.rows.size).toBe(0);
   expect(empty.visibleShops.map(({ id }) => id)).toEqual([defaultShopId]);
 });
 
-test("有价格的正式卡片和菜谱可查看，独立详情只决定是否链接", () => {
+test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自身", () => {
   const { catalog } = catalogFixture({}, [
     { kind: "reference", id: 1, name: "礼帽魔术券" },
     {
@@ -193,14 +196,15 @@ test("有价格的正式卡片和菜谱可查看，独立详情只决定是否�
       name: "创想卡",
       inspoBoxId: null,
       recipe: { productId: 6, materials: null },
-      front: { background: null },
+      front: { background: { assetId: "inspo-frame", variant: "card-background" } },
+      quality: 2,
     },
     {
       kind: "appearanceUnlockCard",
       id: 3,
       name: "外观解锁卡",
       unlocksAppearanceId: 7,
-      front: null,
+      front: { background: { assetId: "appearance-frame", variant: "card-background" } },
     },
     {
       kind: "cookingRecipeItem",
@@ -210,13 +214,30 @@ test("有价格的正式卡片和菜谱可查看，独立详情只决定是否�
       front: { background: { assetId: "recipe", variant: "card-background" } },
     },
     { kind: "material", id: 5, name: "未报价物品" },
-    { kind: "furniture", id: 6, name: "庭院柚木桥" },
-    { kind: "appearance", id: 7, name: "淑女双卷" },
-    { kind: "dish", id: 8, name: "蒸海鲜" },
+    {
+      kind: "furniture",
+      id: 6,
+      name: "庭院柚木桥",
+      image: { assetId: "bridge", variant: "icon" },
+    },
+    {
+      kind: "appearance",
+      id: 7,
+      name: "淑女双卷",
+      image: { assetId: "hairstyle", variant: "icon" },
+    },
+    { kind: "dish", id: 8, name: "蒸海鲜", image: { assetId: "dish", variant: "icon" } },
+    {
+      kind: "appearanceUnlockCard",
+      id: 9,
+      name: "旧版外观解锁卡",
+      unlocksAppearanceId: 7,
+      front: null,
+    },
     { kind: "material", id: 200002, name: "碎钱" },
   ]);
   catalog.shops.push({ id: defaultShopId, name: "格连商店" });
-  for (const id of [1, 2, 3, 4]) {
+  for (const id of [1, 2, 3, 4, 9]) {
     catalog.purchaseOffers.push({
       id: `glennsGoods:${id}`,
       shopId: defaultShopId,
@@ -228,14 +249,51 @@ test("有价格的正式卡片和菜谱可查看，独立详情只决定是否�
   catalog.recyclePrices.push(
     ...[2, 3, 4].map((id) => glennsRecycle(id, { kind: "base", amount: 24 })),
   );
-  const data = selectShop(
-    buildShopData(catalog, () => null),
-    defaultShopId,
-  )!;
-  expect([...data.rows.values()].map(({ id, hasDetail }) => [id, hasDetail])).toEqual([
-    [2, false],
-    [3, false],
-    [4, false],
+  const { rows } = selectShop(buildShopData(catalog, imageIndexFixture(catalog)), defaultShopId)!;
+  expect([...rows.keys()]).toEqual([2, 3, 4, 9]);
+  expect([...rows.values()]).toMatchObject([
+    {
+      hasDetail: false,
+      purchase: [{ price: { kind: "fixed", amount: 60 } }],
+      recycle: { price: { kind: "base", amount: 24 } },
+      card: {
+        kind: "inspoCard",
+        face: {
+          background: { file: "inspo-frame", width: 256, height: 256 },
+          foreground: "bridge",
+          quality: 2,
+        },
+        productName: "庭院柚木桥",
+        location: { to: "/catalog/$id", params: { id: "6" }, hash: "furniture-recipes" },
+      },
+    },
+    {
+      hasDetail: false,
+      card: {
+        kind: "appearanceUnlockCard",
+        background: "appearance-frame",
+        image: "hairstyle",
+        location: { to: "/catalog/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
+      },
+    },
+    {
+      hasDetail: false,
+      card: {
+        kind: "cookingRecipeItem",
+        background: "recipe",
+        image: "dish",
+        location: { to: "/catalog/$id", params: { id: "8" }, hash: "dish-recipe" },
+      },
+    },
+    {
+      hasDetail: false,
+      card: {
+        kind: "appearanceUnlockCard",
+        background: null,
+        image: "hairstyle",
+        location: { to: "/catalog/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
+      },
+    },
   ]);
 });
 
@@ -266,10 +324,7 @@ test.each([
 ])("只有 $kind 回收价时的排序依据", ({ kind, sort }) => {
   const { catalog } = fixture();
   catalog.recyclePrices = catalog.recyclePrices.filter(({ price }) => price.kind === kind);
-  const glenns = selectShop(
-    buildShopData(catalog, () => null),
-    defaultShopId,
-  )!;
+  const glenns = selectShop(buildShopData(catalog, imageIndexFixture(catalog)), defaultShopId)!;
   expect(shopSortOptions(glenns).recycle).toBe(sort);
 });
 

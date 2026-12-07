@@ -1,18 +1,8 @@
 import type { createImageResolver } from "@loomix/schema/assets";
-import {
-  hasCatalogItemDetail,
-  type Catalog,
-  type ListedItem,
-  type PurchaseOffer,
-} from "@loomix/schema/catalog";
+import { hasCatalogItemDetail, type Catalog, type PurchaseOffer } from "@loomix/schema/catalog";
 import type { HairDyeing } from "@loomix/schema/hair-dyeing";
 import { catalogCategory, categoryNames } from "../category";
-import {
-  appearanceUnlockCardsAnchor,
-  catalogEntryLocation,
-  dishRecipeLocation,
-  furnitureRecipesAnchor,
-} from "../entry-location";
+import { catalogCardLocation, catalogEntryLocation } from "../entry-location";
 import { listedPurchaseOffers } from "@/features/shops/quotes";
 import { purchasePriceTiers } from "../data/purchase-quotes";
 import { indexListedItems } from "../data/listed-items";
@@ -56,30 +46,13 @@ export function utilityPaymentUses(
       name: item.name,
       image: image(item.image),
       category: categoryNames[catalogCategory(item)],
-      destination: paymentItemLocation(item, listedById),
+      destination: hasCatalogItemDetail(item)
+        ? catalogEntryLocation(item)
+        : catalogCardLocation(item, listedById),
       ...summarizePaymentOffers(group, shopNames),
     };
   });
   return { shops: paymentShops, rows };
-}
-
-function paymentItemLocation(item: ListedItem, items: ReadonlyMap<number, ListedItem>) {
-  if (hasCatalogItemDetail(item)) return catalogEntryLocation(item);
-  if (item.kind === "appearanceUnlockCard") {
-    const appearance = items.get(item.unlocksAppearanceId);
-    if (appearance?.kind === "appearance")
-      return { ...catalogEntryLocation(appearance), hash: appearanceUnlockCardsAnchor };
-  }
-  if (item.kind === "inspoCard") {
-    const product = items.get(item.recipe.productId);
-    if (product && hasCatalogItemDetail(product))
-      return {
-        ...catalogEntryLocation(product),
-        hash: product.kind === "furniture" ? furnitureRecipesAnchor : undefined,
-      };
-  }
-  if (item.kind === "cookingRecipeItem" && items.get(item.productId)?.kind === "dish")
-    return dishRecipeLocation(item.productId);
 }
 
 function summarizePaymentOffers(

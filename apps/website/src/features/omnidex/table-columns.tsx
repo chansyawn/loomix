@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
 import { QualityBadge } from "./quality";
@@ -19,24 +19,38 @@ export function CatalogNameCell({
   record,
   location = catalogEntryLocation(record),
   nameClassName,
+  thumbnail,
 }: {
   record: CatalogNameRecord;
   location?: CatalogNameLocation | null;
   nameClassName?: string;
+  thumbnail?: ReactElement;
 }) {
   const origin = useOmnidexOrigin();
+  const layoutClassName = "flex min-w-0 items-center gap-3";
+  const media = (
+    <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
+      {thumbnail ?? <ResourceImage image={record.image} name="" variant="thumbnail" />}
+    </div>
+  );
+  const link = location && {
+    ...location,
+    state: { omnidexOrigin: origin },
+    title: record.name,
+  };
+  if (thumbnail && link) {
+    return (
+      <Link {...link} className={cn(tableLinkClassName, layoutClassName, "group")}>
+        {media}
+        <span className={cn("truncate group-hover:underline", nameClassName)}>{record.name}</span>
+      </Link>
+    );
+  }
   return (
-    <div className="flex min-w-0 items-center gap-3">
-      <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
-        <ResourceImage image={record.image} name="" variant="thumbnail" />
-      </div>
-      {location ? (
-        <Link
-          {...location}
-          state={{ omnidexOrigin: origin }}
-          className={cn(tableLinkClassName, nameClassName)}
-          title={record.name}
-        >
+    <div className={layoutClassName}>
+      {media}
+      {link ? (
+        <Link {...link} className={cn(tableLinkClassName, nameClassName)}>
           {record.name}
         </Link>
       ) : (

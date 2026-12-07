@@ -1,4 +1,5 @@
 import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router";
+import { hasCatalogItemDetail, type ListedItem } from "@loomix/schema/catalog";
 import { shopIdFromPath, shopLocation, shopsPath } from "@/features/shops/location";
 import { catalogItem, omnidexNavigation } from "./list-navigation";
 
@@ -81,6 +82,24 @@ export function priceEntryLocation(id: number, hasPurchase: boolean) {
 
 export function dishRecipeLocation(dishId: number) {
   return { ...catalogEntryLocation({ id: dishId }), hash: dishRecipeAnchor };
+}
+
+export function catalogCardLocation(item: ListedItem, items: ReadonlyMap<number, ListedItem>) {
+  if (item.kind === "appearanceUnlockCard") {
+    const appearance = items.get(item.unlocksAppearanceId);
+    if (appearance?.kind === "appearance")
+      return { ...catalogEntryLocation(appearance), hash: appearanceUnlockCardsAnchor };
+  }
+  if (item.kind === "inspoCard") {
+    const product = items.get(item.recipe.productId);
+    if (product && hasCatalogItemDetail(product))
+      return {
+        ...catalogEntryLocation(product),
+        hash: product.kind === "furniture" ? furnitureRecipesAnchor : undefined,
+      };
+  }
+  if (item.kind === "cookingRecipeItem" && items.get(item.productId)?.kind === "dish")
+    return dishRecipeLocation(item.productId);
 }
 
 export function relatedItemLocation(item: {
