@@ -143,13 +143,13 @@ test("同一商品按店分别报价，同店合并入口并保留同价商品�
   expect(verify).not.toThrow();
   const offers = data.purchaseOffers.filter((offer) => offer.deliveredItemId === 501);
   expect(offers.map(({ id, currencyItemId, price }) => [id, currencyItemId, price])).toEqual([
-    ["gelian:1", 200002, { kind: "fixed", amount: 2 }],
-    ["gelian:3", 200002, { kind: "fixed", amount: 2 }],
-    ["luomiTv:1", 200003, { kind: "fixed", amount: 2 }],
-    ["luomiTv:3", 200003, { kind: "fixed", amount: 2 }],
+    ["glennsGoods:1", 200002, { kind: "fixed", amount: 2 }],
+    ["glennsGoods:3", 200002, { kind: "fixed", amount: 2 }],
+    ["loomixMart:1", 200003, { kind: "fixed", amount: 2 }],
+    ["loomixMart:3", 200003, { kind: "fixed", amount: 2 }],
   ]);
   expect(
-    offerProof("gelian:1", "shopId").sources.filter(
+    offerProof("glennsGoods:1", "shopId").sources.filter(
       (source) => source.kind === "table" && source.table === purchaseTablesByKind.pages,
     ),
   ).toHaveLength(2);
@@ -172,7 +172,7 @@ test("同一商品按店分别报价，同店合并入口并保留同价商品�
     amount: 300,
     rawTier: "0:100,1:200,2:200",
   });
-  expect(data.purchaseOffers.find((offer) => offer.id === "luomiTv:2")?.price).toEqual({
+  expect(data.purchaseOffers.find((offer) => offer.id === "loomixMart:2")?.price).toEqual({
     kind: "dailyPurchaseCount",
     entries: [
       { purchasedToday: 0, amount: 100 },
@@ -180,7 +180,7 @@ test("同一商品按店分别报价，同店合并入口并保留同价商品�
       { purchasedToday: 2, amount: 200 },
     ],
   });
-  expect(data.purchaseOffers.find((offer) => offer.id === "starryMarket:8101")).toMatchObject({
+  expect(data.purchaseOffers.find((offer) => offer.id === "galacticBazaar:8101")).toMatchObject({
     currencyItemId: 200006,
     price: {
       kind: "dailyPurchaseCount",
@@ -213,11 +213,11 @@ test("同店按直接交付物、币种和完整价格规则比较；零价、�
   cells(tiers, 22)[2] = "0:0,1:3";
   const mixed = extract(fixture);
   const noted = mixed.data.purchaseOffers.filter((offer) => offer.note);
-  expect(noted.map(({ id, note }) => [id, note])).toEqual([["gelian:21", shelfNote]]);
+  expect(noted.map(({ id, note }) => [id, note])).toEqual([["glennsGoods:21", shelfNote]]);
   expect(mixed.verify).not.toThrow();
   mixed.data.purchaseOffers.reverse();
   expect(mixed.verify).not.toThrow();
-  const proof = mixed.offerProof("gelian:21", "note");
+  const proof = mixed.offerProof("glennsGoods:21", "note");
   const original = proof.sources;
   proof.sources = proof.sources.filter(
     (source) => source.kind !== "table" || source.table !== tiers,
@@ -225,7 +225,7 @@ test("同店按直接交付物、币种和完整价格规则比较；零价、�
   expect(mixed.verify).toThrow("Independent field evidence sources");
   proof.sources = original;
   noted[0]!.note = "常驻货架";
-  expect(mixed.verify).toThrow("Frozen shelf note gelian:21");
+  expect(mixed.verify).toThrow("Frozen shelf note glennsGoods:21");
   add(pages, { 0: 71, 1: 1, 6: 3114 });
   const mixedPages = extract(fixture);
   expect(mixedPages.data.purchaseOffers.every((offer) => !offer.note)).toBe(true);
@@ -250,12 +250,12 @@ test("万礼馆按复合 ID 保留礼品，缺价、缺币和同名假币保留�
   const { data, diagnostics, verify } = extract();
   expect(
     data.purchaseOffers
-      .filter((entry) => entry.shopId === "giftGallery")
+      .filter((entry) => entry.shopId === "giftarium")
       .map(({ id, price }) => [id, price]),
   ).toEqual([
-    ["giftGallery:1:2256", { kind: "fixed", amount: 25 }],
-    ["giftGallery:2:2255", { kind: "fixed", amount: 35 }],
-    ["giftGallery:9:2190", { kind: "fixed", amount: 0 }],
+    ["giftarium:1:2256", { kind: "fixed", amount: 25 }],
+    ["giftarium:2:2255", { kind: "fixed", amount: 35 }],
+    ["giftarium:9:2190", { kind: "fixed", amount: 0 }],
   ]);
   expect(
     diagnostics.giftRows
@@ -306,8 +306,8 @@ test("空入口、测试店和测试页保留路径；无入口组 503 三件完
       .map(({ outcomes }) => outcomes),
   ).toEqual([[{ shopId: null, reason: "test_page" }], [{ shopId: null, reason: "test_page" }]]);
   expect(diagnostics.rows.find((entry) => entry.groupId === 82)?.outcomes).toEqual([
-    { shopId: "starryMarket", reason: "currency_unconfirmed" },
-    { shopId: "starryMarket", reason: "amount_missing" },
+    { shopId: "galacticBazaar", reason: "currency_unconfirmed" },
+    { shopId: "galacticBazaar", reason: "amount_missing" },
   ]);
   expect(
     data.purchaseOffers.some((entry) =>
@@ -320,7 +320,7 @@ test("空入口、测试店和测试页保留路径；无入口组 503 三件完
 
 test("独立验收拒绝报价与依据一起改指同名碎钱、同值无关文案和同价商品行", () => {
   const { data, tables, offerProof, verify } = extract();
-  const offer = data.purchaseOffers.find((entry) => entry.id === "gelian:1")!;
+  const offer = data.purchaseOffers.find((entry) => entry.id === "glennsGoods:1")!;
   const proof = offerProof(offer.id, "currencyItemId");
   const original = proof.sources;
   offer.currencyItemId = 10010;
@@ -329,7 +329,7 @@ test("独立验收拒绝报价与依据一起改指同名碎钱、同值无关�
       ? fieldSource(tables.byId(items).get(10010)!, [0, 1, 2])
       : source,
   );
-  expect(verify).toThrow("Frozen purchase gelian:1");
+  expect(verify).toThrow("Frozen purchase glennsGoods:1");
   offer.currencyItemId = 200002;
   expect(verify).toThrow("Independent field evidence sources");
   proof.sources = original.map((source) =>
@@ -339,7 +339,7 @@ test("独立验收拒绝报价与依据一起改指同名碎钱、同值无关�
   );
   expect(verify).toThrow("Independent field evidence sources");
   proof.sources = original;
-  offerProof(offer.id, "price").sources = offerProof("gelian:3", "price").sources;
+  offerProof(offer.id, "price").sources = offerProof("glennsGoods:3", "price").sources;
   expect(verify).toThrow("Independent field evidence sources");
 });
 

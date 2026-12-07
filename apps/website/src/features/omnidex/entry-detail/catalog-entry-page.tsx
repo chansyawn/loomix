@@ -30,7 +30,8 @@ import {
 } from "./item-relation-presentation";
 import { useOmnidexOrigin } from "../navigation";
 import { QualityMarker } from "@/features/omnidex/quality";
-import { priceFields, type RecyclePriceDetail } from "./price-fields";
+import { priceFields } from "./price-fields";
+import type { ShopRecycleQuote } from "@/features/shops/quotes";
 import { FlowerDyeingResults } from "../../topics/hair-dyeing/flower-dyeing-results";
 import { useElementScrollRestoration, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useRef } from "react";
@@ -51,7 +52,7 @@ export function CatalogEntryPage({
   overview: EntryOverview;
   readOwner?: () => ReturnType<typeof readOutfitNeighbor>;
   quotes?: ShopPurchaseQuotes[];
-  recycle?: RecyclePriceDetail;
+  recycle?: readonly ShopRecycleQuote[];
   uses?: ReturnType<typeof catalogGameplayUses>;
   relations?: ItemRelationReaders;
   readHairDyeing?: ReadHairDyeing;

@@ -132,7 +132,7 @@ export function readPurchaseOffers(tables: Tables) {
       assert.ok(pages.every((page) => page.currency?.id === entry.currency?.id));
       let payment =
         currency === null ? entry.currency : { id: currency, source: fieldSource(row, [0, 11]) };
-      if (!payment && shopId === "starryMarket" && goodsId === 8101 && itemId === 200007)
+      if (!payment && shopId === "galacticBazaar" && goodsId === 8101 && itemId === 200007)
         payment = { id: 200006, source: textSource(tables, 974612840, "魔术券可用街乐果冻") };
       const identity = payment && currencyIdentity(payment.id);
       if (!payment || !identity || !price) {
@@ -195,7 +195,7 @@ export function readPurchaseOffers(tables: Tables) {
     const amount = tables.uint(row, 4);
     const currency = tables.uint(row, 5);
     const identity = currency === null ? null : currencyIdentity(currency);
-    const id = `giftGallery:${goodsId}:${itemId}`;
+    const id = `giftarium:${goodsId}:${itemId}`;
     if (itemId) {
       assert.ok(!giftIds.has(id), `Duplicate gift row ${id}`);
       giftIds.add(id);
@@ -208,7 +208,7 @@ export function readPurchaseOffers(tables: Tables) {
       admit(
         {
           id,
-          shopId: "giftGallery",
+          shopId: "giftarium",
           deliveredItemId: itemId,
           currencyItemId: currency,
           price: { kind: "fixed", amount },

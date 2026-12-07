@@ -1,6 +1,6 @@
-import type { RecyclePrice } from "@loomix/schema/catalog";
+import type { RecyclePriceValue } from "@loomix/schema/catalog";
 import { ResourceImage } from "@/features/resources/resource-image";
-import type { PriceCurrency } from "./data";
+import type { PriceCurrency } from "./quotes";
 
 const numbers = new Intl.NumberFormat("zh-CN");
 
@@ -18,11 +18,11 @@ export function Money({ amount, currency }: { amount: number; currency: PriceCur
   );
 }
 
-export function GelianPrice({
+export function RecycleValue({
   price,
   currency,
 }: {
-  price: NonNullable<RecyclePrice["gelian"]>;
+  price: RecyclePriceValue;
   currency: PriceCurrency;
 }) {
   if (price.kind === "ingredients") return <span>随用料变化</span>;
@@ -43,6 +43,8 @@ export function GelianPrice({
     </div>
   );
 }
+
+export const dishRecycleRule = "按实际使用的食材、用量和食材星级计价，菜谱熟练度也会影响成菜报价。";
 
 export function MissingPrice() {
   return (

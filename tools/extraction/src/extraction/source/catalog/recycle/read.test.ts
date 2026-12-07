@@ -52,6 +52,8 @@ function fixture() {
       },
     },
     { id: 106, name: "同名测试鱼", kind: "reference", description: null, image: null },
+    { id: 200002, name: "碎钱", kind: "reference", description: null, image: null },
+    { id: 200014, name: "友邻服饰币", kind: "reference", description: null, image: null },
   ];
   type Cells = Record<number, number>;
   type Row = TableRow & { cells: Cells };
@@ -69,6 +71,10 @@ function fixture() {
   add(main, { 0: 102, 2: 20 });
   add(main, { 0: 103, 2: 20 });
   add(main, { 0: 104, 2: 7 });
+  add(main, { 0: 200002 });
+  add(main, { 0: 200014 });
+  add(674, { 0: 1 });
+  add(674, { 0: 8 });
   add(dressUp, { 0: 102 });
   add(dressUp, { 0: 103 });
   add(recipes, { 0: 8000, 4: 105 });
@@ -89,7 +95,10 @@ function fixture() {
   });
   const catalog = {
     items,
-    shops: [],
+    shops: [
+      { id: "glennsGoods", name: "格连商店" },
+      { id: "neighborWardrobe", name: "友邻衣橱" },
+    ],
     purchaseOffers: [],
     collections: [],
     inspoBoxes: [],
@@ -101,17 +110,23 @@ function fixture() {
 test("按物品与渠道提取回收价格，菜肴仅记录计价方式", () => {
   const { catalog, tables } = fixture();
   const { prices, proofs, diagnostics } = readRecyclePrices(tables, catalog.items);
-  expect(prices).toEqual([
-    { itemId: 101, gelian: { kind: "base", amount: 52 } },
-    { itemId: 102, gelian: { kind: "base", amount: 42 }, neighborWardrobe: 105 },
-    { itemId: 103, neighborWardrobe: 205 },
-    { itemId: 104, gelian: { kind: "creatureStars", amounts: [15, 17, 20] } },
-    { itemId: 105, gelian: { kind: "ingredients" } },
+  expect(prices.map(({ id, price }) => [id, price])).toEqual([
+    ["glennsGoods:101", { kind: "base", amount: 52 }],
+    ["glennsGoods:102", { kind: "base", amount: 42 }],
+    ["neighborWardrobe:102", { kind: "base", amount: 105 }],
+    ["neighborWardrobe:103", { kind: "base", amount: 205 }],
+    ["glennsGoods:104", { kind: "creatureStars", amounts: [15, 17, 20] }],
+    ["glennsGoods:105", { kind: "ingredients" }],
   ]);
   expect(diagnostics.amountRows.find(({ itemId }) => itemId === 106)?.listed).toBe(false);
   expect(diagnostics.mastery[0]?.saleBonusBasisPoints).toBe(1000);
   const parsed = parseCatalog({ ...catalog, recyclePrices: prices });
   verifyRecyclePrices(parsed, proofs, tables);
+  const first = prices[0]!;
+  expect(() => parseCatalog({ ...parsed, recyclePrices: [first, first] })).toThrow();
+  expect(() =>
+    parseCatalog({ ...parsed, recyclePrices: [{ ...first, currencyItemId: 200014 }] }),
+  ).toThrow();
   expect(() =>
     verifyRecyclePrices({ ...parsed, recyclePrices: prices.slice(1) }, proofs, tables),
   ).toThrow("Published recycle prices match frozen sources");

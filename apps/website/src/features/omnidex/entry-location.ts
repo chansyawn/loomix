@@ -1,5 +1,5 @@
 import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router";
-import type { PriceView } from "@/features/prices/query";
+import { shopIdFromPath, shopLocation, shopsPath } from "@/features/shops/location";
 import { catalogItem, omnidexNavigation } from "./list-navigation";
 
 export const catalogEntryPath = "/catalog/$id";
@@ -19,7 +19,7 @@ declare module "@tanstack/react-router" {
 
 export function omnidexListPath(href: string) {
   const pathname = href.split(/[?#]/)[0];
-  if (pathname === "/prices") return pathname;
+  if (pathname && shopIdFromPath(pathname)) return shopsPath;
   return omnidexNavigation.items.find((item) => item.to === pathname)?.to;
 }
 
@@ -55,7 +55,10 @@ export function omnidexReturnLocation(
     const to = omnidexListPath(origin.href);
     if (to) {
       const url = new URL(origin.href, "https://loomix.invalid");
-      return { to, search: defaultParseSearch(url.search), hash: url.hash.slice(1) };
+      const search = defaultParseSearch(url.search);
+      const hash = url.hash.slice(1);
+      const shopId = shopIdFromPath(url.pathname);
+      return shopId ? { ...shopLocation(shopId), search, hash } : { to, search, hash };
     }
   }
   return { ...fallback, hash: "" };
@@ -69,10 +72,10 @@ export function catalogEntryLocation(entry: { id: number }) {
   };
 }
 
-export function priceEntryLocation(id: number, view: PriceView) {
+export function priceEntryLocation(id: number, hasPurchase: boolean) {
   return {
     ...catalogEntryLocation({ id }),
-    hash: view === "buy" ? purchaseOffersAnchor : recyclePricesAnchor,
+    hash: hasPurchase ? purchaseOffersAnchor : recyclePricesAnchor,
   };
 }
 

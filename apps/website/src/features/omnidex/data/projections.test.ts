@@ -56,11 +56,11 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
     ...[1, 2, 3].map((id) => ({ ...card, id, front: id === 2 ? null : front })),
   );
   addFixtureRecords(catalog, gameplayTags, { kind: "material", id: 8, name: "足迹" });
-  catalog.shops.push({ id: "luomiTv", name: "络米电视购", paymentNote: "支付说明" });
+  catalog.shops.push({ id: "loomixMart", name: "络米电视购", paymentNote: "支付说明" });
   for (const id of [20, 1, 3])
     catalog.purchaseOffers.push({
-      id: `luomiTv:${id}`,
-      shopId: "luomiTv",
+      id: `loomixMart:${id}`,
+      shopId: "loomixMart",
       deliveredItemId: id,
       currencyItemId: 8,
       price: { kind: "fixed", amount: id === 20 ? 1 : 2500 },

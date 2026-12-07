@@ -17,6 +17,7 @@
 - 图鉴分类从[共用索引](src/features/omnidex/data/indexes.ts)构建各自的页面数据。「全部」页位于 [browse](src/features/omnidex/browse/)，物品详情在 [entry-detail](src/features/omnidex/entry-detail/) 按条目类型组装。
 - 新列表向[共享列表](src/features/wiki-pages/list-page/)提供查询结果、筛选控件、表格列和卡片内容。详情页向[共享详情布局](src/features/wiki-pages/detail-page/)提供字段和章节，并在路由提供面包屑标题、返回链接和对应列表入口。页眉和侧栏通过[路由导航契约](src/features/site-shell/navigation.ts)读取这些信息。参照[图鉴详情路由](src/routes/catalog_.$id.tsx)在 `staticData` 中声明返回链接，由 loader 提供标题。
 - 玩法专题使用顶层路由，在[专题导航](src/features/topics/navigation.ts)登记。
+- 商店入口 `/shops` 打开默认店铺，分享店铺或物品价格时使用 `/shops/$shopSlug`，可用 `item` 查询参数定位单个物品。商店标识和路由段见[商店路由映射](src/features/shops/location.ts)。
 - 为公开入口在路由的 `head` 中维护独立标题和描述，通过[共享 SEO 函数](src/features/site-seo/head.ts)生成规范 URL。希望搜索引擎收录该入口时，在 [sitemap 清单](src/features/site-seo/sitemap.ts)登记规范路径，并检查初始 HTML 的 `canonical` 与 sitemap 一致。
 
 ## 数据与资源

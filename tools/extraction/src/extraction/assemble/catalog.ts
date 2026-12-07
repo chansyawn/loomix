@@ -80,6 +80,7 @@ export function assembleCatalog(
     ...ingredientIds,
     ...referencedItemIds,
     ...purchaseItemIds(observed),
+    ...observed.recyclePrices.map(({ currencyItemId }) => currencyItemId),
   ]);
   for (const item of items) {
     if (item.kind === "dish")

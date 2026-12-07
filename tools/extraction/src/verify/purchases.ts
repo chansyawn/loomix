@@ -29,7 +29,7 @@ function frozenEntrances(tables: Tables, diagnostics: Diagnostics) {
     const groupId = tables.uint(page, 6);
     assert.ok(groupId);
     entrances.push({
-      shopId: owner === 8 ? "neighborWardrobe" : "gelian",
+      shopId: owner === 8 ? "neighborWardrobe" : "glennsGoods",
       pageId: tables.id(page),
       groupId,
       startsAt: tables.string(page, 11),
@@ -80,7 +80,7 @@ function frozenEntrances(tables: Tables, diagnostics: Diagnostics) {
       if (reason !== "linked") continue;
       const payment = tables.uint(store, 3);
       entrances.push({
-        shopId: "luomiTv",
+        shopId: "loomixMart",
         pageId: pageId!,
         groupId: groupId!,
         startsAt: null,
@@ -108,7 +108,7 @@ function frozenEntrances(tables: Tables, diagnostics: Diagnostics) {
     assert.ok(label && groupId);
     assert.equal(tables.uint(label, 6), groupId);
     entrances.push({
-      shopId: "starryMarket",
+      shopId: "galacticBazaar",
       pageId,
       groupId,
       startsAt: null,
@@ -208,7 +208,7 @@ function verifyShelfNotes(
   for (const offer of offers) {
     const sources: EvidenceSource[] = [];
     const shelfSources: EvidenceSource[] = [];
-    if (prices.get(groupKey(offer))!.size > 1 && offer.shopId !== "giftGallery") {
+    if (prices.get(groupKey(offer))!.size > 1 && offer.shopId !== "giftarium") {
       const goodsId = Number(offer.id.split(":")[1]);
       const row = goods.get(goodsId)!;
       const pages = groups.get(tables.uint(row, 1)!)!.get(offer.shopId)!;
@@ -273,11 +273,11 @@ export function verifyPurchaseOffers(
     evidence.set(field.entity.id, proofs);
   }
   const names = [
-    ["gelian", "格连商店", 34261523],
-    ["luomiTv", "络米电视购", 180227290],
+    ["glennsGoods", "格连商店", 34261523],
+    ["loomixMart", "络米电视购", 180227290],
     ["neighborWardrobe", "友邻衣橱", 157822501],
-    ["starryMarket", "星空街市", 1783769208],
-    ["giftGallery", "万礼馆", 1415967509],
+    ["galacticBazaar", "星空街市", 1783769208],
+    ["giftarium", "万礼馆", 1415967509],
   ] as const;
   assert.deepEqual(catalog.shops.map((shop) => shop.id).sort(), names.map(([id]) => id).sort());
   for (const [id, name, key] of names) {
@@ -355,7 +355,7 @@ export function verifyPurchaseOffers(
         if (configured) {
           payment = configured.id;
           source = configured.source;
-        } else if (shopId === "starryMarket" && goodsId === 8101 && itemId === 200007) {
+        } else if (shopId === "galacticBazaar" && goodsId === 8101 && itemId === 200007) {
           payment = 200006;
           source = textSource(tables, 974612840, "魔术券可用街乐果冻");
         }
@@ -437,8 +437,8 @@ export function verifyPurchaseOffers(
       reasons.push("admitted");
       check(
         {
-          id: `giftGallery:${goodsId}:${itemId}`,
-          shopId: "giftGallery",
+          id: `giftarium:${goodsId}:${itemId}`,
+          shopId: "giftarium",
           deliveredItemId: itemId!,
           currencyItemId: currency!,
           price: { kind: "fixed", amount: amount! },

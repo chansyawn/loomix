@@ -495,12 +495,13 @@ export function verifyCatalogSources(
       );
     }
   const formal = new Set(expectedFormal);
-  const references = new Set(
-    dataset.catalog.purchaseOffers.flatMap((offer) => [
+  const references = new Set([
+    ...dataset.catalog.purchaseOffers.flatMap((offer) => [
       offer.deliveredItemId,
       offer.currencyItemId,
     ]),
-  );
+    ...dataset.catalog.recyclePrices.map(({ currencyItemId }) => currencyItemId),
+  ]);
   for (const row of tables.rows(profile.hairDyeing.unlockTable)) {
     if (profile.hairDyeing.unavailableGroups.includes(tables.id(row))) continue;
     for (const field of tables.uint(row, 4) === 2 ? [3, 5] : [3]) {

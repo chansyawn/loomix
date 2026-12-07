@@ -1,0 +1,252 @@
+import type { PurchaseOffer, RecyclePrice, RecyclePriceValue } from "@loomix/schema/catalog";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+} from "@tanstack/react-router";
+import { expect, test } from "vite-plus/test";
+import { catalogFixture } from "@/features/omnidex/data/fixture";
+import { indexPurchaseQuotes } from "@/features/omnidex/data/purchase-quotes";
+import { buildShopData, selectShop } from "./data";
+import { defaultShopId, shopIdFromPath, shopLocation } from "./location";
+import { itemRecycleQuotes } from "./quotes";
+import {
+  compactShopSearch,
+  queryShopPrices,
+  resolveShopSearch,
+  shopSearchSchema,
+  shopSortOptions,
+} from "./query";
+
+function glennsRecycle(itemId: number, price: RecyclePriceValue): RecyclePrice {
+  return {
+    id: `glennsGoods:${itemId}`,
+    shopId: "glennsGoods",
+    itemId,
+    currencyItemId: 200002,
+    price,
+  };
+}
+
+function fixture() {
+  const { catalog } = catalogFixture({}, [
+    { kind: "furniture", id: 1, name: "粉白陶瓷杯" },
+    { kind: "dressUp", id: 2, name: "露草农服" },
+    { kind: "creature", id: 3, name: "虎斑蝶" },
+    { kind: "creature", id: 4, name: "金翅雀鲷" },
+    { kind: "dish", id: 5, name: "蒸海鲜" },
+    { kind: "material", id: 6, name: "每日兑换券" },
+    { kind: "reference", id: 7, name: "测试礼券" },
+    { kind: "material", id: 200002, name: "碎钱" },
+    { kind: "reference", id: 200003, name: "足迹" },
+    { kind: "reference", id: 200014, name: "友邻服饰币" },
+  ]);
+  catalog.shops.push(
+    { id: "glennsGoods", name: "格连商店" },
+    { id: "neighborWardrobe", name: "友邻衣橱" },
+    { id: "galacticBazaar", name: "星空街市" },
+  );
+  catalog.recyclePrices.push(
+    glennsRecycle(1, { kind: "base", amount: 24 }),
+    glennsRecycle(2, { kind: "base", amount: 150 }),
+    glennsRecycle(3, { kind: "creatureStars", amounts: [16, 18, 21] }),
+    glennsRecycle(4, { kind: "creatureStars", amounts: [15, 18, 22] }),
+    glennsRecycle(5, { kind: "ingredients" }),
+    {
+      id: "neighborWardrobe:2",
+      itemId: 2,
+      shopId: "neighborWardrobe",
+      currencyItemId: 200014,
+      price: { kind: "base", amount: 500 },
+    },
+  );
+  const cup: PurchaseOffer = {
+    id: "glennsGoods:cup",
+    shopId: "glennsGoods",
+    deliveredItemId: 1,
+    currencyItemId: 200002,
+    price: { kind: "fixed", amount: 60 },
+  };
+  catalog.purchaseOffers.push(
+    cup,
+    { ...cup, id: "glennsGoods:duplicate" },
+    { ...cup, id: "glennsGoods:note", note: "任务/限时货架" },
+    { ...cup, id: "glennsGoods:full", price: { kind: "fixed", amount: 120 } },
+    {
+      ...cup,
+      id: "glennsGoods:footprints",
+      currencyItemId: 200003,
+      price: { kind: "fixed", amount: 15 },
+    },
+    { ...cup, id: "glennsGoods:shirt", deliveredItemId: 2, price: { kind: "fixed", amount: 0 } },
+    {
+      ...cup,
+      id: "glennsGoods:ticket",
+      deliveredItemId: 6,
+      price: { kind: "dailyPurchaseCount", entries: [{ purchasedToday: 0, amount: 0 }] },
+    },
+    { ...cup, id: "galacticBazaar:test", shopId: "galacticBazaar", deliveredItemId: 7 },
+  );
+  const data = buildShopData(catalog, () => null);
+  return { catalog, data, glenns: selectShop(data, defaultShopId)! };
+}
+
+test("合并店内购买与回收，同时保留同一物品在其他店的价格", () => {
+  const { catalog, data, glenns } = fixture();
+  expect(data.visibleShops.map(({ id }) => id)).toEqual(["glennsGoods", "neighborWardrobe"]);
+  expect(selectShop(data, "galacticBazaar")).toBeUndefined();
+  expect(glenns.rows.size).toBe(6);
+  expect(glenns.rows.get(1)?.purchase.map(({ id }) => id)).toEqual([
+    "glennsGoods:cup",
+    "glennsGoods:note",
+    "glennsGoods:full",
+    "glennsGoods:footprints",
+  ]);
+  expect(glenns.rows.get(1)?.recycle?.price).toEqual({ kind: "base", amount: 24 });
+  expect(glenns.rows.get(1)?.purchase.at(-1)?.currency.name).toBe("足迹");
+  expect(indexPurchaseQuotes(catalog, () => null).get(1)?.[0]?.prices).toEqual(
+    expect.arrayContaining([expect.objectContaining({ priceLabel: "15 足迹" })]),
+  );
+  const wardrobe = selectShop(data, "neighborWardrobe")!;
+  expect(wardrobe.hasPurchase).toBe(false);
+  expect(wardrobe.rows.get(2)?.recycle?.currency.name).toBe("友邻服饰币");
+  expect(
+    itemRecycleQuotes(catalog.recyclePrices, 2, catalog.shops, catalog.items, () => null).map(
+      ({ shop }) => shop.id,
+    ),
+  ).toEqual(["glennsGoods", "neighborWardrobe"]);
+});
+
+test("无价格的默认商店仍可打开", () => {
+  const { catalog } = fixture();
+  const empty = buildShopData({ ...catalog, purchaseOffers: [], recyclePrices: [] }, () => null);
+  expect(selectShop(empty, defaultShopId)?.rows.size).toBe(0);
+  expect(empty.visibleShops.map(({ id }) => id)).toEqual([defaultShopId]);
+});
+
+test("有价格的正式卡片和菜谱可查看，独立详情只决定是否链接", () => {
+  const { catalog } = catalogFixture({}, [
+    { kind: "reference", id: 1, name: "礼帽魔术券" },
+    {
+      kind: "inspoCard",
+      id: 2,
+      name: "创想卡",
+      inspoBoxId: null,
+      recipe: { productId: 6, materials: null },
+      front: { background: null },
+    },
+    {
+      kind: "appearanceUnlockCard",
+      id: 3,
+      name: "外观解锁卡",
+      unlocksAppearanceId: 7,
+      front: null,
+    },
+    {
+      kind: "cookingRecipeItem",
+      id: 4,
+      name: "蒸海鲜菜谱",
+      productId: 8,
+      front: { background: { assetId: "recipe", variant: "card-background" } },
+    },
+    { kind: "material", id: 5, name: "未报价物品" },
+    { kind: "furniture", id: 6, name: "庭院柚木桥" },
+    { kind: "appearance", id: 7, name: "淑女双卷" },
+    { kind: "dish", id: 8, name: "蒸海鲜" },
+    { kind: "material", id: 200002, name: "碎钱" },
+  ]);
+  catalog.shops.push({ id: defaultShopId, name: "格连商店" });
+  for (const id of [1, 2, 3, 4]) {
+    catalog.purchaseOffers.push({
+      id: `glennsGoods:${id}`,
+      shopId: defaultShopId,
+      deliveredItemId: id,
+      currencyItemId: 200002,
+      price: { kind: "fixed", amount: 60 },
+    });
+  }
+  catalog.recyclePrices.push(
+    ...[2, 3, 4].map((id) => glennsRecycle(id, { kind: "base", amount: 24 })),
+  );
+  const data = selectShop(
+    buildShopData(catalog, () => null),
+    defaultShopId,
+  )!;
+  expect([...data.rows.values()].map(({ id, hasDetail }) => [id, hasDetail])).toEqual([
+    [2, false],
+    [3, false],
+    [4, false],
+  ]);
+});
+
+test.each([
+  { sort: "purchase:200002", asc: [2, 1], desc: [1, 2] },
+  { sort: "recycle:base", asc: [1, 2], desc: [2, 1] },
+  { sort: "recycle:1", asc: [4, 3], desc: [3, 4] },
+  { sort: "recycle:2", asc: [3, 4], desc: [3, 4] },
+  { sort: "recycle:3", asc: [3, 4], desc: [4, 3] },
+])("$sort 双向都将没有对应价格的行排在后面", ({ sort, asc, desc }) => {
+  const { glenns } = fixture();
+  const options = shopSortOptions(glenns);
+  for (const [direction, order] of [
+    ["asc", asc],
+    ["desc", desc],
+  ] as const) {
+    const search = resolveShopSearch(shopSearchSchema.parse({ sort, direction }), options);
+    const ids = queryShopPrices(glenns, search).map(({ id }) => id);
+    expect(ids.slice(0, order.length)).toEqual(order);
+    expect(ids.slice(order.length)).toContain(5);
+  }
+});
+
+test("拼音查询、无对应报价的定位和当前店排序兜底", () => {
+  const { data, glenns } = fixture();
+  const wardrobe = selectShop(data, "neighborWardrobe")!;
+  expect(queryShopPrices(glenns, shopSearchSchema.parse({ q: "fb" })).map(({ id }) => id)).toEqual([
+    1,
+  ]);
+  expect(
+    queryShopPrices(glenns, shopSearchSchema.parse({ item: 2, q: "陶瓷杯" })).map(({ id }) => id),
+  ).toEqual([2]);
+  expect(queryShopPrices(wardrobe, shopSearchSchema.parse({ item: 1 }))).toEqual([]);
+  expect(
+    resolveShopSearch(
+      shopSearchSchema.parse({ sort: "recycle:3", direction: "desc" }),
+      shopSortOptions(wardrobe),
+    ),
+  ).toMatchObject({ sort: "name", direction: "asc" });
+});
+
+test("商店 URL 校验与默认参数压缩", () => {
+  const root = createRootRoute();
+  const shops = createRoute({
+    getParentRoute: () => root,
+    path: "/shops/$shopSlug",
+    validateSearch: shopSearchSchema,
+    search: { middlewares: [compactShopSearch] },
+  });
+  const router = createRouter({
+    routeTree: root.addChildren([shops]),
+    history: createMemoryHistory(),
+  });
+  expect(
+    router.buildLocation({ ...shopLocation(defaultShopId), _includeValidateSearch: true }).href,
+  ).toBe("/shops/glenns-goods");
+  expect(
+    router.buildLocation({ ...shopLocation("neighborWardrobe", 2), _includeValidateSearch: true })
+      .href,
+  ).toBe("/shops/neighbor-wardrobe?item=2");
+  expect(shopIdFromPath("/shops/unknown")).toBeUndefined();
+  expect(shopIdFromPath("/prices")).toBeUndefined();
+  expect(shopSearchSchema.parse({ item: -1, sort: "recycle:99", direction: "desc" })).toEqual({
+    q: "",
+    item: undefined,
+    sort: "name",
+    direction: "asc",
+  });
+  expect(shopSearchSchema.parse({ sort: 99, direction: "desc" })).toMatchObject({
+    sort: "name",
+    direction: "asc",
+  });
+});

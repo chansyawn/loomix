@@ -3,11 +3,15 @@ import { ArrowDownIcon, ArrowDownUpIcon, ArrowUpIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/components/popover";
 import { TableHead } from "@/ui/components/table";
-import { priceDirections, type PriceDirection, type PriceSort } from "./query";
+import {
+  priceDirections,
+  type PriceDirection,
+  type PriceSort,
+  type PriceSortOption,
+} from "./query";
 
 export type PriceSortState = { sort: PriceSort; direction: PriceDirection };
 export type SortChange = (sort: PriceSortState) => void;
-export type PriceSortOption = { sort: PriceSort; label: string };
 
 const directions = {
   asc: { label: "升序", icon: ArrowUpIcon },

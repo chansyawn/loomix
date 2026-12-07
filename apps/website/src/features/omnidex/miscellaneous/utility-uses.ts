@@ -13,7 +13,8 @@ import {
   dishRecipeLocation,
   furnitureRecipesAnchor,
 } from "../entry-location";
-import { listedPurchaseOffers, purchasePriceTiers } from "../data/purchase-quotes";
+import { listedPurchaseOffers } from "@/features/shops/quotes";
+import { purchasePriceTiers } from "../data/purchase-quotes";
 import { indexListedItems } from "../data/listed-items";
 
 export function utilityDyeingUses(data: HairDyeing, id: number) {
@@ -33,6 +34,7 @@ export function utilityPaymentUses(
   const listedById = indexListedItems(items);
   const offers = listedPurchaseOffers(
     purchaseOffers.filter((offer) => offer.currencyItemId === id),
+    listedById,
     listedById,
   );
   if (!offers.length) return null;

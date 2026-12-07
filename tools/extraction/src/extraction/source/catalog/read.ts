@@ -26,6 +26,7 @@ import { readInspoCards } from "./crafting/cards.ts";
 import { readCookingItems } from "./cooking-items.ts";
 import type { imageCollector } from "../images.ts";
 import { readCatalogMetadata } from "./metadata/read.ts";
+import { readRecyclePrices } from "./recycle/read.ts";
 import type { NeighborOutfit } from "../neighbors/types.ts";
 import { profile } from "../../../profile.ts";
 
@@ -356,8 +357,10 @@ export function readCatalog({
     throw new Error("Catalog classification conflict");
   assert.deepEqual(formal, admitted, "Exact catalog admission union");
   verifyIngredientMemberships(context, items);
+  const recycling = readRecyclePrices(tables, items);
   const references = new Set<number>([
     ...purchaseItemIds(purchases),
+    ...recycling.prices.map(({ currencyItemId }) => currencyItemId),
     ...referencedItemIds,
     ...context.ingredientCategoryBuild.associations.map((association) => association.itemId),
   ]);
@@ -379,10 +382,14 @@ export function readCatalog({
   items.sort((a, b) => a.id - b.id);
   collections.sort((a, b) => a.id - b.id);
   return {
-    catalog: { items, collections, inspoBoxes: sets, ...purchases } satisfies Omit<
-      CatalogObservation,
-      "recyclePrices"
-    >,
+    catalog: {
+      items,
+      collections,
+      inspoBoxes: sets,
+      ...purchases,
+      recyclePrices: recycling.prices,
+    } satisfies CatalogObservation,
+    recycling,
     proofs,
     crafting: crafting.audit,
     harvestableExclusions: stages.exclusions,

@@ -21,27 +21,36 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
       if (!items.has(offer[key]))
         issue(["purchaseOffers", index, key], `Unknown item ${offer[key]}`);
   }
-  unique(catalog.recyclePrices, (price) => price.itemId, ["recyclePrices"]);
-  for (const [index, price] of catalog.recyclePrices.entries()) {
-    const item = items.get(price.itemId);
+  unique(catalog.recyclePrices, (price) => `${price.shopId}:${price.itemId}`, ["recyclePrices"]);
+  for (const [
+    index,
+    { id, shopId, itemId, currencyItemId, price },
+  ] of catalog.recyclePrices.entries()) {
+    const item = items.get(itemId);
     const path = ["recyclePrices", index];
+    if (id !== `${shopId}:${itemId}`) issue([...path, "id"], "Expected shop and item key");
+    if (!shops.has(shopId)) issue([...path, "shopId"], "Unknown shop");
+    if (!items.has(currencyItemId)) issue([...path, "currencyItemId"], "Unknown currency");
     if (!item || item.kind === "reference") {
-      issue([...path, "itemId"], `Expected listed item ${price.itemId}`);
+      issue([...path, "itemId"], `Expected listed item ${itemId}`);
       continue;
     }
-    if (price.gelian) {
+    if (shopId === "glennsGoods") {
+      if (currencyItemId !== 200002) issue([...path, "currencyItemId"], "Expected Glims");
       const kind =
         item.kind === "dish" ? "ingredients" : item.kind === "creature" ? "creatureStars" : "base";
-      if (price.gelian.kind !== kind) issue([...path, "gelian"], `Expected ${kind} recycle price`);
+      if (price.kind !== kind) issue([...path, "price"], `Expected ${kind} recycle price`);
       if (item.kind === "dish" && !item.cooking)
-        issue([...path, "gelian"], "Dish recycle pricing requires a cooking recipe");
+        issue([...path, "price"], "Dish recycle pricing requires a cooking recipe");
+    } else if (shopId === "neighborWardrobe") {
+      if (currencyItemId !== 200014)
+        issue([...path, "currencyItemId"], "Expected wardrobe currency");
+      if (price.kind !== "base") issue([...path, "price"], "Expected base recycle price");
+      if (item.kind !== "dressUp" && item.kind !== "appearance")
+        issue([...path, "itemId"], "Expected player wear or appearance");
+    } else {
+      issue([...path, "shopId"], "Shop does not support recycling");
     }
-    if (
-      price.neighborWardrobe !== undefined &&
-      item.kind !== "dressUp" &&
-      item.kind !== "appearance"
-    )
-      issue([...path, "neighborWardrobe"], "Expected player wear or appearance");
   }
   const checkItems = (
     ids: readonly number[],

@@ -64,12 +64,12 @@ export const profile = {
     tvTabs: 728,
   },
   recycling: {
-    gelianAmount: 14,
+    glennsGoodsAmount: 14,
     wardrobeAmount: 37,
     starPrices: 651,
     cookingMastery: 126,
     clothingType: 20,
-    text: { gelian: 387386527, wardrobe: 88034602, cooking: 3495468426 },
+    text: { glennsGoods: 387386527, wardrobe: 88034602, cooking: 3495468426 },
   },
   starsea: {
     iconStyles: 641,

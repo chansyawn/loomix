@@ -86,7 +86,7 @@ function setup(
     { kind: "material", id: 200014, name: "友邻服饰币" },
   );
   catalog.shops.push(
-    { id: "luomiTv", name: "络米电视购" },
+    { id: "loomixMart", name: "络米电视购" },
     {
       id: "neighborWardrobe",
       name: "友邻衣橱",
@@ -95,16 +95,16 @@ function setup(
   );
   catalog.purchaseOffers.push(
     {
-      id: "luomiTv:1",
-      shopId: "luomiTv",
+      id: "loomixMart:1",
+      shopId: "loomixMart",
       deliveredItemId: 50,
       currencyItemId: 200003,
       price: { kind: "fixed", amount: 1500 },
       note: "任务/限时货架",
     },
     {
-      id: "luomiTv:3",
-      shopId: "luomiTv",
+      id: "loomixMart:3",
+      shopId: "loomixMart",
       deliveredItemId: 50,
       currencyItemId: 200003,
       price: { kind: "fixed", amount: 1800 },
@@ -117,8 +117,8 @@ function setup(
       price: { kind: "fixed", amount: 600 },
     },
     {
-      id: "luomiTv:2",
-      shopId: "luomiTv",
+      id: "loomixMart:2",
+      shopId: "loomixMart",
       deliveredItemId: 99,
       currencyItemId: 200003,
       price: { kind: "fixed", amount: 100 },

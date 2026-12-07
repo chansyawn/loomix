@@ -2,11 +2,11 @@ import { z } from "zod";
 import { IdSchema } from "../common/identity.ts";
 
 export const ShopIdSchema = z.enum([
-  "gelian",
-  "luomiTv",
+  "glennsGoods",
+  "loomixMart",
   "neighborWardrobe",
-  "starryMarket",
-  "giftGallery",
+  "galacticBazaar",
+  "giftarium",
 ]);
 export const ShopSchema = z.strictObject({
   id: ShopIdSchema,
@@ -41,6 +41,7 @@ export const PurchaseOfferSchema = z.strictObject({
   note: z.string().trim().min(1).optional(),
 });
 export type Shop = z.infer<typeof ShopSchema>;
+export type ShopId = z.infer<typeof ShopIdSchema>;
 export type PurchaseOffer = z.infer<typeof PurchaseOfferSchema>;
 export type PurchasePrice = z.infer<typeof PurchasePriceSchema>;
 export type PurchaseCatalog = { shops: Shop[]; purchaseOffers: PurchaseOffer[] };

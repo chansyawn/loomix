@@ -1,5 +1,10 @@
 import { expect, test } from "vite-plus/test";
-import { catalogEntryLocation, omnidexReturnLocation, priceEntryLocation } from "./entry-location";
+import {
+  catalogEntryLocation,
+  omnidexListPath,
+  omnidexReturnLocation,
+  priceEntryLocation,
+} from "./entry-location";
 
 test.each([
   { id: 1, kind: "plant" },
@@ -15,17 +20,20 @@ test.each([
   });
 });
 
-test("价格查询使用对应详情锚点，返回时保留购买查询和排序", () => {
-  expect(priceEntryLocation(1, "buy")).toMatchObject({ hash: "purchase-offers" });
-  expect(priceEntryLocation(1, "recycle")).toMatchObject({ hash: "recycle-prices" });
+test("商店保留详情锚点、来源商店及查询参数", () => {
+  expect(priceEntryLocation(1, true)).toMatchObject({ hash: "purchase-offers" });
+  expect(priceEntryLocation(1, false)).toMatchObject({ hash: "recycle-prices" });
+  expect(omnidexListPath("/shops/neighbor-wardrobe")).toBe("/shops");
+  expect(omnidexListPath("/shops/invalid")).toBeUndefined();
   expect(
     omnidexReturnLocation({
-      href: "/prices?view=buy&item=1&sort=purchase%3A200002&direction=desc",
+      href: "/shops/neighbor-wardrobe?item=1&sort=purchase%3A200002&direction=desc#results",
       index: 0,
     }),
   ).toEqual({
-    to: "/prices",
-    search: { view: "buy", item: 1, sort: "purchase:200002", direction: "desc" },
-    hash: "",
+    to: "/shops/$shopSlug",
+    params: { shopSlug: "neighbor-wardrobe" },
+    search: { item: 1, sort: "purchase:200002", direction: "desc" },
+    hash: "results",
   });
 });

@@ -20,18 +20,18 @@ test("道具同时提供染发和支付关系，并以原 ID 进入杂物详情�
     { id: 12, name: "货品", description: null, image: null, kind: "reference" },
     { ...common, id: 13, name: "材料", kind: "material" },
   ];
-  dataset.catalog.shops = [{ id: "gelian", name: "格连商店" }];
+  dataset.catalog.shops = [{ id: "glennsGoods", name: "格连商店" }];
   dataset.catalog.purchaseOffers = [
     {
-      id: "gelian:1",
-      shopId: "gelian",
+      id: "glennsGoods:1",
+      shopId: "glennsGoods",
       deliveredItemId: 12,
       currencyItemId: 11,
       price: { kind: "dailyPurchaseCount", entries: [{ purchasedToday: 0, amount: 3 }] },
     },
     {
-      id: "gelian:2",
-      shopId: "gelian",
+      id: "glennsGoods:2",
+      shopId: "glennsGoods",
       deliveredItemId: 11,
       currencyItemId: 12,
       price: { kind: "fixed", amount: 7 },
@@ -59,7 +59,7 @@ test("道具同时提供染发和支付关系，并以原 ID 进入杂物详情�
   expect(data.view.miscellaneous.map(({ id }) => id)).toEqual([13]);
   expect(data.view.utilityItems.map(({ id }) => id)).toEqual([11]);
   expect(data.view.purchaseQuotes.has(12)).toBe(false);
-  expect(data.view.purchaseQuotes.has(11)).toBe(false);
+  expect(data.view.purchaseQuotes.get(11)?.[0]?.prices[0]?.priceLabel).toBe("7 货品");
   expect(catalogEntryDetail(data, 11)).toMatchObject({
     category: "miscellaneous",
     detail: { record: { id: 11 } },
@@ -100,20 +100,20 @@ test("货币报价按正式物品合并，常规最低价保留为排序值", ()
     { id: 14, name: "未收录优惠券", description: null, image: null, kind: "reference" },
     { ...common, id: 15, name: "发型", kind: "appearance", category: "发型" },
   ];
-  catalog.shops = [{ id: "gelian", name: "格连商店", paymentNote: "支付说明" }];
+  catalog.shops = [{ id: "glennsGoods", name: "格连商店", paymentNote: "支付说明" }];
   const offer = {
-    shopId: "gelian",
+    shopId: "glennsGoods",
     deliveredItemId: 12,
     currencyItemId: 11,
   } as const;
   catalog.purchaseOffers = [
-    { ...offer, id: "gelian:1", price: { kind: "fixed", amount: 260 } },
-    { ...offer, id: "gelian:2", price: { kind: "fixed", amount: 300 } },
-    { ...offer, id: "gelian:3", price: { kind: "fixed", amount: 300 } },
-    { ...offer, id: "gelian:4", price: { kind: "fixed", amount: 220 }, note: "任务/限时货架" },
+    { ...offer, id: "glennsGoods:1", price: { kind: "fixed", amount: 260 } },
+    { ...offer, id: "glennsGoods:2", price: { kind: "fixed", amount: 300 } },
+    { ...offer, id: "glennsGoods:3", price: { kind: "fixed", amount: 300 } },
+    { ...offer, id: "glennsGoods:4", price: { kind: "fixed", amount: 220 }, note: "任务/限时货架" },
     {
       ...offer,
-      id: "gelian:5",
+      id: "glennsGoods:5",
       deliveredItemId: 13,
       price: {
         kind: "dailyPurchaseCount",
@@ -124,8 +124,8 @@ test("货币报价按正式物品合并，常规最低价保留为排序值", ()
         ],
       },
     },
-    { ...offer, id: "gelian:6", deliveredItemId: 14, price: { kind: "fixed", amount: 0 } },
-    { ...offer, id: "gelian:7", currencyItemId: 14, price: { kind: "fixed", amount: 0 } },
+    { ...offer, id: "glennsGoods:6", deliveredItemId: 14, price: { kind: "fixed", amount: 0 } },
+    { ...offer, id: "glennsGoods:7", currencyItemId: 14, price: { kind: "fixed", amount: 0 } },
   ];
 
   const uses = utilityPaymentUses(catalog, 11, () => null);
