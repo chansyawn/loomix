@@ -27,13 +27,18 @@ test("商店保留详情锚点、来源商店及查询参数", () => {
   expect(omnidexListPath("/shops/invalid")).toBeUndefined();
   expect(
     omnidexReturnLocation({
-      href: "/shops/neighbor-wardrobe?item=1&sort=purchase%3A200002&direction=desc#results",
+      href: "/shops/glenns-goods?category=furniture&quote=purchase&sort=purchase%3A200002&direction=desc#results",
       index: 0,
     }),
   ).toEqual({
     to: "/shops/$shopSlug",
-    params: { shopSlug: "neighbor-wardrobe" },
-    search: { item: 1, sort: "purchase:200002", direction: "desc" },
+    params: { shopSlug: "glenns-goods" },
+    search: {
+      category: "furniture",
+      quote: "purchase",
+      sort: "purchase:200002",
+      direction: "desc",
+    },
     hash: "results",
   });
 });

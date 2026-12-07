@@ -1,15 +1,28 @@
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { categoryNames } from "@/features/omnidex/category";
 import { purchasePriceTiers } from "@/features/omnidex/data/purchase-quotes";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { CatalogNameCell } from "@/features/omnidex/table-columns";
+import { TextCell } from "@/features/wiki-pages/list-page/table-columns";
 import { useScrollGeometry } from "@/features/wiki-pages/list-page/use-scroll-geometry";
 import { wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
-import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/ui/components/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/components/table";
+import { cn } from "@/ui/lib/utils";
 import type { ShopPrices, ShopRow } from "./data";
 import { CurrencyIcon, MissingPrice, Money, RecycleValue } from "./price-values";
 import type { ShopSearch, shopSortOptions } from "./query";
 import { PriceSortHeader, ToggleSortHeader, type SortChange } from "./sort-header";
+
+type CategoryColumn = "catalog" | "wardrobe";
+const wearerNames = { player: "玩家服饰", neighbor: "友邻服饰" } as const;
 
 export function ShopPriceTable({
   data,
@@ -26,21 +39,50 @@ export function ShopPriceTable({
 }) {
   const { hasPurchase, hasRecycle } = data;
   const both = hasPurchase && hasRecycle;
+  const shopId = data.shop.id;
+  const wardrobe = shopId === "neighborWardrobe";
+  const categoryColumn = shopId === "glennsGoods" ? "catalog" : wardrobe ? "wardrobe" : undefined;
   return (
     <div className="overflow-hidden rounded-xl border">
       <Table
         aria-label={`${data.shop.name}价格`}
         aria-rowcount={rows.length + 1}
-        className="table-fixed"
+        className={cn(
+          "table-fixed",
+          both && categoryColumn && (wardrobe ? "min-w-108" : "min-w-88"),
+        )}
       >
         <colgroup>
-          <col className={both ? "w-[36%] sm:w-[34%]" : "w-[40%] sm:w-[34%]"} />
+          <col className={cn("sm:w-[34%]", wardrobe ? "w-[32%]" : both ? "w-[36%]" : "w-[40%]")} />
+          {categoryColumn === "catalog" && <col className="w-18 sm:w-24" />}
+          {wardrobe && (
+            <>
+              <col className="w-18 sm:w-28" />
+              <col className="w-18 sm:w-28" />
+            </>
+          )}
           {hasPurchase && <col />}
-          {hasRecycle && <col className={both ? "w-[32%]" : undefined} />}
+          {hasRecycle && (
+            <col
+              className={both && !wardrobe ? (categoryColumn ? "w-[28%]" : "w-[32%]") : undefined}
+            />
+          )}
         </colgroup>
         <TableHeader>
           <TableRow aria-rowindex={1}>
             <ToggleSortHeader label="名称" sort="name" selection={search} onSort={onSort} />
+            {categoryColumn && (
+              <TableHead scope="col">
+                <span className="text-xs sm:text-sm">
+                  {categoryColumn === "catalog" ? "分类" : "服饰类别"}
+                </span>
+              </TableHead>
+            )}
+            {wardrobe && (
+              <TableHead scope="col">
+                <span className="text-xs sm:text-sm">款式</span>
+              </TableHead>
+            )}
             {hasPurchase && (
               <PriceSortHeader
                 label="购买报价"
@@ -60,7 +102,12 @@ export function ShopPriceTable({
             )}
           </TableRow>
         </TableHeader>
-        <ShopPriceRows rows={rows} hasPurchase={hasPurchase} hasRecycle={hasRecycle} />
+        <ShopPriceRows
+          rows={rows}
+          categoryColumn={categoryColumn}
+          hasPurchase={hasPurchase}
+          hasRecycle={hasRecycle}
+        />
       </Table>
     </div>
   );
@@ -68,10 +115,12 @@ export function ShopPriceTable({
 
 function ShopPriceRows({
   rows,
+  categoryColumn,
   hasPurchase,
   hasRecycle,
 }: {
   rows: ShopRow[];
+  categoryColumn: CategoryColumn | undefined;
   hasPurchase: boolean;
   hasRecycle: boolean;
 }) {
@@ -79,7 +128,9 @@ function ShopPriceRows({
   const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
   const restore = useElementScrollRestoration({ id: wikiScrollId });
   const estimate = hasPurchase ? 72 : 52;
-  const columns = 1 + Number(hasPurchase) + Number(hasRecycle);
+  const wardrobe = categoryColumn === "wardrobe";
+  const itemColumns = wardrobe ? 3 : categoryColumn ? 2 : 1;
+  const columns = itemColumns + Number(hasPurchase) + Number(hasRecycle);
   const virtual = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
     count: rows.length,
     getScrollElement: () => geometry?.scrollElement ?? null,
@@ -119,6 +170,22 @@ function ShopPriceRows({
               nameClassName="max-sm:wrap-anywhere max-sm:whitespace-normal"
             />
           </TableCell>
+          {categoryColumn && (
+            <TableCell>
+              <TextCell
+                value={
+                  categoryColumn === "catalog"
+                    ? categoryNames[row.category]
+                    : row.clothing?.category
+                }
+              />
+            </TableCell>
+          )}
+          {wardrobe && (
+            <TableCell>
+              <TextCell value={row.clothing ? wearerNames[row.clothing.wearer] : null} />
+            </TableCell>
+          )}
           {hasPurchase && (
             <TableCell className="wrap-anywhere whitespace-normal">
               {row.purchase.length ? <PurchaseQuotes quotes={row.purchase} /> : <MissingPrice />}

@@ -15,6 +15,7 @@ import {
   compactShopSearch,
   queryShopPrices,
   resolveShopSearch,
+  shopFilterOptions,
   shopSearchSchema,
   shopSortOptions,
 } from "./query";
@@ -32,12 +33,14 @@ function glennsRecycle(itemId: number, price: RecyclePriceValue): RecyclePrice {
 function fixture() {
   const { catalog } = catalogFixture({}, [
     { kind: "furniture", id: 1, name: "粉白陶瓷杯" },
-    { kind: "dressUp", id: 2, name: "露草农服" },
+    { kind: "dressUp", id: 2, name: "露草农服", category: "上装" },
     { kind: "creature", id: 3, name: "虎斑蝶" },
     { kind: "creature", id: 4, name: "金翅雀鲷" },
     { kind: "dish", id: 5, name: "蒸海鲜" },
     { kind: "material", id: 6, name: "每日兑换券" },
     { kind: "reference", id: 7, name: "测试礼券" },
+    { kind: "neighborOutfit", id: 8, name: "友邻秋日外套", category: "上装", neighborId: 10 },
+    { kind: "appearance", id: 9, name: "早春卷发", category: "发型" },
     { kind: "material", id: 200002, name: "碎钱" },
     { kind: "reference", id: 200003, name: "足迹" },
     { kind: "reference", id: 200014, name: "友邻服饰币" },
@@ -118,6 +121,62 @@ test("合并店内购买与回收，同时保留同一物品在其他店的价�
   ).toEqual(["glennsGoods", "neighborWardrobe"]);
 });
 
+test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
+  const { catalog } = fixture();
+  for (const item of [2, 8, 9]) {
+    catalog.purchaseOffers.push({
+      id: `neighborWardrobe:${item}`,
+      shopId: "neighborWardrobe",
+      deliveredItemId: item,
+      currencyItemId: 200014,
+      price: { kind: "fixed", amount: 500 },
+    });
+  }
+  const wardrobe = selectShop(
+    buildShopData(catalog, () => null),
+    "neighborWardrobe",
+  )!;
+  const filters = shopFilterOptions(wardrobe);
+  expect(filters.categories).toEqual([
+    { value: "发型", label: "发型" },
+    { value: "上装", label: "上装" },
+  ]);
+  expect(filters.quotes).toEqual([]);
+  expect(filters.wearers.map(({ value }) => value)).toEqual(["player", "neighbor"]);
+  expect(wardrobe.rows.get(2)?.clothing).toEqual({ category: "上装", wearer: "player" });
+  expect(wardrobe.rows.get(8)?.clothing).toEqual({ category: "上装", wearer: "neighbor" });
+  expect(wardrobe.rows.get(9)?.clothing).toEqual({ category: "发型", wearer: "player" });
+
+  const search = resolveShopSearch(
+    shopSearchSchema.parse({ category: "上装", quote: "purchase" }),
+    shopSortOptions(wardrobe),
+    filters,
+  );
+  expect(search.quote).toBe("");
+  expect(
+    queryShopPrices(wardrobe, search)
+      .map(({ id }) => id)
+      .sort((left, right) => left - right),
+  ).toEqual([2, 8]);
+  expect(queryShopPrices(wardrobe, { ...search, wearer: "player" })).toEqual([
+    wardrobe.rows.get(2),
+  ]);
+  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor" })).toEqual([
+    wardrobe.rows.get(8),
+  ]);
+  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor", category: "发型" })).toEqual(
+    [],
+  );
+  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor", q: "露草" })).toEqual([]);
+  expect(
+    resolveShopSearch(
+      shopSearchSchema.parse({ category: "plants", wearer: "neighbor" }),
+      shopSortOptions(wardrobe),
+      filters,
+    ),
+  ).toMatchObject({ category: "", wearer: "neighbor" });
+});
+
 test("无价格的默认商店仍可打开", () => {
   const { catalog } = fixture();
   const empty = buildShopData({ ...catalog, purchaseOffers: [], recyclePrices: [] }, () => null);
@@ -190,7 +249,11 @@ test.each([
     ["asc", asc],
     ["desc", desc],
   ] as const) {
-    const search = resolveShopSearch(shopSearchSchema.parse({ sort, direction }), options);
+    const search = resolveShopSearch(
+      shopSearchSchema.parse({ sort, direction }),
+      options,
+      shopFilterOptions(glenns),
+    );
     const ids = queryShopPrices(glenns, search).map(({ id }) => id);
     expect(ids.slice(0, order.length)).toEqual(order);
     expect(ids.slice(order.length)).toEqual(expect.arrayContaining([5, 6]));
@@ -224,8 +287,47 @@ test("拼音查询、无对应报价的定位和当前店排序兜底", () => {
     resolveShopSearch(
       shopSearchSchema.parse({ sort: "purchase:200002", direction: "desc" }),
       shopSortOptions(wardrobe),
+      shopFilterOptions(wardrobe),
     ),
   ).toMatchObject({ sort: "name", direction: "asc" });
+});
+
+test("格连仅提供在售表中出现的类别，条件叠加后保留完整报价", () => {
+  const { glenns } = fixture();
+  const filters = shopFilterOptions(glenns);
+  expect(filters.categories.map(({ value }) => value)).toEqual([
+    "furniture",
+    "dressUp",
+    "creatures",
+    "dishes",
+    "miscellaneous",
+  ]);
+  expect(filters.quotes.map(({ value }) => value)).toEqual(["purchase"]);
+
+  const search = resolveShopSearch(
+    shopSearchSchema.parse({ category: "furniture", quote: "purchase", q: "fb" }),
+    shopSortOptions(glenns),
+    filters,
+  );
+  expect(queryShopPrices(glenns, search)).toEqual([glenns.rows.get(1)]);
+  expect(queryShopPrices(glenns, { ...search, category: "creatures" })).toEqual([]);
+  expect(queryShopPrices(glenns, { ...search, item: 3 })).toEqual([glenns.rows.get(3)]);
+});
+
+test("其他商店忽略不适用的条件", () => {
+  const { glenns } = fixture();
+  const other = { ...glenns, shop: { id: "loomixMart", name: "络米电视购" } } as const;
+  const search = shopSearchSchema.parse({
+    category: "dressUp",
+    quote: "purchase",
+    wearer: "player",
+  });
+  expect(
+    resolveShopSearch(search, shopSortOptions(glenns), shopFilterOptions(glenns)),
+  ).toMatchObject({ category: "dressUp", quote: "purchase", wearer: "" });
+  expect(resolveShopSearch(search, shopSortOptions(other), shopFilterOptions(other))).toMatchObject(
+    { category: "", quote: "", wearer: "" },
+  );
 });
 
 test("商店 URL 校验与默认参数压缩", () => {
@@ -247,11 +349,28 @@ test("商店 URL 校验与默认参数压缩", () => {
     router.buildLocation({ ...shopLocation("neighborWardrobe", 2), _includeValidateSearch: true })
       .href,
   ).toBe("/shops/neighbor-wardrobe?item=2");
+  const filtered = router.buildLocation({
+    ...shopLocation(defaultShopId),
+    search: { category: "furniture", quote: "purchase" },
+    _includeValidateSearch: true,
+  });
+  expect(filtered.href).toBe("/shops/glenns-goods?category=furniture&quote=purchase");
+  const wardrobe = router.buildLocation({
+    ...shopLocation("neighborWardrobe"),
+    search: { category: "上装", wearer: "neighbor" },
+    _includeValidateSearch: true,
+  });
+  expect(wardrobe.href).toBe(
+    `/shops/neighbor-wardrobe?category=${encodeURIComponent("上装")}&wearer=neighbor`,
+  );
   expect(shopIdFromPath("/shops/unknown")).toBeUndefined();
   expect(shopIdFromPath("/prices")).toBeUndefined();
   expect(shopSearchSchema.parse({ item: -1, sort: "recycle:99", direction: "desc" })).toEqual({
     q: "",
     item: undefined,
+    category: "",
+    quote: "",
+    wearer: "",
     sort: "name",
     direction: "asc",
   });
@@ -259,4 +378,7 @@ test("商店 URL 校验与默认参数压缩", () => {
     sort: "name",
     direction: "asc",
   });
+  expect(
+    shopSearchSchema.parse({ quote: "recycle", category: ["上装"], wearer: "invalid" }),
+  ).toMatchObject({ category: "", quote: "", wearer: "" });
 });

@@ -11,6 +11,7 @@ import {
 } from "@loomix/schema/catalog";
 import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { createResourceReader } from "@/features/resources/reader";
+import { catalogCategory, type CatalogCategory } from "@/features/omnidex/category";
 import { indexListedItems } from "@/features/omnidex/data/listed-items";
 import { defaultShopId, shopOrder } from "./location";
 import {
@@ -27,6 +28,8 @@ type PurchaseQuote = Pick<PurchaseOffer, "id" | "price" | "note"> & {
 export type ShopRow = {
   id: number;
   name: string;
+  category: CatalogCategory;
+  clothing: { category: string | null; wearer: "player" | "neighbor" } | null;
   image: string | null;
   hasDetail: boolean;
   purchase: PurchaseQuote[];
@@ -64,9 +67,15 @@ export function buildShopData(catalog: Catalog, image: ResolveImage) {
   function shopRow(data: ShopPrices, item: ListedItem) {
     const existing = data.rows.get(item.id);
     if (existing) return existing;
+    const { kind } = item;
     const row: ShopRow = {
       id: item.id,
       name: item.name,
+      category: catalogCategory(item),
+      clothing:
+        kind === "dressUp" || kind === "appearance" || kind === "neighborOutfit"
+          ? { category: item.category, wearer: kind === "neighborOutfit" ? "neighbor" : "player" }
+          : null,
       image: image(item.image),
       hasDetail: hasCatalogItemDetail(item),
       purchase: [],
