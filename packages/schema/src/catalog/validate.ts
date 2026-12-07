@@ -21,6 +21,28 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
       if (!items.has(offer[key]))
         issue(["purchaseOffers", index, key], `Unknown item ${offer[key]}`);
   }
+  unique(catalog.recyclePrices, (price) => price.itemId, ["recyclePrices"]);
+  for (const [index, price] of catalog.recyclePrices.entries()) {
+    const item = items.get(price.itemId);
+    const path = ["recyclePrices", index];
+    if (!item || item.kind === "reference") {
+      issue([...path, "itemId"], `Expected listed item ${price.itemId}`);
+      continue;
+    }
+    if (price.gelian) {
+      const kind =
+        item.kind === "dish" ? "ingredients" : item.kind === "creature" ? "creatureStars" : "base";
+      if (price.gelian.kind !== kind) issue([...path, "gelian"], `Expected ${kind} recycle price`);
+      if (item.kind === "dish" && !item.cooking)
+        issue([...path, "gelian"], "Dish recycle pricing requires a cooking recipe");
+    }
+    if (
+      price.neighborWardrobe !== undefined &&
+      item.kind !== "dressUp" &&
+      item.kind !== "appearance"
+    )
+      issue([...path, "neighborWardrobe"], "Expected player wear or appearance");
+  }
   const checkItems = (
     ids: readonly number[],
     path: (string | number)[],

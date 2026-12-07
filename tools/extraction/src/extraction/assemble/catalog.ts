@@ -101,6 +101,7 @@ export function assembleCatalog(
   return {
     shops: observed.shops,
     purchaseOffers: observed.purchaseOffers,
+    recyclePrices: observed.recyclePrices,
     items: selectedItems,
     collections: collections.sort((a, b) => a.id - b.id),
     inspoBoxes: inspoBoxes.sort((a, b) => a.id - b.id),

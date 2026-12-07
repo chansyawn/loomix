@@ -379,7 +379,10 @@ export function readCatalog({
   items.sort((a, b) => a.id - b.id);
   collections.sort((a, b) => a.id - b.id);
   return {
-    catalog: { items, collections, inspoBoxes: sets, ...purchases } satisfies CatalogObservation,
+    catalog: { items, collections, inspoBoxes: sets, ...purchases } satisfies Omit<
+      CatalogObservation,
+      "recyclePrices"
+    >,
     proofs,
     crafting: crafting.audit,
     harvestableExclusions: stages.exclusions,

@@ -10,6 +10,8 @@
 
 购买报价的直接交付物、货币与价格条件见[购买报价契约](src/catalog/purchase.ts)。收录条件见[业务确认与调查](../../tools/extraction/docs/business-investigation.md#购买报价)。
 
+回收渠道和金额结构见[回收价格契约](src/catalog/recycle.ts)。收录与证据边界见[业务确认与调查](../../tools/extraction/docs/business-investigation.md#回收价格)。
+
 ## 资料集、图片与发布
 
 游戏资料集沿用提取结果 ID，线上资源版本另有发布 ID。图片用身份与用途引用，消费方通过[图片索引](src/assets/index.ts)取得对应文件。

@@ -23,6 +23,7 @@ import type { ClientReadRecords } from "../model.ts";
 import { imageCollector } from "./images.ts";
 import { readCatalog } from "./catalog/read.ts";
 import { readPurchaseOffers } from "./catalog/purchases/read.ts";
+import { readRecyclePrices } from "./catalog/recycle/read.ts";
 import { readCraftingRecipes } from "./catalog/crafting/read.ts";
 import { isPlaceholderIcon } from "./catalog/card-display.ts";
 import { FORMAT_VERSION } from "@loomix/schema/common";
@@ -258,6 +259,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     ruleId: "client.catalog.deterministic_seed",
     reasonCode: null,
   }));
+  const recycling = readRecyclePrices(context.tables, catalog.catalog.items);
   const tagProofs = context.gameplayTags.tags.map((tag) => ({
     owner: "tag" as const,
     id: tag.id,
@@ -285,8 +287,9 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     context: { formatVersion: FORMAT_VERSION, datasetId, locale: "zh-CN" },
     source: { ...catalogSource, manifestId: profile.manifestId },
     gameplayTags: { tags: context.gameplayTags.tags.map(({ enumName: _enumName, ...tag }) => tag) },
-    catalog: catalog.catalog,
+    catalog: { ...catalog.catalog, recyclePrices: recycling.prices },
     purchaseProofs: purchases.proofs,
+    recycleProofs: recycling.proofs,
     ingredientItemIds: [
       ...new Set(context.ingredientCategoryBuild.associations.map((entry) => entry.itemId)),
     ].sort((a, b) => a - b),
@@ -302,6 +305,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     neighborProofs: neighbors.audit.records,
     diagnostics: {
       purchases: purchases.diagnostics,
+      recycling: recycling.diagnostics,
       collection: collection.catalog,
       admissions: context.scope.admissionEvidence,
       exclusions: [...collection.plants.exclusions, ...catalog.harvestableExclusions],

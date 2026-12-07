@@ -11,6 +11,7 @@ import { verifyCatalogSources } from "../verify/catalog.ts";
 import { verifyCatalogReferences } from "../verify/catalog-references.ts";
 import { verifyAppearanceUnlockCards } from "../verify/appearance-unlock-cards.ts";
 import { verifyPurchaseOffers } from "../verify/purchases.ts";
+import { verifyRecyclePrices } from "../verify/recycle.ts";
 import { verifyCraftingRelations } from "../verify/crafting.ts";
 import { verifyCookingRecipes } from "../verify/cooking.ts";
 import { verifyClientIconSources } from "../verify/client-icons.ts";
@@ -63,6 +64,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     tables,
     observations.diagnostics.purchases,
   );
+  verifyRecyclePrices(dataset.catalog, fieldEvidence.fields, tables);
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
   verifyPublishedAcquisitionHints(dataset.catalog, fieldEvidence.fields, tables);
   verifyStarseaSources(dataset, observations.starsea.diagnostics, tables);

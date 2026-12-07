@@ -71,6 +71,7 @@ export function catalogFixture(
     inspoBoxes: [],
     shops: [],
     purchaseOffers: [],
+    recyclePrices: [],
   };
   const gameplayTags = tagsFixture();
   for (const category of view.ingredientCategories ?? [])

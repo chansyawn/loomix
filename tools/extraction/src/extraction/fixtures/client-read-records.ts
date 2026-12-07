@@ -27,8 +27,16 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
     context: { ...dataset.context, datasetId },
     source: dataset.source,
     gameplayTags: dataset.gameplayTags,
-    catalog: { items: [], collections: [], inspoBoxes: [], shops: [], purchaseOffers: [] },
+    catalog: {
+      items: [],
+      collections: [],
+      inspoBoxes: [],
+      shops: [],
+      purchaseOffers: [],
+      recyclePrices: [],
+    },
     purchaseProofs: [],
+    recycleProofs: [],
     ingredientItemIds: [],
     neighbors: {
       commonUnlocks: [],
@@ -66,8 +74,8 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
         entrances: [],
         missingTvPages: [],
         emptyGroups: [],
-        recycleCandidates: [],
       },
+      recycling: { amountRows: [], starRules: [], mastery: [] },
       collection: {
         ...emptyCatalog(dataset.source),
         items: [],

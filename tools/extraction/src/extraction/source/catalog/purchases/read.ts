@@ -233,20 +233,6 @@ export function readPurchaseOffers(tables: Tables) {
       source: fieldSource(row, [0, 1, 2, 3, 4, 5, 6]),
     };
   });
-  const recycleCandidates = tables.rows(profile.roots.ui).flatMap((row) => {
-    const value = tables.uint(row, 14);
-    return value === null
-      ? []
-      : [
-          {
-            itemId: tables.id(row),
-            amountCandidate: value,
-            relatedAmount: tables.uint(row, 13),
-            reason: "sale_payment_and_unit_unconfirmed",
-            source: fieldSource(row, [0, 13, 14]),
-          },
-        ];
-  });
   purchaseOffers.sort((left, right) => left.id.localeCompare(right.id, "en"));
   return {
     data: { shops, purchaseOffers },
@@ -260,7 +246,6 @@ export function readPurchaseOffers(tables: Tables) {
       emptyGroups: [...groups.keys()]
         .filter((id) => !seenGroups.has(id))
         .sort((left, right) => left - right),
-      recycleCandidates,
     },
   };
 }

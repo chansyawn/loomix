@@ -5,8 +5,10 @@ import { CollectionSchema, ItemSchema } from "./items.ts";
 import type { Collection, Item } from "./items.ts";
 import { validateCatalog } from "./validate.ts";
 import { ShopSchema, PurchaseOfferSchema } from "./purchase.ts";
+import { RecyclePriceSchema } from "./recycle.ts";
 
 export * from "./purchase.ts";
+export * from "./recycle.ts";
 export * from "./items.ts";
 export * from "./recipes.ts";
 export * from "./growth.ts";
@@ -22,6 +24,7 @@ export const InspoBoxSchema = z.strictObject({
 export const CatalogSchema = z.strictObject({
   shops: ShopSchema.array(),
   purchaseOffers: PurchaseOfferSchema.array(),
+  recyclePrices: RecyclePriceSchema.array(),
   items: ItemSchema.array(),
   collections: CollectionSchema.array(),
   inspoBoxes: InspoBoxSchema.array(),

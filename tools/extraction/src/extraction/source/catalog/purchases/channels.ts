@@ -2,16 +2,10 @@ import assert from "node:assert/strict";
 import { profile } from "../../../../profile.ts";
 import type { Shop } from "@loomix/schema/catalog";
 import type { TableFieldSource } from "../../../evidence/domain-schema.ts";
-import { fieldSource } from "../../../evidence/table.ts";
+import { fieldSource, textSource } from "../../../evidence/table.ts";
 import type { Tables } from "../../decode/tables.ts";
 
-export { fieldSource };
-
-export function textSource(tables: Tables, key: number, excerpt: string): TableFieldSource {
-  const entry = tables.textmap[key];
-  assert.ok(entry?.nameZh?.includes(excerpt), `Unrecognized purchase text ${key}`);
-  return fieldSource({ root: 1, rowOffset: entry.rowOffset }, [1]);
-}
+export { fieldSource, textSource };
 
 export interface Entrance {
   shopId: Shop["id"];

@@ -470,18 +470,4 @@ export function verifyPurchaseOffers(
   }
   assert.equal(remaining.size, 0, "Unexpected purchase records");
   verifyShelfNotes(catalog.purchaseOffers, tables, groups, evidence);
-  assert.deepEqual(
-    diagnostics.recycleCandidates,
-    tables
-      .rows(profile.roots.ui)
-      .filter((row) => tables.uint(row, 14) !== null)
-      .map((row) => ({
-        itemId: tables.id(row),
-        amountCandidate: tables.uint(row, 14),
-        relatedAmount: tables.uint(row, 13),
-        reason: "sale_payment_and_unit_unconfirmed",
-        source: fieldSource(row, [0, 13, 14]),
-      })),
-    "Frozen recycle candidates",
-  );
 }

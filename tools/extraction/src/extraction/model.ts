@@ -16,6 +16,7 @@ import type { readVignettes } from "./source/vignettes/read.ts";
 import type { DyeingObservation } from "./source/hair-dyeing/read.ts";
 import type { AcquisitionHints } from "./source/catalog/acquisition-hints.ts";
 import type { readPurchaseOffers } from "./source/catalog/purchases/read.ts";
+import type { readRecyclePrices } from "./source/catalog/recycle/read.ts";
 
 export interface ImageUse {
   use: string;
@@ -60,6 +61,7 @@ export interface ClientReadRecords {
   imageObjects: ImageObject[];
   proofs: SourceProof[];
   purchaseProofs: FieldEvidence[];
+  recycleProofs: FieldEvidence[];
   recordProofs: EvidenceRecord[];
   detailProofs: CollectionEvidence[];
   plantProofs: CollectionEvidence[];
@@ -69,6 +71,7 @@ export interface ClientReadRecords {
       typeof import("./source/catalog/appearance-unlock-cards.ts").readAppearanceUnlockCards
     >["diagnostics"];
     purchases: ReturnType<typeof readPurchaseOffers>["diagnostics"];
+    recycling: ReturnType<typeof readRecyclePrices>["diagnostics"];
     collection: CollectionObservations;
     admissions: import("./source/catalog/admissions.ts").RecordEvidence[];
     exclusions: PlantExclusion[];
