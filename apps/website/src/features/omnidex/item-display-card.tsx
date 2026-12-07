@@ -1,12 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Skeleton } from "@/ui/components/skeleton";
-import { DisplayBase, DisplayBaseTint } from "@/features/wiki-pages/list-page/display-base";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import type { CatalogEntrySummary } from "./data/entry";
 import { catalogEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
-import { PrismaticBaseLayers } from "./prismatic-base-layers";
 import { qualityNames } from "./quality";
 import { ResourceImage } from "@/features/resources/resource-image";
 
@@ -15,7 +13,19 @@ const stageClass = "relative isolate";
 const stageStyle = { aspectRatio: cardSize.aspectRatio };
 const captionClass = "flex min-w-0 flex-col items-center px-2 pt-1";
 const captionStyle = { height: `${cardSize.captionHeightRem}rem` };
-const qualityTints = ["#b2b1aa", "#83b4ba", "#b59abd", "#d3a436"] as const;
+const qualityTints = ["#cacac6", "#83b4ba", "#a085a7", "#d3a63b"];
+
+function ItemDisplayBase({ quality }: { quality: number | null }) {
+  return (
+    <span className="item-display-base">
+      {quality === 4 ? (
+        <span className="item-display-base-prismatic" />
+      ) : quality !== null && qualityTints[quality] ? (
+        <span className="item-display-base-tint" style={{ background: qualityTints[quality] }} />
+      ) : null}
+    </span>
+  );
+}
 
 export function ItemDisplayCard({
   item,
@@ -39,25 +49,14 @@ export function ItemDisplayCard({
       className="group block min-w-0 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span aria-hidden="true" className={`${stageClass} block`} style={stageStyle}>
-        <DisplayBase>
-          {quality === 4 ? (
-            <PrismaticBaseLayers />
-          ) : (
-            <DisplayBaseTint
-              fill={qualityTints[quality ?? -1] ?? "var(--border)"}
-              cornerOpacity={quality === 3 ? 0.83 : undefined}
-            />
-          )}
-        </DisplayBase>
+        <ItemDisplayBase quality={quality} />
         <ResourceImage
           image={image}
           name=""
           variant="thumbnail"
           className={cn(
-            "absolute aspect-auto motion-safe:transition-transform motion-safe:group-hover:-translate-y-1",
-            imageSize === "compact"
-              ? "inset-x-[20%] bottom-[14%] h-[74%]"
-              : "inset-x-[12%] top-[-4%] h-[90%]",
+            "absolute inset-x-[12%] top-[-9%] aspect-auto h-[95%] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1",
+            imageSize === "compact" && "scale-78",
           )}
         />
       </span>
@@ -89,9 +88,7 @@ export function itemDisplayPresentation({ showSubtitle = true }: { showSubtitle?
     card: (
       <div aria-hidden="true">
         <div className={stageClass} style={stageStyle}>
-          <DisplayBase>
-            <DisplayBaseTint fill="var(--muted)" />
-          </DisplayBase>
+          <ItemDisplayBase quality={null} />
         </div>
         <div className={`${captionClass} gap-1`} style={captionStyle}>
           <Skeleton className="h-5 w-3/5" />

@@ -1,6 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" preserveAspectRatio="none" fill="none">
-  <path
-    d="M2 58C2 38 12 28 31 22C54 15 65 4 94 4C127 3 136 13 165 21C188 27 198 39 198 58V178H2Z"
-    fill="var(--muted)"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 424">
+  <path fill="#ebe9d6" d="M156 1C119 1 57 5 25 16 4 24 4 39 2 73 0 134 0 290 2 365 3 401 10 417 32 420 61 423 113 423 156 423S251 423 280 420C302 417 309 401 310 365 312 290 312 134 310 73 308 39 308 24 287 16 255 5 193 1 156 1Z"/>
 </svg>

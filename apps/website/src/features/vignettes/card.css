@@ -1,0 +1,7 @@
+@utility vignette-card-base {
+  background: url("../../assets/vignettes/card-base.svg") center / 100% 100% no-repeat;
+}
+
+@utility vignette-cover-mask {
+  mask: url("../../assets/vignettes/cover-mask.svg") center / 100% 100% no-repeat;
+}
