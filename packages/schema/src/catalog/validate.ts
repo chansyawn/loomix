@@ -14,12 +14,28 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const stageIds = new Set<number>();
   unique(catalog.shops, (shop) => shop.id, ["shops"]);
   unique(catalog.purchaseOffers, (offer) => offer.id, ["purchaseOffers"]);
-  const shops = new Set(catalog.shops.map((shop) => shop.id));
+  const shops = new Map(
+    catalog.shops.map((shop, index) => {
+      const tabs = shop.tabs ?? [];
+      unique(tabs, (tab) => String(tab.id), ["shops", index, "tabs"]);
+      return [shop.id, new Set(tabs.map((tab) => tab.id))] as const;
+    }),
+  );
   for (const [index, offer] of catalog.purchaseOffers.entries()) {
-    if (!shops.has(offer.shopId)) issue(["purchaseOffers", index, "shopId"], "Unknown shop");
+    const shopTabs = shops.get(offer.shopId);
+    if (!shopTabs) issue(["purchaseOffers", index, "shopId"], "Unknown shop");
     for (const key of ["deliveredItemId", "currencyItemId"] as const)
       if (!items.has(offer[key]))
         issue(["purchaseOffers", index, key], `Unknown item ${offer[key]}`);
+    const sources = offer.sources ?? [];
+    unique(sources, (source) => source.kind, ["purchaseOffers", index, "sources"]);
+    for (const [sourceIndex, { tabIds }] of sources.entries()) {
+      const path = ["purchaseOffers", index, "sources", sourceIndex, "tabIds"];
+      unique(tabIds, String, path);
+      for (const [tabIndex, tabId] of tabIds.entries())
+        if (shopTabs && !shopTabs.has(tabId))
+          issue([...path, tabIndex], `Unknown shop tab ${tabId}`);
+    }
   }
   unique(catalog.recyclePrices, (price) => `${price.shopId}:${price.itemId}`, ["recyclePrices"]);
   for (const [

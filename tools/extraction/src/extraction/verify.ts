@@ -3,6 +3,7 @@ import path from "node:path";
 import { type readCandidate, readVerifiedExtraction } from "./bundle.ts";
 import { readClientRecords } from "./source/read-client-records.ts";
 import { readVignetteDiscovery } from "./source/vignettes/inputs.ts";
+import { readGlennsShopUi } from "./source/catalog/purchases/glenns-ui.ts";
 import { Tables, indexTables } from "./source/decode/tables.ts";
 import { decodeTextMap } from "./source/decode/textmap.ts";
 import { ObbReader } from "./source/decode/obb.ts";
@@ -63,6 +64,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     fieldEvidence.fields,
     tables,
     observations.diagnostics.purchases,
+    readGlennsShopUi(source, index, tables),
   );
   verifyRecyclePrices(dataset.catalog, fieldEvidence.fields, tables);
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);

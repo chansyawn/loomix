@@ -62,6 +62,8 @@ export const profile = {
     tvStores: 726,
     tvPages: 727,
     tvTabs: 728,
+    glennsShopUi: "5d7ebb23",
+    glennsQuoteCutoff: "2026-12-07 00:00:00",
   },
   recycling: {
     glennsGoodsAmount: 14,

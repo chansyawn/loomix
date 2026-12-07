@@ -23,6 +23,7 @@ import type { ClientReadRecords } from "../model.ts";
 import { imageCollector } from "./images.ts";
 import { readCatalog } from "./catalog/read.ts";
 import { readPurchaseOffers } from "./catalog/purchases/read.ts";
+import { readGlennsShopUi } from "./catalog/purchases/glenns-ui.ts";
 import { readCraftingRecipes } from "./catalog/crafting/read.ts";
 import { isPlaceholderIcon } from "./catalog/card-display.ts";
 import { FORMAT_VERSION } from "@loomix/schema/common";
@@ -113,7 +114,10 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       false,
       iconReferences(seed.id),
     );
-  const purchases = readPurchaseOffers(context.tables);
+  const purchases = readPurchaseOffers(
+    context.tables,
+    readGlennsShopUi(source, index, context.tables),
+  );
   const neighbors = extractNeighborBundle({
     memoEntries: readMemoEntries(source),
     tables: context.tables,

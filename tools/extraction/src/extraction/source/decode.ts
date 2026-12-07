@@ -16,6 +16,7 @@ import { indexTables, Tables } from "./decode/tables.ts";
 import type { ConfigFile, ConfigSource, IndexedAsset } from "../types.ts";
 import { writeDyeingInputs } from "./hair-dyeing/inputs.ts";
 import { writeVignetteDiscovery } from "./vignettes/inputs.ts";
+import { writeGlennsShopUi } from "./catalog/purchases/glenns-ui.ts";
 
 interface DecodeOptions {
   work: string;
@@ -86,6 +87,7 @@ export async function prepareSource({
   await withConfigAssets(readConfigAssets(work, assets), work, resolvePath, (exported) => {
     writeDyeingInputs(work, new ObbReader(path.join(prepared, "cs.obb")), exported);
     writeVignetteDiscovery(work, exported);
+    writeGlennsShopUi(work, exported);
   });
 }
 
