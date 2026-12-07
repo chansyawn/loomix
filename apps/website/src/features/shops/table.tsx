@@ -71,22 +71,24 @@ export function ShopPriceTable({
       ? [{ id: "recycle", width: data.recycleKinds.has("creatureStars") ? 176 : 96 }]
       : []),
   ];
+  const minWidth = columns.reduce((total, column) => total + column.width, 0);
+  const extraColumnWidth = `max(0px, (100cqw - ${minWidth}px) / ${columns.length})`;
   return (
     <div
       role="region"
       aria-label={`${data.shop.name}价格表`}
       tabIndex={0}
-      className="w-fit max-w-full min-w-0 overflow-x-auto rounded-xl border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none *:data-[slot=table-container]:overflow-visible"
+      className="@container w-full min-w-0 overflow-x-auto rounded-xl border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none *:data-[slot=table-container]:overflow-visible"
     >
       <Table
         aria-label={`${data.shop.name}价格`}
         aria-rowcount={rows.length + 1}
         className="table-fixed"
-        style={{ width: columns.reduce((total, column) => total + column.width, 0) }}
+        style={{ minWidth }}
       >
         <colgroup>
           {columns.map(({ id, width }) => (
-            <col key={id} style={{ width }} />
+            <col key={id} style={{ width: `calc(${width}px + ${extraColumnWidth})` }} />
           ))}
         </colgroup>
         <TableHeader>
