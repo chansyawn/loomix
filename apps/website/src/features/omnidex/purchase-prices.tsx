@@ -15,17 +15,17 @@ function PriceTooltip({
   if (shop.paymentNote) lines.push(shop.paymentNote);
   if (glenns && price.note) lines.push(price.note);
   return (
-    <QuoteTooltip label={`${price.priceLabel}${note}`} lines={lines}>
-      <span className="flex items-center gap-1 text-left tabular-nums">
-        {price.currencyImage && (
-          <ResourceImage
-            image={price.currencyImage}
-            name=""
-            variant="thumbnail"
-            className="size-5 shrink-0"
-          />
-        )}
-        <span>
+    <span className="flex items-center gap-1 text-left tabular-nums">
+      {price.currencyImage && (
+        <ResourceImage
+          image={price.currencyImage}
+          name=""
+          variant="thumbnail"
+          className="size-5 shrink-0"
+        />
+      )}
+      <span>
+        <QuoteTooltip label={price.priceLabel} lines={lines}>
           <span
             className={
               glenns && price.kind === "fixed"
@@ -35,10 +35,10 @@ function PriceTooltip({
           >
             {price.amountLabel}
           </span>
-          {note && <span className="text-muted-foreground">{note}</span>}
-        </span>
+        </QuoteTooltip>
+        {note && <span className="text-muted-foreground">{note}</span>}
       </span>
-    </QuoteTooltip>
+    </span>
   );
 }
 

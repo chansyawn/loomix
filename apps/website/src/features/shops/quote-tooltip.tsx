@@ -1,15 +1,16 @@
 import { useId, useState, type ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 
+export type QuoteTooltipDetails = {
+  label: string;
+  lines: readonly ReactNode[];
+};
+
 export function QuoteTooltip({
   label,
   lines,
   children,
-}: {
-  label: string;
-  lines: readonly string[];
-  children: ReactNode;
-}) {
+}: QuoteTooltipDetails & { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const tooltipId = useId();
   return (
@@ -26,7 +27,7 @@ export function QuoteTooltip({
       <TooltipContent id={tooltipId} role="tooltip">
         <span className="grid gap-1">
           {lines.map((line, index) => (
-            <span key={`${index}:${line}`}>{line}</span>
+            <span key={index}>{line}</span>
           ))}
         </span>
       </TooltipContent>

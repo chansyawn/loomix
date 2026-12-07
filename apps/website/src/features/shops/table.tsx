@@ -68,7 +68,7 @@ export function ShopPriceTable({
     ...(wardrobe ? [{ id: "wearer", width: 80 }] : []),
     ...(hasPurchase ? [{ id: "purchase", width: purchaseWidth }] : []),
     ...(hasRecycle
-      ? [{ id: "recycle", width: data.recycleKinds.has("creatureStars") ? 224 : 96 }]
+      ? [{ id: "recycle", width: data.recycleKinds.has("creatureStars") ? 176 : 96 }]
       : []),
   ];
   return (
@@ -269,13 +269,13 @@ function PurchaseQuotes({ quotes, glenns }: { quotes: ShopRow["purchase"]; glenn
     >
       {quotes.map(({ id, price, note, currency, sourceLabels }) => {
         const lines = note ? [...sourceLabels, note] : sourceLabels;
-        const hasTooltip = glenns && lines.length > 0;
-        const value =
-          price.kind === "fixed" ? (
-            <Money amount={price.amount} currency={currency} underlined={hasTooltip} />
-          ) : (
+        const tooltip =
+          glenns && lines.length > 0
+            ? { label: formatPurchasePrice(price, currency.name), lines }
+            : undefined;
+        const tiers =
+          price.kind === "dailyPurchaseCount" ? (
             <span className="inline-flex flex-wrap items-center gap-x-1.5 tabular-nums">
-              <CurrencyIcon currency={currency} />
               <span className="text-xs text-muted-foreground">当日</span>
               {purchasePriceTiers(price).map(({ label, amount }) => (
                 <span key={label} className="whitespace-nowrap">
@@ -283,15 +283,16 @@ function PurchaseQuotes({ quotes, glenns }: { quotes: ShopRow["purchase"]; glenn
                 </span>
               ))}
             </span>
-          );
+          ) : null;
         return (
           <li key={id} className={singleLine ? "shrink-0" : undefined}>
-            {hasTooltip ? (
-              <QuoteTooltip label={formatPurchasePrice(price, currency.name)} lines={lines}>
-                {value}
-              </QuoteTooltip>
+            {price.kind === "fixed" ? (
+              <Money amount={price.amount} currency={currency} tooltip={tooltip} />
             ) : (
-              value
+              <span className="inline-flex flex-wrap items-center gap-x-1.5">
+                <CurrencyIcon currency={currency} />
+                {tooltip ? <QuoteTooltip {...tooltip}>{tiers}</QuoteTooltip> : tiers}
+              </span>
             )}
             {!glenns && note && (
               <span className="ml-1 text-xs text-muted-foreground">（{note}）</span>

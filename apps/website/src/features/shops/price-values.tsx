@@ -1,7 +1,7 @@
 import { Astroid, CoinsIcon } from "lucide-react";
 import type { RecyclePriceValue } from "@loomix/schema/catalog";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { cn } from "@/ui/lib/utils";
+import { QuoteTooltip, type QuoteTooltipDetails } from "./quote-tooltip";
 import type { PriceCurrency } from "./quotes";
 
 const numbers = new Intl.NumberFormat("zh-CN");
@@ -25,18 +25,23 @@ export function CurrencyIcon({ currency }: { currency: PriceCurrency }) {
 export function Money({
   amount,
   currency,
-  underlined,
+  tooltip,
 }: {
   amount: number;
   currency: PriceCurrency;
-  underlined?: boolean;
+  tooltip?: QuoteTooltipDetails;
 }) {
+  const text = numbers.format(amount);
   return (
     <span className="inline-flex items-center gap-1 font-semibold tabular-nums">
       <CurrencyIcon currency={currency} />
-      <span className={underlined ? "underline decoration-dotted underline-offset-4" : undefined}>
-        {numbers.format(amount)}
-      </span>
+      {tooltip ? (
+        <QuoteTooltip {...tooltip}>
+          <span className="underline decoration-dotted underline-offset-4">{text}</span>
+        </QuoteTooltip>
+      ) : (
+        <span>{text}</span>
+      )}
     </span>
   );
 }
@@ -56,24 +61,25 @@ export function RecycleValue({
       {price.amounts.map((amount, index) => {
         const stars = index + 1;
         return (
-          <li key={stars} className="inline-flex items-center gap-0.5 text-sm/5">
-            <span className="sr-only">{stars} 星</span>
-            <Money amount={amount} currency={currency} />
-            <span
-              aria-hidden="true"
-              className="grid size-3.5 shrink-0 grid-cols-2 grid-rows-2 place-items-center"
-            >
-              {Array.from({ length: stars }, (_, position) => (
-                <Astroid
-                  key={position}
-                  className={cn(
-                    "size-1.5 fill-current stroke-none text-[#8a6834] dark:text-[#efd38d]",
-                    (stars < 3 || position === 0) && "col-span-2",
-                    stars === 1 && "row-span-2",
-                  )}
-                />
-              ))}
-            </span>
+          <li key={stars}>
+            <Money
+              amount={amount}
+              currency={currency}
+              tooltip={{
+                label: `${stars} 星，${numbers.format(amount)} ${currency.name}`,
+                lines: [
+                  <span role="img" aria-label={`${stars} 星`} className="flex items-center gap-1">
+                    {Array.from({ length: stars }, (_, position) => (
+                      <Astroid
+                        key={position}
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0 fill-current stroke-none"
+                      />
+                    ))}
+                  </span>,
+                ],
+              }}
+            />
           </li>
         );
       })}
