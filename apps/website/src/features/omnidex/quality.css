@@ -32,6 +32,8 @@
 }
 
 @utility prismatic-shine {
+  overflow: clip;
+
   @media (prefers-reduced-motion: no-preference) {
     &::after {
       content: "";
