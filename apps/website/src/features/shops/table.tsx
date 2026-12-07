@@ -7,9 +7,9 @@ import { useScrollGeometry } from "@/features/wiki-pages/list-page/use-scroll-ge
 import { wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/ui/components/table";
 import type { ShopPrices, ShopRow } from "./data";
-import { MissingPrice, Money, RecycleValue } from "./price-values";
+import { CurrencyIcon, MissingPrice, Money, RecycleValue } from "./price-values";
 import type { ShopSearch, shopSortOptions } from "./query";
-import { PickSortHeader, ToggleSortHeader, type SortChange } from "./sort-header";
+import { PriceSortHeader, ToggleSortHeader, type SortChange } from "./sort-header";
 
 export function ShopPriceTable({
   data,
@@ -42,7 +42,7 @@ export function ShopPriceTable({
           <TableRow aria-rowindex={1}>
             <ToggleSortHeader label="名称" sort="name" selection={search} onSort={onSort} />
             {hasPurchase && (
-              <PickSortHeader
+              <PriceSortHeader
                 label="购买报价"
                 hint="按所选货币的最低固定报价排序"
                 options={options.purchase}
@@ -50,23 +50,14 @@ export function ShopPriceTable({
                 onSort={onSort}
               />
             )}
-            {hasRecycle &&
-              (options.recycle.length === 1 ? (
-                <ToggleSortHeader
-                  label="回收价格"
-                  sort={options.recycle[0]!.sort}
-                  selection={search}
-                  onSort={onSort}
-                />
-              ) : (
-                <PickSortHeader
-                  label="回收价格"
-                  hint="选择计价方式和排序方向"
-                  options={options.recycle}
-                  selection={search}
-                  onSort={onSort}
-                />
-              ))}
+            {hasRecycle && (
+              <ToggleSortHeader
+                label="回收价格"
+                sort={options.recycle}
+                selection={search}
+                onSort={onSort}
+              />
+            )}
           </TableRow>
         </TableHeader>
         <ShopPriceRows rows={rows} hasPurchase={hasPurchase} hasRecycle={hasRecycle} />
@@ -162,14 +153,14 @@ function PurchaseQuotes({ quotes }: { quotes: ShopRow["purchase"] }) {
           {price.kind === "fixed" ? (
             <Money amount={price.amount} currency={currency} />
           ) : (
-            <span className="inline-flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
+            <span className="inline-flex flex-wrap items-center gap-x-1.5 tabular-nums">
+              <CurrencyIcon currency={currency} />
               <span className="text-xs text-muted-foreground">当日</span>
               {purchasePriceTiers(price).map(({ label, amount }) => (
                 <span key={label} className="whitespace-nowrap">
                   {label} <strong>{amount === 0 ? "免费" : amount}</strong>
                 </span>
               ))}
-              <span className="text-xs text-muted-foreground">{currency.name}</span>
             </span>
           )}
           {note && <span className="ml-1 text-xs text-muted-foreground">（{note}）</span>}

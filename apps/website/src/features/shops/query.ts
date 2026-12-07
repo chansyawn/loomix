@@ -2,21 +2,16 @@ import { stripSearchParams } from "@tanstack/react-router";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { z } from "zod";
 import type { ShopPrices, ShopRow } from "./data";
+import type { PriceCurrency } from "./quotes";
 
 export const priceDirections = ["asc", "desc"] as const;
-const baseRecycleSort = { sort: "recycle:base", label: "基础金额" } as const;
-const starRecycleSorts = [
-  { sort: "recycle:1", label: "1 星" },
-  { sort: "recycle:2", label: "2 星" },
-  { sort: "recycle:3", label: "3 星" },
-] as const;
-const recycleSort = z.enum(["recycle:base", "recycle:1", "recycle:2", "recycle:3"]);
+const baseRecycleSort = "recycle:base" as const;
 const purchaseSort = z.templateLiteral(["purchase:", z.uint32().positive()]);
-const priceSort = z.union([z.literal("name"), recycleSort, purchaseSort]);
+const priceSort = z.union([z.enum(["name", baseRecycleSort]), purchaseSort]);
 
 export type PriceDirection = (typeof priceDirections)[number];
 export type PriceSort = z.output<typeof priceSort>;
-export type PriceSortOption = { sort: PriceSort; label: string };
+export type PriceSortOption = { sort: PriceSort; label: string; currency?: PriceCurrency };
 
 export const shopSearchSchema = z
   .object({
@@ -45,17 +40,19 @@ export function shopSortOptions(data: ShopPrices) {
   const purchase = Array.from(data.fixedCurrencies, ([id, currency]): PriceSortOption => ({
     sort: `purchase:${id}`,
     label: currency.name,
+    currency,
   }));
-  const recycle: PriceSortOption[] = [
-    ...(data.recycleKinds.has("base") ? [baseRecycleSort] : []),
-    ...(data.recycleKinds.has("creatureStars") ? starRecycleSorts : []),
-  ];
+  const recycle =
+    data.recycleKinds.has("base") || data.recycleKinds.has("creatureStars")
+      ? baseRecycleSort
+      : undefined;
   return { purchase, recycle };
 }
 
 export function resolveShopSearch(search: ShopSearch, options: ReturnType<typeof shopSortOptions>) {
   return search.sort === "name" ||
-    [...options.purchase, ...options.recycle].some(({ sort }) => sort === search.sort)
+    search.sort === options.recycle ||
+    options.purchase.some(({ sort }) => sort === search.sort)
     ? search
     : ({ ...search, sort: "name", direction: "asc" } as const);
 }
@@ -64,9 +61,8 @@ function sortAmount(row: ShopRow, sort: PriceSort) {
   if (sort.startsWith("purchase:"))
     return row.minimumByCurrency.get(Number(sort.slice("purchase:".length)));
   const price = row.recycle?.price;
-  if (sort === "recycle:base") return price?.kind === "base" ? price.amount : undefined;
-  if (price?.kind === "creatureStars" && sort.startsWith("recycle:"))
-    return price.amounts[Number(sort.slice("recycle:".length)) - 1];
+  if (price?.kind === "creatureStars") return price.amounts[0];
+  if (price?.kind === "base") return price.amount;
 }
 
 const byName = new Intl.Collator("zh-CN-u-co-pinyin", { numeric: true });

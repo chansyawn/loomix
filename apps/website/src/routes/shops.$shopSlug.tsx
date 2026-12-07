@@ -3,7 +3,12 @@ import type { ComponentProps } from "react";
 import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import { loadShops, selectShop } from "@/features/shops/data";
-import { shopIdFromSlug, shopCanonicalPath, shopsPath } from "@/features/shops/location";
+import {
+  shopIdFromSlug,
+  shopCanonicalPath,
+  shopLocation,
+  shopsPath,
+} from "@/features/shops/location";
 import { ShopPage, ShopPageLoading } from "@/features/shops/page";
 import { compactShopSearch, shopSearchSchema } from "@/features/shops/query";
 import { ListLoadError } from "@/features/wiki-pages/list-page/states";
@@ -52,12 +57,12 @@ function ShopRoute() {
   const navigate = Route.useNavigate();
   return (
     <ShopPage
-      key={data.shop.id}
       data={data}
       shops={shops}
       itemName={search.item === undefined ? undefined : items.get(search.item)?.name}
       search={search}
       onChange={(next, replace) => void navigate({ search: next, replace, resetScroll: false })}
+      onShopChange={(id) => void navigate(shopLocation(id))}
     />
   );
 }

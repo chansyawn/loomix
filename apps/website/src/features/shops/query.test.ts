@@ -49,9 +49,9 @@ function fixture() {
   );
   catalog.recyclePrices.push(
     glennsRecycle(1, { kind: "base", amount: 24 }),
-    glennsRecycle(2, { kind: "base", amount: 150 }),
+    glennsRecycle(2, { kind: "base", amount: 17 }),
     glennsRecycle(3, { kind: "creatureStars", amounts: [16, 18, 21] }),
-    glennsRecycle(4, { kind: "creatureStars", amounts: [15, 18, 22] }),
+    glennsRecycle(4, { kind: "creatureStars", amounts: [15, 17, 20] }),
     glennsRecycle(5, { kind: "ingredients" }),
     {
       id: "neighborWardrobe:2",
@@ -182,10 +182,7 @@ test("有价格的正式卡片和菜谱可查看，独立详情只决定是否�
 
 test.each([
   { sort: "purchase:200002", asc: [2, 1], desc: [1, 2] },
-  { sort: "recycle:base", asc: [1, 2], desc: [2, 1] },
-  { sort: "recycle:1", asc: [4, 3], desc: [3, 4] },
-  { sort: "recycle:2", asc: [3, 4], desc: [3, 4] },
-  { sort: "recycle:3", asc: [3, 4], desc: [4, 3] },
+  { sort: "recycle:base", asc: [4, 3, 2, 1], desc: [1, 2, 3, 4] },
 ])("$sort 双向都将没有对应价格的行排在后面", ({ sort, asc, desc }) => {
   const { glenns } = fixture();
   const options = shopSortOptions(glenns);
@@ -196,8 +193,21 @@ test.each([
     const search = resolveShopSearch(shopSearchSchema.parse({ sort, direction }), options);
     const ids = queryShopPrices(glenns, search).map(({ id }) => id);
     expect(ids.slice(0, order.length)).toEqual(order);
-    expect(ids.slice(order.length)).toContain(5);
+    expect(ids.slice(order.length)).toEqual(expect.arrayContaining([5, 6]));
   }
+});
+
+test.each([
+  { kind: "creatureStars", sort: "recycle:base" },
+  { kind: "ingredients", sort: undefined },
+])("只有 $kind 回收价时的排序依据", ({ kind, sort }) => {
+  const { catalog } = fixture();
+  catalog.recyclePrices = catalog.recyclePrices.filter(({ price }) => price.kind === kind);
+  const glenns = selectShop(
+    buildShopData(catalog, () => null),
+    defaultShopId,
+  )!;
+  expect(shopSortOptions(glenns).recycle).toBe(sort);
 });
 
 test("拼音查询、无对应报价的定位和当前店排序兜底", () => {
@@ -212,7 +222,7 @@ test("拼音查询、无对应报价的定位和当前店排序兜底", () => {
   expect(queryShopPrices(wardrobe, shopSearchSchema.parse({ item: 1 }))).toEqual([]);
   expect(
     resolveShopSearch(
-      shopSearchSchema.parse({ sort: "recycle:3", direction: "desc" }),
+      shopSearchSchema.parse({ sort: "purchase:200002", direction: "desc" }),
       shopSortOptions(wardrobe),
     ),
   ).toMatchObject({ sort: "name", direction: "asc" });

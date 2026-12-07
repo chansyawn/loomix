@@ -3,6 +3,7 @@ import { ArrowDownIcon, ArrowDownUpIcon, ArrowUpIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/components/popover";
 import { TableHead } from "@/ui/components/table";
+import { CurrencyIcon } from "./price-values";
 import {
   priceDirections,
   type PriceDirection,
@@ -36,10 +37,16 @@ export function ToggleSortHeader({
   onSort,
 }: {
   label: string;
-  sort: PriceSort;
+  sort: PriceSort | undefined;
   selection: PriceSortState;
   onSort: SortChange;
 }) {
+  if (!sort)
+    return (
+      <TableHead scope="col" className="whitespace-normal">
+        <span className={labelClass}>{label}</span>
+      </TableHead>
+    );
   const direction = selection.sort === sort ? selection.direction : undefined;
   return (
     <TableHead scope="col" aria-sort={ariaSort(direction)} className="whitespace-normal">
@@ -57,19 +64,40 @@ export function ToggleSortHeader({
   );
 }
 
-export function PickSortHeader({
-  label,
-  hint,
-  options,
-  selection,
-  onSort,
-}: {
+type PriceSortHeaderProps = {
   label: string;
   hint: string;
   options: readonly PriceSortOption[];
   selection: PriceSortState;
   onSort: SortChange;
-}) {
+};
+
+export function PriceSortHeader({ label, hint, options, selection, onSort }: PriceSortHeaderProps) {
+  if (options.length <= 1)
+    return (
+      <ToggleSortHeader
+        label={label}
+        sort={options[0]?.sort}
+        selection={selection}
+        onSort={onSort}
+      />
+    );
+  return (
+    <PickSortHeader
+      label={label}
+      hint={hint}
+      options={options}
+      selection={selection}
+      onSort={onSort}
+    />
+  );
+}
+
+function SortBasis({ option }: { option: PriceSortOption }) {
+  return option.currency ? <CurrencyIcon currency={option.currency} /> : option.label;
+}
+
+function PickSortHeader({ label, hint, options, selection, onSort }: PriceSortHeaderProps) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const active = options.find(({ sort }) => sort === selection.sort);
@@ -83,7 +111,6 @@ export function PickSortHeader({
           aria-label={
             active ? `${label}，${active.label}${directions[selection.direction].label}` : label
           }
-          disabled={!options.length}
         >
           <span className={labelClass}>
             {label}
@@ -98,7 +125,9 @@ export function PickSortHeader({
                 key={option.sort}
                 className="grid grid-cols-[1fr_auto_auto] items-center gap-1 px-1"
               >
-                <span className="text-sm">{option.label}</span>
+                <span className="inline-flex items-center text-sm">
+                  <SortBasis option={option} />
+                </span>
                 {priceDirections.map((nextDirection) => {
                   const { label: directionLabel, icon: Icon } = directions[nextDirection];
                   const selected = selection.sort === option.sort && nextDirection === direction;
@@ -124,8 +153,8 @@ export function PickSortHeader({
         </PopoverContent>
       </Popover>
       {active && (
-        <span aria-hidden="true" className="block text-[0.67rem] text-muted-foreground">
-          {active.label}
+        <span aria-hidden="true" className="flex text-[0.67rem] text-muted-foreground">
+          <SortBasis option={active} />
         </span>
       )}
     </TableHead>
