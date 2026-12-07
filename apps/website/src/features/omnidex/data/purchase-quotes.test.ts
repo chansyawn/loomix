@@ -24,7 +24,14 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
     },
   );
   catalog.shops.push(
-    { id: "glennsGoods", name: "格连" },
+    {
+      id: "glennsGoods",
+      name: "格连",
+      tabs: [
+        { id: 5, name: "备忘所需" },
+        { id: 6, name: "缤纷园艺" },
+      ],
+    },
     {
       id: "neighborWardrobe",
       name: "友邻衣橱",
@@ -37,10 +44,18 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
     deliveredItemId: 1,
     currencyItemId: 200002,
     price: { kind: "fixed", amount: 290 },
+    sources: [{ kind: "cropSeed", tabIds: [6] }],
   };
   catalog.purchaseOffers.push(
     offer,
-    { ...offer, id: "glennsGoods:2" },
+    {
+      ...offer,
+      id: "glennsGoods:2",
+      sources: [
+        { kind: "fixedShelf", tabIds: [6, 5] },
+        { kind: "dailyRefresh", tabIds: [] },
+      ],
+    },
     { ...offer, id: "glennsGoods:3", price: { kind: "fixed", amount: 360 }, note: "任务/限时货架" },
     { ...offer, id: "glennsGoods:4", currencyItemId: 200012 },
     { ...offer, id: "neighborWardrobe:1", shopId: "neighborWardrobe" },
@@ -52,9 +67,20 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
     {
       id: "glennsGoods",
       prices: [
-        { amountLabel: "290", priceLabel: "290 碎钱", currencyImage: "coin.webp", note: null },
+        {
+          amountLabel: "290",
+          priceLabel: "290 碎钱",
+          currencyImage: "coin.webp",
+          note: null,
+          sourceLabels: ["每日刷新", "固定货架 · 备忘所需、缤纷园艺", "种子货架 · 缤纷园艺"],
+        },
         { priceLabel: "290 碎钱", currencyImage: "other-coin.webp", note: null },
-        { priceLabel: "360 碎钱", currencyImage: "coin.webp", note: "任务/限时货架" },
+        {
+          priceLabel: "360 碎钱",
+          currencyImage: "coin.webp",
+          note: "任务/限时货架",
+          sourceLabels: ["种子货架 · 缤纷园艺"],
+        },
       ],
     },
     {

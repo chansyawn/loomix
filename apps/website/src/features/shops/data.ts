@@ -18,14 +18,19 @@ import { cookingItemView } from "@/features/omnidex/dishes/recipe-items";
 import { catalogCardLocation } from "@/features/omnidex/entry-location";
 import { defaultShopId, shopOrder } from "./location";
 import {
+  commonPurchaseNote,
+  groupOffers,
   listedPurchaseOffers,
   priceCurrency,
+  purchasePriceKey,
+  purchaseSourceLabels,
   type PriceCurrency,
   type ResolveImage,
 } from "./quotes";
 
 type PurchaseQuote = Pick<PurchaseOffer, "id" | "price" | "note"> & {
   currency: PriceCurrency;
+  sourceLabels: string[];
 };
 
 type ShopCardFace =
@@ -76,8 +81,6 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
       },
     ]),
   );
-  const seen = new Set<string>();
-
   function shopRow(data: ShopPrices, item: ListedItem) {
     const existing = data.rows.get(item.id);
     if (existing) return existing;
@@ -101,19 +104,29 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
     return row;
   }
 
-  for (const { id, deliveredItemId, shopId, currencyItemId, price, note } of listedPurchaseOffers(
-    catalog.purchaseOffers,
-    listed,
-    items,
-  )) {
+  const purchaseGroups = groupOffers(
+    listedPurchaseOffers(catalog.purchaseOffers, listed, items),
+    (offer) =>
+      JSON.stringify([
+        offer.shopId,
+        offer.deliveredItemId,
+        purchasePriceKey(offer),
+        offer.shopId === "glennsGoods" ? undefined : offer.note,
+      ]),
+  );
+  for (const offers of purchaseGroups.values()) {
+    const { id, deliveredItemId, shopId, currencyItemId, price } = offers[0]!;
     const data = shops.get(shopId);
     if (!data) continue;
-    const key = JSON.stringify([shopId, deliveredItemId, currencyItemId, price, note]);
-    if (seen.has(key)) continue;
-    seen.add(key);
     const currency = priceCurrency(items.get(currencyItemId)!, image);
     const row = shopRow(data, listed.get(deliveredItemId)!);
-    row.purchase.push({ id, price, note, currency });
+    row.purchase.push({
+      id,
+      price,
+      note: commonPurchaseNote(offers),
+      currency,
+      sourceLabels: purchaseSourceLabels(data.shop, offers),
+    });
     data.hasPurchase = true;
     if (price.kind === "fixed") {
       data.fixedCurrencies.set(currencyItemId, currency);

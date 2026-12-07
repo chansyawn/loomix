@@ -1,15 +1,23 @@
 import type { createImageResolver } from "@loomix/schema/assets";
-import type { Catalog, PurchaseOffer, PurchasePrice, Shop } from "@loomix/schema/catalog";
+import type { Catalog, PurchasePrice, Shop } from "@loomix/schema/catalog";
 import { createCatalogIndex } from "@loomix/schema/catalog";
-import { listedPurchaseOffers } from "@/features/shops/quotes";
+import {
+  commonPurchaseNote,
+  groupOffers,
+  listedPurchaseOffers,
+  purchasePriceKey,
+  purchaseSourceLabels,
+} from "@/features/shops/quotes";
 import { indexListedItems } from "./listed-items";
 
 interface PurchaseQuote {
   key: string;
+  kind: PurchasePrice["kind"];
   amountLabel: string;
   priceLabel: string;
   currencyImage: string | null;
   note: string | null;
+  sourceLabels: string[];
 }
 
 export interface ShopPurchaseQuotes extends Shop {
@@ -40,25 +48,6 @@ export function formatPurchasePrice(price: PurchasePrice, currency?: string): st
   return `当日${labels.join("，")}`;
 }
 
-function priceKey({ currencyItemId, price }: PurchaseOffer): string {
-  const amounts =
-    price.kind === "fixed"
-      ? price.amount
-      : price.entries.map(({ purchasedToday, amount }) => [purchasedToday, amount]);
-  return JSON.stringify([currencyItemId, amounts]);
-}
-
-function groupOffers<Key>(offers: PurchaseOffer[], keyOf: (offer: PurchaseOffer) => Key) {
-  const groups = new Map<Key, PurchaseOffer[]>();
-  for (const offer of offers) {
-    const key = keyOf(offer);
-    const group = groups.get(key);
-    if (group) group.push(offer);
-    else groups.set(key, [offer]);
-  }
-  return groups;
-}
-
 export function indexPurchaseQuotes(
   catalog: Catalog,
   image: ReturnType<typeof createImageResolver>,
@@ -73,21 +62,24 @@ export function indexPurchaseQuotes(
   )) {
     const groups: ShopPurchaseQuotes[] = [];
     for (const [shopId, shopOffers] of groupOffers(offers, (offer) => offer.shopId)) {
+      const shop = shops.get(shopId)!;
       shopOffers.sort(
         (left, right) => Number(left.note !== undefined) - Number(right.note !== undefined),
       );
-      const prices = Array.from(groupOffers(shopOffers, priceKey), ([key, sources]) => {
-        const { currencyItemId, price, note } = sources[0];
+      const prices = Array.from(groupOffers(shopOffers, purchasePriceKey), ([key, quotes]) => {
+        const { currencyItemId, price } = quotes[0]!;
         const currency = currencies.get(currencyItemId)!;
         return {
           key,
+          kind: price.kind,
           amountLabel: formatPurchasePrice(price),
           priceLabel: formatPurchasePrice(price, currency.name),
           currencyImage: image(currency.image),
-          note: note && sources.every((source) => source.note === note) ? note : null,
+          note: commonPurchaseNote(quotes) ?? null,
+          sourceLabels: purchaseSourceLabels(shop, quotes),
         };
       });
-      groups.push({ ...shops.get(shopId)!, prices });
+      groups.push({ ...shop, prices });
     }
     byItem.set(itemId, groups);
   }

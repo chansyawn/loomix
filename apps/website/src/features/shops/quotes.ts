@@ -19,6 +19,58 @@ export function listedPurchaseOffers(
   );
 }
 
+export function purchasePriceKey({ currencyItemId, price }: PurchaseOffer): string {
+  const amounts =
+    price.kind === "fixed"
+      ? price.amount
+      : price.entries.map(({ purchasedToday, amount }) => [purchasedToday, amount]);
+  return JSON.stringify([currencyItemId, amounts]);
+}
+
+export function groupOffers<Key>(
+  offers: readonly PurchaseOffer[],
+  keyOf: (offer: PurchaseOffer) => Key,
+) {
+  const groups = new Map<Key, PurchaseOffer[]>();
+  for (const offer of offers) {
+    const key = keyOf(offer);
+    const group = groups.get(key);
+    if (group) group.push(offer);
+    else groups.set(key, [offer]);
+  }
+  return groups;
+}
+
+export function commonPurchaseNote(offers: readonly PurchaseOffer[]) {
+  const note = offers[0]?.note;
+  return note && offers.every((offer) => offer.note === note) ? note : undefined;
+}
+
+type SourceKind = NonNullable<PurchaseOffer["sources"]>[number]["kind"];
+
+const sourceNames = new Map<SourceKind, string>([
+  ["dailyRefresh", "每日刷新"],
+  ["fixedShelf", "固定货架"],
+  ["cropSeed", "种子货架"],
+]);
+
+export function purchaseSourceLabels(shop: Shop, offers: readonly PurchaseOffer[]): string[] {
+  const tabsByKind = new Map<SourceKind, Set<number>>();
+  for (const offer of offers) {
+    for (const { kind, tabIds } of offer.sources ?? []) {
+      const ids = tabsByKind.get(kind) ?? new Set<number>();
+      for (const id of tabIds) ids.add(id);
+      tabsByKind.set(kind, ids);
+    }
+  }
+  return Array.from(sourceNames).flatMap(([kind, name]) => {
+    const ids = tabsByKind.get(kind);
+    if (!ids) return [];
+    const tabs = shop.tabs?.filter(({ id }) => ids.has(id)).map((tab) => tab.name) ?? [];
+    return [tabs.length ? `${name} · ${tabs.join("、")}` : name];
+  });
+}
+
 export type ShopRecycleQuote = {
   shop: Shop;
   price: RecyclePrice["price"];

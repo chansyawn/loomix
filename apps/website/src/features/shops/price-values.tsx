@@ -1,6 +1,7 @@
-import { CoinsIcon } from "lucide-react";
+import { Astroid, CoinsIcon } from "lucide-react";
 import type { RecyclePriceValue } from "@loomix/schema/catalog";
 import { ResourceImage } from "@/features/resources/resource-image";
+import { cn } from "@/ui/lib/utils";
 import type { PriceCurrency } from "./quotes";
 
 const numbers = new Intl.NumberFormat("zh-CN");
@@ -21,11 +22,21 @@ export function CurrencyIcon({ currency }: { currency: PriceCurrency }) {
   );
 }
 
-export function Money({ amount, currency }: { amount: number; currency: PriceCurrency }) {
+export function Money({
+  amount,
+  currency,
+  underlined,
+}: {
+  amount: number;
+  currency: PriceCurrency;
+  underlined?: boolean;
+}) {
   return (
     <span className="inline-flex items-center gap-1 font-semibold tabular-nums">
       <CurrencyIcon currency={currency} />
-      {numbers.format(amount)}
+      <span className={underlined ? "underline decoration-dotted underline-offset-4" : undefined}>
+        {numbers.format(amount)}
+      </span>
     </span>
   );
 }
@@ -41,19 +52,32 @@ export function RecycleValue({
   if (price.kind === "base") return <Money amount={price.amount} currency={currency} />;
 
   return (
-    <div className="@container/recycle-price flex w-37 max-w-full items-center gap-1 tabular-nums">
-      <span className="sr-only shrink-0 @min-[6.75rem]/recycle-price:not-sr-only @min-[6.75rem]/recycle-price:flex">
-        <CurrencyIcon currency={currency} />
-      </span>
-      <div className="grid min-w-0 flex-1 grid-cols-3">
-        {price.amounts.map((amount, index) => (
-          <span key={index} className="grid justify-items-center gap-0.5 whitespace-nowrap">
-            <span className="text-[0.6875rem]/3 text-muted-foreground">{index + 1} 星</span>
-            <span className="text-sm/4 font-semibold">{numbers.format(amount)}</span>
-          </span>
-        ))}
-      </div>
-    </div>
+    <ul aria-label="各星级回收价" className="inline-flex items-center gap-1.5 whitespace-nowrap">
+      {price.amounts.map((amount, index) => {
+        const stars = index + 1;
+        return (
+          <li key={stars} className="inline-flex items-center gap-0.5 text-sm/5">
+            <span className="sr-only">{stars} 星</span>
+            <Money amount={amount} currency={currency} />
+            <span
+              aria-hidden="true"
+              className="grid size-3.5 shrink-0 grid-cols-2 grid-rows-2 place-items-center"
+            >
+              {Array.from({ length: stars }, (_, position) => (
+                <Astroid
+                  key={position}
+                  className={cn(
+                    "size-1.5 fill-current stroke-none text-[#8a6834] dark:text-[#efd38d]",
+                    (stars < 3 || position === 0) && "col-span-2",
+                    stars === 1 && "row-span-2",
+                  )}
+                />
+              ))}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

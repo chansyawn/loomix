@@ -2,7 +2,7 @@ import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { ShopId } from "@loomix/schema/catalog";
 import { categoryNames } from "@/features/omnidex/category";
-import { purchasePriceTiers } from "@/features/omnidex/data/purchase-quotes";
+import { formatPurchasePrice, purchasePriceTiers } from "@/features/omnidex/data/purchase-quotes";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { InspoCardFace } from "@/features/omnidex/inspo-card-face";
 import { CatalogNameCell } from "@/features/omnidex/table-columns";
@@ -23,6 +23,7 @@ import { cn } from "@/ui/lib/utils";
 import type { ShopPrices, ShopRow } from "./data";
 import { CurrencyIcon, MissingPrice, Money, RecycleValue } from "./price-values";
 import type { ShopSearch, shopSortOptions } from "./query";
+import { QuoteTooltip } from "./quote-tooltip";
 import { PriceSortHeader, ToggleSortHeader, type SortChange } from "./sort-header";
 
 type CategoryColumn = "catalog" | "wardrobe";
@@ -51,19 +52,23 @@ export function ShopPriceTable({
   const { hasPurchase, hasRecycle } = data;
   const shopId = data.shop.id;
   const wardrobe = shopId === "neighborWardrobe";
-  const categoryColumn = shopId === "glennsGoods" ? "catalog" : wardrobe ? "wardrobe" : undefined;
-  const hasDetailedPurchase =
-    hasPurchase &&
-    Array.from(data.rows.values()).some(({ purchase }) =>
-      purchase.some(({ price, note }) => price.kind !== "fixed" || note !== undefined),
+  const glenns = shopId === "glennsGoods";
+  const categoryColumn = glenns ? "catalog" : wardrobe ? "wardrobe" : undefined;
+  let purchaseWidth = 96;
+  for (const { purchase } of data.rows.values()) {
+    const needsDetailedCell = purchase.some(
+      ({ price, note }) => price.kind !== "fixed" || (!glenns && note !== undefined),
     );
+    const width = needsDetailedCell ? 176 : glenns ? 16 + 64 * purchase.length : 96;
+    purchaseWidth = Math.max(purchaseWidth, width);
+  }
   const columns = [
     { id: "name", width: nameWidths[shopId] },
     ...(categoryColumn ? [{ id: "category", width: wardrobe ? 80 : 72 }] : []),
     ...(wardrobe ? [{ id: "wearer", width: 80 }] : []),
-    ...(hasPurchase ? [{ id: "purchase", width: hasDetailedPurchase ? 176 : 96 }] : []),
+    ...(hasPurchase ? [{ id: "purchase", width: purchaseWidth }] : []),
     ...(hasRecycle
-      ? [{ id: "recycle", width: data.recycleKinds.has("creatureStars") ? 168 : 96 }]
+      ? [{ id: "recycle", width: data.recycleKinds.has("creatureStars") ? 224 : 96 }]
       : []),
   ];
   return (
@@ -118,6 +123,7 @@ export function ShopPriceTable({
           columnCount={columns.length}
           hasPurchase={hasPurchase}
           hasRecycle={hasRecycle}
+          glenns={glenns}
         />
       </Table>
     </div>
@@ -130,12 +136,14 @@ function ShopPriceRows({
   columnCount,
   hasPurchase,
   hasRecycle,
+  glenns,
 }: {
   rows: ShopRow[];
   categoryColumn: CategoryColumn | undefined;
   columnCount: number;
   hasPurchase: boolean;
   hasRecycle: boolean;
+  glenns: boolean;
 }) {
   "use no memo";
   const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
@@ -202,7 +210,11 @@ function ShopPriceRows({
           )}
           {hasPurchase && (
             <TableCell className="wrap-anywhere whitespace-normal">
-              {row.purchase.length ? <PurchaseQuotes quotes={row.purchase} /> : <MissingPrice />}
+              {row.purchase.length ? (
+                <PurchaseQuotes quotes={row.purchase} glenns={glenns} />
+              ) : (
+                <MissingPrice />
+              )}
             </TableCell>
           )}
           {hasRecycle && (
@@ -247,13 +259,20 @@ function PriceSpacer({ height, columns }: { height: number; columns: number }) {
   );
 }
 
-function PurchaseQuotes({ quotes }: { quotes: ShopRow["purchase"] }) {
+function PurchaseQuotes({ quotes, glenns }: { quotes: ShopRow["purchase"]; glenns: boolean }) {
+  const singleLine = glenns && quotes.every(({ price }) => price.kind === "fixed");
   return (
-    <ul className="grid gap-1">
-      {quotes.map(({ id, price, note, currency }) => (
-        <li key={id}>
-          {price.kind === "fixed" ? (
-            <Money amount={price.amount} currency={currency} />
+    <ul
+      className={
+        singleLine ? "flex flex-nowrap items-center gap-x-3 whitespace-nowrap" : "grid gap-1"
+      }
+    >
+      {quotes.map(({ id, price, note, currency, sourceLabels }) => {
+        const lines = note ? [...sourceLabels, note] : sourceLabels;
+        const hasTooltip = glenns && lines.length > 0;
+        const value =
+          price.kind === "fixed" ? (
+            <Money amount={price.amount} currency={currency} underlined={hasTooltip} />
           ) : (
             <span className="inline-flex flex-wrap items-center gap-x-1.5 tabular-nums">
               <CurrencyIcon currency={currency} />
@@ -264,10 +283,22 @@ function PurchaseQuotes({ quotes }: { quotes: ShopRow["purchase"] }) {
                 </span>
               ))}
             </span>
-          )}
-          {note && <span className="ml-1 text-xs text-muted-foreground">（{note}）</span>}
-        </li>
-      ))}
+          );
+        return (
+          <li key={id} className={singleLine ? "shrink-0" : undefined}>
+            {hasTooltip ? (
+              <QuoteTooltip label={formatPurchasePrice(price, currency.name)} lines={lines}>
+                {value}
+              </QuoteTooltip>
+            ) : (
+              value
+            )}
+            {!glenns && note && (
+              <span className="ml-1 text-xs text-muted-foreground">（{note}）</span>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

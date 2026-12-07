@@ -1,7 +1,6 @@
-import { useId, useState } from "react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
-import type { ShopPurchaseQuotes } from "./data/purchase-quotes";
 import { ResourceImage } from "@/features/resources/resource-image";
+import { QuoteTooltip } from "@/features/shops/quote-tooltip";
+import type { ShopPurchaseQuotes } from "./data/purchase-quotes";
 
 function PriceTooltip({
   shop,
@@ -10,40 +9,36 @@ function PriceTooltip({
   shop: ShopPurchaseQuotes;
   price: ShopPurchaseQuotes["prices"][number];
 }) {
-  const [open, setOpen] = useState(false);
-  const tooltipId = useId();
-  const note = price.note ? `（${price.note}）` : "";
+  const glenns = shop.id === "glennsGoods";
+  const note = !glenns && price.note ? `（${price.note}）` : "";
+  const lines = [shop.name, ...price.sourceLabels];
+  if (shop.paymentNote) lines.push(shop.paymentNote);
+  if (glenns && price.note) lines.push(price.note);
   return (
-    <Tooltip open={open} onOpenChange={setOpen}>
-      <TooltipTrigger
-        aria-label={`${price.priceLabel}${note}`}
-        aria-describedby={open ? tooltipId : undefined}
-        closeOnClick={false}
-        onClick={() => setOpen(true)}
-        className="max-w-full cursor-help"
-      >
-        <span className="flex items-center gap-1 text-left tabular-nums">
-          {price.currencyImage && (
-            <ResourceImage
-              image={price.currencyImage}
-              name=""
-              variant="thumbnail"
-              className="size-5 shrink-0"
-            />
-          )}
-          <span>
+    <QuoteTooltip label={`${price.priceLabel}${note}`} lines={lines}>
+      <span className="flex items-center gap-1 text-left tabular-nums">
+        {price.currencyImage && (
+          <ResourceImage
+            image={price.currencyImage}
+            name=""
+            variant="thumbnail"
+            className="size-5 shrink-0"
+          />
+        )}
+        <span>
+          <span
+            className={
+              glenns && price.kind === "fixed"
+                ? "underline decoration-dotted underline-offset-4"
+                : undefined
+            }
+          >
             {price.amountLabel}
-            {note && <span className="text-muted-foreground">{note}</span>}
           </span>
+          {note && <span className="text-muted-foreground">{note}</span>}
         </span>
-      </TooltipTrigger>
-      <TooltipContent id={tooltipId} role="tooltip">
-        <span className="grid gap-1">
-          <span>{shop.name}</span>
-          {shop.paymentNote && <span>{shop.paymentNote}</span>}
-        </span>
-      </TooltipContent>
-    </Tooltip>
+      </span>
+    </QuoteTooltip>
   );
 }
 

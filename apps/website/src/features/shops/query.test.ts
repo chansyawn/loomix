@@ -46,7 +46,14 @@ function fixture() {
     { kind: "reference", id: 200014, name: "友邻服饰币" },
   ]);
   catalog.shops.push(
-    { id: "glennsGoods", name: "格连商店" },
+    {
+      id: "glennsGoods",
+      name: "格连商店",
+      tabs: [
+        { id: 3, name: "服饰家居" },
+        { id: 5, name: "备忘所需" },
+      ],
+    },
     { id: "neighborWardrobe", name: "友邻衣橱" },
     { id: "galacticBazaar", name: "星空街市" },
   );
@@ -70,12 +77,18 @@ function fixture() {
     deliveredItemId: 1,
     currencyItemId: 200002,
     price: { kind: "fixed", amount: 60 },
+    sources: [{ kind: "fixedShelf", tabIds: [5] }],
   };
   catalog.purchaseOffers.push(
     cup,
-    { ...cup, id: "glennsGoods:duplicate" },
+    { ...cup, id: "glennsGoods:duplicate", sources: [{ kind: "fixedShelf", tabIds: [] }] },
     { ...cup, id: "glennsGoods:note", note: "任务/限时货架" },
-    { ...cup, id: "glennsGoods:full", price: { kind: "fixed", amount: 120 } },
+    {
+      ...cup,
+      id: "glennsGoods:full",
+      price: { kind: "fixed", amount: 120 },
+      sources: [{ kind: "dailyRefresh", tabIds: [3] }],
+    },
     {
       ...cup,
       id: "glennsGoods:footprints",
@@ -100,11 +113,10 @@ test("合并店内购买与回收，同时保留同一物品在其他店的价�
   expect(data.visibleShops.map(({ id }) => id)).toEqual(["glennsGoods", "neighborWardrobe"]);
   expect(selectShop(data, "galacticBazaar")).toBeUndefined();
   expect(glenns.rows.size).toBe(6);
-  expect(glenns.rows.get(1)?.purchase.map(({ id }) => id)).toEqual([
-    "glennsGoods:cup",
-    "glennsGoods:note",
-    "glennsGoods:full",
-    "glennsGoods:footprints",
+  expect(glenns.rows.get(1)?.purchase).toMatchObject([
+    { id: "glennsGoods:cup", sourceLabels: ["固定货架 · 备忘所需"], note: undefined },
+    { id: "glennsGoods:full", sourceLabels: ["每日刷新 · 服饰家居"] },
+    { id: "glennsGoods:footprints" },
   ]);
   expect(glenns.rows.get(1)?.recycle?.price).toEqual({ kind: "base", amount: 24 });
   expect(glenns.rows.get(1)?.purchase.at(-1)?.currency.name).toBe("足迹");
