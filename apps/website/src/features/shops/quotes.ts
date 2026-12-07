@@ -7,6 +7,7 @@ import type {
   RecyclePrice,
   Shop,
 } from "@loomix/schema/catalog";
+import { createRecyclePricePresenter, type RecycleDisplayPrice } from "./recycle-price";
 
 export type ResolveImage = ReturnType<typeof createImageResolver>;
 export type PriceCurrency = { name: string; image: string | null };
@@ -109,7 +110,7 @@ export function formatPurchasePrice(price: PurchasePrice, currency?: string): st
 
 export type ShopRecycleQuote = {
   shop: Shop;
-  price: RecyclePrice["price"];
+  price: RecycleDisplayPrice;
   currency: PriceCurrency;
 };
 
@@ -120,10 +121,15 @@ export function itemRecycleQuotes(
   items: readonly Item[],
   image: ResolveImage,
 ): ShopRecycleQuote[] {
+  const presentRecyclePrice = createRecyclePricePresenter(records);
   return records.flatMap(({ itemId, shopId, currencyItemId, price }) => {
     if (itemId !== id) return [];
     const shop = shops.find(({ id }) => id === shopId);
     const currency = items.find(({ id }) => id === currencyItemId);
-    return shop && currency ? [{ shop, price, currency: priceCurrency(currency, image) }] : [];
+    if (!shop || !currency) return [];
+    const item = price.kind === "ingredients" ? items.find(({ id }) => id === itemId) : undefined;
+    return [
+      { shop, price: presentRecyclePrice(price, item), currency: priceCurrency(currency, image) },
+    ];
   });
 }

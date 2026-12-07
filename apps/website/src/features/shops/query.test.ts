@@ -133,6 +133,68 @@ test("合并店内购买与回收，同时保留同一物品在其他店的价�
   ).toEqual(["glennsGoods", "neighborWardrobe"]);
 });
 
+test.each([
+  {
+    candidates: [3, 4, 7, 9],
+    expected: {
+      kind: "ingredients",
+      estimate: {
+        min: 32,
+        max: 46,
+        slots: [
+          { min: 17, max: 17 },
+          { min: 15, max: 21 },
+        ],
+      },
+    },
+  },
+  { candidates: [7, 9], expected: { kind: "ingredients" } },
+  { candidates: [], expected: { kind: "ingredients" } },
+  { candidates: null, expected: { kind: "ingredients" } },
+])("商店与详情按候选食材 $candidates 生成相同的菜肴回收价", ({ candidates, expected }) => {
+  const { catalog } = fixture();
+  const dish = catalog.items.find(({ id }) => id === 5);
+  if (dish?.kind !== "dish") throw new Error("缺少测试菜肴");
+  dish.cooking = candidates && {
+    difficultyId: null,
+    cookwareId: null,
+    difficulty: null,
+    cookware: null,
+    unlockCondition: null,
+    tastes: null,
+    chanceSource: null,
+    slots: candidates.length
+      ? [
+          { position: 1, kind: "item", itemId: 2 },
+          {
+            position: 2,
+            kind: "tags",
+            expression: { kind: "tag", tagId: 1 },
+            itemIds: candidates,
+          },
+        ]
+      : [],
+  };
+  catalog.recyclePrices.push({
+    id: "neighborWardrobe:9",
+    shopId: "neighborWardrobe",
+    itemId: 9,
+    currencyItemId: 200014,
+    price: { kind: "base", amount: 500 },
+  });
+
+  const data = buildShopData(catalog, imageIndexFixture(catalog));
+  expect(selectShop(data, defaultShopId)?.rows.get(5)?.recycle?.price).toEqual(expected);
+  const quotes = itemRecycleQuotes(
+    catalog.recyclePrices,
+    5,
+    catalog.shops,
+    catalog.items,
+    () => null,
+  );
+  expect(quotes).toMatchObject([{ price: expected }]);
+});
+
 test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
   const { catalog } = fixture();
   for (const item of [2, 8, 9]) {

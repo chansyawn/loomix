@@ -16,6 +16,7 @@ import { indexListedItems } from "@/features/omnidex/data/listed-items";
 import { cookingItemView } from "@/features/omnidex/dishes/recipe-items";
 import { catalogCardLocation } from "@/features/omnidex/entry-location";
 import { defaultShopId, shopOrder } from "./location";
+import { createRecyclePricePresenter, type RecycleDisplayPrice } from "./recycle-price";
 import {
   commonPurchaseNote,
   groupOffers,
@@ -46,7 +47,7 @@ export type ShopRow = {
   card?: ShopCardFace & { location: ReturnType<typeof catalogCardLocation> };
   purchase: PurchaseQuote[];
   minimumByCurrency: Map<number, number>;
-  recycle?: { price: RecyclePriceValue; currency: PriceCurrency };
+  recycle?: { price: RecycleDisplayPrice; currency: PriceCurrency };
 };
 
 export type ShopPrices = {
@@ -130,12 +131,16 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
     }
   }
 
+  const presentRecyclePrice = createRecyclePricePresenter(catalog.recyclePrices);
   for (const { itemId, shopId, currencyItemId, price } of catalog.recyclePrices) {
     const data = shops.get(shopId);
     const item = listed.get(itemId);
     const currency = items.get(currencyItemId);
     if (!data || !item || !currency) continue;
-    shopRow(data, item).recycle = { price, currency: priceCurrency(currency, image) };
+    shopRow(data, item).recycle = {
+      price: presentRecyclePrice(price, item),
+      currency: priceCurrency(currency, image),
+    };
     data.hasRecycle = true;
     data.recycleKinds.add(price.kind);
   }

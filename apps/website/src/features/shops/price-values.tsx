@@ -1,12 +1,16 @@
 import { Astroid, CoinsIcon } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import type { RecyclePriceValue } from "@loomix/schema/catalog";
 import { ResourceImage } from "@/features/resources/resource-image";
 import type { shopLocation } from "./location";
 import { QuoteTooltip, type QuoteTooltipDetails } from "./quote-tooltip";
 import type { PriceCurrency } from "./quotes";
+import { cookingMasteryMultipliers, type RecycleDisplayPrice } from "./recycle-price";
 
 const numbers = new Intl.NumberFormat("zh-CN");
+const masteryMultipliersText = cookingMasteryMultipliers
+  .map((multiplier) => multiplier.toFixed(2))
+  .join(" / ");
+const [minMastery, , , maxMastery] = cookingMasteryMultipliers;
 
 export type PriceShopLink = ReturnType<typeof shopLocation> & { label: string };
 
@@ -70,22 +74,61 @@ export function Money({
   );
 }
 
+function dishPriceFormula(amounts: number[], multiplier: number, total: number) {
+  const terms = amounts.map((amount) => numbers.format(amount)).join(" + ");
+  return `R((${terms}) × ${multiplier.toFixed(2)}) = ${numbers.format(total)}`;
+}
+
 export function RecycleValue({
   price,
   currency,
   shopLink,
 }: {
-  price: RecyclePriceValue;
+  price: RecycleDisplayPrice;
   currency: PriceCurrency;
   shopLink?: PriceShopLink;
 }) {
-  if (price.kind === "ingredients")
+  if (price.kind === "ingredients") {
+    const { estimate } = price;
+    const text = estimate
+      ? estimate.min === estimate.max
+        ? numbers.format(estimate.min)
+        : `${numbers.format(estimate.min)} ~ ${numbers.format(estimate.max)}`
+      : "随用料变化";
     return (
-      <span className="inline-flex items-center gap-1">
-        {shopLink && <CurrencyIcon currency={currency} shopLink={shopLink} />}
-        随用料变化
+      <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
+        <CurrencyIcon currency={currency} shopLink={shopLink} />
+        <QuoteTooltip
+          label={
+            estimate ? `估算回收价 ${text} ${currency.name}` : "回收价随用料变化，查看计价规则"
+          }
+          lines={[
+            "食材单价 = R(基础回收价 × 食材倍率)",
+            "菜肴单价 ≈ R(Σ(食材单价 × 用量) × 熟练度倍率)",
+            "R 表示四舍五入，Σ 表示求和。",
+            "食材倍率（星级）：1.00 / 1.10 / 1.30",
+            `熟练度倍率：${masteryMultipliersText}`,
+            ...(estimate
+              ? [
+                  `最低价 = ${dishPriceFormula(
+                    estimate.slots.map(({ min }) => min),
+                    minMastery,
+                    estimate.min,
+                  )}`,
+                  `最高价 = ${dishPriceFormula(
+                    estimate.slots.map(({ max }) => max),
+                    maxMastery,
+                    estimate.max,
+                  )}`,
+                ]
+              : ["当前配方或食材报价不足以估算区间。"]),
+          ]}
+        >
+          <span className="underline decoration-dotted underline-offset-4">{text}</span>
+        </QuoteTooltip>
       </span>
     );
+  }
   if (price.kind === "base")
     return <Money amount={price.amount} currency={currency} shopLink={shopLink} />;
 
