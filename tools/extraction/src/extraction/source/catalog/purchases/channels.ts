@@ -2,16 +2,10 @@ import assert from "node:assert/strict";
 import { profile } from "../../../../profile.ts";
 import type { Shop } from "@loomix/schema/catalog";
 import type { TableFieldSource } from "../../../evidence/domain-schema.ts";
-import { fieldSource } from "../../../evidence/table.ts";
+import { fieldSource, textSource } from "../../../evidence/table.ts";
 import type { Tables } from "../../decode/tables.ts";
 
-export { fieldSource };
-
-export function textSource(tables: Tables, key: number, excerpt: string): TableFieldSource {
-  const entry = tables.textmap[key];
-  assert.ok(entry?.nameZh?.includes(excerpt), `Unrecognized purchase text ${key}`);
-  return fieldSource({ root: 1, rowOffset: entry.rowOffset }, [1]);
-}
+export { fieldSource, textSource };
 
 export interface Entrance {
   shopId: Shop["id"];
@@ -34,11 +28,11 @@ export interface TvPageLink {
 }
 
 export const shopLabels = [
-  ["gelian", "格连商店", 34261523],
-  ["luomiTv", "络米电视购", 180227290],
+  ["glennsGoods", "格连商店", 34261523],
+  ["loomixMart", "络米电视购", 180227290],
   ["neighborWardrobe", "友邻衣橱", 157822501],
-  ["starryMarket", "星空街市", 1783769208],
-  ["giftGallery", "万礼馆", 1415967509],
+  ["galacticBazaar", "星空街市", 1783769208],
+  ["giftarium", "万礼馆", 1415967509],
 ] as const;
 
 export function readEntrances(tables: Tables) {
@@ -59,7 +53,7 @@ export function readEntrances(tables: Tables) {
     const groupId = tables.uint(page, 6);
     assert.ok(groupId);
     entrances.push({
-      shopId: storeId === 1 ? "gelian" : "neighborWardrobe",
+      shopId: storeId === 1 ? "glennsGoods" : "neighborWardrobe",
       pageId: tables.id(page),
       groupId,
       sources: [fieldSource(store, [0, 1]), fieldSource(page, [0, 1, 6])],
@@ -119,7 +113,7 @@ export function readEntrances(tables: Tables) {
       tvPageLinks.push({ ...path, reason: "linked" });
       const currencyId = tables.uint(store, 3);
       entrances.push({
-        shopId: "luomiTv",
+        shopId: "loomixMart",
         pageId: id,
         groupId,
         startsAt: null,
@@ -137,7 +131,7 @@ export function readEntrances(tables: Tables) {
     const groupId = tables.uint(row, 1);
     assert.ok(label && groupId && tables.uint(label, 6) === groupId);
     entrances.push({
-      shopId: "starryMarket",
+      shopId: "galacticBazaar",
       pageId: id,
       groupId,
       startsAt: null,

@@ -2,16 +2,18 @@ import { z } from "zod";
 import { IdSchema } from "../common/identity.ts";
 
 export const ShopIdSchema = z.enum([
-  "gelian",
-  "luomiTv",
+  "glennsGoods",
+  "loomixMart",
   "neighborWardrobe",
-  "starryMarket",
-  "giftGallery",
+  "galacticBazaar",
+  "giftarium",
 ]);
+const ShopTabSchema = z.strictObject({ id: IdSchema, name: z.string().min(1) });
 export const ShopSchema = z.strictObject({
   id: ShopIdSchema,
   name: z.string().min(1),
   paymentNote: z.string().trim().min(1).optional(),
+  tabs: ShopTabSchema.array().min(1).optional(),
 });
 const amount = z.number().int().nonnegative();
 export const PurchasePriceSchema = z.discriminatedUnion("kind", [
@@ -32,6 +34,10 @@ export const PurchasePriceSchema = z.discriminatedUnion("kind", [
       ),
   }),
 ]);
+const PurchaseOfferSourceSchema = z.strictObject({
+  kind: z.enum(["dailyRefresh", "fixedShelf", "cropSeed"]),
+  tabIds: IdSchema.array(),
+});
 export const PurchaseOfferSchema = z.strictObject({
   id: z.string().min(1),
   shopId: ShopIdSchema,
@@ -39,9 +45,13 @@ export const PurchaseOfferSchema = z.strictObject({
   currencyItemId: IdSchema,
   price: PurchasePriceSchema,
   note: z.string().trim().min(1).optional(),
+  sources: PurchaseOfferSourceSchema.array().min(1).optional(),
 });
 export type Shop = z.infer<typeof ShopSchema>;
+export type ShopId = z.infer<typeof ShopIdSchema>;
+export type ShopTab = z.infer<typeof ShopTabSchema>;
 export type PurchaseOffer = z.infer<typeof PurchaseOfferSchema>;
+export type PurchaseOfferSource = z.infer<typeof PurchaseOfferSourceSchema>;
 export type PurchasePrice = z.infer<typeof PurchasePriceSchema>;
 export type PurchaseCatalog = { shops: Shop[]; purchaseOffers: PurchaseOffer[] };
 

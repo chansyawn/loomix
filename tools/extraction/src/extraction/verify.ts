@@ -3,6 +3,7 @@ import path from "node:path";
 import { type readCandidate, readVerifiedExtraction } from "./bundle.ts";
 import { readClientRecords } from "./source/read-client-records.ts";
 import { readVignetteDiscovery } from "./source/vignettes/inputs.ts";
+import { readGlennsShopUi } from "./source/catalog/purchases/glenns-ui.ts";
 import { Tables, indexTables } from "./source/decode/tables.ts";
 import { decodeTextMap } from "./source/decode/textmap.ts";
 import { ObbReader } from "./source/decode/obb.ts";
@@ -11,6 +12,7 @@ import { verifyCatalogSources } from "../verify/catalog.ts";
 import { verifyCatalogReferences } from "../verify/catalog-references.ts";
 import { verifyAppearanceUnlockCards } from "../verify/appearance-unlock-cards.ts";
 import { verifyPurchaseOffers } from "../verify/purchases.ts";
+import { verifyRecyclePrices } from "../verify/recycle.ts";
 import { verifyCraftingRelations } from "../verify/crafting.ts";
 import { verifyCookingRecipes } from "../verify/cooking.ts";
 import { verifyClientIconSources } from "../verify/client-icons.ts";
@@ -62,7 +64,9 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     fieldEvidence.fields,
     tables,
     observations.diagnostics.purchases,
+    readGlennsShopUi(source, index, tables),
   );
+  verifyRecyclePrices(dataset.catalog, fieldEvidence.fields, tables);
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
   verifyPublishedAcquisitionHints(dataset.catalog, fieldEvidence.fields, tables);
   verifyStarseaSources(dataset, observations.starsea.diagnostics, tables);

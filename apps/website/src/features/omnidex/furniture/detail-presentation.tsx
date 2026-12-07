@@ -7,10 +7,12 @@ import { FurnitureRecipes } from "./recipes";
 import { quantityField, textField } from "@/features/wiki-pages/detail-page/field-model";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";
 import { furnitureRecipesAnchor } from "../entry-location";
+import type { CardPriceIndex } from "../entry-detail/card-price-data";
 
 export function furnitureDetailPresentation(
   detail: FurnitureDetail,
   tags: { furnitureType: readonly OverviewTag[]; furnitureSize: readonly OverviewTag[] },
+  prices?: CardPriceIndex,
 ): CatalogDetailPresentation {
   const { record } = detail;
   const fields: DetailField[] = [];
@@ -44,7 +46,9 @@ export function furnitureDetailPresentation(
       sections.push({
         id: furnitureRecipesAnchor,
         title: "制作配方",
-        content: <FurnitureRecipes recipes={detail.recipes} productName={record.name} />,
+        content: (
+          <FurnitureRecipes recipes={detail.recipes} productName={record.name} prices={prices} />
+        ),
       });
   }
   return {

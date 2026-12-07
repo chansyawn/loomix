@@ -1,6 +1,5 @@
 import type { CatalogEntrySummary, CategorizedRecord } from "../data/entry";
 import type { ItemOf } from "@loomix/schema/catalog";
-import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 
 export type DressUpItem = CategorizedRecord & {
   colors: string[] | null;
@@ -14,7 +13,6 @@ export interface AppearanceUnlockCard {
   id: number;
   name: string;
   background: string | null;
-  shops: ShopPurchaseQuotes[];
   acquisitionHints: string[] | null;
 }
 

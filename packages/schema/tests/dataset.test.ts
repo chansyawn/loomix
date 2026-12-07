@@ -239,6 +239,7 @@ test("物品和集合的正式契约拒绝旧获取字段", () => {
     inspoBoxes: [],
     shops: [],
     purchaseOffers: [],
+    recyclePrices: [],
   };
   expect(CatalogSchema.parse(catalog)).toEqual(catalog);
   expect(() =>

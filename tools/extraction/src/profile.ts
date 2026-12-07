@@ -62,6 +62,16 @@ export const profile = {
     tvStores: 726,
     tvPages: 727,
     tvTabs: 728,
+    glennsShopUi: "5d7ebb23",
+    glennsQuoteCutoff: "2026-12-07 00:00:00",
+  },
+  recycling: {
+    glennsGoodsAmount: 14,
+    wardrobeAmount: 37,
+    starPrices: 651,
+    cookingMastery: 126,
+    clothingType: 20,
+    text: { glennsGoods: 387386527, wardrobe: 88034602, cooking: 3495468426 },
   },
   starsea: {
     iconStyles: 641,

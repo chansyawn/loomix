@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
+import { cn } from "@/ui/lib/utils";
 import { QualityBadge } from "./quality";
 import { ResourceImage } from "@/features/resources/resource-image";
 import {
@@ -12,22 +13,49 @@ import { catalogEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 
 type CatalogNameRecord = { id: number; name: string; image: string | null };
+type CatalogNameLocation = ReturnType<typeof catalogEntryLocation> & { hash?: string };
 
-function CatalogNameCell({ record }: { record: CatalogNameRecord }) {
+export function CatalogNameCell({
+  record,
+  location = catalogEntryLocation(record),
+  thumbnail,
+}: {
+  record: CatalogNameRecord;
+  location?: CatalogNameLocation | null;
+  thumbnail?: ReactElement;
+}) {
   const origin = useOmnidexOrigin();
-  return (
-    <div className="flex min-w-0 items-center gap-3">
-      <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
-        <ResourceImage image={record.image} name="" variant="thumbnail" />
-      </div>
-      <Link
-        {...catalogEntryLocation(record)}
-        state={{ omnidexOrigin: origin }}
-        className={tableLinkClassName}
-        title={record.name}
-      >
-        {record.name}
+  const layoutClassName = "flex min-w-0 items-center gap-3";
+  const media = (
+    <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
+      {thumbnail ?? <ResourceImage image={record.image} name="" variant="thumbnail" />}
+    </div>
+  );
+  const link = location && {
+    ...location,
+    state: { omnidexOrigin: origin },
+    title: record.name,
+  };
+  if (thumbnail && link) {
+    return (
+      <Link {...link} className={cn(tableLinkClassName, layoutClassName, "group")}>
+        {media}
+        <span className="truncate group-hover:underline">{record.name}</span>
       </Link>
+    );
+  }
+  return (
+    <div className={layoutClassName}>
+      {media}
+      {link ? (
+        <Link {...link} className={tableLinkClassName}>
+          {record.name}
+        </Link>
+      ) : (
+        <span className="truncate font-medium" title={record.name}>
+          {record.name}
+        </span>
+      )}
     </div>
   );
 }

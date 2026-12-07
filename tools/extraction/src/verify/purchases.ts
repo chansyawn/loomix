@@ -6,6 +6,11 @@ import type {
   TableFieldSource,
 } from "../extraction/evidence/domain-schema.ts";
 import { fieldSource, textSource } from "../extraction/source/catalog/purchases/channels.ts";
+import {
+  glennsQuoteSources,
+  isHistoricalGlennsPage,
+} from "../extraction/source/catalog/purchases/glenns-quotes.ts";
+import type { GlennsShopUi } from "../extraction/source/catalog/purchases/glenns-ui.ts";
 import type { readPurchaseOffers } from "../extraction/source/catalog/purchases/read.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { TableRow } from "../extraction/types.ts";
@@ -29,7 +34,7 @@ function frozenEntrances(tables: Tables, diagnostics: Diagnostics) {
     const groupId = tables.uint(page, 6);
     assert.ok(groupId);
     entrances.push({
-      shopId: owner === 8 ? "neighborWardrobe" : "gelian",
+      shopId: owner === 8 ? "neighborWardrobe" : "glennsGoods",
       pageId: tables.id(page),
       groupId,
       startsAt: tables.string(page, 11),
@@ -80,7 +85,7 @@ function frozenEntrances(tables: Tables, diagnostics: Diagnostics) {
       if (reason !== "linked") continue;
       const payment = tables.uint(store, 3);
       entrances.push({
-        shopId: "luomiTv",
+        shopId: "loomixMart",
         pageId: pageId!,
         groupId: groupId!,
         startsAt: null,
@@ -108,7 +113,7 @@ function frozenEntrances(tables: Tables, diagnostics: Diagnostics) {
     assert.ok(label && groupId);
     assert.equal(tables.uint(label, 6), groupId);
     entrances.push({
-      shopId: "starryMarket",
+      shopId: "galacticBazaar",
       pageId,
       groupId,
       startsAt: null,
@@ -208,10 +213,14 @@ function verifyShelfNotes(
   for (const offer of offers) {
     const sources: EvidenceSource[] = [];
     const shelfSources: EvidenceSource[] = [];
-    if (prices.get(groupKey(offer))!.size > 1 && offer.shopId !== "giftGallery") {
+    if (prices.get(groupKey(offer))!.size > 1 && offer.shopId !== "giftarium") {
       const goodsId = Number(offer.id.split(":")[1]);
       const row = goods.get(goodsId)!;
-      const pages = groups.get(tables.uint(row, 1)!)!.get(offer.shopId)!;
+      const configuredPages = groups.get(tables.uint(row, 1)!)!.get(offer.shopId)!;
+      const pages =
+        offer.shopId === "glennsGoods"
+          ? configuredPages.filter((page) => !isHistoricalGlennsPage(page))
+          : configuredPages;
       const tier = tiers.get(goodsId);
       sources.push(fieldSource(row, [0, 1, 2, 10, 11]), ...pages.flatMap((page) => page.sources));
       if (tier) sources.push(fieldSource(tier, [0, 1, 2]));
@@ -258,6 +267,7 @@ export function verifyPurchaseOffers(
   fields: FieldEvidence[],
   tables: Tables,
   diagnostics: Diagnostics,
+  glennsShopUi: GlennsShopUi,
 ) {
   const { groups, testGroups } = frozenEntrances(tables, diagnostics);
   const currencyIdentity = frozenCurrencies(tables);
@@ -273,11 +283,11 @@ export function verifyPurchaseOffers(
     evidence.set(field.entity.id, proofs);
   }
   const names = [
-    ["gelian", "格连商店", 34261523],
-    ["luomiTv", "络米电视购", 180227290],
+    ["glennsGoods", "格连商店", 34261523],
+    ["loomixMart", "络米电视购", 180227290],
     ["neighborWardrobe", "友邻衣橱", 157822501],
-    ["starryMarket", "星空街市", 1783769208],
-    ["giftGallery", "万礼馆", 1415967509],
+    ["galacticBazaar", "星空街市", 1783769208],
+    ["giftarium", "万礼馆", 1415967509],
   ] as const;
   assert.deepEqual(catalog.shops.map((shop) => shop.id).sort(), names.map(([id]) => id).sort());
   for (const [id, name, key] of names) {
@@ -285,6 +295,9 @@ export function verifyPurchaseOffers(
     const proofs = evidence.get(id) ?? [];
     assert.equal(shop.name, name);
     verifyFieldSources(proofs, "catalog.shops", id, "name", [textSource(tables, key, name)]);
+    assert.deepEqual(shop.tabs, id === "glennsGoods" ? glennsShopUi.tabs : undefined);
+    if (id === "glennsGoods")
+      verifyFieldSources(proofs, "catalog.shops", id, "tabs", glennsShopUi.tabEvidence);
     const wardrobe = id === "neighborWardrobe";
     assert.equal(
       shop.paymentNote,
@@ -306,7 +319,9 @@ export function verifyPurchaseOffers(
   assert.equal(remaining.size, catalog.purchaseOffers.length, "Duplicate published purchase offer");
   function check(
     expected: PurchaseOffer,
-    sources: Record<Exclude<keyof PurchaseOffer, "id" | "note">, TableFieldSource[]>,
+    sources: Record<Exclude<keyof PurchaseOffer, "id" | "note" | "sources">, TableFieldSource[]> & {
+      sources?: EvidenceSource[];
+    },
   ) {
     const actual = remaining.get(expected.id);
     assert.ok(actual, `Frozen purchase ${expected.id}`);
@@ -325,6 +340,7 @@ export function verifyPurchaseOffers(
 
   const tiers = tables.byId(purchaseTables.tiers);
   const goods = tables.byId(purchaseTables.goods);
+  const npcPages = tables.byId(purchaseTables.pages);
   const goodsGroups = new Set<number>();
   for (const id of tiers.keys()) assert.ok(goods.has(id), `Orphan frozen daily price ${id}`);
   assert.equal(diagnostics.rows.length, goods.size, "Frozen goods coverage");
@@ -345,7 +361,15 @@ export function verifyPurchaseOffers(
         shopId: null,
         reason: testGroups.has(groupId) ? "test_page" : "unlinked_goods_group",
       });
-    for (const [shopId, pages] of shops ?? []) {
+    for (const [shopId, configuredPages] of shops ?? []) {
+      const glenns = shopId === "glennsGoods";
+      const pages = glenns
+        ? configuredPages.filter((page) => !isHistoricalGlennsPage(page))
+        : configuredPages;
+      if (!pages.length) {
+        outcomes.push({ shopId, reason: "historical_shelf" });
+        continue;
+      }
       const shopSources = [fieldSource(row, [0, 1]), ...pages.flatMap((entry) => entry.sources)];
       let payment = currency;
       let source = fieldSource(row, [0, 11]);
@@ -355,7 +379,7 @@ export function verifyPurchaseOffers(
         if (configured) {
           payment = configured.id;
           source = configured.source;
-        } else if (shopId === "starryMarket" && goodsId === 8101 && itemId === 200007) {
+        } else if (shopId === "galacticBazaar" && goodsId === 8101 && itemId === 200007) {
           payment = 200006;
           source = textSource(tables, 974612840, "魔术券可用街乐果冻");
         }
@@ -364,6 +388,14 @@ export function verifyPurchaseOffers(
       if (identity === null) outcomes.push({ shopId, reason: "currency_unconfirmed" });
       if (price === null) outcomes.push({ shopId, reason: "amount_missing" });
       if (identity && payment !== null && price) {
+        const glennsSources = glenns
+          ? glennsQuoteSources(
+              tables,
+              npcPages,
+              pages,
+              glennsShopUi.tabIdsByGroup.get(groupId) ?? [],
+            )
+          : undefined;
         check(
           {
             id: `${shopId}:${goodsId}`,
@@ -371,6 +403,7 @@ export function verifyPurchaseOffers(
             deliveredItemId: itemId,
             currencyItemId: payment,
             price,
+            ...(glennsSources && { sources: glennsSources.sources }),
           },
           {
             shopId: shopSources,
@@ -381,6 +414,9 @@ export function verifyPurchaseOffers(
               ...identity,
             ],
             price: [tier ? fieldSource(tier, [0, 1, 2]) : fieldSource(row, [0, 10])],
+            ...(glennsSources && {
+              sources: [fieldSource(row, [0, 1]), ...glennsSources.proof, glennsShopUi.source],
+            }),
           },
         );
         outcomes.push({ shopId, reason: "admitted" });
@@ -437,8 +473,8 @@ export function verifyPurchaseOffers(
       reasons.push("admitted");
       check(
         {
-          id: `giftGallery:${goodsId}:${itemId}`,
-          shopId: "giftGallery",
+          id: `giftarium:${goodsId}:${itemId}`,
+          shopId: "giftarium",
           deliveredItemId: itemId!,
           currencyItemId: currency!,
           price: { kind: "fixed", amount: amount! },
@@ -470,18 +506,4 @@ export function verifyPurchaseOffers(
   }
   assert.equal(remaining.size, 0, "Unexpected purchase records");
   verifyShelfNotes(catalog.purchaseOffers, tables, groups, evidence);
-  assert.deepEqual(
-    diagnostics.recycleCandidates,
-    tables
-      .rows(profile.roots.ui)
-      .filter((row) => tables.uint(row, 14) !== null)
-      .map((row) => ({
-        itemId: tables.id(row),
-        amountCandidate: tables.uint(row, 14),
-        relatedAmount: tables.uint(row, 13),
-        reason: "sale_payment_and_unit_unconfirmed",
-        source: fieldSource(row, [0, 13, 14]),
-      })),
-    "Frozen recycle candidates",
-  );
 }

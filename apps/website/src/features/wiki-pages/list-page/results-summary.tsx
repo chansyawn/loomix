@@ -16,7 +16,7 @@ export function ListResultsSummary({
   total: number;
   unit: string;
   chips: FilterChip[];
-  onClear: () => void;
+  onClear?: () => void;
 }) {
   return (
     <FilterSummary

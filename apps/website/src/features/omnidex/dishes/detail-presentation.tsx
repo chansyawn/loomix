@@ -10,10 +10,12 @@ import { textField } from "@/features/wiki-pages/detail-page/field-model";
 import { DishEffects } from "./effects";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";
 import { chanceSourceLabel, strengthText } from "./presentation";
+import type { CardPriceIndex } from "../entry-detail/card-price-data";
 
 export function dishesDetailPresentation(
   detail: DishesDetail,
   origins: readonly OverviewTag[],
+  prices?: CardPriceIndex,
 ): CatalogDetailPresentation {
   if (detail.kind === "series") {
     const { record, items } = detail;
@@ -42,7 +44,7 @@ export function dishesDetailPresentation(
     sections.push({
       id: dishRecipeAnchor,
       title: "烹饪配方",
-      content: <DishRecipe detail={detail} />,
+      content: <DishRecipe detail={detail} prices={prices} />,
     });
   return {
     image: <ResourceImage image={record.image} name={record.name} className="aspect-2/1" eager />,

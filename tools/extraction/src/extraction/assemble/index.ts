@@ -172,6 +172,7 @@ export function assemble(
   const fields = [
     ...acquisitionProofs,
     ...observations.purchaseProofs,
+    ...observations.recycleProofs,
     ...flowerProofs,
     ...buildDomainEvidence(
       dataset,

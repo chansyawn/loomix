@@ -15,6 +15,8 @@ import type { Tables } from "../../decode/tables.ts";
 import { fieldSource, readEntrances, shopLabels, textSource } from "./channels.ts";
 import type { Entrance } from "./channels.ts";
 import { readShelfNotes, type ShelfOffer } from "./notes.ts";
+import { glennsQuoteSources, isHistoricalGlennsPage } from "./glenns-quotes.ts";
+import type { GlennsShopUi } from "./glenns-ui.ts";
 
 export function dailyPrice(raw: string | null): PurchasePrice {
   assert.ok(raw && /^\d+:\d+(?:,\d+:\d+)*$/.test(raw), `Invalid daily price ${raw}`);
@@ -48,7 +50,7 @@ function currencyEvidence(tables: Tables) {
   };
 }
 
-export function readPurchaseOffers(tables: Tables) {
+export function readPurchaseOffers(tables: Tables, glennsShopUi: GlennsShopUi) {
   const { entrances, tvPageLinks, missingTvPages, testGroups } = readEntrances(tables);
   const currencyIdentity = currencyEvidence(tables);
   const proofs: FieldEvidence[] = [];
@@ -65,6 +67,10 @@ export function readPurchaseOffers(tables: Tables) {
   const shops = shopLabels.map(([id, name, key]): Shop => {
     const label = textSource(tables, key, name);
     prove("catalog.shops", id, "name", [label]);
+    if (id === "glennsGoods") {
+      prove("catalog.shops", id, "tabs", glennsShopUi.tabEvidence);
+      return { id, name, tabs: glennsShopUi.tabs };
+    }
     if (id !== "neighborWardrobe") return { id, name };
     prove("catalog.shops", id, "paymentNote", [
       textSource(tables, 88034602, "当「友邻服饰币」不足时，也可以使用等量碎钱换购"),
@@ -101,6 +107,7 @@ export function readPurchaseOffers(tables: Tables) {
     groups.set(entry.groupId, shopsByGroup);
   }
   const goods = tables.byId(profile.purchases.goods);
+  const npcPages = tables.byId(profile.purchases.pages);
   const shelfOffers: ShelfOffer[] = [];
   const seenGroups = new Set<number>();
   for (const key of tiers.keys()) assert.ok(goods.has(key), `Unknown daily price goods ${key}`);
@@ -127,12 +134,20 @@ export function readPurchaseOffers(tables: Tables) {
         shopId: null,
         reason: testGroups.has(groupId) ? "test_page" : "unlinked_goods_group",
       });
-    for (const [shopId, pages] of paths ?? []) {
+    for (const [shopId, configuredPages] of paths ?? []) {
+      const glenns = shopId === "glennsGoods";
+      const pages = glenns
+        ? configuredPages.filter((page) => !isHistoricalGlennsPage(page))
+        : configuredPages;
+      if (!pages.length) {
+        outcomes.push({ shopId, reason: "historical_shelf" });
+        continue;
+      }
       const entry = pages[0]!;
       assert.ok(pages.every((page) => page.currency?.id === entry.currency?.id));
       let payment =
         currency === null ? entry.currency : { id: currency, source: fieldSource(row, [0, 11]) };
-      if (!payment && shopId === "starryMarket" && goodsId === 8101 && itemId === 200007)
+      if (!payment && shopId === "galacticBazaar" && goodsId === 8101 && itemId === 200007)
         payment = { id: 200006, source: textSource(tables, 974612840, "魔术券可用街乐果冻") };
       const identity = payment && currencyIdentity(payment.id);
       if (!payment || !identity || !price) {
@@ -158,6 +173,20 @@ export function readPurchaseOffers(tables: Tables) {
         ],
         tier ? fieldSource(tier, [0, 1, 2]) : fieldSource(row, [0, 10]),
       );
+      if (glenns) {
+        const { sources, proof } = glennsQuoteSources(
+          tables,
+          npcPages,
+          pages,
+          glennsShopUi.tabIdsByGroup.get(groupId) ?? [],
+        );
+        offer.sources = sources;
+        prove("catalog.purchaseOffers", offer.id, "sources", [
+          fieldSource(row, [0, 1]),
+          ...proof,
+          glennsShopUi.source,
+        ]);
+      }
       shelfOffers.push({ offer, row, pages, tier });
       outcomes.push({ shopId, reason: "admitted" });
     }
@@ -195,7 +224,7 @@ export function readPurchaseOffers(tables: Tables) {
     const amount = tables.uint(row, 4);
     const currency = tables.uint(row, 5);
     const identity = currency === null ? null : currencyIdentity(currency);
-    const id = `giftGallery:${goodsId}:${itemId}`;
+    const id = `giftarium:${goodsId}:${itemId}`;
     if (itemId) {
       assert.ok(!giftIds.has(id), `Duplicate gift row ${id}`);
       giftIds.add(id);
@@ -208,7 +237,7 @@ export function readPurchaseOffers(tables: Tables) {
       admit(
         {
           id,
-          shopId: "giftGallery",
+          shopId: "giftarium",
           deliveredItemId: itemId,
           currencyItemId: currency,
           price: { kind: "fixed", amount },
@@ -233,20 +262,6 @@ export function readPurchaseOffers(tables: Tables) {
       source: fieldSource(row, [0, 1, 2, 3, 4, 5, 6]),
     };
   });
-  const recycleCandidates = tables.rows(profile.roots.ui).flatMap((row) => {
-    const value = tables.uint(row, 14);
-    return value === null
-      ? []
-      : [
-          {
-            itemId: tables.id(row),
-            amountCandidate: value,
-            relatedAmount: tables.uint(row, 13),
-            reason: "sale_payment_and_unit_unconfirmed",
-            source: fieldSource(row, [0, 13, 14]),
-          },
-        ];
-  });
   purchaseOffers.sort((left, right) => left.id.localeCompare(right.id, "en"));
   return {
     data: { shops, purchaseOffers },
@@ -260,7 +275,6 @@ export function readPurchaseOffers(tables: Tables) {
       emptyGroups: [...groups.keys()]
         .filter((id) => !seenGroups.has(id))
         .sort((left, right) => left - right),
-      recycleCandidates,
     },
   };
 }

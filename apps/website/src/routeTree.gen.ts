@@ -25,6 +25,8 @@ import { Route as StarseaRouteImport } from './routes/starsea'
 import { Route as VignettesRouteImport } from './routes/vignettes'
 import { Route as CatalogIdRouteImport } from './routes/catalog_.$id'
 import { Route as NeighborsIdRouteImport } from './routes/neighbors_.$id'
+import { Route as ShopsIndexRouteImport } from './routes/shops.index'
+import { Route as ShopsShopSlugRouteImport } from './routes/shops.$shopSlug'
 import { Route as VignettesIdRouteImport } from './routes/vignettes_.$id'
 import { Route as StarseaIsletsIdRouteImport } from './routes/starsea_.islets.$id'
 
@@ -108,6 +110,16 @@ const NeighborsIdRoute = NeighborsIdRouteImport.update({
   path: '/neighbors/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopsIndexRoute = ShopsIndexRouteImport.update({
+  id: '/shops/',
+  path: '/shops/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopsShopSlugRoute = ShopsShopSlugRouteImport.update({
+  id: '/shops/$shopSlug',
+  path: '/shops/$shopSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VignettesIdRoute = VignettesIdRouteImport.update({
   id: '/vignettes_/$id',
   path: '/vignettes/$id',
@@ -136,7 +148,9 @@ export interface FileRoutesByFullPath {
   '/vignettes': typeof VignettesRoute
   '/catalog/$id': typeof CatalogIdRoute
   '/neighbors/$id': typeof NeighborsIdRoute
+  '/shops/$shopSlug': typeof ShopsShopSlugRoute
   '/vignettes/$id': typeof VignettesIdRoute
+  '/shops/': typeof ShopsIndexRoute
   '/starsea/islets/$id': typeof StarseaIsletsIdRoute
 }
 export interface FileRoutesByTo {
@@ -156,7 +170,9 @@ export interface FileRoutesByTo {
   '/vignettes': typeof VignettesRoute
   '/catalog/$id': typeof CatalogIdRoute
   '/neighbors/$id': typeof NeighborsIdRoute
+  '/shops/$shopSlug': typeof ShopsShopSlugRoute
   '/vignettes/$id': typeof VignettesIdRoute
+  '/shops': typeof ShopsIndexRoute
   '/starsea/islets/$id': typeof StarseaIsletsIdRoute
 }
 export interface FileRoutesById {
@@ -177,7 +193,9 @@ export interface FileRoutesById {
   '/vignettes': typeof VignettesRoute
   '/catalog_/$id': typeof CatalogIdRoute
   '/neighbors_/$id': typeof NeighborsIdRoute
+  '/shops/$shopSlug': typeof ShopsShopSlugRoute
   '/vignettes_/$id': typeof VignettesIdRoute
+  '/shops/': typeof ShopsIndexRoute
   '/starsea_/islets/$id': typeof StarseaIsletsIdRoute
 }
 export interface FileRouteTypes {
@@ -199,7 +217,9 @@ export interface FileRouteTypes {
     | '/vignettes'
     | '/catalog/$id'
     | '/neighbors/$id'
+    | '/shops/$shopSlug'
     | '/vignettes/$id'
+    | '/shops/'
     | '/starsea/islets/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -219,7 +239,9 @@ export interface FileRouteTypes {
     | '/vignettes'
     | '/catalog/$id'
     | '/neighbors/$id'
+    | '/shops/$shopSlug'
     | '/vignettes/$id'
+    | '/shops'
     | '/starsea/islets/$id'
   id:
     | '__root__'
@@ -239,7 +261,9 @@ export interface FileRouteTypes {
     | '/vignettes'
     | '/catalog_/$id'
     | '/neighbors_/$id'
+    | '/shops/$shopSlug'
     | '/vignettes_/$id'
+    | '/shops/'
     | '/starsea_/islets/$id'
   fileRoutesById: FileRoutesById
 }
@@ -260,7 +284,9 @@ export interface RootRouteChildren {
   VignettesRoute: typeof VignettesRoute
   CatalogIdRoute: typeof CatalogIdRoute
   NeighborsIdRoute: typeof NeighborsIdRoute
+  ShopsShopSlugRoute: typeof ShopsShopSlugRoute
   VignettesIdRoute: typeof VignettesIdRoute
+  ShopsIndexRoute: typeof ShopsIndexRoute
   StarseaIsletsIdRoute: typeof StarseaIsletsIdRoute
 }
 
@@ -378,6 +404,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NeighborsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shops/': {
+      id: '/shops/'
+      path: '/shops'
+      fullPath: '/shops/'
+      preLoaderRoute: typeof ShopsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shops/$shopSlug': {
+      id: '/shops/$shopSlug'
+      path: '/shops/$shopSlug'
+      fullPath: '/shops/$shopSlug'
+      preLoaderRoute: typeof ShopsShopSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vignettes_/$id': {
       id: '/vignettes_/$id'
       path: '/vignettes/$id'
@@ -412,7 +452,9 @@ const rootRouteChildren: RootRouteChildren = {
   VignettesRoute: VignettesRoute,
   CatalogIdRoute: CatalogIdRoute,
   NeighborsIdRoute: NeighborsIdRoute,
+  ShopsShopSlugRoute: ShopsShopSlugRoute,
   VignettesIdRoute: VignettesIdRoute,
+  ShopsIndexRoute: ShopsIndexRoute,
   StarseaIsletsIdRoute: StarseaIsletsIdRoute,
 }
 export const routeTree = rootRouteImport

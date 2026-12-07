@@ -23,6 +23,7 @@ import type { ClientReadRecords } from "../model.ts";
 import { imageCollector } from "./images.ts";
 import { readCatalog } from "./catalog/read.ts";
 import { readPurchaseOffers } from "./catalog/purchases/read.ts";
+import { readGlennsShopUi } from "./catalog/purchases/glenns-ui.ts";
 import { readCraftingRecipes } from "./catalog/crafting/read.ts";
 import { isPlaceholderIcon } from "./catalog/card-display.ts";
 import { FORMAT_VERSION } from "@loomix/schema/common";
@@ -113,7 +114,10 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       false,
       iconReferences(seed.id),
     );
-  const purchases = readPurchaseOffers(context.tables);
+  const purchases = readPurchaseOffers(
+    context.tables,
+    readGlennsShopUi(source, index, context.tables),
+  );
   const neighbors = extractNeighborBundle({
     memoEntries: readMemoEntries(source),
     tables: context.tables,
@@ -258,6 +262,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     ruleId: "client.catalog.deterministic_seed",
     reasonCode: null,
   }));
+  const { recycling } = catalog;
   const tagProofs = context.gameplayTags.tags.map((tag) => ({
     owner: "tag" as const,
     id: tag.id,
@@ -287,6 +292,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     gameplayTags: { tags: context.gameplayTags.tags.map(({ enumName: _enumName, ...tag }) => tag) },
     catalog: catalog.catalog,
     purchaseProofs: purchases.proofs,
+    recycleProofs: recycling.proofs,
     ingredientItemIds: [
       ...new Set(context.ingredientCategoryBuild.associations.map((entry) => entry.itemId)),
     ].sort((a, b) => a - b),
@@ -302,6 +308,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     neighborProofs: neighbors.audit.records,
     diagnostics: {
       purchases: purchases.diagnostics,
+      recycling: recycling.diagnostics,
       collection: collection.catalog,
       admissions: context.scope.admissionEvidence,
       exclusions: [...collection.plants.exclusions, ...catalog.harvestableExclusions],

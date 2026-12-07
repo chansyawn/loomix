@@ -14,12 +14,59 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const stageIds = new Set<number>();
   unique(catalog.shops, (shop) => shop.id, ["shops"]);
   unique(catalog.purchaseOffers, (offer) => offer.id, ["purchaseOffers"]);
-  const shops = new Set(catalog.shops.map((shop) => shop.id));
+  const shops = new Map(
+    catalog.shops.map((shop, index) => {
+      const tabs = shop.tabs ?? [];
+      unique(tabs, (tab) => String(tab.id), ["shops", index, "tabs"]);
+      return [shop.id, new Set(tabs.map((tab) => tab.id))] as const;
+    }),
+  );
   for (const [index, offer] of catalog.purchaseOffers.entries()) {
-    if (!shops.has(offer.shopId)) issue(["purchaseOffers", index, "shopId"], "Unknown shop");
+    const shopTabs = shops.get(offer.shopId);
+    if (!shopTabs) issue(["purchaseOffers", index, "shopId"], "Unknown shop");
     for (const key of ["deliveredItemId", "currencyItemId"] as const)
       if (!items.has(offer[key]))
         issue(["purchaseOffers", index, key], `Unknown item ${offer[key]}`);
+    const sources = offer.sources ?? [];
+    unique(sources, (source) => source.kind, ["purchaseOffers", index, "sources"]);
+    for (const [sourceIndex, { tabIds }] of sources.entries()) {
+      const path = ["purchaseOffers", index, "sources", sourceIndex, "tabIds"];
+      unique(tabIds, String, path);
+      for (const [tabIndex, tabId] of tabIds.entries())
+        if (shopTabs && !shopTabs.has(tabId))
+          issue([...path, tabIndex], `Unknown shop tab ${tabId}`);
+    }
+  }
+  unique(catalog.recyclePrices, (price) => `${price.shopId}:${price.itemId}`, ["recyclePrices"]);
+  for (const [
+    index,
+    { id, shopId, itemId, currencyItemId, price },
+  ] of catalog.recyclePrices.entries()) {
+    const item = items.get(itemId);
+    const path = ["recyclePrices", index];
+    if (id !== `${shopId}:${itemId}`) issue([...path, "id"], "Expected shop and item key");
+    if (!shops.has(shopId)) issue([...path, "shopId"], "Unknown shop");
+    if (!items.has(currencyItemId)) issue([...path, "currencyItemId"], "Unknown currency");
+    if (!item || item.kind === "reference") {
+      issue([...path, "itemId"], `Expected listed item ${itemId}`);
+      continue;
+    }
+    if (shopId === "glennsGoods") {
+      if (currencyItemId !== 200002) issue([...path, "currencyItemId"], "Expected Glims");
+      const kind =
+        item.kind === "dish" ? "ingredients" : item.kind === "creature" ? "creatureStars" : "base";
+      if (price.kind !== kind) issue([...path, "price"], `Expected ${kind} recycle price`);
+      if (item.kind === "dish" && !item.cooking)
+        issue([...path, "price"], "Dish recycle pricing requires a cooking recipe");
+    } else if (shopId === "neighborWardrobe") {
+      if (currencyItemId !== 200014)
+        issue([...path, "currencyItemId"], "Expected wardrobe currency");
+      if (price.kind !== "base") issue([...path, "price"], "Expected base recycle price");
+      if (item.kind !== "dressUp" && item.kind !== "appearance")
+        issue([...path, "itemId"], "Expected player wear or appearance");
+    } else {
+      issue([...path, "shopId"], "Shop does not support recycling");
+    }
   }
   const checkItems = (
     ids: readonly number[],

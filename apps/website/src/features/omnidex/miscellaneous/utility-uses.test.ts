@@ -4,7 +4,7 @@ import { buildSearchIndex } from "@loomix/schema/website-resources";
 import { catalogEntryDetail } from "../entry-detail/catalog-entry-detail";
 import { catalogDetailFixture } from "../data/fixture";
 import { fixtureContext, fixtureSource, imageIndexFixture } from "../data/fixture";
-import { utilityDyeingUses, utilityPaymentUses } from "./utility-uses";
+import { utilityDyeingUses, utilityPaymentShops } from "./utility-uses";
 
 test("道具同时提供染发和支付关系，并以原 ID 进入杂物详情和全站搜索", () => {
   const dataset = emptyDataset(fixtureContext, fixtureSource);
@@ -20,18 +20,18 @@ test("道具同时提供染发和支付关系，并以原 ID 进入杂物详情�
     { id: 12, name: "货品", description: null, image: null, kind: "reference" },
     { ...common, id: 13, name: "材料", kind: "material" },
   ];
-  dataset.catalog.shops = [{ id: "gelian", name: "格连商店" }];
+  dataset.catalog.shops = [{ id: "glennsGoods", name: "格连商店" }];
   dataset.catalog.purchaseOffers = [
     {
-      id: "gelian:1",
-      shopId: "gelian",
+      id: "glennsGoods:1",
+      shopId: "glennsGoods",
       deliveredItemId: 12,
       currencyItemId: 11,
       price: { kind: "dailyPurchaseCount", entries: [{ purchasedToday: 0, amount: 3 }] },
     },
     {
-      id: "gelian:2",
-      shopId: "gelian",
+      id: "glennsGoods:2",
+      shopId: "glennsGoods",
       deliveredItemId: 11,
       currencyItemId: 12,
       price: { kind: "fixed", amount: 7 },
@@ -59,11 +59,11 @@ test("道具同时提供染发和支付关系，并以原 ID 进入杂物详情�
   expect(data.view.miscellaneous.map(({ id }) => id)).toEqual([13]);
   expect(data.view.utilityItems.map(({ id }) => id)).toEqual([11]);
   expect(data.view.purchaseQuotes.has(12)).toBe(false);
-  expect(data.view.purchaseQuotes.has(11)).toBe(false);
+  expect(data.view.purchaseQuotes.get(11)?.[0]?.prices[0]?.priceLabel).toBe("7 货品");
   expect(catalogEntryDetail(data, 11)).toMatchObject({
     category: "miscellaneous",
     detail: { record: { id: 11 } },
-    payments: null,
+    paymentShops: [],
   });
   expect(utilityDyeingUses(dataset.hairDyeing, 11)).toEqual([
     { groupId: 21, name: "青色系", field: "unlockCost", quantity: 4 },
@@ -77,7 +77,7 @@ test("道具同时提供染发和支付关系，并以原 ID 进入杂物详情�
   });
 });
 
-test("货币报价按正式物品合并，常规最低价保留为排序值", () => {
+test("支付道具只链接有正式商品接受该货币的店铺，每家店只出现一次", () => {
   const { catalog } = emptyDataset(fixtureContext, fixtureSource);
   const common = {
     image: null,
@@ -100,63 +100,41 @@ test("货币报价按正式物品合并，常规最低价保留为排序值", ()
     { id: 14, name: "未收录优惠券", description: null, image: null, kind: "reference" },
     { ...common, id: 15, name: "发型", kind: "appearance", category: "发型" },
   ];
-  catalog.shops = [{ id: "gelian", name: "格连商店", paymentNote: "支付说明" }];
+  catalog.shops = [
+    { id: "glennsGoods", name: "格连商店" },
+    { id: "loomixMart", name: "络米电视购" },
+    { id: "giftarium", name: "万礼馆" },
+  ];
   const offer = {
-    shopId: "gelian",
+    shopId: "glennsGoods",
     deliveredItemId: 12,
     currencyItemId: 11,
   } as const;
   catalog.purchaseOffers = [
-    { ...offer, id: "gelian:1", price: { kind: "fixed", amount: 260 } },
-    { ...offer, id: "gelian:2", price: { kind: "fixed", amount: 300 } },
-    { ...offer, id: "gelian:3", price: { kind: "fixed", amount: 300 } },
-    { ...offer, id: "gelian:4", price: { kind: "fixed", amount: 220 }, note: "任务/限时货架" },
+    { ...offer, id: "glennsGoods:1", price: { kind: "fixed", amount: 260 } },
+    { ...offer, id: "glennsGoods:2", price: { kind: "fixed", amount: 300 } },
     {
       ...offer,
-      id: "gelian:5",
+      id: "loomixMart:5",
+      shopId: "loomixMart",
       deliveredItemId: 13,
       price: {
         kind: "dailyPurchaseCount",
-        entries: [
-          { purchasedToday: 0, amount: 100 },
-          { purchasedToday: 1, amount: 50 },
-          { purchasedToday: 2, amount: 50 },
-        ],
+        entries: [{ purchasedToday: 0, amount: 100 }],
       },
     },
-    { ...offer, id: "gelian:6", deliveredItemId: 14, price: { kind: "fixed", amount: 0 } },
-    { ...offer, id: "gelian:7", currencyItemId: 14, price: { kind: "fixed", amount: 0 } },
+    {
+      ...offer,
+      id: "giftarium:6",
+      shopId: "giftarium",
+      deliveredItemId: 14,
+      price: { kind: "fixed", amount: 0 },
+    },
   ];
 
-  const uses = utilityPaymentUses(catalog, 11, () => null);
-  expect(uses).toMatchObject({
-    shops: catalog.shops,
-    rows: [
-      {
-        id: 12,
-        amount: 260,
-        fromMinimum: false,
-        destination: { to: "/catalog/$id", params: { id: "12" } },
-        supplemental: [
-          { label: "其他报价", amount: 300 },
-          { label: "任务/限时货架", amount: 220 },
-        ],
-      },
-      {
-        id: 13,
-        amount: 50,
-        fromMinimum: true,
-        destination: {
-          to: "/catalog/$id",
-          params: { id: "15" },
-          hash: "appearance-unlock-cards",
-        },
-        supplemental: [
-          { label: "当日第 1 次", amount: 100 },
-          { label: "当日第 2–3 次", amount: 50 },
-        ],
-      },
-    ],
-  });
-  expect(utilityPaymentUses(catalog, 12, () => null)).toBeNull();
+  expect(utilityPaymentShops(catalog, 11).map(({ id }) => id)).toEqual([
+    "glennsGoods",
+    "loomixMart",
+  ]);
+  expect(utilityPaymentShops(catalog, 12)).toEqual([]);
 });

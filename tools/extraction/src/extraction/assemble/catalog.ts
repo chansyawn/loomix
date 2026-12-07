@@ -80,6 +80,7 @@ export function assembleCatalog(
     ...ingredientIds,
     ...referencedItemIds,
     ...purchaseItemIds(observed),
+    ...observed.recyclePrices.map(({ currencyItemId }) => currencyItemId),
   ]);
   for (const item of items) {
     if (item.kind === "dish")
@@ -101,6 +102,7 @@ export function assembleCatalog(
   return {
     shops: observed.shops,
     purchaseOffers: observed.purchaseOffers,
+    recyclePrices: observed.recyclePrices,
     items: selectedItems,
     collections: collections.sort((a, b) => a.id - b.id),
     inspoBoxes: inspoBoxes.sort((a, b) => a.id - b.id),

@@ -215,11 +215,11 @@ test.each([
       new Set(),
       { data: { ...emptyHairDyeing(), colorGroups: [], colorBlocks: [] }, proofs: [] },
       {
-        shops: [{ id: "gelian", name: "格连" }],
+        shops: [{ id: "glennsGoods", name: "格连" }],
         purchaseOffers: [
           {
-            id: "gelian:1",
-            shopId: "gelian",
+            id: "glennsGoods:1",
+            shopId: "glennsGoods",
             deliveredItemId: 1,
             currencyItemId: currency,
             price: { kind: "fixed", amount: 3 },
@@ -228,7 +228,7 @@ test.each([
       },
       [
         {
-          entity: { collection: "catalog.purchaseOffers", id: "gelian:1" },
+          entity: { collection: "catalog.purchaseOffers", id: "glennsGoods:1" },
           fieldPath: "currencyItemId",
           status: "confirmed",
           ruleId: "test",
@@ -323,11 +323,11 @@ test("道具按身份合并染发和报价证据，保留已准入物品并拒�
       new Set(admitted),
       hairDyeing,
       {
-        shops: [{ id: "gelian", name: "格连" }],
+        shops: [{ id: "glennsGoods", name: "格连" }],
         purchaseOffers: [
           {
-            id: "gelian:1",
-            shopId: "gelian",
+            id: "glennsGoods:1",
+            shopId: "glennsGoods",
             deliveredItemId: 12,
             currencyItemId,
             price: { kind: "fixed", amount: 2 },
@@ -337,7 +337,7 @@ test("道具按身份合并染发和报价证据，保留已准入物品并拒�
       [
         proof(
           "catalog.purchaseOffers",
-          "gelian:1",
+          "glennsGoods:1",
           "currencyItemId",
           fieldSource(main.get(11)!, [0]),
         ),
