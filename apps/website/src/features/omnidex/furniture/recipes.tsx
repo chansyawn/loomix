@@ -6,14 +6,18 @@ import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { gameplayAnchor } from "@/features/omnidex/entry-detail/gameplay-anchors";
 import { CardAcquisitionHints } from "@/features/omnidex/card-acquisition-hints";
 import type { FurnitureDetail } from "./detail";
+import { CardPrices } from "../entry-detail/card-prices";
+import type { CardPriceIndex } from "../entry-detail/card-price-data";
 
 type Recipe = Extract<FurnitureDetail, { kind: "item" }>["recipes"][number];
 export function FurnitureRecipes({
   recipes,
   productName,
+  prices,
 }: {
   recipes: Recipe[];
   productName: string;
+  prices?: CardPriceIndex;
 }) {
   return (
     <ul className="flex min-w-0 flex-col gap-4">
@@ -22,6 +26,7 @@ export function FurnitureRecipes({
           <RecipeLayout face={<InspoCardFace {...recipe.face} productName={productName} />}>
             <h3 className="text-sm font-medium">{recipe.name}</h3>
             <CardAcquisitionHints hints={recipe.acquisitionHints} />
+            <CardPrices id={recipe.id} name={recipe.name} prices={prices} />
             {recipe.inspoBoxName && <p className="text-sm">所属创想卡集 · {recipe.inspoBoxName}</p>}
             {recipe.inspoBoxHint && (
               <p className="text-sm whitespace-pre-line text-muted-foreground">

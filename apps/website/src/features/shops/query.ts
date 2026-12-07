@@ -27,7 +27,6 @@ export const shopSearchSchema = z
       .union([z.string(), z.number().transform(String)])
       .optional()
       .catch(undefined),
-    item: z.uint32().positive().optional().catch(undefined),
     category: z.string().optional().catch(undefined),
     quote: z.enum(["", "purchase"]).optional().catch(undefined),
     wearer: z.enum(["", "player", "neighbor"]).optional().catch(undefined),
@@ -35,19 +34,10 @@ export const shopSearchSchema = z
     direction: z.enum(priceDirections).optional().catch(undefined),
   })
   .transform(
-    ({
-      q = "",
-      item,
-      category = "",
-      quote = "",
-      wearer = "",
-      sort = "name",
-      direction = "asc",
-    }) => {
+    ({ q = "", category = "", quote = "", wearer = "", sort = "name", direction = "asc" }) => {
       const parsed = priceSort.safeParse(sort);
       return {
         q,
-        item,
         category,
         quote,
         wearer,
@@ -142,10 +132,6 @@ function sortAmount(row: ShopRow, sort: PriceSort) {
 }
 
 export function queryShopPrices(data: ShopPrices, search: ShopSearch) {
-  if (search.item !== undefined) {
-    const row = data.rows.get(search.item);
-    return row ? [row] : [];
-  }
   const matchName = createNameMatcher(search.q);
   const wardrobe = data.shop.id === "neighborWardrobe";
   const direction = search.direction === "asc" ? 1 : -1;

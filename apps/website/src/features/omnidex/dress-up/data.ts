@@ -53,7 +53,6 @@ export function projectDressUp({
         id: item.id,
         name: item.name,
         background,
-        shops: purchaseQuotes.get(item.id) ?? [],
         acquisitionHints: item.acquisitionHints,
       });
       unlockCards.set(item.unlocksAppearanceId, group);

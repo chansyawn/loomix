@@ -30,7 +30,8 @@ import {
 } from "./item-relation-presentation";
 import { useOmnidexOrigin } from "../navigation";
 import { QualityMarker } from "@/features/omnidex/quality";
-import { priceFields } from "./price-fields";
+import { paymentShopFields, priceFields } from "./price-fields";
+import type { CardPriceIndex } from "./card-price-data";
 import type { ShopRecycleQuote } from "@/features/shops/quotes";
 import { FlowerDyeingResults } from "../../topics/hair-dyeing/flower-dyeing-results";
 import { useElementScrollRestoration, useRouterState } from "@tanstack/react-router";
@@ -43,6 +44,7 @@ export function CatalogEntryPage({
   readOwner,
   quotes,
   recycle,
+  cardPrices,
   uses,
   relations,
   readHairDyeing,
@@ -53,6 +55,7 @@ export function CatalogEntryPage({
   readOwner?: () => ReturnType<typeof readOutfitNeighbor>;
   quotes?: ShopPurchaseQuotes[];
   recycle?: readonly ShopRecycleQuote[];
+  cardPrices?: CardPriceIndex;
   uses?: ReturnType<typeof catalogGameplayUses>;
   relations?: ItemRelationReaders;
   readHairDyeing?: ReadHairDyeing;
@@ -105,11 +108,15 @@ export function CatalogEntryPage({
       ),
     );
   const hairDyeing = useResource(readHairDyeing);
-  const presentation = catalogDetailPresentation(model, overview.detailTags, hairDyeing);
+  const presentation = catalogDetailPresentation(
+    model,
+    overview.detailTags,
+    hairDyeing,
+    cardPrices,
+  );
   const { image, classification, sections } = presentation;
   const detailSections = [...sections];
-  if (model.category === "miscellaneous")
-    detailSections.push(...utilityUseSections(model.payments, utilityDyeing));
+  if (model.category === "miscellaneous") detailSections.push(...utilityUseSections(utilityDyeing));
   const { acquisitionHints } = record.record;
   const acquisitionLabel =
     "memberKind" in record.record
@@ -131,8 +138,9 @@ export function CatalogEntryPage({
         value: acquisitionHints ?? [],
         separator: " ·",
       },
+      ...(model.category === "miscellaneous" ? paymentShopFields(model.paymentShops) : []),
     ],
-    priceFields: priceFields(record.id, quotes, recycle),
+    priceFields: priceFields(record.name, quotes, recycle),
     giftPreferences: giftPreferenceGroup(gifts),
   });
   if (useSections) detailSections.push(...useSections);
@@ -187,18 +195,19 @@ function catalogDetailPresentation(
   model: CatalogEntryDetail,
   tags: EntryOverview["detailTags"],
   hairDyeing: ResourceState<HairDyeingRegion[]> | undefined,
+  cardPrices: CardPriceIndex | undefined,
 ): CatalogDetailPresentation {
   switch (model.category) {
     case "furniture":
-      return furnitureDetailPresentation(model.detail, tags);
+      return furnitureDetailPresentation(model.detail, tags, cardPrices);
     case "dressUp":
-      return dressUpDetailPresentation(model.detail, hairDyeing);
+      return dressUpDetailPresentation(model.detail, hairDyeing, cardPrices);
     case "creatures":
       return creaturesDetailPresentation(model.detail);
     case "plants":
       return plantsDetailPresentation(model.detail, tags.origin);
     case "dishes":
-      return dishesDetailPresentation(model.detail, tags.origin);
+      return dishesDetailPresentation(model.detail, tags.origin, cardPrices);
     case "miscellaneous":
       return miscellaneousDetailPresentation(model.detail);
   }

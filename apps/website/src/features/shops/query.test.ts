@@ -340,16 +340,16 @@ test.each([
   expect(shopSortOptions(glenns).recycle).toBe(sort);
 });
 
-test("拼音查询、无对应报价的定位和当前店排序兜底", () => {
+test("支持拼音和物品名查询，无匹配报价时返回空结果，当前商店校验排序", () => {
   const { data, glenns } = fixture();
   const wardrobe = selectShop(data, "neighborWardrobe")!;
   expect(queryShopPrices(glenns, shopSearchSchema.parse({ q: "fb" })).map(({ id }) => id)).toEqual([
     1,
   ]);
   expect(
-    queryShopPrices(glenns, shopSearchSchema.parse({ item: 2, q: "陶瓷杯" })).map(({ id }) => id),
-  ).toEqual([2]);
-  expect(queryShopPrices(wardrobe, shopSearchSchema.parse({ item: 1 }))).toEqual([]);
+    queryShopPrices(glenns, shopSearchSchema.parse({ q: "粉白陶瓷杯" })).map(({ id }) => id),
+  ).toEqual([1]);
+  expect(queryShopPrices(wardrobe, shopSearchSchema.parse({ q: "粉白陶瓷杯" }))).toEqual([]);
   expect(
     resolveShopSearch(
       shopSearchSchema.parse({ sort: "purchase:200002", direction: "desc" }),
@@ -378,7 +378,7 @@ test("格连仅提供在售表中出现的类别，条件叠加后保留完整�
   );
   expect(queryShopPrices(glenns, search)).toEqual([glenns.rows.get(1)]);
   expect(queryShopPrices(glenns, { ...search, category: "creatures" })).toEqual([]);
-  expect(queryShopPrices(glenns, { ...search, item: 3 })).toEqual([glenns.rows.get(3)]);
+  expect(queryShopPrices(glenns, { ...search, q: "虎斑蝶" })).toEqual([]);
 });
 
 test("其他商店忽略不适用的条件", () => {
@@ -413,9 +413,11 @@ test("商店 URL 校验与默认参数压缩", () => {
     router.buildLocation({ ...shopLocation(defaultShopId), _includeValidateSearch: true }).href,
   ).toBe("/shops/glenns-goods");
   expect(
-    router.buildLocation({ ...shopLocation("neighborWardrobe", 2), _includeValidateSearch: true })
-      .href,
-  ).toBe("/shops/neighbor-wardrobe?item=2");
+    router.buildLocation({
+      ...shopLocation("neighborWardrobe", "露草农服"),
+      _includeValidateSearch: true,
+    }).href,
+  ).toBe(`/shops/neighbor-wardrobe?q=${encodeURIComponent("露草农服")}`);
   const filtered = router.buildLocation({
     ...shopLocation(defaultShopId),
     search: { category: "furniture", quote: "purchase" },
@@ -434,7 +436,6 @@ test("商店 URL 校验与默认参数压缩", () => {
   expect(shopIdFromPath("/prices")).toBeUndefined();
   expect(shopSearchSchema.parse({ item: -1, sort: "recycle:99", direction: "desc" })).toEqual({
     q: "",
-    item: undefined,
     category: "",
     quote: "",
     wearer: "",

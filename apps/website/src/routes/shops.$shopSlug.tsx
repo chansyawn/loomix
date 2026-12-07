@@ -30,7 +30,7 @@ export const Route = createFileRoute("/shops/$shopSlug")({
     const data = selectShop(catalog, id);
     if (!data) throw notFound();
     const navigation: DetailNavigationData = { title: data.shop.name };
-    return { data, navigation, shops: catalog.visibleShops, items: catalog.listed };
+    return { data, navigation, shops: catalog.visibleShops };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
@@ -52,14 +52,13 @@ function ShopsLink(props: Omit<ComponentProps<"a">, "href">) {
 }
 
 function ShopRoute() {
-  const { data, shops, items } = Route.useLoaderData();
+  const { data, shops } = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   return (
     <ShopPage
       data={data}
       shops={shops}
-      itemName={search.item === undefined ? undefined : items.get(search.item)?.name}
       search={search}
       onChange={(next, replace) => void navigate({ search: next, replace, resetScroll: false })}
       onShopChange={(id) => void navigate(shopLocation(id))}

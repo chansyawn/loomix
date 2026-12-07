@@ -1,8 +1,7 @@
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import type { ShopId } from "@loomix/schema/catalog";
+import type { Shop, ShopId } from "@loomix/schema/catalog";
 import { categoryNames } from "@/features/omnidex/category";
-import { formatPurchasePrice, purchasePriceTiers } from "@/features/omnidex/data/purchase-quotes";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { InspoCardFace } from "@/features/omnidex/inspo-card-face";
 import { CatalogNameCell } from "@/features/omnidex/table-columns";
@@ -21,9 +20,9 @@ import {
 } from "@/ui/components/table";
 import { cn } from "@/ui/lib/utils";
 import type { ShopPrices, ShopRow } from "./data";
-import { CurrencyIcon, MissingPrice, Money, RecycleValue } from "./price-values";
+import { MissingPrice, RecycleValue } from "./price-values";
+import { PurchaseQuotes } from "./purchase-quotes";
 import type { ShopSearch, shopSortOptions } from "./query";
-import { QuoteTooltip } from "./quote-tooltip";
 import { PriceSortHeader, ToggleSortHeader, type SortChange } from "./sort-header";
 
 type CategoryColumn = "catalog" | "wardrobe";
@@ -125,7 +124,7 @@ export function ShopPriceTable({
           columnCount={columns.length}
           hasPurchase={hasPurchase}
           hasRecycle={hasRecycle}
-          glenns={glenns}
+          shop={data.shop}
         />
       </Table>
     </div>
@@ -138,14 +137,14 @@ function ShopPriceRows({
   columnCount,
   hasPurchase,
   hasRecycle,
-  glenns,
+  shop,
 }: {
   rows: ShopRow[];
   categoryColumn: CategoryColumn | undefined;
   columnCount: number;
   hasPurchase: boolean;
   hasRecycle: boolean;
-  glenns: boolean;
+  shop: Shop;
 }) {
   "use no memo";
   const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
@@ -213,7 +212,7 @@ function ShopPriceRows({
           {hasPurchase && (
             <TableCell className="wrap-anywhere whitespace-normal">
               {row.purchase.length ? (
-                <PurchaseQuotes quotes={row.purchase} glenns={glenns} />
+                <PurchaseQuotes quotes={row.purchase} shop={shop} />
               ) : (
                 <MissingPrice />
               )}
@@ -258,50 +257,5 @@ function PriceSpacer({ height, columns }: { height: number; columns: number }) {
     <tr aria-hidden="true">
       <td colSpan={columns} style={{ height }} className="p-0" />
     </tr>
-  );
-}
-
-function PurchaseQuotes({ quotes, glenns }: { quotes: ShopRow["purchase"]; glenns: boolean }) {
-  const singleLine = glenns && quotes.every(({ price }) => price.kind === "fixed");
-  return (
-    <ul
-      className={
-        singleLine ? "flex flex-nowrap items-center gap-x-3 whitespace-nowrap" : "grid gap-1"
-      }
-    >
-      {quotes.map(({ id, price, note, currency, sourceLabels }) => {
-        const lines = note ? [...sourceLabels, note] : sourceLabels;
-        const tooltip =
-          glenns && lines.length > 0
-            ? { label: formatPurchasePrice(price, currency.name), lines }
-            : undefined;
-        const tiers =
-          price.kind === "dailyPurchaseCount" ? (
-            <span className="inline-flex flex-wrap items-center gap-x-1.5 tabular-nums">
-              <span className="text-xs text-muted-foreground">当日</span>
-              {purchasePriceTiers(price).map(({ label, amount }) => (
-                <span key={label} className="whitespace-nowrap">
-                  {label} <strong>{amount === 0 ? "免费" : amount}</strong>
-                </span>
-              ))}
-            </span>
-          ) : null;
-        return (
-          <li key={id} className={singleLine ? "shrink-0" : undefined}>
-            {price.kind === "fixed" ? (
-              <Money amount={price.amount} currency={currency} tooltip={tooltip} />
-            ) : (
-              <span className="inline-flex flex-wrap items-center gap-x-1.5">
-                <CurrencyIcon currency={currency} />
-                {tooltip ? <QuoteTooltip {...tooltip}>{tiers}</QuoteTooltip> : tiers}
-              </span>
-            )}
-            {!glenns && note && (
-              <span className="ml-1 text-xs text-muted-foreground">（{note}）</span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
   );
 }

@@ -4,7 +4,6 @@ import {
   parseCatalog,
   type Catalog,
   type ListedItem,
-  type PurchaseOffer,
   type RecyclePriceValue,
   type Shop,
   type ShopId,
@@ -25,13 +24,9 @@ import {
   purchasePriceKey,
   purchaseSourceLabels,
   type PriceCurrency,
+  type PurchaseQuote,
   type ResolveImage,
 } from "./quotes";
-
-type PurchaseQuote = Pick<PurchaseOffer, "id" | "price" | "note"> & {
-  currency: PriceCurrency;
-  sourceLabels: string[];
-};
 
 type ShopCardFace =
   | { kind: "inspoCard"; face: InspoCardFaceData; productName: string }
@@ -149,7 +144,7 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
     const data = shops.get(id);
     return data && (data.rows.size > 0 || id === defaultShopId) ? [data.shop] : [];
   });
-  return { shops, visibleShops, listed };
+  return { shops, visibleShops };
 }
 
 function shopCardFace(

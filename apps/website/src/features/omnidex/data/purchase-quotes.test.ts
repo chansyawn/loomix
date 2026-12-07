@@ -68,16 +68,16 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
       id: "glennsGoods",
       prices: [
         {
-          amountLabel: "290",
+          price: { kind: "fixed", amount: 290 },
           priceLabel: "290 碎钱",
-          currencyImage: "coin.webp",
+          currency: { image: "coin.webp" },
           note: null,
           sourceLabels: ["每日刷新", "固定货架 · 备忘所需、缤纷园艺", "种子货架 · 缤纷园艺"],
         },
-        { priceLabel: "290 碎钱", currencyImage: "other-coin.webp", note: null },
+        { priceLabel: "290 碎钱", currency: { image: "other-coin.webp" }, note: null },
         {
           priceLabel: "360 碎钱",
-          currencyImage: "coin.webp",
+          currency: { image: "coin.webp" },
           note: "任务/限时货架",
           sourceLabels: ["种子货架 · 缤纷园艺"],
         },
@@ -86,7 +86,7 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
     {
       id: "neighborWardrobe",
       paymentNote: "使用友邻服饰币时，余额不足可用等额碎钱补足。",
-      prices: [{ priceLabel: "290 碎钱", currencyImage: "coin.webp", note: null }],
+      prices: [{ priceLabel: "290 碎钱", currency: { image: "coin.webp" }, note: null }],
     },
   ]);
   expect(purchasePriceSummary(quotes)).toBe(
@@ -133,7 +133,7 @@ test.each([false, true])("同价只显示一次短注，有未注来源时省略
   if (reverse) catalog.purchaseOffers.reverse();
   const quotes = indexPurchaseQuotes(catalog, createImageResolver(imageIndexFixture(catalog)));
   expect(quotes.get(1)).toMatchObject([
-    { prices: [{ priceLabel: "150 碎钱", note: "任务/限时货架", currencyImage: null }] },
+    { prices: [{ priceLabel: "150 碎钱", note: "任务/限时货架", currency: { image: null } }] },
   ]);
   expect(quotes.get(2)).toMatchObject([{ prices: [{ priceLabel: "460 碎钱", note: null }] }]);
   expect(purchasePriceSummary(quotes.get(1))).toBe("150 碎钱");
@@ -192,10 +192,6 @@ test("次数价仅合并连续的同价次数，保留零价和档位缺口", ()
     { ...ticket, id: "galacticBazaar:3", price: { kind: "fixed", amount: 0 } },
   );
   const quotes = indexPurchaseQuotes(catalog, createImageResolver(imageIndexFixture(catalog)));
-  expect(quotes.get(1)?.[0].prices.map((quote) => quote.amountLabel)).toEqual([
-    "当日第 1 次 100，第 2–3 次 200",
-    "当日第 1 次 100，第 3 次 100",
-  ]);
   expect(quotes.get(1)?.[0].prices.map((quote) => quote.priceLabel)).toEqual([
     "当日第 1 次 100 足迹，第 2–3 次 200 足迹",
     "当日第 1 次 100 足迹，第 3 次 100 足迹",

@@ -1,4 +1,3 @@
-import { XIcon } from "lucide-react";
 import type { Shop, ShopId } from "@loomix/schema/catalog";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import {
@@ -32,14 +31,12 @@ export function ShopPageLoading() {
 export function ShopPage({
   data,
   shops,
-  itemName,
   search,
   onChange,
   onShopChange,
 }: {
   data: ShopPrices;
   shops: readonly Shop[];
-  itemName?: string;
   search: ShopSearch;
   onChange: (search: ShopSearch, replace?: boolean) => void;
   onShopChange: (shopId: ShopId) => void;
@@ -48,7 +45,6 @@ export function ShopPage({
   const filters = shopFilterOptions(data);
   const selection = resolveShopSearch(search, options, filters);
   const rows = queryShopPrices(data, selection);
-  const located = selection.item === undefined ? undefined : (itemName ?? `物品 ${selection.item}`);
   const change = (patch: Partial<ShopSearch>, replace?: boolean) =>
     onChange({ ...selection, ...patch }, replace);
   const clearFilters = () => change({ q: "", category: "", quote: "", wearer: "" });
@@ -56,20 +52,17 @@ export function ShopPage({
   const quote = filters.quotes.find(({ value }) => value === selection.quote);
   const wearer = filters.wearers.find(({ value }) => value === selection.wearer);
   const chips: FilterChip[] = [];
-  if (!located) {
-    if (selection.q.trim())
-      chips.push({ key: "q", label: `搜索：${selection.q}`, remove: () => change({ q: "" }) });
-    if (category)
-      chips.push({
-        key: "category",
-        label: `类别：${category.label}`,
-        remove: () => change({ category: "" }),
-      });
-    if (quote)
-      chips.push({ key: "quote", label: quote.label, remove: () => change({ quote: "" }) });
-    if (wearer)
-      chips.push({ key: "wearer", label: wearer.label, remove: () => change({ wearer: "" }) });
-  }
+  if (selection.q.trim())
+    chips.push({ key: "q", label: `搜索：${selection.q}`, remove: () => change({ q: "" }) });
+  if (category)
+    chips.push({
+      key: "category",
+      label: `类别：${category.label}`,
+      remove: () => change({ category: "" }),
+    });
+  if (quote) chips.push({ key: "quote", label: quote.label, remove: () => change({ quote: "" }) });
+  if (wearer)
+    chips.push({ key: "wearer", label: wearer.label, remove: () => change({ wearer: "" }) });
 
   return (
     <ListPage title={data.shop.name}>
@@ -97,23 +90,10 @@ export function ShopPage({
                 className="min-w-48 flex-1 sm:max-w-sm"
                 ariaLabel="搜索物品名称"
                 placeholder="搜索物品名称或拼音…"
-                value={located ? "" : selection.q}
-                onValueChange={(q, replace) => change({ q, item: undefined }, replace)}
+                value={selection.q}
+                onValueChange={(q, replace) => change({ q }, replace)}
               />
-              {located && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  aria-label={`清除定位 ${located}`}
-                  onClick={() => change({ item: undefined })}
-                >
-                  {located}
-                  <XIcon aria-hidden="true" data-icon="inline-end" />
-                </Button>
-              )}
-              {!located && (
-                <ShopFilters options={filters} selection={selection} onChange={change} />
-              )}
+              <ShopFilters options={filters} selection={selection} onChange={change} />
             </div>
             {data.hasPurchase && data.shop.paymentNote && (
               <p className="text-xs text-muted-foreground">{data.shop.paymentNote}</p>
@@ -139,11 +119,7 @@ export function ShopPage({
           ) : (
             <div className="flex flex-col items-center gap-2 py-10 text-sm text-muted-foreground">
               <p role="status">
-                {located
-                  ? `「${located}」在这家商店暂无报价。`
-                  : data.rows.size > 0
-                    ? "没有找到匹配的物品。"
-                    : "这家商店暂无价格资料。"}
+                {data.rows.size > 0 ? "没有找到匹配的物品。" : "这家商店暂无价格资料。"}
               </p>
               {chips.length > 0 && (
                 <Button variant="outline" size="sm" onClick={clearFilters}>

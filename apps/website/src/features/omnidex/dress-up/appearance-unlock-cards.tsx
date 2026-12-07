@@ -1,8 +1,16 @@
 import type { DressUpAppearance } from "./model";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { CardAcquisitionHints } from "../card-acquisition-hints";
+import { CardPrices } from "../entry-detail/card-prices";
+import type { CardPriceIndex } from "../entry-detail/card-price-data";
 
-export function AppearanceUnlockCards({ appearance }: { appearance: DressUpAppearance }) {
+export function AppearanceUnlockCards({
+  appearance,
+  prices,
+}: {
+  appearance: DressUpAppearance;
+  prices?: CardPriceIndex;
+}) {
   return (
     <ul className="grid gap-4">
       {appearance.unlockCards.map((card) => (
@@ -17,18 +25,7 @@ export function AppearanceUnlockCards({ appearance }: { appearance: DressUpAppea
           <div className="grid min-w-0 gap-1">
             <span className="font-medium">{card.name}</span>
             <CardAcquisitionHints hints={card.acquisitionHints} />
-            {card.shops.map((shop) => (
-              <div key={shop.id} className="text-sm">
-                <span>{shop.name}</span>
-                {shop.prices.map((price) => (
-                  <p key={price.key} className="tabular-nums">
-                    {price.priceLabel}
-                    {price.note && `（${price.note}）`}
-                  </p>
-                ))}
-                {shop.paymentNote && <p className="text-muted-foreground">{shop.paymentNote}</p>}
-              </div>
-            ))}
+            <CardPrices id={card.id} name={card.name} prices={prices} />
           </div>
         </li>
       ))}

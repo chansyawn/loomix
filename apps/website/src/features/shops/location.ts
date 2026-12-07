@@ -23,11 +23,11 @@ export function shopIdFromPath(pathname: string) {
   return match ? shopIdFromSlug(match[1]!) : undefined;
 }
 
-export function shopLocation(id: ShopId, item?: number) {
+export function shopLocation(id: ShopId, query?: string) {
   return {
     to: shopDetailPath,
     params: { shopSlug: shopSlugs[id] },
-    search: item === undefined ? {} : { item },
+    search: query === undefined ? {} : { q: query },
   };
 }
 

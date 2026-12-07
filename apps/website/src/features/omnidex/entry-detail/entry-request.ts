@@ -15,6 +15,7 @@ import { itemRelationReaders } from "@/features/omnidex/entry-detail/item-relati
 import { hairstylePalette, readHairDyeingData } from "@/features/omnidex/dress-up/hair-dyeing";
 import { isToolSkin } from "@/features/omnidex/dress-up/tool-skin";
 import { itemRecycleQuotes } from "@/features/shops/quotes";
+import { catalogCardPrices } from "./card-price-data";
 
 function catalogEntryRequest(entryId: string) {
   const id = parseCatalogEntryId(entryId);
@@ -66,6 +67,7 @@ export async function loadCatalogEntry({
         : () => readOutfitNeighbor(load, neighborId, data.index.image),
     quotes: data.view.purchaseQuotes.get(id),
     recycle: itemRecycleQuotes(recyclePrices, id, shops, items, data.index.image),
+    cardPrices: catalogCardPrices(data, model),
     uses: catalogGameplayUses(data, id),
     relations: itemRelationReaders(load, data, record),
     readHairDyeing:

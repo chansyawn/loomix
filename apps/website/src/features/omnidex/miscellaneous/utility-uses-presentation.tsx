@@ -1,16 +1,11 @@
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import type { ResourceState } from "@/features/resources/use-resource";
 import { RelationLoadError } from "../entry-detail/item-relation-presentation";
-import { UtilityPaymentTable } from "./utility-payment-table";
-import type { utilityDyeingUses, utilityPaymentUses } from "./utility-uses";
+import type { utilityDyeingUses } from "./utility-uses";
 
-type PaymentUses = ReturnType<typeof utilityPaymentUses>;
 type DyeingUses = ResourceState<ReturnType<typeof utilityDyeingUses>>;
 
-export function utilityUseSections(
-  payments: PaymentUses,
-  dyeing: DyeingUses | undefined,
-): DetailSection[] {
+export function utilityUseSections(dyeing: DyeingUses | undefined): DetailSection[] {
   const sections: DetailSection[] = [];
   if (dyeing?.status === "error" || (dyeing?.status === "ready" && dyeing.value.length)) {
     sections.push({
@@ -34,13 +29,6 @@ export function utilityUseSections(
             ))}
           </ul>
         ),
-    });
-  }
-  if (payments) {
-    sections.push({
-      id: "payment-uses",
-      title: "商店支付",
-      content: <UtilityPaymentTable uses={payments} />,
     });
   }
   return sections;

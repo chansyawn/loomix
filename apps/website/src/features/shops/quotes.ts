@@ -1,8 +1,20 @@
 import type { createImageResolver } from "@loomix/schema/assets";
-import type { Item, ListedItem, PurchaseOffer, RecyclePrice, Shop } from "@loomix/schema/catalog";
+import type {
+  Item,
+  ListedItem,
+  PurchaseOffer,
+  PurchasePrice,
+  RecyclePrice,
+  Shop,
+} from "@loomix/schema/catalog";
 
 export type ResolveImage = ReturnType<typeof createImageResolver>;
 export type PriceCurrency = { name: string; image: string | null };
+export type PurchaseQuote = Pick<PurchaseOffer, "id" | "price"> & {
+  note?: string | null;
+  currency: PriceCurrency;
+  sourceLabels: string[];
+};
 
 export function priceCurrency(item: Item, image: ResolveImage): PriceCurrency {
   return { name: item.name, image: image(item.image) };
@@ -69,6 +81,30 @@ export function purchaseSourceLabels(shop: Shop, offers: readonly PurchaseOffer[
     const tabs = shop.tabs?.filter(({ id }) => ids.has(id)).map((tab) => tab.name) ?? [];
     return [tabs.length ? `${name} · ${tabs.join("、")}` : name];
   });
+}
+
+export function purchasePriceTiers(price: Extract<PurchasePrice, { kind: "dailyPurchaseCount" }>) {
+  const ranges: { first: number; last: number; amount: number }[] = [];
+  for (const { purchasedToday, amount } of price.entries) {
+    const count = purchasedToday + 1;
+    const previous = ranges.at(-1);
+    if (previous && previous.last + 1 === count && previous.amount === amount) {
+      previous.last = count;
+    } else {
+      ranges.push({ first: count, last: count, amount });
+    }
+  }
+  return ranges.map(({ first, last, amount }) => {
+    const count = first === last ? first : `${first}–${last}`;
+    return { label: `第 ${count} 次`, amount };
+  });
+}
+
+export function formatPurchasePrice(price: PurchasePrice, currency?: string): string {
+  const unit = currency ? ` ${currency}` : "";
+  if (price.kind === "fixed") return `${price.amount}${unit}`;
+  const labels = purchasePriceTiers(price).map(({ label, amount }) => `${label} ${amount}${unit}`);
+  return `当日${labels.join("，")}`;
 }
 
 export type ShopRecycleQuote = {

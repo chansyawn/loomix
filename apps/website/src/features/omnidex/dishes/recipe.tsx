@@ -18,6 +18,8 @@ import { Badge } from "@/ui/components/badge";
 import { Card, CardContent } from "@/ui/components/card";
 import { cn } from "@/ui/lib/utils";
 import type { DishesDetail } from "./detail";
+import { CardPrices } from "../entry-detail/card-prices";
+import type { CardPriceIndex } from "../entry-detail/card-price-data";
 import {
   buildDishRecipeSlots,
   type DishRecipeSlotView,
@@ -139,7 +141,13 @@ function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
   );
 }
 
-export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "item" }> }) {
+export function DishRecipe({
+  detail,
+  prices,
+}: {
+  detail: Extract<DishesDetail, { kind: "item" }>;
+  prices?: CardPriceIndex;
+}) {
   const { record, ingredientTagSource, ingredientItemsById } = detail;
   const origin = useOmnidexOrigin();
   const slots = buildDishRecipeSlots(record.slots, ingredientTagSource.byId, ingredientItemsById);
@@ -210,6 +218,7 @@ export function DishRecipe({ detail }: { detail: Extract<DishesDetail, { kind: "
               <div className="col-start-2 grid min-w-0 gap-1 text-sm wrap-anywhere @md/recipes:col-start-1 @md/recipes:text-center">
                 <span className="font-medium">{item.name}</span>
                 <CardAcquisitionHints hints={item.acquisitionHints} showTitle={false} />
+                <CardPrices id={item.id} name={item.name} prices={prices} />
               </div>
             </li>
           ))}

@@ -11,7 +11,7 @@ import { dishesDetail } from "../dishes/detail";
 import { buildMiscellaneousDetail } from "../miscellaneous/detail";
 import { ingredientUsage } from "../ingredients/model";
 import { neighborOutfitDetail } from "../neighbor-outfit/detail";
-import { utilityPaymentUses } from "../miscellaneous/utility-uses";
+import { utilityPaymentShops } from "../miscellaneous/utility-uses";
 
 export function parseCatalogEntryId(value: string) {
   const id = Number(value);
@@ -119,10 +119,7 @@ function categoryDetail(data: CatalogDetailData, row: CatalogEntryRow) {
       return {
         category: "miscellaneous" as const,
         detail: buildMiscellaneousDetail(view, id, data.ingredients),
-        payments:
-          kind === "utilityItem"
-            ? utilityPaymentUses(data.index.catalog, id, data.index.image)
-            : null,
+        paymentShops: kind === "utilityItem" ? utilityPaymentShops(data.index.catalog, id) : [],
       };
   }
 }

@@ -80,12 +80,59 @@ function setup(
     },
     { kind: "flowerPlant", id: 56000, name: "百合株", harvestItemId: 2 },
     { kind: "neighborOutfit", id: 51, name: "眠月睡袍", playerItemId: 50, neighborId: 1 },
+    {
+      kind: "furniture",
+      id: 60,
+      name: "庭院木桥",
+      image: { assetId: `assets/${"b".repeat(64)}.webp`, variant: "icon" },
+    },
+    {
+      kind: "inspoCard",
+      id: 61,
+      name: "创想卡：庭院木桥",
+      inspoBoxId: null,
+      front: { background: null },
+      recipe: { productId: 60, materials: null },
+    },
+    {
+      kind: "appearanceUnlockCard",
+      id: 62,
+      name: "发型解锁卡",
+      unlocksAppearanceId: 40,
+      front: null,
+    },
+    {
+      kind: "dish",
+      id: 63,
+      name: "花果茶",
+      image: { assetId: `assets/${"c".repeat(64)}.webp`, variant: "icon" },
+      cooking: {
+        difficultyId: null,
+        cookwareId: null,
+        difficulty: null,
+        unlockCondition: null,
+        cookware: null,
+        tastes: null,
+        slots: [],
+        chanceSource: null,
+      },
+    },
+    {
+      kind: "cookingRecipeItem",
+      id: 64,
+      name: "菜谱：花果茶",
+      productId: 63,
+      front: {
+        background: { assetId: `assets/${"d".repeat(64)}.webp`, variant: "card-background" },
+      },
+    },
     { kind: "reference", id: 99, name: "发型" },
     { kind: "material", id: 200002, name: "碎钱" },
     { kind: "material", id: 200003, name: "足迹" },
     { kind: "material", id: 200014, name: "友邻服饰币" },
   );
   catalog.shops.push(
+    { id: "glennsGoods", name: "格连商店" },
     { id: "loomixMart", name: "络米电视购" },
     {
       id: "neighborWardrobe",
@@ -94,6 +141,13 @@ function setup(
     },
   );
   catalog.purchaseOffers.push(
+    ...[61, 62].map((id) => ({
+      id: `loomixMart:${id}`,
+      shopId: "loomixMart" as const,
+      deliveredItemId: id,
+      currencyItemId: 200003,
+      price: { kind: "fixed" as const, amount: 500 },
+    })),
     {
       id: "loomixMart:1",
       shopId: "loomixMart",
@@ -122,6 +176,22 @@ function setup(
       deliveredItemId: 99,
       currencyItemId: 200003,
       price: { kind: "fixed", amount: 100 },
+    },
+  );
+  catalog.recyclePrices.push(
+    ...[61, 64].map((itemId) => ({
+      id: `glennsGoods:${itemId}`,
+      shopId: "glennsGoods" as const,
+      itemId,
+      currencyItemId: 200002,
+      price: { kind: "base" as const, amount: 10 },
+    })),
+    {
+      id: "glennsGoods:63",
+      shopId: "glennsGoods",
+      itemId: 63,
+      currencyItemId: 200002,
+      price: { kind: "ingredients" },
     },
   );
   const request = vi.fn(
@@ -178,7 +248,9 @@ afterEach(() => vi.unstubAllGlobals());
 
 function detailLoaderData(router: ReturnType<typeof setup>) {
   type LoaderData = typeof CatalogEntryRoute.types.loaderData;
-  return (router.state.matches.at(-1)?.loaderData as LoaderData | undefined)?.entry;
+  const match = router.state.matches.at(-1);
+  if (match?.status === "error") throw match.error;
+  return (match?.loaderData as LoaderData | undefined)?.entry;
 }
 
 test("工具皮肤沿用图鉴详情地址，并提供专属默认返回目标", async () => {
@@ -238,6 +310,29 @@ test.each([40, 100])("外观和集合 %i 的详情不继承其他物品的报价
   await router.load();
   expect(router.state.matches.at(-1)?.status).toBe("success");
   expect(detailLoaderData(router)?.quotes).toBeUndefined();
+});
+
+test.each([
+  [60, 61, true, true],
+  [40, 62, true, false],
+  [63, 64, false, true],
+] as const)("图鉴详情 %i 按卡片 %i 的身份读取下方报价", async (id, cardId, purchase, recycle) => {
+  const router = setup(`/catalog/${id}`);
+  await router.load();
+  const entry = detailLoaderData(router);
+  expect(router.state.matches.at(-1)?.status).toBe("success");
+  const card = entry?.cardPrices?.[cardId];
+  expect(card).toBeDefined();
+  expect(card?.purchase?.[0]?.prices[0]?.price).toEqual(
+    purchase ? { kind: "fixed", amount: 500 } : undefined,
+  );
+  expect(card?.recycle.map(({ price }) => price)).toEqual(
+    recycle ? [{ kind: "base", amount: 10 }] : [],
+  );
+  expect(entry?.quotes).toBeUndefined();
+  expect(entry?.recycle?.map(({ price }) => price)).toEqual(
+    id === 63 ? [{ kind: "ingredients" }] : [],
+  );
 });
 
 test.each([

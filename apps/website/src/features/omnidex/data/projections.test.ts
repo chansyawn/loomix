@@ -71,26 +71,27 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
     imageIndexFixture(catalog),
     createGameplayTagIndex(gameplayTags.tags),
   );
-  const shops = [
-    {
-      name: "络米电视购",
-      paymentNote: "支付说明",
-      prices: [{ priceLabel: "2500 足迹", note: "购买说明" }],
-    },
-  ];
   expect(view.dressUp.appearances).toMatchObject([
     {
       id: 20,
       image: "发型图标",
       unlockCards: [
-        { id: 1, background: "底纹", shops, acquisitionHints: ["络米电视购"] },
-        { id: 2, background: null, shops: [] },
-        { id: 3, background: "底纹", shops },
+        { id: 1, background: "底纹", acquisitionHints: ["络米电视购"] },
+        { id: 2, background: null },
+        { id: 3, background: "底纹" },
       ],
     },
     { id: 21, unlockCards: [] },
   ]);
   expect(view.purchaseQuotes.get(20)?.[0]?.prices[0]?.priceLabel).toBe("1 足迹");
+  expect(view.purchaseQuotes.get(1)).toMatchObject([
+    {
+      name: "络米电视购",
+      paymentNote: "支付说明",
+      prices: [{ priceLabel: "2500 足迹", note: "购买说明" }],
+    },
+  ]);
+  expect(view.purchaseQuotes.get(2)).toBeUndefined();
 });
 
 test("仅供引用物品保留在目录中，关联视图索引只包含正式物品", () => {

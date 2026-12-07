@@ -1,13 +1,23 @@
 import { Astroid, CoinsIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import type { RecyclePriceValue } from "@loomix/schema/catalog";
 import { ResourceImage } from "@/features/resources/resource-image";
+import type { shopLocation } from "./location";
 import { QuoteTooltip, type QuoteTooltipDetails } from "./quote-tooltip";
 import type { PriceCurrency } from "./quotes";
 
 const numbers = new Intl.NumberFormat("zh-CN");
 
-export function CurrencyIcon({ currency }: { currency: PriceCurrency }) {
-  return (
+export type PriceShopLink = ReturnType<typeof shopLocation> & { label: string };
+
+export function CurrencyIcon({
+  currency,
+  shopLink,
+}: {
+  currency: PriceCurrency;
+  shopLink?: PriceShopLink;
+}) {
+  const icon = (
     <span
       role="img"
       aria-label={currency.name}
@@ -20,21 +30,35 @@ export function CurrencyIcon({ currency }: { currency: PriceCurrency }) {
       )}
     </span>
   );
+  if (!shopLink) return icon;
+  const { label, ...location } = shopLink;
+  return (
+    <Link
+      {...location}
+      aria-label={label}
+      title={label}
+      className="inline-flex shrink-0 rounded-sm hover:opacity-75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      {icon}
+    </Link>
+  );
 }
 
 export function Money({
   amount,
   currency,
   tooltip,
+  shopLink,
 }: {
   amount: number;
   currency: PriceCurrency;
   tooltip?: QuoteTooltipDetails;
+  shopLink?: PriceShopLink;
 }) {
   const text = numbers.format(amount);
   return (
-    <span className="inline-flex items-center gap-1 font-semibold tabular-nums">
-      <CurrencyIcon currency={currency} />
+    <span className="inline-flex items-center gap-1 tabular-nums">
+      <CurrencyIcon currency={currency} shopLink={shopLink} />
       {tooltip ? (
         <QuoteTooltip {...tooltip}>
           <span className="underline decoration-dotted underline-offset-4">{text}</span>
@@ -49,22 +73,32 @@ export function Money({
 export function RecycleValue({
   price,
   currency,
+  shopLink,
 }: {
   price: RecyclePriceValue;
   currency: PriceCurrency;
+  shopLink?: PriceShopLink;
 }) {
-  if (price.kind === "ingredients") return <span>随用料变化</span>;
-  if (price.kind === "base") return <Money amount={price.amount} currency={currency} />;
+  if (price.kind === "ingredients")
+    return (
+      <span className="inline-flex items-center gap-1">
+        {shopLink && <CurrencyIcon currency={currency} shopLink={shopLink} />}
+        随用料变化
+      </span>
+    );
+  if (price.kind === "base")
+    return <Money amount={price.amount} currency={currency} shopLink={shopLink} />;
 
   return (
     <ul aria-label="各星级回收价" className="inline-flex items-center gap-1.5 whitespace-nowrap">
       {price.amounts.map((amount, index) => {
         const stars = index + 1;
         return (
-          <li key={stars}>
+          <li key={stars} className="flex">
             <Money
               amount={amount}
               currency={currency}
+              shopLink={shopLink}
               tooltip={{
                 label: `${stars} 星，${numbers.format(amount)} ${currency.name}`,
                 lines: [
