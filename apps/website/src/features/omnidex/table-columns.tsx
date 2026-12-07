@@ -18,12 +18,10 @@ type CatalogNameLocation = ReturnType<typeof catalogEntryLocation> & { hash?: st
 export function CatalogNameCell({
   record,
   location = catalogEntryLocation(record),
-  nameClassName,
   thumbnail,
 }: {
   record: CatalogNameRecord;
   location?: CatalogNameLocation | null;
-  nameClassName?: string;
   thumbnail?: ReactElement;
 }) {
   const origin = useOmnidexOrigin();
@@ -42,7 +40,7 @@ export function CatalogNameCell({
     return (
       <Link {...link} className={cn(tableLinkClassName, layoutClassName, "group")}>
         {media}
-        <span className={cn("truncate group-hover:underline", nameClassName)}>{record.name}</span>
+        <span className="truncate group-hover:underline">{record.name}</span>
       </Link>
     );
   }
@@ -50,11 +48,11 @@ export function CatalogNameCell({
     <div className={layoutClassName}>
       {media}
       {link ? (
-        <Link {...link} className={cn(tableLinkClassName, nameClassName)}>
+        <Link {...link} className={tableLinkClassName}>
           {record.name}
         </Link>
       ) : (
-        <span className={cn("truncate font-medium", nameClassName)} title={record.name}>
+        <span className="truncate font-medium" title={record.name}>
           {record.name}
         </span>
       )}

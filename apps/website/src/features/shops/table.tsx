@@ -1,5 +1,6 @@
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import type { ShopId } from "@loomix/schema/catalog";
 import { categoryNames } from "@/features/omnidex/category";
 import { purchasePriceTiers } from "@/features/omnidex/data/purchase-quotes";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
@@ -26,6 +27,13 @@ import { PriceSortHeader, ToggleSortHeader, type SortChange } from "./sort-heade
 
 type CategoryColumn = "catalog" | "wardrobe";
 const wearerNames = { player: "玩家服饰", neighbor: "友邻服饰" } as const;
+const nameWidths = {
+  glennsGoods: 240,
+  loomixMart: 216,
+  neighborWardrobe: 184,
+  galacticBazaar: 224,
+  giftarium: 160,
+} satisfies Record<ShopId, number>;
 
 export function ShopPriceTable({
   data,
@@ -41,51 +49,50 @@ export function ShopPriceTable({
   onSort: SortChange;
 }) {
   const { hasPurchase, hasRecycle } = data;
-  const both = hasPurchase && hasRecycle;
   const shopId = data.shop.id;
   const wardrobe = shopId === "neighborWardrobe";
   const categoryColumn = shopId === "glennsGoods" ? "catalog" : wardrobe ? "wardrobe" : undefined;
+  const hasDetailedPurchase =
+    hasPurchase &&
+    Array.from(data.rows.values()).some(({ purchase }) =>
+      purchase.some(({ price, note }) => price.kind !== "fixed" || note !== undefined),
+    );
+  const columns = [
+    { id: "name", width: nameWidths[shopId] },
+    ...(categoryColumn ? [{ id: "category", width: wardrobe ? 80 : 72 }] : []),
+    ...(wardrobe ? [{ id: "wearer", width: 80 }] : []),
+    ...(hasPurchase ? [{ id: "purchase", width: hasDetailedPurchase ? 176 : 96 }] : []),
+    ...(hasRecycle
+      ? [{ id: "recycle", width: data.recycleKinds.has("creatureStars") ? 168 : 96 }]
+      : []),
+  ];
   return (
-    <div className="overflow-hidden rounded-xl border">
+    <div
+      role="region"
+      aria-label={`${data.shop.name}价格表`}
+      tabIndex={0}
+      className="w-fit max-w-full min-w-0 overflow-x-auto rounded-xl border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none *:data-[slot=table-container]:overflow-visible"
+    >
       <Table
         aria-label={`${data.shop.name}价格`}
         aria-rowcount={rows.length + 1}
-        className={cn(
-          "table-fixed",
-          both && categoryColumn && (wardrobe ? "min-w-108" : "min-w-88"),
-        )}
+        className="table-fixed"
+        style={{ width: columns.reduce((total, column) => total + column.width, 0) }}
       >
         <colgroup>
-          <col className={cn("sm:w-[34%]", wardrobe ? "w-[32%]" : both ? "w-[36%]" : "w-[40%]")} />
-          {categoryColumn === "catalog" && <col className="w-18 sm:w-24" />}
-          {wardrobe && (
-            <>
-              <col className="w-18 sm:w-28" />
-              <col className="w-18 sm:w-28" />
-            </>
-          )}
-          {hasPurchase && <col />}
-          {hasRecycle && (
-            <col
-              className={both && !wardrobe ? (categoryColumn ? "w-[28%]" : "w-[32%]") : undefined}
-            />
-          )}
+          {columns.map(({ id, width }) => (
+            <col key={id} style={{ width }} />
+          ))}
         </colgroup>
         <TableHeader>
           <TableRow aria-rowindex={1}>
             <ToggleSortHeader label="名称" sort="name" selection={search} onSort={onSort} />
             {categoryColumn && (
               <TableHead scope="col">
-                <span className="text-xs sm:text-sm">
-                  {categoryColumn === "catalog" ? "分类" : "服饰类别"}
-                </span>
+                {categoryColumn === "catalog" ? "分类" : "服饰类别"}
               </TableHead>
             )}
-            {wardrobe && (
-              <TableHead scope="col">
-                <span className="text-xs sm:text-sm">款式</span>
-              </TableHead>
-            )}
+            {wardrobe && <TableHead scope="col">款式</TableHead>}
             {hasPurchase && (
               <PriceSortHeader
                 label="购买报价"
@@ -108,6 +115,7 @@ export function ShopPriceTable({
         <ShopPriceRows
           rows={rows}
           categoryColumn={categoryColumn}
+          columnCount={columns.length}
           hasPurchase={hasPurchase}
           hasRecycle={hasRecycle}
         />
@@ -119,11 +127,13 @@ export function ShopPriceTable({
 function ShopPriceRows({
   rows,
   categoryColumn,
+  columnCount,
   hasPurchase,
   hasRecycle,
 }: {
   rows: ShopRow[];
   categoryColumn: CategoryColumn | undefined;
+  columnCount: number;
   hasPurchase: boolean;
   hasRecycle: boolean;
 }) {
@@ -131,9 +141,6 @@ function ShopPriceRows({
   const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
   const restore = useElementScrollRestoration({ id: wikiScrollId });
   const estimate = hasPurchase ? 72 : 52;
-  const wardrobe = categoryColumn === "wardrobe";
-  const itemColumns = wardrobe ? 3 : categoryColumn ? 2 : 1;
-  const columns = itemColumns + Number(hasPurchase) + Number(hasRecycle);
   const virtual = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
     count: rows.length,
     getScrollElement: () => geometry?.scrollElement ?? null,
@@ -158,7 +165,7 @@ function ShopPriceRows({
 
   return (
     <TableBody ref={container}>
-      <PriceSpacer height={above} columns={columns} />
+      <PriceSpacer height={above} columns={columnCount} />
       {visible.map(({ row, index }) => (
         <TableRow
           key={row.id}
@@ -174,7 +181,6 @@ function ShopPriceRows({
                   ? priceEntryLocation(row.id, row.purchase.length > 0)
                   : (row.card?.location ?? null)
               }
-              nameClassName="max-sm:wrap-anywhere max-sm:whitespace-normal"
               thumbnail={row.card ? <ShopCardThumbnail card={row.card} /> : undefined}
             />
           </TableCell>
@@ -189,7 +195,7 @@ function ShopPriceRows({
               />
             </TableCell>
           )}
-          {wardrobe && (
+          {categoryColumn === "wardrobe" && (
             <TableCell>
               <TextCell value={row.clothing ? wearerNames[row.clothing.wearer] : null} />
             </TableCell>
@@ -206,7 +212,7 @@ function ShopPriceRows({
           )}
         </TableRow>
       ))}
-      <PriceSpacer height={below} columns={columns} />
+      <PriceSpacer height={below} columns={columnCount} />
     </TableBody>
   );
 }

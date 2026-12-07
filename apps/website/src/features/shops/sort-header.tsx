@@ -19,7 +19,7 @@ const directions = {
   desc: { label: "降序", icon: ArrowDownIcon },
 };
 
-const labelClass = "inline-flex items-center gap-0.5 text-left text-xs sm:gap-1 sm:text-sm";
+const labelClass = "inline-flex items-center gap-1 text-left";
 
 function ariaSort(direction: PriceDirection | undefined) {
   if (direction) return direction === "asc" ? "ascending" : "descending";
@@ -43,13 +43,13 @@ export function ToggleSortHeader({
 }) {
   if (!sort)
     return (
-      <TableHead scope="col" className="whitespace-normal">
+      <TableHead scope="col">
         <span className={labelClass}>{label}</span>
       </TableHead>
     );
   const direction = selection.sort === sort ? selection.direction : undefined;
   return (
-    <TableHead scope="col" aria-sort={ariaSort(direction)} className="whitespace-normal">
+    <TableHead scope="col" aria-sort={ariaSort(direction)}>
       <button
         type="button"
         className="min-h-8 max-w-full"
@@ -103,7 +103,7 @@ function PickSortHeader({ label, hint, options, selection, onSort }: PriceSortHe
   const active = options.find(({ sort }) => sort === selection.sort);
   const direction = active ? selection.direction : undefined;
   return (
-    <TableHead scope="col" aria-sort={ariaSort(direction)} className="whitespace-normal">
+    <TableHead scope="col" aria-sort={ariaSort(direction)}>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           ref={trigger}
