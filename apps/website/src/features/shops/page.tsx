@@ -121,43 +121,43 @@ export function ShopPage({
             {data.recycleKinds.has("ingredients") && (
               <p className="text-xs text-muted-foreground">{dishRecycleRule}</p>
             )}
-            <ListResultsSummary
-              total={rows.length}
-              unit="个物品"
-              chips={chips}
-              onClear={chips.length ? clearFilters : undefined}
-            />
-            {rows.length > 0 ? (
-              <ShopPriceTable
-                data={data}
-                rows={rows}
-                options={options}
-                search={selection}
-                onSort={change}
-              />
-            ) : (
-              <div className="flex flex-col items-center gap-2 py-10 text-sm text-muted-foreground">
-                <p role="status">
-                  {located
-                    ? `「${located}」在这家商店暂无报价。`
-                    : data.rows.size > 0
-                      ? "没有找到匹配的物品。"
-                      : "这家商店暂无价格资料。"}
-                </p>
-                {chips.length > 0 && (
-                  <Button variant="outline" size="sm" onClick={clearFilters}>
-                    清除条件
-                  </Button>
-                )}
-              </div>
-            )}
-            {(data.hasPurchase || data.hasRecycle) && (
-              <p className="text-xs text-muted-foreground">
-                {data.hasPurchase && "购买报价来自商品配置，实际供应以游戏为准。"}
-                {data.hasRecycle && "回收配置金额和星级估价仅供查询，可售资格以游戏为准。"}
-              </p>
-            )}
           </div>
+          <ListResultsSummary
+            total={rows.length}
+            unit="个物品"
+            chips={chips}
+            onClear={chips.length ? clearFilters : undefined}
+          />
+          {rows.length > 0 ? (
+            <ShopPriceTable
+              data={data}
+              rows={rows}
+              options={options}
+              search={selection}
+              onSort={change}
+            />
+          ) : (
+            <div className="flex flex-col items-center gap-2 py-10 text-sm text-muted-foreground">
+              <p role="status">
+                {located
+                  ? `「${located}」在这家商店暂无报价。`
+                  : data.rows.size > 0
+                    ? "没有找到匹配的物品。"
+                    : "这家商店暂无价格资料。"}
+              </p>
+              {chips.length > 0 && (
+                <Button variant="outline" size="sm" onClick={clearFilters}>
+                  清除条件
+                </Button>
+              )}
+            </div>
+          )}
+          {(data.hasPurchase || data.hasRecycle) && (
+            <p className="mt-2.5 text-xs text-muted-foreground">
+              {data.hasPurchase && "购买报价来自商品配置，实际供应以游戏为准。"}
+              {data.hasRecycle && "回收配置金额和星级估价仅供查询，可售资格以游戏为准。"}
+            </p>
+          )}
         </TabsContent>
       </Tabs>
     </ListPage>
