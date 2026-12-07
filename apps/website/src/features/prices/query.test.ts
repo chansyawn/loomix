@@ -24,9 +24,9 @@ function fixture() {
     { kind: "creature", id: 4, name: "金翅雀鲷" },
     { kind: "dish", id: 5, name: "蒸海鲜" },
     { kind: "dressUp", id: 6, name: "花焰团圆提灯" },
-    { kind: "reference", id: 7, name: "礼帽魔术券" },
+    { kind: "material", id: 7, name: "每日兑换券" },
     { kind: "material", id: 200002, name: "碎钱" },
-    { kind: "material", id: 200003, name: "足迹" },
+    { kind: "reference", id: 200003, name: "足迹" },
     { kind: "material", id: 200006, name: "街乐果冻" },
   ]);
   catalog.shops.push({ id: "gelian", name: "格连商店" }, { id: "starryMarket", name: "星空街市" });
@@ -37,7 +37,6 @@ function fixture() {
     { itemId: 4, gelian: { kind: "creatureStars", amounts: [15, 18, 22] } },
     { itemId: 5, gelian: { kind: "ingredients" } },
     { itemId: 6, neighborWardrobe: 205 },
-    { itemId: 7, gelian: { kind: "base", amount: 999 } },
   );
   const cup: PurchaseOffer = {
     id: "gelian:cup",
@@ -81,7 +80,7 @@ function fixture() {
   return buildPriceData(catalog, () => null);
 }
 
-test("购买报价按完整条款去重，保留跨币种报价及仅供引用物品", () => {
+test("购买报价按完整条款去重，付款货币从完整目录解析", () => {
   const data = fixture();
   const cup = data.purchase.get(1)!;
   expect(cup.shops[0]!.quotes.map(({ id }) => id)).toEqual([
@@ -91,7 +90,7 @@ test("购买报价按完整条款去重，保留跨币种报价及仅供引用�
     "gelian:footprints",
   ]);
   expect(cup.minimumByCurrency.get(200002)).toBe(60);
-  expect(data.purchase.get(7)).toMatchObject({ hasDetail: false });
+  expect(cup.shops[0]!.quotes[3]!.currency.name).toBe("足迹");
   expect(data.purchase.get(7)?.shops[0]?.quotes[0]?.price).toMatchObject({
     kind: "dailyPurchaseCount",
     entries: [
@@ -108,6 +107,65 @@ test("购买报价按完整条款去重，保留跨币种报价及仅供引用�
   expect(queryPrices(data, { ...search, direction: "desc" }).map(({ id }) => id)).toEqual([
     1, 2, 7,
   ]);
+});
+
+test("两张价格表收录有报价的正式物品，独立详情只决定是否链接", () => {
+  const { catalog } = catalogFixture({}, [
+    { kind: "reference", id: 1, name: "礼帽魔术券" },
+    {
+      kind: "inspoCard",
+      id: 2,
+      name: "创想卡：庭院柚木桥",
+      inspoBoxId: null,
+      recipe: { productId: 6, materials: null },
+      front: { background: null },
+    },
+    {
+      kind: "appearanceUnlockCard",
+      id: 3,
+      name: "发型：淑女双卷",
+      unlocksAppearanceId: 7,
+      front: null,
+    },
+    {
+      kind: "cookingRecipeItem",
+      id: 4,
+      name: "蒸海鲜菜谱",
+      productId: 8,
+      front: { background: { assetId: "recipe", variant: "card-background" } },
+    },
+    { kind: "material", id: 5, name: "未报价物品" },
+    { kind: "furniture", id: 6, name: "庭院柚木桥" },
+    { kind: "appearance", id: 7, name: "淑女双卷" },
+    { kind: "dish", id: 8, name: "蒸海鲜" },
+    { kind: "material", id: 200002, name: "碎钱" },
+    { kind: "material", id: 200006, name: "街乐果冻" },
+  ]);
+  catalog.shops.push({ id: "gelian", name: "格连商店" });
+  for (const id of [1, 2, 3, 4]) {
+    catalog.purchaseOffers.push({
+      id: `gelian:${id}`,
+      shopId: "gelian",
+      deliveredItemId: id,
+      currencyItemId: id === 1 ? 200006 : 200002,
+      price: { kind: "fixed", amount: 60 },
+    });
+  }
+  for (const itemId of [2, 3, 4]) {
+    catalog.recyclePrices.push({ itemId, gelian: { kind: "base", amount: 24 } });
+  }
+
+  const data = buildPriceData(catalog, () => null);
+  for (const rows of [data.purchase, data.recycle]) {
+    expect([...rows.values()].map(({ id, hasDetail }) => [id, hasDetail])).toEqual([
+      [2, false],
+      [3, false],
+      [4, false],
+    ]);
+  }
+  expect([...data.fixedCurrencies.keys()]).toEqual([200002]);
+  const oldLink = priceSearchSchema.parse({ view: "buy", item: 1 });
+  expect(resolvePriceSearch(data, oldLink).item).toBeUndefined();
 });
 
 test.each([

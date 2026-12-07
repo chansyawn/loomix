@@ -4,6 +4,7 @@ import {
   parseCatalog,
   type Catalog,
   type Item,
+  type ListedItem,
   type PurchaseOffer,
   type RecyclePrice,
   type Shop,
@@ -11,6 +12,7 @@ import {
 import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { createResourceReader } from "@/features/resources/reader";
 import { catalogCategory, categoryNames } from "@/features/omnidex/category";
+import { indexListedItems } from "@/features/omnidex/data/listed-items";
 
 type ResolveImage = ReturnType<typeof createImageResolver>;
 
@@ -20,7 +22,7 @@ type PriceItem = {
   id: number;
   name: string;
   image: string | null;
-  category: string | null;
+  category: string;
   hasDetail: boolean;
 };
 
@@ -52,26 +54,27 @@ export function recycleCurrencies(items: readonly Item[], image: ResolveImage) {
 }
 
 export function buildPriceData(catalog: Catalog, image: ResolveImage) {
-  const { items } = createCatalogIndex(catalog);
+  const { items: catalogItems } = createCatalogIndex(catalog);
+  const items = indexListedItems(catalog.items);
   const shops = new Map(catalog.shops.map((shop) => [shop.id, shop]));
   const fixedCurrencies = new Map<number, PriceCurrency>();
   const purchase = new Map<number, PurchaseRow & { minimumByCurrency: Map<number, number> }>();
   const recycle = new Map<number, RecycleRow>();
   const seen = new Set<string>();
 
-  function itemSummary(item: Item): PriceItem {
+  function itemSummary(item: ListedItem): PriceItem {
     return {
       id: item.id,
       name: item.name,
       image: image(item.image),
-      category: item.kind === "reference" ? null : categoryNames[catalogCategory(item)],
+      category: categoryNames[catalogCategory(item)],
       hasDetail: hasCatalogItemDetail(item),
     };
   }
 
   for (const price of catalog.recyclePrices) {
     const item = items.get(price.itemId);
-    if (item && hasCatalogItemDetail(item)) {
+    if (item) {
       recycle.set(item.id, { ...itemSummary(item), recycle: price });
     }
   }
@@ -79,7 +82,7 @@ export function buildPriceData(catalog: Catalog, image: ResolveImage) {
   for (const offer of catalog.purchaseOffers) {
     const item = items.get(offer.deliveredItemId);
     const shop = shops.get(offer.shopId);
-    const currencyItem = items.get(offer.currencyItemId);
+    const currencyItem = catalogItems.get(offer.currencyItemId);
     if (!item || !shop || !currencyItem) continue;
 
     const key = JSON.stringify([item.id, shop.id, currencyItem.id, offer.price, offer.note]);
