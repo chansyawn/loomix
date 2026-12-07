@@ -121,8 +121,6 @@ export function RecycleValue({
   );
 }
 
-export const dishRecycleRule = "按实际使用的食材、用量和食材星级计价，菜谱熟练度也会影响成菜报价。";
-
 export function MissingPrice() {
   return (
     <span aria-label="无报价" className="text-muted-foreground">

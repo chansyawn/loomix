@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { Shop } from "@loomix/schema/catalog";
 import type { ReactNode } from "react";
 import { shopLocation } from "@/features/shops/location";
-import { dishRecycleRule, RecycleValue } from "@/features/shops/price-values";
+import { RecycleValue } from "@/features/shops/price-values";
 import { PurchaseQuotes } from "@/features/shops/purchase-quotes";
 import type { ShopRecycleQuote } from "@/features/shops/quotes";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
@@ -66,20 +66,15 @@ export function ItemRecyclePrices({
   quotes: readonly ShopRecycleQuote[];
 }) {
   return (
-    <div className="grid min-w-0 gap-1.5">
-      <div className="-mx-1 flex max-w-full min-w-0 flex-nowrap items-center gap-3 overflow-x-auto p-1 whitespace-nowrap">
-        {quotes.map(({ shop, price, currency }) => (
-          <RecycleValue
-            key={shop.id}
-            price={price}
-            currency={currency}
-            shopLink={priceShopLink(shop, name)}
-          />
-        ))}
-      </div>
-      {quotes.some(({ price }) => price.kind === "ingredients") && (
-        <p className="text-xs text-muted-foreground">{dishRecycleRule}</p>
-      )}
+    <div className="-mx-1 flex max-w-full min-w-0 flex-nowrap items-center gap-3 overflow-x-auto p-1 whitespace-nowrap">
+      {quotes.map(({ shop, price, currency }) => (
+        <RecycleValue
+          key={shop.id}
+          price={price}
+          currency={currency}
+          shopLink={priceShopLink(shop, name)}
+        />
+      ))}
     </div>
   );
 }

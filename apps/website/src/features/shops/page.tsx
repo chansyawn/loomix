@@ -10,7 +10,6 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { type ShopPrices } from "./data";
 import { ShopFilters } from "./filters";
-import { dishRecycleRule } from "./price-values";
 import {
   queryShopPrices,
   resolveShopSearch,
@@ -95,12 +94,6 @@ export function ShopPage({
               />
               <ShopFilters options={filters} selection={selection} onChange={change} />
             </div>
-            {data.hasPurchase && data.shop.paymentNote && (
-              <p className="text-xs text-muted-foreground">{data.shop.paymentNote}</p>
-            )}
-            {data.recycleKinds.has("ingredients") && (
-              <p className="text-xs text-muted-foreground">{dishRecycleRule}</p>
-            )}
           </div>
           <ListResultsSummary
             total={rows.length}
@@ -127,12 +120,6 @@ export function ShopPage({
                 </Button>
               )}
             </div>
-          )}
-          {(data.hasPurchase || data.hasRecycle) && (
-            <p className="mt-2.5 text-xs text-muted-foreground">
-              {data.hasPurchase && "购买报价来自商品配置，实际供应以游戏为准。"}
-              {data.hasRecycle && "回收配置金额和星级估价仅供查询，可售资格以游戏为准。"}
-            </p>
           )}
         </TabsContent>
       </Tabs>

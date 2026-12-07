@@ -28,7 +28,6 @@ export function PurchaseQuotes({
       {quotes.map(({ id, price, note, currency, sourceLabels }) => {
         const lines = [...sourceLabels];
         if (glenns && note) lines.push(note);
-        if (shop.paymentNote) lines.push(shop.paymentNote);
         const tooltip =
           lines.length > 0
             ? { label: formatPurchasePrice(price, currency.name), lines }
