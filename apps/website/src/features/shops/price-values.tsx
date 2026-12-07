@@ -7,6 +7,10 @@ import type { PriceCurrency } from "./quotes";
 import { cookingMasteryMultipliers, type RecycleDisplayPrice } from "./recycle-price";
 
 const numbers = new Intl.NumberFormat("zh-CN");
+const creatureStarBasisPoints = [10_000, 11_000, 13_000] as const;
+const creatureStarMultiplierLabels = creatureStarBasisPoints.map((basisPoints) =>
+  (basisPoints / 10_000).toFixed(2),
+);
 const masteryMultipliersText = cookingMasteryMultipliers
   .map((multiplier) => multiplier.toFixed(2))
   .join(" / ");
@@ -106,7 +110,7 @@ export function RecycleValue({
             "食材单价 = R(基础回收价 × 食材倍率)",
             "菜肴单价 ≈ R(Σ(食材单价 × 用量) × 熟练度倍率)",
             "R 表示四舍五入，Σ 表示求和。",
-            "食材倍率（星级）：1.00 / 1.10 / 1.30",
+            `食材倍率（星级）：${creatureStarMultiplierLabels.join(" / ")}`,
             `熟练度倍率：${masteryMultipliersText}`,
             ...(estimate
               ? [
@@ -132,6 +136,11 @@ export function RecycleValue({
   if (price.kind === "base")
     return <Money amount={price.amount} currency={currency} shopLink={shopLink} />;
 
+  const [baseAmount] = price.amounts;
+  const showMultipliers = creatureStarBasisPoints.every(
+    (basisPoints, index) =>
+      Math.round((baseAmount * basisPoints) / 10_000) === price.amounts[index],
+  );
   return (
     <ul aria-label="各星级回收价" className="inline-flex items-center gap-1.5 whitespace-nowrap">
       {price.amounts.map((amount, index) => {
@@ -145,14 +154,19 @@ export function RecycleValue({
               tooltip={{
                 label: `${stars} 星，${numbers.format(amount)} ${currency.name}`,
                 lines: [
-                  <span role="img" aria-label={`${stars} 星`} className="flex items-center gap-1">
-                    {Array.from({ length: stars }, (_, position) => (
-                      <Astroid
-                        key={position}
-                        aria-hidden="true"
-                        className="size-3.5 shrink-0 fill-current stroke-none"
-                      />
-                    ))}
+                  <span className="flex items-center gap-2">
+                    <span role="img" aria-label={`${stars} 星`} className="flex items-center gap-1">
+                      {Array.from({ length: stars }, (_, position) => (
+                        <Astroid
+                          key={position}
+                          aria-hidden="true"
+                          className="size-3.5 shrink-0 fill-current stroke-none"
+                        />
+                      ))}
+                    </span>
+                    {showMultipliers ? (
+                      <span className="tabular-nums">{`×${creatureStarMultiplierLabels[index]}`}</span>
+                    ) : null}
                   </span>,
                 ],
               }}
