@@ -41,16 +41,15 @@ export function RecycleValue({
   if (price.kind === "base") return <Money amount={price.amount} currency={currency} />;
 
   return (
-    <div className="flex items-center gap-1 tabular-nums">
-      <CurrencyIcon currency={currency} />
-      <div className="flex flex-wrap items-baseline gap-x-2">
+    <div className="@container/recycle-price flex w-37 max-w-full items-center gap-1 tabular-nums">
+      <span className="sr-only shrink-0 @min-[6.75rem]/recycle-price:not-sr-only @min-[6.75rem]/recycle-price:flex">
+        <CurrencyIcon currency={currency} />
+      </span>
+      <div className="grid min-w-0 flex-1 grid-cols-3">
         {price.amounts.map((amount, index) => (
-          <span key={index} className="inline-flex items-baseline gap-0.5 whitespace-nowrap">
-            <span aria-hidden="true" className="text-[0.67rem] text-muted-foreground">
-              {index + 1}★
-            </span>
-            <span className="sr-only">{index + 1} 星</span>
-            <span className="font-semibold">{numbers.format(amount)}</span>
+          <span key={index} className="grid justify-items-center gap-0.5 whitespace-nowrap">
+            <span className="text-[0.6875rem]/3 text-muted-foreground">{index + 1} 星</span>
+            <span className="text-sm/4 font-semibold">{numbers.format(amount)}</span>
           </span>
         ))}
       </div>
