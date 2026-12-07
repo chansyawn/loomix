@@ -1,10 +1,8 @@
-import { Link, useElementScrollRestoration } from "@tanstack/react-router";
+import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowUpRightIcon } from "lucide-react";
 import { purchasePriceTiers } from "@/features/omnidex/data/purchase-quotes";
-import { priceEntryLocation, type OmnidexOrigin } from "@/features/omnidex/entry-location";
-import { useOmnidexOrigin } from "@/features/omnidex/navigation";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { priceEntryLocation } from "@/features/omnidex/entry-location";
+import { CatalogNameCell } from "@/features/omnidex/table-columns";
 import { useScrollGeometry } from "@/features/wiki-pages/list-page/use-scroll-geometry";
 import { wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/ui/components/table";
@@ -44,7 +42,7 @@ export function PriceTable({
         </colgroup>
         <TableHeader>
           <TableRow aria-rowindex={1}>
-            <ToggleSortHeader label="物品" sort="name" selection={search} onSort={onSort} />
+            <ToggleSortHeader label="名称" sort="name" selection={search} onSort={onSort} />
             {buying ? (
               <PickSortHeader
                 key="buy"
@@ -95,7 +93,6 @@ function PriceRows({
   currencies: RecycleCurrencies;
 }) {
   "use no memo";
-  const origin = useOmnidexOrigin();
   const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
   const restore = useElementScrollRestoration({ id: wikiScrollId });
   const estimate = view === "buy" ? 72 : 52;
@@ -132,8 +129,12 @@ function PriceRows({
           aria-rowindex={index + 2}
           ref={items.length ? virtual.measureElement : undefined}
         >
-          <TableCell className="wrap-anywhere whitespace-normal">
-            <ItemIdentity row={row} view={view} origin={origin} />
+          <TableCell>
+            <CatalogNameCell
+              record={row}
+              location={row.hasDetail ? priceEntryLocation(row.id, view) : null}
+              nameClassName="max-sm:wrap-anywhere max-sm:whitespace-normal"
+            />
           </TableCell>
           {"shops" in row ? (
             <TableCell className="wrap-anywhere whitespace-normal">
@@ -170,47 +171,6 @@ function PriceSpacer({ height, columns }: { height: number; columns: number }) {
     <tr aria-hidden="true">
       <td colSpan={columns} style={{ height }} className="p-0" />
     </tr>
-  );
-}
-
-function ItemIdentity({
-  row,
-  view,
-  origin,
-}: {
-  row: PriceRow;
-  view: PriceView;
-  origin?: OmnidexOrigin;
-}) {
-  return (
-    <div className="flex items-center gap-1.5 sm:gap-2">
-      <ResourceImage
-        image={row.image}
-        name=""
-        variant="thumbnail"
-        className="size-7 shrink-0 rounded-md bg-muted sm:size-9"
-      />
-      <div className="min-w-0">
-        {row.hasDetail ? (
-          <Link
-            {...priceEntryLocation(row.id, view)}
-            state={{ omnidexOrigin: origin }}
-            className="text-xs font-semibold underline-offset-3 hover:underline sm:text-sm"
-          >
-            {row.name}
-            <ArrowUpRightIcon
-              aria-hidden="true"
-              className="ml-0.5 inline size-3 text-muted-foreground"
-            />
-          </Link>
-        ) : (
-          <span className="text-xs font-semibold sm:text-sm">{row.name}</span>
-        )}
-        {row.category && (
-          <span className="block text-[0.67rem] text-muted-foreground">{row.category}</span>
-        )}
-      </div>
-    </div>
   );
 }
 

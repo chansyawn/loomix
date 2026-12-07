@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
+import { cn } from "@/ui/lib/utils";
 import { QualityBadge } from "./quality";
 import { ResourceImage } from "@/features/resources/resource-image";
 import {
@@ -12,22 +13,37 @@ import { catalogEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 
 type CatalogNameRecord = { id: number; name: string; image: string | null };
+type CatalogNameLocation = ReturnType<typeof catalogEntryLocation> & { hash?: string };
 
-function CatalogNameCell({ record }: { record: CatalogNameRecord }) {
+export function CatalogNameCell({
+  record,
+  location = catalogEntryLocation(record),
+  nameClassName,
+}: {
+  record: CatalogNameRecord;
+  location?: CatalogNameLocation | null;
+  nameClassName?: string;
+}) {
   const origin = useOmnidexOrigin();
   return (
     <div className="flex min-w-0 items-center gap-3">
       <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
         <ResourceImage image={record.image} name="" variant="thumbnail" />
       </div>
-      <Link
-        {...catalogEntryLocation(record)}
-        state={{ omnidexOrigin: origin }}
-        className={tableLinkClassName}
-        title={record.name}
-      >
-        {record.name}
-      </Link>
+      {location ? (
+        <Link
+          {...location}
+          state={{ omnidexOrigin: origin }}
+          className={cn(tableLinkClassName, nameClassName)}
+          title={record.name}
+        >
+          {record.name}
+        </Link>
+      ) : (
+        <span className={cn("truncate font-medium", nameClassName)} title={record.name}>
+          {record.name}
+        </span>
+      )}
     </div>
   );
 }

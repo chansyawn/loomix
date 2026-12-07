@@ -1,4 +1,6 @@
 import { XIcon } from "lucide-react";
+import { ListPage } from "@/features/wiki-pages/list-page/page";
+import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
 import { Skeleton } from "@/ui/components/skeleton";
@@ -31,28 +33,26 @@ export function PricesPage({
   const hasLocatedPrice =
     located && data?.[view === "buy" ? "purchase" : "recycle"].has(located.id);
   return (
-    <article className="mx-auto max-w-5xl min-w-0 pt-2 pb-8" aria-busy={!data}>
+    <ListPage title="价格查询" loading={!data}>
       <Tabs
+        className="max-w-5xl"
         value={view}
         onValueChange={(next) => {
           if (next === "recycle" || next === "buy") onChange?.(switchPriceView(selection, next));
         }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">价格查询</h1>
-          <TabsList aria-label="价格查询方式">
-            {priceViews.map((key) => (
-              <TabsTrigger key={key} value={key} disabled={!data} className="min-w-12">
-                {viewLabels[key]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <TabsList aria-label="价格查询方式">
+          {priceViews.map((key) => (
+            <TabsTrigger key={key} value={key} disabled={!data} className="min-w-12">
+              {viewLabels[key]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <div className="flex flex-wrap items-center gap-2.5">
           <SearchInput
-            className="w-full max-w-xl"
-            ariaLabel="搜索物品名称或拼音"
-            placeholder="搜索物品名称或拼音"
+            className="min-w-48 flex-1 sm:max-w-sm"
+            ariaLabel="搜索物品名称"
+            placeholder="搜索物品名称或拼音…"
             value={selection.q}
             disabled={!data}
             onValueChange={(q, replace) =>
@@ -82,6 +82,7 @@ export function PricesPage({
               </>
             ) : (
               <>
+                <ListResultsSummary total={rows.length} unit="个物品" chips={[]} />
                 <PriceTable
                   data={data}
                   rows={rows}
@@ -95,19 +96,16 @@ export function PricesPage({
                       : "没有找到匹配的价格。"}
                   </p>
                 )}
-                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 text-xs text-muted-foreground">
-                  <span role="status">{rows.length.toLocaleString("zh-CN")} 个物品</span>
-                  <span>
-                    {view === "buy"
-                      ? "报价来自商品配置，实际供应以游戏为准。"
-                      : "配置金额和星级估价仅供查询，可售资格以游戏为准。"}
-                  </span>
-                </div>
+                <p className="py-2 text-xs text-muted-foreground">
+                  {view === "buy"
+                    ? "报价来自商品配置，实际供应以游戏为准。"
+                    : "配置金额和星级估价仅供查询，可售资格以游戏为准。"}
+                </p>
               </>
             )}
           </TabsContent>
         ))}
       </Tabs>
-    </article>
+    </ListPage>
   );
 }

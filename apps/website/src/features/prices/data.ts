@@ -11,7 +11,6 @@ import {
 } from "@loomix/schema/catalog";
 import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { createResourceReader } from "@/features/resources/reader";
-import { catalogCategory, categoryNames } from "@/features/omnidex/category";
 import { indexListedItems } from "@/features/omnidex/data/listed-items";
 
 type ResolveImage = ReturnType<typeof createImageResolver>;
@@ -22,7 +21,6 @@ type PriceItem = {
   id: number;
   name: string;
   image: string | null;
-  category: string;
   hasDetail: boolean;
 };
 
@@ -67,7 +65,6 @@ export function buildPriceData(catalog: Catalog, image: ResolveImage) {
       id: item.id,
       name: item.name,
       image: image(item.image),
-      category: categoryNames[catalogCategory(item)],
       hasDetail: hasCatalogItemDetail(item),
     };
   }
