@@ -77,7 +77,7 @@ export function ShopPriceTable({
       role="region"
       aria-label={`${data.shop.name}价格表`}
       tabIndex={0}
-      className="@container w-full min-w-0 overflow-x-auto rounded-xl border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none *:data-[slot=table-container]:overflow-visible"
+      className="@container w-full min-w-0 overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none *:data-[slot=table-container]:overflow-visible"
     >
       <Table
         aria-label={`${data.shop.name}价格`}
