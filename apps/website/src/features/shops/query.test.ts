@@ -1,4 +1,9 @@
-import type { PurchaseOffer, RecyclePrice, RecyclePriceValue } from "@loomix/schema/catalog";
+import type {
+  CookingRecipe,
+  PurchaseOffer,
+  RecyclePrice,
+  RecyclePriceValue,
+} from "@loomix/schema/catalog";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -27,6 +32,19 @@ function glennsRecycle(itemId: number, price: RecyclePriceValue): RecyclePrice {
     itemId,
     currencyItemId: 200002,
     price,
+  };
+}
+
+function cookingFixture(slots: CookingRecipe["slots"]): CookingRecipe {
+  return {
+    difficultyId: null,
+    cookwareId: null,
+    difficulty: null,
+    cookware: null,
+    unlockCondition: null,
+    tastes: null,
+    chanceSource: null,
+    slots,
   };
 }
 
@@ -98,9 +116,22 @@ function fixture() {
     { ...cup, id: "glennsGoods:shirt", deliveredItemId: 2, price: { kind: "fixed", amount: 0 } },
     {
       ...cup,
+      id: "glennsGoods:shirt-full",
+      deliveredItemId: 2,
+      price: { kind: "fixed", amount: 140 },
+    },
+    {
+      ...cup,
       id: "glennsGoods:ticket",
       deliveredItemId: 6,
-      price: { kind: "dailyPurchaseCount", entries: [{ purchasedToday: 0, amount: 0 }] },
+      price: {
+        kind: "dailyPurchaseCount",
+        entries: [
+          { purchasedToday: 0, amount: 90 },
+          { purchasedToday: 1, amount: 150 },
+          { purchasedToday: 2, amount: 10 },
+        ],
+      },
     },
     { ...cup, id: "galacticBazaar:test", shopId: "galacticBazaar", deliveredItemId: 7 },
   );
@@ -155,26 +186,21 @@ test.each([
   const { catalog } = fixture();
   const dish = catalog.items.find(({ id }) => id === 5);
   if (dish?.kind !== "dish") throw new Error("缺少测试菜肴");
-  dish.cooking = candidates && {
-    difficultyId: null,
-    cookwareId: null,
-    difficulty: null,
-    cookware: null,
-    unlockCondition: null,
-    tastes: null,
-    chanceSource: null,
-    slots: candidates.length
-      ? [
-          { position: 1, kind: "item", itemId: 2 },
-          {
-            position: 2,
-            kind: "tags",
-            expression: { kind: "tag", tagId: 1 },
-            itemIds: candidates,
-          },
-        ]
-      : [],
-  };
+  dish.cooking =
+    candidates &&
+    cookingFixture(
+      candidates.length
+        ? [
+            { position: 1, kind: "item", itemId: 2 },
+            {
+              position: 2,
+              kind: "tags",
+              expression: { kind: "tag", tagId: 1 },
+              itemIds: candidates,
+            },
+          ]
+        : [],
+    );
   catalog.recyclePrices.push({
     id: "neighborWardrobe:9",
     shopId: "neighborWardrobe",
@@ -372,9 +398,10 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
 });
 
 test.each([
-  { sort: "purchase:200002", asc: [2, 1], desc: [1, 2] },
-  { sort: "recycle:base", asc: [4, 3, 2, 1], desc: [1, 2, 3, 4] },
-])("$sort 双向都将没有对应价格的行排在后面", ({ sort, asc, desc }) => {
+  { sort: "purchase:200002", asc: [2, 6, 1], desc: [6, 2, 1], missing: [3, 4, 5] },
+  { sort: "purchase:200003", asc: [1], desc: [1], missing: [2, 3, 4, 5, 6] },
+  { sort: "recycle:base", asc: [4, 3, 2, 1], desc: [1, 3, 4, 2], missing: [5, 6] },
+])("$sort 升序按最低价、降序按最高价，无对应金额的行置后", ({ sort, asc, desc, missing }) => {
   const { glenns } = fixture();
   const options = shopSortOptions(glenns);
   for (const [direction, order] of [
@@ -388,7 +415,22 @@ test.each([
     );
     const ids = queryShopPrices(glenns, search).map(({ id }) => id);
     expect(ids.slice(0, order.length)).toEqual(order);
-    expect(ids.slice(order.length)).toEqual(expect.arrayContaining([5, 6]));
+    expect(ids.slice(order.length).sort((left, right) => left - right)).toEqual(missing);
+  }
+});
+
+test("菜肴回收区间按对应方向的端点排序", () => {
+  const { catalog } = fixture();
+  const dish = catalog.items.find(({ id }) => id === 5);
+  if (dish?.kind !== "dish") throw new Error("缺少测试菜肴");
+  dish.cooking = cookingFixture([{ position: 1, kind: "item", itemId: 3 }]);
+  const glenns = selectShop(buildShopData(catalog, imageIndexFixture(catalog)), defaultShopId)!;
+  for (const [direction, expected] of [
+    ["asc", [4, 3, 5, 2, 1, 6]],
+    ["desc", [5, 1, 3, 4, 2, 6]],
+  ] as const) {
+    const search = shopSearchSchema.parse({ sort: "recycle:base", direction });
+    expect(queryShopPrices(glenns, search).map(({ id }) => id)).toEqual(expected);
   }
 });
 

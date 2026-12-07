@@ -67,7 +67,7 @@ export function ShopPriceTable({
     ...(wardrobe ? [{ id: "wearer", width: 80 }] : []),
     ...(hasPurchase ? [{ id: "purchase", width: purchaseWidth }] : []),
     ...(hasRecycle
-      ? [{ id: "recycle", width: data.recycleKinds.has("creatureStars") ? 176 : 96 }]
+      ? [{ id: "recycle", width: data.sortableRecycleKinds.has("creatureStars") ? 176 : 96 }]
       : []),
   ];
   const minWidth = columns.reduce((total, column) => total + column.width, 0);
@@ -102,7 +102,7 @@ export function ShopPriceTable({
             {hasPurchase && (
               <PriceSortHeader
                 label="购买报价"
-                hint="按所选货币的最低固定报价排序"
+                hint="按所选货币排序，升序取最低价，降序取最高价"
                 options={options.purchase}
                 selection={search}
                 onSort={onSort}

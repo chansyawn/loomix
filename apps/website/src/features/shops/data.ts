@@ -46,7 +46,7 @@ export type ShopRow = {
   hasDetail: boolean;
   card?: ShopCardFace & { location: ReturnType<typeof catalogCardLocation> };
   purchase: PurchaseQuote[];
-  minimumByCurrency: Map<number, number>;
+  purchaseRangesByCurrency: Map<number, { min: number; max: number }>;
   recycle?: { price: RecycleDisplayPrice; currency: PriceCurrency };
 };
 
@@ -55,8 +55,8 @@ export type ShopPrices = {
   rows: Map<number, ShopRow>;
   hasPurchase: boolean;
   hasRecycle: boolean;
-  fixedCurrencies: Map<number, PriceCurrency>;
-  recycleKinds: Set<RecyclePriceValue["kind"]>;
+  purchaseCurrencies: Map<number, PriceCurrency>;
+  sortableRecycleKinds: Set<RecyclePriceValue["kind"]>;
 };
 
 export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
@@ -72,8 +72,8 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
         rows: new Map(),
         hasPurchase: false,
         hasRecycle: false,
-        fixedCurrencies: new Map(),
-        recycleKinds: new Set(),
+        purchaseCurrencies: new Map(),
+        sortableRecycleKinds: new Set(),
       },
     ]),
   );
@@ -94,7 +94,7 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
       hasDetail: hasCatalogItemDetail(item),
       card: card && { ...card, location: catalogCardLocation(item, listed) },
       purchase: [],
-      minimumByCurrency: new Map(),
+      purchaseRangesByCurrency: new Map(),
     };
     data.rows.set(item.id, row);
     return row;
@@ -124,11 +124,16 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
       sourceLabels: purchaseSourceLabels(data.shop, offers),
     });
     data.hasPurchase = true;
-    if (price.kind === "fixed") {
-      data.fixedCurrencies.set(currencyItemId, currency);
-      const previous = row.minimumByCurrency.get(currencyItemId);
-      row.minimumByCurrency.set(currencyItemId, Math.min(previous ?? Infinity, price.amount));
+    data.purchaseCurrencies.set(currencyItemId, currency);
+    const range = row.purchaseRangesByCurrency.get(currencyItemId) ?? {
+      min: Infinity,
+      max: -Infinity,
+    };
+    for (const { amount } of price.kind === "fixed" ? [price] : price.entries) {
+      range.min = Math.min(range.min, amount);
+      range.max = Math.max(range.max, amount);
     }
+    row.purchaseRangesByCurrency.set(currencyItemId, range);
   }
 
   const presentRecyclePrice = createRecyclePricePresenter(catalog.recyclePrices);
@@ -137,12 +142,12 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
     const item = listed.get(itemId);
     const currency = items.get(currencyItemId);
     if (!data || !item || !currency) continue;
-    shopRow(data, item).recycle = {
-      price: presentRecyclePrice(price, item),
-      currency: priceCurrency(currency, image),
-    };
+    const displayPrice = presentRecyclePrice(price, item);
+    shopRow(data, item).recycle = { price: displayPrice, currency: priceCurrency(currency, image) };
     data.hasRecycle = true;
-    data.recycleKinds.add(price.kind);
+    if (displayPrice.kind !== "ingredients" || displayPrice.estimate) {
+      data.sortableRecycleKinds.add(displayPrice.kind);
+    }
   }
 
   const visibleShops = shopOrder.flatMap((id) => {

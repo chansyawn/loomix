@@ -6,9 +6,9 @@ import type { ShopPrices, ShopRow } from "./data";
 import type { PriceCurrency } from "./quotes";
 
 export const priceDirections = ["asc", "desc"] as const;
-const baseRecycleSort = "recycle:base" as const;
+const recycleSort = "recycle:base" as const;
 const purchaseSort = z.templateLiteral(["purchase:", z.uint32().positive()]);
-const priceSort = z.union([z.enum(["name", baseRecycleSort]), purchaseSort]);
+const priceSort = z.union([z.enum(["name", recycleSort]), purchaseSort]);
 const categories = Object.keys(categoryNames) as CatalogCategory[];
 const purchaseQuotes = [{ value: "purchase", label: "有购买报价" }] as const;
 const wearers = [
@@ -90,15 +90,12 @@ export function shopFilterOptions(data: ShopPrices) {
 }
 
 export function shopSortOptions(data: ShopPrices) {
-  const purchase = Array.from(data.fixedCurrencies, ([id, currency]): PriceSortOption => ({
+  const purchase = Array.from(data.purchaseCurrencies, ([id, currency]): PriceSortOption => ({
     sort: `purchase:${id}`,
     label: currency.name,
     currency,
   }));
-  const recycle =
-    data.recycleKinds.has("base") || data.recycleKinds.has("creatureStars")
-      ? baseRecycleSort
-      : undefined;
+  const recycle = data.sortableRecycleKinds.size ? recycleSort : undefined;
   return { purchase, recycle };
 }
 
@@ -123,12 +120,16 @@ export function resolveShopSearch(
   };
 }
 
-function sortAmount(row: ShopRow, sort: PriceSort) {
-  if (sort.startsWith("purchase:"))
-    return row.minimumByCurrency.get(Number(sort.slice("purchase:".length)));
+function sortAmount(row: ShopRow, sort: PriceSort, bound: "min" | "max") {
+  if (sort.startsWith("purchase:")) {
+    return row.purchaseRangesByCurrency.get(Number(sort.slice("purchase:".length)))?.[bound];
+  }
   const price = row.recycle?.price;
-  if (price?.kind === "creatureStars") return price.amounts[0];
   if (price?.kind === "base") return price.amount;
+  if (price?.kind === "creatureStars") {
+    return bound === "min" ? Math.min(...price.amounts) : Math.max(...price.amounts);
+  }
+  return price?.estimate?.[bound];
 }
 
 export function queryShopPrices(data: ShopPrices, search: ShopSearch) {
@@ -147,8 +148,9 @@ export function queryShopPrices(data: ShopPrices, search: ShopSearch) {
   if (search.sort === "name") {
     return rows.sort((left, right) => direction * cmpName(left, right) || left.id - right.id);
   }
+  const bound = search.direction === "asc" ? "min" : "max";
   return rows
-    .map((row) => ({ row, amount: sortAmount(row, search.sort) }))
+    .map((row) => ({ row, amount: sortAmount(row, search.sort, bound) }))
     .sort((left, right) => {
       const amountOrder =
         left.amount !== undefined && right.amount !== undefined
