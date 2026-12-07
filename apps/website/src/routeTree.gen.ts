@@ -20,6 +20,7 @@ import { Route as HairDyeingRouteImport } from './routes/hair-dyeing'
 import { Route as MiscellaneousRouteImport } from './routes/miscellaneous'
 import { Route as NeighborsRouteImport } from './routes/neighbors'
 import { Route as PlantsRouteImport } from './routes/plants'
+import { Route as PricesRouteImport } from './routes/prices'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StarseaRouteImport } from './routes/starsea'
 import { Route as VignettesRouteImport } from './routes/vignettes'
@@ -83,6 +84,11 @@ const PlantsRoute = PlantsRouteImport.update({
   path: '/plants',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PricesRoute = PricesRouteImport.update({
+  id: '/prices',
+  path: '/prices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
   '/plants': typeof PlantsRoute
+  '/prices': typeof PricesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/starsea': typeof StarseaRoute
   '/vignettes': typeof VignettesRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
   '/plants': typeof PlantsRoute
+  '/prices': typeof PricesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/starsea': typeof StarseaRoute
   '/vignettes': typeof VignettesRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
   '/plants': typeof PlantsRoute
+  '/prices': typeof PricesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/starsea': typeof StarseaRoute
   '/vignettes': typeof VignettesRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/miscellaneous'
     | '/neighbors'
     | '/plants'
+    | '/prices'
     | '/sitemap.xml'
     | '/starsea'
     | '/vignettes'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/miscellaneous'
     | '/neighbors'
     | '/plants'
+    | '/prices'
     | '/sitemap.xml'
     | '/starsea'
     | '/vignettes'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/miscellaneous'
     | '/neighbors'
     | '/plants'
+    | '/prices'
     | '/sitemap.xml'
     | '/starsea'
     | '/vignettes'
@@ -255,6 +267,7 @@ export interface RootRouteChildren {
   MiscellaneousRoute: typeof MiscellaneousRoute
   NeighborsRoute: typeof NeighborsRoute
   PlantsRoute: typeof PlantsRoute
+  PricesRoute: typeof PricesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StarseaRoute: typeof StarseaRoute
   VignettesRoute: typeof VignettesRoute
@@ -343,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlantsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/prices': {
+      id: '/prices'
+      path: '/prices'
+      fullPath: '/prices'
+      preLoaderRoute: typeof PricesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -407,6 +427,7 @@ const rootRouteChildren: RootRouteChildren = {
   MiscellaneousRoute: MiscellaneousRoute,
   NeighborsRoute: NeighborsRoute,
   PlantsRoute: PlantsRoute,
+  PricesRoute: PricesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StarseaRoute: StarseaRoute,
   VignettesRoute: VignettesRoute,

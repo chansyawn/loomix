@@ -30,7 +30,7 @@ import {
 } from "./item-relation-presentation";
 import { useOmnidexOrigin } from "../navigation";
 import { QualityMarker } from "@/features/omnidex/quality";
-import { PurchasePrices } from "../purchase-prices";
+import { priceFields, type RecyclePriceDetail } from "./price-fields";
 import { FlowerDyeingResults } from "../../topics/hair-dyeing/flower-dyeing-results";
 import { useElementScrollRestoration, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useRef } from "react";
@@ -41,6 +41,7 @@ export function CatalogEntryPage({
   overview,
   readOwner,
   quotes,
+  recycle,
   uses,
   relations,
   readHairDyeing,
@@ -50,6 +51,7 @@ export function CatalogEntryPage({
   overview: EntryOverview;
   readOwner?: () => ReturnType<typeof readOutfitNeighbor>;
   quotes?: ShopPurchaseQuotes[];
+  recycle?: RecyclePriceDetail;
   uses?: ReturnType<typeof catalogGameplayUses>;
   relations?: ItemRelationReaders;
   readHairDyeing?: ReadHairDyeing;
@@ -129,15 +131,7 @@ export function CatalogEntryPage({
         separator: " ·",
       },
     ],
-    priceFields: [
-      {
-        kind: "content",
-        label: "购买价格",
-        value: quotes?.length ? <PurchasePrices shops={quotes} /> : null,
-        anchor: "purchase-offers",
-        fullWidth: (quotes?.length ?? 0) > 1,
-      },
-    ],
+    priceFields: priceFields(record.id, quotes, recycle),
     giftPreferences: giftPreferenceGroup(gifts),
   });
   if (useSections) detailSections.push(...useSections);

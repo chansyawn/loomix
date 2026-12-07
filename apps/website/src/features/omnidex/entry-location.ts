@@ -1,4 +1,5 @@
 import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router";
+import type { PriceView } from "@/features/prices/query";
 import { catalogItem, omnidexNavigation } from "./list-navigation";
 
 export const catalogEntryPath = "/catalog/$id";
@@ -6,6 +7,8 @@ export const catalogEntryRouteId = "/catalog_/$id";
 export const dishRecipeAnchor = "dish-recipe";
 export const furnitureRecipesAnchor = "furniture-recipes";
 export const appearanceUnlockCardsAnchor = "appearance-unlock-cards";
+export const purchaseOffersAnchor = "purchase-offers";
+export const recyclePricesAnchor = "recycle-prices";
 
 export type OmnidexOrigin = { href: string; index: number };
 declare module "@tanstack/react-router" {
@@ -16,6 +19,7 @@ declare module "@tanstack/react-router" {
 
 export function omnidexListPath(href: string) {
   const pathname = href.split(/[?#]/)[0];
+  if (pathname === "/prices") return pathname;
   return omnidexNavigation.items.find((item) => item.to === pathname)?.to;
 }
 
@@ -62,6 +66,13 @@ export function catalogEntryLocation(entry: { id: number }) {
     to: catalogEntryPath as typeof catalogEntryPath,
     params: { id: String(entry.id) },
     search: {},
+  };
+}
+
+export function priceEntryLocation(id: number, view: PriceView) {
+  return {
+    ...catalogEntryLocation({ id }),
+    hash: view === "buy" ? purchaseOffersAnchor : recyclePricesAnchor,
   };
 }
 
