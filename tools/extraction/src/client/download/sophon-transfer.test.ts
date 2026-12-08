@@ -21,7 +21,7 @@ test("resumes a partial base file and only fetches missing or damaged chunks", a
     path: "game.bin",
     bytes: complete.length,
     md5: digest(complete),
-    source: { url_prefix: "https://cdn.test/chunks", url_suffix: ".zst", compression: true },
+    source: { urlPrefix: "https://cdn.test/chunks", urlSuffix: ".zst", compression: true },
     chunks: data.map((chunk, index) => ({
       id: `part${index}`,
       bytes: chunk.length,

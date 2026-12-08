@@ -187,7 +187,7 @@ export function resolveClientSnapshot(
   const details = diagnostics.length ? `\n${diagnostics.join("\n")}` : "";
   if (matches.length === 0) {
     throw new Error(
-      `No client snapshot matches the verified profile (${expected}). Run client import --source PATH.${details}`,
+      `No client snapshot matches the verified profile (${expected}). Run client download or client import --source PATH.${details}`,
     );
   }
   if (new Set(matches.map((snapshot) => snapshot.id)).size !== matches.length)
@@ -220,7 +220,7 @@ export async function importClient(source: string, layout: ClientLayout): Promis
   const staging = fs.mkdtempSync(within(store, ".import-"));
   try {
     copyTree(input, path.join(staging, "game-client"));
-    return await sealClientSnapshot(staging, layout, expected);
+    return await sealClientSnapshot(staging, layout, { expected });
   } finally {
     removeSnapshot(staging);
   }
@@ -229,18 +229,19 @@ export async function importClient(source: string, layout: ClientLayout): Promis
 export async function sealClientSnapshot(
   staging: string,
   layout: ClientLayout,
-  expected?: string,
+  { expected, onPrepared }: { expected?: string; onPrepared?: (id: string) => void } = {},
 ): Promise<ClientSnapshot> {
   const root = contentRoot(staging);
   const files = await inventory(root);
   const id = digest(files);
   if (expected !== undefined && id !== expected)
-    throw new Error("Client bytes changed while importing");
+    throw new Error("Client bytes changed before sealing snapshot");
   const prefix = id.slice(0, prefixLength);
   return withLock(within(clientsRoot(), `${prefix}.lock`), async () => {
     const existing = findSnapshot(id);
     if (existing) {
       await existing.verify();
+      onPrepared?.(id);
       return existing;
     }
 
@@ -250,6 +251,7 @@ export async function sealClientSnapshot(
       throw new Error(
         `Client snapshot directory collision: ${destination} (${readSnapshot(name).id}, ${id})`,
       );
+    onPrepared?.(id);
     const manifest = path.join(staging, "snapshot-manifest.json");
     if (!fs.existsSync(manifest))
       atomicJson(manifest, {

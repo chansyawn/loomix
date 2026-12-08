@@ -19,6 +19,11 @@ export interface ClientLayout {
   clientIni: string;
 }
 
+export const clientLayout = {
+  gameRoot: "PetitPlanet_Data",
+  clientIni: "config.ini",
+} satisfies ClientLayout;
+
 export interface ClientVersion {
   gameVersion: string;
   branch: string;

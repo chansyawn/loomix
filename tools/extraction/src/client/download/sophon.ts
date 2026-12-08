@@ -2,17 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { within } from "../../paths.ts";
-import { clientVersionPattern } from "../versions.ts";
+import { digest } from "../../workflow/hashing.ts";
+import { errorMessage } from "../../workflow/errors.ts";
+import { clientLayout, clientVersionPattern } from "../versions.ts";
 import { fetchBytes } from "./dispatch.ts";
-import { forEachFile, matches, stageFile } from "./files.ts";
+import { checkBytes, forEachFile } from "./files.ts";
 import type { ClientSnapshot } from "../snapshot.ts";
+import { assertManifestHash, basePackSchema, type BasePack } from "./release.ts";
 import { readSophonManifest } from "./sophon-manifest.ts";
-import {
-  fetchPayload,
-  installBaseFile,
-  type BaseFile,
-  type ReadPreviousChunk,
-} from "./sophon-transfer.ts";
+import { fetchSophonBytes, installBaseFile, sophonUrl, type BaseFile } from "./sophon-transfer.ts";
 
 const launcher =
   "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGameBranches?launcher_id=jGHBHlcOq1";
@@ -77,23 +75,30 @@ async function currentBuild() {
   return buildSchema.parse(await launcherData(url));
 }
 
-async function readPack(pack: z.infer<typeof packSchema>, work: string): Promise<BaseFile[]> {
+async function resolvePack(pack: z.infer<typeof packSchema>) {
   const { manifest, stats, chunk_download, manifest_download } = pack;
   if ([chunk_download, manifest_download].some((info) => info.encryption || info.password))
     throw new Error(`Unsupported encrypted Sophon pack: ${pack.matching_field}`);
-  const cached = within(work, `manifests/${manifest.checksum}`);
-  const entry = { path: manifest.id, bytes: manifest.uncompressed_size, md5: manifest.checksum };
-  if (!(await matches(entry, cached))) {
-    const raw = await fetchPayload(manifest_download, {
-      ...entry,
-      id: manifest.id,
-      compressedBytes: manifest.compressed_size,
-    });
-    await stageFile(entry, cached, (temporary) => fs.promises.writeFile(temporary, raw));
-  }
-  const files = readSophonManifest(fs.readFileSync(cached)).map((file) => ({
+  const url = sophonUrl(manifest_download.url_prefix, manifest.id, manifest_download.url_suffix);
+  const transfer = {
+    compression: manifest_download.compression,
+    bytes: manifest.uncompressed_size,
+    compressedBytes: manifest.compressed_size,
+  };
+  const raw = await fetchSophonBytes(url, transfer, (data) =>
+    checkBytes(data, { bytes: transfer.bytes, md5: manifest.checksum }, manifest.id),
+  );
+  const locked = basePackSchema.parse({
+    manifest: { url: url.href, ...transfer, sha256: digest(raw) },
+    chunks: {
+      urlPrefix: chunk_download.url_prefix,
+      ...(chunk_download.url_suffix && { urlSuffix: chunk_download.url_suffix }),
+      compression: chunk_download.compression,
+    },
+  });
+  const files = readSophonManifest(raw).map((file) => ({
     ...file,
-    source: chunk_download,
+    source: locked.chunks,
   }));
   if (
     !files.length ||
@@ -102,18 +107,32 @@ async function readPack(pack: z.infer<typeof packSchema>, work: string): Promise
     files.reduce((sum, file) => sum + file.chunks.length, 0) !== stats.chunk_count
   )
     throw new Error(`Sophon manifest totals differ: ${pack.matching_field}`);
-  return files;
+  return { files, pack: locked };
 }
 
-export async function prepareBase(work: string) {
+export async function resolveBase() {
   const build = await currentBuild();
+  function getPack(category: "game" | "zh-cn") {
+    const packs = build.manifests.filter((pack) => pack.matching_field === category);
+    if (packs.length !== 1) throw new Error(`Expected one Sophon manifest: ${category}`);
+    return resolvePack(packs[0]!);
+  }
+  const [game, voice] = await Promise.all([getPack("game"), getPack("zh-cn")]);
+  const entries = combineBaseFiles([game.files, voice.files]);
+  const config = entries.get(configAsset.toLowerCase());
+  if (!config) throw new Error(`Missing GameConfig asset: ${configAsset}`);
+  return {
+    gameVersion: build.tag,
+    buildId: build.build_id,
+    base: { game: game.pack, "zh-cn": voice.pack },
+    config,
+  };
+}
+
+function combineBaseFiles(packs: readonly BaseFile[][]): Map<string, BaseFile> {
   const entries = new Map<string, BaseFile>();
-  const packs: Record<string, { files: number; bytes: number; manifest_md5: string }> = {};
-  for (const category of ["game", "zh-cn"]) {
-    const selected = build.manifests.filter((item) => item.matching_field === category);
-    if (selected.length !== 1) throw new Error(`Expected one Sophon manifest: ${category}`);
-    const pack = selected[0]!;
-    for (const entry of await readPack(pack, work)) {
+  for (const files of packs) {
+    for (const entry of files) {
       const key = entry.path.toLowerCase();
       const previous = entries.get(key);
       if (
@@ -125,34 +144,40 @@ export async function prepareBase(work: string) {
         throw new Error(`Conflicting Sophon records: ${entry.path}`);
       entries.set(key, entry);
     }
-    packs[category] = {
-      files: pack.stats.file_count,
-      bytes: pack.stats.uncompressed_size,
-      manifest_md5: pack.manifest.checksum,
-    };
   }
-  return { entries, info: { tag: build.tag, build: build.build_id, packs } };
+  return entries;
+}
+
+export async function loadBaseFiles(base: { game: BasePack; "zh-cn": BasePack }) {
+  const packs = await Promise.all(
+    Object.entries(base).map(async ([name, { manifest, chunks }]) => {
+      const raw = await fetchSophonBytes(new URL(manifest.url), manifest, (data) =>
+        assertManifestHash(data, manifest.sha256, `Sophon ${name} manifest`),
+      );
+      return readSophonManifest(raw).map((file) => ({ ...file, source: chunks }));
+    }),
+  );
+  return combineBaseFiles(packs);
 }
 
 export async function installBase(
-  base: Awaited<ReturnType<typeof prepareBase>>,
+  entries: ReadonlyMap<string, BaseFile>,
+  gameVersion: string,
   game: string,
   work: string,
-  bootstrap: string,
   jobs: number,
   previous?: ClientSnapshot,
-  readPrevious?: ReadPreviousChunk,
-) {
-  const { entries, info } = base;
+): Promise<void> {
   const partials = within(work, "base-partials");
-  let downloadedBytes = 0;
   let completed = 0;
   let lastProgress = Date.now();
-  console.log(`正在同步基础包 ${info.tag}，共 ${entries.size} 个文件`);
+  console.log(`正在下载基础包 ${gameVersion}，共 ${entries.size} 个文件`);
   await forEachFile(entries.values(), jobs, async (entry) => {
-    const source = entry.path === configAsset ? bootstrap : previous?.findFile(entry.path);
-    const bytes = await installBaseFile(entry, game, partials, source, readPrevious);
-    downloadedBytes += bytes;
+    try {
+      await installBaseFile(entry, game, partials, previous?.findFile(entry.path));
+    } catch (cause) {
+      throw new Error(`Base file ${entry.path}: ${errorMessage(cause)}`, { cause });
+    }
     completed++;
     if (Date.now() - lastProgress >= 15_000) {
       console.log(`基础包已校验 ${completed}/${entries.size} 个文件`);
@@ -160,8 +185,8 @@ export async function installBase(
     }
   });
   const launcherFiles = {
-    "config.ini": `[General]\ngame_version=${info.tag}\nsophon_install_mode=CATEGORY_SCENARIO_FULL\n`,
-    "PetitPlanet_Data/Persistent/audio_lang": "Chinese\n",
+    [clientLayout.clientIni]: `[General]\ngame_version=${gameVersion}\nsophon_install_mode=CATEGORY_SCENARIO_FULL\n`,
+    [`${clientLayout.gameRoot}/Persistent/audio_lang`]: "Chinese\n",
   };
   const temporary = within(work, "launcher-metadata.tmp");
   for (const [name, content] of Object.entries(launcherFiles)) {
@@ -172,7 +197,6 @@ export async function installBase(
     fs.renameSync(temporary, target);
   }
   console.log(`基础包校验通过，共 ${entries.size} 个文件`);
-  return downloadedBytes;
 }
 
-export const configAsset = "PetitPlanet_Data/sharedassets0.assets";
+const configAsset = `${clientLayout.gameRoot}/sharedassets0.assets`;

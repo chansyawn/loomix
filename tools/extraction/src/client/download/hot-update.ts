@@ -3,16 +3,18 @@ import { z } from "zod";
 import { within } from "../../paths.ts";
 import { runProcess } from "../../workflow/process.ts";
 import { digest } from "../../workflow/hashing.ts";
+import { errorMessage } from "../../workflow/errors.ts";
 import { cloneFile } from "../../workflow/copy.ts";
 import type { ClientSnapshot } from "../snapshot.ts";
 import {
+  clientLayout,
   effectiveUpdateEntries,
   parseVersionManifest,
-  type ChannelName,
   type VersionEntry,
 } from "../versions.ts";
 import { fetchBytes, platform, type Channel } from "./dispatch.ts";
 import { checkBytes, forEachFile, matches, stageFile, validateEntry, verifyFile } from "./files.ts";
+import { assertManifestHash, type ClientRelease } from "./release.ts";
 
 const md5 = z.string().regex(/^[a-f0-9]{32}$/);
 const revisionSchema = z.object({
@@ -28,25 +30,31 @@ const catalogSchema = z.object({
   catalog_file_size: z.number().int().nonnegative(),
 });
 
-async function channelManifest(channel: Channel) {
+type LockedChannel = NonNullable<ClientRelease["hotUpdate"][Channel["name"]]>;
+type ChannelLocation = Pick<Channel, "name" | "revision" | "directory">;
+
+async function channelManifest(channel: Channel | (ChannelLocation & LockedChannel)) {
   const revisionFile = `${channel.name}_revision.json`;
   const manifestFile = `${channel.name}_versions.json`;
   const revisionBytes = await fetchBytes(channel.directory + revisionFile);
+  if ("revisionSha256" in channel)
+    assertManifestHash(revisionBytes, channel.revisionSha256, revisionFile);
   const revisionInfo: unknown = JSON.parse(revisionBytes.toString());
   const revision = revisionSchema.parse(revisionInfo);
   if (
     revision.revision !== channel.revision ||
-    revision.branch !== channel.branch ||
-    (revision.suffix != null && revision.suffix !== channel.suffix)
+    ("branch" in channel && revision.branch !== channel.branch) ||
+    ("suffix" in channel && revision.suffix != null && revision.suffix !== channel.suffix)
   )
     throw new Error(`Revision mismatch for ${channel.name}`);
   const raw = await fetchBytes(channel.directory + manifestFile);
+  if ("versionsSha256" in channel) assertManifestHash(raw, channel.versionsSha256, manifestFile);
   checkBytes(
     raw,
     { bytes: revision.version_file_size, md5: revision.version_file_md5 },
     manifestFile,
   );
-  if (channel.manifest) checkBytes(raw, channel.manifest, manifestFile);
+  if ("manifest" in channel && channel.manifest) checkBytes(raw, channel.manifest, manifestFile);
   const metadata = new Map([
     [revisionFile, revisionBytes],
     [manifestFile, raw],
@@ -55,6 +63,7 @@ async function channelManifest(channel: Channel) {
     const { catalog_file_md5, catalog_file_size } = catalogSchema.parse(revisionInfo);
     const name = "res_package_catalog.json";
     const catalog = await fetchBytes(channel.directory + name);
+    if ("catalogSha256" in channel) assertManifestHash(catalog, channel.catalogSha256, name);
     checkBytes(catalog, { bytes: catalog_file_size, md5: catalog_file_md5 }, name);
     metadata.set(name, catalog);
   }
@@ -66,50 +75,59 @@ async function channelManifest(channel: Channel) {
     if (seen.has(key)) throw new Error(`Duplicate file in ${manifestFile}: ${entry.path}`);
     seen.add(key);
   }
-  return { name: channel.name, channel, entries, metadata, checksum: revision.version_file_md5 };
+  return { name: channel.name, channel, entries, metadata };
 }
 
-export async function prepareHotUpdate(channels: Channel[]) {
-  const manifests = await Promise.all(channels.map(channelManifest));
-  const identity = manifests.map(({ channel, metadata }) => ({
-    name: channel.name,
-    suffix: channel.suffix,
-    files: Array.from(metadata, ([name, bytes]) => [name, digest(bytes)]),
-  }));
-  return { manifests, identity };
+export async function resolveHotUpdate(channels: Channel[]) {
+  const locks = await Promise.all(
+    channels.map(async (channel) => {
+      const { metadata } = await channelManifest(channel);
+      const { name, branch, revision, directory } = channel;
+      const catalog = metadata.get("res_package_catalog.json");
+      return [
+        name,
+        {
+          revision,
+          directory,
+          ...(name === "data" && { branch }),
+          revisionSha256: digest(metadata.get(`${name}_revision.json`)!),
+          versionsSha256: digest(metadata.get(`${name}_versions.json`)!),
+          ...(catalog && { catalogSha256: digest(catalog) }),
+        },
+      ] as const;
+    }),
+  );
+  return Object.fromEntries(locks);
 }
 
-type Source = "persistent" | "streaming" | "copied_from_base" | "snapshot" | "downloaded";
-interface Report {
-  revision: number;
-  branch: string;
-  suffix: string;
-  directory: string;
-  manifest_md5: string;
-  records: number;
-  files: Partial<Record<Source | "superseded" | "other_voice", number>>;
-  downloaded_bytes?: number;
+export function loadHotUpdate(update: ClientRelease["hotUpdate"]) {
+  return Promise.all(
+    (["res", "data", "silence_data"] as const).flatMap((name) => {
+      const channel = update[name];
+      return channel ? [channelManifest({ name, ...channel })] : [];
+    }),
+  );
 }
 
 async function materialize(
   gameData: string,
-  channel: Channel,
+  channel: ChannelLocation,
   entry: VersionEntry,
   scratch: string,
   previous?: ClientSnapshot,
-): Promise<{ source: Source; file: string }> {
+): Promise<string> {
   const target = within(gameData, `Persistent/${entry.path}`);
-  if (await matches(entry, target)) return { source: "persistent", file: target };
+  if (await matches(entry, target)) return target;
   const base = within(gameData, `StreamingAssets/${entry.path}`);
   if (!fs.existsSync(target) && (await matches(entry, base))) {
-    if (channel.name === "res") return { source: "streaming", file: base };
+    if (channel.name === "res") return base;
     await stageFile(entry, target, (temp) => cloneFile(base, temp), scratch);
-    return { source: "copied_from_base", file: target };
+    return target;
   }
-  const old = previous?.findFile(`PetitPlanet_Data/Persistent/${entry.path}`);
+  const old = previous?.findFile(`${clientLayout.gameRoot}/Persistent/${entry.path}`);
   if (old && (await matches(entry, old))) {
     await stageFile(entry, target, (temp) => cloneFile(old, temp), scratch);
-    return { source: "snapshot", file: target };
+    return target;
   }
   const url = channel.directory + entry.path.split("/").map(encodeURIComponent).join("/");
   await stageFile(
@@ -138,51 +156,39 @@ async function materialize(
       ]),
     scratch,
   );
-  return { source: "downloaded", file: target };
+  return target;
 }
 
 export async function installHotUpdate(
   gameData: string,
   manifestId: string,
-  update: Awaited<ReturnType<typeof prepareHotUpdate>>,
+  manifests: Awaited<ReturnType<typeof loadHotUpdate>>,
   work: string,
   jobs: number,
   previous?: ClientSnapshot,
-) {
+): Promise<void> {
   const versions = within(gameData, `Persistent/versions/${manifestId}`);
-  const reports = new Map<ChannelName, Report>();
-  const effective = effectiveUpdateEntries(update.manifests);
-  const files: { entry: VersionEntry; channel: Channel; report: Report }[] = [];
+  const effective = effectiveUpdateEntries(manifests);
+  const files: { entry: VersionEntry; channel: ChannelLocation }[] = [];
   fs.mkdirSync(versions, { recursive: true });
-  for (const { channel, entries, checksum, metadata } of update.manifests) {
+  for (const { channel, entries, metadata } of manifests) {
     for (const [name, bytes] of metadata) fs.writeFileSync(within(versions, name), bytes);
-    const report: Report = {
-      revision: channel.revision,
-      branch: channel.branch,
-      suffix: channel.suffix,
-      directory: channel.directory,
-      manifest_md5: checksum,
-      records: entries.length,
-      files: {},
-    };
-    reports.set(channel.name, report);
     for (const entry of entries) {
-      if (/^AudioAssets\/Windows\/(?:English\(US\)|Japanese|Korean)\//.test(entry.path)) {
-        report.files.other_voice = (report.files.other_voice ?? 0) + 1;
-        continue;
-      }
-      if (effective.get(entry.path.toLowerCase()) === entry) files.push({ entry, channel, report });
-      else report.files.superseded = (report.files.superseded ?? 0) + 1;
+      if (/^AudioAssets\/Windows\/(?:English\(US\)|Japanese|Korean)\//.test(entry.path)) continue;
+      if (effective.get(entry.path.toLowerCase()) === entry) files.push({ entry, channel });
     }
   }
-  const installed: { entry: VersionEntry; file: string }[] = [];
-  await forEachFile(files, jobs, async ({ entry, channel, report }) => {
-    const { source, file } = await materialize(gameData, channel, entry, work, previous);
-    report.files[source] = (report.files[source] ?? 0) + 1;
-    if (source === "downloaded")
-      report.downloaded_bytes = (report.downloaded_bytes ?? 0) + entry.bytes;
-    installed.push({ entry, file });
+  console.log(`正在下载热更新，共 ${files.length} 个文件`);
+  // 校验已写入的文件，也覆盖由基础包直接提供的资源。
+  await forEachFile(files, jobs, async ({ entry, channel }) => {
+    try {
+      const file = await materialize(gameData, channel, entry, work, previous);
+      await verifyFile(entry, file);
+    } catch (cause) {
+      throw new Error(
+        `Hot update ${channel.name} ${channel.revision}, ${entry.path}: ${errorMessage(cause)}`,
+        { cause },
+      );
+    }
   });
-  await forEachFile(installed, jobs, ({ entry, file }) => verifyFile(entry, file));
-  return { hot_update: Object.fromEntries(reports), effective_files: files.length };
 }

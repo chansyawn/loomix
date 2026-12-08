@@ -1,19 +1,17 @@
 import path from "node:path";
 import { parseArgs, type ParseArgsOptionDescriptor } from "node:util";
-import { init } from "./environment/build.ts";
-import { extract } from "./extraction/build.ts";
-import { buildResourcePackage } from "./resource-package/build.ts";
-import { installLocalResources } from "./resource-package/install.ts";
-import { verifyResourcePackage } from "./verify.ts";
 import { errorDetails } from "./workflow/errors.ts";
 import { assertIdentity, repoRoot } from "./paths.ts";
 import { importClient } from "./client/snapshot.ts";
-import { syncClient } from "./client/download/sync.ts";
-import { profile } from "./profile.ts";
-import { resolveStage, type StageLocation } from "./workflow/manifest.ts";
+import { clientLayout } from "./client/versions.ts";
+import { downloadClient } from "./client/download/download.ts";
+import { readClientRelease } from "./client/download/release.ts";
+import { resolveClientRelease } from "./client/download/resolve.ts";
+import { atomicJson, resolveStage, type StageLocation } from "./workflow/manifest.ts";
 
 const usage = `客户端提取
-  client sync [--jobs 1-32]
+  client resolve --output PATH
+  client download [--lock PATH] [--jobs 1-32]
   client import --source PATH
   init [--snapshot ID]
   extract --environment ID|NAME
@@ -27,7 +25,8 @@ LOOMIX_DATA_ROOT 必须指向共享数据目录。package 生成网站资源包�
 
 const commands = {
   client: null,
-  "client sync": null,
+  "client resolve": "output",
+  "client download": "lock",
   "client import": "source",
   init: "snapshot",
   extract: "environment",
@@ -54,7 +53,7 @@ async function main(): Promise<void> {
     help: { type: "boolean", short: "h" },
   };
   if (option) options[option] = { type: "string" };
-  if (command === "client sync") options.jobs = { type: "string" };
+  if (command === "client download") options.jobs = { type: "string" };
   const { values, tokens } = parseArgs({
     args,
     tokens: true,
@@ -68,39 +67,58 @@ async function main(): Promise<void> {
     seen.add(token.name);
     if (token.name === option) argument = token.value;
   }
-  if (option === "source" && argument === "") throw new Error("Empty --source path");
   if (values.help) {
     console.log(usage);
     return;
   }
-  if (option === "source" && argument === undefined)
-    throw new Error("Missing --source path; use --help");
-  if (option && option !== "source" && option !== "snapshot" && argument === undefined)
-    throw new Error(`Missing --${option} ID; use --help`);
+  const pathOption = option === "source" || option === "output" || option === "lock";
+  if (pathOption && argument === "") throw new Error(`Empty --${option} path`);
+  if (option && option !== "snapshot" && option !== "lock" && argument === undefined)
+    throw new Error(`Missing --${option} ${pathOption ? "path" : "ID"}; use --help`);
   if (argument !== undefined && option === "snapshot") assertIdentity(argument, option);
 
   switch (command) {
-    case "client sync":
+    case "client resolve": {
+      const output = path.resolve(repoRoot, requireArgument(argument));
+      atomicJson(output, await resolveClientRelease());
+      console.log(`client-release: ${output}`);
+      break;
+    }
+    case "client download":
     case "client import": {
       const snapshot =
-        command === "client sync"
-          ? await syncClient(Number(values.jobs ?? 6))
-          : await importClient(path.resolve(repoRoot, requireArgument(argument)), profile.paths);
+        command === "client download"
+          ? await downloadClient(
+              readClientRelease(argument && path.resolve(repoRoot, argument)),
+              Number(values.jobs ?? 6),
+            )
+          : await importClient(path.resolve(repoRoot, requireArgument(argument)), clientLayout);
       console.log(
         `client-snapshot-id: ${snapshot.id}\nclient-snapshot-directory: ${snapshot.directory}`,
       );
       break;
     }
-    case "init":
+    case "init": {
+      const { init } = await import("./environment/build.ts");
       printStage("environment", await init(argument));
       break;
-    case "extract":
+    }
+    case "extract": {
+      const { extract } = await import("./extraction/build.ts");
       printStage("extraction", await extract(requireArgument(argument)));
       break;
-    case "package":
+    }
+    case "package": {
+      const { buildResourcePackage } = await import("./resource-package/build.ts");
       printStage("resource-package", await buildResourcePackage(requireArgument(argument)));
       break;
+    }
     case "refresh": {
+      const [{ init }, { extract }, { buildResourcePackage }] = await Promise.all([
+        import("./environment/build.ts"),
+        import("./extraction/build.ts"),
+        import("./resource-package/build.ts"),
+      ]);
       const environment = await init(argument);
       const extraction = await extract(environment.id);
       const resourcePackage = await buildResourcePackage(extraction.id);
@@ -110,17 +128,20 @@ async function main(): Promise<void> {
       break;
     }
     case "verify": {
+      const { verifyResourcePackage } = await import("./verify.ts");
       const resourcePackage = resolveStage("resource-package", requireArgument(argument));
       await verifyResourcePackage(resourcePackage, { reexportClientSources: true });
       printStage("verified-resource-package", resourcePackage);
       break;
     }
-    case "install-resources":
+    case "install-resources": {
+      const { installLocalResources } = await import("./resource-package/install.ts");
       printStage(
         "installed-resource-package",
         await installLocalResources(requireArgument(argument)),
       );
       break;
+    }
     default:
       throw new Error("Missing command; use --help");
   }
