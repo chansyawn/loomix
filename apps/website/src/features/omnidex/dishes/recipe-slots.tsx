@@ -272,7 +272,7 @@ export function DishRecipeSlots({
                   <ConditionSummary slot={slot} />
                   <span className="shrink-0 text-xs font-normal whitespace-nowrap text-muted-foreground tabular-nums">
                     {searching && `${matches.length} / `}
-                    {slot.candidates.length} 项候选
+                    {slot.candidates.length}
                   </span>
                 </span>
               </AccordionTrigger>
