@@ -7,12 +7,7 @@ export function FurnitureSetCard({ set }: { set: FurnitureSet }) {
     <CollectionDisplayCard
       collection={set}
       cover={
-        <ResourceImage
-          image={set.image}
-          name=""
-          variant="cover"
-          className="aspect-auto size-full"
-        />
+        <ResourceImage image={set.image} alt="" variant="cover" className="aspect-auto size-full" />
       }
       memberCount={set.componentIds?.length ?? null}
       unit="件家具"

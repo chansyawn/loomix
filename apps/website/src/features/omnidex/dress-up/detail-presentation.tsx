@@ -39,7 +39,7 @@ export function dressUpDetailPresentation(
       content: <HairDyeingPalette state={hairDyeing} />,
     });
   return {
-    image: <ResourceImage image={record.image} name={record.name} eager />,
+    image: <ResourceImage image={record.image} alt={record.name} eager />,
     fields,
     classification:
       detail.kind === "item" || detail.kind === "appearance" ? detail.record.category : null,

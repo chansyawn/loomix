@@ -1,15 +1,11 @@
+import { clientReleaseVersion, readClientRelease } from "./client/download/release.ts";
+import { clientLayout } from "./client/versions.ts";
+
 // 各提取入口共用的客户端快照、解码布局与验收期望。
 export const profile = {
-  gameVersion: "1.0.0",
-  branch: "live_1.0",
-  dataRevision: 1772055,
-  resourceRevision: 1698995,
-  manifestId: "6985709",
+  ...clientReleaseVersion(readClientRelease()),
   animeGame: "HYG_CB1",
-  paths: {
-    gameRoot: "PetitPlanet_Data",
-    clientIni: "config.ini",
-  },
+  paths: clientLayout,
   // 解码布局和验收数量对应此客户端快照；更新版本时需重新核对。
   byteMask: 0x01350257,
   wordMask: 0x53020253,

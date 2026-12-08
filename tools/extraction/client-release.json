@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "gameVersion": "1.0.0",
+  "buildId": "MGbZdCUERe2N",
+  "manifestId": "6985709",
+  "base": {
+    "game": {
+      "manifest": {
+        "url": "https://autopatchcn.hygxbgd.com/download/update/manifests/cxia5aiodips/20261119/1.0.0/MGbZdCUERe2N/manifest_9ce7b532db1595be_fbfee859631ee96e79e2a9cb00668561",
+        "compression": true,
+        "bytes": 2144975,
+        "compressedBytes": 1088838,
+        "sha256": "fb5a34234a02ec423b8b6bd78d6fcfad662204e4bc104b555423385d74a1cdb6"
+      },
+      "chunks": {
+        "urlPrefix": "https://autopatchcn.hygxbgd.com/download/update/chunks/cxia5aiodips/20261119/1.0.0/MGbZdCUERe2N",
+        "compression": true
+      }
+    },
+    "zh-cn": {
+      "manifest": {
+        "url": "https://autopatchcn.hygxbgd.com/download/update/manifests/cxia5aiodips/20261119/1.0.0/MGbZdCUERe2N/manifest_368cdead86526c42_726c3bd3c442530dcd8bed8797d90d25",
+        "compression": true,
+        "bytes": 109134,
+        "compressedBytes": 58921,
+        "sha256": "6340b1ff15f70003e37115f41ac340bdd53d1ba9f7038f01a8e0d681a3cfa1d8"
+      },
+      "chunks": {
+        "urlPrefix": "https://autopatchcn.hygxbgd.com/download/update/chunks/cxia5aiodips/20261119/1.0.0/MGbZdCUERe2N",
+        "compression": true
+      }
+    }
+  },
+  "hotUpdate": {
+    "res": {
+      "revision": 1780800,
+      "directory": "https://autopatchcn.hygxbgd.com/game_res/live_1.0/output_1780800_743e0dcc3b/client/StandaloneWindows64/",
+      "revisionSha256": "9b25314ca5a7569d8d6728b1e7ee9cc945ff5b605569d72d8d2efd2a8029e745",
+      "versionsSha256": "82af11bd5c678e65d26cc3ac94dafd7a08fe50a779a2d7da7ca989843d2e0744",
+      "catalogSha256": "1daf0474a624fe64646d5342b4f7c7a6063101073c3db1f1be39cb39277cba7d"
+    },
+    "data": {
+      "revision": 1780800,
+      "directory": "https://autopatchcn.hygxbgd.com/design_data/live_1.0/output_1780800_743e0dcc3b/client/General/",
+      "revisionSha256": "6030065151a2632c73adb9852e8dd7188db9386459ebabd5b43b48644f5f9b27",
+      "versionsSha256": "131b8c4f923d2abc10c3c4924e0c48094d5ad9125a1bd17d1beff3e3d1dfd51b",
+      "branch": "live_1.0"
+    },
+    "silence_data": {
+      "revision": 1780800,
+      "directory": "https://autopatchcn.hygxbgd.com/design_data/live_1.0/output_1780800_743e0dcc3b/client_silence/StandaloneWindows64/",
+      "revisionSha256": "40e6f3758da1d6fd22cd84bbf56b8e96839b1c0274d58bd19787996024b1c087",
+      "versionsSha256": "23ca5a20c5fb62cbade13b22735d9a1fbe45279174a3d2bb356c241131e73b37"
+    }
+  }
+}

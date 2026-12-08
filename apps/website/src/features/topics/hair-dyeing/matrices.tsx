@@ -294,7 +294,7 @@ function FlowerRows({
                         <span key={flower.id} className="relative isolate inline-flex">
                           <ResourceImage
                             image={flower.image}
-                            name=""
+                            alt=""
                             variant="thumbnail"
                             className="size-6 rounded-md"
                           />

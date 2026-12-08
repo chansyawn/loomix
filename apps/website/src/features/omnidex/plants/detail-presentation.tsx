@@ -44,7 +44,7 @@ export function plantsDetailPresentation(
     const sourceFields: DetailField[] = [];
     addSeedField(sourceFields, detail.seeds);
     return {
-      image: <ResourceImage image={record.image} name={record.name} eager />,
+      image: <ResourceImage image={record.image} alt={record.name} eager />,
       classification: record.stockCategory,
       resultFields: fields,
       sourceFields,
@@ -117,7 +117,7 @@ function plantOrSeriesPresentation(
     sections.unshift(...members.sections);
   }
   return {
-    image: <ResourceImage image={record.image} name={record.name} eager />,
+    image: <ResourceImage image={record.image} alt={record.name} eager />,
     classification: detail.kind === "item" ? detail.record.category : summary.categories.join("、"),
     fields,
     sourceFields,

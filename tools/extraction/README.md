@@ -6,21 +6,30 @@
 
 按[根 README](../../README.md#本地开发)安装依赖，在根目录 `.env` 中将 `LOOMIX_DATA_ROOT` 设为共享数据目录的绝对路径。首次准备工具需要网络、Git 和归档解压工具，支持平台见 [AnimeStudio 配置](src/client/anime-studio/config.ts)。
 
-在 Mac 上首次获取或更新国服 PC 客户端，运行：
+在 Mac 上获取当前分支锁定的国服 PC 客户端，运行：
 
 ```sh
-vp run @loomix/extraction#client -- sync
+vp run @loomix/extraction#client -- download
 ```
 
-同步覆盖游戏、中文语音和三个热更新渠道，成功后直接在共享目录 `clients/` 封存只读快照，打印快照 ID 和目录。重跑时会检查官方清单；同版复用快照，换版复用旧快照中匹配的基础包分块和热更新文件，保留旧快照。下载中断后重跑同一命令即可。
+下载使用[仓库锁定清单](client-release.json)，完成后打印只读快照的 ID 和目录。中断后重跑同一命令即可续传，已有快照可以离线使用。恢复已记录的历史版本时，用 `client download --lock PATH` 指定对应清单。历史文件能否重下取决于官方 CDN 的留存，建议保留用于发布的完整快照。
 
-已有本地客户端时，也可以直接导入包含 `config.ini` 和客户端数据目录的文件夹：
+主动换版时，先生成候选清单，再下载候选客户端：
+
+```sh
+vp run @loomix/extraction#client -- resolve --output /tmp/loomix-client-release.json
+vp run @loomix/extraction#client -- download --lock /tmp/loomix-client-release.json
+```
+
+将候选清单放到 `tools/extraction/client-release.json`，复核[提取配置](src/profile.ts)和外部资料，然后用 `refresh --snapshot <完整 ID>` 验收。通过后将清单和提取规则一起提交。
+
+已有本地客户端时，可导入包含 `config.ini` 和客户端数据目录的文件夹：
 
 ```sh
 vp run @loomix/extraction#client -- import --source /path/to/client
 ```
 
-同步和导入均可封存新版本。提取器仅支持[版本配置](src/profile.ts)指定的修订；换版后先复核提取规则并更新版本配置，再执行提取。`init` 和 `refresh` 自动选择匹配的快照，有多个匹配时加 `--snapshot <完整 ID>`。
+`init` 和 `refresh` 自动选择与仓库锁定清单版本匹配的快照，有多个匹配时加 `--snapshot <完整 ID>`。
 
 ## 提取、打包与本地安装
 

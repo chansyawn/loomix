@@ -52,7 +52,7 @@ export function ItemDisplayCard({
         <ItemDisplayBase quality={quality} />
         <ResourceImage
           image={image}
-          name=""
+          alt=""
           variant="thumbnail"
           className={cn(
             "absolute inset-x-[12%] top-[-9%] aspect-auto h-[95%] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1",

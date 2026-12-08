@@ -21,7 +21,7 @@ function StageThumbnail({ stage, position }: { stage: Stage; position?: number }
     >
       <ResourceImage
         image={stage.image}
-        name=""
+        alt=""
         variant="thumbnail"
         className="mx-auto size-14 max-w-full"
       />

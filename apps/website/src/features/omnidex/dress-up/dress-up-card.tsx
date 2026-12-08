@@ -34,7 +34,7 @@ function OutfitCardArtwork({ quality, image }: { quality: number | null; image?:
         <div className="absolute inset-x-0 top-[-9.434%] bottom-0 overflow-hidden [clip-path:inset(0_0_26%)]">
           <ResourceImage
             image={image}
-            name=""
+            alt=""
             variant="cover"
             className="absolute bottom-[1.293%] left-1/2 w-[153.846%] -translate-x-1/2 motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
           />

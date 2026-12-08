@@ -47,7 +47,7 @@ export function dishesDetailPresentation(
       content: <DishRecipe detail={detail} prices={prices} />,
     });
   return {
-    image: <ResourceImage image={record.image} name={record.name} className="aspect-2/1" eager />,
+    image: <ResourceImage image={record.image} alt={record.name} className="aspect-2/1" eager />,
     fields: [textField("口味", record.tastes?.join("、")), catalogTagField("星系风味", origins)],
     sourceFields: record.chanceSource
       ? [textField("概率获取条件", chanceSourceLabel(record.chanceSource))]

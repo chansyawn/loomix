@@ -21,6 +21,8 @@ test("帮助可从工作区之外调用，且不初始化客户端或工具", ()
   ]) {
     const help = run(...args);
     assert.equal(help.status, 0, help.stderr);
+    assert.match(help.stdout, /client resolve --output PATH/);
+    assert.match(help.stdout, /client download \[--lock PATH\] \[--jobs 1-32\]/);
     assert.match(help.stdout, /package --extraction ID\|NAME/);
     assert.match(help.stdout, /refresh \[--snapshot ID\]/);
     assert.match(help.stdout, /install-resources --resource-package ID\|NAME/);
@@ -39,6 +41,10 @@ test("命令拒绝无效 ID、多余参数和旧命令", () => {
     [["client", "import"], /Missing --source/],
     [["client", "import", "--source", "one", "--source", "two"], /Repeated option/],
     [["client", "select", "--snapshot", id], /Unknown command/],
+    [["client", "sync"], /Unknown command/],
+    [["client", "resolve"], /Missing --output path/],
+    [["client", "download", "--lock="], /Empty --lock path/],
+    [["client", "download", "--jobs", "0"], /--jobs must be an integer/],
     [["init", "--snapshot", "short"], /Invalid snapshot identity/],
     [["refresh", "--snapshot="], /Invalid snapshot identity/],
     [["extract", "--environment", "short"], /Invalid environment identity/],

@@ -113,7 +113,15 @@ function setup(
         unlockCondition: null,
         cookware: null,
         tastes: null,
-        slots: [],
+        slots: [
+          { kind: "item", position: 1, itemId: 1 },
+          {
+            kind: "tags",
+            position: 2,
+            expression: { kind: "tag", tagId: 10 },
+            itemIds: [1, 2, 3],
+          },
+        ],
         chanceSource: null,
       },
     },
@@ -192,6 +200,20 @@ function setup(
       itemId: 63,
       currencyItemId: 200002,
       price: { kind: "ingredients" },
+    },
+    {
+      id: "glennsGoods:1",
+      shopId: "glennsGoods",
+      itemId: 1,
+      currencyItemId: 200002,
+      price: { kind: "base", amount: 2 },
+    },
+    {
+      id: "glennsGoods:2",
+      shopId: "glennsGoods",
+      itemId: 2,
+      currencyItemId: 200002,
+      price: { kind: "base", amount: 9 },
     },
   );
   const request = vi.fn(
@@ -330,9 +352,21 @@ test.each([
     recycle ? [{ kind: "base", amount: 10 }] : [],
   );
   expect(entry?.quotes).toBeUndefined();
-  expect(entry?.recycle?.map(({ price }) => price)).toEqual(
-    id === 63 ? [{ kind: "ingredients" }] : [],
+  expect(entry?.recycle?.map(({ price }) => price)).toMatchObject(
+    id === 63 ? [{ kind: "ingredients", estimate: { min: 4, max: 13 } }] : [],
   );
+});
+
+test("菜肴详情读取指定和候选食材的格连回收价，保留菜谱卡报价", async () => {
+  const router = setup("/catalog/63#slot-2");
+  await router.load();
+  const prices = detailLoaderData(router)?.cardPrices;
+  expect(Object.keys(prices ?? {})).toEqual(["1", "2", "64"]);
+  expect(prices?.[1]?.recycle).toMatchObject([
+    { shop: { id: "glennsGoods" }, currency: { name: "碎钱" }, price: { kind: "base", amount: 2 } },
+  ]);
+  expect(prices?.[2]?.recycle).toMatchObject([{ price: { kind: "base", amount: 9 } }]);
+  expect(prices?.[64]?.recycle).toMatchObject([{ price: { kind: "base", amount: 10 } }]);
 });
 
 test.each([

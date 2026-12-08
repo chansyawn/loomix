@@ -23,6 +23,8 @@ export function useGameplayAccordion(kind: GameplayAnchorKind, ids: readonly num
     if (invalidAnchor) document.querySelector(wikiScrollSelector)?.scrollTo(0, 0);
   }, [hash, invalidAnchor]);
   return {
+    hash,
+    target,
     value: expansion.value,
     onValueChange: (value: string[]) => setExpansion({ hash, value }),
   };
