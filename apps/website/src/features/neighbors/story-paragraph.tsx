@@ -20,7 +20,7 @@ export function StoryParagraph({
     <ResourceImage
       variant="illustration"
       image={paragraph.image}
-      name={`${title} · 插图 ${sequence}`}
+      alt={`${title} · 插图 ${sequence}`}
       className={cn(
         "mx-auto w-full rounded-lg bg-story-illustration p-2 **:[[role=img]]:text-story-illustration-foreground",
         layout === "portrait-image" ? "aspect-2/3" : "aspect-square",

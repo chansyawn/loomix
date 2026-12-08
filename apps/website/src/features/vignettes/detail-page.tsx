@@ -33,7 +33,7 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
       image={
         <ResourceImage
           image={entry.image}
-          name={entry.name}
+          alt={entry.name}
           variant="cover"
           eager
           className="aspect-2/1"

@@ -1,6 +1,6 @@
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
 import { use, type ReactElement, type ReactNode } from "react";
-import { Item } from "@/ui/components/item";
+import { Item, ItemActions } from "@/ui/components/item";
 import { cn } from "@/ui/lib/utils";
 import { RelationLinkState } from "@/features/entry-relations/relation-link-state";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -12,7 +12,6 @@ type RelationItemContentProps = {
   name: string;
   media?: RelationItemMedia;
   thumbnailSize?: "default" | "wide";
-  quantity?: number;
   note?: string;
   quality?: number | null;
 };
@@ -50,54 +49,68 @@ export function GameplayRelationItem({
 }) {
   const state = use(RelationLinkState);
   const link = destination && { ...destination, state: state ?? destination.state };
+  const hasTrailing = trailing != null && typeof trailing !== "boolean";
   const content = <RelationItemContent {...contentProps} layout={variant} />;
-  if (trailing != null) {
-    const mainClass =
-      "group/relation-link flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring";
-    return (
-      <Item
-        size="xs"
-        variant="muted"
-        className={cn("min-w-0 flex-nowrap", variant === "inline" ? "flex-1" : "h-full")}
-      >
-        {link ? (
-          <Link {...link} className={mainClass}>
-            {content}
-          </Link>
-        ) : (
-          <div className={mainClass}>{content}</div>
-        )}
-        <div className="shrink-0 text-xs text-muted-foreground">{trailing}</div>
-      </Item>
-    );
-  }
+  const inlineClass =
+    "inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5 text-sm/6 whitespace-nowrap";
+  const mainClass =
+    variant === "inline"
+      ? cn(inlineClass, hasTrailing && "shrink rounded-md")
+      : "flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md";
+  const main = link ? (
+    <Link
+      {...link}
+      className={cn(
+        mainClass,
+        "group/relation-link outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      )}
+    >
+      {content}
+    </Link>
+  ) : (
+    <div className={mainClass}>{content}</div>
+  );
+
+  const trailingContent = hasTrailing ? (
+    <ItemActions className="max-w-1/2 min-w-0 shrink-0">{trailing}</ItemActions>
+  ) : null;
+
   if (variant === "inline") {
-    const layoutClass =
-      "inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5 text-sm/6 whitespace-nowrap";
-    return link ? (
-      <Link
-        {...link}
-        className={cn(
-          layoutClass,
-          "group/relation-link outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        )}
-      >
-        {content}
-      </Link>
+    return hasTrailing ? (
+      <div className={inlineClass}>
+        {main}
+        {trailingContent}
+      </div>
     ) : (
-      <div className={layoutClass}>{content}</div>
+      main
     );
   }
 
   return (
     <Item
-      size="sm"
+      size="xs"
       variant="muted"
-      render={link ? <Link {...link} /> : undefined}
-      className="min-w-0 flex-nowrap"
+      render={hasTrailing || !link ? undefined : <Link {...link} className="group/relation-link" />}
+      className={cn("min-w-0 flex-nowrap", hasTrailing && "h-full")}
     >
-      {content}
+      {hasTrailing ? (
+        <>
+          {main}
+          {trailingContent}
+        </>
+      ) : (
+        content
+      )}
     </Item>
+  );
+}
+
+export function RelationQuantity({ value }: { value: number }) {
+  const label = `×${value}`;
+  return (
+    <span className="min-w-0 truncate text-xs font-medium tabular-nums" title={label}>
+      {label}
+    </span>
   );
 }
 
@@ -105,12 +118,10 @@ export function RelationItemContent({
   name,
   media,
   thumbnailSize = "default",
-  quantity,
   note,
   quality,
   layout,
 }: RelationItemContentProps & { layout: keyof typeof labelClasses }) {
-  const quantityLabel = quantity === undefined ? undefined : `×${quantity}`;
   const qualityBackground = quality == null ? undefined : thumbnailQualityBackgrounds[quality];
   const qualityName = quality == null ? undefined : qualityNames[quality];
   const qualityLabel = qualityName ? `品阶：${qualityName}` : undefined;
@@ -141,7 +152,7 @@ export function RelationItemContent({
           style={qualityBackground ? { background: qualityBackground } : undefined}
         >
           {typeof media === "string" || media === null ? (
-            <ResourceImage image={media} name="" variant="thumbnail" className="size-full" />
+            <ResourceImage image={media} alt="" variant="thumbnail" className="size-full" />
           ) : (
             media
           )}
@@ -149,14 +160,6 @@ export function RelationItemContent({
       )}
       {label}
       {qualityLabel && <span className="sr-only">{qualityLabel}</span>}
-      {quantityLabel !== undefined && (
-        <span
-          className="max-w-1/2 shrink-0 truncate text-xs font-medium tabular-nums"
-          title={quantityLabel}
-        >
-          {quantityLabel}
-        </span>
-      )}
     </>
   );
 }

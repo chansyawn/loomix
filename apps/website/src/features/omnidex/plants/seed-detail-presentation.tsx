@@ -34,7 +34,7 @@ export function seedDetailPresentation(
     { id: "plant-growth-heading", title: "生长阶段", content: <SeedGrowthStages seed={record} /> },
   ];
   return {
-    image: <ResourceImage image={record.image} name={record.name} eager />,
+    image: <ResourceImage image={record.image} alt={record.name} eager />,
     classification: "种子",
     resultFields,
     relatedFields,

@@ -24,7 +24,7 @@ export function SeriesImage({
     return (
       <ResourceImage
         image={image}
-        name={name}
+        alt={variant === "detail" ? name : ""}
         variant="cover"
         className={sizeClass}
         eager={eager}
@@ -43,7 +43,7 @@ export function SeriesImage({
         <ResourceImage
           key={item.id}
           image={item.image}
-          name={item.name}
+          alt={variant === "detail" ? item.name : ""}
           variant="thumbnail"
           className="aspect-auto size-full min-h-0 min-w-0"
           eager={eager}

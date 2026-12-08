@@ -48,7 +48,7 @@ export function NeighborCard({ neighbor }: { neighbor: NeighborDetail }) {
         <DisplayBase />
         <ResourceImage
           image={portrait?.image ?? null}
-          name=""
+          alt=""
           variant="thumbnail"
           className="absolute inset-x-[5%] top-[-8%] aspect-auto h-[99%]"
         />

@@ -48,7 +48,7 @@ export function CurrencyIcon({
       className="inline-flex size-4 shrink-0 items-center"
     >
       {currency.image ? (
-        <ResourceImage image={currency.image} name="" variant="thumbnail" className="size-full" />
+        <ResourceImage image={currency.image} alt="" variant="thumbnail" className="size-full" />
       ) : (
         <CoinsIcon aria-hidden="true" className="size-3.5" />
       )}

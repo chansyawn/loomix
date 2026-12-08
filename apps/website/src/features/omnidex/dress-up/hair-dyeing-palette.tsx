@@ -5,7 +5,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import type { HairDyeingRegion, HairDyeingSwatch } from "./hair-dyeing";
 import { SwatchFace } from "./swatch-face";
 import type { ResourceState } from "@/features/resources/use-resource";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import {
+  GameplayRelationItem,
+  RelationQuantity,
+} from "@/features/entry-relations/gameplay-relation-item";
 import { catalogEntryLocation } from "../entry-location";
 
 export const hairDyeingSectionId = "hair-dyeing";
@@ -145,7 +148,7 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
                   <GameplayRelationItem
                     name={cost.name}
                     media={cost.image}
-                    quantity={cost.quantity}
+                    trailing={<RelationQuantity value={cost.quantity} />}
                     variant="inline"
                     destination={cost.browsable === false ? undefined : catalogEntryLocation(cost)}
                   />

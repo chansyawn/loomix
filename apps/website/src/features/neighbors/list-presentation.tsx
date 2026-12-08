@@ -27,7 +27,7 @@ export const neighborColumns: ListColumn<NeighborDetail>[] = [
       <div className="flex min-w-0 items-center gap-3">
         <ResourceImage
           image={neighbor.portrait?.image ?? null}
-          name=""
+          alt=""
           variant="thumbnail"
           className="size-10 shrink-0 rounded-md"
         />

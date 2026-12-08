@@ -85,7 +85,7 @@ export function DishRecipe({
                     className="aspect-212/254 w-full"
                   />
                 ) : (
-                  <ResourceImage image={item.image} name={item.name} variant="thumbnail" />
+                  <ResourceImage image={item.image} alt="" variant="thumbnail" />
                 )}
               </Link>
               <div className="col-start-2 grid min-w-0 gap-1 text-sm wrap-anywhere @md/recipes:col-start-1 @md/recipes:text-center">

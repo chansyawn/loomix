@@ -27,7 +27,7 @@ export function vignetteColumns(origin?: VignetteOrigin): ListColumn<VignetteSum
         <div className="flex min-w-0 items-center gap-2">
           <ResourceImage
             image={entry.image}
-            name=""
+            alt=""
             variant="thumbnail"
             className="aspect-2/1 w-12 shrink-0 rounded-md"
           />

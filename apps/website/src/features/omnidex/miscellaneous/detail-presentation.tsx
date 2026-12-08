@@ -12,7 +12,7 @@ export function miscellaneousDetailPresentation(
     collapsible: false,
   });
   return {
-    image: <ResourceImage image={detail.record.image} name={detail.record.name} eager />,
+    image: <ResourceImage image={detail.record.image} alt={detail.record.name} eager />,
     sourceFields: fields,
     sections: [],
   };

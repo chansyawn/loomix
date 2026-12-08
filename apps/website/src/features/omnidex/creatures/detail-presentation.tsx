@@ -25,7 +25,7 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): CatalogDet
   }
   const { record } = detail;
   return {
-    image: <ResourceImage image={record.image} name={record.name} className="aspect-2/1" eager />,
+    image: <ResourceImage image={record.image} alt={record.name} className="aspect-2/1" eager />,
     classification: record.category,
     fields: [quantityField("尺寸范围", record.sizeRange), textField("学名", record.scientificName)],
     sourceFields: [

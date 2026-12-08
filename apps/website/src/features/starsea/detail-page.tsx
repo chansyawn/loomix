@@ -31,7 +31,7 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
       image={
         <ResourceImage
           image={islet.image}
-          name={islet.name}
+          alt={islet.name}
           variant="cover"
           eager
           className={imageAspect}

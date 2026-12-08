@@ -245,7 +245,7 @@ function ShopCardThumbnail({ card }: { card: NonNullable<ShopRow["card"]> }) {
           )}
         />
       ) : (
-        <ResourceImage image={card.image} name="" variant="thumbnail" className="size-full" />
+        <ResourceImage image={card.image} alt="" variant="thumbnail" className="size-full" />
       )}
     </div>
   );

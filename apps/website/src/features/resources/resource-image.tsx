@@ -12,7 +12,7 @@ const imageVariants = {
 
 interface ResourceImageProps {
   image: string | null;
-  name: string;
+  alt: string;
   variant?: keyof typeof imageVariants;
   eager?: boolean;
   className?: string;
@@ -25,7 +25,7 @@ export function ResourceImage({ image, ...props }: ResourceImageProps) {
 
 function ImageFrame({
   src,
-  name,
+  alt,
   variant = "tile",
   eager = false,
   className,
@@ -34,6 +34,7 @@ function ImageFrame({
   const styles = imageVariants[variant];
   const iconOnly = variant === "thumbnail" || variant === "cover";
   const illustration = variant === "illustration";
+  const fallbackLabel = alt ? `${alt}：暂无图片` : undefined;
   const Frame = illustration ? "div" : "span";
   return (
     <Frame
@@ -42,7 +43,7 @@ function ImageFrame({
       {src && !failed ? (
         <img
           src={src}
-          alt={name}
+          alt={alt}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           onError={() => setFailed(true)}
@@ -50,8 +51,9 @@ function ImageFrame({
         />
       ) : (
         <Frame
-          role={illustration ? "img" : undefined}
-          aria-label={illustration ? `${name}：暂无图片` : undefined}
+          role={fallbackLabel ? "img" : undefined}
+          aria-label={fallbackLabel}
+          aria-hidden={fallbackLabel ? undefined : true}
           className={cn(
             "flex flex-col items-center gap-2 text-muted-foreground",
             illustration && "min-h-32 justify-center p-4",

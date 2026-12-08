@@ -52,7 +52,7 @@ export function VignetteCard({
       <div className={coverClass}>
         <ResourceImage
           image={entry.image}
-          name=""
+          alt=""
           variant="cover"
           className="aspect-auto size-full"
         />

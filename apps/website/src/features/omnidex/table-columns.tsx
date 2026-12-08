@@ -28,7 +28,7 @@ export function CatalogNameCell({
   const layoutClassName = "flex min-w-0 items-center gap-3";
   const media = (
     <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
-      {thumbnail ?? <ResourceImage image={record.image} name="" variant="thumbnail" />}
+      {thumbnail ?? <ResourceImage image={record.image} alt="" variant="thumbnail" />}
     </div>
   );
   const link = location && {

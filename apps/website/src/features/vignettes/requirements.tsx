@@ -4,7 +4,10 @@ import {
   gameplayAnchor,
   useGameplayAccordion,
 } from "@/features/omnidex/entry-detail/gameplay-anchors";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import {
+  GameplayRelationItem,
+  RelationQuantity,
+} from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { Button } from "@/ui/components/button";
 import {
@@ -108,7 +111,7 @@ function RequirementRows({
                   <GameplayRelationItem
                     name={item.name}
                     media={cardFaceMedia(item.image, item.cardBackground)}
-                    quantity={exampleQuantity}
+                    trailing={<RelationQuantity value={exampleQuantity} />}
                     variant="inline"
                     destination={relatedItemLocation(item)}
                   />

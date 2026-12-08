@@ -1,7 +1,10 @@
 import { InspoCardFace } from "@/features/omnidex/inspo-card-face";
 import { RecipeLayout } from "@/features/omnidex/recipe-layout";
 import { catalogEntryLocation, relatedItemLocation } from "@/features/omnidex/entry-location";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import {
+  GameplayRelationItem,
+  RelationQuantity,
+} from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { gameplayAnchor } from "@/features/omnidex/entry-detail/gameplay-anchors";
 import { CardAcquisitionHints } from "@/features/omnidex/card-acquisition-hints";
@@ -68,7 +71,7 @@ export function FurnitureRecipes({
                     <GameplayRelationItem
                       name={item.name}
                       media={cardFaceMedia(item.image, item.cardBackground)}
-                      quantity={quantity}
+                      trailing={<RelationQuantity value={quantity} />}
                       note={!relatedItemLocation(item) ? "无图鉴详情" : undefined}
                       destination={relatedItemLocation(item)}
                     />

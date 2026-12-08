@@ -1,6 +1,9 @@
 import { ArrowRightIcon } from "lucide-react";
 import { Fragment } from "react";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import {
+  GameplayRelationItem,
+  RelationQuantity,
+} from "@/features/entry-relations/gameplay-relation-item";
 import { relatedItemLocation } from "../omnidex/entry-location";
 import type { NeighborDetail } from "./data";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -19,7 +22,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
           <ResourceImage
             variant="illustration"
             image={blueprint.image}
-            name={blueprint.name}
+            alt={blueprint.name}
             className="aspect-3/2"
           />
           <figcaption className="text-sm font-medium wrap-anywhere">
@@ -37,7 +40,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
               <GameplayRelationItem
                 name={material.name}
                 media={material.image}
-                quantity={material.quantity}
+                trailing={<RelationQuantity value={material.quantity} />}
                 destination={relatedItemLocation({
                   id: material.itemId,
                   browsable: material.browsable,
@@ -70,7 +73,7 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
               <ResourceImage
                 variant="illustration"
                 image={stage.image}
-                name={`${stage.name}插图`}
+                alt={`${stage.name}插图`}
                 className="h-[clamp(6.875rem,23cqw,10.5rem)]"
               />
             </div>

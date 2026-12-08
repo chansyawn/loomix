@@ -55,7 +55,7 @@ export function furnitureDetailPresentation(
     image: (
       <ResourceImage
         image={record.image}
-        name={record.name}
+        alt={record.name}
         variant={detail.kind === "set" ? "cover" : "tile"}
         className={detail.kind === "set" ? "aspect-2/1" : undefined}
         eager

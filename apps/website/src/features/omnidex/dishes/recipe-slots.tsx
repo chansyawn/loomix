@@ -89,18 +89,20 @@ function RecipeIngredient({
       note={item.browsable === false ? "无图鉴详情" : undefined}
       destination={item.browsable === false ? undefined : catalogEntryLocation(item)}
       trailing={
-        quote ? (
-          <CompactRecycleValue
-            price={quote.price}
-            currency={quote.currency}
-            shopLink={{
-              ...shopLocation(quote.shop.id, item.name),
-              label: `在${quote.shop.name}搜索「${item.name}」`,
-            }}
-          />
-        ) : (
-          <MissingPrice label="无回收报价" />
-        )
+        <span className="text-xs text-muted-foreground">
+          {quote ? (
+            <CompactRecycleValue
+              price={quote.price}
+              currency={quote.currency}
+              shopLink={{
+                ...shopLocation(quote.shop.id, item.name),
+                label: `在${quote.shop.name}搜索「${item.name}」`,
+              }}
+            />
+          ) : (
+            <MissingPrice label="无回收报价" />
+          )}
+        </span>
       }
     />
   );

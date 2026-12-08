@@ -17,7 +17,7 @@ export function PlantSeriesCard({ series }: { series: PlantSeries }) {
       cover={
         <ResourceImage
           image={series.image}
-          name=""
+          alt=""
           variant="thumbnail"
           className="aspect-auto size-full"
         />
