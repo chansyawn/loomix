@@ -99,7 +99,7 @@ test("同一家具的卡片各自关联卡集提示和来源树木", () => {
     catalog,
     gameplayTags,
     { id: 1, kind: "furniture", name: "椅子" },
-    { ...card, id: 2, name: "椅子卡甲", inspoBoxId: 10 },
+    { ...card, id: 2, name: "椅子卡甲", inspoBoxId: 10, acquisitionHints: ["伐木"] },
     { ...card, id: 3, name: "椅子卡乙", inspoBoxId: null },
     { id: 4, kind: "plant", name: "银杏树", drops: [{ itemId: 2, source: "felling" }] },
     { id: 5, kind: "plant", name: "其他树", drops: [{ itemId: 1, source: "fruit" }] },
@@ -111,14 +111,19 @@ test("同一家具的卡片各自关联卡集提示和来源树木", () => {
     detail: {
       record: {
         inspoCards: [
-          { id: 2, inspoBoxName: "椅子卡集", inspoBoxHint: "星屿商店" },
+          {
+            id: 2,
+            acquisitionHints: ["伐木"],
+            inspoBoxName: "椅子卡集",
+            inspoBoxHint: "星屿商店",
+          },
           { id: 3, inspoBoxName: null, inspoBoxHint: null },
         ],
       },
     },
   });
   expect(catalogCardDetails(data, model).cardDetails).toMatchObject({
-    2: { trees: [{ id: 4, sources: ["felling"] }] },
+    2: { trees: [{ id: 4, name: "银杏树" }] },
     3: { trees: [] },
   });
 });

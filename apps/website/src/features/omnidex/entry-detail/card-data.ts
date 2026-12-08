@@ -1,15 +1,15 @@
-import { recipeSlotItemIds, type ItemOf } from "@loomix/schema/catalog";
+import { recipeSlotItemIds } from "@loomix/schema/catalog";
 import { indexItemRecycleQuotes, type ShopRecycleQuote } from "@/features/shops/quotes";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
+import { sourceTreesForItem } from "../plants/model";
 import type { CatalogDetailData } from "./data";
 import type { CatalogEntryDetail } from "./catalog-entry-detail";
 
-type TreeDropSource = NonNullable<ItemOf<"plant">["drops"]>[number]["source"];
-export type CardSourceTree = {
+type CardSourceTree = {
   id: number;
   name: string;
   image: string | null;
-  sources: TreeDropSource[];
+  note?: string;
 };
 
 export type CardDetail = {
@@ -43,15 +43,11 @@ export function catalogCardDetails(data: CatalogDetailData, model: CatalogEntryD
     cardDetails[id] = {
       purchase: data.view.purchaseQuotes.get(id),
       recycle: quotes.get(id) ?? [],
-      trees: (data.view.plants.sourceTreesByItemId.get(id) ?? []).map((tree) => ({
-        id: tree.id,
-        name: tree.name,
-        image: tree.image,
-        sources: [
-          ...new Set(
-            tree.treeDrops?.filter((drop) => drop.itemId === id).map((drop) => drop.source),
-          ),
-        ],
+      trees: sourceTreesForItem(data.view.plants, id).map(({ id, name, image, note }) => ({
+        id,
+        name,
+        image,
+        note,
       })),
     };
   }

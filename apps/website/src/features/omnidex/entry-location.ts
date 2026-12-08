@@ -7,6 +7,7 @@ export const catalogEntryPath = "/catalog/$id";
 export const catalogEntryRouteId = "/catalog_/$id";
 export const dishRecipeAnchor = "dish-recipe";
 export const furnitureRecipesAnchor = "furniture-recipes";
+export const plantDropsAnchor = "plant-drops";
 export const catalogCardChapters = {
   inspoCard: { id: "inspo-cards", title: "创想卡" },
   cookingRecipeItem: { id: "cooking-recipe-cards", title: "菜谱卡" },
