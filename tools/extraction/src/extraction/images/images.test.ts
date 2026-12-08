@@ -136,6 +136,7 @@ test("跨领域共享对象只导一次，不同对象相同 PNG 仅共享内容
       resolvePath: (relative: string) => path.join(root, relative),
       tool: "tool-bytes-v1",
       implementation: "implementation-v1",
+      jobs: 2,
       exporter,
     };
     await assert.rejects(exportOriginals(options), /Interrupted/);

@@ -10,7 +10,8 @@ import {
   verifyStageInputs,
 } from "../workflow/manifest.ts";
 import { readVerifiedEnvironment } from "../environment/verify.ts";
-import type { Manifest, StageLocation } from "../workflow/manifest.ts";
+import type { Manifest, StageLocation, StageManifest } from "../workflow/manifest.ts";
+import { defaultExportJobs } from "../workflow/concurrency.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash, toolIdentity } from "../workflow/identity.ts";
 import { extractionId } from "../workflow/extraction-identity.ts";
@@ -38,7 +39,14 @@ import {
   parseFlowerHybridization,
 } from "./external/flower-hybridization.ts";
 
-export async function extract(environmentReference: string): Promise<StageLocation> {
+export interface ExtractionStage extends StageLocation {
+  freshlyVerified?: StageManifest<"extraction">;
+}
+
+export async function extract(
+  environmentReference: string,
+  jobs = defaultExportJobs,
+): Promise<ExtractionStage> {
   const { directory: environmentDirectory, id: environmentId } = resolveStage(
     "environment",
     environmentReference,
@@ -80,7 +88,7 @@ export async function extract(environmentReference: string): Promise<StageLocati
   };
   const id = extractionId(identityInputs);
   const destination = stageOutput("extraction", id, environmentDirectory);
-  const manifest = await sealExtraction(destination, async (staging) => {
+  const { manifest, reused } = await sealExtraction(destination, async (staging) => {
     try {
       const decoded = await cachedDirectory(
         path.join(cacheRoot(), "decode"),
@@ -96,6 +104,7 @@ export async function extract(environmentReference: string): Promise<StageLocati
             work,
             environment: environmentDirectory,
             resolvePath: snapshot.resolvePath,
+            jobs,
           });
           fs.rmSync(path.join(work, "logs"), { recursive: true, force: true });
         },
@@ -133,6 +142,7 @@ export async function extract(environmentReference: string): Promise<StageLocati
         resolvePath: snapshot.resolvePath,
         tool,
         implementation,
+        jobs,
       });
       writeJson(path.join(staging, "originals.json"), originals);
       writeAssembly(staging, assemble(clientReadRecords, originals, flowerHybridization));
@@ -178,5 +188,5 @@ export async function extract(environmentReference: string): Promise<StageLocati
     }
   });
   await verifyStageInputs(manifest, environmentDirectory, environment);
-  return destination;
+  return reused ? destination : { ...destination, freshlyVerified: manifest };
 }

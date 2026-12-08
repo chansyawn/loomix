@@ -22,6 +22,7 @@ interface DecodeOptions {
   work: string;
   environment: string;
   resolvePath: ClientSnapshot["resolvePath"];
+  jobs: number;
 }
 
 function freezeConfig(environment: string, prepared: string, gameRoot: string): ConfigSource {
@@ -57,6 +58,7 @@ export async function prepareSource({
   work,
   environment,
   resolvePath,
+  jobs,
 }: DecodeOptions): Promise<void> {
   const prepared = path.join(work, "prepared");
   removeWithin(prepared, work);
@@ -84,11 +86,17 @@ export async function prepareSource({
     path.join(work, "bindata-manifest.json"),
     await exportBinData(assets, work, resolvePath),
   );
-  await withConfigAssets(readConfigAssets(work, assets), work, resolvePath, (exported) => {
-    writeDyeingInputs(work, new ObbReader(path.join(prepared, "cs.obb")), exported);
-    writeVignetteDiscovery(work, exported);
-    writeGlennsShopUi(work, exported);
-  });
+  await withConfigAssets(
+    readConfigAssets(work, assets),
+    work,
+    resolvePath,
+    (exported) => {
+      writeDyeingInputs(work, new ObbReader(path.join(prepared, "cs.obb")), exported);
+      writeVignetteDiscovery(work, exported);
+      writeGlennsShopUi(work, exported);
+    },
+    jobs,
+  );
 }
 
 export function openSource(work: string): Tables {

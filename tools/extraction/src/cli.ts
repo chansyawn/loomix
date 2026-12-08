@@ -8,20 +8,21 @@ import { downloadClient } from "./client/download/download.ts";
 import { readClientRelease } from "./client/download/release.ts";
 import { resolveClientRelease } from "./client/download/resolve.ts";
 import { atomicJson, resolveStage, type StageLocation } from "./workflow/manifest.ts";
+import { defaultExportJobs, validateJobs } from "./workflow/concurrency.ts";
 
 const usage = `客户端提取
   client resolve --output PATH
   client download [--lock PATH] [--jobs 1-32]
   client import --source PATH
   init [--snapshot ID]
-  extract --environment ID|NAME
+  extract --environment ID|NAME [--jobs 1-32]
   package --extraction ID|NAME
-  refresh [--snapshot ID]
-  verify --resource-package ID|NAME
+  refresh [--snapshot ID] [--jobs 1-32] [--install]
+  verify --resource-package ID|NAME [--jobs 1-32]
   install-resources --resource-package ID|NAME
 
 ID 为完整 SHA-256，NAME 为准确的产物目录名。
-LOOMIX_DATA_ROOT 必须指向共享数据目录。package 生成网站资源包，install-resources 将已验证的资源包安装到当前工作区的 resources/website/。`;
+LOOMIX_DATA_ROOT 必须指向共享数据目录。refresh --install 与 install-resources 将已验证的资源包安装到当前工作区的 resources/website/。`;
 
 const commands = {
   client: null,
@@ -53,7 +54,9 @@ async function main(): Promise<void> {
     help: { type: "boolean", short: "h" },
   };
   if (option) options[option] = { type: "string" };
-  if (command === "client download") options.jobs = { type: "string" };
+  const exportsAssets = command === "extract" || command === "refresh" || command === "verify";
+  if (exportsAssets || command === "client download") options.jobs = { type: "string" };
+  if (command === "refresh") options.install = { type: "boolean" };
   const { values, tokens } = parseArgs({
     args,
     tokens: true,
@@ -76,6 +79,7 @@ async function main(): Promise<void> {
   if (option && option !== "snapshot" && option !== "lock" && argument === undefined)
     throw new Error(`Missing --${option} ${pathOption ? "path" : "ID"}; use --help`);
   if (argument !== undefined && option === "snapshot") assertIdentity(argument, option);
+  const jobs = exportsAssets ? validateJobs(Number(values.jobs ?? defaultExportJobs)) : undefined;
 
   switch (command) {
     case "client resolve": {
@@ -105,7 +109,7 @@ async function main(): Promise<void> {
     }
     case "extract": {
       const { extract } = await import("./extraction/build.ts");
-      printStage("extraction", await extract(requireArgument(argument)));
+      printStage("extraction", await extract(requireArgument(argument), jobs));
       break;
     }
     case "package": {
@@ -114,23 +118,27 @@ async function main(): Promise<void> {
       break;
     }
     case "refresh": {
-      const [{ init }, { extract }, { buildResourcePackage }] = await Promise.all([
-        import("./environment/build.ts"),
-        import("./extraction/build.ts"),
-        import("./resource-package/build.ts"),
-      ]);
+      const [{ init }, { extract }, { buildResourcePackage, buildAndInstallResourcePackage }] =
+        await Promise.all([
+          import("./environment/build.ts"),
+          import("./extraction/build.ts"),
+          import("./resource-package/build.ts"),
+        ]);
       const environment = await init(argument);
-      const extraction = await extract(environment.id);
-      const resourcePackage = await buildResourcePackage(extraction.id);
+      const extraction = await extract(environment.id, jobs);
+      const resourcePackage = values.install
+        ? await buildAndInstallResourcePackage(extraction)
+        : await buildResourcePackage(extraction.id);
       printStage("environment", environment);
       printStage("extraction", extraction);
       printStage("resource-package", resourcePackage);
+      if (values.install) printStage("installed-resource-package", resourcePackage);
       break;
     }
     case "verify": {
       const { verifyResourcePackage } = await import("./verify.ts");
       const resourcePackage = resolveStage("resource-package", requireArgument(argument));
-      await verifyResourcePackage(resourcePackage, { reexportClientSources: true });
+      await verifyResourcePackage(resourcePackage, { reexportClientSources: true, jobs });
       printStage("verified-resource-package", resourcePackage);
       break;
     }

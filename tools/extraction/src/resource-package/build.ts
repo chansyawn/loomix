@@ -18,7 +18,9 @@ import { digest, inventory } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash } from "../workflow/identity.ts";
 import { writeJson } from "../workflow/json.ts";
 import { withLock } from "../workflow/lock.ts";
-import { readVerifiedExtraction } from "../extraction/bundle.ts";
+import { readVerifiedExtraction, verifyUnchangedExtraction } from "../extraction/bundle.ts";
+import type { ExtractionStage } from "../extraction/build.ts";
+import { installLocalResources } from "./install.ts";
 import { renderImages } from "./images.ts";
 import {
   assertPackageFileSet,
@@ -28,6 +30,21 @@ import {
 import { VALIDATION_FILE } from "./files.ts";
 
 export async function buildResourcePackage(extractionReference: string): Promise<StageLocation> {
+  return (await packageExtraction(extractionReference)).destination;
+}
+
+export async function buildAndInstallResourcePackage(
+  stage: ExtractionStage,
+): Promise<StageLocation> {
+  const { destination, freshlyVerified } = await packageExtraction(stage.id);
+  const verification =
+    freshlyVerified && stage.freshlyVerified
+      ? { package: freshlyVerified, extraction: stage.freshlyVerified }
+      : undefined;
+  return installLocalResources(destination.id, verification);
+}
+
+async function packageExtraction(extractionReference: string) {
   const { directory: extractionDirectory, id: extractionId } = resolveStage(
     "extraction",
     extractionReference,
@@ -47,7 +64,7 @@ export async function buildResourcePackage(extractionReference: string): Promise
   });
   const destination = stageOutput("resource-package", resourcePackageId, extractionDirectory);
   const { directory } = destination;
-  await withLock(`${directory}.lock`, async () => {
+  const freshlyVerified = await withLock(`${directory}.lock`, async () => {
     assertStageDestination("resource-package", destination);
     if (fs.existsSync(directory)) {
       try {
@@ -81,15 +98,13 @@ export async function buildResourcePackage(extractionReference: string): Promise
         outputs: await inventory(staging, files),
         result: { passed: true, validation: "passed", failures: [] },
       };
-      await verifyStageInputs(
-        manifest,
-        extractionDirectory,
-        (await readVerifiedExtraction(extractionDirectory, extractionId)).manifest,
-      );
+      await verifyUnchangedExtraction(extractionDirectory, extraction.manifest);
+      await verifyStageInputs(manifest, extractionDirectory, extraction.manifest);
       if ((await implementationRevision()) !== implementation)
         throw new Error("Implementation changed during resource packaging; rerun package");
       await publishManifest(staging, manifest);
       fs.renameSync(staging, directory);
+      return manifest;
     } catch (error) {
       const failures = path.join(cacheRoot(), "failures");
       fs.mkdirSync(failures, { recursive: true });
@@ -107,5 +122,5 @@ export async function buildResourcePackage(extractionReference: string): Promise
       fs.rmSync(staging, { recursive: true, force: true });
     }
   });
-  return destination;
+  return { destination, freshlyVerified };
 }

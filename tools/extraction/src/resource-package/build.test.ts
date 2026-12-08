@@ -23,17 +23,18 @@ import { CLIENT_READ_RECORDS_FILE } from "../extraction/files.ts";
 import { assemble } from "../extraction/assemble/index.ts";
 import { writeAssembly } from "../extraction/bundle.ts";
 import { writeJson } from "../workflow/json.ts";
-import { buildResourcePackage } from "./build.ts";
+import { buildAndInstallResourcePackage, buildResourcePackage } from "./build.ts";
 import { installLocalResources } from "./install.ts";
 import { IMAGE_PROCESSING_REPORT_FILE, WEBSITE_RESOURCE_DIRECTORY } from "./files.ts";
 import { verifyResourcePackage } from "../verify.ts";
+import { verifyExtraction } from "../extraction/verify.ts";
 
 vi.mock("../workflow/identity.ts", () => ({
   profileHash: "a".repeat(64),
   implementationRevision: async () => "b".repeat(64),
 }));
 vi.mock("../extraction/verify.ts", async () => ({
-  verifyExtraction: (await import("../extraction/bundle.ts")).readVerifiedExtraction,
+  verifyExtraction: vi.fn((await import("../extraction/bundle.ts")).readVerifiedExtraction),
 }));
 vi.mock("../environment/verify.ts", () => ({
   verifyEnvironment: (directory: string) => readManifest(directory, "environment"),
@@ -64,6 +65,7 @@ const stage = {
 } as const;
 
 beforeEach(async () => {
+  vi.clearAllMocks();
   workspace.root = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-package-"));
   const installed = path.join(workspace.root, "installed");
   fs.mkdirSync(installed);
@@ -153,6 +155,47 @@ test("资源包拒绝上游清单变化与多余文件，并隔离损坏目录�
       .readdirSync(path.dirname(directory))
       .some((name) => name.startsWith(`${path.basename(directory)}.corrupt-`)),
   ).toBe(true);
+});
+
+test("同次验收和打包复用语义验收，复用旧包时仍执行上游复验", async () => {
+  const stage = resolveStage("extraction", extractionId);
+  const freshlyVerified = await readManifest(stage.directory, "extraction");
+  const resourcePackage = await buildAndInstallResourcePackage({ ...stage, freshlyVerified });
+  expect(verifyExtraction).not.toHaveBeenCalled();
+  const installed = path.join(workspace.root, "installed");
+  expect((await inventory(installed)).filter(({ path }) => path !== ".gitkeep")).toEqual(
+    await inventory(path.join(resourcePackage.directory, WEBSITE_RESOURCE_DIRECTORY)),
+  );
+  expect(await buildAndInstallResourcePackage(stage)).toEqual(resourcePackage);
+  expect(verifyExtraction).toHaveBeenCalledWith(stage.directory, stage.id);
+});
+
+test("新资源包引用既有提取结果时执行完整的安装验收", async () => {
+  const stage = resolveStage("extraction", extractionId);
+  await buildAndInstallResourcePackage(stage);
+  expect(verifyExtraction).toHaveBeenCalledWith(stage.directory, stage.id);
+});
+
+test("同次安装复核原始清单与磁盘文件，失败时保留本地资源", async () => {
+  const stage = resolveStage("extraction", extractionId);
+  const resourcePackage = await buildResourcePackage(extractionId);
+  const verification = {
+    extraction: await readManifest(stage.directory, "extraction"),
+    package: await readManifest(resourcePackage.directory, "resource-package"),
+  };
+  const file = path.join(stage.directory, CLIENT_READ_RECORDS_FILE);
+  const original = fs.readFileSync(file);
+  fs.appendFileSync(file, "\n");
+  await expect(installLocalResources(resourcePackage.id, verification)).rejects.toThrow(
+    "Hash mismatch",
+  );
+  fs.writeFileSync(file, original);
+  const replacement = { ...verification.extraction, createdAt: "2026-10-27T00:00:00.000Z" };
+  await publishManifest(stage.directory, replacement);
+  await expect(installLocalResources(resourcePackage.id, verification)).rejects.toThrow(
+    "Sealed extraction manifest changed",
+  );
+  expect(fs.readdirSync(path.join(workspace.root, "installed"))).toEqual([".gitkeep"]);
 });
 
 test("打包、验收和安装遇到旧阶段格式时提示重新生成", async () => {

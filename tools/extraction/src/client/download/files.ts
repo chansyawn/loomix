@@ -35,29 +35,6 @@ export function checkBytes(
     throw new Error(`Manifest size or MD5 mismatch: ${name}`);
 }
 
-export async function forEachFile<T>(
-  items: Iterable<T>,
-  jobs: number,
-  visit: (item: T) => Promise<void>,
-): Promise<void> {
-  const iterator = items[Symbol.iterator]();
-  let failed = false;
-  async function worker() {
-    try {
-      while (!failed) {
-        const next = iterator.next();
-        if (next.done) return;
-        await visit(next.value);
-      }
-    } catch (error) {
-      failed = true;
-      throw error;
-    }
-  }
-  const results = await Promise.allSettled(Array.from({ length: jobs }, worker));
-  for (const result of results) if (result.status === "rejected") throw result.reason;
-}
-
 export async function stageFile(
   entry: VersionEntry,
   target: string,

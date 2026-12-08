@@ -5,6 +5,7 @@ import { digest } from "../../workflow/hashing.ts";
 import { errorMessage } from "../../workflow/errors.ts";
 import { readJson } from "../../workflow/json.ts";
 import { withLock } from "../../workflow/lock.ts";
+import { validateJobs } from "../../workflow/concurrency.ts";
 import { atomicJson } from "../../workflow/manifest.ts";
 import {
   findSnapshot,
@@ -21,8 +22,7 @@ import { installBase, loadBaseFiles } from "./sophon.ts";
 const snapshotRecord = z.strictObject({ id: z.hash("sha256") });
 
 export async function downloadClient(input: ClientRelease, jobs: number): Promise<ClientSnapshot> {
-  if (!Number.isSafeInteger(jobs) || jobs < 1 || jobs > 32)
-    throw new Error("--jobs must be an integer from 1 to 32");
+  validateJobs(jobs);
   const release = clientReleaseSchema.parse(input);
   const id = digest(release);
   const store = clientsRoot();
