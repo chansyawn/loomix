@@ -34,6 +34,20 @@ function matchesStandardStarMultipliers(amounts: readonly [number, number, numbe
   );
 }
 
+function RecycleStars({ stars }: { stars: number }) {
+  return (
+    <span role="img" aria-label={`${stars} 星`} className="flex items-center gap-1">
+      {Array.from({ length: stars }, (_, position) => (
+        <Astroid
+          key={position}
+          aria-hidden="true"
+          className="size-3.5 shrink-0 fill-current stroke-none"
+        />
+      ))}
+    </span>
+  );
+}
+
 export function CurrencyIcon({
   currency,
   shopLink,
@@ -153,15 +167,7 @@ export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
           label: `${stars} 星，${numbers.format(amount)} ${currency.name}`,
           lines: [
             <span className="flex items-center gap-2">
-              <span role="img" aria-label={`${stars} 星`} className="flex items-center gap-1">
-                {Array.from({ length: stars }, (_, position) => (
-                  <Astroid
-                    key={position}
-                    aria-hidden="true"
-                    className="size-3.5 shrink-0 fill-current stroke-none"
-                  />
-                ))}
-              </span>
+              <RecycleStars stars={stars} />
               {showMultipliers ? (
                 <span className="tabular-nums">{`×${creatureStarMultiplierLabels[index]}`}</span>
               ) : null}
@@ -189,7 +195,7 @@ export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueP
   const tooltip: QuoteTooltipDetails = {
     label: `基础回收价 ${numbers.format(base)} ${currency.name}，查看各星级回收价`,
     lines: [
-      <span className="grid grid-cols-[auto_auto_auto] gap-x-3 gap-y-1 whitespace-nowrap tabular-nums">
+      <span className="grid grid-cols-[max-content_auto_max-content_auto] gap-x-3 gap-y-1 whitespace-nowrap tabular-nums">
         {price.amounts.map((amount, index) => {
           const stars = index + 1;
           const multiplier = standard
@@ -198,11 +204,12 @@ export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueP
               ? `约 ×${effectiveMultipliers.format(amount / base)}`
               : "—";
           return (
-            <span key={stars} className="col-span-3 grid grid-cols-subgrid">
-              <span>{stars} 星</span>
+            <span key={stars} className="col-span-4 grid grid-cols-subgrid items-center">
+              <RecycleStars stars={stars} />
               <span className="text-right">{multiplier}</span>
-              <span className="text-right">
-                {numbers.format(amount)} {currency.name}
+              <span className="col-span-2 grid grid-cols-subgrid items-center gap-x-1">
+                <CurrencyIcon currency={currency} />
+                <span className="text-right">{numbers.format(amount)}</span>
               </span>
             </span>
           );
