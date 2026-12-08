@@ -2,6 +2,7 @@ import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router"
 import type { CatalogCardKind } from "@loomix/schema/catalog";
 import { shopIdFromPath, shopLocation, shopsPath } from "@/features/shops/location";
 import { catalogItem, omnidexNavigation } from "./list-navigation";
+import { hasCompleteCardFace, type CardReference } from "./cards/data";
 
 export const catalogEntryPath = "/catalog/$id";
 export const catalogEntryRouteId = "/catalog_/$id";
@@ -85,15 +86,30 @@ export function priceEntryLocation(id: number, hasPurchase: boolean) {
   };
 }
 
-export function catalogCardLocation(cardKind: CatalogCardKind, targetId: number) {
-  return { ...catalogEntryLocation({ id: targetId }), hash: catalogCardChapters[cardKind].id };
+export function catalogCardLocation(
+  cardKind: CatalogCardKind,
+  targetId: number,
+  overviewOnly?: boolean,
+) {
+  return {
+    ...catalogEntryLocation({ id: targetId }),
+    hash: overviewOnly ? undefined : catalogCardChapters[cardKind].id,
+  };
+}
+
+export function cardReferenceLocation({ kind, targetId, face }: CardReference) {
+  return catalogCardLocation(
+    kind,
+    targetId,
+    kind === "appearanceUnlockCard" && !hasCompleteCardFace(face),
+  );
 }
 
 export function relatedItemLocation(item: {
   id: number;
   browsable?: boolean;
-  card?: { kind: CatalogCardKind; targetId: number };
+  card?: CardReference;
 }) {
-  if (item.card) return catalogCardLocation(item.card.kind, item.card.targetId);
+  if (item.card) return cardReferenceLocation(item.card);
   return item.browsable === false ? undefined : catalogEntryLocation(item);
 }

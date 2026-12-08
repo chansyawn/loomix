@@ -18,7 +18,7 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
     case "card":
       return {
         ...(target.kind === "card"
-          ? catalogCardLocation(target.cardKind, target.targetId)
+          ? catalogCardLocation(target.cardKind, target.targetId, target.overviewOnly)
           : catalogEntryLocation(target)),
         state: { omnidexOrigin: omnidexOrigin(origin) },
       };

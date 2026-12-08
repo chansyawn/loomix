@@ -88,7 +88,13 @@ test("卡片各自可搜索，同一产物可以关联多张卡，无有效详�
   expect(rows.filter((row) => row.kind === "card")).toMatchObject([
     { id: 2, cardKind: "inspoCard", targetId: 1, aliases: ["木椅"] },
     { id: 3, cardKind: "inspoCard", targetId: 1, aliases: ["木椅"] },
-    { id: 6, cardKind: "appearanceUnlockCard", targetId: 5, aliases: ["马尾"] },
+    {
+      id: 6,
+      cardKind: "appearanceUnlockCard",
+      targetId: 5,
+      aliases: ["马尾"],
+      overviewOnly: true,
+    },
     { id: 8, cardKind: "cookingRecipeItem", targetId: 7, aliases: ["粥"] },
   ]);
   expect(rows.find((row) => row.id === 1)).toEqual({

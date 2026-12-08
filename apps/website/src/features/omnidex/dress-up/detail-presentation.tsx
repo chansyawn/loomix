@@ -8,6 +8,7 @@ import type { ResourceState } from "@/features/resources/use-resource";
 import type { HairDyeingRegion } from "./hair-dyeing";
 import { textField } from "@/features/wiki-pages/detail-page/field-model";
 import { catalogCardsSection } from "../cards/detail-section";
+import { hasCompleteCardFace } from "../cards/data";
 import type { CardDetailsIndex } from "../entry-detail/card-data";
 
 export function dressUpDetailPresentation(
@@ -24,8 +25,10 @@ export function dressUpDetailPresentation(
     sections.push(...members.sections);
   } else if (detail.kind === "neighborOutfit") {
     fields.push(textField("部位", detail.slotName), textField("可用体型", detail.modelSizes));
-  } else if (detail.kind === "appearance" && detail.record.unlockCards.length) {
-    sections.push(catalogCardsSection("appearanceUnlockCard", detail.record.unlockCards, cards));
+  } else if (detail.kind === "appearance") {
+    const unlockCards = detail.record.unlockCards.filter(({ face }) => hasCompleteCardFace(face));
+    if (unlockCards.length)
+      sections.push(catalogCardsSection("appearanceUnlockCard", unlockCards, cards));
   }
   if (hairDyeing && (hairDyeing.status !== "ready" || hairDyeing.value.length > 0))
     sections.push({

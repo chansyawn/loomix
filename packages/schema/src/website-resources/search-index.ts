@@ -26,6 +26,7 @@ export const SearchIndexSchema = z
       kind: z.literal("card"),
       cardKind: z.enum(catalogCardKinds),
       targetId: IdSchema,
+      overviewOnly: z.literal(true).optional(),
     }),
     record.extend({
       kind: z.enum(["neighbor", "region", "islet", "vignette", "flowerSeries"]),
@@ -56,6 +57,8 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
       id: card.id,
       targetId: target.id,
       name: card.name,
+      ...(card.kind === "appearanceUnlockCard" &&
+        (!card.front || !target.image) && { overviewOnly: true }),
       ...(card.name !== target.name && { aliases: [target.name] }),
     });
   }

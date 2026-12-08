@@ -130,6 +130,12 @@ export function CatalogEntryPage({
   const detailSections = [...sections];
   if (model.category === "miscellaneous") detailSections.push(...utilityUseSections(utilityDyeing));
   const { acquisitionHints } = record.record;
+  const acquisition =
+    "kind" in record.record &&
+    record.record.kind === "appearance" &&
+    record.record.initiallyAvailable
+      ? ["初始可用", ...(acquisitionHints ?? [])]
+      : (acquisitionHints ?? []);
   const acquisitionLabel =
     "memberKind" in record.record
       ? record.record.memberKind === "furniture"
@@ -147,7 +153,7 @@ export function CatalogEntryPage({
       {
         kind: "textList",
         label: acquisitionLabel,
-        value: acquisitionHints ?? [],
+        value: acquisition,
         separator: " ·",
       },
       ...(model.category === "miscellaneous" ? paymentShopFields(model.paymentShops) : []),

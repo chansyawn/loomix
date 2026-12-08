@@ -28,6 +28,10 @@ export type InspoCardView = CardView & {
   inspoBoxHint: string | null;
 };
 
+export function hasCompleteCardFace(face: CardFaceData) {
+  return Boolean(face.background && face.foreground);
+}
+
 export function createCardProjector(
   items: ReadonlyMap<number, Item>,
   imageIndex: Pick<ImageIndex, "images">,

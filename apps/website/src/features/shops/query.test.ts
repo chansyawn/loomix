@@ -401,7 +401,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       card: {
         kind: "appearanceUnlockCard",
         face: { background: null, foreground: "hairstyle" },
-        location: { to: "/catalog/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
+        location: { to: "/catalog/$id", params: { id: "7" }, hash: undefined },
       },
     },
   ]);

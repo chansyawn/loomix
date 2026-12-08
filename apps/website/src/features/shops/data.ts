@@ -13,7 +13,7 @@ import { createResourceReader } from "@/features/resources/reader";
 import { catalogCategory, type CatalogCategory } from "@/features/omnidex/category";
 import { createCardProjector, type CardReference } from "@/features/omnidex/cards/data";
 import { indexListedItems } from "@/features/omnidex/data/listed-items";
-import { catalogCardLocation } from "@/features/omnidex/entry-location";
+import { cardReferenceLocation } from "@/features/omnidex/entry-location";
 import { defaultShopId, shopOrder } from "./location";
 import { createRecyclePricePresenter, type RecycleDisplayPrice } from "./recycle-price";
 import {
@@ -34,7 +34,7 @@ export type ShopRow = {
   clothing: { category: string | null; wearer: "player" | "neighbor" } | null;
   image: string | null;
   hasDetail: boolean;
-  card?: CardReference & { location: ReturnType<typeof catalogCardLocation> };
+  card?: CardReference & { location: ReturnType<typeof cardReferenceLocation> };
   purchase: PurchaseQuote[];
   purchaseRangesByCurrency: Map<number, { min: number; max: number }>;
   recycle?: { price: RecycleDisplayPrice; currency: PriceCurrency };
@@ -86,7 +86,7 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
         kind: card.kind,
         targetId: card.targetId,
         face: card.face,
-        location: catalogCardLocation(card.kind, card.targetId),
+        location: cardReferenceLocation(card),
       },
       purchase: [],
       purchaseRangesByCurrency: new Map(),

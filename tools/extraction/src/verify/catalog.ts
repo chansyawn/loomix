@@ -205,11 +205,14 @@ export function verifyCatalogSources(
     const encyclopedia = tables.rows(profile.roots.content).find((row) => tables.id(row) === id);
     let kind: string;
     let category: string | null = null;
-    const appearanceTag = appearance.get(id);
-    if (appearanceTag) {
+    const appearanceAdmission = appearance.get(id);
+    if (appearanceAdmission) {
       kind = "appearance";
+      const { tag: appearanceTag, initiallyAvailable } = appearanceAdmission;
       const tag = byName.get(appearanceTag)!;
       category = tables.key(tagDisplay[tag.TagId]?.nameInGame?.textId) ?? appearanceTag;
+      assert.ok(item?.kind === "appearance", `Missing appearance ${id}`);
+      assert.equal(item.initiallyAvailable, initiallyAvailable, `Initial availability ${id}`);
     } else if (mysteryDishes.has(id)) {
       kind = "dish";
     } else if (override && !encyclopedia) {
@@ -551,5 +554,5 @@ export function verifyCatalogSources(
     sorted([...references].filter((id) => !formal.has(id))),
     "Exact reference item closure",
   );
-  return new Set([...appearance].filter(([, tag]) => tag === "发型").map(([id]) => id));
+  return new Set([...appearance].filter(([, { tag }]) => tag === "发型").map(([id]) => id));
 }

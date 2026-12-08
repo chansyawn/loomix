@@ -49,3 +49,20 @@ test.each([
     state: { omnidexOrigin: { href: origin.href, index: 0 } },
   });
 });
+
+test("无卡面的外观解锁卡搜索定位到外观概览", () => {
+  const origin = from("/catalog");
+  expect(
+    searchLocation(
+      {
+        kind: "card",
+        cardKind: "appearanceUnlockCard",
+        id: 21,
+        targetId: 42,
+        name: "外观卡",
+        overviewOnly: true,
+      },
+      origin,
+    ),
+  ).toMatchObject({ to: "/catalog/$id", params: { id: "42" }, hash: undefined });
+});

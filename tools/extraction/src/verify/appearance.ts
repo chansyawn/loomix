@@ -43,7 +43,10 @@ export function verifyAppearanceAdmissions(
   const giftContents = tables
     .rows(roots.giftItems)
     .filter((row) => tables.id(row) === 160007 && tables.uint(row, 1) === 60673);
-  const admissions = new Map<number, (typeof appearanceTags)[number]>();
+  const admissions = new Map<
+    number,
+    { tag: (typeof appearanceTags)[number]; initiallyAvailable?: true }
+  >();
   const investigations: AppearanceInvestigation[] = [];
   for (const item of [...tables.rows(profile.roots.items)].sort(
     (left, right) => tables.id(left) - tables.id(right),
@@ -68,9 +71,13 @@ export function verifyAppearanceAdmissions(
     const itemCards = new Map(
       cards.filter((row) => tables.uint(row, 3) === id).map((row) => [tables.id(row), row]),
     );
-    const sources: AppearanceSource[] = [...itemCards.values()]
+    const initialSources = [...itemCards.values()]
       .filter((row) => tables.uint(row, 4) === 1)
-      .map((row) => ({ kind: "initial", rows: [cite(row, [0, 3, 4])] }));
+      .map((row) => cite(row, [0, 3, 4]));
+    const sources: AppearanceSource[] = initialSources.map((row) => ({
+      kind: "initial",
+      rows: [row],
+    }));
     const unconfirmed: TableFieldSource[] = [];
     for (const row of goods) {
       const card = itemCards.get(tables.uint(row, 2, 0));
@@ -108,7 +115,7 @@ export function verifyAppearanceAdmissions(
       });
       continue;
     }
-    admissions.set(id, tag);
+    admissions.set(id, { tag, ...(initialSources.length && { initiallyAvailable: true }) });
     assert.deepEqual(
       admission,
       { id, admissionSources: sources, encyclopedia },
@@ -131,6 +138,8 @@ export function verifyAppearanceAdmissions(
       cite(item, [6]),
       ...categorySources(tag),
     ]);
+    if (initialSources.length)
+      verifyFieldSources(evidence, "catalog.items", id, "initiallyAvailable", initialSources);
   }
   assert.deepEqual(
     observations.investigation.appearances,
