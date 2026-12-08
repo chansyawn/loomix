@@ -38,7 +38,7 @@ vp run @loomix/extraction#refresh -- --install
 vp run --no-cache resources verify --local
 ```
 
-`refresh --install` 生成已验收的资源包并安装到当前 worktree 的 `resources/website/`。配置和原图导出默认使用 4 个并发任务，可用 `--jobs` 调整，内存紧张时用 `--jobs 1` 串行执行。
+`refresh --install` 生成已验收的资源包并安装到当前 worktree 的 `resources/website/`。配置和原图导出默认使用 4 个并发任务，可用 `--jobs` 调整，内存紧张时用 `--jobs 1` 串行导出。打包阶段的 WebP 转码最多同时处理 4 张图片。
 
 需要重新验收整条产物链并从客户端复核配置导出时，运行 `vp run @loomix/extraction#verify --resource-package <resource-package-id>`。共享目录中已有匹配版本配置的资源包及完整上游产物时，可运行 `vp run @loomix/extraction#install-resources --resource-package <resource-package-id>`。
 

@@ -21,14 +21,19 @@ export function digest(value: object | string): string {
     .digest("hex");
 }
 
-export async function hashFile(file: string): Promise<Omit<FileHash, "path">> {
+export async function hashFile(
+  file: string,
+  includeMd5 = false,
+): Promise<Omit<FileHash, "path"> & { md5?: string }> {
   const hash = crypto.createHash("sha256");
+  const md5 = includeMd5 ? crypto.createHash("md5") : undefined;
   let bytes = 0;
-  for await (const chunk of fs.createReadStream(file)) {
+  for await (const chunk of fs.createReadStream(file, { highWaterMark: 1024 * 1024 })) {
     hash.update(chunk);
+    md5?.update(chunk);
     bytes += chunk.length;
   }
-  return { sha256: hash.digest("hex"), bytes };
+  return { sha256: hash.digest("hex"), bytes, ...(md5 && { md5: md5.digest("hex") }) };
 }
 
 export function filesWithin(root: string): string[] {
@@ -48,9 +53,22 @@ export function filesWithin(root: string): string[] {
   return result;
 }
 
-export async function inventory(root: string, files = filesWithin(root)): Promise<FileHash[]> {
+export interface ResourceChecksum {
+  md5: string;
+  bytes: number;
+}
+
+export async function inventory(
+  root: string,
+  files = filesWithin(root),
+  checksums?: { files: ReadonlySet<string>; results: Map<string, ResourceChecksum> },
+): Promise<FileHash[]> {
   const result: FileHash[] = [];
-  for (const file of [...files].sort())
-    result.push({ path: file, ...(await hashFile(path.join(root, file))) });
+  for (const file of [...files].sort()) {
+    const absolute = path.join(root, file);
+    const { sha256, bytes, md5 } = await hashFile(absolute, checksums?.files.has(absolute));
+    result.push({ path: file, sha256, bytes });
+    if (md5 !== undefined) checksums?.results.set(absolute, { md5, bytes });
+  }
   return result;
 }

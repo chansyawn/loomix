@@ -5,12 +5,7 @@ import path from "node:path";
 import type { TestContext } from "vite-plus/test";
 import { test } from "vite-plus/test";
 import type { AssetMapAsset } from "./asset-map.ts";
-import {
-  assertAssetMapCoverage,
-  buildAssetIndex,
-  inspectAssetMap,
-  readAssetMap,
-} from "./asset-map.ts";
+import { buildAssetIndex, readAssetMap } from "./asset-map.ts";
 
 function fixture(t: TestContext, xml: string): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-map-"));
@@ -33,20 +28,25 @@ test("Asset Map is independent of line formatting and decodes entities exactly o
     `\uFEFF<?xml version="1.0"?><Assets>
     <Asset><Name>A &amp;lt; &#x4E2D; &quot;B&quot;</Name><Container/>
       <Type id="28">Texture2D</Type><PathID>9223372036854775807</PathID>
-      <Source><![CDATA[/game/StreamingAssets/a&b.blk]]></Source></Asset>
-    ${asset("C:\\game\\Persistent\\a.blk")}</Assets>`,
+      <Source><![CDATA[/game/PetitPlanet_Data/StreamingAssets/a&b.blk]]></Source></Asset>
+    ${asset("C:\\game\\PetitPlanet_Data\\Persistent\\a.blk")}</Assets>`,
   );
   const records = await collect(file);
   assert.deepEqual(records[0], {
     Name: 'A &lt; 中 "B"',
     Type: "Texture2D",
     PathID: "9223372036854775807",
-    Source: "/game/StreamingAssets/a&b.blk",
+    Source: "/game/PetitPlanet_Data/StreamingAssets/a&b.blk",
   });
   assert.equal(records[1].PathID, "-9223372036854775808");
-  const coverage = await inspectAssetMap(file);
-  assertAssetMapCoverage(coverage);
-  assert.deepEqual(coverage, { assets: 2, baseSources: 1, persistentSources: 1 });
+  const { audit } = await buildAssetIndex(file);
+  assert.deepEqual(audit, {
+    assets: 2,
+    indexed: 2,
+    types: { Texture2D: 2 },
+    baseSources: 1,
+    persistentSources: 1,
+  });
 });
 
 test("Asset Map preserves text across stream chunk boundaries", async (t) => {
@@ -89,9 +89,11 @@ test("malformed, incomplete and ambiguous Asset Maps are rejected", async (t) =>
 });
 
 test("map verification requires nonempty assets and both resource scopes", async (t) => {
-  await assert.rejects(inspectAssetMap(fixture(t, "<Assets/>")), /empty Asset Map/);
-  assert.throws(
-    () => assertAssetMapCoverage({ assets: 1, baseSources: 1, persistentSources: 0 }),
+  await assert.rejects(buildAssetIndex(fixture(t, "<Assets/>")), /empty Asset Map/);
+  await assert.rejects(
+    buildAssetIndex(
+      fixture(t, `<Assets>${asset("/game/PetitPlanet_Data/StreamingAssets/a.blk")}</Assets>`),
+    ),
     /base and Persistent/,
   );
 });

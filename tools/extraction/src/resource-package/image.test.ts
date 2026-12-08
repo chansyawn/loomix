@@ -178,7 +178,7 @@ test("website image files deduplicate identical outputs and separate target dime
     const report: (ImageJob & { websiteImageFile: { file: string; width: number } })[] = JSON.parse(
       fs.readFileSync(path.join(work, IMAGE_PROCESSING_REPORT_FILE), "utf8"),
     );
-    assert.equal(report.length, 3);
+    assert.deepEqual(report.map(imageKey), [...jobs.keys()]);
     assert.equal(report[0].websiteImageFile.file, report[1].websiteImageFile.file);
     assert.notEqual(report[0].websiteImageFile.file, report[2].websiteImageFile.file);
     assert.equal(report[2].websiteImageFile.width, 1024);

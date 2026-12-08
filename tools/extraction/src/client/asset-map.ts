@@ -69,23 +69,6 @@ export async function* readAssetMap(file: string): AsyncGenerator<AssetMapAsset>
   yield* pending;
 }
 
-export async function inspectAssetMap(file: string): Promise<{
-  assets: number;
-  baseSources: number;
-  persistentSources: number;
-}> {
-  let assets = 0,
-    baseSources = 0,
-    persistentSources = 0;
-  for await (const asset of readAssetMap(file)) {
-    assets++;
-    if (/[\\/]StreamingAssets[\\/]/i.test(asset.Source)) baseSources++;
-    if (/[\\/]Persistent[\\/]/i.test(asset.Source)) persistentSources++;
-  }
-  if (!assets) throw new Error("Incomplete or empty Asset Map");
-  return { assets, baseSources, persistentSources };
-}
-
 function snapshotAssetSource(source: string): string {
   const segments = source.replaceAll("\\", "/").split("/");
   const root = segments.lastIndexOf(profile.paths.gameRoot);

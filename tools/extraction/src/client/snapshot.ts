@@ -3,7 +3,7 @@ import path from "node:path";
 import { z } from "zod";
 import { assertIdentity, clientsRoot, within } from "../paths.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
-import type { FileHash } from "../workflow/hashing.ts";
+import type { FileHash, ResourceChecksum } from "../workflow/hashing.ts";
 import { atomicJson } from "../workflow/manifest.ts";
 import { withLock } from "../workflow/lock.ts";
 import { copyTree } from "../workflow/copy.ts";
@@ -17,7 +17,7 @@ export interface ClientSnapshot {
   readonly files: readonly FileHash[];
   readonly resolvePath: (relative: string) => string;
   readonly findFile: (relative: string) => string | undefined;
-  verify(): Promise<void>;
+  verify(md5Files?: ReadonlySet<string>): Promise<ReadonlyMap<string, ResourceChecksum>>;
 }
 
 type SnapshotProfile = ClientVersion & { paths: ClientLayout };
@@ -76,9 +76,12 @@ function readSnapshot(name: string): ClientSnapshot {
       const file = paths.get(relative.toLowerCase());
       return file === undefined ? undefined : within(root(), file);
     },
-    async verify() {
-      if (digest(await inventory(root())) !== manifest.id)
+    async verify(md5Files) {
+      const results = new Map<string, ResourceChecksum>();
+      const checksums = md5Files && { files: md5Files, results };
+      if (digest(await inventory(root(), undefined, checksums)) !== manifest.id)
         throw new Error(`Client snapshot inventory changed: ${manifest.id} (${directory})`);
+      return results;
     },
   };
 }

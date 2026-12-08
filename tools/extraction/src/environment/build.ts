@@ -3,7 +3,7 @@ import path from "node:path";
 import { FORMAT_VERSION } from "@loomix/schema/common";
 import { buildAssetIndex } from "../client/asset-map.ts";
 import { binDataNames } from "../extraction/source/decode/bin-assets.ts";
-import { buildAssetMap, ensureAnimeStudio } from "../client/anime-studio/index.ts";
+import { ensureAnimeStudio, withAssetMap } from "../client/anime-studio/index.ts";
 import { configAssetName } from "../extraction/source/decode/config-assets.ts";
 import { resolveClientSnapshot } from "../client/snapshot.ts";
 import { profile } from "../profile.ts";
@@ -31,7 +31,6 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
   console.error(
     `Verifying client ${profile.gameVersion} snapshot ${clientSnapshotId} (${snapshot.directory})`,
   );
-  await snapshot.verify();
   const animeStudio = await ensureAnimeStudio();
   const tool = toolIdentity();
   const implementation = await implementationRevision();
@@ -49,53 +48,52 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
 
   await withLock(`${directory}.lock`, async () => {
     assertStageDestination("environment", destination);
-    try {
-      const existing = await readVerifiedEnvironment(directory, id);
-      if (
-        existing.clientSnapshotId !== clientSnapshotId ||
-        existing.implementation !== implementation ||
-        existing.profileHash !== profileHash
-      )
-        throw new Error("Changed environment identity");
+    const existing = await readVerifiedEnvironment(directory, id).catch(() => undefined);
+    if (
+      existing?.clientSnapshotId === clientSnapshotId &&
+      existing.implementation === implementation &&
+      existing.profileHash === profileHash
+    ) {
+      await snapshot.verify();
       console.error(`Reusing verified environment ${id}`);
       return;
-    } catch {
-      /* 不完整或已变更的环境一律不可复用。 */
     }
     const staging = `${directory}.staging`;
     fs.rmSync(staging, { recursive: true, force: true });
     fs.mkdirSync(staging, { recursive: true });
     try {
       const gameRoot = snapshot.resolvePath(profile.paths.gameRoot);
+      const resourceAudit = await validateResourceManifests(gameRoot, profile.manifestId, snapshot);
       const configSource = selectConfigSource(
         gameRoot,
         snapshot.resolvePath(profile.paths.clientIni),
       );
       writeJson(path.join(staging, "config-source.json"), configSource);
 
-      const resourceAudit = await validateResourceManifests(gameRoot, profile.manifestId);
       writeJson(path.join(staging, "resource-manifest-audit.json"), {
         passed: true,
         manifests: resourceAudit,
       });
 
-      const map = await buildAssetMap({
-        input: gameRoot,
-        output: staging,
-        game: profile.animeGame,
-        logFile: path.join(staging, "logs/asset-map.log"),
-      });
       const configBundles = new Set(
         configSource.dataBundles.map((bundle) => `${profile.paths.gameRoot}/${bundle.path}`),
       );
-      const { entries, audit } = await buildAssetIndex(map, {
-        binDataNames,
-        additionalTextAsset: (asset) =>
-          configBundles.has(asset.Source) && configAssetName.test(asset.Name ?? ""),
-      });
+      const { entries, audit } = await withAssetMap(
+        {
+          input: gameRoot,
+          output: staging,
+          game: profile.animeGame,
+          logFile: path.join(staging, "logs/asset-map.log"),
+        },
+        (map) =>
+          buildAssetIndex(map, {
+            binDataNames,
+            additionalTextAsset: (asset) =>
+              configBundles.has(asset.Source) && configAssetName.test(asset.Name ?? ""),
+          }),
+      );
       writeJson(path.join(staging, "asset-index.json"), entries);
       writeJson(path.join(staging, "asset-map-audit.json"), audit);
-      fs.rmSync(map, { force: true });
 
       await snapshot.verify();
       const outputs = await inventory(staging, [...ENVIRONMENT_OUTPUT_FILES]);

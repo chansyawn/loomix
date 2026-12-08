@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -71,10 +72,18 @@ test("按客户端版本命名，并发重复导入复用只读快照", async (t
   assert.throws(() => snapshot.resolvePath("linked-client/config.ini"), /symbolic link/);
   await assert.rejects(snapshot.verify(), /symbolic link/);
   fs.unlinkSync(link);
-  await snapshot.verify();
+  const md5Files = new Set([file]);
+  assert.deepEqual(
+    await snapshot.verify(md5Files),
+    new Map([[file, { md5: createHash("md5").update("first snapshot").digest("hex"), bytes: 14 }]]),
+  );
+  const added = path.join(path.dirname(file), "added.bin");
+  fs.writeFileSync(added, "not in snapshot");
+  await assert.rejects(snapshot.verify(md5Files), /inventory changed/);
+  fs.unlinkSync(added);
   fs.chmodSync(file, 0o644);
-  fs.writeFileSync(file, "modified snapshot");
-  await assert.rejects(snapshot.verify(), /inventory changed/);
+  fs.writeFileSync(file, "other snapshot");
+  await assert.rejects(snapshot.verify(md5Files), /inventory changed/);
   await assert.rejects(importClient(source, profile.paths), /inventory changed/);
 });
 
