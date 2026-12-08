@@ -3,6 +3,7 @@ import { createNameMatcher, normalizeSearchText } from "@/features/name-search/m
 import { topicsNavigation } from "../topics/navigation";
 import { catalogCategory, categoryNames } from "../omnidex/category";
 import { collectionLabels } from "../omnidex/collection-labels";
+import { catalogCardChapters } from "../omnidex/entry-location";
 
 export const scopes = ["全部", "万象收藏", "友邻", "星海", "小栖地", "专题"] as const;
 export type Scope = (typeof scopes)[number];
@@ -10,7 +11,6 @@ export type SearchTarget =
   | SearchRecord
   | { kind: "topic"; id: (typeof topicsNavigation.items)[number]["to"]; name: string };
 const kinds = {
-  recipe: ["万象收藏", "烹饪配方"],
   neighbor: ["友邻", "友邻"],
   region: ["星海", "区域"],
   islet: ["星海", "星屿"],
@@ -21,6 +21,7 @@ const kinds = {
 const exampleLabels = [
   ...Object.values(categoryNames),
   ...Object.values(collectionLabels).map(({ name }) => name),
+  ...Object.values(catalogCardChapters).map(({ title }) => title),
   ...Object.values(kinds).map(([, label]) => label),
 ];
 function classification(target: SearchTarget) {
@@ -28,6 +29,8 @@ function classification(target: SearchTarget) {
     return ["万象收藏", categoryNames[catalogCategory({ kind: target.itemKind })], "物品"] as const;
   if (target.kind === "collection")
     return ["万象收藏", collectionLabels[target.memberKind].name, "系列"] as const;
+  if (target.kind === "card")
+    return ["万象收藏", catalogCardChapters[target.cardKind].title] as const;
   return kinds[target.kind];
 }
 const collator = new Intl.Collator("zh-CN", { numeric: true });

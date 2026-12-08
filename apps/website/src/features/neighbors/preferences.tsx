@@ -44,7 +44,7 @@ export function NeighborPreferences({
                         <li key={item.id} className="flex max-w-full min-w-0">
                           <GameplayRelationItem
                             name={item.name}
-                            media={cardFaceMedia(item.image, item.cardBackground)}
+                            media={cardFaceMedia(item.image, item.card?.face)}
                             variant="inline"
                             destination={relatedItemLocation({
                               ...item,

@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { assertIdentity, clientsRoot, within } from "../paths.ts";
-import { digest, inventory } from "../workflow/hashing.ts";
-import type { FileHash } from "../workflow/hashing.ts";
+import { digest, filesWithin, inventory } from "../workflow/hashing.ts";
+import type { FileHash, ResourceChecksum } from "../workflow/hashing.ts";
 import { atomicJson } from "../workflow/manifest.ts";
 import { withLock } from "../workflow/lock.ts";
 import { copyTree } from "../workflow/copy.ts";
@@ -17,7 +17,38 @@ export interface ClientSnapshot {
   readonly files: readonly FileHash[];
   readonly resolvePath: (relative: string) => string;
   readonly findFile: (relative: string) => string | undefined;
-  verify(): Promise<void>;
+  fileState(): string;
+  verify(md5Files?: ReadonlySet<string>): Promise<ReadonlyMap<string, ResourceChecksum>>;
+}
+
+export interface SnapshotCheckpoint {
+  readonly id: string;
+  readonly directory: string;
+  readonly state: string;
+}
+
+export async function checkpointSnapshot(
+  snapshot: ClientSnapshot,
+  verify: () => Promise<unknown> = () => snapshot.verify(),
+): Promise<SnapshotCheckpoint> {
+  const state = snapshot.fileState();
+  await verify();
+  if (snapshot.fileState() !== state)
+    throw new Error(`Client snapshot changed during verification: ${snapshot.directory}`);
+  return { id: snapshot.id, directory: snapshot.directory, state };
+}
+
+export async function verifySnapshot(
+  snapshot: ClientSnapshot,
+  checkpoint?: SnapshotCheckpoint,
+): Promise<SnapshotCheckpoint> {
+  if (
+    checkpoint?.id === snapshot.id &&
+    checkpoint.directory === snapshot.directory &&
+    checkpoint.state === snapshot.fileState()
+  )
+    return checkpoint;
+  return checkpointSnapshot(snapshot);
 }
 
 type SnapshotProfile = ClientVersion & { paths: ClientLayout };
@@ -76,9 +107,25 @@ function readSnapshot(name: string): ClientSnapshot {
       const file = paths.get(relative.toLowerCase());
       return file === undefined ? undefined : within(root(), file);
     },
-    async verify() {
-      if (digest(await inventory(root())) !== manifest.id)
+    fileState() {
+      const directory = root();
+      return digest(
+        filesWithin(directory).map((file) => {
+          const { dev, ino, mode, size, mtimeNs, ctimeNs } = fs.lstatSync(
+            path.join(directory, file),
+            { bigint: true },
+          );
+          // 保留纳秒精度，以发现尺寸相同、mtime 被恢复的改写。
+          return [file, `${dev}:${ino}:${mode}:${size}:${mtimeNs}:${ctimeNs}`];
+        }),
+      );
+    },
+    async verify(md5Files) {
+      const results = new Map<string, ResourceChecksum>();
+      const checksums = md5Files && { files: md5Files, results };
+      if (digest(await inventory(root(), undefined, checksums)) !== manifest.id)
         throw new Error(`Client snapshot inventory changed: ${manifest.id} (${directory})`);
+      return results;
     },
   };
 }

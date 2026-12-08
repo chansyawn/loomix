@@ -10,14 +10,17 @@ import {
   verifyStageInputs,
 } from "../workflow/manifest.ts";
 import { readVerifiedEnvironment } from "../environment/verify.ts";
-import type { Manifest, StageLocation } from "../workflow/manifest.ts";
-import { digest, inventory } from "../workflow/hashing.ts";
+import type { EnvironmentStage } from "../environment/build.ts";
+import type { StageLocation, StageManifest } from "../workflow/manifest.ts";
+import { defaultExportJobs } from "../workflow/concurrency.ts";
+import { digest } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash, toolIdentity } from "../workflow/identity.ts";
 import { extractionId } from "../workflow/extraction-identity.ts";
 import type { ExtractionIdentity } from "../workflow/extraction-identity.ts";
 import { catalogSource } from "../profile.ts";
 import { ensureAnimeStudio } from "../client/anime-studio/index.ts";
-import { openClientSnapshot } from "../client/snapshot.ts";
+import { checkpointSnapshot, openClientSnapshot, verifySnapshot } from "../client/snapshot.ts";
+import type { SnapshotCheckpoint } from "../client/snapshot.ts";
 import { readJson, writeJson } from "../workflow/json.ts";
 import type { IndexedAsset } from "./types.ts";
 import { prepareSource } from "./source/decode.ts";
@@ -30,7 +33,8 @@ import { assemble } from "./assemble/index.ts";
 import { exportOriginals } from "./images/originals.ts";
 import { audit } from "./audit.ts";
 import { verifyCandidate } from "./verify.ts";
-import { readCandidate, writeAssembly, sealExtraction } from "./bundle.ts";
+import { writeAssembly, sealExtraction } from "./bundle.ts";
+import type { VerifiedExtraction } from "./bundle.ts";
 import { parseVignetteHints } from "./source/vignettes/hints.ts";
 import { vignetteHintsFile } from "./source/vignettes/profile.ts";
 import {
@@ -38,10 +42,21 @@ import {
   parseFlowerHybridization,
 } from "./external/flower-hybridization.ts";
 
-export async function extract(environmentReference: string): Promise<StageLocation> {
+export interface ExtractionStage extends StageLocation {
+  bundle: VerifiedExtraction;
+  accepted: boolean;
+  snapshotCheckpoint: SnapshotCheckpoint;
+}
+
+export async function extract(
+  environmentReference: string | EnvironmentStage,
+  jobs = defaultExportJobs,
+): Promise<ExtractionStage> {
+  const checkpoint =
+    typeof environmentReference === "string" ? undefined : environmentReference.snapshotCheckpoint;
   const { directory: environmentDirectory, id: environmentId } = resolveStage(
     "environment",
-    environmentReference,
+    typeof environmentReference === "string" ? environmentReference : environmentReference.id,
   );
   const environment = await readVerifiedEnvironment(environmentDirectory, environmentId);
   if (
@@ -53,7 +68,7 @@ export async function extract(environmentReference: string): Promise<StageLocati
   if (environment.tools.animeStudio !== tool)
     throw new Error("Initialized tool bytes changed; run init again");
   const snapshot = openClientSnapshot(environment.clientSnapshotId);
-  await snapshot.verify();
+  let snapshotCheckpoint = await verifySnapshot(snapshot, checkpoint);
   const implementation = await implementationRevision();
   const inputs = await stageInputs(environmentDirectory, environment);
   const admissionsBytes = fs.readFileSync(
@@ -80,8 +95,21 @@ export async function extract(environmentReference: string): Promise<StageLocati
   };
   const id = extractionId(identityInputs);
   const destination = stageOutput("extraction", id, environmentDirectory);
-  const manifest = await sealExtraction(destination, async (staging) => {
-    try {
+  const metadata: Omit<StageManifest<"extraction">, "createdAt" | "outputs"> = {
+    stageManifestVersion: STAGE_MANIFEST_VERSION,
+    kind: "extraction",
+    id,
+    status: "verified",
+    inputs,
+    identityInputs,
+    implementation,
+    profileHash,
+    tools: environment.tools,
+    result: { passed: true, validation: "passed", failures: [] },
+  };
+  const sealed = await sealExtraction(
+    destination,
+    async (staging) => {
       const decoded = await cachedDirectory(
         path.join(cacheRoot(), "decode"),
         {
@@ -96,6 +124,7 @@ export async function extract(environmentReference: string): Promise<StageLocati
             work,
             environment: environmentDirectory,
             resolvePath: snapshot.resolvePath,
+            jobs,
           });
           fs.rmSync(path.join(work, "logs"), { recursive: true, force: true });
         },
@@ -133,50 +162,30 @@ export async function extract(environmentReference: string): Promise<StageLocati
         resolvePath: snapshot.resolvePath,
         tool,
         implementation,
+        jobs,
       });
       writeJson(path.join(staging, "originals.json"), originals);
       writeAssembly(staging, assemble(clientReadRecords, originals, flowerHybridization));
-      await audit(staging, snapshot.resolvePath, source, clientReadRecords.imageObjects);
-      verifyCandidate(readCandidate(staging));
-      writeJson(path.join(staging, "validation.json"), {
-        passed: true,
-        independentSources: true,
-        reproducible: true,
-        datasetId: id,
-      });
-      await snapshot.verify();
+      snapshotCheckpoint = await checkpointSnapshot(snapshot, () =>
+        audit(staging, snapshot, source, clientReadRecords.imageObjects),
+      );
+      return metadata;
+    },
+    async (candidate) => {
+      verifyCandidate(candidate);
+      snapshotCheckpoint = await verifySnapshot(snapshot, snapshotCheckpoint);
       if (
         (await ensureAnimeStudio()) !== tool ||
         (await implementationRevision()) !== implementation
       )
         throw new Error("Tool or implementation changed during extraction");
-      const manifest: Manifest = {
-        stageManifestVersion: STAGE_MANIFEST_VERSION,
-        kind: "extraction",
-        id,
-        status: "verified",
-        createdAt: new Date().toISOString(),
-        inputs,
-        identityInputs,
-        implementation,
-        profileHash,
-        tools: environment.tools,
-        outputs: await inventory(staging),
-        result: { passed: true, validation: "passed", failures: [] },
-      };
       await verifyStageInputs(
-        manifest,
+        metadata,
         environmentDirectory,
         await readVerifiedEnvironment(environmentDirectory, environmentId),
       );
-      return manifest;
-    } catch (error) {
-      const failures = path.join(cacheRoot(), "failures");
-      fs.mkdirSync(failures, { recursive: true });
-      fs.renameSync(staging, path.join(failures, path.basename(staging)));
-      throw error;
-    }
-  });
-  await verifyStageInputs(manifest, environmentDirectory, environment);
-  return destination;
+    },
+  );
+  await verifyStageInputs(sealed.bundle.manifest, environmentDirectory, environment);
+  return { ...destination, ...sealed, snapshotCheckpoint };
 }

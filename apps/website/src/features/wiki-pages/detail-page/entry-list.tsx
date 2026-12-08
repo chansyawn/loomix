@@ -14,7 +14,7 @@ function EntryContent({ entry }: { entry: DetailEntry }) {
     <>
       <GameplayRelationItem
         name={name}
-        media={cardFaceMedia(image, entry.cardBackground)}
+        media={cardFaceMedia(image, entry.cardFace)}
         destination={destination}
         note={note}
         variant="inline"

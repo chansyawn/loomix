@@ -39,7 +39,7 @@ test("data manifest overrides resource metadata for the same installed package",
     path.join(root, "Persistent/versions/1/data_versions.json"),
     `FilePath,md5,FileSize\npackage.blk,${md5},${current.length}\n`,
   );
-  const reports = await validateResourceManifests(root, "1");
+  const { reports } = await validateResourceManifests(root, "1");
   assert.equal(reports[2].checked, 1);
   fs.writeFileSync(path.join(root, "Persistent/package.blk"), "corrupt");
   await assert.rejects(validateResourceManifests(root, "1"), /checksum mismatch/);

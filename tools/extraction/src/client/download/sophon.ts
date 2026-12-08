@@ -6,7 +6,8 @@ import { digest } from "../../workflow/hashing.ts";
 import { errorMessage } from "../../workflow/errors.ts";
 import { clientLayout, clientVersionPattern } from "../versions.ts";
 import { fetchBytes } from "./dispatch.ts";
-import { checkBytes, forEachFile } from "./files.ts";
+import { checkBytes } from "./files.ts";
+import { forEachConcurrent } from "../../workflow/concurrency.ts";
 import type { ClientSnapshot } from "../snapshot.ts";
 import { assertManifestHash, basePackSchema, type BasePack } from "./release.ts";
 import { readSophonManifest } from "./sophon-manifest.ts";
@@ -172,7 +173,7 @@ export async function installBase(
   let completed = 0;
   let lastProgress = Date.now();
   console.log(`正在下载基础包 ${gameVersion}，共 ${entries.size} 个文件`);
-  await forEachFile(entries.values(), jobs, async (entry) => {
+  await forEachConcurrent(entries.values(), jobs, async (entry) => {
     try {
       await installBaseFile(entry, game, partials, previous?.findFile(entry.path));
     } catch (cause) {

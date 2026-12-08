@@ -1,5 +1,5 @@
 import type { CatalogEntrySummary, CategorizedRecord } from "../data/entry";
-import type { InspoCardView } from "../data/inspo-card";
+import type { InspoCardView } from "../cards/data";
 
 export type FurnitureItem = CategorizedRecord & {
   furnitureCategory: string | null;

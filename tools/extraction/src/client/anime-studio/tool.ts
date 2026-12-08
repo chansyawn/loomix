@@ -12,7 +12,6 @@ import { withLock } from "../../workflow/lock.ts";
 import { inventory, filesWithin, digest } from "../../workflow/hashing.ts";
 import { verifyFiles, atomicJson } from "../../workflow/manifest.ts";
 import { z } from "zod";
-import { inspectAssetMap } from "../asset-map.ts";
 
 // 平台准备与进程执行的替换点仅供模块测试使用，任务通过 index.ts 调用。
 export function createAnimeStudio({
@@ -175,7 +174,7 @@ export function createAnimeStudio({
       if (containers.length) flags.push("--containers", ...containers);
       await execute(options, flags);
     },
-    buildAssetMap: async (options) => {
+    async withAssetMap(options, consume) {
       const output = path.resolve(repoRoot, options.output);
       fs.mkdirSync(output, { recursive: true });
       const staging = fs.mkdtempSync(path.join(output, ".index-"));
@@ -186,11 +185,7 @@ export function createAnimeStudio({
           "--map_type",
           "XML",
         ]);
-        const file = path.join(staging, "assets_map.xml");
-        await inspectAssetMap(file);
-        const destination = path.join(output, "assets_map.xml");
-        fs.renameSync(file, destination);
-        return destination;
+        return await consume(path.join(staging, "assets_map.xml"));
       } finally {
         fs.rmSync(staging, { recursive: true, force: true });
       }

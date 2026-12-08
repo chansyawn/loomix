@@ -5,7 +5,7 @@ import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import type { VerifiedExtraction } from "../extraction/bundle.ts";
 import { filesWithin } from "../workflow/hashing.ts";
 import { readJson } from "../workflow/json.ts";
-import { stageManifestFile, verifyStageInputs } from "../workflow/manifest.ts";
+import { stageManifestFile, verifyFiles, verifyStageInputs } from "../workflow/manifest.ts";
 import type { StageManifest } from "../workflow/manifest.ts";
 import {
   IMAGE_PROCESSING_REPORT_FILE,
@@ -20,6 +20,18 @@ export async function validatePackageWebsite(directory: string, dataset: Dataset
     dataset,
     "Website resources must preserve the sealed game dataset",
   );
+  const websiteFiles = [
+    ...content.documents.map(({ key, bytes, sha256 }) => ({
+      path: `${WEBSITE_RESOURCE_DIRECTORY}/${key}`,
+      sha256,
+      bytes: bytes.length,
+    })),
+    ...content.imageFiles.map(({ key, size, sha256 }) => ({
+      path: `${WEBSITE_RESOURCE_DIRECTORY}/${key}`,
+      sha256,
+      bytes: size,
+    })),
+  ];
   return {
     validation: {
       passed: true,
@@ -27,10 +39,9 @@ export async function validatePackageWebsite(directory: string, dataset: Dataset
       items: dataset.catalog.items.length,
       imageFileCount: content.imageFiles.length,
     },
+    websiteFiles,
     files: [
-      ...[...content.documents, ...content.imageFiles].map(
-        ({ key }) => `${WEBSITE_RESOURCE_DIRECTORY}/${key}`,
-      ),
+      ...websiteFiles.map((file) => file.path),
       IMAGE_PROCESSING_REPORT_FILE,
       VALIDATION_FILE,
     ].sort(),
@@ -47,6 +58,16 @@ export function assertPackageFileSet(directory: string, expected: string[]): voi
   );
 }
 
+export async function verifyPackageReports(
+  directory: string,
+  manifest: StageManifest<"resource-package">,
+): Promise<void> {
+  await verifyFiles(
+    directory,
+    manifest.outputs.filter((file) => !file.path.startsWith(`${WEBSITE_RESOURCE_DIRECTORY}/`)),
+  );
+}
+
 export async function verifySealedResourcePackage(
   directory: string,
   manifest: StageManifest<"resource-package">,
@@ -54,13 +75,20 @@ export async function verifySealedResourcePackage(
 ): Promise<void> {
   await verifyStageInputs(manifest, extraction.directory, extraction.manifest);
   assert.equal(manifest.profileHash, extraction.manifest.profileHash, "Resource package profile");
-  const { validation, files } = await validatePackageWebsite(directory, extraction.dataset);
+  const { validation, files, websiteFiles } = await validatePackageWebsite(
+    directory,
+    extraction.dataset,
+  );
   assert.deepEqual(
     manifest.outputs.map((file) => file.path).sort(),
     files,
     "Resource package manifest output file set",
   );
+  const hashes = new Map(manifest.outputs.map((file) => [file.path, file]));
+  for (const file of websiteFiles)
+    assert.deepEqual(file, hashes.get(file.path), `Website output hash mismatch: ${file.path}`);
   assertPackageFileSet(directory, files);
+  await verifyPackageReports(directory, manifest);
   assert.deepEqual(
     readJson(path.join(directory, VALIDATION_FILE)),
     validation,

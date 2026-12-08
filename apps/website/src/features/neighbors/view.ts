@@ -1,5 +1,5 @@
 import type { ConceptImage } from "../omnidex/data/concept-images";
-import type { createImageResolver } from "@loomix/schema/assets";
+import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog, ItemAmount, ListedItem } from "@loomix/schema/catalog";
 import { createGameplayTagIndex, tagLabel } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex, GameplayTags } from "@loomix/schema/gameplay-tags";
@@ -8,7 +8,7 @@ import { neighborAvatar, resolveNeighborPortrait } from "./portrait";
 import { friendshipLevelsOf } from "./friendship";
 import { hasCatalogItemDetail } from "../omnidex/data/catalog";
 import { indexListedItems } from "../omnidex/data/listed-items";
-import { cookingItemView } from "../omnidex/dishes/recipe-items";
+import { createCardProjector } from "../omnidex/cards/data";
 import { visibleTagIds } from "../omnidex/tags";
 import { CATALOG_TAG_FILTER_POLICY } from "../omnidex/data/tag-filter-policy";
 
@@ -54,6 +54,7 @@ function preferencesOf(
   tags: GameplayTagIndex,
   filterableTags: ReadonlySet<number>,
   image: ImageResolver,
+  projectCard: ReturnType<typeof createCardProjector>,
   icons: ReadonlyMap<number, ConceptImage | null>,
 ) {
   return giftLevels.flatMap(([level, name]) => {
@@ -67,7 +68,7 @@ function preferencesOf(
               name: item.name,
               recordId: hasCatalogItemDetail(item) ? id : null,
               image: image(item.image),
-              ...cookingItemView(item, listedItems, image),
+              card: projectCard(item),
             },
           ]
         : [];
@@ -91,12 +92,14 @@ function preferencesOf(
 
 export function toNeighborsView(
   database: Neighbors,
-  image: ImageResolver,
+  imageIndex: Pick<ImageIndex, "images">,
   catalog: Catalog,
   gameplayTags: GameplayTags,
   icons: ReadonlyMap<number, ConceptImage | null> = new Map(),
 ) {
   const listedItems = indexListedItems(catalog.items);
+  const image = createImageResolver(imageIndex);
+  const projectCard = createCardProjector(listedItems, imageIndex);
   function namedAmount({ itemId, quantity }: ItemAmount) {
     const item = listedItems.get(itemId);
     if (!item) return null;
@@ -147,7 +150,15 @@ export function toNeighborsView(
           upgrade: stage.upgrade && houseUpgrade(stage.upgrade),
         })),
       },
-      preferences: preferencesOf(neighbor, listedItems, tags, filterableTags, image, icons),
+      preferences: preferencesOf(
+        neighbor,
+        listedItems,
+        tags,
+        filterableTags,
+        image,
+        projectCard,
+        icons,
+      ),
       stories: [...neighbor.stories]
         .sort((a, b) => a.chapter - b.chapter)
         .map((story) => ({

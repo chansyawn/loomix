@@ -46,7 +46,6 @@ function categoryDetail(data: CatalogDetailData, row: CatalogEntryRow) {
             : {
                 ...view.furniture,
                 ingredientItemsById: view.ingredientItemsById,
-                sourceTreesByItemId: view.plants.sourceTreesByItemId,
               },
           collection ? "sets" : "items",
           id,

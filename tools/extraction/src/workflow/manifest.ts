@@ -144,7 +144,7 @@ export async function stageInputs(
 }
 
 export async function verifyStageInputs(
-  manifest: Manifest,
+  manifest: Pick<Manifest, "kind" | "inputs">,
   directory: string,
   upstream: Manifest,
 ): Promise<void> {
@@ -166,14 +166,16 @@ function readManifestJson(directory: string, kind: StageKind): unknown {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-function readManifestHeader<Kind extends StageKind>(
+export function readManifestHeader<Kind extends StageKind>(
   directory: string,
   kind: Kind,
+  expectedId?: string,
 ): StageManifest<Kind> {
   const manifest = manifestSchema.parse(readManifestJson(directory, kind));
   const name = path.basename(directory);
   if (
     !hasKind(manifest, kind) ||
+    (expectedId !== undefined && manifest.id !== expectedId) ||
     !stageNameMatches(kind, name) ||
     !name.endsWith(stageSuffix(manifest.id))
   )
@@ -250,9 +252,7 @@ export async function readManifest<Kind extends StageKind>(
   kind: Kind,
   expectedId?: string,
 ): Promise<StageManifest<Kind>> {
-  const manifest = readManifestHeader(directory, kind);
-  if (expectedId !== undefined && manifest.id !== expectedId)
-    throw new Error("Manifest identity mismatch");
+  const manifest = readManifestHeader(directory, kind, expectedId);
   await verifyFiles(directory, manifest.outputs);
   return manifest;
 }

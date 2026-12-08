@@ -24,7 +24,7 @@ export function projectDishes({
   catalog,
   listed,
   icons,
-  cookingItems,
+  cards,
   base,
   tagsFor,
 }: OmnidexIndexes): DishProjection {
@@ -36,7 +36,7 @@ export function projectDishes({
       .filter((item) => item.kind === "dish")
       .map((item) => ({
         ...base(item),
-        recipeItems: cookingItems.byProduct.get(item.id) ?? [],
+        recipeItems: cards.byTarget.get(item.id) ?? [],
         difficulty: item.cooking?.difficulty ?? null,
         galaxyFlavor: tagsFor(item, "origins"),
         cookware: item.cooking?.cookware ?? null,

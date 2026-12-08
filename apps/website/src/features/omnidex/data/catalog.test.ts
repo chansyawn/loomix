@@ -10,8 +10,9 @@ import { catalogDetailFixture } from "./fixture";
 import { entryOverview } from "../entry-detail/entry-overview";
 import { catalogEntryLocation, relatedItemLocation } from "../entry-location";
 import { catalogEntryDetail } from "../entry-detail/catalog-entry-detail";
+import { catalogCardDetails } from "../entry-detail/card-data";
 
-test("菜谱与秘方只从关联入口跳到产物配方，缺图时使用成品前景", () => {
+test("菜谱与秘方从关联入口进入产物的菜谱卡章节，缺图时使用成品前景", () => {
   const { catalog, gameplayTags } = catalogFixture();
   const dish = {
     kind: "dish",
@@ -48,7 +49,7 @@ test("菜谱与秘方只从关联入口跳到产物配方，缺图时使用成�
   const data = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   expect(data.index.rows.map(({ id }) => id)).toEqual([2010056, 2010065]);
   expect(
-    data.view.dishes.items.map(({ recipeItems }) => recipeItems.map(({ image }) => image)),
+    data.view.dishes.items.map(({ recipeItems }) => recipeItems.map(({ face }) => face.foreground)),
   ).toEqual([["card.webp"], ["dish.webp"]]);
   for (const { id, recipeItems } of data.view.dishes.items) {
     const [recipe] = recipeItems;
@@ -56,10 +57,9 @@ test("菜谱与秘方只从关联入口跳到产物配方，缺图时使用成�
       to: "/catalog/$id",
       params: { id: String(id) },
       search: {},
-      hash: "dish-recipe",
+      hash: "cooking-recipe-cards",
     };
-    expect(recipe.cardBackground).toBe("recipe.webp");
-    expect(relatedItemLocation(recipe)).toEqual(target);
+    expect(recipe.face.background?.file).toBe("recipe.webp");
     expect(relatedItemLocation(data.view.ingredientItemsById.get(recipe.id)!)).toEqual(target);
     expect(data.view.ingredientItemsById.get(recipe.id)?.browsable).toBe(false);
     expect(catalogEntryLocation({ id })).not.toHaveProperty("hash");
@@ -88,7 +88,7 @@ test("花色复用同名颜色的筛选标签，保留独有的花色和通用�
   expect(groups(12)).toEqual([{ label: "颜色", tags: [yellow] }]);
 });
 
-test("同一家具的配方各自关联卡集提示和掉落该卡的来源树木", () => {
+test("同一家具的卡片各自关联卡集提示和来源树木", () => {
   const { catalog, gameplayTags } = catalogFixture();
   const card = {
     kind: "inspoCard",
@@ -99,25 +99,40 @@ test("同一家具的配方各自关联卡集提示和掉落该卡的来源树�
     catalog,
     gameplayTags,
     { id: 1, kind: "furniture", name: "椅子" },
-    { ...card, id: 2, name: "椅子卡甲", inspoBoxId: 10 },
+    {
+      ...card,
+      id: 2,
+      name: "椅子卡甲",
+      description: "绘有木椅的创想卡。\n用于学习制作木椅。",
+      inspoBoxId: 10,
+      acquisitionHints: ["伐木"],
+    },
     { ...card, id: 3, name: "椅子卡乙", inspoBoxId: null },
     { id: 4, kind: "plant", name: "银杏树", drops: [{ itemId: 2, source: "felling" }] },
     { id: 5, kind: "plant", name: "其他树", drops: [{ itemId: 1, source: "fruit" }] },
   );
   catalog.inspoBoxes.push({ id: 10, name: "椅子卡集", acquisitionHint: "星屿商店", image: null });
   const data = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
-  expect(catalogEntryDetail(data, 1)).toMatchObject({
+  const model = catalogEntryDetail(data, 1);
+  expect(model).toMatchObject({
     detail: {
-      recipes: [
-        {
-          id: 2,
-          inspoBoxName: "椅子卡集",
-          inspoBoxHint: "星屿商店",
-          sourceTrees: [{ id: 4, sources: ["felling"] }],
-        },
-        { id: 3, inspoBoxName: null, inspoBoxHint: null, sourceTrees: [] },
-      ],
+      record: {
+        inspoCards: [
+          {
+            id: 2,
+            description: "绘有木椅的创想卡。\n用于学习制作木椅。",
+            acquisitionHints: ["伐木"],
+            inspoBoxName: "椅子卡集",
+            inspoBoxHint: "星屿商店",
+          },
+          { id: 3, description: null, inspoBoxName: null, inspoBoxHint: null },
+        ],
+      },
     },
+  });
+  expect(catalogCardDetails(data, model).cardDetails).toMatchObject({
+    2: { trees: [{ id: 4, name: "银杏树" }] },
+    3: { trees: [] },
   });
 });
 

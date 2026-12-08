@@ -326,7 +326,22 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       name: "淑女双卷",
       image: { assetId: "hairstyle", variant: "icon" },
     },
-    { kind: "dish", id: 8, name: "蒸海鲜", image: { assetId: "dish", variant: "icon" } },
+    {
+      kind: "dish",
+      id: 8,
+      name: "蒸海鲜",
+      image: { assetId: "dish", variant: "icon" },
+      cooking: {
+        cookware: null,
+        cookwareId: null,
+        difficulty: null,
+        difficultyId: null,
+        unlockCondition: null,
+        tastes: null,
+        slots: [],
+        chanceSource: null,
+      },
+    },
     {
       kind: "appearanceUnlockCard",
       id: 9,
@@ -361,18 +376,15 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
         face: {
           background: { file: "inspo-frame", width: 256, height: 256 },
           foreground: "bridge",
-          quality: 2,
         },
-        productName: "庭院柚木桥",
-        location: { to: "/catalog/$id", params: { id: "6" }, hash: "furniture-recipes" },
+        location: { to: "/catalog/$id", params: { id: "6" }, hash: "inspo-cards" },
       },
     },
     {
       hasDetail: false,
       card: {
         kind: "appearanceUnlockCard",
-        background: "appearance-frame",
-        image: "hairstyle",
+        face: { background: { file: "appearance-frame" }, foreground: "hairstyle" },
         location: { to: "/catalog/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
       },
     },
@@ -380,18 +392,16 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       hasDetail: false,
       card: {
         kind: "cookingRecipeItem",
-        background: "recipe",
-        image: "dish",
-        location: { to: "/catalog/$id", params: { id: "8" }, hash: "dish-recipe" },
+        face: { background: { file: "recipe" }, foreground: "dish" },
+        location: { to: "/catalog/$id", params: { id: "8" }, hash: "cooking-recipe-cards" },
       },
     },
     {
       hasDetail: false,
       card: {
         kind: "appearanceUnlockCard",
-        background: null,
-        image: "hairstyle",
-        location: { to: "/catalog/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
+        face: { background: null, foreground: "hairstyle" },
+        location: { to: "/catalog/$id", params: { id: "7" }, hash: undefined },
       },
     },
   ]);

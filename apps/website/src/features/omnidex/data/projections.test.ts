@@ -4,6 +4,7 @@ import { expect, test } from "vite-plus/test";
 import { emptyDataset } from "@loomix/schema/dataset";
 import { imageIndexFixture, fixtureContext, fixtureSource, addFixtureRecords } from "./fixture";
 import { projectFixtureCatalog } from "./fixture";
+import { relatedItemLocation } from "../entry-location";
 
 test("工具皮肤与普通穿搭分流，并携带原始获取提示", () => {
   const { catalog, gameplayTags } = emptyDataset(fixtureContext, fixtureSource);
@@ -76,9 +77,13 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
       id: 20,
       image: "发型图标",
       unlockCards: [
-        { id: 1, background: "底纹", acquisitionHints: ["络米电视购"] },
-        { id: 2, background: null },
-        { id: 3, background: "底纹" },
+        {
+          id: 1,
+          face: { background: { file: "底纹" }, foreground: "发型图标" },
+          acquisitionHints: ["络米电视购"],
+        },
+        { id: 2, face: { background: null, foreground: "发型图标" } },
+        { id: 3, face: { background: { file: "底纹" }, foreground: "发型图标" } },
       ],
     },
     { id: 21, unlockCards: [] },
@@ -92,6 +97,13 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
     },
   ]);
   expect(view.purchaseQuotes.get(2)).toBeUndefined();
+  expect(relatedItemLocation(view.ingredientItemsById.get(1)!)).toMatchObject({
+    hash: "appearance-unlock-cards",
+  });
+  expect(relatedItemLocation(view.ingredientItemsById.get(2)!)).toMatchObject({
+    params: { id: "20" },
+    hash: undefined,
+  });
 });
 
 test("仅供引用物品保留在目录中，关联视图索引只包含正式物品", () => {

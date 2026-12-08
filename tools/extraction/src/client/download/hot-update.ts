@@ -13,7 +13,8 @@ import {
   type VersionEntry,
 } from "../versions.ts";
 import { fetchBytes, platform, type Channel } from "./dispatch.ts";
-import { checkBytes, forEachFile, matches, stageFile, validateEntry, verifyFile } from "./files.ts";
+import { checkBytes, matches, stageFile, validateEntry, verifyFile } from "./files.ts";
+import { forEachConcurrent } from "../../workflow/concurrency.ts";
 import { assertManifestHash, type ClientRelease } from "./release.ts";
 
 const md5 = z.string().regex(/^[a-f0-9]{32}$/);
@@ -180,7 +181,7 @@ export async function installHotUpdate(
   }
   console.log(`正在下载热更新，共 ${files.length} 个文件`);
   // 校验已写入的文件，也覆盖由基础包直接提供的资源。
-  await forEachFile(files, jobs, async ({ entry, channel }) => {
+  await forEachConcurrent(files, jobs, async ({ entry, channel }) => {
     try {
       const file = await materialize(gameData, channel, entry, work, previous);
       await verifyFile(entry, file);

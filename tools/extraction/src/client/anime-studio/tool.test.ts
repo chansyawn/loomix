@@ -7,6 +7,7 @@ import path from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { spawnSync } from "node:child_process";
 import { test } from "vite-plus/test";
+import { buildAssetIndex } from "../asset-map.ts";
 import { createAnimeStudio } from "./tool.ts";
 import { runProcess } from "../../workflow/process.ts";
 import { withLock } from "../../workflow/lock.ts";
@@ -23,7 +24,7 @@ if (args[0] === '--version') {
   fs.mkdirSync(args[1], {recursive:true});
   fs.writeFileSync(path.join(args[1], 'arguments.json'), JSON.stringify({args, runtime:process.env.DOTNET_ROOT_X64}));
   if (args.includes('--map_op') && !input.skipMap)
-    fs.writeFileSync(path.join(args[1], 'assets_map.xml'), input.map ?? '<Assets>\\n<Asset><Type>Texture2D</Type><PathID>7</PathID><Source>StreamingAssets/test.blk</Source></Asset>\\n</Assets>');
+    fs.writeFileSync(path.join(args[1], 'assets_map.xml'), input.map ?? '<Assets>\\n<Asset><Type>Texture2D</Type><PathID>7</PathID><Source>PetitPlanet_Data/StreamingAssets/test.blk</Source></Asset>\\n<Asset><Type>Sprite</Type><PathID>8</PathID><Source>PetitPlanet_Data/Persistent/test.blk</Source></Asset>\\n</Assets>');
   process.exitCode = input.exit ?? 0;
 }
 `;
@@ -189,21 +190,24 @@ test("CLI nonzero exit and reported errors retain logs and reject", async (t) =>
   }
 });
 
-test("index publication replaces only a complete map and preserves an existing map on failure", async (t) => {
+test("temporary map is cleaned up after the index build succeeds or fails", async (t) => {
   const env = environment(t),
     tool = env.create();
   const options = { input: env.input, output: env.output, game: "HYG_CB1" };
-  const destination = await tool.buildAssetMap(options);
-  const original = fs.readFileSync(destination, "utf8");
+  const { entries } = await tool.withAssetMap(options, buildAssetIndex);
+  assert.deepEqual(
+    entries.map(({ PathID }) => PathID),
+    ["7", "8"],
+  );
+  assert.deepEqual(fs.readdirSync(env.output), []);
   for (const input of [
     { map: "<Assets>\n<Asset>" },
     { skipMap: true },
     { map: "<Assets>\n</Assets>" },
   ]) {
     fs.writeFileSync(env.input, JSON.stringify(input));
-    await assert.rejects(tool.buildAssetMap(options));
-    assert.equal(fs.readFileSync(destination, "utf8"), original);
-    assert.ok(fs.readdirSync(env.output).every((name) => !name.startsWith(".index-")));
+    await assert.rejects(tool.withAssetMap(options, buildAssetIndex));
+    assert.deepEqual(fs.readdirSync(env.output), []);
   }
 });
 

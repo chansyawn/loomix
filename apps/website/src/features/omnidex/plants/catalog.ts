@@ -5,7 +5,6 @@ import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { createImageResolver } from "@loomix/schema/assets";
 import type { ImageIndex } from "@loomix/schema/assets";
 import type { IngredientItem } from "../data/entry";
-import type { InspoCardReference } from "../data/inspo-card";
 import { indexStageSeeds, isNormalMatureForm } from "./growth";
 import type { PlantItem, PlantSeed, PlantStock, PlantSummary, PlantsData } from "./model";
 
@@ -38,7 +37,6 @@ export function buildPlantsData(
   imageIndex: ImageIndex,
   itemRefs: ReadonlyMap<number, IngredientItem>,
   tagIndex: GameplayTagIndex,
-  cardsById: ReadonlyMap<number, InspoCardReference>,
 ): PlantsData {
   const image = createImageResolver(imageIndex);
   const tagsFor = createRecordTagResolver(tagIndex);
@@ -97,18 +95,10 @@ export function buildPlantsData(
                 {
                   treeId: item.id,
                   treeName: item.name,
-                  entries: item.treeDrops.map((drop) => {
-                    const card = cardsById.get(drop.itemId);
-                    const product = card ? itemRefs.get(card.productId) : undefined;
-                    return {
-                      ...drop,
-                      item: itemRefs.get(drop.itemId) ?? null,
-                      inspoCard:
-                        card && product && product.browsable !== false
-                          ? { face: card.face, product: { id: product.id, name: product.name } }
-                          : null,
-                    };
-                  }),
+                  entries: item.treeDrops.map((drop) => ({
+                    ...drop,
+                    item: itemRefs.get(drop.itemId) ?? null,
+                  })),
                 },
               ]
             : [],

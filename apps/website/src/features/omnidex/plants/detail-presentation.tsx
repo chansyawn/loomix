@@ -4,7 +4,7 @@ import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-p
 import { ResourceImage } from "@/features/resources/resource-image";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";
-import { catalogEntryLocation } from "../entry-location";
+import { catalogEntryLocation, plantDropsAnchor } from "../entry-location";
 import type { PlantsDetail } from "./detail";
 import { PlantDropsInfo } from "./related-items";
 import { plantSeriesFields } from "./series-fields";
@@ -95,7 +95,7 @@ function plantOrSeriesPresentation(
     addSeedField(sourceFields, detail.seeds);
     if (detail.record.summary.drops.groups.length > 0)
       sections.push({
-        id: "plant-drops",
+        id: plantDropsAnchor,
         title: "产物与掉落",
         content: <PlantDropsInfo drops={detail.record.summary.drops} />,
       });

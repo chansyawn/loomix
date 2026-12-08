@@ -10,7 +10,7 @@ test("loads manifest-selected documents and keeps confirmed empty collections em
   await expect(loadFurniture()).resolves.toMatchObject({ items: [], sets: [] });
 });
 
-test("家具列表独立于装扮投影，缺失的外观卡资源只影响装扮", async () => {
+test("缺失卡底时仍可读取外观卡资料和目标图标", async () => {
   const fixture = catalogFixture({}, [
     { id: 1, kind: "furniture", name: "木椅" },
     {
@@ -32,7 +32,16 @@ test("家具列表独立于装扮投影，缺失的外观卡资源只影响装�
   vi.stubGlobal("fetch", vi.fn(fixtureRequest({ ...fixture, imageIndex })));
 
   await expect(loadFurniture()).resolves.toMatchObject({ items: [{ id: 1, name: "木椅" }] });
-  await expect(loadDressUp()).rejects.toThrow("Missing appearance unlock card background 2");
+  await expect(loadDressUp()).resolves.toMatchObject({
+    appearances: [
+      {
+        id: 3,
+        unlockCards: [
+          { id: 2, name: "外观卡", face: { background: null, foreground: expect.any(String) } },
+        ],
+      },
+    ],
+  });
 });
 test("rejects failed resource requests", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("missing", { status: 404 })));

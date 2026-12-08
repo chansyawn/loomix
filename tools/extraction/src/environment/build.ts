@@ -3,9 +3,10 @@ import path from "node:path";
 import { FORMAT_VERSION } from "@loomix/schema/common";
 import { buildAssetIndex } from "../client/asset-map.ts";
 import { binDataNames } from "../extraction/source/decode/bin-assets.ts";
-import { buildAssetMap, ensureAnimeStudio } from "../client/anime-studio/index.ts";
+import { ensureAnimeStudio, withAssetMap } from "../client/anime-studio/index.ts";
 import { configAssetName } from "../extraction/source/decode/config-assets.ts";
-import { resolveClientSnapshot } from "../client/snapshot.ts";
+import { checkpointSnapshot, resolveClientSnapshot } from "../client/snapshot.ts";
+import type { SnapshotCheckpoint } from "../client/snapshot.ts";
 import { profile } from "../profile.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash, toolIdentity } from "../workflow/identity.ts";
@@ -19,19 +20,22 @@ import {
 } from "../workflow/manifest.ts";
 import type { Manifest, StageLocation } from "../workflow/manifest.ts";
 import { swapDirectory } from "../workflow/swap.ts";
-import { selectConfigSource } from "./config-source.ts";
+import { configChecksumPaths, selectConfigSource } from "./config-source.ts";
 import { validateResourceManifests } from "./resource-audit.ts";
 import { ENVIRONMENT_OUTPUT_FILES } from "./files.ts";
 import { readVerifiedEnvironment } from "./verify.ts";
 
-export async function init(snapshotId?: string): Promise<StageLocation> {
+export interface EnvironmentStage extends StageLocation {
+  snapshotCheckpoint: SnapshotCheckpoint;
+}
+
+export async function init(snapshotId?: string): Promise<EnvironmentStage> {
   const { snapshot, diagnostics } = resolveClientSnapshot(profile, snapshotId);
   const clientSnapshotId = snapshot.id;
   for (const diagnostic of diagnostics) console.error(`Skipping client snapshot ${diagnostic}`);
   console.error(
     `Verifying client ${profile.gameVersion} snapshot ${clientSnapshotId} (${snapshot.directory})`,
   );
-  await snapshot.verify();
   const animeStudio = await ensureAnimeStudio();
   const tool = toolIdentity();
   const implementation = await implementationRevision();
@@ -47,57 +51,62 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
   const destination = stageOutput("environment", id, snapshot.directory);
   const { directory } = destination;
 
-  await withLock(`${directory}.lock`, async () => {
+  const snapshotCheckpoint = await withLock(`${directory}.lock`, async () => {
     assertStageDestination("environment", destination);
-    try {
-      const existing = await readVerifiedEnvironment(directory, id);
-      if (
-        existing.clientSnapshotId !== clientSnapshotId ||
-        existing.implementation !== implementation ||
-        existing.profileHash !== profileHash
-      )
-        throw new Error("Changed environment identity");
+    const existing = await readVerifiedEnvironment(directory, id).catch(() => undefined);
+    if (
+      existing?.clientSnapshotId === clientSnapshotId &&
+      existing.implementation === implementation &&
+      existing.profileHash === profileHash
+    ) {
+      const checkpoint = await checkpointSnapshot(snapshot);
       console.error(`Reusing verified environment ${id}`);
-      return;
-    } catch {
-      /* 不完整或已变更的环境一律不可复用。 */
+      return checkpoint;
     }
     const staging = `${directory}.staging`;
     fs.rmSync(staging, { recursive: true, force: true });
     fs.mkdirSync(staging, { recursive: true });
     try {
       const gameRoot = snapshot.resolvePath(profile.paths.gameRoot);
+      const { reports, checksums } = await validateResourceManifests(
+        gameRoot,
+        profile.manifestId,
+        snapshot,
+        configChecksumPaths(gameRoot, profile.manifestId),
+      );
       const configSource = selectConfigSource(
         gameRoot,
         snapshot.resolvePath(profile.paths.clientIni),
+        checksums,
       );
       writeJson(path.join(staging, "config-source.json"), configSource);
 
-      const resourceAudit = await validateResourceManifests(gameRoot, profile.manifestId);
       writeJson(path.join(staging, "resource-manifest-audit.json"), {
         passed: true,
-        manifests: resourceAudit,
+        manifests: reports,
       });
 
-      const map = await buildAssetMap({
-        input: gameRoot,
-        output: staging,
-        game: profile.animeGame,
-        logFile: path.join(staging, "logs/asset-map.log"),
-      });
       const configBundles = new Set(
         configSource.dataBundles.map((bundle) => `${profile.paths.gameRoot}/${bundle.path}`),
       );
-      const { entries, audit } = await buildAssetIndex(map, {
-        binDataNames,
-        additionalTextAsset: (asset) =>
-          configBundles.has(asset.Source) && configAssetName.test(asset.Name ?? ""),
-      });
+      const { entries, audit } = await withAssetMap(
+        {
+          input: gameRoot,
+          output: staging,
+          game: profile.animeGame,
+          logFile: path.join(staging, "logs/asset-map.log"),
+        },
+        (map) =>
+          buildAssetIndex(map, {
+            binDataNames,
+            additionalTextAsset: (asset) =>
+              configBundles.has(asset.Source) && configAssetName.test(asset.Name ?? ""),
+          }),
+      );
       writeJson(path.join(staging, "asset-index.json"), entries);
       writeJson(path.join(staging, "asset-map-audit.json"), audit);
-      fs.rmSync(map, { force: true });
 
-      await snapshot.verify();
+      const snapshotCheckpoint = await checkpointSnapshot(snapshot);
       const outputs = await inventory(staging, [...ENVIRONMENT_OUTPUT_FILES]);
       const manifest: Manifest = {
         stageManifestVersion: STAGE_MANIFEST_VERSION,
@@ -124,6 +133,7 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
         throw new Error("Implementation changed during init; rerun init");
       await publishManifest(staging, manifest);
       swapDirectory(staging, directory);
+      return snapshotCheckpoint;
     } catch (error) {
       writeJson(path.join(staging, "failure-report.json"), {
         passed: false,
@@ -135,5 +145,5 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
       );
     }
   });
-  return destination;
+  return { ...destination, snapshotCheckpoint };
 }

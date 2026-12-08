@@ -221,6 +221,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       name: "短发",
       kind: "appearance",
       category: "发型",
+      initiallyAvailable: true,
       quality: null,
       tagIds: [1],
     },
@@ -270,18 +271,33 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       { kind: "asset", file: "test.blk", pathId: "2" },
     ],
   };
-  expect([
-    ...verifyCatalogSources(dataset, observations, tables, source, [kindProof, categoryProof]),
-  ]).toEqual([601]);
+  const initialProof: FieldEvidence = { ...kindProof, fieldPath: "initiallyAvailable" };
+  const proofs = [kindProof, categoryProof, initialProof];
+  expect([...verifyCatalogSources(dataset, observations, tables, source, proofs)]).toEqual([601]);
+  const appearance = dataset.catalog.items[0]!;
+  if (appearance.kind !== "appearance") throw new Error("测试目录应包含外观");
+  delete appearance.initiallyAvailable;
+  expect(() => verifyCatalogSources(dataset, observations, tables, source, proofs)).toThrow(
+    /Initial availability 601/,
+  );
+  appearance.initiallyAvailable = true;
   const unrelated = { ...card, rowOffset: tables.rows(116)[1]!.rowOffset };
   const changedProof = { ...kindProof, sources: [unrelated] };
   expect(() =>
-    verifyCatalogSources(dataset, observations, tables, source, [changedProof, categoryProof]),
+    verifyCatalogSources(dataset, observations, tables, source, [
+      changedProof,
+      categoryProof,
+      initialProof,
+    ]),
   ).toThrow(/Independent field evidence sources catalog\.items:601\.kind/);
   observations.diagnostics.admissions[0]!.admissionSources = [
     { kind: "initial", rows: [unrelated] },
   ];
   expect(() =>
-    verifyCatalogSources(dataset, observations, tables, source, [changedProof, categoryProof]),
+    verifyCatalogSources(dataset, observations, tables, source, [
+      changedProof,
+      categoryProof,
+      initialProof,
+    ]),
   ).toThrow(/Independent appearance admission 601/);
 });

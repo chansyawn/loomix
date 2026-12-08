@@ -2,7 +2,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useState } from "react";
 import { wikiScrollSelector } from "@/features/wiki-pages/wiki-scroll";
 
-export type GameplayAnchorKind = "recipe" | "slot" | "requirement" | "vignette-support";
+export type GameplayAnchorKind = "slot" | "requirement" | "vignette-support";
 
 export function gameplayAnchor(kind: GameplayAnchorKind, id: number) {
   return `${kind}-${id}`;

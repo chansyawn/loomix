@@ -59,7 +59,10 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     front: cardFront,
   }),
   categorized.extend({ kind: z.literal("dressUp") }),
-  categorized.extend({ kind: z.literal("appearance") }),
+  categorized.extend({
+    kind: z.literal("appearance"),
+    initiallyAvailable: z.literal(true).optional(),
+  }),
   item.extend({
     kind: z.literal("appearanceUnlockCard"),
     unlocksAppearanceId: IdSchema,

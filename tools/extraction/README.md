@@ -34,13 +34,13 @@ vp run @loomix/extraction#client -- import --source /path/to/client
 ## 提取、打包与本地安装
 
 ```sh
-vp run @loomix/extraction#refresh
-# 将 refresh 打印的 resource-package-id 填入下面的命令
-vp run @loomix/extraction#verify --resource-package <resource-package-id>
-vp run @loomix/extraction#install-resources --resource-package <resource-package-id>
+vp run @loomix/extraction#refresh -- --install
+vp run --no-cache resources verify --local
 ```
 
-`refresh` 生成已验收的资源包。`verify` 重新验收整条产物链，并从客户端复核配置导出。共享目录中已有匹配当前版本配置的资源包及完整上游产物时，可直接运行 `install-resources`。安装通过校验后整体替换当前 worktree 的 `resources/website/`。
+`refresh --install` 生成已验收的资源包并安装到当前 worktree 的 `resources/website/`。配置和原图导出默认使用 4 个并发任务，可用 `--jobs` 调整，内存紧张时用 `--jobs 1` 串行导出。打包阶段的 WebP 转码最多同时处理 4 张图片。
+
+需要重新验收整条产物链并从客户端复核配置导出时，运行 `vp run @loomix/extraction#verify --resource-package <resource-package-id>`。共享目录中已有匹配版本配置的资源包及完整上游产物时，可运行 `vp run @loomix/extraction#install-resources --resource-package <resource-package-id>`。
 
 分阶段运行的命令和参数见 `vp run @loomix/extraction#refresh -- --help`。引用阶段产物时可传完整 ID 或准确的目录名。
 

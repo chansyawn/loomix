@@ -1,6 +1,7 @@
 import type { CollectionMemberKind } from "@loomix/schema/catalog";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import type { CatalogEntrySummary } from "./data/entry";
+import type { CardReference } from "./cards/data";
 import { relatedItemLocation } from "./entry-location";
 import { collectionLabels } from "./collection-labels";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
@@ -42,8 +43,7 @@ export function collectionMembers(
 
 type RelatedEntry = Pick<CatalogEntrySummary, "id" | "name" | "image"> & {
   browsable?: boolean;
-  cardBackground?: string | null;
-  cookingProductId?: number;
+  card?: CardReference;
   note?: string;
 };
 
@@ -67,7 +67,7 @@ export function CatalogRelations({
           <GameplayRelationItem
             variant={variant}
             name={item.name}
-            media={cardFaceMedia(item.image, item.cardBackground)}
+            media={cardFaceMedia(item.image, item.card?.face)}
             note={item.note}
             destination={relatedItemLocation(item)}
           />
@@ -100,7 +100,7 @@ export function catalogRelationEntry(item: RelatedEntry): DetailEntry {
     key: item.id,
     name: item.name,
     image: item.image,
-    cardBackground: item.cardBackground,
+    cardFace: item.card?.face,
     note: item.note,
     destination: relatedItemLocation(item),
   };

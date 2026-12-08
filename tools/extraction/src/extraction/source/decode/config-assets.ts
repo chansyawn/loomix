@@ -4,6 +4,7 @@ import path from "node:path";
 import { exportAssets } from "../../../client/anime-studio/index.ts";
 import type { ClientSnapshot } from "../../../client/snapshot.ts";
 import { profile } from "../../../profile.ts";
+import { forEachConcurrent } from "../../../workflow/concurrency.ts";
 import { readJson } from "../../../workflow/json.ts";
 import type { ConfigSource, IndexedAsset } from "../../types.ts";
 
@@ -34,6 +35,7 @@ export async function withConfigAssets<T>(
   work: string,
   resolvePath: ClientSnapshot["resolvePath"],
   use: (entries: readonly ExportedConfigAsset[]) => T,
+  jobs: number,
 ): Promise<T> {
   const packages = new Map<string, IndexedAsset[]>();
   for (const asset of assets) {
@@ -44,26 +46,32 @@ export async function withConfigAssets<T>(
   if (!packages.size) throw new Error("No indexed data bundle configuration objects");
   const staging = fs.mkdtempSync(path.join(work, "config-export-"));
   try {
-    const exported: ExportedConfigAsset[] = [];
-    for (const [index, source] of [...packages.keys()].sort().entries()) {
-      const output = path.join(staging, String(index));
-      await exportAssets({
-        input: resolvePath(source),
-        output,
-        game: profile.animeGame,
-        types: [configAssetType],
-        names: [configAssetName.source],
-        logFile: path.join(work, "logs", `config-objects-${index}.log`),
-      });
-      const directory = path.join(output, configAssetType);
-      const jsonFiles = new Set(fs.readdirSync(directory));
-      for (const { Name: name, PathID: pathId } of packages.get(source)!) {
-        const basename = `${name}.json`;
-        if (name && jsonFiles.has(basename))
-          exported.push({ name, source, pathId, file: path.join(directory, basename) });
-      }
-    }
-    return use(exported.sort((left, right) => left.name.localeCompare(right.name)));
+    const exported: ExportedConfigAsset[][] = [];
+    await forEachConcurrent(
+      [...packages.keys()].sort().entries(),
+      jobs,
+      async ([index, source]) => {
+        const output = path.join(staging, String(index));
+        await exportAssets({
+          input: resolvePath(source),
+          output,
+          game: profile.animeGame,
+          types: [configAssetType],
+          names: [configAssetName.source],
+          logFile: path.join(work, "logs", `config-objects-${index}.log`),
+        });
+        const directory = path.join(output, configAssetType);
+        const jsonFiles = new Set(fs.readdirSync(directory));
+        const entries: ExportedConfigAsset[] = [];
+        for (const { Name: name, PathID: pathId } of packages.get(source)!) {
+          const basename = `${name}.json`;
+          if (name && jsonFiles.has(basename))
+            entries.push({ name, source, pathId, file: path.join(directory, basename) });
+        }
+        exported[index] = entries;
+      },
+    );
+    return await use(exported.flat().sort((left, right) => left.name.localeCompare(right.name)));
   } finally {
     fs.rmSync(staging, { recursive: true, force: true });
   }

@@ -186,12 +186,19 @@ export function readCatalog({
         memberIds: record.memberIds,
       };
     const listed = { ...base, image: assets.image(record.image), tagIds: tagIds(record.id) };
-    if (record.kind === "appearance")
+    if (record.kind === "appearance") {
+      const initialRows = context.scope.appearances.admitted
+        .get(record.id)
+        ?.sources.filter(({ kind }) => kind === "initial")
+        .flatMap(({ rows }) => rows);
+      if (initialRows?.length) proof(record.id, "initiallyAvailable", true, initialRows);
       return {
         ...listed,
         kind: "appearance",
         category: record.subcategory,
+        ...(initialRows?.length && { initiallyAvailable: true as const }),
       };
+    }
     const detail = details.get(record.id);
     if (!detail) throw new Error(`Missing observed detail ${record.id}`);
     const category = record.subcategory;

@@ -7,14 +7,14 @@ import { HairDyeingPalette, hairDyeingSectionId } from "./hair-dyeing-palette";
 import type { ResourceState } from "@/features/resources/use-resource";
 import type { HairDyeingRegion } from "./hair-dyeing";
 import { textField } from "@/features/wiki-pages/detail-page/field-model";
-import { AppearanceUnlockCards } from "./appearance-unlock-cards";
-import { appearanceUnlockCardsAnchor } from "../entry-location";
-import type { CardPriceIndex } from "../entry-detail/card-price-data";
+import { catalogCardsSection } from "../cards/detail-section";
+import { hasCompleteCardFace } from "../cards/data";
+import type { CardDetailsIndex } from "../entry-detail/card-data";
 
 export function dressUpDetailPresentation(
   detail: DressUpPageDetail,
   hairDyeing?: ResourceState<HairDyeingRegion[]>,
-  prices?: CardPriceIndex,
+  cards?: CardDetailsIndex,
 ): CatalogDetailPresentation {
   const { record } = detail;
   const fields: DetailField[] = [];
@@ -25,12 +25,10 @@ export function dressUpDetailPresentation(
     sections.push(...members.sections);
   } else if (detail.kind === "neighborOutfit") {
     fields.push(textField("部位", detail.slotName), textField("可用体型", detail.modelSizes));
-  } else if (detail.kind === "appearance" && detail.record.unlockCards.length) {
-    sections.push({
-      id: appearanceUnlockCardsAnchor,
-      title: "外观解锁卡",
-      content: <AppearanceUnlockCards appearance={detail.record} prices={prices} />,
-    });
+  } else if (detail.kind === "appearance") {
+    const unlockCards = detail.record.unlockCards.filter(({ face }) => hasCompleteCardFace(face));
+    if (unlockCards.length)
+      sections.push(catalogCardsSection("appearanceUnlockCard", unlockCards, cards));
   }
   if (hairDyeing && (hairDyeing.status !== "ready" || hairDyeing.value.length > 0))
     sections.push({

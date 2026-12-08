@@ -2,8 +2,7 @@ import { useState, type ReactNode } from "react";
 import { InfoIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
-import { cn } from "@/ui/lib/utils";
-import { FieldValue } from "./field-value";
+import { DetailFieldList } from "./detail-field-list";
 import type { DetailFieldGroup } from "./field-model";
 export type { DetailField, DetailFieldGroup } from "./field-model";
 
@@ -66,53 +65,8 @@ export function DetailFields({ groups }: { groups: readonly DetailFieldGroup[] }
           <h2 className="text-sm font-medium">{group.title}</h2>
           {group.titleHint && <TitleHint title={group.title} hint={group.titleHint} />}
         </div>
-        <FieldList fields={fields} maxColumns={group.maxColumns} />
+        <DetailFieldList fields={fields} maxColumns={group.maxColumns} />
       </section>
     );
   });
-}
-
-function FieldList({ fields, maxColumns }: Pick<DetailFieldGroup, "fields" | "maxColumns">) {
-  return (
-    <dl
-      className={cn(
-        "grid min-w-0 grid-cols-[fit-content(6rem)_minmax(0,1fr)] gap-x-3 gap-y-1",
-        fields.length > 1 &&
-          "@min-[32rem]/detail-fields:grid-cols-[repeat(2,fit-content(6rem)_minmax(0,1fr))]",
-        fields.length > 2 &&
-          maxColumns !== 2 &&
-          "@min-[50rem]/detail-fields:grid-cols-[repeat(3,fit-content(6rem)_minmax(0,1fr))]",
-      )}
-    >
-      {fields.map((field) => {
-        const { label, anchor, fullWidth } = field;
-        return (
-          <div
-            key={anchor ?? label}
-            id={anchor}
-            className={cn(
-              "col-span-2 grid min-w-0 grid-cols-subgrid items-start",
-              !fullWidth &&
-                fields.length > 1 &&
-                !maxColumns &&
-                ((typeof field.value === "string" && field.value.length > 18) ||
-                  (field.kind === "textList"
-                    ? field.value.join(field.separator).length > 18
-                    : Array.isArray(field.value) && field.value.length > 2)) &&
-                "@min-[32rem]/detail-fields:col-span-4",
-              fullWidth && "col-span-full",
-              field.startRow && "col-start-1",
-            )}
-          >
-            <dt id={anchor && `${anchor}-heading`} className="py-1 text-xs/6 text-muted-foreground">
-              {label}
-            </dt>
-            <dd className="col-start-2 -col-end-1 min-h-8 min-w-0 text-sm/6 wrap-anywhere">
-              <FieldValue field={field} />
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
-  );
 }

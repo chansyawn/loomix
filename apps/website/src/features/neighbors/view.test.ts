@@ -68,7 +68,7 @@ function fixture() {
     ...value,
     view: toNeighborsView(
       value.database,
-      createImageResolver(value.mapping),
+      value.mapping,
       value.catalog,
       value.gameplayTags,
       new Map([1, 2, 4].map((id) => [id, { file: `${id}.webp`, tone: "monochrome" }])),
@@ -102,12 +102,7 @@ test("selects the same portrait for cards and detail, with a role illustration f
     ...mapping,
     images: mapping.images.filter((entry) => entry.assetId !== "favour"),
   };
-  const missingView = toNeighborsView(
-    database,
-    createImageResolver(missingAssets),
-    catalog,
-    gameplayTags,
-  );
+  const missingView = toNeighborsView(database, missingAssets, catalog, gameplayTags);
   expect(missingView.neighbors.map(({ portrait }) => portrait)).toEqual([role, role, null, null]);
 });
 
@@ -149,8 +144,7 @@ test("隐藏只有编号的任务，保留同级能力附加条件和章节，�
   neighbor.abilities[0].additionalRequirement = { description: "完成后续对话", taskId: 901 };
   neighbor.stories[0].unlockLevel = 2;
   neighbor.stories[0].readingReward = { itemId: 106, quantity: 17 };
-  const detail = toNeighborsView(database, createImageResolver(mapping), catalog, gameplayTags)
-    .neighbors[0];
+  const detail = toNeighborsView(database, mapping, catalog, gameplayTags).neighbors[0];
   expect(detail.friendshipLevels.find((entry) => entry.level === 2)).toMatchObject({
     conditions: [],
   });
@@ -189,12 +183,7 @@ test("隐藏任务编号时保留单线备忘标题和双路线中的再会条�
       ],
     },
   ];
-  const { neighbors } = toNeighborsView(
-    database,
-    createImageResolver(mapping),
-    catalog,
-    gameplayTags,
-  );
+  const { neighbors } = toNeighborsView(database, mapping, catalog, gameplayTags);
   expect(neighbors[0].friendshipLevels.flatMap((row) => row.conditions)).toEqual([
     { title: null, routes: ["主星", "星屿 · 与友邻再会"] },
     { title: "《寻物》", routes: [] },
@@ -263,11 +252,11 @@ test("喜好保留不可筛选的标签和没有详情的物品，仅对有效�
     catalog,
     gameplayTags,
     { id: 300, kind: "neighborOutfit", name: "红衣", tagIds: [3] },
-    { id: 301, kind: "inspoCard", name: "创想卡" },
+    { id: 301, kind: "inspoCard", name: "创想卡", recipe: { productId: 99, materials: null } },
   );
   database.neighbors[0].gifts.love = { tagIds: [3, 1], itemIds: [300, 301] };
-  const group = toNeighborsView(database, createImageResolver(mapping), catalog, gameplayTags)
-    .neighbors[0].preferences[0];
+  const group = toNeighborsView(database, mapping, catalog, gameplayTags).neighbors[0]
+    .preferences[0];
   expect(group.tags.map(({ id, filterable }) => [id, filterable])).toEqual([
     [3, true],
     [1, false],
@@ -295,13 +284,12 @@ test("多星球只列出已知的星系归属，缺失的个人资料留空", ()
 test("拒绝未知喜好标签并省略未收录的物品", () => {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
   database.neighbors[0]!.gifts.love = { itemIds: [106, 999], tagIds: [999] };
-  const image = createImageResolver(mapping);
-  expect(() => toNeighborsView(database, image, catalog, gameplayTags)).toThrow(
+  expect(() => toNeighborsView(database, mapping, catalog, gameplayTags)).toThrow(
     "Unknown GameplayTag 999",
   );
   database.neighbors[0]!.gifts.love.tagIds = [1];
   expect(
-    toNeighborsView(database, image, catalog, gameplayTags).neighbors[0].preferences[0],
+    toNeighborsView(database, mapping, catalog, gameplayTags).neighbors[0].preferences[0],
   ).toEqual({
     level: "love",
     name: "喜爱",
@@ -315,19 +303,13 @@ test("missing portrait assets do not fall back to a star illustration", () => {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
   const starOnly = { images: mapping.images.filter((entry) => entry.assetId === "star") };
   expect(
-    toNeighborsView(database, createImageResolver(starOnly), catalog, gameplayTags).neighbors[0]
-      .portrait,
+    toNeighborsView(database, starOnly, catalog, gameplayTags).neighbors[0].portrait,
   ).toBeNull();
 });
 
 test("preserves story layout intent when illustrations cannot be resolved", () => {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
-  const view = toNeighborsView(
-    database,
-    createImageResolver({ ...mapping, images: [] }),
-    catalog,
-    gameplayTags,
-  );
+  const view = toNeighborsView(database, { ...mapping, images: [] }, catalog, gameplayTags);
   expect(view.neighbors[0].stories.map((story) => story.paragraphs[0])).toEqual([
     expect.objectContaining({ layout: "image-left", image: null }),
     expect.objectContaining({ layout: "image", image: null }),

@@ -2,7 +2,6 @@ import { loadOmnidexIndexes } from "../data/load";
 import type { OmnidexIndexes } from "../data/indexes";
 import type { NamedImages } from "../data/concept-images";
 import type { IngredientItem } from "../data/entry";
-import type { PlantsData } from "../plants/model";
 import type { FurnitureItem, FurnitureMaterialUse, FurnitureSet } from "./model";
 import { formatFurnitureSize } from "./size";
 
@@ -15,7 +14,6 @@ export type FurnitureData = {
 
 export type FurnitureDetailData = FurnitureData & {
   ingredientItemsById?: ReadonlyMap<number, IngredientItem>;
-  sourceTreesByItemId?: PlantsData["sourceTreesByItemId"];
 };
 
 export function projectFurniture({
@@ -38,7 +36,7 @@ export function projectFurniture({
         size: item.size && formatFurnitureSize(item.size),
         colors: tagsFor(item, "colors"),
         materials: tagsFor(item, "materials"),
-        inspoCards: cards.byProduct.get(item.id) ?? [],
+        inspoCards: cards.inspoByTarget.get(item.id) ?? [],
       })),
     sets: catalog.collections
       .filter((group) => group.memberKind === "furniture")

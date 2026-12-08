@@ -1,6 +1,5 @@
 import type { Collection, FlowerHybridizationRecipe, Growth, ItemOf } from "@loomix/schema/catalog";
 import type { CatalogEntrySummary, IngredientItem } from "../data/entry";
-import type { InspoCardFaceData } from "../data/inspo-card";
 
 type ResolvedGrowth<G extends Growth = Growth> = G extends Growth
   ? Omit<G, "stages"> & {
@@ -16,7 +15,6 @@ export type PlantSeed = Omit<ItemOf<"seed">, "image" | "kind" | "tagIds" | "grow
 type PlantRecord = ItemOf<"plant">;
 export type PlantDrop = NonNullable<PlantRecord["drops"]>[number] & {
   item: IngredientItem | null;
-  inspoCard: { face: InspoCardFaceData; product: Pick<IngredientItem, "id" | "name"> } | null;
 };
 export interface PlantDrops {
   groups: {

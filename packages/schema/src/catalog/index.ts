@@ -12,6 +12,7 @@ export * from "./recycle.ts";
 export * from "./items.ts";
 export * from "./recipes.ts";
 export * from "./growth.ts";
+export * from "./cards.ts";
 export { createRecordTagResolver } from "./tags.ts";
 export { validateCatalog } from "./validate.ts";
 

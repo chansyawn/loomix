@@ -1,5 +1,6 @@
 import type { LinkComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import type { CardFaceData } from "@/features/resources/card-face-image";
 
 type Destination = LinkComponentProps<"a">;
 export type DetailTag = { key: string | number; name: string; destination?: Destination };
@@ -7,7 +8,7 @@ export type DetailEntry = {
   key: string | number;
   name: string;
   image?: string | null;
-  cardBackground?: string | null;
+  cardFace?: CardFaceData;
   destination?: Destination;
   note?: string;
   links?: readonly { id: number; name: string; destination: Destination }[];

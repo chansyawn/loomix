@@ -229,13 +229,16 @@ test("树木掉落的创想卡共用配方卡面并指向产物", () => {
   const [drop] = view.plants.items[0].summary.drops.groups[0].entries;
   expect(drop).toMatchObject({
     itemId: 3,
-    item: { name: "创想卡：木椅", browsable: false },
-    inspoCard: {
-      face: view.furniture.items[0].inspoCards[0].face,
-      product: { id: 2, name: "木椅" },
+    item: {
+      name: "创想卡：木椅",
+      browsable: false,
+      card: {
+        face: view.furniture.items[0].inspoCards[0].face,
+        targetId: 2,
+      },
     },
   });
-  expect(drop.inspoCard?.face.foreground).toBe("chair.webp");
+  expect(drop.item?.card?.face.foreground).toBe("chair.webp");
 });
 
 test("flower and tree stage mappings include formal intermediate shrubs without linking fruit as a seed product", () => {

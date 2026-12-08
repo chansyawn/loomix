@@ -12,13 +12,14 @@ import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { parseImageIndex } from "@loomix/schema/assets";
-import { documentPath } from "@loomix/schema/website-resources";
+import { documentPath, WebsiteResourceManifestSchema } from "@loomix/schema/website-resources";
+import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import { imageKey, type ImageRef } from "@loomix/schema/assets";
-import { readJson } from "../workflow/json.ts";
+import { readJson, writeJson } from "../workflow/json.ts";
 import { parseDataset } from "@loomix/schema/dataset";
 import type { ImageJob } from "../extraction/images/model.ts";
 import { digest } from "../workflow/hashing.ts";
-import { processImage, processNeighborImage, decodeWebp } from "./image.ts";
+import { processImage } from "./image.ts";
 import { renderImages } from "./images.ts";
 import { IMAGE_PROCESSING_REPORT_FILE, WEBSITE_RESOURCE_DIRECTORY } from "./files.ts";
 
@@ -37,7 +38,7 @@ for (const size of [256, 512]) {
     const output = await processImage(png, "icon");
     assert.equal(output.width, 256);
     assert.equal(output.height, 256);
-    await decodeWebp(output.bytes);
+    assert.equal((await sharp(output.bytes).metadata()).format, "webp");
     const { data, info } = await sharp(output.bytes)
       .ensureAlpha()
       .raw()
@@ -114,24 +115,20 @@ test("furniture banners resize and crop centrally without distortion", async () 
       .png()
       .toBuffer();
     const output = await processImage(input, "banner");
-    const pixels = await sharp(output.bytes).ensureAlpha().raw().toBuffer();
+    const { data: pixels, info } = await sharp(output.bytes)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
     for (const y of [100, 450]) assert.ok(pixels[(y * 1024 + 512) * 4] > 240, "Red outer bands");
     for (const y of [150, 350])
       assert.ok(pixels[(y * 1024 + 512) * 4 + 2] > 240, "Blue central band");
-    const decoded = await decodeWebp(output.bytes);
-    assert.equal(decoded.width, 1024);
-    assert.equal(decoded.height, 512);
+    assert.equal(info.width, 1024);
+    assert.equal(info.height, 512);
   }
 });
 
-test("corrupt inputs and truncated WebP fail decoding", async () => {
+test("corrupt inputs fail decoding", async () => {
   await assert.rejects(processImage(Buffer.from("broken"), "icon"));
-  const png = await sharp({ create: { width: 256, height: 256, channels: 4, background: "red" } })
-    .png()
-    .toBuffer();
-  await assert.rejects(decodeWebp(png), /Expected WebP/);
-  const output = await processImage(png, "icon");
-  await assert.rejects(decodeWebp(output.bytes.subarray(0, output.bytes.length / 2)));
 });
 
 test("website image files deduplicate identical outputs and separate target dimensions", async () => {
@@ -178,7 +175,7 @@ test("website image files deduplicate identical outputs and separate target dime
     const report: (ImageJob & { websiteImageFile: { file: string; width: number } })[] = JSON.parse(
       fs.readFileSync(path.join(work, IMAGE_PROCESSING_REPORT_FILE), "utf8"),
     );
-    assert.equal(report.length, 3);
+    assert.deepEqual(report.map(imageKey), [...jobs.keys()]);
     assert.equal(report[0].websiteImageFile.file, report[1].websiteImageFile.file);
     assert.notEqual(report[0].websiteImageFile.file, report[2].websiteImageFile.file);
     assert.equal(report[2].websiteImageFile.width, 1024);
@@ -188,6 +185,29 @@ test("website image files deduplicate identical outputs and separate target dime
       readJson(path.join(website, documentPath("catalog", dataset.context.locale))),
       dataset.catalog,
     );
+    await validateWebsiteResources(website);
+    const imageFile = report[0].websiteImageFile.file;
+    const imagePath = path.join(website, imageFile);
+    const corrupt = fs.readFileSync(imagePath).subarray(0, 24);
+    corrupt.writeUInt32LE(corrupt.length - 8, 4);
+    const sha256 = digest(corrupt);
+    const file = `assets/${sha256}.webp`;
+    fs.renameSync(imagePath, path.join(website, file));
+    fs.writeFileSync(path.join(website, file), corrupt);
+    const manifestPath = path.join(website, "resource-manifest.json");
+    const manifest = WebsiteResourceManifestSchema.parse(readJson(manifestPath));
+    const index = manifest.files.find(({ kind }) => kind === "image-index")!;
+    const indexPath = path.join(website, index.path);
+    const imageIndex = parseImageIndex(readJson(indexPath));
+    imageIndex.images = imageIndex.images.map((image) =>
+      image.file === imageFile ? { ...image, file, sha256, bytes: corrupt.length } : image,
+    );
+    writeJson(indexPath, imageIndex);
+    const indexBytes = fs.readFileSync(indexPath);
+    index.sha256 = digest(indexBytes);
+    index.bytes = indexBytes.length;
+    writeJson(manifestPath, manifest);
+    await assert.rejects(validateWebsiteResources(website), /Invalid complete WebP image/);
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
@@ -224,7 +244,7 @@ test("neighbor images retain full framing and alpha, never upscale and fit withi
     })
       .png()
       .toBuffer();
-    const output = await processNeighborImage(input);
+    const output = await processImage(input, "illustration");
     assert.equal(output.width, targetWidth);
     assert.equal(output.height, targetHeight);
     const pixels = await sharp(output.bytes).ensureAlpha().raw().toBuffer();

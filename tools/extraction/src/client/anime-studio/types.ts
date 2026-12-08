@@ -52,5 +52,8 @@ export interface ExportOptions extends ExtractionOptions {
 export interface AnimeStudio {
   ensureAnimeStudio: () => Promise<string>;
   exportAssets: (options: ExportOptions) => Promise<void>;
-  buildAssetMap: (options: ExtractionOptions) => Promise<string>;
+  withAssetMap: <T>(
+    options: ExtractionOptions,
+    consume: (file: string) => Promise<T>,
+  ) => Promise<T>;
 }

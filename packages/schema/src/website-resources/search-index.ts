@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { catalogCardKinds, catalogCardTarget } from "../catalog/cards.ts";
 import {
   CollectionMemberKindSchema,
   ItemSchema,
@@ -22,7 +23,13 @@ export const SearchIndexSchema = z
     }),
     record.extend({ kind: z.literal("collection"), memberKind: CollectionMemberKindSchema }),
     record.extend({
-      kind: z.enum(["recipe", "neighbor", "region", "islet", "vignette", "flowerSeries"]),
+      kind: z.literal("card"),
+      cardKind: z.enum(catalogCardKinds),
+      targetId: IdSchema,
+      overviewOnly: z.literal(true).optional(),
+    }),
+    record.extend({
+      kind: z.enum(["neighbor", "region", "islet", "vignette", "flowerSeries"]),
     }),
   ])
   .array();
@@ -32,36 +39,28 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
   const { catalog, neighbors, starsea, vignettes } = dataset;
   const rows: SearchRecord[] = [];
   const flowers = new Set<number>();
-  const recipeNames = new Map<number, Set<string>>();
-  const itemRows = new Map<number, SearchRecord>();
+  const items = new Map(catalog.items.map((item) => [item.id, item]));
   for (const item of catalog.items.filter(hasCatalogItemDetail)) {
     const row: SearchRecord = { kind: "item", itemKind: item.kind, id: item.id, name: item.name };
     if ("category" in item && item.category) row.keywords = [item.category];
     if (item.kind === "creature" && item.scientificName) row.aliases = [item.scientificName];
     if (item.kind === "plant" && item.category === "花") flowers.add(item.id);
-    itemRows.set(item.id, row);
     rows.push(row);
   }
   for (const item of catalog.items) {
-    if (item.kind === "cookingRecipeItem") {
-      const names = recipeNames.get(item.productId) ?? new Set<string>();
-      names.add(item.name);
-      recipeNames.set(item.productId, names);
-    }
-    const targetId =
-      item.kind === "appearanceUnlockCard"
-        ? item.unlocksAppearanceId
-        : item.kind === "inspoCard"
-          ? item.recipe.productId
-          : undefined;
-    const target = targetId === undefined ? undefined : itemRows.get(targetId);
-    if (target && target.name !== item.name)
-      target.aliases = [...new Set([...(target.aliases ?? []), item.name])];
-  }
-  for (const [id, names] of recipeNames) {
-    if (!itemRows.has(id)) continue;
-    const [name, ...aliases] = [...names].sort();
-    if (name) rows.push({ kind: "recipe", id, name, ...(aliases.length && { aliases }) });
+    const relation = catalogCardTarget(item, items);
+    if (!relation) continue;
+    const { card, target } = relation;
+    rows.push({
+      kind: "card",
+      cardKind: card.kind,
+      id: card.id,
+      targetId: target.id,
+      name: card.name,
+      ...(card.kind === "appearanceUnlockCard" &&
+        (!card.front || !target.image) && { overviewOnly: true }),
+      ...(card.name !== target.name && { aliases: [target.name] }),
+    });
   }
   for (const series of catalog.collections) {
     const { id, name } = series;

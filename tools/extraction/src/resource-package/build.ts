@@ -6,7 +6,7 @@ import { cacheRoot } from "../paths.ts";
 import {
   assertStageDestination,
   publishManifest,
-  readManifest,
+  readManifestHeader,
   resolveStage,
   STAGE_MANIFEST_VERSION,
   stageInputs,
@@ -18,21 +18,37 @@ import { digest, inventory } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash } from "../workflow/identity.ts";
 import { writeJson } from "../workflow/json.ts";
 import { withLock } from "../workflow/lock.ts";
-import { readVerifiedExtraction } from "../extraction/bundle.ts";
+import { readVerifiedExtraction, verifyUnchangedExtraction } from "../extraction/bundle.ts";
+import type { VerifiedExtraction } from "../extraction/bundle.ts";
+import type { ExtractionStage } from "../extraction/build.ts";
+import { installLocalResources } from "./install.ts";
 import { renderImages } from "./images.ts";
 import {
   assertPackageFileSet,
   validatePackageWebsite,
   verifySealedResourcePackage,
 } from "./verify.ts";
-import { VALIDATION_FILE } from "./files.ts";
+import { IMAGE_PROCESSING_REPORT_FILE, VALIDATION_FILE } from "./files.ts";
 
-export async function buildResourcePackage(extractionReference: string): Promise<StageLocation> {
-  const { directory: extractionDirectory, id: extractionId } = resolveStage(
-    "extraction",
-    extractionReference,
-  );
-  const extraction = await readVerifiedExtraction(extractionDirectory, extractionId);
+export async function buildResourcePackage(
+  extractionReference: string | ExtractionStage,
+): Promise<StageLocation> {
+  if (typeof extractionReference !== "string")
+    return (await packageExtraction(extractionReference.bundle)).destination;
+  const { directory, id } = resolveStage("extraction", extractionReference);
+  return (await packageExtraction(await readVerifiedExtraction(directory, id))).destination;
+}
+
+export async function buildAndInstallResourcePackage(
+  stage: ExtractionStage,
+): Promise<StageLocation> {
+  const { destination, manifest } = await packageExtraction(stage.bundle);
+  return installLocalResources(destination.id, { package: manifest, extraction: stage });
+}
+
+async function packageExtraction(extraction: VerifiedExtraction) {
+  const extractionDirectory = extraction.directory;
+  const extractionId = extraction.manifest.id;
   if (extraction.manifest.profileHash !== profileHash)
     throw new Error("Extraction profile differs from the current profile; extract again");
   const implementation = await implementationRevision();
@@ -47,17 +63,15 @@ export async function buildResourcePackage(extractionReference: string): Promise
   });
   const destination = stageOutput("resource-package", resourcePackageId, extractionDirectory);
   const { directory } = destination;
-  await withLock(`${directory}.lock`, async () => {
+  const manifest = await withLock(`${directory}.lock`, async () => {
     assertStageDestination("resource-package", destination);
     if (fs.existsSync(directory)) {
+      await verifyUnchangedExtraction(extractionDirectory, extraction.manifest);
       try {
-        await verifySealedResourcePackage(
-          directory,
-          await readManifest(directory, "resource-package", resourcePackageId),
-          extraction,
-        );
+        const manifest = readManifestHeader(directory, "resource-package", resourcePackageId);
+        await verifySealedResourcePackage(directory, manifest, extraction);
         console.error(`Reusing verified resource package ${resourcePackageId}`);
-        return;
+        return manifest;
       } catch {
         fs.renameSync(directory, `${directory}.corrupt-${crypto.randomUUID()}`);
       }
@@ -65,9 +79,13 @@ export async function buildResourcePackage(extractionReference: string): Promise
     const staging = fs.mkdtempSync(`${directory}.staging-`);
     try {
       await renderImages(staging, extraction);
-      const { validation, files } = await validatePackageWebsite(staging, extraction.dataset);
+      const { validation, files, websiteFiles } = await validatePackageWebsite(
+        staging,
+        extraction.dataset,
+      );
       writeJson(path.join(staging, VALIDATION_FILE), validation);
       assertPackageFileSet(staging, files);
+      const reports = await inventory(staging, [IMAGE_PROCESSING_REPORT_FILE, VALIDATION_FILE]);
       const manifest: StageManifest<"resource-package"> = {
         stageManifestVersion: STAGE_MANIFEST_VERSION,
         kind: "resource-package",
@@ -78,18 +96,18 @@ export async function buildResourcePackage(extractionReference: string): Promise
         implementation,
         profileHash,
         tools: extraction.manifest.tools,
-        outputs: await inventory(staging, files),
+        outputs: [...websiteFiles, ...reports].sort((left, right) =>
+          left.path < right.path ? -1 : left.path > right.path ? 1 : 0,
+        ),
         result: { passed: true, validation: "passed", failures: [] },
       };
-      await verifyStageInputs(
-        manifest,
-        extractionDirectory,
-        (await readVerifiedExtraction(extractionDirectory, extractionId)).manifest,
-      );
+      await verifyUnchangedExtraction(extractionDirectory, extraction.manifest);
+      await verifyStageInputs(manifest, extractionDirectory, extraction.manifest);
       if ((await implementationRevision()) !== implementation)
         throw new Error("Implementation changed during resource packaging; rerun package");
       await publishManifest(staging, manifest);
       fs.renameSync(staging, directory);
+      return manifest;
     } catch (error) {
       const failures = path.join(cacheRoot(), "failures");
       fs.mkdirSync(failures, { recursive: true });
@@ -107,5 +125,5 @@ export async function buildResourcePackage(extractionReference: string): Promise
       fs.rmSync(staging, { recursive: true, force: true });
     }
   });
-  return destination;
+  return { destination, manifest };
 }

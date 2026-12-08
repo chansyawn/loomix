@@ -25,7 +25,7 @@ export async function readNeighborsData(load: ReturnType<typeof createResourceRe
   return {
     view: toNeighborsView(
       database,
-      image,
+      imageIndex,
       catalog,
       gameplayTags,
       indexConceptImages(imageIndex.conceptIcons, image).giftPreferences.byId,

@@ -130,3 +130,46 @@ index 8d476f2..218a10b 100644
  			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
  			<TargetPath>AnimeStudio.FBXNative.dll</TargetPath>
  		</ContentWithTargetPath>
+diff --git a/AnimeStudio/AssetsHelper.cs b/AnimeStudio/AssetsHelper.cs
+--- a/AnimeStudio/AssetsHelper.cs
++++ b/AnimeStudio/AssetsHelper.cs
+@@ -445,7 +445,8 @@
+                 ForEachLoadedBundle(files, file =>
+                 {
+                     batch.Clear();
+-                    BuildAssetMap(file, batch, typeFilters, nameFilters, containerFilters);
++                    // 纯 XML 资产映射不序列化对象哈希。
++                    BuildAssetMap(file, batch, typeFilters, nameFilters, containerFilters, includeHash: exportListType != ExportListType.XML);
+                     foreach (var asset in batch)
+                     {
+                         entryCount++;
+@@ -523,4 +524,4 @@
+-        private static void BuildAssetMap(string file, List<AssetEntry> assets, ClassIDType[] typeFilters = null, Regex[] nameFilters = null, Regex[] containerFilters = null)
++        private static void BuildAssetMap(string file, List<AssetEntry> assets, ClassIDType[] typeFilters = null, Regex[] nameFilters = null, Regex[] containerFilters = null, bool includeHash = true)
+         {
+             var matches = new List<AssetEntry>();
+             var containers = new List<(PPtr<Object>, string)>();
+@@ -668,13 +669,16 @@
+                     }
+                     if (exportable)
+                     {
+-                        // Hash only exportable entries. Skip multi-dozen-MB blobs (large HSR
+-                        // shaders/meshes): streaming hash is correct but pointless for map
+-                        // identity when the raw payload dwarfs the rest of the entry.
+-                        const uint largeHashSkip = 16u * 1024 * 1024;
+-                        asset.Hash = hashSource.byteSize >= largeHashSkip
+-                            ? $"size:{hashSource.byteSize:x}"
+-                            : hashSource.GetHash();
++                        if (includeHash)
++                        {
++                            // Hash only exportable entries. Skip multi-dozen-MB blobs (large HSR
++                            // shaders/meshes): streaming hash is correct but pointless for map
++                            // identity when the raw payload dwarfs the rest of the entry.
++                            const uint largeHashSkip = 16u * 1024 * 1024;
++                            asset.Hash = hashSource.byteSize >= largeHashSkip
++                                ? $"size:{hashSource.byteSize:x}"
++                                : hashSource.GetHash();
++                        }
+                         matches.Add(asset);
+                     }
+                 }

@@ -7,6 +7,7 @@ import { digest } from "../../workflow/hashing.ts";
 import { within } from "../../paths.ts";
 import { readJson, writeJson } from "../../workflow/json.ts";
 import { cachedDirectory } from "../cache.ts";
+import { forEachConcurrent } from "../../workflow/concurrency.ts";
 import type { IndexedAsset } from "../types.ts";
 import { uniqueObjects, originalImageSchema } from "./model.ts";
 import type { ImageObject, OriginalImage } from "./model.ts";
@@ -18,26 +19,36 @@ export function imageBatches(
 ): ImageObject[][] {
   const groups = new Map<string, ImageObject[]>();
   for (const object of uniqueObjects(objects)) {
-    const group = `${object.source}:${object.assetType}`;
-    groups.set(group, [...(groups.get(group) ?? []), object]);
+    const key = `${object.source}:${object.assetType}`;
+    const group = groups.get(key) ?? [];
+    group.push(object);
+    groups.set(key, group);
   }
-  return [...groups.values()].flatMap((group) => {
-    const isolated = group.filter(
-      (object) =>
-        new Set(
-          index
-            .filter(
-              (entry) =>
-                entry.Source === object.source &&
-                entry.Type === object.assetType &&
-                entry.Name === object.resourceName,
-            )
-            .map((entry) => `${entry.Container}:${entry.PathID}`),
-        ).size > 1,
-    );
-    const normal = group.filter((object) => !isolated.includes(object));
-    return [...(normal.length ? [normal] : []), ...isolated.map((object) => [object])];
-  });
+
+  const locations = new Map<string, Map<string, Set<string>>>();
+  for (const { Source, Type, Name, Container, PathID } of index) {
+    const key = `${Source}:${Type}`;
+    if (!Name || !groups.has(key)) continue;
+    const names = locations.get(key) ?? new Map<string, Set<string>>();
+    const matches = names.get(Name) ?? new Set<string>();
+    matches.add(`${Container}:${PathID}`);
+    names.set(Name, matches);
+    locations.set(key, names);
+  }
+
+  const batches: ImageObject[][] = [];
+  for (const [key, group] of groups) {
+    const names = locations.get(key);
+    const normal: ImageObject[] = [];
+    const isolated: ImageObject[][] = [];
+    for (const object of group) {
+      if ((names?.get(object.resourceName)?.size ?? 0) > 1) isolated.push([object]);
+      else normal.push(object);
+    }
+    if (normal.length) batches.push(normal);
+    batches.push(...isolated);
+  }
+  return batches;
 }
 
 export async function exportOriginals(options: {
@@ -48,12 +59,14 @@ export async function exportOriginals(options: {
   resolvePath: ClientSnapshot["resolvePath"];
   tool: string;
   implementation: string;
+  jobs?: number;
   exporter?: ImageExporter;
 }): Promise<OriginalImage[]> {
-  const results: OriginalImage[] = [];
   const exporter = options.exporter ?? animeStudioExporter;
-  for (const objects of imageBatches(options.objects, options.index)) {
-    const cache = await cachedDirectory(
+  const batches = imageBatches(options.objects, options.index);
+  const directories: string[] = [];
+  await forEachConcurrent(batches.entries(), options.jobs ?? 1, async ([index, objects]) => {
+    directories[index] = await cachedDirectory(
       options.cache,
       {
         tool: options.tool,
@@ -93,6 +106,9 @@ export async function exportOriginals(options: {
         writeJson(path.join(staging, "originals.json"), originals);
       },
     );
+  });
+  const results: OriginalImage[] = [];
+  for (const cache of directories) {
     fs.mkdirSync(path.join(options.work, "originals"), { recursive: true });
     for (const original of originalImageSchema
       .array()

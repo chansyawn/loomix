@@ -31,7 +31,7 @@ import {
 import { useOmnidexOrigin } from "../navigation";
 import { QualityMarker } from "@/features/omnidex/quality";
 import { paymentShopFields, priceFields } from "./price-fields";
-import type { CardPriceIndex } from "./card-price-data";
+import type { CardDetailsIndex, IngredientRecycleIndex } from "./card-data";
 import type { ShopRecycleQuote } from "@/features/shops/quotes";
 import { FlowerDyeingResults } from "../../topics/hair-dyeing/flower-dyeing-results";
 import { useElementScrollRestoration, useRouterState } from "@tanstack/react-router";
@@ -44,7 +44,8 @@ export function CatalogEntryPage({
   readOwner,
   quotes,
   recycle,
-  cardPrices,
+  cardDetails,
+  ingredientPrices,
   uses,
   relations,
   readHairDyeing,
@@ -55,7 +56,8 @@ export function CatalogEntryPage({
   readOwner?: () => ReturnType<typeof readOutfitNeighbor>;
   quotes?: ShopPurchaseQuotes[];
   recycle?: readonly ShopRecycleQuote[];
-  cardPrices?: CardPriceIndex;
+  cardDetails?: CardDetailsIndex;
+  ingredientPrices?: IngredientRecycleIndex;
   uses?: ReturnType<typeof catalogGameplayUses>;
   relations?: ItemRelationReaders;
   readHairDyeing?: ReadHairDyeing;
@@ -63,7 +65,11 @@ export function CatalogEntryPage({
   const content = useRef<HTMLDivElement>(null);
   const restore = useElementScrollRestoration({ id: wikiScrollId });
   const origin = useOmnidexOrigin();
-  const hash = useRouterState({ select: (state) => state.location.hash });
+  const { hash, historyKey } = useRouterState({
+    select: ({ location }) => ({ hash: location.hash, historyKey: location.state.__TSR_key }),
+    structuralSharing: true,
+  });
+  const landedChapter = useRef<{ hash: string; historyKey?: string } | undefined>(undefined);
   const pendingScroll = useRef<{ element: HTMLElement; from: number; to: number } | null>(null);
   const pendingAnchor = useRef<string | undefined>(undefined);
   function beforeRelationsChange() {
@@ -88,17 +94,22 @@ export function CatalogEntryPage({
   const flowerDyeing = useResource(relations?.flowerDyeing, beforeRelationsChange);
   const utilityDyeing = useResource(relations?.utilityDyeing, beforeRelationsChange);
   useLayoutEffect(() => {
-    const target =
-      hash && pendingAnchor.current === hash
-        ? content.current?.querySelector(`#${CSS.escape(hash)}`)
-        : null;
+    const element = findWikiScroll(content.current);
+    const target = hash
+      ? content.current?.querySelector<HTMLElement>(`#${CSS.escape(hash)}`)
+      : null;
+    const firstLanding =
+      target?.hasAttribute("data-detail-section") &&
+      (landedChapter.current?.hash !== hash || landedChapter.current?.historyKey !== historyKey);
+    if (firstLanding) landedChapter.current = { hash, historyKey };
+    const alignChapter = pendingAnchor.current === hash || (firstLanding && !restore);
     pendingAnchor.current = undefined;
     const scroll = pendingScroll.current;
     pendingScroll.current = null;
-    if (target) target.scrollIntoView();
+    if (target && element && alignChapter) element.scrollTop = anchorScrollTop(element, target);
     else if (scroll && scroll.element.scrollTop === scroll.from)
       scroll.element.scrollTop = scroll.to;
-  }, [hash, gifts, islets, vignettes, flowerDyeing, utilityDyeing, owner]);
+  }, [hash, historyKey, restore, gifts, islets, vignettes, flowerDyeing, utilityDyeing, owner]);
   const useSections =
     uses &&
     gameplayUseSections(
@@ -112,12 +123,19 @@ export function CatalogEntryPage({
     model,
     overview.detailTags,
     hairDyeing,
-    cardPrices,
+    cardDetails,
+    ingredientPrices,
   );
   const { image, classification, sections } = presentation;
   const detailSections = [...sections];
   if (model.category === "miscellaneous") detailSections.push(...utilityUseSections(utilityDyeing));
   const { acquisitionHints } = record.record;
+  const acquisition =
+    "kind" in record.record &&
+    record.record.kind === "appearance" &&
+    record.record.initiallyAvailable
+      ? ["初始可用", ...(acquisitionHints ?? [])]
+      : (acquisitionHints ?? []);
   const acquisitionLabel =
     "memberKind" in record.record
       ? record.record.memberKind === "furniture"
@@ -135,7 +153,7 @@ export function CatalogEntryPage({
       {
         kind: "textList",
         label: acquisitionLabel,
-        value: acquisitionHints ?? [],
+        value: acquisition,
         separator: " ·",
       },
       ...(model.category === "miscellaneous" ? paymentShopFields(model.paymentShops) : []),
@@ -195,19 +213,20 @@ function catalogDetailPresentation(
   model: CatalogEntryDetail,
   tags: EntryOverview["detailTags"],
   hairDyeing: ResourceState<HairDyeingRegion[]> | undefined,
-  cardPrices: CardPriceIndex | undefined,
+  cardDetails: CardDetailsIndex | undefined,
+  ingredientPrices: IngredientRecycleIndex | undefined,
 ): CatalogDetailPresentation {
   switch (model.category) {
     case "furniture":
-      return furnitureDetailPresentation(model.detail, tags, cardPrices);
+      return furnitureDetailPresentation(model.detail, tags, cardDetails);
     case "dressUp":
-      return dressUpDetailPresentation(model.detail, hairDyeing, cardPrices);
+      return dressUpDetailPresentation(model.detail, hairDyeing, cardDetails);
     case "creatures":
       return creaturesDetailPresentation(model.detail);
     case "plants":
       return plantsDetailPresentation(model.detail, tags.origin);
     case "dishes":
-      return dishesDetailPresentation(model.detail, tags.origin, cardPrices);
+      return dishesDetailPresentation(model.detail, tags.origin, cardDetails, ingredientPrices);
     case "miscellaneous":
       return miscellaneousDetailPresentation(model.detail);
   }

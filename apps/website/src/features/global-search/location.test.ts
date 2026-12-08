@@ -22,13 +22,8 @@ test("从友邻列表搜索保留来源，跨域时使用目标领域的返回�
   });
 });
 
-test("配方、花卉系列和星海区域保留精确落点", () => {
+test("花卉系列和星海区域分别落到对应筛选", () => {
   const origin = from("/");
-  expect(searchLocation({ kind: "recipe", id: 42, name: "食谱" }, origin)).toMatchObject({
-    to: "/catalog/$id",
-    params: { id: "42" },
-    hash: "dish-recipe",
-  });
   expect(searchLocation({ kind: "flowerSeries", id: 42, name: "花卉" }, origin)).toEqual({
     to: "/flowers",
     search: { series: 42 },
@@ -37,4 +32,37 @@ test("配方、花卉系列和星海区域保留精确落点", () => {
     to: "/starsea",
     search: { region: 42 },
   });
+});
+
+test.each([
+  ["inspoCard", "inspo-cards"],
+  ["cookingRecipeItem", "cooking-recipe-cards"],
+  ["appearanceUnlockCard", "appearance-unlock-cards"],
+] as const)("%s 搜索定位到目标物品的章节，并保留列表来源", (cardKind, hash) => {
+  const origin = from("/catalog?q=桌子");
+  expect(
+    searchLocation({ kind: "card", cardKind, id: 21, targetId: 42, name: "卡片" }, origin),
+  ).toMatchObject({
+    to: "/catalog/$id",
+    params: { id: "42" },
+    hash,
+    state: { omnidexOrigin: { href: origin.href, index: 0 } },
+  });
+});
+
+test("无卡面的外观解锁卡搜索定位到外观概览", () => {
+  const origin = from("/catalog");
+  expect(
+    searchLocation(
+      {
+        kind: "card",
+        cardKind: "appearanceUnlockCard",
+        id: 21,
+        targetId: 42,
+        name: "外观卡",
+        overviewOnly: true,
+      },
+      origin,
+    ),
+  ).toMatchObject({ to: "/catalog/$id", params: { id: "42" }, hash: undefined });
 });

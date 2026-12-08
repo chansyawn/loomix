@@ -87,11 +87,14 @@ describe("furniture details", () => {
           inspoCards: [
             {
               id: 10,
+              kind: "inspoCard" as const,
+              targetId: 1,
               name: "创想卡 10",
+              description: null,
               inspoBoxName: null,
               inspoBoxHint: null,
               acquisitionHints: null,
-              face: { background: null, foreground: null, quality: null },
+              face: { background: null, foreground: null },
               materials: [
                 { itemId: 2, quantity: 3 },
                 { itemId: 99, quantity: 1 },
@@ -99,20 +102,26 @@ describe("furniture details", () => {
             },
             {
               id: 11,
+              kind: "inspoCard" as const,
+              targetId: 1,
               name: "创想卡 11",
+              description: null,
               inspoBoxName: null,
               inspoBoxHint: null,
               acquisitionHints: null,
-              face: { background: null, foreground: null, quality: null },
+              face: { background: null, foreground: null },
               materials: null,
             },
             {
               id: 12,
+              kind: "inspoCard" as const,
+              targetId: 1,
               name: "创想卡 12",
+              description: null,
               inspoBoxName: null,
               inspoBoxHint: null,
               acquisitionHints: null,
-              face: { background: null, foreground: null, quality: null },
+              face: { background: null, foreground: null },
               materials: [{ itemId: 99, quantity: 1 }],
             },
           ],
@@ -132,14 +141,11 @@ describe("furniture details", () => {
       ],
     });
   });
-  it("uses the product icon and the card's own quality for the card face", async () => {
+  it("创想卡优先使用产物图标，缺失时使用卡片图标", async () => {
     const background = { file: `assets/${"c".repeat(64)}.webp`, width: 390, height: 560 };
     const foreground = `assets/${"d".repeat(64)}.webp`;
     const productIcon = `assets/${"e".repeat(64)}.webp`;
-    for (const { image, quality } of [
-      { image: productIcon, quality: 2 },
-      { image: null, quality: null },
-    ]) {
+    for (const image of [productIcon, null]) {
       const fixture = catalogFixture({
         furniture: {
           ...data,
@@ -151,12 +157,15 @@ describe("furniture details", () => {
               inspoCards: [
                 {
                   id: 10,
+                  kind: "inspoCard" as const,
+                  targetId: 1,
                   name: "创想卡：木椅",
+                  description: null,
                   inspoBoxName: null,
                   inspoBoxHint: null,
                   acquisitionHints: null,
                   materials: null,
-                  face: { background, foreground, quality },
+                  face: { background, foreground },
                 },
               ],
             },
@@ -166,16 +175,14 @@ describe("furniture details", () => {
       });
       vi.stubGlobal("fetch", vi.fn(fixtureRequest(fixture)));
       expect(await loadFurnitureDetail("items", "1")).toMatchObject({
-        recipes: [
-          {
-            name: "创想卡：木椅",
-            face: {
-              background: { file: background.file },
-              foreground: image ?? foreground,
-              quality,
+        record: {
+          inspoCards: [
+            {
+              name: "创想卡：木椅",
+              face: { background: { file: background.file }, foreground: image ?? foreground },
             },
-          },
-        ],
+          ],
+        },
       });
     }
   });
