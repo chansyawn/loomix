@@ -5,13 +5,10 @@ export function imageDimensions(variant: ImageRef["variant"]) {
   return variant === "banner" ? { width: 1024, height: 512 } : { width: 256, height: 256 };
 }
 
-export async function decodeWebp(bytes: Buffer) {
-  const image = sharp(bytes, { failOn: "warning" });
-  const metadata = await image.metadata();
-  if (metadata.format !== "webp") throw new Error("Expected WebP image");
-  const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  if (data.length !== info.width * info.height * 4) throw new Error("Incomplete WebP image");
-  return info;
+async function webpDimensions(bytes: Buffer) {
+  const { format, width, height } = await sharp(bytes, { failOn: "warning" }).metadata();
+  if (format !== "webp" || !width || !height) throw new Error("Expected WebP image");
+  return { width, height };
 }
 
 export async function processImage(bytes: Buffer, variant: ImageRef["variant"]) {
@@ -20,7 +17,7 @@ export async function processImage(bytes: Buffer, variant: ImageRef["variant"]) 
     const output = await sharp(bytes, { failOn: "warning" })
       .webp({ quality: 85, alphaQuality: 100, effort: 4 })
       .toBuffer();
-    const { width, height } = await decodeWebp(output);
+    const { width, height } = await webpDimensions(output);
     return { bytes: output, width, height };
   }
   const dimensions = imageDimensions(variant);
@@ -34,7 +31,7 @@ export async function processImage(bytes: Buffer, variant: ImageRef["variant"]) 
     })
     .webp({ quality: 85, alphaQuality: 100, effort: 4 })
     .toBuffer();
-  const decoded = await decodeWebp(output);
+  const decoded = await webpDimensions(output);
   if (decoded.width !== dimensions.width || decoded.height !== dimensions.height)
     throw new Error("Unexpected processed image dimensions");
   return { bytes: output, ...dimensions };
@@ -51,6 +48,6 @@ export async function processNeighborImage(bytes: Buffer) {
     })
     .webp({ quality: 85, alphaQuality: 100, effort: 4 })
     .toBuffer();
-  const { width, height } = await decodeWebp(output);
+  const { width, height } = await webpDimensions(output);
   return { bytes: output, width, height };
 }

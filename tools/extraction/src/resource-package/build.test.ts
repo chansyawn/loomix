@@ -21,7 +21,7 @@ import {
 import { extractionId as computeExtractionId } from "../workflow/extraction-identity.ts";
 import { CLIENT_READ_RECORDS_FILE } from "../extraction/files.ts";
 import { assemble } from "../extraction/assemble/index.ts";
-import { writeAssembly } from "../extraction/bundle.ts";
+import { readVerifiedExtraction, writeAssembly } from "../extraction/bundle.ts";
 import { writeJson } from "../workflow/json.ts";
 import { buildAndInstallResourcePackage, buildResourcePackage } from "./build.ts";
 import { installLocalResources } from "./install.ts";
@@ -159,7 +159,7 @@ test("资源包拒绝上游清单变化与多余文件，并隔离损坏目录�
 
 test("同次验收和打包复用语义验收，复用旧包时仍执行上游复验", async () => {
   const stage = resolveStage("extraction", extractionId);
-  const freshlyVerified = await readManifest(stage.directory, "extraction");
+  const freshlyVerified = await readVerifiedExtraction(stage.directory, stage.id);
   const resourcePackage = await buildAndInstallResourcePackage({ ...stage, freshlyVerified });
   expect(verifyExtraction).not.toHaveBeenCalled();
   const installed = path.join(workspace.root, "installed");
@@ -183,6 +183,20 @@ test("同次安装复核原始清单与磁盘文件，失败时保留本地资�
     extraction: await readManifest(stage.directory, "extraction"),
     package: await readManifest(resourcePackage.directory, "resource-package"),
   };
+  const report = path.join(resourcePackage.directory, IMAGE_PROCESSING_REPORT_FILE);
+  const reportBytes = fs.readFileSync(report);
+  fs.appendFileSync(report, "\n");
+  await expect(installLocalResources(resourcePackage.id, verification)).rejects.toThrow(
+    "Hash mismatch",
+  );
+  fs.writeFileSync(report, reportBytes);
+  const websiteFile = path.join(resourcePackage.directory, "website/resource-manifest.json");
+  const websiteBytes = fs.readFileSync(websiteFile);
+  fs.appendFileSync(websiteFile, "\n");
+  await expect(installLocalResources(resourcePackage.id, verification)).rejects.toThrow(
+    "Website resource bytes changed during installation",
+  );
+  fs.writeFileSync(websiteFile, websiteBytes);
   const file = path.join(stage.directory, CLIENT_READ_RECORDS_FILE);
   const original = fs.readFileSync(file);
   fs.appendFileSync(file, "\n");

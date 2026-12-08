@@ -121,7 +121,10 @@ export function readCandidate(directory: string) {
 
 export async function readVerifiedExtraction(directory: string, expectedId?: string) {
   const manifest = await readManifest(directory, "extraction", expectedId);
-  return { manifest, ...verifySealedContents(directory, manifest) };
+  assertExtractionFileSet(directory, manifest);
+  const candidate = readCandidate(directory);
+  verifySealedContents(directory, manifest, candidate);
+  return { manifest, ...candidate };
 }
 
 export async function verifyUnchangedExtraction(
@@ -143,9 +146,11 @@ function assertExtractionFileSet(directory: string, manifest: StageManifest<"ext
   );
 }
 
-function verifySealedContents(directory: string, manifest: StageManifest<"extraction">) {
-  assertExtractionFileSet(directory, manifest);
-  const bundle = readCandidate(directory);
+function verifySealedContents(
+  directory: string,
+  manifest: StageManifest<"extraction">,
+  bundle: ReturnType<typeof readCandidate>,
+): void {
   const { admissions, vignetteHints, external } = manifest.identityInputs;
   const hashes = new Map(manifest.outputs.map((file) => [file.path, file.sha256]));
   assert.equal(hashes.get(`source/${admissionsFile}`), admissions, "Frozen admissions identity");
@@ -165,21 +170,23 @@ function verifySealedContents(directory: string, manifest: StageManifest<"extrac
   );
   assert.equal(validation.passed, true, "Sealed acceptance result");
   assert.equal(validation.datasetId, manifest.id, "Sealed acceptance dataset identity");
-  return bundle;
 }
 export type VerifiedExtraction = Awaited<ReturnType<typeof readVerifiedExtraction>>;
 
 export async function sealExtraction(
   destination: StageLocation,
-  build: (staging: string) => Promise<Manifest>,
-): Promise<{ manifest: StageManifest<"extraction">; reused: boolean }> {
+  build: (staging: string) => Promise<{
+    manifest: Manifest;
+    candidate: ReturnType<typeof readCandidate>;
+  }>,
+): Promise<{ manifest: StageManifest<"extraction">; fresh?: VerifiedExtraction }> {
   const { directory, id } = destination;
   return withLock(`${directory}.lock`, async () => {
     assertStageDestination("extraction", destination);
     if (fs.existsSync(directory)) {
       try {
         const { manifest } = await readVerifiedExtraction(directory, id);
-        return { manifest, reused: true };
+        return { manifest };
       } catch {
         fs.renameSync(directory, `${directory}.corrupt-${crypto.randomUUID()}`);
       }
@@ -187,13 +194,14 @@ export async function sealExtraction(
     fs.mkdirSync(path.dirname(directory), { recursive: true });
     const staging = fs.mkdtempSync(`${directory}.staging-`);
     try {
-      const manifest = await build(staging);
+      const { manifest, candidate } = await build(staging);
       if (manifest.kind !== "extraction" || manifest.id !== id)
         throw new Error("Extraction seal identity mismatch");
       await publishManifest(staging, manifest);
-      verifySealedContents(staging, manifest);
+      assertExtractionFileSet(staging, manifest);
+      verifySealedContents(staging, manifest, candidate);
       fs.renameSync(staging, directory);
-      return { manifest, reused: false };
+      return { manifest, fresh: { ...candidate, directory, manifest } };
     } finally {
       fs.rmSync(staging, { recursive: true, force: true });
     }

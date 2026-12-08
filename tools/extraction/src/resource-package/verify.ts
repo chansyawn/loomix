@@ -20,6 +20,18 @@ export async function validatePackageWebsite(directory: string, dataset: Dataset
     dataset,
     "Website resources must preserve the sealed game dataset",
   );
+  const websiteFiles = [
+    ...content.documents.map(({ key, bytes, sha256 }) => ({
+      path: `${WEBSITE_RESOURCE_DIRECTORY}/${key}`,
+      sha256,
+      bytes: bytes.length,
+    })),
+    ...content.imageFiles.map(({ key, size, sha256 }) => ({
+      path: `${WEBSITE_RESOURCE_DIRECTORY}/${key}`,
+      sha256,
+      bytes: size,
+    })),
+  ];
   return {
     validation: {
       passed: true,
@@ -27,10 +39,9 @@ export async function validatePackageWebsite(directory: string, dataset: Dataset
       items: dataset.catalog.items.length,
       imageFileCount: content.imageFiles.length,
     },
+    websiteFiles,
     files: [
-      ...[...content.documents, ...content.imageFiles].map(
-        ({ key }) => `${WEBSITE_RESOURCE_DIRECTORY}/${key}`,
-      ),
+      ...websiteFiles.map((file) => file.path),
       IMAGE_PROCESSING_REPORT_FILE,
       VALIDATION_FILE,
     ].sort(),

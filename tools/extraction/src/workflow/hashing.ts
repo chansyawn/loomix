@@ -56,6 +56,7 @@ export function filesWithin(root: string): string[] {
 export interface ResourceChecksum {
   md5: string;
   bytes: number;
+  sha256: string;
 }
 
 export async function inventory(
@@ -68,7 +69,7 @@ export async function inventory(
     const absolute = path.join(root, file);
     const { sha256, bytes, md5 } = await hashFile(absolute, checksums?.files.has(absolute));
     result.push({ path: file, sha256, bytes });
-    if (md5 !== undefined) checksums?.results.set(absolute, { md5, bytes });
+    if (md5 !== undefined) checksums?.results.set(absolute, { md5, bytes, sha256 });
   }
   return result;
 }

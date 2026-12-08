@@ -247,7 +247,7 @@ test("按锁定清单下载，切换版本后能继续原任务，并可离线�
   assert.equal(fs.readFileSync(older.resolvePath("game.bin"), "utf8"), "keepnew1");
   assert.equal(fs.statSync(older.resolvePath("game.bin")).mode & 0o222, 0);
   const olderGame = older.resolvePath(gameRoot);
-  const audit = await validateResourceManifests(olderGame, "10");
+  const { reports: audit } = await validateResourceManifests(olderGame, "10");
   assert.deepEqual(
     audit.map(({ checked }) => checked),
     [0, 1, 1, 1],

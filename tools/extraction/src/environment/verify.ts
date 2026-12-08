@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { openClientSnapshot } from "../client/snapshot.ts";
+import { openClientSnapshot, verifySnapshot } from "../client/snapshot.ts";
+import type { SnapshotCheckpoint } from "../client/snapshot.ts";
 import { within } from "../paths.ts";
 import { assertAssetMapCoverage } from "../client/asset-map.ts";
 import { profile } from "../profile.ts";
@@ -40,10 +41,11 @@ export async function readVerifiedEnvironment(
 export async function verifyEnvironment(
   directory: string,
   expectedId?: string,
+  checkpoint?: SnapshotCheckpoint,
 ): Promise<StageManifest<"environment">> {
   const manifest = await readVerifiedEnvironment(directory, expectedId);
   const snapshot = openClientSnapshot(manifest.clientSnapshotId);
-  await snapshot.verify();
+  await verifySnapshot(snapshot, checkpoint);
   const gameRoot = snapshot.resolvePath(profile.paths.gameRoot);
   const source = readJson<ConfigSource>(path.join(directory, "config-source.json"));
   if (

@@ -10,7 +10,8 @@ import {
   verifyStageInputs,
 } from "../workflow/manifest.ts";
 import { readVerifiedEnvironment } from "../environment/verify.ts";
-import type { Manifest, StageLocation, StageManifest } from "../workflow/manifest.ts";
+import type { EnvironmentStage } from "../environment/build.ts";
+import type { Manifest, StageLocation } from "../workflow/manifest.ts";
 import { defaultExportJobs } from "../workflow/concurrency.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash, toolIdentity } from "../workflow/identity.ts";
@@ -18,7 +19,8 @@ import { extractionId } from "../workflow/extraction-identity.ts";
 import type { ExtractionIdentity } from "../workflow/extraction-identity.ts";
 import { catalogSource } from "../profile.ts";
 import { ensureAnimeStudio } from "../client/anime-studio/index.ts";
-import { openClientSnapshot } from "../client/snapshot.ts";
+import { checkpointSnapshot, openClientSnapshot, verifySnapshot } from "../client/snapshot.ts";
+import type { SnapshotCheckpoint } from "../client/snapshot.ts";
 import { readJson, writeJson } from "../workflow/json.ts";
 import type { IndexedAsset } from "./types.ts";
 import { prepareSource } from "./source/decode.ts";
@@ -32,6 +34,7 @@ import { exportOriginals } from "./images/originals.ts";
 import { audit } from "./audit.ts";
 import { verifyCandidate } from "./verify.ts";
 import { readCandidate, writeAssembly, sealExtraction } from "./bundle.ts";
+import type { VerifiedExtraction } from "./bundle.ts";
 import { parseVignetteHints } from "./source/vignettes/hints.ts";
 import { vignetteHintsFile } from "./source/vignettes/profile.ts";
 import {
@@ -40,16 +43,19 @@ import {
 } from "./external/flower-hybridization.ts";
 
 export interface ExtractionStage extends StageLocation {
-  freshlyVerified?: StageManifest<"extraction">;
+  freshlyVerified?: VerifiedExtraction;
+  snapshotCheckpoint?: SnapshotCheckpoint;
 }
 
 export async function extract(
-  environmentReference: string,
+  environmentReference: string | EnvironmentStage,
   jobs = defaultExportJobs,
 ): Promise<ExtractionStage> {
+  const checkpoint =
+    typeof environmentReference === "string" ? undefined : environmentReference.snapshotCheckpoint;
   const { directory: environmentDirectory, id: environmentId } = resolveStage(
     "environment",
-    environmentReference,
+    typeof environmentReference === "string" ? environmentReference : environmentReference.id,
   );
   const environment = await readVerifiedEnvironment(environmentDirectory, environmentId);
   if (
@@ -61,7 +67,7 @@ export async function extract(
   if (environment.tools.animeStudio !== tool)
     throw new Error("Initialized tool bytes changed; run init again");
   const snapshot = openClientSnapshot(environment.clientSnapshotId);
-  await snapshot.verify();
+  await verifySnapshot(snapshot, checkpoint);
   const implementation = await implementationRevision();
   const inputs = await stageInputs(environmentDirectory, environment);
   const admissionsBytes = fs.readFileSync(
@@ -88,7 +94,8 @@ export async function extract(
   };
   const id = extractionId(identityInputs);
   const destination = stageOutput("extraction", id, environmentDirectory);
-  const { manifest, reused } = await sealExtraction(destination, async (staging) => {
+  let snapshotCheckpoint: SnapshotCheckpoint | undefined;
+  const { manifest, fresh } = await sealExtraction(destination, async (staging) => {
     try {
       const decoded = await cachedDirectory(
         path.join(cacheRoot(), "decode"),
@@ -146,15 +153,23 @@ export async function extract(
       });
       writeJson(path.join(staging, "originals.json"), originals);
       writeAssembly(staging, assemble(clientReadRecords, originals, flowerHybridization));
-      await audit(staging, snapshot.resolvePath, source, clientReadRecords.imageObjects);
-      verifyCandidate(readCandidate(staging));
-      writeJson(path.join(staging, "validation.json"), {
+      const auditSources = () => audit(staging, snapshot, source, clientReadRecords.imageObjects);
+      const auditedSnapshot = await checkpointSnapshot(snapshot, auditSources);
+      // 封存时复核这些摘要，确保磁盘字节仍与此次业务验收的输入一致。
+      const outputs = await inventory(staging);
+      const candidate = readCandidate(staging);
+      verifyCandidate(candidate);
+      const validationFile = "validation.json";
+      writeJson(path.join(staging, validationFile), {
         passed: true,
         independentSources: true,
         reproducible: true,
         datasetId: id,
       });
-      await snapshot.verify();
+      outputs.push(...(await inventory(staging, [validationFile])));
+      outputs.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
+      await verifySnapshot(snapshot, auditedSnapshot);
+      if (checkpoint) snapshotCheckpoint = auditedSnapshot;
       if (
         (await ensureAnimeStudio()) !== tool ||
         (await implementationRevision()) !== implementation
@@ -171,7 +186,7 @@ export async function extract(
         implementation,
         profileHash,
         tools: environment.tools,
-        outputs: await inventory(staging),
+        outputs,
         result: { passed: true, validation: "passed", failures: [] },
       };
       await verifyStageInputs(
@@ -179,7 +194,7 @@ export async function extract(
         environmentDirectory,
         await readVerifiedEnvironment(environmentDirectory, environmentId),
       );
-      return manifest;
+      return { manifest, candidate };
     } catch (error) {
       const failures = path.join(cacheRoot(), "failures");
       fs.mkdirSync(failures, { recursive: true });
@@ -188,5 +203,5 @@ export async function extract(
     }
   });
   await verifyStageInputs(manifest, environmentDirectory, environment);
-  return reused ? destination : { ...destination, freshlyVerified: manifest };
+  return fresh ? { ...destination, freshlyVerified: fresh, snapshotCheckpoint } : destination;
 }

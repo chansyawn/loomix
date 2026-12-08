@@ -3,7 +3,6 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { within } from "../paths.ts";
 import type { ClientSnapshot } from "../client/snapshot.ts";
-import type { ResourceChecksum } from "../workflow/hashing.ts";
 import {
   effectiveUpdateEntries,
   readUpdateManifests,
@@ -19,7 +18,7 @@ interface ManifestReport {
   withoutChecksum: string[];
 }
 
-async function checksum(file: string): Promise<ResourceChecksum> {
+async function checksum(file: string) {
   const hash = crypto.createHash("md5");
   let bytes = 0;
   for await (const chunk of fs.createReadStream(file, { highWaterMark: 1024 * 1024 })) {
@@ -33,7 +32,8 @@ export async function validateResourceManifests(
   gameRoot: string,
   manifestId: string,
   snapshot?: ClientSnapshot,
-): Promise<ManifestReport[]> {
+  additionalFiles: readonly string[] = [],
+) {
   const updates = readUpdateManifests(gameRoot, manifestId);
   const effective = effectiveUpdateEntries(updates);
   const baseManifest = "StreamingAssets/res_versions.json";
@@ -57,11 +57,12 @@ export async function validateResourceManifests(
       }),
   }));
   const checksums = await snapshot?.verify(
-    new Set(
-      manifests.flatMap(({ files }) =>
+    new Set([
+      ...additionalFiles,
+      ...manifests.flatMap(({ files }) =>
         files.flatMap(({ file, installed }) => (installed ? [file] : [])),
       ),
-    ),
+    ]),
   );
   const reports: ManifestReport[] = [];
   for (const { manifest, entryCount, files } of manifests) {
@@ -89,5 +90,5 @@ export async function validateResourceManifests(
       `Manifest ${manifest}: ${entryCount} entries, ${checked} installed files verified`,
     );
   }
-  return reports;
+  return { reports, checksums };
 }

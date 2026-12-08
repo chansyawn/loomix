@@ -29,7 +29,7 @@ const identityInputs = extractionIdentityFixture(
   emptyFlowerHybridization(clientReadRecordsFixture().source).sha256,
 );
 
-async function build(staging: string, id: string): Promise<Manifest> {
+async function build(staging: string, id: string) {
   const observations = clientReadRecordsFixture(id);
   writeJson(path.join(staging, CLIENT_READ_RECORDS_FILE), observations);
   writeJson(path.join(staging, "originals.json"), []);
@@ -37,7 +37,7 @@ async function build(staging: string, id: string): Promise<Manifest> {
   freezeAdmissionsFixture(staging);
   const flower = freezeFlowerFixture(staging, observations.source);
   writeAssembly(staging, assemble(observations, [], flower));
-  return {
+  const manifest: Manifest = {
     stageManifestVersion: STAGE_MANIFEST_VERSION,
     kind: "extraction",
     id,
@@ -51,6 +51,7 @@ async function build(staging: string, id: string): Promise<Manifest> {
     outputs: await inventory(staging),
     result: { passed: true, validation: "passed", failures: [] },
   };
+  return { manifest, candidate: readCandidate(staging) };
 }
 
 test("失败构建不封存；有效结果验证后复用，不调用会失败的构建，也不依赖缓存存活", async () => {
@@ -73,9 +74,9 @@ test("失败构建不封存；有效结果验证后复用，不调用会失败�
     ).rejects.toThrow("Extraction seal identity mismatch");
     await expect(
       sealExtraction(destination, async (staging) => {
-        const manifest = await build(staging, id);
+        const { manifest, candidate } = await build(staging, id);
         writeJson(path.join(staging, "validation.json"), { passed: false, datasetId: id });
-        return { ...manifest, outputs: await inventory(staging) };
+        return { manifest: { ...manifest, outputs: await inventory(staging) }, candidate };
       }),
     ).rejects.toThrow("Sealed acceptance result");
     expect(fs.existsSync(directory)).toBe(false);

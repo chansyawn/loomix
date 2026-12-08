@@ -9,7 +9,13 @@ import { clientsRoot } from "../paths.ts";
 import { profile } from "../profile.ts";
 import * as hashing from "../workflow/hashing.ts";
 import { writeJson } from "../workflow/json.ts";
-import { importClient, openClientSnapshot, resolveClientSnapshot } from "./snapshot.ts";
+import {
+  checkpointSnapshot,
+  importClient,
+  openClientSnapshot,
+  resolveClientSnapshot,
+  verifySnapshot,
+} from "./snapshot.ts";
 
 function fixture(testContext: TestContext): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-client-snapshot-"));
@@ -75,7 +81,16 @@ test("按客户端版本命名，并发重复导入复用只读快照", async (t
   const md5Files = new Set([file]);
   assert.deepEqual(
     await snapshot.verify(md5Files),
-    new Map([[file, { md5: createHash("md5").update("first snapshot").digest("hex"), bytes: 14 }]]),
+    new Map([
+      [
+        file,
+        {
+          md5: createHash("md5").update("first snapshot").digest("hex"),
+          bytes: 14,
+          sha256: hashing.digest("first snapshot"),
+        },
+      ],
+    ]),
   );
   const added = path.join(path.dirname(file), "added.bin");
   fs.writeFileSync(added, "not in snapshot");
@@ -85,6 +100,22 @@ test("按客户端版本命名，并发重复导入复用只读快照", async (t
   fs.writeFileSync(file, "other snapshot");
   await assert.rejects(snapshot.verify(md5Files), /inventory changed/);
   await assert.rejects(importClient(source, profile.paths), /inventory changed/);
+});
+
+test("同次交接复用未变更的快照，拒绝恢复 mtime 的等长改写", async (testContext) => {
+  const snapshot = await importClient(fixture(testContext), profile.paths);
+  const file = snapshot.resolvePath("client.bin");
+  const verify = vi.spyOn(snapshot, "verify");
+  const checkpoint = await checkpointSnapshot(snapshot);
+  await verifySnapshot(snapshot, checkpoint);
+  assert.equal(verify.mock.calls.length, 1);
+  const { atime, mtime } = fs.statSync(file);
+  fs.chmodSync(file, 0o644);
+  fs.writeFileSync(file, "other snapshot");
+  fs.utimesSync(file, atime, mtime);
+  fs.chmodSync(file, 0o444);
+  await assert.rejects(verifySnapshot(snapshot, checkpoint), /inventory changed/);
+  assert.equal(verify.mock.calls.length, 2);
 });
 
 test("默认与显式选择均检查完整版本，同版本不同快照需要完整 ID", async (testContext) => {

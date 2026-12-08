@@ -124,8 +124,8 @@ async function main(): Promise<void> {
           import("./extraction/build.ts"),
           import("./resource-package/build.ts"),
         ]);
-      const environment = await init(argument);
-      const extraction = await extract(environment.id, jobs);
+      const environment = await init(argument, { handoff: values.install === true });
+      const extraction = await extract(environment, jobs);
       const resourcePackage = values.install
         ? await buildAndInstallResourcePackage(extraction)
         : await buildResourcePackage(extraction.id);

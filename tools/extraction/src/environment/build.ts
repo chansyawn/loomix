@@ -5,7 +5,8 @@ import { buildAssetIndex } from "../client/asset-map.ts";
 import { binDataNames } from "../extraction/source/decode/bin-assets.ts";
 import { ensureAnimeStudio, withAssetMap } from "../client/anime-studio/index.ts";
 import { configAssetName } from "../extraction/source/decode/config-assets.ts";
-import { resolveClientSnapshot } from "../client/snapshot.ts";
+import { checkpointSnapshot, resolveClientSnapshot } from "../client/snapshot.ts";
+import type { SnapshotCheckpoint } from "../client/snapshot.ts";
 import { profile } from "../profile.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash, toolIdentity } from "../workflow/identity.ts";
@@ -19,12 +20,19 @@ import {
 } from "../workflow/manifest.ts";
 import type { Manifest, StageLocation } from "../workflow/manifest.ts";
 import { swapDirectory } from "../workflow/swap.ts";
-import { selectConfigSource } from "./config-source.ts";
+import { configChecksumPaths, selectConfigSource } from "./config-source.ts";
 import { validateResourceManifests } from "./resource-audit.ts";
 import { ENVIRONMENT_OUTPUT_FILES } from "./files.ts";
 import { readVerifiedEnvironment } from "./verify.ts";
 
-export async function init(snapshotId?: string): Promise<StageLocation> {
+export interface EnvironmentStage extends StageLocation {
+  snapshotCheckpoint?: SnapshotCheckpoint;
+}
+
+export async function init(
+  snapshotId?: string,
+  { handoff = false } = {},
+): Promise<EnvironmentStage> {
   const { snapshot, diagnostics } = resolveClientSnapshot(profile, snapshotId);
   const clientSnapshotId = snapshot.id;
   for (const diagnostic of diagnostics) console.error(`Skipping client snapshot ${diagnostic}`);
@@ -46,7 +54,7 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
   const destination = stageOutput("environment", id, snapshot.directory);
   const { directory } = destination;
 
-  await withLock(`${directory}.lock`, async () => {
+  const snapshotCheckpoint = await withLock(`${directory}.lock`, async () => {
     assertStageDestination("environment", destination);
     const existing = await readVerifiedEnvironment(directory, id).catch(() => undefined);
     if (
@@ -63,16 +71,22 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
     fs.mkdirSync(staging, { recursive: true });
     try {
       const gameRoot = snapshot.resolvePath(profile.paths.gameRoot);
-      const resourceAudit = await validateResourceManifests(gameRoot, profile.manifestId, snapshot);
+      const { reports, checksums } = await validateResourceManifests(
+        gameRoot,
+        profile.manifestId,
+        snapshot,
+        configChecksumPaths(gameRoot, profile.manifestId),
+      );
       const configSource = selectConfigSource(
         gameRoot,
         snapshot.resolvePath(profile.paths.clientIni),
+        checksums,
       );
       writeJson(path.join(staging, "config-source.json"), configSource);
 
       writeJson(path.join(staging, "resource-manifest-audit.json"), {
         passed: true,
-        manifests: resourceAudit,
+        manifests: reports,
       });
 
       const configBundles = new Set(
@@ -95,7 +109,8 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
       writeJson(path.join(staging, "asset-index.json"), entries);
       writeJson(path.join(staging, "asset-map-audit.json"), audit);
 
-      await snapshot.verify();
+      const snapshotCheckpoint = handoff ? await checkpointSnapshot(snapshot) : undefined;
+      if (!snapshotCheckpoint) await snapshot.verify();
       const outputs = await inventory(staging, [...ENVIRONMENT_OUTPUT_FILES]);
       const manifest: Manifest = {
         stageManifestVersion: STAGE_MANIFEST_VERSION,
@@ -122,6 +137,7 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
         throw new Error("Implementation changed during init; rerun init");
       await publishManifest(staging, manifest);
       swapDirectory(staging, directory);
+      return snapshotCheckpoint;
     } catch (error) {
       writeJson(path.join(staging, "failure-report.json"), {
         passed: false,
@@ -133,5 +149,5 @@ export async function init(snapshotId?: string): Promise<StageLocation> {
       );
     }
   });
-  return destination;
+  return { ...destination, snapshotCheckpoint };
 }
