@@ -41,14 +41,14 @@ export async function checkpointSnapshot(
 export async function verifySnapshot(
   snapshot: ClientSnapshot,
   checkpoint?: SnapshotCheckpoint,
-): Promise<void> {
+): Promise<SnapshotCheckpoint> {
   if (
     checkpoint?.id === snapshot.id &&
     checkpoint.directory === snapshot.directory &&
     checkpoint.state === snapshot.fileState()
   )
-    return;
-  await snapshot.verify();
+    return checkpoint;
+  return checkpointSnapshot(snapshot);
 }
 
 type SnapshotProfile = ClientVersion & { paths: ClientLayout };

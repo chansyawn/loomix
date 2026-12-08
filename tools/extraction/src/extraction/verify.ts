@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { type readCandidate, readVerifiedExtraction } from "./bundle.ts";
+import type { readCandidate } from "./bundle.ts";
 import { readClientRecords } from "./source/read-client-records.ts";
 import { readVignetteDiscovery } from "./source/vignettes/inputs.ts";
 import { readGlennsShopUi } from "./source/catalog/purchases/glenns-ui.ts";
@@ -183,10 +183,4 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     readClientRecords(source, dataset.context.datasetId),
     "Reproducible client read records",
   );
-}
-
-export async function verifyExtraction(directory: string, expectedId?: string) {
-  const bundle = await readVerifiedExtraction(directory, expectedId);
-  verifyCandidate(bundle);
-  return bundle;
 }

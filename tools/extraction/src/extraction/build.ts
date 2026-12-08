@@ -11,9 +11,9 @@ import {
 } from "../workflow/manifest.ts";
 import { readVerifiedEnvironment } from "../environment/verify.ts";
 import type { EnvironmentStage } from "../environment/build.ts";
-import type { Manifest, StageLocation } from "../workflow/manifest.ts";
+import type { StageLocation, StageManifest } from "../workflow/manifest.ts";
 import { defaultExportJobs } from "../workflow/concurrency.ts";
-import { digest, inventory } from "../workflow/hashing.ts";
+import { digest } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash, toolIdentity } from "../workflow/identity.ts";
 import { extractionId } from "../workflow/extraction-identity.ts";
 import type { ExtractionIdentity } from "../workflow/extraction-identity.ts";
@@ -33,7 +33,7 @@ import { assemble } from "./assemble/index.ts";
 import { exportOriginals } from "./images/originals.ts";
 import { audit } from "./audit.ts";
 import { verifyCandidate } from "./verify.ts";
-import { readCandidate, writeAssembly, sealExtraction } from "./bundle.ts";
+import { writeAssembly, sealExtraction } from "./bundle.ts";
 import type { VerifiedExtraction } from "./bundle.ts";
 import { parseVignetteHints } from "./source/vignettes/hints.ts";
 import { vignetteHintsFile } from "./source/vignettes/profile.ts";
@@ -43,8 +43,9 @@ import {
 } from "./external/flower-hybridization.ts";
 
 export interface ExtractionStage extends StageLocation {
-  freshlyVerified?: VerifiedExtraction;
-  snapshotCheckpoint?: SnapshotCheckpoint;
+  bundle: VerifiedExtraction;
+  accepted: boolean;
+  snapshotCheckpoint: SnapshotCheckpoint;
 }
 
 export async function extract(
@@ -67,7 +68,7 @@ export async function extract(
   if (environment.tools.animeStudio !== tool)
     throw new Error("Initialized tool bytes changed; run init again");
   const snapshot = openClientSnapshot(environment.clientSnapshotId);
-  await verifySnapshot(snapshot, checkpoint);
+  let snapshotCheckpoint = await verifySnapshot(snapshot, checkpoint);
   const implementation = await implementationRevision();
   const inputs = await stageInputs(environmentDirectory, environment);
   const admissionsBytes = fs.readFileSync(
@@ -94,9 +95,21 @@ export async function extract(
   };
   const id = extractionId(identityInputs);
   const destination = stageOutput("extraction", id, environmentDirectory);
-  let snapshotCheckpoint: SnapshotCheckpoint | undefined;
-  const { manifest, fresh } = await sealExtraction(destination, async (staging) => {
-    try {
+  const metadata: Omit<StageManifest<"extraction">, "createdAt" | "outputs"> = {
+    stageManifestVersion: STAGE_MANIFEST_VERSION,
+    kind: "extraction",
+    id,
+    status: "verified",
+    inputs,
+    identityInputs,
+    implementation,
+    profileHash,
+    tools: environment.tools,
+    result: { passed: true, validation: "passed", failures: [] },
+  };
+  const sealed = await sealExtraction(
+    destination,
+    async (staging) => {
       const decoded = await cachedDirectory(
         path.join(cacheRoot(), "decode"),
         {
@@ -153,55 +166,26 @@ export async function extract(
       });
       writeJson(path.join(staging, "originals.json"), originals);
       writeAssembly(staging, assemble(clientReadRecords, originals, flowerHybridization));
-      const auditSources = () => audit(staging, snapshot, source, clientReadRecords.imageObjects);
-      const auditedSnapshot = await checkpointSnapshot(snapshot, auditSources);
-      // 封存时复核这些摘要，确保磁盘字节仍与此次业务验收的输入一致。
-      const outputs = await inventory(staging);
-      const candidate = readCandidate(staging);
+      snapshotCheckpoint = await checkpointSnapshot(snapshot, () =>
+        audit(staging, snapshot, source, clientReadRecords.imageObjects),
+      );
+      return metadata;
+    },
+    async (candidate) => {
       verifyCandidate(candidate);
-      const validationFile = "validation.json";
-      writeJson(path.join(staging, validationFile), {
-        passed: true,
-        independentSources: true,
-        reproducible: true,
-        datasetId: id,
-      });
-      outputs.push(...(await inventory(staging, [validationFile])));
-      outputs.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
-      await verifySnapshot(snapshot, auditedSnapshot);
-      if (checkpoint) snapshotCheckpoint = auditedSnapshot;
+      snapshotCheckpoint = await verifySnapshot(snapshot, snapshotCheckpoint);
       if (
         (await ensureAnimeStudio()) !== tool ||
         (await implementationRevision()) !== implementation
       )
         throw new Error("Tool or implementation changed during extraction");
-      const manifest: Manifest = {
-        stageManifestVersion: STAGE_MANIFEST_VERSION,
-        kind: "extraction",
-        id,
-        status: "verified",
-        createdAt: new Date().toISOString(),
-        inputs,
-        identityInputs,
-        implementation,
-        profileHash,
-        tools: environment.tools,
-        outputs,
-        result: { passed: true, validation: "passed", failures: [] },
-      };
       await verifyStageInputs(
-        manifest,
+        metadata,
         environmentDirectory,
         await readVerifiedEnvironment(environmentDirectory, environmentId),
       );
-      return { manifest, candidate };
-    } catch (error) {
-      const failures = path.join(cacheRoot(), "failures");
-      fs.mkdirSync(failures, { recursive: true });
-      fs.renameSync(staging, path.join(failures, path.basename(staging)));
-      throw error;
-    }
-  });
-  await verifyStageInputs(manifest, environmentDirectory, environment);
-  return fresh ? { ...destination, freshlyVerified: fresh, snapshotCheckpoint } : destination;
+    },
+  );
+  await verifyStageInputs(sealed.bundle.manifest, environmentDirectory, environment);
+  return { ...destination, ...sealed, snapshotCheckpoint };
 }

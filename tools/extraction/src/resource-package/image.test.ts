@@ -19,7 +19,7 @@ import { readJson, writeJson } from "../workflow/json.ts";
 import { parseDataset } from "@loomix/schema/dataset";
 import type { ImageJob } from "../extraction/images/model.ts";
 import { digest } from "../workflow/hashing.ts";
-import { processImage, processNeighborImage } from "./image.ts";
+import { processImage } from "./image.ts";
 import { renderImages } from "./images.ts";
 import { IMAGE_PROCESSING_REPORT_FILE, WEBSITE_RESOURCE_DIRECTORY } from "./files.ts";
 
@@ -244,7 +244,7 @@ test("neighbor images retain full framing and alpha, never upscale and fit withi
     })
       .png()
       .toBuffer();
-    const output = await processNeighborImage(input);
+    const output = await processImage(input, "illustration");
     assert.equal(output.width, targetWidth);
     assert.equal(output.height, targetHeight);
     const pixels = await sharp(output.bytes).ensureAlpha().raw().toBuffer();

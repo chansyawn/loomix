@@ -15,7 +15,7 @@ import { writeAssembly, readCandidate, readVerifiedExtraction, sealExtraction } 
 import { digest, inventory } from "../workflow/hashing.ts";
 import { readJson, writeJson } from "../workflow/json.ts";
 import { STAGE_MANIFEST_VERSION, stageManifestFile } from "../workflow/manifest.ts";
-import type { Manifest } from "../workflow/manifest.ts";
+import type { StageManifest } from "../workflow/manifest.ts";
 import { extractionId } from "../workflow/extraction-identity.ts";
 import { flowerHybridizationFile } from "./external/flower-hybridization.ts";
 
@@ -29,30 +29,31 @@ const identityInputs = extractionIdentityFixture(
   emptyFlowerHybridization(clientReadRecordsFixture().source).sha256,
 );
 
-async function build(staging: string, id: string) {
+async function build(
+  staging: string,
+  id: string,
+): Promise<Omit<StageManifest<"extraction">, "createdAt" | "outputs">> {
   const observations = clientReadRecordsFixture(id);
   writeJson(path.join(staging, CLIENT_READ_RECORDS_FILE), observations);
   writeJson(path.join(staging, "originals.json"), []);
-  writeJson(path.join(staging, "validation.json"), { passed: true, datasetId: id });
   freezeAdmissionsFixture(staging);
   const flower = freezeFlowerFixture(staging, observations.source);
   writeAssembly(staging, assemble(observations, [], flower));
-  const manifest: Manifest = {
+  return {
     stageManifestVersion: STAGE_MANIFEST_VERSION,
     kind: "extraction",
     id,
     status: "verified",
-    createdAt: "2026-11-16T00:00:00Z",
     inputs,
     identityInputs,
     implementation,
     profileHash,
     tools,
-    outputs: await inventory(staging),
     result: { passed: true, validation: "passed", failures: [] },
   };
-  return { manifest, candidate: readCandidate(staging) };
 }
+
+const accept = () => undefined;
 
 test("失败构建不封存；有效结果验证后复用，不调用会失败的构建，也不依赖缓存存活", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-seal-"));
@@ -61,32 +62,48 @@ test("失败构建不封存；有效结果验证后复用，不调用会失败�
   const destination = { id, directory };
   try {
     await expect(
-      sealExtraction(destination, async (staging) => {
-        fs.writeFileSync(path.join(staging, "partial"), "partial");
-        throw new Error("failed build");
-      }),
+      sealExtraction(
+        destination,
+        async (staging) => {
+          fs.writeFileSync(path.join(staging, "partial"), "partial");
+          throw new Error("failed build");
+        },
+        accept,
+      ),
     ).rejects.toThrow("failed build");
     expect(fs.existsSync(directory)).toBe(false);
     await expect(
-      sealExtraction(destination, (staging) =>
-        build(staging, `${id.slice(0, 12)}${"d".repeat(52)}`),
+      sealExtraction(
+        destination,
+        (staging) => build(staging, `${id.slice(0, 12)}${"d".repeat(52)}`),
+        accept,
       ),
     ).rejects.toThrow("Extraction seal identity mismatch");
     await expect(
-      sealExtraction(destination, async (staging) => {
-        const { manifest, candidate } = await build(staging, id);
-        writeJson(path.join(staging, "validation.json"), { passed: false, datasetId: id });
-        return { manifest: { ...manifest, outputs: await inventory(staging) }, candidate };
-      }),
-    ).rejects.toThrow("Sealed acceptance result");
+      sealExtraction(
+        destination,
+        (staging) => build(staging, id),
+        () => {
+          throw new Error("failed acceptance");
+        },
+      ),
+    ).rejects.toThrow("failed acceptance");
     expect(fs.existsSync(directory)).toBe(false);
-    await sealExtraction(destination, (staging) => build(staging, id));
+    const fresh = await sealExtraction(destination, (staging) => build(staging, id), accept);
+    expect(fresh.accepted).toBe(true);
     const before = await inventory(directory);
     fs.mkdirSync(path.join(root, "cache"));
     fs.rmSync(path.join(root, "cache"), { recursive: true });
-    await sealExtraction(destination, async () => {
-      throw new Error("must never rebuild a valid seal");
-    });
+    const reused = await sealExtraction(
+      destination,
+      async () => {
+        throw new Error("must never rebuild a valid seal");
+      },
+      () => {
+        throw new Error("must never run build acceptance for a reused seal");
+      },
+    );
+    expect(reused).toEqual({ bundle: fresh.bundle, accepted: false });
     expect(await inventory(directory)).toEqual(before);
     expect((await readVerifiedExtraction(directory)).dataset.context.datasetId).toBe(id);
   } finally {
@@ -100,9 +117,9 @@ test("仅在封存完整性损坏时隔离旧目录；新封存必须覆盖精�
   const directory = path.join(root, `1.0.0--${id.slice(0, 12)}`);
   const destination = { id, directory };
   try {
-    await sealExtraction(destination, (staging) => build(staging, id));
+    await sealExtraction(destination, (staging) => build(staging, id), accept);
     fs.writeFileSync(path.join(directory, DATASET_FILE), "corrupt");
-    await sealExtraction(destination, (staging) => build(staging, id));
+    await sealExtraction(destination, (staging) => build(staging, id), accept);
     expect((await readVerifiedExtraction(directory)).manifest.id).toBe(id);
     expect(fs.readdirSync(root).filter((name) => name.includes(".corrupt-"))).toHaveLength(1);
     fs.writeFileSync(path.join(directory, "unexpected"), "polluted");
@@ -166,7 +183,29 @@ test("重写外部 JSON 和输出清单不能沿用原提取身份", async () =>
   const id = extractionId(identityInputs);
   const directory = path.join(root, `1.0.0--${id.slice(0, 12)}`);
   try {
-    await sealExtraction({ id, directory }, (staging) => build(staging, id));
+    await expect(
+      sealExtraction(
+        { id, directory },
+        async (staging) => {
+          const metadata = await build(staging, id);
+          fs.appendFileSync(path.join(staging, "source", flowerHybridizationFile), "\n");
+          return metadata;
+        },
+        accept,
+      ),
+    ).rejects.toThrow("Frozen external input identity");
+    expect(fs.existsSync(directory)).toBe(false);
+    await expect(
+      sealExtraction(
+        { id, directory },
+        (staging) => build(staging, id),
+        ({ directory: staging }) => {
+          fs.appendFileSync(path.join(staging, "source", flowerHybridizationFile), "\n");
+        },
+      ),
+    ).rejects.toThrow("Hash mismatch");
+    expect(fs.existsSync(directory)).toBe(false);
+    await sealExtraction({ id, directory }, (staging) => build(staging, id), accept);
     const { manifest } = await readVerifiedExtraction(directory, id);
     const file = `source/${flowerHybridizationFile}`;
     fs.appendFileSync(path.join(directory, file), "\n");

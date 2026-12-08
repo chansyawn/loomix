@@ -1,15 +1,14 @@
-import {
-  readManifestHeader,
-  resolveStage,
-  verifyFiles,
-  verifyStageInputs,
-} from "./workflow/manifest.ts";
+import { readManifestHeader, resolveStage, verifyStageInputs } from "./workflow/manifest.ts";
 import type { StageLocation, StageManifest } from "./workflow/manifest.ts";
 import { verifyEnvironment } from "./environment/verify.ts";
-import { verifyExtraction } from "./extraction/verify.ts";
-import { verifyUnchangedExtraction } from "./extraction/bundle.ts";
-import { assertPackageFileSet, verifySealedResourcePackage } from "./resource-package/verify.ts";
-import { WEBSITE_RESOURCE_DIRECTORY } from "./resource-package/files.ts";
+import { verifyCandidate } from "./extraction/verify.ts";
+import { readVerifiedExtraction, verifyUnchangedExtraction } from "./extraction/bundle.ts";
+import type { ExtractionStage } from "./extraction/build.ts";
+import {
+  assertPackageFileSet,
+  verifyPackageReports,
+  verifySealedResourcePackage,
+} from "./resource-package/verify.ts";
 import { defaultExportJobs } from "./workflow/concurrency.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -45,28 +44,28 @@ async function verifyExtractionEnvironment(
   return { directory, manifest };
 }
 
-export interface FreshPackageVerification {
+export interface PackageVerification {
   package: StageManifest<"resource-package">;
-  extraction: StageManifest<"extraction">;
-  snapshotCheckpoint?: SnapshotCheckpoint;
+  extraction: ExtractionStage;
 }
 
-export async function verifyFreshResourcePackage(
+export async function verifyPackageForInstallation(
   resourcePackage: StageLocation,
-  verification: FreshPackageVerification,
+  verification: PackageVerification,
 ): Promise<StageManifest<"resource-package">> {
   const manifest = readCurrentPackage(resourcePackage);
   assert.deepEqual(manifest, verification.package, "Sealed resource package manifest changed");
   assertPackageFileSet(resourcePackage.directory, manifest.outputs.map((file) => file.path).sort());
   // 网站文件将在替换前直接对安装副本校验。
-  await verifyFiles(
-    resourcePackage.directory,
-    manifest.outputs.filter((file) => !file.path.startsWith(`${WEBSITE_RESOURCE_DIRECTORY}/`)),
-  );
+  await verifyPackageReports(resourcePackage.directory, manifest);
   const extraction = resolveStage("extraction", manifest.inputs.id);
-  await verifyUnchangedExtraction(extraction.directory, verification.extraction);
-  await verifyExtractionEnvironment(verification.extraction, verification.snapshotCheckpoint);
-  await verifyStageInputs(manifest, extraction.directory, verification.extraction);
+  const { bundle, accepted, snapshotCheckpoint } = verification.extraction;
+  if (bundle.manifest.id !== extraction.id || bundle.directory !== extraction.directory)
+    throw new Error("Extraction identity changed before installation");
+  await verifyUnchangedExtraction(extraction.directory, bundle.manifest);
+  if (!accepted) verifyCandidate(bundle);
+  await verifyExtractionEnvironment(bundle.manifest, snapshotCheckpoint);
+  await verifyStageInputs(manifest, extraction.directory, bundle.manifest);
   return manifest;
 }
 
@@ -75,9 +74,9 @@ export async function verifyResourcePackage(
   { reexportClientSources = false, jobs = defaultExportJobs } = {},
 ): Promise<StageManifest<"resource-package">> {
   const manifest = readCurrentPackage(resourcePackage);
-  await verifyFiles(resourcePackage.directory, manifest.outputs);
   const extractionStage = resolveStage("extraction", manifest.inputs.id);
-  const extraction = await verifyExtraction(extractionStage.directory, extractionStage.id);
+  const extraction = await readVerifiedExtraction(extractionStage.directory, extractionStage.id);
+  verifyCandidate(extraction);
   const { directory: environmentDirectory, manifest: environment } =
     await verifyExtractionEnvironment(extraction.manifest);
   if (reexportClientSources) {

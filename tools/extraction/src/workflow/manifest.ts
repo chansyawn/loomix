@@ -144,7 +144,7 @@ export async function stageInputs(
 }
 
 export async function verifyStageInputs(
-  manifest: Manifest,
+  manifest: Pick<Manifest, "kind" | "inputs">,
   directory: string,
   upstream: Manifest,
 ): Promise<void> {

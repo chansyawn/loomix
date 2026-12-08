@@ -6,7 +6,7 @@ import { cacheRoot } from "../paths.ts";
 import {
   assertStageDestination,
   publishManifest,
-  readManifest,
+  readManifestHeader,
   resolveStage,
   STAGE_MANIFEST_VERSION,
   stageInputs,
@@ -30,36 +30,25 @@ import {
 } from "./verify.ts";
 import { IMAGE_PROCESSING_REPORT_FILE, VALIDATION_FILE } from "./files.ts";
 
-export async function buildResourcePackage(extractionReference: string): Promise<StageLocation> {
-  return (await packageExtraction(extractionReference)).destination;
+export async function buildResourcePackage(
+  extractionReference: string | ExtractionStage,
+): Promise<StageLocation> {
+  if (typeof extractionReference !== "string")
+    return (await packageExtraction(extractionReference.bundle)).destination;
+  const { directory, id } = resolveStage("extraction", extractionReference);
+  return (await packageExtraction(await readVerifiedExtraction(directory, id))).destination;
 }
 
 export async function buildAndInstallResourcePackage(
   stage: ExtractionStage,
 ): Promise<StageLocation> {
-  const { destination, freshlyVerified } = await packageExtraction(stage.id, stage.freshlyVerified);
-  const verification =
-    freshlyVerified && stage.freshlyVerified
-      ? {
-          package: freshlyVerified,
-          extraction: stage.freshlyVerified.manifest,
-          snapshotCheckpoint: stage.snapshotCheckpoint,
-        }
-      : undefined;
-  return installLocalResources(destination.id, verification);
+  const { destination, manifest } = await packageExtraction(stage.bundle);
+  return installLocalResources(destination.id, { package: manifest, extraction: stage });
 }
 
-async function packageExtraction(extractionReference: string, fresh?: VerifiedExtraction) {
-  const { directory: extractionDirectory, id: extractionId } = resolveStage(
-    "extraction",
-    extractionReference,
-  );
-  if (fresh) {
-    if (fresh.directory !== extractionDirectory || fresh.manifest.id !== extractionId)
-      throw new Error("Fresh extraction identity mismatch");
-    await verifyUnchangedExtraction(extractionDirectory, fresh.manifest);
-  }
-  const extraction = fresh ?? (await readVerifiedExtraction(extractionDirectory, extractionId));
+async function packageExtraction(extraction: VerifiedExtraction) {
+  const extractionDirectory = extraction.directory;
+  const extractionId = extraction.manifest.id;
   if (extraction.manifest.profileHash !== profileHash)
     throw new Error("Extraction profile differs from the current profile; extract again");
   const implementation = await implementationRevision();
@@ -74,17 +63,15 @@ async function packageExtraction(extractionReference: string, fresh?: VerifiedEx
   });
   const destination = stageOutput("resource-package", resourcePackageId, extractionDirectory);
   const { directory } = destination;
-  const freshlyVerified = await withLock(`${directory}.lock`, async () => {
+  const manifest = await withLock(`${directory}.lock`, async () => {
     assertStageDestination("resource-package", destination);
     if (fs.existsSync(directory)) {
+      await verifyUnchangedExtraction(extractionDirectory, extraction.manifest);
       try {
-        await verifySealedResourcePackage(
-          directory,
-          await readManifest(directory, "resource-package", resourcePackageId),
-          extraction,
-        );
+        const manifest = readManifestHeader(directory, "resource-package", resourcePackageId);
+        await verifySealedResourcePackage(directory, manifest, extraction);
         console.error(`Reusing verified resource package ${resourcePackageId}`);
-        return;
+        return manifest;
       } catch {
         fs.renameSync(directory, `${directory}.corrupt-${crypto.randomUUID()}`);
       }
@@ -138,5 +125,5 @@ async function packageExtraction(extractionReference: string, fresh?: VerifiedEx
       fs.rmSync(staging, { recursive: true, force: true });
     }
   });
-  return { destination, freshlyVerified };
+  return { destination, manifest };
 }

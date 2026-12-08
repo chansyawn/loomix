@@ -26,13 +26,10 @@ import { ENVIRONMENT_OUTPUT_FILES } from "./files.ts";
 import { readVerifiedEnvironment } from "./verify.ts";
 
 export interface EnvironmentStage extends StageLocation {
-  snapshotCheckpoint?: SnapshotCheckpoint;
+  snapshotCheckpoint: SnapshotCheckpoint;
 }
 
-export async function init(
-  snapshotId?: string,
-  { handoff = false } = {},
-): Promise<EnvironmentStage> {
+export async function init(snapshotId?: string): Promise<EnvironmentStage> {
   const { snapshot, diagnostics } = resolveClientSnapshot(profile, snapshotId);
   const clientSnapshotId = snapshot.id;
   for (const diagnostic of diagnostics) console.error(`Skipping client snapshot ${diagnostic}`);
@@ -62,9 +59,9 @@ export async function init(
       existing.implementation === implementation &&
       existing.profileHash === profileHash
     ) {
-      await snapshot.verify();
+      const checkpoint = await checkpointSnapshot(snapshot);
       console.error(`Reusing verified environment ${id}`);
-      return;
+      return checkpoint;
     }
     const staging = `${directory}.staging`;
     fs.rmSync(staging, { recursive: true, force: true });
@@ -109,8 +106,7 @@ export async function init(
       writeJson(path.join(staging, "asset-index.json"), entries);
       writeJson(path.join(staging, "asset-map-audit.json"), audit);
 
-      const snapshotCheckpoint = handoff ? await checkpointSnapshot(snapshot) : undefined;
-      if (!snapshotCheckpoint) await snapshot.verify();
+      const snapshotCheckpoint = await checkpointSnapshot(snapshot);
       const outputs = await inventory(staging, [...ENVIRONMENT_OUTPUT_FILES]);
       const manifest: Manifest = {
         stageManifestVersion: STAGE_MANIFEST_VERSION,

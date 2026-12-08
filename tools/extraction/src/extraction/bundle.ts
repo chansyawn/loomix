@@ -24,14 +24,15 @@ import {
   uniqueObjects,
 } from "./images/model.ts";
 import { readJson, writeJson } from "../workflow/json.ts";
-import { filesWithin } from "../workflow/hashing.ts";
+import { filesWithin, inventory } from "../workflow/hashing.ts";
+import { cacheRoot } from "../paths.ts";
 import {
   assertStageDestination,
   readManifest,
   publishManifest,
   stageManifestFile,
 } from "../workflow/manifest.ts";
-import type { Manifest, StageLocation, StageManifest } from "../workflow/manifest.ts";
+import type { StageLocation, StageManifest } from "../workflow/manifest.ts";
 import type { Assembly } from "./assemble/index.ts";
 import { assemble } from "./assemble/index.ts";
 import {
@@ -44,6 +45,8 @@ import {
   recordEvidenceSchema,
 } from "./source/catalog/admissions.ts";
 import { vignetteHintsFile } from "./source/vignettes/profile.ts";
+
+const validationFile = "validation.json";
 
 export function writeAssembly(directory: string, assembly: Assembly): void {
   writeJson(path.join(directory, "client-icons.json"), assembly.clientIcons);
@@ -153,6 +156,7 @@ function verifySealedContents(
 ): void {
   const { admissions, vignetteHints, external } = manifest.identityInputs;
   const hashes = new Map(manifest.outputs.map((file) => [file.path, file.sha256]));
+  const flowerPath = `source/${flowerHybridizationFile}`;
   assert.equal(hashes.get(`source/${admissionsFile}`), admissions, "Frozen admissions identity");
   assert.equal(
     hashes.get(`source/${vignetteHintsFile}`),
@@ -161,12 +165,17 @@ function verifySealedContents(
   );
   assert.deepEqual(
     external,
-    [{ path: `source/${flowerHybridizationFile}`, sha256: bundle.flowerHybridization.sha256 }],
+    [{ path: flowerPath, sha256: hashes.get(flowerPath) }],
     "Frozen external input identity",
+  );
+  assert.equal(
+    bundle.flowerHybridization.sha256,
+    hashes.get(flowerPath),
+    "Frozen external input changed during acceptance",
   );
   assert.equal(bundle.dataset.context.datasetId, manifest.id, "Sealed dataset identity");
   const validation = readJson<{ passed: boolean; datasetId: string }>(
-    path.join(directory, "validation.json"),
+    path.join(directory, validationFile),
   );
   assert.equal(validation.passed, true, "Sealed acceptance result");
   assert.equal(validation.datasetId, manifest.id, "Sealed acceptance dataset identity");
@@ -175,18 +184,15 @@ export type VerifiedExtraction = Awaited<ReturnType<typeof readVerifiedExtractio
 
 export async function sealExtraction(
   destination: StageLocation,
-  build: (staging: string) => Promise<{
-    manifest: Manifest;
-    candidate: ReturnType<typeof readCandidate>;
-  }>,
-): Promise<{ manifest: StageManifest<"extraction">; fresh?: VerifiedExtraction }> {
+  build: (staging: string) => Promise<Omit<StageManifest<"extraction">, "createdAt" | "outputs">>,
+  accept: (bundle: ReturnType<typeof readCandidate>) => void | Promise<void>,
+): Promise<{ bundle: VerifiedExtraction; accepted: boolean }> {
   const { directory, id } = destination;
   return withLock(`${directory}.lock`, async () => {
     assertStageDestination("extraction", destination);
     if (fs.existsSync(directory)) {
       try {
-        const { manifest } = await readVerifiedExtraction(directory, id);
-        return { manifest };
+        return { bundle: await readVerifiedExtraction(directory, id), accepted: false };
       } catch {
         fs.renameSync(directory, `${directory}.corrupt-${crypto.randomUUID()}`);
       }
@@ -194,14 +200,31 @@ export async function sealExtraction(
     fs.mkdirSync(path.dirname(directory), { recursive: true });
     const staging = fs.mkdtempSync(`${directory}.staging-`);
     try {
-      const { manifest, candidate } = await build(staging);
-      if (manifest.kind !== "extraction" || manifest.id !== id)
-        throw new Error("Extraction seal identity mismatch");
-      await publishManifest(staging, manifest);
+      const metadata = await build(staging);
+      if (metadata.id !== id) throw new Error("Extraction seal identity mismatch");
+      // 封存时复核验收前的摘要，确保清单绑定本次验收所读的文件。
+      const outputs = await inventory(staging);
+      const candidate = readCandidate(staging);
+      await accept(candidate);
+      writeJson(path.join(staging, validationFile), {
+        passed: true,
+        independentSources: true,
+        reproducible: true,
+        datasetId: id,
+      });
+      outputs.push(...(await inventory(staging, [validationFile])));
+      outputs.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
+      const manifest = { ...metadata, createdAt: new Date().toISOString(), outputs };
       assertExtractionFileSet(staging, manifest);
       verifySealedContents(staging, manifest, candidate);
+      await publishManifest(staging, manifest);
       fs.renameSync(staging, directory);
-      return { manifest, fresh: { ...candidate, directory, manifest } };
+      return { bundle: { ...candidate, directory, manifest }, accepted: true };
+    } catch (error) {
+      const failures = path.join(cacheRoot(), "failures");
+      fs.mkdirSync(failures, { recursive: true });
+      fs.renameSync(staging, path.join(failures, path.basename(staging)));
+      throw error;
     } finally {
       fs.rmSync(staging, { recursive: true, force: true });
     }

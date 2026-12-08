@@ -27,14 +27,15 @@ import { buildAndInstallResourcePackage, buildResourcePackage } from "./build.ts
 import { installLocalResources } from "./install.ts";
 import { IMAGE_PROCESSING_REPORT_FILE, WEBSITE_RESOURCE_DIRECTORY } from "./files.ts";
 import { verifyResourcePackage } from "../verify.ts";
-import { verifyExtraction } from "../extraction/verify.ts";
+import { verifyCandidate } from "../extraction/verify.ts";
+import type { ExtractionStage } from "../extraction/build.ts";
 
 vi.mock("../workflow/identity.ts", () => ({
   profileHash: "a".repeat(64),
   implementationRevision: async () => "b".repeat(64),
 }));
-vi.mock("../extraction/verify.ts", async () => ({
-  verifyExtraction: vi.fn((await import("../extraction/bundle.ts")).readVerifiedExtraction),
+vi.mock("../extraction/verify.ts", () => ({
+  verifyCandidate: vi.fn(),
 }));
 vi.mock("../environment/verify.ts", () => ({
   verifyEnvironment: (directory: string) => readManifest(directory, "environment"),
@@ -109,6 +110,16 @@ beforeEach(async () => {
 
 afterEach(() => fs.rmSync(workspace.root, { recursive: true, force: true }));
 
+async function extractionStage(accepted: boolean): Promise<ExtractionStage> {
+  const stage = resolveStage("extraction", extractionId);
+  return {
+    ...stage,
+    bundle: await readVerifiedExtraction(stage.directory, stage.id),
+    accepted,
+    snapshotCheckpoint: { id: clientSnapshotId, directory: workspace.root, state: "test" },
+  };
+}
+
 test("同一提取结果重复打包时复验并复用封存，安装后的资源字节与包内一致", async () => {
   const installed = path.join(workspace.root, "installed");
   const before = await inventory(installed);
@@ -157,30 +168,51 @@ test("资源包拒绝上游清单变化与多余文件，并隔离损坏目录�
   ).toBe(true);
 });
 
-test("同次验收和打包复用语义验收，复用旧包时仍执行上游复验", async () => {
-  const stage = resolveStage("extraction", extractionId);
-  const freshlyVerified = await readVerifiedExtraction(stage.directory, stage.id);
-  const resourcePackage = await buildAndInstallResourcePackage({ ...stage, freshlyVerified });
-  expect(verifyExtraction).not.toHaveBeenCalled();
+test("独立验收与复用都拒绝和网站文件摘要不符的资源包阶段清单", async () => {
+  const resourcePackage = await buildResourcePackage(extractionId);
+  const { directory, id } = resourcePackage;
+  const manifest = await readManifest(directory, "resource-package", id);
+  writeJson(path.join(directory, stageManifestFile("resource-package")), {
+    ...manifest,
+    outputs: manifest.outputs.map((file) =>
+      file.path === `${WEBSITE_RESOURCE_DIRECTORY}/resource-manifest.json`
+        ? { ...file, sha256: "0".repeat(64) }
+        : file,
+    ),
+  });
+  await expect(verifyResourcePackage(resourcePackage)).rejects.toThrow(
+    "Website output hash mismatch",
+  );
+  expect(await buildResourcePackage(extractionId)).toEqual(resourcePackage);
+  expect((await verifyResourcePackage(resourcePackage)).outputs).toEqual(manifest.outputs);
+});
+
+test("新包和既有包都复用本次提取业务验收，安装既有提取时补做业务验收", async () => {
+  const stage = await extractionStage(true);
+  const resourcePackage = await buildAndInstallResourcePackage(stage);
+  expect(verifyCandidate).not.toHaveBeenCalled();
   const installed = path.join(workspace.root, "installed");
   expect((await inventory(installed)).filter(({ path }) => path !== ".gitkeep")).toEqual(
     await inventory(path.join(resourcePackage.directory, WEBSITE_RESOURCE_DIRECTORY)),
   );
   expect(await buildAndInstallResourcePackage(stage)).toEqual(resourcePackage);
-  expect(verifyExtraction).toHaveBeenCalledWith(stage.directory, stage.id);
+  expect(verifyCandidate).not.toHaveBeenCalled();
+  const reused = await extractionStage(false);
+  expect(await buildAndInstallResourcePackage(reused)).toEqual(resourcePackage);
+  expect(verifyCandidate).toHaveBeenCalledExactlyOnceWith(reused.bundle);
 });
 
 test("新资源包引用既有提取结果时执行完整的安装验收", async () => {
-  const stage = resolveStage("extraction", extractionId);
+  const stage = await extractionStage(false);
   await buildAndInstallResourcePackage(stage);
-  expect(verifyExtraction).toHaveBeenCalledWith(stage.directory, stage.id);
+  expect(verifyCandidate).toHaveBeenCalledExactlyOnceWith(stage.bundle);
 });
 
 test("同次安装复核原始清单与磁盘文件，失败时保留本地资源", async () => {
-  const stage = resolveStage("extraction", extractionId);
+  const stage = await extractionStage(true);
   const resourcePackage = await buildResourcePackage(extractionId);
   const verification = {
-    extraction: await readManifest(stage.directory, "extraction"),
+    extraction: stage,
     package: await readManifest(resourcePackage.directory, "resource-package"),
   };
   const report = path.join(resourcePackage.directory, IMAGE_PROCESSING_REPORT_FILE);
@@ -204,7 +236,7 @@ test("同次安装复核原始清单与磁盘文件，失败时保留本地资�
     "Hash mismatch",
   );
   fs.writeFileSync(file, original);
-  const replacement = { ...verification.extraction, createdAt: "2026-10-27T00:00:00.000Z" };
+  const replacement = { ...stage.bundle.manifest, createdAt: "2026-10-27T00:00:00.000Z" };
   await publishManifest(stage.directory, replacement);
   await expect(installLocalResources(resourcePackage.id, verification)).rejects.toThrow(
     "Sealed extraction manifest changed",
