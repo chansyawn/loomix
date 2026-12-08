@@ -85,13 +85,28 @@ export function readInspoCards(
     sets.set(inspoBoxId, { id: inspoBoxId, name, acquisitionHint, image: { use } });
   }
 
-  const cardBackground = profile.inspoCardBackground;
-  const sprite = assets.find(
-    (asset) =>
-      asset.Type === "Sprite" &&
-      asset.Source === cardBackground.source &&
-      asset.PathID === cardBackground.pathId &&
-      asset.Name === cardBackground.reference,
+  const backgrounds = new Map(
+    profile.inspoCardBackgrounds.map(({ quality, reference, pathId }) => {
+      const sprite = assets.find(
+        (asset) =>
+          asset.Type === "Sprite" &&
+          asset.Source === profile.inspoCardBackgroundSource &&
+          asset.PathID === pathId &&
+          asset.Name === reference,
+      );
+      if (!sprite?.Container) throw new Error(`Missing creation card sprite ${reference}`);
+      return [
+        quality,
+        {
+          reference,
+          assetType: "Sprite" as const,
+          source: sprite.Source,
+          pathId: sprite.PathID,
+          container: sprite.Container,
+          resourceName: reference,
+        },
+      ];
+    }),
   );
   const cards = recipes.map(
     ({ id, inspoBoxId, row, productId, materials }): ObservedItemOf<"inspoCard"> => {
@@ -104,25 +119,20 @@ export function readInspoCards(
       if (quality !== null && !context.vocabulary.qualityLabels.has(quality))
         throw new Error(`Unknown creation card quality ${id}:${quality}`);
       const icon = cardIcon(context, images, id, uiRow, tableFields(uiRow, 4, 5));
-      if (!sprite?.Container)
-        throw new Error(`Missing creation card sprite ${cardBackground.reference}`);
-      const background = images.need(
-        { kind: "item", id, field: "front.background" },
-        [
-          {
-            reference: cardBackground.reference,
-            assetType: "Sprite",
-            source: sprite.Source,
-            pathId: sprite.PathID,
-            container: sprite.Container,
-            resourceName: cardBackground.reference,
-          },
-        ],
-        "card-background",
-        [{ kind: "asset", file: sprite.Source, pathId: sprite.PathID }],
-        "configured_resource_missing",
-        true,
-      );
+      const sprite = quality === null ? undefined : backgrounds.get(quality);
+      const background = sprite
+        ? images.need(
+            { kind: "item", id, field: "front.background" },
+            [sprite],
+            "card-background",
+            [
+              ...tableFields(uiRow, 15),
+              { kind: "asset", file: sprite.source, pathId: sprite.pathId },
+            ],
+            "configured_resource_missing",
+            true,
+          )
+        : null;
       const recipe = { productId, materials };
       proof("item", id, "kind", "inspoCard", tableFields(mainRow, 2));
       proof("item", id, "name", name, source(mainRow, 1));
@@ -138,7 +148,7 @@ export function readInspoCards(
         quality: quality as Quality | null,
         tagIds: tagIds(id),
         image: { use: icon },
-        front: { background: { use: background } },
+        front: { background: background ? { use: background } : null },
         inspoBoxId,
         recipe,
       };

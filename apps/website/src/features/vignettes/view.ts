@@ -5,7 +5,7 @@ import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Vignette, Vignettes } from "@loomix/schema/vignettes";
 import { hasCatalogItemDetail } from "../omnidex/data/catalog";
 import { indexListedItems } from "../omnidex/data/listed-items";
-import { cookingItemView } from "../omnidex/dishes/recipe-items";
+import { createCardProjector, type CardReference } from "../omnidex/cards/data";
 import { neighborAvatar } from "../neighbors/portrait";
 import {
   createRequirementMatcher,
@@ -22,8 +22,7 @@ type DisplayItem = {
   name: string;
   image: string | null;
   browsable: boolean;
-  cookingProductId?: number;
-  cardBackground?: string | null;
+  card?: CardReference;
 };
 type Condition =
   | { kind: "item"; item: DisplayItem | null }
@@ -139,6 +138,7 @@ export function toVignetteDetail(
 
   const image = createImageResolver(imageIndex);
   const items = indexListedItems(catalog.items);
+  const projectCard = createCardProjector(items, imageIndex);
   const fallback = new Map(vignettes.fallbackItems.map((entry) => [entry.id, entry.name.zh]));
   const neighborById = new Map(neighbors.neighbors.map((entry) => [entry.id, entry]));
   const creature = template.creatureItemId === null ? null : items.get(template.creatureItemId);
@@ -153,7 +153,7 @@ export function toVignetteDetail(
       name: item.name,
       image: image(item.image),
       browsable: hasCatalogItemDetail(item),
-      ...cookingItemView(item, items, image),
+      card: projectCard(item),
     };
   }
 

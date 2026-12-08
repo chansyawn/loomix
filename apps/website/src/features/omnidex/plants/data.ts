@@ -9,10 +9,9 @@ export function projectPlants({
   imageIndex,
   ingredientItemsById,
   tagIndex,
-  cards,
   icons,
 }: OmnidexIndexes): PlantsData {
-  const data = buildPlantsData(catalog, imageIndex, ingredientItemsById, tagIndex, cards.byId);
+  const data = buildPlantsData(catalog, imageIndex, ingredientItemsById, tagIndex);
   return { ...data, categoryIcons: icons.tabs.get(2)?.byName };
 }
 

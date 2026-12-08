@@ -1,5 +1,5 @@
 import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router";
-import { hasCatalogItemDetail, type ListedItem } from "@loomix/schema/catalog";
+import type { CatalogCardKind } from "@loomix/schema/catalog";
 import { shopIdFromPath, shopLocation, shopsPath } from "@/features/shops/location";
 import { catalogItem, omnidexNavigation } from "./list-navigation";
 
@@ -7,7 +7,11 @@ export const catalogEntryPath = "/catalog/$id";
 export const catalogEntryRouteId = "/catalog_/$id";
 export const dishRecipeAnchor = "dish-recipe";
 export const furnitureRecipesAnchor = "furniture-recipes";
-export const appearanceUnlockCardsAnchor = "appearance-unlock-cards";
+export const catalogCardChapters = {
+  inspoCard: { id: "inspo-cards", title: "创想卡" },
+  cookingRecipeItem: { id: "cooking-recipe-cards", title: "菜谱卡" },
+  appearanceUnlockCard: { id: "appearance-unlock-cards", title: "外观解锁卡" },
+} as const;
 export const purchaseOffersAnchor = "purchase-offers";
 export const recyclePricesAnchor = "recycle-prices";
 
@@ -80,33 +84,15 @@ export function priceEntryLocation(id: number, hasPurchase: boolean) {
   };
 }
 
-export function dishRecipeLocation(dishId: number) {
-  return { ...catalogEntryLocation({ id: dishId }), hash: dishRecipeAnchor };
-}
-
-export function catalogCardLocation(item: ListedItem, items: ReadonlyMap<number, ListedItem>) {
-  if (item.kind === "appearanceUnlockCard") {
-    const appearance = items.get(item.unlocksAppearanceId);
-    if (appearance?.kind === "appearance")
-      return { ...catalogEntryLocation(appearance), hash: appearanceUnlockCardsAnchor };
-  }
-  if (item.kind === "inspoCard") {
-    const product = items.get(item.recipe.productId);
-    if (product && hasCatalogItemDetail(product))
-      return {
-        ...catalogEntryLocation(product),
-        hash: product.kind === "furniture" ? furnitureRecipesAnchor : undefined,
-      };
-  }
-  if (item.kind === "cookingRecipeItem" && items.get(item.productId)?.kind === "dish")
-    return dishRecipeLocation(item.productId);
+export function catalogCardLocation(cardKind: CatalogCardKind, targetId: number) {
+  return { ...catalogEntryLocation({ id: targetId }), hash: catalogCardChapters[cardKind].id };
 }
 
 export function relatedItemLocation(item: {
   id: number;
   browsable?: boolean;
-  cookingProductId?: number;
+  card?: { kind: CatalogCardKind; targetId: number };
 }) {
-  if (item.cookingProductId !== undefined) return dishRecipeLocation(item.cookingProductId);
+  if (item.card) return catalogCardLocation(item.card.kind, item.card.targetId);
   return item.browsable === false ? undefined : catalogEntryLocation(item);
 }

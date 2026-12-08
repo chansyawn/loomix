@@ -1,4 +1,4 @@
-import { hasCatalogItemDetail } from "@loomix/schema/catalog";
+import { catalogCardTarget, hasCatalogItemDetail } from "@loomix/schema/catalog";
 import type { ReleaseCheck } from "../types.ts";
 
 export const searchCheck: ReleaseCheck = {
@@ -8,7 +8,6 @@ export const searchCheck: ReleaseCheck = {
     const expected = {
       item: catalog.items.filter(hasCatalogItemDetail),
       collection: catalog.collections,
-      recipe: catalog.items.filter((item) => item.kind === "dish" && item.cooking),
       neighbor: neighbors.neighbors,
       region: starsea.regions,
       islet: starsea.islets,
@@ -22,13 +21,29 @@ export const searchCheck: ReleaseCheck = {
         records.map((row) => `${kind}/${row.id}`),
       ),
     );
+    const items = new Map(catalog.items.map((item) => [item.id, item]));
+    const cards = new Map(
+      catalog.items.flatMap((item) => {
+        const relation = catalogCardTarget(item, items);
+        return relation ? [[item.id, relation] as const] : [];
+      }),
+    );
     const seen = new Set<string>();
     const issues = [];
-    for (const { kind, id } of searchIndex) {
+    for (const record of searchIndex) {
+      const { kind, id } = record;
       const path = `${kind}/${id}`;
-      if (!validTargets.has(path) || seen.has(path))
-        issues.push({ path, message: "搜索目的地无效或重复" });
+      const card = kind === "card" ? cards.get(id) : undefined;
+      const valid =
+        kind === "card"
+          ? card?.card.kind === record.cardKind && card.target.id === record.targetId
+          : validTargets.has(path);
+      if (!valid || seen.has(path)) issues.push({ path, message: "搜索目的地无效或重复" });
       seen.add(path);
+    }
+    for (const id of cards.keys()) {
+      const path = `card/${id}`;
+      if (!seen.has(path)) issues.push({ path, message: "缺少卡片搜索记录" });
     }
     return { issues, summary: `${seen.size} 个搜索目的地` };
   },

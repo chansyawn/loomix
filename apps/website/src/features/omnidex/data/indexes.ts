@@ -8,9 +8,8 @@ import {
 } from "@loomix/schema/catalog";
 import { tagLabel, type GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { createIngredientTagSource } from "../ingredients/tag-source";
-import { indexCookingItems } from "../dishes/recipe-items";
+import { indexCatalogCards } from "../cards/data";
 import { indexConceptImages } from "./concept-images";
-import { indexInspoCards } from "./inspo-card";
 import { indexPurchaseQuotes } from "./purchase-quotes";
 import { catalogCategory } from "../category";
 import type { CatalogEntrySummary, IngredientItem } from "./entry";
@@ -25,8 +24,7 @@ export function createOmnidexIndexes(
   const listed = catalog.items.filter(hasCatalogItemDetail);
   const resolveTags = createRecordTagResolver(tagIndex);
   let icons: ReturnType<typeof indexConceptImages> | undefined;
-  let cards: ReturnType<typeof indexInspoCards> | undefined;
-  let cookingItems: ReturnType<typeof indexCookingItems> | undefined;
+  let cards: ReturnType<typeof indexCatalogCards> | undefined;
   let purchaseQuotes: ReturnType<typeof indexPurchaseQuotes> | undefined;
   let ingredientTagSource: ReturnType<typeof createIngredientTagSource> | undefined;
   let ingredientItemsById: Map<number, IngredientItem> | undefined;
@@ -40,10 +38,7 @@ export function createOmnidexIndexes(
       return (icons ??= indexConceptImages(imageIndex.conceptIcons, image));
     },
     get cards() {
-      return (cards ??= indexInspoCards(catalog, imageIndex));
-    },
-    get cookingItems() {
-      return (cookingItems ??= indexCookingItems(catalog, image));
+      return (cards ??= indexCatalogCards(catalog, imageIndex));
     },
     get purchaseQuotes() {
       return (purchaseQuotes ??= indexPurchaseQuotes(catalog, image));
@@ -63,7 +58,7 @@ export function createOmnidexIndexes(
             image: image(item.image),
             catalogCategory: catalogCategory(item),
             browsable: hasCatalogItemDetail(item) && item.kind !== "neighborOutfit",
-            ...this.cookingItems.byId.get(item.id),
+            card: this.cards.byId.get(item.id),
           },
         ]),
       ));

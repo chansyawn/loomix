@@ -109,14 +109,15 @@ export function catalogFixture(
     });
     for (const card of record.inspoCards) {
       const background = card.face.background;
-      if (!background) throw new Error(`Missing fixture card background ${card.id}`);
       add({
         kind: "inspoCard",
         id: card.id,
         name: card.name,
-        quality: card.face.quality,
+        acquisitionHints: card.acquisitionHints,
         image: card.face.foreground ? { assetId: card.face.foreground, variant: "icon" } : null,
-        front: { background: { assetId: background.file, variant: "card-background" } },
+        front: {
+          background: background && { assetId: background.file, variant: "card-background" },
+        },
         inspoBoxId: null,
         recipe: { productId: record.id, materials: card.materials },
       });
@@ -188,14 +189,16 @@ export function catalogFixture(
             },
     });
     for (const card of record.recipeItems) {
-      if (!card.cardBackground) throw new Error(`Missing fixture recipe background ${card.id}`);
+      const { background, foreground } = card.face;
+      if (!background) throw new Error(`Missing fixture recipe background ${card.id}`);
       add({
         id: card.id,
         name: card.name,
         kind: "cookingRecipeItem",
         productId: record.id,
-        front: { background: { assetId: card.cardBackground, variant: "card-background" } },
-        image: card.image && { assetId: card.image, variant: "icon" },
+        front: { background: { assetId: background.file, variant: "card-background" } },
+        image: foreground && { assetId: foreground, variant: "icon" },
+        acquisitionHints: card.acquisitionHints,
       });
     }
   }
@@ -323,7 +326,7 @@ function facetTag(gameplayTags: GameplayTags, rootName: string, label: string): 
 // 默认补齐各种类的可空字段，并把颜色等文本属性映射为对应标签树。
 const kindDefaults: Record<string, Record<string, unknown>> = {
   furniture: { category: null, furnitureCategory: null, size: null },
-  inspoCard: {},
+  inspoCard: { front: { background: null }, inspoBoxId: null },
   dressUp: { category: null },
   appearance: { category: null },
   creature: {

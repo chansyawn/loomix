@@ -59,7 +59,7 @@ function SeedProductLinks({
             key={id}
             variant="inline"
             name={product.name}
-            media={cardFaceMedia(product.image, product.cardBackground)}
+            media={cardFaceMedia(product.image, product.card?.face)}
             destination={relatedItemLocation(product)}
           />
         ) : (

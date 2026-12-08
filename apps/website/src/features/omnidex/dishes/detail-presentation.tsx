@@ -10,12 +10,14 @@ import { textField } from "@/features/wiki-pages/detail-page/field-model";
 import { DishEffects } from "./effects";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";
 import { chanceSourceLabel, strengthText } from "./presentation";
-import type { CardPriceIndex } from "../entry-detail/card-price-data";
+import type { CardDetailsIndex, IngredientRecycleIndex } from "../entry-detail/card-data";
+import { catalogCardsSection } from "../cards/detail-section";
 
 export function dishesDetailPresentation(
   detail: DishesDetail,
   origins: readonly OverviewTag[],
-  prices?: CardPriceIndex,
+  cards?: CardDetailsIndex,
+  ingredientPrices?: IngredientRecycleIndex,
 ): CatalogDetailPresentation {
   if (detail.kind === "series") {
     const { record, items } = detail;
@@ -34,17 +36,24 @@ export function dishesDetailPresentation(
   }
   const { record } = detail;
   const sections: DetailSection[] = [];
-  if (
-    record.cookware ||
-    record.difficulty ||
-    record.unlockCondition ||
-    record.slots.length ||
-    record.recipeItems.length
-  )
+  const hasRecipe = Boolean(
+    record.cookware || record.difficulty || record.unlockCondition || record.slots.length,
+  );
+  if (record.recipeItems.length)
+    sections.push(
+      catalogCardsSection(
+        "cookingRecipeItem",
+        record.recipeItems,
+        record.name,
+        cards,
+        hasRecipe ? dishRecipeAnchor : undefined,
+      ),
+    );
+  if (hasRecipe)
     sections.push({
       id: dishRecipeAnchor,
       title: "烹饪配方",
-      content: <DishRecipe detail={detail} prices={prices} />,
+      content: <DishRecipe detail={detail} prices={ingredientPrices} />,
     });
   return {
     image: <ResourceImage image={record.image} alt={record.name} className="aspect-2/1" eager />,

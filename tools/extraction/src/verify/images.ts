@@ -18,6 +18,7 @@ import type {
 } from "../extraction/images/model.ts";
 import type { IndexedAsset, SourceAudit, BinDataAsset } from "../extraction/types.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
+import { uiSignature } from "../extraction/source/catalog/context.ts";
 import { dyeingSourceFiles, readDyeingInputs } from "../extraction/source/hair-dyeing/inputs.ts";
 import { resolveDyeingIcon } from "../extraction/source/hair-dyeing/icons.ts";
 import { profile } from "../profile.ts";
@@ -316,12 +317,37 @@ export function verifyImages(
           : [],
     ),
   );
-  const inspoCardUses = new Set<string>();
+  const inspoCardUses = new Map<
+    string,
+    { reference: string; source: string; pathId: string; sources: ImageNeed["sources"] }
+  >();
+  const cardDisplayRows = tables.byId(
+    profile.roots.ui,
+    uiSignature(tables),
+    new Set(
+      observations.catalog.items.filter(({ kind }) => kind === "inspoCard").map(({ id }) => id),
+    ),
+  );
   for (const item of observations.catalog.items) {
     if (item.kind !== "inspoCard") continue;
     const use = `item:${item.id}:front.background`;
-    assert.deepEqual(item.front.background, { use }, `Creation card image owner ${item.id}`);
-    inspoCardUses.add(use);
+    const row = cardDisplayRows.get(item.id);
+    const quality = row ? tables.uint(row, 15, 0) : null;
+    assert.equal(item.quality, quality, `Creation card quality ${item.id}`);
+    const sprite = profile.inspoCardBackgrounds.find((entry) => entry.quality === quality);
+    assert.deepEqual(
+      item.front.background,
+      sprite ? { use } : null,
+      `Creation card image owner ${item.id}`,
+    );
+    if (row && sprite) {
+      const source = profile.inspoCardBackgroundSource;
+      inspoCardUses.set(use, {
+        ...sprite,
+        source,
+        sources: [fieldSource(row, [15]), { kind: "asset", file: source, pathId: sprite.pathId }],
+      });
+    }
   }
   const blueprints = groupBy(
     observations.neighborImages.flatMap(({ blueprints }) => blueprints),
@@ -370,15 +396,11 @@ export function verifyImages(
       observations.catalog.items.some(
         (item) => item.id === need.owner.id && item.kind === "appearanceUnlockCard",
       );
-    const inspoCard =
-      need.owner.kind === "item" &&
-      need.owner.field === "front.background" &&
-      inspoCardUses.delete(`item:${need.owner.id}:front.background`);
-    const cardBackground = inspoCard
-      ? profile.inspoCardBackground
-      : variant === "card-background" && !unlockCard
-        ? profile.cookingRecipeItems.background
-        : null;
+    const inspoCard = inspoCardUses.get(need.id);
+    if (inspoCard) inspoCardUses.delete(need.id);
+    const cardBackground =
+      inspoCard ??
+      (variant === "card-background" && !unlockCard ? profile.cookingRecipeItems.background : null);
     let references: string[];
     if (unlockCard) {
       const row = tables
@@ -400,9 +422,12 @@ export function verifyImages(
         inspoCard ? 19 : profile.cookingRecipeItems.type,
         `Card background owner type ${need.id}`,
       );
-      assert.deepEqual(need.sources, [
-        { kind: "asset", file: cardBackground.source, pathId: cardBackground.pathId },
-      ]);
+      assert.deepEqual(
+        need.sources,
+        inspoCard?.sources ?? [
+          { kind: "asset", file: cardBackground.source, pathId: cardBackground.pathId },
+        ],
+      );
       references = [cardBackground.reference];
     } else {
       references = configuredReferences(need, observations, tables, source, dyeingIcons);
@@ -498,7 +523,7 @@ export function verifyImages(
       if (placeholderOnly) return [];
       if (blueprint) return [{ reference, rank, object: blueprint.object }];
       if (inspoCard) {
-        const { source, pathId } = profile.inspoCardBackground;
+        const { source, pathId } = inspoCard;
         const packageSha256 = packages.get(source);
         assert.ok(packageSha256, `Frozen creation card sprite ${need.id}`);
         const object = identity({ packageSha256, assetType: "Sprite", pathId });

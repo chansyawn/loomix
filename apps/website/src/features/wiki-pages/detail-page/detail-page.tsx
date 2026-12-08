@@ -13,7 +13,7 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
 import { DetailChapter, type DetailSection } from "./detail-headings";
 import { DetailNavGroup, DetailNavMenu, type DetailNavigation } from "./detail-nav-group";
-import { useDetailToc } from "./use-detail-toc";
+import { DetailSectionRevisit, useDetailToc } from "./use-detail-toc";
 import { DetailFields, type DetailFieldGroup } from "./detail-fields";
 
 export type { DetailField } from "./detail-fields";
@@ -53,45 +53,47 @@ export function DetailPage({
   relatedNavigation,
 }: DetailPageProps) {
   const contentRef = useRef<HTMLDivElement>(null);
-  const toc = useDetailToc({
+  const { toc, revisitSection } = useDetailToc({
     targets: sections.length ? [{ id: overviewId, title: "概览" }, ...sections] : [],
     contentRef,
   });
   const groups = [toc, relatedNavigation].filter((group) => group !== undefined);
 
   return (
-    <DetailFrame
-      image={image}
-      imageAspect={imageAspect}
-      contentRef={contentRef}
-      navigation={groups.length > 0 && <DetailNavigationPanel groups={groups} />}
-    >
-      <section
-        id={overviewId}
-        data-detail-section={overviewId}
-        aria-labelledby={titleId}
-        className={overviewLayout}
+    <DetailSectionRevisit value={revisitSection}>
+      <DetailFrame
+        image={image}
+        imageAspect={imageAspect}
+        contentRef={contentRef}
+        navigation={groups.length > 0 && <DetailNavigationPanel groups={groups} />}
       >
-        <div className="grid gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h1
-              id={titleId}
-              className="flex min-w-0 items-center gap-3 text-3xl/tight font-semibold tracking-tight sm:text-4xl"
-            >
-              {titleLeading}
-              <span className="min-w-0 wrap-anywhere">{title}</span>
-            </h1>
-            {titleActions}
+        <section
+          id={overviewId}
+          data-detail-section={overviewId}
+          aria-labelledby={titleId}
+          className={overviewLayout}
+        >
+          <div className="grid gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <h1
+                id={titleId}
+                className="flex min-w-0 items-center gap-3 text-3xl/tight font-semibold tracking-tight sm:text-4xl"
+              >
+                {titleLeading}
+                <span className="min-w-0 wrap-anywhere">{title}</span>
+              </h1>
+              {titleActions}
+            </div>
+            {titleMetadata}
           </div>
-          {titleMetadata}
-        </div>
-        {description && <div>{description}</div>}
-        <DetailFields groups={fieldGroups} />
-      </section>
-      {sections.map((section) => (
-        <DetailChapter key={section.id} {...section} />
-      ))}
-    </DetailFrame>
+          {description && <div>{description}</div>}
+          <DetailFields groups={fieldGroups} />
+        </section>
+        {sections.map((section) => (
+          <DetailChapter key={section.id} {...section} />
+        ))}
+      </DetailFrame>
+    </DetailSectionRevisit>
   );
 }
 

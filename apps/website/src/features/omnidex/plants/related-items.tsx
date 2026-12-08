@@ -1,6 +1,5 @@
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
-import { InspoCardFace } from "../inspo-card-face";
 import { relatedItemLocation } from "../entry-location";
 import type { PlantDrop, PlantDrops } from "./model";
 
@@ -41,23 +40,12 @@ export function PlantDropsInfo({ drops }: { drops: PlantDrops }) {
   );
 }
 
-function PlantDropItem({ drop: { item, itemId, inspoCard } }: { drop: PlantDrop }) {
-  const target = inspoCard?.product ?? item;
+function PlantDropItem({ drop: { item, itemId } }: { drop: PlantDrop }) {
   return (
     <GameplayRelationItem
       name={item?.name ?? `未知物品 #${itemId}`}
-      destination={target ? relatedItemLocation(target) : undefined}
-      media={
-        inspoCard ? (
-          <InspoCardFace
-            {...inspoCard.face}
-            productName={inspoCard.product.name}
-            className="h-full w-auto"
-          />
-        ) : (
-          cardFaceMedia(item?.image ?? null, item?.cardBackground)
-        )
-      }
+      destination={item ? relatedItemLocation(item) : undefined}
+      media={cardFaceMedia(item?.image, item?.card?.face)}
     />
   );
 }

@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import { buildSearchIndex } from "../src/website-resources/search-index.ts";
-import { datasetFixture, material, neighbor, vignette } from "./fixture.ts";
+import { buildSearchIndex, SearchIndexSchema } from "../src/website-resources/search-index.ts";
+import { datasetFixture, dish, material, neighbor, vignette } from "./fixture.ts";
 
 test("领域记录共用数字 ID，保留昵称与本地化名称，排除无落点引用", () => {
   const dataset = datasetFixture();
@@ -28,5 +28,73 @@ test("领域记录共用数字 ID，保留昵称与本地化名称，排除无�
   expect(buildSearchIndex(dataset).at(-1)).toMatchObject({
     name: "Breezy Flowerbed",
     aliases: ["微风花丛地"],
+  });
+});
+
+test("卡片各自可搜索，同一产物可以关联多张卡，无有效详情的目标不生成记录", () => {
+  const dataset = datasetFixture();
+  const recipe = { productId: 1, materials: null };
+  const front = { background: null };
+  dataset.catalog.items.push(
+    {
+      ...material(1),
+      kind: "furniture",
+      name: "木椅",
+      furnitureCategory: null,
+      category: null,
+      size: null,
+    },
+    { ...material(2), kind: "inspoCard", name: "创想卡：木椅", recipe, front, inspoBoxId: null },
+    { ...material(3), kind: "inspoCard", name: "限定木椅", recipe, front, inspoBoxId: null },
+    {
+      ...material(4),
+      kind: "inspoCard",
+      name: "错误目标",
+      recipe: { ...recipe, productId: 1_000 },
+      front,
+      inspoBoxId: null,
+    },
+    { ...material(5), kind: "appearance", name: "马尾", category: null },
+    {
+      ...material(6),
+      kind: "appearanceUnlockCard",
+      name: "发型：马尾",
+      front: null,
+      unlocksAppearanceId: 5,
+    },
+    {
+      ...dish(7),
+      name: "粥",
+      cooking: {
+        cookwareId: null,
+        difficultyId: null,
+        cookware: null,
+        difficulty: null,
+        tastes: null,
+        unlockCondition: null,
+        chanceSource: null,
+        slots: [],
+      },
+    },
+    {
+      ...material(8),
+      kind: "cookingRecipeItem",
+      name: "菜谱：粥",
+      productId: 7,
+      front: { background: { assetId: "recipe", variant: "card-background" } },
+    },
+  );
+  const rows = SearchIndexSchema.parse(buildSearchIndex(dataset));
+  expect(rows.filter((row) => row.kind === "card")).toMatchObject([
+    { id: 2, cardKind: "inspoCard", targetId: 1, aliases: ["木椅"] },
+    { id: 3, cardKind: "inspoCard", targetId: 1, aliases: ["木椅"] },
+    { id: 6, cardKind: "appearanceUnlockCard", targetId: 5, aliases: ["马尾"] },
+    { id: 8, cardKind: "cookingRecipeItem", targetId: 7, aliases: ["粥"] },
+  ]);
+  expect(rows.find((row) => row.id === 1)).toEqual({
+    id: 1,
+    kind: "item",
+    itemKind: "furniture",
+    name: "木椅",
   });
 });

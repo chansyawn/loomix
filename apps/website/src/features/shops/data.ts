@@ -11,9 +11,8 @@ import {
 import { createImageResolver, parseImageIndex, type ImageIndex } from "@loomix/schema/assets";
 import { createResourceReader } from "@/features/resources/reader";
 import { catalogCategory, type CatalogCategory } from "@/features/omnidex/category";
-import { indexInspoCards, type InspoCardFaceData } from "@/features/omnidex/data/inspo-card";
+import { createCardProjector, type CardReference } from "@/features/omnidex/cards/data";
 import { indexListedItems } from "@/features/omnidex/data/listed-items";
-import { cookingItemView } from "@/features/omnidex/dishes/recipe-items";
 import { catalogCardLocation } from "@/features/omnidex/entry-location";
 import { defaultShopId, shopOrder } from "./location";
 import { createRecyclePricePresenter, type RecycleDisplayPrice } from "./recycle-price";
@@ -26,16 +25,7 @@ import {
   purchaseSourceLabels,
   type PriceCurrency,
   type PurchaseQuote,
-  type ResolveImage,
 } from "./quotes";
-
-type ShopCardFace =
-  | { kind: "inspoCard"; face: InspoCardFaceData; productName: string }
-  | {
-      kind: "appearanceUnlockCard" | "cookingRecipeItem";
-      background: string | null;
-      image: string | null;
-    };
 
 export type ShopRow = {
   id: number;
@@ -44,7 +34,7 @@ export type ShopRow = {
   clothing: { category: string | null; wearer: "player" | "neighbor" } | null;
   image: string | null;
   hasDetail: boolean;
-  card?: ShopCardFace & { location: ReturnType<typeof catalogCardLocation> };
+  card?: CardReference & { location: ReturnType<typeof catalogCardLocation> };
   purchase: PurchaseQuote[];
   purchaseRangesByCurrency: Map<number, { min: number; max: number }>;
   recycle?: { price: RecycleDisplayPrice; currency: PriceCurrency };
@@ -63,7 +53,7 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
   const { items } = createCatalogIndex(catalog);
   const listed = indexListedItems(catalog.items);
   const image = createImageResolver(imageIndex);
-  const inspoCards = indexInspoCards(catalog, imageIndex).byId;
+  const projectCard = createCardProjector(items, imageIndex);
   const shops = new Map<ShopId, ShopPrices>(
     catalog.shops.map((shop) => [
       shop.id,
@@ -81,7 +71,7 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
     const existing = data.rows.get(item.id);
     if (existing) return existing;
     const { kind } = item;
-    const card = shopCardFace(item, listed, image, inspoCards);
+    const card = projectCard(item);
     const row: ShopRow = {
       id: item.id,
       name: item.name,
@@ -92,7 +82,12 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
           : null,
       image: image(item.image),
       hasDetail: hasCatalogItemDetail(item),
-      card: card && { ...card, location: catalogCardLocation(item, listed) },
+      card: card && {
+        kind: card.kind,
+        targetId: card.targetId,
+        face: card.face,
+        location: catalogCardLocation(card.kind, card.targetId),
+      },
       purchase: [],
       purchaseRangesByCurrency: new Map(),
     };
@@ -155,30 +150,6 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
     return data && (data.rows.size > 0 || id === defaultShopId) ? [data.shop] : [];
   });
   return { shops, visibleShops };
-}
-
-function shopCardFace(
-  item: ListedItem,
-  items: ReadonlyMap<number, ListedItem>,
-  image: ResolveImage,
-  inspoCards: ReturnType<typeof indexInspoCards>["byId"],
-): ShopCardFace | undefined {
-  const { kind } = item;
-  if (kind === "inspoCard") {
-    const card = inspoCards.get(item.id);
-    if (card)
-      return { kind, face: card.face, productName: items.get(card.productId)?.name ?? item.name };
-  } else if (kind === "appearanceUnlockCard") {
-    const appearance = items.get(item.unlocksAppearanceId);
-    return {
-      kind,
-      background: image(item.front?.background ?? null),
-      image: image(appearance?.image ?? null) ?? image(item.image),
-    };
-  } else if (kind === "cookingRecipeItem") {
-    const card = cookingItemView(item, items, image);
-    if (card) return { kind, background: card.cardBackground, image: card.image };
-  }
 }
 
 export type ShopData = ReturnType<typeof buildShopData>;

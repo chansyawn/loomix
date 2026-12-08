@@ -5,7 +5,7 @@ import { imageIndexFixture, catalogFixture, fixtureRequest } from "../data/fixtu
 import { projectFixtureCatalog } from "../data/fixture.ts";
 import type { FurnitureItem } from "../furniture/model.ts";
 import type { MiscellaneousItem } from "./model.ts";
-import type { InspoCardView } from "../data/inspo-card.ts";
+import type { InspoCardView } from "../cards/data.ts";
 import { catalogDetailFixture } from "../data/fixture";
 import { catalogEntryLocation } from "../entry-location";
 import { catalogGameplayUses } from "../entry-detail/gameplay-uses-model";
@@ -44,6 +44,8 @@ function furnitureFixture(
     materials: [item.name],
     inspoCards: recipes.map((recipe) => ({
       ...recipe,
+      kind: "inspoCard",
+      targetId: id,
       name: `创想卡 ${recipe.id}`,
       inspoBoxName: null,
       inspoBoxHint: null,
@@ -51,7 +53,6 @@ function furnitureFixture(
       face: {
         background: { file: `assets/${"a".repeat(64)}.webp`, width: 390, height: 560 },
         foreground: `assets/${"b".repeat(64)}.webp`,
-        quality: null,
       },
     })),
   };

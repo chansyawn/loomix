@@ -1,11 +1,13 @@
-import { createCatalogDetailData } from "./data";
+import { createCatalogDetailData, type CatalogDetailData } from "./data";
 import { notFound } from "@tanstack/react-router";
 import { parseCatalog } from "@loomix/schema/catalog";
 import { loadCatalogIndex } from "@/features/omnidex/data/load-catalog";
+import type { CatalogEntryRow } from "@/features/omnidex/data/catalog";
 import { entryOverview } from "@/features/omnidex/entry-detail/entry-overview";
 import {
   parseCatalogEntryId,
   catalogEntryDetail,
+  type CatalogEntryDetail,
 } from "@/features/omnidex/entry-detail/catalog-entry-detail";
 import { catalogDetailImageAspect } from "@/features/omnidex/category";
 import { createResourceReader } from "@/features/resources/reader";
@@ -15,7 +17,7 @@ import { itemRelationReaders } from "@/features/omnidex/entry-detail/item-relati
 import { hairstylePalette, readHairDyeingData } from "@/features/omnidex/dress-up/hair-dyeing";
 import { isToolSkin } from "@/features/omnidex/dress-up/tool-skin";
 import { itemRecycleQuotes } from "@/features/shops/quotes";
-import { catalogCardPrices } from "./card-price-data";
+import { catalogCardDetails } from "./card-data";
 
 function catalogEntryRequest(entryId: string) {
   const id = parseCatalogEntryId(entryId);
@@ -48,16 +50,25 @@ export async function loadCatalogEntry({
   const row = data.index.byId.get(id);
   if (!row) throw notFound();
   const { record } = row;
-  const neighborId =
-    "kind" in record && record.kind === "neighborOutfit" ? record.neighborId : null;
   const model = catalogEntryDetail(data, id);
-  const overview = entryOverview(data, row);
-  if (!("kind" in record)) return { record: row, model, overview };
-  const { recyclePrices, shops, items } = data.index.catalog;
   return {
     record: row,
     model,
-    overview,
+    overview: entryOverview(data, row),
+    ...("kind" in record && catalogItemDetails(load, data, model, record)),
+  };
+}
+
+function catalogItemDetails(
+  load: ReturnType<typeof createResourceReader>,
+  data: CatalogDetailData,
+  model: CatalogEntryDetail,
+  record: Extract<CatalogEntryRow["record"], { kind: string }>,
+) {
+  const { id } = record;
+  const neighborId = record.kind === "neighborOutfit" ? record.neighborId : null;
+  const { recyclePrices, shops, items } = data.index.catalog;
+  return {
     defaultReturnLocation: isToolSkin(record)
       ? ({ to: "/dress-up", search: { view: "toolSkins" } } as const)
       : undefined,
@@ -67,7 +78,7 @@ export async function loadCatalogEntry({
         : () => readOutfitNeighbor(load, neighborId, data.index.image),
     quotes: data.view.purchaseQuotes.get(id),
     recycle: itemRecycleQuotes(recyclePrices, id, shops, items, data.index.image),
-    cardPrices: catalogCardPrices(data, model),
+    ...catalogCardDetails(data, model),
     uses: catalogGameplayUses(data, id),
     relations: itemRelationReaders(load, data, record),
     readHairDyeing:

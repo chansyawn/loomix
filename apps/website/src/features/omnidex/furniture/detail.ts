@@ -1,7 +1,6 @@
 import { notFound } from "@tanstack/react-router";
 import type { FurnitureDetailData } from "./data";
 import { loadOmnidexIndexes } from "../data/load";
-import { projectPlants } from "../plants/data";
 import { projectFurniture } from "./data";
 import type { View } from "./search";
 
@@ -25,19 +24,8 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
             return item ? [{ itemId, quantity, item }] : [];
           }) ?? null;
         return {
-          ...recipe,
-          sourceTrees: (data.sourceTreesByItemId?.get(recipe.id) ?? []).map((tree) => ({
-            id: tree.id,
-            name: tree.name,
-            image: tree.image,
-            sources: [
-              ...new Set(
-                tree.treeDrops
-                  ?.filter((drop) => drop.itemId === recipe.id)
-                  .map((drop) => drop.source),
-              ),
-            ],
-          })),
+          id: recipe.id,
+          name: recipe.name,
           materials,
           materialsIncomplete: materials !== null && materials.length !== recipe.materials?.length,
         };
@@ -66,7 +54,6 @@ export async function loadFurnitureDetail(view: View, value: string): Promise<Fu
       : {
           ...data,
           ingredientItemsById: indexes.ingredientItemsById,
-          sourceTreesByItemId: projectPlants(indexes).sourceTreesByItemId,
         },
     view,
     id,

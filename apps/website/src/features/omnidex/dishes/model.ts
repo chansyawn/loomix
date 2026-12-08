@@ -6,10 +6,10 @@ import type {
   UnlockCondition,
 } from "@loomix/schema/catalog";
 import type { ConceptImage } from "../data/concept-images";
-import type { CookingRecipeItemView } from "./recipe-items";
+import type { CardView } from "../cards/data";
 
 export type DishItem = CatalogEntrySummary & {
-  recipeItems: CookingRecipeItemView[];
+  recipeItems: CardView[];
   difficulty: string | null;
   galaxyFlavor: string[] | null;
   cookware: string | null;

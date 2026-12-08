@@ -2,41 +2,48 @@ import { resourceUrl } from "@/features/resources/reader";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { cn } from "@/ui/lib/utils";
 
-export function cardFaceMedia(image: string | null | undefined, background?: string | null) {
-  return background ? (
-    <CardFaceImage background={background} image={image ?? null} className="size-full" />
-  ) : (
-    image
-  );
+export type CardFaceData = {
+  background: { file: string; width: number; height: number } | null;
+  foreground: string | null;
+};
+
+export function cardFaceMedia(image: string | null | undefined, face?: CardFaceData) {
+  return face ? <CardFaceImage face={face} className="h-full max-w-full" /> : image;
 }
 
 export function CardFaceImage({
-  background,
-  image,
+  face: { background, foreground },
   className,
 }: {
-  background: string;
-  image: string | null;
+  face: CardFaceData;
   className: string;
 }) {
-  const backgroundSrc = resourceUrl(background);
+  const backgroundSrc = background ? resourceUrl(background.file) : undefined;
   return (
     <span
       aria-hidden="true"
-      className={cn("relative inline-grid shrink-0 place-items-center", className)}
+      className={cn("relative inline-grid shrink-0 place-items-center overflow-hidden", className)}
+      style={{ aspectRatio: background ? `${background.width} / ${background.height}` : "1" }}
     >
-      <img
-        key={backgroundSrc}
-        src={backgroundSrc}
+      {backgroundSrc && (
+        <img
+          key={backgroundSrc}
+          src={backgroundSrc}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={(event) => {
+            event.currentTarget.hidden = true;
+          }}
+          className="absolute size-full object-contain"
+        />
+      )}
+      <ResourceImage
+        image={foreground}
         alt=""
-        loading="lazy"
-        decoding="async"
-        onError={(event) => {
-          event.currentTarget.hidden = true;
-        }}
-        className="absolute size-full object-contain"
+        variant="thumbnail"
+        className={cn("absolute aspect-auto", background ? "size-[82%]" : "size-full")}
       />
-      <ResourceImage image={image} alt="" variant="thumbnail" className="aspect-auto size-[86%]" />
     </span>
   );
 }

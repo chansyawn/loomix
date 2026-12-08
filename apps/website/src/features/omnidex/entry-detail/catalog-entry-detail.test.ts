@@ -343,7 +343,7 @@ test.each([
   await router.load();
   const entry = detailLoaderData(router);
   expect(router.state.matches.at(-1)?.status).toBe("success");
-  const card = entry?.cardPrices?.[cardId];
+  const card = entry?.cardDetails?.[cardId];
   expect(card).toBeDefined();
   expect(card?.purchase?.[0]?.prices[0]?.price).toEqual(
     purchase ? { kind: "fixed", amount: 500 } : undefined,
@@ -360,13 +360,17 @@ test.each([
 test("菜肴详情读取指定和候选食材的格连回收价，保留菜谱卡报价", async () => {
   const router = setup("/catalog/63#slot-2");
   await router.load();
-  const prices = detailLoaderData(router)?.cardPrices;
-  expect(Object.keys(prices ?? {})).toEqual(["1", "2", "64"]);
-  expect(prices?.[1]?.recycle).toMatchObject([
-    { shop: { id: "glennsGoods" }, currency: { name: "碎钱" }, price: { kind: "base", amount: 2 } },
+  const entry = detailLoaderData(router);
+  expect(Object.keys(entry?.ingredientPrices ?? {})).toEqual(["1", "2"]);
+  expect(entry?.ingredientPrices?.[1]).toMatchObject({
+    shop: { id: "glennsGoods" },
+    currency: { name: "碎钱" },
+    price: { kind: "base", amount: 2 },
+  });
+  expect(entry?.ingredientPrices?.[2]).toMatchObject({ price: { kind: "base", amount: 9 } });
+  expect(entry?.cardDetails?.[64]?.recycle).toMatchObject([
+    { price: { kind: "base", amount: 10 } },
   ]);
-  expect(prices?.[2]?.recycle).toMatchObject([{ price: { kind: "base", amount: 9 } }]);
-  expect(prices?.[64]?.recycle).toMatchObject([{ price: { kind: "base", amount: 10 } }]);
 });
 
 test.each([

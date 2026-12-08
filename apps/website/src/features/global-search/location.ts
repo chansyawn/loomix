@@ -1,6 +1,10 @@
 import type { ParsedLocation } from "@tanstack/react-router";
 import { neighborsOrigin } from "../neighbors/navigation";
-import { catalogEntryLocation, dishRecipeLocation, omnidexOrigin } from "../omnidex/entry-location";
+import {
+  catalogCardLocation,
+  catalogEntryLocation,
+  omnidexOrigin,
+} from "../omnidex/entry-location";
 import { starseaSearchSchema } from "../starsea/search";
 import { vignetteSearchSchema } from "../vignettes/search";
 import type { SearchTarget } from "./search";
@@ -11,10 +15,10 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
   switch (target.kind) {
     case "item":
     case "collection":
-    case "recipe":
+    case "card":
       return {
-        ...(target.kind === "recipe"
-          ? dishRecipeLocation(target.id)
+        ...(target.kind === "card"
+          ? catalogCardLocation(target.cardKind, target.targetId)
           : catalogEntryLocation(target)),
         state: { omnidexOrigin: omnidexOrigin(origin) },
       };

@@ -1,5 +1,12 @@
 import { createLink, useRouterState } from "@tanstack/react-router";
-import { useState, type ComponentProps, type MouseEvent, type RefObject } from "react";
+import {
+  createContext,
+  use,
+  useState,
+  type ComponentProps,
+  type MouseEvent,
+  type RefObject,
+} from "react";
 import type { DetailNavigation } from "./detail-nav-group";
 import { useReadingSection } from "./use-reading-section";
 
@@ -8,7 +15,7 @@ type DetailTocEntry = { id: string; title: string };
 const SectionLink = createLink(function SectionAnchor({
   currentSection,
   ...props
-}: ComponentProps<"a"> & { currentSection: boolean }) {
+}: ComponentProps<"a"> & { currentSection?: boolean }) {
   return (
     <a
       {...props}
@@ -18,13 +25,47 @@ const SectionLink = createLink(function SectionAnchor({
   );
 });
 
+export const DetailSectionRevisit = createContext<
+  (event: MouseEvent<HTMLAnchorElement>, id: string) => void
+>(() => {});
+
+export function DetailSectionLink({
+  section,
+  currentSection,
+  children,
+  className,
+}: Pick<ComponentProps<"a">, "children" | "className"> & {
+  section: string;
+  currentSection?: boolean;
+}) {
+  const revisit = use(DetailSectionRevisit);
+  return (
+    <SectionLink
+      to="."
+      hash={section}
+      search={true}
+      state={true}
+      resetScroll={false}
+      preload={false}
+      onClick={(event) => revisit(event, section)}
+      currentSection={currentSection}
+      className={className}
+    >
+      {children}
+    </SectionLink>
+  );
+}
+
 export function useDetailToc({
   targets,
   contentRef,
 }: {
   targets: readonly DetailTocEntry[];
   contentRef: RefObject<HTMLDivElement | null>;
-}): DetailNavigation | undefined {
+}): {
+  toc?: DetailNavigation;
+  revisitSection: (event: MouseEvent<HTMLAnchorElement>, id: string) => void;
+} {
   const { hash, historyKey } = useRouterState({
     select: ({ location }) => ({ hash: location.hash, historyKey: location.state.__TSR_key }),
     structuralSharing: true,
@@ -61,25 +102,20 @@ export function useDetailToc({
       key: id,
       label: title,
       link: (
-        <SectionLink
-          to="."
-          hash={id}
-          search={true}
-          state={true}
-          resetScroll={false}
-          preload={false}
-          onClick={(event) => revisitSection(event, id)}
-          currentSection={id === current}
-        >
+        <DetailSectionLink section={id} currentSection={id === current}>
           {title}
-        </SectionLink>
+        </DetailSectionLink>
       ),
     };
   }
-  if (!targets.length) return undefined;
   return {
-    title: "目录",
-    label: "本页目录",
-    lists: [{ key: "sections", items: targets.map(sectionLink) }],
+    revisitSection,
+    toc: targets.length
+      ? {
+          title: "目录",
+          label: "本页目录",
+          lists: [{ key: "sections", items: targets.map(sectionLink) }],
+        }
+      : undefined,
   };
 }

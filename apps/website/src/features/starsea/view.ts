@@ -5,7 +5,7 @@ import type { Starsea } from "@loomix/schema/starsea";
 import { neighborAvatar } from "../neighbors/portrait";
 import { hasCatalogItemDetail } from "../omnidex/data/catalog";
 import { indexListedItems } from "../omnidex/data/listed-items";
-import { cookingItemView } from "../omnidex/dishes/recipe-items";
+import { createCardProjector } from "../omnidex/cards/data";
 
 type Islet = Starsea["islets"][number];
 type Region = Starsea["regions"][number];
@@ -173,6 +173,7 @@ export function toStarseaDetail(
   if (!memberships) return null;
   const islet = requireEntry(isletById, isletId, "islet");
   const items = indexListedItems(catalog.items);
+  const projectCard = createCardProjector(items, imageIndex);
   const neighborById = new Map(neighbors.neighbors.map((neighbor) => [neighbor.id, neighbor]));
 
   function displayItems(ids: number[] | null) {
@@ -186,7 +187,7 @@ export function toStarseaDetail(
             name: item.name,
             image: image(item.image),
             browsable: hasCatalogItemDetail(item),
-            ...cookingItemView(item, items, image),
+            card: projectCard(item),
           },
         ];
       }) ?? null

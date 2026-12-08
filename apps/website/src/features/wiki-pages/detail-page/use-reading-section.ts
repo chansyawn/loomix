@@ -38,7 +38,7 @@ export function useReadingSection({
     const hashTarget = hash ? content.querySelector<HTMLElement>(`#${CSS.escape(hash)}`) : null;
     const hashSection =
       hashTarget?.closest<HTMLElement>("[data-detail-section]")?.dataset.detailSection;
-    let landing: number | undefined;
+    let landing = hashTarget ? anchorScrollTop(scrollport, hashTarget) : undefined;
     let pinHash = Boolean(hashSection);
     let frame: number | undefined;
     const measure = () => {
@@ -47,8 +47,14 @@ export function useReadingSection({
       const maxScroll = Math.max(0, scrollHeight - clientHeight);
       const top = scrollport.getBoundingClientRect().top + clientTop;
       if (pinHash && hashTarget && hashSection) {
-        if (Math.abs(scrollTop - (landing ?? anchorScrollTop(scrollport, hashTarget))) <= 1) {
-          landing ??= scrollTop;
+        const nextLanding = anchorScrollTop(scrollport, hashTarget);
+        if (
+          Math.abs(scrollTop - (landing ?? nextLanding)) <= 1 ||
+          Math.abs(scrollTop - nextLanding) <= 1
+        ) {
+          // 关联资料展开后，保持仍停在章节落点的阅读位置。
+          if (Math.abs(scrollTop - nextLanding) > 1) scrollport.scrollTop = nextLanding;
+          landing = nextLanding;
           setActiveId(hashSection);
           return;
         }

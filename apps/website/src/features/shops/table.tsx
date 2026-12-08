@@ -3,10 +3,8 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Shop, ShopId } from "@loomix/schema/catalog";
 import { categoryNames } from "@/features/omnidex/category";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
-import { InspoCardFace } from "@/features/omnidex/inspo-card-face";
 import { CatalogNameCell } from "@/features/omnidex/table-columns";
 import { CardFaceImage } from "@/features/resources/card-face-image";
-import { ResourceImage } from "@/features/resources/resource-image";
 import { TextCell } from "@/features/wiki-pages/list-page/table-columns";
 import { useScrollGeometry } from "@/features/wiki-pages/list-page/use-scroll-geometry";
 import { wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
@@ -18,7 +16,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/ui/components/table";
-import { cn } from "@/ui/lib/utils";
 import type { ShopPrices, ShopRow } from "./data";
 import { MissingPrice, RecycleValue } from "./price-values";
 import { PurchaseQuotes } from "./purchase-quotes";
@@ -233,20 +230,7 @@ function ShopPriceRows({
 function ShopCardThumbnail({ card }: { card: NonNullable<ShopRow["card"]> }) {
   return (
     <div className="grid size-10 grid-cols-1 grid-rows-1 place-items-center">
-      {card.kind === "inspoCard" ? (
-        <InspoCardFace {...card.face} productName={card.productName} className="h-full w-auto" />
-      ) : card.background ? (
-        <CardFaceImage
-          background={card.background}
-          image={card.image}
-          className={cn(
-            "h-full",
-            card.kind === "appearanceUnlockCard" ? "aspect-212/252" : "aspect-212/254",
-          )}
-        />
-      ) : (
-        <ResourceImage image={card.image} alt="" variant="thumbnail" className="size-full" />
-      )}
+      <CardFaceImage face={card.face} className="h-full max-w-full" />
     </div>
   );
 }

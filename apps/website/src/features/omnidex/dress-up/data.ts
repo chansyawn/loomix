@@ -1,7 +1,6 @@
 import { loadOmnidexIndexes } from "../data/load";
 import type { OmnidexIndexes } from "../data/indexes";
 import type {
-  AppearanceUnlockCard,
   DressUpAppearance,
   DressUpItem,
   DressUpOutfit,
@@ -28,7 +27,7 @@ export function projectDressUp({
   catalog,
   listed,
   icons,
-  image,
+  cards,
   purchaseQuotes,
   base,
   tagsFor,
@@ -42,22 +41,6 @@ export function projectDressUp({
     neighborOutfit: [],
     outfits: [],
   };
-  const unlockCards = new Map<number, AppearanceUnlockCard[]>();
-  for (const item of catalog.items) {
-    if (item.kind === "appearanceUnlockCard") {
-      const background = item.front ? image(item.front.background) : null;
-      if (item.front && !background)
-        throw new Error(`Missing appearance unlock card background ${item.id}`);
-      const group = unlockCards.get(item.unlocksAppearanceId) ?? [];
-      group.push({
-        id: item.id,
-        name: item.name,
-        background,
-        acquisitionHints: item.acquisitionHints,
-      });
-      unlockCards.set(item.unlocksAppearanceId, group);
-    }
-  }
   for (const item of listed) {
     switch (item.kind) {
       case "dressUp": {
@@ -79,7 +62,7 @@ export function projectDressUp({
         data.appearances.push({
           ...base(item),
           category: item.category,
-          unlockCards: unlockCards.get(item.id) ?? [],
+          unlockCards: cards.byTarget.get(item.id) ?? [],
         });
         break;
       case "neighborOutfit":

@@ -41,7 +41,7 @@ function MatchingItems({ id, label, items }: { id: string; label: string; items:
         <li key={item.id} className="min-w-0">
           <GameplayRelationItem
             name={item.name}
-            media={cardFaceMedia(item.image, item.cardBackground)}
+            media={cardFaceMedia(item.image, item.card?.face)}
             note={relatedItemLocation(item) ? undefined : "无图鉴详情"}
             destination={relatedItemLocation(item)}
           />
@@ -110,7 +110,7 @@ function RequirementRows({
                 <li key={`${item.id}-${exampleIndex}`}>
                   <GameplayRelationItem
                     name={item.name}
-                    media={cardFaceMedia(item.image, item.cardBackground)}
+                    media={cardFaceMedia(item.image, item.card?.face)}
                     trailing={<RelationQuantity value={exampleQuantity} />}
                     variant="inline"
                     destination={relatedItemLocation(item)}

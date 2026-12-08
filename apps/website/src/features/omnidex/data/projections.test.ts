@@ -76,9 +76,13 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
       id: 20,
       image: "发型图标",
       unlockCards: [
-        { id: 1, background: "底纹", acquisitionHints: ["络米电视购"] },
-        { id: 2, background: null },
-        { id: 3, background: "底纹" },
+        {
+          id: 1,
+          face: { background: { file: "底纹" }, foreground: "发型图标" },
+          acquisitionHints: ["络米电视购"],
+        },
+        { id: 2, face: { background: null, foreground: "发型图标" } },
+        { id: 3, face: { background: { file: "底纹" }, foreground: "发型图标" } },
       ],
     },
     { id: 21, unlockCards: [] },

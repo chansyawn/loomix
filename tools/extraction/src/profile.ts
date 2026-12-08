@@ -205,11 +205,12 @@ export const profile = {
   expected: { textmap: 129154, tables: 740 },
   expectedPlantStageCount: 385,
   cookingChance: { unlockText: 735256585, increaseText: 735256590 },
-  inspoCardBackground: {
-    reference: "CardBg_001",
-    source: "PetitPlanet_Data/StreamingAssets/AssetBundle/blocks/00/07320769.blk",
-    pathId: "3403744666632405638",
-  },
+  inspoCardBackgroundSource: "PetitPlanet_Data/Persistent/AssetBundle/blocks/00/00000003.blk",
+  inspoCardBackgrounds: [
+    { quality: 0, reference: "Img_DIYCardItem_White_S", pathId: "7225996648001429830" },
+    { quality: 1, reference: "Img_DIYCardItem_Blue_S", pathId: "-8568529293456646995" },
+    { quality: 2, reference: "Img_DIYCardItem_Purple_S", pathId: "8694826415598632128" },
+  ],
   neighborHouseBlueprintType: 31,
   cookingRecipeItems: {
     type: 300,

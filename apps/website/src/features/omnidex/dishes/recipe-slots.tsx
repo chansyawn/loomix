@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/ui/components/select";
 import type { IngredientItem } from "../data/entry";
-import type { CardPriceIndex } from "../entry-detail/card-price-data";
+import type { IngredientRecycleIndex } from "../entry-detail/card-data";
 import { gameplayAnchor, useGameplayAccordion } from "../entry-detail/gameplay-anchors";
 import { catalogEntryLocation } from "../entry-location";
 import {
@@ -66,20 +66,16 @@ function ConditionSummary({ slot }: { slot: DishTagsSlotView }) {
   );
 }
 
-function ingredientQuote(prices: CardPriceIndex | undefined, id: number) {
-  return prices?.[id]?.recycle.find(({ shop }) => shop.id === "glennsGoods");
-}
-
 function RecipeIngredient({
   item,
   prices,
   inline,
 }: {
   item: IngredientItem;
-  prices?: CardPriceIndex;
+  prices?: IngredientRecycleIndex;
   inline?: boolean;
 }) {
-  const quote = ingredientQuote(prices, item.id);
+  const quote = prices?.[item.id];
   return (
     <GameplayRelationItem
       variant={inline ? "inline" : "default"}
@@ -115,7 +111,7 @@ function CandidateItems({
 }: {
   slot: DishTagsSlotView;
   matches: readonly IngredientItem[];
-  prices?: CardPriceIndex;
+  prices?: IngredientRecycleIndex;
 }) {
   if (!matches.length)
     return (
@@ -144,7 +140,7 @@ export function DishRecipeSlots({
   prices,
 }: {
   slots: DishRecipeSlotView[];
-  prices?: CardPriceIndex;
+  prices?: IngredientRecycleIndex;
 }) {
   const [keyword, setKeyword] = useState("");
   const [sort, setSort] = useState<RecipeCandidateSort>("original");
@@ -165,7 +161,7 @@ export function DishRecipeSlots({
   if (!slots.length) return <p className="text-sm text-muted-foreground">食材条件尚未确认</p>;
 
   const searching = keyword.trim() !== "";
-  const query = recipeCandidateQuery(keyword, sort, (id) => ingredientQuote(prices, id)?.price);
+  const query = recipeCandidateQuery(keyword, sort, (id) => prices?.[id]?.price);
   const matchesByPosition = new Map(
     slots.flatMap((slot) =>
       slot.kind === "tags" ? [[slot.position, query(slot.candidates)] as const] : [],

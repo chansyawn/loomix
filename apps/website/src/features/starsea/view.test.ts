@@ -159,7 +159,7 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     gameplayTags,
     { id: 11, name: "同名鱼", kind: "creature", image: { assetId: "item", variant: "icon" } },
     { id: 12, name: "同名鱼", kind: "reference", image: icon },
-    { id: 13, name: "创想卡", kind: "inspoCard" },
+    { id: 13, name: "创想卡", kind: "inspoCard", recipe: { productId: 99, materials: null } },
     { id: 14, name: "友邻装扮", kind: "neighborOutfit" },
   );
   starsea.islets.find(({ id }) => id === 125)!.displayedCreatureIds!.push(13, 14);

@@ -1,5 +1,6 @@
 import type { Quality } from "@loomix/schema/catalog";
 import type { CatalogCategory } from "../category";
+import type { CardReference } from "../cards/data";
 
 export interface CatalogEntrySummary {
   id: number;
@@ -11,10 +12,8 @@ export interface CatalogEntrySummary {
 
 export type IngredientItem = CatalogEntrySummary & {
   catalogCategory: CatalogCategory;
-  // 通用物品视图的浏览资格；菜谱的关联链接另由成品 ID 定位。
   browsable?: boolean;
-  cookingProductId?: number;
-  cardBackground?: string | null;
+  card?: CardReference;
 };
 
 export type CategorizedRecord = CatalogEntrySummary & { category: string | null };
