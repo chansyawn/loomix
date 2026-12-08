@@ -13,6 +13,14 @@ export type RecycleDisplayPrice =
   | Exclude<RecyclePriceValue, IngredientPrice>
   | (IngredientPrice & { estimate?: DishPriceEstimate });
 
+export function recycleSortAmount(price: RecycleDisplayPrice | undefined, bound: keyof PriceRange) {
+  if (price?.kind === "base") return price.amount;
+  if (price?.kind === "creatureStars") {
+    return bound === "min" ? Math.min(...price.amounts) : Math.max(...price.amounts);
+  }
+  return price?.estimate?.[bound];
+}
+
 export const cookingMasteryMultipliers = [1, 1.1, 1.15, 1.2] as const;
 const [minCookingMasteryMultiplier, , , maxCookingMasteryMultiplier] = cookingMasteryMultipliers;
 

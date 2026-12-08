@@ -1,7 +1,12 @@
 import type { IngredientExpression, RecipeSlot } from "@loomix/schema/catalog";
 import { describe, expect, it } from "vite-plus/test";
+import type { RecycleDisplayPrice } from "@/features/shops/recycle-price";
 import type { IngredientItem } from "../data/entry";
-import { buildDishRecipeSlots, type RecipeConditionToken } from "./recipe-presentation";
+import {
+  buildDishRecipeSlots,
+  recipeCandidateQuery,
+  type RecipeConditionToken,
+} from "./recipe-presentation";
 
 const tagLabels = new Map([
   [10, { name: "蔬菜" }],
@@ -25,6 +30,62 @@ const slot = (expression: IngredientExpression, itemIds: number[]): RecipeSlot =
   position: 1,
   expression,
   itemIds,
+});
+
+describe("候选食材查询", () => {
+  const candidates = [
+    { ...ingredient(4), name: "杏鲍菇" },
+    { ...ingredient(2), name: "辣椒", quality: 0 },
+    { ...ingredient(3), name: "龙虾", quality: 2 },
+    { ...ingredient(1), name: "彩椒", quality: 2 },
+    { ...ingredient(5), name: "淡水虾", quality: 2 },
+  ];
+  const ids = (items: readonly IngredientItem[]) => items.map(({ id }) => id);
+
+  it("按中文或拼音筛选并保留来源顺序", () => {
+    expect(ids(recipeCandidateQuery(" 辣椒 ", "original", () => undefined)(candidates))).toEqual([
+      2,
+    ]);
+    expect(ids(recipeCandidateQuery("lajiao", "original", () => undefined)(candidates))).toEqual([
+      2,
+    ]);
+    expect(ids(recipeCandidateQuery("虾", "original", () => undefined)(candidates))).toEqual([
+      3, 5,
+    ]);
+    expect(recipeCandidateQuery("   ", "original", () => undefined)(candidates)).toBe(candidates);
+    expect(recipeCandidateQuery("胡萝卜", "original", () => undefined)(candidates)).toEqual([]);
+  });
+
+  it("支持品阶和名字双向排序，保留普通品阶并将未知品阶置末", () => {
+    expect(ids(recipeCandidateQuery("", "quality-asc", () => undefined)(candidates))).toEqual([
+      2, 1, 5, 3, 4,
+    ]);
+    expect(ids(recipeCandidateQuery("", "quality-desc", () => undefined)(candidates))).toEqual([
+      1, 5, 3, 2, 4,
+    ]);
+    expect(ids(recipeCandidateQuery("", "name-asc", () => undefined)(candidates))).toEqual([
+      1, 5, 2, 3, 4,
+    ]);
+    expect(ids(recipeCandidateQuery("", "name-desc", () => undefined)(candidates))).toEqual([
+      4, 3, 2, 5, 1,
+    ]);
+    expect(ids(candidates)).toEqual([4, 2, 3, 1, 5]);
+  });
+
+  it("按排序方向取星级价格端点，区分零元与无报价", () => {
+    const prices = new Map<number, RecycleDisplayPrice>([
+      [1, { kind: "base", amount: 24 }],
+      [2, { kind: "base", amount: 0 }],
+      [3, { kind: "creatureStars", amounts: [20, 22, 26] }],
+      [5, { kind: "creatureStars", amounts: [24, 26, 31] }],
+    ]);
+    expect(ids(recipeCandidateQuery("", "price-asc", (id) => prices.get(id))(candidates))).toEqual([
+      2, 3, 1, 5, 4,
+    ]);
+    expect(ids(recipeCandidateQuery("", "price-desc", (id) => prices.get(id))(candidates))).toEqual(
+      [5, 3, 1, 2, 4],
+    );
+  });
 });
 
 function conditionText(tokens: RecipeConditionToken[]): string {

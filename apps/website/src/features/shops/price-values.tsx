@@ -7,6 +7,10 @@ import type { PriceCurrency } from "./quotes";
 import { cookingMasteryMultipliers, type RecycleDisplayPrice } from "./recycle-price";
 
 const numbers = new Intl.NumberFormat("zh-CN");
+const effectiveMultipliers = new Intl.NumberFormat("zh-CN", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+});
 const creatureStarBasisPoints = [10_000, 11_000, 13_000] as const;
 const creatureStarMultiplierLabels = creatureStarBasisPoints.map((basisPoints) =>
   (basisPoints / 10_000).toFixed(2),
@@ -17,6 +21,18 @@ const masteryMultipliersText = cookingMasteryMultipliers
 const [minMastery, , , maxMastery] = cookingMasteryMultipliers;
 
 export type PriceShopLink = ReturnType<typeof shopLocation> & { label: string };
+
+type RecycleValueProps = {
+  price: RecycleDisplayPrice;
+  currency: PriceCurrency;
+  shopLink?: PriceShopLink;
+};
+
+function matchesStandardStarMultipliers(amounts: readonly [number, number, number]) {
+  return creatureStarBasisPoints.every(
+    (basisPoints, index) => Math.round((amounts[0] * basisPoints) / 10_000) === amounts[index],
+  );
+}
 
 export function CurrencyIcon({
   currency,
@@ -83,15 +99,7 @@ function dishPriceFormula(amounts: number[], multiplier: number, total: number) 
   return `R((${terms}) × ${multiplier.toFixed(2)}) = ${numbers.format(total)}`;
 }
 
-export function RecycleValue({
-  price,
-  currency,
-  shopLink,
-}: {
-  price: RecycleDisplayPrice;
-  currency: PriceCurrency;
-  shopLink?: PriceShopLink;
-}) {
+export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
   if (price.kind === "ingredients") {
     const { estimate } = price;
     const text = estimate
@@ -136,41 +144,33 @@ export function RecycleValue({
   if (price.kind === "base")
     return <Money amount={price.amount} currency={currency} shopLink={shopLink} />;
 
-  const [baseAmount] = price.amounts;
-  const showMultipliers = creatureStarBasisPoints.every(
-    (basisPoints, index) =>
-      Math.round((baseAmount * basisPoints) / 10_000) === price.amounts[index],
-  );
+  const showMultipliers = matchesStandardStarMultipliers(price.amounts);
   return (
     <ul aria-label="各星级回收价" className="inline-flex items-center gap-1.5 whitespace-nowrap">
       {price.amounts.map((amount, index) => {
         const stars = index + 1;
+        const tooltip = {
+          label: `${stars} 星，${numbers.format(amount)} ${currency.name}`,
+          lines: [
+            <span className="flex items-center gap-2">
+              <span role="img" aria-label={`${stars} 星`} className="flex items-center gap-1">
+                {Array.from({ length: stars }, (_, position) => (
+                  <Astroid
+                    key={position}
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0 fill-current stroke-none"
+                  />
+                ))}
+              </span>
+              {showMultipliers ? (
+                <span className="tabular-nums">{`×${creatureStarMultiplierLabels[index]}`}</span>
+              ) : null}
+            </span>,
+          ],
+        };
         return (
           <li key={stars} className="flex">
-            <Money
-              amount={amount}
-              currency={currency}
-              shopLink={shopLink}
-              tooltip={{
-                label: `${stars} 星，${numbers.format(amount)} ${currency.name}`,
-                lines: [
-                  <span className="flex items-center gap-2">
-                    <span role="img" aria-label={`${stars} 星`} className="flex items-center gap-1">
-                      {Array.from({ length: stars }, (_, position) => (
-                        <Astroid
-                          key={position}
-                          aria-hidden="true"
-                          className="size-3.5 shrink-0 fill-current stroke-none"
-                        />
-                      ))}
-                    </span>
-                    {showMultipliers ? (
-                      <span className="tabular-nums">{`×${creatureStarMultiplierLabels[index]}`}</span>
-                    ) : null}
-                  </span>,
-                ],
-              }}
-            />
+            <Money amount={amount} currency={currency} shopLink={shopLink} tooltip={tooltip} />
           </li>
         );
       })}
@@ -178,10 +178,46 @@ export function RecycleValue({
   );
 }
 
-export function MissingPrice() {
+export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueProps) {
+  if (price.kind === "ingredients") return <MissingPrice label="无固定基础回收价" />;
+  if (price.kind === "base") {
+    return <Money amount={price.amount} currency={currency} shopLink={shopLink} />;
+  }
+
+  const [base] = price.amounts;
+  const standard = matchesStandardStarMultipliers(price.amounts);
+  const tooltip: QuoteTooltipDetails = {
+    label: `基础回收价 ${numbers.format(base)} ${currency.name}，查看各星级回收价`,
+    lines: [
+      <span className="grid grid-cols-[auto_auto_auto] gap-x-3 gap-y-1 whitespace-nowrap tabular-nums">
+        {price.amounts.map((amount, index) => {
+          const stars = index + 1;
+          const multiplier = standard
+            ? `×${creatureStarMultiplierLabels[index]}`
+            : base > 0
+              ? `约 ×${effectiveMultipliers.format(amount / base)}`
+              : "—";
+          return (
+            <span key={stars} className="col-span-3 grid grid-cols-subgrid">
+              <span>{stars} 星</span>
+              <span className="text-right">{multiplier}</span>
+              <span className="text-right">
+                {numbers.format(amount)} {currency.name}
+              </span>
+            </span>
+          );
+        })}
+      </span>,
+    ],
+  };
+  return <Money amount={base} currency={currency} shopLink={shopLink} tooltip={tooltip} />;
+}
+
+export function MissingPrice({ label }: { label?: string }) {
   return (
-    <span aria-label="无报价" className="text-muted-foreground">
-      —
+    <span className="text-muted-foreground">
+      {label && <span className="sr-only">{label}</span>}
+      <span aria-hidden={label ? true : undefined}>—</span>
     </span>
   );
 }

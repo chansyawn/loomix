@@ -121,15 +121,34 @@ export function itemRecycleQuotes(
   items: readonly Item[],
   image: ResolveImage,
 ): ShopRecycleQuote[] {
+  return indexItemRecycleQuotes(records, new Set([id]), shops, items, image).get(id) ?? [];
+}
+
+export function indexItemRecycleQuotes(
+  records: readonly RecyclePrice[],
+  ids: ReadonlySet<number>,
+  shops: readonly Shop[],
+  items: readonly Item[],
+  image: ResolveImage,
+) {
+  const quotes = new Map<number, ShopRecycleQuote[]>();
+  const selected = records.filter(({ itemId }) => ids.has(itemId));
+  if (!selected.length) return quotes;
+  const shopsById = new Map(shops.map((shop) => [shop.id, shop]));
+  const itemsById = new Map(items.map((item) => [item.id, item]));
   const presentRecyclePrice = createRecyclePricePresenter(records);
-  return records.flatMap(({ itemId, shopId, currencyItemId, price }) => {
-    if (itemId !== id) return [];
-    const shop = shops.find(({ id }) => id === shopId);
-    const currency = items.find(({ id }) => id === currencyItemId);
-    if (!shop || !currency) return [];
-    const item = price.kind === "ingredients" ? items.find(({ id }) => id === itemId) : undefined;
-    return [
-      { shop, price: presentRecyclePrice(price, item), currency: priceCurrency(currency, image) },
-    ];
-  });
+  for (const { itemId, shopId, currencyItemId, price } of selected) {
+    const shop = shopsById.get(shopId);
+    const currency = itemsById.get(currencyItemId);
+    if (!shop || !currency) continue;
+    const row = {
+      shop,
+      price: presentRecyclePrice(price, itemsById.get(itemId)),
+      currency: priceCurrency(currency, image),
+    };
+    const group = quotes.get(itemId);
+    if (group) group.push(row);
+    else quotes.set(itemId, [row]);
+  }
+  return quotes;
 }

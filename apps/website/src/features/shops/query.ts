@@ -4,6 +4,7 @@ import { categoryNames, type CatalogCategory } from "@/features/omnidex/category
 import { z } from "zod";
 import type { ShopPrices, ShopRow } from "./data";
 import type { PriceCurrency } from "./quotes";
+import { recycleSortAmount } from "./recycle-price";
 
 export const priceDirections = ["asc", "desc"] as const;
 const recycleSort = "recycle:base" as const;
@@ -124,12 +125,7 @@ function sortAmount(row: ShopRow, sort: PriceSort, bound: "min" | "max") {
   if (sort.startsWith("purchase:")) {
     return row.purchaseRangesByCurrency.get(Number(sort.slice("purchase:".length)))?.[bound];
   }
-  const price = row.recycle?.price;
-  if (price?.kind === "base") return price.amount;
-  if (price?.kind === "creatureStars") {
-    return bound === "min" ? Math.min(...price.amounts) : Math.max(...price.amounts);
-  }
-  return price?.estimate?.[bound];
+  return recycleSortAmount(row.recycle?.price, bound);
 }
 
 export function queryShopPrices(data: ShopPrices, search: ShopSearch) {

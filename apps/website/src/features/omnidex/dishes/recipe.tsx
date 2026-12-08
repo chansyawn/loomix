@@ -5,141 +5,14 @@ import { unlockConditionLabel } from "./presentation";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { CardAcquisitionHints } from "../card-acquisition-hints";
-import { catalogEntryLocation, dishRecipeLocation } from "../entry-location";
-import { gameplayAnchor, useGameplayAccordion } from "../entry-detail/gameplay-anchors";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/ui/components/accordion";
-import { Badge } from "@/ui/components/badge";
+import { dishRecipeLocation } from "../entry-location";
 import { Card, CardContent } from "@/ui/components/card";
 import { cn } from "@/ui/lib/utils";
 import type { DishesDetail } from "./detail";
 import { CardPrices } from "../entry-detail/card-prices";
 import type { CardPriceIndex } from "../entry-detail/card-price-data";
-import {
-  buildDishRecipeSlots,
-  type DishRecipeSlotView,
-  type DishTagsSlotView,
-  type RecipeConditionToken,
-} from "./recipe-presentation";
-
-function ConditionToken({ token }: { token: RecipeConditionToken }) {
-  if (token.kind === "tag")
-    return <Badge variant={token.resolved ? "secondary" : "ghost"}>{token.label}</Badge>;
-  return (
-    <span
-      className={
-        token.kind === "operator" ? "px-0.5 text-xs text-foreground" : "text-muted-foreground"
-      }
-    >
-      {token.value}
-    </span>
-  );
-}
-
-function ConditionSummary({ slot }: { slot: DishTagsSlotView }) {
-  const conditionText = slot.conditionTokens
-    .map((token) => (token.kind === "tag" ? token.label : token.value))
-    .join(" ");
-  return (
-    <span className="min-w-0 flex-1">
-      <span className="sr-only">{conditionText}</span>
-      <span aria-hidden="true" className="flex min-w-0 flex-wrap items-center gap-1.5">
-        {slot.conditionTokens.map((token, index) => (
-          <ConditionToken key={`${token.kind}-${index}`} token={token} />
-        ))}
-      </span>
-    </span>
-  );
-}
-
-function CandidateItems({ slot }: { slot: DishTagsSlotView }) {
-  const matches = slot.candidates;
-  if (!matches.length)
-    return <p className="py-4 text-sm text-muted-foreground">暂无已收录的匹配食材</p>;
-
-  return (
-    <ul
-      aria-label={`食材条件 ${slot.position} 的候选食材`}
-      className="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2 overflow-y-auto overscroll-contain rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      tabIndex={0}
-    >
-      {matches.map((item) => (
-        <li key={item.id} className="min-w-0">
-          <GameplayRelationItem
-            name={item.name}
-            media={item.image}
-            note={item.browsable === false ? "无图鉴详情" : undefined}
-            destination={item.browsable === false ? undefined : catalogEntryLocation(item)}
-          />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-const slotSummaryClass = "flex min-w-0 items-center gap-2";
-
-function DishRecipeSlots({ slots }: { slots: DishRecipeSlotView[] }) {
-  const expansion = useGameplayAccordion(
-    "slot",
-    slots.map((slot) => slot.position),
-  );
-  if (slots.length === 0) return <p className="text-sm text-muted-foreground">食材条件尚未确认</p>;
-
-  return (
-    <Accordion multiple {...expansion}>
-      {slots.map((slot) => {
-        const anchor = gameplayAnchor("slot", slot.position);
-        const label = (
-          <span className="w-12 shrink-0 font-medium whitespace-nowrap">食材 {slot.position}</span>
-        );
-        if (slot.kind === "item")
-          return (
-            <div
-              key={anchor}
-              id={anchor}
-              className={`${slotSummaryClass} min-h-12 border-x border-x-transparent px-4 py-2.5 text-sm not-last:border-b`}
-            >
-              {label}
-              {slot.item ? (
-                <GameplayRelationItem
-                  variant="inline"
-                  name={slot.item.name}
-                  media={slot.item.image}
-                  destination={
-                    slot.item.browsable === false ? undefined : catalogEntryLocation(slot.item)
-                  }
-                />
-              ) : (
-                <span className="text-muted-foreground">材料未完整收录</span>
-              )}
-            </div>
-          );
-        return (
-          <AccordionItem key={anchor} id={anchor} value={anchor}>
-            <AccordionTrigger className="min-h-12 items-center">
-              <span className={`${slotSummaryClass} flex-1 pr-2`}>
-                {label}
-                <ConditionSummary slot={slot} />
-                <span className="shrink-0 text-xs font-normal whitespace-nowrap text-muted-foreground tabular-nums">
-                  {slot.candidates.length} 项候选
-                </span>
-              </span>
-            </AccordionTrigger>
-            <AccordionContent>
-              <CandidateItems slot={slot} />
-            </AccordionContent>
-          </AccordionItem>
-        );
-      })}
-    </Accordion>
-  );
-}
+import { buildDishRecipeSlots } from "./recipe-presentation";
+import { DishRecipeSlots } from "./recipe-slots";
 
 export function DishRecipe({
   detail,
@@ -183,7 +56,7 @@ export function DishRecipe({
     return (
       <div className="grid min-w-0 gap-3">
         {requirements}
-        <DishRecipeSlots slots={slots} />
+        <DishRecipeSlots key={record.id} slots={slots} prices={prices} />
       </div>
     );
 
@@ -225,7 +98,7 @@ export function DishRecipe({
         </ul>
         {requirements && <div className="col-start-2">{requirements}</div>}
         <div className="col-span-full min-w-0 @md/recipes:col-span-1 @md/recipes:col-start-2">
-          <DishRecipeSlots slots={slots} />
+          <DishRecipeSlots key={record.id} slots={slots} prices={prices} />
         </div>
       </div>
     </div>

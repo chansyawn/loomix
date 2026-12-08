@@ -1,0 +1,286 @@
+import { useState } from "react";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { shopLocation } from "@/features/shops/location";
+import { CompactRecycleValue, MissingPrice } from "@/features/shops/price-values";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/ui/components/accordion";
+import { Badge } from "@/ui/components/badge";
+import { SearchInput } from "@/ui/components/search-input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/components/select";
+import type { IngredientItem } from "../data/entry";
+import type { CardPriceIndex } from "../entry-detail/card-price-data";
+import { gameplayAnchor, useGameplayAccordion } from "../entry-detail/gameplay-anchors";
+import { catalogEntryLocation } from "../entry-location";
+import {
+  recipeCandidateQuery,
+  recipeCandidateSortOptions,
+  type DishRecipeSlotView,
+  type DishTagsSlotView,
+  type RecipeCandidateSort,
+  type RecipeConditionToken,
+} from "./recipe-presentation";
+
+const sortOptions = (Object.keys(recipeCandidateSortOptions) as RecipeCandidateSort[]).map(
+  (value) => ({ value, label: recipeCandidateSortOptions[value] }),
+);
+const slotSummaryClass = "flex min-w-0 items-center gap-2";
+
+function ConditionToken({ token }: { token: RecipeConditionToken }) {
+  if (token.kind === "tag")
+    return <Badge variant={token.resolved ? "secondary" : "ghost"}>{token.label}</Badge>;
+  return (
+    <span
+      className={
+        token.kind === "operator" ? "px-0.5 text-xs text-foreground" : "text-muted-foreground"
+      }
+    >
+      {token.value}
+    </span>
+  );
+}
+
+function ConditionSummary({ slot }: { slot: DishTagsSlotView }) {
+  const conditionText = slot.conditionTokens
+    .map((token) => (token.kind === "tag" ? token.label : token.value))
+    .join(" ");
+  return (
+    <span className="min-w-0 flex-1">
+      <span className="sr-only">{conditionText}</span>
+      <span aria-hidden="true" className="flex min-w-0 flex-wrap items-center gap-1.5">
+        {slot.conditionTokens.map((token, index) => (
+          <ConditionToken key={`${token.kind}-${index}`} token={token} />
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function ingredientQuote(prices: CardPriceIndex | undefined, id: number) {
+  return prices?.[id]?.recycle.find(({ shop }) => shop.id === "glennsGoods");
+}
+
+function RecipeIngredient({
+  item,
+  prices,
+  inline,
+}: {
+  item: IngredientItem;
+  prices?: CardPriceIndex;
+  inline?: boolean;
+}) {
+  const quote = ingredientQuote(prices, item.id);
+  return (
+    <GameplayRelationItem
+      variant={inline ? "inline" : "default"}
+      name={item.name}
+      media={item.image}
+      quality={item.quality}
+      note={item.browsable === false ? "无图鉴详情" : undefined}
+      destination={item.browsable === false ? undefined : catalogEntryLocation(item)}
+      trailing={
+        quote ? (
+          <CompactRecycleValue
+            price={quote.price}
+            currency={quote.currency}
+            shopLink={{
+              ...shopLocation(quote.shop.id, item.name),
+              label: `在${quote.shop.name}搜索「${item.name}」`,
+            }}
+          />
+        ) : (
+          <MissingPrice label="无回收报价" />
+        )
+      }
+    />
+  );
+}
+
+function CandidateItems({
+  slot,
+  matches,
+  prices,
+}: {
+  slot: DishTagsSlotView;
+  matches: readonly IngredientItem[];
+  prices?: CardPriceIndex;
+}) {
+  if (!matches.length)
+    return (
+      <p className="py-4 text-sm text-muted-foreground">
+        {slot.candidates.length ? "没有符合搜索条件的食材" : "暂无已收录的匹配食材"}
+      </p>
+    );
+
+  return (
+    <ul
+      aria-label={`食材条件 ${slot.position} 的候选食材`}
+      className="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2 overflow-y-auto overscroll-contain rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      tabIndex={0}
+    >
+      {matches.map((item) => (
+        <li key={item.id} className="min-w-0">
+          <RecipeIngredient item={item} prices={prices} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function DishRecipeSlots({
+  slots,
+  prices,
+}: {
+  slots: DishRecipeSlotView[];
+  prices?: CardPriceIndex;
+}) {
+  const [keyword, setKeyword] = useState("");
+  const [sort, setSort] = useState<RecipeCandidateSort>("original");
+  const expansion = useGameplayAccordion(
+    "slot",
+    slots.map((slot) => slot.position),
+  );
+  const [searchExpansion, setSearchExpansion] = useState({
+    hash: expansion.hash,
+    overrides: new Map<string, boolean>(),
+  });
+  if (searchExpansion.hash !== expansion.hash) {
+    const overrides = new Map(searchExpansion.overrides);
+    if (expansion.target) overrides.delete(expansion.target);
+    setSearchExpansion({ hash: expansion.hash, overrides });
+  }
+
+  if (!slots.length) return <p className="text-sm text-muted-foreground">食材条件尚未确认</p>;
+
+  const searching = keyword.trim() !== "";
+  const query = recipeCandidateQuery(keyword, sort, (id) => ingredientQuote(prices, id)?.price);
+  const matchesByPosition = new Map(
+    slots.flatMap((slot) =>
+      slot.kind === "tags" ? [[slot.position, query(slot.candidates)] as const] : [],
+    ),
+  );
+  const value = searching
+    ? Array.from(matchesByPosition).flatMap(([position, matches]) => {
+        const anchor = gameplayAnchor("slot", position);
+        const open =
+          searchExpansion.overrides.get(anchor) ??
+          (expansion.value.includes(anchor) || matches.length > 0);
+        return open ? [anchor] : [];
+      })
+    : expansion.value;
+  const hasCandidates = slots.some((slot) => slot.kind === "tags" && slot.candidates.length > 0);
+  const matchCount = Array.from(matchesByPosition.values()).reduce(
+    (count, items) => count + items.length,
+    0,
+  );
+
+  return (
+    <div className="grid min-w-0 gap-2">
+      {hasCandidates && (
+        <div className="@container/ingredient-tools p-1">
+          <div className="grid items-center gap-2 @min-[20rem]/ingredient-tools:grid-cols-[minmax(0,1fr)_10.25rem]">
+            <SearchInput
+              ariaLabel="搜索候选食材"
+              placeholder="搜索候选食材"
+              value={keyword}
+              onValueChange={(next) => {
+                setKeyword(next);
+                if (!next.trim())
+                  setSearchExpansion({ hash: expansion.hash, overrides: new Map() });
+              }}
+            />
+            <Select
+              items={sortOptions}
+              value={sort}
+              onValueChange={(next) => {
+                if (next !== null) setSort(next);
+              }}
+            >
+              <SelectTrigger aria-label="候选食材排序" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {sortOptions.map(({ value, label }) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+          <span role="status" className="sr-only">
+            {searching && `各槽位共 ${matchCount} 项匹配食材`}
+          </span>
+        </div>
+      )}
+      <Accordion
+        multiple
+        value={value}
+        onValueChange={(next) => {
+          if (!searching) {
+            expansion.onValueChange(next);
+            return;
+          }
+          const overrides = new Map(searchExpansion.overrides);
+          for (const anchor of value) if (!next.includes(anchor)) overrides.set(anchor, false);
+          for (const anchor of next) if (!value.includes(anchor)) overrides.set(anchor, true);
+          setSearchExpansion({ hash: expansion.hash, overrides });
+        }}
+      >
+        {slots.map((slot) => {
+          const anchor = gameplayAnchor("slot", slot.position);
+          const label = (
+            <span className="w-12 shrink-0 font-medium whitespace-nowrap">
+              食材 {slot.position}
+            </span>
+          );
+          if (slot.kind === "item")
+            return (
+              <div
+                key={anchor}
+                id={anchor}
+                className={`${slotSummaryClass} min-h-12 border-x border-x-transparent px-4 py-2.5 text-sm not-last:border-b`}
+              >
+                {label}
+                {slot.item ? (
+                  <RecipeIngredient item={slot.item} prices={prices} inline />
+                ) : (
+                  <span className="text-muted-foreground">材料未完整收录</span>
+                )}
+              </div>
+            );
+          const matches = matchesByPosition.get(slot.position) ?? [];
+          return (
+            <AccordionItem key={anchor} id={anchor} value={anchor}>
+              <AccordionTrigger className="min-h-12 items-center">
+                <span className={`${slotSummaryClass} flex-1 pr-2`}>
+                  {label}
+                  <ConditionSummary slot={slot} />
+                  <span className="shrink-0 text-xs font-normal whitespace-nowrap text-muted-foreground tabular-nums">
+                    {searching && `${matches.length} / `}
+                    {slot.candidates.length} 项候选
+                  </span>
+                </span>
+              </AccordionTrigger>
+              <AccordionContent>
+                <CandidateItems slot={slot} matches={matches} prices={prices} />
+              </AccordionContent>
+            </AccordionItem>
+          );
+        })}
+      </Accordion>
+    </div>
+  );
+}

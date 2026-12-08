@@ -1,4 +1,5 @@
-import { itemRecycleQuotes, type ShopRecycleQuote } from "@/features/shops/quotes";
+import { recipeSlotItemIds } from "@loomix/schema/catalog";
+import { indexItemRecycleQuotes, type ShopRecycleQuote } from "@/features/shops/quotes";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import type { CatalogDetailData } from "./data";
 import type { CatalogEntryDetail } from "./catalog-entry-detail";
@@ -8,19 +9,28 @@ export type CardPriceIndex = Partial<
 >;
 
 export function catalogCardPrices(data: CatalogDetailData, model: CatalogEntryDetail) {
+  const dish =
+    model.category === "dishes" && model.detail.kind === "item" ? model.detail.record : undefined;
   const cards =
     model.category === "furniture" && model.detail.kind === "item"
       ? model.detail.recipes
-      : model.category === "dishes" && model.detail.kind === "item"
-        ? model.detail.record.recipeItems
+      : dish
+        ? dish.recipeItems
         : model.category === "dressUp" && model.detail.kind === "appearance"
           ? model.detail.record.unlockCards
           : [];
   const prices: CardPriceIndex = {};
+  const cardIds = new Set(cards.map(({ id }) => id));
+  const ingredientIds = dish?.slots.flatMap(recipeSlotItemIds) ?? [];
+  const ids = new Set([...cardIds, ...ingredientIds]);
+  if (!ids.size) return prices;
   const { recyclePrices, shops, items } = data.index.catalog;
-  for (const { id } of cards) {
-    const purchase = data.view.purchaseQuotes.get(id);
-    const recycle = itemRecycleQuotes(recyclePrices, id, shops, items, data.index.image);
+  const quotes = indexItemRecycleQuotes(recyclePrices, ids, shops, items, data.index.image);
+  for (const id of ids) {
+    const purchase = cardIds.has(id) ? data.view.purchaseQuotes.get(id) : undefined;
+    const recycle = (quotes.get(id) ?? []).filter(
+      ({ shop }) => cardIds.has(id) || shop.id === "glennsGoods",
+    );
     if (purchase?.length || recycle.length) prices[id] = { purchase, recycle };
   }
   return prices;
