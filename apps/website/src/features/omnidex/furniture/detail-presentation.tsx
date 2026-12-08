@@ -44,15 +44,7 @@ export function furnitureDetailPresentation(
         : quantityField("占地尺寸", detail.record.size),
     );
     if (detail.record.inspoCards.length)
-      sections.push(
-        catalogCardsSection(
-          "inspoCard",
-          detail.record.inspoCards,
-          record.name,
-          cards,
-          detail.recipes.length ? furnitureRecipesAnchor : undefined,
-        ),
-      );
+      sections.push(catalogCardsSection("inspoCard", detail.record.inspoCards, cards));
     if (detail.recipes.length)
       sections.push({
         id: furnitureRecipesAnchor,

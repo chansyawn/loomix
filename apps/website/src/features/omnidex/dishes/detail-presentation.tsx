@@ -40,15 +40,7 @@ export function dishesDetailPresentation(
     record.cookware || record.difficulty || record.unlockCondition || record.slots.length,
   );
   if (record.recipeItems.length)
-    sections.push(
-      catalogCardsSection(
-        "cookingRecipeItem",
-        record.recipeItems,
-        record.name,
-        cards,
-        hasRecipe ? dishRecipeAnchor : undefined,
-      ),
-    );
+    sections.push(catalogCardsSection("cookingRecipeItem", record.recipeItems, cards));
   if (hasRecipe)
     sections.push({
       id: dishRecipeAnchor,

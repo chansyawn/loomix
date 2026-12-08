@@ -17,6 +17,7 @@ export type CardReference = {
 export type CardView = CardReference & {
   id: number;
   name: string;
+  description: string | null;
   acquisitionHints: readonly string[] | null;
 };
 
@@ -45,6 +46,7 @@ export function createCardProjector(
     return {
       id: card.id,
       name: card.name,
+      description: card.description,
       kind: card.kind,
       targetId: target.id,
       acquisitionHints: card.acquisitionHints,

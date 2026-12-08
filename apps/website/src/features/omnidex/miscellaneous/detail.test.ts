@@ -47,6 +47,7 @@ function furnitureFixture(
       kind: "inspoCard",
       targetId: id,
       name: `创想卡 ${recipe.id}`,
+      description: null,
       inspoBoxName: null,
       inspoBoxHint: null,
       acquisitionHints: null,

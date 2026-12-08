@@ -25,9 +25,7 @@ export function dressUpDetailPresentation(
   } else if (detail.kind === "neighborOutfit") {
     fields.push(textField("部位", detail.slotName), textField("可用体型", detail.modelSizes));
   } else if (detail.kind === "appearance" && detail.record.unlockCards.length) {
-    sections.push(
-      catalogCardsSection("appearanceUnlockCard", detail.record.unlockCards, record.name, cards),
-    );
+    sections.push(catalogCardsSection("appearanceUnlockCard", detail.record.unlockCards, cards));
   }
   if (hairDyeing && (hairDyeing.status !== "ready" || hairDyeing.value.length > 0))
     sections.push({

@@ -113,6 +113,7 @@ export function catalogFixture(
         kind: "inspoCard",
         id: card.id,
         name: card.name,
+        description: card.description,
         acquisitionHints: card.acquisitionHints,
         image: card.face.foreground ? { assetId: card.face.foreground, variant: "icon" } : null,
         front: {
@@ -194,6 +195,7 @@ export function catalogFixture(
       add({
         id: card.id,
         name: card.name,
+        description: card.description,
         kind: "cookingRecipeItem",
         productId: record.id,
         front: { background: { assetId: background.file, variant: "card-background" } },
