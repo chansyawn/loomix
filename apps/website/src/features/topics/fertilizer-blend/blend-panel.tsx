@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { LockKeyholeIcon, MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
+import type { ConceptImage } from "@/features/omnidex/data/concept-images";
 import { QualityThumbnail } from "@/features/omnidex/quality";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Button } from "@/ui/components/button";
@@ -27,6 +28,8 @@ import {
 
 type Topic = Awaited<ReturnType<typeof loadFertilizerBlendTopic>>;
 const formatPercent = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 3 });
+const effectArc = "M 14.56 61 A 34 34 0 1 1 73.44 61";
+
 // 等级选项的小字注释：有新解锁的效果就写解锁，否则写产出上限。
 function levelNote(blend: Topic["blend"], level: number) {
   const unlocked = levelUnlockedEffects(blend, level);
@@ -105,57 +108,34 @@ export function BlendPanel({
             </Select>
           </div>
         </div>
-        <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-3">
+        <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-4">
           {level < blend.unlockLevels.vigor ? (
-            <p className="flex items-center gap-2 rounded-2xl bg-muted/60 p-4 text-sm text-muted-foreground">
-              <LockKeyholeIcon className="size-4" />
+            <p className="flex items-center justify-center gap-2 py-3 text-center text-sm text-muted-foreground">
+              <LockKeyholeIcon className="size-4 shrink-0" aria-hidden="true" />
               种植能力达到 {blend.unlockLevels.vigor} 级后解锁肥料配比
             </p>
           ) : (
             <dl className="grid grid-cols-3 gap-2">
-              {fertilizerEffects.map((effect) => {
-                const value = result?.effects[effect] ?? 0;
-                const locked = level < blend.unlockLevels[effect];
-                return (
-                  <div
-                    className="flex flex-col items-center gap-1 rounded-2xl bg-muted/60 px-2 py-3 text-center"
-                    key={effect}
-                  >
-                    <dt className="flex items-center gap-1 text-sm">
-                      <ConceptIcon icon={icons[effect]} />
-                      {fertilizerEffectLabels[effect]}
-                    </dt>
-                    <dd className="text-2xl font-semibold tabular-nums">
-                      {formatPercent.format(value)}
-                      <span className="ml-0.5 text-sm font-normal text-muted-foreground">%</span>
-                    </dd>
-                    <div
-                      aria-hidden="true"
-                      className="h-2 w-full overflow-hidden rounded-full bg-background"
-                    >
-                      <div
-                        className={`h-full rounded-full transition-[width] ${locked ? "bg-muted-foreground/50" : "bg-primary"}`}
-                        style={{ width: `${value}%` }}
-                      />
-                    </div>
-                    {locked && (
-                      <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <LockKeyholeIcon className="size-3" />
-                        {blend.unlockLevels[effect]} 级解锁
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
+              {fertilizerEffects.map((effect) => (
+                <EffectGauge
+                  key={effect}
+                  label={fertilizerEffectLabels[effect]}
+                  icon={icons[effect]}
+                  value={result?.effects[effect] ?? 0}
+                  unlockLevel={
+                    level < blend.unlockLevels[effect] ? blend.unlockLevels[effect] : undefined
+                  }
+                />
+              ))}
             </dl>
           )}
-          <dl className="grid grid-cols-2 gap-2">
-            <div className="rounded-2xl bg-muted/60 p-3">
-              <dt className="flex items-center gap-1 text-sm text-muted-foreground">
+          <dl className="grid grid-cols-2 gap-x-4 border-t pt-5 text-center">
+            <div>
+              <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
                 <ConceptIcon icon={icons.output} />
                 预计产出
               </dt>
-              <dd className="mt-1 flex items-baseline justify-between gap-2">
+              <dd className="mt-1 flex flex-wrap items-baseline justify-center gap-x-2">
                 <span className="text-xl font-semibold tabular-nums">
                   {result?.output
                     ? `${result.output.min === result.output.max ? result.output.min : `${result.output.min}–${result.output.max}`} 份`
@@ -168,8 +148,8 @@ export function BlendPanel({
                 )}
               </dd>
             </div>
-            <div className="rounded-2xl bg-muted/60 p-3">
-              <dt className="flex items-center gap-1 text-sm text-muted-foreground">
+            <div>
+              <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
                 <ConceptIcon icon={icons.time} />
                 预计耗时
               </dt>
@@ -268,6 +248,58 @@ export function BlendPanel({
           </p>
         )}
       </section>
+    </div>
+  );
+}
+
+function EffectGauge({
+  label,
+  icon,
+  value,
+  unlockLevel,
+}: {
+  label: string;
+  icon: ConceptImage | null;
+  value: number;
+  unlockLevel?: number;
+}) {
+  return (
+    <div className="min-w-0 text-center">
+      <dt className="text-sm font-medium">{label}</dt>
+      <dd className="mt-1">
+        <div className="relative mx-auto w-full max-w-24" aria-hidden="true">
+          <svg
+            viewBox="0 0 88 70"
+            fill="none"
+            strokeWidth={9}
+            strokeLinecap="round"
+            className="h-auto w-full"
+          >
+            <path d={effectArc} className="stroke-border" />
+            <path
+              d={effectArc}
+              pathLength={100}
+              strokeDasharray="100 100"
+              strokeDashoffset={100 - value}
+              opacity={value === 0 ? 0 : 1}
+              className={`motion-safe:transition-[stroke-dashoffset] ${
+                unlockLevel === undefined ? "stroke-ring" : "stroke-muted-foreground/50"
+              }`}
+            />
+          </svg>
+          <ConceptIcon icon={icon} className="absolute top-[63%] left-1/2 size-7 -translate-1/2" />
+        </div>
+        <div className="text-xl/tight  font-semibold tabular-nums">
+          {formatPercent.format(value)}
+          <span className="ml-0.5 text-xs font-normal text-muted-foreground">%</span>
+        </div>
+        {unlockLevel !== undefined && (
+          <p className="mt-1 flex items-center justify-center gap-1 text-xs text-muted-foreground">
+            <LockKeyholeIcon className="size-3 shrink-0" aria-hidden="true" />
+            {unlockLevel} 级解锁
+          </p>
+        )}
+      </dd>
     </div>
   );
 }
