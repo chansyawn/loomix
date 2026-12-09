@@ -540,6 +540,8 @@ export function verifyCatalogSources(
         ).has("食材")
       )
         references.add(id);
+  for (const item of [...dataset.fertilizerBlend.ingredients, ...dataset.fertilizerBlend.products])
+    references.add(item.itemId);
   for (const item of dataset.catalog.items) {
     if (item.kind === "inspoCard")
       for (const material of item.recipe.materials ?? []) references.add(material.itemId);

@@ -18,6 +18,7 @@ import { utilityUseSections } from "../miscellaneous/utility-uses-presentation";
 import { plantsDetailPresentation } from "../plants/detail-presentation";
 import type { CatalogDetailPresentation } from "./catalog-detail-presentation";
 import { catalogEntryNavigation } from "./detail-navigation";
+import { fertilizerBlendSections } from "./fertilizer-blend-sections";
 import { gameplayUseSections } from "./gameplay-uses";
 import type { catalogGameplayUses } from "./gameplay-uses-model";
 import type { ItemRelationReaders } from "./item-relations";
@@ -92,6 +93,7 @@ export function CatalogEntryPage({
   const islets = useResource(relations?.islets, beforeRelationsChange);
   const vignettes = useResource(relations?.vignettes, beforeRelationsChange);
   const flowerDyeing = useResource(relations?.flowerDyeing, beforeRelationsChange);
+  const fertilizerBlend = useResource(relations?.fertilizerBlend, beforeRelationsChange);
   const utilityDyeing = useResource(relations?.utilityDyeing, beforeRelationsChange);
   useLayoutEffect(() => {
     const element = findWikiScroll(content.current);
@@ -109,7 +111,18 @@ export function CatalogEntryPage({
     if (target && element && alignChapter) element.scrollTop = anchorScrollTop(element, target);
     else if (scroll && scroll.element.scrollTop === scroll.from)
       scroll.element.scrollTop = scroll.to;
-  }, [hash, historyKey, restore, gifts, islets, vignettes, flowerDyeing, utilityDyeing, owner]);
+  }, [
+    hash,
+    historyKey,
+    restore,
+    gifts,
+    islets,
+    vignettes,
+    flowerDyeing,
+    utilityDyeing,
+    owner,
+    fertilizerBlend,
+  ]);
   const useSections =
     uses &&
     gameplayUseSections(
@@ -162,6 +175,7 @@ export function CatalogEntryPage({
     giftPreferences: giftPreferenceGroup(gifts),
   });
   if (useSections) detailSections.push(...useSections);
+  detailSections.push(...fertilizerBlendSections(fertilizerBlend));
   const dyeingContent =
     flowerDyeing?.status === "error" ? (
       <RelationLoadError label="花朵染发用途" retry={flowerDyeing.retry} />

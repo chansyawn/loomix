@@ -19,6 +19,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
       dishes: [],
     },
     vignettes: { templates: [], candidates: [], proofs: [], rows: [] },
+    fertilizerBlend: { data: dataset.fertilizerBlend, proofs: [], unverifiedItemIds: [] },
     hairDyeing: {
       data: { ...emptyHairDyeing(), colorGroups: [], colorBlocks: [] },
       proofs: [],

@@ -77,6 +77,7 @@ export async function renderImages(
     starsea: dataset.starsea,
     vignettes: dataset.vignettes,
     "hair-dyeing": dataset.hairDyeing,
+    "fertilizer-blend": dataset.fertilizerBlend,
     "image-index": imageIndex,
   };
   const files: WebsiteResourceManifest["files"] = [];

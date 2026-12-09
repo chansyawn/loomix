@@ -17,6 +17,8 @@ export const evidenceCollections = {
   "starsea.iconStyles": (dataset: Dataset) => dataset.starsea.iconStyles,
   "vignettes.templates": (dataset: Dataset) => dataset.vignettes.templates,
   "vignettes.fallbackItems": (dataset: Dataset) => dataset.vignettes.fallbackItems,
+  "fertilizerBlend.ingredients": (dataset: Dataset) => dataset.fertilizerBlend.ingredients,
+  "fertilizerBlend.products": (dataset: Dataset) => dataset.fertilizerBlend.products,
   "hairDyeing.hairstyleConfigs": (dataset: Dataset) => dataset.hairDyeing.hairstyleConfigs,
   "hairDyeing.flowerInputs": (dataset: Dataset) => dataset.hairDyeing.flowerInputs,
   "hairDyeing.flowerRules": (dataset: Dataset) => dataset.hairDyeing.flowerRules,
@@ -30,6 +32,7 @@ export function evidenceEntity(
   collection: string,
   id: string | number,
 ): object | undefined {
+  if (collection === "fertilizerBlend" && id === "config") return dataset.fertilizerBlend;
   if (collection === "neighbors.commonUnlocks")
     return dataset.neighbors.commonUnlocks.find(
       (unlock) => String(unlock.unlockLevel) === String(id),

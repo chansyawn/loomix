@@ -14,6 +14,7 @@ export const sitemapPaths = [
   "/vignettes",
   "/flowers",
   "/hair-dyeing",
+  "/fertilizer-blend",
 ] as const satisfies readonly StaticRoutePath[];
 
 const sitemapXml = [

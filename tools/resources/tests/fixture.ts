@@ -35,6 +35,7 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     starsea: dataset.starsea,
     vignettes: dataset.vignettes,
     "hair-dyeing": dataset.hairDyeing,
+    "fertilizer-blend": dataset.fertilizerBlend,
     "image-index": imageIndex,
   };
   const files = [];

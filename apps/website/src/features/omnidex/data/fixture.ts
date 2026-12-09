@@ -17,6 +17,7 @@ import {
   type Item,
 } from "@loomix/schema/catalog";
 import { ImageRefSchema, type ImageIndex, type ImageRef } from "@loomix/schema/assets";
+import { emptyFertilizerBlend } from "@loomix/schema/fertilizer-blend";
 import { emptyDataset } from "@loomix/schema/dataset";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import {
@@ -276,6 +277,7 @@ export function fixtureRequest({
     starsea,
     vignettes: { templates: [], fallbackItems: [] },
     "hair-dyeing": hairDyeing,
+    "fertilizer-blend": emptyFertilizerBlend(),
     "image-index": imageIndex,
   };
   const files = WebsiteResourceDocumentTypeSchema.options.map((kind) => {

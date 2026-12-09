@@ -18,6 +18,7 @@ import { plantingDomainEvidence } from "./planting-evidence.ts";
 import { starseaItemIds } from "../source/starsea/read.ts";
 import { assembleFlowerHybridization } from "../external/flower-hybridization.ts";
 import type { FrozenFlowerHybridization } from "../external/flower-hybridization.ts";
+import { fertilizerBlendItemIds } from "@loomix/schema/fertilizer-blend";
 import { dyeMaterialIds } from "../source/hair-dyeing/read.ts";
 import { acquisitionHintIndex } from "./acquisition-hints.ts";
 
@@ -85,6 +86,7 @@ export function assemble(
       ...neighborReferencedItemIds(observations.neighbors),
       ...starseaItemIds(observations.starsea.data.islets),
       ...dyeMaterialIds(observations.hairDyeing.data),
+      ...fertilizerBlendItemIds(observations.fertilizerBlend.data),
     ],
     (collection, id) => {
       const { value, proof } = readAcquisitionHint({ collection, id });
@@ -157,6 +159,7 @@ export function assemble(
       })),
     },
     vignettes,
+    fertilizerBlend: observations.fertilizerBlend.data,
     hairDyeing: {
       ...observations.hairDyeing.data,
       colorGroups: observations.hairDyeing.data.colorGroups.map((entry) => ({
@@ -183,6 +186,7 @@ export function assemble(
     ...plantingDomainEvidence(observations.plantProofs, dataset),
     ...observations.starsea.proofs,
     ...observations.hairDyeing.proofs,
+    ...observations.fertilizerBlend.proofs,
     ...observations.vignettes.proofs.filter(
       (proof) =>
         proof.entity.collection !== "vignettes.fallbackItems" ||

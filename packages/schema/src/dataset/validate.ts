@@ -11,6 +11,7 @@ import type { ValidationIssue } from "../common/identity.ts";
 import { GiftLevelSchema } from "../neighbors/index.ts";
 import { validateStarsea } from "../starsea/validate.ts";
 import { validateVignettes } from "../vignettes/validate.ts";
+import { fertilizerBlendItemIds } from "../fertilizer-blend/index.ts";
 import { validateHairDyeing } from "../hair-dyeing/validate.ts";
 
 export function validateDataset(dataset: Dataset): ValidationIssue[] {
@@ -20,6 +21,8 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
   const { catalog, neighbors } = dataset;
   const tags = new Set(dataset.gameplayTags.tags.map((tag) => tag.id));
   const items = new Map(catalog.items.map((item) => [item.id, item]));
+  for (const itemId of fertilizerBlendItemIds(dataset.fertilizerBlend))
+    if (!items.has(itemId)) issue(["fertilizerBlend"], `Unknown item ${itemId}`);
   const neighborIds = new Set(neighbors.neighbors.map((neighbor) => neighbor.id));
   const upgradeBlueprintIds = new Set<number>();
   issues.push(...validateStarsea(dataset.starsea, items, neighborIds));

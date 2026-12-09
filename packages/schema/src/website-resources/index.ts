@@ -10,6 +10,7 @@ import { referencedImages } from "../dataset/images.ts";
 import { NeighborsSchema } from "../neighbors/index.ts";
 import { StarseaSchema } from "../starsea/index.ts";
 import { VignettesSchema } from "../vignettes/index.ts";
+import { FertilizerBlendSchema } from "../fertilizer-blend/index.ts";
 import { HairDyeingSchema } from "../hair-dyeing/index.ts";
 import { buildSearchIndex, SearchIndexSchema } from "./search-index.ts";
 export * from "./search-index.ts";
@@ -24,6 +25,7 @@ export const documentSchemas = {
   starsea: StarseaSchema,
   vignettes: VignettesSchema,
   "hair-dyeing": HairDyeingSchema,
+  "fertilizer-blend": FertilizerBlendSchema,
   "image-index": ImageIndexSchema,
 };
 export const WebsiteResourceDocumentTypeSchema = z.enum([
@@ -34,6 +36,7 @@ export const WebsiteResourceDocumentTypeSchema = z.enum([
   "starsea",
   "vignettes",
   "hair-dyeing",
+  "fertilizer-blend",
   "image-index",
 ]);
 export type WebsiteResourceDocumentType = z.infer<typeof WebsiteResourceDocumentTypeSchema>;
@@ -144,6 +147,7 @@ export function assembleWebsiteResources(
       starsea: documents.get("starsea"),
       vignettes: documents.get("vignettes"),
       hairDyeing: documents.get("hair-dyeing"),
+      fertilizerBlend: documents.get("fertilizer-blend"),
     },
     imageIndex: documents.get("image-index"),
     searchIndex: documents.get("search-index"),
