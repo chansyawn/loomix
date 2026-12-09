@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { cn } from "cn";
 import { LockKeyholeIcon, MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
@@ -19,10 +20,10 @@ import {
 import type { loadFertilizerBlendTopic } from "./data";
 import {
   calculateFertilizerBlend,
+  effectUnlockLevel,
   fertilizerEffectLabels,
   levelOutputCap,
   levelUnlockedEffects,
-  selectableLevels,
   type IngredientSelection,
 } from "./model";
 
@@ -52,6 +53,7 @@ export function BlendPanel({
   data,
   selected,
   level,
+  levels,
   count,
   onLevelChange,
   onChange,
@@ -60,6 +62,7 @@ export function BlendPanel({
   data: Topic;
   selected: readonly IngredientSelection[];
   level: number;
+  levels: readonly number[];
   count: number;
   onLevelChange: (level: number) => void;
   onChange: (item: IngredientSelection) => void;
@@ -69,99 +72,9 @@ export function BlendPanel({
   const result = calculateFertilizerBlend(blend, index, level, selected);
   const outputCap = levelOutputCap(blend, level);
   return (
-    <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:max-h-(--blend-height)">
+    <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:max-h-(--blend-height) lg:[reading-flow:flex-visual]">
       <section
-        className="shrink-0 rounded-3xl bg-card p-4 max-lg:order-2"
-        aria-labelledby="fertilizer-preview"
-      >
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h2 id="fertilizer-preview" className="text-lg font-semibold">
-            肥料效果预览
-          </h2>
-          <div className="flex max-w-full min-w-0 items-center gap-2">
-            <span className="shrink-0 text-sm text-muted-foreground" id="fertilizer-farming-level">
-              种植能力
-            </span>
-            <Select
-              value={level}
-              onValueChange={(next) => {
-                if (next !== null) onLevelChange(next);
-              }}
-            >
-              <SelectTrigger aria-labelledby="fertilizer-farming-level">
-                <SelectValue>{level} 级</SelectValue>
-              </SelectTrigger>
-              <SelectContent className="w-max min-w-(--anchor-width)">
-                <SelectGroup>
-                  {selectableLevels(blend).map((entry) => (
-                    <SelectItem value={entry} key={entry}>
-                      <span className="flex w-full items-baseline justify-between gap-4">
-                        <span>{entry} 级</span>
-                        <span className="text-xs text-muted-foreground">
-                          {levelNote(blend, entry)}
-                        </span>
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-4">
-          {level < blend.unlockLevels.vigor ? (
-            <p className="flex items-center justify-center gap-2 py-3 text-center text-sm text-muted-foreground">
-              <LockKeyholeIcon className="size-4 shrink-0" aria-hidden="true" />
-              种植能力达到 {blend.unlockLevels.vigor} 级后解锁肥料配比
-            </p>
-          ) : (
-            <dl className="grid grid-cols-3 gap-2">
-              {fertilizerEffects.map((effect) => (
-                <EffectGauge
-                  key={effect}
-                  label={fertilizerEffectLabels[effect]}
-                  icon={icons[effect]}
-                  value={result?.effects[effect] ?? 0}
-                  unlockLevel={
-                    level < blend.unlockLevels[effect] ? blend.unlockLevels[effect] : undefined
-                  }
-                />
-              ))}
-            </dl>
-          )}
-          <dl className="grid grid-cols-2 gap-x-4 border-t pt-5 text-center">
-            <div>
-              <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
-                <ConceptIcon icon={icons.output} />
-                预计产出
-              </dt>
-              <dd className="mt-1 flex flex-wrap items-baseline justify-center gap-x-2">
-                <span className="text-xl font-semibold tabular-nums">
-                  {result?.output
-                    ? `${result.output.min === result.output.max ? result.output.min : `${result.output.min}–${result.output.max}`} 份`
-                    : "—"}
-                </span>
-                {outputCap !== undefined && (
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    上限 {outputCap} 份
-                  </span>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
-                <ConceptIcon icon={icons.time} />
-                预计耗时
-              </dt>
-              <dd className="mt-1 text-xl font-semibold tabular-nums">
-                {minutesLabel(result?.minutes ?? 0)}
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-      <section
-        className="flex min-h-0 flex-col rounded-3xl bg-card p-4 max-lg:order-1"
+        className="flex min-h-0 flex-col rounded-3xl bg-card p-4"
         aria-labelledby="fertilizer-ingredients"
       >
         <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
@@ -244,9 +157,93 @@ export function BlendPanel({
           </ul>
         ) : (
           <p className="rounded-2xl bg-muted/60 px-4 py-8 text-center text-sm text-muted-foreground">
-            从左侧选择原料开始配肥。
+            选择原料开始配肥。
           </p>
         )}
+      </section>
+      <section
+        className="shrink-0 rounded-3xl bg-card p-4 lg:order-first"
+        aria-labelledby="fertilizer-preview"
+      >
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 id="fertilizer-preview" className="text-lg font-semibold">
+            肥料效果预览
+          </h2>
+          <div className="flex max-w-full min-w-0 items-center gap-2">
+            <span className="shrink-0 text-sm text-muted-foreground" id="fertilizer-farming-level">
+              种植能力
+            </span>
+            <Select
+              value={level}
+              onValueChange={(next) => {
+                if (next !== null) onLevelChange(next);
+              }}
+            >
+              <SelectTrigger aria-labelledby="fertilizer-farming-level">
+                <SelectValue>{level} 级</SelectValue>
+              </SelectTrigger>
+              <SelectContent className="w-max min-w-(--anchor-width)">
+                <SelectGroup>
+                  {levels.map((entry) => (
+                    <SelectItem value={entry} key={entry}>
+                      <span className="flex w-full items-baseline justify-between gap-4">
+                        <span>{entry} 级</span>
+                        <span className="text-xs text-muted-foreground">
+                          {levelNote(blend, entry)}
+                        </span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-4">
+          <dl className="grid grid-cols-2 gap-x-4 text-center">
+            <div>
+              <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
+                <ConceptIcon icon={icons.output} />
+                预计产出
+              </dt>
+              <dd className="mt-1 flex flex-wrap items-baseline justify-center gap-x-2">
+                <span className="text-xl font-semibold tabular-nums">
+                  {result?.output
+                    ? `${result.output.min === result.output.max ? result.output.min : `${result.output.min}–${result.output.max}`} 份`
+                    : "—"}
+                </span>
+                {outputCap !== undefined && (
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    上限 {outputCap} 份
+                  </span>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
+                <ConceptIcon icon={icons.time} />
+                预计耗时
+              </dt>
+              <dd className="mt-1 text-xl font-semibold tabular-nums">
+                {minutesLabel(result?.minutes ?? 0)}
+              </dd>
+            </div>
+          </dl>
+          <dl className="grid grid-cols-3 gap-2 border-t pt-4">
+            {fertilizerEffects.map((effect) => {
+              const unlockLevel = effectUnlockLevel(blend, effect);
+              return (
+                <EffectGauge
+                  key={effect}
+                  label={fertilizerEffectLabels[effect]}
+                  icon={icons[effect]}
+                  value={result?.effects[effect] ?? 0}
+                  unlockLevel={level < unlockLevel ? unlockLevel : undefined}
+                />
+              );
+            })}
+          </dl>
+        </div>
       </section>
     </div>
   );
@@ -276,25 +273,32 @@ function EffectGauge({
             className="h-auto w-full"
           >
             <path d={effectArc} className="stroke-border" />
-            <path
-              d={effectArc}
-              pathLength={100}
-              strokeDasharray="100 100"
-              strokeDashoffset={100 - value}
-              opacity={value === 0 ? 0 : 1}
-              className={`motion-safe:transition-[stroke-dashoffset] ${
-                unlockLevel === undefined ? "stroke-ring" : "stroke-muted-foreground/50"
-              }`}
-            />
+            {unlockLevel === undefined && (
+              <path
+                d={effectArc}
+                pathLength={100}
+                strokeDasharray="100 100"
+                strokeDashoffset={100 - value}
+                opacity={value === 0 ? 0 : 1}
+                className="stroke-ring motion-safe:transition-[stroke-dashoffset]"
+              />
+            )}
           </svg>
-          <ConceptIcon icon={icon} className="absolute top-[63%] left-1/2 size-7 -translate-1/2" />
+          <ConceptIcon
+            icon={icon}
+            className={cn(
+              "absolute top-[63%] left-1/2 size-7 -translate-1/2",
+              unlockLevel !== undefined && "opacity-50",
+            )}
+          />
         </div>
-        <div className="text-xl/tight  font-semibold tabular-nums">
-          {formatPercent.format(value)}
-          <span className="ml-0.5 text-xs font-normal text-muted-foreground">%</span>
-        </div>
-        {unlockLevel !== undefined && (
-          <p className="mt-1 flex items-center justify-center gap-1 text-xs text-muted-foreground">
+        {unlockLevel === undefined ? (
+          <div className="text-xl/tight font-semibold tabular-nums">
+            {formatPercent.format(value)}
+            <span className="ml-0.5 text-xs font-normal text-muted-foreground">%</span>
+          </div>
+        ) : (
+          <p className="flex min-h-6 items-center justify-center gap-1 text-xs text-muted-foreground">
             <LockKeyholeIcon className="size-3 shrink-0" aria-hidden="true" />
             {unlockLevel} 级解锁
           </p>

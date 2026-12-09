@@ -4,6 +4,8 @@ import { IdSchema } from "../common/identity.ts";
 
 export const fertilizerEffects = ["yield", "vigor", "maturity"] as const;
 export type FertilizerEffect = (typeof fertilizerEffects)[number];
+// 客户端配肥档位从 1 开始，种植能力从 0 开始。
+export const fertilizerDisplayLevel = (level: number) => level - 1;
 const effectValues = z.strictObject({
   yield: z.number().nonnegative(),
   vigor: z.number().nonnegative(),
@@ -19,9 +21,9 @@ const ingredient = z.strictObject({
 });
 const level = z.strictObject({
   level: positive,
-  displayLevel: positive,
-  output: z.strictObject({ scorebar: nonnegative, min: positive, max: positive }).array(),
-  time: z.strictObject({ max: positive, minutes: positive }).array(),
+  displayLevel: nonnegative,
+  output: z.strictObject({ scorebar: nonnegative, min: positive, max: positive }).array().min(1),
+  time: z.strictObject({ max: positive, minutes: positive }).array().min(1),
 });
 export const FertilizerBlendSchema = z
   .strictObject({
@@ -56,14 +58,18 @@ export const FertilizerBlendSchema = z
       ["levels"],
     );
     data.levels.forEach(({ output, time }, index) => {
-      unique(
-        output.map(({ scorebar }) => scorebar),
-        ["levels", index, "output"],
-      );
-      unique(
-        time.map(({ max }) => max),
-        ["levels", index, "time"],
-      );
+      if (output.some(({ scorebar }, i) => i > 0 && scorebar >= output[i - 1]!.scorebar))
+        ctx.addIssue({
+          code: "custom",
+          path: ["levels", index, "output"],
+          message: "Fertilizer score thresholds must be strictly descending",
+        });
+      if (time.some(({ max }, i) => i > 0 && max <= time[i - 1]!.max))
+        ctx.addIssue({
+          code: "custom",
+          path: ["levels", index, "time"],
+          message: "Fertilizer time thresholds must be strictly ascending",
+        });
       if (output.some(({ min, max }) => min > max))
         ctx.addIssue({
           code: "custom",
@@ -71,7 +77,15 @@ export const FertilizerBlendSchema = z
           message: "Inverted fertilizer output range",
         });
     });
-  });
+  })
+  .transform((data) => ({
+    ...data,
+    // 早期格式 47 资源已写入显示等级，按原始档位恢复正确映射。
+    levels: data.levels.map((tier) => ({
+      ...tier,
+      displayLevel: fertilizerDisplayLevel(tier.level),
+    })),
+  }));
 export type FertilizerBlend = z.infer<typeof FertilizerBlendSchema>;
 export const parseFertilizerBlend = (input: unknown) => FertilizerBlendSchema.parse(input);
 export const emptyFertilizerBlend = (): FertilizerBlend => ({

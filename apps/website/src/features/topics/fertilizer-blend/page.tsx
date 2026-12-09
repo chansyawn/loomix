@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { Skeleton } from "@/ui/components/skeleton";
 import type { loadFertilizerBlendTopic } from "./data";
 import { BlendPanel } from "./blend-panel";
 import { IngredientPicker } from "./ingredient-picker";
 import {
-  defaultLevel,
   ingredientCount,
+  selectableLevels,
   selectInitialIngredient,
   setIngredientCount,
   type FertilizerBlendSearch,
@@ -21,11 +22,23 @@ export function FertilizerBlendPage({
   data?: Topic;
   search?: FertilizerBlendSearch;
 }) {
+  const levels = data ? selectableLevels(data.blend) : [];
+  const initialLevel = levels.at(-1);
   return (
     <article className="pt-2 pb-8" aria-busy={!data}>
       <h1 className="mb-4 text-3xl font-semibold tracking-tight">配肥计算器</h1>
       {data ? (
-        <Calculator data={data} search={search} key={search.itemId ?? ""} />
+        initialLevel === undefined ? (
+          <ListEmpty title="配肥" />
+        ) : (
+          <Calculator
+            data={data}
+            search={search}
+            levels={levels}
+            initialLevel={initialLevel}
+            key={search.itemId ?? ""}
+          />
+        )
       ) : (
         <Skeleton className="h-52 w-full" />
       )}
@@ -33,11 +46,21 @@ export function FertilizerBlendPage({
   );
 }
 
-function Calculator({ data, search }: { data: Topic; search: FertilizerBlendSearch }) {
+function Calculator({
+  data,
+  search,
+  levels,
+  initialLevel,
+}: {
+  data: Topic;
+  search: FertilizerBlendSearch;
+  levels: readonly number[];
+  initialLevel: number;
+}) {
   const { blend, index } = data;
   const initial = selectInitialIngredient(index, search);
   const [selected, setSelected] = useState<IngredientSelection[]>(initial ? [initial] : []);
-  const [level, setLevel] = useState(defaultLevel(blend));
+  const [level, setLevel] = useState(initialLevel);
   const count = ingredientCount(selected);
   const changeCount = (item: IngredientSelection) =>
     setSelected((current) => setIngredientCount(current, item, blend.maxIngredients));
@@ -54,16 +77,20 @@ function Calculator({ data, search }: { data: Topic; search: FertilizerBlendSear
           selected={selected}
           full={count >= blend.maxIngredients}
           onToggle={(itemId) =>
-            changeCount({
-              itemId,
-              count: selected.some((entry) => entry.itemId === itemId) ? 0 : 1,
-            })
+            setSelected((current) =>
+              setIngredientCount(
+                current,
+                { itemId, count: current.some((entry) => entry.itemId === itemId) ? 0 : 1 },
+                blend.maxIngredients,
+              ),
+            )
           }
         />
         <BlendPanel
           data={data}
           selected={selected}
           level={level}
+          levels={levels}
           count={count}
           onLevelChange={setLevel}
           onChange={changeCount}

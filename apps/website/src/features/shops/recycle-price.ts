@@ -13,6 +13,10 @@ export type RecycleDisplayPrice =
   | Exclude<RecyclePriceValue, IngredientPrice>
   | (IngredientPrice & { estimate?: DishPriceEstimate });
 
+export function baseRecycleAmount(price: Exclude<RecycleDisplayPrice, IngredientPrice>): number {
+  return price.kind === "base" ? price.amount : price.amounts[0];
+}
+
 export function recycleSortAmount(price: RecycleDisplayPrice | undefined, bound: keyof PriceRange) {
   if (price?.kind === "base") return price.amount;
   if (price?.kind === "creatureStars") {

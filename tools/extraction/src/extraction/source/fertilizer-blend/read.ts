@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  fertilizerDisplayLevel,
   fertilizerEffects,
   parseFertilizerBlend,
   type FertilizerBlend,
@@ -211,7 +212,7 @@ export function readFertilizerBlend(
       .map((row) => ({ max: tables.uint(row, 1, 0), minutes: tables.uint(row, 2, 0) }))
       .sort((a, b) => a.max - b.max);
     assert.ok(output.length && time.length, `Missing fertilizer tiers for level ${level}`);
-    levels.push({ level, displayLevel: Math.min(level, maxLevel), output, time });
+    levels.push({ level, displayLevel: fertilizerDisplayLevel(level), output, time });
   }
   proofs.push({
     entity: { collection: "fertilizerBlend", id: "config" },

@@ -105,10 +105,6 @@ export function overviewFieldGroups(
   }
   fields.push(...basicFields, ...(presentation.fields ?? []), ...attributes);
   const conditions = presentation.encounterConditions;
-  const effects = presentation.consumptionEffects ?? {
-    title: "产出与效果",
-    fields: presentation.resultFields ?? [],
-  };
   const groups: DetailFieldGroup[] = [
     { title: "基本信息", fields },
     {
@@ -122,7 +118,11 @@ export function overviewFieldGroups(
         ...priceFields,
       ],
     },
-    { ...effects, fields: [...effects.fields, ...fertilizerFields] },
+    presentation.consumptionEffects ?? {
+      title: "产出与效果",
+      fields: presentation.resultFields ?? [],
+    },
+    { title: "配肥", fields: fertilizerFields },
     { title: "关联条目", fields: [...(presentation.relatedFields ?? []), ...relatedFields] },
     ...(giftPreferences ? [giftPreferences] : []),
     { title: "浏览标签", maxColumns: 2, fields: tags },

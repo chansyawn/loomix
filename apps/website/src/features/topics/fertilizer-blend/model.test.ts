@@ -1,8 +1,8 @@
-import { emptyFertilizerBlend } from "@loomix/schema/fertilizer-blend";
+import { emptyFertilizerBlend, parseFertilizerBlend } from "@loomix/schema/fertilizer-blend";
 import { expect, test } from "vite-plus/test";
 import {
   calculateFertilizerBlend,
-  defaultLevel,
+  effectUnlockLevel,
   fertilizerBlendSearch,
   indexFertilizerBlend,
   levelOutputCap,
@@ -11,6 +11,7 @@ import {
   selectableLevels,
   selectInitialIngredient,
   setIngredientCount,
+  type IngredientSort,
 } from "./model";
 
 const data = emptyFertilizerBlend();
@@ -31,7 +32,7 @@ data.ingredients = [
 data.levels = [
   {
     level: 3,
-    displayLevel: 3,
+    displayLevel: 2,
     output: [
       { scorebar: 15, min: 15, max: 15 },
       { scorebar: 7, min: 10, max: 10 },
@@ -47,30 +48,30 @@ const index = indexFertilizerBlend(data);
 const stone = (count: number) => ({ itemId: 30128, count });
 
 test("按严格门槛和种植等级计算预计份数与耗时", () => {
-  expect(calculateFertilizerBlend(data, index, 3, [])?.output).toBeUndefined();
+  expect(calculateFertilizerBlend(data, index, 2, [])?.output).toBeUndefined();
   for (const [count, bags] of [
     [7, 2],
     [8, 10],
     [15, 10],
     [16, 15],
   ] as const)
-    expect(calculateFertilizerBlend(data, index, 3, [stone(count)])?.output?.max).toBe(bags);
-  expect(calculateFertilizerBlend(data, index, 3, [stone(13)])).toMatchObject({
+    expect(calculateFertilizerBlend(data, index, 2, [stone(count)])?.output?.max).toBe(bags);
+  expect(calculateFertilizerBlend(data, index, 2, [stone(13)])).toMatchObject({
     output: { min: 10, max: 10 },
     minutes: 240,
   });
 });
 
 test("效果位保留小数，累加后显示封顶，限制整桶原料件数", () => {
-  expect(calculateFertilizerBlend(data, index, 3, [stone(1)])?.effects.vigor).toBe(0.5);
+  expect(calculateFertilizerBlend(data, index, 2, [stone(1)])?.effects.vigor).toBe(0.5);
   expect(
-    calculateFertilizerBlend(data, index, 3, [{ itemId: 120121, count: 21 }])?.effects,
+    calculateFertilizerBlend(data, index, 2, [{ itemId: 120121, count: 21 }])?.effects,
   ).toEqual({ yield: 100, vigor: 100, maturity: 100 });
   expect(setIngredientCount([stone(40)], { itemId: 120121, count: 11 }, 50)).toEqual([
     stone(40),
     { itemId: 120121, count: 10 },
   ]);
-  expect(calculateFertilizerBlend(data, index, 3, [stone(51)])).toBeNull();
+  expect(calculateFertilizerBlend(data, index, 2, [stone(51)])).toBeNull();
 });
 
 test("详情带入只接受已配置的原料并初始化一份", () => {
@@ -87,12 +88,11 @@ test("详情带入只接受已配置的原料并初始化一份", () => {
 
 test("原料列表按效果筛选，按点数或回收价排序且缺少回收价的排在最后", () => {
   const items = [
-    { id: 30128, name: "碎石", recycleAmount: 20 },
-    { id: 120121, name: "玉米", recycleAmount: null },
-    { id: 999, name: "未收录", recycleAmount: 5 },
+    { id: 30128, name: "碎石", effects: data.ingredients[0]!.effects, recycleAmount: 20 },
+    { id: 120121, name: "玉米", effects: data.ingredients[1]!.effects, recycleAmount: null },
   ];
-  const list = (filter: "all" | "yield" | "vigor" | "maturity", sort: string, query = "") =>
-    listIngredients(items, index, { filter, sort: sort as "default", query }).map(({ id }) => id);
+  const list = (filter: "all" | "yield" | "vigor" | "maturity", sort: IngredientSort, query = "") =>
+    listIngredients(items, { filter, sort, query }).map(({ id }) => id);
   expect(list("all", "default")).toEqual([30128, 120121]);
   expect(list("yield", "default")).toEqual([120121]);
   expect(list("vigor", "points-desc")).toEqual([120121, 30128]);
@@ -106,26 +106,46 @@ test("原料列表按效果筛选，按点数或回收价排序且缺少回收�
   expect(list("all", "default", "zzz")).toEqual([]);
 });
 
-test("可选等级只包含显示等级等于档位的档位，默认选最高一级", () => {
-  const blend = emptyFertilizerBlend();
-  const tier = (level: number, displayLevel: number) => ({
-    ...data.levels[0]!,
-    level,
-    displayLevel,
+test("旧资源按客户端档位恢复显示等级及解锁，4 级产出上限为 35 份", () => {
+  const blend = parseFertilizerBlend({
+    ...data,
+    levels: [
+      ...[1, 2, 3, 4, 13].map((level) => ({
+        ...data.levels[0]!,
+        level,
+        displayLevel: Math.min(level, 12),
+      })),
+      {
+        level: 5,
+        displayLevel: 5,
+        output: [{ scorebar: 35, min: 35, max: 35 }, ...data.levels[0]!.output],
+        time: [...data.levels[0]!.time, { max: 35, minutes: 560 }],
+      },
+    ],
   });
-  blend.levels = [tier(1, 1), tier(2, 2), tier(3, 2)];
-  expect(selectableLevels(blend)).toEqual([1, 2]);
-  expect(defaultLevel(blend)).toBe(2);
-  // 游戏开放更多等级后，默认等级随之上移。
-  blend.levels = [tier(1, 1), tier(2, 2), tier(3, 3), tier(4, 3)];
-  expect(selectableLevels(blend)).toEqual([1, 2, 3]);
-  expect(defaultLevel(blend)).toBe(3);
+  expect(selectableLevels(blend)).toEqual([0, 1, 2, 3, 4, 12]);
+  expect(selectableLevels(emptyFertilizerBlend()).at(-1)).toBeUndefined();
+  expect(effectUnlockLevel(blend, "yield")).toBe(2);
+  expect(levelUnlockedEffects(blend, 1)).toEqual([]);
+  expect(levelUnlockedEffects(blend, 2)).toEqual(["yield"]);
+  expect(levelUnlockedEffects(blend, 3)).toEqual(["vigor"]);
+  expect(levelUnlockedEffects(blend, 5)).toEqual(["maturity"]);
+  expect(levelOutputCap(blend, 4)).toBe(35);
+  expect(levelOutputCap(blend, 99)).toBeUndefined();
+  expect(calculateFertilizerBlend(blend, index, 4, [stone(36)])).toMatchObject({
+    output: { min: 35, max: 35 },
+    minutes: 560,
+  });
 });
 
-test("等级产出上限取最高档产出，解锁效果按解锁等级匹配", () => {
-  expect(levelOutputCap(data, 3)).toBe(15);
-  expect(levelOutputCap(data, 99)).toBeUndefined();
-  expect(levelUnlockedEffects(data, 3)).toEqual(["yield"]);
-  expect(levelUnlockedEffects(data, 4)).toEqual(["vigor"]);
-  expect(levelUnlockedEffects(data, 5)).toEqual([]);
+test("资源拒绝乱序和缺失的产出或耗时档位", () => {
+  const tier = data.levels[0]!;
+  for (const invalid of [
+    { ...tier, output: [...tier.output].reverse() },
+    { ...tier, time: [...tier.time].reverse() },
+    { ...tier, output: [] },
+    { ...tier, time: [] },
+  ]) {
+    expect(() => parseFertilizerBlend({ ...data, levels: [invalid] })).toThrow();
+  }
 });

@@ -1,11 +1,11 @@
 import { cn } from "cn";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
 import { QualityThumbnail, qualityNames } from "@/features/omnidex/quality";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { CurrencyIcon } from "@/features/shops/price-values";
+import { MissingPrice, Money } from "@/features/shops/price-values";
 import { SearchInput } from "@/ui/components/search-input";
 import {
   Select,
@@ -32,7 +32,6 @@ type Source = Topic["items"] extends Map<number, infer T> ? T : never;
 const gap = 8;
 const minTileWidth = 240;
 const tileHeight = 56;
-const priceFormat = new Intl.NumberFormat("zh-CN");
 
 export function IngredientPicker({
   data,
@@ -45,11 +44,11 @@ export function IngredientPicker({
   full: boolean;
   onToggle: (itemId: number) => void;
 }) {
-  const { index, items, icons } = data;
+  const { items, icons } = data;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<IngredientFilter>("all");
   const [sort, setSort] = useState<IngredientSort>("default");
-  const results = listIngredients([...items.values()], index, { filter, sort, query });
+  const results = listIngredients([...items.values()], { filter, sort, query });
   const counts = new Map(selected.map(({ itemId, count }) => [itemId, count]));
   return (
     <section
@@ -109,7 +108,7 @@ export function IngredientPicker({
           // 切换筛选、排序或搜索后回到列表顶部。
           key={`${filter}|${sort}|${query}`}
           results={results}
-          data={data}
+          icons={icons}
           counts={counts}
           full={full}
           onToggle={onToggle}
@@ -123,13 +122,13 @@ export function IngredientPicker({
 
 function IngredientGrid({
   results,
-  data,
+  icons,
   counts,
   full,
   onToggle,
 }: {
   results: readonly Source[];
-  data: Topic;
+  icons: Topic["icons"];
   counts: ReadonlyMap<number, number>;
   full: boolean;
   onToggle: (itemId: number) => void;
@@ -171,7 +170,7 @@ function IngredientGrid({
                 <IngredientTile
                   key={source.id}
                   source={source}
-                  data={data}
+                  icons={icons}
                   count={counts.get(source.id)}
                   disabled={full && !counts.has(source.id)}
                   onToggle={onToggle}
@@ -186,19 +185,20 @@ function IngredientGrid({
 
 function IngredientTile({
   source,
-  data,
+  icons,
   count,
   disabled,
   onToggle,
 }: {
   source: Source;
-  data: Topic;
+  icons: Topic["icons"];
   count: number | undefined;
   disabled: boolean;
   onToggle: (itemId: number) => void;
 }) {
-  const effects = data.index.ingredients.get(source.id)?.effects;
-  const active = fertilizerEffects.filter((effect) => (effects?.[effect] ?? 0) > 0);
+  const detailsId = useId();
+  const { effects } = source;
+  const active = fertilizerEffects.filter((effect) => effects[effect] > 0);
   return (
     <button
       type="button"
@@ -210,6 +210,7 @@ function IngredientTile({
       disabled={disabled}
       aria-pressed={count !== undefined}
       aria-label={`${source.name}（${qualityNames[source.rank]}）`}
+      aria-describedby={`${detailsId}-effects ${detailsId}-price`}
       onClick={() => onToggle(source.id)}
     >
       <QualityThumbnail quality={source.rank} className="relative size-10">
@@ -218,16 +219,32 @@ function IngredientTile({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center justify-between gap-2">
           <span className="truncate text-sm font-medium">{source.name}</span>
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
-            {source.recycle && <CurrencyIcon currency={source.recycle.currency} />}
-            {source.recycleAmount === null ? "—" : priceFormat.format(source.recycleAmount)}
+          <span
+            id={`${detailsId}-price`}
+            className="inline-flex shrink-0 items-center text-xs text-muted-foreground tabular-nums"
+          >
+            {source.currency && source.recycleAmount !== null ? (
+              <>
+                <span className="sr-only">基础回收价</span>
+                <Money amount={source.recycleAmount} currency={source.currency} />
+              </>
+            ) : (
+              <MissingPrice label="无固定基础回收价" />
+            )}
           </span>
         </span>
-        <span className="flex items-center gap-2.5 text-xs whitespace-nowrap tabular-nums">
+        <span
+          id={`${detailsId}-effects`}
+          className="flex flex-wrap items-center gap-x-2.5 text-xs tabular-nums"
+        >
           {active.length ? (
             active.map((effect) => (
-              <span className="inline-flex items-center" key={effect}>
-                <ConceptIcon icon={data.icons[effect]} className="size-4" />+{effects?.[effect]}
+              <span className="inline-flex items-center whitespace-nowrap" key={effect}>
+                <ConceptIcon icon={icons[effect]} className="size-4" />
+                <span className={icons[effect] ? "sr-only" : undefined}>
+                  {fertilizerEffectLabels[effect]}{" "}
+                </span>
+                +{effects[effect]}
               </span>
             ))
           ) : (

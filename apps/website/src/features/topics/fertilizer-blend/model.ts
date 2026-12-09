@@ -1,4 +1,5 @@
 import {
+  fertilizerDisplayLevel,
   fertilizerEffects,
   type FertilizerBlend,
   type FertilizerEffect,
@@ -19,67 +20,62 @@ export const ingredientSorts = [
   { value: "default", label: "默认排序" },
   { value: "points-desc", label: "肥料点数从高到低" },
   { value: "points-asc", label: "肥料点数从低到高" },
-  { value: "price-desc", label: "回收价从高到低" },
-  { value: "price-asc", label: "回收价从低到高" },
+  { value: "price-desc", label: "基础回收价从高到低" },
+  { value: "price-asc", label: "基础回收价从低到高" },
 ] as const;
 export type IngredientSort = (typeof ingredientSorts)[number]["value"];
 
 // “全部”页签下按三项效果点数之和比较，单项页签下只比较该项。
-export function ingredientPoints(ingredient: Ingredient, filter: IngredientFilter) {
-  if (filter !== "all") return ingredient.effects[filter];
-  return fertilizerEffects.reduce((sum, effect) => sum + ingredient.effects[effect], 0);
+function ingredientPoints(effects: Ingredient["effects"], filter: IngredientFilter) {
+  if (filter !== "all") return effects[filter];
+  return fertilizerEffects.reduce((sum, effect) => sum + effects[effect], 0);
 }
 
 export function listIngredients<
-  T extends { id: number; name: string; recycleAmount: number | null },
+  T extends { name: string; effects: Ingredient["effects"]; recycleAmount: number | null },
 >(
   items: readonly T[],
-  index: ReturnType<typeof indexFertilizerBlend>,
   { filter, sort, query }: { filter: IngredientFilter; sort: IngredientSort; query: string },
 ): T[] {
   const matchesName = createNameMatcher(query);
-  const matched = items.flatMap((item) => {
-    const ingredient = index.ingredients.get(item.id);
-    if (!ingredient || !matchesName(item.name)) return [];
-    if (filter !== "all" && ingredient.effects[filter] <= 0) return [];
-    return [{ item, points: ingredientPoints(ingredient, filter) }];
-  });
-  if (sort === "default") return matched.map(({ item }) => item);
+  const matched = items.filter(
+    (item) => matchesName(item.name) && (filter === "all" || item.effects[filter] > 0),
+  );
+  if (sort === "default") return matched;
   const direction = sort.endsWith("desc") ? -1 : 1;
   const byPoints = sort.startsWith("points");
   // 缺少回收价的物品在两个方向下都排在最后。
-  return [...matched]
-    .sort((a, b) => {
-      const left = byPoints ? a.points : a.item.recycleAmount;
-      const right = byPoints ? b.points : b.item.recycleAmount;
-      if (left === right) return 0;
-      if (left === null) return 1;
-      if (right === null) return -1;
-      return (left - right) * direction;
-    })
-    .map(({ item }) => item);
+  return matched.sort((a, b) => {
+    const left = byPoints ? ingredientPoints(a.effects, filter) : a.recycleAmount;
+    const right = byPoints ? ingredientPoints(b.effects, filter) : b.recycleAmount;
+    if (left === right) return 0;
+    if (left === null) return 1;
+    if (right === null) return -1;
+    return (left - right) * direction;
+  });
 }
 
-// 客户端可达的种植能力等级。数据里超过最高显示等级的档位在游戏中无法达到，不提供选择。
 export function selectableLevels(data: FertilizerBlend) {
-  return data.levels
-    .filter(({ level, displayLevel }) => level === displayLevel)
-    .map(({ level }) => level);
+  return data.levels.map(({ displayLevel }) => displayLevel).sort((a, b) => a - b);
+}
+
+function levelTier(data: FertilizerBlend, displayLevel: number) {
+  return data.levels.find((entry) => entry.displayLevel === displayLevel);
 }
 
 // 该等级档位的产出上限。
 export function levelOutputCap(data: FertilizerBlend, level: number) {
-  const tier = data.levels.find((entry) => entry.level === level);
-  return tier ? Math.max(...tier.output.map(({ max }) => max)) : undefined;
+  const tier = levelTier(data, level);
+  return tier?.output.length ? Math.max(...tier.output.map(({ max }) => max)) : undefined;
+}
+
+export function effectUnlockLevel(data: FertilizerBlend, effect: FertilizerEffect) {
+  return fertilizerDisplayLevel(data.unlockLevels[effect]);
 }
 
 // 该等级新解锁的效果。
 export function levelUnlockedEffects(data: FertilizerBlend, level: number) {
-  return fertilizerEffects.filter((effect) => data.unlockLevels[effect] === level);
-}
-
-export function defaultLevel(data: FertilizerBlend) {
-  return Math.max(...selectableLevels(data));
+  return fertilizerEffects.filter((effect) => effectUnlockLevel(data, effect) === level);
 }
 
 export function indexFertilizerBlend(data: FertilizerBlend) {
@@ -132,12 +128,7 @@ export function calculateFertilizerBlend(
     for (const effect of fertilizerEffects)
       effects[effect] += ingredient.effects[effect] * item.count;
   }
-  const current = data.levels
-    .filter((entry) => entry.level <= level)
-    .reduce<FertilizerBlend["levels"][number] | undefined>(
-      (best, entry) => (!best || entry.level > best.level ? entry : best),
-      undefined,
-    );
+  const current = levelTier(data, level);
   const output = current?.output.find((entry) => entry.scorebar < score);
   const time = output
     ? (current?.time.find((entry) => output.max <= entry.max) ?? current?.time.at(-1))

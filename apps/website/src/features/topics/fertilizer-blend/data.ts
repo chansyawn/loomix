@@ -1,10 +1,15 @@
-import { createImageResolver, parseImageIndex, type ImageIndex } from "@loomix/schema/assets";
-import { isListedItem, parseCatalog } from "@loomix/schema/catalog";
+import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
+import { hasCatalogItemDetail, parseCatalog } from "@loomix/schema/catalog";
 import { parseFertilizerBlend, type FertilizerBlend } from "@loomix/schema/fertilizer-blend";
-import { indexConceptImages, type ConceptImage } from "@/features/omnidex/data/concept-images";
+import {
+  indexConceptImages,
+  type ConceptImage,
+  type ConceptImageIndex,
+} from "@/features/omnidex/data/concept-images";
 import { createResourceReader } from "@/features/resources/reader";
+import { defaultShopId } from "@/features/shops/location";
 import { indexItemRecycleQuotes } from "@/features/shops/quotes";
-import { recycleSortAmount } from "@/features/shops/recycle-price";
+import { baseRecycleAmount } from "@/features/shops/recycle-price";
 import { indexFertilizerBlend } from "./model";
 
 const documents = new Map<string, Promise<FertilizerBlend>>();
@@ -19,11 +24,7 @@ export type FertilizerIcons = Record<
 >;
 
 // 图标编号与提取端 `fertilizerIcons` 一致。
-function fertilizerIconIndex(imageIndex: ImageIndex): FertilizerIcons {
-  const { byId } = indexConceptImages(
-    imageIndex.conceptIcons,
-    createImageResolver(imageIndex),
-  ).fertilizer;
+function fertilizerIconIndex({ byId }: ConceptImageIndex["fertilizer"]): FertilizerIcons {
   return {
     yield: byId.get(1) ?? null,
     vigor: byId.get(2) ?? null,
@@ -41,7 +42,7 @@ export async function loadFertilizerBlendTopic(read = createResourceReader()) {
   ]);
   const image = createImageResolver(imageIndex);
   const index = indexFertilizerBlend(blend);
-  const icons = fertilizerIconIndex(imageIndex);
+  const icons = fertilizerIconIndex(indexConceptImages(imageIndex.conceptIcons, image).fertilizer);
   const ids = new Set(index.ingredients.keys());
   const quotes = indexItemRecycleQuotes(
     catalog.recyclePrices,
@@ -50,37 +51,38 @@ export async function loadFertilizerBlendTopic(read = createResourceReader()) {
     catalog.items,
     image,
   );
-  const items = new Map(
-    catalog.items
-      .filter(({ id }) => ids.has(id))
-      .map((item) => {
-        const recycle = quotes.get(item.id)?.find(({ shop }) => shop.id === "glennsGoods");
-        return [
-          item.id,
-          {
-            id: item.id,
-            name: item.name,
-            image: image(item.image),
-            listed: isListedItem(item),
-            rank: index.ingredients.get(item.id)!.rank,
-            recycle,
-            recycleAmount: recycle ? (recycleSortAmount(recycle.price, "min") ?? null) : null,
-          },
-        ];
-      }),
-  );
+  const ingredients = catalog.items.flatMap((item) => {
+    const ingredient = index.ingredients.get(item.id);
+    if (!ingredient) return [];
+    const quote = quotes.get(item.id)?.find(({ shop }) => shop.id === defaultShopId);
+    const price = quote?.price;
+    return [
+      {
+        id: item.id,
+        name: item.name,
+        image: image(item.image),
+        listed: hasCatalogItemDetail(item),
+        rank: ingredient.rank,
+        effects: ingredient.effects,
+        currency: quote?.currency,
+        recycleAmount: price && price.kind !== "ingredients" ? baseRecycleAmount(price) : null,
+      },
+    ];
+  });
+  const items = new Map(ingredients.map((item) => [item.id, item]));
   return { blend, index, items, icons };
 }
 
 export async function readFertilizerItem(
   read: ReturnType<typeof createResourceReader>,
   id: number,
+  getIcons: () => ConceptImageIndex["fertilizer"],
 ) {
   const data = await readFertilizerBlend(read);
   const ingredient = data.ingredients.find(({ itemId }) => itemId === id);
   return {
     ingredient,
     product: data.products.find(({ itemId }) => itemId === id),
-    icons: ingredient ? fertilizerIconIndex(await read("image-index", parseImageIndex)) : undefined,
+    icons: ingredient ? fertilizerIconIndex(getIcons()) : undefined,
   };
 }

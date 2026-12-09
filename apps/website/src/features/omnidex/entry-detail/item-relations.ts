@@ -20,7 +20,8 @@ export function itemRelationReaders(
   item: Extract<CatalogEntryRow["record"], { kind: string }>,
 ) {
   return {
-    fertilizerBlend: () => readFertilizerItem(read, item.id),
+    fertilizerBlend: () =>
+      readFertilizerItem(read, item.id, () => data.index.indexes.icons.fertilizer),
     utilityDyeing:
       item.kind === "utilityItem"
         ? async () => utilityDyeingUses(await readHairDyeingData(read), item.id)
