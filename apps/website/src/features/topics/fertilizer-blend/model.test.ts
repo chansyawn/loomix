@@ -2,8 +2,11 @@ import { emptyFertilizerBlend } from "@loomix/schema/fertilizer-blend";
 import { expect, test } from "vite-plus/test";
 import {
   calculateFertilizerBlend,
+  defaultLevel,
   fertilizerBlendSearch,
   indexFertilizerBlend,
+  listIngredients,
+  selectableLevels,
   selectInitialIngredient,
   setIngredientCount,
 } from "./model";
@@ -78,4 +81,37 @@ test("详情带入只接受已配置的原料并初始化一份", () => {
   expect(
     selectInitialIngredient(index, fertilizerBlendSearch.parse({ itemId: -1 })),
   ).toBeUndefined();
+});
+
+test("原料列表按效果筛选，按点数或回收价排序且缺少回收价的排在最后", () => {
+  const items = [
+    { id: 30128, name: "碎石", recycleAmount: 20 },
+    { id: 120121, name: "玉米", recycleAmount: null },
+    { id: 999, name: "未收录", recycleAmount: 5 },
+  ];
+  const list = (filter: "all" | "yield" | "vigor" | "maturity", sort: string, query = "") =>
+    listIngredients(items, index, { filter, sort: sort as "default", query }).map(({ id }) => id);
+  expect(list("all", "default")).toEqual([30128, 120121]);
+  expect(list("yield", "default")).toEqual([120121]);
+  expect(list("vigor", "points-desc")).toEqual([120121, 30128]);
+  expect(list("vigor", "points-asc")).toEqual([30128, 120121]);
+  expect(list("all", "price-asc")).toEqual([30128, 120121]);
+  expect(list("all", "price-desc")).toEqual([30128, 120121]);
+  expect(list("all", "default", "玉")).toEqual([120121]);
+});
+
+test("可选等级只包含显示等级等于档位的档位，默认选最高一级", () => {
+  const blend = emptyFertilizerBlend();
+  const tier = (level: number, displayLevel: number) => ({
+    ...data.levels[0]!,
+    level,
+    displayLevel,
+  });
+  blend.levels = [tier(1, 1), tier(2, 2), tier(3, 2)];
+  expect(selectableLevels(blend)).toEqual([1, 2]);
+  expect(defaultLevel(blend)).toBe(2);
+  // 游戏开放更多等级后，默认等级随之上移。
+  blend.levels = [tier(1, 1), tier(2, 2), tier(3, 3), tier(4, 3)];
+  expect(selectableLevels(blend)).toEqual([1, 2, 3]);
+  expect(defaultLevel(blend)).toBe(3);
 });

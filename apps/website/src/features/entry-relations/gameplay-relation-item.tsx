@@ -4,7 +4,7 @@ import { Item, ItemActions } from "@/ui/components/item";
 import { cn } from "@/ui/lib/utils";
 import { RelationLinkState } from "@/features/entry-relations/relation-link-state";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { qualityNames } from "@/features/omnidex/quality";
+import { qualityNames, qualityThumbnailBackgrounds } from "@/features/omnidex/quality";
 
 type RelationItemMedia = string | null | ReactElement;
 
@@ -28,14 +28,6 @@ const thumbnailClasses = {
   navigation: "size-6 rounded-md",
   wide: "h-8 w-16 rounded-md",
 };
-
-const thumbnailQualityBackgrounds = [
-  "#CBCAC6",
-  "#83B4BA",
-  "#9F84A5",
-  "#D3A63C",
-  "radial-gradient(circle at center, #F4E9C2 0%, #F4E9C2 28%, transparent 72%), conic-gradient(from 24deg, #B8D1ED, #E2C7E8, #F3E7B7, #E9C9BA, #B8E1D6, #B8D1ED)",
-];
 
 export function GameplayRelationItem({
   destination,
@@ -122,7 +114,7 @@ export function RelationItemContent({
   quality,
   layout,
 }: RelationItemContentProps & { layout: keyof typeof labelClasses }) {
-  const qualityBackground = quality == null ? undefined : thumbnailQualityBackgrounds[quality];
+  const qualityBackground = quality == null ? undefined : qualityThumbnailBackgrounds[quality];
   const qualityName = quality == null ? undefined : qualityNames[quality];
   const qualityLabel = qualityName ? `品阶：${qualityName}` : undefined;
   const label = (

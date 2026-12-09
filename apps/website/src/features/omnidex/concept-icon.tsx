@@ -15,7 +15,13 @@ export function conceptField(label: string, values: readonly ConceptValue[]): De
   };
 }
 
-export function ConceptIcon({ icon }: { icon?: ConceptImage | null }) {
+export function ConceptIcon({
+  icon,
+  className,
+}: {
+  icon?: ConceptImage | null;
+  className?: string;
+}) {
   if (!icon) return null;
   return (
     <img
@@ -28,6 +34,7 @@ export function ConceptIcon({ icon }: { icon?: ConceptImage | null }) {
       className={cn(
         "inline-block size-5 shrink-0 object-contain align-middle",
         icon.tone === "monochrome" && "brightness-30 dark:brightness-100",
+        className,
       )}
     />
   );

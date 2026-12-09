@@ -1,89 +1,240 @@
-import { useState } from "react";
-import { QualityBadge } from "@/features/omnidex/quality";
+"use no memo";
+
+import { cn } from "cn";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useEffect, useRef, useState } from "react";
+import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
+import { ConceptIcon } from "@/features/omnidex/concept-icon";
+import { QualityThumbnail, qualityNames } from "@/features/omnidex/quality";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { Button } from "@/ui/components/button";
-import { Input } from "@/ui/components/input";
+import { CurrencyIcon } from "@/features/shops/price-values";
+import { SearchInput } from "@/ui/components/search-input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/components/select";
+import { Tabs, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import type { loadFertilizerBlendTopic } from "./data";
-import type { IngredientSelection } from "./model";
+import {
+  fertilizerEffectLabels,
+  ingredientSorts,
+  listIngredients,
+  type IngredientFilter,
+  type IngredientSelection,
+  type IngredientSort,
+} from "./model";
 
 type Topic = Awaited<ReturnType<typeof loadFertilizerBlendTopic>>;
-const increment = 60;
+type Source = Topic["items"] extends Map<number, infer T> ? T : never;
+
+const gap = 8;
+const minTileWidth = 240;
+const tileHeight = 56;
+const priceFormat = new Intl.NumberFormat("zh-CN");
 
 export function IngredientPicker({
   data,
   selected,
   full,
-  onAdd,
+  onToggle,
 }: {
   data: Topic;
   selected: readonly IngredientSelection[];
   full: boolean;
-  onAdd: (itemId: number) => void;
+  onToggle: (itemId: number) => void;
 }) {
-  const { index, items } = data;
+  const { index, items, icons } = data;
   const [query, setQuery] = useState("");
-  const [visible, setVisible] = useState(increment);
-  const results = [...items.values()].filter(({ name }) => name.includes(query.trim()));
+  const [filter, setFilter] = useState<IngredientFilter>("all");
+  const [sort, setSort] = useState<IngredientSort>("default");
+  const results = listIngredients([...items.values()], index, { filter, sort, query });
   const counts = new Map(selected.map(({ itemId, count }) => [itemId, count]));
   return (
-    <section className="min-w-0 rounded-2xl border bg-card p-4" aria-labelledby="fertilizer-picker">
-      <h2 className="mb-3 text-lg font-semibold" id="fertilizer-picker">
-        选择原料
-      </h2>
-      <Input
-        type="search"
+    <section
+      className="flex min-h-0 min-w-0 flex-col gap-3 rounded-3xl bg-card p-4 max-lg:h-[min(36rem,70dvh)] lg:h-(--blend-height)"
+      aria-labelledby="fertilizer-picker"
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="text-lg font-semibold" id="fertilizer-picker">
+          选择原料
+        </h2>
+        <span className="text-sm text-muted-foreground tabular-nums">{results.length} 种</span>
+      </div>
+      <SearchInput
         placeholder="搜索原料名称"
-        aria-label="搜索原料"
+        ariaLabel="搜索原料"
         value={query}
-        onChange={(event) => {
-          setQuery(event.target.value);
-          setVisible(increment);
-        }}
+        onValueChange={setQuery}
       />
-      {results.length ? (
-        <ul className="mt-3 grid max-h-96 grid-cols-[repeat(auto-fill,minmax(5rem,1fr))] gap-2 overflow-y-auto overscroll-contain lg:max-h-128">
-          {results.slice(0, visible).map((source) => {
-            const count = counts.get(source.id);
-            const rank = index.ingredients.get(source.id)?.rank;
-            return (
-              <li className="min-w-0" key={source.id}>
-                <button
-                  type="button"
-                  className="relative flex w-full flex-col items-center gap-1 rounded-xl p-2 text-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                  disabled={full}
-                  aria-label={`加入${source.name}`}
-                  onClick={() => onAdd(source.id)}
-                >
-                  <ResourceImage
-                    image={source.image}
-                    alt=""
-                    variant="thumbnail"
-                    className="size-12 shrink-0 rounded-lg bg-muted"
-                  />
-                  <span className="line-clamp-2 w-full text-center">{source.name}</span>
-                  {rank !== undefined && <QualityBadge quality={rank} />}
-                  {count ? (
-                    <span className="absolute top-1 right-1 rounded-full bg-primary px-1.5 text-[0.7rem] text-primary-foreground tabular-nums">
-                      {count}
-                    </span>
-                  ) : null}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="py-4 text-sm text-muted-foreground">没有找到匹配的原料。</p>
-      )}
-      {visible < results.length && (
-        <Button
-          variant="ghost"
-          className="mt-2"
-          onClick={() => setVisible((value) => value + increment)}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Tabs
+          value={filter}
+          onValueChange={(next) => setFilter(next as IngredientFilter)}
+          aria-label="原料类型"
         >
-          显示更多原料
-        </Button>
+          <TabsList>
+            <TabsTrigger value="all">全部</TabsTrigger>
+            {fertilizerEffects.map((effect) => (
+              <TabsTrigger value={effect} key={effect}>
+                <ConceptIcon icon={icons[effect]} />
+                {fertilizerEffectLabels[effect]}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <Select
+          value={sort}
+          onValueChange={(next) => {
+            if (next !== null) setSort(next);
+          }}
+        >
+          <SelectTrigger aria-label="原料排序">
+            <SelectValue>{ingredientSorts.find(({ value }) => value === sort)?.label}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {ingredientSorts.map(({ value, label }) => (
+                <SelectItem value={value} key={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </div>
+      {results.length ? (
+        <IngredientGrid
+          // 切换筛选、排序或搜索后回到列表顶部。
+          key={`${filter}|${sort}|${query}`}
+          results={results}
+          data={data}
+          counts={counts}
+          full={full}
+          onToggle={onToggle}
+        />
+      ) : (
+        <p className="py-8 text-center text-sm text-muted-foreground">没有找到匹配的原料。</p>
       )}
     </section>
+  );
+}
+
+function IngredientGrid({
+  results,
+  data,
+  counts,
+  full,
+  onToggle,
+}: {
+  results: readonly Source[];
+  data: Topic;
+  counts: ReadonlyMap<number, number>;
+  full: boolean;
+  onToggle: (itemId: number) => void;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const columns = Math.max(1, Math.floor((width + gap) / (minTileWidth + gap)));
+  const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
+    count: Math.ceil(results.length / columns),
+    getScrollElement: () => scroller.current,
+    estimateSize: () => tileHeight,
+    gap,
+    overscan: 4,
+  });
+  return (
+    <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-2xl">
+      <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
+        {width > 0 &&
+          virtualizer.getVirtualItems().map((row) => (
+            <div
+              key={row.key}
+              data-index={row.index}
+              className="absolute inset-x-0 top-0 grid gap-2"
+              style={{
+                transform: `translateY(${row.start}px)`,
+                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+              }}
+            >
+              {results.slice(row.index * columns, (row.index + 1) * columns).map((source) => (
+                <IngredientTile
+                  key={source.id}
+                  source={source}
+                  data={data}
+                  count={counts.get(source.id)}
+                  disabled={full && !counts.has(source.id)}
+                  onToggle={onToggle}
+                />
+              ))}
+            </div>
+          ))}
+      </div>
+    </div>
+  );
+}
+
+function IngredientTile({
+  source,
+  data,
+  count,
+  disabled,
+  onToggle,
+}: {
+  source: Source;
+  data: Topic;
+  count: number | undefined;
+  disabled: boolean;
+  onToggle: (itemId: number) => void;
+}) {
+  const effects = data.index.ingredients.get(source.id)?.effects;
+  const active = fertilizerEffects.filter((effect) => (effects?.[effect] ?? 0) > 0);
+  return (
+    <button
+      type="button"
+      className={cn(
+        "relative flex min-w-0 items-center gap-2.5 rounded-2xl bg-muted/60 pr-3 pl-2 text-left transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50",
+        count && "bg-muted inset-ring-2 inset-ring-primary/60",
+      )}
+      style={{ height: tileHeight }}
+      disabled={disabled}
+      aria-pressed={count !== undefined}
+      aria-label={`${source.name}（${qualityNames[source.rank]}）`}
+      onClick={() => onToggle(source.id)}
+    >
+      <QualityThumbnail quality={source.rank} className="relative size-10">
+        <ResourceImage image={source.image} alt="" variant="thumbnail" className="size-8" />
+      </QualityThumbnail>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex items-center justify-between gap-2">
+          <span className="truncate text-sm font-medium">{source.name}</span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
+            {source.recycle && <CurrencyIcon currency={source.recycle.currency} />}
+            {source.recycleAmount === null ? "—" : priceFormat.format(source.recycleAmount)}
+          </span>
+        </span>
+        <span className="flex items-center gap-2.5 text-xs whitespace-nowrap tabular-nums">
+          {active.length ? (
+            active.map((effect) => (
+              <span className="inline-flex items-center" key={effect}>
+                <ConceptIcon icon={data.icons[effect]} className="size-4" />+{effects?.[effect]}
+              </span>
+            ))
+          ) : (
+            <span className="text-muted-foreground">无肥料点数</span>
+          )}
+        </span>
+      </span>
+    </button>
   );
 }

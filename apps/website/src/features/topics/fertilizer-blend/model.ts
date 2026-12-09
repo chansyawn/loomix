@@ -1,4 +1,8 @@
-import { fertilizerEffects, type FertilizerBlend } from "@loomix/schema/fertilizer-blend";
+import {
+  fertilizerEffects,
+  type FertilizerBlend,
+  type FertilizerEffect,
+} from "@loomix/schema/fertilizer-blend";
 import { z } from "zod";
 
 export const fertilizerEffectLabels = { yield: "生长", vigor: "健壮", maturity: "发育" } as const;
@@ -8,6 +12,63 @@ export const fertilizerBlendSearch = z.object({
 export type FertilizerBlendSearch = z.infer<typeof fertilizerBlendSearch>;
 export type Ingredient = FertilizerBlend["ingredients"][number];
 export type IngredientSelection = { itemId: number; count: number };
+
+export type IngredientFilter = "all" | FertilizerEffect;
+export const ingredientSorts = [
+  { value: "default", label: "默认排序" },
+  { value: "points-desc", label: "肥料点数从高到低" },
+  { value: "points-asc", label: "肥料点数从低到高" },
+  { value: "price-desc", label: "回收价从高到低" },
+  { value: "price-asc", label: "回收价从低到高" },
+] as const;
+export type IngredientSort = (typeof ingredientSorts)[number]["value"];
+
+// “全部”页签下按三项效果点数之和比较，单项页签下只比较该项。
+export function ingredientPoints(ingredient: Ingredient, filter: IngredientFilter) {
+  if (filter !== "all") return ingredient.effects[filter];
+  return fertilizerEffects.reduce((sum, effect) => sum + ingredient.effects[effect], 0);
+}
+
+export function listIngredients<
+  T extends { id: number; name: string; recycleAmount: number | null },
+>(
+  items: readonly T[],
+  index: ReturnType<typeof indexFertilizerBlend>,
+  { filter, sort, query }: { filter: IngredientFilter; sort: IngredientSort; query: string },
+): T[] {
+  const keyword = query.trim();
+  const matched = items.flatMap((item) => {
+    const ingredient = index.ingredients.get(item.id);
+    if (!ingredient || !item.name.includes(keyword)) return [];
+    if (filter !== "all" && ingredient.effects[filter] <= 0) return [];
+    return [{ item, points: ingredientPoints(ingredient, filter) }];
+  });
+  if (sort === "default") return matched.map(({ item }) => item);
+  const direction = sort.endsWith("desc") ? -1 : 1;
+  const byPoints = sort.startsWith("points");
+  // 缺少回收价的物品在两个方向下都排在最后。
+  return [...matched]
+    .sort((a, b) => {
+      const left = byPoints ? a.points : a.item.recycleAmount;
+      const right = byPoints ? b.points : b.item.recycleAmount;
+      if (left === right) return 0;
+      if (left === null) return 1;
+      if (right === null) return -1;
+      return (left - right) * direction;
+    })
+    .map(({ item }) => item);
+}
+
+// 客户端可达的种植能力等级。数据里超过最高显示等级的档位在游戏中无法达到，不提供选择。
+export function selectableLevels(data: FertilizerBlend) {
+  return data.levels
+    .filter(({ level, displayLevel }) => level === displayLevel)
+    .map(({ level }) => level);
+}
+
+export function defaultLevel(data: FertilizerBlend) {
+  return Math.max(...selectableLevels(data));
+}
 
 export function indexFertilizerBlend(data: FertilizerBlend) {
   return {
