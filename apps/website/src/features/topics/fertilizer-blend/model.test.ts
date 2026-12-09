@@ -5,6 +5,8 @@ import {
   defaultLevel,
   fertilizerBlendSearch,
   indexFertilizerBlend,
+  levelOutputCap,
+  levelUnlockedEffects,
   listIngredients,
   selectableLevels,
   selectInitialIngredient,
@@ -114,4 +116,12 @@ test("可选等级只包含显示等级等于档位的档位，默认选最高�
   blend.levels = [tier(1, 1), tier(2, 2), tier(3, 3), tier(4, 3)];
   expect(selectableLevels(blend)).toEqual([1, 2, 3]);
   expect(defaultLevel(blend)).toBe(3);
+});
+
+test("等级产出上限取最高档产出，解锁效果按解锁等级匹配", () => {
+  expect(levelOutputCap(data, 3)).toBe(15);
+  expect(levelOutputCap(data, 99)).toBeUndefined();
+  expect(levelUnlockedEffects(data, 3)).toEqual(["yield"]);
+  expect(levelUnlockedEffects(data, 4)).toEqual(["vigor"]);
+  expect(levelUnlockedEffects(data, 5)).toEqual([]);
 });

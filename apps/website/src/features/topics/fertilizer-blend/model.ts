@@ -66,6 +66,17 @@ export function selectableLevels(data: FertilizerBlend) {
     .map(({ level }) => level);
 }
 
+// 该等级档位的产出上限。
+export function levelOutputCap(data: FertilizerBlend, level: number) {
+  const tier = data.levels.find((entry) => entry.level === level);
+  return tier ? Math.max(...tier.output.map(({ max }) => max)) : undefined;
+}
+
+// 该等级新解锁的效果。
+export function levelUnlockedEffects(data: FertilizerBlend, level: number) {
+  return fertilizerEffects.filter((effect) => data.unlockLevels[effect] === level);
+}
+
 export function defaultLevel(data: FertilizerBlend) {
   return Math.max(...selectableLevels(data));
 }

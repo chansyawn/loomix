@@ -154,7 +154,7 @@ function IngredientGrid({
     overscan: 4,
   });
   return (
-    <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-2xl">
+    <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto rounded-2xl">
       <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
         {width > 0 &&
           virtualizer.getVirtualItems().map((row) => (

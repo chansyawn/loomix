@@ -19,12 +19,22 @@ import type { loadFertilizerBlendTopic } from "./data";
 import {
   calculateFertilizerBlend,
   fertilizerEffectLabels,
+  levelOutputCap,
+  levelUnlockedEffects,
   selectableLevels,
   type IngredientSelection,
 } from "./model";
 
 type Topic = Awaited<ReturnType<typeof loadFertilizerBlendTopic>>;
 const formatPercent = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 3 });
+// 等级选项的小字注释：有新解锁的效果就写解锁，否则写产出上限。
+function levelNote(blend: Topic["blend"], level: number) {
+  const unlocked = levelUnlockedEffects(blend, level);
+  if (unlocked.length)
+    return `解锁${unlocked.map((effect) => fertilizerEffectLabels[effect]).join("、")}`;
+  const cap = levelOutputCap(blend, level);
+  return cap === undefined ? "" : `产出上限 ${cap} 份`;
+}
 const minutesLabel = (minutes: number) =>
   minutes
     ? [
@@ -54,9 +64,13 @@ export function BlendPanel({
 }) {
   const { blend, index, items, icons } = data;
   const result = calculateFertilizerBlend(blend, index, level, selected);
+  const outputCap = levelOutputCap(blend, level);
   return (
     <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:max-h-(--blend-height)">
-      <section className="shrink-0 rounded-3xl bg-card p-4" aria-labelledby="fertilizer-preview">
+      <section
+        className="shrink-0 rounded-3xl bg-card p-4 max-lg:order-2"
+        aria-labelledby="fertilizer-preview"
+      >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h2 id="fertilizer-preview" className="text-lg font-semibold">
             肥料效果预览
@@ -74,11 +88,16 @@ export function BlendPanel({
               <SelectTrigger aria-labelledby="fertilizer-farming-level">
                 <SelectValue>{level} 级</SelectValue>
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="w-max min-w-(--anchor-width)">
                 <SelectGroup>
                   {selectableLevels(blend).map((entry) => (
                     <SelectItem value={entry} key={entry}>
-                      {entry} 级
+                      <span className="flex w-full items-baseline justify-between gap-4">
+                        <span>{entry} 级</span>
+                        <span className="text-xs text-muted-foreground">
+                          {levelNote(blend, entry)}
+                        </span>
+                      </span>
                     </SelectItem>
                   ))}
                 </SelectGroup>
@@ -136,10 +155,17 @@ export function BlendPanel({
                 <ConceptIcon icon={icons.output} />
                 预计产出
               </dt>
-              <dd className="mt-1 text-xl font-semibold tabular-nums">
-                {result?.output
-                  ? `${result.output.min === result.output.max ? result.output.min : `${result.output.min}–${result.output.max}`} 份`
-                  : "—"}
+              <dd className="mt-1 flex items-baseline justify-between gap-2">
+                <span className="text-xl font-semibold tabular-nums">
+                  {result?.output
+                    ? `${result.output.min === result.output.max ? result.output.min : `${result.output.min}–${result.output.max}`} 份`
+                    : "—"}
+                </span>
+                {outputCap !== undefined && (
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    上限 {outputCap} 份
+                  </span>
+                )}
               </dd>
             </div>
             <div className="rounded-2xl bg-muted/60 p-3">
@@ -155,7 +181,7 @@ export function BlendPanel({
         </div>
       </section>
       <section
-        className="flex min-h-0 flex-col rounded-3xl bg-card p-4"
+        className="flex min-h-0 flex-col rounded-3xl bg-card p-4 max-lg:order-1"
         aria-labelledby="fertilizer-ingredients"
       >
         <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
@@ -171,13 +197,13 @@ export function BlendPanel({
           </Button>
         </div>
         {selected.length ? (
-          <ul className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain max-lg:max-h-[min(24rem,60dvh)]">
+          <ul className="flex min-h-0 flex-col gap-2 overflow-y-auto max-lg:max-h-[min(24rem,60dvh)]">
             {selected.map((item) => {
               const source = items.get(item.itemId);
               if (!source) return null;
               return (
                 <li
-                  className="flex min-w-0 flex-wrap items-center gap-2 rounded-2xl bg-muted/60 p-2"
+                  className="flex min-w-0 items-center gap-2 rounded-2xl bg-muted/60 p-2"
                   key={item.itemId}
                 >
                   <QualityThumbnail quality={source.rank} className="size-11">
@@ -190,14 +216,16 @@ export function BlendPanel({
                   </QualityThumbnail>
                   {source.listed ? (
                     <Link
-                      className="min-w-24 flex-1 text-sm font-medium hover:underline"
+                      className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
                       to="/catalog/$id"
                       params={{ id: String(source.id) }}
                     >
                       {source.name}
                     </Link>
                   ) : (
-                    <span className="min-w-24 flex-1 text-sm font-medium">{source.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                      {source.name}
+                    </span>
                   )}
                   <Button
                     size="icon-sm"
@@ -258,18 +286,17 @@ function IngredientQuantity({
   const [empty, setEmpty] = useState(false);
   return (
     <Input
-      type="number"
+      type="text"
       inputMode="numeric"
-      className="w-16"
-      min={1}
-      max={max}
+      pattern="[0-9]*"
+      className="w-14 shrink-0 text-center"
       value={empty ? "" : count}
       aria-label={label}
       onBlur={() => setEmpty(false)}
       onChange={(event) => {
-        const value = event.target.valueAsNumber;
-        setEmpty(Number.isNaN(value));
-        if (Number.isFinite(value)) onChange(Math.max(1, value));
+        const text = event.target.value.replace(/\D/g, "");
+        setEmpty(text === "");
+        if (text !== "") onChange(Math.min(max, Math.max(1, Number(text))));
       }}
     />
   );
