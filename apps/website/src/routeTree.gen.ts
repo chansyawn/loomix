@@ -14,7 +14,7 @@ import { Route as CatalogRouteImport } from './routes/catalog'
 import { Route as CreaturesRouteImport } from './routes/creatures'
 import { Route as DishesRouteImport } from './routes/dishes'
 import { Route as DressUpRouteImport } from './routes/dress-up'
-import { Route as FertilizerBlendRouteImport } from './routes/fertilizer-blend'
+import { Route as FertilizerRouteImport } from './routes/fertilizer'
 import { Route as FlowersRouteImport } from './routes/flowers'
 import { Route as FurnitureRouteImport } from './routes/furniture'
 import { Route as HairDyeingRouteImport } from './routes/hair-dyeing'
@@ -56,9 +56,9 @@ const DressUpRoute = DressUpRouteImport.update({
   path: '/dress-up',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FertilizerBlendRoute = FertilizerBlendRouteImport.update({
-  id: '/fertilizer-blend',
-  path: '/fertilizer-blend',
+const FertilizerRoute = FertilizerRouteImport.update({
+  id: '/fertilizer',
+  path: '/fertilizer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FlowersRoute = FlowersRouteImport.update({
@@ -143,7 +143,7 @@ export interface FileRoutesByFullPath {
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
   '/dress-up': typeof DressUpRoute
-  '/fertilizer-blend': typeof FertilizerBlendRoute
+  '/fertilizer': typeof FertilizerRoute
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
@@ -166,7 +166,7 @@ export interface FileRoutesByTo {
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
   '/dress-up': typeof DressUpRoute
-  '/fertilizer-blend': typeof FertilizerBlendRoute
+  '/fertilizer': typeof FertilizerRoute
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
@@ -190,7 +190,7 @@ export interface FileRoutesById {
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
   '/dress-up': typeof DressUpRoute
-  '/fertilizer-blend': typeof FertilizerBlendRoute
+  '/fertilizer': typeof FertilizerRoute
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
@@ -215,7 +215,7 @@ export interface FileRouteTypes {
     | '/creatures'
     | '/dishes'
     | '/dress-up'
-    | '/fertilizer-blend'
+    | '/fertilizer'
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
@@ -238,7 +238,7 @@ export interface FileRouteTypes {
     | '/creatures'
     | '/dishes'
     | '/dress-up'
-    | '/fertilizer-blend'
+    | '/fertilizer'
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
@@ -261,7 +261,7 @@ export interface FileRouteTypes {
     | '/creatures'
     | '/dishes'
     | '/dress-up'
-    | '/fertilizer-blend'
+    | '/fertilizer'
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
@@ -285,7 +285,7 @@ export interface RootRouteChildren {
   CreaturesRoute: typeof CreaturesRoute
   DishesRoute: typeof DishesRoute
   DressUpRoute: typeof DressUpRoute
-  FertilizerBlendRoute: typeof FertilizerBlendRoute
+  FertilizerRoute: typeof FertilizerRoute
   FlowersRoute: typeof FlowersRoute
   FurnitureRoute: typeof FurnitureRoute
   HairDyeingRoute: typeof HairDyeingRoute
@@ -340,11 +340,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DressUpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/fertilizer-blend': {
-      id: '/fertilizer-blend'
-      path: '/fertilizer-blend'
-      fullPath: '/fertilizer-blend'
-      preLoaderRoute: typeof FertilizerBlendRouteImport
+    '/fertilizer': {
+      id: '/fertilizer'
+      path: '/fertilizer'
+      fullPath: '/fertilizer'
+      preLoaderRoute: typeof FertilizerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/flowers': {
@@ -461,7 +461,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreaturesRoute: CreaturesRoute,
   DishesRoute: DishesRoute,
   DressUpRoute: DressUpRoute,
-  FertilizerBlendRoute: FertilizerBlendRoute,
+  FertilizerRoute: FertilizerRoute,
   FlowersRoute: FlowersRoute,
   FurnitureRoute: FurnitureRoute,
   HairDyeingRoute: HairDyeingRoute,

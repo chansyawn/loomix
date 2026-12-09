@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@/ui/components/select";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/components/tabs";
-import type { loadFertilizerBlendTopic } from "./data";
+import type { loadFertilizerTopic } from "./data";
 import {
   fertilizerEffectLabels,
   ingredientSorts,
@@ -26,7 +26,7 @@ import {
   type IngredientSort,
 } from "./model";
 
-type Topic = Awaited<ReturnType<typeof loadFertilizerBlendTopic>>;
+type Topic = Awaited<ReturnType<typeof loadFertilizerTopic>>;
 type Source = Topic["items"] extends Map<number, infer T> ? T : never;
 
 const gap = 8;

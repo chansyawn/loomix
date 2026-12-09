@@ -10,11 +10,11 @@ import { createResourceReader } from "@/features/resources/reader";
 import { defaultShopId } from "@/features/shops/location";
 import { indexItemRecycleQuotes } from "@/features/shops/quotes";
 import { baseRecycleAmount } from "@/features/shops/recycle-price";
-import { indexFertilizerBlend } from "./model";
+import { indexFertilizer } from "./model";
 
 const documents = new Map<string, Promise<FertilizerBlend>>();
 
-export function readFertilizerBlend(read: ReturnType<typeof createResourceReader>) {
+export function readFertilizerDocument(read: ReturnType<typeof createResourceReader>) {
   return read("fertilizer-blend", parseFertilizerBlend, documents);
 }
 
@@ -34,14 +34,14 @@ function fertilizerIconIndex({ byId }: ConceptImageIndex["fertilizer"]): Fertili
   };
 }
 
-export async function loadFertilizerBlendTopic(read = createResourceReader()) {
+export async function loadFertilizerTopic(read = createResourceReader()) {
   const [blend, catalog, imageIndex] = await Promise.all([
-    readFertilizerBlend(read),
+    readFertilizerDocument(read),
     read("catalog", parseCatalog),
     read("image-index", parseImageIndex),
   ]);
   const image = createImageResolver(imageIndex);
-  const index = indexFertilizerBlend(blend);
+  const index = indexFertilizer(blend);
   const icons = fertilizerIconIndex(indexConceptImages(imageIndex.conceptIcons, image).fertilizer);
   const ids = new Set(index.ingredients.keys());
   const quotes = indexItemRecycleQuotes(
@@ -78,7 +78,7 @@ export async function readFertilizerItem(
   id: number,
   getIcons: () => ConceptImageIndex["fertilizer"],
 ) {
-  const data = await readFertilizerBlend(read);
+  const data = await readFertilizerDocument(read);
   const ingredient = data.ingredients.find(({ itemId }) => itemId === id);
   return {
     ingredient,

@@ -8,7 +8,7 @@ import { creatureVignettes } from "../../vignettes/view";
 import type { CatalogEntryRow } from "../data/catalog";
 import type { CatalogDetailData } from "./data";
 import { vignetteGameplayUses } from "./gameplay-uses-model";
-import { readFertilizerItem } from "../../topics/fertilizer-blend/data";
+import { readFertilizerItem } from "../../topics/fertilizer/data";
 import { readHairDyeingData } from "../dress-up/hair-dyeing";
 import { buildFlowerDyeing } from "../../topics/hair-dyeing/model";
 import { flowerDyeingUses } from "../../topics/hair-dyeing/query";
@@ -20,8 +20,7 @@ export function itemRelationReaders(
   item: Extract<CatalogEntryRow["record"], { kind: string }>,
 ) {
   return {
-    fertilizerBlend: () =>
-      readFertilizerItem(read, item.id, () => data.index.indexes.icons.fertilizer),
+    fertilizer: () => readFertilizerItem(read, item.id, () => data.index.indexes.icons.fertilizer),
     utilityDyeing:
       item.kind === "utilityItem"
         ? async () => utilityDyeingUses(await readHairDyeingData(read), item.id)

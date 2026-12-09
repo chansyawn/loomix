@@ -8,10 +8,10 @@ import { z } from "zod";
 import { createNameMatcher } from "@/features/name-search/matcher";
 
 export const fertilizerEffectLabels = { yield: "生长", vigor: "健壮", maturity: "发育" } as const;
-export const fertilizerBlendSearch = z.object({
+export const fertilizerSearch = z.object({
   itemId: z.int().positive().optional().catch(undefined),
 });
-export type FertilizerBlendSearch = z.infer<typeof fertilizerBlendSearch>;
+export type FertilizerSearch = z.infer<typeof fertilizerSearch>;
 export type Ingredient = FertilizerBlend["ingredients"][number];
 export type IngredientSelection = { itemId: number; count: number };
 
@@ -78,7 +78,7 @@ export function levelUnlockedEffects(data: FertilizerBlend, level: number) {
   return fertilizerEffects.filter((effect) => effectUnlockLevel(data, effect) === level);
 }
 
-export function indexFertilizerBlend(data: FertilizerBlend) {
+export function indexFertilizer(data: FertilizerBlend) {
   return {
     ingredients: new Map(data.ingredients.map((entry) => [entry.itemId, entry])),
   };
@@ -102,16 +102,16 @@ export function setIngredientCount(
 }
 
 export function selectInitialIngredient(
-  index: ReturnType<typeof indexFertilizerBlend>,
-  search: FertilizerBlendSearch,
+  index: ReturnType<typeof indexFertilizer>,
+  search: FertilizerSearch,
 ): IngredientSelection | undefined {
   const { itemId } = search;
   if (itemId !== undefined && index.ingredients.has(itemId)) return { itemId, count: 1 };
 }
 
-export function calculateFertilizerBlend(
+export function calculateFertilizer(
   data: FertilizerBlend,
-  index: ReturnType<typeof indexFertilizerBlend>,
+  index: ReturnType<typeof indexFertilizer>,
   level: number,
   items: readonly IngredientSelection[],
 ) {

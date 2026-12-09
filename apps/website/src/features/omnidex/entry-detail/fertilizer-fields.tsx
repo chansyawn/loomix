@@ -4,10 +4,10 @@ import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import type { ResourceState } from "@/features/resources/use-resource";
-import type { FertilizerIcons, readFertilizerItem } from "@/features/topics/fertilizer-blend/data";
-import { fertilizerEffectLabels, type Ingredient } from "@/features/topics/fertilizer-blend/model";
+import type { FertilizerIcons, readFertilizerItem } from "@/features/topics/fertilizer/data";
+import { fertilizerEffectLabels, type Ingredient } from "@/features/topics/fertilizer/model";
 
-export function fertilizerBlendFields(
+export function fertilizerDetailFields(
   state?: ResourceState<Awaited<ReturnType<typeof readFertilizerItem>>>,
 ): DetailField[] {
   if (state?.status === "error")
@@ -19,7 +19,7 @@ export function fertilizerBlendFields(
     fields.push({
       kind: "content",
       label: "配肥用途",
-      anchor: "fertilizer-blend",
+      anchor: "fertilizer",
       fullWidth: true,
       value: <IngredientUses ingredient={ingredient} icons={icons} />,
     });
@@ -45,7 +45,7 @@ function IngredientUses({ ingredient, icons }: { ingredient: Ingredient; icons: 
           </span>
         ))}
       <Link
-        to="/fertilizer-blend"
+        to="/fertilizer"
         search={{ itemId: ingredient.itemId }}
         className="inline-flex items-center gap-0.5 text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
       >

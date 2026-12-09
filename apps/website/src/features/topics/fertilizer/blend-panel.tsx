@@ -17,9 +17,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/ui/components/select";
-import type { loadFertilizerBlendTopic } from "./data";
+import type { loadFertilizerTopic } from "./data";
 import {
-  calculateFertilizerBlend,
+  calculateFertilizer,
   effectUnlockLevel,
   fertilizerEffectLabels,
   levelOutputCap,
@@ -27,7 +27,7 @@ import {
   type IngredientSelection,
 } from "./model";
 
-type Topic = Awaited<ReturnType<typeof loadFertilizerBlendTopic>>;
+type Topic = Awaited<ReturnType<typeof loadFertilizerTopic>>;
 const formatPercent = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 3 });
 const effectArc = "M 14.56 61 A 34 34 0 1 1 73.44 61";
 
@@ -69,7 +69,7 @@ export function BlendPanel({
   onClear: () => void;
 }) {
   const { blend, index, items, icons } = data;
-  const result = calculateFertilizerBlend(blend, index, level, selected);
+  const result = calculateFertilizer(blend, index, level, selected);
   const outputCap = levelOutputCap(blend, level);
   return (
     <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:max-h-(--blend-height) lg:[reading-flow:flex-visual]">
