@@ -1,5 +1,3 @@
-"use no memo";
-
 import { cn } from "cn";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useRef, useState } from "react";
@@ -136,6 +134,8 @@ function IngredientGrid({
   full: boolean;
   onToggle: (itemId: number) => void;
 }) {
+  "use no memo";
+  // Virtual 实例是可变对象，每次渲染都需重新读取其可见范围。
   const scroller = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {

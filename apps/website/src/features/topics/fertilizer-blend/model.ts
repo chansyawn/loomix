@@ -4,6 +4,7 @@ import {
   type FertilizerEffect,
 } from "@loomix/schema/fertilizer-blend";
 import { z } from "zod";
+import { createNameMatcher } from "@/features/name-search/matcher";
 
 export const fertilizerEffectLabels = { yield: "生长", vigor: "健壮", maturity: "发育" } as const;
 export const fertilizerBlendSearch = z.object({
@@ -36,10 +37,10 @@ export function listIngredients<
   index: ReturnType<typeof indexFertilizerBlend>,
   { filter, sort, query }: { filter: IngredientFilter; sort: IngredientSort; query: string },
 ): T[] {
-  const keyword = query.trim();
+  const matchesName = createNameMatcher(query);
   const matched = items.flatMap((item) => {
     const ingredient = index.ingredients.get(item.id);
-    if (!ingredient || !item.name.includes(keyword)) return [];
+    if (!ingredient || !matchesName(item.name)) return [];
     if (filter !== "all" && ingredient.effects[filter] <= 0) return [];
     return [{ item, points: ingredientPoints(ingredient, filter) }];
   });

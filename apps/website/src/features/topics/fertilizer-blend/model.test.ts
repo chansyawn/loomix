@@ -100,6 +100,10 @@ test("原料列表按效果筛选，按点数或回收价排序且缺少回收�
   expect(list("all", "price-asc")).toEqual([30128, 120121]);
   expect(list("all", "price-desc")).toEqual([30128, 120121]);
   expect(list("all", "default", "玉")).toEqual([120121]);
+  expect(list("all", "default", "yumi")).toEqual([120121]);
+  expect(list("all", "default", "sui")).toEqual([30128]);
+  expect(list("all", "default", "ym")).toEqual([120121]);
+  expect(list("all", "default", "zzz")).toEqual([]);
 });
 
 test("可选等级只包含显示等级等于档位的档位，默认选最高一级", () => {
