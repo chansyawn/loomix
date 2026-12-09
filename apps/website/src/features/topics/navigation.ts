@@ -8,8 +8,8 @@ export const topicsNavigation = {
   title: "谷地工具",
   items: [
     shopsItem,
-    { title: "染发配方", to: "/hair-dyeing", icon: PaletteIcon },
-    flowersItem,
     { title: "配肥", to: "/fertilizer-blend", icon: LeafIcon },
+    flowersItem,
+    { title: "染发配方", to: "/hair-dyeing", icon: PaletteIcon },
   ],
 } as const;
