@@ -18,7 +18,7 @@ import { utilityUseSections } from "../miscellaneous/utility-uses-presentation";
 import { plantsDetailPresentation } from "../plants/detail-presentation";
 import type { CatalogDetailPresentation } from "./catalog-detail-presentation";
 import { catalogEntryNavigation } from "./detail-navigation";
-import { fertilizerBlendSections } from "./fertilizer-blend-sections";
+import { fertilizerBlendFields } from "./fertilizer-blend-sections";
 import { gameplayUseSections } from "./gameplay-uses";
 import type { catalogGameplayUses } from "./gameplay-uses-model";
 import type { ItemRelationReaders } from "./item-relations";
@@ -171,11 +171,11 @@ export function CatalogEntryPage({
       },
       ...(model.category === "miscellaneous" ? paymentShopFields(model.paymentShops) : []),
     ],
+    fertilizerFields: fertilizerBlendFields(fertilizerBlend),
     priceFields: priceFields(record.name, quotes, recycle),
     giftPreferences: giftPreferenceGroup(gifts),
   });
   if (useSections) detailSections.push(...useSections);
-  detailSections.push(...fertilizerBlendSections(fertilizerBlend));
   const dyeingContent =
     flowerDyeing?.status === "error" ? (
       <RelationLoadError label="花朵染发用途" retry={flowerDyeing.retry} />

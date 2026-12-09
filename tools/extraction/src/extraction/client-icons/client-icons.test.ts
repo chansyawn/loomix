@@ -2,6 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { clientReadRecordsFixture } from "../fixtures/client-read-records.ts";
 import { emptyFlowerHybridization } from "../fixtures/flower-hybridization.ts";
 import { assemble } from "../assemble/index.ts";
+import { fertilizerIcons } from "../source/fertilizer-blend/icons.ts";
 import { imageCollector } from "../source/images.ts";
 import { createFixture } from "../source/neighbors/fixtures/tables.ts";
 import { verifyClientIconSources } from "../../verify/client-icons.ts";
@@ -73,7 +74,14 @@ test("保留页签复合键、复用及空槽位，独立验收拒绝串换和�
   onTestFinished(fixture.cleanup);
   const tables = fixture.input.tables;
   const images = imageCollector([asset], packages);
-  const icons = readClientIcons(tables, new Map(), clientIconResolver([asset], images.locate));
+  const resolveAsset = clientIconResolver([asset], images.locate);
+  // 配肥图标复用同一张原图，保持原图对象数量不变。
+  const fertilizerReferences = new Set<string>(fertilizerIcons.map((icon) => icon.reference));
+  const icons = readClientIcons(tables, new Map(), (ref) =>
+    fertilizerReferences.has(ref)
+      ? { ...resolveAsset(reference), reference: ref }
+      : resolveAsset(ref),
+  );
   expect(icons.omnidexTabs.map((tab) => [tab.groupId, tab.id])).toEqual([
     [1, 101],
     [2, 101],

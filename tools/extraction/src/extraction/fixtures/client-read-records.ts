@@ -16,6 +16,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
       omnidexTabs: [],
       furnitureCategories: [],
       dressUpParts: [],
+      fertilizer: [],
       dishes: [],
     },
     vignettes: { templates: [], candidates: [], proofs: [], rows: [] },

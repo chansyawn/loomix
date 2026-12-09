@@ -13,14 +13,9 @@ const positive = z.number().int().positive();
 const nonnegative = z.number().int().nonnegative();
 const ingredient = z.strictObject({
   itemId: IdSchema,
-  variants: z
-    .strictObject({
-      rank: QualitySchema,
-      score: z.number().nonnegative(),
-      effects: effectValues,
-    })
-    .array()
-    .min(1),
+  rank: QualitySchema,
+  score: z.number().nonnegative(),
+  effects: effectValues,
 });
 const level = z.strictObject({
   level: positive,
@@ -59,12 +54,6 @@ export const FertilizerBlendSchema = z
     unique(
       data.levels.map(({ level }) => level),
       ["levels"],
-    );
-    data.ingredients.forEach(({ variants }, index) =>
-      unique(
-        variants.map(({ rank }) => rank),
-        ["ingredients", index, "variants"],
-      ),
     );
     data.levels.forEach(({ output, time }, index) => {
       unique(

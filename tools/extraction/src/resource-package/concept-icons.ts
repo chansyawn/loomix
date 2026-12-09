@@ -1,9 +1,15 @@
 import type { ConceptIcons } from "@loomix/schema/assets";
 import type { ClientIconRecords, ClientIconSlot } from "../extraction/client-icons/model.ts";
-function image(slot: ClientIconSlot) {
+function image(slot: Pick<ClientIconSlot, "image">) {
   return slot.image ? { assetId: slot.image.object, variant: "concept-icon" as const } : null;
 }
-function entry({ id, name, icon }: ClientIconRecords["effects"][number]) {
+function entry({
+  id,
+  name,
+  icon,
+}: Pick<ClientIconRecords["effects"][number], "id" | "name"> & {
+  icon: Pick<ClientIconSlot, "image">;
+}) {
   return { id, name, image: image(icon) };
 }
 export function conceptIconIndex(records: ClientIconRecords): ConceptIcons {
@@ -14,6 +20,7 @@ export function conceptIconIndex(records: ClientIconRecords): ConceptIcons {
     habits: records.habits.map(entry),
     giftPreferences: records.giftPreferences.map(entry),
     dressUpParts: records.dressUpParts.map(entry),
+    fertilizer: records.fertilizer.map(entry),
     omnidexTabs: records.omnidexTabs.map((row) => ({ ...entry(row), groupId: row.groupId })),
     furnitureCategories: records.furnitureCategories.map(
       ({ id, category, subcategory, categoryIcon, subcategoryIcon }) => ({

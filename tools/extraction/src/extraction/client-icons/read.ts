@@ -3,6 +3,7 @@ import { recipeEffectIds } from "../source/catalog/effect-ids.ts";
 import type { TableRow } from "../types.ts";
 import type { ClientIconImage, ClientIconRecords, ClientIconSlot } from "./model.ts";
 import { profile } from "../../profile.ts";
+import { fertilizerIcons } from "../source/fertilizer-blend/icons.ts";
 
 export function readClientIcons(
   tables: Tables,
@@ -88,6 +89,11 @@ export function readClientIcons(
       subcategoryIcon: slot(row, 7),
     })),
     dressUpParts: ordered(profile.roots.dressUpParts).map((row) => entry(row, 1, 4)),
+    fertilizer: fertilizerIcons.map(({ id, name, reference }) => ({
+      id,
+      name,
+      icon: { image: resolve(reference) },
+    })),
     dishes,
   };
 }

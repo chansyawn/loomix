@@ -52,6 +52,7 @@ export function overviewFieldGroups(
     priceFields = [],
     relatedFields = [],
     encounterFields = [],
+    fertilizerFields = [],
     giftPreferences,
   }: {
     basicFields?: readonly DetailField[];
@@ -60,6 +61,7 @@ export function overviewFieldGroups(
     priceFields?: readonly DetailField[];
     relatedFields?: readonly DetailField[];
     encounterFields?: readonly DetailField[];
+    fertilizerFields?: readonly DetailField[];
     giftPreferences?: DetailFieldGroup;
   } = {},
 ): DetailFieldGroup[] {
@@ -103,6 +105,10 @@ export function overviewFieldGroups(
   }
   fields.push(...basicFields, ...(presentation.fields ?? []), ...attributes);
   const conditions = presentation.encounterConditions;
+  const effects = presentation.consumptionEffects ?? {
+    title: "产出与效果",
+    fields: presentation.resultFields ?? [],
+  };
   const groups: DetailFieldGroup[] = [
     { title: "基本信息", fields },
     {
@@ -116,10 +122,7 @@ export function overviewFieldGroups(
         ...priceFields,
       ],
     },
-    presentation.consumptionEffects ?? {
-      title: "产出与效果",
-      fields: presentation.resultFields ?? [],
-    },
+    { ...effects, fields: [...effects.fields, ...fertilizerFields] },
     { title: "关联条目", fields: [...(presentation.relatedFields ?? []), ...relatedFields] },
     ...(giftPreferences ? [giftPreferences] : []),
     { title: "浏览标签", maxColumns: 2, fields: tags },

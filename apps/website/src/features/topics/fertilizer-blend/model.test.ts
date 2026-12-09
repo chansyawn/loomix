@@ -12,11 +12,15 @@ const data = emptyFertilizerBlend();
 data.ingredients = [
   {
     itemId: 30128,
-    variants: [{ rank: 0, score: 1, effects: { yield: 0, vigor: 0.5, maturity: 0 } }],
+    rank: 0,
+    score: 1,
+    effects: { yield: 0, vigor: 0.5, maturity: 0 },
   },
   {
     itemId: 120121,
-    variants: [{ rank: 0, score: 3, effects: { yield: 5, vigor: 5, maturity: 5 } }],
+    rank: 0,
+    score: 3,
+    effects: { yield: 5, vigor: 5, maturity: 5 },
   },
 ];
 data.levels = [
@@ -35,7 +39,7 @@ data.levels = [
   },
 ];
 const index = indexFertilizerBlend(data);
-const stone = (count: number) => ({ itemId: 30128, rank: 0, count });
+const stone = (count: number) => ({ itemId: 30128, count });
 
 test("按严格门槛和种植等级计算预计份数与耗时", () => {
   expect(calculateFertilizerBlend(data, index, 3, [])?.output).toBeUndefined();
@@ -55,23 +59,23 @@ test("按严格门槛和种植等级计算预计份数与耗时", () => {
 test("效果位保留小数，累加后显示封顶，限制整桶原料件数", () => {
   expect(calculateFertilizerBlend(data, index, 3, [stone(1)])?.effects.vigor).toBe(0.5);
   expect(
-    calculateFertilizerBlend(data, index, 3, [{ itemId: 120121, rank: 0, count: 21 }])?.effects,
+    calculateFertilizerBlend(data, index, 3, [{ itemId: 120121, count: 21 }])?.effects,
   ).toEqual({ yield: 100, vigor: 100, maturity: 100 });
-  expect(setIngredientCount([stone(40)], { itemId: 120121, rank: 0, count: 11 }, 50)).toEqual([
+  expect(setIngredientCount([stone(40)], { itemId: 120121, count: 11 }, 50)).toEqual([
     stone(40),
-    { itemId: 120121, rank: 0, count: 10 },
+    { itemId: 120121, count: 10 },
   ]);
   expect(calculateFertilizerBlend(data, index, 3, [stone(51)])).toBeNull();
 });
 
-test("详情带入只接受同一物品已配置的品质并初始化一份", () => {
+test("详情带入只接受已配置的原料并初始化一份", () => {
+  expect(selectInitialIngredient(index, fertilizerBlendSearch.parse({ itemId: 30128 }))).toEqual(
+    stone(1),
+  );
   expect(
-    selectInitialIngredient(index, fertilizerBlendSearch.parse({ itemId: 30128, rank: 0 })),
-  ).toEqual(stone(1));
-  expect(
-    selectInitialIngredient(index, fertilizerBlendSearch.parse({ itemId: 30128, rank: 1 })),
+    selectInitialIngredient(index, fertilizerBlendSearch.parse({ itemId: 1 })),
   ).toBeUndefined();
   expect(
-    selectInitialIngredient(index, fertilizerBlendSearch.parse({ itemId: 30128, rank: -1 })),
+    selectInitialIngredient(index, fertilizerBlendSearch.parse({ itemId: -1 })),
   ).toBeUndefined();
 });

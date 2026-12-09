@@ -2,17 +2,16 @@ import { z } from "zod";
 import type { OriginalImage } from "../images/model.ts";
 
 const id = z.number().int().positive();
+const clientIconImageSchema = z.strictObject({
+  reference: z.string().min(1),
+  object: z.string().regex(/^[a-f0-9]{64}$/),
+  method: z.enum(["exact_config_path", "unique_sprite_name", "configured_atlas_member"]),
+});
 const slot = z.strictObject({
   table: id,
   rowOffset: z.number().int().nonnegative(),
   field: z.number().int().nonnegative(),
-  image: z
-    .strictObject({
-      reference: z.string().min(1),
-      object: z.string().regex(/^[a-f0-9]{64}$/),
-      method: z.enum(["exact_config_path", "unique_sprite_name", "configured_atlas_member"]),
-    })
-    .nullable(),
+  image: clientIconImageSchema.nullable(),
 });
 const entry = z.strictObject({ id, name: z.string().nullable(), icon: slot });
 export const clientIconRecordsSchema = z.strictObject({
@@ -33,6 +32,13 @@ export const clientIconRecordsSchema = z.strictObject({
     })
     .array(),
   dressUpParts: entry.array(),
+  fertilizer: z
+    .strictObject({
+      id,
+      name: z.string().min(1),
+      icon: z.strictObject({ image: clientIconImageSchema }),
+    })
+    .array(),
   dishes: z
     .strictObject({
       id,
@@ -47,7 +53,7 @@ export type ClientIconRecords = z.infer<typeof clientIconRecordsSchema>;
 export type ClientIconSlot = z.infer<typeof slot>;
 export type ClientIconImage = NonNullable<ClientIconSlot["image"]>;
 
-export function clientIconSlots(records: ClientIconRecords): ClientIconSlot[] {
+export function clientIconSlots(records: ClientIconRecords): { image: ClientIconSlot["image"] }[] {
   const single = [
     ...records.effects,
     ...records.cookware,
@@ -60,6 +66,7 @@ export function clientIconSlots(records: ClientIconRecords): ClientIconSlot[] {
   return [
     ...single.map((entry) => entry.icon),
     ...records.furnitureCategories.flatMap((entry) => [entry.categoryIcon, entry.subcategoryIcon]),
+    ...records.fertilizer.map((entry) => entry.icon),
   ];
 }
 

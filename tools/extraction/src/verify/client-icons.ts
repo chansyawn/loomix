@@ -3,6 +3,7 @@ import type { Catalog } from "@loomix/schema/catalog";
 import type { ClientIconRecords, ClientIconSlot } from "../extraction/client-icons/model.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { TableRow } from "../extraction/types.ts";
+import { fertilizerIcons } from "../extraction/source/fertilizer-blend/icons.ts";
 import { profile } from "../profile.ts";
 
 function checkKeys(actual: readonly number[], expected: readonly number[], label: string) {
@@ -108,6 +109,11 @@ export function verifyClientIconSources(
     assert.equal(tab.groupName, tables.text(row, 2));
     verifySlot(tab.icon, row, 9);
   }
+  assert.deepEqual(
+    records.fertilizer.map(({ id, name, icon }) => [id, name, icon.image.reference]),
+    fertilizerIcons.map(({ id, name, reference }) => [id, name, reference]),
+    "fertilizer icons",
+  );
   const furniture = tables.byId(roots.furnitureTypes);
   checkKeys(
     records.furnitureCategories.map((entry) => entry.id),

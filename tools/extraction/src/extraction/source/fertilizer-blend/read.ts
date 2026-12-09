@@ -124,21 +124,17 @@ export function readFertilizerBlend(
       effects.reduce((sum, rule) => sum + (rule.values[effect][rank] ?? 0), 0);
     ingredients.push({
       itemId,
-      variants: [
-        {
-          rank,
-          score: scores.reduce((sum, rule) => sum + (rule.values[rank] ?? 0), 0),
-          effects: {
-            yield: contribution("yield"),
-            vigor: contribution("vigor"),
-            maturity: contribution("maturity"),
-          },
-        },
-      ],
+      rank,
+      score: scores.reduce((sum, rule) => sum + (rule.values[rank] ?? 0), 0),
+      effects: {
+        yield: contribution("yield"),
+        vigor: contribution("vigor"),
+        maturity: contribution("maturity"),
+      },
     });
     proofs.push({
       entity: { collection: "fertilizerBlend.ingredients", id: itemId },
-      fieldPath: "variants",
+      fieldPath: "$",
       status: "confirmed",
       ruleId: "client.fertilizerBlend.contribution",
       reasonCode: null,
