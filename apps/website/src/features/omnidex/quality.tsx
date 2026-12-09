@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cn } from "cn";
 import { Badge } from "@/ui/components/badge";
 import prismaticMarker from "@/assets/quality-markers/prismatic.svg";
@@ -10,6 +11,14 @@ export const qualityBackgrounds = [
   "var(--quality-rare)",
   "var(--quality-excellent)",
   "var(--quality-miracle)",
+];
+// 物品缩略图的品阶底色，奇迹品阶使用彩虹渐变。
+export const qualityThumbnailBackgrounds = [
+  "#CBCAC6",
+  "#83B4BA",
+  "#9F84A5",
+  "#D3A63C",
+  "radial-gradient(circle at center, #F4E9C2 0%, #F4E9C2 28%, transparent 72%), conic-gradient(from 24deg, #B8D1ED, #E2C7E8, #F3E7B7, #E9C9BA, #B8E1D6, #B8D1ED)",
 ];
 const markerFills = ["#a49e87", "#83b4ba", "#9d84a3", "#debe4a", "#a49e87"];
 
@@ -31,6 +40,27 @@ export function QualityMarker({ quality }: { quality: number }) {
       )}
       <MarkerStar x="6.5" y="17.4" width="20" height="19" transform="rotate(-14.2 16.5 26.9)" />
     </svg>
+  );
+}
+
+// 品阶底色缩略图容器，尺寸与圆角由调用方通过 className 决定。
+export function QualityThumbnail({
+  quality,
+  className,
+  children,
+}: {
+  quality: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("grid shrink-0 place-items-center overflow-hidden rounded-xl", className)}
+      style={{ background: qualityThumbnailBackgrounds[quality] }}
+    >
+      {children}
+    </span>
   );
 }
 

@@ -13,6 +13,7 @@ import type { NeighborEvidence } from "./source/neighbors/types.ts";
 import type { CollectionObservations } from "./schema.ts";
 import type { readStarsea } from "./source/starsea/read.ts";
 import type { readVignettes } from "./source/vignettes/read.ts";
+import type { FertilizerBlendObservation } from "./source/fertilizer-blend/read.ts";
 import type { DyeingObservation } from "./source/hair-dyeing/read.ts";
 import type { AcquisitionHints } from "./source/catalog/acquisition-hints.ts";
 import type { readPurchaseOffers } from "./source/catalog/purchases/read.ts";
@@ -49,6 +50,7 @@ export interface ClientReadRecords {
   neighborImages: NeighborImageRecords;
   vignettes: ReturnType<typeof readVignettes>;
   hairDyeing: DyeingObservation;
+  fertilizerBlend: FertilizerBlendObservation;
   context: Dataset["context"];
   source: Dataset["source"];
   gameplayTags: Dataset["gameplayTags"];

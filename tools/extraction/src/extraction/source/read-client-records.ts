@@ -31,6 +31,7 @@ import { readStarsea, starseaItemIds } from "./starsea/read.ts";
 import { readVignetteHints } from "./vignettes/hints.ts";
 import { readVignetteDiscovery } from "./vignettes/inputs.ts";
 import { readVignettes } from "./vignettes/read.ts";
+import { readFertilizerBlend } from "./fertilizer-blend/read.ts";
 import { dyeMaterialIds, readHairDyeing } from "./hair-dyeing/read.ts";
 export interface FrozenPackage {
   source: string;
@@ -243,6 +244,11 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       return { use };
     },
   });
+  const fertilizerBlend = readFertilizerBlend(
+    context.tables,
+    context.gameplayTags.index,
+    new Set(catalog.catalog.items.filter(({ kind }) => kind !== "reference").map(({ id }) => id)),
+  );
   const seedKinds = collection.catalog.seeds.map((seed) => ({
     owner: "item" as const,
     id: seed.id,
@@ -280,6 +286,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     ),
     neighborImages,
     hairDyeing,
+    fertilizerBlend,
     vignettes: readVignettes(
       context.tables,
       context.gameplayTags.index,

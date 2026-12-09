@@ -4,7 +4,11 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import type { shopLocation } from "./location";
 import { QuoteTooltip, type QuoteTooltipDetails } from "./quote-tooltip";
 import type { PriceCurrency } from "./quotes";
-import { cookingMasteryMultipliers, type RecycleDisplayPrice } from "./recycle-price";
+import {
+  baseRecycleAmount,
+  cookingMasteryMultipliers,
+  type RecycleDisplayPrice,
+} from "./recycle-price";
 
 const numbers = new Intl.NumberFormat("zh-CN");
 const effectiveMultipliers = new Intl.NumberFormat("zh-CN", {
@@ -186,11 +190,11 @@ export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
 
 export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueProps) {
   if (price.kind === "ingredients") return <MissingPrice label="无固定基础回收价" />;
+  const base = baseRecycleAmount(price);
   if (price.kind === "base") {
-    return <Money amount={price.amount} currency={currency} shopLink={shopLink} />;
+    return <Money amount={base} currency={currency} shopLink={shopLink} />;
   }
 
-  const [base] = price.amounts;
   const standard = matchesStandardStarMultipliers(price.amounts);
   const tooltip: QuoteTooltipDetails = {
     label: `基础回收价 ${numbers.format(base)} ${currency.name}，查看各星级回收价`,

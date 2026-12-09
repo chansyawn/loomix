@@ -4,6 +4,7 @@ import { CatalogSchema } from "../catalog/index.ts";
 import { NeighborsSchema } from "../neighbors/index.ts";
 import { StarseaSchema } from "../starsea/index.ts";
 import { VignettesSchema } from "../vignettes/index.ts";
+import { FertilizerBlendSchema, emptyFertilizerBlend } from "../fertilizer-blend/index.ts";
 import { HairDyeingSchema, emptyHairDyeing } from "../hair-dyeing/index.ts";
 import { ContextSchema, SourceSchema, assertValid } from "../common/identity.ts";
 import { validateDataset } from "./validate.ts";
@@ -18,6 +19,7 @@ export const DatasetSchema = z.strictObject({
   starsea: StarseaSchema,
   vignettes: VignettesSchema,
   hairDyeing: HairDyeingSchema,
+  fertilizerBlend: FertilizerBlendSchema,
 });
 export type Dataset = z.infer<typeof DatasetSchema>;
 export function emptyDataset(context: Dataset["context"], source: Dataset["source"]): Dataset {
@@ -37,6 +39,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
     starsea: { regions: [], islets: [], iconStyles: [] },
     vignettes: { templates: [], fallbackItems: [] },
     hairDyeing: emptyHairDyeing(),
+    fertilizerBlend: emptyFertilizerBlend(),
   };
 }
 export const parseDataset = (input: unknown): Dataset => {

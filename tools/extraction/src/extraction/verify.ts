@@ -28,6 +28,8 @@ import { verifyStarseaSources } from "../verify/starsea.ts";
 import { verifyVignettes } from "../verify/vignettes.ts";
 import { verifyFlowerHybridization } from "../verify/flower-hybridization.ts";
 import { verifyHairDyeing } from "../verify/hair-dyeing.ts";
+import { readFertilizerBlend } from "./source/fertilizer-blend/read.ts";
+import { loadClientGameplayTags } from "./source/gameplay-tags/client.ts";
 import { readDyeingInputs } from "./source/hair-dyeing/inputs.ts";
 import {
   verifyAcquisitionHints,
@@ -104,6 +106,17 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     [...unlockCardIds, ...blueprintIds],
   );
   verifyCatalogReferences(dataset.catalog, tables, fieldEvidence.fields);
+  const blend = readFertilizerBlend(
+    tables,
+    loadClientGameplayTags(source, tables).index,
+    new Set(dataset.catalog.items.filter(({ kind }) => kind !== "reference").map(({ id }) => id)),
+  );
+  assert.deepEqual(
+    dataset.fertilizerBlend,
+    blend.data,
+    "Fertilizer blend data must match the frozen client",
+  );
+  assert.deepEqual(observations.fertilizerBlend, blend, "Fertilizer blend source fields");
   verifyHairDyeing(
     dataset,
     tables,
