@@ -1,18 +1,42 @@
-import { captureException, init } from "@sentry/tanstackstart-react";
+import { captureException, init, setAttributes } from "@sentry/tanstackstart-react";
 import { isNotFound, isRedirect } from "@tanstack/react-router";
 import { monitoringPath } from "./path";
 
 if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin) {
+  const { prNumber, resourceRelease } = __WEBSITE_MONITORING__;
   init({
     dsn: __WEBSITE_MONITORING__.dsn,
     tunnel: monitoringPath,
     environment: __WEBSITE_MONITORING__.environment,
     release: __WEBSITE_MONITORING__.release,
+    tracesSampleRate: __WEBSITE_MONITORING__.environment === "validation" ? 1 : 0.1,
+    tracePropagationTargets: [],
+    dataCollection: { urlQueryParams: false },
     initialScope: {
       tags: {
-        resource_release: __WEBSITE_MONITORING__.resourceRelease,
-        pr_number: __WEBSITE_MONITORING__.prNumber,
+        resource_release: resourceRelease,
+        pr_number: prNumber,
       },
+    },
+    beforeSendSpan(span) {
+      const attributes = span.attributes;
+      const route = attributes["url.template"];
+      const op = attributes["sentry.op"];
+      for (const key of Object.keys(attributes)) {
+        if (key.startsWith("params.") || key.startsWith("url.path.parameter."))
+          delete attributes[key];
+      }
+      if (
+        typeof route === "string" ||
+        op === "pageload" ||
+        op === "navigation" ||
+        op === "resource.load"
+      ) {
+        delete attributes["url.full"];
+        if (typeof route === "string") attributes["url.path"] = route;
+        else delete attributes["url.path"];
+      }
+      return span;
     },
     beforeSend(event, hint) {
       const error = hint.originalException;
@@ -24,6 +48,10 @@ if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin)
         return null;
       return event;
     },
+  });
+  setAttributes({
+    resource_release: resourceRelease,
+    ...(prNumber === undefined ? {} : { pr_number: prNumber }),
   });
 }
 

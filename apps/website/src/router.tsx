@@ -1,5 +1,7 @@
+import { getClient, tanstackRouterBrowserTracingIntegration } from "@sentry/tanstackstart-react";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
+import { monitoringPath } from "@/features/monitoring/path";
 import { wikiScrollSelector } from "@/features/wiki-pages/wiki-scroll";
 import { routeTree } from "./routeTree.gen";
 
@@ -18,6 +20,17 @@ export function getRouter() {
     defaultPreloadStaleTime: 0,
   });
 
+  if (!router.isServer) {
+    createClientOnlyFn(() => {
+      getClient()?.addIntegration(
+        tanstackRouterBrowserTracingIntegration(router, {
+          ignoreResourceSpans: ["resource.img"],
+          shouldCreateSpanForRequest: (url) =>
+            url !== monitoringPath && url !== `${location.origin}${monitoringPath}`,
+        }),
+      );
+    })();
+  }
   return router;
 }
 
