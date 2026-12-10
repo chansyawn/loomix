@@ -6,9 +6,11 @@ import {
 } from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema } from "@loomix/schema/release";
 import {
+  WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceManifestSchema,
 } from "@loomix/schema/website-resources";
+import { readViewImageInventory } from "./views.ts";
 import { sha256 } from "./release.ts";
 import type { MaintenanceStore, StoredObject } from "./store.ts";
 
@@ -35,9 +37,17 @@ async function retainedImages(
   const indexBytes = await store.read(`${prefix}${index.path}`);
   if (indexBytes.length !== index.bytes || sha256(indexBytes) !== index.sha256)
     throw new Error(`图片索引大小或哈希不符：${release}`);
-  return ImageIndexSchema.parse(decode(indexBytes)).images.map((image) =>
-    sharedImageKey(image.sha256),
+  const retained = new Set(
+    ImageIndexSchema.parse(decode(indexBytes)).images.map((image) => image.sha256),
   );
+  if (manifest.views) {
+    const inventory = readViewImageInventory(
+      manifest,
+      await store.read(`${prefix}${WEBSITE_IMAGE_INVENTORY_FILE}`),
+    );
+    for (const hash of inventory.keys()) retained.add(hash);
+  }
+  return [...retained].map(sharedImageKey);
 }
 
 async function releasesById(store: MaintenanceStore) {

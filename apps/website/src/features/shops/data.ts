@@ -1,3 +1,5 @@
+import { notFound } from "@tanstack/react-router";
+import { readWebsiteView, websiteViews } from "@/features/resources/views";
 import {
   createCatalogIndex,
   hasCatalogItemDetail,
@@ -171,4 +173,16 @@ export function loadShops() {
       throw error;
     });
   return pendingShops;
+}
+
+export async function loadShop(id: ShopId) {
+  if (websiteViews) {
+    const view = await readWebsiteView<{ data: ShopPrices | null; shops: Shop[] }>(`shops/${id}`);
+    if (!view.data) throw notFound();
+    return { data: view.data, shops: view.shops };
+  }
+  const catalog = await loadShops();
+  const data = selectShop(catalog, id);
+  if (!data) throw notFound();
+  return { data, shops: catalog.visibleShops };
 }

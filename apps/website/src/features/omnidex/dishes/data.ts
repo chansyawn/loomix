@@ -1,9 +1,16 @@
+import { readWebsiteView, websiteViews } from "@/features/resources/views";
+import type { View } from "./search";
 import { loadOmnidexIndexes } from "../data/load";
 import type { OmnidexIndexes } from "../data/indexes";
 import type { NamedImages } from "../data/concept-images";
 import type { DishItem, DishSeries } from "./model";
 import type { IngredientItem } from "../data/entry";
-import { buildIngredientsData, type IngredientsData } from "../ingredients/model";
+import {
+  buildIngredientsData,
+  projectIngredientBrowse,
+  type IngredientBrowseData,
+  type IngredientsData,
+} from "../ingredients/model";
 import type { IngredientTagSource } from "../ingredients/tag-source";
 
 type DishProjection = {
@@ -63,8 +70,7 @@ export function projectDishes({
   };
 }
 
-export async function loadDishes(): Promise<DishesBrowserData> {
-  const indexes = await loadOmnidexIndexes();
+export function projectDishesBrowser(indexes: OmnidexIndexes): DishesBrowserData {
   const { ingredientTagSource, ingredientItemsById } = indexes;
   const dishes = projectDishes(indexes);
   return {
@@ -73,4 +79,51 @@ export async function loadDishes(): Promise<DishesBrowserData> {
     ingredientItemsById,
     ingredients: buildIngredientsData({ dishes, ingredientTagSource, ingredientItemsById }),
   };
+}
+
+export function projectDishesView(
+  {
+    ingredients,
+    items,
+    series,
+    difficultyIcons,
+    cookwareIcons,
+    effectIcons,
+    ingredientTagSource,
+  }: DishesBrowserData,
+  view: View,
+) {
+  return {
+    items:
+      view === "ingredients" ? [] : items.map((item) => ({ ...item, recipeItems: [], slots: [] })),
+    series: view === "ingredients" ? [] : series,
+    ingredients: {
+      tagSource: ingredients.tagSource,
+      itemsById: new Map<never, never>(),
+      dishesByItemId: new Map<never, never>(),
+      ingredientCandidatesByDishId:
+        view === "items" ? ingredients.ingredientCandidatesByDishId : new Map<never, never>(),
+    },
+    ingredientBrowse: view === "ingredients" ? projectIngredientBrowse(ingredients) : undefined,
+    difficultyIcons,
+    cookwareIcons,
+    effectIcons,
+    ingredientTagSource,
+    ingredientItemsById: new Map<never, never>(),
+    viewCounts: {
+      items: items.length,
+      series: series.length,
+      ingredients: ingredients.itemsById.size,
+    },
+  };
+}
+
+export async function loadDishes(
+  view?: View,
+): Promise<
+  DishesBrowserData & { viewCounts?: Record<View, number>; ingredientBrowse?: IngredientBrowseData }
+> {
+  if (websiteViews && view)
+    return readWebsiteView<ReturnType<typeof projectDishesView>>(`lists/dishes/${view}`);
+  return projectDishesBrowser(await loadOmnidexIndexes());
 }

@@ -6,7 +6,8 @@ import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { recordTableSorting } from "../sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
-import { categoryNames, type CatalogIndex } from "../data/catalog";
+import { categoryNames } from "../data/catalog";
+import type { CatalogBrowse } from "./data";
 import { ItemDisplayCard } from "../item-display-card";
 import { catalogColumns, catalogListPresentation } from "./presentation";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
@@ -22,7 +23,7 @@ export function CatalogPage({
   search,
   onSearchChange,
 }: {
-  data: CatalogIndex;
+  data: CatalogBrowse;
   search: CatalogSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {

@@ -9,6 +9,7 @@ import {
 } from "./fixture";
 import { filterGroups, queryPlants } from "./query";
 import { emptyQuery, missing, ungrouped } from "./search";
+import { projectPlantsView } from "./data";
 
 function item(id: number, fields: Partial<PlantItem> = {}): PlantItem {
   return plantItemFixture({
@@ -103,6 +104,18 @@ const series: PlantSeries[] = [
   }),
 ];
 const data = plantsDataFixture({ items, series });
+
+it("系列文档保留来自植物的筛选条件", () => {
+  const full = plantsDataFixture({ items: [item(1, { flowerColors: ["红"] })], series });
+  const view = projectPlantsView(full, "series");
+  expect(view.items).toHaveLength(0);
+  expect(view.facets).toEqual(filterGroups(full, "series"));
+  expect(view.facets.find(({ key }) => key === "flowerColors")?.options).toContainEqual({
+    value: "红",
+    label: "红",
+  });
+});
+
 const seeds = [
   seed(
     10,

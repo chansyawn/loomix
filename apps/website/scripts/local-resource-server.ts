@@ -1,5 +1,7 @@
 import {
   documentPath,
+  isViewFile,
+  WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceDocumentTypeSchema,
 } from "@loomix/schema/website-resources";
@@ -10,6 +12,7 @@ import path from "node:path";
 import { pipeline } from "node:stream/promises";
 
 const documentPaths = new Set([
+  WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   ...["zh-CN", "en-US"].flatMap((locale) =>
     WebsiteResourceDocumentTypeSchema.options.map((kind) => documentPath(kind, locale)),
@@ -32,8 +35,10 @@ async function serveResource(
     response.writeHead(400).end();
     return;
   }
-  const key = pathname.slice("/resources/".length);
-  if (!documentPaths.has(key) && !/^assets\/[a-f0-9]{64}\.webp$/.test(key)) {
+  const relativePath = pathname.slice("/resources/".length);
+  const version = /^releases\/([a-f0-9]{64})\/(.+)$/.exec(relativePath);
+  const key = version?.[2] ?? relativePath;
+  if (!documentPaths.has(key) && !isViewFile(key) && !/^assets\/[a-f0-9]{64}\.webp$/.test(key)) {
     response.writeHead(404).end();
     return;
   }
@@ -41,7 +46,7 @@ async function serveResource(
   let size: number;
   try {
     const base = await realpath(directory);
-    file = await realpath(path.join(base, key));
+    file = await realpath(path.join(base, version ? `releases/${version[1]}/${key}` : key));
     const relative = path.relative(base, file);
     const info = await stat(file);
     if (path.isAbsolute(relative) || relative.startsWith(`..${path.sep}`) || !info.isFile()) {

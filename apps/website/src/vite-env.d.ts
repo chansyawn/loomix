@@ -8,3 +8,9 @@ declare const __WEBSITE_MONITORING__: {
   release: string;
   resourceRelease: string;
 } | null;
+
+declare const __WEBSITE_VIEWS__: {
+  formatVersion: number;
+  locale: "zh-CN" | "en-US";
+  gameVersion: string;
+} | null;

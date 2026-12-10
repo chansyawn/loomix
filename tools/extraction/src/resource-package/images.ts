@@ -15,7 +15,7 @@ import { digest } from "../workflow/hashing.ts";
 import { forEachConcurrent } from "../workflow/concurrency.ts";
 import { within } from "../paths.ts";
 import { processImage } from "./image.ts";
-import { conceptIconIndex } from "./concept-icons.ts";
+import { conceptIconIndex } from "../extraction/client-icons/concepts.ts";
 import { IMAGE_PROCESSING_REPORT_FILE, WEBSITE_RESOURCE_DIRECTORY } from "./files.ts";
 
 const imageProcessingJobs = 4;
@@ -42,9 +42,13 @@ export async function renderImages(
 ): Promise<void> {
   const { dataset } = extraction;
   const jobs = [...extraction.imageJobs];
-  const conceptIcons = conceptIconIndex(extraction.clientIcons);
+  const conceptIcons = dataset.conceptIcons ?? conceptIconIndex(extraction.clientIcons);
   const originals = new Map(extraction.originals.map((original) => [original.object, original]));
+  const assignedConcepts = new Set(
+    jobs.filter((job) => job.variant === "concept-icon").map((job) => job.assetId),
+  );
   for (const assetId of new Set(conceptImages(conceptIcons).map((image) => image.assetId))) {
+    if (assignedConcepts.has(assetId)) continue;
     const original = originals.get(assetId);
     if (!original) throw new Error(`Missing concept icon original ${assetId}`);
     jobs.push({ assetId, variant: "concept-icon", original });

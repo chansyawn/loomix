@@ -2,7 +2,9 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { FORMAT_VERSION } from "@loomix/schema/common";
-import { cacheRoot } from "../paths.ts";
+import { resourcePackageRevision } from "./identity.ts";
+import { DATASET_FILE } from "../extraction/files.ts";
+import { cacheRoot, repoRoot } from "../paths.ts";
 import {
   assertStageDestination,
   publishManifest,
@@ -15,7 +17,8 @@ import {
 } from "../workflow/manifest.ts";
 import type { StageLocation, StageManifest } from "../workflow/manifest.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
-import { implementationRevision, profileHash } from "../workflow/identity.ts";
+import { profileHash } from "../workflow/identity.ts";
+import { runProcess } from "../workflow/process.ts";
 import { writeJson } from "../workflow/json.ts";
 import { withLock } from "../workflow/lock.ts";
 import { readVerifiedExtraction, verifyUnchangedExtraction } from "../extraction/bundle.ts";
@@ -28,7 +31,11 @@ import {
   validatePackageWebsite,
   verifySealedResourcePackage,
 } from "./verify.ts";
-import { IMAGE_PROCESSING_REPORT_FILE, VALIDATION_FILE } from "./files.ts";
+import {
+  IMAGE_PROCESSING_REPORT_FILE,
+  VALIDATION_FILE,
+  WEBSITE_RESOURCE_DIRECTORY,
+} from "./files.ts";
 
 export async function buildResourcePackage(
   extractionReference: string | ExtractionStage,
@@ -51,7 +58,7 @@ async function packageExtraction(extraction: VerifiedExtraction) {
   const extractionId = extraction.manifest.id;
   if (extraction.manifest.profileHash !== profileHash)
     throw new Error("Extraction profile differs from the current profile; extract again");
-  const implementation = await implementationRevision();
+  const implementation = await resourcePackageRevision();
   const inputs = await stageInputs(extractionDirectory, extraction.manifest);
   const resourcePackageId = digest({
     stageManifestVersion: STAGE_MANIFEST_VERSION,
@@ -79,6 +86,12 @@ async function packageExtraction(extraction: VerifiedExtraction) {
     const staging = fs.mkdtempSync(`${directory}.staging-`);
     try {
       await renderImages(staging, extraction);
+      await runProcess(process.execPath, [
+        path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
+        path.join(staging, WEBSITE_RESOURCE_DIRECTORY),
+        path.join(extractionDirectory, DATASET_FILE),
+      ]);
+
       const { validation, files, websiteFiles } = await validatePackageWebsite(
         staging,
         extraction.dataset,
@@ -103,7 +116,7 @@ async function packageExtraction(extraction: VerifiedExtraction) {
       };
       await verifyUnchangedExtraction(extractionDirectory, extraction.manifest);
       await verifyStageInputs(manifest, extractionDirectory, extraction.manifest);
-      if ((await implementationRevision()) !== implementation)
+      if ((await resourcePackageRevision()) !== implementation)
         throw new Error("Implementation changed during resource packaging; rerun package");
       await publishManifest(staging, manifest);
       fs.renameSync(staging, directory);

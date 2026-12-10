@@ -1,3 +1,4 @@
+import { groupForColors } from "./model";
 import type {
   DyeFlower,
   DyeGroup,
@@ -48,10 +49,10 @@ export function flowerDyeingResults(
 ): FlowerDyeingResult[] {
   if (quality !== null && flower.quality !== quality) return [];
   const results = new Map<number, FlowerDyeingResult>();
-  const single = data.groupForColors(flower.tag);
+  const single = groupForColors(data, flower.tag);
   if (single) results.set(single.id, { group: single, single: true, partners: [] });
   for (const tag of data.colors) {
-    const group = data.groupForColors(flower.tag, tag);
+    const group = groupForColors(data, flower.tag, tag);
     if (!group) continue;
     const flowers = data.flowersByColor
       .get(tag)!

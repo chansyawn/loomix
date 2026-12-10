@@ -18,17 +18,23 @@ import { hairstylePalette, readHairDyeingData } from "@/features/omnidex/dress-u
 import { isToolSkin } from "@/features/omnidex/dress-up/tool-skin";
 import { itemRecycleQuotes } from "@/features/shops/quotes";
 import { catalogCardDetails } from "./card-data";
-
-function catalogEntryRequest(entryId: string) {
-  const id = parseCatalogEntryId(entryId);
-  if (id === null) throw notFound();
-  const load = createResourceReader();
-  return { id, load, catalogDocument: load("catalog", parseCatalog) };
-}
+import { readWebsiteView, websiteViews } from "@/features/resources/views";
 
 export function prepareCatalogEntry(entryId: string) {
-  const request = catalogEntryRequest(entryId);
-  const { id, catalogDocument } = request;
+  const id = parseCatalogEntryId(entryId);
+  if (id === null) throw notFound();
+  if (websiteViews) {
+    const document = readWebsiteView<CatalogDetailDocument>(`details/catalog/${id}`);
+    return {
+      request: document.then(restoreCatalogEntry),
+      imageAspect: document.then(
+        ({ record }) => catalogDetailImageAspect(record.record),
+        () => null,
+      ),
+    };
+  }
+  const load = createResourceReader();
+  const catalogDocument = load("catalog", parseCatalog);
   const imageAspect = catalogDocument.then(
     ({ items, collections }) => {
       const entry =
@@ -38,15 +44,17 @@ export function prepareCatalogEntry(entryId: string) {
     },
     () => null,
   );
+  const request = loadCatalogIndex(load, catalogDocument).then((index) =>
+    projectCatalogEntry(createCatalogDetailData(index), id, load),
+  );
   return { request, imageAspect };
 }
 
-export async function loadCatalogEntry({
-  id,
-  load,
-  catalogDocument,
-}: ReturnType<typeof catalogEntryRequest>) {
-  const data = createCatalogDetailData(await loadCatalogIndex(load, catalogDocument));
+export function projectCatalogEntry(
+  data: CatalogDetailData,
+  id: number,
+  load: ReturnType<typeof createResourceReader>,
+) {
   const row = data.index.byId.get(id);
   if (!row) throw notFound();
   const { record } = row;
@@ -56,6 +64,57 @@ export async function loadCatalogEntry({
     model,
     overview: entryOverview(data, row),
     ...("kind" in record && catalogItemDetails(load, data, model, record)),
+  };
+}
+
+export async function buildCatalogDetailDocument(entry: ReturnType<typeof projectCatalogEntry>) {
+  const { readOwner, readHairDyeing, relations, ...detail } = entry;
+  const [owner, hairDyeing, gifts, islets, vignettes, flowerDyeing, fertilizer, utilityDyeing] =
+    await Promise.all([
+      readOwner?.(),
+      readHairDyeing?.(),
+      relations?.gifts(),
+      relations?.islets(),
+      relations?.vignettes(),
+      relations?.flowerDyeing?.(),
+      relations?.fertilizer(),
+      relations?.utilityDyeing?.(),
+    ]);
+  return {
+    ...detail,
+    id: entry.record.id,
+    owner,
+    hairDyeing,
+    ...(gifts !== undefined &&
+    islets !== undefined &&
+    vignettes !== undefined &&
+    fertilizer !== undefined
+      ? { related: { gifts, islets, vignettes, flowerDyeing, fertilizer, utilityDyeing } }
+      : {}),
+  };
+}
+
+type CatalogDetailDocument = Awaited<ReturnType<typeof buildCatalogDetailDocument>>;
+
+function restoreCatalogEntry({ owner, hairDyeing, related, ...detail }: CatalogDetailDocument) {
+  return {
+    ...detail,
+    readOwner: owner === undefined ? undefined : () => Promise.resolve(owner),
+    readHairDyeing: hairDyeing === undefined ? undefined : () => Promise.resolve(hairDyeing),
+    relations: related && {
+      gifts: () => Promise.resolve(related.gifts),
+      islets: () => Promise.resolve(related.islets),
+      vignettes: () => Promise.resolve(related.vignettes),
+      fertilizer: () => Promise.resolve(related.fertilizer),
+      flowerDyeing:
+        related.flowerDyeing === undefined
+          ? undefined
+          : () => Promise.resolve(related.flowerDyeing!),
+      utilityDyeing:
+        related.utilityDyeing === undefined
+          ? undefined
+          : () => Promise.resolve(related.utilityDyeing!),
+    },
   };
 }
 

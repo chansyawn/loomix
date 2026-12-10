@@ -25,6 +25,6 @@
 
 首页入口在[桌面目录](src/features/home/desktop-items.ts)中按显示顺序组织。桌面组件和活动卡片的布局由[桌面网格样式](src/features/home/desktop-grid.module.css)控制。
 
-[资源读取器](src/features/resources/reader.ts)按资源清单校验并加载数据。
+[网站资料读取器](src/features/resources/views.ts)按已绑定的资源版本、语言和逻辑路径加载派生文档。独立详情使用 `details/<类别>/<ID>.json`，列表按入口或活动页签取数，搜索打开时单独加载索引。新增页面资料入口时，在[派生文档清单](../../packages/schema/src/website-resources/views.ts)登记路径，并在[打包投影](scripts/resource-views/derive.ts)生成正文。资源包的完整性由安装和发布流程复核。
 
 数据或图片加载失败时，先按[根 README](../../README.md#环境配置)确认资源地址，再按[发布契约检查](docs/release-checks.md#运行方式)验证对应版本。

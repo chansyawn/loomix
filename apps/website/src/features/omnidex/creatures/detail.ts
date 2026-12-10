@@ -25,7 +25,6 @@ export function creaturesDetail(
       kind: "item" as const,
       record: item,
       cooking,
-      catalogItems: data.items,
       series: indexMembership(data.series, (group) => group.creatureIds).get(id) ?? [],
     };
   }

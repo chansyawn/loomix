@@ -74,8 +74,7 @@ describe("dish details", () => {
     expect(dishesDetail(data, "items", 1)).toEqual({
       kind: "item",
       record: first,
-      catalogItems: data.items,
-      ingredientTagSource: data.ingredientTagSource,
+      recipeTags: new Map(),
       ingredientItemsById: data.ingredientItemsById,
       series: [group],
       hasUnconfirmedSeriesMembership: true,

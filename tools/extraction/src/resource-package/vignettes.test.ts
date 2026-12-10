@@ -70,7 +70,9 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     const website = path.join(work, WEBSITE_RESOURCE_DIRECTORY);
     await replaceLocalResources(website, output, await inventory(website));
     const resources = await loadWebsiteResources(output);
-    expect(resources.dataset).toEqual(bundle.dataset);
+    const { conceptIcons, ...domain } = bundle.dataset;
+    expect(resources.dataset).toEqual(domain);
+    expect(resources.imageIndex.conceptIcons).toEqual(conceptIcons);
     expect(resources.manifest.files).toContainEqual(
       expect.objectContaining({ kind: "vignettes", path: "zh-CN/vignettes.json" }),
     );

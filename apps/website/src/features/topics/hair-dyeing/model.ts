@@ -94,14 +94,26 @@ export function buildFlowerDyeing(data: HairDyeing, items: ReadonlyMap<number, D
   const colors = [
     ...new Set([...colorOrder.filter((tag) => flowersByColor.has(tag)), ...flowersByColor.keys()]),
   ];
-  function groupForColors(first: string, second?: string) {
-    const rule = index.ruleForColors(first, second);
-    return rule ? (groupsById.get(rule.groupId) ?? null) : null;
+  const groupsByColors = new Map<string, DyeGroup>();
+  for (const first of colors) {
+    for (const second of [undefined, ...colors]) {
+      const rule = index.ruleForColors(first, second);
+      const group = rule && groupsById.get(rule.groupId);
+      if (group) groupsByColors.set(flowerColorKey(first, second), group);
+    }
   }
-  return { colors, flowersById, flowersByColor, groupForColors };
+  return { colors, flowersById, flowersByColor, groupsByColors };
 }
 
 export type FlowerDyeing = ReturnType<typeof buildFlowerDyeing>;
+
+function flowerColorKey(first: string, second?: string) {
+  return JSON.stringify([first, second ?? null]);
+}
+
+export function groupForColors(data: FlowerDyeing, first: string, second?: string) {
+  return data.groupsByColors.get(flowerColorKey(first, second)) ?? null;
+}
 
 export function buildDyeingTopic(
   data: HairDyeing,
@@ -125,7 +137,7 @@ export function buildDyeingTopic(
       ]),
   );
   const catalogData = buildFlowerDyeing(data, items);
-  const { colors, flowersById, flowersByColor, groupForColors } = catalogData;
+  const { colors, flowersById, flowersByColor } = catalogData;
   const counts = new Map([...flowersByColor].map(([tag, flowers]) => [tag, flowers.length]));
   const countsByQuality = new Map<number, Map<string, number>>();
   for (const [tag, flowers] of flowersByColor) {
@@ -150,7 +162,7 @@ export function buildDyeingTopic(
     families.push({ id: null, name: "未分系列", flowersByColor: groupFlowers(ungrouped) });
 
   function recipeResult(first: string, second?: string): RecipeResult {
-    const group = groupForColors(first, second);
+    const group = groupForColors(catalogData, first, second);
     if (!group) return { group, count: 0, qualities: [] };
     return {
       group,

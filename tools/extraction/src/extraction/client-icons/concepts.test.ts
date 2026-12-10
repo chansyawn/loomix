@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import type { ClientIconSlot } from "../extraction/client-icons/model.ts";
-import { conceptIconIndex } from "./concept-icons.ts";
+import type { ClientIconSlot } from "./model.ts";
+import { conceptIconIndex } from "./concepts.ts";
 
 test("投影保留同名家具子类的每行原图和页签组编号", () => {
   const slot = (object: string): ClientIconSlot => ({

@@ -13,8 +13,8 @@ export function DishRecipe({
   detail: Extract<DishesDetail, { kind: "item" }>;
   prices?: IngredientRecycleIndex;
 }) {
-  const { record, ingredientTagSource, ingredientItemsById } = detail;
-  const slots = buildDishRecipeSlots(record.slots, ingredientTagSource.byId, ingredientItemsById);
+  const { record, recipeTags, ingredientItemsById } = detail;
+  const slots = buildDishRecipeSlots(record.slots, recipeTags, ingredientItemsById);
   const requirements = (record.cookware || record.difficulty || record.unlockCondition) && (
     <Card size="sm">
       <CardContent>

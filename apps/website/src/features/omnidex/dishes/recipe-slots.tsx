@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/ui/components/select";
-import type { IngredientItem } from "../data/entry";
+import type { RecipeIngredient as IngredientSummary } from "./detail";
 import type { IngredientRecycleIndex } from "../entry-detail/card-data";
 import { gameplayAnchor, useGameplayAccordion } from "../entry-detail/gameplay-anchors";
 import { catalogEntryLocation } from "../entry-location";
@@ -71,7 +71,7 @@ function RecipeIngredient({
   prices,
   inline,
 }: {
-  item: IngredientItem;
+  item: IngredientSummary;
   prices?: IngredientRecycleIndex;
   inline?: boolean;
 }) {
@@ -110,7 +110,7 @@ function CandidateItems({
   prices,
 }: {
   slot: DishTagsSlotView;
-  matches: readonly IngredientItem[];
+  matches: readonly IngredientSummary[];
   prices?: IngredientRecycleIndex;
 }) {
   if (!matches.length)

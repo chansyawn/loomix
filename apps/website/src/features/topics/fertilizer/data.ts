@@ -1,3 +1,4 @@
+import { readWebsiteView, websiteViews } from "@/features/resources/views";
 import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { hasCatalogItemDetail, parseCatalog } from "@loomix/schema/catalog";
 import { parseFertilizerBlend, type FertilizerBlend } from "@loomix/schema/fertilizer-blend";
@@ -34,7 +35,7 @@ function fertilizerIconIndex({ byId }: ConceptImageIndex["fertilizer"]): Fertili
   };
 }
 
-export async function loadFertilizerTopic(read = createResourceReader()) {
+async function projectFertilizerTopic(read: ReturnType<typeof createResourceReader>) {
   const [blend, catalog, imageIndex] = await Promise.all([
     readFertilizerDocument(read),
     read("catalog", parseCatalog),
@@ -85,4 +86,10 @@ export async function readFertilizerItem(
     product: data.products.find(({ itemId }) => itemId === id),
     icons: ingredient ? fertilizerIconIndex(getIcons()) : undefined,
   };
+}
+
+export function loadFertilizerTopic(read?: ReturnType<typeof createResourceReader>) {
+  if (websiteViews && !read)
+    return readWebsiteView<Awaited<ReturnType<typeof projectFertilizerTopic>>>("topics/fertilizer");
+  return projectFertilizerTopic(read ?? createResourceReader());
 }

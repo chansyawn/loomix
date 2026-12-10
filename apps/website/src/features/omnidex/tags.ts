@@ -99,7 +99,27 @@ export function createOmnidexTagFilter(
       new Set(record.tagIds.flatMap((id) => index.ancestors(id).map((tag) => String(tag.id)))),
     ]),
   );
+  return restoreOmnidexTagFilter({
+    optionsById,
+    visibleIds,
+    roots,
+    visibleValues,
+    ancestryByRecord,
+  });
+}
+
+type TagFilterData = {
+  optionsById: ReadonlyMap<number, FilterOption>;
+  visibleIds: ReadonlySet<number>;
+  roots: readonly FilterOption[];
+  visibleValues: ReadonlySet<string>;
+  ancestryByRecord: ReadonlyMap<number, ReadonlySet<string>>;
+};
+
+export function restoreOmnidexTagFilter(data: TagFilterData) {
+  const { optionsById, visibleIds, roots, visibleValues, ancestryByRecord } = data;
   return {
+    data,
     visibleOption(id: number) {
       return visibleIds.has(id) ? optionsById.get(id) : undefined;
     },

@@ -2,22 +2,30 @@ import { randomUUID } from "node:crypto";
 import { mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { parseReleaseBase } from "@loomix/resources/release";
+import { WEBSITE_VIEW_FORMAT } from "@loomix/schema/website-resources";
 import { z } from "zod";
 
-const schema = z.strictObject({ resourceBaseUrl: z.string() });
+export const viewBindingSchema = z.strictObject({
+  formatVersion: z.literal(WEBSITE_VIEW_FORMAT),
+  locale: z.enum(["zh-CN", "en-US"]),
+  gameVersion: z.string().min(1),
+});
+export type ViewBinding = z.infer<typeof viewBindingSchema>;
+const schema = z.strictObject({ resourceBaseUrl: z.string(), views: viewBindingSchema.optional() });
 
 export function resourceAddressConfigPath(websiteRoot: string): string {
   return path.join(websiteRoot, "resource-address.json");
 }
 
-export function parseResourceAddressConfig(input: unknown): { resourceBaseUrl: string } {
-  const { resourceBaseUrl } = schema.parse(input);
-  return { resourceBaseUrl: parseReleaseBase(resourceBaseUrl).href };
+export function parseResourceAddressConfig(input: unknown) {
+  const { resourceBaseUrl, views } = schema.parse(input);
+  return { resourceBaseUrl: parseReleaseBase(resourceBaseUrl).href, ...(views && { views }) };
 }
 
 interface ResourceAddressConfigUpdate {
   resourceBaseUrl: string;
-  commit(resourceBaseUrl: string): Promise<void>;
+  views?: ViewBinding;
+  commit(resourceBaseUrl: string, views?: ViewBinding): Promise<void>;
 }
 
 function message(error: unknown): string {
@@ -46,16 +54,16 @@ export async function withResourceAddressConfig<T>(
       JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() }),
     );
     const original = await readFile(address);
-    const { resourceBaseUrl } = parseResourceAddressConfig(JSON.parse(original.toString("utf8")));
+    const config = parseResourceAddressConfig(JSON.parse(original.toString("utf8")));
     async function assertUnchanged() {
       if (!(await readFile(address)).equals(original))
         throw new Error("发布期间网站资源地址配置已变化，请先检查当前改动。");
     }
     const result = await action({
-      resourceBaseUrl,
-      async commit(resourceBaseUrl) {
+      ...config,
+      async commit(resourceBaseUrl, views) {
         if (committed) throw new Error("网站资源地址配置已经提交");
-        const config = parseResourceAddressConfig({ resourceBaseUrl });
+        const config = parseResourceAddressConfig({ resourceBaseUrl, views });
         const file = await open(temporary, "wx");
         try {
           await file.writeFile(JSON.stringify(config, null, 2) + "\n");

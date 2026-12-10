@@ -1,3 +1,4 @@
+import { forEachResource } from "./concurrency.ts";
 import { sharedImageKey } from "@loomix/schema/assets";
 import { SHARED_IMAGE_LAYOUT } from "@loomix/schema/release";
 import { readRegularFile } from "./files.ts";
@@ -113,7 +114,7 @@ async function uploadContent(
     active = false;
   }
   onProgress?.({ ...progress, phase: "finalizing" });
-  for (const document of content.documents) {
+  await forEachResource(content.documents, async (document) => {
     await store.put(
       `${prefix}${document.key}`,
       document.bytes,
@@ -121,7 +122,7 @@ async function uploadContent(
       document.sha256,
     );
     await store.verify(`${prefix}${document.key}`, document.bytes.length, document.sha256);
-  }
+  });
   const bytes = Buffer.from(JSON.stringify(marker));
   await store.put(`${prefix}_complete.json`, bytes, "application/json", sha256(bytes), "no-store");
   await store.verify(`${prefix}_complete.json`, bytes.length, sha256(bytes));

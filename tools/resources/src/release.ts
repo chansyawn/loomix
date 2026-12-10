@@ -1,9 +1,12 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { forEachResource } from "./concurrency.ts";
+import { createViewVerifier } from "./views.ts";
 import { sharedImagePath } from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema, type ReleaseMarker } from "@loomix/schema/release";
 import {
   assembleWebsiteResources,
+  WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceManifestSchema,
   type WebsiteResourceManifest,
@@ -123,7 +126,22 @@ export async function matchingPublishedRelease(
         other.kind === file.kind && other.sha256 === file.sha256 && other.bytes === file.bytes,
     ),
   );
-  return matches ? marker : null;
+  const remoteViews = new Map(remote.views?.files.map((file) => [file.path, file]));
+  const localViews = local.views?.files ?? [];
+  const viewsMatch =
+    remoteViews.size === localViews.length &&
+    localViews.every(({ path, sha256, bytes }) => {
+      const other = remoteViews.get(path);
+      return other?.sha256 === sha256 && other.bytes === bytes;
+    });
+  return matches &&
+    viewsMatch &&
+    remote.views?.formatVersion === local.views?.formatVersion &&
+    remote.views?.imageInventory.sha256 === local.views?.imageInventory.sha256 &&
+    remote.views?.imageInventory.bytes === local.views?.imageInventory.bytes &&
+    (!local.views || remote.source.gameVersion === local.source.gameVersion)
+    ? marker
+    : null;
 }
 
 export async function verifyPublishedManifest(
@@ -165,6 +183,13 @@ export async function downloadRelease(
     }),
   );
   const resources = assembleWebsiteResources(manifest, documents);
+  if (manifest.views) {
+    const verifier = createViewVerifier(resources, await fetchFile(WEBSITE_IMAGE_INVENTORY_FILE));
+    await forEachResource(manifest.views.files, async (file) => {
+      verifier.verify(file, await fetchFile(file.path));
+    });
+    verifier.finish();
+  }
   const image = resources.imageIndex.images[0];
   if (image) {
     const response = await requestResource(

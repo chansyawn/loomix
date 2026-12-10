@@ -19,7 +19,9 @@ export const Route = createFileRoute("/plants")({
     ),
   validateSearch: plantsSearchSchema,
   search: { middlewares: [compactPlantsSearchMiddleware] },
-  loader: () => loadPlants(),
+  loaderDeps: ({ search }) => ({ view: search.view }),
+  loader: ({ deps }: { deps: unknown }): ReturnType<typeof loadPlants> =>
+    loadPlants(plantsSearchSchema.parse(deps).view),
   pendingComponent: PlantsLoading,
   errorComponent: PlantsError,
   component: PlantsRoute,

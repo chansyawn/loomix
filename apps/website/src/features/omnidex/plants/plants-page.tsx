@@ -23,7 +23,10 @@ export function PlantsPage({
   search,
   onSearchChange,
 }: {
-  data: PlantsData;
+  data: PlantsData & {
+    viewCounts?: Record<PlantsSearch["view"], number>;
+    facets?: ReturnType<typeof filterGroups>;
+  };
   search: PlantsSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
@@ -36,8 +39,9 @@ export function PlantsPage({
   const presentation = listPresentation(search.view);
   const viewLabel = tabs.find((tab) => tab.value === search.view)!.label;
   const result = queryPlants(data, search.view, query);
-  const groups = filterGroups(data, search.view);
-  const count = (view: View) => data[view === "harvestablePlants" ? "stocks" : view].length;
+  const groups = data.facets ?? filterGroups(data, search.view);
+  const count = (view: View) =>
+    data.viewCounts?.[view] ?? data[view === "harvestablePlants" ? "stocks" : view].length;
   const resultKey = JSON.stringify([search.view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
     void onSearchChange((previous) => updateViewQuery(previous, patch), replace);

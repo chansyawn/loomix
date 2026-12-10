@@ -2,6 +2,7 @@ import { lstat, readdir } from "node:fs/promises";
 import path from "node:path";
 import {
   assembleWebsiteResources,
+  WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceManifestSchema,
   type WebsiteResourceDocumentType,
@@ -10,6 +11,8 @@ import {
 } from "@loomix/schema/website-resources";
 import { isMissingFile, readRegularFile } from "./files.ts";
 import { sha256 } from "./release.ts";
+import { createViewVerifier } from "./views.ts";
+import { forEachResource } from "./concurrency.ts";
 
 export interface LocalImageFile {
   key: string;
@@ -79,12 +82,32 @@ export async function validateWebsiteResources(
     documents.push({ key: file.path, bytes, sha256: file.sha256 });
   }
   const websiteResources = assembleWebsiteResources(manifest, parsed);
+  const viewFiles = manifest.views?.files ?? [];
+  if (manifest.views) {
+    const bytes = await readRegularFile(path.join(directory, WEBSITE_IMAGE_INVENTORY_FILE));
+    const verifier = createViewVerifier(websiteResources, bytes);
+    documents.push({
+      key: WEBSITE_IMAGE_INVENTORY_FILE,
+      bytes,
+      sha256: manifest.views.imageInventory.sha256,
+    });
+    const views = new Map<string, DocumentFile>();
+    await forEachResource(viewFiles, async (file) => {
+      const bytes = await readRegularFile(path.join(directory, file.path));
+      verifier.verify(file, bytes);
+      views.set(file.path, { key: file.path, bytes, sha256: file.sha256 });
+    });
+    verifier.finish();
+    documents.push(...viewFiles.map(({ path }) => views.get(path)!));
+  }
   const expectedImages = new Map(
     websiteResources.imageIndex.images.map((image) => [image.file, image]),
   );
   const expected = [
     WEBSITE_RESOURCE_MANIFEST_FILE,
     ...manifest.files.map((file) => file.path),
+    ...viewFiles.map((file) => file.path),
+    ...(manifest.views ? [WEBSITE_IMAGE_INVENTORY_FILE] : []),
     ...expectedImages.keys(),
   ].sort();
   if (JSON.stringify(actual) !== JSON.stringify(expected))

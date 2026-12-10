@@ -14,6 +14,8 @@ import { FertilizerBlendSchema } from "../fertilizer-blend/index.ts";
 import { HairDyeingSchema } from "../hair-dyeing/index.ts";
 import { buildSearchIndex, SearchIndexSchema } from "./search-index.ts";
 export * from "./search-index.ts";
+export * from "./views.ts";
+import { isViewFile, WEBSITE_VIEW_FORMAT } from "./views.ts";
 
 export const WEBSITE_RESOURCE_MANIFEST_FILE = "resource-manifest.json";
 
@@ -50,6 +52,19 @@ const WebsiteResourceDocumentFileSchema = z.strictObject({
 export const WebsiteResourceManifestSchema = ContextSchema.extend({
   source: SourceSchema,
   files: WebsiteResourceDocumentFileSchema.array(),
+  views: z
+    .strictObject({
+      formatVersion: z.literal(WEBSITE_VIEW_FORMAT),
+      imageInventory: z.strictObject({ bytes: z.number().int().positive(), sha256: HashSchema }),
+      files: z
+        .strictObject({
+          path: z.string().refine(isViewFile),
+          bytes: z.number().int().positive(),
+          sha256: HashSchema,
+        })
+        .array(),
+    })
+    .optional(),
 }).superRefine((manifest, ctx) => {
   if (
     manifest.files.length !== WebsiteResourceDocumentTypeSchema.options.length ||
@@ -62,6 +77,12 @@ export const WebsiteResourceManifestSchema = ContextSchema.extend({
       path: ["files"],
       message: "Exactly one document of every kind is required",
     });
+  const viewPaths = manifest.views?.files.map((file) => file.path) ?? [];
+  if (
+    new Set(viewPaths).size !== viewPaths.length ||
+    viewPaths.some((path) => !path.startsWith(`${manifest.locale}/`))
+  )
+    ctx.addIssue({ code: "custom", path: ["views"], message: "Invalid website view paths" });
   for (const [index, file] of manifest.files.entries())
     if (file.path !== documentPath(file.kind, manifest.locale))
       ctx.addIssue({

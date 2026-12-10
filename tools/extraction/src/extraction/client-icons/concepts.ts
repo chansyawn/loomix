@@ -1,5 +1,5 @@
 import type { ConceptIcons } from "@loomix/schema/assets";
-import type { ClientIconRecords, ClientIconSlot } from "../extraction/client-icons/model.ts";
+import type { ClientIconRecords, ClientIconSlot } from "./model.ts";
 function image(slot: Pick<ClientIconSlot, "image">) {
   return slot.image ? { assetId: slot.image.object, variant: "concept-icon" as const } : null;
 }

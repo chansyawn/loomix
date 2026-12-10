@@ -1,3 +1,4 @@
+import { projectIngredientBrowse, type IngredientBrowseData } from "../ingredients/model";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { IngredientsBrowser } from "../ingredients/browser";
@@ -13,7 +14,10 @@ export function DishesPage({
   search,
   onSearchChange,
 }: {
-  data: DishesBrowserData;
+  data: DishesBrowserData & {
+    viewCounts?: Record<DishesSearch["view"], number>;
+    ingredientBrowse?: IngredientBrowseData;
+  };
   search: DishesSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
@@ -27,14 +31,15 @@ export function DishesPage({
       tabs={tabs.map((tab) => ({
         ...tab,
         count:
-          tab.value === "ingredients" ? data.ingredients.itemsById.size : data[tab.value].length,
+          data.viewCounts?.[tab.value] ??
+          (tab.value === "ingredients" ? data.ingredients.itemsById.size : data[tab.value].length),
       }))}
       view={search.view}
       onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
     >
       {search.view === "ingredients" ? (
         <IngredientsBrowser
-          data={data.ingredients}
+          data={data.ingredientBrowse ?? projectIngredientBrowse(data.ingredients)}
           query={search.ingredients}
           layoutState={layoutState}
           onQueryChange={(patch, replace) =>

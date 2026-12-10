@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { WebsiteResources } from "@loomix/schema/website-resources";
-import { validateWebsiteResources } from "@loomix/resources/website-resources";
+import { installedResources, validateWebsiteResources } from "@loomix/resources/website-resources";
 import {
   describePublication,
   downloadRelease,
@@ -10,7 +10,7 @@ import {
   type UploadProgress,
 } from "@loomix/resources/release";
 import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
-import { defaultLocalResourcesPath } from "./resource-config.ts";
+import { bindingFromManifest, defaultLocalResourcesPath } from "./resource-config.ts";
 import { withResourceAddressConfig } from "./resource-address-config.ts";
 
 export interface PublicationDependencies {
@@ -40,7 +40,9 @@ export async function publishWebsiteResources(
 ) {
   const prepare = async () => {
     // 发布只读取当前工作区安装的网站资源，不受网站环境覆盖值影响。
-    const content = await validateWebsiteResources(path.join(root, defaultLocalResourcesPath));
+    const content = await validateWebsiteResources(
+      installedResources(path.join(root, defaultLocalResourcesPath)).directory,
+    );
     await dependencies.check(content.websiteResources);
     return content;
   };
@@ -61,13 +63,28 @@ export async function publishWebsiteResources(
         dependencies.request,
       );
       if (current) {
+        const binding = bindingFromManifest(content.websiteResources.manifest);
+        const bindingChanged =
+          address.views?.formatVersion !== binding?.formatVersion ||
+          address.views?.locale !== binding?.locale ||
+          address.views?.gameVersion !== binding?.gameVersion;
+        if (bindingChanged) {
+          const remote = await downloadRelease(
+            address.resourceBaseUrl,
+            dependencies.request,
+            "https://loomix.fun",
+            current,
+          );
+          await dependencies.check(remote);
+          await address.commit(address.resourceBaseUrl, bindingFromManifest(remote.manifest));
+        }
         return {
           releaseId: current.release,
           manifestSha256: current.manifestSha256,
           resourceBaseUrl: address.resourceBaseUrl,
           skipped: true,
           dryRun: false,
-          resourceAddressUpdated: false,
+          resourceAddressUpdated: bindingChanged,
         } as const;
       }
       const marker = await dependencies
@@ -89,7 +106,7 @@ export async function publishWebsiteResources(
           marker,
         );
         await dependencies.check(remote);
-        await address.commit(resourceBaseUrl);
+        await address.commit(resourceBaseUrl, bindingFromManifest(remote.manifest));
       } catch (cause) {
         throw new Error(
           `资源已上传，网站资源地址配置未更新：${resourceBaseUrl}\nmanifestSha256=${marker.manifestSha256}\n${cause instanceof Error ? cause.message : String(cause)}\n修复后可校验此已有版本，再通过 PR 更新网站资源地址配置：\nvp run resources verify --url ${resourceBaseUrl}`,

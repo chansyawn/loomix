@@ -9,10 +9,7 @@ import { omnidexOriginPath } from "@/features/omnidex/entry-location";
 import { catalogItem } from "@/features/omnidex/list-navigation";
 import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import { Button } from "@/ui/components/button";
-import {
-  loadCatalogEntry,
-  prepareCatalogEntry,
-} from "@/features/omnidex/entry-detail/entry-request";
+import { prepareCatalogEntry } from "@/features/omnidex/entry-detail/entry-request";
 
 export const Route = createFileRoute("/catalog_/$id")({
   ssr: false,
@@ -25,7 +22,7 @@ export const Route = createFileRoute("/catalog_/$id")({
   },
   beforeLoad: ({ params }) => prepareCatalogEntry(params.id),
   loader: async ({ context, params }) => {
-    const entry = await loadCatalogEntry(context.request ?? prepareCatalogEntry(params.id).request);
+    const entry = await (context.request ?? prepareCatalogEntry(params.id).request);
     const navigation: DetailNavigationData = {
       title: entry.record.name,
       activePath: entry.defaultReturnLocation?.to,

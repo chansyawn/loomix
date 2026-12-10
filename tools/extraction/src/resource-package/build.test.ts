@@ -1,3 +1,4 @@
+import { installedResources } from "@loomix/resources/website-resources";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import fs from "node:fs";
 import os from "node:os";
@@ -137,7 +138,7 @@ test("同一提取结果重复打包时复验并复用封存，安装后的资�
   expect(manifest.inputs.files.map((file) => file.path)).toContain(CLIENT_READ_RECORDS_FILE);
   expect(manifest.outputs.map((file) => file.path)).toContain(IMAGE_PROCESSING_REPORT_FILE);
   expect(await installLocalResources(path.basename(directory))).toEqual(resourcePackage);
-  expect((await inventory(installed)).filter(({ path }) => path !== ".gitkeep")).toEqual(
+  expect(await inventory(installedResources(installed).directory)).toEqual(
     await inventory(path.join(directory, WEBSITE_RESOURCE_DIRECTORY)),
   );
   expect(fs.readFileSync(path.join(installed, ".gitkeep"), "utf8")).toBe("placeholder");
@@ -192,7 +193,7 @@ test("新包和既有包都复用本次提取业务验收，安装既有提取�
   const resourcePackage = await buildAndInstallResourcePackage(stage);
   expect(verifyCandidate).not.toHaveBeenCalled();
   const installed = path.join(workspace.root, "installed");
-  expect((await inventory(installed)).filter(({ path }) => path !== ".gitkeep")).toEqual(
+  expect(await inventory(installedResources(installed).directory)).toEqual(
     await inventory(path.join(resourcePackage.directory, WEBSITE_RESOURCE_DIRECTORY)),
   );
   expect(await buildAndInstallResourcePackage(stage)).toEqual(resourcePackage);
@@ -241,7 +242,9 @@ test("同次安装复核原始清单与磁盘文件，失败时保留本地资�
   await expect(installLocalResources(resourcePackage.id, verification)).rejects.toThrow(
     "Sealed extraction manifest changed",
   );
-  expect(fs.readdirSync(path.join(workspace.root, "installed"))).toEqual([".gitkeep"]);
+  expect((await inventory(path.join(workspace.root, "installed"))).map(({ path }) => path)).toEqual(
+    [".gitkeep"],
+  );
 });
 
 test("打包、验收和安装遇到旧阶段格式时提示重新生成", async () => {
@@ -257,5 +260,7 @@ test("打包、验收和安装遇到旧阶段格式时提示重新生成", async
     await expect(verifyResourcePackage(resourcePackage)).rejects.toThrow(/refresh/);
     await expect(installLocalResources(resourcePackage.id)).rejects.toThrow(/refresh/);
   }
-  expect(fs.readdirSync(path.join(workspace.root, "installed"))).toEqual([".gitkeep"]);
+  expect((await inventory(path.join(workspace.root, "installed"))).map(({ path }) => path)).toEqual(
+    [".gitkeep"],
+  );
 });

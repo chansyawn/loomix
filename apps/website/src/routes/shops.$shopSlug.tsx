@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-rout
 import type { ComponentProps } from "react";
 import { formatPageTitle, pageHead } from "@/features/site-seo/head";
 import type { DetailNavigationData } from "@/features/site-shell/navigation";
-import { loadShops, selectShop } from "@/features/shops/data";
+import { loadShop } from "@/features/shops/data";
 import {
   shopIdFromSlug,
   shopCanonicalPath,
@@ -26,11 +26,9 @@ export const Route = createFileRoute("/shops/$shopSlug")({
   loader: async ({ params }) => {
     const id = shopIdFromSlug(params.shopSlug);
     if (!id) throw notFound();
-    const catalog = await loadShops();
-    const data = selectShop(catalog, id);
-    if (!data) throw notFound();
+    const { data, shops } = await loadShop(id);
     const navigation: DetailNavigationData = { title: data.shop.name };
-    return { data, navigation, shops: catalog.visibleShops };
+    return { data, navigation, shops };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};

@@ -7,12 +7,18 @@ import tailwindcss from "@tailwindcss/vite";
 import svgr from "vite-plugin-svgr";
 import { lazyPlugins } from "vite-plus";
 import { localResources } from "./scripts/local-resources.ts";
-import { repoRoot, resolveResourceConfig } from "./scripts/resource-config.ts";
+import { localViewBinding, repoRoot, resolveResourceConfig } from "./scripts/resource-config.ts";
 import { builtResourceFile } from "./scripts/built-resource.ts";
 import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 
 const config = defineConfig(({ mode, command }) => {
   const resources = resolveResourceConfig(mode);
+  const views =
+    mode === "test"
+      ? undefined
+      : resources.source === "local"
+        ? localViewBinding(resources.directory)
+        : resources.views;
   const monitoring =
     command === "build" ? websiteMonitoring(mode, resources.resourceBaseUrl) : null;
   return {
@@ -53,12 +59,14 @@ const config = defineConfig(({ mode, command }) => {
       },
     },
     define: {
+      __WEBSITE_VIEWS__: JSON.stringify(views ?? null),
       __WEBSITE_MONITORING__: JSON.stringify(monitoring?.config ?? null),
       "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(resources.resourceBaseUrl),
     },
     resolve: { tsconfigPaths: true },
     plugins: lazyPlugins(() => [
-      resources.source === "local" && localResources(resources.directory),
+      resources.source === "local" &&
+        localResources(resources.directory, resources.resourceRoot, resources.packageId),
       resources.source === "remote" && {
         name: "website-resource-version",
         apply: "build",
@@ -67,7 +75,10 @@ const config = defineConfig(({ mode, command }) => {
           this.emitFile({
             type: "asset",
             fileName: builtResourceFile,
-            source: JSON.stringify({ resourceBaseUrl: resources.resourceBaseUrl }),
+            source: JSON.stringify({
+              resourceBaseUrl: resources.resourceBaseUrl,
+              ...(views && { views }),
+            }),
           });
         },
       },

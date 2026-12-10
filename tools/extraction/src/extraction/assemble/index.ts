@@ -1,7 +1,8 @@
 import type { ImageRef } from "@loomix/schema/assets";
+import { conceptIconIndex } from "../client-icons/concepts.ts";
 import { assembleClientIcons } from "../client-icons/model.ts";
 import { assembleNeighborImages } from "../neighbor-images/model.ts";
-import { imageKey } from "@loomix/schema/assets";
+import { conceptImages, imageKey } from "@loomix/schema/assets";
 import { referencedImages } from "@loomix/schema/dataset/images";
 import { parseDataset } from "@loomix/schema/dataset";
 import type { FieldEvidence } from "../evidence/domain-schema.ts";
@@ -125,10 +126,17 @@ export function assemble(
     })),
     fallbackItems: observations.vignettes.candidates.filter(({ id }) => !catalogIds.has(id)),
   };
+  const clientIcons = assembleClientIcons(
+    observations.context.datasetId,
+    observations.clientIcons,
+    originals,
+  );
+  const conceptIcons = conceptIconIndex(clientIcons);
   const dataset = parseDataset({
     context: observations.context,
     source: observations.source,
     gameplayTags: observations.gameplayTags,
+    conceptIcons,
     catalog,
     neighbors,
     starsea: {
@@ -216,7 +224,13 @@ export function assemble(
     })),
   });
   const used = new Set(referencedImages(dataset).map(imageKey));
-  const jobs = bound.jobs.filter((job) => used.has(imageKey(job)));
+  const originalByObject = new Map(originals.map((original) => [original.object, original]));
+  const iconJobs = [
+    ...new Map(
+      conceptImages(conceptIcons).map((reference) => [imageKey(reference), reference]),
+    ).values(),
+  ].map((reference) => ({ ...reference, original: originalByObject.get(reference.assetId)! }));
+  const jobs = [...bound.jobs.filter((job) => used.has(imageKey(job))), ...iconJobs];
   if (jobs.length !== used.size)
     throw new Error("Image jobs do not cover the dataset reference graph");
   return {
@@ -229,11 +243,7 @@ export function assemble(
       observations.neighborImages,
       originals,
     ),
-    clientIcons: assembleClientIcons(
-      dataset.context.datasetId,
-      observations.clientIcons,
-      originals,
-    ),
+    clientIcons,
   };
 }
 export type Assembly = ReturnType<typeof assemble>;

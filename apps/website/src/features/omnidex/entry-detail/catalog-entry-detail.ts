@@ -1,5 +1,6 @@
 import { notFound } from "@tanstack/react-router";
 import type { ItemOf } from "@loomix/schema/catalog";
+import { detailId } from "@loomix/schema/website-resources";
 import type { CatalogEntryRow } from "../data/catalog";
 import type { CatalogDetailData } from "./data";
 import { furnitureDetail } from "../furniture/detail";
@@ -13,10 +14,7 @@ import { ingredientUsage } from "../ingredients/model";
 import { neighborOutfitDetail } from "../neighbor-outfit/detail";
 import { utilityPaymentShops } from "../miscellaneous/utility-uses";
 
-export function parseCatalogEntryId(value: string) {
-  const id = Number(value);
-  return /^[1-9]\d*$/.test(value) && Number.isSafeInteger(id) ? id : null;
-}
+export const parseCatalogEntryId = detailId;
 
 // 集合按成员种类进入对应图鉴的套组、套装或系列视图。
 function detailKind(row: CatalogEntryRow) {

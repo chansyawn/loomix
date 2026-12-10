@@ -5,6 +5,10 @@ import path from "node:path";
 import { ContextSchema } from "@loomix/schema/common";
 import {
   documentPath,
+  isViewFile,
+  listPaths,
+  detailKinds,
+  WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceDocumentTypeSchema,
 } from "@loomix/schema/website-resources";
@@ -12,8 +16,18 @@ import { repoRoot } from "../paths.ts";
 
 const resourceLocales = ContextSchema.shape.locale.options;
 const resourceDirectories = new Set<string>(["assets", ...resourceLocales]);
+for (const locale of resourceLocales) {
+  for (const folder of [
+    ...listPaths.map((file) => path.posix.dirname(file)),
+    ...detailKinds.map((kind) => `details/${kind}`),
+  ]) {
+    for (let current = folder; current !== "."; current = path.posix.dirname(current))
+      resourceDirectories.add(`${locale}/${current}`);
+  }
+}
 const resourceDocuments = new Set([
   ".gitkeep",
+  WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   ...resourceLocales.flatMap((locale) =>
     WebsiteResourceDocumentTypeSchema.options.map((kind) => documentPath(kind, locale)),
@@ -83,7 +97,9 @@ export function safeOutput(output: string) {
         if (stat.isDirectory() && resourceDirectories.has(key)) visit(file, key);
         else if (
           !stat.isFile() ||
-          (!resourceDocuments.has(key) && !/^assets\/[a-f0-9]{64}\.webp$/.test(key))
+          (!resourceDocuments.has(key) &&
+            !isViewFile(key) &&
+            !/^assets\/[a-f0-9]{64}\.webp$/.test(key))
         )
           throw new Error(`Output contains unrelated file: ${key}`);
       }

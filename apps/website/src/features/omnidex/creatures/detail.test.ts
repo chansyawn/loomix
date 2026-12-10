@@ -141,7 +141,6 @@ describe("creatures details", () => {
       kind: "item",
       record: first,
       cooking: null,
-      catalogItems: data.items,
       series: data.series,
     });
     expect(creaturesDetail({ ...data, series: [] }, "items", 1)).toMatchObject({ series: [] });

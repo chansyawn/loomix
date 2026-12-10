@@ -9,7 +9,8 @@ export type IngredientCondition = {
   position: number;
   label: string;
 };
-export type IngredientDishMatch = { dish: DishItem; conditions: IngredientCondition[] };
+type DishSummary = Pick<DishItem, "id" | "name" | "image">;
+export type IngredientDishMatch = { dish: DishSummary; conditions: IngredientCondition[] };
 export type IngredientUsage = {
   tags: IngredientTag[];
   dishes: IngredientDishMatch[];
@@ -26,7 +27,7 @@ type MatchIndex = Map<number, Map<number, IngredientDishMatch>>;
 function addMatch(
   index: MatchIndex,
   id: number,
-  dish: DishItem,
+  dish: DishSummary,
   condition: IngredientCondition,
 ): void {
   let matches = index.get(id);
@@ -60,6 +61,7 @@ export function buildIngredientsData(view: {
   const ingredientCandidatesByDishId = new Map<number, Set<number>>();
   for (const dish of view.dishes.items) {
     const candidates = new Set<number>();
+    const summary = { id: dish.id, name: dish.name, image: dish.image };
     for (const slot of dish.slots) {
       const tagLabel =
         slot.kind === "tags" ? ingredientConditionLabel(slot.expression, tagSource.byId) : null;
@@ -67,7 +69,7 @@ export function buildIngredientsData(view: {
         const item = view.ingredientItemsById.get(id);
         if (!item || item.browsable === false) continue;
         itemsById.set(id, item);
-        addMatch(byItem, id, dish, { position: slot.position, label: tagLabel ?? item.name });
+        addMatch(byItem, id, summary, { position: slot.position, label: tagLabel ?? item.name });
         candidates.add(id);
       }
     }
@@ -83,6 +85,22 @@ export function buildIngredientsData(view: {
   };
 }
 
+export type IngredientBrowseData = Pick<IngredientsData, "tagSource" | "itemsById"> & {
+  recipeCounts: ReadonlyMap<number, number>;
+};
+
+export function projectIngredientBrowse({
+  tagSource,
+  itemsById,
+  dishesByItemId,
+}: IngredientsData): IngredientBrowseData {
+  return {
+    tagSource,
+    itemsById,
+    recipeCounts: new Map([...dishesByItemId].map(([id, dishes]) => [id, dishes.length])),
+  };
+}
+
 export function ingredientUsage(data: IngredientsData, itemId: number): IngredientUsage | null {
   if (!data.itemsById.has(itemId)) return null;
   const tags = ingredientUsageTags(data.tagSource, itemId);
@@ -90,7 +108,10 @@ export function ingredientUsage(data: IngredientsData, itemId: number): Ingredie
   return tags.length || dishes.length ? { tags, dishes } : null;
 }
 
-export function ingredientLeafTags(data: IngredientsData, itemId: number): IngredientTag[] {
+export function ingredientLeafTags(
+  data: Pick<IngredientsData, "tagSource">,
+  itemId: number,
+): IngredientTag[] {
   return leafTagsOf(data.tagSource, itemId);
 }
 

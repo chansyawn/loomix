@@ -1,3 +1,4 @@
+import { readWebsiteView, websiteViews } from "@/features/resources/views";
 import { indexConceptImages } from "../omnidex/data/concept-images";
 import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
 import { parseCatalog } from "@loomix/schema/catalog";
@@ -35,5 +36,6 @@ export async function readNeighborsData(load: ReturnType<typeof createResourceRe
 }
 
 export async function loadNeighbors(request: typeof fetch = fetch): Promise<NeighborsData> {
+  if (websiteViews) return readWebsiteView<NeighborsData>("lists/neighbors", request);
   return (await readNeighborsData(createResourceReader(request))).view;
 }
