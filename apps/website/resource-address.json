@@ -1,3 +1,8 @@
 {
-  "resourceBaseUrl": "https://assets.loomix.fun/releases/20261209-g1.0.0-f47-r001/"
+  "resourceBaseUrl": "https://assets.loomix.fun/releases/20261210-g1.0.0-f47-r001/",
+  "views": {
+    "formatVersion": 1,
+    "locale": "zh-CN",
+    "gameVersion": "1.0.0"
+  }
 }
