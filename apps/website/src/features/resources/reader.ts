@@ -5,6 +5,7 @@ import {
   type WebsiteResourceDocumentType,
 } from "@loomix/schema/website-resources";
 import { sharedImagePath } from "@loomix/schema/assets";
+import { traceResource } from "@/features/monitoring/trace-resource";
 
 const resourceBase = import.meta.env.VITE_RESOURCE_BASE_URL;
 export function resourceUrl(path: string): string {
@@ -14,9 +15,15 @@ export function resourceUrl(path: string): string {
 }
 
 export async function loadResourceManifest(request: typeof fetch = fetch) {
-  const response = await request(resourceUrl(WEBSITE_RESOURCE_MANIFEST_FILE));
-  if (!response.ok) throw new Error(`Unable to load website resource manifest: ${response.status}`);
-  return WebsiteResourceManifestSchema.parse(await response.json());
+  return traceResource("manifest", async (trace) => {
+    const response = await request(resourceUrl(WEBSITE_RESOURCE_MANIFEST_FILE));
+    if (!response.ok)
+      throw new Error(`Unable to load website resource manifest: ${response.status}`);
+    trace?.nextStage("body_json");
+    const manifest: unknown = await response.json();
+    trace?.nextStage("parse");
+    return WebsiteResourceManifestSchema.parse(manifest);
+  });
 }
 
 export function createResourceReader(request: typeof fetch = fetch) {
@@ -35,17 +42,23 @@ export function createResourceReader(request: typeof fetch = fetch) {
     const cached = cache?.get(key);
     if (cached) return cached;
 
-    const pending = (async () => {
+    const pending = traceResource(kind, async (trace) => {
       const response = await request(resourceUrl(file.path));
       if (!response.ok) throw new Error(`Unable to load ${kind}: ${response.status}`);
+      trace?.nextStage("body");
       const bytes = await response.arrayBuffer();
+      trace?.setBodyBytes(bytes.byteLength);
+      trace?.nextStage("integrity");
       const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
         .map((byte) => byte.toString(16).padStart(2, "0"))
         .join("");
       if (bytes.byteLength !== file.bytes || hash !== file.sha256)
         throw new Error(`Resource integrity mismatch: ${kind}`);
-      return parse(JSON.parse(new TextDecoder().decode(bytes)));
-    })();
+      trace?.nextStage("json");
+      const document: unknown = JSON.parse(new TextDecoder().decode(bytes));
+      trace?.nextStage("parse");
+      return parse(document);
+    });
     cache?.set(key, pending);
     try {
       return await pending;
