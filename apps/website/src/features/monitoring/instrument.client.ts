@@ -26,7 +26,12 @@ if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin)
         if (key.startsWith("params.") || key.startsWith("url.path.parameter."))
           delete attributes[key];
       }
-      if (typeof route === "string" || op === "pageload" || op === "navigation") {
+      if (
+        typeof route === "string" ||
+        op === "pageload" ||
+        op === "navigation" ||
+        op === "resource.load"
+      ) {
         delete attributes["url.full"];
         if (typeof route === "string") attributes["url.path"] = route;
         else delete attributes["url.path"];
