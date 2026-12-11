@@ -6,6 +6,7 @@ import {
   type OmnidexTabPath,
   type ViewPath,
 } from "@loomix/schema/website-resources";
+import { readTracedResourceJson, traceResource } from "@/features/monitoring/trace-resource";
 import { resourceUrl } from "./reader";
 
 export function websiteResourceBinding() {
@@ -21,12 +22,15 @@ export async function readWebsiteView<T>(
   const url = resourceUrl(viewFile(binding.locale, viewPath));
   const cached = request === fetch ? documents.get(url) : undefined;
   if (cached) return (await cached) as T;
-  const pending = (async () => {
+  const kind = viewPath.startsWith("details/")
+    ? viewPath.slice(0, viewPath.lastIndexOf("/"))
+    : viewPath;
+  const pending = traceResource(kind, async (trace) => {
     const response = await request(url);
     if (response.status === 404 && viewPath.startsWith("details/")) throw notFound();
     if (!response.ok) throw new Error(`无法加载网站资料 ${viewPath}：${response.status}`);
-    return decodeView(await response.json(), binding.locale, viewPath).data;
-  })();
+    return decodeView(await readTracedResourceJson(response, trace), binding.locale, viewPath).data;
+  });
   if (request === fetch) documents.set(url, pending);
   try {
     return (await pending) as T;
