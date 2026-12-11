@@ -1,10 +1,7 @@
-import { Button } from "@/ui/components/button";
-import { Skeleton } from "@/ui/components/skeleton";
 import { Table, TableBody, TableCell, TableHead } from "@/ui/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import type { HairDyeingRegion, HairDyeingSwatch } from "./hair-dyeing";
 import { SwatchFace } from "./swatch-face";
-import type { ResourceState } from "@/features/resources/use-resource";
 import {
   GameplayRelationItem,
   RelationQuantity,
@@ -19,50 +16,7 @@ const swatchTypeNames = {
   materialReplacement: "材质替换",
 };
 
-export function HairDyeingPalette({ state }: { state: ResourceState<HairDyeingRegion[]> }) {
-  if (state.status === "loading")
-    return (
-      <div role="status" className="grid min-w-0 gap-3">
-        <span className="sr-only">正在加载染发数据</span>
-        <Skeleton aria-hidden="true" className="h-8 w-28" />
-        <Skeleton aria-hidden="true" className="h-6 w-36" />
-        <Table aria-hidden="true">
-          <thead className="bg-muted/50">
-            <tr className="border-b">
-              {["色系", "颜色", "解锁费用", "染发费用"].map((label) => (
-                <TableHead key={label}>{label}</TableHead>
-              ))}
-            </tr>
-          </thead>
-          <TableBody>
-            {[0, 1, 2].map((row) => (
-              <tr key={row} className="border-b">
-                {[0, 1, 2, 3].map((column) => (
-                  <TableCell key={column}>
-                    <Skeleton className="h-6 w-full" />
-                  </TableCell>
-                ))}
-              </tr>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    );
-  if (state.status === "error")
-    return (
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p role="status" className="text-sm text-muted-foreground">
-          染发数据暂时无法加载
-        </p>
-        <Button variant="secondary" size="sm" onClick={state.retry}>
-          重新加载
-        </Button>
-      </div>
-    );
-  return <HairDyeingRegions regions={state.value} />;
-}
-
-function HairDyeingRegions({ regions }: { regions: HairDyeingRegion[] }) {
+export function HairDyeingPalette({ regions }: { regions: HairDyeingRegion[] }) {
   const firstRegion = regions[0];
   if (!firstRegion) return null;
 

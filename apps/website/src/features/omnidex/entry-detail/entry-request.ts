@@ -2,6 +2,7 @@ import type { CatalogDetailData } from "./data";
 import type { Dataset } from "@loomix/schema/dataset";
 import { notFound } from "@tanstack/react-router";
 import type { CatalogEntryRow } from "@/features/omnidex/data/catalog";
+import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { entryOverview } from "@/features/omnidex/entry-detail/entry-overview";
 import {
   parseCatalogEntryId,
@@ -14,16 +15,47 @@ import { catalogGameplayUses } from "@/features/omnidex/entry-detail/gameplay-us
 import { projectItemRelations } from "@/features/omnidex/entry-detail/item-relations";
 import { hairstylePalette } from "@/features/omnidex/dress-up/hair-dyeing";
 import { isToolSkin } from "@/features/omnidex/dress-up/tool-skin";
-import { itemRecycleQuotes } from "@/features/shops/quotes";
-import { catalogCardDetails } from "./card-data";
+import { itemRecycleQuotes, type ShopRecycleQuote } from "@/features/shops/quotes";
+import { catalogCardDetails, type CardDetailsIndex } from "./card-data";
+import {
+  compactIngredientRecyclePrices,
+  type IngredientRecyclePrices,
+  type IngredientRecycleQuotes,
+} from "../dishes/ingredient-prices";
 import { readWebsiteView } from "@/features/resources/views";
+
+export type CatalogDetailDocument = {
+  id: number;
+  entry: CatalogEntryRow;
+  model: CatalogEntryDetail;
+  overview: ReturnType<typeof entryOverview>;
+  defaultReturnLocation?: { to: "/dress-up"; search: { view: "toolSkins" } };
+  quotes?: ShopPurchaseQuotes[];
+  recycle?: ShopRecycleQuote[];
+  cardDetails?: CardDetailsIndex;
+  ingredientPrices?: IngredientRecyclePrices;
+  uses?: ReturnType<typeof catalogGameplayUses>;
+  owner?: ReturnType<typeof projectOutfitNeighbor>;
+  hairDyeing?: ReturnType<typeof hairstylePalette>;
+  related?: ReturnType<typeof projectItemRelations>;
+};
+
+type CatalogDetailInput = Omit<CatalogDetailDocument, "ingredientPrices"> & {
+  ingredientPrices?: IngredientRecyclePrices | IngredientRecycleQuotes;
+};
 
 export function prepareCatalogEntry(entryId: string, request: typeof fetch = fetch) {
   const id = parseCatalogEntryId(entryId);
   if (id === null) throw notFound();
-  const document = readWebsiteView<CatalogDetailDocument>(`details/catalog/${id}`, request);
+  const document = readWebsiteView<CatalogDetailInput>(`details/catalog/${id}`, request);
   return {
-    request: document.then(restoreCatalogEntry),
+    request: document.then(({ ingredientPrices, ...detail }): CatalogDetailDocument => ({
+      ...detail,
+      ingredientPrices:
+        ingredientPrices && "byItem" in ingredientPrices
+          ? ingredientPrices
+          : compactIngredientRecyclePrices(ingredientPrices ?? {}),
+    })),
     imageAspect: document.then(
       ({ entry }) => catalogDetailImageAspect(entry.record),
       () => null,
@@ -31,46 +63,21 @@ export function prepareCatalogEntry(entryId: string, request: typeof fetch = fet
   };
 }
 
-export function buildCatalogDetailDocument(data: CatalogDetailData, id: number, dataset: Dataset) {
+export function buildCatalogDetailDocument(
+  data: CatalogDetailData,
+  id: number,
+  dataset: Dataset,
+): CatalogDetailDocument {
   const row = data.index.byId.get(id);
   if (!row) throw notFound();
   const { record } = row;
   const model = catalogEntryDetail(data, id);
-  const item = "kind" in record ? catalogItemDetails(dataset, data, model, record) : undefined;
   return {
+    id,
     entry: row,
     model,
     overview: entryOverview(data, row),
-    ...item?.detail,
-    id,
-    owner: item?.owner,
-    hairDyeing: item?.hairDyeing,
-    related: item?.related,
-  };
-}
-
-type CatalogDetailDocument = ReturnType<typeof buildCatalogDetailDocument>;
-export type ItemRelationReaders = NonNullable<ReturnType<typeof restoreCatalogEntry>["relations"]>;
-
-function restoreCatalogEntry({ owner, hairDyeing, related, ...detail }: CatalogDetailDocument) {
-  return {
-    ...detail,
-    readOwner: owner === undefined ? undefined : () => Promise.resolve(owner),
-    readHairDyeing: hairDyeing === undefined ? undefined : () => Promise.resolve(hairDyeing),
-    relations: related && {
-      gifts: () => Promise.resolve(related.gifts),
-      islets: () => Promise.resolve(related.islets),
-      vignettes: () => Promise.resolve(related.vignettes),
-      fertilizer: () => Promise.resolve(related.fertilizer),
-      flowerDyeing:
-        related.flowerDyeing === undefined
-          ? undefined
-          : () => Promise.resolve(related.flowerDyeing!),
-      utilityDyeing:
-        related.utilityDyeing === undefined
-          ? undefined
-          : () => Promise.resolve(related.utilityDyeing!),
-    },
+    ...("kind" in record ? catalogItemDetails(dataset, data, model, record) : undefined),
   };
 }
 
@@ -84,15 +91,13 @@ function catalogItemDetails(
   const neighborId = record.kind === "neighborOutfit" ? record.neighborId : null;
   const { recyclePrices, shops, items } = data.index.catalog;
   return {
-    detail: {
-      defaultReturnLocation: isToolSkin(record)
-        ? ({ to: "/dress-up", search: { view: "toolSkins" } } as const)
-        : undefined,
-      quotes: data.view.purchaseQuotes.get(id),
-      recycle: itemRecycleQuotes(recyclePrices, id, shops, items, data.index.image),
-      ...catalogCardDetails(data, model),
-      uses: catalogGameplayUses(data, id),
-    },
+    defaultReturnLocation: isToolSkin(record)
+      ? ({ to: "/dress-up", search: { view: "toolSkins" } } as const)
+      : undefined,
+    quotes: data.view.purchaseQuotes.get(id),
+    recycle: itemRecycleQuotes(recyclePrices, id, shops, items, data.index.image),
+    ...catalogCardDetails(data, model),
+    uses: catalogGameplayUses(data, id),
     owner:
       neighborId === null
         ? undefined

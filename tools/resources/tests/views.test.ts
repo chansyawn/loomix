@@ -13,11 +13,14 @@ import { emptyWebsiteResources } from "./fixture.ts";
 const detailPath = "zh-CN/details/catalog/1.json";
 const inventory = Buffer.from("[]");
 
-function detailBytes(id: number) {
+function detailBytes(
+  id: number,
+  formatVersion: WebsiteResources["manifest"]["formatVersion"] = WEBSITE_RESOURCE_FORMAT_VERSION,
+) {
   const record = { id, name: "材料" };
   return Buffer.from(
     JSON.stringify({
-      formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
+      formatVersion,
       locale: "zh-CN",
       viewPath: "details/catalog/1",
       images: [],
@@ -66,6 +69,16 @@ test("清单必须声明每个可访问详情", () => {
   expect(() => verifyViewInventory(resources)).not.toThrow();
   views.files = views.files.filter(({ path }) => path !== detailPath);
   expect(() => verifyViewInventory(resources)).toThrow(`缺少网站资料文档：${detailPath}`);
+});
+
+test("f48 的详情仍可验收，文档与清单必须使用同一格式", () => {
+  const bytes = detailBytes(1, 48);
+  const { resources, file } = fixture(bytes);
+  expect(() => createViewVerifier(resources, inventory).verify(file, bytes)).toThrow(
+    "格式版本不符",
+  );
+  resources.manifest.formatVersion = 48;
+  expect(() => createViewVerifier(resources, inventory).verify(file, bytes)).not.toThrow();
 });
 
 test("字节长度相同的详情内容仍须通过哈希校验", () => {

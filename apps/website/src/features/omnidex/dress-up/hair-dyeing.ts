@@ -29,7 +29,6 @@ export type HairDyeingRegion = {
   groups: HairDyeingColorGroup[];
   defaultSwatch: HairDyeingSwatch | null;
 };
-export type ReadHairDyeing = () => Promise<HairDyeingRegion[]>;
 
 export function hexColor(channels: ColorChannels) {
   const bytes = channels[3] === 255 ? channels.slice(0, 3) : channels;

@@ -116,7 +116,7 @@ test("清单摘要一致时复用已发布版本", async () => {
   expect(await readFile(address, "utf8")).toBe(original);
 });
 
-test("从 f47 绑定发布并切换到 f48", async () => {
+test("从旧格式绑定发布并切换到当前格式", async () => {
   const { root, address, manifest, setBaseline, dependencies } = await fixture();
   const previousFormatVersion = WEBSITE_RESOURCE_FORMAT_VERSION - 1;
   await writeFile(

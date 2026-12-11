@@ -63,20 +63,17 @@ describe("creatures details", () => {
       image: null,
       regions: [{ name: "禾夏H83区", exploration: true, encounter: false }],
     };
-    const relations = isletRelationFields({
-      status: "ready",
-      value: [
-        { ...islet, creature: true, specialty: true },
-        {
-          ...islet,
-          id: 9,
-          name: "心海之屿",
-          creature: true,
-          specialty: false,
-          regions: [{ name: "禾夏H83区", exploration: true, encounter: true }],
-        },
-      ],
-    });
+    const relations = isletRelationFields([
+      { ...islet, creature: true, specialty: true },
+      {
+        ...islet,
+        id: 9,
+        name: "心海之屿",
+        creature: true,
+        specialty: false,
+        regions: [{ name: "禾夏H83区", exploration: true, encounter: true }],
+      },
+    ]);
     const groups = overviewFieldGroups(overview, detail, {
       ...relations,
       giftPreferences: preferences,

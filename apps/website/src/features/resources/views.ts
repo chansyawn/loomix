@@ -11,15 +11,15 @@ export async function readWebsiteView<T>(
   viewPath: ViewPath,
   request: typeof fetch = fetch,
 ): Promise<T> {
-  const { locale } = websiteResourceBinding();
-  const url = resourceUrl(viewFile(locale, viewPath));
+  const binding = websiteResourceBinding();
+  const url = resourceUrl(viewFile(binding.locale, viewPath));
   const cached = request === fetch ? documents.get(url) : undefined;
   if (cached) return (await cached) as T;
   const pending = (async () => {
     const response = await request(url);
     if (response.status === 404 && viewPath.startsWith("details/")) throw notFound();
     if (!response.ok) throw new Error(`无法加载网站资料 ${viewPath}：${response.status}`);
-    return decodeView(await response.json(), locale, viewPath).data;
+    return decodeView(await response.json(), binding, viewPath).data;
   })();
   if (request === fetch) documents.set(url, pending);
   try {

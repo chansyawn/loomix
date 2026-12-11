@@ -135,16 +135,13 @@ test("通用信息以单个字段按引用顺序平铺所有筛选链接，包�
     title: "食用效果",
     fields: [{ kind: "text" as const, label: "基础效果", value: "恢复体力" }],
   };
-  const preferences = giftPreferenceGroup({
-    status: "ready",
-    value: [
-      {
-        level: "favor",
-        name: "好感",
-        neighbors: [{ id: 1, name: "蛮蛮", avatar: null, specified: false, tags: ["含水果"] }],
-      },
-    ],
-  });
+  const preferences = giftPreferenceGroup([
+    {
+      level: "favor",
+      name: "好感",
+      neighbors: [{ id: 1, name: "蛮蛮", avatar: null, specified: false, tags: ["含水果"] }],
+    },
+  ]);
   const groups = overviewFieldGroups(
     overview,
     { image: null, sections: [], consumptionEffects: effects },

@@ -11,7 +11,12 @@ import type { ValidationIssue } from "../common/identity.ts";
 import { DatasetSchema, validateDataset } from "../dataset/index.ts";
 import { referencedImages } from "../dataset/images.ts";
 import { buildSearchIndex, SearchIndexSchema } from "./search-index.ts";
-import { isViewFile, staticViewPaths, viewFile, WEBSITE_RESOURCE_FORMAT_VERSION } from "./views.ts";
+import {
+  isViewFile,
+  staticViewPaths,
+  viewFile,
+  WebsiteResourceFormatVersionSchema,
+} from "./views.ts";
 export * from "./search-index.ts";
 export * from "./views.ts";
 
@@ -29,7 +34,7 @@ const viewFiles = WebsiteFileDigestSchema.extend({ path: z.string().refine(isVie
 
 export const WebsiteResourceManifestSchema = ContextSchema.pick({ datasetId: true, locale: true })
   .extend({
-    formatVersion: z.literal(WEBSITE_RESOURCE_FORMAT_VERSION),
+    formatVersion: WebsiteResourceFormatVersionSchema,
     source: SourceSchema,
     dataset: WebsiteFileDigestSchema,
     imageIndex: WebsiteFileDigestSchema,

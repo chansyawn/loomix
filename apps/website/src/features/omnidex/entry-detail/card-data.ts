@@ -2,6 +2,10 @@ import { recipeSlotItemIds } from "@loomix/schema/catalog";
 import { indexItemRecycleQuotes, type ShopRecycleQuote } from "@/features/shops/quotes";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { sourceTreesForItem } from "../plants/model";
+import {
+  compactIngredientRecyclePrices,
+  type IngredientRecycleQuotes,
+} from "../dishes/ingredient-prices";
 import type { CatalogDetailData } from "./data";
 import type { CatalogEntryDetail } from "./catalog-entry-detail";
 
@@ -18,7 +22,6 @@ export type CardDetail = {
   trees: CardSourceTree[];
 };
 export type CardDetailsIndex = Partial<Record<number, CardDetail>>;
-export type IngredientRecycleIndex = Partial<Record<number, ShopRecycleQuote>>;
 
 export function catalogCardDetails(data: CatalogDetailData, model: CatalogEntryDetail) {
   const dish =
@@ -32,10 +35,10 @@ export function catalogCardDetails(data: CatalogDetailData, model: CatalogEntryD
           ? model.detail.record.unlockCards
           : [];
   const cardDetails: CardDetailsIndex = {};
-  const ingredientPrices: IngredientRecycleIndex = {};
+  const ingredientQuotes: IngredientRecycleQuotes = {};
   const ingredientIds = new Set(dish?.slots.flatMap(recipeSlotItemIds));
   const ids = new Set([...cards.map(({ id }) => id), ...ingredientIds]);
-  if (!ids.size) return { cardDetails, ingredientPrices };
+  if (!ids.size) return { cardDetails };
 
   const { recyclePrices, shops, items } = data.index.catalog;
   const quotes = indexItemRecycleQuotes(recyclePrices, ids, shops, items, data.index.image);
@@ -53,7 +56,7 @@ export function catalogCardDetails(data: CatalogDetailData, model: CatalogEntryD
   }
   for (const id of ingredientIds) {
     const quote = quotes.get(id)?.find(({ shop }) => shop.id === "glennsGoods");
-    if (quote) ingredientPrices[id] = quote;
+    if (quote) ingredientQuotes[id] = quote;
   }
-  return { cardDetails, ingredientPrices };
+  return { cardDetails, ingredientPrices: compactIngredientRecyclePrices(ingredientQuotes) };
 }

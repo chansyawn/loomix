@@ -2,6 +2,7 @@ import { lstat, readdir } from "node:fs/promises";
 import path from "node:path";
 import {
   WEBSITE_IMAGE_INVENTORY_FILE,
+  type WebsiteResourceManifest,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
 import { readRegularFile, sha256 } from "./files.ts";
@@ -43,12 +44,15 @@ async function filesWithin(directory: string): Promise<string[]> {
 
 export async function validateWebsiteResources(
   directory: string,
+  requiredFormatVersion?: WebsiteResourceManifest["formatVersion"],
 ): Promise<ValidatedWebsiteResources> {
   const [actual, { resources, documents, manifestSha256 }] = await Promise.all([
     filesWithin(directory),
     readLocalWebsiteDocuments(directory),
   ]);
   const { manifest, imageIndex } = resources;
+  if (requiredFormatVersion !== undefined && manifest.formatVersion !== requiredFormatVersion)
+    throw new Error(`发布要求格式 f${requiredFormatVersion}，请重新打包并安装本地资源。`);
   const inventoryBytes = await readRegularFile(path.join(directory, WEBSITE_IMAGE_INVENTORY_FILE));
   const { verify } = createViewVerifier(resources, inventoryBytes);
   documents.push({

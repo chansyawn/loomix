@@ -10,14 +10,15 @@ import { textField } from "@/features/wiki-pages/detail-page/field-model";
 import { DishEffects } from "./effects";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";
 import { chanceSourceLabel, strengthText } from "./presentation";
-import type { CardDetailsIndex, IngredientRecycleIndex } from "../entry-detail/card-data";
+import type { CardDetailsIndex } from "../entry-detail/card-data";
+import type { IngredientRecyclePrices } from "./ingredient-prices";
 import { catalogCardsSection } from "../cards/detail-section";
 
 export function dishesDetailPresentation(
   detail: DishesDetail,
   origins: readonly OverviewTag[],
   cards?: CardDetailsIndex,
-  ingredientPrices?: IngredientRecycleIndex,
+  ingredientPrices?: IngredientRecyclePrices,
 ): CatalogDetailPresentation {
   if (detail.kind === "series") {
     const { record, items } = detail;

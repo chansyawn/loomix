@@ -1,11 +1,16 @@
 import { z } from "zod";
-import { hasCatalogItemDetail } from "../catalog/index.ts";
+import { hasCatalogItemDetail, RecyclePriceSchema, ShopIdSchema } from "../catalog/index.ts";
 import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
 import { ContextSchema, HashSchema, IdSchema } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 48;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 49;
+// 已发布的 f48 仍可作为网站构建的资源来源。
+export const WebsiteResourceFormatVersionSchema = z.union([
+  z.literal(48),
+  z.literal(WEBSITE_RESOURCE_FORMAT_VERSION),
+]);
 export const WEBSITE_IMAGE_INVENTORY_FILE = "image-inventory.json";
 export const detailKinds = ["catalog", "neighbors", "starsea-islets", "vignettes"] as const;
 export type DetailKind = (typeof detailKinds)[number];
@@ -90,6 +95,33 @@ const counts = z.record(z.string(), z.number().int().nonnegative());
 const detailRecord = z.object({ id: IdSchema });
 const namedRecord = detailRecord.extend({ name: z.string() });
 const detailEntry = namedRecord.extend({ record: namedRecord });
+const priceRange = z.strictObject({
+  min: z.number().int().nonnegative(),
+  max: z.number().int().nonnegative(),
+});
+const ingredientPrices = z
+  .strictObject({
+    shop: z.strictObject({ id: ShopIdSchema, name: z.string() }),
+    currencies: z.array(z.strictObject({ name: z.string(), image: z.string().nullable() })).min(1),
+    byItem: z.record(
+      z.string().refine((id) => detailId(id) !== null),
+      z.strictObject({
+        currencyIndex: z.number().int().nonnegative(),
+        price: z.union([
+          RecyclePriceSchema.shape.price,
+          z.strictObject({
+            kind: z.literal("ingredients"),
+            estimate: priceRange.extend({ slots: priceRange.array() }),
+          }),
+        ]),
+      }),
+    ),
+  })
+  .refine(
+    ({ currencies, byItem }) =>
+      Object.values(byItem).every(({ currencyIndex }) => currencyIndex < currencies.length),
+    "食材回收报价引用了未知货币",
+  );
 const detailSchemas = {
   catalog: detailRecord.extend({
     entry: detailEntry,
@@ -109,6 +141,9 @@ const detailSchemas = {
   }),
   vignettes: namedRecord.extend({ requirements: list, unassignedItemRules: list }),
 };
+const catalogWithCompactPrices = detailSchemas.catalog.extend({
+  ingredientPrices: ingredientPrices.optional(),
+});
 const dressUp = z.object({
   items: list,
   outfits: list,
@@ -187,7 +222,7 @@ const staticViewSchemas = {
   "tools/fertilizer": z.object({ blend: z.object({}), index: z.object({}), items: map }),
 } satisfies Record<(typeof staticViewPaths)[number], z.ZodType>;
 const viewDocument = z.strictObject({
-  formatVersion: z.literal(WEBSITE_RESOURCE_FORMAT_VERSION),
+  formatVersion: WebsiteResourceFormatVersionSchema,
   locale: ContextSchema.shape.locale,
   viewPath: z.string().refine(isViewPath),
   images: image.array(),
@@ -225,10 +260,12 @@ export function createViewEncoder(index: ImageIndex, locale: Dataset["context"][
 
 export function decodeView(
   input: unknown,
-  locale: Dataset["context"]["locale"],
+  { locale, formatVersion }: { locale: Dataset["context"]["locale"]; formatVersion: number },
   viewPath: ViewPath,
 ) {
   const document = viewDocument.parse(input);
+  if (document.formatVersion !== formatVersion)
+    throw new Error(`网站资料的格式版本不符：${viewPath}`);
   if (document.viewPath !== viewPath || document.locale !== locale)
     throw new Error(`网站资料的路径或语言不符：${viewPath}`);
   if (new Set(document.images.map(({ sha256 }) => sha256)).size !== document.images.length)
@@ -267,7 +304,9 @@ export function decodeView(
   if (path) {
     const type = path[1] as DetailKind;
     const id = Number(path[2]);
-    const entry = detailSchemas[type].parse(data);
+    const schema =
+      type === "catalog" && formatVersion >= 49 ? catalogWithCompactPrices : detailSchemas[type];
+    const entry = schema.parse(data);
     if (
       entry.id !== id ||
       ("entry" in entry && (entry.entry.id !== id || entry.entry.record.id !== id)) ||

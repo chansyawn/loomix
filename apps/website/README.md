@@ -27,4 +27,6 @@
 
 [网站资料读取器](src/features/resources/views.ts)按已绑定的资源版本、语言和逻辑路径加载派生文档。独立详情使用 `details/<类别>/<ID>.json`，列表按入口或活动页签取数，搜索打开时单独加载索引。新增页面资料入口时，在[派生文档清单](../../packages/schema/src/website-resources/views.ts)登记路径，并在[打包投影](scripts/resource-views/derive.ts)生成正文。资源包的完整性由安装和发布流程复核。
 
+网站可读取已发布的 f48 和重新打包生成的 f49。要使用只存一份店铺和货币信息的菜谱报价，须重新打包并安装资源，公开站点通过资源发布流程切换绑定。
+
 数据或图片加载失败时，先按[根 README](../../README.md#环境配置)确认资源地址，再按[发布契约检查](docs/release-checks.md#运行方式)验证对应版本。

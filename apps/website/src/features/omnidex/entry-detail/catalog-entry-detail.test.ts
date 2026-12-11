@@ -373,13 +373,14 @@ test("菜肴详情读取指定和候选食材的格连回收价，保留菜谱�
   const router = setup("/catalog/63#slot-2");
   await router.load();
   const entry = detailLoaderData(router);
-  expect(Object.keys(entry?.ingredientPrices ?? {})).toEqual(["1", "2"]);
-  expect(entry?.ingredientPrices?.[1]).toMatchObject({
-    shop: { id: "glennsGoods" },
-    currency: { name: "碎钱" },
-    price: { kind: "base", amount: 2 },
+  expect(entry?.ingredientPrices).toEqual({
+    shop: { id: "glennsGoods", name: "格连商店" },
+    currencies: [{ name: "碎钱", image: null }],
+    byItem: {
+      1: { currencyIndex: 0, price: { kind: "base", amount: 2 } },
+      2: { currencyIndex: 0, price: { kind: "base", amount: 9 } },
+    },
   });
-  expect(entry?.ingredientPrices?.[2]).toMatchObject({ price: { kind: "base", amount: 9 } });
   expect(entry?.cardDetails?.[64]?.recycle).toMatchObject([
     { price: { kind: "base", amount: 10 } },
   ]);
@@ -449,19 +450,17 @@ test("发型详情在同一份文档中提供调色盘", async () => {
     return request(input, init);
   });
   const entry = await prepareCatalogEntry("40", (input, init) => fetch(input, init)).request;
-  await expect(entry.readHairDyeing?.()).resolves.toMatchObject([
-    { name: "整体发色", groups: [{ id: 50 }] },
-  ]);
+  expect(entry.hairDyeing).toMatchObject([{ name: "整体发色", groups: [{ id: 50 }] }]);
   expect(urls).toEqual([expect.stringMatching(/\/details\/catalog\/40\.json$/)]);
 });
 
-test("非发型外观省略染色加载，无配置的发型返回空调色盘", async () => {
+test("非发型外观省略染发资料，无配置的发型返回空调色盘", async () => {
   const face = setup("/catalog/41");
   await face.load();
-  expect(detailLoaderData(face)?.readHairDyeing).toBeUndefined();
+  expect(detailLoaderData(face)?.hairDyeing).toBeUndefined();
   const hair = setup("/catalog/42");
   await hair.load();
-  await expect(detailLoaderData(hair)?.readHairDyeing?.()).resolves.toEqual([]);
+  expect(detailLoaderData(hair)?.hairDyeing).toEqual([]);
 });
 
 test("友邻款详情在同一份文档中提供角色资料", async () => {
@@ -471,7 +470,7 @@ test("友邻款详情在同一份文档中提供角色资料", async () => {
     return request(input, init);
   });
   const entry = await prepareCatalogEntry("51", (input, init) => fetch(input, init)).request;
-  await expect(entry.readOwner?.()).resolves.toMatchObject({
+  expect(entry.owner).toMatchObject({
     id: 1,
     name: "蛮蛮",
   });
