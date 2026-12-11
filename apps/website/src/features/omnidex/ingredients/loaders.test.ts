@@ -56,7 +56,8 @@ describe("ingredient data loading", () => {
   it("loads the ingredient tab from its own document", async () => {
     const request = setupResources();
     const dishes = await loadDishes("ingredients");
-    expect(dishes.ingredientBrowse?.itemsById.size).toBe(3);
+    expect(dishes.rows).toHaveLength(3);
+    expect(dishes.rows.every((row) => row.recipeCount === 1)).toBe(true);
     expect(request).toHaveBeenCalledTimes(1);
   });
 

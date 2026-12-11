@@ -7,9 +7,14 @@ import {
   plantSeriesFixture,
   plantsDataFixture,
 } from "./fixture";
-import { filterGroups, queryPlants } from "./query";
+import { filterGroups, queryPlants as queryPlantTab } from "./query";
+import type { PlantsData } from "./model";
+import type { View, ViewQuery } from "./search";
 import { emptyQuery, missing, ungrouped } from "./search";
 import { projectPlantsView } from "./data";
+
+const queryPlants = (data: PlantsData, view: View, query: ViewQuery) =>
+  queryPlantTab(projectPlantsView(data, view), query);
 
 function item(id: number, fields: Partial<PlantItem> = {}): PlantItem {
   return plantItemFixture({
@@ -108,7 +113,7 @@ const data = plantsDataFixture({ items, series });
 it("系列文档保留来自植物的筛选条件", () => {
   const full = plantsDataFixture({ items: [item(1, { flowerColors: ["红"] })], series });
   const view = projectPlantsView(full, "series");
-  expect(view.items).toHaveLength(0);
+  expect(view).not.toHaveProperty("items");
   expect(view.facets).toEqual(filterGroups(full, "series"));
   expect(view.facets.find(({ key }) => key === "flowerColors")?.options).toContainEqual({
     value: "红",
@@ -142,8 +147,8 @@ const search = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
 
 describe("plant catalog", () => {
   it("returns original order and searches plant and series names", () => {
-    expect(queryPlants(data, "items", emptyQuery()).rows).toEqual(items);
-    expect(queryPlants(data, "series", emptyQuery()).rows).toEqual(series);
+    expect(ids(queryPlants(data, "items", emptyQuery()).rows)).toEqual(ids(items));
+    expect(ids(queryPlants(data, "series", emptyQuery()).rows)).toEqual(ids(series));
     expect(ids(search({ q: " 花 " }).rows)).toEqual([1]);
     expect(ids(search({ q: "ALPHA" }).rows)).toEqual([4]);
     expect(ids(queryPlants(data, "series", { ...emptyQuery(), q: "禾夏" }).rows)).toEqual([101]);
@@ -222,7 +227,7 @@ describe("seed catalog", () => {
     queryPlants(seedData, "seeds", { ...emptyQuery(), ...patch });
 
   it("searches, sorts and preserves the original seed collection", () => {
-    expect(querySeeds({}).rows).toEqual(seeds);
+    expect(ids(querySeeds({}).rows)).toEqual(ids(seeds));
     expect(ids(querySeeds({ q: "番茄" }).rows)).toEqual([10]);
     expect(ids(querySeeds({ q: "种子" }).rows)).toEqual([10, 11, 12]);
     expect(ids(querySeeds({ sort: "name-asc" }).rows)).toEqual([10, 11, 12]);

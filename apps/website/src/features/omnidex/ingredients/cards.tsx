@@ -1,13 +1,12 @@
-import type { IngredientItem } from "../data/entry";
 import { ItemDisplayCard } from "../item-display-card";
 import { ingredientLeafTags } from "./model";
-import type { IngredientBrowseData } from "./model";
+import type { IngredientBrowseData, IngredientListRow } from "./model";
 
 export function IngredientCard({
   item,
   data,
 }: {
-  item: IngredientItem;
+  item: IngredientListRow;
   data: IngredientBrowseData;
 }) {
   const tags = ingredientLeafTags(data, item.id);

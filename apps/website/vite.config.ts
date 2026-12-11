@@ -13,10 +13,7 @@ import {
   resolveResourceConfig,
 } from "./scripts/resource-config.ts";
 import { builtResourceBindingFile } from "./scripts/built-resource.ts";
-import {
-  WEBSITE_RESOURCE_FORMAT_VERSION,
-  WebsiteResourceFormatVersionSchema,
-} from "@loomix/schema/website-resources";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 
 const config = defineConfig(({ mode, command }) => {
@@ -27,10 +24,6 @@ const config = defineConfig(({ mode, command }) => {
       : resources.source === "local"
         ? localResourceBinding(resources.directory)
         : resources.binding;
-  if (!WebsiteResourceFormatVersionSchema.safeParse(binding.formatVersion).success)
-    throw new Error(
-      `当前构建不支持资源包格式 f${binding.formatVersion}。请发布匹配格式的资源并更新绑定。`,
-    );
   const monitoring =
     command === "build" ? websiteMonitoring(mode, resources.resourceBaseUrl) : null;
   return {

@@ -4,13 +4,10 @@ import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
 import { ContextSchema, HashSchema, IdSchema } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
+import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 49;
-// 已发布的 f48 仍可作为网站构建的资源来源。
-export const WebsiteResourceFormatVersionSchema = z.union([
-  z.literal(48),
-  z.literal(WEBSITE_RESOURCE_FORMAT_VERSION),
-]);
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 50;
+export const WebsiteResourceFormatVersionSchema = z.literal(WEBSITE_RESOURCE_FORMAT_VERSION);
 export const WEBSITE_IMAGE_INVENTORY_FILE = "image-inventory.json";
 export const detailKinds = ["catalog", "neighbors", "starsea-islets", "vignettes"] as const;
 export type DetailKind = (typeof detailKinds)[number];
@@ -39,13 +36,7 @@ export const staticViewPaths = [
   "lists/starsea",
   "lists/vignettes",
   ...Object.values(dressUpViewPaths),
-  "lists/plants/items",
-  "lists/plants/series",
-  "lists/plants/seeds",
-  "lists/plants/stocks",
-  "lists/dishes/items",
-  "lists/dishes/series",
-  "lists/dishes/ingredients",
+  ...omnidexTabPaths,
   ...Object.values(shopSlugs).map((slug) => `shops/${slug}` as const),
   "tools/flowers",
   "tools/hair-dyeing",
@@ -127,6 +118,7 @@ const detailSchemas = {
     entry: detailEntry,
     model: z.object({ category: z.string(), detail: z.object({}), navigation: list }),
     overview: z.object({ memberships: list, hasUnconfirmedMembership: z.boolean() }),
+    ingredientPrices: ingredientPrices.optional(),
   }),
   neighbors: detailRecord.extend({
     neighbor: namedRecord.extend({ friendshipLevels: list, stories: list }),
@@ -141,9 +133,6 @@ const detailSchemas = {
   }),
   vignettes: namedRecord.extend({ requirements: list, unassignedItemRules: list }),
 };
-const catalogWithCompactPrices = detailSchemas.catalog.extend({
-  ingredientPrices: ingredientPrices.optional(),
-});
 const dressUp = z.object({
   items: list,
   outfits: list,
@@ -152,24 +141,6 @@ const dressUp = z.object({
   toolSkins: list,
   categoryIcons: map.optional(),
   partIcons: map,
-  viewCounts: counts,
-});
-const plants = z.object({
-  items: list,
-  series: list,
-  seeds: list,
-  stocks: list,
-  itemRefs: map,
-  stageSeedsById: map,
-  sourceTreesByItemId: map,
-  categoryIcons: map.optional(),
-  facets: list,
-  viewCounts: counts,
-});
-const dishes = z.object({
-  items: list,
-  series: list,
-  ingredients: z.object({ ingredientCandidatesByDishId: map }),
   viewCounts: counts,
 });
 const shop = z.object({
@@ -203,15 +174,7 @@ const staticViewSchemas = {
   [dressUpViewPaths.appearances]: dressUp,
   [dressUpViewPaths.neighborOutfit]: dressUp,
   [dressUpViewPaths.toolSkins]: dressUp,
-  "lists/plants/items": plants,
-  "lists/plants/series": plants,
-  "lists/plants/seeds": plants,
-  "lists/plants/stocks": plants,
-  "lists/dishes/items": dishes,
-  "lists/dishes/series": dishes,
-  "lists/dishes/ingredients": dishes.extend({
-    ingredientBrowse: z.object({ itemsById: map, recipeCounts: map }),
-  }),
+  ...omnidexTabSchemas,
   "shops/glenns-goods": shop,
   "shops/loomix-mart": shop,
   "shops/neighbor-wardrobe": shop,
@@ -260,12 +223,10 @@ export function createViewEncoder(index: ImageIndex, locale: Dataset["context"][
 
 export function decodeView(
   input: unknown,
-  { locale, formatVersion }: { locale: Dataset["context"]["locale"]; formatVersion: number },
+  locale: Dataset["context"]["locale"],
   viewPath: ViewPath,
 ) {
   const document = viewDocument.parse(input);
-  if (document.formatVersion !== formatVersion)
-    throw new Error(`网站资料的格式版本不符：${viewPath}`);
   if (document.viewPath !== viewPath || document.locale !== locale)
     throw new Error(`网站资料的路径或语言不符：${viewPath}`);
   if (new Set(document.images.map(({ sha256 }) => sha256)).size !== document.images.length)
@@ -304,9 +265,7 @@ export function decodeView(
   if (path) {
     const type = path[1] as DetailKind;
     const id = Number(path[2]);
-    const schema =
-      type === "catalog" && formatVersion >= 49 ? catalogWithCompactPrices : detailSchemas[type];
-    const entry = schema.parse(data);
+    const entry = detailSchemas[type].parse(data);
     if (
       entry.id !== id ||
       ("entry" in entry && (entry.entry.id !== id || entry.entry.record.id !== id)) ||

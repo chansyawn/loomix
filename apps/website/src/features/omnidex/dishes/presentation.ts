@@ -4,7 +4,7 @@ export function formatTastes(tastes: DishItem["tastes"]): string | null {
   return tastes?.join(" / ") ?? null;
 }
 
-export function dishCardAttributes(item: DishItem) {
+export function dishCardAttributes(item: Pick<DishItem, "tastes" | "difficulty" | "cookware">) {
   return [formatTastes(item.tastes), item.difficulty, item.cookware].filter(Boolean).join(" · ");
 }
 
@@ -19,9 +19,8 @@ export function effectValues(item: DishItem): string[] {
   ].filter((value): value is string => value !== null && value.length > 0);
 }
 
-export function effectSummary(item: DishItem): string | null {
-  const values = [...new Set(effectValues(item))];
-  return values.length > 0 ? values.join(" · ") : null;
+export function effectSummary(values: readonly string[]): string | null {
+  return [...new Set(values)].join(" · ") || null;
 }
 
 export function unlockConditionLabel(condition: DishItem["unlockCondition"]): string {

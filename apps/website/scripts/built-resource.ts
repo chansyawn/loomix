@@ -23,12 +23,8 @@ export function verifyResourceBinding(input: unknown, expectedResourceBaseUrl: s
 export function verifyResourceVersion(input: unknown, manifest: WebsiteResourceManifest): void {
   const binding = parseResourceAddressConfig(input);
   const expected = bindingFromManifest(manifest);
-  if (
-    binding.formatVersion !== expected.formatVersion ||
-    binding.locale !== expected.locale ||
-    binding.gameVersion !== expected.gameVersion
-  )
-    throw new Error("网站构建与已发布资料的语言、版本或来源不一致");
+  if (binding.locale !== expected.locale || binding.gameVersion !== expected.gameVersion)
+    throw new Error("网站构建与已发布资料的语言或游戏版本不一致");
 }
 
 export async function verifyBuiltResource(

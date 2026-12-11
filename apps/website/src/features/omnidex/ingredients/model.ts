@@ -2,8 +2,11 @@ import type { IngredientExpression } from "@loomix/schema/catalog";
 import { recipeSlotItemIds } from "@loomix/schema/catalog";
 import type { DishItem } from "../dishes/model";
 import type { IngredientItem } from "../data/entry";
+import type { OmnidexTabDocument } from "@loomix/schema/website-resources";
 import { ingredientLeafTags as leafTagsOf, ingredientUsageTags } from "./tag-filter";
-import type { IngredientTag, IngredientTagSource } from "./tag-source";
+import type { IngredientTag, IngredientTagFilterSource, IngredientTagSource } from "./tag-source";
+import { cardSummary } from "../data/entry";
+import { indexIngredientTagNodes } from "./tag-source";
 
 export type IngredientCondition = {
   position: number;
@@ -85,7 +88,13 @@ export function buildIngredientsData(view: {
   };
 }
 
-export type IngredientBrowseData = Pick<IngredientsData, "tagSource" | "itemsById"> & {
+type IngredientTab = OmnidexTabDocument<"lists/dishes/ingredients">;
+export type IngredientListRow = Omit<IngredientTab["rows"][number], "recipeCount">;
+export type IngredientTagDocument = IngredientTab["ingredientTags"];
+
+export type IngredientBrowseData = {
+  tagSource: IngredientTagFilterSource;
+  itemsById: ReadonlyMap<number, IngredientListRow>;
   recipeCounts: ReadonlyMap<number, number>;
 };
 
@@ -101,6 +110,45 @@ export function projectIngredientBrowse({
   };
 }
 
+export function projectIngredientTags(source: IngredientTagFilterSource): IngredientTagDocument {
+  return {
+    tags: [...source.tags],
+    visibleIds: [...source.visibleIds],
+    tagIdsByItemId: [...source.tagIdsByItemId].map(([id, tags]) => [id, [...tags]]),
+    groupRootIds: {
+      ingredientCategories: [...source.groupRootIds.ingredientCategories],
+      ingredientColors: [...source.groupRootIds.ingredientColors],
+      ingredientQualities: [...source.groupRootIds.ingredientQualities],
+    },
+  };
+}
+
+export function restoreIngredientTags(data: IngredientTagDocument): IngredientTagFilterSource {
+  const { tags, visibleIds, tagIdsByItemId, groupRootIds } = data;
+  return {
+    tags,
+    groupRootIds,
+    ...indexIngredientTagNodes(tags),
+    visibleIds: new Set(visibleIds),
+    tagIdsByItemId: new Map(tagIdsByItemId.map(([id, values]) => [id, new Set(values)])),
+  };
+}
+
+export function ingredientTabRows(data: IngredientBrowseData): IngredientTab["rows"] {
+  return [...data.itemsById.values()].map((item) => ({
+    ...cardSummary(item),
+    recipeCount: data.recipeCounts.get(item.id) ?? 0,
+  }));
+}
+
+export function restoreIngredientBrowse(data: IngredientTab): IngredientBrowseData {
+  return {
+    tagSource: restoreIngredientTags(data.ingredientTags),
+    itemsById: new Map(data.rows.map((row) => [row.id, row])),
+    recipeCounts: new Map(data.rows.map((row) => [row.id, row.recipeCount])),
+  };
+}
+
 export function ingredientUsage(data: IngredientsData, itemId: number): IngredientUsage | null {
   if (!data.itemsById.has(itemId)) return null;
   const tags = ingredientUsageTags(data.tagSource, itemId);
@@ -109,7 +157,7 @@ export function ingredientUsage(data: IngredientsData, itemId: number): Ingredie
 }
 
 export function ingredientLeafTags(
-  data: Pick<IngredientsData, "tagSource">,
+  data: Pick<IngredientBrowseData, "tagSource">,
   itemId: number,
 ): IngredientTag[] {
   return leafTagsOf(data.tagSource, itemId);

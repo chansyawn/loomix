@@ -2,9 +2,7 @@ import { displayValues } from "../display-values";
 import { Link } from "@tanstack/react-router";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
-import type { PlantItem, PlantSeries } from "./model";
-import type { PlantsData } from "./data";
-import type { PlantSeed, PlantStock } from "./model";
+import type { PlantsTab } from "./data";
 import { catalogNameColumn, recordColumns, MembershipCell } from "../table-columns";
 import { textColumn, tableLinkClassName } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
@@ -15,13 +13,16 @@ import type { View } from "./search";
 import { catalogEntryLocation, relatedItemLocation } from "../entry-location";
 import { PlantSeedLinks } from "./seed-info";
 
-export type PlantsRow = PlantItem | PlantSeries | PlantSeed | PlantStock;
+export type PlantsRow = PlantsTab["rows"][number];
+type SeedRow = PlantsTab<"seeds">["rows"][number];
+type Product = PlantsTab<"seeds">["products"][number];
+type Series = PlantsTab<"items">["series"][number];
 
-function isSeedRow(record: PlantsRow): record is PlantSeed {
-  return "growth" in record;
+function isSeedRow(record: PlantsRow): record is SeedRow {
+  return "productIds" in record;
 }
 
-function MemberLinks({ groups, complete }: { groups: PlantSeries[]; complete: boolean }) {
+function MemberLinks({ groups, complete }: { groups: Series[]; complete: boolean }) {
   const origin = useOmnidexOrigin();
   return (
     <MembershipCell
@@ -46,13 +47,12 @@ function SeedProductLinks({
   seed,
   itemRefs,
 }: {
-  seed: PlantSeed;
-  itemRefs: PlantsData["itemRefs"] | undefined;
+  seed: SeedRow;
+  itemRefs: ReadonlyMap<number, Product>;
 }) {
-  if (!itemRefs) return null;
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-      {seed.plantIds.map((id) => {
+      {seed.productIds.map((id) => {
         const product = itemRefs.get(id);
         return product ? (
           <GameplayRelationItem
@@ -72,8 +72,9 @@ function SeedProductLinks({
   );
 }
 
-function seedTableColumns(data?: Pick<PlantsData, "series" | "itemRefs">): ListColumn<PlantsRow>[] {
+function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
   const groups = data?.series ?? [];
+  const products = new Map(data?.products.map((product) => [product.id, product]));
   const complete = groups.every((group) => group.plantIds !== null);
   return [
     catalogNameColumn<PlantsRow>(),
@@ -83,32 +84,29 @@ function seedTableColumns(data?: Pick<PlantsData, "series" | "itemRefs">): ListC
       width: 200,
       cell: (record) =>
         isSeedRow(record) ? (
-          <MemberLinks groups={seedSeries(record, groups)} complete={complete} />
+          <MemberLinks groups={seedSeries(record.productIds, groups)} complete={complete} />
         ) : null,
     },
     textColumn("harvestCount", "收获茬数", 112, (record) =>
-      isSeedRow(record) &&
-      (record.growth.kind === "crop" ? record.growth.harvestCount : null) !== null
-        ? `${record.growth.kind === "crop" ? record.growth.harvestCount : null} 茬`
-        : null,
+      isSeedRow(record) && record.harvestCount !== null ? `${record.harvestCount} 茬` : null,
     ),
     {
       id: "products",
       header: "关联植物",
       width: 360,
       cell: (record) =>
-        isSeedRow(record) ? <SeedProductLinks seed={record} itemRefs={data?.itemRefs} /> : null,
+        isSeedRow(record) ? <SeedProductLinks seed={record} itemRefs={products} /> : null,
     },
-    textColumn("description", "描述", 320, (record) => record.description),
+    descriptionColumn,
   ];
 }
 
-export function plantsTableColumns(
-  view: View,
-  data?: Pick<PlantsData, "series" | "itemRefs">,
-): ListColumn<PlantsRow>[] {
-  if (view === "seeds") return seedTableColumns(data);
-  const groups = data?.series ?? [];
+const descriptionColumn = textColumn<PlantsRow>("description", "描述", 320, (record) =>
+  "description" in record ? record.description : null,
+);
+
+export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<PlantsRow>[] {
+  if (view === "seeds") return seedTableColumns(data?.view === "seeds" ? data : undefined);
   const common = recordColumns<PlantsRow>();
   if (view === "stocks")
     return [
@@ -121,7 +119,7 @@ export function plantsTableColumns(
         header: "可收获",
         width: 180,
         cell: (row) =>
-          "harvest" in row ? (
+          "harvest" in row && row.harvest ? (
             <GameplayRelationItem
               variant="inline"
               name={row.harvest.name}
@@ -131,41 +129,39 @@ export function plantsTableColumns(
           ) : null,
       },
     ];
-  const memberships = indexMembership(groups, (group) => group.plantIds);
   const facts: ListColumn<PlantsRow>[] = [
     textColumn("flowerColors", "花色", 168, (record) =>
-      "summary" in record ? record.summary.flowerColors.join("、") || null : null,
+      "flowerColors" in record ? record.flowerColors.join("、") || null : null,
     ),
     {
       id: "seeds",
       header: "种子",
       width: 192,
-      cell: (record) =>
-        "summary" in record ? <PlantSeedLinks seeds={record.summary.seeds} /> : null,
+      cell: (record) => ("seeds" in record ? <PlantSeedLinks seeds={record.seeds} /> : null),
     },
   ];
   if (view === "series")
     return [
       ...common,
       textColumn("categories", "分类", 144, (record) =>
-        "summary" in record ? record.summary.categories.join("、") || null : null,
+        "categories" in record ? record.categories.join("、") || null : null,
       ),
       textColumn("galaxies", "产区", 160, (record) =>
-        "summary" in record ? record.summary.galaxies.join("、") || null : null,
+        "galaxies" in record ? record.galaxies.join("、") || null : null,
       ),
       textColumn("harvestCounts", "收获茬数", 112, (record) =>
-        "summary" in record && record.summary.harvestCounts.length
-          ? record.summary.harvestCounts.join(" / ")
-          : null,
+        "harvestCounts" in record ? record.harvestCounts.join(" / ") || null : null,
       ),
       ...facts,
       textColumn("members", "成员数量", 128, (record) =>
-        "plantIds" in record && record.plantIds !== null
-          ? `${record.plantIds.length} 种植物`
+        "memberCount" in record && record.memberCount !== null
+          ? `${record.memberCount} 种植物`
           : null,
       ),
-      textColumn("description", "描述", 320, (record) => record.description),
+      descriptionColumn,
     ];
+  const groups = data?.view === "items" ? data.series : [];
+  const memberships = indexMembership(groups, (group) => group.plantIds);
   const complete = groups.every((entry) => entry.plantIds !== null);
   return [
     ...common,
@@ -187,6 +183,6 @@ export function plantsTableColumns(
       ),
     },
     ...facts,
-    textColumn("description", "描述", 320, (record) => record.description),
+    descriptionColumn,
   ];
 }

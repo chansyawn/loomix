@@ -37,6 +37,8 @@ vp run website#release
 
 ## 资源更新流程
 
+网站构建要求资源绑定与当前格式一致。格式升级时先发布新资源并更新绑定，再提交配套的网站改动。
+
 1. 切换资源格式前，记下当前生产提交及正式站 `/resource-binding.json` 中的地址，留作回滚。旧构建的地址记录在 `/resource-version.json`。
 2. 按[客户端资源提取](tools/extraction/README.md#提取打包与本地安装)安装本地资源，再按[网站资源管理](tools/resources/README.md#校验与发布)发布。新资源通过公网复核后，发布命令会更新 [resource-address.json](apps/website/resource-address.json)。若返回 `resourceAddressUpdated: false`，现有绑定已适用。
 3. 将发布命令写入的地址、资源包格式版本、语言和游戏版本随配套网站改动一同提交 PR。移除仍指向旧版本的 `VITE_RESOURCE_BASE_URL` 覆盖。在预览中验收列表页签、详情直达与数据图片，并从顶栏搜索进入一条详情。

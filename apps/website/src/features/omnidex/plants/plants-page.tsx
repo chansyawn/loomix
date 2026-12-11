@@ -6,12 +6,12 @@ import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { recordTableSorting } from "../sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
-import type { PlantsData } from "./data";
+import type { PlantsTab } from "./data";
 import { PlantsCard, PlantSeriesCard } from "./plants-card";
 import { ItemDisplayCard } from "../item-display-card";
-import { filterGroups, queryPlants } from "./query";
+import { queryPlants } from "./query";
 import { emptyQuery, seedSortOptions, sortOptions, updateViewQuery } from "./search";
-import type { PlantsSearch, View, ViewQuery } from "./search";
+import type { PlantsSearch, ViewQuery } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { plantsTableColumns } from "./table-columns";
 import { title, tabs, listPresentation } from "./list-presentation";
@@ -23,25 +23,21 @@ export function PlantsPage({
   search,
   onSearchChange,
 }: {
-  data: PlantsData & {
-    viewCounts?: Record<PlantsSearch["view"], number>;
-    facets?: ReturnType<typeof filterGroups>;
-  };
+  data: PlantsTab;
   search: PlantsSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const query = search[search.view];
+  const { view, facets: groups, viewCounts } = data;
+  const query = search[view];
   const layoutState = useListLayout(
     search.layout,
     (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
   );
   const { layout } = layoutState;
-  const presentation = listPresentation(search.view);
-  const viewLabel = tabs.find((tab) => tab.value === search.view)!.label;
-  const result = queryPlants(data, search.view, query);
-  const groups = data.facets ?? filterGroups(data, search.view);
-  const count = (view: View) => data.viewCounts?.[view] ?? data[view].length;
-  const resultKey = JSON.stringify([search.view, layout, query]);
+  const presentation = listPresentation(view);
+  const viewLabel = tabs.find((tab) => tab.value === view)!.label;
+  const result = queryPlants(data, query);
+  const resultKey = JSON.stringify([view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
     void onSearchChange((previous) => updateViewQuery(previous, patch), replace);
   const clear = () =>
@@ -54,12 +50,12 @@ export function PlantsPage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
-  const columns = plantsTableColumns(search.view, data);
+  const columns = plantsTableColumns(view, data);
   return (
     <ListPage
       title={title}
-      tabs={tabs.map((tab) => ({ ...tab, count: count(tab.value) }))}
-      view={search.view}
+      tabs={tabs.map((tab) => ({ ...tab, count: viewCounts[tab.value] }))}
+      view={view}
       onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
     >
       <ListToolbar
@@ -70,7 +66,7 @@ export function PlantsPage({
         onQueryChange={(q, replace) => update({ q }, replace)}
         sort={{
           value: query.sort,
-          options: search.view === "seeds" ? seedSortOptions : sortOptions,
+          options: view === "seeds" ? seedSortOptions : sortOptions,
           onChange: (sort) => update({ sort }),
         }}
         {...layoutState}
@@ -102,11 +98,11 @@ export function PlantsPage({
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) => {
-          if ("growth" in row) return <ItemDisplayCard item={row} />;
+          if ("productIds" in row) return <ItemDisplayCard item={row} />;
           if ("stockCategory" in row || "category" in row) return <PlantsCard item={row} />;
           return <PlantSeriesCard series={row} />;
         }}
-        empty={<ListEmpty title={viewLabel} onClear={count(search.view) ? clear : undefined} />}
+        empty={<ListEmpty title={viewLabel} onClear={viewCounts[view] ? clear : undefined} />}
       />
     </ListPage>
   );

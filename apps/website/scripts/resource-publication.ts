@@ -1,8 +1,5 @@
 import path from "node:path";
-import {
-  WEBSITE_RESOURCE_FORMAT_VERSION,
-  type WebsiteResources,
-} from "@loomix/schema/website-resources";
+import type { WebsiteResources } from "@loomix/schema/website-resources";
 import { installedResources, validateWebsiteResources } from "@loomix/resources/website-resources";
 import {
   describePublication,
@@ -45,7 +42,6 @@ export async function publishWebsiteResources(
     // 发布只读取当前工作区安装的网站资源，不受网站环境覆盖值影响。
     const content = await validateWebsiteResources(
       installedResources(path.join(root, defaultLocalResourcesPath)).directory,
-      WEBSITE_RESOURCE_FORMAT_VERSION,
     );
     await dependencies.check(content);
     return content;

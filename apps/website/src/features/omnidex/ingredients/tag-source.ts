@@ -24,6 +24,20 @@ export interface IngredientTagSource {
   groupRootIds: Record<IngredientTagGroupKey, readonly number[]>;
 }
 
+export type IngredientTagFilterSource = Omit<IngredientTagSource, "itemIds">;
+
+export function indexIngredientTagNodes(tags: readonly IngredientTag[]) {
+  const byId = new Map(tags.map((tag) => [tag.id, tag]));
+  const childrenByParentId = new Map<number, number[]>();
+  for (const tag of tags) {
+    if (tag.parentId === null) continue;
+    const children = childrenByParentId.get(tag.parentId) ?? [];
+    children.push(tag.id);
+    childrenByParentId.set(tag.parentId, children);
+  }
+  return { byId, childrenByParentId };
+}
+
 function emptySource(): IngredientTagSource {
   return {
     tags: [],
@@ -107,15 +121,8 @@ export function createIngredientTagSource(
       parentId: tag.parentId,
       group: groupOfNode.get(tag.id)!,
     }));
-  const byId = new Map(tags.map((tag) => [tag.id, tag]));
+  const { byId, childrenByParentId } = indexIngredientTagNodes(tags);
   const nodeIds = new Set(byId.keys());
-  const childrenByParentId = new Map<number, number[]>();
-  for (const tag of tags) {
-    if (tag.parentId === null) continue;
-    const children = childrenByParentId.get(tag.parentId) ?? [];
-    children.push(tag.id);
-    childrenByParentId.set(tag.parentId, children);
-  }
 
   const tagIdsByItemId = new Map<number, Set<number>>();
   for (const item of items) {

@@ -1,13 +1,14 @@
-import type { IngredientItem } from "../data/entry";
 import { catalogNameColumn } from "../table-columns";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { ingredientLeafTags } from "./model";
-import type { IngredientBrowseData } from "./model";
+import type { IngredientBrowseData, IngredientListRow } from "./model";
 
-export function ingredientTableColumns(data?: IngredientBrowseData): ListColumn<IngredientItem>[] {
+export function ingredientTableColumns(
+  data?: IngredientBrowseData,
+): ListColumn<IngredientListRow>[] {
   return [
-    catalogNameColumn<IngredientItem>("食材"),
+    catalogNameColumn<IngredientListRow>("食材"),
     textColumn(
       "tags",
       "标签",

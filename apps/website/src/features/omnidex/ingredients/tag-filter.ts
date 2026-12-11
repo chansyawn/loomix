@@ -4,7 +4,7 @@ import {
   INGREDIENT_TAG_GROUPS,
   type IngredientTagGroupKey,
 } from "./tag-filter-policy";
-import type { IngredientTag, IngredientTagSource } from "./tag-source";
+import type { IngredientTag, IngredientTagFilterSource } from "./tag-source";
 
 export type IngredientTagSelection = Record<IngredientTagGroupKey, string[]>;
 export type IngredientTagCounts = ReadonlyMap<number, number>;
@@ -14,7 +14,7 @@ function excludedFromUsage(tag: IngredientTag): boolean {
 }
 
 export function ingredientTagCounts(
-  source: IngredientTagSource,
+  source: IngredientTagFilterSource,
   items: Iterable<{ id: number }>,
 ): Map<number, number> {
   const counts = new Map<number, number>();
@@ -25,7 +25,7 @@ export function ingredientTagCounts(
 }
 
 export function dishIngredientTagCounts(
-  source: IngredientTagSource,
+  source: IngredientTagFilterSource,
   candidatesByDishId: ReadonlyMap<number, readonly number[]>,
   dishes: Iterable<{ id: number }>,
 ): Map<number, number> {
@@ -40,7 +40,7 @@ export function dishIngredientTagCounts(
 }
 
 function buildOption(
-  source: IngredientTagSource,
+  source: IngredientTagFilterSource,
   tag: IngredientTag,
   counts: IngredientTagCounts,
   groupLabel: string,
@@ -61,7 +61,7 @@ function buildOption(
 }
 
 export function ingredientFilterGroups(
-  source: IngredientTagSource,
+  source: IngredientTagFilterSource,
   counts: IngredientTagCounts,
 ): FilterGroup<IngredientTagGroupKey>[] {
   return INGREDIENT_TAG_GROUPS.map((config, index) => ({
@@ -77,7 +77,7 @@ export function ingredientFilterGroups(
 }
 
 function acceptedIds(
-  source: IngredientTagSource,
+  source: IngredientTagFilterSource,
   key: IngredientTagGroupKey,
   ids: readonly string[],
 ): number[] {
@@ -92,7 +92,7 @@ function acceptedIds(
 }
 
 export function acceptIngredientTagIds(
-  source: IngredientTagSource,
+  source: IngredientTagFilterSource,
   key: IngredientTagGroupKey,
   ids: readonly string[],
 ): string[] {
@@ -100,7 +100,7 @@ export function acceptIngredientTagIds(
 }
 
 export function normalizeIngredientSelection(
-  source: IngredientTagSource,
+  source: IngredientTagFilterSource,
   selection: IngredientTagSelection,
 ): IngredientTagSelection {
   return {
@@ -133,7 +133,7 @@ export function ingredientSelectedIds(selection: IngredientTagSelection): number
 }
 
 export function ingredientTagMatcher(
-  source: IngredientTagSource,
+  source: IngredientTagFilterSource,
   selection: IngredientTagSelection,
 ): (itemId: number) => boolean {
   const groups = INGREDIENT_TAG_GROUPS.map((config) =>
@@ -146,13 +146,19 @@ export function ingredientTagMatcher(
   };
 }
 
-export function ingredientUsageTags(source: IngredientTagSource, itemId: number): IngredientTag[] {
+export function ingredientUsageTags(
+  source: IngredientTagFilterSource,
+  itemId: number,
+): IngredientTag[] {
   const closure = source.tagIdsByItemId.get(itemId);
   if (!closure) return [];
   return source.tags.filter((tag) => closure.has(tag.id) && !excludedFromUsage(tag));
 }
 
-export function ingredientLeafTags(source: IngredientTagSource, itemId: number): IngredientTag[] {
+export function ingredientLeafTags(
+  source: IngredientTagFilterSource,
+  itemId: number,
+): IngredientTag[] {
   return ingredientUsageTags(source, itemId).filter(
     (tag) => !source.childrenByParentId.has(tag.id),
   );

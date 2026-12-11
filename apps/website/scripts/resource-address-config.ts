@@ -2,27 +2,43 @@ import { randomUUID } from "node:crypto";
 import { mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { parseReleaseBase } from "@loomix/resources/release";
+import {
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+  WebsiteResourceFormatVersionSchema,
+} from "@loomix/schema/website-resources";
 import { z } from "zod";
 
-export const resourceBindingSchema = z.strictObject({
-  formatVersion: z.number().int().positive(),
+const resourceBindingSchema = z.strictObject({
+  formatVersion: WebsiteResourceFormatVersionSchema,
   locale: z.enum(["zh-CN", "en-US"]),
   gameVersion: z.string().min(1),
 });
 export type ResourceBinding = z.infer<typeof resourceBindingSchema>;
-const schema = resourceBindingSchema.extend({ resourceBaseUrl: z.string() });
+const publishedAddressSchema = resourceBindingSchema.extend({
+  resourceBaseUrl: z.string(),
+  formatVersion: z.number().int().positive(),
+});
 
 export function resourceAddressConfigPath(websiteRoot: string): string {
   return path.join(websiteRoot, "resource-address.json");
 }
 
-export function parseResourceAddressConfig(input: unknown) {
-  const { resourceBaseUrl, ...binding } = schema.parse(input);
+function parsePublishedAddress(input: unknown) {
+  const { resourceBaseUrl, ...binding } = publishedAddressSchema.parse(input);
   return { resourceBaseUrl: parseReleaseBase(resourceBaseUrl).href, ...binding };
 }
 
-interface ResourceAddressConfigUpdate extends ResourceBinding {
-  resourceBaseUrl: string;
+export function parseResourceAddressConfig(input: unknown) {
+  const { resourceBaseUrl, ...binding } = parsePublishedAddress(input);
+  const current = resourceBindingSchema.safeParse(binding);
+  if (!current.success)
+    throw new Error(
+      `网站资源绑定为 f${binding.formatVersion}，当前格式为 f${WEBSITE_RESOURCE_FORMAT_VERSION}。请发布当前格式的资源并更新绑定。`,
+    );
+  return { resourceBaseUrl, ...current.data };
+}
+
+interface ResourceAddressConfigUpdate extends ReturnType<typeof parsePublishedAddress> {
   commit(resourceBaseUrl: string, binding: ResourceBinding): Promise<void>;
 }
 
@@ -52,7 +68,8 @@ export async function withResourceAddressConfig<T>(
       JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() }),
     );
     const original = await readFile(address);
-    const config = parseResourceAddressConfig(JSON.parse(original.toString("utf8")));
+    // 发布读取原地址用于核对清单摘要，可在格式升级时原子替换绑定。
+    const config = parsePublishedAddress(JSON.parse(original.toString("utf8")));
     async function assertUnchanged() {
       if (!(await readFile(address)).equals(original))
         throw new Error("发布期间网站资源地址配置已变化，请先检查当前改动。");

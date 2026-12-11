@@ -1,7 +1,6 @@
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { IngredientItem } from "../data/entry";
 import type { FilterGroup } from "../filter-panel";
-import type { IngredientBrowseData } from "./model";
+import type { IngredientBrowseData, IngredientListRow } from "./model";
 import type { IngredientsQuery } from "./search";
 import {
   ingredientFilterGroups as buildIngredientFilterGroups,
@@ -40,7 +39,7 @@ export function queryIngredients(data: IngredientBrowseData, query: IngredientsQ
   return { items, active, counts };
 }
 
-function sortRecords<T extends Pick<IngredientItem, "id" | "name">>(
+function sortRecords<T extends Pick<IngredientListRow, "id" | "name">>(
   records: T[],
   sort: IngredientsQuery["sort"],
   recipeCount: (record: T) => number,

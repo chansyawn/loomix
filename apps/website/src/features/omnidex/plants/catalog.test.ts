@@ -3,7 +3,9 @@ import { expect, test } from "vite-plus/test";
 import { addFixtureRecords, imageIndexFixture, catalogFixture } from "../data/fixture";
 import { projectFixtureCatalog } from "../data/fixture";
 import { plantsDetail } from "./detail";
-import { filterGroups, queryPlants } from "./query";
+import { filterGroups, queryPlants as queryPlantTab } from "./query";
+import { projectPlantsView, type PlantsData } from "./data";
+import type { View, ViewQuery } from "./search";
 import { emptyQuery } from "./search";
 import {
   plantItemFixture,
@@ -11,6 +13,9 @@ import {
   plantSeriesFixture,
   plantsDataFixture,
 } from "./fixture";
+
+const queryPlants = (data: PlantsData, view: View, query: ViewQuery) =>
+  queryPlantTab(projectPlantsView(data, view), query);
 
 test("按植株自身身份检索种子链内作物和链外花株", () => {
   const { catalog, gameplayTags } = catalogFixture(

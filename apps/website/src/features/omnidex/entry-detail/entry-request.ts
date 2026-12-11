@@ -17,11 +17,7 @@ import { hairstylePalette } from "@/features/omnidex/dress-up/hair-dyeing";
 import { isToolSkin } from "@/features/omnidex/dress-up/tool-skin";
 import { itemRecycleQuotes, type ShopRecycleQuote } from "@/features/shops/quotes";
 import { catalogCardDetails, type CardDetailsIndex } from "./card-data";
-import {
-  compactIngredientRecyclePrices,
-  type IngredientRecyclePrices,
-  type IngredientRecycleQuotes,
-} from "../dishes/ingredient-prices";
+import type { IngredientRecyclePrices } from "../dishes/ingredient-prices";
 import { readWebsiteView } from "@/features/resources/views";
 
 export type CatalogDetailDocument = {
@@ -40,22 +36,12 @@ export type CatalogDetailDocument = {
   related?: ReturnType<typeof projectItemRelations>;
 };
 
-type CatalogDetailInput = Omit<CatalogDetailDocument, "ingredientPrices"> & {
-  ingredientPrices?: IngredientRecyclePrices | IngredientRecycleQuotes;
-};
-
 export function prepareCatalogEntry(entryId: string, request: typeof fetch = fetch) {
   const id = parseCatalogEntryId(entryId);
   if (id === null) throw notFound();
-  const document = readWebsiteView<CatalogDetailInput>(`details/catalog/${id}`, request);
+  const document = readWebsiteView<CatalogDetailDocument>(`details/catalog/${id}`, request);
   return {
-    request: document.then(({ ingredientPrices, ...detail }): CatalogDetailDocument => ({
-      ...detail,
-      ingredientPrices:
-        ingredientPrices && "byItem" in ingredientPrices
-          ? ingredientPrices
-          : compactIngredientRecyclePrices(ingredientPrices ?? {}),
-    })),
+    request: document,
     imageAspect: document.then(
       ({ entry }) => catalogDetailImageAspect(entry.record),
       () => null,

@@ -52,7 +52,7 @@ export function createViewVerifier(resources: WebsiteResources, inventory: Uint8
       throw new Error(`网站资料文档校验失败：${file.path}`);
     const viewPath = file.path.slice(manifest.locale.length + 1, -".json".length);
     if (!isViewPath(viewPath)) throw new Error(`未知的网站资料文档：${file.path}`);
-    const view = decodeView(JSON.parse(bytes.toString("utf8")), manifest, viewPath);
+    const view = decodeView(JSON.parse(bytes.toString("utf8")), manifest.locale, viewPath);
     for (const image of view.images) {
       const actual = declared.get(image.sha256);
       if (!actual || actual.width !== image.width || actual.height !== image.height)

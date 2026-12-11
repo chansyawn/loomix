@@ -92,27 +92,36 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     viewCounts: {},
   };
   const plants = {
-    items: [],
-    series: [],
-    seeds: [],
-    stocks: [],
-    itemRefs: emptyMap,
-    stageSeedsById: emptyMap,
-    sourceTreesByItemId: emptyMap,
+    rows: [],
     facets: [],
-    viewCounts: {},
+    viewCounts: { items: 0, series: 0, seeds: 0, stocks: 0 },
   };
   const dishes = {
-    items: [],
-    series: [],
-    ingredients: { ingredientCandidatesByDishId: emptyMap },
-    viewCounts: {},
-    ingredientBrowse: { itemsById: emptyMap, recipeCounts: emptyMap },
+    rows: [],
+    viewCounts: { items: 0, series: 0, ingredients: 0 },
   };
+  const ingredientTags = {
+    tags: [],
+    visibleIds: [],
+    tagIdsByItemId: [],
+    groupRootIds: { ingredientCategories: [], ingredientColors: [], ingredientQualities: [] },
+  };
+  viewData["lists/plants/items"] = { ...plants, view: "items", series: [] };
+  viewData["lists/plants/series"] = { ...plants, view: "series" };
+  viewData["lists/plants/seeds"] = { ...plants, view: "seeds", series: [], products: [] };
+  viewData["lists/plants/stocks"] = { ...plants, view: "stocks" };
+  viewData["lists/dishes/items"] = {
+    ...dishes,
+    view: "items",
+    facets: [],
+    series: [],
+    ingredientTags,
+    ingredientCandidates: [],
+  };
+  viewData["lists/dishes/series"] = { ...dishes, view: "series", facets: [] };
+  viewData["lists/dishes/ingredients"] = { ...dishes, view: "ingredients", ingredientTags };
   for (const kind of staticViewPaths) {
     if (kind.startsWith("lists/dress-up/")) viewData[kind] = dressUp;
-    if (kind.startsWith("lists/plants/")) viewData[kind] = plants;
-    if (kind.startsWith("lists/dishes/")) viewData[kind] = dishes;
     if (kind.startsWith("shops/")) viewData[kind] = { currentShop: null, visibleShops: [] };
   }
   for (const { id, name } of dataset.catalog.items) {

@@ -1,16 +1,16 @@
-import type { PlantItem, PlantSeries } from "./model.ts";
-import type { PlantStock } from "./model";
+import type { PlantsTab } from "./data";
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { ResourceImage } from "@/features/resources/resource-image";
 
-export function PlantsCard({ item }: { item: PlantItem | PlantStock }) {
+export function PlantsCard({ item }: { item: PlantsTab<"items" | "stocks">["rows"][number] }) {
   const category = "stockCategory" in item ? item.stockCategory : item.category;
-  const subtitle = "harvest" in item ? `${category} · 可收获${item.harvest.name}` : category;
+  const subtitle =
+    "harvest" in item && item.harvest ? `${category} · 可收获${item.harvest.name}` : category;
   return <ItemDisplayCard item={item} subtitle={subtitle} />;
 }
 
-export function PlantSeriesCard({ series }: { series: PlantSeries }) {
+export function PlantSeriesCard({ series }: { series: PlantsTab<"series">["rows"][number] }) {
   return (
     <CollectionDisplayCard
       collection={series}
@@ -22,7 +22,7 @@ export function PlantSeriesCard({ series }: { series: PlantSeries }) {
           className="aspect-auto size-full"
         />
       }
-      memberCount={series.plantIds?.length ?? null}
+      memberCount={series.memberCount}
       unit="种植物"
     />
   );

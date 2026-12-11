@@ -1,8 +1,8 @@
-import { projectIngredientBrowse, type IngredientBrowseData } from "../ingredients/model";
+import { restoreIngredientBrowse } from "../ingredients/model";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { IngredientsBrowser } from "../ingredients/browser";
-import type { DishesBrowserData } from "./data";
+import type { DishesTab } from "./data";
 import type { DishesSearch } from "./search";
 import { DishResults } from "./dish-results";
 import { title, tabs } from "./list-presentation";
@@ -14,10 +14,7 @@ export function DishesPage({
   search,
   onSearchChange,
 }: {
-  data: DishesBrowserData & {
-    viewCounts?: Record<DishesSearch["view"], number>;
-    ingredientBrowse?: IngredientBrowseData;
-  };
+  data: DishesTab;
   search: DishesSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
@@ -28,18 +25,13 @@ export function DishesPage({
   return (
     <ListPage
       title={title}
-      tabs={tabs.map((tab) => ({
-        ...tab,
-        count:
-          data.viewCounts?.[tab.value] ??
-          (tab.value === "ingredients" ? data.ingredients.itemsById.size : data[tab.value].length),
-      }))}
-      view={search.view}
+      tabs={tabs.map((tab) => ({ ...tab, count: data.viewCounts[tab.value] }))}
+      view={data.view}
       onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
     >
-      {search.view === "ingredients" ? (
+      {data.view === "ingredients" ? (
         <IngredientsBrowser
-          data={data.ingredientBrowse ?? projectIngredientBrowse(data.ingredients)}
+          data={restoreIngredientBrowse(data)}
           query={search.ingredients}
           layoutState={layoutState}
           onQueryChange={(patch, replace) =>
@@ -52,7 +44,7 @@ export function DishesPage({
       ) : (
         <DishResults
           data={data}
-          search={{ ...search, view: search.view }}
+          search={search}
           layoutState={layoutState}
           onSearchChange={onSearchChange}
         />
