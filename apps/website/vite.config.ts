@@ -9,13 +9,14 @@ import { lazyPlugins } from "vite-plus";
 import { localResources } from "./scripts/local-resources.ts";
 import { localViewBinding, repoRoot, resolveResourceConfig } from "./scripts/resource-config.ts";
 import { builtResourceFile } from "./scripts/built-resource.ts";
+import { WEBSITE_VIEW_FORMAT } from "@loomix/schema/website-resources";
 import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 
 const config = defineConfig(({ mode, command }) => {
   const resources = resolveResourceConfig(mode);
   const views =
     mode === "test"
-      ? undefined
+      ? { formatVersion: WEBSITE_VIEW_FORMAT, locale: "zh-CN", gameVersion: "test" }
       : resources.source === "local"
         ? localViewBinding(resources.directory)
         : resources.views;
@@ -59,7 +60,7 @@ const config = defineConfig(({ mode, command }) => {
       },
     },
     define: {
-      __WEBSITE_VIEWS__: JSON.stringify(views ?? null),
+      __WEBSITE_VIEWS__: JSON.stringify(views),
       __WEBSITE_MONITORING__: JSON.stringify(monitoring?.config ?? null),
       "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(resources.resourceBaseUrl),
     },
@@ -77,7 +78,7 @@ const config = defineConfig(({ mode, command }) => {
             fileName: builtResourceFile,
             source: JSON.stringify({
               resourceBaseUrl: resources.resourceBaseUrl,
-              ...(views && { views }),
+              views,
             }),
           });
         },

@@ -1,6 +1,5 @@
-import { readWebsiteView, websiteViews } from "@/features/resources/views";
+import { readWebsiteView } from "@/features/resources/views";
 import type { View } from "./search";
-import { loadOmnidexIndexes } from "../data/load";
 import type { OmnidexIndexes } from "../data/indexes";
 import type { NamedImages } from "../data/concept-images";
 import type { DishItem, DishSeries } from "./model";
@@ -119,11 +118,9 @@ export function projectDishesView(
 }
 
 export async function loadDishes(
-  view?: View,
+  view: View,
 ): Promise<
   DishesBrowserData & { viewCounts?: Record<View, number>; ingredientBrowse?: IngredientBrowseData }
 > {
-  if (websiteViews && view)
-    return readWebsiteView<ReturnType<typeof projectDishesView>>(`lists/dishes/${view}`);
-  return projectDishesBrowser(await loadOmnidexIndexes());
+  return readWebsiteView<ReturnType<typeof projectDishesView>>(`lists/dishes/${view}`);
 }

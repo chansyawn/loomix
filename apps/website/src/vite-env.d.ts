@@ -13,4 +13,4 @@ declare const __WEBSITE_VIEWS__: {
   formatVersion: number;
   locale: "zh-CN" | "en-US";
   gameVersion: string;
-} | null;
+};

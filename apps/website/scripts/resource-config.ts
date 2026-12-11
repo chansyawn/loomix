@@ -2,7 +2,7 @@ import { installedResources } from "@loomix/resources/website-resources";
 import {
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceManifestSchema,
-  type WebsiteResourceManifest,
+  type WebsiteReleaseManifest,
 } from "@loomix/schema/website-resources";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -25,9 +25,8 @@ export type ResourceConfig =
       resourceBaseUrl: string;
       packageId?: string;
       resourceRoot?: string;
-      views?: ViewBinding;
     }
-  | { source: "remote"; resourceBaseUrl: string; views?: ViewBinding };
+  | { source: "remote"; resourceBaseUrl: string; views: ViewBinding };
 
 export function resolveResourceConfig(mode: string, root: string = websiteRoot): ResourceConfig {
   const repository = path.resolve(root, "../..");
@@ -46,14 +45,10 @@ export function resolveResourceConfig(mode: string, root: string = websiteRoot):
   if (/^https:\/\//i.test(value)) {
     const resourceBaseUrl = parseReleaseBase(value).href;
     const bindingFile = resourceAddressConfigPath(root);
-    const config = existsSync(bindingFile)
-      ? parseResourceAddressConfig(JSON.parse(readFileSync(bindingFile, "utf8")))
-      : undefined;
-    return {
-      resourceBaseUrl,
-      source: "remote",
-      ...(config?.resourceBaseUrl === resourceBaseUrl && config.views && { views: config.views }),
-    };
+    const config = parseResourceAddressConfig(JSON.parse(readFileSync(bindingFile, "utf8")));
+    if (config.resourceBaseUrl !== resourceBaseUrl)
+      throw new Error("远程资源覆盖值须与 resource-address.json 的派生资料绑定一致");
+    return { source: "remote", ...config };
   }
   if (
     !value.trim() ||
@@ -81,15 +76,17 @@ export function requireRemoteResources(config: ResourceConfig): string {
   return config.resourceBaseUrl;
 }
 
-export function localViewBinding(directory: string): ViewBinding | undefined {
+export function localViewBinding(directory: string): ViewBinding {
   const file = path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE);
-  if (!existsSync(file)) return;
+  if (!existsSync(file)) throw new Error(`缺少本地网站资源清单，请先安装资源包：${file}`);
   const manifest = WebsiteResourceManifestSchema.parse(JSON.parse(readFileSync(file, "utf8")));
-  return bindingFromManifest(manifest);
+  if (!manifest.views) throw new Error(`本地资源包缺少派生资料，请重新打包并安装：${file}`);
+  return bindingFromManifest({ ...manifest, views: manifest.views });
 }
 
-export function bindingFromManifest(manifest: WebsiteResourceManifest): ViewBinding | undefined {
-  if (!manifest.views) return;
+export function bindingFromManifest(
+  manifest: Pick<WebsiteReleaseManifest, "locale" | "source" | "views">,
+): ViewBinding {
   return {
     formatVersion: manifest.views.formatVersion,
     locale: manifest.locale,

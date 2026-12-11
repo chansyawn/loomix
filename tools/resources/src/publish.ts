@@ -2,7 +2,8 @@ import { forEachConcurrent } from "./concurrency.ts";
 import { sharedImageKey } from "@loomix/schema/assets";
 import { SHARED_IMAGE_LAYOUT } from "@loomix/schema/release";
 import { readRegularFile } from "./files.ts";
-import type { DocumentFile, LocalImageFile, ValidatedWebsiteResources } from "./validate.ts";
+import type { DocumentFile, LocalImageFile } from "./validate.ts";
+import type { PreparedWebsiteRelease } from "./prepare-release.ts";
 import { sha256 } from "./release.ts";
 import { createReleaseId } from "./release-id.ts";
 import { PublicationError } from "./publication.ts";
@@ -18,12 +19,12 @@ export interface UploadProgress {
 }
 
 async function reserveRelease(
-  content: ValidatedWebsiteResources,
+  content: PreparedWebsiteRelease,
   store: ReleaseStore,
   date: Date,
 ): Promise<ReleaseMarker> {
   for (let sequence = 1; sequence <= 999; sequence++) {
-    const release = createReleaseId(content.websiteResources.manifest, sequence, date);
+    const release = createReleaseId(content.manifest, sequence, date);
     const marker = {
       release,
       manifestSha256: content.manifestSha256,
@@ -45,12 +46,12 @@ async function reserveRelease(
     }
   }
   throw new Error(
-    `当日当前版本的发布序号已用尽：${createReleaseId(content.websiteResources.manifest, 999, date)}；请等待下一个 UTC 日期，不要覆盖或回收占号。`,
+    `当日当前版本的发布序号已用尽：${createReleaseId(content.manifest, 999, date)}；请等待下一个 UTC 日期，不要覆盖或回收占号。`,
   );
 }
 
 export async function publishValidatedContent(
-  content: ValidatedWebsiteResources,
+  content: PreparedWebsiteRelease,
   store: ReleaseStore,
   onProgress?: (progress: UploadProgress) => void,
   date = new Date(),
@@ -114,7 +115,7 @@ async function verifyReleaseInventory(
 }
 
 async function uploadContent(
-  content: ValidatedWebsiteResources,
+  content: PreparedWebsiteRelease,
   marker: ReleaseMarker,
   store: ReleaseStore,
   onProgress?: (progress: UploadProgress) => void,

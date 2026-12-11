@@ -1,6 +1,5 @@
-import { readWebsiteView, websiteViews } from "@/features/resources/views";
+import { readWebsiteView } from "@/features/resources/views";
 import type { CatalogEntryRow, CatalogIndex } from "../data/catalog";
-import { loadCatalogIndex } from "../data/load-catalog";
 import { restoreOmnidexTagFilter } from "../tags";
 import type { FilterOption } from "../filter-types";
 
@@ -26,7 +25,6 @@ export function projectCatalogBrowse({ rows, tags }: CatalogIndex) {
 }
 
 export async function loadCatalogBrowse(): Promise<CatalogBrowse> {
-  if (!websiteViews) return loadCatalogIndex();
   const { rows, tags } =
     await readWebsiteView<ReturnType<typeof projectCatalogBrowse>>("lists/catalog");
   const optionsById = new Map<number, FilterOption>();

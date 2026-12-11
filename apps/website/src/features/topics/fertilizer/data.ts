@@ -1,23 +1,16 @@
-import { readWebsiteView, websiteViews } from "@/features/resources/views";
-import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
-import { hasCatalogItemDetail, parseCatalog } from "@loomix/schema/catalog";
-import { parseFertilizerBlend, type FertilizerBlend } from "@loomix/schema/fertilizer-blend";
+import { readWebsiteView } from "@/features/resources/views";
+import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
+import { hasCatalogItemDetail, type Catalog } from "@loomix/schema/catalog";
+import type { FertilizerBlend } from "@loomix/schema/fertilizer-blend";
 import {
   indexConceptImages,
   type ConceptImage,
   type ConceptImageIndex,
 } from "@/features/omnidex/data/concept-images";
-import { createResourceReader } from "@/features/resources/reader";
 import { defaultShopId } from "@/features/shops/location";
 import { indexItemRecycleQuotes } from "@/features/shops/quotes";
 import { baseRecycleAmount } from "@/features/shops/recycle-price";
 import { indexFertilizer } from "./model";
-
-const documents = new Map<string, Promise<FertilizerBlend>>();
-
-export function readFertilizerDocument(read: ReturnType<typeof createResourceReader>) {
-  return read("fertilizer-blend", parseFertilizerBlend, documents);
-}
 
 export type FertilizerIcons = Record<
   "yield" | "vigor" | "maturity" | "output" | "time",
@@ -35,12 +28,11 @@ function fertilizerIconIndex({ byId }: ConceptImageIndex["fertilizer"]): Fertili
   };
 }
 
-async function projectFertilizerTopic(read: ReturnType<typeof createResourceReader>) {
-  const [blend, catalog, imageIndex] = await Promise.all([
-    readFertilizerDocument(read),
-    read("catalog", parseCatalog),
-    read("image-index", parseImageIndex),
-  ]);
+export function projectFertilizerTopic(
+  blend: FertilizerBlend,
+  catalog: Catalog,
+  imageIndex: ImageIndex,
+) {
   const image = createImageResolver(imageIndex);
   const index = indexFertilizer(blend);
   const icons = fertilizerIconIndex(indexConceptImages(imageIndex.conceptIcons, image).fertilizer);
@@ -74,12 +66,11 @@ async function projectFertilizerTopic(read: ReturnType<typeof createResourceRead
   return { blend, index, items, icons };
 }
 
-export async function readFertilizerItem(
-  read: ReturnType<typeof createResourceReader>,
+export function projectFertilizerItem(
+  data: FertilizerBlend,
   id: number,
   getIcons: () => ConceptImageIndex["fertilizer"],
 ) {
-  const data = await readFertilizerDocument(read);
   const ingredient = data.ingredients.find(({ itemId }) => itemId === id);
   return {
     ingredient,
@@ -88,8 +79,6 @@ export async function readFertilizerItem(
   };
 }
 
-export function loadFertilizerTopic(read?: ReturnType<typeof createResourceReader>) {
-  if (websiteViews && !read)
-    return readWebsiteView<Awaited<ReturnType<typeof projectFertilizerTopic>>>("topics/fertilizer");
-  return projectFertilizerTopic(read ?? createResourceReader());
+export function loadFertilizerTopic() {
+  return readWebsiteView<ReturnType<typeof projectFertilizerTopic>>("topics/fertilizer");
 }

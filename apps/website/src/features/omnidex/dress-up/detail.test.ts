@@ -1,8 +1,7 @@
 import { isNotFound } from "@tanstack/react-router";
-import { describe, expect, it, vi, afterEach } from "vite-plus/test";
-import { catalogFixture, fixtureRequest } from "../data/fixture.ts";
+import { describe, expect, it } from "vite-plus/test";
 import type { DressUpItem, DressUpOutfit } from "./model.ts";
-import { dressUpDetail, loadDressUpDetail, parseDressUpId } from "./detail";
+import { dressUpDetail, parseDressUpId } from "./detail";
 
 const first: DressUpItem = {
   id: 1,
@@ -48,8 +47,6 @@ const data = {
   neighborOutfit: [],
   toolSkins: [second],
 };
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe("dressUp details", () => {
   it("accepts positive safe integer IDs and rejects malformed addresses", () => {
@@ -99,15 +96,5 @@ describe("dressUp details", () => {
         expect(isNotFound(error)).toBe(true);
       }
     }
-  });
-  it("loads real schema data and keeps network or validation failures retryable", async () => {
-    vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ dressUp: data }))));
-    expect(await loadDressUpDetail("items", "1")).toMatchObject({ record: first });
-    expect(await loadDressUpDetail("toolSkins", "2")).toMatchObject({ record: second });
-    expect(await loadDressUpDetail("outfits", "3")).toMatchObject({ items: [second, first] });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadDressUpDetail("items", "1")).rejects.toThrow("503");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-    await expect(loadDressUpDetail("items", "1")).rejects.toThrow();
   });
 });

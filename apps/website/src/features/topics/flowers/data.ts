@@ -1,14 +1,9 @@
-import { readWebsiteView, websiteViews } from "@/features/resources/views";
-import { createImageResolver, parseImageIndex } from "@loomix/schema/assets";
-import { parseCatalog } from "@loomix/schema/catalog";
+import { readWebsiteView } from "@/features/resources/views";
+import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
+import type { Catalog } from "@loomix/schema/catalog";
 import { flowerHybridizationSeries } from "@/features/omnidex/plants/flower-hybridization-series";
-import { createResourceReader } from "@/features/resources/reader";
 
-async function projectFlowersTopic(read: ReturnType<typeof createResourceReader>) {
-  const [catalog, imageIndex] = await Promise.all([
-    read("catalog", parseCatalog),
-    read("image-index", parseImageIndex),
-  ]);
+export function projectFlowersTopic(catalog: Catalog, imageIndex: ImageIndex) {
   const resolveImage = createImageResolver(imageIndex);
   const plants = new Map(
     catalog.items
@@ -23,8 +18,6 @@ async function projectFlowersTopic(read: ReturnType<typeof createResourceReader>
     .sort((left, right) => left.id - right.id);
 }
 
-export function loadFlowersTopic(read?: ReturnType<typeof createResourceReader>) {
-  if (websiteViews && !read)
-    return readWebsiteView<Awaited<ReturnType<typeof projectFlowersTopic>>>("topics/flowers");
-  return projectFlowersTopic(read ?? createResourceReader());
+export function loadFlowersTopic() {
+  return readWebsiteView<ReturnType<typeof projectFlowersTopic>>("topics/flowers");
 }

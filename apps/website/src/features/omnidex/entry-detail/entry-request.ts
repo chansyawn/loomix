@@ -1,7 +1,6 @@
-import { createCatalogDetailData, type CatalogDetailData } from "./data";
+import type { CatalogDetailData } from "./data";
+import type { Dataset } from "@loomix/schema/dataset";
 import { notFound } from "@tanstack/react-router";
-import { parseCatalog } from "@loomix/schema/catalog";
-import { loadCatalogIndex } from "@/features/omnidex/data/load-catalog";
 import type { CatalogEntryRow } from "@/features/omnidex/data/catalog";
 import { entryOverview } from "@/features/omnidex/entry-detail/entry-overview";
 import {
@@ -10,91 +9,48 @@ import {
   type CatalogEntryDetail,
 } from "@/features/omnidex/entry-detail/catalog-entry-detail";
 import { catalogDetailImageAspect } from "@/features/omnidex/category";
-import { createResourceReader } from "@/features/resources/reader";
-import { readOutfitNeighbor } from "@/features/omnidex/neighbor-outfit/detail";
+import { projectOutfitNeighbor } from "@/features/omnidex/neighbor-outfit/detail";
 import { catalogGameplayUses } from "@/features/omnidex/entry-detail/gameplay-uses-model";
-import { itemRelationReaders } from "@/features/omnidex/entry-detail/item-relations";
-import { hairstylePalette, readHairDyeingData } from "@/features/omnidex/dress-up/hair-dyeing";
+import { projectItemRelations } from "@/features/omnidex/entry-detail/item-relations";
+import { hairstylePalette } from "@/features/omnidex/dress-up/hair-dyeing";
 import { isToolSkin } from "@/features/omnidex/dress-up/tool-skin";
 import { itemRecycleQuotes } from "@/features/shops/quotes";
 import { catalogCardDetails } from "./card-data";
-import { readWebsiteView, websiteViews } from "@/features/resources/views";
+import { readWebsiteView } from "@/features/resources/views";
 
-export function prepareCatalogEntry(entryId: string) {
+export function prepareCatalogEntry(entryId: string, request: typeof fetch = fetch) {
   const id = parseCatalogEntryId(entryId);
   if (id === null) throw notFound();
-  if (websiteViews) {
-    const document = readWebsiteView<CatalogDetailDocument>(`details/catalog/${id}`);
-    return {
-      request: document.then(restoreCatalogEntry),
-      imageAspect: document.then(
-        ({ record }) => catalogDetailImageAspect(record.record),
-        () => null,
-      ),
-    };
-  }
-  const load = createResourceReader();
-  const catalogDocument = load("catalog", parseCatalog);
-  const imageAspect = catalogDocument.then(
-    ({ items, collections }) => {
-      const entry =
-        items.find((item) => item.id === id) ??
-        collections.find((collection) => collection.id === id);
-      return entry ? catalogDetailImageAspect(entry) : null;
-    },
-    () => null,
-  );
-  const request = loadCatalogIndex(load, catalogDocument).then((index) =>
-    projectCatalogEntry(createCatalogDetailData(index), id, load),
-  );
-  return { request, imageAspect };
+  const document = readWebsiteView<CatalogDetailDocument>(`details/catalog/${id}`, request);
+  return {
+    request: document.then(restoreCatalogEntry),
+    imageAspect: document.then(
+      ({ record }) => catalogDetailImageAspect(record.record),
+      () => null,
+    ),
+  };
 }
 
-export function projectCatalogEntry(
-  data: CatalogDetailData,
-  id: number,
-  load: ReturnType<typeof createResourceReader>,
-) {
+export function buildCatalogDetailDocument(data: CatalogDetailData, id: number, dataset: Dataset) {
   const row = data.index.byId.get(id);
   if (!row) throw notFound();
   const { record } = row;
   const model = catalogEntryDetail(data, id);
+  const item = "kind" in record ? catalogItemDetails(dataset, data, model, record) : undefined;
   return {
     record: row,
     model,
     overview: entryOverview(data, row),
-    ...("kind" in record && catalogItemDetails(load, data, model, record)),
+    ...item?.detail,
+    id,
+    owner: item?.owner,
+    hairDyeing: item?.hairDyeing,
+    related: item?.related,
   };
 }
 
-export async function buildCatalogDetailDocument(entry: ReturnType<typeof projectCatalogEntry>) {
-  const { readOwner, readHairDyeing, relations, ...detail } = entry;
-  const [owner, hairDyeing, gifts, islets, vignettes, flowerDyeing, fertilizer, utilityDyeing] =
-    await Promise.all([
-      readOwner?.(),
-      readHairDyeing?.(),
-      relations?.gifts(),
-      relations?.islets(),
-      relations?.vignettes(),
-      relations?.flowerDyeing?.(),
-      relations?.fertilizer(),
-      relations?.utilityDyeing?.(),
-    ]);
-  return {
-    ...detail,
-    id: entry.record.id,
-    owner,
-    hairDyeing,
-    ...(gifts !== undefined &&
-    islets !== undefined &&
-    vignettes !== undefined &&
-    fertilizer !== undefined
-      ? { related: { gifts, islets, vignettes, flowerDyeing, fertilizer, utilityDyeing } }
-      : {}),
-  };
-}
-
-type CatalogDetailDocument = Awaited<ReturnType<typeof buildCatalogDetailDocument>>;
+type CatalogDetailDocument = ReturnType<typeof buildCatalogDetailDocument>;
+export type ItemRelationReaders = NonNullable<ReturnType<typeof restoreCatalogEntry>["relations"]>;
 
 function restoreCatalogEntry({ owner, hairDyeing, related, ...detail }: CatalogDetailDocument) {
   return {
@@ -119,7 +75,7 @@ function restoreCatalogEntry({ owner, hairDyeing, related, ...detail }: CatalogD
 }
 
 function catalogItemDetails(
-  load: ReturnType<typeof createResourceReader>,
+  dataset: Dataset,
   data: CatalogDetailData,
   model: CatalogEntryDetail,
   record: Extract<CatalogEntryRow["record"], { kind: string }>,
@@ -128,27 +84,23 @@ function catalogItemDetails(
   const neighborId = record.kind === "neighborOutfit" ? record.neighborId : null;
   const { recyclePrices, shops, items } = data.index.catalog;
   return {
-    defaultReturnLocation: isToolSkin(record)
-      ? ({ to: "/dress-up", search: { view: "toolSkins" } } as const)
-      : undefined,
-    readOwner:
+    detail: {
+      defaultReturnLocation: isToolSkin(record)
+        ? ({ to: "/dress-up", search: { view: "toolSkins" } } as const)
+        : undefined,
+      quotes: data.view.purchaseQuotes.get(id),
+      recycle: itemRecycleQuotes(recyclePrices, id, shops, items, data.index.image),
+      ...catalogCardDetails(data, model),
+      uses: catalogGameplayUses(data, id),
+    },
+    owner:
       neighborId === null
         ? undefined
-        : () => readOutfitNeighbor(load, neighborId, data.index.image),
-    quotes: data.view.purchaseQuotes.get(id),
-    recycle: itemRecycleQuotes(recyclePrices, id, shops, items, data.index.image),
-    ...catalogCardDetails(data, model),
-    uses: catalogGameplayUses(data, id),
-    relations: itemRelationReaders(load, data, record),
-    readHairDyeing:
+        : projectOutfitNeighbor(dataset.neighbors, neighborId, data.index.image),
+    hairDyeing:
       record.kind === "appearance" && record.category === "发型"
-        ? async () =>
-            hairstylePalette(
-              await readHairDyeingData(load),
-              id,
-              data.index.image,
-              data.view.ingredientItemsById,
-            )
+        ? hairstylePalette(dataset.hairDyeing, id, data.index.image, data.view.ingredientItemsById)
         : undefined,
+    related: projectItemRelations(dataset, data, record),
   };
 }

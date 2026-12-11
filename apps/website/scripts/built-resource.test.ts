@@ -1,12 +1,16 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { sha256 } from "../../../tools/resources/src/release.ts";
-import { writeFixture } from "../../../tools/resources/tests/fixture.ts";
+import { prepareWebsiteRelease } from "@loomix/resources/release";
+import { validateWebsiteResources } from "@loomix/resources/website-resources";
+import { writeDerivedFixture } from "../../../tools/resources/tests/fixture.ts";
 import { builtResourceFile, verifyBuiltResource } from "./built-resource.ts";
+
+const views = { formatVersion: 1, locale: "zh-CN", gameVersion: "test" } as const;
 
 const resourceBaseUrl = "https://assets.example.com/releases/current/";
 const directories: string[] = [];
@@ -21,12 +25,12 @@ async function fixture() {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-built-resource-"));
   directories.push(directory);
   const file = pathToFileURL(path.join(directory, builtResourceFile));
-  await writeFile(file, JSON.stringify({ resourceBaseUrl }));
-  await writeFixture(directory, 0);
-  const manifestBytes = await readFile(
-    path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE),
-    "utf8",
-  );
+  await writeDerivedFixture(directory);
+  const release = prepareWebsiteRelease(await validateWebsiteResources(directory));
+  const manifestBytes = release.documents
+    .find(({ key }) => key === WEBSITE_RESOURCE_MANIFEST_FILE)!
+    .bytes.toString("utf8");
+  await writeFile(file, JSON.stringify({ resourceBaseUrl, views }));
   return { file, manifestBytes };
 }
 

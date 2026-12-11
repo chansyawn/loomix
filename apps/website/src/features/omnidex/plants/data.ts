@@ -1,6 +1,5 @@
-import { readWebsiteView, websiteViews } from "@/features/resources/views";
+import { readWebsiteView } from "@/features/resources/views";
 import type { View } from "./search";
-import { loadOmnidexIndexes } from "../data/load";
 import type { OmnidexIndexes } from "../data/indexes";
 import { buildPlantsData } from "./catalog";
 import { filterGroups } from "./query";
@@ -45,7 +44,5 @@ export async function loadPlants(
 ): Promise<
   PlantsData & { viewCounts?: Record<View, number>; facets?: ReturnType<typeof filterGroups> }
 > {
-  if (websiteViews)
-    return readWebsiteView<ReturnType<typeof projectPlantsView>>(`lists/plants/${view}`);
-  return projectPlants(await loadOmnidexIndexes());
+  return readWebsiteView<ReturnType<typeof projectPlantsView>>(`lists/plants/${view}`);
 }

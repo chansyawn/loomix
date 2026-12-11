@@ -1,9 +1,10 @@
-import { emptyConceptIcons } from "@loomix/schema/assets";
 import { expect, test, vi } from "vite-plus/test";
 import {
-  documentPath,
+  listPaths,
+  viewFile,
+  WEBSITE_IMAGE_INVENTORY_FILE,
+  WEBSITE_VIEW_FORMAT,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceDocumentTypeSchema,
 } from "@loomix/schema/website-resources";
 import { applyCleanup, listReleases, planCleanup, runCleanup } from "../src/maintenance.ts";
 import { sha256 } from "../src/release.ts";
@@ -41,33 +42,21 @@ function fixture() {
   };
   const release = (id: string, images: ReturnType<typeof image>[], legacy = false) => {
     const prefix = `releases/${id}/`;
-    const index = Buffer.from(
-      JSON.stringify({
-        conceptIcons: emptyConceptIcons(),
-        images: images.map(({ file, sha256 }) => ({
-          file,
-          sha256,
-          assetId: sha256,
-          variant: "icon",
-          bytes: 1,
-          width: 1,
-          height: 1,
-        })),
-      }),
+    const inventory = Buffer.from(
+      JSON.stringify(images.map(({ sha256 }) => ({ sha256, bytes: 1, width: 1, height: 1 }))),
     );
-    const indexFile = legacy ? "assets.json" : documentPath("image-index", context.locale);
-    put(`${prefix}${indexFile}`, index);
+    put(`${prefix}${WEBSITE_IMAGE_INVENTORY_FILE}`, inventory);
+    const digest = { sha256: sha256(inventory), bytes: inventory.length };
     const manifest = Buffer.from(
       JSON.stringify({
         ...context,
-        formatVersion: legacy ? context.formatVersion - 1 : context.formatVersion,
         source,
-        files: WebsiteResourceDocumentTypeSchema.options.map((kind) => ({
-          kind: legacy && kind === "image-index" ? "assets" : kind,
-          path: kind === "image-index" ? indexFile : documentPath(kind, context.locale),
-          sha256: sha256(index),
-          bytes: index.length,
-        })),
+        searchIndex: digest,
+        views: {
+          formatVersion: WEBSITE_VIEW_FORMAT,
+          files: listPaths.map((kind) => ({ path: viewFile(context.locale, kind), ...digest })),
+          imageInventory: digest,
+        },
       }),
     );
     put(`${prefix}${legacy ? "release.json" : WEBSITE_RESOURCE_MANIFEST_FILE}`, manifest);
@@ -138,12 +127,12 @@ test("保留旧资源版本时拒绝清理，选中退役后保留新版共用�
   expect(objects.has(orphan.key)).toBe(false);
 });
 
-test("保留版本图片索引的哈希链失效时拒绝生成清理计划", async () => {
+test("保留版本图片库存的哈希链失效时拒绝生成清理计划", async () => {
   const { store, json, release } = fixture();
   release("live", []);
   release("retained", []);
-  json("releases/retained/image-index.json", { images: ["损坏"] });
-  await expect(planCleanup(store, [], now)).rejects.toThrow("图片索引大小或哈希不符");
+  json("releases/retained/image-inventory.json", { images: ["损坏"] });
+  await expect(planCleanup(store, [], now)).rejects.toThrow("网站图片库存校验失败");
   await expect(planCleanup(store, ["unlisted"], now)).rejects.toThrow("找不到要清理的资源版本");
 });
 
@@ -174,7 +163,7 @@ test("删除版本文档中断后可重跑，共享图片最后删除", async ()
   json("releases/selected/_upload.json", {}, recent);
   const remove = store.remove.bind(store);
   const removeSpy = vi.spyOn(store, "remove").mockImplementation(async (keys) => {
-    if (keys.includes("releases/selected/image-index.json")) throw new Error("删除中断");
+    if (keys.includes("releases/selected/image-inventory.json")) throw new Error("删除中断");
     await remove(keys);
   });
   const plan = await planCleanup(store, ["selected"], now);
@@ -183,7 +172,7 @@ test("删除版本文档中断后可重跑，共享图片最后删除", async ()
   expect(objects.has(orphan.key)).toBe(true);
   removeSpy.mockRestore();
   await applyCleanup(store, await planCleanup(store, ["selected"], now));
-  expect(objects.has("releases/selected/image-index.json")).toBe(false);
+  expect(objects.has("releases/selected/image-inventory.json")).toBe(false);
   expect(objects.has(orphan.key)).toBe(false);
 });
 

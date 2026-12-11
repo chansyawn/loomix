@@ -42,7 +42,7 @@ export async function generateResourceViews(directory: string, source?: string) 
       string,
       { sha256: string; width: number; height: number; bytes: number }
     >();
-    for await (const [kind, data] of deriveWebsiteViews({ ...resources, dataset })) {
+    for (const [kind, data] of deriveWebsiteViews({ ...resources, dataset })) {
       if (!expected.delete(kind)) throw new Error(`重复或无效的网站资料：${kind}`);
       const name = viewFile(manifest.locale, kind);
       const destination = path.join(directory, name);

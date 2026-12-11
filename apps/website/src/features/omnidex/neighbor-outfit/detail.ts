@@ -1,17 +1,15 @@
 import type { ItemOf } from "@loomix/schema/catalog";
 import type { CatalogEntryRow } from "../data/catalog";
 import { formatNeighborOutfitBodyTypes } from "./presentation";
-import type { createResourceReader } from "@/features/resources/reader";
+import type { Neighbors } from "@loomix/schema/neighbors";
 import type { createImageResolver } from "@loomix/schema/assets";
-import { readNeighborDocument } from "../../neighbors/data";
 import { neighborAvatar } from "../../neighbors/portrait";
 
-export async function readOutfitNeighbor(
-  load: ReturnType<typeof createResourceReader>,
+export function projectOutfitNeighbor(
+  { neighbors }: Neighbors,
   id: number,
   image: ReturnType<typeof createImageResolver>,
 ) {
-  const { neighbors } = await readNeighborDocument(load);
   const neighbor = neighbors.find((entry) => entry.id === id);
   return neighbor ? neighborAvatar(neighbor, image) : null;
 }

@@ -1,38 +1,37 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { S3Client } from "@aws-sdk/client-s3";
 import { FORMAT_VERSION } from "@loomix/schema/common";
 import { afterEach, expect, test, vi } from "vite-plus/test";
+import { prepareWebsiteRelease } from "../src/prepare-release.ts";
 import { publishValidatedContent } from "../src/publish.ts";
 import type { UploadProgress } from "../src/publish.ts";
 import { parseReleaseBase, sha256 } from "../src/release.ts";
 import { createR2Store, ObjectMissingError } from "../src/store.ts";
 import type { ReleaseStore } from "../src/store.ts";
 import { validateWebsiteResources } from "../src/website-resources.ts";
-import { writeFixture, webp, imageKey, remoteImageKey } from "./fixture.ts";
+import { writeDerivedFixture, writeFixture, webp, imageKey, remoteImageKey } from "./fixture.ts";
 const directories: string[] = [];
 const date = new Date("2026-11-17T06:30:00Z");
 const firstId = `20261117-gtest-f${FORMAT_VERSION}-r001`;
 const secondId = `20261117-gtest-f${FORMAT_VERSION}-r002`;
 const firstPrefix = `releases/${firstId}/`;
+async function preparedRelease(directory: string) {
+  return prepareWebsiteRelease(await validateWebsiteResources(directory));
+}
 async function publishRelease(
   directory: string,
   store: ReleaseStore,
   onProgress?: (progress: UploadProgress) => void,
 ) {
-  return publishValidatedContent(
-    await validateWebsiteResources(directory),
-    store,
-    onProgress,
-    date,
-  );
+  return publishValidatedContent(await preparedRelease(directory), store, onProgress, date);
 }
 async function fixture(imageCount = 1): Promise<string> {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-publisher-"));
   directories.push(directory);
-  await writeFixture(directory, imageCount);
+  await writeDerivedFixture(directory, imageCount);
   return directory;
 }
 afterEach(async () => {
@@ -78,15 +77,18 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
   const marker = await publishRelease(directory, store);
   expect(marker).toEqual({
     release: firstId,
-    manifestSha256: sha256(await readFile(path.join(directory, "resource-manifest.json"))),
+    manifestSha256: sha256(objects.get(`${firstPrefix}resource-manifest.json`)!),
     storageLayout: "shared-images-v1",
     uploadedImageCount: 1,
     reusedImageCount: 0,
   });
   expect([...objects.keys()].at(-1)).toBe(`releases/${firstId}/_complete.json`);
-  expect(objects.has(`releases/${firstId}/zh-CN/neighbors.json`)).toBe(true);
-  expect(objects.has(`releases/${firstId}/zh-CN/starsea.json`)).toBe(true);
-  expect(objects.has(`releases/${firstId}/zh-CN/vignettes.json`)).toBe(true);
+  expect(objects.has(`releases/${firstId}/zh-CN/lists/neighbors.json`)).toBe(true);
+  expect(objects.has(`releases/${firstId}/zh-CN/lists/starsea.json`)).toBe(true);
+  expect(objects.has(`releases/${firstId}/zh-CN/lists/vignettes.json`)).toBe(true);
+  expect(objects.has(`${firstPrefix}zh-CN/search-index.json`)).toBe(true);
+  expect(objects.has(`${firstPrefix}zh-CN/catalog.json`)).toBe(false);
+  expect(objects.has(`${firstPrefix}image-index.json`)).toBe(false);
   const write = vi.spyOn(store, "tryReserve");
   expect(await publishRelease(directory, store)).toMatchObject({
     release: secondId,
@@ -102,7 +104,7 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
 });
 
 test("正常上传只在写完资料后批量核对版本对象", async () => {
-  const content = await validateWebsiteResources(await fixture(0));
+  const content = await preparedRelease(await fixture(0));
   const { store, objects } = memoryStore();
   const list = store.list.bind(store);
   const inventory = vi.spyOn(store, "list").mockImplementation(async (prefix) => {
@@ -120,7 +122,7 @@ test.each([
   { problem: "extra", message: "版本前缀包含非预期对象" },
   { problem: "wrong size", message: "版本对象大小不符" },
 ])("批量核对失败时不写入完成标记：$problem", async ({ problem, message }) => {
-  const content = await validateWebsiteResources(await fixture(0));
+  const content = await preparedRelease(await fixture(0));
   const { store, objects } = memoryStore();
   const key = `${firstPrefix}${content.documents[0].key}`;
   const list = store.list.bind(store);
@@ -137,7 +139,7 @@ test.each([
 });
 
 test.each([true, false])("写入异常时只复核受影响对象的大小与摘要：%s", async (matching) => {
-  const content = await validateWebsiteResources(await fixture(0));
+  const content = await preparedRelease(await fixture(0));
   const { store, objects } = memoryStore();
   const key = `${firstPrefix}${content.documents[0].key}`;
   const put = store.put.bind(store);
@@ -163,7 +165,7 @@ test.each([true, false])("写入异常时只复核受影响对象的大小与摘
 
 test("an interrupted upload cannot produce a completion marker or reuse its release ID", async () => {
   const directory = await fixture();
-  const { store, objects } = memoryStore(`releases/${firstId}/image-index.json`);
+  const { store, objects } = memoryStore(`releases/${firstId}/image-inventory.json`);
   await expect(publishRelease(directory, store)).rejects.toThrow("Write rejected");
   expect(objects.has(`releases/${firstId}/_complete.json`)).toBe(false);
   expect((await publishRelease(directory, store)).release).toBe(secondId);
@@ -270,7 +272,8 @@ test("rejects missing, extra, corrupt, and invalidly referenced images before pu
 
 test("rejects a non-WebP or truncated container even when its hash matches", async () => {
   for (const bytes of [Buffer.from("not a WebP image"), webp.subarray(0, webp.length - 2)]) {
-    const directory = await fixture(0);
+    const directory = await mkdtemp(path.join(tmpdir(), "loomix-corrupt-image-"));
+    directories.push(directory);
     await writeFixture(directory, 1, [bytes]);
     await expect(validateWebsiteResources(directory)).rejects.toThrow("Invalid WebP container");
   }
@@ -295,7 +298,7 @@ test("requires an immutable HTTPS release base", () => {
 test("allows a regular directory placeholder without publishing it", async () => {
   const directory = await fixture();
   await writeFile(path.join(directory, ".gitkeep"), "");
-  const content = await validateWebsiteResources(directory);
+  const content = await preparedRelease(directory);
   expect(content.imageFiles.map((image) => image.key)).toEqual([imageKey]);
   const { store, objects } = memoryStore();
   await publishRelease(directory, store);
@@ -314,7 +317,7 @@ function deferred() {
 }
 
 test("JSON 上传最多同时写入 64 个对象，全部写完后才核对清单", async () => {
-  const content = await validateWebsiteResources(await fixture(0));
+  const content = await preparedRelease(await fixture(0));
   const document = content.documents[0];
   content.documents = Array.from({ length: 65 }, (_, index) => ({
     ...document,
@@ -346,7 +349,7 @@ test("JSON 上传最多同时写入 64 个对象，全部写完后才核对清�
 
 test("progress counts remotely verified images and bytes in concurrent completion order", async () => {
   const directory = await fixture(3);
-  const content = await validateWebsiteResources(directory);
+  const content = await preparedRelease(directory);
   const { store } = memoryStore();
   const verify = store.verify.bind(store);
   const gate = deferred();
@@ -390,7 +393,7 @@ test("progress counts remotely verified images and bytes in concurrent completio
 
 test("a failed upload suppresses progress from in-flight images and never completes", async () => {
   const directory = await fixture(33);
-  const content = await validateWebsiteResources(directory);
+  const content = await preparedRelease(directory);
   const { store, objects } = memoryStore();
   const ready = deferred();
   const gate = deferred();
@@ -448,7 +451,7 @@ test("failure to verify the completion marker never reports successful publicati
 });
 
 test("只重试已占用序号，r999 之后停止且不上传", async () => {
-  const content = await validateWebsiteResources(await fixture(0));
+  const content = await preparedRelease(await fixture(0));
   const { store } = memoryStore();
   const reserve = vi.spyOn(store, "tryReserve").mockResolvedValue(false);
   const put = vi.spyOn(store, "put");
@@ -463,7 +466,7 @@ test("只重试已占用序号，r999 之后停止且不上传", async () => {
 });
 
 test("r999 可以发布，UTC 日期或来源版本变化后重新从 r001 开始", async () => {
-  const content = await validateWebsiteResources(await fixture(0));
+  const content = await preparedRelease(await fixture(0));
   const { store } = memoryStore();
   const reserve = vi.spyOn(store, "tryReserve");
   for (let sequence = 1; sequence < 999; sequence++) reserve.mockResolvedValueOnce(false);
@@ -474,15 +477,15 @@ test("r999 可以发布，UTC 日期或来源版本变化后重新从 r001 开�
     (await publishValidatedContent(content, store, undefined, new Date("2026-11-18T00:00:00Z")))
       .release,
   ).toBe(`20261118-gtest-f${FORMAT_VERSION}-r001`);
-  content.websiteResources.manifest.source.gameVersion = "new";
+  content.manifest.source.gameVersion = "new";
   expect((await publishValidatedContent(content, store, undefined, date)).release).toBe(
     `20261117-gnew-f${FORMAT_VERSION}-r001`,
   );
 });
 
 test("不合法的来源版本在预留前失败", async () => {
-  const content = await validateWebsiteResources(await fixture(0));
-  content.websiteResources.manifest.source.gameVersion = "../unsafe";
+  const content = await preparedRelease(await fixture(0));
+  content.manifest.source.gameVersion = "../unsafe";
   const { store } = memoryStore();
   const reserve = vi.spyOn(store, "tryReserve");
   await expect(publishValidatedContent(content, store, undefined, date)).rejects.toThrow();
@@ -491,7 +494,7 @@ test("不合法的来源版本在预留前失败", async () => {
 
 test("图片在验证后发生变化会停止上传并保留占号", async () => {
   const directory = await fixture();
-  const content = await validateWebsiteResources(directory);
+  const content = await preparedRelease(directory);
   await writeFile(path.join(directory, imageKey), "changed");
   const { store, objects } = memoryStore();
   await expect(publishValidatedContent(content, store, undefined, date)).rejects.toMatchObject({

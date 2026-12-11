@@ -1,23 +1,24 @@
-import { afterEach, expect, test, vi } from "vite-plus/test";
-import { loadOmnidexIndexes } from "./load";
-import { loadFurniture } from "../furniture/data";
-import { loadDressUp } from "../dress-up/data";
+import { beforeEach, afterEach, expect, test, vi } from "vite-plus/test";
 import { catalogFixture, fixtureRequest, imageIndexFixture } from "./fixture";
 
+beforeEach(() => vi.resetModules());
 afterEach(() => vi.unstubAllGlobals());
-test("loads manifest-selected documents and keeps confirmed empty collections empty", async () => {
+test("loads derived documents and keeps confirmed empty collections empty", async () => {
+  const { loadFurniture } = await import("../furniture/data");
   vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture())));
   await expect(loadFurniture()).resolves.toMatchObject({ items: [], sets: [] });
 });
 
-test("缺失卡底时仍可读取外观卡资料和目标图标", async () => {
+test("未配置卡底时仍可读取外观卡资料和目标图标", async () => {
+  const { loadFurniture } = await import("../furniture/data");
+  const { loadDressUp } = await import("../dress-up/data");
   const fixture = catalogFixture({}, [
     { id: 1, kind: "furniture", name: "木椅" },
     {
       id: 2,
       kind: "appearanceUnlockCard",
       name: "外观卡",
-      front: { background: { assetId: "卡片底纹", variant: "card-background" } },
+      front: null,
       unlocksAppearanceId: 3,
     },
     { id: 3, kind: "appearance", name: "短发", image: { assetId: "短发图标", variant: "icon" } },
@@ -32,7 +33,7 @@ test("缺失卡底时仍可读取外观卡资料和目标图标", async () => {
   vi.stubGlobal("fetch", vi.fn(fixtureRequest({ ...fixture, imageIndex })));
 
   await expect(loadFurniture()).resolves.toMatchObject({ items: [{ id: 1, name: "木椅" }] });
-  await expect(loadDressUp()).resolves.toMatchObject({
+  await expect(loadDressUp("appearances")).resolves.toMatchObject({
     appearances: [
       {
         id: 3,
@@ -44,6 +45,7 @@ test("缺失卡底时仍可读取外观卡资料和目标图标", async () => {
   });
 });
 test("rejects failed resource requests", async () => {
+  const { loadFurniture } = await import("../furniture/data");
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("missing", { status: 404 })));
-  await expect(loadOmnidexIndexes()).rejects.toThrow("Unable to load website resource manifest");
+  await expect(loadFurniture()).rejects.toThrow("lists/furniture：404");
 });

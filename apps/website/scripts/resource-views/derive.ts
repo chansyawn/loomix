@@ -1,10 +1,5 @@
 import { createImageResolver } from "@loomix/schema/assets";
-import type {
-  SearchRecord,
-  ViewPath,
-  WebsiteResourceDocumentType,
-  WebsiteResources,
-} from "@loomix/schema/website-resources";
+import type { SearchRecord, ViewPath, WebsiteResources } from "@loomix/schema/website-resources";
 import { projectBirthdays } from "@/features/events/birthdays";
 import { projectNeighborList, toNeighborsView } from "@/features/neighbors/view";
 import { neighborEncounterIslets, toStarseaDetail, toStarseaList } from "@/features/starsea/view";
@@ -12,40 +7,26 @@ import { neighborVignettes, toVignetteDetail, toVignetteList } from "@/features/
 import { createCatalogIndex } from "@/features/omnidex/data/catalog";
 import { CATALOG_TAG_FILTER_POLICY } from "@/features/omnidex/data/tag-filter-policy";
 import { createCatalogDetailData } from "@/features/omnidex/entry-detail/data";
-import {
-  buildCatalogDetailDocument,
-  projectCatalogEntry,
-} from "@/features/omnidex/entry-detail/entry-request";
+import { buildCatalogDetailDocument } from "@/features/omnidex/entry-detail/entry-request";
 import { projectCatalogBrowse } from "@/features/omnidex/browse/data";
 import { buildShopData, selectShop } from "@/features/shops/data";
 import { shopOrder } from "@/features/shops/location";
-import { loadFlowersTopic } from "@/features/topics/flowers/data";
-import { loadDyeingTopic } from "@/features/topics/hair-dyeing/data";
-import { loadFertilizerTopic } from "@/features/topics/fertilizer/data";
+import { projectFlowersTopic } from "@/features/topics/flowers/data";
+import { buildDyeingTopic } from "@/features/topics/hair-dyeing/model";
+import { projectFertilizerTopic } from "@/features/topics/fertilizer/data";
 import { projectDressUpView } from "@/features/omnidex/dress-up/data";
 import { projectPlantsView } from "@/features/omnidex/plants/data";
 import { projectDishesBrowser, projectDishesView } from "@/features/omnidex/dishes/data";
 import { verifyCatalogNavigation, verifyEncounterNavigation } from "./navigation";
 
-export async function* deriveWebsiteViews({
+export function* deriveWebsiteViews({
   dataset,
   imageIndex,
   searchIndex,
-}: WebsiteResources): AsyncGenerator<[ViewPath, unknown]> {
+}: Pick<WebsiteResources, "dataset" | "imageIndex" | "searchIndex">): Generator<
+  [ViewPath, unknown]
+> {
   const { catalog, gameplayTags, neighbors, starsea, vignettes } = dataset;
-  const source: Record<WebsiteResourceDocumentType, unknown> = {
-    catalog,
-    neighbors,
-    starsea,
-    vignettes,
-    "gameplay-tags": gameplayTags,
-    "image-index": imageIndex,
-    "search-index": searchIndex,
-    "hair-dyeing": dataset.hairDyeing,
-    "fertilizer-blend": dataset.fertilizerBlend,
-  };
-  const read = <T>(kind: WebsiteResourceDocumentType, _parse: (input: unknown) => T) =>
-    Promise.resolve(source[kind] as T);
   const index = createCatalogIndex(catalog, imageIndex, gameplayTags, {
     tagPolicy: CATALOG_TAG_FILTER_POLICY,
   });
@@ -89,9 +70,9 @@ export async function* deriveWebsiteViews({
     else searchCards.set(id, [row]);
   }
   for (const { id } of index.rows) {
-    const entry = projectCatalogEntry(detail, id, read);
+    const entry = buildCatalogDetailDocument(detail, id, dataset);
     verifyCatalogNavigation(id, entry.model, catalogIds, searchCards.get(id) ?? []);
-    yield [`details/catalog/${id}`, await buildCatalogDetailDocument(entry)];
+    yield [`details/catalog/${id}`, entry];
   }
   const isletDetails = new Map(
     isletView.islets.map(({ id }) => {
@@ -127,7 +108,7 @@ export async function* deriveWebsiteViews({
       `shops/${id}`,
       { data: selectShop(shopViews, id) ?? null, shops: shopViews.visibleShops },
     ];
-  yield ["topics/flowers", await loadFlowersTopic(read)];
-  yield ["topics/hair-dyeing", await loadDyeingTopic(read)];
-  yield ["topics/fertilizer", await loadFertilizerTopic(read)];
+  yield ["topics/flowers", projectFlowersTopic(catalog, imageIndex)];
+  yield ["topics/hair-dyeing", buildDyeingTopic(dataset.hairDyeing, catalog, image)];
+  yield ["topics/fertilizer", projectFertilizerTopic(dataset.fertilizerBlend, catalog, imageIndex)];
 }

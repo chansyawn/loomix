@@ -1,17 +1,15 @@
 import { notFound } from "@tanstack/react-router";
-import { readWebsiteView, websiteViews } from "@/features/resources/views";
+import { readWebsiteView } from "@/features/resources/views";
 import {
   createCatalogIndex,
   hasCatalogItemDetail,
-  parseCatalog,
   type Catalog,
   type ListedItem,
   type RecyclePriceValue,
   type Shop,
   type ShopId,
 } from "@loomix/schema/catalog";
-import { createImageResolver, parseImageIndex, type ImageIndex } from "@loomix/schema/assets";
-import { createResourceReader } from "@/features/resources/reader";
+import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import { catalogCategory, type CatalogCategory } from "@/features/omnidex/category";
 import { createCardProjector, type CardReference } from "@/features/omnidex/cards/data";
 import { indexListedItems } from "@/features/omnidex/data/listed-items";
@@ -161,28 +159,10 @@ export function selectShop({ shops }: ShopData, shopId: ShopId) {
   return data && (data.rows.size > 0 || shopId === defaultShopId) ? data : undefined;
 }
 
-let pendingShops: Promise<ShopData> | undefined;
-
-export function loadShops() {
-  if (pendingShops) return pendingShops;
-  const read = createResourceReader();
-  pendingShops = Promise.all([read("catalog", parseCatalog), read("image-index", parseImageIndex)])
-    .then(([catalog, images]) => buildShopData(catalog, images))
-    .catch((error: unknown) => {
-      pendingShops = undefined;
-      throw error;
-    });
-  return pendingShops;
-}
-
 export async function loadShop(id: ShopId) {
-  if (websiteViews) {
-    const view = await readWebsiteView<{ data: ShopPrices | null; shops: Shop[] }>(`shops/${id}`);
-    if (!view.data) throw notFound();
-    return { data: view.data, shops: view.shops };
-  }
-  const catalog = await loadShops();
-  const data = selectShop(catalog, id);
+  const { data, shops } = await readWebsiteView<{ data: ShopPrices | null; shops: Shop[] }>(
+    `shops/${id}`,
+  );
   if (!data) throw notFound();
-  return { data, shops: catalog.visibleShops };
+  return { data, shops };
 }

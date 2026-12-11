@@ -1,7 +1,5 @@
 import { notFound } from "@tanstack/react-router";
 import type { CreaturesData } from "./data";
-import { loadOmnidexProjections } from "../data/projections";
-import { buildIngredientsData, ingredientUsage } from "../ingredients/model";
 import type { IngredientUsage } from "../ingredients/model";
 import { indexMembership } from "../data/membership";
 import type { View } from "./search";
@@ -39,14 +37,3 @@ export function creaturesDetail(
 }
 
 export type CreaturesDetail = ReturnType<typeof creaturesDetail>;
-
-export async function loadCreaturesDetail(view: View, value: string): Promise<CreaturesDetail> {
-  const id = parseCreaturesId(value);
-  const collection = await loadOmnidexProjections();
-  return creaturesDetail(
-    collection.creatures,
-    view,
-    id,
-    view === "items" ? ingredientUsage(buildIngredientsData(collection), id) : null,
-  );
-}

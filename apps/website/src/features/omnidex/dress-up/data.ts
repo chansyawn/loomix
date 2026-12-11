@@ -1,5 +1,4 @@
-import { readWebsiteView, websiteViews } from "@/features/resources/views";
-import { loadOmnidexIndexes } from "../data/load";
+import { readWebsiteView } from "@/features/resources/views";
 import type { OmnidexIndexes } from "../data/indexes";
 import type {
   DressUpAppearance,
@@ -103,9 +102,7 @@ export function projectDressUpView(data: DressUpData, view: View) {
 }
 
 export async function loadDressUp(
-  view?: View,
+  view: View,
 ): Promise<DressUpData & { viewCounts?: Record<View, number> }> {
-  if (websiteViews && view)
-    return readWebsiteView<ReturnType<typeof projectDressUpView>>(`lists/dress-up/${view}`);
-  return projectDressUp(await loadOmnidexIndexes());
+  return readWebsiteView<ReturnType<typeof projectDressUpView>>(`lists/dress-up/${view}`);
 }

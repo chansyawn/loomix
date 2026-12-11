@@ -1,8 +1,8 @@
 import type { ResourceState } from "@/features/resources/use-resource";
-import type { ItemRelationReaders } from "./item-relations";
+import type { ItemRelationReaders } from "./entry-request";
 import { Button } from "@/ui/components/button";
 import type { DetailField, DetailFieldGroup } from "@/features/wiki-pages/detail-page/field-model";
-import type { readOutfitNeighbor } from "../neighbor-outfit/detail";
+import type { projectOutfitNeighbor } from "../neighbor-outfit/detail";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
 type RelationState<Key extends keyof ItemRelationReaders> =
@@ -25,7 +25,7 @@ function loadErrorField(label: string, retry: () => void): DetailField {
 }
 
 export function outfitOwnerFields(
-  state: ResourceState<Awaited<ReturnType<typeof readOutfitNeighbor>>> | undefined,
+  state: ResourceState<ReturnType<typeof projectOutfitNeighbor>> | undefined,
 ): DetailField[] {
   if (!state) return [];
   const label = "所属友邻";

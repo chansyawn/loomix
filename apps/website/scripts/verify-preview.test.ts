@@ -1,13 +1,15 @@
 import { expect, test, vi } from "vite-plus/test";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
-import { sha256 } from "../../../tools/resources/src/release.ts";
-import { writeFixture } from "../../../tools/resources/tests/fixture.ts";
+import { prepareWebsiteRelease } from "@loomix/resources/release";
+import { validateWebsiteResources } from "@loomix/resources/website-resources";
+import { writeDerivedFixture } from "../../../tools/resources/tests/fixture.ts";
 import { verifyPreview, retryPreview } from "./verify-preview.ts";
 
 vi.mock("node:timers/promises", () => ({ setTimeout: vi.fn().mockResolvedValue(undefined) }));
+
+const views = { formatVersion: 1, locale: "zh-CN", gameVersion: "test" } as const;
 
 const resourceBaseUrl = "https://assets.example.com/releases/current/";
 const previewOrigin = "https://pr-42.preview.loomix.fun";
@@ -15,7 +17,7 @@ const previewOrigin = "https://pr-42.preview.loomix.fun";
 function previewResponse(pathname: string, base = resourceBaseUrl): Response {
   const headers = { "x-robots-tag": "noindex" };
   if (pathname === "/resource-version.json")
-    return Response.json({ resourceBaseUrl: base }, { headers });
+    return Response.json({ resourceBaseUrl: base, views }, { headers });
   const contentType = pathname === "/" ? "text/html" : "image/png";
   return new Response(null, { headers: { ...headers, "content-type": contentType } });
 }
@@ -108,11 +110,12 @@ test("预览实际提供的资源地址不匹配时拒绝部署结果", async ()
 test("预览实际绑定复用部署前的完成标记并以预览来源下载资源", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-preview-resources-"));
   try {
-    const { manifest } = await writeFixture(directory, 0);
-    const manifestBytes = await readFile(path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE));
+    await writeDerivedFixture(directory);
+    const release = prepareWebsiteRelease(await validateWebsiteResources(directory));
+    const documents = new Map(release.documents.map(({ key, bytes }) => [key, bytes]));
     const marker = {
       release: "current",
-      manifestSha256: sha256(manifestBytes),
+      manifestSha256: release.manifestSha256,
       storageLayout: "shared-images-v1",
     } as const;
     const request = vi.fn<typeof fetch>(async (input, init) => {
@@ -124,14 +127,14 @@ test("预览实际绑定复用部署前的完成标记并以预览来源下载�
       if (filename === "_complete.json") {
         return Response.json(marker, { headers: { ...headers, "cache-control": "no-store" } });
       }
-      return new Response(new Uint8Array(await readFile(path.join(directory, filename))), {
+      return new Response(new Uint8Array(documents.get(filename)!), {
         headers,
       });
     });
     await expect(
       verifyPreview(previewOrigin, resourceBaseUrl, request, marker),
     ).resolves.toBeUndefined();
-    expect(request).toHaveBeenCalledTimes(3 + 2 + manifest.files.length);
+    expect(request).toHaveBeenCalledTimes(3 + 1 + release.documents.length);
     await expect(
       verifyPreview(previewOrigin, resourceBaseUrl, request, {
         ...marker,

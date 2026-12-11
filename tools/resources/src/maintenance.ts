@@ -1,14 +1,9 @@
-import {
-  ImageIndexSchema,
-  SHARED_IMAGE_PREFIX,
-  SharedImageKeySchema,
-  sharedImageKey,
-} from "@loomix/schema/assets";
+import { SHARED_IMAGE_PREFIX, SharedImageKeySchema, sharedImageKey } from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema } from "@loomix/schema/release";
 import {
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceManifestSchema,
+  WebsiteReleaseManifestSchema,
 } from "@loomix/schema/website-resources";
 import { readViewImageInventory } from "./views.ts";
 import { sha256 } from "./release.ts";
@@ -31,23 +26,16 @@ async function retainedImages(
   const manifestBytes = await store.read(`${prefix}${WEBSITE_RESOURCE_MANIFEST_FILE}`);
   if (sha256(manifestBytes) !== marker.manifestSha256)
     throw new Error(`网站资源清单哈希不符：${release}`);
-  const manifest = WebsiteResourceManifestSchema.parse(decode(manifestBytes));
-  const index = manifest.files.find((file) => file.kind === "image-index");
-  if (!index) throw new Error(`网站资源清单缺少图片索引：${release}`);
-  const indexBytes = await store.read(`${prefix}${index.path}`);
-  if (indexBytes.length !== index.bytes || sha256(indexBytes) !== index.sha256)
-    throw new Error(`图片索引大小或哈希不符：${release}`);
-  const retained = new Set(
-    ImageIndexSchema.parse(decode(indexBytes)).images.map((image) => image.sha256),
+  const parsed = WebsiteReleaseManifestSchema.safeParse(decode(manifestBytes));
+  if (!parsed.success)
+    throw new Error(`保留版本的公开资源清单无法校验，无法回收共享图片：${release}`, {
+      cause: parsed.error,
+    });
+  const inventory = readViewImageInventory(
+    parsed.data,
+    await store.read(`${prefix}${WEBSITE_IMAGE_INVENTORY_FILE}`),
   );
-  if (manifest.views) {
-    const inventory = readViewImageInventory(
-      manifest,
-      await store.read(`${prefix}${WEBSITE_IMAGE_INVENTORY_FILE}`),
-    );
-    for (const hash of inventory.keys()) retained.add(hash);
-  }
-  return [...retained].map(sharedImageKey);
+  return [...inventory.keys()].map(sharedImageKey);
 }
 
 async function releasesById(store: MaintenanceStore) {

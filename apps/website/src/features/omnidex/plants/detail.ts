@@ -1,7 +1,6 @@
 import { notFound } from "@tanstack/react-router";
 import type { PlantsData } from "./data";
-import { loadOmnidexProjections } from "../data/projections";
-import { buildIngredientsData, ingredientUsage } from "../ingredients/model";
+import { ingredientUsage } from "../ingredients/model";
 import type { IngredientsData } from "../ingredients/model";
 import { flowerHybridizationSeries } from "./flower-hybridization-series";
 import { plantMatureForms } from "./growth";
@@ -92,14 +91,3 @@ export function plantsDetail(
 }
 
 export type PlantsDetail = ReturnType<typeof plantsDetail>;
-
-export async function loadPlantsDetail(view: View, value: string): Promise<PlantsDetail> {
-  const id = parsePlantId(value);
-  const collection = await loadOmnidexProjections();
-  return plantsDetail(
-    collection.plants,
-    view,
-    id,
-    view === "items" ? buildIngredientsData(collection) : null,
-  );
-}

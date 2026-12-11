@@ -6,7 +6,13 @@ import { emptyDataset } from "@loomix/schema/dataset";
 import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
+  createViewEncoder,
   documentPath,
+  listPaths,
+  viewFile,
+  websiteViewPaths,
+  WEBSITE_VIEW_FORMAT,
+  WEBSITE_IMAGE_INVENTORY_FILE,
   buildSearchIndex,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceDocumentTypeSchema,
@@ -74,4 +80,97 @@ export async function writeFixture(directory: string, imageCount = 1, payloads?:
     await writeFile(path.join(directory, file), bytes);
   }
   return { dataset, imageIndex, manifest: await writeDocuments(directory, dataset, imageIndex) };
+}
+
+export async function writeDerivedFixture(directory: string, imageCount = 0) {
+  const fixture = await writeFixture(directory, imageCount);
+  const { dataset, imageIndex, manifest } = fixture;
+  const encode = createViewEncoder(imageIndex, manifest.locale);
+  const emptyMap = new Map();
+  const viewData: Record<string, unknown> = {
+    "home/birthdays": [],
+    "lists/catalog": { rows: [], tags: { roots: [], ancestryByRecord: emptyMap } },
+    "lists/furniture": { items: [], sets: [], typeIcons: emptyMap },
+    "lists/creatures": { items: [], series: [], habitIcons: emptyMap },
+    "lists/miscellaneous": { items: [], utilities: [] },
+    "lists/neighbors": { neighbors: [], galaxies: [] },
+    "lists/starsea": { regions: [], islets: [] },
+    "lists/vignettes": [],
+    "topics/flowers": [],
+    "topics/hair-dyeing": { colors: [], flowersById: emptyMap, groupsByColors: emptyMap },
+    "topics/fertilizer": { blend: {}, index: {}, items: emptyMap },
+  };
+  const dressUp = {
+    items: [],
+    outfits: [],
+    appearances: [],
+    neighborOutfit: [],
+    toolSkins: [],
+    partIcons: emptyMap,
+    viewCounts: {},
+  };
+  const plants = {
+    items: [],
+    series: [],
+    seeds: [],
+    stocks: [],
+    itemRefs: emptyMap,
+    stageSeedsById: emptyMap,
+    sourceTreesByItemId: emptyMap,
+    facets: [],
+    viewCounts: {},
+  };
+  const dishes = {
+    items: [],
+    series: [],
+    ingredients: { ingredientCandidatesByDishId: emptyMap },
+    viewCounts: {},
+    ingredientBrowse: { itemsById: emptyMap, recipeCounts: emptyMap },
+  };
+  for (const kind of listPaths) {
+    if (kind.startsWith("lists/dress-up/")) viewData[kind] = dressUp;
+    if (kind.startsWith("lists/plants/")) viewData[kind] = plants;
+    if (kind.startsWith("lists/dishes/")) viewData[kind] = dishes;
+    if (kind.startsWith("shops/")) viewData[kind] = { data: null, shops: [] };
+  }
+  for (const [index, { id, name }] of dataset.catalog.items.entries()) {
+    const record = { id, name };
+    viewData[`details/catalog/${id}`] = {
+      id,
+      record: { ...record, record },
+      model: { category: "miscellaneous", detail: {}, navigation: [] },
+      overview: { memberships: [], hasUnconfirmedMembership: false },
+      image: imageIndex.images[index].file,
+    };
+  }
+  const files = [];
+  for (const kind of websiteViewPaths(dataset)) {
+    const file = viewFile(manifest.locale, kind);
+    const bytes = Buffer.from(JSON.stringify(encode(kind, viewData[kind])));
+    await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
+    await writeFile(path.join(directory, file), bytes);
+    files.push({ path: file, bytes: bytes.length, sha256: sha256(bytes) });
+  }
+  const inventory = Buffer.from(
+    JSON.stringify(
+      imageIndex.images.map(({ sha256, width, height, bytes }) => ({
+        sha256,
+        width,
+        height,
+        bytes,
+      })),
+    ),
+  );
+  await writeFile(path.join(directory, WEBSITE_IMAGE_INVENTORY_FILE), inventory);
+  const views = {
+    formatVersion: WEBSITE_VIEW_FORMAT,
+    files,
+    imageInventory: { bytes: inventory.length, sha256: sha256(inventory) },
+  };
+  const fullManifest = { ...manifest, views };
+  await writeFile(
+    path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE),
+    JSON.stringify(fullManifest),
+  );
+  return { ...fixture, manifest: fullManifest };
 }

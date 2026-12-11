@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { verifyPublishedManifest } from "@loomix/resources/release";
-import type { WebsiteResourceManifest } from "@loomix/schema/website-resources";
+import type { WebsiteReleaseManifest } from "@loomix/schema/website-resources";
 import { parseResourceAddressConfig } from "./resource-address-config.ts";
 import {
   bindingFromManifest,
@@ -20,13 +20,13 @@ export function verifyResourceBinding(input: unknown, expectedResourceBaseUrl: s
   return resourceBaseUrl;
 }
 
-export function verifyViewBinding(input: unknown, manifest: WebsiteResourceManifest): void {
+export function verifyViewBinding(input: unknown, manifest: WebsiteReleaseManifest): void {
   const { views } = parseResourceAddressConfig(input);
   const expected = bindingFromManifest(manifest);
   if (
-    views?.formatVersion !== expected?.formatVersion ||
-    views?.locale !== expected?.locale ||
-    views?.gameVersion !== expected?.gameVersion
+    views.formatVersion !== expected.formatVersion ||
+    views.locale !== expected.locale ||
+    views.gameVersion !== expected.gameVersion
   )
     throw new Error("网站构建与已发布资料的语言、版本或来源不一致");
 }

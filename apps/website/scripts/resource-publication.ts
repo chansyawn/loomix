@@ -3,10 +3,11 @@ import type { WebsiteResources } from "@loomix/schema/website-resources";
 import { installedResources, validateWebsiteResources } from "@loomix/resources/website-resources";
 import {
   describePublication,
-  downloadRelease,
   matchingPublishedRelease,
+  prepareWebsiteRelease,
   PublicationError,
   publishRelease,
+  verifyPublishedRelease,
   type UploadProgress,
 } from "@loomix/resources/release";
 import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
@@ -44,7 +45,7 @@ export async function publishWebsiteResources(
       installedResources(path.join(root, defaultLocalResourcesPath)).directory,
     );
     await dependencies.check(content.websiteResources);
-    return content;
+    return prepareWebsiteRelease(content);
   };
   if (dryRun) {
     const content = await prepare();
@@ -59,23 +60,22 @@ export async function publishWebsiteResources(
       const content = await prepare();
       const current = await matchingPublishedRelease(
         address.resourceBaseUrl,
-        content.websiteResources.manifest,
+        content.manifest,
         dependencies.request,
       );
       if (current) {
-        const binding = bindingFromManifest(content.websiteResources.manifest);
+        const binding = bindingFromManifest(content.manifest);
         const bindingChanged =
-          address.views?.formatVersion !== binding?.formatVersion ||
-          address.views?.locale !== binding?.locale ||
-          address.views?.gameVersion !== binding?.gameVersion;
+          address.views.formatVersion !== binding.formatVersion ||
+          address.views.locale !== binding.locale ||
+          address.views.gameVersion !== binding.gameVersion;
         if (bindingChanged) {
-          const remote = await downloadRelease(
+          const remote = await verifyPublishedRelease(
             address.resourceBaseUrl,
             dependencies.request,
             "https://loomix.fun",
             current,
           );
-          await dependencies.check(remote);
           await address.commit(address.resourceBaseUrl, bindingFromManifest(remote.manifest));
         }
         return {
@@ -99,13 +99,12 @@ export async function publishWebsiteResources(
         });
       const resourceBaseUrl = resourceUrl(marker.release);
       try {
-        const remote = await downloadRelease(
+        const remote = await verifyPublishedRelease(
           resourceBaseUrl,
           dependencies.request,
           "https://loomix.fun",
           marker,
         );
-        await dependencies.check(remote);
         await address.commit(resourceBaseUrl, bindingFromManifest(remote.manifest));
       } catch (cause) {
         throw new Error(

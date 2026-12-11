@@ -1,7 +1,6 @@
 import { ingredientExpressionTagIds, recipeSlotItemIds } from "@loomix/schema/catalog";
 import { notFound } from "@tanstack/react-router";
 import type { DishesData } from "./data";
-import { loadDishes } from "./data";
 import { indexMembership } from "../data/membership";
 import type { DishView as View } from "./search";
 import type { IngredientItem } from "../data/entry";
@@ -56,8 +55,3 @@ export function dishesDetail(data: DishesData, view: View, id: number) {
 }
 
 export type DishesDetail = ReturnType<typeof dishesDetail>;
-
-export async function loadDishesDetail(view: View, value: string): Promise<DishesDetail> {
-  const id = parseDishId(value);
-  return dishesDetail(await loadDishes(), view, id);
-}

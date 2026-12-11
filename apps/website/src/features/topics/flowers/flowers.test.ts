@@ -2,7 +2,8 @@
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { catalogFixture, fixtureRequest } from "@/features/omnidex/data/fixture";
-import { loadPlantsDetail } from "@/features/omnidex/plants/detail";
+import { plantsDetail } from "@/features/omnidex/plants/detail";
+import { catalogDetailFixture, imageIndexFixture } from "@/features/omnidex/data/fixture";
 import { flowerHybridizationSeries } from "@/features/omnidex/plants/flower-hybridization-series";
 import {
   plantItemFixture,
@@ -10,7 +11,7 @@ import {
   plantsDataFixture,
 } from "@/features/omnidex/plants/fixture";
 import { routeTree } from "@/routeTree.gen";
-import { loadFlowersTopic } from "./data";
+import { projectFlowersTopic } from "./data";
 import { selectedFlowerSeries } from "./search";
 
 const image = `assets/${"a".repeat(64)}.webp`;
@@ -51,9 +52,8 @@ function flowersRouter(href: string) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-test("专题与花朵、系列详情使用相同的成员、图片和有效配方", async () => {
-  vi.stubGlobal("fetch", fixtureRequest(resources));
-  const topic = await loadFlowersTopic();
+test("专题与花朵、系列详情使用相同的成员、图片和有效配方", () => {
+  const topic = projectFlowersTopic(resources.catalog, imageIndexFixture(resources.catalog));
   expect(topic.map(({ id }) => id)).toEqual([100, 200]);
   expect(topic[0]).toEqual({
     id: lily.id,
@@ -65,7 +65,15 @@ test("专题与花朵、系列详情使用相同的成员、图片和有效配�
     ["items", "1"],
     ["series", "100"],
   ] as const) {
-    const detail = await loadPlantsDetail(view, id);
+    const detail = plantsDetail(
+      catalogDetailFixture(
+        resources.catalog,
+        imageIndexFixture(resources.catalog),
+        resources.gameplayTags,
+      ).view.plants,
+      view,
+      Number(id),
+    );
     expect(detail).toMatchObject({ hybridization: [topic[0]] });
   }
 });
@@ -79,29 +87,29 @@ test("组图时去重成员并过滤无法解析的亲本和产物", () => {
   expect(flowerHybridizationSeries({ ...incomplete, plantIds: [1, 9] }, items)).toEqual([]);
 });
 
-test("未收录配方时返回空专题，目录引用损坏时加载失败", async () => {
-  const empty = catalogFixture();
-  vi.stubGlobal("fetch", fixtureRequest(empty));
-  expect(await loadFlowersTopic()).toEqual([]);
-  expect(selectedFlowerSeries([])).toBeUndefined();
-  const broken = structuredClone(resources);
-  broken.catalog.items = broken.catalog.items.filter(({ id }) => id !== 3);
-  vi.stubGlobal("fetch", fixtureRequest(broken));
-  await expect(loadFlowersTopic()).rejects.toThrow();
+test("未收录配方时返回空专题", () => {
+  const { catalog } = catalogFixture();
+  const series = projectFlowersTopic(catalog, imageIndexFixture(catalog));
+  expect(series).toEqual([]);
+  expect(selectedFlowerSeries(series)).toBeUndefined();
 });
 
 test("路由按系列 ID 切换，失效或非法参数回退，切换沿用已加载的资源", async () => {
-  const request = vi.fn(fixtureRequest(resources));
+  const request = vi
+    .fn(fixtureRequest(resources))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }));
   vi.stubGlobal("fetch", request);
   const router = flowersRouter("/flowers");
   await router.load();
+  expect(router.state.matches.at(-1)?.status).toBe("error");
+  await router.invalidate();
   const current = () => {
     const match = router.state.matches.find((entry) => entry.routeId === "/flowers");
     return selectedFlowerSeries(match?.loaderData ?? [], match?.search.series)?.id;
   };
   expect(current()).toBe(100);
   const initialRequests = request.mock.calls.length;
-  expect(initialRequests).toBe(3);
+  expect(initialRequests).toBe(2);
   for (const [id, expected] of [
     [200, 200],
     [300, 100],
@@ -118,16 +126,4 @@ test("路由按系列 ID 切换，失效或非法参数回退，切换沿用已�
   }
   expect(request).toHaveBeenCalledTimes(initialRequests);
   expect(router.matchRoutes("/flowers", { series: "bad" }).at(-1)?.search).toEqual({});
-});
-
-test("首次请求失败后可通过路由重新加载专题", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(fixtureRequest(resources)).mockResolvedValueOnce(new Response(null, { status: 503 })),
-  );
-  const router = flowersRouter("/flowers");
-  await router.load();
-  expect(router.state.matches.at(-1)?.status).toBe("error");
-  await router.invalidate();
-  expect(router.state.matches.at(-1)?.status).toBe("success");
 });

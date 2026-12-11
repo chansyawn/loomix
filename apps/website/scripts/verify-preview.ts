@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { downloadRelease } from "@loomix/resources/release";
+import { verifyPublishedRelease } from "@loomix/resources/release";
 import type { ReleaseMarker } from "@loomix/schema/release";
 import { builtResourceFile, verifyResourceBinding, verifyViewBinding } from "./built-resource.ts";
 import { requireRemoteResources, resolveResourceConfig } from "./resource-config.ts";
@@ -47,7 +47,7 @@ export async function verifyPreview(
       if (!response.bodyUsed) await response.body?.cancel();
     }
   }
-  const { manifest } = await downloadRelease(
+  const { manifest } = await verifyPublishedRelease(
     verifiedResourceBaseUrl,
     request,
     preview.origin,

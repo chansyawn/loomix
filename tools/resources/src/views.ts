@@ -21,7 +21,10 @@ export function verifyViewInventory(resources: WebsiteResources): void {
   if (expected.size) throw new Error(`缺少网站资料文档：${[...expected].slice(0, 5).join(", ")}`);
 }
 
-export function readViewImageInventory(manifest: WebsiteResourceManifest, bytes: Uint8Array) {
+export function readViewImageInventory(
+  manifest: Pick<WebsiteResourceManifest, "views">,
+  bytes: Uint8Array,
+) {
   const descriptor = manifest.views?.imageInventory;
   if (!descriptor || bytes.length !== descriptor.bytes || sha256(bytes) !== descriptor.sha256)
     throw new Error("网站图片库存校验失败");
@@ -36,7 +39,6 @@ export function createViewVerifier(resources: WebsiteResources, inventory: Uint8
   const { manifest, imageIndex } = resources;
   const images = new Map(imageIndex.images.map((entry) => [entry.sha256, entry]));
   const declared = readViewImageInventory(manifest, inventory);
-  const unused = new Set(declared.keys());
   for (const [hash, image] of declared) {
     const source = images.get(hash);
     if (
@@ -47,12 +49,23 @@ export function createViewVerifier(resources: WebsiteResources, inventory: Uint8
     )
       throw new Error(`网站图片库存元数据不符：${hash}`);
   }
-  function verify(file: NonNullable<typeof manifest.views>["files"][number], bytes: Buffer) {
+  return createPublishedViewVerifier(manifest, declared);
+}
+
+export function createPublishedViewVerifier(
+  { locale }: Pick<WebsiteResourceManifest, "locale">,
+  declared: ReturnType<typeof readViewImageInventory>,
+) {
+  const unused = new Set(declared.keys());
+  function verify(
+    file: NonNullable<WebsiteResourceManifest["views"]>["files"][number],
+    bytes: Buffer,
+  ) {
     if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
       throw new Error(`网站资料文档校验失败：${file.path}`);
-    const kind = file.path.slice(manifest.locale.length + 1, -".json".length);
+    const kind = file.path.slice(locale.length + 1, -".json".length);
     if (!isViewPath(kind)) throw new Error(`未知的网站资料文档：${file.path}`);
-    const view = decodeView(JSON.parse(bytes.toString("utf8")), manifest.locale, kind);
+    const view = decodeView(JSON.parse(bytes.toString("utf8")), locale, kind);
     for (const image of view.images) {
       const actual = declared.get(image.sha256);
       if (!actual || actual.width !== image.width || actual.height !== image.height)

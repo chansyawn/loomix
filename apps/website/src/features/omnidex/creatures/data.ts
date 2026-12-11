@@ -1,5 +1,4 @@
-import { readWebsiteView, websiteViews } from "@/features/resources/views";
-import { loadOmnidexIndexes } from "../data/load";
+import { readWebsiteView } from "@/features/resources/views";
 import type { OmnidexIndexes } from "../data/indexes";
 import type { ItemOf } from "@loomix/schema/catalog";
 import { conceptValues, type NamedImages } from "../data/concept-images";
@@ -43,6 +42,5 @@ export function projectCreatures({ catalog, listed, icons, base }: OmnidexIndexe
 }
 
 export async function loadCreatures() {
-  if (websiteViews) return readWebsiteView<ReturnType<typeof projectCreatures>>("lists/creatures");
-  return projectCreatures(await loadOmnidexIndexes());
+  return readWebsiteView<ReturnType<typeof projectCreatures>>("lists/creatures");
 }

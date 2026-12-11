@@ -1,12 +1,12 @@
 import { isNotFound } from "@tanstack/react-router";
-import { describe, expect, it, vi, afterEach } from "vite-plus/test";
-import { catalogFixture, fixtureRequest, imageIndexFixture } from "../data/fixture.ts";
+import { describe, expect, it } from "vite-plus/test";
+import { catalogFixture, imageIndexFixture } from "../data/fixture.ts";
 import type { CreatureItem, CreatureSeries } from "./model.ts";
 import { catalogDetailFixture } from "../data/fixture";
 import { entryOverview } from "../entry-detail/entry-overview";
 import { isletRelationFields } from "../entry-detail/item-relation-presentation";
 import { overviewFieldGroups } from "../entry-detail/overview-fields";
-import { creaturesDetail, loadCreaturesDetail, parseCreaturesId } from "./detail";
+import { creaturesDetail, parseCreaturesId } from "./detail";
 import { creaturesDetailPresentation } from "./detail-presentation";
 
 const first: CreatureItem = {
@@ -37,8 +37,6 @@ const group: CreatureSeries = {
   creatureIds: [2, 1],
 };
 const data = { items: [first, second], series: [group, { ...group, id: 4, creatureIds: [1] }] };
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe("creatures details", () => {
   it("获取与出没按地点和时间展示，特产来源与出没星屿各自链接到对应栏目", () => {
@@ -167,13 +165,5 @@ describe("creatures details", () => {
         expect(isNotFound(error)).toBe(true);
       }
     }
-  });
-  it("loads real schema data and keeps network or validation failures retryable", async () => {
-    vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ creatures: data }))));
-    expect(await loadCreaturesDetail("items", "1")).toMatchObject({ record: first });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadCreaturesDetail("items", "1")).rejects.toThrow("503");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-    await expect(loadCreaturesDetail("items", "1")).rejects.toThrow();
   });
 });

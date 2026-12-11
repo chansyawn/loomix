@@ -7,6 +7,7 @@ import {
   defaultBucket,
   describePublication,
   parseReleaseBase,
+  prepareWebsiteRelease,
   publishRelease,
   withUploadProgress,
 } from "@loomix/resources/release";
@@ -74,7 +75,7 @@ async function main([command, ...args]: string[]): Promise<void> {
         printResult({ source: "local", directory, manifestSha256: content.manifestSha256 });
       } else {
         const url = values.url === undefined ? undefined : parseReleaseBase(values.url).href;
-        const binding = await verifyWebsiteRelease(url, console.error);
+        const binding = await verifyWebsiteRelease(url);
         printResult({ source: "remote", ...binding });
       }
       return;
@@ -105,9 +106,11 @@ async function main([command, ...args]: string[]): Promise<void> {
         "dry-run": { type: "boolean" },
       } as const);
       if (!values) return;
-      const content = await validateWebsiteResources(
-        installedResources(path.resolve(repoRoot, values.content ?? defaultLocalResourcesPath))
-          .directory,
+      const content = prepareWebsiteRelease(
+        await validateWebsiteResources(
+          installedResources(path.resolve(repoRoot, values.content ?? defaultLocalResourcesPath))
+            .directory,
+        ),
       );
       if (values["dry-run"]) {
         printResult(describePublication(content));

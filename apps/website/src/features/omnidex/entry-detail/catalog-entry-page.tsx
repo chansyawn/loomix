@@ -9,7 +9,7 @@ import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/features/wiki-p
 import { dressUpDetailPresentation } from "../dress-up/detail-presentation";
 import type { HairDyeingRegion, ReadHairDyeing } from "../dress-up/hair-dyeing";
 import { useResource, type ResourceState } from "@/features/resources/use-resource";
-import type { readOutfitNeighbor } from "../neighbor-outfit/detail";
+import type { projectOutfitNeighbor } from "../neighbor-outfit/detail";
 import { creaturesDetailPresentation } from "../creatures/detail-presentation";
 import { dishesDetailPresentation } from "../dishes/detail-presentation";
 import { furnitureDetailPresentation } from "../furniture/detail-presentation";
@@ -21,7 +21,7 @@ import { catalogEntryNavigation } from "./detail-navigation";
 import { fertilizerDetailFields } from "./fertilizer-fields";
 import { gameplayUseSections } from "./gameplay-uses";
 import type { catalogGameplayUses } from "./gameplay-uses-model";
-import type { ItemRelationReaders } from "./item-relations";
+import type { ItemRelationReaders } from "./entry-request";
 import {
   giftPreferenceGroup,
   isletRelationFields,
@@ -54,7 +54,7 @@ export function CatalogEntryPage({
   record: CatalogEntryRow;
   model: CatalogEntryDetail;
   overview: EntryOverview;
-  readOwner?: () => ReturnType<typeof readOutfitNeighbor>;
+  readOwner?: () => Promise<ReturnType<typeof projectOutfitNeighbor>>;
   quotes?: ShopPurchaseQuotes[];
   recycle?: readonly ShopRecycleQuote[];
   cardDetails?: CardDetailsIndex;

@@ -15,7 +15,7 @@ import { HairDyeingSchema } from "../hair-dyeing/index.ts";
 import { buildSearchIndex, SearchIndexSchema } from "./search-index.ts";
 export * from "./search-index.ts";
 export * from "./views.ts";
-import { isViewFile, WEBSITE_VIEW_FORMAT } from "./views.ts";
+import { isViewFile, listPaths, viewFile, WEBSITE_VIEW_FORMAT } from "./views.ts";
 
 export const WEBSITE_RESOURCE_MANIFEST_FILE = "resource-manifest.json";
 
@@ -48,23 +48,36 @@ const WebsiteResourceDocumentFileSchema = z.strictObject({
   sha256: HashSchema,
   bytes: z.number().int().positive(),
 });
+const fileDigest = z.strictObject({ bytes: z.number().int().positive(), sha256: HashSchema });
+const viewFiles = fileDigest.extend({ path: z.string().refine(isViewFile) }).array();
+const viewsSchema = z.strictObject({
+  formatVersion: z.literal(WEBSITE_VIEW_FORMAT),
+  imageInventory: fileDigest,
+  files: viewFiles,
+});
+
+export const WebsiteReleaseManifestSchema = ContextSchema.extend({
+  source: SourceSchema,
+  searchIndex: fileDigest,
+  views: viewsSchema,
+})
+  .strict()
+  .refine(({ locale, views }) => {
+    const paths = new Set(views.files.map(({ path }) => path));
+    return (
+      paths.size === views.files.length &&
+      views.files.every(({ path }) => path.startsWith(`${locale}/`)) &&
+      listPaths.every((kind) => paths.has(viewFile(locale, kind)))
+    );
+  }, "Invalid website view paths");
+
+export type WebsiteReleaseManifest = z.infer<typeof WebsiteReleaseManifestSchema>;
+
 // 资源上下文只在清单中声明一次，各文档通过哈希绑定到清单。
 export const WebsiteResourceManifestSchema = ContextSchema.extend({
   source: SourceSchema,
   files: WebsiteResourceDocumentFileSchema.array(),
-  views: z
-    .strictObject({
-      formatVersion: z.literal(WEBSITE_VIEW_FORMAT),
-      imageInventory: z.strictObject({ bytes: z.number().int().positive(), sha256: HashSchema }),
-      files: z
-        .strictObject({
-          path: z.string().refine(isViewFile),
-          bytes: z.number().int().positive(),
-          sha256: HashSchema,
-        })
-        .array(),
-    })
-    .optional(),
+  views: viewsSchema.optional(),
 }).superRefine((manifest, ctx) => {
   if (
     manifest.files.length !== WebsiteResourceDocumentTypeSchema.options.length ||

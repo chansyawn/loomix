@@ -11,7 +11,7 @@ export const viewBindingSchema = z.strictObject({
   gameVersion: z.string().min(1),
 });
 export type ViewBinding = z.infer<typeof viewBindingSchema>;
-const schema = z.strictObject({ resourceBaseUrl: z.string(), views: viewBindingSchema.optional() });
+const schema = z.strictObject({ resourceBaseUrl: z.string(), views: viewBindingSchema });
 
 export function resourceAddressConfigPath(websiteRoot: string): string {
   return path.join(websiteRoot, "resource-address.json");
@@ -19,13 +19,13 @@ export function resourceAddressConfigPath(websiteRoot: string): string {
 
 export function parseResourceAddressConfig(input: unknown) {
   const { resourceBaseUrl, views } = schema.parse(input);
-  return { resourceBaseUrl: parseReleaseBase(resourceBaseUrl).href, ...(views && { views }) };
+  return { resourceBaseUrl: parseReleaseBase(resourceBaseUrl).href, views };
 }
 
 interface ResourceAddressConfigUpdate {
   resourceBaseUrl: string;
-  views?: ViewBinding;
-  commit(resourceBaseUrl: string, views?: ViewBinding): Promise<void>;
+  views: ViewBinding;
+  commit(resourceBaseUrl: string, views: ViewBinding): Promise<void>;
 }
 
 function message(error: unknown): string {

@@ -1,4 +1,5 @@
 export { defaultBucket } from "./configuration.ts";
+export { prepareWebsiteRelease } from "./prepare-release.ts";
 export {
   describePublication,
   PublicationError,
@@ -7,9 +8,9 @@ export {
 } from "./publication.ts";
 export type { UploadProgress } from "./publish.ts";
 export {
-  downloadRelease,
   matchingPublishedRelease,
   parseReleaseBase,
   verifyPublishedManifest,
   verifyPublishedMarker,
+  verifyPublishedRelease,
 } from "./release.ts";

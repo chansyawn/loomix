@@ -2,17 +2,16 @@ import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 import { forEachConcurrent } from "./concurrency.ts";
-import { createViewVerifier } from "./views.ts";
-import { sharedImagePath } from "@loomix/schema/assets";
+import { createPublishedViewVerifier, readViewImageInventory } from "./views.ts";
+import { sharedImageKey } from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema, type ReleaseMarker } from "@loomix/schema/release";
 import {
-  assembleWebsiteResources,
+  documentPath,
+  SearchIndexSchema,
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceManifestSchema,
-  type WebsiteResourceManifest,
-  type WebsiteResourceDocumentType,
-  type WebsiteResources,
+  WebsiteReleaseManifestSchema,
+  type WebsiteReleaseManifest,
 } from "@loomix/schema/website-resources";
 
 export const immutableCacheControl = "public, max-age=31536000, immutable";
@@ -145,7 +144,7 @@ async function readManifest(
 
 export async function matchingPublishedRelease(
   value: string,
-  local: WebsiteResourceManifest,
+  local: WebsiteReleaseManifest,
   request: typeof fetch = fetch,
 ) {
   const origin = "https://loomix.fun";
@@ -157,30 +156,24 @@ export async function matchingPublishedRelease(
     throw cause;
   }
   const raw = await readManifest(value, marker, request, origin);
-  const { formatVersion } = z.object({ formatVersion: z.number().int().positive() }).parse(raw);
-  if (formatVersion !== local.formatVersion) return null;
-  const remote = WebsiteResourceManifestSchema.parse(raw);
+  const { formatVersion, files } = z
+    .object({ formatVersion: z.number().int().positive(), files: z.array(z.unknown()).optional() })
+    .parse(raw);
+  if (formatVersion !== local.formatVersion || files) return null;
+  const remote = WebsiteReleaseManifestSchema.parse(raw);
   if (remote.locale !== local.locale) return null;
-  const matches = local.files.every((file) =>
-    remote.files.some(
-      (other) =>
-        other.kind === file.kind && other.sha256 === file.sha256 && other.bytes === file.bytes,
-    ),
-  );
-  const remoteViews = new Map(remote.views?.files.map((file) => [file.path, file]));
-  const localViews = local.views?.files ?? [];
-  const viewsMatch =
-    remoteViews.size === localViews.length &&
-    localViews.every(({ path, sha256, bytes }) => {
+  const remoteViews = new Map(remote.views.files.map((file) => [file.path, file]));
+  return remote.searchIndex.sha256 === local.searchIndex.sha256 &&
+    remote.searchIndex.bytes === local.searchIndex.bytes &&
+    remoteViews.size === local.views.files.length &&
+    local.views.files.every(({ path, sha256, bytes }) => {
       const other = remoteViews.get(path);
       return other?.sha256 === sha256 && other.bytes === bytes;
-    });
-  return matches &&
-    viewsMatch &&
-    remote.views?.formatVersion === local.views?.formatVersion &&
-    remote.views?.imageInventory.sha256 === local.views?.imageInventory.sha256 &&
-    remote.views?.imageInventory.bytes === local.views?.imageInventory.bytes &&
-    (!local.views || remote.source.gameVersion === local.source.gameVersion)
+    }) &&
+    remote.views.formatVersion === local.views.formatVersion &&
+    remote.views.imageInventory.sha256 === local.views.imageInventory.sha256 &&
+    remote.views.imageInventory.bytes === local.views.imageInventory.bytes &&
+    remote.source.gameVersion === local.source.gameVersion
     ? marker
     : null;
 }
@@ -198,43 +191,43 @@ export async function verifyPublishedManifest(
       marker.manifestSha256 !== expectedMarker.manifestSha256)
   )
     throw new Error("Remote release does not match the expected completion marker");
-  const manifest = WebsiteResourceManifestSchema.parse(
+  const manifest = WebsiteReleaseManifestSchema.parse(
     await readManifest(value, marker, request, origin),
   );
   return { marker, manifest };
 }
 
-export async function downloadRelease(
+export async function verifyPublishedRelease(
   value: string,
   request: typeof fetch = fetch,
   origin = "https://loomix.fun",
   expectedMarker?: ReleaseMarker,
-): Promise<WebsiteResources> {
+) {
   const base = parseReleaseBase(value);
   const fetchFile = async (name: string): Promise<Buffer> =>
     (await requestResource(new URL(name, base), request, origin)).bytes;
-  const { manifest } = await verifyPublishedManifest(value, request, origin, expectedMarker);
-  const documents = new Map<WebsiteResourceDocumentType, unknown>();
-  await Promise.all(
-    manifest.files.map(async (file) => {
-      const bytes = await fetchFile(file.path);
-      if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
-        throw new Error(`Document SHA-256 or size mismatch: ${file.path}`);
-      documents.set(file.kind, JSON.parse(bytes.toString("utf8")));
-    }),
+  const release = await verifyPublishedManifest(value, request, origin, expectedMarker);
+  const { manifest } = release;
+  const [searchBytes, inventoryBytes] = await Promise.all([
+    fetchFile(documentPath("search-index", manifest.locale)),
+    fetchFile(WEBSITE_IMAGE_INVENTORY_FILE),
+  ]);
+  if (
+    searchBytes.length !== manifest.searchIndex.bytes ||
+    sha256(searchBytes) !== manifest.searchIndex.sha256
+  )
+    throw new Error("Search index SHA-256 or size mismatch");
+  SearchIndexSchema.parse(JSON.parse(searchBytes.toString("utf8")));
+  const inventory = readViewImageInventory(manifest, inventoryBytes);
+  const verifier = createPublishedViewVerifier(manifest, inventory);
+  await forEachConcurrent(manifest.views.files, 48, async (file) =>
+    verifier.verify(file, await fetchFile(file.path)),
   );
-  const resources = assembleWebsiteResources(manifest, documents);
-  if (manifest.views) {
-    const verifier = createViewVerifier(resources, await fetchFile(WEBSITE_IMAGE_INVENTORY_FILE));
-    await forEachConcurrent(manifest.views.files, 48, async (file) =>
-      verifier.verify(file, await fetchFile(file.path)),
-    );
-    verifier.finish();
-  }
-  const image = resources.imageIndex.images[0];
+  verifier.finish();
+  const image = inventory.values().next().value;
   if (image) {
     const { headers, bytes } = await requestResource(
-      new URL(sharedImagePath(image.file), base),
+      new URL(`/${sharedImageKey(image.sha256)}`, base),
       request,
       origin,
     );
@@ -249,7 +242,7 @@ export async function downloadRelease(
       bytes.length !== image.bytes ||
       sha256(bytes) !== image.sha256
     )
-      throw new Error(`Public image verification failed: ${image.file}`);
+      throw new Error(`Public image verification failed: ${image.sha256}`);
   }
-  return resources;
+  return release;
 }

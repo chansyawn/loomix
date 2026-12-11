@@ -1,5 +1,4 @@
-import { downloadRelease } from "@loomix/resources/release";
-import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
+import { verifyPublishedRelease } from "@loomix/resources/release";
 import {
   bindingFromManifest,
   requireRemoteResources,
@@ -8,12 +7,9 @@ import {
 
 export async function verifyWebsiteRelease(
   resourceBaseUrl = requireRemoteResources(resolveResourceConfig("production")),
-  log?: (message: string) => void,
 ) {
-  const resources = await downloadRelease(resourceBaseUrl);
-  await runReleaseChecks(resources, releaseChecks, log);
-  const views = bindingFromManifest(resources.manifest);
-  return { resourceBaseUrl, ...(views && { views }) };
+  const { manifest } = await verifyPublishedRelease(resourceBaseUrl);
+  return { resourceBaseUrl, views: bindingFromManifest(manifest) };
 }
 
 if (import.meta.main) {

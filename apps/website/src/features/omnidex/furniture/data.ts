@@ -1,5 +1,4 @@
-import { readWebsiteView, websiteViews } from "@/features/resources/views";
-import { loadOmnidexIndexes } from "../data/load";
+import { readWebsiteView } from "@/features/resources/views";
 import type { OmnidexIndexes } from "../data/indexes";
 import type { NamedImages } from "../data/concept-images";
 import type { IngredientItem } from "../data/entry";
@@ -65,6 +64,5 @@ export function indexFurnitureUses(data: FurnitureData) {
 }
 
 export async function loadFurniture() {
-  if (websiteViews) return readWebsiteView<ReturnType<typeof projectFurniture>>("lists/furniture");
-  return projectFurniture(await loadOmnidexIndexes());
+  return readWebsiteView<ReturnType<typeof projectFurniture>>("lists/furniture");
 }

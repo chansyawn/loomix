@@ -2,15 +2,16 @@ import { notFound } from "@tanstack/react-router";
 import { decodeView, viewFile, type ViewPath } from "@loomix/schema/website-resources";
 import { resourceUrl } from "./reader";
 
-export const websiteViews = typeof __WEBSITE_VIEWS__ === "undefined" ? null : __WEBSITE_VIEWS__;
+export function websiteViewBinding() {
+  return __WEBSITE_VIEWS__;
+}
 const documents = new Map<string, Promise<unknown>>();
 
 export async function readWebsiteView<T>(
   kind: ViewPath,
   request: typeof fetch = fetch,
 ): Promise<T> {
-  if (!websiteViews) throw new Error("网站资料文档未配置");
-  const locale = websiteViews.locale;
+  const { locale } = websiteViewBinding();
   const url = resourceUrl(viewFile(locale, kind));
   const cached = request === fetch ? documents.get(url) : undefined;
   if (cached) return (await cached) as T;
