@@ -1,3 +1,5 @@
+import { m } from "@/paraglide/messages.js";
+import { localizedLabel } from "@/features/localization/display-label";
 import { displayValues } from "../display-values";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
@@ -17,7 +19,7 @@ function MemberLinks({ groups, complete }: { groups: FurnitureSet[]; complete: b
     <MembershipCell
       groups={groups}
       complete={complete}
-      noun="套组"
+      noun={m.set_group()}
       renderLink={(entry) => (
         <Link
           key={entry.id}
@@ -35,27 +37,30 @@ function MemberLinks({ groups, complete }: { groups: FurnitureSet[]; complete: b
 export function furnitureTableColumns(
   view: View,
   groups: FurnitureSet[] = [],
+  labels?: Readonly<Record<string, string>>,
 ): ListColumn<FurnitureRow>[] {
   const common = recordColumns<FurnitureRow>();
   if (view === "sets")
     return [
       ...common,
-      textColumn("members", "成员数量", 128, (record) =>
+      textColumn("members", localizedLabel("成员数量"), 128, (record) =>
         "componentIds" in record && record.componentIds !== null
           ? String(record.componentIds.length)
           : null,
       ),
-      textColumn("description", "描述", 320, (record) => record.description),
+      textColumn("description", localizedLabel("描述"), 320, (record) => record.description),
     ];
   const memberships = indexMembership(groups, (group) => group.componentIds);
   const complete = groups.every((entry) => entry.componentIds !== null);
   return [
     ...common,
     textColumn("category", "分类", 112, (record) =>
-      "category" in record ? record.category : null,
+      "category" in record ? localizedLabel(record.category ?? "") : null,
     ),
     textColumn("type", "类型", 160, (record) =>
-      "category" in record ? record.furnitureCategory : null,
+      "category" in record && record.furnitureCategory
+        ? (labels?.[record.furnitureCategory] ?? record.furnitureCategory)
+        : null,
     ),
     textColumn("size", "尺寸", 112, (record) => ("category" in record ? record.size : null)),
     textColumn("colors", "颜色", 144, (record) =>
@@ -66,7 +71,7 @@ export function furnitureTableColumns(
     ),
     {
       id: "sets",
-      header: "所属套组",
+      header: m.set(),
       width: 240,
       cell: (record) => (
         <MemberLinks groups={memberships.get(record.id) ?? []} complete={complete} />

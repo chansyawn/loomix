@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { BeanIcon, Flower2Icon, LayersIcon, SproutIcon } from "lucide-react";
 import type { ListTab } from "@/features/wiki-pages/list-page/page";
 import { collectionDisplayPresentation } from "../collection-display-card";
@@ -13,13 +14,25 @@ export const tabs: ListTab<View>[] = [
 ];
 export function listPresentation(view: View) {
   const entry = {
-    items: { unit: "种植物", searchLabel: "搜索植物名称", placeholder: "搜索植物名称或拼音…" },
-    series: { unit: "个系列", searchLabel: "搜索系列名称", placeholder: "搜索系列名称或拼音…" },
-    seeds: { unit: "颗种子", searchLabel: "搜索种子名称", placeholder: "搜索种子名称或拼音…" },
+    items: {
+      unit: m.label_unit_plants(),
+      searchLabel: m.plant_search_name(),
+      placeholder: m.plant_query_placeholder(),
+    },
+    series: {
+      unit: m.label_unit_series(),
+      searchLabel: m.series_search_name(),
+      placeholder: m.series_query_placeholder(),
+    },
+    seeds: {
+      unit: m.label_unit_seeds(),
+      searchLabel: m.seed_search(),
+      placeholder: m.seed_placeholder(),
+    },
     stocks: {
-      unit: "种植株",
-      searchLabel: "搜索植株名称",
-      placeholder: "搜索植株名称或拼音…",
+      unit: m.label_unit_plant_stages(),
+      searchLabel: m.plant_stock_search(),
+      placeholder: m.plant_stock_placeholder(),
     },
   }[view];
   return {

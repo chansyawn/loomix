@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { catalogItem } from "@/features/omnidex/list-navigation";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
 import { Badge } from "@/ui/components/badge";
@@ -37,7 +38,7 @@ export function NeighborPreferences({
             <dl className="flex flex-col gap-3">
               {group.items.length > 0 && (
                 <div className="flex flex-col gap-2">
-                  <dt className="text-xs text-muted-foreground">具体物品</dt>
+                  <dt className="text-xs text-muted-foreground">{m.specific_items()}</dt>
                   <dd>
                     <ul className="flex flex-wrap gap-x-3 gap-y-2">
                       {group.items.map((item) => (
@@ -59,7 +60,7 @@ export function NeighborPreferences({
               )}
               {group.tags.length > 0 && (
                 <div className="flex flex-col gap-2">
-                  <dt className="text-xs text-muted-foreground">标签</dt>
+                  <dt className="text-xs text-muted-foreground">{m.tag()}</dt>
                   <dd className="flex flex-wrap gap-2">
                     {group.tags.map((tag) => (
                       <Badge

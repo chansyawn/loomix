@@ -1,3 +1,4 @@
+import { getLocale } from "@/paraglide/runtime.js";
 import { filterValues, withOptionIcons } from "../filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { indexMembership } from "../data/membership";
@@ -20,7 +21,7 @@ export type FilterGroup = ListFilterGroup<FilterKey>;
 
 function optionList(normalized: string[]) {
   return [...new Set(normalized)]
-    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, "zh-CN")))
+    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, getLocale())))
     .map((value) => ({ value, label: value === missing ? "未提供" : value }));
 }
 
@@ -119,7 +120,7 @@ function sortDishes<T extends { name: string; quality: number | null }>(
   if (sort === "original") return rows;
   const direction = sort.endsWith("desc") ? -1 : 1;
   return rows.sort((a, b) => {
-    if (sort.startsWith("name")) return direction * a.name.localeCompare(b.name, "zh-CN");
+    if (sort.startsWith("name")) return direction * a.name.localeCompare(b.name, getLocale());
     if (a.quality === null) return b.quality === null ? 0 : 1;
     if (b.quality === null) return -1;
     return direction * (a.quality - b.quality);

@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/features/localization/display-label";
+import { m } from "@/paraglide/messages.js";
 import { Suspense } from "react";
 import { lazyRouteComponent, Link } from "@tanstack/react-router";
 import { desktopApps } from "./desktop-items";
@@ -27,11 +29,13 @@ export function DesktopGrid() {
                 <item.icon aria-hidden="true" />
               )}
             </span>
-            <span>{item.title}</span>
+            <span>{localizedLabel(item.title)}</span>
           </Link>
         ))}
         <div className={`${styles.activity} overflow-clip rounded-2xl`}>
-          <Suspense fallback={<div className="h-full animate-pulse bg-card" aria-label="加载中" />}>
+          <Suspense
+            fallback={<div className="h-full animate-pulse bg-card" aria-label={m.loading()} />}
+          >
             <RecentActivity />
           </Suspense>
         </div>

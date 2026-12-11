@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Table, TableBody, TableCell, TableHead } from "@/ui/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import type { HairDyeingRegion, HairDyeingSwatch } from "./hair-dyeing";
@@ -23,7 +24,7 @@ export function HairDyeingPalette({ regions }: { regions: HairDyeingRegion[] }) 
   return (
     <Tabs defaultValue={firstRegion.id} className="min-w-0">
       <TabsList
-        aria-label="染色区域"
+        aria-label={m.dye_region()}
         className="max-w-full flex-wrap group-data-horizontal/tabs:h-auto"
       >
         {regions.map(({ id, name }) => (
@@ -36,7 +37,7 @@ export function HairDyeingPalette({ regions }: { regions: HairDyeingRegion[] }) 
         <TabsContent key={region.id} value={region.id} className="min-w-0">
           {region.defaultSwatch && (
             <div className="mb-3 flex items-center gap-2 text-sm">
-              默认色
+              {m.default_color()}
               <SwatchFace
                 shape="color"
                 color={region.defaultSwatch.color}
@@ -62,11 +63,11 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
       <thead className="bg-muted/50">
         <tr className="border-b">
           <TableHead scope="col" className="min-w-28">
-            <span className="pl-1">色系</span>
+            <span className="pl-1">{m.color_group()}</span>
           </TableHead>
-          <TableHead colSpan={columns}>颜色</TableHead>
-          <TableHead>解锁费用</TableHead>
-          <TableHead>染发费用</TableHead>
+          <TableHead colSpan={columns}>{m.color()}</TableHead>
+          <TableHead>{m.unlock_cost()}</TableHead>
+          <TableHead>{m.dye_cost()}</TableHead>
         </tr>
       </thead>
       <TableBody>

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { MoveHorizontalIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/ui/components/button";
@@ -78,15 +79,15 @@ export function FlowerHybridizationViewport({
     <>
       <div
         role="group"
-        aria-label="杂交图谱操作"
+        aria-label={m.breeding_graph_controls()}
         className="flex flex-wrap items-center justify-end gap-1"
       >
         <Button
           variant="ghost"
           size="icon-lg"
           type="button"
-          title="放大图谱"
-          aria-label="放大图谱"
+          title={m.zoom_in()}
+          aria-label={m.zoom_in()}
           disabled={scale >= maxManualScale}
           onClick={() => setZoom(Math.min(maxManualScale, scale + zoomStep))}
         >
@@ -96,8 +97,8 @@ export function FlowerHybridizationViewport({
           variant="ghost"
           size="icon-lg"
           type="button"
-          title="缩小图谱"
-          aria-label="缩小图谱"
+          title={m.zoom_out()}
+          aria-label={m.zoom_out()}
           disabled={scale <= minScale}
           onClick={() => setZoom(Math.max(minScale, scale - zoomStep))}
         >
@@ -107,8 +108,8 @@ export function FlowerHybridizationViewport({
           variant={manualScale === undefined ? "secondary" : "ghost"}
           size="icon-lg"
           type="button"
-          title="适应宽度"
-          aria-label="适应宽度"
+          title={m.fit_width()}
+          aria-label={m.fit_width()}
           aria-pressed={manualScale === undefined}
           onClick={() => setZoom(undefined)}
         >

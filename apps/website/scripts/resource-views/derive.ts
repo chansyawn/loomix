@@ -29,9 +29,10 @@ export function* deriveWebsiteViews({
   dataset,
   imageIndex,
   searchIndex,
-}: Pick<WebsiteResources, "dataset" | "imageIndex" | "searchIndex">): Generator<
-  [ViewPath, unknown]
-> {
+  furnitureTypeLabels,
+}: Pick<WebsiteResources, "dataset" | "imageIndex" | "searchIndex"> & {
+  furnitureTypeLabels?: Readonly<Record<string, string>>;
+}): Generator<[ViewPath, unknown]> {
   const { catalog, gameplayTags, neighbors, starsea, vignettes } = dataset;
   const index = createCatalogIndex(catalog, imageIndex, gameplayTags, {
     tagPolicy: CATALOG_TAG_FILTER_POLICY,
@@ -51,7 +52,7 @@ export function* deriveWebsiteViews({
 
   yield ["home/birthdays", projectBirthdays(neighbors.neighbors, image)];
   yield ["lists/catalog", projectCatalogBrowse(index)];
-  yield ["lists/furniture", view.furniture];
+  yield ["lists/furniture", { ...view.furniture, furnitureTypeLabels }];
   yield ["lists/creatures", view.creatures];
   yield ["lists/miscellaneous", { items: view.miscellaneous, utilities: view.utilityItems }];
   yield ["lists/neighbors", projectNeighborList(neighborView)];

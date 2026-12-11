@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
 import { collectionMembers } from "../detail-relations";
@@ -32,7 +33,7 @@ export function dressUpDetailPresentation(
   if (hairDyeing?.length)
     sections.push({
       id: hairDyeingSectionId,
-      title: "染发",
+      title: m.hair_dyeing(),
       content: <HairDyeingPalette regions={hairDyeing} />,
     });
   return {

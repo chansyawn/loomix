@@ -15,7 +15,7 @@ import { digest, inventory } from "../workflow/hashing.ts";
 import { writeJson } from "../workflow/json.ts";
 import { repoRoot } from "../paths.ts";
 import { runProcess } from "../workflow/process.ts";
-import { WEBSITE_DATASET_FILE } from "@loomix/schema/website-resources";
+import { WEBSITE_DATASET_FILE, translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import { renderImages } from "./images.ts";
 import { validatePackageWebsite } from "./verify.ts";
 import { replaceLocalResources } from "./replace.ts";
@@ -70,10 +70,18 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
 
     await renderImages(work, bundle);
     const website = path.join(work, WEBSITE_RESOURCE_DIRECTORY);
+    const translations = path.join(root, "translations");
+    fs.mkdirSync(translations);
+    for (const locale of translatedWebsiteLocales)
+      writeJson(path.join(translations, `${locale}.json`), {
+        dataset: bundle.dataset,
+        furnitureTypeLabels: {},
+      });
     await runProcess(process.execPath, [
       path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
       website,
       path.join(directory, WEBSITE_DATASET_FILE),
+      translations,
     ]);
     await validatePackageWebsite(work, bundle.dataset);
     await replaceLocalResources(website, output, await inventory(website));
@@ -82,6 +90,9 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     expect(resources.imageIndex.conceptIcons).toEqual(bundle.dataset.conceptIcons);
     expect(resources.manifest.views.files).toContainEqual(
       expect.objectContaining({ path: `zh-CN/details/vignettes/${template.id}.json` }),
+    );
+    expect(resources.manifest.views.files).toContainEqual(
+      expect.objectContaining({ path: `ja/details/vignettes/${template.id}.json` }),
     );
     expect(resources.imageIndex.images).toMatchObject([
       { assetId: object, variant: "illustration", width: 12, height: 6 },

@@ -8,6 +8,8 @@ import {
   WEBSITE_IMAGE_INDEX_FILE,
   WEBSITE_SEARCH_INDEX_FILE,
   isViewFile,
+  isLocalizedSearchIndexFile,
+  translatedWebsiteLocales,
   staticViewPaths,
   detailKinds,
   WEBSITE_IMAGE_INVENTORY_FILE,
@@ -15,7 +17,7 @@ import {
 } from "@loomix/schema/website-resources";
 import { repoRoot } from "../paths.ts";
 
-const resourceLocales = ContextSchema.shape.locale.options;
+const resourceLocales = [...ContextSchema.shape.locale.options, ...translatedWebsiteLocales];
 const resourceDirectories = new Set<string>(["assets", ...resourceLocales]);
 for (const locale of resourceLocales) {
   for (const folder of [
@@ -100,6 +102,7 @@ export function safeOutput(output: string) {
           !stat.isFile() ||
           (!resourceDocuments.has(key) &&
             !isViewFile(key) &&
+            !isLocalizedSearchIndexFile(key) &&
             !/^assets\/[a-f0-9]{64}\.webp$/.test(key))
         )
           throw new Error(`Output contains unrelated file: ${key}`);

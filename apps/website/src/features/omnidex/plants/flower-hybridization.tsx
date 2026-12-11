@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { cn } from "cn";
 import { useId, useState, type ComponentProps, type CSSProperties, type PointerEvent } from "react";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
@@ -72,7 +73,7 @@ function FlowerHybridizationGraph({
 }) {
   const markerId = useId();
   const [hoveredId, setHoveredId] = useState<number>();
-  if (!layout) return <p className="text-sm text-muted-foreground">暂时无法显示杂交谱系。</p>;
+  if (!layout) return <p className="text-sm text-muted-foreground">{m.breeding_graph_error()}</p>;
 
   const parentIds = new Set(
     group.recipes

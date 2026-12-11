@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import type { Shop } from "@loomix/schema/catalog";
 import type { ReactNode } from "react";
@@ -18,7 +19,7 @@ export function paymentShopFields(shops: readonly Shop[]): DetailField[] {
   return [
     {
       kind: "content",
-      label: "适用商店",
+      label: m.applicable_shops(),
       value: (
         <ul className="flex flex-wrap gap-x-3 gap-y-1 py-1">
           {shops.map((shop) => (

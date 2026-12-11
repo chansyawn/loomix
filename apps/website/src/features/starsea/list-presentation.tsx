@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
@@ -86,7 +87,7 @@ export function isletColumns(origin?: Origin): ListColumn<StarseaIslet>[] {
   return [
     {
       id: "name",
-      header: "星屿",
+      header: m.search_islet(),
       width: 210,
       skeleton: <WideNameCellSkeleton />,
       cell: (islet) => (

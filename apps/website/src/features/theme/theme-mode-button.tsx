@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import {
@@ -10,15 +11,15 @@ import {
 import { isThemeMode, themeModes, useThemeMode } from "./theme-mode";
 
 const options = {
-  light: { label: "浅色", icon: SunIcon },
-  dark: { label: "暗色", icon: MoonIcon },
-  system: { label: "跟随系统", icon: MonitorIcon },
+  light: { label: m.light_mode, icon: SunIcon },
+  dark: { label: m.dark_mode, icon: MoonIcon },
+  system: { label: m.system_mode, icon: MonitorIcon },
 };
 
 export function ThemeModeButton() {
   const { mode, setThemeMode } = useThemeMode();
   const { label, icon: CurrentIcon } = options[mode];
-  const accessibleLabel = `外观 · ${label}`;
+  const accessibleLabel = `${m.appearance()} · ${label()}`;
 
   return (
     <DropdownMenu modal={false}>
@@ -31,7 +32,7 @@ export function ThemeModeButton() {
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start">
         <DropdownMenuRadioGroup
-          aria-label="外观"
+          aria-label={m.appearance()}
           value={mode}
           onValueChange={(value: unknown) => {
             if (isThemeMode(value)) setThemeMode(value);
@@ -42,7 +43,7 @@ export function ThemeModeButton() {
             return (
               <DropdownMenuRadioItem key={value} value={value} closeOnClick>
                 <Icon aria-hidden="true" />
-                {label}
+                {label()}
               </DropdownMenuRadioItem>
             );
           })}

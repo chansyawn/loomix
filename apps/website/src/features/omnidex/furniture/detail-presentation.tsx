@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { collectionMembers } from "../detail-relations";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
@@ -48,7 +49,7 @@ export function furnitureDetailPresentation(
     if (detail.recipes.length)
       sections.push({
         id: furnitureRecipesAnchor,
-        title: "制作配方",
+        title: m.crafting_recipe(),
         content: <FurnitureRecipes recipes={detail.recipes} />,
       });
   }

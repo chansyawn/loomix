@@ -1,3 +1,4 @@
+import { getLocale } from "@/paraglide/runtime.js";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
 import { qualityNames } from "@/features/omnidex/quality";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -33,7 +34,8 @@ export function queryMiscellaneous(data: MiscellaneousData, query: Miscellaneous
   if (query.sort !== "original")
     rows.sort((a, b) => {
       const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("name")) return direction * a.name.localeCompare(b.name, "zh-CN");
+      if (query.sort.startsWith("name"))
+        return direction * a.name.localeCompare(b.name, getLocale());
       if (a.quality === null) return b.quality === null ? 0 : 1;
       if (b.quality === null) return -1;
       return direction * (a.quality - b.quality);

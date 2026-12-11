@@ -1,3 +1,4 @@
+import { paraglide } from "./paraglide.config.ts";
 import { defineConfig } from "vite-plus";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -90,6 +91,7 @@ const config = defineConfig(({ mode, command }) => {
         },
         resources.source === "local" &&
           localResources(resources.directory, resources.resourceRoot, resources.packageId),
+        paraglide(),
         tailwindcss(),
         mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
         tanstackStart(),

@@ -1,3 +1,4 @@
+import { unindexedPageHead } from "@/features/site-seo/head";
 import { Await, createFileRoute } from "@tanstack/react-router";
 import { DetailPageLoading } from "@/features/wiki-pages/detail-page/detail-page";
 import { starseaDetailRequest } from "@/features/starsea/data";
@@ -8,6 +9,7 @@ import { StarseaError, StarseaNotFound } from "@/features/starsea/states";
 
 export const Route = createFileRoute("/starsea_/islets/$id")({
   ssr: false,
+  head: unindexedPageHead,
   staticData: {
     detailNavigation: { activePath: starseaItem.to, ReturnLink: StarseaReturnLink },
   },

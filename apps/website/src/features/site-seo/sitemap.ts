@@ -1,3 +1,4 @@
+import { locales } from "@/features/localization/locales";
 import { canonicalUrl, type StaticRoutePath } from "./head";
 
 export const sitemapPaths = [
@@ -20,7 +21,9 @@ export const sitemapPaths = [
 const sitemapXml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...sitemapPaths.map((path) => `  <url><loc>${canonicalUrl(path)}</loc></url>`),
+  ...sitemapPaths.flatMap((path) =>
+    locales.map((locale) => `  <url><loc>${canonicalUrl(path, locale)}</loc></url>`),
+  ),
   "</urlset>",
   "",
 ].join("\n");

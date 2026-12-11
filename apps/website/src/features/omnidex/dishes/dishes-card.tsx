@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { DishesTab } from "./data";
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
 import { SeriesPreviewImage } from "../series-image";
@@ -15,7 +16,7 @@ export function DishSeriesCard({ series }: { series: DishesTab<"series">["rows"]
         />
       }
       memberCount={series.memberCount}
-      unit="道菜肴"
+      unit={m.label_unit_dishes()}
     />
   );
 }

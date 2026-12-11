@@ -13,6 +13,9 @@ import { referencedImages } from "../dataset/images.ts";
 import { buildSearchIndex, SearchIndexSchema } from "./search-index.ts";
 import {
   isViewFile,
+  TranslatedWebsiteLocaleSchema,
+  translatedWebsiteLocales,
+  type WebsiteViewLocale,
   staticViewPaths,
   viewFile,
   WebsiteResourceFormatVersionSchema,
@@ -25,6 +28,14 @@ export const WEBSITE_RESOURCE_MANIFEST_FILE = "resource-manifest.json";
 export const WEBSITE_DATASET_FILE = "dataset.json";
 export const WEBSITE_IMAGE_INDEX_FILE = "image-index.json";
 export const WEBSITE_SEARCH_INDEX_FILE = "search-index.json";
+export function searchIndexFile(locale: WebsiteViewLocale): string {
+  return locale === "zh-CN" || locale === "en-US"
+    ? WEBSITE_SEARCH_INDEX_FILE
+    : `${locale}/${WEBSITE_SEARCH_INDEX_FILE}`;
+}
+export function isLocalizedSearchIndexFile(path: string): boolean {
+  return translatedWebsiteLocales.some((locale) => path === searchIndexFile(locale));
+}
 
 export const WebsiteFileDigestSchema = z.strictObject({
   bytes: z.number().int().positive(),
@@ -40,15 +51,21 @@ export const WebsiteResourceManifestSchema = ContextSchema.pick({ datasetId: tru
     dataset: WebsiteFileDigestSchema,
     imageIndex: WebsiteFileDigestSchema,
     searchIndex: WebsiteFileDigestSchema,
+    translations: z.record(TranslatedWebsiteLocaleSchema, WebsiteFileDigestSchema).optional(),
     views: z.strictObject({ imageInventory: WebsiteFileDigestSchema, files: viewFiles }),
   })
   .strict()
-  .refine(({ locale, views }) => {
+  .refine(({ locale, views, translations }) => {
+    const locales = translations ? [locale, ...translatedWebsiteLocales] : [locale];
     const paths = new Set(views.files.map(({ path }) => path));
     return (
       paths.size === views.files.length &&
-      views.files.every(({ path }) => path.startsWith(`${locale}/`)) &&
-      staticViewPaths.every((view) => paths.has(viewFile(locale, view)))
+      views.files.every(({ path }) =>
+        locales.some((language) => path.startsWith(`${language}/`)),
+      ) &&
+      locales.every((language) =>
+        staticViewPaths.every((view) => paths.has(viewFile(language, view))),
+      )
     );
   }, "Invalid website view paths");
 export type WebsiteResourceManifest = z.infer<typeof WebsiteResourceManifestSchema>;

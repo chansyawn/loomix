@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import {
   DetailTitleMetadata,
   type DetailField,
@@ -34,7 +35,7 @@ export function CatalogTitleMetadata({
         "品阶未提供"
       ) : (
         <>
-          <span className="sr-only">品阶：</span>
+          <span className="sr-only">{m.quality()}</span>
           {qualityNames[row.quality]}
         </>
       )}
@@ -69,7 +70,7 @@ export function overviewFieldGroups(
   if (overview.ingredientTags.length)
     tags.push({
       kind: "tags",
-      label: "食材标签",
+      label: m.ingredient_tags(),
       anchor: "item-ingredient-tags",
       value: overview.ingredientTags.map((tag) => ({
         key: tag.id,
@@ -106,7 +107,7 @@ export function overviewFieldGroups(
   fields.push(...basicFields, ...(presentation.fields ?? []), ...attributes);
   const conditions = presentation.encounterConditions;
   const groups: DetailFieldGroup[] = [
-    { title: "基本信息", fields },
+    { title: m.basic_info(), fields },
     {
       title: conditions?.title ?? "获取与条件",
       fields: [
@@ -119,13 +120,16 @@ export function overviewFieldGroups(
       ],
     },
     presentation.consumptionEffects ?? {
-      title: "产出与效果",
+      title: m.production_and_effects(),
       fields: presentation.resultFields ?? [],
     },
-    { title: "配肥", fields: fertilizerFields },
-    { title: "关联条目", fields: [...(presentation.relatedFields ?? []), ...relatedFields] },
+    { title: m.nav_fertilizer(), fields: fertilizerFields },
+    {
+      title: m.related_entries(),
+      fields: [...(presentation.relatedFields ?? []), ...relatedFields],
+    },
     ...(giftPreferences ? [giftPreferences] : []),
-    { title: "浏览标签", maxColumns: 2, fields: tags },
+    { title: m.browse_tags(), maxColumns: 2, fields: tags },
   ];
   return groups.filter((group) => group.fields.length);
 }

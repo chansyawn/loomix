@@ -36,6 +36,7 @@ export async function verifyBuiltResource(
   request: typeof fetch = fetch,
   file?: URL,
   expected?: PublishedResourceBinding,
+  requireTranslations = false,
 ) {
   const binding = await verifyLocalBuiltResource(file, expected);
   const { manifest } = await verifyPublishedManifest(
@@ -45,12 +46,16 @@ export async function verifyBuiltResource(
     binding.manifestSha256,
   );
   verifyResourceVersion(binding, manifest);
+  if (requireTranslations && !manifest.translations)
+    throw new Error("网站部署需要包含四种语言的网站资源版本");
   return binding;
 }
 
 if (import.meta.main) {
   const { values } = parseArgs({ options: { local: { type: "boolean" } } });
-  const binding = values.local ? await verifyLocalBuiltResource() : await verifyBuiltResource();
+  const binding = values.local
+    ? await verifyLocalBuiltResource()
+    : await verifyBuiltResource(fetch, undefined, undefined, true);
   console.log(
     `Verified built resource binding: ${binding.resourceBaseUrl} (${binding.manifestSha256})`,
   );

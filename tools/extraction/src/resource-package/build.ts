@@ -1,7 +1,10 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import {
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+  translatedWebsiteLocales,
+} from "@loomix/schema/website-resources";
 import { resourcePackageRevision } from "./identity.ts";
 import { DATASET_FILE } from "../extraction/files.ts";
 import { cacheRoot, repoRoot } from "../paths.ts";
@@ -25,6 +28,7 @@ import { readVerifiedExtraction, verifyUnchangedExtraction } from "../extraction
 import type { VerifiedExtraction } from "../extraction/bundle.ts";
 import type { ExtractionStage } from "../extraction/build.ts";
 import { installLocalResources } from "./install.ts";
+import { readProjector } from "./localization/project.ts";
 import { renderImages } from "./images.ts";
 import {
   assertPackageFileSet,
@@ -86,11 +90,18 @@ async function packageExtraction(extraction: VerifiedExtraction) {
     const staging = fs.mkdtempSync(`${directory}.staging-`);
     try {
       await renderImages(staging, extraction);
+      const project = readProjector(extractionDirectory, extraction.dataset);
+      const translations = path.join(staging, "translations");
+      fs.mkdirSync(translations);
+      for (const locale of translatedWebsiteLocales)
+        writeJson(path.join(translations, `${locale}.json`), project(locale));
       await runProcess(process.execPath, [
         path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
         path.join(staging, WEBSITE_RESOURCE_DIRECTORY),
         path.join(extractionDirectory, DATASET_FILE),
+        translations,
       ]);
+      fs.rmSync(translations, { recursive: true });
 
       const { validation, files, websiteFiles } = await validatePackageWebsite(
         staging,

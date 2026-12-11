@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
@@ -50,7 +51,7 @@ export function IngredientsBrowser({
         {...layoutState}
         filters={
           <FilterPanel
-            title="筛选食材"
+            title={m.filter_ingredients()}
             groups={groups}
             query={normalizedQuery}
             total={result.items.length}
@@ -59,14 +60,19 @@ export function IngredientsBrowser({
           />
         }
       />
-      <ListResultsSummary total={result.items.length} unit="种食材" chips={chips} onClear={clear} />
+      <ListResultsSummary
+        total={result.items.length}
+        unit={m.label_unit_ingredients()}
+        chips={chips}
+        onClear={clear}
+      />
       <ListResults
         layout={layoutState.layout}
         resultKey={JSON.stringify(normalizedQuery)}
         rows={result.items}
         columns={ingredientTableColumns(data)}
         getRowId={(item) => String(item.id)}
-        label="食材表格"
+        label={m.ingredient_table()}
         sorting={recordTableSorting(
           query.sort === "recipes-desc" ? "original" : query.sort,
           (sort) =>
@@ -76,7 +82,9 @@ export function IngredientsBrowser({
         )}
         grid={ingredientListPresentation.grid}
         renderCard={(item) => <IngredientCard item={item} data={data} />}
-        empty={<ListEmpty title="食材" onClear={data.itemsById.size ? clear : undefined} />}
+        empty={
+          <ListEmpty title={m.ingredients()} onClear={data.itemsById.size ? clear : undefined} />
+        }
       />
     </>
   );

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Shop, ShopId } from "@loomix/schema/catalog";
@@ -89,17 +90,17 @@ export function ShopPriceTable({
         </colgroup>
         <TableHeader>
           <TableRow aria-rowindex={1}>
-            <ToggleSortHeader label="名称" sort="name" selection={search} onSort={onSort} />
+            <ToggleSortHeader label={m.name()} sort="name" selection={search} onSort={onSort} />
             {categoryColumn && (
               <TableHead scope="col">
                 {categoryColumn === "catalog" ? "分类" : "服饰类别"}
               </TableHead>
             )}
-            {wardrobe && <TableHead scope="col">款式</TableHead>}
+            {wardrobe && <TableHead scope="col">{m.style()}</TableHead>}
             {hasPurchase && (
               <PriceSortHeader
-                label="购买报价"
-                hint="按所选货币排序，升序取最低价，降序取最高价"
+                label={m.purchase_offer()}
+                hint={m.currency_sort_explanation()}
                 options={options.purchase}
                 selection={search}
                 onSort={onSort}
@@ -107,7 +108,7 @@ export function ShopPriceTable({
             )}
             {hasRecycle && (
               <ToggleSortHeader
-                label="回收价格"
+                label={m.recycle_price()}
                 sort={options.recycle}
                 selection={search}
                 onSort={onSort}

@@ -1,10 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import GithubIcon from "@/assets/icons/github.svg?react";
+import { m } from "@/paraglide/messages.js";
 import { site } from "@/features/site-info/site";
 import { InstallAppButton, useAppInstall } from "@/features/install-app/install-app-button";
 import { SiteNoticePopover } from "@/features/site-info/site-notice";
 import { ThemeModeButton } from "@/features/theme/theme-mode-button";
-import { navigationGroups, homeItem, primaryNavigation } from "./navigation";
+import {
+  navigationGroups,
+  homeItem,
+  primaryNavigation,
+  navigationTitle,
+  groupTitle,
+} from "./navigation";
 import { Button } from "@/ui/components/button";
 import {
   Sidebar,
@@ -37,7 +44,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
             className="size-10 shrink-0 rounded-full object-cover"
           />
           <span className="flex min-w-0 flex-col gap-1">
-            <span className="truncate leading-none">{site.name}</span>
+            <span className="truncate leading-none">{m.site_name()}</span>
             <span className="truncate text-xs leading-none font-normal text-sidebar-foreground/65">
               {site.domain}
             </span>
@@ -59,7 +66,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
                   }
                 >
                   <Icon />
-                  <span>{title}</span>
+                  <span>{navigationTitle(to, title)}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
@@ -67,7 +74,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
         </SidebarGroup>
         {navigationGroups.map((group) => (
           <SidebarGroup key={group.title}>
-            <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+            <SidebarGroupLabel>{groupTitle(group)}</SidebarGroupLabel>
             <SidebarMenu>
               {group.items.map((item) => {
                 const Icon = item.icon;
@@ -86,7 +93,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
                       }
                     >
                       <Icon />
-                      <span>{item.title}</span>
+                      <span>{navigationTitle(item.to, item.title)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );

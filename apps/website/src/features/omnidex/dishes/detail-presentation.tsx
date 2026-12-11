@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { SeriesImage } from "../series-image";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
@@ -45,7 +46,7 @@ export function dishesDetailPresentation(
   if (hasRecipe)
     sections.push({
       id: dishRecipeAnchor,
-      title: "烹饪配方",
+      title: m.cooking_recipe(),
       content: <DishRecipe detail={detail} prices={ingredientPrices} />,
     });
   return {
@@ -55,12 +56,12 @@ export function dishesDetailPresentation(
       ? [textField("概率获取条件", chanceSourceLabel(record.chanceSource))]
       : [],
     consumptionEffects: {
-      title: "食用效果",
+      title: m.food_effects(),
       fields: [
         textField("基础效果", strengthText(record.strength)),
         {
           kind: "content",
-          label: "特殊效果",
+          label: m.special_effects(),
           fullWidth: true,
           value: record.effects?.length ? <DishEffects effects={record.effects} /> : null,
         },

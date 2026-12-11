@@ -1,3 +1,5 @@
+import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages.js";
 import { Astroid, CoinsIcon } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -10,11 +12,12 @@ import {
   type RecycleDisplayPrice,
 } from "./recycle-price";
 
-const numbers = new Intl.NumberFormat("zh-CN");
-const effectiveMultipliers = new Intl.NumberFormat("zh-CN", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 4,
-});
+const numbers = () => new Intl.NumberFormat(getLocale());
+const effectiveMultipliers = () =>
+  new Intl.NumberFormat(getLocale(), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  });
 const creatureStarBasisPoints = [10_000, 11_000, 13_000] as const;
 const creatureStarMultiplierLabels = creatureStarBasisPoints.map((basisPoints) =>
   (basisPoints / 10_000).toFixed(2),
@@ -97,7 +100,7 @@ export function Money({
   tooltip?: QuoteTooltipDetails;
   shopLink?: PriceShopLink;
 }) {
-  const text = numbers.format(amount);
+  const text = numbers().format(amount);
   return (
     <span className="inline-flex items-center gap-1 tabular-nums">
       <CurrencyIcon currency={currency} shopLink={shopLink} />
@@ -113,8 +116,8 @@ export function Money({
 }
 
 function dishPriceFormula(amounts: number[], multiplier: number, total: number) {
-  const terms = amounts.map((amount) => numbers.format(amount)).join(" + ");
-  return `R((${terms}) × ${multiplier.toFixed(2)}) = ${numbers.format(total)}`;
+  const terms = amounts.map((amount) => numbers().format(amount)).join(" + ");
+  return `R((${terms}) × ${multiplier.toFixed(2)}) = ${numbers().format(total)}`;
 }
 
 export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
@@ -122,8 +125,8 @@ export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
     const { estimate } = price;
     const text = estimate
       ? estimate.min === estimate.max
-        ? numbers.format(estimate.min)
-        : `${numbers.format(estimate.min)} ~ ${numbers.format(estimate.max)}`
+        ? numbers().format(estimate.min)
+        : `${numbers().format(estimate.min)} ~ ${numbers().format(estimate.max)}`
       : "随用料变化";
     return (
       <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
@@ -164,11 +167,14 @@ export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
 
   const showMultipliers = matchesStandardStarMultipliers(price.amounts);
   return (
-    <ul aria-label="各星级回收价" className="inline-flex items-center gap-1.5 whitespace-nowrap">
+    <ul
+      aria-label={m.star_recycle_prices()}
+      className="inline-flex items-center gap-1.5 whitespace-nowrap"
+    >
       {price.amounts.map((amount, index) => {
         const stars = index + 1;
         const tooltip = {
-          label: `${stars} 星，${numbers.format(amount)} ${currency.name}`,
+          label: `${stars} 星，${numbers().format(amount)} ${currency.name}`,
           lines: [
             <span className="flex items-center gap-2">
               <RecycleStars stars={stars} />
@@ -189,7 +195,7 @@ export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
 }
 
 export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueProps) {
-  if (price.kind === "ingredients") return <MissingPrice label="无固定基础回收价" />;
+  if (price.kind === "ingredients") return <MissingPrice label={m.no_fixed_recycle_price()} />;
   const base = baseRecycleAmount(price);
   if (price.kind === "base") {
     return <Money amount={base} currency={currency} shopLink={shopLink} />;
@@ -197,7 +203,7 @@ export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueP
 
   const standard = matchesStandardStarMultipliers(price.amounts);
   const tooltip: QuoteTooltipDetails = {
-    label: `基础回收价 ${numbers.format(base)} ${currency.name}，查看各星级回收价`,
+    label: `基础回收价 ${numbers().format(base)} ${currency.name}，查看各星级回收价`,
     lines: [
       <span className="grid grid-cols-[max-content_auto_max-content_auto] gap-x-3 gap-y-1 whitespace-nowrap tabular-nums">
         {price.amounts.map((amount, index) => {
@@ -205,7 +211,7 @@ export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueP
           const multiplier = standard
             ? `×${creatureStarMultiplierLabels[index]}`
             : base > 0
-              ? `约 ×${effectiveMultipliers.format(amount / base)}`
+              ? `约 ×${effectiveMultipliers().format(amount / base)}`
               : "—";
           return (
             <span key={stars} className="col-span-4 grid grid-cols-subgrid items-center">
@@ -213,7 +219,7 @@ export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueP
               <span className="text-right">{multiplier}</span>
               <span className="col-span-2 grid grid-cols-subgrid items-center gap-x-1">
                 <CurrencyIcon currency={currency} />
-                <span className="text-right">{numbers.format(amount)}</span>
+                <span className="text-right">{numbers().format(amount)}</span>
               </span>
             </span>
           );

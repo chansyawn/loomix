@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import {
   DetailTitleMetadata,
@@ -39,7 +40,7 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
       }
       title={islet.name}
       titleMetadata={
-        <DetailTitleMetadata id={islet.id} category="星屿">
+        <DetailTitleMetadata id={islet.id} category={m.search_islet()}>
           {galaxies.length
             ? galaxies.map((galaxy) => `${galaxy}星系`).join("、")
             : "所属星系未提供"}
@@ -47,11 +48,11 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
       }
       fieldGroups={[
         {
-          title: "基本信息",
+          title: m.basic_info(),
           fields: [
             {
               kind: "tags",
-              label: "所属星海区域",
+              label: m.islet_region(),
               value: islet.regions.map(({ id, name }) => ({
                 key: id,
                 name,
@@ -60,7 +61,7 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
             },
           ],
         },
-        { title: "关联条目", fields: neighborFields },
+        { title: m.related_entries(), fields: neighborFields },
       ]}
       sections={sections}
     />

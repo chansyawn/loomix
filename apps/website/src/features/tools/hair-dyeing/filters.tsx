@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/omnidex/dress-up/swatch-face";
 import { qualityBackgrounds, qualityNames } from "@/features/omnidex/quality";
@@ -34,7 +35,7 @@ function FilterRow({
           if (next !== undefined) onChange(next === "all" ? null : Number(next));
         }}
       >
-        {allowAll && <ToggleGroupItem value="all">全部</ToggleGroupItem>}
+        {allowAll && <ToggleGroupItem value="all">{m.scope_all()}</ToggleGroupItem>}
         {children}
       </ToggleGroup>
     </div>
@@ -54,7 +55,7 @@ export function TargetFilter({
 }) {
   if (!data.targets.length) return null;
   return (
-    <FilterRow label="目标发色" value={value} onChange={onChange} allowAll={allowAll}>
+    <FilterRow label={m.target_hair_color()} value={value} onChange={onChange} allowAll={allowAll}>
       {data.targets.map((group) => {
         const label = `反查${group.name}的配方`;
         return (
@@ -79,7 +80,7 @@ export function QualityFilter({
 }) {
   if (!data.qualities.length) return null;
   return (
-    <FilterRow label="花材品阶" value={value} onChange={onChange}>
+    <FilterRow label={m.flower_rarity()} value={value} onChange={onChange}>
       {data.qualities.map((quality) => (
         <ToggleGroupItem key={quality} value={String(quality)}>
           <span

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import DressUpOutfitBack from "@/assets/omnidex/dress-up-outfit-back.svg?react";
 import DressUpOutfitBase from "@/assets/omnidex/dress-up-outfit-base.svg?react";
@@ -66,11 +67,15 @@ export function DressUpOutfitCard({ outfit }: { outfit: DressUpOutfit }) {
         {componentIds === null ? null : (
           <span className="flex items-baseline gap-1 text-xs font-medium">
             <strong className="text-xl/6 font-bold tabular-nums">{componentIds.length}</strong>
-            件单品
+            {m.label_unit_clothing()}
           </span>
         )}
       </div>
-      {quality === null ? null : <span className="sr-only">品阶 {qualityNames[quality]}</span>}
+      {quality === null ? null : (
+        <span className="sr-only">
+          {m.quality()} {qualityNames[quality]}
+        </span>
+      )}
     </Link>
   );
 }

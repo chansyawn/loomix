@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
@@ -5,13 +6,14 @@ import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 export const categories = ["起居", "装饰物", "功能家具", "硬装", "绿植", "户外布设", "其他"];
 export const missing = "__missing";
 export const ungrouped = "__ungrouped";
-export const sortOptions = {
-  original: "默认顺序",
-  "name-asc": "名称：升序",
-  "name-desc": "名称：降序",
-  "quality-asc": "品阶：从低到高",
-  "quality-desc": "品阶：从高到低",
-};
+export const sortOptions = () => ({
+  original: m.sort_original(),
+  "name-asc": m.sort_name_asc(),
+  "name-desc": m.sort_name_desc(),
+  "quality-asc": m.sort_quality_asc(),
+  "quality-desc": m.sort_quality_desc(),
+});
+const sortKeys = ["original", "name-asc", "name-desc", "quality-asc", "quality-desc"] as const;
 export const filterKeys = [
   "categories",
   "types",
@@ -33,10 +35,7 @@ function strings(values: unknown[]): string[] {
 const stringList = z.array(z.unknown()).catch([]).transform(strings);
 const viewQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: z
-    .enum(Object.keys(sortOptions) as (keyof typeof sortOptions)[])
-    .catch("original")
-    .default("original"),
+  sort: z.enum(sortKeys).catch("original").default("original"),
   categories: stringList.default([]),
   types: stringList.default([]),
   qualities: stringList

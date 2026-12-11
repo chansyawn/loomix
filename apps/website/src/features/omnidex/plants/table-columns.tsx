@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { displayValues } from "../display-values";
 import { Link } from "@tanstack/react-router";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
@@ -28,7 +29,7 @@ function MemberLinks({ groups, complete }: { groups: Series[]; complete: boolean
     <MembershipCell
       groups={groups}
       complete={complete}
-      noun="系列"
+      noun={m.search_series()}
       renderLink={(entry) => (
         <Link
           key={entry.id}
@@ -64,7 +65,7 @@ function SeedProductLinks({
           />
         ) : (
           <span key={id} className="text-muted-foreground">
-            未收录
+            {m.not_listed()}
           </span>
         );
       })}
@@ -80,7 +81,7 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
     catalogNameColumn<PlantsRow>(),
     {
       id: "series",
-      header: "所属系列",
+      header: m.belongs_to_series(),
       width: 200,
       cell: (record) =>
         isSeedRow(record) ? (
@@ -92,7 +93,7 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
     ),
     {
       id: "products",
-      header: "关联植物",
+      header: m.related_plants(),
       width: 360,
       cell: (record) =>
         isSeedRow(record) ? <SeedProductLinks seed={record} itemRefs={products} /> : null,
@@ -116,7 +117,7 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
       ),
       {
         id: "harvest",
-        header: "可收获",
+        header: m.harvestable(),
         width: 180,
         cell: (row) =>
           "harvest" in row && row.harvest ? (
@@ -135,7 +136,7 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
     ),
     {
       id: "seeds",
-      header: "种子",
+      header: m.seeds(),
       width: 192,
       cell: (record) => ("seeds" in record ? <PlantSeedLinks seeds={record.seeds} /> : null),
     },
@@ -176,7 +177,7 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
     ),
     {
       id: "series",
-      header: "所属系列",
+      header: m.belongs_to_series(),
       width: 240,
       cell: (record) => (
         <MemberLinks groups={memberships.get(record.id) ?? []} complete={complete} />

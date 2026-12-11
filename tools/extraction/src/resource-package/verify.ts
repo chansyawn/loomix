@@ -15,6 +15,7 @@ import {
 
 export async function validatePackageWebsite(directory: string, dataset: Dataset) {
   const content = await validateWebsiteResources(path.join(directory, WEBSITE_RESOURCE_DIRECTORY));
+  if (!content.manifest.translations) throw new Error("资源包必须包含四种语言");
   const { conceptIcons } = dataset;
   if (conceptIcons) assert.deepEqual(content.imageIndex.conceptIcons, conceptIcons);
   assert.deepEqual(

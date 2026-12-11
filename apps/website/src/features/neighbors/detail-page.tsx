@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
 import { useResource } from "@/features/resources/use-resource";
@@ -20,25 +21,25 @@ export function NeighborDetailPage({
   if (neighbor.preferences.length)
     sections.push({
       id: "preferences",
-      title: "友邻喜好",
+      title: m.neighbor_preferences(),
       content: <NeighborPreferences preferences={neighbor.preferences} />,
     });
   if (neighbor.house?.stages.length)
     sections.push({
       id: "house",
-      title: "房屋",
+      title: m.house(),
       content: <NeighborHouseSection stages={neighbor.house.stages} />,
     });
   if (neighbor.friendshipLevels.length)
     sections.push({
       id: "friendship",
-      title: "亲密度",
+      title: m.friendship(),
       content: <NeighborFriendshipSection levels={neighbor.friendshipLevels} />,
     });
   if (neighbor.stories.length)
     sections.push({
       id: "stories",
-      title: "友邻故事",
+      title: m.neighbor_stories(),
       content: <NeighborStories stories={neighbor.stories} />,
     });
   return (
@@ -47,7 +48,7 @@ export function NeighborDetailPage({
       titleId="neighbor-heading"
       title={neighbor.name}
       titleMetadata={
-        <DetailTitleMetadata id={neighbor.id} category="友邻">
+        <DetailTitleMetadata id={neighbor.id} category={m.nav_neighbors()}>
           {neighbor.bodyType ? `${neighbor.bodyType}体型` : "体型资料暂未收录"}
         </DetailTitleMetadata>
       }
@@ -60,10 +61,10 @@ export function NeighborDetailPage({
       }
       fieldGroups={[
         {
-          title: "基本信息",
+          title: m.basic_info(),
           fields: neighborProfileFields(neighbor),
         },
-        { title: "关联条目", fields: neighborPlaceFields(islets, vignettes) },
+        { title: m.related_entries(), fields: neighborPlaceFields(islets, vignettes) },
       ]}
       sections={sections}
     />

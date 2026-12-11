@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { flowersItem } from "../navigation";
 import { FlowerHybridization } from "@/features/omnidex/plants/flower-hybridization";
 import type { FlowerHybridizationSeries } from "@/features/omnidex/plants/model";
@@ -26,13 +27,13 @@ export function FlowersPage({
       {!series ? (
         <>
           <span role="status" className="sr-only">
-            正在加载花卉杂交配方
+            {m.breeding_loading()}
           </span>
           <Skeleton aria-hidden="true" className="h-72 w-full" />
         </>
       ) : selected ? (
         <>
-          <div role="group" aria-label="花卉品种" className="flex flex-wrap gap-2">
+          <div role="group" aria-label={m.flower_species()} className="flex flex-wrap gap-2">
             {series.map((group) => (
               <Button
                 key={group.id}
@@ -50,7 +51,7 @@ export function FlowersPage({
       ) : (
         <Empty>
           <EmptyHeader>
-            <EmptyTitle>暂无花卉杂交配方</EmptyTitle>
+            <EmptyTitle>{m.no_hybridization_recipes()}</EmptyTitle>
           </EmptyHeader>
         </Empty>
       )}

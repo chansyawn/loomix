@@ -1,3 +1,4 @@
+import { getLocale } from "@/paraglide/runtime.js";
 import type { IngredientExpression, RecipeSlot } from "@loomix/schema/catalog";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { RecycleDisplayPrice } from "@/features/shops/recycle-price";
@@ -35,7 +36,7 @@ export const recipeCandidateSortOptions = {
 };
 export type RecipeCandidateSort = keyof typeof recipeCandidateSortOptions;
 
-const byName = new Intl.Collator("zh-CN", { collation: "pinyin", numeric: true });
+const byName = () => new Intl.Collator(getLocale(), { collation: "pinyin", numeric: true });
 
 export function recipeCandidateQuery(
   keyword: string,
@@ -46,7 +47,8 @@ export function recipeCandidateQuery(
   const matches = createNameMatcher(search);
   const descending = sort.endsWith("-desc");
   const direction = descending ? -1 : 1;
-  const compareName = (a: RecipeIngredient, b: RecipeIngredient) => byName.compare(a.name, b.name);
+  const compare = byName().compare;
+  const compareName = (a: RecipeIngredient, b: RecipeIngredient) => compare(a.name, b.name);
   const amount = (item: RecipeIngredient) =>
     sort.startsWith("quality")
       ? item.quality

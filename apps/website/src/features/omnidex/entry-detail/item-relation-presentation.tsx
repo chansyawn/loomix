@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailFieldGroup } from "@/features/wiki-pages/detail-page/field-model";
 import type { projectOutfitNeighbor } from "../neighbor-outfit/detail";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
@@ -20,7 +21,7 @@ export function giftPreferenceGroup(gifts?: ItemRelations["gifts"]): DetailField
   const ids = gifts.flatMap(({ neighbors }) => neighbors.map(({ id }) => id));
   return {
     anchor: "gift-preferences",
-    title: "友邻喜好",
+    title: m.neighbor_preferences(),
     titleHint:
       new Set(ids).size < ids.length
         ? "同一位友邻可能出现在多栏。比如，一件家具既有木头又有玻璃，友邻可能对木头有好感、对玻璃反感。头像旁会标出各自的原因。"
@@ -75,7 +76,7 @@ export function relatedVignetteFields(vignettes?: ItemRelations["vignettes"]): D
   return [
     {
       kind: "entries",
-      label: "关联小栖地",
+      label: m.related_vignettes(),
       value: vignettes.related.map((template) => ({
         key: template.id,
         name: template.name,

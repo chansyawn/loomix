@@ -2,6 +2,8 @@ import {
   decodeView,
   isViewPath,
   viewFile,
+  translatedWebsiteLocales,
+  type WebsiteViewLocale,
   WebsiteImageInventorySchema,
   websiteViewPaths,
   type WebsiteResourceManifest,
@@ -13,7 +15,12 @@ import { sha256 } from "./files.ts";
 export function verifyViewInventory(resources: WebsiteResources): void {
   const { manifest, dataset } = resources;
   const expected = new Set(
-    websiteViewPaths(dataset).map((kind) => viewFile(manifest.locale, kind)),
+    websiteViewPaths(dataset).flatMap((kind) =>
+      (manifest.translations
+        ? [manifest.locale, ...translatedWebsiteLocales]
+        : [manifest.locale]
+      ).map((locale) => viewFile(locale, kind)),
+    ),
   );
   for (const { path } of manifest.views.files) {
     if (!expected.delete(path)) throw new Error(`多余或重复的网站资料文档：${path}`);
@@ -31,7 +38,7 @@ export function readImageInventory(descriptor: WebsiteFileDigest, bytes: Uint8Ar
 }
 
 export function verifyViewDocument(
-  locale: WebsiteResourceManifest["locale"],
+  locale: WebsiteViewLocale,
   file: WebsiteResourceManifest["views"]["files"][number],
   bytes: Buffer,
 ) {
@@ -60,7 +67,8 @@ export function createViewVerifier(resources: WebsiteResources, inventory: Uint8
   }
 
   function verify(file: WebsiteResourceManifest["views"]["files"][number], bytes: Buffer) {
-    const view = verifyViewDocument(manifest.locale, file, bytes);
+    const locale = file.path.split("/", 1)[0] as WebsiteViewLocale;
+    const view = verifyViewDocument(locale, file, bytes);
     for (const image of view.images) {
       const actual = declared.get(image.sha256);
       if (!actual || actual.width !== image.width || actual.height !== image.height)

@@ -8,7 +8,10 @@ import { ReleaseIdSchema, ReleaseMarkerSchema, type ReleaseMarker } from "@loomi
 import {
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
+  SearchIndexSchema,
+  searchIndexFile,
+  translatedWebsiteLocales,
+  type WebsiteViewLocale,
   viewFile,
   type WebsiteFileDigest,
   WebsiteResourceManifestSchema,
@@ -200,31 +203,46 @@ export async function verifyPublishedSamples(
     (await requestResource(new URL(name, base), request, origin)).bytes;
   const release = await verifyPublishedManifest(value, request, origin, expectedManifestSha256);
   const { manifest } = release;
-  const listPath = viewFile(manifest.locale, "lists/plants/items");
-  const listFile = manifest.views.files.find(({ path }) => path === listPath);
-  if (!listFile) throw new Error(`缺少网站资料文档：${listPath}`);
-  const detailFile = manifest.views.files
-    .filter(({ path }) => path.startsWith(`${manifest.locale}/details/catalog/`))
-    .sort((left, right) => (left.path < right.path ? -1 : 1))[0];
-  const [list, detail, searchBytes, inventoryBytes] = await Promise.all([
-    fetchFile(listFile.path).then((bytes) => verifyViewDocument(manifest.locale, listFile, bytes)),
-    detailFile &&
-      fetchFile(detailFile.path).then((bytes) =>
-        verifyViewDocument(manifest.locale, detailFile, bytes),
-      ),
-    fetchFile(WEBSITE_SEARCH_INDEX_FILE),
-    fetchFile(WEBSITE_IMAGE_INVENTORY_FILE),
-  ]);
-  if (
-    searchBytes.length !== manifest.searchIndex.bytes ||
-    sha256(searchBytes) !== manifest.searchIndex.sha256
-  )
-    throw new Error(`Document SHA-256 or size mismatch: ${WEBSITE_SEARCH_INDEX_FILE}`);
-  const images = readImageInventory(manifest.views.imageInventory, inventoryBytes);
-  const reference = detail?.images[0] ?? list.images[0];
+  const images = readImageInventory(
+    manifest.views.imageInventory,
+    await fetchFile(WEBSITE_IMAGE_INVENTORY_FILE),
+  );
+  const locales: WebsiteViewLocale[] = [
+    manifest.locale,
+    ...(manifest.translations ? translatedWebsiteLocales : []),
+  ];
+  const references = await Promise.all(
+    locales.map(async (locale) => {
+      const prefix = `${locale}/details/catalog/`;
+      const listPath = viewFile(locale, "lists/plants/items");
+      const listFile = manifest.views.files.find(({ path }) => path === listPath);
+      if (!listFile) throw new Error(`缺少网站资料文档：${listPath}`);
+      const detailFile = manifest.views.files.find(({ path }) => path.startsWith(prefix));
+      const searchPath = searchIndexFile(locale);
+      const expected =
+        locale === manifest.locale
+          ? manifest.searchIndex
+          : manifest.translations?.[locale as keyof NonNullable<typeof manifest.translations>];
+      const [list, detail, search] = await Promise.all([
+        fetchFile(listPath).then((bytes) => verifyViewDocument(locale, listFile, bytes)),
+        detailFile &&
+          fetchFile(detailFile.path).then((bytes) => verifyViewDocument(locale, detailFile, bytes)),
+        fetchFile(searchPath),
+      ]);
+      if (!expected || search.length !== expected.bytes || sha256(search) !== expected.sha256)
+        throw new Error(`Document SHA-256 or size mismatch: ${searchPath}`);
+      SearchIndexSchema.parse(JSON.parse(search.toString("utf8")));
+      return detail?.images[0] ?? list.images[0];
+    }),
+  );
+  for (const reference of references) {
+    if (!reference) continue;
+    const image = images.get(reference.sha256);
+    if (!image || image.width !== reference.width || image.height !== reference.height)
+      throw new Error(`网站图片库存元数据不符：${reference.sha256}`);
+  }
+  const reference = references.find((value) => value !== undefined);
   const image = reference ? images.get(reference.sha256) : images.values().next().value;
-  if (reference && (!image || image.width !== reference.width || image.height !== reference.height))
-    throw new Error(`网站图片库存元数据不符：${reference.sha256}`);
   if (image) await verifyPublicImage(base, image, request, origin);
   return release;
 }

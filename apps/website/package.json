@@ -37,6 +37,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "catalog:",
+    "@inlang/paraglide-js": "catalog:",
     "@loomix/resources": "workspace:*",
     "@sentry/vite-plugin": "catalog:",
     "@tanstack/router-cli": "catalog:",

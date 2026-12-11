@@ -1,3 +1,5 @@
+import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
@@ -28,7 +30,7 @@ import {
 } from "./model";
 
 type FertilizerData = Awaited<ReturnType<typeof loadFertilizerData>>;
-const formatPercent = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 3 });
+const formatPercent = () => new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 3 });
 const effectArc = "M 14.56 61 A 34 34 0 1 1 73.44 61";
 
 // 等级选项的小字注释：有新解锁的效果就写解锁，否则写产出上限。
@@ -79,14 +81,14 @@ export function BlendPanel({
       >
         <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
           <h2 className="text-lg font-semibold" id="fertilizer-ingredients">
-            配肥原料
+            {m.fertilizer_ingredients()}
             <span className="ml-2 text-sm font-normal text-muted-foreground tabular-nums">
               {count} / {blend.maxIngredients} 件
             </span>
           </h2>
           <Button variant="ghost" size="sm" disabled={!selected.length} onClick={onClear}>
             <Trash2Icon />
-            清空原料
+            {m.clear_ingredients()}
           </Button>
         </div>
         {selected.length ? (
@@ -157,7 +159,7 @@ export function BlendPanel({
           </ul>
         ) : (
           <p className="rounded-2xl bg-muted/60 px-4 py-8 text-center text-sm text-muted-foreground">
-            选择原料开始配肥。
+            {m.select_ingredients_hint()}
           </p>
         )}
       </section>
@@ -167,11 +169,11 @@ export function BlendPanel({
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h2 id="fertilizer-preview" className="text-lg font-semibold">
-            肥料效果预览
+            {m.fertilizer_preview()}
           </h2>
           <div className="flex max-w-full min-w-0 items-center gap-2">
             <span className="shrink-0 text-sm text-muted-foreground" id="fertilizer-farming-level">
-              种植能力
+              {m.planting_ability()}
             </span>
             <Select
               value={level}
@@ -180,14 +182,14 @@ export function BlendPanel({
               }}
             >
               <SelectTrigger aria-labelledby="fertilizer-farming-level">
-                <SelectValue>{level} 级</SelectValue>
+                <SelectValue>{m.number_level({ level })}</SelectValue>
               </SelectTrigger>
               <SelectContent className="w-max min-w-(--anchor-width)">
                 <SelectGroup>
                   {levels.map((entry) => (
                     <SelectItem value={entry} key={entry}>
                       <span className="flex w-full items-baseline justify-between gap-4">
-                        <span>{entry} 级</span>
+                        <span>{m.number_level({ level: entry })}</span>
                         <span className="text-xs text-muted-foreground">
                           {levelNote(blend, entry)}
                         </span>
@@ -204,7 +206,7 @@ export function BlendPanel({
             <div>
               <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
                 <ConceptIcon icon={icons.output} />
-                预计产出
+                {m.expected_yield()}
               </dt>
               <dd className="mt-1 flex flex-wrap items-baseline justify-center gap-x-2">
                 <span className="text-xl font-semibold tabular-nums">
@@ -214,7 +216,7 @@ export function BlendPanel({
                 </span>
                 {outputCap !== undefined && (
                   <span className="text-xs text-muted-foreground tabular-nums">
-                    上限 {outputCap} 份
+                    {m.limit()} {m.fertilizer_servings({ count: outputCap })}
                   </span>
                 )}
               </dd>
@@ -222,7 +224,7 @@ export function BlendPanel({
             <div>
               <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
                 <ConceptIcon icon={icons.time} />
-                预计耗时
+                {m.expected_duration()}
               </dt>
               <dd className="mt-1 text-xl font-semibold tabular-nums">
                 {minutesLabel(result?.minutes ?? 0)}
@@ -294,13 +296,13 @@ function EffectGauge({
         </div>
         {unlockLevel === undefined ? (
           <div className="text-xl/tight font-semibold tabular-nums">
-            {formatPercent.format(value)}
+            {formatPercent().format(value)}
             <span className="ml-0.5 text-xs font-normal text-muted-foreground">%</span>
           </div>
         ) : (
           <p className="flex min-h-6 items-center justify-center gap-1 text-xs text-muted-foreground">
             <LockKeyholeIcon className="size-3 shrink-0" aria-hidden="true" />
-            {unlockLevel} 级解锁
+            {m.unlocks_at_level({ level: unlockLevel })}
           </p>
         )}
       </dd>

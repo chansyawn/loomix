@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { HomeIcon, type LucideIcon } from "lucide-react";
 import {
   useHydrated,
@@ -80,3 +81,31 @@ export function findNavigationItem(activePath: string) {
   const item = (group?.items ?? primary).find((entry) => entry.to === activePath);
   return { group, item };
 }
+
+const navigationTitles: Record<string, () => string> = {
+  "/": m.nav_home,
+  "/catalog": m.nav_catalog,
+  "/furniture": m.nav_furniture,
+  "/plants": m.nav_plants,
+  "/creatures": m.nav_creatures,
+  "/dress-up": m.nav_dress_up,
+  "/dishes": m.nav_dishes,
+  "/miscellaneous": m.nav_miscellaneous,
+  "/neighbors": m.nav_neighbors,
+  "/starsea": m.nav_starsea,
+  "/vignettes": m.nav_vignettes,
+  "/shops": m.nav_shops,
+  "/fertilizer": m.nav_fertilizer,
+  "/flowers": m.nav_flowers,
+  "/hair-dyeing": m.nav_hair_dyeing,
+};
+
+export function navigationTitle(path: string, fallback: string): string {
+  return navigationTitles[path]?.() ?? fallback;
+}
+
+export function groupTitle(group: NavigationGroup): string {
+  return group.items[0]?.to === catalogItemPath ? m.nav_omnidex() : m.nav_tools();
+}
+
+const catalogItemPath = omnidexNavigation.items[0].to;

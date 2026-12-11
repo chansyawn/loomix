@@ -1,3 +1,4 @@
+import { getLocale } from "@/paraglide/runtime.js";
 import { notFound } from "@tanstack/react-router";
 import {
   decodeView,
@@ -11,14 +12,18 @@ import { readResourceJson } from "./read-json";
 export function websiteResourceBinding() {
   return __WEBSITE_RESOURCE_BINDING__;
 }
+export function currentResourceLocale() {
+  const locale = getLocale();
+  return locale === "zh-Hans" ? websiteResourceBinding().locale : locale;
+}
 export function readWebsiteView<T>(viewPath: ViewPath, request: typeof fetch = fetch): Promise<T> {
-  const binding = websiteResourceBinding();
+  const locale = currentResourceLocale();
   const isDetail = viewPath.startsWith("details/");
   return readResourceJson(
     {
-      path: viewFile(binding.locale, viewPath),
+      path: viewFile(locale, viewPath),
       kind: isDetail ? viewPath.slice(0, viewPath.lastIndexOf("/")) : viewPath,
-      decode: (input) => decodeView(input, binding.locale, viewPath).data as T,
+      decode: (input) => decodeView(input, locale, viewPath).data as T,
       httpError: (status) =>
         status === 404 && isDetail
           ? notFound()

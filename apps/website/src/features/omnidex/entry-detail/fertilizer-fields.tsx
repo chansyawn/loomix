@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRightIcon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
@@ -15,7 +16,7 @@ export function fertilizerDetailFields(
   if (ingredient && icons)
     fields.push({
       kind: "content",
-      label: "配肥用途",
+      label: m.fertilizer_use(),
       anchor: "fertilizer",
       fullWidth: true,
       value: <IngredientUses ingredient={ingredient} icons={icons} />,
@@ -23,7 +24,7 @@ export function fertilizerDetailFields(
   if (product)
     fields.push({
       kind: "text",
-      label: "施肥效果",
+      label: m.fertilizer_effects(),
       anchor: "fertilizer-effect",
       value: product.description,
     });
@@ -46,7 +47,7 @@ function IngredientUses({ ingredient, icons }: { ingredient: Ingredient; icons: 
         search={{ itemId: ingredient.itemId }}
         className="inline-flex items-center gap-0.5 text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
       >
-        用此物品配肥
+        {m.fertilize_with_item()}
         <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
       </Link>
     </div>

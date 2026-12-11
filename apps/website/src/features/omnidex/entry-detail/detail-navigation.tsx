@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import type { DetailNavigation } from "@/features/wiki-pages/detail-page/detail-nav-group";
 import { catalogEntryLocation, type OmnidexOrigin } from "../entry-location";
@@ -10,7 +11,7 @@ export function catalogEntryNavigation(
 ): DetailNavigation | undefined {
   if (!groups.length) return undefined;
   return {
-    title: "关联物品",
+    title: m.related_items(),
     lists: groups.map((group) => ({
       key: group.key,
       label: group.label,

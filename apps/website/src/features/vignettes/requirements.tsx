@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ChevronDownIcon } from "lucide-react";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import {
@@ -97,7 +98,7 @@ function RequirementRows({
               </Button>
             ) : target.kind === "tags" ? (
               <span className="text-xs text-muted-foreground tabular-nums">
-                <span className="sr-only">匹配数量：</span>
+                <span className="sr-only">{m.matching_items()}</span>
                 {matchCount}
               </span>
             ) : null}
@@ -125,9 +126,15 @@ function RequirementRows({
         <TableCell className="wrap-anywhere whitespace-normal">
           {sizeLabel || support || instructions.length ? (
             <ul className="flex flex-col gap-1">
-              {sizeLabel && <li>尺寸 {sizeLabel}</li>}
+              {sizeLabel && (
+                <li>
+                  {m.size()} {sizeLabel}
+                </li>
+              )}
               {support && (
-                <li id={gameplayAnchor("vignette-support", position)}>放在{support}上</li>
+                <li id={gameplayAnchor("vignette-support", position)}>
+                  {m.put_on_support({ support })}
+                </li>
               )}
               {instructions.map((instruction) => (
                 <li key={instruction}>{instruction}</li>
@@ -157,7 +164,7 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
 
   return (
     <div className="@container min-w-0">
-      <Table aria-label="布景要求" className="min-w-md table-fixed">
+      <Table aria-label={m.vignette_requirements()} className="min-w-md table-fixed">
         <TableHeader>
           <TableRow>
             {columns.map(({ label, className }) => (

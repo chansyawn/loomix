@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/features/localization/display-label";
+import { m } from "@/paraglide/messages.js";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { useId } from "react";
 import { Button } from "@/ui/components/button";
@@ -59,7 +61,11 @@ export function FilterTreeOption({
         {children.length > 0 ? (
           <CollapsibleTrigger
             render={<Button variant="ghost" size="icon-xs" />}
-            aria-label={`${isOpen ? "收起" : "展开"}${option.label}`}
+            aria-label={
+              isOpen
+                ? m.collapse_group({ label: localizedLabel(option.label) })
+                : m.expand_all({ label: localizedLabel(option.label) })
+            }
           >
             {isOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
           </CollapsibleTrigger>
@@ -87,11 +93,13 @@ export function FilterTreeOption({
               )}
             >
               <ConceptIcon icon={option.icon} />
-              {option.label}
+              {localizedLabel(option.label)}
             </FieldLabel>
           </Field>
         ) : (
-          <span className="min-w-0 flex-1 py-1.5 text-sm font-medium">{option.label}</span>
+          <span className="min-w-0 flex-1 py-1.5 text-sm font-medium">
+            {localizedLabel(option.label)}
+          </span>
         )}
         {option.count !== undefined && (
           <span

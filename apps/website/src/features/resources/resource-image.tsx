@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { cn } from "cn";
 import { ImageOffIcon } from "lucide-react";
 import { useState } from "react";
@@ -63,7 +64,7 @@ function ImageFrame({
             aria-hidden="true"
             className={cn(iconOnly ? "size-4" : "size-7", "opacity-40")}
           />
-          {!iconOnly && <span className="text-xs">暂无图片</span>}
+          {!iconOnly && <span className="text-xs">{m.image_missing()}</span>}
         </Frame>
       )}
     </Frame>

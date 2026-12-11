@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/features/localization/display-label";
+import { m } from "@/paraglide/messages.js";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Badge } from "@/ui/components/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
@@ -62,10 +64,12 @@ export function ListPage<V extends string>({
     <section
       className="@container pb-8"
       aria-busy={loading || undefined}
-      aria-label={loading ? `正在加载${title}` : undefined}
+      aria-label={loading ? m.list_loading_aria({ title: localizedLabel(title) }) : undefined}
     >
       <div className="md:mb-4">
-        <h1 className="sr-only text-3xl font-semibold tracking-tight md:not-sr-only">{title}</h1>
+        <h1 className="sr-only text-3xl font-semibold tracking-tight md:not-sr-only">
+          {localizedLabel(title)}
+        </h1>
       </div>
       {tabCount > 0 ? (
         <Tabs
@@ -79,7 +83,10 @@ export function ListPage<V extends string>({
             ref={tabStripRef}
             className="mb-1 w-fit max-w-full scroll-px-3 scrollbar-none overflow-x-auto rounded-2xl scroll-fade-3 supports-[animation-timeline:scroll()]:not-has-focus-visible:scroll-fade-x"
           >
-            <TabsList aria-label={`${title}视图`} className="w-max">
+            <TabsList
+              aria-label={m.list_views_aria({ title: localizedLabel(title) })}
+              className="w-max"
+            >
               {tabs.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
@@ -88,7 +95,7 @@ export function ListPage<V extends string>({
                   className={cn("flex-none [&>svg]:hidden", decoration.icon)}
                 >
                   {tab.icon}
-                  {tab.label}
+                  {localizedLabel(tab.label)}
                   <Badge variant="secondary" className={cn("hidden", decoration.count)}>
                     {tab.count ?? "—"}
                   </Badge>

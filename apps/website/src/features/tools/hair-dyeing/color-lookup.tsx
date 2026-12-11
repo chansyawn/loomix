@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
 import { SwatchFace } from "@/features/omnidex/dress-up/swatch-face";
 import { Button } from "@/ui/components/button";
@@ -20,7 +21,7 @@ export function ColorLookup({ data }: { data: HairDyeingData }) {
   if (!target)
     return (
       <Empty>
-        <EmptyDescription>暂无可用发色</EmptyDescription>
+        <EmptyDescription>{m.no_hair_colors()}</EmptyDescription>
       </Empty>
     );
   return (
@@ -40,10 +41,10 @@ export function ColorLookup({ data }: { data: HairDyeingData }) {
         <>
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <h3 className="text-sm font-semibold">
-              可用配方 <ResultCount count={recipes.length} />
+              {m.available_recipes()} <ResultCount count={recipes.length} />
             </h3>
             <ToggleGroup
-              aria-label="可用配方"
+              aria-label={m.available_recipes()}
               className="max-w-full flex-wrap"
               value={[recipeName(selected)]}
               onValueChange={([next]) => {
@@ -64,9 +65,9 @@ export function ColorLookup({ data }: { data: HairDyeingData }) {
         </>
       ) : (
         <Empty>
-          <EmptyDescription>当前品阶没有可用配方</EmptyDescription>
+          <EmptyDescription>{m.no_recipes_for_rarity()}</EmptyDescription>
           <Button variant="secondary" size="sm" onClick={() => setQuality(null)}>
-            查看全部品阶
+            {m.all_rarities()}
           </Button>
         </Empty>
       )}

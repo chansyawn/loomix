@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { ArrowRightIcon } from "lucide-react";
@@ -63,11 +64,11 @@ function CropStages({ growth }: { growth: Extract<PlantGrowth, { kind: "crop" }>
   return (
     <div className="grid min-w-0 gap-4">
       <div className="grid gap-2">
-        <h3 className="text-sm font-medium text-muted-foreground">生长过程</h3>
+        <h3 className="text-sm font-medium text-muted-foreground">{m.growth_process()}</h3>
         <StageSequence stages={sequence} />
       </div>
       <div className="grid gap-2">
-        <h3 className="text-sm font-medium text-muted-foreground">成熟形态</h3>
+        <h3 className="text-sm font-medium text-muted-foreground">{m.mature_form()}</h3>
         <ul className={cn(stageRow, "flex-wrap gap-y-2")}>
           {mature.map((stage) => (
             <li key={stage.id}>
@@ -78,7 +79,7 @@ function CropStages({ growth }: { growth: Extract<PlantGrowth, { kind: "crop" }>
       </div>
       {regrowth !== "repeat-initial" && regrowth.length > 0 && (
         <div className="grid gap-2">
-          <h3 className="text-sm font-medium">再次生长</h3>
+          <h3 className="text-sm font-medium">{m.regrowth()}</h3>
           <StageSequence stages={regrowth} />
         </div>
       )}

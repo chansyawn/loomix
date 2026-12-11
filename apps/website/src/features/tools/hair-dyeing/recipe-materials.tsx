@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/omnidex/dress-up/swatch-face";
 import { cn } from "@/ui/lib/utils";
@@ -8,7 +9,9 @@ import { flowersForQuality } from "./query";
 export function CandidateShades({ group }: { group: DyeGroup }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs text-muted-foreground">{group.swatches.length} 个候选色调</span>
+      <span className="text-xs text-muted-foreground">
+        {m.color_candidate_count({ count: group.swatches.length })}
+      </span>
       <div className="flex flex-wrap gap-1">
         {group.swatches.map((swatch, index) => (
           <span
@@ -49,7 +52,8 @@ export function MaterialGroup({
   return (
     <div className="min-w-0 only:col-span-full">
       <Heading className="mb-2 text-sm font-semibold">
-        {tag}匹配 <ResultCount count={flowers.length} />
+        {tag}
+        {m.match()} <ResultCount count={flowers.length} />
       </Heading>
       <FlowerList>
         {flowers.map((flower) => (
@@ -96,7 +100,7 @@ export function RecipeMaterials({
   const tags =
     recipe.kind === "single" ? [recipe.tag] : [...new Set([recipe.first, recipe.second])];
   return (
-    <MaterialPanel label="可用花材">
+    <MaterialPanel label={m.available_flowers()}>
       {tags.map((tag) => (
         <MaterialGroup
           key={tag}

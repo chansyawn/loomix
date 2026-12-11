@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import type { utilityDyeingUses } from "./utility-uses";
 
@@ -6,7 +7,7 @@ export function utilityUseSections(dyeing?: ReturnType<typeof utilityDyeingUses>
   return [
     {
       id: "dyeing-cost-uses",
-      title: "染发消耗",
+      title: m.dyeing_cost(),
       content: (
         <ul className="divide-y text-sm">
           {dyeing.map(({ groupId, name, field, quantity }) => (

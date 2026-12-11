@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import {
   textColumn,
@@ -20,7 +21,7 @@ export function vignetteColumns(origin?: VignetteOrigin): ListColumn<VignetteSum
   return [
     {
       id: "name",
-      header: "名称",
+      header: m.name(),
       width: 240,
       skeleton: <WideNameCellSkeleton />,
       cell: (entry) => (

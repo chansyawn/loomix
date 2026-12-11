@@ -1,3 +1,4 @@
+import { getLocale } from "@/paraglide/runtime.js";
 import { filterValues, withOptionIcons } from "../filter-types";
 import { indexMembership } from "../data/membership";
 import type { PlantsTab } from "./data";
@@ -13,7 +14,7 @@ export type FilterGroup = ListFilterGroup<FilterKey>;
 
 function options(values: (string | null)[]): Option[] {
   return [...new Set(values.map((value) => (value ? value : missing)))]
-    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, "zh-CN")))
+    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, getLocale())))
     .map((value) => ({ value, label: value === missing ? "未提供" : value }));
 }
 
@@ -119,7 +120,8 @@ function sortRecords<T extends { name: string; quality: number | null }>(rows: T
   if (sort === "original") return rows;
   const direction = sort.endsWith("desc") ? -1 : 1;
   return rows.sort((left, right) => {
-    if (sort.startsWith("name")) return direction * left.name.localeCompare(right.name, "zh-CN");
+    if (sort.startsWith("name"))
+      return direction * left.name.localeCompare(right.name, getLocale());
     if (left.quality === null) return right.quality === null ? 0 : 1;
     if (right.quality === null) return -1;
     return direction * (left.quality - right.quality);

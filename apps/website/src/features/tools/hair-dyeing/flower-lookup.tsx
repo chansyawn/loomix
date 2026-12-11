@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useRef, useState } from "react";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { Button } from "@/ui/components/button";
@@ -30,8 +31,8 @@ export function FlowerLookup({ data }: { data: HairDyeingData }) {
     <>
       <LookupFilters>
         <SearchInput
-          ariaLabel="搜索花材"
-          placeholder="搜索花名、拼音或首字母"
+          ariaLabel={m.flower_search()}
+          placeholder={m.flower_name_search()}
           className="max-w-md"
           value={keyword}
           onValueChange={(value) => {
@@ -53,7 +54,9 @@ export function FlowerLookup({ data }: { data: HairDyeingData }) {
           <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
             <div aria-live="polite" className="grid min-w-0 justify-items-start">
               <FlowerRelation flower={selected} />
-              <span className="text-xs text-muted-foreground">染发匹配色 · {selected.tag}</span>
+              <span className="text-xs text-muted-foreground">
+                {m.dye_matching_color()} {selected.tag}
+              </span>
             </div>
             <Button
               variant="secondary"
@@ -65,7 +68,7 @@ export function FlowerLookup({ data }: { data: HairDyeingData }) {
                 setSelected(null);
               }}
             >
-              更换花材
+              {m.change_flower()}
             </Button>
           </div>
           <FlowerDyeingResults
@@ -76,9 +79,9 @@ export function FlowerLookup({ data }: { data: HairDyeingData }) {
           />
         </>
       ) : candidates.length ? (
-        <section aria-label="选择花材">
+        <section aria-label={m.choose_flower()}>
           <h2 className="mb-2 text-xl font-semibold">
-            选择花材 <ResultCount count={candidates.length} />
+            {m.choose_flower()} <ResultCount count={candidates.length} />
           </h2>
           <FlowerList>
             {candidates.map((candidate) => (
@@ -102,7 +105,7 @@ export function FlowerLookup({ data }: { data: HairDyeingData }) {
         </section>
       ) : (
         <Empty>
-          <EmptyDescription>没有匹配的花材，请更换花名或品阶。</EmptyDescription>
+          <EmptyDescription>{m.no_matching_flowers()}</EmptyDescription>
         </Empty>
       )}
     </>

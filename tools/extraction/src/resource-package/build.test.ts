@@ -31,6 +31,12 @@ import { verifyResourcePackage } from "../verify.ts";
 import { verifyCandidate } from "../extraction/verify.ts";
 import type { ExtractionStage } from "../extraction/build.ts";
 
+vi.mock("./localization/project.ts", () => ({
+  readProjector: (_directory: string, dataset: import("@loomix/schema/dataset").Dataset) => () => ({
+    dataset,
+    furnitureTypeLabels: {},
+  }),
+}));
 vi.mock("../workflow/identity.ts", () => ({
   profileHash: "a".repeat(64),
   implementationRevision: async () => "b".repeat(64),
@@ -137,6 +143,8 @@ test("同一提取结果重复打包时复验并复用封存，安装后的资�
       `${WEBSITE_RESOURCE_DIRECTORY}/dataset.json`,
       `${WEBSITE_RESOURCE_DIRECTORY}/image-index.json`,
       `${WEBSITE_RESOURCE_DIRECTORY}/zh-CN/tools/hair-dyeing.json`,
+      `${WEBSITE_RESOURCE_DIRECTORY}/ja/tools/hair-dyeing.json`,
+      `${WEBSITE_RESOURCE_DIRECTORY}/en/search-index.json`,
     ]),
   );
   expect(manifest.inputs.files.map((file) => file.path)).toContain(CLIENT_READ_RECORDS_FILE);

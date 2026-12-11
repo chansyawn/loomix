@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
@@ -12,25 +13,29 @@ import { allColors, pickMatrixItem, type MatrixPick } from "./query";
 
 export function DyeingPage({ data }: { data?: HairDyeingData }) {
   const [openedFlower, setOpenedFlower] = useState(false);
-  if (data && !data.colors.length) return <ListEmpty title="染发配方" />;
+  if (data && !data.colors.length) return <ListEmpty title={m.nav_hair_dyeing()} />;
   return (
-    <article className="@container/dyeing pt-2 pb-8" aria-label="染发配方" aria-busy={!data}>
-      <h1 className="mb-4 text-3xl font-semibold tracking-tight">染发配方</h1>
+    <article
+      className="@container/dyeing pt-2 pb-8"
+      aria-label={m.nav_hair_dyeing()}
+      aria-busy={!data}
+    >
+      <h1 className="mb-4 text-3xl font-semibold tracking-tight">{m.nav_hair_dyeing()}</h1>
       <Tabs
         defaultValue="color"
         onValueChange={(value) => {
           if (value === "flower") setOpenedFlower(true);
         }}
       >
-        <TabsList aria-label="染发配方查询方式" className="mb-3">
+        <TabsList aria-label={m.hair_recipe_lookup_method()} className="mb-3">
           <TabsTrigger value="color" disabled={!data}>
-            按发色查
+            {m.lookup_by_hair()}
           </TabsTrigger>
           <TabsTrigger value="flower" disabled={!data}>
-            按花材查
+            {m.lookup_by_flower()}
           </TabsTrigger>
           <TabsTrigger value="overview" disabled={!data}>
-            配色总览
+            {m.color_overview()}
           </TabsTrigger>
         </TabsList>
         <TabsContent value="color" keepMounted>
@@ -49,7 +54,7 @@ function ColorLookupLoading() {
   return (
     <>
       <span role="status" className="sr-only">
-        正在加载染发配方和花材
+        {m.dyeing_recipes_loading()}
       </span>
       <div aria-hidden="true">
         <LookupFilters>
@@ -64,7 +69,7 @@ function ColorLookupLoading() {
           </div>
         </div>
         <Skeleton className="mb-3 h-8 w-full max-w-64" />
-        <MaterialPanel label="可用花材">
+        <MaterialPanel label={m.available_flowers()}>
           {[0, 1].map((index) => (
             <div key={index} className="grid gap-2">
               <Skeleton className="h-6 w-2/3" />

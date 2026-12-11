@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { ArrowDownUpIcon } from "lucide-react";
 import { SearchInput } from "@/ui/components/search-input";
@@ -45,7 +46,7 @@ export function ListToolbar<S extends string>({
               if (value) sort.onChange?.(value);
             }}
           >
-            <SelectTrigger aria-label={`${title}排序`}>
+            <SelectTrigger aria-label={m.list_sort_aria({ title })}>
               <ArrowDownUpIcon />
               <SelectValue />
             </SelectTrigger>

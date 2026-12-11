@@ -19,7 +19,7 @@ export function CatalogLoading() {
         ...toolbar,
         layout,
         query: search.items.q,
-        sort: { value: search.items.sort, options: sortOptions },
+        sort: { value: search.items.sort, options: sortOptions() },
       }}
     />
   );

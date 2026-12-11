@@ -1,3 +1,5 @@
+import { localizedLabel } from "@/features/localization/display-label";
+import { m } from "@/paraglide/messages.js";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -64,7 +66,9 @@ function FilterOptions<K extends string>({
   }
   const id = useId();
   const searchActive = Boolean(term.trim());
-  const matchesLabel = createNameMatcher(term);
+  const match = createNameMatcher(term);
+  const matchesLabel = (label: string) => match(localizedLabel(label));
+  const label = localizedLabel(group.label);
   const options = !searchActive
     ? group.options
     : group.tree
@@ -86,8 +90,12 @@ function FilterOptions<K extends string>({
       <div className="relative flex items-center">
         <AccordionTrigger className="min-w-0 flex-1 items-center">
           <span className={cn("flex min-w-0 items-center gap-2", selectedCount > 0 && "pr-16")}>
-            <span>{group.label}</span>
-            {selectedCount > 0 && <Badge variant="secondary">已选 {selectedCount}</Badge>}
+            <span>{label}</span>
+            {selectedCount > 0 && (
+              <Badge variant="secondary">
+                {m.selected()} {selectedCount}
+              </Badge>
+            )}
           </span>
         </AccordionTrigger>
         {selectedCount > 0 && (
@@ -96,21 +104,21 @@ function FilterOptions<K extends string>({
             variant="ghost"
             size="xs"
             className="absolute right-7"
-            aria-label={`清除${group.label}筛选`}
+            aria-label={m.filter_clear_group({ label })}
             onClick={() => onChange([])}
           >
-            清除
+            {m.clear()}
           </Button>
         )}
       </div>
       <AccordionContent>
         <FieldSet>
-          <FieldLegend className="sr-only">{group.label}</FieldLegend>
+          <FieldLegend className="sr-only">{label}</FieldLegend>
           {controls}
           {selectableCount > 10 && (
             <SearchInput
-              ariaLabel={`搜索${group.label}`}
-              placeholder={`搜索${group.label}名称或拼音…`}
+              ariaLabel={m.filter_search_label({ label })}
+              placeholder={m.filter_search_text({ label })}
               value={term}
               onValueChange={setTerm}
             />
@@ -160,14 +168,16 @@ function FilterOptions<K extends string>({
                       className="min-w-0 cursor-pointer wrap-anywhere"
                     >
                       <ConceptIcon icon={option.icon} />
-                      {option.label}
+                      {localizedLabel(option.label)}
                     </FieldLabel>
                   </Field>
                 ))}
               </FieldGroup>
             </>
           )}
-          {options.length === 0 && <p className="text-xs text-muted-foreground">没有匹配的选项</p>}
+          {options.length === 0 && (
+            <p className="text-xs text-muted-foreground">{m.no_matching_options()}</p>
+          )}
         </FieldSet>
       </AccordionContent>
     </AccordionItem>
@@ -200,7 +210,7 @@ export function FilterPanel<K extends string>({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button variant="secondary" />}>
         <SlidersHorizontalIcon data-icon="inline-start" />
-        筛选
+        {m.filter()}
         {count > 0 && <Badge>{count}</Badge>}
       </SheetTrigger>
       <SheetContent
@@ -225,9 +235,9 @@ export function FilterPanel<K extends string>({
         </div>
         <SheetFooter className="flex-row items-center justify-between">
           <Button variant="ghost" onClick={onClear}>
-            清空筛选
+            {m.clear_filters()}
           </Button>
-          <Button onClick={() => setOpen(false)}>查看 {total} 个结果</Button>
+          <Button onClick={() => setOpen(false)}>{m.filter_view_results({ count: total })}</Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

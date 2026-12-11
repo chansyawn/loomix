@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { displayValues } from "../display-values";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
@@ -17,7 +18,7 @@ function MemberLinks({ groups, complete }: { groups: DressUpOutfit[]; complete: 
     <MembershipCell
       groups={groups}
       complete={complete}
-      noun="套装"
+      noun={m.outfit_set()}
       renderLink={(entry) => (
         <Link
           key={entry.id}
@@ -92,7 +93,7 @@ export function dressUpTableColumns(
     ),
     {
       id: "outfits",
-      header: "所属套装",
+      header: m.belongs_to_outfit(),
       width: 240,
       cell: (record) => (
         <MemberLinks groups={memberships.get(record.id) ?? []} complete={complete} />

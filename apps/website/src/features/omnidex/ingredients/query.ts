@@ -1,3 +1,4 @@
+import { getLocale } from "@/paraglide/runtime.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FilterGroup } from "../filter-panel";
 import type { IngredientBrowseData, IngredientListRow } from "./model";
@@ -47,7 +48,7 @@ function sortRecords<T extends Pick<IngredientListRow, "id" | "name">>(
   if (sort === "original") return;
   records.sort((a, b) =>
     sort === "recipes-desc"
-      ? recipeCount(b) - recipeCount(a) || a.name.localeCompare(b.name, "zh-CN")
-      : (sort === "name-desc" ? -1 : 1) * a.name.localeCompare(b.name, "zh-CN"),
+      ? recipeCount(b) - recipeCount(a) || a.name.localeCompare(b.name, getLocale())
+      : (sort === "name-desc" ? -1 : 1) * a.name.localeCompare(b.name, getLocale()),
   );
 }

@@ -1,6 +1,10 @@
 import { match } from "pinyin-pro";
 
-export const normalizeSearchText = (text: string) => text.normalize("NFKC").toLowerCase();
+export const normalizeSearchText = (text: string) =>
+  text
+    .normalize("NFKC")
+    .replace(/[ァ-ヶ]/gu, (character) => String.fromCodePoint(character.charCodeAt(0) - 0x60))
+    .toLowerCase();
 
 export function createNameMatcher(keyword: string): (name: string) => boolean {
   const term = normalizeSearchText(keyword.trim());

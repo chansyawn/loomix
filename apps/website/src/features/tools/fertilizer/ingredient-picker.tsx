@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { cn } from "cn";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useId, useRef, useState } from "react";
@@ -57,13 +58,13 @@ export function IngredientPicker({
     >
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold" id="fertilizer-picker">
-          选择原料
+          {m.choose_ingredient()}
         </h2>
         <span className="text-sm text-muted-foreground tabular-nums">{results.length} 种</span>
       </div>
       <SearchInput
-        placeholder="搜索原料名称"
-        ariaLabel="搜索原料"
+        placeholder={m.fertilizer_ingredient_search()}
+        ariaLabel={m.search_blend_ingredient()}
         value={query}
         onValueChange={setQuery}
       />
@@ -71,10 +72,10 @@ export function IngredientPicker({
         <Tabs
           value={filter}
           onValueChange={(next) => setFilter(next as IngredientFilter)}
-          aria-label="原料类型"
+          aria-label={m.ingredient_type()}
         >
           <TabsList>
-            <TabsTrigger value="all">全部</TabsTrigger>
+            <TabsTrigger value="all">{m.scope_all()}</TabsTrigger>
             {fertilizerEffects.map((effect) => (
               <TabsTrigger value={effect} key={effect}>
                 <ConceptIcon icon={icons[effect]} />
@@ -89,7 +90,7 @@ export function IngredientPicker({
             if (next !== null) setSort(next);
           }}
         >
-          <SelectTrigger aria-label="原料排序">
+          <SelectTrigger aria-label={m.ingredient_sort()}>
             <SelectValue>{ingredientSorts.find(({ value }) => value === sort)?.label}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -114,7 +115,9 @@ export function IngredientPicker({
           onToggle={onToggle}
         />
       ) : (
-        <p className="py-8 text-center text-sm text-muted-foreground">没有找到匹配的原料。</p>
+        <p className="py-8 text-center text-sm text-muted-foreground">
+          {m.no_matching_ingredient()}
+        </p>
       )}
     </section>
   );
@@ -225,11 +228,11 @@ function IngredientTile({
           >
             {source.currency && source.recycleAmount !== null ? (
               <>
-                <span className="sr-only">基础回收价</span>
+                <span className="sr-only">{m.base_sell_price()}</span>
                 <Money amount={source.recycleAmount} currency={source.currency} />
               </>
             ) : (
-              <MissingPrice label="无固定基础回收价" />
+              <MissingPrice label={m.no_fixed_recycle_price()} />
             )}
           </span>
         </span>
@@ -248,7 +251,7 @@ function IngredientTile({
               </span>
             ))
           ) : (
-            <span className="text-muted-foreground">无肥料点数</span>
+            <span className="text-muted-foreground">{m.no_fertilizer_points()}</span>
           )}
         </span>
       </span>

@@ -1,3 +1,4 @@
+import { unindexedPageHead } from "@/features/site-seo/head";
 import { Await, createFileRoute, useRouter } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { CatalogEntryPage } from "@/features/omnidex/entry-detail/catalog-entry-page";
@@ -13,6 +14,7 @@ import { prepareCatalogEntry } from "@/features/omnidex/entry-detail/entry-reque
 
 export const Route = createFileRoute("/catalog_/$id")({
   ssr: false,
+  head: unindexedPageHead,
   staticData: {
     detailNavigation: {
       activePath: catalogItem.to,

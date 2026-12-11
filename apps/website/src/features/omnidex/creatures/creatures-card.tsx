@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { CreatureItem, CreatureSeries } from "./model.ts";
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
 import { SeriesImage } from "../series-image";
@@ -22,7 +23,7 @@ export function CreatureSeriesCard({
         />
       }
       memberCount={series.creatureIds?.length ?? null}
-      unit="种生物"
+      unit={m.label_unit_creatures()}
     />
   );
 }

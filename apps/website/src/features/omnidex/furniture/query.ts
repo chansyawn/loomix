@@ -1,3 +1,6 @@
+import { localizedLabel } from "@/features/localization/display-label";
+import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages.js";
 import { filterValues, withOptionIcons } from "../filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FurnitureItem, FurnitureSet } from "./model.ts";
@@ -11,56 +14,69 @@ import { qualityNames } from "@/features/omnidex/quality";
 export type Option = { value: string; label: string };
 export type FilterGroup = ListFilterGroup<FilterKey>;
 
-function options(values: (string | null)[]): Option[] {
+function options(values: (string | null)[], labels?: Readonly<Record<string, string>>): Option[] {
+  const locale = getLocale();
   return [...new Set(values.map((value) => value ?? missing))]
-    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, "zh-CN")))
-    .map((value) => ({ value, label: value === missing ? "未提供" : value }));
+    .sort((a, b) =>
+      a === missing
+        ? 1
+        : b === missing
+          ? -1
+          : (labels?.[a] ?? a).localeCompare(labels?.[b] ?? b, locale),
+    )
+    .map((value) => ({
+      value,
+      label: value === missing ? m.missing() : (labels?.[value] ?? value),
+    }));
 }
 
 export function filterGroups(data: FurnitureData): FilterGroup[] {
   return [
     {
       key: "categories",
-      label: "分类",
+      label: m.category(),
       options: withOptionIcons(
-        categories.map((value) => ({ value, label: value })),
+        categories.map((value) => ({ value, label: localizedLabel(value) })),
         data.categoryIcons,
       ),
     },
     {
       key: "types",
-      label: "类型",
+      label: m.type(),
       options: withOptionIcons(
-        options(data.items.map((row) => row.furnitureCategory)),
+        options(
+          data.items.map((row) => row.furnitureCategory),
+          data.furnitureTypeLabels,
+        ),
         data.typeIcons,
       ),
     },
     {
       key: "qualities",
-      label: "品阶",
+      label: m.quality(),
       options: qualityNames
-        .map((label, value) => ({ value: String(value), label }))
+        .map((label, value) => ({ value: String(value), label: localizedLabel(label) }))
         .concat(
           [...data.items, ...data.sets].some((row) => row.quality === null)
-            ? [{ value: missing, label: "未提供" }]
+            ? [{ value: missing, label: m.missing() }]
             : [],
         ),
     },
     {
       key: "sets",
-      label: "所属套组",
+      label: m.set(),
       options: data.sets
         .map((set) => ({ value: String(set.id), label: set.name }))
-        .concat([{ value: ungrouped, label: "未归入套组" }]),
+        .concat([{ value: ungrouped, label: m.without_set() }]),
     },
     {
       key: "colors",
-      label: "颜色",
+      label: m.color(),
       options: options(data.items.flatMap((row) => filterValues(row.colors, missing))),
     },
     {
       key: "materials",
-      label: "材质",
+      label: m.material(),
       options: options(data.items.flatMap((row) => filterValues(row.materials, missing))),
     },
   ];
@@ -93,7 +109,8 @@ export function queryFurniture(data: FurnitureData, view: View, query: ViewQuery
   if (query.sort !== "original")
     filtered.sort((a, b) => {
       const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("name")) return direction * a.name.localeCompare(b.name, "zh-CN");
+      if (query.sort.startsWith("name"))
+        return direction * a.name.localeCompare(b.name, getLocale());
       if (a.quality === null) return b.quality === null ? 0 : 1;
       if (b.quality === null) return -1;
       return direction * (a.quality - b.quality);

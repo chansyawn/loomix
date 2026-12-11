@@ -6,7 +6,16 @@ import { ContextSchema, HashSchema, IdSchema } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 50;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 51;
+export const translatedWebsiteLocales = ["zh-Hant", "en", "ja"] as const;
+export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
+export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
+const websiteViewLocales = [
+  ...ContextSchema.shape.locale.options,
+  ...translatedWebsiteLocales,
+] as const;
+export type WebsiteViewLocale = (typeof websiteViewLocales)[number];
+const WebsiteViewLocaleSchema = z.enum(websiteViewLocales);
 export const WebsiteResourceFormatVersionSchema = z.literal(WEBSITE_RESOURCE_FORMAT_VERSION);
 export const WEBSITE_IMAGE_INVENTORY_FILE = "image-inventory.json";
 export const detailKinds = ["catalog", "neighbors", "starsea-islets", "vignettes"] as const;
@@ -57,13 +66,15 @@ export function isViewPath(value: string): value is ViewPath {
   return id !== undefined && detailId(id) !== null;
 }
 
-export function viewFile(locale: Dataset["context"]["locale"], view: ViewPath): string {
+export function viewFile(locale: WebsiteViewLocale, view: ViewPath): string {
   return `${locale}/${view}.json`;
 }
 
 export function isViewFile(file: string): boolean {
-  const match = /^(zh-CN|en-US)\/(.+)\.json$/.exec(file);
-  return match !== null && isViewPath(match[2]!);
+  const match = /^([^/]+)\/(.+)\.json$/.exec(file);
+  return (
+    match !== null && WebsiteViewLocaleSchema.safeParse(match[1]).success && isViewPath(match[2]!)
+  );
 }
 
 export function websiteViewPaths(dataset: Dataset): ViewPath[] {
@@ -186,7 +197,7 @@ const staticViewSchemas = {
 } satisfies Record<(typeof staticViewPaths)[number], z.ZodType>;
 const viewDocument = z.strictObject({
   formatVersion: WebsiteResourceFormatVersionSchema,
-  locale: ContextSchema.shape.locale,
+  locale: WebsiteViewLocaleSchema,
   viewPath: z.string().refine(isViewPath),
   images: image.array(),
   data: z.unknown(),
@@ -194,7 +205,7 @@ const viewDocument = z.strictObject({
 const assetPath = /^assets\/[a-f0-9]{64}\.webp$/;
 type ImageFile = z.infer<typeof image>;
 
-export function createViewEncoder(index: ImageIndex, locale: Dataset["context"]["locale"]) {
+export function createViewEncoder(index: ImageIndex, locale: WebsiteViewLocale) {
   const byPath = new Map(
     index.images.map(({ file, sha256, width, height }) => [file, { sha256, width, height }]),
   );
@@ -221,11 +232,7 @@ export function createViewEncoder(index: ImageIndex, locale: Dataset["context"][
   };
 }
 
-export function decodeView(
-  input: unknown,
-  locale: Dataset["context"]["locale"],
-  viewPath: ViewPath,
-) {
+export function decodeView(input: unknown, locale: WebsiteViewLocale, viewPath: ViewPath) {
   const document = viewDocument.parse(input);
   if (document.viewPath !== viewPath || document.locale !== locale)
     throw new Error(`网站资料的路径或语言不符：${viewPath}`);

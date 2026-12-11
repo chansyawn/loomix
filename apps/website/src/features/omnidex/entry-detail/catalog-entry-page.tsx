@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { EntryOverview } from "./entry-overview";
 import { CatalogTitleMetadata, overviewFieldGroups } from "./overview-fields";
 import type { CatalogEntryDetail } from "./catalog-entry-detail";
@@ -115,10 +116,12 @@ export function CatalogEntryPage({
   if (flowerDyeing)
     detailSections.push({
       id: "flower-dyeing",
-      title: "用于染发",
+      title: m.for_hair_dyeing(),
       content: (
         <>
-          <p className="mb-3 text-xs text-muted-foreground">染发匹配色 · {flowerDyeing.tag}</p>
+          <p className="mb-3 text-xs text-muted-foreground">
+            {m.dye_matching_color()} {flowerDyeing.tag}
+          </p>
           <FlowerDyeingResults
             heading="h3"
             flowerName={entry.name}

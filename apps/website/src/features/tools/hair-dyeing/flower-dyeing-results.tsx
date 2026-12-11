@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { cn } from "cn";
 import { SwatchFace } from "@/features/omnidex/dress-up/swatch-face";
 import {
@@ -22,13 +23,13 @@ export function FlowerDyeingResults({
   if (!results.length)
     return (
       <Empty>
-        <EmptyDescription>当前条件下没有可染发色</EmptyDescription>
+        <EmptyDescription>{m.no_matching_dye()}</EmptyDescription>
       </Empty>
     );
   return (
-    <section aria-label="可染发色" className="@container/dyeing text-sm">
+    <section aria-label={m.available_hair_color()} className="@container/dyeing text-sm">
       <Heading className={cn("mb-2 font-semibold", Heading === "h2" ? "text-xl" : "text-sm")}>
-        可染发色 <ResultCount count={results.length} />
+        {m.available_hair_color()} <ResultCount count={results.length} />
       </Heading>
       <Accordion>
         {results.map(({ group, single, partners }) => (
@@ -49,9 +50,14 @@ export function FlowerDyeingResults({
             </AccordionTrigger>
             <AccordionContent>
               <CandidateShades group={group} />
-              {single && <p className="mt-2">单独使用{flowerName}即可染出此色系。</p>}
+              {single && (
+                <p className="mt-2">
+                  {m.use_alone()}
+                  {m.hair_color_use_flower({ name: flowerName })}
+                </p>
+              )}
               {partners.length > 0 && (
-                <MaterialPanel label="搭配花材" inset="flush">
+                <MaterialPanel label={m.flower_pairing()} inset="flush">
                   {partners.map(({ tag, flowers }) => (
                     <MaterialGroup
                       key={tag}

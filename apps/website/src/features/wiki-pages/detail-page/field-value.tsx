@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
@@ -51,7 +52,7 @@ export function FieldValue({ field }: { field: DetailField }) {
           {field.value}
           {field.retry && (
             <Button variant="link" size="xs" className="ml-2" onClick={field.retry}>
-              重试
+              {m.retry()}
             </Button>
           )}
         </div>

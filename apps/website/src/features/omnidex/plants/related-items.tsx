@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { relatedItemLocation } from "../entry-location";
@@ -12,11 +13,11 @@ export function PlantDropsInfo({ drops }: { drops: PlantDrops }) {
           {drops.groups.length > 1 && <h3 className="text-sm font-medium">{group.treeName}</h3>}
           {[
             {
-              title: "果实产物",
+              title: m.fruit_yields(),
               entries: group.entries.filter((entry) => entry.source === "fruit"),
             },
             {
-              title: "砍树掉落",
+              title: m.tree_drops(),
               entries: group.entries.filter((entry) => entry.source === "felling"),
             },
           ].map(

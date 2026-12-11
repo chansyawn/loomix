@@ -8,6 +8,7 @@ import { formatFurnitureSize } from "./size";
 export type FurnitureData = {
   categoryIcons?: NamedImages;
   typeIcons?: NamedImages;
+  furnitureTypeLabels?: Readonly<Record<string, string>>;
   sets: FurnitureSet[];
   items: FurnitureItem[];
 };

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
@@ -23,7 +24,7 @@ export function PlantSeriesCard({ series }: { series: PlantsTab<"series">["rows"
         />
       }
       memberCount={series.memberCount}
-      unit="种植物"
+      unit={m.label_unit_plants()}
     />
   );
 }

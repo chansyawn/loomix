@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { addRelationField } from "../detail-relations";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
@@ -31,7 +32,11 @@ export function seedDetailPresentation(
   if (growth.kind === "crop" && growth.harvestCount !== null)
     resultFields.push(quantityField("收获茬数", `${growth.harvestCount} 茬`));
   const sections: DetailSection[] = [
-    { id: "plant-growth-heading", title: "生长阶段", content: <SeedGrowthStages seed={record} /> },
+    {
+      id: "plant-growth-heading",
+      title: m.growth_stage(),
+      content: <SeedGrowthStages seed={record} />,
+    },
   ];
   return {
     image: <ResourceImage image={record.image} alt={record.name} eager />,

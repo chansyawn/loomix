@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { Shop, ShopId } from "@loomix/schema/catalog";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import {
@@ -21,7 +22,7 @@ import { ShopPriceTable } from "./table";
 
 export function ShopPageLoading() {
   return (
-    <ListPage title="商店" loading>
+    <ListPage title={m.nav_shops()} loading>
       <Skeleton className="h-64 w-full max-w-5xl" />
     </ListPage>
   );
@@ -74,7 +75,7 @@ export function ShopPage({
         }}
       >
         <div className="w-fit max-w-full scrollbar-none overflow-x-auto rounded-2xl">
-          <TabsList aria-label="切换商店" className="w-max">
+          <TabsList aria-label={m.shop_switch()} className="w-max">
             {shops.map(({ id, name }) => (
               <TabsTrigger key={id} value={id} className="flex-none">
                 {name}
@@ -87,8 +88,8 @@ export function ShopPage({
             <div className="flex flex-wrap items-center gap-2.5">
               <SearchInput
                 className="min-w-48 flex-1 sm:max-w-sm"
-                ariaLabel="搜索物品名称"
-                placeholder="搜索物品名称或拼音…"
+                ariaLabel={m.item_search_name()}
+                placeholder={m.item_query_placeholder()}
                 value={selection.q}
                 onValueChange={(q, replace) => change({ q }, replace)}
               />
@@ -97,7 +98,7 @@ export function ShopPage({
           </div>
           <ListResultsSummary
             total={rows.length}
-            unit="个物品"
+            unit={m.label_unit_items()}
             chips={chips}
             onClear={chips.length ? clearFilters : undefined}
           />
@@ -116,7 +117,7 @@ export function ShopPage({
               </p>
               {chips.length > 0 && (
                 <Button variant="outline" size="sm" onClick={clearFilters}>
-                  清除条件
+                  {m.clear_conditions()}
                 </Button>
               )}
             </div>

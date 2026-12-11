@@ -1,3 +1,4 @@
+import { getLocale } from "@/paraglide/runtime.js";
 import { stripSearchParams } from "@tanstack/react-router";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { categoryNames, type CatalogCategory } from "@/features/omnidex/category";
@@ -16,7 +17,7 @@ const wearers = [
   { value: "player", label: "玩家款" },
   { value: "neighbor", label: "友邻款" },
 ] as const;
-const byName = new Intl.Collator("zh-CN-u-co-pinyin", { numeric: true });
+const byName = () => new Intl.Collator(getLocale(), { numeric: true });
 
 export type PriceDirection = (typeof priceDirections)[number];
 export type PriceSort = z.output<typeof priceSort>;
@@ -62,7 +63,7 @@ export function shopFilterOptions(data: ShopView) {
     return {
       categoryLabel: "服饰类别",
       categories: Array.from(availableCategories)
-        .sort(byName.compare)
+        .sort(byName().compare)
         .map((value) => ({ value, label: value })),
       quotes: [],
       wearers,
@@ -132,7 +133,8 @@ export function queryShopPrices(data: ShopView, search: ShopSearch) {
   const matchName = createNameMatcher(search.q);
   const wardrobe = data.shop.id === "neighborWardrobe";
   const direction = search.direction === "asc" ? 1 : -1;
-  const cmpName = (left: ShopRow, right: ShopRow) => byName.compare(left.name, right.name);
+  const compare = byName().compare;
+  const cmpName = (left: ShopRow, right: ShopRow) => compare(left.name, right.name);
   const rows = Array.from(data.rowsByItemId.values()).filter(
     (row) =>
       matchName(row.name) &&

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { CatalogCardKind } from "@loomix/schema/catalog";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { DetailFieldList } from "@/features/wiki-pages/detail-page/detail-field-list";
@@ -42,7 +43,7 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
   if (card.acquisitionHints?.length) {
     fields.push({
       kind: "textList",
-      label: "获取方式",
+      label: m.acquisition(),
       value: card.acquisitionHints,
       separator: " ·",
     });
@@ -50,7 +51,7 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
   if (detail?.trees.length) {
     fields.push({
       kind: "entries",
-      label: "来源树木",
+      label: m.source_tree(),
       value: detail.trees.map((tree) => ({
         ...catalogRelationEntry(tree),
         destination: { ...catalogEntryLocation(tree), hash: plantDropsAnchor },
@@ -62,14 +63,14 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
   if (detail?.purchase?.length) {
     fields.push({
       kind: "content",
-      label: "购买报价",
+      label: m.purchase_offer(),
       value: <ItemPurchasePrices name={card.name} quotes={detail.purchase} />,
     });
   }
   if (detail?.recycle.length) {
     fields.push({
       kind: "content",
-      label: "回收价格",
+      label: m.recycle_price(),
       value: <ItemRecyclePrices name={card.name} quotes={detail.recycle} />,
     });
   }

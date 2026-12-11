@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import {
   GameplayRelationItem,
@@ -15,10 +16,10 @@ export function FurnitureRecipes({ recipes }: { recipes: Recipe[] }) {
         <li key={id} className="grid min-w-0 gap-2">
           {recipes.length > 1 && <h3 className="text-sm font-medium">{name}</h3>}
           {materials === null ? (
-            <p className="text-sm text-muted-foreground">材料信息未确认</p>
+            <p className="text-sm text-muted-foreground">{m.materials_unconfirmed()}</p>
           ) : materials.length > 0 ? (
             <ul
-              aria-label="制作材料"
+              aria-label={m.crafting_materials()}
               className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2"
             >
               {materials.map(({ item, itemId, quantity }) => {
@@ -37,9 +38,11 @@ export function FurnitureRecipes({ recipes }: { recipes: Recipe[] }) {
               })}
             </ul>
           ) : materialsIncomplete ? null : (
-            <p className="text-sm text-muted-foreground">无需材料</p>
+            <p className="text-sm text-muted-foreground">{m.no_materials()}</p>
           )}
-          {materialsIncomplete && <p className="text-sm text-muted-foreground">材料未完整收录</p>}
+          {materialsIncomplete && (
+            <p className="text-sm text-muted-foreground">{m.materials_incomplete()}</p>
+          )}
         </li>
       ))}
     </ul>

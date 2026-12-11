@@ -22,8 +22,14 @@ const previewOrigin = "https://pr-42.preview.loomix.fun";
 function previewResponse(pathname: string, onlineBinding = binding): Response {
   const headers = { "x-robots-tag": "noindex" };
   if (pathname === "/resource-binding.json") return Response.json(onlineBinding, { headers });
-  const contentType = pathname === "/" ? "text/html" : "image/png";
-  return new Response(null, { headers: { ...headers, "content-type": contentType } });
+  if (pathname === "/")
+    return new Response(null, { status: 307, headers: { location: "/zh-hant" } });
+  const locale = { "/zh-hans": "zh-Hans", "/zh-hant": "zh-Hant", "/en": "en", "/ja": "ja" }[
+    pathname
+  ];
+  return new Response(locale ? `<html lang="${locale}"></html>` : null, {
+    headers: { ...headers, "content-type": locale ? "text/html" : "image/png" },
+  });
 }
 
 test.each(["http://example.com", "https://user@example.com"])(
@@ -35,44 +41,43 @@ test.each(["http://example.com", "https://user@example.com"])(
   },
 );
 
-test.each(["/", "/logo.png"])("rejects an unavailable Preview endpoint %s", async (pathname) => {
-  const request = vi.fn<typeof fetch>().mockImplementation(async (input) => {
-    const url = new URL(input instanceof Request ? input.url : input);
-    return new Response(null, {
-      status: url.pathname === pathname ? 503 : 200,
-      headers: {
-        "content-type": url.pathname === "/" ? "text/html" : "image/png",
-        "x-robots-tag": "noindex",
-      },
+test.each(["/zh-hans", "/logo.png"])(
+  "rejects an unavailable Preview endpoint %s",
+  async (pathname) => {
+    const request = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+      const url = new URL(input instanceof Request ? input.url : input);
+      return url.pathname === pathname
+        ? new Response(null, { status: 503 })
+        : previewResponse(url.pathname);
     });
-  });
-  await expect(verifyPreview("https://pr-42.preview.loomix.fun", binding, request)).rejects.toThrow(
-    `Preview ${pathname} returned HTTP 503`,
-  );
-});
+    await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow(
+      `Preview ${pathname} returned HTTP 503`,
+    );
+  },
+);
 
 test("rejects HTML fallback responses for a static asset", async () => {
-  const request = vi.fn<typeof fetch>().mockImplementation(
-    async () =>
-      new Response("fallback", {
-        headers: { "content-type": "text/html", "x-robots-tag": "noindex" },
-      }),
-  );
-  await expect(verifyPreview("https://pr-42.preview.loomix.fun", binding, request)).rejects.toThrow(
+  const request = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    return url.pathname === "/logo.png"
+      ? new Response("fallback", {
+          headers: { "content-type": "text/html", "x-robots-tag": "noindex" },
+        })
+      : previewResponse(url.pathname);
+  });
+  await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow(
     "Preview /logo.png must return image/png",
   );
 });
 
-test.each(["/", "/logo.png"])("requires noindex on %s", async (pathname) => {
+test.each(["/zh-hans", "/logo.png"])("requires noindex on %s", async (pathname) => {
   const request = vi.fn<typeof fetch>().mockImplementation(async (input) => {
     const url = new URL(input instanceof Request ? input.url : input);
-    const headers = new Headers({
-      "content-type": url.pathname === "/" ? "text/html" : "image/png",
-    });
-    if (url.pathname !== pathname) headers.set("x-robots-tag", "noindex");
-    return new Response(null, { headers });
+    const response = previewResponse(url.pathname);
+    if (url.pathname === pathname) response.headers.delete("x-robots-tag");
+    return response;
   });
-  await expect(verifyPreview("https://pr-42.preview.loomix.fun", binding, request)).rejects.toThrow(
+  await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow(
     `Preview ${pathname} is missing noindex`,
   );
 });
@@ -95,7 +100,7 @@ test.each([
     return previewResponse(url.pathname, { ...binding, ...patch });
   });
   await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow("资源绑定不符");
-  expect(request).toHaveBeenCalledTimes(3);
+  expect(request).toHaveBeenCalledTimes(7);
 });
 
 test("空详情和空图片的预览包仅以预览来源下载五个资源样本", async () => {
@@ -133,6 +138,10 @@ test("空详情和空图片的预览包仅以预览来源下载五个资源样�
       [
         "/",
         "/logo.png",
+        "/zh-hans",
+        "/zh-hant",
+        "/en",
+        "/ja",
         "/resource-binding.json",
         "/releases/current/_complete.json",
         "/releases/current/resource-manifest.json",

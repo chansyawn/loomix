@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { shopLocation } from "@/features/shops/location";
@@ -97,7 +98,7 @@ function RecipeIngredient({
               }}
             />
           ) : (
-            <MissingPrice label="无回收报价" />
+            <MissingPrice label={m.no_recycle_offer()} />
           )}
         </span>
       }
@@ -159,7 +160,8 @@ export function DishRecipeSlots({
     setSearchExpansion({ hash: expansion.hash, overrides });
   }
 
-  if (!slots.length) return <p className="text-sm text-muted-foreground">食材条件尚未确认</p>;
+  if (!slots.length)
+    return <p className="text-sm text-muted-foreground">{m.unconfirmed_ingredients()}</p>;
 
   const searching = keyword.trim() !== "";
   const query = recipeCandidateQuery(keyword, sort, (id) => prices?.byItem[id]?.price);
@@ -189,8 +191,8 @@ export function DishRecipeSlots({
         <div className="@container/ingredient-tools p-1">
           <div className="grid items-center gap-2 @min-[20rem]/ingredient-tools:grid-cols-[minmax(0,1fr)_10.25rem]">
             <SearchInput
-              ariaLabel="搜索候选食材"
-              placeholder="搜索候选食材"
+              ariaLabel={m.recipe_candidate_search()}
+              placeholder={m.recipe_candidate_search()}
               value={keyword}
               onValueChange={(next) => {
                 setKeyword(next);
@@ -205,7 +207,7 @@ export function DishRecipeSlots({
                 if (next !== null) setSort(next);
               }}
             >
-              <SelectTrigger aria-label="候选食材排序" className="w-full">
+              <SelectTrigger aria-label={m.recipe_candidate_sort()} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -242,7 +244,7 @@ export function DishRecipeSlots({
           const anchor = gameplayAnchor("slot", slot.position);
           const label = (
             <span className="w-12 shrink-0 font-medium whitespace-nowrap">
-              食材 {slot.position}
+              {m.ingredients()} {slot.position}
             </span>
           );
           if (slot.kind === "item")
@@ -256,7 +258,7 @@ export function DishRecipeSlots({
                 {slot.item ? (
                   <RecipeIngredient item={slot.item} prices={prices} inline />
                 ) : (
-                  <span className="text-muted-foreground">材料未完整收录</span>
+                  <span className="text-muted-foreground">{m.materials_incomplete()}</span>
                 )}
               </div>
             );

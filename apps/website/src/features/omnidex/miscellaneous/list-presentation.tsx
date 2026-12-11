@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { itemDisplayPresentation } from "../item-display-card";
 import { PackageIcon, SparklesIcon } from "lucide-react";
 import type { ListTab } from "@/features/wiki-pages/list-page/page";
@@ -8,8 +9,13 @@ type Tab = MiscellaneousSearch["tab"];
 
 export function miscellaneousTabs(counts?: Record<Tab, number>): ListTab<Tab>[] {
   return [
-    { value: "items", label: "材料", icon: <PackageIcon />, count: counts?.items },
-    { value: "utilities", label: "道具", icon: <SparklesIcon />, count: counts?.utilities },
+    { value: "items", label: m.materials(), icon: <PackageIcon />, count: counts?.items },
+    {
+      value: "utilities",
+      label: m.utility_item(),
+      icon: <SparklesIcon />,
+      count: counts?.utilities,
+    },
   ];
 }
 

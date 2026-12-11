@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
@@ -84,7 +85,7 @@ export function recordColumns<
     catalogNameColumn<T>(),
     {
       id: "quality",
-      header: "品阶",
+      header: m.quality(),
       width: 112,
       sortable: true,
       value: (record) => record.quality,

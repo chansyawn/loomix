@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Skeleton } from "@/ui/components/skeleton";
@@ -75,7 +76,11 @@ export function ItemDisplayCard({
             {subtitle}
           </span>
         ) : null}
-        {quality === null ? null : <span className="sr-only">品阶 {qualityNames[quality]}</span>}
+        {quality === null ? null : (
+          <span className="sr-only">
+            {m.quality()} {qualityNames[quality]}
+          </span>
+        )}
       </div>
     </Link>
   );

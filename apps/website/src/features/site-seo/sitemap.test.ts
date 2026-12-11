@@ -1,3 +1,4 @@
+import { locales } from "@/features/localization/locales";
 import { expect, test } from "vite-plus/test";
 import { sitemapPaths, sitemapResponse } from "./sitemap";
 
@@ -9,8 +10,14 @@ test("lists each public route once using its absolute production URL", async () 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("application/xml; charset=utf-8");
   expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
-  expect(locations).toEqual(sitemapPaths.map((path) => `https://loomix.fun${path}`));
-  expect(new Set(locations).size).toBe(sitemapPaths.length);
+  expect(locations).toEqual(
+    sitemapPaths.flatMap((path) =>
+      locales.map(
+        (locale) => `https://loomix.fun/${locale.toLowerCase()}${path === "/" ? "" : path}`,
+      ),
+    ),
+  );
+  expect(new Set(locations).size).toBe(sitemapPaths.length * locales.length);
 });
 
 test("returns only headers for HEAD", async () => {

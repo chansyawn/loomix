@@ -9,7 +9,7 @@
     "dev": "vp run website#dev",
     "test": "vp run -r test",
     "build": "vp run -r build",
-    "prepare": "vp config"
+    "prepare": "vp config && node apps/website/paraglide.config.ts"
   },
   "devDependencies": {
     "@shadcn/lint": "catalog:",

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
@@ -57,17 +58,22 @@ export function VignetteListPage({
           />
         }
       />
-      <ListResultsSummary total={visible.length} unit="处小栖地" chips={chips} onClear={clear} />
+      <ListResultsSummary
+        total={visible.length}
+        unit={m.label_unit_vignettes()}
+        chips={chips}
+        onClear={clear}
+      />
       <ListResults
         layout={layoutState.layout}
         resultKey={JSON.stringify([search.site, search.q])}
         rows={visible}
         columns={vignetteColumns(origin)}
         getRowId={(entry) => String(entry.id)}
-        label="小栖地表格"
+        label={m.vignette_table()}
         grid={grid}
         renderCard={(entry) => <VignetteCard entry={entry} origin={origin} />}
-        empty={<ListEmpty title="小栖地" onClear={entries.length ? clear : undefined} />}
+        empty={<ListEmpty title={m.nav_vignettes()} onClear={entries.length ? clear : undefined} />}
       />
     </ListPage>
   );

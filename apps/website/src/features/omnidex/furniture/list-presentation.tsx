@@ -1,18 +1,27 @@
+import { m } from "@/paraglide/messages.js";
 import { ArmchairIcon, LayersIcon } from "lucide-react";
 import type { ListTab } from "@/features/wiki-pages/list-page/page";
 import { collectionDisplayPresentation } from "../collection-display-card";
 import { itemDisplayPresentation } from "../item-display-card";
 import type { View } from "./search";
 
-export const title = "家具";
-export const tabs: ListTab<"items" | "sets">[] = [
-  { value: "items", label: "家具单件", icon: <ArmchairIcon /> },
-  { value: "sets", label: "家具套组", icon: <LayersIcon /> },
+export const title = m.nav_furniture;
+export const tabs = (): ListTab<"items" | "sets">[] => [
+  { value: "items", label: m.furniture_items(), icon: <ArmchairIcon /> },
+  { value: "sets", label: m.furniture_sets(), icon: <LayersIcon /> },
 ];
 export function listPresentation(view: View) {
   const entry = {
-    items: { unit: "件家具", searchLabel: "搜索家具名称", placeholder: "搜索家具名称或拼音…" },
-    sets: { unit: "个套组", searchLabel: "搜索套组名称", placeholder: "搜索套组名称或拼音…" },
+    items: {
+      unit: m.furniture_item_unit(),
+      searchLabel: m.furniture_item_search(),
+      placeholder: m.furniture_item_placeholder(),
+    },
+    sets: {
+      unit: m.furniture_set_unit(),
+      searchLabel: m.furniture_set_search(),
+      placeholder: m.furniture_set_placeholder(),
+    },
   }[view];
   return {
     ...entry,

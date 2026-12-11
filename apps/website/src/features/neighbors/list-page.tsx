@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
@@ -49,17 +50,27 @@ export function NeighborsPage({
           />
         }
       />
-      <ListResultsSummary total={results.length} unit="位友邻" chips={chips} onClear={clear} />
+      <ListResultsSummary
+        total={results.length}
+        unit={m.label_unit_neighbors()}
+        chips={chips}
+        onClear={clear}
+      />
       <ListResults
         layout={layoutState.layout}
         resultKey={JSON.stringify([search.galaxy, search.q])}
         rows={results}
         columns={neighborColumns}
         getRowId={(neighbor) => String(neighbor.id)}
-        label="友邻表格"
+        label={m.neighbor_table()}
         grid={grid}
         renderCard={(neighbor) => <NeighborCard neighbor={neighbor} />}
-        empty={<ListEmpty title="友邻" onClear={data.neighbors.length ? clear : undefined} />}
+        empty={
+          <ListEmpty
+            title={m.nav_neighbors()}
+            onClear={data.neighbors.length ? clear : undefined}
+          />
+        }
       />
     </ListPage>
   );

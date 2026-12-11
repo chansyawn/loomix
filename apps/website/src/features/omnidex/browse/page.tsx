@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
@@ -59,7 +60,7 @@ export function CatalogPage({
         {...toolbar}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions, onChange: (sort) => update({ sort }) }}
+        sort={{ value: query.sort, options: sortOptions(), onChange: (sort) => update({ sort }) }}
         {...layoutState}
         filters={
           <FilterPanel
@@ -72,21 +73,26 @@ export function CatalogPage({
             renderGroupControls={(group) =>
               group.key === "tags" ? (
                 <ToggleGroup
-                  aria-label="标签匹配方式"
+                  aria-label={m.tag_match_mode()}
                   value={[query.tagMode]}
                   onValueChange={([mode]) => {
                     if (mode === "and" || mode === "or") update({ tagMode: mode });
                   }}
                 >
-                  <ToggleGroupItem value="and">满足全部（AND）</ToggleGroupItem>
-                  <ToggleGroupItem value="or">满足任一（OR）</ToggleGroupItem>
+                  <ToggleGroupItem value="and">{m.match_all_tags()}</ToggleGroupItem>
+                  <ToggleGroupItem value="or">{m.match_any_tag()}</ToggleGroupItem>
                 </ToggleGroup>
               ) : null
             }
           />
         }
       />
-      <ListResultsSummary total={result.total} unit="条记录" chips={chips} onClear={clear} />
+      <ListResultsSummary
+        total={result.total}
+        unit={m.label_unit_records()}
+        chips={chips}
+        onClear={clear}
+      />
       <ListResults
         layout={layout}
         resultKey={resultKey}
@@ -100,7 +106,7 @@ export function CatalogPage({
         renderCard={(record) => (
           <ItemDisplayCard item={record} subtitle={categoryNames[record.category]} />
         )}
-        empty={<ListEmpty title={"物品"} onClear={data.rows.length ? clear : undefined} />}
+        empty={<ListEmpty title={m.search_item()} onClear={data.rows.length ? clear : undefined} />}
       />
     </ListPage>
   );

@@ -1,3 +1,4 @@
+import { getLocale } from "@/paraglide/runtime.js";
 import { filterValues, withOptionIcons } from "../filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { CreatureItem, CreatureSeries } from "./model.ts";
@@ -10,7 +11,7 @@ import type { FilterKey, View, ViewQuery } from "./search";
 
 function options(values: (string | null)[]) {
   return [...new Set(values.map((value) => value || missing))]
-    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, "zh-CN")))
+    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, getLocale())))
     .map((value) => ({ value, label: value === missing ? "未提供" : value }));
 }
 export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
@@ -131,7 +132,8 @@ export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery
   if (query.sort !== "original")
     filtered.sort((a, b) => {
       const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("name")) return direction * a.name.localeCompare(b.name, "zh-CN");
+      if (query.sort.startsWith("name"))
+        return direction * a.name.localeCompare(b.name, getLocale());
       if (a.quality === null) return b.quality === null ? 0 : 1;
       if (b.quality === null) return -1;
       return direction * (a.quality - b.quality);

@@ -1,3 +1,4 @@
+import { getLocale } from "@/paraglide/runtime.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FilterGroup } from "../filter-types";
 import { qualityNames } from "@/features/omnidex/quality";
@@ -20,7 +21,7 @@ export function queryCatalog(data: CatalogBrowse, query: CatalogQuery) {
     rows.sort((a, b) => {
       const direction = query.sort.endsWith("desc") ? -1 : 1;
       if (query.sort.startsWith("name"))
-        return direction * a.name.localeCompare(b.name, "zh-CN") || a.id - b.id;
+        return direction * a.name.localeCompare(b.name, getLocale()) || a.id - b.id;
       if (a.quality === null) return b.quality === null ? a.id - b.id : 1;
       if (b.quality === null) return -1;
       return direction * (a.quality - b.quality) || a.id - b.id;

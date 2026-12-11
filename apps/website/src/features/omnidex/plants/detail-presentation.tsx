@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { addRelationField, collectionMembers } from "../detail-relations";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
@@ -20,7 +21,7 @@ function addSeedField(
   if (!seeds.length) return;
   fields.push({
     kind: "entries",
-    label: "来源种子",
+    label: m.source_seed(),
     anchor: "plant-seeds",
     fullWidth: seeds.length > 2,
     value: seeds.map((seed) => ({
@@ -74,7 +75,7 @@ function plantOrSeriesPresentation(
     if (detail.matureForms.length)
       sourceFields.push({
         kind: "entries",
-        label: "来源植株的成熟形态",
+        label: m.source_mature_plant(),
         anchor: "plant-mature",
         fullWidth: true,
         value: detail.matureForms.map(({ key, stage, seeds }) => ({
@@ -96,14 +97,14 @@ function plantOrSeriesPresentation(
     if (detail.record.summary.drops.groups.length > 0)
       sections.push({
         id: plantDropsAnchor,
-        title: "产物与掉落",
+        title: m.produce_and_drops(),
         content: <PlantDropsInfo drops={detail.record.summary.drops} />,
       });
   }
   if (detail.hybridization.length)
     sections.push({
       id: flowerHybridizationSectionId,
-      title: "杂交配方",
+      title: m.hybridization_recipe(),
       content: (
         <FlowerHybridization
           series={detail.hybridization}

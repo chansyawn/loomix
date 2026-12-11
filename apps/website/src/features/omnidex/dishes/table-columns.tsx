@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { displayValues } from "../display-values";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
@@ -19,7 +20,7 @@ function MemberLinks({ groups, complete }: { groups: Series[]; complete: boolean
     <MembershipCell
       groups={groups}
       complete={complete}
-      noun="系列"
+      noun={m.search_series()}
       renderLink={(entry) => (
         <Link
           key={entry.id}
@@ -73,7 +74,7 @@ export function dishesTableColumns(view: View, groups: Series[] = []): ListColum
     ),
     {
       id: "series",
-      header: "所属系列",
+      header: m.belongs_to_series(),
       width: 240,
       cell: (record) => (
         <MemberLinks groups={memberships.get(record.id) ?? []} complete={complete} />

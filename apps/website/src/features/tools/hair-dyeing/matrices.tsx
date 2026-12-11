@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { cn } from "cn";
 import { CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -41,11 +42,11 @@ export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
   const tags = allowedFlowerTags(data, selection);
   return (
     <div className="min-w-0 *:scroll-ps-20 @md/dyeing:*:overflow-visible">
-      <Table aria-label="染发配方与花材总览" className="min-w-md table-fixed text-center">
+      <Table aria-label={m.hair_recipe_overview()} className="min-w-md table-fixed text-center">
         <thead className="sticky top-0 z-30 bg-muted text-xs">
           <tr className="*:h-8 *:font-semibold">
             <th scope="col" className={cn(rowHeadingClass, "w-20 bg-muted")}>
-              匹配色
+              {m.match_color()}
             </th>
             {data.colors.map((tag) => (
               <th
@@ -175,15 +176,17 @@ function SectionRow({
 function RecipeRows({ data, selection, onPick }: MatrixProps) {
   const preview = recipePreview(data, selection);
   return (
-    <tbody id="dye-pairs" aria-label="配方" className="text-xs [&_td]:p-px">
+    <tbody id="dye-pairs" aria-label={m.recipe()} className="text-xs [&_td]:p-px">
       <SectionRow
-        title="配方"
+        title={m.recipe()}
         columns={data.colors.length}
         label={preview?.label}
         summary={preview?.summary}
-        hint="花色搭配不分先后，点色块查看配方"
+        hint="{m.flower_pairing_explanation()}"
       >
-        {preview?.swatches?.length === 0 && <span className="text-muted-foreground">暂无色卡</span>}
+        {preview?.swatches?.length === 0 && (
+          <span className="text-muted-foreground">{m.no_color_swatches()}</span>
+        )}
         {preview?.swatches?.map((swatch, index) => (
           <span
             key={swatch.id}
@@ -195,7 +198,7 @@ function RecipeRows({ data, selection, onPick }: MatrixProps) {
             <SwatchFace shape="color" color={swatch.color} className="block size-6" />
           </span>
         ))}
-        <span className="text-muted-foreground">— 表示已过滤</span>
+        <span className="text-muted-foreground">{m.filtered_indicator()}</span>
       </SectionRow>
       {data.matrix.map((row, index) => (
         <tr key={data.colors[index]}>
@@ -234,9 +237,9 @@ function FlowerRows({
       : "点花材格查看花名并筛选配方";
   return (
     <>
-      <tbody id="dye-flowers" aria-label="花材" className="text-xs [&_td]:p-px">
+      <tbody id="dye-flowers" aria-label={m.flower_material()} className="text-xs [&_td]:p-px">
         <SectionRow
-          title="花材"
+          title={m.flower_material()}
           columns={data.colors.length}
           label={preview?.label}
           summary={preview?.summary}
@@ -257,7 +260,7 @@ function FlowerRows({
               const flowers = family.flowersByColor.get(tag);
               if (!flowers?.length)
                 return (
-                  <td key={tag} aria-label="无花材">
+                  <td key={tag} aria-label={m.no_flower()}>
                     ·
                   </td>
                 );
@@ -313,7 +316,7 @@ function FlowerRows({
       <tfoot className="bg-muted text-xs font-medium">
         <tr className="tabular-nums *:py-2">
           <th scope="row" className={cn(rowHeadingClass, "bg-muted")}>
-            各色合计
+            {m.flower_color_total()}
           </th>
           {data.colors.map((tag) => (
             <td key={tag}>{tags && !tags.has(tag) ? 0 : (counts?.get(tag) ?? 0)}</td>

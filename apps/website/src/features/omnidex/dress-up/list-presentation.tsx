@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ShirtIcon, LayersIcon, SparklesIcon, UsersIcon, WrenchIcon } from "lucide-react";
 import type { ListTab } from "@/features/wiki-pages/list-page/page";
 import { categoryNames } from "../category";
@@ -15,22 +16,30 @@ export const tabs: ListTab<View>[] = [
 ];
 export function listPresentation(view: View) {
   const entry = {
-    items: { unit: "件单品", searchLabel: "搜索单品名称", placeholder: "搜索单品名称或拼音…" },
-    outfits: { unit: "个套装", searchLabel: "搜索套装名称", placeholder: "搜索套装名称或拼音…" },
+    items: {
+      unit: m.label_unit_clothing(),
+      searchLabel: m.clothing_search(),
+      placeholder: m.clothing_placeholder(),
+    },
+    outfits: {
+      unit: m.label_unit_outfits(),
+      searchLabel: m.outfit_search(),
+      placeholder: m.outfit_placeholder(),
+    },
     appearances: {
-      unit: "项外观",
-      searchLabel: "搜索外观名称",
-      placeholder: "搜索外观名称或拼音…",
+      unit: m.label_unit_looks(),
+      searchLabel: m.appearance_search(),
+      placeholder: m.appearance_placeholder(),
     },
     neighborOutfit: {
-      unit: "件友邻装扮",
-      searchLabel: "搜索友邻装扮名称",
-      placeholder: "搜索友邻装扮名称或拼音…",
+      unit: m.label_unit_neighbor_outfits(),
+      searchLabel: m.neighbor_outfit_search(),
+      placeholder: m.neighbor_outfit_placeholder(),
     },
     toolSkins: {
-      unit: "件工具皮肤",
-      searchLabel: "搜索工具皮肤名称",
-      placeholder: "搜索工具皮肤名称或拼音…",
+      unit: m.label_unit_tool_skins(),
+      searchLabel: m.tool_skin_search(),
+      placeholder: m.tool_skin_placeholder(),
     },
   }[view];
   return {

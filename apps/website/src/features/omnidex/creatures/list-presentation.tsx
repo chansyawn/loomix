@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { BugIcon, LayersIcon } from "lucide-react";
 import type { ListTab } from "@/features/wiki-pages/list-page/page";
 import { collectionDisplayPresentation } from "../collection-display-card";
@@ -11,8 +12,16 @@ export const tabs: ListTab<"items" | "series">[] = [
 ];
 export function listPresentation(view: View) {
   const entry = {
-    items: { unit: "种生物", searchLabel: "搜索生物名称", placeholder: "搜索生物名称或拼音…" },
-    series: { unit: "个系列", searchLabel: "搜索系列名称", placeholder: "搜索系列名称或拼音…" },
+    items: {
+      unit: m.label_unit_creatures(),
+      searchLabel: m.creature_search_name(),
+      placeholder: m.creature_query_placeholder(),
+    },
+    series: {
+      unit: m.label_unit_series(),
+      searchLabel: m.series_search_name(),
+      placeholder: m.series_query_placeholder(),
+    },
   }[view];
   return {
     ...entry,

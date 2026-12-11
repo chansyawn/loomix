@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { displayValues } from "../display-values";
 import { ResourceImage } from "@/features/resources/resource-image";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
@@ -33,7 +34,7 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): CatalogDet
       textField("栖息地", displayValues(record.habitat)),
     ],
     encounterConditions: {
-      title: "获取与出没",
+      title: m.encounter_locations(),
       fields: [
         { ...textField("季节", displayValues(record.activeSeasons)), startRow: true },
         conceptField("时段", record.habitValues.activeTimes),

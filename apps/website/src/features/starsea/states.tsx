@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { PageNotFound } from "@/features/wiki-pages/page-not-found";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
@@ -33,16 +34,16 @@ export function StarseaListLoading() {
 
 export function StarseaError() {
   const router = useRouter();
-  return <ListLoadError title="星海资料暂时无法加载" onRetry={() => void router.invalidate()} />;
+  return <ListLoadError title={m.starsea_error()} onRetry={() => void router.invalidate()} />;
 }
 
 export function StarseaNotFound() {
   return (
     <PageNotFound
-      title="未找到星屿"
+      title={m.islet_missing()}
       action={
         <Button nativeButton={false} render={<StarseaReturnLink />}>
-          返回星海列表
+          {m.back_to_starsea()}
         </Button>
       }
     />
