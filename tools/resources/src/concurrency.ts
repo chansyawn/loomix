@@ -1,24 +1,27 @@
-export async function forEachResource<T>(
-  values: readonly T[],
+export async function forEachConcurrent<T>(
+  items: Iterable<T>,
+  concurrency: number,
   visit: (value: T) => Promise<void>,
-  concurrency = 8,
-) {
-  const pending = values.values();
+): Promise<void> {
+  if (!Number.isSafeInteger(concurrency) || concurrency < 1)
+    throw new RangeError("Concurrency must be a positive integer");
+
+  const pending = items[Symbol.iterator]();
   let stopped = false;
   async function worker() {
-    while (!stopped) {
-      const next = pending.next();
-      if (next.done) return;
-      try {
+    try {
+      while (!stopped) {
+        const next = pending.next();
+        if (next.done) return;
         await visit(next.value);
-      } catch (error) {
-        stopped = true;
-        throw error;
       }
+    } catch (error) {
+      stopped = true;
+      throw error;
     }
   }
-  const workers = await Promise.allSettled(
-    Array.from({ length: Math.min(concurrency, values.length) }, worker),
-  );
+
+  const workerCount = Array.isArray(items) ? Math.min(concurrency, items.length) : concurrency;
+  const workers = await Promise.allSettled(Array.from({ length: workerCount }, worker));
   for (const result of workers) if (result.status === "rejected") throw result.reason;
 }

@@ -24,6 +24,8 @@ export async function implementationRevision(): Promise<string> {
   const contracts = await inventory(repoRoot, [
     "pnpm-lock.yaml",
     "tools/extraction/package.json",
+    "tools/resources/package.json",
+    "tools/resources/src/concurrency.ts",
     "packages/schema/package.json",
     ...filesWithin(path.join(repoRoot, "packages/schema/src"))
       .filter((file) => !file.endsWith(".test.ts"))

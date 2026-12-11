@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
-import { forEachResource } from "./concurrency.ts";
+import { forEachConcurrent } from "./concurrency.ts";
 import { createViewVerifier } from "./views.ts";
 import { sharedImagePath } from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema, type ReleaseMarker } from "@loomix/schema/release";
@@ -226,10 +226,8 @@ export async function downloadRelease(
   const resources = assembleWebsiteResources(manifest, documents);
   if (manifest.views) {
     const verifier = createViewVerifier(resources, await fetchFile(WEBSITE_IMAGE_INVENTORY_FILE));
-    await forEachResource(
-      manifest.views.files,
-      async (file) => verifier.verify(file, await fetchFile(file.path)),
-      48,
+    await forEachConcurrent(manifest.views.files, 48, async (file) =>
+      verifier.verify(file, await fetchFile(file.path)),
     );
     verifier.finish();
   }

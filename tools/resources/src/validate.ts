@@ -12,7 +12,7 @@ import {
 import { isMissingFile, readRegularFile } from "./files.ts";
 import { sha256 } from "./release.ts";
 import { createViewVerifier } from "./views.ts";
-import { forEachResource } from "./concurrency.ts";
+import { forEachConcurrent } from "./concurrency.ts";
 
 export interface LocalImageFile {
   key: string;
@@ -92,7 +92,7 @@ export async function validateWebsiteResources(
       sha256: manifest.views.imageInventory.sha256,
     });
     const views = new Map<string, DocumentFile>();
-    await forEachResource(viewFiles, async (file) => {
+    await forEachConcurrent(viewFiles, 8, async (file) => {
       const bytes = await readRegularFile(path.join(directory, file.path));
       verifier.verify(file, bytes);
       views.set(file.path, { key: file.path, bytes, sha256: file.sha256 });

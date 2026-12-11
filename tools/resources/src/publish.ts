@@ -1,4 +1,4 @@
-import { forEachResource } from "./concurrency.ts";
+import { forEachConcurrent } from "./concurrency.ts";
 import { sharedImageKey } from "@loomix/schema/assets";
 import { SHARED_IMAGE_LAYOUT } from "@loomix/schema/release";
 import { readRegularFile } from "./files.ts";
@@ -130,28 +130,22 @@ async function uploadContent(
   onProgress?.({ ...progress });
   let uploadedImageCount = 0;
   let imageCheckFailed = false;
-  await forEachResource(
-    content.imageFiles,
-    async (image) => {
-      try {
-        if (await ensureImage(image, store)) uploadedImageCount++;
-        if (!imageCheckFailed) {
-          progress.completed++;
-          progress.completedBytes += image.size;
-          onProgress?.({ ...progress });
-        }
-      } catch (error) {
-        imageCheckFailed = true;
-        throw error;
+  await forEachConcurrent(content.imageFiles, 32, async (image) => {
+    try {
+      if (await ensureImage(image, store)) uploadedImageCount++;
+      if (!imageCheckFailed) {
+        progress.completed++;
+        progress.completedBytes += image.size;
+        onProgress?.({ ...progress });
       }
-    },
-    32,
-  );
+    } catch (error) {
+      imageCheckFailed = true;
+      throw error;
+    }
+  });
   onProgress?.({ ...progress, phase: "finalizing" });
-  await forEachResource(
-    content.documents,
-    (document) => writeDocument(store, `${prefix}${document.key}`, document),
-    64,
+  await forEachConcurrent(content.documents, 64, (document) =>
+    writeDocument(store, `${prefix}${document.key}`, document),
   );
   const bytes = Buffer.from(JSON.stringify(marker));
   await verifyReleaseInventory(store, prefix, content.documents, bytes.length);
