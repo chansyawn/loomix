@@ -1,8 +1,6 @@
 {
-  "resourceBaseUrl": "https://assets.loomix.fun/releases/20261210-g1.0.0-f47-r001/",
-  "views": {
-    "formatVersion": 1,
-    "locale": "zh-CN",
-    "gameVersion": "1.0.0"
-  }
+  "resourceBaseUrl": "https://assets.loomix.fun/releases/20261211-g1.0.0-f48-r001/",
+  "formatVersion": 48,
+  "locale": "zh-CN",
+  "gameVersion": "1.0.0"
 }

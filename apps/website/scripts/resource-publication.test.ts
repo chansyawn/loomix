@@ -1,28 +1,26 @@
-import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
-import { prepareWebsiteRelease } from "@loomix/resources/release";
 import { validateWebsiteResources } from "@loomix/resources/website-resources";
-import { writeDerivedFixture } from "../../../tools/resources/tests/fixture.ts";
+import { writeFixture } from "../../../tools/resources/tests/fixture.ts";
 import { PublicationError } from "@loomix/resources/release";
 import { publishWebsiteResources } from "./resource-publication.ts";
 import type { PublicationDependencies } from "./resource-publication.ts";
 
 const views = {
-  formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+  formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
 } as const;
 
 const roots: string[] = [];
-const firstId = `20261117-gtest-f${DATASET_FORMAT_VERSION}-r001`;
-const secondId = `20261117-gtest-f${DATASET_FORMAT_VERSION}-r002`;
+const firstId = `20261117-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r001`;
+const secondId = `20261117-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r002`;
 const original =
-  JSON.stringify({ resourceBaseUrl: "https://assets.loomix.fun/releases/old/", views }) + "\n";
+  JSON.stringify({ resourceBaseUrl: "https://assets.loomix.fun/releases/old/", ...views }) + "\n";
 
 afterEach(async () => {
   vi.unstubAllEnvs();
@@ -33,14 +31,14 @@ async function fixture(publishedId = firstId) {
   const root = await mkdtemp(path.join(tmpdir(), "loomix-publication-"));
   roots.push(root);
   const directory = path.join(root, "resources/website");
-  const local = await writeDerivedFixture(directory);
-  const release = prepareWebsiteRelease(await validateWebsiteResources(directory));
+  const local = await writeFixture(directory, 0);
+  const release = await validateWebsiteResources(directory);
   const address = path.join(root, "apps/website/resource-address.json");
   await mkdir(path.dirname(address), { recursive: true });
   await writeFile(address, original);
   const objects = new Map<string, Uint8Array>();
   function setBaseline(manifest: unknown) {
-    const bytes = Buffer.from(JSON.stringify(manifest));
+    const bytes = Buffer.isBuffer(manifest) ? manifest : Buffer.from(JSON.stringify(manifest));
     const manifestSha256 = createHash("sha256").update(bytes).digest("hex");
     objects.set("releases/old/resource-manifest.json", bytes);
     objects.set(
@@ -99,14 +97,11 @@ async function fixture(publishedId = firstId) {
   };
 }
 
-test("仅修订、资料集和清单顺序变化时复用已发布版本", async () => {
-  const { root, address, dependencies, manifest, setBaseline } = await fixture();
-  const manifestSha256 = setBaseline({
-    ...manifest,
-    datasetId: "b".repeat(64),
-    source: { ...manifest.source, dataRevision: manifest.source.dataRevision + 1 },
-    views: { ...manifest.views, files: [...manifest.views.files].reverse() },
-  });
+test("清单摘要一致时复用已发布版本", async () => {
+  const { root, address, dependencies, documents, setBaseline } = await fixture();
+  const manifestSha256 = setBaseline(
+    documents.find(({ key }) => key === "resource-manifest.json")!.bytes,
+  );
   vi.stubEnv("VITE_RESOURCE_BASE_URL", "https://unrelated.example/releases/override/");
   const result = await publishWebsiteResources(root, false, dependencies);
   expect(result).toMatchObject({
@@ -121,49 +116,33 @@ test("仅修订、资料集和清单顺序变化时复用已发布版本", async
   expect(await readFile(address, "utf8")).toBe(original);
 });
 
-test("旧清单即使已包含同样的派生资料，也会占新号发布公开版本", async () => {
-  const { root, localManifest, setBaseline, dependencies } = await fixture();
-  setBaseline(localManifest);
-  await expect(publishWebsiteResources(root, false, dependencies)).resolves.toMatchObject({
-    releaseId: firstId,
-    skipped: false,
-  });
-  expect(dependencies.publish).toHaveBeenCalledOnce();
-});
-
-test("旧派生格式的绑定可通过发布更新到当前格式", async () => {
+test("从 f47 绑定发布并切换到 f48", async () => {
   const { root, address, manifest, setBaseline, dependencies } = await fixture();
-  const previousFormatVersion = WEBSITE_VIEW_FORMAT_VERSION - 1;
+  const previousFormatVersion = WEBSITE_RESOURCE_FORMAT_VERSION - 1;
   await writeFile(
     address,
     JSON.stringify({
       resourceBaseUrl: "https://assets.loomix.fun/releases/old/",
-      views: { ...views, formatVersion: previousFormatVersion },
+      ...views,
+      formatVersion: previousFormatVersion,
     }),
   );
-  setBaseline({
-    ...manifest,
-    views: {
-      ...manifest.views,
-      formatVersion: previousFormatVersion,
-      files: [{ ...manifest.views.files[0], path: "zh-CN/topics/flowers.json" }],
-    },
-  });
+  setBaseline({ ...manifest, formatVersion: previousFormatVersion });
   await expect(publishWebsiteResources(root, false, dependencies)).resolves.toMatchObject({
     releaseId: firstId,
     skipped: false,
     resourceAddressUpdated: true,
   });
   expect(dependencies.publish).toHaveBeenCalledOnce();
-  expect(JSON.parse(await readFile(address, "utf8"))).toMatchObject({ views });
+  expect(JSON.parse(await readFile(address, "utf8"))).toMatchObject(views);
 });
 
-test.each(["view", "search-index", "formatVersion", "locale"])(
+test.each(["view", "search-index", "dataset", "imageIndex", "formatVersion", "locale"])(
   "%s 变化时仍发布",
   async (change) => {
     const { root, manifest, setBaseline, dependencies } = await fixture();
     if (change === "formatVersion")
-      setBaseline({ ...manifest, formatVersion: DATASET_FORMAT_VERSION - 1 });
+      setBaseline({ ...manifest, formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION - 1 });
     else if (change === "locale")
       setBaseline({
         ...manifest,
@@ -181,6 +160,8 @@ test.each(["view", "search-index", "formatVersion", "locale"])(
         ...manifest,
         searchIndex: { ...manifest.searchIndex, sha256: "b".repeat(64) },
       });
+    else if (change === "dataset" || change === "imageIndex")
+      setBaseline({ ...manifest, [change]: { ...manifest[change], sha256: "b".repeat(64) } });
     else
       setBaseline({
         ...manifest,
@@ -224,10 +205,12 @@ test("完整发布先校验本地资料再验收远程文件，最终指向实�
   expect(result).not.toHaveProperty("release");
   expect(JSON.parse(await readFile(address, "utf8"))).toEqual({
     resourceBaseUrl: `https://assets.loomix.fun/releases/${secondId}/`,
-    views,
+    ...views,
   });
   expect(dependencies.check).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ dataset }));
   expect(objects.has(`releases/${secondId}/zh-CN/catalog.json`)).toBe(false);
+  expect(objects.has(`releases/${secondId}/dataset.json`)).toBe(true);
+  expect(objects.has(`releases/${secondId}/image-index.json`)).toBe(true);
   expect(objects.has(`releases/${secondId}/_complete.json`)).toBe(true);
   await expect(access(path.join(root, "var/scratch/resources-publish.lock"))).rejects.toThrow();
   expect(await readdir(path.dirname(address))).toEqual(["resource-address.json"]);
@@ -253,10 +236,10 @@ test("旧格式资源在任何远程操作前失败，提示重新安装本地�
   const { root, directory, address, dependencies, localManifest } = await fixture();
   await writeFile(
     path.join(directory, "resource-manifest.json"),
-    JSON.stringify({ ...localManifest, formatVersion: DATASET_FORMAT_VERSION - 1 }),
+    JSON.stringify({ ...localManifest, formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION - 1 }),
   );
   await expect(publishWebsiteResources(root, false, dependencies)).rejects.toThrow(
-    "请重新提取、打包、验证并安装本地资源",
+    "请重新打包并安装本地资源",
   );
   expect(dependencies.publish).not.toHaveBeenCalled();
   expect(dependencies.request).not.toHaveBeenCalled();

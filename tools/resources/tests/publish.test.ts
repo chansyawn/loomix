@@ -3,23 +3,23 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { S3Client } from "@aws-sdk/client-s3";
-import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { prepareWebsiteRelease } from "../src/prepare-release.ts";
 import { publishValidatedContent } from "../src/publish.ts";
 import type { UploadProgress } from "../src/publish.ts";
-import { parseReleaseBase, sha256 } from "../src/release.ts";
+import { parseReleaseBase } from "../src/release.ts";
+import { sha256 } from "../src/files.ts";
 import { createR2Store, ObjectMissingError } from "../src/store.ts";
 import type { ReleaseStore } from "../src/store.ts";
 import { validateWebsiteResources } from "../src/website-resources.ts";
-import { writeDerivedFixture, writeFixture, webp, imageKey, remoteImageKey } from "./fixture.ts";
+import { writeFixture, webp, imageKey, remoteImageKey } from "./fixture.ts";
 const directories: string[] = [];
 const date = new Date("2026-11-17T06:30:00Z");
-const firstId = `20261117-gtest-f${DATASET_FORMAT_VERSION}-r001`;
-const secondId = `20261117-gtest-f${DATASET_FORMAT_VERSION}-r002`;
+const firstId = `20261117-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r001`;
+const secondId = `20261117-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r002`;
 const firstPrefix = `releases/${firstId}/`;
 async function preparedRelease(directory: string) {
-  return prepareWebsiteRelease(await validateWebsiteResources(directory));
+  return validateWebsiteResources(directory);
 }
 async function publishRelease(
   directory: string,
@@ -31,7 +31,7 @@ async function publishRelease(
 async function fixture(imageCount = 1): Promise<string> {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-publisher-"));
   directories.push(directory);
-  await writeDerivedFixture(directory, imageCount);
+  await writeFixture(directory, imageCount);
   return directory;
 }
 afterEach(async () => {
@@ -86,9 +86,11 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
   expect(objects.has(`releases/${firstId}/zh-CN/lists/neighbors.json`)).toBe(true);
   expect(objects.has(`releases/${firstId}/zh-CN/lists/starsea.json`)).toBe(true);
   expect(objects.has(`releases/${firstId}/zh-CN/lists/vignettes.json`)).toBe(true);
-  expect(objects.has(`${firstPrefix}zh-CN/search-index.json`)).toBe(true);
+  expect(objects.has(`${firstPrefix}search-index.json`)).toBe(true);
+  expect(objects.has(`${firstPrefix}dataset.json`)).toBe(true);
+  expect(objects.has(`${firstPrefix}image-index.json`)).toBe(true);
   expect(objects.has(`${firstPrefix}zh-CN/catalog.json`)).toBe(false);
-  expect(objects.has(`${firstPrefix}image-index.json`)).toBe(false);
+
   const write = vi.spyOn(store, "tryReserve");
   expect(await publishRelease(directory, store)).toMatchObject({
     release: secondId,
@@ -266,7 +268,7 @@ test("rejects missing, extra, corrupt, and invalidly referenced images before pu
   await writeFile(path.join(directory, "assets/extra.webp"), webp);
   await expect(validateWebsiteResources(directory)).rejects.toThrow("exactly the declared");
   await rm(path.join(directory, "assets/extra.webp"));
-  await writeFile(path.join(directory, "zh-CN/catalog.json"), "{}");
+  await writeFile(path.join(directory, "dataset.json"), "{}");
   await expect(validateWebsiteResources(directory)).rejects.toThrow();
 });
 
@@ -277,6 +279,14 @@ test("rejects a non-WebP or truncated container even when its hash matches", asy
     await writeFixture(directory, 1, [bytes]);
     await expect(validateWebsiteResources(directory)).rejects.toThrow("Invalid WebP container");
   }
+});
+test("拒绝外层长度有效但像素不完整的 WebP", async () => {
+  const bytes = Buffer.from(webp.subarray(0, 24));
+  bytes.writeUInt32LE(bytes.length - 8, 4);
+  const directory = await mkdtemp(path.join(tmpdir(), "loomix-incomplete-image-"));
+  directories.push(directory);
+  await writeFixture(directory, 1, [bytes]);
+  await expect(validateWebsiteResources(directory)).rejects.toThrow("Invalid complete WebP image");
 });
 test.each(["../escape", "r1/path", "", ".", ".."])("rejects unsafe release ID %s", (release) => {
   expect(() => parseReleaseBase(`https://assets.loomix.fun/releases/${release}/`)).toThrow();
@@ -460,7 +470,7 @@ test("只重试已占用序号，r999 之后停止且不上传", async () => {
   );
   expect(reserve).toHaveBeenCalledTimes(999);
   expect(reserve.mock.calls.at(-1)?.[0]).toBe(
-    `releases/20261117-gtest-f${DATASET_FORMAT_VERSION}-r999/_upload.json`,
+    `releases/20261117-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r999/_upload.json`,
   );
   expect(put).not.toHaveBeenCalled();
 });
@@ -471,15 +481,15 @@ test("r999 可以发布，UTC 日期或来源版本变化后重新从 r001 开�
   const reserve = vi.spyOn(store, "tryReserve");
   for (let sequence = 1; sequence < 999; sequence++) reserve.mockResolvedValueOnce(false);
   expect((await publishValidatedContent(content, store, undefined, date)).release).toBe(
-    `20261117-gtest-f${DATASET_FORMAT_VERSION}-r999`,
+    `20261117-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r999`,
   );
   expect(
     (await publishValidatedContent(content, store, undefined, new Date("2026-11-18T00:00:00Z")))
       .release,
-  ).toBe(`20261118-gtest-f${DATASET_FORMAT_VERSION}-r001`);
+  ).toBe(`20261118-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r001`);
   content.manifest.source.gameVersion = "new";
   expect((await publishValidatedContent(content, store, undefined, date)).release).toBe(
-    `20261117-gnew-f${DATASET_FORMAT_VERSION}-r001`,
+    `20261117-gnew-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r001`,
   );
 });
 

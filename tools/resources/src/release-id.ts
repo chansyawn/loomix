@@ -1,8 +1,8 @@
 import { ReleaseIdSchema } from "@loomix/schema/release";
-import type { LocalWebsiteResourceManifest } from "@loomix/schema/website-resources";
+import type { WebsiteResourceManifest } from "@loomix/schema/website-resources";
 
 export function createReleaseId(
-  manifest: Pick<LocalWebsiteResourceManifest, "source" | "formatVersion">,
+  manifest: Pick<WebsiteResourceManifest, "source" | "formatVersion">,
   sequence = 1,
   date = new Date(),
 ): string {

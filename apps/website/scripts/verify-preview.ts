@@ -4,7 +4,7 @@ import type { ReleaseMarker } from "@loomix/schema/release";
 import {
   builtResourceBindingFile,
   verifyResourceBinding,
-  verifyViewBinding,
+  verifyResourceVersion,
 } from "./built-resource.ts";
 import { requireRemoteResources, resolveResourceConfig } from "./resource-config.ts";
 import { isPreviewHostname } from "../src/features/preview/domain.ts";
@@ -57,7 +57,7 @@ export async function verifyPreview(
     preview.origin,
     expectedMarker,
   );
-  verifyViewBinding(binding, manifest);
+  verifyResourceVersion(binding, manifest);
 }
 
 export async function retryPreview(check: () => Promise<void>): Promise<void> {

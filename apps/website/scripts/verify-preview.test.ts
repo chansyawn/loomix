@@ -1,17 +1,16 @@
-import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { expect, test, vi } from "vite-plus/test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { prepareWebsiteRelease } from "@loomix/resources/release";
 import { validateWebsiteResources } from "@loomix/resources/website-resources";
-import { writeDerivedFixture } from "../../../tools/resources/tests/fixture.ts";
+import { writeFixture } from "../../../tools/resources/tests/fixture.ts";
 import { verifyPreview, retryPreview } from "./verify-preview.ts";
 
 vi.mock("node:timers/promises", () => ({ setTimeout: vi.fn().mockResolvedValue(undefined) }));
 
 const views = {
-  formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+  formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
 } as const;
@@ -22,7 +21,7 @@ const previewOrigin = "https://pr-42.preview.loomix.fun";
 function previewResponse(pathname: string, base = resourceBaseUrl): Response {
   const headers = { "x-robots-tag": "noindex" };
   if (pathname === "/resource-binding.json")
-    return Response.json({ resourceBaseUrl: base, views }, { headers });
+    return Response.json({ resourceBaseUrl: base, ...views }, { headers });
   const contentType = pathname === "/" ? "text/html" : "image/png";
   return new Response(null, { headers: { ...headers, "content-type": contentType } });
 }
@@ -115,8 +114,8 @@ test("预览实际提供的资源地址不匹配时拒绝部署结果", async ()
 test("预览实际绑定复用部署前的完成标记并以预览来源下载资源", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-preview-resources-"));
   try {
-    await writeDerivedFixture(directory);
-    const release = prepareWebsiteRelease(await validateWebsiteResources(directory));
+    await writeFixture(directory, 0);
+    const release = await validateWebsiteResources(directory);
     const documents = new Map(release.documents.map(({ key, bytes }) => [key, bytes]));
     const marker = {
       release: "current",

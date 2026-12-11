@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
-import { verifyPublishedRelease, immutableCacheControl, sha256 } from "../src/release.ts";
-import { writeDerivedFixture, imageKey, remoteImageKey } from "./fixture.ts";
-import { prepareWebsiteRelease } from "../src/prepare-release.ts";
+import { verifyPublishedRelease, immutableCacheControl } from "../src/release.ts";
+import { sha256 } from "../src/files.ts";
+import { writeFixture, imageKey, remoteImageKey } from "./fixture.ts";
 import { validateWebsiteResources } from "../src/validate.ts";
 
 const directories: string[] = [];
@@ -24,8 +24,8 @@ afterEach(async () => {
 async function fixture() {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-download-"));
   directories.push(directory);
-  await writeDerivedFixture(directory, 1);
-  const release = prepareWebsiteRelease(await validateWebsiteResources(directory));
+  await writeFixture(directory, 1);
+  const release = await validateWebsiteResources(directory);
   const files = new Map(release.documents.map(({ key, bytes }) => [key, bytes]));
   files.set(remoteImageKey, await readFile(path.join(directory, imageKey)));
   files.set(
@@ -128,7 +128,9 @@ test("远程完成标记必须绑定本次上传的 ID 和清单哈希", async (
 });
 test.each([
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  "zh-CN/search-index.json",
+  "dataset.json",
+  "image-index.json",
+  "search-index.json",
   "zh-CN/details/catalog/1.json",
   "image-inventory.json",
 ])("rejects changed bytes in %s", async (file) => {
@@ -175,7 +177,7 @@ test("拒绝 CDN 缓存命中的完成标记", async () => {
   };
   await expect(verifyPublishedRelease(base, cachedMarker)).rejects.toThrow("must bypass caches");
 });
-test("公网验收不请求基础资料", async () => {
+test("公网验收读取全量资料、图片索引和所有声明的派生文档", async () => {
   const { request, documents } = await fixture();
   const counted = vi.fn(request);
   await verifyPublishedRelease(base, counted);

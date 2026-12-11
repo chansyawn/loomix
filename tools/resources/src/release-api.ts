@@ -1,5 +1,4 @@
 export { defaultBucket } from "./configuration.ts";
-export { prepareWebsiteRelease } from "./prepare-release.ts";
 export {
   describePublication,
   PublicationError,

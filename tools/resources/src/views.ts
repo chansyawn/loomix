@@ -4,15 +4,14 @@ import {
   viewFile,
   WebsiteImageInventorySchema,
   websiteViewPaths,
-  type PublishedWebsiteResourceManifest,
+  type WebsiteResourceManifest,
   type WebsiteFileDigest,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
-import { sha256 } from "./release.ts";
+import { sha256 } from "./files.ts";
 
 export function verifyViewInventory(resources: WebsiteResources): void {
   const { manifest, dataset } = resources;
-  if (!manifest.views) return;
   const expected = new Set(
     websiteViewPaths(dataset).map((kind) => viewFile(manifest.locale, kind)),
   );
@@ -22,11 +21,8 @@ export function verifyViewInventory(resources: WebsiteResources): void {
   if (expected.size) throw new Error(`缺少网站资料文档：${[...expected].slice(0, 5).join(", ")}`);
 }
 
-export function readViewImageInventory(
-  descriptor: WebsiteFileDigest | undefined,
-  bytes: Uint8Array,
-) {
-  if (!descriptor || bytes.length !== descriptor.bytes || sha256(bytes) !== descriptor.sha256)
+export function readImageInventory(descriptor: WebsiteFileDigest, bytes: Uint8Array) {
+  if (bytes.length !== descriptor.bytes || sha256(bytes) !== descriptor.sha256)
     throw new Error("网站图片库存校验失败");
   const rows = WebsiteImageInventorySchema.parse(JSON.parse(Buffer.from(bytes).toString("utf8")));
   const images = new Map(rows.map((image) => [image.sha256, image]));
@@ -38,7 +34,8 @@ export function createViewVerifier(resources: WebsiteResources, inventory: Uint8
   verifyViewInventory(resources);
   const { manifest, imageIndex } = resources;
   const images = new Map(imageIndex.images.map((entry) => [entry.sha256, entry]));
-  const declared = readViewImageInventory(manifest.views?.imageInventory, inventory);
+  const declared = readImageInventory(manifest.views.imageInventory, inventory);
+  if (images.size !== declared.size) throw new Error("网站图片库存与图片索引数量不符");
   for (const [hash, image] of declared) {
     const source = images.get(hash);
     if (
@@ -49,29 +46,18 @@ export function createViewVerifier(resources: WebsiteResources, inventory: Uint8
     )
       throw new Error(`网站图片库存元数据不符：${hash}`);
   }
-  return createPublishedViewVerifier(manifest, declared);
-}
 
-export function createPublishedViewVerifier(
-  { locale }: Pick<PublishedWebsiteResourceManifest, "locale">,
-  declared: ReturnType<typeof readViewImageInventory>,
-) {
-  const unused = new Set(declared.keys());
-  function verify(file: PublishedWebsiteResourceManifest["views"]["files"][number], bytes: Buffer) {
+  function verify(file: WebsiteResourceManifest["views"]["files"][number], bytes: Buffer) {
     if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
       throw new Error(`网站资料文档校验失败：${file.path}`);
-    const kind = file.path.slice(locale.length + 1, -".json".length);
-    if (!isViewPath(kind)) throw new Error(`未知的网站资料文档：${file.path}`);
-    const view = decodeView(JSON.parse(bytes.toString("utf8")), locale, kind);
+    const viewPath = file.path.slice(manifest.locale.length + 1, -".json".length);
+    if (!isViewPath(viewPath)) throw new Error(`未知的网站资料文档：${file.path}`);
+    const view = decodeView(JSON.parse(bytes.toString("utf8")), manifest.locale, viewPath);
     for (const image of view.images) {
       const actual = declared.get(image.sha256);
       if (!actual || actual.width !== image.width || actual.height !== image.height)
         throw new Error(`网站资料文档的图片元数据不符：${file.path}`);
-      unused.delete(image.sha256);
     }
   }
-  function finish() {
-    if (unused.size) throw new Error(`网站图片库存含有 ${unused.size} 张未引用图片`);
-  }
-  return { verify, finish };
+  return { verify, images: declared };
 }

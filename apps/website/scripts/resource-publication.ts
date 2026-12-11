@@ -4,7 +4,6 @@ import { installedResources, validateWebsiteResources } from "@loomix/resources/
 import {
   describePublication,
   matchingPublishedRelease,
-  prepareWebsiteRelease,
   PublicationError,
   publishRelease,
   verifyPublishedRelease,
@@ -44,8 +43,8 @@ export async function publishWebsiteResources(
     const content = await validateWebsiteResources(
       installedResources(path.join(root, defaultLocalResourcesPath)).directory,
     );
-    await dependencies.check(content.websiteResources);
-    return prepareWebsiteRelease(content);
+    await dependencies.check(content);
+    return content;
   };
   if (dryRun) {
     const content = await prepare();
@@ -60,15 +59,15 @@ export async function publishWebsiteResources(
       const content = await prepare();
       const current = await matchingPublishedRelease(
         address.resourceBaseUrl,
-        content.manifest,
+        content.manifestSha256,
         dependencies.request,
       );
       if (current) {
         const binding = bindingFromManifest(content.manifest);
         const bindingChanged =
-          address.views.formatVersion !== binding.formatVersion ||
-          address.views.locale !== binding.locale ||
-          address.views.gameVersion !== binding.gameVersion;
+          address.formatVersion !== binding.formatVersion ||
+          address.locale !== binding.locale ||
+          address.gameVersion !== binding.gameVersion;
         if (bindingChanged) {
           const remote = await verifyPublishedRelease(
             address.resourceBaseUrl,

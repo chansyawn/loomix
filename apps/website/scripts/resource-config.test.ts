@@ -1,4 +1,4 @@
-import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -8,7 +8,7 @@ import { requireRemoteResources, resolveResourceConfig } from "./resource-config
 let repository: string;
 let website: string;
 const views = {
-  formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+  formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
 } as const;
@@ -22,7 +22,7 @@ beforeEach(() => {
   mkdirSync(website, { recursive: true });
   writeFileSync(
     path.join(website, "resource-address.json"),
-    JSON.stringify({ resourceBaseUrl: releaseUrl, views }),
+    JSON.stringify({ resourceBaseUrl: releaseUrl, ...views }),
   );
 });
 
@@ -76,7 +76,7 @@ test("缺少覆盖值时，开发和测试使用本地资源，生产读取网�
   expect(resolveResourceConfig("production", website)).toEqual({
     source: "remote",
     resourceBaseUrl: releaseUrl,
-    views,
+    binding: views,
   });
 });
 

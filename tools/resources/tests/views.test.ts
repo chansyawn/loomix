@@ -1,12 +1,12 @@
 import {
   viewFile,
   websiteViewPaths,
-  WEBSITE_VIEW_FORMAT_VERSION,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
 import { expect, test } from "vite-plus/test";
 import { material } from "../../../packages/schema/tests/fixture.ts";
-import { sha256 } from "../src/release.ts";
+import { sha256 } from "../src/files.ts";
 import { createViewVerifier, verifyViewInventory } from "../src/views.ts";
 import { emptyWebsiteResources } from "./fixture.ts";
 
@@ -17,7 +17,7 @@ function detailBytes(id: number) {
   const record = { id, name: "材料" };
   return Buffer.from(
     JSON.stringify({
-      formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+      formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
       locale: "zh-CN",
       viewPath: "details/catalog/1",
       images: [],
@@ -40,8 +40,7 @@ function fixture(detail: Buffer) {
     const bytes = path === detailPath ? detail : Buffer.from("{}");
     return { path, bytes: bytes.length, sha256: sha256(bytes) };
   });
-  const views: NonNullable<WebsiteResources["manifest"]["views"]> = {
-    formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+  const views: WebsiteResources["manifest"]["views"] = {
     files,
     imageInventory: { bytes: inventory.length, sha256: sha256(inventory) },
   };
@@ -49,7 +48,15 @@ function fixture(detail: Buffer) {
     dataset,
     imageIndex,
     searchIndex: [],
-    manifest: { ...dataset.context, source: dataset.source, files: [], views },
+    manifest: {
+      ...dataset.context,
+      formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
+      source: dataset.source,
+      dataset: views.imageInventory,
+      imageIndex: views.imageInventory,
+      searchIndex: views.imageInventory,
+      views,
+    },
   };
   return { resources, views, file: files.find(({ path }) => path === detailPath)! };
 }

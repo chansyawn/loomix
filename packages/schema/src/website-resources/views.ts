@@ -5,7 +5,7 @@ import type { Dataset } from "../dataset/index.ts";
 import { ContextSchema, HashSchema, IdSchema } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 
-export const WEBSITE_VIEW_FORMAT_VERSION = 2;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 48;
 export const WEBSITE_IMAGE_INVENTORY_FILE = "image-inventory.json";
 export const detailKinds = ["catalog", "neighbors", "starsea-islets", "vignettes"] as const;
 export type DetailKind = (typeof detailKinds)[number];
@@ -187,7 +187,7 @@ const staticViewSchemas = {
   "tools/fertilizer": z.object({ blend: z.object({}), index: z.object({}), items: map }),
 } satisfies Record<(typeof staticViewPaths)[number], z.ZodType>;
 const viewDocument = z.strictObject({
-  formatVersion: z.literal(WEBSITE_VIEW_FORMAT_VERSION),
+  formatVersion: z.literal(WEBSITE_RESOURCE_FORMAT_VERSION),
   locale: ContextSchema.shape.locale,
   viewPath: z.string().refine(isViewPath),
   images: image.array(),
@@ -219,7 +219,7 @@ export function createViewEncoder(index: ImageIndex, locale: Dataset["context"][
       return { $image: index };
     });
     const data: unknown = JSON.parse(encoded);
-    return { formatVersion: WEBSITE_VIEW_FORMAT_VERSION, locale, viewPath, images, data };
+    return { formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION, locale, viewPath, images, data };
   };
 }
 

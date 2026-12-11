@@ -1,11 +1,11 @@
-import { writeDerivedFixture } from "../../../tools/resources/tests/fixture.ts";
+import { writeFixture } from "../../../tools/resources/tests/fixture.ts";
 import { spawnSync } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vite-plus/test";
-import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { staticViewPaths } from "@loomix/schema/website-resources";
 
 const cli = fileURLToPath(new URL("./resources-cli.ts", import.meta.url));
@@ -26,7 +26,7 @@ test("帮助列出全部子命令且无需凭证", () => {
 test("dry run from another directory returns only JSON without credentials or progress", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-cli-"));
   try {
-    await writeDerivedFixture(directory, 0);
+    await writeFixture(directory, 0);
     const result = spawnSync(
       process.execPath,
       [cli, "upload", "--content", directory, "--bucket", "alternate", "--dry-run"],
@@ -35,10 +35,10 @@ test("dry run from another directory returns only JSON without credentials or pr
     expect(result.status, result.stderr).toBe(0);
     expect(JSON.parse(result.stdout)).toEqual({
       releaseId: expect.stringMatching(
-        new RegExp(`^\\d{8}-gtest-f${DATASET_FORMAT_VERSION}-r001$`),
+        new RegExp(`^\\d{8}-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r001$`),
       ),
       imageFileCount: 0,
-      documentCount: staticViewPaths.length + 3,
+      documentCount: staticViewPaths.length + 5,
       manifestSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
       dryRun: true,
       reserved: false,

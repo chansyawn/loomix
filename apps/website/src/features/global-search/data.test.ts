@@ -13,7 +13,7 @@ test("搜索直接加载派生索引，失败后可重试", async () => {
     expect.objectContaining({ target: expect.objectContaining({ kind: "item", id: 1 }) }),
   );
   expect(request.mock.calls).toEqual([
-    [expect.stringMatching(/\/zh-CN\/search-index\.json$/)],
-    [expect.stringMatching(/\/zh-CN\/search-index\.json$/)],
+    [expect.stringMatching(/\/search-index\.json$/)],
+    [expect.stringMatching(/\/search-index\.json$/)],
   ]);
 });

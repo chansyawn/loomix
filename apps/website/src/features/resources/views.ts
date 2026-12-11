@@ -2,8 +2,8 @@ import { notFound } from "@tanstack/react-router";
 import { decodeView, viewFile, type ViewPath } from "@loomix/schema/website-resources";
 import { resourceUrl } from "./reader";
 
-export function websiteViewBinding() {
-  return __WEBSITE_VIEWS__;
+export function websiteResourceBinding() {
+  return __WEBSITE_RESOURCE_BINDING__;
 }
 const documents = new Map<string, Promise<unknown>>();
 
@@ -11,7 +11,7 @@ export async function readWebsiteView<T>(
   viewPath: ViewPath,
   request: typeof fetch = fetch,
 ): Promise<T> {
-  const { locale } = websiteViewBinding();
+  const { locale } = websiteResourceBinding();
   const url = resourceUrl(viewFile(locale, viewPath));
   const cached = request === fetch ? documents.get(url) : undefined;
   if (cached) return (await cached) as T;

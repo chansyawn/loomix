@@ -1,17 +1,15 @@
-import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 import { forEachConcurrent } from "./concurrency.ts";
-import { createPublishedViewVerifier, readViewImageInventory } from "./views.ts";
+import { createViewVerifier } from "./views.ts";
+import { sha256 } from "./files.ts";
+import { readWebsiteDocuments } from "./load.ts";
 import { sharedImageKey } from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema, type ReleaseMarker } from "@loomix/schema/release";
 import {
-  documentPath,
-  SearchIndexSchema,
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  PublishedWebsiteResourceManifestSchema,
-  type PublishedWebsiteResourceManifest,
+  WebsiteResourceManifestSchema,
 } from "@loomix/schema/website-resources";
 
 export const immutableCacheControl = "public, max-age=31536000, immutable";
@@ -31,10 +29,6 @@ const retryableNetworkCodes = new Set([
   "UND_ERR_BODY_TIMEOUT",
   "UND_ERR_SOCKET",
 ]);
-
-export function sha256(bytes: Uint8Array): string {
-  return createHash("sha256").update(bytes).digest("hex");
-}
 
 export function parseReleaseBase(value: string): URL {
   const base = new URL(value);
@@ -144,7 +138,7 @@ async function readManifest(
 
 export async function matchingPublishedRelease(
   value: string,
-  local: PublishedWebsiteResourceManifest,
+  manifestSha256: string,
   request: typeof fetch = fetch,
 ) {
   const origin = "https://loomix.fun";
@@ -156,34 +150,8 @@ export async function matchingPublishedRelease(
     throw cause;
   }
   const raw = await readManifest(value, marker, request, origin);
-  const { formatVersion, files, views } = z
-    .object({
-      formatVersion: z.number().int().positive(),
-      files: z.array(z.unknown()).optional(),
-      views: z.object({ formatVersion: z.number().int().positive() }).optional(),
-    })
-    .parse(raw);
-  if (
-    formatVersion !== local.formatVersion ||
-    files ||
-    (views && views.formatVersion !== local.views.formatVersion)
-  )
-    return null;
-  const remote = PublishedWebsiteResourceManifestSchema.parse(raw);
-  if (remote.locale !== local.locale) return null;
-  const remoteViews = new Map(remote.views.files.map((file) => [file.path, file]));
-  return remote.searchIndex.sha256 === local.searchIndex.sha256 &&
-    remote.searchIndex.bytes === local.searchIndex.bytes &&
-    remoteViews.size === local.views.files.length &&
-    local.views.files.every(({ path, sha256, bytes }) => {
-      const other = remoteViews.get(path);
-      return other?.sha256 === sha256 && other.bytes === bytes;
-    }) &&
-    remote.views.imageInventory.sha256 === local.views.imageInventory.sha256 &&
-    remote.views.imageInventory.bytes === local.views.imageInventory.bytes &&
-    remote.source.gameVersion === local.source.gameVersion
-    ? marker
-    : null;
+  z.object({ formatVersion: z.number().int().positive() }).parse(raw);
+  return marker.manifestSha256 === manifestSha256 ? marker : null;
 }
 
 export async function verifyPublishedManifest(
@@ -199,7 +167,7 @@ export async function verifyPublishedManifest(
       marker.manifestSha256 !== expectedMarker.manifestSha256)
   )
     throw new Error("Remote release does not match the expected completion marker");
-  const manifest = PublishedWebsiteResourceManifestSchema.parse(
+  const manifest = WebsiteResourceManifestSchema.parse(
     await readManifest(value, marker, request, origin),
   );
   return { marker, manifest };
@@ -216,23 +184,15 @@ export async function verifyPublishedRelease(
     (await requestResource(new URL(name, base), request, origin)).bytes;
   const release = await verifyPublishedManifest(value, request, origin, expectedMarker);
   const { manifest } = release;
-  const [searchBytes, inventoryBytes] = await Promise.all([
-    fetchFile(documentPath("search-index", manifest.locale)),
+  const [{ resources }, inventoryBytes] = await Promise.all([
+    readWebsiteDocuments(manifest, fetchFile),
     fetchFile(WEBSITE_IMAGE_INVENTORY_FILE),
   ]);
-  if (
-    searchBytes.length !== manifest.searchIndex.bytes ||
-    sha256(searchBytes) !== manifest.searchIndex.sha256
-  )
-    throw new Error("Search index SHA-256 or size mismatch");
-  SearchIndexSchema.parse(JSON.parse(searchBytes.toString("utf8")));
-  const inventory = readViewImageInventory(manifest.views.imageInventory, inventoryBytes);
-  const verifier = createPublishedViewVerifier(manifest, inventory);
+  const { verify, images } = createViewVerifier(resources, inventoryBytes);
   await forEachConcurrent(manifest.views.files, 48, async (file) =>
-    verifier.verify(file, await fetchFile(file.path)),
+    verify(file, await fetchFile(file.path)),
   );
-  verifier.finish();
-  const image = inventory.values().next().value;
+  const image = images.values().next().value;
   if (image) {
     const { headers, bytes } = await requestResource(
       new URL(`/${sharedImageKey(image.sha256)}`, base),

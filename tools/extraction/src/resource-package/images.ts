@@ -2,13 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ImageIndexSchema, conceptImages } from "@loomix/schema/assets";
 import type { ImageRef, WebsiteImageFile } from "@loomix/schema/assets";
-import {
-  documentPath,
-  buildSearchIndex,
-  WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceDocumentTypeSchema,
-} from "@loomix/schema/website-resources";
-import type { LocalWebsiteResourceManifest } from "@loomix/schema/website-resources";
+import { WEBSITE_IMAGE_INDEX_FILE } from "@loomix/schema/website-resources";
 import type { VerifiedExtraction } from "../extraction/bundle.ts";
 import { writeJson } from "../workflow/json.ts";
 import { digest } from "../workflow/hashing.ts";
@@ -73,29 +67,6 @@ export async function renderImages(
     imageProcessing[index] = { ...job, websiteImageFile: result };
   });
   const imageIndex = ImageIndexSchema.parse({ images, conceptIcons });
-  const documents = {
-    "search-index": buildSearchIndex(dataset),
-    "gameplay-tags": dataset.gameplayTags,
-    catalog: dataset.catalog,
-    neighbors: dataset.neighbors,
-    starsea: dataset.starsea,
-    vignettes: dataset.vignettes,
-    "hair-dyeing": dataset.hairDyeing,
-    "fertilizer-blend": dataset.fertilizerBlend,
-    "image-index": imageIndex,
-  };
-  const files: LocalWebsiteResourceManifest["files"] = [];
-  for (const kind of WebsiteResourceDocumentTypeSchema.options) {
-    const file = documentPath(kind, dataset.context.locale);
-    writeJson(path.join(website, file), documents[kind]);
-    const bytes = fs.readFileSync(path.join(website, file));
-    files.push({ kind, path: file, sha256: digest(bytes), bytes: bytes.length });
-  }
-  const manifest: LocalWebsiteResourceManifest = {
-    ...dataset.context,
-    source: dataset.source,
-    files,
-  };
-  writeJson(path.join(website, WEBSITE_RESOURCE_MANIFEST_FILE), manifest);
+  writeJson(path.join(website, WEBSITE_IMAGE_INDEX_FILE), imageIndex);
   writeJson(path.join(directory, IMAGE_PROCESSING_REPORT_FILE), imageProcessing);
 }

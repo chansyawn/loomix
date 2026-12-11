@@ -9,7 +9,7 @@ declare const __WEBSITE_MONITORING__: {
   resourceRelease: string;
 } | null;
 
-declare const __WEBSITE_VIEWS__: {
+declare const __WEBSITE_RESOURCE_BINDING__: {
   formatVersion: number;
   locale: "zh-CN" | "en-US";
   gameVersion: string;

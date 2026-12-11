@@ -7,22 +7,26 @@ import tailwindcss from "@tailwindcss/vite";
 import svgr from "vite-plugin-svgr";
 import { lazyPlugins } from "vite-plus";
 import { localResources } from "./scripts/local-resources.ts";
-import { localViewBinding, repoRoot, resolveResourceConfig } from "./scripts/resource-config.ts";
+import {
+  localResourceBinding,
+  repoRoot,
+  resolveResourceConfig,
+} from "./scripts/resource-config.ts";
 import { builtResourceBindingFile } from "./scripts/built-resource.ts";
-import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 
 const config = defineConfig(({ mode, command }) => {
   const resources = resolveResourceConfig(mode);
-  const views =
+  const binding =
     mode === "test"
-      ? { formatVersion: WEBSITE_VIEW_FORMAT_VERSION, locale: "zh-CN", gameVersion: "test" }
+      ? { formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION, locale: "zh-CN", gameVersion: "test" }
       : resources.source === "local"
-        ? localViewBinding(resources.directory)
-        : resources.views;
-  if (views.formatVersion !== WEBSITE_VIEW_FORMAT_VERSION)
+        ? localResourceBinding(resources.directory)
+        : resources.binding;
+  if (binding.formatVersion !== WEBSITE_RESOURCE_FORMAT_VERSION)
     throw new Error(
-      `网站资源绑定使用资料格式 ${views.formatVersion}，当前构建要求 ${WEBSITE_VIEW_FORMAT_VERSION}。请发布匹配格式的资源并更新绑定。`,
+      `网站资源绑定使用资源包格式 f${binding.formatVersion}，当前构建要求 f${WEBSITE_RESOURCE_FORMAT_VERSION}。请发布匹配格式的资源并更新绑定。`,
     );
   const monitoring =
     command === "build" ? websiteMonitoring(mode, resources.resourceBaseUrl) : null;
@@ -64,7 +68,7 @@ const config = defineConfig(({ mode, command }) => {
       },
     },
     define: {
-      __WEBSITE_VIEWS__: JSON.stringify(views),
+      __WEBSITE_RESOURCE_BINDING__: JSON.stringify(binding),
       __WEBSITE_MONITORING__: JSON.stringify(monitoring?.config ?? null),
       "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(resources.resourceBaseUrl),
     },
@@ -82,7 +86,7 @@ const config = defineConfig(({ mode, command }) => {
             fileName: builtResourceBindingFile,
             source: JSON.stringify({
               resourceBaseUrl: resources.resourceBaseUrl,
-              views,
+              ...binding,
             }),
           });
         },

@@ -1,7 +1,7 @@
 import { createReleaseId } from "./release-id.ts";
 import { configuredStore } from "./configuration.ts";
 import type { UploadProgress } from "./publish.ts";
-import type { PreparedWebsiteRelease } from "./prepare-release.ts";
+import type { ValidatedWebsiteResources } from "./validate.ts";
 
 export class PublicationError extends Error {
   readonly release: string;
@@ -18,7 +18,7 @@ export class PublicationError extends Error {
   }
 }
 
-export function describePublication(content: PreparedWebsiteRelease, now?: Date) {
+export function describePublication(content: ValidatedWebsiteResources, now?: Date) {
   return {
     releaseId: createReleaseId(content.manifest, 1, now),
     manifestSha256: content.manifestSha256,
@@ -30,7 +30,7 @@ export function describePublication(content: PreparedWebsiteRelease, now?: Date)
 }
 
 export async function publishRelease(
-  content: PreparedWebsiteRelease,
+  content: ValidatedWebsiteResources,
   options: { bucket?: string; now?: Date; onProgress?: (progress: UploadProgress) => void } = {},
 ) {
   const store = await configuredStore(options.bucket);

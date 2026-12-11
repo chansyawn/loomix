@@ -4,13 +4,14 @@ import os from "node:os";
 import path from "node:path";
 import { ContextSchema } from "@loomix/schema/common";
 import {
-  documentPath,
+  WEBSITE_DATASET_FILE,
+  WEBSITE_IMAGE_INDEX_FILE,
+  WEBSITE_SEARCH_INDEX_FILE,
   isViewFile,
   staticViewPaths,
   detailKinds,
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceDocumentTypeSchema,
 } from "@loomix/schema/website-resources";
 import { repoRoot } from "../paths.ts";
 
@@ -29,9 +30,9 @@ const resourceDocuments = new Set([
   ".gitkeep",
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  ...resourceLocales.flatMap((locale) =>
-    WebsiteResourceDocumentTypeSchema.options.map((kind) => documentPath(kind, locale)),
-  ),
+  WEBSITE_DATASET_FILE,
+  WEBSITE_IMAGE_INDEX_FILE,
+  WEBSITE_SEARCH_INDEX_FILE,
 ]);
 
 function contains(parent: string, child: string) {

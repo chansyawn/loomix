@@ -1,16 +1,11 @@
 import { lstat, readdir } from "node:fs/promises";
 import path from "node:path";
 import {
-  assembleWebsiteResources,
   WEBSITE_IMAGE_INVENTORY_FILE,
-  WEBSITE_RESOURCE_MANIFEST_FILE,
-  LocalWebsiteResourceManifestSchema,
-  type WebsiteResourceDocumentType,
-  type LocalWebsiteResourceManifest,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
-import { isMissingFile, readRegularFile } from "./files.ts";
-import { sha256 } from "./release.ts";
+import { readRegularFile, sha256 } from "./files.ts";
+import { readLocalWebsiteDocuments, type DocumentFile } from "./load.ts";
 import { createViewVerifier } from "./views.ts";
 import { forEachConcurrent } from "./concurrency.ts";
 
@@ -20,13 +15,7 @@ export interface LocalImageFile {
   sha256: string;
   size: number;
 }
-export interface DocumentFile {
-  key: string;
-  bytes: Buffer;
-  sha256: string;
-}
-export interface ValidatedWebsiteResources {
-  websiteResources: WebsiteResources;
+export interface ValidatedWebsiteResources extends WebsiteResources {
   manifestSha256: string;
   documents: DocumentFile[];
   imageFiles: LocalImageFile[];
@@ -55,61 +44,27 @@ async function filesWithin(directory: string): Promise<string[]> {
 export async function validateWebsiteResources(
   directory: string,
 ): Promise<ValidatedWebsiteResources> {
-  const actual = await filesWithin(directory);
-  const manifestPath = path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE);
-  const manifestBytes = await readRegularFile(manifestPath).catch((cause: unknown) => {
-    if (isMissingFile(cause)) {
-      throw new Error(`未找到本地网站资源清单：${manifestPath}。请先安装本地资源。`, { cause });
-    }
-    throw cause;
+  const [actual, { resources, documents, manifestSha256 }] = await Promise.all([
+    filesWithin(directory),
+    readLocalWebsiteDocuments(directory),
+  ]);
+  const { manifest, imageIndex } = resources;
+  const inventoryBytes = await readRegularFile(path.join(directory, WEBSITE_IMAGE_INVENTORY_FILE));
+  const { verify } = createViewVerifier(resources, inventoryBytes);
+  documents.push({
+    key: WEBSITE_IMAGE_INVENTORY_FILE,
+    bytes: inventoryBytes,
+    sha256: manifest.views.imageInventory.sha256,
   });
-  let manifest: LocalWebsiteResourceManifest;
-  try {
-    manifest = LocalWebsiteResourceManifestSchema.parse(JSON.parse(manifestBytes.toString("utf8")));
-  } catch (cause) {
-    throw new Error(
-      `本地网站资源清单不符合当前契约。请重新提取、打包、验证并安装本地资源。${cause instanceof Error ? cause.message : String(cause)}`,
-      { cause },
-    );
-  }
-  const documents: DocumentFile[] = [];
-  const parsed = new Map<WebsiteResourceDocumentType, unknown>();
-  for (const file of manifest.files) {
+  const views = new Map<string, DocumentFile>();
+  await forEachConcurrent(manifest.views.files, 8, async (file) => {
     const bytes = await readRegularFile(path.join(directory, file.path));
-    if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
-      throw new Error(`Document SHA-256 or size mismatch: ${file.path}`);
-    parsed.set(file.kind, JSON.parse(bytes.toString("utf8")));
-    documents.push({ key: file.path, bytes, sha256: file.sha256 });
-  }
-  const websiteResources = assembleWebsiteResources(manifest, parsed);
-  const viewFiles = manifest.views?.files ?? [];
-  if (manifest.views) {
-    const bytes = await readRegularFile(path.join(directory, WEBSITE_IMAGE_INVENTORY_FILE));
-    const verifier = createViewVerifier(websiteResources, bytes);
-    documents.push({
-      key: WEBSITE_IMAGE_INVENTORY_FILE,
-      bytes,
-      sha256: manifest.views.imageInventory.sha256,
-    });
-    const views = new Map<string, DocumentFile>();
-    await forEachConcurrent(viewFiles, 8, async (file) => {
-      const bytes = await readRegularFile(path.join(directory, file.path));
-      verifier.verify(file, bytes);
-      views.set(file.path, { key: file.path, bytes, sha256: file.sha256 });
-    });
-    verifier.finish();
-    documents.push(...viewFiles.map(({ path }) => views.get(path)!));
-  }
-  const expectedImages = new Map(
-    websiteResources.imageIndex.images.map((image) => [image.file, image]),
-  );
-  const expected = [
-    WEBSITE_RESOURCE_MANIFEST_FILE,
-    ...manifest.files.map((file) => file.path),
-    ...viewFiles.map((file) => file.path),
-    ...(manifest.views ? [WEBSITE_IMAGE_INVENTORY_FILE] : []),
-    ...expectedImages.keys(),
-  ].sort();
+    verify(file, bytes);
+    views.set(file.path, { key: file.path, bytes, sha256: file.sha256 });
+  });
+  documents.push(...views.values());
+  const expectedImages = new Map(imageIndex.images.map((image) => [image.file, image]));
+  const expected = [...documents.map(({ key }) => key), ...expectedImages.keys()].sort();
   if (JSON.stringify(actual) !== JSON.stringify(expected))
     throw new Error(
       "Website resource directory must contain exactly the declared documents and images",
@@ -144,11 +99,5 @@ export async function validateWebsiteResources(
     }
     imageFiles.push({ key, path: file, sha256: image.sha256, size: bytes.length });
   }
-  const manifestSha256 = sha256(manifestBytes);
-  documents.push({
-    key: WEBSITE_RESOURCE_MANIFEST_FILE,
-    bytes: manifestBytes,
-    sha256: manifestSha256,
-  });
-  return { websiteResources, manifestSha256, documents, imageFiles };
+  return { ...resources, manifestSha256, documents, imageFiles };
 }

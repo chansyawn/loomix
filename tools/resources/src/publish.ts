@@ -1,10 +1,9 @@
 import { forEachConcurrent } from "./concurrency.ts";
 import { sharedImageKey } from "@loomix/schema/assets";
 import { SHARED_IMAGE_LAYOUT } from "@loomix/schema/release";
-import { readRegularFile } from "./files.ts";
-import type { DocumentFile, LocalImageFile } from "./validate.ts";
-import type { PreparedWebsiteRelease } from "./prepare-release.ts";
-import { sha256 } from "./release.ts";
+import { readRegularFile, sha256 } from "./files.ts";
+import type { DocumentFile } from "./load.ts";
+import type { LocalImageFile, ValidatedWebsiteResources } from "./validate.ts";
 import { createReleaseId } from "./release-id.ts";
 import { PublicationError } from "./publication.ts";
 import type { ReleaseMarker } from "@loomix/schema/release";
@@ -19,7 +18,7 @@ export interface UploadProgress {
 }
 
 async function reserveRelease(
-  content: PreparedWebsiteRelease,
+  content: ValidatedWebsiteResources,
   store: ReleaseStore,
   date: Date,
 ): Promise<ReleaseMarker> {
@@ -51,7 +50,7 @@ async function reserveRelease(
 }
 
 export async function publishValidatedContent(
-  content: PreparedWebsiteRelease,
+  content: ValidatedWebsiteResources,
   store: ReleaseStore,
   onProgress?: (progress: UploadProgress) => void,
   date = new Date(),
@@ -115,7 +114,7 @@ async function verifyReleaseInventory(
 }
 
 async function uploadContent(
-  content: PreparedWebsiteRelease,
+  content: ValidatedWebsiteResources,
   marker: ReleaseMarker,
   store: ReleaseStore,
   onProgress?: (progress: UploadProgress) => void,

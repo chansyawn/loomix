@@ -1,9 +1,10 @@
 import {
-  documentPath,
+  WEBSITE_DATASET_FILE,
+  WEBSITE_IMAGE_INDEX_FILE,
+  WEBSITE_SEARCH_INDEX_FILE,
   isViewFile,
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceDocumentTypeSchema,
 } from "@loomix/schema/website-resources";
 import { createReadStream } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
@@ -14,9 +15,9 @@ import { pipeline } from "node:stream/promises";
 const documentPaths = new Set([
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  ...["zh-CN", "en-US"].flatMap((locale) =>
-    WebsiteResourceDocumentTypeSchema.options.map((kind) => documentPath(kind, locale)),
-  ),
+  WEBSITE_DATASET_FILE,
+  WEBSITE_IMAGE_INDEX_FILE,
+  WEBSITE_SEARCH_INDEX_FILE,
 ]);
 
 async function serveResource(

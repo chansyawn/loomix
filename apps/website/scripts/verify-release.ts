@@ -9,7 +9,7 @@ export async function verifyWebsiteRelease(
   resourceBaseUrl = requireRemoteResources(resolveResourceConfig("production")),
 ) {
   const { manifest } = await verifyPublishedRelease(resourceBaseUrl);
-  return { resourceBaseUrl, views: bindingFromManifest(manifest) };
+  return { resourceBaseUrl, ...bindingFromManifest(manifest) };
 }
 
 if (import.meta.main) {

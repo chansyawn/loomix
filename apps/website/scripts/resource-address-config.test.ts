@@ -1,4 +1,4 @@
-import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
@@ -6,14 +6,15 @@ import { afterEach, expect, test, vi } from "vite-plus/test";
 import { withResourceAddressConfig } from "./resource-address-config.ts";
 
 const views = {
-  formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+  formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
 } as const;
 
 const roots: string[] = [];
 const original =
-  JSON.stringify({ resourceBaseUrl: "https://assets.loomix.fun/releases/original/", views }) + "\n";
+  JSON.stringify({ resourceBaseUrl: "https://assets.loomix.fun/releases/original/", ...views }) +
+  "\n";
 afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
@@ -79,7 +80,7 @@ test("原子替换成功后清理出错仍报告配置已更新", async () => {
   expect(result).toBe("committed");
   expect(JSON.parse(await readFile(address, "utf8"))).toEqual({
     resourceBaseUrl: "https://assets.loomix.fun/releases/new/",
-    views,
+    ...views,
   });
   expect(warn).toHaveBeenCalledWith(expect.stringContaining("网站资源地址配置已更新"));
   expect(await readdir(path.dirname(address))).toEqual(["resource-address.json"]);

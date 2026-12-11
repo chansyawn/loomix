@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { verifyPublishedManifest } from "@loomix/resources/release";
-import type { PublishedWebsiteResourceManifest } from "@loomix/schema/website-resources";
+import type { WebsiteResourceManifest } from "@loomix/schema/website-resources";
 import { parseResourceAddressConfig } from "./resource-address-config.ts";
 import {
   bindingFromManifest,
@@ -20,16 +20,13 @@ export function verifyResourceBinding(input: unknown, expectedResourceBaseUrl: s
   return resourceBaseUrl;
 }
 
-export function verifyViewBinding(
-  input: unknown,
-  manifest: PublishedWebsiteResourceManifest,
-): void {
-  const { views } = parseResourceAddressConfig(input);
+export function verifyResourceVersion(input: unknown, manifest: WebsiteResourceManifest): void {
+  const binding = parseResourceAddressConfig(input);
   const expected = bindingFromManifest(manifest);
   if (
-    views.formatVersion !== expected.formatVersion ||
-    views.locale !== expected.locale ||
-    views.gameVersion !== expected.gameVersion
+    binding.formatVersion !== expected.formatVersion ||
+    binding.locale !== expected.locale ||
+    binding.gameVersion !== expected.gameVersion
   )
     throw new Error("网站构建与已发布资料的语言、版本或来源不一致");
 }
@@ -42,7 +39,7 @@ export async function verifyBuiltResource(
   const binding: unknown = JSON.parse(await readFile(file, "utf8"));
   const resourceBaseUrl = verifyResourceBinding(binding, expectedResourceBaseUrl);
   const { marker, manifest } = await verifyPublishedManifest(resourceBaseUrl, request);
-  verifyViewBinding(binding, manifest);
+  verifyResourceVersion(binding, manifest);
   return { resourceBaseUrl, marker };
 }
 

@@ -6,8 +6,8 @@ import {
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteFileDigestSchema,
 } from "@loomix/schema/website-resources";
-import { readViewImageInventory } from "./views.ts";
-import { sha256 } from "./release.ts";
+import { readImageInventory } from "./views.ts";
+import { sha256 } from "./files.ts";
 import type { MaintenanceStore, StoredObject } from "./store.ts";
 
 const cleanupMinAge = 7 * 86_400_000;
@@ -36,7 +36,7 @@ async function retainedImages(
     throw new Error(`保留版本的公开资源清单无法校验，无法回收共享图片：${release}`, {
       cause: parsed.error,
     });
-  const inventory = readViewImageInventory(
+  const inventory = readImageInventory(
     parsed.data.views.imageInventory,
     await store.read(`${prefix}${WEBSITE_IMAGE_INVENTORY_FILE}`),
   );

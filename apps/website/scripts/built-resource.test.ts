@@ -1,18 +1,17 @@
-import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { sha256 } from "../../../tools/resources/src/release.ts";
-import { prepareWebsiteRelease } from "@loomix/resources/release";
+import { sha256 } from "../../../tools/resources/src/files.ts";
 import { validateWebsiteResources } from "@loomix/resources/website-resources";
-import { writeDerivedFixture } from "../../../tools/resources/tests/fixture.ts";
+import { writeFixture } from "../../../tools/resources/tests/fixture.ts";
 import { builtResourceBindingFile, verifyBuiltResource } from "./built-resource.ts";
 
 const views = {
-  formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+  formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
 } as const;
@@ -30,12 +29,12 @@ async function fixture() {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-built-resource-"));
   directories.push(directory);
   const file = pathToFileURL(path.join(directory, builtResourceBindingFile));
-  await writeDerivedFixture(directory);
-  const release = prepareWebsiteRelease(await validateWebsiteResources(directory));
+  await writeFixture(directory, 0);
+  const release = await validateWebsiteResources(directory);
   const manifestBytes = release.documents
     .find(({ key }) => key === WEBSITE_RESOURCE_MANIFEST_FILE)!
     .bytes.toString("utf8");
-  await writeFile(file, JSON.stringify({ resourceBaseUrl, views }));
+  await writeFile(file, JSON.stringify({ resourceBaseUrl, ...views }));
   return { file, manifestBytes };
 }
 

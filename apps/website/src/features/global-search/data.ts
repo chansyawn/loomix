@@ -1,6 +1,5 @@
-import { documentPath, SearchIndexSchema } from "@loomix/schema/website-resources";
+import { WEBSITE_SEARCH_INDEX_FILE, SearchIndexSchema } from "@loomix/schema/website-resources";
 import { resourceUrl } from "@/features/resources/reader";
-import { websiteViewBinding } from "@/features/resources/views";
 import { prepareSearch, type SearchRows } from "./search";
 
 const cache = new Map<string, Promise<SearchRows>>();
@@ -10,7 +9,7 @@ function parseSearchRows(input: unknown) {
 }
 
 export function loadSearchRows(request: typeof fetch = fetch) {
-  const url = resourceUrl(documentPath("search-index", websiteViewBinding().locale));
+  const url = resourceUrl(WEBSITE_SEARCH_INDEX_FILE);
   const cached = request === fetch ? cache.get(url) : undefined;
   if (cached) return cached;
   const pending = request(url)

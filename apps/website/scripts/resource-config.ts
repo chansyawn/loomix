@@ -1,8 +1,8 @@
 import { installedResources } from "@loomix/resources/website-resources";
 import {
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  LocalWebsiteResourceManifestSchema,
-  type PublishedWebsiteResourceManifest,
+  WebsiteResourceManifestSchema,
+  type WebsiteResourceManifest,
 } from "@loomix/schema/website-resources";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -12,7 +12,7 @@ import { parseReleaseBase } from "@loomix/resources/release";
 import {
   parseResourceAddressConfig,
   resourceAddressConfigPath,
-  type ViewBinding,
+  type ResourceBinding,
 } from "./resource-address-config.ts";
 
 export const websiteRoot = fileURLToPath(new URL("../", import.meta.url));
@@ -26,7 +26,7 @@ export type ResourceConfig =
       packageId?: string;
       resourceRoot?: string;
     }
-  | { source: "remote"; resourceBaseUrl: string; views: ViewBinding };
+  | { source: "remote"; resourceBaseUrl: string; binding: ResourceBinding };
 
 export function resolveResourceConfig(mode: string, root: string = websiteRoot): ResourceConfig {
   const repository = path.resolve(root, "../..");
@@ -36,19 +36,15 @@ export function resolveResourceConfig(mode: string, root: string = websiteRoot):
     if (mode === "development" || mode === "test") {
       value = defaultLocalResourcesPath;
     } else {
-      const config = parseResourceAddressConfig(
-        JSON.parse(readFileSync(resourceAddressConfigPath(root), "utf8")),
-      );
-      return { source: "remote", ...config };
+      return remoteResourceConfig(root);
     }
   }
   if (/^https:\/\//i.test(value)) {
     const resourceBaseUrl = parseReleaseBase(value).href;
-    const bindingFile = resourceAddressConfigPath(root);
-    const config = parseResourceAddressConfig(JSON.parse(readFileSync(bindingFile, "utf8")));
+    const config = remoteResourceConfig(root);
     if (config.resourceBaseUrl !== resourceBaseUrl)
       throw new Error("远程资源覆盖值须与 resource-address.json 的派生资料绑定一致");
-    return { source: "remote", ...config };
+    return config;
   }
   if (
     !value.trim() ||
@@ -67,6 +63,13 @@ export function resolveResourceConfig(mode: string, root: string = websiteRoot):
   return { source: "local", ...installed, ...(installed.packageId && { resourceRoot: directory }) };
 }
 
+function remoteResourceConfig(root: string): Extract<ResourceConfig, { source: "remote" }> {
+  const { resourceBaseUrl, ...binding } = parseResourceAddressConfig(
+    JSON.parse(readFileSync(resourceAddressConfigPath(root), "utf8")),
+  );
+  return { source: "remote", resourceBaseUrl, binding };
+}
+
 export function requireRemoteResources(config: ResourceConfig): string {
   if (config.source === "local") {
     throw new Error(
@@ -76,19 +79,18 @@ export function requireRemoteResources(config: ResourceConfig): string {
   return config.resourceBaseUrl;
 }
 
-export function localViewBinding(directory: string): ViewBinding {
+export function localResourceBinding(directory: string): ResourceBinding {
   const file = path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE);
   if (!existsSync(file)) throw new Error(`缺少本地网站资源清单，请先安装资源包：${file}`);
-  const manifest = LocalWebsiteResourceManifestSchema.parse(JSON.parse(readFileSync(file, "utf8")));
-  if (!manifest.views) throw new Error(`本地资源包缺少派生资料，请重新打包并安装：${file}`);
-  return bindingFromManifest({ ...manifest, views: manifest.views });
+  const manifest = WebsiteResourceManifestSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+  return bindingFromManifest(manifest);
 }
 
 export function bindingFromManifest(
-  manifest: Pick<PublishedWebsiteResourceManifest, "locale" | "source" | "views">,
-): ViewBinding {
+  manifest: Pick<WebsiteResourceManifest, "locale" | "source" | "formatVersion">,
+): ResourceBinding {
   return {
-    formatVersion: manifest.views.formatVersion,
+    formatVersion: manifest.formatVersion,
     locale: manifest.locale,
     gameVersion: manifest.source.gameVersion,
   };

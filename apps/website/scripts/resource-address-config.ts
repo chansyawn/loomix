@@ -4,27 +4,26 @@ import path from "node:path";
 import { parseReleaseBase } from "@loomix/resources/release";
 import { z } from "zod";
 
-export const viewBindingSchema = z.strictObject({
+export const resourceBindingSchema = z.strictObject({
   formatVersion: z.number().int().positive(),
   locale: z.enum(["zh-CN", "en-US"]),
   gameVersion: z.string().min(1),
 });
-export type ViewBinding = z.infer<typeof viewBindingSchema>;
-const schema = z.strictObject({ resourceBaseUrl: z.string(), views: viewBindingSchema });
+export type ResourceBinding = z.infer<typeof resourceBindingSchema>;
+const schema = resourceBindingSchema.extend({ resourceBaseUrl: z.string() });
 
 export function resourceAddressConfigPath(websiteRoot: string): string {
   return path.join(websiteRoot, "resource-address.json");
 }
 
 export function parseResourceAddressConfig(input: unknown) {
-  const { resourceBaseUrl, views } = schema.parse(input);
-  return { resourceBaseUrl: parseReleaseBase(resourceBaseUrl).href, views };
+  const { resourceBaseUrl, ...binding } = schema.parse(input);
+  return { resourceBaseUrl: parseReleaseBase(resourceBaseUrl).href, ...binding };
 }
 
-interface ResourceAddressConfigUpdate {
+interface ResourceAddressConfigUpdate extends ResourceBinding {
   resourceBaseUrl: string;
-  views: ViewBinding;
-  commit(resourceBaseUrl: string, views: ViewBinding): Promise<void>;
+  commit(resourceBaseUrl: string, binding: ResourceBinding): Promise<void>;
 }
 
 function message(error: unknown): string {
@@ -60,9 +59,9 @@ export async function withResourceAddressConfig<T>(
     }
     const result = await action({
       ...config,
-      async commit(resourceBaseUrl, views) {
+      async commit(resourceBaseUrl, binding) {
         if (committed) throw new Error("网站资源地址配置已经提交");
-        const config = parseResourceAddressConfig({ resourceBaseUrl, views });
+        const config = parseResourceAddressConfig({ resourceBaseUrl, ...binding });
         const file = await open(temporary, "wx");
         try {
           await file.writeFile(JSON.stringify(config, null, 2) + "\n");

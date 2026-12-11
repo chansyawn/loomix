@@ -3,12 +3,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "vite-plus/test";
-import { documentPath, WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
+import {
+  WEBSITE_IMAGE_INDEX_FILE,
+  WEBSITE_RESOURCE_MANIFEST_FILE,
+} from "@loomix/schema/website-resources";
 import { inventory } from "../workflow/hashing.ts";
 import { safeOutput } from "./output.ts";
 import { replaceLocalResources } from "./replace.ts";
 
-const indexFile = documentPath("image-index", "zh-CN");
+const indexFile = WEBSITE_IMAGE_INDEX_FILE;
 
 async function fixture(onFinished: (cleanup: () => void) => void) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-install-"));

@@ -3,11 +3,11 @@ import {
   staticViewPaths,
   viewFile,
   WEBSITE_IMAGE_INVENTORY_FILE,
-  WEBSITE_VIEW_FORMAT_VERSION,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
   WEBSITE_RESOURCE_MANIFEST_FILE,
 } from "@loomix/schema/website-resources";
 import { applyCleanup, listReleases, planCleanup, runCleanup } from "../src/maintenance.ts";
-import { sha256 } from "../src/release.ts";
+import { sha256 } from "../src/files.ts";
 import type { MaintenanceStore, StoredObject } from "../src/store.ts";
 import { context, source } from "./fixture.ts";
 
@@ -54,10 +54,11 @@ function fixture() {
     const manifest = Buffer.from(
       JSON.stringify({
         ...context,
+        formatVersion: format === "previous-views" ? 47 : WEBSITE_RESOURCE_FORMAT_VERSION,
         source,
         searchIndex: digest,
         views: {
-          formatVersion: format === "previous-views" ? 1 : WEBSITE_VIEW_FORMAT_VERSION,
+          ...(format === "previous-views" && { formatVersion: 1 }),
           files:
             format === "previous-views"
               ? [{ path: "zh-CN/topics/flowers.json", ...digest }]

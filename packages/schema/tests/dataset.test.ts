@@ -4,10 +4,11 @@ import { parseDataset, validateDataset } from "../src/dataset/index.ts";
 import { CatalogSchema, CookingRecipeSchema } from "../src/catalog/index.ts";
 import type { ItemOf } from "../src/catalog/index.ts";
 import {
-  WebsiteResourceDocumentTypeSchema,
-  documentPath,
+  staticViewPaths,
+  viewFile,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
   parseWebsiteResources,
-  parseLocalWebsiteResourceManifest,
+  WebsiteResourceManifestSchema,
 } from "../src/website-resources/index.ts";
 import { referencedImages } from "../src/dataset/images.ts";
 import { VignetteSchema } from "../src/vignettes/index.ts";
@@ -299,28 +300,33 @@ test("小栖地的引用须由同一数据集覆盖", () => {
   );
 });
 
-test("网站资源清单须包含唯一的小栖地文档，图片索引须包含模板配图", () => {
+function websiteManifest() {
+  const file = { bytes: 1, sha256: "a".repeat(64) };
+  return {
+    ...context,
+    formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
+    source,
+    dataset: file,
+    imageIndex: file,
+    searchIndex: file,
+    views: {
+      files: staticViewPaths.map((view) => ({ ...file, path: viewFile(context.locale, view) })),
+      imageInventory: file,
+    },
+  };
+}
+
+test("网站资源清单须包含唯一的派生路径，图片索引须包含模板配图", () => {
   const dataset = datasetFixture();
-  const entry = vignette();
-  dataset.vignettes.templates.push(entry);
+  dataset.vignettes.templates.push(vignette());
   dataset.catalog.items.push(material(2));
-  const files = WebsiteResourceDocumentTypeSchema.options.map((kind) => ({
-    kind,
-    path: documentPath(kind, context.locale),
-    bytes: 1,
-    sha256: "a".repeat(64),
-  }));
-  const manifest = { ...context, source, files };
-  const vignetteFile = files.find(({ kind }) => kind === "vignettes")!;
-  expect(() =>
-    parseLocalWebsiteResourceManifest({
-      ...manifest,
-      files: files.filter((file) => file !== vignetteFile),
-    }),
-  ).toThrow("Exactly one document");
-  expect(() =>
-    parseLocalWebsiteResourceManifest({ ...manifest, files: [...files, vignetteFile] }),
-  ).toThrow("Exactly one document");
+  const manifest = websiteManifest();
+  const first = manifest.views.files[0];
+  for (const files of [manifest.views.files.slice(1), [...manifest.views.files, first]]) {
+    expect(() =>
+      WebsiteResourceManifestSchema.parse({ ...manifest, views: { ...manifest.views, files } }),
+    ).toThrow("Invalid website view paths");
+  }
   expect(() =>
     parseWebsiteResources({
       manifest,
@@ -346,36 +352,16 @@ test("网站资源清单须包含唯一的小栖地文档，图片索引须包�
   ).toThrow(`Missing image ${assetId}:concept-icon`);
 });
 
-test("网站资源清单使用资料集 ID 与全局图片索引，并拒绝旧格式", () => {
-  const manifest = {
-    ...context,
-    source,
-    files: WebsiteResourceDocumentTypeSchema.options.map((kind) => ({
-      kind,
-      path: documentPath(kind, context.locale),
-      sha256: "b".repeat(64),
-      bytes: 1,
-    })),
-  };
-  expect(parseLocalWebsiteResourceManifest(manifest).datasetId).toBe(context.datasetId);
-  expect(() => parseLocalWebsiteResourceManifest({ ...manifest, formatVersion: 38 })).toThrow();
-  expect(documentPath("image-index", "en-US")).toBe("image-index.json");
-  const { datasetId, ...previousManifest } = manifest;
+test("网站资源清单要求全量资料和全局图片索引，独立于提取资料格式", () => {
+  const manifest = websiteManifest();
+  expect(WebsiteResourceManifestSchema.parse(manifest).datasetId).toBe(context.datasetId);
   expect(() =>
-    parseLocalWebsiteResourceManifest({
-      ...previousManifest,
-      snapshotId: datasetId,
-      formatVersion: 15,
-    }),
+    WebsiteResourceManifestSchema.parse({ ...manifest, formatVersion: context.formatVersion }),
   ).toThrow();
+  expect(() => WebsiteResourceManifestSchema.parse({ ...manifest, dataset: undefined })).toThrow();
   expect(() =>
-    parseLocalWebsiteResourceManifest({
-      ...manifest,
-      files: manifest.files.map((file) =>
-        file.kind === "image-index" ? { ...file, path: "assets.json" } : file,
-      ),
-    }),
-  ).toThrow("Unexpected document path");
+    WebsiteResourceManifestSchema.parse({ ...manifest, imageIndex: undefined }),
+  ).toThrow();
 });
 
 test("创想卡要求可展示正面，并在独立空间校验卡集", () => {
@@ -592,16 +578,7 @@ test("所有嵌套图片引用使用同一遍历并校验资源覆盖", () => {
   expect(referencedImages(dataset)).toEqual([image, story]);
   expect(() =>
     parseWebsiteResources({
-      manifest: {
-        ...context,
-        source,
-        files: WebsiteResourceDocumentTypeSchema.options.map((kind) => ({
-          kind,
-          path: documentPath(kind, context.locale),
-          sha256: "b".repeat(64),
-          bytes: 1,
-        })),
-      },
+      manifest: websiteManifest(),
       dataset,
       searchIndex: [],
       imageIndex: { conceptIcons: emptyConceptIcons(), images: [] },
