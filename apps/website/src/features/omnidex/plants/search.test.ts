@@ -29,7 +29,7 @@ describe("plant URL state", () => {
         items: {
           q: 12,
           sort: "toString",
-          categories: ["作物", "未见分类", "作物"],
+          categories: ["301", "未见分类", "301"],
           galaxies: ["禾夏", "禾夏", false],
           harvestCounts: ["2", "-1", "02", "__missing", 3],
           qualities: ["0", "9", "__missing", "0"],
@@ -41,18 +41,21 @@ describe("plant URL state", () => {
         },
         seeds: {
           sort: "quality-desc",
-          categories: ["作物"],
+          categories: ["301"],
           series: ["95000"],
           harvestCounts: ["3", "-1", "__missing"],
         },
-        stocks: { categories: ["花株", "生长阶段", "花", "花株"], qualities: ["3"] },
+        stocks: {
+          categories: ["flowerPlant", "growthStage", "302", "flowerPlant"],
+          qualities: ["3"],
+        },
       }),
     ).toEqual({
       view: "items",
-      stocks: { ...emptyQuery(), categories: ["花株", "生长阶段"] },
+      stocks: { ...emptyQuery(), categories: ["flowerPlant", "growthStage"] },
       items: {
         ...emptyQuery(),
-        categories: ["作物", "未见分类"],
+        categories: ["301"],
         galaxies: ["禾夏"],
         harvestCounts: ["2", "__missing"],
         qualities: ["0", "__missing"],
@@ -70,7 +73,7 @@ describe("plant URL state", () => {
     const search = plantsSearchSchema.parse({
       view: "series",
       items: { q: "花", galaxies: ["禾夏"] },
-      series: { q: "春", qualities: ["1"], categories: ["作物"] },
+      series: { q: "春", qualities: ["1"], categories: ["301"] },
       seeds: { q: "种子", qualities: ["2"] },
     });
     expect(search.series).toEqual({ ...emptyQuery(), q: "春", qualities: ["1"] });

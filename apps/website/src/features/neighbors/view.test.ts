@@ -30,8 +30,8 @@ test("具体礼物按物品 ID 和偏好等级反查友邻，忽略同号标签�
 test("各等级独立匹配直接标签和祖先，同级合并指定物品和多条依据", () => {
   const { database, mapping, gameplayTags } = neighborFixture();
   gameplayTags.tags.push(
-    { id: 3, internalName: "苹果", displayName: null, parentId: 1 },
-    { id: 4, internalName: "青苹果", displayName: null, parentId: 3 },
+    { id: 3, internalName: "苹果", displayName: "苹果", parentId: 1 },
+    { id: 4, internalName: "青苹果", displayName: "青苹果", parentId: 3 },
     { id: 5, internalName: "其他水果", displayName: "青苹果", parentId: 1 },
   );
   database.neighbors[0]!.gifts.love = { itemIds: [50], tagIds: [1, 4, 1] };
@@ -220,7 +220,7 @@ test("房屋升级保留图纸大图、建材图标和可跳转的建材条目",
   expect(view.neighbors[1].house).toBeNull();
 });
 
-test("隐藏仅供引用的喜好物品和由此清空的分组", () => {
+test("隐藏仅供引用的喜好物品、缺译标签和空分组", () => {
   const { view } = fixture();
   expect(view.neighbors[0].preferences).toEqual([
     {
@@ -228,10 +228,7 @@ test("隐藏仅供引用的喜好物品和由此清空的分组", () => {
       name: "好感",
       icon: { file: "2.webp", tone: "monochrome" },
       items: [],
-      tags: [
-        { id: 1, name: "树生水果", filterable: false },
-        { id: 2, name: "含水果", filterable: false },
-      ],
+      tags: [{ id: 1, name: "树生水果", filterable: false }],
     },
   ]);
   expect(view.neighbors[2].preferences[0].items).toEqual([
@@ -247,7 +244,7 @@ test("隐藏仅供引用的喜好物品和由此清空的分组", () => {
 
 test("喜好保留不可筛选的标签和没有详情的物品，仅对有效目标提供链接", () => {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
-  gameplayTags.tags.push({ id: 3, internalName: "颜色", displayName: null, parentId: null });
+  gameplayTags.tags.push({ id: 3, internalName: "颜色", displayName: "颜色", parentId: null });
   addFixtureRecords(
     catalog,
     gameplayTags,

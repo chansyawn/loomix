@@ -19,7 +19,7 @@ export function verifyFlowerHybridization(
   );
   const flowerIds = new Set(
     catalog.items.flatMap((item) =>
-      item.kind === "plant" && item.category === "花" ? [item.id] : [],
+      item.kind === "plant" && item.plantType === "flower" ? [item.id] : [],
     ),
   );
   const evidence = new Map(

@@ -374,6 +374,7 @@
   "fertilizer_servings": "{count} portions",
   "unlocks_at_level": "Unlocks at level {level}",
   "fertilizer_ingredient_count": "{count} types",
+  "fertilizer_ingredient_limit": "{count} / {max} items",
   "set_group": "Sets",
   "quantity_unit": "items",
   "currency_sort_explanation": "Sort by the selected currency. Ascending uses the lowest price, and descending uses the highest.",
@@ -396,5 +397,9 @@
   "filter_clear_group": "Clear {label} filters",
   "filter_chip": "{group}: {value}",
   "filter_view_results": "View {count} results",
-  "entry_number": "ID"
+  "entry_number": "ID",
+  "plant_stock_crop": "Crop plant",
+  "plant_stock_flower": "Flower plant",
+  "plant_stock_growth": "Growth stage",
+  "creature_size_li": " li"
 }

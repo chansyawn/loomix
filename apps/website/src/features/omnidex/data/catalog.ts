@@ -27,9 +27,9 @@ export function createCatalogIndex(
   catalog: Catalog,
   imageIndex: ImageIndex,
   gameplayTags: GameplayTags,
-  options: { tagPolicy?: TagTreePolicy } = {},
+  options: { tagPolicy?: TagTreePolicy; publicTagIds?: ReadonlySet<number> } = {},
 ) {
-  const tagIndex = createGameplayTagIndex(gameplayTags.tags);
+  const tagIndex = createGameplayTagIndex(gameplayTags.tags, options.publicTagIds);
   const indexes = createOmnidexIndexes(catalog, imageIndex, tagIndex);
   const { image, tagsFor, base, listed } = indexes;
   const row = (record: ListedEntry) => {

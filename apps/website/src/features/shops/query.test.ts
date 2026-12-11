@@ -221,7 +221,7 @@ test.each([
   expect(quotes).toMatchObject([{ price: expected }]);
 });
 
-test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
+test("友邻衣橱保留穿戴对象筛选，忽略旧类别", () => {
   const { catalog } = fixture();
   for (const item of [2, 8, 9]) {
     catalog.purchaseOffers.push({
@@ -237,15 +237,12 @@ test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
     "neighborWardrobe",
   )!;
   const filters = shopFilterOptions(wardrobe);
-  expect(filters.categories).toEqual([
-    { value: "发型", label: "发型" },
-    { value: "上装", label: "上装" },
-  ]);
+  expect(filters.categories).toEqual([]);
   expect(filters.quotes).toEqual([]);
   expect(filters.wearers.map(({ value }) => value)).toEqual(["player", "neighbor"]);
-  expect(wardrobe.rowsByItemId.get(2)?.clothing).toEqual({ category: "上装", wearer: "player" });
+  expect(wardrobe.rowsByItemId.get(2)?.clothing).toEqual({ category: null, wearer: "player" });
   expect(wardrobe.rowsByItemId.get(8)?.clothing).toEqual({ category: "上装", wearer: "neighbor" });
-  expect(wardrobe.rowsByItemId.get(9)?.clothing).toEqual({ category: "发型", wearer: "player" });
+  expect(wardrobe.rowsByItemId.get(9)?.clothing).toEqual({ category: null, wearer: "player" });
 
   const search = resolveShopSearch(
     shopSearchSchema.parse({ category: "上装", quote: "purchase" }),
@@ -257,16 +254,14 @@ test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
     queryShopPrices(wardrobe, search)
       .map(({ id }) => id)
       .sort((left, right) => left - right),
-  ).toEqual([2, 8]);
+  ).toEqual([2, 8, 9]);
   expect(queryShopPrices(wardrobe, { ...search, wearer: "player" })).toEqual([
     wardrobe.rowsByItemId.get(2),
+    wardrobe.rowsByItemId.get(9),
   ]);
   expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor" })).toEqual([
     wardrobe.rowsByItemId.get(8),
   ]);
-  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor", category: "发型" })).toEqual(
-    [],
-  );
   expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor", q: "露草" })).toEqual([]);
   expect(
     resolveShopSearch(

@@ -23,7 +23,7 @@ function item(id: number, fields: Partial<PlantItem> = {}): PlantItem {
     image: null,
     description: null,
     quality: null,
-    category: null,
+    classificationTags: [],
     originGalaxy: null,
 
     harvestCount: null,
@@ -65,14 +65,14 @@ const items = [
   item(1, {
     name: "星露花",
     quality: 2,
-    category: "花卉",
+    classificationTags: [{ value: "302", label: "花卉" }],
     originGalaxy: ["禾夏", "星屿"],
     harvestCount: 3,
   }),
   item(2, {
     name: "甜果",
     quality: 0,
-    category: "作物",
+    classificationTags: [{ value: "301", label: "作物" }],
     originGalaxy: ["禾夏"],
     harvestCount: 1,
   }),
@@ -160,7 +160,7 @@ describe("plant catalog", () => {
 
   it("combines facets with AND and multiple selected values with OR", () => {
     expect(
-      ids(search({ categories: ["花卉", "作物"], galaxies: ["星屿"], qualities: ["2"] }).rows),
+      ids(search({ categories: ["302", "301"], galaxies: ["星屿"], qualities: ["2"] }).rows),
     ).toEqual([1]);
     expect(ids(search({ galaxies: ["禾夏"] }).rows)).toEqual([1, 2]);
   });

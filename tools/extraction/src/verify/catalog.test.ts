@@ -34,8 +34,8 @@ test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished
     harvestItemId: 10,
   };
   catalog.items = [
-    { ...plant(10), category: "花" },
-    { ...plant(11), category: "花" },
+    { ...plant(10), plantType: "flower" as const },
+    { ...plant(11), plantType: "flower" as const },
     stock,
     { ...stock, id: 21, name: "红花株", harvestItemId: 11 },
   ];
@@ -117,7 +117,7 @@ test("数据和证据同时篡改品阶、分类、标签或收录，独立来�
   writeJson(path.join(source, "display.json"), { tags: {} });
   writeJson(path.join(source, "neighbor-allowlist.json"), []);
   writeJson(path.join(source, "supplemental-admissions.json"), {
-    entries: [{ id: 1, category: "miscellaneous", subcategory: null, expectedName: "物品" }],
+    entries: [{ id: 1, category: "miscellaneous", expectedName: "物品" }],
   });
   const dataset = datasetFixture();
   dataset.catalog.items = [{ ...material(1), quality: null }];
@@ -220,7 +220,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       ...material(601),
       name: "短发",
       kind: "appearance",
-      category: "发型",
+      hairstyle: true as const,
       initiallyAvailable: true,
       quality: null,
       tagIds: [1],

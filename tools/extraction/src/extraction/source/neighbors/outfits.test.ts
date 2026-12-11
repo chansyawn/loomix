@@ -133,7 +133,7 @@ test("同款证据保留未解析和不符合准入的原始物品编号", ({ on
     acquisitionHints: null,
     image: { assetId: "hat", variant: "icon" },
   }));
-  catalog.items.push({ ...material(60001), kind: "dressUp", category: "头戴物" }, material(60009));
+  catalog.items.push({ ...material(60001), kind: "dressUp" }, material(60009));
   const verify = () => verifyCatalogReferences(catalog, tables, fields);
   verify();
   fields[0]!.status = "absent";

@@ -48,7 +48,7 @@ const projectTab: {
     view: "items",
     rows: items.map((item) => ({
       ...plantRow(item),
-      category: item.category,
+      classificationTags: item.classificationTags,
       originGalaxy: item.originGalaxy,
       harvestCount: item.harvestCount,
     })),

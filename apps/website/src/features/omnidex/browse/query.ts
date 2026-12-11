@@ -3,7 +3,6 @@ import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FilterGroup } from "../filter-types";
 import { qualityNames } from "@/features/omnidex/quality";
 import type { CatalogQuery, FilterKey } from "./search";
-import { categoryNames } from "../data/catalog";
 import type { CatalogBrowse } from "./data";
 
 const intersects = (selected: string[], values: string[]) =>
@@ -13,7 +12,6 @@ export function queryCatalog(data: CatalogBrowse, query: CatalogQuery) {
   const rows = data.rows.filter(
     (row) =>
       matchesName(row.name) &&
-      intersects(query.categories, [row.category]) &&
       intersects(query.qualities, [row.quality === null ? "__missing" : String(row.quality)]) &&
       data.tags.matches(row.id, query.tags, query.tagMode),
   );
@@ -29,12 +27,7 @@ export function queryCatalog(data: CatalogBrowse, query: CatalogQuery) {
   else rows.sort((a, b) => a.id - b.id);
   return { rows, total: rows.length };
 }
-export function filterGroups(
-  data: CatalogBrowse,
-  selectedTags: string[] = [],
-): FilterGroup<FilterKey>[] {
-  const options = (values: Record<string, string>) =>
-    Object.entries(values).map(([value, label]) => ({ value, label }));
+export function filterGroups(data: CatalogBrowse): FilterGroup<FilterKey>[] {
   return [
     {
       key: "tags",
@@ -42,9 +35,8 @@ export function filterGroups(
       tree: true,
       selectionMode: "independent",
       description: "每个标签包含自身及子级；可选择同时满足全部标签，或满足任一标签。",
-      options: data.tags.options(selectedTags),
+      options: data.tags.options(),
     },
-    { key: "categories", label: "类别", options: options(categoryNames) },
     {
       key: "qualities",
       label: "品阶",

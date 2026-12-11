@@ -101,8 +101,8 @@ export function catalogFixture(
     add({
       ...catalogBase(record),
       kind: "furniture",
-      category: record.category,
-      furnitureCategory: record.furnitureCategory,
+
+      furnitureType: record.furnitureType,
       size: width && depth ? { width, depth } : null,
       colors: record.colors,
       materials: record.materials,
@@ -126,18 +126,17 @@ export function catalogFixture(
   }
   for (const record of view.furniture?.sets ?? []) group(record, "furniture", record.componentIds);
   for (const record of view.creatures?.items ?? []) {
-    const range = /^(\d+(?:\.\d+)?)–(\d+(?:\.\d+)?)(.+)$/.exec(record.sizeRange ?? "");
     add({
       ...catalogBase(record),
       kind: "creature",
-      category: record.category,
+
       region: record.region,
       habitat: record.habitat,
       activeSeasons: record.activeSeasons,
       activeTimes: record.activeTimes,
       activeWeather: record.activeWeather,
       scientificName: record.scientificName,
-      size: range ? { min: Number(range[1]), max: Number(range[2]), unit: range[3] } : null,
+      size: record.size,
     });
   }
   for (const record of view.creatures?.series ?? []) group(record, "creature", record.creatureIds);
@@ -145,7 +144,8 @@ export function catalogFixture(
     add({
       ...catalogBase(record),
       kind: "plant",
-      category: record.category,
+      plantType: record.plantType,
+
       origins: record.originGalaxy,
       flowerColors: record.flowerColors,
       drops: record.treeDrops,
@@ -209,7 +209,7 @@ export function catalogFixture(
     add({
       ...catalogBase(record),
       kind: "dressUp",
-      category: record.category,
+      ...("acquisitionHints" in record && { toolSkin: true }),
       colors: record.colors,
       materials: record.materials,
       styles: record.styles,
@@ -217,7 +217,11 @@ export function catalogFixture(
     });
   for (const record of view.dressUp?.outfits ?? []) group(record, "dressUp", record.componentIds);
   for (const record of view.dressUp?.appearances ?? [])
-    add({ ...catalogBase(record), kind: "appearance", category: record.category });
+    add({
+      ...catalogBase(record),
+      kind: "appearance",
+      ...(record.classificationTags.some(({ label }) => label === "发型") && { hairstyle: true }),
+    });
   for (const record of view.miscellaneous ?? [])
     add({
       ...catalogBase(record),
@@ -316,12 +320,11 @@ function facetTag(gameplayTags: GameplayTags, rootName: string, label: string): 
 
 // 默认补齐各种类的可空字段，并把颜色等文本属性映射为对应标签树。
 const kindDefaults: Record<string, Record<string, unknown>> = {
-  furniture: { category: null, furnitureCategory: null, size: null },
+  furniture: { furnitureType: null, size: null },
   inspoCard: { front: { background: null }, inspoBoxId: null },
-  dressUp: { category: null },
-  appearance: { category: null },
+  dressUp: {},
+  appearance: {},
   creature: {
-    category: null,
     scientificName: null,
     region: null,
     habitat: null,
@@ -330,12 +333,13 @@ const kindDefaults: Record<string, Record<string, unknown>> = {
     activeWeather: null,
     size: null,
   },
-  plant: { category: null, flowerColors: null, drops: null },
+  plant: { flowerColors: null, drops: null },
   dish: { strength: null, effects: null, cooking: null },
   material: {},
   seed: {},
   neighborOutfit: {
-    category: null,
+    slotId: 5,
+    slotName: null,
     neighborId: null,
     playerItemId: null,
     bodyTypes: ["medium"],
@@ -349,6 +353,16 @@ export function addFixtureRecords(
 ) {
   for (const input of items) {
     const raw: Record<string, unknown> = { ...input };
+    const category = raw.category;
+    delete raw.category;
+    if (raw.kind === "plant" && category === "花") raw.plantType = "flower";
+    if (raw.kind === "plant" && category === "作物") raw.plantType = "crop";
+    if (raw.kind === "appearance" && category === "发型") raw.hairstyle = true;
+    if (raw.kind === "dressUp" && category === "工具") raw.toolSkin = true;
+    if (raw.kind === "neighborOutfit" && typeof category === "string") raw.slotName = category;
+    if (raw.kind === "furniture" && typeof raw.furnitureCategory === "string")
+      raw.furnitureType = { id: Number(raw.id), label: raw.furnitureCategory };
+    delete raw.furnitureCategory;
     if (raw.kind === "reference") {
       catalog.items.push({
         kind: "reference",

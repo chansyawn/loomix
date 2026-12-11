@@ -10,7 +10,7 @@ function item(id: number, fields: Partial<CreatureItem> = {}): CreatureItem {
     image: null,
     description: null,
     quality: null,
-    category: null,
+    classificationTags: [],
     scientificName: null,
     habitValues: { activeTimes: [], activeWeather: [] },
     region: null,
@@ -18,7 +18,7 @@ function item(id: number, fields: Partial<CreatureItem> = {}): CreatureItem {
     activeSeasons: null,
     activeTimes: null,
     activeWeather: null,
-    sizeRange: null,
+    size: null,
     ...fields,
   };
 }
@@ -26,7 +26,7 @@ const items = [
   item(1, {
     name: "春鱼",
     quality: 2,
-    category: "水生生物",
+    classificationTags: [{ value: "101", label: "水生生物" }],
     region: ["禾夏"],
     habitat: ["河流"],
     activeSeasons: ["春季", "夏季"],
@@ -36,7 +36,7 @@ const items = [
   item(2, {
     name: "常见鱼",
     quality: 0,
-    category: "水生生物",
+    classificationTags: [{ value: "101", label: "水生生物" }],
     region: ["全地区"],
     habitat: ["河流"],
     activeSeasons: ["全年"],
@@ -46,7 +46,7 @@ const items = [
   item(3, {
     name: "雪虫",
     quality: 3,
-    category: "陆地生物",
+    classificationTags: [{ value: "102", label: "陆地生物" }],
     region: ["禾夏H83区星屿特产"],
     habitat: ["草地"],
     activeSeasons: ["冬季", "春季"],
@@ -129,10 +129,7 @@ describe("creature catalog", () => {
   });
   it("combines choices with OR and groups with AND", () => {
     expect(
-      ids(
-        search({ categories: ["水生生物", "陆地生物"], habitats: ["河流"], qualities: ["2", "3"] })
-          .rows,
-      ),
+      ids(search({ categories: ["101", "102"], habitats: ["河流"], qualities: ["2", "3"] }).rows),
     ).toEqual([1]);
   });
   it("matches individual seasons and includes year-round creatures", () => {
@@ -162,7 +159,7 @@ describe("creature catalog", () => {
     expect(ids(search({ series: [ungrouped] }).rows)).toEqual([4, 5]);
     expect(ids(search({ qualities: [missing] }).rows)).toEqual([4]);
     expect(ids(search({ regions: [missing], habitats: [missing] }).rows)).toEqual([4, 5]);
-    expect(ids(search({ categories: [missing] }).rows)).toEqual([4, 5]);
+    expect(ids(search({ categories: [missing] }).rows)).toEqual([1, 2, 3, 4, 5]);
     const groups = filterGroups(data);
     expect(groups.find((group) => group.key === "seasons")?.options).toContainEqual({
       value: "秋季",

@@ -1,3 +1,4 @@
+import { facetOptions, matchesFacet } from "../data/tag-facets";
 import { getLocale } from "@/paraglide/runtime.js";
 import { filterValues, withOptionIcons } from "../filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -6,7 +7,7 @@ import { indexMembership } from "../data/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
 import { qualityNames } from "@/features/omnidex/quality";
 import type { CreaturesData } from "./data";
-import { categories, missing, ungrouped, seasons, times, weather } from "./search";
+import { missing, ungrouped, seasons, times, weather } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 
 function options(values: (string | null)[]) {
@@ -23,13 +24,7 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
     {
       key: "categories",
       label: "分类",
-      options: withOptionIcons(
-        withMissing(
-          categories,
-          data.items.some((row) => !row.category),
-        ),
-        data.categoryIcons,
-      ),
+      options: facetOptions(data.items.flatMap((row) => row.classificationTags)),
     },
     {
       key: "qualities",
@@ -109,15 +104,16 @@ export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery
   const memberships = indexMembership(data.series, (group) => group.creatureIds);
   const matchesName = createNameMatcher(query.q);
   const rows: (CreatureItem | CreatureSeries)[] = view === "items" ? data.items : data.series;
+  const categoryOptions = facetOptions(data.items.flatMap((row) => row.classificationTags));
   const filtered = rows.filter((row) => {
     if (
       !matchesName(row.name) ||
       !matches(query.qualities, [row.quality === null ? missing : String(row.quality)])
     )
       return false;
-    if (!("category" in row)) return true;
+    if (!("classificationTags" in row)) return true;
     return (
-      matches(query.categories, [row.category || missing]) &&
+      matchesFacet(query.categories, categoryOptions, row.classificationTags) &&
       matches(query.regions, filterValues(row.region, missing)) &&
       matches(query.habitats, filterValues(row.habitat, missing)) &&
       matches(

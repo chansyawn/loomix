@@ -1,3 +1,4 @@
+import { stockCategoryLabel } from "./stock-category";
 import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { addRelationField, collectionMembers } from "../detail-relations";
@@ -46,7 +47,7 @@ export function plantsDetailPresentation(
     addSeedField(sourceFields, detail.seeds);
     return {
       image: <ResourceImage image={record.image} alt={record.name} eager />,
-      classification: record.stockCategory,
+      classification: stockCategoryLabel(record.stockCategory),
       resultFields: fields,
       sourceFields,
       sections: [],
@@ -119,7 +120,6 @@ function plantOrSeriesPresentation(
   }
   return {
     image: <ResourceImage image={record.image} alt={record.name} eager />,
-    classification: detail.kind === "item" ? detail.record.category : summary.categories.join("、"),
     fields,
     sourceFields,
     resultFields,

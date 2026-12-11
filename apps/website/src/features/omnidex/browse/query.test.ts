@@ -30,9 +30,9 @@ function browseFixture(index: CatalogIndex) {
 function data(...records: object[]) {
   const { catalog, gameplayTags } = catalogFixture();
   gameplayTags.tags.push(
-    { id: 1, internalName: "颜色", parentId: null, displayName: null },
-    { id: 2, internalName: "材质", parentId: null, displayName: null },
-    { id: 3, internalName: "艺术风格", parentId: null, displayName: null },
+    { id: 1, internalName: "颜色", parentId: null, displayName: "颜色" },
+    { id: 2, internalName: "材质", parentId: null, displayName: "材质" },
+    { id: 3, internalName: "艺术风格", parentId: null, displayName: "艺术风格" },
     {
       id: 11,
       internalName: "颜色_花红",
@@ -52,7 +52,7 @@ function data(...records: object[]) {
       quality: 2,
       image: null,
       kind: "material",
-      category: null,
+      classificationTags: [],
       tagIds: [11, 12, 13],
     },
     {
@@ -90,26 +90,22 @@ test("原始标签名称、枚举及显示名不参与文本搜索", () => {
     expect(queryCatalog(source, { ...emptyQuery(), q }).total).toBe(0);
   }
 });
-test("标签与文本、类别、品阶取交集", () => {
+test("标签与文本、品阶取交集", () => {
   const source = data();
   expect(
     queryCatalog(source, {
       ...emptyQuery(),
       tags: ["11", "12", "13"],
       q: "huacai",
-      categories: ["miscellaneous"],
+
       qualities: ["2"],
     }).rows.map((row) => row.id),
   ).toEqual([1]);
   expect(queryCatalog(source, { ...emptyQuery(), tags: ["11"], qualities: ["1"] }).total).toBe(0);
-  for (const patch of [{ q: "不存在" }, { categories: ["dressUp"] }]) {
+  for (const patch of [{ q: "不存在" }]) {
     expect(queryCatalog(source, { ...emptyQuery(), tags: ["11"], ...patch }).total).toBe(0);
   }
-  expect(filterGroups(source).map((group) => group.key)).toEqual([
-    "tags",
-    "categories",
-    "qualities",
-  ]);
+  expect(filterGroups(source).map((group) => group.key)).toEqual(["tags", "qualities"]);
 });
 test("未知品阶在升降序都排后，查询URL可往返并压缩默认值", () => {
   const source = data();
@@ -140,8 +136,6 @@ test.each([{ memberIds: [] }, { memberIds: null }])(
       for (const q of [String(group.id), group.name, group.description])
         expect(queryCatalog(source, { ...emptyQuery(), q }).total).toBe(0);
     }
-    for (const category of ["furniture", "dressUp", "creatures", "plants", "dishes"])
-      expect(queryCatalog(source, { ...emptyQuery(), categories: [category] }).total).toBe(0);
   },
 );
 
@@ -174,29 +168,23 @@ test("外观、种子和生长阶段可按名称和类别查找", () => {
     quality: null,
     image: null,
     kind: "appearance",
-    category: "发型",
+    hairstyle: true,
   });
   const source = browseFixture(
     createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags),
   );
   expect(queryCatalog(source, emptyQuery()).rows.map((row) => row.id)).toEqual([10, 20, 30, 1010]);
-  expect(
-    queryCatalog(source, { ...emptyQuery(), q: "植株", categories: ["plants"] }).rows.map(
-      (row) => row.id,
-    ),
-  ).toEqual([10, 1010]);
-  for (const [q, category, id] of [
-    ["种子", "plants", 20],
-    ["发型", "dressUp", 30],
+  expect(queryCatalog(source, { ...emptyQuery(), q: "植株" }).rows.map((row) => row.id)).toEqual([
+    10, 1010,
+  ]);
+  for (const [q, id] of [
+    ["种子", 20],
+    ["发型", 30],
   ] as const)
-    expect(
-      queryCatalog(source, { ...emptyQuery(), q, categories: [category] }).rows.map(
-        (row) => row.id,
-      ),
-    ).toEqual([id]);
+    expect(queryCatalog(source, { ...emptyQuery(), q }).rows.map((row) => row.id)).toEqual([id]);
 });
 
-test("友邻装扮进入全部页搜索和独立类别筛选", () => {
+test("友邻装扮进入全部页搜索", () => {
   const source = data({
     id: 40,
     name: "云果手套",
@@ -204,7 +192,8 @@ test("友邻装扮进入全部页搜索和独立类别筛选", () => {
     quality: 1,
     image: null,
     kind: "neighborOutfit",
-    category: "手套",
+    slotId: 6,
+    slotName: "手套",
     neighborId: 1010,
     playerItemId: null,
     modelPaths: { small: null, medium: "NpcOutfits/Medium/40", big: null },
@@ -213,20 +202,18 @@ test("友邻装扮进入全部页搜索和独立类别筛选", () => {
     40,
   ]);
   expect(
-    queryCatalog(source, { ...emptyQuery(), categories: ["neighborOutfit"] }).rows.map(
-      (row) => row.id,
-    ),
+    queryCatalog(source, { ...emptyQuery(), q: "云果手套" }).rows.map((row) => row.id),
   ).toEqual([40]);
 });
 
 test("白名单策略隐藏白名单外根与未引用分支，并静默丢弃隐藏标签", () => {
   const { catalog, gameplayTags } = catalogFixture();
   gameplayTags.tags.push(
-    { id: 1, internalName: "颜色", parentId: null, displayName: null },
-    { id: 2, internalName: "食材_红色", parentId: 1, displayName: null },
-    { id: 3, internalName: "未使用", parentId: 1, displayName: null },
-    { id: 4, internalName: "饮食", parentId: null, displayName: null },
-    { id: 5, internalName: "食材_杯", parentId: 4, displayName: null },
+    { id: 1, internalName: "颜色", parentId: null, displayName: "颜色" },
+    { id: 2, internalName: "食材_红色", parentId: 1, displayName: "红色" },
+    { id: 3, internalName: "未使用", parentId: 1, displayName: "未使用" },
+    { id: 4, internalName: "饮食", parentId: null, displayName: "饮食" },
+    { id: 5, internalName: "食材_杯", parentId: 4, displayName: "杯" },
   );
   addFixtureRecords(
     catalog,
@@ -256,40 +243,34 @@ test("白名单策略隐藏白名单外根与未引用分支，并静默丢弃�
     createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags, {
       tagPolicy: {
         rootNames: ["颜色"],
-        labelOverrides: { 食材_红色: "红色" },
-        labelPrefixes: ["食材_", "容器_"],
       },
     }),
   );
   const tagGroup = filterGroups(source).find((group) => group.key === "tags")!;
   const options = flattenFilterOptions(tagGroup.options);
   expect(options.map((option) => option.value)).toEqual(["1", "2"]);
-  expect(options[1]).toMatchObject({ label: "红色", chipLabel: "标签：颜色 / 红色" });
+  expect(options[1]).toMatchObject({ label: "红色", chipLabel: "颜色 / 红色" });
   expect(source.tags.acceptSelection(["1", "2", "5", "999"])).toEqual(["1", "2"]);
   expect(
     queryCatalog(source, { ...emptyQuery(), tags: source.tags.acceptSelection(["5"]) }).total,
   ).toBe(2);
 });
 
-test("标签路径和未知标签产生可独立移除的摘要", () => {
+test("标签路径生成可移除摘要并忽略未知标签", () => {
   const source = data(),
     query = catalogSearchSchema.parse({
       items: { tags: ["1", "11", "999"] },
     }).items,
-    groups = filterGroups(source, query.tags);
+    groups = filterGroups(source);
   const removed: { key: string; values: string[] }[] = [];
   const chips = listFilterChips(groups, query, (key, values) => removed.push({ key, values }), {
     value: "",
     clear: () => {},
   });
-  expect(chips.map((chip) => chip.label)).toEqual([
-    "标签：颜色",
-    "标签：颜色 / 红色花朵",
-    "未知标签（999）",
-  ]);
+  expect(chips.map((chip) => chip.label)).toEqual(["标签：颜色", "标签：颜色 / 红色花朵"]);
   chips[0]!.remove();
   expect(removed).toEqual([{ key: "tags", values: ["11", "999"] }]);
-  expect(queryCatalog(source, query).total).toBe(0);
+  expect(queryCatalog(source, query).total).toBe(1);
   expect(queryCatalog(source, { ...query, tagMode: "or" }).rows.map((row) => row.id)).toEqual([1]);
   expect(listFilterChips(groups, emptyQuery(), () => {}, { value: "", clear: () => {} })).toEqual(
     [],

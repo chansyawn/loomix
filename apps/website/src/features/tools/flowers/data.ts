@@ -8,7 +8,10 @@ export function projectFlowerHybridization(catalog: Catalog, imageIndex: ImageIn
   const plants = new Map(
     catalog.items
       .filter((item) => item.kind === "plant")
-      .map(({ id, name, image, category }) => [id, { name, image: resolveImage(image), category }]),
+      .map(({ id, name, image, plantType }) => [
+        id,
+        { name, image: resolveImage(image), plantType },
+      ]),
   );
   return catalog.collections
     .filter((collection) => collection.memberKind === "plant")

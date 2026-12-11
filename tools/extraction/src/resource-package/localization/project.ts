@@ -38,7 +38,6 @@ export function createDatasetProjection(
   const galaxyRows = tables.byId(profile.starsea.galaxies);
 
   return function project(locale: TranslationLocale) {
-    const furnitureTypeLabels: Record<string, string> = {};
     const result = structuredClone(dataset);
     function required(value: string | null | undefined, address: string): string {
       if (!value) throw new Error(`缺少 ${locale} 资料译文：${address}`);
@@ -78,26 +77,28 @@ export function createDatasetProjection(
         );
       } else description("catalog.items", item);
     }
+    const slots = tables.byId(profile.roots.neighborOutfitSlots);
     for (const item of result.catalog.items) {
-      if (item.kind !== "furniture" || !item.furnitureCategory) continue;
-      const type = item.furnitureCategory;
-      if (furnitureTypeLabels[type]) continue;
-      for (const source of translations.sources("catalog.items", item.id, "furnitureCategory")) {
-        if (
-          source.table === profile.roots.textmap ||
-          !source.fields.includes(2) ||
-          !source.fields.includes(4)
-        )
-          continue;
-        const prefix = translations.tableText(source.rowOffset, 2);
-        const label = translations.tableText(source.rowOffset, 4);
-        if (!prefix || !label || `${prefix.nameZh}·${label.nameZh}` !== type) continue;
-        const a = required(translations.localized(prefix, locale), `furniture.type/${type}/prefix`);
-        const b = required(translations.localized(label, locale), `furniture.type/${type}/label`);
-        furnitureTypeLabels[type] = `${a} · ${b}`;
-        break;
+      if (item.kind === "neighborOutfit") {
+        const row = slots.get(item.slotId);
+        item.slotName = translations.localized(
+          row && translations.tableText(row.rowOffset, 4),
+          locale,
+        );
       }
-      required(furnitureTypeLabels[type], `furniture.type/${type}`);
+      if (item.kind !== "furniture" || !item.furnitureType) continue;
+      const source = translations
+        .sources("catalog.items", item.id, "furnitureType")
+        .find((source) => source.table === profile.roots.furnitureTypes);
+      const a = translations.localized(
+        source && translations.tableText(source.rowOffset, 2),
+        locale,
+      );
+      const b = translations.localized(
+        source && translations.tableText(source.rowOffset, 4),
+        locale,
+      );
+      item.furnitureType.label = a && b ? [a, b].join(" · ") : null;
     }
     for (const collection of result.catalog.collections) {
       name("catalog.collections", collection);
@@ -119,16 +120,12 @@ export function createDatasetProjection(
       );
     }
     for (const tag of result.gameplayTags.tags) {
-      if (!tag.displayName) continue;
       const source = tagSources(tag.id).find(
         (value) => value.kind === "table" && value.rowOffset !== undefined,
       );
-      tag.displayName = required(
-        translations.localized(
-          source?.rowOffset === undefined ? undefined : tagRows.get(source.rowOffset),
-          locale,
-        ),
-        `gameplayTags/${tag.id}/displayName`,
+      tag.displayName = translations.localized(
+        source?.rowOffset === undefined ? undefined : tagRows.get(source.rowOffset),
+        locale,
       );
     }
     for (const unlock of result.neighbors.commonUnlocks) {
@@ -269,7 +266,7 @@ export function createDatasetProjection(
       for (const [index, requirement] of template.requirements.entries())
         requirement.label.zh = requirementLabels[index]!;
     }
-    return { dataset: result, furnitureTypeLabels };
+    return { dataset: result };
   };
 }
 

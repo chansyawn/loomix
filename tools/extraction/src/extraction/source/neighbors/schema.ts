@@ -118,6 +118,7 @@ const outfit = z
     nameZh: z.string().min(1),
     relationship: z.enum(["matching", "neighbor-specific"]),
     neighborId: neighborId.nullable(),
+    slotId: z.number().int().positive(),
     slotNameZh: z.string().min(1),
     bodyTypes: BodyTypeSchema.array().min(1),
     playerItemId: z.number().int().positive().nullable(),

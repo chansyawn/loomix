@@ -46,16 +46,16 @@ describe("ingredient tag filtering", () => {
     expect(groups[0].options.map((option) => option.label)).toEqual(["荤菜", "素食"]);
     expect(categories.find((option) => option.value === "13")).toMatchObject({
       label: "虾类",
-      chipLabel: "分类：荤菜 / 虾类",
+      chipLabel: "荤菜 / 虾类",
       count: 2,
     });
     expect(categories.find((option) => option.value === "11")?.chipLabel).toBe(
-      "分类：素食 / 蔬菜类 / 番茄",
+      "素食 / 蔬菜类 / 番茄",
     );
     expect(colors.map((option) => option.label)).toEqual(["红色蔬菜"]);
-    expect(colors[0].chipLabel).toBe("颜色：红色蔬菜");
+    expect(colors[0].chipLabel).toBe("红色蔬菜");
     expect(qualities.map((option) => option.label)).toEqual(["特优"]);
-    expect(qualities[0].chipLabel).toBe("食材品质：特优");
+    expect(qualities[0].chipLabel).toBe("特优");
     expect([...categories, ...colors, ...qualities].some((option) => option.value === "40")).toBe(
       false,
     );

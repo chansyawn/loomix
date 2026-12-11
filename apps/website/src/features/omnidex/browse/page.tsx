@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import { localizedLabel } from "@/features/localization/display-label";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
@@ -38,10 +39,10 @@ export function CatalogPage({
     (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
   );
   const { layout } = layoutState;
-  const { grid, toolbar, virtualCardSize } = catalogListPresentation;
+  const { grid, toolbar, virtualCardSize } = catalogListPresentation();
   const { title } = toolbar;
   const result = queryCatalog(data, query);
-  const groups = filterGroups(data, query.tags);
+  const groups = filterGroups(data);
   const resultKey = JSON.stringify([layout, query]);
   const update = (patch: Partial<CatalogQuery>, replace = false) =>
     void onSearchChange(
@@ -64,7 +65,7 @@ export function CatalogPage({
         {...layoutState}
         filters={
           <FilterPanel
-            title={`筛选${title}`}
+            title={m.filter_title({ title })}
             groups={groups}
             query={query}
             total={result.total}
@@ -104,7 +105,10 @@ export function CatalogPage({
         grid={grid}
         virtualCardSize={virtualCardSize}
         renderCard={(record) => (
-          <ItemDisplayCard item={record} subtitle={categoryNames[record.category]} />
+          <ItemDisplayCard
+            item={record}
+            subtitle={localizedLabel(categoryNames[record.category])}
+          />
         )}
         empty={<ListEmpty title={m.search_item()} onClear={data.rows.length ? clear : undefined} />}
       />

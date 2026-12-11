@@ -58,7 +58,7 @@ export function loadClientGameplayTags(work: string, tables: Tables) {
     }));
     const textId = tagDisplay[id]?.nameInGame?.textId;
     const text = textId ? tables.textmap[hashTextKey(textId)] : undefined;
-    if (text?.nameZh)
+    if (text)
       result.push({
         kind: "table",
         file: "prepared/ed.obb",

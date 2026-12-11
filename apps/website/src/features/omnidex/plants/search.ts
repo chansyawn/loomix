@@ -41,7 +41,9 @@ const viewQuerySchema = z.object({
     .enum(Object.keys(sortOptions) as (keyof typeof sortOptions)[])
     .catch("original")
     .default("original"),
-  categories: stringList.default([]),
+  categories: stringList
+    .transform((values) => values.filter((value) => /^[1-9]\d*$/.test(value)))
+    .default([]),
   qualities: stringList
     .transform((values) => values.filter((value) => value === missing || /^[0-4]$/.test(value)))
     .default([]),
@@ -83,12 +85,13 @@ const seriesQuerySchema = viewQuerySchema
   .pick({ q: true, sort: true, qualities: true, flowerColors: true })
   .transform((query): ViewQuery => ({ ...emptyQuery(), ...query }));
 const stockQuerySchema = viewQuerySchema
-  .pick({ q: true, sort: true, categories: true })
+  .pick({ q: true, sort: true })
+  .extend({ categories: stringList.default([]) })
   .transform((query): ViewQuery => ({
     ...emptyQuery(),
     ...query,
     categories: query.categories.filter((category) =>
-      ["作物株", "花株", "生长阶段"].includes(category),
+      ["cropPlant", "flowerPlant", "growthStage"].includes(category),
     ),
   }));
 const seedQuerySchema = z

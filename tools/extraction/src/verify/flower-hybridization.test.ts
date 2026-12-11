@@ -8,7 +8,7 @@ import { verifyFlowerHybridization } from "./flower-hybridization.ts";
 
 test("独立验收直接核对封存关系和字段位置", () => {
   const { source, catalog } = datasetFixture();
-  catalog.items = [1, 2, 3, 4].map((id) => ({ ...plant(id), category: "花" }));
+  catalog.items = [1, 2, 3, 4].map((id) => ({ ...plant(id), plantType: "flower" as const }));
   const recipe = { parentItemIds: [1, 2] as [number, number], productItemId: 3 };
   const series = { ...collection(10, "plant", [1, 2, 3, 4]), flowerHybridization: [recipe] };
   catalog.collections = [series];

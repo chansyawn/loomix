@@ -40,8 +40,8 @@ test("卡片各自可搜索，同一产物可以关联多张卡，无有效详�
       ...material(1),
       kind: "furniture",
       name: "木椅",
-      furnitureCategory: null,
-      category: null,
+      furnitureType: null,
+
       size: null,
     },
     { ...material(2), kind: "inspoCard", name: "创想卡：木椅", recipe, front, inspoBoxId: null },
@@ -54,7 +54,7 @@ test("卡片各自可搜索，同一产物可以关联多张卡，无有效详�
       front,
       inspoBoxId: null,
     },
-    { ...material(5), kind: "appearance", name: "马尾", category: null },
+    { ...material(5), kind: "appearance", name: "马尾" },
     {
       ...material(6),
       kind: "appearanceUnlockCard",

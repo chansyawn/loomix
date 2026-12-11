@@ -59,11 +59,11 @@ describe("compact dressUp URLs", () => {
       view: "outfits",
       items: {
         q: '桌 & + # ? "',
-        categories: ["上装"],
+        categories: ["504"],
         colors: ["白色"],
         outfits: ["__ungrouped"],
       },
-      appearances: { q: "卷发", categories: ["发型"], sort: "name-desc" },
+      appearances: { q: "卷发", categories: ["508"], sort: "name-desc" },
       outfits: { q: "套装", qualities: ["__missing", "2"], sort: "name-asc" },
     });
     const compact = compactDressUpSearch(search);
@@ -74,7 +74,7 @@ describe("compact dressUp URLs", () => {
 
   it("preserves parent parameters while stripping unsupported dressUp fields", async () => {
     const { router } = setup(
-      `/dress-up${defaultStringifySearch({ lang: "zh", items: { categories: ["上装"], page: 4 } })}`,
+      `/dress-up${defaultStringifySearch({ lang: "zh", items: { categories: ["504"], page: 4 } })}`,
     );
     await router.load();
     const location = router.buildLocation({
@@ -84,7 +84,7 @@ describe("compact dressUp URLs", () => {
     });
     expect(defaultParseSearch(location.searchStr)).toEqual({
       lang: "zh",
-      items: { categories: ["上装"] },
+      items: { categories: ["504"] },
     });
   });
 
@@ -95,7 +95,7 @@ describe("compact dressUp URLs", () => {
         items: { q: "毛衣" },
         neighborOutfit: {
           q: "丰年",
-          categories: ["手套"],
+          categories: ["6"],
           sort: "quality-desc",
           styles: ["古典"],
         },
@@ -107,7 +107,7 @@ describe("compact dressUp URLs", () => {
       from: "/dress-up",
       search: (previous) => ({ ...dressUpSearchSchema.parse(previous), view: "items" }),
     });
-    const expected = { q: "丰年", categories: ["手套"], sort: "quality-desc" };
+    const expected = { q: "丰年", categories: ["6"], sort: "quality-desc" };
     expect(defaultParseSearch(location.searchStr)).toEqual({
       items: { q: "毛衣" },
       neighborOutfit: expected,
@@ -128,7 +128,7 @@ describe("compact dressUp URLs", () => {
         view: "toolSkins",
         layout: "table",
         items: { q: "毛衣" },
-        toolSkins: { q: "水壶", qualities: ["1"], sort: "quality-desc", categories: ["工具"] },
+        toolSkins: { q: "水壶", qualities: ["1"], sort: "quality-desc", categories: ["511"] },
       })}`,
     );
     await router.load();

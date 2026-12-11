@@ -10,7 +10,7 @@ import { assembleFlowerHybridization, parseFlowerHybridization } from "./flower-
 
 const { source, catalog } = datasetFixture();
 catalog.items.push(
-  ...[1, 2, 3, 4].map((id) => ({ ...plant(id), category: "花" })),
+  ...[1, 2, 3, 4].map((id) => ({ ...plant(id), plantType: "flower" as const })),
   plant(5),
   reference(6),
 );

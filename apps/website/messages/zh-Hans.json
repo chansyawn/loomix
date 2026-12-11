@@ -374,6 +374,7 @@
   "fertilizer_servings": "{count} 份",
   "unlocks_at_level": "{level} 级解锁",
   "fertilizer_ingredient_count": "{count} 种",
+  "fertilizer_ingredient_limit": "{count} / {max} 件",
   "set_group": "套组",
   "quantity_unit": "件",
   "currency_sort_explanation": "按所选货币排序，升序取最低价，降序取最高价",
@@ -396,5 +397,9 @@
   "filter_clear_group": "清除{label}筛选",
   "filter_chip": "{group}：{value}",
   "filter_view_results": "查看 {count} 个结果",
-  "entry_number": "编号"
+  "entry_number": "编号",
+  "plant_stock_crop": "作物株",
+  "plant_stock_flower": "花株",
+  "plant_stock_growth": "生长阶段",
+  "creature_size_li": "厘"
 }

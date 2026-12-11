@@ -10,7 +10,7 @@ const first: DressUpItem = {
   image: null,
   description: null,
   quality: 1,
-  category: "上装",
+  classificationTags: [{ value: "504", label: "上装" }],
   colors: ["白色", "蓝色"],
   materials: ["布艺", "毛线"],
   styles: ["青春", "古典"],
@@ -20,7 +20,7 @@ const second: DressUpItem = {
   id: 2,
   name: "运动鞋",
   quality: 3,
-  category: "鞋子",
+  classificationTags: [{ value: "507", label: "鞋子" }],
   colors: ["黑色"],
   materials: ["橡胶"],
   styles: ["运动"],
@@ -42,7 +42,7 @@ const third: DressUpItem = {
   id: 3,
   name: "未知单品",
   quality: null,
-  category: null,
+  classificationTags: [],
   colors: null,
   materials: null,
   styles: null,
@@ -67,7 +67,7 @@ const data: DressUpData = {
       image: null,
       description: null,
       quality: 0,
-      category: "发型",
+      classificationTags: [{ value: "508", label: "发型" }],
       unlockCards: [],
     },
   ],
@@ -78,7 +78,8 @@ const data: DressUpData = {
       image: null,
       description: null,
       quality: 1,
-      category: "连衣裙",
+      slotId: 1,
+      slotName: "连衣裙",
       bodyTypes: ["medium", "big"],
       priceLabel: null,
     },
@@ -88,40 +89,54 @@ const data: DressUpData = {
       image: "assets/icon.webp",
       description: null,
       quality: 3,
-      category: "手套",
+      slotId: 6,
+      slotName: "手套",
       bodyTypes: ["small"],
       priceLabel: "20 友邻服饰币",
     },
   ],
   toolSkins: [
-    { ...first, id: 8, name: "贝壳水壶", category: "工具", acquisitionHints: ["活动奖励"] },
-    { ...second, id: 9, name: "星光水壶", category: "工具", acquisitionHints: null },
+    {
+      ...first,
+      id: 8,
+      name: "贝壳水壶",
+      classificationTags: [{ value: "511", label: "工具" }],
+      acquisitionHints: ["活动奖励"],
+    },
+    {
+      ...second,
+      id: 9,
+      name: "星光水壶",
+      classificationTags: [{ value: "511", label: "工具" }],
+      acquisitionHints: null,
+    },
   ],
 };
 const query = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
   queryDressUp(data, "items", { ...emptyQuery(), ...patch }).rows.map((row) => row.id);
 
-it("装扮部位别名只用于取图，筛选值沿用图鉴名称", () => {
+it("外观筛选用标签 ID 和客户端显示名", () => {
   const icon = { file: "head.webp", tone: "monochrome" as const };
   const groups = filterGroups(
     {
       ...data,
-      appearances: [{ ...data.appearances[0], category: "头戴物" }],
+      appearances: [
+        { ...data.appearances[0], classificationTags: [{ value: "5", label: "头戴物" }] },
+      ],
       partIcons: new Map([["头部饰品", icon]]),
     },
     "appearances",
   );
   expect(groups.flatMap((group) => group.options)).toContainEqual({
     label: "头戴物",
-    value: "头戴物",
-    icon,
+    value: "5",
   });
 });
 describe("dressUp queries", () => {
   it("combines groups with AND and selections within each group with OR", () => {
     expect(
       query({
-        categories: ["上装", "鞋子"],
+        categories: ["504", "507"],
         colors: ["白色"],
         materials: ["毛线"],
         styles: ["古典"],
@@ -157,8 +172,8 @@ describe("dressUp queries", () => {
     expect(
       queryDressUp(data, "outfits", { ...emptyQuery(), q: "冬", qualities: ["2"] }).total,
     ).toBe(1);
-    expect(queryDressUp(data, "appearances", { ...emptyQuery(), categories: ["眼睛"] }).total).toBe(
-      0,
+    expect(queryDressUp(data, "appearances", { ...emptyQuery(), categories: ["510"] }).total).toBe(
+      1,
     );
     expect(filterGroups(data, "outfits").map((group) => group.key)).toEqual(["qualities"]);
     expect(filterGroups(data, "appearances").map((group) => group.key)).toEqual([
@@ -173,10 +188,10 @@ describe("dressUp queries", () => {
     const neighborQuery = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
       queryDressUp(data, "neighborOutfit", { ...emptyQuery(), ...patch });
     expect(neighborQuery({ sort: "quality-desc" }).rows.map((row) => row.id)).toEqual([7, 6]);
-    expect(neighborQuery({ q: " 丰年 ", categories: ["连衣裙"], qualities: ["1"] }).rows).toEqual([
+    expect(neighborQuery({ q: " 丰年 ", categories: ["1"], qualities: ["1"] }).rows).toEqual([
       data.neighborOutfit[0],
     ]);
-    expect(neighborQuery({ categories: ["连衣裙"], qualities: ["3"] }).total).toBe(0);
+    expect(neighborQuery({ categories: ["1"], qualities: ["3"] }).total).toBe(0);
     expect(filterGroups(data, "neighborOutfit").map(({ key, label }) => [key, label])).toEqual([
       ["categories", "部位"],
       ["qualities", "品阶"],
@@ -195,11 +210,11 @@ describe("dressUp queries", () => {
     const search = dressUpSearchSchema.parse({
       view: "appearances",
       items: { q: "毛衣" },
-      appearances: { categories: ["发型"] },
+      appearances: { categories: ["508"] },
     });
     const updated = updateViewQuery(search, { q: "卷发" });
     expect(updated.items.q).toBe("毛衣");
-    expect(updated.appearances.categories).toEqual(["发型"]);
+    expect(updated.appearances.categories).toEqual(["508"]);
     expect(
       dressUpSearchSchema.parse({
         view: "bad",

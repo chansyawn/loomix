@@ -23,7 +23,8 @@ export function plantsDetail(
     const record = data.stocks.find((stock) => stock.id === id);
     if (!record) throw notFound();
     const seeds = data.stageSeedsById.get(id) ?? [];
-    if (record.stockCategory === "生长阶段") return { kind: "growthStage" as const, record, seeds };
+    if (record.stockCategory === "growthStage")
+      return { kind: "growthStage" as const, record, seeds };
     return { kind: "harvestablePlant" as const, record, seeds };
   }
   const itemsById = new Map(data.items.map((item) => [item.id, item]));
@@ -48,7 +49,7 @@ export function plantsDetail(
       cooking: ingredients ? ingredientUsage(ingredients, id) : null,
       sourceTrees: sourceTreesForItem(data, id),
       hybridization:
-        record.category === "花"
+        record.plantType === "flower"
           ? data.series
               .filter((series) => series.plantIds?.includes(id))
               .sort((left, right) => left.id - right.id)

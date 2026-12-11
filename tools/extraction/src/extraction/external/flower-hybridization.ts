@@ -67,7 +67,11 @@ export function assembleFlowerHybridization(catalog: Catalog, input: FrozenFlowe
       throw new Error(`${flowerHybridizationFile}: 未知植物系列 ${seriesId}`);
     for (const id of [...recipe.parentItemIds, recipe.productItemId]) {
       const item = items.get(id);
-      if (item?.kind !== "plant" || item.category !== "花" || !collection.memberIds?.includes(id))
+      if (
+        item?.kind !== "plant" ||
+        item.plantType !== "flower" ||
+        !collection.memberIds?.includes(id)
+      )
         throw new Error(`${flowerHybridizationFile}: 物品 ${id} 不是系列 ${seriesId} 的正式花朵`);
     }
     const entries = bySeries.get(seriesId) ?? [];

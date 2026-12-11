@@ -111,7 +111,7 @@ export function verifyClientIconSources(
   }
   assert.deepEqual(
     records.fertilizer.map(({ id, name, icon }) => [id, name, icon.image.reference]),
-    fertilizerIcons.map(({ id, name, reference }) => [id, name, reference]),
+    fertilizerIcons.map(({ id, reference }) => [id, null, reference]),
     "fertilizer icons",
   );
   const furniture = tables.byId(roots.furnitureTypes);

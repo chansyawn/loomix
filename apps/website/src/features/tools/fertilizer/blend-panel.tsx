@@ -83,7 +83,7 @@ export function BlendPanel({
           <h2 className="text-lg font-semibold" id="fertilizer-ingredients">
             {m.fertilizer_ingredients()}
             <span className="ml-2 text-sm font-normal text-muted-foreground tabular-nums">
-              {count} / {blend.maxIngredients} 件
+              {m.fertilizer_ingredient_limit({ count, max: blend.maxIngredients })}
             </span>
           </h2>
           <Button variant="ghost" size="sm" disabled={!selected.length} onClick={onClear}>

@@ -33,20 +33,12 @@ export function buildFurnitureItem(
     matches = vocabulary.furnitureTypes.filter((row) =>
       vocabulary.tags(row, 3).some((tag) => direct.has(tag)),
     );
-  const labels = [
-    ...new Set(
-      matches
-        .map((row) => {
-          const prefix = tables.text(row, 2);
-          const label = tables.text(row, 4);
-          return prefix && label ? `${prefix}·${label}` : null;
-        })
-        .filter((label): label is string => Boolean(label)),
-    ),
-  ];
+  const row = matches.length === 1 ? matches[0] : undefined;
+  const prefix = tables.text(row, 2);
+  const label = tables.text(row, 4);
   builder.put(
     "attributes.type",
-    labels.length === 1 ? labels[0] : null,
+    row ? { id: tables.id(row), label: prefix && label ? `${prefix}·${label}` : null } : null,
     matches.map((row) => evidence(context, row, [2, 3, 4, 5], undefined, [2, 4])),
     "type_filter_unmatched_or_ambiguous",
   );

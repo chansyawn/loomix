@@ -37,7 +37,6 @@ function MemberLinks({ groups, complete }: { groups: FurnitureSet[]; complete: b
 export function furnitureTableColumns(
   view: View,
   groups: FurnitureSet[] = [],
-  labels?: Readonly<Record<string, string>>,
 ): ListColumn<FurnitureRow>[] {
   const common = recordColumns<FurnitureRow>();
   if (view === "sets")
@@ -54,20 +53,15 @@ export function furnitureTableColumns(
   const complete = groups.every((entry) => entry.componentIds !== null);
   return [
     ...common,
-    textColumn("category", "分类", 112, (record) =>
-      "category" in record ? localizedLabel(record.category ?? "") : null,
-    ),
     textColumn("type", "类型", 160, (record) =>
-      "category" in record && record.furnitureCategory
-        ? (labels?.[record.furnitureCategory] ?? record.furnitureCategory)
-        : null,
+      "furnitureType" in record ? record.furnitureType?.label : null,
     ),
-    textColumn("size", "尺寸", 112, (record) => ("category" in record ? record.size : null)),
+    textColumn("size", "尺寸", 112, (record) => ("furnitureType" in record ? record.size : null)),
     textColumn("colors", "颜色", 144, (record) =>
-      "category" in record ? displayValues(record.colors) : null,
+      "furnitureType" in record ? displayValues(record.colors) : null,
     ),
     textColumn("materials", "材质", 144, (record) =>
-      "category" in record ? displayValues(record.materials) : null,
+      "furnitureType" in record ? displayValues(record.materials) : null,
     ),
     {
       id: "sets",

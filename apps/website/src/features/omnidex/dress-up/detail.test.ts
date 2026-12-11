@@ -9,7 +9,7 @@ const first: DressUpItem = {
   image: null,
   quality: null,
   description: null,
-  category: null,
+  classificationTags: [],
   styles: null,
   colors: null,
   materials: null,
@@ -18,7 +18,7 @@ const second = {
   ...first,
   id: 2,
   name: "木制水壶",
-  category: "工具",
+  classificationTags: [{ value: "511", label: "工具" }],
   acquisitionHints: ["活动奖励"],
 };
 const set: DressUpOutfit = {
@@ -38,7 +38,7 @@ const data = {
       image: null,
       quality: null,
       description: null,
-      category: "发型",
+      classificationTags: [{ value: "508", label: "发型" }],
       unlockCards: [],
     },
   ],

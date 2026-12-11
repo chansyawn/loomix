@@ -30,7 +30,7 @@ function setup(
     image: null,
     quality: null,
     description: null,
-    category: "发型",
+    classificationTags: [{ value: "508", label: "发型" }],
     unlockCards: [],
   };
   const resources = catalogFixture(
@@ -42,14 +42,14 @@ function setup(
         toolSkins: [],
         appearances: [
           { ...appearance, id: 40 },
-          { ...appearance, id: 41, category: "面部" },
+          { ...appearance, id: 41, classificationTags: [{ value: "990", label: "面部" }] },
           { ...appearance, id: 42 },
         ],
       },
       plants: plantsDataFixture({
         items: [
-          plantItemFixture({ id: 1, category: "作物" }),
-          ...[2, 3, 4].map((id) => plantItemFixture({ id, category: "花" })),
+          plantItemFixture({ id: 1, plantType: "crop" }),
+          ...[2, 3, 4].map((id) => plantItemFixture({ id, plantType: "flower" })),
         ],
         seeds: [plantSeedFixture({ id: 20, plantIds: [1] })],
         series: [

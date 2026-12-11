@@ -139,7 +139,7 @@ test("同一家具的卡片各自关联卡集提示和来源树木", () => {
 test("共享目录为植物、种子和系列保留独立详情及公共字段", () => {
   const { catalog, gameplayTags } = catalogFixture({
     plants: plantsDataFixture({
-      items: [plantItemFixture({ id: 1, name: "作物", category: "作物" })],
+      items: [plantItemFixture({ id: 1, name: "作物", plantType: "crop" })],
       series: [plantSeriesFixture({ id: 10, name: "作物系列", plantIds: [1] })],
       seeds: [
         plantSeedFixture({

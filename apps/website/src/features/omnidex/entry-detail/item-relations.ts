@@ -25,7 +25,7 @@ export function projectItemRelations(
       related: item.kind === "creature" ? creatureVignettes(dataset.vignettes, id, image) : [],
     },
     flowerDyeing:
-      item.kind === "plant" && item.category === "花"
+      item.kind === "plant" && item.plantType === "flower"
         ? flowerDyeingUses(buildFlowerDyeing(dataset.hairDyeing, data.view.ingredientItemsById), id)
         : undefined,
     fertilizer: projectFertilizerItem(

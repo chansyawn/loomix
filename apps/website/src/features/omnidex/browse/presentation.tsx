@@ -1,23 +1,28 @@
+import { m } from "@/paraglide/messages.js";
 import { itemDisplayPresentation } from "../item-display-card";
 import { recordColumns } from "../table-columns";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
+import { localizedLabel } from "@/features/localization/display-label";
 import { categoryNames } from "../data/catalog";
 import type { CatalogBrowseRow } from "./data";
 
-export const catalogListPresentation = {
-  toolbar: { title: "全部", searchLabel: "搜索物品名称", placeholder: "搜索物品名称或拼音…" },
-  ...itemDisplayPresentation(),
-};
+export function catalogListPresentation() {
+  return {
+    toolbar: {
+      title: m.scope_all(),
+      searchLabel: m.item_search_name(),
+      placeholder: m.item_query_placeholder(),
+    },
+    ...itemDisplayPresentation(),
+  };
+}
 
 export function catalogColumns() {
   return [
     ...recordColumns<CatalogBrowseRow>(),
     textColumn<CatalogBrowseRow>("id", "编号", 112, (record) => record.id),
-    textColumn<CatalogBrowseRow>(
-      "category",
-      "类别",
-      100,
-      (record) => categoryNames[record.category],
+    textColumn<CatalogBrowseRow>("category", "分类", 100, (record) =>
+      localizedLabel(categoryNames[record.category]),
     ),
     ...(
       [

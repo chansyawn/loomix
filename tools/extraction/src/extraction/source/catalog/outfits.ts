@@ -39,7 +39,8 @@ export function readOutfits(
       quality: qualities[0] ?? 0,
       image: use,
       tagIds: tags.value.tagIds,
-      category: outfit.slotNameZh,
+      slotId: outfit.slotId,
+      slotName: outfit.slotNameZh,
       neighborId: outfit.neighborId,
       playerItemId: targetId,
       bodyTypes: outfit.bodyTypes,
@@ -50,7 +51,8 @@ export function readOutfits(
       "description",
       "kind",
       "neighborId",
-      "category",
+      "slotId",
+      "slotName",
       "bodyTypes",
     ] as const)
       proofs.push({

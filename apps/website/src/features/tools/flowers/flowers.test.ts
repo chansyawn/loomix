@@ -16,7 +16,7 @@ import { selectedFlowerSeries } from "./search";
 
 const image = `assets/${"a".repeat(64)}.webp`;
 const flowers = [1, 2, 3, 4].map((id) =>
-  plantItemFixture({ id, name: `花${id}`, category: "花", image }),
+  plantItemFixture({ id, name: `花${id}`, plantType: "flower", image }),
 );
 const lily = plantSeriesFixture({
   id: 100,
@@ -30,7 +30,7 @@ const lily = plantSeriesFixture({
 });
 const resources = catalogFixture({
   plants: plantsDataFixture({
-    items: [...flowers, plantItemFixture({ id: 5, category: "作物" })],
+    items: [...flowers, plantItemFixture({ id: 5, plantType: "crop" })],
     series: [
       plantSeriesFixture({
         id: 200,

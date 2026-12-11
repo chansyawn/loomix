@@ -50,18 +50,12 @@ export function dressUpTableColumns(
       textColumn("description", "描述", 320, (record) => record.description),
     ];
   if (view === "appearances")
-    return [
-      ...common,
-      textColumn("category", "分类", 112, (record) =>
-        "category" in record ? record.category : null,
-      ),
-      textColumn("description", "描述", 320, (record) => record.description),
-    ];
+    return [...common, textColumn("description", "描述", 320, (record) => record.description)];
   if (view === "neighborOutfit")
     return [
       ...common,
       textColumn("category", "部位", 112, (record) =>
-        "category" in record ? record.category : null,
+        "slotName" in record ? record.slotName : null,
       ),
       textColumn("bodyTypes", "可用体型", 176, (record) =>
         "bodyTypes" in record ? formatNeighborOutfitBodyTypes(record.bodyTypes) : null,
@@ -81,7 +75,6 @@ export function dressUpTableColumns(
   const complete = groups.every((entry) => entry.componentIds !== null);
   return [
     ...common,
-    textColumn("category", "分类", 112, (record) => ("styles" in record ? record.category : null)),
     textColumn("colors", "颜色", 144, (record) =>
       "styles" in record ? displayValues(record.colors) : null,
     ),

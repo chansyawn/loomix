@@ -8,7 +8,7 @@ export function CatalogLoading() {
   const raw = useRouterState({ select: (state) => state.location.search }),
     search = catalogSearchSchema.parse(raw),
     { layout } = useListLayout(search.layout);
-  const { grid, card, toolbar } = catalogListPresentation;
+  const { grid, card, toolbar } = catalogListPresentation();
   return (
     <ListLoading
       selectedFilters={filterKeys.flatMap((key) => search.items[key])}

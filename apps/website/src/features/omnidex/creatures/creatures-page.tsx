@@ -91,8 +91,8 @@ export function CreaturesPage({
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>
-          "category" in row ? (
-            <ItemDisplayCard item={row} subtitle={row.category} />
+          "classificationTags" in row ? (
+            <ItemDisplayCard item={row} />
           ) : (
             <CreatureSeriesCard series={row} items={data.items} />
           )

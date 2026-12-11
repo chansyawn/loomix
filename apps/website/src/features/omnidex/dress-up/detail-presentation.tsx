@@ -39,8 +39,6 @@ export function dressUpDetailPresentation(
   return {
     image: <ResourceImage image={record.image} alt={record.name} eager />,
     fields,
-    classification:
-      detail.kind === "item" || detail.kind === "appearance" ? detail.record.category : null,
     sections,
   };
 }

@@ -1,3 +1,4 @@
+import { projectTagFacet } from "../data/tag-facets";
 import { growthPlantIds, createRecordTagResolver } from "@loomix/schema/catalog";
 import type { Catalog, ItemOf } from "@loomix/schema/catalog";
 import { tagLabel } from "@loomix/schema/gameplay-tags";
@@ -78,7 +79,9 @@ export function buildPlantsData(
         growth: seed.growth,
       });
     return {
-      categories: unique(items.flatMap((item) => (item.category ? [item.category] : []))),
+      categories: unique(
+        items.flatMap((item) => item.classificationTags.map(({ label }) => label)),
+      ),
       galaxies: unique(items.flatMap((item) => item.originGalaxy ?? [])),
       flowerColors: unique(items.flatMap((item) => item.flowerColors ?? [])),
       harvestCounts: unique(
@@ -122,7 +125,8 @@ export function buildPlantsData(
       image: image(record.image),
       description: record.description,
       quality: record.quality,
-      category: record.category,
+      classificationTags: projectTagFacet(tagIndex, record.tagIds, "植物"),
+      plantType: record.plantType,
       originGalaxy: origins.length ? origins : null,
       harvestCount: harvestCounts.length === 1 ? harvestCounts[0] : null,
       flowerColors: record.flowerColors,
@@ -144,10 +148,10 @@ export function buildPlantsData(
         image: image(stock.image),
         quality: stock.quality,
       };
-      if (stock.kind === "growthStage") return { ...record, stockCategory: "生长阶段" };
+      if (stock.kind === "growthStage") return { ...record, stockCategory: "growthStage" };
       const harvest = itemsById.get(stock.harvestItemId);
       if (!harvest) throw new Error(`Missing harvest ${stock.harvestItemId} for ${stock.id}`);
-      return { ...record, stockCategory: stock.kind === "cropPlant" ? "作物株" : "花株", harvest };
+      return { ...record, stockCategory: stock.kind, harvest };
     });
   const series = catalog.collections
     .filter((group) => group.memberKind === "plant")

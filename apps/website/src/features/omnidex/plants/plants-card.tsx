@@ -1,3 +1,4 @@
+import { stockCategoryLabel } from "./stock-category";
 import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
@@ -5,7 +6,7 @@ import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { ResourceImage } from "@/features/resources/resource-image";
 
 export function PlantsCard({ item }: { item: PlantsTab<"items" | "stocks">["rows"][number] }) {
-  const category = "stockCategory" in item ? item.stockCategory : item.category;
+  const category = "stockCategory" in item ? stockCategoryLabel(item.stockCategory) : null;
   const subtitle =
     "harvest" in item && item.harvest ? `${category} · 可收获${item.harvest.name}` : category;
   return <ItemDisplayCard item={item} subtitle={subtitle} />;

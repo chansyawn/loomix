@@ -138,8 +138,8 @@ test("尺寸标签约束摆放家具，详情与反查使用相同条件", () =>
   const furniture = (id: number, tagIds: number[]): ItemOf<"furniture"> => ({
     ...material(id),
     kind: "furniture",
-    category: null,
-    furnitureCategory: null,
+
+    furnitureType: null,
     size: null,
     tagIds,
   });

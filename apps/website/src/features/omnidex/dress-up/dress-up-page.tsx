@@ -99,7 +99,11 @@ export function DressUpPage({
             <ItemDisplayCard
               item={row}
               subtitle={
-                "acquisitionHints" in row ? displayValues(row.acquisitionHints) : row.category
+                "acquisitionHints" in row
+                  ? displayValues(row.acquisitionHints)
+                  : "slotName" in row
+                    ? row.slotName
+                    : null
               }
             />
           )

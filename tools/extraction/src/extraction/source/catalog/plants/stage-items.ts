@@ -49,7 +49,7 @@ export function readPlantStages(
         !stage ||
         harvestItemId === null ||
         !products.includes(harvestItemId) ||
-        scope.categories.get(harvestItemId) !== "作物"
+        scope.subgroupIds.get(harvestItemId) !== 301
       )
         throw new Error(`Invalid crop harvest ${growth.id}:${stageId}`);
       const sources = [source(crop, [0, 8, 10]), source(stage, [0, 1])];
@@ -74,7 +74,7 @@ export function readPlantStages(
     const targets = new Set([1, 2].flatMap((field) => tables.uint(row, field) ?? []));
     const harvestItemId = [...targets].find(
       (target) =>
-        scope.groups.get(target) === "plants.item" && scope.categories.get(target) === "花",
+        scope.groups.get(target) === "plants.item" && scope.subgroupIds.get(target) === 302,
     );
     const proof = source(row, [0, 1, 2]);
     if (harvestItemId === undefined) {

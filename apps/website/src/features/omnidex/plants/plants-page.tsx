@@ -99,7 +99,8 @@ export function PlantsPage({
         virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) => {
           if ("productIds" in row) return <ItemDisplayCard item={row} />;
-          if ("stockCategory" in row || "category" in row) return <PlantsCard item={row} />;
+          if ("stockCategory" in row || "classificationTags" in row)
+            return <PlantsCard item={row} />;
           return <PlantSeriesCard series={row} />;
         }}
         empty={<ListEmpty title={viewLabel} onClear={viewCounts[view] ? clear : undefined} />}

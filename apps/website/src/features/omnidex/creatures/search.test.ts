@@ -16,7 +16,7 @@ describe("creature URL state", () => {
         items: {
           q: 12,
           sort: "toString",
-          categories: ["水生生物", "invalid", "水生生物"],
+          categories: ["101", "invalid", "101"],
           seasons: ["春季", "invalid", "全年"],
           times: ["白天", "invalid"],
           weather: ["雨天", "任意天气", false],
@@ -27,7 +27,7 @@ describe("creature URL state", () => {
       }).items,
     ).toEqual({
       ...emptyQuery(),
-      categories: ["水生生物"],
+      categories: ["101"],
       seasons: ["春季", "全年"],
       times: ["白天"],
       weather: ["雨天", "任意天气"],

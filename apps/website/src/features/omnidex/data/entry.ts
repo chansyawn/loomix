@@ -16,7 +16,9 @@ export type IngredientItem = CatalogEntrySummary & {
   card?: CardReference;
 };
 
-export type CategorizedRecord = CatalogEntrySummary & { category: string | null };
+export type TaggedRecord = CatalogEntrySummary & {
+  classificationTags: { value: string; label: string }[];
+};
 
 export function imageSummary({
   id,

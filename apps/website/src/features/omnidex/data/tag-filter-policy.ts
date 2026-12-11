@@ -1,4 +1,4 @@
-import { TAG_LABEL_OVERRIDES, TAG_LABEL_PREFIXES, type TagTreePolicy } from "../tags.ts";
+import type { TagTreePolicy } from "../tags.ts";
 
 // 检查自动使用这些常量；策略语义变化时同步 apps/website/docs/tag-filter-policy.md。
 export const TAG_FILTER_ROOT_NAMES = [
@@ -19,6 +19,4 @@ export const TAG_FILTER_ROOT_NAMES = [
 
 export const CATALOG_TAG_FILTER_POLICY: TagTreePolicy = {
   rootNames: TAG_FILTER_ROOT_NAMES,
-  labelOverrides: TAG_LABEL_OVERRIDES,
-  labelPrefixes: TAG_LABEL_PREFIXES,
 };

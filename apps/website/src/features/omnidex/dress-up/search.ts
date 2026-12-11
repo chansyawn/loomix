@@ -39,7 +39,9 @@ const base = z.object({
     .default([]),
 });
 const viewQuerySchema = base.extend({
-  categories: stringList.default([]),
+  categories: stringList
+    .transform((values) => values.filter((value) => /^[1-9]\d*$/.test(value)))
+    .default([]),
   outfits: stringList.default([]),
   colors: stringList.default([]),
   materials: stringList.default([]),

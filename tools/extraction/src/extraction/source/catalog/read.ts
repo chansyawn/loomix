@@ -195,29 +195,33 @@ export function readCatalog({
       return {
         ...listed,
         kind: "appearance",
-        category: record.subcategory,
+        ...(context.scope.appearances.admitted.get(record.id)?.tag === "发型" && {
+          hairstyle: true as const,
+        }),
         ...(initialRows?.length && { initiallyAvailable: true as const }),
       };
     }
     const detail = details.get(record.id);
     if (!detail) throw new Error(`Missing observed detail ${record.id}`);
-    const category = record.subcategory;
+    const subgroupId = context.scope.subgroupIds.get(record.id);
     switch (record.category) {
       case "furniture":
         return {
           ...listed,
           kind: "furniture",
-          category,
-          furnitureCategory: record.attributes.type,
+          furnitureType: record.attributes.type,
           size: furnitureSize(record.attributes.size),
         };
       case "dressUp":
-        return { ...listed, kind: "dressUp", category };
+        return {
+          ...listed,
+          kind: "dressUp",
+          ...(subgroupId === 511 && { toolSkin: true as const }),
+        };
       case "creatures":
         return {
           ...listed,
           kind: "creature",
-          category,
           scientificName: record.attributes.scientificName,
           region: display(record.id, profile.fields.ui.region, "region"),
           habitat: display(record.id, profile.fields.ui.habitat, "habitat"),
@@ -237,7 +241,7 @@ export function readCatalog({
               ? {
                   min: detail.creatureSize.min,
                   max: detail.creatureSize.max,
-                  unit: detail.creatureSize.unit,
+                  unit: "li" as const,
                 }
               : null,
         };
@@ -245,7 +249,11 @@ export function readCatalog({
         return {
           ...listed,
           kind: "plant",
-          category,
+          ...(subgroupId === 302
+            ? { plantType: "flower" as const }
+            : subgroupId === 301
+              ? { plantType: "crop" as const }
+              : {}),
           flowerColors: detail.flowerColors,
           drops:
             detail.treeDrops?.map(({ itemId, dropGroupId }) => ({

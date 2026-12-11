@@ -15,8 +15,8 @@ function item(
     image: null,
     description: null,
     quality: null,
-    category: null,
-    furnitureCategory: null,
+    classificationTags: [],
+    furnitureType: null,
     size: null,
     colors: null,
     materials: null,
@@ -28,44 +28,44 @@ function item(
 const items: FurnitureItem[] = [
   item(1, "手工图桌", {
     quality: 0,
-    category: "其他",
-    furnitureCategory: "制作台",
+    classificationTags: [{ value: "208", label: "其他" }],
+    furnitureType: { id: 201, label: "制作台" },
     colors: ["棕色"],
     materials: ["金属", "木制"],
   }),
   item(2, "白色木椅", {
     quality: 2,
-    category: "起居",
-    furnitureCategory: "椅子",
+    classificationTags: [{ value: "202", label: "起居" }],
+    furnitureType: { id: 5, label: "椅子" },
     colors: ["白色"],
     materials: ["木制"],
   }),
   item(3, "黄色木灯", {
     quality: 2,
-    category: "装饰物",
-    furnitureCategory: "灯具",
+    classificationTags: [{ value: "205", label: "装饰物" }],
+    furnitureType: { id: 30, label: "灯具" },
     colors: ["黄色", "白色"],
     materials: ["金属", "木制"],
   }),
   item(4, "黄色金属椅", {
     quality: 4,
-    category: "起居",
-    furnitureCategory: "椅子",
+    classificationTags: [{ value: "202", label: "起居" }],
+    furnitureType: { id: 5, label: "椅子" },
     colors: ["黄色"],
     materials: ["金属"],
   }),
   item(5, "白色木花盆", {
     quality: 1,
-    category: "绿植",
-    furnitureCategory: "花盆",
+    classificationTags: [{ value: "206", label: "绿植" }],
+    furnitureType: { id: 31, label: "花盆" },
     colors: ["白色"],
     materials: ["木制"],
   }),
   item(6, "未分类家具"),
   item(7, "Alpha Shelf", {
     quality: 2,
-    category: "起居",
-    furnitureCategory: "置物架",
+    classificationTags: [{ value: "202", label: "起居" }],
+    furnitureType: { id: 32, label: "置物架" },
     colors: ["蓝色"],
     materials: ["木制"],
   }),
@@ -121,11 +121,11 @@ describe("furniture catalog", () => {
       ...emptyQuery(),
       colors: ["白色", "黄色"],
       materials: ["木制"],
-      categories: ["起居", "装饰物"],
+      categories: ["202", "205"],
     });
     expect(ids(result.rows)).toEqual([2, 3]);
     expect(result.total).toBe(2);
-    expect(ids(queryFurniture(data, "items", { ...emptyQuery(), types: ["椅子"] }).rows)).toEqual([
+    expect(ids(queryFurniture(data, "items", { ...emptyQuery(), types: ["5"] }).rows)).toEqual([
       2, 4,
     ]);
   });
@@ -161,19 +161,11 @@ describe("furniture catalog", () => {
     ).toEqual([6]);
     expect(options("colors")).toContainEqual({ value: missing, label: "未提供" });
     expect(options("qualities")).toContainEqual({ value: missing, label: "未提供" });
-    expect(options("categories").map((option) => option.value)).toEqual([
-      "起居",
-      "装饰物",
-      "功能家具",
-      "硬装",
-      "绿植",
-      "户外布设",
-      "其他",
-    ]);
-    expect(options("types").map((option) => option.value)).toEqual(
-      expect.arrayContaining(["制作台", "椅子", "灯具", "花盆", "置物架", missing]),
+    expect(options("categories").map(({ value }) => value)).toEqual(["208", "202", "205", "206"]);
+    expect(options("types").map(({ value }) => value)).toEqual(
+      expect.arrayContaining(["201", "5", "30", "31", "32"]),
     );
-    expect(options("types")).toHaveLength(6);
+    expect(options("types")).toHaveLength(5);
     expect(options("colors").filter((option) => option.value === "白色")).toHaveLength(1);
   });
 

@@ -1,3 +1,4 @@
+import { creatureSizeLabel } from "./size";
 import { m } from "@/paraglide/messages.js";
 import { displayValues } from "../display-values";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
@@ -58,24 +59,21 @@ export function creaturesTableColumns(
   const complete = groups.every((entry) => entry.creatureIds !== null);
   return [
     ...common,
-    textColumn("category", "分类", 112, (record) =>
-      "category" in record ? record.category : null,
-    ),
     textColumn("region", "地区", 160, (record) =>
-      "category" in record ? displayValues(record.region) : null,
+      "classificationTags" in record ? displayValues(record.region) : null,
     ),
     textColumn("habitat", "栖息地", 160, (record) =>
-      "category" in record ? displayValues(record.habitat) : null,
+      "classificationTags" in record ? displayValues(record.habitat) : null,
     ),
     textColumn("activeSeasons", "出没季节", 144, (record) =>
-      "category" in record ? displayValues(record.activeSeasons) : null,
+      "classificationTags" in record ? displayValues(record.activeSeasons) : null,
     ),
     ...(["activeTimes", "activeWeather"] as const).map((id) => ({
       id,
       header: id === "activeTimes" ? "出没时段" : "出没天气",
       width: 144,
       cell: (record: CreaturesRow) => {
-        const values = "category" in record && record.habitValues[id];
+        const values = "classificationTags" in record && record.habitValues[id];
         return values && values.length ? (
           <ConceptValues values={values} />
         ) : (
@@ -84,7 +82,7 @@ export function creaturesTableColumns(
       },
     })),
     textColumn("sizeRange", "体型范围", 144, (record) =>
-      "category" in record ? record.sizeRange : null,
+      "classificationTags" in record ? creatureSizeLabel(record.size) : null,
     ),
     {
       id: "series",

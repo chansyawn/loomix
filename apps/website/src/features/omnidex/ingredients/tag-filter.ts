@@ -43,7 +43,6 @@ function buildOption(
   source: IngredientTagFilterSource,
   tag: IngredientTag,
   counts: IngredientTagCounts,
-  groupLabel: string,
   path: readonly string[],
 ): FilterOption {
   const namePath = [...path, tag.name];
@@ -51,12 +50,13 @@ function buildOption(
   return {
     value: String(tag.id),
     label: tag.name,
-    chipLabel: `${groupLabel}：${namePath.join(" / ")}`,
+    localized: true,
+    chipLabel: namePath.join(" / "),
     count,
     disabled: count === 0,
     children: (source.childrenByParentId.get(tag.id) ?? [])
       .filter((id) => source.visibleIds.has(id))
-      .map((id) => buildOption(source, source.byId.get(id)!, counts, groupLabel, namePath)),
+      .map((id) => buildOption(source, source.byId.get(id)!, counts, namePath)),
   };
 }
 
@@ -71,7 +71,7 @@ export function ingredientFilterGroups(
     selectionMode: "independent",
     ...(index === 0 ? { description: "父级包含子级；同组内满足任一，不同组同时满足。" } : {}),
     options: source.groupRootIds[config.key].map((id) =>
-      buildOption(source, source.byId.get(id)!, counts, config.label, []),
+      buildOption(source, source.byId.get(id)!, counts, []),
     ),
   }));
 }

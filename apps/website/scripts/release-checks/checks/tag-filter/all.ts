@@ -29,20 +29,17 @@ export function checkAllTagFilter({ tags, records }: TagFilterInput): ReleaseChe
   const filter = createOmnidexTagFilter([...tags], tagIndex, records, CATALOG_TAG_FILTER_POLICY);
   const options = filter.options();
   const flattened = flattenFilterOptions(options);
-  const visibleIds = new Set(flattened.map((option) => option.value));
 
   for (const name of CATALOG_TAG_FILTER_POLICY.rootNames) {
     const root = tags.find((tag) => tag.parentId === null && tag.internalName === name);
     if (!root) issues.push({ path: "gameplay-tags", message: `白名单根不存在：${name}` });
-    else if (!visibleIds.has(String(root.id)))
-      issues.push({ path: name, message: "白名单根当前没有可见标签" });
   }
 
   for (const option of flattened)
-    if (/[_]|父级/.test(option.label))
+    if (!tagIndex.get(Number(option.value)).displayName)
       issues.push({
         path: `标签 ${option.value}`,
-        message: `可见标签仍含内部命名：${option.label}`,
+        message: `可见标签缺少客户端显示名：${option.label}`,
       });
 
   checkSiblingLabels(options, null, issues);

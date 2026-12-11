@@ -22,7 +22,7 @@ export function scaledCreatureSize(
   return {
     min: scale(min),
     max: scale(max),
-    unit: creatureSizeUnit,
+    unit: "li" as const,
   };
 }
 
@@ -54,7 +54,7 @@ export function creatureSizeRange(
   multiplier: number | null,
 ) {
   const size = scaledCreatureSize(min, max, multiplier);
-  return size ? `${size.min}–${size.max}${size.unit}` : null;
+  return size ? `${size.min}–${size.max}${creatureSizeUnit}` : null;
 }
 export function expandTags(names: string[], index: GameplayTagIndex) {
   const expanded = new Set(names);

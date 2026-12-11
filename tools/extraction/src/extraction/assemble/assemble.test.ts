@@ -69,8 +69,8 @@ test("同一源对象跨用途共享原图，组装同时投影图片引用和�
     {
       ...material(1),
       kind: "furniture",
-      category: null,
-      furnitureCategory: null,
+
+      furnitureType: null,
       size: null,
       image: { use: "item:1:image" },
     },
@@ -111,8 +111,8 @@ test("物品与套组各自保留原序获取文案和来源，并拒绝冲突�
     {
       ...material(1),
       kind: "furniture",
-      category: null,
-      furnitureCategory: null,
+
+      furnitureType: null,
       size: null,
       image: { use: "item:1:image" },
     },
@@ -225,7 +225,7 @@ test("种子引用正式阶段，缺图原因归属阶段物品", () => {
   observations.catalog.items.push({
     ...material(2),
     kind: "plant",
-    category: null,
+
     flowerColors: null,
     drops: null,
     image: { use: "plant:2:image" },

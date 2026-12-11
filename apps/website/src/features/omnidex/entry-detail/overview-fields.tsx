@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import { localizedLabel } from "@/features/localization/display-label";
 import {
   DetailTitleMetadata,
   type DetailField,
@@ -20,10 +21,11 @@ export function CatalogTitleMetadata({
   row: CatalogEntryRow;
   classification?: string | null;
 }) {
-  const category =
+  const category = localizedLabel(
     "memberKind" in row.record
       ? collectionLabels[row.record.memberKind].name
-      : categoryNames[row.category];
+      : categoryNames[row.category],
+  );
   return (
     <DetailTitleMetadata
       id={row.id}

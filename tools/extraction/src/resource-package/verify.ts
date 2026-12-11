@@ -1,7 +1,8 @@
-import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
+import { datasetFile, translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import assert from "node:assert/strict";
 import path from "node:path";
-import type { Dataset } from "@loomix/schema/dataset";
+import { z } from "zod";
+import { DatasetSchema, type Dataset } from "@loomix/schema/dataset";
 import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import type { VerifiedExtraction } from "../extraction/bundle.ts";
 import { filesWithin } from "../workflow/hashing.ts";
@@ -13,6 +14,8 @@ import {
   VALIDATION_FILE,
   WEBSITE_RESOURCE_DIRECTORY,
 } from "./files.ts";
+
+const gameplayTagDocument = z.object({ gameplayTags: DatasetSchema.shape.gameplayTags });
 
 export async function validatePackageWebsite(directory: string, dataset: Dataset) {
   const content = await validateWebsiteResources(path.join(directory, WEBSITE_RESOURCE_DIRECTORY));
@@ -37,12 +40,25 @@ export async function validatePackageWebsite(directory: string, dataset: Dataset
       bytes: size,
     })),
   ];
+  const missingGameplayTagTranslations = Object.fromEntries(
+    [content.manifest.locale, ...translatedWebsiteLocales].map((locale) => {
+      const document = content.documents.find(({ key }) => key === datasetFile(locale))!;
+      const { gameplayTags } = gameplayTagDocument.parse(
+        JSON.parse(document.bytes.toString("utf8")),
+      );
+      return [
+        locale,
+        gameplayTags.tags.filter(({ displayName }) => !displayName?.trim()).map(({ id }) => id),
+      ];
+    }),
+  );
   return {
     validation: {
       passed: true,
       datasetId: dataset.context.datasetId,
       items: dataset.catalog.items.length,
       imageFileCount: content.imageFiles.length,
+      missingGameplayTagTranslations,
     },
     websiteFiles,
     files: [

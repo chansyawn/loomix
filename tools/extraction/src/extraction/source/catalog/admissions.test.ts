@@ -31,10 +31,10 @@ function fixture() {
     groupNames: { 2: "plants.item" as const },
   };
   const data: SupplementalAdmissions = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     source: { ...catalogSource },
     confirmation: { kind: "manual", note: "用户确认已实装及指定分类" },
-    entries: [{ id: 2, expectedName: "苹果", category: "plants", subcategory: "采摘材料" }],
+    entries: [{ id: 2, expectedName: "苹果", category: "plants" }],
   };
   const admissions = () => parseAdmissions(Buffer.from(JSON.stringify(data)));
   return {
@@ -74,7 +74,7 @@ test("admission is encyclopedia union confirmed IDs, never all named main items"
   expect([...scope.ids]).toEqual([1, 2]);
   expect(scope.ids.has(3)).toBe(false);
   expect(scope.groups.get(2)).toBe("plants.item");
-  expect(scope.categories.get(2)).toBe("采摘材料");
+  expect(scope.categories.get(2)).toBeNull();
   expect(scope.admissionEvidence[1]).toEqual({
     id: 2,
     admissionSources: [
@@ -99,10 +99,10 @@ test("overlapping admission yields one record and preserves both sources", () =>
   ]);
   expect(scope.admissionEvidence[0].encyclopedia).toMatchObject({ state: "present", listed: true });
 });
-test.each(["category", "subcategory"])("rejects overlapping %s conflicts", (field) => {
+test("rejects overlapping category conflicts", () => {
   const f = fixture();
   f.data.entries = [{ ...f.data.entries[0], id: 1, expectedName: "图鉴植物" }];
-  Object.assign(f.data.entries[0], { [field]: field === "category" ? "miscellaneous" : "作物" });
+  f.data.entries[0].category = "miscellaneous";
   expect(f.run).toThrow(/classification conflict/);
 });
 test("rejects missing main identity and expected name mismatch", () => {

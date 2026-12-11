@@ -42,9 +42,8 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
   const items = new Map(catalog.items.map((item) => [item.id, item]));
   for (const item of catalog.items.filter(hasCatalogItemDetail)) {
     const row: SearchRecord = { kind: "item", itemKind: item.kind, id: item.id, name: item.name };
-    if ("category" in item && item.category) row.keywords = [item.category];
     if (item.kind === "creature" && item.scientificName) row.aliases = [item.scientificName];
-    if (item.kind === "plant" && item.category === "花") flowers.add(item.id);
+    if (item.kind === "plant" && item.plantType === "flower") flowers.add(item.id);
     rows.push(row);
   }
   for (const item of catalog.items) {

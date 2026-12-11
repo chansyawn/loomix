@@ -1,5 +1,3 @@
-import { TAG_LABEL_OVERRIDES, TAG_LABEL_PREFIXES, type TagLabelPolicy } from "../tags.ts";
-
 export type IngredientTagGroupKey =
   | "ingredientCategories"
   | "ingredientColors"
@@ -42,8 +40,3 @@ export const INGREDIENT_TAG_GROUPS: readonly IngredientTagGroupConfig[] = [
 ];
 
 export const INGREDIENT_USAGE_EXCLUDED = ["食材_不宜使用"] as const;
-
-export const INGREDIENT_LABEL_POLICY: TagLabelPolicy = {
-  labelOverrides: TAG_LABEL_OVERRIDES,
-  labelPrefixes: TAG_LABEL_PREFIXES,
-};

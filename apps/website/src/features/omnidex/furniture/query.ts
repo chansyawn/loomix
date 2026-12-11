@@ -1,12 +1,13 @@
+import { facetOptions, matchesFacet } from "../data/tag-facets";
 import { localizedLabel } from "@/features/localization/display-label";
 import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
-import { filterValues, withOptionIcons } from "../filter-types";
+import { filterValues } from "../filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FurnitureItem, FurnitureSet } from "./model.ts";
 import { indexMembership } from "../data/membership";
 import type { FurnitureData } from "./data";
-import { categories, missing, ungrouped } from "./search";
+import { missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
 
@@ -30,26 +31,27 @@ function options(values: (string | null)[], labels?: Readonly<Record<string, str
     }));
 }
 
+function typeOptions(data: FurnitureData) {
+  return facetOptions(
+    data.items.flatMap(({ furnitureType }) =>
+      furnitureType?.label && (data.publicTypeIds?.includes(furnitureType.id) ?? true)
+        ? [{ value: String(furnitureType.id), label: furnitureType.label }]
+        : [],
+    ),
+  );
+}
+
 export function filterGroups(data: FurnitureData): FilterGroup[] {
   return [
     {
       key: "categories",
       label: m.category(),
-      options: withOptionIcons(
-        categories.map((value) => ({ value, label: localizedLabel(value) })),
-        data.categoryIcons,
-      ),
+      options: facetOptions(data.items.flatMap((row) => row.classificationTags)),
     },
     {
       key: "types",
       label: m.type(),
-      options: withOptionIcons(
-        options(
-          data.items.map((row) => row.furnitureCategory),
-          data.furnitureTypeLabels,
-        ),
-        data.typeIcons,
-      ),
+      options: typeOptions(data),
     },
     {
       key: "qualities",
@@ -90,17 +92,21 @@ export function queryFurniture(data: FurnitureData, view: View, query: ViewQuery
   const memberships = indexMembership(data.sets, (set) => set.componentIds);
   const matchesName = createNameMatcher(query.q);
   const rows: (FurnitureItem | FurnitureSet)[] = view === "items" ? data.items : data.sets;
+  const categoryOptions = facetOptions(data.items.flatMap((row) => row.classificationTags));
+  const types = query.types.filter((value) =>
+    typeOptions(data).some((option) => option.value === value),
+  );
   const filtered = rows.filter((row) => {
     if (
       !matchesName(row.name) ||
       !matches(query.qualities, [row.quality === null ? missing : String(row.quality)])
     )
       return false;
-    if (!("category" in row)) return true;
+    if (!("classificationTags" in row)) return true;
     const memberSets = memberships.get(row.id);
     return (
-      matches(query.categories, [row.category ?? missing]) &&
-      matches(query.types, [row.furnitureCategory ?? missing]) &&
+      matchesFacet(query.categories, categoryOptions, row.classificationTags) &&
+      matches(types, row.furnitureType ? [String(row.furnitureType.id)] : []) &&
       matches(query.sets, memberSets?.map((set) => String(set.id)) ?? [ungrouped]) &&
       matches(query.colors, filterValues(row.colors, missing)) &&
       matches(query.materials, filterValues(row.materials, missing))

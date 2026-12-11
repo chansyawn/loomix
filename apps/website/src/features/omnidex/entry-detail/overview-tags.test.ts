@@ -54,7 +54,7 @@ function tag(
   id: number,
   internalName: string,
   parentId: number | null = null,
-  displayName: string | null = null,
+  displayName: string | null = internalName,
 ) {
   return { id, internalName, parentId, displayName };
 }
@@ -171,7 +171,7 @@ test("通用信息以单个字段按引用顺序平铺所有筛选链接，包�
       { name: "含水果", destination: { to: "/catalog", search: { items: { tags: ["7"] } } } },
       { name: "甜点", destination: { to: "/catalog", search: { items: { tags: ["3"] } } } },
       { name: "禾夏风味", destination: { to: "/catalog", search: { items: { tags: ["9"] } } } },
-      { name: "杯", destination: { to: "/catalog", search: { items: { tags: ["5"] } } } },
+      { name: "容器_杯", destination: { to: "/catalog", search: { items: { tags: ["5"] } } } },
     ],
   });
 });

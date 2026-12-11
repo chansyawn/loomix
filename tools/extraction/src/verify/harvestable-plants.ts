@@ -17,12 +17,12 @@ export function verifyHarvestablePlants(
 ) {
   const products = new Map(
     catalog.items.flatMap((item) =>
-      baseIds.has(item.id) && item.kind === "plant" ? [[item.id, item.category] as const] : [],
+      baseIds.has(item.id) && item.kind === "plant" ? [[item.id, item.plantType] as const] : [],
     ),
   );
   const owners = new Map<number, TableRow[]>();
   for (const crop of tables.rows(profile.roots.crops)) {
-    if (!tables.vector(crop, 10)?.some((id) => products.get(id) === "作物")) continue;
+    if (!tables.vector(crop, 10)?.some((id) => products.get(id) === "crop")) continue;
     for (const id of tables.vector(crop, 8) ?? [])
       owners.set(id, [...(owners.get(id) ?? []), crop]);
   }
@@ -95,14 +95,14 @@ export function verifyHarvestablePlants(
       continue;
     }
     const harvest = tables.uint(row, 1);
-    assert.ok(harvest !== null && products.get(harvest) === "作物");
+    assert.ok(harvest !== null && products.get(harvest) === "crop");
     assert.ok(crops.every((crop) => tables.vector(crop, 10)?.includes(harvest)));
     check(row, "cropPlant", harvest, [...crops, row]);
   }
   assert.deepEqual(new Set(owners.keys()), expected, "Missing mature crop configuration");
   for (const row of tables.rows(profile.roots.flowerStages)) {
     const targets = [tables.uint(row, 1), tables.uint(row, 2)].filter((id) => id !== null);
-    if (!targets.some((id) => products.get(id) === "花")) {
+    if (!targets.some((id) => products.get(id) === "flower")) {
       exclude(row, "no_listed_flower", [0, 1, 2]);
       continue;
     }

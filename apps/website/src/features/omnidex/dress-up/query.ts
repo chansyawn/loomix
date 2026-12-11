@@ -1,3 +1,4 @@
+import { facetOptions, matchesFacet } from "../data/tag-facets";
 import { getLocale } from "@/paraglide/runtime.js";
 import { filterValues } from "../filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -7,26 +8,31 @@ import { qualityNames } from "@/features/omnidex/quality";
 import type { DressUpData } from "./data";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
-import { dressUpPartName } from "./part-icon";
 
 function options(values: (string | null)[]) {
   return [...new Set(values.map((value) => value ?? missing))]
     .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, getLocale())))
     .map((value) => ({ value, label: value === missing ? "未提供" : value }));
 }
+function categoryOptions(data: DressUpData, view: View) {
+  return facetOptions(
+    data[view].flatMap((row) => {
+      if ("slotId" in row)
+        return row.slotName && (data.publicSlotIds?.includes(row.slotId) ?? true)
+          ? [{ value: String(row.slotId), label: row.slotName }]
+          : [];
+      return "classificationTags" in row ? row.classificationTags : [];
+    }),
+  );
+}
+
 export function filterGroups(data: DressUpData, view: View): FilterGroup<FilterKey>[] {
   const groups: FilterGroup<FilterKey>[] = [];
   if (view !== "outfits" && view !== "toolSkins")
     groups.push({
       key: "categories",
       label: view === "neighborOutfit" ? "部位" : "分类",
-      options: options(data[view].map((row) => row.category)).map((option) => ({
-        ...option,
-        icon:
-          (view === "items"
-            ? data.categoryIcons?.get(option.value)
-            : data.partIcons?.get(dressUpPartName(option.value))) ?? undefined,
-      })),
+      options: categoryOptions(data, view),
     });
   groups.push({
     key: "qualities",
@@ -65,14 +71,27 @@ export function queryDressUp(data: DressUpData, view: View, query: ViewQuery) {
   const memberships =
     view === "items" ? indexMembership(data.outfits, (set) => set.componentIds) : null;
   const matchesName = createNameMatcher(query.q);
+  const options = categoryOptions(data, view);
   const rows = data[view].filter((row) => {
     if (
       !matchesName(row.name) ||
       !matches(query.qualities, [row.quality === null ? missing : String(row.quality)])
     )
       return false;
-    if (view === "toolSkins" || !("category" in row)) return true;
-    if (!matches(query.categories, [row.category ?? missing])) return false;
+    if (view === "toolSkins" || view === "outfits") return true;
+    if (
+      "slotId" in row &&
+      !matches(
+        query.categories.filter((value) => options.some((option) => option.value === value)),
+        [String(row.slotId)],
+      )
+    )
+      return false;
+    if (
+      "classificationTags" in row &&
+      !matchesFacet(query.categories, options, row.classificationTags)
+    )
+      return false;
     if (view !== "items" || !("styles" in row)) return true;
     return (
       matches(

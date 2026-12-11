@@ -56,7 +56,7 @@ describe("compact creatures URLs", () => {
       view: "series",
       items: {
         q: '鱼 & + # ? "',
-        categories: ["水生生物"],
+        categories: ["101"],
         regions: ["禾夏"],
         series: ["__ungrouped"],
       },
@@ -72,7 +72,7 @@ describe("compact creatures URLs", () => {
 
   it("preserves parent parameters while discarding unsupported query parameters", async () => {
     const { router } = setup(
-      `/creatures${defaultStringifySearch({ lang: "zh", items: { categories: ["水生生物"], page: 4 } })}`,
+      `/creatures${defaultStringifySearch({ lang: "zh", items: { categories: ["101"], page: 4 } })}`,
     );
     await router.load();
     const location = router.buildLocation({
@@ -82,7 +82,7 @@ describe("compact creatures URLs", () => {
     });
     expect(defaultParseSearch(location.searchStr)).toEqual({
       lang: "zh",
-      items: { categories: ["水生生物"] },
+      items: { categories: ["101"] },
     });
   });
 });

@@ -24,7 +24,7 @@ const data = plantsDataFixture({
 });
 
 test("种子、普通植物与作物都有自身详情，含作物的系列仍为普通系列", () => {
-  const items = [1, 4, 8].map((id) => plantItemFixture({ id, category: "作物" }));
+  const items = [1, 4, 8].map((id) => plantItemFixture({ id, plantType: "crop" }));
   const input = plantsDataFixture({
     items,
     seeds: [seed],
@@ -77,7 +77,7 @@ test("种子用植株的收获记录和阶段自身身份区分产出，未确�
     growth: {
       kind: "staged",
       stages: [
-        { id: 101, name: "花株", plantId: 1, image: null },
+        { id: 101, name: "flowerPlant", plantId: 1, image: null },
         { id: 102, name: "另一花株", plantId: 1, image: null },
         { id: 103, name: "阶段", plantId: 2, image: null },
         { id: tree.id, name: tree.name, plantId: tree.id, image: null },
@@ -86,7 +86,7 @@ test("种子用植株的收获记录和阶段自身身份区分产出，未确�
   });
   const data = plantsDataFixture({ items: [first, second, tree], seeds: [seed], series: [] });
   for (const id of [101, 102])
-    data.stocks.push({ ...first, id, stockCategory: "花株", harvest: first });
+    data.stocks.push({ ...first, id, stockCategory: "flowerPlant", harvest: first });
   expect(plantsDetail(data, "seeds", seed.id)).toMatchObject({
     harvests: [first],
     grownPlants: [tree],

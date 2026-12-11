@@ -69,12 +69,12 @@ describe("ingredient browsing and filtering", () => {
     expect(groups.map((group) => group.label)).toEqual(["分类", "颜色", "食材品质"]);
     const options = flattenFilterOptions(groups[0].options);
     expect(options.find((option) => option.value === "13")).toMatchObject({
-      chipLabel: "分类：荤菜 / 虾类",
+      chipLabel: "荤菜 / 虾类",
       count: 0,
       disabled: true,
     });
     expect(options.find((option) => option.value === "11")).toMatchObject({
-      chipLabel: "分类：素食 / 蔬菜类 / 番茄",
+      chipLabel: "素食 / 蔬菜类 / 番茄",
       count: 3,
     });
   });

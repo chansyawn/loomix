@@ -27,7 +27,7 @@ export function neighborOutfitDetail(
   return {
     kind: "neighborOutfit",
     record: row,
-    slotName: row.record.category,
+    slotName: row.record.slotName,
     modelSizes: formatNeighborOutfitBodyTypes(row.record.bodyTypes),
   };
 }

@@ -3,7 +3,6 @@ import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
-export const categories = ["起居", "装饰物", "功能家具", "硬装", "绿植", "户外布设", "其他"];
 export const missing = "__missing";
 export const ungrouped = "__ungrouped";
 export const sortOptions = () => ({
@@ -36,8 +35,12 @@ const stringList = z.array(z.unknown()).catch([]).transform(strings);
 const viewQuerySchema = z.object({
   q: z.string().catch("").default(""),
   sort: z.enum(sortKeys).catch("original").default("original"),
-  categories: stringList.default([]),
-  types: stringList.default([]),
+  categories: stringList
+    .transform((values) => values.filter((value) => /^[1-9]\d*$/.test(value)))
+    .default([]),
+  types: stringList
+    .transform((values) => values.filter((value) => /^[1-9]\d*$/.test(value)))
+    .default([]),
   qualities: stringList
     .transform((values) => values.filter((value) => value === missing || /^[0-4]$/.test(value)))
     .default([]),
@@ -53,15 +56,7 @@ export function emptyQuery(): ViewQuery {
   return viewQuerySchema.parse({});
 }
 
-const itemQuerySchema = viewQuerySchema
-  .extend({
-    category: z.string().catch("").default(""),
-    categories: z.array(z.unknown()).optional().catch(undefined),
-  })
-  .transform(({ category, categories: selected, ...query }): ViewQuery => ({
-    ...query,
-    categories: strings(selected ?? [category]).filter((value) => categories.includes(value)),
-  }));
+const itemQuerySchema = viewQuerySchema;
 
 const setQuerySchema = viewQuerySchema
   .pick({ q: true, sort: true, qualities: true })

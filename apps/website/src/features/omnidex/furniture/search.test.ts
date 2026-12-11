@@ -38,11 +38,11 @@ describe("furniture URL state", () => {
 
   it("updates categories without clearing types", () => {
     const search = furnitureSearchSchema.parse({
-      items: { page: 4, types: ["基础家具·桌"] },
+      items: { page: 4, types: ["9"] },
     });
-    const updated = updateViewQuery(search, { categories: ["起居", "装饰物"] });
-    expect(updated.items.categories).toEqual(["起居", "装饰物"]);
-    expect(updated.items.types).toEqual(["基础家具·桌"]);
+    const updated = updateViewQuery(search, { categories: ["202", "205"] });
+    expect(updated.items.categories).toEqual(["202", "205"]);
+    expect(updated.items.types).toEqual(["9"]);
   });
 
   it("normalizes malformed URL input and strips unsupported set filters", () => {
@@ -51,7 +51,7 @@ describe("furniture URL state", () => {
       items: {
         page: -2,
         category: "未知",
-        categories: ["起居", "起居", "未知"],
+        categories: ["202", "202", "未知"],
         sort: "toString",
         colors: ["白色", null, "白色"],
         qualities: ["9", "0"],
@@ -59,7 +59,7 @@ describe("furniture URL state", () => {
       sets: { types: ["基础家具·床"], page: Infinity },
     });
     expect(state.view).toBe("items");
-    expect(state.items.categories).toEqual(["起居"]);
+    expect(state.items.categories).toEqual(["202"]);
     expect(state.items.sort).toBe("original");
     expect(state.items.colors).toEqual(["白色"]);
     expect(state.items.qualities).toEqual(["0"]);
@@ -98,19 +98,19 @@ describe("search parameter validation", () => {
     expect(search.sets).toEqual({ ...emptyQuery(), q: "麦田", qualities: ["2", "3"] });
   });
 
-  it("uses legacy category only when categories is not an array", () => {
+  it("drops legacy labels and keeps numeric IDs", () => {
     for (const categories of [undefined, null, "invalid"]) {
       expect(
         furnitureSearchSchema.parse({ items: { category: "起居", categories } }).items.categories,
-      ).toEqual(["起居"]);
+      ).toEqual([]);
     }
     expect(
       furnitureSearchSchema.parse({ items: { category: "起居", categories: [] } }).items.categories,
     ).toEqual([]);
     expect(
       furnitureSearchSchema.parse({
-        items: { category: "起居", categories: ["装饰物", "未知", "装饰物"] },
+        items: { category: "起居", categories: ["205", "未知", "205"] },
       }).items.categories,
-    ).toEqual(["装饰物"]);
+    ).toEqual(["205"]);
   });
 });

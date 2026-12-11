@@ -48,7 +48,7 @@ describe("compact plant URLs", () => {
   it("round trips encoded text and compacts idempotently", () => {
     const search = plantsSearchSchema.parse({
       view: "series",
-      items: { q: '花 & + # ? "', categories: ["作物"], series: ["__ungrouped"] },
+      items: { q: '花 & + # ? "', categories: ["301"], series: ["__ungrouped"] },
       series: {
         q: "春系列",
         qualities: ["__missing", "2"],
@@ -94,7 +94,7 @@ describe("compact plant URLs", () => {
     const initial = plantsSearchSchema.parse({
       view: "stocks",
       layout: "table",
-      stocks: { categories: ["花株", "生长阶段"], sort: "quality-desc" },
+      stocks: { categories: ["flowerPlant", "growthStage"], sort: "quality-desc" },
       seeds: { q: "番茄" },
     });
     const href = (search: typeof initial) => router.buildLocation({ to: "/plants", search });
@@ -103,7 +103,7 @@ describe("compact plant URLs", () => {
     );
     expect(seeds.layout).toBe("table");
     expect(seeds.seeds.q).toBe("番茄");
-    expect(seeds.stocks.categories).toEqual(["花株", "生长阶段"]);
+    expect(seeds.stocks.categories).toEqual(["flowerPlant", "growthStage"]);
     expect(href({ ...seeds, view: "stocks" }).href).toBe(href(initial).href);
     expect(href(plantsSearchSchema.parse({ view: "stocks" })).href).toBe("/plants?view=stocks");
   });
@@ -112,8 +112,8 @@ describe("compact plant URLs", () => {
     const router = setup(
       `/plants${defaultStringifySearch({
         lang: "zh",
-        items: { categories: ["作物"], page: 4 },
-        seeds: { categories: ["作物"], series: ["95000"], acquisition: ["星屿探索"], page: 4 },
+        items: { categories: ["301"], page: 4 },
+        seeds: { categories: ["301"], series: ["95000"], acquisition: ["星屿探索"], page: 4 },
       })}`,
     );
     await router.load();
@@ -124,7 +124,7 @@ describe("compact plant URLs", () => {
     });
     expect(defaultParseSearch(location.searchStr)).toEqual({
       lang: "zh",
-      items: { categories: ["作物"] },
+      items: { categories: ["301"] },
       seeds: { series: ["95000"] },
     });
   });

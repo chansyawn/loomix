@@ -1,6 +1,5 @@
 import type { GameplayTag } from "@loomix/schema/gameplay-tags";
 import { TAG_FILTER_ROOT_NAMES } from "../../../src/features/omnidex/data/tag-filter-policy.ts";
-import { TAG_LABEL_OVERRIDES } from "../../../src/features/omnidex/tags.ts";
 import { INGREDIENT_TAG_GROUPS } from "../../../src/features/omnidex/ingredients/tag-filter-policy.ts";
 
 export interface TagFilterFixture {
@@ -54,8 +53,4 @@ export function ingredientFixture(): TagFilterFixture {
     records.push({ id: childId, tagIds: [childId] });
   }
   return { tags, records };
-}
-
-export function labelFixture(): GameplayTag[] {
-  return Object.keys(TAG_LABEL_OVERRIDES).map((name, index) => tag(index + 1, name, null, name));
 }

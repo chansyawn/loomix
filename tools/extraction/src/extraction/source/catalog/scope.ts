@@ -29,6 +29,7 @@ export interface Classification {
   ids: Set<number>;
   groups: Map<number, RecordType>;
   categories: Map<number, string | null>;
+  subgroupIds: Map<number, number>;
 }
 
 export interface Scope extends Classification {
@@ -54,6 +55,7 @@ export function classify(
   const ids = new Set<number>();
   const groups = new Map<number, RecordType>();
   const categories = new Map<number, string | null>();
+  const subgroupIds = new Map<number, number>();
   const unconfirmedAppearances = new Set(appearances.investigation.map(({ id }) => id));
   for (const row of rows) {
     const id = tables.id(row);
@@ -82,13 +84,9 @@ export function classify(
       if (matches.length !== 1)
         throw new Error(`Category assignment ${id}: ${matches.length} matches`);
       const matched = matches[0];
+      subgroupIds.set(id, matched.id);
       group = vocabulary.groupNames[matched.group];
-      category =
-        group === "miscellaneous.item" || group === "dishes.item"
-          ? null
-          : matched.id === 304
-            ? "采摘材料"
-            : matched.name;
+      category = group === "miscellaneous.item" || group === "dishes.item" ? null : matched.name;
     }
     groups.set(id, group);
     categories.set(id, category);
@@ -122,10 +120,7 @@ export function classify(
     if (plainText(tables.text(item, profile.fields.items.name)) !== entry.expectedName)
       throw new Error(`Supplemental name mismatch ${entry.id}`);
     const group = `${entry.category}.item` as RecordType;
-    if (
-      ids.has(entry.id) &&
-      (groups.get(entry.id) !== group || categories.get(entry.id) !== entry.subcategory)
-    )
+    if (ids.has(entry.id) && groups.get(entry.id) !== group)
       throw new Error(`Supplemental classification conflict ${entry.id}`);
     const source = {
       kind: "manual" as const,
@@ -144,7 +139,7 @@ export function classify(
       });
     ids.add(entry.id);
     groups.set(entry.id, group);
-    categories.set(entry.id, entry.subcategory);
+    if (!categories.has(entry.id)) categories.set(entry.id, null);
   }
   const mysteryDishes = new Map<number, TableFieldSource[]>();
   for (const recipe of recipeRows) {
@@ -180,6 +175,7 @@ export function classify(
     ids,
     groups,
     categories,
+    subgroupIds,
     encyclopedia,
     admissionEvidence,
     manual,

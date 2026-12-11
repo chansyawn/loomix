@@ -73,7 +73,9 @@ function FilterOptions<K extends string>({
     ? group.options
     : group.tree
       ? filterTree(group.options, matchesLabel)
-      : group.options.filter((option) => matchesLabel(option.label));
+      : group.options.filter((option) =>
+          option.localized ? match(option.label) : matchesLabel(option.label),
+        );
   const selectedCount = filterSelectionValues(group, selected).length;
   const selectableCount = flattenFilterOptions(group.options).filter(
     (option) => option.selectable !== false,
@@ -168,7 +170,7 @@ function FilterOptions<K extends string>({
                       className="min-w-0 cursor-pointer wrap-anywhere"
                     >
                       <ConceptIcon icon={option.icon} />
-                      {localizedLabel(option.label)}
+                      {option.localized ? option.label : localizedLabel(option.label)}
                     </FieldLabel>
                   </Field>
                 ))}

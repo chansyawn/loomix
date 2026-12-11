@@ -1,5 +1,5 @@
 import type { Collection, ListedItem } from "@loomix/schema/catalog";
 
 export function isToolSkin(record: ListedItem | Collection): boolean {
-  return "kind" in record && record.kind === "dressUp" && record.category === "工具";
+  return "kind" in record && record.kind === "dressUp" && record.toolSkin === true;
 }

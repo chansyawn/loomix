@@ -16,12 +16,12 @@ export function listFilterChips<K extends string>(
       const option = flattenFilterOptions(group.options).find((item) => item.value === value);
       return {
         key: `${group.key}-${value}`,
-        label:
-          option?.chipLabel ??
-          m.filter_chip({
-            group: localizedLabel(group.label),
-            value: localizedLabel(option?.label ?? value),
-          }),
+        label: m.filter_chip({
+          group: localizedLabel(group.label),
+          value:
+            option?.chipLabel ??
+            (option?.localized ? option.label : localizedLabel(option?.label ?? value)),
+        }),
         remove: () =>
           onFilter(group.key, toggleFilterSelection(group, value, false, selected[group.key])),
       };

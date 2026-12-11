@@ -22,8 +22,8 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
     {
       plants: plantsDataFixture({
         items: [
-          plantItemFixture({ id: 1, name: "番茄", category: "作物" }),
-          plantItemFixture({ id: 2, name: "灿黄百合", category: "花" }),
+          plantItemFixture({ id: 1, name: "番茄", plantType: "crop" }),
+          plantItemFixture({ id: 2, name: "灿黄百合", plantType: "flower" }),
         ],
         seeds: [plantSeedFixture({ plantIds: [1] })],
         series: [],
@@ -48,10 +48,10 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
   const rows = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
     queryPlants(plants, "stocks", { ...emptyQuery(), ...patch }).rows.map((row) => row.id);
   expect(rows({})).toEqual([1001, 56000]);
-  expect(rows({ categories: ["作物株"] })).toEqual([1001]);
-  expect(rows({ categories: ["花株"] })).toEqual([56000]);
+  expect(rows({ categories: ["cropPlant"] })).toEqual([1001]);
+  expect(rows({ categories: ["flowerPlant"] })).toEqual([56000]);
   for (const q of ["百合株", "canhuangbaihezhu"]) expect(rows({ q })).toEqual([56000]);
-  expect(rows({ q: "灿黄", categories: ["作物株"] })).toEqual([]);
+  expect(rows({ q: "灿黄", categories: ["cropPlant"] })).toEqual([]);
   expect(rows({ sort: "quality-asc" })).toEqual([1001, 56000]);
   expect(rows({ sort: "quality-desc" })).toEqual([56000, 1001]);
   expect(rows({ sort: "name-asc" })).toEqual([56000, 1001]);
@@ -73,15 +73,15 @@ test("植株分类可检索同名生长阶段，按物品编号区分并关联�
     createGameplayTagIndex(gameplayTags.tags),
   );
   expect(filterGroups(plants, "stocks")[0].options).toEqual([
-    { label: "生长阶段", value: "生长阶段" },
+    { label: "生长阶段", value: "growthStage" },
   ]);
-  const query = { ...emptyQuery(), categories: ["生长阶段"], q: "fanqiemiao" };
+  const query = { ...emptyQuery(), categories: ["growthStage"], q: "fanqiemiao" };
   expect(queryPlants(plants, "stocks", query).rows.map((row) => row.id)).toEqual([50161, 50162]);
-  expect(queryPlants(plants, "stocks", { ...query, categories: ["作物株"] }).total).toBe(0);
+  expect(queryPlants(plants, "stocks", { ...query, categories: ["cropPlant"] }).total).toBe(0);
   const detail = plantsDetail(plants, "stocks", 50162);
   expect(detail).toMatchObject({
     kind: "growthStage",
-    record: { id: 50162, stockCategory: "生长阶段" },
+    record: { id: 50162, stockCategory: "growthStage" },
     seeds: [{ id: 20 }, { id: 21 }],
   });
   expect(detail.record).not.toHaveProperty("harvest");
@@ -91,8 +91,8 @@ test("植物视图保留种子和单品关联，共享食材使用物品自身�
   const { catalog, gameplayTags } = catalogFixture({
     plants: plantsDataFixture({
       items: [
-        plantItemFixture({ id: 1, category: "作物" }),
-        plantItemFixture({ id: 2, category: "花" }),
+        plantItemFixture({ id: 1, plantType: "crop" }),
+        plantItemFixture({ id: 2, plantType: "flower" }),
       ],
       series: [
         plantSeriesFixture({ id: 10, plantIds: [1] }),
@@ -115,7 +115,7 @@ test("植物视图保留种子和单品关联，共享食材使用物品自身�
 test("summarizes structured origins without parsing punctuation in localized labels", () => {
   const { catalog, gameplayTags } = catalogFixture({
     plants: plantsDataFixture({
-      items: [plantItemFixture({ id: 1, name: "植物", category: "作物" })],
+      items: [plantItemFixture({ id: 1, name: "植物", plantType: "crop" })],
       series: [plantSeriesFixture({ id: 2, plantIds: [1] })],
     }),
   });

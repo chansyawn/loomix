@@ -1,7 +1,7 @@
 import type { ConceptImage } from "../omnidex/data/concept-images";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog, ItemAmount, ListedItem } from "@loomix/schema/catalog";
-import { createGameplayTagIndex, tagLabel } from "@loomix/schema/gameplay-tags";
+import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex, GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
 import { neighborAvatar, resolveNeighborPortrait } from "./portrait";
@@ -40,7 +40,7 @@ export function itemGiftPreferences(
         {
           ...neighborAvatar(neighbor, image),
           specified,
-          tags: matchedTags.map((id) => tagLabel(tagIndex.get(id))),
+          tags: matchedTags.flatMap((id) => tagIndex.get(id).displayName ?? []),
         },
       ];
     });
@@ -73,18 +73,18 @@ function preferencesOf(
           ]
         : [];
     });
-    if (!items.length && !tagIds.length) return [];
+    const names = tagIds.flatMap((id) => {
+      const name = tags.get(id).displayName;
+      return name ? [{ id, name, filterable: filterableTags.has(id) }] : [];
+    });
+    if (!items.length && !names.length) return [];
     return [
       {
         level,
         name,
         icon: icons.get({ love: 1, favor: 2, dislike: 4 }[level]) ?? null,
         items,
-        tags: tagIds.map((id) => ({
-          id,
-          name: tagLabel(tags.get(id)),
-          filterable: filterableTags.has(id),
-        })),
+        tags: names,
       },
     ];
   });
@@ -96,6 +96,7 @@ export function toNeighborsView(
   catalog: Catalog,
   gameplayTags: GameplayTags,
   icons: ReadonlyMap<number, ConceptImage | null> = new Map(),
+  publicTagIds?: ReadonlySet<number>,
 ) {
   const listedItems = indexListedItems(catalog.items);
   const image = createImageResolver(imageIndex);
@@ -120,7 +121,7 @@ export function toNeighborsView(
       materialsIncomplete: blueprint === null || materials.length !== upgrade.materials.length,
     };
   }
-  const tags = createGameplayTagIndex(gameplayTags.tags);
+  const tags = createGameplayTagIndex(gameplayTags.tags, publicTagIds);
   const filterableTags = visibleTagIds(
     tags,
     catalog.items.filter(hasCatalogItemDetail),

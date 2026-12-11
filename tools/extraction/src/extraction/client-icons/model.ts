@@ -35,7 +35,7 @@ export const clientIconRecordsSchema = z.strictObject({
   fertilizer: z
     .strictObject({
       id,
-      name: z.string().min(1),
+      name: z.null(),
       icon: z.strictObject({ image: clientIconImageSchema }),
     })
     .array(),

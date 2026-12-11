@@ -117,7 +117,6 @@ export function verifyCatalogSources(
     observations.diagnostics,
     fieldEvidence,
     (row) => ancestors(tokens(tables.string(row, 6)).filter((tag) => byName.has(tag))),
-    tagSources,
   );
   const mysteryDishes = new Set<number>();
   for (const recipe of tables.rows(profile.roots.recipes)) {
@@ -204,20 +203,19 @@ export function verifyCatalogSources(
     const override = manual.entries.find((entry) => entry.id === id);
     const encyclopedia = tables.rows(profile.roots.content).find((row) => tables.id(row) === id);
     let kind: string;
-    let category: string | null = null;
+    let subgroupId: number | null = null;
+    let hairstyle = false;
     const appearanceAdmission = appearance.get(id);
     if (appearanceAdmission) {
       kind = "appearance";
       const { tag: appearanceTag, initiallyAvailable } = appearanceAdmission;
-      const tag = byName.get(appearanceTag)!;
-      category = tables.key(tagDisplay[tag.TagId]?.nameInGame?.textId) ?? appearanceTag;
+      hairstyle = appearanceTag === "发型";
       assert.ok(item?.kind === "appearance", `Missing appearance ${id}`);
       assert.equal(item.initiallyAvailable, initiallyAvailable, `Initial availability ${id}`);
     } else if (mysteryDishes.has(id)) {
       kind = "dish";
     } else if (override && !encyclopedia) {
       kind = memberKinds[override.category]!;
-      category = override.subcategory;
     } else if ([500, 501].includes(tables.uint(row, 2, 0))) {
       const categories = tokens(tables.string(row, 6)).flatMap((name) =>
         collectionKinds[name] ? [collectionKinds[name]!] : [],
@@ -254,18 +252,18 @@ export function verifyCatalogSources(
         .filter((row) => tokens(tables.string(row, 5)).some((name) => names.has(name)));
       assert.equal(matched.length, 1, `Independent category ${id}`);
       kind = groups[tables.id(matched[0])]!;
-      category =
-        kind === "material" || kind === "dish"
-          ? null
-          : tables.uint(matched[0], 3) === 304
-            ? "采摘材料"
-            : tables.text(matched[0], 4);
+      subgroupId = tables.uint(matched[0], 3);
     }
     assert.ok(item && item.kind !== "reference");
     assert.equal(item.kind, kind, `Independent item classification ${id}`);
     if (kind === "dressUp") playerDressUpIds.add(id);
-    if ("category" in item)
-      assert.equal(item.category, category, `Independent display category ${id}`);
+    if (item.kind === "plant")
+      assert.equal(
+        item.plantType,
+        subgroupId === 302 ? "flower" : subgroupId === 301 ? "crop" : undefined,
+      );
+    if (item.kind === "appearance") assert.equal(!!item.hairstyle, hairstyle);
+    if (item.kind === "dressUp") assert.equal(!!item.toolSkin, subgroupId === 511);
   }
   const allowed = readJson<{ id: number; name: string }[]>(
     path.join(source, "neighbor-allowlist.json"),

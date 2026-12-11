@@ -165,8 +165,8 @@ test("创想卡缺少卡底时保留配方及可用成品图", () => {
   const product: ItemOf<"furniture"> = {
     ...material(2),
     kind: "furniture",
-    category: null,
-    furnitureCategory: null,
+
+    furnitureType: null,
     size: null,
     image: { assetId: "product", variant: "icon" },
   };
@@ -487,7 +487,7 @@ test("种子内嵌生长配置，阶段必须指向正式植物", () => {
 
 test("装扮物品和套装只接受新版类别", () => {
   const dataset = datasetFixture();
-  const item = { ...material(1), category: "上装", kind: "dressUp" as const };
+  const item = { ...material(1), toolSkin: undefined, kind: "dressUp" as const };
   const outfit = collection(2, "dressUp", [item.id]);
   const catalog = { ...dataset.catalog, items: [item], collections: [outfit] };
 
@@ -508,7 +508,8 @@ test("友邻装扮必须关联已知友邻或玩家装扮", () => {
   const outfit: ItemOf<"neighborOutfit"> = {
     ...material(1160001),
     kind: "neighborOutfit",
-    category: "头戴物",
+    slotId: 5,
+    slotName: "头戴物",
     neighborId: 11,
     playerItemId: 60001,
     bodyTypes: ["small", "big"],

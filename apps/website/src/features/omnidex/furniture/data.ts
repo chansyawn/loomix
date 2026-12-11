@@ -1,3 +1,4 @@
+import { projectTagFacet } from "../data/tag-facets";
 import { readWebsiteView } from "@/features/resources/views";
 import type { OmnidexIndexes } from "../data/indexes";
 import type { NamedImages } from "../data/concept-images";
@@ -6,9 +7,10 @@ import type { FurnitureItem, FurnitureMaterialUse, FurnitureSet } from "./model"
 import { formatFurnitureSize } from "./size";
 
 export type FurnitureData = {
+  publicSlotIds?: readonly number[];
   categoryIcons?: NamedImages;
   typeIcons?: NamedImages;
-  furnitureTypeLabels?: Readonly<Record<string, string>>;
+  publicTypeIds?: readonly number[];
   sets: FurnitureSet[];
   items: FurnitureItem[];
 };
@@ -24,6 +26,7 @@ export function projectFurniture({
   cards,
   base,
   tagsFor,
+  tagIndex,
 }: OmnidexIndexes): FurnitureData {
   return {
     categoryIcons: icons.tabs.get(4)?.byName,
@@ -32,8 +35,8 @@ export function projectFurniture({
       .filter((item) => item.kind === "furniture")
       .map((item) => ({
         ...base(item),
-        category: item.category,
-        furnitureCategory: item.furnitureCategory,
+        classificationTags: projectTagFacet(tagIndex, item.tagIds, "家具"),
+        furnitureType: item.furnitureType,
         size: item.size && formatFurnitureSize(item.size),
         colors: tagsFor(item, "colors"),
         materials: tagsFor(item, "materials"),

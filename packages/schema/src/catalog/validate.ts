@@ -143,8 +143,8 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
       case "cropPlant":
       case "flowerPlant": {
         const harvest = items.get(item.harvestItemId);
-        const category = item.kind === "cropPlant" ? "作物" : "花";
-        if (harvest?.kind !== "plant" || harvest.category !== category)
+        const category = item.kind === "cropPlant" ? "crop" : "flower";
+        if (harvest?.kind !== "plant" || harvest.plantType !== category)
           issue([...path, "harvestItemId"], `Expected ${category} harvest ${item.harvestItemId}`);
         break;
       }

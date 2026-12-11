@@ -218,6 +218,7 @@ function buildOutfit(
     nameZh,
     relationship,
     neighborId,
+    slotId: tables.id(slot.row),
     slotNameZh,
     bodyTypes,
     playerItemId,

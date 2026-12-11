@@ -15,7 +15,7 @@ function setupResources() {
     image: null,
     description: null,
     quality: null,
-    category: null,
+    classificationTags: [],
     scientificName: null,
     habitValues: { activeTimes: [], activeWeather: [] },
     region: null,
@@ -23,7 +23,7 @@ function setupResources() {
     activeSeasons: null,
     activeTimes: null,
     activeWeather: null,
-    sizeRange: null,
+    size: null,
   };
   const material: MiscellaneousItem = {
     id: 3,

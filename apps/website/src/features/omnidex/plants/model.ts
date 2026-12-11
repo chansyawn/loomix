@@ -38,7 +38,8 @@ export interface PlantSummary {
   drops: PlantDrops;
 }
 export type PlantItem = CatalogEntrySummary & {
-  category: string | null;
+  classificationTags: { value: string; label: string }[];
+  plantType?: PlantRecord["plantType"];
   originGalaxy: string[] | null;
   harvestCount: number | null;
   flowerColors: PlantRecord["flowerColors"];
@@ -46,7 +47,10 @@ export type PlantItem = CatalogEntrySummary & {
   summary: PlantSummary;
 };
 export type PlantStock = CatalogEntrySummary &
-  ({ stockCategory: "作物株" | "花株"; harvest: PlantItem } | { stockCategory: "生长阶段" });
+  (
+    | { stockCategory: "cropPlant" | "flowerPlant"; harvest: PlantItem }
+    | { stockCategory: "growthStage" }
+  );
 export type PlantSeries = CatalogEntrySummary & {
   seriesName: string | null;
   plantIds: number[] | null;

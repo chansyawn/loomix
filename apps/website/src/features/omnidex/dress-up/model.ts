@@ -1,8 +1,8 @@
-import type { CatalogEntrySummary, CategorizedRecord } from "../data/entry";
+import type { CatalogEntrySummary, TaggedRecord } from "../data/entry";
 import type { ItemOf } from "@loomix/schema/catalog";
 import type { CardView } from "../cards/data";
 
-export type DressUpItem = CategorizedRecord & {
+export type DressUpItem = TaggedRecord & {
   colors: string[] | null;
   materials: string[] | null;
   styles: string[] | null;
@@ -10,10 +10,12 @@ export type DressUpItem = CategorizedRecord & {
 
 export type ToolSkin = DressUpItem & Pick<ItemOf<"dressUp">, "acquisitionHints">;
 
-export type DressUpAppearance = CategorizedRecord & { unlockCards: CardView[] };
+export type DressUpAppearance = TaggedRecord & { unlockCards: CardView[] };
 
-export type NeighborOutfitItem = CategorizedRecord &
-  Pick<ItemOf<"neighborOutfit">, "bodyTypes"> & { priceLabel: string | null };
+export type NeighborOutfitItem = CatalogEntrySummary &
+  Pick<ItemOf<"neighborOutfit">, "bodyTypes" | "slotId" | "slotName"> & {
+    priceLabel: string | null;
+  };
 
 export type DressUpOutfit = CatalogEntrySummary & {
   outfitName: string | null;

@@ -9,6 +9,7 @@ export type FilterOption = {
   value: string;
   label: string;
   chipLabel?: string;
+  localized?: boolean;
   icon?: ConceptImage;
   children?: FilterOption[];
   count?: number;
@@ -78,9 +79,11 @@ export function filterSelectionValues<K extends string>(
   group: FilterGroup<K>,
   selected: string[],
 ): string[] {
+  const allowed = new Set(flattenFilterOptions(group.options).map((option) => option.value));
+  const valid = selected.filter((value) => allowed.has(value));
   return group.tree && group.selectionMode !== "independent"
-    ? summarizeFilterTreeSelection(group.options, selected)
-    : selected;
+    ? summarizeFilterTreeSelection(group.options, valid)
+    : valid;
 }
 
 export function toggleFilterSelection<K extends string>(

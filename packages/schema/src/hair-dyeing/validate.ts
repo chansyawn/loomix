@@ -14,7 +14,7 @@ export function validateHairDyeing(data: HairDyeing, items: ReadonlyMap<number, 
   for (const [index, entry] of data.hairstyleConfigs.entries()) {
     const path = ["hairDyeing", "hairstyleConfigs", index];
     const item = items.get(entry.itemId);
-    if (item?.kind !== "appearance" || item.category !== "发型")
+    if (item?.kind !== "appearance" || item.hairstyle !== true)
       issue([...path, "itemId"], `Expected a listed hairstyle ${entry.itemId}`);
     unique(entry.regions, (region) => region.id, [...path, "regions"]);
     for (const [regionIndex, region] of entry.regions.entries()) {
@@ -32,7 +32,7 @@ export function validateHairDyeing(data: HairDyeing, items: ReadonlyMap<number, 
   for (const [index, entry] of data.flowerInputs.entries()) {
     const path = ["hairDyeing", "flowerInputs", index];
     const item = items.get(entry.itemId);
-    if (item?.kind !== "plant" || item.category !== "花")
+    if (item?.kind !== "plant" || item.plantType !== "flower")
       issue([...path, "itemId"], `Expected a listed flower ${entry.itemId}`);
     unique(entry.colorTags, (tag) => tag, [...path, "colorTags"]);
   }

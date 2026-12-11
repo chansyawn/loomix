@@ -1,5 +1,7 @@
+import { stockCategoryLabel } from "./stock-category";
+import { facetOptions, matchesFacet } from "../data/tag-facets";
 import { getLocale } from "@/paraglide/runtime.js";
-import { filterValues, withOptionIcons } from "../filter-types";
+import { filterValues } from "../filter-types";
 import { indexMembership } from "../data/membership";
 import type { PlantsTab } from "./data";
 import { plantSeedHarvestCount, seedSeries, type PlantsData } from "./model";
@@ -19,7 +21,7 @@ function options(values: (string | null)[]): Option[] {
 }
 
 export function filterGroups(
-  data: Pick<PlantsData, "stocks" | "seeds" | "items" | "series" | "categoryIcons">,
+  data: Pick<PlantsData, "stocks" | "seeds" | "items" | "series">,
   view: View = "items",
 ): FilterGroup[] {
   if (view === "stocks")
@@ -27,7 +29,12 @@ export function filterGroups(
       {
         key: "categories",
         label: "分类",
-        options: options(data.stocks.map((stock) => stock.stockCategory)),
+        options: facetOptions(
+          data.stocks.map(({ stockCategory }) => ({
+            value: stockCategory,
+            label: stockCategoryLabel(stockCategory),
+          })),
+        ),
       },
     ];
   if (view === "seeds") {
@@ -67,7 +74,7 @@ export function filterGroups(
     {
       key: "categories",
       label: "分类",
-      options: withOptionIcons(options(data.items.map((row) => row.category)), data.categoryIcons),
+      options: facetOptions(data.items.flatMap((row) => row.classificationTags)),
     },
     {
       key: "qualities",
@@ -159,10 +166,11 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
   }
   const memberships = indexMembership(data.series, (group) => group.plantIds);
   const membershipDataComplete = data.series.every((group) => group.plantIds !== null);
+  const categoryOptions = facetOptions(data.rows.flatMap((row) => row.classificationTags));
   const filtered = data.rows.filter(
     (row) =>
       matchesRow(row) &&
-      matches(query.categories, [row.category || missing]) &&
+      matchesFacet(query.categories, categoryOptions, row.classificationTags) &&
       matches(query.galaxies, filterValues(row.originGalaxy, missing)) &&
       belongsTo(query.series, memberships.get(row.id) ?? [], membershipDataComplete) &&
       matches(query.harvestCounts, [

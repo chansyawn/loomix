@@ -89,9 +89,9 @@ export function readClientIcons(
       subcategoryIcon: slot(row, 7),
     })),
     dressUpParts: ordered(profile.roots.dressUpParts).map((row) => entry(row, 1, 4)),
-    fertilizer: fertilizerIcons.map(({ id, name, reference }) => ({
+    fertilizer: fertilizerIcons.map(({ id, reference }) => ({
       id,
-      name,
+      name: null,
       icon: { image: resolve(reference) },
     })),
     dishes,

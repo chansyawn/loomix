@@ -79,7 +79,10 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
       category: catalogCategory(item),
       clothing:
         kind === "dressUp" || kind === "appearance" || kind === "neighborOutfit"
-          ? { category: item.category, wearer: kind === "neighborOutfit" ? "neighbor" : "player" }
+          ? {
+              category: kind === "neighborOutfit" ? item.slotName : null,
+              wearer: kind === "neighborOutfit" ? "neighbor" : "player",
+            }
           : null,
       image: image(item.image),
       hasDetail: hasCatalogItemDetail(item),

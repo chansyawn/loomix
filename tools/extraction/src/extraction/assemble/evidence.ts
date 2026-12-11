@@ -6,11 +6,10 @@ import type { CollectionEvidence } from "../source/catalog/collection/evidence.t
 
 // 观察字段到发布字段的映射；未发布的观察字段只保留在提取审计中。
 const fields: Record<string, string> = {
-  "attributes.type": "furnitureCategory",
+  "attributes.type": "furnitureType",
   "attributes.size": "size",
   "attributes.effects": "strength",
   "attributes.scientificName": "scientificName",
-  subcategory: "category",
   "detail.treeDrops": "drops",
   "detail.creatureSize": "size",
   "detail.dishEffects": "effects",
@@ -23,6 +22,11 @@ const itemKinds: Record<string, string> = {
   plants: "plant",
   dishes: "dish",
   miscellaneous: "material",
+};
+const gameplayTypeFields: Readonly<Record<string, string>> = {
+  "dressUp.item": "toolSkin",
+  "dressUp.appearance": "hairstyle",
+  "plants.item": "plantType",
 };
 
 interface AuditRecord {
@@ -143,7 +147,10 @@ export function buildDomainEvidence(
       ? target.kind === null
         ? "memberKind"
         : "kind"
-      : (fields[proof.field] ?? proof.field.replace(/^attributes\./, ""));
+      : proof.field === "subcategory"
+        ? gameplayTypeFields[proof.group]
+        : (fields[proof.field] ?? proof.field.replace(/^attributes\./, ""));
+    if (!fieldPath) continue;
     const entity = published(target.collection, proof.id, fieldPath);
     if (!entity) continue;
     if (target.kind !== null && classification && Reflect.get(entity, "kind") !== target.kind)

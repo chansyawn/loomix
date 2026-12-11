@@ -20,24 +20,15 @@ export function furnitureDetailPresentation(
   const fields: DetailField[] = [];
   const classificationFields: DetailField[] = [];
   const sections: DetailSection[] = [];
-  let classification: string | null = null;
   if (detail.kind === "set") {
     const members = collectionMembers("furniture", detail.items);
     fields.push(...members.fields);
     sections.push(...members.sections);
   } else {
-    classification = tags.furnitureType.length
-      ? (detail.record.furnitureCategory ?? detail.record.category)
-      : detail.record.category;
     classificationFields.push(
       tags.furnitureType.length
         ? catalogTagField("家具类型", tags.furnitureType)
-        : textField(
-            "家具类型",
-            detail.record.furnitureCategory === detail.record.category
-              ? null
-              : detail.record.furnitureCategory,
-          ),
+        : textField("家具类型", detail.record.furnitureType?.label),
     );
     fields.push(
       tags.furnitureSize.length
@@ -65,7 +56,6 @@ export function furnitureDetailPresentation(
     ),
     fields,
     classificationFields,
-    classification,
     sections,
   };
 }

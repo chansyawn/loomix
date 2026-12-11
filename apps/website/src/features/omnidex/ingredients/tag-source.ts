@@ -1,10 +1,5 @@
 import type { GameplayTag, GameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import { resolveTagFilterLabel } from "../tags.ts";
-import {
-  INGREDIENT_LABEL_POLICY,
-  INGREDIENT_TAG_GROUPS,
-  type IngredientTagGroupKey,
-} from "./tag-filter-policy.ts";
+import { INGREDIENT_TAG_GROUPS, type IngredientTagGroupKey } from "./tag-filter-policy.ts";
 
 export interface IngredientTag {
   id: number;
@@ -76,7 +71,6 @@ export function createIngredientTagSource(
 
   const structuralIds = new Set<number>([root.id]);
   const groupOfRoot = new Map<number, IngredientTagGroupKey>();
-  const childrenKindRootIds = new Map<IngredientTagGroupKey, number>();
   const configuredRootIds = new Map<IngredientTagGroupKey, readonly number[]>();
   for (const config of INGREDIENT_TAG_GROUPS) {
     if (config.kind === "roots") {
@@ -92,7 +86,6 @@ export function createIngredientTagSource(
     if (!container) continue;
     structuralIds.add(container.id);
     groupOfRoot.set(container.id, config.key);
-    childrenKindRootIds.set(config.key, container.id);
     configuredRootIds.set(config.key, childrenOf.get(container.id) ?? []);
   }
 
@@ -113,12 +106,19 @@ export function createIngredientTagSource(
   }
 
   const tags: IngredientTag[] = subtree
-    .filter((tag) => groupOfNode.has(tag.id))
+    .filter((tag) => groupOfNode.has(tag.id) && index.isPublic(tag.id))
     .map((tag) => ({
       id: tag.id,
       internalName: tag.internalName,
-      name: resolveTagFilterLabel(tag, INGREDIENT_LABEL_POLICY),
-      parentId: tag.parentId,
+      name: tag.displayName!,
+      parentId:
+        index
+          .ancestors(tag.id)
+          .slice(1)
+          .find(
+            (parent) =>
+              groupOfNode.get(parent.id) === groupOfNode.get(tag.id) && index.isPublic(parent.id),
+          )?.id ?? null,
       group: groupOfNode.get(tag.id)!,
     }));
   const { byId, childrenByParentId } = indexIngredientTagNodes(tags);
@@ -133,7 +133,7 @@ export function createIngredientTagSource(
         if (nodeIds.has(ancestor.id)) closure.add(ancestor.id);
       }
     }
-    if (closure.size > 0) tagIdsByItemId.set(item.id, closure);
+    if (index.select(item.tagIds, root.id).length) tagIdsByItemId.set(item.id, closure);
   }
 
   const itemIdsByTag = new Map<number, number[]>();
@@ -182,11 +182,15 @@ export function createIngredientTagSource(
 
   const groupRootIds = {} as Record<IngredientTagGroupKey, readonly number[]>;
   for (const config of INGREDIENT_TAG_GROUPS) {
-    const containerId = childrenKindRootIds.get(config.key);
-    const candidates = containerId
-      ? (childrenByParentId.get(containerId) ?? [])
-      : (configuredRootIds.get(config.key) ?? []);
-    groupRootIds[config.key] = candidates.filter((id) => visibleIds.has(id));
+    const candidates = tags
+      .filter((tag) => tag.group === config.key && tag.parentId === null)
+      .map(({ id }) => id);
+    const configured = configuredRootIds.get(config.key) ?? [];
+    const order = (id: number) =>
+      configured.findIndex((root) => index.ancestors(id).some((tag) => tag.id === root));
+    groupRootIds[config.key] = candidates
+      .filter((id) => visibleIds.has(id))
+      .sort((a, b) => order(a) - order(b));
   }
 
   return {

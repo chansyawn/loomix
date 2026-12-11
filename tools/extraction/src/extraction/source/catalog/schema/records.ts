@@ -32,7 +32,7 @@ export const DeliveredImageSchema = z
   .nullable();
 export const attributeSchemas = {
   furniture: z.strictObject({
-    type: text,
+    type: z.object({ id: z.number().int().positive(), label: text }).nullable(),
     size: text,
     colors: labels,
     materials: labels,

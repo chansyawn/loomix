@@ -17,14 +17,14 @@ function fixture() {
   };
   const items: Item[] = [
     { ...base, id: 101, name: "舞台", kind: "material" },
-    { ...base, id: 102, name: "短袜", kind: "dressUp", category: null },
-    { ...base, id: 103, name: "提灯", kind: "dressUp", category: null },
+    { ...base, id: 102, name: "短袜", kind: "dressUp" },
+    { ...base, id: 103, name: "提灯", kind: "dressUp" },
     {
       ...base,
       id: 104,
       name: "鱼",
       kind: "creature",
-      category: null,
+
       scientificName: null,
       region: null,
       habitat: null,

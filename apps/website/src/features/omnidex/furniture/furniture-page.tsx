@@ -48,7 +48,7 @@ export function FurniturePage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
-  const columns = furnitureTableColumns(search.view, data.sets, data.furnitureTypeLabels);
+  const columns = furnitureTableColumns(search.view, data.sets);
   return (
     <ListPage
       title={title()}
@@ -92,14 +92,8 @@ export function FurniturePage({
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>
-          "category" in row ? (
-            <ItemDisplayCard
-              item={row}
-              subtitle={
-                row.furnitureCategory &&
-                (data.furnitureTypeLabels?.[row.furnitureCategory] ?? row.furnitureCategory)
-              }
-            />
+          "furnitureType" in row ? (
+            <ItemDisplayCard item={row} subtitle={row.furnitureType?.label} />
           ) : (
             <FurnitureSetCard set={row} />
           )

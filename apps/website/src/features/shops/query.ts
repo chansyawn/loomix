@@ -56,15 +56,9 @@ export const compactShopSearch = stripSearchParams<ShopSearch>(shopSearchSchema.
 export function shopFilterOptions(data: ShopView) {
   const { id } = data.shop;
   if (id === "neighborWardrobe") {
-    const availableCategories = new Set<string>();
-    for (const { clothing } of data.rowsByItemId.values()) {
-      if (clothing?.category) availableCategories.add(clothing.category);
-    }
     return {
       categoryLabel: "服饰类别",
-      categories: Array.from(availableCategories)
-        .sort(byName().compare)
-        .map((value) => ({ value, label: value })),
+      categories: [],
       quotes: [],
       wearers,
     };

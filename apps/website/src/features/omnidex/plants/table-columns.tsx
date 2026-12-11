@@ -1,3 +1,4 @@
+import { stockCategoryLabel } from "./stock-category";
 import { m } from "@/paraglide/messages.js";
 import { displayValues } from "../display-values";
 import { Link } from "@tanstack/react-router";
@@ -113,7 +114,7 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
     return [
       ...common,
       textColumn("category", "分类", 112, (row) =>
-        "stockCategory" in row ? row.stockCategory : null,
+        "stockCategory" in row ? stockCategoryLabel(row.stockCategory) : null,
       ),
       {
         id: "harvest",
@@ -166,14 +167,11 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
   const complete = groups.every((entry) => entry.plantIds !== null);
   return [
     ...common,
-    textColumn("category", "分类", 112, (record) =>
-      "category" in record ? record.category : null,
-    ),
     textColumn("originGalaxy", "产区", 160, (record) =>
-      "category" in record ? displayValues(record.originGalaxy) : null,
+      "classificationTags" in record ? displayValues(record.originGalaxy) : null,
     ),
     textColumn("harvestCount", "收获茬数", 112, (record) =>
-      "category" in record ? record.harvestCount : null,
+      "classificationTags" in record ? record.harvestCount : null,
     ),
     {
       id: "series",

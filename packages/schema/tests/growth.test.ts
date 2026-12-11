@@ -28,8 +28,8 @@ const crop: Growth = {
 
 test("植株使用独立物品 ID，收获物分类及阶段关联必须一致", () => {
   const { catalog } = datasetFixture();
-  const tomato = { ...plant(1), category: "作物" };
-  const flower = { ...plant(2), category: "花" };
+  const tomato = { ...plant(1), plantType: "crop" as const };
+  const flower = { ...plant(2), plantType: "flower" as const };
   const stock = { ...material(21), kind: "cropPlant" as const, harvestItemId: 1 };
   const flowerStock = { ...material(50), kind: "flowerPlant" as const, harvestItemId: 2 };
   const stages = [20, 22].map((id) => ({ ...material(id), kind: "growthStage" as const }));

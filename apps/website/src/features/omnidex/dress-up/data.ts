@@ -1,3 +1,4 @@
+import { projectTagFacet } from "../data/tag-facets";
 import { readWebsiteView } from "@/features/resources/views";
 import { dressUpViewPaths } from "@loomix/schema/website-resources";
 import type { OmnidexIndexes } from "../data/indexes";
@@ -14,6 +15,7 @@ import { isToolSkin } from "./tool-skin";
 import type { View } from "./search";
 
 export type DressUpData = {
+  publicSlotIds?: readonly number[];
   categoryIcons?: NamedImages;
   partIcons?: NamedImages;
   outfits: DressUpOutfit[];
@@ -32,6 +34,7 @@ export function projectDressUp({
   purchaseQuotes,
   base,
   tagsFor,
+  tagIndex,
 }: OmnidexIndexes): DressUpData {
   const data: DressUpData = {
     categoryIcons: icons.tabs.get(5)?.byName,
@@ -47,7 +50,7 @@ export function projectDressUp({
       case "dressUp": {
         const row: DressUpItem = {
           ...base(item),
-          category: item.category,
+          classificationTags: projectTagFacet(tagIndex, item.tagIds, "服装"),
           colors: tagsFor(item, "colors"),
           materials: tagsFor(item, "materials"),
           styles: tagsFor(item, "styles"),
@@ -62,14 +65,15 @@ export function projectDressUp({
       case "appearance":
         data.appearances.push({
           ...base(item),
-          category: item.category,
+          classificationTags: projectTagFacet(tagIndex, item.tagIds, "服装"),
           unlockCards: cards.byTarget.get(item.id) ?? [],
         });
         break;
       case "neighborOutfit":
         data.neighborOutfit.push({
           ...base(item),
-          category: item.category,
+          slotId: item.slotId,
+          slotName: item.slotName,
           bodyTypes: item.bodyTypes,
           priceLabel: purchasePriceSummary(purchaseQuotes.get(item.id)),
         });
@@ -82,12 +86,17 @@ export function projectDressUp({
   return data;
 }
 
-export function projectDressUpView(data: DressUpData, view: View) {
+export function projectDressUpView(
+  data: DressUpData,
+  view: View,
+  publicSlotIds?: ReadonlySet<number>,
+) {
   const { items, outfits, appearances, neighborOutfit, toolSkins, categoryIcons, partIcons } = data;
   return {
     items: view === "items" ? items : [],
     outfits: view === "items" || view === "outfits" ? outfits : [],
     appearances: view === "appearances" ? appearances : [],
+    publicSlotIds: publicSlotIds && [...publicSlotIds],
     neighborOutfit: view === "neighborOutfit" ? neighborOutfit : [],
     toolSkins: view === "toolSkins" ? toolSkins : [],
     categoryIcons,

@@ -36,15 +36,15 @@ const listed = {
   quality: QualitySchema.nullable(),
 };
 const item = z.strictObject({ ...listed, tagIds: IdSchema.array(), acquisitionHints });
-const categorized = item.extend({ category: NullableTextSchema });
+
 const cardFront = z.strictObject({
   background: ImageRefSchema.extend({ variant: z.literal("card-background") }),
 });
 
 export const ItemSchema = z.discriminatedUnion("kind", [
-  categorized.extend({
+  item.extend({
     kind: z.literal("furniture"),
-    furnitureCategory: NullableTextSchema,
+    furnitureType: z.strictObject({ id: IdSchema, label: NullableTextSchema }).nullable(),
     size: z.strictObject({ width: z.number().positive(), depth: z.number().positive() }).nullable(),
   }),
   item.extend({
@@ -58,9 +58,10 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     productId: IdSchema,
     front: cardFront,
   }),
-  categorized.extend({ kind: z.literal("dressUp") }),
-  categorized.extend({
+  item.extend({ kind: z.literal("dressUp"), toolSkin: z.literal(true).optional() }),
+  item.extend({
     kind: z.literal("appearance"),
+    hairstyle: z.literal(true).optional(),
     initiallyAvailable: z.literal(true).optional(),
   }),
   item.extend({
@@ -69,13 +70,15 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     front: cardFront.nullable(),
   }),
   item.extend({ kind: z.literal("neighborHouseBlueprint") }),
-  categorized.extend({
+  item.extend({
     kind: z.literal("neighborOutfit"),
+    slotId: IdSchema,
+    slotName: NullableTextSchema,
     neighborId: IdSchema.nullable(),
     playerItemId: IdSchema.nullable(),
     bodyTypes: BodyTypeSchema.array().min(1),
   }),
-  categorized.extend({
+  item.extend({
     kind: z.literal("creature"),
     scientificName: NullableTextSchema,
     region: texts,
@@ -87,12 +90,13 @@ export const ItemSchema = z.discriminatedUnion("kind", [
       .strictObject({
         min: z.number().nonnegative(),
         max: z.number().nonnegative(),
-        unit: z.string().min(1),
+        unit: z.literal("li"),
       })
       .nullable(),
   }),
-  categorized.extend({
+  item.extend({
     kind: z.literal("plant"),
+    plantType: z.enum(["flower", "crop"]).optional(),
     flowerColors: texts,
     drops: DropSchema.array().min(1).nullable(),
   }),

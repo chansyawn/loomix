@@ -1,4 +1,4 @@
-import { tagLabel, type GameplayTag } from "@loomix/schema/gameplay-tags";
+import type { GameplayTag } from "@loomix/schema/gameplay-tags";
 import { catalogSearchForTag } from "../browse/search";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import { formatFurnitureSize, furnitureSizeTagName } from "../furniture/size";
@@ -103,12 +103,16 @@ function primaryTags(record: ItemRecord, direct: DirectTag[]) {
 }
 
 export function overviewTags(data: CatalogIndex, record: ItemRecord) {
-  const direct = [...new Set(record.tagIds)].map((id) => {
+  const direct = [...new Set(record.tagIds)].flatMap((id) => {
+    const name = data.tagIndex.get(id).displayName;
+    if (!name) return [];
     const option = data.tags.visibleOption(id);
-    return {
-      path: data.tagIndex.ancestors(id).reverse(),
-      tag: { id, name: option?.label ?? tagLabel(data.tagIndex.get(id)), filterable: !!option },
-    };
+    return [
+      {
+        path: data.tagIndex.ancestors(id).reverse(),
+        tag: { id, name: option?.label ?? name, filterable: !!option },
+      },
+    ];
   });
   return {
     ...primaryTags(record, direct),

@@ -52,11 +52,54 @@ export async function generateResourceViews(
     )) as typeof import("./resource-views/derive.ts");
     const files: WebsiteResourceManifest["views"]["files"] = [];
     const createdDirectories = new Set<string>();
+    const translations = translationDirectory
+      ? await Promise.all(
+          translatedWebsiteLocales.map(async (language) => {
+            const source = await readFile(
+              path.join(translationDirectory, `${language}.json`),
+              "utf8",
+            );
+            const input = z.object({ dataset: DatasetSchema }).parse(JSON.parse(source));
+            return { language, ...input };
+          }),
+        )
+      : [];
+    const translatedTagIds = translations.map(
+      ({ dataset }) =>
+        new Set(
+          dataset.gameplayTags.tags.filter((tag) => tag.displayName?.trim()).map((tag) => tag.id),
+        ),
+    );
+    const allDatasets = [dataset, ...translations.map((translation) => translation.dataset)];
+    const complete = (kind: "furniture" | "neighborOutfit") => {
+      const perLanguage = allDatasets.map(
+        (data) =>
+          new Set(
+            data.catalog.items.flatMap((item) => {
+              if (kind === "furniture" && item.kind === kind && item.furnitureType?.label)
+                return [item.furnitureType.id];
+              if (kind === "neighborOutfit" && item.kind === kind && item.slotName)
+                return [item.slotId];
+              return [];
+            }),
+          ),
+      );
+      return new Set([...perLanguage[0]].filter((id) => perLanguage.every((ids) => ids.has(id))));
+    };
+    const publicFurnitureTypeIds = complete("furniture");
+    const publicSlotIds = complete("neighborOutfit");
+    const publicTagIds = new Set(
+      dataset.gameplayTags.tags
+        .filter(
+          (tag) => tag.displayName?.trim() && translatedTagIds.every((ids) => ids.has(tag.id)),
+        )
+        .map((tag) => tag.id),
+    );
+
     async function writeViews(
       data: typeof dataset,
       locale: WebsiteViewLocale,
       index: ReturnType<typeof buildSearchIndex>,
-      furnitureTypeLabels?: Readonly<Record<string, string>>,
     ) {
       const encode = createViewEncoder(imageIndex, locale);
       const expected = new Set(websiteViewPaths(dataset));
@@ -64,7 +107,9 @@ export async function generateResourceViews(
         dataset: data,
         imageIndex,
         searchIndex: index,
-        furnitureTypeLabels,
+        publicTagIds,
+        publicFurnitureTypeIds,
+        publicSlotIds,
       })) {
         if (!expected.delete(kind)) throw new Error(`重复或无效的网站资料：${kind}`);
         const name = viewFile(locale, kind);
@@ -80,17 +125,13 @@ export async function generateResourceViews(
       }
       if (expected.size) throw new Error(`未生成网站资料：${[...expected].slice(0, 5).join(", ")}`);
     }
-    async function writeLanguage(
-      data: typeof dataset,
-      language: WebsiteViewLocale,
-      furnitureTypeLabels?: Readonly<Record<string, string>>,
-    ) {
+    async function writeLanguage(data: typeof dataset, language: WebsiteViewLocale) {
       const index = buildSearchIndex(data);
       const datasetBytes = Buffer.from(
         JSON.stringify({ ...data, context: { ...data.context, locale: language } }),
       );
       const searchBytes = Buffer.from(JSON.stringify(index));
-      await writeViews(data, language, index, furnitureTypeLabels);
+      await writeViews(data, language, index);
       await Promise.all([
         writeFile(path.join(directory, datasetFile(language)), datasetBytes),
         writeFile(path.join(directory, searchIndexFile(language)), searchBytes),
@@ -100,23 +141,11 @@ export async function generateResourceViews(
     const languages: WebsiteResourceManifest["languages"] = {
       [locale]: await writeLanguage(dataset, locale),
     };
-    if (translationDirectory) {
-      await Promise.all(
-        translatedWebsiteLocales.map(async (language) => {
-          const source = await readFile(
-            path.join(translationDirectory, `${language}.json`),
-            "utf8",
-          );
-          const { dataset: data, furnitureTypeLabels } = z
-            .object({
-              dataset: DatasetSchema,
-              furnitureTypeLabels: z.record(z.string(), z.string()),
-            })
-            .parse(JSON.parse(source));
-          languages[language] = await writeLanguage(data, language, furnitureTypeLabels);
-        }),
-      );
-    }
+    await Promise.all(
+      translations.map(async ({ language, dataset }) => {
+        languages[language] = await writeLanguage(dataset, language);
+      }),
+    );
     const orderedLanguages = Object.fromEntries(
       [locale, ...translatedWebsiteLocales].flatMap((language) => {
         const files = languages[language];

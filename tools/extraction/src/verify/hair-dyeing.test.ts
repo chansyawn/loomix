@@ -17,7 +17,7 @@ test("同步改写区域数据、读取记录和依据仍无法通过冻结输�
     new Set(),
   );
   const dataset = datasetFixture();
-  dataset.catalog.items = [{ ...material(601), kind: "appearance", category: "发型" }];
+  dataset.catalog.items = [{ ...material(601), kind: "appearance", hairstyle: true as const }];
   dataset.hairDyeing = {
     ...observation.data,
     colorGroups: observation.data.colorGroups.map((group) => ({ ...group, icon: null })),

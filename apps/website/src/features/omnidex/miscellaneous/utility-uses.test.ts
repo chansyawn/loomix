@@ -98,7 +98,7 @@ test("支付道具只链接有正式商品接受该货币的店铺，每家店�
       front: null,
     },
     { id: 14, name: "未收录优惠券", description: null, image: null, kind: "reference" },
-    { ...common, id: 15, name: "发型", kind: "appearance", category: "发型" },
+    { ...common, id: 15, name: "发型", kind: "appearance", hairstyle: true },
   ];
   catalog.shops = [
     { id: "glennsGoods", name: "格连商店" },

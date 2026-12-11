@@ -29,13 +29,18 @@ export function* deriveWebsiteViews({
   dataset,
   imageIndex,
   searchIndex,
-  furnitureTypeLabels,
+  publicFurnitureTypeIds,
+  publicSlotIds,
+  publicTagIds,
 }: Pick<WebsiteResources, "dataset" | "imageIndex" | "searchIndex"> & {
-  furnitureTypeLabels?: Readonly<Record<string, string>>;
+  publicTagIds?: ReadonlySet<number>;
+  publicFurnitureTypeIds?: ReadonlySet<number>;
+  publicSlotIds?: ReadonlySet<number>;
 }): Generator<[ViewPath, unknown]> {
   const { catalog, gameplayTags, neighbors, starsea, vignettes } = dataset;
   const index = createCatalogIndex(catalog, imageIndex, gameplayTags, {
     tagPolicy: CATALOG_TAG_FILTER_POLICY,
+    publicTagIds,
   });
   const detail = createCatalogDetailData(index);
   const view = detail.view;
@@ -46,20 +51,24 @@ export function* deriveWebsiteViews({
     catalog,
     gameplayTags,
     index.indexes.icons.giftPreferences.byId,
+    publicTagIds,
   );
   const isletView = toStarseaList(starsea, imageIndex);
   const vignetteView = toVignetteList(vignettes, imageIndex);
 
   yield ["home/birthdays", projectBirthdays(neighbors.neighbors, image)];
   yield ["lists/catalog", projectCatalogBrowse(index)];
-  yield ["lists/furniture", { ...view.furniture, furnitureTypeLabels }];
+  yield [
+    "lists/furniture",
+    { ...view.furniture, publicTypeIds: publicFurnitureTypeIds && [...publicFurnitureTypeIds] },
+  ];
   yield ["lists/creatures", view.creatures];
   yield ["lists/miscellaneous", { items: view.miscellaneous, utilities: view.utilityItems }];
   yield ["lists/neighbors", projectNeighborList(neighborView)];
   yield ["lists/starsea", isletView];
   yield ["lists/vignettes", vignetteView];
   for (const key of ["items", "outfits", "appearances", "neighborOutfit", "toolSkins"] as const)
-    yield [dressUpViewPaths[key], projectDressUpView(view.dressUp, key)];
+    yield [dressUpViewPaths[key], projectDressUpView(view.dressUp, key, publicSlotIds)];
   for (const key of ["items", "series", "seeds", "stocks"] as const)
     yield [`lists/plants/${key}`, projectPlantsView(view.plants, key)];
   const dishes = projectDishesBrowser(index.indexes);

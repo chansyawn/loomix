@@ -21,7 +21,7 @@ export function plantItemFixture(fields: Partial<PlantItem> = {}): PlantItem {
     image: null,
     description: null,
     quality: null,
-    category: null,
+    classificationTags: [],
     originGalaxy: null,
     harvestCount: null,
     flowerColors: null,
@@ -30,7 +30,7 @@ export function plantItemFixture(fields: Partial<PlantItem> = {}): PlantItem {
     summary:
       fields.summary ??
       plantSummaryFixture({
-        categories: fields.category ? [fields.category] : [],
+        categories: fields.classificationTags?.map(({ label }) => label) ?? [],
         galaxies: fields.originGalaxy ?? [],
         flowerColors: fields.flowerColors ?? [],
         harvestCounts:

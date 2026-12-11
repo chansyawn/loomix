@@ -374,6 +374,7 @@
   "fertilizer_servings": "{count}個",
   "unlocks_at_level": "レベル{level}で解放",
   "fertilizer_ingredient_count": "{count}種",
+  "fertilizer_ingredient_limit": "{count} / {max} 個",
   "set_group": "セット",
   "quantity_unit": "件",
   "currency_sort_explanation": "選択した通貨で並べ替えます。昇順は最低価格、降順は最高価格を使います。",
@@ -396,5 +397,9 @@
   "filter_clear_group": "{label}の絞り込みを解除",
   "filter_chip": "{group}：{value}",
   "filter_view_results": "{count} 件の結果を表示",
-  "entry_number": "番号"
+  "entry_number": "番号",
+  "plant_stock_crop": "作物株",
+  "plant_stock_flower": "花株",
+  "plant_stock_growth": "成長段階",
+  "creature_size_li": "厘"
 }

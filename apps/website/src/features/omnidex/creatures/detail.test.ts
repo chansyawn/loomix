@@ -15,7 +15,7 @@ const first: CreatureItem = {
   image: null,
   quality: null,
   description: null,
-  category: null,
+  classificationTags: [],
   scientificName: null,
   habitValues: { activeTimes: [], activeWeather: [] },
   region: null,
@@ -23,7 +23,7 @@ const first: CreatureItem = {
   activeSeasons: null,
   activeTimes: null,
   activeWeather: null,
-  sizeRange: null,
+  size: null,
 };
 const second: CreatureItem = { ...first, id: 2, name: "青鱼" };
 

@@ -1,20 +1,24 @@
+import { projectTagFacet } from "../data/tag-facets";
 import { readWebsiteView } from "@/features/resources/views";
 import type { OmnidexIndexes } from "../data/indexes";
-import type { ItemOf } from "@loomix/schema/catalog";
 import { conceptValues, type NamedImages } from "../data/concept-images";
 import type { CreatureItem, CreatureSeries } from "./model";
 
 export type CreaturesData = {
+  publicSlotIds?: readonly number[];
   categoryIcons?: NamedImages;
   habitIcons?: NamedImages;
   series: CreatureSeries[];
   items: CreatureItem[];
 };
 
-const sizeRange = (size: ItemOf<"creature">["size"]): string | null =>
-  size ? `${size.min}–${size.max}${size.unit}` : null;
-
-export function projectCreatures({ catalog, listed, icons, base }: OmnidexIndexes): CreaturesData {
+export function projectCreatures({
+  catalog,
+  listed,
+  icons,
+  base,
+  tagIndex,
+}: OmnidexIndexes): CreaturesData {
   return {
     categoryIcons: icons.tabs.get(1)?.byName,
     habitIcons: icons.habits.byName,
@@ -22,7 +26,7 @@ export function projectCreatures({ catalog, listed, icons, base }: OmnidexIndexe
       .filter((item) => item.kind === "creature")
       .map((item) => ({
         ...base(item),
-        category: item.category,
+        classificationTags: projectTagFacet(tagIndex, item.tagIds, "动物"),
         habitValues: {
           activeTimes: conceptValues(item.activeTimes, icons.habits.byName),
           activeWeather: conceptValues(item.activeWeather, icons.habits.byName),
@@ -33,7 +37,7 @@ export function projectCreatures({ catalog, listed, icons, base }: OmnidexIndexe
         activeSeasons: item.activeSeasons,
         activeTimes: item.activeTimes,
         activeWeather: item.activeWeather,
-        sizeRange: sizeRange(item.size),
+        size: item.size,
       })),
     series: catalog.collections
       .filter((group) => group.memberKind === "creature")

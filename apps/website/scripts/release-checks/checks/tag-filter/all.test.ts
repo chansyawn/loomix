@@ -35,32 +35,26 @@ test("报告缺失的白名单根", () => {
   });
 });
 
-test("报告没有可见标签的白名单根", () => {
+test("没有可见标签的根不进入筛选", () => {
   const fixture = allFilterFixture();
   const root = rootOf(fixture, "颜色");
   const child = childOf(fixture, root.id);
   fixture.records = fixture.records.filter((record) => !record.tagIds.includes(child.id));
   const result = checkAllTagFilter(fixture);
-  expect(result.issues).toContainEqual({
-    path: "颜色",
-    message: "白名单根当前没有可见标签",
-  });
+  expect(result.issues).toEqual([]);
 });
 
-test("报告可见标签中的内部命名", () => {
+test("有译文的标签即使包含下划线也保留客户端原文", () => {
   const fixture = allFilterFixture();
   const ingredientRoot = rootOf(fixture, "食材");
   const child = childOf(fixture, ingredientRoot.id);
   child.displayName = "坏_标签";
   const result = checkAllTagFilter(fixture);
-  expect(result.issues).toContainEqual({
-    path: `标签 ${child.id}`,
-    message: "可见标签仍含内部命名：坏_标签",
-  });
+  expect(result.issues).toEqual([]);
   expect(CATALOG_TAG_FILTER_POLICY.rootNames).toContain("食材");
 });
 
-test("报告同级重名", () => {
+test("同级重名通过标识区分", () => {
   const fixture = allFilterFixture();
   const root = rootOf(fixture, "颜色");
   const child = childOf(fixture, root.id);
@@ -73,8 +67,5 @@ test("报告同级重名", () => {
   });
   fixture.records.push({ id: nextId, tagIds: [nextId] });
   const result = checkAllTagFilter(fixture);
-  expect(result.issues).toContainEqual({
-    path: "颜色",
-    message: `同级重名：${child.displayName}`,
-  });
+  expect(result.issues).toEqual([]);
 });

@@ -4,7 +4,6 @@ import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
 export const missing = "__missing";
 export const ungrouped = "__ungrouped";
-export const categories = ["水生生物", "陆地生物", "海岸生物"];
 export const seasons = ["春季", "夏季", "秋季", "冬季", "全年"];
 export const times = ["白天", "夜晚", "全天"];
 export const weather = ["晴天", "雨天", "雪天", "任意天气"];
@@ -45,7 +44,9 @@ const viewQuerySchema = z.object({
     .enum(Object.keys(sortOptions) as (keyof typeof sortOptions)[])
     .catch("original")
     .default("original"),
-  categories: choices(categories).default([]),
+  categories: stringList
+    .transform((values) => values.filter((value) => /^[1-9]\d*$/.test(value)))
+    .default([]),
   qualities: choices(["0", "1", "2", "3", "4"]).default([]),
   regions: stringList.default([]),
   habitats: stringList.default([]),

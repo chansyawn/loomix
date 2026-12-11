@@ -15,6 +15,7 @@ const plantRow = describedRow.extend({ flowerColors: labels, seeds: pictured.arr
 const option = z.strictObject({
   value: label,
   label,
+  localized: z.boolean().optional(),
   icon: z.strictObject({ file: label, tone: z.enum(["original", "monochrome"]) }).optional(),
 });
 const facet = z.strictObject({ label, options: option.array(), fullWidth: z.boolean().optional() });
@@ -63,7 +64,14 @@ export const omnidexTabSchemas = {
     view: z.literal("items"),
     rows: plantRow
       .extend({
-        category: label.nullable(),
+        classificationTags: z
+          .strictObject({
+            value: label,
+            label,
+            chipLabel: label.optional(),
+            localized: z.boolean().optional(),
+          })
+          .array(),
         originGalaxy: labels.nullable(),
         harvestCount: count.nullable(),
       })
@@ -107,7 +115,7 @@ export const omnidexTabSchemas = {
     view: z.literal("stocks"),
     rows: cardRow
       .extend({
-        stockCategory: z.enum(["作物株", "花株", "生长阶段"]),
+        stockCategory: z.enum(["cropPlant", "flowerPlant", "growthStage"]),
         harvest: pictured.optional(),
       })
       .array(),

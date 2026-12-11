@@ -1,3 +1,4 @@
+import { creatureSizeLabel } from "./size";
 import { m } from "@/paraglide/messages.js";
 import { displayValues } from "../display-values";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -27,8 +28,10 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): CatalogDet
   const { record } = detail;
   return {
     image: <ResourceImage image={record.image} alt={record.name} className="aspect-2/1" eager />,
-    classification: record.category,
-    fields: [quantityField("尺寸范围", record.sizeRange), textField("学名", record.scientificName)],
+    fields: [
+      quantityField("尺寸范围", creatureSizeLabel(record.size)),
+      textField("学名", record.scientificName),
+    ],
     sourceFields: [
       { ...textField("地区", displayValues(record.region)), startRow: true },
       textField("栖息地", displayValues(record.habitat)),

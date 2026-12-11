@@ -89,7 +89,7 @@ function catalogItemDetails(
         ? undefined
         : projectOutfitNeighbor(dataset.neighbors, neighborId, data.index.image),
     hairDyeing:
-      record.kind === "appearance" && record.category === "发型"
+      record.kind === "appearance" && record.hairstyle === true
         ? hairstylePalette(dataset.hairDyeing, id, data.index.image, data.view.ingredientItemsById)
         : undefined,
     related: projectItemRelations(dataset, data, record),

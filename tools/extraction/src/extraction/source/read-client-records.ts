@@ -202,14 +202,20 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     images,
     new Set(
       collection.catalog.items
-        .filter((record) => record.kind === "appearance" && record.subcategory === "发型")
+        .filter(
+          (record) =>
+            record.kind === "appearance" &&
+            context.scope.appearances.admitted.get(record.id)?.tag === "发型",
+        )
         .map(({ id }) => id),
     ),
     new Set(
       collection.catalog.items
         .filter(
           (record) =>
-            record.kind === "item" && record.category === "plants" && record.subcategory === "花",
+            record.kind === "item" &&
+            record.category === "plants" &&
+            context.scope.subgroupIds.get(record.id) === 302,
         )
         .map(({ id }) => id),
     ),
