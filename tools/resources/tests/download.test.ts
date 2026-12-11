@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, expect, test } from "vite-plus/test";
+import { afterEach, expect, test, vi } from "vite-plus/test";
 import { WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
 import { downloadRelease, immutableCacheControl, sha256 } from "../src/release.ts";
 import { writeFixture, writeDocuments, imageKey, remoteImageKey } from "./fixture.ts";
@@ -10,6 +10,11 @@ import { material } from "../../../packages/schema/tests/fixture.ts";
 const directories: string[] = [];
 const base = "https://assets.loomix.fun/releases/r1/";
 const storageLayout = "shared-images-v1" as const;
+
+function requestPath(input: Parameters<typeof fetch>[0]): string {
+  return new URL(input instanceof Request ? input.url : input).pathname;
+}
+
 afterEach(async () => {
   await Promise.all(
     directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
@@ -40,7 +45,7 @@ async function fixture() {
   };
   await load();
   const request: typeof fetch = (input) => {
-    const pathname = new URL(input instanceof Request ? input.url : String(input)).pathname;
+    const pathname = requestPath(input);
     const name = pathname.startsWith("/images/")
       ? pathname.slice(1)
       : pathname.slice("/releases/r1/".length);
@@ -65,6 +70,50 @@ test("downloads and validates every document declared by the immutable release",
   const { request, dataset } = await fixture();
   expect((await downloadRelease(base, request)).dataset).toEqual(dataset);
 });
+
+test("公网校验重试临时 HTTP 状态和连接故障，且完成标记每次都绕过缓存", async () => {
+  const { request } = await fixture();
+  const canceled = vi.fn();
+  const attempts: RequestInit[] = [];
+  const interrupted: typeof fetch = async (input, init) => {
+    if (!requestPath(input).endsWith("/_complete.json")) return request(input, init);
+    attempts.push(init!);
+    if (attempts.length === 1)
+      return new Response(new ReadableStream({ cancel: canceled }), { status: 503 });
+    if (attempts.length === 2)
+      throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } });
+    return request(input, init);
+  };
+  await expect(downloadRelease(base, interrupted)).resolves.toBeDefined();
+  expect(canceled).toHaveBeenCalledOnce();
+  expect(attempts.map(({ cache }) => cache)).toEqual(["no-store", "no-store", "no-store"]);
+  expect(new Set(attempts.map(({ signal }) => signal)).size).toBe(3);
+});
+
+test("公网校验的临时故障最多重试两次", async () => {
+  const unavailable = vi.fn<typeof fetch>(async () => new Response(null, { status: 429 }));
+  await expect(downloadRelease(base, unavailable)).rejects.toThrow("HTTP 429");
+  expect(unavailable).toHaveBeenCalledTimes(3);
+});
+
+test("公网校验重试响应正文中断", async () => {
+  const { request } = await fixture();
+  let attempts = 0;
+  const interrupted: typeof fetch = async (input, init) => {
+    if (requestPath(input).endsWith(`/${WEBSITE_RESOURCE_MANIFEST_FILE}`) && ++attempts === 1) {
+      const body = new ReadableStream({
+        start(controller) {
+          controller.error(new TypeError("terminated", { cause: { code: "UND_ERR_SOCKET" } }));
+        },
+      });
+      return new Response(body, { headers: { "access-control-allow-origin": "*" } });
+    }
+    return request(input, init);
+  };
+  await expect(downloadRelease(base, interrupted)).resolves.toBeDefined();
+  expect(attempts).toBe(2);
+});
+
 test("远程完成标记必须绑定本次上传的 ID 和清单哈希", async () => {
   const { request, files } = await fixture();
   const marker = {
@@ -90,12 +139,20 @@ test.each([
 ])("rejects changed bytes in %s", async (file) => {
   const { files, request } = await fixture();
   files.set(file, Buffer.concat([files.get(file)!, Buffer.from("\n")]));
-  await expect(downloadRelease(base, request)).rejects.toThrow(/SHA-256/);
+  const counted = vi.fn(request);
+  await expect(downloadRelease(base, counted)).rejects.toThrow(/SHA-256/);
+  expect(
+    counted.mock.calls.filter(([input]) => requestPath(input).endsWith(`/${file}`)),
+  ).toHaveLength(1);
 });
 test("rejects missing documents and incorrect release identity", async () => {
   const { files, request } = await fixture();
   files.delete("image-index.json");
-  await expect(downloadRelease(base, request)).rejects.toThrow("HTTP 404");
+  const counted = vi.fn(request);
+  await expect(downloadRelease(base, counted)).rejects.toThrow("HTTP 404");
+  expect(
+    counted.mock.calls.filter(([input]) => requestPath(input).endsWith("/image-index.json")),
+  ).toHaveLength(1);
   files.set(
     "_complete.json",
     Buffer.from(JSON.stringify({ release: "r2", manifestSha256: "a".repeat(64), storageLayout })),
@@ -130,12 +187,13 @@ test("checks cross-document references even when all byte hashes match", async (
 });
 test("rejects resources without website CORS access", async () => {
   const { request } = await fixture();
-  const withoutCors: typeof fetch = async (input, init) => {
+  const withoutCors = vi.fn<typeof fetch>(async (input, init) => {
     const response = await request(input, init);
     response.headers.delete("access-control-allow-origin");
     return response;
-  };
+  });
   await expect(downloadRelease(base, withoutCors)).rejects.toThrow("CORS");
+  expect(withoutCors).toHaveBeenCalledOnce();
 });
 
 test("checks every resource against the requested Preview origin", async () => {

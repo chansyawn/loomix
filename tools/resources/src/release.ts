@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 import { forEachResource } from "./concurrency.ts";
 import { createViewVerifier } from "./views.ts";
@@ -16,6 +17,21 @@ import {
 
 export const immutableCacheControl = "public, max-age=31536000, immutable";
 class MissingResourceError extends Error {}
+class RetryableResourceError extends Error {}
+
+const retryableStatuses = new Set([408, 429, 500, 502, 503, 504]);
+const retryableNetworkCodes = new Set([
+  "EAI_AGAIN",
+  "ENOTFOUND",
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "EPIPE",
+  "ETIMEDOUT",
+  "UND_ERR_CONNECT_TIMEOUT",
+  "UND_ERR_HEADERS_TIMEOUT",
+  "UND_ERR_BODY_TIMEOUT",
+  "UND_ERR_SOCKET",
+]);
 
 export function sha256(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
@@ -42,21 +58,47 @@ async function requestResource(
   request: typeof fetch,
   origin: string,
   cache?: RequestCache,
-): Promise<Response> {
-  const response = await request(url, {
-    signal: AbortSignal.timeout(30_000),
-    headers: { Origin: origin },
-    cache,
-  });
-  if (!response.ok) {
-    const message = `Resource ${url.pathname} returned HTTP ${response.status}`;
-    if (response.status === 404) throw new MissingResourceError(message);
-    throw new Error(message);
+): Promise<{ headers: Headers; bytes: Buffer }> {
+  for (let attempt = 0; ; attempt++) {
+    const signal = AbortSignal.timeout(30_000);
+    try {
+      const response = await request(url, {
+        signal,
+        headers: { Origin: origin },
+        cache,
+      });
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => {});
+        const message = `Resource ${url.pathname} returned HTTP ${response.status}`;
+        if (response.status === 404) throw new MissingResourceError(message);
+        if (retryableStatuses.has(response.status)) throw new RetryableResourceError(message);
+        throw new Error(message);
+      }
+      const allowedOrigin = response.headers.get("access-control-allow-origin");
+      if (allowedOrigin !== "*" && allowedOrigin !== origin) {
+        await response.body?.cancel().catch(() => {});
+        throw new Error(`Resource ${url.pathname} is missing website CORS access`);
+      }
+      return { headers: response.headers, bytes: Buffer.from(await response.arrayBuffer()) };
+    } catch (error) {
+      if (attempt === 2 || !isRetryableRequestError(error, signal)) throw error;
+      await delay(250 * 2 ** attempt + Math.random() * 150);
+    }
   }
-  const allowedOrigin = response.headers.get("access-control-allow-origin");
-  if (allowedOrigin !== "*" && allowedOrigin !== origin)
-    throw new Error(`Resource ${url.pathname} is missing website CORS access`);
-  return response;
+}
+
+function isRetryableRequestError(error: unknown, signal: AbortSignal): boolean {
+  if (error instanceof RetryableResourceError) return true;
+  if (!(error instanceof Error)) return false;
+  if (signal.aborted && (error === signal.reason || error.name === "AbortError")) return true;
+  const failure: unknown = error.cause ?? error;
+  return (
+    typeof failure === "object" &&
+    failure !== null &&
+    "code" in failure &&
+    typeof failure.code === "string" &&
+    retryableNetworkCodes.has(failure.code)
+  );
 }
 
 export async function verifyPublishedMarker(
@@ -65,21 +107,21 @@ export async function verifyPublishedMarker(
   origin = "https://loomix.fun",
 ): Promise<ReleaseMarker> {
   const base = parseReleaseBase(value);
-  const response = await requestResource(
+  const { headers, bytes } = await requestResource(
     new URL("_complete.json", base),
     request,
     origin,
     "no-store",
   );
   if (
-    !response.headers
+    !headers
       .get("cache-control")
       ?.split(",")
       .some((value) => value.trim() === "no-store") ||
-    /^(HIT|STALE|UPDATING)$/i.test(response.headers.get("cf-cache-status") ?? "")
+    /^(HIT|STALE|UPDATING)$/i.test(headers.get("cf-cache-status") ?? "")
   )
     throw new Error("Resource release marker must bypass caches");
-  const marker = ReleaseMarkerSchema.parse(await response.json());
+  const marker = ReleaseMarkerSchema.parse(JSON.parse(bytes.toString("utf8")));
   if (base.pathname !== `/releases/${marker.release}/`)
     throw new Error("Resource release marker does not match the configured URL");
   return marker;
@@ -91,12 +133,11 @@ async function readManifest(
   request: typeof fetch,
   origin: string,
 ): Promise<unknown> {
-  const response = await requestResource(
+  const { bytes } = await requestResource(
     new URL(WEBSITE_RESOURCE_MANIFEST_FILE, parseReleaseBase(value)),
     request,
     origin,
   );
-  const bytes = Buffer.from(await response.arrayBuffer());
   if (sha256(bytes) !== marker.manifestSha256)
     throw new Error("Website resource manifest SHA-256 mismatch");
   return JSON.parse(bytes.toString("utf8"));
@@ -171,7 +212,7 @@ export async function downloadRelease(
 ): Promise<WebsiteResources> {
   const base = parseReleaseBase(value);
   const fetchFile = async (name: string): Promise<Buffer> =>
-    Buffer.from(await (await requestResource(new URL(name, base), request, origin)).arrayBuffer());
+    (await requestResource(new URL(name, base), request, origin)).bytes;
   const { manifest } = await verifyPublishedManifest(value, request, origin, expectedMarker);
   const documents = new Map<WebsiteResourceDocumentType, unknown>();
   await Promise.all(
@@ -185,25 +226,26 @@ export async function downloadRelease(
   const resources = assembleWebsiteResources(manifest, documents);
   if (manifest.views) {
     const verifier = createViewVerifier(resources, await fetchFile(WEBSITE_IMAGE_INVENTORY_FILE));
-    await forEachResource(manifest.views.files, async (file) => {
-      verifier.verify(file, await fetchFile(file.path));
-    });
+    await forEachResource(
+      manifest.views.files,
+      async (file) => verifier.verify(file, await fetchFile(file.path)),
+      48,
+    );
     verifier.finish();
   }
   const image = resources.imageIndex.images[0];
   if (image) {
-    const response = await requestResource(
+    const { headers, bytes } = await requestResource(
       new URL(sharedImagePath(image.file), base),
       request,
       origin,
     );
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    const cache = response.headers
+    const cache = headers
       .get("cache-control")
       ?.split(",")
       .map((value) => value.trim());
     if (
-      response.headers.get("content-type") !== "image/webp" ||
+      headers.get("content-type") !== "image/webp" ||
       !cache?.includes("immutable") ||
       !cache.includes("max-age=31536000") ||
       bytes.length !== image.bytes ||

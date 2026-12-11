@@ -128,25 +128,25 @@ async function uploadContent(
     totalBytes: content.imageFiles.reduce((sum, image) => sum + image.size, 0),
   };
   onProgress?.({ ...progress });
-  const batchSize = 8;
   let uploadedImageCount = 0;
-  let active = true;
-  try {
-    for (let offset = 0; offset < content.imageFiles.length; offset += batchSize) {
-      await Promise.all(
-        content.imageFiles.slice(offset, offset + batchSize).map(async (image) => {
-          if (await ensureImage(image, store)) uploadedImageCount++;
-          if (active) {
-            progress.completed++;
-            progress.completedBytes += image.size;
-            onProgress?.({ ...progress });
-          }
-        }),
-      );
-    }
-  } finally {
-    active = false;
-  }
+  let imageCheckFailed = false;
+  await forEachResource(
+    content.imageFiles,
+    async (image) => {
+      try {
+        if (await ensureImage(image, store)) uploadedImageCount++;
+        if (!imageCheckFailed) {
+          progress.completed++;
+          progress.completedBytes += image.size;
+          onProgress?.({ ...progress });
+        }
+      } catch (error) {
+        imageCheckFailed = true;
+        throw error;
+      }
+    },
+    32,
+  );
   onProgress?.({ ...progress, phase: "finalizing" });
   await forEachResource(
     content.documents,

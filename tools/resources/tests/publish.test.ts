@@ -1,6 +1,7 @@
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { setImmediate } from "node:timers/promises";
 import { S3Client } from "@aws-sdk/client-s3";
 import { FORMAT_VERSION } from "@loomix/schema/common";
 import { afterEach, expect, test, vi } from "vite-plus/test";
@@ -388,32 +389,33 @@ test("progress counts remotely verified images and bytes in concurrent completio
 });
 
 test("a failed upload suppresses progress from in-flight images and never completes", async () => {
-  const directory = await fixture(2);
+  const directory = await fixture(33);
   const content = await validateWebsiteResources(directory);
   const { store, objects } = memoryStore();
-  const verify = store.verify.bind(store);
   const ready = deferred();
   const gate = deferred();
-  const late = deferred();
+  const started: string[] = [];
   const updates: UploadProgress[] = [];
-  store.verify = async (key, size, hash) => {
-    await verify(key, size, hash);
+  store.verify = async (key) => {
+    started.push(key);
+    if (started.length === 32) ready.resolve();
     if (key === `images/${content.imageFiles[0].sha256}.webp`) {
       await ready.promise;
       throw new Error("Image verification failed");
     }
-    ready.resolve();
     await gate.promise;
-    late.resolve();
   };
+  const result = expect(
+    publishValidatedContent(content, store, (p) => updates.push(p), date),
+  ).rejects.toThrow("Image verification failed");
   try {
-    await expect(publishRelease(directory, store, (p) => updates.push(p))).rejects.toThrow(
-      "Image verification failed",
-    );
+    await ready.promise;
+    await setImmediate();
   } finally {
     gate.resolve();
-    await late.promise;
+    await result;
   }
+  expect(started).toHaveLength(32);
   expect(updates).toHaveLength(1);
   expect(updates[0].completed).toBe(0);
   expect(objects.has(`releases/${firstId}/_complete.json`)).toBe(false);
