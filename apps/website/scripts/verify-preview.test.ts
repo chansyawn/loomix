@@ -146,7 +146,7 @@ test("空详情和空图片的预览包仅以预览来源下载五个资源样�
         "/releases/current/_complete.json",
         "/releases/current/resource-manifest.json",
         "/releases/current/zh-CN/lists/plants/items.json",
-        "/releases/current/search-index.json",
+        "/releases/current/zh-CN/search-index.json",
         "/releases/current/image-inventory.json",
       ].sort(),
     );

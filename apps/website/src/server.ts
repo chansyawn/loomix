@@ -1,3 +1,5 @@
+import { appManifestLocale } from "./features/install-app/manifest";
+import { appManifestResponse } from "./features/install-app/manifest-response";
 import { paraglideMiddleware } from "./paraglide/server.js";
 import { defineCustomServerStrategy } from "./paraglide/runtime.js";
 import { requestedLocale } from "./features/localization/locales";
@@ -12,8 +14,11 @@ defineCustomServerStrategy("custom-language-header", {
 
 export default createServerEntry({
   async fetch(request, options) {
+    const pathname = new URL(request.url).pathname;
+    const locale = appManifestLocale(pathname);
+    if (locale) return withPreviewHeaders(request, appManifestResponse(request.method, locale));
     const response =
-      new URL(request.url).pathname === monitoringPath
+      pathname === monitoringPath
         ? await handleMonitoring(request, __WEBSITE_MONITORING__)
         : await paraglideMiddleware(request, () => handler.fetch(request, options), {
             redirect: "navigation",

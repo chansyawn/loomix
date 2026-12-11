@@ -13,7 +13,8 @@ import { referencedImages } from "../dataset/images.ts";
 import { buildSearchIndex, SearchIndexSchema } from "./search-index.ts";
 import {
   isViewFile,
-  TranslatedWebsiteLocaleSchema,
+  WebsiteViewLocaleSchema,
+  websiteViewLocales,
   translatedWebsiteLocales,
   type WebsiteViewLocale,
   staticViewPaths,
@@ -28,14 +29,21 @@ export const WEBSITE_RESOURCE_MANIFEST_FILE = "resource-manifest.json";
 export const WEBSITE_DATASET_FILE = "dataset.json";
 export const WEBSITE_IMAGE_INDEX_FILE = "image-index.json";
 export const WEBSITE_SEARCH_INDEX_FILE = "search-index.json";
+export function datasetFile(locale: WebsiteViewLocale): string {
+  return `${locale}/${WEBSITE_DATASET_FILE}`;
+}
 export function searchIndexFile(locale: WebsiteViewLocale): string {
-  return locale === "zh-CN" || locale === "en-US"
-    ? WEBSITE_SEARCH_INDEX_FILE
-    : `${locale}/${WEBSITE_SEARCH_INDEX_FILE}`;
+  return `${locale}/${WEBSITE_SEARCH_INDEX_FILE}`;
 }
-export function isLocalizedSearchIndexFile(path: string): boolean {
-  return translatedWebsiteLocales.some((locale) => path === searchIndexFile(locale));
+export function isLocalizedResourceDocument(path: string): boolean {
+  return websiteViewLocales.some(
+    (locale) => path === datasetFile(locale) || path === searchIndexFile(locale),
+  );
 }
+
+export const WebsiteDatasetSchema = DatasetSchema.extend({
+  context: ContextSchema.extend({ locale: WebsiteViewLocaleSchema }),
+});
 
 export const WebsiteFileDigestSchema = z.strictObject({
   bytes: z.number().int().positive(),
@@ -48,15 +56,28 @@ export const WebsiteResourceManifestSchema = ContextSchema.pick({ datasetId: tru
   .extend({
     formatVersion: WebsiteResourceFormatVersionSchema,
     source: SourceSchema,
-    dataset: WebsiteFileDigestSchema,
     imageIndex: WebsiteFileDigestSchema,
-    searchIndex: WebsiteFileDigestSchema,
-    translations: z.record(TranslatedWebsiteLocaleSchema, WebsiteFileDigestSchema).optional(),
+    languages: z.partialRecord(
+      WebsiteViewLocaleSchema,
+      z.strictObject({
+        dataset: WebsiteFileDigestSchema,
+        searchIndex: WebsiteFileDigestSchema,
+      }),
+    ),
     views: z.strictObject({ imageInventory: WebsiteFileDigestSchema, files: viewFiles }),
   })
   .strict()
-  .refine(({ locale, views, translations }) => {
-    const locales = translations ? [locale, ...translatedWebsiteLocales] : [locale];
+  .refine(({ locale, languages }) => {
+    const keys = Object.keys(languages);
+    return (
+      languages[locale] &&
+      (keys.length === 1 ||
+        (keys.length === 1 + translatedWebsiteLocales.length &&
+          translatedWebsiteLocales.every((language) => languages[language])))
+    );
+  }, "Invalid website resource languages")
+  .refine(({ views, languages }) => {
+    const locales = websiteViewLocales.filter((locale) => languages[locale]);
     const paths = new Set(views.files.map(({ path }) => path));
     return (
       paths.size === views.files.length &&

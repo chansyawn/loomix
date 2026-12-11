@@ -18,7 +18,7 @@
 
 `publish` 校验当前 worktree 安装的活动资源包，再与 [resource-address.json](../../apps/website/resource-address.json) 中的清单摘要比较。摘要一致时核对公网完成标记和清单，通过后返回 `skipped: true`。摘要变化时上传到 `loomix-assets`，通过公网全量验收后原子更新绑定，再按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)在 PR 中切换网站版本。
 
-本地资源包和公开版本共用 `resource-manifest.json`。清单顶层 `formatVersion` 对应发布 ID 的 `fxx`。公开版本包含 `dataset.json`、`image-index.json`、`search-index.json`、按页面生成的派生文档和全量图片库存。网站按入口加载派生文档。独立消费者可以通过图片索引中的 `sha256` 访问资源域名下的 `/images/<sha256>.webp`。
+本地资源包和公开版本共用 `resource-manifest.json`。清单顶层 `formatVersion` 对应发布 ID 的 `fxx`。公开版本在语言目录中包含 `<locale>/dataset.json`、`<locale>/search-index.json` 和按页面生成的派生文档，在根目录中包含共享的 `image-index.json` 和全量图片库存。网站按入口加载派生文档。独立消费者可以通过图片索引中的 `sha256` 访问资源域名下的 `/images/<sha256>.webp`。
 
 上传完成后，发布按版本前缀批量核对对象和字节数。公网验收按清单逐份校验 SHA-256、字节数和 CORS，并复核全量资料与图片库存的引用关系。
 

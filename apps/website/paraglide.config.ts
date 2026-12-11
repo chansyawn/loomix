@@ -19,7 +19,7 @@ const options = {
     },
   ],
   routeStrategies: [
-    ...["/sitemap.xml", "/robots.txt", "/monitoring", "/manifest.webmanifest"].map((match) => ({
+    ...["/sitemap.xml", "/robots.txt", "/monitoring"].map((match) => ({
       match,
       exclude: true as const,
     })),

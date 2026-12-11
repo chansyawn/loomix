@@ -1,3 +1,4 @@
+import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import assert from "node:assert/strict";
 import path from "node:path";
 import type { Dataset } from "@loomix/schema/dataset";
@@ -15,7 +16,8 @@ import {
 
 export async function validatePackageWebsite(directory: string, dataset: Dataset) {
   const content = await validateWebsiteResources(path.join(directory, WEBSITE_RESOURCE_DIRECTORY));
-  if (!content.manifest.translations) throw new Error("资源包必须包含四种语言");
+  if (!translatedWebsiteLocales.every((locale) => content.manifest.languages[locale]))
+    throw new Error("资源包必须包含四种语言");
   const { conceptIcons } = dataset;
   if (conceptIcons) assert.deepEqual(content.imageIndex.conceptIcons, conceptIcons);
   assert.deepEqual(

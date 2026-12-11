@@ -1,13 +1,13 @@
 import path from "node:path";
 import {
   parseWebsiteResources,
-  WEBSITE_DATASET_FILE,
+  datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
   SearchIndexSchema,
   searchIndexFile,
-  translatedWebsiteLocales,
+  websiteViewLocales,
+  WebsiteDatasetSchema,
   WebsiteResourceManifestSchema,
   type WebsiteFileDigest,
   type WebsiteResourceManifest,
@@ -34,34 +34,46 @@ export async function readWebsiteDocuments(
       throw new Error(`Document SHA-256 or size mismatch: ${key}`);
     return { key, bytes, sha256: digest.sha256 };
   }
+  const base = manifest.languages[manifest.locale];
+  if (!base) throw new Error("资源清单缺少基础语言");
   const documents = await Promise.all([
-    readDocument(WEBSITE_DATASET_FILE, manifest.dataset),
+    readDocument(datasetFile(manifest.locale), base.dataset),
     readDocument(WEBSITE_IMAGE_INDEX_FILE, manifest.imageIndex),
-    readDocument(WEBSITE_SEARCH_INDEX_FILE, manifest.searchIndex),
+    readDocument(searchIndexFile(manifest.locale), base.searchIndex),
   ]);
   const [dataset, imageIndex, searchIndex] = documents.map(({ bytes }) =>
     JSON.parse(bytes.toString("utf8")),
   );
-  if (manifest.translations) {
-    const translations = manifest.translations;
-    const indexed = SearchIndexSchema.parse(searchIndex).map(({ id, kind }) => `${kind}/${id}`);
-    const localized = await Promise.all(
-      translatedWebsiteLocales.map(async (locale) => {
-        const document = await readDocument(searchIndexFile(locale), translations[locale]);
-        const ids = SearchIndexSchema.parse(JSON.parse(document.bytes.toString("utf8"))).map(
-          ({ id, kind }) => `${kind}/${id}`,
-        );
-        if (JSON.stringify(ids) !== JSON.stringify(indexed))
-          throw new Error(`搜索索引条目在 ${locale} 中不一致`);
-        return document;
-      }),
-    );
-    documents.push(...localized);
-  }
-  return {
-    resources: parseWebsiteResources({ manifest, dataset, imageIndex, searchIndex }),
-    documents,
-  };
+  const resources = parseWebsiteResources({ manifest, dataset, imageIndex, searchIndex });
+  const indexed = resources.searchIndex.map(({ id, kind }) => `${kind}/${id}`);
+  const localized = await Promise.all(
+    websiteViewLocales.flatMap((locale) => {
+      const language = manifest.languages[locale];
+      if (!language || locale === manifest.locale) return [];
+      return [
+        (async () => {
+          const files = await Promise.all([
+            readDocument(datasetFile(locale), language.dataset),
+            readDocument(searchIndexFile(locale), language.searchIndex),
+          ]);
+          const data = WebsiteDatasetSchema.parse(JSON.parse(files[0].bytes.toString("utf8")));
+          if (data.context.locale !== locale) throw new Error(`数据集语言不符：${locale}`);
+          const index = SearchIndexSchema.parse(JSON.parse(files[1].bytes.toString("utf8")));
+          const ids = index.map(({ id, kind }) => `${kind}/${id}`);
+          if (JSON.stringify(ids) !== JSON.stringify(indexed))
+            throw new Error(`搜索索引条目在 ${locale} 中不一致`);
+          parseWebsiteResources({
+            manifest,
+            dataset: { ...data, context: { ...data.context, locale: manifest.locale } },
+            imageIndex: resources.imageIndex,
+            searchIndex: index,
+          });
+          return files;
+        })(),
+      ];
+    }),
+  );
+  return { resources, documents: [...documents, ...localized.flat()] };
 }
 
 export async function readLocalWebsiteDocuments(directory: string) {

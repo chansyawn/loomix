@@ -306,9 +306,8 @@ function websiteManifest() {
     ...context,
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     source,
-    dataset: file,
     imageIndex: file,
-    searchIndex: file,
+    languages: { [context.locale]: { dataset: file, searchIndex: file } },
     views: {
       files: staticViewPaths.map((view) => ({ ...file, path: viewFile(context.locale, view) })),
       imageInventory: file,

@@ -10,8 +10,7 @@ import {
   WEBSITE_RESOURCE_MANIFEST_FILE,
   SearchIndexSchema,
   searchIndexFile,
-  translatedWebsiteLocales,
-  type WebsiteViewLocale,
+  websiteViewLocales,
   viewFile,
   type WebsiteFileDigest,
   WebsiteResourceManifestSchema,
@@ -207,10 +206,7 @@ export async function verifyPublishedSamples(
     manifest.views.imageInventory,
     await fetchFile(WEBSITE_IMAGE_INVENTORY_FILE),
   );
-  const locales: WebsiteViewLocale[] = [
-    manifest.locale,
-    ...(manifest.translations ? translatedWebsiteLocales : []),
-  ];
+  const locales = websiteViewLocales.filter((locale) => manifest.languages[locale]);
   const references = await Promise.all(
     locales.map(async (locale) => {
       const prefix = `${locale}/details/catalog/`;
@@ -219,10 +215,7 @@ export async function verifyPublishedSamples(
       if (!listFile) throw new Error(`缺少网站资料文档：${listPath}`);
       const detailFile = manifest.views.files.find(({ path }) => path.startsWith(prefix));
       const searchPath = searchIndexFile(locale);
-      const expected =
-        locale === manifest.locale
-          ? manifest.searchIndex
-          : manifest.translations?.[locale as keyof NonNullable<typeof manifest.translations>];
+      const expected = manifest.languages[locale]?.searchIndex;
       const [list, detail, search] = await Promise.all([
         fetchFile(listPath).then((bytes) => verifyViewDocument(locale, listFile, bytes)),
         detailFile &&

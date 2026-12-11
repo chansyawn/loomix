@@ -4,11 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import { ContextSchema } from "@loomix/schema/common";
 import {
-  WEBSITE_DATASET_FILE,
   WEBSITE_IMAGE_INDEX_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
   isViewFile,
-  isLocalizedSearchIndexFile,
+  isLocalizedResourceDocument,
   translatedWebsiteLocales,
   staticViewPaths,
   detailKinds,
@@ -32,9 +30,7 @@ const resourceDocuments = new Set([
   ".gitkeep",
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WEBSITE_DATASET_FILE,
   WEBSITE_IMAGE_INDEX_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
 ]);
 
 function contains(parent: string, child: string) {
@@ -102,7 +98,7 @@ export function safeOutput(output: string) {
           !stat.isFile() ||
           (!resourceDocuments.has(key) &&
             !isViewFile(key) &&
-            !isLocalizedSearchIndexFile(key) &&
+            !isLocalizedResourceDocument(key) &&
             !/^assets\/[a-f0-9]{64}\.webp$/.test(key))
         )
           throw new Error(`Output contains unrelated file: ${key}`);

@@ -86,8 +86,8 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
   expect(objects.has(`releases/${firstId}/zh-CN/lists/neighbors.json`)).toBe(true);
   expect(objects.has(`releases/${firstId}/zh-CN/lists/starsea.json`)).toBe(true);
   expect(objects.has(`releases/${firstId}/zh-CN/lists/vignettes.json`)).toBe(true);
-  expect(objects.has(`${firstPrefix}search-index.json`)).toBe(true);
-  expect(objects.has(`${firstPrefix}dataset.json`)).toBe(true);
+  expect(objects.has(`${firstPrefix}zh-CN/search-index.json`)).toBe(true);
+  expect(objects.has(`${firstPrefix}zh-CN/dataset.json`)).toBe(true);
   expect(objects.has(`${firstPrefix}image-index.json`)).toBe(true);
   expect(objects.has(`${firstPrefix}zh-CN/catalog.json`)).toBe(false);
 
@@ -268,7 +268,7 @@ test("rejects missing, extra, corrupt, and invalidly referenced images before pu
   await writeFile(path.join(directory, "assets/extra.webp"), webp);
   await expect(validateWebsiteResources(directory)).rejects.toThrow("exactly the declared");
   await rm(path.join(directory, "assets/extra.webp"));
-  await writeFile(path.join(directory, "dataset.json"), "{}");
+  await writeFile(path.join(directory, "zh-CN/dataset.json"), "{}");
   await expect(validateWebsiteResources(directory)).rejects.toThrow();
 });
 

@@ -140,11 +140,13 @@ test("同一提取结果重复打包时复验并复用封存，安装后的资�
   const manifest = await verifyResourcePackage(resourcePackage);
   expect(manifest.outputs.map((file) => file.path)).toEqual(
     expect.arrayContaining([
-      `${WEBSITE_RESOURCE_DIRECTORY}/dataset.json`,
+      ...["zh-CN", "zh-Hant", "en", "ja"].flatMap((locale) => [
+        `${WEBSITE_RESOURCE_DIRECTORY}/${locale}/dataset.json`,
+        `${WEBSITE_RESOURCE_DIRECTORY}/${locale}/search-index.json`,
+      ]),
       `${WEBSITE_RESOURCE_DIRECTORY}/image-index.json`,
       `${WEBSITE_RESOURCE_DIRECTORY}/zh-CN/tools/hair-dyeing.json`,
       `${WEBSITE_RESOURCE_DIRECTORY}/ja/tools/hair-dyeing.json`,
-      `${WEBSITE_RESOURCE_DIRECTORY}/en/search-index.json`,
     ]),
   );
   expect(manifest.inputs.files.map((file) => file.path)).toContain(CLIENT_READ_RECORDS_FILE);

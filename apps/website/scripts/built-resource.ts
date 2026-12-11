@@ -1,3 +1,4 @@
+import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { verifyPublishedManifest } from "@loomix/resources/release";
@@ -46,7 +47,10 @@ export async function verifyBuiltResource(
     binding.manifestSha256,
   );
   verifyResourceVersion(binding, manifest);
-  if (requireTranslations && !manifest.translations)
+  if (
+    requireTranslations &&
+    !translatedWebsiteLocales.every((locale) => manifest.languages[locale])
+  )
     throw new Error("网站部署需要包含四种语言的网站资源版本");
   return binding;
 }

@@ -2,7 +2,7 @@ import {
   decodeView,
   isViewPath,
   viewFile,
-  translatedWebsiteLocales,
+  websiteViewLocales,
   type WebsiteViewLocale,
   WebsiteImageInventorySchema,
   websiteViewPaths,
@@ -16,10 +16,9 @@ export function verifyViewInventory(resources: WebsiteResources): void {
   const { manifest, dataset } = resources;
   const expected = new Set(
     websiteViewPaths(dataset).flatMap((kind) =>
-      (manifest.translations
-        ? [manifest.locale, ...translatedWebsiteLocales]
-        : [manifest.locale]
-      ).map((locale) => viewFile(locale, kind)),
+      websiteViewLocales
+        .filter((locale) => manifest.languages[locale])
+        .map((locale) => viewFile(locale, kind)),
     ),
   );
   for (const { path } of manifest.views.files) {

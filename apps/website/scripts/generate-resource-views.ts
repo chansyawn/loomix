@@ -10,9 +10,8 @@ import {
   buildSearchIndex,
   createViewEncoder,
   viewFile,
-  WEBSITE_DATASET_FILE,
+  datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
   translatedWebsiteLocales,
   searchIndexFile,
   type WebsiteViewLocale,
@@ -39,9 +38,6 @@ export async function generateResourceViews(
   const dataset = parseDataset(JSON.parse(sourceBytes.toString("utf8")));
   const imageIndex = parseImageIndex(JSON.parse(indexBytes.toString("utf8")));
   const { datasetId, locale } = dataset.context;
-  const searchIndex = buildSearchIndex(dataset);
-  const datasetBytes = Buffer.from(JSON.stringify(dataset));
-  const searchBytes = Buffer.from(JSON.stringify(searchIndex));
   const website = fileURLToPath(new URL("../", import.meta.url));
   const server = await createServer({
     root: website,
@@ -59,7 +55,7 @@ export async function generateResourceViews(
     async function writeViews(
       data: typeof dataset,
       locale: WebsiteViewLocale,
-      index: typeof searchIndex,
+      index: ReturnType<typeof buildSearchIndex>,
       furnitureTypeLabels?: Readonly<Record<string, string>>,
     ) {
       const encode = createViewEncoder(imageIndex, locale);
@@ -84,30 +80,49 @@ export async function generateResourceViews(
       }
       if (expected.size) throw new Error(`未生成网站资料：${[...expected].slice(0, 5).join(", ")}`);
     }
-    await writeViews(dataset, locale, searchIndex);
-    const translations =
-      translationDirectory &&
-      (Object.fromEntries(
-        await Promise.all(
-          translatedWebsiteLocales.map(async (language) => {
-            const source = await readFile(
-              path.join(translationDirectory, `${language}.json`),
-              "utf8",
-            );
-            const { dataset: data, furnitureTypeLabels } = z
-              .object({
-                dataset: DatasetSchema,
-                furnitureTypeLabels: z.record(z.string(), z.string()),
-              })
-              .parse(JSON.parse(source));
-            const index = buildSearchIndex(data);
-            await writeViews(data, language, index, furnitureTypeLabels);
-            const bytes = Buffer.from(JSON.stringify(index));
-            await writeFile(path.join(directory, searchIndexFile(language)), bytes);
-            return [language, fileDigest(bytes)] as const;
-          }),
-        ),
-      ) as WebsiteResourceManifest["translations"]);
+    async function writeLanguage(
+      data: typeof dataset,
+      language: WebsiteViewLocale,
+      furnitureTypeLabels?: Readonly<Record<string, string>>,
+    ) {
+      const index = buildSearchIndex(data);
+      const datasetBytes = Buffer.from(
+        JSON.stringify({ ...data, context: { ...data.context, locale: language } }),
+      );
+      const searchBytes = Buffer.from(JSON.stringify(index));
+      await writeViews(data, language, index, furnitureTypeLabels);
+      await Promise.all([
+        writeFile(path.join(directory, datasetFile(language)), datasetBytes),
+        writeFile(path.join(directory, searchIndexFile(language)), searchBytes),
+      ]);
+      return { dataset: fileDigest(datasetBytes), searchIndex: fileDigest(searchBytes) };
+    }
+    const languages: WebsiteResourceManifest["languages"] = {
+      [locale]: await writeLanguage(dataset, locale),
+    };
+    if (translationDirectory) {
+      await Promise.all(
+        translatedWebsiteLocales.map(async (language) => {
+          const source = await readFile(
+            path.join(translationDirectory, `${language}.json`),
+            "utf8",
+          );
+          const { dataset: data, furnitureTypeLabels } = z
+            .object({
+              dataset: DatasetSchema,
+              furnitureTypeLabels: z.record(z.string(), z.string()),
+            })
+            .parse(JSON.parse(source));
+          languages[language] = await writeLanguage(data, language, furnitureTypeLabels);
+        }),
+      );
+    }
+    const orderedLanguages = Object.fromEntries(
+      [locale, ...translatedWebsiteLocales].flatMap((language) => {
+        const files = languages[language];
+        return files ? [[language, files]] : [];
+      }),
+    );
     files.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
     const images = new Map(
       imageIndex.images.map(({ sha256, width, height, bytes }) => [
@@ -119,20 +134,14 @@ export async function generateResourceViews(
       left.sha256.localeCompare(right.sha256, "en"),
     );
     const inventoryBytes = Buffer.from(JSON.stringify(inventory));
-    await Promise.all([
-      writeFile(path.join(directory, WEBSITE_DATASET_FILE), datasetBytes),
-      writeFile(path.join(directory, WEBSITE_SEARCH_INDEX_FILE), searchBytes),
-      writeFile(path.join(directory, WEBSITE_IMAGE_INVENTORY_FILE), inventoryBytes),
-    ]);
+    await writeFile(path.join(directory, WEBSITE_IMAGE_INVENTORY_FILE), inventoryBytes);
     const manifest: WebsiteResourceManifest = {
       formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
       datasetId,
       locale,
       source: dataset.source,
-      dataset: fileDigest(datasetBytes),
       imageIndex: fileDigest(indexBytes),
-      searchIndex: fileDigest(searchBytes),
-      ...(translations && { translations }),
+      languages: orderedLanguages,
       views: { files, imageInventory: fileDigest(inventoryBytes) },
     };
     await writeFile(

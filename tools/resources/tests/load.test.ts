@@ -31,9 +31,9 @@ test("读取已安装的网站资源，无需图片字节", async () => {
 test("拒绝被篡改的全量资料", async () => {
   const value = await createFixture();
   await writeFixture(value);
-  await writeFile(path.join(value, "dataset.json"), "{}");
+  await writeFile(path.join(value, "zh-CN/dataset.json"), "{}");
   await expect(loadWebsiteResources(value)).rejects.toThrow(
-    "Document SHA-256 or size mismatch: dataset.json",
+    "Document SHA-256 or size mismatch: zh-CN/dataset.json",
   );
 });
 
@@ -46,6 +46,8 @@ test("缺少网站资源清单时提示安装本地资源", async () => {
 test("缺少清单声明的文档时提示重新安装", async () => {
   const value = await createFixture();
   await writeFixture(value);
-  await rm(path.join(value, "dataset.json"));
-  await expect(loadWebsiteResources(value)).rejects.toThrow("本地网站资源缺少文档：dataset.json");
+  await rm(path.join(value, "zh-CN/dataset.json"));
+  await expect(loadWebsiteResources(value)).rejects.toThrow(
+    "本地网站资源缺少文档：zh-CN/dataset.json",
+  );
 });

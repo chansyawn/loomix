@@ -9,13 +9,13 @@ import { assemble } from "../extraction/assemble/index.ts";
 import { freezeFlowerFixture } from "../extraction/fixtures/flower-hybridization.ts";
 import { readCandidate, writeAssembly } from "../extraction/bundle.ts";
 import { clientReadRecordsFixture } from "../extraction/fixtures/client-read-records.ts";
-import { CLIENT_READ_RECORDS_FILE } from "../extraction/files.ts";
+import { CLIENT_READ_RECORDS_FILE, DATASET_FILE } from "../extraction/files.ts";
 import { objectIdentity } from "../extraction/images/model.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
 import { writeJson } from "../workflow/json.ts";
 import { repoRoot } from "../paths.ts";
 import { runProcess } from "../workflow/process.ts";
-import { WEBSITE_DATASET_FILE, translatedWebsiteLocales } from "@loomix/schema/website-resources";
+import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import { renderImages } from "./images.ts";
 import { validatePackageWebsite } from "./verify.ts";
 import { replaceLocalResources } from "./replace.ts";
@@ -80,7 +80,7 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     await runProcess(process.execPath, [
       path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
       website,
-      path.join(directory, WEBSITE_DATASET_FILE),
+      path.join(directory, DATASET_FILE),
       translations,
     ]);
     await validatePackageWebsite(work, bundle.dataset);

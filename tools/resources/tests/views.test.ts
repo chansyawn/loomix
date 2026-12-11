@@ -52,9 +52,13 @@ function fixture(detail: Buffer) {
       ...dataset.context,
       formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
       source: dataset.source,
-      dataset: views.imageInventory,
       imageIndex: views.imageInventory,
-      searchIndex: views.imageInventory,
+      languages: {
+        [dataset.context.locale]: {
+          dataset: views.imageInventory,
+          searchIndex: views.imageInventory,
+        },
+      },
       views,
     },
   };

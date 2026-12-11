@@ -19,8 +19,9 @@ test("提供全量资料、图片索引及正确的 WebP 响应类型", async ()
     await writeFile(path.join(directory, key), bytes);
     await writeFile(path.join(directory, "resource-manifest.json"), "{}");
     await writeFile(path.join(directory, "image-index.json"), "{}");
+    await mkdir(path.join(directory, "zh-CN"));
     await writeFile(
-      path.join(directory, "dataset.json"),
+      path.join(directory, "zh-CN/dataset.json"),
       JSON.stringify({ gameplayTags: { tags: [] } }),
     );
     server.listen(0, "127.0.0.1");
@@ -39,7 +40,7 @@ test("提供全量资料、图片索引及正确的 WebP 响应类型", async ()
     const images = await fetch(base + "image-index.json");
     expect(images.status).toBe(200);
     expect(images.headers.get("content-type")).toBe("application/json; charset=utf-8");
-    const dataset = await fetch(base + "dataset.json");
+    const dataset = await fetch(base + "zh-CN/dataset.json");
     expect(dataset.status).toBe(200);
     expect(await dataset.json()).toEqual({ gameplayTags: { tags: [] } });
     const head = await fetch(base + key, { method: "HEAD" });

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { ThemeModeContext, themeModeScript, useRootThemeMode } from "@/features/theme/theme-mode";
+import { appManifestPath } from "@/features/install-app/manifest";
 import stylesheet from "./styles.css?url";
 
 export function documentHead() {
@@ -15,7 +16,7 @@ export function documentHead() {
     ],
     links: [
       { rel: "icon", type: "image/png", href: "/logo.png" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "manifest", href: appManifestPath(getLocale()) },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
       { rel: "stylesheet", href: stylesheet },
     ],

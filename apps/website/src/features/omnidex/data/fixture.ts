@@ -21,7 +21,7 @@ import { emptyDataset } from "@loomix/schema/dataset";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import {
   buildSearchIndex,
-  WEBSITE_SEARCH_INDEX_FILE,
+  searchIndexFile,
   createViewEncoder,
   viewFile,
 } from "@loomix/schema/website-resources";
@@ -272,7 +272,9 @@ export function fixtureRequest({
   };
   const searchIndex = buildSearchIndex(dataset);
   const encode = createViewEncoder(imageIndex, fixtureContext.locale);
-  const responses = new Map([[WEBSITE_SEARCH_INDEX_FILE, JSON.stringify(searchIndex)]]);
+  const responses = new Map([
+    [searchIndexFile(fixtureContext.locale), JSON.stringify(searchIndex)],
+  ]);
   let prepared = false;
   return async (input) => {
     const url = input instanceof Request ? input.url : input.toString();

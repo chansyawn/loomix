@@ -181,7 +181,7 @@ test("完整发布先校验本地资料再验收远程文件，最终指向实�
   });
   expect(dependencies.check).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ dataset }));
   expect(objects.has(`releases/${secondId}/zh-CN/catalog.json`)).toBe(false);
-  expect(objects.has(`releases/${secondId}/dataset.json`)).toBe(true);
+  expect(objects.has(`releases/${secondId}/zh-CN/dataset.json`)).toBe(true);
   expect(objects.has(`releases/${secondId}/image-index.json`)).toBe(true);
   expect(objects.has(`releases/${secondId}/_complete.json`)).toBe(true);
   await expect(access(path.join(root, "var/scratch/resources-publish.lock"))).rejects.toThrow();

@@ -7,9 +7,9 @@ import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
   createViewEncoder,
-  WEBSITE_DATASET_FILE,
+  datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
+  searchIndexFile,
   staticViewPaths,
   viewFile,
   websiteViewPaths,
@@ -162,9 +162,13 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     datasetId,
     locale,
     source: dataset.source,
-    dataset: await writeDocument(WEBSITE_DATASET_FILE, dataset),
     imageIndex: await writeDocument(WEBSITE_IMAGE_INDEX_FILE, imageIndex),
-    searchIndex: await writeDocument(WEBSITE_SEARCH_INDEX_FILE, buildSearchIndex(dataset)),
+    languages: {
+      [locale]: {
+        dataset: await writeDocument(datasetFile(locale), dataset),
+        searchIndex: await writeDocument(searchIndexFile(locale), buildSearchIndex(dataset)),
+      },
+    },
     views: { files, imageInventory: await writeDocument(WEBSITE_IMAGE_INVENTORY_FILE, inventory) },
   };
   await writeDocument(WEBSITE_RESOURCE_MANIFEST_FILE, manifest);

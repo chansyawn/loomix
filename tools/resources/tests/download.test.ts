@@ -122,9 +122,9 @@ test("远程完成标记必须绑定本次上传的 ID 和清单哈希", async (
 });
 test.each([
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  "dataset.json",
+  "zh-CN/dataset.json",
   "image-index.json",
-  "search-index.json",
+  "zh-CN/search-index.json",
   "zh-CN/details/catalog/1.json",
   "image-inventory.json",
 ])("rejects changed bytes in %s", async (file) => {
@@ -197,7 +197,7 @@ test("预览抽查只下载七个资源，其他文档的缺失仍由全量验�
       "/releases/r1/resource-manifest.json",
       "/releases/r1/zh-CN/lists/plants/items.json",
       "/releases/r1/zh-CN/details/catalog/1.json",
-      "/releases/r1/search-index.json",
+      "/releases/r1/zh-CN/search-index.json",
       "/releases/r1/image-inventory.json",
       `/${remoteImageKey}`,
     ].sort(),
@@ -208,7 +208,7 @@ test("预览抽查只下载七个资源，其他文档的缺失仍由全量验�
 test.each([
   ["zh-CN/details/catalog/1.json", "HTTP 404"],
   ["zh-CN/lists/plants/items.json", "校验失败"],
-  ["search-index.json", "CORS"],
+  ["zh-CN/search-index.json", "CORS"],
   [remoteImageKey, "Public image verification failed"],
 ])("预览抽查拒绝错误样本 %s", async (file, error) => {
   const { files, request, manifestSha256 } = await fixture();
