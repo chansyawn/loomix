@@ -7,7 +7,7 @@ import {
   WebsiteResourceDocumentTypeSchema,
   documentPath,
   parseWebsiteResources,
-  parseWebsiteResourceManifest,
+  parseLocalWebsiteResourceManifest,
 } from "../src/website-resources/index.ts";
 import { referencedImages } from "../src/dataset/images.ts";
 import { VignetteSchema } from "../src/vignettes/index.ts";
@@ -313,13 +313,13 @@ test("网站资源清单须包含唯一的小栖地文档，图片索引须包�
   const manifest = { ...context, source, files };
   const vignetteFile = files.find(({ kind }) => kind === "vignettes")!;
   expect(() =>
-    parseWebsiteResourceManifest({
+    parseLocalWebsiteResourceManifest({
       ...manifest,
       files: files.filter((file) => file !== vignetteFile),
     }),
   ).toThrow("Exactly one document");
   expect(() =>
-    parseWebsiteResourceManifest({ ...manifest, files: [...files, vignetteFile] }),
+    parseLocalWebsiteResourceManifest({ ...manifest, files: [...files, vignetteFile] }),
   ).toThrow("Exactly one document");
   expect(() =>
     parseWebsiteResources({
@@ -357,15 +357,19 @@ test("网站资源清单使用资料集 ID 与全局图片索引，并拒绝旧�
       bytes: 1,
     })),
   };
-  expect(parseWebsiteResourceManifest(manifest).datasetId).toBe(context.datasetId);
-  expect(() => parseWebsiteResourceManifest({ ...manifest, formatVersion: 38 })).toThrow();
+  expect(parseLocalWebsiteResourceManifest(manifest).datasetId).toBe(context.datasetId);
+  expect(() => parseLocalWebsiteResourceManifest({ ...manifest, formatVersion: 38 })).toThrow();
   expect(documentPath("image-index", "en-US")).toBe("image-index.json");
   const { datasetId, ...previousManifest } = manifest;
   expect(() =>
-    parseWebsiteResourceManifest({ ...previousManifest, snapshotId: datasetId, formatVersion: 15 }),
+    parseLocalWebsiteResourceManifest({
+      ...previousManifest,
+      snapshotId: datasetId,
+      formatVersion: 15,
+    }),
   ).toThrow();
   expect(() =>
-    parseWebsiteResourceManifest({
+    parseLocalWebsiteResourceManifest({
       ...manifest,
       files: manifest.files.map((file) =>
         file.kind === "image-index" ? { ...file, path: "assets.json" } : file,

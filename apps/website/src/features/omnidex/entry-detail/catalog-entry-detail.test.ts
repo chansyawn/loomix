@@ -284,7 +284,7 @@ function detailLoaderData(router: ReturnType<typeof setup>) {
   type LoaderData = typeof CatalogEntryRoute.types.loaderData;
   const match = router.state.matches.at(-1);
   if (match?.status === "error") throw match.error;
-  return (match?.loaderData as LoaderData | undefined)?.entry;
+  return (match?.loaderData as LoaderData | undefined)?.detail;
 }
 
 test("工具皮肤沿用图鉴详情地址，并提供专属默认返回目标", async () => {
@@ -399,7 +399,7 @@ test.each([
   await router.load();
   expect(router.state.location.href).toBe(href);
   expect(detailLoaderData(router)).toMatchObject({
-    record: { id },
+    entry: { id },
     model: { category: "plants", detail: { kind, record: { id } } },
   });
   expect(router.buildLocation(catalogEntryLocation({ id: 20 })).href).toBe("/catalog/20");

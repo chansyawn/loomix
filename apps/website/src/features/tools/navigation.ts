@@ -4,7 +4,7 @@ import { shopsPath } from "@/features/shops/location";
 export const flowersItem = { title: "花卉杂交", to: "/flowers", icon: Flower2Icon } as const;
 export const shopsItem = { title: "商店", to: shopsPath, icon: StoreIcon } as const;
 
-export const topicsNavigation = {
+export const toolsNavigation = {
   title: "谷地工具",
   items: [
     shopsItem,

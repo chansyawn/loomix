@@ -34,12 +34,12 @@ import { QualityMarker } from "@/features/omnidex/quality";
 import { paymentShopFields, priceFields } from "./price-fields";
 import type { CardDetailsIndex, IngredientRecycleIndex } from "./card-data";
 import type { ShopRecycleQuote } from "@/features/shops/quotes";
-import { FlowerDyeingResults } from "../../topics/hair-dyeing/flower-dyeing-results";
+import { FlowerDyeingResults } from "../../tools/hair-dyeing/flower-dyeing-results";
 import { useElementScrollRestoration, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useRef } from "react";
 
 export function CatalogEntryPage({
-  record,
+  entry,
   model,
   overview,
   readOwner,
@@ -51,7 +51,7 @@ export function CatalogEntryPage({
   relations,
   readHairDyeing,
 }: {
-  record: CatalogEntryRow;
+  entry: CatalogEntryRow;
   model: CatalogEntryDetail;
   overview: EntryOverview;
   readOwner?: () => Promise<ReturnType<typeof projectOutfitNeighbor>>;
@@ -142,16 +142,14 @@ export function CatalogEntryPage({
   const { image, classification, sections } = presentation;
   const detailSections = [...sections];
   if (model.category === "miscellaneous") detailSections.push(...utilityUseSections(utilityDyeing));
-  const { acquisitionHints } = record.record;
+  const { acquisitionHints } = entry.record;
   const acquisition =
-    "kind" in record.record &&
-    record.record.kind === "appearance" &&
-    record.record.initiallyAvailable
+    "kind" in entry.record && entry.record.kind === "appearance" && entry.record.initiallyAvailable
       ? ["初始可用", ...(acquisitionHints ?? [])]
       : (acquisitionHints ?? []);
   const acquisitionLabel =
-    "memberKind" in record.record
-      ? record.record.memberKind === "furniture"
+    "memberKind" in entry.record
+      ? entry.record.memberKind === "furniture"
         ? "套组获取提示"
         : "套装获取提示"
       : "获取方式";
@@ -172,7 +170,7 @@ export function CatalogEntryPage({
       ...(model.category === "miscellaneous" ? paymentShopFields(model.paymentShops) : []),
     ],
     fertilizerFields: fertilizerDetailFields(fertilizer),
-    priceFields: priceFields(record.name, quotes, recycle),
+    priceFields: priceFields(entry.name, quotes, recycle),
     giftPreferences: giftPreferenceGroup(gifts),
   });
   if (useSections) detailSections.push(...useSections);
@@ -184,7 +182,7 @@ export function CatalogEntryPage({
         <p className="mb-3 text-xs text-muted-foreground">染发匹配色 · {flowerDyeing.value.tag}</p>
         <FlowerDyeingResults
           heading="h3"
-          flowerName={record.name}
+          flowerName={entry.name}
           results={flowerDyeing.value.results}
         />
       </>
@@ -195,23 +193,23 @@ export function CatalogEntryPage({
     <div ref={content}>
       <DetailPage
         image={image}
-        imageAspect={catalogDetailImageAspect(record.record)}
-        title={record.name}
-        titleLeading={record.quality !== null && <QualityMarker quality={record.quality} />}
+        imageAspect={catalogDetailImageAspect(entry.record)}
+        title={entry.name}
+        titleLeading={entry.quality !== null && <QualityMarker quality={entry.quality} />}
         titleMetadata={
           <CatalogTitleMetadata
-            row={record}
+            row={entry}
             classification={
-              "kind" in record.record && record.record.kind === "utilityItem"
+              "kind" in entry.record && entry.record.kind === "utilityItem"
                 ? "道具"
                 : classification
             }
           />
         }
         description={
-          record.description && (
+          entry.description && (
             <p className="text-sm/7 whitespace-pre-line text-muted-foreground">
-              {record.description}
+              {entry.description}
             </p>
           )
         }

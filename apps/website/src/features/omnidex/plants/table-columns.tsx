@@ -110,7 +110,7 @@ export function plantsTableColumns(
   if (view === "seeds") return seedTableColumns(data);
   const groups = data?.series ?? [];
   const common = recordColumns<PlantsRow>();
-  if (view === "harvestablePlants")
+  if (view === "stocks")
     return [
       ...common,
       textColumn("category", "分类", 112, (row) =>

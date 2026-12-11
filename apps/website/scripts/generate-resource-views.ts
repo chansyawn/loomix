@@ -10,9 +10,9 @@ import {
   viewFile,
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WEBSITE_VIEW_FORMAT,
+  WEBSITE_VIEW_FORMAT_VERSION,
   websiteViewPaths,
-  type WebsiteResourceManifest,
+  type LocalWebsiteResourceManifest,
 } from "@loomix/schema/website-resources";
 
 export async function generateResourceViews(directory: string, source?: string) {
@@ -35,7 +35,7 @@ export async function generateResourceViews(directory: string, source?: string) 
     )) as typeof import("./resource-views/derive.ts");
     const encode = createViewEncoder(imageIndex, manifest.locale);
     const expected = new Set(websiteViewPaths(dataset));
-    const files: NonNullable<WebsiteResourceManifest["views"]>["files"] = [];
+    const files: NonNullable<LocalWebsiteResourceManifest["views"]>["files"] = [];
     const createdDirectories = new Set<string>();
     const availableImages = new Map(imageIndex.images.map(({ sha256, bytes }) => [sha256, bytes]));
     const usedImages = new Map<
@@ -78,7 +78,7 @@ export async function generateResourceViews(directory: string, source?: string) 
       JSON.stringify(
         {
           ...manifest,
-          views: { formatVersion: WEBSITE_VIEW_FORMAT, files, imageInventory },
+          views: { formatVersion: WEBSITE_VIEW_FORMAT_VERSION, files, imageInventory },
         },
         null,
         2,

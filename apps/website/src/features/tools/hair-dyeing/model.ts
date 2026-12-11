@@ -115,7 +115,7 @@ export function groupForColors(data: FlowerDyeing, first: string, second?: strin
   return data.groupsByColors.get(flowerColorKey(first, second)) ?? null;
 }
 
-export function buildDyeingTopic(
+export function buildHairDyeingData(
   data: HairDyeing,
   catalog: Pick<Catalog, "collections" | "items">,
   resolveImage: ReturnType<typeof createImageResolver>,
@@ -200,4 +200,4 @@ export function buildDyeingTopic(
   };
 }
 
-export type DyeingTopic = ReturnType<typeof buildDyeingTopic>;
+export type HairDyeingData = ReturnType<typeof buildHairDyeingData>;

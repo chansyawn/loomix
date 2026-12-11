@@ -59,7 +59,7 @@ export type ViewQuery = z.output<typeof viewQuerySchema>;
 export type Sort = ViewQuery["sort"];
 export type SeedSort = "original" | "name-asc" | "name-desc";
 export type SeedQuery = ViewQuery & { sort: SeedSort };
-const views = ["items", "series", "seeds", "harvestablePlants"] as const;
+const views = ["items", "series", "seeds", "stocks"] as const;
 export type View = (typeof views)[number];
 export type PlantsSearch = {
   view: View;
@@ -67,7 +67,7 @@ export type PlantsSearch = {
   items: ViewQuery;
   series: ViewQuery;
   seeds: SeedQuery;
-  harvestablePlants: ViewQuery;
+  stocks: ViewQuery;
 };
 export type PlantsSearchInput = z.input<typeof plantsSearchSchema>;
 
@@ -82,7 +82,7 @@ function emptySeedQuery(): SeedQuery {
 const seriesQuerySchema = viewQuerySchema
   .pick({ q: true, sort: true, qualities: true, flowerColors: true })
   .transform((query): ViewQuery => ({ ...emptyQuery(), ...query }));
-const harvestableQuerySchema = viewQuerySchema
+const stockQuerySchema = viewQuerySchema
   .pick({ q: true, sort: true, categories: true })
   .transform((query): ViewQuery => ({
     ...emptyQuery(),
@@ -110,7 +110,7 @@ export const plantsSearchSchema = z.object({
   items: viewQuerySchema.prefault({}).catch(emptyQuery),
   series: seriesQuerySchema.prefault({}).catch(emptyQuery),
   seeds: seedQuerySchema.prefault({}).catch(emptySeedQuery),
-  harvestablePlants: harvestableQuerySchema.prefault({}).catch(emptyQuery),
+  stocks: stockQuerySchema.prefault({}).catch(emptyQuery),
 });
 
 export function updateViewQuery(search: PlantsSearch, patch: Partial<ViewQuery>): PlantsSearch {
@@ -130,14 +130,14 @@ export function compactPlantsSearch(input: PlantsSearchInput | PlantsSearch): Pl
   const items = compactQuery(search.items);
   const series = compactQuery(search.series);
   const seeds = compactQuery(search.seeds);
-  const harvestablePlants = compactQuery(search.harvestablePlants);
+  const stocks = compactQuery(search.stocks);
   return {
     ...(search.layout ? { layout: search.layout } : {}),
     ...(search.view !== "items" ? { view: search.view } : {}),
     ...(Object.keys(items).length > 0 ? { items } : {}),
     ...(Object.keys(series).length > 0 ? { series } : {}),
     ...(Object.keys(seeds).length > 0 ? { seeds } : {}),
-    ...(Object.keys(harvestablePlants).length ? { harvestablePlants } : {}),
+    ...(Object.keys(stocks).length ? { stocks } : {}),
   } as PlantsSearch;
 }
 
@@ -149,7 +149,7 @@ export const compactPlantsSearchMiddleware: SearchMiddleware<PlantsSearch> = ({ 
     items: _items,
     series: _series,
     seeds: _seeds,
-    harvestablePlants: _harvestablePlants,
+    stocks: _stocks,
     ...other
   } = result;
   return { ...other, ...compactPlantsSearch(result) } as PlantsSearch;

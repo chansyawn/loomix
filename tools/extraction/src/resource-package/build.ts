@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { resourcePackageRevision } from "./identity.ts";
 import { DATASET_FILE } from "../extraction/files.ts";
 import { cacheRoot, repoRoot } from "../paths.ts";
@@ -62,7 +62,7 @@ async function packageExtraction(extraction: VerifiedExtraction) {
   const inputs = await stageInputs(extractionDirectory, extraction.manifest);
   const resourcePackageId = digest({
     stageManifestVersion: STAGE_MANIFEST_VERSION,
-    formatVersion: FORMAT_VERSION,
+    formatVersion: DATASET_FORMAT_VERSION,
     extractionId,
     inputs: inputs.sha256,
     implementation,

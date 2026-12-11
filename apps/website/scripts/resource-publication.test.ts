@@ -1,9 +1,10 @@
+import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { prepareWebsiteRelease } from "@loomix/resources/release";
 import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import { writeDerivedFixture } from "../../../tools/resources/tests/fixture.ts";
@@ -11,11 +12,15 @@ import { PublicationError } from "@loomix/resources/release";
 import { publishWebsiteResources } from "./resource-publication.ts";
 import type { PublicationDependencies } from "./resource-publication.ts";
 
-const views = { formatVersion: 1, locale: "zh-CN", gameVersion: "test" } as const;
+const views = {
+  formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+  locale: "zh-CN",
+  gameVersion: "test",
+} as const;
 
 const roots: string[] = [];
-const firstId = `20261117-gtest-f${FORMAT_VERSION}-r001`;
-const secondId = `20261117-gtest-f${FORMAT_VERSION}-r002`;
+const firstId = `20261117-gtest-f${DATASET_FORMAT_VERSION}-r001`;
+const secondId = `20261117-gtest-f${DATASET_FORMAT_VERSION}-r002`;
 const original =
   JSON.stringify({ resourceBaseUrl: "https://assets.loomix.fun/releases/old/", views }) + "\n";
 
@@ -126,11 +131,39 @@ test("旧清单即使已包含同样的派生资料，也会占新号发布公�
   expect(dependencies.publish).toHaveBeenCalledOnce();
 });
 
+test("旧派生格式的绑定可通过发布更新到当前格式", async () => {
+  const { root, address, manifest, setBaseline, dependencies } = await fixture();
+  const previousFormatVersion = WEBSITE_VIEW_FORMAT_VERSION - 1;
+  await writeFile(
+    address,
+    JSON.stringify({
+      resourceBaseUrl: "https://assets.loomix.fun/releases/old/",
+      views: { ...views, formatVersion: previousFormatVersion },
+    }),
+  );
+  setBaseline({
+    ...manifest,
+    views: {
+      ...manifest.views,
+      formatVersion: previousFormatVersion,
+      files: [{ ...manifest.views.files[0], path: "zh-CN/topics/flowers.json" }],
+    },
+  });
+  await expect(publishWebsiteResources(root, false, dependencies)).resolves.toMatchObject({
+    releaseId: firstId,
+    skipped: false,
+    resourceAddressUpdated: true,
+  });
+  expect(dependencies.publish).toHaveBeenCalledOnce();
+  expect(JSON.parse(await readFile(address, "utf8"))).toMatchObject({ views });
+});
+
 test.each(["view", "search-index", "formatVersion", "locale"])(
   "%s 变化时仍发布",
   async (change) => {
     const { root, manifest, setBaseline, dependencies } = await fixture();
-    if (change === "formatVersion") setBaseline({ ...manifest, formatVersion: FORMAT_VERSION - 1 });
+    if (change === "formatVersion")
+      setBaseline({ ...manifest, formatVersion: DATASET_FORMAT_VERSION - 1 });
     else if (change === "locale")
       setBaseline({
         ...manifest,
@@ -220,7 +253,7 @@ test("旧格式资源在任何远程操作前失败，提示重新安装本地�
   const { root, directory, address, dependencies, localManifest } = await fixture();
   await writeFile(
     path.join(directory, "resource-manifest.json"),
-    JSON.stringify({ ...localManifest, formatVersion: FORMAT_VERSION - 1 }),
+    JSON.stringify({ ...localManifest, formatVersion: DATASET_FORMAT_VERSION - 1 }),
   );
   await expect(publishWebsiteResources(root, false, dependencies)).rejects.toThrow(
     "请重新提取、打包、验证并安装本地资源",

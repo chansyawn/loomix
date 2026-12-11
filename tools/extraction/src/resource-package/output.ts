@@ -6,7 +6,7 @@ import { ContextSchema } from "@loomix/schema/common";
 import {
   documentPath,
   isViewFile,
-  listPaths,
+  staticViewPaths,
   detailKinds,
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
@@ -18,7 +18,7 @@ const resourceLocales = ContextSchema.shape.locale.options;
 const resourceDirectories = new Set<string>(["assets", ...resourceLocales]);
 for (const locale of resourceLocales) {
   for (const folder of [
-    ...listPaths.map((file) => path.posix.dirname(file)),
+    ...staticViewPaths.map((file) => path.posix.dirname(file)),
     ...detailKinds.map((kind) => `details/${kind}`),
   ]) {
     for (let current = folder; current !== "."; current = path.posix.dirname(current))

@@ -7,10 +7,10 @@ import { LookupFilters, QualityFilter, TargetFilter } from "./filters";
 import { FlowerLookup } from "./flower-lookup";
 import { DyeingMatrix } from "./matrices";
 import { MaterialPanel } from "./recipe-materials";
-import type { DyeingTopic } from "./model";
+import type { HairDyeingData } from "./model";
 import { allColors, pickMatrixItem, type MatrixPick } from "./query";
 
-export function DyeingPage({ data }: { data?: DyeingTopic }) {
+export function DyeingPage({ data }: { data?: HairDyeingData }) {
   const [openedFlower, setOpenedFlower] = useState(false);
   if (data && !data.colors.length) return <ListEmpty title="染发配方" />;
   return (
@@ -77,7 +77,7 @@ function ColorLookupLoading() {
   );
 }
 
-function Overview({ data }: { data: DyeingTopic }) {
+function Overview({ data }: { data: HairDyeingData }) {
   const [selection, setSelection] = useState(allColors);
   function select(next: MatrixPick) {
     setSelection((current) => pickMatrixItem(data, current, next));

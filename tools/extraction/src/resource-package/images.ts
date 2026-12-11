@@ -8,7 +8,7 @@ import {
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WebsiteResourceDocumentTypeSchema,
 } from "@loomix/schema/website-resources";
-import type { WebsiteResourceManifest } from "@loomix/schema/website-resources";
+import type { LocalWebsiteResourceManifest } from "@loomix/schema/website-resources";
 import type { VerifiedExtraction } from "../extraction/bundle.ts";
 import { writeJson } from "../workflow/json.ts";
 import { digest } from "../workflow/hashing.ts";
@@ -84,14 +84,18 @@ export async function renderImages(
     "fertilizer-blend": dataset.fertilizerBlend,
     "image-index": imageIndex,
   };
-  const files: WebsiteResourceManifest["files"] = [];
+  const files: LocalWebsiteResourceManifest["files"] = [];
   for (const kind of WebsiteResourceDocumentTypeSchema.options) {
     const file = documentPath(kind, dataset.context.locale);
     writeJson(path.join(website, file), documents[kind]);
     const bytes = fs.readFileSync(path.join(website, file));
     files.push({ kind, path: file, sha256: digest(bytes), bytes: bytes.length });
   }
-  const manifest: WebsiteResourceManifest = { ...dataset.context, source: dataset.source, files };
+  const manifest: LocalWebsiteResourceManifest = {
+    ...dataset.context,
+    source: dataset.source,
+    files,
+  };
   writeJson(path.join(website, WEBSITE_RESOURCE_MANIFEST_FILE), manifest);
   writeJson(path.join(directory, IMAGE_PROCESSING_REPORT_FILE), imageProcessing);
 }

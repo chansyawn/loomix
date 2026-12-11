@@ -4,11 +4,11 @@ import { Button } from "@/ui/components/button";
 import { Empty, EmptyDescription } from "@/ui/components/empty";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import { LookupFilters, QualityFilter, TargetFilter } from "./filters";
-import type { DyeingTopic } from "./model";
+import type { HairDyeingData } from "./model";
 import { matchesQuality, recipeName } from "./query";
 import { CandidateShades, RecipeMaterials, ResultCount } from "./recipe-materials";
 
-export function ColorLookup({ data }: { data: DyeingTopic }) {
+export function ColorLookup({ data }: { data: HairDyeingData }) {
   const [targetId, setTargetId] = useState<number | null>(data.targets[0]?.id ?? null);
   const [quality, setQuality] = useState<number | null>(null);
   const [choice, setChoice] = useState<string>();

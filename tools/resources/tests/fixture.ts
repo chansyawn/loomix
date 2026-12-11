@@ -8,10 +8,10 @@ import type { ImageIndex } from "@loomix/schema/assets";
 import {
   createViewEncoder,
   documentPath,
-  listPaths,
+  staticViewPaths,
   viewFile,
   websiteViewPaths,
-  WEBSITE_VIEW_FORMAT,
+  WEBSITE_VIEW_FORMAT_VERSION,
   WEBSITE_IMAGE_INVENTORY_FILE,
   buildSearchIndex,
   WEBSITE_RESOURCE_MANIFEST_FILE,
@@ -96,9 +96,9 @@ export async function writeDerivedFixture(directory: string, imageCount = 0) {
     "lists/neighbors": { neighbors: [], galaxies: [] },
     "lists/starsea": { regions: [], islets: [] },
     "lists/vignettes": [],
-    "topics/flowers": [],
-    "topics/hair-dyeing": { colors: [], flowersById: emptyMap, groupsByColors: emptyMap },
-    "topics/fertilizer": { blend: {}, index: {}, items: emptyMap },
+    "tools/flowers": [],
+    "tools/hair-dyeing": { colors: [], flowersById: emptyMap, groupsByColors: emptyMap },
+    "tools/fertilizer": { blend: {}, index: {}, items: emptyMap },
   };
   const dressUp = {
     items: [],
@@ -127,17 +127,17 @@ export async function writeDerivedFixture(directory: string, imageCount = 0) {
     viewCounts: {},
     ingredientBrowse: { itemsById: emptyMap, recipeCounts: emptyMap },
   };
-  for (const kind of listPaths) {
+  for (const kind of staticViewPaths) {
     if (kind.startsWith("lists/dress-up/")) viewData[kind] = dressUp;
     if (kind.startsWith("lists/plants/")) viewData[kind] = plants;
     if (kind.startsWith("lists/dishes/")) viewData[kind] = dishes;
-    if (kind.startsWith("shops/")) viewData[kind] = { data: null, shops: [] };
+    if (kind.startsWith("shops/")) viewData[kind] = { currentShop: null, visibleShops: [] };
   }
   for (const [index, { id, name }] of dataset.catalog.items.entries()) {
     const record = { id, name };
     viewData[`details/catalog/${id}`] = {
       id,
-      record: { ...record, record },
+      entry: { ...record, record },
       model: { category: "miscellaneous", detail: {}, navigation: [] },
       overview: { memberships: [], hasUnconfirmedMembership: false },
       image: imageIndex.images[index].file,
@@ -163,7 +163,7 @@ export async function writeDerivedFixture(directory: string, imageCount = 0) {
   );
   await writeFile(path.join(directory, WEBSITE_IMAGE_INVENTORY_FILE), inventory);
   const views = {
-    formatVersion: WEBSITE_VIEW_FORMAT,
+    formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
     files,
     imageInventory: { bytes: inventory.length, sha256: sha256(inventory) },
   };

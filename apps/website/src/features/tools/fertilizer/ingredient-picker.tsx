@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@/ui/components/select";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/components/tabs";
-import type { loadFertilizerTopic } from "./data";
+import type { loadFertilizerData } from "./data";
 import {
   fertilizerEffectLabels,
   ingredientSorts,
@@ -26,8 +26,8 @@ import {
   type IngredientSort,
 } from "./model";
 
-type Topic = Awaited<ReturnType<typeof loadFertilizerTopic>>;
-type Source = Topic["items"] extends Map<number, infer T> ? T : never;
+type FertilizerData = Awaited<ReturnType<typeof loadFertilizerData>>;
+type Source = FertilizerData["items"] extends Map<number, infer T> ? T : never;
 
 const gap = 8;
 const minTileWidth = 240;
@@ -39,7 +39,7 @@ export function IngredientPicker({
   full,
   onToggle,
 }: {
-  data: Topic;
+  data: FertilizerData;
   selected: readonly IngredientSelection[];
   full: boolean;
   onToggle: (itemId: number) => void;
@@ -128,7 +128,7 @@ function IngredientGrid({
   onToggle,
 }: {
   results: readonly Source[];
-  icons: Topic["icons"];
+  icons: FertilizerData["icons"];
   counts: ReadonlyMap<number, number>;
   full: boolean;
   onToggle: (itemId: number) => void;
@@ -191,7 +191,7 @@ function IngredientTile({
   onToggle,
 }: {
   source: Source;
-  icons: Topic["icons"];
+  icons: FertilizerData["icons"];
   count: number | undefined;
   disabled: boolean;
   onToggle: (itemId: number) => void;

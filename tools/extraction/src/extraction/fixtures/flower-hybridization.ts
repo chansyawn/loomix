@@ -1,5 +1,5 @@
 import path from "node:path";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import type { Source } from "@loomix/schema/common";
 import {
   flowerHybridizationFile,
@@ -43,7 +43,7 @@ export function extractionIdentityFixture(
 ): ExtractionIdentity {
   return {
     stageManifestVersion: STAGE_MANIFEST_VERSION,
-    formatVersion: FORMAT_VERSION,
+    formatVersion: DATASET_FORMAT_VERSION,
     environmentId: inputs.id,
     inputs: inputs.sha256,
     profileHash,

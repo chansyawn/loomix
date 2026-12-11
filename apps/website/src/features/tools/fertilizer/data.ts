@@ -28,7 +28,7 @@ function fertilizerIconIndex({ byId }: ConceptImageIndex["fertilizer"]): Fertili
   };
 }
 
-export function projectFertilizerTopic(
+export function projectFertilizerData(
   blend: FertilizerBlend,
   catalog: Catalog,
   imageIndex: ImageIndex,
@@ -79,6 +79,6 @@ export function projectFertilizerItem(
   };
 }
 
-export function loadFertilizerTopic() {
-  return readWebsiteView<ReturnType<typeof projectFertilizerTopic>>("topics/fertilizer");
+export function loadFertilizerData() {
+  return readWebsiteView<ReturnType<typeof projectFertilizerData>>("tools/fertilizer");
 }

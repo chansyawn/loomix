@@ -10,8 +10,8 @@ import {
   SearchIndexSchema,
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteReleaseManifestSchema,
-  type WebsiteReleaseManifest,
+  PublishedWebsiteResourceManifestSchema,
+  type PublishedWebsiteResourceManifest,
 } from "@loomix/schema/website-resources";
 
 export const immutableCacheControl = "public, max-age=31536000, immutable";
@@ -144,7 +144,7 @@ async function readManifest(
 
 export async function matchingPublishedRelease(
   value: string,
-  local: WebsiteReleaseManifest,
+  local: PublishedWebsiteResourceManifest,
   request: typeof fetch = fetch,
 ) {
   const origin = "https://loomix.fun";
@@ -156,11 +156,20 @@ export async function matchingPublishedRelease(
     throw cause;
   }
   const raw = await readManifest(value, marker, request, origin);
-  const { formatVersion, files } = z
-    .object({ formatVersion: z.number().int().positive(), files: z.array(z.unknown()).optional() })
+  const { formatVersion, files, views } = z
+    .object({
+      formatVersion: z.number().int().positive(),
+      files: z.array(z.unknown()).optional(),
+      views: z.object({ formatVersion: z.number().int().positive() }).optional(),
+    })
     .parse(raw);
-  if (formatVersion !== local.formatVersion || files) return null;
-  const remote = WebsiteReleaseManifestSchema.parse(raw);
+  if (
+    formatVersion !== local.formatVersion ||
+    files ||
+    (views && views.formatVersion !== local.views.formatVersion)
+  )
+    return null;
+  const remote = PublishedWebsiteResourceManifestSchema.parse(raw);
   if (remote.locale !== local.locale) return null;
   const remoteViews = new Map(remote.views.files.map((file) => [file.path, file]));
   return remote.searchIndex.sha256 === local.searchIndex.sha256 &&
@@ -170,7 +179,6 @@ export async function matchingPublishedRelease(
       const other = remoteViews.get(path);
       return other?.sha256 === sha256 && other.bytes === bytes;
     }) &&
-    remote.views.formatVersion === local.views.formatVersion &&
     remote.views.imageInventory.sha256 === local.views.imageInventory.sha256 &&
     remote.views.imageInventory.bytes === local.views.imageInventory.bytes &&
     remote.source.gameVersion === local.source.gameVersion
@@ -191,7 +199,7 @@ export async function verifyPublishedManifest(
       marker.manifestSha256 !== expectedMarker.manifestSha256)
   )
     throw new Error("Remote release does not match the expected completion marker");
-  const manifest = WebsiteReleaseManifestSchema.parse(
+  const manifest = PublishedWebsiteResourceManifestSchema.parse(
     await readManifest(value, marker, request, origin),
   );
   return { marker, manifest };
@@ -218,7 +226,7 @@ export async function verifyPublishedRelease(
   )
     throw new Error("Search index SHA-256 or size mismatch");
   SearchIndexSchema.parse(JSON.parse(searchBytes.toString("utf8")));
-  const inventory = readViewImageInventory(manifest, inventoryBytes);
+  const inventory = readViewImageInventory(manifest.views.imageInventory, inventoryBytes);
   const verifier = createPublishedViewVerifier(manifest, inventory);
   await forEachConcurrent(manifest.views.files, 48, async (file) =>
     verifier.verify(file, await fetchFile(file.path)),

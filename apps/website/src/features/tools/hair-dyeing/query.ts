@@ -2,7 +2,7 @@ import { groupForColors } from "./model";
 import type {
   DyeFlower,
   DyeGroup,
-  DyeingTopic,
+  HairDyeingData,
   DyeRecipe,
   FlowerDyeing,
   MatchedFlower,
@@ -95,7 +95,7 @@ export function canPickRecipe(recipe: DyeRecipe, { targetId, quality, flower }: 
 }
 
 export function allowedFlowerTags(
-  data: DyeingTopic,
+  data: HairDyeingData,
   { targetId, choice, quality }: MatrixSelection,
 ) {
   if (choice) {
@@ -116,7 +116,7 @@ export function allowedFlowerTags(
 }
 
 export function pickMatrixItem(
-  data: DyeingTopic,
+  data: HairDyeingData,
   selection: MatrixSelection,
   pick: MatrixPick,
 ): MatrixSelection {
@@ -145,7 +145,7 @@ export function pickMatrixItem(
   }
 }
 
-export function recipePreview(data: DyeingTopic, selection: MatrixSelection) {
+export function recipePreview(data: HairDyeingData, selection: MatrixSelection) {
   const recipe = selection.choice;
   if (recipe?.group) {
     return {
@@ -178,7 +178,7 @@ export function flowersForQuality(flowers: DyeFlower[], quality: number | null) 
 }
 
 export function flowerPreview(
-  data: DyeingTopic,
+  data: HairDyeingData,
   flower: FlowerPick | null,
   quality: number | null = null,
 ) {

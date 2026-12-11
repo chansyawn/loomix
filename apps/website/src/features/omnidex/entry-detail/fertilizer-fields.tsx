@@ -4,8 +4,8 @@ import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import type { ResourceState } from "@/features/resources/use-resource";
-import type { FertilizerIcons, projectFertilizerItem } from "@/features/topics/fertilizer/data";
-import { fertilizerEffectLabels, type Ingredient } from "@/features/topics/fertilizer/model";
+import type { FertilizerIcons, projectFertilizerItem } from "@/features/tools/fertilizer/data";
+import { fertilizerEffectLabels, type Ingredient } from "@/features/tools/fertilizer/model";
 
 export function fertilizerDetailFields(
   state?: ResourceState<ReturnType<typeof projectFertilizerItem>>,

@@ -5,9 +5,9 @@ import { creatureVignettes } from "../../vignettes/view";
 import type { CatalogEntryRow } from "../data/catalog";
 import type { CatalogDetailData } from "./data";
 import { vignetteGameplayUses } from "./gameplay-uses-model";
-import { projectFertilizerItem } from "../../topics/fertilizer/data";
-import { buildFlowerDyeing } from "../../topics/hair-dyeing/model";
-import { flowerDyeingUses } from "../../topics/hair-dyeing/query";
+import { projectFertilizerItem } from "../../tools/fertilizer/data";
+import { buildFlowerDyeing } from "../../tools/hair-dyeing/model";
+import { flowerDyeingUses } from "../../tools/hair-dyeing/query";
 import { utilityDyeingUses } from "../miscellaneous/utility-uses";
 
 export function projectItemRelations(

@@ -1,5 +1,11 @@
 import { createImageResolver } from "@loomix/schema/assets";
-import type { SearchRecord, ViewPath, WebsiteResources } from "@loomix/schema/website-resources";
+import {
+  dressUpViewPaths,
+  shopSlugs,
+  type SearchRecord,
+  type ViewPath,
+  type WebsiteResources,
+} from "@loomix/schema/website-resources";
 import { projectBirthdays } from "@/features/events/birthdays";
 import { projectNeighborList, toNeighborsView } from "@/features/neighbors/view";
 import { neighborEncounterIslets, toStarseaDetail, toStarseaList } from "@/features/starsea/view";
@@ -11,9 +17,9 @@ import { buildCatalogDetailDocument } from "@/features/omnidex/entry-detail/entr
 import { projectCatalogBrowse } from "@/features/omnidex/browse/data";
 import { buildShopData, selectShop } from "@/features/shops/data";
 import { shopOrder } from "@/features/shops/location";
-import { projectFlowersTopic } from "@/features/topics/flowers/data";
-import { buildDyeingTopic } from "@/features/topics/hair-dyeing/model";
-import { projectFertilizerTopic } from "@/features/topics/fertilizer/data";
+import { projectFlowerHybridization } from "@/features/tools/flowers/data";
+import { buildHairDyeingData } from "@/features/tools/hair-dyeing/model";
+import { projectFertilizerData } from "@/features/tools/fertilizer/data";
 import { projectDressUpView } from "@/features/omnidex/dress-up/data";
 import { projectPlantsView } from "@/features/omnidex/plants/data";
 import { projectDishesBrowser, projectDishesView } from "@/features/omnidex/dishes/data";
@@ -52,8 +58,8 @@ export function* deriveWebsiteViews({
   yield ["lists/starsea", isletView];
   yield ["lists/vignettes", vignetteView];
   for (const key of ["items", "outfits", "appearances", "neighborOutfit", "toolSkins"] as const)
-    yield [`lists/dress-up/${key}`, projectDressUpView(view.dressUp, key)];
-  for (const key of ["items", "series", "seeds", "harvestablePlants"] as const)
+    yield [dressUpViewPaths[key], projectDressUpView(view.dressUp, key)];
+  for (const key of ["items", "series", "seeds", "stocks"] as const)
     yield [`lists/plants/${key}`, projectPlantsView(view.plants, key)];
   const dishes = projectDishesBrowser(index.indexes);
   for (const key of ["items", "series", "ingredients"] as const)
@@ -105,10 +111,10 @@ export function* deriveWebsiteViews({
   const shopViews = buildShopData(catalog, imageIndex);
   for (const id of shopOrder)
     yield [
-      `shops/${id}`,
-      { data: selectShop(shopViews, id) ?? null, shops: shopViews.visibleShops },
+      `shops/${shopSlugs[id]}`,
+      { currentShop: selectShop(shopViews, id) ?? null, visibleShops: shopViews.visibleShops },
     ];
-  yield ["topics/flowers", projectFlowersTopic(catalog, imageIndex)];
-  yield ["topics/hair-dyeing", buildDyeingTopic(dataset.hairDyeing, catalog, image)];
-  yield ["topics/fertilizer", projectFertilizerTopic(dataset.fertilizerBlend, catalog, imageIndex)];
+  yield ["tools/flowers", projectFlowerHybridization(catalog, imageIndex)];
+  yield ["tools/hair-dyeing", buildHairDyeingData(dataset.hairDyeing, catalog, image)];
+  yield ["tools/fertilizer", projectFertilizerData(dataset.fertilizerBlend, catalog, imageIndex)];
 }

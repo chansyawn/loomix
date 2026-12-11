@@ -40,8 +40,7 @@ export function PlantsPage({
   const viewLabel = tabs.find((tab) => tab.value === search.view)!.label;
   const result = queryPlants(data, search.view, query);
   const groups = data.facets ?? filterGroups(data, search.view);
-  const count = (view: View) =>
-    data.viewCounts?.[view] ?? data[view === "harvestablePlants" ? "stocks" : view].length;
+  const count = (view: View) => data.viewCounts?.[view] ?? data[view].length;
   const resultKey = JSON.stringify([search.view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
     void onSearchChange((previous) => updateViewQuery(previous, patch), replace);

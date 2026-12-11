@@ -1,8 +1,8 @@
 import { installedResources } from "@loomix/resources/website-resources";
 import {
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceManifestSchema,
-  type WebsiteReleaseManifest,
+  LocalWebsiteResourceManifestSchema,
+  type PublishedWebsiteResourceManifest,
 } from "@loomix/schema/website-resources";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -79,13 +79,13 @@ export function requireRemoteResources(config: ResourceConfig): string {
 export function localViewBinding(directory: string): ViewBinding {
   const file = path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE);
   if (!existsSync(file)) throw new Error(`缺少本地网站资源清单，请先安装资源包：${file}`);
-  const manifest = WebsiteResourceManifestSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+  const manifest = LocalWebsiteResourceManifestSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   if (!manifest.views) throw new Error(`本地资源包缺少派生资料，请重新打包并安装：${file}`);
   return bindingFromManifest({ ...manifest, views: manifest.views });
 }
 
 export function bindingFromManifest(
-  manifest: Pick<WebsiteReleaseManifest, "locale" | "source" | "views">,
+  manifest: Pick<PublishedWebsiteResourceManifest, "locale" | "source" | "views">,
 ): ViewBinding {
   return {
     formatVersion: manifest.views.formatVersion,

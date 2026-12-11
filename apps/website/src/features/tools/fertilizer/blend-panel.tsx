@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/ui/components/select";
-import type { loadFertilizerTopic } from "./data";
+import type { loadFertilizerData } from "./data";
 import {
   calculateFertilizer,
   effectUnlockLevel,
@@ -27,12 +27,12 @@ import {
   type IngredientSelection,
 } from "./model";
 
-type Topic = Awaited<ReturnType<typeof loadFertilizerTopic>>;
+type FertilizerData = Awaited<ReturnType<typeof loadFertilizerData>>;
 const formatPercent = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 3 });
 const effectArc = "M 14.56 61 A 34 34 0 1 1 73.44 61";
 
 // 等级选项的小字注释：有新解锁的效果就写解锁，否则写产出上限。
-function levelNote(blend: Topic["blend"], level: number) {
+function levelNote(blend: FertilizerData["blend"], level: number) {
   const unlocked = levelUnlockedEffects(blend, level);
   if (unlocked.length)
     return `解锁${unlocked.map((effect) => fertilizerEffectLabels[effect]).join("、")}`;
@@ -59,7 +59,7 @@ export function BlendPanel({
   onChange,
   onClear,
 }: {
-  data: Topic;
+  data: FertilizerData;
   selected: readonly IngredientSelection[];
   level: number;
   levels: readonly number[];

@@ -1,7 +1,11 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { verifyPublishedRelease } from "@loomix/resources/release";
 import type { ReleaseMarker } from "@loomix/schema/release";
-import { builtResourceFile, verifyResourceBinding, verifyViewBinding } from "./built-resource.ts";
+import {
+  builtResourceBindingFile,
+  verifyResourceBinding,
+  verifyViewBinding,
+} from "./built-resource.ts";
 import { requireRemoteResources, resolveResourceConfig } from "./resource-config.ts";
 import { isPreviewHostname } from "../src/features/preview/domain.ts";
 
@@ -23,7 +27,7 @@ export async function verifyPreview(
   for (const [pathname, contentType] of [
     ["/", "text/html"],
     ["/logo.png", "image/png"],
-    [`/${builtResourceFile}`, "application/json"],
+    [`/${builtResourceBindingFile}`, "application/json"],
   ]) {
     const response = await request(new URL(pathname, preview), {
       signal: AbortSignal.timeout(30_000),
@@ -39,7 +43,7 @@ export async function verifyPreview(
       if (!directives?.some((value) => value.trim().toLowerCase() === "noindex")) {
         throw new Error(`Preview ${pathname} is missing noindex`);
       }
-      if (pathname === `/${builtResourceFile}`) {
+      if (pathname === `/${builtResourceBindingFile}`) {
         binding = await response.json();
         verifiedResourceBaseUrl = verifyResourceBinding(binding, expectedResourceBaseUrl);
       }

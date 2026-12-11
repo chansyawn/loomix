@@ -8,7 +8,7 @@ import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
 import { Skeleton } from "@/ui/components/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
-import { type ShopPrices } from "./data";
+import { type ShopView } from "./data";
 import { ShopFilters } from "./filters";
 import {
   queryShopPrices,
@@ -34,7 +34,7 @@ export function ShopPage({
   onChange,
   onShopChange,
 }: {
-  data: ShopPrices;
+  data: ShopView;
   shops: readonly Shop[];
   search: ShopSearch;
   onChange: (search: ShopSearch, replace?: boolean) => void;
@@ -112,7 +112,7 @@ export function ShopPage({
           ) : (
             <div className="flex flex-col items-center gap-2 py-10 text-sm text-muted-foreground">
               <p role="status">
-                {data.rows.size > 0 ? "没有找到匹配的物品。" : "这家商店暂无价格资料。"}
+                {data.rowsByItemId.size > 0 ? "没有找到匹配的物品。" : "这家商店暂无价格资料。"}
               </p>
               {chips.length > 0 && (
                 <Button variant="outline" size="sm" onClick={clearFilters}>

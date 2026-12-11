@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/omnidex/dress-up/swatch-face";
 import { qualityBackgrounds, qualityNames } from "@/features/omnidex/quality";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
-import type { DyeingTopic } from "./model";
+import type { HairDyeingData } from "./model";
 import { shortColorName } from "./query";
 
 export function LookupFilters({ children }: { children: ReactNode }) {
@@ -47,7 +47,7 @@ export function TargetFilter({
   onChange,
   allowAll,
 }: {
-  data: DyeingTopic;
+  data: HairDyeingData;
   value: number | null;
   onChange: (id: number | null) => void;
   allowAll?: boolean;
@@ -73,7 +73,7 @@ export function QualityFilter({
   value,
   onChange,
 }: {
-  data: DyeingTopic;
+  data: HairDyeingData;
   value: number | null;
   onChange: (quality: number | null) => void;
 }) {

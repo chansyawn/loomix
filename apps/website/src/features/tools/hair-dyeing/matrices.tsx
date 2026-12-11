@@ -7,7 +7,7 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import { Table } from "@/ui/components/table";
 import { Toggle } from "@/ui/components/toggle";
 import { FlowerRelation } from "./flower-relation";
-import type { DyeingTopic, DyeRecipe } from "./model";
+import type { HairDyeingData, DyeRecipe } from "./model";
 import {
   allowedFlowerTags,
   canPickRecipe,
@@ -20,7 +20,7 @@ import {
 } from "./query";
 
 interface MatrixProps {
-  data: DyeingTopic;
+  data: HairDyeingData;
   selection: MatrixSelection;
   onPick: (pick: MatrixPick) => void;
 }

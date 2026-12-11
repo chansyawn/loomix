@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vite-plus/test";
-import { FORMAT_VERSION } from "@loomix/schema/common";
-import { listPaths } from "@loomix/schema/website-resources";
+import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
+import { staticViewPaths } from "@loomix/schema/website-resources";
 
 const cli = fileURLToPath(new URL("./resources-cli.ts", import.meta.url));
 const env = { ...process.env };
@@ -34,9 +34,11 @@ test("dry run from another directory returns only JSON without credentials or pr
     );
     expect(result.status, result.stderr).toBe(0);
     expect(JSON.parse(result.stdout)).toEqual({
-      releaseId: expect.stringMatching(new RegExp(`^\\d{8}-gtest-f${FORMAT_VERSION}-r001$`)),
+      releaseId: expect.stringMatching(
+        new RegExp(`^\\d{8}-gtest-f${DATASET_FORMAT_VERSION}-r001$`),
+      ),
       imageFileCount: 0,
-      documentCount: listPaths.length + 3,
+      documentCount: staticViewPaths.length + 3,
       manifestSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
       dryRun: true,
       reserved: false,

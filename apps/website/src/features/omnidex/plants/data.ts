@@ -22,9 +22,9 @@ export function projectPlantsView(data: PlantsData, view: View) {
   const productIds = new Set(view === "seeds" ? seeds.flatMap((seed) => seed.plantIds) : []);
   return {
     items: view === "items" ? items : [],
-    series: view === "harvestablePlants" ? [] : series,
+    series: view === "stocks" ? [] : series,
     seeds: view === "seeds" ? seeds : [],
-    stocks: view === "harvestablePlants" ? stocks : [],
+    stocks: view === "stocks" ? stocks : [],
     itemRefs: new Map([...itemRefs].filter(([id]) => productIds.has(id))),
     stageSeedsById: new Map<never, never>(),
     sourceTreesByItemId: new Map<never, never>(),
@@ -34,7 +34,7 @@ export function projectPlantsView(data: PlantsData, view: View) {
       items: items.length,
       series: series.length,
       seeds: seeds.length,
-      harvestablePlants: stocks.length,
+      stocks: stocks.length,
     },
   };
 }

@@ -1,3 +1,4 @@
+import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -6,7 +7,11 @@ import { requireRemoteResources, resolveResourceConfig } from "./resource-config
 
 let repository: string;
 let website: string;
-const views = { formatVersion: 1, locale: "zh-CN", gameVersion: "test" } as const;
+const views = {
+  formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+  locale: "zh-CN",
+  gameVersion: "test",
+} as const;
 
 const releaseUrl = "https://assets.loomix.fun/releases/test-r1/";
 

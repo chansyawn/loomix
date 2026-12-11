@@ -96,7 +96,7 @@ function categoryDetail(data: CatalogDetailData, row: CatalogEntryRow) {
     case "growthStage":
       return {
         category: "plants" as const,
-        detail: plantsDetail(view.plants, "harvestablePlants", id),
+        detail: plantsDetail(view.plants, "stocks", id),
       };
     case "dish":
       return {

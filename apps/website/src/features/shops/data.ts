@@ -1,5 +1,6 @@
 import { notFound } from "@tanstack/react-router";
 import { readWebsiteView } from "@/features/resources/views";
+import { shopSlugs } from "@loomix/schema/website-resources";
 import {
   createCatalogIndex,
   hasCatalogItemDetail,
@@ -40,9 +41,9 @@ export type ShopRow = {
   recycle?: { price: RecycleDisplayPrice; currency: PriceCurrency };
 };
 
-export type ShopPrices = {
+export type ShopView = {
   shop: Shop;
-  rows: Map<number, ShopRow>;
+  rowsByItemId: Map<number, ShopRow>;
   hasPurchase: boolean;
   hasRecycle: boolean;
   purchaseCurrencies: Map<number, PriceCurrency>;
@@ -54,12 +55,12 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
   const listed = indexListedItems(catalog.items);
   const image = createImageResolver(imageIndex);
   const projectCard = createCardProjector(items, imageIndex);
-  const shops = new Map<ShopId, ShopPrices>(
+  const shops = new Map<ShopId, ShopView>(
     catalog.shops.map((shop) => [
       shop.id,
       {
         shop,
-        rows: new Map(),
+        rowsByItemId: new Map(),
         hasPurchase: false,
         hasRecycle: false,
         purchaseCurrencies: new Map(),
@@ -67,8 +68,8 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
       },
     ]),
   );
-  function shopRow(data: ShopPrices, item: ListedItem) {
-    const existing = data.rows.get(item.id);
+  function shopRow(data: ShopView, item: ListedItem) {
+    const existing = data.rowsByItemId.get(item.id);
     if (existing) return existing;
     const { kind } = item;
     const card = projectCard(item);
@@ -91,7 +92,7 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
       purchase: [],
       purchaseRangesByCurrency: new Map(),
     };
-    data.rows.set(item.id, row);
+    data.rowsByItemId.set(item.id, row);
     return row;
   }
 
@@ -147,7 +148,7 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
 
   const visibleShops = shopOrder.flatMap((id) => {
     const data = shops.get(id);
-    return data && (data.rows.size > 0 || id === defaultShopId) ? [data.shop] : [];
+    return data && (data.rowsByItemId.size > 0 || id === defaultShopId) ? [data.shop] : [];
   });
   return { shops, visibleShops };
 }
@@ -156,13 +157,14 @@ export type ShopData = ReturnType<typeof buildShopData>;
 
 export function selectShop({ shops }: ShopData, shopId: ShopId) {
   const data = shops.get(shopId);
-  return data && (data.rows.size > 0 || shopId === defaultShopId) ? data : undefined;
+  return data && (data.rowsByItemId.size > 0 || shopId === defaultShopId) ? data : undefined;
 }
 
 export async function loadShop(id: ShopId) {
-  const { data, shops } = await readWebsiteView<{ data: ShopPrices | null; shops: Shop[] }>(
-    `shops/${id}`,
-  );
-  if (!data) throw notFound();
-  return { data, shops };
+  const { currentShop, visibleShops } = await readWebsiteView<{
+    currentShop: ShopView | null;
+    visibleShops: Shop[];
+  }>(`shops/${shopSlugs[id]}`);
+  if (!currentShop) throw notFound();
+  return { currentShop, visibleShops };
 }

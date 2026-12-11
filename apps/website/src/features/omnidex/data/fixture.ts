@@ -5,7 +5,7 @@ import { createOmnidexProjections } from "./projections";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { emptyConceptIcons } from "@loomix/schema/assets";
 import { deriveWebsiteViews } from "../../../../scripts/resource-views/derive";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
@@ -30,7 +30,7 @@ import type { CatalogEntrySummary } from "./entry.ts";
 import type { OmnidexProjections } from "./projections.ts";
 
 export const fixtureContext = {
-  formatVersion: FORMAT_VERSION,
+  formatVersion: DATASET_FORMAT_VERSION,
   datasetId: "a".repeat(64),
   locale: "zh-CN",
 } as const;

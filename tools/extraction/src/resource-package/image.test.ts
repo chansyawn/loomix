@@ -12,7 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { parseImageIndex } from "@loomix/schema/assets";
-import { documentPath, WebsiteResourceManifestSchema } from "@loomix/schema/website-resources";
+import { documentPath, LocalWebsiteResourceManifestSchema } from "@loomix/schema/website-resources";
 import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import { imageKey, type ImageRef } from "@loomix/schema/assets";
 import { readJson, writeJson } from "../workflow/json.ts";
@@ -195,7 +195,7 @@ test("website image files deduplicate identical outputs and separate target dime
     fs.renameSync(imagePath, path.join(website, file));
     fs.writeFileSync(path.join(website, file), corrupt);
     const manifestPath = path.join(website, "resource-manifest.json");
-    const manifest = WebsiteResourceManifestSchema.parse(readJson(manifestPath));
+    const manifest = LocalWebsiteResourceManifestSchema.parse(readJson(manifestPath));
     const index = manifest.files.find(({ kind }) => kind === "image-index")!;
     const indexPath = path.join(website, index.path);
     const imageIndex = parseImageIndex(readJson(indexPath));

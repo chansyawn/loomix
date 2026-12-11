@@ -15,7 +15,7 @@ import { HairDyeingSchema } from "../hair-dyeing/index.ts";
 import { buildSearchIndex, SearchIndexSchema } from "./search-index.ts";
 export * from "./search-index.ts";
 export * from "./views.ts";
-import { isViewFile, listPaths, viewFile, WEBSITE_VIEW_FORMAT } from "./views.ts";
+import { isViewFile, staticViewPaths, viewFile, WEBSITE_VIEW_FORMAT_VERSION } from "./views.ts";
 
 export const WEBSITE_RESOURCE_MANIFEST_FILE = "resource-manifest.json";
 
@@ -48,17 +48,21 @@ const WebsiteResourceDocumentFileSchema = z.strictObject({
   sha256: HashSchema,
   bytes: z.number().int().positive(),
 });
-const fileDigest = z.strictObject({ bytes: z.number().int().positive(), sha256: HashSchema });
-const viewFiles = fileDigest.extend({ path: z.string().refine(isViewFile) }).array();
+export const WebsiteFileDigestSchema = z.strictObject({
+  bytes: z.number().int().positive(),
+  sha256: HashSchema,
+});
+export type WebsiteFileDigest = z.infer<typeof WebsiteFileDigestSchema>;
+const viewFiles = WebsiteFileDigestSchema.extend({ path: z.string().refine(isViewFile) }).array();
 const viewsSchema = z.strictObject({
-  formatVersion: z.literal(WEBSITE_VIEW_FORMAT),
-  imageInventory: fileDigest,
+  formatVersion: z.literal(WEBSITE_VIEW_FORMAT_VERSION),
+  imageInventory: WebsiteFileDigestSchema,
   files: viewFiles,
 });
 
-export const WebsiteReleaseManifestSchema = ContextSchema.extend({
+export const PublishedWebsiteResourceManifestSchema = ContextSchema.extend({
   source: SourceSchema,
-  searchIndex: fileDigest,
+  searchIndex: WebsiteFileDigestSchema,
   views: viewsSchema,
 })
   .strict()
@@ -67,14 +71,16 @@ export const WebsiteReleaseManifestSchema = ContextSchema.extend({
     return (
       paths.size === views.files.length &&
       views.files.every(({ path }) => path.startsWith(`${locale}/`)) &&
-      listPaths.every((kind) => paths.has(viewFile(locale, kind)))
+      staticViewPaths.every((kind) => paths.has(viewFile(locale, kind)))
     );
   }, "Invalid website view paths");
 
-export type WebsiteReleaseManifest = z.infer<typeof WebsiteReleaseManifestSchema>;
+export type PublishedWebsiteResourceManifest = z.infer<
+  typeof PublishedWebsiteResourceManifestSchema
+>;
 
 // 资源上下文只在清单中声明一次，各文档通过哈希绑定到清单。
-export const WebsiteResourceManifestSchema = ContextSchema.extend({
+export const LocalWebsiteResourceManifestSchema = ContextSchema.extend({
   source: SourceSchema,
   files: WebsiteResourceDocumentFileSchema.array(),
   views: viewsSchema.optional(),
@@ -105,18 +111,18 @@ export const WebsiteResourceManifestSchema = ContextSchema.extend({
       });
 });
 export const WebsiteResourcesSchema = z.strictObject({
-  manifest: WebsiteResourceManifestSchema,
+  manifest: LocalWebsiteResourceManifestSchema,
   dataset: DatasetSchema,
   imageIndex: ImageIndexSchema,
   searchIndex: SearchIndexSchema,
 });
-export type WebsiteResourceManifest = z.infer<typeof WebsiteResourceManifestSchema>;
+export type LocalWebsiteResourceManifest = z.infer<typeof LocalWebsiteResourceManifestSchema>;
 export type WebsiteResources = z.infer<typeof WebsiteResourcesSchema>;
 export function documentPath(kind: WebsiteResourceDocumentType, locale: string): string {
   return kind === "image-index" ? "image-index.json" : `${locale}/${kind}.json`;
 }
-export const parseWebsiteResourceManifest = (input: unknown): WebsiteResourceManifest =>
-  WebsiteResourceManifestSchema.parse(input);
+export const parseLocalWebsiteResourceManifest = (input: unknown): LocalWebsiteResourceManifest =>
+  LocalWebsiteResourceManifestSchema.parse(input);
 
 function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[] {
   const { dataset, imageIndex, manifest } = resources;
@@ -163,7 +169,7 @@ export function parseWebsiteResources(input: unknown): WebsiteResources {
 }
 
 export function assembleWebsiteResources(
-  manifest: WebsiteResourceManifest,
+  manifest: LocalWebsiteResourceManifest,
   documents: ReadonlyMap<WebsiteResourceDocumentType, unknown>,
 ): WebsiteResources {
   return parseWebsiteResources({

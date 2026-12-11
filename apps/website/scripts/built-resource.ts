@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { verifyPublishedManifest } from "@loomix/resources/release";
-import type { WebsiteReleaseManifest } from "@loomix/schema/website-resources";
+import type { PublishedWebsiteResourceManifest } from "@loomix/schema/website-resources";
 import { parseResourceAddressConfig } from "./resource-address-config.ts";
 import {
   bindingFromManifest,
@@ -8,7 +8,7 @@ import {
   resolveResourceConfig,
 } from "./resource-config.ts";
 
-export const builtResourceFile = "resource-version.json";
+export const builtResourceBindingFile = "resource-binding.json";
 
 export function verifyResourceBinding(input: unknown, expectedResourceBaseUrl: string): string {
   const { resourceBaseUrl } = parseResourceAddressConfig(input);
@@ -20,7 +20,10 @@ export function verifyResourceBinding(input: unknown, expectedResourceBaseUrl: s
   return resourceBaseUrl;
 }
 
-export function verifyViewBinding(input: unknown, manifest: WebsiteReleaseManifest): void {
+export function verifyViewBinding(
+  input: unknown,
+  manifest: PublishedWebsiteResourceManifest,
+): void {
   const { views } = parseResourceAddressConfig(input);
   const expected = bindingFromManifest(manifest);
   if (
@@ -33,7 +36,7 @@ export function verifyViewBinding(input: unknown, manifest: WebsiteReleaseManife
 
 export async function verifyBuiltResource(
   request: typeof fetch = fetch,
-  file = new URL(`../dist/client/${builtResourceFile}`, import.meta.url),
+  file = new URL(`../dist/client/${builtResourceBindingFile}`, import.meta.url),
   expectedResourceBaseUrl = requireRemoteResources(resolveResourceConfig("production")),
 ) {
   const binding: unknown = JSON.parse(await readFile(file, "utf8"));

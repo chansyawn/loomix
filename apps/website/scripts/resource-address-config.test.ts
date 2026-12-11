@@ -1,10 +1,15 @@
+import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { withResourceAddressConfig } from "./resource-address-config.ts";
 
-const views = { formatVersion: 1, locale: "zh-CN", gameVersion: "test" } as const;
+const views = {
+  formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+  locale: "zh-CN",
+  gameVersion: "test",
+} as const;
 
 const roots: string[] = [];
 const original =

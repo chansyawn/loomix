@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { digest, hashFile } from "./hashing.ts";
 import type { FileHash } from "./hashing.ts";
 import { artifactsRoot, assertIdentity, within } from "../paths.ts";
@@ -75,7 +75,7 @@ export function stageOutput(kind: StageKind, id: string, upstreamDirectory: stri
   assertIdentity(id, kind);
   const version = namedStage.exec(path.basename(upstreamDirectory))?.[1];
   if (!version) throw new Error(`Invalid upstream directory name: ${upstreamDirectory}`);
-  const label = kind === "resource-package" ? `${version}-f${FORMAT_VERSION}` : version;
+  const label = kind === "resource-package" ? `${version}-f${DATASET_FORMAT_VERSION}` : version;
   return {
     id,
     directory: within(artifactsRoot(), `${stageFolders[kind]}/${label}${stageSuffix(id)}`),

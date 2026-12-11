@@ -4,7 +4,8 @@ import {
   viewFile,
   WebsiteImageInventorySchema,
   websiteViewPaths,
-  type WebsiteResourceManifest,
+  type PublishedWebsiteResourceManifest,
+  type WebsiteFileDigest,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
 import { sha256 } from "./release.ts";
@@ -22,10 +23,9 @@ export function verifyViewInventory(resources: WebsiteResources): void {
 }
 
 export function readViewImageInventory(
-  manifest: Pick<WebsiteResourceManifest, "views">,
+  descriptor: WebsiteFileDigest | undefined,
   bytes: Uint8Array,
 ) {
-  const descriptor = manifest.views?.imageInventory;
   if (!descriptor || bytes.length !== descriptor.bytes || sha256(bytes) !== descriptor.sha256)
     throw new Error("网站图片库存校验失败");
   const rows = WebsiteImageInventorySchema.parse(JSON.parse(Buffer.from(bytes).toString("utf8")));
@@ -38,7 +38,7 @@ export function createViewVerifier(resources: WebsiteResources, inventory: Uint8
   verifyViewInventory(resources);
   const { manifest, imageIndex } = resources;
   const images = new Map(imageIndex.images.map((entry) => [entry.sha256, entry]));
-  const declared = readViewImageInventory(manifest, inventory);
+  const declared = readViewImageInventory(manifest.views?.imageInventory, inventory);
   for (const [hash, image] of declared) {
     const source = images.get(hash);
     if (
@@ -53,14 +53,11 @@ export function createViewVerifier(resources: WebsiteResources, inventory: Uint8
 }
 
 export function createPublishedViewVerifier(
-  { locale }: Pick<WebsiteResourceManifest, "locale">,
+  { locale }: Pick<PublishedWebsiteResourceManifest, "locale">,
   declared: ReturnType<typeof readViewImageInventory>,
 ) {
   const unused = new Set(declared.keys());
-  function verify(
-    file: NonNullable<WebsiteResourceManifest["views"]>["files"][number],
-    bytes: Buffer,
-  ) {
+  function verify(file: PublishedWebsiteResourceManifest["views"]["files"][number], bytes: Buffer) {
     if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
       throw new Error(`网站资料文档校验失败：${file.path}`);
     const kind = file.path.slice(locale.length + 1, -".json".length);

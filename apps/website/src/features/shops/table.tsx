@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/ui/components/table";
-import type { ShopPrices, ShopRow } from "./data";
+import type { ShopView, ShopRow } from "./data";
 import { MissingPrice, RecycleValue } from "./price-values";
 import { PurchaseQuotes } from "./purchase-quotes";
 import type { ShopSearch, shopSortOptions } from "./query";
@@ -39,7 +39,7 @@ export function ShopPriceTable({
   search,
   onSort,
 }: {
-  data: ShopPrices;
+  data: ShopView;
   rows: ShopRow[];
   options: ReturnType<typeof shopSortOptions>;
   search: ShopSearch;
@@ -51,7 +51,7 @@ export function ShopPriceTable({
   const glenns = shopId === "glennsGoods";
   const categoryColumn = glenns ? "catalog" : wardrobe ? "wardrobe" : undefined;
   let purchaseWidth = 96;
-  for (const { purchase } of data.rows.values()) {
+  for (const { purchase } of data.rowsByItemId.values()) {
     const needsDetailedCell = purchase.some(
       ({ price, note }) => price.kind !== "fixed" || (!glenns && note !== undefined),
     );

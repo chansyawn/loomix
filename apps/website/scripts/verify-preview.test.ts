@@ -1,3 +1,4 @@
+import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { expect, test, vi } from "vite-plus/test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -9,14 +10,18 @@ import { verifyPreview, retryPreview } from "./verify-preview.ts";
 
 vi.mock("node:timers/promises", () => ({ setTimeout: vi.fn().mockResolvedValue(undefined) }));
 
-const views = { formatVersion: 1, locale: "zh-CN", gameVersion: "test" } as const;
+const views = {
+  formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+  locale: "zh-CN",
+  gameVersion: "test",
+} as const;
 
 const resourceBaseUrl = "https://assets.example.com/releases/current/";
 const previewOrigin = "https://pr-42.preview.loomix.fun";
 
 function previewResponse(pathname: string, base = resourceBaseUrl): Response {
   const headers = { "x-robots-tag": "noindex" };
-  if (pathname === "/resource-version.json")
+  if (pathname === "/resource-binding.json")
     return Response.json({ resourceBaseUrl: base, views }, { headers });
   const contentType = pathname === "/" ? "text/html" : "image/png";
   return new Response(null, { headers: { ...headers, "content-type": contentType } });

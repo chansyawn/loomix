@@ -6,11 +6,11 @@ import { SearchInput } from "@/ui/components/search-input";
 import { LookupFilters, QualityFilter } from "./filters";
 import { FlowerDyeingResults } from "./flower-dyeing-results";
 import { FlowerRelation } from "./flower-relation";
-import type { DyeingTopic } from "./model";
+import type { HairDyeingData } from "./model";
 import { flowerDyeingResults } from "./query";
 import { FlowerList, ResultCount } from "./recipe-materials";
 
-export function FlowerLookup({ data }: { data: DyeingTopic }) {
+export function FlowerLookup({ data }: { data: HairDyeingData }) {
   const [keyword, setKeyword] = useState("");
   const [quality, setQuality] = useState<number | null>(null);
   const [selectedId, setSelected] = useState<number | null>(null);

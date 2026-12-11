@@ -8,18 +8,22 @@ import svgr from "vite-plugin-svgr";
 import { lazyPlugins } from "vite-plus";
 import { localResources } from "./scripts/local-resources.ts";
 import { localViewBinding, repoRoot, resolveResourceConfig } from "./scripts/resource-config.ts";
-import { builtResourceFile } from "./scripts/built-resource.ts";
-import { WEBSITE_VIEW_FORMAT } from "@loomix/schema/website-resources";
+import { builtResourceBindingFile } from "./scripts/built-resource.ts";
+import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 
 const config = defineConfig(({ mode, command }) => {
   const resources = resolveResourceConfig(mode);
   const views =
     mode === "test"
-      ? { formatVersion: WEBSITE_VIEW_FORMAT, locale: "zh-CN", gameVersion: "test" }
+      ? { formatVersion: WEBSITE_VIEW_FORMAT_VERSION, locale: "zh-CN", gameVersion: "test" }
       : resources.source === "local"
         ? localViewBinding(resources.directory)
         : resources.views;
+  if (views.formatVersion !== WEBSITE_VIEW_FORMAT_VERSION)
+    throw new Error(
+      `网站资源绑定使用资料格式 ${views.formatVersion}，当前构建要求 ${WEBSITE_VIEW_FORMAT_VERSION}。请发布匹配格式的资源并更新绑定。`,
+    );
   const monitoring =
     command === "build" ? websiteMonitoring(mode, resources.resourceBaseUrl) : null;
   return {
@@ -69,13 +73,13 @@ const config = defineConfig(({ mode, command }) => {
       resources.source === "local" &&
         localResources(resources.directory, resources.resourceRoot, resources.packageId),
       resources.source === "remote" && {
-        name: "website-resource-version",
+        name: "website-resource-binding",
         apply: "build",
         generateBundle() {
           if (this.environment.name !== "client") return;
           this.emitFile({
             type: "asset",
-            fileName: builtResourceFile,
+            fileName: builtResourceBindingFile,
             source: JSON.stringify({
               resourceBaseUrl: resources.resourceBaseUrl,
               views,

@@ -8,18 +8,18 @@ export function websiteViewBinding() {
 const documents = new Map<string, Promise<unknown>>();
 
 export async function readWebsiteView<T>(
-  kind: ViewPath,
+  viewPath: ViewPath,
   request: typeof fetch = fetch,
 ): Promise<T> {
   const { locale } = websiteViewBinding();
-  const url = resourceUrl(viewFile(locale, kind));
+  const url = resourceUrl(viewFile(locale, viewPath));
   const cached = request === fetch ? documents.get(url) : undefined;
   if (cached) return (await cached) as T;
   const pending = (async () => {
     const response = await request(url);
-    if (response.status === 404 && kind.startsWith("details/")) throw notFound();
-    if (!response.ok) throw new Error(`无法加载网站资料 ${kind}：${response.status}`);
-    return decodeView(await response.json(), locale, kind).data;
+    if (response.status === 404 && viewPath.startsWith("details/")) throw notFound();
+    if (!response.ok) throw new Error(`无法加载网站资料 ${viewPath}：${response.status}`);
+    return decodeView(await response.json(), locale, viewPath).data;
   })();
   if (request === fetch) documents.set(url, pending);
   try {

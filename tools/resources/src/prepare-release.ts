@@ -1,15 +1,15 @@
 import {
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteReleaseManifestSchema,
-  type WebsiteReleaseManifest,
+  PublishedWebsiteResourceManifestSchema,
+  type PublishedWebsiteResourceManifest,
 } from "@loomix/schema/website-resources";
 import { sha256 } from "./release.ts";
 import type { DocumentFile, LocalImageFile, ValidatedWebsiteResources } from "./validate.ts";
 import { readViewImageInventory } from "./views.ts";
 
 export interface PreparedWebsiteRelease {
-  manifest: WebsiteReleaseManifest;
+  manifest: PublishedWebsiteResourceManifest;
   manifestSha256: string;
   documents: DocumentFile[];
   imageFiles: LocalImageFile[];
@@ -23,14 +23,14 @@ export function prepareWebsiteRelease(content: ValidatedWebsiteResources): Prepa
     sha256: searchHash,
     bytes: searchBytes,
   } = files.find(({ kind }) => kind === "search-index")!;
-  const manifest = WebsiteReleaseManifestSchema.parse({
+  const manifest = PublishedWebsiteResourceManifestSchema.parse({
     ...context,
     views,
     searchIndex: { sha256: searchHash, bytes: searchBytes },
   });
   const documents = new Map(content.documents.map((document) => [document.key, document]));
   const inventory = documents.get(WEBSITE_IMAGE_INVENTORY_FILE)!;
-  const images = readViewImageInventory(manifest, inventory.bytes);
+  const images = readViewImageInventory(manifest.views.imageInventory, inventory.bytes);
   const bytes = Buffer.from(JSON.stringify(manifest, null, 2) + "\n");
   const manifestSha256 = sha256(bytes);
   return {

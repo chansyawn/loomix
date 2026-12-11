@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/omnidex/dress-up/swatch-face";
 import { cn } from "@/ui/lib/utils";
 import { FlowerRelation } from "./flower-relation";
-import type { DyeFlower, DyeGroup, DyeingTopic, DyeRecipe } from "./model";
+import type { DyeFlower, DyeGroup, HairDyeingData, DyeRecipe } from "./model";
 import { flowersForQuality } from "./query";
 
 export function CandidateShades({ group }: { group: DyeGroup }) {
@@ -89,7 +89,7 @@ export function RecipeMaterials({
   recipe,
   quality,
 }: {
-  data: DyeingTopic;
+  data: HairDyeingData;
   recipe: DyeRecipe;
   quality: number | null;
 }) {

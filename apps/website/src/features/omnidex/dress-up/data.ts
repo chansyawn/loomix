@@ -1,4 +1,5 @@
 import { readWebsiteView } from "@/features/resources/views";
+import { dressUpViewPaths } from "@loomix/schema/website-resources";
 import type { OmnidexIndexes } from "../data/indexes";
 import type {
   DressUpAppearance,
@@ -104,5 +105,5 @@ export function projectDressUpView(data: DressUpData, view: View) {
 export async function loadDressUp(
   view: View,
 ): Promise<DressUpData & { viewCounts?: Record<View, number> }> {
-  return readWebsiteView<ReturnType<typeof projectDressUpView>>(`lists/dress-up/${view}`);
+  return readWebsiteView<ReturnType<typeof projectDressUpView>>(dressUpViewPaths[view]);
 }

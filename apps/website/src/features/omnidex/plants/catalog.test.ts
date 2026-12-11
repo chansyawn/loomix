@@ -41,9 +41,7 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
     { id: 56000, harvest: { id: 2 } },
   ]);
   const rows = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
-    queryPlants(plants, "harvestablePlants", { ...emptyQuery(), ...patch }).rows.map(
-      (row) => row.id,
-    );
+    queryPlants(plants, "stocks", { ...emptyQuery(), ...patch }).rows.map((row) => row.id);
   expect(rows({})).toEqual([1001, 56000]);
   expect(rows({ categories: ["作物株"] })).toEqual([1001]);
   expect(rows({ categories: ["花株"] })).toEqual([56000]);
@@ -69,17 +67,13 @@ test("植株分类可检索同名生长阶段，按物品编号区分并关联�
     imageIndexFixture(catalog),
     createGameplayTagIndex(gameplayTags.tags),
   );
-  expect(filterGroups(plants, "harvestablePlants")[0].options).toEqual([
+  expect(filterGroups(plants, "stocks")[0].options).toEqual([
     { label: "生长阶段", value: "生长阶段" },
   ]);
   const query = { ...emptyQuery(), categories: ["生长阶段"], q: "fanqiemiao" };
-  expect(queryPlants(plants, "harvestablePlants", query).rows.map((row) => row.id)).toEqual([
-    50161, 50162,
-  ]);
-  expect(queryPlants(plants, "harvestablePlants", { ...query, categories: ["作物株"] }).total).toBe(
-    0,
-  );
-  const detail = plantsDetail(plants, "harvestablePlants", 50162);
+  expect(queryPlants(plants, "stocks", query).rows.map((row) => row.id)).toEqual([50161, 50162]);
+  expect(queryPlants(plants, "stocks", { ...query, categories: ["作物株"] }).total).toBe(0);
+  const detail = plantsDetail(plants, "stocks", 50162);
   expect(detail).toMatchObject({
     kind: "growthStage",
     record: { id: 50162, stockCategory: "生长阶段" },

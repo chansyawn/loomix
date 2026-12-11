@@ -1,7 +1,7 @@
 import {
   viewFile,
   websiteViewPaths,
-  WEBSITE_VIEW_FORMAT,
+  WEBSITE_VIEW_FORMAT_VERSION,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
 import { expect, test } from "vite-plus/test";
@@ -17,13 +17,13 @@ function detailBytes(id: number) {
   const record = { id, name: "材料" };
   return Buffer.from(
     JSON.stringify({
-      formatVersion: WEBSITE_VIEW_FORMAT,
+      formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
       locale: "zh-CN",
-      kind: "details/catalog/1",
+      viewPath: "details/catalog/1",
       images: [],
       data: {
         id,
-        record: { ...record, record },
+        entry: { ...record, record },
         model: { category: "miscellaneous", detail: {}, navigation: [] },
         overview: { memberships: [], hasUnconfirmedMembership: false },
       },
@@ -41,7 +41,7 @@ function fixture(detail: Buffer) {
     return { path, bytes: bytes.length, sha256: sha256(bytes) };
   });
   const views: NonNullable<WebsiteResources["manifest"]["views"]> = {
-    formatVersion: WEBSITE_VIEW_FORMAT,
+    formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
     files,
     imageInventory: { bytes: inventory.length, sha256: sha256(inventory) },
   };

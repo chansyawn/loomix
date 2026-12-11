@@ -25,7 +25,7 @@ export function prepareCatalogEntry(entryId: string, request: typeof fetch = fet
   return {
     request: document.then(restoreCatalogEntry),
     imageAspect: document.then(
-      ({ record }) => catalogDetailImageAspect(record.record),
+      ({ entry }) => catalogDetailImageAspect(entry.record),
       () => null,
     ),
   };
@@ -38,7 +38,7 @@ export function buildCatalogDetailDocument(data: CatalogDetailData, id: number, 
   const model = catalogEntryDetail(data, id);
   const item = "kind" in record ? catalogItemDetails(dataset, data, model, record) : undefined;
   return {
-    record: row,
+    entry: row,
     model,
     overview: entryOverview(data, row),
     ...item?.detail,

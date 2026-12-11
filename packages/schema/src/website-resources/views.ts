@@ -1,14 +1,30 @@
 import { z } from "zod";
 import { hasCatalogItemDetail } from "../catalog/index.ts";
+import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
 import { ContextSchema, HashSchema, IdSchema } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 
-export const WEBSITE_VIEW_FORMAT = 1;
+export const WEBSITE_VIEW_FORMAT_VERSION = 2;
 export const WEBSITE_IMAGE_INVENTORY_FILE = "image-inventory.json";
 export const detailKinds = ["catalog", "neighbors", "starsea-islets", "vignettes"] as const;
 export type DetailKind = (typeof detailKinds)[number];
-export const listPaths = [
+export const dressUpViewPaths = {
+  items: "lists/dress-up/items",
+  outfits: "lists/dress-up/outfits",
+  appearances: "lists/dress-up/appearances",
+  neighborOutfit: "lists/dress-up/neighbor-outfits",
+  toolSkins: "lists/dress-up/tool-skins",
+} as const;
+export const shopSlugs = {
+  glennsGoods: "glenns-goods",
+  loomixMart: "loomix-mart",
+  neighborWardrobe: "neighbor-wardrobe",
+  galacticBazaar: "galactic-bazaar",
+  giftarium: "giftarium",
+} as const satisfies Record<ShopId, string>;
+
+export const staticViewPaths = [
   "home/birthdays",
   "lists/catalog",
   "lists/furniture",
@@ -17,29 +33,21 @@ export const listPaths = [
   "lists/neighbors",
   "lists/starsea",
   "lists/vignettes",
-  "lists/dress-up/items",
-  "lists/dress-up/outfits",
-  "lists/dress-up/appearances",
-  "lists/dress-up/neighborOutfit",
-  "lists/dress-up/toolSkins",
+  ...Object.values(dressUpViewPaths),
   "lists/plants/items",
   "lists/plants/series",
   "lists/plants/seeds",
-  "lists/plants/harvestablePlants",
+  "lists/plants/stocks",
   "lists/dishes/items",
   "lists/dishes/series",
   "lists/dishes/ingredients",
-  "shops/glennsGoods",
-  "shops/loomixMart",
-  "shops/neighborWardrobe",
-  "shops/galacticBazaar",
-  "shops/giftarium",
-  "topics/flowers",
-  "topics/hair-dyeing",
-  "topics/fertilizer",
+  ...Object.values(shopSlugs).map((slug) => `shops/${slug}` as const),
+  "tools/flowers",
+  "tools/hair-dyeing",
+  "tools/fertilizer",
 ] as const;
-export type ViewPath = (typeof listPaths)[number] | `details/${DetailKind}/${number}`;
-const staticPaths = new Set<string>(listPaths);
+export type ViewPath = (typeof staticViewPaths)[number] | `details/${DetailKind}/${number}`;
+const staticPaths = new Set<string>(staticViewPaths);
 const detailPath = /^details\/(catalog|neighbors|starsea-islets|vignettes)\/([1-9]\d*)$/;
 
 export function detailId(value: string): number | null {
@@ -65,7 +73,7 @@ export function isViewFile(file: string): boolean {
 export function websiteViewPaths(dataset: Dataset): ViewPath[] {
   const { catalog, neighbors, starsea, vignettes } = dataset;
   return [
-    ...listPaths,
+    ...staticViewPaths,
     ...catalog.items.filter(hasCatalogItemDetail).map(({ id }) => `details/catalog/${id}` as const),
     ...catalog.collections.map(({ id }) => `details/catalog/${id}` as const),
     ...neighbors.neighbors.map(({ id }) => `details/neighbors/${id}` as const),
@@ -84,7 +92,7 @@ const namedRecord = detailRecord.extend({ name: z.string() });
 const detailEntry = namedRecord.extend({ record: namedRecord });
 const detailSchemas = {
   catalog: detailRecord.extend({
-    record: detailEntry,
+    entry: detailEntry,
     model: z.object({ category: z.string(), detail: z.object({}), navigation: list }),
     overview: z.object({ memberships: list, hasUnconfirmedMembership: z.boolean() }),
   }),
@@ -130,10 +138,10 @@ const dishes = z.object({
   viewCounts: counts,
 });
 const shop = z.object({
-  data: z.object({ rows: map, purchaseCurrencies: map }).nullable(),
-  shops: list,
+  currentShop: z.object({ rowsByItemId: map, purchaseCurrencies: map }).nullable(),
+  visibleShops: list,
 });
-const listSchemas = {
+const staticViewSchemas = {
   "home/birthdays": list,
   "lists/catalog": z.object({
     rows: list,
@@ -155,33 +163,33 @@ const listSchemas = {
   "lists/neighbors": z.object({ neighbors: list, galaxies: list }),
   "lists/starsea": z.object({ regions: list, islets: list }),
   "lists/vignettes": list,
-  "lists/dress-up/items": dressUp,
-  "lists/dress-up/outfits": dressUp,
-  "lists/dress-up/appearances": dressUp,
-  "lists/dress-up/neighborOutfit": dressUp,
-  "lists/dress-up/toolSkins": dressUp,
+  [dressUpViewPaths.items]: dressUp,
+  [dressUpViewPaths.outfits]: dressUp,
+  [dressUpViewPaths.appearances]: dressUp,
+  [dressUpViewPaths.neighborOutfit]: dressUp,
+  [dressUpViewPaths.toolSkins]: dressUp,
   "lists/plants/items": plants,
   "lists/plants/series": plants,
   "lists/plants/seeds": plants,
-  "lists/plants/harvestablePlants": plants,
+  "lists/plants/stocks": plants,
   "lists/dishes/items": dishes,
   "lists/dishes/series": dishes,
   "lists/dishes/ingredients": dishes.extend({
     ingredientBrowse: z.object({ itemsById: map, recipeCounts: map }),
   }),
-  "shops/glennsGoods": shop,
-  "shops/loomixMart": shop,
-  "shops/neighborWardrobe": shop,
-  "shops/galacticBazaar": shop,
+  "shops/glenns-goods": shop,
+  "shops/loomix-mart": shop,
+  "shops/neighbor-wardrobe": shop,
+  "shops/galactic-bazaar": shop,
   "shops/giftarium": shop,
-  "topics/flowers": list,
-  "topics/hair-dyeing": z.object({ colors: list, flowersById: map, groupsByColors: map }),
-  "topics/fertilizer": z.object({ blend: z.object({}), index: z.object({}), items: map }),
-} satisfies Record<(typeof listPaths)[number], z.ZodType>;
+  "tools/flowers": list,
+  "tools/hair-dyeing": z.object({ colors: list, flowersById: map, groupsByColors: map }),
+  "tools/fertilizer": z.object({ blend: z.object({}), index: z.object({}), items: map }),
+} satisfies Record<(typeof staticViewPaths)[number], z.ZodType>;
 const viewDocument = z.strictObject({
-  formatVersion: z.literal(WEBSITE_VIEW_FORMAT),
+  formatVersion: z.literal(WEBSITE_VIEW_FORMAT_VERSION),
   locale: ContextSchema.shape.locale,
-  kind: z.string().refine(isViewPath),
+  viewPath: z.string().refine(isViewPath),
   images: image.array(),
   data: z.unknown(),
 });
@@ -192,11 +200,11 @@ export function createViewEncoder(index: ImageIndex, locale: Dataset["context"][
   const byPath = new Map(
     index.images.map(({ file, sha256, width, height }) => [file, { sha256, width, height }]),
   );
-  return (kind: ViewPath, value: unknown) => {
+  return (viewPath: ViewPath, value: unknown) => {
     const images: ImageFile[] = [];
     const imagePositions = new Map<string, number>();
     const encoded = JSON.stringify(value, (_key, value: unknown) => {
-      if (typeof value === "function") throw new Error(`网站资料包含函数：${kind}`);
+      if (typeof value === "function") throw new Error(`网站资料包含函数：${viewPath}`);
       if (value instanceof Map) return { $map: [...value] };
       if (value instanceof Set) return { $set: [...value] };
       if (typeof value !== "string" || !assetPath.test(value)) return value;
@@ -211,16 +219,20 @@ export function createViewEncoder(index: ImageIndex, locale: Dataset["context"][
       return { $image: index };
     });
     const data: unknown = JSON.parse(encoded);
-    return { formatVersion: WEBSITE_VIEW_FORMAT, locale, kind, images, data };
+    return { formatVersion: WEBSITE_VIEW_FORMAT_VERSION, locale, viewPath, images, data };
   };
 }
 
-export function decodeView(input: unknown, locale: Dataset["context"]["locale"], kind: ViewPath) {
+export function decodeView(
+  input: unknown,
+  locale: Dataset["context"]["locale"],
+  viewPath: ViewPath,
+) {
   const document = viewDocument.parse(input);
-  if (document.kind !== kind || document.locale !== locale)
-    throw new Error(`网站资料的类型或语言不符：${kind}`);
+  if (document.viewPath !== viewPath || document.locale !== locale)
+    throw new Error(`网站资料的路径或语言不符：${viewPath}`);
   if (new Set(document.images.map(({ sha256 }) => sha256)).size !== document.images.length)
-    throw new Error(`网站资料的图片表存在重复记录：${kind}`);
+    throw new Error(`网站资料的图片表存在重复记录：${viewPath}`);
   const usedImages = new Set<number>();
   function restore(value: unknown): unknown {
     if (Array.isArray(value)) return value.map(restore);
@@ -228,42 +240,42 @@ export function decodeView(input: unknown, locale: Dataset["context"]["locale"],
     if ("$image" in value) {
       const position = value.$image;
       if (typeof position !== "number" || !Number.isInteger(position) || !document.images[position])
-        throw new Error(`网站资料的图片引用无效：${kind}`);
+        throw new Error(`网站资料的图片引用无效：${viewPath}`);
       usedImages.add(position);
       return `assets/${document.images[position].sha256}.webp`;
     }
     if ("$map" in value) {
-      if (!Array.isArray(value.$map)) throw new Error(`网站资料的映射无效：${kind}`);
+      if (!Array.isArray(value.$map)) throw new Error(`网站资料的映射无效：${viewPath}`);
       return new Map<unknown, unknown>(
         value.$map.map((entry: unknown) => {
           if (!Array.isArray(entry) || entry.length !== 2)
-            throw new Error(`网站资料的映射项无效：${kind}`);
+            throw new Error(`网站资料的映射项无效：${viewPath}`);
           return [restore(entry[0]), restore(entry[1])];
         }),
       );
     }
     if ("$set" in value) {
-      if (!Array.isArray(value.$set)) throw new Error(`网站资料的集合无效：${kind}`);
+      if (!Array.isArray(value.$set)) throw new Error(`网站资料的集合无效：${viewPath}`);
       return new Set<unknown>(value.$set.map(restore));
     }
     return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, restore(entry)]));
   }
   const data = restore(document.data);
   if (usedImages.size !== document.images.length)
-    throw new Error(`网站资料的图片表存在未引用记录：${kind}`);
-  const path = detailPath.exec(kind);
+    throw new Error(`网站资料的图片表存在未引用记录：${viewPath}`);
+  const path = detailPath.exec(viewPath);
   if (path) {
     const type = path[1] as DetailKind;
     const id = Number(path[2]);
     const entry = detailSchemas[type].parse(data);
     if (
       entry.id !== id ||
-      ("record" in entry && (entry.record.id !== id || entry.record.record.id !== id)) ||
+      ("entry" in entry && (entry.entry.id !== id || entry.entry.record.id !== id)) ||
       ("neighbor" in entry && entry.neighbor.id !== id)
     )
-      throw new Error(`网站详情的条目 ID 不符：${kind}`);
+      throw new Error(`网站详情的条目 ID 不符：${viewPath}`);
   } else {
-    listSchemas[kind as (typeof listPaths)[number]].parse(data);
+    staticViewSchemas[viewPath as (typeof staticViewPaths)[number]].parse(data);
   }
   return { data, images: document.images };
 }

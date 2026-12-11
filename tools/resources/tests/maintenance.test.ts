@@ -1,9 +1,9 @@
 import { expect, test, vi } from "vite-plus/test";
 import {
-  listPaths,
+  staticViewPaths,
   viewFile,
   WEBSITE_IMAGE_INVENTORY_FILE,
-  WEBSITE_VIEW_FORMAT,
+  WEBSITE_VIEW_FORMAT_VERSION,
   WEBSITE_RESOURCE_MANIFEST_FILE,
 } from "@loomix/schema/website-resources";
 import { applyCleanup, listReleases, planCleanup, runCleanup } from "../src/maintenance.ts";
@@ -40,7 +40,11 @@ function fixture() {
       for (const key of keys) objects.delete(key);
     },
   };
-  const release = (id: string, images: ReturnType<typeof image>[], legacy = false) => {
+  const release = (
+    id: string,
+    images: ReturnType<typeof image>[],
+    format: "current" | "previous-views" | "legacy-manifest" = "current",
+  ) => {
     const prefix = `releases/${id}/`;
     const inventory = Buffer.from(
       JSON.stringify(images.map(({ sha256 }) => ({ sha256, bytes: 1, width: 1, height: 1 }))),
@@ -53,13 +57,22 @@ function fixture() {
         source,
         searchIndex: digest,
         views: {
-          formatVersion: WEBSITE_VIEW_FORMAT,
-          files: listPaths.map((kind) => ({ path: viewFile(context.locale, kind), ...digest })),
+          formatVersion: format === "previous-views" ? 1 : WEBSITE_VIEW_FORMAT_VERSION,
+          files:
+            format === "previous-views"
+              ? [{ path: "zh-CN/topics/flowers.json", ...digest }]
+              : staticViewPaths.map((kind) => ({
+                  path: viewFile(context.locale, kind),
+                  ...digest,
+                })),
           imageInventory: digest,
         },
       }),
     );
-    put(`${prefix}${legacy ? "release.json" : WEBSITE_RESOURCE_MANIFEST_FILE}`, manifest);
+    put(
+      `${prefix}${format === "legacy-manifest" ? "release.json" : WEBSITE_RESOURCE_MANIFEST_FILE}`,
+      manifest,
+    );
     json(`${prefix}_complete.json`, {
       release: id,
       manifestSha256: sha256(manifest),
@@ -78,7 +91,7 @@ test("清理指定版本和超龄孤儿，保留跨版本图片、占号和较�
   const fresh = image("fresh", recent);
   release("live", [shared]);
   release("selected", [shared, orphan]);
-  release("retained", [retained]);
+  release("retained", [retained], "previous-views");
   json("releases/selected/_retired.json", { release: "selected" });
   json("releases/retained/_retired.json", { release: "retained" });
   json("releases/abandoned/_upload.json", {});
@@ -114,7 +127,7 @@ test("保留旧资源版本时拒绝清理，选中退役后保留新版共用�
   const shared = image("shared");
   const orphan = image("orphan");
   release("current", [shared]);
-  release("legacy", [shared, orphan], true);
+  release("legacy", [shared, orphan], "legacy-manifest");
   await expect(planCleanup(store, [], now)).rejects.toThrow(
     "releases/legacy/resource-manifest.json",
   );

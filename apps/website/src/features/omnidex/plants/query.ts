@@ -23,7 +23,7 @@ function options(values: (string | null)[]): Option[] {
 }
 
 export function filterGroups(data: PlantsData, view: View = "items"): FilterGroup[] {
-  if (view === "harvestablePlants")
+  if (view === "stocks")
     return [
       {
         key: "categories",
@@ -134,7 +134,7 @@ function sortRecords<T extends { name: string; quality: number | null }>(rows: T
 export function queryPlants(data: PlantsData, view: View, query: ViewQuery) {
   const matchesName = createNameMatcher(query.q);
   const memberships = indexMembership(data.series, (group) => group.plantIds);
-  if (view === "harvestablePlants") {
+  if (view === "stocks") {
     const rows = data.stocks.filter(
       (stock) => matchesName(stock.name) && matches(query.categories, [stock.stockCategory]),
     );

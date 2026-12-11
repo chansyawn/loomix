@@ -1,3 +1,4 @@
+import { WEBSITE_VIEW_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -8,9 +9,13 @@ import { sha256 } from "../../../tools/resources/src/release.ts";
 import { prepareWebsiteRelease } from "@loomix/resources/release";
 import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import { writeDerivedFixture } from "../../../tools/resources/tests/fixture.ts";
-import { builtResourceFile, verifyBuiltResource } from "./built-resource.ts";
+import { builtResourceBindingFile, verifyBuiltResource } from "./built-resource.ts";
 
-const views = { formatVersion: 1, locale: "zh-CN", gameVersion: "test" } as const;
+const views = {
+  formatVersion: WEBSITE_VIEW_FORMAT_VERSION,
+  locale: "zh-CN",
+  gameVersion: "test",
+} as const;
 
 const resourceBaseUrl = "https://assets.example.com/releases/current/";
 const directories: string[] = [];
@@ -24,7 +29,7 @@ afterEach(async () => {
 async function fixture() {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-built-resource-"));
   directories.push(directory);
-  const file = pathToFileURL(path.join(directory, builtResourceFile));
+  const file = pathToFileURL(path.join(directory, builtResourceBindingFile));
   await writeDerivedFixture(directory);
   const release = prepareWebsiteRelease(await validateWebsiteResources(directory));
   const manifestBytes = release.documents

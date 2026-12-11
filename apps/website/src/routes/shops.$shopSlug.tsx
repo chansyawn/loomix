@@ -26,7 +26,7 @@ export const Route = createFileRoute("/shops/$shopSlug")({
   loader: async ({ params }) => {
     const id = shopIdFromSlug(params.shopSlug);
     if (!id) throw notFound();
-    const { data, shops } = await loadShop(id);
+    const { currentShop: data, visibleShops: shops } = await loadShop(id);
     const navigation: DetailNavigationData = { title: data.shop.name };
     return { data, navigation, shops };
   },

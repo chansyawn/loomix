@@ -3,7 +3,7 @@ import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import { flowerHybridizationSeries } from "@/features/omnidex/plants/flower-hybridization-series";
 
-export function projectFlowersTopic(catalog: Catalog, imageIndex: ImageIndex) {
+export function projectFlowerHybridization(catalog: Catalog, imageIndex: ImageIndex) {
   const resolveImage = createImageResolver(imageIndex);
   const plants = new Map(
     catalog.items
@@ -18,6 +18,6 @@ export function projectFlowersTopic(catalog: Catalog, imageIndex: ImageIndex) {
     .sort((left, right) => left.id - right.id);
 }
 
-export function loadFlowersTopic() {
-  return readWebsiteView<ReturnType<typeof projectFlowersTopic>>("topics/flowers");
+export function loadFlowerHybridization() {
+  return readWebsiteView<ReturnType<typeof projectFlowerHybridization>>("tools/flowers");
 }

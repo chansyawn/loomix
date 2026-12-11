@@ -4,9 +4,9 @@ import {
   assembleWebsiteResources,
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceManifestSchema,
+  LocalWebsiteResourceManifestSchema,
   type WebsiteResourceDocumentType,
-  type WebsiteResourceManifest,
+  type LocalWebsiteResourceManifest,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
 import { isMissingFile, readRegularFile } from "./files.ts";
@@ -63,9 +63,9 @@ export async function validateWebsiteResources(
     }
     throw cause;
   });
-  let manifest: WebsiteResourceManifest;
+  let manifest: LocalWebsiteResourceManifest;
   try {
-    manifest = WebsiteResourceManifestSchema.parse(JSON.parse(manifestBytes.toString("utf8")));
+    manifest = LocalWebsiteResourceManifestSchema.parse(JSON.parse(manifestBytes.toString("utf8")));
   } catch (cause) {
     throw new Error(
       `本地网站资源清单不符合当前契约。请重新提取、打包、验证并安装本地资源。${cause instanceof Error ? cause.message : String(cause)}`,

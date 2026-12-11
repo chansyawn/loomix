@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { Skeleton } from "@/ui/components/skeleton";
-import type { loadFertilizerTopic } from "./data";
+import type { loadFertilizerData } from "./data";
 import { BlendPanel } from "./blend-panel";
 import { IngredientPicker } from "./ingredient-picker";
 import {
@@ -13,9 +13,15 @@ import {
   type IngredientSelection,
 } from "./model";
 
-type Topic = Awaited<ReturnType<typeof loadFertilizerTopic>>;
+type FertilizerData = Awaited<ReturnType<typeof loadFertilizerData>>;
 
-export function FertilizerPage({ data, search = {} }: { data?: Topic; search?: FertilizerSearch }) {
+export function FertilizerPage({
+  data,
+  search = {},
+}: {
+  data?: FertilizerData;
+  search?: FertilizerSearch;
+}) {
   const levels = data ? selectableLevels(data.blend) : [];
   const initialLevel = levels.at(-1);
   return (
@@ -46,7 +52,7 @@ function Calculator({
   levels,
   initialLevel,
 }: {
-  data: Topic;
+  data: FertilizerData;
   search: FertilizerSearch;
   levels: readonly number[];
   initialLevel: number;

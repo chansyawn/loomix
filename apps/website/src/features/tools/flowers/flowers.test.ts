@@ -11,7 +11,7 @@ import {
   plantsDataFixture,
 } from "@/features/omnidex/plants/fixture";
 import { routeTree } from "@/routeTree.gen";
-import { projectFlowersTopic } from "./data";
+import { projectFlowerHybridization } from "./data";
 import { selectedFlowerSeries } from "./search";
 
 const image = `assets/${"a".repeat(64)}.webp`;
@@ -53,9 +53,12 @@ function flowersRouter(href: string) {
 afterEach(() => vi.unstubAllGlobals());
 
 test("专题与花朵、系列详情使用相同的成员、图片和有效配方", () => {
-  const topic = projectFlowersTopic(resources.catalog, imageIndexFixture(resources.catalog));
-  expect(topic.map(({ id }) => id)).toEqual([100, 200]);
-  expect(topic[0]).toEqual({
+  const series = projectFlowerHybridization(
+    resources.catalog,
+    imageIndexFixture(resources.catalog),
+  );
+  expect(series.map(({ id }) => id)).toEqual([100, 200]);
+  expect(series[0]).toEqual({
     id: lily.id,
     name: lily.name,
     members: [2, 1, 3].map((id) => ({ id, name: `花${id}`, image })),
@@ -74,7 +77,7 @@ test("专题与花朵、系列详情使用相同的成员、图片和有效配�
       view,
       Number(id),
     );
-    expect(detail).toMatchObject({ hybridization: [topic[0]] });
+    expect(detail).toMatchObject({ hybridization: [series[0]] });
   }
 });
 
@@ -89,7 +92,7 @@ test("组图时去重成员并过滤无法解析的亲本和产物", () => {
 
 test("未收录配方时返回空专题", () => {
   const { catalog } = catalogFixture();
-  const series = projectFlowersTopic(catalog, imageIndexFixture(catalog));
+  const series = projectFlowerHybridization(catalog, imageIndexFixture(catalog));
   expect(series).toEqual([]);
   expect(selectedFlowerSeries(series)).toBeUndefined();
 });

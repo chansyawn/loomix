@@ -19,7 +19,7 @@ export function plantsDetail(
   id: number,
   ingredients: IngredientsData | null = null,
 ) {
-  if (view === "harvestablePlants") {
+  if (view === "stocks") {
     const record = data.stocks.find((stock) => stock.id === id);
     if (!record) throw notFound();
     const seeds = data.stageSeedsById.get(id) ?? [];

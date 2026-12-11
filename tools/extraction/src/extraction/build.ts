@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { cacheRoot } from "../paths.ts";
 import {
   resolveStage,
@@ -83,7 +83,7 @@ export async function extract(
   const flowerHybridization = parseFlowerHybridization(flowerBytes, catalogSource);
   const identityInputs: ExtractionIdentity = {
     stageManifestVersion: STAGE_MANIFEST_VERSION,
-    formatVersion: FORMAT_VERSION,
+    formatVersion: DATASET_FORMAT_VERSION,
     environmentId,
     inputs: inputs.sha256,
     profileHash,
