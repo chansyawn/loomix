@@ -3,9 +3,7 @@ import type { CatalogEntryRow, CatalogIndex } from "../data/catalog";
 import { restoreOmnidexTagFilter } from "../tags";
 import type { FilterOption } from "../filter-types";
 
-export type CatalogBrowseRow = Omit<CatalogEntryRow, "record"> & {
-  record?: CatalogEntryRow["record"];
-};
+export type CatalogBrowseRow = Omit<CatalogEntryRow, "record">;
 export type CatalogBrowse = { rows: readonly CatalogBrowseRow[]; tags: CatalogIndex["tags"] };
 
 export function projectCatalogBrowse({ rows, tags }: CatalogIndex) {
@@ -25,8 +23,15 @@ export function projectCatalogBrowse({ rows, tags }: CatalogIndex) {
 }
 
 export async function loadCatalogBrowse(): Promise<CatalogBrowse> {
-  const { rows, tags } =
-    await readWebsiteView<ReturnType<typeof projectCatalogBrowse>>("lists/catalog");
+  return restoreCatalogBrowse(
+    await readWebsiteView<ReturnType<typeof projectCatalogBrowse>>("lists/catalog"),
+  );
+}
+
+export function restoreCatalogBrowse({
+  rows,
+  tags,
+}: ReturnType<typeof projectCatalogBrowse>): CatalogBrowse {
   const optionsById = new Map<number, FilterOption>();
   const walk = (option: FilterOption) => {
     optionsById.set(Number(option.value), option);

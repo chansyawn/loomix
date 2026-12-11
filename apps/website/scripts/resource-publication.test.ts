@@ -27,6 +27,10 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
 
+function requestPath(input: Parameters<typeof fetch>[0]) {
+  return new URL(input instanceof Request ? input.url : input).pathname;
+}
+
 async function fixture(publishedId = firstId) {
   const root = await mkdtemp(path.join(tmpdir(), "loomix-publication-"));
   roots.push(root);
@@ -67,8 +71,7 @@ async function fixture(publishedId = firstId) {
   });
   const request = vi.fn<typeof fetch>(async (input, init) => {
     expect(new Headers(init?.headers).get("Origin")).toBe("https://loomix.fun");
-    const url = input instanceof Request ? input.url : String(input);
-    const bytes = objects.get(new URL(url).pathname.slice(1));
+    const bytes = objects.get(requestPath(input).slice(1));
     return new Response(bytes ? new Uint8Array(bytes) : "missing", {
       status: bytes ? 200 : 404,
       headers: {
@@ -169,7 +172,7 @@ test("完整发布先校验本地资料再验收远程文件，最终指向实�
   expect(
     vi
       .mocked(dependencies.request)
-      .mock.calls.every(([input]) => String(input).includes(`/releases/${secondId}/`)),
+      .mock.calls.every(([input]) => requestPath(input).startsWith(`/releases/${secondId}/`)),
   ).toBe(true);
   expect(JSON.parse(await readFile(address, "utf8"))).toEqual({
     resourceBaseUrl: `https://assets.loomix.fun/releases/${secondId}/`,

@@ -5,15 +5,11 @@ import type { CatalogQuery, FilterKey } from "./search";
 import { categoryNames } from "../data/catalog";
 import type { CatalogBrowse } from "./data";
 
-function allRecords(data: CatalogBrowse) {
-  return data.rows.filter((row) => !row.record || !("memberKind" in row.record));
-}
-
 const intersects = (selected: string[], values: string[]) =>
   !selected.length || values.some((value) => selected.includes(value));
 export function queryCatalog(data: CatalogBrowse, query: CatalogQuery) {
   const matchesName = createNameMatcher(query.q);
-  const rows = allRecords(data).filter(
+  const rows = data.rows.filter(
     (row) =>
       matchesName(row.name) &&
       intersects(query.categories, [row.category]) &&
@@ -36,7 +32,6 @@ export function filterGroups(
   data: CatalogBrowse,
   selectedTags: string[] = [],
 ): FilterGroup<FilterKey>[] {
-  const rows = allRecords(data);
   const options = (values: Record<string, string>) =>
     Object.entries(values).map(([value, label]) => ({ value, label }));
   return [
@@ -54,7 +49,7 @@ export function filterGroups(
       label: "品阶",
       options: [
         ...qualityNames.map((label, id) => ({ value: String(id), label })),
-        ...(rows.some((row) => row.quality === null)
+        ...(data.rows.some((row) => row.quality === null)
           ? [{ value: "__missing", label: "未提供" }]
           : []),
       ],
