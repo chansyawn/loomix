@@ -9,9 +9,9 @@ export const SourceSchema = z.strictObject({
   resourceRevision: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   manifestId: z.string().regex(/^\d+$/),
 });
-export const FORMAT_VERSION = 47;
+export const DATASET_FORMAT_VERSION = 47;
 export const ContextSchema = z.strictObject({
-  formatVersion: z.literal(FORMAT_VERSION),
+  formatVersion: z.literal(DATASET_FORMAT_VERSION),
   datasetId: HashSchema,
   locale: z.enum(["zh-CN", "en-US"]),
 });

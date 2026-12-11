@@ -6,7 +6,7 @@ import { FilterPanel } from "../filter-panel";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { recordTableSorting } from "../sort";
-import type { IngredientsData } from "./model";
+import type { IngredientBrowseData } from "./model";
 import { ingredientFilterGroups, ingredientSelection, queryIngredients } from "./query";
 import { emptyIngredientsQuery, ingredientSortOptions } from "./search";
 import type { IngredientsQuery } from "./search";
@@ -21,7 +21,7 @@ export function IngredientsBrowser({
   layoutState,
   onQueryChange,
 }: {
-  data: IngredientsData;
+  data: IngredientBrowseData;
   query: IngredientsQuery;
   layoutState: ReturnType<typeof useListLayout>;
   onQueryChange: (patch: Partial<IngredientsQuery>, replace?: boolean) => void;

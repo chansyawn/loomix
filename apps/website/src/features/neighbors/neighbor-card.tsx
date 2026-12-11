@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { DisplayBase } from "@/features/wiki-pages/list-page/display-base";
 import { ResourceImage } from "@/features/resources/resource-image";
-import type { NeighborDetail } from "./data";
+import type { NeighborSummary } from "./view";
 import { useNeighborsOrigin } from "./navigation";
 
 const stageClass = "relative isolate aspect-5/4";
@@ -14,7 +14,7 @@ export function NeighborLink({
   className,
   children,
 }: {
-  neighbor: NeighborDetail;
+  neighbor: NeighborSummary;
   className?: string;
   children?: ReactNode;
 }) {
@@ -31,11 +31,11 @@ export function NeighborLink({
   );
 }
 
-export function galaxyNames(neighbor: NeighborDetail) {
+export function galaxyNames(neighbor: NeighborSummary) {
   return neighbor.galaxies.join("、");
 }
 
-export function NeighborCard({ neighbor }: { neighbor: NeighborDetail }) {
+export function NeighborCard({ neighbor }: { neighbor: NeighborSummary }) {
   const { name, portrait } = neighbor;
   const galaxies = galaxyNames(neighbor);
 

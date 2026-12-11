@@ -1,3 +1,9 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import { activeResourcePackageFile } from "@loomix/resources/website-resources";
+import { inventory } from "../workflow/hashing.ts";
+import { writeJson } from "../workflow/json.ts";
 import path from "node:path";
 import { websiteDirectory } from "../paths.ts";
 import { withLock } from "../workflow/lock.ts";
@@ -19,14 +25,27 @@ export async function installLocalResources(
         ? await verifyPackageForInstallation(resourcePackage, verification)
         : await verifyResourcePackage(resourcePackage);
       const prefix = `${WEBSITE_RESOURCE_DIRECTORY}/`;
-      await replaceLocalResources(
-        path.join(directory, WEBSITE_RESOURCE_DIRECTORY),
-        websiteDirectory,
-        manifest.outputs
-          .filter((file) => file.path.startsWith(prefix))
-          .map((file) => ({ ...file, path: file.path.slice(prefix.length) }))
-          .sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0)),
-      );
+      const expected = manifest.outputs
+        .filter((file) => file.path.startsWith(prefix))
+        .map((file) => ({ ...file, path: file.path.slice(prefix.length) }))
+        .sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
+      const output = path.join(websiteDirectory, "releases", resourcePackage.id);
+      if (fs.existsSync(output)) {
+        assert.deepEqual(await inventory(output), expected, "已安装版本的文件与资源包不符");
+      } else {
+        await replaceLocalResources(
+          path.join(directory, WEBSITE_RESOURCE_DIRECTORY),
+          output,
+          expected,
+        );
+      }
+      const pending = path.join(websiteDirectory, `.active-${randomUUID()}.json`);
+      try {
+        writeJson(pending, { packageId: resourcePackage.id });
+        fs.renameSync(pending, path.join(websiteDirectory, activeResourcePackageFile));
+      } finally {
+        fs.rmSync(pending, { force: true });
+      }
     });
   });
   return resourcePackage;

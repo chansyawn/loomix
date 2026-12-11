@@ -1,15 +1,11 @@
-import type { CatalogEntryRow } from "../data/catalog";
 import type { EntryOverview } from "./entry-overview";
 import { CatalogTitleMetadata, overviewFieldGroups } from "./overview-fields";
 import type { CatalogEntryDetail } from "./catalog-entry-detail";
 import { catalogDetailImageAspect } from "../category";
-import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { DetailPage } from "@/features/wiki-pages/detail-page/detail-page";
 import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
 import { dressUpDetailPresentation } from "../dress-up/detail-presentation";
-import type { HairDyeingRegion, ReadHairDyeing } from "../dress-up/hair-dyeing";
-import { useResource, type ResourceState } from "@/features/resources/use-resource";
-import type { readOutfitNeighbor } from "../neighbor-outfit/detail";
+import type { HairDyeingRegion } from "../dress-up/hair-dyeing";
 import { creaturesDetailPresentation } from "../creatures/detail-presentation";
 import { dishesDetailPresentation } from "../dishes/detail-presentation";
 import { furnitureDetailPresentation } from "../furniture/detail-presentation";
@@ -20,49 +16,35 @@ import type { CatalogDetailPresentation } from "./catalog-detail-presentation";
 import { catalogEntryNavigation } from "./detail-navigation";
 import { fertilizerDetailFields } from "./fertilizer-fields";
 import { gameplayUseSections } from "./gameplay-uses";
-import type { catalogGameplayUses } from "./gameplay-uses-model";
-import type { ItemRelationReaders } from "./item-relations";
+import type { CatalogDetailDocument } from "./entry-request";
 import {
   giftPreferenceGroup,
   isletRelationFields,
   outfitOwnerFields,
   relatedVignetteFields,
-  RelationLoadError,
 } from "./item-relation-presentation";
 import { useOmnidexOrigin } from "../navigation";
 import { QualityMarker } from "@/features/omnidex/quality";
 import { paymentShopFields, priceFields } from "./price-fields";
-import type { CardDetailsIndex, IngredientRecycleIndex } from "./card-data";
-import type { ShopRecycleQuote } from "@/features/shops/quotes";
-import { FlowerDyeingResults } from "../../topics/hair-dyeing/flower-dyeing-results";
+import type { CardDetailsIndex } from "./card-data";
+import type { IngredientRecyclePrices } from "../dishes/ingredient-prices";
+import { FlowerDyeingResults } from "../../tools/hair-dyeing/flower-dyeing-results";
 import { useElementScrollRestoration, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useRef } from "react";
 
 export function CatalogEntryPage({
-  record,
+  entry,
   model,
   overview,
-  readOwner,
+  owner,
   quotes,
   recycle,
   cardDetails,
   ingredientPrices,
   uses,
-  relations,
-  readHairDyeing,
-}: {
-  record: CatalogEntryRow;
-  model: CatalogEntryDetail;
-  overview: EntryOverview;
-  readOwner?: () => ReturnType<typeof readOutfitNeighbor>;
-  quotes?: ShopPurchaseQuotes[];
-  recycle?: readonly ShopRecycleQuote[];
-  cardDetails?: CardDetailsIndex;
-  ingredientPrices?: IngredientRecycleIndex;
-  uses?: ReturnType<typeof catalogGameplayUses>;
-  relations?: ItemRelationReaders;
-  readHairDyeing?: ReadHairDyeing;
-}) {
+  related,
+  hairDyeing,
+}: CatalogDetailDocument) {
   const content = useRef<HTMLDivElement>(null);
   const restore = useElementScrollRestoration({ id: wikiScrollId });
   const origin = useOmnidexOrigin();
@@ -71,67 +53,18 @@ export function CatalogEntryPage({
     structuralSharing: true,
   });
   const landedChapter = useRef<{ hash: string; historyKey?: string } | undefined>(undefined);
-  const pendingScroll = useRef<{ element: HTMLElement; from: number; to: number } | null>(null);
-  const pendingAnchor = useRef<string | undefined>(undefined);
-  function beforeRelationsChange() {
-    const element = findWikiScroll(content.current);
-    if (hash) {
-      const target = content.current?.querySelector<HTMLElement>(`#${CSS.escape(hash)}`);
-      if (
-        !target ||
-        (element && Math.abs(element.scrollTop - anchorScrollTop(element, target)) <= 1)
-      )
-        pendingAnchor.current = hash;
-    }
-    if (!element || !restore) return;
-    const maxScroll = Math.max(0, element.scrollHeight - element.clientHeight);
-    if (restore.scrollY > maxScroll && element.scrollTop === maxScroll)
-      pendingScroll.current = { element, from: maxScroll, to: restore.scrollY };
-  }
-  const owner = useResource(readOwner, beforeRelationsChange);
-  const gifts = useResource(relations?.gifts, beforeRelationsChange);
-  const islets = useResource(relations?.islets, beforeRelationsChange);
-  const vignettes = useResource(relations?.vignettes, beforeRelationsChange);
-  const flowerDyeing = useResource(relations?.flowerDyeing, beforeRelationsChange);
-  const fertilizer = useResource(relations?.fertilizer, beforeRelationsChange);
-  const utilityDyeing = useResource(relations?.utilityDyeing, beforeRelationsChange);
   useLayoutEffect(() => {
-    const element = findWikiScroll(content.current);
-    const target = hash
-      ? content.current?.querySelector<HTMLElement>(`#${CSS.escape(hash)}`)
-      : null;
-    const firstLanding =
-      target?.hasAttribute("data-detail-section") &&
-      (landedChapter.current?.hash !== hash || landedChapter.current?.historyKey !== historyKey);
-    if (firstLanding) landedChapter.current = { hash, historyKey };
-    const alignChapter = pendingAnchor.current === hash || (firstLanding && !restore);
-    pendingAnchor.current = undefined;
-    const scroll = pendingScroll.current;
-    pendingScroll.current = null;
-    if (target && element && alignChapter) element.scrollTop = anchorScrollTop(element, target);
-    else if (scroll && scroll.element.scrollTop === scroll.from)
-      scroll.element.scrollTop = scroll.to;
-  }, [
-    hash,
-    historyKey,
-    restore,
-    gifts,
-    islets,
-    vignettes,
-    flowerDyeing,
-    utilityDyeing,
-    owner,
-    fertilizer,
-  ]);
-  const useSections =
-    uses &&
-    gameplayUseSections(
-      { ...uses, vignette: vignettes?.status === "ready" ? vignettes.value.placements : [] },
-      vignettes?.status === "error" && (
-        <RelationLoadError label="小栖地布景用途" retry={vignettes.retry} />
-      ),
-    );
-  const hairDyeing = useResource(readHairDyeing);
+    if (
+      !hash ||
+      (landedChapter.current?.hash === hash && landedChapter.current.historyKey === historyKey)
+    )
+      return;
+    const target = content.current?.querySelector<HTMLElement>(`#${CSS.escape(hash)}`);
+    if (!target?.hasAttribute("data-detail-section")) return;
+    landedChapter.current = { hash, historyKey };
+    const scrollport = findWikiScroll(content.current);
+    if (scrollport && !restore) scrollport.scrollTop = anchorScrollTop(scrollport, target);
+  }, [hash, historyKey, restore]);
   const presentation = catalogDetailPresentation(
     model,
     overview.detailTags,
@@ -141,26 +74,25 @@ export function CatalogEntryPage({
   );
   const { image, classification, sections } = presentation;
   const detailSections = [...sections];
-  if (model.category === "miscellaneous") detailSections.push(...utilityUseSections(utilityDyeing));
-  const { acquisitionHints } = record.record;
+  if (model.category === "miscellaneous")
+    detailSections.push(...utilityUseSections(related?.utilityDyeing));
+  const { acquisitionHints } = entry.record;
   const acquisition =
-    "kind" in record.record &&
-    record.record.kind === "appearance" &&
-    record.record.initiallyAvailable
+    "kind" in entry.record && entry.record.kind === "appearance" && entry.record.initiallyAvailable
       ? ["初始可用", ...(acquisitionHints ?? [])]
       : (acquisitionHints ?? []);
   const acquisitionLabel =
-    "memberKind" in record.record
-      ? record.record.memberKind === "furniture"
+    "memberKind" in entry.record
+      ? entry.record.memberKind === "furniture"
         ? "套组获取提示"
         : "套装获取提示"
       : "获取方式";
   const groups = overviewFieldGroups(overview, presentation, {
     basicFields: outfitOwnerFields(owner),
-    ...isletRelationFields(islets),
+    ...isletRelationFields(related?.islets),
     relatedFields:
       model.category === "creatures" && model.detail.kind === "item"
-        ? relatedVignetteFields(vignettes)
+        ? relatedVignetteFields(related?.vignettes)
         : [],
     acquisitionFields: [
       {
@@ -171,47 +103,51 @@ export function CatalogEntryPage({
       },
       ...(model.category === "miscellaneous" ? paymentShopFields(model.paymentShops) : []),
     ],
-    fertilizerFields: fertilizerDetailFields(fertilizer),
-    priceFields: priceFields(record.name, quotes, recycle),
-    giftPreferences: giftPreferenceGroup(gifts),
+    fertilizerFields: fertilizerDetailFields(related?.fertilizer),
+    priceFields: priceFields(entry.name, quotes, recycle),
+    giftPreferences: giftPreferenceGroup(related?.gifts),
   });
-  if (useSections) detailSections.push(...useSections);
-  const dyeingContent =
-    flowerDyeing?.status === "error" ? (
-      <RelationLoadError label="花朵染发用途" retry={flowerDyeing.retry} />
-    ) : flowerDyeing?.status === "ready" && flowerDyeing.value ? (
-      <>
-        <p className="mb-3 text-xs text-muted-foreground">染发匹配色 · {flowerDyeing.value.tag}</p>
-        <FlowerDyeingResults
-          heading="h3"
-          flowerName={record.name}
-          results={flowerDyeing.value.results}
-        />
-      </>
-    ) : null;
-  if (dyeingContent)
-    detailSections.push({ id: "flower-dyeing", title: "用于染发", content: dyeingContent });
+  if (uses)
+    detailSections.push(
+      ...gameplayUseSections({ ...uses, vignette: related?.vignettes.placements ?? [] }),
+    );
+  const flowerDyeing = related?.flowerDyeing;
+  if (flowerDyeing)
+    detailSections.push({
+      id: "flower-dyeing",
+      title: "用于染发",
+      content: (
+        <>
+          <p className="mb-3 text-xs text-muted-foreground">染发匹配色 · {flowerDyeing.tag}</p>
+          <FlowerDyeingResults
+            heading="h3"
+            flowerName={entry.name}
+            results={flowerDyeing.results}
+          />
+        </>
+      ),
+    });
   return (
     <div ref={content}>
       <DetailPage
         image={image}
-        imageAspect={catalogDetailImageAspect(record.record)}
-        title={record.name}
-        titleLeading={record.quality !== null && <QualityMarker quality={record.quality} />}
+        imageAspect={catalogDetailImageAspect(entry.record)}
+        title={entry.name}
+        titleLeading={entry.quality !== null && <QualityMarker quality={entry.quality} />}
         titleMetadata={
           <CatalogTitleMetadata
-            row={record}
+            row={entry}
             classification={
-              "kind" in record.record && record.record.kind === "utilityItem"
+              "kind" in entry.record && entry.record.kind === "utilityItem"
                 ? "道具"
                 : classification
             }
           />
         }
         description={
-          record.description && (
+          entry.description && (
             <p className="text-sm/7 whitespace-pre-line text-muted-foreground">
-              {record.description}
+              {entry.description}
             </p>
           )
         }
@@ -226,9 +162,9 @@ export function CatalogEntryPage({
 function catalogDetailPresentation(
   model: CatalogEntryDetail,
   tags: EntryOverview["detailTags"],
-  hairDyeing: ResourceState<HairDyeingRegion[]> | undefined,
+  hairDyeing: HairDyeingRegion[] | undefined,
   cardDetails: CardDetailsIndex | undefined,
-  ingredientPrices: IngredientRecycleIndex | undefined,
+  ingredientPrices: IngredientRecyclePrices | undefined,
 ): CatalogDetailPresentation {
   switch (model.category) {
     case "furniture":

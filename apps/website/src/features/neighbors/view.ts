@@ -180,5 +180,25 @@ export function toNeighborsView(
   };
 }
 
-export type NeighborsData = ReturnType<typeof toNeighborsView>;
-export type NeighborDetail = NeighborsData["neighbors"][number];
+export type NeighborDetail = ReturnType<typeof toNeighborsView>["neighbors"][number];
+export type NeighborSummary = Pick<
+  NeighborDetail,
+  "id" | "name" | "stars" | "galaxies" | "portrait"
+>;
+export type NeighborsData = { neighbors: NeighborSummary[]; galaxies: string[] };
+
+export function projectNeighborList({
+  neighbors,
+  galaxies,
+}: ReturnType<typeof toNeighborsView>): NeighborsData {
+  return {
+    neighbors: neighbors.map(({ id, name, stars, galaxies, portrait }) => ({
+      id,
+      name,
+      stars,
+      galaxies,
+      portrait,
+    })),
+    galaxies,
+  };
+}

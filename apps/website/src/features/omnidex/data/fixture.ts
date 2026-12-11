@@ -4,8 +4,8 @@ import { createOmnidexIndexes } from "./indexes";
 import { createOmnidexProjections } from "./projections";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { emptyConceptIcons } from "@loomix/schema/assets";
-import { createHash } from "node:crypto";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { deriveWebsiteViews } from "../../../../scripts/resource-views/derive";
+import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
@@ -17,21 +17,20 @@ import {
   type Item,
 } from "@loomix/schema/catalog";
 import { ImageRefSchema, type ImageIndex, type ImageRef } from "@loomix/schema/assets";
-import { emptyFertilizerBlend } from "@loomix/schema/fertilizer-blend";
 import { emptyDataset } from "@loomix/schema/dataset";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import {
   buildSearchIndex,
-  documentPath,
-  WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceDocumentTypeSchema,
+  WEBSITE_SEARCH_INDEX_FILE,
+  createViewEncoder,
+  viewFile,
 } from "@loomix/schema/website-resources";
 import { referencedImages } from "@loomix/schema/dataset/images";
 import type { CatalogEntrySummary } from "./entry.ts";
 import type { OmnidexProjections } from "./projections.ts";
 
 export const fixtureContext = {
-  formatVersion: FORMAT_VERSION,
+  formatVersion: DATASET_FORMAT_VERSION,
   datasetId: "a".repeat(64),
   locale: "zh-CN",
 } as const;
@@ -263,41 +262,27 @@ export function fixtureRequest({
   starsea?: Starsea;
   imageIndex?: ImageIndex;
 }): typeof fetch {
-  const documents = {
-    "search-index": buildSearchIndex({
-      ...emptyDataset(fixtureContext, fixtureSource),
-      catalog,
-      gameplayTags,
-      neighbors,
-      hairDyeing,
-    }),
-    "gameplay-tags": gameplayTags,
+  const dataset = {
+    ...emptyDataset(fixtureContext, fixtureSource),
     catalog,
+    gameplayTags,
     neighbors,
     starsea,
-    vignettes: { templates: [], fallbackItems: [] },
-    "hair-dyeing": hairDyeing,
-    "fertilizer-blend": emptyFertilizerBlend(),
-    "image-index": imageIndex,
+    hairDyeing,
   };
-  const files = WebsiteResourceDocumentTypeSchema.options.map((kind) => {
-    const bytes = JSON.stringify(documents[kind]);
-    return {
-      kind,
-      path: documentPath(kind, fixtureContext.locale),
-      sha256: createHash("sha256").update(bytes).digest("hex"),
-      bytes: Buffer.byteLength(bytes),
-    };
-  });
-  const responses = new Map(files.map((file) => [file.path, JSON.stringify(documents[file.kind])]));
-  responses.set(
-    WEBSITE_RESOURCE_MANIFEST_FILE,
-    JSON.stringify({ ...fixtureContext, source: fixtureSource, files }),
-  );
-  return (input) => {
-    const url = input instanceof Request ? input.url : String(input);
+  const searchIndex = buildSearchIndex(dataset);
+  const encode = createViewEncoder(imageIndex, fixtureContext.locale);
+  const responses = new Map([[WEBSITE_SEARCH_INDEX_FILE, JSON.stringify(searchIndex)]]);
+  let prepared = false;
+  return async (input) => {
+    const url = input instanceof Request ? input.url : input.toString();
+    if (!prepared && !url.endsWith("/search-index.json")) {
+      for (const [kind, data] of deriveWebsiteViews({ dataset, imageIndex, searchIndex }))
+        responses.set(viewFile(fixtureContext.locale, kind), JSON.stringify(encode(kind, data)));
+      prepared = true;
+    }
     const entry = [...responses].find(([key]) => url.endsWith(key));
-    return Promise.resolve(new Response(entry?.[1] ?? "missing", { status: entry ? 200 : 404 }));
+    return new Response(entry?.[1] ?? "missing", { status: entry ? 200 : 404 });
   };
 }
 

@@ -143,20 +143,20 @@ test("合并店内购买与回收，同时保留同一物品在其他店的价�
   const { catalog, data, glenns } = fixture();
   expect(data.visibleShops.map(({ id }) => id)).toEqual(["glennsGoods", "neighborWardrobe"]);
   expect(selectShop(data, "galacticBazaar")).toBeUndefined();
-  expect(glenns.rows.size).toBe(6);
-  expect(glenns.rows.get(1)?.purchase).toMatchObject([
+  expect(glenns.rowsByItemId.size).toBe(6);
+  expect(glenns.rowsByItemId.get(1)?.purchase).toMatchObject([
     { id: "glennsGoods:cup", sourceLabels: ["固定货架 · 备忘所需"], note: undefined },
     { id: "glennsGoods:full", sourceLabels: ["每日刷新 · 服饰家居"] },
     { id: "glennsGoods:footprints" },
   ]);
-  expect(glenns.rows.get(1)?.recycle?.price).toEqual({ kind: "base", amount: 24 });
-  expect(glenns.rows.get(1)?.purchase.at(-1)?.currency.name).toBe("足迹");
+  expect(glenns.rowsByItemId.get(1)?.recycle?.price).toEqual({ kind: "base", amount: 24 });
+  expect(glenns.rowsByItemId.get(1)?.purchase.at(-1)?.currency.name).toBe("足迹");
   expect(indexPurchaseQuotes(catalog, () => null).get(1)?.[0]?.prices).toEqual(
     expect.arrayContaining([expect.objectContaining({ priceLabel: "15 足迹" })]),
   );
   const wardrobe = selectShop(data, "neighborWardrobe")!;
   expect(wardrobe.hasPurchase).toBe(false);
-  expect(wardrobe.rows.get(2)?.recycle?.currency.name).toBe("友邻服饰币");
+  expect(wardrobe.rowsByItemId.get(2)?.recycle?.currency.name).toBe("友邻服饰币");
   expect(
     itemRecycleQuotes(catalog.recyclePrices, 2, catalog.shops, catalog.items, () => null).map(
       ({ shop }) => shop.id,
@@ -210,7 +210,7 @@ test.each([
   });
 
   const data = buildShopData(catalog, imageIndexFixture(catalog));
-  expect(selectShop(data, defaultShopId)?.rows.get(5)?.recycle?.price).toEqual(expected);
+  expect(selectShop(data, defaultShopId)?.rowsByItemId.get(5)?.recycle?.price).toEqual(expected);
   const quotes = itemRecycleQuotes(
     catalog.recyclePrices,
     5,
@@ -243,9 +243,9 @@ test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
   ]);
   expect(filters.quotes).toEqual([]);
   expect(filters.wearers.map(({ value }) => value)).toEqual(["player", "neighbor"]);
-  expect(wardrobe.rows.get(2)?.clothing).toEqual({ category: "上装", wearer: "player" });
-  expect(wardrobe.rows.get(8)?.clothing).toEqual({ category: "上装", wearer: "neighbor" });
-  expect(wardrobe.rows.get(9)?.clothing).toEqual({ category: "发型", wearer: "player" });
+  expect(wardrobe.rowsByItemId.get(2)?.clothing).toEqual({ category: "上装", wearer: "player" });
+  expect(wardrobe.rowsByItemId.get(8)?.clothing).toEqual({ category: "上装", wearer: "neighbor" });
+  expect(wardrobe.rowsByItemId.get(9)?.clothing).toEqual({ category: "发型", wearer: "player" });
 
   const search = resolveShopSearch(
     shopSearchSchema.parse({ category: "上装", quote: "purchase" }),
@@ -259,10 +259,10 @@ test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
       .sort((left, right) => left - right),
   ).toEqual([2, 8]);
   expect(queryShopPrices(wardrobe, { ...search, wearer: "player" })).toEqual([
-    wardrobe.rows.get(2),
+    wardrobe.rowsByItemId.get(2),
   ]);
   expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor" })).toEqual([
-    wardrobe.rows.get(8),
+    wardrobe.rowsByItemId.get(8),
   ]);
   expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor", category: "发型" })).toEqual(
     [],
@@ -283,7 +283,7 @@ test("无价格的默认商店仍可打开", () => {
     { ...catalog, purchaseOffers: [], recyclePrices: [] },
     imageIndexFixture(catalog),
   );
-  expect(selectShop(empty, defaultShopId)?.rows.size).toBe(0);
+  expect(selectShop(empty, defaultShopId)?.rowsByItemId.size).toBe(0);
   expect(empty.visibleShops.map(({ id }) => id)).toEqual([defaultShopId]);
 });
 
@@ -364,9 +364,12 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
   catalog.recyclePrices.push(
     ...[2, 3, 4].map((id) => glennsRecycle(id, { kind: "base", amount: 24 })),
   );
-  const { rows } = selectShop(buildShopData(catalog, imageIndexFixture(catalog)), defaultShopId)!;
-  expect([...rows.keys()]).toEqual([2, 3, 4, 9]);
-  expect([...rows.values()]).toMatchObject([
+  const { rowsByItemId } = selectShop(
+    buildShopData(catalog, imageIndexFixture(catalog)),
+    defaultShopId,
+  )!;
+  expect([...rowsByItemId.keys()]).toEqual([2, 3, 4, 9]);
+  expect([...rowsByItemId.values()]).toMatchObject([
     {
       hasDetail: false,
       purchase: [{ price: { kind: "fixed", amount: 60 } }],
@@ -490,7 +493,7 @@ test("格连仅提供在售表中出现的类别，条件叠加后保留完整�
     shopSortOptions(glenns),
     filters,
   );
-  expect(queryShopPrices(glenns, search)).toEqual([glenns.rows.get(1)]);
+  expect(queryShopPrices(glenns, search)).toEqual([glenns.rowsByItemId.get(1)]);
   expect(queryShopPrices(glenns, { ...search, category: "creatures" })).toEqual([]);
   expect(queryShopPrices(glenns, { ...search, q: "虎斑蝶" })).toEqual([]);
 });

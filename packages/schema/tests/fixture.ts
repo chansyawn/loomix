@@ -3,10 +3,10 @@ import type { Dataset } from "../src/dataset/index.ts";
 import type { Collection, ItemOf } from "../src/catalog/index.ts";
 import type { Neighbor } from "../src/neighbors/index.ts";
 import type { Vignette } from "../src/vignettes/index.ts";
-import { FORMAT_VERSION } from "../src/common/identity.ts";
+import { DATASET_FORMAT_VERSION } from "../src/common/identity.ts";
 
 export const context = {
-  formatVersion: FORMAT_VERSION,
+  formatVersion: DATASET_FORMAT_VERSION,
   datasetId: "a".repeat(64),
   locale: "zh-CN",
 } as const;

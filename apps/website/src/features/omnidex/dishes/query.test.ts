@@ -11,10 +11,10 @@ import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { buildIngredientsData } from "../ingredients/model";
 import type { IngredientsData } from "../ingredients/model";
 import { createIngredientTagSource } from "../ingredients/tag-source";
-import type { DishesBrowserData } from "./data";
-import { filterGroups, queryDishes } from "./query";
+import { projectDishesView, type DishesBrowserData } from "./data";
+import { queryDishes as queryDishTab } from "./query";
+import type { DishView, ViewQuery } from "./search";
 import { emptyQuery, missing, ungrouped } from "./search";
-import type { ViewQuery } from "./search";
 
 function item(id: number, fields: Partial<DishItem> = {}): DishItem {
   return {
@@ -114,13 +114,32 @@ const browserData = (
   items,
   series,
   ingredients,
-  ingredientTagSource: ingredients.tagSource,
-  ingredientItemsById: ingredients.itemsById,
 });
+const queryDishes = (data: DishesBrowserData, view: DishView, query: ViewQuery) =>
+  queryDishTab(projectDishesView(data, view), query);
+const filterGroups = (data: DishesBrowserData, view: DishView = "items") =>
+  queryDishes(data, view, emptyQuery()).groups;
 const data = browserData(items, series);
 const ids = (rows: { id: number }[]) => rows.map((row) => row.id);
 const search = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
   queryDishes(data, "items", { ...emptyQuery(), ...patch });
+
+it("系列文档只保留前六张有效成员图片并遵循系列顺序", () => {
+  const members = Array.from({ length: 8 }, (_, index) =>
+    item(index + 1, { image: index === 6 ? null : `member-${index + 1}.webp` }),
+  );
+  const collection = { ...series[0], image: null, dishIds: [8, 7, 6, 5, 4, 3, 2, 1] };
+  const document = projectDishesView(browserData(members, [collection]), "series");
+  expect(document).not.toHaveProperty("items");
+  expect(document.rows[0]).toMatchObject({
+    memberCount: 8,
+    preview: [8, 6, 5, 4, 3, 2].map((id) => ({
+      id,
+      name: members[id - 1].name,
+      image: `member-${id}.webp`,
+    })),
+  });
+});
 
 describe("dish catalog", () => {
   it("盛宴参与普通浏览，配方解锁筛选只匹配适用的菜肴", () => {
@@ -141,8 +160,8 @@ describe("dish catalog", () => {
     ).toEqual([]);
   });
   it("preserves source order and searches dish and series names", () => {
-    expect(queryDishes(data, "items", emptyQuery()).rows).toEqual(items);
-    expect(queryDishes(data, "series", emptyQuery()).rows).toEqual(series);
+    expect(ids(queryDishes(data, "items", emptyQuery()).rows)).toEqual(ids(items));
+    expect(ids(queryDishes(data, "series", emptyQuery()).rows)).toEqual(ids(series));
     expect(ids(search({ q: " 鱼 " }).rows)).toEqual([1, 2]);
     expect(ids(search({ q: "ALPHA" }).rows)).toEqual([4]);
     expect(ids(queryDishes(data, "series", { ...emptyQuery(), q: "空" }).rows)).toEqual([101]);

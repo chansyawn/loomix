@@ -1,0 +1,35 @@
+import { notFound } from "@tanstack/react-router";
+import {
+  decodeView,
+  viewFile,
+  type OmnidexTabDocument,
+  type OmnidexTabPath,
+  type ViewPath,
+} from "@loomix/schema/website-resources";
+import { readResourceJson } from "./read-json";
+
+export function websiteResourceBinding() {
+  return __WEBSITE_RESOURCE_BINDING__;
+}
+export function readWebsiteView<T>(viewPath: ViewPath, request: typeof fetch = fetch): Promise<T> {
+  const binding = websiteResourceBinding();
+  const isDetail = viewPath.startsWith("details/");
+  return readResourceJson(
+    {
+      path: viewFile(binding.locale, viewPath),
+      kind: isDetail ? viewPath.slice(0, viewPath.lastIndexOf("/")) : viewPath,
+      decode: (input) => decodeView(input, binding.locale, viewPath).data as T,
+      httpError: (status) =>
+        status === 404 && isDetail
+          ? notFound()
+          : new Error(`无法加载网站资料 ${viewPath}：${status}`),
+    },
+    request,
+  );
+}
+
+export function readOmnidexTab<Path extends OmnidexTabPath>(
+  path: Path,
+): Promise<OmnidexTabDocument<Path>> {
+  return readWebsiteView<OmnidexTabDocument<Path>>(path);
+}

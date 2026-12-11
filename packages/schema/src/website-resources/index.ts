@@ -1,88 +1,65 @@
 import { z } from "zod";
-import { GameplayTagsSchema } from "../gameplay-tags/index.ts";
 import { ImageIndexSchema, conceptImages, imageKey } from "../assets/index.ts";
-import { CatalogSchema } from "../catalog/index.ts";
-import { ContextSchema, HashSchema, SourceSchema, assertValid } from "../common/identity.ts";
-import { createIssueCollector } from "../common/identity.ts";
+import {
+  ContextSchema,
+  HashSchema,
+  SourceSchema,
+  assertValid,
+  createIssueCollector,
+} from "../common/identity.ts";
 import type { ValidationIssue } from "../common/identity.ts";
 import { DatasetSchema, validateDataset } from "../dataset/index.ts";
 import { referencedImages } from "../dataset/images.ts";
-import { NeighborsSchema } from "../neighbors/index.ts";
-import { StarseaSchema } from "../starsea/index.ts";
-import { VignettesSchema } from "../vignettes/index.ts";
-import { FertilizerBlendSchema } from "../fertilizer-blend/index.ts";
-import { HairDyeingSchema } from "../hair-dyeing/index.ts";
 import { buildSearchIndex, SearchIndexSchema } from "./search-index.ts";
+import {
+  isViewFile,
+  staticViewPaths,
+  viewFile,
+  WebsiteResourceFormatVersionSchema,
+} from "./views.ts";
 export * from "./search-index.ts";
+export * from "./views.ts";
+export * from "./omnidex-tabs.ts";
 
 export const WEBSITE_RESOURCE_MANIFEST_FILE = "resource-manifest.json";
+export const WEBSITE_DATASET_FILE = "dataset.json";
+export const WEBSITE_IMAGE_INDEX_FILE = "image-index.json";
+export const WEBSITE_SEARCH_INDEX_FILE = "search-index.json";
 
-export const documentSchemas = {
-  "search-index": SearchIndexSchema,
-  "gameplay-tags": GameplayTagsSchema,
-  catalog: CatalogSchema,
-  neighbors: NeighborsSchema,
-  starsea: StarseaSchema,
-  vignettes: VignettesSchema,
-  "hair-dyeing": HairDyeingSchema,
-  "fertilizer-blend": FertilizerBlendSchema,
-  "image-index": ImageIndexSchema,
-};
-export const WebsiteResourceDocumentTypeSchema = z.enum([
-  "search-index",
-  "gameplay-tags",
-  "catalog",
-  "neighbors",
-  "starsea",
-  "vignettes",
-  "hair-dyeing",
-  "fertilizer-blend",
-  "image-index",
-]);
-export type WebsiteResourceDocumentType = z.infer<typeof WebsiteResourceDocumentTypeSchema>;
-const WebsiteResourceDocumentFileSchema = z.strictObject({
-  kind: WebsiteResourceDocumentTypeSchema,
-  path: z.string().regex(/^(?:[a-z]{2}-[A-Z]{2}\/)?[a-z]+(?:-[a-z]+)*\.json$/),
-  sha256: HashSchema,
+export const WebsiteFileDigestSchema = z.strictObject({
   bytes: z.number().int().positive(),
+  sha256: HashSchema,
 });
-// 资源上下文只在清单中声明一次，各文档通过哈希绑定到清单。
-export const WebsiteResourceManifestSchema = ContextSchema.extend({
-  source: SourceSchema,
-  files: WebsiteResourceDocumentFileSchema.array(),
-}).superRefine((manifest, ctx) => {
-  if (
-    manifest.files.length !== WebsiteResourceDocumentTypeSchema.options.length ||
-    WebsiteResourceDocumentTypeSchema.options.some(
-      (kind) => manifest.files.filter((file) => file.kind === kind).length !== 1,
-    )
-  )
-    ctx.addIssue({
-      code: "custom",
-      path: ["files"],
-      message: "Exactly one document of every kind is required",
-    });
-  for (const [index, file] of manifest.files.entries())
-    if (file.path !== documentPath(file.kind, manifest.locale))
-      ctx.addIssue({
-        code: "custom",
-        path: ["files", index, "path"],
-        message: "Unexpected document path",
-      });
-});
-export const WebsiteResourcesSchema = z.strictObject({
+export type WebsiteFileDigest = z.infer<typeof WebsiteFileDigestSchema>;
+const viewFiles = WebsiteFileDigestSchema.extend({ path: z.string().refine(isViewFile) }).array();
+
+export const WebsiteResourceManifestSchema = ContextSchema.pick({ datasetId: true, locale: true })
+  .extend({
+    formatVersion: WebsiteResourceFormatVersionSchema,
+    source: SourceSchema,
+    dataset: WebsiteFileDigestSchema,
+    imageIndex: WebsiteFileDigestSchema,
+    searchIndex: WebsiteFileDigestSchema,
+    views: z.strictObject({ imageInventory: WebsiteFileDigestSchema, files: viewFiles }),
+  })
+  .strict()
+  .refine(({ locale, views }) => {
+    const paths = new Set(views.files.map(({ path }) => path));
+    return (
+      paths.size === views.files.length &&
+      views.files.every(({ path }) => path.startsWith(`${locale}/`)) &&
+      staticViewPaths.every((view) => paths.has(viewFile(locale, view)))
+    );
+  }, "Invalid website view paths");
+export type WebsiteResourceManifest = z.infer<typeof WebsiteResourceManifestSchema>;
+
+const WebsiteResourcesSchema = z.strictObject({
   manifest: WebsiteResourceManifestSchema,
   dataset: DatasetSchema,
   imageIndex: ImageIndexSchema,
   searchIndex: SearchIndexSchema,
 });
-export type WebsiteResourceManifest = z.infer<typeof WebsiteResourceManifestSchema>;
 export type WebsiteResources = z.infer<typeof WebsiteResourcesSchema>;
-export function documentPath(kind: WebsiteResourceDocumentType, locale: string): string {
-  return kind === "image-index" ? "image-index.json" : `${locale}/${kind}.json`;
-}
-export const parseWebsiteResourceManifest = (input: unknown): WebsiteResourceManifest =>
-  WebsiteResourceManifestSchema.parse(input);
 
 function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[] {
   const { dataset, imageIndex, manifest } = resources;
@@ -93,7 +70,7 @@ function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[
     JSON.stringify(SearchIndexSchema.parse(buildSearchIndex(dataset)))
   )
     issue(["searchIndex"], "Search index does not match dataset");
-  for (const field of ["datasetId", "locale", "formatVersion"] as const)
+  for (const field of ["datasetId", "locale"] as const)
     if (manifest[field] !== dataset.context[field])
       issue(["manifest", field], "Website resource context mismatch");
   for (const field of ["gameVersion", "dataRevision", "resourceRevision", "manifestId"] as const)
@@ -126,30 +103,4 @@ export function parseWebsiteResources(input: unknown): WebsiteResources {
   const resources = WebsiteResourcesSchema.parse(input);
   assertValid(validateWebsiteResources(resources));
   return resources;
-}
-
-export function assembleWebsiteResources(
-  manifest: WebsiteResourceManifest,
-  documents: ReadonlyMap<WebsiteResourceDocumentType, unknown>,
-): WebsiteResources {
-  return parseWebsiteResources({
-    manifest,
-    dataset: {
-      context: {
-        formatVersion: manifest.formatVersion,
-        datasetId: manifest.datasetId,
-        locale: manifest.locale,
-      },
-      source: manifest.source,
-      gameplayTags: documents.get("gameplay-tags"),
-      catalog: documents.get("catalog"),
-      neighbors: documents.get("neighbors"),
-      starsea: documents.get("starsea"),
-      vignettes: documents.get("vignettes"),
-      hairDyeing: documents.get("hair-dyeing"),
-      fertilizerBlend: documents.get("fertilizer-blend"),
-    },
-    imageIndex: documents.get("image-index"),
-    searchIndex: documents.get("search-index"),
-  });
 }

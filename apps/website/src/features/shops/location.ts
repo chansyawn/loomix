@@ -1,16 +1,9 @@
 import type { ShopId } from "@loomix/schema/catalog";
+import { shopSlugs } from "@loomix/schema/website-resources";
 
 export const shopsPath = "/shops";
 export const shopDetailPath = "/shops/$shopSlug";
 export const defaultShopId = "glennsGoods";
-
-export const shopSlugs = {
-  glennsGoods: "glenns-goods",
-  loomixMart: "loomix-mart",
-  neighborWardrobe: "neighbor-wardrobe",
-  galacticBazaar: "galactic-bazaar",
-  giftarium: "giftarium",
-} as const satisfies Record<ShopId, string>;
 
 export const shopOrder = Object.keys(shopSlugs) as ShopId[];
 

@@ -1,8 +1,7 @@
 import { filterValues, withOptionIcons } from "../filter-types";
 import { indexMembership } from "../data/membership";
-import type { PlantItem, PlantSeries } from "./model.ts";
-import type { PlantsData } from "./data";
-import { seedSeries } from "./model";
+import type { PlantsTab } from "./data";
+import { plantSeedHarvestCount, seedSeries, type PlantsData } from "./model";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, Sort, View, ViewQuery } from "./search";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
@@ -12,18 +11,17 @@ import { createNameMatcher } from "@/features/name-search/matcher";
 export type Option = { value: string; label: string };
 export type FilterGroup = ListFilterGroup<FilterKey>;
 
-export function seedSeriesIndex(data: PlantsData): Map<number, PlantSeries[]> {
-  return new Map(data.seeds.map((seed) => [seed.id, seedSeries(seed, data.series)]));
-}
-
 function options(values: (string | null)[]): Option[] {
   return [...new Set(values.map((value) => (value ? value : missing)))]
     .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, "zh-CN")))
     .map((value) => ({ value, label: value === missing ? "未提供" : value }));
 }
 
-export function filterGroups(data: PlantsData, view: View = "items"): FilterGroup[] {
-  if (view === "harvestablePlants")
+export function filterGroups(
+  data: Pick<PlantsData, "stocks" | "seeds" | "items" | "series" | "categoryIcons">,
+  view: View = "items",
+): FilterGroup[] {
+  if (view === "stocks")
     return [
       {
         key: "categories",
@@ -32,9 +30,8 @@ export function filterGroups(data: PlantsData, view: View = "items"): FilterGrou
       },
     ];
   if (view === "seeds") {
-    const series = seedSeriesIndex(data);
     const usedSeriesIds = new Set(
-      [...series.values()].flatMap((groups) => groups.map((group) => group.id)),
+      data.seeds.flatMap((seed) => seedSeries(seed.plantIds, data.series).map((group) => group.id)),
     );
     const complete = data.series.every((group) => group.plantIds !== null);
     return [
@@ -42,11 +39,9 @@ export function filterGroups(data: PlantsData, view: View = "items"): FilterGrou
         key: "harvestCounts",
         label: "收获茬数",
         options: options(
-          data.seeds.map((seed) =>
-            (seed.growth.kind === "crop" ? seed.growth.harvestCount : null) === null
-              ? null
-              : String(seed.growth.kind === "crop" ? seed.growth.harvestCount : null),
-          ),
+          data.seeds
+            .map(plantSeedHarvestCount)
+            .map((count) => (count === null ? null : String(count))),
         ),
       },
       {
@@ -131,62 +126,53 @@ function sortRecords<T extends { name: string; quality: number | null }>(rows: T
   });
 }
 
-export function queryPlants(data: PlantsData, view: View, query: ViewQuery) {
+export function queryPlants(data: PlantsTab, query: ViewQuery) {
   const matchesName = createNameMatcher(query.q);
-  const memberships = indexMembership(data.series, (group) => group.plantIds);
-  if (view === "harvestablePlants") {
-    const rows = data.stocks.filter(
+  if (data.view === "stocks") {
+    const rows = data.rows.filter(
       (stock) => matchesName(stock.name) && matches(query.categories, [stock.stockCategory]),
     );
-    return { rows: sortRecords(rows, query.sort), total: rows.length, memberships };
+    return { rows: sortRecords(rows, query.sort), total: rows.length };
   }
-  if (view === "seeds") {
-    const series = seedSeriesIndex(data);
+  if (data.view === "seeds") {
     const seriesComplete = data.series.every((group) => group.plantIds !== null);
-    const filtered = data.seeds.filter((seed) => {
-      const membershipsForSeed = series.get(seed.id) ?? [];
+    const filtered = data.rows.filter((seed) => {
       return (
         matchesName(seed.name) &&
         matches(query.harvestCounts, [
-          (seed.growth.kind === "crop" ? seed.growth.harvestCount : null) === null
-            ? missing
-            : String(seed.growth.kind === "crop" ? seed.growth.harvestCount : null),
+          seed.harvestCount === null ? missing : String(seed.harvestCount),
         ]) &&
-        matches(
-          query.series,
-          membershipsForSeed.length > 0
-            ? membershipsForSeed.map((group) => String(group.id))
-            : seriesComplete
-              ? [ungrouped]
-              : [],
-        )
+        belongsTo(query.series, seedSeries(seed.productIds, data.series), seriesComplete)
       );
     });
-    return { rows: sortRecords(filtered, query.sort), total: filtered.length, memberships };
+    return { rows: sortRecords(filtered, query.sort), total: filtered.length };
   }
+  const matchesRow = (row: (typeof data.rows)[number]) =>
+    matchesName(row.name) &&
+    matches(query.qualities, [row.quality === null ? missing : String(row.quality)]) &&
+    matches(query.flowerColors, row.flowerColors.length ? row.flowerColors : [missing]);
+  if (data.view === "series") {
+    const rows = data.rows.filter(matchesRow);
+    return { rows: sortRecords(rows, query.sort), total: rows.length };
+  }
+  const memberships = indexMembership(data.series, (group) => group.plantIds);
   const membershipDataComplete = data.series.every((group) => group.plantIds !== null);
-  const rows: (PlantItem | PlantSeries)[] = view === "items" ? data.items : data.series;
-  const filtered = rows.filter((row) => {
-    if (
-      !matchesName(row.name) ||
-      !matches(query.qualities, [row.quality === null ? missing : String(row.quality)]) ||
-      !matches(
-        query.flowerColors,
-        row.summary.flowerColors.length ? row.summary.flowerColors : [missing],
-      )
-    )
-      return false;
-    if (!("category" in row)) return true;
-    return (
+  const filtered = data.rows.filter(
+    (row) =>
+      matchesRow(row) &&
       matches(query.categories, [row.category || missing]) &&
       matches(query.galaxies, filterValues(row.originGalaxy, missing)) &&
-      matches(
-        query.series,
-        memberships.get(row.id)?.map((group) => String(group.id)) ??
-          (membershipDataComplete ? [ungrouped] : []),
-      ) &&
-      matches(query.harvestCounts, [row.harvestCount === null ? missing : String(row.harvestCount)])
-    );
-  });
-  return { rows: sortRecords(filtered, query.sort), total: filtered.length, memberships };
+      belongsTo(query.series, memberships.get(row.id) ?? [], membershipDataComplete) &&
+      matches(query.harvestCounts, [
+        row.harvestCount === null ? missing : String(row.harvestCount),
+      ]),
+  );
+  return { rows: sortRecords(filtered, query.sort), total: filtered.length };
+}
+
+function belongsTo(selected: string[], groups: readonly { id: number }[], complete: boolean) {
+  return matches(
+    selected,
+    groups.length ? groups.map((group) => String(group.id)) : complete ? [ungrouped] : [],
+  );
 }

@@ -1,4 +1,4 @@
-import { loadOmnidexIndexes } from "../data/load";
+import { readWebsiteView } from "@/features/resources/views";
 import type { OmnidexIndexes } from "../data/indexes";
 import type { MiscellaneousItem } from "./model";
 
@@ -12,5 +12,5 @@ export function projectMiscellaneous({ listed, base }: OmnidexIndexes) {
 }
 
 export async function loadMiscellaneous() {
-  return projectMiscellaneous(await loadOmnidexIndexes());
+  return readWebsiteView<ReturnType<typeof projectMiscellaneous>>("lists/miscellaneous");
 }

@@ -15,8 +15,10 @@ import {
 
 export async function validatePackageWebsite(directory: string, dataset: Dataset) {
   const content = await validateWebsiteResources(path.join(directory, WEBSITE_RESOURCE_DIRECTORY));
+  const { conceptIcons } = dataset;
+  if (conceptIcons) assert.deepEqual(content.imageIndex.conceptIcons, conceptIcons);
   assert.deepEqual(
-    content.websiteResources.dataset,
+    content.dataset,
     dataset,
     "Website resources must preserve the sealed game dataset",
   );

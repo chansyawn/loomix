@@ -2,17 +2,14 @@ import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FilterGroup } from "../filter-types";
 import { qualityNames } from "@/features/omnidex/quality";
 import type { CatalogQuery, FilterKey } from "./search";
-import { categoryNames, type CatalogIndex } from "../data/catalog";
-
-function allRecords(data: CatalogIndex) {
-  return data.rows.filter((row) => !("memberKind" in row.record));
-}
+import { categoryNames } from "../data/catalog";
+import type { CatalogBrowse } from "./data";
 
 const intersects = (selected: string[], values: string[]) =>
   !selected.length || values.some((value) => selected.includes(value));
-export function queryCatalog(data: CatalogIndex, query: CatalogQuery) {
+export function queryCatalog(data: CatalogBrowse, query: CatalogQuery) {
   const matchesName = createNameMatcher(query.q);
-  const rows = allRecords(data).filter(
+  const rows = data.rows.filter(
     (row) =>
       matchesName(row.name) &&
       intersects(query.categories, [row.category]) &&
@@ -32,10 +29,9 @@ export function queryCatalog(data: CatalogIndex, query: CatalogQuery) {
   return { rows, total: rows.length };
 }
 export function filterGroups(
-  data: CatalogIndex,
+  data: CatalogBrowse,
   selectedTags: string[] = [],
 ): FilterGroup<FilterKey>[] {
-  const rows = allRecords(data);
   const options = (values: Record<string, string>) =>
     Object.entries(values).map(([value, label]) => ({ value, label }));
   return [
@@ -53,7 +49,7 @@ export function filterGroups(
       label: "品阶",
       options: [
         ...qualityNames.map((label, id) => ({ value: String(id), label })),
-        ...(rows.some((row) => row.quality === null)
+        ...(data.rows.some((row) => row.quality === null)
           ? [{ value: "__missing", label: "未提供" }]
           : []),
       ],

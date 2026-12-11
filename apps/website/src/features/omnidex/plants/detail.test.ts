@@ -1,13 +1,12 @@
 import { isNotFound } from "@tanstack/react-router";
-import { afterEach, expect, test, vi } from "vite-plus/test";
-import { catalogFixture, fixtureRequest } from "../data/fixture";
+import { expect, test } from "vite-plus/test";
 import {
   plantItemFixture,
   plantSeedFixture,
   plantSeriesFixture,
   plantsDataFixture,
 } from "./fixture";
-import { plantsDetail, loadPlantsDetail, parsePlantId } from "./detail";
+import { plantsDetail, parsePlantId } from "./detail";
 import { ingredientsFixture } from "../ingredients/fixture";
 
 const first = plantItemFixture({ id: 1, name: "星露花" });
@@ -23,8 +22,6 @@ const data = plantsDataFixture({
     plantSeriesFixture({ id: 300, plantIds: null }),
   ],
 });
-
-afterEach(() => vi.unstubAllGlobals());
 
 test("种子、普通植物与作物都有自身详情，含作物的系列仍为普通系列", () => {
   const items = [1, 4, 8].map((id) => plantItemFixture({ id, category: "作物" }));
@@ -124,14 +121,4 @@ test("错误类型和未知编号返回未找到", () => {
       expect(isNotFound(error)).toBe(true);
     }
   }
-});
-
-test("加载独立种子与植物数据，资源失败仍可重试", async () => {
-  vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ plants: data }))));
-  expect(await loadPlantsDetail("items", "1")).toMatchObject({ record: { id: 1 } });
-  expect(await loadPlantsDetail("seeds", "10")).toMatchObject({ record: { id: 10 } });
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-  await expect(loadPlantsDetail("seeds", "10")).rejects.toThrow("503");
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-  await expect(loadPlantsDetail("items", "1")).rejects.toThrow();
 });

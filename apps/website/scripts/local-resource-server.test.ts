@@ -6,7 +6,7 @@ import path from "node:path";
 import { expect, test } from "vite-plus/test";
 import { localResourceMiddleware } from "./local-resource-server.ts";
 
-test("serves WebP resources with the correct MIME type for GET and HEAD", async () => {
+test("提供全量资料、图片索引及正确的 WebP 响应类型", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "loomix-resource-server-"));
   const key = `assets/${"a".repeat(64)}.webp`;
   const bytes = Buffer.from("webp response fixture");
@@ -19,8 +19,10 @@ test("serves WebP resources with the correct MIME type for GET and HEAD", async 
     await writeFile(path.join(directory, key), bytes);
     await writeFile(path.join(directory, "resource-manifest.json"), "{}");
     await writeFile(path.join(directory, "image-index.json"), "{}");
-    await mkdir(path.join(directory, "zh-CN"));
-    await writeFile(path.join(directory, "zh-CN/gameplay-tags.json"), JSON.stringify({ tags: [] }));
+    await writeFile(
+      path.join(directory, "dataset.json"),
+      JSON.stringify({ gameplayTags: { tags: [] } }),
+    );
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     const address = server.address();
@@ -30,16 +32,16 @@ test("serves WebP resources with the correct MIME type for GET and HEAD", async 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/webp");
     expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes);
-    const neighbors = await fetch(base + "resource-manifest.json");
-    expect(neighbors.status).toBe(200);
-    expect(neighbors.headers.get("content-type")).toBe("application/json; charset=utf-8");
-    expect(await neighbors.text()).toBe("{}");
+    const manifest = await fetch(base + "resource-manifest.json");
+    expect(manifest.status).toBe(200);
+    expect(manifest.headers.get("content-type")).toBe("application/json; charset=utf-8");
+    expect(await manifest.text()).toBe("{}");
     const images = await fetch(base + "image-index.json");
     expect(images.status).toBe(200);
     expect(images.headers.get("content-type")).toBe("application/json; charset=utf-8");
-    const tags = await fetch(base + "zh-CN/gameplay-tags.json");
-    expect(tags.status).toBe(200);
-    expect(await tags.json()).toEqual({ tags: [] });
+    const dataset = await fetch(base + "dataset.json");
+    expect(dataset.status).toBe(200);
+    expect(await dataset.json()).toEqual({ gameplayTags: { tags: [] } });
     const head = await fetch(base + key, { method: "HEAD" });
     expect(head.headers.get("content-type")).toBe("image/webp");
     expect(head.headers.get("content-length")).toBe(String(bytes.length));

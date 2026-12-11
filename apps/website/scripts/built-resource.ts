@@ -1,34 +1,57 @@
 import { readFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
 import { verifyPublishedManifest } from "@loomix/resources/release";
-import { parseResourceAddressConfig } from "./resource-address-config.ts";
-import { requireRemoteResources, resolveResourceConfig } from "./resource-config.ts";
+import {
+  parseResourceAddressConfig,
+  type PublishedResourceBinding,
+} from "./resource-address-config.ts";
+import {
+  requireRemoteResources,
+  resolveResourceConfig,
+  verifyResourceVersion,
+} from "./resource-config.ts";
 
-export const builtResourceFile = "resource-version.json";
+export const builtResourceBindingFile = "resource-binding.json";
 
-export function verifyResourceBinding(input: unknown, expectedResourceBaseUrl: string): string {
-  const { resourceBaseUrl } = parseResourceAddressConfig(input);
-  if (resourceBaseUrl !== expectedResourceBaseUrl) {
-    throw new Error(
-      `Website resource URL mismatch: expected ${expectedResourceBaseUrl}, found ${resourceBaseUrl}`,
-    );
+export function verifyResourceBinding(
+  input: unknown,
+  expected: PublishedResourceBinding,
+): PublishedResourceBinding {
+  const binding = parseResourceAddressConfig(input);
+  for (const key of Object.keys(binding) as (keyof PublishedResourceBinding)[]) {
+    if (binding[key] !== expected[key]) throw new Error(`网站构建的资源绑定不符：${key}`);
   }
-  return resourceBaseUrl;
+  return binding;
+}
+
+export async function verifyLocalBuiltResource(
+  file = new URL(`../dist/client/${builtResourceBindingFile}`, import.meta.url),
+  expected = requireRemoteResources(resolveResourceConfig("production")),
+) {
+  const binding: unknown = JSON.parse(await readFile(file, "utf8"));
+  return verifyResourceBinding(binding, expected);
 }
 
 export async function verifyBuiltResource(
   request: typeof fetch = fetch,
-  file = new URL(`../dist/client/${builtResourceFile}`, import.meta.url),
-  expectedResourceBaseUrl = requireRemoteResources(resolveResourceConfig("production")),
+  file?: URL,
+  expected?: PublishedResourceBinding,
 ) {
-  const resourceBaseUrl = verifyResourceBinding(
-    JSON.parse(await readFile(file, "utf8")),
-    expectedResourceBaseUrl,
+  const binding = await verifyLocalBuiltResource(file, expected);
+  const { manifest } = await verifyPublishedManifest(
+    binding.resourceBaseUrl,
+    request,
+    undefined,
+    binding.manifestSha256,
   );
-  const { marker } = await verifyPublishedManifest(resourceBaseUrl, request);
-  return { resourceBaseUrl, marker };
+  verifyResourceVersion(binding, manifest);
+  return binding;
 }
 
 if (import.meta.main) {
-  const { resourceBaseUrl, marker } = await verifyBuiltResource();
-  console.log(`Verified built resource binding: ${resourceBaseUrl} (${marker.manifestSha256})`);
+  const { values } = parseArgs({ options: { local: { type: "boolean" } } });
+  const binding = values.local ? await verifyLocalBuiltResource() : await verifyBuiltResource();
+  console.log(
+    `Verified built resource binding: ${binding.resourceBaseUrl} (${binding.manifestSha256})`,
+  );
 }

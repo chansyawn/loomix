@@ -1,18 +1,20 @@
-import {
-  ImageIndexSchema,
-  SHARED_IMAGE_PREFIX,
-  SharedImageKeySchema,
-  sharedImageKey,
-} from "@loomix/schema/assets";
+import { SHARED_IMAGE_PREFIX, SharedImageKeySchema, sharedImageKey } from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema } from "@loomix/schema/release";
+import { z } from "zod";
 import {
+  WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WebsiteResourceManifestSchema,
+  WebsiteFileDigestSchema,
 } from "@loomix/schema/website-resources";
-import { sha256 } from "./release.ts";
+import { readImageInventory } from "./views.ts";
+import { sha256 } from "./files.ts";
 import type { MaintenanceStore, StoredObject } from "./store.ts";
 
 const cleanupMinAge = 7 * 86_400_000;
+// 回收只依赖已发布清单中的图片库存描述，页面文档契约可以独立演进。
+const retainedImageManifestSchema = z.object({
+  views: z.object({ imageInventory: WebsiteFileDigestSchema }),
+});
 
 function decode(bytes: Uint8Array): unknown {
   return JSON.parse(Buffer.from(bytes).toString("utf8"));
@@ -29,15 +31,16 @@ async function retainedImages(
   const manifestBytes = await store.read(`${prefix}${WEBSITE_RESOURCE_MANIFEST_FILE}`);
   if (sha256(manifestBytes) !== marker.manifestSha256)
     throw new Error(`网站资源清单哈希不符：${release}`);
-  const manifest = WebsiteResourceManifestSchema.parse(decode(manifestBytes));
-  const index = manifest.files.find((file) => file.kind === "image-index");
-  if (!index) throw new Error(`网站资源清单缺少图片索引：${release}`);
-  const indexBytes = await store.read(`${prefix}${index.path}`);
-  if (indexBytes.length !== index.bytes || sha256(indexBytes) !== index.sha256)
-    throw new Error(`图片索引大小或哈希不符：${release}`);
-  return ImageIndexSchema.parse(decode(indexBytes)).images.map((image) =>
-    sharedImageKey(image.sha256),
+  const parsed = retainedImageManifestSchema.safeParse(decode(manifestBytes));
+  if (!parsed.success)
+    throw new Error(`保留版本的公开资源清单无法校验，无法回收共享图片：${release}`, {
+      cause: parsed.error,
+    });
+  const inventory = readImageInventory(
+    parsed.data.views.imageInventory,
+    await store.read(`${prefix}${WEBSITE_IMAGE_INVENTORY_FILE}`),
   );
+  return [...inventory.keys()].map(sharedImageKey);
 }
 
 async function releasesById(store: MaintenanceStore) {

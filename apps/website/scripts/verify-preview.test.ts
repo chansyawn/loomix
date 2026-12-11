@@ -1,21 +1,27 @@
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { expect, test, vi } from "vite-plus/test";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
-import { sha256 } from "../../../tools/resources/src/release.ts";
+import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import { writeFixture } from "../../../tools/resources/tests/fixture.ts";
 import { verifyPreview, retryPreview } from "./verify-preview.ts";
 
 vi.mock("node:timers/promises", () => ({ setTimeout: vi.fn().mockResolvedValue(undefined) }));
 
+const views = {
+  formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
+  locale: "zh-CN",
+  gameVersion: "test",
+} as const;
+
 const resourceBaseUrl = "https://assets.example.com/releases/current/";
+const binding = { resourceBaseUrl, manifestSha256: "a".repeat(64), ...views };
 const previewOrigin = "https://pr-42.preview.loomix.fun";
 
-function previewResponse(pathname: string, base = resourceBaseUrl): Response {
+function previewResponse(pathname: string, onlineBinding = binding): Response {
   const headers = { "x-robots-tag": "noindex" };
-  if (pathname === "/resource-version.json")
-    return Response.json({ resourceBaseUrl: base }, { headers });
+  if (pathname === "/resource-binding.json") return Response.json(onlineBinding, { headers });
   const contentType = pathname === "/" ? "text/html" : "image/png";
   return new Response(null, { headers: { ...headers, "content-type": contentType } });
 }
@@ -24,9 +30,7 @@ test.each(["http://example.com", "https://user@example.com"])(
   "rejects an invalid Preview URL before requesting it: %s",
   async (url) => {
     const request = vi.fn<typeof fetch>();
-    await expect(
-      verifyPreview(url, "https://assets.example.com/releases/r1/", request),
-    ).rejects.toThrow("HTTPS without credentials");
+    await expect(verifyPreview(url, binding, request)).rejects.toThrow("HTTPS without credentials");
     expect(request).not.toHaveBeenCalled();
   },
 );
@@ -42,13 +46,9 @@ test.each(["/", "/logo.png"])("rejects an unavailable Preview endpoint %s", asyn
       },
     });
   });
-  await expect(
-    verifyPreview(
-      "https://pr-42.preview.loomix.fun",
-      "https://assets.example.com/releases/r1/",
-      request,
-    ),
-  ).rejects.toThrow(`Preview ${pathname} returned HTTP 503`);
+  await expect(verifyPreview("https://pr-42.preview.loomix.fun", binding, request)).rejects.toThrow(
+    `Preview ${pathname} returned HTTP 503`,
+  );
 });
 
 test("rejects HTML fallback responses for a static asset", async () => {
@@ -58,13 +58,9 @@ test("rejects HTML fallback responses for a static asset", async () => {
         headers: { "content-type": "text/html", "x-robots-tag": "noindex" },
       }),
   );
-  await expect(
-    verifyPreview(
-      "https://pr-42.preview.loomix.fun",
-      "https://assets.example.com/releases/r1/",
-      request,
-    ),
-  ).rejects.toThrow("Preview /logo.png must return image/png");
+  await expect(verifyPreview("https://pr-42.preview.loomix.fun", binding, request)).rejects.toThrow(
+    "Preview /logo.png must return image/png",
+  );
 });
 
 test.each(["/", "/logo.png"])("requires noindex on %s", async (pathname) => {
@@ -76,68 +72,75 @@ test.each(["/", "/logo.png"])("requires noindex on %s", async (pathname) => {
     if (url.pathname !== pathname) headers.set("x-robots-tag", "noindex");
     return new Response(null, { headers });
   });
-  await expect(
-    verifyPreview(
-      "https://pr-42.preview.loomix.fun",
-      "https://assets.example.com/releases/r1/",
-      request,
-    ),
-  ).rejects.toThrow(`Preview ${pathname} is missing noindex`);
+  await expect(verifyPreview("https://pr-42.preview.loomix.fun", binding, request)).rejects.toThrow(
+    `Preview ${pathname} is missing noindex`,
+  );
 });
 
 test("rejects other domains before requesting them", async () => {
   const request = vi.fn<typeof fetch>();
-  await expect(
-    verifyPreview("https://loomix.fun", "https://assets.example.com/releases/r1/", request),
-  ).rejects.toThrow("preview.loomix.fun domain");
+  await expect(verifyPreview("https://loomix.fun", binding, request)).rejects.toThrow(
+    "preview.loomix.fun domain",
+  );
   expect(request).not.toHaveBeenCalled();
 });
 
-test("预览实际提供的资源地址不匹配时拒绝部署结果", async () => {
+test.each([
+  { resourceBaseUrl: "https://assets.example.com/releases/stale/" },
+  { manifestSha256: "b".repeat(64) },
+])("预览实际提供的资源绑定不匹配时拒绝部署结果 %j", async (patch) => {
   const request = vi.fn<typeof fetch>(async (input) => {
     const url = new URL(input instanceof Request ? input.url : input);
     expect(url.origin).toBe(previewOrigin);
-    return previewResponse(url.pathname, "https://assets.example.com/releases/stale/");
+    return previewResponse(url.pathname, { ...binding, ...patch });
   });
-  await expect(verifyPreview(previewOrigin, resourceBaseUrl, request)).rejects.toThrow(
-    "URL mismatch",
-  );
+  await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow("资源绑定不符");
   expect(request).toHaveBeenCalledTimes(3);
 });
 
-test("预览实际绑定复用部署前的完成标记并以预览来源下载资源", async () => {
+test("空详情和空图片的预览包仅以预览来源下载五个资源样本", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-preview-resources-"));
   try {
-    const { manifest } = await writeFixture(directory, 0);
-    const manifestBytes = await readFile(path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE));
+    await writeFixture(directory, 0);
+    const release = await validateWebsiteResources(directory);
+    const expected = { ...binding, manifestSha256: release.manifestSha256 };
+    const documents = new Map(release.documents.map(({ key, bytes }) => [key, bytes]));
     const marker = {
       release: "current",
-      manifestSha256: sha256(manifestBytes),
+      manifestSha256: release.manifestSha256,
       storageLayout: "shared-images-v1",
     } as const;
     const request = vi.fn<typeof fetch>(async (input, init) => {
       const url = new URL(input instanceof Request ? input.url : input);
-      if (url.origin === previewOrigin) return previewResponse(url.pathname);
+      if (url.origin === previewOrigin) return previewResponse(url.pathname, expected);
       expect(new Headers(init?.headers).get("Origin")).toBe(previewOrigin);
       const headers = { "access-control-allow-origin": previewOrigin };
       const filename = url.pathname.slice("/releases/current/".length);
       if (filename === "_complete.json") {
         return Response.json(marker, { headers: { ...headers, "cache-control": "no-store" } });
       }
-      return new Response(new Uint8Array(await readFile(path.join(directory, filename))), {
-        headers,
-      });
+      const bytes = documents.get(filename);
+      return bytes
+        ? new Response(new Uint8Array(bytes), { headers })
+        : new Response(null, { status: 404 });
     });
-    await expect(
-      verifyPreview(previewOrigin, resourceBaseUrl, request, marker),
-    ).resolves.toBeUndefined();
-    expect(request).toHaveBeenCalledTimes(3 + 2 + manifest.files.length);
-    await expect(
-      verifyPreview(previewOrigin, resourceBaseUrl, request, {
-        ...marker,
-        manifestSha256: "a".repeat(64),
-      }),
-    ).rejects.toThrow("expected completion marker");
+    await expect(verifyPreview(previewOrigin, expected, request)).resolves.toBeUndefined();
+    expect(
+      request.mock.calls
+        .map(([input]) => new URL(input instanceof Request ? input.url : input).pathname)
+        .sort(),
+    ).toEqual(
+      [
+        "/",
+        "/logo.png",
+        "/resource-binding.json",
+        "/releases/current/_complete.json",
+        "/releases/current/resource-manifest.json",
+        "/releases/current/zh-CN/lists/plants/items.json",
+        "/releases/current/search-index.json",
+        "/releases/current/image-inventory.json",
+      ].sort(),
+    );
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

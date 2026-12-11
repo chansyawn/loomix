@@ -1,5 +1,4 @@
 import type { OmnidexIndexes } from "./indexes";
-import { loadOmnidexIndexes } from "./load";
 import { projectCreatures } from "../creatures/data";
 import { projectDishes } from "../dishes/data";
 import { projectDressUp } from "../dress-up/data";
@@ -53,7 +52,3 @@ export function createOmnidexProjections(indexes: OmnidexIndexes) {
 }
 
 export type OmnidexProjections = ReturnType<typeof createOmnidexProjections>;
-
-export async function loadOmnidexProjections() {
-  return createOmnidexProjections(await loadOmnidexIndexes());
-}

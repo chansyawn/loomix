@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { loadCatalogIndex } from "@/features/omnidex/data/load-catalog";
+import { loadCatalogBrowse } from "@/features/omnidex/browse/data";
 import { CatalogPage } from "@/features/omnidex/browse/page";
 import {
   catalogSearchSchema,
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/catalog")({
     ),
   validateSearch: catalogSearchSchema,
   search: { middlewares: [compactCatalogSearchMiddleware] },
-  loader: () => loadCatalogIndex(),
+  loader: () => loadCatalogBrowse(),
   pendingComponent: CatalogLoading,
   errorComponent: CatalogError,
   component: CatalogRoute,

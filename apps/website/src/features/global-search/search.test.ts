@@ -28,7 +28,7 @@ test("同名目的地各自保留，右侧类型与范围无关", () => {
 });
 test("全部空查询按展示类型各选一例，分类内空查询展示全部", () => {
   const examples = findResults(rows, "  ", "全部");
-  expect(examples.map((row) => row.label)).toEqual(["装扮", "杂物", "装扮套装", "友邻", "专题"]);
+  expect(examples.map((row) => row.label)).toEqual(["装扮", "杂物", "装扮套装", "友邻", "工具"]);
   expect(examples[0]?.key).toBe("item/60561");
   expect(findResults(rows, "", "万象收藏")).toHaveLength(4);
 });

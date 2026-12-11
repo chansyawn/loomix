@@ -1,7 +1,5 @@
 import { notFound } from "@tanstack/react-router";
 import type { FurnitureDetailData } from "./data";
-import { loadOmnidexIndexes } from "../data/load";
-import { projectFurniture } from "./data";
 import type { View } from "./search";
 
 export function parseFurnitureId(value: string): number {
@@ -43,19 +41,3 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
 }
 
 export type FurnitureDetail = ReturnType<typeof furnitureDetail>;
-
-export async function loadFurnitureDetail(view: View, value: string): Promise<FurnitureDetail> {
-  const id = parseFurnitureId(value);
-  const indexes = await loadOmnidexIndexes();
-  const data = projectFurniture(indexes);
-  return furnitureDetail(
-    view === "sets"
-      ? data
-      : {
-          ...data,
-          ingredientItemsById: indexes.ingredientItemsById,
-        },
-    view,
-    id,
-  );
-}

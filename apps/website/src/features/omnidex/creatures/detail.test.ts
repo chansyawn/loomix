@@ -1,12 +1,12 @@
 import { isNotFound } from "@tanstack/react-router";
-import { describe, expect, it, vi, afterEach } from "vite-plus/test";
-import { catalogFixture, fixtureRequest, imageIndexFixture } from "../data/fixture.ts";
+import { describe, expect, it } from "vite-plus/test";
+import { catalogFixture, imageIndexFixture } from "../data/fixture.ts";
 import type { CreatureItem, CreatureSeries } from "./model.ts";
 import { catalogDetailFixture } from "../data/fixture";
 import { entryOverview } from "../entry-detail/entry-overview";
 import { isletRelationFields } from "../entry-detail/item-relation-presentation";
 import { overviewFieldGroups } from "../entry-detail/overview-fields";
-import { creaturesDetail, loadCreaturesDetail, parseCreaturesId } from "./detail";
+import { creaturesDetail, parseCreaturesId } from "./detail";
 import { creaturesDetailPresentation } from "./detail-presentation";
 
 const first: CreatureItem = {
@@ -38,8 +38,6 @@ const group: CreatureSeries = {
 };
 const data = { items: [first, second], series: [group, { ...group, id: 4, creatureIds: [1] }] };
 
-afterEach(() => vi.unstubAllGlobals());
-
 describe("creatures details", () => {
   it("获取与出没按地点和时间展示，特产来源与出没星屿各自链接到对应栏目", () => {
     const fish = {
@@ -65,20 +63,17 @@ describe("creatures details", () => {
       image: null,
       regions: [{ name: "禾夏H83区", exploration: true, encounter: false }],
     };
-    const relations = isletRelationFields({
-      status: "ready",
-      value: [
-        { ...islet, creature: true, specialty: true },
-        {
-          ...islet,
-          id: 9,
-          name: "心海之屿",
-          creature: true,
-          specialty: false,
-          regions: [{ name: "禾夏H83区", exploration: true, encounter: true }],
-        },
-      ],
-    });
+    const relations = isletRelationFields([
+      { ...islet, creature: true, specialty: true },
+      {
+        ...islet,
+        id: 9,
+        name: "心海之屿",
+        creature: true,
+        specialty: false,
+        regions: [{ name: "禾夏H83区", exploration: true, encounter: true }],
+      },
+    ]);
     const groups = overviewFieldGroups(overview, detail, {
       ...relations,
       giftPreferences: preferences,
@@ -141,7 +136,6 @@ describe("creatures details", () => {
       kind: "item",
       record: first,
       cooking: null,
-      catalogItems: data.items,
       series: data.series,
     });
     expect(creaturesDetail({ ...data, series: [] }, "items", 1)).toMatchObject({ series: [] });
@@ -168,13 +162,5 @@ describe("creatures details", () => {
         expect(isNotFound(error)).toBe(true);
       }
     }
-  });
-  it("loads real schema data and keeps network or validation failures retryable", async () => {
-    vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ creatures: data }))));
-    expect(await loadCreaturesDetail("items", "1")).toMatchObject({ record: first });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadCreaturesDetail("items", "1")).rejects.toThrow("503");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-    await expect(loadCreaturesDetail("items", "1")).rejects.toThrow();
   });
 });

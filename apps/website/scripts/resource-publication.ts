@@ -1,16 +1,20 @@
 import path from "node:path";
 import type { WebsiteResources } from "@loomix/schema/website-resources";
-import { validateWebsiteResources } from "@loomix/resources/website-resources";
+import { installedResources, validateWebsiteResources } from "@loomix/resources/website-resources";
 import {
   describePublication,
-  downloadRelease,
-  matchingPublishedRelease,
   PublicationError,
   publishRelease,
+  verifyPublishedManifest,
+  verifyPublishedRelease,
   type UploadProgress,
 } from "@loomix/resources/release";
 import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
-import { defaultLocalResourcesPath } from "./resource-config.ts";
+import {
+  bindingFromManifest,
+  defaultLocalResourcesPath,
+  verifyResourceVersion,
+} from "./resource-config.ts";
 import { withResourceAddressConfig } from "./resource-address-config.ts";
 
 export interface PublicationDependencies {
@@ -40,8 +44,10 @@ export async function publishWebsiteResources(
 ) {
   const prepare = async () => {
     // 发布只读取当前工作区安装的网站资源，不受网站环境覆盖值影响。
-    const content = await validateWebsiteResources(path.join(root, defaultLocalResourcesPath));
-    await dependencies.check(content.websiteResources);
+    const content = await validateWebsiteResources(
+      installedResources(path.join(root, defaultLocalResourcesPath)).directory,
+    );
+    await dependencies.check(content);
     return content;
   };
   if (dryRun) {
@@ -55,15 +61,17 @@ export async function publishWebsiteResources(
     root,
     async (address) => {
       const content = await prepare();
-      const current = await matchingPublishedRelease(
-        address.resourceBaseUrl,
-        content.websiteResources.manifest,
-        dependencies.request,
-      );
-      if (current) {
+      if (address.manifestSha256 === content.manifestSha256) {
+        const { marker, manifest } = await verifyPublishedManifest(
+          address.resourceBaseUrl,
+          dependencies.request,
+          undefined,
+          address.manifestSha256,
+        );
+        verifyResourceVersion(address, manifest);
         return {
-          releaseId: current.release,
-          manifestSha256: current.manifestSha256,
+          releaseId: marker.release,
+          manifestSha256: marker.manifestSha256,
           resourceBaseUrl: address.resourceBaseUrl,
           skipped: true,
           dryRun: false,
@@ -82,17 +90,20 @@ export async function publishWebsiteResources(
         });
       const resourceBaseUrl = resourceUrl(marker.release);
       try {
-        const remote = await downloadRelease(
+        const { manifest } = await verifyPublishedRelease(
           resourceBaseUrl,
           dependencies.request,
-          "https://loomix.fun",
-          marker,
+          undefined,
+          content.manifestSha256,
         );
-        await dependencies.check(remote);
-        await address.commit(resourceBaseUrl);
+        await address.commit({
+          resourceBaseUrl,
+          manifestSha256: content.manifestSha256,
+          ...bindingFromManifest(manifest),
+        });
       } catch (cause) {
         throw new Error(
-          `资源已上传，网站资源地址配置未更新：${resourceBaseUrl}\nmanifestSha256=${marker.manifestSha256}\n${cause instanceof Error ? cause.message : String(cause)}\n修复后可校验此已有版本，再通过 PR 更新网站资源地址配置：\nvp run resources verify --url ${resourceBaseUrl}`,
+          `资源已上传，网站资源地址配置未更新：${resourceBaseUrl}\nmanifestSha256=${content.manifestSha256}\n${cause instanceof Error ? cause.message : String(cause)}\n修复后可校验此已有版本，再通过 PR 更新网站资源地址配置：\nvp run resources verify --url ${resourceBaseUrl}`,
           { cause },
         );
       }

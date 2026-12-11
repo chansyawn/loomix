@@ -16,7 +16,7 @@
 
 - 图鉴分类从[共用索引](src/features/omnidex/data/indexes.ts)构建各自的页面数据。「全部」页位于 [browse](src/features/omnidex/browse/)，物品详情在 [entry-detail](src/features/omnidex/entry-detail/) 按条目类型组装。
 - 新列表向[共享列表](src/features/wiki-pages/list-page/)提供查询结果、筛选控件、表格列和卡片内容。详情页向[共享详情布局](src/features/wiki-pages/detail-page/)提供字段和章节，并在路由提供面包屑标题、返回链接和对应列表入口。页眉和侧栏通过[路由导航契约](src/features/site-shell/navigation.ts)读取这些信息。参照[图鉴详情路由](src/routes/catalog_.$id.tsx)在 `staticData` 中声明返回链接，由 loader 提供标题。
-- 玩法专题使用顶层路由，在[专题导航](src/features/topics/navigation.ts)登记。
+- 玩法工具使用顶层路由，在[工具导航](src/features/tools/navigation.ts)登记。
 - 商店入口 `/shops` 打开默认店铺，分享店铺或物品价格时使用 `/shops/$shopSlug`。详情报价的货币图标通过 `q` 将物品名带到商店搜索框。类别 `category`、格连商店的购买报价筛选 `quote` 和友邻衣橱的款式 `wearer` 随店铺链接分享。[商店路由映射](src/features/shops/location.ts) · [商店查询参数](src/features/shops/query.ts)
 - 商店表格和图鉴详情复用[报价组件](src/features/shops/purchase-quotes.tsx)与[回收价格组件](src/features/shops/price-values.tsx)。[卡片报价](src/features/omnidex/entry-detail/card-price-data.ts)按物品 ID 读取，也向[烹饪配方](src/features/omnidex/dishes/recipe-slots.tsx)提供食材的格连商店回收价。支付道具详情用「适用商店」链接到相应商店。
 - 为公开入口在路由的 `head` 中维护独立标题和描述，通过[共享 SEO 函数](src/features/site-seo/head.ts)生成规范 URL。希望搜索引擎收录该入口时，在 [sitemap 清单](src/features/site-seo/sitemap.ts)登记规范路径，并检查初始 HTML 的 `canonical` 与 sitemap 一致。
@@ -25,6 +25,8 @@
 
 首页入口在[桌面目录](src/features/home/desktop-items.ts)中按显示顺序组织。桌面组件和活动卡片的布局由[桌面网格样式](src/features/home/desktop-grid.module.css)控制。
 
-[资源读取器](src/features/resources/reader.ts)按资源清单校验并加载数据。
+[网站资料读取器](src/features/resources/views.ts)按已绑定的资源版本、语言和逻辑路径加载派生文档。独立详情使用 `details/<类别>/<ID>.json`，列表按入口或活动页签取数，搜索打开时单独加载索引。新增页面资料入口时，在[派生文档清单](../../packages/schema/src/website-resources/views.ts)登记路径，并在[打包投影](scripts/resource-views/derive.ts)生成正文。资源包的完整性由安装和发布流程复核。
+
+网站只读取当前代码声明的资源格式。升级格式后需要重新打包并安装本地资源，生产构建需要按[资源更新流程](../../DEPLOYMENT.md#资源更新流程)切换到对应的公开版本。
 
 数据或图片加载失败时，先按[根 README](../../README.md#环境配置)确认资源地址，再按[发布契约检查](docs/release-checks.md#运行方式)验证对应版本。

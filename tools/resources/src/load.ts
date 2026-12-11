@@ -1,64 +1,74 @@
 import path from "node:path";
 import {
-  assembleWebsiteResources,
+  parseWebsiteResources,
+  WEBSITE_DATASET_FILE,
+  WEBSITE_IMAGE_INDEX_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
+  WEBSITE_SEARCH_INDEX_FILE,
   WebsiteResourceManifestSchema,
-  type WebsiteResourceDocumentType,
+  type WebsiteFileDigest,
   type WebsiteResourceManifest,
-  type WebsiteResources,
 } from "@loomix/schema/website-resources";
-import { isMissingFile, readRegularFile } from "./files.ts";
-import { sha256 } from "./release.ts";
+import { isMissingFile, readRegularFile, sha256 } from "./files.ts";
 
-// 只校验清单声明的文档，不读取图片字节；完整目录校验由 validateWebsiteResources 负责。
-export async function loadWebsiteResources(directory: string): Promise<WebsiteResources> {
-  const manifestPath = path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE);
-  let manifestBytes: Buffer;
-  try {
-    manifestBytes = await readRegularFile(manifestPath);
-  } catch (cause) {
-    if (isMissingFile(cause))
-      throw new Error(`未找到本地网站资源清单：${manifestPath}。请先安装本地资源。`, {
-        cause,
-      });
-    throw cause;
+export type DocumentFile = {
+  key: string;
+  bytes: Buffer;
+  sha256: string;
+};
+
+export async function readWebsiteDocuments(
+  manifest: WebsiteResourceManifest,
+  read: (key: string) => Promise<Buffer>,
+) {
+  async function readDocument(key: string, digest: WebsiteFileDigest) {
+    const bytes = await read(key).catch((error: unknown) => {
+      if (isMissingFile(error))
+        throw new Error(`本地网站资源缺少文档：${key}。请重新安装本地资源。`, { cause: error });
+      throw error;
+    });
+    if (bytes.length !== digest.bytes || sha256(bytes) !== digest.sha256)
+      throw new Error(`Document SHA-256 or size mismatch: ${key}`);
+    return { key, bytes, sha256: digest.sha256 };
   }
+  const documents = await Promise.all([
+    readDocument(WEBSITE_DATASET_FILE, manifest.dataset),
+    readDocument(WEBSITE_IMAGE_INDEX_FILE, manifest.imageIndex),
+    readDocument(WEBSITE_SEARCH_INDEX_FILE, manifest.searchIndex),
+  ]);
+  const [dataset, imageIndex, searchIndex] = documents.map(({ bytes }) =>
+    JSON.parse(bytes.toString("utf8")),
+  );
+  return {
+    resources: parseWebsiteResources({ manifest, dataset, imageIndex, searchIndex }),
+    documents,
+  };
+}
 
+export async function readLocalWebsiteDocuments(directory: string) {
+  const key = WEBSITE_RESOURCE_MANIFEST_FILE;
+  const bytes = await readRegularFile(path.join(directory, key)).catch((cause: unknown) => {
+    if (isMissingFile(cause))
+      throw new Error(`未找到本地网站资源清单：${directory}。请先安装本地资源。`, { cause });
+    throw cause;
+  });
   let manifest: WebsiteResourceManifest;
   try {
-    manifest = WebsiteResourceManifestSchema.parse(JSON.parse(manifestBytes.toString("utf8")));
+    manifest = WebsiteResourceManifestSchema.parse(JSON.parse(bytes.toString("utf8")));
   } catch (cause) {
-    throw new Error(`本地网站资源清单不符合当前契约：${manifestPath}。请重新安装本地资源。`, {
-      cause,
-    });
+    throw new Error(
+      `本地网站资源清单不符合当前契约：${directory}。请重新打包并安装本地资源。${cause instanceof Error ? cause.message : String(cause)}`,
+      { cause },
+    );
   }
+  const { resources, documents } = await readWebsiteDocuments(manifest, (file) =>
+    readRegularFile(path.join(directory, file)),
+  );
+  const manifestSha256 = sha256(bytes);
+  documents.push({ key, bytes, sha256: manifestSha256 });
+  return { resources, manifestSha256, documents };
+}
 
-  const documents = new Map<WebsiteResourceDocumentType, unknown>();
-  for (const file of manifest.files) {
-    let bytes: Buffer;
-    try {
-      bytes = await readRegularFile(path.join(directory, file.path));
-    } catch (cause) {
-      if (isMissingFile(cause))
-        throw new Error(`本地网站资源缺少文档：${file.path}。请重新安装本地资源。`, { cause });
-      throw cause;
-    }
-    if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
-      throw new Error(`Document SHA-256 or size mismatch: ${file.path}`);
-    try {
-      documents.set(file.kind, JSON.parse(bytes.toString("utf8")));
-    } catch (cause) {
-      throw new Error(`本地网站资源文档不是合法 JSON：${file.path}。请重新安装本地资源。`, {
-        cause,
-      });
-    }
-  }
-
-  try {
-    return assembleWebsiteResources(manifest, documents);
-  } catch (cause) {
-    throw new Error(`本地网站资源不符合当前契约：${directory}。请重新安装本地资源。`, {
-      cause,
-    });
-  }
+export async function loadWebsiteResources(directory: string) {
+  return (await readLocalWebsiteDocuments(directory)).resources;
 }

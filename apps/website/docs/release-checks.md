@@ -9,9 +9,9 @@
 | 检查对象                   | 命令                              |
 | -------------------------- | --------------------------------- |
 | 开发配置指向的本地资源目录 | `vp run website#verify-contracts` |
-| 生产配置指向的已发布资源   | `vp run website#verify-release`   |
+| 生产配置指向的已发布资源   | `vp run resources verify`         |
 
-两条命令在加载资源后运行同一组检查。远端加载还会校验完成标记、CORS 和代表图片。需要核验本地图片文件的完整性时，运行 `vp run resources verify --local`，见[网站资源管理](../../../tools/resources/README.md#校验与发布)。
+本地检查使用完整资料集验证网站规则，发布前也会运行这组检查。线上全量检查同时核对完成标记、清单、派生文档内容与 CORS，以及代表图片。需要核验本地图片文件的完整性时，运行 `vp run resources verify --local`，见[网站资源管理](../../../tools/resources/README.md#校验与发布)。
 
 ## 新增检查
 

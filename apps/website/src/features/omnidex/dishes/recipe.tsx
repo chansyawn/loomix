@@ -2,7 +2,7 @@ import { ConceptValues } from "../concept-icon";
 import { unlockConditionLabel } from "./presentation";
 import { Card, CardContent } from "@/ui/components/card";
 import type { DishesDetail } from "./detail";
-import type { IngredientRecycleIndex } from "../entry-detail/card-data";
+import type { IngredientRecyclePrices } from "./ingredient-prices";
 import { buildDishRecipeSlots } from "./recipe-presentation";
 import { DishRecipeSlots } from "./recipe-slots";
 
@@ -11,10 +11,10 @@ export function DishRecipe({
   prices,
 }: {
   detail: Extract<DishesDetail, { kind: "item" }>;
-  prices?: IngredientRecycleIndex;
+  prices?: IngredientRecyclePrices;
 }) {
-  const { record, ingredientTagSource, ingredientItemsById } = detail;
-  const slots = buildDishRecipeSlots(record.slots, ingredientTagSource.byId, ingredientItemsById);
+  const { record, recipeTags, ingredientItemsById } = detail;
+  const slots = buildDishRecipeSlots(record.slots, recipeTags, ingredientItemsById);
   const requirements = (record.cookware || record.difficulty || record.unlockCondition) && (
     <Card size="sm">
       <CardContent>

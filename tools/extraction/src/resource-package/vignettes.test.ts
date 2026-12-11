@@ -13,6 +13,9 @@ import { CLIENT_READ_RECORDS_FILE } from "../extraction/files.ts";
 import { objectIdentity } from "../extraction/images/model.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
 import { writeJson } from "../workflow/json.ts";
+import { repoRoot } from "../paths.ts";
+import { runProcess } from "../workflow/process.ts";
+import { WEBSITE_DATASET_FILE } from "@loomix/schema/website-resources";
 import { renderImages } from "./images.ts";
 import { validatePackageWebsite } from "./verify.ts";
 import { replaceLocalResources } from "./replace.ts";
@@ -66,13 +69,19 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     expect(bundle.imageJobs).toMatchObject([{ assetId: object, variant: "illustration" }]);
 
     await renderImages(work, bundle);
-    await validatePackageWebsite(work, bundle.dataset);
     const website = path.join(work, WEBSITE_RESOURCE_DIRECTORY);
+    await runProcess(process.execPath, [
+      path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
+      website,
+      path.join(directory, WEBSITE_DATASET_FILE),
+    ]);
+    await validatePackageWebsite(work, bundle.dataset);
     await replaceLocalResources(website, output, await inventory(website));
     const resources = await loadWebsiteResources(output);
     expect(resources.dataset).toEqual(bundle.dataset);
-    expect(resources.manifest.files).toContainEqual(
-      expect.objectContaining({ kind: "vignettes", path: "zh-CN/vignettes.json" }),
+    expect(resources.imageIndex.conceptIcons).toEqual(bundle.dataset.conceptIcons);
+    expect(resources.manifest.views.files).toContainEqual(
+      expect.objectContaining({ path: `zh-CN/details/vignettes/${template.id}.json` }),
     );
     expect(resources.imageIndex.images).toMatchObject([
       { assetId: object, variant: "illustration", width: 12, height: 6 },

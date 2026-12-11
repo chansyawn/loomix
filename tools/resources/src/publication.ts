@@ -20,7 +20,7 @@ export class PublicationError extends Error {
 
 export function describePublication(content: ValidatedWebsiteResources, now?: Date) {
   return {
-    releaseId: createReleaseId(content.websiteResources.manifest, 1, now),
+    releaseId: createReleaseId(content.manifest, 1, now),
     manifestSha256: content.manifestSha256,
     imageFileCount: content.imageFiles.length,
     documentCount: content.documents.length,

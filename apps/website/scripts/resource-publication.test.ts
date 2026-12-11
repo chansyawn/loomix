@@ -1,48 +1,61 @@
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
-import { createHash } from "node:crypto";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import { writeFixture } from "../../../tools/resources/tests/fixture.ts";
 import { PublicationError } from "@loomix/resources/release";
 import { publishWebsiteResources } from "./resource-publication.ts";
 import type { PublicationDependencies } from "./resource-publication.ts";
 
+const views = {
+  formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
+  locale: "zh-CN",
+  gameVersion: "test",
+} as const;
+
 const roots: string[] = [];
-const firstId = `20261117-gtest-f${FORMAT_VERSION}-r001`;
-const secondId = `20261117-gtest-f${FORMAT_VERSION}-r002`;
-const original = '{"resourceBaseUrl":"https://assets.loomix.fun/releases/old/"}\n';
+const firstId = `20261117-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r001`;
+const secondId = `20261117-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r002`;
+const oldBase = "https://assets.loomix.fun/releases/old/";
+const original =
+  JSON.stringify({ resourceBaseUrl: oldBase, manifestSha256: "a".repeat(64), ...views }) + "\n";
 
 afterEach(async () => {
   vi.unstubAllEnvs();
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
 
+function requestPath(input: Parameters<typeof fetch>[0]) {
+  return new URL(input instanceof Request ? input.url : input).pathname;
+}
+
 async function fixture(publishedId = firstId) {
   const root = await mkdtemp(path.join(tmpdir(), "loomix-publication-"));
   roots.push(root);
   const directory = path.join(root, "resources/website");
-  const release = await writeFixture(directory, 0);
+  const local = await writeFixture(directory, 0);
+  const release = await validateWebsiteResources(directory);
   const address = path.join(root, "apps/website/resource-address.json");
   await mkdir(path.dirname(address), { recursive: true });
   await writeFile(address, original);
   const objects = new Map<string, Uint8Array>();
-  function setBaseline(manifest: unknown) {
-    const bytes = Buffer.from(JSON.stringify(manifest));
-    const manifestSha256 = createHash("sha256").update(bytes).digest("hex");
-    objects.set("releases/old/resource-manifest.json", bytes);
+  async function setBaseline() {
+    const { manifestSha256, documents } = release;
+    objects.set(
+      "releases/old/resource-manifest.json",
+      documents.find(({ key }) => key === "resource-manifest.json")!.bytes,
+    );
     objects.set(
       "releases/old/_complete.json",
       Buffer.from(
-        JSON.stringify({
-          release: "old",
-          manifestSha256,
-          storageLayout: "shared-images-v1",
-        }),
+        JSON.stringify({ release: "old", manifestSha256, storageLayout: "shared-images-v1" }),
       ),
     );
-    return manifestSha256;
+    const bound = JSON.stringify({ resourceBaseUrl: oldBase, manifestSha256, ...views }) + "\n";
+    await writeFile(address, bound);
+    return bound;
   }
   const publish = vi.fn<PublicationDependencies["publish"]>(async (content) => {
     const marker = {
@@ -58,8 +71,7 @@ async function fixture(publishedId = firstId) {
   });
   const request = vi.fn<typeof fetch>(async (input, init) => {
     expect(new Headers(init?.headers).get("Origin")).toBe("https://loomix.fun");
-    const url = input instanceof Request ? input.url : String(input);
-    const bytes = objects.get(new URL(url).pathname.slice(1));
+    const bytes = objects.get(requestPath(input).slice(1));
     return new Response(bytes ? new Uint8Array(bytes) : "missing", {
       status: bytes ? 200 : 404,
       headers: {
@@ -75,17 +87,22 @@ async function fixture(publishedId = firstId) {
     now: () => new Date("2026-11-17T06:30:00Z"),
     warn: vi.fn(),
   };
-  return { root, directory, address, objects, setBaseline, dependencies, ...release };
+  return {
+    root,
+    directory,
+    address,
+    objects,
+    setBaseline,
+    dependencies,
+    ...release,
+    dataset: local.dataset,
+    localManifest: local.manifest,
+  };
 }
 
-test("仅修订、资料集和清单顺序变化时复用已发布版本", async () => {
-  const { root, address, dependencies, manifest, setBaseline } = await fixture();
-  const manifestSha256 = setBaseline({
-    ...manifest,
-    datasetId: "b".repeat(64),
-    source: { ...manifest.source, dataRevision: manifest.source.dataRevision + 1 },
-    files: [...manifest.files].reverse(),
-  });
+test("清单摘要一致时复用已发布版本", async () => {
+  const { root, address, dependencies, manifestSha256, setBaseline } = await fixture();
+  const bound = await setBaseline();
   vi.stubEnv("VITE_RESOURCE_BASE_URL", "https://unrelated.example/releases/override/");
   const result = await publishWebsiteResources(root, false, dependencies);
   expect(result).toMatchObject({
@@ -97,53 +114,53 @@ test("仅修订、资料集和清单顺序变化时复用已发布版本", async
   expect(dependencies.publish).not.toHaveBeenCalled();
   expect(dependencies.check).toHaveBeenCalledTimes(1);
   expect(dependencies.request).toHaveBeenCalledTimes(2);
-  expect(await readFile(address, "utf8")).toBe(original);
+  expect(await readFile(address, "utf8")).toBe(bound);
 });
 
-test.each(["catalog", "image-index", "formatVersion", "locale"])(
-  "%s 变化时仍发布",
-  async (change) => {
-    const { root, manifest, setBaseline, dependencies } = await fixture();
-    if (change === "formatVersion") setBaseline({ ...manifest, formatVersion: FORMAT_VERSION - 1 });
-    else if (change === "locale")
-      setBaseline({
-        ...manifest,
-        locale: "en-US",
-        files: manifest.files.map((file) => ({
-          ...file,
-          path: file.path.replace("zh-CN/", "en-US/"),
-        })),
-      });
-    else
-      setBaseline({
-        ...manifest,
-        files: manifest.files.map((file) =>
-          file.kind === change ? { ...file, sha256: "b".repeat(64) } : file,
-        ),
-      });
-    const result = await publishWebsiteResources(root, false, dependencies);
-    expect(result).toMatchObject({
-      releaseId: firstId,
-      skipped: false,
-      resourceAddressUpdated: true,
-    });
-    expect(dependencies.publish).toHaveBeenCalledOnce();
-  },
-);
+test("从旧格式绑定发布并切换到当前格式", async () => {
+  const { root, address, dependencies } = await fixture();
+  const previousFormatVersion = WEBSITE_RESOURCE_FORMAT_VERSION - 1;
+  await writeFile(
+    address,
+    JSON.stringify({
+      resourceBaseUrl: "https://assets.loomix.fun/releases/old/",
+      ...views,
+      manifestSha256: "a".repeat(64),
+      formatVersion: previousFormatVersion,
+    }),
+  );
+  await expect(publishWebsiteResources(root, false, dependencies)).resolves.toMatchObject({
+    releaseId: firstId,
+    skipped: false,
+    resourceAddressUpdated: true,
+  });
+  expect(dependencies.publish).toHaveBeenCalledOnce();
+  expect(JSON.parse(await readFile(address, "utf8"))).toMatchObject(views);
+});
+
+test("绑定缺少摘要时在占号或联网前失败", async () => {
+  const { root, address, dependencies } = await fixture();
+  await writeFile(address, JSON.stringify({ resourceBaseUrl: oldBase, ...views }));
+  await expect(publishWebsiteResources(root, false, dependencies)).rejects.toThrow(
+    "manifestSha256",
+  );
+  expect(dependencies.publish).not.toHaveBeenCalled();
+  expect(dependencies.request).not.toHaveBeenCalled();
+});
 
 test.each(["网络", "清单丢失", "清单损坏"])("比较基准%s时终止发布", async (failure) => {
-  const { root, manifest, address, setBaseline, dependencies, objects } = await fixture();
-  setBaseline(manifest);
+  const { root, address, setBaseline, dependencies, objects } = await fixture();
+  const bound = await setBaseline();
   if (failure === "网络") vi.mocked(dependencies.request).mockRejectedValue(new Error("网络失败"));
   if (failure === "清单丢失") objects.delete("releases/old/resource-manifest.json");
   if (failure === "清单损坏") objects.set("releases/old/resource-manifest.json", Buffer.from("{}"));
   await expect(publishWebsiteResources(root, false, dependencies)).rejects.toThrow();
   expect(dependencies.publish).not.toHaveBeenCalled();
-  expect(await readFile(address, "utf8")).toBe(original);
+  expect(await readFile(address, "utf8")).toBe(bound);
 });
 
-test("完整发布经过两次网站检查，最终指向实际占号的远程资源", async () => {
-  const { root, address, objects, dependencies, dataset } = await fixture(secondId);
+test("完整发布先校验本地资料再验收远程文件，最终指向实际占号的远程资源", async () => {
+  const { root, address, objects, dependencies, dataset, manifestSha256 } = await fixture(secondId);
   vi.stubEnv("VITE_RESOURCE_BASE_URL", "https://unrelated.example/releases/override/");
   const result = await publishWebsiteResources(root, false, dependencies);
   expect(result).toMatchObject({
@@ -152,14 +169,20 @@ test("完整发布经过两次网站检查，最终指向实际占号的远程�
     dryRun: false,
   });
   expect(result).not.toHaveProperty("release");
+  expect(
+    vi
+      .mocked(dependencies.request)
+      .mock.calls.every(([input]) => requestPath(input).startsWith(`/releases/${secondId}/`)),
+  ).toBe(true);
   expect(JSON.parse(await readFile(address, "utf8"))).toEqual({
     resourceBaseUrl: `https://assets.loomix.fun/releases/${secondId}/`,
+    manifestSha256,
+    ...views,
   });
-  expect(dependencies.check).toHaveBeenCalledTimes(2);
-  expect(vi.mocked(dependencies.check).mock.calls.map(([release]) => release.dataset)).toEqual([
-    dataset,
-    dataset,
-  ]);
+  expect(dependencies.check).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ dataset }));
+  expect(objects.has(`releases/${secondId}/zh-CN/catalog.json`)).toBe(false);
+  expect(objects.has(`releases/${secondId}/dataset.json`)).toBe(true);
+  expect(objects.has(`releases/${secondId}/image-index.json`)).toBe(true);
   expect(objects.has(`releases/${secondId}/_complete.json`)).toBe(true);
   await expect(access(path.join(root, "var/scratch/resources-publish.lock"))).rejects.toThrow();
   expect(await readdir(path.dirname(address))).toEqual(["resource-address.json"]);
@@ -182,13 +205,13 @@ test("dry-run 不初始化凭证、不联网、不创建锁或修改地址配置
 });
 
 test("旧格式资源在任何远程操作前失败，提示重新安装本地资源", async () => {
-  const { root, directory, address, dependencies, manifest } = await fixture();
+  const { root, directory, address, dependencies, localManifest } = await fixture();
   await writeFile(
     path.join(directory, "resource-manifest.json"),
-    JSON.stringify({ ...manifest, formatVersion: FORMAT_VERSION - 1 }),
+    JSON.stringify({ ...localManifest, formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION - 1 }),
   );
   await expect(publishWebsiteResources(root, false, dependencies)).rejects.toThrow(
-    "请重新提取、打包、验证并安装本地资源",
+    "请重新打包并安装本地资源",
   );
   expect(dependencies.publish).not.toHaveBeenCalled();
   expect(dependencies.request).not.toHaveBeenCalled();
@@ -213,11 +236,11 @@ test("上传失败时报告实际 ID 和地址且保留地址配置", async () =
   await expect(publishWebsiteResources(root, false, dependencies)).rejects.toThrow(
     `资源地址：https://assets.loomix.fun/releases/${firstId}/`,
   );
-  expect(dependencies.request).toHaveBeenCalledTimes(1);
+  expect(dependencies.request).not.toHaveBeenCalled();
   expect(await readFile(address, "utf8")).toBe(original);
 });
 
-test.each(["网络", "哈希", "网站检查"])(
+test.each(["网络", "哈希", "派生文档"])(
   "远程%s失败后报告已发布版本及恢复路径，保留地址配置",
   async (failure) => {
     const { root, address, dependencies, objects } = await fixture();
@@ -228,10 +251,14 @@ test.each(["网络", "哈希", "网站检查"])(
           ? Promise.reject(new Error("网络失败"))
           : request(input, init);
     }
-    if (failure === "网站检查")
-      vi.mocked(dependencies.check)
-        .mockResolvedValueOnce(undefined)
-        .mockRejectedValueOnce(new Error("远程契约错误"));
+    if (failure === "派生文档") {
+      const request = dependencies.request;
+      dependencies.request = (input, init) => {
+        if (objects.has(`releases/${firstId}/_complete.json`))
+          objects.delete(`releases/${firstId}/zh-CN/lists/catalog.json`);
+        return request(input, init);
+      };
+    }
     if (failure === "哈希") {
       const request = dependencies.request;
       dependencies.request = async (input, init) => {
@@ -264,11 +291,11 @@ test.each(["网络", "哈希", "网站检查"])(
 test("检测到外部编辑后保留地址配置和已发布资源", async () => {
   const { root, address, dependencies, objects } = await fixture();
   const edited = '{"resourceBaseUrl":"https://assets.loomix.fun/releases/external/"}\n';
-  vi.mocked(dependencies.check)
-    .mockResolvedValueOnce(undefined)
-    .mockImplementationOnce(async () => {
-      await writeFile(address, edited);
-    });
+  const request = dependencies.request;
+  dependencies.request = async (input, init) => {
+    if (objects.has(`releases/${firstId}/_complete.json`)) await writeFile(address, edited);
+    return request(input, init);
+  };
   await expect(publishWebsiteResources(root, false, dependencies)).rejects.toThrow(
     "网站资源地址配置已变化",
   );

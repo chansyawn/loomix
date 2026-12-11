@@ -1,10 +1,21 @@
-import { loadOmnidexIndexes } from "../data/load";
+import { readOmnidexTab } from "@/features/resources/views";
+import type { OmnidexTabDocument } from "@loomix/schema/website-resources";
+import type { View } from "./search";
 import type { OmnidexIndexes } from "../data/indexes";
 import type { NamedImages } from "../data/concept-images";
 import type { DishItem, DishSeries } from "./model";
-import type { IngredientItem } from "../data/entry";
-import { buildIngredientsData, type IngredientsData } from "../ingredients/model";
+import { cardSummary, imageSummary, type IngredientItem } from "../data/entry";
+import {
+  buildIngredientsData,
+  ingredientTabRows,
+  projectIngredientBrowse,
+  projectIngredientTags,
+  type IngredientsData,
+} from "../ingredients/model";
 import type { IngredientTagSource } from "../ingredients/tag-source";
+import { dishUnlockLabel, effectValues } from "./presentation";
+import { dishFacets } from "./query";
+import { seriesPreview } from "../series-preview";
 
 type DishProjection = {
   difficultyIcons?: NamedImages;
@@ -18,7 +29,10 @@ export type DishesData = DishProjection & {
   ingredientTagSource: IngredientTagSource;
   ingredientItemsById: ReadonlyMap<number, IngredientItem>;
 };
-export type DishesBrowserData = DishesData & { ingredients: IngredientsData };
+export type DishesBrowserData = DishProjection & {
+  ingredients: IngredientsData;
+};
+export type DishesTab<V extends View = View> = OmnidexTabDocument<`lists/dishes/${V}`>;
 
 export function projectDishes({
   catalog,
@@ -63,14 +77,63 @@ export function projectDishes({
   };
 }
 
-export async function loadDishes(): Promise<DishesBrowserData> {
-  const indexes = await loadOmnidexIndexes();
+export function projectDishesBrowser(indexes: OmnidexIndexes): DishesBrowserData {
   const { ingredientTagSource, ingredientItemsById } = indexes;
   const dishes = projectDishes(indexes);
   return {
     ...dishes,
-    ingredientTagSource,
-    ingredientItemsById,
     ingredients: buildIngredientsData({ dishes, ingredientTagSource, ingredientItemsById }),
   };
+}
+
+const projectTab: {
+  [V in View]: (source: DishesBrowserData, viewCounts: DishesTab["viewCounts"]) => DishesTab<V>;
+} = {
+  items: (data, viewCounts) => ({
+    view: "items",
+    viewCounts,
+    rows: data.items.map((item) => ({
+      ...cardSummary(item),
+      difficulty: item.difficulty,
+      tastes: item.tastes,
+      galaxyFlavor: item.galaxyFlavor,
+      cookware: item.cookware,
+      unlockLabel: dishUnlockLabel(item),
+      effectLabels: effectValues(item),
+    })),
+    facets: dishFacets(data, "items"),
+    series: data.series.map(({ id, name, dishIds }) => ({ id, name, dishIds })),
+    ingredientTags: projectIngredientTags(data.ingredients.tagSource),
+    ingredientCandidates: [...data.ingredients.ingredientCandidatesByDishId],
+  }),
+  series: (data, viewCounts) => ({
+    view: "series",
+    viewCounts,
+    rows: data.series.map((entry) => ({
+      ...cardSummary(entry),
+      description: entry.description,
+      memberCount: entry.dishIds?.length ?? null,
+      preview: entry.image ? [] : seriesPreview(entry.dishIds, data.items).map(imageSummary),
+    })),
+    facets: dishFacets(data, "series"),
+  }),
+  ingredients: ({ ingredients }, viewCounts) => ({
+    view: "ingredients",
+    viewCounts,
+    rows: ingredientTabRows(projectIngredientBrowse(ingredients)),
+    ingredientTags: projectIngredientTags(ingredients.tagSource),
+  }),
+};
+
+export function projectDishesView<V extends View>(data: DishesBrowserData, view: V): DishesTab<V> {
+  const { ingredients, items, series } = data;
+  return projectTab[view](data, {
+    items: items.length,
+    series: series.length,
+    ingredients: ingredients.itemsById.size,
+  });
+}
+
+export function loadDishes<V extends View>(view: V): Promise<DishesTab<V>> {
+  return readOmnidexTab(`lists/dishes/${view}`);
 }

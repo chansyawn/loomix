@@ -3,17 +3,14 @@ import { ArrowUpRightIcon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
-import type { ResourceState } from "@/features/resources/use-resource";
-import type { FertilizerIcons, readFertilizerItem } from "@/features/topics/fertilizer/data";
-import { fertilizerEffectLabels, type Ingredient } from "@/features/topics/fertilizer/model";
+import type { FertilizerIcons, projectFertilizerItem } from "@/features/tools/fertilizer/data";
+import { fertilizerEffectLabels, type Ingredient } from "@/features/tools/fertilizer/model";
 
 export function fertilizerDetailFields(
-  state?: ResourceState<Awaited<ReturnType<typeof readFertilizerItem>>>,
+  data?: ReturnType<typeof projectFertilizerItem>,
 ): DetailField[] {
-  if (state?.status === "error")
-    return [{ kind: "hint", label: "配肥", value: "配肥资料暂时无法加载", retry: state.retry }];
-  if (state?.status !== "ready") return [];
-  const { ingredient, product, icons } = state.value;
+  if (!data) return [];
+  const { ingredient, product, icons } = data;
   const fields: DetailField[] = [];
   if (ingredient && icons)
     fields.push({

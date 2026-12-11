@@ -1,7 +1,7 @@
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { isNotFound } from "@tanstack/react-router";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { imageIndexFixture, catalogFixture, fixtureRequest } from "../data/fixture.ts";
+import { describe, expect, it } from "vite-plus/test";
+import { imageIndexFixture, catalogFixture } from "../data/fixture.ts";
 import { projectFixtureCatalog } from "../data/fixture.ts";
 import type { FurnitureItem } from "../furniture/model.ts";
 import type { MiscellaneousItem } from "./model.ts";
@@ -11,12 +11,7 @@ import { catalogEntryLocation } from "../entry-location";
 import { catalogGameplayUses } from "../entry-detail/gameplay-uses-model";
 import { plantItemFixture, plantsDataFixture } from "../plants/fixture";
 import { categoryExpression, recipeFixture, recipeSlot } from "../ingredients/fixture";
-import {
-  buildMiscellaneousDetail,
-  findMiscellaneousDetail,
-  loadMiscellaneousDetail,
-  parseMiscellaneousId,
-} from "./detail";
+import { buildMiscellaneousDetail, findMiscellaneousDetail, parseMiscellaneousId } from "./detail";
 
 const item: MiscellaneousItem = {
   id: 30031,
@@ -103,8 +98,6 @@ function relatedCatalog() {
   });
 }
 
-afterEach(() => vi.unstubAllGlobals());
-
 describe("miscellaneous details", () => {
   it("accepts positive safe integer IDs and rejects malformed addresses", () => {
     expect(parseMiscellaneousId("30031")).toBe(30031);
@@ -126,23 +119,6 @@ describe("miscellaneous details", () => {
     } catch (error) {
       expect(isNotFound(error)).toBe(true);
     }
-  });
-
-  it("keeps resource and schema failures retryable", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockImplementation(fixtureRequest(catalogFixture({ miscellaneous: data }))),
-    );
-    expect(await loadMiscellaneousDetail("30031")).toEqual({
-      record: item,
-      sourceTrees: [],
-      cooking: null,
-      furnitureUses: [],
-    });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadMiscellaneousDetail("30031")).rejects.toThrow("503");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-    await expect(loadMiscellaneousDetail("30031")).rejects.toThrow();
   });
 
   it("resolves source trees in catalog order without repeating a tree for multiple drop groups", () => {
@@ -209,9 +185,16 @@ describe("miscellaneous details", () => {
     ]);
   });
 
-  it("loads tree sources, furniture uses and cooking uses together from the existing resources", async () => {
-    vi.stubGlobal("fetch", vi.fn(fixtureRequest(relatedCatalog())));
-    const detail = await loadMiscellaneousDetail(String(item.id));
+  it("loads tree sources, furniture uses and cooking uses together from the existing resources", () => {
+    const { catalog, gameplayTags } = relatedCatalog();
+    const detail = buildMiscellaneousDetail(
+      projectFixtureCatalog(
+        catalog,
+        imageIndexFixture(catalog),
+        createGameplayTagIndex(gameplayTags.tags),
+      ),
+      item.id,
+    );
     expect(detail.record).toEqual(item);
     expect(detail.sourceTrees.map((tree) => tree.id)).toEqual([2, 1]);
     expect(detail.furnitureUses.map(({ furniture }) => furniture.id)).toEqual([100, 101]);

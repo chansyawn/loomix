@@ -3,23 +3,34 @@ import type { CatalogEntrySummary } from "./data/entry.ts";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { seriesPreview } from "./series-preview";
 
-export function SeriesImage({
-  name,
-  image,
-  memberIds,
-  items,
-  eager = false,
-  variant = "detail",
-}: {
+type PreviewItem = Pick<CatalogEntrySummary, "id" | "name" | "image">;
+type PreviewProps = {
   name: string;
   image: string | null;
-  memberIds: readonly number[] | null;
-  items: readonly Pick<CatalogEntrySummary, "id" | "name" | "image">[];
   eager?: boolean;
   variant?: "detail" | "card";
+};
+
+export function SeriesImage({
+  memberIds,
+  items,
+  ...props
+}: PreviewProps & {
+  memberIds: readonly number[] | null;
+  items: readonly PreviewItem[];
 }) {
+  const preview = props.image ? [] : seriesPreview(memberIds, items);
+  return <SeriesPreviewImage {...props} preview={preview} />;
+}
+
+export function SeriesPreviewImage({
+  name,
+  image,
+  preview,
+  eager = false,
+  variant = "detail",
+}: PreviewProps & { preview: readonly PreviewItem[] }) {
   const sizeClass = variant === "card" ? "aspect-auto size-full" : "aspect-2/1";
-  const preview = image ? [] : seriesPreview(memberIds, items);
   if (image || preview.length === 0)
     return (
       <ResourceImage

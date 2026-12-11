@@ -202,7 +202,7 @@ export const profile = {
       entries: ["901b237a", "20178225", "c8996446", "9d601007", "bb1cb298"],
     },
   ],
-  expected: { textmap: 129154, tables: 740 },
+  expected: { textmap: 129159, tables: 740 },
   expectedPlantStageCount: 385,
   cookingChance: { unlockText: 735256585, increaseText: 735256590 },
   inspoCardBackgroundSource: "PetitPlanet_Data/Persistent/AssetBundle/blocks/00/00000003.blk",

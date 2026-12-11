@@ -3,7 +3,7 @@ import { fixtureRequest } from "../omnidex/data/fixture";
 import { neighborFixture } from "../neighbors/fixture";
 import { loadBirthdays } from "./birthdays";
 
-test("生日文档读取失败可重试，从图片索引解析角色头像，跳过未收录的生日", async () => {
+test("生日文档读取失败可重试，从文档的图片表解析角色头像，跳过未收录的生日", async () => {
   const { database: neighbors, catalog, gameplayTags, mapping: imageIndex } = neighborFixture();
   const read = fixtureRequest({ neighbors, catalog, gameplayTags, imageIndex });
   const files: string[] = [];
@@ -11,7 +11,7 @@ test("生日文档读取失败可重试，从图片索引解析角色头像，�
   const request: typeof fetch = async (input) => {
     const file = (input instanceof Request ? input.url : input.toString()).split("/").at(-1)!;
     files.push(file);
-    if (file === "neighbors.json" && fail) {
+    if (file === "birthdays.json" && fail) {
       fail = false;
       return new Response(null, { status: 503 });
     }
@@ -22,18 +22,13 @@ test("生日文档读取失败可重试，从图片索引解析角色头像，�
     { id: 1, name: "蛮蛮", month: 2, day: 22, avatar: `assets/${"c".repeat(64)}.webp` },
     { id: 2, name: "绵朵莉", month: 7, day: 5, avatar: `assets/${"c".repeat(64)}.webp` },
   ]);
-  expect(new Set(files)).toEqual(
-    new Set(["resource-manifest.json", "neighbors.json", "image-index.json"]),
-  );
+  expect(new Set(files)).toEqual(new Set(["birthdays.json"]));
 });
 
-test("头像索引不可用时仍显示友邻生日", async () => {
+test("文档没有头像时仍显示友邻生日", async () => {
   const { database: neighbors, catalog, gameplayTags } = neighborFixture();
   const read = fixtureRequest({ neighbors, catalog, gameplayTags });
-  const birthdays = await loadBirthdays(async (input) => {
-    const url = input instanceof Request ? input.url : input.toString();
-    return url.endsWith("image-index.json") ? new Response(null, { status: 503 }) : read(input);
-  });
+  const birthdays = await loadBirthdays(read);
   expect(birthdays.map(({ name, avatar }) => [name, avatar])).toEqual([
     ["蛮蛮", null],
     ["绵朵莉", null],

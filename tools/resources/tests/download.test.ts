@@ -1,15 +1,24 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, expect, test } from "vite-plus/test";
+import { afterEach, expect, test, vi } from "vite-plus/test";
 import { WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
-import { downloadRelease, immutableCacheControl, sha256 } from "../src/release.ts";
-import { writeFixture, writeDocuments, imageKey, remoteImageKey } from "./fixture.ts";
-import { material } from "../../../packages/schema/tests/fixture.ts";
+import {
+  verifyPublishedRelease,
+  verifyPublishedSamples,
+  immutableCacheControl,
+} from "../src/release.ts";
+import { writeFixture, imageKey, remoteImageKey } from "./fixture.ts";
+import { validateWebsiteResources } from "../src/validate.ts";
 
 const directories: string[] = [];
 const base = "https://assets.loomix.fun/releases/r1/";
 const storageLayout = "shared-images-v1" as const;
+
+function requestPath(input: Parameters<typeof fetch>[0]): string {
+  return new URL(input instanceof Request ? input.url : input).pathname;
+}
+
 afterEach(async () => {
   await Promise.all(
     directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
@@ -18,29 +27,22 @@ afterEach(async () => {
 async function fixture() {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-download-"));
   directories.push(directory);
-  const release = await writeFixture(directory);
-  const files = new Map<string, Buffer>();
-  const load = async () => {
-    for (const file of [
-      WEBSITE_RESOURCE_MANIFEST_FILE,
-      ...release.manifest.files.map((file) => file.path),
-    ])
-      files.set(file, await readFile(path.join(directory, file)));
-    files.set(remoteImageKey, await readFile(path.join(directory, imageKey)));
-    files.set(
-      "_complete.json",
-      Buffer.from(
-        JSON.stringify({
-          release: "r1",
-          manifestSha256: sha256(files.get(WEBSITE_RESOURCE_MANIFEST_FILE)!),
-          storageLayout,
-        }),
-      ),
-    );
-  };
-  await load();
+  await writeFixture(directory, 1);
+  const release = await validateWebsiteResources(directory);
+  const files = new Map(release.documents.map(({ key, bytes }) => [key, bytes]));
+  files.set(remoteImageKey, await readFile(path.join(directory, imageKey)));
+  files.set(
+    "_complete.json",
+    Buffer.from(
+      JSON.stringify({
+        release: "r1",
+        manifestSha256: release.manifestSha256,
+        storageLayout,
+      }),
+    ),
+  );
   const request: typeof fetch = (input) => {
-    const pathname = new URL(input instanceof Request ? input.url : String(input)).pathname;
+    const pathname = requestPath(input);
     const name = pathname.startsWith("/images/")
       ? pathname.slice(1)
       : pathname.slice("/releases/r1/".length);
@@ -58,58 +60,106 @@ async function fixture() {
       }),
     );
   };
-  return { ...release, directory, files, load, request };
+  return { ...release, directory, files, request };
 }
 
 test("downloads and validates every document declared by the immutable release", async () => {
-  const { request, dataset } = await fixture();
-  expect((await downloadRelease(base, request)).dataset).toEqual(dataset);
+  const { request, manifest } = await fixture();
+  expect((await verifyPublishedRelease(base, request)).manifest).toEqual(manifest);
 });
-test("远程完成标记必须绑定本次上传的 ID 和清单哈希", async () => {
-  const { request, files } = await fixture();
-  const marker = {
-    release: "r1",
-    manifestSha256: sha256(files.get(WEBSITE_RESOURCE_MANIFEST_FILE)!),
-    storageLayout,
+
+test("公网校验重试临时 HTTP 状态和连接故障，且完成标记每次都绕过缓存", async () => {
+  const { request } = await fixture();
+  const canceled = vi.fn();
+  const attempts: RequestInit[] = [];
+  const interrupted: typeof fetch = async (input, init) => {
+    if (!requestPath(input).endsWith("/_complete.json")) return request(input, init);
+    attempts.push(init!);
+    if (attempts.length === 1)
+      return new Response(new ReadableStream({ cancel: canceled }), { status: 503 });
+    if (attempts.length === 2)
+      throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } });
+    return request(input, init);
   };
-  await expect(downloadRelease(base, request, "https://loomix.fun", marker)).resolves.toBeDefined();
-  for (const expected of [
-    { ...marker, manifestSha256: "a".repeat(64) },
-    { ...marker, release: "other" },
-  ])
-    await expect(downloadRelease(base, request, "https://loomix.fun", expected)).rejects.toThrow(
-      "expected completion marker",
-    );
+  await expect(verifyPublishedRelease(base, interrupted)).resolves.toBeDefined();
+  expect(canceled).toHaveBeenCalledOnce();
+  expect(attempts.map(({ cache }) => cache)).toEqual(["no-store", "no-store", "no-store"]);
+  expect(new Set(attempts.map(({ signal }) => signal)).size).toBe(3);
+});
+
+test("公网校验的临时故障最多重试两次", async () => {
+  const unavailable = vi.fn<typeof fetch>(async () => new Response(null, { status: 429 }));
+  await expect(verifyPublishedRelease(base, unavailable)).rejects.toThrow("HTTP 429");
+  expect(unavailable).toHaveBeenCalledTimes(3);
+});
+
+test("公网校验重试响应正文中断", async () => {
+  const { request } = await fixture();
+  let attempts = 0;
+  const interrupted: typeof fetch = async (input, init) => {
+    if (requestPath(input).endsWith(`/${WEBSITE_RESOURCE_MANIFEST_FILE}`) && ++attempts === 1) {
+      const body = new ReadableStream({
+        start(controller) {
+          controller.error(new TypeError("terminated", { cause: { code: "UND_ERR_SOCKET" } }));
+        },
+      });
+      return new Response(body, { headers: { "access-control-allow-origin": "*" } });
+    }
+    return request(input, init);
+  };
+  await expect(verifyPublishedRelease(base, interrupted)).resolves.toBeDefined();
+  expect(attempts).toBe(2);
+});
+
+test("远程完成标记必须绑定本次上传的 ID 和清单哈希", async () => {
+  const { request, manifestSha256 } = await fixture();
+  await expect(
+    verifyPublishedRelease(base, request, "https://loomix.fun", manifestSha256),
+  ).resolves.toBeDefined();
+  await expect(
+    verifyPublishedRelease(base, request, "https://loomix.fun", "a".repeat(64)),
+  ).rejects.toThrow("expected binding");
 });
 test.each([
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  "zh-CN/catalog.json",
-  "zh-CN/gameplay-tags.json",
-  "zh-CN/neighbors.json",
+  "dataset.json",
   "image-index.json",
+  "search-index.json",
+  "zh-CN/details/catalog/1.json",
+  "image-inventory.json",
 ])("rejects changed bytes in %s", async (file) => {
   const { files, request } = await fixture();
   files.set(file, Buffer.concat([files.get(file)!, Buffer.from("\n")]));
-  await expect(downloadRelease(base, request)).rejects.toThrow(/SHA-256/);
+  const counted = vi.fn(request);
+  await expect(verifyPublishedRelease(base, counted)).rejects.toThrow(/SHA-256|校验失败/);
+  expect(
+    counted.mock.calls.filter(([input]) => requestPath(input).endsWith(`/${file}`)),
+  ).toHaveLength(1);
 });
 test("rejects missing documents and incorrect release identity", async () => {
   const { files, request } = await fixture();
-  files.delete("image-index.json");
-  await expect(downloadRelease(base, request)).rejects.toThrow("HTTP 404");
+  files.delete("image-inventory.json");
+  const counted = vi.fn(request);
+  await expect(verifyPublishedRelease(base, counted)).rejects.toThrow("HTTP 404");
+  expect(
+    counted.mock.calls.filter(([input]) => requestPath(input).endsWith("/image-inventory.json")),
+  ).toHaveLength(1);
   files.set(
     "_complete.json",
     Buffer.from(JSON.stringify({ release: "r2", manifestSha256: "a".repeat(64), storageLayout })),
   );
-  await expect(downloadRelease(base, request)).rejects.toThrow("does not match");
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow("does not match");
 });
 test("验证公共域名上的共享图片，缺失或字节不正确时失败", async () => {
   const { files, request } = await fixture();
   files.delete(remoteImageKey);
-  await expect(downloadRelease(base, request)).rejects.toThrow(
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow(
     `/${remoteImageKey} returned HTTP 404`,
   );
   files.set(remoteImageKey, Buffer.from("wrong"));
-  await expect(downloadRelease(base, request)).rejects.toThrow("Public image verification failed");
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow(
+    "Public image verification failed",
+  );
 });
 
 test("拒绝 CDN 缓存命中的完成标记", async () => {
@@ -119,27 +169,77 @@ test("拒绝 CDN 缓存命中的完成标记", async () => {
     response.headers.set("cf-cache-status", "HIT");
     return response;
   };
-  await expect(downloadRelease(base, cachedMarker)).rejects.toThrow("must bypass caches");
+  await expect(verifyPublishedRelease(base, cachedMarker)).rejects.toThrow("must bypass caches");
 });
-test("checks cross-document references even when all byte hashes match", async () => {
-  const fixtureData = await fixture();
-  fixtureData.dataset.catalog.items[0] = { ...material(1), tagIds: [999] };
-  await writeDocuments(fixtureData.directory, fixtureData.dataset, fixtureData.imageIndex);
-  await fixtureData.load();
-  await expect(downloadRelease(base, fixtureData.request)).rejects.toThrow("Unknown tag 999");
+test("公网验收读取全量资料、图片索引和所有声明的派生文档", async () => {
+  const { request, documents } = await fixture();
+  const counted = vi.fn(request);
+  await verifyPublishedRelease(base, counted);
+  expect(counted.mock.calls.map(([input]) => requestPath(input)).sort()).toEqual(
+    [
+      ...documents.map(({ key }) => `/releases/r1/${key}`),
+      "/releases/r1/_complete.json",
+      `/${remoteImageKey}`,
+    ].sort(),
+  );
 });
+
+test("预览抽查只下载七个资源，其他文档的缺失仍由全量验收发现", async () => {
+  const { files, request, manifestSha256 } = await fixture();
+  files.delete("zh-CN/lists/catalog.json");
+  const counted = vi.fn(request);
+  await expect(
+    verifyPublishedSamples(base, counted, "https://loomix.fun", manifestSha256),
+  ).resolves.toBeDefined();
+  expect(counted.mock.calls.map(([input]) => requestPath(input)).sort()).toEqual(
+    [
+      "/releases/r1/_complete.json",
+      "/releases/r1/resource-manifest.json",
+      "/releases/r1/zh-CN/lists/plants/items.json",
+      "/releases/r1/zh-CN/details/catalog/1.json",
+      "/releases/r1/search-index.json",
+      "/releases/r1/image-inventory.json",
+      `/${remoteImageKey}`,
+    ].sort(),
+  );
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow("lists/catalog.json");
+});
+
+test.each([
+  ["zh-CN/details/catalog/1.json", "HTTP 404"],
+  ["zh-CN/lists/plants/items.json", "校验失败"],
+  ["search-index.json", "CORS"],
+  [remoteImageKey, "Public image verification failed"],
+])("预览抽查拒绝错误样本 %s", async (file, error) => {
+  const { files, request, manifestSha256 } = await fixture();
+  if (error === "HTTP 404") files.delete(file);
+  if (error === "校验失败") files.set(file, Buffer.from("{}"));
+  const editedRequest: typeof fetch = async (input, init) => {
+    const response = await request(input, init);
+    if (requestPath(input).endsWith(`/${file}`)) {
+      if (error === "CORS") response.headers.delete("access-control-allow-origin");
+      if (file === remoteImageKey) response.headers.set("cache-control", "no-store");
+    }
+    return response;
+  };
+  await expect(
+    verifyPublishedSamples(base, editedRequest, "https://loomix.fun", manifestSha256),
+  ).rejects.toThrow(error);
+});
+
 test("rejects resources without website CORS access", async () => {
   const { request } = await fixture();
-  const withoutCors: typeof fetch = async (input, init) => {
+  const withoutCors = vi.fn<typeof fetch>(async (input, init) => {
     const response = await request(input, init);
     response.headers.delete("access-control-allow-origin");
     return response;
-  };
-  await expect(downloadRelease(base, withoutCors)).rejects.toThrow("CORS");
+  });
+  await expect(verifyPublishedRelease(base, withoutCors)).rejects.toThrow("CORS");
+  expect(withoutCors).toHaveBeenCalledOnce();
 });
 
 test("checks every resource against the requested Preview origin", async () => {
-  const { request, dataset } = await fixture();
+  const { request, manifest } = await fixture();
   const origin = "https://pr-3-loomix-website.chansyawn.workers.dev";
   const previewRequest: typeof fetch = async (input, init) => {
     expect(new Headers(init?.headers).get("Origin")).toBe(origin);
@@ -147,8 +247,8 @@ test("checks every resource against the requested Preview origin", async () => {
     response.headers.set("access-control-allow-origin", origin);
     return response;
   };
-  expect((await downloadRelease(base, previewRequest, origin)).dataset).toEqual(dataset);
-  await expect(downloadRelease(base, request, origin)).rejects.toThrow("CORS");
+  expect((await verifyPublishedRelease(base, previewRequest, origin)).manifest).toEqual(manifest);
+  await expect(verifyPublishedRelease(base, request, origin)).rejects.toThrow("CORS");
 });
 
 test("accepts resources with wildcard CORS access", async () => {
@@ -159,6 +259,10 @@ test("accepts resources with wildcard CORS access", async () => {
     return response;
   };
   await expect(
-    downloadRelease(base, wildcardRequest, "https://pr-3-loomix-website.chansyawn.workers.dev"),
+    verifyPublishedRelease(
+      base,
+      wildcardRequest,
+      "https://pr-3-loomix-website.chansyawn.workers.dev",
+    ),
   ).resolves.toBeDefined();
 });

@@ -2,7 +2,7 @@ import { neighborsItem } from "../neighbors/navigation";
 import { starseaItem } from "../starsea/navigation";
 import { vignettesItem } from "../vignettes/navigation";
 import { catalogItem, omnidexNavigation } from "../omnidex/list-navigation";
-import { shopsItem, topicsNavigation } from "../topics/navigation";
+import { shopsItem, toolsNavigation } from "../tools/navigation";
 
 const artwork = import.meta.glob<string>("../../assets/home/*.webp", {
   eager: true,
@@ -14,7 +14,7 @@ const entries = [
   neighborsItem,
   starseaItem,
   vignettesItem,
-  ...topicsNavigation.items.filter((item) => item.to !== shopsItem.to),
+  ...toolsNavigation.items.filter((item) => item.to !== shopsItem.to),
   shopsItem,
   ...omnidexNavigation.items.filter((item) => item.to !== catalogItem.to),
 ];

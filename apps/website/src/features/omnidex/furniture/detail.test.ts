@@ -1,8 +1,8 @@
 import { isNotFound } from "@tanstack/react-router";
-import { describe, expect, it, vi, afterEach } from "vite-plus/test";
-import { catalogFixture, fixtureRequest } from "../data/fixture.ts";
+import { describe, expect, it } from "vite-plus/test";
+import { catalogDetailFixture, catalogFixture, imageIndexFixture } from "../data/fixture.ts";
 import type { FurnitureItem, FurnitureSet } from "./model.ts";
-import { furnitureDetail, loadFurnitureDetail, parseFurnitureId } from "./detail";
+import { furnitureDetail, parseFurnitureId } from "./detail";
 
 const first: FurnitureItem = {
   id: 1,
@@ -56,8 +56,6 @@ const data = {
   sets: [set, { ...set, id: 4, componentIds: [1] }],
   ingredientItemsById,
 };
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe("furniture details", () => {
   it("accepts positive safe integer IDs and rejects malformed addresses", () => {
@@ -141,7 +139,7 @@ describe("furniture details", () => {
       ],
     });
   });
-  it("创想卡优先使用产物图标，缺失时使用卡片图标", async () => {
+  it("创想卡优先使用产物图标，缺失时使用卡片图标", () => {
     const background = { file: `assets/${"c".repeat(64)}.webp`, width: 390, height: 560 };
     const foreground = `assets/${"d".repeat(64)}.webp`;
     const productIcon = `assets/${"e".repeat(64)}.webp`;
@@ -173,16 +171,18 @@ describe("furniture details", () => {
           sets: [],
         },
       });
-      vi.stubGlobal("fetch", vi.fn(fixtureRequest(fixture)));
-      expect(await loadFurnitureDetail("items", "1")).toMatchObject({
-        record: {
-          inspoCards: [
-            {
-              name: "创想卡：木椅",
-              face: { background: { file: background.file }, foreground: image ?? foreground },
-            },
-          ],
-        },
+      const detail = catalogDetailFixture(
+        fixture.catalog,
+        imageIndexFixture(fixture.catalog),
+        fixture.gameplayTags,
+      );
+      expect(detail.view.furniture.items[0]).toMatchObject({
+        inspoCards: [
+          {
+            name: "创想卡：木椅",
+            face: { background: { file: background.file }, foreground: image ?? foreground },
+          },
+        ],
       });
     }
   });
@@ -208,13 +208,5 @@ describe("furniture details", () => {
         expect(isNotFound(error)).toBe(true);
       }
     }
-  });
-  it("loads real schema data and keeps network or validation failures retryable", async () => {
-    vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ furniture: data }))));
-    expect(await loadFurnitureDetail("items", "1")).toMatchObject({ record: first });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadFurnitureDetail("items", "1")).rejects.toThrow("503");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-    await expect(loadFurnitureDetail("items", "1")).rejects.toThrow();
   });
 });

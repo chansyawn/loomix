@@ -3,9 +3,7 @@ import type { CreatureItem } from "../creatures/model";
 import type { MiscellaneousItem } from "../miscellaneous/model";
 import { catalogFixture, fixtureRequest } from "../data/fixture";
 import { plantItemFixture, plantsDataFixture } from "../plants/fixture";
-import { loadPlantsDetail } from "../plants/detail";
-import { loadCreaturesDetail } from "../creatures/detail";
-import { loadMiscellaneousDetail } from "../miscellaneous/detail";
+import { prepareCatalogEntry } from "../entry-detail/entry-request";
 import { loadDishes } from "../dishes/data";
 import { categoryExpression, recipeFixture, recipeSlot } from "./fixture";
 
@@ -55,31 +53,31 @@ function setupResources() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("ingredient data loading", () => {
-  it("shares one validated resource load with the cooking list indexes", async () => {
+  it("loads the ingredient tab from its own document", async () => {
     const request = setupResources();
-    const dishes = await loadDishes();
-    expect(dishes.ingredients.itemsById.size).toBe(3);
-    expect(request).toHaveBeenCalledTimes(4);
+    const dishes = await loadDishes("ingredients");
+    expect(dishes.rows).toHaveLength(3);
+    expect(dishes.rows.every((row) => row.recipeCount === 1)).toBe(true);
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
-  it("adds cooking usage to existing plant, creature and miscellaneous detail routes without separate requests", async () => {
+  it("adds cooking usage to existing plant, creature and miscellaneous detail routes from one document each", async () => {
     const request = setupResources();
-    const plant = await loadPlantsDetail("items", "1");
-    expect(plant.kind === "item" && plant.cooking?.dishes[0].dish.id).toBe(100);
-    expect(request).toHaveBeenCalledTimes(4);
+    const plant = (await prepareCatalogEntry("1").request).uses;
+    expect(plant?.cooking[0]?.key).toBe(100);
+    expect(request).toHaveBeenCalledTimes(1);
     request.mockClear();
-    const creature = await loadCreaturesDetail("items", "2");
-    expect(creature.kind === "item" && creature.cooking?.dishes[0].dish.id).toBe(100);
-    expect(request).toHaveBeenCalledTimes(4);
+    const creature = (await prepareCatalogEntry("2").request).uses;
+    expect(creature?.cooking[0]?.key).toBe(100);
+    expect(request).toHaveBeenCalledTimes(1);
     request.mockClear();
-    const material = await loadMiscellaneousDetail("3");
-    expect(material.record.id).toBe(3);
-    expect(material.cooking?.dishes[0].dish.id).toBe(100);
-    expect(request).toHaveBeenCalledTimes(4);
+    const material = (await prepareCatalogEntry("3").request).uses;
+    expect(material?.cooking[0]?.key).toBe(100);
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   it("keeps ingredient-backed resource failures retryable", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadDishes()).rejects.toThrow("503");
+    await expect(loadDishes("items")).rejects.toThrow("503");
   });
 });

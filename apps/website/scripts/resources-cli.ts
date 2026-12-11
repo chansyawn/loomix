@@ -1,12 +1,11 @@
 import path from "node:path";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 import { ReleaseIdSchema } from "@loomix/schema/release";
-import { validateWebsiteResources } from "@loomix/resources/website-resources";
+import { installedResources, validateWebsiteResources } from "@loomix/resources/website-resources";
 import { listResourceReleases, runResourceCleanup } from "@loomix/resources/maintenance";
 import {
   defaultBucket,
   describePublication,
-  parseReleaseBase,
   publishRelease,
   withUploadProgress,
 } from "@loomix/resources/release";
@@ -68,14 +67,13 @@ async function main([command, ...args]: string[]): Promise<void> {
       if (!values) return;
       if (values.local && values.url !== undefined) throw new Error("--local 和 --url 互斥");
       if (values.local) {
-        const directory = path.join(repoRoot, defaultLocalResourcesPath);
+        const { directory } = installedResources(path.join(repoRoot, defaultLocalResourcesPath));
         const content = await validateWebsiteResources(directory);
-        await runReleaseChecks(content.websiteResources, releaseChecks, console.error);
+        await runReleaseChecks(content, releaseChecks, console.error);
         printResult({ source: "local", directory, manifestSha256: content.manifestSha256 });
       } else {
-        const url = values.url === undefined ? undefined : parseReleaseBase(values.url).href;
-        const resourceBaseUrl = await verifyWebsiteRelease(url, console.error);
-        printResult({ source: "remote", resourceBaseUrl });
+        const binding = await verifyWebsiteRelease(values.url);
+        printResult({ source: "remote", binding });
       }
       return;
     }
@@ -106,7 +104,8 @@ async function main([command, ...args]: string[]): Promise<void> {
       } as const);
       if (!values) return;
       const content = await validateWebsiteResources(
-        path.resolve(repoRoot, values.content ?? defaultLocalResourcesPath),
+        installedResources(path.resolve(repoRoot, values.content ?? defaultLocalResourcesPath))
+          .directory,
       );
       if (values["dry-run"]) {
         printResult(describePublication(content));

@@ -1,7 +1,7 @@
 https://:deployment.preview.loomix.fun/*
   X-Robots-Tag: noindex
 
-/resource-version.json
+/resource-binding.json
   Cache-Control: no-store
 
 /production-assets.json

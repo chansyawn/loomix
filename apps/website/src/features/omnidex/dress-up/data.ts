@@ -1,4 +1,5 @@
-import { loadOmnidexIndexes } from "../data/load";
+import { readWebsiteView } from "@/features/resources/views";
+import { dressUpViewPaths } from "@loomix/schema/website-resources";
 import type { OmnidexIndexes } from "../data/indexes";
 import type {
   DressUpAppearance,
@@ -81,6 +82,28 @@ export function projectDressUp({
   return data;
 }
 
-export async function loadDressUp() {
-  return projectDressUp(await loadOmnidexIndexes());
+export function projectDressUpView(data: DressUpData, view: View) {
+  const { items, outfits, appearances, neighborOutfit, toolSkins, categoryIcons, partIcons } = data;
+  return {
+    items: view === "items" ? items : [],
+    outfits: view === "items" || view === "outfits" ? outfits : [],
+    appearances: view === "appearances" ? appearances : [],
+    neighborOutfit: view === "neighborOutfit" ? neighborOutfit : [],
+    toolSkins: view === "toolSkins" ? toolSkins : [],
+    categoryIcons,
+    partIcons,
+    viewCounts: {
+      items: items.length,
+      outfits: outfits.length,
+      appearances: appearances.length,
+      neighborOutfit: neighborOutfit.length,
+      toolSkins: toolSkins.length,
+    },
+  };
+}
+
+export async function loadDressUp(
+  view: View,
+): Promise<DressUpData & { viewCounts?: Record<View, number> }> {
+  return readWebsiteView<ReturnType<typeof projectDressUpView>>(dressUpViewPaths[view]);
 }

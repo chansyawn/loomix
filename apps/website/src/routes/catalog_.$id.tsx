@@ -9,10 +9,7 @@ import { omnidexOriginPath } from "@/features/omnidex/entry-location";
 import { catalogItem } from "@/features/omnidex/list-navigation";
 import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import { Button } from "@/ui/components/button";
-import {
-  loadCatalogEntry,
-  prepareCatalogEntry,
-} from "@/features/omnidex/entry-detail/entry-request";
+import { prepareCatalogEntry } from "@/features/omnidex/entry-detail/entry-request";
 
 export const Route = createFileRoute("/catalog_/$id")({
   ssr: false,
@@ -25,12 +22,12 @@ export const Route = createFileRoute("/catalog_/$id")({
   },
   beforeLoad: ({ params }) => prepareCatalogEntry(params.id),
   loader: async ({ context, params }) => {
-    const entry = await loadCatalogEntry(context.request ?? prepareCatalogEntry(params.id).request);
+    const detail = await (context.request ?? prepareCatalogEntry(params.id).request);
     const navigation: DetailNavigationData = {
-      title: entry.record.name,
-      activePath: entry.defaultReturnLocation?.to,
+      title: detail.entry.name,
+      activePath: detail.defaultReturnLocation?.to,
     };
-    return { entry, navigation };
+    return { detail, navigation };
   },
   pendingComponent: DetailPending,
   errorComponent: DetailError,
@@ -50,7 +47,7 @@ export const Route = createFileRoute("/catalog_/$id")({
 function CatalogReturnLink(props: Omit<ComponentProps<"a">, "href">) {
   const fallback = Route.useMatch({
     shouldThrow: false,
-    select: (match) => match.loaderData?.entry.defaultReturnLocation,
+    select: (match) => match.loaderData?.detail.defaultReturnLocation,
   });
   return <OmnidexReturnLink {...props} fallback={fallback} />;
 }
@@ -72,8 +69,8 @@ function DetailPending() {
   );
 }
 function DetailRoute() {
-  const { entry } = Route.useLoaderData();
-  return <CatalogEntryPage key={entry.record.id} {...entry} />;
+  const { detail } = Route.useLoaderData();
+  return <CatalogEntryPage key={detail.entry.id} {...detail} />;
 }
 function DetailError() {
   const router = useRouter();

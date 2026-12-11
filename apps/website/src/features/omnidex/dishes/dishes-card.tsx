@@ -1,21 +1,20 @@
-import type { DishItem, DishSeries } from "./model.ts";
+import type { DishesTab } from "./data";
 import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
-import { SeriesImage } from "../series-image";
+import { SeriesPreviewImage } from "../series-image";
 
-export function DishSeriesCard({ series, items }: { series: DishSeries; items: DishItem[] }) {
+export function DishSeriesCard({ series }: { series: DishesTab<"series">["rows"][number] }) {
   return (
     <CollectionDisplayCard
       collection={series}
       cover={
-        <SeriesImage
+        <SeriesPreviewImage
           name={series.name}
           image={series.image}
-          memberIds={series.dishIds}
-          items={items}
+          preview={series.preview}
           variant="card"
         />
       }
-      memberCount={series.dishIds?.length ?? null}
+      memberCount={series.memberCount}
       unit="道菜肴"
     />
   );

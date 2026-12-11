@@ -1,10 +1,9 @@
 import { isNotFound } from "@tanstack/react-router";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import { catalogFixture, fixtureRequest } from "../data/fixture.ts";
 import type { DishItem, DishSeries } from "./model.ts";
 import { createIngredientTagSource } from "../ingredients/tag-source";
-import { dishesDetail, loadDishesDetail, parseDishId } from "./detail";
+import { dishesDetail, parseDishId } from "./detail";
 
 const first: DishItem = {
   id: 1,
@@ -55,8 +54,6 @@ const data = {
   ingredientItemsById: new Map(),
 };
 
-afterEach(() => vi.unstubAllGlobals());
-
 describe("dish details", () => {
   it("accepts positive safe integer IDs and rejects malformed addresses", () => {
     expect(parseDishId("1")).toBe(1);
@@ -74,8 +71,7 @@ describe("dish details", () => {
     expect(dishesDetail(data, "items", 1)).toEqual({
       kind: "item",
       record: first,
-      catalogItems: data.items,
-      ingredientTagSource: data.ingredientTagSource,
+      recipeTags: new Map(),
       ingredientItemsById: data.ingredientItemsById,
       series: [group],
       hasUnconfirmedSeriesMembership: true,
@@ -105,16 +101,5 @@ describe("dish details", () => {
         expect(isNotFound(error)).toBe(true);
       }
     }
-  });
-
-  it("loads validated content and keeps network or schema failures retryable", async () => {
-    vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture({ dishes: data }))));
-    expect(await loadDishesDetail("items", "1")).toMatchObject({
-      record: first,
-    });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(loadDishesDetail("items", "1")).rejects.toThrow("503");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}")));
-    await expect(loadDishesDetail("items", "1")).rejects.toThrow();
   });
 });

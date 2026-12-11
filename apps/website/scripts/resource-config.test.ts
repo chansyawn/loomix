@@ -1,3 +1,4 @@
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -6,6 +7,13 @@ import { requireRemoteResources, resolveResourceConfig } from "./resource-config
 
 let repository: string;
 let website: string;
+const views = {
+  manifestSha256: "a".repeat(64),
+  formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
+  locale: "zh-CN",
+  gameVersion: "test",
+} as const;
+
 const releaseUrl = "https://assets.loomix.fun/releases/test-r1/";
 
 beforeEach(() => {
@@ -15,7 +23,7 @@ beforeEach(() => {
   mkdirSync(website, { recursive: true });
   writeFileSync(
     path.join(website, "resource-address.json"),
-    JSON.stringify({ resourceBaseUrl: releaseUrl }),
+    JSON.stringify({ resourceBaseUrl: releaseUrl, ...views }),
   );
 });
 
@@ -69,6 +77,7 @@ test("缺少覆盖值时，开发和测试使用本地资源，生产读取网�
   expect(resolveResourceConfig("production", website)).toEqual({
     source: "remote",
     resourceBaseUrl: releaseUrl,
+    ...views,
   });
 });
 
@@ -84,5 +93,13 @@ test("部署只接受已发布的 HTTPS 资源版本", () => {
   expect(() => requireRemoteResources(resolveResourceConfig("development", website))).toThrow(
     "Deployment requires",
   );
-  expect(requireRemoteResources(resolveResourceConfig("production", website))).toBe(releaseUrl);
+  expect(requireRemoteResources(resolveResourceConfig("production", website))).toEqual({
+    resourceBaseUrl: releaseUrl,
+    ...views,
+  });
+});
+
+test("远程覆盖地址需要匹配已声明的派生资料绑定", () => {
+  vi.stubEnv("VITE_RESOURCE_BASE_URL", "https://assets.loomix.fun/releases/unbound/");
+  expect(() => resolveResourceConfig("production", website)).toThrow("派生资料绑定一致");
 });

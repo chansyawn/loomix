@@ -19,7 +19,9 @@ export const Route = createFileRoute("/dress-up")({
     ),
   validateSearch: dressUpSearchSchema,
   search: { middlewares: [compactDressUpSearchMiddleware] },
-  loader: () => loadDressUp(),
+  loaderDeps: ({ search }) => ({ view: search.view }),
+  loader: ({ deps }: { deps: unknown }): ReturnType<typeof loadDressUp> =>
+    loadDressUp(dressUpSearchSchema.parse(deps).view),
   pendingComponent: DressUpLoading,
   errorComponent: DressUpError,
   component: DressUpRoute,

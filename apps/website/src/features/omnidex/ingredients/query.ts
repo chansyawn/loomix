@@ -1,7 +1,6 @@
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { IngredientItem } from "../data/entry";
 import type { FilterGroup } from "../filter-panel";
-import type { IngredientsData } from "./model";
+import type { IngredientBrowseData, IngredientListRow } from "./model";
 import type { IngredientsQuery } from "./search";
 import {
   ingredientFilterGroups as buildIngredientFilterGroups,
@@ -14,13 +13,13 @@ import type { IngredientTagCounts, IngredientTagSelection } from "./tag-filter";
 import type { IngredientTagGroupKey } from "./tag-filter-policy";
 
 export function ingredientFilterGroups(
-  data: IngredientsData,
+  data: IngredientBrowseData,
   counts: IngredientTagCounts,
 ): FilterGroup<IngredientTagGroupKey>[] {
   return buildIngredientFilterGroups(data.tagSource, counts);
 }
 
-export function ingredientSelection(data: IngredientsData, query: IngredientsQuery) {
+export function ingredientSelection(data: IngredientBrowseData, query: IngredientsQuery) {
   return normalizeIngredientSelection(data.tagSource, {
     ingredientCategories: query.ingredientCategories,
     ingredientColors: query.ingredientColors,
@@ -28,7 +27,7 @@ export function ingredientSelection(data: IngredientsData, query: IngredientsQue
   });
 }
 
-export function queryIngredients(data: IngredientsData, query: IngredientsQuery) {
+export function queryIngredients(data: IngredientBrowseData, query: IngredientsQuery) {
   const matchesName = createNameMatcher(query.q);
   const selection: IngredientTagSelection = ingredientSelection(data, query);
   const active = Boolean(query.q.trim() || ingredientSelectedIds(selection).length);
@@ -36,11 +35,11 @@ export function queryIngredients(data: IngredientsData, query: IngredientsQuery)
   const counts = ingredientTagCounts(data.tagSource, searched);
   const matchesTags = ingredientTagMatcher(data.tagSource, selection);
   const items = searched.filter((item) => matchesTags(item.id));
-  sortRecords(items, query.sort, (item) => data.dishesByItemId.get(item.id)?.length ?? 0);
+  sortRecords(items, query.sort, (item) => data.recipeCounts.get(item.id) ?? 0);
   return { items, active, counts };
 }
 
-function sortRecords<T extends Pick<IngredientItem, "id" | "name">>(
+function sortRecords<T extends Pick<IngredientListRow, "id" | "name">>(
   records: T[],
   sort: IngredientsQuery["sort"],
   recipeCount: (record: T) => number,

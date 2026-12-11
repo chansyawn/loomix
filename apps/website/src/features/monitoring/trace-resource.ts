@@ -5,13 +5,11 @@ import {
   startNewTrace,
 } from "@sentry/tanstackstart-react";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import type { WebsiteResourceDocumentType } from "@loomix/schema/website-resources";
 
-type ResourceKind = "manifest" | WebsiteResourceDocumentType;
-type ResourceStage = "fetch" | "body" | "body_json" | "integrity" | "json" | "parse";
+type ResourceStage = "fetch" | "body" | "json" | "parse";
 type ResourceOutcome = "ok" | "error";
 
-function startResourceTrace(kind: ResourceKind) {
+function startResourceTrace(kind: string) {
   if (!isEnabled()) return;
 
   const parentSpan = getActiveSpan();
@@ -59,7 +57,7 @@ const createResourceTrace = createIsomorphicFn()
   .server(() => undefined);
 
 export async function traceResource<T>(
-  kind: ResourceKind,
+  kind: string,
   load: (trace: ReturnType<typeof startResourceTrace>) => Promise<T>,
 ): Promise<T> {
   const trace = createResourceTrace(kind);
@@ -72,4 +70,18 @@ export async function traceResource<T>(
   } finally {
     trace.finish(outcome);
   }
+}
+
+export async function readTracedResourceJson(
+  response: Response,
+  trace: ReturnType<typeof startResourceTrace>,
+): Promise<unknown> {
+  if (!trace) return response.json();
+  trace.nextStage("body");
+  const bytes = await response.arrayBuffer();
+  trace.setBodyBytes(bytes.byteLength);
+  trace.nextStage("json");
+  const input: unknown = JSON.parse(new TextDecoder().decode(bytes));
+  trace.nextStage("parse");
+  return input;
 }

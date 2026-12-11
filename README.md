@@ -9,7 +9,7 @@
 首次克隆只有资源占位文件。启动网站前可选择本地或已发布的资源。
 
 - 使用**本地资源**时，将兼容的资源包安装到 `resources/website/`。首次提取从[客户端资源提取](tools/extraction/README.md#首次配置)开始。
-- 使用**已发布资源**时，在根目录 `.env.development.local` 中将 `VITE_RESOURCE_BASE_URL` 设为兼容的 HTTPS 发布地址。资源域名的 CORS 须允许当前开发站点访问。
+- 使用**已发布资源**时，在根目录 `.env.development.local` 中将 `VITE_RESOURCE_BASE_URL` 设为 [resource-address.json](apps/website/resource-address.json) 中已绑定派生资料的 HTTPS 发布地址。资源域名的 CORS 须允许当前开发站点访问。
 
 运行 `vp run dev`，打开终端输出的网址。`vp run test` 运行全仓测试，`vp run build` 构建所有提供构建任务的包。单包任务使用 `vp run <包名>#<任务>`。
 

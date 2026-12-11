@@ -1,3 +1,4 @@
+import { ConceptIconsSchema } from "../assets/index.ts";
 import { z } from "zod";
 import { GameplayTagsSchema } from "../gameplay-tags/index.ts";
 import { CatalogSchema } from "../catalog/index.ts";
@@ -12,6 +13,7 @@ import { validateDataset } from "./validate.ts";
 export { validateDataset } from "./validate.ts";
 export const DatasetSchema = z.strictObject({
   context: ContextSchema,
+  conceptIcons: ConceptIconsSchema.optional(),
   source: SourceSchema,
   gameplayTags: GameplayTagsSchema,
   catalog: CatalogSchema,

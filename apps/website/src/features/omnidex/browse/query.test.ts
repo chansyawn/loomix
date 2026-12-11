@@ -3,7 +3,8 @@ import { flattenFilterOptions } from "../filter-types";
 import { expect, test } from "vite-plus/test";
 import { defaultParseSearch, defaultStringifySearch } from "@tanstack/react-router";
 import { catalogFixture, imageIndexFixture, addFixtureRecords } from "../data/fixture";
-import { createCatalogIndex } from "../data/catalog";
+import { createCatalogIndex, type CatalogIndex } from "../data/catalog";
+import { projectCatalogBrowse, restoreCatalogBrowse } from "./data";
 import { queryCatalog, filterGroups } from "./query";
 import { catalogSearchSchema, compactCatalogSearch, emptyQuery } from "./search";
 import { plantItemFixture, plantSeedFixture, plantsDataFixture } from "../plants/fixture";
@@ -20,6 +21,10 @@ function groupRecords(memberIds: number[] | null) {
       memberIds,
     }),
   );
+}
+
+function browseFixture(index: CatalogIndex) {
+  return restoreCatalogBrowse(projectCatalogBrowse(index));
 }
 
 function data(...records: object[]) {
@@ -68,7 +73,7 @@ function data(...records: object[]) {
     description: null,
     image: null,
   });
-  return createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags);
+  return browseFixture(createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags));
 }
 test("搜索只匹配正式物品的显示名称及其拼音", () => {
   const source = data();
@@ -124,13 +129,13 @@ test("未知品阶在升降序都排后，查询URL可往返并压缩默认值",
 });
 
 test.each([{ memberIds: [] }, { memberIds: null }])(
-  "全部页通过黑名单排除五类集合，成员为 $memberIds",
+  "全部页的派生资料排除五类集合，成员为 $memberIds",
   ({ memberIds }) => {
     const groups = groupRecords(memberIds);
     const source = data(...groups);
     const result = queryCatalog(source, emptyQuery());
     expect(result.rows.map((row) => row.id)).toEqual([1, 2]);
-    expect(result.total).toBe(source.rows.length - groups.length);
+    expect(result.total).toBe(2);
     for (const group of groups) {
       for (const q of [String(group.id), group.name, group.description])
         expect(queryCatalog(source, { ...emptyQuery(), q }).total).toBe(0);
@@ -143,7 +148,9 @@ test.each([{ memberIds: [] }, { memberIds: null }])(
 test("只有集合时结果为空，动态筛选排除集合属性及空品阶", () => {
   const { catalog, gameplayTags } = catalogFixture();
   addFixtureRecords(catalog, gameplayTags, ...groupRecords(null));
-  const source = createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags);
+  const source = browseFixture(
+    createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags),
+  );
   expect(queryCatalog(source, emptyQuery())).toEqual({ rows: [], total: 0 });
   const groups = filterGroups(source);
   expect(groups.find((group) => group.key === "qualities")?.options).not.toContainEqual({
@@ -169,7 +176,9 @@ test("外观、种子和生长阶段可按名称和类别查找", () => {
     kind: "appearance",
     category: "发型",
   });
-  const source = createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags);
+  const source = browseFixture(
+    createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags),
+  );
   expect(queryCatalog(source, emptyQuery()).rows.map((row) => row.id)).toEqual([10, 20, 30, 1010]);
   expect(
     queryCatalog(source, { ...emptyQuery(), q: "植株", categories: ["plants"] }).rows.map(
@@ -243,13 +252,15 @@ test("白名单策略隐藏白名单外根与未引用分支，并静默丢弃�
       tagIds: [],
     },
   );
-  const source = createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags, {
-    tagPolicy: {
-      rootNames: ["颜色"],
-      labelOverrides: { 食材_红色: "红色" },
-      labelPrefixes: ["食材_", "容器_"],
-    },
-  });
+  const source = browseFixture(
+    createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags, {
+      tagPolicy: {
+        rootNames: ["颜色"],
+        labelOverrides: { 食材_红色: "红色" },
+        labelPrefixes: ["食材_", "容器_"],
+      },
+    }),
+  );
   const tagGroup = filterGroups(source).find((group) => group.key === "tags")!;
   const options = flattenFilterOptions(tagGroup.options);
   expect(options.map((option) => option.value)).toEqual(["1", "2"]);

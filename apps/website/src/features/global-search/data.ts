@@ -1,12 +1,15 @@
-import { SearchIndexSchema } from "@loomix/schema/website-resources";
-import { createResourceReader } from "@/features/resources/reader";
-import { prepareSearch, type SearchRows } from "./search";
+import { WEBSITE_SEARCH_INDEX_FILE, SearchIndexSchema } from "@loomix/schema/website-resources";
+import { readResourceJson } from "@/features/resources/read-json";
+import { prepareSearch } from "./search";
 
-const cache = new Map<string, Promise<SearchRows>>();
 export function loadSearchRows(request: typeof fetch = fetch) {
-  return createResourceReader(request)(
-    "search-index",
-    (input) => prepareSearch(SearchIndexSchema.parse(input)),
-    cache,
+  return readResourceJson(
+    {
+      path: WEBSITE_SEARCH_INDEX_FILE,
+      kind: "search-index",
+      decode: (input) => prepareSearch(SearchIndexSchema.parse(input)),
+      httpError: (status) => new Error(`无法加载搜索索引：${status}`),
+    },
+    request,
   );
 }

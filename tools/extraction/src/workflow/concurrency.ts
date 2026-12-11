@@ -1,3 +1,5 @@
+import { forEachConcurrent as runConcurrent } from "@loomix/resources/concurrency";
+
 export const defaultExportJobs = 4;
 
 export function validateJobs(jobs: number): number {
@@ -11,21 +13,5 @@ export async function forEachConcurrent<T>(
   jobs: number,
   visit: (item: T) => Promise<void>,
 ): Promise<void> {
-  validateJobs(jobs);
-  const iterator = items[Symbol.iterator]();
-  let failed = false;
-  async function worker() {
-    try {
-      while (!failed) {
-        const next = iterator.next();
-        if (next.done) return;
-        await visit(next.value);
-      }
-    } catch (error) {
-      failed = true;
-      throw error;
-    }
-  }
-  const results = await Promise.allSettled(Array.from({ length: jobs }, worker));
-  for (const result of results) if (result.status === "rejected") throw result.reason;
+  return runConcurrent(items, validateJobs(jobs), visit);
 }

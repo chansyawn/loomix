@@ -72,8 +72,15 @@ export interface PlantsData {
 
 export type StageSeed = Pick<PlantSeed, "id" | "name" | "image">;
 
-export function seedSeries(seed: PlantSeed, groups: PlantSeries[]): PlantSeries[] {
-  const plantIds = new Set(seed.plantIds);
+export function plantSeedHarvestCount(seed: PlantSeed) {
+  return seed.growth.kind === "crop" ? seed.growth.harvestCount : null;
+}
+
+export function seedSeries<Group extends { plantIds: readonly number[] | null }>(
+  productIds: readonly number[],
+  groups: readonly Group[],
+): Group[] {
+  const plantIds = new Set(productIds);
   return groups.filter((group) => group.plantIds?.some((id) => plantIds.has(id)));
 }
 

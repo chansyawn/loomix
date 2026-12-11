@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { FORMAT_VERSION, HashSchema } from "@loomix/schema/common";
+import { DATASET_FORMAT_VERSION, HashSchema } from "@loomix/schema/common";
 import { digest } from "./hashing.ts";
 
 export const ExtractionIdentitySchema = z.strictObject({
   stageManifestVersion: z.number().int().positive(),
-  formatVersion: z.literal(FORMAT_VERSION),
+  formatVersion: z.literal(DATASET_FORMAT_VERSION),
   environmentId: HashSchema,
   inputs: HashSchema,
   profileHash: HashSchema,

@@ -7,20 +7,21 @@ import tailwindcss from "@tailwindcss/vite";
 import svgr from "vite-plugin-svgr";
 import { lazyPlugins } from "vite-plus";
 import { localResources } from "./scripts/local-resources.ts";
-import { repoRoot, resolveResourceConfig } from "./scripts/resource-config.ts";
-import { builtResourceFile } from "./scripts/built-resource.ts";
+import {
+  localResourceBinding,
+  repoRoot,
+  requireRemoteResources,
+  resolveResourceConfig,
+} from "./scripts/resource-config.ts";
+import { builtResourceBindingFile } from "./scripts/built-resource.ts";
+import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 
 const config = defineConfig(({ mode, command }) => {
-  const resources = resolveResourceConfig(mode);
-  const monitoring =
-    command === "build" ? websiteMonitoring(mode, resources.resourceBaseUrl) : null;
   return {
     envDir: repoRoot,
-    environments: { client: { build: { sourcemap: monitoring ? "hidden" : false } } },
     run: {
       tasks: {
-        "verify-release": { command: "node scripts/verify-release.ts", cache: false },
         "verify-build": { command: "node scripts/verify-build.ts", cache: false },
         "verify-contracts": { command: "node scripts/verify-contracts.ts", cache: false },
         deploy: {
@@ -30,7 +31,6 @@ const config = defineConfig(({ mode, command }) => {
         },
         verify: {
           command: [
-            "vp run website#verify-release",
             "vp check",
             "vp run test",
             "vp run website#build",
@@ -47,37 +47,57 @@ const config = defineConfig(({ mode, command }) => {
         },
         "deploy:check": {
           command:
-            "node scripts/built-resource.ts && wrangler deploy --cwd ../.. --config apps/website/dist/server/wrangler.json --dry-run",
+            "node scripts/built-resource.ts --local && wrangler deploy --cwd ../.. --config apps/website/dist/server/wrangler.json --dry-run",
           cache: false,
         },
       },
     },
-    define: {
-      __WEBSITE_MONITORING__: JSON.stringify(monitoring?.config ?? null),
-      "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(resources.resourceBaseUrl),
-    },
     resolve: { tsconfigPaths: true },
-    plugins: lazyPlugins(() => [
-      resources.source === "local" && localResources(resources.directory),
-      resources.source === "remote" && {
-        name: "website-resource-version",
-        apply: "build",
-        generateBundle() {
-          if (this.environment.name !== "client") return;
-          this.emitFile({
-            type: "asset",
-            fileName: builtResourceFile,
-            source: JSON.stringify({ resourceBaseUrl: resources.resourceBaseUrl }),
-          });
+    plugins: lazyPlugins(() => {
+      // 任务发现也会加载本文件，资源与监控配置只在启动实际 Vite 环境时解析。
+      const resources = resolveResourceConfig(mode);
+      const binding =
+        mode === "test"
+          ? { formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION, locale: "zh-CN", gameVersion: "test" }
+          : resources.source === "local"
+            ? localResourceBinding(resources.directory)
+            : {
+                formatVersion: resources.formatVersion,
+                locale: resources.locale,
+                gameVersion: resources.gameVersion,
+              };
+      const monitoring =
+        command === "build" ? websiteMonitoring(mode, resources.resourceBaseUrl) : null;
+      return [
+        {
+          name: "website-resource-binding",
+          config: () => ({
+            environments: { client: { build: { sourcemap: monitoring ? "hidden" : false } } },
+            define: {
+              __WEBSITE_RESOURCE_BINDING__: JSON.stringify(binding),
+              __WEBSITE_MONITORING__: JSON.stringify(monitoring?.config ?? null),
+              "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(resources.resourceBaseUrl),
+            },
+          }),
+          generateBundle() {
+            if (resources.source !== "remote" || this.environment.name !== "client") return;
+            this.emitFile({
+              type: "asset",
+              fileName: builtResourceBindingFile,
+              source: JSON.stringify(requireRemoteResources(resources)),
+            });
+          },
         },
-      },
-      tailwindcss(),
-      mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
-      tanstackStart(),
-      svgr(),
-      viteReact({ compiler: true }),
-      ...(monitoring?.plugins ?? []),
-    ]),
+        resources.source === "local" &&
+          localResources(resources.directory, resources.resourceRoot, resources.packageId),
+        tailwindcss(),
+        mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
+        tanstackStart(),
+        svgr(),
+        viteReact({ compiler: true }),
+        ...(monitoring?.plugins ?? []),
+      ];
+    }),
   };
 });
 

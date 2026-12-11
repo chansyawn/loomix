@@ -1,18 +1,19 @@
 import { displayValues } from "../display-values";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
-import type { DishItem, DishSeries } from "./model";
+import type { DishesTab } from "./data";
 import { recordColumns, MembershipCell } from "../table-columns";
 import { textColumn, tableLinkClassName } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "../data/membership";
-import { dishUnlockLabel, effectSummary, formatTastes } from "./presentation";
+import { effectSummary, formatTastes } from "./presentation";
 import type { DishView as View } from "./search";
 
-export type DishesRow = DishItem | DishSeries;
+export type DishesRow = DishesTab<View>["rows"][number];
+type Series = DishesTab<"items">["series"][number];
 
-function MemberLinks({ groups, complete }: { groups: DishSeries[]; complete: boolean }) {
+function MemberLinks({ groups, complete }: { groups: Series[]; complete: boolean }) {
   const origin = useOmnidexOrigin();
   return (
     <MembershipCell
@@ -33,16 +34,20 @@ function MemberLinks({ groups, complete }: { groups: DishSeries[]; complete: boo
   );
 }
 
-export function dishesTableColumns(view: View, groups: DishSeries[] = []): ListColumn<DishesRow>[] {
+export function dishesTableColumns(view: View, groups: Series[] = []): ListColumn<DishesRow>[] {
   const common = recordColumns<DishesRow>();
   if (view === "series")
     return [
       ...common,
 
       textColumn("members", "成员数量", 128, (record) =>
-        "dishIds" in record && record.dishIds !== null ? `${record.dishIds.length} 道菜肴` : null,
+        "memberCount" in record && record.memberCount !== null
+          ? `${record.memberCount} 道菜肴`
+          : null,
       ),
-      textColumn("description", "描述", 320, (record) => record.description),
+      textColumn("description", "描述", 320, (record) =>
+        "description" in record ? record.description : null,
+      ),
     ];
   const memberships = indexMembership(groups, (group) => group.dishIds);
   const complete = groups.every((entry) => entry.dishIds !== null);
@@ -61,10 +66,10 @@ export function dishesTableColumns(view: View, groups: DishSeries[] = []): ListC
       "difficulty" in record ? record.cookware : null,
     ),
     textColumn("unlockCondition", "解锁条件", 240, (record) =>
-      "difficulty" in record ? (dishUnlockLabel(record) ?? "—") : null,
+      "unlockLabel" in record ? (record.unlockLabel ?? "—") : null,
     ),
     textColumn("effects", "效果", 320, (record) =>
-      "difficulty" in record ? effectSummary(record) : null,
+      "effectLabels" in record ? effectSummary(record.effectLabels) : null,
     ),
     {
       id: "series",

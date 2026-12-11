@@ -1,58 +1,39 @@
-import type { createResourceReader } from "@/features/resources/reader";
-import { readNeighborDocument } from "../../neighbors/data";
+import type { Dataset } from "@loomix/schema/dataset";
 import { itemGiftPreferences } from "../../neighbors/view";
-import { readStarseaDocument } from "../../starsea/data";
 import { itemExplorationHints } from "../../starsea/view";
-import { readVignetteTemplates } from "../../vignettes/data";
 import { creatureVignettes } from "../../vignettes/view";
 import type { CatalogEntryRow } from "../data/catalog";
 import type { CatalogDetailData } from "./data";
 import { vignetteGameplayUses } from "./gameplay-uses-model";
-import { readFertilizerItem } from "../../topics/fertilizer/data";
-import { readHairDyeingData } from "../dress-up/hair-dyeing";
-import { buildFlowerDyeing } from "../../topics/hair-dyeing/model";
-import { flowerDyeingUses } from "../../topics/hair-dyeing/query";
+import { projectFertilizerItem } from "../../tools/fertilizer/data";
+import { buildFlowerDyeing } from "../../tools/hair-dyeing/model";
+import { flowerDyeingUses } from "../../tools/hair-dyeing/query";
 import { utilityDyeingUses } from "../miscellaneous/utility-uses";
 
-export function itemRelationReaders(
-  read: ReturnType<typeof createResourceReader>,
+export function projectItemRelations(
+  dataset: Dataset,
   data: CatalogDetailData,
   item: Extract<CatalogEntryRow["record"], { kind: string }>,
 ) {
+  const { id } = item;
+  const { image, tagIndex } = data.index;
   return {
-    fertilizer: () => readFertilizerItem(read, item.id, () => data.index.indexes.icons.fertilizer),
-    utilityDyeing:
-      item.kind === "utilityItem"
-        ? async () => utilityDyeingUses(await readHairDyeingData(read), item.id)
-        : undefined,
+    gifts: itemGiftPreferences(dataset.neighbors, item, tagIndex, image),
+    islets: itemExplorationHints(dataset.starsea, id, image),
+    vignettes: {
+      placements: vignetteGameplayUses(data, item, dataset.vignettes),
+      related: item.kind === "creature" ? creatureVignettes(dataset.vignettes, id, image) : [],
+    },
     flowerDyeing:
       item.kind === "plant" && item.category === "花"
-        ? async () => {
-            const rules = await readHairDyeingData(read);
-            return flowerDyeingUses(
-              buildFlowerDyeing(rules, data.view.ingredientItemsById),
-              item.id,
-            );
-          }
+        ? flowerDyeingUses(buildFlowerDyeing(dataset.hairDyeing, data.view.ingredientItemsById), id)
         : undefined,
-    gifts: async () =>
-      itemGiftPreferences(
-        await readNeighborDocument(read),
-        item,
-        data.index.tagIndex,
-        data.index.image,
-      ),
-    islets: async () =>
-      itemExplorationHints(await readStarseaDocument(read), item.id, data.index.image),
-    vignettes: async () => {
-      const templates = await readVignetteTemplates(read);
-      return {
-        placements: vignetteGameplayUses(data, item, templates),
-        related:
-          item.kind === "creature" ? creatureVignettes(templates, item.id, data.index.image) : [],
-      };
-    },
+    fertilizer: projectFertilizerItem(
+      dataset.fertilizerBlend,
+      id,
+      () => data.index.indexes.icons.fertilizer,
+    ),
+    utilityDyeing:
+      item.kind === "utilityItem" ? utilityDyeingUses(dataset.hairDyeing, id) : undefined,
   };
 }
-
-export type ItemRelationReaders = ReturnType<typeof itemRelationReaders>;

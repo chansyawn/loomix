@@ -26,7 +26,7 @@ import { readPurchaseOffers } from "./catalog/purchases/read.ts";
 import { readGlennsShopUi } from "./catalog/purchases/glenns-ui.ts";
 import { readCraftingRecipes } from "./catalog/crafting/read.ts";
 import { isPlaceholderIcon } from "./catalog/card-display.ts";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { readStarsea, starseaItemIds } from "./starsea/read.ts";
 import { readVignetteHints } from "./vignettes/hints.ts";
 import { readVignetteDiscovery } from "./vignettes/inputs.ts";
@@ -294,7 +294,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
       readVignetteHints(source),
       images,
     ),
-    context: { formatVersion: FORMAT_VERSION, datasetId, locale: "zh-CN" },
+    context: { formatVersion: DATASET_FORMAT_VERSION, datasetId, locale: "zh-CN" },
     source: { ...catalogSource, manifestId: profile.manifestId },
     gameplayTags: { tags: context.gameplayTags.tags.map(({ enumName: _enumName, ...tag }) => tag) },
     catalog: catalog.catalog,

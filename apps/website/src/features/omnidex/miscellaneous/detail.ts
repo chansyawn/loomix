@@ -1,7 +1,6 @@
 import { notFound } from "@tanstack/react-router";
 import { sourceTreesForItem } from "../plants/model";
 import type { MiscellaneousData } from "./data";
-import { loadOmnidexProjections } from "../data/projections";
 import type { OmnidexProjections } from "../data/projections";
 import { buildIngredientsData, ingredientUsage } from "../ingredients/model";
 
@@ -36,8 +35,3 @@ export function buildMiscellaneousDetail(
 }
 
 export type MiscellaneousDetail = ReturnType<typeof buildMiscellaneousDetail>;
-
-export async function loadMiscellaneousDetail(value: string): Promise<MiscellaneousDetail> {
-  const id = parseMiscellaneousId(value);
-  return buildMiscellaneousDetail(await loadOmnidexProjections(), id);
-}

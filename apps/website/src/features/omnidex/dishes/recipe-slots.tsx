@@ -18,8 +18,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/ui/components/select";
-import type { IngredientItem } from "../data/entry";
-import type { IngredientRecycleIndex } from "../entry-detail/card-data";
+import type { RecipeIngredient as IngredientSummary } from "./detail";
+import type { IngredientRecyclePrices } from "./ingredient-prices";
 import { gameplayAnchor, useGameplayAccordion } from "../entry-detail/gameplay-anchors";
 import { catalogEntryLocation } from "../entry-location";
 import {
@@ -71,11 +71,12 @@ function RecipeIngredient({
   prices,
   inline,
 }: {
-  item: IngredientItem;
-  prices?: IngredientRecycleIndex;
+  item: IngredientSummary;
+  prices?: IngredientRecyclePrices;
   inline?: boolean;
 }) {
-  const quote = prices?.[item.id];
+  const quote = prices?.byItem[item.id];
+  const currency = quote && prices?.currencies[quote.currencyIndex];
   return (
     <GameplayRelationItem
       variant={inline ? "inline" : "default"}
@@ -86,13 +87,13 @@ function RecipeIngredient({
       destination={item.browsable === false ? undefined : catalogEntryLocation(item)}
       trailing={
         <span className="text-xs text-muted-foreground">
-          {quote ? (
+          {prices && quote && currency ? (
             <CompactRecycleValue
               price={quote.price}
-              currency={quote.currency}
+              currency={currency}
               shopLink={{
-                ...shopLocation(quote.shop.id, item.name),
-                label: `在${quote.shop.name}搜索「${item.name}」`,
+                ...shopLocation(prices.shop.id, item.name),
+                label: `在${prices.shop.name}搜索「${item.name}」`,
               }}
             />
           ) : (
@@ -110,8 +111,8 @@ function CandidateItems({
   prices,
 }: {
   slot: DishTagsSlotView;
-  matches: readonly IngredientItem[];
-  prices?: IngredientRecycleIndex;
+  matches: readonly IngredientSummary[];
+  prices?: IngredientRecyclePrices;
 }) {
   if (!matches.length)
     return (
@@ -140,7 +141,7 @@ export function DishRecipeSlots({
   prices,
 }: {
   slots: DishRecipeSlotView[];
-  prices?: IngredientRecycleIndex;
+  prices?: IngredientRecyclePrices;
 }) {
   const [keyword, setKeyword] = useState("");
   const [sort, setSort] = useState<RecipeCandidateSort>("original");
@@ -161,7 +162,7 @@ export function DishRecipeSlots({
   if (!slots.length) return <p className="text-sm text-muted-foreground">食材条件尚未确认</p>;
 
   const searching = keyword.trim() !== "";
-  const query = recipeCandidateQuery(keyword, sort, (id) => prices?.[id]?.price);
+  const query = recipeCandidateQuery(keyword, sort, (id) => prices?.byItem[id]?.price);
   const matchesByPosition = new Map(
     slots.flatMap((slot) =>
       slot.kind === "tags" ? [[slot.position, query(slot.candidates)] as const] : [],

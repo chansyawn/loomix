@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { FORMAT_VERSION } from "@loomix/schema/common";
+import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { buildAssetIndex } from "../client/asset-map.ts";
 import { binDataNames } from "../extraction/source/decode/bin-assets.ts";
 import { ensureAnimeStudio, withAssetMap } from "../client/anime-studio/index.ts";
@@ -41,7 +41,7 @@ export async function init(snapshotId?: string): Promise<EnvironmentStage> {
   const implementation = await implementationRevision();
   const identity = {
     stageManifestVersion: STAGE_MANIFEST_VERSION,
-    formatVersion: FORMAT_VERSION,
+    formatVersion: DATASET_FORMAT_VERSION,
     clientSnapshotId,
     profileHash,
     tool: animeStudio,

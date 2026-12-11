@@ -12,10 +12,9 @@ import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { parseImageIndex } from "@loomix/schema/assets";
-import { documentPath, WebsiteResourceManifestSchema } from "@loomix/schema/website-resources";
-import { validateWebsiteResources } from "@loomix/resources/website-resources";
+import { WEBSITE_IMAGE_INDEX_FILE } from "@loomix/schema/website-resources";
 import { imageKey, type ImageRef } from "@loomix/schema/assets";
-import { readJson, writeJson } from "../workflow/json.ts";
+import { readJson } from "../workflow/json.ts";
 import { parseDataset } from "@loomix/schema/dataset";
 import type { ImageJob } from "../extraction/images/model.ts";
 import { digest } from "../workflow/hashing.ts";
@@ -181,33 +180,9 @@ test("website image files deduplicate identical outputs and separate target dime
     assert.equal(report[2].websiteImageFile.width, 1024);
     const website = path.join(work, WEBSITE_RESOURCE_DIRECTORY);
     assert.equal(fs.readdirSync(path.join(website, "assets")).length, 2);
-    assert.deepEqual(
-      readJson(path.join(website, documentPath("catalog", dataset.context.locale))),
-      dataset.catalog,
-    );
-    await validateWebsiteResources(website);
-    const imageFile = report[0].websiteImageFile.file;
-    const imagePath = path.join(website, imageFile);
-    const corrupt = fs.readFileSync(imagePath).subarray(0, 24);
-    corrupt.writeUInt32LE(corrupt.length - 8, 4);
-    const sha256 = digest(corrupt);
-    const file = `assets/${sha256}.webp`;
-    fs.renameSync(imagePath, path.join(website, file));
-    fs.writeFileSync(path.join(website, file), corrupt);
-    const manifestPath = path.join(website, "resource-manifest.json");
-    const manifest = WebsiteResourceManifestSchema.parse(readJson(manifestPath));
-    const index = manifest.files.find(({ kind }) => kind === "image-index")!;
-    const indexPath = path.join(website, index.path);
-    const imageIndex = parseImageIndex(readJson(indexPath));
-    imageIndex.images = imageIndex.images.map((image) =>
-      image.file === imageFile ? { ...image, file, sha256, bytes: corrupt.length } : image,
-    );
-    writeJson(indexPath, imageIndex);
-    const indexBytes = fs.readFileSync(indexPath);
-    index.sha256 = digest(indexBytes);
-    index.bytes = indexBytes.length;
-    writeJson(manifestPath, manifest);
-    await assert.rejects(validateWebsiteResources(website), /Invalid complete WebP image/);
+    const index = parseImageIndex(readJson(path.join(website, WEBSITE_IMAGE_INDEX_FILE)));
+    assert.deepEqual(index.images.map(imageKey), [...jobs.keys()]);
+    assert.equal(index.images[0].sha256, index.images[1].sha256);
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
@@ -311,14 +286,8 @@ test("website neighbor illustrations retain references, original size and alpha"
       imageJobs: readJson<ImageJob[]>(path.join(work, "image-jobs.json")),
     });
     const website = path.join(work, WEBSITE_RESOURCE_DIRECTORY);
-    const imageIndex = parseImageIndex(
-      readJson(path.join(website, documentPath("image-index", dataset.context.locale))),
-    );
+    const imageIndex = parseImageIndex(readJson(path.join(website, WEBSITE_IMAGE_INDEX_FILE)));
     assert.equal(imageIndex.images.length, sizes.length);
-    assert.deepEqual(
-      readJson(path.join(website, documentPath("neighbors", dataset.context.locale))),
-      dataset.neighbors,
-    );
     for (const [category, width, height] of sizes) {
       const reference = images.get(category)!;
       const websiteImageFile = imageIndex.images.find(

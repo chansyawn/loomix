@@ -1,5 +1,4 @@
 import { notFound } from "@tanstack/react-router";
-import { loadDressUp } from "./data";
 import type { DressUpData } from "./data";
 import type { NeighborOutfitDetail } from "../neighbor-outfit/detail";
 
@@ -33,11 +32,3 @@ export function dressUpDetail(data: PlayerDressUpData, view: PlayerDressUpView, 
 }
 export type DressUpDetail = ReturnType<typeof dressUpDetail>;
 export type DressUpPageDetail = DressUpDetail | NeighborOutfitDetail;
-
-export async function loadDressUpDetail(
-  view: PlayerDressUpView,
-  value: string,
-): Promise<DressUpDetail> {
-  const id = parseDressUpId(value);
-  return dressUpDetail(await loadDressUp(), view, id);
-}

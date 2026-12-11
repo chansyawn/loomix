@@ -24,7 +24,7 @@ export function DressUpPage({
   search,
   onSearchChange,
 }: {
-  data: DressUpData;
+  data: DressUpData & { viewCounts?: Record<DressUpSearch["view"], number> };
   search: DressUpSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
@@ -50,7 +50,10 @@ export function DressUpPage({
   return (
     <ListPage
       title={title}
-      tabs={tabs.map((tab) => ({ ...tab, count: data[tab.value].length }))}
+      tabs={tabs.map((tab) => ({
+        ...tab,
+        count: data.viewCounts?.[tab.value] ?? data[tab.value].length,
+      }))}
       view={search.view}
       onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
     >

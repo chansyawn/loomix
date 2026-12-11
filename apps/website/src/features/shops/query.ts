@@ -2,7 +2,7 @@ import { stripSearchParams } from "@tanstack/react-router";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { categoryNames, type CatalogCategory } from "@/features/omnidex/category";
 import { z } from "zod";
-import type { ShopPrices, ShopRow } from "./data";
+import type { ShopView, ShopRow } from "./data";
 import type { PriceCurrency } from "./quotes";
 import { recycleSortAmount } from "./recycle-price";
 
@@ -52,11 +52,11 @@ export type ShopSearch = z.output<typeof shopSearchSchema>;
 export type ShopFilterSelection = Pick<ShopSearch, "category" | "quote" | "wearer">;
 export const compactShopSearch = stripSearchParams<ShopSearch>(shopSearchSchema.parse({}));
 
-export function shopFilterOptions(data: ShopPrices) {
+export function shopFilterOptions(data: ShopView) {
   const { id } = data.shop;
   if (id === "neighborWardrobe") {
     const availableCategories = new Set<string>();
-    for (const { clothing } of data.rows.values()) {
+    for (const { clothing } of data.rowsByItemId.values()) {
       if (clothing?.category) availableCategories.add(clothing.category);
     }
     return {
@@ -73,7 +73,7 @@ export function shopFilterOptions(data: ShopPrices) {
 
   const availableCategories = new Set<CatalogCategory>();
   let purchaseCount = 0;
-  for (const row of data.rows.values()) {
+  for (const row of data.rowsByItemId.values()) {
     availableCategories.add(row.category);
     if (row.purchase.length) purchaseCount++;
   }
@@ -85,12 +85,12 @@ export function shopFilterOptions(data: ShopPrices) {
             .filter((category) => availableCategories.has(category))
             .map((value) => ({ value, label: categoryNames[value] }))
         : [],
-    quotes: purchaseCount > 0 && purchaseCount < data.rows.size ? purchaseQuotes : [],
+    quotes: purchaseCount > 0 && purchaseCount < data.rowsByItemId.size ? purchaseQuotes : [],
     wearers: [],
   };
 }
 
-export function shopSortOptions(data: ShopPrices) {
+export function shopSortOptions(data: ShopView) {
   const purchase = Array.from(data.purchaseCurrencies, ([id, currency]): PriceSortOption => ({
     sort: `purchase:${id}`,
     label: currency.name,
@@ -128,12 +128,12 @@ function sortAmount(row: ShopRow, sort: PriceSort, bound: "min" | "max") {
   return recycleSortAmount(row.recycle?.price, bound);
 }
 
-export function queryShopPrices(data: ShopPrices, search: ShopSearch) {
+export function queryShopPrices(data: ShopView, search: ShopSearch) {
   const matchName = createNameMatcher(search.q);
   const wardrobe = data.shop.id === "neighborWardrobe";
   const direction = search.direction === "asc" ? 1 : -1;
   const cmpName = (left: ShopRow, right: ShopRow) => byName.compare(left.name, right.name);
-  const rows = Array.from(data.rows.values()).filter(
+  const rows = Array.from(data.rowsByItemId.values()).filter(
     (row) =>
       matchName(row.name) &&
       (!search.category ||

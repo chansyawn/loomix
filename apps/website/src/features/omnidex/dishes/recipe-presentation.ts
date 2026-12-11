@@ -2,7 +2,7 @@ import type { IngredientExpression, RecipeSlot } from "@loomix/schema/catalog";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { RecycleDisplayPrice } from "@/features/shops/recycle-price";
 import { recycleSortAmount } from "@/features/shops/recycle-price";
-import type { IngredientItem } from "../data/entry";
+import type { RecipeIngredient } from "./detail";
 
 export type RecipeConditionToken =
   | {
@@ -18,11 +18,11 @@ export type DishTagsSlotView = {
   kind: "tags";
   position: number;
   conditionTokens: RecipeConditionToken[];
-  candidates: IngredientItem[];
+  candidates: RecipeIngredient[];
 };
 export type DishRecipeSlotView =
   | DishTagsSlotView
-  | { kind: "item"; position: number; item: IngredientItem | null };
+  | { kind: "item"; position: number; item: RecipeIngredient | null };
 
 export const recipeCandidateSortOptions = {
   original: "来源顺序",
@@ -46,13 +46,13 @@ export function recipeCandidateQuery(
   const matches = createNameMatcher(search);
   const descending = sort.endsWith("-desc");
   const direction = descending ? -1 : 1;
-  const compareName = (a: IngredientItem, b: IngredientItem) => byName.compare(a.name, b.name);
-  const amount = (item: IngredientItem) =>
+  const compareName = (a: RecipeIngredient, b: RecipeIngredient) => byName.compare(a.name, b.name);
+  const amount = (item: RecipeIngredient) =>
     sort.startsWith("quality")
       ? item.quality
       : recycleSortAmount(priceFor(item.id), descending ? "max" : "min");
 
-  return (candidates: readonly IngredientItem[]) => {
+  return <T extends RecipeIngredient>(candidates: readonly T[]) => {
     const found = search ? candidates.filter(({ name }) => matches(name)) : candidates;
     if (sort === "original") return found;
     if (sort.startsWith("name")) {
@@ -111,8 +111,8 @@ function conditionTokens(
 
 function candidateItems(
   itemIds: readonly number[],
-  items: ReadonlyMap<number, IngredientItem>,
-): IngredientItem[] {
+  items: ReadonlyMap<number, RecipeIngredient>,
+): RecipeIngredient[] {
   return [...new Set(itemIds)].flatMap((id) => {
     const item = items.get(id);
     return item ? [item] : [];
@@ -122,7 +122,7 @@ function candidateItems(
 export function buildDishRecipeSlots(
   slots: readonly RecipeSlot[],
   tags: ReadonlyMap<number, { name: string }>,
-  items: ReadonlyMap<number, IngredientItem>,
+  items: ReadonlyMap<number, RecipeIngredient>,
 ): DishRecipeSlotView[] {
   return slots.map((slot) => {
     if (slot.kind === "item") {

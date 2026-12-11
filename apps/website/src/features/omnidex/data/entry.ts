@@ -17,3 +17,15 @@ export type IngredientItem = CatalogEntrySummary & {
 };
 
 export type CategorizedRecord = CatalogEntrySummary & { category: string | null };
+
+export function imageSummary({
+  id,
+  name,
+  image,
+}: Pick<CatalogEntrySummary, "id" | "name" | "image">) {
+  return { id, name, image };
+}
+
+export function cardSummary(entry: Pick<CatalogEntrySummary, "id" | "name" | "image" | "quality">) {
+  return { ...imageSummary(entry), quality: entry.quality };
+}

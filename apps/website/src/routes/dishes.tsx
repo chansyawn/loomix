@@ -18,7 +18,9 @@ export const Route = createFileRoute("/dishes")({
     ),
   validateSearch: dishesSearchSchema,
   search: { middlewares: [compactDishesSearchMiddleware] },
-  loader: () => loadDishes(),
+  loaderDeps: ({ search }) => ({ view: search.view }),
+  loader: ({ deps }: { deps: unknown }): ReturnType<typeof loadDishes> =>
+    loadDishes(dishesSearchSchema.parse(deps).view),
   pendingComponent: DishesLoading,
   errorComponent: DishesError,
   component: DishesRoute,

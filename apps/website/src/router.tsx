@@ -17,7 +17,6 @@ export function getRouter() {
     scrollRestoration: true,
     scrollToTopSelectors: [wikiScrollSelector],
     defaultPreload: "intent",
-    defaultPreloadStaleTime: 0,
   });
 
   if (!router.isServer) {

@@ -1,9 +1,6 @@
 import type { createImageResolver } from "@loomix/schema/assets";
-import { parseHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
-import type { createResourceReader } from "@/features/resources/reader";
+import type { HairDyeing } from "@loomix/schema/hair-dyeing";
 import type { IngredientItem } from "../data/entry";
-
-const hairDyeingDocuments = new Map<string, Promise<HairDyeing>>();
 
 type ColorChannels = HairDyeing["colorBlocks"][number]["displayColor"];
 type ColorBlockKind = HairDyeing["colorBlocks"][number]["visualKind"];
@@ -32,7 +29,6 @@ export type HairDyeingRegion = {
   groups: HairDyeingColorGroup[];
   defaultSwatch: HairDyeingSwatch | null;
 };
-export type ReadHairDyeing = () => Promise<HairDyeingRegion[]>;
 
 export function hexColor(channels: ColorChannels) {
   const bytes = channels[3] === 255 ? channels.slice(0, 3) : channels;
@@ -94,8 +90,4 @@ export function hairstylePalette(
       ? [{ id: region.id, name: region.name, groups: regionGroups, defaultSwatch }]
       : [];
   });
-}
-
-export function readHairDyeingData(load: ReturnType<typeof createResourceReader>) {
-  return load("hair-dyeing", parseHairDyeing, hairDyeingDocuments);
 }
