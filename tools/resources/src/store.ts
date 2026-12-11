@@ -62,6 +62,7 @@ export function createR2Store(
     credentials: { accessKeyId, secretAccessKey },
     requestChecksumCalculation: "WHEN_REQUIRED",
     requestHandler: {
+      httpsAgent: { keepAlive: true, maxSockets: 96 },
       connectionTimeout: 10_000,
       requestTimeout: 30_000,
       throwOnRequestTimeout: true,

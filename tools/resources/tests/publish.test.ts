@@ -312,6 +312,37 @@ function deferred() {
   return { promise, resolve };
 }
 
+test("JSON 上传最多同时写入 64 个对象，全部写完后才核对清单", async () => {
+  const content = await validateWebsiteResources(await fixture(0));
+  const document = content.documents[0];
+  content.documents = Array.from({ length: 65 }, (_, index) => ({
+    ...document,
+    key: `document-${index}.json`,
+  }));
+  const { store } = memoryStore();
+  const put = store.put.bind(store);
+  const list = vi.spyOn(store, "list");
+  const gate = deferred();
+  let started = 0;
+  store.put = async (key, ...args) => {
+    if (key.includes("/document-")) {
+      started++;
+      await gate.promise;
+    }
+    await put(key, ...args);
+  };
+  const publication = publishValidatedContent(content, store, undefined, date);
+  try {
+    await vi.waitFor(() => expect(started).toBe(64));
+    expect(list).not.toHaveBeenCalled();
+  } finally {
+    gate.resolve();
+    await publication;
+  }
+  expect(started).toBe(65);
+  expect(list).toHaveBeenCalledExactlyOnceWith(firstPrefix);
+});
+
 test("progress counts remotely verified images and bytes in concurrent completion order", async () => {
   const directory = await fixture(3);
   const content = await validateWebsiteResources(directory);

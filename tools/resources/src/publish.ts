@@ -148,8 +148,10 @@ async function uploadContent(
     active = false;
   }
   onProgress?.({ ...progress, phase: "finalizing" });
-  await forEachResource(content.documents, (document) =>
-    writeDocument(store, `${prefix}${document.key}`, document),
+  await forEachResource(
+    content.documents,
+    (document) => writeDocument(store, `${prefix}${document.key}`, document),
+    64,
   );
   const bytes = Buffer.from(JSON.stringify(marker));
   await verifyReleaseInventory(store, prefix, content.documents, bytes.length);
