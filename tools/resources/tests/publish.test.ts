@@ -15,6 +15,7 @@ const directories: string[] = [];
 const date = new Date("2026-11-17T06:30:00Z");
 const firstId = `20261117-gtest-f${FORMAT_VERSION}-r001`;
 const secondId = `20261117-gtest-f${FORMAT_VERSION}-r002`;
+const firstPrefix = `releases/${firstId}/`;
 async function publishRelease(
   directory: string,
   store: ReleaseStore,
@@ -61,6 +62,11 @@ function memoryStore(failKey?: string): { store: ReleaseStore; objects: Map<stri
         if (!bytes) throw new ObjectMissingError(`Missing: ${key}`);
         if (bytes.length !== size || sha256(bytes) !== hash) throw new Error("Verification failed");
       },
+      async list(prefix) {
+        return [...objects]
+          .filter(([key]) => key.startsWith(prefix))
+          .map(([key, bytes]) => ({ key, size: bytes.length, modified: date }));
+      },
     },
   };
 }
@@ -92,6 +98,66 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
   ]);
   expect([...objects.keys()].filter((key) => key.endsWith(".webp"))).toEqual([remoteImageKey]);
   expect(objects.has(`releases/${firstId}/_complete.json`)).toBe(true);
+});
+
+test("正常上传只在写完资料后批量核对版本对象", async () => {
+  const content = await validateWebsiteResources(await fixture(0));
+  const { store, objects } = memoryStore();
+  const list = store.list.bind(store);
+  const inventory = vi.spyOn(store, "list").mockImplementation(async (prefix) => {
+    expect(objects.has(`${prefix}_complete.json`)).toBe(false);
+    return list(prefix);
+  });
+  const verify = vi.spyOn(store, "verify");
+  await publishValidatedContent(content, store, undefined, date);
+  expect(inventory.mock.calls).toEqual([[firstPrefix]]);
+  expect(verify.mock.calls.map(([key]) => key)).toEqual([`${firstPrefix}_complete.json`]);
+});
+
+test.each([
+  { problem: "missing", message: "版本对象缺失" },
+  { problem: "extra", message: "版本前缀包含非预期对象" },
+  { problem: "wrong size", message: "版本对象大小不符" },
+])("批量核对失败时不写入完成标记：$problem", async ({ problem, message }) => {
+  const content = await validateWebsiteResources(await fixture(0));
+  const { store, objects } = memoryStore();
+  const key = `${firstPrefix}${content.documents[0].key}`;
+  const list = store.list.bind(store);
+  store.list = async (prefix) => {
+    const inventory = await list(prefix);
+    const object = inventory.find((entry) => entry.key === key)!;
+    if (problem === "missing") return inventory.filter((entry) => entry !== object);
+    if (problem === "extra") return [...inventory, { ...object, key: `${prefix}extra.json` }];
+    object.size += 1;
+    return inventory;
+  };
+  await expect(publishValidatedContent(content, store, undefined, date)).rejects.toThrow(message);
+  expect(objects.has(`${firstPrefix}_complete.json`)).toBe(false);
+});
+
+test.each([true, false])("写入异常时只复核受影响对象的大小与摘要：%s", async (matching) => {
+  const content = await validateWebsiteResources(await fixture(0));
+  const { store, objects } = memoryStore();
+  const key = `${firstPrefix}${content.documents[0].key}`;
+  const put = store.put.bind(store);
+  store.put = async (name, bytes, type, hash, cacheControl) => {
+    if (name !== key) return put(name, bytes, type, hash, cacheControl);
+    const stored = Buffer.from(bytes);
+    if (!matching) stored[0] ^= 1;
+    await put(name, stored, type, hash, cacheControl);
+    throw new Error("Response lost");
+  };
+  const verify = vi.spyOn(store, "verify");
+  const publication = publishValidatedContent(content, store, undefined, date);
+  if (matching) {
+    await expect(publication).resolves.toMatchObject({ release: firstId });
+  } else {
+    await expect(publication).rejects.toThrow("Verification failed");
+  }
+  expect(verify.mock.calls.map(([name]) => name)).toEqual(
+    matching ? [key, `${firstPrefix}_complete.json`] : [key],
+  );
+  expect(objects.has(`${firstPrefix}_complete.json`)).toBe(matching);
 });
 
 test("an interrupted upload cannot produce a completion marker or reuse its release ID", async () => {

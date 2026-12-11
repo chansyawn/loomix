@@ -2,7 +2,7 @@ import { forEachResource } from "./concurrency.ts";
 import { sharedImageKey } from "@loomix/schema/assets";
 import { SHARED_IMAGE_LAYOUT } from "@loomix/schema/release";
 import { readRegularFile } from "./files.ts";
-import type { LocalImageFile, ValidatedWebsiteResources } from "./validate.ts";
+import type { DocumentFile, LocalImageFile, ValidatedWebsiteResources } from "./validate.ts";
 import { sha256 } from "./release.ts";
 import { createReleaseId } from "./release-id.ts";
 import { PublicationError } from "./publication.ts";
@@ -79,6 +79,40 @@ async function ensureImage(image: LocalImageFile, store: ReleaseStore): Promise<
   return created;
 }
 
+async function writeDocument(store: ReleaseStore, key: string, document: DocumentFile) {
+  try {
+    await store.put(key, document.bytes, "application/json; charset=utf-8", document.sha256);
+  } catch (cause) {
+    // 响应丢失时写入可能已落盘，以远端对象的大小和摘要复核。
+    try {
+      await store.verify(key, document.bytes.length, document.sha256);
+    } catch (verificationError) {
+      throw new AggregateError(
+        [cause, verificationError],
+        `资料上传失败且无法复核：${key}（${String(cause)}，${String(verificationError)}）`,
+      );
+    }
+  }
+}
+
+async function verifyReleaseInventory(
+  store: ReleaseStore,
+  prefix: string,
+  documents: readonly DocumentFile[],
+  markerSize: number,
+) {
+  const expected = new Map(documents.map(({ key, bytes }) => [`${prefix}${key}`, bytes.length]));
+  expected.set(`${prefix}_upload.json`, markerSize);
+  for (const { key, size } of await store.list(prefix)) {
+    const expectedSize = expected.get(key);
+    if (expectedSize === undefined) throw new Error(`版本前缀包含非预期对象：${key}`);
+    if (size !== expectedSize) throw new Error(`版本对象大小不符：${key}`);
+    expected.delete(key);
+  }
+  if (expected.size > 0)
+    throw new Error(`版本对象缺失：${[...expected.keys()].slice(0, 5).join("、")}`);
+}
+
 async function uploadContent(
   content: ValidatedWebsiteResources,
   marker: ReleaseMarker,
@@ -114,16 +148,11 @@ async function uploadContent(
     active = false;
   }
   onProgress?.({ ...progress, phase: "finalizing" });
-  await forEachResource(content.documents, async (document) => {
-    await store.put(
-      `${prefix}${document.key}`,
-      document.bytes,
-      "application/json; charset=utf-8",
-      document.sha256,
-    );
-    await store.verify(`${prefix}${document.key}`, document.bytes.length, document.sha256);
-  });
+  await forEachResource(content.documents, (document) =>
+    writeDocument(store, `${prefix}${document.key}`, document),
+  );
   const bytes = Buffer.from(JSON.stringify(marker));
+  await verifyReleaseInventory(store, prefix, content.documents, bytes.length);
   await store.put(`${prefix}_complete.json`, bytes, "application/json", sha256(bytes), "no-store");
   await store.verify(`${prefix}_complete.json`, bytes.length, sha256(bytes));
   onProgress?.({ ...progress, phase: "complete" });

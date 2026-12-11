@@ -20,6 +20,7 @@ export interface ReleaseStore {
     cacheControl?: string,
   ): Promise<void>;
   verify(key: string, size: number, hash: string): Promise<void>;
+  list(prefix: string): Promise<StoredObject[]>;
 }
 
 export interface StoredObject {
@@ -28,8 +29,7 @@ export interface StoredObject {
   modified: Date;
 }
 
-export interface MaintenanceStore {
-  list(prefix: string): Promise<StoredObject[]>;
+export interface MaintenanceStore extends Pick<ReleaseStore, "list"> {
   read(key: string): Promise<Uint8Array>;
   remove(keys: readonly string[]): Promise<void>;
 }
