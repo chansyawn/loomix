@@ -3,8 +3,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
-import { verifyPublishedRelease, immutableCacheControl } from "../src/release.ts";
-import { sha256 } from "../src/files.ts";
+import {
+  verifyPublishedRelease,
+  verifyPublishedSamples,
+  immutableCacheControl,
+} from "../src/release.ts";
 import { writeFixture, imageKey, remoteImageKey } from "./fixture.ts";
 import { validateWebsiteResources } from "../src/validate.ts";
 
@@ -109,22 +112,13 @@ test("公网校验重试响应正文中断", async () => {
 });
 
 test("远程完成标记必须绑定本次上传的 ID 和清单哈希", async () => {
-  const { request, files } = await fixture();
-  const marker = {
-    release: "r1",
-    manifestSha256: sha256(files.get(WEBSITE_RESOURCE_MANIFEST_FILE)!),
-    storageLayout,
-  };
+  const { request, manifestSha256 } = await fixture();
   await expect(
-    verifyPublishedRelease(base, request, "https://loomix.fun", marker),
+    verifyPublishedRelease(base, request, "https://loomix.fun", manifestSha256),
   ).resolves.toBeDefined();
-  for (const expected of [
-    { ...marker, manifestSha256: "a".repeat(64) },
-    { ...marker, release: "other" },
-  ])
-    await expect(
-      verifyPublishedRelease(base, request, "https://loomix.fun", expected),
-    ).rejects.toThrow("expected completion marker");
+  await expect(
+    verifyPublishedRelease(base, request, "https://loomix.fun", "a".repeat(64)),
+  ).rejects.toThrow("expected binding");
 });
 test.each([
   WEBSITE_RESOURCE_MANIFEST_FILE,
@@ -189,6 +183,50 @@ test("公网验收读取全量资料、图片索引和所有声明的派生文�
     ].sort(),
   );
 });
+
+test("预览抽查只下载七个资源，其他文档的缺失仍由全量验收发现", async () => {
+  const { files, request, manifestSha256 } = await fixture();
+  files.delete("zh-CN/lists/catalog.json");
+  const counted = vi.fn(request);
+  await expect(
+    verifyPublishedSamples(base, counted, "https://loomix.fun", manifestSha256),
+  ).resolves.toBeDefined();
+  expect(counted.mock.calls.map(([input]) => requestPath(input)).sort()).toEqual(
+    [
+      "/releases/r1/_complete.json",
+      "/releases/r1/resource-manifest.json",
+      "/releases/r1/zh-CN/lists/plants/items.json",
+      "/releases/r1/zh-CN/details/catalog/1.json",
+      "/releases/r1/search-index.json",
+      "/releases/r1/image-inventory.json",
+      `/${remoteImageKey}`,
+    ].sort(),
+  );
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow("lists/catalog.json");
+});
+
+test.each([
+  ["zh-CN/details/catalog/1.json", "HTTP 404"],
+  ["zh-CN/lists/plants/items.json", "校验失败"],
+  ["search-index.json", "CORS"],
+  [remoteImageKey, "Public image verification failed"],
+])("预览抽查拒绝错误样本 %s", async (file, error) => {
+  const { files, request, manifestSha256 } = await fixture();
+  if (error === "HTTP 404") files.delete(file);
+  if (error === "校验失败") files.set(file, Buffer.from("{}"));
+  const editedRequest: typeof fetch = async (input, init) => {
+    const response = await request(input, init);
+    if (requestPath(input).endsWith(`/${file}`)) {
+      if (error === "CORS") response.headers.delete("access-control-allow-origin");
+      if (file === remoteImageKey) response.headers.set("cache-control", "no-store");
+    }
+    return response;
+  };
+  await expect(
+    verifyPublishedSamples(base, editedRequest, "https://loomix.fun", manifestSha256),
+  ).rejects.toThrow(error);
+});
+
 test("rejects resources without website CORS access", async () => {
   const { request } = await fixture();
   const withoutCors = vi.fn<typeof fetch>(async (input, init) => {

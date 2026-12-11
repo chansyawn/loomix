@@ -1,19 +1,18 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { verifyPublishedRelease } from "@loomix/resources/release";
-import type { ReleaseMarker } from "@loomix/schema/release";
+import { verifyPublishedSamples } from "@loomix/resources/release";
+import type { PublishedResourceBinding } from "./resource-address-config.ts";
+import { builtResourceBindingFile, verifyResourceBinding } from "./built-resource.ts";
 import {
-  builtResourceBindingFile,
-  verifyResourceBinding,
+  requireRemoteResources,
+  resolveResourceConfig,
   verifyResourceVersion,
-} from "./built-resource.ts";
-import { requireRemoteResources, resolveResourceConfig } from "./resource-config.ts";
+} from "./resource-config.ts";
 import { isPreviewHostname } from "../src/features/preview/domain.ts";
 
 export async function verifyPreview(
   value: string,
-  expectedResourceBaseUrl: string,
+  expectedBinding: PublishedResourceBinding,
   request: typeof fetch = fetch,
-  expectedMarker?: ReleaseMarker,
 ): Promise<void> {
   const preview = new URL(value);
   if (preview.protocol !== "https:" || preview.username || preview.password) {
@@ -22,8 +21,6 @@ export async function verifyPreview(
   if (!isPreviewHostname(preview.hostname)) {
     throw new Error("Preview URL must use the preview.loomix.fun domain");
   }
-  let binding: unknown;
-  let verifiedResourceBaseUrl = expectedResourceBaseUrl;
   for (const [pathname, contentType] of [
     ["/", "text/html"],
     ["/logo.png", "image/png"],
@@ -44,20 +41,19 @@ export async function verifyPreview(
         throw new Error(`Preview ${pathname} is missing noindex`);
       }
       if (pathname === `/${builtResourceBindingFile}`) {
-        binding = await response.json();
-        verifiedResourceBaseUrl = verifyResourceBinding(binding, expectedResourceBaseUrl);
+        verifyResourceBinding(await response.json(), expectedBinding);
       }
     } finally {
       if (!response.bodyUsed) await response.body?.cancel();
     }
   }
-  const { manifest } = await verifyPublishedRelease(
-    verifiedResourceBaseUrl,
+  const { manifest } = await verifyPublishedSamples(
+    expectedBinding.resourceBaseUrl,
     request,
     preview.origin,
-    expectedMarker,
+    expectedBinding.manifestSha256,
   );
-  verifyResourceVersion(binding, manifest);
+  verifyResourceVersion(expectedBinding, manifest);
 }
 
 export async function retryPreview(check: () => Promise<void>): Promise<void> {
@@ -75,7 +71,7 @@ export async function retryPreview(check: () => Promise<void>): Promise<void> {
 if (import.meta.main) {
   const url = process.argv[2];
   if (!url) throw new Error("Preview URL is required");
-  const resourceBase = requireRemoteResources(resolveResourceConfig("production"));
-  await retryPreview(() => verifyPreview(url, resourceBase));
+  const binding = requireRemoteResources(resolveResourceConfig("production"));
+  await retryPreview(() => verifyPreview(url, binding));
   console.log(`Verified Preview HTTP, resource binding and CORS: ${url}`);
 }

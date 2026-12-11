@@ -12,6 +12,7 @@ import { parseReleaseBase } from "@loomix/resources/release";
 import {
   parseResourceAddressConfig,
   resourceAddressConfigPath,
+  type PublishedResourceBinding,
   type ResourceBinding,
 } from "./resource-address-config.ts";
 
@@ -26,7 +27,7 @@ export type ResourceConfig =
       packageId?: string;
       resourceRoot?: string;
     }
-  | { source: "remote"; resourceBaseUrl: string; binding: ResourceBinding };
+  | ({ source: "remote" } & PublishedResourceBinding);
 
 export function resolveResourceConfig(mode: string, root: string = websiteRoot): ResourceConfig {
   const repository = path.resolve(root, "../..");
@@ -64,19 +65,20 @@ export function resolveResourceConfig(mode: string, root: string = websiteRoot):
 }
 
 function remoteResourceConfig(root: string): Extract<ResourceConfig, { source: "remote" }> {
-  const { resourceBaseUrl, ...binding } = parseResourceAddressConfig(
+  const binding = parseResourceAddressConfig(
     JSON.parse(readFileSync(resourceAddressConfigPath(root), "utf8")),
   );
-  return { source: "remote", resourceBaseUrl, binding };
+  return { source: "remote", ...binding };
 }
 
-export function requireRemoteResources(config: ResourceConfig): string {
+export function requireRemoteResources(config: ResourceConfig): PublishedResourceBinding {
   if (config.source === "local") {
     throw new Error(
       "Deployment requires a published remote resource release. Unset the local VITE_RESOURCE_BASE_URL override or select an HTTPS release URL.",
     );
   }
-  return config.resourceBaseUrl;
+  const { source: _source, ...binding } = config;
+  return binding;
 }
 
 export function localResourceBinding(directory: string): ResourceBinding {
@@ -94,4 +96,17 @@ export function bindingFromManifest(
     locale: manifest.locale,
     gameVersion: manifest.source.gameVersion,
   };
+}
+
+export function verifyResourceVersion(
+  binding: Omit<ResourceBinding, "formatVersion"> & { formatVersion: number },
+  manifest: WebsiteResourceManifest,
+) {
+  const expected = bindingFromManifest(manifest);
+  if (
+    binding.formatVersion !== expected.formatVersion ||
+    binding.locale !== expected.locale ||
+    binding.gameVersion !== expected.gameVersion
+  )
+    throw new Error("网站构建与已发布资料的格式、语言或游戏版本不一致");
 }

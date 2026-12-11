@@ -1,18 +1,32 @@
-import { verifyPublishedRelease } from "@loomix/resources/release";
+import { parseReleaseBase, verifyPublishedRelease } from "@loomix/resources/release";
 import {
   bindingFromManifest,
   requireRemoteResources,
   resolveResourceConfig,
+  verifyResourceVersion,
 } from "./resource-config.ts";
+import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
+import type { PublishedResourceBinding } from "./resource-address-config.ts";
 
 export async function verifyWebsiteRelease(
-  resourceBaseUrl = requireRemoteResources(resolveResourceConfig("production")),
+  target: string | PublishedResourceBinding = requireRemoteResources(
+    resolveResourceConfig("production"),
+  ),
+  request: typeof fetch = fetch,
 ) {
-  const { manifest } = await verifyPublishedRelease(resourceBaseUrl);
-  return { resourceBaseUrl, ...bindingFromManifest(manifest) };
-}
-
-if (import.meta.main) {
-  const { resourceBaseUrl } = await verifyWebsiteRelease();
-  console.log(`Verified resource release: ${resourceBaseUrl}`);
+  const resourceBaseUrl =
+    typeof target === "string" ? parseReleaseBase(target).href : target.resourceBaseUrl;
+  const { marker, manifest, resources } = await verifyPublishedRelease(
+    resourceBaseUrl,
+    request,
+    undefined,
+    typeof target === "string" ? undefined : target.manifestSha256,
+  );
+  if (typeof target !== "string") verifyResourceVersion(target, manifest);
+  await runReleaseChecks(resources, releaseChecks, console.error);
+  return {
+    resourceBaseUrl,
+    manifestSha256: marker.manifestSha256,
+    ...bindingFromManifest(manifest),
+  };
 }

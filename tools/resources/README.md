@@ -16,7 +16,7 @@
 | 离线预演发布                   | `vp run resources publish --dry-run`           |
 | 发布并更新网站资源地址         | `vp run resources publish`                     |
 
-`publish` 校验当前 worktree 安装的活动资源包，与 [resource-address.json](../../apps/website/resource-address.json) 指向的已发布清单比较。格式、语言、展示用游戏版本和文件内容一致时返回 `skipped: true`，沿用原发布 ID 与地址。资源变化时，上传到 `loomix-assets`，通过公网复核后更新绑定，再按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)在 PR 中切换网站版本。
+`publish` 校验当前 worktree 安装的活动资源包，再与 [resource-address.json](../../apps/website/resource-address.json) 中的清单摘要比较。摘要一致时核对公网完成标记和清单，通过后返回 `skipped: true`。摘要变化时上传到 `loomix-assets`，通过公网全量验收后原子更新绑定，再按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)在 PR 中切换网站版本。
 
 本地资源包和公开版本共用 `resource-manifest.json`。清单顶层 `formatVersion` 对应发布 ID 的 `fxx`。公开版本包含 `dataset.json`、`image-index.json`、`search-index.json`、按页面生成的派生文档和全量图片库存。网站按入口加载派生文档。独立消费者可以通过图片索引中的 `sha256` 访问资源域名下的 `/images/<sha256>.webp`。
 
@@ -28,7 +28,7 @@
 
 - **本地资源格式不匹配**时，重新生成并安装资源包，见[客户端资源提取](../extraction/README.md#提取打包与本地安装)。
 - **上传中断**时，修正网络或权限问题后重跑，保留已分配的占号标记。若报共享图片校验失败，先核实对象的来源、字节和元数据，再修复原哈希地址的对象。
-- **上传成功但地址未更新**时，用报错中的 URL 运行 `verify --url`，确认该版本 `_complete.json` 中的 `manifestSha256` 与报错给出的哈希相同。通过后可在 PR 中写入命令返回的 `resourceBaseUrl`、`formatVersion`、`locale` 和 `gameVersion`。
+- **上传成功但地址未更新**时，用报错中的 URL 运行 `verify --url`，确认输出中 `binding.manifestSha256` 与报错给出的摘要相同，再将完整 `binding` 写入配置并随 PR 提交。首次建立绑定时，先上传资源，再以 `upload` 返回的摘要按此流程验收。
 - **发布锁被占用**时，查看 `var/scratch/resources-publish.lock` 中的 PID。确认进程已退出后，再删除遗留锁及该次发布的临时文件。当前 worktree 的安装、发布与手工编辑地址应错开。
 
 ## 版本维护与清理

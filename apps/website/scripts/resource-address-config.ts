@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { parseReleaseBase } from "@loomix/resources/release";
+import { HashSchema } from "@loomix/schema/common";
 import {
   WEBSITE_RESOURCE_FORMAT_VERSION,
   WebsiteResourceFormatVersionSchema,
@@ -16,8 +17,11 @@ const resourceBindingSchema = z.strictObject({
 export type ResourceBinding = z.infer<typeof resourceBindingSchema>;
 const publishedAddressSchema = resourceBindingSchema.extend({
   resourceBaseUrl: z.string(),
+  manifestSha256: HashSchema,
   formatVersion: z.number().int().positive(),
 });
+export type PublishedResourceBinding = ResourceBinding &
+  Pick<z.infer<typeof publishedAddressSchema>, "resourceBaseUrl" | "manifestSha256">;
 
 export function resourceAddressConfigPath(websiteRoot: string): string {
   return path.join(websiteRoot, "resource-address.json");
@@ -28,18 +32,18 @@ function parsePublishedAddress(input: unknown) {
   return { resourceBaseUrl: parseReleaseBase(resourceBaseUrl).href, ...binding };
 }
 
-export function parseResourceAddressConfig(input: unknown) {
-  const { resourceBaseUrl, ...binding } = parsePublishedAddress(input);
+export function parseResourceAddressConfig(input: unknown): PublishedResourceBinding {
+  const { resourceBaseUrl, manifestSha256, ...binding } = parsePublishedAddress(input);
   const current = resourceBindingSchema.safeParse(binding);
   if (!current.success)
     throw new Error(
       `网站资源绑定为 f${binding.formatVersion}，当前格式为 f${WEBSITE_RESOURCE_FORMAT_VERSION}。请发布当前格式的资源并更新绑定。`,
     );
-  return { resourceBaseUrl, ...current.data };
+  return { resourceBaseUrl, manifestSha256, ...current.data };
 }
 
 interface ResourceAddressConfigUpdate extends ReturnType<typeof parsePublishedAddress> {
-  commit(resourceBaseUrl: string, binding: ResourceBinding): Promise<void>;
+  commit(binding: PublishedResourceBinding): Promise<void>;
 }
 
 function message(error: unknown): string {
@@ -76,9 +80,9 @@ export async function withResourceAddressConfig<T>(
     }
     const result = await action({
       ...config,
-      async commit(resourceBaseUrl, binding) {
+      async commit(binding) {
         if (committed) throw new Error("网站资源地址配置已经提交");
-        const config = parseResourceAddressConfig({ resourceBaseUrl, ...binding });
+        const config = parseResourceAddressConfig(binding);
         const file = await open(temporary, "wx");
         try {
           await file.writeFile(JSON.stringify(config, null, 2) + "\n");

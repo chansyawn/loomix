@@ -6,7 +6,6 @@ import { listResourceReleases, runResourceCleanup } from "@loomix/resources/main
 import {
   defaultBucket,
   describePublication,
-  parseReleaseBase,
   publishRelease,
   withUploadProgress,
 } from "@loomix/resources/release";
@@ -73,9 +72,8 @@ async function main([command, ...args]: string[]): Promise<void> {
         await runReleaseChecks(content, releaseChecks, console.error);
         printResult({ source: "local", directory, manifestSha256: content.manifestSha256 });
       } else {
-        const url = values.url === undefined ? undefined : parseReleaseBase(values.url).href;
-        const binding = await verifyWebsiteRelease(url);
-        printResult({ source: "remote", ...binding });
+        const binding = await verifyWebsiteRelease(values.url);
+        printResult({ source: "remote", binding });
       }
       return;
     }

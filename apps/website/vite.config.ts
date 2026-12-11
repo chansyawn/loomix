@@ -10,6 +10,7 @@ import { localResources } from "./scripts/local-resources.ts";
 import {
   localResourceBinding,
   repoRoot,
+  requireRemoteResources,
   resolveResourceConfig,
 } from "./scripts/resource-config.ts";
 import { builtResourceBindingFile } from "./scripts/built-resource.ts";
@@ -23,7 +24,11 @@ const config = defineConfig(({ mode, command }) => {
       ? { formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION, locale: "zh-CN", gameVersion: "test" }
       : resources.source === "local"
         ? localResourceBinding(resources.directory)
-        : resources.binding;
+        : {
+            formatVersion: resources.formatVersion,
+            locale: resources.locale,
+            gameVersion: resources.gameVersion,
+          };
   const monitoring =
     command === "build" ? websiteMonitoring(mode, resources.resourceBaseUrl) : null;
   return {
@@ -31,7 +36,6 @@ const config = defineConfig(({ mode, command }) => {
     environments: { client: { build: { sourcemap: monitoring ? "hidden" : false } } },
     run: {
       tasks: {
-        "verify-release": { command: "node scripts/verify-release.ts", cache: false },
         "verify-build": { command: "node scripts/verify-build.ts", cache: false },
         "verify-contracts": { command: "node scripts/verify-contracts.ts", cache: false },
         deploy: {
@@ -41,7 +45,6 @@ const config = defineConfig(({ mode, command }) => {
         },
         verify: {
           command: [
-            "vp run website#verify-release",
             "vp check",
             "vp run test",
             "vp run website#build",
@@ -58,7 +61,7 @@ const config = defineConfig(({ mode, command }) => {
         },
         "deploy:check": {
           command:
-            "node scripts/built-resource.ts && wrangler deploy --cwd ../.. --config apps/website/dist/server/wrangler.json --dry-run",
+            "node scripts/built-resource.ts --local && wrangler deploy --cwd ../.. --config apps/website/dist/server/wrangler.json --dry-run",
           cache: false,
         },
       },
@@ -80,10 +83,7 @@ const config = defineConfig(({ mode, command }) => {
           this.emitFile({
             type: "asset",
             fileName: builtResourceBindingFile,
-            source: JSON.stringify({
-              resourceBaseUrl: resources.resourceBaseUrl,
-              ...binding,
-            }),
+            source: JSON.stringify(requireRemoteResources(resources)),
           });
         },
       },

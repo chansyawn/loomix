@@ -6,6 +6,7 @@ import { afterEach, expect, test, vi } from "vite-plus/test";
 import { withResourceAddressConfig } from "./resource-address-config.ts";
 
 const views = {
+  manifestSha256: "a".repeat(64),
   formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
@@ -70,7 +71,10 @@ test("原子替换成功后清理出错仍报告配置已更新", async () => {
   const result = await withResourceAddressConfig(
     root,
     async (session) => {
-      await session.commit("https://assets.loomix.fun/releases/new/", views);
+      await session.commit({
+        resourceBaseUrl: "https://assets.loomix.fun/releases/new/",
+        ...views,
+      });
       await rm(lock);
       await mkdir(lock);
       return "committed";

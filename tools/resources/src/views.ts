@@ -30,6 +30,18 @@ export function readImageInventory(descriptor: WebsiteFileDigest, bytes: Uint8Ar
   return images;
 }
 
+export function verifyViewDocument(
+  locale: WebsiteResourceManifest["locale"],
+  file: WebsiteResourceManifest["views"]["files"][number],
+  bytes: Buffer,
+) {
+  if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
+    throw new Error(`网站资料文档校验失败：${file.path}`);
+  const viewPath = file.path.slice(locale.length + 1, -".json".length);
+  if (!isViewPath(viewPath)) throw new Error(`未知的网站资料文档：${file.path}`);
+  return decodeView(JSON.parse(bytes.toString("utf8")), locale, viewPath);
+}
+
 export function createViewVerifier(resources: WebsiteResources, inventory: Uint8Array) {
   verifyViewInventory(resources);
   const { manifest, imageIndex } = resources;
@@ -48,11 +60,7 @@ export function createViewVerifier(resources: WebsiteResources, inventory: Uint8
   }
 
   function verify(file: WebsiteResourceManifest["views"]["files"][number], bytes: Buffer) {
-    if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
-      throw new Error(`网站资料文档校验失败：${file.path}`);
-    const viewPath = file.path.slice(manifest.locale.length + 1, -".json".length);
-    if (!isViewPath(viewPath)) throw new Error(`未知的网站资料文档：${file.path}`);
-    const view = decodeView(JSON.parse(bytes.toString("utf8")), manifest.locale, viewPath);
+    const view = verifyViewDocument(manifest.locale, file, bytes);
     for (const image of view.images) {
       const actual = declared.get(image.sha256);
       if (!actual || actual.width !== image.width || actual.height !== image.height)
