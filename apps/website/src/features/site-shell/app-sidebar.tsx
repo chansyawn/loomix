@@ -3,6 +3,7 @@ import GithubIcon from "@/assets/icons/github.svg?react";
 import { m } from "@/paraglide/messages.js";
 import { site } from "@/features/site-info/site";
 import { InstallAppButton, useAppInstall } from "@/features/install-app/install-app-button";
+import { LocaleSwitch } from "@/features/localization/locale-switch";
 import { SiteNoticePopover } from "@/features/site-info/site-notice";
 import { ThemeModeButton } from "@/features/theme/theme-mode-button";
 import { navigationGroups, homeItem, primaryNavigation } from "./navigation";
@@ -23,12 +24,13 @@ import {
 export function AppSidebar({ activePath }: { activePath: string }) {
   const appInstall = useAppInstall();
   const { isMobile, setOpenMobile } = useSidebar();
+  const installButton = appInstall && <InstallAppButton {...appInstall} showLabel={isMobile} />;
   return (
     <Sidebar variant="inset">
       <SidebarHeader>
         <Link
           to={homeItem.to}
-          className="flex h-12 min-w-0 items-center gap-3 rounded-lg px-2 text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className="flex min-h-12 min-w-0 items-center gap-3 rounded-lg px-2 text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <img
             src="/logo.png"
@@ -38,7 +40,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
             className="size-10 shrink-0 rounded-full object-cover"
           />
           <span className="flex min-w-0 flex-col gap-1">
-            <span className="truncate leading-none">{m.site_name()}</span>
+            <span className="leading-tight text-balance">{m.site_name()}</span>
             <span className="truncate text-xs leading-none font-normal text-sidebar-foreground/65">
               {site.domain}
             </span>
@@ -97,27 +99,31 @@ export function AppSidebar({ activePath }: { activePath: string }) {
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <div className="flex flex-wrap items-center gap-1 px-2">
+        <div className="flex items-center gap-1 px-2">
+          <LocaleSwitch />
           <ThemeModeButton />
-          <Button
-            variant="ghost"
-            size="icon"
-            nativeButton={false}
-            aria-label="GitHub"
-            title="GitHub"
-            render={
-              <a
-                href="https://github.com/chansyawn/loomix"
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            <GithubIcon aria-hidden="true" className="size-4" />
-          </Button>
-          <SiteNoticePopover />
-          {appInstall && <InstallAppButton {...appInstall} />}
+          {!isMobile && installButton}
+          <div className="ms-auto flex items-center gap-1">
+            <SiteNoticePopover />
+            <Button
+              variant="ghost"
+              size="icon"
+              nativeButton={false}
+              aria-label="GitHub"
+              title="GitHub"
+              render={
+                <a
+                  href="https://github.com/chansyawn/loomix"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              <GithubIcon aria-hidden="true" className="size-4" />
+            </Button>
+          </div>
         </div>
+        {isMobile && installButton}
       </SidebarFooter>
     </Sidebar>
   );

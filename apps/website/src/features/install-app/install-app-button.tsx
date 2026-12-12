@@ -14,7 +14,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/ui/components/dialog";
-import { useSidebar } from "@/ui/components/sidebar";
 import {
   detectInstallGuidePlatform,
   installGuides,
@@ -94,8 +93,11 @@ export function useAppInstall(): AppInstall | null {
   return standaloneOrHydrating || installed ? null : { prompting, promptInstall };
 }
 
-export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
-  const { isMobile } = useSidebar();
+export function InstallAppButton({
+  prompting,
+  promptInstall,
+  showLabel,
+}: AppInstall & { showLabel: boolean }) {
   const [guideOpen, setGuideOpen] = useState(false);
   const [guidePlatform, setGuidePlatform] = useState<InstallGuidePlatform | null>(null);
 
@@ -115,10 +117,10 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
         aria-label={m.install_app()}
         title={m.install_app()}
         disabled={prompting}
-        render={<Button variant="ghost" size={isMobile ? "default" : "icon"} />}
+        render={showLabel ? <Button variant="secondary" /> : <Button variant="ghost" size="icon" />}
       >
         <LayoutGridPlus aria-hidden="true" data-icon="inline-start" />
-        {isMobile && <span>{m.install_app()}</span>}
+        {showLabel && <span>{m.install_app()}</span>}
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>

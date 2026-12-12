@@ -5,6 +5,7 @@ import { Button } from "@/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/ui/components/dropdown-menu";
@@ -12,25 +13,28 @@ import { languageNames, locales } from "./locales";
 
 export function LocaleSwitch() {
   const current = getLocale();
+  const label = `${m.language()} · ${languageNames[current]}`;
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger
-        render={
-          <Button variant="ghost" size="icon" aria-label={m.language()} title={m.language()} />
-        }
+        aria-label={label}
+        title={label}
+        render={<Button variant="ghost" size="icon" />}
       >
         <LanguagesIcon aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {locales.map((locale) => (
-          <DropdownMenuItem
-            key={locale}
-            disabled={locale === current}
-            onClick={() => setLocale(locale)}
-          >
-            <span lang={locale}>{languageNames[locale]}</span>
-          </DropdownMenuItem>
-        ))}
+      <DropdownMenuContent side="top" align="start">
+        <DropdownMenuGroup>
+          {locales.map((locale) => (
+            <DropdownMenuItem
+              key={locale}
+              disabled={locale === current}
+              onClick={() => setLocale(locale)}
+            >
+              <span lang={locale}>{languageNames[locale]}</span>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

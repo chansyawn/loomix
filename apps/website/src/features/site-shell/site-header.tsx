@@ -1,5 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { LocaleSwitch } from "@/features/localization/locale-switch";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -68,7 +67,6 @@ export function SiteHeader({
       </Breadcrumb>
       <div className="ms-auto flex shrink-0 items-center gap-2">
         <GlobalSearch />
-        <LocaleSwitch />
         <div ref={actionsRef} className="empty:hidden" />
       </div>
     </header>
