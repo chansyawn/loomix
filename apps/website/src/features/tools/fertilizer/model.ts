@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import {
   fertilizerDisplayLevel,
   fertilizerEffects,
@@ -7,7 +8,17 @@ import {
 import { z } from "zod";
 import { createNameMatcher } from "@/features/name-search/matcher";
 
-export const fertilizerEffectLabels = { yield: "生长", vigor: "健壮", maturity: "发育" } as const;
+export const fertilizerEffectLabels = {
+  get yield() {
+    return m.fertilizer_yield();
+  },
+  get vigor() {
+    return m.fertilizer_vigor();
+  },
+  get maturity() {
+    return m.fertilizer_maturity();
+  },
+} as const;
 export const fertilizerSearch = z.object({
   itemId: z.int().positive().optional().catch(undefined),
 });
@@ -17,11 +28,36 @@ export type IngredientSelection = { itemId: number; count: number };
 
 export type IngredientFilter = "all" | FertilizerEffect;
 export const ingredientSorts = [
-  { value: "default", label: "默认排序" },
-  { value: "points-desc", label: "肥料点数从高到低" },
-  { value: "points-asc", label: "肥料点数从低到高" },
-  { value: "price-desc", label: "基础回收价从高到低" },
-  { value: "price-asc", label: "基础回收价从低到高" },
+  {
+    value: "default",
+    get label() {
+      return m.sort_default();
+    },
+  },
+  {
+    value: "points-desc",
+    get label() {
+      return m.sort_points_desc();
+    },
+  },
+  {
+    value: "points-asc",
+    get label() {
+      return m.sort_points_asc();
+    },
+  },
+  {
+    value: "price-desc",
+    get label() {
+      return m.sort_base_price_desc();
+    },
+  },
+  {
+    value: "price-asc",
+    get label() {
+      return m.sort_base_price_asc();
+    },
+  },
 ] as const;
 export type IngredientSort = (typeof ingredientSorts)[number]["value"];
 

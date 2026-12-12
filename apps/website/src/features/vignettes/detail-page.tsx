@@ -49,7 +49,7 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
       fieldGroups={[
         {
           title: m.basic_info(),
-          fields: [quantityField("尺寸", entry.size), textField("地形", entry.terrain)],
+          fields: [quantityField(m.size(), entry.size), textField(m.terrain(), entry.terrain)],
         },
         {
           title: m.related_entries(),

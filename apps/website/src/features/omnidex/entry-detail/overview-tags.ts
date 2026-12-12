@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { GameplayTag } from "@loomix/schema/gameplay-tags";
 import { catalogSearchForTag } from "../browse/search";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
@@ -41,24 +42,21 @@ function primaryTags(record: ItemRecord, direct: DirectTag[]) {
   };
 
   let colors = branch("颜色").map(({ tag }) => tag);
-  if (record.kind === "plant" && record.flowerColors?.length) {
-    const names = new Set(record.flowerColors);
+  if (record.kind === "plant" && record.flowerColorTagIds?.length) {
+    const ids = new Set(record.flowerColorTagIds);
     add(
-      "花色",
-      [...names].flatMap<OverviewTag>((name) => {
-        const matches = colors.filter((tag) => tag.name === name);
-        return matches.length ? matches : [{ id: null, name, filterable: false }];
-      }),
+      m.label_flower_color(),
+      colors.filter((tag) => tag.id !== null && ids.has(tag.id)),
     );
-    colors = colors.filter((tag) => !names.has(tag.name));
+    colors = colors.filter((tag) => tag.id === null || !ids.has(tag.id));
   }
-  add("颜色", colors);
+  add(m.color(), colors);
   add(
-    "材质",
+    m.material(),
     branch("材质").map(({ tag }) => tag),
   );
   add(
-    "风格",
+    m.art_style(),
     branch("艺术风格").map(({ tag }) => tag),
   );
 
@@ -72,7 +70,7 @@ function primaryTags(record: ItemRecord, direct: DirectTag[]) {
   };
   if (record.kind === "dish") {
     add(
-      "食品分类",
+      m.food_category(),
       mostSpecific(
         branch("食物").filter(
           ({ path }) => path[1]?.internalName === "食品分类" && path.length > 2,
@@ -80,12 +78,23 @@ function primaryTags(record: ItemRecord, direct: DirectTag[]) {
       ),
       true,
     );
-    add("原料特征", mostSpecific(branch("烹饪原料").filter(({ path }) => path.length > 1)));
+    add(
+      m.ingredient_traits(),
+      mostSpecific(branch("烹饪原料").filter(({ path }) => path.length > 1)),
+    );
   }
   if (record.kind === "dressUp" || record.kind === "appearance" || record.kind === "neighborOutfit")
-    add("装扮款式", mostSpecific(branch("服装").filter(({ path }) => path.length > 2)), true);
+    add(
+      m.outfit_design(),
+      mostSpecific(branch("服装").filter(({ path }) => path.length > 2)),
+      true,
+    );
   if (record.kind === "creature")
-    add("生物分类", mostSpecific(branch("生物").filter(({ path }) => path.length > 3)), true);
+    add(
+      m.creature_type(),
+      mostSpecific(branch("生物").filter(({ path }) => path.length > 3)),
+      true,
+    );
   if (record.kind === "furniture") {
     detailTags.furnitureType = mostSpecific(
       branch("家具").filter(({ path }) => path.length > 2 && path[1].internalName !== "放置方式"),

@@ -61,7 +61,7 @@ export function CatalogNameCell({
   );
 }
 
-export function catalogNameColumn<T extends CatalogNameRecord>(header = "名称"): ListColumn<T> {
+export function catalogNameColumn<T extends CatalogNameRecord>(header = m.name()): ListColumn<T> {
   return {
     id: "name",
     header,
@@ -101,7 +101,11 @@ export function recordColumns<
 }
 
 export function membershipStatus(hasMemberships: boolean, complete: boolean, noun: string) {
-  return hasMemberships ? undefined : complete ? `未归入${noun}` : "成员信息未提供";
+  return hasMemberships
+    ? undefined
+    : complete
+      ? m.no_membership({ group: noun })
+      : m.members_unknown();
 }
 
 export function MembershipCell<T>({

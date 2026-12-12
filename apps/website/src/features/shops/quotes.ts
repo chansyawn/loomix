@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { createImageResolver } from "@loomix/schema/assets";
 import type {
   Item,
@@ -61,10 +62,10 @@ export function commonPurchaseNote(offers: readonly PurchaseOffer[]) {
 
 type SourceKind = NonNullable<PurchaseOffer["sources"]>[number]["kind"];
 
-const sourceNames = new Map<SourceKind, string>([
-  ["dailyRefresh", "每日刷新"],
-  ["fixedShelf", "固定货架"],
-  ["cropSeed", "种子货架"],
+const sourceNames = new Map<SourceKind, () => string>([
+  ["dailyRefresh", m.daily_refresh],
+  ["fixedShelf", m.fixed_shelf],
+  ["cropSeed", m.seed_shelf],
 ]);
 
 export function purchaseSourceLabels(shop: Shop, offers: readonly PurchaseOffer[]): string[] {
@@ -76,7 +77,8 @@ export function purchaseSourceLabels(shop: Shop, offers: readonly PurchaseOffer[
       tabsByKind.set(kind, ids);
     }
   }
-  return Array.from(sourceNames).flatMap(([kind, name]) => {
+  return Array.from(sourceNames).flatMap(([kind, label]) => {
+    const name = label();
     const ids = tabsByKind.get(kind);
     if (!ids) return [];
     const tabs = shop.tabs?.filter(({ id }) => ids.has(id)).map((tab) => tab.name) ?? [];
@@ -97,7 +99,7 @@ export function purchasePriceTiers(price: Extract<PurchasePrice, { kind: "dailyP
   }
   return ranges.map(({ first, last, amount }) => {
     const count = first === last ? first : `${first}–${last}`;
-    return { label: `第 ${count} 次`, amount };
+    return { label: m.price_tier({ count }), amount };
   });
 }
 
@@ -105,7 +107,7 @@ export function formatPurchasePrice(price: PurchasePrice, currency?: string): st
   const unit = currency ? ` ${currency}` : "";
   if (price.kind === "fixed") return `${price.amount}${unit}`;
   const labels = purchasePriceTiers(price).map(({ label, amount }) => `${label} ${amount}${unit}`);
-  return `当日${labels.join("，")}`;
+  return m.price_today({ labels: labels.join("，") });
 }
 
 export type ShopRecycleQuote = {

@@ -1,4 +1,3 @@
-import { localizedLabel } from "@/features/localization/display-label";
 import { m } from "@/paraglide/messages.js";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
@@ -67,15 +66,12 @@ function FilterOptions<K extends string>({
   const id = useId();
   const searchActive = Boolean(term.trim());
   const match = createNameMatcher(term);
-  const matchesLabel = (label: string) => match(localizedLabel(label));
-  const label = localizedLabel(group.label);
+  const label = group.label;
   const options = !searchActive
     ? group.options
     : group.tree
-      ? filterTree(group.options, matchesLabel)
-      : group.options.filter((option) =>
-          option.localized ? match(option.label) : matchesLabel(option.label),
-        );
+      ? filterTree(group.options, match)
+      : group.options.filter((option) => match(option.label));
   const selectedCount = filterSelectionValues(group, selected).length;
   const selectableCount = flattenFilterOptions(group.options).filter(
     (option) => option.selectable !== false,
@@ -170,7 +166,7 @@ function FilterOptions<K extends string>({
                       className="min-w-0 cursor-pointer wrap-anywhere"
                     >
                       <ConceptIcon icon={option.icon} />
-                      {option.localized ? option.label : localizedLabel(option.label)}
+                      {option.label}
                     </FieldLabel>
                   </Field>
                 ))}

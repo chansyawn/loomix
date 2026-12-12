@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { Vignettes } from "@loomix/schema/vignettes";
 import { findVignetteUses } from "../../vignettes/requirement-matching";
 import { catalogEntryLocation } from "../entry-location";
@@ -17,9 +18,15 @@ export type GameplayUse = {
 };
 
 export const gameplayUseLabels = {
-  crafting: "制作用途",
-  cooking: "烹饪用途",
-  vignette: "小栖地用途",
+  get crafting() {
+    return m.crafting_uses();
+  },
+  get cooking() {
+    return m.cooking_uses();
+  },
+  get vignette() {
+    return m.vignette_uses();
+  },
 };
 export type GameplayUseCategory = keyof typeof gameplayUseLabels;
 export const gameplayUsesSectionId = "gameplay-uses";
@@ -53,7 +60,7 @@ export function vignetteGameplayUses(
 ): GameplayUse[] {
   return findVignetteUses(templates, item, data.index.tagIndex).map(({ template }) => ({
     key: template.id,
-    name: template.name.zh,
+    name: template.name,
     image: data.index.image(template.illustration),
     destination: vignetteLocation(template.id),
   }));

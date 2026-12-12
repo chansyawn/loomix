@@ -74,7 +74,7 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
               <ResourceImage
                 variant="illustration"
                 image={stage.image}
-                alt={`${stage.name}插图`}
+                alt={m.stage_illustration({ name: stage.name })}
                 className="h-[clamp(6.875rem,23cqw,10.5rem)]"
               />
             </div>

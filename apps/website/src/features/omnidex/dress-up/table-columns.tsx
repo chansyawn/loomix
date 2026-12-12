@@ -42,32 +42,35 @@ export function dressUpTableColumns(
     return [
       ...common,
 
-      textColumn("members", "成员数量", 128, (record) =>
+      textColumn("members", m.label_about_members(), 128, (record) =>
         "componentIds" in record && record.componentIds !== null
-          ? `${record.componentIds.length} 件单品`
+          ? m.clothing_count({ count: record.componentIds.length })
           : null,
       ),
-      textColumn("description", "描述", 320, (record) => record.description),
+      textColumn("description", m.label_description(), 320, (record) => record.description),
     ];
   if (view === "appearances")
-    return [...common, textColumn("description", "描述", 320, (record) => record.description)];
+    return [
+      ...common,
+      textColumn("description", m.label_description(), 320, (record) => record.description),
+    ];
   if (view === "neighborOutfit")
     return [
       ...common,
-      textColumn("category", "部位", 112, (record) =>
+      textColumn("category", m.outfit_slot(), 112, (record) =>
         "slotName" in record ? record.slotName : null,
       ),
-      textColumn("bodyTypes", "可用体型", 176, (record) =>
+      textColumn("bodyTypes", m.body_types(), 176, (record) =>
         "bodyTypes" in record ? formatNeighborOutfitBodyTypes(record.bodyTypes) : null,
       ),
-      textColumn("price", "配置价格", 176, (record) =>
+      textColumn("price", m.configured_price(), 176, (record) =>
         "priceLabel" in record ? record.priceLabel : null,
       ),
     ];
   if (view === "toolSkins")
     return [
       ...common,
-      textColumn("acquisition", "获取方式", 320, (record) =>
+      textColumn("acquisition", m.acquisition(), 320, (record) =>
         "acquisitionHints" in record ? displayValues(record.acquisitionHints) : null,
       ),
     ];
@@ -75,13 +78,13 @@ export function dressUpTableColumns(
   const complete = groups.every((entry) => entry.componentIds !== null);
   return [
     ...common,
-    textColumn("colors", "颜色", 144, (record) =>
+    textColumn("colors", m.color(), 144, (record) =>
       "styles" in record ? displayValues(record.colors) : null,
     ),
-    textColumn("materials", "材质", 144, (record) =>
+    textColumn("materials", m.material(), 144, (record) =>
       "styles" in record ? displayValues(record.materials) : null,
     ),
-    textColumn("styles", "风格", 144, (record) =>
+    textColumn("styles", m.art_style(), 144, (record) =>
       "styles" in record ? displayValues(record.styles) : null,
     ),
     {

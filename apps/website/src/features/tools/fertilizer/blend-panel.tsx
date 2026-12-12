@@ -37,15 +37,17 @@ const effectArc = "M 14.56 61 A 34 34 0 1 1 73.44 61";
 function levelNote(blend: FertilizerData["blend"], level: number) {
   const unlocked = levelUnlockedEffects(blend, level);
   if (unlocked.length)
-    return `解锁${unlocked.map((effect) => fertilizerEffectLabels[effect]).join("、")}`;
+    return m.blend_unlock({
+      effects: unlocked.map((effect) => fertilizerEffectLabels[effect]).join("、"),
+    });
   const cap = levelOutputCap(blend, level);
-  return cap === undefined ? "" : `产出上限 ${cap} 份`;
+  return cap === undefined ? "" : m.blend_cap({ count: cap });
 }
 const minutesLabel = (minutes: number) =>
   minutes
     ? [
-        Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)} 小时` : "",
-        minutes % 60 ? `${minutes % 60} 分钟` : "",
+        Math.floor(minutes / 60) ? m.blend_hours({ count: Math.floor(minutes / 60) }) : "",
+        minutes % 60 ? m.blend_minutes({ count: minutes % 60 }) : "",
       ]
         .filter(Boolean)
         .join(" ")
@@ -125,13 +127,13 @@ export function BlendPanel({
                   <Button
                     size="icon-sm"
                     variant="secondary"
-                    aria-label={`减少${source.name}`}
+                    aria-label={m.blend_less({ name: source.name })}
                     onClick={() => onChange({ ...item, count: item.count - 1 })}
                   >
                     <MinusIcon />
                   </Button>
                   <IngredientQuantity
-                    label={`${source.name}投料份数`}
+                    label={m.blend_quantity({ name: source.name })}
                     count={item.count}
                     max={blend.maxIngredients - count + item.count}
                     onChange={(next) => onChange({ ...item, count: next })}
@@ -139,7 +141,7 @@ export function BlendPanel({
                   <Button
                     size="icon-sm"
                     variant="secondary"
-                    aria-label={`增加${source.name}`}
+                    aria-label={m.blend_more({ name: source.name })}
                     disabled={count >= blend.maxIngredients}
                     onClick={() => onChange({ ...item, count: item.count + 1 })}
                   >
@@ -148,7 +150,7 @@ export function BlendPanel({
                   <Button
                     size="icon-sm"
                     variant="ghost"
-                    aria-label={`移除${source.name}`}
+                    aria-label={m.remove_filter({ label: source.name })}
                     onClick={() => onChange({ ...item, count: 0 })}
                   >
                     <Trash2Icon />
@@ -211,7 +213,12 @@ export function BlendPanel({
               <dd className="mt-1 flex flex-wrap items-baseline justify-center gap-x-2">
                 <span className="text-xl font-semibold tabular-nums">
                   {result?.output
-                    ? `${result.output.min === result.output.max ? result.output.min : `${result.output.min}–${result.output.max}`} 份`
+                    ? m.fertilizer_servings({
+                        count:
+                          result.output.min === result.output.max
+                            ? result.output.min
+                            : `${result.output.min}–${result.output.max}`,
+                      })
                     : "—"}
                 </span>
                 {outputCap !== undefined && (

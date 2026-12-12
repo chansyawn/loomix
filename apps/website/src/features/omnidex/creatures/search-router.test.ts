@@ -43,11 +43,11 @@ describe("compact creatures URLs", () => {
       to: "/creatures",
       from: "/creatures",
       search: creaturesSearchSchema.parse({
-        items: { q: "鱼", regions: ["禾夏"], sort: "quality-desc" },
+        items: { q: "鱼", regions: ["Codex_Galaxy_Hexia"], sort: "quality-desc" },
       }),
     });
     expect(defaultParseSearch(selected.searchStr)).toEqual({
-      items: { q: "鱼", sort: "quality-desc", regions: ["禾夏"] },
+      items: { q: "鱼", sort: "quality-desc", regions: ["Codex_Galaxy_Hexia"] },
     });
   });
 
@@ -57,7 +57,7 @@ describe("compact creatures URLs", () => {
       items: {
         q: '鱼 & + # ? "',
         categories: ["101"],
-        regions: ["禾夏"],
+        regions: ["Codex_Galaxy_Hexia"],
         series: ["__ungrouped"],
       },
       series: { q: "系列", qualities: ["__missing", "2"], sort: "name-asc" },

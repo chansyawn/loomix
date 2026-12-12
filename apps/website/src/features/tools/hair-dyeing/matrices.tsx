@@ -52,7 +52,7 @@ export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
               <th
                 key={tag}
                 scope="col"
-                title={tag}
+                title={data.colorLabels.get(tag)}
                 className={tags?.has(tag) ? "underline underline-offset-4" : undefined}
               >
                 <i
@@ -60,7 +60,7 @@ export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
                   className="me-0.5 hidden size-2 rounded-full border bg-muted @lg/dyeing:inline-block"
                   style={{ backgroundColor: data.singleByColor.get(tag)?.group?.color }}
                 />
-                {shortColorName(tag)}
+                {shortColorName(data.colorLabels.get(tag)!)}
               </th>
             ))}
           </tr>
@@ -73,7 +73,7 @@ export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
 }
 
 function FilteredMark({ label }: { label: string }) {
-  const description = `${label}，已过滤`;
+  const description = m.dye_filtered({ label });
   return (
     <span
       className="grid min-h-8 place-items-center text-muted-foreground"
@@ -87,27 +87,35 @@ function FilteredMark({ label }: { label: string }) {
 }
 
 function RecipeCell({
+  data,
   recipe,
   selection,
   onPick,
-}: Pick<MatrixProps, "selection" | "onPick"> & {
+}: MatrixProps & {
   recipe: DyeRecipe;
 }) {
   const single = recipe.kind === "single";
-  const input = single ? `单花 ${recipe.tag}` : `双花 ${recipe.first}＋${recipe.second}`;
+  const input = single
+    ? m.single_flower_color({ color: data.colorLabels.get(recipe.tag)! })
+    : m.two_flower_colors({
+        first: data.colorLabels.get(recipe.first)!,
+        second: data.colorLabels.get(recipe.second)!,
+      });
   const missing = Boolean(recipe.group && !recipe.count);
   const selected = selection.choice === recipe;
   const enabled = canPickRecipe(recipe, selection);
   const filtering =
     selection.targetId !== null || selection.quality !== null || selection.flower !== null;
-  const label = `${input}，${recipe.group?.name ?? "无规则"}${missing ? "，缺花材" : ""}`;
+  const label = [input, recipe.group?.name ?? m.no_rule(), missing ? m.need_flowers() : null]
+    .filter(Boolean)
+    .join(" · ");
   if (filtering && !enabled && recipe.group && !missing) return <FilteredMark label={label} />;
   return (
     <Toggle
       size="icon"
       className="flex w-full"
       title={label}
-      aria-label={enabled && filtering ? `${label}，符合当前筛选` : label}
+      aria-label={enabled && filtering ? m.dye_included({ label }) : label}
       pressed={selected}
       disabled={!enabled}
       onPressedChange={() => onPick({ kind: "recipe", recipe })}
@@ -192,7 +200,7 @@ function RecipeRows({ data, selection, onPick }: MatrixProps) {
             key={swatch.id}
             className="flex-none"
             role="img"
-            aria-label={`色调 ${index + 1}，${swatch.color}`}
+            aria-label={m.swatch_label({ index: index + 1, color: swatch.color })}
             title={swatch.color}
           >
             <SwatchFace shape="color" color={swatch.color} className="block size-6" />
@@ -203,15 +211,17 @@ function RecipeRows({ data, selection, onPick }: MatrixProps) {
       {data.matrix.map((row, index) => (
         <tr key={data.colors[index]}>
           <th scope="row" className={rowHeadingClass}>
-            {shortColorName(data.colors[index])}
+            {shortColorName(data.colorLabels.get(data.colors[index])!)}
           </th>
           {row.map((pair, column) => {
             const single = index === column ? data.singleByColor.get(pair.first) : null;
             return (
               <td key={data.colors[column]}>
-                {single && <RecipeCell recipe={single} selection={selection} onPick={onPick} />}
+                {single && (
+                  <RecipeCell data={data} recipe={single} selection={selection} onPick={onPick} />
+                )}
                 {(!single || pair.group) && (
-                  <RecipeCell recipe={pair} selection={selection} onPick={onPick} />
+                  <RecipeCell data={data} recipe={pair} selection={selection} onPick={onPick} />
                 )}
               </td>
             );
@@ -233,8 +243,10 @@ function FlowerRows({
     selection.quality === null ? data.counts : data.countsByQuality.get(selection.quality);
   const hint =
     selection.choice && tags?.size
-      ? `可选${[...tags].map(shortColorName).join("、")}色花材`
-      : "点花材格查看花名并筛选配方";
+      ? m.dye_choices({
+          colors: [...tags].map((tag) => shortColorName(data.colorLabels.get(tag)!)).join("、"),
+        })
+      : m.dye_select_cell();
   return (
     <>
       <tbody id="dye-flowers" aria-label={m.flower_material()} className="text-xs [&_td]:p-px">
@@ -243,7 +255,7 @@ function FlowerRows({
           columns={data.colors.length}
           label={preview?.label}
           summary={preview?.summary}
-          hint={tags?.size === 0 ? "当前条件下没有可用花材" : hint}
+          hint={tags?.size === 0 ? m.dye_no_materials() : hint}
         >
           {preview?.flowers.map((flower) => (
             <div key={flower.id} className="flex max-w-full shrink-0">
@@ -266,12 +278,12 @@ function FlowerRows({
                 );
               const cell = { kind: "cell", familyId: family.id, tag } as const;
               const matches = flowersForQuality(flowers, selection.quality);
-              const cellName = `${family.name} × ${tag}`;
+              const cellName = `${family.name} × ${data.colorLabels.get(tag)}`;
               if (!matches.length || (tags && !tags.has(tag)))
                 return (
                   <td key={tag}>
                     <FilteredMark
-                      label={matches.length ? cellName : `${cellName}，无符合品阶的花材`}
+                      label={matches.length ? cellName : m.dye_no_rarity({ name: cellName })}
                     />
                   </td>
                 );
@@ -279,9 +291,12 @@ function FlowerRows({
                 selection.flower?.familyId === family.id && selection.flower.tag === tag;
               const flowerNames = matches.map(
                 (flower) =>
-                  `${flower.name}（${flower.quality === null ? "品阶未提供" : qualityNames[flower.quality]}）`,
+                  `${flower.name}（${flower.quality === null ? m.missing_quality() : qualityNames[flower.quality]()}）`,
               );
-              const label = `${cellName}，${flowerNames.join("、")}，筛选配方`;
+              const label = m.dye_filter_recipes({
+                name: cellName,
+                flowers: flowerNames.join("、"),
+              });
               return (
                 <td key={tag}>
                   <Toggle

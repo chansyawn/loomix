@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listFilterChips } from "../filter-chips";
@@ -47,16 +48,16 @@ export function DishResults({
   return (
     <>
       <ListToolbar
-        title={title}
+        title={title()}
         searchLabel={presentation.searchLabel}
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions, onChange: (sort) => update({ sort }) }}
+        sort={{ value: query.sort, options: sortOptions(), onChange: (sort) => update({ sort }) }}
         {...layoutState}
         filters={
           <FilterPanel
-            title={`筛选${title}`}
+            title={m.filter_title({ title: title() })}
             groups={groups}
             query={query}
             total={total}
@@ -72,7 +73,7 @@ export function DishResults({
         rows={rows}
         columns={columns}
         getRowId={(row) => String(row.id)}
-        label={`${title}表格`}
+        label={m.table_title({ title: title() })}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
@@ -85,7 +86,7 @@ export function DishResults({
         }
         empty={
           <ListEmpty
-            title={view === "items" ? "菜肴" : "菜肴系列"}
+            title={view === "items" ? m.dishes() : m.dish_series()}
             onClear={data.rows.length ? clear : undefined}
           />
         }

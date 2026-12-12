@@ -1,7 +1,6 @@
-import { projectTagFacet } from "../data/tag-facets";
+import { directOptions, uniqueChoices, projectTagFacet } from "../data/tag-facets";
 import { growthPlantIds, createRecordTagResolver } from "@loomix/schema/catalog";
 import type { Catalog, ItemOf } from "@loomix/schema/catalog";
-import { tagLabel } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { createImageResolver } from "@loomix/schema/assets";
 import type { ImageIndex } from "@loomix/schema/assets";
@@ -82,8 +81,8 @@ export function buildPlantsData(
       categories: unique(
         items.flatMap((item) => item.classificationTags.map(({ label }) => label)),
       ),
-      galaxies: unique(items.flatMap((item) => item.originGalaxy ?? [])),
-      flowerColors: unique(items.flatMap((item) => item.flowerColors ?? [])),
+      galaxies: uniqueChoices(items.flatMap((item) => item.originGalaxy ?? [])),
+      flowerColors: uniqueChoices(items.flatMap((item) => item.flowerColors ?? [])),
       harvestCounts: unique(
         [...configurations.values()].flatMap(({ growth }) =>
           growth.kind === "crop" && growth.harvestCount !== null ? [growth.harvestCount] : [],
@@ -118,7 +117,10 @@ export function buildPlantsData(
           : [],
       ),
     );
-    const origins = tagsFor(record, "origins").map(tagLabel);
+    const origins = directOptions(
+      tagIndex,
+      tagsFor(record, "origins").map((tag) => tag.id),
+    );
     const item: Omit<PlantItem, "summary"> = {
       id: record.id,
       name: record.name,
@@ -129,7 +131,12 @@ export function buildPlantsData(
       plantType: record.plantType,
       originGalaxy: origins.length ? origins : null,
       harvestCount: harvestCounts.length === 1 ? harvestCounts[0] : null,
-      flowerColors: record.flowerColors,
+      group: record.omnidexTab
+        ? { value: String(record.omnidexTab.id), label: record.omnidexTab.label }
+        : null,
+      flowerColors: record.flowerColorTagIds
+        ? directOptions(tagIndex, record.flowerColorTagIds)
+        : null,
       treeDrops: record.drops?.filter(({ itemId }) => itemRefs.has(itemId)) ?? null,
     };
     return { ...item, summary: summarize([item]) };

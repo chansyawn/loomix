@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { IngredientExpression } from "@loomix/schema/catalog";
 import { recipeSlotItemIds } from "@loomix/schema/catalog";
 import type { DishItem } from "../dishes/model";
@@ -167,10 +168,13 @@ export function ingredientConditionLabel(
   expression: IngredientExpression,
   tags: ReadonlyMap<number, { name: string }>,
 ): string {
-  if (expression.kind === "tag") return tags.get(expression.tagId)?.name ?? "未收录类别";
+  if (expression.kind === "tag") return tags.get(expression.tagId)?.name ?? m.unknown_category();
   const labels = expression.terms.map((term) => {
     const label = ingredientConditionLabel(term, tags);
-    return term.kind !== "tag" && term.kind !== expression.kind ? `（${label}）` : label;
+    return term.kind !== "tag" && term.kind !== expression.kind
+      ? m.condition_group({ label })
+      : label;
   });
-  return labels.join(expression.kind === "all" ? " 且 " : " 或 ");
+  const operator = expression.kind === "all" ? m.operator_and() : m.operator_or();
+  return labels.join(` ${operator} `);
 }

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { flowersItem } from "@/features/tools/navigation";
 import { ListLoadError } from "@/features/wiki-pages/list-page/states";
@@ -41,7 +42,7 @@ function FlowersError() {
   const router = useRouter();
   return (
     <ListLoadError
-      title={`${flowersItem.title}暂时无法加载`}
+      title={m.flower_list_error({ name: m.nav_flowers() })}
       onRetry={() => void router.invalidate()}
     />
   );

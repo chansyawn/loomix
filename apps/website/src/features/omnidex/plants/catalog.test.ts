@@ -138,7 +138,10 @@ test("summarizes structured origins without parsing punctuation in localized lab
     imageIndexFixture(catalog),
     createGameplayTagIndex(gameplayTags.tags),
   ).plants;
-  expect(data.series[0].summary.galaxies).toEqual(["禾夏，星系", "帕沙"]);
+  expect(data.series[0].summary.galaxies).toEqual([
+    { value: "1001", label: "禾夏，星系" },
+    { value: "1002", label: "帕沙" },
+  ]);
 });
 test("derives every seed for a plant from stage references without duplicate product fields", () => {
   const { catalog, gameplayTags } = catalogFixture({

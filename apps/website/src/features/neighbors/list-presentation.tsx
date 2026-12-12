@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import {
@@ -7,21 +8,23 @@ import {
 } from "@/features/wiki-pages/list-page/table-columns";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { galaxyNames, NeighborCardSkeleton, NeighborLink } from "./neighbor-card";
-import { galaxies } from "./search";
 import type { NeighborSummary } from "./view";
 
-export const neighborsListPresentation = {
-  toolbar: { title: "友邻", searchLabel: "搜索友邻名称", placeholder: "搜索友邻名称或拼音…" },
-  choice: { label: "星系筛选", allLabel: "全部星系" },
-  options: galaxies.map((galaxy) => ({ value: galaxy, label: galaxy })),
+export const neighborsListPresentation = () => ({
+  toolbar: {
+    title: m.nav_neighbors(),
+    searchLabel: m.neighbor_name_search(),
+    placeholder: m.neighbor_name_hint(),
+  },
+  choice: { label: m.galaxy_filter(), allLabel: m.all_galaxies() },
   grid: compactGrid,
   card: <NeighborCardSkeleton />,
-};
+});
 
-export const neighborColumns: ListColumn<NeighborSummary>[] = [
+export const neighborColumns = (): ListColumn<NeighborSummary>[] => [
   {
     id: "name",
-    header: "友邻",
+    header: m.nav_neighbors(),
     width: 192,
     cell: (neighbor) => (
       <div className="flex min-w-0 items-center gap-3">
@@ -41,5 +44,5 @@ export const neighborColumns: ListColumn<NeighborSummary>[] = [
       </div>
     ),
   },
-  textColumn("galaxies", "星系", 192, galaxyNames),
+  textColumn("galaxies", m.galaxy(), 192, galaxyNames),
 ];

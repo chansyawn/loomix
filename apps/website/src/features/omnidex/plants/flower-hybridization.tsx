@@ -97,7 +97,7 @@ function FlowerHybridizationGraph({
       <FlowerHybridizationViewport
         width={layout.width}
         height={layout.height}
-        label={`${group.name}杂交谱系`}
+        label={m.flower_tree({ name: group.name })}
       >
         <svg
           aria-hidden="true"
@@ -147,7 +147,7 @@ function FlowerHybridizationGraph({
               const firstName = members.get(first)!.name;
               return first === second
                 ? `${firstName} ×2`
-                : `${firstName}与${members.get(second)!.name}`;
+                : m.flower_parents({ first: firstName, second: members.get(second)!.name });
             });
           return (
             <FlowerHybridizationCard
@@ -158,7 +158,7 @@ function FlowerHybridizationGraph({
                 ...destinationFor(id),
                 "aria-current": current ? "page" : undefined,
                 "aria-description": parents.length
-                  ? `亲本组合为${parents.join("，或")}`
+                  ? m.flower_parent_combinations({ parents: parents.join(` ${m.operator_or()} `) })
                   : undefined,
               }}
               style={{ left: centerX, top: y }}
@@ -185,7 +185,7 @@ function FlowerHybridizationGraph({
                   media={image}
                   destination={{
                     ...destinationFor(id),
-                    "aria-label": `${name}（配方亲本）`,
+                    "aria-label": m.flower_parent({ name }),
                   }}
                   style={{
                     ...(edgeX < junction.x ? { right: layout.width - edgeX } : { left: edgeX }),

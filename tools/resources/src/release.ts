@@ -206,7 +206,7 @@ export async function verifyPublishedSamples(
     manifest.views.imageInventory,
     await fetchFile(WEBSITE_IMAGE_INVENTORY_FILE),
   );
-  const locales = websiteViewLocales.filter((locale) => manifest.languages[locale]);
+  const locales = websiteViewLocales;
   const references = await Promise.all(
     locales.map(async (locale) => {
       const prefix = `${locale}/details/catalog/`;

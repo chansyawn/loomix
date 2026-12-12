@@ -1,4 +1,3 @@
-import { localizedLabel } from "@/features/localization/display-label";
 import { m } from "@/paraglide/messages.js";
 import { filterSelectionValues, flattenFilterOptions, toggleFilterSelection } from "./filter-types";
 import type { FilterGroup } from "./filter-types";
@@ -17,10 +16,8 @@ export function listFilterChips<K extends string>(
       return {
         key: `${group.key}-${value}`,
         label: m.filter_chip({
-          group: localizedLabel(group.label),
-          value:
-            option?.chipLabel ??
-            (option?.localized ? option.label : localizedLabel(option?.label ?? value)),
+          group: group.label,
+          value: option?.chipLabel ?? option?.label ?? value,
         }),
         remove: () =>
           onFilter(group.key, toggleFilterSelection(group, value, false, selected[group.key])),

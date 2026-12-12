@@ -25,16 +25,30 @@ type Requirement = VignetteDetail["requirements"][number];
 type DisplayItem = Extract<Requirement["target"], { kind: "tags" }>["matches"][number];
 
 const columns = [
-  { label: "物品", className: "w-1/3" },
-  { label: "示例", className: "w-44" },
-  { label: "摆放规则" },
+  {
+    get label() {
+      return m.search_item();
+    },
+    className: "w-1/3",
+  },
+  {
+    get label() {
+      return m.example();
+    },
+    className: "w-44",
+  },
+  {
+    get label() {
+      return m.placement_rules();
+    },
+  },
 ];
 
 function MatchingItems({ id, label, items }: { id: string; label: string; items: DisplayItem[] }) {
   return (
     <ul
       id={id}
-      aria-label={`${label}的匹配物品`}
+      aria-label={m.matching_items_label({ label })}
       tabIndex={0}
       className="sticky inset-s-0 grid max-h-80 w-[100cqi] scrollbar-gutter-both grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2 overflow-y-auto overscroll-y-contain py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
@@ -43,7 +57,7 @@ function MatchingItems({ id, label, items }: { id: string; label: string; items:
           <GameplayRelationItem
             name={item.name}
             media={cardFaceMedia(item.image, item.card?.face)}
-            note={relatedItemLocation(item) ? undefined : "无图鉴详情"}
+            note={relatedItemLocation(item) ? undefined : m.no_entry()}
             destination={relatedItemLocation(item)}
           />
         </li>
@@ -66,7 +80,7 @@ function RequirementRows({
   onToggle: () => void;
 }) {
   const panel = `${anchor}-matches`;
-  const name = target.kind === "item" ? (target.item?.name ?? "未收录物品") : label;
+  const name = target.kind === "item" ? (target.item?.name ?? m.unknown_item()) : label;
   const matches = target.kind === "tags" ? target.matches : [];
   const matchCount = matches.length;
   const expanded = matchCount > 0 && open;
@@ -84,7 +98,11 @@ function RequirementRows({
                 type="button"
                 variant="ghost"
                 size="xs"
-                aria-label={`${expanded ? "收起" : "展开"}${name}的 ${matchCount} 个匹配物品`}
+                aria-label={m.toggle_matching_items({
+                  action: expanded ? m.collapse() : m.expand(),
+                  name,
+                  count: matchCount,
+                })}
                 aria-expanded={expanded}
                 aria-controls={expanded ? panel : undefined}
                 onClick={onToggle}

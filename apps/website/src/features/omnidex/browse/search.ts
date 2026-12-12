@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
-export { sortOptions } from "../furniture/search";
+export { sortOptions } from "../search-fields";
 export const filterKeys = ["tags", "qualities"] as const;
 export type FilterKey = (typeof filterKeys)[number];
 const querySchema = z.object({

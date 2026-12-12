@@ -48,29 +48,29 @@ export function creaturesTableColumns(
     return [
       ...common,
 
-      textColumn("members", "成员数量", 128, (record) =>
+      textColumn("members", m.label_about_members(), 128, (record) =>
         "creatureIds" in record && record.creatureIds !== null
-          ? `${record.creatureIds.length} 种生物`
+          ? m.creature_count({ count: record.creatureIds.length })
           : null,
       ),
-      textColumn("description", "描述", 320, (record) => record.description),
+      textColumn("description", m.label_description(), 320, (record) => record.description),
     ];
   const memberships = indexMembership(groups, (group) => group.creatureIds);
   const complete = groups.every((entry) => entry.creatureIds !== null);
   return [
     ...common,
-    textColumn("region", "地区", 160, (record) =>
+    textColumn("region", m.label_region(), 160, (record) =>
       "classificationTags" in record ? displayValues(record.region) : null,
     ),
-    textColumn("habitat", "栖息地", 160, (record) =>
+    textColumn("habitat", m.label_habitat(), 160, (record) =>
       "classificationTags" in record ? displayValues(record.habitat) : null,
     ),
-    textColumn("activeSeasons", "出没季节", 144, (record) =>
+    textColumn("activeSeasons", m.label_active_season(), 144, (record) =>
       "classificationTags" in record ? displayValues(record.activeSeasons) : null,
     ),
     ...(["activeTimes", "activeWeather"] as const).map((id) => ({
       id,
-      header: id === "activeTimes" ? "出没时段" : "出没天气",
+      header: id === "activeTimes" ? m.label_active_time() : m.label_active_weather(),
       width: 144,
       cell: (record: CreaturesRow) => {
         const values = "classificationTags" in record && record.habitValues[id];
@@ -81,7 +81,7 @@ export function creaturesTableColumns(
         );
       },
     })),
-    textColumn("sizeRange", "体型范围", 144, (record) =>
+    textColumn("sizeRange", m.body_size_range(), 144, (record) =>
       "classificationTags" in record ? creatureSizeLabel(record.size) : null,
     ),
     {

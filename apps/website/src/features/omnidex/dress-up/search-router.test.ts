@@ -46,11 +46,11 @@ describe("compact dressUp URLs", () => {
       to: "/dress-up",
       from: "/dress-up",
       search: dressUpSearchSchema.parse({
-        items: { q: "桌", colors: ["白色"], sort: "quality-desc" },
+        items: { q: "桌", colors: ["20024"], sort: "quality-desc" },
       }),
     });
     expect(defaultParseSearch(selected.searchStr)).toEqual({
-      items: { q: "桌", sort: "quality-desc", colors: ["白色"] },
+      items: { q: "桌", sort: "quality-desc", colors: ["20024"] },
     });
   });
 
@@ -60,7 +60,7 @@ describe("compact dressUp URLs", () => {
       items: {
         q: '桌 & + # ? "',
         categories: ["504"],
-        colors: ["白色"],
+        colors: ["20024"],
         outfits: ["__ungrouped"],
       },
       appearances: { q: "卷发", categories: ["508"], sort: "name-desc" },

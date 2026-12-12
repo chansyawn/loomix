@@ -97,7 +97,12 @@ export function verifyCookingRecipes(
     assert.equal(dish.cooking.difficulty, tables.text(difficulty, 1));
     assert.equal(dish.cooking.unlockCondition === null, tables.string(difficulty, 2) === null);
     const taste = tables.string(row, recipeFields.tastes);
-    assert.deepEqual(dish.cooking.tastes, taste ? [...new Set(taste.split("|"))] : null);
+    assert.deepEqual(
+      dish.cooking.tastes,
+      taste
+        ? [...new Set(taste.split("|"))].map((value) => ({ 甜: "sweet", 咸: "salty" })[value])
+        : null,
+    );
     const code = tables.uint(row, recipeFields.cookware);
     const cookware = tables
       .rows(profile.roots.cookware)

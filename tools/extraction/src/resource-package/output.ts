@@ -2,12 +2,11 @@ import { errorCode } from "../workflow/errors.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ContextSchema } from "@loomix/schema/common";
 import {
   WEBSITE_IMAGE_INDEX_FILE,
   isViewFile,
   isLocalizedResourceDocument,
-  translatedWebsiteLocales,
+  websiteViewLocales,
   staticViewPaths,
   detailKinds,
   WEBSITE_IMAGE_INVENTORY_FILE,
@@ -15,9 +14,8 @@ import {
 } from "@loomix/schema/website-resources";
 import { repoRoot } from "../paths.ts";
 
-const resourceLocales = [...ContextSchema.shape.locale.options, ...translatedWebsiteLocales];
-const resourceDirectories = new Set<string>(["assets", ...resourceLocales]);
-for (const locale of resourceLocales) {
+const resourceDirectories = new Set<string>(["assets", ...websiteViewLocales]);
+for (const locale of websiteViewLocales) {
   for (const folder of [
     ...staticViewPaths.map((file) => path.posix.dirname(file)),
     ...detailKinds.map((kind) => `details/${kind}`),

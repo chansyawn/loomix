@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
 import { categoryExpression, ingredientsFixture, recipeFixture } from "./fixture";
 import {
   buildIngredientsData,
@@ -96,6 +97,32 @@ describe("ingredient relationships", () => {
     expect(ingredientConditionLabel(categoryExpression(999), data.tagSource.byId)).toBe(
       "未收录类别",
     );
+  });
+
+  it("按当前语言连接食材条件并保留嵌套分组", () => {
+    const original = getLocale;
+    const tags = new Map([
+      [11, { name: "Fruit" }],
+      [12, { name: "Flower" }],
+      [31, { name: "Stellar" }],
+    ]);
+    try {
+      overwriteGetLocale(() => "en");
+      expect(
+        ingredientConditionLabel(
+          {
+            kind: "all",
+            terms: [
+              { kind: "any", terms: [categoryExpression(11), categoryExpression(12)] },
+              categoryExpression(31),
+            ],
+          },
+          tags,
+        ),
+      ).toBe("(Fruit or Flower) and Stellar");
+    } finally {
+      overwriteGetLocale(original);
+    }
   });
 
   it("does not mutate tag membership or recipes while building indexes", () => {

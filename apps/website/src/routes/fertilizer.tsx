@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { loadFertilizerData } from "@/features/tools/fertilizer/data";
 import { fertilizerSearch } from "@/features/tools/fertilizer/model";
@@ -26,5 +27,5 @@ function FertilizerRoute() {
 
 function FertilizerError() {
   const router = useRouter();
-  return <ListLoadError title="配肥资料暂时无法加载" onRetry={() => void router.invalidate()} />;
+  return <ListLoadError title={m.fertilizer_error()} onRetry={() => void router.invalidate()} />;
 }

@@ -7,6 +7,12 @@ import type { TextEntry } from "../../extraction/types.ts";
 export const translationColumns = { "zh-Hant": 2, en: 0, ja: 8 } as const;
 export type TranslationLocale = keyof typeof translationColumns;
 
+export function uniqueTranslation(values: (string | null)[], address: string) {
+  const unique = new Set(values.map(plainText).filter((text) => text !== null));
+  if (unique.size > 1) throw new Error(`译文冲突：${address} (${[...unique].join(" / ")})`);
+  return unique.values().next().value ?? null;
+}
+
 export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence[]) {
   const rowText = new Map(Object.values(tables.textmap).map((entry) => [entry.rowOffset, entry]));
   const byField = new Map(
@@ -34,29 +40,38 @@ export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence
     return position == null ? null : reader.string(position)?.text.trim() || null;
   }
 
-  function find(collection: string, id: number | string, field: string, original: string) {
+  function translate(
+    collection: string,
+    id: number | string,
+    field: string,
+    original: string,
+    locale: TranslationLocale,
+  ) {
     const evidence = sources(collection, id, field);
-    const matching = (possibilities: (TextEntry | undefined)[]) => {
-      const unique = new Set(
-        possibilities.filter(
-          (entry): entry is TextEntry =>
-            entry !== undefined && plainText(entry.nameZh) === plainText(original),
-        ),
+    const matching = (possibilities: (TextEntry | undefined)[]) =>
+      possibilities.filter(
+        (entry): entry is TextEntry =>
+          entry !== undefined && plainText(entry.nameZh) === plainText(original),
       );
-      return unique.size === 1 ? unique.values().next().value : undefined;
-    };
     const direct = matching(
       evidence
         .filter((source) => source.table === profile.roots.textmap)
         .map((source) => rowText.get(source.rowOffset)),
     );
-    if (direct) return direct;
-    return matching(
-      evidence
-        .filter((source) => source.table !== profile.roots.textmap && source.fields.length <= 3)
-        .flatMap((source) => source.fields.map((index) => tableText(source.rowOffset, index))),
+    const entries = direct.length
+      ? direct
+      : matching(
+          evidence
+            .filter((source) => source.table !== profile.roots.textmap && source.fields.length <= 3)
+            .flatMap((source) => source.fields.map((index) => tableText(source.rowOffset, index))),
+        );
+    return uniqueTranslation(
+      entries.map((entry) => localized(entry, locale)),
+      `${locale}/${collection}/${id}/${field}`,
     );
   }
 
-  return { sources, localized, tableText, find };
+  return { sources, localized, tableText, translate, rowText };
 }
+
+export type ClientTranslation = ReturnType<typeof clientTranslation>;

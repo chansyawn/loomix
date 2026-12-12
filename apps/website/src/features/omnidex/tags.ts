@@ -35,7 +35,6 @@ export function createOmnidexTagFilter(
       label: tag.displayName!,
       ...(icon && { icon }),
       chipLabel: path.join(" / "),
-      localized: true,
       children: [],
     });
   }

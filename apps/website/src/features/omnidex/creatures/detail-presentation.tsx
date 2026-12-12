@@ -29,19 +29,19 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): CatalogDet
   return {
     image: <ResourceImage image={record.image} alt={record.name} className="aspect-2/1" eager />,
     fields: [
-      quantityField("尺寸范围", creatureSizeLabel(record.size)),
-      textField("学名", record.scientificName),
+      quantityField(m.size_range(), creatureSizeLabel(record.size)),
+      textField(m.scientific_name(), record.scientificName),
     ],
     sourceFields: [
-      { ...textField("地区", displayValues(record.region)), startRow: true },
-      textField("栖息地", displayValues(record.habitat)),
+      { ...textField(m.label_region(), displayValues(record.region)), startRow: true },
+      textField(m.label_habitat(), displayValues(record.habitat)),
     ],
     encounterConditions: {
       title: m.encounter_locations(),
       fields: [
-        { ...textField("季节", displayValues(record.activeSeasons)), startRow: true },
-        conceptField("时段", record.habitValues.activeTimes),
-        conceptField("天气", record.habitValues.activeWeather),
+        { ...textField(m.season(), displayValues(record.activeSeasons)), startRow: true },
+        conceptField(m.time_period(), record.habitValues.activeTimes),
+        conceptField(m.weather(), record.habitValues.activeWeather),
       ],
     },
     sections: [],

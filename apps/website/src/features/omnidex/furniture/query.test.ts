@@ -30,44 +30,53 @@ const items: FurnitureItem[] = [
     quality: 0,
     classificationTags: [{ value: "208", label: "其他" }],
     furnitureType: { id: 201, label: "制作台" },
-    colors: ["棕色"],
-    materials: ["金属", "木制"],
+    colors: [{ value: "20026", label: "棕色" }],
+    materials: [
+      { value: "31001", label: "金属" },
+      { value: "31002", label: "木制" },
+    ],
   }),
   item(2, "白色木椅", {
     quality: 2,
     classificationTags: [{ value: "202", label: "起居" }],
     furnitureType: { id: 5, label: "椅子" },
-    colors: ["白色"],
-    materials: ["木制"],
+    colors: [{ value: "20024", label: "白色" }],
+    materials: [{ value: "31002", label: "木制" }],
   }),
   item(3, "黄色木灯", {
     quality: 2,
     classificationTags: [{ value: "205", label: "装饰物" }],
     furnitureType: { id: 30, label: "灯具" },
-    colors: ["黄色", "白色"],
-    materials: ["金属", "木制"],
+    colors: [
+      { value: "20005", label: "黄色" },
+      { value: "20024", label: "白色" },
+    ],
+    materials: [
+      { value: "31001", label: "金属" },
+      { value: "31002", label: "木制" },
+    ],
   }),
   item(4, "黄色金属椅", {
     quality: 4,
     classificationTags: [{ value: "202", label: "起居" }],
     furnitureType: { id: 5, label: "椅子" },
-    colors: ["黄色"],
-    materials: ["金属"],
+    colors: [{ value: "20005", label: "黄色" }],
+    materials: [{ value: "31001", label: "金属" }],
   }),
   item(5, "白色木花盆", {
     quality: 1,
     classificationTags: [{ value: "206", label: "绿植" }],
     furnitureType: { id: 31, label: "花盆" },
-    colors: ["白色"],
-    materials: ["木制"],
+    colors: [{ value: "20024", label: "白色" }],
+    materials: [{ value: "31002", label: "木制" }],
   }),
   item(6, "未分类家具"),
   item(7, "Alpha Shelf", {
     quality: 2,
     classificationTags: [{ value: "202", label: "起居" }],
     furnitureType: { id: 32, label: "置物架" },
-    colors: ["蓝色"],
-    materials: ["木制"],
+    colors: [{ value: "20006", label: "蓝色" }],
+    materials: [{ value: "31002", label: "木制" }],
   }),
 ];
 const sets: FurnitureSet[] = [
@@ -119,8 +128,8 @@ describe("furniture catalog", () => {
   it("combines choices within a group with OR and different groups with AND", () => {
     const result = queryFurniture(data, "items", {
       ...emptyQuery(),
-      colors: ["白色", "黄色"],
-      materials: ["木制"],
+      colors: ["20024", "20005"],
+      materials: ["31002"],
       categories: ["202", "205"],
     });
     expect(ids(result.rows)).toEqual([2, 3]);
@@ -166,7 +175,7 @@ describe("furniture catalog", () => {
       expect.arrayContaining(["201", "5", "30", "31", "32"]),
     );
     expect(options("types")).toHaveLength(5);
-    expect(options("colors").filter((option) => option.value === "白色")).toHaveLength(1);
+    expect(options("colors").filter((option) => option.value === "20024")).toHaveLength(1);
   });
 
   it("sorts quality in both directions, preserving ties, missing values last and input data", () => {

@@ -1,14 +1,12 @@
 import { projectTagFacet } from "../data/tag-facets";
 import { readWebsiteView } from "@/features/resources/views";
 import type { OmnidexIndexes } from "../data/indexes";
-import type { NamedImages } from "../data/concept-images";
+import { optionImages, type NamedImages } from "../data/concept-images";
 import type { IngredientItem } from "../data/entry";
 import type { FurnitureItem, FurnitureMaterialUse, FurnitureSet } from "./model";
 import { formatFurnitureSize } from "./size";
 
 export type FurnitureData = {
-  publicSlotIds?: readonly number[];
-  categoryIcons?: NamedImages;
   typeIcons?: NamedImages;
   publicTypeIds?: readonly number[];
   sets: FurnitureSet[];
@@ -29,8 +27,7 @@ export function projectFurniture({
   tagIndex,
 }: OmnidexIndexes): FurnitureData {
   return {
-    categoryIcons: icons.tabs.get(4)?.byName,
-    typeIcons: icons.furnitureTypes.byName,
+    typeIcons: optionImages(icons.furnitureTypes.byId),
     items: listed
       .filter((item) => item.kind === "furniture")
       .map((item) => ({

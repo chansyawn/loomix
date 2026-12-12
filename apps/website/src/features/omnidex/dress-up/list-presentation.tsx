@@ -6,13 +6,13 @@ import { itemDisplayPresentation } from "../item-display-card";
 import { outfitDisplayPresentation } from "./dress-up-card";
 import type { View } from "./search";
 
-export const title = categoryNames.dressUp;
-export const tabs: ListTab<View>[] = [
-  { value: "items", label: "穿搭", icon: <ShirtIcon /> },
-  { value: "outfits", label: "套装", icon: <LayersIcon /> },
-  { value: "appearances", label: "外观", icon: <SparklesIcon /> },
+export const title = m.nav_dress_up;
+export const tabs = (): ListTab<View>[] => [
+  { value: "items", label: m.outfit(), icon: <ShirtIcon /> },
+  { value: "outfits", label: m.outfit_set(), icon: <LayersIcon /> },
+  { value: "appearances", label: m.appearance(), icon: <SparklesIcon /> },
   { value: "neighborOutfit", label: categoryNames.neighborOutfit, icon: <UsersIcon /> },
-  { value: "toolSkins", label: "工具皮肤", icon: <WrenchIcon /> },
+  { value: "toolSkins", label: m.tool_skins(), icon: <WrenchIcon /> },
 ];
 export function listPresentation(view: View) {
   const entry = {

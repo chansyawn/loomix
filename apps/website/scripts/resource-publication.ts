@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { WebsiteResources } from "@loomix/schema/website-resources";
+import type { MultilingualResources } from "@loomix/resources/website-resources";
 import { installedResources, validateWebsiteResources } from "@loomix/resources/website-resources";
 import {
   describePublication,
@@ -19,7 +19,7 @@ import { withResourceAddressConfig } from "./resource-address-config.ts";
 
 export interface PublicationDependencies {
   publish: typeof publishRelease;
-  check: (resources: WebsiteResources) => Promise<void>;
+  check: (resources: MultilingualResources) => Promise<void>;
   request: typeof fetch;
   now: () => Date;
   onProgress?: (progress: UploadProgress) => void;

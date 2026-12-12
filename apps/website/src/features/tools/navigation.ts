@@ -1,15 +1,42 @@
 import { Flower2Icon, LeafIcon, PaletteIcon, StoreIcon } from "lucide-react";
 import { shopsPath } from "@/features/shops/location";
+import { m } from "@/paraglide/messages.js";
 
-export const flowersItem = { title: "花卉杂交", to: "/flowers", icon: Flower2Icon } as const;
-export const shopsItem = { title: "商店", to: shopsPath, icon: StoreIcon } as const;
+export const flowersItem = {
+  get title() {
+    return m.nav_flowers();
+  },
+  to: "/flowers",
+  icon: Flower2Icon,
+} as const;
+export const shopsItem = {
+  get title() {
+    return m.nav_shops();
+  },
+  to: shopsPath,
+  icon: StoreIcon,
+} as const;
 
 export const toolsNavigation = {
-  title: "谷地工具",
+  get title() {
+    return m.nav_tools();
+  },
   items: [
     shopsItem,
-    { title: "配肥", to: "/fertilizer", icon: LeafIcon },
+    {
+      get title() {
+        return m.nav_fertilizer();
+      },
+      to: "/fertilizer",
+      icon: LeafIcon,
+    },
     flowersItem,
-    { title: "染发配方", to: "/hair-dyeing", icon: PaletteIcon },
+    {
+      get title() {
+        return m.nav_hair_dyeing();
+      },
+      to: "/hair-dyeing",
+      icon: PaletteIcon,
+    },
   ],
 } as const;

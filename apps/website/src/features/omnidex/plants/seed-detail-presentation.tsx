@@ -14,23 +14,27 @@ export function seedDetailPresentation(
   const { growth } = record;
   const relatedFields: DetailField[] = [];
   const resultFields: DetailField[] = [];
-  addRelationField(resultFields, "可收获", "seed-plants", detail.harvests, { collapsible: false });
+  addRelationField(resultFields, m.harvestable(), "seed-plants", detail.harvests, {
+    collapsible: false,
+  });
   addRelationField(
     resultFields,
-    "可长成",
+    m.grows_into(),
     resultFields.length ? "seed-grown-plants" : "seed-plants",
     detail.grownPlants,
     { collapsible: false },
   );
   addRelationField(
     relatedFields,
-    "关联植物",
+    m.related_plants(),
     resultFields.length ? "seed-related-plants" : "seed-plants",
     detail.relatedPlants,
     { collapsible: false },
   );
   if (growth.kind === "crop" && growth.harvestCount !== null)
-    resultFields.push(quantityField("收获茬数", `${growth.harvestCount} 茬`));
+    resultFields.push(
+      quantityField(m.label_harvest_count(), m.harvest_times({ count: growth.harvestCount })),
+    );
   const sections: DetailSection[] = [
     {
       id: "plant-growth-heading",
@@ -40,7 +44,7 @@ export function seedDetailPresentation(
   ];
   return {
     image: <ResourceImage image={record.image} alt={record.name} eager />,
-    classification: "种子",
+    classification: m.seeds(),
     resultFields,
     relatedFields,
     sections,

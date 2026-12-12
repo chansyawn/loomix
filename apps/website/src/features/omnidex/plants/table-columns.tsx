@@ -89,8 +89,10 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
           <MemberLinks groups={seedSeries(record.productIds, groups)} complete={complete} />
         ) : null,
     },
-    textColumn("harvestCount", "收获茬数", 112, (record) =>
-      isSeedRow(record) && record.harvestCount !== null ? `${record.harvestCount} 茬` : null,
+    textColumn("harvestCount", m.label_harvest_count(), 112, (record) =>
+      isSeedRow(record) && record.harvestCount !== null
+        ? m.harvest_times({ count: record.harvestCount })
+        : null,
     ),
     {
       id: "products",
@@ -99,13 +101,14 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
       cell: (record) =>
         isSeedRow(record) ? <SeedProductLinks seed={record} itemRefs={products} /> : null,
     },
-    descriptionColumn,
+    descriptionColumn(),
   ];
 }
 
-const descriptionColumn = textColumn<PlantsRow>("description", "描述", 320, (record) =>
-  "description" in record ? record.description : null,
-);
+const descriptionColumn = () =>
+  textColumn<PlantsRow>("description", m.label_description(), 320, (record) =>
+    "description" in record ? record.description : null,
+  );
 
 export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<PlantsRow>[] {
   if (view === "seeds") return seedTableColumns(data?.view === "seeds" ? data : undefined);
@@ -113,7 +116,7 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
   if (view === "stocks")
     return [
       ...common,
-      textColumn("category", "分类", 112, (row) =>
+      textColumn("category", m.category(), 112, (row) =>
         "stockCategory" in row ? stockCategoryLabel(row.stockCategory) : null,
       ),
       {
@@ -132,8 +135,10 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
       },
     ];
   const facts: ListColumn<PlantsRow>[] = [
-    textColumn("flowerColors", "花色", 168, (record) =>
-      "flowerColors" in record ? record.flowerColors.join("、") || null : null,
+    textColumn("flowerColors", m.label_flower_color(), 168, (record) =>
+      "flowerColors" in record
+        ? record.flowerColors.map(({ label }) => label).join("、") || null
+        : null,
     ),
     {
       id: "seeds",
@@ -145,32 +150,32 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
   if (view === "series")
     return [
       ...common,
-      textColumn("categories", "分类", 144, (record) =>
+      textColumn("categories", m.category(), 144, (record) =>
         "categories" in record ? record.categories.join("、") || null : null,
       ),
-      textColumn("galaxies", "产区", 160, (record) =>
-        "galaxies" in record ? record.galaxies.join("、") || null : null,
+      textColumn("galaxies", m.label_growing_region(), 160, (record) =>
+        "galaxies" in record ? record.galaxies.map(({ label }) => label).join("、") || null : null,
       ),
-      textColumn("harvestCounts", "收获茬数", 112, (record) =>
+      textColumn("harvestCounts", m.label_harvest_count(), 112, (record) =>
         "harvestCounts" in record ? record.harvestCounts.join(" / ") || null : null,
       ),
       ...facts,
-      textColumn("members", "成员数量", 128, (record) =>
+      textColumn("members", m.label_about_members(), 128, (record) =>
         "memberCount" in record && record.memberCount !== null
-          ? `${record.memberCount} 种植物`
+          ? m.plant_count({ count: record.memberCount })
           : null,
       ),
-      descriptionColumn,
+      descriptionColumn(),
     ];
   const groups = data?.view === "items" ? data.series : [];
   const memberships = indexMembership(groups, (group) => group.plantIds);
   const complete = groups.every((entry) => entry.plantIds !== null);
   return [
     ...common,
-    textColumn("originGalaxy", "产区", 160, (record) =>
+    textColumn("originGalaxy", m.label_growing_region(), 160, (record) =>
       "classificationTags" in record ? displayValues(record.originGalaxy) : null,
     ),
-    textColumn("harvestCount", "收获茬数", 112, (record) =>
+    textColumn("harvestCount", m.label_harvest_count(), 112, (record) =>
       "classificationTags" in record ? record.harvestCount : null,
     ),
     {
@@ -182,6 +187,6 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
       ),
     },
     ...facts,
-    descriptionColumn,
+    descriptionColumn(),
   ];
 }

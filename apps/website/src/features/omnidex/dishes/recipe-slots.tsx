@@ -32,9 +32,6 @@ import {
   type RecipeConditionToken,
 } from "./recipe-presentation";
 
-const sortOptions = (Object.keys(recipeCandidateSortOptions) as RecipeCandidateSort[]).map(
-  (value) => ({ value, label: recipeCandidateSortOptions[value] }),
-);
 const slotSummaryClass = "flex min-w-0 items-center gap-2";
 
 function ConditionToken({ token }: { token: RecipeConditionToken }) {
@@ -84,7 +81,7 @@ function RecipeIngredient({
       name={item.name}
       media={item.image}
       quality={item.quality}
-      note={item.browsable === false ? "无图鉴详情" : undefined}
+      note={item.browsable === false ? m.no_entry() : undefined}
       destination={item.browsable === false ? undefined : catalogEntryLocation(item)}
       trailing={
         <span className="text-xs text-muted-foreground">
@@ -94,7 +91,7 @@ function RecipeIngredient({
               currency={currency}
               shopLink={{
                 ...shopLocation(prices.shop.id, item.name),
-                label: `在${prices.shop.name}搜索「${item.name}」`,
+                label: m.search_in_shop({ shop: prices.shop.name, item: item.name }),
               }}
             />
           ) : (
@@ -118,13 +115,13 @@ function CandidateItems({
   if (!matches.length)
     return (
       <p className="py-4 text-sm text-muted-foreground">
-        {slot.candidates.length ? "没有符合搜索条件的食材" : "暂无已收录的匹配食材"}
+        {slot.candidates.length ? m.no_ingredient_matches() : m.no_ingredients()}
       </p>
     );
 
   return (
     <ul
-      aria-label={`食材条件 ${slot.position} 的候选食材`}
+      aria-label={m.ingredient_candidates({ position: slot.position })}
       className="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2 overflow-y-auto overscroll-contain rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
       tabIndex={0}
     >
@@ -144,6 +141,9 @@ export function DishRecipeSlots({
   slots: DishRecipeSlotView[];
   prices?: IngredientRecyclePrices;
 }) {
+  const sortOptions = (Object.keys(recipeCandidateSortOptions) as RecipeCandidateSort[]).map(
+    (value) => ({ value, label: recipeCandidateSortOptions[value]() }),
+  );
   const [keyword, setKeyword] = useState("");
   const [sort, setSort] = useState<RecipeCandidateSort>("original");
   const expansion = useGameplayAccordion(
@@ -222,7 +222,7 @@ export function DishRecipeSlots({
             </Select>
           </div>
           <span role="status" className="sr-only">
-            {searching && `各槽位共 ${matchCount} 项匹配食材`}
+            {searching && m.ingredient_results({ count: matchCount })}
           </span>
         </div>
       )}

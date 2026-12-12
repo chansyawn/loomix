@@ -5,7 +5,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vite-plus/test";
-import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import {
+  websiteViewLocales,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+} from "@loomix/schema/website-resources";
 import { staticViewPaths } from "@loomix/schema/website-resources";
 
 const cli = fileURLToPath(new URL("./resources-cli.ts", import.meta.url));
@@ -38,7 +41,7 @@ test("dry run from another directory returns only JSON without credentials or pr
         new RegExp(`^\\d{8}-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r001$`),
       ),
       imageFileCount: 0,
-      documentCount: staticViewPaths.length + 5,
+      documentCount: (staticViewPaths.length + 2) * websiteViewLocales.length + 3,
       manifestSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
       dryRun: true,
       reserved: false,

@@ -11,6 +11,6 @@ declare const __WEBSITE_MONITORING__: {
 
 declare const __WEBSITE_RESOURCE_BINDING__: {
   formatVersion: number;
-  locale: "zh-CN" | "en-US";
+  locale: "zh-CN";
   gameVersion: string;
 };

@@ -17,29 +17,29 @@ describe("creature URL state", () => {
           q: 12,
           sort: "toString",
           categories: ["101", "invalid", "101"],
-          seasons: ["春季", "invalid", "全年"],
-          times: ["白天", "invalid"],
-          weather: ["雨天", "任意天气", false],
+          seasons: ["Spring", "invalid", "AllSeason"],
+          times: ["Codex_Time_Day", "invalid"],
+          weather: ["WeatherMode_Rain", "WeatherMode_Unknown", "WeatherMode_All", false],
           qualities: ["0", "9", "__missing", "0"],
           habitats: "河流",
-          regions: ["禾夏", 1, "", "禾夏"],
+          regions: ["Codex_Galaxy_Hexia", 1, "", "Codex_Galaxy_Hexia"],
         },
       }).items,
     ).toEqual({
       ...emptyQuery(),
       categories: ["101"],
-      seasons: ["春季", "全年"],
-      times: ["白天"],
-      weather: ["雨天", "任意天气"],
+      seasons: ["Spring", "AllSeason"],
+      times: ["Codex_Time_Day"],
+      weather: ["WeatherMode_Rain", "WeatherMode_All"],
       qualities: ["0", "__missing"],
-      regions: ["禾夏"],
+      regions: ["Codex_Galaxy_Hexia"],
     });
   });
   it("keeps independent queries and strips unsupported series filters", () => {
     const state = creaturesSearchSchema.parse({
       view: "series",
-      items: { q: "鱼", seasons: ["冬季"] },
-      series: { q: "春", qualities: ["1"], regions: ["禾夏"], page: 2 },
+      items: { q: "鱼", seasons: ["Winter"] },
+      series: { q: "春", qualities: ["1"], regions: ["Codex_Galaxy_Hexia"], page: 2 },
     });
     expect(state.series).toEqual({ ...emptyQuery(), q: "春", qualities: ["1"] });
     const updated = updateViewQuery(state, { q: "星屿" });

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FilterGroup } from "../filter-types";
@@ -31,19 +32,19 @@ export function filterGroups(data: CatalogBrowse): FilterGroup<FilterKey>[] {
   return [
     {
       key: "tags",
-      label: "标签",
+      label: m.tag(),
       tree: true,
       selectionMode: "independent",
-      description: "每个标签包含自身及子级；可选择同时满足全部标签，或满足任一标签。",
+      description: m.tag_match_hint(),
       options: data.tags.options(),
     },
     {
       key: "qualities",
-      label: "品阶",
+      label: m.quality(),
       options: [
-        ...qualityNames.map((label, id) => ({ value: String(id), label })),
+        ...qualityNames.map((label, id) => ({ value: String(id), label: label() })),
         ...(data.rows.some((row) => row.quality === null)
-          ? [{ value: "__missing", label: "未提供" }]
+          ? [{ value: "__missing", label: m.missing() }]
           : []),
       ],
     },

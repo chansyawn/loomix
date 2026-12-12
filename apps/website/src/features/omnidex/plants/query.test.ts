@@ -66,14 +66,17 @@ const items = [
     name: "星露花",
     quality: 2,
     classificationTags: [{ value: "302", label: "花卉" }],
-    originGalaxy: ["禾夏", "星屿"],
+    originGalaxy: [
+      { value: "1751027780", label: "禾夏" },
+      { value: "1234", label: "星屿" },
+    ],
     harvestCount: 3,
   }),
   item(2, {
     name: "甜果",
     quality: 0,
     classificationTags: [{ value: "301", label: "作物" }],
-    originGalaxy: ["禾夏"],
+    originGalaxy: [{ value: "1751027780", label: "禾夏" }],
     harvestCount: 1,
   }),
   item(3),
@@ -110,13 +113,34 @@ const series: PlantSeries[] = [
 ];
 const data = plantsDataFixture({ items, series });
 
+it("图鉴页签只收录客户端明确归属的植物，补录项保留玩法标签", () => {
+  const group = { value: "304", label: "采摘材料" };
+  const records = plantsDataFixture({
+    series: [],
+    items: [
+      ...[1, 2, 3, 4].map((id) => item(id, { group })),
+      ...[30161, 30169, 30265, 30266, 30267, 30268].map((id) =>
+        item(id, { classificationTags: id === 30161 ? [{ value: "10", label: "测试标签" }] : [] }),
+      ),
+    ],
+  });
+  expect(queryPlants(records, "items", emptyQuery()).total).toBe(10);
+  expect(
+    queryPlants(records, "items", { ...emptyQuery(), groups: ["304"] }).rows.map(({ id }) => id),
+  ).toEqual([1, 2, 3, 4]);
+  expect(queryPlants(records, "items", { ...emptyQuery(), categories: ["10"] }).total).toBe(1);
+});
+
 it("系列文档保留来自植物的筛选条件", () => {
-  const full = plantsDataFixture({ items: [item(1, { flowerColors: ["红"] })], series });
+  const full = plantsDataFixture({
+    items: [item(1, { flowerColors: [{ value: "20002", label: "红" }] })],
+    series,
+  });
   const view = projectPlantsView(full, "series");
   expect(view).not.toHaveProperty("items");
   expect(view.facets).toEqual(filterGroups(full, "series"));
   expect(view.facets.find(({ key }) => key === "flowerColors")?.options).toContainEqual({
-    value: "红",
+    value: "20002",
     label: "红",
   });
 });
@@ -160,9 +184,9 @@ describe("plant catalog", () => {
 
   it("combines facets with AND and multiple selected values with OR", () => {
     expect(
-      ids(search({ categories: ["302", "301"], galaxies: ["星屿"], qualities: ["2"] }).rows),
+      ids(search({ categories: ["302", "301"], galaxies: ["1234"], qualities: ["2"] }).rows),
     ).toEqual([1]);
-    expect(ids(search({ galaxies: ["禾夏"] }).rows)).toEqual([1, 2]);
+    expect(ids(search({ galaxies: ["1751027780"] }).rows)).toEqual([1, 2]);
   });
 
   it("matches overlapping memberships and ungrouped plants", () => {
@@ -179,7 +203,7 @@ describe("plant catalog", () => {
     expect(ids(search({ harvestCounts: [missing] }).rows)).toEqual([3]);
     const groups = filterGroups(data);
     expect(groups.find((group) => group.key === "galaxies")?.options).toContainEqual({
-      value: "星屿",
+      value: "1234",
       label: "星屿",
     });
     expect(groups.find((group) => group.key === "harvestCounts")?.options).toContainEqual({
@@ -198,7 +222,7 @@ describe("plant catalog", () => {
   it("filters flower colors in item and series views", () => {
     const flower = item(5, {
       name: "白百合",
-      flowerColors: ["白色"],
+      flowerColors: [{ value: "20024", label: "白色" }],
     });
     const flowerSeries = plantSeriesFixture({
       id: 105,
@@ -210,13 +234,13 @@ describe("plant catalog", () => {
       items: [...items, flower],
       series: [...series, flowerSeries],
     });
-    const query = { ...emptyQuery(), flowerColors: ["白色"] };
+    const query = { ...emptyQuery(), flowerColors: ["20024"] };
     expect(ids(queryPlants(entries, "items", query).rows)).toEqual([5]);
     expect(ids(queryPlants(entries, "series", query).rows)).toEqual([105]);
-    expect(queryPlants(entries, "items", { ...query, flowerColors: ["红色"] }).total).toBe(0);
+    expect(queryPlants(entries, "items", { ...query, flowerColors: ["20002"] }).total).toBe(0);
     const groups = filterGroups(entries);
     expect(groups.find((group) => group.key === "flowerColors")?.options).toContainEqual({
-      value: "白色",
+      value: "20024",
       label: "白色",
     });
   });

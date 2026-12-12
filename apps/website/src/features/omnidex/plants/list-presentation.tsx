@@ -5,12 +5,12 @@ import { collectionDisplayPresentation } from "../collection-display-card";
 import { itemDisplayPresentation } from "../item-display-card";
 import type { View } from "./search";
 
-export const title = "植物";
-export const tabs: ListTab<View>[] = [
-  { value: "items", label: "植物单品", icon: <SproutIcon /> },
-  { value: "series", label: "植物系列", icon: <LayersIcon /> },
-  { value: "seeds", label: "种子", icon: <BeanIcon /> },
-  { value: "stocks", label: "植株", icon: <Flower2Icon /> },
+export const title = m.nav_plants;
+export const tabs = (): ListTab<View>[] => [
+  { value: "items", label: m.plant_items(), icon: <SproutIcon /> },
+  { value: "series", label: m.plant_series(), icon: <LayersIcon /> },
+  { value: "seeds", label: m.seeds(), icon: <BeanIcon /> },
+  { value: "stocks", label: m.plant_stocks(), icon: <Flower2Icon /> },
 ];
 export function listPresentation(view: View) {
   const entry = {

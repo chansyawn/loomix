@@ -5,11 +5,11 @@ import { collectionDisplayPresentation } from "../collection-display-card";
 import { itemDisplayPresentation } from "../item-display-card";
 import type { DishView, View } from "./search";
 
-export const title = "烹饪";
-export const tabs: ListTab<View>[] = [
-  { value: "items", label: "菜肴", icon: <CookingPotIcon /> },
-  { value: "ingredients", label: "食材", icon: <CarrotIcon /> },
-  { value: "series", label: "菜肴系列", icon: <LayersIcon /> },
+export const title = m.nav_dishes;
+export const tabs = (): ListTab<View>[] => [
+  { value: "items", label: m.dishes(), icon: <CookingPotIcon /> },
+  { value: "ingredients", label: m.ingredients(), icon: <CarrotIcon /> },
+  { value: "series", label: m.dish_series(), icon: <LayersIcon /> },
 ];
 export function listPresentation(view: DishView) {
   const entry = {

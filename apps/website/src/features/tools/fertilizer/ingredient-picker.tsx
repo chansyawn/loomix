@@ -60,7 +60,9 @@ export function IngredientPicker({
         <h2 className="text-lg font-semibold" id="fertilizer-picker">
           {m.choose_ingredient()}
         </h2>
-        <span className="text-sm text-muted-foreground tabular-nums">{results.length} 种</span>
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {m.variety_count({ count: results.length })}
+        </span>
       </div>
       <SearchInput
         placeholder={m.fertilizer_ingredient_search()}
@@ -212,7 +214,7 @@ function IngredientTile({
       style={{ height: tileHeight }}
       disabled={disabled}
       aria-pressed={count !== undefined}
-      aria-label={`${source.name}（${qualityNames[source.rank]}）`}
+      aria-label={`${source.name}（${qualityNames[source.rank]()}）`}
       aria-describedby={`${detailsId}-effects ${detailsId}-price`}
       onClick={() => onToggle(source.id)}
     >

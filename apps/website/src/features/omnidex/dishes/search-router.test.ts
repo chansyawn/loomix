@@ -39,10 +39,10 @@ describe("compact dish URLs", () => {
       search: dishesSearchSchema.parse({
         items: {
           q: "鱼",
-          galaxyFlavors: ["禾夏"],
-          cookwares: ["烤架"],
-          tastes: ["甜"],
-          difficultyRequirements: ["厨师等级 ≥ 5"],
+          galaxyFlavors: ["1829417119"],
+          cookwares: ["1"],
+          tastes: ["sweet"],
+          difficultyRequirements: ["level-5"],
           ingredientCategories: ["50015"],
         },
       }),
@@ -50,10 +50,10 @@ describe("compact dish URLs", () => {
     expect(defaultParseSearch(selected.searchStr)).toEqual({
       items: {
         q: "鱼",
-        galaxyFlavors: ["禾夏"],
-        cookwares: ["烤架"],
-        tastes: ["甜"],
-        difficultyRequirements: ["厨师等级 ≥ 5"],
+        galaxyFlavors: ["1829417119"],
+        cookwares: ["1"],
+        tastes: ["sweet"],
+        difficultyRequirements: ["level-5"],
         ingredientCategories: ["50015"],
       },
     });
@@ -64,8 +64,8 @@ describe("compact dish URLs", () => {
       view: "series",
       items: {
         q: '鱼 & + # ? "',
-        difficulties: ["简单"],
-        tastes: ["甜"],
+        difficulties: ["1"],
+        tastes: ["sweet"],
         difficultyRequirements: ["无额外条件"],
         series: ["__ungrouped"],
       },
@@ -79,7 +79,7 @@ describe("compact dish URLs", () => {
 
   it("preserves parent parameters and removes unsupported nested values", async () => {
     const router = setup(
-      "/dishes" + defaultStringifySearch({ lang: "zh", items: { cookwares: ["烤架"], page: 4 } }),
+      "/dishes" + defaultStringifySearch({ lang: "zh", items: { cookwares: ["1"], page: 4 } }),
     );
     await router.load();
     const location = router.buildLocation({
@@ -89,7 +89,7 @@ describe("compact dish URLs", () => {
     });
     expect(defaultParseSearch(location.searchStr)).toEqual({
       lang: "zh",
-      items: { cookwares: ["烤架"] },
+      items: { cookwares: ["1"] },
     });
   });
 });

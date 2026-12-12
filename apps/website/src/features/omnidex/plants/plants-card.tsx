@@ -8,7 +8,9 @@ import { ResourceImage } from "@/features/resources/resource-image";
 export function PlantsCard({ item }: { item: PlantsTab<"items" | "stocks">["rows"][number] }) {
   const category = "stockCategory" in item ? stockCategoryLabel(item.stockCategory) : null;
   const subtitle =
-    "harvest" in item && item.harvest ? `${category} · 可收获${item.harvest.name}` : category;
+    category && "harvest" in item && item.harvest
+      ? m.plant_yield({ category, name: item.harvest.name })
+      : category;
   return <ItemDisplayCard item={item} subtitle={subtitle} />;
 }
 

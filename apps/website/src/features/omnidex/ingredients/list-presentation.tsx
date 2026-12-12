@@ -1,6 +1,17 @@
+import { m } from "@/paraglide/messages.js";
 import { itemDisplayPresentation } from "../item-display-card";
 
 export const ingredientListPresentation = {
-  toolbar: { title: "食材", searchLabel: "搜索食材名称", placeholder: "搜索食材名称或拼音…" },
+  toolbar: {
+    get title() {
+      return m.ingredients();
+    },
+    get searchLabel() {
+      return m.ingredient_search();
+    },
+    get placeholder() {
+      return m.ingredient_hint();
+    },
+  },
   ...itemDisplayPresentation(),
 };

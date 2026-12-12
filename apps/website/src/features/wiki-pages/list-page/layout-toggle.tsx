@@ -16,7 +16,7 @@ export function ListLayoutToggle({
 }) {
   return (
     <ToggleGroup
-      aria-label={`${title}展示方式`}
+      aria-label={m.view_layout({ title })}
       spacing={1}
       value={[layout]}
       disabled={disabled}

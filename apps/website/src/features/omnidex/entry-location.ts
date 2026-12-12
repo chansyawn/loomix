@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router";
 import type { CatalogCardKind } from "@loomix/schema/catalog";
 import { shopIdFromPath, shopLocation, shopsPath } from "@/features/shops/location";
@@ -10,9 +11,24 @@ export const dishRecipeAnchor = "dish-recipe";
 export const furnitureRecipesAnchor = "furniture-recipes";
 export const plantDropsAnchor = "plant-drops";
 export const catalogCardChapters = {
-  inspoCard: { id: "inspo-cards", title: "创想卡" },
-  cookingRecipeItem: { id: "cooking-recipe-cards", title: "菜谱卡" },
-  appearanceUnlockCard: { id: "appearance-unlock-cards", title: "外观解锁卡" },
+  inspoCard: {
+    id: "inspo-cards",
+    get title() {
+      return m.inspo_card();
+    },
+  },
+  cookingRecipeItem: {
+    id: "cooking-recipe-cards",
+    get title() {
+      return m.recipe_card();
+    },
+  },
+  appearanceUnlockCard: {
+    id: "appearance-unlock-cards",
+    get title() {
+      return m.appearance_card();
+    },
+  },
 } as const;
 export const purchaseOffersAnchor = "purchase-offers";
 export const recyclePricesAnchor = "recycle-prices";

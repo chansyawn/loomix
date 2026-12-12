@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListLoadError } from "@/features/wiki-pages/list-page/states";
@@ -21,8 +22,8 @@ export function DishesLoading() {
           ...search.ingredients.ingredientColors,
           ...search.ingredients.ingredientQualities,
         ]}
-        title={title}
-        tabs={tabs}
+        title={title()}
+        tabs={tabs()}
         view={search.view}
         {...ingredientListPresentation}
         columns={ingredientTableColumns()}
@@ -39,24 +40,24 @@ export function DishesLoading() {
   return (
     <ListLoading
       selectedFilters={filterKeys.flatMap((key) => query[key])}
-      tabs={tabs}
+      tabs={tabs()}
       view={search.view}
       {...presentation}
       columns={dishesTableColumns(search.view)}
       toolbar={{
-        title,
+        title: title(),
         layout,
         searchLabel: presentation.searchLabel,
         placeholder: presentation.placeholder,
         query: query.q,
-        sort: { value: query.sort, options: sortOptions },
+        sort: { value: query.sort, options: sortOptions() },
       }}
     />
   );
 }
 
 export function DishesLoadError({ onRetry }: { onRetry: () => void }) {
-  return <ListLoadError title={`${title}图鉴暂时无法加载`} onRetry={onRetry} />;
+  return <ListLoadError title={m.list_load_error({ title: title() })} onRetry={onRetry} />;
 }
 
 export function DishesDetailError() {

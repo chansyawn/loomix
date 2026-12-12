@@ -1,10 +1,12 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vite-plus/test";
 import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { loadWebsiteResources, validateWebsiteResources } from "../src/website-resources.ts";
 import { writeFixture } from "./fixture.ts";
+import { readWebsiteDocuments } from "../src/load.ts";
+import { sha256 } from "../src/files.ts";
 
 let directory: string | undefined;
 
@@ -22,11 +24,47 @@ afterEach(async () => {
 test("读取已安装的网站资源，无需图片字节", async () => {
   const value = await createFixture();
   await writeFixture(value);
-  const { manifest, dataset, imageIndex } = await loadWebsiteResources(value);
+  const { manifest, dataset, imageIndex, byLocale } = await loadWebsiteResources(value);
   expect(manifest.formatVersion).toBe(WEBSITE_RESOURCE_FORMAT_VERSION);
+  expect([...byLocale.values()].map(({ dataset }) => dataset.context.locale)).toEqual([
+    "zh-CN",
+    "zh-Hant",
+    "en",
+    "ja",
+  ]);
   expect(dataset.catalog.items).toHaveLength(1);
   expect(imageIndex.images).toHaveLength(1);
 });
+
+test("清单缺少任一语言时拒绝加载", async () => {
+  const value = await createFixture();
+  const { manifest } = await writeFixture(value);
+  const { ja: _ja, ...languages } = manifest.languages;
+  await writeFile(
+    path.join(value, "resource-manifest.json"),
+    JSON.stringify({ ...manifest, languages }),
+  );
+  await expect(loadWebsiteResources(value)).rejects.toThrow();
+});
+
+test.each(["dataset", "searchIndex"] as const)(
+  "日语 %s 摘要正确但内容错配时拒绝加载",
+  async (kind) => {
+    const value = await createFixture();
+    const { manifest } = await writeFixture(value);
+    const key = kind === "dataset" ? "ja/dataset.json" : "ja/search-index.json";
+    const bytes =
+      kind === "dataset" ? await readFile(path.join(value, "en/dataset.json")) : Buffer.from("[]");
+    manifest.languages.ja[kind] = { bytes: bytes.length, sha256: sha256(bytes) };
+    await expect(
+      readWebsiteDocuments(manifest, async (file) =>
+        file === key ? bytes : readFile(path.join(value, file)),
+      ),
+    ).rejects.toThrow(
+      kind === "dataset" ? "数据集语言不符：ja" : "Search index does not match dataset",
+    );
+  },
+);
 
 test("拒绝被篡改的全量资料", async () => {
   const value = await createFixture();

@@ -184,7 +184,7 @@ test("公网验收读取全量资料、图片索引和所有声明的派生文�
   );
 });
 
-test("预览抽查只下载七个资源，其他文档的缺失仍由全量验收发现", async () => {
+test("预览逐语言抽查索引、列表和详情，其他文档的缺失仍由全量验收发现", async () => {
   const { files, request, manifestSha256 } = await fixture();
   files.delete("zh-CN/lists/catalog.json");
   const counted = vi.fn(request);
@@ -195,9 +195,11 @@ test("预览抽查只下载七个资源，其他文档的缺失仍由全量验�
     [
       "/releases/r1/_complete.json",
       "/releases/r1/resource-manifest.json",
-      "/releases/r1/zh-CN/lists/plants/items.json",
-      "/releases/r1/zh-CN/details/catalog/1.json",
-      "/releases/r1/zh-CN/search-index.json",
+      ...["zh-CN", "zh-Hant", "en", "ja"].flatMap((locale) => [
+        `/releases/r1/${locale}/lists/plants/items.json`,
+        `/releases/r1/${locale}/details/catalog/1.json`,
+        `/releases/r1/${locale}/search-index.json`,
+      ]),
       "/releases/r1/image-inventory.json",
       `/${remoteImageKey}`,
     ].sort(),

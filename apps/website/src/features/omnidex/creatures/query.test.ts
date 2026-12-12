@@ -27,39 +27,45 @@ const items = [
     name: "春鱼",
     quality: 2,
     classificationTags: [{ value: "101", label: "水生生物" }],
-    region: ["禾夏"],
-    habitat: ["河流"],
-    activeSeasons: ["春季", "夏季"],
-    activeTimes: ["白天"],
-    activeWeather: ["雨天"],
+    region: [{ value: "Codex_Galaxy_Hexia", label: "禾夏" }],
+    habitat: [{ value: "CHabitat_Habitat_InlandRiver", label: "河流" }],
+    activeSeasons: [
+      { value: "Spring", label: "春季" },
+      { value: "Summer", label: "夏季" },
+    ],
+    activeTimes: [{ value: "Codex_Time_Day", label: "白天" }],
+    activeWeather: [{ value: "WeatherMode_Rain", label: "雨天" }],
   }),
   item(2, {
     name: "常见鱼",
     quality: 0,
     classificationTags: [{ value: "101", label: "水生生物" }],
-    region: ["全地区"],
-    habitat: ["河流"],
-    activeSeasons: ["全年"],
-    activeTimes: ["全天"],
-    activeWeather: ["任意天气"],
+    region: [{ value: "Codex_Galaxy_All", label: "全地区" }],
+    habitat: [{ value: "CHabitat_Habitat_InlandRiver", label: "河流" }],
+    activeSeasons: [{ value: "AllSeason", label: "全年" }],
+    activeTimes: [{ value: "Codex_Time_All", label: "全天" }],
+    activeWeather: [{ value: "WeatherMode_All", label: "任意天气" }],
   }),
   item(3, {
     name: "雪虫",
     quality: 3,
     classificationTags: [{ value: "102", label: "陆地生物" }],
-    region: ["禾夏H83区星屿特产"],
-    habitat: ["草地"],
-    activeSeasons: ["冬季", "春季"],
-    activeTimes: ["夜晚"],
-    activeWeather: ["雪天"],
+    region: [{ value: "Codex_Galaxy_Starsea_Hexia", label: "禾夏H83区星屿特产" }],
+    habitat: [{ value: "CHabitat_Habitat_Meadow", label: "草地" }],
+    activeSeasons: [
+      { value: "Winter", label: "冬季" },
+      { value: "Spring", label: "春季" },
+    ],
+    activeTimes: [{ value: "Codex_Time_Night", label: "夜晚" }],
+    activeWeather: [{ value: "WeatherMode_Snow", label: "雪天" }],
   }),
   item(4),
   item(5, {
     name: "Alpha",
     quality: 2,
-    activeSeasons: ["夏季"],
-    activeTimes: ["白天"],
-    activeWeather: ["晴天"],
+    activeSeasons: [{ value: "Summer", label: "夏季" }],
+    activeTimes: [{ value: "Codex_Time_Day", label: "白天" }],
+    activeWeather: [{ value: "WeatherMode_Sunny", label: "晴天" }],
   }),
 ];
 const series: CreatureSeries[] = [
@@ -84,11 +90,15 @@ const series: CreatureSeries[] = [
 ];
 const data = { items, series };
 
-it("零命中的固定时段筛选项仍使用客户端习性图标", () => {
+it("时段筛选按配置键关联客户端习性图标", () => {
   const icon = { file: "day.webp", tone: "original" as const };
-  const groups = filterGroups({ items: [], series: [], habitIcons: new Map([["白天", icon]]) });
+  const groups = filterGroups({
+    items,
+    series: [],
+    habitIcons: new Map([["Codex_Time_Day", icon]]),
+  });
   expect(groups.find((group) => group.key === "times")?.options).toContainEqual({
-    value: "白天",
+    value: "Codex_Time_Day",
     label: "白天",
     icon,
   });
@@ -96,13 +106,24 @@ it("零命中的固定时段筛选项仍使用客户端习性图标", () => {
 
 it("生物的多个地区和栖息地分别出现在筛选项中并可命中", () => {
   const creatures = {
-    items: [item(8, { region: ["东区", "西区"], habitat: ["河流", "湖泊"] })],
+    items: [
+      item(8, {
+        region: [
+          { value: "East", label: "东区" },
+          { value: "West", label: "西区" },
+        ],
+        habitat: [
+          { value: "CHabitat_Habitat_InlandRiver", label: "河流" },
+          { value: "Lake", label: "湖泊" },
+        ],
+      }),
+    ],
     series: [],
   };
   const groups = filterGroups(creatures);
   for (const [key, labels] of [
-    ["regions", ["东区", "西区"]],
-    ["habitats", ["河流", "湖泊"]],
+    ["regions", ["East", "West"]],
+    ["habitats", ["CHabitat_Habitat_InlandRiver", "Lake"]],
   ] as const) {
     expect(
       groups
@@ -129,30 +150,40 @@ describe("creature catalog", () => {
   });
   it("combines choices with OR and groups with AND", () => {
     expect(
-      ids(search({ categories: ["101", "102"], habitats: ["河流"], qualities: ["2", "3"] }).rows),
+      ids(
+        search({
+          categories: ["101", "102"],
+          habitats: ["CHabitat_Habitat_InlandRiver"],
+          qualities: ["2", "3"],
+        }).rows,
+      ),
     ).toEqual([1]);
   });
   it("matches individual seasons and includes year-round creatures", () => {
-    expect(ids(search({ seasons: ["春季"] }).rows)).toEqual([1, 2, 3]);
-    expect(ids(search({ seasons: ["夏季"] }).rows)).toEqual([1, 2, 5]);
-    expect(ids(search({ seasons: ["秋季"] }).rows)).toEqual([2]);
-    expect(ids(search({ seasons: ["全年"] }).rows)).toEqual([2]);
-    expect(ids(search({ seasons: ["夏季", "冬季"] }).rows)).toEqual([1, 2, 3, 5]);
+    expect(ids(search({ seasons: ["Spring"] }).rows)).toEqual([1, 2, 3]);
+    expect(ids(search({ seasons: ["Summer"] }).rows)).toEqual([1, 2, 5]);
+    expect(ids(search({ seasons: ["Autumn"] }).rows)).toEqual([2]);
+    expect(ids(search({ seasons: ["AllSeason"] }).rows)).toEqual([2]);
+    expect(ids(search({ seasons: ["Summer", "Winter"] }).rows)).toEqual([1, 2, 3, 5]);
   });
   it("includes unrestricted times and weather only for concrete conditions", () => {
-    expect(ids(search({ times: ["白天"], weather: ["雨天"] }).rows)).toEqual([1, 2]);
-    expect(ids(search({ times: ["夜晚"], weather: ["雪天"] }).rows)).toEqual([2, 3]);
-    expect(ids(search({ weather: ["晴天"] }).rows)).toEqual([2, 5]);
-    expect(ids(search({ times: ["全天"] }).rows)).toEqual([2]);
-    expect(ids(search({ weather: ["任意天气"] }).rows)).toEqual([2]);
+    expect(ids(search({ times: ["Codex_Time_Day"], weather: ["WeatherMode_Rain"] }).rows)).toEqual([
+      1, 2,
+    ]);
+    expect(
+      ids(search({ times: ["Codex_Time_Night"], weather: ["WeatherMode_Snow"] }).rows),
+    ).toEqual([2, 3]);
+    expect(ids(search({ weather: ["WeatherMode_Sunny"] }).rows)).toEqual([2, 5]);
+    expect(ids(search({ times: ["Codex_Time_All"] }).rows)).toEqual([2]);
+    expect(ids(search({ weather: ["WeatherMode_All"] }).rows)).toEqual([2]);
     expect(ids(search({ times: [missing], weather: [missing], seasons: [missing] }).rows)).toEqual([
       4,
     ]);
   });
   it("matches original region labels without inferred hierarchies", () => {
-    expect(ids(search({ regions: ["禾夏"] }).rows)).toEqual([1]);
-    expect(ids(search({ regions: ["全地区"] }).rows)).toEqual([2]);
-    expect(ids(search({ regions: ["禾夏H83区星屿特产"] }).rows)).toEqual([3]);
+    expect(ids(search({ regions: ["Codex_Galaxy_Hexia"] }).rows)).toEqual([1]);
+    expect(ids(search({ regions: ["Codex_Galaxy_All"] }).rows)).toEqual([2]);
+    expect(ids(search({ regions: ["Codex_Galaxy_Starsea_Hexia"] }).rows)).toEqual([3]);
   });
   it("supports overlapping series, ungrouped records and missing attributes", () => {
     expect(ids(search({ series: ["100", "101"] }).rows)).toEqual([1, 2, 3]);
@@ -162,11 +193,11 @@ describe("creature catalog", () => {
     expect(ids(search({ categories: [missing] }).rows)).toEqual([1, 2, 3, 4, 5]);
     const groups = filterGroups(data);
     expect(groups.find((group) => group.key === "seasons")?.options).toContainEqual({
-      value: "秋季",
-      label: "秋季",
+      value: "Spring",
+      label: "春季",
     });
     expect(groups.find((group) => group.key === "weather")?.options).toContainEqual({
-      value: "晴天",
+      value: "WeatherMode_Sunny",
       label: "晴天",
     });
     expect(groups.find((group) => group.key === "times")?.options).toContainEqual({

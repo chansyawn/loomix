@@ -27,13 +27,13 @@ export function furnitureDetailPresentation(
   } else {
     classificationFields.push(
       tags.furnitureType.length
-        ? catalogTagField("家具类型", tags.furnitureType)
-        : textField("家具类型", detail.record.furnitureType?.label),
+        ? catalogTagField(m.furniture_type(), tags.furnitureType)
+        : textField(m.furniture_type(), detail.record.furnitureType?.label),
     );
     fields.push(
       tags.furnitureSize.length
-        ? catalogTagField("占地尺寸", tags.furnitureSize)
-        : quantityField("占地尺寸", detail.record.size),
+        ? catalogTagField(m.footprint(), tags.furnitureSize)
+        : quantityField(m.footprint(), detail.record.size),
     );
     if (detail.record.inspoCards.length)
       sections.push(catalogCardsSection("inspoCard", detail.record.inspoCards, cards));

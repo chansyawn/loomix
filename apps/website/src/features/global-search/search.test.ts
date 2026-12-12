@@ -1,4 +1,5 @@
 import { expect, test } from "vite-plus/test";
+import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
 import { findResults, prepareSearch } from "./search";
 const rows = prepareSearch([
   { kind: "neighbor", id: 1, name: "蛮蛮", aliases: ["阿蛮", "Manna"] },
@@ -28,7 +29,27 @@ test("同名目的地各自保留，右侧类型与范围无关", () => {
 });
 test("全部空查询按展示类型各选一例，分类内空查询展示全部", () => {
   const examples = findResults(rows, "  ", "all");
-  expect(examples.map((row) => row.label)).toEqual(["装扮", "杂物", "装扮套装", "友邻", "工具"]);
+  expect(examples.map((row) => row.label)).toEqual(["装扮", "杂物", "套装", "友邻", "工具"]);
   expect(examples[0]?.key).toBe("item/60561");
   expect(findResults(rows, "", "catalog")).toHaveLength(4);
+});
+
+test("切换语言后按稳定类别选取示例并展示对应的集合和卡片名称", () => {
+  const original = getLocale;
+  try {
+    overwriteGetLocale(() => "en");
+    const localized = prepareSearch([
+      { kind: "item", itemKind: "dressUp", id: 1, name: "Jacket" },
+      { kind: "collection", memberKind: "dressUp", id: 2, name: "Summer" },
+      { kind: "card", cardKind: "inspoCard", id: 3, targetId: 4, name: "Chair" },
+    ]);
+    expect(findResults(localized, "", "all").map((row) => row.label)).toEqual([
+      "Clothing",
+      "Outfit sets",
+      "Inspo Card",
+      "Tools",
+    ]);
+  } finally {
+    overwriteGetLocale(original);
+  }
 });

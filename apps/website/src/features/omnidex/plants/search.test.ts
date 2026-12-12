@@ -30,14 +30,14 @@ describe("plant URL state", () => {
           q: 12,
           sort: "toString",
           categories: ["301", "未见分类", "301"],
-          galaxies: ["禾夏", "禾夏", false],
+          galaxies: ["1751027780", "1751027780", false],
           harvestCounts: ["2", "-1", "02", "__missing", 3],
           qualities: ["0", "9", "__missing", "0"],
         },
         series: {
           qualities: ["4", "invalid"],
-          galaxies: ["禾夏"],
-          flowerColors: ["白色", "白色", 3],
+          galaxies: ["1751027780"],
+          flowerColors: ["20024", "20024", 3],
         },
         seeds: {
           sort: "quality-desc",
@@ -56,11 +56,11 @@ describe("plant URL state", () => {
       items: {
         ...emptyQuery(),
         categories: ["301"],
-        galaxies: ["禾夏"],
+        galaxies: ["1751027780"],
         harvestCounts: ["2", "__missing"],
         qualities: ["0", "__missing"],
       },
-      series: { ...emptyQuery(), qualities: ["4"], flowerColors: ["白色"] },
+      series: { ...emptyQuery(), qualities: ["4"], flowerColors: ["20024"] },
       seeds: {
         ...emptyQuery(),
         series: ["95000"],
@@ -72,7 +72,7 @@ describe("plant URL state", () => {
   it("keeps independent view state and drops unsupported filters", () => {
     const search = plantsSearchSchema.parse({
       view: "series",
-      items: { q: "花", galaxies: ["禾夏"] },
+      items: { q: "花", galaxies: ["1751027780"] },
       series: { q: "春", qualities: ["1"], categories: ["301"] },
       seeds: { q: "种子", qualities: ["2"] },
     });

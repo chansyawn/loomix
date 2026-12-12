@@ -12,12 +12,7 @@ import { Separator } from "@/ui/components/separator";
 import { SidebarTrigger } from "@/ui/components/sidebar";
 import type { Ref } from "react";
 import { GlobalSearch } from "@/features/global-search/trigger";
-import {
-  findNavigationItem,
-  groupTitle,
-  navigationTitle,
-  type useSiteNavigation,
-} from "./navigation";
+import { findNavigationItem, type useSiteNavigation } from "./navigation";
 
 export function SiteHeader({
   actionsRef,
@@ -26,7 +21,7 @@ export function SiteHeader({
   ReturnLink,
 }: ReturnType<typeof useSiteNavigation> & { actionsRef: Ref<HTMLDivElement> }) {
   const { group, item } = findNavigationItem(activePath);
-  const parentTitle = item && navigationTitle(item.to, item.title);
+  const parentTitle = item?.title;
   const title = ReturnLink ? (detailTitle ?? m.detail()) : (parentTitle ?? m.not_found());
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 px-4">
@@ -42,7 +37,7 @@ export function SiteHeader({
               <BreadcrumbItem
                 className={group.hideTitleOnMobile ? "hidden md:inline-flex" : undefined}
               >
-                {groupTitle(group)}
+                {group.title}
               </BreadcrumbItem>
               <BreadcrumbSeparator
                 className={group.hideTitleOnMobile ? "hidden md:block" : undefined}
@@ -61,7 +56,7 @@ export function SiteHeader({
             <BreadcrumbPage className="min-w-0">
               {!ReturnLink && item?.compactTitle ? (
                 <>
-                  <span className="block truncate md:hidden">{m.nav_omnidex()}</span>
+                  <span className="block truncate md:hidden">{item.compactTitle}</span>
                   <span className="hidden truncate md:block">{title}</span>
                 </>
               ) : (

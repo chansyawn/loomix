@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { ListLoadError } from "@/features/wiki-pages/list-page/states";
 import { loadHairDyeingData } from "@/features/tools/hair-dyeing/data";
@@ -24,5 +25,5 @@ function DyeingRoute() {
 
 function DyeingError() {
   const router = useRouter();
-  return <ListLoadError title="染发配方暂时无法加载" onRetry={() => void router.invalidate()} />;
+  return <ListLoadError title={m.dye_error()} onRetry={() => void router.invalidate()} />;
 }

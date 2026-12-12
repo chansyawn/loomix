@@ -31,7 +31,7 @@ const dish: DishItem = {
       durationSeconds: 10,
     },
   ],
-  tastes: ["甜", "咸"],
+  tastes: ["sweet", "salty"],
   unlockCondition: null,
   slots: [],
   chanceSource: null,
@@ -50,7 +50,10 @@ describe("dish presentation", () => {
   it("formats tastes and combines basic and structured effect values", () => {
     expect(formatTastes(dish.tastes)).toBe("甜 / 咸");
     expect(formatTastes(null)).toBeNull();
-    expect(effectValues(dish)).toEqual(["增加 40 力气", "大力播洒 一阶"]);
+    expect(effectValues(dish)).toEqual([
+      { value: "strength-40", label: "增加 40 力气" },
+      { value: "1", label: "大力播洒 一阶" },
+    ]);
     expect(effectSummary(effectValues(dish))).toBe("增加 40 力气 · 大力播洒 一阶");
     expect(effectSummary(effectValues({ ...dish, strength: null, effects: null }))).toBeNull();
   });

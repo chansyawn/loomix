@@ -10,7 +10,7 @@ const artwork = import.meta.glob<string>("../../assets/home/*.webp", {
   query: "?url",
 });
 const entries = [
-  { ...catalogItem, title: omnidexNavigation.title },
+  catalogItem,
   neighborsItem,
   starseaItem,
   vignettesItem,
@@ -19,9 +19,10 @@ const entries = [
   ...omnidexNavigation.items.filter((item) => item.to !== catalogItem.to),
 ];
 
-export const desktopApps = entries.map(({ to, title, icon }) => ({
-  to,
-  title,
-  icon,
-  artwork: artwork[`../../assets/home${to}.webp`],
-}));
+export const desktopApps = () =>
+  entries.map(({ to, title, icon }) => ({
+    to,
+    title: to === catalogItem.to ? omnidexNavigation.title : title,
+    icon,
+    artwork: artwork[`../../assets/home${to}.webp`],
+  }));

@@ -55,14 +55,14 @@ export function FlowerLookup({ data }: { data: HairDyeingData }) {
             <div aria-live="polite" className="grid min-w-0 justify-items-start">
               <FlowerRelation flower={selected} />
               <span className="text-xs text-muted-foreground">
-                {m.dye_matching_color()} {selected.tag}
+                {m.dye_matching_color()} {data.colorLabels.get(selected.tag)}
               </span>
             </div>
             <Button
               variant="secondary"
               size="sm"
               autoFocus
-              aria-label={`更换花材，当前为${selected.name}`}
+              aria-label={m.flower_change({ name: selected.name })}
               onClick={() => {
                 returnFocusTo.current = selected.id;
                 setSelected(null);

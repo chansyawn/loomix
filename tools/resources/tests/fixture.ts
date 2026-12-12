@@ -7,6 +7,8 @@ import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
   createViewEncoder,
+  websiteViewLocales,
+  WebsiteResourceManifestSchema,
   datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
   searchIndexFile,
@@ -61,13 +63,13 @@ export async function writeFixture(directory: string, imageCount = 1, payloads?:
 }
 
 export async function writeDocuments(directory: string, dataset: Dataset, imageIndex: ImageIndex) {
-  const { locale, datasetId } = dataset.context;
+  const { datasetId } = dataset.context;
   async function writeDocument(key: string, data: unknown) {
     const bytes = Buffer.from(JSON.stringify(data));
     await writeFile(path.join(directory, key), bytes);
     return { sha256: sha256(bytes), bytes: bytes.length };
   }
-  const encode = createViewEncoder(imageIndex, locale);
+
   const emptyMap = new Map();
   const viewData: Record<string, unknown> = {
     "home/birthdays": [],
@@ -79,7 +81,12 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     "lists/starsea": { regions: [], islets: [] },
     "lists/vignettes": [],
     "tools/flowers": [],
-    "tools/hair-dyeing": { colors: [], flowersById: emptyMap, groupsByColors: emptyMap },
+    "tools/hair-dyeing": {
+      colors: [],
+      colorLabels: emptyMap,
+      flowersById: emptyMap,
+      groupsByColors: emptyMap,
+    },
     "tools/fertilizer": { blend: {}, index: {}, items: emptyMap },
   };
   const dressUp = {
@@ -142,12 +149,21 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     };
   }
   const files = [];
-  for (const kind of websiteViewPaths(dataset)) {
-    const file = viewFile(locale, kind);
-    const bytes = Buffer.from(JSON.stringify(encode(kind, viewData[kind])));
-    await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
-    await writeFile(path.join(directory, file), bytes);
-    files.push({ path: file, bytes: bytes.length, sha256: sha256(bytes) });
+  const languages = new Map();
+  for (const locale of websiteViewLocales) {
+    const localized = { ...dataset, context: { ...dataset.context, locale } };
+    const encode = createViewEncoder(imageIndex, locale);
+    for (const kind of websiteViewPaths(dataset)) {
+      const file = viewFile(locale, kind);
+      const bytes = Buffer.from(JSON.stringify(encode(kind, viewData[kind])));
+      await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
+      await writeFile(path.join(directory, file), bytes);
+      files.push({ path: file, bytes: bytes.length, sha256: sha256(bytes) });
+    }
+    languages.set(locale, {
+      dataset: await writeDocument(datasetFile(locale), localized),
+      searchIndex: await writeDocument(searchIndexFile(locale), buildSearchIndex(localized)),
+    });
   }
   const inventory = [
     ...new Map(
@@ -160,15 +176,10 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
   const manifest: WebsiteResourceManifest = {
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     datasetId,
-    locale,
+    locale: "zh-CN",
     source: dataset.source,
     imageIndex: await writeDocument(WEBSITE_IMAGE_INDEX_FILE, imageIndex),
-    languages: {
-      [locale]: {
-        dataset: await writeDocument(datasetFile(locale), dataset),
-        searchIndex: await writeDocument(searchIndexFile(locale), buildSearchIndex(dataset)),
-      },
-    },
+    languages: WebsiteResourceManifestSchema.shape.languages.parse(Object.fromEntries(languages)),
     views: { files, imageInventory: await writeDocument(WEBSITE_IMAGE_INVENTORY_FILE, inventory) },
   };
   await writeDocument(WEBSITE_RESOURCE_MANIFEST_FILE, manifest);

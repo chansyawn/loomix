@@ -90,16 +90,18 @@ async function packageExtraction(extraction: VerifiedExtraction) {
     const staging = fs.mkdtempSync(`${directory}.staging-`);
     try {
       await renderImages(staging, extraction);
-      const { project, tags } = readProjector(extractionDirectory, extraction.dataset);
+      const projector = readProjector(extractionDirectory, extraction.dataset);
       const translations = path.join(staging, "translations");
       fs.mkdirSync(translations);
       const base = path.join(translations, DATASET_FILE);
       writeJson(base, {
         ...extraction.dataset,
-        gameplayTags: tags.byLocale.get("zh-CN")!,
+        gameplayTags: projector.tags.byLocale.get("zh-CN")!,
       });
       for (const locale of translatedWebsiteLocales)
-        writeJson(path.join(translations, `${locale}.json`), project(locale));
+        writeJson(path.join(translations, `${locale}.json`), {
+          dataset: projector.project(locale).dataset,
+        });
       await runProcess(process.execPath, [
         path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
         path.join(staging, WEBSITE_RESOURCE_DIRECTORY),
@@ -111,7 +113,7 @@ async function packageExtraction(extraction: VerifiedExtraction) {
       const { validation, files, websiteFiles } = await validatePackageWebsite(
         staging,
         extraction.dataset,
-        tags,
+        projector,
       );
       writeJson(path.join(staging, VALIDATION_FILE), validation);
       assertPackageFileSet(staging, files);

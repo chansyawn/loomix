@@ -1,3 +1,5 @@
+import { appManifestLocale } from "../src/features/install-app/manifest.ts";
+import { appManifestResponse } from "../src/features/install-app/manifest-response.ts";
 import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { expect, test, vi } from "vite-plus/test";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -21,6 +23,12 @@ const previewOrigin = "https://pr-42.preview.loomix.fun";
 
 function previewResponse(pathname: string, onlineBinding = binding): Response {
   const headers = { "x-robots-tag": "noindex" };
+  const appLocale = appManifestLocale(pathname);
+  if (appLocale) {
+    const response = appManifestResponse("GET", appLocale);
+    response.headers.set("x-robots-tag", "noindex");
+    return response;
+  }
   if (pathname === "/resource-binding.json") return Response.json(onlineBinding, { headers });
   if (pathname === "/")
     return new Response(null, { status: 307, headers: { location: "/zh-hant" } });
@@ -52,6 +60,21 @@ test.each(["/zh-hans", "/logo.png"])(
     });
     await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow(
       `Preview ${pathname} returned HTTP 503`,
+    );
+  },
+);
+
+test.each([{ lang: "en" }, { name: "wrong" }, { short_name: "wrong" }, { start_url: "/" }])(
+  "拒绝日语应用清单中的错误字段 %j",
+  async (patch) => {
+    const request: typeof fetch = async (input) => {
+      const path = new URL(input instanceof Request ? input.url : input).pathname;
+      const response = previewResponse(path);
+      if (path !== "/ja/manifest.webmanifest") return response;
+      return Response.json({ ...(await response.json()), ...patch }, { headers: response.headers });
+    };
+    await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow(
+      "invalid app manifest for ja",
     );
   },
 );
@@ -100,10 +123,10 @@ test.each([
     return previewResponse(url.pathname, { ...binding, ...patch });
   });
   await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow("资源绑定不符");
-  expect(request).toHaveBeenCalledTimes(7);
+  expect(request).toHaveBeenCalledTimes(11);
 });
 
-test("空详情和空图片的预览包仅以预览来源下载五个资源样本", async () => {
+test("空详情和空图片的预览包以预览来源抽查四语索引与列表", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-preview-resources-"));
   try {
     await writeFixture(directory, 0);
@@ -142,11 +165,14 @@ test("空详情和空图片的预览包仅以预览来源下载五个资源样�
         "/zh-hant",
         "/en",
         "/ja",
+        ...["zh-hans", "zh-hant", "en", "ja"].map((locale) => `/${locale}/manifest.webmanifest`),
         "/resource-binding.json",
         "/releases/current/_complete.json",
         "/releases/current/resource-manifest.json",
-        "/releases/current/zh-CN/lists/plants/items.json",
-        "/releases/current/zh-CN/search-index.json",
+        ...["zh-CN", "zh-Hant", "en", "ja"].flatMap((locale) => [
+          `/releases/current/${locale}/lists/plants/items.json`,
+          `/releases/current/${locale}/search-index.json`,
+        ]),
         "/releases/current/image-inventory.json",
       ].sort(),
     );

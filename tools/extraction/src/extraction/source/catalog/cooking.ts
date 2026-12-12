@@ -40,7 +40,13 @@ export function readCookingRecipes(
         difficulty: tables.text(difficulty, 1),
         unlockCondition: rawCondition ? parseUnlockCondition(rawCondition) : null,
         cookware: cookware.length === 1 ? tables.string(cookware[0], 1) : null,
-        tastes: rawTaste ? TastesSchema.parse([...new Set(rawTaste.split("|"))]) : null,
+        tastes: rawTaste
+          ? TastesSchema.parse(
+              [...new Set(rawTaste.split("|"))].map((value) =>
+                value === "甜" ? "sweet" : value === "咸" ? "salty" : null,
+              ),
+            )
+          : null,
         slots: slotsByRecipe.get(tables.id(row))!,
         chanceSource: chance.byProduct.get(tables.uint(row, 4)!)?.value ?? null,
       };

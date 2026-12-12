@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
@@ -35,7 +36,7 @@ export function PlantsPage({
   );
   const { layout } = layoutState;
   const presentation = listPresentation(view);
-  const viewLabel = tabs.find((tab) => tab.value === view)!.label;
+  const viewLabel = tabs().find((tab) => tab.value === view)!.label;
   const result = queryPlants(data, query);
   const resultKey = JSON.stringify([view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
@@ -53,26 +54,26 @@ export function PlantsPage({
   const columns = plantsTableColumns(view, data);
   return (
     <ListPage
-      title={title}
-      tabs={tabs.map((tab) => ({ ...tab, count: viewCounts[tab.value] }))}
+      title={title()}
+      tabs={tabs().map((tab) => ({ ...tab, count: viewCounts[tab.value] }))}
       view={view}
       onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
     >
       <ListToolbar
-        title={title}
+        title={title()}
         searchLabel={presentation.searchLabel}
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
         sort={{
           value: query.sort,
-          options: view === "seeds" ? seedSortOptions : sortOptions,
+          options: view === "seeds" ? seedSortOptions() : sortOptions(),
           onChange: (sort) => update({ sort }),
         }}
         {...layoutState}
         filters={
           <FilterPanel
-            title={`筛选${viewLabel}`}
+            title={m.filter_title({ title: viewLabel })}
             groups={groups}
             query={query}
             total={result.total}
@@ -93,7 +94,7 @@ export function PlantsPage({
         rows={result.rows}
         columns={columns}
         getRowId={(row) => String(row.id)}
-        label={`${viewLabel}表格`}
+        label={m.table_title({ title: viewLabel })}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}

@@ -132,7 +132,7 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
         {guidePlatform && <InstallGuideSteps guide={installGuides[guidePlatform]} />}
         <Collapsible>
           <CollapsibleTrigger render={<Button variant="secondary" size="sm" />}>
-            {guidePlatform ? "其他平台" : "查看各平台安装步骤"}
+            {guidePlatform ? m.additional_platforms() : m.install_platforms()}
             <ChevronDownIcon
               aria-hidden="true"
               data-icon="inline-end"

@@ -11,17 +11,23 @@ const named = z.strictObject({ id: IdSchema, name: label });
 const pictured = named.extend({ image });
 const cardRow = pictured.extend({ quality: QualitySchema.nullable() });
 const describedRow = cardRow.extend({ description: label.nullable() });
-const plantRow = describedRow.extend({ flowerColors: labels, seeds: pictured.array() });
-const option = z.strictObject({
-  value: label,
-  label,
-  localized: z.boolean().optional(),
+const choice = z.strictObject({ value: label, label });
+const plantRow = describedRow.extend({ flowerColors: choice.array(), seeds: pictured.array() });
+const option = choice.extend({
   icon: z.strictObject({ file: label, tone: z.enum(["original", "monochrome"]) }).optional(),
 });
 const facet = z.strictObject({ label, options: option.array(), fullWidth: z.boolean().optional() });
 const plantFacets = facet
   .extend({
-    key: z.enum(["categories", "qualities", "galaxies", "series", "harvestCounts", "flowerColors"]),
+    key: z.enum([
+      "groups",
+      "categories",
+      "qualities",
+      "galaxies",
+      "series",
+      "harvestCounts",
+      "flowerColors",
+    ]),
   })
   .array();
 const dishFacets = facet
@@ -64,15 +70,9 @@ export const omnidexTabSchemas = {
     view: z.literal("items"),
     rows: plantRow
       .extend({
-        classificationTags: z
-          .strictObject({
-            value: label,
-            label,
-            chipLabel: label.optional(),
-            localized: z.boolean().optional(),
-          })
-          .array(),
-        originGalaxy: labels.nullable(),
+        classificationTags: choice.extend({ chipLabel: label.optional() }).array(),
+        group: choice.nullable(),
+        originGalaxy: choice.array().nullable(),
         harvestCount: count.nullable(),
       })
       .array(),
@@ -83,7 +83,7 @@ export const omnidexTabSchemas = {
     rows: plantRow
       .extend({
         categories: labels,
-        galaxies: labels,
+        galaxies: choice.array(),
         harvestCounts: count.array(),
         memberCount: count.nullable(),
       })
@@ -124,12 +124,12 @@ export const omnidexTabSchemas = {
     view: z.literal("items"),
     rows: cardRow
       .extend({
-        difficulty: label.nullable(),
+        difficulty: choice.nullable(),
         tastes: CookingRecipeSchema.shape.tastes,
-        galaxyFlavor: labels.nullable(),
-        cookware: label.nullable(),
-        unlockLabel: label.nullable(),
-        effectLabels: labels,
+        galaxyFlavor: choice.array().nullable(),
+        cookware: choice.nullable(),
+        unlock: choice.nullable(),
+        effects: choice.array(),
       })
       .array(),
     facets: dishFacets,

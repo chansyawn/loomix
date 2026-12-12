@@ -21,7 +21,8 @@ export const datasetFixture = (): Dataset => emptyDataset(context, source);
 
 export const vignette = (id = 1002): Vignette => ({
   id,
-  name: { zh: "微风花丛地", en: "Breezy Flowerbed" },
+  name: "微风花丛地",
+  aliases: ["Breezy Flowerbed"],
   illustration: { assetId: "flowerbed", variant: "illustration" },
   stars: 2,
   footprint: { width: 6, height: 6 },
@@ -32,7 +33,7 @@ export const vignette = (id = 1002): Vignette => ({
       support: null,
       quantity: { configured: 6, displayed: 6 },
       area: null,
-      label: { zh: "任意花株", en: "Any Flower" },
+      label: "任意花株",
       examples: [],
     },
   ],
@@ -64,7 +65,7 @@ export const plant = (id: number): ItemOf<"plant"> => ({
   ...listed,
   id,
   kind: "plant",
-  flowerColors: null,
+  flowerColorTagIds: null,
   drops: null,
 });
 export const dish = (id: number): ItemOf<"dish"> => ({

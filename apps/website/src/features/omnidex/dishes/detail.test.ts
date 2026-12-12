@@ -13,9 +13,12 @@ const first: DishItem = {
   quality: 2,
   difficultyIcon: null,
   cookwareIcon: null,
-  difficulty: "中等",
-  galaxyFlavor: ["星屿", "禾夏"],
-  cookware: "烤架",
+  difficulty: { value: "2", label: "中等" },
+  galaxyFlavor: [
+    { value: "1234", label: "星屿" },
+    { value: "1829417119", label: "禾夏" },
+  ],
+  cookware: { value: "1", label: "烤架" },
   strength: null,
   effects: [
     {
@@ -27,7 +30,7 @@ const first: DishItem = {
       durationSeconds: 30,
     },
   ],
-  tastes: ["甜"],
+  tastes: ["sweet"],
   unlockCondition: { kind: "chefLevelGreaterOrEqual", level: 5 },
   slots: [],
   chanceSource: null,

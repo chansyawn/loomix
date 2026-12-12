@@ -58,11 +58,17 @@ vp run --no-cache resources verify --local
 
 产物位置见阶段清单的 `outputs`。查候选和排除项用 `client-read-records.json`，查最终字段依据用 `field-evidence.json`。客户端源路径以快照根目录为准。
 
-核对友邻装扮的玩家同款、引用物品的描述或菜肴厨具时，表来源中的 `rawUint` 是 `fields` 所指单列的客户端原值。即使目标物品、中文描述或厨具名称未能解析，也可以用这个编号回查配置。
+核对友邻服饰的玩家同款、引用物品的描述或菜肴厨具时，表来源中的 `rawUint` 是 `fields` 所指单列的客户端原值。即使目标物品、中文描述或厨具名称未能解析，也可以用这个编号回查配置。
 
 **查原图**时打开提取结果目录。客户端图标在 `client-icons.json` 中按业务 ID 查 `image.object`（图鉴页签需同时匹配 `groupId` 和 `id`）。友邻头像、房屋、图纸和日记在 `neighbor-images.json` 中按 `neighborId` 查槽位的 `object`。用该值匹配同目录 `originals.json` 的 `object`，按 `file` 打开 PNG。[图标索引结构](src/extraction/client-icons/model.ts) · [友邻原图索引结构](src/extraction/neighbor-images/model.ts)
 
 旧提取结果缺少索引时，运行 `vp run @loomix/extraction#init`，再用 `vp run @loomix/extraction#extract --environment <环境ID>` 重新提取。只查原图无需打包或安装。
+
+## 多语言资料
+
+提取结果封存简中原文和字段依据。打包时依据同一份客户端数据生成繁中、英文和日文资料。对照[逐字段投影](src/resource-package/localization/project.ts)与[物品和商店取词](src/resource-package/localization/catalog.ts)核对文本键、配置行和列。图鉴页签取表 36 的 `subgroupId`，补录物品不推断页签。花色取物品表字段 9 解析出的颜色标签。友邻星系取表 643 的星球记录。小栖地摆放规则取表 297 字段 3，任务提示使用各自的文本键。
+
+缺少必需译文、同一字段出现冲突译文或配置与预期原文不符时，按报错中的语言、条目及字段复核来源。万礼馆等专名要核对短名与说明的对应关系。没有独立译文来源的已确认生物内联描述在其他语言留空，条目 ID 记在资源包 `validation.json` 的 `translations[].missingCreatureDescriptions` 中。换版后若补齐客户端文本，复核并移除相应例外。
 
 ## 玩法标签名称
 

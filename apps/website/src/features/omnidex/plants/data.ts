@@ -3,6 +3,7 @@ import type { View } from "./search";
 import type { OmnidexTabDocument } from "@loomix/schema/website-resources";
 import type { OmnidexIndexes } from "../data/indexes";
 import { cardSummary, imageSummary } from "../data/entry";
+import { optionImages } from "../data/concept-images";
 import { buildPlantsData } from "./catalog";
 import { filterGroups } from "./query";
 import { plantSeedHarvestCount, type PlantItem, type PlantsData, type PlantSeries } from "./model";
@@ -11,7 +12,7 @@ export type { PlantsData } from "./model";
 export type PlantsTab<V extends View = View> = OmnidexTabDocument<`lists/plants/${V}`>;
 type TabSource = Pick<
   PlantsData,
-  "items" | "series" | "seeds" | "stocks" | "itemRefs" | "categoryIcons"
+  "items" | "series" | "seeds" | "stocks" | "itemRefs" | "groupIcons"
 >;
 export function projectPlants({
   catalog,
@@ -21,7 +22,8 @@ export function projectPlants({
   icons,
 }: OmnidexIndexes): PlantsData {
   const data = buildPlantsData(catalog, imageIndex, ingredientItemsById, tagIndex);
-  return { ...data, categoryIcons: icons.tabs.get(2)?.byName };
+  const groupIcons = icons.tabs.get(2)?.byId;
+  return { ...data, groupIcons: groupIcons && optionImages(groupIcons) };
 }
 
 function plantRow(entry: PlantItem | PlantSeries) {
@@ -49,6 +51,7 @@ const projectTab: {
     rows: items.map((item) => ({
       ...plantRow(item),
       classificationTags: item.classificationTags,
+      group: item.group,
       originGalaxy: item.originGalaxy,
       harvestCount: item.harvestCount,
     })),

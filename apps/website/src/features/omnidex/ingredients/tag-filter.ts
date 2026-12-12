@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { FilterGroup, FilterOption } from "../filter-types";
 import {
   INGREDIENT_USAGE_EXCLUDED,
@@ -50,7 +51,6 @@ function buildOption(
   return {
     value: String(tag.id),
     label: tag.name,
-    localized: true,
     chipLabel: namePath.join(" / "),
     count,
     disabled: count === 0,
@@ -66,10 +66,14 @@ export function ingredientFilterGroups(
 ): FilterGroup<IngredientTagGroupKey>[] {
   return INGREDIENT_TAG_GROUPS.map((config, index) => ({
     key: config.key,
-    label: config.label,
+    label: {
+      ingredientCategories: m.category,
+      ingredientColors: m.color,
+      ingredientQualities: m.ingredient_grade,
+    }[config.key](),
     tree: true,
     selectionMode: "independent",
-    ...(index === 0 ? { description: "父级包含子级；同组内满足任一，不同组同时满足。" } : {}),
+    ...(index === 0 ? { description: m.facet_hint() } : {}),
     options: source.groupRootIds[config.key].map((id) =>
       buildOption(source, source.byId.get(id)!, counts, []),
     ),

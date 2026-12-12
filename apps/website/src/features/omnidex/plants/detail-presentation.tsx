@@ -42,7 +42,7 @@ export function plantsDetailPresentation(
     const { record } = detail;
     const fields: DetailField[] = [];
     if (detail.kind === "harvestablePlant")
-      addRelationField(fields, "可收获", "plant-harvest", [detail.record.harvest]);
+      addRelationField(fields, m.harvestable(), "plant-harvest", [detail.record.harvest]);
     const sourceFields: DetailField[] = [];
     addSeedField(sourceFields, detail.seeds);
     return {
@@ -65,14 +65,21 @@ function plantOrSeriesPresentation(
   const { record } = detail;
   const summary = record.summary;
   const fields: DetailField[] =
-    detail.kind === "item" ? [catalogTagField("产区", origins)] : plantSeriesFields(detail.record);
+    detail.kind === "item"
+      ? [catalogTagField(m.label_growing_region(), origins)]
+      : plantSeriesFields(detail.record);
   const sourceFields: DetailField[] = [];
   const resultFields: DetailField[] = summary.harvestCounts.length
-    ? [quantityField("收获茬数", `${summary.harvestCounts.join("、")} 茬`)]
+    ? [
+        quantityField(
+          m.label_harvest_count(),
+          m.harvest_times({ count: summary.harvestCounts.join("、") }),
+        ),
+      ]
     : [];
   const sections: DetailSection[] = [];
   if (detail.kind === "item") {
-    addRelationField(sourceFields, "来源植株", "plant-stocks", detail.stocks);
+    addRelationField(sourceFields, m.source_plant(), "plant-stocks", detail.stocks);
     if (detail.matureForms.length)
       sourceFields.push({
         kind: "entries",
@@ -86,12 +93,12 @@ function plantOrSeriesPresentation(
           destination: catalogEntryLocation(stage),
           links: seeds.map((seed) => ({
             id: seed.id,
-            name: `${seed.name}的生长阶段`,
+            name: m.seed_growth({ name: seed.name }),
             destination: { ...catalogEntryLocation(seed), hash: "plant-growth-heading" },
           })),
         })),
       });
-    addRelationField(sourceFields, "来源树木", "plant-source-trees", detail.sourceTrees, {
+    addRelationField(sourceFields, m.source_tree(), "plant-source-trees", detail.sourceTrees, {
       collapsible: false,
     });
     addSeedField(sourceFields, detail.seeds);

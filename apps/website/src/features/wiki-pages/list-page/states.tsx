@@ -1,4 +1,3 @@
-import { localizedLabel } from "@/features/localization/display-label";
 import { m } from "@/paraglide/messages.js";
 import { SearchXIcon, WifiOffIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
@@ -19,11 +18,7 @@ export function ListEmpty({ title, onClear }: { title: string; onClear?: () => v
           <SearchXIcon />
         </EmptyMedia>
         <EmptyTitle>
-          <h2>
-            {onClear
-              ? m.list_no_matches({ title: localizedLabel(title) })
-              : m.list_empty({ title: localizedLabel(title) })}
-          </h2>
+          <h2>{onClear ? m.list_no_matches({ title: title }) : m.list_empty({ title: title })}</h2>
         </EmptyTitle>
         {onClear && <EmptyDescription>{m.try_different_keywords()}</EmptyDescription>}
       </EmptyHeader>

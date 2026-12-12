@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { cn } from "@/ui/lib/utils";
 import type { NeighborDetail } from "./data";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -20,7 +21,7 @@ export function StoryParagraph({
     <ResourceImage
       variant="illustration"
       image={paragraph.image}
-      alt={`${title} · 插图 ${sequence}`}
+      alt={m.story_illustration({ title, sequence })}
       className={cn(
         "mx-auto w-full rounded-lg bg-story-illustration p-2 **:[[role=img]]:text-story-illustration-foreground",
         layout === "portrait-image" ? "aspect-2/3" : "aspect-square",

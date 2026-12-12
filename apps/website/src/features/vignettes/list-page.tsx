@@ -29,7 +29,7 @@ export function VignetteListPage({
 }) {
   const visible = filterVignettes(entries, search);
   const origin = { search, index: historyIndex };
-  const { toolbar, choice, options, grid } = vignetteListPresentation;
+  const { toolbar, choice, options, grid } = vignetteListPresentation();
   const layoutState = useListLayout(search.layout, (layout) => onChange({ layout }));
   const clear = () => onChange(vignetteSearchDefaults);
   const chips = choiceFilterChips(

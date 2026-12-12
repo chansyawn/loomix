@@ -6,7 +6,7 @@ import { Empty, EmptyDescription } from "@/ui/components/empty";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import { LookupFilters, QualityFilter, TargetFilter } from "./filters";
 import type { HairDyeingData } from "./model";
-import { matchesQuality, recipeName } from "./query";
+import { matchesQuality, recipeKey, recipeName } from "./query";
 import { CandidateShades, RecipeMaterials, ResultCount } from "./recipe-materials";
 
 export function ColorLookup({ data }: { data: HairDyeingData }) {
@@ -17,7 +17,7 @@ export function ColorLookup({ data }: { data: HairDyeingData }) {
   const recipes = data.availableRecipes.filter(
     (recipe) => recipe.group?.id === targetId && matchesQuality(recipe, quality),
   );
-  const selected = recipes.find((recipe) => recipeName(recipe) === choice) ?? recipes[0];
+  const selected = recipes.find((recipe) => recipeKey(recipe) === choice) ?? recipes[0];
   if (!target)
     return (
       <Empty>
@@ -46,16 +46,16 @@ export function ColorLookup({ data }: { data: HairDyeingData }) {
             <ToggleGroup
               aria-label={m.available_recipes()}
               className="max-w-full flex-wrap"
-              value={[recipeName(selected)]}
+              value={[recipeKey(selected)]}
               onValueChange={([next]) => {
                 if (next) setChoice(next);
               }}
             >
               {recipes.map((recipe) => {
-                const name = recipeName(recipe);
+                const key = recipeKey(recipe);
                 return (
-                  <ToggleGroupItem key={name} value={name}>
-                    {name}
+                  <ToggleGroupItem key={key} value={key}>
+                    {recipeName(data, recipe)}
                   </ToggleGroupItem>
                 );
               })}

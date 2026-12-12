@@ -20,7 +20,7 @@
 
 本地资源包和公开版本共用 `resource-manifest.json`。清单顶层 `formatVersion` 对应发布 ID 的 `fxx`。公开版本在语言目录中包含 `<locale>/dataset.json`、`<locale>/search-index.json` 和按页面生成的派生文档，在根目录中包含共享的 `image-index.json` 和全量图片库存。网站按入口加载派生文档。独立消费者可以通过图片索引中的 `sha256` 访问资源域名下的 `/images/<sha256>.webp`。
 
-上传完成后，发布按版本前缀批量核对对象和字节数。公网验收按清单逐份校验 SHA-256、字节数和 CORS，并复核全量资料与图片库存的引用关系。
+本地校验和发布预演先核对 `zh-CN`、`zh-Hant`、`en`、`ja` 四套文档的语言、来源、资料集 ID 与索引。上传完成后，发布按版本前缀批量核对对象和字节数。公网验收按清单逐份校验 SHA-256、字节数和 CORS，并复核全量资料与图片库存的引用关系。
 
 仅上传或要指定输入目录、目标桶时，用 `vp run resources upload --content <目录> --bucket <桶>`。相对目录以仓库根目录为准。`upload` 不运行网站专属检查，也不更新网站地址。`--dry-run` 离线校验并返回候选 ID；正式执行 `publish` 时才比较远程内容并决定是否占号。
 

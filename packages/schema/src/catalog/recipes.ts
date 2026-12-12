@@ -35,7 +35,7 @@ export const UnlockConditionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("chefLevelGreaterOrEqual"), level: IdSchema }),
   z.strictObject({ kind: z.literal("learnCookRecipeInCategory"), categoryId: IdSchema }),
 ]);
-export const TastesSchema = z.array(z.enum(["甜", "咸"])).min(1);
+export const TastesSchema = z.array(z.enum(["sweet", "salty"])).min(1);
 export const CookingRecipeSchema = z.strictObject({
   difficultyId: IdSchema.nullable(),
   cookwareId: IdSchema.nullable(),

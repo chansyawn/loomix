@@ -1,89 +1,87 @@
+import { m } from "@/paraglide/messages.js";
 import { facetOptions, matchesFacet } from "../data/tag-facets";
 import { getLocale } from "@/paraglide/runtime.js";
-import { filterValues, withOptionIcons } from "../filter-types";
+import { choiceOptions, filterValues, withOptionIcons } from "../filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { CreatureItem, CreatureSeries } from "./model.ts";
 import { indexMembership } from "../data/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
 import { qualityNames } from "@/features/omnidex/quality";
 import type { CreaturesData } from "./data";
-import { missing, ungrouped, seasons, times, weather } from "./search";
+import { missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 
-function options(values: (string | null)[]) {
-  return [...new Set(values.map((value) => value || missing))]
-    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, getLocale())))
-    .map((value) => ({ value, label: value === missing ? "未提供" : value }));
-}
 export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
-  const withMissing = (values: string[], hasMissing: boolean) =>
-    values
-      .map((value) => ({ value, label: value }))
-      .concat(hasMissing ? [{ value: missing, label: "未提供" }] : []);
   return [
     {
       key: "categories",
-      label: "分类",
+      label: m.category(),
       options: facetOptions(data.items.flatMap((row) => row.classificationTags)),
     },
     {
       key: "qualities",
-      label: "品阶",
+      label: m.quality(),
       options: qualityNames
-        .map((label, value) => ({ value: String(value), label }))
+        .map((label, value) => ({ value: String(value), label: label() }))
         .concat(
           [...data.items, ...data.series].some((row) => row.quality === null)
-            ? [{ value: missing, label: "未提供" }]
+            ? [{ value: missing, label: m.missing() }]
             : [],
         ),
     },
     {
       key: "regions",
-      label: "地区",
-      options: options(data.items.flatMap((row) => filterValues(row.region, missing))),
+      label: m.label_region(),
+      options: choiceOptions(
+        data.items.map((row) => row.region),
+        missing,
+      ),
       fullWidth: true,
     },
     {
       key: "habitats",
-      label: "栖息地",
-      options: options(data.items.flatMap((row) => filterValues(row.habitat, missing))),
+      label: m.label_habitat(),
+      options: choiceOptions(
+        data.items.map((row) => row.habitat),
+        missing,
+      ),
     },
     {
       key: "seasons",
-      label: "出没季节",
-      options: withMissing(
-        seasons,
-        data.items.some((row) => !row.activeSeasons?.length),
+      label: m.label_active_season(),
+      options: choiceOptions(
+        data.items.map((row) => row.activeSeasons),
+        missing,
       ),
     },
     {
       key: "times",
-      label: "出没时段",
+      label: m.label_active_time(),
       options: withOptionIcons(
-        withMissing(
-          times,
-          data.items.some((row) => !row.activeTimes?.length),
+        choiceOptions(
+          data.items.map((row) => row.activeTimes),
+          missing,
         ),
         data.habitIcons,
       ),
     },
     {
       key: "weather",
-      label: "出没天气",
+      label: m.label_active_weather(),
       options: withOptionIcons(
-        withMissing(
-          weather,
-          data.items.some((row) => !row.activeWeather?.length),
+        choiceOptions(
+          data.items.map((row) => row.activeWeather),
+          missing,
         ),
         data.habitIcons,
       ),
     },
     {
       key: "series",
-      label: "所属系列",
+      label: m.belongs_to_series(),
       options: data.series
         .map((group) => ({ value: String(group.id), label: group.name }))
-        .concat([{ value: ungrouped, label: "未归入系列" }]),
+        .concat([{ value: ungrouped, label: m.label_ungrouped_series() }]),
       fullWidth: true,
     },
   ];
@@ -91,7 +89,11 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
 function matches(selected: string[], values: string[]): boolean {
   return selected.length === 0 || selected.some((value) => values.includes(value));
 }
-function matchesCondition(selected: string[], raw: string[] | null, universal: string): boolean {
+function matchesCondition(
+  selected: string[],
+  raw: CreatureItem["activeTimes"],
+  universal: string,
+): boolean {
   const values = filterValues(raw, missing);
   return (
     selected.length === 0 ||
@@ -120,9 +122,9 @@ export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery
         query.series,
         memberships.get(row.id)?.map((group) => String(group.id)) ?? [ungrouped],
       ) &&
-      matchesCondition(query.seasons, row.activeSeasons, "全年") &&
-      matchesCondition(query.times, row.activeTimes, "全天") &&
-      matchesCondition(query.weather, row.activeWeather, "任意天气")
+      matchesCondition(query.seasons, row.activeSeasons, "AllSeason") &&
+      matchesCondition(query.times, row.activeTimes, "Codex_Time_All") &&
+      matchesCondition(query.weather, row.activeWeather, "WeatherMode_All")
     );
   });
   if (query.sort !== "original")

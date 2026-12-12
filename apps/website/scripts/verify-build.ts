@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { builtResourceBindingFile } from "./built-resource.ts";
 
 const client = new URL("../dist/client/", import.meta.url);
@@ -10,7 +10,6 @@ if (
 if (!existsSync(new URL("logo.png", client))) {
   throw new Error("Website logo is missing from the client build");
 }
-JSON.parse(readFileSync(new URL("manifest.webmanifest", client), "utf8"));
 for (const icon of ["icons/app-192.png", "icons/app-512.png", "icons/apple-touch-icon.png"]) {
   if (!existsSync(new URL(icon, client))) {
     throw new Error(`Website app icon is missing from the client build: ${icon}`);

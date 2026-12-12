@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { Skeleton } from "@/ui/components/skeleton";
@@ -16,7 +17,7 @@ function VignetteStars({ stars }: { stars: number }) {
   return (
     <svg
       role="img"
-      aria-label={`${stars} 星`}
+      aria-label={m.readable_stars({ stars })}
       viewBox="0 0 390 204"
       className="pointer-events-none absolute inset-0 size-full"
     >

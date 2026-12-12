@@ -1,7 +1,8 @@
+import { m } from "@/paraglide/messages.js";
 import { stockCategoryLabel } from "./stock-category";
 import { facetOptions, matchesFacet } from "../data/tag-facets";
 import { getLocale } from "@/paraglide/runtime.js";
-import { filterValues } from "../filter-types";
+import { choiceOptions, filterValues, withOptionIcons } from "../filter-types";
 import { indexMembership } from "../data/membership";
 import type { PlantsTab } from "./data";
 import { plantSeedHarvestCount, seedSeries, type PlantsData } from "./model";
@@ -17,18 +18,18 @@ export type FilterGroup = ListFilterGroup<FilterKey>;
 function options(values: (string | null)[]): Option[] {
   return [...new Set(values.map((value) => (value ? value : missing)))]
     .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, getLocale())))
-    .map((value) => ({ value, label: value === missing ? "未提供" : value }));
+    .map((value) => ({ value, label: value === missing ? m.missing() : value }));
 }
 
 export function filterGroups(
-  data: Pick<PlantsData, "stocks" | "seeds" | "items" | "series">,
+  data: Pick<PlantsData, "stocks" | "seeds" | "items" | "series" | "groupIcons">,
   view: View = "items",
 ): FilterGroup[] {
   if (view === "stocks")
     return [
       {
         key: "categories",
-        label: "分类",
+        label: m.category(),
         options: facetOptions(
           data.stocks.map(({ stockCategory }) => ({
             value: stockCategory,
@@ -45,7 +46,7 @@ export function filterGroups(
     return [
       {
         key: "harvestCounts",
-        label: "收获茬数",
+        label: m.label_harvest_count(),
         options: options(
           data.seeds
             .map(plantSeedHarvestCount)
@@ -54,61 +55,75 @@ export function filterGroups(
       },
       {
         key: "series",
-        label: "所属系列",
+        label: m.belongs_to_series(),
         options: data.series
           .filter((group) => usedSeriesIds.has(group.id))
           .map((group) => ({ value: String(group.id), label: group.name }))
-          .concat(complete ? [{ value: ungrouped, label: "未归入系列" }] : []),
+          .concat(complete ? [{ value: ungrouped, label: m.label_ungrouped_series() }] : []),
         fullWidth: true,
       },
     ];
   }
   const groups: FilterGroup[] = [
     {
+      key: "groups",
+      label: m.omnidex_group(),
+      options: withOptionIcons(
+        facetOptions(data.items.flatMap((row) => (row.group ? [row.group] : []))).sort(
+          (left, right) => Number(left.value) - Number(right.value),
+        ),
+        data.groupIcons,
+      ),
+    },
+    {
       key: "flowerColors",
-      label: "花色",
-      options: options(
-        data.items.flatMap((row) => (row.flowerColors?.length ? row.flowerColors : [null])),
+      label: m.label_flower_color(),
+      options: choiceOptions(
+        data.items.map((row) => row.flowerColors),
+        missing,
       ),
     },
     {
       key: "categories",
-      label: "分类",
+      label: m.category(),
       options: facetOptions(data.items.flatMap((row) => row.classificationTags)),
     },
     {
       key: "qualities",
-      label: "品阶",
+      label: m.quality(),
       options: qualityNames
-        .map((label, value) => ({ value: String(value), label }))
+        .map((label, value) => ({ value: String(value), label: label() }))
         .concat(
           [...data.items, ...data.series].some((row) => row.quality === null)
-            ? [{ value: missing, label: "未提供" }]
+            ? [{ value: missing, label: m.missing() }]
             : [],
         ),
     },
     {
       key: "galaxies",
-      label: "产区",
-      options: options(data.items.flatMap((row) => filterValues(row.originGalaxy, missing))),
+      label: m.label_growing_region(),
+      options: choiceOptions(
+        data.items.map((row) => row.originGalaxy),
+        missing,
+      ),
       fullWidth: true,
     },
     {
       key: "series",
-      label: "所属系列",
+      label: m.belongs_to_series(),
       options: data.series
         .filter((group) => group.plantIds !== null)
         .map((group) => ({ value: String(group.id), label: group.name }))
         .concat(
           data.series.every((group) => group.plantIds !== null)
-            ? [{ value: ungrouped, label: "未归入系列" }]
+            ? [{ value: ungrouped, label: m.label_ungrouped_series() }]
             : [],
         ),
       fullWidth: true,
     },
     {
       key: "harvestCounts",
-      label: "收获茬数",
+      label: m.label_harvest_count(),
       options: options(
         data.items.map((row) => (row.harvestCount === null ? null : String(row.harvestCount))),
       ),
@@ -159,7 +174,7 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
   const matchesRow = (row: (typeof data.rows)[number]) =>
     matchesName(row.name) &&
     matches(query.qualities, [row.quality === null ? missing : String(row.quality)]) &&
-    matches(query.flowerColors, row.flowerColors.length ? row.flowerColors : [missing]);
+    matches(query.flowerColors, filterValues(row.flowerColors, missing));
   if (data.view === "series") {
     const rows = data.rows.filter(matchesRow);
     return { rows: sortRecords(rows, query.sort), total: rows.length };
@@ -170,6 +185,7 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
   const filtered = data.rows.filter(
     (row) =>
       matchesRow(row) &&
+      matches(query.groups, row.group ? [row.group.value] : []) &&
       matchesFacet(query.categories, categoryOptions, row.classificationTags) &&
       matches(query.galaxies, filterValues(row.originGalaxy, missing)) &&
       belongsTo(query.series, memberships.get(row.id) ?? [], membershipDataComplete) &&

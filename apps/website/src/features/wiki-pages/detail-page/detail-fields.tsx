@@ -37,7 +37,7 @@ export function TitleHint({ title, hint }: { title: string; hint: string }) {
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger
-        aria-label={`${title}说明`}
+        aria-label={m.field_explanation({ title })}
         closeOnClick={false}
         onClick={() => setOpen(true)}
         render={<Button variant="ghost" size="icon-xs" />}

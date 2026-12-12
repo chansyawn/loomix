@@ -15,7 +15,7 @@ export const Route = createFileRoute("/dress-up")({
     pageHead(
       match.fullPath,
       formatPageTitle("星布谷地装扮图鉴"),
-      "浏览《星布谷地》的穿搭、套装、外观、友邻装扮和工具皮肤，按类别筛选或搜索名称，查看搭配及物品资料。",
+      "浏览《星布谷地》的穿搭、套装、外观、友邻服饰和工具皮肤，按类别筛选或搜索名称，查看搭配及物品资料。",
     ),
   validateSearch: dressUpSearchSchema,
   search: { middlewares: [compactDressUpSearchMiddleware] },

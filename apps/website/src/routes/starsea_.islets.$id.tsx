@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { unindexedPageHead } from "@/features/site-seo/head";
 import { Await, createFileRoute } from "@tanstack/react-router";
 import { DetailPageLoading } from "@/features/wiki-pages/detail-page/detail-page";
@@ -29,14 +30,14 @@ function StarseaDetailLoading() {
   const imageAspect = Route.useRouteContext({ select: (context) => context.request?.imageAspect });
   const status = (
     <p role="status" className="sr-only">
-      正在加载星屿资料
+      {m.islet_loading()}
     </p>
   );
   if (!imageAspect) return status;
   return (
     <Await promise={imageAspect} fallback={status}>
       {(aspect) =>
-        aspect ? <DetailPageLoading label="正在加载星屿资料" imageAspect={aspect} /> : status
+        aspect ? <DetailPageLoading label={m.islet_loading()} imageAspect={aspect} /> : status
       }
     </Await>
   );

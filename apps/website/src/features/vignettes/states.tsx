@@ -16,7 +16,7 @@ export function VignetteListLoading() {
     useRouterState({ select: (state) => state.location.search }),
   );
   const { layout } = useListLayout(search.layout);
-  const { toolbar, choice, options, grid, card } = vignetteListPresentation;
+  const { toolbar, choice, options, grid, card } = vignetteListPresentation();
   return (
     <ListLoading
       selectedFilters={search.site ? [search.site] : []}

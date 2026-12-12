@@ -1,4 +1,3 @@
-import { localizedLabel } from "@/features/localization/display-label";
 import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
 import { XIcon } from "lucide-react";
@@ -27,7 +26,7 @@ export function ListResultsSummary({
         <p role="status" className="text-xs whitespace-nowrap text-muted-foreground">
           {m.list_total({
             count: new Intl.NumberFormat(getLocale()).format(total),
-            unit: localizedLabel(unit),
+            unit: unit,
           })}
         </p>
       }

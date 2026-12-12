@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { Catalog, Collection } from "@loomix/schema/catalog";
 import { createDressUpNavigation } from "../dress-up/detail-navigation-model";
 import { createPlantNavigation } from "../plants/detail-navigation-model";
@@ -24,9 +25,10 @@ function collectionCandidate(collection: Collection, playerOutfit: boolean): Nav
   const name = collectionLabels[collection.memberKind].group;
   return {
     key: `collection-${collection.id}`,
-    label: `${playerOutfit ? "玩家款所属套装" : `同${name}`} · ${collection.name}`,
+    label: `${playerOutfit ? m.player_set() : m.same_collection({ name })} · ${collection.name}`,
     ids: [collection.id, ...(collection.memberIds ?? [])],
-    entryLabel: (entry) => (entry.id === collection.id ? `${name}概览` : undefined),
+    entryLabel: (entry) =>
+      entry.id === collection.id ? m.collection_overview({ name }) : undefined,
   };
 }
 
@@ -60,7 +62,7 @@ export function createRelatedNavigation(
       record.kind === "growthStage"
     ) {
       const ids = (plantNavigation ??= createPlantNavigation(readPlants()))(record);
-      if (ids.length) groups.push({ key: "growth", label: "种植与收获", ids });
+      if (ids.length) groups.push({ key: "growth", label: m.growing_harvest(), ids });
     }
     const collections = memberId === null ? [] : (memberships.get(memberId) ?? []);
     return groups.concat(

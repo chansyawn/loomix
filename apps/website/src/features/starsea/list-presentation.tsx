@@ -20,9 +20,9 @@ const coverClass = "starsea-cover-mask col-start-2 row-start-2 aspect-auto min-h
 const captionClass =
   "col-start-2 row-start-3 flex min-w-0 items-center justify-center px-2 text-center";
 
-export const starseaListPresentation = {
-  toolbar: { title: "星海", searchLabel: "搜索星屿名", placeholder: "搜索星屿名或拼音…" },
-  choice: { label: "星海区域筛选", allLabel: "全部星海" },
+export const starseaListPresentation = () => ({
+  toolbar: { title: m.nav_starsea(), searchLabel: m.islet_search(), placeholder: m.islet_hint() },
+  choice: { label: m.starsea_filter(), allLabel: m.all_starsea() },
   grid: wideGrid,
   card: (
     <div aria-hidden="true" className={cardClass}>
@@ -34,7 +34,7 @@ export const starseaListPresentation = {
       </div>
     </div>
   ),
-};
+});
 
 function regionNames(islet: StarseaIslet) {
   return islet.regions.map(({ name }) => name).join("、");
@@ -102,6 +102,6 @@ export function isletColumns(origin?: Origin): ListColumn<StarseaIslet>[] {
         </div>
       ),
     },
-    textColumn("region", "所属星海", 160, regionNames),
+    textColumn("region", m.starsea_region(), 160, regionNames),
   ];
 }

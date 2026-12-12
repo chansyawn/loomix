@@ -97,7 +97,7 @@ export function verifyListAttributes(
       const item = items.get(record.id);
       assert.ok(item?.kind === "creature");
       assert.deepEqual(
-        item.activeSeasons,
+        item.activeSeasons?.map(({ label }) => label) ?? null,
         record.attributes.activeSeasons,
         `Published seasons ${record.id}`,
       );

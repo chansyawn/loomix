@@ -18,4 +18,6 @@
 
 本地安装与线上发布共用[网站资源清单](src/website-resources/index.ts)，清单绑定资料文档和图片索引。[网站资源地址配置](../../apps/website/resource-address.json)选择生产构建要读取的版本。更改资源格式时，按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)一起切换契约、网站和资源地址。
 
-全站搜索随资源包生成每种语言的 `search-index.json`。收录范围、别名和可跳转实体在[索引生成器](src/website-resources/search-index.ts)中维护，输入匹配与排序在[网站搜索模块](../../apps/website/src/features/global-search/search.ts)中维护。
+清单主语言为 `zh-CN`，`languages` 必须同时声明 `zh-CN`、`zh-Hant`、`en`、`ja`。每个目录的资料集沿用相同的提取结果 ID 和客户端来源，`context.locale` 与目录一致。筛选项分开保存稳定值与本语显示名。
+
+全站搜索随资源包生成每种语言的 `search-index.json`。小栖地名称、要求与摆放提示使用当前语言，英文索引保留简中别名，其余索引保留英文别名，省略与主名相同的值。收录范围、别名和可跳转实体在[索引生成器](src/website-resources/search-index.ts)中维护，输入匹配与排序在[网站搜索模块](../../apps/website/src/features/global-search/search.ts)中维护。

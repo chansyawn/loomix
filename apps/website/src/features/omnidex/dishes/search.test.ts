@@ -23,12 +23,12 @@ describe("dish URL state", () => {
         items: {
           q: 12,
           sort: "toString",
-          difficulties: ["简单", "未知", "简单"],
-          difficultyRequirements: ["厨师等级 ≥ 5", "厨师等级 ≥ 5", false],
-          tastes: ["甜", "咸", "甜"],
-          galaxyFlavors: ["禾夏", false],
+          difficulties: ["1", "未知", "1"],
+          difficultyRequirements: ["level-5", "level-5", false],
+          tastes: ["sweet", "salty", "sweet"],
+          galaxyFlavors: ["1829417119", false],
           cookwares: "bad",
-          effects: ["耐力提升", "耐力提升"],
+          effects: ["1", "1"],
           qualities: ["0", "9", "__missing", "0"],
           series: ["100", "100", false],
           ingredientCategories: ["50015", "50015", "01", "-1", "1e2"],
@@ -40,11 +40,11 @@ describe("dish URL state", () => {
       ingredients: emptyIngredientsQuery(),
       items: {
         ...emptyQuery(),
-        difficulties: ["简单", "未知"],
-        difficultyRequirements: ["厨师等级 ≥ 5"],
-        tastes: ["甜", "咸"],
-        galaxyFlavors: ["禾夏"],
-        effects: ["耐力提升"],
+        difficulties: ["1"],
+        difficultyRequirements: ["level-5"],
+        tastes: ["sweet", "salty"],
+        galaxyFlavors: ["1829417119"],
+        effects: ["1"],
         qualities: ["0", "__missing"],
         series: ["100"],
         ingredientCategories: ["50015"],
@@ -56,7 +56,7 @@ describe("dish URL state", () => {
   it("keeps independent view state and drops filters unsupported by series", () => {
     const search = dishesSearchSchema.parse({
       view: "series",
-      items: { q: "烤鱼", cookwares: ["烤架"] },
+      items: { q: "烤鱼", cookwares: ["1"] },
       series: {
         q: "星露",
         qualities: ["1"],

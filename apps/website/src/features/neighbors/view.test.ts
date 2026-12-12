@@ -90,7 +90,10 @@ test("derives deduplicated galaxies for card tags, tables and filters", () => {
     ["帕沙"],
     ["帕沙"],
   ]);
-  expect(view.galaxies).toEqual(["禾夏", "帕沙"]);
+  expect(view.galaxies).toEqual([
+    { value: "1", label: "禾夏" },
+    { value: "4", label: "帕沙" },
+  ]);
 });
 
 test("selects the same portrait for cards and detail, with a role illustration fallback", () => {
@@ -265,8 +268,8 @@ test("多星球只列出已知的星系归属，缺失的个人资料留空", ()
   const fields = neighborProfileFields({
     ...fixture().view.neighbors[2],
     stars: [
-      { name: "星球甲", galaxy: "禾夏" },
-      { name: "星球乙", galaxy: null },
+      { name: "星球甲", galaxyIndex: 1, galaxy: "禾夏" },
+      { name: "星球乙", galaxyIndex: null, galaxy: null },
     ],
   });
   expect(fields.map(({ label, value }) => [label, value])).toEqual([

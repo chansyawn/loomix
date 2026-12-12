@@ -24,8 +24,8 @@ export function DishesPage({
   );
   return (
     <ListPage
-      title={title}
-      tabs={tabs.map((tab) => ({ ...tab, count: data.viewCounts[tab.value] }))}
+      title={title()}
+      tabs={tabs().map((tab) => ({ ...tab, count: data.viewCounts[tab.value] }))}
       view={data.view}
       onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
     >

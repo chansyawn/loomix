@@ -42,10 +42,10 @@ describe("creatures details", () => {
   it("获取与出没按地点和时间展示，特产来源与出没星屿各自链接到对应栏目", () => {
     const fish = {
       ...first,
-      region: ["全地区"],
-      habitat: ["河流、湖泊"],
-      activeSeasons: ["春、夏"],
-      activeTimes: ["白天"],
+      region: [{ value: "Codex_Galaxy_All", label: "全地区" }],
+      habitat: [{ value: "RiverLake", label: "河流、湖泊" }],
+      activeSeasons: [{ value: "SpringSummer", label: "春、夏" }],
+      activeTimes: [{ value: "Codex_Time_Day", label: "白天" }],
       habitValues: { activeTimes: [{ label: "白天", icon: null }], activeWeather: [] },
     };
     const creatures = { items: [fish], series: [] };

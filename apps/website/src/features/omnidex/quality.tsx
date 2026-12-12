@@ -1,10 +1,17 @@
+import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 import { Badge } from "@/ui/components/badge";
 import prismaticMarker from "@/assets/quality-markers/prismatic.svg";
 import MarkerStar from "@/assets/quality-markers/star.svg?react";
 
-export const qualityNames = ["普通", "优质", "珍稀", "特等", "奇迹"];
+export const qualityNames = [
+  m.label_rarity_common,
+  m.label_rarity_fine,
+  m.label_rarity_rare,
+  m.label_rarity_excellent,
+  m.label_rarity_miracle,
+];
 export const qualityBackgrounds = [
   "var(--quality-common)",
   "var(--quality-fine)",
@@ -69,7 +76,7 @@ export function QualityBadge({ quality }: { quality: number | null }) {
   return (
     <Badge variant="ghost">
       <span className="size-1.5 rounded-full" style={{ background: qualityBackgrounds[quality] }} />
-      {qualityNames[quality]}
+      {qualityNames[quality]()}
     </Badge>
   );
 }
@@ -79,7 +86,7 @@ export function QualityBar({ quality, className }: { quality: number | null; cla
   return (
     <span
       role="img"
-      aria-label={`品阶：${qualityNames[quality]}`}
+      aria-label={m.rarity_label({ rarity: qualityNames[quality]() })}
       className={cn("pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1", className)}
       style={{ background: qualityBackgrounds[quality] }}
     />

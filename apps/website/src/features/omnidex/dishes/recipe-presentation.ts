@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import type { IngredientExpression, RecipeSlot } from "@loomix/schema/catalog";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -12,7 +13,7 @@ export type RecipeConditionToken =
       label: string;
       resolved: boolean;
     }
-  | { kind: "operator"; value: "且" | "或" }
+  | { kind: "operator"; value: string }
   | { kind: "punctuation"; value: "(" | ")" };
 
 export type DishTagsSlotView = {
@@ -26,13 +27,13 @@ export type DishRecipeSlotView =
   | { kind: "item"; position: number; item: RecipeIngredient | null };
 
 export const recipeCandidateSortOptions = {
-  original: "来源顺序",
-  "quality-asc": "品阶：从低到高",
-  "quality-desc": "品阶：从高到低",
-  "name-asc": "名字：拼音升序",
-  "name-desc": "名字：拼音降序",
-  "price-asc": "回收价：从低到高",
-  "price-desc": "回收价：从高到低",
+  original: m.source_order,
+  "quality-asc": m.sort_quality_asc,
+  "quality-desc": m.sort_quality_desc,
+  "name-asc": m.sort_pinyin_asc,
+  "name-desc": m.sort_pinyin_desc,
+  "price-asc": m.sort_recycle_asc,
+  "price-desc": m.sort_recycle_desc,
 };
 export type RecipeCandidateSort = keyof typeof recipeCandidateSortOptions;
 
@@ -84,7 +85,7 @@ function appendConditionTokens(
     tokens.push({
       kind: "tag",
       tagId: expression.tagId,
-      label: category?.name ?? "未收录类别",
+      label: category?.name ?? m.unknown_category(),
       resolved: category !== undefined,
     });
     return;
@@ -95,7 +96,7 @@ function appendConditionTokens(
     if (index > 0)
       tokens.push({
         kind: "operator",
-        value: expression.kind === "all" ? "且" : "或",
+        value: expression.kind === "all" ? m.operator_and() : m.operator_or(),
       });
     appendConditionTokens(term, tags, tokens, term.kind !== "tag");
   });

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { Item, ItemOf } from "@loomix/schema/catalog";
 import type { NavigationCandidate } from "../entry-detail/detail-navigation-model";
 import { indexMembership } from "../data/membership";
@@ -23,15 +24,16 @@ export function createDressUpNavigation(items: readonly Item[]) {
           : [playerId];
       groups.push({
         key: "counterparts",
-        label: "同款装扮",
+        label: m.matching_outfit(),
         ids,
-        entryLabel: (entry) => `${entry.id === playerId ? "玩家款" : "友邻款"} · ${entry.name}`,
+        entryLabel: (entry) =>
+          `${entry.id === playerId ? m.player_model() : m.neighbor_model()} · ${entry.name}`,
       });
     }
     if (current.kind === "neighborOutfit" && current.neighborId !== null)
       groups.push({
         key: "neighbor-outfits",
-        label: "同一友邻的其他装扮",
+        label: m.other_neighbor_clothing(),
         ids: (byNeighbor.get(current.neighborId) ?? []).map((outfit) => outfit.id),
       });
     return groups;

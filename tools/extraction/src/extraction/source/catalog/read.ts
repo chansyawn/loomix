@@ -145,20 +145,18 @@ export function readCatalog({
     ...observations.seeds.map((seed) => seed.id),
     ...neighborOutfits.map((outfit) => outfit.id),
   ]);
-  const displayValues = (id: number, field: number): string[] | null => {
-    const values = splitTags(tables.string(context.ui.get(id), field)).map((key) =>
-      context.vocabulary.renderDisplay(key),
-    );
-    return values.length && values.every((value): value is string => value !== null)
-      ? [...new Set(values)]
+  const tabs = new Map(
+    tables.rows(profile.roots.categories).map((row) => [tables.uint(row, 3), row]),
+  );
+  const display = (id: number, field: number, name: string) => {
+    const keys = [...new Set(splitTags(tables.string(context.ui.get(id), field)))];
+    const value = keys.length
+      ? keys.map((key) => {
+          const label = context.vocabulary.renderDisplay(key);
+          assert.ok(label, `Missing creature display ${id}/${name}/${key}`);
+          return { value: key, label };
+        })
       : null;
-  };
-  const display = (
-    id: number,
-    field: number,
-    name: string,
-    value = displayValues(id, field),
-  ): string[] | null => {
     proof(
       id,
       name,
@@ -204,6 +202,14 @@ export function readCatalog({
     const detail = details.get(record.id);
     if (!detail) throw new Error(`Missing observed detail ${record.id}`);
     const subgroupId = context.scope.subgroupIds.get(record.id);
+    const tab = subgroupId && tabs.get(subgroupId);
+    let omnidexTab;
+    if ((record.category === "plants" || record.category === "dressUp") && subgroupId && tab) {
+      const label = tables.text(tab, 4);
+      assert.ok(label, `Missing Omnidex tab ${subgroupId}`);
+      omnidexTab = { id: subgroupId, label };
+      proof(record.id, "omnidexTab", omnidexTab, source(localizedSources(tables, tab, [3, 4, 5])));
+    }
     switch (record.category) {
       case "furniture":
         return {
@@ -216,6 +222,7 @@ export function readCatalog({
         return {
           ...listed,
           kind: "dressUp",
+          ...(omnidexTab && { omnidexTab }),
           ...(subgroupId === 511 && { toolSkin: true as const }),
         };
       case "creatures":
@@ -225,12 +232,7 @@ export function readCatalog({
           scientificName: record.attributes.scientificName,
           region: display(record.id, profile.fields.ui.region, "region"),
           habitat: display(record.id, profile.fields.ui.habitat, "habitat"),
-          activeSeasons: display(
-            record.id,
-            profile.fields.ui.seasons,
-            "activeSeasons",
-            record.attributes.activeSeasons,
-          ),
+          activeSeasons: display(record.id, profile.fields.ui.seasons, "activeSeasons"),
           activeTimes: display(record.id, profile.fields.ui.times, "activeTimes"),
           activeWeather: display(record.id, profile.fields.ui.weather, "activeWeather"),
           size:
@@ -254,7 +256,10 @@ export function readCatalog({
             : subgroupId === 301
               ? { plantType: "crop" as const }
               : {}),
-          flowerColors: detail.flowerColors,
+          ...(omnidexTab && { omnidexTab }),
+          flowerColorTagIds: detail.flowerColors
+            ? metadata.record(record.id).value.fields.color
+            : null,
           drops:
             detail.treeDrops?.map(({ itemId, dropGroupId }) => ({
               itemId,

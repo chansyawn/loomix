@@ -24,7 +24,10 @@ export function dressUpDetailPresentation(
     fields.push(...members.fields);
     sections.push(...members.sections);
   } else if (detail.kind === "neighborOutfit") {
-    fields.push(textField("部位", detail.slotName), textField("可用体型", detail.modelSizes));
+    fields.push(
+      textField(m.outfit_slot(), detail.slotName),
+      textField(m.body_types(), detail.modelSizes),
+    );
   } else if (detail.kind === "appearance") {
     const unlockCards = detail.record.unlockCards.filter(({ face }) => hasCompleteCardFace(face));
     if (unlockCards.length)

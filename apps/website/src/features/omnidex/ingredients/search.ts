@@ -1,11 +1,20 @@
+import { m } from "@/paraglide/messages.js";
 import { z } from "zod";
 import type { IngredientTag } from "./tag-source";
 
 export const ingredientSortOptions = {
-  original: "默认顺序",
-  "name-asc": "名称：升序",
-  "name-desc": "名称：降序",
-  "recipes-desc": "关联配方：从多到少",
+  get original() {
+    return m.sort_original();
+  },
+  get "name-asc"() {
+    return m.sort_name_asc();
+  },
+  get "name-desc"() {
+    return m.sort_name_desc();
+  },
+  get "recipes-desc"() {
+    return m.recipe_sort();
+  },
 };
 
 export const ingredientTagIdsSchema = z

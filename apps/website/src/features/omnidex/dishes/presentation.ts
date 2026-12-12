@@ -1,36 +1,61 @@
+import { m } from "@/paraglide/messages.js";
+import type { Choice } from "../filter-types";
 import type { DishItem } from "./model.ts";
 
+export function tasteName(taste: NonNullable<DishItem["tastes"]>[number]) {
+  return taste === "sweet" ? m.taste_sweet() : m.taste_salty();
+}
 export function formatTastes(tastes: DishItem["tastes"]): string | null {
-  return tastes?.join(" / ") ?? null;
+  return tastes?.map(tasteName).join(" / ") ?? null;
 }
 
 export function dishCardAttributes(item: Pick<DishItem, "tastes" | "difficulty" | "cookware">) {
-  return [formatTastes(item.tastes), item.difficulty, item.cookware].filter(Boolean).join(" · ");
+  return [formatTastes(item.tastes), item.difficulty?.label, item.cookware?.label]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function strengthText(strength: DishItem["strength"]): string | null {
-  return strength === null ? null : `增加 ${strength} 力气`;
+  return strength === null ? null : m.dish_strength({ amount: strength });
 }
 
-export function effectValues(item: DishItem): string[] {
+export function effectValues(item: DishItem): Choice[] {
+  const strength = strengthText(item.strength);
   return [
-    strengthText(item.strength),
-    ...(item.effects?.map((effect) => effect.name) ?? []),
-  ].filter((value): value is string => value !== null && value.length > 0);
+    ...(strength ? [{ value: "strength-" + item.strength, label: strength }] : []),
+    ...(item.effects?.flatMap((effect) =>
+      effect.name ? [{ value: String(effect.effectId), label: effect.name }] : [],
+    ) ?? []),
+  ];
 }
 
-export function effectSummary(values: readonly string[]): string | null {
-  return [...new Set(values)].join(" · ") || null;
+export function effectSummary(values: readonly Choice[]): string | null {
+  return [...new Set(values.map(({ label }) => label))].join(" · ") || null;
+}
+
+export function unlockOption(item: DishItem): Choice | null {
+  const label = dishUnlockLabel(item);
+  if (!label) return null;
+  const condition = item.unlockCondition;
+  const value =
+    condition === undefined
+      ? "__missing"
+      : condition === null
+        ? "none"
+        : condition.kind === "chefLevelGreaterOrEqual"
+          ? "level-" + condition.level
+          : "category-" + condition.categoryId;
+  return { value, label };
 }
 
 export function unlockConditionLabel(condition: DishItem["unlockCondition"]): string {
-  if (condition === undefined) return "解锁资料未收录";
-  if (condition === null) return "无额外条件";
+  if (condition === undefined) return m.dish_unlock_unknown();
+  if (condition === null) return m.dish_unlock_none();
   switch (condition.kind) {
     case "chefLevelGreaterOrEqual":
-      return `厨师等级 ≥ ${condition.level}`;
+      return m.dish_unlock_level({ level: condition.level });
     case "learnCookRecipeInCategory":
-      return `学会指定类别菜谱（类别 ${condition.categoryId}）`;
+      return m.dish_unlock_category({ id: condition.categoryId });
   }
 }
 
@@ -40,5 +65,9 @@ export function dishUnlockLabel(dish: DishItem): string | null {
 }
 
 export function chanceSourceLabel(source: NonNullable<DishItem["chanceSource"]>): string {
-  return `烹饪等级达到 ${source.minChefLevel} 级后，制作${source.dishCategory}时有概率获得。${source.increasedChanceAtChefLevel} 级时获得概率提升。`;
+  return m.dish_chance({
+    level: source.minChefLevel,
+    category: source.dishCategory,
+    higher: source.increasedChanceAtChefLevel,
+  });
 }

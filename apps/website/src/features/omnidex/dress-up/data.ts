@@ -10,13 +10,13 @@ import type {
   ToolSkin,
 } from "./model";
 import type { NamedImages } from "../data/concept-images";
+import { dressUpPartName } from "./part-icon";
 import { purchasePriceSummary } from "../data/purchase-quotes";
 import { isToolSkin } from "./tool-skin";
 import type { View } from "./search";
 
 export type DressUpData = {
   publicSlotIds?: readonly number[];
-  categoryIcons?: NamedImages;
   partIcons?: NamedImages;
   outfits: DressUpOutfit[];
   items: DressUpItem[];
@@ -36,9 +36,15 @@ export function projectDressUp({
   tagsFor,
   tagIndex,
 }: OmnidexIndexes): DressUpData {
+  const root = tagIndex.findByName("服装");
   const data: DressUpData = {
-    categoryIcons: icons.tabs.get(5)?.byName,
-    partIcons: icons.dressUpParts.byName,
+    partIcons: new Map(
+      tagIndex.tags.flatMap((tag) => {
+        if (tag.parentId !== root?.id) return [];
+        const icon = icons.dressUpParts.byName.get(dressUpPartName(tag.internalName));
+        return icon ? [[String(tag.id), icon] as const] : [];
+      }),
+    ),
     items: [],
     toolSkins: [],
     appearances: [],
@@ -91,7 +97,7 @@ export function projectDressUpView(
   view: View,
   publicSlotIds?: ReadonlySet<number>,
 ) {
-  const { items, outfits, appearances, neighborOutfit, toolSkins, categoryIcons, partIcons } = data;
+  const { items, outfits, appearances, neighborOutfit, toolSkins, partIcons } = data;
   return {
     items: view === "items" ? items : [],
     outfits: view === "items" || view === "outfits" ? outfits : [],
@@ -99,7 +105,6 @@ export function projectDressUpView(
     publicSlotIds: publicSlotIds && [...publicSlotIds],
     neighborOutfit: view === "neighborOutfit" ? neighborOutfit : [],
     toolSkins: view === "toolSkins" ? toolSkins : [],
-    categoryIcons,
     partIcons,
     viewCounts: {
       items: items.length,

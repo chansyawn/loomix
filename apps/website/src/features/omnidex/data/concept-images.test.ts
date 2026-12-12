@@ -34,7 +34,12 @@ test("名称歧义只影响名称查找，页签按组隔离，空槽位和未�
   expect(icons.furnitureTypes.byId.get(2)).toEqual(second);
   expect(icons.tabs.get(1)?.byId.get(1)).toEqual(first);
   expect(icons.tabs.get(2)?.byId.get(1)).toEqual(second);
-  expect(conceptValues(["白天", "阴天", "未知"], icons.habits.byName)).toEqual([
+  expect(
+    conceptValues(
+      ["白天", "阴天", "未知"].map((label, index) => ({ value: String(index + 1), label })),
+      new Map([...icons.habits.byId].map(([id, icon]) => [String(id), icon])),
+    ),
+  ).toEqual([
     { label: "白天", icon: { file: images[0].assetId, tone: "original" } },
     { label: "阴天", icon: null },
     { label: "未知", icon: null },

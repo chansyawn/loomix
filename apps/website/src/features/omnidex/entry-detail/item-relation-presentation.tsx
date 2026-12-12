@@ -10,10 +10,10 @@ export function outfitOwnerFields(
   owner: ReturnType<typeof projectOutfitNeighbor> | undefined,
 ): DetailField[] {
   if (owner === undefined) return [];
-  const label = "所属友邻";
+  const label = m.belongs_neighbor();
   return owner
     ? [{ kind: "content", label, value: <NeighborAvatars neighbors={[owner]} /> }]
-    : [{ kind: "hint", label, value: "友邻资料暂未收录" }];
+    : [{ kind: "hint", label, value: m.neighbor_unlisted() }];
 }
 
 export function giftPreferenceGroup(gifts?: ItemRelations["gifts"]): DetailFieldGroup | undefined {
@@ -22,10 +22,7 @@ export function giftPreferenceGroup(gifts?: ItemRelations["gifts"]): DetailField
   return {
     anchor: "gift-preferences",
     title: m.neighbor_preferences(),
-    titleHint:
-      new Set(ids).size < ids.length
-        ? "同一位友邻可能出现在多栏。比如，一件家具既有木头又有玻璃，友邻可能对木头有好感、对玻璃反感。头像旁会标出各自的原因。"
-        : undefined,
+    titleHint: new Set(ids).size < ids.length ? m.gift_preference_hint() : undefined,
     fields: gifts.map(({ level, name, neighbors }) => ({
       kind: "content",
       label: name,
@@ -36,7 +33,7 @@ export function giftPreferenceGroup(gifts?: ItemRelations["gifts"]): DetailField
           hash={`preference-${level}`}
           neighbors={neighbors.map(({ specified, tags, ...neighbor }) => ({
             ...neighbor,
-            caption: [...(specified ? ["指定物品"] : []), ...tags].join("、"),
+            caption: [...(specified ? [m.specific_item()] : []), ...tags].join("、"),
           }))}
         />
       ) : null,
@@ -48,8 +45,8 @@ export function isletRelationFields(islets: ItemRelations["islets"] = []) {
   const sourceFields: DetailField[] = [];
   const encounterFields: DetailField[] = [];
   for (const [role, label, hash, fields] of [
-    ["creature", "出没星屿", "creatures", encounterFields],
-    ["specialty", "特产来源", "specialties", sourceFields],
+    ["creature", m.islet_habitat(), "creatures", encounterFields],
+    ["specialty", m.specialty_source(), "specialties", sourceFields],
   ] as const) {
     const matches = islets.filter((islet) => islet[role]);
     if (!matches.length) continue;
@@ -62,7 +59,7 @@ export function isletRelationFields(islets: ItemRelations["islets"] = []) {
         name,
         image,
         note: regions
-          .map(({ name, encounter }) => (encounter ? `${name} · 邂逅候选` : name))
+          .map(({ name, encounter }) => (encounter ? m.encounter_candidate({ name }) : name))
           .join("、"),
         destination: { to: "/starsea/islets/$id", params: { id: String(id) }, hash },
       })),

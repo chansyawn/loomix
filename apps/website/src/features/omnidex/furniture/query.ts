@@ -1,8 +1,7 @@
 import { facetOptions, matchesFacet } from "../data/tag-facets";
-import { localizedLabel } from "@/features/localization/display-label";
 import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
-import { filterValues } from "../filter-types";
+import { choiceOptions, filterValues, withOptionIcons } from "../filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FurnitureItem, FurnitureSet } from "./model.ts";
 import { indexMembership } from "../data/membership";
@@ -14,22 +13,6 @@ import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-p
 import { qualityNames } from "@/features/omnidex/quality";
 export type Option = { value: string; label: string };
 export type FilterGroup = ListFilterGroup<FilterKey>;
-
-function options(values: (string | null)[], labels?: Readonly<Record<string, string>>): Option[] {
-  const locale = getLocale();
-  return [...new Set(values.map((value) => value ?? missing))]
-    .sort((a, b) =>
-      a === missing
-        ? 1
-        : b === missing
-          ? -1
-          : (labels?.[a] ?? a).localeCompare(labels?.[b] ?? b, locale),
-    )
-    .map((value) => ({
-      value,
-      label: value === missing ? m.missing() : (labels?.[value] ?? value),
-    }));
-}
 
 function typeOptions(data: FurnitureData) {
   return facetOptions(
@@ -51,13 +34,13 @@ export function filterGroups(data: FurnitureData): FilterGroup[] {
     {
       key: "types",
       label: m.type(),
-      options: typeOptions(data),
+      options: withOptionIcons(typeOptions(data), data.typeIcons),
     },
     {
       key: "qualities",
       label: m.quality(),
       options: qualityNames
-        .map((label, value) => ({ value: String(value), label: localizedLabel(label) }))
+        .map((label, value) => ({ value: String(value), label: label() }))
         .concat(
           [...data.items, ...data.sets].some((row) => row.quality === null)
             ? [{ value: missing, label: m.missing() }]
@@ -74,12 +57,18 @@ export function filterGroups(data: FurnitureData): FilterGroup[] {
     {
       key: "colors",
       label: m.color(),
-      options: options(data.items.flatMap((row) => filterValues(row.colors, missing))),
+      options: choiceOptions(
+        data.items.map((row) => row.colors),
+        missing,
+      ),
     },
     {
       key: "materials",
       label: m.material(),
-      options: options(data.items.flatMap((row) => filterValues(row.materials, missing))),
+      options: choiceOptions(
+        data.items.map((row) => row.materials),
+        missing,
+      ),
     },
   ];
 }

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { loadCatalogBrowse } from "@/features/omnidex/browse/data";
 import { CatalogPage } from "@/features/omnidex/browse/page";
@@ -40,5 +41,5 @@ function CatalogRoute() {
 }
 function CatalogError() {
   const router = useRouter();
-  return <ListLoadError title="全部图鉴暂时无法加载" onRetry={() => void router.invalidate()} />;
+  return <ListLoadError title={m.catalog_error()} onRetry={() => void router.invalidate()} />;
 }

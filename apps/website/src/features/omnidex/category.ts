@@ -1,13 +1,28 @@
+import { m } from "@/paraglide/messages.js";
 import type { CollectionMemberKind, ItemKind } from "@loomix/schema/catalog";
 
 export const categoryNames = {
-  furniture: "家具",
-  dressUp: "装扮",
-  neighborOutfit: "友邻装扮",
-  creatures: "生物",
-  plants: "植物",
-  dishes: "烹饪",
-  miscellaneous: "杂物",
+  get furniture() {
+    return m.nav_furniture();
+  },
+  get dressUp() {
+    return m.nav_dress_up();
+  },
+  get neighborOutfit() {
+    return m.search_outfit();
+  },
+  get creatures() {
+    return m.nav_creatures();
+  },
+  get plants() {
+    return m.nav_plants();
+  },
+  get dishes() {
+    return m.nav_dishes();
+  },
+  get miscellaneous() {
+    return m.nav_miscellaneous();
+  },
 } as const;
 export type CatalogCategory = keyof typeof categoryNames;
 

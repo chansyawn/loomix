@@ -7,6 +7,7 @@ import {
   type ListedItem,
 } from "@loomix/schema/catalog";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { directOptions } from "./tag-facets";
 import { createIngredientTagSource } from "../ingredients/tag-source";
 import { indexCatalogCards } from "../cards/data";
 import { indexConceptImages } from "./concept-images";
@@ -64,10 +65,11 @@ export function createOmnidexIndexes(
       ));
     },
     tagsFor: (record: { tagIds: readonly number[] }, facet: Parameters<typeof resolveTags>[1]) => {
-      const names = resolveTags(record, facet).flatMap((tag) =>
-        tag.displayName && tagIndex.isPublic(tag.id) ? [tag.displayName] : [],
+      const options = directOptions(
+        tagIndex,
+        resolveTags(record, facet).map((tag) => tag.id),
       );
-      return names.length ? names : null;
+      return options.length ? options : null;
     },
     base: (
       record: Pick<ListedItem | Collection, "id" | "name" | "description" | "quality" | "image">,

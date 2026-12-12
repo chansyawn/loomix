@@ -2,12 +2,11 @@ import { z } from "zod";
 import { stripSearchParams } from "@tanstack/react-router";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
-export const galaxies = ["禾夏", "诺森", "塔法", "帕沙"] as const;
 export const neighborsSearchDefaults = { q: "", galaxy: "" } as const;
 export const neighborsSearchSchema = z.object({
   q: z.string().catch(neighborsSearchDefaults.q).default(neighborsSearchDefaults.q),
   galaxy: z
-    .enum(["", ...galaxies])
+    .union([z.string().regex(/^[1-9]\d*$/), z.number().int().positive().transform(String)])
     .catch(neighborsSearchDefaults.galaxy)
     .default(neighborsSearchDefaults.galaxy),
   layout: listLayoutSchema,

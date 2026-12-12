@@ -38,6 +38,7 @@ export function neighborFixture() {
     stars: [
       {
         name: `${name}的星球`,
+        galaxyIndex: index < 2 ? 1 : 4,
         galaxy: index < 2 ? "禾夏" : "帕沙",
         image: illustration("star"),
       },

@@ -114,13 +114,16 @@ export function* deriveWebsiteViews({
       toVignetteDetail(id, { vignettes, imageIndex, catalog, gameplayTags, neighbors }),
     ];
 
-  const shopViews = buildShopData(catalog, imageIndex);
+  const shopViews = buildShopData(catalog, imageIndex, index.indexes.tagIndex);
   for (const id of shopOrder)
     yield [
       `shops/${shopSlugs[id]}`,
       { currentShop: selectShop(shopViews, id) ?? null, visibleShops: shopViews.visibleShops },
     ];
   yield ["tools/flowers", projectFlowerHybridization(catalog, imageIndex)];
-  yield ["tools/hair-dyeing", buildHairDyeingData(dataset.hairDyeing, catalog, image)];
+  yield [
+    "tools/hair-dyeing",
+    buildHairDyeingData(dataset.hairDyeing, catalog, image, index.indexes.tagIndex),
+  ];
   yield ["tools/fertilizer", projectFertilizerData(dataset.fertilizerBlend, catalog, imageIndex)];
 }

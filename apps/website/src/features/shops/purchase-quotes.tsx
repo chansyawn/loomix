@@ -39,7 +39,7 @@ export function PurchaseQuotes({
               <span className="text-xs text-muted-foreground">{m.same_day()}</span>
               {purchasePriceTiers(price).map(({ label, amount }) => (
                 <span key={label} className="whitespace-nowrap">
-                  {label} {amount === 0 ? "免费" : amount}
+                  {label} {amount === 0 ? m.free() : amount}
                 </span>
               ))}
             </span>

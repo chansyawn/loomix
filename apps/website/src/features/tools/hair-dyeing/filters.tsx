@@ -57,7 +57,7 @@ export function TargetFilter({
   return (
     <FilterRow label={m.target_hair_color()} value={value} onChange={onChange} allowAll={allowAll}>
       {data.targets.map((group) => {
-        const label = `反查${group.name}的配方`;
+        const label = m.lookup_recipes({ name: group.name });
         return (
           <ToggleGroupItem key={group.id} value={String(group.id)} aria-label={label} title={label}>
             <SwatchFace shape="group" color={group.color} scaleOutline className="size-4" />
@@ -88,7 +88,7 @@ export function QualityFilter({
             className="size-2 rounded-full"
             style={{ background: qualityBackgrounds[quality] }}
           />
-          {qualityNames[quality]}
+          {qualityNames[quality]()}
         </ToggleGroupItem>
       ))}
     </FilterRow>

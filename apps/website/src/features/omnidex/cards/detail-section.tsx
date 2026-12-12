@@ -58,8 +58,8 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
       })),
     });
   }
-  if (card.inspoBoxName) fields.push(textField("所属创想卡集", card.inspoBoxName));
-  if (card.inspoBoxHint) fields.push(textField("卡集获取提示", card.inspoBoxHint));
+  if (card.inspoBoxName) fields.push(textField(m.card_set(), card.inspoBoxName));
+  if (card.inspoBoxHint) fields.push(textField(m.card_set_hint(), card.inspoBoxHint));
   if (detail?.purchase?.length) {
     fields.push({
       kind: "content",

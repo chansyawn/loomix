@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { DetailField } from "@/features/wiki-pages/detail-page/detail-page";
 import type { CatalogDetailPresentation } from "../entry-detail/catalog-detail-presentation";
 import { addRelationField } from "../detail-relations";
@@ -8,7 +9,7 @@ export function miscellaneousDetailPresentation(
   detail: MiscellaneousDetail,
 ): CatalogDetailPresentation {
   const fields: DetailField[] = [];
-  addRelationField(fields, "来源树木", "miscellaneous-source-trees", detail.sourceTrees, {
+  addRelationField(fields, m.source_tree(), "miscellaneous-source-trees", detail.sourceTrees, {
     collapsible: false,
   });
   return {

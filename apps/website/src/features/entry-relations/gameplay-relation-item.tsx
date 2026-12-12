@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
 import { use, type ReactElement, type ReactNode } from "react";
 import { Item, ItemActions } from "@/ui/components/item";
@@ -115,8 +116,8 @@ export function RelationItemContent({
   layout,
 }: RelationItemContentProps & { layout: keyof typeof labelClasses }) {
   const qualityBackground = quality == null ? undefined : qualityThumbnailBackgrounds[quality];
-  const qualityName = quality == null ? undefined : qualityNames[quality];
-  const qualityLabel = qualityName ? `品阶：${qualityName}` : undefined;
+  const qualityName = quality == null ? undefined : qualityNames[quality]();
+  const qualityLabel = qualityName ? m.rarity_label({ rarity: qualityName }) : undefined;
   const label = (
     <span
       className={cn("min-w-0 flex-1 font-normal", labelClasses[layout])}

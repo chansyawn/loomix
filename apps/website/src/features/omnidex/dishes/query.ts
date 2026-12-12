@@ -1,5 +1,6 @@
+import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { filterValues, withOptionIcons } from "../filter-types";
+import { choiceOptions, filterValues, withOptionIcons } from "../filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { indexMembership } from "../data/membership";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
@@ -13,25 +14,12 @@ import {
 } from "../ingredients/tag-filter";
 import type { DishesBrowserData, DishesTab } from "./data";
 import { restoreIngredientTags } from "../ingredients/model";
-import { dishUnlockLabel, effectValues } from "./presentation";
+import { facetOptions } from "../data/tag-facets";
+import { unlockOption, effectValues, tasteName } from "./presentation";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, DishView as View, ViewQuery } from "./search";
 
 export type FilterGroup = ListFilterGroup<FilterKey>;
-
-function optionList(normalized: string[]) {
-  return [...new Set(normalized)]
-    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, getLocale())))
-    .map((value) => ({ value, label: value === missing ? "未提供" : value }));
-}
-
-function options(values: (string | null)[]) {
-  return optionList(values.map((value) => value || missing));
-}
-
-function multiOptions(values: (string[] | null)[]) {
-  return optionList(values.flatMap((value) => (value?.length ? value : [missing])));
-}
 
 export function dishFacets(
   data: Pick<
@@ -43,65 +31,77 @@ export function dishFacets(
   const rows = view === "items" ? data.items : data.series;
   const missingQuality = rows.some((row) => row.quality === null);
   const qualities = qualityNames
-    .map((label, value) => ({ value: String(value), label }))
-    .concat(missingQuality ? [{ value: missing, label: "未提供" }] : []);
-  if (view === "series") return [{ key: "qualities", label: "品阶", options: qualities }];
+    .map((label, value) => ({ value: String(value), label: label() }))
+    .concat(missingQuality ? [{ value: missing, label: m.missing() }] : []);
+  if (view === "series") return [{ key: "qualities", label: m.quality(), options: qualities }];
 
   return [
     {
       key: "difficulties",
-      label: "难度",
+      label: m.difficulty(),
       options: withOptionIcons(
-        options(data.items.map((row) => row.difficulty)),
+        choiceOptions(
+          data.items.map((row) => (row.difficulty ? [row.difficulty] : null)),
+          missing,
+        ),
         data.difficultyIcons,
       ),
     },
     {
       key: "difficultyRequirements",
-      label: "解锁条件",
-      options: options(data.items.flatMap((row) => dishUnlockLabel(row) ?? [])),
+      label: m.unlock_conditions(),
+      options: facetOptions(data.items.flatMap((row) => unlockOption(row) ?? [])),
       fullWidth: true,
     },
     {
       key: "tastes",
-      label: "口味",
-      options: multiOptions(data.items.map((row) => row.tastes)),
+      label: m.label_taste(),
+      options: choiceOptions(
+        data.items.map(
+          (row) => row.tastes?.map((value) => ({ value, label: tasteName(value) })) ?? null,
+        ),
+        missing,
+      ),
     },
     {
       key: "galaxyFlavors",
-      label: "星系风味",
-      options: multiOptions(data.items.map((row) => row.galaxyFlavor)),
+      label: m.label_galactic_flavor(),
+      options: choiceOptions(
+        data.items.map((row) => row.galaxyFlavor),
+        missing,
+      ),
       fullWidth: true,
     },
     {
       key: "cookwares",
-      label: "炊具",
-      options: withOptionIcons(options(data.items.map((row) => row.cookware)), data.cookwareIcons),
+      label: m.cookware(),
+      options: withOptionIcons(
+        choiceOptions(
+          data.items.map((row) => (row.cookware ? [row.cookware] : null)),
+          missing,
+        ),
+        data.cookwareIcons,
+      ),
     },
     {
       key: "effects",
-      label: "效果",
+      label: m.label_effect(),
       options: withOptionIcons(
-        multiOptions(
-          data.items.map((row) => {
-            const values = effectValues(row);
-            return values.length > 0 ? values : null;
-          }),
-        ),
+        choiceOptions(data.items.map(effectValues), missing),
         data.effectIcons,
       ),
       fullWidth: true,
     },
-    { key: "qualities", label: "品阶", options: qualities },
+    { key: "qualities", label: m.quality(), options: qualities },
     {
       key: "series",
-      label: "所属系列",
+      label: m.belongs_to_series(),
       options: data.series
         .filter((group) => group.dishIds !== null)
         .map((group) => ({ value: String(group.id), label: group.name }))
         .concat(
           data.series.every((group) => group.dishIds !== null)
-            ? [{ value: ungrouped, label: "未归入系列" }]
+            ? [{ value: ungrouped, label: m.label_ungrouped_series() }]
             : [],
         ),
       fullWidth: true,
@@ -141,12 +141,12 @@ export function queryDishes(data: DishesTab<View>, query: ViewQuery) {
   const baseFiltered = data.rows.filter(
     (row) =>
       matchesRow(row) &&
-      matches(query.difficulties, [row.difficulty || missing]) &&
-      matches(query.difficultyRequirements, row.unlockLabel === null ? [] : [row.unlockLabel]) &&
+      matches(query.difficulties, [row.difficulty?.value ?? missing]) &&
+      matches(query.difficultyRequirements, row.unlock ? [row.unlock.value] : []) &&
       matches(query.tastes, row.tastes?.length ? row.tastes : [missing]) &&
       matches(query.galaxyFlavors, filterValues(row.galaxyFlavor, missing)) &&
-      matches(query.cookwares, [row.cookware || missing]) &&
-      matches(query.effects, row.effectLabels.length > 0 ? row.effectLabels : [missing]) &&
+      matches(query.cookwares, [row.cookware?.value ?? missing]) &&
+      matches(query.effects, filterValues(row.effects, missing)) &&
       matches(
         query.series,
         memberships.get(row.id)?.map((group) => String(group.id)) ??

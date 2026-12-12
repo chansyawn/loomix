@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { CollectionMemberKind } from "@loomix/schema/catalog";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import type { CatalogEntrySummary } from "./data/entry";
@@ -14,10 +15,14 @@ export function collectionMembers(
   items: readonly CatalogEntrySummary[] | null,
 ): { fields: DetailField[]; sections: DetailSection[] } {
   const { group, anchor, unit } = collectionLabels[kind];
-  const title = `${group}成员`;
+  const title = m.group_members({ group });
   return {
     fields: [
-      quantityField("成员数量", items === null ? "尚未确认" : `${items.length} ${unit}`, anchor),
+      quantityField(
+        m.label_about_members(),
+        items === null ? m.not_confirmed() : `${items.length} ${unit}`,
+        anchor,
+      ),
     ],
     sections: [
       {
@@ -33,7 +38,7 @@ export function collectionMembers(
           </ul>
         ) : (
           <p className="text-sm text-muted-foreground">
-            {items === null ? `${title}尚未确认` : `该${group}暂无成员`}
+            {items === null ? m.unconfirmed_title({ title }) : m.group_empty({ group })}
           </p>
         ),
       },
@@ -90,7 +95,7 @@ export function addRelationField(
     label,
     anchor,
     value: items.map(catalogRelationEntry),
-    moreLabel: collapsible ? `其他${label}` : undefined,
+    moreLabel: collapsible ? m.group_others({ group: label }) : undefined,
     fullWidth: items.length > 2,
   });
 }

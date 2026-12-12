@@ -43,9 +43,12 @@ const items = [
   item(1, {
     name: "星露烤鱼",
     quality: 2,
-    difficulty: "中等",
-    galaxyFlavor: ["星屿", "禾夏"],
-    cookware: "烤架",
+    difficulty: { value: "2", label: "中等" },
+    galaxyFlavor: [
+      { value: "1234", label: "星屿" },
+      { value: "1829417119", label: "禾夏" },
+    ],
+    cookware: { value: "1", label: "烤架" },
     strength: 5,
     effects: [
       {
@@ -57,19 +60,24 @@ const items = [
         durationSeconds: 30,
       },
     ],
-    tastes: ["甜"],
+    tastes: ["sweet"],
     unlockCondition: { kind: "chefLevelGreaterOrEqual", level: 5 },
   }),
   item(2, {
     name: "星露蒸鱼",
     quality: 0,
-    difficulty: "简单",
-    galaxyFlavor: ["禾夏"],
-    cookware: "蒸锅",
-    tastes: ["甜", "咸"],
+    difficulty: { value: "1", label: "简单" },
+    galaxyFlavor: [{ value: "1829417119", label: "禾夏" }],
+    cookware: { value: "2", label: "蒸锅" },
+    tastes: ["sweet", "salty"],
   }),
   item(3),
-  item(4, { name: "Alpha", quality: 2, difficulty: "中等", cookware: "烤架" }),
+  item(4, {
+    name: "Alpha",
+    quality: 2,
+    difficulty: { value: "2", label: "中等" },
+    cookware: { value: "1", label: "烤架" },
+  }),
 ];
 const series: DishSeries[] = [
   {
@@ -141,6 +149,22 @@ it("系列文档只保留前六张有效成员图片并遵循系列顺序", () =
   });
 });
 
+it("四种语言下同名标签按实际引用的 ID 筛选", () => {
+  for (const label of ["禾夏风味", "禾夏風味", "Hexia", "ヘシア"]) {
+    const records = browserData([
+      item(1, { galaxyFlavor: [{ value: "1829417119", label }] }),
+      item(2, { galaxyFlavor: [{ value: "505522258", label }] }),
+    ]);
+    const result = queryDishes(records, "items", {
+      ...emptyQuery(),
+      galaxyFlavors: ["1829417119"],
+    });
+    expect(result.rows.map((row) => row.id)).toEqual([1]);
+    const options = filterGroups(records).find((group) => group.key === "galaxyFlavors")!.options;
+    expect(new Set(options.map((option) => option.label)).size).toBe(2);
+  }
+});
+
 describe("dish catalog", () => {
   it("盛宴参与普通浏览，配方解锁筛选只匹配适用的菜肴", () => {
     const feast = item(301, {
@@ -149,10 +173,7 @@ describe("dish catalog", () => {
     const input = browserData([feast, item(302, {})]);
     expect(ids(queryDishes(input, "items", emptyQuery()).rows)).toEqual([301, 302]);
     expect(
-      ids(
-        queryDishes(input, "items", { ...emptyQuery(), difficultyRequirements: ["无额外条件"] })
-          .rows,
-      ),
+      ids(queryDishes(input, "items", { ...emptyQuery(), difficultyRequirements: ["none"] }).rows),
     ).toEqual([302]);
     expect(
       filterGroups(browserData([feast])).find((group) => group.key === "difficultyRequirements")
@@ -172,22 +193,22 @@ describe("dish catalog", () => {
     expect(
       ids(
         search({
-          difficulties: ["中等", "简单"],
-          difficultyRequirements: ["厨师等级 ≥ 5"],
-          tastes: ["甜"],
-          galaxyFlavors: ["星屿"],
-          cookwares: ["烤架"],
-          effects: ["增加 5 力气"],
+          difficulties: ["2", "1"],
+          difficultyRequirements: ["level-5"],
+          tastes: ["sweet"],
+          galaxyFlavors: ["1234"],
+          cookwares: ["1"],
+          effects: ["strength-5"],
           qualities: ["2"],
           series: ["100"],
         }).rows,
       ),
     ).toEqual([1]);
-    expect(ids(search({ galaxyFlavors: ["禾夏"] }).rows)).toEqual([1, 2]);
-    expect(ids(search({ cookwares: ["烤架", "蒸锅"] }).rows)).toEqual([1, 2, 4]);
-    expect(ids(search({ tastes: ["咸"] }).rows)).toEqual([2]);
-    expect(ids(search({ difficultyRequirements: ["无额外条件"] }).rows)).toEqual([2, 3, 4]);
-    expect(ids(search({ effects: ["耐力提升"] }).rows)).toEqual([1]);
+    expect(ids(search({ galaxyFlavors: ["1829417119"] }).rows)).toEqual([1, 2]);
+    expect(ids(search({ cookwares: ["1", "2"] }).rows)).toEqual([1, 2, 4]);
+    expect(ids(search({ tastes: ["salty"] }).rows)).toEqual([2]);
+    expect(ids(search({ difficultyRequirements: ["none"] }).rows)).toEqual([2, 3, 4]);
+    expect(ids(search({ effects: ["1"] }).rows)).toEqual([1]);
   });
 
   it("filters missing values and does not infer unconfirmed series membership", () => {
@@ -210,7 +231,7 @@ describe("dish catalog", () => {
     const flavorOptions = filterGroups(data).find(
       (group) => group.key === "galaxyFlavors",
     )?.options;
-    expect(flavorOptions).toContainEqual({ value: "星屿", label: "星屿" });
+    expect(flavorOptions).toContainEqual({ value: "1234", label: "星屿" });
   });
 
   it("offers only quality filters in series view", () => {

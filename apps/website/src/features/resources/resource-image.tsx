@@ -35,7 +35,7 @@ function ImageFrame({
   const styles = imageVariants[variant];
   const iconOnly = variant === "thumbnail" || variant === "cover";
   const illustration = variant === "illustration";
-  const fallbackLabel = alt ? `${alt}：暂无图片` : undefined;
+  const fallbackLabel = alt ? m.image_missing_named({ name: alt }) : undefined;
   const Frame = illustration ? "div" : "span";
   return (
     <Frame

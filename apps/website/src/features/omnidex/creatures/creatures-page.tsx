@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
@@ -50,22 +51,22 @@ export function CreaturesPage({
   const columns = creaturesTableColumns(search.view, data.series);
   return (
     <ListPage
-      title={title}
-      tabs={tabs.map((tab) => ({ ...tab, count: data[tab.value].length }))}
+      title={title()}
+      tabs={tabs().map((tab) => ({ ...tab, count: data[tab.value].length }))}
       view={search.view}
       onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
     >
       <ListToolbar
-        title={title}
+        title={title()}
         searchLabel={presentation.searchLabel}
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions, onChange: (sort) => update({ sort }) }}
+        sort={{ value: query.sort, options: sortOptions(), onChange: (sort) => update({ sort }) }}
         {...layoutState}
         filters={
           <FilterPanel
-            title={`筛选${title}`}
+            title={m.filter_title({ title: title() })}
             groups={groups}
             query={query}
             total={result.total}
@@ -86,7 +87,7 @@ export function CreaturesPage({
         rows={result.rows}
         columns={columns}
         getRowId={(row) => String(row.id)}
-        label={`${title}表格`}
+        label={m.table_title({ title: title() })}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
@@ -99,7 +100,7 @@ export function CreaturesPage({
         }
         empty={
           <ListEmpty
-            title={search.view === "items" ? title : `${title}系列`}
+            title={search.view === "items" ? title() : m.creature_series()}
             onClear={data[search.view].length ? clear : undefined}
           />
         }

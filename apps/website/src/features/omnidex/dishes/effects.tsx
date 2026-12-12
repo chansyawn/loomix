@@ -1,13 +1,14 @@
+import { m } from "@/paraglide/messages.js";
 import { Badge } from "@/ui/components/badge";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
 import type { DishItem } from "./model";
 
 function effectMetadata(effect: NonNullable<DishItem["effects"]>[number]): string[] {
   return [
-    effect.level === null ? null : `阶数 ${effect.level}`,
-    effect.uses === null ? null : `可用 ${effect.uses} 次`,
-    effect.durationSeconds === null ? null : `持续 ${effect.durationSeconds} 秒`,
-  ].filter((value): value is string => value !== null);
+    effect.level === null ? null : m.effect_rank({ level: effect.level }),
+    effect.uses === null ? null : m.effect_uses({ count: effect.uses }),
+    effect.durationSeconds === null ? null : m.effect_duration({ seconds: effect.durationSeconds }),
+  ].filter((value) => value !== null);
 }
 
 export function DishEffects({ effects }: { effects: DishItem["effects"] }) {
@@ -20,7 +21,7 @@ export function DishEffects({ effects }: { effects: DishItem["effects"] }) {
           <li key={`${effect.effectId}-${index}`} className="grid">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 py-1 tabular-nums">
               <ConceptIcon icon={effect.icon} />
-              <span className="font-medium">{effect.name || "未命名效果"}</span>
+              <span className="font-medium">{effect.name || m.effect_unnamed()}</span>
               {metadata.map((value) => (
                 <Badge key={value} variant="secondary" className="h-6">
                   {value}
@@ -28,7 +29,7 @@ export function DishEffects({ effects }: { effects: DishItem["effects"] }) {
               ))}
             </div>
             <p className="text-sm/6 whitespace-pre-line text-muted-foreground">
-              {effect.description || "效果说明未提供"}
+              {effect.description || m.effect_unknown()}
             </p>
           </li>
         );

@@ -1,4 +1,11 @@
 import path from "node:path";
+import {
+  parseCreatureDisplay,
+  type CreatureDisplayMap,
+} from "../../extraction/source/decode/bindata.ts";
+import type { BinDataAsset } from "../../extraction/types.ts";
+import { cleanVignetteHint } from "../../extraction/source/vignettes/read.ts";
+import { catalogTranslation } from "./catalog.ts";
 import { FIELD_EVIDENCE_FILE } from "../../extraction/files.ts";
 import { groupBy } from "../../workflow/group-by.ts";
 import { readJson } from "../../workflow/json.ts";
@@ -15,11 +22,16 @@ import { plainText } from "../../extraction/source/catalog/model.ts";
 import { clientTranslation, type TranslationLocale } from "./text.ts";
 import { vignetteFields, vignetteTables } from "../../extraction/source/vignettes/profile.ts";
 
+const inlineCreatureDescriptions = new Set([
+  41024, 41049, 41051, 41278, 41279, 43056, 43058, 44085, 44086,
+]);
+
 export function createDatasetProjection(
   dataset: Dataset,
   tables: Tables,
   evidence: readonly FieldEvidence[],
   client: ClientGameplayTags,
+  display: CreatureDisplayMap,
 ) {
   const translations = clientTranslation(tables, evidence);
   const tags = projectTagNames(
@@ -27,7 +39,7 @@ export function createDatasetProjection(
     (textId, locale) => translations.localized(tables.textmap[hashTextKey(textId)], locale),
     tagLabels,
   );
-  const textRows = new Map(Object.values(tables.textmap).map((entry) => [entry.rowOffset, entry]));
+  const projectCatalog = catalogTranslation(tables, translations, client, display);
   const villagerRows = tables.byId(profile.roots.neighborsNpc);
   const npcStoryRows = groupBy(
     tables.rows(profile.roots.neighborStories),
@@ -46,14 +58,15 @@ export function createDatasetProjection(
 
   function project(locale: TranslationLocale) {
     const result = structuredClone(dataset);
+    result.context.locale = locale;
     result.gameplayTags = tags.byLocale.get(locale)!;
+    const missingDescriptions: number[] = [];
     function required(value: string | null | undefined, address: string): string {
       if (!value) throw new Error(`缺少 ${locale} 资料译文：${address}`);
       return value;
     }
     function field(collection: string, id: number | string, name: string, original: string) {
-      const entry = translations.find(collection, id, name, original);
-      return plainText(translations.localized(entry, locale));
+      return translations.translate(collection, id, name, original, locale);
     }
     function name(collection: string, record: { id: number | string; name: string }) {
       record.name = required(
@@ -68,7 +81,12 @@ export function createDatasetProjection(
     function localizedHints(collection: string, id: number, hints: string[] | null) {
       if (!hints) return null;
       const values = new Set(
-        hints.flatMap((original) => field(collection, id, "acquisitionHints", original) ?? []),
+        hints.map((original) =>
+          required(
+            field(collection, id, "acquisitionHints", original),
+            `${collection}/${id}/acquisitionHints/${original}`,
+          ),
+        ),
       );
       return values.size ? [...values] : null;
     }
@@ -80,33 +98,49 @@ export function createDatasetProjection(
         const source = translations
           .sources("catalog.items", item.id, "description")
           .find((value) => value.table === profile.roots.ui && value.fields.includes(27));
-        item.description = plainText(
-          translations.localized(source && translations.tableText(source.rowOffset, 27), locale),
+        item.description = required(
+          plainText(
+            translations.localized(source && translations.tableText(source.rowOffset, 27), locale),
+          ),
+          `catalog.items/${item.id}/description/27`,
         );
-      } else description("catalog.items", item);
+      } else if (item.description) {
+        description("catalog.items", item);
+        if (!item.description) {
+          if (item.kind !== "creature" || !inlineCreatureDescriptions.has(item.id))
+            throw new Error(`缺少 ${locale} 资料译文：catalog.items/${item.id}/description`);
+          missingDescriptions.push(item.id);
+        }
+      }
     }
+    projectCatalog(result, locale);
     const slots = tables.byId(profile.roots.neighborOutfitSlots);
     for (const item of result.catalog.items) {
       if (item.kind === "neighborOutfit") {
         const row = slots.get(item.slotId);
-        item.slotName = translations.localized(
-          row && translations.tableText(row.rowOffset, 4),
-          locale,
-        );
+        if (item.slotName)
+          item.slotName = required(
+            translations.localized(row && translations.tableText(row.rowOffset, 4), locale),
+            `catalog.items/${item.id}/slotName`,
+          );
       }
       if (item.kind !== "furniture" || !item.furnitureType) continue;
       const source = translations
         .sources("catalog.items", item.id, "furnitureType")
         .find((source) => source.table === profile.roots.furnitureTypes);
-      const a = translations.localized(
+      const category = translations.localized(
         source && translations.tableText(source.rowOffset, 2),
         locale,
       );
-      const b = translations.localized(
+      const subcategory = translations.localized(
         source && translations.tableText(source.rowOffset, 4),
         locale,
       );
-      item.furnitureType.label = a && b ? [a, b].join(" · ") : null;
+      if (item.furnitureType.label)
+        item.furnitureType.label = required(
+          category && subcategory ? [category, subcategory].join(" · ") : null,
+          `catalog.items/${item.id}/furnitureType`,
+        );
     }
     for (const collection of result.catalog.collections) {
       name("catalog.collections", collection);
@@ -116,27 +150,21 @@ export function createDatasetProjection(
           collection.id,
           collection.acquisitionHints,
         );
-      description("catalog.collections", collection);
-    }
-    for (const shop of result.catalog.shops) {
-      const source = translations
-        .sources("catalog.shops", shop.id, "name")
-        .find((value) => value.table === profile.roots.textmap);
-      shop.name = required(
-        translations.localized(source && textRows.get(source.rowOffset), locale),
-        `catalog.shops/${shop.id}/name`,
-      );
+      if (collection.description)
+        collection.description = required(
+          field("catalog.collections", collection.id, "description", collection.description),
+          `catalog.collections/${collection.id}/description`,
+        );
     }
     for (const unlock of result.neighbors.commonUnlocks) {
-      if (unlock.name)
-        unlock.name = field("neighbors.commonUnlocks", unlock.unlockLevel, "name", unlock.name);
-      if (unlock.description)
-        unlock.description = field(
-          "neighbors.commonUnlocks",
-          unlock.unlockLevel,
-          "description",
-          unlock.description,
-        );
+      for (const key of ["name", "description"] as const) {
+        const original = unlock[key];
+        if (original)
+          unlock[key] = required(
+            field("neighbors.commonUnlocks", unlock.unlockLevel, key, original),
+            `neighbors.commonUnlocks/${unlock.unlockLevel}/${key}`,
+          );
+      }
     }
     for (const neighbor of result.neighbors.neighbors) {
       const row = villagerRows.get(neighbor.id);
@@ -148,22 +176,30 @@ export function createDatasetProjection(
     for (const neighbor of result.neighbors.neighbors) {
       const collection = "neighbors.neighbors";
       const localized = (key: string, original: string | null) =>
-        original && field(collection, neighbor.id, key, original);
+        original &&
+        required(
+          field(collection, neighbor.id, key, original),
+          `${collection}/${neighbor.id}/${key}`,
+        );
       neighbor.profile.nickname = localized("profile.nickname", neighbor.profile.nickname);
       for (const star of neighbor.stars) {
         const row = npcStarRows
           .get(neighbor.id)
           ?.find(
             (candidate) =>
-              tables.text(candidate, 6) === star.name && tables.text(candidate, 1) === star.galaxy,
+              tables.uint(candidate, 0) === star.galaxyIndex &&
+              tables.text(candidate, 6) === star.name,
           );
-        if (row) {
-          star.name = required(
-            translations.localized(translations.tableText(row.rowOffset, 6), locale),
-            `neighbors/${neighbor.id}/star`,
+        if (!row) throw new Error(`星系身份不符：${locale}/neighbors/${neighbor.id}/${star.name}`);
+        star.name = required(
+          translations.localized(translations.tableText(row.rowOffset, 6), locale),
+          `neighbors/${neighbor.id}/star`,
+        );
+        if (star.galaxy)
+          star.galaxy = required(
+            translations.localized(translations.tableText(row.rowOffset, 1), locale),
+            `neighbors/${neighbor.id}/galaxy/${star.galaxyIndex}`,
           );
-          star.galaxy = translations.localized(translations.tableText(row.rowOffset, 1), locale);
-        }
       }
       for (const story of neighbor.stories) {
         const rows = npcStoryRows.get(`${neighbor.id}/${story.chapter}`) ?? [];
@@ -183,14 +219,30 @@ export function createDatasetProjection(
         }
       }
       for (const [index, ability] of neighbor.abilities.entries()) {
+        if (ability.additionalRequirement) {
+          const key = `abilities.${index}.additionalRequirement`;
+          ability.additionalRequirement.description = required(
+            localized(key, ability.additionalRequirement.description),
+            `neighbors/${neighbor.id}/${key}`,
+          );
+        }
         ability.name = localized(`abilities.${index}.name`, ability.name);
         ability.description = localized(`abilities.${index}.description`, ability.description);
       }
-      for (const [index, upgrade] of neighbor.upgrades.entries())
-        upgrade.memoTitle =
-          localized(`upgrades.${index}.memoTitle`, upgrade.memoTitle) ?? upgrade.memoTitle;
+      for (const [index, upgrade] of neighbor.upgrades.entries()) {
+        if (!upgrade.memoTitle) continue;
+        const key = `upgrades.${index}.memoTitle`;
+        const title = required(
+          localized(key, `《${upgrade.memoTitle}》`),
+          `neighbors/${neighbor.id}/${key}`,
+        );
+        upgrade.memoTitle = title.replace(/^(?:《(.+)》|『(.+)』|“(.+)”|"(.+)")$/u, "$1$2$3$4");
+      }
       for (const [index, stage] of (neighbor.house?.stages ?? []).entries()) {
-        stage.name = localized(`house.stages.${index}.name`, stage.name) ?? stage.name;
+        stage.name = required(
+          localized(`house.stages.${index}.name`, stage.name),
+          `${collection}/${neighbor.id}/house.stages.${index}.name`,
+        );
         stage.description = localized(`house.stages.${index}.description`, stage.description);
       }
     }
@@ -206,7 +258,10 @@ export function createDatasetProjection(
       const galaxy = row && galaxyRows.get(tables.uint(row, 1));
       const unlockKey = tables.string(row, 9);
       region.unlockTip = unlockKey
-        ? translations.localized(tables.textmap[hashTextKey(unlockKey)], locale)
+        ? required(
+            translations.localized(tables.textmap[hashTextKey(unlockKey)], locale),
+            `starsea.regions/${region.id}/unlockTip/${unlockKey}`,
+          )
         : null;
       region.name = required(
         translations.localized(row && translations.tableText(row.rowOffset, 4), locale),
@@ -226,14 +281,27 @@ export function createDatasetProjection(
     }
     for (const fallback of result.vignettes.fallbackItems) {
       const row = fallbackRows.get(fallback.id);
-      fallback.name.zh = required(
+      fallback.name = required(
         translations.localized(row && translations.tableText(row.rowOffset, 1), locale),
         `vignettes.fallbackItems/${fallback.id}/name`,
       );
     }
     for (const group of result.hairDyeing.colorGroups) {
       if (group.name)
-        group.name = field("hairDyeing.colorGroups", group.id, "name", group.name) ?? group.name;
+        group.name = required(
+          field("hairDyeing.colorGroups", group.id, "name", group.name),
+          `hairDyeing.colorGroups/${group.id}/name`,
+        );
+    }
+    for (const config of result.hairDyeing.hairstyleConfigs) {
+      for (const [index, region] of config.regions.entries()) {
+        const key = `regions.${index}.name`;
+        if (region.name)
+          region.name = required(
+            field("hairDyeing.hairstyleConfigs", config.itemId, key, region.name),
+            `hairDyeing.hairstyleConfigs/${config.itemId}/${key}`,
+          );
+      }
     }
     for (const template of result.vignettes.templates) {
       const collection = "vignettes.templates";
@@ -244,7 +312,23 @@ export function createDatasetProjection(
       const label = (field: number) =>
         translations.localized(row && translations.tableText(row.rowOffset, field), locale);
       const display = required(label(fields.name), `${collection}/${template.id}/name`);
-      template.name.zh = display;
+      const alias = locale === "en" ? template.name : (template.aliases[0] ?? template.name);
+      template.name = display;
+      template.aliases = alias === display ? [] : [alias];
+      const hints = translations
+        .sources(collection, template.id, "taskPlacementHints")
+        .filter((source) => source.table === profile.roots.textmap);
+      template.taskPlacementHints = template.taskPlacementHints.map((_, index) => {
+        const source = hints[index];
+        const text = translations.localized(
+          source && translations.rowText.get(source.rowOffset),
+          locale,
+        );
+        return required(
+          text && cleanVignetteHint(text),
+          `vignettes.templates/${template.id}/taskPlacementHints/${index}`,
+        );
+      });
       const joined = required(label(fields.labels), `${collection}/${template.id}/requirements`);
       const separator = locale === "ja" && template.id === 1001 ? "、" : ";";
       const requirementLabels = joined.split(separator).map((text) => text.trim());
@@ -257,15 +341,18 @@ export function createDatasetProjection(
         if (!rule.text) continue;
         const row = vignetteRuleRows.get(rule.ruleId);
         const value = translations.localized(
-          row && translations.tableText(row.rowOffset, 1),
+          row && translations.tableText(row.rowOffset, vignetteFields.rule.text),
           locale,
         );
-        if (value) rule.text.zh = value;
+        rule.text = required(
+          value,
+          `vignettes.templates/${template.id}/placementRules/${rule.ruleId}`,
+        );
       }
       for (const [index, requirement] of template.requirements.entries())
-        requirement.label.zh = requirementLabels[index]!;
+        requirement.label = requirementLabels[index]!;
     }
-    return { dataset: result };
+    return { dataset: result, missingDescriptions };
   }
   return { project, tags };
 }
@@ -275,5 +362,9 @@ export function readProjector(directory: string, dataset: Dataset) {
   const tables = new Tables(path.join(source, "prepared"));
   const client = loadClientGameplayTags(source, tables);
   const { fields } = readJson<FieldEvidenceReport>(path.join(directory, FIELD_EVIDENCE_FILE));
-  return createDatasetProjection(dataset, tables, fields, client);
+  const assets = readJson<BinDataAsset[]>(path.join(source, "bindata-manifest.json"));
+  const asset = assets.find((entry) => entry.Name === profile.binData.creatureDisplay);
+  if (!asset) throw new Error("缺少生物展示配置");
+  const display = parseCreatureDisplay(readJson(path.resolve(source, asset.file)));
+  return createDatasetProjection(dataset, tables, fields, client, display);
 }

@@ -10,7 +10,7 @@ import { dishRecipeAnchor } from "../entry-location";
 import { textField } from "@/features/wiki-pages/detail-page/field-model";
 import { DishEffects } from "./effects";
 import { catalogTagField, type OverviewTag } from "../entry-detail/overview-tags";
-import { chanceSourceLabel, strengthText } from "./presentation";
+import { chanceSourceLabel, strengthText, formatTastes } from "./presentation";
 import type { CardDetailsIndex } from "../entry-detail/card-data";
 import type { IngredientRecyclePrices } from "./ingredient-prices";
 import { catalogCardsSection } from "../cards/detail-section";
@@ -51,14 +51,17 @@ export function dishesDetailPresentation(
     });
   return {
     image: <ResourceImage image={record.image} alt={record.name} className="aspect-2/1" eager />,
-    fields: [textField("口味", record.tastes?.join("、")), catalogTagField("星系风味", origins)],
+    fields: [
+      textField(m.label_taste(), formatTastes(record.tastes)),
+      catalogTagField(m.label_galactic_flavor(), origins),
+    ],
     sourceFields: record.chanceSource
-      ? [textField("概率获取条件", chanceSourceLabel(record.chanceSource))]
+      ? [textField(m.chance_conditions(), chanceSourceLabel(record.chanceSource))]
       : [],
     consumptionEffects: {
       title: m.food_effects(),
       fields: [
-        textField("基础效果", strengthText(record.strength)),
+        textField(m.base_effect(), strengthText(record.strength)),
         {
           kind: "content",
           label: m.special_effects(),

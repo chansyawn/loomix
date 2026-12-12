@@ -53,11 +53,15 @@ export function ShopPage({
   const wearer = filters.wearers.find(({ value }) => value === selection.wearer);
   const chips: FilterChip[] = [];
   if (selection.q.trim())
-    chips.push({ key: "q", label: `搜索：${selection.q}`, remove: () => change({ q: "" }) });
+    chips.push({
+      key: "q",
+      label: m.search_chip({ query: selection.q }),
+      remove: () => change({ q: "" }),
+    });
   if (category)
     chips.push({
       key: "category",
-      label: `类别：${category.label}`,
+      label: m.category_chip({ category: category.label }),
       remove: () => change({ category: "" }),
     });
   if (quote) chips.push({ key: "quote", label: quote.label, remove: () => change({ quote: "" }) });
@@ -113,7 +117,7 @@ export function ShopPage({
           ) : (
             <div className="flex flex-col items-center gap-2 py-10 text-sm text-muted-foreground">
               <p role="status">
-                {data.rowsByItemId.size > 0 ? "没有找到匹配的物品。" : "这家商店暂无价格资料。"}
+                {data.rowsByItemId.size > 0 ? m.shop_no_items() : m.shop_no_prices()}
               </p>
               {chips.length > 0 && (
                 <Button variant="outline" size="sm" onClick={clearFilters}>

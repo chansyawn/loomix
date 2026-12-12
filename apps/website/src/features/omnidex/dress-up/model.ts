@@ -1,11 +1,12 @@
+import type { Choice } from "../filter-types";
 import type { CatalogEntrySummary, TaggedRecord } from "../data/entry";
 import type { ItemOf } from "@loomix/schema/catalog";
 import type { CardView } from "../cards/data";
 
 export type DressUpItem = TaggedRecord & {
-  colors: string[] | null;
-  materials: string[] | null;
-  styles: string[] | null;
+  colors: Choice[] | null;
+  materials: Choice[] | null;
+  styles: Choice[] | null;
 };
 
 export type ToolSkin = DressUpItem & Pick<ItemOf<"dressUp">, "acquisitionHints">;

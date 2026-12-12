@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import type { FilterChip } from "./results-summary";
 
@@ -9,7 +10,7 @@ export function choiceFilterChips(
 ): FilterChip[] {
   const chips: FilterChip[] = [];
   if (search.value.trim())
-    chips.push({ key: "q", label: `搜索：${search.value}`, remove: search.clear });
+    chips.push({ key: "q", label: m.search_chip({ query: search.value }), remove: search.clear });
   if (choice.label) chips.push({ key: "choice", label: choice.label, remove: choice.clear });
   return chips;
 }

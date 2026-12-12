@@ -5,6 +5,7 @@ import { CatalogSchema, CookingRecipeSchema } from "../src/catalog/index.ts";
 import type { ItemOf } from "../src/catalog/index.ts";
 import {
   staticViewPaths,
+  websiteViewLocales,
   viewFile,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   parseWebsiteResources,
@@ -271,7 +272,7 @@ test("小栖地的引用须由同一数据集覆盖", () => {
   const dataset = datasetFixture();
   const entry = vignette();
   dataset.vignettes.templates.push(entry);
-  dataset.vignettes.fallbackItems.push({ id: 2, name: { zh: "花株", en: "Flower" } });
+  dataset.vignettes.fallbackItems.push({ id: 2, name: "花株" });
   expect(messages(dataset)).toEqual([]);
   expect(referencedImages(dataset)).toEqual([entry.illustration]);
 
@@ -307,9 +308,13 @@ function websiteManifest() {
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     source,
     imageIndex: file,
-    languages: { [context.locale]: { dataset: file, searchIndex: file } },
+    languages: Object.fromEntries(
+      websiteViewLocales.map((locale) => [locale, { dataset: file, searchIndex: file }]),
+    ),
     views: {
-      files: staticViewPaths.map((view) => ({ ...file, path: viewFile(context.locale, view) })),
+      files: websiteViewLocales.flatMap((locale) =>
+        staticViewPaths.map((view) => ({ ...file, path: viewFile(locale, view) })),
+      ),
       imageInventory: file,
     },
   };

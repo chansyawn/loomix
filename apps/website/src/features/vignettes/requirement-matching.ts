@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { isListedItem, type Item } from "@loomix/schema/catalog";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Vignette } from "@loomix/schema/vignettes";
@@ -66,11 +67,11 @@ export function findVignetteUses(
       const position = index + 1;
       const roles = [
         {
-          role: "摆放物",
+          role: m.placed_object(),
           target: requirement.target,
           size: resolveRequirementSize(requirement.area, tagIndex),
         },
-        { role: "承载物", target: requirement.support },
+        { role: m.support_object(), target: requirement.support },
       ];
       return roles.flatMap(({ role, target, size }) =>
         target && matches(item, target, size)
@@ -79,7 +80,7 @@ export function findVignetteUses(
                 position,
                 role,
                 target,
-                label: requirement.label.zh,
+                label: requirement.label,
                 quantity: requirement.quantity,
               },
             ]

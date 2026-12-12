@@ -1,18 +1,9 @@
-import { m } from "@/paraglide/messages.js";
+import { optionalIdList, membershipList, qualityList, idList, sortField } from "../search-fields";
+export { missing, sortOptions, ungrouped } from "../search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
-export const missing = "__missing";
-export const ungrouped = "__ungrouped";
-export const sortOptions = () => ({
-  original: m.sort_original(),
-  "name-asc": m.sort_name_asc(),
-  "name-desc": m.sort_name_desc(),
-  "quality-asc": m.sort_quality_asc(),
-  "quality-desc": m.sort_quality_desc(),
-});
-const sortKeys = ["original", "name-asc", "name-desc", "quality-asc", "quality-desc"] as const;
 export const filterKeys = [
   "categories",
   "types",
@@ -23,30 +14,15 @@ export const filterKeys = [
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
-function strings(values: unknown[]): string[] {
-  return [
-    ...new Set(
-      values.filter((value): value is string => typeof value === "string" && value.length > 0),
-    ),
-  ];
-}
-
-const stringList = z.array(z.unknown()).catch([]).transform(strings);
 const viewQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: z.enum(sortKeys).catch("original").default("original"),
-  categories: stringList
-    .transform((values) => values.filter((value) => /^[1-9]\d*$/.test(value)))
-    .default([]),
-  types: stringList
-    .transform((values) => values.filter((value) => /^[1-9]\d*$/.test(value)))
-    .default([]),
-  qualities: stringList
-    .transform((values) => values.filter((value) => value === missing || /^[0-4]$/.test(value)))
-    .default([]),
-  sets: stringList.default([]),
-  colors: stringList.default([]),
-  materials: stringList.default([]),
+  sort: sortField,
+  categories: idList,
+  types: idList,
+  qualities: qualityList,
+  sets: membershipList,
+  colors: optionalIdList,
+  materials: optionalIdList,
 });
 
 export type ViewQuery = z.output<typeof viewQuerySchema>;

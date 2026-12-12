@@ -1,3 +1,5 @@
+import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { m } from "@/paraglide/messages.js";
 import type { createImageResolver } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import { createFlowerDyeingIndex, type HairDyeing } from "@loomix/schema/hair-dyeing";
@@ -64,7 +66,11 @@ function combinationCount(counts: Map<string, number>, first: string, second?: s
   return first === second ? (total * (total - 1)) / 2 : total * (counts.get(second) ?? 0);
 }
 
-export function buildFlowerDyeing(data: HairDyeing, items: ReadonlyMap<number, DyeFlower>) {
+export function buildFlowerDyeing(
+  data: HairDyeing,
+  items: ReadonlyMap<number, DyeFlower>,
+  tags: GameplayTagIndex,
+) {
   const index = createFlowerDyeingIndex(data);
   const swatches = new Map(
     data.colorBlocks.map((block) => [
@@ -77,7 +83,7 @@ export function buildFlowerDyeing(data: HairDyeing, items: ReadonlyMap<number, D
       group.id,
       {
         id: group.id,
-        name: group.name || `色系 #${group.id}`,
+        name: group.name || `${m.color_group()} #${group.id}`,
         color: hexColor(group.displayColor),
         swatches: group.colorBlockIds.flatMap((id) => swatches.get(id) ?? []),
       },
@@ -94,6 +100,13 @@ export function buildFlowerDyeing(data: HairDyeing, items: ReadonlyMap<number, D
   const colors = [
     ...new Set([...colorOrder.filter((tag) => flowersByColor.has(tag)), ...flowersByColor.keys()]),
   ];
+  const colorLabels = new Map(
+    colors.map((key) => {
+      const label = tags.findByName(key)?.displayName;
+      if (!label) throw new Error(`染发匹配色缺少标签译名：${key}`);
+      return [key, label];
+    }),
+  );
   const groupsByColors = new Map<string, DyeGroup>();
   for (const first of colors) {
     for (const second of [undefined, ...colors]) {
@@ -102,7 +115,7 @@ export function buildFlowerDyeing(data: HairDyeing, items: ReadonlyMap<number, D
       if (group) groupsByColors.set(flowerColorKey(first, second), group);
     }
   }
-  return { colors, flowersById, flowersByColor, groupsByColors };
+  return { colors, colorLabels, flowersById, flowersByColor, groupsByColors };
 }
 
 export type FlowerDyeing = ReturnType<typeof buildFlowerDyeing>;
@@ -119,6 +132,7 @@ export function buildHairDyeingData(
   data: HairDyeing,
   catalog: Pick<Catalog, "collections" | "items">,
   resolveImage: ReturnType<typeof createImageResolver>,
+  tags: GameplayTagIndex,
 ) {
   const flowerIds = new Set(data.flowerInputs.map(({ itemId }) => itemId));
   const items = new Map(
@@ -136,7 +150,7 @@ export function buildHairDyeingData(
         },
       ]),
   );
-  const catalogData = buildFlowerDyeing(data, items);
+  const catalogData = buildFlowerDyeing(data, items, tags);
   const { colors, flowersById, flowersByColor } = catalogData;
   const counts = new Map([...flowersByColor].map(([tag, flowers]) => [tag, flowers.length]));
   const countsByQuality = new Map<number, Map<string, number>>();
@@ -159,7 +173,7 @@ export function buildHairDyeingData(
     for (const flower of members) ungrouped.delete(flower);
   }
   if (ungrouped.size)
-    families.push({ id: null, name: "未分系列", flowersByColor: groupFlowers(ungrouped) });
+    families.push({ id: null, name: m.no_series(), flowersByColor: groupFlowers(ungrouped) });
 
   function recipeResult(first: string, second?: string): RecipeResult {
     const group = groupForColors(catalogData, first, second);

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { qualityNames } from "@/features/omnidex/quality";
@@ -14,7 +15,7 @@ export function FlowerRelation({
     <GameplayRelationItem
       name={flower.name}
       media={flower.image}
-      note={flower.quality === null ? "品阶未提供" : qualityNames[flower.quality]}
+      note={flower.quality === null ? m.missing_quality() : qualityNames[flower.quality]()}
       destination={linkToDetail ? relatedItemLocation(flower) : undefined}
       variant="inline"
     />

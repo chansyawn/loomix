@@ -17,7 +17,7 @@ export function CandidateShades({ group }: { group: DyeGroup }) {
           <span
             key={swatch.id}
             role="img"
-            aria-label={`色调 ${index + 1}，${swatch.color}`}
+            aria-label={m.swatch_label({ index: index + 1, color: swatch.color })}
             title={swatch.color}
           >
             <SwatchFace shape="color" color={swatch.color} scaleOutline className="block size-5" />
@@ -37,7 +37,11 @@ export function FlowerList({ children }: { children: ReactNode }) {
 }
 
 export function ResultCount({ count }: { count: number }) {
-  return <small className="text-xs font-normal text-muted-foreground">{count} 种</small>;
+  return (
+    <small className="text-xs font-normal text-muted-foreground">
+      {m.variety_count({ count })}
+    </small>
+  );
 }
 
 export function MaterialGroup({
@@ -104,7 +108,7 @@ export function RecipeMaterials({
       {tags.map((tag) => (
         <MaterialGroup
           key={tag}
-          tag={tag}
+          tag={data.colorLabels.get(tag)!}
           flowers={flowersForQuality(data.flowersByColor.get(tag) ?? [], quality)}
         />
       ))}

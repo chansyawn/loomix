@@ -1,7 +1,18 @@
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import type { FilterOption } from "../filter-types";
+import type { Choice, FilterOption } from "../filter-types";
 
-type TagOption = Pick<FilterOption, "value" | "label" | "localized" | "chipLabel">;
+type TagOption = Pick<FilterOption, "value" | "label" | "chipLabel">;
+
+export function directOptions(index: GameplayTagIndex, ids: readonly number[]) {
+  return ids.flatMap((id) => {
+    const label = index.get(id).displayName;
+    return label && index.isPublic(id) ? [{ value: String(id), label }] : [];
+  });
+}
+
+export function uniqueChoices(values: readonly Choice[]): Choice[] {
+  return [...new Map(values.map((option) => [option.value, option])).values()];
+}
 
 export function projectTagFacet(
   index: GameplayTagIndex,
@@ -23,7 +34,6 @@ export function projectTagFacet(
           value: String(tag.id),
           label: tag.displayName,
           chipLabel: labels.join(" / "),
-          localized: true,
         });
       }
     }

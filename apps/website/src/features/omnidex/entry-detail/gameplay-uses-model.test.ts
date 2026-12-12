@@ -56,7 +56,7 @@ test("同时匹配摆放物和承载物时，小栖地用途只链接一次布�
   expect(vignetteGameplayUses(data, item, { templates: [template], fallbackItems: [] })).toEqual([
     {
       key: template.id,
-      name: template.name.zh,
+      name: template.name,
       image: data.index.image(template.illustration),
       destination: { to: "/vignettes/$id", params: { id: String(template.id) } },
     },

@@ -11,7 +11,7 @@ import { z } from "zod";
 
 const resourceBindingSchema = z.strictObject({
   formatVersion: WebsiteResourceFormatVersionSchema,
-  locale: z.enum(["zh-CN", "en-US"]),
+  locale: z.literal("zh-CN"),
   gameVersion: z.string().min(1),
 });
 export type ResourceBinding = z.infer<typeof resourceBindingSchema>;

@@ -1,3 +1,4 @@
+import type { Choice } from "../filter-types";
 import type { CatalogEntrySummary } from "../data/entry";
 import type {
   CookingRecipe,
@@ -10,9 +11,9 @@ import type { CardView } from "../cards/data";
 
 export type DishItem = CatalogEntrySummary & {
   recipeItems: CardView[];
-  difficulty: string | null;
-  galaxyFlavor: string[] | null;
-  cookware: string | null;
+  difficulty: Choice | null;
+  galaxyFlavor: Choice[] | null;
+  cookware: Choice | null;
   strength: number | null;
   difficultyIcon: ConceptImage | null;
   cookwareIcon: ConceptImage | null;

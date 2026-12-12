@@ -1,5 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { localizedLabel } from "@/features/localization/display-label";
 import {
   DetailTitleMetadata,
   type DetailField,
@@ -21,11 +20,10 @@ export function CatalogTitleMetadata({
   row: CatalogEntryRow;
   classification?: string | null;
 }) {
-  const category = localizedLabel(
+  const category =
     "memberKind" in row.record
       ? collectionLabels[row.record.memberKind].name
-      : categoryNames[row.category],
-  );
+      : categoryNames[row.category];
   return (
     <DetailTitleMetadata
       id={row.id}
@@ -34,11 +32,11 @@ export function CatalogTitleMetadata({
       }
     >
       {row.quality === null ? (
-        "品阶未提供"
+        m.missing_quality()
       ) : (
         <>
           <span className="sr-only">{m.quality()}</span>
-          {qualityNames[row.quality]}
+          {qualityNames[row.quality]()}
         </>
       )}
     </DetailTitleMetadata>
@@ -83,7 +81,7 @@ export function overviewFieldGroups(
         },
       })),
     });
-  if (overview.filterTags.length) tags.push(catalogTagField("筛选标签", overview.filterTags));
+  if (overview.filterTags.length) tags.push(catalogTagField(m.filter_tags(), overview.filterTags));
   const fields = [...(presentation.classificationFields ?? [])];
   const attributes: DetailField[] = [];
   for (const group of overview.tagGroups) {
@@ -95,14 +93,14 @@ export function overviewFieldGroups(
     const { group, anchor } = collectionLabels[first.kind];
     fields.push({
       kind: "entries",
-      label: `所属${group}`,
+      label: m.belongs_to_group({ group }),
       anchor,
-      moreLabel: `其他${group}`,
+      moreLabel: m.group_others({ group }),
       value: overview.memberships.map((group) => ({
         ...catalogRelationEntry(group),
         image: group.image ?? undefined,
       })),
-      note: overview.hasUnconfirmedMembership ? `其他${group}的成员关系未确认` : undefined,
+      note: overview.hasUnconfirmedMembership ? m.other_memberships({ group }) : undefined,
       fullWidth: overview.memberships.length > 1 || overview.hasUnconfirmedMembership,
     });
   }
@@ -111,7 +109,7 @@ export function overviewFieldGroups(
   const groups: DetailFieldGroup[] = [
     { title: m.basic_info(), fields },
     {
-      title: conditions?.title ?? "获取与条件",
+      title: conditions?.title ?? m.acquisition_requirements(),
       fields: [
         ...acquisitionFields,
         ...(presentation.sourceFields ?? []),

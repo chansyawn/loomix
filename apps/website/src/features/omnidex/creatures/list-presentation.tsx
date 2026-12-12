@@ -5,10 +5,10 @@ import { collectionDisplayPresentation } from "../collection-display-card";
 import { itemDisplayPresentation } from "../item-display-card";
 import type { View } from "./search";
 
-export const title = "生物";
-export const tabs: ListTab<"items" | "series">[] = [
-  { value: "items", label: "生物", icon: <BugIcon /> },
-  { value: "series", label: "生物系列", icon: <LayersIcon /> },
+export const title = m.nav_creatures;
+export const tabs = (): ListTab<"items" | "series">[] => [
+  { value: "items", label: m.nav_creatures(), icon: <BugIcon /> },
+  { value: "series", label: m.creature_series(), icon: <LayersIcon /> },
 ];
 export function listPresentation(view: View) {
   const entry = {

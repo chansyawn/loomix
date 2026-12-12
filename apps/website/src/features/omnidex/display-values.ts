@@ -1,2 +1,4 @@
-export const displayValues = (values: readonly string[] | null): string | null =>
-  values?.join("，") || null;
+export const displayValues = (
+  values: readonly (string | { label: string })[] | null,
+): string | null =>
+  values?.map((value) => (typeof value === "string" ? value : value.label)).join("，") || null;

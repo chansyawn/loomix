@@ -1,3 +1,5 @@
+import { m } from "@/paraglide/messages.js";
+import type { Choice } from "../filter-types";
 import type { Collection, FlowerHybridizationRecipe, Growth, ItemOf } from "@loomix/schema/catalog";
 import type { CatalogEntrySummary, IngredientItem } from "../data/entry";
 
@@ -30,8 +32,8 @@ export interface PlantGrowthGroup {
 }
 export interface PlantSummary {
   categories: string[];
-  galaxies: string[];
-  flowerColors: string[];
+  galaxies: Choice[];
+  flowerColors: Choice[];
   harvestCounts: number[];
   seeds: PlantSeed[];
   growths: PlantGrowthGroup[];
@@ -40,9 +42,10 @@ export interface PlantSummary {
 export type PlantItem = CatalogEntrySummary & {
   classificationTags: { value: string; label: string }[];
   plantType?: PlantRecord["plantType"];
-  originGalaxy: string[] | null;
+  originGalaxy: Choice[] | null;
   harvestCount: number | null;
-  flowerColors: PlantRecord["flowerColors"];
+  flowerColors: Choice[] | null;
+  group: Choice | null;
   treeDrops: PlantRecord["drops"];
   summary: PlantSummary;
 };
@@ -64,7 +67,7 @@ export type FlowerHybridizationSeries = {
   recipes: FlowerHybridizationRecipe[];
 };
 export interface PlantsData {
-  categoryIcons?: import("../data/concept-images").NamedImages;
+  groupIcons?: import("../data/concept-images").NamedImages;
   stageSeedsById: ReadonlyMap<number, StageSeed[]>;
   stocks: PlantStock[];
   items: PlantItem[];
@@ -96,7 +99,7 @@ export function sourceTreesForItem(data: PlantsData, itemId: number) {
       tree.treeDrops?.filter((drop) => drop.itemId === itemId).map((drop) => drop.source),
     );
     let note: string | undefined;
-    if (sources.has("fruit")) note = sources.has("felling") ? "果实产物、砍树掉落" : "果实产物";
+    if (sources.has("fruit")) note = sources.has("felling") ? m.tree_products() : m.fruit_yields();
     return [{ ...item, note }];
   });
 }

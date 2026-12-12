@@ -41,7 +41,7 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     const file = `originals/${sha256}.png`;
     const originals = [{ object, file, sha256, width: 12, height: 6 }];
     fs.writeFileSync(path.join(directory, file), png);
-    observations.vignettes.candidates.push({ id: 2, name: { zh: "花株", en: "Flower" } });
+    observations.vignettes.candidates.push({ id: 2, name: "花株" });
     observations.vignettes.templates.push({ ...template, illustration: { use } });
     observations.imageObjects.push({
       key: object,
@@ -75,8 +75,7 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     fs.mkdirSync(translations);
     for (const locale of translatedWebsiteLocales)
       writeJson(path.join(translations, `${locale}.json`), {
-        dataset: bundle.dataset,
-        furnitureTypeLabels: {},
+        dataset: { ...bundle.dataset, context: { ...bundle.dataset.context, locale } },
       });
     await runProcess(process.execPath, [
       path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
@@ -85,7 +84,14 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
       translations,
     ]);
     const tags = projectTagNames({ tags: [], names: new Map() }, () => null, {});
-    await validatePackageWebsite(work, bundle.dataset, tags);
+    const projector = {
+      tags,
+      project: (locale: (typeof translatedWebsiteLocales)[number]) => ({
+        dataset: { ...bundle.dataset, context: { ...bundle.dataset.context, locale } },
+        missingDescriptions: [],
+      }),
+    };
+    await validatePackageWebsite(work, bundle.dataset, projector);
     await replaceLocalResources(website, output, await inventory(website));
     const resources = await loadWebsiteResources(output);
     expect(resources.dataset).toEqual(bundle.dataset);
@@ -100,7 +106,7 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
       { assetId: object, variant: "illustration", width: 12, height: 6 },
     ]);
     fs.appendFileSync(path.join(website, resources.imageIndex.images[0].file), "changed");
-    await expect(validatePackageWebsite(work, bundle.dataset, tags)).rejects.toThrow(
+    await expect(validatePackageWebsite(work, bundle.dataset, projector)).rejects.toThrow(
       "Image SHA-256 or size mismatch",
     );
   } finally {

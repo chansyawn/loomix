@@ -20,18 +20,18 @@ export function NeighborsLoading() {
     useRouterState({ select: (state) => state.location.search }),
   );
   const { layout } = useListLayout(search.layout);
-  const { toolbar, choice, options, grid, card } = neighborsListPresentation;
+  const { toolbar, choice, grid, card } = neighborsListPresentation();
   return (
     <ListLoading
-      selectedFilters={search.galaxy ? [search.galaxy] : []}
+      selectedFilters={[]}
       grid={grid}
       card={card}
-      columns={neighborColumns}
+      columns={neighborColumns()}
       toolbar={{
         ...toolbar,
         layout,
         query: search.q,
-        filters: <ListChoiceFilter {...choice} options={options} value={search.galaxy} disabled />,
+        filters: <ListChoiceFilter {...choice} options={[]} value="" disabled />,
       }}
     />
   );

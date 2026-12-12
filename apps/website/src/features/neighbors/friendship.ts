@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
 
 type Upgrade = Neighbor["upgrades"][number];
@@ -10,12 +11,16 @@ function upgradeCondition({ memoTitle, routes }: Upgrade) {
     first?.route === "default" &&
     first.kind === "completeMemo"
   )
-    return { title: `完成备忘《${memoTitle}》`, routes: [] };
+    return { title: m.memo_complete_title({ title: memoTitle }), routes: [] };
 
-  const locations = { default: "", homePlanet: "主星", islet: "星屿" };
-  const actions = { secondEncounter: "与友邻再会", completeTask: "", completeMemo: "完成备忘" };
+  const locations = { default: "", homePlanet: m.main_planet(), islet: m.search_islet() };
+  const actions = {
+    secondEncounter: m.meet_again(),
+    completeTask: "",
+    completeMemo: m.memo_complete(),
+  };
   return {
-    title: memoTitle ? `《${memoTitle}》` : null,
+    title: memoTitle ? m.memo_title({ title: memoTitle }) : null,
     routes: routes
       .map((entry) => [locations[entry.route], actions[entry.kind]].filter(Boolean).join(" · "))
       .filter(Boolean),

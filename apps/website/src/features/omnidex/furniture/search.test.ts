@@ -8,7 +8,7 @@ describe("furniture URL state", () => {
     const search = furnitureSearchSchema.parse({
       layout: "table",
       view: "sets",
-      items: { q: "桌", colors: ["黄色"] },
+      items: { q: "桌", colors: ["20005"] },
       sets: { qualities: ["2"] },
     });
     expect(updateViewQuery(search, { q: "麦田" })).toEqual({
@@ -27,7 +27,7 @@ describe("furniture URL state", () => {
   it("restores separate views through a JSON round trip", () => {
     const search = furnitureSearchSchema.parse({
       view: "sets",
-      items: { q: "桌", page: 3, colors: ["黄色"] },
+      items: { q: "桌", page: 3, colors: ["20005"] },
       sets: { qualities: ["2"], page: 2 },
     });
     expect(furnitureSearchSchema.parse(JSON.parse(JSON.stringify(search)))).toEqual(search);
@@ -53,7 +53,7 @@ describe("furniture URL state", () => {
         category: "未知",
         categories: ["202", "202", "未知"],
         sort: "toString",
-        colors: ["白色", null, "白色"],
+        colors: ["20024", null, "20024"],
         qualities: ["9", "0"],
       },
       sets: { types: ["基础家具·床"], page: Infinity },
@@ -61,7 +61,7 @@ describe("furniture URL state", () => {
     expect(state.view).toBe("items");
     expect(state.items.categories).toEqual(["202"]);
     expect(state.items.sort).toBe("original");
-    expect(state.items.colors).toEqual(["白色"]);
+    expect(state.items.colors).toEqual(["20024"]);
     expect(state.items.qualities).toEqual(["0"]);
     expect(state.sets.types).toEqual([]);
     expect(state.sets.categories).toEqual([]);
@@ -82,16 +82,16 @@ describe("search parameter validation", () => {
       items: {
         q: 1,
         sort: "unknown",
-        colors: ["白色", null, "", 1, "白色", "黄色"],
+        colors: ["20024", null, "", 1, "20024", "20005"],
         materials: "木制",
         qualities: ["0", "9", null, "__missing", "0", 2],
         sets: ["123", "__ungrouped"],
       },
-      sets: { q: "麦田", qualities: ["2", false, "3"], colors: ["白色"] },
+      sets: { q: "麦田", qualities: ["2", false, "3"], colors: ["20024"] },
     });
     expect(search.items).toEqual({
       ...emptyQuery(),
-      colors: ["白色", "黄色"],
+      colors: ["20024", "20005"],
       qualities: ["0", "__missing"],
       sets: ["123", "__ungrouped"],
     });

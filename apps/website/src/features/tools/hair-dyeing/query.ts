@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { groupForColors } from "./model";
 import type {
   DyeFlower,
@@ -30,10 +31,14 @@ export const allColors: MatrixSelection = {
 };
 export const shortColorName = (tag: string) => tag.replace(/色系?$|系$/u, "") || tag;
 
-export function recipeName(recipe: DyeRecipe) {
+export function recipeKey(recipe: DyeRecipe) {
+  return recipe.kind === "single" ? recipe.tag : JSON.stringify([recipe.first, recipe.second]);
+}
+export function recipeName(data: FlowerDyeing, recipe: DyeRecipe) {
+  const color = (key: string) => shortColorName(data.colorLabels.get(key)!);
   return recipe.kind === "single"
-    ? `单花${shortColorName(recipe.tag)}`
-    : `${shortColorName(recipe.first)}＋${shortColorName(recipe.second)}`;
+    ? m.single_flower_color({ color: color(recipe.tag) })
+    : `${color(recipe.first)}＋${color(recipe.second)}`;
 }
 
 export interface FlowerDyeingResult {
@@ -61,7 +66,7 @@ export function flowerDyeingResults(
       );
     if (!flowers.length) continue;
     const result = results.get(group.id) ?? { group, single: false, partners: [] };
-    result.partners.push({ tag, flowers });
+    result.partners.push({ tag: data.colorLabels.get(tag)!, flowers });
     results.set(group.id, result);
   }
   return [...results.values()];
@@ -77,7 +82,7 @@ export function flowerDyeingUses(data: FlowerDyeing, itemId: number) {
   const flower = data.flowersById.get(itemId);
   if (!flower) return null;
   const results = flowerDyeingResults(data, flower, null);
-  return results.length ? { tag: flower.tag, results } : null;
+  return results.length ? { tag: data.colorLabels.get(flower.tag)!, results } : null;
 }
 
 export function matchesQuality(recipe: DyeRecipe, quality: number | null) {
@@ -149,7 +154,7 @@ export function recipePreview(data: HairDyeingData, selection: MatrixSelection) 
   const recipe = selection.choice;
   if (recipe?.group) {
     return {
-      label: `${recipeName(recipe)} → ${recipe.group.name}${recipe.count ? "" : "（缺花材）"}`,
+      label: `${recipeName(data, recipe)} → ${recipe.group.name}${recipe.count ? "" : m.dye_missing_suffix()}`,
       summary: null,
       swatches: recipe.group.swatches,
     };
@@ -158,17 +163,18 @@ export function recipePreview(data: HairDyeingData, selection: MatrixSelection) 
   const target = data.targets.find((entry) => entry.id === selection.targetId);
   const count = data.availableRecipes.filter((entry) => canPickRecipe(entry, selection)).length;
   if (selection.flower) {
-    const match = `${selection.flower.tag}匹配`;
+    const match = m.dye_match({ color: data.colorLabels.get(selection.flower.tag)! });
     return {
       label: target ? `${target.name} · ${match}` : match,
-      summary: `${count} 种配法`,
+      summary: m.dye_recipe_count({ count }),
       swatches: target?.swatches ?? null,
     };
   }
-  if (!target) return { label: "当前品阶", summary: `${count} 种配法`, swatches: null };
+  if (!target)
+    return { label: m.current_rarity(), summary: m.dye_recipe_count({ count }), swatches: null };
   return {
     label: target.name,
-    summary: `${count} 种配法 · ${target.swatches.length} 个色调`,
+    summary: m.recipe_shade_count({ count, shades: target.swatches.length }),
     swatches: target.swatches,
   };
 }
@@ -186,6 +192,10 @@ export function flowerPreview(
   const family = data.families.find((entry) => entry.id === flower.familyId);
   const flowers = flowersForQuality(family?.flowersByColor.get(flower.tag) ?? [], quality);
   return family && flowers.length
-    ? { label: `${family.name} · ${flower.tag}匹配`, summary: `${flowers.length} 种`, flowers }
+    ? {
+        label: `${family.name} · ${m.dye_match({ color: data.colorLabels.get(flower.tag)! })}`,
+        summary: m.variety_count({ count: flowers.length }),
+        flowers,
+      }
     : null;
 }

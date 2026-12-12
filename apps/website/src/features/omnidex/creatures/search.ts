@@ -1,19 +1,16 @@
+import {
+  missing,
+  membershipList,
+  qualityList,
+  idList,
+  filterList,
+  sortField,
+} from "../search-fields";
+export { missing, sortOptions, ungrouped } from "../search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
-export const missing = "__missing";
-export const ungrouped = "__ungrouped";
-export const seasons = ["春季", "夏季", "秋季", "冬季", "全年"];
-export const times = ["白天", "夜晚", "全天"];
-export const weather = ["晴天", "雨天", "雪天", "任意天气"];
-export const sortOptions = {
-  original: "默认顺序",
-  "name-asc": "名称：升序",
-  "name-desc": "名称：降序",
-  "quality-asc": "品阶：从低到高",
-  "quality-desc": "品阶：从高到低",
-};
 export const filterKeys = [
   "categories",
   "qualities",
@@ -26,34 +23,17 @@ export const filterKeys = [
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
-const stringList = z
-  .array(z.unknown())
-  .catch([])
-  .transform((values) => [
-    ...new Set(
-      values.filter((value): value is string => typeof value === "string" && value.length > 0),
-    ),
-  ]);
-const choices = (allowed: string[]) =>
-  stringList.transform((values) =>
-    values.filter((value) => value === missing || allowed.includes(value)),
-  );
 const viewQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: z
-    .enum(Object.keys(sortOptions) as (keyof typeof sortOptions)[])
-    .catch("original")
-    .default("original"),
-  categories: stringList
-    .transform((values) => values.filter((value) => /^[1-9]\d*$/.test(value)))
-    .default([]),
-  qualities: choices(["0", "1", "2", "3", "4"]).default([]),
-  regions: stringList.default([]),
-  habitats: stringList.default([]),
-  seasons: choices(seasons).default([]),
-  times: choices(times).default([]),
-  weather: choices(weather).default([]),
-  series: stringList.default([]),
+  sort: sortField,
+  qualities: qualityList,
+  categories: idList,
+  regions: filterList(/^Codex_Galaxy_\w+$/, missing),
+  habitats: filterList(/^CHabitat_Habitat_\w+$/, missing),
+  seasons: filterList(/^(Spring|Summer|Autumn|Winter|AllSeason)$/, missing),
+  times: filterList(/^Codex_Time_(All|Day|Night)$/, missing),
+  weather: filterList(/^WeatherMode_(All|Rain|Snow|Sunny)$/, missing),
+  series: membershipList,
 });
 export type ViewQuery = z.output<typeof viewQuerySchema>;
 export type Sort = ViewQuery["sort"];

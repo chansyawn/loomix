@@ -11,7 +11,10 @@ import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { purchaseOffersAnchor, recyclePricesAnchor } from "../entry-location";
 
 function priceShopLink(shop: Shop, name: string) {
-  return { ...shopLocation(shop.id, name), label: `在${shop.name}搜索「${name}」` };
+  return {
+    ...shopLocation(shop.id, name),
+    label: m.search_in_shop({ shop: shop.name, item: name }),
+  };
 }
 
 export function paymentShopFields(shops: readonly Shop[]): DetailField[] {
@@ -93,7 +96,7 @@ export function priceFields(
   if (quotes?.length) {
     fields.push(
       field(
-        "购买报价",
+        m.purchase_offer(),
         purchaseOffersAnchor,
         <ItemPurchasePrices name={name} quotes={quotes} />,
         quotes.length > 1,
@@ -103,7 +106,7 @@ export function priceFields(
   if (recycle?.length) {
     fields.push(
       field(
-        "回收价格",
+        m.recycle_price(),
         recyclePricesAnchor,
         <ItemRecyclePrices name={name} quotes={recycle} />,
         true,

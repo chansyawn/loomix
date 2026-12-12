@@ -37,11 +37,11 @@ describe("compact plant URLs", () => {
       to: "/plants",
       from: "/plants",
       search: plantsSearchSchema.parse({
-        items: { q: "花", galaxies: ["禾夏"], harvestCounts: ["2"] },
+        items: { q: "花", galaxies: ["1751027780"], harvestCounts: ["2"] },
       }),
     });
     expect(defaultParseSearch(selected.searchStr)).toEqual({
-      items: { q: "花", galaxies: ["禾夏"], harvestCounts: ["2"] },
+      items: { q: "花", galaxies: ["1751027780"], harvestCounts: ["2"] },
     });
   });
 
@@ -53,7 +53,7 @@ describe("compact plant URLs", () => {
         q: "春系列",
         qualities: ["__missing", "2"],
         sort: "name-asc",
-        flowerColors: ["白色"],
+        flowerColors: ["20024"],
       },
       seeds: {
         q: "种子",

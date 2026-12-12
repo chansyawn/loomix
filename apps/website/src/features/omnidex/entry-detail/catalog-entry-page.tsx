@@ -80,14 +80,14 @@ export function CatalogEntryPage({
   const { acquisitionHints } = entry.record;
   const acquisition =
     "kind" in entry.record && entry.record.kind === "appearance" && entry.record.initiallyAvailable
-      ? ["初始可用", ...(acquisitionHints ?? [])]
+      ? [m.initially_available(), ...(acquisitionHints ?? [])]
       : (acquisitionHints ?? []);
   const acquisitionLabel =
     "memberKind" in entry.record
       ? entry.record.memberKind === "furniture"
-        ? "套组获取提示"
-        : "套装获取提示"
-      : "获取方式";
+        ? m.set_hint()
+        : m.outfit_hint()
+      : m.acquisition();
   const groups = overviewFieldGroups(overview, presentation, {
     basicFields: outfitOwnerFields(owner),
     ...isletRelationFields(related?.islets),
@@ -142,7 +142,7 @@ export function CatalogEntryPage({
             row={entry}
             classification={
               "kind" in entry.record && entry.record.kind === "utilityItem"
-                ? "道具"
+                ? m.utility_item()
                 : classification
             }
           />

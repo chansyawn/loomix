@@ -1,3 +1,12 @@
+import {
+  missing,
+  optionalIdList,
+  membershipList,
+  qualityList,
+  filterList,
+  sortField,
+} from "../search-fields";
+export { missing, sortOptions, ungrouped } from "../search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
@@ -9,15 +18,6 @@ import {
 } from "../ingredients/search";
 import type { IngredientsQuery } from "../ingredients/search";
 
-export const missing = "__missing";
-export const ungrouped = "__ungrouped";
-export const sortOptions = {
-  original: "默认顺序",
-  "name-asc": "名称：升序",
-  "name-desc": "名称：降序",
-  "quality-asc": "品阶：从低到高",
-  "quality-desc": "品阶：从高到低",
-};
 export const filterKeys = [
   "difficulties",
   "difficultyRequirements",
@@ -33,34 +33,17 @@ export const filterKeys = [
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
-const stringList = z
-  .array(z.unknown())
-  .catch([])
-  .transform((values) => [
-    ...new Set(
-      values.filter((value): value is string => typeof value === "string" && value.length > 0),
-    ),
-  ]);
-
-const choices = (allowed: string[]) =>
-  stringList.transform((values) =>
-    values.filter((value) => value === missing || allowed.includes(value)),
-  );
-
 const viewQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: z
-    .enum(Object.keys(sortOptions) as (keyof typeof sortOptions)[])
-    .catch("original")
-    .default("original"),
-  difficulties: stringList.default([]),
-  difficultyRequirements: stringList.default([]),
-  tastes: stringList.default([]),
-  galaxyFlavors: stringList.default([]),
-  cookwares: stringList.default([]),
-  effects: stringList.default([]),
-  qualities: choices(["0", "1", "2", "3", "4"]).default([]),
-  series: stringList.default([]),
+  sort: sortField,
+  qualities: qualityList,
+  difficulties: optionalIdList,
+  difficultyRequirements: filterList(/^(?:none|(?:level|category)-\d+)$/, missing),
+  tastes: filterList(/^(sweet|salty)$/, missing),
+  galaxyFlavors: optionalIdList,
+  cookwares: optionalIdList,
+  effects: filterList(/^(?:[1-9]\d*|strength-\d+)$/, missing),
+  series: membershipList,
   ingredientCategories: ingredientTagIdsSchema.default([]),
   ingredientColors: ingredientTagIdsSchema.default([]),
   ingredientQualities: ingredientTagIdsSchema.default([]),

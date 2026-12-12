@@ -93,6 +93,7 @@ export const NeighborSchema = z.strictObject({
   stars: z
     .strictObject({
       name: z.string().min(1),
+      galaxyIndex: IdSchema.nullable(),
       galaxy: NullableTextSchema,
       image: ImageRefSchema.nullable(),
     })

@@ -1,6 +1,7 @@
 import {
   viewFile,
   websiteViewPaths,
+  websiteViewLocales,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
@@ -34,12 +35,17 @@ function detailBytes(id: number, formatVersion = WEBSITE_RESOURCE_FORMAT_VERSION
 function fixture(detail: Buffer) {
   const { dataset, imageIndex } = emptyWebsiteResources();
   dataset.catalog.items.push(material(1));
-  const { locale } = dataset.context;
-  const files = websiteViewPaths(dataset).map((kind) => {
-    const path = viewFile(locale, kind);
-    const bytes = path === detailPath ? detail : Buffer.from("{}");
-    return { path, bytes: bytes.length, sha256: sha256(bytes) };
-  });
+  const language = {
+    dataset: { bytes: inventory.length, sha256: sha256(inventory) },
+    searchIndex: { bytes: inventory.length, sha256: sha256(inventory) },
+  };
+  const files = websiteViewLocales.flatMap((locale) =>
+    websiteViewPaths(dataset).map((kind) => {
+      const path = viewFile(locale, kind);
+      const bytes = path === detailPath ? detail : Buffer.from("{}");
+      return { path, bytes: bytes.length, sha256: sha256(bytes) };
+    }),
+  );
   const views: WebsiteResources["manifest"]["views"] = {
     files,
     imageInventory: { bytes: inventory.length, sha256: sha256(inventory) },
@@ -50,15 +56,11 @@ function fixture(detail: Buffer) {
     searchIndex: [],
     manifest: {
       ...dataset.context,
+      locale: "zh-CN",
       formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
       source: dataset.source,
       imageIndex: views.imageInventory,
-      languages: {
-        [dataset.context.locale]: {
-          dataset: views.imageInventory,
-          searchIndex: views.imageInventory,
-        },
-      },
+      languages: { "zh-CN": language, "zh-Hant": language, en: language, ja: language },
       views,
     },
   };
@@ -99,4 +101,13 @@ test("详情正文 ID 必须与路径一致，即使哈希正确", () => {
   const { resources, file } = fixture(wrong);
   const verifier = createViewVerifier(resources, inventory);
   expect(() => verifier.verify(file, wrong)).toThrow("网站详情的条目 ID 不符");
+});
+
+test("日语详情不能使用其他语言的文档，即使哈希正确", () => {
+  const bytes = detailBytes(1);
+  const { resources, file } = fixture(bytes);
+  const wrongLocale = { ...file, path: "ja/details/catalog/1.json" };
+  expect(() => createViewVerifier(resources, inventory).verify(wrongLocale, bytes)).toThrow(
+    "网站资料的路径或语言不符",
+  );
 });

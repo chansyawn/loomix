@@ -30,7 +30,7 @@ export function FurnitureRecipes({ recipes }: { recipes: Recipe[] }) {
                       name={item.name}
                       media={cardFaceMedia(item.image, item.card?.face)}
                       trailing={<RelationQuantity value={quantity} />}
-                      note={destination ? undefined : "无图鉴详情"}
+                      note={destination ? undefined : m.no_entry()}
                       destination={destination}
                     />
                   </li>

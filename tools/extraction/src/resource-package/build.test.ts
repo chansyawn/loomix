@@ -35,7 +35,10 @@ vi.mock("./localization/project.ts", async () => {
   const { projectTagNames } = await import("./localization/tags.ts");
   return {
     readProjector: (_directory: string, dataset: import("@loomix/schema/dataset").Dataset) => ({
-      project: () => ({ dataset }),
+      project: (locale: import("@loomix/schema/website-resources").TranslatedWebsiteLocale) => ({
+        dataset: { ...dataset, context: { ...dataset.context, locale } },
+        missingDescriptions: [],
+      }),
       tags: projectTagNames({ tags: [], names: new Map() }, () => null, {}),
     }),
   };

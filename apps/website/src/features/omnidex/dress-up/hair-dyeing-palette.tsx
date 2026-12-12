@@ -12,9 +12,15 @@ import { catalogEntryLocation } from "../entry-location";
 export const hairDyeingSectionId = "hair-dyeing";
 
 const swatchTypeNames = {
-  tint: "纯色",
-  texture: "贴图",
-  materialReplacement: "材质替换",
+  get tint() {
+    return m.solid_color();
+  },
+  get texture() {
+    return m.texture();
+  },
+  get materialReplacement() {
+    return m.material_swap();
+  },
 };
 
 export function HairDyeingPalette({ regions }: { regions: HairDyeingRegion[] }) {
@@ -59,7 +65,7 @@ export function HairDyeingPalette({ regions }: { regions: HairDyeingRegion[] }) 
 function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
   const columns = Math.max(...region.groups.map(({ swatches }) => swatches.length));
   return (
-    <Table aria-label={`${region.name}的色系与颜色`}>
+    <Table aria-label={m.region_palette({ name: region.name })}>
       <thead className="bg-muted/50">
         <tr className="border-b">
           <TableHead scope="col" className="min-w-28">
@@ -88,7 +94,11 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
                   material={swatch.kind !== "tint"}
                 />
                 <span className="sr-only">
-                  {`${group.name}第 ${index + 1} 色，${swatchDescription(swatch)}`}
+                  {m.group_swatch({
+                    name: group.name,
+                    index: index + 1,
+                    color: swatchDescription(swatch),
+                  })}
                 </span>
               </TableCell>
             ))}
@@ -98,7 +108,7 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
             {[group.unlockCost, group.dyeCost].map((cost, index) => (
               <TableCell key={index}>
                 {cost === "unlisted" ? (
-                  "材料未完整收录"
+                  m.materials_incomplete()
                 ) : cost ? (
                   <GameplayRelationItem
                     name={cost.name}
@@ -108,7 +118,7 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
                     destination={cost.browsable === false ? undefined : catalogEntryLocation(cost)}
                   />
                 ) : (
-                  "未配置"
+                  m.not_configured()
                 )}
               </TableCell>
             ))}

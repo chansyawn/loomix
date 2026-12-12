@@ -42,8 +42,8 @@ export function FlowerDyeingResults({
                 </span>
                 <span className="text-xs font-normal text-muted-foreground">
                   {[
-                    ...(single ? ["单花可染"] : []),
-                    ...partners.map(({ tag }) => `配${tag}花材`),
+                    ...(single ? [m.single_dye()] : []),
+                    ...partners.map(({ tag }) => m.dye_pair({ color: tag })),
                   ].join(" / ")}
                 </span>
               </span>

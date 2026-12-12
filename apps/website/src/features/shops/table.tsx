@@ -24,7 +24,14 @@ import type { ShopSearch, shopSortOptions } from "./query";
 import { PriceSortHeader, ToggleSortHeader, type SortChange } from "./sort-header";
 
 type CategoryColumn = "catalog" | "wardrobe";
-const wearerNames = { player: "玩家服饰", neighbor: "友邻服饰" } as const;
+const wearerNames = {
+  get player() {
+    return m.player_clothing();
+  },
+  get neighbor() {
+    return m.search_outfit();
+  },
+} as const;
 const nameWidths = {
   glennsGoods: 240,
   loomixMart: 216,
@@ -73,12 +80,12 @@ export function ShopPriceTable({
   return (
     <div
       role="region"
-      aria-label={`${data.shop.name}价格表`}
+      aria-label={m.shop_table({ name: data.shop.name })}
       tabIndex={0}
       className="@container w-full min-w-0 overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none *:data-[slot=table-container]:overflow-visible"
     >
       <Table
-        aria-label={`${data.shop.name}价格`}
+        aria-label={m.shop_prices({ name: data.shop.name })}
         aria-rowcount={rows.length + 1}
         className="table-fixed"
         style={{ minWidth }}
@@ -93,7 +100,7 @@ export function ShopPriceTable({
             <ToggleSortHeader label={m.name()} sort="name" selection={search} onSort={onSort} />
             {categoryColumn && (
               <TableHead scope="col">
-                {categoryColumn === "catalog" ? "分类" : "服饰类别"}
+                {categoryColumn === "catalog" ? m.category() : m.clothing_category()}
               </TableHead>
             )}
             {wardrobe && <TableHead scope="col">{m.style()}</TableHead>}
@@ -197,7 +204,7 @@ function ShopPriceRows({
                 value={
                   categoryColumn === "catalog"
                     ? categoryNames[row.category]
-                    : row.clothing?.category
+                    : row.clothing?.category?.label
                 }
               />
             </TableCell>

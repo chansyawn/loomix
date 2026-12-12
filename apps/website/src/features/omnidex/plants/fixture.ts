@@ -22,6 +22,7 @@ export function plantItemFixture(fields: Partial<PlantItem> = {}): PlantItem {
     description: null,
     quality: null,
     classificationTags: [],
+    group: null,
     originGalaxy: null,
     harvestCount: null,
     flowerColors: null,

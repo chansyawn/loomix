@@ -1,4 +1,3 @@
-import { localizedLabel } from "@/features/localization/display-label";
 import { m } from "@/paraglide/messages.js";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { useId } from "react";
@@ -36,7 +35,7 @@ export function FilterTreeOption({
   onToggleValue: (value: string, checked: boolean) => void;
   onExpandedChange: (value: string, open: boolean) => void;
 }) {
-  const label = option.localized ? option.label : localizedLabel(option.label);
+  const label = option.label;
   const id = useId();
   const selectable = option.selectable !== false;
   const children = option.children ?? [];

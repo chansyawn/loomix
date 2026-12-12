@@ -16,9 +16,7 @@ export function verifyViewInventory(resources: WebsiteResources): void {
   const { manifest, dataset } = resources;
   const expected = new Set(
     websiteViewPaths(dataset).flatMap((kind) =>
-      websiteViewLocales
-        .filter((locale) => manifest.languages[locale])
-        .map((locale) => viewFile(locale, kind)),
+      websiteViewLocales.map((locale) => viewFile(locale, kind)),
     ),
   );
   for (const { path } of manifest.views.files) {

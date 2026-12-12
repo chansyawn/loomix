@@ -49,13 +49,16 @@ export function NeighborDetailPage({
       title={neighbor.name}
       titleMetadata={
         <DetailTitleMetadata id={neighbor.id} category={m.nav_neighbors()}>
-          {neighbor.bodyType ? `${neighbor.bodyType}体型` : "体型资料暂未收录"}
+          {neighbor.bodyType ? m.neighbor_body_type({ type: neighbor.bodyType }) : m.body_unknown()}
         </DetailTitleMetadata>
       }
       image={
         <ResourceImage
           image={neighbor.portrait?.image ?? null}
-          alt={`${neighbor.name}的${neighbor.portrait?.label ?? "肖像"}`}
+          alt={m.neighbor_image({
+            name: neighbor.name,
+            label: neighbor.portrait?.label ?? m.portrait(),
+          })}
           eager
         />
       }

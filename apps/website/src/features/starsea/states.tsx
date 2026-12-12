@@ -15,7 +15,7 @@ export function StarseaListLoading() {
     useRouterState({ select: (state) => state.location.search }),
   );
   const { layout } = useListLayout(search.layout);
-  const { toolbar, grid, card } = starseaListPresentation;
+  const { toolbar, grid, card } = starseaListPresentation();
   return (
     <ListLoading
       selectedFilters={search.region ? [search.region] : []}

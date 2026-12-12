@@ -41,12 +41,12 @@ export function dishesTableColumns(view: View, groups: Series[] = []): ListColum
     return [
       ...common,
 
-      textColumn("members", "成员数量", 128, (record) =>
+      textColumn("members", m.label_about_members(), 128, (record) =>
         "memberCount" in record && record.memberCount !== null
-          ? `${record.memberCount} 道菜肴`
+          ? m.dish_count({ count: record.memberCount })
           : null,
       ),
-      textColumn("description", "描述", 320, (record) =>
+      textColumn("description", m.label_description(), 320, (record) =>
         "description" in record ? record.description : null,
       ),
     ];
@@ -54,23 +54,23 @@ export function dishesTableColumns(view: View, groups: Series[] = []): ListColum
   const complete = groups.every((entry) => entry.dishIds !== null);
   return [
     ...common,
-    textColumn("difficulty", "难度", 112, (record) =>
-      "difficulty" in record ? record.difficulty : null,
+    textColumn("difficulty", m.difficulty(), 112, (record) =>
+      "difficulty" in record ? (record.difficulty?.label ?? null) : null,
     ),
-    textColumn("tastes", "口味", 112, (record) =>
+    textColumn("tastes", m.label_taste(), 112, (record) =>
       "difficulty" in record ? formatTastes(record.tastes) : null,
     ),
-    textColumn("galaxyFlavor", "星系风味", 160, (record) =>
+    textColumn("galaxyFlavor", m.label_galactic_flavor(), 160, (record) =>
       "difficulty" in record ? displayValues(record.galaxyFlavor) : null,
     ),
-    textColumn("cookware", "炊具", 160, (record) =>
-      "difficulty" in record ? record.cookware : null,
+    textColumn("cookware", m.cookware(), 160, (record) =>
+      "difficulty" in record ? (record.cookware?.label ?? null) : null,
     ),
-    textColumn("unlockCondition", "解锁条件", 240, (record) =>
-      "unlockLabel" in record ? (record.unlockLabel ?? "—") : null,
+    textColumn("unlockCondition", m.unlock_conditions(), 240, (record) =>
+      "unlock" in record ? (record.unlock?.label ?? "—") : null,
     ),
-    textColumn("effects", "效果", 320, (record) =>
-      "effectLabels" in record ? effectSummary(record.effectLabels) : null,
+    textColumn("effects", m.label_effect(), 320, (record) =>
+      "effects" in record ? effectSummary(record.effects) : null,
     ),
     {
       id: "series",

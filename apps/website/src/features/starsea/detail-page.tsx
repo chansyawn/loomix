@@ -14,14 +14,17 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
   const neighborFields = islet.regions.map<DetailField>((region) => ({
     kind: "content",
-    label: islet.regions.length > 1 ? `候选邂逅友邻（${region.name}）` : "候选邂逅友邻",
+    label:
+      islet.regions.length > 1
+        ? m.encounter_in_region({ region: region.name })
+        : m.encounter_neighbors(),
     anchor: region.encounterAnchor,
     value: region.neighbors.length ? <NeighborAvatars neighbors={region.neighbors} /> : null,
   }));
   const sections: DetailSection[] = [];
   for (const [id, title, items] of [
-    ["creatures", "星屿生物", islet.creatures],
-    ["specialties", "星屿特产", islet.specialties],
+    ["creatures", m.islet_creatures(), islet.creatures],
+    ["specialties", m.islet_specialties(), islet.specialties],
   ] as const) {
     if (items?.length)
       sections.push({ id, title, content: <CatalogRelations items={items} variant="default" /> });
@@ -42,8 +45,8 @@ export function StarseaDetailPage({ islet }: { islet: StarseaDetail }) {
       titleMetadata={
         <DetailTitleMetadata id={islet.id} category={m.search_islet()}>
           {galaxies.length
-            ? galaxies.map((galaxy) => `${galaxy}星系`).join("、")
-            : "所属星系未提供"}
+            ? galaxies.map((galaxy) => m.galaxy_name({ name: galaxy })).join("、")
+            : m.galaxy_unknown()}
         </DetailTitleMetadata>
       }
       fieldGroups={[

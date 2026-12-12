@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import type { Locale } from "../src/features/localization/locales.ts";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -19,6 +21,7 @@ import {
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   websiteViewPaths,
+  WebsiteResourceManifestSchema,
   type WebsiteResourceManifest,
 } from "@loomix/schema/website-resources";
 
@@ -29,7 +32,7 @@ function fileDigest(bytes: Buffer) {
 export async function generateResourceViews(
   directory: string,
   source: string,
-  translationDirectory?: string,
+  translationDirectory: string,
 ) {
   const [sourceBytes, indexBytes] = await Promise.all([
     readFile(source),
@@ -38,6 +41,7 @@ export async function generateResourceViews(
   const dataset = parseDataset(JSON.parse(sourceBytes.toString("utf8")));
   const imageIndex = parseImageIndex(JSON.parse(indexBytes.toString("utf8")));
   const { datasetId, locale } = dataset.context;
+  if (locale !== "zh-CN") throw new Error("主资料语言必须为 zh-CN");
   const website = fileURLToPath(new URL("../", import.meta.url));
   const server = await createServer({
     root: website,
@@ -47,23 +51,24 @@ export async function generateResourceViews(
     resolve: { tsconfigPaths: true },
   });
   try {
+    const runtime = (await server.ssrLoadModule(
+      "/src/paraglide/runtime.js",
+    )) as typeof import("../src/paraglide/runtime.js");
+    const scope = new AsyncLocalStorage<{ locale?: Locale; origin?: string }>();
+    runtime.overwriteServerAsyncLocalStorage(scope);
     const { deriveWebsiteViews } = (await server.ssrLoadModule(
       "/scripts/resource-views/derive.ts",
     )) as typeof import("./resource-views/derive.ts");
     const files: WebsiteResourceManifest["views"]["files"] = [];
     const createdDirectories = new Set<string>();
-    const translations = translationDirectory
-      ? await Promise.all(
-          translatedWebsiteLocales.map(async (language) => {
-            const source = await readFile(
-              path.join(translationDirectory, `${language}.json`),
-              "utf8",
-            );
-            const input = z.object({ dataset: DatasetSchema }).parse(JSON.parse(source));
-            return { language, ...input };
-          }),
-        )
-      : [];
+    const translations = await Promise.all(
+      translatedWebsiteLocales.map(async (language) => {
+        const source = await readFile(path.join(translationDirectory, `${language}.json`), "utf8");
+        const input = z.object({ dataset: DatasetSchema }).parse(JSON.parse(source));
+        if (input.dataset.context.locale !== language) throw new Error(`资料语言不符：${language}`);
+        return { language, ...input };
+      }),
+    );
     const translatedTagIds = translations.map(
       ({ dataset }) =>
         new Set(
@@ -127,30 +132,26 @@ export async function generateResourceViews(
     }
     async function writeLanguage(data: typeof dataset, language: WebsiteViewLocale) {
       const index = buildSearchIndex(data);
-      const datasetBytes = Buffer.from(
-        JSON.stringify({ ...data, context: { ...data.context, locale: language } }),
-      );
+      const datasetBytes = Buffer.from(JSON.stringify(data));
       const searchBytes = Buffer.from(JSON.stringify(index));
-      await writeViews(data, language, index);
+      await scope.run({ locale: language === "zh-CN" ? "zh-Hans" : language }, () =>
+        writeViews(data, language, index),
+      );
       await Promise.all([
         writeFile(path.join(directory, datasetFile(language)), datasetBytes),
         writeFile(path.join(directory, searchIndexFile(language)), searchBytes),
       ]);
       return { dataset: fileDigest(datasetBytes), searchIndex: fileDigest(searchBytes) };
     }
-    const languages: WebsiteResourceManifest["languages"] = {
-      [locale]: await writeLanguage(dataset, locale),
-    };
-    await Promise.all(
-      translations.map(async ({ language, dataset }) => {
-        languages[language] = await writeLanguage(dataset, language);
-      }),
-    );
-    const orderedLanguages = Object.fromEntries(
-      [locale, ...translatedWebsiteLocales].flatMap((language) => {
-        const files = languages[language];
-        return files ? [[language, files]] : [];
-      }),
+    const languages = WebsiteResourceManifestSchema.shape.languages.parse(
+      Object.fromEntries(
+        await Promise.all(
+          allDatasets.map(async (data) => [
+            data.context.locale,
+            await writeLanguage(data, data.context.locale),
+          ]),
+        ),
+      ),
     );
     files.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
     const images = new Map(
@@ -170,7 +171,7 @@ export async function generateResourceViews(
       locale,
       source: dataset.source,
       imageIndex: fileDigest(indexBytes),
-      languages: orderedLanguages,
+      languages,
       views: { files, imageInventory: fileDigest(inventoryBytes) },
     };
     await writeFile(
@@ -184,6 +185,6 @@ export async function generateResourceViews(
 
 if (import.meta.main) {
   const [, , directory, source, translations] = process.argv;
-  if (!directory || !source) throw new Error("缺少网站资源目录或全量资料文件");
+  if (!directory || !source || !translations) throw new Error("缺少网站资源目录或全量资料文件");
   await generateResourceViews(directory, source, translations);
 }

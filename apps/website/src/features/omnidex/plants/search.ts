@@ -1,22 +1,24 @@
+import {
+  missing,
+  optionalIdList,
+  membershipList,
+  qualityList,
+  idList,
+  filterList,
+  sortField,
+} from "../search-fields";
+export {
+  missing,
+  sortOptions,
+  ungrouped,
+  nameSortOptions as seedSortOptions,
+} from "../search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
-export const missing = "__missing";
-export const ungrouped = "__ungrouped";
-export const sortOptions = {
-  original: "默认顺序",
-  "name-asc": "名称：升序",
-  "name-desc": "名称：降序",
-  "quality-asc": "品阶：从低到高",
-  "quality-desc": "品阶：从高到低",
-};
-export const seedSortOptions = {
-  original: sortOptions.original,
-  "name-asc": sortOptions["name-asc"],
-  "name-desc": sortOptions["name-desc"],
-} satisfies Partial<Record<Sort, string>>;
 export const filterKeys = [
+  "groups",
   "categories",
   "qualities",
   "galaxies",
@@ -26,35 +28,16 @@ export const filterKeys = [
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
-const stringList = z
-  .array(z.unknown())
-  .catch([])
-  .transform((values) => [
-    ...new Set(
-      values.filter((value): value is string => typeof value === "string" && value.length > 0),
-    ),
-  ]);
-
 const viewQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: z
-    .enum(Object.keys(sortOptions) as (keyof typeof sortOptions)[])
-    .catch("original")
-    .default("original"),
-  categories: stringList
-    .transform((values) => values.filter((value) => /^[1-9]\d*$/.test(value)))
-    .default([]),
-  qualities: stringList
-    .transform((values) => values.filter((value) => value === missing || /^[0-4]$/.test(value)))
-    .default([]),
-  galaxies: stringList.default([]),
-  flowerColors: stringList.default([]),
-  series: stringList.default([]),
-  harvestCounts: stringList
-    .transform((values) =>
-      values.filter((value) => value === missing || /^(0|[1-9]\d*)$/.test(value)),
-    )
-    .default([]),
+  sort: sortField,
+  qualities: qualityList,
+  groups: idList,
+  categories: idList,
+  galaxies: optionalIdList,
+  flowerColors: optionalIdList,
+  series: membershipList,
+  harvestCounts: filterList(/^(0|[1-9]\d*)$/, missing),
 });
 
 export type ViewQuery = z.output<typeof viewQuerySchema>;
@@ -86,24 +69,17 @@ const seriesQuerySchema = viewQuerySchema
   .transform((query): ViewQuery => ({ ...emptyQuery(), ...query }));
 const stockQuerySchema = viewQuerySchema
   .pick({ q: true, sort: true })
-  .extend({ categories: stringList.default([]) })
+  .extend({ categories: filterList(/^(cropPlant|flowerPlant|growthStage)$/) })
   .transform((query): ViewQuery => ({
     ...emptyQuery(),
     ...query,
-    categories: query.categories.filter((category) =>
-      ["cropPlant", "flowerPlant", "growthStage"].includes(category),
-    ),
   }));
 const seedQuerySchema = z
   .object({
     q: z.string().catch("").default(""),
     sort: z.enum(["original", "name-asc", "name-desc"]).catch("original").default("original"),
-    series: stringList.default([]),
-    harvestCounts: stringList
-      .transform((values) =>
-        values.filter((value) => value === missing || /^(0|[1-9]\d*)$/.test(value)),
-      )
-      .default([]),
+    series: membershipList,
+    harvestCounts: viewQuerySchema.shape.harvestCounts,
   })
   .transform((query): SeedQuery => ({ ...emptySeedQuery(), ...query }));
 

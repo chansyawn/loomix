@@ -6,16 +6,13 @@ import { ContextSchema, HashSchema, IdSchema } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 53;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 54;
 export const translatedWebsiteLocales = ["zh-Hant", "en", "ja"] as const;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
-export const websiteViewLocales = [
-  ...ContextSchema.shape.locale.options,
-  ...translatedWebsiteLocales,
-] as const;
+export const websiteViewLocales = ContextSchema.shape.locale.options;
 export type WebsiteViewLocale = (typeof websiteViewLocales)[number];
-export const WebsiteViewLocaleSchema = z.enum(websiteViewLocales);
+export const WebsiteViewLocaleSchema = ContextSchema.shape.locale;
 export const WebsiteResourceFormatVersionSchema = z.literal(WEBSITE_RESOURCE_FORMAT_VERSION);
 export const WEBSITE_IMAGE_INVENTORY_FILE = "image-inventory.json";
 export const detailKinds = ["catalog", "neighbors", "starsea-islets", "vignettes"] as const;
@@ -150,7 +147,6 @@ const dressUp = z.object({
   appearances: list,
   neighborOutfit: list,
   toolSkins: list,
-  categoryIcons: map.optional(),
   partIcons: map,
   viewCounts: counts,
 });
@@ -167,17 +163,20 @@ const staticViewSchemas = {
   "lists/furniture": z.object({
     items: list,
     sets: list,
-    categoryIcons: map.optional(),
     typeIcons: map,
   }),
   "lists/creatures": z.object({
     items: list,
     series: list,
-    categoryIcons: map.optional(),
     habitIcons: map,
   }),
   "lists/miscellaneous": z.object({ items: list, utilities: list }),
-  "lists/neighbors": z.object({ neighbors: list, galaxies: list }),
+  "lists/neighbors": z.object({
+    neighbors: list,
+    galaxies: z
+      .strictObject({ value: z.string().regex(/^[1-9]\d*$/), label: z.string().min(1) })
+      .array(),
+  }),
   "lists/starsea": z.object({ regions: list, islets: list }),
   "lists/vignettes": list,
   [dressUpViewPaths.items]: dressUp,
@@ -192,7 +191,12 @@ const staticViewSchemas = {
   "shops/galactic-bazaar": shop,
   "shops/giftarium": shop,
   "tools/flowers": list,
-  "tools/hair-dyeing": z.object({ colors: list, flowersById: map, groupsByColors: map }),
+  "tools/hair-dyeing": z.object({
+    colors: list,
+    colorLabels: map,
+    flowersById: map,
+    groupsByColors: map,
+  }),
   "tools/fertilizer": z.object({ blend: z.object({}), index: z.object({}), items: map }),
 } satisfies Record<(typeof staticViewPaths)[number], z.ZodType>;
 const viewDocument = z.strictObject({

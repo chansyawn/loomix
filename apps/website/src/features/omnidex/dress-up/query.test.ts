@@ -11,9 +11,18 @@ const first: DressUpItem = {
   description: null,
   quality: 1,
   classificationTags: [{ value: "504", label: "上装" }],
-  colors: ["白色", "蓝色"],
-  materials: ["布艺", "毛线"],
-  styles: ["青春", "古典"],
+  colors: [
+    { value: "20024", label: "白色" },
+    { value: "20006", label: "蓝色" },
+  ],
+  materials: [
+    { value: "31003", label: "布艺" },
+    { value: "31004", label: "毛线" },
+  ],
+  styles: [
+    { value: "41001", label: "青春" },
+    { value: "41002", label: "古典" },
+  ],
 };
 const second: DressUpItem = {
   ...first,
@@ -21,18 +30,29 @@ const second: DressUpItem = {
   name: "运动鞋",
   quality: 3,
   classificationTags: [{ value: "507", label: "鞋子" }],
-  colors: ["黑色"],
-  materials: ["橡胶"],
-  styles: ["运动"],
+  colors: [{ value: "20023", label: "黑色" }],
+  materials: [{ value: "31005", label: "橡胶" }],
+  styles: [{ value: "41003", label: "运动" }],
 };
 
 it("含中文逗号的一个颜色标签始终是一个筛选项", () => {
-  const dressUp = { ...data, items: [{ ...first, colors: ["甲，乙", "蓝色"] }] };
+  const dressUp = {
+    ...data,
+    items: [
+      {
+        ...first,
+        colors: [
+          { value: "20001", label: "甲，乙" },
+          { value: "20006", label: "蓝色" },
+        ],
+      },
+    ],
+  };
   const options = filterGroups(dressUp, "items").find((group) => group.key === "colors")!.options;
-  expect(options.map(({ value }) => value).sort()).toEqual(["甲，乙", "蓝色"]);
+  expect(options.map(({ value }) => value).sort()).toEqual(["20001", "20006"]);
   for (const [value, total] of [
-    ["甲，乙", 1],
-    ["蓝色", 1],
+    ["20001", 1],
+    ["20006", 1],
     ["甲", 0],
   ] as const)
     expect(queryDressUp(dressUp, "items", { ...emptyQuery(), colors: [value] }).total).toBe(total);
@@ -123,13 +143,14 @@ it("外观筛选用标签 ID 和客户端显示名", () => {
       appearances: [
         { ...data.appearances[0], classificationTags: [{ value: "5", label: "头戴物" }] },
       ],
-      partIcons: new Map([["头部饰品", icon]]),
+      partIcons: new Map([["5", icon]]),
     },
     "appearances",
   );
   expect(groups.flatMap((group) => group.options)).toContainEqual({
     label: "头戴物",
     value: "5",
+    icon,
   });
 });
 describe("dressUp queries", () => {
@@ -137,14 +158,14 @@ describe("dressUp queries", () => {
     expect(
       query({
         categories: ["504", "507"],
-        colors: ["白色"],
-        materials: ["毛线"],
-        styles: ["古典"],
+        colors: ["20024"],
+        materials: ["31004"],
+        styles: ["41002"],
         qualities: ["1"],
         outfits: ["4"],
       }),
     ).toEqual([1]);
-    expect(query({ colors: ["白色", "黑色"] })).toEqual([1, 2]);
+    expect(query({ colors: ["20024", "20023"] })).toEqual([1, 2]);
     expect(query({ q: "  毛衣  " })).toEqual([1]);
     expect(query({ q: "不存在" })).toEqual([]);
   });
@@ -182,7 +203,7 @@ describe("dressUp queries", () => {
     ]);
     expect(
       filterGroups(data, "items").find((group) => group.key === "styles")?.options,
-    ).toContainEqual({ value: "古典", label: "古典" });
+    ).toContainEqual({ value: "41002", label: "古典" });
   });
   it("按部位和品阶筛选友邻装扮，并保留缺图条目", () => {
     const neighborQuery = (patch: Partial<ReturnType<typeof emptyQuery>>) =>

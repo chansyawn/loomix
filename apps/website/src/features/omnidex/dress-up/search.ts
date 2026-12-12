@@ -1,16 +1,9 @@
+import { optionalIdList, membershipList, qualityList, idList, sortField } from "../search-fields";
+export { missing, sortOptions, ungrouped } from "../search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
-export const missing = "__missing";
-export const ungrouped = "__ungrouped";
-export const sortOptions = {
-  original: "默认顺序",
-  "name-asc": "名称：升序",
-  "name-desc": "名称：降序",
-  "quality-asc": "品阶：从低到高",
-  "quality-desc": "品阶：从高到低",
-};
 export const filterKeys = [
   "categories",
   "qualities",
@@ -20,32 +13,18 @@ export const filterKeys = [
   "styles",
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
-const stringList = z
-  .array(z.unknown())
-  .catch([])
-  .transform((values) => [
-    ...new Set(
-      values.filter((value): value is string => typeof value === "string" && value.length > 0),
-    ),
-  ]);
+
 const base = z.object({
   q: z.string().catch("").default(""),
-  sort: z
-    .enum(["original", "name-asc", "name-desc", "quality-asc", "quality-desc"])
-    .catch("original")
-    .default("original"),
-  qualities: stringList
-    .transform((values) => values.filter((value) => value === missing || /^[0-4]$/.test(value)))
-    .default([]),
+  sort: sortField,
+  qualities: qualityList,
 });
 const viewQuerySchema = base.extend({
-  categories: stringList
-    .transform((values) => values.filter((value) => /^[1-9]\d*$/.test(value)))
-    .default([]),
-  outfits: stringList.default([]),
-  colors: stringList.default([]),
-  materials: stringList.default([]),
-  styles: stringList.default([]),
+  categories: idList,
+  outfits: membershipList,
+  colors: optionalIdList,
+  materials: optionalIdList,
+  styles: optionalIdList,
 });
 export type ViewQuery = z.output<typeof viewQuerySchema>;
 export function emptyQuery(): ViewQuery {
@@ -53,7 +32,7 @@ export function emptyQuery(): ViewQuery {
 }
 const basicQuery = base.transform((query) => ({ ...emptyQuery(), ...query }));
 const categorizedQuery = base
-  .extend({ categories: stringList.default([]) })
+  .extend({ categories: idList })
   .transform((query) => ({ ...emptyQuery(), ...query }));
 const views = ["items", "outfits", "appearances", "neighborOutfit", "toolSkins"] as const;
 export const dressUpSearchSchema = z.object({

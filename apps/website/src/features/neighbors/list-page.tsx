@@ -27,10 +27,12 @@ export function NeighborsPage({
     void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
   const clear = () => update(neighborsSearchDefaults);
   const layoutState = useListLayout(search.layout, (layout) => update({ layout }));
-  const { toolbar, grid, choice, options } = neighborsListPresentation;
+  const { toolbar, grid, choice } = neighborsListPresentation();
+  const options = data.galaxies;
+  const selected = options.find((option) => option.value === search.galaxy);
   const chips = choiceFilterChips(
     { value: search.q, clear: () => update({ q: "" }) },
-    { label: search.galaxy, clear: () => update({ galaxy: "" }) },
+    { label: selected?.label ?? "", clear: () => update({ galaxy: "" }) },
   );
   return (
     <ListPage title={toolbar.title}>
@@ -43,7 +45,7 @@ export function NeighborsPage({
           <ListChoiceFilter
             {...choice}
             options={options}
-            value={search.galaxy}
+            value={selected?.value ?? ""}
             onChange={(value) =>
               update({ galaxy: neighborsSearchSchema.shape.galaxy.parse(value) })
             }
@@ -60,7 +62,7 @@ export function NeighborsPage({
         layout={layoutState.layout}
         resultKey={JSON.stringify([search.galaxy, search.q])}
         rows={results}
-        columns={neighborColumns}
+        columns={neighborColumns()}
         getRowId={(neighbor) => String(neighbor.id)}
         label={m.neighbor_table()}
         grid={grid}

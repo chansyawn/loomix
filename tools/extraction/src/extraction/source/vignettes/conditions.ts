@@ -86,9 +86,8 @@ export function readRequirements(
 ): Requirement[] {
   const configured = requirements(configuredText, target, false);
   const displayed = requirements(displayedText, target, true);
-  const namesZh = labels.zh.split(";").map((name) => name.trim());
-  const namesEn = labels.en.split(";").map((name) => name.trim());
-  for (const count of [displayed.length, namesZh.length, namesEn.length])
+  const names = labels.split(";").map((name) => name.trim());
+  for (const count of [displayed.length, names.length])
     assert.equal(count, configured.length, `Vignette requirement count ${id}`);
   return configured.map(({ quantity, examples: _examples, ...shape }, index) => {
     const { quantity: shown, examples, ...displayShape } = displayed[index];
@@ -109,7 +108,7 @@ export function readRequirements(
     return {
       ...shape,
       quantity: { configured: quantity, displayed: shown },
-      label: { zh: namesZh[index], en: namesEn[index] },
+      label: names[index],
       examples,
     };
   });

@@ -148,6 +148,9 @@ export function catalogFixture(
 
       origins: record.originGalaxy,
       flowerColors: record.flowerColors,
+      ...(record.group && {
+        omnidexTab: { id: Number(record.group.value), label: record.group.label },
+      }),
       drops: record.treeDrops,
     });
   for (const record of view.plants?.seeds ?? []) {
@@ -179,11 +182,11 @@ export function catalogFixture(
         record.unlockCondition === undefined
           ? null
           : {
-              difficultyId: null,
-              cookwareId: null,
-              difficulty: record.difficulty,
+              difficultyId: record.difficulty ? Number(record.difficulty.value) : null,
+              cookwareId: record.cookware ? Number(record.cookware.value) : null,
+              difficulty: record.difficulty?.label ?? null,
               unlockCondition: record.unlockCondition,
-              cookware: record.cookware,
+              cookware: record.cookware?.label ?? null,
               tastes: record.tastes,
               slots: record.slots,
               chanceSource: record.chanceSource,
@@ -303,7 +306,13 @@ const tagFacets = [
   ["origins", "产区分类"],
 ] as const;
 
-function facetTag(gameplayTags: GameplayTags, rootName: string, label: string): number {
+function facetTag(
+  gameplayTags: GameplayTags,
+  rootName: string,
+  input: string | { value: string; label: string },
+): number {
+  const label = typeof input === "string" ? input : input.label;
+  const fixedId = typeof input === "string" ? undefined : Number(input.value);
   const nextId = () => Math.max(0, ...gameplayTags.tags.map((tag) => tag.id)) + 1;
   let root = gameplayTags.tags.find((tag) => tag.internalName === rootName);
   if (!root) {
@@ -312,7 +321,7 @@ function facetTag(gameplayTags: GameplayTags, rootName: string, label: string): 
   }
   let tag = gameplayTags.tags.find((tag) => tag.internalName === label && tag.parentId === root.id);
   if (!tag) {
-    tag = { id: nextId(), internalName: label, displayName: label, parentId: root.id };
+    tag = { id: fixedId ?? nextId(), internalName: label, displayName: label, parentId: root.id };
     gameplayTags.tags.push(tag);
   }
   return tag.id;
@@ -333,7 +342,7 @@ const kindDefaults: Record<string, Record<string, unknown>> = {
     activeWeather: null,
     size: null,
   },
-  plant: { flowerColors: null, drops: null },
+  plant: { flowerColorTagIds: null, drops: null },
   dish: { strength: null, effects: null, cooking: null },
   material: {},
   seed: {},
@@ -388,12 +397,18 @@ export function addFixtureRecords(
       continue;
     }
     const tagIds = new Set(Array.isArray(raw.tagIds) ? (raw.tagIds as number[]) : []);
+    if (Array.isArray(raw.flowerColors)) {
+      raw.flowerColorTagIds = raw.flowerColors.map((label) =>
+        facetTag(gameplayTags, "颜色", label),
+      );
+      for (const id of raw.flowerColorTagIds as number[]) tagIds.add(id);
+    }
+    delete raw.flowerColors;
     for (const [key, rootName] of tagFacets) {
       const value = raw[key];
       delete raw[key];
       const labels = Array.isArray(value) ? value : typeof value === "string" ? [value] : [];
-      for (const label of labels)
-        if (typeof label === "string") tagIds.add(facetTag(gameplayTags, rootName, label));
+      for (const label of labels) tagIds.add(facetTag(gameplayTags, rootName, label));
     }
     catalog.items.push({
       description: null,

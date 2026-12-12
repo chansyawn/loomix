@@ -24,12 +24,12 @@ test("目录旧链接忽略获取来源参数并保留其它筛选", () => {
 test("植物系列和种子的旧链接保留相应视图的筛选", () => {
   const state = plantsSearchSchema.parse({
     view: "seeds",
-    series: { flowerColors: ["白色"], acquisition: ["杂交"] },
+    series: { flowerColors: ["20024"], acquisition: ["杂交"] },
     seeds: { harvestCounts: ["3"], acquisition: ["商店"] },
   });
   const compact = compactPlantsSearch(state);
   expect(compact.view).toBe("seeds");
-  expect(compact.series).toMatchObject({ flowerColors: ["白色"] });
+  expect(compact.series).toMatchObject({ flowerColors: ["20024"] });
   expect(compact.seeds).toMatchObject({ harvestCounts: ["3"] });
   expect(compact.series).not.toHaveProperty("acquisition");
   expect(compact.seeds).not.toHaveProperty("acquisition");

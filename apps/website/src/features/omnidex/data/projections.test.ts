@@ -285,7 +285,7 @@ test("dish details retain tastes, structured effects and unlock requirements", (
       cookwareId: 1,
       difficulty: "招牌",
       cookware: "烤箱",
-      tastes: ["甜", "咸"],
+      tastes: ["sweet", "salty"],
       slots: [],
       chanceSource: null,
       unlockCondition: { kind: "chefLevelGreaterOrEqual", level: 5 },
@@ -315,14 +315,14 @@ test("dish details retain tastes, structured effects and unlock requirements", (
     index,
     createGameplayTagIndex(gameplayTags.tags),
   );
-  expect(dishes.difficultyIcons?.get("招牌")).toBeNull();
+  expect(dishes.difficultyIcons?.get("2")).toEqual(dishes.items[0].difficultyIcon);
   expect(dishes.items[0]).toMatchObject({
     strength: 40,
     difficultyIcon: { file: index.images.at(-1)?.file, tone: "monochrome" },
     cookwareIcon: { file: index.images.at(-2)?.file, tone: "original" },
     effects: [{ name: "大力播洒 一阶", durationSeconds: 10, icon: { tone: "monochrome" } }],
-    tastes: ["甜", "咸"],
-    cookware: "烤箱",
+    tastes: ["sweet", "salty"],
+    cookware: { value: "1", label: "烤箱" },
     unlockCondition: { kind: "chefLevelGreaterOrEqual", level: 5 },
   });
 });

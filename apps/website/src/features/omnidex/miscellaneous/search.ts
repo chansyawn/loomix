@@ -1,34 +1,13 @@
+import { qualityList, sortField } from "../search-fields";
+export { missing, sortOptions } from "../search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
-export const missing = "__missing";
-export const sortOptions = {
-  original: "默认顺序",
-  "name-asc": "名称：升序",
-  "name-desc": "名称：降序",
-  "quality-asc": "品阶：从低到高",
-  "quality-desc": "品阶：从高到低",
-};
-
-const stringList = z
-  .array(z.unknown())
-  .catch([])
-  .transform((values) => [
-    ...new Set(
-      values.filter((value): value is string => typeof value === "string" && value.length > 0),
-    ),
-  ]);
-
 const itemQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: z
-    .enum(Object.keys(sortOptions) as (keyof typeof sortOptions)[])
-    .catch("original")
-    .default("original"),
-  qualities: stringList
-    .transform((values) => values.filter((value) => value === missing || /^[0-4]$/.test(value)))
-    .default([]),
+  sort: sortField,
+  qualities: qualityList,
 });
 
 export type MiscellaneousQuery = z.output<typeof itemQuerySchema>;

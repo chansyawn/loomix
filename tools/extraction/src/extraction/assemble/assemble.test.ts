@@ -226,7 +226,7 @@ test("种子引用正式阶段，缺图原因归属阶段物品", () => {
     ...material(2),
     kind: "plant",
 
-    flowerColors: null,
+    flowerColorTagIds: null,
     drops: null,
     image: { use: "plant:2:image" },
   });

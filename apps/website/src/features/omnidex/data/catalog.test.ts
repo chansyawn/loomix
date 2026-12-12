@@ -67,7 +67,7 @@ test("菜谱与秘方从关联入口进入产物的菜谱卡章节，缺图时�
   }
 });
 
-test("花色复用同名颜色的筛选标签，保留独有的花色和通用颜色", () => {
+test("花色按 ID 去重并链接，保留独立的通用颜色", () => {
   const { catalog, gameplayTags } = catalogFixture();
   addFixtureRecords(
     catalog,
@@ -82,7 +82,17 @@ test("花色复用同名颜色的筛选标签，保留独有的花色和通用�
   const groups = (id: number) => entryOverview(data, data.index.byId.get(id)!).tagGroups;
   expect(groups(10)).toEqual([{ label: "花色", tags: [yellow] }]);
   expect(groups(11)).toMatchObject([
-    { label: "花色", tags: [{ id: null, name: "紫", filterable: false }, yellow] },
+    {
+      label: "花色",
+      tags: [
+        {
+          id: gameplayTags.tags.find((tag) => tag.internalName === "紫")!.id,
+          name: "紫",
+          filterable: true,
+        },
+        yellow,
+      ],
+    },
     { label: "颜色", tags: [{ name: "绿" }] },
   ]);
   expect(groups(12)).toEqual([{ label: "颜色", tags: [yellow] }]);

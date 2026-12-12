@@ -34,7 +34,8 @@ function localized(tables: Tables, hash: number | null) {
   const en = entry?.nameEn?.trim();
   assert.ok(entry && zh && en, `Missing vignette text ${hash}`);
   return {
-    text: { zh, en },
+    text: zh,
+    en,
     source: {
       kind: "table",
       file,
@@ -45,9 +46,8 @@ function localized(tables: Tables, hash: number | null) {
   };
 }
 
-function cleanText(text: Vignette["name"]): Vignette["name"] {
-  const clean = (value: string) => value.replace(/<\/?style(?:=[^>]+)?>|\{[^{}]+\}/g, "").trim();
-  return { zh: clean(text.zh), en: clean(text.en) };
+export function cleanVignetteHint(text: string) {
+  return text.replace(/<\/?style(?:=[^>]+)?>|\{[^{}]+\}/g, "").trim();
 }
 
 function proof(
@@ -153,8 +153,8 @@ export function readVignettes(
         (ruleId) => {
           const rule = rules.get(ruleId);
           assert.ok(rule, `Missing vignette rule ${ruleId}`);
-          const hash = tables.uint(rule, 3, 0);
-          ruleSources.push(table(rule, 0, 3));
+          const hash = tables.uint(rule, vignetteFields.rule.text, 0);
+          ruleSources.push(table(rule, 0, vignetteFields.rule.text));
           if (!hash) return null;
           const label = localized(tables, hash);
           ruleSources.push(label.source);
@@ -184,7 +184,7 @@ export function readVignettes(
       for (const [hintIndex, [templateId, hash]] of hintEntries.entries()) {
         if (templateId !== id) continue;
         const entry = localized(tables, hash);
-        taskPlacementHints.push(cleanText(entry.text));
+        taskPlacementHints.push(cleanVignetteHint(entry.text));
         hintSources.push(entry.source, {
           kind: "manual",
           file: vignetteHintsFile,
@@ -213,6 +213,7 @@ export function readVignettes(
       templates.push({
         id,
         name: shownName.text,
+        aliases: shownName.en === shownName.text ? [] : [shownName.en],
         illustration: { use },
         stars,
         footprint: { width, height },
@@ -224,6 +225,7 @@ export function readVignettes(
         taskPlacementHints,
       });
       const sourcesByField = {
+        aliases: [table(shown, display.name), shownName.source],
         name: [table(shown, display.name), shownName.source, ...admissionSources],
         stars: [table(play, gameplay.stars)],
         footprint: [table(play, gameplay.footprint), table(shown, display.ground)],

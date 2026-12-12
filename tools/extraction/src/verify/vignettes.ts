@@ -43,10 +43,10 @@ export function verifyVignettes(
     assert.equal(recorded.ecology, ecology, `Vignette raw ecology ${id}`);
     const template = templates.get(id);
     if (!template) continue;
+    assert.deepEqual(template.name, expected.nameZh, `Vignette localized name ${id}`);
     assert.deepEqual(
-      template.name,
-      { zh: expected.nameZh, en: expected.nameEn },
-      `Vignette localized name ${id}`,
+      template.aliases,
+      expected.nameEn === expected.nameZh ? [] : [expected.nameEn],
     );
     assert.equal(template.stars, tables.uint(play, 5), `Vignette stars ${id}`);
     assert.deepEqual(

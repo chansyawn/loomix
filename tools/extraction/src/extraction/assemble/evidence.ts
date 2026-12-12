@@ -13,7 +13,7 @@ const fields: Record<string, string> = {
   "detail.treeDrops": "drops",
   "detail.creatureSize": "size",
   "detail.dishEffects": "effects",
-  "detail.flowerColors": "flowerColors",
+  "detail.flowerColors": "flowerColorTagIds",
 };
 const itemKinds: Record<string, string> = {
   furniture: "furniture",

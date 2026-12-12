@@ -24,7 +24,7 @@ export function StarseaListPage({
 }) {
   const visible = filterIslets(data.islets, search);
   const origin = { search, index: historyIndex };
-  const { toolbar, choice, grid } = starseaListPresentation;
+  const { toolbar, choice, grid } = starseaListPresentation();
   const layoutState = useListLayout(search.layout, (layout) => onChange({ layout }));
   const options = data.regions.map((region) => ({ value: String(region.id), label: region.name }));
   const activeValue = search.region === null ? "" : String(search.region);

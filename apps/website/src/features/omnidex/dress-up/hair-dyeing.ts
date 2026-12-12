@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { createImageResolver } from "@loomix/schema/assets";
 import type { HairDyeing } from "@loomix/schema/hair-dyeing";
 import type { IngredientItem } from "../data/entry";
@@ -75,7 +76,7 @@ export function hairstylePalette(
           ? [
               {
                 id: group.id,
-                name: group.name?.trim() || "未命名色系",
+                name: group.name?.trim() || m.unnamed_palette(),
                 color: hexColor(group.displayColor),
                 image: image(group.icon),
                 swatches,

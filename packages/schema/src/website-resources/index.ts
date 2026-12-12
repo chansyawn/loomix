@@ -15,7 +15,6 @@ import {
   isViewFile,
   WebsiteViewLocaleSchema,
   websiteViewLocales,
-  translatedWebsiteLocales,
   type WebsiteViewLocale,
   staticViewPaths,
   viewFile,
@@ -54,10 +53,11 @@ const viewFiles = WebsiteFileDigestSchema.extend({ path: z.string().refine(isVie
 
 export const WebsiteResourceManifestSchema = ContextSchema.pick({ datasetId: true, locale: true })
   .extend({
+    locale: z.literal("zh-CN"),
     formatVersion: WebsiteResourceFormatVersionSchema,
     source: SourceSchema,
     imageIndex: WebsiteFileDigestSchema,
-    languages: z.partialRecord(
+    languages: z.record(
       WebsiteViewLocaleSchema,
       z.strictObject({
         dataset: WebsiteFileDigestSchema,
@@ -67,17 +67,8 @@ export const WebsiteResourceManifestSchema = ContextSchema.pick({ datasetId: tru
     views: z.strictObject({ imageInventory: WebsiteFileDigestSchema, files: viewFiles }),
   })
   .strict()
-  .refine(({ locale, languages }) => {
-    const keys = Object.keys(languages);
-    return (
-      languages[locale] &&
-      (keys.length === 1 ||
-        (keys.length === 1 + translatedWebsiteLocales.length &&
-          translatedWebsiteLocales.every((language) => languages[language])))
-    );
-  }, "Invalid website resource languages")
-  .refine(({ views, languages }) => {
-    const locales = websiteViewLocales.filter((locale) => languages[locale]);
+  .refine(({ views }) => {
+    const locales = websiteViewLocales;
     const paths = new Set(views.files.map(({ path }) => path));
     return (
       paths.size === views.files.length &&
@@ -108,9 +99,8 @@ function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[
     JSON.stringify(SearchIndexSchema.parse(buildSearchIndex(dataset)))
   )
     issue(["searchIndex"], "Search index does not match dataset");
-  for (const field of ["datasetId", "locale"] as const)
-    if (manifest[field] !== dataset.context[field])
-      issue(["manifest", field], "Website resource context mismatch");
+  if (manifest.datasetId !== dataset.context.datasetId)
+    issue(["manifest", "datasetId"], "Website resource context mismatch");
   for (const field of ["gameVersion", "dataRevision", "resourceRevision", "manifestId"] as const)
     if (manifest.source[field] !== dataset.source[field])
       issue(["manifest", "source", field], "Website resource source mismatch");

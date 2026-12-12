@@ -4,7 +4,12 @@ import { ImageRefSchema } from "../assets/index.ts";
 import { GrowthSchema } from "./growth.ts";
 import { CookingRecipeSchema, CraftingRecipeSchema } from "./recipes.ts";
 
-const texts = z.string().min(1).array().nullable();
+const tab = z.strictObject({ id: IdSchema, label: z.string().min(1) }).optional();
+const displays = z
+  .strictObject({ value: z.string().min(1), label: z.string().min(1) })
+  .array()
+  .min(1)
+  .nullable();
 const acquisitionHints = z
   .string()
   .refine((text) => text.trim().length > 0)
@@ -58,7 +63,11 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     productId: IdSchema,
     front: cardFront,
   }),
-  item.extend({ kind: z.literal("dressUp"), toolSkin: z.literal(true).optional() }),
+  item.extend({
+    kind: z.literal("dressUp"),
+    omnidexTab: tab,
+    toolSkin: z.literal(true).optional(),
+  }),
   item.extend({
     kind: z.literal("appearance"),
     hairstyle: z.literal(true).optional(),
@@ -81,11 +90,11 @@ export const ItemSchema = z.discriminatedUnion("kind", [
   item.extend({
     kind: z.literal("creature"),
     scientificName: NullableTextSchema,
-    region: texts,
-    habitat: texts,
-    activeSeasons: texts,
-    activeTimes: texts,
-    activeWeather: texts,
+    region: displays,
+    habitat: displays,
+    activeSeasons: displays,
+    activeTimes: displays,
+    activeWeather: displays,
     size: z
       .strictObject({
         min: z.number().nonnegative(),
@@ -97,7 +106,8 @@ export const ItemSchema = z.discriminatedUnion("kind", [
   item.extend({
     kind: z.literal("plant"),
     plantType: z.enum(["flower", "crop"]).optional(),
-    flowerColors: texts,
+    omnidexTab: tab,
+    flowerColorTagIds: IdSchema.array().min(1).nullable(),
     drops: DropSchema.array().min(1).nullable(),
   }),
   item.extend({ kind: z.literal("seed"), growth: GrowthSchema }),

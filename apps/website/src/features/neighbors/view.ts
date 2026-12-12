@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { ConceptImage } from "../omnidex/data/concept-images";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog, ItemAmount, ListedItem } from "@loomix/schema/catalog";
@@ -13,11 +14,21 @@ import { visibleTagIds } from "../omnidex/tags";
 
 type ImageResolver = ReturnType<typeof createImageResolver>;
 
-const bodyTypes = { small: "小型", medium: "中型", big: "大型" } as const;
+const bodyTypes = {
+  get small() {
+    return m.body_small();
+  },
+  get medium() {
+    return m.body_medium();
+  },
+  get big() {
+    return m.body_large();
+  },
+} as const;
 const giftLevels = [
-  ["love", "喜爱"],
-  ["favor", "好感"],
-  ["dislike", "反感"],
+  ["love", m.gift_love],
+  ["favor", m.gift_favor],
+  ["dislike", m.gift_dislike],
 ] as const;
 
 export function itemGiftPreferences(
@@ -29,7 +40,8 @@ export function itemGiftPreferences(
   const itemTags = new Set(
     item.tagIds.flatMap((id) => tagIndex.ancestors(id).map((tag) => tag.id)),
   );
-  return giftLevels.flatMap(([level, name]) => {
+  return giftLevels.flatMap(([level, label]) => {
+    const name: string = label();
     const matches = neighbors.flatMap((neighbor) => {
       const { itemIds, tagIds } = neighbor.gifts[level];
       const specified = itemIds.includes(item.id);
@@ -56,7 +68,8 @@ function preferencesOf(
   projectCard: ReturnType<typeof createCardProjector>,
   icons: ReadonlyMap<number, ConceptImage | null>,
 ) {
-  return giftLevels.flatMap(([level, name]) => {
+  return giftLevels.flatMap(([level, label]) => {
+    const name: string = label();
     const { itemIds, tagIds } = neighbor.gifts[level];
     const items = itemIds.flatMap((id) => {
       const item = listedItems.get(id);
@@ -123,7 +136,11 @@ export function toNeighborsView(
   const tags = createGameplayTagIndex(gameplayTags.tags, publicTagIds);
   const filterableTags = visibleTagIds(tags, catalog.items.filter(hasCatalogItemDetail));
   const neighbors = database.neighbors.map((neighbor) => {
-    const stars = neighbor.stars.map(({ name, galaxy }) => ({ name, galaxy }));
+    const stars = neighbor.stars.map(({ name, galaxy, galaxyIndex }) => ({
+      name,
+      galaxy,
+      galaxyIndex,
+    }));
     const galaxies = [...new Set(stars.flatMap((star) => (star.galaxy ? [star.galaxy] : [])))];
     const { birthday } = neighbor.profile;
     return {
@@ -136,7 +153,8 @@ export function toNeighborsView(
       profile: {
         englishName: neighbor.profile.englishName,
         nickname: neighbor.profile.nickname,
-        birthday: birthday === null ? null : `${birthday.month} 月 ${birthday.day} 日`,
+        birthday:
+          birthday === null ? null : m.month_day({ month: birthday.month, day: birthday.day }),
       },
       friendshipLevels: friendshipLevelsOf(neighbor, database.commonUnlocks),
       house: neighbor.house && {
@@ -172,7 +190,17 @@ export function toNeighborsView(
   });
   return {
     neighbors,
-    galaxies: [...new Set(neighbors.flatMap((neighbor) => neighbor.galaxies))],
+    galaxies: [
+      ...new Map(
+        neighbors.flatMap((neighbor) =>
+          neighbor.stars.flatMap(({ galaxy, galaxyIndex }) =>
+            galaxy && galaxyIndex !== null
+              ? [[galaxyIndex, { value: String(galaxyIndex), label: galaxy }] as const]
+              : [],
+          ),
+        ),
+      ).values(),
+    ].sort((left, right) => Number(left.value) - Number(right.value)),
   };
 }
 
@@ -181,7 +209,10 @@ export type NeighborSummary = Pick<
   NeighborDetail,
   "id" | "name" | "stars" | "galaxies" | "portrait"
 >;
-export type NeighborsData = { neighbors: NeighborSummary[]; galaxies: string[] };
+export type NeighborsData = {
+  neighbors: NeighborSummary[];
+  galaxies: { value: string; label: string }[];
+};
 
 export function projectNeighborList({
   neighbors,

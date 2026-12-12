@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
@@ -51,22 +52,22 @@ export function MiscellaneousPage({
   const columns = miscellaneousTableColumns();
   return (
     <ListPage
-      title={title}
+      title={title()}
       tabs={miscellaneousTabs({ items: data.items.length, utilities: data.utilities.length })}
       view={tab}
       onViewChange={(next) => void onSearchChange((previous) => ({ ...previous, tab: next }))}
     >
       <ListToolbar
-        title={title}
+        title={title()}
         searchLabel={presentation.searchLabel}
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions, onChange: (sort) => update({ sort }) }}
+        sort={{ value: query.sort, options: sortOptions(), onChange: (sort) => update({ sort }) }}
         {...layoutState}
         filters={
           <FilterPanel
-            title={`筛选${presentation.label}`}
+            title={m.filter_title({ title: presentation.label })}
             groups={groups}
             query={query}
             total={result.total}
@@ -87,7 +88,7 @@ export function MiscellaneousPage({
         rows={result.rows}
         columns={columns}
         getRowId={(row) => String(row.id)}
-        label={`${presentation.label}表格`}
+        label={m.table_title({ title: presentation.label })}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
         renderCard={(row) => (

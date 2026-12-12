@@ -1,5 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { localizedLabel } from "@/features/localization/display-label";
 import { displayValues } from "../display-values";
 import { catalogEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
@@ -42,25 +41,25 @@ export function furnitureTableColumns(
   if (view === "sets")
     return [
       ...common,
-      textColumn("members", localizedLabel("成员数量"), 128, (record) =>
+      textColumn("members", m.label_about_members(), 128, (record) =>
         "componentIds" in record && record.componentIds !== null
           ? String(record.componentIds.length)
           : null,
       ),
-      textColumn("description", localizedLabel("描述"), 320, (record) => record.description),
+      textColumn("description", m.label_description(), 320, (record) => record.description),
     ];
   const memberships = indexMembership(groups, (group) => group.componentIds);
   const complete = groups.every((entry) => entry.componentIds !== null);
   return [
     ...common,
-    textColumn("type", "类型", 160, (record) =>
+    textColumn("type", m.type(), 160, (record) =>
       "furnitureType" in record ? record.furnitureType?.label : null,
     ),
-    textColumn("size", "尺寸", 112, (record) => ("furnitureType" in record ? record.size : null)),
-    textColumn("colors", "颜色", 144, (record) =>
+    textColumn("size", m.size(), 112, (record) => ("furnitureType" in record ? record.size : null)),
+    textColumn("colors", m.color(), 144, (record) =>
       "furnitureType" in record ? displayValues(record.colors) : null,
     ),
-    textColumn("materials", "材质", 144, (record) =>
+    textColumn("materials", m.material(), 144, (record) =>
       "furnitureType" in record ? displayValues(record.materials) : null,
     ),
     {

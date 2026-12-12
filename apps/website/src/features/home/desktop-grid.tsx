@@ -1,4 +1,3 @@
-import { localizedLabel } from "@/features/localization/display-label";
 import { m } from "@/paraglide/messages.js";
 import { Suspense } from "react";
 import { lazyRouteComponent, Link } from "@tanstack/react-router";
@@ -14,7 +13,7 @@ export function DesktopGrid() {
   return (
     <div className="@container/home">
       <div className={styles.desktop}>
-        {desktopApps.map((item) => (
+        {desktopApps().map((item) => (
           <Link
             key={item.to}
             to={item.to}
@@ -29,7 +28,7 @@ export function DesktopGrid() {
                 <item.icon aria-hidden="true" />
               )}
             </span>
-            <span>{localizedLabel(item.title)}</span>
+            <span>{item.title}</span>
           </Link>
         ))}
         <div className={`${styles.activity} overflow-clip rounded-2xl`}>

@@ -1,3 +1,5 @@
+import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { Choice } from "../omnidex/filter-types";
 import { notFound } from "@tanstack/react-router";
 import { readWebsiteView } from "@/features/resources/views";
 import { shopSlugs } from "@loomix/schema/website-resources";
@@ -32,7 +34,7 @@ export type ShopRow = {
   id: number;
   name: string;
   category: CatalogCategory;
-  clothing: { category: string | null; wearer: "player" | "neighbor" } | null;
+  clothing: { category: Choice | null; wearer: "player" | "neighbor" } | null;
   image: string | null;
   hasDetail: boolean;
   card?: CardReference & { location: ReturnType<typeof cardReferenceLocation> };
@@ -50,7 +52,20 @@ export type ShopView = {
   sortableRecycleKinds: Set<RecyclePriceValue["kind"]>;
 };
 
-export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
+function wardrobeCategory(item: ListedItem, tags: GameplayTagIndex): Choice | null {
+  if (item.kind === "neighborOutfit" && item.slotName)
+    return { value: "slot-" + item.slotId, label: item.slotName };
+  if (item.kind === "dressUp" && item.omnidexTab)
+    return { value: "tab-" + item.omnidexTab.id, label: item.omnidexTab.label };
+  if (item.kind === "appearance") {
+    const tag = item.tagIds
+      .map((id) => tags.get(id))
+      .find((tag) => tag.internalName === "发型" || tag.internalName === "眼睛");
+    if (tag?.displayName) return { value: "tag-" + tag.id, label: tag.displayName };
+  }
+  return null;
+}
+export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: GameplayTagIndex) {
   const { items } = createCatalogIndex(catalog);
   const listed = indexListedItems(catalog.items);
   const image = createImageResolver(imageIndex);
@@ -80,7 +95,7 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
       clothing:
         kind === "dressUp" || kind === "appearance" || kind === "neighborOutfit"
           ? {
-              category: kind === "neighborOutfit" ? item.slotName : null,
+              category: wardrobeCategory(item, tags),
               wearer: kind === "neighborOutfit" ? "neighbor" : "player",
             }
           : null,

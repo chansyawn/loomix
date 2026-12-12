@@ -5,8 +5,6 @@ import { conceptValues, type NamedImages } from "../data/concept-images";
 import type { CreatureItem, CreatureSeries } from "./model";
 
 export type CreaturesData = {
-  publicSlotIds?: readonly number[];
-  categoryIcons?: NamedImages;
   habitIcons?: NamedImages;
   series: CreatureSeries[];
   items: CreatureItem[];
@@ -19,17 +17,25 @@ export function projectCreatures({
   base,
   tagIndex,
 }: OmnidexIndexes): CreaturesData {
+  const habitIcons = new Map(
+    Object.entries({
+      Codex_Time_All: 1,
+      Codex_Time_Day: 2,
+      Codex_Time_Night: 3,
+      WeatherMode_Rain: 5,
+      WeatherMode_Sunny: 6,
+    }).map(([key, id]) => [key, icons.habits.byId.get(id) ?? null]),
+  );
   return {
-    categoryIcons: icons.tabs.get(1)?.byName,
-    habitIcons: icons.habits.byName,
+    habitIcons,
     items: listed
       .filter((item) => item.kind === "creature")
       .map((item) => ({
         ...base(item),
         classificationTags: projectTagFacet(tagIndex, item.tagIds, "动物"),
         habitValues: {
-          activeTimes: conceptValues(item.activeTimes, icons.habits.byName),
-          activeWeather: conceptValues(item.activeWeather, icons.habits.byName),
+          activeTimes: conceptValues(item.activeTimes, habitIcons),
+          activeWeather: conceptValues(item.activeWeather, habitIcons),
         },
         scientificName: item.scientificName,
         region: item.region,

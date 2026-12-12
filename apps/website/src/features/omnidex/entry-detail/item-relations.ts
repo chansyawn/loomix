@@ -26,7 +26,10 @@ export function projectItemRelations(
     },
     flowerDyeing:
       item.kind === "plant" && item.plantType === "flower"
-        ? flowerDyeingUses(buildFlowerDyeing(dataset.hairDyeing, data.view.ingredientItemsById), id)
+        ? flowerDyeingUses(
+            buildFlowerDyeing(dataset.hairDyeing, data.view.ingredientItemsById, tagIndex),
+            id,
+          )
         : undefined,
     fertilizer: projectFertilizerItem(
       dataset.fertilizerBlend,

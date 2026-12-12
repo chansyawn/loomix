@@ -1,6 +1,5 @@
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { navigationTitle } from "@/features/site-shell/navigation";
 import type { SearchRecord } from "@loomix/schema/website-resources";
 import { createNameMatcher, normalizeSearchText } from "@/features/name-search/matcher";
 import { toolsNavigation } from "../tools/navigation";
@@ -17,59 +16,45 @@ export const scopeLabels = {
   vignettes: m.nav_vignettes,
   tools: m.scope_tools,
 };
-const translatedCategory = {
-  furniture: m.nav_furniture,
-  dressUp: m.nav_dress_up,
-  neighborOutfit: m.search_outfit,
-  creatures: m.nav_creatures,
-  plants: m.nav_plants,
-  dishes: m.nav_dishes,
-  miscellaneous: m.nav_miscellaneous,
-};
 export type Scope = (typeof scopes)[number];
 export type SearchTarget =
   | SearchRecord
   | { kind: "tool"; id: (typeof toolsNavigation.items)[number]["to"]; name: string };
 const kinds = {
-  neighbor: ["neighbors", "友邻", m.nav_neighbors],
-  region: ["starsea", "区域", m.search_region],
-  islet: ["starsea", "星屿", m.search_islet],
-  vignette: ["vignettes", "小栖地", m.nav_vignettes],
-  tool: ["tools", "工具", m.scope_tools],
-  flowerSeries: ["tools", "花卉杂交", m.nav_flowers],
+  neighbor: ["neighbors", m.nav_neighbors],
+  region: ["starsea", m.search_region],
+  islet: ["starsea", m.search_islet],
+  vignette: ["vignettes", m.nav_vignettes],
+  tool: ["tools", m.scope_tools],
+  flowerSeries: ["tools", m.nav_flowers],
 } as const;
-const exampleLabels = [
-  ...Object.values(categoryNames),
-  ...Object.values(collectionLabels).map(({ name }) => name),
-  ...Object.values(catalogCardChapters).map(({ title }) => title),
-  ...Object.values(kinds).map(([, label]) => label),
+const exampleGroups = [
+  ...Object.keys(categoryNames).map((key) => `item/${key}`),
+  ...Object.keys(collectionLabels).map((key) => `collection/${key}`),
+  ...Object.keys(catalogCardChapters).map((key) => `card/${key}`),
+  ...Object.keys(kinds),
 ];
 function classification(target: SearchTarget) {
   if (target.kind === "item") {
     const category = catalogCategory({ kind: target.itemKind });
-    return [
-      "catalog",
-      categoryNames[category],
-      translatedCategory[category],
-      m.search_item(),
-    ] as const;
+    return ["catalog", `item/${category}`, categoryNames[category], m.search_item()] as const;
   }
   if (target.kind === "collection")
     return [
       "catalog",
+      `collection/${target.memberKind}`,
       collectionLabels[target.memberKind].name,
-      () =>
-        getLocale() === "zh-Hans" ? collectionLabels[target.memberKind].name : m.search_series(),
       m.search_series(),
     ] as const;
   if (target.kind === "card")
     return [
       "catalog",
+      `card/${target.cardKind}`,
       catalogCardChapters[target.cardKind].title,
-      () =>
-        getLocale() === "zh-Hans" ? catalogCardChapters[target.cardKind].title : m.search_item(),
+      m.search_item(),
     ] as const;
-  return kinds[target.kind];
+  const [scope, label] = kinds[target.kind];
+  return [scope, target.kind, label()] as const;
 }
 
 export function prepareSearch(records: SearchRecord[]) {
@@ -77,11 +62,10 @@ export function prepareSearch(records: SearchRecord[]) {
   const tools: SearchTarget[] = toolsNavigation.items.map(({ to, title }) => ({
     kind: "tool",
     id: to,
-    name: navigationTitle(to, title),
+    name: title,
   }));
   const rows = [...records, ...tools].map((target) => {
-    const [scope, group, getLabel, ...generalTerms] = classification(target);
-    const label = getLabel();
+    const [scope, group, label, ...generalTerms] = classification(target);
     const name = normalizeSearchText(target.name);
     return {
       target,
@@ -110,7 +94,7 @@ export function findResults(rows: SearchRows, keyword: string, scope: Scope) {
   const candidates = scope === "all" ? rows : rows.filter((row) => row.scope === scope);
   if (!term) {
     if (scope !== "all") return candidates;
-    return exampleLabels.flatMap((label) => candidates.find((row) => row.group === label) ?? []);
+    return exampleGroups.flatMap((group) => candidates.find((row) => row.group === group) ?? []);
   }
   const matches = createNameMatcher(term);
   const buckets: SearchRows[] = Array.from({ length: 7 }, () => []);

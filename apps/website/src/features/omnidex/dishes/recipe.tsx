@@ -21,8 +21,8 @@ export function DishRecipe({
       <CardContent>
         <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm/6">
           {[
-            { label: m.cookware(), value: record.cookware, icon: record.cookwareIcon },
-            { label: m.difficulty(), value: record.difficulty, icon: record.difficultyIcon },
+            { label: m.cookware(), value: record.cookware?.label, icon: record.cookwareIcon },
+            { label: m.difficulty(), value: record.difficulty?.label, icon: record.difficultyIcon },
           ].map(
             ({ label, value, icon }) =>
               value && (

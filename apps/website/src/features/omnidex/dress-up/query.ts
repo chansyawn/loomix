@@ -1,6 +1,7 @@
+import { m } from "@/paraglide/messages.js";
 import { facetOptions, matchesFacet } from "../data/tag-facets";
 import { getLocale } from "@/paraglide/runtime.js";
-import { filterValues } from "../filter-types";
+import { choiceOptions, filterValues, withOptionIcons } from "../filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { indexMembership } from "../data/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
@@ -9,11 +10,6 @@ import type { DressUpData } from "./data";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 
-function options(values: (string | null)[]) {
-  return [...new Set(values.map((value) => value ?? missing))]
-    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, getLocale())))
-    .map((value) => ({ value, label: value === missing ? "未提供" : value }));
-}
 function categoryOptions(data: DressUpData, view: View) {
   return facetOptions(
     data[view].flatMap((row) => {
@@ -31,35 +27,43 @@ export function filterGroups(data: DressUpData, view: View): FilterGroup<FilterK
   if (view !== "outfits" && view !== "toolSkins")
     groups.push({
       key: "categories",
-      label: view === "neighborOutfit" ? "部位" : "分类",
-      options: categoryOptions(data, view),
+      label: view === "neighborOutfit" ? m.outfit_slot() : m.category(),
+      options: withOptionIcons(
+        categoryOptions(data, view),
+        view === "neighborOutfit" ? undefined : data.partIcons,
+      ),
     });
   groups.push({
     key: "qualities",
-    label: "品阶",
+    label: m.quality(),
     options: qualityNames
-      .map((label, value) => ({ value: String(value), label }))
+      .map((label, value) => ({ value: String(value), label: label() }))
       .concat(
-        data[view].some((row) => row.quality === null) ? [{ value: missing, label: "未提供" }] : [],
+        data[view].some((row) => row.quality === null)
+          ? [{ value: missing, label: m.missing() }]
+          : [],
       ),
   });
   if (view === "items") {
     groups.push({
       key: "outfits",
-      label: "所属套装",
+      label: m.belongs_to_outfit(),
       options: data.outfits
         .map((set) => ({ value: String(set.id), label: set.name }))
-        .concat([{ value: ungrouped, label: "未归入套装" }]),
+        .concat([{ value: ungrouped, label: m.label_ungrouped_outfit() }]),
     });
     for (const [key, label] of [
-      ["colors", "颜色"],
-      ["materials", "材质"],
-      ["styles", "风格"],
+      ["colors", m.color()],
+      ["materials", m.material()],
+      ["styles", m.art_style()],
     ] as const)
       groups.push({
         key,
         label,
-        options: options(data.items.flatMap((row) => filterValues(row[key], missing))),
+        options: choiceOptions(
+          data.items.map((row) => row[key]),
+          missing,
+        ),
       });
   }
   return groups;

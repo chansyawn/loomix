@@ -278,6 +278,22 @@ export function verifyCatalogSources(
     assert.ok(item && item.kind !== "reference");
     assert.equal(item.kind, kind, `Independent item classification ${id}`);
     if (kind === "dressUp") playerDressUpIds.add(id);
+    if (item.kind === "plant" || item.kind === "dressUp") {
+      const tab = tables
+        .rows(profile.roots.categories)
+        .find((row) => tables.uint(row, 3) === subgroupId);
+      assert.deepEqual(
+        item.omnidexTab,
+        subgroupId ? { id: subgroupId, label: tables.text(tab, 4) } : undefined,
+      );
+      if (item.kind === "plant")
+        assert.deepEqual(
+          item.flowerColorTagIds,
+          subgroupId === 302
+            ? tokens(tables.string(row, 9)).map((name) => byName.get(name)!.TagId)
+            : null,
+        );
+    }
     if (item.kind === "plant")
       assert.equal(
         item.plantType,

@@ -1,13 +1,11 @@
-import { datasetFile, translatedWebsiteLocales } from "@loomix/schema/website-resources";
+import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { z } from "zod";
-import { DatasetSchema, type Dataset } from "@loomix/schema/dataset";
+import type { Dataset } from "@loomix/schema/dataset";
 import { hasCatalogItemDetail } from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import { readProjector } from "./localization/project.ts";
-import type { TagProjection } from "./localization/tags.ts";
 import type { VerifiedExtraction } from "../extraction/bundle.ts";
 import { filesWithin } from "../workflow/hashing.ts";
 import { readJson } from "../workflow/json.ts";
@@ -19,16 +17,25 @@ import {
   WEBSITE_RESOURCE_DIRECTORY,
 } from "./files.ts";
 
-const gameplayTagDocument = z.object({ gameplayTags: DatasetSchema.shape.gameplayTags });
-
 export async function validatePackageWebsite(
   directory: string,
   dataset: Dataset,
-  tags: TagProjection,
+  { project, tags }: ReturnType<typeof readProjector>,
 ) {
   const content = await validateWebsiteResources(path.join(directory, WEBSITE_RESOURCE_DIRECTORY));
-  if (!translatedWebsiteLocales.every((locale) => content.manifest.languages[locale]))
-    throw new Error("资源包必须包含四种语言");
+  const translations = translatedWebsiteLocales.map((locale) => {
+    const expected = project(locale);
+    assert.deepEqual(
+      content.byLocale.get(locale)?.dataset,
+      expected.dataset,
+      `网站资料译文与来源不符：${locale}`,
+    );
+    return {
+      locale,
+      missingCreatureDescriptions: expected.missingDescriptions,
+      reviewedTastes: ["sweet", "salty"],
+    };
+  });
   const { conceptIcons } = dataset;
   if (conceptIcons) assert.deepEqual(content.imageIndex.conceptIcons, conceptIcons);
   const { gameplayTags: baseTags, ...base } = content.dataset;
@@ -49,8 +56,7 @@ export async function validatePackageWebsite(
       .flatMap((item) => item.tagIds.flatMap((id) => index.ancestors(id).map((tag) => tag.id))),
   );
   for (const [locale, expected] of tags.byLocale) {
-    const document = content.documents.find(({ key }) => key === datasetFile(locale))!;
-    const { gameplayTags } = gameplayTagDocument.parse(JSON.parse(document.bytes.toString("utf8")));
+    const { gameplayTags } = content.byLocale.get(locale)!.dataset;
     assert.deepEqual(gameplayTags, expected, `网站标签译文与来源不符：${locale}`);
     const missing = gameplayTags.tags.filter(
       (tag) => catalogIds.has(tag.id) && !tag.displayName?.trim(),
@@ -78,6 +84,7 @@ export async function validatePackageWebsite(
       datasetId: dataset.context.datasetId,
       items: dataset.catalog.items.length,
       imageFileCount: content.imageFiles.length,
+      translations,
       gameplayTagNames: { ...tags.report, catalog: catalogIds.size },
     },
     websiteFiles,
@@ -119,7 +126,7 @@ export async function verifySealedResourcePackage(
   const { validation, files, websiteFiles } = await validatePackageWebsite(
     directory,
     extraction.dataset,
-    readProjector(extraction.directory, extraction.dataset).tags,
+    readProjector(extraction.directory, extraction.dataset),
   );
   assert.deepEqual(
     manifest.outputs.map((file) => file.path).sort(),

@@ -78,7 +78,7 @@ export function ItemDisplayCard({
         ) : null}
         {quality === null ? null : (
           <span className="sr-only">
-            {m.quality()} {qualityNames[quality]}
+            {m.quality()} {qualityNames[quality]()}
           </span>
         )}
       </div>

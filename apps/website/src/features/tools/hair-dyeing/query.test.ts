@@ -1,3 +1,4 @@
+import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { expect, test } from "vite-plus/test";
 import { createImageResolver } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
@@ -88,7 +89,7 @@ const catalog = {
     quality: [2, 0, null, 2][index],
     image: { assetId: `flower-${index + 1}`, variant: "icon" as const },
     tagIds: [],
-    flowerColors: null,
+    flowerColorTagIds: null,
     acquisitionHints: null,
     drops: null,
   })),
@@ -105,7 +106,15 @@ const catalog = {
     },
   ],
 } satisfies Pick<Catalog, "items" | "collections">;
-const dyeing = buildHairDyeingData(rules, catalog, resolveImage);
+const tags = createGameplayTagIndex(
+  ["紫色", "绿色", "黄色", "黑色", "蓝色", "红色"].map((name, index) => ({
+    id: index + 1,
+    internalName: name,
+    displayName: name,
+    parentId: null,
+  })),
+);
+const dyeing = buildHairDyeingData(rules, catalog, resolveImage, tags);
 const lilyCell = { kind: "cell", familyId: 10, tag: "紫色" } as const;
 const at = (first: string, second: string) => {
   const left = dyeing.colors.indexOf(first);
@@ -127,6 +136,7 @@ test("花材链接使用花朵自己的图鉴 ID，候选省略未收录条目",
       ],
     },
     resolveImage,
+    tags,
   );
   const flowers = data.flowersByColor.get("紫色")!;
   expect(flowers.map(({ id }) => id)).toEqual([1]);
@@ -156,9 +166,9 @@ test("无匹配花材的颜色隐藏在色轴上，仍可作为配方结果", ()
   expect(dyeing.colors).toEqual(["黄色", "紫色", "绿色"]);
   expect(at("黄色", "紫色").group?.name).toBe("黑色系");
   expect(at("紫色", "绿色").group?.name).toBe("黑色系");
-  expect(buildHairDyeingData({ ...rules, flowerInputs: [] }, catalog, resolveImage).colors).toEqual(
-    [],
-  );
+  expect(
+    buildHairDyeingData({ ...rules, flowerInputs: [] }, catalog, resolveImage, tags).colors,
+  ).toEqual([]);
 });
 
 test("无法折算匹配色的双色花不会产生空系列或详情结果", () => {
@@ -166,6 +176,7 @@ test("无法折算匹配色的双色花不会产生空系列或详情结果", ()
     { ...rules, flowerInputs: [{ itemId: 1, colorTags: ["蓝色", "绿色"] }] },
     catalog,
     resolveImage,
+    tags,
   );
   expect(unmatched.families).toEqual([]);
   expect(unmatched.colors).toEqual([]);
@@ -177,6 +188,7 @@ test("目标发色从可用配方去重，包含仅能通过双花染出的色�
     { ...rules, flowerInputs: rules.flowerInputs.filter((flower) => flower.itemId !== 4) },
     catalog,
     resolveImage,
+    tags,
   );
   expect(withoutGreen.targets.map((target) => target.id)).toEqual([1, 2]);
   const black = target(2);
@@ -195,6 +207,7 @@ test("资源加入首种黑色匹配花材后，色轴自动显示黑色", () =>
       collections: [],
     },
     resolveImage,
+    tags,
   );
   expect(updated.colors).toEqual(["黄色", "紫色", "绿色", "黑色"]);
   expect(updated.singleByColor.get("黑色")).toMatchObject({ count: 1, group: { id: 2 } });
@@ -361,7 +374,7 @@ test("同色双花必须有两种不同的同品阶花材", () => {
     ...rules,
     flowerRules: [...rules.flowerRules, rule(6, 1, "紫色", ["紫色", "紫色"])],
   };
-  const separate = buildHairDyeingData(sameColorRule, catalog, resolveImage);
+  const separate = buildHairDyeingData(sameColorRule, catalog, resolveImage, tags);
   const purple = separate.colors.indexOf("紫色");
   const pair = separate.matrix[purple][purple];
   expect(pair.count).toBe(1);
@@ -373,6 +386,7 @@ test("同色双花必须有两种不同的同品阶花材", () => {
       items: catalog.items.map((item) => (item.id === 2 ? { ...item, quality: 2 } : item)),
     },
     resolveImage,
+    tags,
   );
   expect(together.matrix[purple][purple].qualities).toEqual([2]);
   const lily = together.flowersByColor.get("紫色")![0];

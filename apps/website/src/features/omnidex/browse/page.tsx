@@ -1,5 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { localizedLabel } from "@/features/localization/display-label";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
@@ -100,15 +99,12 @@ export function CatalogPage({
         rows={result.rows}
         columns={columns}
         getRowId={(row) => String(row.id)}
-        label={`${title}表格`}
+        label={m.table_title({ title })}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={grid}
         virtualCardSize={virtualCardSize}
         renderCard={(record) => (
-          <ItemDisplayCard
-            item={record}
-            subtitle={localizedLabel(categoryNames[record.category])}
-          />
+          <ItemDisplayCard item={record} subtitle={categoryNames[record.category]} />
         )}
         empty={<ListEmpty title={m.search_item()} onClear={data.rows.length ? clear : undefined} />}
       />

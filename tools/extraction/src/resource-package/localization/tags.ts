@@ -1,11 +1,9 @@
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
-import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
+import { websiteViewLocales as locales } from "@loomix/schema/website-resources";
 import type { ClientGameplayTags } from "../../extraction/source/gameplay-tags/client.ts";
 import { groupBy } from "../../workflow/group-by.ts";
 import type { TagLabel } from "./tag-labels.ts";
 import type { TranslationLocale } from "./text.ts";
-
-const locales = ["zh-CN", ...translatedWebsiteLocales] as const;
 
 export function projectTagNames(
   client: Pick<ClientGameplayTags, "tags" | "names">,

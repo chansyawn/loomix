@@ -43,11 +43,11 @@ describe("compact furniture URLs", () => {
       to: "/furniture",
       from: "/furniture",
       search: furnitureSearchSchema.parse({
-        items: { q: "桌", colors: ["白色"], sort: "quality-desc" },
+        items: { q: "桌", colors: ["20024"], sort: "quality-desc" },
       }),
     });
     expect(defaultParseSearch(selected.searchStr)).toEqual({
-      items: { q: "桌", sort: "quality-desc", colors: ["白色"] },
+      items: { q: "桌", sort: "quality-desc", colors: ["20024"] },
     });
   });
 
@@ -55,7 +55,7 @@ describe("compact furniture URLs", () => {
     const search = furnitureSearchSchema.parse({
       view: "sets",
       layout: "table",
-      items: { q: '桌 & + # ? "', categories: ["202"], colors: ["白色"], sets: ["__ungrouped"] },
+      items: { q: '桌 & + # ? "', categories: ["202"], colors: ["20024"], sets: ["__ungrouped"] },
       sets: { q: "套装", qualities: ["__missing", "2"], sort: "name-asc" },
     });
     const compact = compactFurnitureSearch(search);

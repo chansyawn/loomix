@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { unindexedPageHead } from "@/features/site-seo/head";
 import { Await, createFileRoute, useRouter } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
@@ -35,10 +36,10 @@ export const Route = createFileRoute("/catalog_/$id")({
   errorComponent: DetailError,
   notFoundComponent: () => (
     <PageNotFound
-      title="未找到已收录物品"
+      title={m.missing_catalog_item()}
       action={
         <Button nativeButton={false} render={<CatalogReturnLink />}>
-          返回图鉴列表
+          {m.back_to_catalog()}
         </Button>
       }
     />
@@ -58,14 +59,14 @@ function DetailPending() {
   const imageAspect = Route.useRouteContext({ select: (context) => context.imageAspect });
   const status = (
     <p role="status" className="sr-only">
-      正在加载物品详情
+      {m.item_loading()}
     </p>
   );
   if (!imageAspect) return status;
   return (
     <Await promise={imageAspect} fallback={status}>
       {(aspect) =>
-        aspect ? <DetailPageLoading label="正在加载物品详情" imageAspect={aspect} /> : status
+        aspect ? <DetailPageLoading label={m.item_loading()} imageAspect={aspect} /> : status
       }
     </Await>
   );
@@ -76,5 +77,5 @@ function DetailRoute() {
 }
 function DetailError() {
   const router = useRouter();
-  return <ListLoadError title="物品详情暂时无法加载" onRetry={() => void router.invalidate()} />;
+  return <ListLoadError title={m.item_load_error()} onRetry={() => void router.invalidate()} />;
 }

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { stripSearchParams } from "@tanstack/react-router";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -12,10 +13,27 @@ const recycleSort = "recycle:base" as const;
 const purchaseSort = z.templateLiteral(["purchase:", z.uint32().positive()]);
 const priceSort = z.union([z.enum(["name", recycleSort]), purchaseSort]);
 const categories = Object.keys(categoryNames) as CatalogCategory[];
-const purchaseQuotes = [{ value: "purchase", label: "有购买报价" }] as const;
+const purchaseQuotes = [
+  {
+    value: "purchase",
+    get label() {
+      return m.has_price();
+    },
+  },
+] as const;
 const wearers = [
-  { value: "player", label: "玩家款" },
-  { value: "neighbor", label: "友邻款" },
+  {
+    value: "player",
+    get label() {
+      return m.player_model();
+    },
+  },
+  {
+    value: "neighbor",
+    get label() {
+      return m.neighbor_model();
+    },
+  },
 ] as const;
 const byName = () => new Intl.Collator(getLocale(), { numeric: true });
 
@@ -57,13 +75,32 @@ export function shopFilterOptions(data: ShopView) {
   const { id } = data.shop;
   if (id === "neighborWardrobe") {
     return {
-      categoryLabel: "服饰类别",
-      categories: [],
+      categoryLabel: m.clothing_category(),
+      categories: [
+        ...new Map(
+          Array.from(data.rowsByItemId.values()).flatMap(({ clothing }) => {
+            if (!clothing?.category) return [];
+            const { value, label } = clothing.category;
+            return [
+              [
+                value,
+                {
+                  value,
+                  label:
+                    wearers.find((option) => option.value === clothing.wearer)!.label +
+                    " · " +
+                    label,
+                },
+              ] as const,
+            ];
+          }),
+        ).values(),
+      ].sort((left, right) => left.label.localeCompare(right.label, getLocale())),
       quotes: [],
       wearers,
     };
   }
-  const categoryLabel = "物品类别";
+  const categoryLabel = m.item_category();
   if (id !== "glennsGoods") return { categoryLabel, categories: [], quotes: [], wearers: [] };
 
   const availableCategories = new Set<CatalogCategory>();
@@ -133,7 +170,7 @@ export function queryShopPrices(data: ShopView, search: ShopSearch) {
     (row) =>
       matchName(row.name) &&
       (!search.category ||
-        (wardrobe ? row.clothing?.category : row.category) === search.category) &&
+        (wardrobe ? row.clothing?.category?.value : row.category) === search.category) &&
       (search.quote !== "purchase" || row.purchase.length > 0) &&
       (!search.wearer || row.clothing?.wearer === search.wearer),
   );

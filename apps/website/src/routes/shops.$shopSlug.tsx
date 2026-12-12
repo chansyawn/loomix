@@ -1,6 +1,7 @@
+import { m } from "@/paraglide/messages.js";
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
-import { formatPageTitle, pageHead } from "@/features/site-seo/head";
+import { pageHead } from "@/features/site-seo/head";
 import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import { loadShop } from "@/features/shops/data";
 import {
@@ -33,11 +34,7 @@ export const Route = createFileRoute("/shops/$shopSlug")({
   head: ({ loaderData }) => {
     if (!loaderData) return {};
     const { shop } = loaderData.data;
-    return pageHead(
-      shopCanonicalPath(shop.id),
-      formatPageTitle(shop.name),
-      `查询《星布谷地》${shop.name}的物品价格与计价方式。`,
-    );
+    return pageHead(shopCanonicalPath(shop.id), shop.name, m.seo_shop({ name: shop.name }));
   },
   pendingComponent: ShopPageLoading,
   errorComponent: ShopError,
@@ -67,10 +64,10 @@ function ShopRoute() {
 function ShopNotFound() {
   return (
     <PageNotFound
-      title="未找到有报价的商店"
+      title={m.priced_shop_missing()}
       action={
         <Button nativeButton={false} render={<ShopsLink />}>
-          返回商店
+          {m.back_to_shops()}
         </Button>
       }
     />
@@ -79,5 +76,5 @@ function ShopNotFound() {
 
 function ShopError() {
   const router = useRouter();
-  return <ListLoadError title="商店资料暂时无法加载" onRetry={() => void router.invalidate()} />;
+  return <ListLoadError title={m.shop_error()} onRetry={() => void router.invalidate()} />;
 }

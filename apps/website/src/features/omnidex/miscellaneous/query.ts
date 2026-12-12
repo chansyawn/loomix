@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
 import { qualityNames } from "@/features/omnidex/quality";
@@ -12,11 +13,13 @@ export function filterGroups(data: MiscellaneousData): FilterGroup[] {
   return [
     {
       key: "qualities",
-      label: "品阶",
+      label: m.quality(),
       options: qualityNames
-        .map((label, value) => ({ value: String(value), label }))
+        .map((label, value) => ({ value: String(value), label: label() }))
         .concat(
-          data.some((item) => item.quality === null) ? [{ value: missing, label: "未提供" }] : [],
+          data.some((item) => item.quality === null)
+            ? [{ value: missing, label: m.missing() }]
+            : [],
         ),
     },
   ];

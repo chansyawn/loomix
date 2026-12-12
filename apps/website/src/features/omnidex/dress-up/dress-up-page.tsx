@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
@@ -49,8 +50,8 @@ export function DressUpPage({
   const columns = dressUpTableColumns(search.view, data.outfits);
   return (
     <ListPage
-      title={title}
-      tabs={tabs.map((tab) => ({
+      title={title()}
+      tabs={tabs().map((tab) => ({
         ...tab,
         count: data.viewCounts?.[tab.value] ?? data[tab.value].length,
       }))}
@@ -58,16 +59,16 @@ export function DressUpPage({
       onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
     >
       <ListToolbar
-        title={title}
+        title={title()}
         searchLabel={presentation.searchLabel}
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions, onChange: (sort) => update({ sort }) }}
+        sort={{ value: query.sort, options: sortOptions(), onChange: (sort) => update({ sort }) }}
         {...layoutState}
         filters={
           <FilterPanel
-            title={`筛选${title}`}
+            title={m.filter_title({ title: title() })}
             groups={groups}
             query={query}
             total={result.total}
@@ -88,7 +89,7 @@ export function DressUpPage({
         rows={result.rows}
         columns={columns}
         getRowId={(row) => String(row.id)}
-        label={`${title}表格`}
+        label={m.table_title({ title: title() })}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
@@ -108,7 +109,7 @@ export function DressUpPage({
             />
           )
         }
-        empty={<ListEmpty title={title} onClear={data[search.view].length ? clear : undefined} />}
+        empty={<ListEmpty title={title()} onClear={data[search.view].length ? clear : undefined} />}
       />
     </ListPage>
   );
