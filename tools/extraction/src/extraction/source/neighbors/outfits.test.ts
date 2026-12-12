@@ -26,7 +26,7 @@ function outfitRows(): FixtureRows {
   const rows = fixtureRows();
   rows[327]!.push(
     cells(14, { 0: 60001, 1: { text: "玩家同款帽子" } }),
-    cells(14, { 0: 60009, 1: { text: "非装扮物品" } }),
+    cells(14, { 0: 60009, 1: { text: "非服饰物品" } }),
     cells(14, {
       0: 1160001,
       1: { text: "友邻同款帽子" },
@@ -70,7 +70,7 @@ function outfitFixture(rows = outfitRows(), wardrobeIds = [60002, 60005, 1160004
   const fixture = createFixture(rows);
   fixture.input.outfitAdmission = {
     wardrobeItemIds: new Set(wardrobeIds),
-    playerDressUpIds: new Set([60001]),
+    playerClothingIds: new Set([60001]),
   };
   return fixture;
 }
@@ -98,7 +98,7 @@ test("同款证据保留未解析和不符合准入的原始物品编号", ({ on
     {
       tables,
       main: tables.byId(327),
-      gameplayTags: { tags: [], index: tagIndex, sources: () => [] },
+      gameplayTags: { tags: [], index: tagIndex, names: new Map(), sources: () => [] },
     },
     outfits.map(({ value }) => value),
     new Map(outfits.map(({ value, sources }) => [value.id, sources])),
@@ -133,14 +133,14 @@ test("同款证据保留未解析和不符合准入的原始物品编号", ({ on
     acquisitionHints: null,
     image: { assetId: "hat", variant: "icon" },
   }));
-  catalog.items.push({ ...material(60001), kind: "dressUp", category: "头戴物" }, material(60009));
+  catalog.items.push({ ...material(60001), kind: "clothing" }, material(60009));
   const verify = () => verifyCatalogReferences(catalog, tables, fields);
   verify();
   fields[0]!.status = "absent";
   assert.throws(verify, /field evidence status/);
 });
 
-test("提取已确认的友邻装扮、玩家同款关系与配置表依据", (context) => {
+test("提取已确认的友邻服饰、玩家同款关系与配置表依据", (context) => {
   const fixture = outfitFixture();
   context.onTestFinished(fixture.cleanup);
   const { database, outfits, audit } = extractNeighborBundle(fixture.input);
@@ -305,6 +305,6 @@ test("outfit validation and frozen-source verification reject incomplete or tamp
   missing.items.pop();
   assert.throws(() => verifyNeighborOutfit(missing, fixture.input), /frozen sources/);
   const changed = structuredClone(outfitData);
-  changed.items[1]!.nameZh = "其他装扮";
+  changed.items[1]!.nameZh = "其他服饰";
   assert.throws(() => verifyNeighborOutfit(changed, fixture.input), /frozen sources/);
 });

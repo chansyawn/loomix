@@ -13,6 +13,9 @@ import { referencedImages } from "../dataset/images.ts";
 import { buildSearchIndex, SearchIndexSchema } from "./search-index.ts";
 import {
   isViewFile,
+  WebsiteViewLocaleSchema,
+  websiteViewLocales,
+  type WebsiteViewLocale,
   staticViewPaths,
   viewFile,
   WebsiteResourceFormatVersionSchema,
@@ -20,11 +23,27 @@ import {
 export * from "./search-index.ts";
 export * from "./views.ts";
 export * from "./omnidex-tabs.ts";
+export * from "./omnidex-shards.ts";
 
 export const WEBSITE_RESOURCE_MANIFEST_FILE = "resource-manifest.json";
 export const WEBSITE_DATASET_FILE = "dataset.json";
 export const WEBSITE_IMAGE_INDEX_FILE = "image-index.json";
 export const WEBSITE_SEARCH_INDEX_FILE = "search-index.json";
+export function datasetFile(locale: WebsiteViewLocale): string {
+  return `${locale}/${WEBSITE_DATASET_FILE}`;
+}
+export function searchIndexFile(locale: WebsiteViewLocale): string {
+  return `${locale}/${WEBSITE_SEARCH_INDEX_FILE}`;
+}
+export function isLocalizedResourceDocument(path: string): boolean {
+  return websiteViewLocales.some(
+    (locale) => path === datasetFile(locale) || path === searchIndexFile(locale),
+  );
+}
+
+export const WebsiteDatasetSchema = DatasetSchema.extend({
+  context: ContextSchema.extend({ locale: WebsiteViewLocaleSchema }),
+});
 
 export const WebsiteFileDigestSchema = z.strictObject({
   bytes: z.number().int().positive(),
@@ -35,20 +54,31 @@ const viewFiles = WebsiteFileDigestSchema.extend({ path: z.string().refine(isVie
 
 export const WebsiteResourceManifestSchema = ContextSchema.pick({ datasetId: true, locale: true })
   .extend({
+    locale: z.literal("zh-CN"),
     formatVersion: WebsiteResourceFormatVersionSchema,
     source: SourceSchema,
-    dataset: WebsiteFileDigestSchema,
     imageIndex: WebsiteFileDigestSchema,
-    searchIndex: WebsiteFileDigestSchema,
+    languages: z.record(
+      WebsiteViewLocaleSchema,
+      z.strictObject({
+        dataset: WebsiteFileDigestSchema,
+        searchIndex: WebsiteFileDigestSchema,
+      }),
+    ),
     views: z.strictObject({ imageInventory: WebsiteFileDigestSchema, files: viewFiles }),
   })
   .strict()
-  .refine(({ locale, views }) => {
+  .refine(({ views }) => {
+    const locales = websiteViewLocales;
     const paths = new Set(views.files.map(({ path }) => path));
     return (
       paths.size === views.files.length &&
-      views.files.every(({ path }) => path.startsWith(`${locale}/`)) &&
-      staticViewPaths.every((view) => paths.has(viewFile(locale, view)))
+      views.files.every(({ path }) =>
+        locales.some((language) => path.startsWith(`${language}/`)),
+      ) &&
+      locales.every((language) =>
+        staticViewPaths.every((view) => paths.has(viewFile(language, view))),
+      )
     );
   }, "Invalid website view paths");
 export type WebsiteResourceManifest = z.infer<typeof WebsiteResourceManifestSchema>;
@@ -70,9 +100,8 @@ function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[
     JSON.stringify(SearchIndexSchema.parse(buildSearchIndex(dataset)))
   )
     issue(["searchIndex"], "Search index does not match dataset");
-  for (const field of ["datasetId", "locale"] as const)
-    if (manifest[field] !== dataset.context[field])
-      issue(["manifest", field], "Website resource context mismatch");
+  if (manifest.datasetId !== dataset.context.datasetId)
+    issue(["manifest", "datasetId"], "Website resource context mismatch");
   for (const field of ["gameVersion", "dataRevision", "resourceRevision", "manifestId"] as const)
     if (manifest.source[field] !== dataset.source[field])
       issue(["manifest", "source", field], "Website resource source mismatch");

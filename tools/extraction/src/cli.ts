@@ -7,7 +7,7 @@ import { clientLayout } from "./client/versions.ts";
 import { downloadClient } from "./client/download/download.ts";
 import { readClientRelease } from "./client/download/release.ts";
 import { resolveClientRelease } from "./client/download/resolve.ts";
-import { atomicJson, resolveStage, type StageLocation } from "./workflow/manifest.ts";
+import { atomicJson, readManifest, resolveStage, type StageLocation } from "./workflow/manifest.ts";
 import { defaultExportJobs, validateJobs } from "./workflow/concurrency.ts";
 
 const usage = `客户端提取
@@ -16,6 +16,7 @@ const usage = `客户端提取
   client import --source PATH
   init [--snapshot ID]
   extract --environment ID|NAME [--jobs 1-32]
+  messages --extraction ID|NAME [--write]
   package --extraction ID|NAME
   refresh [--snapshot ID] [--jobs 1-32] [--install]
   verify --resource-package ID|NAME [--jobs 1-32]
@@ -31,6 +32,7 @@ const commands = {
   "client import": "source",
   init: "snapshot",
   extract: "environment",
+  messages: "extraction",
   package: "extraction",
   refresh: "snapshot",
   verify: "resource-package",
@@ -57,6 +59,7 @@ async function main(): Promise<void> {
   const exportsAssets = command === "extract" || command === "refresh" || command === "verify";
   if (exportsAssets || command === "client download") options.jobs = { type: "string" };
   if (command === "refresh") options.install = { type: "boolean" };
+  if (command === "messages") options.write = { type: "boolean" };
   const { values, tokens } = parseArgs({
     args,
     tokens: true,
@@ -110,6 +113,13 @@ async function main(): Promise<void> {
     case "extract": {
       const { extract } = await import("./extraction/build.ts");
       printStage("extraction", await extract(requireArgument(argument), jobs));
+      break;
+    }
+    case "messages": {
+      const { syncClientMessages } = await import("./resource-package/localization/messages.ts");
+      const { directory, id } = resolveStage("extraction", requireArgument(argument));
+      await readManifest(directory, "extraction", id);
+      syncClientMessages(directory, Boolean(values.write));
       break;
     }
     case "package": {

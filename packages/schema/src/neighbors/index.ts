@@ -40,18 +40,18 @@ export const HouseUpgradeSchema = z.strictObject({
   blueprint: ItemAmountSchema,
 });
 
-export const FriendshipUnlockSchema = z.strictObject({
+export const BondUnlockSchema = z.strictObject({
   unlockLevel: IdSchema,
   name: NullableTextSchema,
   description: NullableTextSchema,
 });
-export const AbilitySchema = FriendshipUnlockSchema.extend({
+export const AbilitySchema = BondUnlockSchema.extend({
   additionalRequirement: z
     .strictObject({ description: z.string().min(1), taskId: IdSchema })
     .nullable(),
 });
 const route = z.enum(["default", "homePlanet", "islet"]);
-export const FriendshipUpgradeSchema = z
+export const BondUpgradeSchema = z
   .strictObject({
     targetLevel: z.number().int().min(2),
     memoTitle: NullableTextSchema,
@@ -67,7 +67,7 @@ export const FriendshipUpgradeSchema = z
   .superRefine((upgrade, ctx) => {
     const routes = upgrade.routes.map((entry) => entry.route);
     if (new Set(routes).size !== routes.length || (routes.length > 1 && routes.includes("default")))
-      ctx.addIssue({ code: "custom", path: ["routes"], message: "Ambiguous friendship routes" });
+      ctx.addIssue({ code: "custom", path: ["routes"], message: "Ambiguous bond routes" });
     if (upgrade.routes.some((entry) => entry.kind === "completeMemo") && !upgrade.memoTitle)
       ctx.addIssue({ code: "custom", path: ["memoTitle"], message: "Expected named memo" });
   });
@@ -93,12 +93,13 @@ export const NeighborSchema = z.strictObject({
   stars: z
     .strictObject({
       name: z.string().min(1),
+      galaxyIndex: IdSchema.nullable(),
       galaxy: NullableTextSchema,
       image: ImageRefSchema.nullable(),
     })
     .array(),
   abilities: AbilitySchema.array(),
-  upgrades: FriendshipUpgradeSchema.array(),
+  upgrades: BondUpgradeSchema.array(),
   house: z
     .strictObject({
       stages: z
@@ -127,7 +128,7 @@ export const NeighborSchema = z.strictObject({
 });
 
 export const NeighborsSchema = z.strictObject({
-  commonUnlocks: FriendshipUnlockSchema.array(),
+  commonUnlocks: BondUnlockSchema.array(),
   neighbors: NeighborSchema.array(),
 });
 export type Neighbor = z.infer<typeof NeighborSchema>;

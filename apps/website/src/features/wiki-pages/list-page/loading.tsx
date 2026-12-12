@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
@@ -45,7 +46,7 @@ export function ListLoading<V extends string, S extends string>({
           toolbar.filters ?? (
             <Button variant="secondary" disabled>
               <SlidersHorizontalIcon data-icon="inline-start" />
-              筛选
+              {m.filter()}
             </Button>
           )
         }

@@ -77,7 +77,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
         .map((record) => record.id),
     ),
   );
-  const craftingProductIds = new Set(crafting.recipes.map(({ productId }) => productId));
+  const craftingProductIds = new Set(crafting.recipes.map(({ productItemId }) => productItemId));
   for (const record of content.content.items) {
     const references = record.kind === "series" ? [] : iconReferences(record.id);
     const dishPlaceholder =
@@ -130,8 +130,10 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
           .filter(({ shopId }) => shopId === "neighborWardrobe")
           .map(({ deliveredItemId }) => deliveredItemId),
       ),
-      playerDressUpIds: new Set(
-        [...context.scope.groups].filter(([, group]) => group === "dressUp.item").map(([id]) => id),
+      playerClothingIds: new Set(
+        [...context.scope.groups]
+          .filter(([, group]) => group === "clothing.item")
+          .map(([id]) => id),
       ),
     },
   });
@@ -202,14 +204,20 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     images,
     new Set(
       collection.catalog.items
-        .filter((record) => record.kind === "appearance" && record.subcategory === "发型")
+        .filter(
+          (record) =>
+            record.kind === "appearance" &&
+            context.scope.appearances.admitted.get(record.id)?.tag === "发型",
+        )
         .map(({ id }) => id),
     ),
     new Set(
       collection.catalog.items
         .filter(
           (record) =>
-            record.kind === "item" && record.category === "plants" && record.subcategory === "花",
+            record.kind === "item" &&
+            record.category === "plants" &&
+            context.scope.subgroupIds.get(record.id) === 302,
         )
         .map(({ id }) => id),
     ),
@@ -268,14 +276,14 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     ruleId: "client.catalog.deterministic_seed",
     reasonCode: null,
   }));
-  const { recycling } = catalog;
+  const { selling } = catalog;
   const tagProofs = context.gameplayTags.tags.map((tag) => ({
     owner: "tag" as const,
     id: tag.id,
     field: "$",
     status: "confirmed" as const,
     sources: context.gameplayTags.sources(tag.id),
-    ruleId: "client.gameplayTags",
+    ruleId: `client.gameplayTags.${context.gameplayTags.names.get(tag.id)!.source}`,
     reasonCode: null,
   }));
   return {
@@ -299,7 +307,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     gameplayTags: { tags: context.gameplayTags.tags.map(({ enumName: _enumName, ...tag }) => tag) },
     catalog: catalog.catalog,
     purchaseProofs: purchases.proofs,
-    recycleProofs: recycling.proofs,
+    sellProofs: selling.proofs,
     ingredientItemIds: [
       ...new Set(context.ingredientCategoryBuild.associations.map((entry) => entry.itemId)),
     ].sort((a, b) => a - b),
@@ -315,7 +323,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     neighborProofs: neighbors.audit.records,
     diagnostics: {
       purchases: purchases.diagnostics,
-      recycling: recycling.diagnostics,
+      selling: selling.diagnostics,
       collection: collection.catalog,
       admissions: context.scope.admissionEvidence,
       exclusions: [...collection.plants.exclusions, ...catalog.harvestableExclusions],

@@ -6,13 +6,14 @@ import {
   type Collection,
   type ListedItem,
 } from "@loomix/schema/catalog";
-import { tagLabel, type GameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import { createIngredientTagSource } from "../ingredients/tag-source";
-import { indexCatalogCards } from "../cards/data";
+import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { directOptions } from "./tag-facets";
+import { createIngredientTagSource } from "@/features/dishes/ingredients/tag-source";
+import { indexOmnidexCards } from "../cards/data";
 import { indexConceptImages } from "./concept-images";
 import { indexPurchaseQuotes } from "./purchase-quotes";
-import { catalogCategory } from "../category";
-import type { CatalogEntrySummary, IngredientItem } from "./entry";
+import { omnidexCategory } from "../category";
+import type { OmnidexEntrySummary, IngredientItem } from "./entry";
 import { indexListedItems } from "./listed-items";
 
 export function createOmnidexIndexes(
@@ -24,7 +25,7 @@ export function createOmnidexIndexes(
   const listed = catalog.items.filter(hasCatalogItemDetail);
   const resolveTags = createRecordTagResolver(tagIndex);
   let icons: ReturnType<typeof indexConceptImages> | undefined;
-  let cards: ReturnType<typeof indexCatalogCards> | undefined;
+  let cards: ReturnType<typeof indexOmnidexCards> | undefined;
   let purchaseQuotes: ReturnType<typeof indexPurchaseQuotes> | undefined;
   let ingredientTagSource: ReturnType<typeof createIngredientTagSource> | undefined;
   let ingredientItemsById: Map<number, IngredientItem> | undefined;
@@ -38,7 +39,7 @@ export function createOmnidexIndexes(
       return (icons ??= indexConceptImages(imageIndex.conceptIcons, image));
     },
     get cards() {
-      return (cards ??= indexCatalogCards(catalog, imageIndex));
+      return (cards ??= indexOmnidexCards(catalog, imageIndex));
     },
     get purchaseQuotes() {
       return (purchaseQuotes ??= indexPurchaseQuotes(catalog, image));
@@ -54,9 +55,9 @@ export function createOmnidexIndexes(
             id: item.id,
             name: item.name,
             description: item.description,
-            quality: item.quality,
+            rarity: item.rarity,
             image: image(item.image),
-            catalogCategory: catalogCategory(item),
+            omnidexCategory: omnidexCategory(item),
             browsable: hasCatalogItemDetail(item) && item.kind !== "neighborOutfit",
             card: this.cards.byId.get(item.id),
           },
@@ -64,17 +65,20 @@ export function createOmnidexIndexes(
       ));
     },
     tagsFor: (record: { tagIds: readonly number[] }, facet: Parameters<typeof resolveTags>[1]) => {
-      const tags = resolveTags(record, facet);
-      return tags.length ? tags.map(tagLabel) : null;
+      const options = directOptions(
+        tagIndex,
+        resolveTags(record, facet).map((tag) => tag.id),
+      );
+      return options.length ? options : null;
     },
     base: (
-      record: Pick<ListedItem | Collection, "id" | "name" | "description" | "quality" | "image">,
-    ): CatalogEntrySummary => {
+      record: Pick<ListedItem | Collection, "id" | "name" | "description" | "rarity" | "image">,
+    ): OmnidexEntrySummary => {
       return {
         id: record.id,
         name: record.name,
         description: record.description,
-        quality: record.quality,
+        rarity: record.rarity,
         image: image(record.image),
       };
     },

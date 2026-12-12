@@ -1,10 +1,11 @@
-import { createCatalogIndex } from "./catalog";
-import { createCatalogDetailData } from "../entry-detail/data";
+import { createOmnidexIndex } from "./omnidex";
+import { createOmnidexDetailData } from "../entry-detail/data";
 import { createOmnidexIndexes } from "./indexes";
 import { createOmnidexProjections } from "./projections";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { emptyConceptIcons } from "@loomix/schema/assets";
 import { deriveWebsiteViews } from "../../../../scripts/resource-views/derive";
+import { encodeViewFiles } from "../../../../scripts/resource-views/files";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
@@ -19,14 +20,9 @@ import {
 import { ImageRefSchema, type ImageIndex, type ImageRef } from "@loomix/schema/assets";
 import { emptyDataset } from "@loomix/schema/dataset";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
-import {
-  buildSearchIndex,
-  WEBSITE_SEARCH_INDEX_FILE,
-  createViewEncoder,
-  viewFile,
-} from "@loomix/schema/website-resources";
+import { buildSearchIndex, searchIndexFile } from "@loomix/schema/website-resources";
 import { referencedImages } from "@loomix/schema/dataset/images";
-import type { CatalogEntrySummary } from "./entry.ts";
+import type { OmnidexEntrySummary } from "./entry.ts";
 import type { OmnidexProjections } from "./projections.ts";
 
 export const fixtureContext = {
@@ -41,13 +37,13 @@ export const fixtureSource = {
   manifestId: "6985709",
 };
 
-export function catalogBase(record: CatalogEntrySummary) {
+export function catalogBase(record: OmnidexEntrySummary) {
   return {
     id: record.id,
     name: record.name,
     image: record.image === null ? null : { assetId: record.image, variant: "icon" as const },
     description: record.description,
-    quality: record.quality,
+    rarity: record.rarity,
   };
 }
 export type FixtureIngredientCategory = {
@@ -71,7 +67,7 @@ export function catalogFixture(
     inspoBoxes: [],
     shops: [],
     purchaseOffers: [],
-    recyclePrices: [],
+    sellPrices: [],
   };
   const gameplayTags = tagsFixture();
   for (const category of view.ingredientCategories ?? [])
@@ -84,28 +80,30 @@ export function catalogFixture(
   const add = (...items: object[]) => addFixtureRecords(catalog, gameplayTags, ...items);
   add(...extraItems);
   const group = (
-    record: CatalogEntrySummary,
+    record: OmnidexEntrySummary,
     memberKind: CollectionMemberKind,
     memberIds: number[] | null,
-    flowerHybridization: Collection["flowerHybridization"] = null,
+    flowerBreeding: Collection["flowerBreeding"] = null,
   ) =>
     catalog.collections.push({
       ...catalogBase(record),
       memberKind,
       memberIds,
-      flowerHybridization,
-      ...(memberKind === "furniture" || memberKind === "dressUp" ? { acquisitionHints: null } : {}),
+      flowerBreeding,
+      ...(memberKind === "furniture" || memberKind === "clothing"
+        ? { acquisitionHints: null }
+        : {}),
     });
   for (const record of view.furniture?.items ?? []) {
     const [width, depth] = record.size?.split("x").map(Number) ?? [];
     add({
       ...catalogBase(record),
       kind: "furniture",
-      category: record.category,
-      furnitureCategory: record.furnitureCategory,
+
+      furnitureType: record.furnitureType,
       size: width && depth ? { width, depth } : null,
       colors: record.colors,
-      materials: record.materials,
+      materialTags: record.materialTags,
     });
     for (const card of record.inspoCards) {
       const background = card.face.background;
@@ -120,24 +118,23 @@ export function catalogFixture(
           background: background && { assetId: background.file, variant: "card-background" },
         },
         inspoBoxId: null,
-        recipe: { productId: record.id, materials: card.materials },
+        craftingRecipe: { productItemId: record.id, craftingMaterials: card.craftingMaterials },
       });
     }
   }
   for (const record of view.furniture?.sets ?? []) group(record, "furniture", record.componentIds);
   for (const record of view.creatures?.items ?? []) {
-    const range = /^(\d+(?:\.\d+)?)–(\d+(?:\.\d+)?)(.+)$/.exec(record.sizeRange ?? "");
     add({
       ...catalogBase(record),
       kind: "creature",
-      category: record.category,
+
       region: record.region,
       habitat: record.habitat,
       activeSeasons: record.activeSeasons,
       activeTimes: record.activeTimes,
       activeWeather: record.activeWeather,
       scientificName: record.scientificName,
-      size: range ? { min: Number(range[1]), max: Number(range[2]), unit: range[3] } : null,
+      size: record.size,
     });
   }
   for (const record of view.creatures?.series ?? []) group(record, "creature", record.creatureIds);
@@ -145,16 +142,20 @@ export function catalogFixture(
     add({
       ...catalogBase(record),
       kind: "plant",
-      category: record.category,
+      plantType: record.plantType,
+
       origins: record.originGalaxy,
       flowerColors: record.flowerColors,
+      ...(record.group && {
+        omnidexTab: { id: Number(record.group.value), label: record.group.label },
+      }),
       drops: record.treeDrops,
     });
   for (const record of view.plants?.seeds ?? []) {
     for (const stage of record.growth.stages)
-      if (!catalog.items.some((item) => item.id === stage.id))
+      if (!catalog.items.some((item) => item.id === stage.stageItemId))
         add({
-          ...catalogBase({ ...stage, description: null, quality: null }),
+          ...catalogBase({ ...stage, id: stage.stageItemId, description: null, rarity: null }),
           kind: "growthStage",
         });
     add({
@@ -162,12 +163,15 @@ export function catalogFixture(
       kind: "seed",
       growth: {
         ...record.growth,
-        stages: record.growth.stages.map(({ id, plantId }) => ({ id, plantId })),
+        stages: record.growth.stages.map(({ stageItemId, relatedPlantId }) => ({
+          stageItemId,
+          relatedPlantId,
+        })),
       },
     });
   }
   for (const record of view.plants?.series ?? [])
-    group(record, "plant", record.plantIds, record.flowerHybridization);
+    group(record, "plant", record.plantIds, record.flowerBreeding);
   for (const record of view.dishes?.items ?? []) {
     add({
       ...catalogBase(record),
@@ -175,15 +179,15 @@ export function catalogFixture(
       origins: record.galaxyFlavor,
       strength: record.strength,
       effects: record.effects?.map(({ icon: _icon, ...effect }) => effect) ?? null,
-      cooking:
+      cookingRecipe:
         record.unlockCondition === undefined
           ? null
           : {
-              difficultyId: null,
-              cookwareId: null,
-              difficulty: record.difficulty,
+              difficultyId: record.difficulty ? Number(record.difficulty.value) : null,
+              cookwareId: record.cookware ? Number(record.cookware.value) : null,
+              difficulty: record.difficulty?.label ?? null,
               unlockCondition: record.unlockCondition,
-              cookware: record.cookware,
+              cookware: record.cookware?.label ?? null,
               tastes: record.tastes,
               slots: record.slots,
               chanceSource: record.chanceSource,
@@ -197,7 +201,7 @@ export function catalogFixture(
         name: card.name,
         description: card.description,
         kind: "cookingRecipeItem",
-        productId: record.id,
+        dishId: record.id,
         front: { background: { assetId: background.file, variant: "card-background" } },
         image: foreground && { assetId: foreground, variant: "icon" },
         acquisitionHints: card.acquisitionHints,
@@ -205,19 +209,23 @@ export function catalogFixture(
     }
   }
   for (const record of view.dishes?.series ?? []) group(record, "dish", record.dishIds);
-  for (const record of [...(view.dressUp?.items ?? []), ...(view.dressUp?.toolSkins ?? [])])
+  for (const record of [...(view.clothing?.items ?? []), ...(view.clothing?.toolSkins ?? [])])
     add({
       ...catalogBase(record),
-      kind: "dressUp",
-      category: record.category,
+      kind: "clothing",
+      ...("acquisitionHints" in record && { toolSkin: true }),
       colors: record.colors,
-      materials: record.materials,
+      materialTags: record.materialTags,
       styles: record.styles,
       acquisitionHints: "acquisitionHints" in record ? record.acquisitionHints : null,
     });
-  for (const record of view.dressUp?.outfits ?? []) group(record, "dressUp", record.componentIds);
-  for (const record of view.dressUp?.appearances ?? [])
-    add({ ...catalogBase(record), kind: "appearance", category: record.category });
+  for (const record of view.clothing?.outfits ?? []) group(record, "clothing", record.componentIds);
+  for (const record of view.clothing?.appearances ?? [])
+    add({
+      ...catalogBase(record),
+      kind: "appearance",
+      ...(record.classificationTags.some(({ label }) => label === "发型") && { hairstyle: true }),
+    });
   for (const record of view.miscellaneous ?? [])
     add({
       ...catalogBase(record),
@@ -271,14 +279,16 @@ export function fixtureRequest({
     hairDyeing,
   };
   const searchIndex = buildSearchIndex(dataset);
-  const encode = createViewEncoder(imageIndex, fixtureContext.locale);
-  const responses = new Map([[WEBSITE_SEARCH_INDEX_FILE, JSON.stringify(searchIndex)]]);
+  const responses = new Map([
+    [searchIndexFile(fixtureContext.locale), JSON.stringify(searchIndex)],
+  ]);
   let prepared = false;
   return async (input) => {
     const url = input instanceof Request ? input.url : input.toString();
     if (!prepared && !url.endsWith("/search-index.json")) {
-      for (const [kind, data] of deriveWebsiteViews({ dataset, imageIndex, searchIndex }))
-        responses.set(viewFile(fixtureContext.locale, kind), JSON.stringify(encode(kind, data)));
+      const views = deriveWebsiteViews({ dataset, imageIndex, searchIndex });
+      for (const [file, text] of encodeViewFiles(dataset, imageIndex, fixtureContext.locale, views))
+        responses.set(file, text);
       prepared = true;
     }
     const entry = [...responses].find(([key]) => url.endsWith(key));
@@ -292,12 +302,18 @@ export function tagsFixture(): GameplayTags {
 
 const tagFacets = [
   ["colors", "颜色"],
-  ["materials", "材质"],
+  ["materialTags", "材质"],
   ["styles", "艺术风格"],
   ["origins", "产区分类"],
 ] as const;
 
-function facetTag(gameplayTags: GameplayTags, rootName: string, label: string): number {
+function facetTag(
+  gameplayTags: GameplayTags,
+  rootName: string,
+  input: string | { value: string; label: string },
+): number {
+  const label = typeof input === "string" ? input : input.label;
+  const fixedId = typeof input === "string" ? undefined : Number(input.value);
   const nextId = () => Math.max(0, ...gameplayTags.tags.map((tag) => tag.id)) + 1;
   let root = gameplayTags.tags.find((tag) => tag.internalName === rootName);
   if (!root) {
@@ -306,7 +322,7 @@ function facetTag(gameplayTags: GameplayTags, rootName: string, label: string): 
   }
   let tag = gameplayTags.tags.find((tag) => tag.internalName === label && tag.parentId === root.id);
   if (!tag) {
-    tag = { id: nextId(), internalName: label, displayName: label, parentId: root.id };
+    tag = { id: fixedId ?? nextId(), internalName: label, displayName: label, parentId: root.id };
     gameplayTags.tags.push(tag);
   }
   return tag.id;
@@ -314,12 +330,11 @@ function facetTag(gameplayTags: GameplayTags, rootName: string, label: string): 
 
 // 默认补齐各种类的可空字段，并把颜色等文本属性映射为对应标签树。
 const kindDefaults: Record<string, Record<string, unknown>> = {
-  furniture: { category: null, furnitureCategory: null, size: null },
+  furniture: { furnitureType: null, size: null },
   inspoCard: { front: { background: null }, inspoBoxId: null },
-  dressUp: { category: null },
-  appearance: { category: null },
+  clothing: {},
+  appearance: {},
   creature: {
-    category: null,
     scientificName: null,
     region: null,
     habitat: null,
@@ -328,12 +343,13 @@ const kindDefaults: Record<string, Record<string, unknown>> = {
     activeWeather: null,
     size: null,
   },
-  plant: { category: null, flowerColors: null, drops: null },
-  dish: { strength: null, effects: null, cooking: null },
+  plant: { flowerColorTagIds: null, drops: null },
+  dish: { strength: null, effects: null, cookingRecipe: null },
   material: {},
   seed: {},
   neighborOutfit: {
-    category: null,
+    slotId: 5,
+    slotName: null,
     neighborId: null,
     playerItemId: null,
     bodyTypes: ["medium"],
@@ -347,6 +363,16 @@ export function addFixtureRecords(
 ) {
   for (const input of items) {
     const raw: Record<string, unknown> = { ...input };
+    const category = raw.category;
+    delete raw.category;
+    if (raw.kind === "plant" && category === "花") raw.plantType = "flower";
+    if (raw.kind === "plant" && category === "作物") raw.plantType = "crop";
+    if (raw.kind === "appearance" && category === "发型") raw.hairstyle = true;
+    if (raw.kind === "clothing" && category === "工具") raw.toolSkin = true;
+    if (raw.kind === "neighborOutfit" && typeof category === "string") raw.slotName = category;
+    if (raw.kind === "furniture" && typeof raw.furnitureCategory === "string")
+      raw.furnitureType = { id: Number(raw.id), label: raw.furnitureCategory };
+    delete raw.furnitureCategory;
     if (raw.kind === "reference") {
       catalog.items.push({
         kind: "reference",
@@ -361,10 +387,10 @@ export function addFixtureRecords(
       catalog.collections.push({
         description: null,
         image: null,
-        quality: null,
+        rarity: null,
         memberIds: null,
-        flowerHybridization: null,
-        ...(raw.memberKind === "furniture" || raw.memberKind === "dressUp"
+        flowerBreeding: null,
+        ...(raw.memberKind === "furniture" || raw.memberKind === "clothing"
           ? { acquisitionHints: null }
           : {}),
         ...raw,
@@ -372,17 +398,23 @@ export function addFixtureRecords(
       continue;
     }
     const tagIds = new Set(Array.isArray(raw.tagIds) ? (raw.tagIds as number[]) : []);
+    if (Array.isArray(raw.flowerColors)) {
+      raw.flowerColorTagIds = raw.flowerColors.map((label) =>
+        facetTag(gameplayTags, "颜色", label),
+      );
+      for (const id of raw.flowerColorTagIds as number[]) tagIds.add(id);
+    }
+    delete raw.flowerColors;
     for (const [key, rootName] of tagFacets) {
       const value = raw[key];
       delete raw[key];
       const labels = Array.isArray(value) ? value : typeof value === "string" ? [value] : [];
-      for (const label of labels)
-        if (typeof label === "string") tagIds.add(facetTag(gameplayTags, rootName, label));
+      for (const label of labels) tagIds.add(facetTag(gameplayTags, rootName, label));
     }
     catalog.items.push({
       description: null,
       image: null,
-      quality: null,
+      rarity: null,
       acquisitionHints: null,
       ...kindDefaults[String(raw.kind)],
       ...raw,
@@ -391,7 +423,7 @@ export function addFixtureRecords(
   }
 }
 
-export function projectFixtureCatalog(
+export function projectFixtureOmnidex(
   catalog: Catalog,
   imageIndex: ImageIndex,
   tagIndex: GameplayTagIndex,
@@ -399,6 +431,6 @@ export function projectFixtureCatalog(
   return createOmnidexProjections(createOmnidexIndexes(catalog, imageIndex, tagIndex));
 }
 
-export function catalogDetailFixture(...options: Parameters<typeof createCatalogIndex>) {
-  return createCatalogDetailData(createCatalogIndex(...options));
+export function omnidexDetailFixture(...options: Parameters<typeof createOmnidexIndex>) {
+  return createOmnidexDetailData(createOmnidexIndex(...options));
 }

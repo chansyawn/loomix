@@ -208,7 +208,7 @@ export function verifyHairDyeing(
   const main = tables.byId(profile.roots.items);
   const flowerInputs = catalog.items
     .flatMap((item) => {
-      if (item.kind !== "plant" || item.category !== "花") return [];
+      if (item.kind !== "plant" || item.plantType !== "flower") return [];
       const row = main.get(item.id);
       assert.ok(row);
       const colorTags = [

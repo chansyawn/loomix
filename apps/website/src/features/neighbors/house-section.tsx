@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ArrowRightIcon } from "lucide-react";
 import { Fragment } from "react";
 import {
@@ -14,7 +15,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
   const { blueprint, materials, materialsIncomplete } = upgrade;
   return (
     <section
-      aria-label="升级所需"
+      aria-label={m.upgrade_requirements()}
       className="grid items-start gap-4 @min-[26rem]/detail-content:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
     >
       {blueprint && (
@@ -34,7 +35,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
         </figure>
       )}
       {materials.length > 0 && (
-        <ul aria-label="建材" className="grid gap-2">
+        <ul aria-label={m.building_materials()} className="grid gap-2">
           {materials.map((material) => (
             <li key={material.itemId} className="min-w-0">
               <GameplayRelationItem
@@ -51,7 +52,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
         </ul>
       )}
       {materialsIncomplete && (
-        <p className="col-span-full text-sm text-muted-foreground">材料未完整收录</p>
+        <p className="col-span-full text-sm text-muted-foreground">{m.materials_incomplete()}</p>
       )}
     </section>
   );
@@ -73,7 +74,7 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
               <ResourceImage
                 variant="illustration"
                 image={stage.image}
-                alt={`${stage.name}插图`}
+                alt={m.stage_illustration({ name: stage.name })}
                 className="h-[clamp(6.875rem,23cqw,10.5rem)]"
               />
             </div>
@@ -87,7 +88,7 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
         <Fragment key={stage.id}>
           {stage.description && (
             <p className="text-sm/6 wrap-anywhere whitespace-pre-line text-muted-foreground">
-              <span className="sr-only">{stage.name}：</span>
+              <span className="sr-only">{m.field_prefix({ label: stage.name })}</span>
               {stage.description}
             </p>
           )}

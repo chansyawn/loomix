@@ -37,6 +37,7 @@ test("施肥准入同时核对类型标签和展示说明，并保留原表证�
     main: tables.byId(327),
     gameplayTags: {
       tags,
+      names: new Map(),
       index: createGameplayTagIndex(tags),
       sources: () => [{ kind: "asset", file: "tags", pathId: "1" }],
     },

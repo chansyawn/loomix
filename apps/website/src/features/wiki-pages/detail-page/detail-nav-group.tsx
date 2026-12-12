@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Menu } from "@base-ui/react/menu";
 import { ListIcon } from "lucide-react";
 import { cloneElement, Fragment, type ReactElement } from "react";
@@ -42,11 +43,11 @@ export function DetailNavMenu({ groups }: { groups: readonly DetailNavigation[] 
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger
-        aria-label="页内导航"
+        aria-label={m.page_navigation()}
         render={<Button variant="ghost" className="h-11" />}
       >
         <ListIcon data-icon="inline-start" />
-        导航
+        {m.navigation()}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 max-w-(--available-width)">
         <div className="flex flex-col gap-1 p-1.5">

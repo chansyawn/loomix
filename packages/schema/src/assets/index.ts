@@ -45,7 +45,7 @@ export const ConceptIconsSchema = z.strictObject({
   difficulties: entries,
   habits: entries,
   giftPreferences: entries,
-  dressUpParts: entries,
+  clothingParts: entries,
   fertilizer: entries,
   omnidexTabs: entry
     .extend({ groupId: IdSchema })
@@ -76,7 +76,7 @@ export function emptyConceptIcons(): ConceptIcons {
     difficulties: [],
     habits: [],
     giftPreferences: [],
-    dressUpParts: [],
+    clothingParts: [],
     fertilizer: [],
     omnidexTabs: [],
     furnitureCategories: [],
@@ -89,7 +89,7 @@ export function conceptImages(icons: ConceptIcons) {
     ...icons.difficulties,
     ...icons.habits,
     ...icons.giftPreferences,
-    ...icons.dressUpParts,
+    ...icons.clothingParts,
     ...icons.fertilizer,
     ...icons.omnidexTabs,
   ]

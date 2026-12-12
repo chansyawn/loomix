@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useEffect, useRef, useState } from "react";
 import type { Key, ReactNode } from "react";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
@@ -67,7 +68,8 @@ export function ExpandableGrid<T>({
             ) : (
               <ChevronDownIcon data-icon="inline-start" aria-hidden="true" />
             )}
-            {expanded ? `收起${label}` : `展开全部${label}`} · 共 {items.length} {unit}
+            {expanded ? m.collapse_group({ label }) : m.expand_all({ label })} ·{" "}
+            {m.list_total({ count: items.length, unit })}
           </CollapsibleTrigger>
         )}
       </div>

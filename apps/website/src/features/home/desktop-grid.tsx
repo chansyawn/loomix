@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Suspense } from "react";
 import { lazyRouteComponent, Link } from "@tanstack/react-router";
 import { desktopApps } from "./desktop-items";
@@ -12,13 +13,13 @@ export function DesktopGrid() {
   return (
     <div className="@container/home">
       <div className={styles.desktop}>
-        {desktopApps.map((item) => (
+        {desktopApps().map((item) => (
           <Link
             key={item.to}
             to={item.to}
             search={{}}
             preload={false}
-            className={`${styles.app} flex h-full min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] text-[0.875rem] font-[550]`}
+            className={`${styles.app} flex min-w-0 flex-col items-center gap-1 rounded-[1rem] text-xs font-[550] md:text-sm`}
           >
             <span className={styles.art}>
               {item.artwork ? (
@@ -27,11 +28,15 @@ export function DesktopGrid() {
                 <item.icon aria-hidden="true" />
               )}
             </span>
-            <span>{item.title}</span>
+            <span className="line-clamp-2 max-w-full text-center text-balance wrap-anywhere">
+              {item.title}
+            </span>
           </Link>
         ))}
         <div className={`${styles.activity} overflow-clip rounded-2xl`}>
-          <Suspense fallback={<div className="h-full animate-pulse bg-card" aria-label="加载中" />}>
+          <Suspense
+            fallback={<div className="h-full animate-pulse bg-card" aria-label={m.loading()} />}
+          >
             <RecentActivity />
           </Suspense>
         </div>

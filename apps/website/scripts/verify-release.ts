@@ -1,4 +1,8 @@
-import { parseReleaseBase, verifyPublishedRelease } from "@loomix/resources/release";
+import {
+  parseReleaseBase,
+  verifyPublishedRelease,
+  type ReportProgress,
+} from "@loomix/resources/release";
 import {
   bindingFromManifest,
   requireRemoteResources,
@@ -13,6 +17,7 @@ export async function verifyWebsiteRelease(
     resolveResourceConfig("production"),
   ),
   request: typeof fetch = fetch,
+  report?: ReportProgress,
 ) {
   const resourceBaseUrl =
     typeof target === "string" ? parseReleaseBase(target).href : target.resourceBaseUrl;
@@ -21,6 +26,7 @@ export async function verifyWebsiteRelease(
     request,
     undefined,
     typeof target === "string" ? undefined : target.manifestSha256,
+    report,
   );
   if (typeof target !== "string") verifyResourceVersion(target, manifest);
   await runReleaseChecks(resources, releaseChecks, console.error);

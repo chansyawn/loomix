@@ -5,7 +5,7 @@ import type { FieldEvidence } from "../evidence/domain-schema.ts";
 export const evidenceCollections = {
   "catalog.shops": (dataset: Dataset) => dataset.catalog.shops,
   "catalog.purchaseOffers": (dataset: Dataset) => dataset.catalog.purchaseOffers,
-  "catalog.recyclePrices": (dataset: Dataset) => dataset.catalog.recyclePrices,
+  "catalog.sellPrices": (dataset: Dataset) => dataset.catalog.sellPrices,
   "catalog.items": (dataset: Dataset) => dataset.catalog.items,
   "catalog.collections": (dataset: Dataset) => dataset.catalog.collections,
   "catalog.inspoBoxes": (dataset: Dataset) => dataset.catalog.inspoBoxes,

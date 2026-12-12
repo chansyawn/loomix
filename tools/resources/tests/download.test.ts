@@ -10,6 +10,7 @@ import {
 } from "../src/release.ts";
 import { writeFixture, imageKey, remoteImageKey } from "./fixture.ts";
 import { validateWebsiteResources } from "../src/validate.ts";
+import type { ReportProgress } from "../src/transfer.ts";
 
 const directories: string[] = [];
 const base = "https://assets.loomix.fun/releases/r1/";
@@ -81,7 +82,32 @@ test("公网校验重试临时 HTTP 状态和连接故障，且完成标记每�
       throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } });
     return request(input, init);
   };
-  await expect(verifyPublishedRelease(base, interrupted)).resolves.toBeDefined();
+  const report = vi.fn<ReportProgress>();
+  const { manifest } = await verifyPublishedRelease(
+    base,
+    interrupted,
+    undefined,
+    undefined,
+    report,
+  );
+  const events = report.mock.calls.map(([event]) => event);
+  expect(events.filter(({ phase }) => phase === "retry")).toEqual([
+    expect.objectContaining({
+      retries: 1,
+      key: expect.stringContaining("_complete.json"),
+      error: expect.stringContaining("503"),
+    }),
+    expect.objectContaining({
+      retries: 1,
+      key: expect.stringContaining("_complete.json"),
+      error: expect.stringContaining("fetch failed"),
+    }),
+  ]);
+  expect(events.filter(({ phase }) => phase === "views").at(-1)).toMatchObject({
+    completed: manifest.views.files.length,
+    total: manifest.views.files.length,
+    completedBytes: manifest.views.files.reduce((sum, file) => sum + file.bytes, 0),
+  });
   expect(canceled).toHaveBeenCalledOnce();
   expect(attempts.map(({ cache }) => cache)).toEqual(["no-store", "no-store", "no-store"]);
   expect(new Set(attempts.map(({ signal }) => signal)).size).toBe(3);
@@ -122,10 +148,10 @@ test("远程完成标记必须绑定本次上传的 ID 和清单哈希", async (
 });
 test.each([
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  "dataset.json",
+  "zh-CN/dataset.json",
   "image-index.json",
-  "search-index.json",
-  "zh-CN/details/catalog/1.json",
+  "zh-CN/search-index.json",
+  "zh-CN/omnidex/details/1.json",
   "image-inventory.json",
 ])("rejects changed bytes in %s", async (file) => {
   const { files, request } = await fixture();
@@ -184,9 +210,9 @@ test("公网验收读取全量资料、图片索引和所有声明的派生文�
   );
 });
 
-test("预览抽查只下载七个资源，其他文档的缺失仍由全量验收发现", async () => {
+test("预览逐语言抽查索引、列表和详情，其他文档的缺失仍由全量验收发现", async () => {
   const { files, request, manifestSha256 } = await fixture();
-  files.delete("zh-CN/lists/catalog.json");
+  files.delete("zh-CN/omnidex/index.json");
   const counted = vi.fn(request);
   await expect(
     verifyPublishedSamples(base, counted, "https://loomix.fun", manifestSha256),
@@ -195,20 +221,22 @@ test("预览抽查只下载七个资源，其他文档的缺失仍由全量验�
     [
       "/releases/r1/_complete.json",
       "/releases/r1/resource-manifest.json",
-      "/releases/r1/zh-CN/lists/plants/items.json",
-      "/releases/r1/zh-CN/details/catalog/1.json",
-      "/releases/r1/search-index.json",
+      ...["zh-CN", "zh-Hant", "en", "ja"].flatMap((locale) => [
+        `/releases/r1/${locale}/plants/items.json`,
+        `/releases/r1/${locale}/omnidex/details/1.json`,
+        `/releases/r1/${locale}/search-index.json`,
+      ]),
       "/releases/r1/image-inventory.json",
       `/${remoteImageKey}`,
     ].sort(),
   );
-  await expect(verifyPublishedRelease(base, request)).rejects.toThrow("lists/catalog.json");
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow("omnidex/index.json");
 });
 
 test.each([
-  ["zh-CN/details/catalog/1.json", "HTTP 404"],
-  ["zh-CN/lists/plants/items.json", "校验失败"],
-  ["search-index.json", "CORS"],
+  ["zh-CN/omnidex/details/1.json", "HTTP 404"],
+  ["zh-CN/plants/items.json", "校验失败"],
+  ["zh-CN/search-index.json", "CORS"],
   [remoteImageKey, "Public image verification failed"],
 ])("预览抽查拒绝错误样本 %s", async (file, error) => {
   const { files, request, manifestSha256 } = await fixture();

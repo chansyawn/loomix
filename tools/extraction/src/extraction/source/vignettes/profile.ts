@@ -14,5 +14,6 @@ export const vignetteFields = {
     neighbor: 14,
     preview: 17,
   },
+  rule: { text: 3 },
   display: { name: 1, image: 3, order: 4, ground: 5, labels: 6, requirements: 7, rules: 8 },
 } as const;

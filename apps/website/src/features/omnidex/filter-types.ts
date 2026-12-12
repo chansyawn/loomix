@@ -1,3 +1,6 @@
+import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
+import { facetOptions } from "./data/tag-facets";
 import type { ConceptImage, NamedImages } from "./data/concept-images";
 export function withOptionIcons(options: FilterOption[], images?: NamedImages): FilterOption[] {
   return options.map((option) => {
@@ -17,8 +20,18 @@ export type FilterOption = {
   defaultExpanded?: boolean;
 };
 
-export function filterValues(values: string[] | null, missing: string): string[] {
-  return values?.length ? values : [missing];
+export type Choice = Pick<FilterOption, "value" | "label">;
+
+export function choiceOptions(rows: readonly (readonly Choice[] | null)[], missing: string) {
+  const options = facetOptions(rows.flatMap((values) => values ?? [])).sort((left, right) =>
+    left.label.localeCompare(right.label, getLocale()),
+  );
+  if (rows.some((values) => !values?.length)) options.push({ value: missing, label: m.missing() });
+  return options;
+}
+
+export function filterValues(values: readonly Choice[] | null, missing: string): string[] {
+  return values?.length ? values.map(({ value }) => value) : [missing];
 }
 
 export type FilterGroup<K extends string> = {
@@ -78,9 +91,11 @@ export function filterSelectionValues<K extends string>(
   group: FilterGroup<K>,
   selected: string[],
 ): string[] {
+  const allowed = new Set(flattenFilterOptions(group.options).map((option) => option.value));
+  const valid = selected.filter((value) => allowed.has(value));
   return group.tree && group.selectionMode !== "independent"
-    ? summarizeFilterTreeSelection(group.options, selected)
-    : selected;
+    ? summarizeFilterTreeSelection(group.options, valid)
+    : valid;
 }
 
 export function toggleFilterSelection<K extends string>(

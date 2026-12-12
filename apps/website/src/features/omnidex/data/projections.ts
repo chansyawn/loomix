@@ -1,16 +1,16 @@
 import type { OmnidexIndexes } from "./indexes";
-import { projectCreatures } from "../creatures/data";
-import { projectDishes } from "../dishes/data";
-import { projectDressUp } from "../dress-up/data";
-import { indexFurnitureUses, projectFurniture } from "../furniture/data";
-import { projectMiscellaneous } from "../miscellaneous/data";
-import { projectPlants } from "../plants/data";
+import { projectCreatures } from "@/features/creatures/data";
+import { projectDishes } from "@/features/dishes/data";
+import { projectClothing } from "@/features/clothing/data";
+import { indexFurnitureUses, projectFurniture } from "@/features/furniture/data";
+import { projectMiscellaneous } from "@/features/miscellaneous/data";
+import { projectPlants } from "@/features/plants/data";
 
 export function createOmnidexProjections(indexes: OmnidexIndexes) {
   let furniture: ReturnType<typeof projectFurniture> | undefined;
   let creatures: ReturnType<typeof projectCreatures> | undefined;
   let dishes: ReturnType<typeof projectDishes> | undefined;
-  let dressUp: ReturnType<typeof projectDressUp> | undefined;
+  let clothing: ReturnType<typeof projectClothing> | undefined;
   let plants: ReturnType<typeof projectPlants> | undefined;
   let miscellaneous: ReturnType<typeof projectMiscellaneous> | undefined;
   let furnitureUses: ReturnType<typeof indexFurnitureUses> | undefined;
@@ -36,8 +36,8 @@ export function createOmnidexProjections(indexes: OmnidexIndexes) {
     get dishes() {
       return (dishes ??= projectDishes(indexes));
     },
-    get dressUp() {
-      return (dressUp ??= projectDressUp(indexes));
+    get clothing() {
+      return (clothing ??= projectClothing(indexes));
     },
     get plants() {
       return (plants ??= projectPlants(indexes));

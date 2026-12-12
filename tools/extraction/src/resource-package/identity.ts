@@ -7,6 +7,11 @@ export async function resourcePackageRevision(): Promise<string> {
   const views = await inventory(repoRoot, [
     "apps/website/package.json",
     "apps/website/tsconfig.json",
+    "apps/website/paraglide.config.ts",
+    "apps/website/project.inlang/settings.json",
+    ...filesWithin(path.join(repoRoot, "apps/website/messages")).map(
+      (file) => `apps/website/messages/${file}`,
+    ),
     "apps/website/scripts/generate-resource-views.ts",
     ...filesWithin(path.join(repoRoot, "apps/website/scripts/resource-views")).map(
       (file) => `apps/website/scripts/resource-views/${file}`,

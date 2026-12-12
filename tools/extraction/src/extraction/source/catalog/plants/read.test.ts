@@ -56,9 +56,9 @@ test("apple and ginkgo seeds retain explicit chains and unknown elapsed days", (
     expect(result.growths[0]).toMatchObject({
       kind: "staged",
       stages: [
-        { id: 50260, plantId: null },
-        { id: 50261, plantId: null },
-        { id: 50193, plantId: 50193 },
+        { stageItemId: 50260, relatedPlantId: null },
+        { stageItemId: 50261, relatedPlantId: null },
+        { stageItemId: 50193, relatedPlantId: 50193 },
       ],
     });
     expect(result.investigation).toContainEqual(expect.objectContaining({ id: 50261 }));
@@ -69,11 +69,15 @@ test("flowers connect to material IDs and shrubs retain stages after their forma
   const rows = tree();
   rows[4] = row(343, 30225, { 1: "ITEM_USE_EFFECT_PLANT_FIXED_SEEDLING", 2: "50260" });
   rows.push(row(327, 50199), row(245, 50193, { 1: 50199, 2: 50199 }));
-  expect(readPlantings(context(rows, [50199])).growths[0].stages.at(-1)?.plantId).toBe(50199);
+  expect(readPlantings(context(rows, [50199])).growths[0].stages.at(-1)?.relatedPlantId).toBe(
+    50199,
+  );
   rows.push(row(327, 50236), row(723, 50193, { 2: 50236 }));
   const result = readPlantings(context(rows, [50193]));
-  expect(result.growths[0].stages.map((s) => s.id)).toEqual([50260, 50261, 50193, 50236]);
-  expect(result.growths[0].stages.at(-1)?.plantId).toBeNull();
+  expect(result.growths[0].stages.map((stage) => stage.stageItemId)).toEqual([
+    50260, 50261, 50193, 50236,
+  ]);
+  expect(result.growths[0].stages.at(-1)?.relatedPlantId).toBeNull();
 });
 
 test("seed exclusions distinguish missing, random and unrelated configurations", () => {
@@ -124,7 +128,7 @@ test("crop variants, regrowth and withered stages preserve their configured role
     witheredStageId: 4,
     harvestCount: 3,
   });
-  expect(result.growths[0].stages.map((s) => s.plantId)).toEqual([null, 11, 12, null]);
+  expect(result.growths[0].stages.map((s) => s.relatedPlantId)).toEqual([null, 11, 12, null]);
   rows[6] = row(140, 2, { 1: 99 });
   expect(() => readPlantings(context(rows, [11, 12]))).toThrow();
 });
@@ -166,8 +170,8 @@ test("image audits distinguish missing rows, empty configuration and unmatched r
     [50193],
   );
   const plants = readPlantings(ctx);
-  expect(plants.seeds[0]).toMatchObject({ description: "苹果树种子说明", quality: 2 });
-  expect(plants.evidence.find(({ field }) => field === "quality")?.sources).toMatchObject([
+  expect(plants.seeds[0]).toMatchObject({ description: "苹果树种子说明", rarity: 2 });
+  expect(plants.evidence.find(({ field }) => field === "rarity")?.sources).toMatchObject([
     { table: 334, row: 30225, fields: [0, 15] },
   ]);
   const audit = plantingImageCandidates(ctx, plants).audit;

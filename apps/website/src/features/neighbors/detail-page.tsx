@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
 import { useResource } from "@/features/resources/use-resource";
@@ -6,7 +7,7 @@ import { neighborPlaceFields, neighborProfileFields } from "./overview-fields";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { NeighborPreferences } from "./preferences";
 import { NeighborStories } from "./reading";
-import { NeighborFriendshipSection } from "./friendship-section";
+import { NeighborBondSection } from "./bond-section";
 import { NeighborHouseSection } from "./house-section";
 
 export function NeighborDetailPage({
@@ -20,25 +21,25 @@ export function NeighborDetailPage({
   if (neighbor.preferences.length)
     sections.push({
       id: "preferences",
-      title: "友邻喜好",
+      title: m.neighbor_preferences(),
       content: <NeighborPreferences preferences={neighbor.preferences} />,
     });
   if (neighbor.house?.stages.length)
     sections.push({
       id: "house",
-      title: "房屋",
+      title: m.house(),
       content: <NeighborHouseSection stages={neighbor.house.stages} />,
     });
-  if (neighbor.friendshipLevels.length)
+  if (neighbor.bondLevels.length)
     sections.push({
-      id: "friendship",
-      title: "亲密度",
-      content: <NeighborFriendshipSection levels={neighbor.friendshipLevels} />,
+      id: "bond",
+      title: m.bond(),
+      content: <NeighborBondSection levels={neighbor.bondLevels} />,
     });
   if (neighbor.stories.length)
     sections.push({
       id: "stories",
-      title: "友邻故事",
+      title: m.neighbor_stories(),
       content: <NeighborStories stories={neighbor.stories} />,
     });
   return (
@@ -47,23 +48,26 @@ export function NeighborDetailPage({
       titleId="neighbor-heading"
       title={neighbor.name}
       titleMetadata={
-        <DetailTitleMetadata id={neighbor.id} category="友邻">
-          {neighbor.bodyType ? `${neighbor.bodyType}体型` : "体型资料暂未收录"}
+        <DetailTitleMetadata id={neighbor.id} category={m.nav_neighbors()}>
+          {neighbor.bodyType ? m.neighbor_body_type({ type: neighbor.bodyType }) : m.body_unknown()}
         </DetailTitleMetadata>
       }
       image={
         <ResourceImage
           image={neighbor.portrait?.image ?? null}
-          alt={`${neighbor.name}的${neighbor.portrait?.label ?? "肖像"}`}
+          alt={m.neighbor_image({
+            name: neighbor.name,
+            label: neighbor.portrait?.label ?? m.portrait(),
+          })}
           eager
         />
       }
       fieldGroups={[
         {
-          title: "基本信息",
+          title: m.basic_info(),
           fields: neighborProfileFields(neighbor),
         },
-        { title: "关联条目", fields: neighborPlaceFields(islets, vignettes) },
+        { title: m.related_entries(), fields: neighborPlaceFields(islets, vignettes) },
       ]}
       sections={sections}
     />

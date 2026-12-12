@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { PageNotFound } from "@/features/wiki-pages/page-not-found";
 import { Button } from "@/ui/components/button";
@@ -5,11 +6,11 @@ import { Button } from "@/ui/components/button";
 export function SiteNotFound() {
   return (
     <PageNotFound
-      title="404 · 页面未找到"
-      description="你访问的页面不存在，或者已经被移动。"
+      title={`404 · ${m.not_found()}`}
+      description={m.not_found_description()}
       action={
         <Button nativeButton={false} render={<Link to="/" />}>
-          返回首页
+          {m.back_home()}
         </Button>
       }
     />

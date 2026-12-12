@@ -1,4 +1,10 @@
-import { forEachConcurrent } from "./concurrency.ts";
+import {
+  batchProgress,
+  documentJobs,
+  transferFiles,
+  transferPolicy,
+  type ReportProgress,
+} from "./transfer.ts";
 import { sharedImageKey } from "@loomix/schema/assets";
 import { SHARED_IMAGE_LAYOUT } from "@loomix/schema/release";
 import { readRegularFile, sha256 } from "./files.ts";
@@ -8,14 +14,6 @@ import { createReleaseId } from "./release-id.ts";
 import { PublicationError } from "./publication.ts";
 import type { ReleaseMarker } from "@loomix/schema/release";
 import { ObjectMissingError, type ReleaseStore } from "./store.ts";
-
-export interface UploadProgress {
-  phase: "images" | "finalizing" | "complete";
-  completed: number;
-  total: number;
-  completedBytes: number;
-  totalBytes: number;
-}
 
 async function reserveRelease(
   content: ValidatedWebsiteResources,
@@ -52,12 +50,15 @@ async function reserveRelease(
 export async function publishValidatedContent(
   content: ValidatedWebsiteResources,
   store: ReleaseStore,
-  onProgress?: (progress: UploadProgress) => void,
+  onProgress?: ReportProgress,
   date = new Date(),
+  jobs?: number,
 ) {
+  const concurrency = documentJobs(jobs);
+  onProgress?.({ phase: "reservation" });
   const marker = await reserveRelease(content, store, date);
   try {
-    return { ...marker, ...(await uploadContent(content, marker, store, onProgress)) };
+    return { ...marker, ...(await uploadContent(content, marker, store, concurrency, onProgress)) };
   } catch (cause) {
     throw new PublicationError(marker.release, "upload", cause);
   }
@@ -100,14 +101,23 @@ async function verifyReleaseInventory(
   prefix: string,
   documents: readonly DocumentFile[],
   markerSize: number,
+  report?: ReportProgress,
 ) {
   const expected = new Map(documents.map(({ key, bytes }) => [`${prefix}${key}`, bytes.length]));
-  expected.set(`${prefix}_upload.json`, markerSize);
+  const markerKey = `${prefix}_upload.json`;
+  expected.set(markerKey, markerSize);
+  const advance = batchProgress(
+    "inventory",
+    documents.length,
+    documents.reduce((sum, file) => sum + file.bytes.length, 0),
+    report,
+  );
   for (const { key, size } of await store.list(prefix)) {
     const expectedSize = expected.get(key);
     if (expectedSize === undefined) throw new Error(`版本前缀包含非预期对象：${key}`);
     if (size !== expectedSize) throw new Error(`版本对象大小不符：${key}`);
     expected.delete(key);
+    if (key !== markerKey) advance(size);
   }
   if (expected.size > 0)
     throw new Error(`版本对象缺失：${[...expected.keys()].slice(0, 5).join("、")}`);
@@ -117,40 +127,35 @@ async function uploadContent(
   content: ValidatedWebsiteResources,
   marker: ReleaseMarker,
   store: ReleaseStore,
-  onProgress?: (progress: UploadProgress) => void,
+  jobs: number,
+  onProgress?: ReportProgress,
 ) {
   const prefix = `releases/${marker.release}/`;
-  const progress: UploadProgress = {
-    phase: "images",
-    completed: 0,
-    total: content.imageFiles.length,
-    completedBytes: 0,
-    totalBytes: content.imageFiles.reduce((sum, image) => sum + image.size, 0),
-  };
-  onProgress?.({ ...progress });
   let uploadedImageCount = 0;
-  let imageCheckFailed = false;
-  await forEachConcurrent(content.imageFiles, 32, async (image) => {
-    try {
+  await transferFiles(
+    "images",
+    content.imageFiles,
+    transferPolicy.images,
+    (image) => image.size,
+    (image) => sharedImageKey(image.sha256),
+    async (image) => {
       if (await ensureImage(image, store)) uploadedImageCount++;
-      if (!imageCheckFailed) {
-        progress.completed++;
-        progress.completedBytes += image.size;
-        onProgress?.({ ...progress });
-      }
-    } catch (error) {
-      imageCheckFailed = true;
-      throw error;
-    }
-  });
-  onProgress?.({ ...progress, phase: "finalizing" });
-  await forEachConcurrent(content.documents, 64, (document) =>
-    writeDocument(store, `${prefix}${document.key}`, document),
+    },
+    onProgress,
+  );
+  await transferFiles(
+    "documents",
+    content.documents,
+    jobs,
+    (document) => document.bytes.length,
+    (document) => document.key,
+    (document) => writeDocument(store, `${prefix}${document.key}`, document),
+    onProgress,
   );
   const bytes = Buffer.from(JSON.stringify(marker));
-  await verifyReleaseInventory(store, prefix, content.documents, bytes.length);
+  await verifyReleaseInventory(store, prefix, content.documents, bytes.length, onProgress);
+  onProgress?.({ phase: "marker" });
   await store.put(`${prefix}_complete.json`, bytes, "application/json", sha256(bytes), "no-store");
   await store.verify(`${prefix}_complete.json`, bytes.length, sha256(bytes));
-  onProgress?.({ ...progress, phase: "complete" });
   return { uploadedImageCount, reusedImageCount: content.imageFiles.length - uploadedImageCount };
 }

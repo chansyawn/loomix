@@ -1,17 +1,21 @@
 import { installedResources } from "@loomix/resources/website-resources";
 import {
+  omnidexShardStarts,
   WEBSITE_RESOURCE_MANIFEST_FILE,
+  translatedWebsiteLocales,
   WebsiteResourceManifestSchema,
   type WebsiteResourceManifest,
 } from "@loomix/schema/website-resources";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { loadEnv } from "vite-plus";
 import { parseReleaseBase } from "@loomix/resources/release";
 import {
   parseResourceAddressConfig,
   resourceAddressConfigPath,
+  type PublishedAddress,
   type PublishedResourceBinding,
   type ResourceBinding,
 } from "./resource-address-config.ts";
@@ -85,21 +89,22 @@ export function localResourceBinding(directory: string): ResourceBinding {
   const file = path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE);
   if (!existsSync(file)) throw new Error(`缺少本地网站资源清单，请先安装资源包：${file}`);
   const manifest = WebsiteResourceManifestSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+  if (!translatedWebsiteLocales.every((locale) => manifest.languages[locale]))
+    throw new Error("请重新打包并安装包含四种语言的网站资源");
   return bindingFromManifest(manifest);
 }
 
-export function bindingFromManifest(
-  manifest: Pick<WebsiteResourceManifest, "locale" | "source" | "formatVersion">,
-): ResourceBinding {
+export function bindingFromManifest(manifest: WebsiteResourceManifest): ResourceBinding {
   return {
     formatVersion: manifest.formatVersion,
     locale: manifest.locale,
     gameVersion: manifest.source.gameVersion,
+    omnidexShardStarts: omnidexShardStarts(manifest.views.files),
   };
 }
 
 export function verifyResourceVersion(
-  binding: Omit<ResourceBinding, "formatVersion"> & { formatVersion: number },
+  binding: PublishedAddress,
   manifest: WebsiteResourceManifest,
 ) {
   const expected = bindingFromManifest(manifest);
@@ -109,4 +114,6 @@ export function verifyResourceVersion(
     binding.gameVersion !== expected.gameVersion
   )
     throw new Error("网站构建与已发布资料的格式、语言或游戏版本不一致");
+  if (!isDeepStrictEqual(binding.omnidexShardStarts, expected.omnidexShardStarts))
+    throw new Error("网站构建与已发布资料的万象收藏分片索引不一致");
 }

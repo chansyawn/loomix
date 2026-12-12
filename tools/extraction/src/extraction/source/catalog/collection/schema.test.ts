@@ -17,7 +17,7 @@ function fixture() {
         name: "花",
         image: null,
         description: null,
-        quality: null,
+        rarity: null,
         encyclopediaEntry: null,
         category: "plants",
         kind: "item",
@@ -31,7 +31,7 @@ function fixture() {
         name: "花种子",
         image: null,
         description: null,
-        quality: null,
+        rarity: null,
         growthId: 20,
       },
     ],
@@ -40,8 +40,8 @@ function fixture() {
         id: 20,
         kind: "staged",
         stages: [
-          { id: 30, name: "花苗", image: null, plantId: null },
-          { id: 31, name: "花株", image: null, plantId: 10 },
+          { stageItemId: 30, name: "花苗", image: null, relatedPlantId: null },
+          { stageItemId: 31, name: "花株", image: null, relatedPlantId: 10 },
         ],
       },
     ],
@@ -52,7 +52,7 @@ function fixture() {
 test("observations keep planting data separate from the catalog entry projection", () => {
   const observed = parseCollectionObservations(fixture());
   expect(baseCollectionObservations(observed)).not.toHaveProperty("seeds");
-  expect(observed.growths[0].stages[1].plantId).toBe(10);
+  expect(observed.growths[0].stages[1].relatedPlantId).toBe(10);
   expect(observed.details[0]).not.toHaveProperty("growth");
 });
 
@@ -63,7 +63,11 @@ test("observations require complete details and closed planting references", () 
     { details: [...base.details, ...base.details] },
     { growths: [] },
     { seeds: [{ ...base.seeds[0], growthId: 99 }] },
-    { growths: [{ ...base.growths[0], stages: [{ ...base.growths[0].stages[0], plantId: 999 }] }] },
+    {
+      growths: [
+        { ...base.growths[0], stages: [{ ...base.growths[0].stages[0], relatedPlantId: 999 }] },
+      ],
+    },
     { cropSeeds: [] },
     { schemaVersion: 9 },
   ])

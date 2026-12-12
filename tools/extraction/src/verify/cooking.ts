@@ -17,24 +17,24 @@ export function verifyCookingItems(
   );
   const recipes = tables.byId(profile.roots.recipes);
   const expected = new Map<number, number>();
-  const excluded = new Map<number, { productId: number | null; reason: string }>();
+  const excluded = new Map<number, { productItemId: number | null; reason: string }>();
   for (const row of tables.rows(profile.roots.items)) {
     if (tables.uint(row, 2) !== 300) continue;
     const id = tables.id(row);
     const recipe = recipes.get(id);
-    const productId = tables.uint(recipe, 4);
-    if (productId !== null && products.has(productId)) expected.set(id, productId);
-    else excluded.set(id, { productId, reason: recipe ? "outside_dishes" : "no_recipe" });
+    const productItemId = tables.uint(recipe, 4);
+    if (productItemId !== null && products.has(productItemId)) expected.set(id, productItemId);
+    else excluded.set(id, { productItemId, reason: recipe ? "outside_dishes" : "no_recipe" });
   }
   const items = catalog.items.filter((item) => item.kind === "cookingRecipeItem");
   assert.deepEqual(
-    new Map(items.map((item) => [item.id, item.productId])),
+    new Map(items.map((item) => [item.id, item.dishId])),
     expected,
     "Independent cooking recipe item products",
   );
   assert.equal(items.length, expected.size);
   assert.deepEqual(
-    new Map(exclusions.map(({ id, productId, reason }) => [id, { productId, reason }])),
+    new Map(exclusions.map(({ id, productItemId, reason }) => [id, { productItemId, reason }])),
     excluded,
     "Independent cooking item exclusions",
   );
@@ -85,26 +85,37 @@ export function verifyCookingRecipes(
       .map((row) => [tables.uint(row, 4)!, row]),
   );
   assert.deepEqual(
-    dishes.filter((dish) => dish.cooking !== null).map((dish) => dish.id),
+    dishes.filter((dish) => dish.cookingRecipe !== null).map((dish) => dish.id),
     dishes.map((dish) => dish.id).filter((id) => rows.has(id)),
     "Independent cooking products",
   );
   for (const dish of dishes) {
     const row = rows.get(dish.id);
-    if (!row || !dish.cooking) continue;
+    if (!row || !dish.cookingRecipe) continue;
     const difficulty = tables.byId(profile.roots.recipeDifficulty).get(tables.uint(row, 2));
-    assert.equal(dish.cooking.difficultyId, tables.uint(row, 2));
-    assert.equal(dish.cooking.difficulty, tables.text(difficulty, 1));
-    assert.equal(dish.cooking.unlockCondition === null, tables.string(difficulty, 2) === null);
+    assert.equal(dish.cookingRecipe.difficultyId, tables.uint(row, 2));
+    assert.equal(dish.cookingRecipe.difficulty, tables.text(difficulty, 1));
+    assert.equal(
+      dish.cookingRecipe.unlockCondition === null,
+      tables.string(difficulty, 2) === null,
+    );
     const taste = tables.string(row, recipeFields.tastes);
-    assert.deepEqual(dish.cooking.tastes, taste ? [...new Set(taste.split("|"))] : null);
+    assert.deepEqual(
+      dish.cookingRecipe.tastes,
+      taste
+        ? [...new Set(taste.split("|"))].map((value) => ({ 甜: "sweet", 咸: "salty" })[value])
+        : null,
+    );
     const code = tables.uint(row, recipeFields.cookware);
     const cookware = tables
       .rows(profile.roots.cookware)
       .filter((entry) => code !== null && tables.uint(entry, 2) === code);
     const cookwareName = cookware.length === 1 ? tables.string(cookware[0], 1) : null;
-    assert.equal(dish.cooking.cookwareId, cookware.length === 1 ? tables.id(cookware[0]!) : null);
-    assert.equal(dish.cooking.cookware, cookwareName);
+    assert.equal(
+      dish.cookingRecipe.cookwareId,
+      cookware.length === 1 ? tables.id(cookware[0]!) : null,
+    );
+    assert.equal(dish.cookingRecipe.cookware, cookwareName);
     const cookwareSources: EvidenceSource[] = [
       {
         kind: "table",
@@ -122,7 +133,7 @@ export function verifyCookingRecipes(
       evidence,
       "catalog.items",
       dish.id,
-      "cooking.cookware",
+      "cookingRecipe.cookware",
       cookwareSources,
       code === null ? "absent" : cookwareName === null ? "unresolved" : "confirmed",
       code === null
@@ -136,7 +147,7 @@ export function verifyCookingRecipes(
         evidence,
         "catalog.items",
         dish.id,
-        `cooking.${field}`,
+        `cookingRecipe.${field}`,
         sources,
         present ? "confirmed" : "absent",
         present ? null : "cooking_field_not_configured",
@@ -158,7 +169,7 @@ export function verifyCookingRecipes(
       );
       const categories = new Set(matches.map((entry) => tables.string(entry, 1)));
       assert.equal(categories.size, 1);
-      assert.deepEqual(dish.cooking.chanceSource, {
+      assert.deepEqual(dish.cookingRecipe.chanceSource, {
         dishCategory: tables.string(matches[0], 1),
         minChefLevel: tables.uint(milestones[0], 1),
         increasedChanceAtChefLevel: tables.uint(milestones[1], 1),
@@ -169,7 +180,7 @@ export function verifyCookingRecipes(
         true,
       );
     } else {
-      assert.equal(dish.cooking.chanceSource, null);
+      assert.equal(dish.cookingRecipe.chanceSource, null);
       verify(
         "chanceSource",
         [{ kind: "tableScan", file, table: profile.roots.cookingChanceSources }],

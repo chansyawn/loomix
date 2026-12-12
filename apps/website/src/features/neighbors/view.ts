@@ -1,24 +1,34 @@
+import { m } from "@/paraglide/messages.js";
 import type { ConceptImage } from "../omnidex/data/concept-images";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog, ItemAmount, ListedItem } from "@loomix/schema/catalog";
-import { createGameplayTagIndex, tagLabel } from "@loomix/schema/gameplay-tags";
+import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex, GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
 import { neighborAvatar, resolveNeighborPortrait } from "./portrait";
-import { friendshipLevelsOf } from "./friendship";
-import { hasCatalogItemDetail } from "../omnidex/data/catalog";
+import { bondLevelsOf } from "./bond";
+import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
 import { indexListedItems } from "../omnidex/data/listed-items";
 import { createCardProjector } from "../omnidex/cards/data";
 import { visibleTagIds } from "../omnidex/tags";
-import { CATALOG_TAG_FILTER_POLICY } from "../omnidex/data/tag-filter-policy";
 
 type ImageResolver = ReturnType<typeof createImageResolver>;
 
-const bodyTypes = { small: "小型", medium: "中型", big: "大型" } as const;
+const bodyTypes = {
+  get small() {
+    return m.body_small();
+  },
+  get medium() {
+    return m.body_medium();
+  },
+  get big() {
+    return m.body_large();
+  },
+} as const;
 const giftLevels = [
-  ["love", "喜爱"],
-  ["favor", "好感"],
-  ["dislike", "反感"],
+  ["love", m.gift_love],
+  ["favor", m.gift_favor],
+  ["dislike", m.gift_dislike],
 ] as const;
 
 export function itemGiftPreferences(
@@ -30,7 +40,8 @@ export function itemGiftPreferences(
   const itemTags = new Set(
     item.tagIds.flatMap((id) => tagIndex.ancestors(id).map((tag) => tag.id)),
   );
-  return giftLevels.flatMap(([level, name]) => {
+  return giftLevels.flatMap(([level, label]) => {
+    const name: string = label();
     const matches = neighbors.flatMap((neighbor) => {
       const { itemIds, tagIds } = neighbor.gifts[level];
       const specified = itemIds.includes(item.id);
@@ -40,7 +51,7 @@ export function itemGiftPreferences(
         {
           ...neighborAvatar(neighbor, image),
           specified,
-          tags: matchedTags.map((id) => tagLabel(tagIndex.get(id))),
+          tags: matchedTags.flatMap((id) => tagIndex.get(id).displayName ?? []),
         },
       ];
     });
@@ -57,7 +68,8 @@ function preferencesOf(
   projectCard: ReturnType<typeof createCardProjector>,
   icons: ReadonlyMap<number, ConceptImage | null>,
 ) {
-  return giftLevels.flatMap(([level, name]) => {
+  return giftLevels.flatMap(([level, label]) => {
+    const name: string = label();
     const { itemIds, tagIds } = neighbor.gifts[level];
     const items = itemIds.flatMap((id) => {
       const item = listedItems.get(id);
@@ -73,18 +85,18 @@ function preferencesOf(
           ]
         : [];
     });
-    if (!items.length && !tagIds.length) return [];
+    const names = tagIds.flatMap((id) => {
+      const name = tags.get(id).displayName;
+      return name ? [{ id, name, filterable: filterableTags.has(id) }] : [];
+    });
+    if (!items.length && !names.length) return [];
     return [
       {
         level,
         name,
         icon: icons.get({ love: 1, favor: 2, dislike: 4 }[level]) ?? null,
         items,
-        tags: tagIds.map((id) => ({
-          id,
-          name: tagLabel(tags.get(id)),
-          filterable: filterableTags.has(id),
-        })),
+        tags: names,
       },
     ];
   });
@@ -96,6 +108,7 @@ export function toNeighborsView(
   catalog: Catalog,
   gameplayTags: GameplayTags,
   icons: ReadonlyMap<number, ConceptImage | null> = new Map(),
+  publicTagIds?: ReadonlySet<number>,
 ) {
   const listedItems = indexListedItems(catalog.items);
   const image = createImageResolver(imageIndex);
@@ -120,14 +133,14 @@ export function toNeighborsView(
       materialsIncomplete: blueprint === null || materials.length !== upgrade.materials.length,
     };
   }
-  const tags = createGameplayTagIndex(gameplayTags.tags);
-  const filterableTags = visibleTagIds(
-    tags,
-    catalog.items.filter(hasCatalogItemDetail),
-    CATALOG_TAG_FILTER_POLICY,
-  );
+  const tags = createGameplayTagIndex(gameplayTags.tags, publicTagIds);
+  const filterableTags = visibleTagIds(tags, catalog.items.filter(hasCatalogItemDetail));
   const neighbors = database.neighbors.map((neighbor) => {
-    const stars = neighbor.stars.map(({ name, galaxy }) => ({ name, galaxy }));
+    const stars = neighbor.stars.map(({ name, galaxy, galaxyIndex }) => ({
+      name,
+      galaxy,
+      galaxyIndex,
+    }));
     const galaxies = [...new Set(stars.flatMap((star) => (star.galaxy ? [star.galaxy] : [])))];
     const { birthday } = neighbor.profile;
     return {
@@ -140,9 +153,10 @@ export function toNeighborsView(
       profile: {
         englishName: neighbor.profile.englishName,
         nickname: neighbor.profile.nickname,
-        birthday: birthday === null ? null : `${birthday.month} 月 ${birthday.day} 日`,
+        birthday:
+          birthday === null ? null : m.month_day({ month: birthday.month, day: birthday.day }),
       },
-      friendshipLevels: friendshipLevelsOf(neighbor, database.commonUnlocks),
+      bondLevels: bondLevelsOf(neighbor, database.commonUnlocks),
       house: neighbor.house && {
         stages: neighbor.house.stages.map((stage) => ({
           ...stage,
@@ -176,7 +190,17 @@ export function toNeighborsView(
   });
   return {
     neighbors,
-    galaxies: [...new Set(neighbors.flatMap((neighbor) => neighbor.galaxies))],
+    galaxies: [
+      ...new Map(
+        neighbors.flatMap((neighbor) =>
+          neighbor.stars.flatMap(({ galaxy, galaxyIndex }) =>
+            galaxy && galaxyIndex !== null
+              ? [[galaxyIndex, { value: String(galaxyIndex), label: galaxy }] as const]
+              : [],
+          ),
+        ),
+      ).values(),
+    ].sort((left, right) => Number(left.value) - Number(right.value)),
   };
 }
 
@@ -185,7 +209,10 @@ export type NeighborSummary = Pick<
   NeighborDetail,
   "id" | "name" | "stars" | "galaxies" | "portrait"
 >;
-export type NeighborsData = { neighbors: NeighborSummary[]; galaxies: string[] };
+export type NeighborsData = {
+  neighbors: NeighborSummary[];
+  galaxies: { value: string; label: string }[];
+};
 
 export function projectNeighborList({
   neighbors,

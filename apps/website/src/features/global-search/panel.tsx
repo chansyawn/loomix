@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useRef, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import {
@@ -14,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { loadSearchRows } from "./data";
 import { useResource } from "@/features/resources/use-resource";
 import { searchLocation } from "./location";
-import { findResults, scopes, type Scope, type SearchTarget } from "./search";
+import { findResults, scopes, scopeLabels, type Scope, type SearchTarget } from "./search";
 
 const pageSize = 20;
 
@@ -42,7 +43,7 @@ export function SearchPanel({ close }: { close: () => void }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [keyword, setKeyword] = useState("");
-  const [scope, setScope] = useState<Scope>("全部");
+  const [scope, setScope] = useState<Scope>("all");
   const [limit, setLimit] = useState(pageSize);
   const data = useResource(loadSearchRows);
   const rows = data?.status === "ready" ? findResults(data.value, keyword, scope) : [];
@@ -58,12 +59,12 @@ export function SearchPanel({ close }: { close: () => void }) {
       onOpenChange={(open) => {
         if (!open) close();
       }}
-      title="全站搜索"
-      description="按名称或拼音搜索，选择结果查看详情"
+      title={m.global_search()}
+      description={m.search_help()}
     >
       <Command
         shouldFilter={false}
-        label="全站搜索"
+        label={m.global_search()}
         onKeyDownCapture={(event) => {
           if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229))
             event.stopPropagation();
@@ -72,7 +73,7 @@ export function SearchPanel({ close }: { close: () => void }) {
         <CommandInput
           ref={input}
           autoFocus
-          placeholder="搜索名称、昵称或拼音…"
+          placeholder={m.search_placeholder()}
           value={keyword}
           onValueChange={(value) => {
             setKeyword(value);
@@ -96,7 +97,7 @@ export function SearchPanel({ close }: { close: () => void }) {
             }}
           >
             <TabsList
-              aria-label="搜索范围"
+              aria-label={m.search_scope()}
               activateOnFocus
               className="grid h-auto! w-full grid-cols-3 @min-[19rem]/scopes:flex"
             >
@@ -109,7 +110,7 @@ export function SearchPanel({ close }: { close: () => void }) {
                     if (event.detail > 0) input.current?.focus();
                   }}
                 >
-                  {value}
+                  {scopeLabels[value]()}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -117,19 +118,19 @@ export function SearchPanel({ close }: { close: () => void }) {
           <TabsContent value={scope}>
             <CommandList>
               {!data || data.status === "loading" ? (
-                <CommandEmpty>正在加载搜索资料…</CommandEmpty>
+                <CommandEmpty>{m.search_loading()}</CommandEmpty>
               ) : data.status === "error" ? (
-                <CommandGroup heading="搜索资料加载失败">
+                <CommandGroup heading={m.search_error()}>
                   <CommandItem value="retry" onSelect={data.retry}>
-                    重新加载
+                    {m.reload()}
                   </CommandItem>
                 </CommandGroup>
               ) : (
                 <>
-                  <CommandEmpty>没有找到相关内容，试试其他名称或搜索范围。</CommandEmpty>
+                  <CommandEmpty>{m.search_empty()}</CommandEmpty>
                   <CommandGroup
-                    heading={!keyword.trim() && scope === "全部" ? "搜索示例" : undefined}
-                    aria-label="搜索结果"
+                    heading={!keyword.trim() && scope === "all" ? m.search_samples() : undefined}
+                    aria-label={m.search_results()}
                   >
                     {rows.slice(0, limit).map(({ key, target, label }) => (
                       <CommandItem key={key} value={key} onSelect={() => select(target)}>
@@ -139,7 +140,7 @@ export function SearchPanel({ close }: { close: () => void }) {
                     ))}
                     {rows.length > limit && (
                       <CommandItem value="more" onSelect={() => setLimit(limit + pageSize)}>
-                        显示更多（已显示 {limit} / {rows.length}）
+                        {m.search_more({ shown: limit, total: rows.length })}
                       </CommandItem>
                     )}
                   </CommandGroup>

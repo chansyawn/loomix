@@ -6,18 +6,19 @@ import { expect, test } from "vite-plus/test";
 import { vignette } from "../../../../packages/schema/tests/fixture.ts";
 import { loadWebsiteResources } from "@loomix/resources/website-resources";
 import { assemble } from "../extraction/assemble/index.ts";
-import { freezeFlowerFixture } from "../extraction/fixtures/flower-hybridization.ts";
+import { freezeFlowerFixture } from "../extraction/fixtures/flower-breeding.ts";
 import { readCandidate, writeAssembly } from "../extraction/bundle.ts";
 import { clientReadRecordsFixture } from "../extraction/fixtures/client-read-records.ts";
-import { CLIENT_READ_RECORDS_FILE } from "../extraction/files.ts";
+import { CLIENT_READ_RECORDS_FILE, DATASET_FILE } from "../extraction/files.ts";
 import { objectIdentity } from "../extraction/images/model.ts";
 import { digest, inventory } from "../workflow/hashing.ts";
 import { writeJson } from "../workflow/json.ts";
 import { repoRoot } from "../paths.ts";
 import { runProcess } from "../workflow/process.ts";
-import { WEBSITE_DATASET_FILE } from "@loomix/schema/website-resources";
+import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import { renderImages } from "./images.ts";
 import { validatePackageWebsite } from "./verify.ts";
+import { projectTagNames } from "./localization/tags.ts";
 import { replaceLocalResources } from "./replace.ts";
 import { WEBSITE_RESOURCE_DIRECTORY } from "./files.ts";
 
@@ -40,7 +41,7 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     const file = `originals/${sha256}.png`;
     const originals = [{ object, file, sha256, width: 12, height: 6 }];
     fs.writeFileSync(path.join(directory, file), png);
-    observations.vignettes.candidates.push({ id: 2, name: { zh: "花株", en: "Flower" } });
+    observations.vignettes.candidates.push({ id: 2, name: "花株" });
     observations.vignettes.templates.push({ ...template, illustration: { use } });
     observations.imageObjects.push({
       key: object,
@@ -63,31 +64,49 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     });
     writeJson(path.join(directory, CLIENT_READ_RECORDS_FILE), observations);
     writeJson(path.join(directory, "originals.json"), originals);
-    const flowerHybridization = freezeFlowerFixture(directory, observations.source);
-    writeAssembly(directory, assemble(observations, originals, flowerHybridization));
+    const flowerBreeding = freezeFlowerFixture(directory, observations.source);
+    writeAssembly(directory, assemble(observations, originals, flowerBreeding));
     const bundle = readCandidate(directory);
     expect(bundle.imageJobs).toMatchObject([{ assetId: object, variant: "illustration" }]);
 
     await renderImages(work, bundle);
     const website = path.join(work, WEBSITE_RESOURCE_DIRECTORY);
+    const translations = path.join(root, "translations");
+    fs.mkdirSync(translations);
+    for (const locale of translatedWebsiteLocales)
+      writeJson(path.join(translations, `${locale}.json`), {
+        dataset: { ...bundle.dataset, context: { ...bundle.dataset.context, locale } },
+      });
     await runProcess(process.execPath, [
       path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
       website,
-      path.join(directory, WEBSITE_DATASET_FILE),
+      path.join(directory, DATASET_FILE),
+      translations,
     ]);
-    await validatePackageWebsite(work, bundle.dataset);
+    const tags = projectTagNames({ tags: [], names: new Map() }, () => null, {});
+    const projector = {
+      tags,
+      project: (locale: (typeof translatedWebsiteLocales)[number]) => ({
+        dataset: { ...bundle.dataset, context: { ...bundle.dataset.context, locale } },
+        missingDescriptions: [],
+      }),
+    };
+    await validatePackageWebsite(work, bundle.dataset, projector);
     await replaceLocalResources(website, output, await inventory(website));
     const resources = await loadWebsiteResources(output);
     expect(resources.dataset).toEqual(bundle.dataset);
     expect(resources.imageIndex.conceptIcons).toEqual(bundle.dataset.conceptIcons);
     expect(resources.manifest.views.files).toContainEqual(
-      expect.objectContaining({ path: `zh-CN/details/vignettes/${template.id}.json` }),
+      expect.objectContaining({ path: `zh-CN/vignettes/details/${template.id}.json` }),
+    );
+    expect(resources.manifest.views.files).toContainEqual(
+      expect.objectContaining({ path: `ja/vignettes/details/${template.id}.json` }),
     );
     expect(resources.imageIndex.images).toMatchObject([
       { assetId: object, variant: "illustration", width: 12, height: 6 },
     ]);
     fs.appendFileSync(path.join(website, resources.imageIndex.images[0].file), "changed");
-    await expect(validatePackageWebsite(work, bundle.dataset)).rejects.toThrow(
+    await expect(validatePackageWebsite(work, bundle.dataset, projector)).rejects.toThrow(
       "Image SHA-256 or size mismatch",
     );
   } finally {

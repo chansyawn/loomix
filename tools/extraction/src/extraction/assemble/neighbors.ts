@@ -35,6 +35,7 @@ export function buildNeighbors(
       .filter((star) => star.npcId === neighbor.id)
       .map((star, index) => ({
         name: star.nameZh,
+        galaxyIndex: star.galaxyIndex,
         galaxy: star.galaxyNameZh,
         image: image(star.illustrationPath, neighbor.id, `stars.${index}.image`),
       })),

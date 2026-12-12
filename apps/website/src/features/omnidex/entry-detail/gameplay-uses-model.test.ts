@@ -1,11 +1,15 @@
 import { expect, test } from "vite-plus/test";
 import { material, vignette } from "../../../../../../packages/schema/tests/fixture";
-import { categoryExpression, recipeFixture, recipeSlot } from "../ingredients/fixture";
-import { catalogFixture, imageIndexFixture } from "../data/fixture";
-import { catalogDetailFixture } from "../data/fixture";
-import { catalogEntryLocation } from "../entry-location";
 import {
-  catalogGameplayUses,
+  categoryExpression,
+  recipeFixture,
+  recipeSlot,
+} from "@/features/dishes/ingredients/fixture";
+import { catalogFixture, imageIndexFixture } from "../data/fixture";
+import { omnidexDetailFixture } from "../data/fixture";
+import { omnidexEntryLocation } from "../entry-location";
+import {
+  omnidexGameplayUses,
   gameplayUseSectionId,
   vignetteGameplayUses,
   visibleGameplayUseCategories,
@@ -16,12 +20,12 @@ const use: GameplayUse = {
   key: 1,
   name: "示例",
   image: null,
-  destination: catalogEntryLocation({ id: 1 }),
+  destination: omnidexEntryLocation({ id: 1 }),
 };
 
 test("同一食材匹配多个槽位时，烹饪用途只链接一次菜肴详情", () => {
   const { catalog, gameplayTags } = catalogFixture({
-    miscellaneous: [{ id: 2, name: "虾", image: null, description: null, quality: null }],
+    miscellaneous: [{ id: 2, name: "虾", image: null, description: null, rarity: null }],
     ingredientCategories: [
       { id: 10, name: "食材", tagName: "食材", parentId: null, itemIds: [] },
       { id: 11, name: "荤菜", tagName: "食材_荤菜", parentId: 10, itemIds: [] },
@@ -37,10 +41,10 @@ test("同一食材匹配多个槽位时，烹饪用途只链接一次菜肴详�
       series: [],
     },
   });
-  const data = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
 
-  expect(catalogGameplayUses(data, 2).cooking).toEqual([
-    { key: 900, name: "菜肴900", image: null, destination: catalogEntryLocation({ id: 900 }) },
+  expect(omnidexGameplayUses(data, 2).cooking).toEqual([
+    { key: 900, name: "菜肴900", image: null, destination: omnidexEntryLocation({ id: 900 }) },
   ]);
 });
 
@@ -51,12 +55,12 @@ test("同时匹配摆放物和承载物时，小栖地用途只链接一次布�
   const { catalog, gameplayTags } = catalogFixture();
   catalog.items.push(item);
   gameplayTags.tags.push({ id: 10, internalName: "矮桌", displayName: null, parentId: null });
-  const data = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
 
   expect(vignetteGameplayUses(data, item, { templates: [template], fallbackItems: [] })).toEqual([
     {
       key: template.id,
-      name: template.name.zh,
+      name: template.name,
       image: data.index.image(template.illustration),
       destination: { to: "/vignettes/$id", params: { id: String(template.id) } },
     },

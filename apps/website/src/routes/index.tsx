@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { HomePage } from "@/features/home/page";
 import { pageHead } from "@/features/site-seo/head";
-import { site } from "@/features/site-info/site";
+import { m } from "@/paraglide/messages.js";
 
 export const Route = createFileRoute("/")({
-  head: ({ match }) => pageHead(match.fullPath, site.title, site.description),
+  head: ({ match }) => pageHead(match.fullPath, m.site_title(), m.site_description()),
   component: HomePage,
 });

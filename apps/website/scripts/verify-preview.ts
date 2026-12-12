@@ -1,3 +1,5 @@
+import { m } from "../src/paraglide/messages.js";
+import { locales } from "../src/features/localization/locales.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { verifyPublishedSamples } from "@loomix/resources/release";
 import type { PublishedResourceBinding } from "./resource-address-config.ts";
@@ -21,13 +23,43 @@ export async function verifyPreview(
   if (!isPreviewHostname(preview.hostname)) {
     throw new Error("Preview URL must use the preview.loomix.fun domain");
   }
-  for (const [pathname, contentType] of [
-    ["/", "text/html"],
-    ["/logo.png", "image/png"],
-    [`/${builtResourceBindingFile}`, "application/json"],
+  const negotiated = await request(new URL("/", preview), {
+    headers: { Accept: "text/html", "Accept-Language": "zh-TW, en;q=0.9" },
+    signal: AbortSignal.timeout(30_000),
+    redirect: "manual",
+    cache: "no-store",
+  });
+  const target = negotiated.headers.get("location");
+  await negotiated.body?.cancel();
+  if (
+    negotiated.status !== 307 ||
+    !target ||
+    new URL(target, preview).href !== new URL("/zh-hant", preview).href
+  )
+    throw new Error(`Preview / did not negotiate zh-Hant (HTTP ${negotiated.status})`);
+  const pages = locales.flatMap((locale) => {
+    const pathname = `/${locale.toLowerCase()}`;
+    return [
+      { pathname, contentType: "text/html", locale },
+      {
+        pathname: `${pathname}/manifest.webmanifest`,
+        contentType: "application/manifest+json",
+        locale,
+      },
+    ];
+  });
+  for (const { pathname, contentType, locale } of [
+    ...pages,
+    { pathname: "/logo.png", contentType: "image/png", locale: undefined },
+    {
+      pathname: `/${builtResourceBindingFile}`,
+      contentType: "application/json",
+      locale: undefined,
+    },
   ]) {
     const response = await request(new URL(pathname, preview), {
       signal: AbortSignal.timeout(30_000),
+      headers: { Accept: contentType },
       redirect: "error",
       cache: "no-store",
     });
@@ -39,6 +71,23 @@ export async function verifyPreview(
       const directives = response.headers.get("x-robots-tag")?.split(",");
       if (!directives?.some((value) => value.trim().toLowerCase() === "noindex")) {
         throw new Error(`Preview ${pathname} is missing noindex`);
+      }
+      if (
+        locale &&
+        contentType === "text/html" &&
+        !(await response.text()).includes(`<html lang="${locale}"`)
+      )
+        throw new Error(`Preview ${pathname} is missing lang=${locale}`);
+      if (locale && contentType === "application/manifest+json") {
+        const manifest = await response.json();
+        const name = m.site_name({}, { locale });
+        if (
+          manifest?.lang !== locale ||
+          manifest.name !== name ||
+          manifest.short_name !== name ||
+          manifest.start_url !== `/${locale.toLowerCase()}`
+        )
+          throw new Error(`Preview ${pathname} has an invalid app manifest for ${locale}`);
       }
       if (pathname === `/${builtResourceBindingFile}`) {
         verifyResourceBinding(await response.json(), expectedBinding);

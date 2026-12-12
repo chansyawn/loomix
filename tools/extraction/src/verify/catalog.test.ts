@@ -34,8 +34,8 @@ test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished
     harvestItemId: 10,
   };
   catalog.items = [
-    { ...plant(10), category: "花" },
-    { ...plant(11), category: "花" },
+    { ...plant(10), plantType: "flower" as const },
+    { ...plant(11), plantType: "flower" as const },
     stock,
     { ...stock, id: 21, name: "红花株", harvestItemId: 11 },
   ];
@@ -84,7 +84,7 @@ test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished
 });
 
 // 验收直接读取真实字节 fixture，不调用生产分类或事实 reader 生成 expected。
-test("数据和证据同时篡改品阶、分类、标签或收录，独立来源仍拒绝", ({ onTestFinished }) => {
+test("数据和证据同时篡改稀有度、分类、标签或收录，独立来源仍拒绝", ({ onTestFinished }) => {
   const fixture = createFixture({
     327: [[1, { text: "物品" }, 1]],
     147: [],
@@ -117,17 +117,17 @@ test("数据和证据同时篡改品阶、分类、标签或收录，独立来�
   writeJson(path.join(source, "display.json"), { tags: {} });
   writeJson(path.join(source, "neighbor-allowlist.json"), []);
   writeJson(path.join(source, "supplemental-admissions.json"), {
-    entries: [{ id: 1, category: "miscellaneous", subcategory: null, expectedName: "物品" }],
+    entries: [{ id: 1, category: "miscellaneous", expectedName: "物品" }],
   });
   const dataset = datasetFixture();
-  dataset.catalog.items = [{ ...material(1), quality: null }];
+  dataset.catalog.items = [{ ...material(1), rarity: null }];
   const observations = clientReadRecordsFixture();
   observations.diagnostics.collection.items = [
     {
       id: 1,
       name: "物品",
       description: null,
-      quality: null,
+      rarity: null,
       image: null,
       encyclopediaEntry: null,
       category: "miscellaneous",
@@ -139,10 +139,10 @@ test("数据和证据同时篡改品阶、分类、标签或收录，独立来�
   expect(() =>
     verifyCatalogSources(dataset, observations, fixture.input.tables, source),
   ).not.toThrow();
-  for (const mutation of ["quality", "kind", "tagIds", "admission"] as const) {
+  for (const mutation of ["rarity", "kind", "tagIds", "admission"] as const) {
     const changed = structuredClone(dataset);
     const candidate = changed.catalog.items[0]!;
-    if (mutation === "quality") Reflect.set(candidate, "quality", 4);
+    if (mutation === "rarity") Reflect.set(candidate, "rarity", 4);
     if (mutation === "kind") Reflect.set(candidate, "kind", "plant");
     if (mutation === "tagIds") Reflect.set(candidate, "tagIds", [999]);
     if (mutation === "admission") changed.catalog.items = [];
@@ -220,9 +220,9 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       ...material(601),
       name: "短发",
       kind: "appearance",
-      category: "发型",
+      hairstyle: true as const,
       initiallyAvailable: true,
-      quality: null,
+      rarity: null,
       tagIds: [1],
     },
   ];
@@ -232,10 +232,10 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       id: 601,
       name: "短发",
       description: null,
-      quality: null,
+      rarity: null,
       image: null,
       encyclopediaEntry: null,
-      category: "dressUp",
+      category: "clothing",
       kind: "appearance",
       subcategory: "发型",
     },
@@ -272,7 +272,13 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
     ],
   };
   const initialProof: FieldEvidence = { ...kindProof, fieldPath: "initiallyAvailable" };
-  const proofs = [kindProof, categoryProof, initialProof];
+  const tagProof: FieldEvidence = {
+    ...kindProof,
+    entity: { collection: "gameplayTags.tags", id: 1 },
+    fieldPath: "$",
+    sources: categoryProof.sources.slice(1),
+  };
+  const proofs = [kindProof, categoryProof, initialProof, tagProof];
   expect([...verifyCatalogSources(dataset, observations, tables, source, proofs)]).toEqual([601]);
   const appearance = dataset.catalog.items[0]!;
   if (appearance.kind !== "appearance") throw new Error("测试目录应包含外观");
@@ -288,6 +294,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       changedProof,
       categoryProof,
       initialProof,
+      tagProof,
     ]),
   ).toThrow(/Independent field evidence sources catalog\.items:601\.kind/);
   observations.diagnostics.admissions[0]!.admissionSources = [
@@ -298,6 +305,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       changedProof,
       categoryProof,
       initialProof,
+      tagProof,
     ]),
   ).toThrow(/Independent appearance admission 601/);
 });

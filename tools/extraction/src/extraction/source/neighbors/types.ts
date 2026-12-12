@@ -15,7 +15,7 @@ export type GiftPreferenceLevel = "love" | "favor" | "dislike";
 
 export interface NeighborOutfitAdmission {
   wardrobeItemIds: ReadonlySet<number>;
-  playerDressUpIds: ReadonlySet<number>;
+  playerClothingIds: ReadonlySet<number>;
 }
 
 export interface NeighborExtractionInput {

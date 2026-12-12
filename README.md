@@ -1,6 +1,6 @@
 # 种星手帐 loomix.fun
 
-[种星手帐](https://loomix.fun)是《星布谷地》的非官方工具与资料站，提供家具、装扮、生物、植物、烹饪和友邻等图鉴与资料查询。
+[种星手帐](https://loomix.fun)是《星布谷地》的非官方工具与资料站，提供家具、服饰、生物、植物、菜肴、杂物和友邻等资料查询。
 
 ## 本地开发
 
@@ -37,11 +37,11 @@
 | ------------------------------------------------------------------ | -------------------------------------- |
 | [贡献指南](CONTRIBUTING.md)                                        | 提交变更、验收预览或合并 PR            |
 | [Agent 协作约定](AGENTS.md)                                        | 确认代码、文档、UI 与测试约定          |
-| [领域术语表](GLOSSARY.md)                                          | 区分收录范围、游戏关系与资源产物       |
+| [领域术语表](GLOSSARY.md)                                          | 统一项目命名、区分易混淆的概念         |
 | [CI/CD 与部署](DEPLOYMENT.md)                                      | 部署网站、切换或回滚线上资源           |
 | [网站应用](apps/website/README.md)                                 | 接入页面、读取数据或排查网站问题       |
 | [发布契约检查](apps/website/docs/release-checks.md)                | 运行、扩展或排查网站对资源的检查       |
-| [标签筛选策略](apps/website/docs/tag-filter-policy.md)             | 调整标签的可见范围、分组或名称         |
+| [筛选策略](apps/website/docs/filter-policy.md)                     | 新增筛选维度、调整匹配规则或跨语言选择 |
 | [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源 |
 | [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 修改提取规则或验收逻辑                 |
 | [业务确认与调查](tools/extraction/docs/business-investigation.md)  | 复核准入依据、版本证据与待确认事项     |

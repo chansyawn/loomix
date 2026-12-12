@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useState, type ReactNode } from "react";
 import { InfoIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
@@ -20,12 +21,12 @@ export function DetailTitleMetadata({
       <span className="min-w-0 font-medium wrap-anywhere text-foreground">{children}</span>
       <span aria-hidden="true">·</span>
       <span className="min-w-0 wrap-anywhere">
-        <span className="sr-only">类别：</span>
+        <span className="sr-only">{m.entry_category_prefix()}</span>
         {category}
       </span>
       <span aria-hidden="true">·</span>
       <span className="tabular-nums">
-        <span className="sr-only">编号：</span>#{id}
+        <span className="sr-only">{m.entry_number_prefix()}</span>#{id}
       </span>
     </p>
   );
@@ -36,7 +37,7 @@ export function TitleHint({ title, hint }: { title: string; hint: string }) {
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger
-        aria-label={`${title}说明`}
+        aria-label={m.field_explanation({ title })}
         closeOnClick={false}
         onClick={() => setOpen(true)}
         render={<Button variant="ghost" size="icon-xs" />}

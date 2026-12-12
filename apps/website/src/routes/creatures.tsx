@@ -1,22 +1,18 @@
+import { m } from "@/paraglide/messages.js";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 
-import { loadCreatures } from "@/features/omnidex/creatures/data";
-import { CreaturesPage } from "@/features/omnidex/creatures/creatures-page";
+import { loadCreatures } from "@/features/creatures/data";
+import { CreaturesPage } from "@/features/creatures/creatures-page";
 import {
   creaturesSearchSchema,
   compactCreaturesSearchMiddleware,
-} from "@/features/omnidex/creatures/search";
-import { CreaturesLoading, CreaturesLoadError } from "@/features/omnidex/creatures/states";
-import { formatPageTitle, pageHead } from "@/features/site-seo/head";
+} from "@/features/creatures/search";
+import { CreaturesLoading, CreaturesLoadError } from "@/features/creatures/states";
+import { pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/creatures")({
   ssr: false,
-  head: ({ match }) =>
-    pageHead(
-      match.fullPath,
-      formatPageTitle("星布谷地生物图鉴"),
-      "查找《星布谷地》的生物，按类别和品阶筛选，浏览生物系列并查看各条目的资料。",
-    ),
+  head: ({ match }) => pageHead(match.fullPath, m.nav_creatures(), m.seo_creatures()),
   validateSearch: creaturesSearchSchema,
   search: { middlewares: [compactCreaturesSearchMiddleware] },
   loader: () => loadCreatures(),

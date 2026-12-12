@@ -1,3 +1,4 @@
+import { unindexedPageHead } from "@/features/site-seo/head";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadNeighborDetail } from "@/features/neighbors/detail";
 import { NeighborDetailPage } from "@/features/neighbors/detail-page";
@@ -11,6 +12,7 @@ import {
 
 export const Route = createFileRoute("/neighbors_/$id")({
   ssr: false,
+  head: unindexedPageHead,
   staticData: {
     detailNavigation: { activePath: neighborsItem.to, ReturnLink: NeighborsReturnLink },
   },

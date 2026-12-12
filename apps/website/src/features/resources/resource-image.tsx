@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { cn } from "cn";
 import { ImageOffIcon } from "lucide-react";
 import { useState } from "react";
@@ -34,7 +35,7 @@ function ImageFrame({
   const styles = imageVariants[variant];
   const iconOnly = variant === "thumbnail" || variant === "cover";
   const illustration = variant === "illustration";
-  const fallbackLabel = alt ? `${alt}：暂无图片` : undefined;
+  const fallbackLabel = alt ? m.image_missing_named({ name: alt }) : undefined;
   const Frame = illustration ? "div" : "span";
   return (
     <Frame
@@ -63,7 +64,7 @@ function ImageFrame({
             aria-hidden="true"
             className={cn(iconOnly ? "size-4" : "size-7", "opacity-40")}
           />
-          {!iconOnly && <span className="text-xs">暂无图片</span>}
+          {!iconOnly && <span className="text-xs">{m.image_missing()}</span>}
         </Frame>
       )}
     </Frame>

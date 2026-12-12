@@ -1,8 +1,9 @@
+import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type {
   CookingRecipe,
   PurchaseOffer,
-  RecyclePrice,
-  RecyclePriceValue,
+  SellPrice,
+  SellPriceValue,
 } from "@loomix/schema/catalog";
 import {
   createMemoryHistory,
@@ -15,7 +16,7 @@ import { catalogFixture, imageIndexFixture } from "@/features/omnidex/data/fixtu
 import { indexPurchaseQuotes } from "@/features/omnidex/data/purchase-quotes";
 import { buildShopData, selectShop } from "./data";
 import { defaultShopId, shopIdFromPath, shopLocation } from "./location";
-import { itemRecycleQuotes } from "./quotes";
+import { itemSellQuotes } from "./quotes";
 import {
   compactShopSearch,
   queryShopPrices,
@@ -25,7 +26,10 @@ import {
   shopSortOptions,
 } from "./query";
 
-function glennsRecycle(itemId: number, price: RecyclePriceValue): RecyclePrice {
+const tags = createGameplayTagIndex([
+  { id: 850176971, internalName: "发型", displayName: "发型", parentId: null },
+]);
+function glennsSell(itemId: number, price: SellPriceValue): SellPrice {
   return {
     id: `glennsGoods:${itemId}`,
     shopId: "glennsGoods",
@@ -51,14 +55,14 @@ function cookingFixture(slots: CookingRecipe["slots"]): CookingRecipe {
 function fixture() {
   const { catalog } = catalogFixture({}, [
     { kind: "furniture", id: 1, name: "粉白陶瓷杯" },
-    { kind: "dressUp", id: 2, name: "露草农服", category: "上装" },
+    { kind: "clothing", id: 2, name: "露草农服", omnidexTab: { id: 504, label: "上装" } },
     { kind: "creature", id: 3, name: "虎斑蝶" },
     { kind: "creature", id: 4, name: "金翅雀鲷" },
     { kind: "dish", id: 5, name: "蒸海鲜" },
     { kind: "material", id: 6, name: "每日兑换券" },
     { kind: "reference", id: 7, name: "测试礼券" },
     { kind: "neighborOutfit", id: 8, name: "友邻秋日外套", category: "上装", neighborId: 10 },
-    { kind: "appearance", id: 9, name: "早春卷发", category: "发型" },
+    { kind: "appearance", id: 9, name: "早春卷发", category: "发型", tagIds: [850176971] },
     { kind: "material", id: 200002, name: "碎钱" },
     { kind: "reference", id: 200003, name: "足迹" },
     { kind: "reference", id: 200014, name: "友邻服饰币" },
@@ -75,12 +79,12 @@ function fixture() {
     { id: "neighborWardrobe", name: "友邻衣橱" },
     { id: "galacticBazaar", name: "星空街市" },
   );
-  catalog.recyclePrices.push(
-    glennsRecycle(1, { kind: "base", amount: 24 }),
-    glennsRecycle(2, { kind: "base", amount: 17 }),
-    glennsRecycle(3, { kind: "creatureStars", amounts: [16, 18, 21] }),
-    glennsRecycle(4, { kind: "creatureStars", amounts: [15, 17, 20] }),
-    glennsRecycle(5, { kind: "ingredients" }),
+  catalog.sellPrices.push(
+    glennsSell(1, { kind: "base", amount: 24 }),
+    glennsSell(2, { kind: "base", amount: 17 }),
+    glennsSell(3, { kind: "creatureStars", amounts: [16, 18, 21] }),
+    glennsSell(4, { kind: "creatureStars", amounts: [15, 17, 20] }),
+    glennsSell(5, { kind: "ingredients" }),
     {
       id: "neighborWardrobe:2",
       itemId: 2,
@@ -135,11 +139,11 @@ function fixture() {
     },
     { ...cup, id: "galacticBazaar:test", shopId: "galacticBazaar", deliveredItemId: 7 },
   );
-  const data = buildShopData(catalog, imageIndexFixture(catalog));
+  const data = buildShopData(catalog, imageIndexFixture(catalog), tags);
   return { catalog, data, glenns: selectShop(data, defaultShopId)! };
 }
 
-test("合并店内购买与回收，同时保留同一物品在其他店的价格", () => {
+test("合并店内购买与出售，同时保留同一物品在其他店的价格", () => {
   const { catalog, data, glenns } = fixture();
   expect(data.visibleShops.map(({ id }) => id)).toEqual(["glennsGoods", "neighborWardrobe"]);
   expect(selectShop(data, "galacticBazaar")).toBeUndefined();
@@ -149,16 +153,16 @@ test("合并店内购买与回收，同时保留同一物品在其他店的价�
     { id: "glennsGoods:full", sourceLabels: ["每日刷新 · 服饰家居"] },
     { id: "glennsGoods:footprints" },
   ]);
-  expect(glenns.rowsByItemId.get(1)?.recycle?.price).toEqual({ kind: "base", amount: 24 });
+  expect(glenns.rowsByItemId.get(1)?.sell?.price).toEqual({ kind: "base", amount: 24 });
   expect(glenns.rowsByItemId.get(1)?.purchase.at(-1)?.currency.name).toBe("足迹");
   expect(indexPurchaseQuotes(catalog, () => null).get(1)?.[0]?.prices).toEqual(
     expect.arrayContaining([expect.objectContaining({ priceLabel: "15 足迹" })]),
   );
   const wardrobe = selectShop(data, "neighborWardrobe")!;
   expect(wardrobe.hasPurchase).toBe(false);
-  expect(wardrobe.rowsByItemId.get(2)?.recycle?.currency.name).toBe("友邻服饰币");
+  expect(wardrobe.rowsByItemId.get(2)?.sell?.currency.name).toBe("友邻服饰币");
   expect(
-    itemRecycleQuotes(catalog.recyclePrices, 2, catalog.shops, catalog.items, () => null).map(
+    itemSellQuotes(catalog.sellPrices, 2, catalog.shops, catalog.items, () => null).map(
       ({ shop }) => shop.id,
     ),
   ).toEqual(["glennsGoods", "neighborWardrobe"]);
@@ -182,11 +186,11 @@ test.each([
   { candidates: [7, 9], expected: { kind: "ingredients" } },
   { candidates: [], expected: { kind: "ingredients" } },
   { candidates: null, expected: { kind: "ingredients" } },
-])("商店与详情按候选食材 $candidates 生成相同的菜肴回收价", ({ candidates, expected }) => {
+])("商店与详情按候选食材 $candidates 生成相同的菜肴出售价", ({ candidates, expected }) => {
   const { catalog } = fixture();
   const dish = catalog.items.find(({ id }) => id === 5);
   if (dish?.kind !== "dish") throw new Error("缺少测试菜肴");
-  dish.cooking =
+  dish.cookingRecipe =
     candidates &&
     cookingFixture(
       candidates.length
@@ -201,7 +205,7 @@ test.each([
           ]
         : [],
     );
-  catalog.recyclePrices.push({
+  catalog.sellPrices.push({
     id: "neighborWardrobe:9",
     shopId: "neighborWardrobe",
     itemId: 9,
@@ -209,19 +213,13 @@ test.each([
     price: { kind: "base", amount: 500 },
   });
 
-  const data = buildShopData(catalog, imageIndexFixture(catalog));
-  expect(selectShop(data, defaultShopId)?.rowsByItemId.get(5)?.recycle?.price).toEqual(expected);
-  const quotes = itemRecycleQuotes(
-    catalog.recyclePrices,
-    5,
-    catalog.shops,
-    catalog.items,
-    () => null,
-  );
+  const data = buildShopData(catalog, imageIndexFixture(catalog), tags);
+  expect(selectShop(data, defaultShopId)?.rowsByItemId.get(5)?.sell?.price).toEqual(expected);
+  const quotes = itemSellQuotes(catalog.sellPrices, 5, catalog.shops, catalog.items, () => null);
   expect(quotes).toMatchObject([{ price: expected }]);
 });
 
-test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
+test("衣橱按页签、部位与外观标签区分同名分类，并与穿戴对象取交集", () => {
   const { catalog } = fixture();
   for (const item of [2, 8, 9]) {
     catalog.purchaseOffers.push({
@@ -233,40 +231,46 @@ test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
     });
   }
   const wardrobe = selectShop(
-    buildShopData(catalog, imageIndexFixture(catalog)),
+    buildShopData(catalog, imageIndexFixture(catalog), tags),
     "neighborWardrobe",
   )!;
   const filters = shopFilterOptions(wardrobe);
-  expect(filters.categories).toEqual([
-    { value: "发型", label: "发型" },
-    { value: "上装", label: "上装" },
+  expect(filters.categories.map(({ value }) => value).sort()).toEqual([
+    "slot-5",
+    "tab-504",
+    "tag-850176971",
   ]);
   expect(filters.quotes).toEqual([]);
   expect(filters.wearers.map(({ value }) => value)).toEqual(["player", "neighbor"]);
-  expect(wardrobe.rowsByItemId.get(2)?.clothing).toEqual({ category: "上装", wearer: "player" });
-  expect(wardrobe.rowsByItemId.get(8)?.clothing).toEqual({ category: "上装", wearer: "neighbor" });
-  expect(wardrobe.rowsByItemId.get(9)?.clothing).toEqual({ category: "发型", wearer: "player" });
+  expect(wardrobe.rowsByItemId.get(2)?.clothing).toEqual({
+    category: { value: "tab-504", label: "上装" },
+    wearer: "player",
+  });
+  expect(wardrobe.rowsByItemId.get(8)?.clothing).toEqual({
+    category: { value: "slot-5", label: "上装" },
+    wearer: "neighbor",
+  });
+  expect(wardrobe.rowsByItemId.get(9)?.clothing).toEqual({
+    category: { value: "tag-850176971", label: "发型" },
+    wearer: "player",
+  });
 
   const search = resolveShopSearch(
-    shopSearchSchema.parse({ category: "上装", quote: "purchase" }),
+    shopSearchSchema.parse({ category: "slot-5", quote: "purchase" }),
     shopSortOptions(wardrobe),
     filters,
   );
   expect(search.quote).toBe("");
+  expect(queryShopPrices(wardrobe, search).map((row) => row.id)).toEqual([8]);
+  expect(queryShopPrices(wardrobe, { ...search, wearer: "player" })).toEqual([]);
   expect(
-    queryShopPrices(wardrobe, search)
-      .map(({ id }) => id)
-      .sort((left, right) => left - right),
-  ).toEqual([2, 8]);
-  expect(queryShopPrices(wardrobe, { ...search, wearer: "player" })).toEqual([
-    wardrobe.rowsByItemId.get(2),
-  ]);
+    queryShopPrices(wardrobe, { ...search, wearer: "player", category: "tab-504" }).map(
+      (row) => row.id,
+    ),
+  ).toEqual([2]);
   expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor" })).toEqual([
     wardrobe.rowsByItemId.get(8),
   ]);
-  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor", category: "发型" })).toEqual(
-    [],
-  );
   expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor", q: "露草" })).toEqual([]);
   expect(
     resolveShopSearch(
@@ -280,8 +284,9 @@ test("友邻衣橱按实际款式和服饰类别叠加筛选", () => {
 test("无价格的默认商店仍可打开", () => {
   const { catalog } = fixture();
   const empty = buildShopData(
-    { ...catalog, purchaseOffers: [], recyclePrices: [] },
+    { ...catalog, purchaseOffers: [], sellPrices: [] },
     imageIndexFixture(catalog),
+    tags,
   );
   expect(selectShop(empty, defaultShopId)?.rowsByItemId.size).toBe(0);
   expect(empty.visibleShops.map(({ id }) => id)).toEqual([defaultShopId]);
@@ -295,9 +300,9 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       id: 2,
       name: "创想卡",
       inspoBoxId: null,
-      recipe: { productId: 6, materials: null },
+      craftingRecipe: { productItemId: 6, craftingMaterials: null },
       front: { background: { assetId: "inspo-frame", variant: "card-background" } },
-      quality: 2,
+      rarity: 2,
     },
     {
       kind: "appearanceUnlockCard",
@@ -310,7 +315,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       kind: "cookingRecipeItem",
       id: 4,
       name: "蒸海鲜菜谱",
-      productId: 8,
+      dishId: 8,
       front: { background: { assetId: "recipe", variant: "card-background" } },
     },
     { kind: "material", id: 5, name: "未报价物品" },
@@ -331,7 +336,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       id: 8,
       name: "蒸海鲜",
       image: { assetId: "dish", variant: "icon" },
-      cooking: {
+      cookingRecipe: {
         cookware: null,
         cookwareId: null,
         difficulty: null,
@@ -361,11 +366,9 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       price: { kind: "fixed", amount: 60 },
     });
   }
-  catalog.recyclePrices.push(
-    ...[2, 3, 4].map((id) => glennsRecycle(id, { kind: "base", amount: 24 })),
-  );
+  catalog.sellPrices.push(...[2, 3, 4].map((id) => glennsSell(id, { kind: "base", amount: 24 })));
   const { rowsByItemId } = selectShop(
-    buildShopData(catalog, imageIndexFixture(catalog)),
+    buildShopData(catalog, imageIndexFixture(catalog), tags),
     defaultShopId,
   )!;
   expect([...rowsByItemId.keys()]).toEqual([2, 3, 4, 9]);
@@ -373,14 +376,14 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
     {
       hasDetail: false,
       purchase: [{ price: { kind: "fixed", amount: 60 } }],
-      recycle: { price: { kind: "base", amount: 24 } },
+      sell: { price: { kind: "base", amount: 24 } },
       card: {
         kind: "inspoCard",
         face: {
           background: { file: "inspo-frame", width: 256, height: 256 },
           foreground: "bridge",
         },
-        location: { to: "/catalog/$id", params: { id: "6" }, hash: "inspo-cards" },
+        location: { to: "/omnidex/$id", params: { id: "6" }, hash: "inspo-cards" },
       },
     },
     {
@@ -388,7 +391,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       card: {
         kind: "appearanceUnlockCard",
         face: { background: { file: "appearance-frame" }, foreground: "hairstyle" },
-        location: { to: "/catalog/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
+        location: { to: "/omnidex/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
       },
     },
     {
@@ -396,7 +399,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       card: {
         kind: "cookingRecipeItem",
         face: { background: { file: "recipe" }, foreground: "dish" },
-        location: { to: "/catalog/$id", params: { id: "8" }, hash: "cooking-recipe-cards" },
+        location: { to: "/omnidex/$id", params: { id: "8" }, hash: "cooking-recipe-cards" },
       },
     },
     {
@@ -404,7 +407,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       card: {
         kind: "appearanceUnlockCard",
         face: { background: null, foreground: "hairstyle" },
-        location: { to: "/catalog/$id", params: { id: "7" }, hash: undefined },
+        location: { to: "/omnidex/$id", params: { id: "7" }, hash: undefined },
       },
     },
   ]);
@@ -413,7 +416,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
 test.each([
   { sort: "purchase:200002", asc: [2, 6, 1], desc: [6, 2, 1], missing: [3, 4, 5] },
   { sort: "purchase:200003", asc: [1], desc: [1], missing: [2, 3, 4, 5, 6] },
-  { sort: "recycle:base", asc: [4, 3, 2, 1], desc: [1, 3, 4, 2], missing: [5, 6] },
+  { sort: "sell:base", asc: [4, 3, 2, 1], desc: [1, 3, 4, 2], missing: [5, 6] },
 ])("$sort 升序按最低价、降序按最高价，无对应金额的行置后", ({ sort, asc, desc, missing }) => {
   const { glenns } = fixture();
   const options = shopSortOptions(glenns);
@@ -432,29 +435,35 @@ test.each([
   }
 });
 
-test("菜肴回收区间按对应方向的端点排序", () => {
+test("菜肴出售区间按对应方向的端点排序", () => {
   const { catalog } = fixture();
   const dish = catalog.items.find(({ id }) => id === 5);
   if (dish?.kind !== "dish") throw new Error("缺少测试菜肴");
-  dish.cooking = cookingFixture([{ position: 1, kind: "item", itemId: 3 }]);
-  const glenns = selectShop(buildShopData(catalog, imageIndexFixture(catalog)), defaultShopId)!;
+  dish.cookingRecipe = cookingFixture([{ position: 1, kind: "item", itemId: 3 }]);
+  const glenns = selectShop(
+    buildShopData(catalog, imageIndexFixture(catalog), tags),
+    defaultShopId,
+  )!;
   for (const [direction, expected] of [
     ["asc", [4, 3, 5, 2, 1, 6]],
     ["desc", [5, 1, 3, 4, 2, 6]],
   ] as const) {
-    const search = shopSearchSchema.parse({ sort: "recycle:base", direction });
+    const search = shopSearchSchema.parse({ sort: "sell:base", direction });
     expect(queryShopPrices(glenns, search).map(({ id }) => id)).toEqual(expected);
   }
 });
 
 test.each([
-  { kind: "creatureStars", sort: "recycle:base" },
+  { kind: "creatureStars", sort: "sell:base" },
   { kind: "ingredients", sort: undefined },
-])("只有 $kind 回收价时的排序依据", ({ kind, sort }) => {
+])("只有 $kind 出售价时的排序依据", ({ kind, sort }) => {
   const { catalog } = fixture();
-  catalog.recyclePrices = catalog.recyclePrices.filter(({ price }) => price.kind === kind);
-  const glenns = selectShop(buildShopData(catalog, imageIndexFixture(catalog)), defaultShopId)!;
-  expect(shopSortOptions(glenns).recycle).toBe(sort);
+  catalog.sellPrices = catalog.sellPrices.filter(({ price }) => price.kind === kind);
+  const glenns = selectShop(
+    buildShopData(catalog, imageIndexFixture(catalog), tags),
+    defaultShopId,
+  )!;
+  expect(shopSortOptions(glenns).sell).toBe(sort);
 });
 
 test("支持拼音和物品名查询，无匹配报价时返回空结果，当前商店校验排序", () => {
@@ -481,7 +490,7 @@ test("格连仅提供在售表中出现的类别，条件叠加后保留完整�
   const filters = shopFilterOptions(glenns);
   expect(filters.categories.map(({ value }) => value)).toEqual([
     "furniture",
-    "dressUp",
+    "clothing",
     "creatures",
     "dishes",
     "miscellaneous",
@@ -502,13 +511,13 @@ test("其他商店忽略不适用的条件", () => {
   const { glenns } = fixture();
   const other = { ...glenns, shop: { id: "loomixMart", name: "络米电视购" } } as const;
   const search = shopSearchSchema.parse({
-    category: "dressUp",
+    category: "clothing",
     quote: "purchase",
     wearer: "player",
   });
   expect(
     resolveShopSearch(search, shopSortOptions(glenns), shopFilterOptions(glenns)),
-  ).toMatchObject({ category: "dressUp", quote: "purchase", wearer: "" });
+  ).toMatchObject({ category: "clothing", quote: "purchase", wearer: "" });
   expect(resolveShopSearch(search, shopSortOptions(other), shopFilterOptions(other))).toMatchObject(
     { category: "", quote: "", wearer: "" },
   );
@@ -543,15 +552,13 @@ test("商店 URL 校验与默认参数压缩", () => {
   expect(filtered.href).toBe("/shops/glenns-goods?category=furniture&quote=purchase");
   const wardrobe = router.buildLocation({
     ...shopLocation("neighborWardrobe"),
-    search: { category: "上装", wearer: "neighbor" },
+    search: { category: "slot-5", wearer: "neighbor" },
     _includeValidateSearch: true,
   });
-  expect(wardrobe.href).toBe(
-    `/shops/neighbor-wardrobe?category=${encodeURIComponent("上装")}&wearer=neighbor`,
-  );
+  expect(wardrobe.href).toBe(`/shops/neighbor-wardrobe?category=slot-5&wearer=neighbor`);
   expect(shopIdFromPath("/shops/unknown")).toBeUndefined();
   expect(shopIdFromPath("/prices")).toBeUndefined();
-  expect(shopSearchSchema.parse({ item: -1, sort: "recycle:99", direction: "desc" })).toEqual({
+  expect(shopSearchSchema.parse({ item: -1, sort: "sell:99", direction: "desc" })).toEqual({
     q: "",
     category: "",
     quote: "",
@@ -564,6 +571,6 @@ test("商店 URL 校验与默认参数压缩", () => {
     direction: "asc",
   });
   expect(
-    shopSearchSchema.parse({ quote: "recycle", category: ["上装"], wearer: "invalid" }),
+    shopSearchSchema.parse({ quote: "sell", category: ["上装"], wearer: "invalid" }),
   ).toMatchObject({ category: "", quote: "", wearer: "" });
 });

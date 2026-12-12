@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ChevronDownIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/ui/components/button";
@@ -28,7 +29,7 @@ export function DetailChapter({
   const hasGrid = previewGrid !== undefined;
   const visibleCount = (previewGrid?.rows ?? 0) * columns;
   const contentId = `${id}-content`;
-  const toggleLabel = expanded ? "收起" : "展开";
+  const toggleLabel = expanded ? m.collapse() : m.expand();
   useLayoutEffect(() => {
     const section = sectionRef.current;
     const heading = headingRef.current;

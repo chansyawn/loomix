@@ -61,10 +61,10 @@ export function readRelatedItemDetails(
   const name = plainText(tables.text(item, profile.fields.items.name));
   if (!name) throw new Error(`Missing item name ${id}`);
   const { description, proof } = readItemDescription(tables, id, displayRows, ruleId);
-  const qualityField = profile.fields.ui.quality;
-  const qualities = new Set(displayRows.map((row) => tables.uint(row, qualityField, 0)));
-  if (qualities.size > 1) throw new Error(`Conflicting item quality ${id}`);
-  const quality = [...qualities][0] ?? null;
+  const rarityField = profile.fields.ui.rarity;
+  const rarities = new Set(displayRows.map((row) => tables.uint(row, rarityField, 0)));
+  if (rarities.size > 1) throw new Error(`Conflicting item rarity ${id}`);
+  const rarity = [...rarities][0] ?? null;
   proofs.push(
     proof,
     {
@@ -81,14 +81,14 @@ export function readRelatedItemDetails(
     {
       owner: "item",
       id,
-      field: "quality",
-      status: quality === null ? "absent" : "confirmed",
+      field: "rarity",
+      status: rarity === null ? "absent" : "confirmed",
       sources: displayRows.length
-        ? displayRows.map((row) => fieldSource(row, [0, qualityField]))
+        ? displayRows.map((row) => fieldSource(row, [0, rarityField]))
         : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }],
       ruleId,
-      reasonCode: quality === null ? "configuration_missing" : null,
+      reasonCode: rarity === null ? "configuration_missing" : null,
     },
   );
-  return { id, name, description, quality };
+  return { id, name, description, rarity };
 }

@@ -1,13 +1,13 @@
 import { recipeSlotItemIds } from "@loomix/schema/catalog";
-import { indexItemRecycleQuotes, type ShopRecycleQuote } from "@/features/shops/quotes";
+import { indexItemSellQuotes, type ShopSellQuote } from "@/features/shops/quotes";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
-import { sourceTreesForItem } from "../plants/model";
+import { sourceTreesForItem } from "@/features/plants/model";
 import {
-  compactIngredientRecyclePrices,
-  type IngredientRecycleQuotes,
-} from "../dishes/ingredient-prices";
-import type { CatalogDetailData } from "./data";
-import type { CatalogEntryDetail } from "./catalog-entry-detail";
+  compactIngredientSellPrices,
+  type IngredientSellQuotes,
+} from "@/features/dishes/ingredient-prices";
+import type { OmnidexDetailData } from "./data";
+import type { OmnidexEntryDetail } from "./omnidex-entry-detail";
 
 type CardSourceTree = {
   id: number;
@@ -18,12 +18,12 @@ type CardSourceTree = {
 
 export type CardDetail = {
   purchase: ShopPurchaseQuotes[] | undefined;
-  recycle: ShopRecycleQuote[];
+  sell: ShopSellQuote[];
   trees: CardSourceTree[];
 };
 export type CardDetailsIndex = Partial<Record<number, CardDetail>>;
 
-export function catalogCardDetails(data: CatalogDetailData, model: CatalogEntryDetail) {
+export function omnidexCardDetails(data: OmnidexDetailData, model: OmnidexEntryDetail) {
   const dish =
     model.category === "dishes" && model.detail.kind === "item" ? model.detail.record : undefined;
   const cards =
@@ -31,21 +31,21 @@ export function catalogCardDetails(data: CatalogDetailData, model: CatalogEntryD
       ? model.detail.record.inspoCards
       : dish
         ? dish.recipeItems
-        : model.category === "dressUp" && model.detail.kind === "appearance"
+        : model.category === "clothing" && model.detail.kind === "appearance"
           ? model.detail.record.unlockCards
           : [];
   const cardDetails: CardDetailsIndex = {};
-  const ingredientQuotes: IngredientRecycleQuotes = {};
+  const ingredientQuotes: IngredientSellQuotes = {};
   const ingredientIds = new Set(dish?.slots.flatMap(recipeSlotItemIds));
   const ids = new Set([...cards.map(({ id }) => id), ...ingredientIds]);
   if (!ids.size) return { cardDetails };
 
-  const { recyclePrices, shops, items } = data.index.catalog;
-  const quotes = indexItemRecycleQuotes(recyclePrices, ids, shops, items, data.index.image);
+  const { sellPrices, shops, items } = data.index.catalog;
+  const quotes = indexItemSellQuotes(sellPrices, ids, shops, items, data.index.image);
   for (const { id } of cards) {
     cardDetails[id] = {
       purchase: data.view.purchaseQuotes.get(id),
-      recycle: quotes.get(id) ?? [],
+      sell: quotes.get(id) ?? [],
       trees: sourceTreesForItem(data.view.plants, id).map(({ id, name, image, note }) => ({
         id,
         name,
@@ -58,5 +58,5 @@ export function catalogCardDetails(data: CatalogDetailData, model: CatalogEntryD
     const quote = quotes.get(id)?.find(({ shop }) => shop.id === "glennsGoods");
     if (quote) ingredientQuotes[id] = quote;
   }
-  return { cardDetails, ingredientPrices: compactIngredientRecyclePrices(ingredientQuotes) };
+  return { cardDetails, ingredientPrices: compactIngredientSellPrices(ingredientQuotes) };
 }

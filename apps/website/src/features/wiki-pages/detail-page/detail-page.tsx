@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import {
   useContext,
   useLayoutEffect,
@@ -54,7 +55,7 @@ export function DetailPage({
 }: DetailPageProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const { toc, revisitSection } = useDetailToc({
-    targets: sections.length ? [{ id: overviewId, title: "概览" }, ...sections] : [],
+    targets: sections.length ? [{ id: overviewId, title: m.overview() }, ...sections] : [],
     contentRef,
   });
   const groups = [toc, relatedNavigation].filter((group) => group !== undefined);

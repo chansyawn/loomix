@@ -1,25 +1,20 @@
 import { z } from "zod";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
-import { categoryNames } from "../category";
-export { sortOptions } from "../furniture/search";
-export const filterKeys = ["tags", "categories", "qualities"] as const;
+export { sortOptions } from "../search-fields";
+export const filterKeys = ["tags", "rarities"] as const;
 export type FilterKey = (typeof filterKeys)[number];
-const list = z
-  .array(z.string())
-  .catch([])
-  .transform((values) => [...new Set(values)])
-  .default([]);
 const querySchema = z.object({
   q: z.string().catch("").default(""),
   sort: z
-    .enum(["original", "name-asc", "name-desc", "quality-asc", "quality-desc"])
+    .enum(["original", "name-asc", "name-desc", "rarity-asc", "rarity-desc"])
     .catch("original")
     .default("original"),
-  categories: list.transform((values) =>
-    values.filter((value) => Object.hasOwn(categoryNames, value)),
-  ),
-  qualities: list,
+  rarities: z
+    .array(z.string())
+    .catch([])
+    .transform((values) => [...new Set(values)])
+    .default([]),
   tags: z
     .array(z.string())
     .catch([])
@@ -32,18 +27,18 @@ const querySchema = z.object({
   tagMode: z.enum(["and", "or"]).catch("and").default("and"),
 });
 export const emptyQuery = () => querySchema.parse({});
-export const catalogSearchSchema = z.object({
+export const omnidexSearchSchema = z.object({
   layout: listLayoutSchema,
   items: querySchema.prefault({}).catch(emptyQuery),
 });
-export type CatalogSearch = z.output<typeof catalogSearchSchema>;
-export type CatalogQuery = CatalogSearch["items"];
-export function catalogSearchForTag(id: number): CatalogSearch {
-  return catalogSearchSchema.parse({ items: { tags: [String(id)] } });
+export type OmnidexSearch = z.output<typeof omnidexSearchSchema>;
+export type OmnidexQuery = OmnidexSearch["items"];
+export function omnidexSearchForTag(id: number): OmnidexSearch {
+  return omnidexSearchSchema.parse({ items: { tags: [String(id)] } });
 }
-export function compactCatalogSearch(input: z.input<typeof catalogSearchSchema>) {
-  const search = catalogSearchSchema.parse(input),
-    query: Partial<CatalogQuery> = {};
+export function compactOmnidexSearch(input: z.input<typeof omnidexSearchSchema>) {
+  const search = omnidexSearchSchema.parse(input),
+    query: Partial<OmnidexQuery> = {};
   if (search.items.q) query.q = search.items.q;
   if (search.items.sort !== "original") query.sort = search.items.sort;
   if (search.items.tagMode !== "and") query.tagMode = search.items.tagMode;
@@ -53,11 +48,11 @@ export function compactCatalogSearch(input: z.input<typeof catalogSearchSchema>)
     ...(Object.keys(query).length ? { items: query } : {}),
   };
 }
-export const compactCatalogSearchMiddleware: SearchMiddleware<CatalogSearch> = ({
+export const compactOmnidexSearchMiddleware: SearchMiddleware<OmnidexSearch> = ({
   search,
   next,
 }) => {
   const result = next(search);
   const { items: _items, layout: _layout, ...other } = result;
-  return { ...other, ...compactCatalogSearch(result) } as CatalogSearch;
+  return { ...other, ...compactOmnidexSearch(result) } as OmnidexSearch;
 };

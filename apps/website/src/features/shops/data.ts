@@ -1,3 +1,5 @@
+import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { Choice } from "../omnidex/filter-types";
 import { notFound } from "@tanstack/react-router";
 import { readWebsiteView } from "@/features/resources/views";
 import { shopSlugs } from "@loomix/schema/website-resources";
@@ -6,17 +8,17 @@ import {
   hasCatalogItemDetail,
   type Catalog,
   type ListedItem,
-  type RecyclePriceValue,
+  type SellPriceValue,
   type Shop,
   type ShopId,
 } from "@loomix/schema/catalog";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
-import { catalogCategory, type CatalogCategory } from "@/features/omnidex/category";
+import { omnidexCategory, type OmnidexCategory } from "@/features/omnidex/category";
 import { createCardProjector, type CardReference } from "@/features/omnidex/cards/data";
 import { indexListedItems } from "@/features/omnidex/data/listed-items";
 import { cardReferenceLocation } from "@/features/omnidex/entry-location";
 import { defaultShopId, shopOrder } from "./location";
-import { createRecyclePricePresenter, type RecycleDisplayPrice } from "./recycle-price";
+import { createSellPricePresenter, type SellDisplayPrice } from "./sell-price";
 import {
   commonPurchaseNote,
   groupOffers,
@@ -31,26 +33,39 @@ import {
 export type ShopRow = {
   id: number;
   name: string;
-  category: CatalogCategory;
-  clothing: { category: string | null; wearer: "player" | "neighbor" } | null;
+  category: OmnidexCategory;
+  clothing: { category: Choice | null; wearer: "player" | "neighbor" } | null;
   image: string | null;
   hasDetail: boolean;
   card?: CardReference & { location: ReturnType<typeof cardReferenceLocation> };
   purchase: PurchaseQuote[];
   purchaseRangesByCurrency: Map<number, { min: number; max: number }>;
-  recycle?: { price: RecycleDisplayPrice; currency: PriceCurrency };
+  sell?: { price: SellDisplayPrice; currency: PriceCurrency };
 };
 
 export type ShopView = {
   shop: Shop;
   rowsByItemId: Map<number, ShopRow>;
   hasPurchase: boolean;
-  hasRecycle: boolean;
+  hasSell: boolean;
   purchaseCurrencies: Map<number, PriceCurrency>;
-  sortableRecycleKinds: Set<RecyclePriceValue["kind"]>;
+  sortableSellKinds: Set<SellPriceValue["kind"]>;
 };
 
-export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
+function wardrobeCategory(item: ListedItem, tags: GameplayTagIndex): Choice | null {
+  if (item.kind === "neighborOutfit" && item.slotName)
+    return { value: "slot-" + item.slotId, label: item.slotName };
+  if (item.kind === "clothing" && item.omnidexTab)
+    return { value: "tab-" + item.omnidexTab.id, label: item.omnidexTab.label };
+  if (item.kind === "appearance") {
+    const tag = item.tagIds
+      .map((id) => tags.get(id))
+      .find((tag) => tag.internalName === "发型" || tag.internalName === "眼睛");
+    if (tag?.displayName) return { value: "tag-" + tag.id, label: tag.displayName };
+  }
+  return null;
+}
+export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: GameplayTagIndex) {
   const { items } = createCatalogIndex(catalog);
   const listed = indexListedItems(catalog.items);
   const image = createImageResolver(imageIndex);
@@ -62,9 +77,9 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
         shop,
         rowsByItemId: new Map(),
         hasPurchase: false,
-        hasRecycle: false,
+        hasSell: false,
         purchaseCurrencies: new Map(),
-        sortableRecycleKinds: new Set(),
+        sortableSellKinds: new Set(),
       },
     ]),
   );
@@ -76,10 +91,13 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
     const row: ShopRow = {
       id: item.id,
       name: item.name,
-      category: catalogCategory(item),
+      category: omnidexCategory(item),
       clothing:
-        kind === "dressUp" || kind === "appearance" || kind === "neighborOutfit"
-          ? { category: item.category, wearer: kind === "neighborOutfit" ? "neighbor" : "player" }
+        kind === "clothing" || kind === "appearance" || kind === "neighborOutfit"
+          ? {
+              category: wardrobeCategory(item, tags),
+              wearer: kind === "neighborOutfit" ? "neighbor" : "player",
+            }
           : null,
       image: image(item.image),
       hasDetail: hasCatalogItemDetail(item),
@@ -132,17 +150,17 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex) {
     row.purchaseRangesByCurrency.set(currencyItemId, range);
   }
 
-  const presentRecyclePrice = createRecyclePricePresenter(catalog.recyclePrices);
-  for (const { itemId, shopId, currencyItemId, price } of catalog.recyclePrices) {
+  const presentSellPrice = createSellPricePresenter(catalog.sellPrices);
+  for (const { itemId, shopId, currencyItemId, price } of catalog.sellPrices) {
     const data = shops.get(shopId);
     const item = listed.get(itemId);
     const currency = items.get(currencyItemId);
     if (!data || !item || !currency) continue;
-    const displayPrice = presentRecyclePrice(price, item);
-    shopRow(data, item).recycle = { price: displayPrice, currency: priceCurrency(currency, image) };
-    data.hasRecycle = true;
+    const displayPrice = presentSellPrice(price, item);
+    shopRow(data, item).sell = { price: displayPrice, currency: priceCurrency(currency, image) };
+    data.hasSell = true;
     if (displayPrice.kind !== "ingredients" || displayPrice.estimate) {
-      data.sortableRecycleKinds.add(displayPrice.kind);
+      data.sortableSellKinds.add(displayPrice.kind);
     }
   }
 

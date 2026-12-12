@@ -1,3 +1,5 @@
+import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { Temporal } from "temporal-polyfill";
 import type { Birthday } from "./birthdays";
 import { eventStart, type SiteEvent } from "./model";
@@ -30,8 +32,8 @@ function birthdayEntry(
     const endsAt = beijingDayStart(date.add({ days: 1 }));
     return {
       id: `birthday:${birthday.id}:${year}`,
-      title: `${birthday.name}的生日`,
-      time: `${date.toLocaleString("zh-CN", { dateStyle: "short" })} 全天`,
+      title: m.birthday_title({ name: birthday.name }),
+      time: `${date.toLocaleString(getLocale(), { dateStyle: "short" })} ${m.all_day()}`,
       startsAt,
       endsAt,
       neighbor: birthday,
@@ -55,7 +57,7 @@ export function recentEntries(
     const startsAt = eventStart(event);
     return {
       id: `event:${event.id}`,
-      title: event.title,
+      title: event.id === "open-beta" ? m.event_open_beta() : event.title,
       time: eventTime(event),
       startsAt,
       endsAt: event.kind === "interval" ? Date.parse(event.endsAt) : startsAt,

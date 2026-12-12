@@ -38,6 +38,7 @@ export function neighborFixture() {
     stars: [
       {
         name: `${name}的星球`,
+        galaxyIndex: index < 2 ? 1 : 4,
         galaxy: index < 2 ? "禾夏" : "帕沙",
         image: illustration("star"),
       },
@@ -154,7 +155,7 @@ export function neighborFixture() {
     inspoBoxes: [],
     shops: [],
     purchaseOffers: [],
-    recyclePrices: [],
+    sellPrices: [],
   };
   const gameplayTags: GameplayTags = {
     tags: [
@@ -179,7 +180,7 @@ export function neighborFixture() {
       id: 1201,
       name: "星星石",
       image: { assetId: "item", variant: "icon" },
-      quality: 1,
+      rarity: 1,
     },
   );
   return { database, mapping, catalog, gameplayTags };

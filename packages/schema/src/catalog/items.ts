@@ -4,7 +4,12 @@ import { ImageRefSchema } from "../assets/index.ts";
 import { GrowthSchema } from "./growth.ts";
 import { CookingRecipeSchema, CraftingRecipeSchema } from "./recipes.ts";
 
-const texts = z.string().min(1).array().nullable();
+const tab = z.strictObject({ id: IdSchema, label: z.string().min(1) }).optional();
+const displays = z
+  .strictObject({ value: z.string().min(1), label: z.string().min(1) })
+  .array()
+  .min(1)
+  .nullable();
 const acquisitionHints = z
   .string()
   .refine((text) => text.trim().length > 0)
@@ -13,7 +18,7 @@ const acquisitionHints = z
   .refine((hints) => new Set(hints).size === hints.length)
   .nullable();
 
-export const QualitySchema = z.number().int().min(0).max(4);
+export const RaritySchema = z.number().int().min(0).max(4);
 export const BodyTypeSchema = z.enum(["small", "medium", "big"]);
 export const DropSchema = z.strictObject({
   itemId: IdSchema,
@@ -33,34 +38,39 @@ const listed = {
   name: z.string().min(1),
   description: NullableTextSchema,
   image: ImageRefSchema.nullable(),
-  quality: QualitySchema.nullable(),
+  rarity: RaritySchema.nullable(),
 };
 const item = z.strictObject({ ...listed, tagIds: IdSchema.array(), acquisitionHints });
-const categorized = item.extend({ category: NullableTextSchema });
+
 const cardFront = z.strictObject({
   background: ImageRefSchema.extend({ variant: z.literal("card-background") }),
 });
 
 export const ItemSchema = z.discriminatedUnion("kind", [
-  categorized.extend({
+  item.extend({
     kind: z.literal("furniture"),
-    furnitureCategory: NullableTextSchema,
+    furnitureType: z.strictObject({ id: IdSchema, label: NullableTextSchema }).nullable(),
     size: z.strictObject({ width: z.number().positive(), depth: z.number().positive() }).nullable(),
   }),
   item.extend({
     kind: z.literal("inspoCard"),
     inspoBoxId: IdSchema.nullable(),
-    recipe: CraftingRecipeSchema,
+    craftingRecipe: CraftingRecipeSchema,
     front: cardFront.extend({ background: cardFront.shape.background.nullable() }),
   }),
   item.extend({
     kind: z.literal("cookingRecipeItem"),
-    productId: IdSchema,
+    dishId: IdSchema,
     front: cardFront,
   }),
-  categorized.extend({ kind: z.literal("dressUp") }),
-  categorized.extend({
+  item.extend({
+    kind: z.literal("clothing"),
+    omnidexTab: tab,
+    toolSkin: z.literal(true).optional(),
+  }),
+  item.extend({
     kind: z.literal("appearance"),
+    hairstyle: z.literal(true).optional(),
     initiallyAvailable: z.literal(true).optional(),
   }),
   item.extend({
@@ -69,31 +79,34 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     front: cardFront.nullable(),
   }),
   item.extend({ kind: z.literal("neighborHouseBlueprint") }),
-  categorized.extend({
+  item.extend({
     kind: z.literal("neighborOutfit"),
+    slotId: IdSchema,
+    slotName: NullableTextSchema,
     neighborId: IdSchema.nullable(),
     playerItemId: IdSchema.nullable(),
     bodyTypes: BodyTypeSchema.array().min(1),
   }),
-  categorized.extend({
+  item.extend({
     kind: z.literal("creature"),
     scientificName: NullableTextSchema,
-    region: texts,
-    habitat: texts,
-    activeSeasons: texts,
-    activeTimes: texts,
-    activeWeather: texts,
+    region: displays,
+    habitat: displays,
+    activeSeasons: displays,
+    activeTimes: displays,
+    activeWeather: displays,
     size: z
       .strictObject({
         min: z.number().nonnegative(),
         max: z.number().nonnegative(),
-        unit: z.string().min(1),
       })
       .nullable(),
   }),
-  categorized.extend({
+  item.extend({
     kind: z.literal("plant"),
-    flowerColors: texts,
+    plantType: z.enum(["flower", "crop"]).optional(),
+    omnidexTab: tab,
+    flowerColorTagIds: IdSchema.array().min(1).nullable(),
     drops: DropSchema.array().min(1).nullable(),
   }),
   item.extend({ kind: z.literal("seed"), growth: GrowthSchema }),
@@ -104,7 +117,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     kind: z.literal("dish"),
     strength: z.number().int().positive().nullable(),
     effects: DishEffectSchema.array().min(1).nullable(),
-    cooking: CookingRecipeSchema.nullable(),
+    cookingRecipe: CookingRecipeSchema.nullable(),
   }),
   item.extend({ kind: z.literal("material") }),
   item.extend({ kind: z.literal("utilityItem") }),
@@ -120,12 +133,12 @@ export const ItemSchema = z.discriminatedUnion("kind", [
 
 export const CollectionMemberKindSchema = z.enum([
   "furniture",
-  "dressUp",
+  "clothing",
   "creature",
   "plant",
   "dish",
 ]);
-export const FlowerHybridizationRecipeSchema = z.strictObject({
+export const FlowerBreedingRecipeSchema = z.strictObject({
   parentItemIds: z.tuple([IdSchema, IdSchema]),
   productItemId: IdSchema,
 });
@@ -133,11 +146,11 @@ export const CollectionSchema = z.strictObject({
   ...listed,
   memberKind: CollectionMemberKindSchema,
   memberIds: IdSchema.array().nullable(),
-  flowerHybridization: FlowerHybridizationRecipeSchema.array().min(1).nullable(),
+  flowerBreeding: FlowerBreedingRecipeSchema.array().min(1).nullable(),
   acquisitionHints: acquisitionHints.optional(),
 });
 
-export type Quality = z.infer<typeof QualitySchema>;
+export type Rarity = z.infer<typeof RaritySchema>;
 export type BodyType = z.infer<typeof BodyTypeSchema>;
 export type Drop = z.infer<typeof DropSchema>;
 export type DishEffect = z.infer<typeof DishEffectSchema>;
@@ -146,7 +159,7 @@ export type ItemKind = Item["kind"];
 export type ItemOf<K extends ItemKind> = Extract<Item, { kind: K }>;
 export type ListedItem = Exclude<Item, { kind: "reference" }>;
 export type Collection = z.infer<typeof CollectionSchema>;
-export type FlowerHybridizationRecipe = z.infer<typeof FlowerHybridizationRecipeSchema>;
+export type FlowerBreedingRecipe = z.infer<typeof FlowerBreedingRecipeSchema>;
 export type CollectionMemberKind = z.infer<typeof CollectionMemberKindSchema>;
 
 export const isListedItem = (item: Item): item is ListedItem => item.kind !== "reference";
@@ -162,7 +175,7 @@ export function hasCatalogItemDetail(item: Item) {
 }
 
 export function flowerSeriesRecipes(
-  recipes: FlowerHybridizationRecipe[] | null,
+  recipes: FlowerBreedingRecipe[] | null,
   flowerIds: ReadonlySet<number>,
 ) {
   return (

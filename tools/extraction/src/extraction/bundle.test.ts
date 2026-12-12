@@ -4,11 +4,11 @@ import path from "node:path";
 import { test, expect } from "vite-plus/test";
 import { clientReadRecordsFixture } from "./fixtures/client-read-records.ts";
 import {
-  emptyFlowerHybridization,
+  emptyFlowerBreeding,
   extractionIdentityFixture,
   freezeAdmissionsFixture,
   freezeFlowerFixture,
-} from "./fixtures/flower-hybridization.ts";
+} from "./fixtures/flower-breeding.ts";
 import { CLIENT_READ_RECORDS_FILE, DATASET_FILE, FIELD_EVIDENCE_FILE } from "./files.ts";
 import { assemble } from "./assemble/index.ts";
 import { writeAssembly, readCandidate, readVerifiedExtraction, sealExtraction } from "./bundle.ts";
@@ -17,7 +17,7 @@ import { readJson, writeJson } from "../workflow/json.ts";
 import { STAGE_MANIFEST_VERSION, stageManifestFile } from "../workflow/manifest.ts";
 import type { StageManifest } from "../workflow/manifest.ts";
 import { extractionId } from "../workflow/extraction-identity.ts";
-import { flowerHybridizationFile } from "./external/flower-hybridization.ts";
+import { flowerBreedingFile } from "./external/flower-breeding.ts";
 
 const inputs = { id: digest("environment"), sha256: digest([]), files: [] };
 const implementation = "a".repeat(64);
@@ -26,7 +26,7 @@ const tools = { animeStudio: digest("tool") };
 const identityInputs = extractionIdentityFixture(
   inputs,
   { implementation, profileHash, tools },
-  emptyFlowerHybridization(clientReadRecordsFixture().source).sha256,
+  emptyFlowerBreeding(clientReadRecordsFixture().source).sha256,
 );
 
 async function build(
@@ -188,7 +188,7 @@ test("重写外部 JSON 和输出清单不能沿用原提取身份", async () =>
         { id, directory },
         async (staging) => {
           const metadata = await build(staging, id);
-          fs.appendFileSync(path.join(staging, "source", flowerHybridizationFile), "\n");
+          fs.appendFileSync(path.join(staging, "source", flowerBreedingFile), "\n");
           return metadata;
         },
         accept,
@@ -200,14 +200,14 @@ test("重写外部 JSON 和输出清单不能沿用原提取身份", async () =>
         { id, directory },
         (staging) => build(staging, id),
         ({ directory: staging }) => {
-          fs.appendFileSync(path.join(staging, "source", flowerHybridizationFile), "\n");
+          fs.appendFileSync(path.join(staging, "source", flowerBreedingFile), "\n");
         },
       ),
     ).rejects.toThrow("Hash mismatch");
     expect(fs.existsSync(directory)).toBe(false);
     await sealExtraction({ id, directory }, (staging) => build(staging, id), accept);
     const { manifest } = await readVerifiedExtraction(directory, id);
-    const file = `source/${flowerHybridizationFile}`;
+    const file = `source/${flowerBreedingFile}`;
     fs.appendFileSync(path.join(directory, file), "\n");
     const manifestFile = stageManifestFile("extraction");
     const outputs = (await inventory(directory)).filter(({ path }) => path !== manifestFile);

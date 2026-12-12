@@ -106,7 +106,7 @@ export function buildItemDetail(
   if (record.kind === "item") {
     if (record.category === "plants") {
       const main = context.main.get(record.id);
-      if (record.subcategory === "花") {
+      if (context.scope.subgroupIds.get(record.id) === 302) {
         const tags = context.vocabulary.tags(main, 9);
         const colors = tags.map((tag) => context.vocabulary.translateTag(tag));
         detail.flowerColors =

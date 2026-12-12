@@ -1,7 +1,7 @@
+import { m } from "@/paraglide/messages.js";
 import { ChevronDownIcon } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import LayoutGridPlus from "@/assets/icons/layout-grid-plus.svg?react";
-import { site } from "@/features/site-info/site";
 import { Button } from "@/ui/components/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/components/collapsible";
 import {
@@ -14,7 +14,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/ui/components/dialog";
-import { useSidebar } from "@/ui/components/sidebar";
 import {
   detectInstallGuidePlatform,
   installGuides,
@@ -94,8 +93,11 @@ export function useAppInstall(): AppInstall | null {
   return standaloneOrHydrating || installed ? null : { prompting, promptInstall };
 }
 
-export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
-  const { isMobile } = useSidebar();
+export function InstallAppButton({
+  prompting,
+  promptInstall,
+  showLabel,
+}: AppInstall & { showLabel: boolean }) {
   const [guideOpen, setGuideOpen] = useState(false);
   const [guidePlatform, setGuidePlatform] = useState<InstallGuidePlatform | null>(null);
 
@@ -112,23 +114,26 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
   return (
     <Dialog open={guideOpen} onOpenChange={handleGuideOpenChange}>
       <DialogTrigger
-        aria-label="安装应用"
-        title="安装应用"
+        aria-label={m.install_app()}
+        title={m.install_app()}
         disabled={prompting}
-        render={<Button variant="ghost" size={isMobile ? "default" : "icon"} />}
+        render={showLabel ? <Button variant="secondary" /> : <Button variant="ghost" size="icon" />}
       >
         <LayoutGridPlus aria-hidden="true" data-icon="inline-start" />
-        {isMobile && <span>安装应用</span>}
+        {showLabel && <span>{m.install_app()}</span>}
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>安装{site.name}</DialogTitle>
-          <DialogDescription>通过浏览器菜单安装到桌面或主屏幕。</DialogDescription>
+          <DialogTitle>
+            {m.install()}
+            {m.site_name()}
+          </DialogTitle>
+          <DialogDescription>{m.install_hint()}</DialogDescription>
         </DialogHeader>
         {guidePlatform && <InstallGuideSteps guide={installGuides[guidePlatform]} />}
         <Collapsible>
           <CollapsibleTrigger render={<Button variant="secondary" size="sm" />}>
-            {guidePlatform ? "其他平台" : "查看各平台安装步骤"}
+            {guidePlatform ? m.additional_platforms() : m.install_platforms()}
             <ChevronDownIcon
               aria-hidden="true"
               data-icon="inline-end"
@@ -148,7 +153,7 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
           </CollapsibleContent>
         </Collapsible>
         <DialogFooter>
-          <DialogClose render={<Button variant="secondary" />}>关闭</DialogClose>
+          <DialogClose render={<Button variant="secondary" />}>{m.close()}</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

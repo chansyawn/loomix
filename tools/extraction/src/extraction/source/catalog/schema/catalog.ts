@@ -133,21 +133,21 @@ export function createCatalogSchema(image: z.ZodType<string | null> = DeliveredI
       const recipeIds = new Set<number>();
       const recipeProducts = new Set<number>();
       catalog.cookingRecipes.forEach((record, index) => {
-        const product = records.get(record.productId);
+        const product = records.get(record.dishId);
         if (!product || product.category !== "dishes" || product.kind !== "item")
           ctx.addIssue({
             code: "custom",
-            path: ["cookingRecipes", index, "productId"],
+            path: ["cookingRecipes", index, "dishId"],
             message: "Cooking product must be a formal dish",
           });
-        if (recipeIds.has(record.id) || recipeProducts.has(record.productId))
+        if (recipeIds.has(record.id) || recipeProducts.has(record.dishId))
           ctx.addIssue({
             code: "custom",
             path: ["cookingRecipes", index],
             message: "Duplicate cooking recipe identity or product",
           });
         recipeIds.add(record.id);
-        recipeProducts.add(record.productId);
+        recipeProducts.add(record.dishId);
         record.slots.forEach((slot, slotIndex) => {
           const path = ["cookingRecipes", index, "slots", slotIndex];
           if (slot.kind === "tags") validateExpression(slot.expression, [...path, "expression"]);

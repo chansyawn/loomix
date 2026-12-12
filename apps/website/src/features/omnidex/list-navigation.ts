@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import {
   ArmchairIcon,
   BugIcon,
@@ -6,26 +7,69 @@ import {
   ShirtIcon,
   SproutIcon,
 } from "lucide-react";
-import { categoryNames } from "./category";
 
-const omnidexTitle = "万象收藏";
-
-export const catalogItem = {
-  title: "全部",
-  compactTitle: omnidexTitle,
-  to: "/catalog",
+export const omnidexItem = {
+  get title() {
+    return m.nav_all_items();
+  },
+  get compactTitle() {
+    return m.nav_omnidex();
+  },
+  to: "/omnidex",
   icon: PackageIcon,
 } as const;
 
 export const omnidexNavigation = {
-  title: omnidexTitle,
+  hideTitleOnMobile: true,
+  get title() {
+    return m.nav_omnidex();
+  },
   items: [
-    catalogItem,
-    { title: "家具", to: "/furniture", icon: ArmchairIcon },
-    { title: "植物", to: "/plants", icon: SproutIcon },
-    { title: "生物", to: "/creatures", icon: BugIcon },
-    { title: categoryNames.dressUp, to: "/dress-up", icon: ShirtIcon },
-    { title: "烹饪", to: "/dishes", icon: CookingPotIcon },
-    { title: "杂物", to: "/miscellaneous", icon: PackageIcon },
+    omnidexItem,
+    {
+      get title() {
+        return m.nav_furniture();
+      },
+      to: "/furniture",
+      icon: ArmchairIcon,
+    },
+    {
+      get title() {
+        return m.nav_plants();
+      },
+      to: "/plants",
+      icon: SproutIcon,
+    },
+    {
+      get title() {
+        return m.nav_creatures();
+      },
+      to: "/creatures",
+      icon: BugIcon,
+    },
+    {
+      get title() {
+        return m.nav_clothing();
+      },
+      to: "/clothing",
+      icon: ShirtIcon,
+    },
+    {
+      get title() {
+        return m.nav_dishes();
+      },
+      to: "/dishes",
+      icon: CookingPotIcon,
+    },
+    {
+      get title() {
+        return m.nav_miscellaneous();
+      },
+      get compactTitle() {
+        return m.nav_miscellaneous_compact();
+      },
+      to: "/miscellaneous",
+      icon: PackageIcon,
+    },
   ],
 } as const;

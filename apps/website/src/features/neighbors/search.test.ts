@@ -2,6 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { neighborFixture } from "./fixture";
 import { queryNeighbors } from "./query";
 import { toNeighborsView } from "./view";
+import { neighborsSearchSchema } from "./search";
 
 function view() {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
@@ -21,8 +22,26 @@ test("只匹配友邻显示名称及其拼音", () => {
 test("keeps galaxy filtering and ignores blank queries", () => {
   const data = view();
   expect(queryNeighbors(data, { q: " ", galaxy: "" })).toHaveLength(4);
-  expect(queryNeighbors(data, { q: "", galaxy: "禾夏" }).map((neighbor) => neighbor.id)).toEqual([
+  expect(queryNeighbors(data, { q: "", galaxy: "1" }).map((neighbor) => neighbor.id)).toEqual([
     1, 2,
   ]);
-  expect(queryNeighbors(data, { q: "mianduoli", galaxy: "帕沙" })).toEqual([]);
+  expect(queryNeighbors(data, { q: "mianduoli", galaxy: "4" })).toEqual([]);
+});
+
+test("星系按编号选择，切换语言保留命中，忽略无效编号和旧译名", () => {
+  const data = view();
+  const translated = {
+    ...data,
+    galaxies: data.galaxies.map((choice) => ({ ...choice, label: "Galaxy" })),
+    neighbors: data.neighbors.map((neighbor) => ({
+      ...neighbor,
+      stars: neighbor.stars.map((star) => ({ ...star, galaxy: "Galaxy" })),
+    })),
+  };
+  for (const galaxy of [1, "1"]) {
+    const search = neighborsSearchSchema.parse({ galaxy });
+    expect(queryNeighbors(translated, search).map(({ id }) => id)).toEqual([1, 2]);
+  }
+  for (const galaxy of [0, 1.5, 999, "禾夏", "Galaxy"])
+    expect(queryNeighbors(translated, neighborsSearchSchema.parse({ galaxy }))).toHaveLength(4);
 });

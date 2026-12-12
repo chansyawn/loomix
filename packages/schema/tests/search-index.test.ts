@@ -24,7 +24,9 @@ test("领域记录共用数字 ID，保留昵称与本地化名称，排除无�
   ]);
   expect(records[1]?.aliases).toEqual(["阿蛮", "Manna"]);
   expect(records[0]).toMatchObject({ itemKind: "material" });
-  dataset.context.locale = "en-US";
+  dataset.context.locale = "en";
+  dataset.vignettes.templates[0]!.name = "Breezy Flowerbed";
+  dataset.vignettes.templates[0]!.aliases = ["微风花丛地"];
   expect(buildSearchIndex(dataset).at(-1)).toMatchObject({
     name: "Breezy Flowerbed",
     aliases: ["微风花丛地"],
@@ -33,28 +35,42 @@ test("领域记录共用数字 ID，保留昵称与本地化名称，排除无�
 
 test("卡片各自可搜索，同一产物可以关联多张卡，无有效详情的目标不生成记录", () => {
   const dataset = datasetFixture();
-  const recipe = { productId: 1, materials: null };
+  const craftingRecipe = { productItemId: 1, craftingMaterials: null };
   const front = { background: null };
   dataset.catalog.items.push(
     {
       ...material(1),
       kind: "furniture",
       name: "木椅",
-      furnitureCategory: null,
-      category: null,
+      furnitureType: null,
+
       size: null,
     },
-    { ...material(2), kind: "inspoCard", name: "创想卡：木椅", recipe, front, inspoBoxId: null },
-    { ...material(3), kind: "inspoCard", name: "限定木椅", recipe, front, inspoBoxId: null },
+    {
+      ...material(2),
+      kind: "inspoCard",
+      name: "创想卡：木椅",
+      craftingRecipe,
+      front,
+      inspoBoxId: null,
+    },
+    {
+      ...material(3),
+      kind: "inspoCard",
+      name: "限定木椅",
+      craftingRecipe,
+      front,
+      inspoBoxId: null,
+    },
     {
       ...material(4),
       kind: "inspoCard",
       name: "错误目标",
-      recipe: { ...recipe, productId: 1_000 },
+      craftingRecipe: { ...craftingRecipe, productItemId: 1_000 },
       front,
       inspoBoxId: null,
     },
-    { ...material(5), kind: "appearance", name: "马尾", category: null },
+    { ...material(5), kind: "appearance", name: "马尾" },
     {
       ...material(6),
       kind: "appearanceUnlockCard",
@@ -65,7 +81,7 @@ test("卡片各自可搜索，同一产物可以关联多张卡，无有效详�
     {
       ...dish(7),
       name: "粥",
-      cooking: {
+      cookingRecipe: {
         cookwareId: null,
         difficultyId: null,
         cookware: null,
@@ -80,7 +96,7 @@ test("卡片各自可搜索，同一产物可以关联多张卡，无有效详�
       ...material(8),
       kind: "cookingRecipeItem",
       name: "菜谱：粥",
-      productId: 7,
+      dishId: 7,
       front: { background: { assetId: "recipe", variant: "card-background" } },
     },
   );

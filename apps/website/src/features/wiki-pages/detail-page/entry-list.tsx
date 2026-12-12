@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/ui/components/button";
@@ -76,7 +77,7 @@ export function InlineEntryList({
   }, [entries]);
 
   const remaining = entries.slice(visibleCount);
-  const moreLabel = `查看其余${label}（${remaining.length}）`;
+  const moreLabel = m.entry_more({ label, count: remaining.length });
   return (
     <ul ref={rowRef} className="flex items-center gap-x-4 overflow-x-clip">
       {entries.map((entry, index) => (

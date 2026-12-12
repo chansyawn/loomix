@@ -4,7 +4,9 @@
 
 ## PR 检查与预览
 
-[预览工作流](.github/workflows/preview-website.yml)使用部署凭证为同仓库分支的 PR 部署通过验证的构建，并在 PR 评论中更新 `https://pr-<编号>.preview.loomix.fun`。地址公开可访问，同一 PR 更新后继续使用。验收时打开图鉴详情，确认资料和图片都能加载。
+[预览工作流](.github/workflows/preview-website.yml)使用部署凭证为同仓库分支的 PR 部署通过验证的构建，并在 PR 评论中更新 `https://pr-<编号>.preview.loomix.fun`。地址公开可访问，同一 PR 更新后继续使用。
+
+[预览检查](apps/website/scripts/verify-preview.ts)验证语言协商、各语言首页和应用清单，并从预览来源抽查资料、索引与图片的 HTTP 响应及 CORS。人工验收时打开图鉴详情，确认资料和图片都能加载。切换资源时还要验证列表页签、详情直达和从顶栏搜索进入详情。
 
 关闭或合并 PR 后自动回收预览。回收失败时在 Actions 中重跑[预览清理工作流](.github/workflows/preview-cleanup.yml)。
 
@@ -23,7 +25,7 @@ vp install --frozen-lockfile
 vp run website#release
 ```
 
-仅验证时运行 `vp run website#verify`，检查构建产物、核对本地资源绑定并执行部署 dry-run。正式与预览部署前用完成标记和清单核对绑定摘要。预览上线后以实际预览来源抽查资料、搜索索引和图片的 HTTP 与 CORS。全量复核见[网站资源管理](tools/resources/README.md#校验与发布)。各任务见[网站任务配置](apps/website/vite.config.ts)。
+仅验证时运行 `vp run website#verify`，检查构建产物、核对本地资源绑定并执行部署 dry-run。正式与预览部署前核对已发布版本的完成标记、清单与构建绑定。全量复核见[网站资源管理](tools/resources/README.md#校验与发布)。各任务见[网站任务配置](apps/website/vite.config.ts)。
 
 ## 浏览器错误监控
 
@@ -39,11 +41,11 @@ vp run website#release
 
 ## 资源更新流程
 
-网站构建要求资源绑定与当前格式一致。格式升级时先发布新资源并更新绑定，再提交配套的网站改动。
+网站构建要求资源绑定与当前格式一致。先发布包含所有语言的完整资源包，正式站在配套代码部署时切换版本。
 
-1. 切换资源格式前，记下当前生产提交及正式站 `/resource-binding.json` 中的地址，留作回滚。旧构建的地址记录在 `/resource-version.json`。
-2. 按[客户端资源提取](tools/extraction/README.md#提取打包与本地安装)安装本地资源，再按[网站资源管理](tools/resources/README.md#校验与发布)发布。新资源通过公网复核后，发布命令会更新 [resource-address.json](apps/website/resource-address.json)。若返回 `resourceAddressUpdated: false`，现有绑定已适用。
-3. 将发布命令写入的地址、清单摘要、资源包格式版本、语言和游戏版本随配套网站改动一同提交 PR。移除仍指向旧版本的 `VITE_RESOURCE_BASE_URL` 覆盖。在预览中验收列表页签、详情直达与数据图片，并从顶栏搜索进入一条详情。
+1. 记录当前生产提交与正式站 `/resource-binding.json` 中的资源地址，留作回滚。旧构建的地址记录在 `/resource-version.json`。
+2. 按[客户端资源提取](tools/extraction/README.md#提取打包与本地安装)安装本地资源，再按[网站资源管理](tools/resources/README.md#校验与发布)发布。确认公网验收通过，或发布命令已验证并复用现有版本。
+3. 移除仍指向旧版本的 `VITE_RESOURCE_BASE_URL` 覆盖。将发布命令生成的完整 [resource-address.json](apps/website/resource-address.json) 与配套网站改动一同提交 PR，按[PR 检查与预览](#pr-检查与预览)验收。
 
 回滚时一并恢复记录的网站代码和资源地址，部署后复核旧数据与图片。回收旧资源前核对在用版本和宽限期，见[网站资源管理](tools/resources/README.md#版本维护与清理)。
 
@@ -69,6 +71,6 @@ JSON 规则表达式如下。
  and not ends_with(http.request.uri.path, "/_complete.json"))
 ```
 
-修改后，分别带正式站和活跃预览的 `Origin` 连续 GET 同一版本的 `zh-CN/lists/catalog.json`，确认出现 `CF-Cache-Status: HIT` 且 CORS 响应头匹配。抽查一份 `zh-CN/details/catalog/<ID>.json` 和缺失 WebP 的 `404`，再运行 `vp run resources verify` 校验发布标记和资源。
+修改后，分别带正式站和活跃预览的 `Origin` 连续 GET 同一版本的 `zh-CN/omnidex/index.json`，确认出现 `CF-Cache-Status: HIT` 且 CORS 响应头匹配。从清单中选取一份 `zh-CN/omnidex/details/<分片起始 ID>.json` 抽查，再检查缺失 WebP 的 `404`，运行 `vp run resources verify` 校验发布标记和资源。
 
 排查用量时，Workers 看每日请求与 `exceededCpuTime`，R2 分开看用户回源相关的 `GetObject` 和发布校验使用的 `HeadObject`。

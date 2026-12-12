@@ -58,7 +58,7 @@ test("鲜花双标签先折叠，配花无序并按色组排序及规则 ID 取�
 test("校验染色跨文档引用并保留区域缺省、显式空和组外默认色", () => {
   const dataset = datasetFixture();
   dataset.catalog.items = [
-    { ...material(60688), kind: "appearance", category: "发型" },
+    { ...material(60688), kind: "appearance", hairstyle: true as const },
     reference(200023),
   ];
   dataset.hairDyeing = {

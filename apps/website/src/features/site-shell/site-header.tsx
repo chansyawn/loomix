@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,15 +20,16 @@ export function SiteHeader({
   ReturnLink,
 }: ReturnType<typeof useSiteNavigation> & { actionsRef: Ref<HTMLDivElement> }) {
   const { group, item } = findNavigationItem(activePath);
-  const title = ReturnLink ? (detailTitle ?? "详情") : (item?.title ?? "页面未找到");
+  const parentTitle = item?.title;
+  const title = ReturnLink ? (detailTitle ?? m.detail()) : (parentTitle ?? m.not_found());
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 px-4">
-      <SidebarTrigger className="-ml-1" aria-label="切换侧栏" />
+      <SidebarTrigger className="-ml-1" aria-label={m.sidebar_toggle()} />
       <Separator
         orientation="vertical"
         className="mr-2 data-vertical:h-4 data-vertical:self-center"
       />
-      <Breadcrumb aria-label="页面导航" className="min-w-0">
+      <Breadcrumb aria-label={m.breadcrumb()} className="min-w-0">
         <BreadcrumbList className="flex-nowrap whitespace-nowrap">
           {group && (
             <>
@@ -44,7 +46,7 @@ export function SiteHeader({
           {ReturnLink && (
             <>
               <BreadcrumbItem>
-                <BreadcrumbLink render={<ReturnLink />}>{item?.title}</BreadcrumbLink>
+                <BreadcrumbLink render={<ReturnLink />}>{parentTitle}</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
             </>

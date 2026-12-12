@@ -2,12 +2,11 @@ import { errorCode } from "../workflow/errors.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ContextSchema } from "@loomix/schema/common";
 import {
-  WEBSITE_DATASET_FILE,
   WEBSITE_IMAGE_INDEX_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
   isViewFile,
+  isLocalizedResourceDocument,
+  websiteViewLocales,
   staticViewPaths,
   detailKinds,
   WEBSITE_IMAGE_INVENTORY_FILE,
@@ -15,12 +14,11 @@ import {
 } from "@loomix/schema/website-resources";
 import { repoRoot } from "../paths.ts";
 
-const resourceLocales = ContextSchema.shape.locale.options;
-const resourceDirectories = new Set<string>(["assets", ...resourceLocales]);
-for (const locale of resourceLocales) {
+const resourceDirectories = new Set<string>(["assets", ...websiteViewLocales]);
+for (const locale of websiteViewLocales) {
   for (const folder of [
     ...staticViewPaths.map((file) => path.posix.dirname(file)),
-    ...detailKinds.map((kind) => `details/${kind}`),
+    ...detailKinds.map((kind) => `${kind}/details`),
   ]) {
     for (let current = folder; current !== "."; current = path.posix.dirname(current))
       resourceDirectories.add(`${locale}/${current}`);
@@ -30,9 +28,7 @@ const resourceDocuments = new Set([
   ".gitkeep",
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WEBSITE_DATASET_FILE,
   WEBSITE_IMAGE_INDEX_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
 ]);
 
 function contains(parent: string, child: string) {
@@ -100,6 +96,7 @@ export function safeOutput(output: string) {
           !stat.isFile() ||
           (!resourceDocuments.has(key) &&
             !isViewFile(key) &&
+            !isLocalizedResourceDocument(key) &&
             !/^assets\/[a-f0-9]{64}\.webp$/.test(key))
         )
           throw new Error(`Output contains unrelated file: ${key}`);

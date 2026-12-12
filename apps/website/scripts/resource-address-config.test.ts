@@ -1,4 +1,7 @@
-import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import {
+  omnidexShardStarts,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+} from "@loomix/schema/website-resources";
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
@@ -10,6 +13,7 @@ const views = {
   formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
+  omnidexShardStarts: omnidexShardStarts([]),
 } as const;
 
 const roots: string[] = [];
@@ -63,6 +67,19 @@ test("提交前出错保留原配置并清理锁", async () => {
   expect(await readFile(address, "utf8")).toBe(original);
   await expect(access(lock)).rejects.toThrow();
   expect(await readdir(path.dirname(address))).toEqual(["resource-address.json"]);
+});
+
+test("发布写入的分片索引符合仓库 JSON 格式", async () => {
+  const { root, address } = await fixture();
+  const binding = {
+    resourceBaseUrl: "https://assets.loomix.fun/releases/new/",
+    ...views,
+    omnidexShardStarts: { ...views.omnidexShardStarts, en: [2, 10, 20] },
+  };
+  await withResourceAddressConfig(root, (session) => session.commit(binding));
+  const content = await readFile(address, "utf8");
+  expect(JSON.parse(content)).toEqual(binding);
+  expect(content).toContain('"en": [2, 10, 20]');
 });
 
 test("原子替换成功后清理出错仍报告配置已更新", async () => {

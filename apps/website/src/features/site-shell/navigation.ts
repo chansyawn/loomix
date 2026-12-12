@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { HomeIcon, type LucideIcon } from "lucide-react";
 import {
   useHydrated,
@@ -9,7 +10,7 @@ import type { ComponentProps, ComponentType } from "react";
 import { omnidexNavigation } from "@/features/omnidex/list-navigation";
 import { neighborsItem } from "@/features/neighbors/navigation";
 import { starseaItem } from "@/features/starsea/navigation";
-import { toolsNavigation } from "@/features/tools/navigation";
+import { toolsNavigation } from "@/features/site-shell/tools-navigation";
 import { vignettesItem } from "@/features/vignettes/navigation";
 
 type NavigationItem = {
@@ -42,12 +43,18 @@ declare module "@tanstack/react-router" {
   }
 }
 
-export const homeItem = { title: "首页", to: "/", icon: HomeIcon } as const;
+export const homeItem = {
+  get title() {
+    return m.nav_home();
+  },
+  to: "/",
+  icon: HomeIcon,
+} as const;
 
 export const primaryNavigation = [homeItem, neighborsItem, starseaItem, vignettesItem] as const;
 
 export const navigationGroups = [
-  { ...omnidexNavigation, hideTitleOnMobile: true },
+  omnidexNavigation,
   toolsNavigation,
 ] as const satisfies readonly NavigationGroup[];
 

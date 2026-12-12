@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CookingRecipeSchema, QualitySchema } from "../catalog/index.ts";
+import { CookingRecipeSchema, RaritySchema } from "../catalog/index.ts";
 import { IdSchema } from "../common/identity.ts";
 
 const label = z.string();
@@ -9,18 +9,25 @@ const image = z.string().nullable();
 const count = z.number().int().nonnegative();
 const named = z.strictObject({ id: IdSchema, name: label });
 const pictured = named.extend({ image });
-const cardRow = pictured.extend({ quality: QualitySchema.nullable() });
+const cardRow = pictured.extend({ rarity: RaritySchema.nullable() });
 const describedRow = cardRow.extend({ description: label.nullable() });
-const plantRow = describedRow.extend({ flowerColors: labels, seeds: pictured.array() });
-const option = z.strictObject({
-  value: label,
-  label,
+const choice = z.strictObject({ value: label, label });
+const plantRow = describedRow.extend({ flowerColors: choice.array(), seeds: pictured.array() });
+const option = choice.extend({
   icon: z.strictObject({ file: label, tone: z.enum(["original", "monochrome"]) }).optional(),
 });
 const facet = z.strictObject({ label, options: option.array(), fullWidth: z.boolean().optional() });
 const plantFacets = facet
   .extend({
-    key: z.enum(["categories", "qualities", "galaxies", "series", "harvestCounts", "flowerColors"]),
+    key: z.enum([
+      "groups",
+      "categories",
+      "rarities",
+      "galaxies",
+      "series",
+      "harvestCounts",
+      "flowerColors",
+    ]),
   })
   .array();
 const dishFacets = facet
@@ -32,7 +39,7 @@ const dishFacets = facet
       "galaxyFlavors",
       "cookwares",
       "effects",
-      "qualities",
+      "rarities",
       "series",
     ]),
   })
@@ -59,29 +66,30 @@ const ingredientTags = z.strictObject({
 });
 
 export const omnidexTabSchemas = {
-  "lists/plants/items": plantsTab.extend({
+  "plants/items": plantsTab.extend({
     view: z.literal("items"),
     rows: plantRow
       .extend({
-        category: label.nullable(),
-        originGalaxy: labels.nullable(),
+        classificationTags: choice.extend({ chipLabel: label.optional() }).array(),
+        group: choice.nullable(),
+        originGalaxy: choice.array().nullable(),
         harvestCount: count.nullable(),
       })
       .array(),
     series: named.extend({ plantIds: ids.nullable() }).array(),
   }),
-  "lists/plants/series": plantsTab.extend({
+  "plants/series": plantsTab.extend({
     view: z.literal("series"),
     rows: plantRow
       .extend({
         categories: labels,
-        galaxies: labels,
+        galaxies: choice.array(),
         harvestCounts: count.array(),
         memberCount: count.nullable(),
       })
       .array(),
   }),
-  "lists/plants/seeds": plantsTab.extend({
+  "plants/seeds": plantsTab.extend({
     view: z.literal("seeds"),
     rows: describedRow.extend({ harvestCount: count.nullable(), productIds: ids }).array(),
     series: named.extend({ plantIds: ids.nullable() }).array(),
@@ -103,25 +111,25 @@ export const omnidexTabSchemas = {
       })
       .array(),
   }),
-  "lists/plants/stocks": plantsTab.extend({
+  "plants/stocks": plantsTab.extend({
     view: z.literal("stocks"),
     rows: cardRow
       .extend({
-        stockCategory: z.enum(["作物株", "花株", "生长阶段"]),
+        stockCategory: z.enum(["cropPlant", "flowerPlant", "growthStage"]),
         harvest: pictured.optional(),
       })
       .array(),
   }),
-  "lists/dishes/items": dishesTab.extend({
+  "dishes/items": dishesTab.extend({
     view: z.literal("items"),
     rows: cardRow
       .extend({
-        difficulty: label.nullable(),
+        difficulty: choice.nullable(),
         tastes: CookingRecipeSchema.shape.tastes,
-        galaxyFlavor: labels.nullable(),
-        cookware: label.nullable(),
-        unlockLabel: label.nullable(),
-        effectLabels: labels,
+        galaxyFlavor: choice.array().nullable(),
+        cookware: choice.nullable(),
+        unlock: choice.nullable(),
+        effects: choice.array(),
       })
       .array(),
     facets: dishFacets,
@@ -129,7 +137,7 @@ export const omnidexTabSchemas = {
     ingredientTags,
     ingredientCandidates: z.tuple([IdSchema, ids]).array(),
   }),
-  "lists/dishes/series": dishesTab.extend({
+  "dishes/series": dishesTab.extend({
     view: z.literal("series"),
     rows: describedRow
       .extend({
@@ -139,7 +147,7 @@ export const omnidexTabSchemas = {
       .array(),
     facets: dishFacets,
   }),
-  "lists/dishes/ingredients": dishesTab.extend({
+  "dishes/ingredients": dishesTab.extend({
     view: z.literal("ingredients"),
     rows: cardRow.extend({ recipeCount: count }).array(),
     ingredientTags,

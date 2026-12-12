@@ -26,7 +26,7 @@ import { readInspoCards } from "./crafting/cards.ts";
 import { readCookingItems } from "./cooking-items.ts";
 import type { imageCollector } from "../images.ts";
 import { readCatalogMetadata } from "./metadata/read.ts";
-import { readRecyclePrices } from "./recycle/read.ts";
+import { readSellPrices } from "./sell-prices/read.ts";
 import type { NeighborOutfit } from "../neighbors/types.ts";
 import { profile } from "../../../profile.ts";
 
@@ -35,7 +35,7 @@ type ObservedGrowth = CollectionObservations["growths"][number];
 
 const memberKinds: Record<string, CollectionMemberKind> = {
   furniture: "furniture",
-  dressUp: "dressUp",
+  clothing: "clothing",
   creatures: "creature",
   plants: "plant",
   dishes: "dish",
@@ -50,7 +50,10 @@ function furnitureSize(value: string | null): ItemOf<"furniture">["size"] {
 }
 
 function toGrowth(growth: ObservedGrowth): Growth {
-  const stages = growth.stages.map(({ id, plantId }) => ({ id, plantId }));
+  const stages = growth.stages.map(({ stageItemId, relatedPlantId }) => ({
+    stageItemId,
+    relatedPlantId,
+  }));
   if (growth.kind === "staged") return { kind: "staged", stages };
   return {
     kind: "crop",
@@ -139,26 +142,24 @@ export function readCatalog({
   const items: ObservedCatalogItem[] = [];
   const collections: CatalogObservation["collections"] = [];
   const details = new Map(observations.details.map((detail) => [detail.id, detail]));
-  const cooking = new Map(observations.cookingRecipes.map((recipe) => [recipe.productId, recipe]));
+  const cooking = new Map(observations.cookingRecipes.map((recipe) => [recipe.dishId, recipe]));
   const admitted = new Set([
     ...context.scope.ids,
     ...observations.seeds.map((seed) => seed.id),
     ...neighborOutfits.map((outfit) => outfit.id),
   ]);
-  const displayValues = (id: number, field: number): string[] | null => {
-    const values = splitTags(tables.string(context.ui.get(id), field)).map((key) =>
-      context.vocabulary.renderDisplay(key),
-    );
-    return values.length && values.every((value): value is string => value !== null)
-      ? [...new Set(values)]
+  const tabs = new Map(
+    tables.rows(profile.roots.categories).map((row) => [tables.uint(row, 3), row]),
+  );
+  const display = (id: number, field: number, name: string) => {
+    const keys = [...new Set(splitTags(tables.string(context.ui.get(id), field)))];
+    const value = keys.length
+      ? keys.map((key) => {
+          const label = context.vocabulary.renderDisplay(key);
+          assert.ok(label, `Missing creature display ${id}/${name}/${key}`);
+          return { value: key, label };
+        })
       : null;
-  };
-  const display = (
-    id: number,
-    field: number,
-    name: string,
-    value = displayValues(id, field),
-  ): string[] | null => {
     proof(
       id,
       name,
@@ -176,7 +177,7 @@ export function readCatalog({
       id: record.id,
       name: record.name,
       description: record.description,
-      quality: record.quality,
+      rarity: record.rarity,
     };
     if (record.kind === "set" || record.kind === "series")
       return {
@@ -195,58 +196,63 @@ export function readCatalog({
       return {
         ...listed,
         kind: "appearance",
-        category: record.subcategory,
+        ...(context.scope.appearances.admitted.get(record.id)?.tag === "发型" && {
+          hairstyle: true as const,
+        }),
         ...(initialRows?.length && { initiallyAvailable: true as const }),
       };
     }
     const detail = details.get(record.id);
     if (!detail) throw new Error(`Missing observed detail ${record.id}`);
-    const category = record.subcategory;
+    const subgroupId = context.scope.subgroupIds.get(record.id);
+    const tab = subgroupId && tabs.get(subgroupId);
+    let omnidexTab;
+    if ((record.category === "plants" || record.category === "clothing") && subgroupId && tab) {
+      const label = tables.text(tab, 4);
+      assert.ok(label, `Missing Omnidex tab ${subgroupId}`);
+      omnidexTab = { id: subgroupId, label };
+      proof(record.id, "omnidexTab", omnidexTab, source(localizedSources(tables, tab, [3, 4, 5])));
+    }
     switch (record.category) {
       case "furniture":
         return {
           ...listed,
           kind: "furniture",
-          category,
-          furnitureCategory: record.attributes.type,
+          furnitureType: record.attributes.type,
           size: furnitureSize(record.attributes.size),
         };
-      case "dressUp":
-        return { ...listed, kind: "dressUp", category };
+      case "clothing":
+        return {
+          ...listed,
+          kind: "clothing",
+          ...(omnidexTab && { omnidexTab }),
+          ...(subgroupId === 511 && { toolSkin: true as const }),
+        };
       case "creatures":
         return {
           ...listed,
           kind: "creature",
-          category,
           scientificName: record.attributes.scientificName,
           region: display(record.id, profile.fields.ui.region, "region"),
           habitat: display(record.id, profile.fields.ui.habitat, "habitat"),
-          activeSeasons: display(
-            record.id,
-            profile.fields.ui.seasons,
-            "activeSeasons",
-            record.attributes.activeSeasons,
-          ),
+          activeSeasons: display(record.id, profile.fields.ui.seasons, "activeSeasons"),
           activeTimes: display(record.id, profile.fields.ui.times, "activeTimes"),
           activeWeather: display(record.id, profile.fields.ui.weather, "activeWeather"),
-          size:
-            detail.creatureSize &&
-            detail.creatureSize.min !== null &&
-            detail.creatureSize.max !== null &&
-            detail.creatureSize.unit !== null
-              ? {
-                  min: detail.creatureSize.min,
-                  max: detail.creatureSize.max,
-                  unit: detail.creatureSize.unit,
-                }
-              : null,
+          size: detail.creatureSize,
         };
       case "plants":
         return {
           ...listed,
           kind: "plant",
-          category,
-          flowerColors: detail.flowerColors,
+          ...(subgroupId === 302
+            ? { plantType: "flower" as const }
+            : subgroupId === 301
+              ? { plantType: "crop" as const }
+              : {}),
+          ...(omnidexTab && { omnidexTab }),
+          flowerColorTagIds: detail.flowerColors
+            ? metadata.record(record.id).value.fields.color
+            : null,
           drops:
             detail.treeDrops?.map(({ itemId, dropGroupId }) => ({
               itemId,
@@ -257,7 +263,7 @@ export function readCatalog({
         const recipe = cooking.get(record.id);
         proof(
           record.id,
-          "cooking",
+          "cookingRecipe",
           recipe ?? null,
           source(
             context.recipesByProduct.get(record.id)
@@ -273,7 +279,7 @@ export function readCatalog({
           strength:
             record.attributes.effects === null ? null : tables.uint(context.ui.get(record.id), 8),
           effects: detail.dishEffects,
-          cooking: recipe
+          cookingRecipe: recipe
             ? {
                 difficultyId: recipe.difficultyId,
                 cookwareId: recipe.cookwareId,
@@ -305,7 +311,7 @@ export function readCatalog({
       kind: "seed",
       name: seed.name,
       description: seed.description,
-      quality: seed.quality,
+      rarity: seed.rarity,
       image: assets.image(seed.image),
       tagIds: tagIds(seed.id),
       growth: toGrowth(growth),
@@ -364,18 +370,20 @@ export function readCatalog({
     throw new Error("Catalog classification conflict");
   assert.deepEqual(formal, admitted, "Exact catalog admission union");
   verifyIngredientMemberships(context, items);
-  const recycling = readRecyclePrices(tables, items);
+  const selling = readSellPrices(tables, items);
   const references = new Set<number>([
     ...purchaseItemIds(purchases),
-    ...recycling.prices.map(({ currencyItemId }) => currencyItemId),
+    ...selling.prices.map(({ currencyItemId }) => currencyItemId),
     ...referencedItemIds,
     ...context.ingredientCategoryBuild.associations.map((association) => association.itemId),
   ]);
   for (const item of items) {
     if (item.kind === "dish")
-      for (const id of item.cooking?.slots.flatMap(recipeSlotItemIds) ?? []) references.add(id);
+      for (const id of item.cookingRecipe?.slots.flatMap(recipeSlotItemIds) ?? [])
+        references.add(id);
     if (item.kind === "inspoCard")
-      for (const material of item.recipe.materials ?? []) references.add(material.itemId);
+      for (const material of item.craftingRecipe.craftingMaterials ?? [])
+        references.add(material.itemId);
     if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
     if (item.kind === "neighborOutfit" && item.playerItemId !== null)
       references.add(item.playerItemId);
@@ -394,9 +402,9 @@ export function readCatalog({
       collections,
       inspoBoxes: sets,
       ...purchases,
-      recyclePrices: recycling.prices,
+      sellPrices: selling.prices,
     } satisfies CatalogObservation,
-    recycling,
+    selling,
     proofs,
     crafting: crafting.audit,
     harvestableExclusions: stages.exclusions,

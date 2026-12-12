@@ -1,0 +1,105 @@
+import { m } from "@/paraglide/messages.js";
+import type { Choice } from "@/features/omnidex/filter-types";
+import type { Collection, FlowerBreedingRecipe, Growth, ItemOf } from "@loomix/schema/catalog";
+import type { OmnidexEntrySummary, IngredientItem } from "@/features/omnidex/data/entry";
+
+type ResolvedGrowth<G extends Growth = Growth> = G extends Growth
+  ? Omit<G, "stages"> & {
+      stages: (G["stages"][number] & Pick<OmnidexEntrySummary, "name" | "image">)[];
+    }
+  : never;
+export type PlantGrowth = ResolvedGrowth;
+export type PlantSeed = Omit<ItemOf<"seed">, "image" | "kind" | "tagIds" | "growth"> & {
+  image: string | null;
+  plantIds: number[];
+  growth: PlantGrowth;
+};
+type PlantRecord = ItemOf<"plant">;
+export type PlantDrop = NonNullable<PlantRecord["drops"]>[number] & {
+  item: IngredientItem | null;
+};
+export interface PlantDrops {
+  groups: {
+    treeId: number;
+    treeName: string;
+    entries: PlantDrop[];
+  }[];
+}
+export interface PlantGrowthGroup {
+  id: number;
+  name: string;
+  growth: PlantGrowth;
+}
+export interface PlantSummary {
+  categories: string[];
+  galaxies: Choice[];
+  flowerColors: Choice[];
+  harvestCounts: number[];
+  seeds: PlantSeed[];
+  growths: PlantGrowthGroup[];
+  drops: PlantDrops;
+}
+export type PlantItem = OmnidexEntrySummary & {
+  classificationTags: { value: string; label: string }[];
+  plantType?: PlantRecord["plantType"];
+  originGalaxy: Choice[] | null;
+  harvestCount: number | null;
+  flowerColors: Choice[] | null;
+  group: Choice | null;
+  treeDrops: PlantRecord["drops"];
+  summary: PlantSummary;
+};
+export type PlantStock = OmnidexEntrySummary &
+  (
+    | { stockCategory: "cropPlant" | "flowerPlant"; harvest: PlantItem }
+    | { stockCategory: "growthStage" }
+  );
+export type PlantSeries = OmnidexEntrySummary & {
+  seriesName: string | null;
+  plantIds: number[] | null;
+  flowerBreeding: Collection["flowerBreeding"];
+  summary: PlantSummary;
+};
+export type FlowerBreedingSeries = {
+  id: number;
+  name: string;
+  members: Pick<PlantItem, "id" | "name" | "image">[];
+  recipes: FlowerBreedingRecipe[];
+};
+export interface PlantsData {
+  groupIcons?: import("@/features/omnidex/data/concept-images").NamedImages;
+  stageSeedsById: ReadonlyMap<number, StageSeed[]>;
+  stocks: PlantStock[];
+  items: PlantItem[];
+  series: PlantSeries[];
+  seeds: PlantSeed[];
+  itemRefs: ReadonlyMap<number, IngredientItem>;
+  sourceTreesByItemId: ReadonlyMap<number, PlantItem[]>;
+}
+
+export type StageSeed = Pick<PlantSeed, "id" | "name" | "image">;
+
+export function plantSeedHarvestCount(seed: PlantSeed) {
+  return seed.growth.kind === "crop" ? seed.growth.harvestCount : null;
+}
+
+export function seedSeries<Group extends { plantIds: readonly number[] | null }>(
+  productIds: readonly number[],
+  groups: readonly Group[],
+): Group[] {
+  const plantIds = new Set(productIds);
+  return groups.filter((group) => group.plantIds?.some((id) => plantIds.has(id)));
+}
+
+export function sourceTreesForItem(data: PlantsData, itemId: number) {
+  return (data.sourceTreesByItemId.get(itemId) ?? []).flatMap((tree) => {
+    const item = data.itemRefs.get(tree.id);
+    if (!item) return [];
+    const sources = new Set(
+      tree.treeDrops?.filter((drop) => drop.itemId === itemId).map((drop) => drop.source),
+    );
+    let note: string | undefined;
+    if (sources.has("fruit")) note = sources.has("felling") ? m.tree_products() : m.fruit_yields();
+    return [{ ...item, note }];
+  });
+}

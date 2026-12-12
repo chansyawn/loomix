@@ -3,25 +3,25 @@ import type { PurchaseOffer } from "@loomix/schema/catalog";
 import { expect, test } from "vite-plus/test";
 import { emptyDataset } from "@loomix/schema/dataset";
 import { imageIndexFixture, fixtureContext, fixtureSource, addFixtureRecords } from "./fixture";
-import { projectFixtureCatalog } from "./fixture";
+import { projectFixtureOmnidex } from "./fixture";
 import { relatedItemLocation } from "../entry-location";
 
-test("工具皮肤与普通穿搭分流，并携带原始获取提示", () => {
+test("工具皮肤与服饰单品分流，并携带原始获取提示", () => {
   const { catalog, gameplayTags } = emptyDataset(fixtureContext, fixtureSource);
   addFixtureRecords(
     catalog,
     gameplayTags,
-    { kind: "dressUp", id: 1, name: "围巾", category: "围巾" },
-    { kind: "dressUp", id: 2, name: "贝壳水壶", category: "工具", acquisitionHints: ["活动奖励"] },
-    { kind: "dressUp", id: 3, name: "星光鱼竿", category: "工具" },
+    { kind: "clothing", id: 1, name: "围巾", category: "围巾" },
+    { kind: "clothing", id: 2, name: "贝壳水壶", category: "工具", acquisitionHints: ["活动奖励"] },
+    { kind: "clothing", id: 3, name: "星光鱼竿", category: "工具" },
   );
-  const view = projectFixtureCatalog(
+  const view = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
     createGameplayTagIndex(gameplayTags.tags),
   );
-  expect(view.dressUp.items.map(({ id }) => id)).toEqual([1]);
-  expect(view.dressUp.toolSkins).toMatchObject([
+  expect(view.clothing.items.map(({ id }) => id)).toEqual([1]);
+  expect(view.clothing.toolSkins).toMatchObject([
     { id: 2, acquisitionHints: ["活动奖励"] },
     { id: 3, acquisitionHints: null },
   ]);
@@ -34,7 +34,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
     kind: "appearance" as const,
     name: "卷发",
     category: "发型",
-    quality: null,
+    rarity: null,
     description: null,
     image: { assetId: "发型图标", variant: "icon" as const },
     tagIds: [],
@@ -45,7 +45,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
     name: "外观卡",
     description: null,
     image: null,
-    quality: null,
+    rarity: null,
     tagIds: [],
     front,
     unlocksAppearanceId: 20,
@@ -67,12 +67,12 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
       price: { kind: "fixed", amount: id === 20 ? 1 : 2500 },
       note: "购买说明",
     });
-  const view = projectFixtureCatalog(
+  const view = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
     createGameplayTagIndex(gameplayTags.tags),
   );
-  expect(view.dressUp.appearances).toMatchObject([
+  expect(view.clothing.appearances).toMatchObject([
     {
       id: 20,
       image: "发型图标",
@@ -108,7 +108,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
 
 test("仅供引用物品保留在目录中，关联视图索引只包含正式物品", () => {
   const { catalog, gameplayTags } = emptyDataset(fixtureContext, fixtureSource);
-  const base = { name: "材料", image: null, quality: null, description: null };
+  const base = { name: "材料", image: null, rarity: null, description: null };
   addFixtureRecords(
     catalog,
     gameplayTags,
@@ -120,7 +120,7 @@ test("仅供引用物品保留在目录中，关联视图索引只包含正式�
     },
     { ...base, id: 2, kind: "reference" },
   );
-  const view = projectFixtureCatalog(
+  const view = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
     createGameplayTagIndex(gameplayTags.tags),
@@ -138,19 +138,19 @@ test("external appearance records retain their identity without entering item li
     name: "发型",
     category: "发型",
     image: null,
-    quality: null,
+    rarity: null,
     description: null,
   });
   expect(
-    projectFixtureCatalog(
+    projectFixtureOmnidex(
       catalog,
       imageIndexFixture(catalog),
       createGameplayTagIndex(gameplayTags.tags),
-    ).dressUp.appearances[0].id,
+    ).clothing.appearances[0].id,
   ).toBe(8);
 });
 
-test("有图和缺图的友邻装扮均进入专属列表", () => {
+test("有图和缺图的友邻服饰均进入专属列表", () => {
   const { catalog, gameplayTags } = emptyDataset(fixtureContext, fixtureSource);
   const file = `assets/${"a".repeat(64)}.webp`;
   addFixtureRecords(
@@ -160,9 +160,9 @@ test("有图和缺图的友邻装扮均进入专属列表", () => {
       id: 9,
       name: "丰年连衣裙",
       kind: "neighborOutfit",
-      category: "连衣裙",
+      slotName: "连衣裙",
       image: null,
-      quality: 1,
+      rarity: 1,
       neighborId: 1010,
       bodyTypes: ["medium", "big"],
     },
@@ -170,7 +170,7 @@ test("有图和缺图的友邻装扮均进入专属列表", () => {
       id: 10,
       name: "丰年手套",
       kind: "neighborOutfit",
-      category: "手套",
+      slotName: "手套",
       image: { assetId: file, variant: "icon" },
       bodyTypes: ["small"],
     },
@@ -194,20 +194,20 @@ test("有图和缺图的友邻装扮均进入专属列表", () => {
     { ...freeOffer, id: "neighborWardrobe:51" },
     { ...freeOffer, id: "neighborWardrobe:52", price: { kind: "fixed", amount: 20 } },
   );
-  const view = projectFixtureCatalog(
+  const view = projectFixtureOmnidex(
     catalog,
     imageIndexFixture(catalog),
     createGameplayTagIndex(gameplayTags.tags),
   );
-  expect(view.dressUp.items).toEqual([]);
-  expect(view.dressUp.appearances).toEqual([]);
-  expect(view.dressUp.neighborOutfit).toMatchObject([
+  expect(view.clothing.items).toEqual([]);
+  expect(view.clothing.appearances).toEqual([]);
+  expect(view.clothing.neighborOutfit).toMatchObject([
     {
       id: 9,
       name: "丰年连衣裙",
       image: null,
-      category: "连衣裙",
-      quality: 1,
+      slotName: "连衣裙",
+      rarity: 1,
       bodyTypes: ["medium", "big"],
       priceLabel: null,
     },
@@ -215,13 +215,13 @@ test("有图和缺图的友邻装扮均进入专属列表", () => {
       id: 10,
       name: "丰年手套",
       image: file,
-      category: "手套",
+      slotName: "手套",
       bodyTypes: ["small"],
       priceLabel: "0 友邻服饰币 / 20 友邻服饰币",
     },
   ]);
   expect(view.ingredientItemsById.get(9)).toMatchObject({
-    catalogCategory: "neighborOutfit",
+    omnidexCategory: "neighborOutfit",
     browsable: false,
   });
 });
@@ -235,20 +235,19 @@ test("creature details retain scientific names", () => {
     category: "水生生物",
     image: null,
     description: null,
-    quality: 2,
+    rarity: 2,
     region: null,
     habitat: null,
     activeSeasons: null,
     activeTimes: null,
     activeWeather: null,
-    sizeRange: null,
     scientificName: "Cyprinus carpio",
     size: null,
     grades: null,
   });
 
   expect(
-    projectFixtureCatalog(
+    projectFixtureOmnidex(
       catalog,
       imageIndexFixture(catalog),
       createGameplayTagIndex(gameplayTags.tags),
@@ -267,7 +266,7 @@ test("dish details retain tastes, structured effects and unlock requirements", (
     category: null,
     image: null,
     description: null,
-    quality: 2,
+    rarity: 2,
     galaxyFlavor: "禾夏风味",
     strength: 40,
     effects: [
@@ -280,12 +279,12 @@ test("dish details retain tastes, structured effects and unlock requirements", (
         durationSeconds: 10,
       },
     ],
-    cooking: {
+    cookingRecipe: {
       difficultyId: 2,
       cookwareId: 1,
       difficulty: "招牌",
       cookware: "烤箱",
-      tastes: ["甜", "咸"],
+      tastes: ["sweet", "salty"],
       slots: [],
       chanceSource: null,
       unlockCondition: { kind: "chefLevelGreaterOrEqual", level: 5 },
@@ -310,19 +309,19 @@ test("dish details retain tastes, structured effects and unlock requirements", (
   index.conceptIcons.difficulties = entries;
   index.conceptIcons.cookware = [{ ...entries[0], name: "烤箱" }];
   index.conceptIcons.effects = [{ ...entries[0], id: 1000201, name: "大力播洒 一阶" }];
-  const { dishes } = projectFixtureCatalog(
+  const { dishes } = projectFixtureOmnidex(
     catalog,
     index,
     createGameplayTagIndex(gameplayTags.tags),
   );
-  expect(dishes.difficultyIcons?.get("招牌")).toBeNull();
+  expect(dishes.difficultyIcons?.get("2")).toEqual(dishes.items[0].difficultyIcon);
   expect(dishes.items[0]).toMatchObject({
     strength: 40,
     difficultyIcon: { file: index.images.at(-1)?.file, tone: "monochrome" },
     cookwareIcon: { file: index.images.at(-2)?.file, tone: "original" },
     effects: [{ name: "大力播洒 一阶", durationSeconds: 10, icon: { tone: "monochrome" } }],
-    tastes: ["甜", "咸"],
-    cookware: "烤箱",
+    tastes: ["sweet", "salty"],
+    cookware: { value: "1", label: "烤箱" },
     unlockCondition: { kind: "chefLevelGreaterOrEqual", level: 5 },
   });
 });

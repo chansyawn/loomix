@@ -13,7 +13,7 @@ export const searchCheck: ReleaseCheck = {
       islet: starsea.islets,
       vignette: vignettes.templates,
       flowerSeries: catalog.collections.filter(
-        (series) => series.memberKind === "plant" && series.flowerHybridization,
+        (series) => series.memberKind === "plant" && series.flowerBreeding,
       ),
     };
     const validTargets = new Set(

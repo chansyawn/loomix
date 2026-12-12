@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
@@ -6,25 +7,25 @@ import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { recordTableSorting } from "../sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
-import { categoryNames } from "../data/catalog";
-import type { CatalogBrowse } from "./data";
+import { categoryNames } from "../data/omnidex";
+import type { OmnidexBrowse } from "./data";
 import { ItemDisplayCard } from "../item-display-card";
-import { catalogColumns, catalogListPresentation } from "./presentation";
+import { omnidexColumns, omnidexListPresentation } from "./presentation";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
-import { filterGroups, queryCatalog } from "./query";
+import { filterGroups, queryOmnidex } from "./query";
 import { emptyQuery, sortOptions } from "./search";
-import type { CatalogSearch, CatalogQuery } from "./search";
+import type { OmnidexSearch, OmnidexQuery } from "./search";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 
-type SearchUpdate = CatalogSearch | ((previous: CatalogSearch) => CatalogSearch);
+type SearchUpdate = OmnidexSearch | ((previous: OmnidexSearch) => OmnidexSearch);
 
-export function CatalogPage({
+export function OmnidexPage({
   data,
   search,
   onSearchChange,
 }: {
-  data: CatalogBrowse;
-  search: CatalogSearch;
+  data: OmnidexBrowse;
+  search: OmnidexSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
   const selectedTags = data.tags.acceptSelection(search.items.tags);
@@ -37,12 +38,12 @@ export function CatalogPage({
     (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
   );
   const { layout } = layoutState;
-  const { grid, toolbar, virtualCardSize } = catalogListPresentation;
+  const { grid, toolbar, virtualCardSize } = omnidexListPresentation();
   const { title } = toolbar;
-  const result = queryCatalog(data, query);
-  const groups = filterGroups(data, query.tags);
+  const result = queryOmnidex(data, query);
+  const groups = filterGroups(data);
   const resultKey = JSON.stringify([layout, query]);
-  const update = (patch: Partial<CatalogQuery>, replace = false) =>
+  const update = (patch: Partial<OmnidexQuery>, replace = false) =>
     void onSearchChange(
       (previous) => ({ ...previous, items: { ...previous.items, ...patch } }),
       replace,
@@ -52,18 +53,18 @@ export function CatalogPage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
-  const columns = catalogColumns();
+  const columns = omnidexColumns();
   return (
     <ListPage title={title}>
       <ListToolbar
         {...toolbar}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions, onChange: (sort) => update({ sort }) }}
+        sort={{ value: query.sort, options: sortOptions(), onChange: (sort) => update({ sort }) }}
         {...layoutState}
         filters={
           <FilterPanel
-            title={`筛选${title}`}
+            title={m.filter_title({ title })}
             groups={groups}
             query={query}
             total={result.total}
@@ -72,35 +73,40 @@ export function CatalogPage({
             renderGroupControls={(group) =>
               group.key === "tags" ? (
                 <ToggleGroup
-                  aria-label="标签匹配方式"
+                  aria-label={m.tag_match_mode()}
                   value={[query.tagMode]}
                   onValueChange={([mode]) => {
                     if (mode === "and" || mode === "or") update({ tagMode: mode });
                   }}
                 >
-                  <ToggleGroupItem value="and">满足全部（AND）</ToggleGroupItem>
-                  <ToggleGroupItem value="or">满足任一（OR）</ToggleGroupItem>
+                  <ToggleGroupItem value="and">{m.match_all_tags()}</ToggleGroupItem>
+                  <ToggleGroupItem value="or">{m.match_any_tag()}</ToggleGroupItem>
                 </ToggleGroup>
               ) : null
             }
           />
         }
       />
-      <ListResultsSummary total={result.total} unit="条记录" chips={chips} onClear={clear} />
+      <ListResultsSummary
+        total={result.total}
+        unit={m.label_unit_records()}
+        chips={chips}
+        onClear={clear}
+      />
       <ListResults
         layout={layout}
         resultKey={resultKey}
         rows={result.rows}
         columns={columns}
         getRowId={(row) => String(row.id)}
-        label={`${title}表格`}
+        label={m.table_title({ title })}
         sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
         grid={grid}
         virtualCardSize={virtualCardSize}
         renderCard={(record) => (
           <ItemDisplayCard item={record} subtitle={categoryNames[record.category]} />
         )}
-        empty={<ListEmpty title={"物品"} onClear={data.rows.length ? clear : undefined} />}
+        empty={<ListEmpty title={m.search_item()} onClear={data.rows.length ? clear : undefined} />}
       />
     </ListPage>
   );

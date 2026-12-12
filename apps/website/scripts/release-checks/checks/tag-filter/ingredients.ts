@@ -1,10 +1,10 @@
-import { isListedItem } from "@loomix/schema/catalog";
+import { hasCatalogItemDetail } from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import {
   INGREDIENT_TAG_GROUPS,
   INGREDIENT_USAGE_EXCLUDED,
-} from "../../../../src/features/omnidex/ingredients/tag-filter-policy.ts";
-import { createIngredientTagSource } from "../../../../src/features/omnidex/ingredients/tag-source.ts";
+} from "../../../../src/features/dishes/ingredients/tag-filter-policy.ts";
+import { createIngredientTagSource } from "../../../../src/features/dishes/ingredients/tag-source.ts";
 import type { ReleaseCheck, ReleaseCheckIssue, ReleaseCheckResult } from "../../types.ts";
 import type { TagFilterInput } from "./types.ts";
 
@@ -83,6 +83,6 @@ export const ingredientTagFilterCheck: ReleaseCheck = {
   run: (release) =>
     checkIngredientTagFilter({
       tags: release.dataset.gameplayTags.tags,
-      records: release.dataset.catalog.items.filter(isListedItem),
+      records: release.dataset.catalog.items.filter(hasCatalogItemDetail),
     }),
 };

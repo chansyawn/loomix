@@ -37,10 +37,7 @@ import { writeAssembly, sealExtraction } from "./bundle.ts";
 import type { VerifiedExtraction } from "./bundle.ts";
 import { parseVignetteHints } from "./source/vignettes/hints.ts";
 import { vignetteHintsFile } from "./source/vignettes/profile.ts";
-import {
-  flowerHybridizationFile,
-  parseFlowerHybridization,
-} from "./external/flower-hybridization.ts";
+import { flowerBreedingFile, parseFlowerBreeding } from "./external/flower-breeding.ts";
 
 export interface ExtractionStage extends StageLocation {
   bundle: VerifiedExtraction;
@@ -78,9 +75,9 @@ export async function extract(
   const vignetteBytes = fs.readFileSync(new URL("./source/vignettes/hints.json", import.meta.url));
   const vignetteHints = parseVignetteHints(vignetteBytes);
   const flowerBytes = fs.readFileSync(
-    new URL("../../data/external/flower-hybridization.json", import.meta.url),
+    new URL("../../data/external/flower-breeding.json", import.meta.url),
   );
-  const flowerHybridization = parseFlowerHybridization(flowerBytes, catalogSource);
+  const flowerBreeding = parseFlowerBreeding(flowerBytes, catalogSource);
   const identityInputs: ExtractionIdentity = {
     stageManifestVersion: STAGE_MANIFEST_VERSION,
     formatVersion: DATASET_FORMAT_VERSION,
@@ -91,7 +88,7 @@ export async function extract(
     tool,
     admissions: admissions.sha256,
     vignetteHints: vignetteHints.sha256,
-    external: [{ path: `source/${flowerHybridizationFile}`, sha256: flowerHybridization.sha256 }],
+    external: [{ path: `source/${flowerBreedingFile}`, sha256: flowerBreeding.sha256 }],
   };
   const id = extractionId(identityInputs);
   const destination = stageOutput("extraction", id, environmentDirectory);
@@ -133,7 +130,7 @@ export async function extract(
       copyCachedDirectory(decoded, source);
       fs.writeFileSync(path.join(source, admissionsFile), admissionsBytes);
       fs.writeFileSync(path.join(source, vignetteHintsFile), vignetteBytes);
-      const flowerFile = path.join(source, flowerHybridizationFile);
+      const flowerFile = path.join(source, flowerBreedingFile);
       fs.mkdirSync(path.dirname(flowerFile), { recursive: true });
       fs.writeFileSync(flowerFile, flowerBytes);
       fs.copyFileSync(
@@ -165,7 +162,7 @@ export async function extract(
         jobs,
       });
       writeJson(path.join(staging, "originals.json"), originals);
-      writeAssembly(staging, assemble(clientReadRecords, originals, flowerHybridization));
+      writeAssembly(staging, assemble(clientReadRecords, originals, flowerBreeding));
       snapshotCheckpoint = await checkpointSnapshot(snapshot, () =>
         audit(staging, snapshot, source, clientReadRecords.imageObjects),
       );

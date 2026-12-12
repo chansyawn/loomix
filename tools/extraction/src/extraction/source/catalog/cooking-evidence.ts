@@ -7,7 +7,7 @@ import { slotTagColumns } from "./recipes.ts";
 import type { readCookingChanceSources } from "./cooking-chance.ts";
 import { profile } from "../../../profile.ts";
 
-// 证据挂在菜肴的内嵌字段上，与发布契约中 cooking 的位置一致。
+// 证据挂在菜肴的内嵌字段上，与发布契约中 cookingRecipe 的位置一致。
 const publishedFields = ["difficultyId", "difficulty", "unlockCondition", "tastes"] as const;
 const asSource = ({ file, table, rowOffset, fields }: CollectionSource) => ({
   kind: "table" as const,
@@ -24,7 +24,7 @@ export function cookingEvidence(
 ): SourceProof[] {
   return recipes.flatMap((recipe) => {
     const fields = profile.fields.recipes;
-    const row = context.recipesByProduct.get(recipe.productId)!;
+    const row = context.recipesByProduct.get(recipe.dishId)!;
     const difficulty = context.vocabulary.difficulties.get(context.tables.uint(row, 2));
     const cookwareCode = context.tables.uint(row, fields.cookware);
     const cookware = cookwareRows(context, cookwareCode);
@@ -44,14 +44,14 @@ export function cookingEvidence(
       present: boolean,
     ): SourceProof => ({
       owner: "item",
-      id: recipe.productId,
-      field: `cooking.${field}`,
+      id: recipe.dishId,
+      field: `cookingRecipe.${field}`,
       sources,
       status: present ? "confirmed" : "absent",
       ruleId: "client.cooking.config",
       reasonCode: present ? null : "cooking_field_not_configured",
     });
-    const chanceEntry = chance.byProduct.get(recipe.productId);
+    const chanceEntry = chance.byProduct.get(recipe.dishId);
     const cookwareSources: SourceProof["sources"] = [
       uintSource(row, fields.cookware, cookwareCode),
       ...cookware.map((entry) => fieldSource(entry, [1, 2])),
@@ -72,7 +72,7 @@ export function cookingEvidence(
       cookwareProof,
       {
         ...cookwareProof,
-        field: "cooking.cookwareId",
+        field: "cookingRecipe.cookwareId",
         sources: [...cookwareSources, ...cookware.map((entry) => fieldSource(entry, [0]))],
       },
       proof(

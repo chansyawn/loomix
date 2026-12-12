@@ -1,3 +1,4 @@
+import { unindexedPageHead } from "@/features/site-seo/head";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadVignetteDetail } from "@/features/vignettes/data";
 import { VignetteDetailPage } from "@/features/vignettes/detail-page";
@@ -11,6 +12,7 @@ import {
 
 export const Route = createFileRoute("/vignettes_/$id")({
   ssr: false,
+  head: unindexedPageHead,
   staticData: {
     detailNavigation: { activePath: vignettesItem.to, ReturnLink: VignetteReturnLink },
   },

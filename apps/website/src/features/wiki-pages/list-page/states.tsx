@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { SearchXIcon, WifiOffIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import {
@@ -17,14 +18,14 @@ export function ListEmpty({ title, onClear }: { title: string; onClear?: () => v
           <SearchXIcon />
         </EmptyMedia>
         <EmptyTitle>
-          <h2>{onClear ? `没有找到匹配的${title}` : `暂无${title}资料`}</h2>
+          <h2>{onClear ? m.list_no_matches({ title: title }) : m.list_empty({ title: title })}</h2>
         </EmptyTitle>
-        {onClear && <EmptyDescription>试试其他关键词，或减少一些筛选条件。</EmptyDescription>}
+        {onClear && <EmptyDescription>{m.try_different_keywords()}</EmptyDescription>}
       </EmptyHeader>
       {onClear && (
         <EmptyContent>
           <Button variant="secondary" onClick={onClear}>
-            清空筛选
+            {m.clear_filters()}
           </Button>
         </EmptyContent>
       )}
@@ -42,10 +43,10 @@ export function ListLoadError({ title, onRetry }: { title: string; onRetry: () =
         <EmptyTitle>
           <h1>{title}</h1>
         </EmptyTitle>
-        <EmptyDescription>请检查网络连接，然后再试一次。</EmptyDescription>
+        <EmptyDescription>{m.check_connection()}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button onClick={onRetry}>重新加载</Button>
+        <Button onClick={onRetry}>{m.reload()}</Button>
       </EmptyContent>
     </Empty>
   );

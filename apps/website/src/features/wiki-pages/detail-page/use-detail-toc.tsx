@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { createLink, useRouterState } from "@tanstack/react-router";
 import {
   createContext,
@@ -112,8 +113,8 @@ export function useDetailToc({
     revisitSection,
     toc: targets.length
       ? {
-          title: "目录",
-          label: "本页目录",
+          title: m.table_of_contents(),
+          label: m.page_contents(),
           lists: [{ key: "sections", items: targets.map(sectionLink) }],
         }
       : undefined,

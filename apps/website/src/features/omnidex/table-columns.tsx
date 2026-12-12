@@ -1,27 +1,28 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
-import { QualityBadge } from "./quality";
+import { RarityBadge } from "./rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 import {
   tableLinkClassName,
   TextCell,
   type ListColumn,
 } from "@/features/wiki-pages/list-page/table-columns";
-import { catalogEntryLocation } from "./entry-location";
+import { omnidexEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 
-type CatalogNameRecord = { id: number; name: string; image: string | null };
-type CatalogNameLocation = ReturnType<typeof catalogEntryLocation> & { hash?: string };
+type OmnidexNameRecord = { id: number; name: string; image: string | null };
+type OmnidexNameLocation = ReturnType<typeof omnidexEntryLocation> & { hash?: string };
 
-export function CatalogNameCell({
+export function OmnidexNameCell({
   record,
-  location = catalogEntryLocation(record),
+  location = omnidexEntryLocation(record),
   thumbnail,
 }: {
-  record: CatalogNameRecord;
-  location?: CatalogNameLocation | null;
+  record: OmnidexNameRecord;
+  location?: OmnidexNameLocation | null;
   thumbnail?: ReactElement;
 }) {
   const origin = useOmnidexOrigin();
@@ -60,14 +61,14 @@ export function CatalogNameCell({
   );
 }
 
-export function catalogNameColumn<T extends CatalogNameRecord>(header = "名称"): ListColumn<T> {
+export function omnidexNameColumn<T extends OmnidexNameRecord>(header = m.name()): ListColumn<T> {
   return {
     id: "name",
     header,
     width: 240,
     sortable: true,
     value: (record) => record.name,
-    cell: (record) => <CatalogNameCell record={record} />,
+    cell: (record) => <OmnidexNameCell record={record} />,
     skeleton: (
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 shrink-0" />
@@ -78,29 +79,29 @@ export function catalogNameColumn<T extends CatalogNameRecord>(header = "名称"
 }
 
 export function recordColumns<
-  T extends CatalogNameRecord & { quality: number | null },
+  T extends OmnidexNameRecord & { rarity: number | null },
 >(): ListColumn<T>[] {
   return [
-    catalogNameColumn<T>(),
+    omnidexNameColumn<T>(),
     {
-      id: "quality",
-      header: "品阶",
+      id: "rarity",
+      header: m.rarity(),
       width: 112,
       sortable: true,
-      value: (record) => record.quality,
+      value: (record) => record.rarity,
       cell: (record) =>
-        record.quality === null ? (
-          <TextCell value={null} />
-        ) : (
-          <QualityBadge quality={record.quality} />
-        ),
+        record.rarity === null ? <TextCell value={null} /> : <RarityBadge rarity={record.rarity} />,
       skeleton: <Skeleton className="h-5 w-14" />,
     },
   ];
 }
 
 export function membershipStatus(hasMemberships: boolean, complete: boolean, noun: string) {
-  return hasMemberships ? undefined : complete ? `未归入${noun}` : "成员信息未提供";
+  return hasMemberships
+    ? undefined
+    : complete
+      ? m.no_membership({ group: noun })
+      : m.members_unknown();
 }
 
 export function MembershipCell<T>({

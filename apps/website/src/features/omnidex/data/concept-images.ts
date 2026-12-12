@@ -4,11 +4,15 @@ export type ConceptImage = { file: string; tone: "original" | "monochrome" };
 export type NamedImages = ReadonlyMap<string, ConceptImage | null>;
 export type ConceptValue = { label: string; icon: ConceptImage | null };
 
+export function optionImages(images: ReadonlyMap<number, ConceptImage | null>): NamedImages {
+  return new Map([...images].map(([id, icon]) => [String(id), icon]));
+}
+
 export function conceptValues(
-  labels: readonly string[] | null,
+  labels: readonly { value: string; label: string }[] | null,
   images?: NamedImages,
 ): ConceptValue[] {
-  return (labels ?? []).map((label) => ({ label, icon: images?.get(label) ?? null }));
+  return (labels ?? []).map(({ value, label }) => ({ label, icon: images?.get(value) ?? null }));
 }
 
 function recordIndex(
@@ -67,7 +71,7 @@ export function indexConceptImages(
     difficulties: recordIndex(records.difficulties, resolve),
     cookware: recordIndex(records.cookware, resolve, "original"),
     habits: recordIndex(records.habits, resolve, "original", (name) => name.replace(/出没$/, "")),
-    dressUpParts: recordIndex(records.dressUpParts, resolve),
+    clothingParts: recordIndex(records.clothingParts, resolve),
     giftPreferences: recordIndex(records.giftPreferences, resolve),
     fertilizer: recordIndex(records.fertilizer, resolve),
   };

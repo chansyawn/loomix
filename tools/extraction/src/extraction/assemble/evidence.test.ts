@@ -48,8 +48,7 @@ test("最终 kind 合并分类规则来源，展示分类映射到公开字段",
   const furniture: ItemOf<"furniture"> = {
     ...material(1),
     kind: "furniture",
-    category: "桌",
-    furnitureCategory: "基础家具·桌",
+    furnitureType: { id: 9, label: "基础家具·桌" },
     size: null,
   };
   dataset.catalog.items.push(furniture);
@@ -83,21 +82,17 @@ test("最终 kind 合并分类规则来源，展示分类映射到公开字段",
     {
       ...base,
       field: "attributes.type",
-      value: "基础家具·桌",
+      value: { id: 9, label: "基础家具·桌" },
       sources: [{ file: "prepared/ed.obb", table: 265, rowOffset: 300, fields: [2, 4, 5] }],
     },
   ];
   const result = buildDomainEvidence(dataset, observed, [], []);
-  expect(result.map((proof) => proof.fieldPath).sort()).toEqual([
-    "category",
-    "furnitureCategory",
-    "kind",
-  ]);
+  expect(result.map((proof) => proof.fieldPath).sort()).toEqual(["furnitureType", "kind"]);
   expect(result.find((proof) => proof.fieldPath === "kind")).toMatchObject({
     ruleId: "client.catalog.classification.furniture.item",
     sources: [{ table: 33 }, { table: 318 }],
   });
-  Reflect.set(furniture, "kind", "dressUp");
+  Reflect.set(furniture, "kind", "clothing");
   expect(() => buildDomainEvidence(dataset, observed, [], [])).toThrow(
     "Classification evidence mismatch",
   );

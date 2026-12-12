@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { createImageResolver } from "@loomix/schema/assets";
 import type { Neighbor } from "@loomix/schema/neighbors";
 
@@ -10,8 +11,8 @@ export function resolveNeighborPortrait(
   resolveImage: ReturnType<typeof createImageResolver>,
 ) {
   const favour = resolveImage(images.favour);
-  if (favour) return { image: favour, label: "好感插画" };
+  if (favour) return { image: favour, label: m.bond_picture() };
 
   const role = resolveImage(images.role);
-  return role ? { image: role, label: "头像" } : null;
+  return role ? { image: role, label: m.avatar() } : null;
 }

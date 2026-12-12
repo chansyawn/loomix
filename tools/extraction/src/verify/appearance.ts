@@ -1,9 +1,5 @@
 import assert from "node:assert/strict";
-import type {
-  FieldEvidence,
-  EvidenceSource,
-  TableFieldSource,
-} from "../extraction/evidence/domain-schema.ts";
+import type { FieldEvidence, TableFieldSource } from "../extraction/evidence/domain-schema.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import type {
@@ -29,7 +25,6 @@ export function verifyAppearanceAdmissions(
   observations: ClientReadRecords["diagnostics"],
   evidence: readonly FieldEvidence[],
   resolveTags: (item: TableRow) => ReadonlySet<string>,
-  categorySources: (tag: string) => EvidenceSource[],
 ) {
   const roots = profile.appearance.tables;
   const content = tables.byId(profile.roots.content);
@@ -134,10 +129,6 @@ export function verifyAppearanceAdmissions(
       "kind",
       sources.flatMap(({ rows }) => rows),
     );
-    verifyFieldSources(evidence, "catalog.items", id, "category", [
-      cite(item, [6]),
-      ...categorySources(tag),
-    ]);
     if (initialSources.length)
       verifyFieldSources(evidence, "catalog.items", id, "initiallyAvailable", initialSources);
   }

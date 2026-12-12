@@ -1,22 +1,41 @@
+import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { stripSearchParams } from "@tanstack/react-router";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import { categoryNames, type CatalogCategory } from "@/features/omnidex/category";
+import { categoryNames, type OmnidexCategory } from "@/features/omnidex/category";
 import { z } from "zod";
 import type { ShopView, ShopRow } from "./data";
 import type { PriceCurrency } from "./quotes";
-import { recycleSortAmount } from "./recycle-price";
+import { sellSortAmount } from "./sell-price";
 
 export const priceDirections = ["asc", "desc"] as const;
-const recycleSort = "recycle:base" as const;
+const sellSort = "sell:base" as const;
 const purchaseSort = z.templateLiteral(["purchase:", z.uint32().positive()]);
-const priceSort = z.union([z.enum(["name", recycleSort]), purchaseSort]);
-const categories = Object.keys(categoryNames) as CatalogCategory[];
-const purchaseQuotes = [{ value: "purchase", label: "有购买报价" }] as const;
-const wearers = [
-  { value: "player", label: "玩家款" },
-  { value: "neighbor", label: "友邻款" },
+const priceSort = z.union([z.enum(["name", sellSort]), purchaseSort]);
+const categories = Object.keys(categoryNames) as OmnidexCategory[];
+const purchaseQuotes = [
+  {
+    value: "purchase",
+    get label() {
+      return m.has_price();
+    },
+  },
 ] as const;
-const byName = new Intl.Collator("zh-CN-u-co-pinyin", { numeric: true });
+const wearers = [
+  {
+    value: "player",
+    get label() {
+      return m.player_model();
+    },
+  },
+  {
+    value: "neighbor",
+    get label() {
+      return m.neighbor_model();
+    },
+  },
+] as const;
+const byName = () => new Intl.Collator(getLocale(), { numeric: true });
 
 export type PriceDirection = (typeof priceDirections)[number];
 export type PriceSort = z.output<typeof priceSort>;
@@ -55,23 +74,36 @@ export const compactShopSearch = stripSearchParams<ShopSearch>(shopSearchSchema.
 export function shopFilterOptions(data: ShopView) {
   const { id } = data.shop;
   if (id === "neighborWardrobe") {
-    const availableCategories = new Set<string>();
-    for (const { clothing } of data.rowsByItemId.values()) {
-      if (clothing?.category) availableCategories.add(clothing.category);
-    }
     return {
-      categoryLabel: "服饰类别",
-      categories: Array.from(availableCategories)
-        .sort(byName.compare)
-        .map((value) => ({ value, label: value })),
+      categoryLabel: m.clothing_category(),
+      categories: [
+        ...new Map(
+          Array.from(data.rowsByItemId.values()).flatMap(({ clothing }) => {
+            if (!clothing?.category) return [];
+            const { value, label } = clothing.category;
+            return [
+              [
+                value,
+                {
+                  value,
+                  label:
+                    wearers.find((option) => option.value === clothing.wearer)!.label +
+                    " · " +
+                    label,
+                },
+              ] as const,
+            ];
+          }),
+        ).values(),
+      ].sort((left, right) => left.label.localeCompare(right.label, getLocale())),
       quotes: [],
       wearers,
     };
   }
-  const categoryLabel = "物品类别";
+  const categoryLabel = m.item_category();
   if (id !== "glennsGoods") return { categoryLabel, categories: [], quotes: [], wearers: [] };
 
-  const availableCategories = new Set<CatalogCategory>();
+  const availableCategories = new Set<OmnidexCategory>();
   let purchaseCount = 0;
   for (const row of data.rowsByItemId.values()) {
     availableCategories.add(row.category);
@@ -96,8 +128,8 @@ export function shopSortOptions(data: ShopView) {
     label: currency.name,
     currency,
   }));
-  const recycle = data.sortableRecycleKinds.size ? recycleSort : undefined;
-  return { purchase, recycle };
+  const sell = data.sortableSellKinds.size ? sellSort : undefined;
+  return { purchase, sell };
 }
 
 export function resolveShopSearch(
@@ -107,7 +139,7 @@ export function resolveShopSearch(
 ): ShopSearch {
   const validSort =
     search.sort === "name" ||
-    search.sort === options.recycle ||
+    search.sort === options.sell ||
     options.purchase.some(({ sort }) => sort === search.sort);
   return {
     ...search,
@@ -125,19 +157,20 @@ function sortAmount(row: ShopRow, sort: PriceSort, bound: "min" | "max") {
   if (sort.startsWith("purchase:")) {
     return row.purchaseRangesByCurrency.get(Number(sort.slice("purchase:".length)))?.[bound];
   }
-  return recycleSortAmount(row.recycle?.price, bound);
+  return sellSortAmount(row.sell?.price, bound);
 }
 
 export function queryShopPrices(data: ShopView, search: ShopSearch) {
   const matchName = createNameMatcher(search.q);
   const wardrobe = data.shop.id === "neighborWardrobe";
   const direction = search.direction === "asc" ? 1 : -1;
-  const cmpName = (left: ShopRow, right: ShopRow) => byName.compare(left.name, right.name);
+  const compare = byName().compare;
+  const cmpName = (left: ShopRow, right: ShopRow) => compare(left.name, right.name);
   const rows = Array.from(data.rowsByItemId.values()).filter(
     (row) =>
       matchName(row.name) &&
       (!search.category ||
-        (wardrobe ? row.clothing?.category : row.category) === search.category) &&
+        (wardrobe ? row.clothing?.category?.value : row.category) === search.category) &&
       (search.quote !== "purchase" || row.purchase.length > 0) &&
       (!search.wearer || row.clothing?.wearer === search.wearer),
   );

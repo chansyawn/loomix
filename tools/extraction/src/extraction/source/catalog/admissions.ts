@@ -12,7 +12,7 @@ import { TableFieldSourceSchema } from "../../evidence/domain-schema.ts";
 export const admissionsFile = "supplemental-admissions.json";
 export const supplementalAdmissionsSchema = z
   .strictObject({
-    schemaVersion: z.literal(1),
+    schemaVersion: z.literal(2),
     source: CatalogSourceSchema,
     confirmation: z.strictObject({ kind: z.literal("manual"), note: z.string().min(1) }),
     entries: z.array(
@@ -20,7 +20,6 @@ export const supplementalAdmissionsSchema = z
         id: ItemIdSchema,
         expectedName: z.string().min(1),
         category: CategorySchema,
-        subcategory: z.string().nullable(),
       }),
     ),
   })

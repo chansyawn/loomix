@@ -11,7 +11,7 @@ import { createIconResolver } from "../../images/resolve.ts";
 import { catalogSource, profile } from "../../../profile.ts";
 import { repoRoot } from "../../../paths.ts";
 import { hashTextKey, readUIntVector, Tables } from "../decode/tables.ts";
-import { validateModel, expandTags, furnitureSize, creatureSizeRange } from "./model.ts";
+import { validateModel, expandTags, furnitureSize, scaledCreatureSize } from "./model.ts";
 import { safeOutput } from "../../../resource-package/output.ts";
 import { removeWithin } from "../../../workflow/fs.ts";
 
@@ -43,13 +43,13 @@ test("current habitat localization keys and furniture sizes", () => {
   assert.equal(furnitureSize("大"), null);
 });
 test("creature ranges apply the configured factor and normalize float precision", () => {
-  assert.equal(creatureSizeRange(30, 50, 0.05000000074505806), "1.5–2.5厘");
-  assert.equal(creatureSizeRange(23, 38, 0.20000000298023224), "4.6–7.6厘");
-  assert.equal(creatureSizeRange(26, 46, 0.20000000298023224), "5.2–9.2厘");
-  assert.equal(creatureSizeRange(20, 40, 0.699999988079071), "14–28厘");
-  assert.equal(creatureSizeRange(null, 120, 0.6), null);
-  assert.throws(() => creatureSizeRange(120, 60, 0.6), /minimum size/);
-  assert.throws(() => creatureSizeRange(1, 2, 0.005), /two decimal places/);
+  assert.deepEqual(scaledCreatureSize(30, 50, 0.05000000074505806), { min: 1.5, max: 2.5 });
+  assert.deepEqual(scaledCreatureSize(23, 38, 0.20000000298023224), { min: 4.6, max: 7.6 });
+  assert.deepEqual(scaledCreatureSize(26, 46, 0.20000000298023224), { min: 5.2, max: 9.2 });
+  assert.deepEqual(scaledCreatureSize(20, 40, 0.699999988079071), { min: 14, max: 28 });
+  assert.equal(scaledCreatureSize(null, 120, 0.6), null);
+  assert.throws(() => scaledCreatureSize(120, 60, 0.6), /minimum size/);
+  assert.throws(() => scaledCreatureSize(1, 2, 0.005), /two decimal places/);
 });
 test("tag ancestry preserves class membership and detects cycles", () => {
   const nodes = {
@@ -71,19 +71,19 @@ test("field whitelist and same-category member references are strict", () => {
   const item = recordSchemas["furniture.item"].parse({
     id: 1101,
     name: "手工图桌",
-    quality: 0,
+    rarity: 0,
     image: null,
     description: null,
     encyclopediaEntry: { listed: true },
     category: "furniture",
     kind: "item",
     subcategory: "桌",
-    attributes: { type: null, size: null, colors: null, materials: null },
+    attributes: { type: null, size: null, colors: null, materialTags: null },
   });
   const set = recordSchemas["furniture.set"].parse({
     id: 3,
     name: "套组",
-    quality: 2,
+    rarity: 2,
     image: null,
     description: null,
     encyclopediaEntry: { listed: true },
@@ -95,7 +95,7 @@ test("field whitelist and same-category member references are strict", () => {
   assert.equal(validateModel(content, [3, 1101], null, new Set([0, 2])).all.length, 2);
   assert.throws(() => validateModel(content, [3]), /Exact confirmed catalog membership/);
   assert.throws(() => validateModel(content, [3, 1101], { "furniture.set": 2 }), /count/);
-  assert.throws(() => validateModel(content, [3, 1101], null, new Set([0])), /quality/);
+  assert.throws(() => validateModel(content, [3, 1101], null, new Set([0])), /rarity/);
   Object.assign(item, { source: "extra" });
   assert.throws(() => validateModel(content, [3, 1101]), { name: "ZodError" });
   Reflect.deleteProperty(item, "source");

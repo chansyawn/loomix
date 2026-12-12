@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { filterSelectionValues, flattenFilterOptions, toggleFilterSelection } from "./filter-types";
 import type { FilterGroup } from "./filter-types";
 
@@ -14,13 +15,20 @@ export function listFilterChips<K extends string>(
       const option = flattenFilterOptions(group.options).find((item) => item.value === value);
       return {
         key: `${group.key}-${value}`,
-        label: option?.chipLabel ?? `${group.label}：${option?.label ?? value}`,
+        label: m.filter_chip({
+          group: group.label,
+          value: option?.chipLabel ?? option?.label ?? value,
+        }),
         remove: () =>
           onFilter(group.key, toggleFilterSelection(group, value, false, selected[group.key])),
       };
     }),
   );
   if (search.value)
-    chips.unshift({ key: "q", label: `搜索：${search.value}`, remove: search.clear });
+    chips.unshift({
+      key: "q",
+      label: m.filter_chip({ group: m.search(), value: search.value }),
+      remove: search.clear,
+    });
   return chips;
 }

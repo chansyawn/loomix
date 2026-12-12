@@ -7,9 +7,12 @@ import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
   createViewEncoder,
-  WEBSITE_DATASET_FILE,
+  omnidexDetailId,
+  websiteViewLocales,
+  WebsiteResourceManifestSchema,
+  datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
+  searchIndexFile,
   staticViewPaths,
   viewFile,
   websiteViewPaths,
@@ -61,28 +64,33 @@ export async function writeFixture(directory: string, imageCount = 1, payloads?:
 }
 
 export async function writeDocuments(directory: string, dataset: Dataset, imageIndex: ImageIndex) {
-  const { locale, datasetId } = dataset.context;
+  const { datasetId } = dataset.context;
   async function writeDocument(key: string, data: unknown) {
     const bytes = Buffer.from(JSON.stringify(data));
     await writeFile(path.join(directory, key), bytes);
     return { sha256: sha256(bytes), bytes: bytes.length };
   }
-  const encode = createViewEncoder(imageIndex, locale);
+
   const emptyMap = new Map();
   const viewData: Record<string, unknown> = {
     "home/birthdays": [],
-    "lists/catalog": { rows: [], tags: { roots: [], ancestryByRecord: emptyMap } },
-    "lists/furniture": { items: [], sets: [], typeIcons: emptyMap },
-    "lists/creatures": { items: [], series: [], habitIcons: emptyMap },
-    "lists/miscellaneous": { items: [], utilities: [] },
-    "lists/neighbors": { neighbors: [], galaxies: [] },
-    "lists/starsea": { regions: [], islets: [] },
-    "lists/vignettes": [],
-    "tools/flowers": [],
-    "tools/hair-dyeing": { colors: [], flowersById: emptyMap, groupsByColors: emptyMap },
-    "tools/fertilizer": { blend: {}, index: {}, items: emptyMap },
+    "omnidex/index": { rows: [], tags: { roots: [], ancestryByRecord: emptyMap } },
+    "furniture/index": { items: [], sets: [], typeIcons: emptyMap },
+    "creatures/index": { items: [], series: [], habitIcons: emptyMap },
+    "miscellaneous/index": { items: [], utilities: [] },
+    "neighbors/index": { neighbors: [], galaxies: [] },
+    "starsea/index": { regions: [], islets: [] },
+    "vignettes/index": [],
+    "flowers/index": [],
+    "hair-dyeing/index": {
+      colors: [],
+      colorLabels: emptyMap,
+      flowersById: emptyMap,
+      groupsByColors: emptyMap,
+    },
+    "fertilizer/index": { blend: {}, index: {}, items: emptyMap },
   };
-  const dressUp = {
+  const clothing = {
     items: [],
     outfits: [],
     appearances: [],
@@ -106,11 +114,11 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     tagIdsByItemId: [],
     groupRootIds: { ingredientCategories: [], ingredientColors: [], ingredientQualities: [] },
   };
-  viewData["lists/plants/items"] = { ...plants, view: "items", series: [] };
-  viewData["lists/plants/series"] = { ...plants, view: "series" };
-  viewData["lists/plants/seeds"] = { ...plants, view: "seeds", series: [], products: [] };
-  viewData["lists/plants/stocks"] = { ...plants, view: "stocks" };
-  viewData["lists/dishes/items"] = {
+  viewData["plants/items"] = { ...plants, view: "items", series: [] };
+  viewData["plants/series"] = { ...plants, view: "series" };
+  viewData["plants/seeds"] = { ...plants, view: "seeds", series: [], products: [] };
+  viewData["plants/stocks"] = { ...plants, view: "stocks" };
+  viewData["dishes/items"] = {
     ...dishes,
     view: "items",
     facets: [],
@@ -118,15 +126,15 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     ingredientTags,
     ingredientCandidates: [],
   };
-  viewData["lists/dishes/series"] = { ...dishes, view: "series", facets: [] };
-  viewData["lists/dishes/ingredients"] = { ...dishes, view: "ingredients", ingredientTags };
+  viewData["dishes/series"] = { ...dishes, view: "series", facets: [] };
+  viewData["dishes/ingredients"] = { ...dishes, view: "ingredients", ingredientTags };
   for (const kind of staticViewPaths) {
-    if (kind.startsWith("lists/dress-up/")) viewData[kind] = dressUp;
+    if (kind.startsWith("clothing/")) viewData[kind] = clothing;
     if (kind.startsWith("shops/")) viewData[kind] = { currentShop: null, visibleShops: [] };
   }
   for (const { id, name } of dataset.catalog.items) {
     const record = { id, name };
-    viewData[`details/catalog/${id}`] = {
+    viewData[`omnidex/details/${id}`] = {
       id,
       entry: { ...record, record },
       model: { category: "miscellaneous", detail: {}, navigation: [] },
@@ -134,20 +142,32 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     };
   }
   for (const neighbor of dataset.neighbors.neighbors) {
-    viewData[`details/neighbors/${neighbor.id}`] = {
+    viewData[`neighbors/details/${neighbor.id}`] = {
       id: neighbor.id,
-      neighbor: { ...neighbor, friendshipLevels: [] },
+      neighbor: { ...neighbor, bondLevels: [] },
       islets: { islets: [], unconfirmedRegions: [] },
       vignettes: [],
     };
   }
   const files = [];
-  for (const kind of websiteViewPaths(dataset)) {
-    const file = viewFile(locale, kind);
-    const bytes = Buffer.from(JSON.stringify(encode(kind, viewData[kind])));
-    await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
-    await writeFile(path.join(directory, file), bytes);
-    files.push({ path: file, bytes: bytes.length, sha256: sha256(bytes) });
+  const languages = new Map();
+  for (const locale of websiteViewLocales) {
+    const localized = { ...dataset, context: { ...dataset.context, locale } };
+    const encode = createViewEncoder(imageIndex, locale);
+    for (const kind of websiteViewPaths(dataset)) {
+      const file = viewFile(locale, kind);
+      const document = encode(kind, viewData[kind]);
+      const bytes = Buffer.from(
+        JSON.stringify(omnidexDetailId(kind) === null ? document : [document]),
+      );
+      await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
+      await writeFile(path.join(directory, file), bytes);
+      files.push({ path: file, bytes: bytes.length, sha256: sha256(bytes) });
+    }
+    languages.set(locale, {
+      dataset: await writeDocument(datasetFile(locale), localized),
+      searchIndex: await writeDocument(searchIndexFile(locale), buildSearchIndex(localized)),
+    });
   }
   const inventory = [
     ...new Map(
@@ -160,11 +180,10 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
   const manifest: WebsiteResourceManifest = {
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     datasetId,
-    locale,
+    locale: "zh-CN",
     source: dataset.source,
-    dataset: await writeDocument(WEBSITE_DATASET_FILE, dataset),
     imageIndex: await writeDocument(WEBSITE_IMAGE_INDEX_FILE, imageIndex),
-    searchIndex: await writeDocument(WEBSITE_SEARCH_INDEX_FILE, buildSearchIndex(dataset)),
+    languages: WebsiteResourceManifestSchema.shape.languages.parse(Object.fromEntries(languages)),
     views: { files, imageInventory: await writeDocument(WEBSITE_IMAGE_INVENTORY_FILE, inventory) },
   };
   await writeDocument(WEBSITE_RESOURCE_MANIFEST_FILE, manifest);

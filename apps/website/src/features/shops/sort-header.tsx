@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useRef, useState } from "react";
 import { ArrowDownIcon, ArrowDownUpIcon, ArrowUpIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
@@ -15,8 +16,18 @@ export type PriceSortState = { sort: PriceSort; direction: PriceDirection };
 export type SortChange = (sort: PriceSortState) => void;
 
 const directions = {
-  asc: { label: "升序", icon: ArrowUpIcon },
-  desc: { label: "降序", icon: ArrowDownIcon },
+  asc: {
+    get label() {
+      return m.ascending();
+    },
+    icon: ArrowUpIcon,
+  },
+  desc: {
+    get label() {
+      return m.descending();
+    },
+    icon: ArrowDownIcon,
+  },
 };
 
 const labelClass = "inline-flex items-center gap-1 text-left";

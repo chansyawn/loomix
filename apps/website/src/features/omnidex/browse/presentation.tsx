@@ -1,33 +1,42 @@
+import { m } from "@/paraglide/messages.js";
 import { itemDisplayPresentation } from "../item-display-card";
 import { recordColumns } from "../table-columns";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { categoryNames } from "../data/catalog";
-import type { CatalogBrowseRow } from "./data";
+import { categoryNames } from "../data/omnidex";
+import type { OmnidexBrowseRow } from "./data";
 
-export const catalogListPresentation = {
-  toolbar: { title: "全部", searchLabel: "搜索物品名称", placeholder: "搜索物品名称或拼音…" },
-  ...itemDisplayPresentation(),
-};
+export function omnidexListPresentation() {
+  return {
+    toolbar: {
+      title: m.scope_all(),
+      searchLabel: m.item_search_name(),
+      placeholder: m.item_query_placeholder(),
+    },
+    ...itemDisplayPresentation(),
+  };
+}
 
-export function catalogColumns() {
+export function omnidexColumns() {
   return [
-    ...recordColumns<CatalogBrowseRow>(),
-    textColumn<CatalogBrowseRow>("id", "编号", 112, (record) => record.id),
-    textColumn<CatalogBrowseRow>(
+    ...recordColumns<OmnidexBrowseRow>(),
+    textColumn<OmnidexBrowseRow>("id", m.entry_number(), 112, (record) => record.id),
+    textColumn<OmnidexBrowseRow>(
       "category",
-      "类别",
+      m.category(),
       100,
       (record) => categoryNames[record.category],
     ),
     ...(
       [
-        ["colors", "颜色"],
-        ["materials", "材质"],
-        ["styles", "风格"],
+        ["colors", m.color()],
+        ["materialTags", m.material()],
+        ["styles", m.style()],
       ] as const
     ).map(([key, label]) =>
-      textColumn<CatalogBrowseRow>(key, label, 160, (record) => record[key].join("，")),
+      textColumn<OmnidexBrowseRow>(key, label, 160, (record) =>
+        record[key].map(({ label }) => label).join(" / "),
+      ),
     ),
-    textColumn<CatalogBrowseRow>("description", "介绍", 320, (record) => record.description),
+    textColumn<OmnidexBrowseRow>("description", m.intro(), 320, (record) => record.description),
   ];
 }

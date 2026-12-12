@@ -10,6 +10,7 @@ import type { Tables } from "../decode/tables.ts";
 import { readJson } from "../../../workflow/json.ts";
 import { profile } from "../../../profile.ts";
 import type { EvidenceSource } from "../../evidence/domain-schema.ts";
+import { resolveTagNames } from "./names.ts";
 
 // 提取侧额外保留客户端枚举名，用于解析生态展示键；发布契约不包含该字段。
 export const ClientGameplayTagSchema = GameplayTagSchema.extend({
@@ -23,6 +24,7 @@ export function createClientGameplayTags(
   display: TagDisplay,
   tables: Pick<Tables, "key">,
 ) {
+  const names = resolveTagNames(Object.values(tree), display, tables);
   const tags: ClientGameplayTag[] = Object.entries(tree)
     .map(([key, node]) => {
       if (String(node.TagId) !== key) throw new Error(`GameplayTag key mismatch ${key}`);
@@ -31,11 +33,11 @@ export function createClientGameplayTags(
         internalName: node.TagName,
         enumName: node.EnumName ?? null,
         parentId: node.ParentId === 4294967295 ? null : node.ParentId,
-        displayName: tables.key(display[node.TagId]?.nameInGame?.textId),
+        displayName: tables.key(names.get(node.TagId)!.textId),
       });
     })
     .sort((a, b) => a.id - b.id);
-  return { tags, index: createGameplayTagIndex(tags) };
+  return { tags, index: createGameplayTagIndex(tags), names };
 }
 
 export function loadClientGameplayTags(work: string, tables: Tables) {
@@ -56,9 +58,9 @@ export function loadClientGameplayTags(work: string, tables: Tables) {
       file: entry.Source,
       pathId: String(entry.PathID),
     }));
-    const textId = tagDisplay[id]?.nameInGame?.textId;
+    const textId = catalog.names.get(id)!.textId;
     const text = textId ? tables.textmap[hashTextKey(textId)] : undefined;
-    if (text?.nameZh)
+    if (text)
       result.push({
         kind: "table",
         file: "prepared/ed.obb",

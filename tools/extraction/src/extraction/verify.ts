@@ -12,7 +12,7 @@ import { verifyCatalogSources } from "../verify/catalog.ts";
 import { verifyCatalogReferences } from "../verify/catalog-references.ts";
 import { verifyAppearanceUnlockCards } from "../verify/appearance-unlock-cards.ts";
 import { verifyPurchaseOffers } from "../verify/purchases.ts";
-import { verifyRecyclePrices } from "../verify/recycle.ts";
+import { verifySellPrices } from "../verify/sell-prices.ts";
 import { verifyCraftingRelations } from "../verify/crafting.ts";
 import { verifyCookingRecipes } from "../verify/cooking.ts";
 import { verifyClientIconSources } from "../verify/client-icons.ts";
@@ -26,7 +26,7 @@ import { verifyHouseUpgrades } from "../verify/house-upgrades.ts";
 import { verifyNeighborImages } from "../verify/neighbor-images.ts";
 import { verifyStarseaSources } from "../verify/starsea.ts";
 import { verifyVignettes } from "../verify/vignettes.ts";
-import { verifyFlowerHybridization } from "../verify/flower-hybridization.ts";
+import { verifyFlowerBreeding } from "../verify/flower-breeding.ts";
 import { verifyHairDyeing } from "../verify/hair-dyeing.ts";
 import { readFertilizerBlend } from "./source/fertilizer-blend/read.ts";
 import { loadClientGameplayTags } from "./source/gameplay-tags/client.ts";
@@ -37,7 +37,7 @@ import {
 } from "../verify/acquisition-hints.ts";
 import type { IndexedAsset } from "./types.ts";
 import { profile } from "../profile.ts";
-import { verifyFriendship } from "../verify/friendship.ts";
+import { verifyBond } from "../verify/bond.ts";
 import { readMemoEntries } from "./source/neighbors/memo-entries.ts";
 
 export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void {
@@ -68,7 +68,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     observations.diagnostics.purchases,
     readGlennsShopUi(source, index, tables),
   );
-  verifyRecyclePrices(dataset.catalog, fieldEvidence.fields, tables);
+  verifySellPrices(dataset.catalog, fieldEvidence.fields, tables);
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
   verifyPublishedAcquisitionHints(dataset.catalog, fieldEvidence.fields, tables);
   verifyStarseaSources(dataset, observations.starsea.diagnostics, tables);
@@ -125,7 +125,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     observations.hairDyeing.diagnostics,
     fieldEvidence.fields,
   );
-  verifyFlowerHybridization(dataset.catalog, fieldEvidence.fields, bundle.flowerHybridization);
+  verifyFlowerBreeding(dataset.catalog, fieldEvidence.fields, bundle.flowerBreeding);
   verifyCollectionFields(observations.diagnostics.collection, tables);
   for (const proof of observations.detailProofs) verifyProofSources(proof, tables);
   verifyPlantings(observations.diagnostics.collection, tables, fieldEvidence.fields);
@@ -137,7 +137,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     )!;
     assert.deepEqual(
       item.growth.stages,
-      growth.stages.map(({ id, plantId }) => ({ id, plantId })),
+      growth.stages.map(({ stageItemId, relatedPlantId }) => ({ stageItemId, relatedPlantId })),
       "Published planting stage relationships",
     );
     assert.equal(item.growth.kind, growth.kind, "Published growth kind");
@@ -162,7 +162,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     }
   }
   verifyNeighborDetails(observations.neighbors, tables);
-  verifyFriendship(dataset, tables, readMemoEntries(source), fieldEvidence.fields);
+  verifyBond(dataset, tables, readMemoEntries(source), fieldEvidence.fields);
   verifyNeighborImages(
     observations.neighborImages,
     observations.neighbors,
@@ -182,7 +182,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     profile.cookingRecipeItems.expected,
   );
   assert.deepEqual(
-    cookingItems.filter((item) => !item.image).map((item) => [item.id, item.productId]),
+    cookingItems.filter((item) => !item.image).map((item) => [item.id, item.dishId]),
     [],
     "Missing cooking recipe item images",
   );

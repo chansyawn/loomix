@@ -1,0 +1,283 @@
+import { expect, test } from "vite-plus/test";
+import { addFixtureRecords, imageIndexFixture, catalogFixture } from "./fixture";
+import {
+  plantItemFixture,
+  plantSeedFixture,
+  plantSeriesFixture,
+  plantsDataFixture,
+} from "@/features/plants/fixture";
+import { omnidexDetailFixture } from "./fixture";
+import { entryOverview } from "../entry-detail/entry-overview";
+import { omnidexEntryLocation, relatedItemLocation } from "../entry-location";
+import { omnidexEntryDetail } from "../entry-detail/omnidex-entry-detail";
+import { omnidexCardDetails } from "../entry-detail/card-data";
+
+test("菜谱与秘方从关联入口进入产物的菜谱卡章节，缺图时使用成品前景", () => {
+  const { catalog, gameplayTags } = catalogFixture();
+  const dish = {
+    kind: "dish",
+    image: { assetId: "dish.webp", variant: "icon" },
+    cookingRecipe: {
+      slots: [],
+      cookware: null,
+      difficultyId: null,
+      cookwareId: null,
+      difficulty: null,
+      tastes: null,
+      unlockCondition: null,
+      chanceSource: null,
+    },
+  };
+  const card = {
+    kind: "cookingRecipeItem",
+    front: { background: { assetId: "recipe.webp", variant: "card-background" } },
+  };
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    { ...dish, id: 2010065, name: "菌菇汤" },
+    { ...dish, id: 2010056, name: "竹香苹果冰" },
+    {
+      ...card,
+      id: 2110065,
+      name: "菜谱：菌菇汤",
+      dishId: 2010065,
+      image: { assetId: "card.webp", variant: "icon" },
+    },
+    { ...card, id: 2110056, name: "秘方：竹香苹果冰", dishId: 2010056 },
+  );
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  expect(data.index.rows.map(({ id }) => id)).toEqual([2010056, 2010065]);
+  expect(
+    data.view.dishes.items.map(({ recipeItems }) => recipeItems.map(({ face }) => face.foreground)),
+  ).toEqual([["card.webp"], ["dish.webp"]]);
+  for (const { id, recipeItems } of data.view.dishes.items) {
+    const [recipe] = recipeItems;
+    const target = {
+      to: "/omnidex/$id",
+      params: { id: String(id) },
+      search: {},
+      hash: "cooking-recipe-cards",
+    };
+    expect(recipe.face.background?.file).toBe("recipe.webp");
+    expect(relatedItemLocation(data.view.ingredientItemsById.get(recipe.id)!)).toEqual(target);
+    expect(data.view.ingredientItemsById.get(recipe.id)?.browsable).toBe(false);
+    expect(omnidexEntryLocation({ id })).not.toHaveProperty("hash");
+    expect(() => omnidexEntryDetail(data, recipe.id)).toThrow();
+  }
+});
+
+test("花色按 ID 去重并链接，保留独立的通用颜色", () => {
+  const { catalog, gameplayTags } = catalogFixture();
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    { id: 10, kind: "plant", name: "黄花", flowerColors: ["黄"], colors: ["黄"] },
+    { id: 11, kind: "plant", name: "双色花", flowerColors: ["紫", "黄"], colors: ["黄", "绿"] },
+    { id: 12, kind: "furniture", name: "黄椅", colors: ["黄"] },
+  );
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  const yellowId = gameplayTags.tags.find((tag) => tag.internalName === "黄")!.id;
+  const yellow = { id: yellowId, name: "黄", filterable: true };
+  const groups = (id: number) => entryOverview(data, data.index.byId.get(id)!).tagGroups;
+  expect(groups(10)).toEqual([{ label: "花色", tags: [yellow] }]);
+  expect(groups(11)).toMatchObject([
+    {
+      label: "花色",
+      tags: [
+        {
+          id: gameplayTags.tags.find((tag) => tag.internalName === "紫")!.id,
+          name: "紫",
+          filterable: true,
+        },
+        yellow,
+      ],
+    },
+    { label: "颜色", tags: [{ name: "绿" }] },
+  ]);
+  expect(groups(12)).toEqual([{ label: "颜色", tags: [yellow] }]);
+});
+
+test("同一家具的卡片各自关联卡集提示和来源树木", () => {
+  const { catalog, gameplayTags } = catalogFixture();
+  const card = {
+    kind: "inspoCard",
+    craftingRecipe: { productItemId: 1, craftingMaterials: null },
+    front: { background: { assetId: "card.webp", variant: "card-background" } },
+  };
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    { id: 1, kind: "furniture", name: "椅子" },
+    {
+      ...card,
+      id: 2,
+      name: "椅子卡甲",
+      description: "绘有木椅的创想卡。\n用于学习制作木椅。",
+      inspoBoxId: 10,
+      acquisitionHints: ["伐木"],
+    },
+    { ...card, id: 3, name: "椅子卡乙", inspoBoxId: null },
+    { id: 4, kind: "plant", name: "银杏树", drops: [{ itemId: 2, source: "felling" }] },
+    { id: 5, kind: "plant", name: "其他树", drops: [{ itemId: 1, source: "fruit" }] },
+  );
+  catalog.inspoBoxes.push({ id: 10, name: "椅子卡集", acquisitionHint: "星屿商店", image: null });
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  const model = omnidexEntryDetail(data, 1);
+  expect(model).toMatchObject({
+    detail: {
+      record: {
+        inspoCards: [
+          {
+            id: 2,
+            description: "绘有木椅的创想卡。\n用于学习制作木椅。",
+            acquisitionHints: ["伐木"],
+            inspoBoxName: "椅子卡集",
+            inspoBoxHint: "星屿商店",
+          },
+          { id: 3, description: null, inspoBoxName: null, inspoBoxHint: null },
+        ],
+      },
+    },
+  });
+  expect(omnidexCardDetails(data, model).cardDetails).toMatchObject({
+    2: { trees: [{ id: 4, name: "银杏树" }] },
+    3: { trees: [] },
+  });
+});
+
+test("共享目录为植物、种子和系列保留独立详情及公共字段", () => {
+  const { catalog, gameplayTags } = catalogFixture({
+    plants: plantsDataFixture({
+      items: [plantItemFixture({ id: 1, name: "作物", plantType: "crop" })],
+      series: [plantSeriesFixture({ id: 10, name: "作物系列", plantIds: [1] })],
+      seeds: [
+        plantSeedFixture({
+          id: 20,
+          name: "作物种子",
+          plantIds: [1],
+          growth: {
+            kind: "crop",
+            initialStageIds: [21],
+            regrowthStageIds: [],
+            matureStages: [{ stageId: 21, tag: null, rank: null }],
+            witheredStageId: null,
+            harvestCount: 1,
+            stages: [{ stageItemId: 21, name: "成熟", image: null, relatedPlantId: 1 }],
+          },
+        }),
+      ],
+    }),
+  });
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  expect(data.index.rows).toHaveLength(4);
+  expect(data.index.byId.get(10)?.record).toMatchObject({ memberKind: "plant", memberIds: [1] });
+  expect(omnidexEntryDetail(data, 10)).toMatchObject({
+    category: "plants",
+    detail: { kind: "series", record: { id: 10 } },
+  });
+  for (const [id, kind] of [
+    [1, "item"],
+    [20, "seed"],
+    [21, "growthStage"],
+    [10, "series"],
+  ] as const) {
+    const row = data.index.byId.get(id)!;
+    expect(omnidexEntryLocation(row)).toEqual({
+      to: "/omnidex/$id",
+      params: { id: String(id) },
+      search: {},
+    });
+    expect(omnidexEntryDetail(data, id)).toMatchObject({
+      category: "plants",
+      detail: { kind, record: { id } },
+    });
+  }
+  expect(entryOverview(data, data.index.byId.get(1)!).memberships).toMatchObject([{ id: 10 }]);
+  expect(entryOverview(data, data.index.byId.get(20)!).memberships).toEqual([]);
+});
+
+test("同名的玩家款和友邻款共享配对和套装导航，导航只含正式成员", () => {
+  const { catalog, gameplayTags } = catalogFixture();
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    {
+      id: 40,
+      name: "露草斗笠",
+      kind: "neighborOutfit",
+      category: "帽子",
+      neighborId: 1010,
+      playerItemId: 41,
+      bodyTypes: ["medium", "big"],
+    },
+    { id: 41, name: "露草斗笠", kind: "clothing", category: "帽子" },
+    { id: 42, name: "露草上衣", kind: "clothing" },
+    { id: 43, name: "露草耕种", memberKind: "clothing", memberIds: [41, 42] },
+    { id: 44, name: "露草外观", kind: "appearance" },
+  );
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  expect(omnidexEntryDetail(data, 40)).toMatchObject({
+    category: "clothing",
+    detail: {
+      kind: "neighborOutfit",
+      record: { id: 40 },
+      slotName: "帽子",
+      modelSizes: "中型、大型",
+    },
+    navigation: [
+      { label: "同款服饰", entries: [{ id: 41, label: "玩家款 · 露草斗笠" }] },
+      { label: "玩家款所属套装 · 露草耕种", entries: [{ id: 43 }, { id: 41 }, { id: 42 }] },
+    ],
+  });
+  expect(entryOverview(data, data.index.byId.get(40)!).memberships).toEqual([]);
+  expect(omnidexEntryDetail(data, 41)).toMatchObject({
+    category: "clothing",
+    detail: {
+      kind: "item",
+      record: { id: 41 },
+    },
+    navigation: [
+      { label: "同款服饰", entries: [{ id: 40, label: "友邻款 · 露草斗笠", image: null }] },
+      { label: "同套装 · 露草耕种", entries: [{ id: 43 }, { id: 42 }] },
+    ],
+  });
+  expect(omnidexEntryDetail(data, 43).navigation).toMatchObject([
+    { entries: [{ id: 41 }, { id: 42 }] },
+  ]);
+  expect(omnidexEntryDetail(data, 44).navigation).toEqual([]);
+});
+
+test("多件友邻款与同一玩家款逐一互切", () => {
+  const { catalog, gameplayTags } = catalogFixture();
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    { id: 40, name: "友邻帽子甲", kind: "neighborOutfit", playerItemId: 42 },
+    { id: 41, name: "友邻帽子乙", kind: "neighborOutfit", playerItemId: 42 },
+    { id: 42, name: "玩家帽子", kind: "clothing" },
+  );
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  for (const id of [40, 41]) {
+    expect(omnidexEntryDetail(data, id).navigation).toMatchObject([{ entries: [{ id: 42 }] }]);
+  }
+  expect(omnidexEntryDetail(data, 42).navigation).toMatchObject([
+    { entries: [{ id: 40 }, { id: 41 }] },
+  ]);
+});
+
+test("友邻款的对应玩家物品为空、缺失或仅供引用时不生成链接", () => {
+  const { catalog, gameplayTags } = catalogFixture();
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    { id: 40, name: "无对应款", kind: "neighborOutfit", neighborId: 1010 },
+    { id: 41, name: "目标缺失", kind: "neighborOutfit", playerItemId: 43 },
+    { id: 42, name: "目标仅供引用", kind: "neighborOutfit", playerItemId: 44 },
+    { id: 44, name: "仅供引用的玩家款", kind: "reference" },
+  );
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  for (const id of [40, 41, 42]) {
+    expect(omnidexEntryDetail(data, id).navigation).toEqual([]);
+  }
+});

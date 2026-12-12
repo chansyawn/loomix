@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { useId } from "react";
 import { Button } from "@/ui/components/button";
@@ -34,6 +35,7 @@ export function FilterTreeOption({
   onToggleValue: (value: string, checked: boolean) => void;
   onExpandedChange: (value: string, open: boolean) => void;
 }) {
+  const label = option.label;
   const id = useId();
   const selectable = option.selectable !== false;
   const children = option.children ?? [];
@@ -59,7 +61,9 @@ export function FilterTreeOption({
         {children.length > 0 ? (
           <CollapsibleTrigger
             render={<Button variant="ghost" size="icon-xs" />}
-            aria-label={`${isOpen ? "收起" : "展开"}${option.label}`}
+            aria-label={
+              isOpen ? m.collapse_group({ label: label }) : m.expand_all({ label: label })
+            }
           >
             {isOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
           </CollapsibleTrigger>
@@ -87,11 +91,11 @@ export function FilterTreeOption({
               )}
             >
               <ConceptIcon icon={option.icon} />
-              {option.label}
+              {label}
             </FieldLabel>
           </Field>
         ) : (
-          <span className="min-w-0 flex-1 py-1.5 text-sm font-medium">{option.label}</span>
+          <span className="min-w-0 flex-1 py-1.5 text-sm font-medium">{label}</span>
         )}
         {option.count !== undefined && (
           <span

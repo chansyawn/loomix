@@ -1,8 +1,7 @@
 import {
-  WEBSITE_DATASET_FILE,
   WEBSITE_IMAGE_INDEX_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
   isViewFile,
+  isLocalizedResourceDocument,
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
 } from "@loomix/schema/website-resources";
@@ -15,9 +14,7 @@ import { pipeline } from "node:stream/promises";
 const documentPaths = new Set([
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WEBSITE_DATASET_FILE,
   WEBSITE_IMAGE_INDEX_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
 ]);
 
 async function serveResource(
@@ -39,7 +36,12 @@ async function serveResource(
   const relativePath = pathname.slice("/resources/".length);
   const version = /^releases\/([a-f0-9]{64})\/(.+)$/.exec(relativePath);
   const key = version?.[2] ?? relativePath;
-  if (!documentPaths.has(key) && !isViewFile(key) && !/^assets\/[a-f0-9]{64}\.webp$/.test(key)) {
+  if (
+    !documentPaths.has(key) &&
+    !isViewFile(key) &&
+    !isLocalizedResourceDocument(key) &&
+    !/^assets\/[a-f0-9]{64}\.webp$/.test(key)
+  ) {
     response.writeHead(404).end();
     return;
   }

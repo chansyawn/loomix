@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
+import { format } from "vite-plus/fmt";
 import { parseReleaseBase } from "@loomix/resources/release";
 import { HashSchema } from "@loomix/schema/common";
 import {
+  OmnidexShardStartsSchema,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   WebsiteResourceFormatVersionSchema,
 } from "@loomix/schema/website-resources";
@@ -11,17 +13,20 @@ import { z } from "zod";
 
 const resourceBindingSchema = z.strictObject({
   formatVersion: WebsiteResourceFormatVersionSchema,
-  locale: z.enum(["zh-CN", "en-US"]),
+  locale: z.literal("zh-CN"),
   gameVersion: z.string().min(1),
+  omnidexShardStarts: OmnidexShardStartsSchema,
 });
 export type ResourceBinding = z.infer<typeof resourceBindingSchema>;
 const publishedAddressSchema = resourceBindingSchema.extend({
   resourceBaseUrl: z.string(),
   manifestSha256: HashSchema,
   formatVersion: z.number().int().positive(),
+  omnidexShardStarts: OmnidexShardStartsSchema.optional(),
 });
+export type PublishedAddress = z.infer<typeof publishedAddressSchema>;
 export type PublishedResourceBinding = ResourceBinding &
-  Pick<z.infer<typeof publishedAddressSchema>, "resourceBaseUrl" | "manifestSha256">;
+  Pick<PublishedAddress, "resourceBaseUrl" | "manifestSha256">;
 
 export function resourceAddressConfigPath(websiteRoot: string): string {
   return path.join(websiteRoot, "resource-address.json");
@@ -34,12 +39,11 @@ function parsePublishedAddress(input: unknown) {
 
 export function parseResourceAddressConfig(input: unknown): PublishedResourceBinding {
   const { resourceBaseUrl, manifestSha256, ...binding } = parsePublishedAddress(input);
-  const current = resourceBindingSchema.safeParse(binding);
-  if (!current.success)
+  if (binding.formatVersion !== WEBSITE_RESOURCE_FORMAT_VERSION)
     throw new Error(
       `网站资源绑定为 f${binding.formatVersion}，当前格式为 f${WEBSITE_RESOURCE_FORMAT_VERSION}。请发布当前格式的资源并更新绑定。`,
     );
-  return { resourceBaseUrl, manifestSha256, ...current.data };
+  return { resourceBaseUrl, manifestSha256, ...resourceBindingSchema.parse(binding) };
 }
 
 interface ResourceAddressConfigUpdate extends ReturnType<typeof parsePublishedAddress> {
@@ -83,9 +87,11 @@ export async function withResourceAddressConfig<T>(
       async commit(binding) {
         if (committed) throw new Error("网站资源地址配置已经提交");
         const config = parseResourceAddressConfig(binding);
+        const { code, errors } = await format(address, JSON.stringify(config));
+        if (errors.length) throw new Error(`网站资源地址配置格式化失败：${errors[0]!.message}`);
         const file = await open(temporary, "wx");
         try {
-          await file.writeFile(JSON.stringify(config, null, 2) + "\n");
+          await file.writeFile(code);
         } finally {
           await file.close();
         }

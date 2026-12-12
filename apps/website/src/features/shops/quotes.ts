@@ -1,13 +1,14 @@
+import { m } from "@/paraglide/messages.js";
 import type { createImageResolver } from "@loomix/schema/assets";
 import type {
   Item,
   ListedItem,
   PurchaseOffer,
   PurchasePrice,
-  RecyclePrice,
+  SellPrice,
   Shop,
 } from "@loomix/schema/catalog";
-import { createRecyclePricePresenter, type RecycleDisplayPrice } from "./recycle-price";
+import { createSellPricePresenter, type SellDisplayPrice } from "./sell-price";
 
 export type ResolveImage = ReturnType<typeof createImageResolver>;
 export type PriceCurrency = { name: string; image: string | null };
@@ -61,10 +62,10 @@ export function commonPurchaseNote(offers: readonly PurchaseOffer[]) {
 
 type SourceKind = NonNullable<PurchaseOffer["sources"]>[number]["kind"];
 
-const sourceNames = new Map<SourceKind, string>([
-  ["dailyRefresh", "每日刷新"],
-  ["fixedShelf", "固定货架"],
-  ["cropSeed", "种子货架"],
+const sourceNames = new Map<SourceKind, () => string>([
+  ["dailyRefresh", m.daily_refresh],
+  ["fixedShelf", m.fixed_shelf],
+  ["cropSeed", m.seed_shelf],
 ]);
 
 export function purchaseSourceLabels(shop: Shop, offers: readonly PurchaseOffer[]): string[] {
@@ -76,11 +77,12 @@ export function purchaseSourceLabels(shop: Shop, offers: readonly PurchaseOffer[
       tabsByKind.set(kind, ids);
     }
   }
-  return Array.from(sourceNames).flatMap(([kind, name]) => {
+  return Array.from(sourceNames).flatMap(([kind, label]) => {
+    const name = label();
     const ids = tabsByKind.get(kind);
     if (!ids) return [];
     const tabs = shop.tabs?.filter(({ id }) => ids.has(id)).map((tab) => tab.name) ?? [];
-    return [tabs.length ? `${name} · ${tabs.join("、")}` : name];
+    return [tabs.length ? `${name} · ${tabs.join(m.list_separator())}` : name];
   });
 }
 
@@ -97,7 +99,7 @@ export function purchasePriceTiers(price: Extract<PurchasePrice, { kind: "dailyP
   }
   return ranges.map(({ first, last, amount }) => {
     const count = first === last ? first : `${first}–${last}`;
-    return { label: `第 ${count} 次`, amount };
+    return { label: m.price_tier({ count }), amount };
   });
 }
 
@@ -105,45 +107,45 @@ export function formatPurchasePrice(price: PurchasePrice, currency?: string): st
   const unit = currency ? ` ${currency}` : "";
   if (price.kind === "fixed") return `${price.amount}${unit}`;
   const labels = purchasePriceTiers(price).map(({ label, amount }) => `${label} ${amount}${unit}`);
-  return `当日${labels.join("，")}`;
+  return m.price_today({ labels: labels.join(m.clause_separator()) });
 }
 
-export type ShopRecycleQuote = {
+export type ShopSellQuote = {
   shop: Shop;
-  price: RecycleDisplayPrice;
+  price: SellDisplayPrice;
   currency: PriceCurrency;
 };
 
-export function itemRecycleQuotes(
-  records: readonly RecyclePrice[],
+export function itemSellQuotes(
+  records: readonly SellPrice[],
   id: number,
   shops: readonly Shop[],
   items: readonly Item[],
   image: ResolveImage,
-): ShopRecycleQuote[] {
-  return indexItemRecycleQuotes(records, new Set([id]), shops, items, image).get(id) ?? [];
+): ShopSellQuote[] {
+  return indexItemSellQuotes(records, new Set([id]), shops, items, image).get(id) ?? [];
 }
 
-export function indexItemRecycleQuotes(
-  records: readonly RecyclePrice[],
+export function indexItemSellQuotes(
+  records: readonly SellPrice[],
   ids: ReadonlySet<number>,
   shops: readonly Shop[],
   items: readonly Item[],
   image: ResolveImage,
 ) {
-  const quotes = new Map<number, ShopRecycleQuote[]>();
+  const quotes = new Map<number, ShopSellQuote[]>();
   const selected = records.filter(({ itemId }) => ids.has(itemId));
   if (!selected.length) return quotes;
   const shopsById = new Map(shops.map((shop) => [shop.id, shop]));
   const itemsById = new Map(items.map((item) => [item.id, item]));
-  const presentRecyclePrice = createRecyclePricePresenter(records);
+  const presentSellPrice = createSellPricePresenter(records);
   for (const { itemId, shopId, currencyItemId, price } of selected) {
     const shop = shopsById.get(shopId);
     const currency = itemsById.get(currencyItemId);
     if (!shop || !currency) continue;
     const row = {
       shop,
-      price: presentRecyclePrice(price, itemsById.get(itemId)),
+      price: presentSellPrice(price, itemsById.get(itemId)),
       currency: priceCurrency(currency, image),
     };
     const group = quotes.get(itemId);

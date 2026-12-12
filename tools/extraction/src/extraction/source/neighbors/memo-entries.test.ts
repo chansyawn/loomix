@@ -34,7 +34,7 @@ test("章节入口须属于章节，且恰有一个匹配角色和等级的亲�
       },
     },
   });
-  for (const chapter of profile.friendshipChapters) {
+  for (const chapter of profile.bondChapters) {
     const ids = chapter.entries.map((_, index) => chapter.id * 1000 + index + 1);
     asset(chapter.asset, { id: chapter.id, alltaskid: ids });
     chapter.entries.forEach((name, index) =>
@@ -42,7 +42,7 @@ test("章节入口须属于章节，且恰有一个匹配角色和等级的亲�
     );
   }
   write("bindata-manifest", manifest);
-  const chapter = profile.friendshipChapters[0];
+  const chapter = profile.bondChapters[0];
   const name = chapter.entries[0];
   const id = chapter.id * 1000 + 1;
   const entries = readMemoEntries(source);
@@ -55,14 +55,14 @@ test("章节入口须属于章节，且恰有一个匹配角色和等级的亲�
     [chapter.npcId, 5],
   ] as const) {
     write(name, task(chapter.id, id, npc, level));
-    expect(() => readMemoEntries(source)).toThrow("Friendship entry");
+    expect(() => readMemoEntries(source)).toThrow("Bond entry");
   }
   const duplicate = task(chapter.id, id, chapter.npcId, 4);
   duplicate.gettaskconditiontree.childList.nodeList.push(
     duplicate.gettaskconditiontree.childList.nodeList[1]!,
   );
   write(name, duplicate);
-  expect(() => readMemoEntries(source)).toThrow("Expected one friendship gate");
+  expect(() => readMemoEntries(source)).toThrow("Expected one bond gate");
   write(name, task(chapter.id, id, chapter.npcId, 4));
   write(chapter.asset, { id: chapter.id, alltaskid: [] });
   expect(() => readMemoEntries(source)).toThrow("member");

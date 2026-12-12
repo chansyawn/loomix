@@ -12,6 +12,6 @@ test("友邻详情的地点和小栖地随同一份文档加载", async () => {
   await expect(detail.readIslets()).resolves.toEqual({ islets: [], unconfirmedRegions: [] });
   await expect(detail.readVignettes()).resolves.toEqual([]);
   expect(request).toHaveBeenCalledExactlyOnceWith(
-    expect.stringMatching(/\/details\/neighbors\/1\.json$/),
+    expect.stringMatching(/\/neighbors\/details\/1\.json$/),
   );
 });

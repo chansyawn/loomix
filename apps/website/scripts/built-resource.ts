@@ -1,5 +1,6 @@
+import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import { readFile } from "node:fs/promises";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 import { verifyPublishedManifest } from "@loomix/resources/release";
 import {
   parseResourceAddressConfig,
@@ -19,7 +20,8 @@ export function verifyResourceBinding(
 ): PublishedResourceBinding {
   const binding = parseResourceAddressConfig(input);
   for (const key of Object.keys(binding) as (keyof PublishedResourceBinding)[]) {
-    if (binding[key] !== expected[key]) throw new Error(`网站构建的资源绑定不符：${key}`);
+    if (!isDeepStrictEqual(binding[key], expected[key]))
+      throw new Error(`网站构建的资源绑定不符：${key}`);
   }
   return binding;
 }
@@ -36,6 +38,7 @@ export async function verifyBuiltResource(
   request: typeof fetch = fetch,
   file?: URL,
   expected?: PublishedResourceBinding,
+  requireTranslations = false,
 ) {
   const binding = await verifyLocalBuiltResource(file, expected);
   const { manifest } = await verifyPublishedManifest(
@@ -45,12 +48,19 @@ export async function verifyBuiltResource(
     binding.manifestSha256,
   );
   verifyResourceVersion(binding, manifest);
+  if (
+    requireTranslations &&
+    !translatedWebsiteLocales.every((locale) => manifest.languages[locale])
+  )
+    throw new Error("网站部署需要包含四种语言的网站资源版本");
   return binding;
 }
 
 if (import.meta.main) {
   const { values } = parseArgs({ options: { local: { type: "boolean" } } });
-  const binding = values.local ? await verifyLocalBuiltResource() : await verifyBuiltResource();
+  const binding = values.local
+    ? await verifyLocalBuiltResource()
+    : await verifyBuiltResource(fetch, undefined, undefined, true);
   console.log(
     `Verified built resource binding: ${binding.resourceBaseUrl} (${binding.manifestSha256})`,
   );

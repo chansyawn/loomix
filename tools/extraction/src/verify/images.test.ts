@@ -105,7 +105,7 @@ test("删除候选或篡改绑定及其生产审计仍被独立配置和尺寸�
   ).toThrow("Independent image configuration");
 });
 
-test("从源表核对友邻装扮的云朵占位图与缺图原因", ({ onTestFinished }) => {
+test("从源表核对友邻服饰的云朵占位图与缺图原因", ({ onTestFinished }) => {
   const references = ["UISprite/Load/Item/Cloud", "uisprite\\load\\item\\cloud.png"];
   const fixture = createFixture({ 334: [[1, null, null, null, references[1]!, references[0]!]] });
   onTestFinished(fixture.cleanup);

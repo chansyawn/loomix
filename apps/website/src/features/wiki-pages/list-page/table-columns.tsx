@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 
 export interface ListColumnMetadata {
@@ -19,7 +20,7 @@ export function TextCell({ value }: { value: string | number | null | undefined 
       {value}
     </span>
   ) : (
-    <span className="text-muted-foreground">未提供</span>
+    <span className="text-muted-foreground">{m.missing()}</span>
   );
 }
 

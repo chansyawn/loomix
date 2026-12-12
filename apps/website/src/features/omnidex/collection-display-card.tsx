@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import { catalogEntryLocation } from "./entry-location";
+import { omnidexEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 
 const cardSize = { aspectRatio: 7 / 4, captionHeightRem: 2.25 };
@@ -26,7 +26,7 @@ export function CollectionDisplayCard({
 
   return (
     <Link
-      {...catalogEntryLocation(collection)}
+      {...omnidexEntryLocation(collection)}
       state={{ omnidexOrigin: origin }}
       className="block min-w-0 rounded-3xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >

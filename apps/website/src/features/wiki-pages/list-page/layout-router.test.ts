@@ -32,7 +32,7 @@ const vignettes = createRoute({
 });
 const routeTree = root.addChildren([neighbors, starsea, vignettes]);
 const routes = [
-  { path: "/neighbors", schema: neighborsSearchSchema, filter: { galaxy: "禾夏" } },
+  { path: "/neighbors", schema: neighborsSearchSchema, filter: { galaxy: "1" } },
   { path: "/starsea", schema: starseaSearchSchema, filter: { region: 12 } },
   { path: "/vignettes", schema: vignetteSearchSchema, filter: { site: "land" } },
 ] as const;

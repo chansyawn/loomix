@@ -56,7 +56,7 @@ function fixture() {
         ...context,
         formatVersion: format === "previous-views" ? 47 : WEBSITE_RESOURCE_FORMAT_VERSION,
         source,
-        searchIndex: digest,
+        languages: { "zh-CN": { dataset: digest, searchIndex: digest } },
         views: {
           ...(format === "previous-views" && { formatVersion: 1 }),
           files:

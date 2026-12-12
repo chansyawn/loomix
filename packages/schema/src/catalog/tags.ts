@@ -2,7 +2,7 @@ import type { GameplayTagIndex } from "../gameplay-tags/index.ts";
 
 const facets = {
   colors: "颜色",
-  materials: "材质",
+  materialTags: "材质",
   styles: "艺术风格",
   origins: "产区分类",
 } as const;

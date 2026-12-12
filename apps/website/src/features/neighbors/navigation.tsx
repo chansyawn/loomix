@@ -2,9 +2,16 @@ import { Link, defaultParseSearch, useRouter, useRouterState } from "@tanstack/r
 import type { ParsedLocation } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { UsersRoundIcon } from "lucide-react";
+import { m } from "@/paraglide/messages.js";
 import { neighborsSearchSchema } from "./search";
 
-export const neighborsItem = { title: "友邻", to: "/neighbors", icon: UsersRoundIcon } as const;
+export const neighborsItem = {
+  get title() {
+    return m.nav_neighbors();
+  },
+  to: "/neighbors",
+  icon: UsersRoundIcon,
+} as const;
 
 type NeighborsOrigin = { href: string; index: number };
 

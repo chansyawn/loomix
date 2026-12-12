@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ImageRefSchema } from "../assets/index.ts";
 import { IdSchema } from "../common/identity.ts";
 
-export const VignetteTextSchema = z.strictObject({ zh: z.string().min(1), en: z.string().min(1) });
+const text = z.string().min(1);
 const size = z.strictObject({ width: IdSchema, height: IdSchema });
 const target = z.union([
   z.strictObject({ itemId: IdSchema }),
@@ -14,17 +14,18 @@ const requirement = z.strictObject({
   support: target.nullable(),
   quantity: z.strictObject({ configured: IdSchema, displayed: IdSchema }),
   area: size.nullable(),
-  label: VignetteTextSchema,
+  label: text,
   examples: example.array(),
 });
-const rule = z.strictObject({ ruleId: IdSchema, text: VignetteTextSchema.nullable() });
+const rule = z.strictObject({ ruleId: IdSchema, text: text.nullable() });
 const placementRule = z.discriminatedUnion("kind", [
   rule.extend({ kind: z.literal("adjacent"), targets: target.array().min(2) }),
   rule.extend({ kind: z.literal("near-water"), target }),
 ]);
 export const VignetteSchema = z.strictObject({
   id: IdSchema,
-  name: VignetteTextSchema,
+  name: text,
+  aliases: text.array(),
   illustration: ImageRefSchema.extend({ variant: z.literal("illustration") }),
   stars: z.number().int().min(1).max(3),
   footprint: size,
@@ -33,11 +34,11 @@ export const VignetteSchema = z.strictObject({
   placementRules: placementRule.array(),
   creatureItemId: IdSchema.nullable(),
   neighborId: IdSchema.nullable(),
-  taskPlacementHints: VignetteTextSchema.array(),
+  taskPlacementHints: text.array(),
 });
 export const VignettesSchema = z.strictObject({
   templates: VignetteSchema.array(),
-  fallbackItems: z.strictObject({ id: IdSchema, name: VignetteTextSchema }).array(),
+  fallbackItems: z.strictObject({ id: IdSchema, name: text }).array(),
 });
 export type Vignette = z.infer<typeof VignetteSchema>;
 export type Vignettes = z.infer<typeof VignettesSchema>;

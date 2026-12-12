@@ -80,7 +80,7 @@ export function readFertilizerBlend(
       maturity: floatVector(tables, row, effectColumns.maturity),
     },
   }));
-  const ui = tables.byId(profile.roots.ui, (row) => tables.uint(row, profile.fields.ui.quality, 0));
+  const ui = tables.byId(profile.roots.ui, (row) => tables.uint(row, profile.fields.ui.rarity, 0));
   const tagMemo = new Map<string, string[]>();
   const expand = (name: string) => {
     const cached = tagMemo.get(name);
@@ -110,7 +110,7 @@ export function readFertilizerBlend(
     const effects = effectRules.filter((rule) => rule.tags.some((tag) => tagNames.has(tag)));
     if (!scores.length && !effects.length) continue;
     const display = ui.get(itemId);
-    // 品质随客户端物品配置 ID 固定。具备同系列不同品质时，仍以各自的物品 ID 展示。
+    // 稀有度随客户端物品配置 ID 固定。具备同系列不同稀有度时，仍以各自的物品 ID 展示。
     if (!availableItemIds.has(itemId)) {
       if (display && tables.text(row, profile.fields.items.name)?.trim())
         unverifiedItemIds.push(itemId);
@@ -120,13 +120,13 @@ export function readFertilizerBlend(
       display && tables.text(row, profile.fields.items.name)?.trim(),
       `Missing fertilizer ingredient configuration ${itemId}`,
     );
-    const rank = tables.uint(display, profile.fields.ui.quality, 0);
+    const rarity = tables.uint(display, profile.fields.ui.rarity, 0);
     const contribution = (effect: FertilizerEffect) =>
-      effects.reduce((sum, rule) => sum + (rule.values[effect][rank] ?? 0), 0);
+      effects.reduce((sum, rule) => sum + (rule.values[effect][rarity] ?? 0), 0);
     ingredients.push({
       itemId,
-      rank,
-      score: scores.reduce((sum, rule) => sum + (rule.values[rank] ?? 0), 0),
+      rarity,
+      score: scores.reduce((sum, rule) => sum + (rule.values[rarity] ?? 0), 0),
       effects: {
         yield: contribution("yield"),
         vigor: contribution("vigor"),
@@ -141,7 +141,7 @@ export function readFertilizerBlend(
       reasonCode: null,
       sources: [
         fieldSource(row, [0, profile.fields.items.type, ...itemTagFields]),
-        fieldSource(display, [0, profile.fields.ui.quality]),
+        fieldSource(display, [0, profile.fields.ui.rarity]),
         ...(type ? [fieldSource(type, [0, profile.fields.types.typetag])] : []),
         ...scores.map((rule) => fieldSource(rule.row, [1, 2])),
         ...effects.map((rule) => fieldSource(rule.row, [1, 2, 3, 4])),

@@ -1,13 +1,13 @@
 import type { SearchRecord } from "@loomix/schema/website-resources";
 import { hasCompleteCardFace } from "@/features/omnidex/cards/data";
-import type { CatalogEntryDetail } from "@/features/omnidex/entry-detail/catalog-entry-detail";
-import type { StarseaDetail, neighborEncounterIslets } from "@/features/starsea/view";
+import type { OmnidexEntryDetail } from "@/features/omnidex/entry-detail/omnidex-entry-detail";
+import type { IsletDetail, neighborEncounterIslets } from "@/features/starsea/view";
 
 type CardSearchRecord = Extract<SearchRecord, { kind: "card" }>;
 
-export function verifyCatalogNavigation(
+export function verifyOmnidexNavigation(
   id: number,
-  model: CatalogEntryDetail,
+  model: OmnidexEntryDetail,
   ids: ReadonlySet<number>,
   searchCards: readonly CardSearchRecord[],
 ) {
@@ -25,7 +25,7 @@ export function verifyCatalogNavigation(
         : card.cardKind === "cookingRecipeItem" && category === "dishes" && detail.kind === "item"
           ? detail.record.recipeItems
           : card.cardKind === "appearanceUnlockCard" &&
-              category === "dressUp" &&
+              category === "clothing" &&
               detail.kind === "appearance"
             ? detail.record.unlockCards.filter(({ face }) => hasCompleteCardFace(face))
             : [];
@@ -37,7 +37,7 @@ export function verifyCatalogNavigation(
 export function verifyEncounterNavigation(
   neighborId: number,
   { islets }: ReturnType<typeof neighborEncounterIslets>,
-  isletDetails: ReadonlyMap<number, StarseaDetail>,
+  isletDetails: ReadonlyMap<number, IsletDetail>,
 ) {
   for (const { id, anchor } of islets) {
     const target = isletDetails.get(id);

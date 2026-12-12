@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useEffect, useRef, useState } from "react";
 import { SearchIcon, XIcon } from "lucide-react";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
@@ -57,7 +58,7 @@ export function SearchInput({
       {draft && (
         <InputGroupAddon align="inline-end">
           <InputGroupButton
-            aria-label="清除搜索"
+            aria-label={m.clear_search()}
             size="icon-xs"
             onClick={clear}
             disabled={disabled}

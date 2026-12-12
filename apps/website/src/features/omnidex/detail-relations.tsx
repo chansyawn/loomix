@@ -1,6 +1,7 @@
+import { m } from "@/paraglide/messages.js";
 import type { CollectionMemberKind } from "@loomix/schema/catalog";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import type { CatalogEntrySummary } from "./data/entry";
+import type { OmnidexEntrySummary } from "./data/entry";
 import type { CardReference } from "./cards/data";
 import { relatedItemLocation } from "./entry-location";
 import { collectionLabels } from "./collection-labels";
@@ -11,13 +12,17 @@ import { quantityField, type DetailEntry } from "@/features/wiki-pages/detail-pa
 
 export function collectionMembers(
   kind: CollectionMemberKind,
-  items: readonly CatalogEntrySummary[] | null,
+  items: readonly OmnidexEntrySummary[] | null,
 ): { fields: DetailField[]; sections: DetailSection[] } {
   const { group, anchor, unit } = collectionLabels[kind];
-  const title = `${group}成员`;
+  const title = m.group_members({ group });
   return {
     fields: [
-      quantityField("成员数量", items === null ? "尚未确认" : `${items.length} ${unit}`, anchor),
+      quantityField(
+        m.label_about_members(),
+        items === null ? m.not_confirmed() : `${items.length} ${unit}`,
+        anchor,
+      ),
     ],
     sections: [
       {
@@ -33,7 +38,7 @@ export function collectionMembers(
           </ul>
         ) : (
           <p className="text-sm text-muted-foreground">
-            {items === null ? `${title}尚未确认` : `该${group}暂无成员`}
+            {items === null ? m.unconfirmed_title({ title }) : m.group_empty({ group })}
           </p>
         ),
       },
@@ -41,13 +46,13 @@ export function collectionMembers(
   };
 }
 
-type RelatedEntry = Pick<CatalogEntrySummary, "id" | "name" | "image"> & {
+type RelatedEntry = Pick<OmnidexEntrySummary, "id" | "name" | "image"> & {
   browsable?: boolean;
   card?: CardReference;
   note?: string;
 };
 
-export function CatalogRelations({
+export function OmnidexRelations({
   items,
   variant = "inline",
 }: {
@@ -89,13 +94,13 @@ export function addRelationField(
     kind: "entries",
     label,
     anchor,
-    value: items.map(catalogRelationEntry),
-    moreLabel: collapsible ? `其他${label}` : undefined,
+    value: items.map(omnidexRelationEntry),
+    moreLabel: collapsible ? m.group_others({ group: label }) : undefined,
     fullWidth: items.length > 2,
   });
 }
 
-export function catalogRelationEntry(item: RelatedEntry): DetailEntry {
+export function omnidexRelationEntry(item: RelatedEntry): DetailEntry {
   return {
     key: item.id,
     name: item.name,

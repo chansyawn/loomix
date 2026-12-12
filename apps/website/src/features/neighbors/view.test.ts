@@ -30,8 +30,8 @@ test("具体礼物按物品 ID 和偏好等级反查友邻，忽略同号标签�
 test("各等级独立匹配直接标签和祖先，同级合并指定物品和多条依据", () => {
   const { database, mapping, gameplayTags } = neighborFixture();
   gameplayTags.tags.push(
-    { id: 3, internalName: "苹果", displayName: null, parentId: 1 },
-    { id: 4, internalName: "青苹果", displayName: null, parentId: 3 },
+    { id: 3, internalName: "苹果", displayName: "苹果", parentId: 1 },
+    { id: 4, internalName: "青苹果", displayName: "青苹果", parentId: 3 },
     { id: 5, internalName: "其他水果", displayName: "青苹果", parentId: 1 },
   );
   database.neighbors[0]!.gifts.love = { itemIds: [50], tagIds: [1, 4, 1] };
@@ -90,7 +90,10 @@ test("derives deduplicated galaxies for card tags, tables and filters", () => {
     ["帕沙"],
     ["帕沙"],
   ]);
-  expect(view.galaxies).toEqual(["禾夏", "帕沙"]);
+  expect(view.galaxies).toEqual([
+    { value: "1", label: "禾夏" },
+    { value: "4", label: "帕沙" },
+  ]);
 });
 
 test("selects the same portrait for cards and detail, with a role illustration fallback", () => {
@@ -122,13 +125,13 @@ test("formats profile fields for display", () => {
 
 test("亲密度按升级条件与能力生成等级行，故事独立按章节展示", () => {
   const { view } = fixture();
-  const levels = view.neighbors[0].friendshipLevels;
+  const levels = view.neighbors[0].bondLevels;
   expect(levels.map((entry) => entry.level)).toEqual([1, 2, 3, 6, 7]);
   expect(levels.find((entry) => entry.level === 6)?.unlocks).toMatchObject([
     { name: "米友家装", personal: false },
     { name: "切磋", personal: true, description: "可以和蛮蛮切磋" },
   ]);
-  expect(view.neighbors[1].friendshipLevels.map((entry) => entry.level)).toEqual([1, 6]);
+  expect(view.neighbors[1].bondLevels.map((entry) => entry.level)).toEqual([1, 6]);
   expect(view.neighbors[0].stories[1]).toMatchObject({ chapter: 2, unlockLevel: 4, title: "归来" });
   expect(levels.flatMap((entry) => entry.conditions)).toEqual([
     { title: null, routes: ["与友邻再会"] },
@@ -145,10 +148,10 @@ test("隐藏只有编号的任务，保留同级能力附加条件和章节，�
   neighbor.stories[0].unlockLevel = 2;
   neighbor.stories[0].readingReward = { itemId: 106, quantity: 17 };
   const detail = toNeighborsView(database, mapping, catalog, gameplayTags).neighbors[0];
-  expect(detail.friendshipLevels.find((entry) => entry.level === 2)).toMatchObject({
+  expect(detail.bondLevels.find((entry) => entry.level === 2)).toMatchObject({
     conditions: [],
   });
-  expect(detail.friendshipLevels.find((entry) => entry.level === 6)?.unlocks).toMatchObject([
+  expect(detail.bondLevels.find((entry) => entry.level === 6)?.unlocks).toMatchObject([
     { additionalRequirement: null },
     { additionalRequirement: { description: "完成后续对话", taskId: 901 } },
   ]);
@@ -184,7 +187,7 @@ test("隐藏任务编号时保留单线备忘标题和双路线中的再会条�
     },
   ];
   const { neighbors } = toNeighborsView(database, mapping, catalog, gameplayTags);
-  expect(neighbors[0].friendshipLevels.flatMap((row) => row.conditions)).toEqual([
+  expect(neighbors[0].bondLevels.flatMap((row) => row.conditions)).toEqual([
     { title: null, routes: ["主星", "星屿 · 与友邻再会"] },
     { title: "《寻物》", routes: [] },
   ]);
@@ -220,7 +223,7 @@ test("房屋升级保留图纸大图、建材图标和可跳转的建材条目",
   expect(view.neighbors[1].house).toBeNull();
 });
 
-test("隐藏仅供引用的喜好物品和由此清空的分组", () => {
+test("隐藏仅供引用的喜好物品、缺译标签和空分组", () => {
   const { view } = fixture();
   expect(view.neighbors[0].preferences).toEqual([
     {
@@ -228,10 +231,7 @@ test("隐藏仅供引用的喜好物品和由此清空的分组", () => {
       name: "好感",
       icon: { file: "2.webp", tone: "monochrome" },
       items: [],
-      tags: [
-        { id: 1, name: "树生水果", filterable: false },
-        { id: 2, name: "含水果", filterable: false },
-      ],
+      tags: [{ id: 1, name: "树生水果", filterable: false }],
     },
   ]);
   expect(view.neighbors[2].preferences[0].items).toEqual([
@@ -247,12 +247,17 @@ test("隐藏仅供引用的喜好物品和由此清空的分组", () => {
 
 test("喜好保留不可筛选的标签和没有详情的物品，仅对有效目标提供链接", () => {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
-  gameplayTags.tags.push({ id: 3, internalName: "颜色", displayName: null, parentId: null });
+  gameplayTags.tags.push({ id: 3, internalName: "颜色", displayName: "颜色", parentId: null });
   addFixtureRecords(
     catalog,
     gameplayTags,
     { id: 300, kind: "neighborOutfit", name: "红衣", tagIds: [3] },
-    { id: 301, kind: "inspoCard", name: "创想卡", recipe: { productId: 99, materials: null } },
+    {
+      id: 301,
+      kind: "inspoCard",
+      name: "创想卡",
+      craftingRecipe: { productItemId: 99, craftingMaterials: null },
+    },
   );
   database.neighbors[0].gifts.love = { tagIds: [3, 1], itemIds: [300, 301] };
   const group = toNeighborsView(database, mapping, catalog, gameplayTags).neighbors[0]
@@ -268,8 +273,8 @@ test("多星球只列出已知的星系归属，缺失的个人资料留空", ()
   const fields = neighborProfileFields({
     ...fixture().view.neighbors[2],
     stars: [
-      { name: "星球甲", galaxy: "禾夏" },
-      { name: "星球乙", galaxy: null },
+      { name: "星球甲", galaxyIndex: 1, galaxy: "禾夏" },
+      { name: "星球乙", galaxyIndex: null, galaxy: null },
     ],
   });
   expect(fields.map(({ label, value }) => [label, value])).toEqual([

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { Shop } from "@loomix/schema/catalog";
 import { cn } from "@/ui/lib/utils";
 import { CurrencyIcon, Money, type PriceShopLink } from "./price-values";
@@ -35,10 +36,10 @@ export function PurchaseQuotes({
         const tiers =
           price.kind === "dailyPurchaseCount" ? (
             <span className="inline-flex flex-wrap items-center gap-x-1.5 tabular-nums">
-              <span className="text-xs text-muted-foreground">当日</span>
+              <span className="text-xs text-muted-foreground">{m.same_day()}</span>
               {purchasePriceTiers(price).map(({ label, amount }) => (
                 <span key={label} className="whitespace-nowrap">
-                  {label} {amount === 0 ? "免费" : amount}
+                  {label} {amount === 0 ? m.free() : amount}
                 </span>
               ))}
             </span>
@@ -71,7 +72,9 @@ export function PurchaseQuotes({
               </span>
             )}
             {!glenns && note && (
-              <span className="ml-1 text-xs text-muted-foreground">（{note}）</span>
+              <span className="ml-1 text-xs text-muted-foreground">
+                {m.parenthetical_note({ note })}
+              </span>
             )}
           </li>
         );

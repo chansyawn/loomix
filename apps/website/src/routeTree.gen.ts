@@ -10,35 +10,35 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CatalogRouteImport } from './routes/catalog'
+import { Route as ClothingRouteImport } from './routes/clothing'
 import { Route as CreaturesRouteImport } from './routes/creatures'
 import { Route as DishesRouteImport } from './routes/dishes'
-import { Route as DressUpRouteImport } from './routes/dress-up'
 import { Route as FertilizerRouteImport } from './routes/fertilizer'
 import { Route as FlowersRouteImport } from './routes/flowers'
 import { Route as FurnitureRouteImport } from './routes/furniture'
 import { Route as HairDyeingRouteImport } from './routes/hair-dyeing'
 import { Route as MiscellaneousRouteImport } from './routes/miscellaneous'
 import { Route as NeighborsRouteImport } from './routes/neighbors'
+import { Route as OmnidexRouteImport } from './routes/omnidex'
 import { Route as PlantsRouteImport } from './routes/plants'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StarseaRouteImport } from './routes/starsea'
 import { Route as VignettesRouteImport } from './routes/vignettes'
-import { Route as CatalogIdRouteImport } from './routes/catalog_.$id'
+import { Route as IsletsIdRouteImport } from './routes/islets.$id'
 import { Route as NeighborsIdRouteImport } from './routes/neighbors_.$id'
+import { Route as OmnidexIdRouteImport } from './routes/omnidex_.$id'
 import { Route as ShopsIndexRouteImport } from './routes/shops.index'
 import { Route as ShopsShopSlugRouteImport } from './routes/shops.$shopSlug'
 import { Route as VignettesIdRouteImport } from './routes/vignettes_.$id'
-import { Route as StarseaIsletsIdRouteImport } from './routes/starsea_.islets.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CatalogRoute = CatalogRouteImport.update({
-  id: '/catalog',
-  path: '/catalog',
+const ClothingRoute = ClothingRouteImport.update({
+  id: '/clothing',
+  path: '/clothing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreaturesRoute = CreaturesRouteImport.update({
@@ -49,11 +49,6 @@ const CreaturesRoute = CreaturesRouteImport.update({
 const DishesRoute = DishesRouteImport.update({
   id: '/dishes',
   path: '/dishes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DressUpRoute = DressUpRouteImport.update({
-  id: '/dress-up',
-  path: '/dress-up',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FertilizerRoute = FertilizerRouteImport.update({
@@ -86,6 +81,11 @@ const NeighborsRoute = NeighborsRouteImport.update({
   path: '/neighbors',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OmnidexRoute = OmnidexRouteImport.update({
+  id: '/omnidex',
+  path: '/omnidex',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlantsRoute = PlantsRouteImport.update({
   id: '/plants',
   path: '/plants',
@@ -106,14 +106,19 @@ const VignettesRoute = VignettesRouteImport.update({
   path: '/vignettes',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CatalogIdRoute = CatalogIdRouteImport.update({
-  id: '/catalog_/$id',
-  path: '/catalog/$id',
+const IsletsIdRoute = IsletsIdRouteImport.update({
+  id: '/islets/$id',
+  path: '/islets/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NeighborsIdRoute = NeighborsIdRouteImport.update({
   id: '/neighbors_/$id',
   path: '/neighbors/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OmnidexIdRoute = OmnidexIdRouteImport.update({
+  id: '/omnidex_/$id',
+  path: '/omnidex/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopsIndexRoute = ShopsIndexRouteImport.update({
@@ -131,176 +136,171 @@ const VignettesIdRoute = VignettesIdRouteImport.update({
   path: '/vignettes/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StarseaIsletsIdRoute = StarseaIsletsIdRouteImport.update({
-  id: '/starsea_/islets/$id',
-  path: '/starsea/islets/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/catalog': typeof CatalogRoute
+  '/clothing': typeof ClothingRoute
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
-  '/dress-up': typeof DressUpRoute
   '/fertilizer': typeof FertilizerRoute
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
+  '/omnidex': typeof OmnidexRoute
   '/plants': typeof PlantsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/starsea': typeof StarseaRoute
   '/vignettes': typeof VignettesRoute
-  '/catalog/$id': typeof CatalogIdRoute
+  '/islets/$id': typeof IsletsIdRoute
   '/neighbors/$id': typeof NeighborsIdRoute
+  '/omnidex/$id': typeof OmnidexIdRoute
   '/shops/$shopSlug': typeof ShopsShopSlugRoute
   '/vignettes/$id': typeof VignettesIdRoute
   '/shops/': typeof ShopsIndexRoute
-  '/starsea/islets/$id': typeof StarseaIsletsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/catalog': typeof CatalogRoute
+  '/clothing': typeof ClothingRoute
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
-  '/dress-up': typeof DressUpRoute
   '/fertilizer': typeof FertilizerRoute
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
+  '/omnidex': typeof OmnidexRoute
   '/plants': typeof PlantsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/starsea': typeof StarseaRoute
   '/vignettes': typeof VignettesRoute
-  '/catalog/$id': typeof CatalogIdRoute
+  '/islets/$id': typeof IsletsIdRoute
   '/neighbors/$id': typeof NeighborsIdRoute
+  '/omnidex/$id': typeof OmnidexIdRoute
   '/shops/$shopSlug': typeof ShopsShopSlugRoute
   '/vignettes/$id': typeof VignettesIdRoute
   '/shops': typeof ShopsIndexRoute
-  '/starsea/islets/$id': typeof StarseaIsletsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/catalog': typeof CatalogRoute
+  '/clothing': typeof ClothingRoute
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
-  '/dress-up': typeof DressUpRoute
   '/fertilizer': typeof FertilizerRoute
   '/flowers': typeof FlowersRoute
   '/furniture': typeof FurnitureRoute
   '/hair-dyeing': typeof HairDyeingRoute
   '/miscellaneous': typeof MiscellaneousRoute
   '/neighbors': typeof NeighborsRoute
+  '/omnidex': typeof OmnidexRoute
   '/plants': typeof PlantsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/starsea': typeof StarseaRoute
   '/vignettes': typeof VignettesRoute
-  '/catalog_/$id': typeof CatalogIdRoute
+  '/islets/$id': typeof IsletsIdRoute
   '/neighbors_/$id': typeof NeighborsIdRoute
+  '/omnidex_/$id': typeof OmnidexIdRoute
   '/shops/$shopSlug': typeof ShopsShopSlugRoute
   '/vignettes_/$id': typeof VignettesIdRoute
   '/shops/': typeof ShopsIndexRoute
-  '/starsea_/islets/$id': typeof StarseaIsletsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/catalog'
+    | '/clothing'
     | '/creatures'
     | '/dishes'
-    | '/dress-up'
     | '/fertilizer'
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
     | '/miscellaneous'
     | '/neighbors'
+    | '/omnidex'
     | '/plants'
     | '/sitemap.xml'
     | '/starsea'
     | '/vignettes'
-    | '/catalog/$id'
+    | '/islets/$id'
     | '/neighbors/$id'
+    | '/omnidex/$id'
     | '/shops/$shopSlug'
     | '/vignettes/$id'
     | '/shops/'
-    | '/starsea/islets/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/catalog'
+    | '/clothing'
     | '/creatures'
     | '/dishes'
-    | '/dress-up'
     | '/fertilizer'
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
     | '/miscellaneous'
     | '/neighbors'
+    | '/omnidex'
     | '/plants'
     | '/sitemap.xml'
     | '/starsea'
     | '/vignettes'
-    | '/catalog/$id'
+    | '/islets/$id'
     | '/neighbors/$id'
+    | '/omnidex/$id'
     | '/shops/$shopSlug'
     | '/vignettes/$id'
     | '/shops'
-    | '/starsea/islets/$id'
   id:
     | '__root__'
     | '/'
-    | '/catalog'
+    | '/clothing'
     | '/creatures'
     | '/dishes'
-    | '/dress-up'
     | '/fertilizer'
     | '/flowers'
     | '/furniture'
     | '/hair-dyeing'
     | '/miscellaneous'
     | '/neighbors'
+    | '/omnidex'
     | '/plants'
     | '/sitemap.xml'
     | '/starsea'
     | '/vignettes'
-    | '/catalog_/$id'
+    | '/islets/$id'
     | '/neighbors_/$id'
+    | '/omnidex_/$id'
     | '/shops/$shopSlug'
     | '/vignettes_/$id'
     | '/shops/'
-    | '/starsea_/islets/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CatalogRoute: typeof CatalogRoute
+  ClothingRoute: typeof ClothingRoute
   CreaturesRoute: typeof CreaturesRoute
   DishesRoute: typeof DishesRoute
-  DressUpRoute: typeof DressUpRoute
   FertilizerRoute: typeof FertilizerRoute
   FlowersRoute: typeof FlowersRoute
   FurnitureRoute: typeof FurnitureRoute
   HairDyeingRoute: typeof HairDyeingRoute
   MiscellaneousRoute: typeof MiscellaneousRoute
   NeighborsRoute: typeof NeighborsRoute
+  OmnidexRoute: typeof OmnidexRoute
   PlantsRoute: typeof PlantsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StarseaRoute: typeof StarseaRoute
   VignettesRoute: typeof VignettesRoute
-  CatalogIdRoute: typeof CatalogIdRoute
+  IsletsIdRoute: typeof IsletsIdRoute
   NeighborsIdRoute: typeof NeighborsIdRoute
+  OmnidexIdRoute: typeof OmnidexIdRoute
   ShopsShopSlugRoute: typeof ShopsShopSlugRoute
   VignettesIdRoute: typeof VignettesIdRoute
   ShopsIndexRoute: typeof ShopsIndexRoute
-  StarseaIsletsIdRoute: typeof StarseaIsletsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -312,11 +312,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/catalog': {
-      id: '/catalog'
-      path: '/catalog'
-      fullPath: '/catalog'
-      preLoaderRoute: typeof CatalogRouteImport
+    '/clothing': {
+      id: '/clothing'
+      path: '/clothing'
+      fullPath: '/clothing'
+      preLoaderRoute: typeof ClothingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/creatures': {
@@ -331,13 +331,6 @@ declare module '@tanstack/react-router' {
       path: '/dishes'
       fullPath: '/dishes'
       preLoaderRoute: typeof DishesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dress-up': {
-      id: '/dress-up'
-      path: '/dress-up'
-      fullPath: '/dress-up'
-      preLoaderRoute: typeof DressUpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fertilizer': {
@@ -382,6 +375,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NeighborsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/omnidex': {
+      id: '/omnidex'
+      path: '/omnidex'
+      fullPath: '/omnidex'
+      preLoaderRoute: typeof OmnidexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plants': {
       id: '/plants'
       path: '/plants'
@@ -410,11 +410,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VignettesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/catalog_/$id': {
-      id: '/catalog_/$id'
-      path: '/catalog/$id'
-      fullPath: '/catalog/$id'
-      preLoaderRoute: typeof CatalogIdRouteImport
+    '/islets/$id': {
+      id: '/islets/$id'
+      path: '/islets/$id'
+      fullPath: '/islets/$id'
+      preLoaderRoute: typeof IsletsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/neighbors_/$id': {
@@ -422,6 +422,13 @@ declare module '@tanstack/react-router' {
       path: '/neighbors/$id'
       fullPath: '/neighbors/$id'
       preLoaderRoute: typeof NeighborsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/omnidex_/$id': {
+      id: '/omnidex_/$id'
+      path: '/omnidex/$id'
+      fullPath: '/omnidex/$id'
+      preLoaderRoute: typeof OmnidexIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shops/': {
@@ -445,38 +452,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VignettesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/starsea_/islets/$id': {
-      id: '/starsea_/islets/$id'
-      path: '/starsea/islets/$id'
-      fullPath: '/starsea/islets/$id'
-      preLoaderRoute: typeof StarseaIsletsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CatalogRoute: CatalogRoute,
+  ClothingRoute: ClothingRoute,
   CreaturesRoute: CreaturesRoute,
   DishesRoute: DishesRoute,
-  DressUpRoute: DressUpRoute,
   FertilizerRoute: FertilizerRoute,
   FlowersRoute: FlowersRoute,
   FurnitureRoute: FurnitureRoute,
   HairDyeingRoute: HairDyeingRoute,
   MiscellaneousRoute: MiscellaneousRoute,
   NeighborsRoute: NeighborsRoute,
+  OmnidexRoute: OmnidexRoute,
   PlantsRoute: PlantsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StarseaRoute: StarseaRoute,
   VignettesRoute: VignettesRoute,
-  CatalogIdRoute: CatalogIdRoute,
+  IsletsIdRoute: IsletsIdRoute,
   NeighborsIdRoute: NeighborsIdRoute,
+  OmnidexIdRoute: OmnidexIdRoute,
   ShopsShopSlugRoute: ShopsShopSlugRoute,
   VignettesIdRoute: VignettesIdRoute,
   ShopsIndexRoute: ShopsIndexRoute,
-  StarseaIsletsIdRoute: StarseaIsletsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,4 @@
-import type { InspoBox, Quality } from "@loomix/schema/catalog";
+import type { InspoBox, Rarity } from "@loomix/schema/catalog";
 import type { IndexedAsset, TableRow } from "../../../types.ts";
 import type { ObservedItemOf, SourceProof, WithImageUses } from "../../../model.ts";
 import type { EvidenceSource } from "../../../evidence/domain-schema.ts";
@@ -86,7 +86,7 @@ export function readInspoCards(
   }
 
   const backgrounds = new Map(
-    profile.inspoCardBackgrounds.map(({ quality, reference, pathId }) => {
+    profile.inspoCardBackgrounds.map(({ rarity, reference, pathId }) => {
       const sprite = assets.find(
         (asset) =>
           asset.Type === "Sprite" &&
@@ -96,7 +96,7 @@ export function readInspoCards(
       );
       if (!sprite?.Container) throw new Error(`Missing creation card sprite ${reference}`);
       return [
-        quality,
+        rarity,
         {
           reference,
           assetType: "Sprite" as const,
@@ -109,17 +109,17 @@ export function readInspoCards(
     }),
   );
   const cards = recipes.map(
-    ({ id, inspoBoxId, row, productId, materials }): ObservedItemOf<"inspoCard"> => {
+    ({ id, inspoBoxId, row, productItemId, craftingMaterials }): ObservedItemOf<"inspoCard"> => {
       const mainRow = main.get(id)!;
       const uiRow = ui.get(id);
       const name = plainText(tables.text(mainRow, 1));
       if (!name) throw new Error(`Missing creation card name ${id}`);
       const description = plainText(tables.text(uiRow, 27));
-      const quality = uiRow ? tables.uint(uiRow, 15, 0) : null;
-      if (quality !== null && !context.vocabulary.qualityLabels.has(quality))
-        throw new Error(`Unknown creation card quality ${id}:${quality}`);
+      const rarity = uiRow ? tables.uint(uiRow, 15, 0) : null;
+      if (rarity !== null && !context.vocabulary.rarityLabels.has(rarity))
+        throw new Error(`Unknown creation card rarity ${id}:${rarity}`);
       const icon = cardIcon(context, images, id, uiRow, tableFields(uiRow, 4, 5));
-      const sprite = quality === null ? undefined : backgrounds.get(quality);
+      const sprite = rarity === null ? undefined : backgrounds.get(rarity);
       const background = sprite
         ? images.need(
             { kind: "item", id, field: "front.background" },
@@ -133,24 +133,24 @@ export function readInspoCards(
             true,
           )
         : null;
-      const recipe = { productId, materials };
+      const craftingRecipe = { productItemId, craftingMaterials };
       proof("item", id, "kind", "inspoCard", tableFields(mainRow, 2));
       proof("item", id, "name", name, source(mainRow, 1));
       proof("item", id, "description", description, source(uiRow, 27));
-      proof("item", id, "quality", quality, tableFields(uiRow, 15));
+      proof("item", id, "rarity", rarity, tableFields(uiRow, 15));
       proof("item", id, "inspoBoxId", inspoBoxId, tableFields(row, 3));
-      proof("item", id, "recipe", recipe, tableFields(row, ...recipeFields));
+      proof("item", id, "craftingRecipe", craftingRecipe, tableFields(row, ...recipeFields));
       return {
         id,
         kind: "inspoCard",
         name,
         description,
-        quality: quality as Quality | null,
+        rarity: rarity as Rarity | null,
         tagIds: tagIds(id),
         image: { use: icon },
         front: { background: background ? { use: background } : null },
         inspoBoxId,
-        recipe,
+        craftingRecipe,
       };
     },
   );

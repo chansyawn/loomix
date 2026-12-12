@@ -1,7 +1,10 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import {
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+  translatedWebsiteLocales,
+} from "@loomix/schema/website-resources";
 import { resourcePackageRevision } from "./identity.ts";
 import { DATASET_FILE } from "../extraction/files.ts";
 import { cacheRoot, repoRoot } from "../paths.ts";
@@ -25,6 +28,8 @@ import { readVerifiedExtraction, verifyUnchangedExtraction } from "../extraction
 import type { VerifiedExtraction } from "../extraction/bundle.ts";
 import type { ExtractionStage } from "../extraction/build.ts";
 import { installLocalResources } from "./install.ts";
+import { readProjector } from "./localization/project.ts";
+import { syncClientMessages } from "./localization/messages.ts";
 import { renderImages } from "./images.ts";
 import {
   assertPackageFileSet,
@@ -41,23 +46,25 @@ export async function buildResourcePackage(
   extractionReference: string | ExtractionStage,
 ): Promise<StageLocation> {
   if (typeof extractionReference !== "string")
-    return (await packageExtraction(extractionReference.bundle)).destination;
+    return (await packageExtraction(extractionReference.bundle, "write")).destination;
   const { directory, id } = resolveStage("extraction", extractionReference);
-  return (await packageExtraction(await readVerifiedExtraction(directory, id))).destination;
+  return (await packageExtraction(await readVerifiedExtraction(directory, id), "check"))
+    .destination;
 }
 
 export async function buildAndInstallResourcePackage(
   stage: ExtractionStage,
 ): Promise<StageLocation> {
-  const { destination, manifest } = await packageExtraction(stage.bundle);
+  const { destination, manifest } = await packageExtraction(stage.bundle, "write");
   return installLocalResources(destination.id, { package: manifest, extraction: stage });
 }
 
-async function packageExtraction(extraction: VerifiedExtraction) {
+async function packageExtraction(extraction: VerifiedExtraction, messages: "write" | "check") {
   const extractionDirectory = extraction.directory;
   const extractionId = extraction.manifest.id;
   if (extraction.manifest.profileHash !== profileHash)
     throw new Error("Extraction profile differs from the current profile; extract again");
+  syncClientMessages(extractionDirectory, messages === "write");
   const implementation = await resourcePackageRevision();
   const inputs = await stageInputs(extractionDirectory, extraction.manifest);
   const resourcePackageId = digest({
@@ -86,15 +93,30 @@ async function packageExtraction(extraction: VerifiedExtraction) {
     const staging = fs.mkdtempSync(`${directory}.staging-`);
     try {
       await renderImages(staging, extraction);
+      const projector = readProjector(extractionDirectory, extraction.dataset);
+      const translations = path.join(staging, "translations");
+      fs.mkdirSync(translations);
+      const base = path.join(translations, DATASET_FILE);
+      writeJson(base, {
+        ...extraction.dataset,
+        gameplayTags: projector.tags.byLocale.get("zh-CN")!,
+      });
+      for (const locale of translatedWebsiteLocales)
+        writeJson(path.join(translations, `${locale}.json`), {
+          dataset: projector.project(locale).dataset,
+        });
       await runProcess(process.execPath, [
         path.join(repoRoot, "apps/website/scripts/generate-resource-views.ts"),
         path.join(staging, WEBSITE_RESOURCE_DIRECTORY),
-        path.join(extractionDirectory, DATASET_FILE),
+        base,
+        translations,
       ]);
+      fs.rmSync(translations, { recursive: true });
 
       const { validation, files, websiteFiles } = await validatePackageWebsite(
         staging,
         extraction.dataset,
+        projector,
       );
       writeJson(path.join(staging, VALIDATION_FILE), validation);
       assertPackageFileSet(staging, files);

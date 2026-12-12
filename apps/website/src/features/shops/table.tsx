@@ -1,9 +1,10 @@
+import { m } from "@/paraglide/messages.js";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Shop, ShopId } from "@loomix/schema/catalog";
 import { categoryNames } from "@/features/omnidex/category";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
-import { CatalogNameCell } from "@/features/omnidex/table-columns";
+import { OmnidexNameCell } from "@/features/omnidex/table-columns";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { TextCell } from "@/features/wiki-pages/list-page/table-columns";
 import { useScrollGeometry } from "@/features/wiki-pages/list-page/use-scroll-geometry";
@@ -17,13 +18,20 @@ import {
   TableRow,
 } from "@/ui/components/table";
 import type { ShopView, ShopRow } from "./data";
-import { MissingPrice, RecycleValue } from "./price-values";
+import { MissingPrice, SellValue } from "./price-values";
 import { PurchaseQuotes } from "./purchase-quotes";
 import type { ShopSearch, shopSortOptions } from "./query";
 import { PriceSortHeader, ToggleSortHeader, type SortChange } from "./sort-header";
 
-type CategoryColumn = "catalog" | "wardrobe";
-const wearerNames = { player: "玩家服饰", neighbor: "友邻服饰" } as const;
+type CategoryColumn = "omnidex" | "wardrobe";
+const wearerNames = {
+  get player() {
+    return m.player_clothing();
+  },
+  get neighbor() {
+    return m.neighbor_outfit();
+  },
+} as const;
 const nameWidths = {
   glennsGoods: 240,
   loomixMart: 216,
@@ -45,11 +53,11 @@ export function ShopPriceTable({
   search: ShopSearch;
   onSort: SortChange;
 }) {
-  const { hasPurchase, hasRecycle } = data;
+  const { hasPurchase, hasSell } = data;
   const shopId = data.shop.id;
   const wardrobe = shopId === "neighborWardrobe";
   const glenns = shopId === "glennsGoods";
-  const categoryColumn = glenns ? "catalog" : wardrobe ? "wardrobe" : undefined;
+  const categoryColumn = glenns ? "omnidex" : wardrobe ? "wardrobe" : undefined;
   let purchaseWidth = 96;
   for (const { purchase } of data.rowsByItemId.values()) {
     const needsDetailedCell = purchase.some(
@@ -63,8 +71,8 @@ export function ShopPriceTable({
     ...(categoryColumn ? [{ id: "category", width: wardrobe ? 80 : 72 }] : []),
     ...(wardrobe ? [{ id: "wearer", width: 80 }] : []),
     ...(hasPurchase ? [{ id: "purchase", width: purchaseWidth }] : []),
-    ...(hasRecycle
-      ? [{ id: "recycle", width: data.sortableRecycleKinds.has("creatureStars") ? 176 : 96 }]
+    ...(hasSell
+      ? [{ id: "sell", width: data.sortableSellKinds.has("creatureStars") ? 176 : 96 }]
       : []),
   ];
   const minWidth = columns.reduce((total, column) => total + column.width, 0);
@@ -72,12 +80,12 @@ export function ShopPriceTable({
   return (
     <div
       role="region"
-      aria-label={`${data.shop.name}价格表`}
+      aria-label={m.shop_table({ name: data.shop.name })}
       tabIndex={0}
       className="@container w-full min-w-0 overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none *:data-[slot=table-container]:overflow-visible"
     >
       <Table
-        aria-label={`${data.shop.name}价格`}
+        aria-label={m.shop_prices({ name: data.shop.name })}
         aria-rowcount={rows.length + 1}
         className="table-fixed"
         style={{ minWidth }}
@@ -89,26 +97,26 @@ export function ShopPriceTable({
         </colgroup>
         <TableHeader>
           <TableRow aria-rowindex={1}>
-            <ToggleSortHeader label="名称" sort="name" selection={search} onSort={onSort} />
+            <ToggleSortHeader label={m.name()} sort="name" selection={search} onSort={onSort} />
             {categoryColumn && (
               <TableHead scope="col">
-                {categoryColumn === "catalog" ? "分类" : "服饰类别"}
+                {categoryColumn === "omnidex" ? m.category() : m.clothing_category()}
               </TableHead>
             )}
-            {wardrobe && <TableHead scope="col">款式</TableHead>}
+            {wardrobe && <TableHead scope="col">{m.wardrobe_wearer()}</TableHead>}
             {hasPurchase && (
               <PriceSortHeader
-                label="购买报价"
-                hint="按所选货币排序，升序取最低价，降序取最高价"
+                label={m.purchase_offer()}
+                hint={m.currency_sort_explanation()}
                 options={options.purchase}
                 selection={search}
                 onSort={onSort}
               />
             )}
-            {hasRecycle && (
+            {hasSell && (
               <ToggleSortHeader
-                label="回收价格"
-                sort={options.recycle}
+                label={m.sell_price()}
+                sort={options.sell}
                 selection={search}
                 onSort={onSort}
               />
@@ -120,7 +128,7 @@ export function ShopPriceTable({
           categoryColumn={categoryColumn}
           columnCount={columns.length}
           hasPurchase={hasPurchase}
-          hasRecycle={hasRecycle}
+          hasSell={hasSell}
           shop={data.shop}
         />
       </Table>
@@ -133,14 +141,14 @@ function ShopPriceRows({
   categoryColumn,
   columnCount,
   hasPurchase,
-  hasRecycle,
+  hasSell,
   shop,
 }: {
   rows: ShopRow[];
   categoryColumn: CategoryColumn | undefined;
   columnCount: number;
   hasPurchase: boolean;
-  hasRecycle: boolean;
+  hasSell: boolean;
   shop: Shop;
 }) {
   "use no memo";
@@ -180,7 +188,7 @@ function ShopPriceRows({
           ref={items.length ? virtual.measureElement : undefined}
         >
           <TableCell>
-            <CatalogNameCell
+            <OmnidexNameCell
               record={row}
               location={
                 row.hasDetail
@@ -194,9 +202,9 @@ function ShopPriceRows({
             <TableCell>
               <TextCell
                 value={
-                  categoryColumn === "catalog"
+                  categoryColumn === "omnidex"
                     ? categoryNames[row.category]
-                    : row.clothing?.category
+                    : row.clothing?.category?.label
                 }
               />
             </TableCell>
@@ -215,9 +223,9 @@ function ShopPriceRows({
               )}
             </TableCell>
           )}
-          {hasRecycle && (
+          {hasSell && (
             <TableCell className="wrap-anywhere whitespace-normal">
-              {row.recycle ? <RecycleValue {...row.recycle} /> : <MissingPrice />}
+              {row.sell ? <SellValue {...row.sell} /> : <MissingPrice />}
             </TableCell>
           )}
         </TableRow>

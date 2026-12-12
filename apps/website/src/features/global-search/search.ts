@@ -1,53 +1,77 @@
+import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import type { SearchRecord } from "@loomix/schema/website-resources";
 import { createNameMatcher, normalizeSearchText } from "@/features/name-search/matcher";
-import { toolsNavigation } from "../tools/navigation";
-import { catalogCategory, categoryNames } from "../omnidex/category";
+import { toolsNavigation } from "@/features/site-shell/tools-navigation";
+import { omnidexCategory, categoryNames } from "../omnidex/category";
 import { collectionLabels } from "../omnidex/collection-labels";
-import { catalogCardChapters } from "../omnidex/entry-location";
+import { omnidexCardChapters } from "../omnidex/entry-location";
 
-export const scopes = ["全部", "万象收藏", "友邻", "星海", "小栖地", "工具"] as const;
+export const scopes = ["all", "omnidex", "neighbors", "starsea", "vignettes", "tools"] as const;
+export const scopeLabels = {
+  all: m.scope_all,
+  omnidex: m.nav_omnidex,
+  neighbors: m.nav_neighbors,
+  starsea: m.nav_starsea,
+  vignettes: m.nav_vignettes,
+  tools: m.scope_tools,
+};
 export type Scope = (typeof scopes)[number];
 export type SearchTarget =
   | SearchRecord
   | { kind: "tool"; id: (typeof toolsNavigation.items)[number]["to"]; name: string };
 const kinds = {
-  neighbor: ["友邻", "友邻"],
-  region: ["星海", "区域"],
-  islet: ["星海", "星屿"],
-  vignette: ["小栖地", "小栖地"],
-  tool: ["工具", "工具"],
-  flowerSeries: ["工具", "花卉杂交"],
+  neighbor: ["neighbors", m.nav_neighbors],
+  region: ["starsea", m.search_region],
+  islet: ["starsea", m.search_islet],
+  vignette: ["vignettes", m.nav_vignettes],
+  tool: ["tools", m.scope_tools],
+  flowerSeries: ["tools", m.nav_flowers],
 } as const;
-const exampleLabels = [
-  ...Object.values(categoryNames),
-  ...Object.values(collectionLabels).map(({ name }) => name),
-  ...Object.values(catalogCardChapters).map(({ title }) => title),
-  ...Object.values(kinds).map(([, label]) => label),
+const exampleGroups = [
+  ...Object.keys(categoryNames).map((key) => `item/${key}`),
+  ...Object.keys(collectionLabels).map((key) => `collection/${key}`),
+  ...Object.keys(omnidexCardChapters).map((key) => `card/${key}`),
+  ...Object.keys(kinds),
 ];
 function classification(target: SearchTarget) {
-  if (target.kind === "item")
-    return ["万象收藏", categoryNames[catalogCategory({ kind: target.itemKind })], "物品"] as const;
+  if (target.kind === "item") {
+    const category = omnidexCategory({ kind: target.itemKind });
+    return ["omnidex", `item/${category}`, categoryNames[category], m.search_item()] as const;
+  }
   if (target.kind === "collection")
-    return ["万象收藏", collectionLabels[target.memberKind].name, "系列"] as const;
+    return [
+      "omnidex",
+      `collection/${target.memberKind}`,
+      collectionLabels[target.memberKind].name,
+      m.search_series(),
+    ] as const;
   if (target.kind === "card")
-    return ["万象收藏", catalogCardChapters[target.cardKind].title] as const;
-  return kinds[target.kind];
+    return [
+      "omnidex",
+      `card/${target.cardKind}`,
+      omnidexCardChapters[target.cardKind].title,
+      m.search_item(),
+    ] as const;
+  const [scope, label] = kinds[target.kind];
+  return [scope, target.kind, label()] as const;
 }
-const collator = new Intl.Collator("zh-CN", { numeric: true });
 
 export function prepareSearch(records: SearchRecord[]) {
+  const collator = new Intl.Collator(getLocale(), { numeric: true });
   const tools: SearchTarget[] = toolsNavigation.items.map(({ to, title }) => ({
     kind: "tool",
     id: to,
     name: title,
   }));
   const rows = [...records, ...tools].map((target) => {
-    const [scope, label, ...generalTerms] = classification(target);
+    const [scope, group, label, ...generalTerms] = classification(target);
     const name = normalizeSearchText(target.name);
     return {
       target,
       scope,
       label,
+      group,
       name,
       key: `${target.kind}/${target.id}`,
       aliases: ("aliases" in target ? (target.aliases ?? []) : []).map(normalizeSearchText),
@@ -67,10 +91,10 @@ export type SearchRows = ReturnType<typeof prepareSearch>;
 
 export function findResults(rows: SearchRows, keyword: string, scope: Scope) {
   const term = normalizeSearchText(keyword.trim());
-  const candidates = scope === "全部" ? rows : rows.filter((row) => row.scope === scope);
+  const candidates = scope === "all" ? rows : rows.filter((row) => row.scope === scope);
   if (!term) {
-    if (scope !== "全部") return candidates;
-    return exampleLabels.flatMap((label) => candidates.find((row) => row.label === label) ?? []);
+    if (scope !== "all") return candidates;
+    return exampleGroups.flatMap((group) => candidates.find((row) => row.group === group) ?? []);
   }
   const matches = createNameMatcher(term);
   const buckets: SearchRows[] = Array.from({ length: 7 }, () => []);

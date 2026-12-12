@@ -55,7 +55,7 @@ export function readContent(context: ContentContext) {
     content,
     context.scope.ids,
     profile.expectedCatalog,
-    new Set(context.vocabulary.qualityLabels.keys()),
+    new Set(context.vocabulary.rarityLabels.keys()),
   );
 
   if (

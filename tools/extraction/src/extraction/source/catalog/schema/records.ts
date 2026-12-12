@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const CategorySchema = z.enum([
   "furniture",
-  "dressUp",
+  "clothing",
   "creatures",
   "plants",
   "dishes",
@@ -32,19 +32,18 @@ export const DeliveredImageSchema = z
   .nullable();
 export const attributeSchemas = {
   furniture: z.strictObject({
-    type: text,
+    type: z.object({ id: z.number().int().positive(), label: text }).nullable(),
     size: text,
     colors: labels,
-    materials: labels,
+    materialTags: labels,
   }),
-  dressUp: z.strictObject({ colors: labels, materials: labels, styles: labels }),
+  clothing: z.strictObject({ colors: labels, materialTags: labels, styles: labels }),
   creatures: z.strictObject({
     region: text,
     habitat: text,
     activeSeasons: labels,
     activeTimes: text,
     activeWeather: text,
-    sizeRange: text,
   }),
   plants: z.strictObject({
     originGalaxy: text,
@@ -58,7 +57,7 @@ export function createRecordSchemas(image: z.ZodType<string | null> = DeliveredI
     name: z.string().min(1),
     image,
     description: text,
-    quality: z
+    rarity: z
       .union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
       .nullable(),
     encyclopediaEntry: z.strictObject({ listed: z.boolean() }).nullable(),
@@ -81,10 +80,10 @@ export function createRecordSchemas(image: z.ZodType<string | null> = DeliveredI
   return {
     "furniture.item": item("furniture"),
     "furniture.set": collection("furniture", "set"),
-    "dressUp.item": item("dressUp"),
-    "dressUp.set": collection("dressUp", "set"),
-    "dressUp.appearance": base.extend({
-      category: z.literal("dressUp"),
+    "clothing.item": item("clothing"),
+    "clothing.set": collection("clothing", "set"),
+    "clothing.appearance": base.extend({
+      category: z.literal("clothing"),
       kind: z.literal("appearance"),
       subcategory: text,
     }),
@@ -103,9 +102,9 @@ export function createCatalogRecordSchema(image: z.ZodType<string | null> = Deli
   return z.union([
     s["furniture.item"],
     s["furniture.set"],
-    s["dressUp.item"],
-    s["dressUp.set"],
-    s["dressUp.appearance"],
+    s["clothing.item"],
+    s["clothing.set"],
+    s["clothing.appearance"],
     s["creatures.item"],
     s["creatures.series"],
     s["plants.item"],
@@ -119,7 +118,7 @@ export const CatalogRecordSchema = createCatalogRecordSchema();
 export type Category = z.infer<typeof CategorySchema>;
 export type ItemId = number;
 export type NullableText = string | null;
-export type Quality = 0 | 1 | 2 | 3 | 4;
+export type Rarity = 0 | 1 | 2 | 3 | 4;
 export type CatalogSource = z.infer<typeof CatalogSourceSchema>;
 export type CatalogRecord = z.infer<typeof CatalogRecordSchema>;
 export type { RecipeSlot } from "@loomix/schema/catalog";
@@ -131,7 +130,7 @@ export type AppearanceRecord = Extract<CatalogRecord, { kind: "appearance" }>;
 export type RecordKind = CatalogRecord["kind"];
 export type RecordBase = Pick<
   CatalogRecord,
-  "id" | "name" | "image" | "description" | "quality" | "encyclopediaEntry"
+  "id" | "name" | "image" | "description" | "rarity" | "encyclopediaEntry"
 >;
 export type RecordType = keyof typeof recordSchemas;
 export type AttributesByCategory = { [C in Category]: z.infer<(typeof attributeSchemas)[C]> };

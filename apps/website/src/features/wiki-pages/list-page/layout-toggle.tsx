@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { LayoutGridIcon, TableIcon } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import type { ListLayout } from "./layout";
@@ -15,7 +16,7 @@ export function ListLayoutToggle({
 }) {
   return (
     <ToggleGroup
-      aria-label={`${title}展示方式`}
+      aria-label={m.view_layout({ title })}
       spacing={1}
       value={[layout]}
       disabled={disabled}
@@ -23,10 +24,10 @@ export function ListLayoutToggle({
         if (value === "grid" || value === "table") onLayoutChange?.(value);
       }}
     >
-      <ToggleGroupItem value="grid" aria-label="卡片视图">
+      <ToggleGroupItem value="grid" aria-label={m.card_view()}>
         <LayoutGridIcon />
       </ToggleGroupItem>
-      <ToggleGroupItem value="table" aria-label="列表视图">
+      <ToggleGroupItem value="table" aria-label={m.list_view()}>
         <TableIcon />
       </ToggleGroupItem>
     </ToggleGroup>

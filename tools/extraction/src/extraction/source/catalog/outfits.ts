@@ -20,9 +20,9 @@ export function readOutfits(
   const proofs: SourceProof[] = [];
   const items = outfits.map((outfit): ObservedItemOf<"neighborOutfit"> => {
     const rows = tables.rows(profile.roots.ui).filter((row) => tables.id(row) === outfit.id);
-    const qualities = rows.map((row) => tables.uint(row, 15, 0));
-    if (new Set(qualities).size > 1)
-      throw new Error(`Conflicting neighbor outfit qualities ${outfit.id}`);
+    const rarities = rows.map((row) => tables.uint(row, 15, 0));
+    if (new Set(rarities).size > 1)
+      throw new Error(`Conflicting neighbor outfit rarities ${outfit.id}`);
     const use = image(outfit.imagePath, outfit.id);
     if (!use) throw new Error(`Missing neighbor outfit image ${outfit.id}`);
     const tags = metadata.record(outfit.id);
@@ -36,10 +36,11 @@ export function readOutfits(
       kind: "neighborOutfit",
       name: outfit.nameZh,
       description: outfit.descriptionZh,
-      quality: qualities[0] ?? 0,
+      rarity: rarities[0] ?? 0,
       image: use,
       tagIds: tags.value.tagIds,
-      category: outfit.slotNameZh,
+      slotId: outfit.slotId,
+      slotName: outfit.slotNameZh,
       neighborId: outfit.neighborId,
       playerItemId: targetId,
       bodyTypes: outfit.bodyTypes,
@@ -50,7 +51,8 @@ export function readOutfits(
       "description",
       "kind",
       "neighborId",
-      "category",
+      "slotId",
+      "slotName",
       "bodyTypes",
     ] as const)
       proofs.push({
@@ -89,7 +91,7 @@ export function readOutfits(
     proofs.push({
       owner: "item",
       id: outfit.id,
-      field: "quality",
+      field: "rarity",
       status: "confirmed",
       sources: rows.length
         ? rows.flatMap((row) =>
@@ -102,7 +104,7 @@ export function readOutfits(
             })),
           )
         : sources,
-      ruleId: "client.neighborOutfit.quality",
+      ruleId: "client.neighborOutfit.rarity",
       reasonCode: null,
     });
     proofs.push(

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
@@ -23,7 +24,7 @@ export function StarseaListPage({
 }) {
   const visible = filterIslets(data.islets, search);
   const origin = { search, index: historyIndex };
-  const { toolbar, choice, grid } = starseaListPresentation;
+  const { toolbar, choice, grid } = starseaListPresentation();
   const layoutState = useListLayout(search.layout, (layout) => onChange({ layout }));
   const options = data.regions.map((region) => ({ value: String(region.id), label: region.name }));
   const activeValue = search.region === null ? "" : String(search.region);
@@ -52,17 +53,24 @@ export function StarseaListPage({
           />
         }
       />
-      <ListResultsSummary total={visible.length} unit="座星屿" chips={chips} onClear={clear} />
+      <ListResultsSummary
+        total={visible.length}
+        unit={m.label_unit_islets()}
+        chips={chips}
+        onClear={clear}
+      />
       <ListResults
         layout={layoutState.layout}
         resultKey={JSON.stringify([search.region, search.q])}
         rows={visible}
         columns={isletColumns(origin)}
         getRowId={(row) => String(row.id)}
-        label="星屿表格"
+        label={m.islet_table()}
         grid={grid}
         renderCard={(islet) => <IsletCard islet={islet} origin={origin} />}
-        empty={<ListEmpty title="星屿" onClear={data.islets.length ? clear : undefined} />}
+        empty={
+          <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
+        }
       />
     </ListPage>
   );

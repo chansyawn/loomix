@@ -47,7 +47,7 @@ export function verifyCraftingRelations(
   assert.ok(Array.isArray(audit));
   assert.deepEqual(
     audit
-      .map(({ id, productId, disposition }) => JSON.stringify([id, productId, disposition]))
+      .map(({ id, productItemId, disposition }) => JSON.stringify([id, productItemId, disposition]))
       .sort(),
     dispositions.map((row) => JSON.stringify(row)).sort(),
     "Independent crafting exclusions",
@@ -55,18 +55,18 @@ export function verifyCraftingRelations(
   const usedSets = new Set<number>();
   for (const row of expected) {
     const card = cards.get(tables.id(row))!;
-    const { recipe } = card;
-    assert.equal(recipe.productId, tables.uint(row, 1), `Crafting product ${card.id}`);
+    const { craftingRecipe } = card;
+    assert.equal(craftingRecipe.productItemId, tables.uint(row, 1), `Crafting product ${card.id}`);
     assert.equal(card.inspoBoxId, tables.uint(row, 3), `Crafting card set ${card.id}`);
     if (card.inspoBoxId !== null) usedSets.add(card.inspoBoxId);
-    const materials = profile.fields.craftingMaterialSlots.flatMap((field) => {
+    const craftingMaterials = profile.fields.craftingMaterialSlots.flatMap((field) => {
       const itemId = tables.uint(row, field),
         quantity = tables.uint(row, field + 1);
       return itemId === null && quantity === null ? [] : [{ itemId, quantity }];
     });
     assert.deepEqual(
-      recipe.materials,
-      materials.length ? materials : null,
+      craftingRecipe.craftingMaterials,
+      craftingMaterials.length ? craftingMaterials : null,
       `Independent crafting materials ${card.id}`,
     );
   }

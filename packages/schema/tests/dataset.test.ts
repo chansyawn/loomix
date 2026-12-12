@@ -5,6 +5,7 @@ import { CatalogSchema, CookingRecipeSchema } from "../src/catalog/index.ts";
 import type { ItemOf } from "../src/catalog/index.ts";
 import {
   staticViewPaths,
+  websiteViewLocales,
   viewFile,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   parseWebsiteResources,
@@ -96,7 +97,7 @@ test("槽号允许空档，同一物品可被指定或作为唯一候选", () =>
     itemIds: [24],
     expression: { kind: "tag" as const, tagId: 10 },
   };
-  const cooking = {
+  const cookingRecipe = {
     difficultyId: null,
     cookwareId: null,
     difficulty: null,
@@ -106,7 +107,7 @@ test("槽号允许空档，同一物品可被指定或作为唯一候选", () =>
     slots: [fixed, tags],
     chanceSource: null,
   };
-  expect(CookingRecipeSchema.parse(cooking)).toEqual(cooking);
+  expect(CookingRecipeSchema.parse(cookingRecipe)).toEqual(cookingRecipe);
   for (const slots of [
     [tags, fixed],
     [fixed, fixed],
@@ -115,9 +116,9 @@ test("槽号允许空档，同一物品可被指定或作为唯一候选", () =>
     [{ ...tags, itemIds: [24, 24] }],
     [{ ...fixed, itemIds: [24] }],
   ])
-    expect(CookingRecipeSchema.safeParse({ ...cooking, slots }).success).toBe(false);
+    expect(CookingRecipeSchema.safeParse({ ...cookingRecipe, slots }).success).toBe(false);
   const dataset = datasetFixture();
-  dataset.catalog.items = [{ ...dish(2), cooking }];
+  dataset.catalog.items = [{ ...dish(2), cookingRecipe }];
   expect(messages(dataset)).toContain("Unknown item 24");
   dataset.catalog.items.push(reference(24));
   expect(messages(dataset)).not.toContain("Unknown item 24");
@@ -130,12 +131,12 @@ test("菜谱物品关联有烹饪配置的菜肴，卡面可引用成品图", ()
   const card: ItemOf<"cookingRecipeItem"> = {
     ...material(1),
     kind: "cookingRecipeItem",
-    productId: 2,
+    dishId: 2,
     front: { background: { assetId: "recipe-bg", variant: "card-background" } },
   };
   dataset.catalog.items = [card, product];
   expect(messages(dataset)).toContain("Expected dish with cooking recipe 2");
-  product.cooking = {
+  product.cookingRecipe = {
     chanceSource: null,
     slots: [],
     tastes: null,
@@ -149,7 +150,7 @@ test("菜谱物品关联有烹饪配置的菜肴，卡面可引用成品图", ()
   expect(referencedImages(dataset)).toContainEqual(card.front.background);
   product.image = null;
   expect(messages(dataset)).toContain("Missing usable foreground for cooking recipe item 1");
-  card.productId = 1;
+  card.dishId = 1;
   expect(messages(dataset)).toContain("Expected dish with cooking recipe 1");
 });
 
@@ -159,14 +160,14 @@ test("创想卡缺少卡底时保留配方及可用成品图", () => {
     ...material(1),
     kind: "inspoCard",
     inspoBoxId: null,
-    recipe: { productId: 2, materials: [{ itemId: 3, quantity: 5 }] },
+    craftingRecipe: { productItemId: 2, craftingMaterials: [{ itemId: 3, quantity: 5 }] },
     front: { background: null },
   };
   const product: ItemOf<"furniture"> = {
     ...material(2),
     kind: "furniture",
-    category: null,
-    furnitureCategory: null,
+
+    furnitureType: null,
     size: null,
     image: { assetId: "product", variant: "icon" },
   };
@@ -240,7 +241,7 @@ test("物品和集合的正式契约拒绝旧获取字段", () => {
     inspoBoxes: [],
     shops: [],
     purchaseOffers: [],
-    recyclePrices: [],
+    sellPrices: [],
   };
   expect(CatalogSchema.parse(catalog)).toEqual(catalog);
   expect(() =>
@@ -256,22 +257,22 @@ test("杂交配方仅引用同一集合的正式植物并允许相同亲本", ()
   dataset.catalog.items.push(plant(1), plant(2), plant(3));
   const group = collection(10, "plant", [1, 2]);
   const recipe = { parentItemIds: [1, 1] as [number, number], productItemId: 2 };
-  group.flowerHybridization = [recipe];
+  group.flowerBreeding = [recipe];
   dataset.catalog.collections.push(group);
   expect(parseDataset(dataset)).toEqual(dataset);
-  group.flowerHybridization.push(recipe);
+  group.flowerBreeding.push(recipe);
   expect(messages(dataset)).toContain("Duplicate identity 1:1:2");
-  group.flowerHybridization = [{ ...recipe, productItemId: 3 }];
+  group.flowerBreeding = [{ ...recipe, productItemId: 3 }];
   expect(messages(dataset)).toContain("Unknown plant collection member 3");
-  group.flowerHybridization = [];
-  expect(() => parseDataset(dataset)).toThrow("flowerHybridization");
+  group.flowerBreeding = [];
+  expect(() => parseDataset(dataset)).toThrow("flowerBreeding");
 });
 
 test("小栖地的引用须由同一数据集覆盖", () => {
   const dataset = datasetFixture();
   const entry = vignette();
   dataset.vignettes.templates.push(entry);
-  dataset.vignettes.fallbackItems.push({ id: 2, name: { zh: "花株", en: "Flower" } });
+  dataset.vignettes.fallbackItems.push({ id: 2, name: "花株" });
   expect(messages(dataset)).toEqual([]);
   expect(referencedImages(dataset)).toEqual([entry.illustration]);
 
@@ -306,11 +307,14 @@ function websiteManifest() {
     ...context,
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     source,
-    dataset: file,
     imageIndex: file,
-    searchIndex: file,
+    languages: Object.fromEntries(
+      websiteViewLocales.map((locale) => [locale, { dataset: file, searchIndex: file }]),
+    ),
     views: {
-      files: staticViewPaths.map((view) => ({ ...file, path: viewFile(context.locale, view) })),
+      files: websiteViewLocales.flatMap((locale) =>
+        staticViewPaths.map((view) => ({ ...file, path: viewFile(locale, view) })),
+      ),
       imageInventory: file,
     },
   };
@@ -373,7 +377,7 @@ test("创想卡要求可展示正面，并在独立空间校验卡集", () => {
     kind: "inspoCard",
     front: { background: base },
     inspoBoxId: 2,
-    recipe: { productId: 2, materials: [{ itemId: 3, quantity: 4 }] },
+    craftingRecipe: { productItemId: 2, craftingMaterials: [{ itemId: 3, quantity: 4 }] },
   };
   dataset.catalog.items.push(card, product, reference(3));
   dataset.catalog.inspoBoxes.push({
@@ -475,7 +479,7 @@ test("种子内嵌生长配置，阶段必须指向正式植物", () => {
   const dataset = datasetFixture();
   const growth = {
     kind: "staged" as const,
-    stages: [{ id: 20, plantId: 1 }],
+    stages: [{ stageItemId: 20, relatedPlantId: 1 }],
   };
   dataset.catalog.items.push(reference(1), seed(10, growth), {
     ...material(20),
@@ -486,30 +490,31 @@ test("种子内嵌生长配置，阶段必须指向正式植物", () => {
   expect(validateDataset(dataset)).toEqual([]);
 });
 
-test("装扮物品和套装只接受新版类别", () => {
+test("服饰物品和套装只接受新版类别", () => {
   const dataset = datasetFixture();
-  const item = { ...material(1), category: "上装", kind: "dressUp" as const };
-  const outfit = collection(2, "dressUp", [item.id]);
+  const item = { ...material(1), toolSkin: undefined, kind: "clothing" as const };
+  const outfit = collection(2, "clothing", [item.id]);
   const catalog = { ...dataset.catalog, items: [item], collections: [outfit] };
 
   expect(parseDataset({ ...dataset, catalog }).catalog).toEqual(catalog);
   expect(
-    CatalogSchema.safeParse({ ...catalog, items: [{ ...item, kind: "clothing" }] }).success,
+    CatalogSchema.safeParse({ ...catalog, items: [{ ...item, kind: "dressUp" }] }).success,
   ).toBe(false);
   expect(
     CatalogSchema.safeParse({
       ...catalog,
-      collections: [{ ...outfit, memberKind: "clothing" }],
+      collections: [{ ...outfit, memberKind: "dressUp" }],
     }).success,
   ).toBe(false);
 });
 
-test("友邻装扮必须关联已知友邻或玩家装扮", () => {
+test("友邻服饰必须关联已知友邻或玩家服饰", () => {
   const dataset = datasetFixture();
   const outfit: ItemOf<"neighborOutfit"> = {
     ...material(1160001),
     kind: "neighborOutfit",
-    category: "头戴物",
+    slotId: 5,
+    slotName: "头戴物",
     neighborId: 11,
     playerItemId: 60001,
     bodyTypes: ["small", "big"],
@@ -525,7 +530,7 @@ test("友邻装扮必须关联已知友邻或玩家装扮", () => {
   dataset.catalog.items.push(material(2));
   const result = messages(dataset);
   expect(result).toContain("Unknown neighbor 999");
-  expect(result).toContain("Unknown dressUp/reference 2");
+  expect(result).toContain("Unknown clothing/reference 2");
   outfit.neighborId = null;
   outfit.playerItemId = null;
   expect(messages(dataset)).toContain("Neighbor outfit needs a resolvable association");

@@ -17,8 +17,8 @@ import { validateDomainEvidence } from "./validate-evidence.ts";
 import { assembleCatalog } from "./catalog.ts";
 import { plantingDomainEvidence } from "./planting-evidence.ts";
 import { starseaItemIds } from "../source/starsea/read.ts";
-import { assembleFlowerHybridization } from "../external/flower-hybridization.ts";
-import type { FrozenFlowerHybridization } from "../external/flower-hybridization.ts";
+import { assembleFlowerBreeding } from "../external/flower-breeding.ts";
+import type { FrozenFlowerBreeding } from "../external/flower-breeding.ts";
 import { fertilizerBlendItemIds } from "@loomix/schema/fertilizer-blend";
 import { dyeMaterialIds } from "../source/hair-dyeing/read.ts";
 import { acquisitionHintIndex } from "./acquisition-hints.ts";
@@ -26,7 +26,7 @@ import { acquisitionHintIndex } from "./acquisition-hints.ts";
 export function assemble(
   observations: ClientReadRecords,
   originals: readonly OriginalImage[],
-  flowerHybridization: FrozenFlowerHybridization,
+  flowerBreeding: FrozenFlowerBreeding,
 ) {
   const bound = bindImages(observations.imageNeeds, originals);
   const needs = new Map(observations.imageNeeds.map((need) => [need.id, need]));
@@ -95,10 +95,7 @@ export function assemble(
       return value;
     },
   );
-  const { catalog, fields: flowerProofs } = assembleFlowerHybridization(
-    clientCatalog,
-    flowerHybridization,
-  );
+  const { catalog, fields: flowerProofs } = assembleFlowerBreeding(clientCatalog, flowerBreeding);
   const neighbors = buildNeighbors(
     observations.neighbors,
     (use, id, fieldPath) => image(use, "neighbors.neighbors", id, fieldPath),
@@ -183,7 +180,7 @@ export function assemble(
   const fields = [
     ...acquisitionProofs,
     ...observations.purchaseProofs,
-    ...observations.recycleProofs,
+    ...observations.sellProofs,
     ...flowerProofs,
     ...buildDomainEvidence(
       dataset,

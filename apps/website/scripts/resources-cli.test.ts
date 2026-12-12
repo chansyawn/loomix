@@ -5,7 +5,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vite-plus/test";
-import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import {
+  websiteViewLocales,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+} from "@loomix/schema/website-resources";
 import { staticViewPaths } from "@loomix/schema/website-resources";
 
 const cli = fileURLToPath(new URL("./resources-cli.ts", import.meta.url));
@@ -20,6 +23,7 @@ test("帮助列出全部子命令且无需凭证", () => {
   for (const command of ["publish", "verify", "list", "gc", "upload"])
     expect(result.stdout).toContain(`vp run resources ${command}`);
   expect(result.stdout).not.toContain("--no-cache");
+  expect(result.stdout).toContain("--jobs");
   expect(result.stderr).toBe("");
 });
 
@@ -29,7 +33,7 @@ test("dry run from another directory returns only JSON without credentials or pr
     await writeFixture(directory, 0);
     const result = spawnSync(
       process.execPath,
-      [cli, "upload", "--content", directory, "--bucket", "alternate", "--dry-run"],
+      [cli, "upload", "--content", directory, "--bucket", "alternate", "--jobs", "8", "--dry-run"],
       { cwd: tmpdir(), env, encoding: "utf8" },
     );
     expect(result.status, result.stderr).toBe(0);
@@ -38,7 +42,7 @@ test("dry run from another directory returns only JSON without credentials or pr
         new RegExp(`^\\d{8}-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r001$`),
       ),
       imageFileCount: 0,
-      documentCount: staticViewPaths.length + 5,
+      documentCount: (staticViewPaths.length + 2) * websiteViewLocales.length + 3,
       manifestSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
       dryRun: true,
       reserved: false,
@@ -50,6 +54,10 @@ test("dry run from another directory returns only JSON without credentials or pr
 });
 
 test.each([
+  [["publish", "--jobs", "0", "--dry-run"], "--jobs"],
+  [["upload", "--jobs", "1.5", "--dry-run"], "--jobs"],
+  [["publish", "--jobs", "9007199254740992"], "--jobs"],
+  [["verify", "--jobs", "8"], "--jobs"],
   [["upload", "--release", "manual", "--dry-run"], "--release"],
   [["publish", "--content", "custom"], "--content"],
   [["verify", "--local", "--url", "https://example.test/releases/demo/"], "互斥"],

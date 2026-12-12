@@ -3,8 +3,6 @@ import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import assert from "node:assert/strict";
 import { recordTypes, recordType, parseCatalog } from "../../schema.ts";
 
-export const creatureSizeUnit = "厘";
-
 export function scaledCreatureSize(
   min: number | null,
   max: number | null,
@@ -22,7 +20,6 @@ export function scaledCreatureSize(
   return {
     min: scale(min),
     max: scale(max),
-    unit: creatureSizeUnit,
   };
 }
 
@@ -48,14 +45,6 @@ export function furnitureSize(value: string | null | undefined) {
     ? `${Number(match[1].replace("a", ".")).toFixed(1)}x${Number(match[2].replace("a", ".")).toFixed(1)}`
     : null;
 }
-export function creatureSizeRange(
-  min: number | null,
-  max: number | null,
-  multiplier: number | null,
-) {
-  const size = scaledCreatureSize(min, max, multiplier);
-  return size ? `${size.min}–${size.max}${size.unit}` : null;
-}
 export function expandTags(names: string[], index: GameplayTagIndex) {
   const expanded = new Set(names);
   for (const name of names) {
@@ -68,7 +57,7 @@ export function validateModel(
   content: unknown,
   scopeIds: Iterable<number>,
   expected?: Partial<Record<RecordType, number>> | null,
-  qualities?: Set<number>,
+  rarities?: Set<number>,
   parse = parseCatalog,
 ) {
   const parsed = parse(content);
@@ -79,8 +68,7 @@ export function validateModel(
     counts[group] = rows.length;
     if (expected) assert.equal(rows.length, expected[group], `${group} count`);
     for (const row of rows) {
-      if (row.quality !== null && qualities)
-        assert.ok(qualities.has(row.quality), `${row.id} quality`);
+      if (row.rarity !== null && rarities) assert.ok(rarities.has(row.rarity), `${row.id} rarity`);
     }
   }
   assert.deepEqual(

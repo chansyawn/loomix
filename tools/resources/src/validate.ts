@@ -1,11 +1,12 @@
 import { lstat, readdir } from "node:fs/promises";
 import path from "node:path";
-import {
-  WEBSITE_IMAGE_INVENTORY_FILE,
-  type WebsiteResources,
-} from "@loomix/schema/website-resources";
+import { WEBSITE_IMAGE_INVENTORY_FILE } from "@loomix/schema/website-resources";
 import { readRegularFile, sha256 } from "./files.ts";
-import { readLocalWebsiteDocuments, type DocumentFile } from "./load.ts";
+import {
+  readLocalWebsiteDocuments,
+  type MultilingualResources,
+  type DocumentFile,
+} from "./load.ts";
 import { createViewVerifier } from "./views.ts";
 import { forEachConcurrent } from "./concurrency.ts";
 
@@ -15,7 +16,7 @@ export interface LocalImageFile {
   sha256: string;
   size: number;
 }
-export interface ValidatedWebsiteResources extends WebsiteResources {
+export interface ValidatedWebsiteResources extends MultilingualResources {
   manifestSha256: string;
   documents: DocumentFile[];
   imageFiles: LocalImageFile[];

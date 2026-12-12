@@ -1,12 +1,12 @@
 import { readWebsiteView } from "@/features/resources/views";
-import type { CatalogEntryRow, CatalogIndex } from "../data/catalog";
+import type { OmnidexEntryRow, OmnidexIndex } from "../data/omnidex";
 import { restoreOmnidexTagFilter } from "../tags";
 import type { FilterOption } from "../filter-types";
 
-export type CatalogBrowseRow = Omit<CatalogEntryRow, "record">;
-export type CatalogBrowse = { rows: readonly CatalogBrowseRow[]; tags: CatalogIndex["tags"] };
+export type OmnidexBrowseRow = Omit<OmnidexEntryRow, "record">;
+export type OmnidexBrowse = { rows: readonly OmnidexBrowseRow[]; tags: OmnidexIndex["tags"] };
 
-export function projectCatalogBrowse({ rows, tags }: CatalogIndex) {
+export function projectOmnidexBrowse({ rows, tags }: OmnidexIndex) {
   const { roots, ancestryByRecord, visibleValues } = tags.data;
   return {
     rows: rows.flatMap(({ record, ...row }) => ("memberKind" in record ? [] : [row])),
@@ -22,16 +22,16 @@ export function projectCatalogBrowse({ rows, tags }: CatalogIndex) {
   };
 }
 
-export async function loadCatalogBrowse(): Promise<CatalogBrowse> {
-  return restoreCatalogBrowse(
-    await readWebsiteView<ReturnType<typeof projectCatalogBrowse>>("lists/catalog"),
+export async function loadOmnidexBrowse(): Promise<OmnidexBrowse> {
+  return restoreOmnidexBrowse(
+    await readWebsiteView<ReturnType<typeof projectOmnidexBrowse>>("omnidex/index"),
   );
 }
 
-export function restoreCatalogBrowse({
+export function restoreOmnidexBrowse({
   rows,
   tags,
-}: ReturnType<typeof projectCatalogBrowse>): CatalogBrowse {
+}: ReturnType<typeof projectOmnidexBrowse>): OmnidexBrowse {
   const optionsById = new Map<number, FilterOption>();
   const walk = (option: FilterOption) => {
     optionsById.set(Number(option.value), option);

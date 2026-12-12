@@ -23,7 +23,7 @@ export type CardView = CardReference & {
 
 export type InspoCardView = CardView & {
   kind: "inspoCard";
-  materials: ItemAmount[] | null;
+  craftingMaterials: ItemAmount[] | null;
   inspoBoxName: string | null;
   inspoBoxHint: string | null;
 };
@@ -64,7 +64,7 @@ export function createCardProjector(
   };
 }
 
-export function indexCatalogCards(catalog: Catalog, imageIndex: ImageIndex) {
+export function indexOmnidexCards(catalog: Catalog, imageIndex: ImageIndex) {
   const project = createCardProjector(
     new Map(catalog.items.map((item) => [item.id, item])),
     imageIndex,
@@ -86,7 +86,7 @@ export function indexCatalogCards(catalog: Catalog, imageIndex: ImageIndex) {
       const inspoCard: InspoCardView = {
         ...card,
         kind: item.kind,
-        materials: item.recipe.materials,
+        craftingMaterials: item.craftingRecipe.craftingMaterials,
         inspoBoxName: box?.name ?? null,
         inspoBoxHint: box?.acquisitionHint ?? null,
       };

@@ -6,13 +6,13 @@ export type CatalogCardKind = (typeof catalogCardKinds)[number];
 export function catalogCardTarget(item: Item, items: ReadonlyMap<number, Item>) {
   switch (item.kind) {
     case "inspoCard": {
-      const target = items.get(item.recipe.productId);
+      const target = items.get(item.craftingRecipe.productItemId);
       if (target?.kind === "furniture") return { card: item, target };
       break;
     }
     case "cookingRecipeItem": {
-      const target = items.get(item.productId);
-      if (target?.kind === "dish" && target.cooking) return { card: item, target };
+      const target = items.get(item.dishId);
+      if (target?.kind === "dish" && target.cookingRecipe) return { card: item, target };
       break;
     }
     case "appearanceUnlockCard": {

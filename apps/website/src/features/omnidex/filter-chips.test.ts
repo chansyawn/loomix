@@ -76,7 +76,10 @@ describe("filter chips", () => {
       "red",
     ]);
 
-    expect(chips.map((chip) => chip.label)).toEqual(["分类 · 素食", "颜色 · 红色"]);
+    expect(chips.map((chip) => chip.label)).toEqual([
+      "食材标签：分类 · 素食",
+      "食材标签：颜色 · 红色",
+    ]);
   });
 
   it("removes a summarized parent and its entire subtree", () => {
@@ -97,8 +100,8 @@ describe("filter chips", () => {
     const { chips } = renderChips(["vegetarian", "vegetables", "tomato", "fruit"]);
 
     expect(chips.map((chip) => chip.label)).toEqual([
-      "分类 · 素食 / 蔬菜类",
-      "分类 · 素食 / 水果类",
+      "食材标签：分类 · 素食 / 蔬菜类",
+      "食材标签：分类 · 素食 / 水果类",
     ]);
   });
 

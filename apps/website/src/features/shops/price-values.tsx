@@ -1,20 +1,19 @@
+import { getLocale } from "@/paraglide/runtime.js";
+import { m } from "@/paraglide/messages.js";
 import { Astroid, CoinsIcon } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { ResourceImage } from "@/features/resources/resource-image";
 import type { shopLocation } from "./location";
 import { QuoteTooltip, type QuoteTooltipDetails } from "./quote-tooltip";
 import type { PriceCurrency } from "./quotes";
-import {
-  baseRecycleAmount,
-  cookingMasteryMultipliers,
-  type RecycleDisplayPrice,
-} from "./recycle-price";
+import { baseSellAmount, cookingMasteryMultipliers, type SellDisplayPrice } from "./sell-price";
 
-const numbers = new Intl.NumberFormat("zh-CN");
-const effectiveMultipliers = new Intl.NumberFormat("zh-CN", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 4,
-});
+const numbers = () => new Intl.NumberFormat(getLocale());
+const effectiveMultipliers = () =>
+  new Intl.NumberFormat(getLocale(), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  });
 const creatureStarBasisPoints = [10_000, 11_000, 13_000] as const;
 const creatureStarMultiplierLabels = creatureStarBasisPoints.map((basisPoints) =>
   (basisPoints / 10_000).toFixed(2),
@@ -26,8 +25,8 @@ const [minMastery, , , maxMastery] = cookingMasteryMultipliers;
 
 export type PriceShopLink = ReturnType<typeof shopLocation> & { label: string };
 
-type RecycleValueProps = {
-  price: RecycleDisplayPrice;
+type SellValueProps = {
+  price: SellDisplayPrice;
   currency: PriceCurrency;
   shopLink?: PriceShopLink;
 };
@@ -38,9 +37,9 @@ function matchesStandardStarMultipliers(amounts: readonly [number, number, numbe
   );
 }
 
-function RecycleStars({ stars }: { stars: number }) {
+function SellStars({ stars }: { stars: number }) {
   return (
-    <span role="img" aria-label={`${stars} 星`} className="flex items-center gap-1">
+    <span role="img" aria-label={m.readable_stars({ stars })} className="flex items-center gap-1">
       {Array.from({ length: stars }, (_, position) => (
         <Astroid
           key={position}
@@ -97,7 +96,7 @@ export function Money({
   tooltip?: QuoteTooltipDetails;
   shopLink?: PriceShopLink;
 }) {
-  const text = numbers.format(amount);
+  const text = numbers().format(amount);
   return (
     <span className="inline-flex items-center gap-1 tabular-nums">
       <CurrencyIcon currency={currency} shopLink={shopLink} />
@@ -113,45 +112,51 @@ export function Money({
 }
 
 function dishPriceFormula(amounts: number[], multiplier: number, total: number) {
-  const terms = amounts.map((amount) => numbers.format(amount)).join(" + ");
-  return `R((${terms}) × ${multiplier.toFixed(2)}) = ${numbers.format(total)}`;
+  const terms = amounts.map((amount) => numbers().format(amount)).join(" + ");
+  return `R((${terms}) × ${multiplier.toFixed(2)}) = ${numbers().format(total)}`;
 }
 
-export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
+export function SellValue({ price, currency, shopLink }: SellValueProps) {
   if (price.kind === "ingredients") {
     const { estimate } = price;
     const text = estimate
       ? estimate.min === estimate.max
-        ? numbers.format(estimate.min)
-        : `${numbers.format(estimate.min)} ~ ${numbers.format(estimate.max)}`
-      : "随用料变化";
+        ? numbers().format(estimate.min)
+        : `${numbers().format(estimate.min)} ~ ${numbers().format(estimate.max)}`
+      : m.price_varies();
     return (
       <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
         <CurrencyIcon currency={currency} shopLink={shopLink} />
         <QuoteTooltip
           label={
-            estimate ? `估算回收价 ${text} ${currency.name}` : "回收价随用料变化，查看计价规则"
+            estimate
+              ? m.price_estimate({ amount: text, currency: currency.name })
+              : m.price_varies_hint()
           }
           lines={[
-            "食材单价 = R(基础回收价 × 食材倍率)",
-            "菜肴单价 ≈ R(Σ(食材单价 × 用量) × 熟练度倍率)",
-            "R 表示四舍五入，Σ 表示求和。",
-            `食材倍率（星级）：${creatureStarMultiplierLabels.join(" / ")}`,
-            `熟练度倍率：${masteryMultipliersText}`,
+            m.price_ingredient_formula(),
+            m.price_dish_formula(),
+            m.price_rounding(),
+            m.ingredient_multipliers({ values: creatureStarMultiplierLabels.join(" / ") }),
+            m.mastery_multipliers({ values: masteryMultipliersText }),
             ...(estimate
               ? [
-                  `最低价 = ${dishPriceFormula(
-                    estimate.slots.map(({ min }) => min),
-                    minMastery,
-                    estimate.min,
-                  )}`,
-                  `最高价 = ${dishPriceFormula(
-                    estimate.slots.map(({ max }) => max),
-                    maxMastery,
-                    estimate.max,
-                  )}`,
+                  m.price_minimum({
+                    formula: dishPriceFormula(
+                      estimate.slots.map(({ min }) => min),
+                      minMastery,
+                      estimate.min,
+                    ),
+                  }),
+                  m.price_maximum({
+                    formula: dishPriceFormula(
+                      estimate.slots.map(({ max }) => max),
+                      maxMastery,
+                      estimate.max,
+                    ),
+                  }),
                 ]
-              : ["当前配方或食材报价不足以估算区间。"]),
+              : [m.price_no_estimate()]),
           ]}
         >
           <span className="underline decoration-dotted underline-offset-4">{text}</span>
@@ -164,14 +169,21 @@ export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
 
   const showMultipliers = matchesStandardStarMultipliers(price.amounts);
   return (
-    <ul aria-label="各星级回收价" className="inline-flex items-center gap-1.5 whitespace-nowrap">
+    <ul
+      aria-label={m.star_sell_prices()}
+      className="inline-flex items-center gap-1.5 whitespace-nowrap"
+    >
       {price.amounts.map((amount, index) => {
         const stars = index + 1;
         const tooltip = {
-          label: `${stars} 星，${numbers.format(amount)} ${currency.name}`,
+          label: m.price_by_stars({
+            stars,
+            amount: numbers().format(amount),
+            currency: currency.name,
+          }),
           lines: [
             <span className="flex items-center gap-2">
-              <RecycleStars stars={stars} />
+              <SellStars stars={stars} />
               {showMultipliers ? (
                 <span className="tabular-nums">{`×${creatureStarMultiplierLabels[index]}`}</span>
               ) : null}
@@ -188,16 +200,16 @@ export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
   );
 }
 
-export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueProps) {
-  if (price.kind === "ingredients") return <MissingPrice label="无固定基础回收价" />;
-  const base = baseRecycleAmount(price);
+export function CompactSellValue({ price, currency, shopLink }: SellValueProps) {
+  if (price.kind === "ingredients") return <MissingPrice label={m.no_fixed_sell_price()} />;
+  const base = baseSellAmount(price);
   if (price.kind === "base") {
     return <Money amount={base} currency={currency} shopLink={shopLink} />;
   }
 
   const standard = matchesStandardStarMultipliers(price.amounts);
   const tooltip: QuoteTooltipDetails = {
-    label: `基础回收价 ${numbers.format(base)} ${currency.name}，查看各星级回收价`,
+    label: m.price_open_breakdown({ amount: numbers().format(base), currency: currency.name }),
     lines: [
       <span className="grid grid-cols-[max-content_auto_max-content_auto] gap-x-3 gap-y-1 whitespace-nowrap tabular-nums">
         {price.amounts.map((amount, index) => {
@@ -205,15 +217,15 @@ export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueP
           const multiplier = standard
             ? `×${creatureStarMultiplierLabels[index]}`
             : base > 0
-              ? `约 ×${effectiveMultipliers.format(amount / base)}`
+              ? m.price_approx({ value: effectiveMultipliers().format(amount / base) })
               : "—";
           return (
             <span key={stars} className="col-span-4 grid grid-cols-subgrid items-center">
-              <RecycleStars stars={stars} />
+              <SellStars stars={stars} />
               <span className="text-right">{multiplier}</span>
               <span className="col-span-2 grid grid-cols-subgrid items-center gap-x-1">
                 <CurrencyIcon currency={currency} />
-                <span className="text-right">{numbers.format(amount)}</span>
+                <span className="text-right">{numbers().format(amount)}</span>
               </span>
             </span>
           );

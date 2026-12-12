@@ -2,8 +2,8 @@ import { z } from "zod";
 import { IdSchema, NullableTextSchema } from "../common/identity.ts";
 
 const stage = z.strictObject({
-  id: IdSchema,
-  plantId: IdSchema.nullable(),
+  stageItemId: IdSchema,
+  relatedPlantId: IdSchema.nullable(),
 });
 const stages = stage.array().min(1);
 
@@ -26,10 +26,14 @@ export type Growth = z.infer<typeof GrowthSchema>;
 export type GrowthStage = Growth["stages"][number];
 
 export function growthPlantIds(growth: {
-  stages: readonly { plantId: number | null }[];
+  stages: readonly { relatedPlantId: number | null }[];
 }): number[] {
   return [
-    ...new Set(growth.stages.flatMap((stage) => (stage.plantId === null ? [] : [stage.plantId]))),
+    ...new Set(
+      growth.stages.flatMap((stage) =>
+        stage.relatedPlantId === null ? [] : [stage.relatedPlantId],
+      ),
+    ),
   ].sort((a, b) => a - b);
 }
 
@@ -43,22 +47,23 @@ export function growthRoleStageIds(growth: Growth): number[][] {
   ];
 }
 
-// 仅校验生长配置自身的结构；产物是否为正式植物由目录校验负责。
+// 这里只校验生长配置的结构，关联植物的正式物品身份由目录校验负责。
 export function validateGrowth(growth: Growth): string[] {
   const issues: string[] = [];
-  const stageIds = new Set(growth.stages.map((stage) => stage.id));
+  const stageIds = new Set(growth.stages.map((stage) => stage.stageItemId));
   if (stageIds.size !== growth.stages.length) issues.push("Growth stages must be unique");
-  if (!growth.stages.some((stage) => stage.plantId !== null))
+  if (!growth.stages.some((stage) => stage.relatedPlantId !== null))
     issues.push("Growth requires a formal plant association");
   if (growth.kind === "staged") return issues;
   const roles = growthRoleStageIds(growth);
   const referenced = new Set(roles.flat());
   for (const id of referenced) if (!stageIds.has(id)) issues.push(`Unknown growth stage ${id}`);
   for (const stage of growth.stages)
-    if (!referenced.has(stage.id)) issues.push(`Unreferenced growth stage ${stage.id}`);
+    if (!referenced.has(stage.stageItemId))
+      issues.push(`Unreferenced growth stage ${stage.stageItemId}`);
   for (const ids of roles.slice(0, 3))
     if (new Set(ids).size !== ids.length) issues.push("Duplicate growth role stage");
-  const plants = new Map(growth.stages.map((stage) => [stage.id, stage.plantId]));
+  const plants = new Map(growth.stages.map((stage) => [stage.stageItemId, stage.relatedPlantId]));
   for (const mature of growth.matureStages)
     if (plants.get(mature.stageId) == null) issues.push("Mature crop stage requires a plant");
   return issues;

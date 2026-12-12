@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { DetailPageLoading } from "@/features/wiki-pages/detail-page/detail-page";
 import { Button } from "@/ui/components/button";
@@ -11,7 +12,7 @@ import { NeighborsReturnLink } from "./navigation";
 import { neighborsSearchSchema } from "./search";
 
 export function NeighborDetailLoading() {
-  return <DetailPageLoading label="正在加载友邻详情" />;
+  return <DetailPageLoading label={m.neighbor_loading()} />;
 }
 
 export function NeighborsLoading() {
@@ -19,18 +20,18 @@ export function NeighborsLoading() {
     useRouterState({ select: (state) => state.location.search }),
   );
   const { layout } = useListLayout(search.layout);
-  const { toolbar, choice, options, grid, card } = neighborsListPresentation;
+  const { toolbar, choice, grid, card } = neighborsListPresentation();
   return (
     <ListLoading
-      selectedFilters={search.galaxy ? [search.galaxy] : []}
+      selectedFilters={[]}
       grid={grid}
       card={card}
-      columns={neighborColumns}
+      columns={neighborColumns()}
       toolbar={{
         ...toolbar,
         layout,
         query: search.q,
-        filters: <ListChoiceFilter {...choice} options={options} value={search.galaxy} disabled />,
+        filters: <ListChoiceFilter {...choice} options={[]} value="" disabled />,
       }}
     />
   );
@@ -38,15 +39,15 @@ export function NeighborsLoading() {
 
 export function NeighborsError() {
   const router = useRouter();
-  return <ListLoadError title="友邻资料暂时无法加载" onRetry={() => void router.invalidate()} />;
+  return <ListLoadError title={m.neighbor_error()} onRetry={() => void router.invalidate()} />;
 }
 export function NeighborNotFound() {
   return (
     <PageNotFound
-      title="没有找到这位友邻"
+      title={m.neighbor_not_found()}
       action={
         <Button nativeButton={false} render={<NeighborsReturnLink />}>
-          返回友邻列表
+          {m.back_to_neighbors()}
         </Button>
       }
     />

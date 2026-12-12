@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "source": {
     "gameVersion": "1.0.0",
     "dataRevision": 1799978,
@@ -13,60 +13,67 @@
     {
       "id": 30161,
       "expectedName": "苹果",
-      "category": "plants",
-      "subcategory": "采摘材料"
+      "category": "plants"
     },
     {
       "id": 30169,
       "expectedName": "李子",
-      "category": "plants",
-      "subcategory": "采摘材料"
+      "category": "plants"
     },
     {
       "id": 30265,
       "expectedName": "牛油果",
-      "category": "plants",
-      "subcategory": "采摘材料"
+      "category": "plants"
     },
     {
       "id": 30266,
       "expectedName": "芒果",
-      "category": "plants",
-      "subcategory": "采摘材料"
+      "category": "plants"
     },
     {
       "id": 30267,
       "expectedName": "仙人掌果",
-      "category": "plants",
-      "subcategory": "采摘材料"
+      "category": "plants"
     },
     {
       "id": 30268,
       "expectedName": "竹笋",
-      "category": "plants",
-      "subcategory": "采摘材料"
+      "category": "plants"
     },
-    { "id": 30115, "expectedName": "寒松木", "category": "miscellaneous", "subcategory": null },
-    { "id": 30136, "expectedName": "陨星矿石", "category": "miscellaneous", "subcategory": null },
-    { "id": 30299, "expectedName": "雪晶", "category": "miscellaneous", "subcategory": null },
-    { "id": 30300, "expectedName": "纯净雪花", "category": "miscellaneous", "subcategory": null },
+    {
+      "id": 30115,
+      "expectedName": "寒松木",
+      "category": "miscellaneous"
+    },
+    {
+      "id": 30136,
+      "expectedName": "陨星矿石",
+      "category": "miscellaneous"
+    },
+    {
+      "id": 30299,
+      "expectedName": "雪晶",
+      "category": "miscellaneous"
+    },
+    {
+      "id": 30300,
+      "expectedName": "纯净雪花",
+      "category": "miscellaneous"
+    },
     {
       "id": 2000050,
       "expectedName": "肉",
-      "category": "miscellaneous",
-      "subcategory": null
+      "category": "miscellaneous"
     },
     {
       "id": 2000051,
       "expectedName": "蛋",
-      "category": "miscellaneous",
-      "subcategory": null
+      "category": "miscellaneous"
     },
     {
       "id": 2000052,
       "expectedName": "奶",
-      "category": "miscellaneous",
-      "subcategory": null
+      "category": "miscellaneous"
     }
   ]
 }

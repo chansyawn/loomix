@@ -26,10 +26,10 @@ export function plantingDomainEvidence(
     const admissions: FieldEvidence[] = [];
     if (proof.owner === "growth" && proof.field.startsWith("stages.")) {
       const [, stageId, field] = proof.field.split(".");
-      const index = seed.growth.stages.findIndex((stage) => stage.id === Number(stageId));
+      const index = seed.growth.stages.findIndex((stage) => stage.stageItemId === Number(stageId));
       if (index < 0) throw new Error(`Missing growth stage ${stageId}`);
       fieldPath = `growth.stages.${index}.${field}`;
-      if (field === "id" && items.get(Number(stageId))?.kind === "growthStage")
+      if (field === "stageItemId" && items.get(Number(stageId))?.kind === "growthStage")
         admissions.push({
           entity: { collection: "catalog.items", id: Number(stageId) },
           fieldPath: "kind",

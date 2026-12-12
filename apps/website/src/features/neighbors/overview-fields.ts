@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import {
   hintField,
   textField,
@@ -11,14 +12,16 @@ import type { NeighborDetail } from "./view";
 export function neighborProfileFields({ profile, stars }: NeighborDetail): DetailField[] {
   const galaxies = stars.flatMap(({ name, galaxy }) => {
     if (!galaxy) return [];
-    return stars.length > 1 ? `${name} · ${galaxy}星系` : `${galaxy}星系`;
+    return stars.length > 1
+      ? `${name} · ${m.galaxy_name({ name: galaxy })}`
+      : m.galaxy_name({ name: galaxy });
   });
   return [
-    textField("昵称", profile.nickname),
-    textField("英文名", profile.englishName),
-    textField("生日", profile.birthday),
-    textField("所属星球", stars.map((star) => star.name).join("、")),
-    textField("所属星系", galaxies.join("\n")),
+    textField(m.name_nickname(), profile.nickname),
+    textField(m.name_english(), profile.englishName),
+    textField(m.birthday(), profile.birthday),
+    textField(m.home_planet(), stars.map((star) => star.name).join(m.list_separator())),
+    textField(m.home_galaxy(), galaxies.join("\n")),
   ];
 }
 
@@ -29,20 +32,20 @@ function placeField<Value>(
 ): DetailField {
   if (state?.status === "ready") return describe(state.value);
   if (state?.status === "error")
-    return { kind: "hint", label, value: "暂时无法加载", retry: state.retry };
-  return { kind: "hint", label, value: "正在加载", live: true };
+    return { kind: "hint", label, value: m.load_failed(), retry: state.retry };
+  return { kind: "hint", label, value: m.loading_short(), live: true };
 }
 
 export function neighborPlaceFields(
   islets: ResourceState<ReturnType<typeof neighborEncounterIslets>> | undefined,
   vignettes: ResourceState<ReturnType<typeof neighborVignettes>> | undefined,
 ): DetailField[] {
-  const isletLabel = "候选邂逅星屿";
-  const vignetteLabel = "关联小栖地";
+  const isletLabel = m.candidate_islets();
+  const vignetteLabel = m.related_vignettes();
   return [
     placeField(isletLabel, islets, ({ islets: candidates, unconfirmedRegions }) => {
       const note = unconfirmedRegions.length
-        ? `${unconfirmedRegions.join("、")}的候选星屿未确认`
+        ? m.unknown_islets({ regions: unconfirmedRegions.join(m.list_separator()) })
         : undefined;
       if (!candidates.length) return hintField(isletLabel, note ?? null);
       return {
@@ -53,9 +56,9 @@ export function neighborPlaceFields(
           key: id,
           name,
           image,
-          note: regions.join("、"),
+          note: regions.join(m.list_separator()),
           destination: {
-            to: "/starsea/islets/$id",
+            to: "/islets/$id",
             params: { id: String(id) },
             hash: anchor,
           },

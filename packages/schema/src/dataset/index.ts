@@ -35,7 +35,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
       inspoBoxes: [],
       shops: [],
       purchaseOffers: [],
-      recyclePrices: [],
+      sellPrices: [],
     },
     neighbors: { commonUnlocks: [], neighbors: [] },
     starsea: { regions: [], islets: [], iconStyles: [] },

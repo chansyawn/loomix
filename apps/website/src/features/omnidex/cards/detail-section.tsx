@@ -1,23 +1,24 @@
+import { m } from "@/paraglide/messages.js";
 import type { CatalogCardKind } from "@loomix/schema/catalog";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { DetailFieldList } from "@/features/wiki-pages/detail-page/detail-field-list";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { textField, type DetailField } from "@/features/wiki-pages/detail-page/field-model";
-import { catalogRelationEntry } from "../detail-relations";
-import { ItemPurchasePrices, ItemRecyclePrices } from "../entry-detail/price-fields";
+import { omnidexRelationEntry } from "../detail-relations";
+import { ItemPurchasePrices, ItemSellPrices } from "../entry-detail/price-fields";
 import type { CardDetail, CardDetailsIndex } from "../entry-detail/card-data";
-import { catalogCardChapters, catalogEntryLocation, plantDropsAnchor } from "../entry-location";
+import { omnidexCardChapters, omnidexEntryLocation, plantDropsAnchor } from "../entry-location";
 import type { CardView, InspoCardView } from "./data";
 
 type DetailCard = CardView & Partial<Pick<InspoCardView, "inspoBoxName" | "inspoBoxHint">>;
 
-export function catalogCardsSection(
+export function omnidexCardsSection(
   kind: CatalogCardKind,
   cards: readonly DetailCard[],
   details: CardDetailsIndex | undefined,
 ): DetailSection {
   return {
-    ...catalogCardChapters[kind],
+    ...omnidexCardChapters[kind],
     content: (
       <ul className="@container/card-details grid min-w-0 gap-4">
         {cards.map((card) => (
@@ -42,7 +43,7 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
   if (card.acquisitionHints?.length) {
     fields.push({
       kind: "textList",
-      label: "获取方式",
+      label: m.acquisition(),
       value: card.acquisitionHints,
       separator: " ·",
     });
@@ -50,27 +51,27 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
   if (detail?.trees.length) {
     fields.push({
       kind: "entries",
-      label: "来源树木",
+      label: m.source_tree(),
       value: detail.trees.map((tree) => ({
-        ...catalogRelationEntry(tree),
-        destination: { ...catalogEntryLocation(tree), hash: plantDropsAnchor },
+        ...omnidexRelationEntry(tree),
+        destination: { ...omnidexEntryLocation(tree), hash: plantDropsAnchor },
       })),
     });
   }
-  if (card.inspoBoxName) fields.push(textField("所属创想卡集", card.inspoBoxName));
-  if (card.inspoBoxHint) fields.push(textField("卡集获取提示", card.inspoBoxHint));
+  if (card.inspoBoxName) fields.push(textField(m.inspo_box(), card.inspoBoxName));
+  if (card.inspoBoxHint) fields.push(textField(m.inspo_box_hint(), card.inspoBoxHint));
   if (detail?.purchase?.length) {
     fields.push({
       kind: "content",
-      label: "购买报价",
+      label: m.purchase_offer(),
       value: <ItemPurchasePrices name={card.name} quotes={detail.purchase} />,
     });
   }
-  if (detail?.recycle.length) {
+  if (detail?.sell.length) {
     fields.push({
       kind: "content",
-      label: "回收价格",
-      value: <ItemRecyclePrices name={card.name} quotes={detail.recycle} />,
+      label: m.sell_price(),
+      value: <ItemSellPrices name={card.name} quotes={detail.sell} />,
     });
   }
 

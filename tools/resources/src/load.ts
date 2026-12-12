@@ -1,15 +1,22 @@
 import path from "node:path";
 import {
   parseWebsiteResources,
-  WEBSITE_DATASET_FILE,
+  datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
-  WEBSITE_SEARCH_INDEX_FILE,
+  type WebsiteResources,
+  type WebsiteViewLocale,
+  searchIndexFile,
+  websiteViewLocales,
   WebsiteResourceManifestSchema,
   type WebsiteFileDigest,
   type WebsiteResourceManifest,
 } from "@loomix/schema/website-resources";
 import { isMissingFile, readRegularFile, sha256 } from "./files.ts";
+
+export type MultilingualResources = WebsiteResources & {
+  byLocale: ReadonlyMap<WebsiteViewLocale, WebsiteResources>;
+};
 
 export type DocumentFile = {
   key: string;
@@ -31,18 +38,32 @@ export async function readWebsiteDocuments(
       throw new Error(`Document SHA-256 or size mismatch: ${key}`);
     return { key, bytes, sha256: digest.sha256 };
   }
-  const documents = await Promise.all([
-    readDocument(WEBSITE_DATASET_FILE, manifest.dataset),
-    readDocument(WEBSITE_IMAGE_INDEX_FILE, manifest.imageIndex),
-    readDocument(WEBSITE_SEARCH_INDEX_FILE, manifest.searchIndex),
-  ]);
-  const [dataset, imageIndex, searchIndex] = documents.map(({ bytes }) =>
-    JSON.parse(bytes.toString("utf8")),
-  );
-  return {
-    resources: parseWebsiteResources({ manifest, dataset, imageIndex, searchIndex }),
-    documents,
-  };
+  const images = await readDocument(WEBSITE_IMAGE_INDEX_FILE, manifest.imageIndex);
+  const imageIndex = JSON.parse(images.bytes.toString("utf8"));
+  const documents = [images];
+  const byLocale = new Map<WebsiteViewLocale, WebsiteResources>();
+  let indexed: string | undefined;
+  for (const locale of websiteViewLocales) {
+    const language = manifest.languages[locale];
+    const [dataset, index] = await Promise.all([
+      readDocument(datasetFile(locale), language.dataset),
+      readDocument(searchIndexFile(locale), language.searchIndex),
+    ]);
+    const data = parseWebsiteResources({
+      manifest,
+      imageIndex,
+      dataset: JSON.parse(dataset.bytes.toString("utf8")),
+      searchIndex: JSON.parse(index.bytes.toString("utf8")),
+    });
+    if (data.dataset.context.locale !== locale) throw new Error(`数据集语言不符：${locale}`);
+    const ids = JSON.stringify(data.searchIndex.map(({ kind, id }) => [kind, id]));
+    indexed ??= ids;
+    if (ids !== indexed) throw new Error(`搜索索引条目在 ${locale} 中不一致`);
+    documents.push(dataset, index);
+    byLocale.set(locale, data);
+  }
+  const resources: MultilingualResources = { ...byLocale.get(manifest.locale)!, byLocale };
+  return { resources, documents };
 }
 
 export async function readLocalWebsiteDocuments(directory: string) {

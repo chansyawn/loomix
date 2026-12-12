@@ -49,7 +49,7 @@ export function readPlantStages(
         !stage ||
         harvestItemId === null ||
         !products.includes(harvestItemId) ||
-        scope.categories.get(harvestItemId) !== "作物"
+        scope.subgroupIds.get(harvestItemId) !== 301
       )
         throw new Error(`Invalid crop harvest ${growth.id}:${stageId}`);
       const sources = [source(crop, [0, 8, 10]), source(stage, [0, 1])];
@@ -74,7 +74,7 @@ export function readPlantStages(
     const targets = new Set([1, 2].flatMap((field) => tables.uint(row, field) ?? []));
     const harvestItemId = [...targets].find(
       (target) =>
-        scope.groups.get(target) === "plants.item" && scope.categories.get(target) === "花",
+        scope.groups.get(target) === "plants.item" && scope.subgroupIds.get(target) === 302,
     );
     const proof = source(row, [0, 1, 2]);
     if (harvestItemId === undefined) {
@@ -90,7 +90,7 @@ export function readPlantStages(
     admissions.set(id, { kind: "flowerPlant", harvestItemId, sources: [proof] });
   }
   for (const growth of growths) {
-    for (const { id } of growth.stages) {
+    for (const { stageItemId: id } of growth.stages) {
       const kind = existing.get(id);
       if (kind !== undefined) {
         if (kind !== "plant" || admissions.has(id))
@@ -117,7 +117,7 @@ export function readPlantStages(
       const name = plainText(tables.text(row, 1));
       if (!row || !name) throw new Error(`Missing plant stage identity ${id}`);
       const description = plainText(tables.text(ui, 27));
-      const quality = ui ? tables.uint(ui, 15, 0) : null;
+      const rarity = ui ? tables.uint(ui, 15, 0) : null;
       const localized = (entry: TableRow | undefined, fields: number[]) =>
         localizedSources(tables, entry, fields).map(({ file, table, rowOffset, fields }) => ({
           kind: "table" as const,
@@ -135,7 +135,7 @@ export function readPlantStages(
             ]),
         ["name", name, localized(row, [0, 1])],
         ["description", description, localized(ui, [0, 27])],
-        ["quality", quality, ui ? [source(ui, [0, 15])] : []],
+        ["rarity", rarity, ui ? [source(ui, [0, 15])] : []],
       ] as const) {
         proofs.push({
           owner: "item",
@@ -167,7 +167,7 @@ export function readPlantStages(
         id,
         name,
         description,
-        quality,
+        rarity,
         tagIds: tagIds(id),
         image: { use },
       };

@@ -1,7 +1,9 @@
 import { HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { site } from "@/features/site-info/site";
+import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { ThemeModeContext, themeModeScript, useRootThemeMode } from "@/features/theme/theme-mode";
+import { appManifestPath } from "@/features/install-app/manifest";
 import stylesheet from "./styles.css?url";
 
 export function documentHead() {
@@ -9,12 +11,12 @@ export function documentHead() {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: site.title },
-      { name: "description", content: site.description },
+      { title: m.site_title() },
+      { name: "description", content: m.site_description() },
     ],
     links: [
       { rel: "icon", type: "image/png", href: "/logo.png" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "manifest", href: appManifestPath(getLocale()) },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
       { rel: "stylesheet", href: stylesheet },
     ],
@@ -25,7 +27,7 @@ export function RootDocument({ children }: { children: ReactNode }) {
   const themeMode = useRootThemeMode();
 
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang={getLocale()} suppressHydrationWarning>
       <head>
         <HeadContent />
         <meta

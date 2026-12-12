@@ -1,4 +1,5 @@
-import type { WebsiteResources } from "@loomix/schema/website-resources";
+import type { MultilingualResources } from "@loomix/resources/website-resources";
+import { websiteViewLocales, type WebsiteResources } from "@loomix/schema/website-resources";
 import type { ReleaseCheck, ReleaseCheckIssue } from "./types.ts";
 
 export interface ReleaseCheckOutcome {
@@ -67,11 +68,18 @@ export function assertReleaseChecks(
 }
 
 export async function runReleaseChecks(
-  resources: WebsiteResources,
+  resources: Pick<MultilingualResources, "byLocale">,
   checks: readonly ReleaseCheck[],
   log?: (message: string) => void,
 ): Promise<void> {
-  const outcomes = await collectReleaseChecks(resources, checks);
+  const outcomes: ReleaseCheckOutcome[] = [];
+  for (const locale of websiteViewLocales) {
+    const language = resources.byLocale.get(locale);
+    if (!language || language.dataset.context.locale !== locale)
+      throw new Error(`发布资料语言缺失或不符：${locale}`);
+    for (const result of await collectReleaseChecks(language, checks))
+      outcomes.push({ ...result, check: { ...result.check, id: locale + "/" + result.check.id } });
+  }
   reportReleaseChecks(outcomes, log);
   assertReleaseChecks(outcomes, log);
 }

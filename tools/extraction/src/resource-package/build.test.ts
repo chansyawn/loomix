@@ -18,7 +18,7 @@ import {
   extractionIdentityFixture,
   freezeAdmissionsFixture,
   freezeFlowerFixture,
-} from "../extraction/fixtures/flower-hybridization.ts";
+} from "../extraction/fixtures/flower-breeding.ts";
 import { extractionId as computeExtractionId } from "../workflow/extraction-identity.ts";
 import { CLIENT_READ_RECORDS_FILE } from "../extraction/files.ts";
 import { assemble } from "../extraction/assemble/index.ts";
@@ -31,6 +31,19 @@ import { verifyResourcePackage } from "../verify.ts";
 import { verifyCandidate } from "../extraction/verify.ts";
 import type { ExtractionStage } from "../extraction/build.ts";
 
+vi.mock("./localization/messages.ts", () => ({ syncClientMessages: vi.fn() }));
+vi.mock("./localization/project.ts", async () => {
+  const { projectTagNames } = await import("./localization/tags.ts");
+  return {
+    readProjector: (_directory: string, dataset: import("@loomix/schema/dataset").Dataset) => ({
+      project: (locale: import("@loomix/schema/website-resources").TranslatedWebsiteLocale) => ({
+        dataset: { ...dataset, context: { ...dataset.context, locale } },
+        missingDescriptions: [],
+      }),
+      tags: projectTagNames({ tags: [], names: new Map() }, () => null, {}),
+    }),
+  };
+});
 vi.mock("../workflow/identity.ts", () => ({
   profileHash: "a".repeat(64),
   implementationRevision: async () => "b".repeat(64),
@@ -134,9 +147,13 @@ test("同一提取结果重复打包时复验并复用封存，安装后的资�
   const manifest = await verifyResourcePackage(resourcePackage);
   expect(manifest.outputs.map((file) => file.path)).toEqual(
     expect.arrayContaining([
-      `${WEBSITE_RESOURCE_DIRECTORY}/dataset.json`,
+      ...["zh-CN", "zh-Hant", "en", "ja"].flatMap((locale) => [
+        `${WEBSITE_RESOURCE_DIRECTORY}/${locale}/dataset.json`,
+        `${WEBSITE_RESOURCE_DIRECTORY}/${locale}/search-index.json`,
+      ]),
       `${WEBSITE_RESOURCE_DIRECTORY}/image-index.json`,
-      `${WEBSITE_RESOURCE_DIRECTORY}/zh-CN/tools/hair-dyeing.json`,
+      `${WEBSITE_RESOURCE_DIRECTORY}/zh-CN/hair-dyeing/index.json`,
+      `${WEBSITE_RESOURCE_DIRECTORY}/ja/hair-dyeing/index.json`,
     ]),
   );
   expect(manifest.inputs.files.map((file) => file.path)).toContain(CLIENT_READ_RECORDS_FILE);

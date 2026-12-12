@@ -1,4 +1,7 @@
-import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import {
+  omnidexShardStarts,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+} from "@loomix/schema/website-resources";
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
@@ -13,6 +16,7 @@ const views = {
   formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
+  omnidexShardStarts: omnidexShardStarts([]),
 } as const;
 
 const roots: string[] = [];
@@ -119,6 +123,9 @@ test("清单摘要一致时复用已发布版本", async () => {
 
 test("从旧格式绑定发布并切换到当前格式", async () => {
   const { root, address, dependencies } = await fixture();
+  dependencies.jobs = 8;
+  const phases: string[] = [];
+  dependencies.onProgress = ({ phase }) => phases.push(phase);
   const previousFormatVersion = WEBSITE_RESOURCE_FORMAT_VERSION - 1;
   await writeFile(
     address,
@@ -127,6 +134,7 @@ test("从旧格式绑定发布并切换到当前格式", async () => {
       ...views,
       manifestSha256: "a".repeat(64),
       formatVersion: previousFormatVersion,
+      omnidexShardStarts: undefined,
     }),
   );
   await expect(publishWebsiteResources(root, false, dependencies)).resolves.toMatchObject({
@@ -135,6 +143,8 @@ test("从旧格式绑定发布并切换到当前格式", async () => {
     resourceAddressUpdated: true,
   });
   expect(dependencies.publish).toHaveBeenCalledOnce();
+  expect(vi.mocked(dependencies.publish).mock.calls[0][1]?.jobs).toBe(8);
+  expect([...new Set(phases)]).toEqual(["prepare", "manifest", "views", "binding"]);
   expect(JSON.parse(await readFile(address, "utf8"))).toMatchObject(views);
 });
 
@@ -181,7 +191,7 @@ test("完整发布先校验本地资料再验收远程文件，最终指向实�
   });
   expect(dependencies.check).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ dataset }));
   expect(objects.has(`releases/${secondId}/zh-CN/catalog.json`)).toBe(false);
-  expect(objects.has(`releases/${secondId}/dataset.json`)).toBe(true);
+  expect(objects.has(`releases/${secondId}/zh-CN/dataset.json`)).toBe(true);
   expect(objects.has(`releases/${secondId}/image-index.json`)).toBe(true);
   expect(objects.has(`releases/${secondId}/_complete.json`)).toBe(true);
   await expect(access(path.join(root, "var/scratch/resources-publish.lock"))).rejects.toThrow();
@@ -255,7 +265,7 @@ test.each(["网络", "哈希", "派生文档"])(
       const request = dependencies.request;
       dependencies.request = (input, init) => {
         if (objects.has(`releases/${firstId}/_complete.json`))
-          objects.delete(`releases/${firstId}/zh-CN/lists/catalog.json`);
+          objects.delete(`releases/${firstId}/zh-CN/omnidex/index.json`);
         return request(input, init);
       };
     }

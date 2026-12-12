@@ -71,6 +71,7 @@ export type FieldValue =
   | number
   | number[]
   | string[]
+  | { id: number; label: string | null }
   | { slots: RecipeSlot[] | null }
   | null;
 export interface TableEvidence {

@@ -16,7 +16,7 @@ export async function loadNeighborDetail(id: string, request: typeof fetch = fet
   const neighborId = detailId(id);
   if (neighborId === null) throw notFound();
   const { neighbor, islets, vignettes } = await readWebsiteView<NeighborDetailDocument>(
-    `details/neighbors/${neighborId}`,
+    `neighbors/details/${neighborId}`,
     request,
   );
   return {

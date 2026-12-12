@@ -21,7 +21,8 @@ export const datasetFixture = (): Dataset => emptyDataset(context, source);
 
 export const vignette = (id = 1002): Vignette => ({
   id,
-  name: { zh: "微风花丛地", en: "Breezy Flowerbed" },
+  name: "微风花丛地",
+  aliases: ["Breezy Flowerbed"],
   illustration: { assetId: "flowerbed", variant: "illustration" },
   stars: 2,
   footprint: { width: 6, height: 6 },
@@ -32,7 +33,7 @@ export const vignette = (id = 1002): Vignette => ({
       support: null,
       quantity: { configured: 6, displayed: 6 },
       area: null,
-      label: { zh: "任意花株", en: "Any Flower" },
+      label: "任意花株",
       examples: [],
     },
   ],
@@ -46,7 +47,7 @@ const listed = {
   name: "物品",
   description: null,
   image: null,
-  quality: null,
+  rarity: null,
   tagIds: [] as number[],
   acquisitionHints: null,
 };
@@ -64,8 +65,7 @@ export const plant = (id: number): ItemOf<"plant"> => ({
   ...listed,
   id,
   kind: "plant",
-  category: null,
-  flowerColors: null,
+  flowerColorTagIds: null,
   drops: null,
 });
 export const dish = (id: number): ItemOf<"dish"> => ({
@@ -74,7 +74,7 @@ export const dish = (id: number): ItemOf<"dish"> => ({
   kind: "dish",
   strength: null,
   effects: null,
-  cooking: null,
+  cookingRecipe: null,
 });
 export const seed = (id: number, growth: ItemOf<"seed">["growth"]): ItemOf<"seed"> => ({
   ...listed,
@@ -108,7 +108,7 @@ export const collection = (
     ...base,
     memberKind,
     memberIds,
-    flowerHybridization: null,
-    ...(memberKind === "furniture" || memberKind === "dressUp" ? { acquisitionHints: null } : {}),
+    flowerBreeding: null,
+    ...(memberKind === "furniture" || memberKind === "clothing" ? { acquisitionHints: null } : {}),
   };
 };

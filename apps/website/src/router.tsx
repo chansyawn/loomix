@@ -1,3 +1,4 @@
+import { deLocalizeUrl, localizeUrl } from "@/paraglide/runtime.js";
 import { getClient, tanstackRouterBrowserTracingIntegration } from "@sentry/tanstackstart-react";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -8,6 +9,7 @@ import { routeTree } from "./routeTree.gen";
 export function getRouter() {
   const router = createTanStackRouter({
     routeTree,
+    rewrite: { input: ({ url }) => deLocalizeUrl(url), output: ({ url }) => localizeUrl(url) },
     defaultOnCatch: createClientOnlyFn(async (error: unknown, info: React.ErrorInfo) => {
       if (__WEBSITE_MONITORING__) {
         const { captureRouteError } = await import("@/features/monitoring/instrument.client");

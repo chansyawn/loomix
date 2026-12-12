@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { VignetteDetail } from "./view";
 
 export function VignettePlacementRules({
@@ -7,7 +8,7 @@ export function VignettePlacementRules({
 }) {
   if (!rules.length) return null;
   return (
-    <ul id="vignette-rules" aria-label="摆放规则" className="flex flex-wrap gap-2">
+    <ul id="vignette-rules" aria-label={m.placement_rules()} className="flex flex-wrap gap-2">
       {rules.map(({ id, label, targets }, index) => (
         <li
           key={`${id}-${index}`}
@@ -15,7 +16,7 @@ export function VignettePlacementRules({
         >
           <span className="font-medium">{label}</span>
           {targets.length > 0 && (
-            <span className="text-muted-foreground">{targets.join("、")}</span>
+            <span className="text-muted-foreground">{targets.join(m.list_separator())}</span>
           )}
         </li>
       ))}

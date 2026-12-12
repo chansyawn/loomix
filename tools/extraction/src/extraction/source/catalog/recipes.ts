@@ -211,9 +211,10 @@ export function buildCookingAudit(input: CookingAuditInput) {
     members.itemIds = [...new Set(members.itemIds)].sort((left, right) => left - right);
   const records = recipeRows.map((row) => {
     const recipeId = tables.uint(row, 0);
-    const productId = tables.uint(row, 4);
-    if (recipeId === null || productId === null) throw new Error("Recipe row missing ID/product");
-    const group = scope.groups.get(productId) ?? null;
+    const productItemId = tables.uint(row, 4);
+    if (recipeId === null || productItemId === null)
+      throw new Error("Recipe row missing ID/product");
+    const group = scope.groups.get(productItemId) ?? null;
     const ingredientSlots = slotTagColumns.flatMap((field, index) => {
       const result = readSlot(
         tables,
@@ -226,13 +227,13 @@ export function buildCookingAudit(input: CookingAuditInput) {
       );
       if (result?.reason && group === "dishes.item")
         throw new Error(
-          `Recipe ${recipeId} product ${productId} slot ${index + 1} fields ${field}/${field + 1}: ${result.reason} (${result.rawExpression ?? result.itemId ?? "empty"})`,
+          `Recipe ${recipeId} product ${productItemId} slot ${index + 1} fields ${field}/${field + 1}: ${result.reason} (${result.rawExpression ?? result.itemId ?? "empty"})`,
         );
       return result ? [result] : [];
     });
     return {
       recipeId,
-      productId,
+      productItemId,
       productGroup: group,
       disposition:
         group === "dishes.item"
@@ -314,14 +315,14 @@ export function buildCookingAudit(input: CookingAuditInput) {
     })),
     records,
     outsideDishProducts: outsideRecords.map((record) => ({
-      productId: record.productId,
+      productItemId: record.productItemId,
       recipeId: record.recipeId,
       productGroup: record.productGroup,
       source: record.source,
       reason: "Recipe product is outside the formal dishes.item record set",
     })),
     plantProductCandidates: plantCandidates.map((record) => ({
-      productId: record.productId,
+      productItemId: record.productItemId,
       recipeId: record.recipeId,
       source: record.source,
       reason: "Plant product is a formal ingredient item and is not assigned a recipe field",

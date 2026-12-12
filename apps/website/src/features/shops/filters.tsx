@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import {
   Select,
@@ -18,7 +19,7 @@ export function ShopFilters({
   selection: ShopFilterSelection;
   onChange: (filters: Partial<ShopFilterSelection>) => void;
 }) {
-  const categories = [{ value: "", label: "全部类别" } as const, ...options.categories];
+  const categories = [{ value: "", label: m.all_categories() } as const, ...options.categories];
   return (
     <>
       {options.categories.length > 0 && (
@@ -45,8 +46,8 @@ export function ShopFilters({
       )}
       {options.quotes.length > 0 && (
         <ListChoiceFilter
-          label="报价类型"
-          allLabel="全部"
+          label={m.price_type()}
+          allLabel={m.scope_all()}
           options={options.quotes}
           value={selection.quote}
           onChange={(value) => {
@@ -57,8 +58,8 @@ export function ShopFilters({
       )}
       {options.wearers.length > 0 && (
         <ListChoiceFilter
-          label="款式"
-          allLabel="全部"
+          label={m.wardrobe_wearer()}
+          allLabel={m.scope_all()}
           options={options.wearers}
           value={selection.wearer}
           onChange={(value) => {

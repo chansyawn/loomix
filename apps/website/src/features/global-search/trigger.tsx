@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { lazyRouteComponent } from "@tanstack/react-router";
 import { SearchIcon } from "lucide-react";
@@ -41,12 +42,12 @@ export function GlobalSearch() {
         variant="ghost"
         size="sm"
         onClick={show}
-        aria-label="全站搜索"
+        aria-label={m.global_search()}
         aria-haspopup="dialog"
         aria-expanded={open}
       >
         <SearchIcon />
-        <span className="hidden md:inline">搜索</span>
+        <span className="hidden md:inline">{m.search()}</span>
         <Kbd className="hidden w-11 whitespace-nowrap md:inline-flex" aria-hidden={!shortcutLabel}>
           {shortcutLabel}
         </Kbd>

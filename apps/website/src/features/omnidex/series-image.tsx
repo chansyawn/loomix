@@ -1,9 +1,9 @@
 import { cn } from "cn";
-import type { CatalogEntrySummary } from "./data/entry.ts";
+import type { OmnidexEntrySummary } from "./data/entry.ts";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { seriesPreview } from "./series-preview";
 
-type PreviewItem = Pick<CatalogEntrySummary, "id" | "name" | "image">;
+type PreviewItem = Pick<OmnidexEntrySummary, "id" | "name" | "image">;
 type PreviewProps = {
   name: string;
   image: string | null;

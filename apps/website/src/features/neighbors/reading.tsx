@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { resourceUrl } from "@/features/resources/reader";
 import {
   Accordion,
@@ -19,13 +20,15 @@ export function NeighborStories({ stories }: { stories: NeighborDetail["stories"
           >
             <span className="me-3 grid min-w-0 items-center gap-x-3 gap-y-1 @min-[30rem]/detail-content:grid-cols-[minmax(0,1fr)_auto]">
               <span className="wrap-anywhere">
-                第 {story.chapter} 章 · {story.title}
+                {m.story_chapter({ chapter: story.chapter, title: story.title })}
               </span>
               <span className="flex flex-wrap items-center gap-x-2 text-xs font-normal text-muted-foreground tabular-nums">
-                <span>亲密度 {story.unlockLevel} 级</span>
+                <span>
+                  {m.bond()} {m.number_level({ level: story.unlockLevel })}
+                </span>
                 {story.readingReward && (
                   <span className="inline-flex items-center gap-1">
-                    阅读奖励
+                    {m.reading_reward()}
                     {story.readingReward.image ? (
                       <img
                         src={resourceUrl(story.readingReward.image)}

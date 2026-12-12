@@ -7,9 +7,9 @@
     "ready": "vp check && vp run test && vp run build",
     "lint": "vp lint",
     "dev": "vp run website#dev",
-    "test": "vp run -r test",
+    "test": "vp run -r --concurrency-limit 1 test",
     "build": "vp run -r build",
-    "prepare": "vp config"
+    "prepare": "vp config && node apps/website/paraglide.config.ts"
   },
   "devDependencies": {
     "@shadcn/lint": "catalog:",

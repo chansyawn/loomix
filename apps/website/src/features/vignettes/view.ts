@@ -1,9 +1,10 @@
+import { m } from "@/paraglide/messages.js";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog, ListedItem } from "@loomix/schema/catalog";
 import { createGameplayTagIndex, tagLabel, type GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Vignette, Vignettes } from "@loomix/schema/vignettes";
-import { hasCatalogItemDetail } from "../omnidex/data/catalog";
+import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
 import { indexListedItems } from "../omnidex/data/listed-items";
 import { createCardProjector, type CardReference } from "../omnidex/cards/data";
 import { neighborAvatar } from "../neighbors/portrait";
@@ -14,7 +15,17 @@ import {
   type RequirementTarget,
 } from "./requirement-matching";
 
-export const siteLabels = { land: "陆地", "water-edge": "水边", beach: "沙滩" } as const;
+export const siteLabels: Record<Vignette["site"], string> = {
+  get land() {
+    return m.site_land();
+  },
+  get "water-edge"() {
+    return m.site_water();
+  },
+  get beach() {
+    return m.site_beach();
+  },
+} as const;
 
 type ImageResolver = ReturnType<typeof createImageResolver>;
 type DisplayItem = {
@@ -42,14 +53,14 @@ function describePlacement(template: Vignette, targetName: (target: RequirementT
     return new Set<string>();
   });
   const labels = {
-    adjacent: "相邻摆放",
-    "near-water": "靠近水域",
+    adjacent: m.place_adjacent(),
+    "near-water": m.place_near_water(),
   };
   const unassignedItemRules = template.placementRules.flatMap((rule) => {
     const targets = rule.kind === "adjacent" ? rule.targets : [rule.target];
     const names = targets.map(targetName);
     const rows = targets.flatMap((target) => rowByTarget.get(targetKey(target)) ?? []);
-    const label = rule.text?.zh ?? labels[rule.kind];
+    const label = rule.text ?? labels[rule.kind];
     if (rows.length !== targets.length) {
       return [{ id: rule.ruleId, label, targets: [...new Set(names)] }];
     }
@@ -57,10 +68,11 @@ function describePlacement(template: Vignette, targetName: (target: RequirementT
     if (rule.kind === "near-water") {
       rowInstructions[rows[0]!]!.add(labels[rule.kind]);
     } else if (rows.length === 2 && rows[0] !== rows[1]) {
-      rowInstructions[rows[0]!]!.add(`与${names[1]}相邻摆放`);
-      rowInstructions[rows[1]!]!.add(`与${names[0]}相邻摆放`);
+      rowInstructions[rows[0]!]!.add(m.place_next_to({ name: names[1] }));
+      rowInstructions[rows[1]!]!.add(m.place_next_to({ name: names[0] }));
     } else {
-      const instruction = rule.text?.zh ?? `所有${[...new Set(names)].join("、")}相邻摆放`;
+      const instruction =
+        rule.text ?? m.place_together({ names: [...new Set(names)].join(m.list_separator()) });
       for (const row of rows) rowInstructions[row]!.add(instruction);
     }
     return [];
@@ -79,9 +91,9 @@ function summarize(
 ) {
   return {
     id,
-    name: name.zh,
+    name,
     image: requiredEntry(image(illustration), `illustration ${id}`),
-    size: `${footprint.width} × ${footprint.height} 格`,
+    size: m.grid_size({ width: footprint.width, height: footprint.height }) as string,
     stars,
     site,
     terrain: siteLabels[site],
@@ -104,7 +116,7 @@ export function creatureVignettes(
 ) {
   return templates
     .filter(({ creatureItemId }) => creatureItemId === creatureId)
-    .map(({ id, name, illustration }) => ({ id, name: name.zh, image: image(illustration) }));
+    .map(({ id, name, illustration }) => ({ id, name, image: image(illustration) }));
 }
 
 export function neighborVignettes(
@@ -114,7 +126,7 @@ export function neighborVignettes(
 ) {
   return templates
     .filter((template) => template.neighborId === neighborId)
-    .map(({ id, name, illustration }) => ({ id, name: name.zh, image: image(illustration) }));
+    .map(({ id, name, illustration }) => ({ id, name, image: image(illustration) }));
 }
 
 export function toVignetteDetail(
@@ -139,7 +151,7 @@ export function toVignetteDetail(
   const image = createImageResolver(imageIndex);
   const items = indexListedItems(catalog.items);
   const projectCard = createCardProjector(items, imageIndex);
-  const fallback = new Map(vignettes.fallbackItems.map((entry) => [entry.id, entry.name.zh]));
+  const fallback = new Map(vignettes.fallbackItems.map((entry) => [entry.id, entry.name]));
   const neighborById = new Map(neighbors.neighbors.map((entry) => [entry.id, entry]));
   const creature = template.creatureItemId === null ? null : items.get(template.creatureItemId);
   const tagIndex = createGameplayTagIndex(gameplayTags.tags);
@@ -188,15 +200,17 @@ export function toVignetteDetail(
 
   function describeTargetName(target: RequirementTarget) {
     return "itemId" in target
-      ? (describeItemId(target.itemId)?.name ?? "未收录物品")
-      : target.allTagIds.map((tagId) => tagLabel(tagIndex.get(tagId))).join(" 且 ");
+      ? (describeItemId(target.itemId)?.name ?? m.unknown_item())
+      : target.allTagIds
+          .map((tagId) => tagLabel(tagIndex.get(tagId)))
+          .join(` ${m.operator_and()} `);
   }
 
   const { rowInstructions, unassignedItemRules } = describePlacement(template, describeTargetName);
 
   return {
     ...summarize(template, image),
-    taskPlacementHints: template.taskPlacementHints.map((text) => text.zh),
+    taskPlacementHints: template.taskPlacementHints,
     requirements: template.requirements.map(
       ({ label, target, support, area, quantity, examples }, index) => {
         const size = resolveRequirementSize(area, tagIndex);
@@ -210,7 +224,7 @@ export function toVignetteDetail(
           shownExamples.unshift({ item, quantity: quantity.displayed });
         }
         return {
-          label: label.zh,
+          label,
           target: condition,
           support: support ? describeTargetName(support) : null,
           sizeLabel: size?.label ?? null,

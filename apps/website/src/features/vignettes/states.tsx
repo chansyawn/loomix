@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { DetailPageLoading } from "@/features/wiki-pages/detail-page/detail-page";
 import { PageNotFound } from "@/features/wiki-pages/page-not-found";
@@ -15,7 +16,7 @@ export function VignetteListLoading() {
     useRouterState({ select: (state) => state.location.search }),
   );
   const { layout } = useListLayout(search.layout);
-  const { toolbar, choice, options, grid, card } = vignetteListPresentation;
+  const { toolbar, choice, options, grid, card } = vignetteListPresentation();
   return (
     <ListLoading
       selectedFilters={search.site ? [search.site] : []}
@@ -37,25 +38,25 @@ export function VignetteListLoading() {
 export function VignetteDetailLoading() {
   return (
     <DetailPageLoading
-      label="正在加载小栖地资料"
+      label={m.vignettes_loading()}
       imageAspect="aspect-2/1"
-      sectionTitle="布景要求"
+      sectionTitle={m.vignette_requirements()}
     />
   );
 }
 
 export function VignetteError() {
   const router = useRouter();
-  return <ListLoadError title="小栖地资料暂时无法加载" onRetry={() => void router.invalidate()} />;
+  return <ListLoadError title={m.vignettes_error()} onRetry={() => void router.invalidate()} />;
 }
 
 export function VignetteNotFound() {
   return (
     <PageNotFound
-      title="未找到小栖地"
+      title={m.vignette_missing()}
       action={
         <Button nativeButton={false} render={<VignetteReturnLink />}>
-          返回小栖地列表
+          {m.back_to_vignettes()}
         </Button>
       }
     />
