@@ -20,7 +20,7 @@ function upgradeCondition({ memoTitle, routes }: Upgrade) {
     completeMemo: m.memo_complete(),
   };
   return {
-    title: memoTitle ? m.memo_title({ title: memoTitle }) : null,
+    title: memoTitle,
     routes: routes
       .map((entry) => [locations[entry.route], actions[entry.kind]].filter(Boolean).join(" · "))
       .filter(Boolean),

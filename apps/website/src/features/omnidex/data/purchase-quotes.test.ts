@@ -35,7 +35,6 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
     {
       id: "neighborWardrobe",
       name: "友邻衣橱",
-      paymentNote: "使用友邻服饰币时，余额不足可用等额碎钱补足。",
     },
   );
   const offer: PurchaseOffer = {
@@ -85,7 +84,6 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
     },
     {
       id: "neighborWardrobe",
-      paymentNote: "使用友邻服饰币时，余额不足可用等额碎钱补足。",
       prices: [{ priceLabel: "290 碎钱", currency: { image: "coin.webp" }, note: null }],
     },
   ]);

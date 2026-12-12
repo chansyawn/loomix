@@ -85,7 +85,6 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
   for (const { id, name, galaxyName } of starsea.regions)
     rows.push({ kind: "region", id, name, keywords: [galaxyName] });
   for (const { id, name } of starsea.islets) rows.push({ kind: "islet", id, name });
-  for (const { id, name, aliases } of vignettes.templates)
-    rows.push({ kind: "vignette", id, name, aliases });
+  for (const { id, name } of vignettes.templates) rows.push({ kind: "vignette", id, name });
   return rows;
 }

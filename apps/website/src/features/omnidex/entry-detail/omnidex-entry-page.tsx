@@ -148,6 +148,7 @@ export function OmnidexEntryPage({
           />
         }
         description={
+          !related?.fertilizer.product &&
           entry.description && (
             <p className="text-sm/7 whitespace-pre-line text-muted-foreground">
               {entry.description}

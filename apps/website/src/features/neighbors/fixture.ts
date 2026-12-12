@@ -59,12 +59,12 @@ export function neighborFixture() {
         ? [
             {
               targetLevel: 7,
-              memoTitle: "约定",
+              memoTitle: "《约定》",
               routes: [{ route: "default", kind: "completeMemo" }],
             },
             {
               targetLevel: 3,
-              memoTitle: "寻物",
+              memoTitle: "《寻物》",
               routes: [
                 { route: "islet", kind: "completeTask", taskId: 91 },
                 { route: "homePlanet", kind: "completeTask", taskId: 27 },

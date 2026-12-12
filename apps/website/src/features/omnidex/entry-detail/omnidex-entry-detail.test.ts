@@ -146,7 +146,6 @@ function setup(
     {
       id: "neighborWardrobe",
       name: "友邻衣橱",
-      paymentNote: "使用友邻服饰币时，余额不足可用等额碎钱补足。",
     },
   );
   catalog.purchaseOffers.push(
@@ -328,7 +327,6 @@ test.each([
     51,
     {
       name: "友邻衣橱",
-      paymentNote: "使用友邻服饰币时，余额不足可用等额碎钱补足。",
       prices: [{ priceLabel: "600 友邻服饰币", note: null }],
     },
   ],

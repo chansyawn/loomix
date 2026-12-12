@@ -18,7 +18,7 @@ import { buildShopData, selectShop } from "@/features/shops/data";
 import { shopOrder } from "@/features/shops/location";
 import { projectFlowerBreeding } from "@/features/flowers/data";
 import { buildHairDyeingData } from "@/features/hair-dyeing/model";
-import { projectFertilizerData } from "@/features/fertilizer/data";
+import { projectFertilizerData, withFertilizerDescriptions } from "@/features/fertilizer/data";
 import { projectClothingView } from "@/features/clothing/data";
 import { projectPlantsView } from "@/features/plants/data";
 import { projectDishesBrowser, projectDishesView } from "@/features/dishes/data";
@@ -36,7 +36,8 @@ export function* deriveWebsiteViews({
   publicFurnitureTypeIds?: ReadonlySet<number>;
   publicSlotIds?: ReadonlySet<number>;
 }): Generator<[ViewPath, unknown]> {
-  const { catalog, gameplayTags, neighbors, starsea, vignettes } = dataset;
+  const { gameplayTags, neighbors, starsea, vignettes } = dataset;
+  const catalog = withFertilizerDescriptions(dataset.catalog, dataset.fertilizerBlend);
   const index = createOmnidexIndex(catalog, imageIndex, gameplayTags, { publicTagIds });
   const detail = createOmnidexDetailData(index);
   const view = detail.view;

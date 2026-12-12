@@ -37,7 +37,7 @@ type DisplayItem = {
 };
 type Condition =
   | { kind: "item"; item: DisplayItem | null }
-  | { kind: "tags"; labels: string[]; matches: DisplayItem[] };
+  | { kind: "tags"; name: string; matches: DisplayItem[] };
 
 function targetKey(target: RequirementTarget) {
   return "itemId" in target
@@ -191,7 +191,7 @@ export function toVignetteDetail(
     if ("allTagIds" in target) {
       return {
         kind: "tags",
-        labels: target.allTagIds.map((tagId) => tagLabel(tagIndex.get(tagId))),
+        name: describeTargetName(target),
         matches: matchingItems(target.allTagIds, size),
       };
     }
@@ -212,7 +212,7 @@ export function toVignetteDetail(
     ...summarize(template, image),
     taskPlacementHints: template.taskPlacementHints,
     requirements: template.requirements.map(
-      ({ label, target, support, area, quantity, examples }, index) => {
+      ({ target, support, area, quantity, examples }, index) => {
         const size = resolveRequirementSize(area, tagIndex);
         const shownExamples = examples.flatMap(({ itemId, quantity }) => {
           const item = describeItemId(itemId);
@@ -224,7 +224,6 @@ export function toVignetteDetail(
           shownExamples.unshift({ item, quantity: quantity.displayed });
         }
         return {
-          label,
           target: condition,
           support: support ? describeTargetName(support) : null,
           sizeLabel: size?.label ?? null,

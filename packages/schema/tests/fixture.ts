@@ -22,7 +22,6 @@ export const datasetFixture = (): Dataset => emptyDataset(context, source);
 export const vignette = (id = 1002): Vignette => ({
   id,
   name: "微风花丛地",
-  aliases: ["Breezy Flowerbed"],
   illustration: { assetId: "flowerbed", variant: "illustration" },
   stars: 2,
   footprint: { width: 6, height: 6 },
@@ -33,7 +32,6 @@ export const vignette = (id = 1002): Vignette => ({
       support: null,
       quantity: { configured: 6, displayed: 6 },
       area: null,
-      label: "任意花株",
       examples: [],
     },
   ],

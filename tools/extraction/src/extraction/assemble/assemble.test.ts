@@ -46,7 +46,6 @@ test("报价保留直接交付物和支付货币，店铺说明不引入物品",
   catalog.shops.push({
     id: "neighborWardrobe",
     name: "友邻衣橱",
-    paymentNote: "余额不足可用碎钱补足。",
   });
   catalog.purchaseOffers.push({
     id: "neighborWardrobe:1",

@@ -298,21 +298,6 @@ export function verifyPurchaseOffers(
     assert.deepEqual(shop.tabs, id === "glennsGoods" ? glennsShopUi.tabs : undefined);
     if (id === "glennsGoods")
       verifyFieldSources(proofs, "catalog.shops", id, "tabs", glennsShopUi.tabEvidence);
-    const wardrobe = id === "neighborWardrobe";
-    assert.equal(
-      shop.paymentNote,
-      wardrobe ? "使用友邻服饰币时，余额不足可用等额碎钱补足。" : undefined,
-    );
-    assert.equal(
-      proofs.filter((proof) => proof.fieldPath === "paymentNote").length,
-      wardrobe ? 1 : 0,
-    );
-    if (wardrobe)
-      verifyFieldSources(proofs, "catalog.shops", id, "paymentNote", [
-        textSource(tables, 88034602, "当「友邻服饰币」不足时，也可以使用等量碎钱换购"),
-        ...currencyIdentity(200014)!,
-        ...currencyIdentity(200002)!,
-      ]);
   }
 
   const remaining = new Map(catalog.purchaseOffers.map((offer) => [offer.id, offer]));

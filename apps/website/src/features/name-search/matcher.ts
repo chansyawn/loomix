@@ -7,7 +7,7 @@ export function createSearchNormalizer() {
     const normalized = text
       .normalize("NFKC")
       .replace(/[ァ-ヶ]/gu, (character) => String.fromCodePoint(character.charCodeAt(0) - 0x60));
-    return locale === "tr" ? normalized.toLocaleLowerCase(locale) : normalized.toLowerCase();
+    return normalized.toLocaleLowerCase(locale);
   };
 }
 

@@ -177,22 +177,15 @@ export function readFertilizerBlend(
     assert.equal(tables.uint(items.get(itemId), profile.fields.items.name), text);
     const productName = tables.textmap[text]?.nameZh;
     assert.ok(productName, `Missing fertilizer product name ${itemId}`);
-    const guideKey = 1861099783;
-    const guide = tables.textmap[guideKey]?.nameZh?.replace(/<[^>]*>/g, "");
-    const description = guide
-      ?.split("\n")
-      .find((line) => line.startsWith(`${productName}：`))
-      ?.slice(productName.length + 1);
-    assert.ok(description, `Missing fertilizer product effect ${itemId}`);
     proofs.push({
       entity: { collection: "fertilizerBlend.products", id: itemId },
       fieldPath: "$",
       status: "confirmed",
       ruleId: "client.fertilizerBlend.product",
       reasonCode: null,
-      sources: [fieldSource(row, [0, 1]), textSource(tables, guideKey, productName)],
+      sources: [fieldSource(row, [0, 1]), textSource(tables, text, productName)],
     });
-    return { itemId, effect, description };
+    return { itemId, effect };
   });
   const maxLevel = Math.max(...tables.rows(roots.growth).map((row) => tables.id(row)));
   const levels: FertilizerBlend["levels"] = [];

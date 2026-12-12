@@ -71,13 +71,7 @@ export function readPurchaseOffers(tables: Tables, glennsShopUi: GlennsShopUi) {
       prove("catalog.shops", id, "tabs", glennsShopUi.tabEvidence);
       return { id, name, tabs: glennsShopUi.tabs };
     }
-    if (id !== "neighborWardrobe") return { id, name };
-    prove("catalog.shops", id, "paymentNote", [
-      textSource(tables, 88034602, "当「友邻服饰币」不足时，也可以使用等量碎钱换购"),
-      ...currencyIdentity(200014)!,
-      ...currencyIdentity(200002)!,
-    ]);
-    return { id, name, paymentNote: "使用友邻服饰币时，余额不足可用等额碎钱补足。" };
+    return { id, name };
   });
   const purchaseOffers: PurchaseOffer[] = [];
   const offerIds = new Set<string>();

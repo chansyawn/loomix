@@ -11,7 +11,6 @@ const catalog: Catalog = {
     {
       id: "neighborWardrobe",
       name: "友邻衣橱",
-      paymentNote: "使用友邻服饰币时，余额不足可用等额碎钱补足。",
     },
   ],
   purchaseOffers: [
@@ -38,11 +37,10 @@ test("购买报价的商品身份唯一，商店、交付物与货币须可解�
     ).toThrow();
 });
 
-test("报价和商店说明都可省略，写入时须有文字", () => {
+test("报价说明可省略，写入时须有文字", () => {
   const shop = { id: "neighborWardrobe", name: "友邻衣橱" };
   const offer = catalog.purchaseOffers[0]!;
   expect(parseCatalog({ ...catalog, shops: [shop] }).shops).toEqual([shop]);
-  expect(() => parseCatalog({ ...catalog, shops: [{ ...shop, paymentNote: " " }] })).toThrow();
   expect(() => parseCatalog({ ...catalog, purchaseOffers: [{ ...offer, note: " " }] })).toThrow();
 });
 

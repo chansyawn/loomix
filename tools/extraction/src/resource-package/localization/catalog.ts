@@ -23,10 +23,6 @@ const giftarium = {
   tr: "Hediye Müzesi",
   it: "Regalario",
 };
-const germanFertilizerHeadings = new Map([
-  [20080, "Spezialdünger"],
-  [20082, "Schnellwuchs-Dünger"],
-]);
 const cookware = new Map([
   [2000021, 4283280979],
   [2000022, 4283280980],
@@ -150,33 +146,6 @@ export function catalogTranslation(
           translations.translate("catalog.shops", shop.id, "tabs", tab.name, locale),
           `${address}/tabs/${tab.id}`,
         );
-      if (shop.paymentNote) {
-        const text = translations.localized(tables.textmap[88034602], locale);
-        shop.paymentNote = required(
-          locale === "th"
-            ? text?.match(/\n2\.\s*([^\n]+?) ทั้งนี้/u)?.[1]
-            : text?.match(/(?:^|\n)2\.\s*([^\n]+?[。.])(?:\s|$|[^0-9])/u)?.[1],
-          `${address}/paymentNote/88034602`,
-        );
-      }
-    }
-    const names = new Map(result.catalog.items.map((item) => [item.id, item.name]));
-    for (const product of result.fertilizerBlend.products) {
-      const entry = translations
-        .sources("fertilizerBlend.products", product.itemId, "$")
-        .find((source) => source.table === profile.roots.textmap);
-      const text = translations.localized(
-        entry && translations.rowText.get(entry.rowOffset),
-        locale,
-      );
-      const lines = [
-        ...(text ?? "").matchAll(/<color=[^>]+>([^<]+)<\/color>\s*[:：]\s*([^<\n]+)/gu),
-      ];
-      const heading = locale === "de" ? germanFertilizerHeadings.get(product.itemId) : undefined;
-      product.description = required(
-        lines.find(([, name]) => name === (heading ?? names.get(product.itemId)))?.[2],
-        `fertilizerBlend.products/${product.itemId}/description`,
-      );
     }
   };
 }

@@ -25,6 +25,11 @@ test("同一字段的多个来源按纯文本归一并去重，缺译保留为�
   expect(uniqueTranslation(["", "  ", null], "ja/color")).toBeNull();
 });
 
+test("备忘标题原样保留尖括号和书名号", () => {
+  for (const title of ["<약속>", "《约定》", "『約束』", "Promise"])
+    expect(uniqueTranslation([null, title, title], "memoTitle", "raw")).toBe(title);
+});
+
 test("同组译文冲突时报告语言、实体、字段和候选文本", () => {
   const address = "ja/hairDyeing.hairstyleConfigs/100/regions.0.name";
   expect(() => uniqueTranslation(["前髪", "後ろ髪"], address)).toThrow(

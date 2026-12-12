@@ -1,6 +1,8 @@
 import { emptyFertilizerBlend, parseFertilizerBlend } from "@loomix/schema/fertilizer-blend";
 import { expect, test } from "vite-plus/test";
 import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
+import { datasetFixture, material } from "../../../../../packages/schema/tests/fixture";
+import { withFertilizerDescriptions } from "./data";
 import {
   calculateFertilizer,
   effectUnlockLevel,
@@ -29,6 +31,19 @@ test.each([
   } finally {
     overwriteGetLocale(original);
   }
+});
+
+test("成品说明按效果投影，保留单日成熟限制且不改写客户端原文", ({ onTestFinished }) => {
+  const original = getLocale;
+  onTestFinished(() => overwriteGetLocale(original));
+  overwriteGetLocale(() => "fr");
+  const { catalog, fertilizerBlend } = datasetFixture();
+  catalog.items = [{ ...material(1), kind: "utilityItem", description: "原文" }, material(2)];
+  fertilizerBlend.products = [{ itemId: 1, effect: "maturity" }];
+  const result = withFertilizerDescriptions(catalog, fertilizerBlend);
+  expect(result.items[0]?.description).toContain("sauf celles qui mûrissent en un jour");
+  expect(result.items[1]).toEqual(catalog.items[1]);
+  expect(catalog.items[0]?.description).toBe("原文");
 });
 
 const data = emptyFertilizerBlend();

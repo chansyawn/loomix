@@ -73,6 +73,7 @@
   "site_water": "Orilla del agua",
   "site_beach": "Playa",
   "fertilizer_ingredients": "Ingredientes para fertilizantes",
+  "fertilizer_vigor_description": "Aumenta la probabilidad de producir frutos de mayor calidad",
   "fertilizer_preview": "Vista previa del efecto del fertilizante",
   "fertilizer_yield": "Crecimiento",
   "fertilizer_vigor": "Robustez",

@@ -22,8 +22,14 @@ export const translationColumns = {
 } as const;
 export type TranslationLocale = keyof typeof translationColumns;
 
-export function uniqueTranslation(values: (string | null)[], address: string) {
-  const unique = new Set(values.map(plainText).filter((text) => text !== null));
+export function uniqueTranslation(
+  values: (string | null)[],
+  address: string,
+  format: "plain" | "raw" = "plain",
+) {
+  const unique = new Set(
+    (format === "plain" ? values.map(plainText) : values).filter((text) => text !== null),
+  );
   if (unique.size > 1) throw new Error(`译文冲突：${address} (${[...unique].join(" / ")})`);
   return unique.values().next().value ?? null;
 }
@@ -61,6 +67,7 @@ export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence
     field: string,
     original: string,
     locale: TranslationLocale,
+    format: "plain" | "raw" = "plain",
   ) {
     const evidence = sources(collection, id, field);
     const matching = (possibilities: (TextEntry | undefined)[]) =>
@@ -81,13 +88,9 @@ export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence
             .flatMap((source) => source.fields.map((index) => tableText(source.rowOffset, index))),
         );
     return uniqueTranslation(
-      entries.map((entry) => {
-        const text = localized(entry, locale);
-        return locale === "ko" && field.endsWith(".memoTitle")
-          ? (text?.replace(/^<([^<>]+)>$/u, "$1") ?? null)
-          : text;
-      }),
+      entries.map((entry) => localized(entry, locale)),
       `${locale}/${collection}/${id}/${field}`,
+      format,
     );
   }
 

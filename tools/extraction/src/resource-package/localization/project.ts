@@ -232,11 +232,10 @@ export function createDatasetProjection(
       for (const [index, upgrade] of neighbor.upgrades.entries()) {
         if (!upgrade.memoTitle) continue;
         const key = `upgrades.${index}.memoTitle`;
-        const title = required(
-          localized(key, `《${upgrade.memoTitle}》`),
-          `neighbors/${neighbor.id}/${key}`,
+        upgrade.memoTitle = required(
+          translations.translate(collection, neighbor.id, key, upgrade.memoTitle, locale, "raw"),
+          `${collection}/${neighbor.id}/${key}`,
         );
-        upgrade.memoTitle = title.replace(/^(?:《(.+)》|『(.+)』|“(.+)”|"(.+)")$/u, "$1$2$3$4");
       }
       for (const [index, stage] of (neighbor.house?.stages ?? []).entries()) {
         stage.name = required(
@@ -308,13 +307,13 @@ export function createDatasetProjection(
       const row = translations
         .sources(collection, template.id, "name")
         .find((source) => source.table === vignetteTables.display);
-      const fields = vignetteFields.display;
-      const label = (field: number) =>
-        translations.localized(row && translations.tableText(row.rowOffset, field), locale);
-      const display = required(label(fields.name), `${collection}/${template.id}/name`);
-      const alias = locale === "en" ? template.name : (template.aliases[0] ?? template.name);
-      template.name = display;
-      template.aliases = alias === display ? [] : [alias];
+      template.name = required(
+        translations.localized(
+          row && translations.tableText(row.rowOffset, vignetteFields.display.name),
+          locale,
+        ),
+        `${collection}/${template.id}/name`,
+      );
       const hints = translations
         .sources(collection, template.id, "taskPlacementHints")
         .filter((source) => source.table === profile.roots.textmap);
@@ -329,24 +328,6 @@ export function createDatasetProjection(
           `vignettes.templates/${template.id}/taskPlacementHints/${index}`,
         );
       });
-      const joined = required(label(fields.labels), `${collection}/${template.id}/requirements`);
-      let separator = ";";
-      if (locale === "ja" && template.id === 1001) separator = "、";
-      if (locale === "ko" && [5008, 5009].includes(template.id)) separator = ",";
-      const requirementLabels = joined.split(separator).map((text) => text.trim());
-      if (
-        locale === "it" &&
-        template.id === 5010 &&
-        requirementLabels.length === 5 &&
-        requirementLabels[2] === "Divano intrecciato Baridi" &&
-        requirementLabels[3] === translations.localized(tables.textmap[1002823780], locale)
-      )
-        requirementLabels.splice(2, 1);
-      if (
-        requirementLabels.length !== template.requirements.length ||
-        requirementLabels.some((part) => !part)
-      )
-        throw new Error(`小栖地条件译文与条件数量不符：${locale}/${template.id}`);
       for (const rule of template.placementRules) {
         if (!rule.text) continue;
         const row = vignetteRuleRows.get(rule.ruleId);
@@ -359,8 +340,6 @@ export function createDatasetProjection(
           `vignettes.templates/${template.id}/placementRules/${rule.ruleId}`,
         );
       }
-      for (const [index, requirement] of template.requirements.entries())
-        requirement.label = requirementLabels[index]!;
     }
     return { dataset: result, missingDescriptions };
   }

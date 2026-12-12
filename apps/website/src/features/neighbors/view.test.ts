@@ -174,7 +174,7 @@ test("隐藏任务编号时保留单线备忘标题和双路线中的再会条�
   database.neighbors[0].upgrades = [
     {
       targetLevel: 3,
-      memoTitle: "寻物",
+      memoTitle: "《寻物》",
       routes: [{ route: "default", kind: "completeTask", taskId: 27 }],
     },
     {

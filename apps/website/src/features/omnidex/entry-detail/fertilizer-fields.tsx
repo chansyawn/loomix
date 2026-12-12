@@ -5,7 +5,11 @@ import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import type { FertilizerIcons, projectFertilizerItem } from "@/features/fertilizer/data";
-import { fertilizerEffectLabels, type Ingredient } from "@/features/fertilizer/model";
+import {
+  fertilizerEffectDescriptions,
+  fertilizerEffectLabels,
+  type Ingredient,
+} from "@/features/fertilizer/model";
 
 export function fertilizerDetailFields(
   data?: ReturnType<typeof projectFertilizerItem>,
@@ -26,7 +30,7 @@ export function fertilizerDetailFields(
       kind: "text",
       label: m.fertilizer_effects(),
       anchor: "fertilizer-effect",
-      value: product.description,
+      value: fertilizerEffectDescriptions[product.effect](),
     });
   return fields;
 }
