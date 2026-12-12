@@ -1,7 +1,6 @@
 import { notFound } from "@tanstack/react-router";
+import { cardSummary, imageSummary } from "../omnidex/data/entry";
 import type { PlantsData } from "./data";
-import { ingredientUsage } from "@/features/dishes/ingredients/model";
-import type { IngredientsData } from "@/features/dishes/ingredients/model";
 import { flowerBreedingSeries } from "./flower-breeding-series";
 import { plantMatureForms } from "./growth";
 import { sourceTreesForItem } from "./model";
@@ -13,12 +12,7 @@ export function parsePlantId(value: string): number {
   return id;
 }
 
-export function plantsDetail(
-  data: PlantsData,
-  view: View,
-  id: number,
-  ingredients: IngredientsData | null = null,
-) {
+export function plantsDetail(data: PlantsData, view: View, id: number) {
   if (view === "stocks") {
     const record = data.stocks.find((stock) => stock.id === id);
     if (!record) throw notFound();
@@ -45,8 +39,7 @@ export function plantsDetail(
           .filter((seed) => !stageSeedIds.has(seed.id))
           .map(({ id, name, image }) => ({ id, name, image })),
       ],
-      stocks,
-      cooking: ingredients ? ingredientUsage(ingredients, id) : null,
+      stocks: stocks.map(imageSummary),
       sourceTrees: sourceTreesForItem(data, id),
       breeding:
         record.plantType === "flower"
@@ -72,7 +65,9 @@ export function plantsDetail(
         .map((stage) => stage.stageItemId),
     );
     const resolve = (ids: Iterable<number>) =>
-      Array.from(ids).flatMap((plantId) => itemsById.get(plantId) ?? []);
+      Array.from(ids)
+        .flatMap((plantId) => itemsById.get(plantId) ?? [])
+        .map(imageSummary);
     return {
       kind: "seed" as const,
       record,
@@ -88,7 +83,8 @@ export function plantsDetail(
   return {
     kind: "series" as const,
     record,
-    items: record.plantIds?.flatMap((plantId) => itemsById.get(plantId) ?? []) ?? null,
+    items:
+      record.plantIds?.flatMap((plantId) => itemsById.get(plantId) ?? []).map(cardSummary) ?? null,
     breeding: flowerBreedingSeries(record, itemsById),
   };
 }

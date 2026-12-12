@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
-import { SlidersHorizontalIcon } from "lucide-react";
+import { ArrowDownUpIcon, ChevronDownIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Skeleton } from "@/ui/components/skeleton";
 import {
@@ -13,7 +13,8 @@ import {
 } from "@/ui/components/table";
 import { ListPage } from "./page";
 import type { ListTab } from "./page";
-import { ListToolbar, type ListToolbarProps } from "./toolbar";
+import type { ListToolbarProps } from "./toolbar";
+import { ToolbarLayout } from "./toolbar-layout";
 import { FilterSummary } from "./filter-summary";
 import type { GridLayout } from "./grid-layout";
 import type { ListColumnMetadata } from "./table-columns";
@@ -39,15 +40,31 @@ export function ListLoading<V extends string, S extends string>({
 }) {
   return (
     <ListPage title={title ?? toolbar.title} tabs={tabs} view={view} loading>
-      <ListToolbar
-        {...toolbar}
+      <ToolbarLayout
+        title={toolbar.title}
+        layout={toolbar.layout}
         disabled
+        search={
+          <div className="flex h-8 items-center gap-2 rounded-2xl bg-input/50 px-3 text-sm text-muted-foreground">
+            <SearchIcon className="size-4 shrink-0" />
+            <span className="truncate">{toolbar.query || toolbar.placeholder}</span>
+          </div>
+        }
         filters={
           toolbar.filters ?? (
             <Button variant="secondary" disabled>
               <SlidersHorizontalIcon data-icon="inline-start" />
               {m.filter()}
             </Button>
+          )
+        }
+        sort={
+          toolbar.sort && (
+            <span className="flex h-8 items-center gap-1.5 rounded-2xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap opacity-50">
+              <ArrowDownUpIcon className="size-4" />
+              {toolbar.sort.options[toolbar.sort.value]}
+              <ChevronDownIcon className="size-4 text-muted-foreground" />
+            </span>
           )
         }
       />

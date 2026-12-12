@@ -1,14 +1,9 @@
 import { expect, test } from "vite-plus/test";
 import { createClientGameplayTags } from "../../extraction/source/gameplay-tags/client.ts";
 import { projectTagNames } from "./tags.ts";
+import { tagLabels } from "./tag-labels.ts";
 
-const label = {
-  internalName: "食材",
-  "zh-CN": "食材",
-  "zh-Hant": "食材",
-  en: "Ingredients",
-  ja: "食材",
-};
+const label = tagLabels.Ingredients;
 const root = { TagId: 1, TagName: "食材", EnumName: "Ingredients", ParentId: 4294967295 };
 
 test("逐语言优先选用客户端显示名，站点补译仅填补空缺并记录来源", () => {
@@ -22,18 +17,11 @@ test("逐语言优先选用客户端显示名，站点补译仅填补空缺并�
     (key, locale) => (key === "ingredients" && locale === "en" ? "Cooking Ingredients" : null),
     { Ingredients: label },
   );
-  expect([...projection.byLocale.values()].map(({ tags }) => tags[0].displayName)).toEqual([
-    "烹饪食材",
-    "食材",
-    "Cooking Ingredients",
-    "食材",
-  ]);
-  expect(projection.report.coverage.map(({ supplemented }) => supplemented)).toEqual([
-    [],
-    [1],
-    [],
-    [1],
-  ]);
+  for (const { locale, supplemented } of projection.report.coverage) {
+    const direct = locale === "zh-CN" ? "烹饪食材" : locale === "en" ? "Cooking Ingredients" : null;
+    expect(projection.byLocale.get(locale)?.tags[0].displayName).toBe(direct ?? label[locale]);
+    expect(supplemented).toEqual(direct ? [] : [1]);
+  }
   expect(projection.report.coverage.every(({ missing }) => missing.join() === "2")).toBe(true);
   expect(projection.byLocale.get("ja")!.tags[1]).toEqual({
     id: 2,
@@ -49,7 +37,7 @@ test("拒绝补译指向失效、改名或不唯一的客户端身份以及空�
   const project = (entry: typeof label) =>
     projectTagNames(client, () => null, { Ingredients: entry });
   expect(() => project({ ...label, internalName: "另一个标签" })).toThrow("身份不匹配");
-  expect(() => project({ ...label, ja: " " })).toThrow("缺少四语文案");
+  expect(() => project({ ...label, ja: " " })).toThrow("缺少文案");
   expect(() => projectTagNames(client, () => null, { Missing: label })).toThrow("身份不匹配");
   const duplicate = { ...client.tags[0], id: 2, internalName: "另一组食材" };
   expect(() =>

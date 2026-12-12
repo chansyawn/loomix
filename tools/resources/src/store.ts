@@ -8,6 +8,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { SHARED_IMAGE_PREFIX } from "@loomix/schema/assets";
 import { createHash } from "node:crypto";
+import { gunzipSync } from "node:zlib";
 import { immutableCacheControl } from "./release.ts";
 import { transferPolicy, type ReportProgress } from "./transfer.ts";
 
@@ -19,8 +20,9 @@ export interface ReleaseStore {
     contentType: string,
     hash: string,
     cacheControl?: string,
+    encoding?: "gzip",
   ): Promise<void>;
-  verify(key: string, size: number, hash: string): Promise<void>;
+  verify(key: string, size: number, hash: string, encoding?: "gzip"): Promise<void>;
   list(prefix: string): Promise<StoredObject[]>;
 }
 
@@ -112,6 +114,7 @@ export function createR2Store(
     contentType: string,
     hash: string,
     cacheControl = immutableCacheControl,
+    encoding?: "gzip",
   ): Promise<void> {
     await client.send(
       new PutObjectCommand({
@@ -120,6 +123,7 @@ export function createR2Store(
         Body: bytes,
         ContentMD5: createHash("md5").update(bytes).digest("base64"),
         ContentType: contentType,
+        ContentEncoding: encoding,
         CacheControl: cacheControl,
         Metadata: { sha256: hash },
         IfNoneMatch: "*",
@@ -137,7 +141,7 @@ export function createR2Store(
       }
     },
     put,
-    async verify(key, size, hash) {
+    async verify(key, size, hash, encoding) {
       const result = await client
         .send(new HeadObjectCommand({ Bucket: bucket, Key: key }))
         .catch((error: unknown) => {
@@ -147,6 +151,7 @@ export function createR2Store(
         });
       if (
         result.ContentLength !== size ||
+        result.ContentEncoding !== encoding ||
         result.Metadata?.sha256 !== hash ||
         (key.startsWith(SHARED_IMAGE_PREFIX) &&
           (result.ContentType !== "image/webp" || result.CacheControl !== immutableCacheControl))
@@ -175,7 +180,8 @@ export function createR2Store(
     async read(key) {
       const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
       if (!result.Body) throw new Error(`对象响应无内容：${key}`);
-      return result.Body.transformToByteArray();
+      const bytes = await result.Body.transformToByteArray();
+      return result.ContentEncoding === "gzip" ? gunzipSync(bytes) : bytes;
     },
     async remove(keys) {
       for (let offset = 0; offset < keys.length; offset += 1000) {

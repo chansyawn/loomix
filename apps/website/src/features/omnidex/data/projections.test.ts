@@ -57,7 +57,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
     ...[1, 2, 3].map((id) => ({ ...card, id, front: id === 2 ? null : front })),
   );
   addFixtureRecords(catalog, gameplayTags, { kind: "material", id: 8, name: "足迹" });
-  catalog.shops.push({ id: "loomixMart", name: "络米电视购", paymentNote: "支付说明" });
+  catalog.shops.push({ id: "loomixMart", name: "络米电视购" });
   for (const id of [20, 1, 3])
     catalog.purchaseOffers.push({
       id: `loomixMart:${id}`,
@@ -92,7 +92,6 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
   expect(view.purchaseQuotes.get(1)).toMatchObject([
     {
       name: "络米电视购",
-      paymentNote: "支付说明",
       prices: [{ priceLabel: "2500 足迹", note: "购买说明" }],
     },
   ]);
@@ -179,7 +178,6 @@ test("有图和缺图的友邻服饰均进入专属列表", () => {
   catalog.shops.push({
     id: "neighborWardrobe",
     name: "友邻衣橱",
-    paymentNote: "使用友邻服饰币时，余额不足可用等额碎钱补足。",
   });
   const freeOffer: PurchaseOffer = {
     id: "neighborWardrobe:50",

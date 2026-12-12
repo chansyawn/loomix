@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
-import { cn } from "@/ui/lib/utils";
+import { MaterialPanel } from "./layout";
 import { FlowerRelation } from "./flower-relation";
 import type { DyeFlower, DyeGroup, HairDyeingData, DyeRecipe } from "./model";
 import { flowersForRarity } from "./query";
@@ -67,28 +67,6 @@ export function MaterialGroup({
         ))}
       </FlowerList>
     </div>
-  );
-}
-
-export function MaterialPanel({
-  label,
-  children,
-  inset = "default",
-}: {
-  label: string;
-  children: ReactNode;
-  inset?: "default" | "flush";
-}) {
-  return (
-    <section
-      aria-label={label}
-      className={cn(
-        "mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-5 rounded-2xl bg-card py-4 @lg/dyeing:py-5",
-        inset === "default" && "px-4 @lg/dyeing:px-5",
-      )}
-    >
-      {children}
-    </section>
   );
 }
 

@@ -7,7 +7,6 @@ import {
 } from "@/features/wiki-pages/list-page/results-summary";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
-import { Skeleton } from "@/ui/components/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { type ShopView } from "./data";
 import { ShopFilters } from "./filters";
@@ -19,14 +18,6 @@ import {
   type ShopSearch,
 } from "./query";
 import { ShopPriceTable } from "./table";
-
-export function ShopPageLoading() {
-  return (
-    <ListPage title={m.nav_shops()} loading>
-      <Skeleton className="h-64 w-full max-w-5xl" />
-    </ListPage>
-  );
-}
 
 export function ShopPage({
   data,

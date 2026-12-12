@@ -5,7 +5,8 @@ import {
   type DetailFieldGroup,
 } from "@/features/wiki-pages/detail-page/detail-fields";
 import { ingredientFiltersForTag } from "@/features/dishes/ingredients/search";
-import { categoryNames, type OmnidexEntryRow } from "../data/omnidex";
+import { categoryNames } from "../data/omnidex";
+import type { OmnidexDetailDocument } from "./entry-request";
 import { collectionLabels } from "../collection-labels";
 import { omnidexRelationEntry } from "../detail-relations";
 import type { EntryOverview } from "./entry-overview";
@@ -17,13 +18,12 @@ export function OmnidexTitleMetadata({
   row,
   classification,
 }: {
-  row: OmnidexEntryRow;
+  row: OmnidexDetailDocument["entry"];
   classification?: string | null;
 }) {
-  const category =
-    "memberKind" in row.record
-      ? collectionLabels[row.record.memberKind].name
-      : categoryNames[row.category];
+  const category = row.memberKind
+    ? collectionLabels[row.memberKind].name
+    : categoryNames[row.category];
   return (
     <DetailTitleMetadata
       id={row.id}

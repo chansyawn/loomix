@@ -83,6 +83,7 @@ export const messageSources = {
   site_beach: [3885654015, "沙滩"],
 
   fertilizer_ingredients: [505523255, "配肥原料"],
+  fertilizer_vigor_description: [3873306136, "提升产生更高品质果实的概率"],
   fertilizer_preview: [983777503, "肥料效果预览"],
   fertilizer_yield: [585925439, "生长"],
   fertilizer_vigor: [585925438, "健壮"],

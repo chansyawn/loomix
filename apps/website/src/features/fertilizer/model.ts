@@ -8,6 +8,12 @@ import {
 import { z } from "zod";
 import { createNameMatcher } from "@/features/name-search/matcher";
 
+export const fertilizerEffectDescriptions = {
+  yield: m.fertilizer_yield_description,
+  vigor: m.fertilizer_vigor_description,
+  maturity: m.fertilizer_maturity_description,
+};
+
 export const fertilizerEffectLabels = {
   get yield() {
     return m.fertilizer_yield();

@@ -26,10 +26,10 @@ test("领域记录共用数字 ID，保留昵称与本地化名称，排除无�
   expect(records[0]).toMatchObject({ itemKind: "material" });
   dataset.context.locale = "en";
   dataset.vignettes.templates[0]!.name = "Breezy Flowerbed";
-  dataset.vignettes.templates[0]!.aliases = ["微风花丛地"];
-  expect(buildSearchIndex(dataset).at(-1)).toMatchObject({
+  expect(buildSearchIndex(dataset).at(-1)).toEqual({
+    kind: "vignette",
+    id: 1,
     name: "Breezy Flowerbed",
-    aliases: ["微风花丛地"],
   });
 });
 

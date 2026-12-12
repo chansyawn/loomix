@@ -2,12 +2,12 @@ import { z } from "zod";
 import { hasCatalogItemDetail, SellPriceSchema, ShopIdSchema } from "../catalog/index.ts";
 import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
-import { ContextSchema, HashSchema, IdSchema } from "../common/identity.ts";
+import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 57;
-export const translatedWebsiteLocales = ["zh-Hant", "en", "ja"] as const;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 60;
+export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
 export const websiteViewLocales = ContextSchema.shape.locale.options;
@@ -97,7 +97,7 @@ const map = z.instanceof(Map);
 const counts = z.record(z.string(), z.number().int().nonnegative());
 const detailRecord = z.object({ id: IdSchema });
 const namedRecord = detailRecord.extend({ name: z.string() });
-const detailEntry = namedRecord.extend({ record: namedRecord });
+const detailEntry = namedRecord.extend({ category: z.string() });
 const priceRange = z.strictObject({
   min: z.number().int().nonnegative(),
   max: z.number().int().nonnegative(),
@@ -203,7 +203,7 @@ const staticViewSchemas = {
   }),
   "fertilizer/index": z.object({ blend: z.object({}), index: z.object({}), items: map }),
 } satisfies Record<(typeof staticViewPaths)[number], z.ZodType>;
-const viewDocument = z.strictObject({
+export const viewDocument = z.strictObject({
   formatVersion: WebsiteResourceFormatVersionSchema,
   locale: WebsiteViewLocaleSchema,
   viewPath: z.string().refine(isViewPath),
@@ -213,13 +213,16 @@ const viewDocument = z.strictObject({
 const assetPath = /^assets\/[a-f0-9]{64}\.webp$/;
 type ImageFile = z.infer<typeof image>;
 
+export function createImageTable() {
+  return { images: [] as ImageFile[], imagePositions: new Map<string, number>() };
+}
+
 export function createViewEncoder(index: ImageIndex, locale: WebsiteViewLocale) {
   const byPath = new Map(
     index.images.map(({ file, sha256, width, height }) => [file, { sha256, width, height }]),
   );
-  return (viewPath: ViewPath, value: unknown) => {
-    const images: ImageFile[] = [];
-    const imagePositions = new Map<string, number>();
+  return (viewPath: ViewPath, value: unknown, table = createImageTable()) => {
+    const { images, imagePositions } = table;
     const encoded = JSON.stringify(value, (_key, value: unknown) => {
       if (typeof value === "function") throw new Error(`网站资料包含函数：${viewPath}`);
       if (value instanceof Map) return { $map: [...value] };
@@ -247,15 +250,27 @@ export function decodeView(input: unknown, locale: WebsiteViewLocale, viewPath: 
   if (new Set(document.images.map(({ sha256 }) => sha256)).size !== document.images.length)
     throw new Error(`网站资料的图片表存在重复记录：${viewPath}`);
   const usedImages = new Set<number>();
+  const data = decodeViewData(document.data, viewPath, document.images, usedImages);
+  if (usedImages.size !== document.images.length)
+    throw new Error(`网站资料的图片表存在未引用记录：${viewPath}`);
+  return { data, images: document.images };
+}
+
+export function decodeViewData(
+  input: unknown,
+  viewPath: ViewPath,
+  images: ImageFile[],
+  usedImages?: Set<number>,
+) {
   function restore(value: unknown): unknown {
     if (Array.isArray(value)) return value.map(restore);
     if (!value || typeof value !== "object") return value;
     if ("$image" in value) {
       const position = value.$image;
-      if (typeof position !== "number" || !Number.isInteger(position) || !document.images[position])
+      if (typeof position !== "number" || !Number.isInteger(position) || !images[position])
         throw new Error(`网站资料的图片引用无效：${viewPath}`);
-      usedImages.add(position);
-      return `assets/${document.images[position].sha256}.webp`;
+      usedImages?.add(position);
+      return `assets/${images[position].sha256}.webp`;
     }
     if ("$map" in value) {
       if (!Array.isArray(value.$map)) throw new Error(`网站资料的映射无效：${viewPath}`);
@@ -273,9 +288,7 @@ export function decodeView(input: unknown, locale: WebsiteViewLocale, viewPath: 
     }
     return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, restore(entry)]));
   }
-  const data = restore(document.data);
-  if (usedImages.size !== document.images.length)
-    throw new Error(`网站资料的图片表存在未引用记录：${viewPath}`);
+  const data = restore(input);
   const path = detailPath.exec(viewPath);
   if (path) {
     const type = path[1] as DetailKind;
@@ -283,12 +296,12 @@ export function decodeView(input: unknown, locale: WebsiteViewLocale, viewPath: 
     const entry = detailSchemas[type].parse(data);
     if (
       entry.id !== id ||
-      ("entry" in entry && (entry.entry.id !== id || entry.entry.record.id !== id)) ||
+      ("entry" in entry && entry.entry.id !== id) ||
       ("neighbor" in entry && entry.neighbor.id !== id)
     )
       throw new Error(`网站详情的条目 ID 不符：${viewPath}`);
   } else {
     staticViewSchemas[viewPath as (typeof staticViewPaths)[number]].parse(data);
   }
-  return { data, images: document.images };
+  return data;
 }

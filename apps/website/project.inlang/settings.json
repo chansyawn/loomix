@@ -1,7 +1,23 @@
 {
   "$schema": "https://inlang.com/schema/project-settings",
   "baseLocale": "zh-Hans",
-  "locales": ["zh-Hans", "zh-Hant", "en", "ja"],
+  "locales": [
+    "zh-Hans",
+    "zh-Hant",
+    "en",
+    "ja",
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "ru",
+    "ko",
+    "th",
+    "vi",
+    "id",
+    "tr",
+    "it"
+  ],
   "modules": ["https://cdn.jsdelivr.net/npm/@inlang/plugin-message-format@4.5.0/dist/index.js"],
   "plugin.inlang.messageFormat": {
     "pathPattern": ["./messages/{locale}.json", "./messages/client/{locale}.json"]

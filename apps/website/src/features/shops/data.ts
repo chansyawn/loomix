@@ -34,12 +34,12 @@ export type ShopRow = {
   id: number;
   name: string;
   category: OmnidexCategory;
-  clothing: { category: Choice | null; wearer: "player" | "neighbor" } | null;
+  clothing?: { category: Choice | null; wearer: "player" | "neighbor" };
   image: string | null;
   hasDetail: boolean;
-  card?: CardReference & { location: ReturnType<typeof cardReferenceLocation> };
+  card?: Pick<CardReference, "face"> & { location: ReturnType<typeof cardReferenceLocation> };
   purchase: PurchaseQuote[];
-  purchaseRangesByCurrency: Map<number, { min: number; max: number }>;
+  purchaseRangesByCurrency?: Map<number, { min: number; max: number }>;
   sell?: { price: SellDisplayPrice; currency: PriceCurrency };
 };
 
@@ -93,22 +93,20 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: Ga
       name: item.name,
       category: omnidexCategory(item),
       clothing:
-        kind === "clothing" || kind === "appearance" || kind === "neighborOutfit"
+        data.shop.id === "neighborWardrobe" &&
+        (kind === "clothing" || kind === "appearance" || kind === "neighborOutfit")
           ? {
               category: wardrobeCategory(item, tags),
               wearer: kind === "neighborOutfit" ? "neighbor" : "player",
             }
-          : null,
+          : undefined,
       image: image(item.image),
       hasDetail: hasCatalogItemDetail(item),
       card: card && {
-        kind: card.kind,
-        targetId: card.targetId,
         face: card.face,
         location: cardReferenceLocation(card),
       },
       purchase: [],
-      purchaseRangesByCurrency: new Map(),
     };
     data.rowsByItemId.set(item.id, row);
     return row;
@@ -139,6 +137,7 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: Ga
     });
     data.hasPurchase = true;
     data.purchaseCurrencies.set(currencyItemId, currency);
+    row.purchaseRangesByCurrency ??= new Map();
     const range = row.purchaseRangesByCurrency.get(currencyItemId) ?? {
       min: Infinity,
       max: -Infinity,

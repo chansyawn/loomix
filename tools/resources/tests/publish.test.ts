@@ -2,7 +2,8 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { S3Client } from "@aws-sdk/client-s3";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { S3Client, type PutObjectCommand, type GetObjectCommand } from "@aws-sdk/client-s3";
 import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { publishValidatedContent } from "../src/publish.ts";
@@ -52,7 +53,10 @@ function memoryStore(failKey?: string): { store: ReleaseStore; objects: Map<stri
         objects.set(key, bytes);
         return true;
       },
-      async put(key, bytes, contentType) {
+      async put(key, bytes, contentType, _hash, _cacheControl, encoding) {
+        if (key.endsWith(".json") && !key.endsWith("_complete.json")) {
+          expect(encoding).toBe("gzip");
+        }
         if (key.endsWith(".webp")) expect(contentType).toBe("image/webp");
         if (key === failKey || objects.has(key)) throw new Error(`Write rejected: ${key}`);
         objects.set(key, bytes);
@@ -77,7 +81,7 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
   const marker = await publishRelease(directory, store);
   expect(marker).toEqual({
     release: firstId,
-    manifestSha256: sha256(objects.get(`${firstPrefix}resource-manifest.json`)!),
+    manifestSha256: sha256(gunzipSync(objects.get(`${firstPrefix}resource-manifest.json`)!)),
     storageLayout: "shared-images-v1",
     uploadedImageCount: 1,
     reusedImageCount: 0,
@@ -145,11 +149,11 @@ test.each([true, false])("写入异常时只复核受影响对象的大小与摘
   const { store, objects } = memoryStore();
   const key = `${firstPrefix}${content.documents[0].key}`;
   const put = store.put.bind(store);
-  store.put = async (name, bytes, type, hash, cacheControl) => {
-    if (name !== key) return put(name, bytes, type, hash, cacheControl);
+  store.put = async (name, bytes, ...options) => {
+    if (name !== key) return put(name, bytes, ...options);
     const stored = Buffer.from(bytes);
     if (!matching) stored[0] ^= 1;
-    await put(name, stored, type, hash, cacheControl);
+    await put(name, stored, ...options);
     throw new Error("Response lost");
   };
   const verify = vi.spyOn(store, "verify");
@@ -248,6 +252,33 @@ test("并发发布通过原子预留获得不同序号", async () => {
     expect.arrayContaining([0, 1]),
   );
   expect(results.map((result) => result.reusedImageCount)).toEqual(expect.arrayContaining([0, 1]));
+});
+
+test("存储端写入 gzip 元数据，维护工具读取时还原原始 JSON", async () => {
+  const raw = Buffer.from('{"version":1}');
+  const compressed = gzipSync(raw);
+  const client: { send(command: PutObjectCommand | GetObjectCommand): Promise<unknown> } =
+    S3Client.prototype;
+  const send = vi
+    .spyOn(client, "send")
+    .mockResolvedValueOnce({})
+    .mockResolvedValueOnce({
+      ContentEncoding: "gzip",
+      Body: { transformToByteArray: async () => compressed },
+    });
+  const store = createR2Store("a".repeat(32), "bucket", "key", "secret");
+  await store.put(
+    "index.json",
+    compressed,
+    "application/json",
+    sha256(compressed),
+    undefined,
+    "gzip",
+  );
+  expect(send.mock.calls[0]?.[0]).toMatchObject({
+    input: { ContentEncoding: "gzip", Body: compressed },
+  });
+  expect(await store.read("index.json")).toEqual(raw);
 });
 
 test("新增图片只上传缺失的共享对象", async () => {
@@ -417,7 +448,10 @@ test("progress counts remotely verified images and bytes in concurrent completio
   ]);
   for (const phase of ["documents", "inventory"]) {
     const events = updates.filter((event) => event.phase === phase);
-    const totalBytes = content.documents.reduce((sum, file) => sum + file.bytes.length, 0);
+    const totalBytes = content.documents.reduce(
+      (sum, file) => sum + gzipSync(file.bytes).length,
+      0,
+    );
     expect(events).toHaveLength(content.documents.length + 1);
     expect(events[0]).toMatchObject({ completed: 0, completedBytes: 0 });
     expect(events.at(-1)).toMatchObject({

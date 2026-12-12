@@ -35,7 +35,6 @@ export const FertilizerBlendSchema = z
       .strictObject({
         itemId: IdSchema,
         effect: z.enum(fertilizerEffects),
-        description: z.string().min(1),
       })
       .array(),
     levels: level.array(),

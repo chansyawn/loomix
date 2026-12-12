@@ -76,7 +76,7 @@ describe("furniture details", () => {
   it("家具单品保留自身字段", () => {
     expect(furnitureDetail(data, "items", 1)).toMatchObject({
       kind: "item",
-      record: first,
+      record: { id: first.id, name: first.name, image: first.image, inspoCards: [] },
       recipes: [],
     });
   });
@@ -191,7 +191,9 @@ describe("furniture details", () => {
     }
   });
   it("preserves member order and distinguishes unavailable from empty members", () => {
-    expect(furnitureDetail(data, "sets", 3)).toMatchObject({ items: [second, first] });
+    expect(furnitureDetail(data, "sets", 3)).toMatchObject({
+      items: [{ id: second.id }, { id: first.id }],
+    });
     expect(
       furnitureDetail({ ...data, sets: [{ ...set, componentIds: null }] }, "sets", 3),
     ).toMatchObject({ items: null });

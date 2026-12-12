@@ -136,7 +136,7 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     const record = { id, name };
     viewData[`omnidex/details/${id}`] = {
       id,
-      entry: { ...record, record },
+      entry: { ...record, category: "miscellaneous" },
       model: { category: "miscellaneous", detail: {}, navigation: [] },
       overview: { memberships: [], hasUnconfirmedMembership: false },
     };
@@ -158,7 +158,16 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
       const file = viewFile(locale, kind);
       const document = encode(kind, viewData[kind]);
       const bytes = Buffer.from(
-        JSON.stringify(omnidexDetailId(kind) === null ? document : [document]),
+        JSON.stringify(
+          omnidexDetailId(kind) === null
+            ? document
+            : {
+                formatVersion: document.formatVersion,
+                locale,
+                images: document.images,
+                entries: [{ viewPath: kind, data: document.data }],
+              },
+        ),
       );
       await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
       await writeFile(path.join(directory, file), bytes);

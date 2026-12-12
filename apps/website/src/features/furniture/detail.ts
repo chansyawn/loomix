@@ -1,4 +1,5 @@
 import { notFound } from "@tanstack/react-router";
+import { cardSummary, imageSummary } from "../omnidex/data/entry";
 import type { FurnitureDetailData } from "./data";
 import type { View } from "./search";
 
@@ -14,7 +15,12 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
     if (!item) throw notFound();
     return {
       kind: "item" as const,
-      record: item,
+      record: {
+        ...imageSummary(item),
+        furnitureType: item.furnitureType,
+        size: item.size,
+        inspoCards: item.inspoCards,
+      },
       recipes: item.inspoCards.map((recipe) => {
         const craftingMaterials =
           recipe.craftingMaterials?.flatMap(({ itemId, quantity }) => {
@@ -37,8 +43,9 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
   const items = new Map(data.items.map((item) => [item.id, item]));
   return {
     kind: "set" as const,
-    record: set,
-    items: set.componentIds === null ? null : set.componentIds.map((id) => items.get(id)!),
+    record: imageSummary(set),
+    items:
+      set.componentIds === null ? null : set.componentIds.map((id) => cardSummary(items.get(id)!)),
   };
 }
 

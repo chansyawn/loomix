@@ -67,7 +67,7 @@ function MatchingItems({ id, label, items }: { id: string; label: string; items:
 }
 
 function RequirementRows({
-  requirement: { label, target, support, sizeLabel, quantity, examples, instructions },
+  requirement: { target, support, sizeLabel, quantity, examples, instructions },
   position,
   anchor,
   open,
@@ -80,7 +80,7 @@ function RequirementRows({
   onToggle: () => void;
 }) {
   const panel = `${anchor}-matches`;
-  const name = target.kind === "item" ? (target.item?.name ?? m.unknown_item()) : label;
+  const name = target.kind === "item" ? (target.item?.name ?? m.unknown_item()) : target.name;
   const matches = target.kind === "tags" ? target.matches : [];
   const matchCount = matches.length;
   const expanded = matchCount > 0 && open;

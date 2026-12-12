@@ -5,9 +5,10 @@ import { addRelationField } from "@/features/omnidex/detail-relations";
 import { ResourceImage } from "@/features/resources/resource-image";
 import type { MiscellaneousDetail } from "./detail";
 
-export function miscellaneousDetailPresentation(
-  detail: MiscellaneousDetail,
-): OmnidexDetailPresentation {
+export function miscellaneousDetailPresentation(detail: {
+  record: Pick<MiscellaneousDetail["record"], "name" | "image">;
+  sourceTrees: MiscellaneousDetail["sourceTrees"];
+}): OmnidexDetailPresentation {
   const fields: DetailField[] = [];
   addRelationField(fields, m.source_tree(), "miscellaneous-source-trees", detail.sourceTrees, {
     collapsible: false,

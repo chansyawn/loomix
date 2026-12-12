@@ -100,6 +100,7 @@ export function sourceTreesForItem(data: PlantsData, itemId: number) {
     );
     let note: string | undefined;
     if (sources.has("fruit")) note = sources.has("felling") ? m.tree_products() : m.fruit_yields();
-    return [{ ...item, note }];
+    const { id, name, image, browsable, card, omnidexCategory } = item;
+    return [{ id, name, image, browsable, card, omnidexCategory, note }];
   });
 }

@@ -7,7 +7,22 @@ import { plainText } from "../../extraction/source/catalog/model.ts";
 import { profile } from "../../profile.ts";
 import type { ClientTranslation, TranslationLocale } from "./text.ts";
 
-const giftarium = { "zh-Hant": "萬禮館", en: "Giftarium", ja: "万礼館" };
+const giftarium = {
+  "zh-Hant": "萬禮館",
+  en: "Giftarium",
+  ja: "万礼館",
+  fr: "Cadeaurium",
+  de: "Geschenkepavillion",
+  es: "regalario",
+  pt: "Presentário",
+  ru: "Регалиум",
+  ko: "만물 기념품관",
+  th: "โถงของขวัญ",
+  vi: "Khu Triển Lãm Quà Tặng",
+  id: "Giftarium",
+  tr: "Hediye Müzesi",
+  it: "Regalario",
+};
 const cookware = new Map([
   [2000021, 4283280979],
   [2000022, 4283280980],
@@ -131,28 +146,6 @@ export function catalogTranslation(
           translations.translate("catalog.shops", shop.id, "tabs", tab.name, locale),
           `${address}/tabs/${tab.id}`,
         );
-      if (shop.paymentNote) {
-        const text = translations.localized(tables.textmap[88034602], locale);
-        shop.paymentNote = required(
-          text?.match(/(?:^|\n)2\.\s*([^\n]+?[。.])(?:\s|$|[^0-9])/u)?.[1],
-          `${address}/paymentNote/88034602`,
-        );
-      }
-    }
-    const names = new Map(result.catalog.items.map((item) => [item.id, item.name]));
-    for (const product of result.fertilizerBlend.products) {
-      const entry = translations
-        .sources("fertilizerBlend.products", product.itemId, "$")
-        .find((source) => source.table === profile.roots.textmap);
-      const text = translations.localized(
-        entry && translations.rowText.get(entry.rowOffset),
-        locale,
-      );
-      const lines = [...(text ?? "").matchAll(/<color=[^>]+>([^<]+)<\/color>[:：]\s*(.+)/gu)];
-      product.description = required(
-        lines.find(([, name]) => name === names.get(product.itemId))?.[2],
-        `fertilizerBlend.products/${product.itemId}/description`,
-      );
     }
   };
 }

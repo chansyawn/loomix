@@ -7,14 +7,14 @@ import {
   WEBSITE_RESOURCE_FORMAT_VERSION,
 } from "../src/website-resources/index.ts";
 
-test("从四语文件名分别提取起始 ID，按数值排序并忽略独立详情", () => {
+test("从各语言文件名分别提取起始 ID，按数值排序并忽略独立详情", () => {
   const starts = omnidexShardStarts([
     { path: "en/omnidex/details/100.json" },
     { path: "en/omnidex/details/2.json" },
     { path: "ja/omnidex/details/30.json" },
     { path: "zh-CN/neighbors/details/1.json" },
   ]);
-  expect(starts).toEqual({ "zh-CN": [], "zh-Hant": [], en: [2, 100], ja: [30] });
+  expect(starts).toEqual({ ...omnidexShardStarts([]), en: [2, 100], ja: [30] });
   expect(findOmnidexShard(starts["zh-CN"], 2)).toBeUndefined();
   expect(findOmnidexShard(starts.en, 1)).toBeUndefined();
   expect(findOmnidexShard(starts.en, 2)).toBe(2);
@@ -23,7 +23,7 @@ test("从四语文件名分别提取起始 ID，按数值排序并忽略独立�
   expect(findOmnidexShard(starts.en, Number.MAX_SAFE_INTEGER)).toBe(100);
 });
 
-test("分片索引要求四语齐全，起始 ID 为严格递增的正整数", () => {
+test("分片索引要求各语言齐全，起始 ID 为严格递增的正整数", () => {
   const starts = omnidexShardStarts([]);
   for (const en of [undefined, [0], [2, 2], [10, 2], [1.5]]) {
     expect(OmnidexShardStartsSchema.safeParse({ ...starts, en }).success).toBe(false);
@@ -34,14 +34,15 @@ test("分片索引要求四语齐全，起始 ID 为严格递增的正整数", (
 });
 
 test("分片只能包含同一语言、从指定 ID 升序排列的万象收藏详情", () => {
-  const first = {
+  const header = {
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     locale: "ja",
-    viewPath: "omnidex/details/2",
+    images: [],
   };
+  const first = { viewPath: "omnidex/details/2", data: {} };
   const next = { ...first, viewPath: "omnidex/details/10" };
-  const parse = (input: unknown) => parseOmnidexShard(input, "ja", 2);
-  expect([...parse([first, next]).keys()]).toEqual([2, 10]);
+  const parse = (entries: unknown) => parseOmnidexShard({ ...header, entries }, "ja", 2);
+  expect([...parse([first, next]).documents.keys()]).toEqual([2, 10]);
   for (const input of [
     first,
     [],

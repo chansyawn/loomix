@@ -2,7 +2,10 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { WEBSITE_RESOURCE_MANIFEST_FILE } from "@loomix/schema/website-resources";
+import {
+  websiteViewLocales,
+  WEBSITE_RESOURCE_MANIFEST_FILE,
+} from "@loomix/schema/website-resources";
 import {
   verifyPublishedRelease,
   verifyPublishedSamples,
@@ -221,7 +224,7 @@ test("预览逐语言抽查索引、列表和详情，其他文档的缺失仍�
     [
       "/releases/r1/_complete.json",
       "/releases/r1/resource-manifest.json",
-      ...["zh-CN", "zh-Hant", "en", "ja"].flatMap((locale) => [
+      ...websiteViewLocales.flatMap((locale) => [
         `/releases/r1/${locale}/plants/items.json`,
         `/releases/r1/${locale}/omnidex/details/1.json`,
         `/releases/r1/${locale}/search-index.json`,

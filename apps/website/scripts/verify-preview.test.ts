@@ -1,7 +1,9 @@
 import { appManifestLocale } from "../src/features/install-app/manifest.ts";
+import { locales } from "../src/features/localization/locales.ts";
 import { appManifestResponse } from "../src/features/install-app/manifest-response.ts";
 import {
   omnidexShardStarts,
+  websiteViewLocales,
   WEBSITE_RESOURCE_FORMAT_VERSION,
 } from "@loomix/schema/website-resources";
 import { expect, test, vi } from "vite-plus/test";
@@ -36,9 +38,7 @@ function previewResponse(pathname: string, onlineBinding = binding): Response {
   if (pathname === "/resource-binding.json") return Response.json(onlineBinding, { headers });
   if (pathname === "/")
     return new Response(null, { status: 307, headers: { location: "/zh-hant" } });
-  const locale = { "/zh-hans": "zh-Hans", "/zh-hant": "zh-Hant", "/en": "en", "/ja": "ja" }[
-    pathname
-  ];
+  const locale = locales.find((language) => pathname === `/${language.toLowerCase()}`);
   return new Response(locale ? `<html lang="${locale}"></html>` : null, {
     headers: { ...headers, "content-type": locale ? "text/html" : "image/png" },
   });
@@ -127,10 +127,10 @@ test.each([
     return previewResponse(url.pathname, { ...binding, ...patch });
   });
   await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow("资源绑定不符");
-  expect(request).toHaveBeenCalledTimes(11);
+  expect(request).toHaveBeenCalledTimes(locales.length * 2 + 3);
 });
 
-test("空详情和空图片的预览包以预览来源抽查四语索引与列表", async () => {
+test("空详情和空图片的预览包以预览来源抽查各语言索引与列表", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-preview-resources-"));
   try {
     await writeFixture(directory, 0);
@@ -165,15 +165,14 @@ test("空详情和空图片的预览包以预览来源抽查四语索引与列�
       [
         "/",
         "/logo.png",
-        "/zh-hans",
-        "/zh-hant",
-        "/en",
-        "/ja",
-        ...["zh-hans", "zh-hant", "en", "ja"].map((locale) => `/${locale}/manifest.webmanifest`),
+        ...locales.flatMap((locale) => [
+          `/${locale.toLowerCase()}`,
+          `/${locale.toLowerCase()}/manifest.webmanifest`,
+        ]),
         "/resource-binding.json",
         "/releases/current/_complete.json",
         "/releases/current/resource-manifest.json",
-        ...["zh-CN", "zh-Hant", "en", "ja"].flatMap((locale) => [
+        ...websiteViewLocales.flatMap((locale) => [
           `/releases/current/${locale}/plants/items.json`,
           `/releases/current/${locale}/search-index.json`,
         ]),

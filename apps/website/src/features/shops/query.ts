@@ -155,7 +155,7 @@ export function resolveShopSearch(
 
 function sortAmount(row: ShopRow, sort: PriceSort, bound: "min" | "max") {
   if (sort.startsWith("purchase:")) {
-    return row.purchaseRangesByCurrency.get(Number(sort.slice("purchase:".length)))?.[bound];
+    return row.purchaseRangesByCurrency?.get(Number(sort.slice("purchase:".length)))?.[bound];
   }
   return sellSortAmount(row.sell?.price, bound);
 }

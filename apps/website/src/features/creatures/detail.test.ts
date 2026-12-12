@@ -131,17 +131,16 @@ describe("creatures details", () => {
       }
     }
   });
-  it("shows all memberships and preserves missing item fields", () => {
+  it("单品保留缺失字段，所属系列与烹饪用途由详情公共模块提供", () => {
     expect(creaturesDetail(data, "items", 1)).toEqual({
       kind: "item",
       record: first,
-      cooking: null,
-      series: data.series,
     });
-    expect(creaturesDetail({ ...data, series: [] }, "items", 1)).toMatchObject({ series: [] });
   });
   it("preserves member order and distinguishes unavailable from empty members", () => {
-    expect(creaturesDetail(data, "series", 3)).toMatchObject({ items: [second, first] });
+    expect(creaturesDetail(data, "series", 3)).toMatchObject({
+      items: [{ id: second.id }, { id: first.id }],
+    });
     expect(
       creaturesDetail({ ...data, series: [{ ...group, creatureIds: null }] }, "series", 3),
     ).toMatchObject({ items: null });

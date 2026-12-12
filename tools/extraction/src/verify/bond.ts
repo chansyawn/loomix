@@ -157,7 +157,7 @@ function verifyUpgrades(
       assert.equal(upgrade.routes.length, rows.length);
       for (const row of rows) {
         const short = tables.text(row, 6);
-        assert.equal(upgrade.memoTitle, upgrade.targetLevel === 2 ? null : short?.slice(1, -1));
+        assert.equal(upgrade.memoTitle, upgrade.targetLevel === 2 ? null : short);
         const route = directRoute(tables, row, id);
         const routeIndex = upgrade.routes.findIndex((value) => value.route === route.route);
         assert.deepEqual(upgrade.routes[routeIndex], route);
@@ -175,8 +175,8 @@ function verifyUpgrades(
     const anchor = direct.find((row) => tables.uint(row, 1) === 2)!;
     const text = (column: number) =>
       tables.textmap[tables.uint(anchor, column, 0) + upgrade.targetLevel - 3]!;
-    assert.equal(`《${upgrade.memoTitle}》`, text(6).nameZh);
-    assert.equal(`完成《${upgrade.memoTitle}》后可升级`, text(5).nameZh);
+    assert.equal(upgrade.memoTitle, text(6).nameZh);
+    assert.equal(`完成${upgrade.memoTitle}后可升级`, text(5).nameZh);
     for (const column of [5, 6])
       hasRow(id, `${field}.memoTitle`, { root: 1, rowOffset: text(column).rowOffset }, 1);
     for (const source of gate.sources)

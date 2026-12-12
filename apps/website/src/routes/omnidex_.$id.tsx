@@ -3,7 +3,7 @@ import { unindexedPageHead } from "@/features/site-seo/head";
 import { Await, createFileRoute, useRouter } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { OmnidexEntryPage } from "@/features/omnidex/entry-detail/omnidex-entry-page";
-import { DetailPageLoading } from "@/features/wiki-pages/detail-page/detail-page";
+import { DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
 import { PageNotFound } from "@/features/wiki-pages/page-not-found";
 import { ListLoadError } from "@/features/wiki-pages/list-page/states";
 import { OmnidexReturnLink } from "@/features/omnidex/navigation";
@@ -57,11 +57,7 @@ function EntryReturnLink(props: Omit<ComponentProps<"a">, "href">) {
 
 function DetailPending() {
   const imageAspect = Route.useRouteContext({ select: (context) => context.imageAspect });
-  const status = (
-    <p role="status" className="sr-only">
-      {m.item_loading()}
-    </p>
-  );
+  const status = <DetailPageLoading label={m.item_loading()} imageAspect={null} />;
   if (!imageAspect) return status;
   return (
     <Await promise={imageAspect} fallback={status}>

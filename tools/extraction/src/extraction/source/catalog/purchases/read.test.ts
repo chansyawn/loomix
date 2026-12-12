@@ -43,7 +43,6 @@ function purchaseTables() {
     1783769208: "星空街市",
     1415967509: "万礼馆",
     2798898123: "用碎钱购买",
-    88034602: "当「友邻服饰币」不足时，也可以使用等量碎钱换购",
     974612840: "魔术券可用街乐果冻",
     10: "碎钱",
     11: "碎钱",
@@ -301,20 +300,6 @@ test("格连报价保留有效入口及页签，并记录已结束的限时排�
   expect(verify).not.toThrow();
   const proof = offerProof("glennsGoods:22", "sources");
   proof.sources = proof.sources.filter((source) => source.kind !== "assetJson");
-  expect(verify).toThrow("Independent field evidence sources");
-});
-
-test("衣橱说明点名两种货币，字段依据绑定教程与各自的物品身份", () => {
-  const { data, verify, offerProof } = extract();
-  expect(data.shops.filter((shop) => shop.paymentNote)).toEqual([
-    {
-      id: "neighborWardrobe",
-      name: "友邻衣橱",
-      paymentNote: "使用友邻服饰币时，余额不足可用等额碎钱补足。",
-    },
-  ]);
-  const proof = offerProof("neighborWardrobe", "paymentNote");
-  proof.sources = proof.sources.slice(0, 3);
   expect(verify).toThrow("Independent field evidence sources");
 });
 

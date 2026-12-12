@@ -90,7 +90,7 @@ export function localResourceBinding(directory: string): ResourceBinding {
   if (!existsSync(file)) throw new Error(`缺少本地网站资源清单，请先安装资源包：${file}`);
   const manifest = WebsiteResourceManifestSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   if (!translatedWebsiteLocales.every((locale) => manifest.languages[locale]))
-    throw new Error("请重新打包并安装包含四种语言的网站资源");
+    throw new Error("请重新打包并安装包含全部语言的网站资源");
   return bindingFromManifest(manifest);
 }
 

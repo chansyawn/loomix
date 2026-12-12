@@ -42,9 +42,8 @@ function readRoute(tables: Tables, row: TableRow, npcId: number): Route {
 }
 
 function memoTitle(short: string | null): string {
-  const match = /^《(.+)》$/u.exec(short ?? "");
-  assert.ok(match, `Invalid bond memo title ${short}`);
-  return match[1]!;
+  assert.ok(short, `Missing bond memo title`);
+  return short;
 }
 
 interface Reading {
@@ -109,7 +108,7 @@ export function readUpgrades(
     const title = memoTitle(short.text);
     assert.equal(
       long.text,
-      `完成《${title}》后可升级`,
+      `完成${title}后可升级`,
       `Conflicting memo title ${npcId}:${targetLevel}`,
     );
     const titleSources = [proof(anchor, [0, 1, 5, 6]), long.source, short.source, ...sources];

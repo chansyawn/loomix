@@ -68,7 +68,8 @@ export function verifyViewDocument(
   const input: unknown = JSON.parse(bytes.toString("utf8"));
   const start = omnidexDetailId(viewPath);
   if (start === null) return decodeView(input, locale, viewPath);
-  const documents = parseOmnidexShard(input, locale, start);
+  const shard = parseOmnidexShard(input, locale, start);
+  const { documents, images } = shard;
   if (documents.size > 1 && bytes.length > OMNIDEX_SHARD_BYTES)
     throw new Error(`万象收藏分片超过大小限制：${file.path}`);
   const ids = [...documents.keys()];
@@ -77,9 +78,10 @@ export function verifyViewDocument(
     (ids.length !== expectedIds.length || ids.some((id, index) => id !== expectedIds[index]))
   )
     throw new Error(`万象收藏分片的条目范围不符：${file.path}`);
-  const images = ids.flatMap(
-    (id) => decodeView(documents.get(id), locale, `omnidex/details/${id}`).images,
-  );
+  const usedImages = new Set<number>();
+  for (const id of ids) shard.decode(id, usedImages);
+  if (usedImages.size !== images.length)
+    throw new Error(`网站资料的图片表存在未引用记录：${file.path}`);
   return { images };
 }
 

@@ -66,6 +66,8 @@ vp run --no-cache resources verify --local
 
 ## 多语言资料
 
+语言范围以锁定快照的 TextMap 文本列为准，不从语音包推断。换版时用「语言」和「种星人默认头像」等多条文本交叉核对[列映射](src/resource-package/localization/text.ts)，同步[资料语言](../../packages/schema/src/common/identity.ts)、[界面语言](../../apps/website/src/features/localization/locales.ts)与 [Paraglide 语言配置](../../apps/website/project.inlang/settings.json)。语言清单变化会影响资源清单和详情分片索引，需更新网站资源格式并按[资源更新流程](../../DEPLOYMENT.md#资源更新流程)切换。
+
 提取结果封存简中原文和字段依据，打包时从同一份客户端数据生成其他语言的资料。遇到缺译、译文冲突或原文变化时，先按报错中的语言、条目与字段定位来源，再对照[逐字段投影](src/resource-package/localization/project.ts)和[物品与商店取词](src/resource-package/localization/catalog.ts)核对文本键与配置。专名要区分短名和说明。
 
 已确认没有独立译文来源的生物内联描述在其他语言留空。换版时复核资源包 `validation.json` 的 `translations[].missingCreatureDescriptions`，客户端补齐文本后移除相应例外。

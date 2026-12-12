@@ -31,7 +31,7 @@ test("双路线按友邻辨认主星和星屿，调换源行仍生成相同的�
     expect(upgrades).toEqual([
       {
         targetLevel: 3,
-        memoTitle: "约定",
+        memoTitle: "《约定》",
         routes: [
           { route: "homePlanet", kind: "completeTask", taskId: home },
           { route: "islet", kind: "completeTask", taskId: islet },
@@ -93,7 +93,7 @@ test("个人章节标题须同时符合目标等级的长短文本", ({ onTestFi
   const entries = [{ npcId: 1019, targetLevel: 4, sources: [] }];
   expect(readUpgrades(tables, 1019, entries, [])[1]).toEqual({
     targetLevel: 4,
-    memoTitle: "重逢",
+    memoTitle: "《重逢》",
     routes: [{ route: "default", kind: "completeMemo" }],
   });
   tables.textmap[101]!.nameZh = "完成《其他》后可升级";

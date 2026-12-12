@@ -1,12 +1,18 @@
 import { match } from "pinyin-pro";
+import { getLocale } from "@/paraglide/runtime.js";
 
-export const normalizeSearchText = (text: string) =>
-  text
-    .normalize("NFKC")
-    .replace(/[ァ-ヶ]/gu, (character) => String.fromCodePoint(character.charCodeAt(0) - 0x60))
-    .toLowerCase();
+export function createSearchNormalizer() {
+  const locale = getLocale();
+  return (text: string) => {
+    const normalized = text
+      .normalize("NFKC")
+      .replace(/[ァ-ヶ]/gu, (character) => String.fromCodePoint(character.charCodeAt(0) - 0x60));
+    return normalized.toLocaleLowerCase(locale);
+  };
+}
 
 export function createNameMatcher(keyword: string): (name: string) => boolean {
+  const normalizeSearchText = createSearchNormalizer();
   const term = normalizeSearchText(keyword.trim());
   if (!term) return () => true;
 

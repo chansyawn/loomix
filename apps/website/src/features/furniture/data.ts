@@ -6,12 +6,14 @@ import type { IngredientItem } from "@/features/omnidex/data/entry";
 import type { FurnitureItem, FurnitureMaterialUse, FurnitureSet } from "./model";
 import { formatFurnitureSize } from "./size";
 
-export type FurnitureData = {
+export type FurnitureList = {
   typeIcons?: NamedImages;
   publicTypeIds?: readonly number[];
   sets: FurnitureSet[];
-  items: FurnitureItem[];
+  items: Omit<FurnitureItem, "inspoCards">[];
 };
+
+export type FurnitureData = Omit<FurnitureList, "items"> & { items: FurnitureItem[] };
 
 export type FurnitureDetailData = FurnitureData & {
   ingredientItemsById?: ReadonlyMap<number, IngredientItem>;
@@ -65,5 +67,5 @@ export function indexFurnitureUses(data: FurnitureData) {
 }
 
 export async function loadFurniture() {
-  return readWebsiteView<ReturnType<typeof projectFurniture>>("furniture/index");
+  return readWebsiteView<FurnitureList>("furniture/index");
 }

@@ -19,6 +19,8 @@
 3. 详情页使用[共享详情布局](src/features/wiki-pages/detail-page/)。参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 中声明菜单选中项和返回链接，由加载器提供标题。详情与来源列表路径独立时，参照[星屿详情](src/routes/islets.$id.tsx)保留返回时的筛选条件。
 4. 在公开入口的 `head` 中提供本地化标题和描述，用[共享 SEO 函数](src/features/site-seo/head.ts)生成规范 URL。要让搜索引擎收录的入口还需登记到[站点地图](src/features/site-seo/sitemap.ts)，核对初始 HTML 的 `canonical` 与站点地图一致。
 
+路由加载态应能在页面分包到达前显示。`pendingComponent` 与正文共享布局和尺寸，避免引入完整业务页面和仅正文需要的交互逻辑。列表复用[列表加载态](src/features/wiki-pages/list-page/loading.tsx)，详情复用[详情布局](src/features/wiki-pages/detail-page/layout.tsx)，工具页复用[工具页布局](src/features/wiki-pages/tool-page.tsx)。
+
 ## 多语言
 
 - 添加文案前先核对使用场景。同一简中文本在不同场景可能对应不同译法。游戏界面已有的固定文案按[客户端固定文案](../../tools/extraction/README.md#客户端固定文案)同步，不直接修改 [messages/client](messages/client/)。

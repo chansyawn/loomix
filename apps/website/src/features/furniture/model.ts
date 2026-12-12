@@ -16,6 +16,8 @@ export type FurnitureMaterialUse = {
   recipes: { id: number; name: string; quantity: number }[];
 };
 
+export type FurnitureRow = Omit<FurnitureItem, "inspoCards"> | FurnitureSet;
+
 export type FurnitureSet = OmnidexEntrySummary & {
   seriesName: string | null;
   componentIds: number[] | null;

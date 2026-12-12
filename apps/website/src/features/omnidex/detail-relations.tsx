@@ -12,7 +12,7 @@ import { quantityField, type DetailEntry } from "@/features/wiki-pages/detail-pa
 
 export function collectionMembers(
   kind: CollectionMemberKind,
-  items: readonly OmnidexEntrySummary[] | null,
+  items: readonly Omit<OmnidexEntrySummary, "description">[] | null,
 ): { fields: DetailField[]; sections: DetailSection[] } {
   const { group, anchor, unit } = collectionLabels[kind];
   const title = m.group_members({ group });

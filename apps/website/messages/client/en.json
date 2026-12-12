@@ -73,6 +73,7 @@
   "site_water": "Waterside",
   "site_beach": "Beach",
   "fertilizer_ingredients": "Fertilizer Ingredients",
+  "fertilizer_vigor_description": "Increases the chance of producing higher-quality harvests",
   "fertilizer_preview": "Fertilizer Effect Preview",
   "fertilizer_yield": "Yield",
   "fertilizer_vigor": "Vigor",

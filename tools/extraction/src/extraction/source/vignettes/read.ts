@@ -31,17 +31,15 @@ const table = (row: TableRow, ...fields: number[]): EvidenceSource => ({
 function localized(tables: Tables, hash: number | null) {
   const entry = hash === null ? undefined : tables.textmap[hash];
   const zh = entry?.nameZh?.trim();
-  const en = entry?.nameEn?.trim();
-  assert.ok(entry && zh && en, `Missing vignette text ${hash}`);
+  assert.ok(entry && zh, `Missing vignette text ${hash}`);
   return {
     text: zh,
-    en,
     source: {
       kind: "table",
       file,
       table: 1,
       rowOffset: entry.rowOffset,
-      fields: [0, 1],
+      fields: [1],
     } satisfies EvidenceSource,
   };
 }
@@ -134,15 +132,7 @@ export function readVignettes(
       const configured = tables.string(play, gameplay.requirements);
       const displayed = tables.string(shown, display.requirements);
       assert.ok(configured && displayed, `Missing vignette requirements ${id}`);
-      const labels = localized(tables, tables.uint(shown, display.labels));
-      const requirements = readRequirements(
-        id,
-        configured,
-        displayed,
-        labels.text,
-        target,
-        tagId("座椅"),
-      );
+      const requirements = readRequirements(id, configured, displayed, target, tagId("座椅"));
       const ruleIds = tables.vector(shown, display.rules);
       assert.ok(ruleIds, `Missing vignette rules ${id}`);
       const ruleSources: EvidenceSource[] = [];
@@ -213,7 +203,6 @@ export function readVignettes(
       templates.push({
         id,
         name: shownName.text,
-        aliases: shownName.en === shownName.text ? [] : [shownName.en],
         illustration: { use },
         stars,
         footprint: { width, height },
@@ -225,16 +214,11 @@ export function readVignettes(
         taskPlacementHints,
       });
       const sourcesByField = {
-        aliases: [table(shown, display.name), shownName.source],
         name: [table(shown, display.name), shownName.source, ...admissionSources],
         stars: [table(play, gameplay.stars)],
         footprint: [table(play, gameplay.footprint), table(shown, display.ground)],
         site: [table(play, gameplay.site), table(shown, display.ground, display.rules)],
-        requirements: [
-          table(play, gameplay.requirements),
-          table(shown, display.labels, display.requirements),
-          labels.source,
-        ],
+        requirements: [table(play, gameplay.requirements), table(shown, display.requirements)],
         placementRules: [
           table(play, gameplay.objectRule),
           table(shown, display.rules),

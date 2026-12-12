@@ -6,10 +6,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import type { HairDyeingData } from "./model";
 import { shortColorName } from "./query";
 
-export function LookupFilters({ children }: { children: ReactNode }) {
-  return <div className="mb-6 grid gap-2.5">{children}</div>;
-}
-
 function FilterRow({
   label,
   value,

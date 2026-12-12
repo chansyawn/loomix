@@ -53,7 +53,7 @@ test("全部通过时 runReleaseChecks 正常结束", async () => {
 
 test("存在问题时 runReleaseChecks 失败", async () => {
   await expect(runReleaseChecks(resources, [failing])).rejects.toThrow(
-    "发布契约检查失败：4 项问题",
+    `发布契约检查失败：${websiteViewLocales.length} 项问题`,
   );
 });
 

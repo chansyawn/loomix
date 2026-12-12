@@ -8,22 +8,30 @@ import { projectMessages, syncMessages } from "./messages.ts";
 
 const size = { size: ["Codex_Creature_Size_CM", "[#0]厘", ["value"]] } as const;
 
-test("按文本键或哈希读四语原文，保留语言自己的空格和参数顺序", () => {
+test("按文本键或哈希读多语原文，保留语言自己的空格和参数顺序", () => {
+  const units = new Map([
+    ["zh-Hans", "[#0]厘"],
+    ["zh-Hant", "[#0]公分"],
+    ["ja", "[#0]cm"],
+    ["fr", "[#0] cm"],
+  ]);
   const catalogs = projectMessages(
     (hash, locale) => {
-      if (hash === hashTextKey("Codex_Creature_Size_CM"))
-        return { "zh-Hans": "[#0]厘", "zh-Hant": "[#0]公分", en: "[#0] cm", ja: "[#0]cm" }[locale];
+      if (hash === hashTextKey("Codex_Creature_Size_CM")) return units.get(locale) ?? "[#0] cm";
       if (hash === 123)
         return locale === "en" ? "<color=#ffaa00>[#1]</color> / [#0]" : "[#0] / [#1]";
     },
     { ...size, order: [123, "[#0] / [#1]", ["first", "second"]] },
   );
-  expect(catalogs.map(({ messages }) => messages.size)).toEqual([
-    "{value}厘",
-    "{value}公分",
-    "{value} cm",
-    "{value}cm",
-  ]);
+  expect(
+    Object.fromEntries(catalogs.map(({ locale, messages }) => [locale, messages.size])),
+  ).toMatchObject({
+    "zh-Hans": "{value}厘",
+    "zh-Hant": "{value}公分",
+    en: "{value} cm",
+    ja: "{value}cm",
+    fr: "{value} cm",
+  });
   expect(catalogs.find(({ locale }) => locale === "en")?.messages.order).toBe("{second} / {first}");
 });
 
@@ -53,7 +61,7 @@ test("校验模式只报告差异，写入前检查所有语言的重名，移�
   expect(() => syncMessages(catalogs, true, directory)).toThrow("ja/size");
   expect(readJson(file)).toEqual({ stale: "旧文案" });
   writeJson(manual, {});
-  expect(syncMessages(catalogs, true, directory)).toHaveLength(5);
+  expect(syncMessages(catalogs, true, directory)).toHaveLength(catalogs.length + 1);
   expect(readJson(file)).toEqual({ size: "{value}厘" });
   expect(syncMessages(catalogs, false, directory)).toEqual([]);
 });

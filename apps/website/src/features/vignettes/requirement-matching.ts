@@ -80,7 +80,6 @@ export function findVignetteUses(
                 position,
                 role,
                 target,
-                label: requirement.label,
                 quantity: requirement.quantity,
               },
             ]

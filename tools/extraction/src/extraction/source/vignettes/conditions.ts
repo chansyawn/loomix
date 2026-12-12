@@ -80,15 +80,12 @@ export function readRequirements(
   id: number,
   configuredText: string,
   displayedText: string,
-  labels: Vignette["name"],
   target: ReadTarget,
   seatTagId: number | undefined,
 ): Requirement[] {
   const configured = requirements(configuredText, target, false);
   const displayed = requirements(displayedText, target, true);
-  const names = labels.split(";").map((name) => name.trim());
-  for (const count of [displayed.length, names.length])
-    assert.equal(count, configured.length, `Vignette requirement count ${id}`);
+  assert.equal(displayed.length, configured.length, `Vignette requirement count ${id}`);
   return configured.map(({ quantity, examples: _examples, ...shape }, index) => {
     const { quantity: shown, examples, ...displayShape } = displayed[index];
     assert.deepEqual(shape, displayShape, `Vignette requirement shape ${id}:${index}`);
@@ -108,7 +105,6 @@ export function readRequirements(
     return {
       ...shape,
       quantity: { configured: quantity, displayed: shown },
-      label: names[index],
       examples,
     };
   });

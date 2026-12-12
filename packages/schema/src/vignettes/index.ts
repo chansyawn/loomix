@@ -14,7 +14,6 @@ const requirement = z.strictObject({
   support: target.nullable(),
   quantity: z.strictObject({ configured: IdSchema, displayed: IdSchema }),
   area: size.nullable(),
-  label: text,
   examples: example.array(),
 });
 const rule = z.strictObject({ ruleId: IdSchema, text: text.nullable() });
@@ -25,7 +24,6 @@ const placementRule = z.discriminatedUnion("kind", [
 export const VignetteSchema = z.strictObject({
   id: IdSchema,
   name: text,
-  aliases: text.array(),
   illustration: ImageRefSchema.extend({ variant: z.literal("illustration") }),
   stars: z.number().int().min(1).max(3),
   footprint: size,

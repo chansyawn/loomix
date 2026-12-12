@@ -10,7 +10,20 @@ import {
 import { defaultShopId } from "@/features/shops/location";
 import { indexItemSellQuotes } from "@/features/shops/quotes";
 import { baseSellAmount } from "@/features/shops/sell-price";
-import { indexFertilizer } from "./model";
+import { fertilizerEffectDescriptions, indexFertilizer } from "./model";
+
+export function withFertilizerDescriptions(catalog: Catalog, blend: FertilizerBlend): Catalog {
+  const descriptions = new Map(
+    blend.products.map(({ itemId, effect }) => [itemId, fertilizerEffectDescriptions[effect]()]),
+  );
+  return {
+    ...catalog,
+    items: catalog.items.map((item) => {
+      const description = descriptions.get(item.id);
+      return description ? { ...item, description } : item;
+    }),
+  };
+}
 
 export type FertilizerIcons = Record<
   "yield" | "vigor" | "maturity" | "output" | "time",

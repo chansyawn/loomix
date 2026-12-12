@@ -87,7 +87,6 @@ test("物品匹配要求标签相交且包含子标签，承载条件显示为�
   template.requirements[0] = {
     target: { allTagIds: [20, 30] },
     support: { allTagIds: [40] },
-    label: "任意食物",
     quantity: { displayed: 2, configured: 3 },
     area: null,
     examples: [
@@ -111,7 +110,7 @@ test("物品匹配要求标签相交且包含子标签，承载条件显示为�
   ];
   const detail = toVignetteDetail(template.id, { ...dataset, imageIndex: assets });
   expect(detail?.requirements[0]).toMatchObject({
-    target: { kind: "tags", labels: ["食物", "点心"], matches: [{ id: 1 }, { id: 4 }] },
+    target: { kind: "tags", name: "食物 且 点心", matches: [{ id: 1 }, { id: 4 }] },
     support: "桌子",
     quantity: 2,
     sizeLabel: null,

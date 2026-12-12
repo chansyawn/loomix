@@ -12,7 +12,6 @@ const ShopTabSchema = z.strictObject({ id: IdSchema, name: z.string().min(1) });
 export const ShopSchema = z.strictObject({
   id: ShopIdSchema,
   name: z.string().min(1),
-  paymentNote: z.string().trim().min(1).optional(),
   tabs: ShopTabSchema.array().min(1).optional(),
 });
 const amount = z.number().int().nonnegative();

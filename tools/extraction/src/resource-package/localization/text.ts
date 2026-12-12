@@ -4,11 +4,32 @@ import { plainText } from "../../extraction/source/catalog/model.ts";
 import type { Tables } from "../../extraction/source/decode/tables.ts";
 import type { TextEntry } from "../../extraction/types.ts";
 
-export const translationColumns = { "zh-Hant": 2, en: 0, ja: 8 } as const;
+export const translationColumns = {
+  "zh-Hant": 2,
+  en: 0,
+  ja: 8,
+  fr: 3,
+  de: 4,
+  es: 5,
+  pt: 6,
+  ru: 7,
+  ko: 9,
+  th: 10,
+  vi: 11,
+  id: 12,
+  tr: 13,
+  it: 14,
+} as const;
 export type TranslationLocale = keyof typeof translationColumns;
 
-export function uniqueTranslation(values: (string | null)[], address: string) {
-  const unique = new Set(values.map(plainText).filter((text) => text !== null));
+export function uniqueTranslation(
+  values: (string | null)[],
+  address: string,
+  format: "plain" | "raw" = "plain",
+) {
+  const unique = new Set(
+    (format === "plain" ? values.map(plainText) : values).filter((text) => text !== null),
+  );
   if (unique.size > 1) throw new Error(`译文冲突：${address} (${[...unique].join(" / ")})`);
   return unique.values().next().value ?? null;
 }
@@ -46,6 +67,7 @@ export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence
     field: string,
     original: string,
     locale: TranslationLocale,
+    format: "plain" | "raw" = "plain",
   ) {
     const evidence = sources(collection, id, field);
     const matching = (possibilities: (TextEntry | undefined)[]) =>
@@ -68,6 +90,7 @@ export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence
     return uniqueTranslation(
       entries.map((entry) => localized(entry, locale)),
       `${locale}/${collection}/${id}/${field}`,
+      format,
     );
   }
 

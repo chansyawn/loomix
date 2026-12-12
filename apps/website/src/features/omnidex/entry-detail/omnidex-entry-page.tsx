@@ -77,17 +77,15 @@ export function OmnidexEntryPage({
   const detailSections = [...sections];
   if (model.category === "miscellaneous")
     detailSections.push(...utilityUseSections(related?.utilityDyeing));
-  const { acquisitionHints } = entry.record;
-  const acquisition =
-    "kind" in entry.record && entry.record.kind === "appearance" && entry.record.initiallyAvailable
-      ? [m.initially_available(), ...(acquisitionHints ?? [])]
-      : (acquisitionHints ?? []);
-  const acquisitionLabel =
-    "memberKind" in entry.record
-      ? entry.record.memberKind === "furniture"
-        ? m.set_hint()
-        : m.outfit_hint()
-      : m.acquisition();
+  const { acquisitionHints } = entry;
+  const acquisition = entry.initiallyAvailable
+    ? [m.initially_available(), ...(acquisitionHints ?? [])]
+    : (acquisitionHints ?? []);
+  const acquisitionLabel = entry.memberKind
+    ? entry.memberKind === "furniture"
+      ? m.set_hint()
+      : m.outfit_hint()
+    : m.acquisition();
   const groups = overviewFieldGroups(overview, presentation, {
     basicFields: outfitOwnerFields(owner),
     ...isletRelationFields(related?.islets),
@@ -134,20 +132,17 @@ export function OmnidexEntryPage({
     <div ref={content}>
       <DetailPage
         image={image}
-        imageAspect={omnidexDetailImageAspect(entry.record)}
+        imageAspect={omnidexDetailImageAspect(entry)}
         title={entry.name}
         titleLeading={entry.rarity !== null && <RarityMarker rarity={entry.rarity} />}
         titleMetadata={
           <OmnidexTitleMetadata
             row={entry}
-            classification={
-              "kind" in entry.record && entry.record.kind === "utilityItem"
-                ? m.utility_item()
-                : classification
-            }
+            classification={entry.utilityItem ? m.utility_item() : classification}
           />
         }
         description={
+          !related?.fertilizer.product &&
           entry.description && (
             <p className="text-sm/7 whitespace-pre-line text-muted-foreground">
               {entry.description}

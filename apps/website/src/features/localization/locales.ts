@@ -1,4 +1,20 @@
-export const locales = ["zh-Hans", "zh-Hant", "en", "ja"] as const;
+export const locales = [
+  "zh-Hans",
+  "zh-Hant",
+  "en",
+  "ja",
+  "fr",
+  "de",
+  "es",
+  "pt",
+  "ru",
+  "ko",
+  "th",
+  "vi",
+  "id",
+  "tr",
+  "it",
+] as const;
 export type Locale = (typeof locales)[number];
 
 export const languageNames = {
@@ -6,6 +22,17 @@ export const languageNames = {
   "zh-Hant": "繁體中文",
   en: "English",
   ja: "日本語",
+  fr: "Français",
+  de: "Deutsch",
+  es: "Español",
+  pt: "Português",
+  ru: "Русский",
+  ko: "한국어",
+  th: "ไทย",
+  vi: "Tiếng Việt",
+  id: "Bahasa Indonesia",
+  tr: "Türkçe",
+  it: "Italiano",
 } satisfies Record<Locale, string>;
 
 export function requestedLocale(header: string | null): Locale | undefined {
@@ -24,8 +51,9 @@ export function requestedLocale(header: string | null): Locale | undefined {
     } catch {
       continue;
     }
-    if (locale.language === "en" || locale.language === "ja") return locale.language;
     if (locale.language === "zh")
       return locale.maximize().script === "Hant" ? "zh-Hant" : "zh-Hans";
+    const match = locales.find((supported) => supported === locale.language);
+    if (match) return match;
   }
 }

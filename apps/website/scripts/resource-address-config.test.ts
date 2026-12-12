@@ -6,7 +6,10 @@ import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:f
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { withResourceAddressConfig } from "./resource-address-config.ts";
+import {
+  parseResourceAddressConfig,
+  withResourceAddressConfig,
+} from "./resource-address-config.ts";
 
 const views = {
   manifestSha256: "a".repeat(64),
@@ -67,6 +70,26 @@ test("提交前出错保留原配置并清理锁", async () => {
   expect(await readFile(address, "utf8")).toBe(original);
   await expect(access(lock)).rejects.toThrow();
   expect(await readdir(path.dirname(address))).toEqual(["resource-address.json"]);
+});
+
+test("发布可以替换旧语言清单，网站仅接受当前完整清单", async () => {
+  const { root, address } = await fixture();
+  const previous = {
+    ...JSON.parse(original),
+    formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION - 1,
+    omnidexShardStarts: { en: [1] },
+  };
+  await writeFile(address, JSON.stringify(previous));
+  expect(() => parseResourceAddressConfig(previous)).toThrow("请发布当前格式");
+  expect(() =>
+    parseResourceAddressConfig({ ...previous, formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION }),
+  ).toThrow();
+  await withResourceAddressConfig(root, (session) =>
+    session.commit({ ...views, resourceBaseUrl: "https://assets.loomix.fun/releases/new/" }),
+  );
+  expect(
+    parseResourceAddressConfig(JSON.parse(await readFile(address, "utf8"))).omnidexShardStarts,
+  ).toEqual(views.omnidexShardStarts);
 });
 
 test("发布写入的分片索引符合仓库 JSON 格式", async () => {

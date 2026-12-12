@@ -33,7 +33,6 @@ test("保留承载、标签交集、面积和组合摆法", () => {
       1,
       "2,置物桌,白色&花株,4,2*2;",
       "2,置物桌,白色&花株,4,2*2:120090,1,120091,2;",
-      "组合",
       target,
       30008,
     ),
@@ -43,7 +42,6 @@ test("保留承载、标签交集、面积和组合摆法", () => {
       target: { allTagIds: [20024, 668592871] },
       quantity: { configured: 4, displayed: 4 },
       area: { width: 2, height: 2 },
-      label: "组合",
       examples: [
         { itemId: 120090, quantity: 1 },
         { itemId: 120091, quantity: 2 },
@@ -53,17 +51,13 @@ test("保留承载、标签交集、面积和组合摆法", () => {
 });
 
 test("只允许已登记的露营地座椅差异", () => {
-  const labels = "座椅";
-  expect(
-    readRequirements(1007, "1,座椅,3", "1,座椅,2:1862,2", labels, target, 30008)[0].quantity,
-  ).toEqual({ configured: 3, displayed: 2 });
-  expect(() => readRequirements(1008, "1,座椅,3", "1,座椅,2", labels, target, 30008)).toThrow(
-    "quantity",
-  );
-  expect(() => readRequirements(1007, "1,座椅,3", "1,置物桌,2", labels, target, 30008)).toThrow(
-    "shape",
-  );
-  expect(() => readRequirements(1007, "1,座椅,3", "1,座椅,2:1862", labels, target, 30008)).toThrow(
+  expect(readRequirements(1007, "1,座椅,3", "1,座椅,2:1862,2", target, 30008)[0].quantity).toEqual({
+    configured: 3,
+    displayed: 2,
+  });
+  expect(() => readRequirements(1008, "1,座椅,3", "1,座椅,2", target, 30008)).toThrow("quantity");
+  expect(() => readRequirements(1007, "1,座椅,3", "1,置物桌,2", target, 30008)).toThrow("shape");
+  expect(() => readRequirements(1007, "1,座椅,3", "1,座椅,2:1862", target, 30008)).toThrow(
     "examples",
   );
   expect(() => target("未知标签")).toThrow("Unknown vignette tag");

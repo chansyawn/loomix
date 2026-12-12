@@ -1,5 +1,15 @@
 import { expect, test } from "vite-plus/test";
 import { createNameMatcher } from "./matcher";
+import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
+
+test("土耳其语搜索分别匹配带点和不带点的 I", ({ onTestFinished }) => {
+  const original = getLocale;
+  onTestFinished(() => overwriteGetLocale(original));
+  overwriteGetLocale(() => "tr");
+  expect(createNameMatcher("incir")("İncir")).toBe(true);
+  expect(createNameMatcher("ışık")("IŞIK")).toBe(true);
+  expect(createNameMatcher("i")("I")).toBe(false);
+});
 
 test("名称支持连续文本片段、大小写和全角归一化", () => {
   expect(createNameMatcher("  星屿 a２  ")("春日星屿 A2")).toBe(true);

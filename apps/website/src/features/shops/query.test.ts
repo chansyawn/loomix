@@ -378,7 +378,6 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       purchase: [{ price: { kind: "fixed", amount: 60 } }],
       sell: { price: { kind: "base", amount: 24 } },
       card: {
-        kind: "inspoCard",
         face: {
           background: { file: "inspo-frame", width: 256, height: 256 },
           foreground: "bridge",
@@ -389,7 +388,6 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
     {
       hasDetail: false,
       card: {
-        kind: "appearanceUnlockCard",
         face: { background: { file: "appearance-frame" }, foreground: "hairstyle" },
         location: { to: "/omnidex/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
       },
@@ -397,7 +395,6 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
     {
       hasDetail: false,
       card: {
-        kind: "cookingRecipeItem",
         face: { background: { file: "recipe" }, foreground: "dish" },
         location: { to: "/omnidex/$id", params: { id: "8" }, hash: "cooking-recipe-cards" },
       },
@@ -405,7 +402,6 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
     {
       hasDetail: false,
       card: {
-        kind: "appearanceUnlockCard",
         face: { background: null, foreground: "hairstyle" },
         location: { to: "/omnidex/$id", params: { id: "7" }, hash: undefined },
       },

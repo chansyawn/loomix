@@ -11,24 +11,30 @@ function detail(id: number, locale = "zh-CN") {
   const record = { id, name: `${locale}-${id}` };
   return {
     viewPath: `omnidex/details/${id}`,
-    locale,
-    formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
-    images: [],
     data: {
       id,
-      entry: { ...record, record },
+      entry: { ...record, category: "miscellaneous" },
       model: { category: "miscellaneous", detail: {}, navigation: [] },
       overview: { memberships: [], hasUnconfirmedMembership: false },
     },
   };
 }
 
+function shard(locale: string, entries: ReturnType<typeof detail>[]) {
+  return Response.json({
+    locale,
+    formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
+    images: [],
+    entries,
+  });
+}
+
 test("同片并发读取共享请求，缺失 ID 不影响其他条目，切换语言独立加载", async () => {
   const original = getLocale;
   const request = vi
     .fn<typeof fetch>()
-    .mockResolvedValueOnce(Response.json([detail(1), detail(10)]))
-    .mockResolvedValueOnce(Response.json([detail(1, "ja"), detail(10, "ja")]));
+    .mockResolvedValueOnce(shard("zh-CN", [detail(1), detail(10)]))
+    .mockResolvedValueOnce(shard("ja", [detail(1, "ja"), detail(10, "ja")]));
   vi.stubGlobal("fetch", request);
   try {
     const entries = await Promise.all([
@@ -62,8 +68,8 @@ test("分片 404 或目标正文损坏后可重试，只解码请求的条目", 
   const request = vi
     .fn<typeof fetch>()
     .mockResolvedValueOnce(new Response(null, { status: 404 }))
-    .mockResolvedValueOnce(Response.json([first, { ...next, data: first.data }]))
-    .mockResolvedValueOnce(Response.json([first, next]));
+    .mockResolvedValueOnce(shard("en", [first, { ...next, data: first.data }]))
+    .mockResolvedValueOnce(shard("en", [first, next]));
   vi.stubGlobal("fetch", request);
   try {
     overwriteGetLocale(() => "en");
