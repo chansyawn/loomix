@@ -3,6 +3,11 @@ import { resourceUrl } from "./reader";
 
 const documents = new Map<string, Promise<unknown>>();
 
+export function invalidateResourceJson(path: string, pending: Promise<unknown>) {
+  const url = resourceUrl(path);
+  if (documents.get(url) === pending) documents.delete(url);
+}
+
 export function readResourceJson<T>(
   {
     path,

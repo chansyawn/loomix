@@ -1,4 +1,7 @@
-import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import {
+  omnidexShardStarts,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+} from "@loomix/schema/website-resources";
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
@@ -13,6 +16,7 @@ const views = {
   formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
+  omnidexShardStarts: omnidexShardStarts([]),
 } as const;
 
 const roots: string[] = [];
@@ -127,6 +131,7 @@ test("从旧格式绑定发布并切换到当前格式", async () => {
       ...views,
       manifestSha256: "a".repeat(64),
       formatVersion: previousFormatVersion,
+      omnidexShardStarts: undefined,
     }),
   );
   await expect(publishWebsiteResources(root, false, dependencies)).resolves.toMatchObject({

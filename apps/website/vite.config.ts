@@ -15,6 +15,7 @@ import {
   resolveResourceConfig,
 } from "./scripts/resource-config.ts";
 import { builtResourceBindingFile } from "./scripts/built-resource.ts";
+import type { ResourceBinding } from "./scripts/resource-address-config.ts";
 import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 
@@ -57,15 +58,21 @@ const config = defineConfig(({ mode, command }) => {
     plugins: lazyPlugins(() => {
       // 任务发现也会加载本文件，资源与监控配置只在启动实际 Vite 环境时解析。
       const resources = resolveResourceConfig(mode);
-      const binding =
+      const binding: ResourceBinding =
         mode === "test"
-          ? { formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION, locale: "zh-CN", gameVersion: "test" }
+          ? {
+              formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
+              locale: "zh-CN",
+              gameVersion: "test",
+              omnidexShardStarts: { "zh-CN": [1], "zh-Hant": [1], en: [1], ja: [1] },
+            }
           : resources.source === "local"
             ? localResourceBinding(resources.directory)
             : {
                 formatVersion: resources.formatVersion,
                 locale: resources.locale,
                 gameVersion: resources.gameVersion,
+                omnidexShardStarts: resources.omnidexShardStarts,
               };
       const monitoring =
         command === "build" ? websiteMonitoring(mode, resources.resourceBaseUrl) : null;

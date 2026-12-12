@@ -31,8 +31,13 @@
 | -------------- | ----------------------------------------------------------------------------------------------- |
 | 入口数据       | `<功能>/index.json`，例如 `omnidex/index.json`、`starsea/index.json` 和 `fertilizer/index.json` |
 | 按页签加载     | `clothing/<页签>.json`、`plants/<页签>.json`、`dishes/<页签>.json`                              |
-| 独立详情       | `omnidex`、`neighbors`、`islets`、`vignettes` 下的 `details/<ID>.json`                          |
+| 万象收藏详情   | `omnidex/details/<分片起始 ID>.json`                                                            |
+| 独立详情       | `neighbors`、`islets`、`vignettes` 下的 `details/<ID>.json`                                     |
 | 商店与首页生日 | `shops/<店铺标识>.json`、`home/birthdays.json`                                                  |
+
+万象收藏详情页 `/omnidex/$id` 仍按条目 ID 读取 `omnidex/details/<ID>`。[打包器](scripts/resource-views/files.ts)对各语言独立分片，按数字 ID 升序将详情写入紧凑 JSON 数组，目标为 128 KiB。大小按未压缩的 UTF-8 字节计算，计入数组括号和逗号。加入下一条会超出目标时另起一片，单条超出目标时独占一片。
+
+构建时从网站资源清单提取各语言的[分片起始 ID](../../packages/schema/src/website-resources/omnidex-shards.ts)并注入网站。直达详情时读取器在当前语言中查找不大于条目 ID 的最大起始 ID，直接请求对应文件。同片请求共享缓存，按需解码目标条目。条目不存在时显示未找到，分片加载或解码失败时可重试。
 
 家具、生物和杂物在同一份入口数据中提供各页签共用的条目和关联关系。新增页面资料入口时，在[派生文档清单](../../packages/schema/src/website-resources/views.ts)登记路径，并在[打包投影](scripts/resource-views/derive.ts)生成正文。安装和发布时复核文件完整性。
 

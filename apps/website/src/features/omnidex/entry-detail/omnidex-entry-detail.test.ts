@@ -451,7 +451,7 @@ test("发型详情在同一份文档中提供调色盘", async () => {
   });
   const entry = await prepareOmnidexEntry("40", (input, init) => fetch(input, init)).request;
   expect(entry.hairDyeing).toMatchObject([{ name: "整体发色", groups: [{ id: 50 }] }]);
-  expect(urls).toEqual([expect.stringMatching(/\/omnidex\/details\/40\.json$/)]);
+  expect(urls).toEqual([expect.stringMatching(/\/omnidex\/details\/1\.json$/)]);
 });
 
 test("非发型外观省略染发资料，无配置的发型返回空调色盘", async () => {
@@ -474,7 +474,7 @@ test("友邻款详情在同一份文档中提供角色资料", async () => {
     id: 1,
     name: "蛮蛮",
   });
-  expect(urls).toEqual([expect.stringMatching(/\/omnidex\/details\/51\.json$/)]);
+  expect(urls).toEqual([expect.stringMatching(/\/omnidex\/details\/1\.json$/)]);
 });
 
 test.each(["99", "999", "0", "01", "1e2", "-1", "9007199254740992"])(

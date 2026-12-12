@@ -1,6 +1,9 @@
 import { appManifestLocale } from "../src/features/install-app/manifest.ts";
 import { appManifestResponse } from "../src/features/install-app/manifest-response.ts";
-import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import {
+  omnidexShardStarts,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+} from "@loomix/schema/website-resources";
 import { expect, test, vi } from "vite-plus/test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -15,6 +18,7 @@ const views = {
   formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
+  omnidexShardStarts: omnidexShardStarts([]),
 } as const;
 
 const resourceBaseUrl = "https://assets.example.com/releases/current/";

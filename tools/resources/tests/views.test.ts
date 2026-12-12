@@ -1,6 +1,7 @@
 import {
   isDetailViewPath,
   isViewPath,
+  OMNIDEX_SHARD_BYTES,
   viewFile,
   websiteViewPaths,
   websiteViewLocales,
@@ -30,21 +31,25 @@ test("详情按功能归档，只接受已登记的类别和正整数 ID", () =>
     expect(isViewPath(view)).toBe(false);
 });
 
+function detail(id: number, name = "材料") {
+  const record = { id, name };
+  return {
+    formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
+    locale: "zh-CN",
+    viewPath: `omnidex/details/${id}`,
+    images: [],
+    data: {
+      id,
+      entry: { ...record, record },
+      model: { category: "miscellaneous", detail: {}, navigation: [] },
+      overview: { memberships: [], hasUnconfirmedMembership: false },
+    },
+  };
+}
+
 function detailBytes(id: number, formatVersion = WEBSITE_RESOURCE_FORMAT_VERSION) {
-  const record = { id, name: "材料" };
   return Buffer.from(
-    JSON.stringify({
-      formatVersion,
-      locale: "zh-CN",
-      viewPath: "omnidex/details/1",
-      images: [],
-      data: {
-        id,
-        entry: { ...record, record },
-        model: { category: "miscellaneous", detail: {}, navigation: [] },
-        overview: { memberships: [], hasUnconfirmedMembership: false },
-      },
-    }),
+    JSON.stringify([{ ...detail(id), viewPath: "omnidex/details/1", formatVersion }]),
   );
 }
 
@@ -88,6 +93,73 @@ test("清单必须声明每个可访问详情", () => {
   expect(() => verifyViewInventory(resources)).not.toThrow();
   views.files = views.files.filter(({ path }) => path !== detailPath);
   expect(() => verifyViewInventory(resources)).toThrow(`缺少网站资料文档：${detailPath}`);
+});
+
+test("分片起始 ID 必须对应可访问的万象收藏详情", () => {
+  const { resources, views, file } = fixture(detailBytes(1));
+  resources.dataset.catalog.items.push(material(10));
+  const path = "zh-CN/omnidex/details/9.json";
+  views.files.push({ ...file, path });
+  expect(() => verifyViewInventory(resources)).toThrow(`多余或重复的网站资料文档：${path}`);
+});
+
+test("逐片核对所有预期条目，允许不同语言选用各自的起始 ID", () => {
+  const bytes = Buffer.from(JSON.stringify([detail(1), detail(10)]));
+  const { resources, views, file } = fixture(bytes);
+  resources.dataset.catalog.items.push(material(10), material(20));
+  const next = "zh-CN/omnidex/details/20.json";
+  views.files.push({ ...file, path: next });
+  const shards = verifyViewInventory(resources);
+  expect(shards.get(detailPath)).toEqual([1, 10]);
+  expect(shards.get(next)).toEqual([20]);
+  expect(shards.get("ja/omnidex/details/1.json")).toEqual([1, 10, 20]);
+  expect(() => createViewVerifier(resources, inventory).verify(file, bytes)).not.toThrow();
+});
+
+test.each([[1], [1, 11], [1, 10, 20]].map((ids) => ({ ids })))(
+  "拒绝漏项、错误 ID 或越过下一分片的条目 $ids",
+  ({ ids }) => {
+    const bytes = Buffer.from(JSON.stringify(ids.map((id) => detail(id))));
+    const { resources, views, file } = fixture(bytes);
+    resources.dataset.catalog.items.push(material(10), material(20));
+    views.files.push({ ...file, path: "zh-CN/omnidex/details/20.json" });
+    expect(() => createViewVerifier(resources, inventory).verify(file, bytes)).toThrow(
+      "分片的条目范围不符",
+    );
+  },
+);
+
+test("校验非首条详情的正文与图片引用", () => {
+  const second = detail(10);
+  const bytes = Buffer.from(
+    JSON.stringify([
+      detail(1),
+      {
+        ...second,
+        data: { ...second.data, icon: { $image: 0 } },
+      },
+    ]),
+  );
+  const { resources, file } = fixture(bytes);
+  resources.dataset.catalog.items.push(material(10));
+  expect(() => createViewVerifier(resources, inventory).verify(file, bytes)).toThrow(
+    "网站资料的图片引用无效",
+  );
+});
+
+test("只允许单条详情独占超出目标大小的分片", () => {
+  const large = detail(1, "a".repeat(OMNIDEX_SHARD_BYTES));
+  const single = Buffer.from(JSON.stringify([large]));
+  const valid = fixture(single);
+  expect(() =>
+    createViewVerifier(valid.resources, inventory).verify(valid.file, single),
+  ).not.toThrow();
+  const multiple = Buffer.from(JSON.stringify([large, detail(10)]));
+  const invalid = fixture(multiple);
+  invalid.resources.dataset.catalog.items.push(material(10));
+  expect(() =>
+    createViewVerifier(invalid.resources, inventory).verify(invalid.file, multiple),
+  ).toThrow("万象收藏分片超过大小限制");
 });
 
 test.each([

@@ -1,4 +1,7 @@
-import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import {
+  omnidexShardStarts,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+} from "@loomix/schema/website-resources";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -12,6 +15,7 @@ const views = {
   formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
+  omnidexShardStarts: omnidexShardStarts([]),
 } as const;
 
 const releaseUrl = "https://assets.loomix.fun/releases/test-r1/";

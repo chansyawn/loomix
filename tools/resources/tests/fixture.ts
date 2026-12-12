@@ -7,6 +7,7 @@ import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
   createViewEncoder,
+  omnidexDetailId,
   websiteViewLocales,
   WebsiteResourceManifestSchema,
   datasetFile,
@@ -155,7 +156,10 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     const encode = createViewEncoder(imageIndex, locale);
     for (const kind of websiteViewPaths(dataset)) {
       const file = viewFile(locale, kind);
-      const bytes = Buffer.from(JSON.stringify(encode(kind, viewData[kind])));
+      const document = encode(kind, viewData[kind]);
+      const bytes = Buffer.from(
+        JSON.stringify(omnidexDetailId(kind) === null ? document : [document]),
+      );
       await mkdir(path.dirname(path.join(directory, file)), { recursive: true });
       await writeFile(path.join(directory, file), bytes);
       files.push({ path: file, bytes: bytes.length, sha256: sha256(bytes) });

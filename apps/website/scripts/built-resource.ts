@@ -1,6 +1,6 @@
 import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import { readFile } from "node:fs/promises";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 import { verifyPublishedManifest } from "@loomix/resources/release";
 import {
   parseResourceAddressConfig,
@@ -20,7 +20,8 @@ export function verifyResourceBinding(
 ): PublishedResourceBinding {
   const binding = parseResourceAddressConfig(input);
   for (const key of Object.keys(binding) as (keyof PublishedResourceBinding)[]) {
-    if (binding[key] !== expected[key]) throw new Error(`网站构建的资源绑定不符：${key}`);
+    if (!isDeepStrictEqual(binding[key], expected[key]))
+      throw new Error(`网站构建的资源绑定不符：${key}`);
   }
   return binding;
 }

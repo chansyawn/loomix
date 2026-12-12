@@ -6,13 +6,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { compileMessages } from "../paraglide.config.ts";
+import { encodeViewFiles } from "./resource-views/files.ts";
 import { z } from "zod";
 import { DatasetSchema, parseDataset } from "@loomix/schema/dataset";
 import { parseImageIndex } from "@loomix/schema/assets";
 import {
   buildSearchIndex,
-  createViewEncoder,
-  viewFile,
   datasetFile,
   WEBSITE_IMAGE_INDEX_FILE,
   translatedWebsiteLocales,
@@ -21,7 +20,6 @@ import {
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WEBSITE_RESOURCE_FORMAT_VERSION,
-  websiteViewPaths,
   WebsiteResourceManifestSchema,
   type WebsiteResourceManifest,
 } from "@loomix/schema/website-resources";
@@ -108,29 +106,25 @@ export async function generateResourceViews(
       locale: WebsiteViewLocale,
       index: ReturnType<typeof buildSearchIndex>,
     ) {
-      const encode = createViewEncoder(imageIndex, locale);
-      const expected = new Set(websiteViewPaths(dataset));
-      for (const [kind, value] of deriveWebsiteViews({
+      const views = deriveWebsiteViews({
         dataset: data,
         imageIndex,
         searchIndex: index,
         publicTagIds,
         publicFurnitureTypeIds,
         publicSlotIds,
-      })) {
-        if (!expected.delete(kind)) throw new Error(`重复或无效的网站资料：${kind}`);
-        const name = viewFile(locale, kind);
+      });
+      for (const [name, text] of encodeViewFiles(dataset, imageIndex, locale, views)) {
         const destination = path.join(directory, name);
         const parent = path.dirname(destination);
         if (!createdDirectories.has(parent)) {
           await mkdir(parent, { recursive: true });
           createdDirectories.add(parent);
         }
-        const bytes = Buffer.from(JSON.stringify(encode(kind, value)));
+        const bytes = Buffer.from(text);
         await writeFile(destination, bytes);
         files.push({ path: name, ...fileDigest(bytes) });
       }
-      if (expected.size) throw new Error(`未生成网站资料：${[...expected].slice(0, 5).join(", ")}`);
     }
     async function writeLanguage(data: typeof dataset, language: WebsiteViewLocale) {
       const index = buildSearchIndex(data);

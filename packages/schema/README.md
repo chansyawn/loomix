@@ -21,4 +21,6 @@
 
 清单主语言为 `zh-CN`，`languages` 必须同时声明 `zh-CN`、`zh-Hant`、`en`、`ja`。每个目录的资料集沿用相同的提取结果 ID 和客户端来源，`context.locale` 与目录一致。筛选项分开保存稳定值与本语显示名。
 
+[`websiteViewPaths`](src/website-resources/views.ts) 列出逻辑文档路径，清单的 `views.files` 列出实际文件。仅[万象收藏详情](src/website-resources/omnidex-shards.ts)按语言分片，每片是非空文档数组，各条目保留自己的路径和图片表。其余文件各存放一份文档。
+
 全站搜索随资源包生成每种语言的 `search-index.json`。小栖地名称、要求与摆放提示使用当前语言，英文索引保留简中别名，其余索引保留英文别名，省略与主名相同的值。收录范围、别名和可跳转实体在[索引生成器](src/website-resources/search-index.ts)中维护，输入匹配与排序在[网站搜索模块](../../apps/website/src/features/global-search/search.ts)中维护。

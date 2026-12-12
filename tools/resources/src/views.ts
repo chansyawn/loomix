@@ -1,6 +1,11 @@
 import {
   decodeView,
+  findOmnidexShard,
   isViewPath,
+  OMNIDEX_SHARD_BYTES,
+  omnidexDetailId,
+  omnidexShardStarts,
+  parseOmnidexShard,
   viewFile,
   websiteViewLocales,
   type WebsiteViewLocale,
@@ -12,17 +17,33 @@ import {
 } from "@loomix/schema/website-resources";
 import { sha256 } from "./files.ts";
 
-export function verifyViewInventory(resources: WebsiteResources): void {
+export function verifyViewInventory(resources: WebsiteResources) {
   const { manifest, dataset } = resources;
-  const expected = new Set(
-    websiteViewPaths(dataset).flatMap((kind) =>
-      websiteViewLocales.map((locale) => viewFile(locale, kind)),
-    ),
-  );
+  const starts = omnidexShardStarts(manifest.views.files);
+  const expected = new Set<string>();
+  const shards = new Map<string, number[]>();
+  for (const kind of websiteViewPaths(dataset)) {
+    const id = omnidexDetailId(kind);
+    for (const locale of websiteViewLocales) {
+      if (id === null) {
+        expected.add(viewFile(locale, kind));
+        continue;
+      }
+      const start = findOmnidexShard(starts[locale], id);
+      if (start === undefined) throw new Error(`缺少网站资料文档：${viewFile(locale, kind)}`);
+      const path = viewFile(locale, `omnidex/details/${start}`);
+      if (id === start) expected.add(path);
+      const ids = shards.get(path) ?? [];
+      ids.push(id);
+      shards.set(path, ids);
+    }
+  }
   for (const { path } of manifest.views.files) {
     if (!expected.delete(path)) throw new Error(`多余或重复的网站资料文档：${path}`);
   }
   if (expected.size) throw new Error(`缺少网站资料文档：${[...expected].slice(0, 5).join(", ")}`);
+  for (const ids of shards.values()) ids.sort((left, right) => left - right);
+  return shards;
 }
 
 export function readImageInventory(descriptor: WebsiteFileDigest, bytes: Uint8Array) {
@@ -38,16 +59,32 @@ export function verifyViewDocument(
   locale: WebsiteViewLocale,
   file: WebsiteResourceManifest["views"]["files"][number],
   bytes: Buffer,
+  expectedIds?: readonly number[],
 ) {
   if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256)
     throw new Error(`网站资料文档校验失败：${file.path}`);
   const viewPath = file.path.slice(locale.length + 1, -".json".length);
   if (!isViewPath(viewPath)) throw new Error(`未知的网站资料文档：${file.path}`);
-  return decodeView(JSON.parse(bytes.toString("utf8")), locale, viewPath);
+  const input: unknown = JSON.parse(bytes.toString("utf8"));
+  const start = omnidexDetailId(viewPath);
+  if (start === null) return decodeView(input, locale, viewPath);
+  const documents = parseOmnidexShard(input, locale, start);
+  if (documents.size > 1 && bytes.length > OMNIDEX_SHARD_BYTES)
+    throw new Error(`万象收藏分片超过大小限制：${file.path}`);
+  const ids = [...documents.keys()];
+  if (
+    expectedIds &&
+    (ids.length !== expectedIds.length || ids.some((id, index) => id !== expectedIds[index]))
+  )
+    throw new Error(`万象收藏分片的条目范围不符：${file.path}`);
+  const images = ids.flatMap(
+    (id) => decodeView(documents.get(id), locale, `omnidex/details/${id}`).images,
+  );
+  return { images };
 }
 
 export function createViewVerifier(resources: WebsiteResources, inventory: Uint8Array) {
-  verifyViewInventory(resources);
+  const shards = verifyViewInventory(resources);
   const { manifest, imageIndex } = resources;
   const images = new Map(imageIndex.images.map((entry) => [entry.sha256, entry]));
   const declared = readImageInventory(manifest.views.imageInventory, inventory);
@@ -65,7 +102,7 @@ export function createViewVerifier(resources: WebsiteResources, inventory: Uint8
 
   function verify(file: WebsiteResourceManifest["views"]["files"][number], bytes: Buffer) {
     const locale = file.path.split("/", 1)[0] as WebsiteViewLocale;
-    const view = verifyViewDocument(locale, file, bytes);
+    const view = verifyViewDocument(locale, file, bytes, shards.get(file.path));
     for (const image of view.images) {
       const actual = declared.get(image.sha256);
       if (!actual || actual.width !== image.width || actual.height !== image.height)

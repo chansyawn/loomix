@@ -23,6 +23,7 @@ import {
 export * from "./search-index.ts";
 export * from "./views.ts";
 export * from "./omnidex-tabs.ts";
+export * from "./omnidex-shards.ts";
 
 export const WEBSITE_RESOURCE_MANIFEST_FILE = "resource-manifest.json";
 export const WEBSITE_DATASET_FILE = "dataset.json";

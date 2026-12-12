@@ -5,6 +5,7 @@ import { createOmnidexProjections } from "./projections";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { emptyConceptIcons } from "@loomix/schema/assets";
 import { deriveWebsiteViews } from "../../../../scripts/resource-views/derive";
+import { encodeViewFiles } from "../../../../scripts/resource-views/files";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
@@ -19,12 +20,7 @@ import {
 import { ImageRefSchema, type ImageIndex, type ImageRef } from "@loomix/schema/assets";
 import { emptyDataset } from "@loomix/schema/dataset";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
-import {
-  buildSearchIndex,
-  searchIndexFile,
-  createViewEncoder,
-  viewFile,
-} from "@loomix/schema/website-resources";
+import { buildSearchIndex, searchIndexFile } from "@loomix/schema/website-resources";
 import { referencedImages } from "@loomix/schema/dataset/images";
 import type { OmnidexEntrySummary } from "./entry.ts";
 import type { OmnidexProjections } from "./projections.ts";
@@ -280,7 +276,6 @@ export function fixtureRequest({
     hairDyeing,
   };
   const searchIndex = buildSearchIndex(dataset);
-  const encode = createViewEncoder(imageIndex, fixtureContext.locale);
   const responses = new Map([
     [searchIndexFile(fixtureContext.locale), JSON.stringify(searchIndex)],
   ]);
@@ -288,8 +283,9 @@ export function fixtureRequest({
   return async (input) => {
     const url = input instanceof Request ? input.url : input.toString();
     if (!prepared && !url.endsWith("/search-index.json")) {
-      for (const [kind, data] of deriveWebsiteViews({ dataset, imageIndex, searchIndex }))
-        responses.set(viewFile(fixtureContext.locale, kind), JSON.stringify(encode(kind, data)));
+      const views = deriveWebsiteViews({ dataset, imageIndex, searchIndex });
+      for (const [file, text] of encodeViewFiles(dataset, imageIndex, fixtureContext.locale, views))
+        responses.set(file, text);
       prepared = true;
     }
     const entry = [...responses].find(([key]) => url.endsWith(key));

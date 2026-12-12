@@ -61,16 +61,12 @@ describe("ingredient data loading", () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
-  it("adds cooking usage to existing plant, creature and miscellaneous detail routes from one document each", async () => {
+  it("从同一分片读取植物、生物和杂物各自的烹饪用途", async () => {
     const request = setupResources();
     const plant = (await prepareOmnidexEntry("1").request).uses;
     expect(plant?.cooking[0]?.key).toBe(100);
-    expect(request).toHaveBeenCalledTimes(1);
-    request.mockClear();
     const creature = (await prepareOmnidexEntry("2").request).uses;
     expect(creature?.cooking[0]?.key).toBe(100);
-    expect(request).toHaveBeenCalledTimes(1);
-    request.mockClear();
     const material = (await prepareOmnidexEntry("3").request).uses;
     expect(material?.cooking[0]?.key).toBe(100);
     expect(request).toHaveBeenCalledTimes(1);

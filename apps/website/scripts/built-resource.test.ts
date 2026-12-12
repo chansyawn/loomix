@@ -1,4 +1,5 @@
 import {
+  omnidexShardStarts,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   WEBSITE_RESOURCE_MANIFEST_FILE,
 } from "@loomix/schema/website-resources";
@@ -40,6 +41,7 @@ async function fixture() {
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     locale: "zh-CN",
     gameVersion: "test",
+    omnidexShardStarts: omnidexShardStarts([]),
   } as const;
   await writeFile(file, JSON.stringify(binding));
   return { file, binding, manifest };
@@ -84,6 +86,8 @@ test.each([
   ["gameVersion", "other", "gameVersion"],
   ["manifestSha256", "a".repeat(64), "manifestSha256"],
   ["manifestSha256", undefined, "manifestSha256"],
+  ["omnidexShardStarts", undefined, "omnidexShardStarts"],
+  ["omnidexShardStarts", { ...omnidexShardStarts([]), ja: [1] }, "omnidexShardStarts"],
   ["formatVersion", WEBSITE_RESOURCE_FORMAT_VERSION - 1, "请发布当前格式的资源并更新绑定"],
 ])("构建绑定字段 %s 不匹配或非法时不请求远程资源", async (key, value, error) => {
   const { file, binding } = await fixture();
@@ -91,6 +95,18 @@ test.each([
   await writeFile(file, JSON.stringify({ ...binding, [key]: value }));
   await expect(verifyBuiltResource(request, file, binding)).rejects.toThrow(error);
   expect(request).not.toHaveBeenCalled();
+});
+
+test("构建与配置一致时仍须从远程清单复核各语言分片索引", async () => {
+  const { file, manifest, binding } = await fixture();
+  const expected = {
+    ...binding,
+    omnidexShardStarts: { ...binding.omnidexShardStarts, en: [10] },
+  };
+  await writeFile(file, JSON.stringify(expected));
+  await expect(verifyBuiltResource(remote(manifest), file, expected)).rejects.toThrow(
+    "万象收藏分片索引不一致",
+  );
 });
 
 test("拒绝同一 URL 上与已绑定摘要不符的完成标记", async () => {
