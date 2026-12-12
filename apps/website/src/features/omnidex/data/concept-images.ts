@@ -4,10 +4,6 @@ export type ConceptImage = { file: string; tone: "original" | "monochrome" };
 export type NamedImages = ReadonlyMap<string, ConceptImage | null>;
 export type ConceptValue = { label: string; icon: ConceptImage | null };
 
-export function optionImages(images: ReadonlyMap<number, ConceptImage | null>): NamedImages {
-  return new Map([...images].map(([id, icon]) => [String(id), icon]));
-}
-
 export function conceptValues(
   labels: readonly { value: string; label: string }[] | null,
   images?: NamedImages,

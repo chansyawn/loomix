@@ -35,7 +35,7 @@ export function ShopPage({
   const options = shopSortOptions(data);
   const filters = shopFilterOptions(data);
   const selection = resolveShopSearch(search, options, filters);
-  const rows = queryShopPrices(data, selection);
+  const { rows, counts } = queryShopPrices(data, selection);
   const change = (patch: Partial<ShopSearch>, replace?: boolean) =>
     onChange({ ...selection, ...patch }, replace);
   const clearFilters = () => change({ q: "", category: "", quote: "", wearer: "" });
@@ -88,7 +88,12 @@ export function ShopPage({
                 value={selection.q}
                 onValueChange={(q, replace) => change({ q }, replace)}
               />
-              <ShopFilters options={filters} selection={selection} onChange={change} />
+              <ShopFilters
+                options={filters}
+                counts={counts}
+                selection={selection}
+                onChange={change}
+              />
             </div>
           </div>
           <ListResultsSummary

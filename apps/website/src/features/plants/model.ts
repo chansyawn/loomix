@@ -67,7 +67,6 @@ export type FlowerBreedingSeries = {
   recipes: FlowerBreedingRecipe[];
 };
 export interface PlantsData {
-  groupIcons?: import("@/features/omnidex/data/concept-images").NamedImages;
   stageSeedsById: ReadonlyMap<number, StageSeed[]>;
   stocks: PlantStock[];
   items: PlantItem[];

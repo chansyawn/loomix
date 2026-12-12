@@ -107,6 +107,26 @@ test("标签与文本、稀有度取交集", () => {
   }
   expect(filterGroups(source).map((group) => group.key)).toEqual(["tags", "rarities"]);
 });
+test("父级按物品去重，计数只受搜索和其他组影响", () => {
+  const source = data({
+    id: 3,
+    name: "花束",
+    kind: "material",
+    rarity: 1,
+    description: null,
+    image: null,
+    tagIds: [1, 11],
+  });
+  const result = queryOmnidex(source, { ...emptyQuery(), q: "花", tags: ["12"], rarities: ["1"] });
+  expect(result.total).toBe(0);
+  const [tags, rarities] = result.groups;
+  const options = flattenFilterOptions(tags.options);
+  expect(options.find((option) => option.value === "1")?.count).toBe(1);
+  expect(options.find((option) => option.value === "11")?.count).toBe(1);
+  expect(options.find((option) => option.value === "12")?.count).toBe(0);
+  expect(rarities.options.find((option) => option.value === "2")?.count).toBe(1);
+  expect(rarities.options.find((option) => option.value === "1")?.count).toBe(0);
+});
 test("未知稀有度在升降序都排后，查询URL可往返并压缩默认值", () => {
   const source = data();
   for (const sort of ["rarity-asc", "rarity-desc"] as const)
@@ -145,7 +165,7 @@ test("只有集合时结果为空，动态筛选排除集合属性及空稀有�
   const source = browseFixture(
     createOmnidexIndex(catalog, imageIndexFixture(catalog), gameplayTags),
   );
-  expect(queryOmnidex(source, emptyQuery())).toEqual({ rows: [], total: 0 });
+  expect(queryOmnidex(source, emptyQuery())).toMatchObject({ rows: [], total: 0 });
   const groups = filterGroups(source);
   expect(groups.find((group) => group.key === "rarities")?.options).not.toContainEqual({
     value: "__missing",

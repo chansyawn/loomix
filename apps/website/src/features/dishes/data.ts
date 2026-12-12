@@ -2,7 +2,6 @@ import { readOmnidexTab } from "@/features/resources/views";
 import type { OmnidexTabDocument } from "@loomix/schema/website-resources";
 import type { View } from "./search";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
-import { optionImages, type NamedImages } from "@/features/omnidex/data/concept-images";
 import type { DishItem, DishSeries } from "./model";
 import { cardSummary, imageSummary, type IngredientItem } from "@/features/omnidex/data/entry";
 import {
@@ -18,9 +17,6 @@ import { dishFacets } from "./query";
 import { seriesPreview } from "@/features/omnidex/series-preview";
 
 type DishProjection = {
-  difficultyIcons?: NamedImages;
-  cookwareIcons?: NamedImages;
-  effectIcons?: NamedImages;
   series: DishSeries[];
   items: DishItem[];
 };
@@ -46,9 +42,6 @@ export function projectDishes({
   tagsFor,
 }: OmnidexIndexes): DishProjection {
   return {
-    difficultyIcons: optionImages(icons.difficulties.byId),
-    cookwareIcons: optionImages(icons.cookware.byId),
-    effectIcons: optionImages(icons.effects.byId),
     items: listed
       .filter((item) => item.kind === "dish")
       .map((item) => ({

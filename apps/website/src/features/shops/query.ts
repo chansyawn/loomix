@@ -2,6 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { stripSearchParams } from "@tanstack/react-router";
 import { createNameMatcher } from "@/features/name-search/matcher";
+import { createFilterCounter } from "@/features/omnidex/filter-counts";
 import { categoryNames, type OmnidexCategory } from "@/features/omnidex/category";
 import { z } from "zod";
 import type { ShopView, ShopRow } from "./data";
@@ -163,22 +164,36 @@ function sortAmount(row: ShopRow, sort: PriceSort, bound: "min" | "max") {
 export function queryShopPrices(data: ShopView, search: ShopSearch) {
   const matchName = createNameMatcher(search.q);
   const wardrobe = data.shop.id === "neighborWardrobe";
+  const counter = createFilterCounter({
+    category: [search.category],
+    quote: [search.quote],
+    wearer: [search.wearer],
+  });
+  const counts = {
+    category: counter.countsFor("category"),
+    quote: counter.countsFor("quote"),
+    wearer: counter.countsFor("wearer"),
+  };
   const direction = search.direction === "asc" ? 1 : -1;
   const compare = byName().compare;
   const cmpName = (left: ShopRow, right: ShopRow) => compare(left.name, right.name);
-  const rows = Array.from(data.rowsByItemId.values()).filter(
-    (row) =>
-      matchName(row.name) &&
-      (!search.category ||
-        (wardrobe ? row.clothing?.category?.value : row.category) === search.category) &&
-      (search.quote !== "purchase" || row.purchase.length > 0) &&
-      (!search.wearer || row.clothing?.wearer === search.wearer),
-  );
+  const rows = Array.from(data.rowsByItemId.values()).filter((row) => {
+    if (!matchName(row.name)) return false;
+    const category = wardrobe ? row.clothing?.category?.value : row.category;
+    return counter.matches({
+      category: category ? ["", category] : [""],
+      quote: row.purchase.length ? ["", "purchase"] : [""],
+      wearer: row.clothing ? ["", row.clothing.wearer] : [""],
+    });
+  });
   if (search.sort === "name") {
-    return rows.sort((left, right) => direction * cmpName(left, right) || left.id - right.id);
+    return {
+      counts,
+      rows: rows.sort((left, right) => direction * cmpName(left, right) || left.id - right.id),
+    };
   }
   const bound = search.direction === "asc" ? "min" : "max";
-  return rows
+  const sorted = rows
     .map((row) => ({ row, amount: sortAmount(row, search.sort, bound) }))
     .sort((left, right) => {
       const amountOrder =
@@ -188,4 +203,5 @@ export function queryShopPrices(data: ShopView, search: ShopSearch) {
       return amountOrder || cmpName(left.row, right.row) || left.row.id - right.row.id;
     })
     .map(({ row }) => row);
+  return { counts, rows: sorted };
 }

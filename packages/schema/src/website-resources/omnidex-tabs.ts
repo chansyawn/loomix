@@ -13,10 +13,7 @@ const cardRow = pictured.extend({ rarity: RaritySchema.nullable() });
 const describedRow = cardRow.extend({ description: label.nullable() });
 const choice = z.strictObject({ value: label, label });
 const plantRow = describedRow.extend({ flowerColors: choice.array(), seeds: pictured.array() });
-const option = choice.extend({
-  icon: z.strictObject({ file: label, tone: z.enum(["original", "monochrome"]) }).optional(),
-});
-const facet = z.strictObject({ label, options: option.array(), fullWidth: z.boolean().optional() });
+const facet = z.strictObject({ label, options: choice.array(), fullWidth: z.boolean().optional() });
 const plantFacets = facet
   .extend({
     key: z.enum([

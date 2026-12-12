@@ -9,7 +9,7 @@ import { recordTableSorting } from "@/features/omnidex/sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { loadMiscellaneous } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
-import { filterGroups, queryMiscellaneous } from "./query";
+import { queryMiscellaneous } from "./query";
 import { emptyQuery, sortOptions } from "./search";
 import type { MiscellaneousSearch, MiscellaneousQuery } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
@@ -37,7 +37,7 @@ export function MiscellaneousPage({
   const { layout } = layoutState;
   const presentation = listPresentation(tab);
   const result = queryMiscellaneous(items, query);
-  const groups = filterGroups(items);
+  const { groups } = result;
   const resultKey = JSON.stringify([tab, layout, query]);
   const update = (patch: Partial<MiscellaneousQuery>, replace = false) =>
     void onSearchChange(

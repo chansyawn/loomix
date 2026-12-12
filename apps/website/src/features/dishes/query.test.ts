@@ -161,7 +161,8 @@ it("四种语言下同名标签按实际引用的 ID 筛选", () => {
     });
     expect(result.rows.map((row) => row.id)).toEqual([1]);
     const options = filterGroups(records).find((group) => group.key === "galaxyFlavors")!.options;
-    expect(new Set(options.map((option) => option.label)).size).toBe(2);
+    expect(options.map((option) => option.label)).toEqual([label, label]);
+    expect(options.map((option) => option.count)).toEqual([1, 1]);
   }
 });
 
@@ -226,12 +227,17 @@ describe("dish catalog", () => {
     ).toEqual([3]);
     expect(ids(search({ series: [ungrouped] }).rows)).toEqual([]);
     const seriesOptions = filterGroups(data).find((group) => group.key === "series")?.options;
-    expect(seriesOptions).not.toContainEqual({ value: "102", label: "未定系列" });
-    expect(seriesOptions).not.toContainEqual({ value: ungrouped, label: "未归入系列" });
+    expect(seriesOptions?.map((option) => option.value)).not.toContain("102");
+    expect(seriesOptions?.map((option) => option.value)).not.toContain(ungrouped);
     const flavorOptions = filterGroups(data).find(
       (group) => group.key === "galaxyFlavors",
     )?.options;
-    expect(flavorOptions).toContainEqual({ value: "1234", label: "星屿" });
+    expect(flavorOptions).toContainEqual({
+      value: "1234",
+      label: "星屿",
+      count: 1,
+      disabled: false,
+    });
   });
 
   it("offers only rarity filters in series view", () => {

@@ -312,7 +312,6 @@ test("dish details retain tastes, structured effects and unlock requirements", (
     index,
     createGameplayTagIndex(gameplayTags.tags),
   );
-  expect(dishes.difficultyIcons?.get("2")).toEqual(dishes.items[0].difficultyIcon);
   expect(dishes.items[0]).toMatchObject({
     strength: 40,
     difficultyIcon: { file: index.images.at(-1)?.file, tone: "monochrome" },

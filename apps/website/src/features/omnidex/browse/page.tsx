@@ -12,7 +12,7 @@ import type { OmnidexBrowse } from "./data";
 import { ItemDisplayCard } from "../item-display-card";
 import { omnidexColumns, omnidexListPresentation } from "./presentation";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
-import { filterGroups, queryOmnidex } from "./query";
+import { queryOmnidex } from "./query";
 import { emptyQuery, sortOptions } from "./search";
 import type { OmnidexSearch, OmnidexQuery } from "./search";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
@@ -41,7 +41,7 @@ export function OmnidexPage({
   const { grid, toolbar, virtualCardSize } = omnidexListPresentation();
   const { title } = toolbar;
   const result = queryOmnidex(data, query);
-  const groups = filterGroups(data);
+  const { groups } = result;
   const resultKey = JSON.stringify([layout, query]);
   const update = (patch: Partial<OmnidexQuery>, replace = false) =>
     void onSearchChange(

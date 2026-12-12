@@ -28,7 +28,7 @@ export function PlantsPage({
   search: PlantsSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const { view, facets: groups, viewCounts } = data;
+  const { view, viewCounts } = data;
   const query = search[view];
   const layoutState = useListLayout(
     search.layout,
@@ -38,6 +38,7 @@ export function PlantsPage({
   const presentation = listPresentation(view);
   const viewLabel = tabs().find((tab) => tab.value === view)!.label;
   const result = queryPlants(data, query);
+  const { groups } = result;
   const resultKey = JSON.stringify([view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
     void onSearchChange((previous) => updateViewQuery(previous, patch), replace);

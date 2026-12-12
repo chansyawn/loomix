@@ -6,7 +6,7 @@ import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../commo
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 60;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 61;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -151,7 +151,6 @@ const clothing = z.object({
   appearances: list,
   neighborOutfit: list,
   toolSkins: list,
-  partIcons: map,
   viewCounts: counts,
 });
 const shop = z.object({
@@ -167,12 +166,10 @@ const staticViewSchemas = {
   "furniture/index": z.object({
     items: list,
     sets: list,
-    typeIcons: map,
   }),
   "creatures/index": z.object({
     items: list,
     series: list,
-    habitIcons: map,
   }),
   "miscellaneous/index": z.object({ items: list, utilities: list }),
   "neighbors/index": z.object({

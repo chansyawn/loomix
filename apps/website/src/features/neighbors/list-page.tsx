@@ -22,7 +22,7 @@ export function NeighborsPage({
   search: NeighborsSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const results = queryNeighbors(data, search);
+  const { rows: results, counts } = queryNeighbors(data, search);
   const update = (patch: Partial<NeighborsSearch>, replace = false) =>
     void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
   const clear = () => update(neighborsSearchDefaults);
@@ -45,6 +45,7 @@ export function NeighborsPage({
           <ListChoiceFilter
             {...choice}
             options={options}
+            counts={counts}
             value={selected?.value ?? ""}
             onChange={(value) =>
               update({ galaxy: neighborsSearchSchema.shape.galaxy.parse(value) })

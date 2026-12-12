@@ -27,7 +27,7 @@ export function VignetteListPage({
   historyIndex: number;
   onChange: (patch: Partial<VignetteSearch>, replace?: boolean) => void;
 }) {
-  const visible = filterVignettes(entries, search);
+  const { rows: visible, counts } = filterVignettes(entries, search);
   const origin = { search, index: historyIndex };
   const { toolbar, choice, options, grid } = vignetteListPresentation();
   const layoutState = useListLayout(search.layout, (layout) => onChange({ layout }));
@@ -51,6 +51,7 @@ export function VignetteListPage({
           <ListChoiceFilter
             {...choice}
             options={options}
+            counts={counts}
             value={search.site ?? ""}
             onChange={(value) =>
               onChange({ site: vignetteSearchSchema.shape.site.parse(value || null) })

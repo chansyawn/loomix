@@ -1,6 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import type { FilterChip } from "./results-summary";
+import { FilterCount } from "./filter-count";
 
 export type ListChoice = { value: string; label: string };
 
@@ -19,6 +20,7 @@ export function ListChoiceFilter({
   label,
   allLabel,
   options,
+  counts,
   value,
   onChange,
   disabled,
@@ -26,6 +28,7 @@ export function ListChoiceFilter({
   label: string;
   allLabel: string;
   options: readonly ListChoice[];
+  counts?: ReadonlyMap<string, number>;
   value: string;
   onChange?: (value: string) => void;
   disabled?: boolean;
@@ -40,10 +43,14 @@ export function ListChoiceFilter({
         if (next !== undefined) onChange?.(next);
       }}
     >
-      <ToggleGroupItem value="">{allLabel}</ToggleGroupItem>
+      <ToggleGroupItem value="">
+        {allLabel}
+        <FilterCount count={counts && (counts.get("") ?? 0)} />
+      </ToggleGroupItem>
       {options.map((option) => (
         <ToggleGroupItem key={option.value} value={option.value}>
           {option.label}
+          <FilterCount count={counts && (counts.get(option.value) ?? 0)} />
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

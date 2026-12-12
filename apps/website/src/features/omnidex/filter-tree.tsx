@@ -7,7 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/compon
 import { Field, FieldLabel } from "@/ui/components/field";
 import { cn } from "@/ui/lib/utils";
 import type { FilterOption } from "./filter-types";
-import { ConceptIcon } from "./concept-icon";
+import { FilterCount } from "@/features/wiki-pages/list-page/filter-count";
 
 function subtreeContainsSelected(option: FilterOption, selected: string[]): boolean {
   return (
@@ -90,21 +90,14 @@ export function FilterTreeOption({
                 disabled ? "cursor-not-allowed" : "cursor-pointer",
               )}
             >
-              <ConceptIcon icon={option.icon} />
-              {label}
+              <span className="min-w-0">{label}</span>
+              <FilterCount count={option.count} />
             </FieldLabel>
           </Field>
         ) : (
-          <span className="min-w-0 flex-1 py-1.5 text-sm font-medium">{label}</span>
-        )}
-        {option.count !== undefined && (
-          <span
-            className={cn(
-              "w-8 shrink-0 text-right text-xs tabular-nums",
-              option.count === 0 ? "text-muted-foreground/60" : "text-muted-foreground",
-            )}
-          >
-            {option.count}
+          <span className="flex min-w-0 flex-1 gap-2 py-1.5 text-sm font-medium">
+            {label}
+            <FilterCount count={option.count} />
           </span>
         )}
       </div>

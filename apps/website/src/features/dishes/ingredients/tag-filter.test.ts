@@ -159,4 +159,18 @@ describe("ingredient tag filtering", () => {
     expect(counts.get(13)).toBe(1);
     expect(counts.get(31)).toBe(3);
   });
+
+  it("菜肴计数由同一种候选食材满足其他组条件，不跨候选拼接", () => {
+    const { data, input } = ingredientsFixture();
+    const counts = dishIngredientTagCounts(
+      data.tagSource,
+      data.ingredientCandidatesByDishId,
+      input.dishes.items,
+      selection(["12"], [], ["31"]),
+    );
+    expect(counts.get(11)).toBe(2);
+    expect(counts.get(13)).toBe(1);
+    expect(counts.has(12)).toBe(false);
+    expect(counts.has(31)).toBe(false);
+  });
 });

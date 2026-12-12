@@ -75,7 +75,7 @@ describe("ingredient browsing and filtering", () => {
     });
     expect(options.find((option) => option.value === "11")).toMatchObject({
       chipLabel: "素食 / 蔬菜类 / 番茄",
-      count: 3,
+      count: 1,
     });
   });
 

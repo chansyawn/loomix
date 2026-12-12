@@ -21,7 +21,6 @@ export function checkAllTagFilter({ tags, records }: TagFilterInput): ReleaseChe
   }
   const visible = new Set<number>();
   function checkBranch(nodes: readonly FilterOption[], parentId: number | null) {
-    const labels = new Set<string>();
     for (const node of nodes) {
       const id = Number(node.value);
       const path = `标签 ${id}`;
@@ -29,8 +28,8 @@ export function checkAllTagFilter({ tags, records }: TagFilterInput): ReleaseChe
       if (visible.has(id)) issues.push({ path, message: "重复的筛选节点" });
       if (tagIndex.get(id).parentId !== parentId)
         issues.push({ path, message: "父级与客户端不符" });
-      if (labels.has(node.label)) issues.push({ path, message: `同级重名：${node.label}` });
-      labels.add(node.label);
+      if (node.label !== tagIndex.get(id).displayName)
+        issues.push({ path, message: "筛选名称与客户端显示名不符" });
       visible.add(id);
       if (node.children?.length) checkBranch(node.children, id);
     }

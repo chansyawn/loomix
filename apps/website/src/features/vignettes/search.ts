@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { stripSearchParams } from "@tanstack/react-router";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
-import { createNameMatcher } from "@/features/name-search/matcher";
+import { queryChoices } from "@/features/wiki-pages/list-page/choice-query";
 import type { VignetteSummary } from "./view";
 
 export const vignetteSearchDefaults = { q: "", site: null } as const;
@@ -19,8 +19,5 @@ export function filterVignettes(
   templates: VignetteSummary[],
   { q, site }: Pick<VignetteSearch, "q" | "site">,
 ) {
-  const matchesName = createNameMatcher(q);
-  return templates.filter(
-    (entry) => (site === null || site === entry.site) && matchesName(entry.name),
-  );
+  return queryChoices(templates, q, site ?? "", (entry) => [entry.site]);
 }

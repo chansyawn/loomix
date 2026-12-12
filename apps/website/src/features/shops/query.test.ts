@@ -261,17 +261,20 @@ test("衣橱按页签、部位与外观标签区分同名分类，并与穿戴�
     filters,
   );
   expect(search.quote).toBe("");
-  expect(queryShopPrices(wardrobe, search).map((row) => row.id)).toEqual([8]);
-  expect(queryShopPrices(wardrobe, { ...search, wearer: "player" })).toEqual([]);
+  expect(queryShopPrices(wardrobe, search).rows.map((row) => row.id)).toEqual([8]);
+  const conflicting = queryShopPrices(wardrobe, { ...search, wearer: "player" });
+  expect(conflicting.rows).toEqual([]);
+  expect(conflicting.counts.wearer.get("neighbor")).toBe(1);
+  expect(conflicting.counts.category.get("tab-504")).toBe(1);
   expect(
-    queryShopPrices(wardrobe, { ...search, wearer: "player", category: "tab-504" }).map(
+    queryShopPrices(wardrobe, { ...search, wearer: "player", category: "tab-504" }).rows.map(
       (row) => row.id,
     ),
   ).toEqual([2]);
-  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor" })).toEqual([
+  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor" }).rows).toEqual([
     wardrobe.rowsByItemId.get(8),
   ]);
-  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor", q: "露草" })).toEqual([]);
+  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor", q: "露草" }).rows).toEqual([]);
   expect(
     resolveShopSearch(
       shopSearchSchema.parse({ category: "plants", wearer: "neighbor" }),
@@ -425,7 +428,7 @@ test.each([
       options,
       shopFilterOptions(glenns),
     );
-    const ids = queryShopPrices(glenns, search).map(({ id }) => id);
+    const ids = queryShopPrices(glenns, search).rows.map(({ id }) => id);
     expect(ids.slice(0, order.length)).toEqual(order);
     expect(ids.slice(order.length).sort((left, right) => left - right)).toEqual(missing);
   }
@@ -445,7 +448,7 @@ test("菜肴出售区间按对应方向的端点排序", () => {
     ["desc", [5, 1, 3, 4, 2, 6]],
   ] as const) {
     const search = shopSearchSchema.parse({ sort: "sell:base", direction });
-    expect(queryShopPrices(glenns, search).map(({ id }) => id)).toEqual(expected);
+    expect(queryShopPrices(glenns, search).rows.map(({ id }) => id)).toEqual(expected);
   }
 });
 
@@ -465,13 +468,13 @@ test.each([
 test("支持拼音和物品名查询，无匹配报价时返回空结果，当前商店校验排序", () => {
   const { data, glenns } = fixture();
   const wardrobe = selectShop(data, "neighborWardrobe")!;
-  expect(queryShopPrices(glenns, shopSearchSchema.parse({ q: "fb" })).map(({ id }) => id)).toEqual([
-    1,
-  ]);
   expect(
-    queryShopPrices(glenns, shopSearchSchema.parse({ q: "粉白陶瓷杯" })).map(({ id }) => id),
+    queryShopPrices(glenns, shopSearchSchema.parse({ q: "fb" })).rows.map(({ id }) => id),
   ).toEqual([1]);
-  expect(queryShopPrices(wardrobe, shopSearchSchema.parse({ q: "粉白陶瓷杯" }))).toEqual([]);
+  expect(
+    queryShopPrices(glenns, shopSearchSchema.parse({ q: "粉白陶瓷杯" })).rows.map(({ id }) => id),
+  ).toEqual([1]);
+  expect(queryShopPrices(wardrobe, shopSearchSchema.parse({ q: "粉白陶瓷杯" })).rows).toEqual([]);
   expect(
     resolveShopSearch(
       shopSearchSchema.parse({ sort: "purchase:200002", direction: "desc" }),
@@ -498,9 +501,9 @@ test("格连仅提供在售表中出现的类别，条件叠加后保留完整�
     shopSortOptions(glenns),
     filters,
   );
-  expect(queryShopPrices(glenns, search)).toEqual([glenns.rowsByItemId.get(1)]);
-  expect(queryShopPrices(glenns, { ...search, category: "creatures" })).toEqual([]);
-  expect(queryShopPrices(glenns, { ...search, q: "虎斑蝶" })).toEqual([]);
+  expect(queryShopPrices(glenns, search).rows).toEqual([glenns.rowsByItemId.get(1)]);
+  expect(queryShopPrices(glenns, { ...search, category: "creatures" }).rows).toEqual([]);
+  expect(queryShopPrices(glenns, { ...search, q: "虎斑蝶" }).rows).toEqual([]);
 });
 
 test("其他商店忽略不适用的条件", () => {

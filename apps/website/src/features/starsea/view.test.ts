@@ -131,19 +131,29 @@ test("星屿按区域与探索顺序排列，候选去重并保留可筛选的�
   const list = toStarseaList(starseaFixture(), imageIndex);
   expect(list.regions.map(({ id }) => id)).toEqual([1, 2]);
   expect(list.islets.map(({ id }) => id)).toEqual([125, 24, 79, 76]);
-  expect(filterIslets(list.islets, { q: "", region: 1 }).map(({ id }) => id)).toEqual([
+  expect(filterIslets(list.islets, { q: "", region: 1 }).rows.map(({ id }) => id)).toEqual([
     125, 24, 79, 76,
   ]);
-  expect(filterIslets(list.islets, { q: "", region: 2 }).map(({ id }) => id)).toEqual([24, 79]);
+  expect(filterIslets(list.islets, { q: "", region: 2 }).rows.map(({ id }) => id)).toEqual([
+    24, 79,
+  ]);
 });
 
 test("星海按星屿名匹配，并与区域筛选取交集", () => {
   const { islets } = toStarseaList(starseaFixture(), imageIndex);
   for (const q of ["星屿 7", "xing yu 7", "xy7"]) {
-    expect(filterIslets(islets, { q, region: null }).map(({ id }) => id)).toEqual([79, 76]);
-    expect(filterIslets(islets, { q, region: 2 }).map(({ id }) => id)).toEqual([79]);
+    expect(filterIslets(islets, { q, region: null }).rows.map(({ id }) => id)).toEqual([79, 76]);
+    const { rows, counts } = filterIslets(islets, { q, region: 2 });
+    expect(rows.map(({ id }) => id)).toEqual([79]);
+    expect(counts).toEqual(
+      new Map([
+        ["", 2],
+        ["1", 2],
+        ["2", 1],
+      ]),
+    );
   }
-  expect(filterIslets(islets, { q: "禾夏", region: 1 })).toEqual([]);
+  expect(filterIslets(islets, { q: "禾夏", region: 1 }).rows).toEqual([]);
 });
 
 test("详情按星屿关联物资与友邻，区分空配置和空条目", () => {

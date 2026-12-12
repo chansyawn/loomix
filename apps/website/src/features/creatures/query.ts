@@ -1,7 +1,8 @@
 import { m } from "@/paraglide/messages.js";
-import { facetOptions, matchesFacet } from "@/features/omnidex/data/tag-facets";
+import { facetOptions } from "@/features/omnidex/data/tag-facets";
+import { acceptedValues, createFilterCounter } from "@/features/omnidex/filter-counts";
 import { getLocale } from "@/paraglide/runtime.js";
-import { choiceOptions, filterValues, withOptionIcons } from "@/features/omnidex/filter-types";
+import { choiceOptions, filterValues } from "@/features/omnidex/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { CreatureItem, CreatureSeries } from "./model.ts";
 import { indexMembership } from "@/features/omnidex/data/membership";
@@ -57,23 +58,17 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
     {
       key: "times",
       label: m.label_active_time(),
-      options: withOptionIcons(
-        choiceOptions(
-          data.items.map((row) => row.activeTimes),
-          missing,
-        ),
-        data.habitIcons,
+      options: choiceOptions(
+        data.items.map((row) => row.activeTimes),
+        missing,
       ),
     },
     {
       key: "weather",
       label: m.label_active_weather(),
-      options: withOptionIcons(
-        choiceOptions(
-          data.items.map((row) => row.activeWeather),
-          missing,
-        ),
-        data.habitIcons,
+      options: choiceOptions(
+        data.items.map((row) => row.activeWeather),
+        missing,
       ),
     },
     {
@@ -86,46 +81,42 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
     },
   ];
 }
-function matches(selected: string[], values: string[]): boolean {
-  return selected.length === 0 || selected.some((value) => values.includes(value));
-}
-function matchesCondition(
-  selected: string[],
-  raw: CreatureItem["activeTimes"],
-  universal: string,
-): boolean {
-  const values = filterValues(raw, missing);
-  return (
-    selected.length === 0 ||
-    selected.some(
-      (value) => values.includes(value) || (value !== missing && values.includes(universal)),
-    )
-  );
-}
 export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery) {
   const memberships = indexMembership(data.series, (group) => group.creatureIds);
   const matchesName = createNameMatcher(query.q);
   const rows: (CreatureItem | CreatureSeries)[] = view === "items" ? data.items : data.series;
-  const categoryOptions = facetOptions(data.items.flatMap((row) => row.classificationTags));
-  const filtered = rows.filter((row) => {
-    if (
-      !matchesName(row.name) ||
-      !matches(query.rarities, [row.rarity === null ? missing : String(row.rarity)])
-    )
-      return false;
-    if (!("classificationTags" in row)) return true;
-    return (
-      matchesFacet(query.categories, categoryOptions, row.classificationTags) &&
-      matches(query.regions, filterValues(row.region, missing)) &&
-      matches(query.habitats, filterValues(row.habitat, missing)) &&
-      matches(
-        query.series,
-        memberships.get(row.id)?.map((group) => String(group.id)) ?? [ungrouped],
-      ) &&
-      matchesCondition(query.seasons, row.activeSeasons, "AllSeason") &&
-      matchesCondition(query.times, row.activeTimes, "Codex_Time_All") &&
-      matchesCondition(query.weather, row.activeWeather, "WeatherMode_All")
+  const groups = filterGroups(data).filter((group) => view === "items" || group.key === "rarities");
+  const options = (key: FilterKey) => groups.find((group) => group.key === key)?.options ?? [];
+  const counter = createFilterCounter<FilterKey>({
+    ...query,
+    categories: acceptedValues(query.categories, options("categories")),
+  });
+  function condition(key: "seasons" | "times" | "weather", universal: string) {
+    const all = [...options(key).map((option) => option.value), ...query[key]].filter(
+      (value) => value !== missing,
     );
+    return (raw: CreatureItem["activeTimes"]) => {
+      const values = filterValues(raw, missing);
+      return values.includes(universal) ? all : values;
+    };
+  }
+  const seasons = condition("seasons", "AllSeason");
+  const times = condition("times", "Codex_Time_All");
+  const weather = condition("weather", "WeatherMode_All");
+  const filtered = rows.filter((row) => {
+    if (!matchesName(row.name)) return false;
+    const rarities = [row.rarity === null ? missing : String(row.rarity)];
+    if (!("classificationTags" in row)) return counter.matches({ rarities });
+    return counter.matches({
+      rarities,
+      categories: row.classificationTags.map((tag) => tag.value),
+      regions: filterValues(row.region, missing),
+      habitats: filterValues(row.habitat, missing),
+      series: memberships.get(row.id)?.map((group) => String(group.id)) ?? [ungrouped],
+      seasons: seasons(row.activeSeasons),
+      times: times(row.activeTimes),
+      weather: weather(row.activeWeather),
+    });
   });
   if (query.sort !== "original")
     filtered.sort((a, b) => {
@@ -136,5 +127,5 @@ export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery
       if (b.rarity === null) return -1;
       return direction * (a.rarity - b.rarity);
     });
-  return { rows: filtered, total: filtered.length };
+  return { rows: filtered, total: filtered.length, groups: counter.groups(groups) };
 }

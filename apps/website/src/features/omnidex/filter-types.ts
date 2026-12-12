@@ -1,18 +1,10 @@
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { facetOptions } from "./data/tag-facets";
-import type { ConceptImage, NamedImages } from "./data/concept-images";
-export function withOptionIcons(options: FilterOption[], images?: NamedImages): FilterOption[] {
-  return options.map((option) => {
-    const icon = images?.get(option.value);
-    return icon ? { ...option, icon } : option;
-  });
-}
 export type FilterOption = {
   value: string;
   label: string;
   chipLabel?: string;
-  icon?: ConceptImage;
   children?: FilterOption[];
   count?: number;
   disabled?: boolean;

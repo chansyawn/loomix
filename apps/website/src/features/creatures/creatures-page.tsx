@@ -10,7 +10,7 @@ import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { CreaturesData } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { CreatureSeriesCard } from "./creatures-card";
-import { filterGroups, queryCreatures } from "./query";
+import { queryCreatures } from "./query";
 import { emptyQuery, sortOptions, updateViewQuery } from "./search";
 import type { CreaturesSearch, ViewQuery } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
@@ -36,9 +36,7 @@ export function CreaturesPage({
   const { layout } = layoutState;
   const presentation = listPresentation(search.view);
   const result = queryCreatures(data, search.view, query);
-  const groups = filterGroups(data).filter(
-    (group) => search.view === "items" || group.key === "rarities",
-  );
+  const { groups } = result;
   const resultKey = JSON.stringify([search.view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
     void onSearchChange((previous) => updateViewQuery(previous, patch), replace);

@@ -1,11 +1,10 @@
 import { projectTagFacet } from "@/features/omnidex/data/tag-facets";
 import { readWebsiteView } from "@/features/resources/views";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
-import { conceptValues, type NamedImages } from "@/features/omnidex/data/concept-images";
+import { conceptValues } from "@/features/omnidex/data/concept-images";
 import type { CreatureItem, CreatureSeries } from "./model";
 
 export type CreaturesData = {
-  habitIcons?: NamedImages;
   series: CreatureSeries[];
   items: CreatureItem[];
 };
@@ -27,7 +26,6 @@ export function projectCreatures({
     }).map(([key, id]) => [key, icons.habits.byId.get(id) ?? null]),
   );
   return {
-    habitIcons,
     items: listed
       .filter((item) => item.kind === "creature")
       .map((item) => ({

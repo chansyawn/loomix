@@ -33,7 +33,7 @@ export function queryIngredients(data: IngredientBrowseData, query: IngredientsQ
   const selection: IngredientTagSelection = ingredientSelection(data, query);
   const active = Boolean(query.q.trim() || ingredientSelectedIds(selection).length);
   const searched = [...data.itemsById.values()].filter((item) => matchesName(item.name));
-  const counts = ingredientTagCounts(data.tagSource, searched);
+  const counts = ingredientTagCounts(data.tagSource, searched, selection);
   const matchesTags = ingredientTagMatcher(data.tagSource, selection);
   const items = searched.filter((item) => matchesTags(item.id));
   sortRecords(items, query.sort, (item) => data.recipeCounts.get(item.id) ?? 0);

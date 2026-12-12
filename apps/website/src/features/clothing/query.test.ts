@@ -138,21 +138,18 @@ const query = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
   queryClothing(data, "items", { ...emptyQuery(), ...patch }).rows.map((row) => row.id);
 
 it("外观筛选用标签 ID 和客户端显示名", () => {
-  const icon = { file: "head.webp", tone: "monochrome" as const };
   const groups = filterGroups(
     {
       ...data,
       appearances: [
         { ...data.appearances[0], classificationTags: [{ value: "5", label: "头戴物" }] },
       ],
-      partIcons: new Map([["5", icon]]),
     },
     "appearances",
   );
   expect(groups.flatMap((group) => group.options)).toContainEqual({
     label: "头戴物",
     value: "5",
-    icon,
   });
 });
 describe("clothing queries", () => {

@@ -12,20 +12,23 @@ function view() {
 test("只匹配友邻显示名称及其拼音", () => {
   const data = view();
   for (const q of ["绵朵莉", "mianduoli", "mdl"]) {
-    expect(queryNeighbors(data, { q, galaxy: "" }).map((neighbor) => neighbor.id)).toEqual([2]);
+    expect(queryNeighbors(data, { q, galaxy: "" }).rows.map((neighbor) => neighbor.id)).toEqual([
+      2,
+    ]);
   }
   for (const q of ["manna", "咪朵", "云果的星球", "幻雪"]) {
-    expect(queryNeighbors(data, { q, galaxy: "" })).toEqual([]);
+    expect(queryNeighbors(data, { q, galaxy: "" }).rows).toEqual([]);
   }
 });
 
 test("keeps galaxy filtering and ignores blank queries", () => {
   const data = view();
-  expect(queryNeighbors(data, { q: " ", galaxy: "" })).toHaveLength(4);
-  expect(queryNeighbors(data, { q: "", galaxy: "1" }).map((neighbor) => neighbor.id)).toEqual([
-    1, 2,
-  ]);
-  expect(queryNeighbors(data, { q: "mianduoli", galaxy: "4" })).toEqual([]);
+  expect(queryNeighbors(data, { q: " ", galaxy: "" }).rows).toHaveLength(4);
+  const { rows, counts } = queryNeighbors(data, { q: "", galaxy: "1" });
+  expect(counts.get("")).toBe(4);
+  expect(counts.get("1")).toBe(2);
+  expect(rows.map((neighbor) => neighbor.id)).toEqual([1, 2]);
+  expect(queryNeighbors(data, { q: "mianduoli", galaxy: "4" }).rows).toEqual([]);
 });
 
 test("星系按编号选择，切换语言保留命中，忽略无效编号和旧译名", () => {
@@ -40,8 +43,10 @@ test("星系按编号选择，切换语言保留命中，忽略无效编号和�
   };
   for (const galaxy of [1, "1"]) {
     const search = neighborsSearchSchema.parse({ galaxy });
-    expect(queryNeighbors(translated, search).map(({ id }) => id)).toEqual([1, 2]);
+    expect(queryNeighbors(translated, search).rows.map(({ id }) => id)).toEqual([1, 2]);
   }
   for (const galaxy of [0, 1.5, 999, "禾夏", "Galaxy"])
-    expect(queryNeighbors(translated, neighborsSearchSchema.parse({ galaxy }))).toHaveLength(4);
+    expect(queryNeighbors(translated, neighborsSearchSchema.parse({ galaxy })).rows).toHaveLength(
+      4,
+    );
 });

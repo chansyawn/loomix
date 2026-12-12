@@ -1,7 +1,8 @@
 import { m } from "@/paraglide/messages.js";
-import { facetOptions, matchesFacet } from "@/features/omnidex/data/tag-facets";
+import { facetOptions } from "@/features/omnidex/data/tag-facets";
+import { acceptedValues, createFilterCounter } from "@/features/omnidex/filter-counts";
 import { getLocale } from "@/paraglide/runtime.js";
-import { choiceOptions, filterValues, withOptionIcons } from "@/features/omnidex/filter-types";
+import { choiceOptions, filterValues } from "@/features/omnidex/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
@@ -28,10 +29,7 @@ export function filterGroups(data: ClothingData, view: View): FilterGroup<Filter
     groups.push({
       key: "categories",
       label: view === "neighborOutfit" ? m.outfit_slot() : m.category(),
-      options: withOptionIcons(
-        categoryOptions(data, view),
-        view === "neighborOutfit" ? undefined : data.partIcons,
-      ),
+      options: categoryOptions(data, view),
     });
   groups.push({
     key: "rarities",
@@ -68,44 +66,34 @@ export function filterGroups(data: ClothingData, view: View): FilterGroup<Filter
   }
   return groups;
 }
-function matches(selected: string[], values: string[]): boolean {
-  return selected.length === 0 || selected.some((value) => values.includes(value));
-}
 export function queryClothing(data: ClothingData, view: View, query: ViewQuery) {
   const memberships =
     view === "items" ? indexMembership(data.outfits, (set) => set.componentIds) : null;
   const matchesName = createNameMatcher(query.q);
-  const options = categoryOptions(data, view);
+  const groups = filterGroups(data, view);
+  const counter = createFilterCounter<FilterKey>({
+    ...query,
+    categories: acceptedValues(
+      query.categories,
+      groups.find((group) => group.key === "categories")?.options ?? [],
+    ),
+  });
   const rows = data[view].filter((row) => {
-    if (
-      !matchesName(row.name) ||
-      !matches(query.rarities, [row.rarity === null ? missing : String(row.rarity)])
-    )
-      return false;
-    if (view === "toolSkins" || view === "outfits") return true;
-    if (
-      "slotId" in row &&
-      !matches(
-        query.categories.filter((value) => options.some((option) => option.value === value)),
-        [String(row.slotId)],
-      )
-    )
-      return false;
-    if (
-      "classificationTags" in row &&
-      !matchesFacet(query.categories, options, row.classificationTags)
-    )
-      return false;
-    if (view !== "items" || !("styles" in row)) return true;
-    return (
-      matches(
-        query.outfits,
-        memberships?.get(row.id)?.map((set) => String(set.id)) ?? [ungrouped],
-      ) &&
-      matches(query.colors, filterValues(row.colors, missing)) &&
-      matches(query.materialTagIds, filterValues(row.materialTags, missing)) &&
-      matches(query.styles, filterValues(row.styles, missing))
-    );
+    if (!matchesName(row.name)) return false;
+    const rarities = [row.rarity === null ? missing : String(row.rarity)];
+    if (view === "toolSkins" || !("classificationTags" in row || "slotId" in row))
+      return counter.matches({ rarities });
+    const categories =
+      "slotId" in row ? [String(row.slotId)] : row.classificationTags.map((tag) => tag.value);
+    if (view !== "items" || !("styles" in row)) return counter.matches({ rarities, categories });
+    return counter.matches({
+      rarities,
+      categories,
+      outfits: memberships?.get(row.id)?.map((set) => String(set.id)) ?? [ungrouped],
+      colors: filterValues(row.colors, missing),
+      materialTagIds: filterValues(row.materialTags, missing),
+      styles: filterValues(row.styles, missing),
+    });
   });
   if (query.sort !== "original")
     rows.sort((a, b) => {
@@ -116,5 +104,5 @@ export function queryClothing(data: ClothingData, view: View, query: ViewQuery) 
       if (b.rarity === null) return -1;
       return direction * (a.rarity - b.rarity);
     });
-  return { rows, total: rows.length };
+  return { rows, total: rows.length, groups: counter.groups(groups) };
 }

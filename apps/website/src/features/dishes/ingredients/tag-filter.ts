@@ -6,14 +6,30 @@ import type { IngredientTag, IngredientTagFilterSource } from "./tag-source";
 export type IngredientTagSelection = Record<IngredientTagGroupKey, string[]>;
 export type IngredientTagCounts = ReadonlyMap<number, number>;
 
+function countableTags(source: IngredientTagFilterSource, selection?: IngredientTagSelection) {
+  const groups = INGREDIENT_TAG_GROUPS.map(({ key }) => ({
+    key,
+    ids: selection?.[key].map(Number) ?? [],
+  })).filter((group) => group.ids.length);
+  return (itemId: number) => {
+    const tags = source.tagIdsByItemId.get(itemId);
+    if (!tags) return [];
+    const failed = groups.filter((group) => !group.ids.some((id) => tags.has(id)));
+    if (!failed.length) return tags;
+    if (failed.length > 1) return [];
+    return [...tags].filter((id) => source.byId.get(id)?.group === failed[0].key);
+  };
+}
+
 export function ingredientTagCounts(
   source: IngredientTagFilterSource,
   items: Iterable<{ id: number }>,
+  selection?: IngredientTagSelection,
 ): Map<number, number> {
+  const tagsFor = countableTags(source, selection);
   const counts = new Map<number, number>();
   for (const item of items)
-    for (const tagId of source.tagIdsByItemId.get(item.id) ?? [])
-      counts.set(tagId, (counts.get(tagId) ?? 0) + 1);
+    for (const tagId of tagsFor(item.id)) counts.set(tagId, (counts.get(tagId) ?? 0) + 1);
   return counts;
 }
 
@@ -21,12 +37,14 @@ export function dishIngredientTagCounts(
   source: IngredientTagFilterSource,
   candidatesByDishId: ReadonlyMap<number, readonly number[]>,
   dishes: Iterable<{ id: number }>,
+  selection?: IngredientTagSelection,
 ): Map<number, number> {
+  const tagsFor = countableTags(source, selection);
   const counts = new Map<number, number>();
   for (const dish of dishes) {
     const matched = new Set<number>();
     for (const itemId of candidatesByDishId.get(dish.id) ?? [])
-      for (const tagId of source.tagIdsByItemId.get(itemId) ?? []) matched.add(tagId);
+      for (const tagId of tagsFor(itemId)) matched.add(tagId);
     for (const tagId of matched) counts.set(tagId, (counts.get(tagId) ?? 0) + 1);
   }
   return counts;

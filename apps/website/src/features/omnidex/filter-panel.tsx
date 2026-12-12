@@ -1,5 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { SlidersHorizontalIcon } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import {
@@ -38,7 +37,7 @@ import {
 } from "./filter-types";
 import type { FilterGroup } from "./filter-types";
 import { FilterTreeOption } from "./filter-tree";
-import { ConceptIcon } from "./concept-icon";
+import { FilterCount } from "@/features/wiki-pages/list-page/filter-count";
 
 export type { FilterGroup, FilterOption } from "./filter-types";
 
@@ -146,30 +145,39 @@ function FilterOptions<K extends string>({
             <>
               {description}
               <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2">
-                {options.map((option) => (
-                  <Field
-                    key={option.value}
-                    orientation="horizontal"
-                    className={cn("min-w-0", group.fullWidth && "col-span-2")}
-                  >
-                    <Checkbox
-                      id={`${id}-${option.value}`}
-                      checked={selected.includes(option.value)}
-                      onCheckedChange={(checked) =>
-                        onChange(
-                          toggleFilterSelection(group, option.value, checked === true, selected),
-                        )
-                      }
-                    />
-                    <FieldLabel
-                      htmlFor={`${id}-${option.value}`}
-                      className="min-w-0 cursor-pointer wrap-anywhere"
+                {options.map((option) => {
+                  const checked = selected.includes(option.value);
+                  const disabled = !checked && option.disabled;
+                  return (
+                    <Field
+                      key={option.value}
+                      orientation="horizontal"
+                      data-disabled={disabled || undefined}
+                      className={cn("min-w-0", group.fullWidth && "col-span-2")}
                     >
-                      <ConceptIcon icon={option.icon} />
-                      {option.label}
-                    </FieldLabel>
-                  </Field>
-                ))}
+                      <Checkbox
+                        id={`${id}-${option.value}`}
+                        checked={checked}
+                        disabled={disabled}
+                        onCheckedChange={(checked) =>
+                          onChange(
+                            toggleFilterSelection(group, option.value, checked === true, selected),
+                          )
+                        }
+                      />
+                      <FieldLabel
+                        htmlFor={`${id}-${option.value}`}
+                        className={cn(
+                          "min-w-0 wrap-anywhere",
+                          disabled ? "cursor-not-allowed" : "cursor-pointer",
+                        )}
+                      >
+                        <span className="min-w-0">{option.label}</span>
+                        <FilterCount count={option.count} />
+                      </FieldLabel>
+                    </Field>
+                  );
+                })}
               </FieldGroup>
             </>
           )}
@@ -207,7 +215,6 @@ export function FilterPanel<K extends string>({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button variant="secondary" />}>
-        <SlidersHorizontalIcon data-icon="inline-start" />
         {m.filter()}
         {count > 0 && <Badge>{count}</Badge>}
       </SheetTrigger>

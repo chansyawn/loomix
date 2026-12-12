@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
-import { ArrowDownUpIcon, ChevronDownIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react";
+import { ArrowDownUpIcon, ChevronDownIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Skeleton } from "@/ui/components/skeleton";
 import {
@@ -53,7 +53,6 @@ export function ListLoading<V extends string, S extends string>({
         filters={
           toolbar.filters ?? (
             <Button variant="secondary" disabled>
-              <SlidersHorizontalIcon data-icon="inline-start" />
               {m.filter()}
             </Button>
           )

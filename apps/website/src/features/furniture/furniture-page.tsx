@@ -10,7 +10,7 @@ import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { FurnitureList } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { FurnitureSetCard } from "./furniture-card";
-import { filterGroups, queryFurniture } from "./query";
+import { queryFurniture } from "./query";
 import { emptyQuery, sortOptions, updateViewQuery } from "./search";
 import type { FurnitureSearch, ViewQuery } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
@@ -36,9 +36,7 @@ export function FurniturePage({
   const { layout } = layoutState;
   const presentation = listPresentation(search.view);
   const result = queryFurniture(data, search.view, query);
-  const groups = filterGroups(data).filter(
-    (group) => search.view === "items" || group.key === "rarities",
-  );
+  const { groups } = result;
   const resultKey = JSON.stringify([search.view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
     void onSearchChange((previous) => updateViewQuery(previous, patch), replace);

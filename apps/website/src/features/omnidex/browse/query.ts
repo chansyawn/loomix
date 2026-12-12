@@ -2,19 +2,24 @@ import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FilterGroup } from "../filter-types";
+import { createFilterCounter } from "../filter-counts";
 import { rarityNames } from "@/features/omnidex/rarity";
 import type { OmnidexQuery, FilterKey } from "./search";
 import type { OmnidexBrowse } from "./data";
 
-const intersects = (selected: string[], values: string[]) =>
-  !selected.length || values.some((value) => selected.includes(value));
 export function queryOmnidex(data: OmnidexBrowse, query: OmnidexQuery) {
   const matchesName = createNameMatcher(query.q);
+  const counter = createFilterCounter<FilterKey>(
+    { rarities: query.rarities, tags: data.tags.acceptSelection(query.tags) },
+    query.tagMode === "and" ? "tags" : undefined,
+  );
   const rows = data.rows.filter(
     (row) =>
       matchesName(row.name) &&
-      intersects(query.rarities, [row.rarity === null ? "__missing" : String(row.rarity)]) &&
-      data.tags.matches(row.id, query.tags, query.tagMode),
+      counter.matches({
+        rarities: [row.rarity === null ? "__missing" : String(row.rarity)],
+        tags: data.tags.data.ancestryByRecord.get(row.id) ?? [],
+      }),
   );
   if (query.sort !== "original")
     rows.sort((a, b) => {
@@ -26,7 +31,7 @@ export function queryOmnidex(data: OmnidexBrowse, query: OmnidexQuery) {
       return direction * (a.rarity - b.rarity) || a.id - b.id;
     });
   else rows.sort((a, b) => a.id - b.id);
-  return { rows, total: rows.length };
+  return { rows, total: rows.length, groups: counter.groups(filterGroups(data)) };
 }
 export function filterGroups(data: OmnidexBrowse): FilterGroup<FilterKey>[] {
   return [

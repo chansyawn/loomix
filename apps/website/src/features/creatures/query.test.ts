@@ -90,17 +90,14 @@ const series: CreatureSeries[] = [
 ];
 const data = { items, series };
 
-it("时段筛选按配置键关联客户端习性图标", () => {
-  const icon = { file: "day.webp", tone: "original" as const };
+it("时段筛选保留配置键和名称", () => {
   const groups = filterGroups({
     items,
     series: [],
-    habitIcons: new Map([["Codex_Time_Day", icon]]),
   });
   expect(groups.find((group) => group.key === "times")?.options).toContainEqual({
     value: "Codex_Time_Day",
     label: "白天",
-    icon,
   });
 });
 

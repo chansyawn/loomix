@@ -10,7 +10,7 @@ import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { ClothingData } from "./data";
 import { ClothingOutfitCard } from "./clothing-card";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
-import { filterGroups, queryClothing } from "./query";
+import { queryClothing } from "./query";
 import { emptyQuery, sortOptions, updateViewQuery } from "./search";
 import type { ClothingSearch, ViewQuery } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
@@ -37,7 +37,7 @@ export function ClothingPage({
   const { layout } = layoutState;
   const presentation = listPresentation(search.view);
   const result = queryClothing(data, search.view, query);
-  const groups = filterGroups(data, search.view);
+  const { groups } = result;
   const resultKey = JSON.stringify([search.view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
     void onSearchChange((previous) => updateViewQuery(previous, patch), replace);

@@ -1,8 +1,5 @@
-import type { ConceptImageIndex } from "./data/concept-images.ts";
-import type { GameplayTag, GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { FilterOption } from "./filter-types";
-import { clothingPartName } from "../clothing/part-icon.ts";
-import { disambiguateTagLabels } from "./data/tag-facets.ts";
 
 export type TagMatchMode = "and" | "or";
 
@@ -19,7 +16,6 @@ export function visibleTagIds(
 export function createOmnidexTagFilter(
   index: GameplayTagIndex,
   records: readonly { id: number; tagIds: readonly number[] }[],
-  icons?: ConceptImageIndex,
 ) {
   const visibleIds = visibleTagIds(index, records);
   const tags = index.tags.filter(({ id }) => visibleIds.has(id));
@@ -29,11 +25,9 @@ export function createOmnidexTagFilter(
     const path = ancestors
       .filter((node) => index.isPublic(node.id))
       .map((node) => node.displayName);
-    const icon = icons && tagIcon(ancestors, icons);
     optionsById.set(tag.id, {
       value: String(tag.id),
       label: tag.displayName!,
-      ...(icon && { icon }),
       chipLabel: path.join(" / "),
       children: [],
     });
@@ -49,18 +43,6 @@ export function createOmnidexTagFilter(
     else optionsById.get(parent.id)!.children!.push(option);
   }
   const visibleValues = new Set([...visibleIds].map(String));
-  function disambiguate(options: FilterOption[]) {
-    const labels = disambiguateTagLabels(options);
-    for (const option of options) {
-      const label = labels.get(option.value);
-      if (label) {
-        option.label = label;
-        option.chipLabel = label;
-      }
-      if (option.children) disambiguate(option.children);
-    }
-  }
-  disambiguate(roots);
   const ancestryByRecord = new Map(
     records.map((record) => [
       record.id,
@@ -105,14 +87,4 @@ export function restoreOmnidexTagFilter(data: TagFilterData) {
       return selectedIds.filter((id) => visibleValues.has(id));
     },
   };
-}
-
-function tagIcon(path: readonly GameplayTag[], icons: ConceptImageIndex) {
-  const [root, category] = path;
-  if (!category) return;
-  if (root?.internalName === "服装" && path.length === 2)
-    return icons.clothingParts.byName.get(clothingPartName(category.internalName));
-  if (root?.internalName !== "家具") return;
-  if (path.length === 2) return icons.tabs.get(4)?.byName.get(category.internalName);
-  return undefined;
 }

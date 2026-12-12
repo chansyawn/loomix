@@ -64,7 +64,7 @@ export function createOmnidexIndex(
     tagIndex,
     image,
     get tags() {
-      return (tags ??= createOmnidexTagFilter(tagIndex, listed, indexes.icons));
+      return (tags ??= createOmnidexTagFilter(tagIndex, listed));
     },
     get rows() {
       return (rows ??= [...records.keys()]

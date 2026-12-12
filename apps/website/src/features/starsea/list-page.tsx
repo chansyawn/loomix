@@ -22,7 +22,7 @@ export function StarseaListPage({
   historyIndex: number;
   onChange: (patch: Partial<StarseaSearch>, replace?: boolean) => void;
 }) {
-  const visible = filterIslets(data.islets, search);
+  const { rows: visible, counts } = filterIslets(data.islets, search);
   const origin = { search, index: historyIndex };
   const { toolbar, choice, grid } = starseaListPresentation();
   const layoutState = useListLayout(search.layout, (layout) => onChange({ layout }));
@@ -48,6 +48,7 @@ export function StarseaListPage({
           <ListChoiceFilter
             {...choice}
             options={options}
+            counts={counts}
             value={activeValue}
             onChange={(value) => onChange({ region: value ? Number(value) : null })}
           />

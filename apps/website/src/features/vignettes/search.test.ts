@@ -30,14 +30,14 @@ test("拼音和地形条件同时参与筛选", () => {
     site: "water-edge",
     terrain: "水边",
   };
-  expect(filterVignettes([flowerbed, waterside], { ...vignetteSearchDefaults, q: "wf" })).toEqual([
-    flowerbed,
-  ]);
+  expect(
+    filterVignettes([flowerbed, waterside], { ...vignetteSearchDefaults, q: "wf" }).rows,
+  ).toEqual([flowerbed]);
   expect(
     filterVignettes([flowerbed, waterside], {
       ...vignetteSearchDefaults,
       q: "丛地",
       site: "water-edge",
-    }),
+    }).rows,
   ).toEqual([waterside]);
 });
