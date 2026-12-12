@@ -28,7 +28,7 @@ import { useOmnidexOrigin } from "../navigation";
 import { RarityMarker } from "@/features/omnidex/rarity";
 import { paymentShopFields, priceFields } from "./price-fields";
 import type { CardDetailsIndex } from "./card-data";
-import type { IngredientRecyclePrices } from "@/features/dishes/ingredient-prices";
+import type { IngredientSellPrices } from "@/features/dishes/ingredient-prices";
 import { FlowerDyeingResults } from "@/features/hair-dyeing/flower-dyeing-results";
 import { useElementScrollRestoration, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useRef } from "react";
@@ -39,7 +39,7 @@ export function OmnidexEntryPage({
   overview,
   owner,
   quotes,
-  recycle,
+  sell,
   cardDetails,
   ingredientPrices,
   uses,
@@ -105,7 +105,7 @@ export function OmnidexEntryPage({
       ...(model.category === "miscellaneous" ? paymentShopFields(model.paymentShops) : []),
     ],
     fertilizerFields: fertilizerDetailFields(related?.fertilizer),
-    priceFields: priceFields(entry.name, quotes, recycle),
+    priceFields: priceFields(entry.name, quotes, sell),
     giftPreferences: giftPreferenceGroup(related?.gifts),
   });
   if (uses)
@@ -167,7 +167,7 @@ function omnidexDetailPresentation(
   tags: EntryOverview["detailTags"],
   hairDyeing: HairDyeingRegion[] | undefined,
   cardDetails: CardDetailsIndex | undefined,
-  ingredientPrices: IngredientRecyclePrices | undefined,
+  ingredientPrices: IngredientSellPrices | undefined,
 ): OmnidexDetailPresentation {
   switch (model.category) {
     case "furniture":

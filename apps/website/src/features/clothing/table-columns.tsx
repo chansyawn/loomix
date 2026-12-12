@@ -81,8 +81,8 @@ export function clothingTableColumns(
     textColumn("colors", m.color(), 144, (record) =>
       "styles" in record ? displayValues(record.colors) : null,
     ),
-    textColumn("materials", m.material(), 144, (record) =>
-      "styles" in record ? displayValues(record.materials) : null,
+    textColumn("materialTags", m.material(), 144, (record) =>
+      "styles" in record ? displayValues(record.materialTags) : null,
     ),
     textColumn("styles", m.style(), 144, (record) =>
       "styles" in record ? displayValues(record.styles) : null,

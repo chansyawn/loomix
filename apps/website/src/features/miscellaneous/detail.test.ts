@@ -28,7 +28,7 @@ const data = [item];
 
 function furnitureFixture(
   id: number,
-  recipes: Pick<InspoCardView, "id" | "materials">[],
+  recipes: Pick<InspoCardView, "id" | "craftingMaterials">[],
 ): FurnitureItem {
   return {
     id,
@@ -40,7 +40,7 @@ function furnitureFixture(
     furnitureType: null,
     size: null,
     colors: null,
-    materials: [{ value: "1", label: item.name }],
+    materialTags: [{ value: "1", label: item.name }],
     inspoCards: recipes.map((recipe) => ({
       ...recipe,
       kind: "inspoCard",
@@ -77,17 +77,17 @@ function relatedOmnidex() {
     furniture: {
       items: [
         furnitureFixture(100, [
-          { id: 11, materials: [{ itemId: 30032, quantity: 9 }] },
-          { id: 12, materials: [{ itemId: item.id, quantity: 3 }] },
-          { id: 13, materials: [{ itemId: item.id, quantity: 5 }] },
+          { id: 11, craftingMaterials: [{ itemId: 30032, quantity: 9 }] },
+          { id: 12, craftingMaterials: [{ itemId: item.id, quantity: 3 }] },
+          { id: 13, craftingMaterials: [{ itemId: item.id, quantity: 5 }] },
         ]),
         furnitureFixture(101, [
-          { id: 14, materials: [{ itemId: item.id, quantity: 2 }] },
-          { id: 15, materials: [{ itemId: item.id, quantity: 2 }] },
+          { id: 14, craftingMaterials: [{ itemId: item.id, quantity: 2 }] },
+          { id: 15, craftingMaterials: [{ itemId: item.id, quantity: 2 }] },
         ]),
         furnitureFixture(103, []),
-        furnitureFixture(104, [{ id: 16, materials: null }]),
-        furnitureFixture(105, [{ id: 17, materials: [{ itemId: 100, quantity: 1 }] }]),
+        furnitureFixture(104, [{ id: 16, craftingMaterials: null }]),
+        furnitureFixture(105, [{ id: 17, craftingMaterials: [{ itemId: 100, quantity: 1 }] }]),
       ],
       sets: [],
     },

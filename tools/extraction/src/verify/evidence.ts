@@ -139,7 +139,7 @@ export function verifyEvidence(
         for (const field of Object.keys(stage))
           assert.ok(
             covered.has(`catalog.items:${item.id}:growth.stages.${index}.${field}`),
-            `Stage provenance ${item.id}:${stage.id}.${field}`,
+            `Stage provenance ${item.id}:${stage.stageItemId}.${field}`,
           );
     }
   }

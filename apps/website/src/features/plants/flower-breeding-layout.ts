@@ -131,7 +131,7 @@ export function flowerBreedingLayout({ members, recipes }: FlowerBreedingSeries)
         });
         const outputStart = { x: junction.x, y: junction.y + clearance };
         links.push({
-          productId: slot.id,
+          productItemId: slot.id,
           junction,
           inputs,
           references,

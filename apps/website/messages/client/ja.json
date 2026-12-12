@@ -19,6 +19,8 @@
   "material": "素材",
   "style": "スタイル",
   "size": "サイズ",
+  "rarity": "レア度",
+  "sell_price": "売却価格",
   "label_rarity_common": "普通",
   "label_rarity_uncommon": "上質",
   "label_rarity_rare": "こだわり",

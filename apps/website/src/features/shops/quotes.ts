@@ -5,10 +5,10 @@ import type {
   ListedItem,
   PurchaseOffer,
   PurchasePrice,
-  RecyclePrice,
+  SellPrice,
   Shop,
 } from "@loomix/schema/catalog";
-import { createRecyclePricePresenter, type RecycleDisplayPrice } from "./recycle-price";
+import { createSellPricePresenter, type SellDisplayPrice } from "./sell-price";
 
 export type ResolveImage = ReturnType<typeof createImageResolver>;
 export type PriceCurrency = { name: string; image: string | null };
@@ -110,42 +110,42 @@ export function formatPurchasePrice(price: PurchasePrice, currency?: string): st
   return m.price_today({ labels: labels.join(m.clause_separator()) });
 }
 
-export type ShopRecycleQuote = {
+export type ShopSellQuote = {
   shop: Shop;
-  price: RecycleDisplayPrice;
+  price: SellDisplayPrice;
   currency: PriceCurrency;
 };
 
-export function itemRecycleQuotes(
-  records: readonly RecyclePrice[],
+export function itemSellQuotes(
+  records: readonly SellPrice[],
   id: number,
   shops: readonly Shop[],
   items: readonly Item[],
   image: ResolveImage,
-): ShopRecycleQuote[] {
-  return indexItemRecycleQuotes(records, new Set([id]), shops, items, image).get(id) ?? [];
+): ShopSellQuote[] {
+  return indexItemSellQuotes(records, new Set([id]), shops, items, image).get(id) ?? [];
 }
 
-export function indexItemRecycleQuotes(
-  records: readonly RecyclePrice[],
+export function indexItemSellQuotes(
+  records: readonly SellPrice[],
   ids: ReadonlySet<number>,
   shops: readonly Shop[],
   items: readonly Item[],
   image: ResolveImage,
 ) {
-  const quotes = new Map<number, ShopRecycleQuote[]>();
+  const quotes = new Map<number, ShopSellQuote[]>();
   const selected = records.filter(({ itemId }) => ids.has(itemId));
   if (!selected.length) return quotes;
   const shopsById = new Map(shops.map((shop) => [shop.id, shop]));
   const itemsById = new Map(items.map((item) => [item.id, item]));
-  const presentRecyclePrice = createRecyclePricePresenter(records);
+  const presentSellPrice = createSellPricePresenter(records);
   for (const { itemId, shopId, currencyItemId, price } of selected) {
     const shop = shopsById.get(shopId);
     const currency = itemsById.get(currencyItemId);
     if (!shop || !currency) continue;
     const row = {
       shop,
-      price: presentRecyclePrice(price, itemsById.get(itemId)),
+      price: presentSellPrice(price, itemsById.get(itemId)),
       currency: priceCurrency(currency, image),
     };
     const group = quotes.get(itemId);

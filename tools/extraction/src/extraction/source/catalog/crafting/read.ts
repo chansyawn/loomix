@@ -19,18 +19,18 @@ export function readCraftingRecipes(
   const evidenceFields = [0, 1, 3, ...slots.flatMap((field) => [field, field + 1])];
   for (const row of recipeRows.values()) {
     const id = tables.id(row);
-    const productId = tables.uint(row, 1);
+    const productItemId = tables.uint(row, 1);
     const validCard = tables.uint(main.get(id), 2) === 19;
-    const included = validCard && productId !== null && furnitureIds.has(productId);
+    const included = validCard && productItemId !== null && furnitureIds.has(productItemId);
     const source = tableSource(tables, row, evidenceFields);
     audit.push({
       id,
-      productId,
+      productItemId,
       disposition: included ? "included" : validCard ? "outside_scope" : "orphan_card",
       source,
     });
-    if (!included || productId === null) continue;
-    const materials = slots.flatMap((field) => {
+    if (!included || productItemId === null) continue;
+    const craftingMaterials = slots.flatMap((field) => {
       const itemId = tables.uint(row, field),
         quantity = tables.uint(row, field + 1);
       if (itemId === null && quantity === null) return [];
@@ -38,16 +38,19 @@ export function readCraftingRecipes(
         throw new Error(`Invalid crafting material ${id}.${field}`);
       return [{ itemId, quantity }];
     });
-    if (new Set(materials.map((material) => material.itemId)).size !== materials.length)
+    if (
+      new Set(craftingMaterials.map((material) => material.itemId)).size !==
+      craftingMaterials.length
+    )
       throw new Error(`Duplicate crafting material ${id}`);
     const inspoBoxId = tables.uint(row, 3);
     if (inspoBoxId !== null && !sets.has(inspoBoxId))
       throw new Error(`Unknown crafting collection ${id}:${inspoBoxId}`);
     recipes.push({
       id,
-      productId,
+      productItemId,
       inspoBoxId,
-      materials: materials.length ? materials : null,
+      craftingMaterials: craftingMaterials.length ? craftingMaterials : null,
       row,
     });
   }
@@ -56,7 +59,7 @@ export function readCraftingRecipes(
     if (tables.uint(row, 2) === 19 && !recipeRows.has(id))
       audit.push({
         id,
-        productId: null,
+        productItemId: null,
         disposition: "no_recipe",
         source: tableSource(tables, row, [0, 2]),
       });

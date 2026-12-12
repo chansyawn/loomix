@@ -28,7 +28,7 @@ const third: MiscellaneousItem = {
 const data: MiscellaneousData = [first, second, third];
 
 describe("miscellaneous queries", () => {
-  it("只搜索杂物的名称，并与品阶筛选取交集", () => {
+  it("只搜索杂物的名称，并与稀有度筛选取交集", () => {
     const result = queryMiscellaneous(data, { ...emptyQuery(), q: "yinxingmu", rarities: ["1"] });
     expect(result.rows.map((item) => item.id)).toEqual([1]);
     expect(

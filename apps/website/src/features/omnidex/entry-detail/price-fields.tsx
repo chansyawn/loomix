@@ -3,12 +3,12 @@ import { Link } from "@tanstack/react-router";
 import type { Shop } from "@loomix/schema/catalog";
 import type { ReactNode } from "react";
 import { shopLocation } from "@/features/shops/location";
-import { RecycleValue } from "@/features/shops/price-values";
+import { SellValue } from "@/features/shops/price-values";
 import { PurchaseQuotes } from "@/features/shops/purchase-quotes";
-import type { ShopRecycleQuote } from "@/features/shops/quotes";
+import type { ShopSellQuote } from "@/features/shops/quotes";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
-import { purchaseOffersAnchor, recyclePricesAnchor } from "../entry-location";
+import { purchaseOffersAnchor, sellPricesAnchor } from "../entry-location";
 
 function priceShopLink(shop: Shop, name: string) {
   return {
@@ -62,17 +62,17 @@ export function ItemPurchasePrices({
   );
 }
 
-export function ItemRecyclePrices({
+export function ItemSellPrices({
   name,
   quotes,
 }: {
   name: string;
-  quotes: readonly ShopRecycleQuote[];
+  quotes: readonly ShopSellQuote[];
 }) {
   return (
     <div className="-mx-1 flex max-w-full min-w-0 flex-nowrap items-center gap-3 overflow-x-auto p-1 whitespace-nowrap">
       {quotes.map(({ shop, price, currency }) => (
-        <RecycleValue
+        <SellValue
           key={shop.id}
           price={price}
           currency={currency}
@@ -86,7 +86,7 @@ export function ItemRecyclePrices({
 export function priceFields(
   name: string,
   quotes: readonly ShopPurchaseQuotes[] | undefined,
-  recycle: readonly ShopRecycleQuote[] | undefined,
+  sell: readonly ShopSellQuote[] | undefined,
 ): DetailField[] {
   function field(label: string, anchor: string, value: ReactNode, fullWidth: boolean): DetailField {
     return { kind: "content", label, anchor, fullWidth, value };
@@ -103,14 +103,9 @@ export function priceFields(
       ),
     );
   }
-  if (recycle?.length) {
+  if (sell?.length) {
     fields.push(
-      field(
-        m.recycle_price(),
-        recyclePricesAnchor,
-        <ItemRecyclePrices name={name} quotes={recycle} />,
-        true,
-      ),
+      field(m.sell_price(), sellPricesAnchor, <ItemSellPrices name={name} quotes={sell} />, true),
     );
   }
   return fields;

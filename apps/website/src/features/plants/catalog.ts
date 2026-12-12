@@ -18,7 +18,8 @@ export function plantSeriesImage(name: string, members: PlantItem[]): string | n
               .filter(isNormalMatureForm)
               .flatMap(
                 (mature) =>
-                  growth.stages.find((stage) => stage.id === mature.stageId)?.plantId ?? [],
+                  growth.stages.find((stage) => stage.stageItemId === mature.stageId)
+                    ?.relatedPlantId ?? [],
               )
           : [],
       ),
@@ -49,8 +50,9 @@ export function buildPlantsData(
       growth: {
         ...growth,
         stages: growth.stages.map((stage) => {
-          const record = itemRefs.get(stage.id);
-          if (!record) throw new Error(`Missing growth stage ${stage.id} for seed ${seed.id}`);
+          const record = itemRefs.get(stage.stageItemId);
+          if (!record)
+            throw new Error(`Missing growth stage ${stage.stageItemId} for seed ${seed.id}`);
           return { ...stage, name: record.name, image: record.image };
         }),
       },

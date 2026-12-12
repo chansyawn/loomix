@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { Item, RecyclePrice, RecyclePriceValue } from "@loomix/schema/catalog";
+import type { Item, SellPrice, SellPriceValue } from "@loomix/schema/catalog";
 import { profile } from "../../../../profile.ts";
 import { fieldSource, textSource } from "../../../evidence/table.ts";
 import type { EvidenceSource, FieldEvidence } from "../../../evidence/domain-schema.ts";
@@ -7,11 +7,11 @@ import type { TableRow } from "../../../types.ts";
 import type { Tables } from "../../decode/tables.ts";
 import { groupBy } from "../../../../workflow/group-by.ts";
 
-const config = profile.recycling;
+const config = profile.selling;
 
-type RecyclableItemIdentity = Pick<Item, "id" | "kind"> & { cooking?: object | null };
+type SellableItemIdentity = Pick<Item, "id" | "kind"> & { cookingRecipe?: object | null };
 
-export function readRecyclePrices(tables: Tables, items: readonly RecyclableItemIdentity[]) {
+export function readSellPrices(tables: Tables, items: readonly SellableItemIdentity[]) {
   const rows = new Map<
     number,
     {
@@ -33,7 +33,7 @@ export function readRecyclePrices(tables: Tables, items: readonly RecyclableItem
           glennsGoodsAmount: existing.glennsGoodsAmount,
           wardrobeAmount: existing.wardrobeAmount,
         },
-        `Conflicting recycle amounts for item ${itemId}`,
+        `Conflicting sell amounts for item ${itemId}`,
       );
       existing.rows.push(row);
     } else {
@@ -58,7 +58,7 @@ export function readRecyclePrices(tables: Tables, items: readonly RecyclableItem
   const recipes = groupBy(tables.rows(profile.roots.recipes), (row) => tables.uint(row, 4));
   const cookingText = textSource(tables, config.text.cooking, "售卖价格");
   const proofs: FieldEvidence[] = [];
-  const prices: RecyclePrice[] = [];
+  const prices: SellPrice[] = [];
   const channels = {
     glennsGoods: {
       storeId: 1,
@@ -76,14 +76,14 @@ export function readRecyclePrices(tables: Tables, items: readonly RecyclableItem
   function record(
     shopId: keyof typeof channels,
     itemId: number,
-    price: RecyclePriceValue,
+    price: SellPriceValue,
     itemRows: readonly TableRow[],
     priceSources: EvidenceSource[],
   ) {
     const { storeId, currencyItemId, text, name } = channels[shopId];
     const store = stores.get(storeId);
     const currency = masterItems.get(currencyItemId);
-    assert.ok(store && currency, `Missing recycle store or currency for ${shopId}`);
+    assert.ok(store && currency, `Missing sell store or currency for ${shopId}`);
     const currencyText = textSource(tables, text, name);
     const id = `${shopId}:${itemId}`;
     prices.push({ id, shopId, itemId, currencyItemId, price });
@@ -95,11 +95,11 @@ export function readRecyclePrices(tables: Tables, items: readonly RecyclableItem
     };
     for (const [fieldPath, sources] of Object.entries(fields))
       proofs.push({
-        entity: { collection: "catalog.recyclePrices", id },
+        entity: { collection: "catalog.sellPrices", id },
         fieldPath,
         status: "confirmed",
         sources,
-        ruleId: `client.catalog.recycle.${shopId}.${fieldPath}`,
+        ruleId: `client.catalog.sell.${shopId}.${fieldPath}`,
         reasonCode: null,
       });
   }
@@ -112,30 +112,30 @@ export function readRecyclePrices(tables: Tables, items: readonly RecyclableItem
     if (!row) continue;
     const master = masterItems.get(item.id);
     const base = row.glennsGoodsAmount;
-    if (base !== null && base > 0 && (item.kind !== "dish" || item.cooking)) {
+    if (base !== null && base > 0 && (item.kind !== "dish" || item.cookingRecipe)) {
       const sources: EvidenceSource[] = row.rows.map((source) =>
         fieldSource(source, [0, config.glennsGoodsAmount]),
       );
-      let price: RecyclePriceValue;
+      let price: SellPriceValue;
       if (item.kind === "dish") {
         const [recipe, ...duplicates] = recipes.get(item.id) ?? [];
-        assert.ok(recipe && !duplicates.length, `Expected one recycle recipe for dish ${item.id}`);
+        assert.ok(recipe && !duplicates.length, `Expected one sell recipe for dish ${item.id}`);
         price = { kind: "ingredients" };
         sources.push(fieldSource(recipe, [4]), cookingText);
       } else if (item.kind === "creature") {
         const rules = starRules.filter((rule) => rule.itemType === tables.uint(master, 2));
         const multipliers = rules[0]?.multipliers;
-        assert.ok(master && multipliers, `Missing recycle star rules for creature ${item.id}`);
+        assert.ok(master && multipliers, `Missing sell star rules for creature ${item.id}`);
         assert.ok(
           rules.every((rule) =>
             rule.multipliers.every((value, index) => value === multipliers[index]),
           ),
-          `Ambiguous recycle star rules for creature ${item.id}`,
+          `Ambiguous sell star rules for creature ${item.id}`,
         );
         const estimate = (multiplier: number | null) => {
           assert.ok(
             multiplier !== null && multiplier > 0,
-            `Missing recycle multiplier for ${item.id}`,
+            `Missing sell multiplier for ${item.id}`,
           );
           const basisPoints = Math.round(multiplier * 10_000);
           assert.ok(Math.abs(multiplier * 10_000 - basisPoints) < 0.002);
@@ -155,7 +155,7 @@ export function readRecyclePrices(tables: Tables, items: readonly RecyclableItem
       const outfit = outfits.get(item.id);
       assert.ok(
         master && tables.uint(master, 2) === config.clothingType && outfit,
-        `Invalid wardrobe recycle identity ${item.id}`,
+        `Invalid wardrobe sell identity ${item.id}`,
       );
       record("neighborWardrobe", item.id, { kind: "base", amount: row.wardrobeAmount }, row.rows, [
         ...row.rows.map((source) => fieldSource(source, [0, config.wardrobeAmount])),

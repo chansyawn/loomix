@@ -27,9 +27,10 @@ describe("furniture URL state", () => {
   it("restores separate views through a JSON round trip", () => {
     const search = furnitureSearchSchema.parse({
       view: "sets",
-      items: { q: "桌", page: 3, colors: ["20005"] },
+      items: { q: "桌", page: 3, colors: ["20005"], materialTagIds: ["31002", "木制"] },
       sets: { rarities: ["2"], page: 2 },
     });
+    expect(search.items.materialTagIds).toEqual(["31002"]);
     expect(furnitureSearchSchema.parse(JSON.parse(JSON.stringify(search)))).toEqual(search);
     const updated = updateViewQuery(search, { q: "麦田" });
     expect(updated.sets.q).toBe("麦田");
@@ -83,7 +84,7 @@ describe("search parameter validation", () => {
         q: 1,
         sort: "unknown",
         colors: ["20024", null, "", 1, "20024", "20005"],
-        materials: "木制",
+        materialTagIds: "木制",
         rarities: ["0", "9", null, "__missing", "0", 2],
         sets: ["123", "__ungrouped"],
       },

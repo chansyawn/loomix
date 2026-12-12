@@ -48,10 +48,10 @@ function seed(
         growth: {
           ...record.growth,
           kind: "crop",
-          initialStageIds: [record.growth.stages[0].id],
+          initialStageIds: [record.growth.stages[0].stageItemId],
           regrowthStageIds: [],
           matureStages: record.growth.stages.map((stage) => ({
-            stageId: stage.id,
+            stageId: stage.stageItemId,
             tag: null,
             rank: null,
           })),

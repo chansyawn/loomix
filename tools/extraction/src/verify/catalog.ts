@@ -360,7 +360,7 @@ export function verifyCatalogSources(
   ]);
   const expectedStages = new Set(
     observations.diagnostics.collection.growths.flatMap((growth) =>
-      growth.stages.map((stage) => stage.id),
+      growth.stages.map((stage) => stage.stageItemId),
     ),
   );
   const extraStages = [...expectedStages].filter((id) => !expectedFormal.has(id));
@@ -439,7 +439,7 @@ export function verifyCatalogSources(
         `Independent published plant drops ${item.id}`,
       );
     }
-    if (item.kind === "dish" && item.cooking) {
+    if (item.kind === "dish" && item.cookingRecipe) {
       const row = tables.rows(profile.roots.recipes).find((row) => tables.uint(row, 4) === item.id);
       assert.ok(row);
       const candidates = (name: string): number[] =>
@@ -503,7 +503,7 @@ export function verifyCatalogSources(
         return [{ position, kind: "tags", expression, itemIds: sorted(ids) }];
       });
       assert.deepEqual(
-        item.cooking.slots,
+        item.cookingRecipe.slots,
         expectedSlots,
         `Independent cooking slot expressions and memberships ${item.id}`,
       );
@@ -538,7 +538,7 @@ export function verifyCatalogSources(
       offer.deliveredItemId,
       offer.currencyItemId,
     ]),
-    ...dataset.catalog.recyclePrices.map(({ currencyItemId }) => currencyItemId),
+    ...dataset.catalog.sellPrices.map(({ currencyItemId }) => currencyItemId),
   ]);
   for (const row of tables.rows(profile.hairDyeing.unlockTable)) {
     if (profile.hairDyeing.unavailableGroups.includes(tables.id(row))) continue;
@@ -579,7 +579,8 @@ export function verifyCatalogSources(
     references.add(item.itemId);
   for (const item of dataset.catalog.items) {
     if (item.kind === "inspoCard")
-      for (const material of item.recipe.materials ?? []) references.add(material.itemId);
+      for (const material of item.craftingRecipe.craftingMaterials ?? [])
+        references.add(material.itemId);
     if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
     if (item.kind === "neighborOutfit" && item.playerItemId !== null)
       references.add(item.playerItemId);

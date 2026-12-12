@@ -12,14 +12,14 @@ import { DishEffects } from "./effects";
 import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-detail/overview-tags";
 import { chanceSourceLabel, strengthText, formatTastes } from "./presentation";
 import type { CardDetailsIndex } from "@/features/omnidex/entry-detail/card-data";
-import type { IngredientRecyclePrices } from "./ingredient-prices";
+import type { IngredientSellPrices } from "./ingredient-prices";
 import { omnidexCardsSection } from "@/features/omnidex/cards/detail-section";
 
 export function dishesDetailPresentation(
   detail: DishesDetail,
   origins: readonly OverviewTag[],
   cards?: CardDetailsIndex,
-  ingredientPrices?: IngredientRecyclePrices,
+  ingredientPrices?: IngredientSellPrices,
 ): OmnidexDetailPresentation {
   if (detail.kind === "series") {
     const { record, items } = detail;

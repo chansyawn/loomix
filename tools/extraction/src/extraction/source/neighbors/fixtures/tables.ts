@@ -219,7 +219,7 @@ export function createFixture(rows = fixtureRows()): {
     category: "furniture",
     kind: "item",
     subcategory: null,
-    attributes: { type: null, size: null, colors: null, materials: null },
+    attributes: { type: null, size: null, colors: null, materialTags: null },
   });
   const tables = new Tables(directory);
   return {

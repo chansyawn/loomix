@@ -54,10 +54,10 @@ export function readCropGrowth(context: PlantingContext, crop: TableRow) {
     witheredStageId,
     harvestCount: tables.uint(crop, 5),
     stages: stageIds.map((stageId) => ({
-      id: stageId,
+      stageItemId: stageId,
       name: plantingItemName(context, stageId),
       image: null,
-      plantId: stagePlants.get(stageId) ?? null,
+      relatedPlantId: stagePlants.get(stageId) ?? null,
     })),
   };
   return { growth, sources };
@@ -95,10 +95,10 @@ export function readStagedGrowth(context: PlantingContext, id: number, use: Tabl
     }
     if (targets.size > 1) throw new Error(`Conflicting plant stage targets ${id}:${stageId}`);
     stages.push({
-      id: stageId,
+      stageItemId: stageId,
       name: plantingItemName(context, stageId),
       image: null,
-      plantId: [...targets][0] ?? null,
+      relatedPlantId: [...targets][0] ?? null,
     });
     const link = links.get(stageId);
     if (!link) break;

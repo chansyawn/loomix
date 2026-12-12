@@ -63,10 +63,10 @@ export function filterGroups(data: FurnitureData): FilterGroup[] {
       ),
     },
     {
-      key: "materials",
+      key: "materialTagIds",
       label: m.material(),
       options: choiceOptions(
-        data.items.map((row) => row.materials),
+        data.items.map((row) => row.materialTags),
         missing,
       ),
     },
@@ -98,7 +98,7 @@ export function queryFurniture(data: FurnitureData, view: View, query: ViewQuery
       matches(types, row.furnitureType ? [String(row.furnitureType.id)] : []) &&
       matches(query.sets, memberSets?.map((set) => String(set.id)) ?? [ungrouped]) &&
       matches(query.colors, filterValues(row.colors, missing)) &&
-      matches(query.materials, filterValues(row.materials, missing))
+      matches(query.materialTagIds, filterValues(row.materialTags, missing))
     );
   });
   if (query.sort !== "original")

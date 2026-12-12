@@ -37,13 +37,13 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
           issue([...path, tabIndex], `Unknown shop tab ${tabId}`);
     }
   }
-  unique(catalog.recyclePrices, (price) => `${price.shopId}:${price.itemId}`, ["recyclePrices"]);
+  unique(catalog.sellPrices, (price) => `${price.shopId}:${price.itemId}`, ["sellPrices"]);
   for (const [
     index,
     { id, shopId, itemId, currencyItemId, price },
-  ] of catalog.recyclePrices.entries()) {
+  ] of catalog.sellPrices.entries()) {
     const item = items.get(itemId);
-    const path = ["recyclePrices", index];
+    const path = ["sellPrices", index];
     if (id !== `${shopId}:${itemId}`) issue([...path, "id"], "Expected shop and item key");
     if (!shops.has(shopId)) issue([...path, "shopId"], "Unknown shop");
     if (!items.has(currencyItemId)) issue([...path, "currencyItemId"], "Unknown currency");
@@ -55,17 +55,17 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
       if (currencyItemId !== 200002) issue([...path, "currencyItemId"], "Expected Glims");
       const kind =
         item.kind === "dish" ? "ingredients" : item.kind === "creature" ? "creatureStars" : "base";
-      if (price.kind !== kind) issue([...path, "price"], `Expected ${kind} recycle price`);
-      if (item.kind === "dish" && !item.cooking)
-        issue([...path, "price"], "Dish recycle pricing requires a cooking recipe");
+      if (price.kind !== kind) issue([...path, "price"], `Expected ${kind} sell price`);
+      if (item.kind === "dish" && !item.cookingRecipe)
+        issue([...path, "price"], "Dish sell pricing requires a cooking recipe");
     } else if (shopId === "neighborWardrobe") {
       if (currencyItemId !== 200014)
         issue([...path, "currencyItemId"], "Expected wardrobe currency");
-      if (price.kind !== "base") issue([...path, "price"], "Expected base recycle price");
+      if (price.kind !== "base") issue([...path, "price"], "Expected base sell price");
       if (item.kind !== "clothing" && item.kind !== "appearance")
         issue([...path, "itemId"], "Expected player wear or appearance");
     } else {
-      issue([...path, "shopId"], "Shop does not support recycling");
+      issue([...path, "shopId"], "Shop does not support selling");
     }
   }
   const checkItems = (
@@ -98,19 +98,19 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
           issue([...path, "image"], `Missing blueprint illustration ${item.id}`);
         break;
       case "cookingRecipeItem": {
-        const product = items.get(item.productId);
-        if (product?.kind !== "dish" || !product.cooking)
-          issue([...path, "productId"], `Expected dish with cooking recipe ${item.productId}`);
+        const product = items.get(item.dishId);
+        if (product?.kind !== "dish" || !product.cookingRecipe)
+          issue([...path, "dishId"], `Expected dish with cooking recipe ${item.dishId}`);
         if (!item.image && !product?.image)
           issue([...path, "front"], `Missing usable foreground for cooking recipe item ${item.id}`);
         break;
       }
       case "inspoCard": {
-        const product = items.get(item.recipe.productId);
+        const product = items.get(item.craftingRecipe.productItemId);
         if (!product || product.kind === "reference" || product.id === item.id)
           issue(
-            [...path, "recipe", "productId"],
-            `Unknown formal product ${item.recipe.productId}`,
+            [...path, "craftingRecipe", "productItemId"],
+            `Unknown formal product ${item.craftingRecipe.productItemId}`,
           );
         if (!(product && product.kind !== "reference" && product.image) && !item.image)
           issue([...path, "front"], `Missing usable foreground for creation card ${item.id}`);
@@ -119,11 +119,10 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
             issue([...path, "inspoBoxId"], `Unknown creation card set ${item.inspoBoxId}`);
           usedInspoBoxs.add(item.inspoBoxId);
         }
-        checkItems(item.recipe.materials?.map((material) => material.itemId) ?? [], [
-          ...path,
-          "recipe",
-          "materials",
-        ]);
+        checkItems(
+          item.craftingRecipe.craftingMaterials?.map((material) => material.itemId) ?? [],
+          [...path, "craftingRecipe", "craftingMaterials"],
+        );
         break;
       }
       case "neighborOutfit":
@@ -152,29 +151,32 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
         for (const message of validateGrowth(item.growth)) issue([...path, "growth"], message);
         checkItems(growthPlantIds(item.growth), [...path, "growth", "stages"], ["plant"]);
         for (const [stageIndex, stage] of item.growth.stages.entries()) {
-          const stock = items.get(stage.id);
-          stageIds.add(stage.id);
+          const stock = items.get(stage.stageItemId);
+          stageIds.add(stage.stageItemId);
           if (!stock || !["growthStage", "plant", "cropPlant", "flowerPlant"].includes(stock.kind))
             issue(
-              [...path, "growth", "stages", stageIndex, "id"],
-              `Invalid growth stage ${stage.id}`,
+              [...path, "growth", "stages", stageIndex, "stageItemId"],
+              `Invalid growth stage ${stage.stageItemId}`,
             );
           if (
             (stock?.kind === "cropPlant" || stock?.kind === "flowerPlant") &&
-            stock.harvestItemId !== stage.plantId
+            stock.harvestItemId !== stage.relatedPlantId
           )
-            issue([...path, "growth", "stages", stageIndex, "plantId"], "Stage harvest mismatch");
+            issue(
+              [...path, "growth", "stages", stageIndex, "relatedPlantId"],
+              "Stage harvest mismatch",
+            );
         }
         break;
       case "dish":
-        item.cooking?.slots.forEach((slot, slotIndex) => {
-          const slotPath = [...path, "cooking", "slots", slotIndex];
+        item.cookingRecipe?.slots.forEach((slot, slotIndex) => {
+          const slotPath = [...path, "cookingRecipe", "slots", slotIndex];
           if (slot.kind === "tags") checkItems(slot.itemIds, [...slotPath, "itemIds"]);
           else if (!items.has(slot.itemId))
             issue([...slotPath, "itemId"], `Unknown item ${slot.itemId}`);
         });
-        if (item.cooking?.tastes)
-          unique(item.cooking.tastes, (taste) => taste, [...path, "cooking", "tastes"]);
+        if (item.cookingRecipe?.tastes)
+          unique(item.cookingRecipe.tastes, (taste) => taste, [...path, "cookingRecipe", "tastes"]);
         break;
     }
   });

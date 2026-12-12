@@ -15,7 +15,7 @@ export const filterKeys = [
   "rarities",
   "outfits",
   "colors",
-  "materials",
+  "materialTagIds",
   "styles",
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
@@ -29,7 +29,7 @@ const viewQuerySchema = base.extend({
   categories: idList,
   outfits: membershipList,
   colors: optionalIdList,
-  materials: optionalIdList,
+  materialTagIds: optionalIdList,
   styles: optionalIdList,
 });
 export type ViewQuery = z.output<typeof viewQuerySchema>;

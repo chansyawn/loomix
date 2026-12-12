@@ -11,7 +11,7 @@
 
 购买报价的直接交付物、货币与价格条件见[购买报价契约](src/catalog/purchase.ts)。收录条件见[业务确认与调查](../../tools/extraction/docs/business-investigation.md#购买报价)。
 
-回收渠道和金额结构见[回收价格契约](src/catalog/recycle.ts)。收录与证据边界见[业务确认与调查](../../tools/extraction/docs/business-investigation.md#回收价格)。
+出售渠道和金额结构见[出售价格契约](src/catalog/sell-price.ts)。收录与证据边界见[业务确认与调查](../../tools/extraction/docs/business-investigation.md#出售价格)。
 
 ## 资料集、图片与发布
 

@@ -19,7 +19,7 @@ export const rarityBackgrounds = [
   "var(--rarity-stellar)",
   "var(--rarity-miracle)",
 ];
-// 物品缩略图的品阶底色，奇迹品阶使用彩虹渐变。
+// 物品缩略图的稀有度底色，奇迹稀有度使用彩虹渐变。
 export const rarityThumbnailBackgrounds = [
   "#CBCAC6",
   "#83B4BA",
@@ -50,7 +50,7 @@ export function RarityMarker({ rarity }: { rarity: number }) {
   );
 }
 
-// 品阶底色缩略图容器，尺寸与圆角由调用方通过 className 决定。
+// 稀有度底色缩略图容器，尺寸与圆角由调用方通过 className 决定。
 export function RarityThumbnail({
   rarity,
   className,

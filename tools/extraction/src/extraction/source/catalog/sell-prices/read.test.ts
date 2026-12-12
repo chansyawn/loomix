@@ -1,11 +1,11 @@
 import { expect, test } from "vite-plus/test";
 import type { Catalog, Item } from "@loomix/schema/catalog";
 import { parseCatalog } from "@loomix/schema/catalog";
-import { verifyRecyclePrices } from "../../../../verify/recycle.ts";
+import { verifySellPrices } from "../../../../verify/sell-prices.ts";
 import { profile } from "../../../../profile.ts";
 import type { TableRow } from "../../../types.ts";
 import { Tables } from "../../decode/tables.ts";
-import { readRecyclePrices } from "./read.ts";
+import { readSellPrices } from "./read.ts";
 
 function fixture() {
   const base = {
@@ -40,7 +40,7 @@ function fixture() {
       kind: "dish",
       strength: null,
       effects: null,
-      cooking: {
+      cookingRecipe: {
         slots: [{ kind: "item", position: 1, itemId: 104 }],
         cookwareId: null,
         difficultyId: null,
@@ -102,14 +102,14 @@ function fixture() {
     purchaseOffers: [],
     collections: [],
     inspoBoxes: [],
-    recyclePrices: [],
+    sellPrices: [],
   } satisfies Catalog;
   return { catalog, tables, add };
 }
 
-test("按物品与渠道提取回收价格，菜肴仅记录计价方式", () => {
+test("按物品与渠道提取出售价格，菜肴仅记录计价方式", () => {
   const { catalog, tables } = fixture();
-  const { prices, proofs, diagnostics } = readRecyclePrices(tables, catalog.items);
+  const { prices, proofs, diagnostics } = readSellPrices(tables, catalog.items);
   expect(prices.map(({ id, price }) => [id, price])).toEqual([
     ["glennsGoods:101", { kind: "base", amount: 52 }],
     ["glennsGoods:102", { kind: "base", amount: 42 }],
@@ -120,20 +120,20 @@ test("按物品与渠道提取回收价格，菜肴仅记录计价方式", () =>
   ]);
   expect(diagnostics.amountRows.find(({ itemId }) => itemId === 106)?.listed).toBe(false);
   expect(diagnostics.mastery[0]?.saleBonusBasisPoints).toBe(1000);
-  const parsed = parseCatalog({ ...catalog, recyclePrices: prices });
-  verifyRecyclePrices(parsed, proofs, tables);
+  const parsed = parseCatalog({ ...catalog, sellPrices: prices });
+  verifySellPrices(parsed, proofs, tables);
   const first = prices[0]!;
-  expect(() => parseCatalog({ ...parsed, recyclePrices: [first, first] })).toThrow();
+  expect(() => parseCatalog({ ...parsed, sellPrices: [first, first] })).toThrow();
   expect(() =>
-    parseCatalog({ ...parsed, recyclePrices: [{ ...first, currencyItemId: 200014 }] }),
+    parseCatalog({ ...parsed, sellPrices: [{ ...first, currencyItemId: 200014 }] }),
   ).toThrow();
   expect(() =>
-    verifyRecyclePrices({ ...parsed, recyclePrices: prices.slice(1) }, proofs, tables),
-  ).toThrow("Published recycle prices match frozen sources");
+    verifySellPrices({ ...parsed, sellPrices: prices.slice(1) }, proofs, tables),
+  ).toThrow("Published sell prices match frozen sources");
 });
 
 test("金额重复配置冲突时中止提取", () => {
   const { catalog, tables, add } = fixture();
   add(334, { 0: 101, 14: 99 });
-  expect(() => readRecyclePrices(tables, catalog.items)).toThrow("Conflicting recycle amounts");
+  expect(() => readSellPrices(tables, catalog.items)).toThrow("Conflicting sell amounts");
 });

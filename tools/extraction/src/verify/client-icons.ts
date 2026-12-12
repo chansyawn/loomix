@@ -31,7 +31,7 @@ export function verifyClientIconSources(
   const difficulties = tables.byId(roots.recipeDifficulty);
   checkKeys(
     records.dishes.map((dish) => dish.id),
-    dishes.filter((dish) => dish.cooking).map((dish) => dish.id),
+    dishes.filter((dish) => dish.cookingRecipe).map((dish) => dish.id),
     "dish icons",
   );
   const effectIds = new Set<number>();

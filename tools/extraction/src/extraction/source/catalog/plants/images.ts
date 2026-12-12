@@ -46,7 +46,7 @@ export function plantingImageCandidates(
 ) {
   const ids = new Set([
     ...plants.seeds.map((seed) => seed.id),
-    ...plants.growths.flatMap((growth) => growth.stages.map((stage) => stage.id)),
+    ...plants.growths.flatMap((growth) => growth.stages.map((stage) => stage.stageItemId)),
   ]);
   const rows = context.tables.byId(
     profile.roots.ui,
@@ -78,9 +78,11 @@ export function plantingImageCandidates(
     "seed",
   );
   const stages = candidates(
-    [...new Set(plants.growths.flatMap((growth) => growth.stages.map((stage) => stage.id)))].sort(
-      (a, b) => a - b,
-    ),
+    [
+      ...new Set(
+        plants.growths.flatMap((growth) => growth.stages.map((stage) => stage.stageItemId)),
+      ),
+    ].sort((a, b) => a - b),
     "stage",
   );
   return { seeds, stages, audit };

@@ -16,7 +16,7 @@ function StageThumbnail({ stage, position }: { stage: Stage; position?: number }
   const origin = useOmnidexOrigin();
   return (
     <Link
-      {...omnidexEntryLocation(stage)}
+      {...omnidexEntryLocation({ id: stage.stageItemId })}
       state={{ omnidexOrigin: origin }}
       className="block rounded-md outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
     >
@@ -38,7 +38,7 @@ function StageSequence({ stages }: { stages: Stage[] }) {
   return (
     <ol className={cn(stageRow, "overflow-x-auto")}>
       {stages.map((stage, index) => (
-        <li key={`${stage.id}-${index}`} className="relative">
+        <li key={`${stage.stageItemId}-${index}`} className="relative">
           {index > 0 && (
             <ArrowRightIcon
               aria-hidden="true"
@@ -48,7 +48,9 @@ function StageSequence({ stages }: { stages: Stage[] }) {
           <StageThumbnail
             stage={stage}
             position={
-              stages.some((other) => other.id !== stage.id && other.name === stage.name)
+              stages.some(
+                (other) => other.stageItemId !== stage.stageItemId && other.name === stage.name,
+              )
                 ? index + 1
                 : undefined
             }
@@ -71,7 +73,7 @@ function CropStages({ growth }: { growth: Extract<PlantGrowth, { kind: "crop" }>
         <h3 className="text-sm font-medium text-muted-foreground">{m.mature_form()}</h3>
         <ul className={cn(stageRow, "flex-wrap gap-y-2")}>
           {mature.map((stage) => (
-            <li key={stage.id}>
+            <li key={stage.stageItemId}>
               <StageThumbnail stage={stage} />
             </li>
           ))}

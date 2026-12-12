@@ -216,7 +216,7 @@ test("种子引用正式阶段，缺图原因归属阶段物品", () => {
       image: { use: seed.id },
       growth: {
         kind: "staged",
-        stages: [{ id: 3, plantId: 2 }],
+        stages: [{ stageItemId: 3, relatedPlantId: 2 }],
       },
     },
     { ...material(3), kind: "growthStage", image: { use: stage.id } },

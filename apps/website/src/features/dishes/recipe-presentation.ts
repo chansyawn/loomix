@@ -2,8 +2,8 @@ import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import type { IngredientExpression, RecipeSlot } from "@loomix/schema/catalog";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { RecycleDisplayPrice } from "@/features/shops/recycle-price";
-import { recycleSortAmount } from "@/features/shops/recycle-price";
+import type { SellDisplayPrice } from "@/features/shops/sell-price";
+import { sellSortAmount } from "@/features/shops/sell-price";
 import type { RecipeIngredient } from "./detail";
 
 export type RecipeConditionToken =
@@ -32,8 +32,8 @@ export const recipeCandidateSortOptions = {
   "rarity-desc": m.sort_rarity_desc,
   "name-asc": m.sort_pinyin_asc,
   "name-desc": m.sort_pinyin_desc,
-  "price-asc": m.sort_recycle_asc,
-  "price-desc": m.sort_recycle_desc,
+  "price-asc": m.sort_sell_asc,
+  "price-desc": m.sort_sell_desc,
 };
 export type RecipeCandidateSort = keyof typeof recipeCandidateSortOptions;
 
@@ -42,7 +42,7 @@ const byName = () => new Intl.Collator(getLocale(), { collation: "pinyin", numer
 export function recipeCandidateQuery(
   keyword: string,
   sort: RecipeCandidateSort,
-  priceFor: (id: number) => RecycleDisplayPrice | undefined,
+  priceFor: (id: number) => SellDisplayPrice | undefined,
 ) {
   const search = keyword.trim();
   const matches = createNameMatcher(search);
@@ -53,7 +53,7 @@ export function recipeCandidateQuery(
   const amount = (item: RecipeIngredient) =>
     sort.startsWith("rarity")
       ? item.rarity
-      : recycleSortAmount(priceFor(item.id), descending ? "max" : "min");
+      : sellSortAmount(priceFor(item.id), descending ? "max" : "min");
 
   return <T extends RecipeIngredient>(candidates: readonly T[]) => {
     const found = search ? candidates.filter(({ name }) => matches(name)) : candidates;

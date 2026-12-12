@@ -31,14 +31,19 @@ export function readCookingItems(
     if (tables.uint(main, 2) !== profile.cookingRecipeItems.type) continue;
     const id = tables.id(main);
     const recipe = recipes.get(id);
-    const productId = tables.uint(recipe, 4);
+    const productItemId = tables.uint(recipe, 4);
     const sources = [tableSource(tables, main, [0, 2])];
     if (recipe) sources.push(tableSource(tables, recipe, [0, 4]));
-    if (productId === null || !dishIds.has(productId)) {
-      exclusions.push({ id, productId, reason: recipe ? "outside_dishes" : "no_recipe", sources });
+    if (productItemId === null || !dishIds.has(productItemId)) {
+      exclusions.push({
+        id,
+        productItemId,
+        reason: recipe ? "outside_dishes" : "no_recipe",
+        sources,
+      });
       continue;
     }
-    admitted.push({ id, productId, main, sources });
+    admitted.push({ id, dishId: productItemId, main, sources });
   }
   const display = tables.byId(
     profile.roots.ui,
@@ -48,7 +53,7 @@ export function readCookingItems(
   const background = profile.cookingRecipeItems.background;
   const proofs: SourceProof[] = [];
   const items = admitted.map(
-    ({ id, main, productId, sources }): ObservedItemOf<"cookingRecipeItem"> => {
+    ({ id, main, dishId, sources }): ObservedItemOf<"cookingRecipeItem"> => {
       const ui = display.get(id);
       const name = plainText(tables.text(main, 1));
       if (!name) throw new Error(`Missing cooking recipe item name ${id}`);
@@ -61,7 +66,7 @@ export function readCookingItems(
           : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }];
       for (const [field, value, sources] of [
         ["kind", "cookingRecipeItem", relation],
-        ["productId", productId, relation],
+        ["dishId", dishId, relation],
         ["name", name, evidenceSources(localizedSources(tables, main, [1]))],
         ["description", description, evidenceSources(localizedSources(tables, ui, [27]))],
         ["rarity", rarity, uiSource([0, 15])],
@@ -82,7 +87,7 @@ export function readCookingItems(
         name,
         description,
         rarity,
-        productId,
+        dishId,
         tagIds: tagIds(id),
         image: { use: cardIcon(context, images, id, ui, uiSource([0, 5, 4])) },
         front: {

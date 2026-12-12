@@ -180,7 +180,7 @@ export function assemble(
   const fields = [
     ...acquisitionProofs,
     ...observations.purchaseProofs,
-    ...observations.recycleProofs,
+    ...observations.sellProofs,
     ...flowerProofs,
     ...buildDomainEvidence(
       dataset,

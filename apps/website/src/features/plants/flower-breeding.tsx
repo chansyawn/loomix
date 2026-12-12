@@ -166,7 +166,7 @@ function FlowerBreedingGraph({
             />
           );
         })}
-        {layout.links.map(({ junction, label, references, productId }) => (
+        {layout.links.map(({ junction, label, references, productItemId }) => (
           <div key={`${junction.x}:${junction.y}`}>
             <span
               aria-hidden="true"
@@ -191,7 +191,7 @@ function FlowerBreedingGraph({
                     ...(edgeX < junction.x ? { right: layout.width - edgeX } : { left: edgeX }),
                     top: junction.y - flowerCardHeight / 2,
                   }}
-                  highlighted={hoveredId === productId}
+                  highlighted={hoveredId === productItemId}
                 />
               );
             })}

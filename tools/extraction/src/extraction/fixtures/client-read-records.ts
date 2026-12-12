@@ -35,10 +35,10 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
       inspoBoxes: [],
       shops: [],
       purchaseOffers: [],
-      recyclePrices: [],
+      sellPrices: [],
     },
     purchaseProofs: [],
-    recycleProofs: [],
+    sellProofs: [],
     ingredientItemIds: [],
     neighbors: {
       commonUnlocks: [],
@@ -77,7 +77,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
         missingTvPages: [],
         emptyGroups: [],
       },
-      recycling: { amountRows: [], starRules: [], mastery: [] },
+      selling: { amountRows: [], starRules: [], mastery: [] },
       collection: {
         ...emptyCatalog(dataset.source),
         items: [],

@@ -90,7 +90,7 @@ test("原始标签名称、枚举及显示名不参与文本搜索", () => {
     expect(queryOmnidex(source, { ...emptyQuery(), q }).total).toBe(0);
   }
 });
-test("标签与文本、品阶取交集", () => {
+test("标签与文本、稀有度取交集", () => {
   const source = data();
   expect(
     queryOmnidex(source, {
@@ -107,7 +107,7 @@ test("标签与文本、品阶取交集", () => {
   }
   expect(filterGroups(source).map((group) => group.key)).toEqual(["tags", "rarities"]);
 });
-test("未知品阶在升降序都排后，查询URL可往返并压缩默认值", () => {
+test("未知稀有度在升降序都排后，查询URL可往返并压缩默认值", () => {
   const source = data();
   for (const sort of ["rarity-asc", "rarity-desc"] as const)
     expect(queryOmnidex(source, { ...emptyQuery(), sort }).rows.map((row) => row.id)).toEqual([
@@ -139,7 +139,7 @@ test.each([{ memberIds: [] }, { memberIds: null }])(
   },
 );
 
-test("只有集合时结果为空，动态筛选排除集合属性及空品阶", () => {
+test("只有集合时结果为空，动态筛选排除集合属性及空稀有度", () => {
   const { catalog, gameplayTags } = catalogFixture();
   addFixtureRecords(catalog, gameplayTags, ...groupRecords(null));
   const source = browseFixture(

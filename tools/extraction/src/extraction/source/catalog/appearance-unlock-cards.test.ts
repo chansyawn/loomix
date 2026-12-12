@@ -88,7 +88,7 @@ test("按同 ID 卡片配置准入并核验双层素材、正式目标和逐字�
       collections: [],
       inspoBoxes: [],
       purchaseOffers: [],
-      recyclePrices: [],
+      sellPrices: [],
       shops: [],
     },
     (use) =>

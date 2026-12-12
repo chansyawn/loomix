@@ -16,16 +16,18 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
       kind: "item" as const,
       record: item,
       recipes: item.inspoCards.map((recipe) => {
-        const materials =
-          recipe.materials?.flatMap(({ itemId, quantity }) => {
+        const craftingMaterials =
+          recipe.craftingMaterials?.flatMap(({ itemId, quantity }) => {
             const item = data.ingredientItemsById?.get(itemId);
             return item ? [{ itemId, quantity, item }] : [];
           }) ?? null;
         return {
           id: recipe.id,
           name: recipe.name,
-          materials,
-          materialsIncomplete: materials !== null && materials.length !== recipe.materials?.length,
+          craftingMaterials,
+          craftingMaterialsIncomplete:
+            craftingMaterials !== null &&
+            craftingMaterials.length !== recipe.craftingMaterials?.length,
         };
       }),
     };

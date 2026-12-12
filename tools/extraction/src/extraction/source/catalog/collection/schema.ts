@@ -22,7 +22,7 @@ function createCollectionDetailSchema() {
       .array(
         z.strictObject({
           parents: z.array(z.strictObject({ itemId: positive, quantity: positive })).min(1),
-          productId: positive,
+          productItemId: positive,
         }),
       )
       .nullable(),

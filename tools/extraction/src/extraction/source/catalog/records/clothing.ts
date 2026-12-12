@@ -13,7 +13,7 @@ export function buildClothingItem(
   const { main } = record;
   for (const [field, index] of [
     ["attributes.colors", 9],
-    ["attributes.materials", 11],
+    ["attributes.materialTags", 11],
     ["attributes.styles", 12],
   ] as const) {
     const keys = vocabulary.tags(main, index);

@@ -17,7 +17,7 @@ test("菜谱与秘方从关联入口进入产物的菜谱卡章节，缺图时�
   const dish = {
     kind: "dish",
     image: { assetId: "dish.webp", variant: "icon" },
-    cooking: {
+    cookingRecipe: {
       slots: [],
       cookware: null,
       difficultyId: null,
@@ -41,10 +41,10 @@ test("菜谱与秘方从关联入口进入产物的菜谱卡章节，缺图时�
       ...card,
       id: 2110065,
       name: "菜谱：菌菇汤",
-      productId: 2010065,
+      dishId: 2010065,
       image: { assetId: "card.webp", variant: "icon" },
     },
-    { ...card, id: 2110056, name: "秘方：竹香苹果冰", productId: 2010056 },
+    { ...card, id: 2110056, name: "秘方：竹香苹果冰", dishId: 2010056 },
   );
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   expect(data.index.rows.map(({ id }) => id)).toEqual([2010056, 2010065]);
@@ -102,7 +102,7 @@ test("同一家具的卡片各自关联卡集提示和来源树木", () => {
   const { catalog, gameplayTags } = catalogFixture();
   const card = {
     kind: "inspoCard",
-    recipe: { productId: 1, materials: null },
+    craftingRecipe: { productItemId: 1, craftingMaterials: null },
     front: { background: { assetId: "card.webp", variant: "card-background" } },
   };
   addFixtureRecords(
@@ -163,7 +163,7 @@ test("共享目录为植物、种子和系列保留独立详情及公共字段",
             matureStages: [{ stageId: 21, tag: null, rank: null }],
             witheredStageId: null,
             harvestCount: 1,
-            stages: [{ id: 21, name: "成熟", image: null, plantId: 1 }],
+            stages: [{ stageItemId: 21, name: "成熟", image: null, relatedPlantId: 1 }],
           },
         }),
       ],

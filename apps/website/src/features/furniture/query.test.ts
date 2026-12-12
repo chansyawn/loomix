@@ -19,7 +19,7 @@ function item(
     furnitureType: null,
     size: null,
     colors: null,
-    materials: null,
+    materialTags: null,
     inspoCards: [],
     ...fields,
   };
@@ -31,7 +31,7 @@ const items: FurnitureItem[] = [
     classificationTags: [{ value: "208", label: "其他" }],
     furnitureType: { id: 201, label: "制作台" },
     colors: [{ value: "20026", label: "棕色" }],
-    materials: [
+    materialTags: [
       { value: "31001", label: "金属" },
       { value: "31002", label: "木制" },
     ],
@@ -41,7 +41,7 @@ const items: FurnitureItem[] = [
     classificationTags: [{ value: "202", label: "起居" }],
     furnitureType: { id: 5, label: "椅子" },
     colors: [{ value: "20024", label: "白色" }],
-    materials: [{ value: "31002", label: "木制" }],
+    materialTags: [{ value: "31002", label: "木制" }],
   }),
   item(3, "黄色木灯", {
     rarity: 2,
@@ -51,7 +51,7 @@ const items: FurnitureItem[] = [
       { value: "20005", label: "黄色" },
       { value: "20024", label: "白色" },
     ],
-    materials: [
+    materialTags: [
       { value: "31001", label: "金属" },
       { value: "31002", label: "木制" },
     ],
@@ -61,14 +61,14 @@ const items: FurnitureItem[] = [
     classificationTags: [{ value: "202", label: "起居" }],
     furnitureType: { id: 5, label: "椅子" },
     colors: [{ value: "20005", label: "黄色" }],
-    materials: [{ value: "31001", label: "金属" }],
+    materialTags: [{ value: "31001", label: "金属" }],
   }),
   item(5, "白色木花盆", {
     rarity: 1,
     classificationTags: [{ value: "206", label: "绿植" }],
     furnitureType: { id: 31, label: "花盆" },
     colors: [{ value: "20024", label: "白色" }],
-    materials: [{ value: "31002", label: "木制" }],
+    materialTags: [{ value: "31002", label: "木制" }],
   }),
   item(6, "未分类家具"),
   item(7, "Alpha Shelf", {
@@ -76,7 +76,7 @@ const items: FurnitureItem[] = [
     classificationTags: [{ value: "202", label: "起居" }],
     furnitureType: { id: 32, label: "置物架" },
     colors: [{ value: "20006", label: "蓝色" }],
-    materials: [{ value: "31002", label: "木制" }],
+    materialTags: [{ value: "31002", label: "木制" }],
   }),
 ];
 const sets: FurnitureSet[] = [
@@ -129,7 +129,7 @@ describe("furniture catalog", () => {
     const result = queryFurniture(data, "items", {
       ...emptyQuery(),
       colors: ["20024", "20005"],
-      materials: ["31002"],
+      materialTagIds: ["31002"],
       categories: ["202", "205"],
     });
     expect(ids(result.rows)).toEqual([2, 3]);

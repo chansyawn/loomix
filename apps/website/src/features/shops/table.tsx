@@ -18,7 +18,7 @@ import {
   TableRow,
 } from "@/ui/components/table";
 import type { ShopView, ShopRow } from "./data";
-import { MissingPrice, RecycleValue } from "./price-values";
+import { MissingPrice, SellValue } from "./price-values";
 import { PurchaseQuotes } from "./purchase-quotes";
 import type { ShopSearch, shopSortOptions } from "./query";
 import { PriceSortHeader, ToggleSortHeader, type SortChange } from "./sort-header";
@@ -53,7 +53,7 @@ export function ShopPriceTable({
   search: ShopSearch;
   onSort: SortChange;
 }) {
-  const { hasPurchase, hasRecycle } = data;
+  const { hasPurchase, hasSell } = data;
   const shopId = data.shop.id;
   const wardrobe = shopId === "neighborWardrobe";
   const glenns = shopId === "glennsGoods";
@@ -71,8 +71,8 @@ export function ShopPriceTable({
     ...(categoryColumn ? [{ id: "category", width: wardrobe ? 80 : 72 }] : []),
     ...(wardrobe ? [{ id: "wearer", width: 80 }] : []),
     ...(hasPurchase ? [{ id: "purchase", width: purchaseWidth }] : []),
-    ...(hasRecycle
-      ? [{ id: "recycle", width: data.sortableRecycleKinds.has("creatureStars") ? 176 : 96 }]
+    ...(hasSell
+      ? [{ id: "sell", width: data.sortableSellKinds.has("creatureStars") ? 176 : 96 }]
       : []),
   ];
   const minWidth = columns.reduce((total, column) => total + column.width, 0);
@@ -113,10 +113,10 @@ export function ShopPriceTable({
                 onSort={onSort}
               />
             )}
-            {hasRecycle && (
+            {hasSell && (
               <ToggleSortHeader
-                label={m.recycle_price()}
-                sort={options.recycle}
+                label={m.sell_price()}
+                sort={options.sell}
                 selection={search}
                 onSort={onSort}
               />
@@ -128,7 +128,7 @@ export function ShopPriceTable({
           categoryColumn={categoryColumn}
           columnCount={columns.length}
           hasPurchase={hasPurchase}
-          hasRecycle={hasRecycle}
+          hasSell={hasSell}
           shop={data.shop}
         />
       </Table>
@@ -141,14 +141,14 @@ function ShopPriceRows({
   categoryColumn,
   columnCount,
   hasPurchase,
-  hasRecycle,
+  hasSell,
   shop,
 }: {
   rows: ShopRow[];
   categoryColumn: CategoryColumn | undefined;
   columnCount: number;
   hasPurchase: boolean;
-  hasRecycle: boolean;
+  hasSell: boolean;
   shop: Shop;
 }) {
   "use no memo";
@@ -223,9 +223,9 @@ function ShopPriceRows({
               )}
             </TableCell>
           )}
-          {hasRecycle && (
+          {hasSell && (
             <TableCell className="wrap-anywhere whitespace-normal">
-              {row.recycle ? <RecycleValue {...row.recycle} /> : <MissingPrice />}
+              {row.sell ? <SellValue {...row.sell} /> : <MissingPrice />}
             </TableCell>
           )}
         </TableRow>

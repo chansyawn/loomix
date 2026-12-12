@@ -19,6 +19,8 @@
   "material": "材质",
   "style": "风格",
   "size": "尺寸",
+  "rarity": "稀有度",
+  "sell_price": "出售价格",
   "label_rarity_common": "普通",
   "label_rarity_uncommon": "优质",
   "label_rarity_rare": "珍稀",

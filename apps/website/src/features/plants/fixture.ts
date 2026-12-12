@@ -70,11 +70,11 @@ export function plantSeedFixture(fields: Partial<PlantSeed> = {}): PlantSeed {
     acquisitionHints: null,
     growth: {
       kind: "staged",
-      stages: plantIds.map((plantId) => ({
-        id: plantId + 1000,
+      stages: plantIds.map((relatedPlantId) => ({
+        stageItemId: relatedPlantId + 1000,
         name: "植株",
         image: null,
-        plantId,
+        relatedPlantId,
       })),
     },
     ...fields,

@@ -109,7 +109,7 @@ export function readInspoCards(
     }),
   );
   const cards = recipes.map(
-    ({ id, inspoBoxId, row, productId, materials }): ObservedItemOf<"inspoCard"> => {
+    ({ id, inspoBoxId, row, productItemId, craftingMaterials }): ObservedItemOf<"inspoCard"> => {
       const mainRow = main.get(id)!;
       const uiRow = ui.get(id);
       const name = plainText(tables.text(mainRow, 1));
@@ -133,13 +133,13 @@ export function readInspoCards(
             true,
           )
         : null;
-      const recipe = { productId, materials };
+      const craftingRecipe = { productItemId, craftingMaterials };
       proof("item", id, "kind", "inspoCard", tableFields(mainRow, 2));
       proof("item", id, "name", name, source(mainRow, 1));
       proof("item", id, "description", description, source(uiRow, 27));
       proof("item", id, "rarity", rarity, tableFields(uiRow, 15));
       proof("item", id, "inspoBoxId", inspoBoxId, tableFields(row, 3));
-      proof("item", id, "recipe", recipe, tableFields(row, ...recipeFields));
+      proof("item", id, "craftingRecipe", craftingRecipe, tableFields(row, ...recipeFields));
       return {
         id,
         kind: "inspoCard",
@@ -150,7 +150,7 @@ export function readInspoCards(
         image: { use: icon },
         front: { background: background ? { use: background } : null },
         inspoBoxId,
-        recipe,
+        craftingRecipe,
       };
     },
   );

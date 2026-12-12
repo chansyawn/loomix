@@ -29,7 +29,7 @@ export function omnidexColumns() {
     ...(
       [
         ["colors", m.color()],
-        ["materials", m.material()],
+        ["materialTags", m.material()],
         ["styles", m.style()],
       ] as const
     ).map(([key, label]) =>

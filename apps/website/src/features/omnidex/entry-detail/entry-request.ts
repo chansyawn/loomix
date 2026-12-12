@@ -15,9 +15,9 @@ import { omnidexGameplayUses } from "@/features/omnidex/entry-detail/gameplay-us
 import { projectItemRelations } from "@/features/omnidex/entry-detail/item-relations";
 import { hairstylePalette } from "@/features/clothing/hair-dyeing";
 import { isToolSkin } from "@/features/clothing/tool-skin";
-import { itemRecycleQuotes, type ShopRecycleQuote } from "@/features/shops/quotes";
+import { itemSellQuotes, type ShopSellQuote } from "@/features/shops/quotes";
 import { omnidexCardDetails, type CardDetailsIndex } from "./card-data";
-import type { IngredientRecyclePrices } from "@/features/dishes/ingredient-prices";
+import type { IngredientSellPrices } from "@/features/dishes/ingredient-prices";
 import { readWebsiteView } from "@/features/resources/views";
 
 export type OmnidexDetailDocument = {
@@ -27,9 +27,9 @@ export type OmnidexDetailDocument = {
   overview: ReturnType<typeof entryOverview>;
   defaultReturnLocation?: { to: "/clothing"; search: { view: "toolSkins" } };
   quotes?: ShopPurchaseQuotes[];
-  recycle?: ShopRecycleQuote[];
+  sell?: ShopSellQuote[];
   cardDetails?: CardDetailsIndex;
-  ingredientPrices?: IngredientRecyclePrices;
+  ingredientPrices?: IngredientSellPrices;
   uses?: ReturnType<typeof omnidexGameplayUses>;
   owner?: ReturnType<typeof projectOutfitNeighbor>;
   hairDyeing?: ReturnType<typeof hairstylePalette>;
@@ -75,13 +75,13 @@ function omnidexItemDetails(
 ) {
   const { id } = record;
   const neighborId = record.kind === "neighborOutfit" ? record.neighborId : null;
-  const { recyclePrices, shops, items } = data.index.catalog;
+  const { sellPrices, shops, items } = data.index.catalog;
   return {
     defaultReturnLocation: isToolSkin(record)
       ? ({ to: "/clothing", search: { view: "toolSkins" } } as const)
       : undefined,
     quotes: data.view.purchaseQuotes.get(id),
-    recycle: itemRecycleQuotes(recyclePrices, id, shops, items, data.index.image),
+    sell: itemSellQuotes(sellPrices, id, shops, items, data.index.image),
     ...omnidexCardDetails(data, model),
     uses: omnidexGameplayUses(data, id),
     owner:

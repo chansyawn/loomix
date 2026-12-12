@@ -97,7 +97,7 @@ test("槽号允许空档，同一物品可被指定或作为唯一候选", () =>
     itemIds: [24],
     expression: { kind: "tag" as const, tagId: 10 },
   };
-  const cooking = {
+  const cookingRecipe = {
     difficultyId: null,
     cookwareId: null,
     difficulty: null,
@@ -107,7 +107,7 @@ test("槽号允许空档，同一物品可被指定或作为唯一候选", () =>
     slots: [fixed, tags],
     chanceSource: null,
   };
-  expect(CookingRecipeSchema.parse(cooking)).toEqual(cooking);
+  expect(CookingRecipeSchema.parse(cookingRecipe)).toEqual(cookingRecipe);
   for (const slots of [
     [tags, fixed],
     [fixed, fixed],
@@ -116,9 +116,9 @@ test("槽号允许空档，同一物品可被指定或作为唯一候选", () =>
     [{ ...tags, itemIds: [24, 24] }],
     [{ ...fixed, itemIds: [24] }],
   ])
-    expect(CookingRecipeSchema.safeParse({ ...cooking, slots }).success).toBe(false);
+    expect(CookingRecipeSchema.safeParse({ ...cookingRecipe, slots }).success).toBe(false);
   const dataset = datasetFixture();
-  dataset.catalog.items = [{ ...dish(2), cooking }];
+  dataset.catalog.items = [{ ...dish(2), cookingRecipe }];
   expect(messages(dataset)).toContain("Unknown item 24");
   dataset.catalog.items.push(reference(24));
   expect(messages(dataset)).not.toContain("Unknown item 24");
@@ -131,12 +131,12 @@ test("菜谱物品关联有烹饪配置的菜肴，卡面可引用成品图", ()
   const card: ItemOf<"cookingRecipeItem"> = {
     ...material(1),
     kind: "cookingRecipeItem",
-    productId: 2,
+    dishId: 2,
     front: { background: { assetId: "recipe-bg", variant: "card-background" } },
   };
   dataset.catalog.items = [card, product];
   expect(messages(dataset)).toContain("Expected dish with cooking recipe 2");
-  product.cooking = {
+  product.cookingRecipe = {
     chanceSource: null,
     slots: [],
     tastes: null,
@@ -150,7 +150,7 @@ test("菜谱物品关联有烹饪配置的菜肴，卡面可引用成品图", ()
   expect(referencedImages(dataset)).toContainEqual(card.front.background);
   product.image = null;
   expect(messages(dataset)).toContain("Missing usable foreground for cooking recipe item 1");
-  card.productId = 1;
+  card.dishId = 1;
   expect(messages(dataset)).toContain("Expected dish with cooking recipe 1");
 });
 
@@ -160,7 +160,7 @@ test("创想卡缺少卡底时保留配方及可用成品图", () => {
     ...material(1),
     kind: "inspoCard",
     inspoBoxId: null,
-    recipe: { productId: 2, materials: [{ itemId: 3, quantity: 5 }] },
+    craftingRecipe: { productItemId: 2, craftingMaterials: [{ itemId: 3, quantity: 5 }] },
     front: { background: null },
   };
   const product: ItemOf<"furniture"> = {
@@ -241,7 +241,7 @@ test("物品和集合的正式契约拒绝旧获取字段", () => {
     inspoBoxes: [],
     shops: [],
     purchaseOffers: [],
-    recyclePrices: [],
+    sellPrices: [],
   };
   expect(CatalogSchema.parse(catalog)).toEqual(catalog);
   expect(() =>
@@ -377,7 +377,7 @@ test("创想卡要求可展示正面，并在独立空间校验卡集", () => {
     kind: "inspoCard",
     front: { background: base },
     inspoBoxId: 2,
-    recipe: { productId: 2, materials: [{ itemId: 3, quantity: 4 }] },
+    craftingRecipe: { productItemId: 2, craftingMaterials: [{ itemId: 3, quantity: 4 }] },
   };
   dataset.catalog.items.push(card, product, reference(3));
   dataset.catalog.inspoBoxes.push({
@@ -479,7 +479,7 @@ test("种子内嵌生长配置，阶段必须指向正式植物", () => {
   const dataset = datasetFixture();
   const growth = {
     kind: "staged" as const,
-    stages: [{ id: 20, plantId: 1 }],
+    stages: [{ stageItemId: 20, relatedPlantId: 1 }],
   };
   dataset.catalog.items.push(reference(1), seed(10, growth), {
     ...material(20),

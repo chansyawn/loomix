@@ -6,11 +6,7 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import type { shopLocation } from "./location";
 import { QuoteTooltip, type QuoteTooltipDetails } from "./quote-tooltip";
 import type { PriceCurrency } from "./quotes";
-import {
-  baseRecycleAmount,
-  cookingMasteryMultipliers,
-  type RecycleDisplayPrice,
-} from "./recycle-price";
+import { baseSellAmount, cookingMasteryMultipliers, type SellDisplayPrice } from "./sell-price";
 
 const numbers = () => new Intl.NumberFormat(getLocale());
 const effectiveMultipliers = () =>
@@ -29,8 +25,8 @@ const [minMastery, , , maxMastery] = cookingMasteryMultipliers;
 
 export type PriceShopLink = ReturnType<typeof shopLocation> & { label: string };
 
-type RecycleValueProps = {
-  price: RecycleDisplayPrice;
+type SellValueProps = {
+  price: SellDisplayPrice;
   currency: PriceCurrency;
   shopLink?: PriceShopLink;
 };
@@ -41,7 +37,7 @@ function matchesStandardStarMultipliers(amounts: readonly [number, number, numbe
   );
 }
 
-function RecycleStars({ stars }: { stars: number }) {
+function SellStars({ stars }: { stars: number }) {
   return (
     <span role="img" aria-label={m.readable_stars({ stars })} className="flex items-center gap-1">
       {Array.from({ length: stars }, (_, position) => (
@@ -120,7 +116,7 @@ function dishPriceFormula(amounts: number[], multiplier: number, total: number) 
   return `R((${terms}) × ${multiplier.toFixed(2)}) = ${numbers().format(total)}`;
 }
 
-export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
+export function SellValue({ price, currency, shopLink }: SellValueProps) {
   if (price.kind === "ingredients") {
     const { estimate } = price;
     const text = estimate
@@ -174,7 +170,7 @@ export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
   const showMultipliers = matchesStandardStarMultipliers(price.amounts);
   return (
     <ul
-      aria-label={m.star_recycle_prices()}
+      aria-label={m.star_sell_prices()}
       className="inline-flex items-center gap-1.5 whitespace-nowrap"
     >
       {price.amounts.map((amount, index) => {
@@ -187,7 +183,7 @@ export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
           }),
           lines: [
             <span className="flex items-center gap-2">
-              <RecycleStars stars={stars} />
+              <SellStars stars={stars} />
               {showMultipliers ? (
                 <span className="tabular-nums">{`×${creatureStarMultiplierLabels[index]}`}</span>
               ) : null}
@@ -204,9 +200,9 @@ export function RecycleValue({ price, currency, shopLink }: RecycleValueProps) {
   );
 }
 
-export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueProps) {
-  if (price.kind === "ingredients") return <MissingPrice label={m.no_fixed_recycle_price()} />;
-  const base = baseRecycleAmount(price);
+export function CompactSellValue({ price, currency, shopLink }: SellValueProps) {
+  if (price.kind === "ingredients") return <MissingPrice label={m.no_fixed_sell_price()} />;
+  const base = baseSellAmount(price);
   if (price.kind === "base") {
     return <Money amount={base} currency={currency} shopLink={shopLink} />;
   }
@@ -225,7 +221,7 @@ export function CompactRecycleValue({ price, currency, shopLink }: RecycleValueP
               : "—";
           return (
             <span key={stars} className="col-span-4 grid grid-cols-subgrid items-center">
-              <RecycleStars stars={stars} />
+              <SellStars stars={stars} />
               <span className="text-right">{multiplier}</span>
               <span className="col-span-2 grid grid-cols-subgrid items-center gap-x-1">
                 <CurrencyIcon currency={currency} />

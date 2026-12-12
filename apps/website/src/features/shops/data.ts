@@ -8,7 +8,7 @@ import {
   hasCatalogItemDetail,
   type Catalog,
   type ListedItem,
-  type RecyclePriceValue,
+  type SellPriceValue,
   type Shop,
   type ShopId,
 } from "@loomix/schema/catalog";
@@ -18,7 +18,7 @@ import { createCardProjector, type CardReference } from "@/features/omnidex/card
 import { indexListedItems } from "@/features/omnidex/data/listed-items";
 import { cardReferenceLocation } from "@/features/omnidex/entry-location";
 import { defaultShopId, shopOrder } from "./location";
-import { createRecyclePricePresenter, type RecycleDisplayPrice } from "./recycle-price";
+import { createSellPricePresenter, type SellDisplayPrice } from "./sell-price";
 import {
   commonPurchaseNote,
   groupOffers,
@@ -40,16 +40,16 @@ export type ShopRow = {
   card?: CardReference & { location: ReturnType<typeof cardReferenceLocation> };
   purchase: PurchaseQuote[];
   purchaseRangesByCurrency: Map<number, { min: number; max: number }>;
-  recycle?: { price: RecycleDisplayPrice; currency: PriceCurrency };
+  sell?: { price: SellDisplayPrice; currency: PriceCurrency };
 };
 
 export type ShopView = {
   shop: Shop;
   rowsByItemId: Map<number, ShopRow>;
   hasPurchase: boolean;
-  hasRecycle: boolean;
+  hasSell: boolean;
   purchaseCurrencies: Map<number, PriceCurrency>;
-  sortableRecycleKinds: Set<RecyclePriceValue["kind"]>;
+  sortableSellKinds: Set<SellPriceValue["kind"]>;
 };
 
 function wardrobeCategory(item: ListedItem, tags: GameplayTagIndex): Choice | null {
@@ -77,9 +77,9 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: Ga
         shop,
         rowsByItemId: new Map(),
         hasPurchase: false,
-        hasRecycle: false,
+        hasSell: false,
         purchaseCurrencies: new Map(),
-        sortableRecycleKinds: new Set(),
+        sortableSellKinds: new Set(),
       },
     ]),
   );
@@ -150,17 +150,17 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: Ga
     row.purchaseRangesByCurrency.set(currencyItemId, range);
   }
 
-  const presentRecyclePrice = createRecyclePricePresenter(catalog.recyclePrices);
-  for (const { itemId, shopId, currencyItemId, price } of catalog.recyclePrices) {
+  const presentSellPrice = createSellPricePresenter(catalog.sellPrices);
+  for (const { itemId, shopId, currencyItemId, price } of catalog.sellPrices) {
     const data = shops.get(shopId);
     const item = listed.get(itemId);
     const currency = items.get(currencyItemId);
     if (!data || !item || !currency) continue;
-    const displayPrice = presentRecyclePrice(price, item);
-    shopRow(data, item).recycle = { price: displayPrice, currency: priceCurrency(currency, image) };
-    data.hasRecycle = true;
+    const displayPrice = presentSellPrice(price, item);
+    shopRow(data, item).sell = { price: displayPrice, currency: priceCurrency(currency, image) };
+    data.hasSell = true;
     if (displayPrice.kind !== "ingredients" || displayPrice.estimate) {
-      data.sortableRecycleKinds.add(displayPrice.kind);
+      data.sortableSellKinds.add(displayPrice.kind);
     }
   }
 

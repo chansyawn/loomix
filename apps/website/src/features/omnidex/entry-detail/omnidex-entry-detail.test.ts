@@ -93,7 +93,7 @@ function setup(
       name: "创想卡：庭院木桥",
       inspoBoxId: null,
       front: { background: null },
-      recipe: { productId: 60, materials: null },
+      craftingRecipe: { productItemId: 60, craftingMaterials: null },
     },
     {
       kind: "appearanceUnlockCard",
@@ -107,7 +107,7 @@ function setup(
       id: 63,
       name: "花果茶",
       image: { assetId: `assets/${"c".repeat(64)}.webp`, variant: "icon" },
-      cooking: {
+      cookingRecipe: {
         difficultyId: null,
         cookwareId: null,
         difficulty: null,
@@ -130,7 +130,7 @@ function setup(
       kind: "cookingRecipeItem",
       id: 64,
       name: "菜谱：花果茶",
-      productId: 63,
+      dishId: 63,
       front: {
         background: { assetId: `assets/${"d".repeat(64)}.webp`, variant: "card-background" },
       },
@@ -187,7 +187,7 @@ function setup(
       price: { kind: "fixed", amount: 100 },
     },
   );
-  catalog.recyclePrices.push(
+  catalog.sellPrices.push(
     ...[61, 64].map((itemId) => ({
       id: `glennsGoods:${itemId}`,
       shopId: "glennsGoods" as const,
@@ -350,7 +350,7 @@ test.each([
   [60, 61, true, true],
   [40, 62, true, false],
   [63, 64, false, true],
-] as const)("图鉴详情 %i 按卡片 %i 的身份读取下方报价", async (id, cardId, purchase, recycle) => {
+] as const)("图鉴详情 %i 按卡片 %i 的身份读取下方报价", async (id, cardId, purchase, sell) => {
   const router = setup(`/omnidex/${id}`);
   await router.load();
   const entry = detailLoaderData(router);
@@ -360,16 +360,14 @@ test.each([
   expect(card?.purchase?.[0]?.prices[0]?.price).toEqual(
     purchase ? { kind: "fixed", amount: 500 } : undefined,
   );
-  expect(card?.recycle.map(({ price }) => price)).toEqual(
-    recycle ? [{ kind: "base", amount: 10 }] : [],
-  );
+  expect(card?.sell.map(({ price }) => price)).toEqual(sell ? [{ kind: "base", amount: 10 }] : []);
   expect(entry?.quotes).toBeUndefined();
-  expect(entry?.recycle?.map(({ price }) => price)).toMatchObject(
+  expect(entry?.sell?.map(({ price }) => price)).toMatchObject(
     id === 63 ? [{ kind: "ingredients", estimate: { min: 4, max: 13 } }] : [],
   );
 });
 
-test("菜肴详情读取指定和候选食材的格连回收价，保留菜谱卡报价", async () => {
+test("菜肴详情读取指定和候选食材的格连出售价，保留菜谱卡报价", async () => {
   const router = setup("/omnidex/63#slot-2");
   await router.load();
   const entry = detailLoaderData(router);
@@ -381,9 +379,7 @@ test("菜肴详情读取指定和候选食材的格连回收价，保留菜谱�
       2: { currencyIndex: 0, price: { kind: "base", amount: 9 } },
     },
   });
-  expect(entry?.cardDetails?.[64]?.recycle).toMatchObject([
-    { price: { kind: "base", amount: 10 } },
-  ]);
+  expect(entry?.cardDetails?.[64]?.sell).toMatchObject([{ price: { kind: "base", amount: 10 } }]);
 });
 
 test.each([

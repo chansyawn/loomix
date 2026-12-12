@@ -80,13 +80,15 @@ export function assembleCatalog(
     ...ingredientIds,
     ...referencedItemIds,
     ...purchaseItemIds(observed),
-    ...observed.recyclePrices.map(({ currencyItemId }) => currencyItemId),
+    ...observed.sellPrices.map(({ currencyItemId }) => currencyItemId),
   ]);
   for (const item of items) {
     if (item.kind === "dish")
-      for (const id of item.cooking?.slots.flatMap(recipeSlotItemIds) ?? []) references.add(id);
+      for (const id of item.cookingRecipe?.slots.flatMap(recipeSlotItemIds) ?? [])
+        references.add(id);
     if (item.kind === "inspoCard")
-      for (const material of item.recipe.materials ?? []) references.add(material.itemId);
+      for (const material of item.craftingRecipe.craftingMaterials ?? [])
+        references.add(material.itemId);
     if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
     if (item.kind === "neighborOutfit" && item.playerItemId !== null)
       references.add(item.playerItemId);
@@ -102,7 +104,7 @@ export function assembleCatalog(
   return {
     shops: observed.shops,
     purchaseOffers: observed.purchaseOffers,
-    recyclePrices: observed.recyclePrices,
+    sellPrices: observed.sellPrices,
     items: selectedItems,
     collections: collections.sort((a, b) => a.id - b.id),
     inspoBoxes: inspoBoxes.sort((a, b) => a.id - b.id),

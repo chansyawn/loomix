@@ -110,7 +110,7 @@ export function readFertilizerBlend(
     const effects = effectRules.filter((rule) => rule.tags.some((tag) => tagNames.has(tag)));
     if (!scores.length && !effects.length) continue;
     const display = ui.get(itemId);
-    // 品阶随客户端物品配置 ID 固定。具备同系列不同品阶时，仍以各自的物品 ID 展示。
+    // 稀有度随客户端物品配置 ID 固定。具备同系列不同稀有度时，仍以各自的物品 ID 展示。
     if (!availableItemIds.has(itemId)) {
       if (display && tables.text(row, profile.fields.items.name)?.trim())
         unverifiedItemIds.push(itemId);

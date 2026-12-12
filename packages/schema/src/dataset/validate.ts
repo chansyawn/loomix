@@ -56,11 +56,11 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
       if (!neighborIds.has(item.neighborId))
         issue([...path, "neighborId"], `Unknown neighbor ${item.neighborId}`);
     if (item.kind === "dish")
-      item.cooking?.slots.forEach((slot, slotIndex) => {
+      item.cookingRecipe?.slots.forEach((slot, slotIndex) => {
         if (slot.kind !== "tags") return;
         for (const id of ingredientExpressionTagIds(slot.expression))
           if (!ingredientTags.has(id))
-            issue([...path, "cooking", "slots", slotIndex], `Unknown ingredient tag ${id}`);
+            issue([...path, "cookingRecipe", "slots", slotIndex], `Unknown ingredient tag ${id}`);
       });
   });
   unique(neighbors.neighbors, (neighbor) => neighbor.id, ["neighbors", "neighbors"]);

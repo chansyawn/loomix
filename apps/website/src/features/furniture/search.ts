@@ -16,7 +16,7 @@ export const filterKeys = [
   "rarities",
   "sets",
   "colors",
-  "materials",
+  "materialTagIds",
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
@@ -28,7 +28,7 @@ const viewQuerySchema = z.object({
   rarities: rarityList,
   sets: membershipList,
   colors: optionalIdList,
-  materials: optionalIdList,
+  materialTagIds: optionalIdList,
 });
 
 export type ViewQuery = z.output<typeof viewQuerySchema>;

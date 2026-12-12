@@ -1,23 +1,23 @@
 import {
   recipeSlotItemIds,
   type Item,
-  type RecyclePrice,
-  type RecyclePriceValue,
+  type SellPrice,
+  type SellPriceValue,
 } from "@loomix/schema/catalog";
 
 type PriceRange = { min: number; max: number };
 type DishPriceEstimate = PriceRange & { slots: PriceRange[] };
-type IngredientPrice = Extract<RecyclePriceValue, { kind: "ingredients" }>;
+type IngredientPrice = Extract<SellPriceValue, { kind: "ingredients" }>;
 
-export type RecycleDisplayPrice =
-  | Exclude<RecyclePriceValue, IngredientPrice>
+export type SellDisplayPrice =
+  | Exclude<SellPriceValue, IngredientPrice>
   | (IngredientPrice & { estimate?: DishPriceEstimate });
 
-export function baseRecycleAmount(price: Exclude<RecycleDisplayPrice, IngredientPrice>): number {
+export function baseSellAmount(price: Exclude<SellDisplayPrice, IngredientPrice>): number {
   return price.kind === "base" ? price.amount : price.amounts[0];
 }
 
-export function recycleSortAmount(price: RecycleDisplayPrice | undefined, bound: keyof PriceRange) {
+export function sellSortAmount(price: SellDisplayPrice | undefined, bound: keyof PriceRange) {
   if (price?.kind === "base") return price.amount;
   if (price?.kind === "creatureStars") {
     return bound === "min" ? Math.min(...price.amounts) : Math.max(...price.amounts);
@@ -28,7 +28,7 @@ export function recycleSortAmount(price: RecycleDisplayPrice | undefined, bound:
 export const cookingMasteryMultipliers = [1, 1.1, 1.15, 1.2] as const;
 const [minCookingMasteryMultiplier, , , maxCookingMasteryMultiplier] = cookingMasteryMultipliers;
 
-function indexIngredientPrices(records: readonly RecyclePrice[]) {
+function indexIngredientPrices(records: readonly SellPrice[]) {
   const prices = new Map<number, PriceRange>();
   for (const { shopId, itemId, price } of records) {
     if (shopId !== "glennsGoods") continue;
@@ -41,10 +41,14 @@ function indexIngredientPrices(records: readonly RecyclePrice[]) {
   return prices;
 }
 
-export function createRecyclePricePresenter(records: readonly RecyclePrice[]) {
+export function createSellPricePresenter(records: readonly SellPrice[]) {
   let ingredientPrices: ReturnType<typeof indexIngredientPrices> | undefined;
-  return (price: RecyclePriceValue, item: Item | undefined): RecycleDisplayPrice => {
-    if (price.kind !== "ingredients" || item?.kind !== "dish" || !item.cooking?.slots.length) {
+  return (price: SellPriceValue, item: Item | undefined): SellDisplayPrice => {
+    if (
+      price.kind !== "ingredients" ||
+      item?.kind !== "dish" ||
+      !item.cookingRecipe?.slots.length
+    ) {
       return price;
     }
 
@@ -52,7 +56,7 @@ export function createRecyclePricePresenter(records: readonly RecyclePrice[]) {
     const slots: PriceRange[] = [];
     let min = 0;
     let max = 0;
-    for (const slot of item.cooking.slots) {
+    for (const slot of item.cookingRecipe.slots) {
       let slotMin = Infinity;
       let slotMax = 0;
       for (const id of recipeSlotItemIds(slot)) {

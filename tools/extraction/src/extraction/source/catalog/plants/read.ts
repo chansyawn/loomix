@@ -96,12 +96,12 @@ function recordEvidence(
     else put("growth", field, value, sources, "elapsed_days_not_confirmed");
   }
   growth.stages.forEach((stage) => {
-    for (const field of ["id", "name", "plantId"] as const)
+    for (const field of ["stageItemId", "name", "relatedPlantId"] as const)
       put(
         "growth",
-        `stages.${stage.id}.${field}`,
+        `stages.${stage.stageItemId}.${field}`,
         stage[field],
-        [...sources, ...localizedSources(tables, main.get(stage.id), [0, 1])],
+        [...sources, ...localizedSources(tables, main.get(stage.stageItemId), [0, 1])],
         "no_confirmed_formal_plant_association",
       );
   });

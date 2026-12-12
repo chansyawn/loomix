@@ -14,17 +14,17 @@ const growth: Extract<PlantGrowth, { kind: "crop" }> = {
   regrowthStageIds: [11],
   witheredStageId: 14,
   stages: [
-    { id: 11, name: "幼苗", image: null, plantId: null },
-    { id: 12, name: "成熟", image: "first", plantId: 1 },
-    { id: 13, name: "成熟", image: "second", plantId: 1 },
-    { id: 14, name: "枯萎", image: null, plantId: null },
+    { stageItemId: 11, name: "幼苗", image: null, relatedPlantId: null },
+    { stageItemId: 12, name: "成熟", image: "first", relatedPlantId: 1 },
+    { stageItemId: 13, name: "成熟", image: "second", relatedPlantId: 1 },
+    { stageItemId: 14, name: "枯萎", image: null, relatedPlantId: null },
   ],
 };
 
 test("成长阶段串起苗期、代表成熟株和枯萎株，成熟形态列表保留配置顺序", () => {
   const stages = cropGrowthStages(growth);
-  expect(stages.sequence.map(({ id }) => id)).toEqual([11, 13, 14]);
-  expect(stages.mature.map(({ id }) => id)).toEqual([13, 12]);
+  expect(stages.sequence.map(({ stageItemId }) => stageItemId)).toEqual([11, 13, 14]);
+  expect(stages.mature.map(({ stageItemId }) => stageItemId)).toEqual([13, 12]);
   expect(stages.regrowth).toBe("repeat-initial");
   const seed = plantSeedFixture({ id: 10, growth });
   expect(plantMatureForms([seed], 1, []).map(({ stage }) => stage.image)).toEqual([
@@ -41,7 +41,7 @@ test.each([
     ...growth,
     matureStages: [growth.matureStages[0], { stageId: 12, ...normal }],
   });
-  expect(stages.sequence.map(({ id }) => id)).toEqual([11, 12, 14]);
+  expect(stages.sequence.map(({ stageItemId }) => stageItemId)).toEqual([11, 12, 14]);
 });
 
 test("保留全部种子来源，过滤其他产物、非成熟阶段和缺失阶段", () => {
@@ -60,11 +60,15 @@ test("保留全部种子来源，过滤其他产物、非成熟阶段和缺失�
     id: 20,
     growth: {
       ...growth,
-      stages: growth.stages.map((stage) => (stage.id === 12 ? { ...stage, plantId: 2 } : stage)),
+      stages: growth.stages.map((stage) =>
+        stage.stageItemId === 12 ? { ...stage, relatedPlantId: 2 } : stage,
+      ),
     },
   });
   const forms = plantMatureForms([first, second], 1, []);
-  expect(forms.map(({ stage, seeds }) => [stage.id, seeds.map((seed) => seed.id)])).toEqual([
+  expect(
+    forms.map(({ stage, seeds }) => [stage.stageItemId, seeds.map((seed) => seed.id)]),
+  ).toEqual([
     [13, [10, 20]],
     [12, [10]],
   ]);
@@ -73,7 +77,7 @@ test("保留全部种子来源，过滤其他产物、非成熟阶段和缺失�
 
 test("仅省略与来源植株编号、名称和图片均相同的形态，保留同编号的变体", () => {
   const stock = { id: 12, name: "番茄株", image: "tomato" };
-  const stage = { ...stock, plantId: 1 };
+  const stage = { stageItemId: stock.id, name: stock.name, image: stock.image, relatedPlantId: 1 };
   const variants = [stage, { ...stage, name: "变种" }, { ...stage, image: "other" }];
   const seeds = variants.map((variant, index) =>
     plantSeedFixture({
@@ -89,7 +93,7 @@ test("普通阶段不推测成熟状态，单茬作物可缺少再生与枯萎�
   expect(plantMatureForms([seed], 1, [])).toEqual([]);
   const stages = cropGrowthStages({ ...growth, regrowthStageIds: [], witheredStageId: null });
   expect(stages.regrowth).toEqual([]);
-  expect(stages.sequence.map(({ id }) => id)).toEqual([11, 13]);
+  expect(stages.sequence.map(({ stageItemId }) => stageItemId)).toEqual([11, 13]);
 });
 
 test("每个阶段可反查全部关联种子，同一作物的初生和再生共用一条关联", () => {
@@ -109,7 +113,7 @@ test("每个阶段可反查全部关联种子，同一作物的初生和再生�
 
 test("再生阶段仅在编号和顺序与初始阶段完全相同时合并", () => {
   const first = growth.stages[0];
-  const second = { ...first, id: 15 };
+  const second = { ...first, stageItemId: 15 };
   const crop = { ...growth, initialStageIds: [11, 15], stages: [...growth.stages, second] };
   expect(cropGrowthStages({ ...crop, regrowthStageIds: [11, 15] }).regrowth).toBe("repeat-initial");
   expect(cropGrowthStages({ ...crop, regrowthStageIds: [15, 11] }).regrowth).toEqual([

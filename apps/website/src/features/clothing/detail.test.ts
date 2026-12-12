@@ -12,7 +12,7 @@ const first: ClothingItem = {
   classificationTags: [],
   styles: null,
   colors: null,
-  materials: null,
+  materialTags: null,
 };
 const second = {
   ...first,

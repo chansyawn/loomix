@@ -332,7 +332,7 @@ test("百合格关联的结果色系与双色花详情一致", () => {
   expect(flowerDyeingUses(dyeing, 99)).toBeNull();
 });
 
-test("品阶与目标发色取交集，花名、数量和可用配方按同一品阶筛选", () => {
+test("稀有度与目标发色取交集，花名、数量和可用配方按同一稀有度筛选", () => {
   const black = pick(allColors, { kind: "target", groupId: 2 });
   const rare = pick(black, { kind: "rarity", rarity: 2 });
   expect(
@@ -369,7 +369,7 @@ test("品阶与目标发色取交集，花名、数量和可用配方按同一�
   expect(pick(rare, { kind: "rarity", rarity: null })).toEqual(black);
 });
 
-test("同色双花必须有两种不同的同品阶花材", () => {
+test("同色双花必须有两种不同的同稀有度花材", () => {
   const sameColorRule = {
     ...rules,
     flowerRules: [...rules.flowerRules, rule(6, 1, "紫色", ["紫色", "紫色"])],
@@ -401,7 +401,7 @@ test("同色双花必须有两种不同的同品阶花材", () => {
   });
 });
 
-test("从具体花材反查时按结果色系合并配方，品阶同时约束选花和搭配", () => {
+test("从具体花材反查时按结果色系合并配方，稀有度同时约束选花和搭配", () => {
   const lily = dyeing.flowersByColor.get("紫色")![0];
   const black = flowerDyeingResults(dyeing, lily, null).find(({ group }) => group.id === 2);
   expect(black).toMatchObject({

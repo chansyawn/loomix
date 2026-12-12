@@ -19,6 +19,8 @@
   "material": "Material",
   "style": "Style",
   "size": "Size",
+  "rarity": "Rarity",
+  "sell_price": "Selling Price",
   "label_rarity_common": "Common",
   "label_rarity_uncommon": "Uncommon",
   "label_rarity_rare": "Rare",

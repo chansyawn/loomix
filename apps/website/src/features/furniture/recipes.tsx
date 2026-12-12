@@ -12,17 +12,17 @@ type Recipe = Extract<FurnitureDetail, { kind: "item" }>["recipes"][number];
 export function FurnitureRecipes({ recipes }: { recipes: Recipe[] }) {
   return (
     <ul className="grid min-w-0 gap-4">
-      {recipes.map(({ id, name, materials, materialsIncomplete }) => (
+      {recipes.map(({ id, name, craftingMaterials, craftingMaterialsIncomplete }) => (
         <li key={id} className="grid min-w-0 gap-2">
           {recipes.length > 1 && <h3 className="text-sm font-medium">{name}</h3>}
-          {materials === null ? (
+          {craftingMaterials === null ? (
             <p className="text-sm text-muted-foreground">{m.materials_unconfirmed()}</p>
-          ) : materials.length > 0 ? (
+          ) : craftingMaterials.length > 0 ? (
             <ul
               aria-label={m.crafting_materials()}
               className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2"
             >
-              {materials.map(({ item, itemId, quantity }) => {
+              {craftingMaterials.map(({ item, itemId, quantity }) => {
                 const destination = relatedItemLocation(item);
                 return (
                   <li key={itemId} className="min-w-0">
@@ -37,10 +37,10 @@ export function FurnitureRecipes({ recipes }: { recipes: Recipe[] }) {
                 );
               })}
             </ul>
-          ) : materialsIncomplete ? null : (
+          ) : craftingMaterialsIncomplete ? null : (
             <p className="text-sm text-muted-foreground">{m.no_materials()}</p>
           )}
-          {materialsIncomplete && (
+          {craftingMaterialsIncomplete && (
             <p className="text-sm text-muted-foreground">{m.materials_incomplete()}</p>
           )}
         </li>

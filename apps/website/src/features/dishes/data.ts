@@ -54,25 +54,25 @@ export function projectDishes({
       .map((item) => ({
         ...base(item),
         recipeItems: cards.byTarget.get(item.id) ?? [],
-        difficulty: cookingOption(item.cooking?.difficultyId, item.cooking?.difficulty),
+        difficulty: cookingOption(item.cookingRecipe?.difficultyId, item.cookingRecipe?.difficulty),
         galaxyFlavor: tagsFor(item, "origins"),
-        cookware: cookingOption(item.cooking?.cookwareId, item.cooking?.cookware),
+        cookware: cookingOption(item.cookingRecipe?.cookwareId, item.cookingRecipe?.cookware),
         strength: item.strength,
         effects:
           item.effects?.map((effect) => ({
             ...effect,
             icon: icons.effects.byId.get(effect.effectId) ?? null,
           })) ?? null,
-        difficultyIcon: item.cooking?.difficultyId
-          ? (icons.difficulties.byId.get(item.cooking.difficultyId) ?? null)
+        difficultyIcon: item.cookingRecipe?.difficultyId
+          ? (icons.difficulties.byId.get(item.cookingRecipe.difficultyId) ?? null)
           : null,
-        cookwareIcon: item.cooking?.cookwareId
-          ? (icons.cookware.byId.get(item.cooking.cookwareId) ?? null)
+        cookwareIcon: item.cookingRecipe?.cookwareId
+          ? (icons.cookware.byId.get(item.cookingRecipe.cookwareId) ?? null)
           : null,
-        tastes: item.cooking?.tastes ?? null,
-        unlockCondition: item.cooking?.unlockCondition,
-        chanceSource: item.cooking?.chanceSource ?? null,
-        slots: item.cooking?.slots ?? [],
+        tastes: item.cookingRecipe?.tastes ?? null,
+        unlockCondition: item.cookingRecipe?.unlockCondition,
+        chanceSource: item.cookingRecipe?.chanceSource ?? null,
+        slots: item.cookingRecipe?.slots ?? [],
       })),
     series: catalog.collections
       .filter((group) => group.memberKind === "dish")

@@ -35,9 +35,9 @@ export const attributeSchemas = {
     type: z.object({ id: z.number().int().positive(), label: text }).nullable(),
     size: text,
     colors: labels,
-    materials: labels,
+    materialTags: labels,
   }),
-  clothing: z.strictObject({ colors: labels, materials: labels, styles: labels }),
+  clothing: z.strictObject({ colors: labels, materialTags: labels, styles: labels }),
   creatures: z.strictObject({
     region: text,
     habitat: text,

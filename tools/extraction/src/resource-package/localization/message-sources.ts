@@ -26,6 +26,8 @@ export const messageSources = {
   material: ["Codex_Material", "材质"],
   style: ["Codex_Style", "风格"],
   size: ["Codex_Size", "尺寸"],
+  rarity: [426802071, "稀有度"],
+  sell_price: [4063050189, "出售价格"],
   label_rarity_common: [1713561980, "普通"],
   label_rarity_uncommon: [1713561981, "优质"],
   label_rarity_rare: [1713561982, "珍稀"],

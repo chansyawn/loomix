@@ -77,7 +77,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
         .map((record) => record.id),
     ),
   );
-  const craftingProductIds = new Set(crafting.recipes.map(({ productId }) => productId));
+  const craftingProductIds = new Set(crafting.recipes.map(({ productItemId }) => productItemId));
   for (const record of content.content.items) {
     const references = record.kind === "series" ? [] : iconReferences(record.id);
     const dishPlaceholder =
@@ -276,7 +276,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     ruleId: "client.catalog.deterministic_seed",
     reasonCode: null,
   }));
-  const { recycling } = catalog;
+  const { selling } = catalog;
   const tagProofs = context.gameplayTags.tags.map((tag) => ({
     owner: "tag" as const,
     id: tag.id,
@@ -307,7 +307,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     gameplayTags: { tags: context.gameplayTags.tags.map(({ enumName: _enumName, ...tag }) => tag) },
     catalog: catalog.catalog,
     purchaseProofs: purchases.proofs,
-    recycleProofs: recycling.proofs,
+    sellProofs: selling.proofs,
     ingredientItemIds: [
       ...new Set(context.ingredientCategoryBuild.associations.map((entry) => entry.itemId)),
     ].sort((a, b) => a - b),
@@ -323,7 +323,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     neighborProofs: neighbors.audit.records,
     diagnostics: {
       purchases: purchases.diagnostics,
-      recycling: recycling.diagnostics,
+      selling: selling.diagnostics,
       collection: collection.catalog,
       admissions: context.scope.admissionEvidence,
       exclusions: [...collection.plants.exclusions, ...catalog.harvestableExclusions],

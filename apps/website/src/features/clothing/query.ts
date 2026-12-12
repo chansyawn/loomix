@@ -52,16 +52,16 @@ export function filterGroups(data: ClothingData, view: View): FilterGroup<Filter
         .map((set) => ({ value: String(set.id), label: set.name }))
         .concat([{ value: ungrouped, label: m.label_ungrouped_outfit() }]),
     });
-    for (const [key, label] of [
-      ["colors", m.color()],
-      ["materials", m.material()],
-      ["styles", m.style()],
+    for (const [key, field, label] of [
+      ["colors", "colors", m.color()],
+      ["materialTagIds", "materialTags", m.material()],
+      ["styles", "styles", m.style()],
     ] as const)
       groups.push({
         key,
         label,
         options: choiceOptions(
-          data.items.map((row) => row[key]),
+          data.items.map((row) => row[field]),
           missing,
         ),
       });
@@ -103,7 +103,7 @@ export function queryClothing(data: ClothingData, view: View, query: ViewQuery) 
         memberships?.get(row.id)?.map((set) => String(set.id)) ?? [ungrouped],
       ) &&
       matches(query.colors, filterValues(row.colors, missing)) &&
-      matches(query.materials, filterValues(row.materials, missing)) &&
+      matches(query.materialTagIds, filterValues(row.materialTags, missing)) &&
       matches(query.styles, filterValues(row.styles, missing))
     );
   });

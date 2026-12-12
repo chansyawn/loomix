@@ -90,7 +90,7 @@ export function readPlantStages(
     admissions.set(id, { kind: "flowerPlant", harvestItemId, sources: [proof] });
   }
   for (const growth of growths) {
-    for (const { id } of growth.stages) {
+    for (const { stageItemId: id } of growth.stages) {
       const kind = existing.get(id);
       if (kind !== undefined) {
         if (kind !== "plant" || admissions.has(id))

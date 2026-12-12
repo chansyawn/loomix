@@ -84,7 +84,7 @@ test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished
 });
 
 // 验收直接读取真实字节 fixture，不调用生产分类或事实 reader 生成 expected。
-test("数据和证据同时篡改品阶、分类、标签或收录，独立来源仍拒绝", ({ onTestFinished }) => {
+test("数据和证据同时篡改稀有度、分类、标签或收录，独立来源仍拒绝", ({ onTestFinished }) => {
   const fixture = createFixture({
     327: [[1, { text: "物品" }, 1]],
     147: [],

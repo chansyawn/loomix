@@ -78,7 +78,7 @@ export function verifyListAttributes(
     if (record.category === "furniture" || record.category === "clothing") {
       const row = main.get(record.id);
       check("colors", 9, row, record.attributes.colors, tagLabel);
-      check("materials", 11, row, record.attributes.materials, tagLabel);
+      check("materialTags", 11, row, record.attributes.materialTags, tagLabel);
       if (record.category === "clothing")
         check("styles", 12, row, record.attributes.styles, tagLabel);
     }

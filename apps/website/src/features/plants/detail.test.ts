@@ -77,10 +77,10 @@ test("种子用植株的收获记录和阶段自身身份区分产出，未确�
     growth: {
       kind: "staged",
       stages: [
-        { id: 101, name: "flowerPlant", plantId: 1, image: null },
-        { id: 102, name: "另一花株", plantId: 1, image: null },
-        { id: 103, name: "阶段", plantId: 2, image: null },
-        { id: tree.id, name: tree.name, plantId: tree.id, image: null },
+        { stageItemId: 101, name: "flowerPlant", relatedPlantId: 1, image: null },
+        { stageItemId: 102, name: "另一花株", relatedPlantId: 1, image: null },
+        { stageItemId: 103, name: "阶段", relatedPlantId: 2, image: null },
+        { stageItemId: tree.id, name: tree.name, relatedPlantId: tree.id, image: null },
       ],
     },
   });

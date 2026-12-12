@@ -43,7 +43,9 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
     imageIndexFixture(catalog),
     createGameplayTagIndex(gameplayTags.tags),
   );
-  expect(plants.seeds[0].growth.stages).toMatchObject([{ id: 1001, plantId: 1, name: "番茄株" }]);
+  expect(plants.seeds[0].growth.stages).toMatchObject([
+    { stageItemId: 1001, relatedPlantId: 1, name: "番茄株" },
+  ]);
   expect(plants.items.map((item) => item.id)).toEqual([1, 2]);
   expect(plants.stocks).toMatchObject([
     { id: 1001, harvest: { id: 1 } },
@@ -62,7 +64,12 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
 });
 
 test("植株分类可检索同名成长阶段，按物品编号区分并关联种子", () => {
-  const stages = [50161, 50162].map((id) => ({ id, name: "番茄苗", image: null, plantId: null }));
+  const stages = [50161, 50162].map((id) => ({
+    stageItemId: id,
+    name: "番茄苗",
+    image: null,
+    relatedPlantId: null,
+  }));
   const growth = { kind: "staged" as const, stages };
   const { catalog, gameplayTags } = catalogFixture({
     plants: plantsDataFixture({
@@ -224,7 +231,7 @@ test("树木掉落的创想卡共用配方卡面并指向产物", () => {
       image: { assetId: "card-icon.webp", variant: "icon" },
       front: { background: { assetId: "card-frame.webp", variant: "card-background" } },
       inspoBoxId: null,
-      recipe: { productId: 2, materials: null },
+      craftingRecipe: { productItemId: 2, craftingMaterials: null },
     },
   );
   const view = projectFixtureOmnidex(
@@ -254,9 +261,9 @@ test("flower and tree stage mappings include formal intermediate shrubs without 
     growth: {
       kind: "staged",
       stages: [
-        { id: 10, name: "苗", image: null, plantId: null },
-        { id: 1, name: "树", image: null, plantId: 1 },
-        { id: 11, name: "后续形态", image: null, plantId: null },
+        { stageItemId: 10, name: "苗", image: null, relatedPlantId: null },
+        { stageItemId: 1, name: "树", image: null, relatedPlantId: 1 },
+        { stageItemId: 11, name: "后续形态", image: null, relatedPlantId: null },
       ],
     },
   });
@@ -284,7 +291,7 @@ test("flower and tree stage mappings include formal intermediate shrubs without 
   expect(data.items[1].summary.seeds).toEqual([]);
   expect(data.items[2].summary.seeds.map((seed) => seed.id)).toEqual([21]);
   expect(data.series[0].summary.growths).toHaveLength(2);
-  expect(data.items[0].summary.growths[0].growth.stages.at(-1)?.id).toBe(11);
+  expect(data.items[0].summary.growths[0].growth.stages.at(-1)?.stageItemId).toBe(11);
   expect(plantsDetail(data, "items", 1)).toMatchObject({
     seeds: [{ id: 20 }],
   });

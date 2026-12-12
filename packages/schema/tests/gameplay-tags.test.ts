@@ -42,7 +42,7 @@ test.each([
 test("目录属性由直接标签的子树派生，并保留显示顺序", () => {
   const resolve = createRecordTagResolver(createGameplayTagIndex(tags));
   expect(resolve({ tagIds: [5, 3, 2] }, "colors").map((value) => value.id)).toEqual([3, 2]);
-  expect(resolve({ tagIds: [5, 3, 2] }, "materials").map((value) => value.id)).toEqual([5]);
+  expect(resolve({ tagIds: [5, 3, 2] }, "materialTags").map((value) => value.id)).toEqual([5]);
 });
 
 test("物品与食谱引用同一标签身份，食谱受食材子树约束", () => {
@@ -51,7 +51,7 @@ test("物品与食谱引用同一标签身份，食谱受食材子树约束", ()
   const meal = {
     ...dish(2),
     tagIds: [11],
-    cooking: {
+    cookingRecipe: {
       difficultyId: null,
       cookwareId: null,
       difficulty: null,
@@ -71,7 +71,7 @@ test("物品与食谱引用同一标签身份，食谱受食材子树约束", ()
   };
   dataset.catalog.items.push(reference(1), meal);
   expect(parseDataset(dataset).catalog.items[1]).toEqual(meal);
-  meal.cooking.slots[0]!.expression = { kind: "tag", tagId: 20 };
+  meal.cookingRecipe.slots[0]!.expression = { kind: "tag", tagId: 20 };
   expect(validateDataset(dataset).map((issue) => issue.message)).toContain(
     "Unknown ingredient tag 20",
   );

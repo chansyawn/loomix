@@ -31,7 +31,7 @@ export const omnidexCardChapters = {
   },
 } as const;
 export const purchaseOffersAnchor = "purchase-offers";
-export const recyclePricesAnchor = "recycle-prices";
+export const sellPricesAnchor = "sell-prices";
 
 export type OmnidexOrigin = { href: string; index: number };
 declare module "@tanstack/react-router" {
@@ -98,7 +98,7 @@ export function omnidexEntryLocation(entry: { id: number }) {
 export function priceEntryLocation(id: number, hasPurchase: boolean) {
   return {
     ...omnidexEntryLocation({ id }),
-    hash: hasPurchase ? purchaseOffersAnchor : recyclePricesAnchor,
+    hash: hasPurchase ? purchaseOffersAnchor : sellPricesAnchor,
   };
 }
 

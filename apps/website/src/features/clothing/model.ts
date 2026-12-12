@@ -5,7 +5,7 @@ import type { CardView } from "@/features/omnidex/cards/data";
 
 export type ClothingItem = TaggedRecord & {
   colors: Choice[] | null;
-  materials: Choice[] | null;
+  materialTags: Choice[] | null;
   styles: Choice[] | null;
 };
 

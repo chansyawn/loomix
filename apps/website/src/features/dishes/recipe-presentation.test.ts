@@ -1,6 +1,6 @@
 import type { IngredientExpression, RecipeSlot } from "@loomix/schema/catalog";
 import { describe, expect, it } from "vite-plus/test";
-import type { RecycleDisplayPrice } from "@/features/shops/recycle-price";
+import type { SellDisplayPrice } from "@/features/shops/sell-price";
 import type { IngredientItem } from "@/features/omnidex/data/entry";
 import {
   buildDishRecipeSlots,
@@ -56,7 +56,7 @@ describe("候选食材查询", () => {
     expect(recipeCandidateQuery("胡萝卜", "original", () => undefined)(candidates)).toEqual([]);
   });
 
-  it("支持品阶和名字双向排序，保留普通品阶并将未知品阶置末", () => {
+  it("支持稀有度和名字双向排序，保留普通稀有度并将未知稀有度置末", () => {
     expect(ids(recipeCandidateQuery("", "rarity-asc", () => undefined)(candidates))).toEqual([
       2, 1, 5, 3, 4,
     ]);
@@ -73,7 +73,7 @@ describe("候选食材查询", () => {
   });
 
   it("按排序方向取星级价格端点，区分零元与无报价", () => {
-    const prices = new Map<number, RecycleDisplayPrice>([
+    const prices = new Map<number, SellDisplayPrice>([
       [1, { kind: "base", amount: 24 }],
       [2, { kind: "base", amount: 0 }],
       [3, { kind: "creatureStars", amounts: [20, 22, 26] }],

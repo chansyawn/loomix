@@ -6,12 +6,12 @@ import { categoryNames, type OmnidexCategory } from "@/features/omnidex/category
 import { z } from "zod";
 import type { ShopView, ShopRow } from "./data";
 import type { PriceCurrency } from "./quotes";
-import { recycleSortAmount } from "./recycle-price";
+import { sellSortAmount } from "./sell-price";
 
 export const priceDirections = ["asc", "desc"] as const;
-const recycleSort = "recycle:base" as const;
+const sellSort = "sell:base" as const;
 const purchaseSort = z.templateLiteral(["purchase:", z.uint32().positive()]);
-const priceSort = z.union([z.enum(["name", recycleSort]), purchaseSort]);
+const priceSort = z.union([z.enum(["name", sellSort]), purchaseSort]);
 const categories = Object.keys(categoryNames) as OmnidexCategory[];
 const purchaseQuotes = [
   {
@@ -128,8 +128,8 @@ export function shopSortOptions(data: ShopView) {
     label: currency.name,
     currency,
   }));
-  const recycle = data.sortableRecycleKinds.size ? recycleSort : undefined;
-  return { purchase, recycle };
+  const sell = data.sortableSellKinds.size ? sellSort : undefined;
+  return { purchase, sell };
 }
 
 export function resolveShopSearch(
@@ -139,7 +139,7 @@ export function resolveShopSearch(
 ): ShopSearch {
   const validSort =
     search.sort === "name" ||
-    search.sort === options.recycle ||
+    search.sort === options.sell ||
     options.purchase.some(({ sort }) => sort === search.sort);
   return {
     ...search,
@@ -157,7 +157,7 @@ function sortAmount(row: ShopRow, sort: PriceSort, bound: "min" | "max") {
   if (sort.startsWith("purchase:")) {
     return row.purchaseRangesByCurrency.get(Number(sort.slice("purchase:".length)))?.[bound];
   }
-  return recycleSortAmount(row.recycle?.price, bound);
+  return sellSortAmount(row.sell?.price, bound);
 }
 
 export function queryShopPrices(data: ShopView, search: ShopSearch) {

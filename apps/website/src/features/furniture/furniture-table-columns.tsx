@@ -59,8 +59,8 @@ export function furnitureTableColumns(
     textColumn("colors", m.color(), 144, (record) =>
       "furnitureType" in record ? displayValues(record.colors) : null,
     ),
-    textColumn("materials", m.material(), 144, (record) =>
-      "furnitureType" in record ? displayValues(record.materials) : null,
+    textColumn("materialTags", m.material(), 144, (record) =>
+      "furnitureType" in record ? displayValues(record.materialTags) : null,
     ),
     {
       id: "sets",

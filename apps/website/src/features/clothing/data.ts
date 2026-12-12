@@ -58,7 +58,7 @@ export function projectClothing({
           ...base(item),
           classificationTags: projectTagFacet(tagIndex, item.tagIds, "服装"),
           colors: tagsFor(item, "colors"),
-          materials: tagsFor(item, "materials"),
+          materialTags: tagsFor(item, "materialTags"),
           styles: tagsFor(item, "styles"),
         };
         if (isToolSkin(item)) {

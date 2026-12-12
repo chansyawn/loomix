@@ -68,7 +68,7 @@ function ingredientPoints(effects: Ingredient["effects"], filter: IngredientFilt
 }
 
 export function listIngredients<
-  T extends { name: string; effects: Ingredient["effects"]; recycleAmount: number | null },
+  T extends { name: string; effects: Ingredient["effects"]; sellAmount: number | null },
 >(
   items: readonly T[],
   { filter, sort, query }: { filter: IngredientFilter; sort: IngredientSort; query: string },
@@ -80,10 +80,10 @@ export function listIngredients<
   if (sort === "default") return matched;
   const direction = sort.endsWith("desc") ? -1 : 1;
   const byPoints = sort.startsWith("points");
-  // 缺少回收价的物品在两个方向下都排在最后。
+  // 缺少出售价的物品在两个方向下都排在最后。
   return matched.sort((a, b) => {
-    const left = byPoints ? ingredientPoints(a.effects, filter) : a.recycleAmount;
-    const right = byPoints ? ingredientPoints(b.effects, filter) : b.recycleAmount;
+    const left = byPoints ? ingredientPoints(a.effects, filter) : a.sellAmount;
+    const right = byPoints ? ingredientPoints(b.effects, filter) : b.sellAmount;
     if (left === right) return 0;
     if (left === null) return 1;
     if (right === null) return -1;

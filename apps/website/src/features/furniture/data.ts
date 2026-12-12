@@ -36,7 +36,7 @@ export function projectFurniture({
         furnitureType: item.furnitureType,
         size: item.size && formatFurnitureSize(item.size),
         colors: tagsFor(item, "colors"),
-        materials: tagsFor(item, "materials"),
+        materialTags: tagsFor(item, "materialTags"),
         inspoCards: cards.inspoByTarget.get(item.id) ?? [],
       })),
     sets: catalog.collections
@@ -50,7 +50,7 @@ export function indexFurnitureUses(data: FurnitureData) {
   for (const furniture of data.items) {
     const uses = new Map<number, FurnitureMaterialUse["recipes"]>();
     for (const card of furniture.inspoCards)
-      for (const { itemId, quantity } of card.materials ?? []) {
+      for (const { itemId, quantity } of card.craftingMaterials ?? []) {
         const recipes = uses.get(itemId) ?? [];
         recipes.push({ id: card.id, name: card.name, quantity });
         uses.set(itemId, recipes);

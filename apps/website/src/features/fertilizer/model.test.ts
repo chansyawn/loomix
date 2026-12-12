@@ -101,10 +101,10 @@ test("详情带入只接受已配置的原料并初始化一份", () => {
   expect(selectInitialIngredient(index, fertilizerSearch.parse({ itemId: -1 }))).toBeUndefined();
 });
 
-test("原料列表按效果筛选，按点数或回收价排序且缺少回收价的排在最后", () => {
+test("原料列表按效果筛选，按点数或出售价排序且缺少出售价的排在最后", () => {
   const items = [
-    { id: 30128, name: "碎石", effects: data.ingredients[0]!.effects, recycleAmount: 20 },
-    { id: 120121, name: "玉米", effects: data.ingredients[1]!.effects, recycleAmount: null },
+    { id: 30128, name: "碎石", effects: data.ingredients[0]!.effects, sellAmount: 20 },
+    { id: 120121, name: "玉米", effects: data.ingredients[1]!.effects, sellAmount: null },
   ];
   const list = (filter: "all" | "yield" | "vigor" | "maturity", sort: IngredientSort, query = "") =>
     listIngredients(items, { filter, sort, query }).map(({ id }) => id);

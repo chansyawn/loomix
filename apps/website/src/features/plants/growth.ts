@@ -7,9 +7,9 @@ export function indexStageSeeds(seeds: readonly PlantSeed[]) {
   for (const { id, name, image, growth } of seeds) {
     const seed = { id, name, image };
     for (const stage of growth.stages) {
-      const related = sources.get(stage.id) ?? [];
+      const related = sources.get(stage.stageItemId) ?? [];
       related.push(seed);
-      sources.set(stage.id, related);
+      sources.set(stage.stageItemId, related);
     }
   }
   return sources;
@@ -20,7 +20,7 @@ export function isNormalMatureForm(form: CropGrowth["matureStages"][number]) {
 }
 
 export function cropGrowthStages(growth: CropGrowth) {
-  const byId = new Map(growth.stages.map((stage) => [stage.id, stage]));
+  const byId = new Map(growth.stages.map((stage) => [stage.stageItemId, stage]));
   const resolveStages = (ids: readonly number[]) => ids.flatMap((id) => byId.get(id) ?? []);
   const initialIds = growth.initialStageIds;
   const regrowthIds = growth.regrowthStageIds ?? [];
@@ -41,7 +41,7 @@ export function cropGrowthStages(growth: CropGrowth) {
 
 export function plantMatureForms(
   seeds: readonly PlantSeed[],
-  plantId: number,
+  relatedPlantId: number,
   stocks: readonly Pick<PlantStock, "id" | "name" | "image">[],
 ) {
   type Stage = PlantGrowth["stages"][number];
@@ -49,18 +49,20 @@ export function plantMatureForms(
   for (const seed of seeds) {
     const { growth } = seed;
     if (growth.kind !== "crop") continue;
-    const stagesById = new Map(growth.stages.map((stage) => [stage.id, stage]));
+    const stagesById = new Map(growth.stages.map((stage) => [stage.stageItemId, stage]));
     for (const id of new Set(growth.matureStages.map((stage) => stage.stageId))) {
       const stage = stagesById.get(id);
-      if (stage?.plantId !== plantId) continue;
+      if (stage?.relatedPlantId !== relatedPlantId) continue;
       if (
         stocks.some(
           (stock) =>
-            stock.id === stage.id && stock.name === stage.name && stock.image === stage.image,
+            stock.id === stage.stageItemId &&
+            stock.name === stage.name &&
+            stock.image === stage.image,
         )
       )
         continue;
-      const key = JSON.stringify([stage.id, stage.name, stage.image]);
+      const key = JSON.stringify([stage.stageItemId, stage.name, stage.image]);
       const form = forms.get(key);
       if (form) form.seeds.push(seed);
       else forms.set(key, { key, stage, seeds: [seed] });

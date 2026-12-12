@@ -50,8 +50,8 @@ export const CookingRecipeSchema = z.strictObject({
 });
 export const ItemAmountSchema = z.strictObject({ itemId: IdSchema, quantity: IdSchema });
 export const CraftingRecipeSchema = z.strictObject({
-  productId: IdSchema,
-  materials: ItemAmountSchema.array().min(1).nullable(),
+  productItemId: IdSchema,
+  craftingMaterials: ItemAmountSchema.array().min(1).nullable(),
 });
 
 export type RecipeSlot = z.infer<typeof RecipeSlotSchema>;

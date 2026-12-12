@@ -3,7 +3,7 @@ import { ConceptValues } from "@/features/omnidex/concept-icon";
 import { unlockConditionLabel } from "./presentation";
 import { Card, CardContent } from "@/ui/components/card";
 import type { DishesDetail } from "./detail";
-import type { IngredientRecyclePrices } from "./ingredient-prices";
+import type { IngredientSellPrices } from "./ingredient-prices";
 import { buildDishRecipeSlots } from "./recipe-presentation";
 import { DishRecipeSlots } from "./recipe-slots";
 
@@ -12,7 +12,7 @@ export function DishRecipe({
   prices,
 }: {
   detail: Extract<DishesDetail, { kind: "item" }>;
-  prices?: IngredientRecyclePrices;
+  prices?: IngredientSellPrices;
 }) {
   const { record, recipeTags, ingredientItemsById } = detail;
   const slots = buildDishRecipeSlots(record.slots, recipeTags, ingredientItemsById);

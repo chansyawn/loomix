@@ -26,13 +26,13 @@ export function readCookingChanceSources(tables: Tables, products: ReadonlySet<n
     { value: CookingChanceSource; sources: CollectionSource[]; levels: Set<number> }
   >();
   const records = tables.rows(profile.roots.cookingChanceSources).map((row) => {
-    const productId = tables.id(row);
+    const dishId = tables.id(row);
     const dishCategory = tables.string(row, 1);
     const rawChance = tables.string(row, 2);
     const level = tables.uint(row, 3);
-    if (!products.has(productId) || !dishCategory || !rawChance || !level || !levels.has(level))
-      throw new Error(`Invalid cooking chance row ${productId} at ${row.rowOffset}`);
-    const entry = byProduct.get(productId) ?? {
+    if (!products.has(dishId) || !dishCategory || !rawChance || !level || !levels.has(level))
+      throw new Error(`Invalid cooking chance row ${dishId} at ${row.rowOffset}`);
+    const entry = byProduct.get(dishId) ?? {
       value: {
         dishCategory,
         minChefLevel: unlock.level,
@@ -42,12 +42,12 @@ export function readCookingChanceSources(tables: Tables, products: ReadonlySet<n
       levels: new Set<number>(),
     };
     if (entry.value.dishCategory !== dishCategory || entry.levels.has(level))
-      throw new Error(`Conflicting cooking chance ${productId} level ${level} at ${row.rowOffset}`);
+      throw new Error(`Conflicting cooking chance ${dishId} level ${level} at ${row.rowOffset}`);
     entry.levels.add(level);
     const source = tableSource(tables, row, [0, 1, 2, 3]);
     entry.sources.push(source);
-    byProduct.set(productId, entry);
-    return { productId, dishCategory, level, rawChance, source };
+    byProduct.set(dishId, entry);
+    return { dishId, dishCategory, level, rawChance, source };
   });
   for (const [id, entry] of byProduct)
     if (entry.levels.size !== levels.size)

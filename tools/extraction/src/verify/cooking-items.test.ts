@@ -23,26 +23,26 @@ test("源表逐对校验菜谱产物，并区分同号异类、分享装和范�
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;
   const { catalog } = datasetFixture();
-  const card = (id: number, productId: number): ItemOf<"cookingRecipeItem"> => ({
+  const card = (id: number, dishId: number): ItemOf<"cookingRecipeItem"> => ({
     ...material(id),
     kind: "cookingRecipeItem",
     name: tables.text(tables.byId(327).get(id), 1)!,
-    productId,
+    dishId,
     front: { background: { assetId: "bg", variant: "card-background" } },
   });
   const first = card(11, 21),
     second = card(12, 22);
   catalog.items = [first, second, dish(21), dish(22), dish(24)];
   const exclusions = [
-    { id: 13, productId: null, reason: "no_recipe", sources: [] },
-    { id: 14, productId: 23, reason: "outside_dishes", sources: [] },
+    { id: 13, productItemId: null, reason: "no_recipe", sources: [] },
+    { id: 14, productItemId: 23, reason: "outside_dishes", sources: [] },
   ];
   const verify = () => [...verifyCookingItems(catalog, tables, exclusions)];
   expect(verify()).toEqual([11, 12]);
   exclusions[1].reason = "no_recipe";
   expect(verify).toThrow(/exclusions/);
   exclusions[1].reason = "outside_dishes";
-  first.productId = 22;
-  second.productId = 21;
+  first.dishId = 22;
+  second.dishId = 21;
   expect(verify).toThrow(/products/);
 });

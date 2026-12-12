@@ -14,7 +14,7 @@ export function buildFurnitureItem(
   const { main } = record;
   for (const [field, index] of [
     ["attributes.colors", 9],
-    ["attributes.materials", 11],
+    ["attributes.materialTags", 11],
   ] as const) {
     const keys = vocabulary.tags(main, index);
     builder.put(

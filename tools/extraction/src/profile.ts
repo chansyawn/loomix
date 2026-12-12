@@ -61,7 +61,7 @@ export const profile = {
     glennsShopUi: "5d7ebb23",
     glennsQuoteCutoff: "2026-12-07 00:00:00",
   },
-  recycling: {
+  selling: {
     glennsGoodsAmount: 14,
     wardrobeAmount: 37,
     starPrices: 651,

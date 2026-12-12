@@ -5,7 +5,7 @@ import { DetailFieldList } from "@/features/wiki-pages/detail-page/detail-field-
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { textField, type DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexRelationEntry } from "../detail-relations";
-import { ItemPurchasePrices, ItemRecyclePrices } from "../entry-detail/price-fields";
+import { ItemPurchasePrices, ItemSellPrices } from "../entry-detail/price-fields";
 import type { CardDetail, CardDetailsIndex } from "../entry-detail/card-data";
 import { omnidexCardChapters, omnidexEntryLocation, plantDropsAnchor } from "../entry-location";
 import type { CardView, InspoCardView } from "./data";
@@ -67,11 +67,11 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
       value: <ItemPurchasePrices name={card.name} quotes={detail.purchase} />,
     });
   }
-  if (detail?.recycle.length) {
+  if (detail?.sell.length) {
     fields.push({
       kind: "content",
-      label: m.recycle_price(),
-      value: <ItemRecyclePrices name={card.name} quotes={detail.recycle} />,
+      label: m.sell_price(),
+      value: <ItemSellPrices name={card.name} quotes={detail.sell} />,
     });
   }
 

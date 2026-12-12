@@ -279,7 +279,7 @@ test("dish details retain tastes, structured effects and unlock requirements", (
         durationSeconds: 10,
       },
     ],
-    cooking: {
+    cookingRecipe: {
       difficultyId: 2,
       cookwareId: 1,
       difficulty: "招牌",

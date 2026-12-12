@@ -100,7 +100,7 @@ test.each([
   const recipes = readCookingRecipes(fixture.context, fixture.audit().records, chance);
   expect(recipes[0]!.cookware).toBe(value);
   const catalog = datasetFixture().catalog;
-  catalog.items = [{ ...dish(300), cooking: recipes[0]! }];
+  catalog.items = [{ ...dish(300), cookingRecipe: recipes[0]! }];
   catalog.collections = [collection(95208, "dish", [300])];
   const fields = cookingEvidence(fixture.context, recipes, chance).map(
     ({ id, field, ...proof }) => ({
@@ -109,7 +109,7 @@ test.each([
       fieldPath: field,
     }),
   );
-  const proof = fields.find((entry) => entry.fieldPath === "cooking.cookware")!;
+  const proof = fields.find((entry) => entry.fieldPath === "cookingRecipe.cookware")!;
   expect(proof.status).toBe(status);
   const verify = () => verifyCookingRecipes(catalog, fixture.context.tables, fields);
   verify();
@@ -138,7 +138,7 @@ test("盛宴等级逐项验收，并拒绝同时改错的产出和字段依据",
   const chance = fixture.chance();
   const recipes = readCookingRecipes(fixture.context, fixture.audit().records, chance);
   const catalog = datasetFixture().catalog;
-  catalog.items = [{ ...dish(300), cooking: recipes[0]! }];
+  catalog.items = [{ ...dish(300), cookingRecipe: recipes[0]! }];
   catalog.collections = [collection(95208, "dish", [300])];
   const evidence = cookingEvidence(fixture.context, recipes, chance).map(
     ({ owner: _owner, id, field, ...proof }) => ({
@@ -149,7 +149,9 @@ test("盛宴等级逐项验收，并拒绝同时改错的产出和字段依据",
   );
   const verify = () => verifyCookingRecipes(catalog, fixture.context.tables, evidence);
   expect(verify).not.toThrow();
-  const sources = evidence.find((proof) => proof.fieldPath === "cooking.chanceSource")!.sources;
+  const sources = evidence.find(
+    (proof) => proof.fieldPath === "cookingRecipe.chanceSource",
+  )!.sources;
   sources.pop();
   expect(verify).toThrow(/field evidence sources/);
   recipes[0]!.chanceSource!.dishCategory = "烧烤";
@@ -202,18 +204,18 @@ test("无固定槽位记录缺失依据，配方和同号物品保留独立身�
     }),
   );
   expect(() => fields.map((field) => FieldEvidenceSchema.parse(field))).not.toThrow();
-  expect(fields.find((field) => field.fieldPath === "cooking.slots")).toMatchObject({
+  expect(fields.find((field) => field.fieldPath === "cookingRecipe.slots")).toMatchObject({
     status: "absent",
     reasonCode: "cooking_field_not_configured",
   });
-  expect(fields.find((field) => field.fieldPath === "cooking.tastes")).toMatchObject({
+  expect(fields.find((field) => field.fieldPath === "cookingRecipe.tastes")).toMatchObject({
     status: "absent",
     reasonCode: "cooking_field_not_configured",
   });
   expect(recipes).toEqual([
     {
       id: 200,
-      productId: 300,
+      dishId: 300,
       difficultyId: 4,
       cookwareId: null,
       difficulty: "入门",

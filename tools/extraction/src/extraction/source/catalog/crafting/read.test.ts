@@ -23,7 +23,12 @@ function read(data: FixtureRows, finished: (cleanup: () => void) => void, ids = 
 test("仅收录正式家具关联的有效创想卡，记录排除原因", ({ onTestFinished }) => {
   const data = read(rows(), onTestFinished);
   expect(data.recipes).toMatchObject([
-    { id: 100, productId: 200, inspoBoxId: null, materials: [{ itemId: 300, quantity: 5 }] },
+    {
+      id: 100,
+      productItemId: 200,
+      inspoBoxId: null,
+      craftingMaterials: [{ itemId: 300, quantity: 5 }],
+    },
   ]);
   expect(data.audit.find((row) => row.id === 101)?.disposition).toBe("orphan_card");
   expect(data.audit.find((row) => row.id === 102)?.disposition).toBe("no_recipe");
@@ -34,7 +39,7 @@ test("仅收录正式家具关联的有效创想卡，记录排除原因", ({ on
 test("保留第五材料槽和数量", ({ onTestFinished }) => {
   const data = rows();
   data[580][0].push(...Array<null>(6).fill(null), 301, 2);
-  expect(read(data, onTestFinished).recipes[0]?.materials).toEqual([
+  expect(read(data, onTestFinished).recipes[0]?.craftingMaterials).toEqual([
     { itemId: 300, quantity: 5 },
     { itemId: 301, quantity: 2 },
   ]);
@@ -43,7 +48,7 @@ test("空材料保持未知，并拒绝不完整、重复和不存在的材料",
   const empty = rows();
   empty[580][0][12] = null;
   empty[580][0][13] = null;
-  expect(read(empty, onTestFinished).recipes[0]).toMatchObject({ materials: null });
+  expect(read(empty, onTestFinished).recipes[0]).toMatchObject({ craftingMaterials: null });
   for (const kind of ["missing", "duplicate", "unknown"]) {
     const invalid = rows();
     if (kind === "missing") invalid[580][0][13] = null;

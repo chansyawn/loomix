@@ -6,7 +6,7 @@ import type { Catalog } from "./catalog.ts";
 import type { CatalogRecord, ItemRecord } from "./records.ts";
 function setRecipe(
   catalog: Catalog,
-  productId: number,
+  dishId: number,
   recipe: { slots: Catalog["cookingRecipes"][number]["slots"] } | null,
 ) {
   catalog.cookingRecipes =
@@ -15,7 +15,7 @@ function setRecipe(
       : [
           {
             id: 1000,
-            productId,
+            dishId,
             difficultyId: null,
             cookwareId: null,
             difficulty: null,

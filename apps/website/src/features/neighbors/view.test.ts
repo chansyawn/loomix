@@ -252,7 +252,12 @@ test("喜好保留不可筛选的标签和没有详情的物品，仅对有效�
     catalog,
     gameplayTags,
     { id: 300, kind: "neighborOutfit", name: "红衣", tagIds: [3] },
-    { id: 301, kind: "inspoCard", name: "创想卡", recipe: { productId: 99, materials: null } },
+    {
+      id: 301,
+      kind: "inspoCard",
+      name: "创想卡",
+      craftingRecipe: { productItemId: 99, craftingMaterials: null },
+    },
   );
   database.neighbors[0].gifts.love = { tagIds: [3, 1], itemIds: [300, 301] };
   const group = toNeighborsView(database, mapping, catalog, gameplayTags).neighbors[0]

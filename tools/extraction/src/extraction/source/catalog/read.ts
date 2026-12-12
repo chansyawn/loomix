@@ -26,7 +26,7 @@ import { readInspoCards } from "./crafting/cards.ts";
 import { readCookingItems } from "./cooking-items.ts";
 import type { imageCollector } from "../images.ts";
 import { readCatalogMetadata } from "./metadata/read.ts";
-import { readRecyclePrices } from "./recycle/read.ts";
+import { readSellPrices } from "./sell-prices/read.ts";
 import type { NeighborOutfit } from "../neighbors/types.ts";
 import { profile } from "../../../profile.ts";
 
@@ -50,7 +50,10 @@ function furnitureSize(value: string | null): ItemOf<"furniture">["size"] {
 }
 
 function toGrowth(growth: ObservedGrowth): Growth {
-  const stages = growth.stages.map(({ id, plantId }) => ({ id, plantId }));
+  const stages = growth.stages.map(({ stageItemId, relatedPlantId }) => ({
+    stageItemId,
+    relatedPlantId,
+  }));
   if (growth.kind === "staged") return { kind: "staged", stages };
   return {
     kind: "crop",
@@ -139,7 +142,7 @@ export function readCatalog({
   const items: ObservedCatalogItem[] = [];
   const collections: CatalogObservation["collections"] = [];
   const details = new Map(observations.details.map((detail) => [detail.id, detail]));
-  const cooking = new Map(observations.cookingRecipes.map((recipe) => [recipe.productId, recipe]));
+  const cooking = new Map(observations.cookingRecipes.map((recipe) => [recipe.dishId, recipe]));
   const admitted = new Set([
     ...context.scope.ids,
     ...observations.seeds.map((seed) => seed.id),
@@ -260,7 +263,7 @@ export function readCatalog({
         const recipe = cooking.get(record.id);
         proof(
           record.id,
-          "cooking",
+          "cookingRecipe",
           recipe ?? null,
           source(
             context.recipesByProduct.get(record.id)
@@ -276,7 +279,7 @@ export function readCatalog({
           strength:
             record.attributes.effects === null ? null : tables.uint(context.ui.get(record.id), 8),
           effects: detail.dishEffects,
-          cooking: recipe
+          cookingRecipe: recipe
             ? {
                 difficultyId: recipe.difficultyId,
                 cookwareId: recipe.cookwareId,
@@ -367,18 +370,20 @@ export function readCatalog({
     throw new Error("Catalog classification conflict");
   assert.deepEqual(formal, admitted, "Exact catalog admission union");
   verifyIngredientMemberships(context, items);
-  const recycling = readRecyclePrices(tables, items);
+  const selling = readSellPrices(tables, items);
   const references = new Set<number>([
     ...purchaseItemIds(purchases),
-    ...recycling.prices.map(({ currencyItemId }) => currencyItemId),
+    ...selling.prices.map(({ currencyItemId }) => currencyItemId),
     ...referencedItemIds,
     ...context.ingredientCategoryBuild.associations.map((association) => association.itemId),
   ]);
   for (const item of items) {
     if (item.kind === "dish")
-      for (const id of item.cooking?.slots.flatMap(recipeSlotItemIds) ?? []) references.add(id);
+      for (const id of item.cookingRecipe?.slots.flatMap(recipeSlotItemIds) ?? [])
+        references.add(id);
     if (item.kind === "inspoCard")
-      for (const material of item.recipe.materials ?? []) references.add(material.itemId);
+      for (const material of item.craftingRecipe.craftingMaterials ?? [])
+        references.add(material.itemId);
     if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
     if (item.kind === "neighborOutfit" && item.playerItemId !== null)
       references.add(item.playerItemId);
@@ -397,9 +402,9 @@ export function readCatalog({
       collections,
       inspoBoxes: sets,
       ...purchases,
-      recyclePrices: recycling.prices,
+      sellPrices: selling.prices,
     } satisfies CatalogObservation,
-    recycling,
+    selling,
     proofs,
     crafting: crafting.audit,
     harvestableExclusions: stages.exclusions,

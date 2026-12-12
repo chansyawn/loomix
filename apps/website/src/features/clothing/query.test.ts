@@ -15,7 +15,7 @@ const first: ClothingItem = {
     { value: "20024", label: "白色" },
     { value: "20006", label: "蓝色" },
   ],
-  materials: [
+  materialTags: [
     { value: "31003", label: "布艺" },
     { value: "31004", label: "毛线" },
   ],
@@ -31,7 +31,7 @@ const second: ClothingItem = {
   rarity: 3,
   classificationTags: [{ value: "507", label: "鞋子" }],
   colors: [{ value: "20023", label: "黑色" }],
-  materials: [{ value: "31005", label: "橡胶" }],
+  materialTags: [{ value: "31005", label: "橡胶" }],
   styles: [{ value: "41003", label: "运动" }],
 };
 
@@ -66,7 +66,7 @@ const third: ClothingItem = {
   rarity: null,
   classificationTags: [],
   colors: null,
-  materials: null,
+  materialTags: null,
   styles: null,
 };
 const data: ClothingData = {
@@ -156,12 +156,20 @@ it("外观筛选用标签 ID 和客户端显示名", () => {
   });
 });
 describe("clothing queries", () => {
+  it("材质筛选用标签 ID 保存选择，并按对应材质匹配服饰", () => {
+    const group = filterGroups(data, "items").find(({ key }) => key === "materialTagIds");
+    expect(group?.options).toContainEqual({ value: "31004", label: "毛线" });
+    const search = clothingSearchSchema.parse({ items: { materialTagIds: ["31004", "毛线"] } });
+    expect(search.items.materialTagIds).toEqual(["31004"]);
+    expect(query(search.items)).toEqual([1]);
+  });
+
   it("combines groups with AND and selections within each group with OR", () => {
     expect(
       query({
         categories: ["504", "507"],
         colors: ["20024"],
-        materials: ["31004"],
+        materialTagIds: ["31004"],
         styles: ["41002"],
         rarities: ["1"],
         outfits: ["4"],
@@ -177,7 +185,7 @@ describe("clothing queries", () => {
         categories: [missing],
         rarities: [missing],
         colors: [missing],
-        materials: [missing],
+        materialTagIds: [missing],
         styles: [missing],
       }),
     ).toEqual([3]);
@@ -207,7 +215,7 @@ describe("clothing queries", () => {
       filterGroups(data, "items").find((group) => group.key === "styles")?.options,
     ).toContainEqual({ value: "41002", label: "古典" });
   });
-  it("按部位和品阶筛选友邻服饰，并保留缺图条目", () => {
+  it("按部位和稀有度筛选友邻服饰，并保留缺图条目", () => {
     const neighborQuery = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
       queryClothing(data, "neighborOutfit", { ...emptyQuery(), ...patch });
     expect(neighborQuery({ sort: "rarity-desc" }).rows.map((row) => row.id)).toEqual([7, 6]);
@@ -217,10 +225,10 @@ describe("clothing queries", () => {
     expect(neighborQuery({ categories: ["1"], rarities: ["3"] }).total).toBe(0);
     expect(filterGroups(data, "neighborOutfit").map(({ key, label }) => [key, label])).toEqual([
       ["categories", "部位"],
-      ["rarities", "品阶"],
+      ["rarities", "稀有度"],
     ]);
   });
-  it("工具皮肤可用拼音搜索并按品阶筛选和排序", () => {
+  it("工具皮肤可用拼音搜索并按稀有度筛选和排序", () => {
     expect(filterGroups(data, "toolSkins").map(({ key }) => key)).toEqual(["rarities"]);
     expect(
       queryClothing(data, "toolSkins", { ...emptyQuery(), q: "shuihu", sort: "rarity-desc" }).rows,

@@ -55,12 +55,12 @@ export const ItemSchema = z.discriminatedUnion("kind", [
   item.extend({
     kind: z.literal("inspoCard"),
     inspoBoxId: IdSchema.nullable(),
-    recipe: CraftingRecipeSchema,
+    craftingRecipe: CraftingRecipeSchema,
     front: cardFront.extend({ background: cardFront.shape.background.nullable() }),
   }),
   item.extend({
     kind: z.literal("cookingRecipeItem"),
-    productId: IdSchema,
+    dishId: IdSchema,
     front: cardFront,
   }),
   item.extend({
@@ -117,7 +117,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     kind: z.literal("dish"),
     strength: z.number().int().positive().nullable(),
     effects: DishEffectSchema.array().min(1).nullable(),
-    cooking: CookingRecipeSchema.nullable(),
+    cookingRecipe: CookingRecipeSchema.nullable(),
   }),
   item.extend({ kind: z.literal("material") }),
   item.extend({ kind: z.literal("utilityItem") }),

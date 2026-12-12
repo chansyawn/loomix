@@ -9,7 +9,7 @@ const price = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("ingredients") }),
 ]);
 
-export const RecyclePriceSchema = z.strictObject({
+export const SellPriceSchema = z.strictObject({
   id: z.string().min(1),
   shopId: ShopIdSchema,
   itemId: IdSchema,
@@ -17,5 +17,5 @@ export const RecyclePriceSchema = z.strictObject({
   price,
 });
 
-export type RecyclePrice = z.infer<typeof RecyclePriceSchema>;
-export type RecyclePriceValue = RecyclePrice["price"];
+export type SellPrice = z.infer<typeof SellPriceSchema>;
+export type SellPriceValue = SellPrice["price"];

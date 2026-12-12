@@ -5,7 +5,7 @@ import { CookingRecipeSchema, RaritySchema } from "@loomix/schema/catalog";
 // 提取观察保留客户端原始字段与关联，发布契约只在领域组装时按需投影。
 export const ObservedCookingRecipeSchema = CookingRecipeSchema.extend({
   id: IdSchema,
-  productId: IdSchema,
+  dishId: IdSchema,
 });
 export const ObservedDropSchema = z.strictObject({
   itemId: IdSchema,
@@ -17,7 +17,12 @@ export function createObservedGrowthSchema<I extends z.ZodType>(image: I) {
   const base = z.strictObject({
     id: IdSchema,
     stages: z
-      .strictObject({ id: IdSchema, name: z.string().min(1), image, plantId: IdSchema.nullable() })
+      .strictObject({
+        stageItemId: IdSchema,
+        name: z.string().min(1),
+        image,
+        relatedPlantId: IdSchema.nullable(),
+      })
       .array()
       .min(1),
   });
@@ -54,7 +59,7 @@ export type ObservedDrop = z.infer<typeof ObservedDropSchema>;
 type PlantingGrowth = {
   id: number;
   kind: "crop" | "staged";
-  stages: readonly { id: number; plantId: number | null }[];
+  stages: readonly { stageItemId: number; relatedPlantId: number | null }[];
   initialStageIds?: number[];
   regrowthStageIds?: number[] | null;
   matureStages?: { stageId: number }[];
@@ -84,11 +89,11 @@ export function validatePlantings(
     if (seenGrowths.has(growth.id) || !seenSeeds.has(growth.id))
       issue(path, `Duplicate or unreferenced growth ${growth.id}`);
     seenGrowths.add(growth.id);
-    const stages = new Map(growth.stages.map((stage) => [stage.id, stage]));
+    const stages = new Map(growth.stages.map((stage) => [stage.stageItemId, stage]));
     if (stages.size !== growth.stages.length || !stages.size)
       issue(path, "Growth stages must be nonempty and unique");
     const targets = growth.stages.flatMap((stage) =>
-      stage.plantId === null ? [] : [stage.plantId],
+      stage.relatedPlantId === null ? [] : [stage.relatedPlantId],
     );
     if (!targets.length) issue(path, "Growth requires a formal plant association");
     for (const target of targets) if (!plantIds.has(target)) issue(path, `Unknown plant ${target}`);
@@ -104,9 +109,10 @@ export function validatePlantings(
     ];
     for (const id of referenced) if (!stages.has(id)) issue(path, `Unknown growth stage ${id}`);
     for (const stage of growth.stages)
-      if (!referenced.includes(stage.id)) issue(path, `Unreferenced growth stage ${stage.id}`);
+      if (!referenced.includes(stage.stageItemId))
+        issue(path, `Unreferenced growth stage ${stage.stageItemId}`);
     for (const mature of growth.matureStages ?? [])
-      if (stages.get(mature.stageId)?.plantId == null)
+      if (stages.get(mature.stageId)?.relatedPlantId == null)
         issue(path, "Mature crop stage requires a plant");
     for (const ids of roles)
       if (new Set(ids).size !== ids.length) issue(path, "Duplicate growth role stage");

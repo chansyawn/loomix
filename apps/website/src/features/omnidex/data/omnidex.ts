@@ -38,7 +38,7 @@ export function createOmnidexIndex(
       ...base(record),
       category: omnidexCategory(record),
       colors: tagsFor(tagIds, "colors") ?? [],
-      materials: tagsFor(tagIds, "materials") ?? [],
+      materialTags: tagsFor(tagIds, "materialTags") ?? [],
       styles: tagsFor(tagIds, "styles") ?? [],
       record,
     };

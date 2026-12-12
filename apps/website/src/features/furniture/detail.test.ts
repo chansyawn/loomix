@@ -18,7 +18,7 @@ const first: FurnitureItem = {
   furnitureType: null,
   size: null,
   colors: null,
-  materials: null,
+  materialTags: null,
   inspoCards: [],
 };
 const second: FurnitureItem = { ...first, id: 2, name: "木桌" };
@@ -97,7 +97,7 @@ describe("furniture details", () => {
               inspoBoxHint: null,
               acquisitionHints: null,
               face: { background: null, foreground: null },
-              materials: [
+              craftingMaterials: [
                 { itemId: 2, quantity: 3 },
                 { itemId: 99, quantity: 1 },
               ],
@@ -112,7 +112,7 @@ describe("furniture details", () => {
               inspoBoxHint: null,
               acquisitionHints: null,
               face: { background: null, foreground: null },
-              materials: null,
+              craftingMaterials: null,
             },
             {
               id: 12,
@@ -124,7 +124,7 @@ describe("furniture details", () => {
               inspoBoxHint: null,
               acquisitionHints: null,
               face: { background: null, foreground: null },
-              materials: [{ itemId: 99, quantity: 1 }],
+              craftingMaterials: [{ itemId: 99, quantity: 1 }],
             },
           ],
         },
@@ -135,11 +135,11 @@ describe("furniture details", () => {
       recipes: [
         {
           id: 10,
-          materials: [{ itemId: 2, quantity: 3, item: { name: "木桌" } }],
-          materialsIncomplete: true,
+          craftingMaterials: [{ itemId: 2, quantity: 3, item: { name: "木桌" } }],
+          craftingMaterialsIncomplete: true,
         },
-        { id: 11, materials: null, materialsIncomplete: false },
-        { id: 12, materials: [], materialsIncomplete: true },
+        { id: 11, craftingMaterials: null, craftingMaterialsIncomplete: false },
+        { id: 12, craftingMaterials: [], craftingMaterialsIncomplete: true },
       ],
     });
   });
@@ -166,7 +166,7 @@ describe("furniture details", () => {
                   inspoBoxName: null,
                   inspoBoxHint: null,
                   acquisitionHints: null,
-                  materials: null,
+                  craftingMaterials: null,
                   face: { background, foreground },
                 },
               ],

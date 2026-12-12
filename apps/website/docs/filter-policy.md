@@ -20,13 +20,13 @@
 
 - [植物](../src/features/plants/query.ts)按客户端图鉴页签分组。没有页签的补录植物仍参加其他适用筛选，不能按用途把它们归入采摘材料。
 - [家具](../src/features/furniture/query.ts)与[服饰](../src/features/clothing/query.ts)按直接引用的颜色、材质和风格标签匹配。款式分类与风格分开。
-- [友邻](../src/features/neighbors/view.ts)按所属星球确定星系。没有星系的友邻仍可在未筛选时浏览。友邻衣橱购买和回收共用分类，类别与穿戴对象取交集。
+- [友邻](../src/features/neighbors/view.ts)按所属星球确定星系。没有星系的友邻仍可在未筛选时浏览。友邻衣橱购买和出售共用分类，类别与穿戴对象取交集。
 - [生物](../src/features/creatures/query.ts)的全年、全天和任意天气也匹配各自维度的具体条件。
 - [菜肴](../src/features/dishes/search.ts)的力气与解锁条件要同时区分类型和参数。星系风味取菜肴直接引用的标签，不能从食材产区推断。
 
 ## 食材筛选
 
-菜肴图鉴的「食材」页签与「所需食材」筛选共用[食材分组配置](../src/features/dishes/ingredients/tag-filter-policy.ts)。客户端内部标签 `食材_品阶` 对应「食材品质」筛选，和物品的品阶筛选各自独立。新增一级食材标签时，先确认归入现有分组、建立新维度，还是有明确理由排除，再更新配置和[归属检查](../scripts/release-checks/checks/tag-filter/ingredients.ts)。仅从用途展示中排除标签，仍须处理其筛选归属。
+菜肴图鉴的「食材」页签与「所需食材」筛选共用[食材分组配置](../src/features/dishes/ingredients/tag-filter-policy.ts)。客户端内部标签 `食材_品阶` 对应「食材品质」筛选，和物品的稀有度筛选各自独立。新增一级食材标签时，先确认归入现有分组、建立新维度，还是有明确理由排除，再更新配置和[归属检查](../scripts/release-checks/checks/tag-filter/ingredients.ts)。仅从用途展示中排除标签，仍须处理其筛选归属。
 
 两页筛选均为同组取任一、跨组同时满足，父级匹配包含子级。当前结果为零的可见选项置灰，旧链接中已失效的标签应忽略。[筛选匹配](../src/features/dishes/ingredients/tag-filter.ts) · [查询状态](../src/features/dishes/ingredients/search.ts)
 

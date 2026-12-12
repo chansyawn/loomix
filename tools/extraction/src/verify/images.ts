@@ -311,7 +311,7 @@ export function verifyImages(
   const craftingIconIds = new Set(
     observations.catalog.items.flatMap((item) =>
       item.kind === "inspoCard"
-        ? [item.id, item.recipe.productId]
+        ? [item.id, item.craftingRecipe.productItemId]
         : item.kind === "cookingRecipeItem"
           ? [item.id]
           : [],

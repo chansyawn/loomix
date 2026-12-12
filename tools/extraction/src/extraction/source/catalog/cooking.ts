@@ -34,7 +34,7 @@ export function readCookingRecipes(
       const rawTaste = tables.string(row, profile.fields.recipes.tastes);
       return {
         id: tables.id(row),
-        productId: tables.uint(row, 4)!,
+        dishId: tables.uint(row, 4)!,
         difficultyId: tables.uint(row, 2),
         cookwareId: cookware.length === 1 ? tables.id(cookware[0]!) : null,
         difficulty: tables.text(difficulty, 1),

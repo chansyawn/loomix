@@ -28,30 +28,30 @@ test("花卉按世代从上往下排列，跨代亲本显示在加号侧边", ()
     [4, 2],
   ]);
   expect(
-    layout.links.map(({ productId, label, inputs, references }) => ({
-      productId,
+    layout.links.map(({ productItemId, label, inputs, references }) => ({
+      productItemId,
       label,
       inputs: inputs.map(({ id }) => id),
       references: references.map(({ id }) => id),
     })),
   ).toEqual([
-    { productId: 3, label: "＋", inputs: [1, 2], references: [] },
-    { productId: 3, label: "×2", inputs: [1], references: [] },
-    { productId: 4, label: "＋", inputs: [3], references: [2] },
-    { productId: 4, label: "＋", inputs: [], references: [1, 2] },
+    { productItemId: 3, label: "＋", inputs: [1, 2], references: [] },
+    { productItemId: 3, label: "×2", inputs: [1], references: [] },
+    { productItemId: 4, label: "＋", inputs: [3], references: [2] },
+    { productItemId: 4, label: "＋", inputs: [], references: [1, 2] },
   ]);
   expect(new Set(layout.links.map(({ outputPath }) => outputPath)).size).toBe(
     series.recipes.length,
   );
   for (const {
-    productId,
+    productItemId,
     inputs,
     junction,
     references,
     referenceStem,
     outputPath,
   } of layout.links) {
-    const target = layout.nodes.find(({ id }) => id === productId)!;
+    const target = layout.nodes.find(({ id }) => id === productItemId)!;
     expect(junction.y).toBeLessThan(target.y);
     expect(outputPath).toMatch(new RegExp(` C .* [\\d.]+ ${target.y - 2}$`));
     for (const { id, path } of inputs) {
@@ -173,7 +173,7 @@ test("多条配方的连线落在产物卡片内", () => {
   })!;
   const product = layout.nodes.find(({ id }) => id === 4)!;
   const ports = layout.links
-    .filter(({ productId }) => productId === product.id)
+    .filter(({ productItemId }) => productItemId === product.id)
     .map(({ outputPath }) => Number(outputPath.split(" ").at(-2)));
   expect(new Set(ports).size).toBe(4);
   for (const port of ports) {
@@ -189,7 +189,7 @@ test("存在循环时用亲本标签保留每条配方", () => {
   const layout = flowerBreedingLayout({ ...series, recipes })!;
   expect(layout.links).toHaveLength(recipes.length);
   expect(layout.links.every(({ inputs }) => inputs.length === 0)).toBe(true);
-  expect(layout.links.find(({ productId }) => productId === 1)).toMatchObject({
+  expect(layout.links.find(({ productItemId }) => productItemId === 1)).toMatchObject({
     references: [{ id: 4 }],
     label: "×2",
   });

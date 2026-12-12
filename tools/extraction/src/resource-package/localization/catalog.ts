@@ -92,7 +92,7 @@ export function catalogTranslation(
         if (effect.name) effect.name = byRow(row, 1, key);
         if (effect.description) effect.description = byRow(row, 19, key);
       }
-      const recipe = item.cooking;
+      const recipe = item.cookingRecipe;
       if (!recipe) continue;
       if (recipe.difficulty)
         recipe.difficulty = byRow(

@@ -65,10 +65,10 @@ export function verifyPlantings(
         rank: tables.string(links.get(stageId), 3),
       })),
       stages: stageIds.map((stageId) => ({
-        id: stageId,
+        stageItemId: stageId,
         name: plainText(tables.text(main.get(stageId), 1))!,
         image: null,
-        plantId: tables.uint(links.get(stageId), 1),
+        relatedPlantId: tables.uint(links.get(stageId), 1),
       })),
     });
     seedIds.add(id);
@@ -99,17 +99,17 @@ export function verifyPlantings(
       }
       assert.ok(targets.size <= 1, "Independent unique stage association");
       stages.push({
-        id: stageId,
+        stageItemId: stageId,
         name: plainText(tables.text(main.get(stageId), 1))!,
         image: null,
-        plantId: [...targets][0] ?? null,
+        relatedPlantId: [...targets][0] ?? null,
       });
       const row = next.get(stageId);
       if (!row) break;
       stageId = tables.uint(row, 2);
       assert.ok(stageId !== null);
     }
-    if (!stages.some((stage) => stage.plantId !== null)) continue;
+    if (!stages.some((stage) => stage.relatedPlantId !== null)) continue;
     seedIds.add(id);
     expected.push({ id, kind: "staged", stages });
   }
@@ -135,7 +135,8 @@ export function verifyPlantings(
   assert.equal(catalog.growths.filter((growth) => growth.kind === "crop").length, 17);
   assert.equal(catalog.growths.filter((growth) => growth.kind === "staged").length, 62);
   assert.equal(
-    new Set(catalog.growths.flatMap((growth) => growth.stages.map((stage) => stage.id))).size,
+    new Set(catalog.growths.flatMap((growth) => growth.stages.map((stage) => stage.stageItemId)))
+      .size,
     profile.expectedPlantStageCount,
   );
 }

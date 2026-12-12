@@ -228,13 +228,13 @@ function IngredientTile({
             id={`${detailsId}-price`}
             className="inline-flex shrink-0 items-center text-xs text-muted-foreground tabular-nums"
           >
-            {source.currency && source.recycleAmount !== null ? (
+            {source.currency && source.sellAmount !== null ? (
               <>
                 <span className="sr-only">{m.base_sell_price()}</span>
-                <Money amount={source.recycleAmount} currency={source.currency} />
+                <Money amount={source.sellAmount} currency={source.currency} />
               </>
             ) : (
-              <MissingPrice label={m.no_fixed_recycle_price()} />
+              <MissingPrice label={m.no_fixed_sell_price()} />
             )}
           </span>
         </span>

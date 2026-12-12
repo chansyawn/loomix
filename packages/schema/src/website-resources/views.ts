@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { hasCatalogItemDetail, RecyclePriceSchema, ShopIdSchema } from "../catalog/index.ts";
+import { hasCatalogItemDetail, SellPriceSchema, ShopIdSchema } from "../catalog/index.ts";
 import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
 import { ContextSchema, HashSchema, IdSchema } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 56;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 57;
 export const translatedWebsiteLocales = ["zh-Hant", "en", "ja"] as const;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -111,7 +111,7 @@ const ingredientPrices = z
       z.strictObject({
         currencyIndex: z.number().int().nonnegative(),
         price: z.union([
-          RecyclePriceSchema.shape.price,
+          SellPriceSchema.shape.price,
           z.strictObject({
             kind: z.literal("ingredients"),
             estimate: priceRange.extend({ slots: priceRange.array() }),
@@ -123,7 +123,7 @@ const ingredientPrices = z
   .refine(
     ({ currencies, byItem }) =>
       Object.values(byItem).every(({ currencyIndex }) => currencyIndex < currencies.length),
-    "食材回收报价引用了未知货币",
+    "食材出售报价引用了未知货币",
   );
 const detailSchemas = {
   omnidex: detailRecord.extend({

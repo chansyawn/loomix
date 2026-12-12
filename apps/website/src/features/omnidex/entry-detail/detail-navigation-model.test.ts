@@ -103,8 +103,8 @@ test("植物系列只含正式成员，每个花色只关联自己的种子与�
       growth: {
         kind: "staged",
         stages: [
-          { id: 5, plantId: null },
-          { id: 3, plantId: 1 },
+          { stageItemId: 5, relatedPlantId: null },
+          { stageItemId: 3, relatedPlantId: 1 },
         ],
       },
     },
@@ -138,7 +138,7 @@ test("共享采摘产物可回到每棵来源树和树种，排除砍伐及仅�
       id: 3,
       name: "树种",
       kind: "seed",
-      growth: { kind: "staged", stages: [{ id: 1, plantId: 1 }] },
+      growth: { kind: "staged", stages: [{ stageItemId: 1, relatedPlantId: 1 }] },
     },
     { id: 4, name: "果", kind: "plant" },
     { id: 5, name: "碎木", kind: "material" },

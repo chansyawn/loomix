@@ -22,7 +22,7 @@ test.each([
 
 test("商店保留详情锚点、来源商店及查询参数", () => {
   expect(priceEntryLocation(1, true)).toMatchObject({ hash: "purchase-offers" });
-  expect(priceEntryLocation(1, false)).toMatchObject({ hash: "recycle-prices" });
+  expect(priceEntryLocation(1, false)).toMatchObject({ hash: "sell-prices" });
   expect(omnidexListPath("/shops/neighbor-wardrobe")).toBe("/shops");
   expect(omnidexListPath("/shops/invalid")).toBeUndefined();
   expect(

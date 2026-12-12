@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { shopLocation } from "@/features/shops/location";
-import { CompactRecycleValue, MissingPrice } from "@/features/shops/price-values";
+import { CompactSellValue, MissingPrice } from "@/features/shops/price-values";
 import {
   Accordion,
   AccordionContent,
@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from "@/ui/components/select";
 import type { RecipeIngredient as IngredientSummary } from "./detail";
-import type { IngredientRecyclePrices } from "./ingredient-prices";
+import type { IngredientSellPrices } from "./ingredient-prices";
 import {
   gameplayAnchor,
   useGameplayAccordion,
@@ -73,7 +73,7 @@ function RecipeIngredient({
   inline,
 }: {
   item: IngredientSummary;
-  prices?: IngredientRecyclePrices;
+  prices?: IngredientSellPrices;
   inline?: boolean;
 }) {
   const quote = prices?.byItem[item.id];
@@ -89,7 +89,7 @@ function RecipeIngredient({
       trailing={
         <span className="text-xs text-muted-foreground">
           {prices && quote && currency ? (
-            <CompactRecycleValue
+            <CompactSellValue
               price={quote.price}
               currency={currency}
               shopLink={{
@@ -98,7 +98,7 @@ function RecipeIngredient({
               }}
             />
           ) : (
-            <MissingPrice label={m.no_recycle_offer()} />
+            <MissingPrice label={m.no_sell_price()} />
           )}
         </span>
       }
@@ -113,7 +113,7 @@ function CandidateItems({
 }: {
   slot: DishTagsSlotView;
   matches: readonly IngredientSummary[];
-  prices?: IngredientRecyclePrices;
+  prices?: IngredientSellPrices;
 }) {
   if (!matches.length)
     return (
@@ -142,7 +142,7 @@ export function DishRecipeSlots({
   prices,
 }: {
   slots: DishRecipeSlotView[];
-  prices?: IngredientRecyclePrices;
+  prices?: IngredientSellPrices;
 }) {
   const sortOptions = (Object.keys(recipeCandidateSortOptions) as RecipeCandidateSort[]).map(
     (value) => ({ value, label: recipeCandidateSortOptions[value]() }),

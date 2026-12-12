@@ -8,8 +8,8 @@ import {
   type ConceptImageIndex,
 } from "@/features/omnidex/data/concept-images";
 import { defaultShopId } from "@/features/shops/location";
-import { indexItemRecycleQuotes } from "@/features/shops/quotes";
-import { baseRecycleAmount } from "@/features/shops/recycle-price";
+import { indexItemSellQuotes } from "@/features/shops/quotes";
+import { baseSellAmount } from "@/features/shops/sell-price";
 import { indexFertilizer } from "./model";
 
 export type FertilizerIcons = Record<
@@ -37,13 +37,7 @@ export function projectFertilizerData(
   const index = indexFertilizer(blend);
   const icons = fertilizerIconIndex(indexConceptImages(imageIndex.conceptIcons, image).fertilizer);
   const ids = new Set(index.ingredients.keys());
-  const quotes = indexItemRecycleQuotes(
-    catalog.recyclePrices,
-    ids,
-    catalog.shops,
-    catalog.items,
-    image,
-  );
+  const quotes = indexItemSellQuotes(catalog.sellPrices, ids, catalog.shops, catalog.items, image);
   const ingredients = catalog.items.flatMap((item) => {
     const ingredient = index.ingredients.get(item.id);
     if (!ingredient) return [];
@@ -58,7 +52,7 @@ export function projectFertilizerData(
         rarity: ingredient.rarity,
         effects: ingredient.effects,
         currency: quote?.currency,
-        recycleAmount: price && price.kind !== "ingredients" ? baseRecycleAmount(price) : null,
+        sellAmount: price && price.kind !== "ingredients" ? baseSellAmount(price) : null,
       },
     ];
   });

@@ -90,7 +90,7 @@ function plantOrSeriesPresentation(
           key,
           name: stage.name,
           image: stage.image,
-          destination: omnidexEntryLocation(stage),
+          destination: omnidexEntryLocation({ id: stage.stageItemId }),
           links: seeds.map((seed) => ({
             id: seed.id,
             name: m.seed_growth({ name: seed.name }),

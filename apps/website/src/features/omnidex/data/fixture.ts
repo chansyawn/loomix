@@ -67,7 +67,7 @@ export function catalogFixture(
     inspoBoxes: [],
     shops: [],
     purchaseOffers: [],
-    recyclePrices: [],
+    sellPrices: [],
   };
   const gameplayTags = tagsFixture();
   for (const category of view.ingredientCategories ?? [])
@@ -103,7 +103,7 @@ export function catalogFixture(
       furnitureType: record.furnitureType,
       size: width && depth ? { width, depth } : null,
       colors: record.colors,
-      materials: record.materials,
+      materialTags: record.materialTags,
     });
     for (const card of record.inspoCards) {
       const background = card.face.background;
@@ -118,7 +118,7 @@ export function catalogFixture(
           background: background && { assetId: background.file, variant: "card-background" },
         },
         inspoBoxId: null,
-        recipe: { productId: record.id, materials: card.materials },
+        craftingRecipe: { productItemId: record.id, craftingMaterials: card.craftingMaterials },
       });
     }
   }
@@ -153,9 +153,9 @@ export function catalogFixture(
     });
   for (const record of view.plants?.seeds ?? []) {
     for (const stage of record.growth.stages)
-      if (!catalog.items.some((item) => item.id === stage.id))
+      if (!catalog.items.some((item) => item.id === stage.stageItemId))
         add({
-          ...catalogBase({ ...stage, description: null, rarity: null }),
+          ...catalogBase({ ...stage, id: stage.stageItemId, description: null, rarity: null }),
           kind: "growthStage",
         });
     add({
@@ -163,7 +163,10 @@ export function catalogFixture(
       kind: "seed",
       growth: {
         ...record.growth,
-        stages: record.growth.stages.map(({ id, plantId }) => ({ id, plantId })),
+        stages: record.growth.stages.map(({ stageItemId, relatedPlantId }) => ({
+          stageItemId,
+          relatedPlantId,
+        })),
       },
     });
   }
@@ -176,7 +179,7 @@ export function catalogFixture(
       origins: record.galaxyFlavor,
       strength: record.strength,
       effects: record.effects?.map(({ icon: _icon, ...effect }) => effect) ?? null,
-      cooking:
+      cookingRecipe:
         record.unlockCondition === undefined
           ? null
           : {
@@ -198,7 +201,7 @@ export function catalogFixture(
         name: card.name,
         description: card.description,
         kind: "cookingRecipeItem",
-        productId: record.id,
+        dishId: record.id,
         front: { background: { assetId: background.file, variant: "card-background" } },
         image: foreground && { assetId: foreground, variant: "icon" },
         acquisitionHints: card.acquisitionHints,
@@ -212,7 +215,7 @@ export function catalogFixture(
       kind: "clothing",
       ...("acquisitionHints" in record && { toolSkin: true }),
       colors: record.colors,
-      materials: record.materials,
+      materialTags: record.materialTags,
       styles: record.styles,
       acquisitionHints: "acquisitionHints" in record ? record.acquisitionHints : null,
     });
@@ -299,7 +302,7 @@ export function tagsFixture(): GameplayTags {
 
 const tagFacets = [
   ["colors", "颜色"],
-  ["materials", "材质"],
+  ["materialTags", "材质"],
   ["styles", "艺术风格"],
   ["origins", "产区分类"],
 ] as const;
@@ -341,7 +344,7 @@ const kindDefaults: Record<string, Record<string, unknown>> = {
     size: null,
   },
   plant: { flowerColorTagIds: null, drops: null },
-  dish: { strength: null, effects: null, cooking: null },
+  dish: { strength: null, effects: null, cookingRecipe: null },
   material: {},
   seed: {},
   neighborOutfit: {

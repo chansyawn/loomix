@@ -7,7 +7,7 @@ export type FurnitureItem = TaggedRecord & {
   furnitureType: ItemOf<"furniture">["furnitureType"];
   size: string | null;
   colors: Choice[] | null;
-  materials: Choice[] | null;
+  materialTags: Choice[] | null;
   inspoCards: InspoCardView[];
 };
 

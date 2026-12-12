@@ -155,7 +155,7 @@ export function neighborFixture() {
     inspoBoxes: [],
     shops: [],
     purchaseOffers: [],
-    recyclePrices: [],
+    sellPrices: [],
   };
   const gameplayTags: GameplayTags = {
     tags: [
