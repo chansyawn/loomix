@@ -1,3 +1,5 @@
+import { getLocale } from "@/paraglide/runtime.js";
+import { missing, ungrouped } from "./search-fields";
 import type { FilterGroup, FilterOption } from "./filter-types";
 
 export function acceptedValues(selected: string[], options: readonly FilterOption[]) {
@@ -46,8 +48,17 @@ export function createFilterCounter<Key extends string>(
     return failed === undefined;
   }
 
-  function groups(input: FilterGroup<Key>[]): FilterGroup<Key>[] {
-    return input.map((group) => {
+  function groups(
+    input: FilterGroup<Key>[],
+    order?: readonly Key[],
+    preserve: readonly Key[] = [],
+  ): FilterGroup<Key>[] {
+    const ordered = order
+      ? [...input].sort((left, right) => order.indexOf(left.key) - order.indexOf(right.key))
+      : input;
+    const collator = new Intl.Collator(getLocale(), { numeric: true });
+    const last = (value: string) => Number(value === missing || value === ungrouped);
+    return ordered.map((group) => {
       const totals = counts.get(group.key);
       function counted(option: FilterOption): FilterOption {
         const count = totals?.get(option.value) ?? 0;
@@ -58,7 +69,13 @@ export function createFilterCounter<Key extends string>(
           ...(option.children && { children: option.children.map(counted) }),
         };
       }
-      return { ...group, options: group.options.map(counted) };
+      const options = group.options.map(counted);
+      if (!group.tree && group.key !== "rarities" && !preserve.includes(group.key))
+        options.sort(
+          (left, right) =>
+            last(left.value) - last(right.value) || collator.compare(left.label, right.label),
+        );
+      return { ...group, options };
     });
   }
   return { matches, groups, countsFor };

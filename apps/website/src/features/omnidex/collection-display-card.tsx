@@ -5,7 +5,7 @@ import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { omnidexEntryLocation } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 
-const cardSize = { aspectRatio: 7 / 4, captionHeightRem: 2.25 };
+const cardSize = { aspectRatio: 7 / 4, captionHeightRem: 3.5 };
 const coverClass = "relative isolate overflow-hidden rounded-3xl bg-muted";
 const coverStyle = { aspectRatio: cardSize.aspectRatio };
 const titleClass = "flex items-center justify-center px-2";
@@ -41,7 +41,10 @@ export function CollectionDisplayCard({
         )}
       </div>
       <div className={titleClass} style={titleStyle}>
-        <h2 className="truncate font-heading text-base/6 font-semibold" title={collection.name}>
+        <h2
+          className="line-clamp-2 font-heading text-base/6 font-semibold wrap-anywhere"
+          title={collection.name}
+        >
           {collection.name}
         </h2>
       </div>

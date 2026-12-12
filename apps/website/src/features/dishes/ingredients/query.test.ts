@@ -84,6 +84,11 @@ describe("ingredient browsing and filtering", () => {
     expect(
       queryIngredients(data, ingredientsQuerySchema.parse({ sort: "recipes-desc" })).items[0].id,
     ).toBe(1);
+    const counts = queryIngredients(
+      data,
+      ingredientsQuerySchema.parse({ sort: "recipes-asc" }),
+    ).items.map((item) => data.recipeCounts.get(item.id) ?? 0);
+    expect(counts).toEqual([...counts].sort((left, right) => left - right));
     const names = queryIngredients(
       data,
       ingredientsQuerySchema.parse({ sort: "name-desc" }),

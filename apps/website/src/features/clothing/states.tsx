@@ -26,7 +26,7 @@ export function ClothingLoading() {
         searchLabel: presentation.searchLabel,
         placeholder: presentation.placeholder,
         query: query.q,
-        sort: { value: query.sort, options: sortOptions() },
+        sort: { value: query.sort, options: sortOptions(search.view) },
       }}
     />
   );

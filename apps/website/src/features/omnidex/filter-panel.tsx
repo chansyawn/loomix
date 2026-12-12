@@ -46,18 +46,18 @@ function FilterOptions<K extends string>({
   selected,
   onChange,
   controls,
+  expansionOverrides,
+  setExpandedValue,
 }: {
   group: FilterGroup<K>;
   selected: string[];
   onChange: (values: string[]) => void;
   controls?: ReactNode;
+  expansionOverrides: ReadonlyMap<string, boolean>;
+  setExpandedValue: (value: string, open: boolean) => void;
 }) {
   const [term, setTerm] = useState("");
-  const [expansionOverrides, setExpansionOverrides] = useState(() => new Map<string, boolean>());
-  const expanded = expandedFilterTreeValues(
-    group.options,
-    group.selectionMode === "independent" ? selected : [],
-  );
+  const expanded = expandedFilterTreeValues(group.options, filterSelectionValues(group, selected));
   for (const [value, open] of expansionOverrides) {
     if (open) expanded.add(value);
     else expanded.delete(value);
@@ -76,12 +76,7 @@ function FilterOptions<K extends string>({
     (option) => option.selectable !== false,
   ).length;
   const description = group.description && <FieldDescription>{group.description}</FieldDescription>;
-  const setExpandedValue = (value: string, open: boolean) =>
-    setExpansionOverrides((previous) => {
-      const next = new Map(previous);
-      next.set(value, open);
-      return next;
-    });
+
   return (
     <AccordionItem value={group.key}>
       <div className="relative flex items-center">
@@ -198,6 +193,8 @@ export function FilterPanel<K extends string>({
   onFilter,
   onClear,
   renderGroupControls,
+  children,
+  extraCount = 0,
 }: {
   title: string;
   groups: FilterGroup<K>[];
@@ -205,13 +202,23 @@ export function FilterPanel<K extends string>({
   total: number;
   onFilter: (key: K, values: string[]) => void;
   onClear: () => void;
+  children?: ReactNode;
+  extraCount?: number;
   renderGroupControls?: (group: FilterGroup<K>) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const count = groups.reduce(
-    (sum, group) => sum + filterSelectionValues(group, query[group.key]).length,
-    0,
-  );
+  const [overrides, setOverrides] = useState(() => new Map<string, boolean>());
+  const [trees, setTrees] = useState(() => new Map<K, Map<string, boolean>>());
+  const active = groups.filter((group) => query[group.key].length > 0);
+  const expanded = groups
+    .filter(
+      (group) =>
+        overrides.get(group.key) ?? (active.length ? active.includes(group) : group === groups[0]),
+    )
+    .map((group) => group.key);
+  const count =
+    extraCount +
+    groups.reduce((sum, group) => sum + filterSelectionValues(group, query[group.key]).length, 0);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button variant="secondary" />}>
@@ -226,11 +233,31 @@ export function FilterPanel<K extends string>({
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-4">
-          <Accordion defaultValue={groups[0] ? [groups[0].key] : []} multiple>
+          {children}
+          <Accordion
+            value={expanded}
+            onValueChange={(values) => {
+              const next = new Map(overrides);
+              for (const { key } of groups)
+                if (expanded.includes(key) !== values.includes(key))
+                  next.set(key, values.includes(key));
+              setOverrides(next);
+            }}
+            multiple
+          >
             {groups.map((group) => (
               <FilterOptions
                 key={group.key}
                 group={group}
+                expansionOverrides={trees.get(group.key) ?? new Map()}
+                setExpandedValue={(value, open) =>
+                  setTrees((previous) =>
+                    new Map(previous).set(
+                      group.key,
+                      new Map(previous.get(group.key)).set(value, open),
+                    ),
+                  )
+                }
                 selected={query[group.key]}
                 controls={renderGroupControls?.(group)}
                 onChange={(values) => onFilter(group.key, values)}

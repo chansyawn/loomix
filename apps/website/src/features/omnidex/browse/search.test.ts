@@ -45,11 +45,13 @@ test("URL 往返保留标签和模式，默认值压缩，清空后恢复 AND", 
   expect(compactOmnidexSearch({})).toEqual({});
 });
 
-test("旧类别筛选参数被忽略", () => {
+test("类别按稳定键去重并过滤无效值", () => {
   const search = defaultStringifySearch({
     items: { categories: ["clothing", "clothing", "furniture", "clothing", "unknown"] },
   });
-  expect(compactOmnidexSearch(defaultParseSearch(search))).toEqual({});
+  expect(compactOmnidexSearch(defaultParseSearch(search))).toEqual({
+    items: { categories: ["clothing", "furniture"] },
+  });
 });
 
 test("从友邻进入全部页只携带单标签，不继承已有查询", async () => {

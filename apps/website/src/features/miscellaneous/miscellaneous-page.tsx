@@ -5,7 +5,7 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "@/features/omnidex/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { recordTableSorting } from "@/features/omnidex/sort";
+import { listControls } from "@/features/omnidex/sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { loadMiscellaneous } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
@@ -44,7 +44,12 @@ export function MiscellaneousPage({
       (previous) => ({ ...previous, [tab]: { ...previous[tab], ...patch } }),
       replace,
     );
-  const clear = () => void onSearchChange((previous) => ({ ...previous, [tab]: emptyQuery() }));
+  const { sort, sorting, clear, clearFilters } = listControls(
+    query,
+    emptyQuery,
+    sortOptions(),
+    update,
+  );
   const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }), {
     value: query.q,
     clear: () => update({ q: "" }),
@@ -63,7 +68,7 @@ export function MiscellaneousPage({
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions(), onChange: (sort) => update({ sort }) }}
+        sort={sort}
         {...layoutState}
         filters={
           <FilterPanel
@@ -72,7 +77,7 @@ export function MiscellaneousPage({
             query={query}
             total={result.total}
             onFilter={(key, values) => update({ [key]: values })}
-            onClear={clear}
+            onClear={clearFilters}
           />
         }
       />
@@ -89,7 +94,7 @@ export function MiscellaneousPage({
         columns={columns}
         getRowId={(row) => String(row.id)}
         label={m.table_title({ title: presentation.label })}
-        sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
+        sorting={sorting}
         grid={presentation.grid}
         renderCard={(row) => (
           <ItemDisplayCard item={row} imageSize={tab === "utilities" ? "compact" : "default"} />

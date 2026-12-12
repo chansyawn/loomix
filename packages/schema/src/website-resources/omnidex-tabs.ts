@@ -122,6 +122,7 @@ export const omnidexTabSchemas = {
     rows: cardRow
       .extend({
         difficulty: choice.nullable(),
+        strength: z.number().nullable(),
         tastes: CookingRecipeSchema.shape.tastes,
         galaxyFlavor: choice.array().nullable(),
         cookware: choice.nullable(),

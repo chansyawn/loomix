@@ -1,14 +1,14 @@
+import { sortRecords } from "@/features/omnidex/sort";
 import { m } from "@/paraglide/messages.js";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
 import { acceptedValues, createFilterCounter } from "@/features/omnidex/filter-counts";
-import { getLocale } from "@/paraglide/runtime.js";
 import { choiceOptions, filterValues } from "@/features/omnidex/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
 import { rarityNames } from "@/features/omnidex/rarity";
 import type { ClothingData } from "./data";
-import { missing, ungrouped } from "./search";
+import { filterKeys, missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 
 function categoryOptions(data: ClothingData, view: View) {
@@ -95,14 +95,8 @@ export function queryClothing(data: ClothingData, view: View, query: ViewQuery) 
       styles: filterValues(row.styles, missing),
     });
   });
-  if (query.sort !== "original")
-    rows.sort((a, b) => {
-      const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("name"))
-        return direction * a.name.localeCompare(b.name, getLocale());
-      if (a.rarity === null) return b.rarity === null ? 0 : 1;
-      if (b.rarity === null) return -1;
-      return direction * (a.rarity - b.rarity);
-    });
-  return { rows, total: rows.length, groups: counter.groups(groups) };
+  sortRecords(rows, query.sort, {
+    members: (row) => ("componentIds" in row ? row.componentIds?.length : null),
+  });
+  return { rows, total: rows.length, groups: counter.groups(groups, filterKeys) };
 }

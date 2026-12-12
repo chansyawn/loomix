@@ -61,7 +61,7 @@ export function VignetteCard({
       </div>
       <div className={captionClass}>
         <h2
-          className="truncate font-heading text-[clamp(0.875rem,6.5cqw,1.5rem)] leading-tight font-semibold"
+          className="line-clamp-2 font-heading text-[min(5cqw,1.25rem)] leading-tight font-semibold wrap-anywhere"
           title={entry.name}
         >
           {entry.name}

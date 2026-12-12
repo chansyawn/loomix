@@ -1,6 +1,6 @@
+import { sortRecords } from "@/features/omnidex/sort";
 import { m } from "@/paraglide/messages.js";
 import { createFilterCounter } from "@/features/omnidex/filter-counts";
-import { getLocale } from "@/paraglide/runtime.js";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
 import { rarityNames } from "@/features/omnidex/rarity";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -32,15 +32,7 @@ export function queryMiscellaneous(data: MiscellaneousData, query: Miscellaneous
     return matchesName(item.name) && counter.matches({ rarities: [rarity] });
   });
 
-  if (query.sort !== "original")
-    rows.sort((a, b) => {
-      const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("name"))
-        return direction * a.name.localeCompare(b.name, getLocale());
-      if (a.rarity === null) return b.rarity === null ? 0 : 1;
-      if (b.rarity === null) return -1;
-      return direction * (a.rarity - b.rarity);
-    });
+  sortRecords(rows, query.sort, {});
 
   return { rows, total: rows.length, groups: counter.groups(filterGroups(data)) };
 }

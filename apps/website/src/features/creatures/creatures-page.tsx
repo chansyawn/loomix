@@ -1,3 +1,5 @@
+import { cardSubtitle, displayValues } from "../omnidex/display-values";
+import { creatureSizeLabel } from "./size";
 import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
@@ -5,7 +7,7 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "@/features/omnidex/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { recordTableSorting } from "@/features/omnidex/sort";
+import { listControls } from "@/features/omnidex/sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { CreaturesData } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
@@ -40,8 +42,12 @@ export function CreaturesPage({
   const resultKey = JSON.stringify([search.view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
     void onSearchChange((previous) => updateViewQuery(previous, patch), replace);
-  const clear = () =>
-    void onSearchChange((previous) => ({ ...previous, [previous.view]: emptyQuery() }));
+  const { sort, sorting, clear, clearFilters } = listControls(
+    query,
+    emptyQuery,
+    sortOptions(search.view),
+    update,
+  );
   const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }), {
     value: query.q,
     clear: () => update({ q: "" }),
@@ -60,7 +66,7 @@ export function CreaturesPage({
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions(), onChange: (sort) => update({ sort }) }}
+        sort={sort}
         {...layoutState}
         filters={
           <FilterPanel
@@ -69,7 +75,7 @@ export function CreaturesPage({
             query={query}
             total={result.total}
             onFilter={(key, values) => update({ [key]: values })}
-            onClear={clear}
+            onClear={clearFilters}
           />
         }
       />
@@ -86,12 +92,19 @@ export function CreaturesPage({
         columns={columns}
         getRowId={(row) => String(row.id)}
         label={m.table_title({ title: title() })}
-        sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
+        sorting={sorting}
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>
           "classificationTags" in row ? (
-            <ItemDisplayCard item={row} />
+            <ItemDisplayCard
+              item={row}
+              subtitle={cardSubtitle(
+                query.sort.includes("Size-") ? creatureSizeLabel(row.size) : null,
+                displayValues(row.habitat),
+                displayValues(row.activeTimes),
+              )}
+            />
           ) : (
             <CreatureSeriesCard series={row} items={data.items} />
           )

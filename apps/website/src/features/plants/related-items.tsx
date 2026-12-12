@@ -41,10 +41,10 @@ export function PlantDropsInfo({ drops }: { drops: PlantDrops }) {
   );
 }
 
-function PlantDropItem({ drop: { item, itemId } }: { drop: PlantDrop }) {
+function PlantDropItem({ drop: { item } }: { drop: PlantDrop }) {
   return (
     <GameplayRelationItem
-      name={item?.name ?? m.unknown_item_id({ id: itemId })}
+      name={item?.name ?? m.unknown_item()}
       destination={item ? relatedItemLocation(item) : undefined}
       media={cardFaceMedia(item?.image, item?.card?.face)}
     />

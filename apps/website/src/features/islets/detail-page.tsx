@@ -43,7 +43,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
       }
       title={islet.name}
       titleMetadata={
-        <DetailTitleMetadata id={islet.id} category={m.search_islet()}>
+        <DetailTitleMetadata category={m.search_islet()}>
           {galaxies.length
             ? galaxies.map((galaxy) => m.galaxy_name({ name: galaxy })).join(m.list_separator())
             : m.galaxy_unknown()}

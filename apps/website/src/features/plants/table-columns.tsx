@@ -6,7 +6,11 @@ import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relati
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import type { PlantsTab } from "./data";
 import { omnidexNameColumn, recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
-import { textColumn, tableLinkClassName } from "@/features/wiki-pages/list-page/table-columns";
+import {
+  numericColumn,
+  textColumn,
+  tableLinkClassName,
+} from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "@/features/omnidex/data/membership";
@@ -89,7 +93,7 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
           <MemberLinks groups={seedSeries(record.productIds, groups)} complete={complete} />
         ) : null,
     },
-    textColumn("harvestCount", m.label_harvest_count(), 112, (record) =>
+    numericColumn("harvestCount", m.label_harvest_count(), 112, (record) =>
       isSeedRow(record) && record.harvestCount !== null
         ? m.harvest_times({ count: record.harvestCount })
         : null,
@@ -101,14 +105,8 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
       cell: (record) =>
         isSeedRow(record) ? <SeedProductLinks seed={record} itemRefs={products} /> : null,
     },
-    descriptionColumn(),
   ];
 }
-
-const descriptionColumn = () =>
-  textColumn<PlantsRow>("description", m.label_description(), 320, (record) =>
-    "description" in record ? record.description : null,
-  );
 
 export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<PlantsRow>[] {
   if (view === "seeds") return seedTableColumns(data?.view === "seeds" ? data : undefined);
@@ -162,22 +160,24 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
         "harvestCounts" in record ? record.harvestCounts.join(" / ") || null : null,
       ),
       ...facts,
-      textColumn("members", m.label_about_members(), 128, (record) =>
+      numericColumn("members", m.label_about_members(), 128, (record) =>
         "memberCount" in record && record.memberCount !== null
           ? m.plant_count({ count: record.memberCount })
           : null,
       ),
-      descriptionColumn(),
     ];
   const groups = data?.view === "items" ? data.series : [];
   const memberships = indexMembership(groups, (group) => group.plantIds);
   const complete = groups.every((entry) => entry.plantIds !== null);
   return [
     ...common,
+    textColumn("category", m.category(), 160, (row) =>
+      "classificationTags" in row ? row.classificationTags.at(-1)?.label : null,
+    ),
     textColumn("originGalaxy", m.label_growing_region(), 160, (record) =>
       "classificationTags" in record ? displayValues(record.originGalaxy) : null,
     ),
-    textColumn("harvestCount", m.label_harvest_count(), 112, (record) =>
+    numericColumn("harvestCount", m.label_harvest_count(), 112, (record) =>
       "classificationTags" in record ? record.harvestCount : null,
     ),
     {
@@ -189,6 +189,5 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
       ),
     },
     ...facts,
-    descriptionColumn(),
   ];
 }

@@ -1,6 +1,6 @@
+import { sortRecords } from "@/features/omnidex/sort";
 import { m } from "@/paraglide/messages.js";
 import { createFilterCounter } from "@/features/omnidex/filter-counts";
-import { getLocale } from "@/paraglide/runtime.js";
 import { choiceOptions, filterValues } from "@/features/omnidex/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { indexMembership } from "@/features/omnidex/data/membership";
@@ -17,7 +17,7 @@ import type { DishesBrowserData, DishesTab } from "./data";
 import { restoreIngredientTags } from "./ingredients/model";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
 import { unlockOption, effectValues, tasteName } from "./presentation";
-import { missing, ungrouped } from "./search";
+import { filterKeys, missing, ungrouped } from "./search";
 import type { FilterKey, DishView as View, ViewQuery } from "./search";
 
 export type FilterGroup = ListFilterGroup<FilterKey>;
@@ -40,6 +40,10 @@ export function dishFacets(
       options: choiceOptions(
         data.items.map((row) => (row.difficulty ? [row.difficulty] : null)),
         missing,
+      ).sort(
+        (left, right) =>
+          (left.value === missing ? Infinity : Number(left.value)) -
+          (right.value === missing ? Infinity : Number(right.value)),
       ),
     },
     {
@@ -77,7 +81,7 @@ export function dishFacets(
     },
     {
       key: "effects",
-      label: m.food_effects(),
+      label: m.special_effects(),
       options: choiceOptions(data.items.map(effectValues), missing),
       fullWidth: true,
     },
@@ -98,20 +102,6 @@ export function dishFacets(
   ];
 }
 
-function sortDishes<T extends { name: string; rarity: number | null }>(
-  rows: T[],
-  sort: ViewQuery["sort"],
-) {
-  if (sort === "original") return rows;
-  const direction = sort.endsWith("desc") ? -1 : 1;
-  return rows.sort((a, b) => {
-    if (sort.startsWith("name")) return direction * a.name.localeCompare(b.name, getLocale());
-    if (a.rarity === null) return b.rarity === null ? 0 : 1;
-    if (b.rarity === null) return -1;
-    return direction * (a.rarity - b.rarity);
-  });
-}
-
 export function queryDishes(data: DishesTab<View>, query: ViewQuery) {
   const matchesName = createNameMatcher(query.q);
   const counter = createFilterCounter<FilterKey>(query);
@@ -123,9 +113,9 @@ export function queryDishes(data: DishesTab<View>, query: ViewQuery) {
       (row) => matchesName(row.name) && counter.matches({ rarities: rarities(row) }),
     );
     return {
-      rows: sortDishes(rows, query.sort),
+      rows: sortRecords(rows, query.sort, { members: (row) => row.memberCount }),
       total: rows.length,
-      groups: counter.groups(data.facets),
+      groups: counter.groups(data.facets, filterKeys),
       query,
     };
   }
@@ -139,6 +129,10 @@ export function queryDishes(data: DishesTab<View>, query: ViewQuery) {
   const baseFiltered: { id: number }[] = [];
   const rows = data.rows.filter((row) => {
     if (!matchesName(row.name)) return false;
+    if (query.minStrength !== null && (row.strength === null || row.strength < query.minStrength))
+      return false;
+    if (query.maxStrength !== null && (row.strength === null || row.strength > query.maxStrength))
+      return false;
     const ingredientMatch =
       !hasSelection || (candidatesById.get(row.id) ?? []).some(matchesIngredientTags);
     const baseMatch = counter.matches(
@@ -167,12 +161,17 @@ export function queryDishes(data: DishesTab<View>, query: ViewQuery) {
   );
   const groups: FilterGroup[] = [
     ...buildIngredientFilterGroups(tagSource, ingredientTagCounts),
-    ...counter.groups(data.facets),
+    ...counter.groups(data.facets, undefined, ["difficulties"]),
   ];
   return {
-    rows: sortDishes(rows, query.sort),
+    rows: sortRecords(rows, query.sort, {
+      difficulty: (row) => (row.difficulty ? Number(row.difficulty.value) : null),
+      strength: (row) => row.strength,
+    }),
     total: rows.length,
-    groups,
+    groups: groups.sort(
+      (left, right) => filterKeys.indexOf(left.key) - filterKeys.indexOf(right.key),
+    ),
     query: { ...query, ...selection },
   };
 }

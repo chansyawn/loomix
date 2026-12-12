@@ -1,31 +1,35 @@
+import { defineSort, collectionSort } from "@/features/omnidex/sort";
 import {
   missing,
   membershipList,
   rarityList,
   idList,
   filterList,
-  sortField,
 } from "@/features/omnidex/search-fields";
-export { missing, sortOptions, ungrouped } from "@/features/omnidex/search-fields";
+export { missing, ungrouped } from "@/features/omnidex/search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
 export const filterKeys = [
   "categories",
-  "rarities",
   "regions",
   "habitats",
   "seasons",
   "times",
   "weather",
+  "rarities",
   "series",
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
+const itemSort = defineSort("name", "rarity", "minSize", "maxSize");
+
+export const sortOptions = (view: View) =>
+  (view === "series" ? collectionSort : itemSort).options();
 const viewQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: sortField,
+  sort: itemSort.schema,
   rarities: rarityList,
   categories: idList,
   regions: filterList(/^Codex_Galaxy_\w+$/, missing),
@@ -42,6 +46,7 @@ export function emptyQuery(): ViewQuery {
 }
 const seriesQuerySchema = viewQuerySchema
   .pick({ q: true, sort: true, rarities: true })
+  .extend({ sort: collectionSort.schema })
   .transform((query): ViewQuery => ({ ...emptyQuery(), ...query }));
 export const creaturesSearchSchema = z.object({
   layout: listLayoutSchema,

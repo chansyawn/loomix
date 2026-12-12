@@ -1,20 +1,24 @@
 import { z } from "zod";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
-export { sortOptions } from "../search-fields";
-export const filterKeys = ["tags", "rarities"] as const;
+import { defineSort } from "../sort";
+import { categoryNames } from "../category";
+import { rarityList } from "../search-fields";
+const browseSort = defineSort("name", "category", "rarity");
+export const sortOptions = browseSort.options;
+export const filterKeys = ["categories", "rarities", "tags"] as const;
 export type FilterKey = (typeof filterKeys)[number];
 const querySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: z
-    .enum(["original", "name-asc", "name-desc", "rarity-asc", "rarity-desc"])
-    .catch("original")
-    .default("original"),
-  rarities: z
+  sort: browseSort.schema,
+  categories: z
     .array(z.string())
     .catch([])
-    .transform((values) => [...new Set(values)])
+    .transform((values) => [
+      ...new Set(values.filter((value) => Object.hasOwn(categoryNames, value))),
+    ])
     .default([]),
+  rarities: rarityList,
   tags: z
     .array(z.string())
     .catch([])

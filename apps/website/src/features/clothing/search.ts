@@ -1,28 +1,30 @@
+import { collectionSort, recordSort } from "@/features/omnidex/sort";
 import {
   optionalIdList,
   membershipList,
   rarityList,
   idList,
-  sortField,
 } from "@/features/omnidex/search-fields";
-export { missing, sortOptions, ungrouped } from "@/features/omnidex/search-fields";
+export { missing, ungrouped } from "@/features/omnidex/search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
 export const filterKeys = [
   "categories",
+  "colors",
+  "styles",
+  "materialTagIds",
   "rarities",
   "outfits",
-  "colors",
-  "materialTagIds",
-  "styles",
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
+export const sortOptions = (view: View) =>
+  (view === "outfits" ? collectionSort : recordSort).options();
 const base = z.object({
   q: z.string().catch("").default(""),
-  sort: sortField,
+  sort: recordSort.schema,
   rarities: rarityList,
 });
 const viewQuerySchema = base.extend({
@@ -45,7 +47,11 @@ export const clothingSearchSchema = z.object({
   layout: listLayoutSchema,
   view: z.enum(views).catch("items").default("items"),
   items: viewQuerySchema.prefault({}).catch(emptyQuery),
-  outfits: basicQuery.prefault({}).catch(emptyQuery),
+  outfits: base
+    .extend({ sort: collectionSort.schema })
+    .transform((query) => ({ ...emptyQuery(), ...query }))
+    .prefault({})
+    .catch(emptyQuery),
   appearances: categorizedQuery.prefault({}).catch(emptyQuery),
   neighborOutfit: categorizedQuery.prefault({}).catch(emptyQuery),
   toolSkins: basicQuery.prefault({}).catch(emptyQuery),

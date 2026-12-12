@@ -1,21 +1,9 @@
-import { m } from "@/paraglide/messages.js";
+import { defineSort } from "@/features/omnidex/sort";
 import { z } from "zod";
 import type { IngredientTag } from "./tag-source";
 
-export const ingredientSortOptions = {
-  get original() {
-    return m.sort_original();
-  },
-  get "name-asc"() {
-    return m.sort_name_asc();
-  },
-  get "name-desc"() {
-    return m.sort_name_desc();
-  },
-  get "recipes-desc"() {
-    return m.recipe_sort();
-  },
-};
+const ingredientSort = defineSort("name", "recipes");
+export const ingredientSortOptions = ingredientSort.options;
 
 export const ingredientTagIdsSchema = z
   .array(z.unknown())
@@ -33,10 +21,7 @@ export const ingredientTagIdsSchema = z
 
 export const ingredientsQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: z
-    .enum(["original", "name-asc", "name-desc", "recipes-desc"])
-    .catch("original")
-    .default("original"),
+  sort: ingredientSort.schema,
   ingredientCategories: ingredientTagIdsSchema.default([]),
   ingredientColors: ingredientTagIdsSchema.default([]),
   ingredientQualities: ingredientTagIdsSchema.default([]),

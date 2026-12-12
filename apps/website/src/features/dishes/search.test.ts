@@ -82,3 +82,10 @@ describe("dish URL state", () => {
     expect(compactDishesSearch(dishesSearchSchema.parse({}))).toEqual({});
   });
 });
+it("力气区间独立往返，系列忽略单品排序和范围", () => {
+  const items = { minStrength: 0, maxStrength: 50, sort: "strength-asc" } as const;
+  expect(compactDishesSearch({ items, series: items })).toEqual({ items });
+  expect(
+    compactDishesSearch({ items: { minStrength: -2, maxStrength: 2.5, effects: ["strength-5"] } }),
+  ).toEqual({});
+});

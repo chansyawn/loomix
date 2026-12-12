@@ -1,3 +1,4 @@
+import { recordTableSorting } from "../omnidex/sort";
 import { m } from "@/paraglide/messages.js";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
@@ -10,7 +11,7 @@ import type { NeighborsData } from "./data";
 import { neighborColumns, neighborsListPresentation } from "./list-presentation";
 import { NeighborCard } from "./neighbor-card";
 import { queryNeighbors } from "./query";
-import { neighborsSearchDefaults, neighborsSearchSchema, type NeighborsSearch } from "./search";
+import { neighborSort, neighborsSearchSchema, type NeighborsSearch } from "./search";
 
 type SearchUpdate = NeighborsSearch | ((previous: NeighborsSearch) => NeighborsSearch);
 export function NeighborsPage({
@@ -25,7 +26,8 @@ export function NeighborsPage({
   const { rows: results, counts } = queryNeighbors(data, search);
   const update = (patch: Partial<NeighborsSearch>, replace = false) =>
     void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
-  const clear = () => update(neighborsSearchDefaults);
+  const optionsForSort = neighborSort.options();
+  const clear = () => update({ q: "", galaxy: "" });
   const layoutState = useListLayout(search.layout, (layout) => update({ layout }));
   const { toolbar, grid, choice } = neighborsListPresentation();
   const options = data.galaxies;
@@ -40,6 +42,7 @@ export function NeighborsPage({
         {...toolbar}
         {...layoutState}
         query={search.q}
+        sort={{ value: search.sort, options: optionsForSort, onChange: (sort) => update({ sort }) }}
         onQueryChange={(q, replace) => update({ q }, replace)}
         filters={
           <ListChoiceFilter
@@ -61,8 +64,9 @@ export function NeighborsPage({
       />
       <ListResults
         layout={layoutState.layout}
-        resultKey={JSON.stringify([search.galaxy, search.q])}
+        resultKey={JSON.stringify([search.galaxy, search.q, search.sort])}
         rows={results}
+        sorting={recordTableSorting(search.sort, optionsForSort, (sort) => update({ sort }))}
         columns={neighborColumns()}
         getRowId={(neighbor) => String(neighbor.id)}
         label={m.neighbor_table()}

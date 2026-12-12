@@ -21,7 +21,7 @@ export function projectTagFacet(
 ): TagOption[] {
   const root = index.findByName(branch);
   if (!root) return [];
-  const options = new Map<number, TagOption>();
+  const options = new Map<number, { depth: number; option: TagOption }>();
   for (const id of ids) {
     const path = index.ancestors(id);
     const end = path.findIndex(({ id }) => id === root.id);
@@ -31,14 +31,19 @@ export function projectTagFacet(
       if (tag.displayName && index.isPublic(tag.id)) {
         labels.push(tag.displayName);
         options.set(tag.id, {
-          value: String(tag.id),
-          label: tag.displayName,
-          chipLabel: labels.join(" / "),
+          depth: labels.length,
+          option: {
+            value: String(tag.id),
+            label: tag.displayName,
+            chipLabel: labels.join(" / "),
+          },
         });
       }
     }
   }
-  return [...options.values()].sort((a, b) => Number(a.value) - Number(b.value));
+  return [...options.values()]
+    .sort((left, right) => left.depth - right.depth)
+    .map((entry) => entry.option);
 }
 
 export function facetOptions(options: readonly TagOption[]): TagOption[] {

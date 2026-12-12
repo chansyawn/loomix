@@ -26,7 +26,6 @@ export function OmnidexTitleMetadata({
     : categoryNames[row.category];
   return (
     <DetailTitleMetadata
-      id={row.id}
       category={
         classification && classification !== category ? `${category} / ${classification}` : category
       }

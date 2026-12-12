@@ -1,4 +1,4 @@
-import { creatureSizeLabel } from "./size";
+import { sortLabels } from "../omnidex/sort";
 import { m } from "@/paraglide/messages.js";
 import { displayValues } from "@/features/omnidex/display-values";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
@@ -7,6 +7,7 @@ import type { CreatureItem, CreatureSeries } from "./model";
 import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
 import {
   TextCell,
+  numericColumn,
   textColumn,
   tableLinkClassName,
 } from "@/features/wiki-pages/list-page/table-columns";
@@ -48,17 +49,19 @@ export function creaturesTableColumns(
     return [
       ...common,
 
-      textColumn("members", m.label_about_members(), 128, (record) =>
+      numericColumn("members", m.label_about_members(), 128, (record) =>
         "creatureIds" in record && record.creatureIds !== null
           ? m.creature_count({ count: record.creatureIds.length })
           : null,
       ),
-      textColumn("description", m.label_description(), 320, (record) => record.description),
     ];
   const memberships = indexMembership(groups, (group) => group.creatureIds);
   const complete = groups.every((entry) => entry.creatureIds !== null);
   return [
     ...common,
+    textColumn("category", m.category(), 160, (row) =>
+      "classificationTags" in row ? row.classificationTags.at(-1)?.label : null,
+    ),
     textColumn("region", m.label_region(), 160, (record) =>
       "classificationTags" in record ? displayValues(record.region) : null,
     ),
@@ -81,8 +84,12 @@ export function creaturesTableColumns(
         );
       },
     })),
-    textColumn("sizeRange", m.creature_size_range(), 144, (record) =>
-      "classificationTags" in record ? creatureSizeLabel(record.size) : null,
+    ...(["min", "max"] as const).map((bound) =>
+      numericColumn<CreaturesRow>(bound + "Size", sortLabels[`${bound}Size`](), 156, (record) =>
+        "size" in record && record.size
+          ? m.creature_size_value({ value: String(record.size[bound]) })
+          : null,
+      ),
     ),
     {
       id: "series",

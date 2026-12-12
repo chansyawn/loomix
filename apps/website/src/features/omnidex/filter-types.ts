@@ -1,5 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
 import { facetOptions } from "./data/tag-facets";
 export type FilterOption = {
   value: string;
@@ -15,9 +14,7 @@ export type FilterOption = {
 export type Choice = Pick<FilterOption, "value" | "label">;
 
 export function choiceOptions(rows: readonly (readonly Choice[] | null)[], missing: string) {
-  const options = facetOptions(rows.flatMap((values) => values ?? [])).sort((left, right) =>
-    left.label.localeCompare(right.label, getLocale()),
-  );
+  const options = facetOptions(rows.flatMap((values) => values ?? []));
   if (rows.some((values) => !values?.length)) options.push({ value: missing, label: m.missing() });
   return options;
 }

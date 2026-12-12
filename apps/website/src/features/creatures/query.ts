@@ -1,7 +1,7 @@
+import { sortRecords } from "@/features/omnidex/sort";
 import { m } from "@/paraglide/messages.js";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
 import { acceptedValues, createFilterCounter } from "@/features/omnidex/filter-counts";
-import { getLocale } from "@/paraglide/runtime.js";
 import { choiceOptions, filterValues } from "@/features/omnidex/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { CreatureItem, CreatureSeries } from "./model.ts";
@@ -9,9 +9,10 @@ import { indexMembership } from "@/features/omnidex/data/membership";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
 import { rarityNames } from "@/features/omnidex/rarity";
 import type { CreaturesData } from "./data";
-import { missing, ungrouped } from "./search";
+import { filterKeys, missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 
+const seasonsInOrder = ["Spring", "Summer", "Autumn", "Winter", "AllSeason", missing];
 export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
   return [
     {
@@ -53,6 +54,8 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
       options: choiceOptions(
         data.items.map((row) => row.activeSeasons),
         missing,
+      ).sort(
+        (left, right) => seasonsInOrder.indexOf(left.value) - seasonsInOrder.indexOf(right.value),
       ),
     },
     {
@@ -118,14 +121,14 @@ export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery
       weather: weather(row.activeWeather),
     });
   });
-  if (query.sort !== "original")
-    filtered.sort((a, b) => {
-      const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("name"))
-        return direction * a.name.localeCompare(b.name, getLocale());
-      if (a.rarity === null) return b.rarity === null ? 0 : 1;
-      if (b.rarity === null) return -1;
-      return direction * (a.rarity - b.rarity);
-    });
-  return { rows: filtered, total: filtered.length, groups: counter.groups(groups) };
+  sortRecords(filtered, query.sort, {
+    minSize: (row) => ("size" in row ? row.size?.min : null),
+    maxSize: (row) => ("size" in row ? row.size?.max : null),
+    members: (row) => ("creatureIds" in row ? row.creatureIds?.length : null),
+  });
+  return {
+    rows: filtered,
+    total: filtered.length,
+    groups: counter.groups(groups, filterKeys, ["seasons"]),
+  };
 }

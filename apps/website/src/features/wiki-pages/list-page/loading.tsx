@@ -76,6 +76,7 @@ export function ListLoading<V extends string, S extends string>({
       <div aria-hidden="true">
         {toolbar.layout === "table" ? (
           <Table
+            stickyFirstColumn
             className="table-fixed"
             style={{ minWidth: columns.reduce((total, column) => total + column.width, 0) }}
           >
@@ -87,12 +88,8 @@ export function ListLoading<V extends string, S extends string>({
             <TableHeader>
               <TableRow>
                 {columns.map((column) => (
-                  <TableHead key={column.id}>
-                    {column.sortable ? (
-                      <span className="inline-flex h-8 items-center">{column.header}</span>
-                    ) : (
-                      column.header
-                    )}
+                  <TableHead key={column.id} className={column.numeric ? "text-right" : undefined}>
+                    {column.header}
                   </TableHead>
                 ))}
               </TableRow>

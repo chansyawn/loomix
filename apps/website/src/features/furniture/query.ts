@@ -1,13 +1,13 @@
+import { sortRecords } from "@/features/omnidex/sort";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
 import { acceptedValues, createFilterCounter } from "@/features/omnidex/filter-counts";
-import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
 import { choiceOptions, filterValues } from "@/features/omnidex/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FurnitureRow } from "./model";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import type { FurnitureList } from "./data";
-import { missing, ungrouped } from "./search";
+import { filterKeys, missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
 
@@ -104,19 +104,14 @@ export function queryFurniture(data: FurnitureList, view: View, query: ViewQuery
       materialTagIds: filterValues(row.materialTags, missing),
     });
   });
-  if (query.sort !== "original")
-    filtered.sort((a, b) => {
-      const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("name"))
-        return direction * a.name.localeCompare(b.name, getLocale());
-      if (a.rarity === null) return b.rarity === null ? 0 : 1;
-      if (b.rarity === null) return -1;
-      return direction * (a.rarity - b.rarity);
-    });
+  sortRecords(filtered, query.sort, {
+    size: (row) => ("size" in row && row.size ? row.size.width * row.size.depth : null),
+    members: (row) => ("componentIds" in row ? row.componentIds?.length : null),
+  });
   return {
     rows: filtered,
     total: filtered.length,
     memberships,
-    groups: counter.groups(groups),
+    groups: counter.groups(groups, filterKeys),
   };
 }

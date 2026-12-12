@@ -83,7 +83,7 @@ export function buildFlowerDyeing(
       group.id,
       {
         id: group.id,
-        name: group.name || `${m.color_group()} #${group.id}`,
+        name: group.name || m.color_group(),
         color: hexColor(group.displayColor),
         swatches: group.colorBlockIds.flatMap((id) => swatches.get(id) ?? []),
       },

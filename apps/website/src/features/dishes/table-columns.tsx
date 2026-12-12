@@ -4,7 +4,11 @@ import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
 import type { DishesTab } from "./data";
 import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
-import { textColumn, tableLinkClassName } from "@/features/wiki-pages/list-page/table-columns";
+import {
+  numericColumn,
+  textColumn,
+  tableLinkClassName,
+} from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "@/features/omnidex/data/membership";
@@ -41,20 +45,20 @@ export function dishesTableColumns(view: View, groups: Series[] = []): ListColum
     return [
       ...common,
 
-      textColumn("members", m.label_about_members(), 128, (record) =>
+      numericColumn("members", m.label_about_members(), 128, (record) =>
         "memberCount" in record && record.memberCount !== null
           ? m.dish_count({ count: record.memberCount })
           : null,
-      ),
-      textColumn("description", m.label_description(), 320, (record) =>
-        "description" in record ? record.description : null,
       ),
     ];
   const memberships = indexMembership(groups, (group) => group.dishIds);
   const complete = groups.every((entry) => entry.dishIds !== null);
   return [
     ...common,
-    textColumn("difficulty", m.difficulty(), 112, (record) =>
+    numericColumn("strength", m.strength(), 156, (row) =>
+      "strength" in row ? row.strength : null,
+    ),
+    textColumn("difficulty", m.difficulty(), 144, (record) =>
       "difficulty" in record ? (record.difficulty?.label ?? null) : null,
     ),
     textColumn("tastes", m.label_taste(), 112, (record) =>
@@ -69,7 +73,7 @@ export function dishesTableColumns(view: View, groups: Series[] = []): ListColum
     textColumn("unlockCondition", m.unlock_conditions(), 240, (record) =>
       "unlock" in record ? (record.unlock?.label ?? "—") : null,
     ),
-    textColumn("effects", m.food_effects(), 320, (record) =>
+    textColumn("effects", m.special_effects(), 320, (record) =>
       "effects" in record ? effectSummary(record.effects) : null,
     ),
     {

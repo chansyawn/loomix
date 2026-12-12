@@ -6,7 +6,7 @@ import { listFilterChips } from "@/features/omnidex/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filter-panel";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { recordTableSorting } from "@/features/omnidex/sort";
+import { listControls } from "@/features/omnidex/sort";
 import type { IngredientBrowseData } from "./model";
 import { ingredientFilterGroups, ingredientSelection, queryIngredients } from "./query";
 import { emptyIngredientsQuery, ingredientSortOptions } from "./search";
@@ -30,7 +30,12 @@ export function IngredientsBrowser({
   const normalizedQuery = { ...query, ...ingredientSelection(data, query) };
   const result = queryIngredients(data, normalizedQuery);
   const groups = ingredientFilterGroups(data, result.counts);
-  const clear = () => onQueryChange(emptyIngredientsQuery());
+  const { sort, sorting, clear, clearFilters } = listControls(
+    query,
+    emptyIngredientsQuery,
+    ingredientSortOptions(),
+    onQueryChange,
+  );
   const filter = (key: IngredientTagGroupKey, values: string[]) =>
     onQueryChange({ [key]: values } as Partial<IngredientsQuery>);
   const chips = listFilterChips(groups, normalizedQuery, filter, {
@@ -43,11 +48,7 @@ export function IngredientsBrowser({
         {...ingredientListPresentation.toolbar}
         query={query.q}
         onQueryChange={(q, replace) => onQueryChange({ q }, replace)}
-        sort={{
-          value: query.sort,
-          options: ingredientSortOptions,
-          onChange: (sort) => onQueryChange({ sort }),
-        }}
+        sort={sort}
         {...layoutState}
         filters={
           <FilterPanel
@@ -56,7 +57,7 @@ export function IngredientsBrowser({
             query={normalizedQuery}
             total={result.items.length}
             onFilter={filter}
-            onClear={clear}
+            onClear={clearFilters}
           />
         }
       />
@@ -73,15 +74,16 @@ export function IngredientsBrowser({
         columns={ingredientTableColumns(data)}
         getRowId={(item) => String(item.id)}
         label={m.ingredient_table()}
-        sorting={recordTableSorting(
-          query.sort === "recipes-desc" ? "original" : query.sort,
-          (sort) =>
-            onQueryChange({
-              sort: sort === "name-asc" || sort === "name-desc" ? sort : "original",
-            }),
-        )}
+        sorting={sorting}
         grid={ingredientListPresentation.grid}
-        renderCard={(item) => <IngredientCard item={item} data={data} />}
+        virtualCardSize={ingredientListPresentation.virtualCardSize}
+        renderCard={(item) => (
+          <IngredientCard
+            showCountFirst={query.sort.startsWith("recipes-")}
+            item={item}
+            data={data}
+          />
+        )}
         empty={
           <ListEmpty title={m.ingredients()} onClear={data.itemsById.size ? clear : undefined} />
         }

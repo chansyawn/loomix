@@ -10,7 +10,7 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import type { ClothingOutfit } from "./model";
 
-const stageClass = "relative isolate aspect-312/464";
+const stageClass = "relative isolate aspect-312/464 @container";
 const captionClass =
   "absolute inset-x-[6%] top-[74%] bottom-[5%] flex min-w-0 flex-col items-center justify-center text-[#5a4632]";
 const outfitTints = ["#cacac6", "#83b4ba", "#9f84a6", "#d3a63b", "#a2a6de"];
@@ -59,14 +59,16 @@ export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
       <OutfitCardArtwork rarity={rarity} image={image} />
       <div className={captionClass}>
         <h2
-          className="order-last max-w-full truncate font-heading text-base/6 font-bold"
+          className="order-last line-clamp-2 max-w-full font-heading text-[min(8cqw,1rem)] leading-tight font-bold wrap-anywhere"
           title={name}
         >
           {name}
         </h2>
         {componentIds === null ? null : (
           <span className="flex items-baseline gap-1 text-xs font-medium">
-            <strong className="text-xl/6 font-bold tabular-nums">{componentIds.length}</strong>
+            <strong className="text-[min(8cqw,1rem)] leading-tight font-bold tabular-nums">
+              {componentIds.length}
+            </strong>
             {m.label_unit_clothing()}
           </span>
         )}

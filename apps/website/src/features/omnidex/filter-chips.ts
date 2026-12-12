@@ -12,12 +12,12 @@ export function listFilterChips<K extends string>(
 ): FilterChip[] {
   const chips = groups.flatMap((group) =>
     filterSelectionValues(group, selected[group.key]).map((value) => {
-      const option = flattenFilterOptions(group.options).find((item) => item.value === value);
+      const option = flattenFilterOptions(group.options).find((item) => item.value === value)!;
       return {
         key: `${group.key}-${value}`,
         label: m.filter_chip({
           group: group.label,
-          value: option?.chipLabel ?? option?.label ?? value,
+          value: option.chipLabel ?? option.label,
         }),
         remove: () =>
           onFilter(group.key, toggleFilterSelection(group, value, false, selected[group.key])),

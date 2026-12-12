@@ -1,12 +1,12 @@
+import { defineSort, collectionSort } from "@/features/omnidex/sort";
 import {
   missing,
   optionalIdList,
   membershipList,
   rarityList,
   filterList,
-  sortField,
 } from "@/features/omnidex/search-fields";
-export { missing, sortOptions, ungrouped } from "@/features/omnidex/search-fields";
+export { missing, ungrouped } from "@/features/omnidex/search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
@@ -19,30 +19,37 @@ import {
 import type { IngredientsQuery } from "./ingredients/search";
 
 export const filterKeys = [
-  "difficulties",
-  "difficultyRequirements",
   "tastes",
-  "galaxyFlavors",
+  "difficulties",
   "cookwares",
+  "galaxyFlavors",
   "effects",
-  "rarities",
-  "series",
   "ingredientCategories",
   "ingredientColors",
   "ingredientQualities",
+  "difficultyRequirements",
+  "rarities",
+  "series",
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
+const itemSort = defineSort("name", "rarity", "strength", "difficulty");
+
+export const sortOptions = (view: DishView) =>
+  (view === "series" ? collectionSort : itemSort).options();
+const strengthBound = z.number().int().nonnegative().nullable().catch(null).default(null);
 const viewQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: sortField,
+  sort: itemSort.schema,
   rarities: rarityList,
   difficulties: optionalIdList,
   difficultyRequirements: filterList(/^(?:none|(?:level|category)-\d+)$/, missing),
   tastes: filterList(/^(sweet|salty)$/, missing),
   galaxyFlavors: optionalIdList,
   cookwares: optionalIdList,
-  effects: filterList(/^(?:[1-9]\d*|strength-\d+)$/, missing),
+  effects: optionalIdList,
+  minStrength: strengthBound,
+  maxStrength: strengthBound,
   series: membershipList,
   ingredientCategories: ingredientTagIdsSchema.default([]),
   ingredientColors: ingredientTagIdsSchema.default([]),
@@ -68,6 +75,7 @@ export function emptyQuery(): ViewQuery {
 
 const seriesQuerySchema = viewQuerySchema
   .pick({ q: true, sort: true, rarities: true })
+  .extend({ sort: collectionSort.schema })
   .transform((query): ViewQuery => ({ ...emptyQuery(), ...query }));
 
 export const dishesSearchSchema = z.object({
@@ -85,6 +93,8 @@ export function updateViewQuery(search: DishesSearch, patch: Partial<ViewQuery>)
 
 function compactQuery(query: ViewQuery): Partial<ViewQuery> {
   const result: Partial<ViewQuery> = {};
+  if (query.minStrength !== null) result.minStrength = query.minStrength;
+  if (query.maxStrength !== null) result.maxStrength = query.maxStrength;
   if (query.q !== "") result.q = query.q;
   if (query.sort !== "original") result.sort = query.sort;
   for (const key of filterKeys) if (query[key].length > 0) result[key] = query[key];

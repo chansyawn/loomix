@@ -5,7 +5,7 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { recordTableSorting } from "../sort";
+import { listControls } from "../sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { categoryNames } from "../data/omnidex";
 import type { OmnidexBrowse } from "./data";
@@ -48,7 +48,12 @@ export function OmnidexPage({
       (previous) => ({ ...previous, items: { ...previous.items, ...patch } }),
       replace,
     );
-  const clear = () => void onSearchChange((previous) => ({ ...previous, items: emptyQuery() }));
+  const { sort, sorting, clear, clearFilters } = listControls(
+    query,
+    emptyQuery,
+    sortOptions(),
+    update,
+  );
   const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }), {
     value: query.q,
     clear: () => update({ q: "" }),
@@ -60,7 +65,7 @@ export function OmnidexPage({
         {...toolbar}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions(), onChange: (sort) => update({ sort }) }}
+        sort={sort}
         {...layoutState}
         filters={
           <FilterPanel
@@ -69,7 +74,7 @@ export function OmnidexPage({
             query={query}
             total={result.total}
             onFilter={(key, values) => update({ [key]: values })}
-            onClear={clear}
+            onClear={clearFilters}
             renderGroupControls={(group) =>
               group.key === "tags" ? (
                 <ToggleGroup
@@ -100,7 +105,7 @@ export function OmnidexPage({
         columns={columns}
         getRowId={(row) => String(row.id)}
         label={m.table_title({ title })}
-        sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
+        sorting={sorting}
         grid={grid}
         virtualCardSize={virtualCardSize}
         renderCard={(record) => (

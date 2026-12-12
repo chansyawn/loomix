@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import {
   useTable,
@@ -41,15 +42,46 @@ export function ListTable<T extends object>({
   columns: ListColumn<T>[];
   getRowId: (record: T) => string;
   label: string;
-  sorting?: { value: SortingState; onChange: OnChangeFn<SortingState> };
+  sorting?: {
+    canSort: (id: string) => boolean;
+    value: SortingState;
+    onChange: OnChangeFn<SortingState>;
+  };
 }) {
+  const headerRef = useRef<HTMLTableSectionElement>(null);
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    const tableElement = header?.closest("table");
+    const viewport = header?.closest("[data-scroll-restoration-id]");
+    if (!header || !tableElement || !viewport) return;
+    const pin = () => {
+      const rect = tableElement.getBoundingClientRect();
+      const offset = Math.max(
+        0,
+        Math.min(
+          viewport.getBoundingClientRect().top - rect.top,
+          rect.height - header.offsetHeight,
+        ),
+      );
+      header.style.transform = `translateY(${offset}px)`;
+    };
+    pin();
+    viewport.addEventListener("scroll", pin);
+    const observer = new ResizeObserver(pin);
+    observer.observe(tableElement);
+    observer.observe(viewport);
+    return () => {
+      observer.disconnect();
+      viewport.removeEventListener("scroll", pin);
+    };
+  }, [resultKey]);
   const helper = createColumnHelper<typeof listTableFeatures, T>();
   const columns = helper.columns(
     definitions.map((column) =>
       helper.accessor((record) => column.value?.(record), {
         id: column.id,
         header: column.header,
-        enableSorting: Boolean(sorting && column.sortable),
+        enableSorting: sorting?.canSort(column.id) ?? false,
         cell: ({ row }) => column.cell(row.original),
       }),
     ),
@@ -74,6 +106,7 @@ export function ListTable<T extends object>({
     <Table
       aria-label={label}
       aria-rowcount={rows.length + 1}
+      stickyFirstColumn
       className="table-fixed"
       style={{ minWidth: width }}
     >
@@ -82,7 +115,7 @@ export function ListTable<T extends object>({
           <col key={column.id} style={{ width: widths[column.id] }} />
         ))}
       </colgroup>
-      <TableHeader>
+      <TableHeader ref={headerRef} className="relative z-20">
         {table.getHeaderGroups().map((group) => (
           <TableRow key={group.id} aria-rowindex={1}>
             {group.headers.map((header) => {
@@ -96,6 +129,7 @@ export function ListTable<T extends object>({
                 <TableHead
                   key={header.id}
                   scope="col"
+                  className={definitions[header.index]?.numeric ? "text-right" : undefined}
                   aria-sort={
                     header.column.getCanSort()
                       ? direction
@@ -110,7 +144,7 @@ export function ListTable<T extends object>({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="-ml-2"
+                      className="h-auto max-w-full whitespace-normal"
                       onClick={header.column.getToggleSortingHandler()}
                     >
                       <table.FlexRender header={header} />
@@ -125,15 +159,22 @@ export function ListTable<T extends object>({
           </TableRow>
         ))}
       </TableHeader>
-      <ListTableBody key={resultKey} table={table} rows={table.getRowModel().rows} />
+      <ListTableBody
+        definitions={definitions}
+        key={resultKey}
+        table={table}
+        rows={table.getRowModel().rows}
+      />
     </Table>
   );
 }
 
 function ListTableBody<T extends object>({
+  definitions,
   table,
   rows,
 }: {
+  definitions: ListColumn<T>[];
   table: ListTableInstance<T>;
   rows: TableRowModel<T>[];
 }) {
@@ -175,8 +216,11 @@ function ListTableBody<T extends object>({
           ref={virtual ? (element) => virtualizer.measureElement(element) : undefined}
           className="h-16"
         >
-          {row.getAllCells().map((cell) => (
-            <TableCell key={cell.id}>
+          {row.getAllCells().map((cell, columnIndex) => (
+            <TableCell
+              key={cell.id}
+              className={definitions[columnIndex]?.numeric ? "text-right" : undefined}
+            >
               <table.FlexRender cell={cell} />
             </TableCell>
           ))}

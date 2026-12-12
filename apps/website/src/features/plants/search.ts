@@ -1,3 +1,4 @@
+import { defineSort, collectionSort, recordSort } from "@/features/omnidex/sort";
 import {
   missing,
   optionalIdList,
@@ -5,14 +6,8 @@ import {
   rarityList,
   idList,
   filterList,
-  sortField,
 } from "@/features/omnidex/search-fields";
-export {
-  missing,
-  sortOptions,
-  ungrouped,
-  nameSortOptions as seedSortOptions,
-} from "@/features/omnidex/search-fields";
+export { missing, ungrouped } from "@/features/omnidex/search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
@@ -20,17 +15,28 @@ import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 export const filterKeys = [
   "groups",
   "categories",
-  "rarities",
   "galaxies",
-  "series",
-  "harvestCounts",
   "flowerColors",
+  "harvestCounts",
+  "rarities",
+  "series",
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
+const itemSort = defineSort("name", "rarity", "harvestCount");
+const seedSort = defineSort("name", "harvestCount");
+export const sortOptions = (view: View) =>
+  (view === "series"
+    ? collectionSort
+    : view === "seeds"
+      ? seedSort
+      : view === "stocks"
+        ? recordSort
+        : itemSort
+  ).options();
 const viewQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: sortField,
+  sort: itemSort.schema,
   rarities: rarityList,
   groups: idList,
   categories: idList,
@@ -42,8 +48,6 @@ const viewQuerySchema = z.object({
 
 export type ViewQuery = z.output<typeof viewQuerySchema>;
 export type Sort = ViewQuery["sort"];
-export type SeedSort = "original" | "name-asc" | "name-desc";
-export type SeedQuery = ViewQuery & { sort: SeedSort };
 const views = ["items", "series", "seeds", "stocks"] as const;
 export type View = (typeof views)[number];
 export type PlantsSearch = {
@@ -51,7 +55,7 @@ export type PlantsSearch = {
   layout?: "grid" | "table";
   items: ViewQuery;
   series: ViewQuery;
-  seeds: SeedQuery;
+  seeds: ViewQuery;
   stocks: ViewQuery;
 };
 export type PlantsSearchInput = z.input<typeof plantsSearchSchema>;
@@ -60,16 +64,16 @@ export function emptyQuery(): ViewQuery {
   return viewQuerySchema.parse({});
 }
 
-function emptySeedQuery(): SeedQuery {
-  return { ...emptyQuery(), sort: "original" };
-}
-
 const seriesQuerySchema = viewQuerySchema
   .pick({ q: true, sort: true, rarities: true, flowerColors: true })
+  .extend({ sort: collectionSort.schema })
   .transform((query): ViewQuery => ({ ...emptyQuery(), ...query }));
 const stockQuerySchema = viewQuerySchema
   .pick({ q: true, sort: true })
-  .extend({ categories: filterList(/^(cropPlant|flowerPlant|growthStage)$/) })
+  .extend({
+    sort: recordSort.schema,
+    categories: filterList(/^(cropPlant|flowerPlant|growthStage)$/),
+  })
   .transform((query): ViewQuery => ({
     ...emptyQuery(),
     ...query,
@@ -77,18 +81,18 @@ const stockQuerySchema = viewQuerySchema
 const seedQuerySchema = z
   .object({
     q: z.string().catch("").default(""),
-    sort: z.enum(["original", "name-asc", "name-desc"]).catch("original").default("original"),
+    sort: seedSort.schema,
     series: membershipList,
     harvestCounts: viewQuerySchema.shape.harvestCounts,
   })
-  .transform((query): SeedQuery => ({ ...emptySeedQuery(), ...query }));
+  .transform((query): ViewQuery => ({ ...emptyQuery(), ...query }));
 
 export const plantsSearchSchema = z.object({
   layout: listLayoutSchema,
   view: z.enum(views).catch("items").default("items"),
   items: viewQuerySchema.prefault({}).catch(emptyQuery),
   series: seriesQuerySchema.prefault({}).catch(emptyQuery),
-  seeds: seedQuerySchema.prefault({}).catch(emptySeedQuery),
+  seeds: seedQuerySchema.prefault({}).catch(emptyQuery),
   stocks: stockQuerySchema.prefault({}).catch(emptyQuery),
 });
 

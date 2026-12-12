@@ -95,13 +95,12 @@ export function catalogFixture(
         : {}),
     });
   for (const record of view.furniture?.items ?? []) {
-    const [width, depth] = record.size?.split("x").map(Number) ?? [];
     add({
       ...catalogBase(record),
       kind: "furniture",
 
       furnitureType: record.furnitureType,
-      size: width && depth ? { width, depth } : null,
+      size: record.size,
       colors: record.colors,
       materialTags: record.materialTags,
     });

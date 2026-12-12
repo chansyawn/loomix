@@ -9,7 +9,7 @@ import { useOmnidexOrigin } from "./navigation";
 import { rarityNames } from "./rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 
-const cardSize = { aspectRatio: 4 / 3, captionHeightRem: 3.25 };
+const cardSize = { aspectRatio: 4 / 3, captionHeightRem: 4.5 };
 const stageClass = "relative isolate";
 const stageStyle = { aspectRatio: cardSize.aspectRatio };
 const captionClass = "flex min-w-0 flex-col items-center px-2 pt-1";
@@ -65,7 +65,9 @@ export function ItemDisplayCard({
         <Title
           className={cn(
             "max-w-full font-heading font-semibold",
-            variant === "member" ? "line-clamp-2 text-sm/5" : "truncate text-base/6",
+            variant === "member"
+              ? "line-clamp-2 text-sm/5"
+              : "line-clamp-2 text-base/6 wrap-anywhere",
           )}
           title={name}
         >

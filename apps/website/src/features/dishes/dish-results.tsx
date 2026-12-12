@@ -1,10 +1,12 @@
+import { FieldGroup, Field, FieldLabel, FieldSet, FieldLegend } from "@/ui/components/field";
+import { Input } from "@/ui/components/input";
 import { m } from "@/paraglide/messages.js";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listFilterChips } from "@/features/omnidex/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { recordTableSorting } from "@/features/omnidex/sort";
+import { listControls } from "@/features/omnidex/sort";
 import type { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { DishesTab } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
@@ -37,13 +39,28 @@ export function DishResults({
   const resultKey = JSON.stringify([view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
     void onSearchChange((previous) => updateViewQuery(previous, patch), replace);
-  const clear = () =>
-    void onSearchChange((previous) => ({ ...previous, [previous.view]: emptyQuery() }));
+  const { sort, sorting, clear, clearFilters } = listControls(
+    query,
+    emptyQuery,
+    sortOptions(view),
+    update,
+  );
   const filter = (key: FilterKey, values: string[]) => update({ [key]: values });
   const chips = listFilterChips(groups, query, filter, {
     value: query.q,
     clear: () => update({ q: "" }),
   });
+  const bounds = [
+    ["minStrength", m.minimum(), "≥"],
+    ["maxStrength", m.maximum(), "≤"],
+  ] as const;
+  const activeBounds = bounds.filter(([key]) => query[key] !== null);
+  for (const [key, , symbol] of activeBounds)
+    chips.push({
+      key,
+      label: m.filter_chip({ group: m.strength(), value: `${symbol} ${query[key]}` }),
+      remove: () => update({ [key]: null }),
+    });
   const columns = dishesTableColumns(view, view === "items" ? data.series : undefined);
   return (
     <>
@@ -53,7 +70,7 @@ export function DishResults({
         placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={{ value: query.sort, options: sortOptions(), onChange: (sort) => update({ sort }) }}
+        sort={sort}
         {...layoutState}
         filters={
           <FilterPanel
@@ -62,8 +79,37 @@ export function DishResults({
             query={query}
             total={total}
             onFilter={filter}
-            onClear={clear}
-          />
+            extraCount={activeBounds.length}
+            onClear={clearFilters}
+          >
+            {view === "items" && (
+              <FieldSet className="mb-4">
+                <FieldLegend>{m.strength()}</FieldLegend>
+                <FieldGroup className="grid grid-cols-2">
+                  {bounds.map(([key, label]) => (
+                    <Field key={key}>
+                      <FieldLabel htmlFor={key}>{label}</FieldLabel>
+                      <Input
+                        id={key}
+                        type="number"
+                        min={0}
+                        step={1}
+                        value={query[key] ?? ""}
+                        onChange={(event) => {
+                          const value = event.currentTarget.valueAsNumber;
+                          if (
+                            event.currentTarget.value === "" ||
+                            (Number.isSafeInteger(value) && value >= 0)
+                          )
+                            update({ [key]: Number.isNaN(value) ? null : value }, true);
+                        }}
+                      />
+                    </Field>
+                  ))}
+                </FieldGroup>
+              </FieldSet>
+            )}
+          </FilterPanel>
         }
       />
       <ListResultsSummary total={total} unit={presentation.unit} chips={chips} onClear={clear} />
@@ -74,12 +120,15 @@ export function DishResults({
         columns={columns}
         getRowId={(row) => String(row.id)}
         label={m.table_title({ title: title() })}
-        sorting={recordTableSorting(query.sort, (sort) => update({ sort }))}
+        sorting={sorting}
         grid={presentation.grid}
         virtualCardSize={presentation.virtualCardSize}
         renderCard={(row) =>
           "difficulty" in row ? (
-            <ItemDisplayCard item={row} subtitle={dishCardAttributes(row)} />
+            <ItemDisplayCard
+              item={row}
+              subtitle={dishCardAttributes(row, query.sort.startsWith("difficulty-"))}
+            />
           ) : (
             <DishSeriesCard series={row} />
           )

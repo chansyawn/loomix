@@ -1,3 +1,4 @@
+import { formatFurnitureSize } from "./size";
 import { notFound } from "@tanstack/react-router";
 import { cardSummary, imageSummary } from "../omnidex/data/entry";
 import type { FurnitureDetailData } from "./data";
@@ -18,7 +19,7 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
       record: {
         ...imageSummary(item),
         furnitureType: item.furnitureType,
-        size: item.size,
+        size: item.size && formatFurnitureSize(item.size),
         inspoCards: item.inspoCards,
       },
       recipes: item.inspoCards.map((recipe) => {

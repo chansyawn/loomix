@@ -8,7 +8,7 @@ import type { NeighborSummary } from "./view";
 import { useNeighborsOrigin } from "./navigation";
 
 const stageClass = "relative isolate aspect-5/4";
-const captionClass = "flex h-11 min-w-0 flex-col items-center px-2 pt-1";
+const captionClass = "flex h-18 min-w-0 flex-col items-center px-2 pt-1";
 
 export function NeighborLink({
   neighbor,
@@ -55,7 +55,10 @@ export function NeighborCard({ neighbor }: { neighbor: NeighborSummary }) {
         />
       </div>
       <div className={captionClass}>
-        <h2 className="max-w-full truncate font-heading text-base/6 font-semibold" title={name}>
+        <h2
+          className="line-clamp-2 max-w-full font-heading text-base/6 font-semibold wrap-anywhere"
+          title={name}
+        >
           {name}
         </h2>
         {galaxies ? (

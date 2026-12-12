@@ -89,6 +89,26 @@ const series: CreatureSeries[] = [
   },
 ];
 const data = { items, series };
+it("尺寸可分别按最小值和最大值排序，季节遵循自然顺序", () => {
+  const source = {
+    ...data,
+    items: [item(1), item(2, { size: { min: 1, max: 6 } }), item(3, { size: { min: 2, max: 4 } })],
+  };
+  const sorted = (sort: "minSize-asc" | "maxSize-asc") =>
+    queryCreatures(source, "items", { ...emptyQuery(), sort }).rows.map((row) => row.id);
+  expect(sorted("minSize-asc")).toEqual([2, 3, 1]);
+  expect(sorted("maxSize-asc")).toEqual([3, 2, 1]);
+  const seasons = queryCreatures(data, "items", emptyQuery()).groups.find(
+    (group) => group.key === "seasons",
+  );
+  expect(seasons?.options.map((option) => option.value)).toEqual([
+    "Spring",
+    "Summer",
+    "Winter",
+    "AllSeason",
+    missing,
+  ]);
+});
 
 it("时段筛选保留配置键和名称", () => {
   const groups = filterGroups({

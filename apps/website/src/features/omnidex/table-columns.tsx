@@ -65,8 +65,7 @@ export function omnidexNameColumn<T extends OmnidexNameRecord>(header = m.name()
   return {
     id: "name",
     header,
-    width: 240,
-    sortable: true,
+    width: 200,
     value: (record) => record.name,
     cell: (record) => <OmnidexNameCell record={record} />,
     skeleton: (
@@ -87,7 +86,6 @@ export function recordColumns<
       id: "rarity",
       header: m.rarity(),
       width: 112,
-      sortable: true,
       value: (record) => record.rarity,
       cell: (record) =>
         record.rarity === null ? <TextCell value={null} /> : <RarityBadge rarity={record.rarity} />,

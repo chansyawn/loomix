@@ -77,7 +77,7 @@ export function IsletCard({ islet, origin }: { islet: StarseaIslet; origin: Orig
         className={coverClass}
       />
       <h2 className={`${captionClass} font-heading text-base/6 font-semibold`} title={islet.name}>
-        <span className="truncate">{islet.name}</span>
+        <span className="line-clamp-2 wrap-anywhere">{islet.name}</span>
       </h2>
     </IsletLink>
   );

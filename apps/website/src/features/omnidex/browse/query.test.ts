@@ -105,7 +105,11 @@ test("标签与文本、稀有度取交集", () => {
   for (const patch of [{ q: "不存在" }]) {
     expect(queryOmnidex(source, { ...emptyQuery(), tags: ["11"], ...patch }).total).toBe(0);
   }
-  expect(filterGroups(source).map((group) => group.key)).toEqual(["tags", "rarities"]);
+  expect(filterGroups(source).map((group) => group.key)).toEqual([
+    "categories",
+    "rarities",
+    "tags",
+  ]);
 });
 test("父级按物品去重，计数只受搜索和其他组影响", () => {
   const source = data({
@@ -117,9 +121,17 @@ test("父级按物品去重，计数只受搜索和其他组影响", () => {
     image: null,
     tagIds: [1, 11],
   });
+  const filtered = queryOmnidex(source, {
+    ...emptyQuery(),
+    categories: ["miscellaneous"],
+    tags: ["11"],
+  });
+  expect(filtered.total).toBe(2);
+  expect(filtered.groups.find((group) => group.key === "categories")?.options[0].count).toBe(2);
   const result = queryOmnidex(source, { ...emptyQuery(), q: "花", tags: ["12"], rarities: ["1"] });
   expect(result.total).toBe(0);
-  const [tags, rarities] = result.groups;
+  const tags = result.groups.find((group) => group.key === "tags")!;
+  const rarities = result.groups.find((group) => group.key === "rarities")!;
   const options = flattenFilterOptions(tags.options);
   expect(options.find((option) => option.value === "1")?.count).toBe(1);
   expect(options.find((option) => option.value === "11")?.count).toBe(1);

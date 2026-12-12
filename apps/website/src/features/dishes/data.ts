@@ -91,6 +91,7 @@ const projectTab: {
     rows: data.items.map((item) => ({
       ...cardSummary(item),
       difficulty: item.difficulty,
+      strength: item.strength,
       tastes: item.tastes,
       galaxyFlavor: item.galaxyFlavor,
       cookware: item.cookware,

@@ -31,7 +31,7 @@ export function DishesLoading() {
           ...ingredientListPresentation.toolbar,
           layout,
           query: search.ingredients.q,
-          sort: { value: search.ingredients.sort, options: ingredientSortOptions },
+          sort: { value: search.ingredients.sort, options: ingredientSortOptions() },
         }}
       />
     );
@@ -39,7 +39,10 @@ export function DishesLoading() {
   const presentation = listPresentation(search.view);
   return (
     <ListLoading
-      selectedFilters={filterKeys.flatMap((key) => query[key])}
+      selectedFilters={[
+        ...filterKeys.flatMap((key) => query[key]),
+        ...[query.minStrength, query.maxStrength].filter((value) => value !== null).map(String),
+      ]}
       tabs={tabs()}
       view={search.view}
       {...presentation}
@@ -50,7 +53,7 @@ export function DishesLoading() {
         searchLabel: presentation.searchLabel,
         placeholder: presentation.placeholder,
         query: query.q,
-        sort: { value: query.sort, options: sortOptions() },
+        sort: { value: query.sort, options: sortOptions(search.view) },
       }}
     />
   );

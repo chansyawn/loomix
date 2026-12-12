@@ -1,11 +1,11 @@
+import { defineSort, collectionSort } from "@/features/omnidex/sort";
 import {
   optionalIdList,
   membershipList,
   rarityList,
   idList,
-  sortField,
 } from "@/features/omnidex/search-fields";
-export { missing, sortOptions, ungrouped } from "@/features/omnidex/search-fields";
+export { missing, ungrouped } from "@/features/omnidex/search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
@@ -13,16 +13,19 @@ import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 export const filterKeys = [
   "categories",
   "types",
-  "rarities",
-  "sets",
   "colors",
   "materialTagIds",
+  "rarities",
+  "sets",
 ] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
+const itemSort = defineSort("name", "rarity", "size");
+
+export const sortOptions = (view: View) => (view === "sets" ? collectionSort : itemSort).options();
 const viewQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: sortField,
+  sort: itemSort.schema,
   categories: idList,
   types: idList,
   rarities: rarityList,
@@ -42,6 +45,7 @@ const itemQuerySchema = viewQuerySchema;
 
 const setQuerySchema = viewQuerySchema
   .pick({ q: true, sort: true, rarities: true })
+  .extend({ sort: collectionSort.schema })
   .transform((query): ViewQuery => ({ ...emptyQuery(), ...query }));
 
 export const furnitureSearchSchema = z.object({

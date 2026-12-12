@@ -1,3 +1,4 @@
+import { cardSubtitle, displayValues } from "../omnidex/display-values";
 import { stockCategoryLabel } from "./stock-category";
 import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
@@ -5,8 +6,27 @@ import { CollectionDisplayCard } from "@/features/omnidex/collection-display-car
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { ResourceImage } from "@/features/resources/resource-image";
 
-export function PlantsCard({ item }: { item: PlantsTab<"items" | "stocks">["rows"][number] }) {
-  const category = "stockCategory" in item ? stockCategoryLabel(item.stockCategory) : null;
+export function PlantsCard({
+  item,
+  showHarvest,
+}: {
+  showHarvest: boolean;
+  item: PlantsTab<"items" | "stocks">["rows"][number];
+}) {
+  if ("classificationTags" in item) {
+    const category = item.group?.label ?? item.classificationTags.at(-1)?.label;
+    const harvest =
+      showHarvest && item.harvestCount !== null
+        ? m.harvest_times({ count: item.harvestCount })
+        : null;
+    return (
+      <ItemDisplayCard
+        item={item}
+        subtitle={cardSubtitle(harvest, category, displayValues(item.originGalaxy))}
+      />
+    );
+  }
+  const category = stockCategoryLabel(item.stockCategory);
   const subtitle =
     category && "harvest" in item && item.harvest
       ? m.plant_yield({ category, name: item.harvest.name })

@@ -3,7 +3,6 @@ import { readWebsiteView } from "@/features/resources/views";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
 import type { IngredientItem } from "@/features/omnidex/data/entry";
 import type { FurnitureItem, FurnitureMaterialUse, FurnitureSet } from "./model";
-import { formatFurnitureSize } from "./size";
 
 export type FurnitureList = {
   publicTypeIds?: readonly number[];
@@ -32,7 +31,7 @@ export function projectFurniture({
         ...base(item),
         classificationTags: projectTagFacet(tagIndex, item.tagIds, "家具"),
         furnitureType: item.furnitureType,
-        size: item.size && formatFurnitureSize(item.size),
+        size: item.size,
         colors: tagsFor(item, "colors"),
         materialTags: tagsFor(item, "materialTags"),
         inspoCards: cards.inspoByTarget.get(item.id) ?? [],

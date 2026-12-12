@@ -48,7 +48,7 @@ export function NeighborDetailPage({
       titleId="neighbor-heading"
       title={neighbor.name}
       titleMetadata={
-        <DetailTitleMetadata id={neighbor.id} category={m.nav_neighbors()}>
+        <DetailTitleMetadata category={m.nav_neighbors()}>
           {neighbor.bodyType ? m.neighbor_body_type({ type: neighbor.bodyType }) : m.body_unknown()}
         </DetailTitleMetadata>
       }

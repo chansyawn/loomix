@@ -42,7 +42,7 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
       }
       title={entry.name}
       titleMetadata={
-        <DetailTitleMetadata id={entry.id} category={m.nav_vignettes()}>
+        <DetailTitleMetadata category={m.nav_vignettes()}>
           {m.readable_stars({ stars: entry.stars })}
         </DetailTitleMetadata>
       }

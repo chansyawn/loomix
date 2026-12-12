@@ -1,12 +1,14 @@
-import { rarityList, sortField } from "@/features/omnidex/search-fields";
-export { missing, sortOptions } from "@/features/omnidex/search-fields";
+import { recordSort } from "@/features/omnidex/sort";
+import { rarityList } from "@/features/omnidex/search-fields";
+export { missing } from "@/features/omnidex/search-fields";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { z } from "zod";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
+export const sortOptions = recordSort.options;
 const itemQuerySchema = z.object({
   q: z.string().catch("").default(""),
-  sort: sortField,
+  sort: recordSort.schema,
   rarities: rarityList,
 });
 

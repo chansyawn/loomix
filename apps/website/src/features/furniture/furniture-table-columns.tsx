@@ -1,10 +1,15 @@
+import { formatFurnitureSize } from "./size";
 import { m } from "@/paraglide/messages.js";
 import { displayValues } from "@/features/omnidex/display-values";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
 import type { FurnitureRow, FurnitureSet } from "./model";
 import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
-import { textColumn, tableLinkClassName } from "@/features/wiki-pages/list-page/table-columns";
+import {
+  numericColumn,
+  textColumn,
+  tableLinkClassName,
+} from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "@/features/omnidex/data/membership";
@@ -39,21 +44,25 @@ export function furnitureTableColumns(
   if (view === "sets")
     return [
       ...common,
-      textColumn("members", m.label_about_members(), 128, (record) =>
+      numericColumn("members", m.label_about_members(), 128, (record) =>
         "componentIds" in record && record.componentIds !== null
           ? String(record.componentIds.length)
           : null,
       ),
-      textColumn("description", m.label_description(), 320, (record) => record.description),
     ];
   const memberships = indexMembership(groups, (group) => group.componentIds);
   const complete = groups.every((entry) => entry.componentIds !== null);
   return [
     ...common,
+    textColumn("category", m.category(), 160, (row) =>
+      "classificationTags" in row ? row.classificationTags.at(-1)?.label : null,
+    ),
     textColumn("type", m.type(), 160, (record) =>
       "furnitureType" in record ? record.furnitureType?.label : null,
     ),
-    textColumn("size", m.size(), 112, (record) => ("furnitureType" in record ? record.size : null)),
+    numericColumn("size", m.footprint(), 152, (record) =>
+      "size" in record && record.size ? formatFurnitureSize(record.size) : null,
+    ),
     textColumn("colors", m.color(), 144, (record) =>
       "furnitureType" in record ? displayValues(record.colors) : null,
     ),

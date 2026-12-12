@@ -19,11 +19,10 @@ export function omnidexListPresentation() {
 export function omnidexColumns() {
   return [
     ...recordColumns<OmnidexBrowseRow>(),
-    textColumn<OmnidexBrowseRow>("id", m.entry_number(), 112, (record) => record.id),
     textColumn<OmnidexBrowseRow>(
       "category",
       m.category(),
-      100,
+      160,
       (record) => categoryNames[record.category],
     ),
     ...(
@@ -35,6 +34,5 @@ export function omnidexColumns() {
     ).map(([key, label]) =>
       textColumn<OmnidexBrowseRow>(key, label, 160, (record) => record[key].join(" / ")),
     ),
-    textColumn<OmnidexBrowseRow>("description", m.intro(), 320, (record) => record.description),
   ];
 }

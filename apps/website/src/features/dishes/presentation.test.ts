@@ -47,14 +47,11 @@ describe("dish presentation", () => {
       "烹饪等级达到 4 级后，制作炖菜时有概率获得。9 级时获得概率提升。",
     );
   });
-  it("formats tastes and combines basic and structured effect values", () => {
+  it("口味和特殊效果独立展示", () => {
     expect(formatTastes(dish.tastes)).toBe("甜 / 咸");
     expect(formatTastes(null)).toBeNull();
-    expect(effectValues(dish)).toEqual([
-      { value: "strength-40", label: "增加 40 力气" },
-      { value: "1", label: "大力播洒 一阶" },
-    ]);
-    expect(effectSummary(effectValues(dish))).toBe("增加 40 力气 · 大力播洒 一阶");
+    expect(effectValues(dish)).toEqual([{ value: "1", label: "大力播洒 一阶" }]);
+    expect(effectSummary(effectValues(dish))).toBe("大力播洒 一阶");
     expect(effectSummary(effectValues({ ...dish, strength: null, effects: null }))).toBeNull();
   });
 
@@ -65,7 +62,7 @@ describe("dish presentation", () => {
       "厨师等级 ≥ 5",
     );
     expect(unlockConditionLabel({ kind: "learnCookRecipeInCategory", categoryId: 4 })).toBe(
-      "学会指定类别菜谱（类别 4）",
+      "学会指定类别菜谱",
     );
   });
 });

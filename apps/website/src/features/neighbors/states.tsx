@@ -9,7 +9,7 @@ import { ListLoadError } from "@/features/wiki-pages/list-page/states";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { neighborColumns, neighborsListPresentation } from "./list-presentation";
 import { NeighborsReturnLink } from "./navigation";
-import { neighborsSearchSchema } from "./search";
+import { neighborSort, neighborsSearchSchema } from "./search";
 
 export function NeighborDetailLoading() {
   return <DetailPageLoading label={m.neighbor_loading()} imageAspect="aspect-square" />;
@@ -31,6 +31,7 @@ export function NeighborsLoading() {
         ...toolbar,
         layout,
         query: search.q,
+        sort: { value: search.sort, options: neighborSort.options() },
         filters: <ListChoiceFilter {...choice} options={[]} value="" disabled />,
       }}
     />

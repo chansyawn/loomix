@@ -8,11 +8,9 @@ import type { DetailFieldGroup } from "./field-model";
 export type { DetailField, DetailFieldGroup } from "./field-model";
 
 export function DetailTitleMetadata({
-  id,
   category,
   children,
 }: {
-  id: number;
   category: string;
   children: ReactNode;
 }) {
@@ -23,10 +21,6 @@ export function DetailTitleMetadata({
       <span className="min-w-0 wrap-anywhere">
         <span className="sr-only">{m.entry_category_prefix()}</span>
         {category}
-      </span>
-      <span aria-hidden="true">·</span>
-      <span className="tabular-nums">
-        <span className="sr-only">{m.entry_number_prefix()}</span>#{id}
       </span>
     </p>
   );

@@ -1,14 +1,14 @@
+import { sortRecords } from "@/features/omnidex/sort";
 import { m } from "@/paraglide/messages.js";
 import { stockCategoryLabel } from "./stock-category";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
 import { acceptedValues, createFilterCounter } from "@/features/omnidex/filter-counts";
-import { getLocale } from "@/paraglide/runtime.js";
 import { choiceOptions, filterValues } from "@/features/omnidex/filter-types";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import type { PlantsTab } from "./data";
 import { plantSeedHarvestCount, seedSeries, type PlantsData } from "./model";
-import { missing, ungrouped } from "./search";
-import type { FilterKey, Sort, View, ViewQuery } from "./search";
+import { filterKeys, missing, ungrouped } from "./search";
+import type { FilterKey, View, ViewQuery } from "./search";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
 import { rarityNames } from "@/features/omnidex/rarity";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -18,7 +18,7 @@ export type FilterGroup = ListFilterGroup<FilterKey>;
 
 function options(values: (string | null)[]): Option[] {
   return [...new Set(values.map((value) => (value ? value : missing)))]
-    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : a.localeCompare(b, getLocale())))
+    .sort((a, b) => (a === missing ? 1 : b === missing ? -1 : Number(a) - Number(b)))
     .map((value) => ({ value, label: value === missing ? m.missing() : value }));
 }
 
@@ -132,18 +132,6 @@ export function filterGroups(
     : groups.filter((group) => ["rarities", "flowerColors"].includes(group.key));
 }
 
-function sortRecords<T extends { name: string; rarity: number | null }>(rows: T[], sort: Sort) {
-  if (sort === "original") return rows;
-  const direction = sort.endsWith("desc") ? -1 : 1;
-  return rows.sort((left, right) => {
-    if (sort.startsWith("name"))
-      return direction * left.name.localeCompare(right.name, getLocale());
-    if (left.rarity === null) return right.rarity === null ? 0 : 1;
-    if (right.rarity === null) return -1;
-    return direction * (left.rarity - right.rarity);
-  });
-}
-
 export function queryPlants(data: PlantsTab, query: ViewQuery) {
   const matchesName = createNameMatcher(query.q);
   const counter = createFilterCounter<FilterKey>({
@@ -156,6 +144,7 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
           )
         : query.categories,
   });
+  const groups = () => counter.groups(data.facets, filterKeys, ["groups", "harvestCounts"]);
   if (data.view === "stocks") {
     const rows = data.rows.filter(
       (stock) => matchesName(stock.name) && counter.matches({ categories: [stock.stockCategory] }),
@@ -163,7 +152,7 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
     return {
       rows: sortRecords(rows, query.sort),
       total: rows.length,
-      groups: counter.groups(data.facets),
+      groups: groups(),
     };
   }
   if (data.view === "seeds") {
@@ -178,9 +167,9 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
       );
     });
     return {
-      rows: sortRecords(filtered, query.sort),
+      rows: sortRecords(filtered, query.sort, { harvestCount: (row) => row.harvestCount }),
       total: filtered.length,
-      groups: counter.groups(data.facets),
+      groups: groups(),
     };
   }
   const common = (row: (typeof data.rows)[number]) => ({
@@ -190,9 +179,9 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
   if (data.view === "series") {
     const rows = data.rows.filter((row) => matchesName(row.name) && counter.matches(common(row)));
     return {
-      rows: sortRecords(rows, query.sort),
+      rows: sortRecords(rows, query.sort, { members: (row) => row.memberCount }),
       total: rows.length,
-      groups: counter.groups(data.facets),
+      groups: groups(),
     };
   }
   const memberships = indexMembership(data.series, (group) => group.plantIds);
@@ -210,9 +199,9 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
       }),
   );
   return {
-    rows: sortRecords(filtered, query.sort),
+    rows: sortRecords(filtered, query.sort, { harvestCount: (row) => row.harvestCount }),
     total: filtered.length,
-    groups: counter.groups(data.facets),
+    groups: groups(),
   };
 }
 

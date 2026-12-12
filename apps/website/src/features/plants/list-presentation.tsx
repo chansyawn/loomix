@@ -37,8 +37,6 @@ export function listPresentation(view: View) {
   }[view];
   return {
     ...entry,
-    ...(view === "series"
-      ? collectionDisplayPresentation
-      : itemDisplayPresentation({ showSubtitle: view !== "seeds" })),
+    ...(view === "series" ? collectionDisplayPresentation : itemDisplayPresentation()),
   };
 }

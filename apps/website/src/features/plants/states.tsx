@@ -3,7 +3,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListLoadError } from "@/features/wiki-pages/list-page/states";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
-import { filterKeys, plantsSearchSchema, seedSortOptions, sortOptions } from "./search";
+import { filterKeys, plantsSearchSchema, sortOptions } from "./search";
 import { plantsTableColumns } from "./table-columns";
 import { title, tabs, listPresentation } from "./list-presentation";
 
@@ -28,7 +28,7 @@ export function PlantsLoading() {
         query: query.q,
         sort: {
           value: query.sort,
-          options: search.view === "seeds" ? seedSortOptions() : sortOptions(),
+          options: sortOptions(search.view),
         },
       }}
     />

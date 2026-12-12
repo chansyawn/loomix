@@ -1,7 +1,7 @@
-import { getLocale } from "@/paraglide/runtime.js";
+import { sortRecords } from "@/features/omnidex/sort";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
-import type { IngredientBrowseData, IngredientListRow } from "./model";
+import type { IngredientBrowseData } from "./model";
 import type { IngredientsQuery } from "./search";
 import {
   ingredientFilterGroups as buildIngredientFilterGroups,
@@ -36,19 +36,6 @@ export function queryIngredients(data: IngredientBrowseData, query: IngredientsQ
   const counts = ingredientTagCounts(data.tagSource, searched, selection);
   const matchesTags = ingredientTagMatcher(data.tagSource, selection);
   const items = searched.filter((item) => matchesTags(item.id));
-  sortRecords(items, query.sort, (item) => data.recipeCounts.get(item.id) ?? 0);
+  sortRecords(items, query.sort, { recipes: (item) => data.recipeCounts.get(item.id) ?? 0 });
   return { items, active, counts };
-}
-
-function sortRecords<T extends Pick<IngredientListRow, "id" | "name">>(
-  records: T[],
-  sort: IngredientsQuery["sort"],
-  recipeCount: (record: T) => number,
-): void {
-  if (sort === "original") return;
-  records.sort((a, b) =>
-    sort === "recipes-desc"
-      ? recipeCount(b) - recipeCount(a) || a.name.localeCompare(b.name, getLocale())
-      : (sort === "name-desc" ? -1 : 1) * a.name.localeCompare(b.name, getLocale()),
-  );
 }

@@ -1,3 +1,4 @@
+import { cardSubtitle } from "../../omnidex/display-values";
 import { m } from "@/paraglide/messages.js";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { ingredientLeafTags } from "./model";
@@ -6,14 +7,17 @@ import type { IngredientBrowseData, IngredientListRow } from "./model";
 export function IngredientCard({
   item,
   data,
+  showCountFirst,
 }: {
   item: IngredientListRow;
   data: IngredientBrowseData;
+  showCountFirst: boolean;
 }) {
-  const tags = ingredientLeafTags(data, item.id);
-  const subtitle = [
-    tags.map((tag) => tag.name).join(" · ") || m.ingredients(),
-    m.related_dish_count({ count: data.recipeCounts.get(item.id) ?? 0 }),
-  ].join(" · ");
+  const tags = ingredientLeafTags(data, item.id).filter(
+    (tag) => tag.group === "ingredientCategories",
+  );
+  const category = tags.map((tag) => tag.name).join(m.list_separator());
+  const count = m.related_dish_count({ count: data.recipeCounts.get(item.id) ?? 0 });
+  const subtitle = showCountFirst ? cardSubtitle(count, category) : cardSubtitle(category, count);
   return <ItemDisplayCard item={item} subtitle={subtitle} />;
 }
