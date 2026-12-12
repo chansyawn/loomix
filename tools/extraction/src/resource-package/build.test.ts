@@ -1,4 +1,5 @@
 import { installedResources } from "@loomix/resources/website-resources";
+import { websiteViewLocales } from "@loomix/schema/website-resources";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import fs from "node:fs";
 import os from "node:os";
@@ -147,7 +148,7 @@ test("同一提取结果重复打包时复验并复用封存，安装后的资�
   const manifest = await verifyResourcePackage(resourcePackage);
   expect(manifest.outputs.map((file) => file.path)).toEqual(
     expect.arrayContaining([
-      ...["zh-CN", "zh-Hant", "en", "ja"].flatMap((locale) => [
+      ...websiteViewLocales.flatMap((locale) => [
         `${WEBSITE_RESOURCE_DIRECTORY}/${locale}/dataset.json`,
         `${WEBSITE_RESOURCE_DIRECTORY}/${locale}/search-index.json`,
       ]),

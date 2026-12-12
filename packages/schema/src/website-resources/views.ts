@@ -2,12 +2,12 @@ import { z } from "zod";
 import { hasCatalogItemDetail, SellPriceSchema, ShopIdSchema } from "../catalog/index.ts";
 import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
-import { ContextSchema, HashSchema, IdSchema } from "../common/identity.ts";
+import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 57;
-export const translatedWebsiteLocales = ["zh-Hant", "en", "ja"] as const;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 58;
+export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
 export const websiteViewLocales = ContextSchema.shape.locale.options;

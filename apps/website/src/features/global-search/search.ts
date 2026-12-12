@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import type { SearchRecord } from "@loomix/schema/website-resources";
-import { createNameMatcher, normalizeSearchText } from "@/features/name-search/matcher";
+import { createNameMatcher, createSearchNormalizer } from "@/features/name-search/matcher";
 import { toolsNavigation } from "@/features/site-shell/tools-navigation";
 import { omnidexCategory, categoryNames } from "../omnidex/category";
 import { collectionLabels } from "../omnidex/collection-labels";
@@ -58,6 +58,7 @@ function classification(target: SearchTarget) {
 }
 
 export function prepareSearch(records: SearchRecord[]) {
+  const normalizeSearchText = createSearchNormalizer();
   const collator = new Intl.Collator(getLocale(), { numeric: true });
   const tools: SearchTarget[] = toolsNavigation.items.map(({ to, title }) => ({
     kind: "tool",
@@ -90,7 +91,7 @@ export function prepareSearch(records: SearchRecord[]) {
 export type SearchRows = ReturnType<typeof prepareSearch>;
 
 export function findResults(rows: SearchRows, keyword: string, scope: Scope) {
-  const term = normalizeSearchText(keyword.trim());
+  const term = createSearchNormalizer()(keyword.trim());
   const candidates = scope === "all" ? rows : rows.filter((row) => row.scope === scope);
   if (!term) {
     if (scope !== "all") return candidates;

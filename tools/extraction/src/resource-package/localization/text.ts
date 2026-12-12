@@ -4,7 +4,22 @@ import { plainText } from "../../extraction/source/catalog/model.ts";
 import type { Tables } from "../../extraction/source/decode/tables.ts";
 import type { TextEntry } from "../../extraction/types.ts";
 
-export const translationColumns = { "zh-Hant": 2, en: 0, ja: 8 } as const;
+export const translationColumns = {
+  "zh-Hant": 2,
+  en: 0,
+  ja: 8,
+  fr: 3,
+  de: 4,
+  es: 5,
+  pt: 6,
+  ru: 7,
+  ko: 9,
+  th: 10,
+  vi: 11,
+  id: 12,
+  tr: 13,
+  it: 14,
+} as const;
 export type TranslationLocale = keyof typeof translationColumns;
 
 export function uniqueTranslation(values: (string | null)[], address: string) {
@@ -66,7 +81,12 @@ export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence
             .flatMap((source) => source.fields.map((index) => tableText(source.rowOffset, index))),
         );
     return uniqueTranslation(
-      entries.map((entry) => localized(entry, locale)),
+      entries.map((entry) => {
+        const text = localized(entry, locale);
+        return locale === "ko" && field.endsWith(".memoTitle")
+          ? (text?.replace(/^<([^<>]+)>$/u, "$1") ?? null)
+          : text;
+      }),
       `${locale}/${collection}/${id}/${field}`,
     );
   }

@@ -16,7 +16,11 @@ import {
 } from "./scripts/resource-config.ts";
 import { builtResourceBindingFile } from "./scripts/built-resource.ts";
 import type { ResourceBinding } from "./scripts/resource-address-config.ts";
-import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import {
+  omnidexShardStarts,
+  websiteViewLocales,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+} from "@loomix/schema/website-resources";
 import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 
 const config = defineConfig(({ mode, command }) => {
@@ -64,7 +68,9 @@ const config = defineConfig(({ mode, command }) => {
               formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
               locale: "zh-CN",
               gameVersion: "test",
-              omnidexShardStarts: { "zh-CN": [1], "zh-Hant": [1], en: [1], ja: [1] },
+              omnidexShardStarts: omnidexShardStarts(
+                websiteViewLocales.map((locale) => ({ path: `${locale}/omnidex/details/1.json` })),
+              ),
             }
           : resources.source === "local"
             ? localResourceBinding(resources.directory)

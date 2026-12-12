@@ -17,7 +17,7 @@ export function projectTagNames(
     if (matches?.length !== 1 || matches[0].internalName !== label.internalName)
       throw new Error(`标签补译的客户端身份不匹配：${key} / ${label.internalName}`);
     if (locales.some((locale) => !label[locale].trim()))
-      throw new Error(`标签补译缺少四语文案：${key}`);
+      throw new Error(`标签补译缺少文案：${key}`);
     supplements.set(matches[0].id, label);
   }
 

@@ -23,7 +23,7 @@ export function LocaleSwitch() {
       >
         <LanguagesIcon aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start">
+      <DropdownMenuContent side="top" align="start" className="w-max">
         <DropdownMenuGroup>
           {locales.map((locale) => (
             <DropdownMenuItem

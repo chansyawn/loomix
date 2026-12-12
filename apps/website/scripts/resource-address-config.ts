@@ -22,7 +22,7 @@ const publishedAddressSchema = resourceBindingSchema.extend({
   resourceBaseUrl: z.string(),
   manifestSha256: HashSchema,
   formatVersion: z.number().int().positive(),
-  omnidexShardStarts: OmnidexShardStartsSchema.optional(),
+  omnidexShardStarts: z.record(z.string(), z.array(z.number().int().positive())).optional(),
 });
 export type PublishedAddress = z.infer<typeof publishedAddressSchema>;
 export type PublishedResourceBinding = ResourceBinding &

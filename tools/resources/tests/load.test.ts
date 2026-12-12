@@ -2,7 +2,10 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vite-plus/test";
-import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
+import {
+  websiteViewLocales,
+  WEBSITE_RESOURCE_FORMAT_VERSION,
+} from "@loomix/schema/website-resources";
 import { loadWebsiteResources, validateWebsiteResources } from "../src/website-resources.ts";
 import { writeFixture } from "./fixture.ts";
 import { readWebsiteDocuments } from "../src/load.ts";
@@ -26,12 +29,9 @@ test("读取已安装的网站资源，无需图片字节", async () => {
   await writeFixture(value);
   const { manifest, dataset, imageIndex, byLocale } = await loadWebsiteResources(value);
   expect(manifest.formatVersion).toBe(WEBSITE_RESOURCE_FORMAT_VERSION);
-  expect([...byLocale.values()].map(({ dataset }) => dataset.context.locale)).toEqual([
-    "zh-CN",
-    "zh-Hant",
-    "en",
-    "ja",
-  ]);
+  expect([...byLocale.values()].map(({ dataset }) => dataset.context.locale)).toEqual(
+    websiteViewLocales,
+  );
   expect(dataset.catalog.items).toHaveLength(1);
   expect(imageIndex.images).toHaveLength(1);
 });

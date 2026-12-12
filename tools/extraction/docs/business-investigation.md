@@ -44,7 +44,7 @@
 
 图鉴大类 `5` 对应 `Codex_Clothes`，客户端显示「服饰」。同组还包括头发、眉毛、眼睛和工具等页签。网站将外观、工具皮肤和服饰单品分开展示。友邻服饰仍按友邻和衣橱配置确定归属。
 
-生物尺寸范围按[尺寸配置](../src/extraction/source/catalog/collection/details/client.ts)的两个端点乘显示倍率计算。四语共用同一对数值，由 `Codex_Creature_Size_CM` 决定单位和空格。三色锦鲤 `41001` 对应简中 `36–72厘`、繁中 `36–72公分`、英文 `36–72 cm`、日文 `36–72cm`。
+生物尺寸范围按[尺寸配置](../src/extraction/source/catalog/collection/details/client.ts)的两个端点乘显示倍率计算。各语言共用同一对数值，由 `Codex_Creature_Size_CM` 决定单位和空格。三色锦鲤 `41001` 对应简中 `36–72厘`、繁中 `36–72公分`、英文 `36–72 cm`、日文 `36–72cm`。
 
 ### 创想卡
 

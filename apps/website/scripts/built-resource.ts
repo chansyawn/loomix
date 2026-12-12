@@ -52,7 +52,7 @@ export async function verifyBuiltResource(
     requireTranslations &&
     !translatedWebsiteLocales.every((locale) => manifest.languages[locale])
   )
-    throw new Error("网站部署需要包含四种语言的网站资源版本");
+    throw new Error("网站部署需要包含全部语言的网站资源版本");
   return binding;
 }
 

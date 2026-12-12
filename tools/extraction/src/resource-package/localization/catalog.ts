@@ -7,7 +7,26 @@ import { plainText } from "../../extraction/source/catalog/model.ts";
 import { profile } from "../../profile.ts";
 import type { ClientTranslation, TranslationLocale } from "./text.ts";
 
-const giftarium = { "zh-Hant": "萬禮館", en: "Giftarium", ja: "万礼館" };
+const giftarium = {
+  "zh-Hant": "萬禮館",
+  en: "Giftarium",
+  ja: "万礼館",
+  fr: "Cadeaurium",
+  de: "Geschenkepavillion",
+  es: "regalario",
+  pt: "Presentário",
+  ru: "Регалиум",
+  ko: "만물 기념품관",
+  th: "โถงของขวัญ",
+  vi: "Khu Triển Lãm Quà Tặng",
+  id: "Giftarium",
+  tr: "Hediye Müzesi",
+  it: "Regalario",
+};
+const germanFertilizerHeadings = new Map([
+  [20080, "Spezialdünger"],
+  [20082, "Schnellwuchs-Dünger"],
+]);
 const cookware = new Map([
   [2000021, 4283280979],
   [2000022, 4283280980],
@@ -134,7 +153,9 @@ export function catalogTranslation(
       if (shop.paymentNote) {
         const text = translations.localized(tables.textmap[88034602], locale);
         shop.paymentNote = required(
-          text?.match(/(?:^|\n)2\.\s*([^\n]+?[。.])(?:\s|$|[^0-9])/u)?.[1],
+          locale === "th"
+            ? text?.match(/\n2\.\s*([^\n]+?) ทั้งนี้/u)?.[1]
+            : text?.match(/(?:^|\n)2\.\s*([^\n]+?[。.])(?:\s|$|[^0-9])/u)?.[1],
           `${address}/paymentNote/88034602`,
         );
       }
@@ -148,9 +169,12 @@ export function catalogTranslation(
         entry && translations.rowText.get(entry.rowOffset),
         locale,
       );
-      const lines = [...(text ?? "").matchAll(/<color=[^>]+>([^<]+)<\/color>[:：]\s*(.+)/gu)];
+      const lines = [
+        ...(text ?? "").matchAll(/<color=[^>]+>([^<]+)<\/color>\s*[:：]\s*([^<\n]+)/gu),
+      ];
+      const heading = locale === "de" ? germanFertilizerHeadings.get(product.itemId) : undefined;
       product.description = required(
-        lines.find(([, name]) => name === names.get(product.itemId))?.[2],
+        lines.find(([, name]) => name === (heading ?? names.get(product.itemId)))?.[2],
         `fertilizerBlend.products/${product.itemId}/description`,
       );
     }

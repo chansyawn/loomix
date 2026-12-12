@@ -330,8 +330,18 @@ export function createDatasetProjection(
         );
       });
       const joined = required(label(fields.labels), `${collection}/${template.id}/requirements`);
-      const separator = locale === "ja" && template.id === 1001 ? "、" : ";";
+      let separator = ";";
+      if (locale === "ja" && template.id === 1001) separator = "、";
+      if (locale === "ko" && [5008, 5009].includes(template.id)) separator = ",";
       const requirementLabels = joined.split(separator).map((text) => text.trim());
+      if (
+        locale === "it" &&
+        template.id === 5010 &&
+        requirementLabels.length === 5 &&
+        requirementLabels[2] === "Divano intrecciato Baridi" &&
+        requirementLabels[3] === translations.localized(tables.textmap[1002823780], locale)
+      )
+        requirementLabels.splice(2, 1);
       if (
         requirementLabels.length !== template.requirements.length ||
         requirementLabels.some((part) => !part)

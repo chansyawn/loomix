@@ -5,6 +5,7 @@ import {
   viewFile,
   websiteViewPaths,
   websiteViewLocales,
+  WebsiteResourceManifestSchema,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
@@ -81,7 +82,9 @@ function fixture(detail: Buffer) {
       formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
       source: dataset.source,
       imageIndex: views.imageInventory,
-      languages: { "zh-CN": language, "zh-Hant": language, en: language, ja: language },
+      languages: WebsiteResourceManifestSchema.shape.languages.parse(
+        Object.fromEntries(websiteViewLocales.map((locale) => [locale, language])),
+      ),
       views,
     },
   };
