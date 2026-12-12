@@ -64,6 +64,12 @@ vp run --no-cache resources verify --local
 
 旧提取结果缺少索引时，运行 `vp run @loomix/extraction#init`，再用 `vp run @loomix/extraction#extract --environment <环境ID>` 重新提取。只查原图无需打包或安装。
 
+## 玩法标签名称
+
+查资源包的 `validation.json` 中的 `gameplayTagNames`。`resolutions` 记录每个标签的枚举、客户端文本键与解析来源，`coverage` 按语言列出站点补译和仍缺名的 ID。对照提取结果的 `field-evidence.json` 可以定位到对应的 TextMap 行。客户端直接引用、去除多余空格的键和按枚举解析的键均由[标签名称解析](src/extraction/source/gameplay-tags/names.ts)处理。
+
+换版时复核新出现的枚举推导和冲突项，尤其注意同一枚举对应不同用途的情况。图鉴物品直接引用的标签及其祖先缺名时，先核对客户端文本，再在[站点补译词典](src/resource-package/localization/tag-labels.ts)中按枚举和内部名补齐四语。词典只影响网站资源中的显示名。客户端某种语言已有文案时优先使用该文案，四语齐备后可删除对应补译。枚举失效、重名或内部名变更时，先核对新快照中的标签含义再更新词典。
+
 ## 故障恢复与清理
 
 - **提取失败**时按阶段查看共享根下的日志。工具准备查 `cache/anime-studio/logs/`，提取查 `cache/failures/`，解码与原图批次查 `cache/decode/failures/` 和 `cache/originals/failures/`。修复后直接重跑，可复用通过复验的批次。下载失效时核对固定的工具版本与摘要。

@@ -11,7 +11,6 @@ import { projectNeighborList, toNeighborsView } from "@/features/neighbors/view"
 import { neighborEncounterIslets, toStarseaDetail, toStarseaList } from "@/features/starsea/view";
 import { neighborVignettes, toVignetteDetail, toVignetteList } from "@/features/vignettes/view";
 import { createCatalogIndex } from "@/features/omnidex/data/catalog";
-import { CATALOG_TAG_FILTER_POLICY } from "@/features/omnidex/data/tag-filter-policy";
 import { createCatalogDetailData } from "@/features/omnidex/entry-detail/data";
 import { buildCatalogDetailDocument } from "@/features/omnidex/entry-detail/entry-request";
 import { projectCatalogBrowse } from "@/features/omnidex/browse/data";
@@ -38,10 +37,7 @@ export function* deriveWebsiteViews({
   publicSlotIds?: ReadonlySet<number>;
 }): Generator<[ViewPath, unknown]> {
   const { catalog, gameplayTags, neighbors, starsea, vignettes } = dataset;
-  const index = createCatalogIndex(catalog, imageIndex, gameplayTags, {
-    tagPolicy: CATALOG_TAG_FILTER_POLICY,
-    publicTagIds,
-  });
+  const index = createCatalogIndex(catalog, imageIndex, gameplayTags, { publicTagIds });
   const detail = createCatalogDetailData(index);
   const view = detail.view;
   const image = createImageResolver(imageIndex);

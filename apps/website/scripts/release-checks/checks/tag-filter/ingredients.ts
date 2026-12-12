@@ -1,4 +1,4 @@
-import { isListedItem } from "@loomix/schema/catalog";
+import { hasCatalogItemDetail } from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import {
   INGREDIENT_TAG_GROUPS,
@@ -83,6 +83,6 @@ export const ingredientTagFilterCheck: ReleaseCheck = {
   run: (release) =>
     checkIngredientTagFilter({
       tags: release.dataset.gameplayTags.tags,
-      records: release.dataset.catalog.items.filter(isListedItem),
+      records: release.dataset.catalog.items.filter(hasCatalogItemDetail),
     }),
 };

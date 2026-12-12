@@ -5,7 +5,9 @@ import { readJson } from "../../workflow/json.ts";
 import { loadClientGameplayTags } from "../../extraction/source/gameplay-tags/client.ts";
 import type { FieldEvidenceReport } from "../../extraction/evidence/domain-schema.ts";
 import type { Dataset } from "@loomix/schema/dataset";
-import type { GameplayTag } from "@loomix/schema/gameplay-tags";
+import { projectTagNames } from "./tags.ts";
+import { tagLabels } from "./tag-labels.ts";
+import type { ClientGameplayTags } from "../../extraction/source/gameplay-tags/client.ts";
 import { profile } from "../../profile.ts";
 import type { FieldEvidence } from "../../extraction/evidence/domain-schema.ts";
 import { Tables, hashTextKey } from "../../extraction/source/decode/tables.ts";
@@ -17,10 +19,15 @@ export function createDatasetProjection(
   dataset: Dataset,
   tables: Tables,
   evidence: readonly FieldEvidence[],
-  tagSources: (id: GameplayTag["id"]) => readonly { kind: string; rowOffset?: number }[],
+  client: ClientGameplayTags,
 ) {
   const translations = clientTranslation(tables, evidence);
-  const tagRows = new Map(Object.values(tables.textmap).map((entry) => [entry.rowOffset, entry]));
+  const tags = projectTagNames(
+    client,
+    (textId, locale) => translations.localized(tables.textmap[hashTextKey(textId)], locale),
+    tagLabels,
+  );
+  const textRows = new Map(Object.values(tables.textmap).map((entry) => [entry.rowOffset, entry]));
   const villagerRows = tables.byId(profile.roots.neighborsNpc);
   const npcStoryRows = groupBy(
     tables.rows(profile.roots.neighborStories),
@@ -37,8 +44,9 @@ export function createDatasetProjection(
   const regionRows = tables.byId(profile.starsea.regions);
   const galaxyRows = tables.byId(profile.starsea.galaxies);
 
-  return function project(locale: TranslationLocale) {
+  function project(locale: TranslationLocale) {
     const result = structuredClone(dataset);
+    result.gameplayTags = tags.byLocale.get(locale)!;
     function required(value: string | null | undefined, address: string): string {
       if (!value) throw new Error(`缺少 ${locale} 资料译文：${address}`);
       return value;
@@ -115,17 +123,8 @@ export function createDatasetProjection(
         .sources("catalog.shops", shop.id, "name")
         .find((value) => value.table === profile.roots.textmap);
       shop.name = required(
-        translations.localized(source && tagRows.get(source.rowOffset), locale),
+        translations.localized(source && textRows.get(source.rowOffset), locale),
         `catalog.shops/${shop.id}/name`,
-      );
-    }
-    for (const tag of result.gameplayTags.tags) {
-      const source = tagSources(tag.id).find(
-        (value) => value.kind === "table" && value.rowOffset !== undefined,
-      );
-      tag.displayName = translations.localized(
-        source?.rowOffset === undefined ? undefined : tagRows.get(source.rowOffset),
-        locale,
       );
     }
     for (const unlock of result.neighbors.commonUnlocks) {
@@ -267,13 +266,14 @@ export function createDatasetProjection(
         requirement.label.zh = requirementLabels[index]!;
     }
     return { dataset: result };
-  };
+  }
+  return { project, tags };
 }
 
 export function readProjector(directory: string, dataset: Dataset) {
   const source = path.join(directory, "source");
   const tables = new Tables(path.join(source, "prepared"));
-  const { sources } = loadClientGameplayTags(source, tables);
+  const client = loadClientGameplayTags(source, tables);
   const { fields } = readJson<FieldEvidenceReport>(path.join(directory, FIELD_EVIDENCE_FILE));
-  return createDatasetProjection(dataset, tables, fields, sources);
+  return createDatasetProjection(dataset, tables, fields, client);
 }

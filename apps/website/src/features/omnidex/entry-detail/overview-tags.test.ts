@@ -1,5 +1,4 @@
 import { expect, test } from "vite-plus/test";
-import { CATALOG_TAG_FILTER_POLICY } from "../data/tag-filter-policy";
 import { addFixtureRecords, catalogFixture, imageIndexFixture } from "../data/fixture";
 import { catalogDetailFixture } from "../data/fixture";
 import { entryOverview } from "./entry-overview";
@@ -59,7 +58,7 @@ function tag(
   return { id, internalName, parentId, displayName };
 }
 
-test("筛选标签包含家具类型和尺寸的直接引用，排除不可筛选的同名标签与未直接引用的祖先", () => {
+test("筛选标签保留跨分支的同名直接引用，排除未直接引用的祖先", () => {
   const { catalog, gameplayTags } = catalogFixture();
   gameplayTags.tags.push(
     tag(1, "家具"),
@@ -68,7 +67,7 @@ test("筛选标签包含家具类型和尺寸的直接引用，排除不可筛�
     tag(4, "单人椅", 3),
     tag(5, "尺寸"),
     tag(6, "尺寸_1_1", 5, "尺寸：1×1"),
-    tag(7, "隐藏根"),
+    tag(7, "新增分支"),
     tag(8, "同名标签", 7, "单人椅"),
   );
   addFixtureRecords(
@@ -84,13 +83,11 @@ test("筛选标签包含家具类型和尺寸的直接引用，排除不可筛�
     { id: 32, kind: "furniture", name: "长凳", size: { width: 1, depth: 2 }, tagIds: [6] },
     { id: 33, memberKind: "furniture", name: "套组", memberIds: [31, 32] },
   );
-  const data = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags, {
-    tagPolicy: CATALOG_TAG_FILTER_POLICY,
-  });
+  const data = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   const overview = (id: number) => entryOverview(data, data.index.byId.get(id)!);
   expect(overview(31)).toMatchObject({
     detailTags: { furnitureType: [{ id: 4 }], furnitureSize: [{ id: 6, name: "1.0x1.0" }] },
-    filterTags: [{ id: 1 }, { id: 3 }, { id: 4 }, { id: 6, name: "尺寸：1×1" }],
+    filterTags: [{ id: 1 }, { id: 3 }, { id: 4 }, { id: 6, name: "尺寸：1×1" }, { id: 8 }],
   });
   expect(overview(32)).toMatchObject({
     detailTags: { furnitureSize: [] },
@@ -122,9 +119,7 @@ test("通用信息以单个字段按引用顺序平铺所有筛选链接，包�
     name: "苹果冰",
     tagIds: [1, 7, 3, 9, 5],
   });
-  const data = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags, {
-    tagPolicy: CATALOG_TAG_FILTER_POLICY,
-  });
+  const data = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   const overview = entryOverview(data, data.index.byId.get(31)!);
   expect(overview.tagGroups).toMatchObject([
     { label: "食品分类", tags: [{ id: 3 }] },
@@ -182,7 +177,7 @@ test("食材浏览保留祖先入口，筛选标签只链接全部页可筛选�
     tag(1, "食材"),
     tag(2, "食材_素菜", 1),
     tag(3, "食材_水果", 2),
-    tag(4, "隐藏根"),
+    tag(4, "缺名标签", null, null),
   );
   addFixtureRecords(
     catalog,
@@ -190,9 +185,7 @@ test("食材浏览保留祖先入口，筛选标签只链接全部页可筛选�
     { id: 31, kind: "plant", name: "苹果", tagIds: [3] },
     { id: 32, kind: "plant", name: "花", tagIds: [4] },
   );
-  const data = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags, {
-    tagPolicy: CATALOG_TAG_FILTER_POLICY,
-  });
+  const data = catalogDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   const groups = (id: number) =>
     overviewFieldGroups(entryOverview(data, data.index.byId.get(id)!), {
       image: null,

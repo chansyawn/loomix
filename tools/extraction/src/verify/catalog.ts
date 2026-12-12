@@ -53,13 +53,29 @@ export function verifyCatalogSources(
   const displayAsset = asset(profile.binData.tagDisplay);
   const { tree, tagDisplay } = parseTagBinData(raw(tagAsset), raw(displayAsset));
   const tags = Object.values(tree).sort((a, b) => a.TagId - b.TagId);
+  const declaredKeys = Object.values(tagDisplay).map((value) => value.nameInGame?.textId?.trim());
+  const textKeys = new Map<number, string>();
+  for (const tag of tags) {
+    const explicit = tagDisplay[tag.TagId]?.nameInGame?.textId;
+    const name = tag.EnumName;
+    const inferred = name === "FurnitureSize" ? name : `TagDisplayName_${name}`;
+    const candidates = [explicit, explicit?.trim()];
+    if (
+      name &&
+      !declaredKeys.includes(inferred) &&
+      !tags.some((other) => other !== tag && other.EnumName === name)
+    )
+      candidates.push(inferred);
+    const key = candidates.find((key) => key && tables.key(key));
+    if (key) textKeys.set(tag.TagId, key);
+  }
   assert.deepEqual(
     dataset.gameplayTags.tags,
     tags.map((tag) => ({
       id: tag.TagId,
       internalName: tag.TagName,
       parentId: tag.ParentId === 4294967295 ? null : tag.ParentId,
-      displayName: tables.key(tagDisplay[tag.TagId]?.nameInGame?.textId),
+      displayName: tables.key(textKeys.get(tag.TagId)),
     })),
     "Independent gameplay tag definitions",
   );
@@ -72,7 +88,7 @@ export function verifyCatalogSources(
     if (direct !== null) return direct;
     const matches = tags.filter((tag) => tag.EnumName === key);
     assert.ok(matches.length <= 1, `Ambiguous season key ${key}`);
-    return tables.key(tagDisplay[matches[0]?.TagId ?? -1]?.nameInGame?.textId);
+    return tables.key(textKeys.get(matches[0]?.TagId ?? -1));
   });
   const ancestors = (names: string[]): Set<string> => {
     const result = new Set<string>();
@@ -100,7 +116,7 @@ export function verifyCatalogSources(
       file: entry.Source,
       pathId: String(entry.PathID),
     }));
-    const key = tagDisplay[byName.get(tag)!.TagId]?.nameInGame?.textId;
+    const key = textKeys.get(byName.get(tag)!.TagId);
     const label = key ? tables.textmap[hashTextKey(key)] : undefined;
     if (label?.nameZh)
       sources.push({
@@ -112,6 +128,11 @@ export function verifyCatalogSources(
       });
     return sources;
   };
+  const tagProofs = fieldEvidence.filter(
+    (proof) => proof.entity.collection === "gameplayTags.tags",
+  );
+  for (const tag of tags)
+    verifyFieldSources(tagProofs, "gameplayTags.tags", tag.TagId, "$", tagSources(tag.TagName));
   const appearance = verifyAppearanceAdmissions(
     tables,
     observations.diagnostics,

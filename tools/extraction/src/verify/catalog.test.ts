@@ -272,7 +272,13 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
     ],
   };
   const initialProof: FieldEvidence = { ...kindProof, fieldPath: "initiallyAvailable" };
-  const proofs = [kindProof, categoryProof, initialProof];
+  const tagProof: FieldEvidence = {
+    ...kindProof,
+    entity: { collection: "gameplayTags.tags", id: 1 },
+    fieldPath: "$",
+    sources: categoryProof.sources.slice(1),
+  };
+  const proofs = [kindProof, categoryProof, initialProof, tagProof];
   expect([...verifyCatalogSources(dataset, observations, tables, source, proofs)]).toEqual([601]);
   const appearance = dataset.catalog.items[0]!;
   if (appearance.kind !== "appearance") throw new Error("测试目录应包含外观");
@@ -288,6 +294,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       changedProof,
       categoryProof,
       initialProof,
+      tagProof,
     ]),
   ).toThrow(/Independent field evidence sources catalog\.items:601\.kind/);
   observations.diagnostics.admissions[0]!.admissionSources = [
@@ -298,6 +305,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       changedProof,
       categoryProof,
       initialProof,
+      tagProof,
     ]),
   ).toThrow(/Independent appearance admission 601/);
 });

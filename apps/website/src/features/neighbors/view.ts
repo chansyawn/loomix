@@ -10,7 +10,6 @@ import { hasCatalogItemDetail } from "../omnidex/data/catalog";
 import { indexListedItems } from "../omnidex/data/listed-items";
 import { createCardProjector } from "../omnidex/cards/data";
 import { visibleTagIds } from "../omnidex/tags";
-import { CATALOG_TAG_FILTER_POLICY } from "../omnidex/data/tag-filter-policy";
 
 type ImageResolver = ReturnType<typeof createImageResolver>;
 
@@ -122,11 +121,7 @@ export function toNeighborsView(
     };
   }
   const tags = createGameplayTagIndex(gameplayTags.tags, publicTagIds);
-  const filterableTags = visibleTagIds(
-    tags,
-    catalog.items.filter(hasCatalogItemDetail),
-    CATALOG_TAG_FILTER_POLICY,
-  );
+  const filterableTags = visibleTagIds(tags, catalog.items.filter(hasCatalogItemDetail));
   const neighbors = database.neighbors.map((neighbor) => {
     const stars = neighbor.stars.map(({ name, galaxy }) => ({ name, galaxy }));
     const galaxies = [...new Set(stars.flatMap((star) => (star.galaxy ? [star.galaxy] : [])))];

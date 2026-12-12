@@ -18,6 +18,7 @@ import { runProcess } from "../workflow/process.ts";
 import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import { renderImages } from "./images.ts";
 import { validatePackageWebsite } from "./verify.ts";
+import { projectTagNames } from "./localization/tags.ts";
 import { replaceLocalResources } from "./replace.ts";
 import { WEBSITE_RESOURCE_DIRECTORY } from "./files.ts";
 
@@ -83,7 +84,8 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
       path.join(directory, DATASET_FILE),
       translations,
     ]);
-    await validatePackageWebsite(work, bundle.dataset);
+    const tags = projectTagNames({ tags: [], names: new Map() }, () => null, {});
+    await validatePackageWebsite(work, bundle.dataset, tags);
     await replaceLocalResources(website, output, await inventory(website));
     const resources = await loadWebsiteResources(output);
     expect(resources.dataset).toEqual(bundle.dataset);
@@ -98,7 +100,7 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
       { assetId: object, variant: "illustration", width: 12, height: 6 },
     ]);
     fs.appendFileSync(path.join(website, resources.imageIndex.images[0].file), "changed");
-    await expect(validatePackageWebsite(work, bundle.dataset)).rejects.toThrow(
+    await expect(validatePackageWebsite(work, bundle.dataset, tags)).rejects.toThrow(
       "Image SHA-256 or size mismatch",
     );
   } finally {

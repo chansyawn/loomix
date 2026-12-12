@@ -10,7 +10,7 @@ import type { GameplayTags } from "@loomix/schema/gameplay-tags";
 import { createOmnidexIndexes } from "./indexes";
 import { catalogCategory } from "../category";
 export { hasCatalogItemDetail };
-import { createOmnidexTagFilter, type TagTreePolicy } from "../tags";
+import { createOmnidexTagFilter } from "../tags";
 
 export { categoryNames } from "../category.ts";
 
@@ -27,7 +27,7 @@ export function createCatalogIndex(
   catalog: Catalog,
   imageIndex: ImageIndex,
   gameplayTags: GameplayTags,
-  options: { tagPolicy?: TagTreePolicy; publicTagIds?: ReadonlySet<number> } = {},
+  options: { publicTagIds?: ReadonlySet<number> } = {},
 ) {
   const tagIndex = createGameplayTagIndex(gameplayTags.tags, options.publicTagIds);
   const indexes = createOmnidexIndexes(catalog, imageIndex, tagIndex);
@@ -64,13 +64,7 @@ export function createCatalogIndex(
     tagIndex,
     image,
     get tags() {
-      return (tags ??= createOmnidexTagFilter(
-        gameplayTags.tags,
-        tagIndex,
-        listed,
-        options.tagPolicy,
-        indexes.icons,
-      ));
+      return (tags ??= createOmnidexTagFilter(tagIndex, listed, indexes.icons));
     },
     get rows() {
       return (rows ??= [...records.keys()]

@@ -281,7 +281,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     field: "$",
     status: "confirmed" as const,
     sources: context.gameplayTags.sources(tag.id),
-    ruleId: "client.gameplayTags",
+    ruleId: `client.gameplayTags.${context.gameplayTags.names.get(tag.id)!.source}`,
     reasonCode: null,
   }));
   return {

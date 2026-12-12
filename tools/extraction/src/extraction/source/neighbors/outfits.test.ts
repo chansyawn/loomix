@@ -98,7 +98,7 @@ test("同款证据保留未解析和不符合准入的原始物品编号", ({ on
     {
       tables,
       main: tables.byId(327),
-      gameplayTags: { tags: [], index: tagIndex, sources: () => [] },
+      gameplayTags: { tags: [], index: tagIndex, names: new Map(), sources: () => [] },
     },
     outfits.map(({ value }) => value),
     new Map(outfits.map(({ value, sources }) => [value.id, sources])),

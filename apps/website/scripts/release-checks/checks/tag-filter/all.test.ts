@@ -1,5 +1,4 @@
 import { expect, test } from "vite-plus/test";
-import { CATALOG_TAG_FILTER_POLICY } from "../../../../src/features/omnidex/data/tag-filter-policy.ts";
 import { checkAllTagFilter } from "./all.ts";
 import { allFilterFixture } from "../fixture.ts";
 import type { TagFilterFixture } from "../fixture.ts";
@@ -16,22 +15,24 @@ function childOf(fixture: TagFilterFixture, parentId: number) {
   return child;
 }
 
-test("当前策略通过白名单根与可见性检查", () => {
+test("自动纳入有图鉴物品引用的新分支及其祖先", () => {
   const result = checkAllTagFilter(allFilterFixture());
   expect(result.issues).toEqual([]);
-  expect(result.summary).toContain("13 个根");
+  expect(result.summary).toContain("3 个根，6 个可见标签");
 });
 
-test("报告缺失的白名单根", () => {
+test("报告被缺名打断的祖先路径", () => {
   const fixture = allFilterFixture();
   const root = rootOf(fixture, "颜色");
-  const child = childOf(fixture, root.id);
-  fixture.tags = fixture.tags.filter((tag) => tag.id !== root.id && tag.id !== child.id);
-  fixture.records = fixture.records.filter((record) => !record.tagIds.includes(child.id));
+  root.displayName = null;
   const result = checkAllTagFilter(fixture);
   expect(result.issues).toContainEqual({
-    path: "gameplay-tags",
-    message: "白名单根不存在：颜色",
+    path: `标签 ${root.id}`,
+    message: "缺少图鉴筛选节点：颜色",
+  });
+  expect(result.issues).toContainEqual({
+    path: `标签 ${childOf(fixture, root.id).id}`,
+    message: "父级与客户端不符",
   });
 });
 
@@ -42,6 +43,7 @@ test("没有可见标签的根不进入筛选", () => {
   fixture.records = fixture.records.filter((record) => !record.tagIds.includes(child.id));
   const result = checkAllTagFilter(fixture);
   expect(result.issues).toEqual([]);
+  expect(result.summary).toContain("2 个根，4 个可见标签");
 });
 
 test("有译文的标签即使包含下划线也保留客户端原文", () => {
@@ -51,7 +53,6 @@ test("有译文的标签即使包含下划线也保留客户端原文", () => {
   child.displayName = "坏_标签";
   const result = checkAllTagFilter(fixture);
   expect(result.issues).toEqual([]);
-  expect(CATALOG_TAG_FILTER_POLICY.rootNames).toContain("食材");
 });
 
 test("同级重名通过标识区分", () => {

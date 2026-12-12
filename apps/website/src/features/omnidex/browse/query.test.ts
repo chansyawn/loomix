@@ -206,7 +206,7 @@ test("友邻装扮进入全部页搜索", () => {
   ).toEqual([40]);
 });
 
-test("白名单策略隐藏白名单外根与未引用分支，并静默丢弃隐藏标签", () => {
+test("列表投影自动纳入有引用的新分支，忽略未使用和未知的筛选值", () => {
   const { catalog, gameplayTags } = catalogFixture();
   gameplayTags.tags.push(
     { id: 1, internalName: "颜色", parentId: null, displayName: "颜色" },
@@ -240,20 +240,17 @@ test("白名单策略隐藏白名单外根与未引用分支，并静默丢弃�
     },
   );
   const source = browseFixture(
-    createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags, {
-      tagPolicy: {
-        rootNames: ["颜色"],
-      },
-    }),
+    createCatalogIndex(catalog, imageIndexFixture(catalog), gameplayTags),
   );
   const tagGroup = filterGroups(source).find((group) => group.key === "tags")!;
   const options = flattenFilterOptions(tagGroup.options);
-  expect(options.map((option) => option.value)).toEqual(["1", "2"]);
+  expect(options.map((option) => option.value)).toEqual(["1", "2", "4", "5"]);
   expect(options[1]).toMatchObject({ label: "红色", chipLabel: "颜色 / 红色" });
-  expect(source.tags.acceptSelection(["1", "2", "5", "999"])).toEqual(["1", "2"]);
+  expect(source.tags.acceptSelection(["1", "2", "3", "5", "999"])).toEqual(["1", "2", "5"]);
+  expect(options[3]).toMatchObject({ label: "杯", chipLabel: "饮食 / 杯" });
   expect(
-    queryCatalog(source, { ...emptyQuery(), tags: source.tags.acceptSelection(["5"]) }).total,
-  ).toBe(2);
+    queryCatalog(source, { ...emptyQuery(), tags: ["4", "5"] }).rows.map((row) => row.id),
+  ).toEqual([1]);
 });
 
 test("标签路径生成可移除摘要并忽略未知标签", () => {

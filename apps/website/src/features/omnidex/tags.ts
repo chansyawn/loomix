@@ -1,43 +1,28 @@
 import type { ConceptImageIndex } from "./data/concept-images.ts";
-import {
-  type GameplayTag,
-  type GameplayTagIndex,
-  type GameplayTags,
-} from "@loomix/schema/gameplay-tags";
+import type { GameplayTag, GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { FilterOption } from "./filter-types";
 import { dressUpPartName } from "./dress-up/part-icon.ts";
 import { disambiguateTagLabels } from "./data/tag-facets.ts";
 
 export type TagMatchMode = "and" | "or";
 
-export interface TagTreePolicy {
-  rootNames: readonly string[];
-}
-
 export function visibleTagIds(
   index: GameplayTagIndex,
   records: readonly { tagIds: readonly number[] }[],
-  policy?: TagTreePolicy,
 ) {
-  if (!policy)
-    return new Set(index.tags.filter((tag) => index.isPublic(tag.id)).map((tag) => tag.id));
-  const allowedRoots = new Set(policy.rootNames);
   const visible = new Set<number>();
-  for (const id of new Set(records.flatMap((record) => record.tagIds))) {
-    const path = index.ancestors(id);
-    if (allowedRoots.has(path.at(-1)!.internalName))
-      for (const tag of path) if (index.isPublic(tag.id)) visible.add(tag.id);
-  }
+  for (const id of new Set(records.flatMap((record) => record.tagIds)))
+    for (const tag of index.ancestors(id)) if (index.isPublic(tag.id)) visible.add(tag.id);
   return visible;
 }
 
 export function createOmnidexTagFilter(
-  tags: GameplayTags["tags"],
   index: GameplayTagIndex,
   records: readonly { id: number; tagIds: readonly number[] }[],
-  policy?: TagTreePolicy,
   icons?: ConceptImageIndex,
 ) {
+  const visibleIds = visibleTagIds(index, records);
+  const tags = index.tags.filter(({ id }) => visibleIds.has(id));
   const optionsById = new Map<number, FilterOption>();
   for (const tag of tags) {
     const ancestors = index.ancestors(tag.id).reverse();
@@ -47,17 +32,15 @@ export function createOmnidexTagFilter(
     const icon = icons && tagIcon(ancestors, icons);
     optionsById.set(tag.id, {
       value: String(tag.id),
-      label: tag.displayName ?? "",
+      label: tag.displayName!,
       ...(icon && { icon }),
       chipLabel: path.join(" / "),
       localized: true,
       children: [],
     });
   }
-  const visibleIds = visibleTagIds(index, records, policy);
   const roots: FilterOption[] = [];
   for (const tag of tags) {
-    if (!visibleIds.has(tag.id)) continue;
     const option = optionsById.get(tag.id)!;
     const parent = index
       .ancestors(tag.id)

@@ -31,12 +31,15 @@ import { verifyResourcePackage } from "../verify.ts";
 import { verifyCandidate } from "../extraction/verify.ts";
 import type { ExtractionStage } from "../extraction/build.ts";
 
-vi.mock("./localization/project.ts", () => ({
-  readProjector: (_directory: string, dataset: import("@loomix/schema/dataset").Dataset) => () => ({
-    dataset,
-    furnitureTypeLabels: {},
-  }),
-}));
+vi.mock("./localization/project.ts", async () => {
+  const { projectTagNames } = await import("./localization/tags.ts");
+  return {
+    readProjector: (_directory: string, dataset: import("@loomix/schema/dataset").Dataset) => ({
+      project: () => ({ dataset }),
+      tags: projectTagNames({ tags: [], names: new Map() }, () => null, {}),
+    }),
+  };
+});
 vi.mock("../workflow/identity.ts", () => ({
   profileHash: "a".repeat(64),
   implementationRevision: async () => "b".repeat(64),
