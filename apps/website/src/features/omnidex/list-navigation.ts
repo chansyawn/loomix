@@ -65,6 +65,9 @@ export const omnidexNavigation = {
       get title() {
         return m.nav_miscellaneous();
       },
+      get compactTitle() {
+        return m.nav_miscellaneous_compact();
+      },
       to: "/miscellaneous",
       icon: PackageIcon,
     },

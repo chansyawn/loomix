@@ -20,9 +20,9 @@ const entries = [
 ];
 
 export const desktopApps = () =>
-  entries.map(({ to, title, icon }) => ({
-    to,
-    title: to === omnidexItem.to ? omnidexNavigation.title : title,
-    icon,
-    artwork: artwork[`../../assets/home${to}.webp`],
+  entries.map((item) => ({
+    to: item.to,
+    title: "compactTitle" in item ? item.compactTitle : item.title,
+    icon: item.icon,
+    artwork: artwork[`../../assets/home${item.to}.webp`],
   }));

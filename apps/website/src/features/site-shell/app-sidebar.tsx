@@ -30,14 +30,14 @@ export function AppSidebar({ activePath }: { activePath: string }) {
       <SidebarHeader>
         <Link
           to={homeItem.to}
-          className="flex min-h-12 min-w-0 items-center gap-3 rounded-lg px-2 text-[15px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className="flex min-h-12 min-w-0 items-center gap-2 rounded-lg text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <img
             src="/logo.png"
             alt=""
-            width={40}
-            height={40}
-            className="size-10 shrink-0 rounded-full object-cover"
+            width={32}
+            height={32}
+            className="size-8 shrink-0 rounded-full object-cover"
           />
           <span className="flex min-w-0 flex-col gap-1">
             <span className="leading-tight text-balance">{m.site_name()}</span>
