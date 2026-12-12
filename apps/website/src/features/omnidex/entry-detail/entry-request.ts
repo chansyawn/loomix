@@ -20,9 +20,24 @@ import { omnidexCardDetails, type CardDetailsIndex } from "./card-data";
 import type { IngredientSellPrices } from "@/features/dishes/ingredient-prices";
 import { readWebsiteView } from "@/features/resources/views";
 
+function detailEntry({ id, name, description, rarity, category, record }: OmnidexEntryRow) {
+  return {
+    id,
+    name,
+    description,
+    rarity,
+    category,
+    acquisitionHints: record.acquisitionHints,
+    memberKind: "memberKind" in record ? record.memberKind : undefined,
+    initiallyAvailable:
+      ("kind" in record && record.kind === "appearance" && record.initiallyAvailable) || undefined,
+    utilityItem: ("kind" in record && record.kind === "utilityItem") || undefined,
+  };
+}
+
 export type OmnidexDetailDocument = {
   id: number;
-  entry: OmnidexEntryRow;
+  entry: ReturnType<typeof detailEntry>;
   model: OmnidexEntryDetail;
   overview: ReturnType<typeof entryOverview>;
   defaultReturnLocation?: { to: "/clothing"; search: { view: "toolSkins" } };
@@ -43,7 +58,7 @@ export function prepareOmnidexEntry(entryId: string, request: typeof fetch = fet
   return {
     request: document,
     imageAspect: document.then(
-      ({ entry }) => omnidexDetailImageAspect(entry.record),
+      ({ entry }) => omnidexDetailImageAspect(entry),
       () => null,
     ),
   };
@@ -60,7 +75,7 @@ export function buildOmnidexDetailDocument(
   const model = omnidexEntryDetail(data, id);
   return {
     id,
-    entry: row,
+    entry: detailEntry(row),
     model,
     overview: entryOverview(data, row),
     ...("kind" in record ? omnidexItemDetails(dataset, data, model, record) : undefined),

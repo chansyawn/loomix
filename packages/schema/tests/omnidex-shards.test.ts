@@ -34,14 +34,15 @@ test("分片索引要求各语言齐全，起始 ID 为严格递增的正整数"
 });
 
 test("分片只能包含同一语言、从指定 ID 升序排列的万象收藏详情", () => {
-  const first = {
+  const header = {
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     locale: "ja",
-    viewPath: "omnidex/details/2",
+    images: [],
   };
+  const first = { viewPath: "omnidex/details/2", data: {} };
   const next = { ...first, viewPath: "omnidex/details/10" };
-  const parse = (input: unknown) => parseOmnidexShard(input, "ja", 2);
-  expect([...parse([first, next]).keys()]).toEqual([2, 10]);
+  const parse = (entries: unknown) => parseOmnidexShard({ ...header, entries }, "ja", 2);
+  expect([...parse([first, next]).documents.keys()]).toEqual([2, 10]);
   for (const input of [
     first,
     [],

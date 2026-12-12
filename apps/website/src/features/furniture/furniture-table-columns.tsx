@@ -2,15 +2,13 @@ import { m } from "@/paraglide/messages.js";
 import { displayValues } from "@/features/omnidex/display-values";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { Link } from "@tanstack/react-router";
-import type { FurnitureItem, FurnitureSet } from "./model";
+import type { FurnitureRow, FurnitureSet } from "./model";
 import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
 import { textColumn, tableLinkClassName } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import type { View } from "./search";
-
-export type FurnitureRow = FurnitureItem | FurnitureSet;
 
 function MemberLinks({ groups, complete }: { groups: FurnitureSet[]; complete: boolean }) {
   const origin = useOmnidexOrigin();

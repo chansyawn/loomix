@@ -2,13 +2,14 @@ import { z } from "zod";
 import { IdSchema } from "../common/identity.ts";
 import {
   detailId,
-  WebsiteResourceFormatVersionSchema,
+  viewDocument,
+  decodeViewData,
   WebsiteViewLocaleSchema,
   websiteViewLocales,
   type WebsiteViewLocale,
 } from "./views.ts";
 
-export const OMNIDEX_SHARD_BYTES = 128 * 1024;
+export const OMNIDEX_SHARD_BYTES = 192 * 1024;
 const prefix = "omnidex/details/";
 
 export function omnidexDetailId(path: string) {
@@ -50,26 +51,31 @@ export function findOmnidexShard(starts: readonly number[], id: number): number 
   return starts[low - 1];
 }
 
-const header = z.object({
-  formatVersion: WebsiteResourceFormatVersionSchema,
-  locale: WebsiteViewLocaleSchema,
-  viewPath: z.string(),
+const shardSchema = viewDocument.omit({ viewPath: true, data: true }).extend({
+  entries: viewDocument.pick({ viewPath: true, data: true }).array().min(1),
 });
 
 export function parseOmnidexShard(input: unknown, locale: WebsiteViewLocale, start: number) {
-  if (!Array.isArray(input) || !input.length)
-    throw new Error(`无效的万象收藏分片：${locale}/${start}`);
+  const shard = shardSchema.parse(input);
+  if (shard.locale !== locale) throw new Error(`网站资料的路径或语言不符：${locale}/${start}`);
+  const { images } = shard;
+  if (new Set(images.map(({ sha256 }) => sha256)).size !== images.length)
+    throw new Error(`网站资料的图片表存在重复记录：${locale}/${start}`);
   const documents = new Map<number, unknown>();
   let previous = 0;
-  for (const document of input) {
-    const metadata = header.parse(document);
-    const id = omnidexDetailId(metadata.viewPath);
-    if (metadata.locale !== locale || id === null)
-      throw new Error(`网站资料的路径或语言不符：${locale}/${metadata.viewPath}`);
+  for (const { viewPath, data } of shard.entries) {
+    const id = omnidexDetailId(viewPath);
+    if (id === null) throw new Error(`网站资料的路径或语言不符：${locale}/${viewPath}`);
     if ((!previous && id !== start) || id <= previous)
       throw new Error(`万象收藏分片起始 ID 或顺序不符：${locale}/${start}`);
-    documents.set(id, document);
+    documents.set(id, data);
     previous = id;
   }
-  return documents;
+  return {
+    documents,
+    images,
+    decode(id: number, usedImages?: Set<number>) {
+      return decodeViewData(documents.get(id), `omnidex/details/${id}`, images, usedImages);
+    },
+  };
 }

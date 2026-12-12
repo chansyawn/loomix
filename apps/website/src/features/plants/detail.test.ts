@@ -7,7 +7,7 @@ import {
   plantsDataFixture,
 } from "./fixture";
 import { plantsDetail, parsePlantId } from "./detail";
-import { ingredientsFixture } from "@/features/dishes/ingredients/fixture";
+import { cardSummary, imageSummary } from "../omnidex/data/entry";
 
 const first = plantItemFixture({ id: 1, name: "星露花" });
 const second = plantItemFixture({ id: 2, name: "星露果" });
@@ -30,41 +30,32 @@ test("种子、普通植物与作物都有自身详情，含作物的系列仍�
     seeds: [seed],
     series: [plantSeriesFixture({ id: 100, plantIds: [4, 1, 8] })],
   });
-  const ingredients = ingredientsFixture().data;
-  const expectedDishes = new Map([
-    [1, [100, 102]],
-    [4, [102]],
-    [8, []],
-  ]);
   for (const item of items) {
-    const detail = plantsDetail(input, "items", item.id, ingredients);
+    const detail = plantsDetail(input, "items", item.id);
     if (detail.kind !== "item") throw new Error("应为单品详情");
     expect(detail.record).toBe(item);
-    expect(detail.cooking?.dishes.map((match) => match.dish.id) ?? []).toEqual(
-      expectedDishes.get(item.id),
-    );
+    expect(detail).not.toHaveProperty("cooking");
   }
-  expect(plantsDetail(input, "seeds", 10, ingredients)).toMatchObject({
+  expect(plantsDetail(input, "seeds", 10)).toMatchObject({
     kind: "seed",
     record: seed,
-    relatedPlants: [items[0]],
+    relatedPlants: [imageSummary(items[0]!)],
   });
-  const seriesDetail = plantsDetail(input, "series", 100, ingredients);
-  expect(seriesDetail).toMatchObject({ kind: "series", items: [items[1], items[0], items[2]] });
+  const seriesDetail = plantsDetail(input, "series", 100);
+  expect(seriesDetail).toMatchObject({ kind: "series", items: [{ id: 4 }, { id: 1 }, { id: 8 }] });
   expect(seriesDetail).not.toHaveProperty("cookingByItemId");
-  expect(plantsDetail(input, "seeds", 10, ingredients)).not.toHaveProperty("cooking");
+  expect(plantsDetail(input, "seeds", 10)).not.toHaveProperty("cooking");
 });
 
 test("独立种子保留关联植物顺序，单品记录来源种子", () => {
   expect(plantsDetail(data, "seeds", 10)).toMatchObject({
     kind: "seed",
     record: seed,
-    relatedPlants: [second, first],
+    relatedPlants: [second, first].map(imageSummary),
   });
   expect(plantsDetail(data, "items", 1)).toMatchObject({
     kind: "item",
     record: first,
-    cooking: null,
     matureForms: [],
     seeds: [{ id: seed.id }],
   });
@@ -88,14 +79,16 @@ test("种子用植株的收获记录和阶段自身身份区分产出，未确�
   for (const id of [101, 102])
     data.stocks.push({ ...first, id, stockCategory: "flowerPlant", harvest: first });
   expect(plantsDetail(data, "seeds", seed.id)).toMatchObject({
-    harvests: [first],
-    grownPlants: [tree],
-    relatedPlants: [second],
+    harvests: [imageSummary(first)],
+    grownPlants: [imageSummary(tree)],
+    relatedPlants: [imageSummary(second)],
   });
 });
 
 test("系列成员保留顺序，未知成员与空列表分开表达", () => {
-  expect(plantsDetail(data, "series", 100)).toMatchObject({ items: [second, first] });
+  expect(plantsDetail(data, "series", 100)).toMatchObject({
+    items: [second, first].map(cardSummary),
+  });
   expect(plantsDetail(data, "series", 200)).toMatchObject({ items: [] });
   expect(plantsDetail(data, "series", 300)).toMatchObject({ items: null });
 });

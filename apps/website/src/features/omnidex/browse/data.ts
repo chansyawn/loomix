@@ -3,13 +3,31 @@ import type { OmnidexEntryRow, OmnidexIndex } from "../data/omnidex";
 import { restoreOmnidexTagFilter } from "../tags";
 import type { FilterOption } from "../filter-types";
 
-export type OmnidexBrowseRow = Omit<OmnidexEntryRow, "record">;
+export type OmnidexBrowseRow = Omit<
+  OmnidexEntryRow,
+  "record" | "colors" | "materialTags" | "styles"
+> & {
+  colors: string[];
+  materialTags: string[];
+  styles: string[];
+};
 export type OmnidexBrowse = { rows: readonly OmnidexBrowseRow[]; tags: OmnidexIndex["tags"] };
 
 export function projectOmnidexBrowse({ rows, tags }: OmnidexIndex) {
   const { roots, ancestryByRecord, visibleValues } = tags.data;
   return {
-    rows: rows.flatMap(({ record, ...row }) => ("memberKind" in record ? [] : [row])),
+    rows: rows.flatMap(({ record, colors, materialTags, styles, ...row }) =>
+      "memberKind" in record
+        ? []
+        : [
+            {
+              ...row,
+              colors: colors.map((tag) => tag.label),
+              materialTags: materialTags.map((tag) => tag.label),
+              styles: styles.map((tag) => tag.label),
+            },
+          ],
+    ),
     tags: {
       roots,
       ancestryByRecord: new Map(

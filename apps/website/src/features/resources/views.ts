@@ -36,9 +36,9 @@ async function readOmnidexDetail<T>(locale: WebsiteViewLocale, id: number, reque
     request,
   );
   const shard = await pending;
-  if (!shard.has(id)) throw notFound();
+  if (!shard.documents.has(id)) throw notFound();
   try {
-    return decodeView(shard.get(id), locale, `omnidex/details/${id}`).data as T;
+    return shard.decode(id) as T;
   } catch (error) {
     invalidateResourceJson(path, pending);
     throw error;

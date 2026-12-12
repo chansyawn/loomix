@@ -33,9 +33,7 @@ export function omnidexColumns() {
         ["styles", m.style()],
       ] as const
     ).map(([key, label]) =>
-      textColumn<OmnidexBrowseRow>(key, label, 160, (record) =>
-        record[key].map(({ label }) => label).join(" / "),
-      ),
+      textColumn<OmnidexBrowseRow>(key, label, 160, (record) => record[key].join(" / ")),
     ),
     textColumn<OmnidexBrowseRow>("description", m.intro(), 320, (record) => record.description),
   ];

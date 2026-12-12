@@ -10,7 +10,6 @@ import { creaturesDetail } from "@/features/creatures/detail";
 import { plantsDetail } from "@/features/plants/detail";
 import { dishesDetail } from "@/features/dishes/detail";
 import { buildMiscellaneousDetail } from "@/features/miscellaneous/detail";
-import { ingredientUsage } from "@/features/dishes/ingredients/model";
 import { neighborOutfitDetail } from "@/features/clothing/neighbor-outfit/detail";
 import { utilityPaymentShops } from "@/features/miscellaneous/utility-uses";
 
@@ -73,12 +72,7 @@ function categoryDetail(data: OmnidexDetailData, row: OmnidexEntryRow) {
     case "creature":
       return {
         category: "creatures" as const,
-        detail: creaturesDetail(
-          view.creatures,
-          collection ? "series" : "items",
-          id,
-          collection ? null : ingredientUsage(data.ingredients, id),
-        ),
+        detail: creaturesDetail(view.creatures, collection ? "series" : "items", id),
       };
     case "plant":
     case "seed":
@@ -88,7 +82,6 @@ function categoryDetail(data: OmnidexDetailData, row: OmnidexEntryRow) {
           view.plants,
           collection ? "series" : kind === "seed" ? "seeds" : "items",
           id,
-          kind === "plant" && !collection ? data.ingredients : null,
         ),
       };
     case "cropPlant":
@@ -112,12 +105,14 @@ function categoryDetail(data: OmnidexDetailData, row: OmnidexEntryRow) {
         ),
       };
     case "material":
-    case "utilityItem":
+    case "utilityItem": {
+      const { record, sourceTrees } = buildMiscellaneousDetail(view, id, data.ingredients);
       return {
         category: "miscellaneous" as const,
-        detail: buildMiscellaneousDetail(view, id, data.ingredients),
+        detail: { record: { id, name: record.name, image: record.image }, sourceTrees },
         paymentShops: kind === "utilityItem" ? utilityPaymentShops(data.index.catalog, id) : [],
       };
+    }
   }
 }
 export type OmnidexEntryDetail = ReturnType<typeof omnidexEntryDetail>;

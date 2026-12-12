@@ -1,7 +1,6 @@
 import { notFound } from "@tanstack/react-router";
+import { cardSummary } from "../omnidex/data/entry";
 import type { CreaturesData } from "./data";
-import type { IngredientUsage } from "@/features/dishes/ingredients/model";
-import { indexMembership } from "@/features/omnidex/data/membership";
 import type { View } from "./search";
 
 export function parseCreaturesId(value: string): number {
@@ -10,20 +9,13 @@ export function parseCreaturesId(value: string): number {
   return id;
 }
 
-export function creaturesDetail(
-  data: CreaturesData,
-  view: View,
-  id: number,
-  cooking: IngredientUsage | null = null,
-) {
+export function creaturesDetail(data: CreaturesData, view: View, id: number) {
   if (view === "items") {
     const item = data.items.find((row) => row.id === id);
     if (!item) throw notFound();
     return {
       kind: "item" as const,
       record: item,
-      cooking,
-      series: indexMembership(data.series, (group) => group.creatureIds).get(id) ?? [],
     };
   }
   const series = data.series.find((row) => row.id === id);
@@ -32,7 +24,10 @@ export function creaturesDetail(
   return {
     kind: "series" as const,
     record: series,
-    items: series.creatureIds === null ? null : series.creatureIds.map((id) => items.get(id)!),
+    items:
+      series.creatureIds === null
+        ? null
+        : series.creatureIds.map((id) => cardSummary(items.get(id)!)),
   };
 }
 

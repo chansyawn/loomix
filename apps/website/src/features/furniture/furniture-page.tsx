@@ -7,7 +7,7 @@ import { FilterPanel } from "@/features/omnidex/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { recordTableSorting } from "@/features/omnidex/sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
-import type { FurnitureData } from "./data";
+import type { FurnitureList } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { FurnitureSetCard } from "./furniture-card";
 import { filterGroups, queryFurniture } from "./query";
@@ -24,7 +24,7 @@ export function FurniturePage({
   search,
   onSearchChange,
 }: {
-  data: FurnitureData;
+  data: FurnitureList;
   search: FurnitureSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {

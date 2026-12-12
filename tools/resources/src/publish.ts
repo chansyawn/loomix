@@ -1,3 +1,6 @@
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
+import { forEachConcurrent } from "./concurrency.ts";
 import {
   batchProgress,
   documentJobs,
@@ -14,6 +17,18 @@ import { createReleaseId } from "./release-id.ts";
 import { PublicationError } from "./publication.ts";
 import type { ReleaseMarker } from "@loomix/schema/release";
 import { ObjectMissingError, type ReleaseStore } from "./store.ts";
+
+const compress = promisify(gzip);
+
+async function compressDocuments(files: readonly DocumentFile[], jobs: number) {
+  const documents = [...files];
+  await forEachConcurrent([...files.keys()], jobs, async (index) => {
+    const file = files[index]!;
+    const bytes = await compress(file.bytes);
+    documents[index] = { key: file.key, bytes, sha256: sha256(bytes) };
+  });
+  return documents;
+}
 
 async function reserveRelease(
   content: ValidatedWebsiteResources,
@@ -82,11 +97,18 @@ async function ensureImage(image: LocalImageFile, store: ReleaseStore): Promise<
 
 async function writeDocument(store: ReleaseStore, key: string, document: DocumentFile) {
   try {
-    await store.put(key, document.bytes, "application/json; charset=utf-8", document.sha256);
+    await store.put(
+      key,
+      document.bytes,
+      "application/json; charset=utf-8",
+      document.sha256,
+      undefined,
+      "gzip",
+    );
   } catch (cause) {
     // 响应丢失时写入可能已落盘，以远端对象的大小和摘要复核。
     try {
-      await store.verify(key, document.bytes.length, document.sha256);
+      await store.verify(key, document.bytes.length, document.sha256, "gzip");
     } catch (verificationError) {
       throw new AggregateError(
         [cause, verificationError],
@@ -143,9 +165,10 @@ async function uploadContent(
     },
     onProgress,
   );
+  const documents = await compressDocuments(content.documents, jobs);
   await transferFiles(
     "documents",
-    content.documents,
+    documents,
     jobs,
     (document) => document.bytes.length,
     (document) => document.key,
@@ -153,7 +176,7 @@ async function uploadContent(
     onProgress,
   );
   const bytes = Buffer.from(JSON.stringify(marker));
-  await verifyReleaseInventory(store, prefix, content.documents, bytes.length, onProgress);
+  await verifyReleaseInventory(store, prefix, documents, bytes.length, onProgress);
   onProgress?.({ phase: "marker" });
   await store.put(`${prefix}_complete.json`, bytes, "application/json", sha256(bytes), "no-store");
   await store.verify(`${prefix}_complete.json`, bytes.length, sha256(bytes));

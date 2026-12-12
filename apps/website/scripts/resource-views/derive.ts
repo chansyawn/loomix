@@ -57,7 +57,11 @@ export function* deriveWebsiteViews({
   yield ["omnidex/index", projectOmnidexBrowse(index)];
   yield [
     "furniture/index",
-    { ...view.furniture, publicTypeIds: publicFurnitureTypeIds && [...publicFurnitureTypeIds] },
+    {
+      ...view.furniture,
+      items: view.furniture.items.map(({ inspoCards: _cards, ...item }) => item),
+      publicTypeIds: publicFurnitureTypeIds && [...publicFurnitureTypeIds],
+    },
   ];
   yield ["creatures/index", view.creatures];
   yield ["miscellaneous/index", { items: view.miscellaneous, utilities: view.utilityItems }];

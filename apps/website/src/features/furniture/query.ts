@@ -3,9 +3,9 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
 import { choiceOptions, filterValues, withOptionIcons } from "@/features/omnidex/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { FurnitureItem, FurnitureSet } from "./model.ts";
+import type { FurnitureRow } from "./model";
 import { indexMembership } from "@/features/omnidex/data/membership";
-import type { FurnitureData } from "./data";
+import type { FurnitureList } from "./data";
 import { missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
@@ -14,7 +14,7 @@ import { rarityNames } from "@/features/omnidex/rarity";
 export type Option = { value: string; label: string };
 export type FilterGroup = ListFilterGroup<FilterKey>;
 
-function typeOptions(data: FurnitureData) {
+function typeOptions(data: FurnitureList) {
   return facetOptions(
     data.items.flatMap(({ furnitureType }) =>
       furnitureType?.label && (data.publicTypeIds?.includes(furnitureType.id) ?? true)
@@ -24,7 +24,7 @@ function typeOptions(data: FurnitureData) {
   );
 }
 
-export function filterGroups(data: FurnitureData): FilterGroup[] {
+export function filterGroups(data: FurnitureList): FilterGroup[] {
   return [
     {
       key: "categories",
@@ -77,10 +77,10 @@ function matches(selected: string[], values: string[]): boolean {
   return selected.length === 0 || selected.some((value) => values.includes(value));
 }
 
-export function queryFurniture(data: FurnitureData, view: View, query: ViewQuery) {
+export function queryFurniture(data: FurnitureList, view: View, query: ViewQuery) {
   const memberships = indexMembership(data.sets, (set) => set.componentIds);
   const matchesName = createNameMatcher(query.q);
-  const rows: (FurnitureItem | FurnitureSet)[] = view === "items" ? data.items : data.sets;
+  const rows: FurnitureRow[] = view === "items" ? data.items : data.sets;
   const categoryOptions = facetOptions(data.items.flatMap((row) => row.classificationTags));
   const types = query.types.filter((value) =>
     typeOptions(data).some((option) => option.value === value),
