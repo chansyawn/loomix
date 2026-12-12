@@ -18,11 +18,9 @@
 
 `publish` 校验当前 worktree 安装的活动资源包，再与 [resource-address.json](../../apps/website/resource-address.json) 中的清单摘要比较。摘要一致时核对公网完成标记和清单，通过后返回 `skipped: true`。摘要变化时上传到 `loomix-assets`，通过公网全量验收后原子更新绑定，再按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)在 PR 中切换网站版本。
 
-本地资源包和公开版本共用 `resource-manifest.json`。清单顶层 `formatVersion` 对应发布 ID 的 `fxx`。公开版本在语言目录中包含 `<locale>/dataset.json`、`<locale>/search-index.json` 和按页面生成的派生文档，在根目录中包含共享的 `image-index.json` 和全量图片库存。网站按入口加载派生文档。独立消费者可以通过图片索引中的 `sha256` 访问资源域名下的 `/images/<sha256>.webp`。
+本地校验和发布预演按[共享数据契约](../../packages/schema/README.md#资料集图片与发布)核对各语言的资料集、索引、页面文档与图片，并执行[发布契约检查](../../apps/website/docs/release-checks.md)。分片文件按文件核对摘要，按逻辑文档检查条目完整性、正文和图片引用。
 
-本地校验和发布预演先核对 `zh-CN`、`zh-Hant`、`en`、`ja` 四套文档的语言、来源、资料集 ID 与索引。上传完成后，发布按版本前缀批量核对对象和字节数。公网验收按清单逐份校验 SHA-256、字节数和 CORS，并复核全量资料与图片库存的引用关系。
-
-万象收藏详情的文件摘要以[分片](../../apps/website/README.md#数据与资源)为单位。本地和公网全量校验按各语言的分片起始 ID 划分预期条目，逐片检查大小、条目顺序、完整性、正文和图片引用。发布验收通过后，`publish` 从清单生成四语分片索引，随版本地址一起写入网站绑定。
+上传后先按版本前缀核对对象与字节数。公网全量验收按清单检查文件摘要、字节数和 CORS，复核资料与图片库存的引用关系，并抽查代表图片。独立消费者可用图片索引中的 `sha256` 访问资源域名下的 `/images/<sha256>.webp`。
 
 仅上传或要指定输入目录、目标桶时，用 `vp run resources upload --content <目录> --bucket <桶>`。相对目录以仓库根目录为准。`upload` 不运行网站专属检查，也不更新网站地址。`--dry-run` 离线校验并返回候选 ID；正式执行 `publish` 时才比较远程内容并决定是否占号。
 

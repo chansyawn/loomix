@@ -13,6 +13,8 @@
 ## 文档
 
 - 使用方式、策略含义、决策依据或适用边界变化时，更新对应文档。若文首有「维护范围」引用块，先按其中的规则判断是否更新及写入哪些内容。
+- 同一事实只在所属文档维护，其他文档链接到来源。优先记录设计意图、业务边界、决策依据、操作流程和失败处理，避免复述类型、配置、代码和测试。
+- 版本相关的数量、枚举和样例仅在构成关键证据时保留，并注明适用范围。临时迁移措施不写入长期开发规范。
 - 根 README 的文档表是唯一全局索引。新增、移动或改名文档时，同步更新该表和受影响的引用。
 
 ## 网站资源格式
@@ -21,16 +23,20 @@
 
 ## 领域术语
 
-- 涉及领域命名、收录边界或跨包概念时，先查阅[领域术语表](GLOSSARY.md)，代码、文档与沟通使用其中的统一含义。
-- 新增概念、调整含义或消除歧义时同步更新术语表；术语表只维护定义与易混淆边界，字段映射、实现约束和操作步骤保留在所属文档中。
+- 领域命名与跨包概念先查[领域术语表](GLOSSARY.md)。代码、文件、文档和沟通沿用项目定义，新增或调整共享概念时同步维护定义与易混淆边界。
+- 游戏事实和官方用语以对应版本的客户端及已验证证据为准。判断收录范围时查[业务确认与调查](tools/extraction/docs/business-investigation.md)，不能从项目名称或译名推断客户端行为。
 
-## React skill
+## 网站开发
 
-- 开发 React 组件与 Hooks 时，优先使用 React 19 最新稳定特性；使用前核对项目安装版本及 [React 官方文档](https://react.dev/reference/react)。
-- 按场景使用 Actions、`useActionState`、`useOptimistic`、`useFormStatus`、`use` 与 Suspense；新组件直接接收 `ref` prop，Context 使用 `<Context value={...}>`。
+- 独立功能使用一级路由和同名的 `features/<功能>/` 目录。菜单分组与路由层级解耦，语言前缀交给本地化层。见[网站应用](apps/website/README.md#接入列表或详情页)。
+- 客户端固定文案从已核对的来源生成，网站自有文案补齐所有支持语言。按完整语句翻译，在使用时读取消息，避免模块初始化时固定语言。见[网站应用](apps/website/README.md#多语言)。
+- 数据保留可计算的数值，显示单位与格式由本地化层处理。URL、筛选、关联和图标共用稳定标识，不用译名作键。见[筛选策略](apps/website/docs/filter-policy.md)。
+
+## React 开发
+
+- 开发组件与 Hooks 时优先使用项目安装版本支持的稳定特性，使用前核对 [React 官方文档](https://react.dev/reference/react)。
 - 网站中手写 `import()` 按需加载 React 组件时，优先使用 TanStack Router 的 `lazyRouteComponent`，使组件与路由分包共用模块加载失败后的单次刷新机制。路由自动分包沿用框架默认行为。
-- Effect 中的非响应式逻辑使用 `useEffectEvent`；需要保留隐藏 UI 状态时使用 `Activity`，过渡动画优先使用 `ViewTransition`，无额外 DOM 的节点操作可使用 Fragment refs。
-- 项目已通过 `@vitejs/plugin-react` 的 `compiler: true` 与 `oxc-transform-react` 启用 React Compiler（Rust 实现目前为实验性）。保持组件与 Hooks 纯净，遵循 Rules of React，默认依赖编译器自动记忆化；仅在有明确需求或性能测量依据时添加 `memo`、`useMemo`、`useCallback`。
+- 保持组件与 Hooks 纯净，遵循 Rules of React。默认依赖 React Compiler 自动记忆化，仅在有明确需求或性能测量依据时手动优化。
 - 修改编译器配置时查阅 [插件文档](https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#react-compiler)，运行 `vp check` 与 `vp run website#build`，并确认产物含自动记忆化代码。
 
 ## UI 组件

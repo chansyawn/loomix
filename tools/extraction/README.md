@@ -58,7 +58,7 @@ vp run --no-cache resources verify --local
 
 产物位置见阶段清单的 `outputs`。查候选和排除项用 `client-read-records.json`，查最终字段依据用 `field-evidence.json`。客户端源路径以快照根目录为准。
 
-核对友邻服饰的玩家同款、引用物品的描述或菜肴厨具时，表来源中的 `rawUint` 是 `fields` 所指单列的客户端原值。即使目标物品、中文描述或厨具名称未能解析，也可以用这个编号回查配置。
+关联目标或名称未解析时，可从字段依据中的 `rawUint` 回查客户端原值。判断证据是否充分见[提取要求与规范](docs/extraction-requirements.md)，具体准入及未决事项见[业务确认与调查](docs/business-investigation.md)。
 
 **查原图**时打开提取结果目录。客户端图标在 `client-icons.json` 中按业务 ID 查 `image.object`（图鉴页签需同时匹配 `groupId` 和 `id`）。友邻头像、房屋、图纸和日记在 `neighbor-images.json` 中按 `neighborId` 查槽位的 `object`。用该值匹配同目录 `originals.json` 的 `object`，按 `file` 打开 PNG。[图标索引结构](src/extraction/client-icons/model.ts) · [友邻原图索引结构](src/extraction/neighbor-images/model.ts)
 
@@ -66,28 +66,28 @@ vp run --no-cache resources verify --local
 
 ## 多语言资料
 
-提取结果封存简中原文和字段依据。打包时依据同一份客户端数据生成繁中、英文和日文资料。对照[逐字段投影](src/resource-package/localization/project.ts)与[物品和商店取词](src/resource-package/localization/catalog.ts)核对文本键、配置行和列。图鉴页签取表 36 的 `subgroupId`，补录物品不推断页签。花色取物品表字段 9 解析出的颜色标签。友邻星系取表 643 的星球记录。小栖地摆放规则取表 297 字段 3，任务提示使用各自的文本键。
+提取结果封存简中原文和字段依据，打包时从同一份客户端数据生成其他语言的资料。遇到缺译、译文冲突或原文变化时，先按报错中的语言、条目与字段定位来源，再对照[逐字段投影](src/resource-package/localization/project.ts)和[物品与商店取词](src/resource-package/localization/catalog.ts)核对文本键与配置。专名要区分短名和说明。
 
-缺少必需译文、同一字段出现冲突译文或配置与预期原文不符时，按报错中的语言、条目及字段复核来源。万礼馆等专名要核对短名与说明的对应关系。没有独立译文来源的已确认生物内联描述在其他语言留空，条目 ID 记在资源包 `validation.json` 的 `translations[].missingCreatureDescriptions` 中。换版后若补齐客户端文本，复核并移除相应例外。
+已确认没有独立译文来源的生物内联描述在其他语言留空。换版时复核资源包 `validation.json` 的 `translations[].missingCreatureDescriptions`，客户端补齐文本后移除相应例外。
 
 ### 客户端固定文案
 
-[固定文案映射](src/resource-package/localization/message-sources.ts)按界面语境记录网站消息键、客户端 TextKey 或文本哈希、预期简中原文和可选的参数名。优先使用已确认的 TextKey。只知道哈希时，要核对四语原文与使用场景。图鉴条目和玩法标签仍按各自的配置提取。
+在[固定文案映射](src/resource-package/localization/message-sources.ts)中按界面语境登记来源、预期简中原文和参数名。优先使用已确认的 TextKey。只有文本哈希时，逐语言核对原文与使用场景。图鉴条目和玩法标签仍按各自的配置提取。
 
-`refresh` 从本次提取结果同步四语文件到 [messages/client](../../apps/website/messages/client/)，再计算资源包标识。单独执行 `package` 会检查已提交的译文是否与提取结果一致。可单独检查，确认差异后加 `--write` 写入。
+`refresh` 从本次提取结果同步 [messages/client](../../apps/website/messages/client/)，再计算资源包标识。单独执行 `package` 会检查已提交的译文是否与提取结果一致。需要单独同步时，先检查差异，确认后再写入。
 
 ```sh
 vp run @loomix/extraction#messages -- --extraction <提取结果ID或目录名>
 vp run @loomix/extraction#messages -- --extraction <提取结果ID或目录名> --write
 ```
 
-[投影与校验](src/resource-package/localization/messages.ts)按编号把 `[#0]` 等参数映射为具名占位符，允许译文调整参数顺序。缺译、未知标记、参数不符、简中原文变化或与网站手写键重名时停止。先复核客户端来源和上下文，再修改映射并重新生成。把映射与四语文件一起提交。
+[投影与校验](src/resource-package/localization/messages.ts)按编号映射具名占位符，译文可以调整参数顺序。遇到未知标记、参数不符或消息键冲突时，复核上下文后修改映射并重新生成。映射与生成的消息文件一起提交。
 
 ## 玩法标签名称
 
-查资源包的 `validation.json` 中的 `gameplayTagNames`。`resolutions` 记录每个标签的枚举、客户端文本键与解析来源，`coverage` 按语言列出站点补译和仍缺名的 ID。对照提取结果的 `field-evidence.json` 可以定位到对应的 TextMap 行。客户端直接引用、去除多余空格的键和按枚举解析的键均由[标签名称解析](src/extraction/source/gameplay-tags/names.ts)处理。
+从资源包 `validation.json` 的 `gameplayTagNames.coverage` 找到补译或缺名的语言和 ID，按 `resolutions` 中的[解析来源](src/extraction/source/gameplay-tags/names.ts)与提取结果的 `field-evidence.json` 回查 TextMap。
 
-换版时复核新出现的枚举推导和冲突项，尤其注意同一枚举对应不同用途的情况。图鉴物品直接引用的标签及其祖先缺名时，先核对客户端文本，再在[站点补译词典](src/resource-package/localization/tag-labels.ts)中按枚举和内部名补齐四语。词典只影响网站资源中的显示名。客户端某种语言已有文案时优先使用该文案，四语齐备后可删除对应补译。枚举失效、重名或内部名变更时，先核对新快照中的标签含义再更新词典。
+标签或其祖先缺名时，先核对客户端文本，再按枚举和内部名更新[站点补译词典](src/resource-package/localization/tag-labels.ts)。补译只填补缺失的显示名。换版时复核枚举推导、同名冲突与内部名变化，客户端补齐全部译文后删除对应补译。
 
 ## 故障恢复与清理
 
