@@ -9,7 +9,8 @@ import {
 } from "@/ui/components/accordion";
 import { Empty, EmptyDescription } from "@/ui/components/empty";
 import type { FlowerDyeingResult } from "./query";
-import { CandidateShades, MaterialGroup, MaterialPanel, ResultCount } from "./recipe-materials";
+import { CandidateShades, MaterialGroup, ResultCount } from "./recipe-materials";
+import { MaterialPanel } from "./layout";
 
 export function FlowerDyeingResults({
   heading: Heading,

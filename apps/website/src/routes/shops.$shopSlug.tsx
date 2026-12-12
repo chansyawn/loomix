@@ -10,7 +10,9 @@ import {
   shopLocation,
   shopsPath,
 } from "@/features/shops/location";
-import { ShopPage, ShopPageLoading } from "@/features/shops/page";
+import { ShopPage } from "@/features/shops/page";
+import { ListPage } from "@/features/wiki-pages/list-page/page";
+import { Skeleton } from "@/ui/components/skeleton";
 import { compactShopSearch, shopSearchSchema } from "@/features/shops/query";
 import { ListLoadError } from "@/features/wiki-pages/list-page/states";
 import { PageNotFound } from "@/features/wiki-pages/page-not-found";
@@ -36,7 +38,11 @@ export const Route = createFileRoute("/shops/$shopSlug")({
     const { shop } = loaderData.data;
     return pageHead(shopCanonicalPath(shop.id), shop.name, m.seo_shop({ name: shop.name }));
   },
-  pendingComponent: ShopPageLoading,
+  pendingComponent: () => (
+    <ListPage title={m.nav_shops()} loading>
+      <Skeleton className="h-64 w-full max-w-5xl" />
+    </ListPage>
+  ),
   errorComponent: ShopError,
   notFoundComponent: ShopNotFound,
   component: ShopRoute,

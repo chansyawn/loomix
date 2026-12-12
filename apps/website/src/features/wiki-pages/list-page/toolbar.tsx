@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/ui/components/select";
 import type { ListLayout } from "./layout";
-import { ListLayoutToggle } from "./layout-toggle";
+import { ToolbarLayout } from "./toolbar-layout";
 
 export function ListToolbar<S extends string>({
   title,
@@ -26,18 +26,23 @@ export function ListToolbar<S extends string>({
   disabled = false,
 }: ListToolbarProps<S>) {
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
-      <SearchInput
-        className="min-w-48 flex-1 sm:max-w-sm"
-        ariaLabel={searchLabel}
-        placeholder={placeholder}
-        value={query}
-        onValueChange={onQueryChange}
-        disabled={disabled}
-      />
-      {filters}
-      <div className="ml-auto flex flex-wrap items-center gap-2.5">
-        {sort && (
+    <ToolbarLayout
+      title={title}
+      layout={layout}
+      onLayoutChange={onLayoutChange}
+      disabled={disabled}
+      filters={filters}
+      search={
+        <SearchInput
+          ariaLabel={searchLabel}
+          placeholder={placeholder}
+          value={query}
+          onValueChange={onQueryChange}
+          disabled={disabled}
+        />
+      }
+      sort={
+        sort && (
           <Select
             items={sort.options}
             value={sort.value}
@@ -62,15 +67,9 @@ export function ListToolbar<S extends string>({
               </SelectGroup>
             </SelectContent>
           </Select>
-        )}
-        <ListLayoutToggle
-          title={title}
-          layout={layout}
-          onLayoutChange={onLayoutChange}
-          disabled={disabled}
-        />
-      </div>
-    </div>
+        )
+      }
+    />
   );
 }
 

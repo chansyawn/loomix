@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
-import { Skeleton } from "@/ui/components/skeleton";
+import { ToolPage } from "@/features/wiki-pages/tool-page";
 import type { loadFertilizerData } from "./data";
 import { BlendPanel } from "./blend-panel";
 import { IngredientPicker } from "./ingredient-picker";
@@ -18,32 +18,27 @@ type FertilizerData = Awaited<ReturnType<typeof loadFertilizerData>>;
 
 export function FertilizerPage({
   data,
-  search = {},
+  search,
 }: {
-  data?: FertilizerData;
-  search?: FertilizerSearch;
+  data: FertilizerData;
+  search: FertilizerSearch;
 }) {
-  const levels = data ? selectableLevels(data.blend) : [];
+  const levels = selectableLevels(data.blend);
   const initialLevel = levels.at(-1);
   return (
-    <article className="pt-2 pb-8" aria-busy={!data}>
-      <h1 className="mb-4 text-3xl font-semibold tracking-tight">{m.fertilizer_calculator()}</h1>
-      {data ? (
-        initialLevel === undefined ? (
-          <ListEmpty title={m.nav_fertilizer()} />
-        ) : (
-          <Calculator
-            data={data}
-            search={search}
-            levels={levels}
-            initialLevel={initialLevel}
-            key={search.itemId ?? ""}
-          />
-        )
+    <ToolPage title={m.fertilizer_calculator()}>
+      {initialLevel === undefined ? (
+        <ListEmpty title={m.nav_fertilizer()} />
       ) : (
-        <Skeleton className="h-52 w-full" />
+        <Calculator
+          data={data}
+          search={search}
+          levels={levels}
+          initialLevel={initialLevel}
+          key={search.itemId ?? ""}
+        />
       )}
-    </article>
+    </ToolPage>
   );
 }
 

@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { unindexedPageHead } from "@/features/site-seo/head";
 import { Await, createFileRoute } from "@tanstack/react-router";
-import { DetailPageLoading } from "@/features/wiki-pages/detail-page/detail-page";
+import { DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
 import { isletDetailRequest } from "@/features/islets/data";
 import { IsletDetailPage } from "@/features/islets/detail-page";
 import { starseaItem, StarseaReturnLink } from "@/features/starsea/navigation";
@@ -43,11 +43,7 @@ function IsletNotFound() {
 
 function IsletDetailLoading() {
   const imageAspect = Route.useRouteContext({ select: (context) => context.request?.imageAspect });
-  const status = (
-    <p role="status" className="sr-only">
-      {m.islet_loading()}
-    </p>
-  );
+  const status = <DetailPageLoading label={m.islet_loading()} imageAspect={null} />;
   if (!imageAspect) return status;
   return (
     <Await promise={imageAspect} fallback={status}>

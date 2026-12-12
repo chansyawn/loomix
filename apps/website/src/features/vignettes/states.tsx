@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { DetailPageLoading } from "@/features/wiki-pages/detail-page/detail-page";
+import { DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
 import { PageNotFound } from "@/features/wiki-pages/page-not-found";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
