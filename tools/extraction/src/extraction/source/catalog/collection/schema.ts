@@ -29,9 +29,8 @@ function createCollectionDetailSchema() {
     treeDrops: z.array(drop).nullable(),
     creatureSize: z
       .strictObject({
-        min: z.number().nonnegative().nullable(),
-        max: z.number().nonnegative().nullable(),
-        unit: text,
+        min: z.number().nonnegative(),
+        max: z.number().nonnegative(),
       })
       .nullable(),
     creatureGrades: z
@@ -92,12 +91,7 @@ export function createCollectionObservationsSchema(
             message: "Details must uniquely reference catalog items",
           });
         detailIds.add(detail.id);
-        if (
-          detail.creatureSize !== null &&
-          detail.creatureSize.min !== null &&
-          detail.creatureSize.max !== null &&
-          detail.creatureSize.min > detail.creatureSize.max
-        )
+        if (detail.creatureSize !== null && detail.creatureSize.min > detail.creatureSize.max)
           ctx.addIssue({
             code: "custom",
             path: ["details", index, "creatureSize"],

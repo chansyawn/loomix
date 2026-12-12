@@ -1,9 +1,9 @@
-import type { createCatalogIndex } from "../data/catalog";
+import type { createOmnidexIndex } from "../data/omnidex";
 import { createOmnidexProjections } from "../data/projections";
-import { buildIngredientsData, type IngredientsData } from "../ingredients/model";
+import { buildIngredientsData, type IngredientsData } from "@/features/dishes/ingredients/model";
 import { createRelatedNavigation } from "./detail-navigation-model";
 
-export function createCatalogDetailData(index: ReturnType<typeof createCatalogIndex>) {
+export function createOmnidexDetailData(index: ReturnType<typeof createOmnidexIndex>) {
   const view = createOmnidexProjections(index.indexes);
   let ingredients: IngredientsData | undefined;
   let navigation: ReturnType<typeof createRelatedNavigation> | undefined;
@@ -20,4 +20,4 @@ export function createCatalogDetailData(index: ReturnType<typeof createCatalogIn
   };
 }
 
-export type CatalogDetailData = ReturnType<typeof createCatalogDetailData>;
+export type OmnidexDetailData = ReturnType<typeof createOmnidexDetailData>;

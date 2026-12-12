@@ -257,15 +257,15 @@ test("杂交配方仅引用同一集合的正式植物并允许相同亲本", ()
   dataset.catalog.items.push(plant(1), plant(2), plant(3));
   const group = collection(10, "plant", [1, 2]);
   const recipe = { parentItemIds: [1, 1] as [number, number], productItemId: 2 };
-  group.flowerHybridization = [recipe];
+  group.flowerBreeding = [recipe];
   dataset.catalog.collections.push(group);
   expect(parseDataset(dataset)).toEqual(dataset);
-  group.flowerHybridization.push(recipe);
+  group.flowerBreeding.push(recipe);
   expect(messages(dataset)).toContain("Duplicate identity 1:1:2");
-  group.flowerHybridization = [{ ...recipe, productItemId: 3 }];
+  group.flowerBreeding = [{ ...recipe, productItemId: 3 }];
   expect(messages(dataset)).toContain("Unknown plant collection member 3");
-  group.flowerHybridization = [];
-  expect(() => parseDataset(dataset)).toThrow("flowerHybridization");
+  group.flowerBreeding = [];
+  expect(() => parseDataset(dataset)).toThrow("flowerBreeding");
 });
 
 test("小栖地的引用须由同一数据集覆盖", () => {
@@ -490,25 +490,25 @@ test("种子内嵌生长配置，阶段必须指向正式植物", () => {
   expect(validateDataset(dataset)).toEqual([]);
 });
 
-test("装扮物品和套装只接受新版类别", () => {
+test("服饰物品和套装只接受新版类别", () => {
   const dataset = datasetFixture();
-  const item = { ...material(1), toolSkin: undefined, kind: "dressUp" as const };
-  const outfit = collection(2, "dressUp", [item.id]);
+  const item = { ...material(1), toolSkin: undefined, kind: "clothing" as const };
+  const outfit = collection(2, "clothing", [item.id]);
   const catalog = { ...dataset.catalog, items: [item], collections: [outfit] };
 
   expect(parseDataset({ ...dataset, catalog }).catalog).toEqual(catalog);
   expect(
-    CatalogSchema.safeParse({ ...catalog, items: [{ ...item, kind: "clothing" }] }).success,
+    CatalogSchema.safeParse({ ...catalog, items: [{ ...item, kind: "dressUp" }] }).success,
   ).toBe(false);
   expect(
     CatalogSchema.safeParse({
       ...catalog,
-      collections: [{ ...outfit, memberKind: "clothing" }],
+      collections: [{ ...outfit, memberKind: "dressUp" }],
     }).success,
   ).toBe(false);
 });
 
-test("友邻装扮必须关联已知友邻或玩家装扮", () => {
+test("友邻服饰必须关联已知友邻或玩家服饰", () => {
   const dataset = datasetFixture();
   const outfit: ItemOf<"neighborOutfit"> = {
     ...material(1160001),
@@ -530,7 +530,7 @@ test("友邻装扮必须关联已知友邻或玩家装扮", () => {
   dataset.catalog.items.push(material(2));
   const result = messages(dataset);
   expect(result).toContain("Unknown neighbor 999");
-  expect(result).toContain("Unknown dressUp/reference 2");
+  expect(result).toContain("Unknown clothing/reference 2");
   outfit.neighborId = null;
   outfit.playerItemId = null;
   expect(messages(dataset)).toContain("Neighbor outfit needs a resolvable association");

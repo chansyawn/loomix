@@ -7,24 +7,30 @@ export const collectionLabels = {
       return m.furniture_sets();
     },
     get group() {
-      return m.set_group();
+      return m.furniture_set();
+    },
+    get groups() {
+      return m.sets();
     },
     get unit() {
       return m.furniture_item_unit();
     },
     anchor: "related-furniture",
   },
-  dressUp: {
+  clothing: {
     get name() {
-      return m.outfit_set();
+      return m.outfits();
     },
     get group() {
-      return m.outfit_set();
+      return m.outfit();
+    },
+    get groups() {
+      return m.outfits();
     },
     get unit() {
       return m.label_unit_clothing();
     },
-    anchor: "related-dress-up",
+    anchor: "related-clothing",
   },
   creature: {
     get name() {

@@ -29,6 +29,7 @@ import type { VerifiedExtraction } from "../extraction/bundle.ts";
 import type { ExtractionStage } from "../extraction/build.ts";
 import { installLocalResources } from "./install.ts";
 import { readProjector } from "./localization/project.ts";
+import { syncClientMessages } from "./localization/messages.ts";
 import { renderImages } from "./images.ts";
 import {
   assertPackageFileSet,
@@ -45,23 +46,25 @@ export async function buildResourcePackage(
   extractionReference: string | ExtractionStage,
 ): Promise<StageLocation> {
   if (typeof extractionReference !== "string")
-    return (await packageExtraction(extractionReference.bundle)).destination;
+    return (await packageExtraction(extractionReference.bundle, "write")).destination;
   const { directory, id } = resolveStage("extraction", extractionReference);
-  return (await packageExtraction(await readVerifiedExtraction(directory, id))).destination;
+  return (await packageExtraction(await readVerifiedExtraction(directory, id), "check"))
+    .destination;
 }
 
 export async function buildAndInstallResourcePackage(
   stage: ExtractionStage,
 ): Promise<StageLocation> {
-  const { destination, manifest } = await packageExtraction(stage.bundle);
+  const { destination, manifest } = await packageExtraction(stage.bundle, "write");
   return installLocalResources(destination.id, { package: manifest, extraction: stage });
 }
 
-async function packageExtraction(extraction: VerifiedExtraction) {
+async function packageExtraction(extraction: VerifiedExtraction, messages: "write" | "check") {
   const extractionDirectory = extraction.directory;
   const extractionId = extraction.manifest.id;
   if (extraction.manifest.profileHash !== profileHash)
     throw new Error("Extraction profile differs from the current profile; extract again");
+  syncClientMessages(extractionDirectory, messages === "write");
   const implementation = await resourcePackageRevision();
   const inputs = await stageInputs(extractionDirectory, extraction.manifest);
   const resourcePackageId = digest({

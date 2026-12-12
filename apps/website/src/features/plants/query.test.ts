@@ -1,0 +1,283 @@
+import { describe, expect, it } from "vite-plus/test";
+import type { PlantItem, PlantSeries } from "./model.ts";
+import type { PlantSeed } from "./model";
+import {
+  plantItemFixture,
+  plantSeedFixture,
+  plantSeriesFixture,
+  plantsDataFixture,
+} from "./fixture";
+import { filterGroups, queryPlants as queryPlantTab } from "./query";
+import type { PlantsData } from "./model";
+import type { View, ViewQuery } from "./search";
+import { emptyQuery, missing, ungrouped } from "./search";
+import { projectPlantsView } from "./data";
+
+const queryPlants = (data: PlantsData, view: View, query: ViewQuery) =>
+  queryPlantTab(projectPlantsView(data, view), query);
+
+function item(id: number, fields: Partial<PlantItem> = {}): PlantItem {
+  return plantItemFixture({
+    id,
+    name: `植物${id}`,
+    image: null,
+    description: null,
+    rarity: null,
+    classificationTags: [],
+    originGalaxy: null,
+
+    harvestCount: null,
+    ...fields,
+  });
+}
+
+function seed(
+  id: number,
+  fields: Partial<PlantSeed> = {},
+  detail: { harvestCount?: number | null } = {},
+): PlantSeed {
+  const record = plantSeedFixture({
+    id,
+    name: `种子${id}`,
+    ...fields,
+  });
+  return detail.harvestCount === undefined
+    ? record
+    : {
+        ...record,
+        growth: {
+          ...record.growth,
+          kind: "crop",
+          initialStageIds: [record.growth.stages[0].id],
+          regrowthStageIds: [],
+          matureStages: record.growth.stages.map((stage) => ({
+            stageId: stage.id,
+            tag: null,
+            rank: null,
+          })),
+          witheredStageId: null,
+          harvestCount: detail.harvestCount,
+        },
+      };
+}
+
+const items = [
+  item(1, {
+    name: "星露花",
+    rarity: 2,
+    classificationTags: [{ value: "302", label: "花卉" }],
+    originGalaxy: [
+      { value: "1751027780", label: "禾夏" },
+      { value: "1234", label: "星屿" },
+    ],
+    harvestCount: 3,
+  }),
+  item(2, {
+    name: "甜果",
+    rarity: 0,
+    classificationTags: [{ value: "301", label: "作物" }],
+    originGalaxy: [{ value: "1751027780", label: "禾夏" }],
+    harvestCount: 1,
+  }),
+  item(3),
+  item(4, { name: "Alpha", rarity: 2, harvestCount: 1 }),
+];
+const series: PlantSeries[] = [
+  plantSeriesFixture({
+    id: 100,
+    name: "星屿花系列",
+    image: null,
+    description: null,
+    rarity: 1,
+    seriesName: null,
+    plantIds: [2, 1],
+  }),
+  plantSeriesFixture({
+    id: 101,
+    name: "禾夏系列",
+    image: null,
+    description: null,
+    rarity: 2,
+    seriesName: null,
+    plantIds: [1],
+  }),
+  plantSeriesFixture({
+    id: 102,
+    name: "未定系列",
+    image: null,
+    description: null,
+    rarity: null,
+    seriesName: null,
+    plantIds: null,
+  }),
+];
+const data = plantsDataFixture({ items, series });
+
+it("图鉴页签只收录客户端明确归属的植物，补录项保留玩法标签", () => {
+  const group = { value: "304", label: "采摘材料" };
+  const records = plantsDataFixture({
+    series: [],
+    items: [
+      ...[1, 2, 3, 4].map((id) => item(id, { group })),
+      ...[30161, 30169, 30265, 30266, 30267, 30268].map((id) =>
+        item(id, { classificationTags: id === 30161 ? [{ value: "10", label: "测试标签" }] : [] }),
+      ),
+    ],
+  });
+  expect(queryPlants(records, "items", emptyQuery()).total).toBe(10);
+  expect(
+    queryPlants(records, "items", { ...emptyQuery(), groups: ["304"] }).rows.map(({ id }) => id),
+  ).toEqual([1, 2, 3, 4]);
+  expect(queryPlants(records, "items", { ...emptyQuery(), categories: ["10"] }).total).toBe(1);
+});
+
+it("系列文档保留来自植物的筛选条件", () => {
+  const full = plantsDataFixture({
+    items: [item(1, { flowerColors: [{ value: "20002", label: "红" }] })],
+    series,
+  });
+  const view = projectPlantsView(full, "series");
+  expect(view).not.toHaveProperty("items");
+  expect(view.facets).toEqual(filterGroups(full, "series"));
+  expect(view.facets.find(({ key }) => key === "flowerColors")?.options).toContainEqual({
+    value: "20002",
+    label: "红",
+  });
+});
+
+const seeds = [
+  seed(
+    10,
+    {
+      name: "A番茄种子",
+      plantIds: [1],
+    },
+    { harvestCount: 3 },
+  ),
+  seed(
+    11,
+    {
+      name: "B甜瓜种子",
+      plantIds: [2],
+    },
+    { harvestCount: 1 },
+  ),
+  seed(12, { name: "C未知种子", plantIds: [999] }),
+];
+const seedData = plantsDataFixture({ items, series, seeds });
+const ids = (rows: { id: number }[]) => rows.map((row) => row.id);
+const search = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
+  queryPlants(data, "items", { ...emptyQuery(), ...patch });
+
+describe("plant catalog", () => {
+  it("returns original order and searches plant and series names", () => {
+    expect(ids(queryPlants(data, "items", emptyQuery()).rows)).toEqual(ids(items));
+    expect(ids(queryPlants(data, "series", emptyQuery()).rows)).toEqual(ids(series));
+    expect(ids(search({ q: " 花 " }).rows)).toEqual([1]);
+    expect(ids(search({ q: "ALPHA" }).rows)).toEqual([4]);
+    expect(ids(queryPlants(data, "series", { ...emptyQuery(), q: "禾夏" }).rows)).toEqual([101]);
+    expect(search({ q: "不存在" }).total).toBe(0);
+    expect(
+      queryPlants(plantsDataFixture({ items: [], series: [] }), "items", emptyQuery()).total,
+    ).toBe(0);
+  });
+
+  it("combines facets with AND and multiple selected values with OR", () => {
+    expect(
+      ids(search({ categories: ["302", "301"], galaxies: ["1234"], rarities: ["2"] }).rows),
+    ).toEqual([1]);
+    expect(ids(search({ galaxies: ["1751027780"] }).rows)).toEqual([1, 2]);
+  });
+
+  it("matches overlapping memberships and ungrouped plants", () => {
+    expect(ids(search({ series: ["100", "101"] }).rows)).toEqual([1, 2]);
+    expect(ids(search({ series: [ungrouped] }).rows)).toEqual([]);
+    const groups = filterGroups(data).find((group) => group.key === "series")?.options;
+    expect(groups).not.toContainEqual({ value: "102", label: "未定系列" });
+    expect(groups).not.toContainEqual({ value: ungrouped, label: "未归入系列" });
+  });
+
+  it("filters missing fields and known harvest counts", () => {
+    expect(ids(search({ categories: [missing], galaxies: [missing] }).rows)).toEqual([3, 4]);
+    expect(ids(search({ harvestCounts: ["1"] }).rows)).toEqual([2, 4]);
+    expect(ids(search({ harvestCounts: [missing] }).rows)).toEqual([3]);
+    const groups = filterGroups(data);
+    expect(groups.find((group) => group.key === "galaxies")?.options).toContainEqual({
+      value: "1234",
+      label: "星屿",
+    });
+    expect(groups.find((group) => group.key === "harvestCounts")?.options).toContainEqual({
+      value: missing,
+      label: "未提供",
+    });
+  });
+
+  it("sorts by name and rarity with missing values last without mutating input", () => {
+    expect(ids(search({ sort: "rarity-desc" }).rows)).toEqual([1, 4, 2, 3]);
+    expect(ids(search({ sort: "rarity-asc" }).rows)).toEqual([2, 1, 4, 3]);
+    expect(ids(search({ sort: "name-asc" }).rows)).toEqual([2, 1, 3, 4]);
+    expect(ids(items)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("filters flower colors in item and series views", () => {
+    const flower = item(5, {
+      name: "白百合",
+      flowerColors: [{ value: "20024", label: "白色" }],
+    });
+    const flowerSeries = plantSeriesFixture({
+      id: 105,
+      name: "百合",
+      plantIds: [5],
+      summary: flower.summary,
+    });
+    const entries = plantsDataFixture({
+      items: [...items, flower],
+      series: [...series, flowerSeries],
+    });
+    const query = { ...emptyQuery(), flowerColors: ["20024"] };
+    expect(ids(queryPlants(entries, "items", query).rows)).toEqual([5]);
+    expect(ids(queryPlants(entries, "series", query).rows)).toEqual([105]);
+    expect(queryPlants(entries, "items", { ...query, flowerColors: ["20002"] }).total).toBe(0);
+    const groups = filterGroups(entries);
+    expect(groups.find((group) => group.key === "flowerColors")?.options).toContainEqual({
+      value: "20024",
+      label: "白色",
+    });
+  });
+});
+
+describe("seed catalog", () => {
+  const querySeeds = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
+    queryPlants(seedData, "seeds", { ...emptyQuery(), ...patch });
+
+  it("searches, sorts and preserves the original seed collection", () => {
+    expect(ids(querySeeds({}).rows)).toEqual(ids(seeds));
+    expect(ids(querySeeds({ q: "番茄" }).rows)).toEqual([10]);
+    expect(ids(querySeeds({ q: "种子" }).rows)).toEqual([10, 11, 12]);
+    expect(ids(querySeeds({ sort: "name-asc" }).rows)).toEqual([10, 11, 12]);
+    expect(ids(seeds)).toEqual([10, 11, 12]);
+  });
+
+  it("combines harvest count and series filters", () => {
+    expect(ids(querySeeds({ series: ["100", "101"], harvestCounts: ["3"] }).rows)).toEqual([10]);
+    expect(ids(querySeeds({ series: ["100", "101"] }).rows)).toEqual([10, 11]);
+    expect(querySeeds({ harvestCounts: ["__missing"] }).total).toBe(1);
+  });
+
+  it("filters seeds without confirmed series and builds seed-specific facets", () => {
+    const complete = plantsDataFixture({
+      items,
+      series: series.filter((group) => group.plantIds !== null),
+      seeds,
+    });
+    expect(
+      ids(queryPlants(complete, "seeds", { ...emptyQuery(), series: ["__ungrouped"] }).rows),
+    ).toEqual([12]);
+    const groups = filterGroups(complete, "seeds");
+    expect(groups.map((group) => group.key)).toEqual(["harvestCounts", "series"]);
+    expect(groups.find((group) => group.key === "series")?.options).toContainEqual({
+      value: "100",
+      label: "星屿花系列",
+    });
+  });
+});

@@ -97,7 +97,7 @@ export function verifyPublishedAcquisitionHints(
       const eligible =
         "kind" in entry
           ? entry.kind !== "reference"
-          : entry.memberKind === "furniture" || entry.memberKind === "dressUp";
+          : entry.memberKind === "furniture" || entry.memberKind === "clothing";
       const key = `${collection}:${entry.id}`;
       const hints = "acquisitionHints" in entry ? entry.acquisitionHints : undefined;
       if (!eligible) {

@@ -2,10 +2,10 @@ import { m } from "@/paraglide/messages.js";
 import { itemDisplayPresentation } from "../item-display-card";
 import { recordColumns } from "../table-columns";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { categoryNames } from "../data/catalog";
-import type { CatalogBrowseRow } from "./data";
+import { categoryNames } from "../data/omnidex";
+import type { OmnidexBrowseRow } from "./data";
 
-export function catalogListPresentation() {
+export function omnidexListPresentation() {
   return {
     toolbar: {
       title: m.scope_all(),
@@ -16,11 +16,11 @@ export function catalogListPresentation() {
   };
 }
 
-export function catalogColumns() {
+export function omnidexColumns() {
   return [
-    ...recordColumns<CatalogBrowseRow>(),
-    textColumn<CatalogBrowseRow>("id", m.entry_number(), 112, (record) => record.id),
-    textColumn<CatalogBrowseRow>(
+    ...recordColumns<OmnidexBrowseRow>(),
+    textColumn<OmnidexBrowseRow>("id", m.entry_number(), 112, (record) => record.id),
+    textColumn<OmnidexBrowseRow>(
       "category",
       m.category(),
       100,
@@ -30,13 +30,13 @@ export function catalogColumns() {
       [
         ["colors", m.color()],
         ["materials", m.material()],
-        ["styles", m.art_style()],
+        ["styles", m.style()],
       ] as const
     ).map(([key, label]) =>
-      textColumn<CatalogBrowseRow>(key, label, 160, (record) =>
+      textColumn<OmnidexBrowseRow>(key, label, 160, (record) =>
         record[key].map(({ label }) => label).join(" / "),
       ),
     ),
-    textColumn<CatalogBrowseRow>("description", m.intro(), 320, (record) => record.description),
+    textColumn<OmnidexBrowseRow>("description", m.intro(), 320, (record) => record.description),
   ];
 }

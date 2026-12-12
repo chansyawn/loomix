@@ -4,21 +4,21 @@ import { CardFaceImage } from "@/features/resources/card-face-image";
 import { DetailFieldList } from "@/features/wiki-pages/detail-page/detail-field-list";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { textField, type DetailField } from "@/features/wiki-pages/detail-page/field-model";
-import { catalogRelationEntry } from "../detail-relations";
+import { omnidexRelationEntry } from "../detail-relations";
 import { ItemPurchasePrices, ItemRecyclePrices } from "../entry-detail/price-fields";
 import type { CardDetail, CardDetailsIndex } from "../entry-detail/card-data";
-import { catalogCardChapters, catalogEntryLocation, plantDropsAnchor } from "../entry-location";
+import { omnidexCardChapters, omnidexEntryLocation, plantDropsAnchor } from "../entry-location";
 import type { CardView, InspoCardView } from "./data";
 
 type DetailCard = CardView & Partial<Pick<InspoCardView, "inspoBoxName" | "inspoBoxHint">>;
 
-export function catalogCardsSection(
+export function omnidexCardsSection(
   kind: CatalogCardKind,
   cards: readonly DetailCard[],
   details: CardDetailsIndex | undefined,
 ): DetailSection {
   return {
-    ...catalogCardChapters[kind],
+    ...omnidexCardChapters[kind],
     content: (
       <ul className="@container/card-details grid min-w-0 gap-4">
         {cards.map((card) => (
@@ -53,13 +53,13 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
       kind: "entries",
       label: m.source_tree(),
       value: detail.trees.map((tree) => ({
-        ...catalogRelationEntry(tree),
-        destination: { ...catalogEntryLocation(tree), hash: plantDropsAnchor },
+        ...omnidexRelationEntry(tree),
+        destination: { ...omnidexEntryLocation(tree), hash: plantDropsAnchor },
       })),
     });
   }
-  if (card.inspoBoxName) fields.push(textField(m.card_set(), card.inspoBoxName));
-  if (card.inspoBoxHint) fields.push(textField(m.card_set_hint(), card.inspoBoxHint));
+  if (card.inspoBoxName) fields.push(textField(m.inspo_box(), card.inspoBoxName));
+  if (card.inspoBoxHint) fields.push(textField(m.inspo_box_hint(), card.inspoBoxHint));
   if (detail?.purchase?.length) {
     fields.push({
       kind: "content",

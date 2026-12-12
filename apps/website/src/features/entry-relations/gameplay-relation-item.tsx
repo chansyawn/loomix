@@ -5,7 +5,7 @@ import { Item, ItemActions } from "@/ui/components/item";
 import { cn } from "@/ui/lib/utils";
 import { RelationLinkState } from "@/features/entry-relations/relation-link-state";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { qualityNames, qualityThumbnailBackgrounds } from "@/features/omnidex/quality";
+import { rarityNames, rarityThumbnailBackgrounds } from "@/features/omnidex/rarity";
 
 type RelationItemMedia = string | null | ReactElement;
 
@@ -14,7 +14,7 @@ type RelationItemContentProps = {
   media?: RelationItemMedia;
   thumbnailSize?: "default" | "wide";
   note?: string;
-  quality?: number | null;
+  rarity?: number | null;
 };
 
 const labelClasses = {
@@ -112,12 +112,12 @@ export function RelationItemContent({
   media,
   thumbnailSize = "default",
   note,
-  quality,
+  rarity,
   layout,
 }: RelationItemContentProps & { layout: keyof typeof labelClasses }) {
-  const qualityBackground = quality == null ? undefined : qualityThumbnailBackgrounds[quality];
-  const qualityName = quality == null ? undefined : qualityNames[quality]();
-  const qualityLabel = qualityName ? m.rarity_label({ rarity: qualityName }) : undefined;
+  const rarityBackground = rarity == null ? undefined : rarityThumbnailBackgrounds[rarity];
+  const rarityName = rarity == null ? undefined : rarityNames[rarity]();
+  const rarityLabel = rarityName ? m.rarity_label({ rarity: rarityName }) : undefined;
   const label = (
     <span
       className={cn("min-w-0 flex-1 font-normal", labelClasses[layout])}
@@ -137,12 +137,12 @@ export function RelationItemContent({
       {media !== undefined && (
         <div
           aria-hidden="true"
-          title={qualityLabel}
+          title={rarityLabel}
           className={cn(
             "grid shrink-0 place-items-center overflow-hidden [&_svg]:pointer-events-none",
             thumbnailClasses[thumbnailSize === "default" ? layout : thumbnailSize],
           )}
-          style={qualityBackground ? { background: qualityBackground } : undefined}
+          style={rarityBackground ? { background: rarityBackground } : undefined}
         >
           {typeof media === "string" || media === null ? (
             <ResourceImage image={media} alt="" variant="thumbnail" className="size-full" />
@@ -152,7 +152,7 @@ export function RelationItemContent({
         </div>
       )}
       {label}
-      {qualityLabel && <span className="sr-only">{qualityLabel}</span>}
+      {rarityLabel && <span className="sr-only">{rarityLabel}</span>}
     </>
   );
 }

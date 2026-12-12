@@ -2,8 +2,8 @@ import { z } from "zod";
 import { BodyTypeSchema } from "@loomix/schema/catalog";
 import {
   AbilitySchema,
-  FriendshipUnlockSchema,
-  FriendshipUpgradeSchema,
+  BondUnlockSchema,
+  BondUpgradeSchema,
   HouseUpgradeSchema,
   StoryLayoutSchema,
 } from "@loomix/schema/neighbors";
@@ -42,7 +42,7 @@ const record = z.strictObject({
       .nullable(),
   }),
   abilities: AbilitySchema.array(),
-  upgrades: FriendshipUpgradeSchema.array(),
+  upgrades: BondUpgradeSchema.array(),
   house: z
     .strictObject({
       id: neighborId,
@@ -158,7 +158,7 @@ export const NeighborDatabaseSchema = z
   .strictObject({
     source,
     neighbors: record.array(),
-    commonUnlocks: FriendshipUnlockSchema.array(),
+    commonUnlocks: BondUnlockSchema.array(),
     stars: star.array(),
     stories: story.array(),
     giftPreferences: giftPreference.array(),

@@ -88,7 +88,7 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
         <Fragment key={stage.id}>
           {stage.description && (
             <p className="text-sm/6 wrap-anywhere whitespace-pre-line text-muted-foreground">
-              <span className="sr-only">{stage.name}：</span>
+              <span className="sr-only">{m.field_prefix({ label: stage.name })}</span>
               {stage.description}
             </p>
           )}

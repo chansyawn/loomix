@@ -6,7 +6,7 @@ import { ContextSchema, HashSchema, IdSchema } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 54;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 55;
 export const translatedWebsiteLocales = ["zh-Hant", "en", "ja"] as const;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -15,14 +15,14 @@ export type WebsiteViewLocale = (typeof websiteViewLocales)[number];
 export const WebsiteViewLocaleSchema = ContextSchema.shape.locale;
 export const WebsiteResourceFormatVersionSchema = z.literal(WEBSITE_RESOURCE_FORMAT_VERSION);
 export const WEBSITE_IMAGE_INVENTORY_FILE = "image-inventory.json";
-export const detailKinds = ["catalog", "neighbors", "starsea-islets", "vignettes"] as const;
+export const detailKinds = ["omnidex", "neighbors", "islets", "vignettes"] as const;
 export type DetailKind = (typeof detailKinds)[number];
-export const dressUpViewPaths = {
-  items: "lists/dress-up/items",
-  outfits: "lists/dress-up/outfits",
-  appearances: "lists/dress-up/appearances",
-  neighborOutfit: "lists/dress-up/neighbor-outfits",
-  toolSkins: "lists/dress-up/tool-skins",
+export const clothingViewPaths = {
+  items: "clothing/items",
+  outfits: "clothing/outfits",
+  appearances: "clothing/appearances",
+  neighborOutfit: "clothing/neighbor-outfits",
+  toolSkins: "clothing/tool-skins",
 } as const;
 export const shopSlugs = {
   glennsGoods: "glenns-goods",
@@ -34,33 +34,37 @@ export const shopSlugs = {
 
 export const staticViewPaths = [
   "home/birthdays",
-  "lists/catalog",
-  "lists/furniture",
-  "lists/creatures",
-  "lists/miscellaneous",
-  "lists/neighbors",
-  "lists/starsea",
-  "lists/vignettes",
-  ...Object.values(dressUpViewPaths),
+  "omnidex/index",
+  "furniture/index",
+  "creatures/index",
+  "miscellaneous/index",
+  "neighbors/index",
+  "starsea/index",
+  "vignettes/index",
+  ...Object.values(clothingViewPaths),
   ...omnidexTabPaths,
   ...Object.values(shopSlugs).map((slug) => `shops/${slug}` as const),
-  "tools/flowers",
-  "tools/hair-dyeing",
-  "tools/fertilizer",
+  "flowers/index",
+  "hair-dyeing/index",
+  "fertilizer/index",
 ] as const;
-export type ViewPath = (typeof staticViewPaths)[number] | `details/${DetailKind}/${number}`;
+type DetailViewPath = `${DetailKind}/details/${number}`;
+export type ViewPath = (typeof staticViewPaths)[number] | DetailViewPath;
 const staticPaths = new Set<string>(staticViewPaths);
-const detailPath = /^details\/(catalog|neighbors|starsea-islets|vignettes)\/([1-9]\d*)$/;
+const detailPath = new RegExp(`^(${detailKinds.join("|")})/details/([1-9]\\d*)$`);
 
 export function detailId(value: string): number | null {
   const id = Number(value);
   return /^[1-9]\d*$/.test(value) && Number.isSafeInteger(id) ? id : null;
 }
 
-export function isViewPath(value: string): value is ViewPath {
-  if (staticPaths.has(value)) return true;
+export function isDetailViewPath(value: string): value is DetailViewPath {
   const id = detailPath.exec(value)?.[2];
   return id !== undefined && detailId(id) !== null;
+}
+
+export function isViewPath(value: string): value is ViewPath {
+  return staticPaths.has(value) || isDetailViewPath(value);
 }
 
 export function viewFile(locale: WebsiteViewLocale, view: ViewPath): string {
@@ -78,11 +82,11 @@ export function websiteViewPaths(dataset: Dataset): ViewPath[] {
   const { catalog, neighbors, starsea, vignettes } = dataset;
   return [
     ...staticViewPaths,
-    ...catalog.items.filter(hasCatalogItemDetail).map(({ id }) => `details/catalog/${id}` as const),
-    ...catalog.collections.map(({ id }) => `details/catalog/${id}` as const),
-    ...neighbors.neighbors.map(({ id }) => `details/neighbors/${id}` as const),
-    ...starsea.islets.map(({ id }) => `details/starsea-islets/${id}` as const),
-    ...vignettes.templates.map(({ id }) => `details/vignettes/${id}` as const),
+    ...catalog.items.filter(hasCatalogItemDetail).map(({ id }) => `omnidex/details/${id}` as const),
+    ...catalog.collections.map(({ id }) => `omnidex/details/${id}` as const),
+    ...neighbors.neighbors.map(({ id }) => `neighbors/details/${id}` as const),
+    ...starsea.islets.map(({ id }) => `islets/details/${id}` as const),
+    ...vignettes.templates.map(({ id }) => `vignettes/details/${id}` as const),
   ];
 }
 
@@ -122,18 +126,18 @@ const ingredientPrices = z
     "食材回收报价引用了未知货币",
   );
 const detailSchemas = {
-  catalog: detailRecord.extend({
+  omnidex: detailRecord.extend({
     entry: detailEntry,
     model: z.object({ category: z.string(), detail: z.object({}), navigation: list }),
     overview: z.object({ memberships: list, hasUnconfirmedMembership: z.boolean() }),
     ingredientPrices: ingredientPrices.optional(),
   }),
   neighbors: detailRecord.extend({
-    neighbor: namedRecord.extend({ friendshipLevels: list, stories: list }),
+    neighbor: namedRecord.extend({ bondLevels: list, stories: list }),
     islets: z.object({ islets: list, unconfirmedRegions: list }),
     vignettes: list,
   }),
-  "starsea-islets": namedRecord.extend({
+  islets: namedRecord.extend({
     illustrated: z.boolean(),
     regions: list,
     creatures: list.nullable(),
@@ -141,7 +145,7 @@ const detailSchemas = {
   }),
   vignettes: namedRecord.extend({ requirements: list, unassignedItemRules: list }),
 };
-const dressUp = z.object({
+const clothing = z.object({
   items: list,
   outfits: list,
   appearances: list,
@@ -156,48 +160,48 @@ const shop = z.object({
 });
 const staticViewSchemas = {
   "home/birthdays": list,
-  "lists/catalog": z.object({
+  "omnidex/index": z.object({
     rows: list,
     tags: z.object({ roots: list, ancestryByRecord: map }),
   }),
-  "lists/furniture": z.object({
+  "furniture/index": z.object({
     items: list,
     sets: list,
     typeIcons: map,
   }),
-  "lists/creatures": z.object({
+  "creatures/index": z.object({
     items: list,
     series: list,
     habitIcons: map,
   }),
-  "lists/miscellaneous": z.object({ items: list, utilities: list }),
-  "lists/neighbors": z.object({
+  "miscellaneous/index": z.object({ items: list, utilities: list }),
+  "neighbors/index": z.object({
     neighbors: list,
     galaxies: z
       .strictObject({ value: z.string().regex(/^[1-9]\d*$/), label: z.string().min(1) })
       .array(),
   }),
-  "lists/starsea": z.object({ regions: list, islets: list }),
-  "lists/vignettes": list,
-  [dressUpViewPaths.items]: dressUp,
-  [dressUpViewPaths.outfits]: dressUp,
-  [dressUpViewPaths.appearances]: dressUp,
-  [dressUpViewPaths.neighborOutfit]: dressUp,
-  [dressUpViewPaths.toolSkins]: dressUp,
+  "starsea/index": z.object({ regions: list, islets: list }),
+  "vignettes/index": list,
+  [clothingViewPaths.items]: clothing,
+  [clothingViewPaths.outfits]: clothing,
+  [clothingViewPaths.appearances]: clothing,
+  [clothingViewPaths.neighborOutfit]: clothing,
+  [clothingViewPaths.toolSkins]: clothing,
   ...omnidexTabSchemas,
   "shops/glenns-goods": shop,
   "shops/loomix-mart": shop,
   "shops/neighbor-wardrobe": shop,
   "shops/galactic-bazaar": shop,
   "shops/giftarium": shop,
-  "tools/flowers": list,
-  "tools/hair-dyeing": z.object({
+  "flowers/index": list,
+  "hair-dyeing/index": z.object({
     colors: list,
     colorLabels: map,
     flowersById: map,
     groupsByColors: map,
   }),
-  "tools/fertilizer": z.object({ blend: z.object({}), index: z.object({}), items: map }),
+  "fertilizer/index": z.object({ blend: z.object({}), index: z.object({}), items: map }),
 } satisfies Record<(typeof staticViewPaths)[number], z.ZodType>;
 const viewDocument = z.strictObject({
   formatVersion: WebsiteResourceFormatVersionSchema,

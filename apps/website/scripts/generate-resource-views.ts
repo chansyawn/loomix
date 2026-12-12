@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { compileMessages } from "../paraglide.config.ts";
 import { z } from "zod";
 import { DatasetSchema, parseDataset } from "@loomix/schema/dataset";
 import { parseImageIndex } from "@loomix/schema/assets";
@@ -42,6 +43,7 @@ export async function generateResourceViews(
   const imageIndex = parseImageIndex(JSON.parse(indexBytes.toString("utf8")));
   const { datasetId, locale } = dataset.context;
   if (locale !== "zh-CN") throw new Error("主资料语言必须为 zh-CN");
+  await compileMessages();
   const website = fileURLToPath(new URL("../", import.meta.url));
   const server = await createServer({
     root: website,

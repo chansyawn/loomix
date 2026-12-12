@@ -8,7 +8,7 @@ import { filterIslets } from "./query";
 import {
   itemExplorationHints,
   neighborEncounterIslets,
-  toStarseaDetail,
+  toIsletDetail,
   toStarseaList,
 } from "./view";
 
@@ -160,14 +160,14 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     { id: 11, name: "同名鱼", kind: "creature", image: { assetId: "item", variant: "icon" } },
     { id: 12, name: "同名鱼", kind: "reference", image: icon },
     { id: 13, name: "创想卡", kind: "inspoCard", recipe: { productId: 99, materials: null } },
-    { id: 14, name: "友邻装扮", kind: "neighborOutfit" },
+    { id: 14, name: "友邻服饰", kind: "neighborOutfit" },
   );
   starsea.islets.find(({ id }) => id === 125)!.displayedCreatureIds!.push(13, 14);
-  const detail = toStarseaDetail(125, starsea, relatedImages, catalog, database);
+  const detail = toIsletDetail(125, starsea, relatedImages, catalog, database);
   expect(detail?.creatures).toEqual([
     { id: 11, name: "同名鱼", image: `assets/${"5".repeat(64)}.webp`, browsable: true },
     { id: 13, name: "创想卡", image: null, browsable: false },
-    { id: 14, name: "友邻装扮", image: null, browsable: true },
+    { id: 14, name: "友邻服饰", image: null, browsable: true },
   ]);
   expect(detail?.specialties).toEqual([]);
   expect(detail?.regions).toMatchObject([
@@ -181,7 +181,7 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     ...relatedImages,
     images: relatedImages.images.filter((image) => image.assetId !== "role"),
   };
-  const candidate = toStarseaDetail(79, starsea, missingRole, catalog, database);
+  const candidate = toIsletDetail(79, starsea, missingRole, catalog, database);
   expect(candidate?.regions).toMatchObject([
     {
       id: 1,
@@ -194,16 +194,16 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
     { id: 2, encounterAnchor: "encounters-2", neighbors: [{ id: 1, avatar: null }] },
   ]);
   expect(candidate?.specialties).toBeNull();
-  expect(toStarseaDetail(24, starsea, imageIndex, catalog, database)?.regions).toMatchObject([
+  expect(toIsletDetail(24, starsea, imageIndex, catalog, database)?.regions).toMatchObject([
     { id: 1, neighbors: [] },
     { id: 2, neighbors: [] },
   ]);
-  expect(toStarseaDetail(999, starsea, imageIndex, catalog, database)).toBeNull();
+  expect(toIsletDetail(999, starsea, imageIndex, catalog, database)).toBeNull();
 });
 
 test("关联缺失时报告数据错误", () => {
   const starsea = starseaFixture();
   const { database, catalog } = neighborFixture();
   starsea.islets = [];
-  expect(() => toStarseaDetail(125, starsea, imageIndex, catalog, database)).toThrow("islet: 125");
+  expect(() => toIsletDetail(125, starsea, imageIndex, catalog, database)).toThrow("islet: 125");
 });

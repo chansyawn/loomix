@@ -35,7 +35,7 @@ export type ObservedItemOf<Kind extends ObservedItem["kind"]> = Extract<
 >;
 export type CatalogObservation = WithImageUses<
   Omit<Catalog, "collections" | "items"> & {
-    collections: Omit<Catalog["collections"][number], "flowerHybridization" | "acquisitionHints">[];
+    collections: Omit<Catalog["collections"][number], "flowerBreeding" | "acquisitionHints">[];
   }
 > & { items: ObservedItem[] };
 

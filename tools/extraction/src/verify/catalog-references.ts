@@ -16,12 +16,12 @@ export function verifyCatalogReferences(
     (proof) =>
       proof.fieldPath === "description" ||
       proof.fieldPath === "playerItemId" ||
-      proof.fieldPath === "quality",
+      proof.fieldPath === "rarity",
   );
   const outfits = tables.byId(profile.roots.neighborOutfits);
   const main = tables.byId(profile.roots.items);
-  const playerDressUpIds = new Set(
-    catalog.items.filter((item) => item.kind === "dressUp").map((item) => item.id),
+  const playerClothingIds = new Set(
+    catalog.items.filter((item) => item.kind === "clothing").map((item) => item.id),
   );
   const displays = tables.rows(profile.roots.ui);
   const playerItemField = profile.fields.neighborOutfitModels + 4;
@@ -36,7 +36,7 @@ export function verifyCatalogReferences(
       assert.ok(row);
       const id = tables.uint(row, playerItemField);
       const target = main.get(id);
-      const matching = item.id >= 1_000_000 && id !== null && playerDressUpIds.has(id);
+      const matching = item.id >= 1_000_000 && id !== null && playerClothingIds.has(id);
       assert.equal(item.playerItemId, matching ? id : null, `Player item for outfit ${item.id}`);
       const source = fieldSource(row, [playerItemField]);
       if (id !== null) source.rawUint = id;
@@ -104,13 +104,13 @@ export function verifyCatalogReferences(
       );
       if (item.kind !== "reference") {
         for (const row of rows)
-          assert.equal(item.quality, tables.uint(row, 15, 0), `Related item quality ${item.id}`);
-        if (!rows.length) assert.equal(item.quality, null);
+          assert.equal(item.rarity, tables.uint(row, 15, 0), `Related item rarity ${item.id}`);
+        if (!rows.length) assert.equal(item.rarity, null);
         verifyFieldSources(
           fields,
           "catalog.items",
           item.id,
-          "quality",
+          "rarity",
           rows.length ? rows.map((row) => fieldSource(row, [0, 15])) : [scan(profile.roots.ui)],
           rows.length ? "confirmed" : "absent",
           rows.length ? null : "configuration_missing",

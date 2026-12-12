@@ -12,12 +12,12 @@ export const nameSortOptions = () => ({
 
 export const sortOptions = () => ({
   ...nameSortOptions(),
-  "quality-asc": m.sort_quality_asc(),
-  "quality-desc": m.sort_quality_desc(),
+  "rarity-asc": m.sort_rarity_asc(),
+  "rarity-desc": m.sort_rarity_desc(),
 });
 
 export const sortField = z
-  .enum(["original", "name-asc", "name-desc", "quality-asc", "quality-desc"])
+  .enum(["original", "name-asc", "name-desc", "rarity-asc", "rarity-desc"])
   .catch("original")
   .default("original");
 
@@ -39,4 +39,4 @@ export function filterList(pattern: RegExp, extra?: string) {
 export const idList = filterList(/^[1-9]\d*$/);
 export const optionalIdList = filterList(/^[1-9]\d*$/, missing);
 export const membershipList = filterList(/^[1-9]\d*$/, ungrouped);
-export const qualityList = filterList(/^[0-4]$/, missing);
+export const rarityList = filterList(/^[0-4]$/, missing);

@@ -10,7 +10,7 @@ import type { ComponentProps, ComponentType } from "react";
 import { omnidexNavigation } from "@/features/omnidex/list-navigation";
 import { neighborsItem } from "@/features/neighbors/navigation";
 import { starseaItem } from "@/features/starsea/navigation";
-import { toolsNavigation } from "@/features/tools/navigation";
+import { toolsNavigation } from "@/features/site-shell/tools-navigation";
 import { vignettesItem } from "@/features/vignettes/navigation";
 
 type NavigationItem = {

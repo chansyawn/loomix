@@ -170,7 +170,7 @@ test("空详情和空图片的预览包以预览来源抽查四语索引与列�
         "/releases/current/_complete.json",
         "/releases/current/resource-manifest.json",
         ...["zh-CN", "zh-Hant", "en", "ja"].flatMap((locale) => [
-          `/releases/current/${locale}/lists/plants/items.json`,
+          `/releases/current/${locale}/plants/items.json`,
           `/releases/current/${locale}/search-index.json`,
         ]),
         "/releases/current/image-inventory.json",

@@ -5,11 +5,11 @@ export const categoryNames = {
   get furniture() {
     return m.nav_furniture();
   },
-  get dressUp() {
-    return m.nav_dress_up();
+  get clothing() {
+    return m.nav_clothing();
   },
   get neighborOutfit() {
-    return m.search_outfit();
+    return m.neighbor_outfit();
   },
   get creatures() {
     return m.nav_creatures();
@@ -24,14 +24,14 @@ export const categoryNames = {
     return m.nav_miscellaneous();
   },
 } as const;
-export type CatalogCategory = keyof typeof categoryNames;
+export type OmnidexCategory = keyof typeof categoryNames;
 
 const categoryByKind = {
   furniture: "furniture",
   inspoCard: "furniture",
-  dressUp: "dressUp",
-  appearance: "dressUp",
-  appearanceUnlockCard: "dressUp",
+  clothing: "clothing",
+  appearance: "clothing",
+  appearanceUnlockCard: "clothing",
   neighborOutfit: "neighborOutfit",
   creature: "creatures",
   plant: "plants",
@@ -45,16 +45,16 @@ const categoryByKind = {
   utilityItem: "miscellaneous",
   neighborHouseBlueprint: "miscellaneous",
   reference: "miscellaneous",
-} as const satisfies Record<ItemKind, CatalogCategory>;
+} as const satisfies Record<ItemKind, OmnidexCategory>;
 
 type CategorizedEntry = { kind: ItemKind } | { memberKind: CollectionMemberKind };
 
-export function catalogCategory(entry: CategorizedEntry): CatalogCategory {
+export function omnidexCategory(entry: CategorizedEntry): OmnidexCategory {
   return categoryByKind["kind" in entry ? entry.kind : entry.memberKind];
 }
 
-export function catalogDetailImageAspect(entry: CategorizedEntry) {
-  const category = catalogCategory(entry);
+export function omnidexDetailImageAspect(entry: CategorizedEntry) {
+  const category = omnidexCategory(entry);
   const furnitureSet = "memberKind" in entry && entry.memberKind === "furniture";
   return category === "dishes" || category === "creatures" || furnitureSet
     ? "aspect-2/1"

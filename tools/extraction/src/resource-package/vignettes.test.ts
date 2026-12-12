@@ -6,7 +6,7 @@ import { expect, test } from "vite-plus/test";
 import { vignette } from "../../../../packages/schema/tests/fixture.ts";
 import { loadWebsiteResources } from "@loomix/resources/website-resources";
 import { assemble } from "../extraction/assemble/index.ts";
-import { freezeFlowerFixture } from "../extraction/fixtures/flower-hybridization.ts";
+import { freezeFlowerFixture } from "../extraction/fixtures/flower-breeding.ts";
 import { readCandidate, writeAssembly } from "../extraction/bundle.ts";
 import { clientReadRecordsFixture } from "../extraction/fixtures/client-read-records.ts";
 import { CLIENT_READ_RECORDS_FILE, DATASET_FILE } from "../extraction/files.ts";
@@ -64,8 +64,8 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     });
     writeJson(path.join(directory, CLIENT_READ_RECORDS_FILE), observations);
     writeJson(path.join(directory, "originals.json"), originals);
-    const flowerHybridization = freezeFlowerFixture(directory, observations.source);
-    writeAssembly(directory, assemble(observations, originals, flowerHybridization));
+    const flowerBreeding = freezeFlowerFixture(directory, observations.source);
+    writeAssembly(directory, assemble(observations, originals, flowerBreeding));
     const bundle = readCandidate(directory);
     expect(bundle.imageJobs).toMatchObject([{ assetId: object, variant: "illustration" }]);
 
@@ -97,10 +97,10 @@ test("小栖地及其配图可从提取结果打包、验证并安装", async ()
     expect(resources.dataset).toEqual(bundle.dataset);
     expect(resources.imageIndex.conceptIcons).toEqual(bundle.dataset.conceptIcons);
     expect(resources.manifest.views.files).toContainEqual(
-      expect.objectContaining({ path: `zh-CN/details/vignettes/${template.id}.json` }),
+      expect.objectContaining({ path: `zh-CN/vignettes/details/${template.id}.json` }),
     );
     expect(resources.manifest.views.files).toContainEqual(
-      expect.objectContaining({ path: `ja/details/vignettes/${template.id}.json` }),
+      expect.objectContaining({ path: `ja/vignettes/details/${template.id}.json` }),
     );
     expect(resources.imageIndex.images).toMatchObject([
       { assetId: object, variant: "illustration", width: 12, height: 6 },

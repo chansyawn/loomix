@@ -18,7 +18,7 @@ import {
   extractionIdentityFixture,
   freezeAdmissionsFixture,
   freezeFlowerFixture,
-} from "../extraction/fixtures/flower-hybridization.ts";
+} from "../extraction/fixtures/flower-breeding.ts";
 import { extractionId as computeExtractionId } from "../workflow/extraction-identity.ts";
 import { CLIENT_READ_RECORDS_FILE } from "../extraction/files.ts";
 import { assemble } from "../extraction/assemble/index.ts";
@@ -31,6 +31,7 @@ import { verifyResourcePackage } from "../verify.ts";
 import { verifyCandidate } from "../extraction/verify.ts";
 import type { ExtractionStage } from "../extraction/build.ts";
 
+vi.mock("./localization/messages.ts", () => ({ syncClientMessages: vi.fn() }));
 vi.mock("./localization/project.ts", async () => {
   const { projectTagNames } = await import("./localization/tags.ts");
   return {
@@ -151,8 +152,8 @@ test("同一提取结果重复打包时复验并复用封存，安装后的资�
         `${WEBSITE_RESOURCE_DIRECTORY}/${locale}/search-index.json`,
       ]),
       `${WEBSITE_RESOURCE_DIRECTORY}/image-index.json`,
-      `${WEBSITE_RESOURCE_DIRECTORY}/zh-CN/tools/hair-dyeing.json`,
-      `${WEBSITE_RESOURCE_DIRECTORY}/ja/tools/hair-dyeing.json`,
+      `${WEBSITE_RESOURCE_DIRECTORY}/zh-CN/hair-dyeing/index.json`,
+      `${WEBSITE_RESOURCE_DIRECTORY}/ja/hair-dyeing/index.json`,
     ]),
   );
   expect(manifest.inputs.files.map((file) => file.path)).toContain(CLIENT_READ_RECORDS_FILE);

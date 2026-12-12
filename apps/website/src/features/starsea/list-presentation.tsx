@@ -37,7 +37,7 @@ export const starseaListPresentation = () => ({
 });
 
 function regionNames(islet: StarseaIslet) {
-  return islet.regions.map(({ name }) => name).join("、");
+  return islet.regions.map(({ name }) => name).join(m.list_separator());
 }
 
 function IsletLink({
@@ -53,7 +53,7 @@ function IsletLink({
 }) {
   return (
     <Link
-      to="/starsea/islets/$id"
+      to="/islets/$id"
       params={{ id: String(islet.id) }}
       state={origin && { starseaOrigin: origin }}
       className={className}

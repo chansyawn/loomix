@@ -1,8 +1,8 @@
 import type { ParsedLocation } from "@tanstack/react-router";
 import { neighborsOrigin } from "../neighbors/navigation";
 import {
-  catalogCardLocation,
-  catalogEntryLocation,
+  omnidexCardLocation,
+  omnidexEntryLocation,
   omnidexOrigin,
 } from "../omnidex/entry-location";
 import { starseaSearchSchema } from "../starsea/search";
@@ -18,8 +18,8 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
     case "card":
       return {
         ...(target.kind === "card"
-          ? catalogCardLocation(target.cardKind, target.targetId, target.overviewOnly)
-          : catalogEntryLocation(target)),
+          ? omnidexCardLocation(target.cardKind, target.targetId, target.overviewOnly)
+          : omnidexEntryLocation(target)),
         state: { omnidexOrigin: omnidexOrigin(origin) },
       };
     case "neighbor":
@@ -30,7 +30,7 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
       } as const;
     case "islet":
       return {
-        to: "/starsea/islets/$id",
+        to: "/islets/$id",
         params,
         state: {
           starseaOrigin:

@@ -2,18 +2,18 @@ import type { Dataset } from "@loomix/schema/dataset";
 import { itemGiftPreferences } from "../../neighbors/view";
 import { itemExplorationHints } from "../../starsea/view";
 import { creatureVignettes } from "../../vignettes/view";
-import type { CatalogEntryRow } from "../data/catalog";
-import type { CatalogDetailData } from "./data";
+import type { OmnidexEntryRow } from "../data/omnidex";
+import type { OmnidexDetailData } from "./data";
 import { vignetteGameplayUses } from "./gameplay-uses-model";
-import { projectFertilizerItem } from "../../tools/fertilizer/data";
-import { buildFlowerDyeing } from "../../tools/hair-dyeing/model";
-import { flowerDyeingUses } from "../../tools/hair-dyeing/query";
-import { utilityDyeingUses } from "../miscellaneous/utility-uses";
+import { projectFertilizerItem } from "@/features/fertilizer/data";
+import { buildFlowerDyeing } from "@/features/hair-dyeing/model";
+import { flowerDyeingUses } from "@/features/hair-dyeing/query";
+import { utilityDyeingUses } from "@/features/miscellaneous/utility-uses";
 
 export function projectItemRelations(
   dataset: Dataset,
-  data: CatalogDetailData,
-  item: Extract<CatalogEntryRow["record"], { kind: string }>,
+  data: OmnidexDetailData,
+  item: Extract<OmnidexEntryRow["record"], { kind: string }>,
 ) {
   const { id } = item;
   const { image, tagIndex } = data.index;

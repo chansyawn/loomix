@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { IdSchema, NullableTextSchema } from "@loomix/schema/common";
-import { CookingRecipeSchema, QualitySchema } from "@loomix/schema/catalog";
+import { CookingRecipeSchema, RaritySchema } from "@loomix/schema/catalog";
 
 // 提取观察保留客户端原始字段与关联，发布契约只在领域组装时按需投影。
 export const ObservedCookingRecipeSchema = CookingRecipeSchema.extend({
@@ -43,7 +43,7 @@ export function createObservedSeedSchema<I extends z.ZodType>(image: I) {
     name: z.string().min(1),
     image,
     description: NullableTextSchema,
-    quality: QualitySchema.nullable(),
+    rarity: RaritySchema.nullable(),
     growthId: IdSchema,
   });
 }

@@ -62,7 +62,7 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
       if (currencyItemId !== 200014)
         issue([...path, "currencyItemId"], "Expected wardrobe currency");
       if (price.kind !== "base") issue([...path, "price"], "Expected base recycle price");
-      if (item.kind !== "dressUp" && item.kind !== "appearance")
+      if (item.kind !== "clothing" && item.kind !== "appearance")
         issue([...path, "itemId"], "Expected player wear or appearance");
     } else {
       issue([...path, "shopId"], "Shop does not support recycling");
@@ -131,7 +131,7 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
           issue([...path, "neighborId"], "Neighbor outfit needs a resolvable association");
         unique(item.bodyTypes, (type) => type, [...path, "bodyTypes"]);
         if (item.playerItemId !== null)
-          checkItems([item.playerItemId], [...path, "playerItemId"], ["dressUp", "reference"]);
+          checkItems([item.playerItemId], [...path, "playerItemId"], ["clothing", "reference"]);
         break;
       case "creature":
         if (item.size && item.size.min > item.size.max) issue([...path, "size"], "Invalid range");
@@ -184,11 +184,11 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   });
   catalog.collections.forEach((collection, index) => {
     const hasAcquisitionHints =
-      collection.memberKind === "furniture" || collection.memberKind === "dressUp";
+      collection.memberKind === "furniture" || collection.memberKind === "clothing";
     if ((collection.acquisitionHints !== undefined) !== hasAcquisitionHints)
       issue(
         ["collections", index, "acquisitionHints"],
-        "Only furniture and dressUp collections require acquisition hints",
+        "Only furniture and clothing collections require acquisition hints",
       );
     if (collection.memberIds !== null)
       checkItems(
@@ -196,20 +196,20 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
         ["collections", index, "memberIds"],
         [collection.memberKind],
       );
-    if (collection.flowerHybridization === null) return;
-    const path = ["collections", index, "flowerHybridization"];
+    if (collection.flowerBreeding === null) return;
+    const path = ["collections", index, "flowerBreeding"];
     if (collection.memberKind !== "plant")
-      issue(path, "Flower hybridization requires a plant collection");
+      issue(path, "Flower breeding requires a plant collection");
     const members = new Set(collection.memberIds ?? []);
     unique(
-      collection.flowerHybridization,
+      collection.flowerBreeding,
       ({ parentItemIds, productItemId }) => {
         const [first, second] = parentItemIds;
         return `${Math.min(first, second)}:${Math.max(first, second)}:${productItemId}`;
       },
       path,
     );
-    collection.flowerHybridization.forEach(({ parentItemIds, productItemId }, recipeIndex) => {
+    collection.flowerBreeding.forEach(({ parentItemIds, productItemId }, recipeIndex) => {
       if (parentItemIds[0] > parentItemIds[1])
         issue([...path, recipeIndex, "parentItemIds"], "Flower parents must be in ID order");
       for (const id of [...parentItemIds, productItemId])

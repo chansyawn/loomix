@@ -332,9 +332,9 @@ export function verifyImages(
     if (item.kind !== "inspoCard") continue;
     const use = `item:${item.id}:front.background`;
     const row = cardDisplayRows.get(item.id);
-    const quality = row ? tables.uint(row, 15, 0) : null;
-    assert.equal(item.quality, quality, `Creation card quality ${item.id}`);
-    const sprite = profile.inspoCardBackgrounds.find((entry) => entry.quality === quality);
+    const rarity = row ? tables.uint(row, 15, 0) : null;
+    assert.equal(item.rarity, rarity, `Creation card rarity ${item.id}`);
+    const sprite = profile.inspoCardBackgrounds.find((entry) => entry.rarity === rarity);
     assert.deepEqual(
       item.front.background,
       sprite ? { use } : null,

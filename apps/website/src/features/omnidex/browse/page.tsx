@@ -7,25 +7,25 @@ import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { recordTableSorting } from "../sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
-import { categoryNames } from "../data/catalog";
-import type { CatalogBrowse } from "./data";
+import { categoryNames } from "../data/omnidex";
+import type { OmnidexBrowse } from "./data";
 import { ItemDisplayCard } from "../item-display-card";
-import { catalogColumns, catalogListPresentation } from "./presentation";
+import { omnidexColumns, omnidexListPresentation } from "./presentation";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
-import { filterGroups, queryCatalog } from "./query";
+import { filterGroups, queryOmnidex } from "./query";
 import { emptyQuery, sortOptions } from "./search";
-import type { CatalogSearch, CatalogQuery } from "./search";
+import type { OmnidexSearch, OmnidexQuery } from "./search";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 
-type SearchUpdate = CatalogSearch | ((previous: CatalogSearch) => CatalogSearch);
+type SearchUpdate = OmnidexSearch | ((previous: OmnidexSearch) => OmnidexSearch);
 
-export function CatalogPage({
+export function OmnidexPage({
   data,
   search,
   onSearchChange,
 }: {
-  data: CatalogBrowse;
-  search: CatalogSearch;
+  data: OmnidexBrowse;
+  search: OmnidexSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
   const selectedTags = data.tags.acceptSelection(search.items.tags);
@@ -38,12 +38,12 @@ export function CatalogPage({
     (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
   );
   const { layout } = layoutState;
-  const { grid, toolbar, virtualCardSize } = catalogListPresentation();
+  const { grid, toolbar, virtualCardSize } = omnidexListPresentation();
   const { title } = toolbar;
-  const result = queryCatalog(data, query);
+  const result = queryOmnidex(data, query);
   const groups = filterGroups(data);
   const resultKey = JSON.stringify([layout, query]);
-  const update = (patch: Partial<CatalogQuery>, replace = false) =>
+  const update = (patch: Partial<OmnidexQuery>, replace = false) =>
     void onSearchChange(
       (previous) => ({ ...previous, items: { ...previous.items, ...patch } }),
       replace,
@@ -53,7 +53,7 @@ export function CatalogPage({
     value: query.q,
     clear: () => update({ q: "" }),
   });
-  const columns = catalogColumns();
+  const columns = omnidexColumns();
   return (
     <ListPage title={title}>
       <ListToolbar

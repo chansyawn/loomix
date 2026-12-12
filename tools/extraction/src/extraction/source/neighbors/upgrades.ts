@@ -32,7 +32,7 @@ function readRoute(tables: Tables, row: TableRow, npcId: number): Route {
   if (variant !== null) {
     assert.ok(
       (npcId === 1009 || npcId === 1013) && (variant === 1 || variant === 2),
-      `Unknown friendship route ${npcId}:${variant}`,
+      `Unknown bond route ${npcId}:${variant}`,
     );
     route = variant === (npcId === 1009 ? 1 : 2) ? "homePlanet" : "islet";
   }
@@ -43,7 +43,7 @@ function readRoute(tables: Tables, row: TableRow, npcId: number): Route {
 
 function memoTitle(short: string | null): string {
   const match = /^《(.+)》$/u.exec(short ?? "");
-  assert.ok(match, `Invalid friendship memo title ${short}`);
+  assert.ok(match, `Invalid bond memo title ${short}`);
   return match[1]!;
 }
 
@@ -71,7 +71,7 @@ export function readUpgrades(
     const previous = levels.get(level) ?? [];
     assert.ok(
       !previous.some((item) => item.route.route === reading.route.route),
-      `Duplicate friendship route ${npcId}:${level}`,
+      `Duplicate bond route ${npcId}:${level}`,
     );
     levels.set(level, [...previous, reading]);
   };

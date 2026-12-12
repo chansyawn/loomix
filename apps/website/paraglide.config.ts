@@ -31,17 +31,24 @@ const options = {
 } satisfies CompilerOptions;
 
 function verifyMessageCatalogs(): void {
-  const catalogs = locales.map((locale) => {
-    const file = new URL(`./messages/${locale}.json`, import.meta.url);
-    return { locale, messages: JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown> };
-  });
-  const baseline = Object.keys(catalogs[0]!.messages).sort().join("\n");
-  for (const { locale, messages } of catalogs) {
-    if (
-      Object.keys(messages).sort().join("\n") !== baseline ||
-      Object.values(messages).some((message) => typeof message !== "string" || !message.trim())
-    )
-      throw new Error(`界面译文目录缺项或为空：${locale}`);
+  const baseline = new Map<string, string>();
+  for (const locale of locales) {
+    const seen = new Set<string>();
+    for (const source of ["messages", "messages/client"]) {
+      const file = new URL(`./${source}/${locale}.json`, import.meta.url);
+      const messages: Record<string, unknown> = JSON.parse(readFileSync(file, "utf8"));
+      for (const [key, message] of Object.entries(messages)) {
+        if (seen.has(key) || typeof message !== "string" || !message.trim())
+          throw new Error(`界面译文重名或为空：${locale}/${key}`);
+        seen.add(key);
+        const signature = [source, ...(message.match(/\{\w+\}/g) ?? []).sort()].join("/");
+        if (locale === locales[0]) baseline.set(key, signature);
+        else if (baseline.get(key) !== signature)
+          throw new Error(`界面译文来源或占位符不一致：${locale}/${key}`);
+      }
+    }
+    for (const key of baseline.keys())
+      if (!seen.has(key)) throw new Error(`缺少界面译文：${locale}/${key}`);
   }
 }
 
@@ -50,7 +57,9 @@ export const paraglide = () => {
   return paraglideVitePlugin(options);
 };
 
-if (import.meta.main) {
+export async function compileMessages() {
   verifyMessageCatalogs();
   await compile(options);
 }
+
+if (import.meta.main) await compileMessages();

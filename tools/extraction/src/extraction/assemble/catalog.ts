@@ -62,8 +62,8 @@ export function assembleCatalog(
   const collections = observed.collections.map((entry) => ({
     ...entry,
     image: image(entry.image?.use ?? null, "catalog.collections", entry.id, "image"),
-    flowerHybridization: null,
-    ...(entry.memberKind === "furniture" || entry.memberKind === "dressUp"
+    flowerBreeding: null,
+    ...(entry.memberKind === "furniture" || entry.memberKind === "clothing"
       ? { acquisitionHints: acquisitionHints("catalog.collections", entry.id) }
       : {}),
   }));

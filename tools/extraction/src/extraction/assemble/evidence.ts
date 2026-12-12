@@ -17,15 +17,15 @@ const fields: Record<string, string> = {
 };
 const itemKinds: Record<string, string> = {
   furniture: "furniture",
-  dressUp: "dressUp",
+  clothing: "clothing",
   creatures: "creature",
   plants: "plant",
   dishes: "dish",
   miscellaneous: "material",
 };
 const gameplayTypeFields: Readonly<Record<string, string>> = {
-  "dressUp.item": "toolSkin",
-  "dressUp.appearance": "hairstyle",
+  "clothing.item": "toolSkin",
+  "clothing.appearance": "hairstyle",
   "plants.item": "plantType",
 };
 

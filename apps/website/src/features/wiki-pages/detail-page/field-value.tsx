@@ -76,14 +76,14 @@ export function FieldValue({ field }: { field: DetailField }) {
     case "inlineEntries":
       return <InlineEntryList entries={field.value} label={field.label} />;
     case "entries": {
-      const fold = field.moreLabel && field.value.length > 1;
+      const moreLabel = field.value.length > 1 && field.moreLabel;
       return (
         <>
-          <EntryList entries={fold ? field.value.slice(0, 1) : field.value} />
-          {fold && (
+          <EntryList entries={moreLabel ? field.value.slice(0, 1) : field.value} />
+          {moreLabel && (
             <details>
               <summary className="cursor-pointer py-1">
-                {field.moreLabel}（{field.value.length - 1}）
+                {m.with_detail({ label: moreLabel, detail: field.value.length - 1 })}
               </summary>
               <EntryList entries={field.value.slice(1)} />
             </details>

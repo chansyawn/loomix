@@ -1,11 +1,11 @@
 import { m } from "@/paraglide/messages.js";
-import { catalogItem } from "@/features/omnidex/list-navigation";
+import { omnidexItem } from "@/features/omnidex/list-navigation";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
 import { Badge } from "@/ui/components/badge";
 import { Card, CardContent, CardHeader } from "@/ui/components/card";
 import type { NeighborDetail } from "./data";
 import { Link } from "@tanstack/react-router";
-import { catalogSearchForTag } from "../omnidex/browse/search";
+import { omnidexSearchForTag } from "../omnidex/browse/search";
 import { relatedItemLocation } from "../omnidex/entry-location";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
@@ -69,7 +69,7 @@ export function NeighborPreferences({
                         className="max-w-full wrap-anywhere whitespace-normal"
                         render={
                           tag.filterable ? (
-                            <Link to={catalogItem.to} search={catalogSearchForTag(tag.id)} />
+                            <Link to={omnidexItem.to} search={omnidexSearchForTag(tag.id)} />
                           ) : undefined
                         }
                       >

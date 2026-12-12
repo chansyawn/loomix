@@ -1,89 +1,89 @@
-import type { CatalogDetailData } from "./data";
+import type { OmnidexDetailData } from "./data";
 import type { Dataset } from "@loomix/schema/dataset";
 import { notFound } from "@tanstack/react-router";
-import type { CatalogEntryRow } from "@/features/omnidex/data/catalog";
+import type { OmnidexEntryRow } from "@/features/omnidex/data/omnidex";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { entryOverview } from "@/features/omnidex/entry-detail/entry-overview";
 import {
-  parseCatalogEntryId,
-  catalogEntryDetail,
-  type CatalogEntryDetail,
-} from "@/features/omnidex/entry-detail/catalog-entry-detail";
-import { catalogDetailImageAspect } from "@/features/omnidex/category";
-import { projectOutfitNeighbor } from "@/features/omnidex/neighbor-outfit/detail";
-import { catalogGameplayUses } from "@/features/omnidex/entry-detail/gameplay-uses-model";
+  parseOmnidexEntryId,
+  omnidexEntryDetail,
+  type OmnidexEntryDetail,
+} from "@/features/omnidex/entry-detail/omnidex-entry-detail";
+import { omnidexDetailImageAspect } from "@/features/omnidex/category";
+import { projectOutfitNeighbor } from "@/features/clothing/neighbor-outfit/detail";
+import { omnidexGameplayUses } from "@/features/omnidex/entry-detail/gameplay-uses-model";
 import { projectItemRelations } from "@/features/omnidex/entry-detail/item-relations";
-import { hairstylePalette } from "@/features/omnidex/dress-up/hair-dyeing";
-import { isToolSkin } from "@/features/omnidex/dress-up/tool-skin";
+import { hairstylePalette } from "@/features/clothing/hair-dyeing";
+import { isToolSkin } from "@/features/clothing/tool-skin";
 import { itemRecycleQuotes, type ShopRecycleQuote } from "@/features/shops/quotes";
-import { catalogCardDetails, type CardDetailsIndex } from "./card-data";
-import type { IngredientRecyclePrices } from "../dishes/ingredient-prices";
+import { omnidexCardDetails, type CardDetailsIndex } from "./card-data";
+import type { IngredientRecyclePrices } from "@/features/dishes/ingredient-prices";
 import { readWebsiteView } from "@/features/resources/views";
 
-export type CatalogDetailDocument = {
+export type OmnidexDetailDocument = {
   id: number;
-  entry: CatalogEntryRow;
-  model: CatalogEntryDetail;
+  entry: OmnidexEntryRow;
+  model: OmnidexEntryDetail;
   overview: ReturnType<typeof entryOverview>;
-  defaultReturnLocation?: { to: "/dress-up"; search: { view: "toolSkins" } };
+  defaultReturnLocation?: { to: "/clothing"; search: { view: "toolSkins" } };
   quotes?: ShopPurchaseQuotes[];
   recycle?: ShopRecycleQuote[];
   cardDetails?: CardDetailsIndex;
   ingredientPrices?: IngredientRecyclePrices;
-  uses?: ReturnType<typeof catalogGameplayUses>;
+  uses?: ReturnType<typeof omnidexGameplayUses>;
   owner?: ReturnType<typeof projectOutfitNeighbor>;
   hairDyeing?: ReturnType<typeof hairstylePalette>;
   related?: ReturnType<typeof projectItemRelations>;
 };
 
-export function prepareCatalogEntry(entryId: string, request: typeof fetch = fetch) {
-  const id = parseCatalogEntryId(entryId);
+export function prepareOmnidexEntry(entryId: string, request: typeof fetch = fetch) {
+  const id = parseOmnidexEntryId(entryId);
   if (id === null) throw notFound();
-  const document = readWebsiteView<CatalogDetailDocument>(`details/catalog/${id}`, request);
+  const document = readWebsiteView<OmnidexDetailDocument>(`omnidex/details/${id}`, request);
   return {
     request: document,
     imageAspect: document.then(
-      ({ entry }) => catalogDetailImageAspect(entry.record),
+      ({ entry }) => omnidexDetailImageAspect(entry.record),
       () => null,
     ),
   };
 }
 
-export function buildCatalogDetailDocument(
-  data: CatalogDetailData,
+export function buildOmnidexDetailDocument(
+  data: OmnidexDetailData,
   id: number,
   dataset: Dataset,
-): CatalogDetailDocument {
+): OmnidexDetailDocument {
   const row = data.index.byId.get(id);
   if (!row) throw notFound();
   const { record } = row;
-  const model = catalogEntryDetail(data, id);
+  const model = omnidexEntryDetail(data, id);
   return {
     id,
     entry: row,
     model,
     overview: entryOverview(data, row),
-    ...("kind" in record ? catalogItemDetails(dataset, data, model, record) : undefined),
+    ...("kind" in record ? omnidexItemDetails(dataset, data, model, record) : undefined),
   };
 }
 
-function catalogItemDetails(
+function omnidexItemDetails(
   dataset: Dataset,
-  data: CatalogDetailData,
-  model: CatalogEntryDetail,
-  record: Extract<CatalogEntryRow["record"], { kind: string }>,
+  data: OmnidexDetailData,
+  model: OmnidexEntryDetail,
+  record: Extract<OmnidexEntryRow["record"], { kind: string }>,
 ) {
   const { id } = record;
   const neighborId = record.kind === "neighborOutfit" ? record.neighborId : null;
   const { recyclePrices, shops, items } = data.index.catalog;
   return {
     defaultReturnLocation: isToolSkin(record)
-      ? ({ to: "/dress-up", search: { view: "toolSkins" } } as const)
+      ? ({ to: "/clothing", search: { view: "toolSkins" } } as const)
       : undefined,
     quotes: data.view.purchaseQuotes.get(id),
     recycle: itemRecycleQuotes(recyclePrices, id, shops, items, data.index.image),
-    ...catalogCardDetails(data, model),
-    uses: catalogGameplayUses(data, id),
+    ...omnidexCardDetails(data, model),
+    uses: omnidexGameplayUses(data, id),
     owner:
       neighborId === null
         ? undefined

@@ -26,7 +26,7 @@ import { verifyHouseUpgrades } from "../verify/house-upgrades.ts";
 import { verifyNeighborImages } from "../verify/neighbor-images.ts";
 import { verifyStarseaSources } from "../verify/starsea.ts";
 import { verifyVignettes } from "../verify/vignettes.ts";
-import { verifyFlowerHybridization } from "../verify/flower-hybridization.ts";
+import { verifyFlowerBreeding } from "../verify/flower-breeding.ts";
 import { verifyHairDyeing } from "../verify/hair-dyeing.ts";
 import { readFertilizerBlend } from "./source/fertilizer-blend/read.ts";
 import { loadClientGameplayTags } from "./source/gameplay-tags/client.ts";
@@ -37,7 +37,7 @@ import {
 } from "../verify/acquisition-hints.ts";
 import type { IndexedAsset } from "./types.ts";
 import { profile } from "../profile.ts";
-import { verifyFriendship } from "../verify/friendship.ts";
+import { verifyBond } from "../verify/bond.ts";
 import { readMemoEntries } from "./source/neighbors/memo-entries.ts";
 
 export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void {
@@ -125,7 +125,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     observations.hairDyeing.diagnostics,
     fieldEvidence.fields,
   );
-  verifyFlowerHybridization(dataset.catalog, fieldEvidence.fields, bundle.flowerHybridization);
+  verifyFlowerBreeding(dataset.catalog, fieldEvidence.fields, bundle.flowerBreeding);
   verifyCollectionFields(observations.diagnostics.collection, tables);
   for (const proof of observations.detailProofs) verifyProofSources(proof, tables);
   verifyPlantings(observations.diagnostics.collection, tables, fieldEvidence.fields);
@@ -162,7 +162,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     }
   }
   verifyNeighborDetails(observations.neighbors, tables);
-  verifyFriendship(dataset, tables, readMemoEntries(source), fieldEvidence.fields);
+  verifyBond(dataset, tables, readMemoEntries(source), fieldEvidence.fields);
   verifyNeighborImages(
     observations.neighborImages,
     observations.neighbors,

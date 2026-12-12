@@ -57,7 +57,7 @@ export function catalogTranslation(
       );
     for (const item of result.catalog.items) {
       const address = `catalog.items/${item.id}`;
-      if ((item.kind === "dressUp" || item.kind === "plant") && item.omnidexTab) {
+      if ((item.kind === "clothing" || item.kind === "plant") && item.omnidexTab) {
         item.omnidexTab.label = required(
           translations.translate(
             "catalog.items",

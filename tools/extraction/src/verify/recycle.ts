@@ -16,7 +16,7 @@ export function verifyRecyclePrices(
   const ui = groupBy(tables.rows(profile.roots.ui), (row) => tables.id(row));
   const starRows = groupBy(tables.rows(651), (row) => tables.id(row));
   const main = tables.byId(profile.roots.items);
-  const clothing = tables.byId(profile.roots.dressUp);
+  const clothing = tables.byId(profile.roots.clothing);
   const recipes = groupBy(tables.rows(profile.roots.recipes), (row) => tables.uint(row, 4));
   const stores = tables.byId(674);
   const cookingText = textSource(tables, 3495468426, "售卖价格");

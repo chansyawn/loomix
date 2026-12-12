@@ -3,7 +3,7 @@ import type { RecordBuilder } from "../field.ts";
 import type { ContentContext } from "../context.ts";
 import type { RecordContext } from "./types.ts";
 import { evidence } from "./common.ts";
-import { creatureSizeRange, splitTags } from "../model.ts";
+import { splitTags } from "../model.ts";
 import { localizedLabels } from "../vocabulary.ts";
 
 export function buildCreatureItem(
@@ -12,7 +12,7 @@ export function buildCreatureItem(
   record: RecordContext,
 ): void {
   const { tables, vocabulary } = context;
-  const { ui, id } = record;
+  const { ui } = record;
   for (const [field, index] of [
     ["attributes.region", profile.fields.ui.region],
     ["attributes.habitat", profile.fields.ui.habitat],
@@ -33,20 +33,5 @@ export function buildCreatureItem(
     localizedLabels(seasonKeys, vocabulary.renderDisplay),
     evidence(context, ui, seasonField, "display key → localized TextMap"),
     seasonKeys.length ? "display_key_unresolved" : "display_key_not_configured",
-  );
-  const scale = vocabulary.scales.get(id);
-  const min = tables.uint(scale, 4);
-  const max = tables.uint(scale, 5);
-  const multiplier = tables.float(scale, 6);
-  builder.put(
-    "attributes.sizeRange",
-    creatureSizeRange(min, max, multiplier),
-    evidence(
-      context,
-      scale,
-      [3, 4, 5, 6],
-      "Multiply table 132.4/5 by 132.6; 132.3 is not part of the displayed size range",
-    ),
-    "creature_size_configuration_missing",
   );
 }

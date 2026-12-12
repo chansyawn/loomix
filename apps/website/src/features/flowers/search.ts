@@ -1,0 +1,10 @@
+import { z } from "zod";
+import type { FlowerBreedingSeries } from "@/features/plants/model";
+
+export const flowersSearchSchema = z.object({
+  series: z.int().positive().optional().catch(undefined),
+});
+
+export function selectedFlowerSeries(series: FlowerBreedingSeries[], id?: number) {
+  return series.find((group) => group.id === id) ?? series[0];
+}

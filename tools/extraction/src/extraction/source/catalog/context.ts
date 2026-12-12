@@ -34,7 +34,7 @@ export interface ContentContext {
 export function uiSignature(tables: Tables) {
   const fields = profile.fields.ui;
   return (row: TableRow) => ({
-    numbers: [0, 8, 9, fields.quality, fields.description, fields.series].map((field) =>
+    numbers: [0, 8, 9, fields.rarity, fields.description, fields.series].map((field) =>
       tables.uint(row, field, 0),
     ),
     strings: [

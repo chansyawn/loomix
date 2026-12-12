@@ -54,7 +54,7 @@ export function readRecyclePrices(tables: Tables, items: readonly RecyclableItem
   }));
   const masterItems = tables.byId(profile.roots.items);
   const stores = tables.byId(profile.purchases.stores);
-  const outfits = tables.byId(profile.roots.dressUp);
+  const outfits = tables.byId(profile.roots.clothing);
   const recipes = groupBy(tables.rows(profile.roots.recipes), (row) => tables.uint(row, 4));
   const cookingText = textSource(tables, config.text.cooking, "售卖价格");
   const proofs: FieldEvidence[] = [];

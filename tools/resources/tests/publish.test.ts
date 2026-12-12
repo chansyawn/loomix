@@ -83,9 +83,9 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
     reusedImageCount: 0,
   });
   expect([...objects.keys()].at(-1)).toBe(`releases/${firstId}/_complete.json`);
-  expect(objects.has(`releases/${firstId}/zh-CN/lists/neighbors.json`)).toBe(true);
-  expect(objects.has(`releases/${firstId}/zh-CN/lists/starsea.json`)).toBe(true);
-  expect(objects.has(`releases/${firstId}/zh-CN/lists/vignettes.json`)).toBe(true);
+  expect(objects.has(`releases/${firstId}/zh-CN/neighbors/index.json`)).toBe(true);
+  expect(objects.has(`releases/${firstId}/zh-CN/starsea/index.json`)).toBe(true);
+  expect(objects.has(`releases/${firstId}/zh-CN/vignettes/index.json`)).toBe(true);
   expect(objects.has(`${firstPrefix}zh-CN/search-index.json`)).toBe(true);
   expect(objects.has(`${firstPrefix}zh-CN/dataset.json`)).toBe(true);
   expect(objects.has(`${firstPrefix}image-index.json`)).toBe(true);

@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import { catalogRelationEntry } from "../omnidex/detail-relations";
+import { omnidexRelationEntry } from "../omnidex/detail-relations";
 import { textField, quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { VignetteRequirements } from "./requirements";
@@ -63,7 +63,7 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
             {
               kind: "entries",
               label: m.related_creature(),
-              value: entry.creature ? [catalogRelationEntry(entry.creature)] : [],
+              value: entry.creature ? [omnidexRelationEntry(entry.creature)] : [],
               anchor: "related-creatures",
             },
           ],

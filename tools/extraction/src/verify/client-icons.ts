@@ -81,7 +81,7 @@ export function verifyClientIconSources(
   verifyEntries(records.difficulties, roots.recipeDifficulty, 1, 6);
   verifyEntries(records.habits, roots.habits, 1, 2);
   verifyEntries(records.giftPreferences, roots.neighborPreferenceCategories, 2, 1, [1, 2, 4]);
-  verifyEntries(records.dressUpParts, roots.dressUpParts, 1, 4);
+  verifyEntries(records.clothingParts, roots.clothingParts, 1, 4);
   checkKeys(
     records.cookware.map((entry) => entry.id),
     [...cookwareIds],

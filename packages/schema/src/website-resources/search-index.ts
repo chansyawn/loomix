@@ -67,7 +67,7 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
     if (
       series.memberKind === "plant" &&
       flowerSeriesRecipes(
-        series.flowerHybridization,
+        series.flowerBreeding,
         new Set(series.memberIds?.filter((member) => flowers.has(member))),
       ).length
     )

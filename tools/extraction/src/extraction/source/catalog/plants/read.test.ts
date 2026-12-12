@@ -166,8 +166,8 @@ test("image audits distinguish missing rows, empty configuration and unmatched r
     [50193],
   );
   const plants = readPlantings(ctx);
-  expect(plants.seeds[0]).toMatchObject({ description: "苹果树种子说明", quality: 2 });
-  expect(plants.evidence.find(({ field }) => field === "quality")?.sources).toMatchObject([
+  expect(plants.seeds[0]).toMatchObject({ description: "苹果树种子说明", rarity: 2 });
+  expect(plants.evidence.find(({ field }) => field === "rarity")?.sources).toMatchObject([
     { table: 334, row: 30225, fields: [0, 15] },
   ]);
   const audit = plantingImageCandidates(ctx, plants).audit;

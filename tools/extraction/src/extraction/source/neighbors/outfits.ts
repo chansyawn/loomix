@@ -121,7 +121,9 @@ function readCandidates(
 
     const rawPlayerItemId = tables.uint(row, playerItemField);
     const playerItemId =
-      id >= 1_000_000 && rawPlayerItemId !== null && admission.playerDressUpIds.has(rawPlayerItemId)
+      id >= 1_000_000 &&
+      rawPlayerItemId !== null &&
+      admission.playerClothingIds.has(rawPlayerItemId)
         ? rawPlayerItemId
         : null;
     if (playerItemId === null && (neighborId === null || !admission.wardrobeItemIds.has(id))) {
@@ -192,7 +194,7 @@ function buildOutfit(
     .map((field) => tables.string(display, field))
     .find((reference) => reference?.trim());
   if (!imagePath) throw new Error(`Missing neighbor outfit icon ${id}`);
-  // 只有配置了模型的体型才能穿戴该装扮。
+  // 只有配置了模型的体型才能穿戴该服饰。
   const bodyTypes = (["small", "medium", "big"] as const).filter((_, index) =>
     Boolean(tables.string(row, modelField + index)),
   );

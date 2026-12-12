@@ -4,8 +4,8 @@ import { ArrowUpRightIcon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
-import type { FertilizerIcons, projectFertilizerItem } from "@/features/tools/fertilizer/data";
-import { fertilizerEffectLabels, type Ingredient } from "@/features/tools/fertilizer/model";
+import type { FertilizerIcons, projectFertilizerItem } from "@/features/fertilizer/data";
+import { fertilizerEffectLabels, type Ingredient } from "@/features/fertilizer/model";
 
 export function fertilizerDetailFields(
   data?: ReturnType<typeof projectFertilizerItem>,

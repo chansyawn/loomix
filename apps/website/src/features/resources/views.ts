@@ -2,6 +2,7 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { notFound } from "@tanstack/react-router";
 import {
   decodeView,
+  isDetailViewPath,
   viewFile,
   type OmnidexTabDocument,
   type OmnidexTabPath,
@@ -18,7 +19,7 @@ export function currentResourceLocale() {
 }
 export function readWebsiteView<T>(viewPath: ViewPath, request: typeof fetch = fetch): Promise<T> {
   const locale = currentResourceLocale();
-  const isDetail = viewPath.startsWith("details/");
+  const isDetail = isDetailViewPath(viewPath);
   return readResourceJson(
     {
       path: viewFile(locale, viewPath),

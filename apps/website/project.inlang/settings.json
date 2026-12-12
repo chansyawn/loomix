@@ -3,5 +3,7 @@
   "baseLocale": "zh-Hans",
   "locales": ["zh-Hans", "zh-Hant", "en", "ja"],
   "modules": ["https://cdn.jsdelivr.net/npm/@inlang/plugin-message-format@4.5.0/dist/index.js"],
-  "plugin.inlang.messageFormat": { "pathPattern": "./messages/{locale}.json" }
+  "plugin.inlang.messageFormat": {
+    "pathPattern": ["./messages/{locale}.json", "./messages/client/{locale}.json"]
+  }
 }

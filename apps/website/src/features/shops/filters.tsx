@@ -58,7 +58,7 @@ export function ShopFilters({
       )}
       {options.wearers.length > 0 && (
         <ListChoiceFilter
-          label={m.style()}
+          label={m.wardrobe_wearer()}
           allLabel={m.scope_all()}
           options={options.wearers}
           value={selection.wearer}

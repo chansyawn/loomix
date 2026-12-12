@@ -35,7 +35,7 @@ type ObservedGrowth = CollectionObservations["growths"][number];
 
 const memberKinds: Record<string, CollectionMemberKind> = {
   furniture: "furniture",
-  dressUp: "dressUp",
+  clothing: "clothing",
   creatures: "creature",
   plants: "plant",
   dishes: "dish",
@@ -174,7 +174,7 @@ export function readCatalog({
       id: record.id,
       name: record.name,
       description: record.description,
-      quality: record.quality,
+      rarity: record.rarity,
     };
     if (record.kind === "set" || record.kind === "series")
       return {
@@ -204,7 +204,7 @@ export function readCatalog({
     const subgroupId = context.scope.subgroupIds.get(record.id);
     const tab = subgroupId && tabs.get(subgroupId);
     let omnidexTab;
-    if ((record.category === "plants" || record.category === "dressUp") && subgroupId && tab) {
+    if ((record.category === "plants" || record.category === "clothing") && subgroupId && tab) {
       const label = tables.text(tab, 4);
       assert.ok(label, `Missing Omnidex tab ${subgroupId}`);
       omnidexTab = { id: subgroupId, label };
@@ -218,10 +218,10 @@ export function readCatalog({
           furnitureType: record.attributes.type,
           size: furnitureSize(record.attributes.size),
         };
-      case "dressUp":
+      case "clothing":
         return {
           ...listed,
-          kind: "dressUp",
+          kind: "clothing",
           ...(omnidexTab && { omnidexTab }),
           ...(subgroupId === 511 && { toolSkin: true as const }),
         };
@@ -235,17 +235,7 @@ export function readCatalog({
           activeSeasons: display(record.id, profile.fields.ui.seasons, "activeSeasons"),
           activeTimes: display(record.id, profile.fields.ui.times, "activeTimes"),
           activeWeather: display(record.id, profile.fields.ui.weather, "activeWeather"),
-          size:
-            detail.creatureSize &&
-            detail.creatureSize.min !== null &&
-            detail.creatureSize.max !== null &&
-            detail.creatureSize.unit !== null
-              ? {
-                  min: detail.creatureSize.min,
-                  max: detail.creatureSize.max,
-                  unit: "li" as const,
-                }
-              : null,
+          size: detail.creatureSize,
         };
       case "plants":
         return {
@@ -318,7 +308,7 @@ export function readCatalog({
       kind: "seed",
       name: seed.name,
       description: seed.description,
-      quality: seed.quality,
+      rarity: seed.rarity,
       image: assets.image(seed.image),
       tagIds: tagIds(seed.id),
       growth: toGrowth(growth),

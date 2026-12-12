@@ -17,7 +17,7 @@ test("从友邻列表搜索保留来源，跨域时使用目标领域的返回�
   expect(
     searchLocation({ kind: "item", itemKind: "furniture", id: 1, name: "桌子" }, origin),
   ).toMatchObject({
-    to: "/catalog/$id",
+    to: "/omnidex/$id",
     state: { omnidexOrigin: undefined },
   });
 });
@@ -39,11 +39,11 @@ test.each([
   ["cookingRecipeItem", "cooking-recipe-cards"],
   ["appearanceUnlockCard", "appearance-unlock-cards"],
 ] as const)("%s 搜索定位到目标物品的章节，并保留列表来源", (cardKind, hash) => {
-  const origin = from("/catalog?q=桌子");
+  const origin = from("/omnidex?q=桌子");
   expect(
     searchLocation({ kind: "card", cardKind, id: 21, targetId: 42, name: "卡片" }, origin),
   ).toMatchObject({
-    to: "/catalog/$id",
+    to: "/omnidex/$id",
     params: { id: "42" },
     hash,
     state: { omnidexOrigin: { href: origin.href, index: 0 } },
@@ -51,7 +51,7 @@ test.each([
 });
 
 test("无卡面的外观解锁卡搜索定位到外观概览", () => {
-  const origin = from("/catalog");
+  const origin = from("/omnidex");
   expect(
     searchLocation(
       {
@@ -64,5 +64,5 @@ test("无卡面的外观解锁卡搜索定位到外观概览", () => {
       },
       origin,
     ),
-  ).toMatchObject({ to: "/catalog/$id", params: { id: "42" }, hash: undefined });
+  ).toMatchObject({ to: "/omnidex/$id", params: { id: "42" }, hash: undefined });
 });

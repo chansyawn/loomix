@@ -20,7 +20,7 @@ export function neighborProfileFields({ profile, stars }: NeighborDetail): Detai
     textField(m.name_nickname(), profile.nickname),
     textField(m.name_english(), profile.englishName),
     textField(m.birthday(), profile.birthday),
-    textField(m.home_planet(), stars.map((star) => star.name).join("、")),
+    textField(m.home_planet(), stars.map((star) => star.name).join(m.list_separator())),
     textField(m.home_galaxy(), galaxies.join("\n")),
   ];
 }
@@ -45,7 +45,7 @@ export function neighborPlaceFields(
   return [
     placeField(isletLabel, islets, ({ islets: candidates, unconfirmedRegions }) => {
       const note = unconfirmedRegions.length
-        ? m.unknown_islets({ regions: unconfirmedRegions.join("、") })
+        ? m.unknown_islets({ regions: unconfirmedRegions.join(m.list_separator()) })
         : undefined;
       if (!candidates.length) return hintField(isletLabel, note ?? null);
       return {
@@ -56,9 +56,9 @@ export function neighborPlaceFields(
           key: id,
           name,
           image,
-          note: regions.join("、"),
+          note: regions.join(m.list_separator()),
           destination: {
-            to: "/starsea/islets/$id",
+            to: "/islets/$id",
             params: { id: String(id) },
             hash: anchor,
           },

@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailFieldGroup } from "@/features/wiki-pages/detail-page/field-model";
-import type { projectOutfitNeighbor } from "../neighbor-outfit/detail";
+import type { projectOutfitNeighbor } from "@/features/clothing/neighbor-outfit/detail";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 import type { projectItemRelations } from "./item-relations";
 
@@ -33,7 +33,7 @@ export function giftPreferenceGroup(gifts?: ItemRelations["gifts"]): DetailField
           hash={`preference-${level}`}
           neighbors={neighbors.map(({ specified, tags, ...neighbor }) => ({
             ...neighbor,
-            caption: [...(specified ? [m.specific_item()] : []), ...tags].join("、"),
+            caption: [...(specified ? [m.specific_item()] : []), ...tags].join(m.list_separator()),
           }))}
         />
       ) : null,
@@ -60,8 +60,8 @@ export function isletRelationFields(islets: ItemRelations["islets"] = []) {
         image,
         note: regions
           .map(({ name, encounter }) => (encounter ? m.encounter_candidate({ name }) : name))
-          .join("、"),
-        destination: { to: "/starsea/islets/$id", params: { id: String(id) }, hash },
+          .join(m.list_separator()),
+        destination: { to: "/islets/$id", params: { id: String(id) }, hash },
       })),
     });
   }

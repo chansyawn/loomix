@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { QualitySchema } from "../catalog/items.ts";
+import { RaritySchema } from "../catalog/items.ts";
 import { IdSchema } from "../common/identity.ts";
 
 export const fertilizerEffects = ["yield", "vigor", "maturity"] as const;
@@ -15,7 +15,7 @@ const positive = z.number().int().positive();
 const nonnegative = z.number().int().nonnegative();
 const ingredient = z.strictObject({
   itemId: IdSchema,
-  rank: QualitySchema,
+  rarity: RaritySchema,
   score: z.number().nonnegative(),
   effects: effectValues,
 });

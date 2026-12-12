@@ -1,4 +1,6 @@
 import {
+  isDetailViewPath,
+  isViewPath,
   viewFile,
   websiteViewPaths,
   websiteViewLocales,
@@ -11,8 +13,22 @@ import { sha256 } from "../src/files.ts";
 import { createViewVerifier, verifyViewInventory } from "../src/views.ts";
 import { emptyWebsiteResources } from "./fixture.ts";
 
-const detailPath = "zh-CN/details/catalog/1.json";
+const detailPath = "zh-CN/omnidex/details/1.json";
 const inventory = Buffer.from("[]");
+
+test("详情按功能归档，只接受已登记的类别和正整数 ID", () => {
+  for (const feature of ["omnidex", "neighbors", "islets", "vignettes"]) {
+    expect(isDetailViewPath(`${feature}/details/1`)).toBe(true);
+    expect(isViewPath(`${feature}/details/01`)).toBe(false);
+    expect(isViewPath(`${feature}/details/9007199254740992`)).toBe(false);
+  }
+  for (const view of ["omnidex/index", "clothing/appearances", "fertilizer/index"]) {
+    expect(isViewPath(view)).toBe(true);
+    expect(isDetailViewPath(view)).toBe(false);
+  }
+  for (const view of ["lists/catalog", "details/catalog/1", "starsea/details/1", "tools/flowers"])
+    expect(isViewPath(view)).toBe(false);
+});
 
 function detailBytes(id: number, formatVersion = WEBSITE_RESOURCE_FORMAT_VERSION) {
   const record = { id, name: "材料" };
@@ -20,7 +36,7 @@ function detailBytes(id: number, formatVersion = WEBSITE_RESOURCE_FORMAT_VERSION
     JSON.stringify({
       formatVersion,
       locale: "zh-CN",
-      viewPath: "details/catalog/1",
+      viewPath: "omnidex/details/1",
       images: [],
       data: {
         id,
@@ -106,7 +122,7 @@ test("详情正文 ID 必须与路径一致，即使哈希正确", () => {
 test("日语详情不能使用其他语言的文档，即使哈希正确", () => {
   const bytes = detailBytes(1);
   const { resources, file } = fixture(bytes);
-  const wrongLocale = { ...file, path: "ja/details/catalog/1.json" };
+  const wrongLocale = { ...file, path: "ja/omnidex/details/1.json" };
   expect(() => createViewVerifier(resources, inventory).verify(wrongLocale, bytes)).toThrow(
     "网站资料的路径或语言不符",
   );

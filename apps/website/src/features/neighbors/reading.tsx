@@ -24,7 +24,7 @@ export function NeighborStories({ stories }: { stories: NeighborDetail["stories"
               </span>
               <span className="flex flex-wrap items-center gap-x-2 text-xs font-normal text-muted-foreground tabular-nums">
                 <span>
-                  {m.friendship()} {m.number_level({ level: story.unlockLevel })}
+                  {m.bond()} {m.number_level({ level: story.unlockLevel })}
                 </span>
                 {story.readingReward && (
                   <span className="inline-flex items-center gap-1">

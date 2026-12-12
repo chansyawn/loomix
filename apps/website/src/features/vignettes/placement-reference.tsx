@@ -16,7 +16,7 @@ export function VignettePlacementRules({
         >
           <span className="font-medium">{label}</span>
           {targets.length > 0 && (
-            <span className="text-muted-foreground">{targets.join("、")}</span>
+            <span className="text-muted-foreground">{targets.join(m.list_separator())}</span>
           )}
         </li>
       ))}

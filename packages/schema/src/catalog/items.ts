@@ -18,7 +18,7 @@ const acquisitionHints = z
   .refine((hints) => new Set(hints).size === hints.length)
   .nullable();
 
-export const QualitySchema = z.number().int().min(0).max(4);
+export const RaritySchema = z.number().int().min(0).max(4);
 export const BodyTypeSchema = z.enum(["small", "medium", "big"]);
 export const DropSchema = z.strictObject({
   itemId: IdSchema,
@@ -38,7 +38,7 @@ const listed = {
   name: z.string().min(1),
   description: NullableTextSchema,
   image: ImageRefSchema.nullable(),
-  quality: QualitySchema.nullable(),
+  rarity: RaritySchema.nullable(),
 };
 const item = z.strictObject({ ...listed, tagIds: IdSchema.array(), acquisitionHints });
 
@@ -64,7 +64,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     front: cardFront,
   }),
   item.extend({
-    kind: z.literal("dressUp"),
+    kind: z.literal("clothing"),
     omnidexTab: tab,
     toolSkin: z.literal(true).optional(),
   }),
@@ -99,7 +99,6 @@ export const ItemSchema = z.discriminatedUnion("kind", [
       .strictObject({
         min: z.number().nonnegative(),
         max: z.number().nonnegative(),
-        unit: z.literal("li"),
       })
       .nullable(),
   }),
@@ -134,12 +133,12 @@ export const ItemSchema = z.discriminatedUnion("kind", [
 
 export const CollectionMemberKindSchema = z.enum([
   "furniture",
-  "dressUp",
+  "clothing",
   "creature",
   "plant",
   "dish",
 ]);
-export const FlowerHybridizationRecipeSchema = z.strictObject({
+export const FlowerBreedingRecipeSchema = z.strictObject({
   parentItemIds: z.tuple([IdSchema, IdSchema]),
   productItemId: IdSchema,
 });
@@ -147,11 +146,11 @@ export const CollectionSchema = z.strictObject({
   ...listed,
   memberKind: CollectionMemberKindSchema,
   memberIds: IdSchema.array().nullable(),
-  flowerHybridization: FlowerHybridizationRecipeSchema.array().min(1).nullable(),
+  flowerBreeding: FlowerBreedingRecipeSchema.array().min(1).nullable(),
   acquisitionHints: acquisitionHints.optional(),
 });
 
-export type Quality = z.infer<typeof QualitySchema>;
+export type Rarity = z.infer<typeof RaritySchema>;
 export type BodyType = z.infer<typeof BodyTypeSchema>;
 export type Drop = z.infer<typeof DropSchema>;
 export type DishEffect = z.infer<typeof DishEffectSchema>;
@@ -160,7 +159,7 @@ export type ItemKind = Item["kind"];
 export type ItemOf<K extends ItemKind> = Extract<Item, { kind: K }>;
 export type ListedItem = Exclude<Item, { kind: "reference" }>;
 export type Collection = z.infer<typeof CollectionSchema>;
-export type FlowerHybridizationRecipe = z.infer<typeof FlowerHybridizationRecipeSchema>;
+export type FlowerBreedingRecipe = z.infer<typeof FlowerBreedingRecipeSchema>;
 export type CollectionMemberKind = z.infer<typeof CollectionMemberKindSchema>;
 
 export const isListedItem = (item: Item): item is ListedItem => item.kind !== "reference";
@@ -176,7 +175,7 @@ export function hasCatalogItemDetail(item: Item) {
 }
 
 export function flowerSeriesRecipes(
-  recipes: FlowerHybridizationRecipe[] | null,
+  recipes: FlowerBreedingRecipe[] | null,
   flowerIds: ReadonlySet<number>,
 ) {
   return (

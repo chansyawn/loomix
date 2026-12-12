@@ -1,22 +1,18 @@
+import { m } from "@/paraglide/messages.js";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 
-import { loadFurniture } from "@/features/omnidex/furniture/data";
-import { FurniturePage } from "@/features/omnidex/furniture/furniture-page";
+import { loadFurniture } from "@/features/furniture/data";
+import { FurniturePage } from "@/features/furniture/furniture-page";
 import {
   furnitureSearchSchema,
   compactFurnitureSearchMiddleware,
-} from "@/features/omnidex/furniture/search";
-import { FurnitureLoading, FurnitureLoadError } from "@/features/omnidex/furniture/states";
-import { formatPageTitle, pageHead } from "@/features/site-seo/head";
+} from "@/features/furniture/search";
+import { FurnitureLoading, FurnitureLoadError } from "@/features/furniture/states";
+import { pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/furniture")({
   ssr: false,
-  head: ({ match }) =>
-    pageHead(
-      match.fullPath,
-      formatPageTitle("星布谷地家具图鉴"),
-      "查询《星布谷地》的家具与套组，按类别、品阶、颜色和材质筛选家具，查看同套家具和物品资料。",
-    ),
+  head: ({ match }) => pageHead(match.fullPath, m.nav_furniture(), m.seo_furniture()),
   validateSearch: furnitureSearchSchema,
   search: { middlewares: [compactFurnitureSearchMiddleware] },
   loader: () => loadFurniture(),

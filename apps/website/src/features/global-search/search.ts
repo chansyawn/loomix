@@ -2,15 +2,15 @@ import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import type { SearchRecord } from "@loomix/schema/website-resources";
 import { createNameMatcher, normalizeSearchText } from "@/features/name-search/matcher";
-import { toolsNavigation } from "../tools/navigation";
-import { catalogCategory, categoryNames } from "../omnidex/category";
+import { toolsNavigation } from "@/features/site-shell/tools-navigation";
+import { omnidexCategory, categoryNames } from "../omnidex/category";
 import { collectionLabels } from "../omnidex/collection-labels";
-import { catalogCardChapters } from "../omnidex/entry-location";
+import { omnidexCardChapters } from "../omnidex/entry-location";
 
-export const scopes = ["all", "catalog", "neighbors", "starsea", "vignettes", "tools"] as const;
+export const scopes = ["all", "omnidex", "neighbors", "starsea", "vignettes", "tools"] as const;
 export const scopeLabels = {
   all: m.scope_all,
-  catalog: m.nav_omnidex,
+  omnidex: m.nav_omnidex,
   neighbors: m.nav_neighbors,
   starsea: m.nav_starsea,
   vignettes: m.nav_vignettes,
@@ -31,26 +31,26 @@ const kinds = {
 const exampleGroups = [
   ...Object.keys(categoryNames).map((key) => `item/${key}`),
   ...Object.keys(collectionLabels).map((key) => `collection/${key}`),
-  ...Object.keys(catalogCardChapters).map((key) => `card/${key}`),
+  ...Object.keys(omnidexCardChapters).map((key) => `card/${key}`),
   ...Object.keys(kinds),
 ];
 function classification(target: SearchTarget) {
   if (target.kind === "item") {
-    const category = catalogCategory({ kind: target.itemKind });
-    return ["catalog", `item/${category}`, categoryNames[category], m.search_item()] as const;
+    const category = omnidexCategory({ kind: target.itemKind });
+    return ["omnidex", `item/${category}`, categoryNames[category], m.search_item()] as const;
   }
   if (target.kind === "collection")
     return [
-      "catalog",
+      "omnidex",
       `collection/${target.memberKind}`,
       collectionLabels[target.memberKind].name,
       m.search_series(),
     ] as const;
   if (target.kind === "card")
     return [
-      "catalog",
+      "omnidex",
       `card/${target.cardKind}`,
-      catalogCardChapters[target.cardKind].title,
+      omnidexCardChapters[target.cardKind].title,
       m.search_item(),
     ] as const;
   const [scope, label] = kinds[target.kind];

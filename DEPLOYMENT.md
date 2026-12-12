@@ -71,6 +71,6 @@ JSON 规则表达式如下。
  and not ends_with(http.request.uri.path, "/_complete.json"))
 ```
 
-修改后，分别带正式站和活跃预览的 `Origin` 连续 GET 同一版本的 `zh-CN/lists/catalog.json`，确认出现 `CF-Cache-Status: HIT` 且 CORS 响应头匹配。抽查一份 `zh-CN/details/catalog/<ID>.json` 和缺失 WebP 的 `404`，再运行 `vp run resources verify` 校验发布标记和资源。
+修改后，分别带正式站和活跃预览的 `Origin` 连续 GET 同一版本的 `zh-CN/omnidex/index.json`，确认出现 `CF-Cache-Status: HIT` 且 CORS 响应头匹配。抽查一份 `zh-CN/omnidex/details/<ID>.json` 和缺失 WebP 的 `404`，再运行 `vp run resources verify` 校验发布标记和资源。
 
 排查用量时，Workers 看每日请求与 `exceededCpuTime`，R2 分开看用户回源相关的 `GetObject` 和发布校验使用的 `HeadObject`。

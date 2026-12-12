@@ -15,7 +15,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
       giftPreferences: [],
       omnidexTabs: [],
       furnitureCategories: [],
-      dressUpParts: [],
+      clothingParts: [],
       fertilizer: [],
       dishes: [],
     },

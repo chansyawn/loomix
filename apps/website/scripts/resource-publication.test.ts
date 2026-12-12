@@ -255,7 +255,7 @@ test.each(["网络", "哈希", "派生文档"])(
       const request = dependencies.request;
       dependencies.request = (input, init) => {
         if (objects.has(`releases/${firstId}/_complete.json`))
-          objects.delete(`releases/${firstId}/zh-CN/lists/catalog.json`);
+          objects.delete(`releases/${firstId}/zh-CN/omnidex/index.json`);
         return request(input, init);
       };
     }

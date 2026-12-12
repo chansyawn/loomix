@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { DisplayBase } from "@/features/wiki-pages/list-page/display-base";
@@ -32,7 +33,7 @@ export function NeighborLink({
 }
 
 export function galaxyNames(neighbor: NeighborSummary) {
-  return neighbor.galaxies.join("、");
+  return neighbor.galaxies.join(m.list_separator());
 }
 
 export function NeighborCard({ neighbor }: { neighbor: NeighborSummary }) {

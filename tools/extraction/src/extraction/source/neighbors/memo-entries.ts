@@ -55,10 +55,10 @@ export function readMemoEntries(source: string): MemoEntry[] {
       }),
     };
   };
-  return profile.friendshipChapters.flatMap(({ id, npcId, asset, entries }) => {
+  return profile.bondChapters.flatMap(({ id, npcId, asset, entries }) => {
     const chapter = load(asset);
     const members = chapterSchema.parse(chapter.json);
-    assert.equal(members.id, id, `Friendship chapter ${id}`);
+    assert.equal(members.id, id, `Bond chapter ${id}`);
     return entries.map((name, index) => {
       const targetLevel = index + 4;
       const task = load(name);
@@ -71,12 +71,12 @@ export function readMemoEntries(source: string): MemoEntry[] {
       assert.equal(input.name_l10n.textId, `quest_chapter_${id}_task_${input.id}_0_name`);
       const nodes = input.gettaskconditiontree.childList.nodeList;
       const gates = nodes.flatMap(({ leaf }, index) => (leaf.npcFavorLevelUnlock ? [index] : []));
-      assert.equal(gates.length, 1, `Expected one friendship gate ${npcId}:${targetLevel}`);
+      assert.equal(gates.length, 1, `Expected one bond gate ${npcId}:${targetLevel}`);
       const gate = gates[0]!;
       assert.deepEqual(
         nodes[gate]!.leaf.npcFavorLevelUnlock,
         { npcConfigId: npcId, targetLevel },
-        `Friendship entry ${npcId} level ${targetLevel}`,
+        `Bond entry ${npcId} level ${targetLevel}`,
       );
       return {
         npcId,

@@ -5,7 +5,8 @@
 ## 修改领域数据
 
 - 各消费者共用的结构和引用约束放在所属领域，跨领域关系在[资料集校验](src/dataset/index.ts)中检查。客户端准入依据、候选和解析诊断留在提取记录中。网站可见性、分组与命名由[发布契约检查](../../apps/website/docs/release-checks.md)验证。
-- 从属资料内嵌在所属实体中，关系只保存一个方向。消费方按需反查，例如从植物查种子时沿种子的生长阶段查找。玩法标签同样只保存直接引用，祖先由[标签树](src/gameplay-tags/index.ts)推导。
+- 从属资料内嵌在所属实体中，关系只保存一个方向。消费方按需反查，例如从植物查种子时沿种子的成长阶段查找。玩法标签同样只保存直接引用，祖先由[标签树](src/gameplay-tags/index.ts)推导。
+- `dataset.catalog` 包含仅供引用物品，网站图鉴的可浏览范围由投影决定。物品与配肥原料的 `rarity` 表示品阶。生物 `size` 只保存 `min`、`max` 两个数值，显示单位由界面语言决定。
 - 按字段解释 `null`。制作配方的 `materials: null` 表示材料未知，已知时至少有一项。友邻房屋的 `upgrade: null` 表示该阶段未配置升级要求。[制作配方](src/catalog/recipes.ts) · [友邻房屋](src/neighbors/index.ts)
 
 购买报价的直接交付物、货币与价格条件见[购买报价契约](src/catalog/purchase.ts)。收录条件见[业务确认与调查](../../tools/extraction/docs/business-investigation.md#购买报价)。

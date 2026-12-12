@@ -16,7 +16,7 @@ test("证据必须指向真实实体及字段，拒绝旧集合和冲突状态",
   const data = datasetFixture();
   data.catalog.items.push(reference(1));
   expect(validateDomainEvidence(data, [proof, proof])).toHaveLength(1);
-  expect(() => validateDomainEvidence(data, [{ ...proof, fieldPath: "quality" }])).toThrow(
+  expect(() => validateDomainEvidence(data, [{ ...proof, fieldPath: "rarity" }])).toThrow(
     "Unknown evidence field",
   );
   expect(() =>

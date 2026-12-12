@@ -1,5 +1,5 @@
 import { expect, it } from "vite-plus/test";
-import { catalogItem, omnidexNavigation } from "../omnidex/list-navigation";
+import { omnidexItem, omnidexNavigation } from "../omnidex/list-navigation";
 import { desktopApps } from "./desktop-items";
 
 it("万象收藏进入全部，各子分类独立进入对应页面", () => {
@@ -8,13 +8,13 @@ it("万象收藏进入全部，各子分类独立进入对应页面", () => {
       desktopApps()
         .filter((app) => app.to === item.to)
         .map((app) => app.title),
-    ).toEqual([item.to === catalogItem.to ? omnidexNavigation.title : item.title]);
+    ).toEqual([item.to === omnidexItem.to ? omnidexNavigation.title : item.title]);
   }
 });
 
-it("装扮入口使用装扮路由和对应插图", () => {
-  expect(desktopApps().find((app) => app.to === "/dress-up")).toMatchObject({
-    title: "装扮",
-    artwork: expect.stringContaining("dress-up.webp"),
+it("服饰入口使用服饰路由和对应插图", () => {
+  expect(desktopApps().find((app) => app.to === "/clothing")).toMatchObject({
+    title: "服饰",
+    artwork: expect.stringContaining("clothing.webp"),
   });
 });

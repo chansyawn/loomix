@@ -1,5 +1,5 @@
 import type { GameplayTag } from "@loomix/schema/gameplay-tags";
-import { INGREDIENT_TAG_GROUPS } from "../../../src/features/omnidex/ingredients/tag-filter-policy.ts";
+import { INGREDIENT_TAG_GROUPS } from "../../../src/features/dishes/ingredients/tag-filter-policy.ts";
 
 export interface TagFilterFixture {
   tags: GameplayTag[];

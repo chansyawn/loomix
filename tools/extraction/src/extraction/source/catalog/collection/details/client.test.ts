@@ -65,7 +65,7 @@ test("creature size multiplies table endpoints by the configured size factor", (
   const scale = row(135, 43052, { 3: 100, 4: 26, 5: 46, 6: 0.2 });
   const result = creatureSize(context([scale]), 43052);
 
-  expect(result.value).toEqual({ min: 5.2, max: 9.2, unit: "li" });
+  expect(result.value).toEqual({ min: 5.2, max: 9.2 });
   expect(result.sources).toEqual([
     {
       file: "prepared/ed.obb",

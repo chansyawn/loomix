@@ -125,13 +125,13 @@ test("formats profile fields for display", () => {
 
 test("亲密度按升级条件与能力生成等级行，故事独立按章节展示", () => {
   const { view } = fixture();
-  const levels = view.neighbors[0].friendshipLevels;
+  const levels = view.neighbors[0].bondLevels;
   expect(levels.map((entry) => entry.level)).toEqual([1, 2, 3, 6, 7]);
   expect(levels.find((entry) => entry.level === 6)?.unlocks).toMatchObject([
     { name: "米友家装", personal: false },
     { name: "切磋", personal: true, description: "可以和蛮蛮切磋" },
   ]);
-  expect(view.neighbors[1].friendshipLevels.map((entry) => entry.level)).toEqual([1, 6]);
+  expect(view.neighbors[1].bondLevels.map((entry) => entry.level)).toEqual([1, 6]);
   expect(view.neighbors[0].stories[1]).toMatchObject({ chapter: 2, unlockLevel: 4, title: "归来" });
   expect(levels.flatMap((entry) => entry.conditions)).toEqual([
     { title: null, routes: ["与友邻再会"] },
@@ -148,10 +148,10 @@ test("隐藏只有编号的任务，保留同级能力附加条件和章节，�
   neighbor.stories[0].unlockLevel = 2;
   neighbor.stories[0].readingReward = { itemId: 106, quantity: 17 };
   const detail = toNeighborsView(database, mapping, catalog, gameplayTags).neighbors[0];
-  expect(detail.friendshipLevels.find((entry) => entry.level === 2)).toMatchObject({
+  expect(detail.bondLevels.find((entry) => entry.level === 2)).toMatchObject({
     conditions: [],
   });
-  expect(detail.friendshipLevels.find((entry) => entry.level === 6)?.unlocks).toMatchObject([
+  expect(detail.bondLevels.find((entry) => entry.level === 6)?.unlocks).toMatchObject([
     { additionalRequirement: null },
     { additionalRequirement: { description: "完成后续对话", taskId: 901 } },
   ]);
@@ -187,7 +187,7 @@ test("隐藏任务编号时保留单线备忘标题和双路线中的再会条�
     },
   ];
   const { neighbors } = toNeighborsView(database, mapping, catalog, gameplayTags);
-  expect(neighbors[0].friendshipLevels.flatMap((row) => row.conditions)).toEqual([
+  expect(neighbors[0].bondLevels.flatMap((row) => row.conditions)).toEqual([
     { title: null, routes: ["主星", "星屿 · 与友邻再会"] },
     { title: "《寻物》", routes: [] },
   ]);

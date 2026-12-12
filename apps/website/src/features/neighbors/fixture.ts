@@ -180,7 +180,7 @@ export function neighborFixture() {
       id: 1201,
       name: "星星石",
       image: { assetId: "item", variant: "icon" },
-      quality: 1,
+      rarity: 1,
     },
   );
   return { database, mapping, catalog, gameplayTags };

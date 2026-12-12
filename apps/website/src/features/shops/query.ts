@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { stripSearchParams } from "@tanstack/react-router";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import { categoryNames, type CatalogCategory } from "@/features/omnidex/category";
+import { categoryNames, type OmnidexCategory } from "@/features/omnidex/category";
 import { z } from "zod";
 import type { ShopView, ShopRow } from "./data";
 import type { PriceCurrency } from "./quotes";
@@ -12,7 +12,7 @@ export const priceDirections = ["asc", "desc"] as const;
 const recycleSort = "recycle:base" as const;
 const purchaseSort = z.templateLiteral(["purchase:", z.uint32().positive()]);
 const priceSort = z.union([z.enum(["name", recycleSort]), purchaseSort]);
-const categories = Object.keys(categoryNames) as CatalogCategory[];
+const categories = Object.keys(categoryNames) as OmnidexCategory[];
 const purchaseQuotes = [
   {
     value: "purchase",
@@ -103,7 +103,7 @@ export function shopFilterOptions(data: ShopView) {
   const categoryLabel = m.item_category();
   if (id !== "glennsGoods") return { categoryLabel, categories: [], quotes: [], wearers: [] };
 
-  const availableCategories = new Set<CatalogCategory>();
+  const availableCategories = new Set<OmnidexCategory>();
   let purchaseCount = 0;
   for (const row of data.rowsByItemId.values()) {
     availableCategories.add(row.category);

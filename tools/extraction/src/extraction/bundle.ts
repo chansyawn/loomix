@@ -35,10 +35,7 @@ import {
 import type { StageLocation, StageManifest } from "../workflow/manifest.ts";
 import type { Assembly } from "./assemble/index.ts";
 import { assemble } from "./assemble/index.ts";
-import {
-  flowerHybridizationFile,
-  parseFlowerHybridization,
-} from "./external/flower-hybridization.ts";
+import { flowerBreedingFile, parseFlowerBreeding } from "./external/flower-breeding.ts";
 import {
   admissionsFile,
   appearanceInvestigationSchema,
@@ -88,11 +85,11 @@ export function readCandidate(directory: string) {
   const originals = originalImageSchema
     .array()
     .parse(readJson(path.join(directory, "originals.json")));
-  const flowerHybridization = parseFlowerHybridization(
-    fs.readFileSync(path.join(directory, "source", flowerHybridizationFile)),
+  const flowerBreeding = parseFlowerBreeding(
+    fs.readFileSync(path.join(directory, "source", flowerBreedingFile)),
     clientReadRecords.source,
   );
-  const rebuilt = assemble(clientReadRecords, originals, flowerHybridization);
+  const rebuilt = assemble(clientReadRecords, originals, flowerBreeding);
   assert.deepEqual(
     readJson(path.join(directory, NEIGHBOR_IMAGES_FILE)),
     rebuilt.neighborImages,
@@ -119,7 +116,7 @@ export function readCandidate(directory: string) {
     rebuilt.imageJobs,
     "Image jobs cover the exact reference graph",
   );
-  return { directory, clientReadRecords, originals, flowerHybridization, ...rebuilt };
+  return { directory, clientReadRecords, originals, flowerBreeding, ...rebuilt };
 }
 
 export async function readVerifiedExtraction(directory: string, expectedId?: string) {
@@ -156,7 +153,7 @@ function verifySealedContents(
 ): void {
   const { admissions, vignetteHints, external } = manifest.identityInputs;
   const hashes = new Map(manifest.outputs.map((file) => [file.path, file.sha256]));
-  const flowerPath = `source/${flowerHybridizationFile}`;
+  const flowerPath = `source/${flowerBreedingFile}`;
   assert.equal(hashes.get(`source/${admissionsFile}`), admissions, "Frozen admissions identity");
   assert.equal(
     hashes.get(`source/${vignetteHintsFile}`),
@@ -169,7 +166,7 @@ function verifySealedContents(
     "Frozen external input identity",
   );
   assert.equal(
-    bundle.flowerHybridization.sha256,
+    bundle.flowerBreeding.sha256,
     hashes.get(flowerPath),
     "Frozen external input changed during acceptance",
   );

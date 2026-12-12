@@ -73,23 +73,23 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
   const emptyMap = new Map();
   const viewData: Record<string, unknown> = {
     "home/birthdays": [],
-    "lists/catalog": { rows: [], tags: { roots: [], ancestryByRecord: emptyMap } },
-    "lists/furniture": { items: [], sets: [], typeIcons: emptyMap },
-    "lists/creatures": { items: [], series: [], habitIcons: emptyMap },
-    "lists/miscellaneous": { items: [], utilities: [] },
-    "lists/neighbors": { neighbors: [], galaxies: [] },
-    "lists/starsea": { regions: [], islets: [] },
-    "lists/vignettes": [],
-    "tools/flowers": [],
-    "tools/hair-dyeing": {
+    "omnidex/index": { rows: [], tags: { roots: [], ancestryByRecord: emptyMap } },
+    "furniture/index": { items: [], sets: [], typeIcons: emptyMap },
+    "creatures/index": { items: [], series: [], habitIcons: emptyMap },
+    "miscellaneous/index": { items: [], utilities: [] },
+    "neighbors/index": { neighbors: [], galaxies: [] },
+    "starsea/index": { regions: [], islets: [] },
+    "vignettes/index": [],
+    "flowers/index": [],
+    "hair-dyeing/index": {
       colors: [],
       colorLabels: emptyMap,
       flowersById: emptyMap,
       groupsByColors: emptyMap,
     },
-    "tools/fertilizer": { blend: {}, index: {}, items: emptyMap },
+    "fertilizer/index": { blend: {}, index: {}, items: emptyMap },
   };
-  const dressUp = {
+  const clothing = {
     items: [],
     outfits: [],
     appearances: [],
@@ -113,11 +113,11 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     tagIdsByItemId: [],
     groupRootIds: { ingredientCategories: [], ingredientColors: [], ingredientQualities: [] },
   };
-  viewData["lists/plants/items"] = { ...plants, view: "items", series: [] };
-  viewData["lists/plants/series"] = { ...plants, view: "series" };
-  viewData["lists/plants/seeds"] = { ...plants, view: "seeds", series: [], products: [] };
-  viewData["lists/plants/stocks"] = { ...plants, view: "stocks" };
-  viewData["lists/dishes/items"] = {
+  viewData["plants/items"] = { ...plants, view: "items", series: [] };
+  viewData["plants/series"] = { ...plants, view: "series" };
+  viewData["plants/seeds"] = { ...plants, view: "seeds", series: [], products: [] };
+  viewData["plants/stocks"] = { ...plants, view: "stocks" };
+  viewData["dishes/items"] = {
     ...dishes,
     view: "items",
     facets: [],
@@ -125,15 +125,15 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     ingredientTags,
     ingredientCandidates: [],
   };
-  viewData["lists/dishes/series"] = { ...dishes, view: "series", facets: [] };
-  viewData["lists/dishes/ingredients"] = { ...dishes, view: "ingredients", ingredientTags };
+  viewData["dishes/series"] = { ...dishes, view: "series", facets: [] };
+  viewData["dishes/ingredients"] = { ...dishes, view: "ingredients", ingredientTags };
   for (const kind of staticViewPaths) {
-    if (kind.startsWith("lists/dress-up/")) viewData[kind] = dressUp;
+    if (kind.startsWith("clothing/")) viewData[kind] = clothing;
     if (kind.startsWith("shops/")) viewData[kind] = { currentShop: null, visibleShops: [] };
   }
   for (const { id, name } of dataset.catalog.items) {
     const record = { id, name };
-    viewData[`details/catalog/${id}`] = {
+    viewData[`omnidex/details/${id}`] = {
       id,
       entry: { ...record, record },
       model: { category: "miscellaneous", detail: {}, navigation: [] },
@@ -141,9 +141,9 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     };
   }
   for (const neighbor of dataset.neighbors.neighbors) {
-    viewData[`details/neighbors/${neighbor.id}`] = {
+    viewData[`neighbors/details/${neighbor.id}`] = {
       id: neighbor.id,
-      neighbor: { ...neighbor, friendshipLevels: [] },
+      neighbor: { ...neighbor, bondLevels: [] },
       islets: { islets: [], unconfirmedRegions: [] },
       vignettes: [],
     };

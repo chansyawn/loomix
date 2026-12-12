@@ -19,7 +19,7 @@ export function conceptIconIndex(records: ClientIconRecords): ConceptIcons {
     difficulties: records.difficulties.map(entry),
     habits: records.habits.map(entry),
     giftPreferences: records.giftPreferences.map(entry),
-    dressUpParts: records.dressUpParts.map(entry),
+    clothingParts: records.clothingParts.map(entry),
     fertilizer: records.fertilizer.map(entry),
     omnidexTabs: records.omnidexTabs.map((row) => ({ ...entry(row), groupId: row.groupId })),
     furnitureCategories: records.furnitureCategories.map(

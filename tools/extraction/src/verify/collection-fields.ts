@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import type { CollectionObservations } from "../extraction/schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
-import {
-  creatureSizeRange,
-  plainText,
-  scaledCreatureSize,
-} from "../extraction/source/catalog/model.ts";
+import { plainText, scaledCreatureSize } from "../extraction/source/catalog/model.ts";
 import { verifyTreeDrops } from "./tree-drops.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
 import type { Dataset } from "@loomix/schema/dataset";
@@ -79,11 +75,11 @@ export function verifyListAttributes(
         field,
       );
     };
-    if (record.category === "furniture" || record.category === "dressUp") {
+    if (record.category === "furniture" || record.category === "clothing") {
       const row = main.get(record.id);
       check("colors", 9, row, record.attributes.colors, tagLabel);
       check("materials", 11, row, record.attributes.materials, tagLabel);
-      if (record.category === "dressUp")
+      if (record.category === "clothing")
         check("styles", 12, row, record.attributes.styles, tagLabel);
     }
     if (record.category === "creatures") {
@@ -129,7 +125,7 @@ export function verifyCollectionFields(catalog: CollectionObservations, tables: 
       assert.deepEqual(actual, expected, `${record.id}.${field}`);
       requiredFields.set(`item:${record.id}:${field}`, actual);
     };
-    if (record.category === "dressUp") continue;
+    if (record.category === "clothing") continue;
     if (record.category === "plants") {
       verifyTreeDrops(tables, record.id, detail.treeDrops);
     }
@@ -149,11 +145,6 @@ export function verifyCollectionFields(catalog: CollectionObservations, tables: 
         "attributes.scientificName",
         record.attributes.scientificName,
         plainText(tables.text(row, 16)),
-      );
-      assert.deepEqual(
-        record.attributes.sizeRange,
-        creatureSizeRange(min, max, multiplier),
-        `${record.id}.attributes.sizeRange`,
       );
     }
   }

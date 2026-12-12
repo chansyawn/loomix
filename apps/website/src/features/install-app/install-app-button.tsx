@@ -2,7 +2,6 @@ import { m } from "@/paraglide/messages.js";
 import { ChevronDownIcon } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import LayoutGridPlus from "@/assets/icons/layout-grid-plus.svg?react";
-import { site } from "@/features/site-info/site";
 import { Button } from "@/ui/components/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/components/collapsible";
 import {
@@ -125,7 +124,7 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
         <DialogHeader>
           <DialogTitle>
             {m.install()}
-            {site.name}
+            {m.site_name()}
           </DialogTitle>
           <DialogDescription>{m.install_hint()}</DialogDescription>
         </DialogHeader>

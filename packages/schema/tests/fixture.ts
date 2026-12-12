@@ -47,7 +47,7 @@ const listed = {
   name: "物品",
   description: null,
   image: null,
-  quality: null,
+  rarity: null,
   tagIds: [] as number[],
   acquisitionHints: null,
 };
@@ -108,7 +108,7 @@ export const collection = (
     ...base,
     memberKind,
     memberIds,
-    flowerHybridization: null,
-    ...(memberKind === "furniture" || memberKind === "dressUp" ? { acquisitionHints: null } : {}),
+    flowerBreeding: null,
+    ...(memberKind === "furniture" || memberKind === "clothing" ? { acquisitionHints: null } : {}),
   };
 };

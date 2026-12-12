@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import {
-  catalogEntryLocation,
+  omnidexEntryLocation,
   omnidexListPath,
   omnidexReturnLocation,
   priceEntryLocation,
@@ -13,8 +13,8 @@ test.each([
   { id: 200, kind: "furniture" },
   { id: 300, kind: "dish" },
 ])("$kind 使用自身编号，清空旧查询参数", (record) => {
-  expect(catalogEntryLocation(record)).toEqual({
-    to: "/catalog/$id",
+  expect(omnidexEntryLocation(record)).toEqual({
+    to: "/omnidex/$id",
     params: { id: String(record.id) },
     search: {},
   });

@@ -31,7 +31,7 @@ const base = {
   name: "fixture",
   image: null,
   description: null,
-  quality: 0,
+  rarity: 0,
   encyclopediaEntry: { listed: true },
 };
 function fixture(): Catalog {
@@ -129,15 +129,15 @@ const invalid: [string, (catalog: Catalog) => void][] = [
     },
   ],
   [
-    "invalid quality",
+    "invalid rarity",
     (c) => {
-      Object.assign(c.items[0], { quality: 5 });
+      Object.assign(c.items[0], { rarity: 5 });
     },
   ],
   [
-    "fractional quality",
+    "fractional rarity",
     (c) => {
-      Object.assign(c.items[0], { quality: 1.5 });
+      Object.assign(c.items[0], { rarity: 1.5 });
     },
   ],
   [

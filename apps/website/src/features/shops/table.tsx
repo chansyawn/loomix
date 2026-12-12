@@ -4,7 +4,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Shop, ShopId } from "@loomix/schema/catalog";
 import { categoryNames } from "@/features/omnidex/category";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
-import { CatalogNameCell } from "@/features/omnidex/table-columns";
+import { OmnidexNameCell } from "@/features/omnidex/table-columns";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { TextCell } from "@/features/wiki-pages/list-page/table-columns";
 import { useScrollGeometry } from "@/features/wiki-pages/list-page/use-scroll-geometry";
@@ -23,13 +23,13 @@ import { PurchaseQuotes } from "./purchase-quotes";
 import type { ShopSearch, shopSortOptions } from "./query";
 import { PriceSortHeader, ToggleSortHeader, type SortChange } from "./sort-header";
 
-type CategoryColumn = "catalog" | "wardrobe";
+type CategoryColumn = "omnidex" | "wardrobe";
 const wearerNames = {
   get player() {
     return m.player_clothing();
   },
   get neighbor() {
-    return m.search_outfit();
+    return m.neighbor_outfit();
   },
 } as const;
 const nameWidths = {
@@ -57,7 +57,7 @@ export function ShopPriceTable({
   const shopId = data.shop.id;
   const wardrobe = shopId === "neighborWardrobe";
   const glenns = shopId === "glennsGoods";
-  const categoryColumn = glenns ? "catalog" : wardrobe ? "wardrobe" : undefined;
+  const categoryColumn = glenns ? "omnidex" : wardrobe ? "wardrobe" : undefined;
   let purchaseWidth = 96;
   for (const { purchase } of data.rowsByItemId.values()) {
     const needsDetailedCell = purchase.some(
@@ -100,10 +100,10 @@ export function ShopPriceTable({
             <ToggleSortHeader label={m.name()} sort="name" selection={search} onSort={onSort} />
             {categoryColumn && (
               <TableHead scope="col">
-                {categoryColumn === "catalog" ? m.category() : m.clothing_category()}
+                {categoryColumn === "omnidex" ? m.category() : m.clothing_category()}
               </TableHead>
             )}
-            {wardrobe && <TableHead scope="col">{m.style()}</TableHead>}
+            {wardrobe && <TableHead scope="col">{m.wardrobe_wearer()}</TableHead>}
             {hasPurchase && (
               <PriceSortHeader
                 label={m.purchase_offer()}
@@ -188,7 +188,7 @@ function ShopPriceRows({
           ref={items.length ? virtual.measureElement : undefined}
         >
           <TableCell>
-            <CatalogNameCell
+            <OmnidexNameCell
               record={row}
               location={
                 row.hasDetail
@@ -202,7 +202,7 @@ function ShopPriceRows({
             <TableCell>
               <TextCell
                 value={
-                  categoryColumn === "catalog"
+                  categoryColumn === "omnidex"
                     ? categoryNames[row.category]
                     : row.clothing?.category?.label
                 }

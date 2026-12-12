@@ -1,13 +1,13 @@
 import { recipeSlotItemIds } from "@loomix/schema/catalog";
 import { indexItemRecycleQuotes, type ShopRecycleQuote } from "@/features/shops/quotes";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
-import { sourceTreesForItem } from "../plants/model";
+import { sourceTreesForItem } from "@/features/plants/model";
 import {
   compactIngredientRecyclePrices,
   type IngredientRecycleQuotes,
-} from "../dishes/ingredient-prices";
-import type { CatalogDetailData } from "./data";
-import type { CatalogEntryDetail } from "./catalog-entry-detail";
+} from "@/features/dishes/ingredient-prices";
+import type { OmnidexDetailData } from "./data";
+import type { OmnidexEntryDetail } from "./omnidex-entry-detail";
 
 type CardSourceTree = {
   id: number;
@@ -23,7 +23,7 @@ export type CardDetail = {
 };
 export type CardDetailsIndex = Partial<Record<number, CardDetail>>;
 
-export function catalogCardDetails(data: CatalogDetailData, model: CatalogEntryDetail) {
+export function omnidexCardDetails(data: OmnidexDetailData, model: OmnidexEntryDetail) {
   const dish =
     model.category === "dishes" && model.detail.kind === "item" ? model.detail.record : undefined;
   const cards =
@@ -31,7 +31,7 @@ export function catalogCardDetails(data: CatalogDetailData, model: CatalogEntryD
       ? model.detail.record.inspoCards
       : dish
         ? dish.recipeItems
-        : model.category === "dressUp" && model.detail.kind === "appearance"
+        : model.category === "clothing" && model.detail.kind === "appearance"
           ? model.detail.record.unlockCards
           : [];
   const cardDetails: CardDetailsIndex = {};

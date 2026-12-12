@@ -65,7 +65,7 @@ export function verifyHarvestablePlants(
     assert.equal(item.harvestItemId, harvest, `Independent harvest ${id}`);
     assert.equal(item.name, plainText(tables.text(main.get(id), 1)));
     assert.equal(item.description, plainText(tables.text(ui.get(id), 27)));
-    assert.equal(item.quality, ui.has(id) ? tables.uint(ui.get(id), 15, 0) : null);
+    assert.equal(item.rarity, ui.has(id) ? tables.uint(ui.get(id), 15, 0) : null);
     for (const field of ["kind", "harvestItemId"]) {
       const proof = proofs.get(`${id}:${field}`);
       verifyFieldSources(

@@ -6,8 +6,8 @@ import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex, GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
 import { neighborAvatar, resolveNeighborPortrait } from "./portrait";
-import { friendshipLevelsOf } from "./friendship";
-import { hasCatalogItemDetail } from "../omnidex/data/catalog";
+import { bondLevelsOf } from "./bond";
+import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
 import { indexListedItems } from "../omnidex/data/listed-items";
 import { createCardProjector } from "../omnidex/cards/data";
 import { visibleTagIds } from "../omnidex/tags";
@@ -156,7 +156,7 @@ export function toNeighborsView(
         birthday:
           birthday === null ? null : m.month_day({ month: birthday.month, day: birthday.day }),
       },
-      friendshipLevels: friendshipLevelsOf(neighbor, database.commonUnlocks),
+      bondLevels: bondLevelsOf(neighbor, database.commonUnlocks),
       house: neighbor.house && {
         stages: neighbor.house.stages.map((stage) => ({
           ...stage,

@@ -1,7 +1,7 @@
 import type { ConceptImageIndex } from "./data/concept-images.ts";
 import type { GameplayTag, GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { FilterOption } from "./filter-types";
-import { dressUpPartName } from "./dress-up/part-icon.ts";
+import { clothingPartName } from "../clothing/part-icon.ts";
 import { disambiguateTagLabels } from "./data/tag-facets.ts";
 
 export type TagMatchMode = "and" | "or";
@@ -111,7 +111,7 @@ function tagIcon(path: readonly GameplayTag[], icons: ConceptImageIndex) {
   const [root, category] = path;
   if (!category) return;
   if (root?.internalName === "服装" && path.length === 2)
-    return icons.dressUpParts.byName.get(dressUpPartName(category.internalName));
+    return icons.clothingParts.byName.get(clothingPartName(category.internalName));
   if (root?.internalName !== "家具") return;
   if (path.length === 2) return icons.tabs.get(4)?.byName.get(category.internalName);
   return undefined;

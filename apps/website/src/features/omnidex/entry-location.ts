@@ -2,15 +2,15 @@ import { m } from "@/paraglide/messages.js";
 import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router";
 import type { CatalogCardKind } from "@loomix/schema/catalog";
 import { shopIdFromPath, shopLocation, shopsPath } from "@/features/shops/location";
-import { catalogItem, omnidexNavigation } from "./list-navigation";
+import { omnidexItem, omnidexNavigation } from "./list-navigation";
 import { hasCompleteCardFace, type CardReference } from "./cards/data";
 
-export const catalogEntryPath = "/catalog/$id";
-export const catalogEntryRouteId = "/catalog_/$id";
+export const omnidexEntryPath = "/omnidex/$id";
+export const omnidexEntryRouteId = "/omnidex_/$id";
 export const dishRecipeAnchor = "dish-recipe";
 export const furnitureRecipesAnchor = "furniture-recipes";
 export const plantDropsAnchor = "plant-drops";
-export const catalogCardChapters = {
+export const omnidexCardChapters = {
   inspoCard: {
     id: "inspo-cards",
     get title() {
@@ -72,7 +72,7 @@ export type OmnidexListDestination = {
 
 export function omnidexReturnLocation(
   origin: OmnidexOrigin | undefined,
-  fallback: OmnidexListDestination = { to: catalogItem.to, search: {} },
+  fallback: OmnidexListDestination = { to: omnidexItem.to, search: {} },
 ) {
   if (origin) {
     const to = omnidexListPath(origin.href);
@@ -87,9 +87,9 @@ export function omnidexReturnLocation(
   return { ...fallback, hash: "" };
 }
 
-export function catalogEntryLocation(entry: { id: number }) {
+export function omnidexEntryLocation(entry: { id: number }) {
   return {
-    to: catalogEntryPath as typeof catalogEntryPath,
+    to: omnidexEntryPath as typeof omnidexEntryPath,
     params: { id: String(entry.id) },
     search: {},
   };
@@ -97,24 +97,24 @@ export function catalogEntryLocation(entry: { id: number }) {
 
 export function priceEntryLocation(id: number, hasPurchase: boolean) {
   return {
-    ...catalogEntryLocation({ id }),
+    ...omnidexEntryLocation({ id }),
     hash: hasPurchase ? purchaseOffersAnchor : recyclePricesAnchor,
   };
 }
 
-export function catalogCardLocation(
+export function omnidexCardLocation(
   cardKind: CatalogCardKind,
   targetId: number,
   overviewOnly?: boolean,
 ) {
   return {
-    ...catalogEntryLocation({ id: targetId }),
-    hash: overviewOnly ? undefined : catalogCardChapters[cardKind].id,
+    ...omnidexEntryLocation({ id: targetId }),
+    hash: overviewOnly ? undefined : omnidexCardChapters[cardKind].id,
   };
 }
 
 export function cardReferenceLocation({ kind, targetId, face }: CardReference) {
-  return catalogCardLocation(
+  return omnidexCardLocation(
     kind,
     targetId,
     kind === "appearanceUnlockCard" && !hasCompleteCardFace(face),
@@ -127,5 +127,5 @@ export function relatedItemLocation(item: {
   card?: CardReference;
 }) {
   if (item.card) return cardReferenceLocation(item.card);
-  return item.browsable === false ? undefined : catalogEntryLocation(item);
+  return item.browsable === false ? undefined : omnidexEntryLocation(item);
 }

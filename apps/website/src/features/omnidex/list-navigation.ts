@@ -8,14 +8,14 @@ import {
   SproutIcon,
 } from "lucide-react";
 
-export const catalogItem = {
+export const omnidexItem = {
   get title() {
-    return m.nav_catalog();
+    return m.nav_all_items();
   },
   get compactTitle() {
     return m.nav_omnidex();
   },
-  to: "/catalog",
+  to: "/omnidex",
   icon: PackageIcon,
 } as const;
 
@@ -25,7 +25,7 @@ export const omnidexNavigation = {
     return m.nav_omnidex();
   },
   items: [
-    catalogItem,
+    omnidexItem,
     {
       get title() {
         return m.nav_furniture();
@@ -49,9 +49,9 @@ export const omnidexNavigation = {
     },
     {
       get title() {
-        return m.nav_dress_up();
+        return m.nav_clothing();
       },
-      to: "/dress-up",
+      to: "/clothing",
       icon: ShirtIcon,
     },
     {

@@ -214,7 +214,7 @@ export function createFixture(rows = fixtureRows()): {
     name: "小方凳",
     image: null,
     description: null,
-    quality: 0,
+    rarity: 0,
     encyclopediaEntry: null,
     category: "furniture",
     kind: "item",
@@ -229,7 +229,7 @@ export function createFixture(rows = fixtureRows()): {
       tables,
       content,
       source,
-      outfitAdmission: { wardrobeItemIds: new Set(), playerDressUpIds: new Set() },
+      outfitAdmission: { wardrobeItemIds: new Set(), playerClothingIds: new Set() },
       tagIndex: createGameplayTagIndex([
         { id: 50000, internalName: "食物", displayName: "食物", enumName: null, parentId: null },
       ]),

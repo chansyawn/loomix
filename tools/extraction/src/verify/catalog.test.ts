@@ -120,14 +120,14 @@ test("数据和证据同时篡改品阶、分类、标签或收录，独立来�
     entries: [{ id: 1, category: "miscellaneous", expectedName: "物品" }],
   });
   const dataset = datasetFixture();
-  dataset.catalog.items = [{ ...material(1), quality: null }];
+  dataset.catalog.items = [{ ...material(1), rarity: null }];
   const observations = clientReadRecordsFixture();
   observations.diagnostics.collection.items = [
     {
       id: 1,
       name: "物品",
       description: null,
-      quality: null,
+      rarity: null,
       image: null,
       encyclopediaEntry: null,
       category: "miscellaneous",
@@ -139,10 +139,10 @@ test("数据和证据同时篡改品阶、分类、标签或收录，独立来�
   expect(() =>
     verifyCatalogSources(dataset, observations, fixture.input.tables, source),
   ).not.toThrow();
-  for (const mutation of ["quality", "kind", "tagIds", "admission"] as const) {
+  for (const mutation of ["rarity", "kind", "tagIds", "admission"] as const) {
     const changed = structuredClone(dataset);
     const candidate = changed.catalog.items[0]!;
-    if (mutation === "quality") Reflect.set(candidate, "quality", 4);
+    if (mutation === "rarity") Reflect.set(candidate, "rarity", 4);
     if (mutation === "kind") Reflect.set(candidate, "kind", "plant");
     if (mutation === "tagIds") Reflect.set(candidate, "tagIds", [999]);
     if (mutation === "admission") changed.catalog.items = [];
@@ -222,7 +222,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       kind: "appearance",
       hairstyle: true as const,
       initiallyAvailable: true,
-      quality: null,
+      rarity: null,
       tagIds: [1],
     },
   ];
@@ -232,10 +232,10 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
       id: 601,
       name: "短发",
       description: null,
-      quality: null,
+      rarity: null,
       image: null,
       encyclopediaEntry: null,
-      category: "dressUp",
+      category: "clothing",
       kind: "appearance",
       subcategory: "发型",
     },

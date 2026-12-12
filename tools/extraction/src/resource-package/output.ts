@@ -18,7 +18,7 @@ const resourceDirectories = new Set<string>(["assets", ...websiteViewLocales]);
 for (const locale of websiteViewLocales) {
   for (const folder of [
     ...staticViewPaths.map((file) => path.posix.dirname(file)),
-    ...detailKinds.map((kind) => `details/${kind}`),
+    ...detailKinds.map((kind) => `${kind}/details`),
   ]) {
     for (let current = folder; current !== "."; current = path.posix.dirname(current))
       resourceDirectories.add(`${locale}/${current}`);

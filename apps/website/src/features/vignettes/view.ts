@@ -4,7 +4,7 @@ import type { Catalog, ListedItem } from "@loomix/schema/catalog";
 import { createGameplayTagIndex, tagLabel, type GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Vignette, Vignettes } from "@loomix/schema/vignettes";
-import { hasCatalogItemDetail } from "../omnidex/data/catalog";
+import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
 import { indexListedItems } from "../omnidex/data/listed-items";
 import { createCardProjector, type CardReference } from "../omnidex/cards/data";
 import { neighborAvatar } from "../neighbors/portrait";
@@ -71,7 +71,8 @@ function describePlacement(template: Vignette, targetName: (target: RequirementT
       rowInstructions[rows[0]!]!.add(m.place_next_to({ name: names[1] }));
       rowInstructions[rows[1]!]!.add(m.place_next_to({ name: names[0] }));
     } else {
-      const instruction = rule.text ?? m.place_together({ names: [...new Set(names)].join("、") });
+      const instruction =
+        rule.text ?? m.place_together({ names: [...new Set(names)].join(m.list_separator()) });
       for (const row of rows) rowInstructions[row]!.add(instruction);
     }
     return [];

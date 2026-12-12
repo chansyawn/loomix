@@ -1,0 +1,59 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { expect, test } from "vite-plus/test";
+import { hashTextKey } from "../../extraction/source/decode/tables.ts";
+import { readJson, writeJson } from "../../workflow/json.ts";
+import { projectMessages, syncMessages } from "./messages.ts";
+
+const size = { size: ["Codex_Creature_Size_CM", "[#0]厘", ["value"]] } as const;
+
+test("按文本键或哈希读四语原文，保留语言自己的空格和参数顺序", () => {
+  const catalogs = projectMessages(
+    (hash, locale) => {
+      if (hash === hashTextKey("Codex_Creature_Size_CM"))
+        return { "zh-Hans": "[#0]厘", "zh-Hant": "[#0]公分", en: "[#0] cm", ja: "[#0]cm" }[locale];
+      if (hash === 123)
+        return locale === "en" ? "<color=#ffaa00>[#1]</color> / [#0]" : "[#0] / [#1]";
+    },
+    { ...size, order: [123, "[#0] / [#1]", ["first", "second"]] },
+  );
+  expect(catalogs.map(({ messages }) => messages.size)).toEqual([
+    "{value}厘",
+    "{value}公分",
+    "{value} cm",
+    "{value}cm",
+  ]);
+  expect(catalogs.find(({ locale }) => locale === "en")?.messages.order).toBe("{second} / {first}");
+});
+
+test.each([null, "", "[empty]", "cm", "[#1]cm", "[#0][#0]", "[#0]{cm}", "<icon>[#0]"])(
+  "拒绝缺译、未知标记或参数不一致的文本 %s",
+  (invalid) => {
+    expect(() =>
+      projectMessages((_, locale) => (locale === "en" ? invalid : "[#0]厘"), size),
+    ).toThrow("en/size (Codex_Creature_Size_CM)");
+  },
+);
+
+test("简中原文变更时阻止自动套用旧映射", () => {
+  expect(() => projectMessages(() => "[#0]米", size)).toThrow("客户端原文变化");
+});
+
+test("校验模式只报告差异，写入前检查所有语言的重名，移除已撤销的映射", ({ onTestFinished }) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "loomix-messages-"));
+  onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const catalogs = projectMessages(() => "[#0]厘", size);
+  for (const { locale } of catalogs) writeJson(path.join(directory, `${locale}.json`), {});
+  const file = path.join(directory, "client", "zh-Hans.json");
+  writeJson(file, { stale: "旧文案" });
+  expect(() => syncMessages(catalogs, false, directory)).toThrow("zh-Hans/stale");
+  const manual = path.join(directory, "ja.json");
+  writeJson(manual, { size: "冲突" });
+  expect(() => syncMessages(catalogs, true, directory)).toThrow("ja/size");
+  expect(readJson(file)).toEqual({ stale: "旧文案" });
+  writeJson(manual, {});
+  expect(syncMessages(catalogs, true, directory)).toHaveLength(5);
+  expect(readJson(file)).toEqual({ size: "{value}厘" });
+  expect(syncMessages(catalogs, false, directory)).toEqual([]);
+});

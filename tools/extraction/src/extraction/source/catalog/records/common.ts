@@ -80,17 +80,17 @@ export function buildCommon(
     "description_not_configured_or_textmap_missing",
   );
 
-  const quality = ui ? tables.uint(ui, fields.ui.quality, 0) : null;
-  if (quality !== null && !vocabulary.qualityLabels.has(quality))
-    throw new Error(`Unknown quality ${quality}`);
+  const rarity = ui ? tables.uint(ui, fields.ui.rarity, 0) : null;
+  if (rarity !== null && !vocabulary.rarityLabels.has(rarity))
+    throw new Error(`Unknown rarity ${rarity}`);
   builder.put(
-    "quality",
-    quality,
+    "rarity",
+    rarity,
     [
-      evidence(context, ui, fields.ui.quality),
+      evidence(context, ui, fields.ui.rarity),
       ...tables
-        .rows(profile.roots.qualities)
-        .filter((row) => tables.uint(row, 1, 0) === quality)
+        .rows(profile.roots.rarities)
+        .filter((row) => tables.uint(row, 1, 0) === rarity)
         .map((row) => evidence(context, row, 1)),
     ],
     "no_ui_record",

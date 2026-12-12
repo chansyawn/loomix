@@ -7,7 +7,7 @@ import { neighborPlaceFields, neighborProfileFields } from "./overview-fields";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { NeighborPreferences } from "./preferences";
 import { NeighborStories } from "./reading";
-import { NeighborFriendshipSection } from "./friendship-section";
+import { NeighborBondSection } from "./bond-section";
 import { NeighborHouseSection } from "./house-section";
 
 export function NeighborDetailPage({
@@ -30,11 +30,11 @@ export function NeighborDetailPage({
       title: m.house(),
       content: <NeighborHouseSection stages={neighbor.house.stages} />,
     });
-  if (neighbor.friendshipLevels.length)
+  if (neighbor.bondLevels.length)
     sections.push({
-      id: "friendship",
-      title: m.friendship(),
-      content: <NeighborFriendshipSection levels={neighbor.friendshipLevels} />,
+      id: "bond",
+      title: m.bond(),
+      content: <NeighborBondSection levels={neighbor.bondLevels} />,
     });
   if (neighbor.stories.length)
     sections.push({

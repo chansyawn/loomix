@@ -179,7 +179,7 @@ export function verifyCatalogSources(
   );
   const memberKinds: Record<string, string> = {
     furniture: "furniture",
-    dressUp: "dressUp",
+    clothing: "clothing",
     creatures: "creature",
     plants: "plant",
     dishes: "dish",
@@ -190,12 +190,12 @@ export function verifyCatalogSources(
     2: "plant",
     3: "dish",
     4: "furniture",
-    5: "dressUp",
+    5: "clothing",
     6: "material",
   };
   const collectionKinds: Record<string, string> = {
     家具套组: "furniture",
-    服装套组: "dressUp",
+    服装套组: "clothing",
     鱼套组: "creature",
     昆虫套组: "creature",
     赶海生物套组: "creature",
@@ -203,7 +203,7 @@ export function verifyCatalogSources(
     花套组: "plant",
     烹饪套组: "dish",
   };
-  const playerDressUpIds = new Set<number>();
+  const playerClothingIds = new Set<number>();
   for (const id of expectedBase) {
     const item = dataset.catalog.items.find((entry) => entry.id === id);
     const collection = dataset.catalog.collections.find((entry) => entry.id === id);
@@ -215,11 +215,11 @@ export function verifyCatalogSources(
     const row = main.get(id);
     assert.ok(row);
     assert.equal(record.name, text(tables.text(row, 1)), `Independent name ${id}`);
-    assert.ok("quality" in record);
+    assert.ok("rarity" in record);
     assert.equal(
-      record.quality,
+      record.rarity,
       ui.has(id) ? tables.uint(ui.get(id), 15, 0) : null,
-      `Independent quality ${id}`,
+      `Independent rarity ${id}`,
     );
     const override = manual.entries.find((entry) => entry.id === id);
     const encyclopedia = tables.rows(profile.roots.content).find((row) => tables.id(row) === id);
@@ -245,8 +245,8 @@ export function verifyCatalogSources(
       kind = categories[0]!;
       assert.ok(collection);
       assert.equal(collection.memberKind, kind, `Independent collection classification ${id}`);
-      const { furniture, dressUp, ui } = profile.roots;
-      const table = kind === "furniture" ? furniture : kind === "dressUp" ? dressUp : ui;
+      const { furniture, clothing, ui } = profile.roots;
+      const table = kind === "furniture" ? furniture : kind === "clothing" ? clothing : ui;
       const field = table === ui ? 35 : 9;
       const members = new Set<number>();
       for (const sourceTable of new Set([ui, table]))
@@ -277,8 +277,8 @@ export function verifyCatalogSources(
     }
     assert.ok(item && item.kind !== "reference");
     assert.equal(item.kind, kind, `Independent item classification ${id}`);
-    if (kind === "dressUp") playerDressUpIds.add(id);
-    if (item.kind === "plant" || item.kind === "dressUp") {
+    if (kind === "clothing") playerClothingIds.add(id);
+    if (item.kind === "plant" || item.kind === "clothing") {
       const tab = tables
         .rows(profile.roots.categories)
         .find((row) => tables.uint(row, 3) === subgroupId);
@@ -300,7 +300,7 @@ export function verifyCatalogSources(
         subgroupId === 302 ? "flower" : subgroupId === 301 ? "crop" : undefined,
       );
     if (item.kind === "appearance") assert.equal(!!item.hairstyle, hairstyle);
-    if (item.kind === "dressUp") assert.equal(!!item.toolSkin, subgroupId === 511);
+    if (item.kind === "clothing") assert.equal(!!item.toolSkin, subgroupId === 511);
   }
   const allowed = readJson<{ id: number; name: string }[]>(
     path.join(source, "neighbor-allowlist.json"),
@@ -321,7 +321,7 @@ export function verifyCatalogSources(
     const npc = tables.uint(row, 1),
       player = tables.uint(row, profile.fields.neighborOutfitModels + 4);
     if (npc !== null && !allowedIds.has(npc)) return [];
-    if (id >= 1_000_000 && player !== null && playerDressUpIds.has(player)) return [id];
+    if (id >= 1_000_000 && player !== null && playerClothingIds.has(player)) return [id];
     return npc !== null && wardrobeItemIds.has(id) ? [id] : [];
   });
   assert.deepEqual(
@@ -395,9 +395,9 @@ export function verifyCatalogSources(
         `Independent stage description ${item.id}`,
       );
       assert.equal(
-        item.quality,
+        item.rarity,
         ui.has(item.id) ? tables.uint(ui.get(item.id), 15, 0) : null,
-        `Independent stage quality ${item.id}`,
+        `Independent stage rarity ${item.id}`,
       );
     }
     const type = types.get(tables.uint(row, 2, 0));

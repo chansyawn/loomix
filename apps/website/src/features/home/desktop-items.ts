@@ -1,8 +1,8 @@
 import { neighborsItem } from "../neighbors/navigation";
 import { starseaItem } from "../starsea/navigation";
 import { vignettesItem } from "../vignettes/navigation";
-import { catalogItem, omnidexNavigation } from "../omnidex/list-navigation";
-import { shopsItem, toolsNavigation } from "../tools/navigation";
+import { omnidexItem, omnidexNavigation } from "../omnidex/list-navigation";
+import { shopsItem, toolsNavigation } from "@/features/site-shell/tools-navigation";
 
 const artwork = import.meta.glob<string>("../../assets/home/*.webp", {
   eager: true,
@@ -10,19 +10,19 @@ const artwork = import.meta.glob<string>("../../assets/home/*.webp", {
   query: "?url",
 });
 const entries = [
-  catalogItem,
+  omnidexItem,
   neighborsItem,
   starseaItem,
   vignettesItem,
   ...toolsNavigation.items.filter((item) => item.to !== shopsItem.to),
   shopsItem,
-  ...omnidexNavigation.items.filter((item) => item.to !== catalogItem.to),
+  ...omnidexNavigation.items.filter((item) => item.to !== omnidexItem.to),
 ];
 
 export const desktopApps = () =>
   entries.map(({ to, title, icon }) => ({
     to,
-    title: to === catalogItem.to ? omnidexNavigation.title : title,
+    title: to === omnidexItem.to ? omnidexNavigation.title : title,
     icon,
     artwork: artwork[`../../assets/home${to}.webp`],
   }));

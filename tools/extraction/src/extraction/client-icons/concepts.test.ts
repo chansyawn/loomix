@@ -17,7 +17,7 @@ test("投影保留同名家具子类的每行原图和页签组编号", () => {
     difficulties: [],
     habits: [],
     giftPreferences: [],
-    dressUpParts: [],
+    clothingParts: [],
     fertilizer: [],
     dishes: [],
     furnitureCategories: [first, second, first].map((subcategoryIcon, index) => ({

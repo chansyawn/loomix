@@ -1,9 +1,9 @@
-import { ingredientUsage } from "../ingredients/model";
-import type { CatalogEntryRow } from "../data/catalog";
-import type { CatalogDetailData } from "./data";
+import { ingredientUsage } from "@/features/dishes/ingredients/model";
+import type { OmnidexEntryRow } from "../data/omnidex";
+import type { OmnidexDetailData } from "./data";
 import { overviewTags } from "./overview-tags";
 
-export function entryOverview(data: CatalogDetailData, { record }: CatalogEntryRow) {
+export function entryOverview(data: OmnidexDetailData, { record }: OmnidexEntryRow) {
   if ("memberKind" in record)
     return {
       tagGroups: [],

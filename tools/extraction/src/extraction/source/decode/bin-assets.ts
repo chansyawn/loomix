@@ -10,7 +10,7 @@ import type { BinDataAsset, IndexedAsset } from "../../types.ts";
 
 export const binDataNames = new Set([
   ...Object.values(profile.binData),
-  ...profile.friendshipChapters.flatMap(({ asset, entries }) => [asset, ...entries]),
+  ...profile.bondChapters.flatMap(({ asset, entries }) => [asset, ...entries]),
 ]);
 
 export async function exportBinData(

@@ -71,7 +71,7 @@ export function indexConceptImages(
     difficulties: recordIndex(records.difficulties, resolve),
     cookware: recordIndex(records.cookware, resolve, "original"),
     habits: recordIndex(records.habits, resolve, "original", (name) => name.replace(/出没$/, "")),
-    dressUpParts: recordIndex(records.dressUpParts, resolve),
+    clothingParts: recordIndex(records.clothingParts, resolve),
     giftPreferences: recordIndex(records.giftPreferences, resolve),
     fertilizer: recordIndex(records.fertilizer, resolve),
   };

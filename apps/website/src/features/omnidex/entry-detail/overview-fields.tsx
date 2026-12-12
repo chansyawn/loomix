@@ -4,20 +4,20 @@ import {
   type DetailField,
   type DetailFieldGroup,
 } from "@/features/wiki-pages/detail-page/detail-fields";
-import { ingredientFiltersForTag } from "../ingredients/search";
-import { categoryNames, type CatalogEntryRow } from "../data/catalog";
+import { ingredientFiltersForTag } from "@/features/dishes/ingredients/search";
+import { categoryNames, type OmnidexEntryRow } from "../data/omnidex";
 import { collectionLabels } from "../collection-labels";
-import { catalogRelationEntry } from "../detail-relations";
+import { omnidexRelationEntry } from "../detail-relations";
 import type { EntryOverview } from "./entry-overview";
-import { catalogTagField } from "./overview-tags";
-import type { CatalogDetailPresentation } from "./catalog-detail-presentation";
-import { qualityNames } from "@/features/omnidex/quality";
+import { omnidexTagField } from "./overview-tags";
+import type { OmnidexDetailPresentation } from "./omnidex-detail-presentation";
+import { rarityNames } from "@/features/omnidex/rarity";
 
-export function CatalogTitleMetadata({
+export function OmnidexTitleMetadata({
   row,
   classification,
 }: {
-  row: CatalogEntryRow;
+  row: OmnidexEntryRow;
   classification?: string | null;
 }) {
   const category =
@@ -31,12 +31,12 @@ export function CatalogTitleMetadata({
         classification && classification !== category ? `${category} / ${classification}` : category
       }
     >
-      {row.quality === null ? (
-        m.missing_quality()
+      {row.rarity === null ? (
+        m.missing_rarity()
       ) : (
         <>
-          <span className="sr-only">{m.quality()}</span>
-          {qualityNames[row.quality]()}
+          <span className="sr-only">{m.rarity()}</span>
+          {rarityNames[row.rarity]()}
         </>
       )}
     </DetailTitleMetadata>
@@ -45,7 +45,7 @@ export function CatalogTitleMetadata({
 
 export function overviewFieldGroups(
   overview: EntryOverview,
-  presentation: CatalogDetailPresentation,
+  presentation: OmnidexDetailPresentation,
   {
     basicFields = [],
     acquisitionFields = [],
@@ -81,26 +81,28 @@ export function overviewFieldGroups(
         },
       })),
     });
-  if (overview.filterTags.length) tags.push(catalogTagField(m.filter_tags(), overview.filterTags));
+  if (overview.filterTags.length) tags.push(omnidexTagField(m.filter_tags(), overview.filterTags));
   const fields = [...(presentation.classificationFields ?? [])];
   const attributes: DetailField[] = [];
   for (const group of overview.tagGroups) {
     const target = group.classification ? fields : attributes;
-    target.push(catalogTagField(group.label, group.tags));
+    target.push(omnidexTagField(group.label, group.tags));
   }
   const first = overview.memberships[0];
   if (first) {
-    const { group, anchor } = collectionLabels[first.kind];
+    const labels = collectionLabels[first.kind];
+    const { group, anchor } = labels;
+    const groups = "groups" in labels ? labels.groups : group;
     fields.push({
       kind: "entries",
       label: m.belongs_to_group({ group }),
       anchor,
-      moreLabel: m.group_others({ group }),
+      moreLabel: m.group_others({ group: groups }),
       value: overview.memberships.map((group) => ({
-        ...catalogRelationEntry(group),
+        ...omnidexRelationEntry(group),
         image: group.image ?? undefined,
       })),
-      note: overview.hasUnconfirmedMembership ? m.other_memberships({ group }) : undefined,
+      note: overview.hasUnconfirmedMembership ? m.other_memberships({ group: groups }) : undefined,
       fullWidth: overview.memberships.length > 1 || overview.hasUnconfirmedMembership,
     });
   }

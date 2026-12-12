@@ -3,11 +3,11 @@ import { canonicalUrl, type StaticRoutePath } from "./head";
 
 export const sitemapPaths = [
   "/",
-  "/catalog",
+  "/omnidex",
   "/furniture",
   "/plants",
   "/creatures",
-  "/dress-up",
+  "/clothing",
   "/dishes",
   "/miscellaneous",
   "/neighbors",

@@ -3,7 +3,7 @@ import type { Catalog } from "@loomix/schema/catalog";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
 import { neighborAvatar } from "../neighbors/portrait";
-import { hasCatalogItemDetail } from "../omnidex/data/catalog";
+import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
 import { indexListedItems } from "../omnidex/data/listed-items";
 import { createCardProjector } from "../omnidex/cards/data";
 
@@ -93,7 +93,7 @@ export function toStarseaList(starsea: Starsea, imageIndex: ImageIndex) {
 export type StarseaList = ReturnType<typeof toStarseaList>;
 export type StarseaIslet = StarseaList["islets"][number];
 
-export function starseaDetailImageAspect(illustrated: boolean) {
+export function isletDetailImageAspect(illustrated: boolean) {
   return illustrated ? "aspect-video" : "aspect-2/1";
 }
 
@@ -160,7 +160,7 @@ export function itemExplorationHints(
   });
 }
 
-export function toStarseaDetail(
+export function toIsletDetail(
   isletId: number,
   starsea: Starsea,
   imageIndex: ImageIndex,
@@ -208,4 +208,4 @@ export function toStarseaDetail(
   };
 }
 
-export type StarseaDetail = NonNullable<ReturnType<typeof toStarseaDetail>>;
+export type IsletDetail = NonNullable<ReturnType<typeof toIsletDetail>>;

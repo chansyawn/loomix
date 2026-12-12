@@ -13,7 +13,7 @@ import {
   type ShopId,
 } from "@loomix/schema/catalog";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
-import { catalogCategory, type CatalogCategory } from "@/features/omnidex/category";
+import { omnidexCategory, type OmnidexCategory } from "@/features/omnidex/category";
 import { createCardProjector, type CardReference } from "@/features/omnidex/cards/data";
 import { indexListedItems } from "@/features/omnidex/data/listed-items";
 import { cardReferenceLocation } from "@/features/omnidex/entry-location";
@@ -33,7 +33,7 @@ import {
 export type ShopRow = {
   id: number;
   name: string;
-  category: CatalogCategory;
+  category: OmnidexCategory;
   clothing: { category: Choice | null; wearer: "player" | "neighbor" } | null;
   image: string | null;
   hasDetail: boolean;
@@ -55,7 +55,7 @@ export type ShopView = {
 function wardrobeCategory(item: ListedItem, tags: GameplayTagIndex): Choice | null {
   if (item.kind === "neighborOutfit" && item.slotName)
     return { value: "slot-" + item.slotId, label: item.slotName };
-  if (item.kind === "dressUp" && item.omnidexTab)
+  if (item.kind === "clothing" && item.omnidexTab)
     return { value: "tab-" + item.omnidexTab.id, label: item.omnidexTab.label };
   if (item.kind === "appearance") {
     const tag = item.tagIds
@@ -91,9 +91,9 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: Ga
     const row: ShopRow = {
       id: item.id,
       name: item.name,
-      category: catalogCategory(item),
+      category: omnidexCategory(item),
       clothing:
-        kind === "dressUp" || kind === "appearance" || kind === "neighborOutfit"
+        kind === "clothing" || kind === "appearance" || kind === "neighborOutfit"
           ? {
               category: wardrobeCategory(item, tags),
               wearer: kind === "neighborOutfit" ? "neighbor" : "player",

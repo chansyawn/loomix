@@ -72,7 +72,9 @@ export function PurchaseQuotes({
               </span>
             )}
             {!glenns && note && (
-              <span className="ml-1 text-xs text-muted-foreground">（{note}）</span>
+              <span className="ml-1 text-xs text-muted-foreground">
+                {m.parenthetical_note({ note })}
+              </span>
             )}
           </li>
         );

@@ -1,0 +1,201 @@
+import { m } from "@/paraglide/messages.js";
+import { groupForColors } from "./model";
+import type {
+  DyeFlower,
+  DyeGroup,
+  HairDyeingData,
+  DyeRecipe,
+  FlowerDyeing,
+  MatchedFlower,
+} from "./model";
+
+type FlowerPick = { kind: "cell"; familyId: number | null; tag: string };
+export type MatrixPick =
+  | FlowerPick
+  | { kind: "recipe"; recipe: DyeRecipe }
+  | { kind: "target"; groupId: number | null }
+  | { kind: "rarity"; rarity: number | null };
+
+export interface MatrixSelection {
+  targetId: number | null;
+  rarity: number | null;
+  choice: DyeRecipe | null;
+  flower: FlowerPick | null;
+}
+
+export const allColors: MatrixSelection = {
+  targetId: null,
+  rarity: null,
+  choice: null,
+  flower: null,
+};
+export const shortColorName = (tag: string) => tag.replace(/色系?$|系$/u, "") || tag;
+
+export function recipeKey(recipe: DyeRecipe) {
+  return recipe.kind === "single" ? recipe.tag : JSON.stringify([recipe.first, recipe.second]);
+}
+export function recipeName(data: FlowerDyeing, recipe: DyeRecipe) {
+  const color = (key: string) => shortColorName(data.colorLabels.get(key)!);
+  return recipe.kind === "single"
+    ? m.single_flower_color({ color: color(recipe.tag) })
+    : `${color(recipe.first)}＋${color(recipe.second)}`;
+}
+
+export interface FlowerDyeingResult {
+  group: DyeGroup;
+  single: boolean;
+  partners: { tag: string; flowers: DyeFlower[] }[];
+}
+
+export function flowerDyeingResults(
+  data: FlowerDyeing,
+  flower: MatchedFlower,
+  rarity: number | null,
+): FlowerDyeingResult[] {
+  if (rarity !== null && flower.rarity !== rarity) return [];
+  const results = new Map<number, FlowerDyeingResult>();
+  const single = groupForColors(data, flower.tag);
+  if (single) results.set(single.id, { group: single, single: true, partners: [] });
+  for (const tag of data.colors) {
+    const group = groupForColors(data, flower.tag, tag);
+    if (!group) continue;
+    const flowers = data.flowersByColor
+      .get(tag)!
+      .filter(
+        (partner) => partner.id !== flower.id && (rarity === null || partner.rarity === rarity),
+      );
+    if (!flowers.length) continue;
+    const result = results.get(group.id) ?? { group, single: false, partners: [] };
+    result.partners.push({ tag: data.colorLabels.get(tag)!, flowers });
+    results.set(group.id, result);
+  }
+  return [...results.values()];
+}
+
+export function usesColor(recipe: DyeRecipe, tag: string) {
+  return recipe.kind === "single"
+    ? recipe.tag === tag
+    : recipe.first === tag || recipe.second === tag;
+}
+
+export function flowerDyeingUses(data: FlowerDyeing, itemId: number) {
+  const flower = data.flowersById.get(itemId);
+  if (!flower) return null;
+  const results = flowerDyeingResults(data, flower, null);
+  return results.length ? { tag: data.colorLabels.get(flower.tag)!, results } : null;
+}
+
+export function matchesRarity(recipe: DyeRecipe, rarity: number | null) {
+  return rarity === null || recipe.rarities.includes(rarity);
+}
+
+export function canPickRecipe(recipe: DyeRecipe, { targetId, rarity, flower }: MatrixSelection) {
+  if (!recipe.group || !matchesRarity(recipe, rarity)) return false;
+  if (targetId === null && !flower) return true;
+  return (
+    recipe.count > 0 &&
+    (targetId === null || targetId === recipe.group.id) &&
+    (!flower || usesColor(recipe, flower.tag))
+  );
+}
+
+export function allowedFlowerTags(
+  data: HairDyeingData,
+  { targetId, choice, rarity }: MatrixSelection,
+) {
+  if (choice) {
+    if (!choice.count) return new Set<string>();
+    return new Set(choice.kind === "single" ? [choice.tag] : [choice.first, choice.second]);
+  }
+  if (targetId === null) return null;
+  const tags = new Set<string>();
+  for (const recipe of data.availableRecipes) {
+    if (recipe.group?.id !== targetId || !matchesRarity(recipe, rarity)) continue;
+    if (recipe.kind === "single") tags.add(recipe.tag);
+    else {
+      tags.add(recipe.first);
+      tags.add(recipe.second);
+    }
+  }
+  return tags;
+}
+
+export function pickMatrixItem(
+  data: HairDyeingData,
+  selection: MatrixSelection,
+  pick: MatrixPick,
+): MatrixSelection {
+  switch (pick.kind) {
+    case "target":
+      return { ...allColors, targetId: pick.groupId, rarity: selection.rarity };
+    case "rarity":
+      return { ...allColors, targetId: selection.targetId, rarity: pick.rarity };
+    case "cell": {
+      const allowed = allowedFlowerTags(data, selection);
+      if ((allowed && !allowed.has(pick.tag)) || !flowerPreview(data, pick, selection.rarity))
+        return selection;
+      const current = selection.flower;
+      const same = current?.tag === pick.tag && current.familyId === pick.familyId;
+      return { ...selection, flower: same ? null : pick };
+    }
+    case "recipe":
+      if (!canPickRecipe(pick.recipe, selection)) return selection;
+      if (selection.choice === pick.recipe)
+        return {
+          ...selection,
+          choice: null,
+          flower: selection.targetId === null ? selection.flower : null,
+        };
+      return { ...selection, choice: pick.recipe };
+  }
+}
+
+export function recipePreview(data: HairDyeingData, selection: MatrixSelection) {
+  const recipe = selection.choice;
+  if (recipe?.group) {
+    return {
+      label: `${recipeName(data, recipe)} → ${recipe.group.name}${recipe.count ? "" : m.dye_missing_suffix()}`,
+      summary: null,
+      swatches: recipe.group.swatches,
+    };
+  }
+  if (selection.targetId === null && selection.rarity === null && !selection.flower) return null;
+  const target = data.targets.find((entry) => entry.id === selection.targetId);
+  const count = data.availableRecipes.filter((entry) => canPickRecipe(entry, selection)).length;
+  if (selection.flower) {
+    const match = m.dye_match({ color: data.colorLabels.get(selection.flower.tag)! });
+    return {
+      label: target ? `${target.name} · ${match}` : match,
+      summary: m.dye_recipe_count({ count }),
+      swatches: target?.swatches ?? null,
+    };
+  }
+  if (!target)
+    return { label: m.current_rarity(), summary: m.dye_recipe_count({ count }), swatches: null };
+  return {
+    label: target.name,
+    summary: m.recipe_shade_count({ count, shades: target.swatches.length }),
+    swatches: target.swatches,
+  };
+}
+
+export function flowersForRarity(flowers: DyeFlower[], rarity: number | null) {
+  return rarity === null ? flowers : flowers.filter((flower) => flower.rarity === rarity);
+}
+
+export function flowerPreview(
+  data: HairDyeingData,
+  flower: FlowerPick | null,
+  rarity: number | null = null,
+) {
+  if (!flower) return null;
+  const family = data.families.find((entry) => entry.id === flower.familyId);
+  const flowers = flowersForRarity(family?.flowersByColor.get(flower.tag) ?? [], rarity);
+  return family && flowers.length
+    ? {
+        label: `${family.name} · ${m.dye_match({ color: data.colorLabels.get(flower.tag)! })}`,
+        summary: m.variety_count({ count: flowers.length }),
+        flowers,
+      }
+    : null;
+}

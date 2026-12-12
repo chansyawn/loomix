@@ -125,7 +125,7 @@ test.each([
   "zh-CN/dataset.json",
   "image-index.json",
   "zh-CN/search-index.json",
-  "zh-CN/details/catalog/1.json",
+  "zh-CN/omnidex/details/1.json",
   "image-inventory.json",
 ])("rejects changed bytes in %s", async (file) => {
   const { files, request } = await fixture();
@@ -186,7 +186,7 @@ test("公网验收读取全量资料、图片索引和所有声明的派生文�
 
 test("预览逐语言抽查索引、列表和详情，其他文档的缺失仍由全量验收发现", async () => {
   const { files, request, manifestSha256 } = await fixture();
-  files.delete("zh-CN/lists/catalog.json");
+  files.delete("zh-CN/omnidex/index.json");
   const counted = vi.fn(request);
   await expect(
     verifyPublishedSamples(base, counted, "https://loomix.fun", manifestSha256),
@@ -196,20 +196,20 @@ test("预览逐语言抽查索引、列表和详情，其他文档的缺失仍�
       "/releases/r1/_complete.json",
       "/releases/r1/resource-manifest.json",
       ...["zh-CN", "zh-Hant", "en", "ja"].flatMap((locale) => [
-        `/releases/r1/${locale}/lists/plants/items.json`,
-        `/releases/r1/${locale}/details/catalog/1.json`,
+        `/releases/r1/${locale}/plants/items.json`,
+        `/releases/r1/${locale}/omnidex/details/1.json`,
         `/releases/r1/${locale}/search-index.json`,
       ]),
       "/releases/r1/image-inventory.json",
       `/${remoteImageKey}`,
     ].sort(),
   );
-  await expect(verifyPublishedRelease(base, request)).rejects.toThrow("lists/catalog.json");
+  await expect(verifyPublishedRelease(base, request)).rejects.toThrow("omnidex/index.json");
 });
 
 test.each([
-  ["zh-CN/details/catalog/1.json", "HTTP 404"],
-  ["zh-CN/lists/plants/items.json", "校验失败"],
+  ["zh-CN/omnidex/details/1.json", "HTTP 404"],
+  ["zh-CN/plants/items.json", "校验失败"],
   ["zh-CN/search-index.json", "CORS"],
   [remoteImageKey, "Public image verification failed"],
 ])("预览抽查拒绝错误样本 %s", async (file, error) => {

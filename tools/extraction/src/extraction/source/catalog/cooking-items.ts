@@ -53,7 +53,7 @@ export function readCookingItems(
       const name = plainText(tables.text(main, 1));
       if (!name) throw new Error(`Missing cooking recipe item name ${id}`);
       const description = plainText(tables.text(ui, 27));
-      const quality = ui ? tables.uint(ui, 15, 0) : null;
+      const rarity = ui ? tables.uint(ui, 15, 0) : null;
       const relation = evidenceSources(sources);
       const uiSource = (fields: number[]): EvidenceSource[] =>
         ui
@@ -64,7 +64,7 @@ export function readCookingItems(
         ["productId", productId, relation],
         ["name", name, evidenceSources(localizedSources(tables, main, [1]))],
         ["description", description, evidenceSources(localizedSources(tables, ui, [27]))],
-        ["quality", quality, uiSource([0, 15])],
+        ["rarity", rarity, uiSource([0, 15])],
       ] as const) {
         proofs.push({
           owner: "item",
@@ -81,7 +81,7 @@ export function readCookingItems(
         id,
         name,
         description,
-        quality,
+        rarity,
         productId,
         tagIds: tagIds(id),
         image: { use: cardIcon(context, images, id, ui, uiSource([0, 5, 4])) },

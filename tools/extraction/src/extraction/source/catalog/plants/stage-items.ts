@@ -117,7 +117,7 @@ export function readPlantStages(
       const name = plainText(tables.text(row, 1));
       if (!row || !name) throw new Error(`Missing plant stage identity ${id}`);
       const description = plainText(tables.text(ui, 27));
-      const quality = ui ? tables.uint(ui, 15, 0) : null;
+      const rarity = ui ? tables.uint(ui, 15, 0) : null;
       const localized = (entry: TableRow | undefined, fields: number[]) =>
         localizedSources(tables, entry, fields).map(({ file, table, rowOffset, fields }) => ({
           kind: "table" as const,
@@ -135,7 +135,7 @@ export function readPlantStages(
             ]),
         ["name", name, localized(row, [0, 1])],
         ["description", description, localized(ui, [0, 27])],
-        ["quality", quality, ui ? [source(ui, [0, 15])] : []],
+        ["rarity", rarity, ui ? [source(ui, [0, 15])] : []],
       ] as const) {
         proofs.push({
           owner: "item",
@@ -167,7 +167,7 @@ export function readPlantStages(
         id,
         name,
         description,
-        quality,
+        rarity,
         tagIds: tagIds(id),
         image: { use },
       };

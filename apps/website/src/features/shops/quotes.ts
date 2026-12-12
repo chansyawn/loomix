@@ -82,7 +82,7 @@ export function purchaseSourceLabels(shop: Shop, offers: readonly PurchaseOffer[
     const ids = tabsByKind.get(kind);
     if (!ids) return [];
     const tabs = shop.tabs?.filter(({ id }) => ids.has(id)).map((tab) => tab.name) ?? [];
-    return [tabs.length ? `${name} · ${tabs.join("、")}` : name];
+    return [tabs.length ? `${name} · ${tabs.join(m.list_separator())}` : name];
   });
 }
 
@@ -107,7 +107,7 @@ export function formatPurchasePrice(price: PurchasePrice, currency?: string): st
   const unit = currency ? ` ${currency}` : "";
   if (price.kind === "fixed") return `${price.amount}${unit}`;
   const labels = purchasePriceTiers(price).map(({ label, amount }) => `${label} ${amount}${unit}`);
-  return m.price_today({ labels: labels.join("，") });
+  return m.price_today({ labels: labels.join(m.clause_separator()) });
 }
 
 export type ShopRecycleQuote = {

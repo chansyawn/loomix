@@ -11,14 +11,14 @@ function fixture() {
   const base = {
     description: null,
     image: null,
-    quality: null,
+    rarity: null,
     tagIds: [],
     acquisitionHints: null,
   };
   const items: Item[] = [
     { ...base, id: 101, name: "舞台", kind: "material" },
-    { ...base, id: 102, name: "短袜", kind: "dressUp" },
-    { ...base, id: 103, name: "提灯", kind: "dressUp" },
+    { ...base, id: 102, name: "短袜", kind: "clothing" },
+    { ...base, id: 103, name: "提灯", kind: "clothing" },
     {
       ...base,
       id: 104,
@@ -60,7 +60,7 @@ function fixture() {
   const rows: Row[] = [];
   const add = (root: number, cells: Cells) =>
     rows.push({ root, rowOffset: rows.length + 1, cells });
-  const { ui, dressUp, recipes, items: main } = profile.roots;
+  const { ui, clothing, recipes, items: main } = profile.roots;
   add(ui, { 0: 101, 14: 52 });
   add(ui, { 0: 101, 14: 52 });
   add(ui, { 0: 102, 14: 42, 37: 105 });
@@ -75,8 +75,8 @@ function fixture() {
   add(main, { 0: 200014 });
   add(674, { 0: 1 });
   add(674, { 0: 8 });
-  add(dressUp, { 0: 102 });
-  add(dressUp, { 0: 103 });
+  add(clothing, { 0: 102 });
+  add(clothing, { 0: 103 });
   add(recipes, { 0: 8000, 4: 105 });
   add(651, { 0: 7, 2: Math.fround(1), 3: Math.fround(1.1), 4: Math.fround(1.3) });
   add(651, { 0: 7, 1: 1, 2: Math.fround(1), 3: Math.fround(1.1), 4: Math.fround(1.3) });

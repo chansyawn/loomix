@@ -27,7 +27,7 @@ const appearance = {
   description: null,
   category: null,
   tagIds: [],
-  quality: null,
+  rarity: null,
 };
 function setup(duplicate = false) {
   const config = (id: number, target: number | null) => [id, null, null, target, null, "CardBase"];

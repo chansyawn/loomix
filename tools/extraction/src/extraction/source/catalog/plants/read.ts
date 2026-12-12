@@ -30,7 +30,7 @@ function seedObservation(context: PlantingContext, id: number, display: TableRow
     id,
     name: plantingItemName(context, id),
     description: plainText(tables.text(display, fields.description)),
-    quality: display ? tables.uint(display, fields.quality, 0) : null,
+    rarity: display ? tables.uint(display, fields.rarity, 0) : null,
     image: null,
     growthId: id,
   };
@@ -74,7 +74,7 @@ function recordEvidence(
       localizedSources(tables, main.get(seed.id), field === "id" ? [0] : [0, 1]),
     );
   put("seed", "growthId", seed.growthId, sources);
-  for (const field of ["description", "quality"] as const)
+  for (const field of ["description", "rarity"] as const)
     put(
       "seed",
       field,
@@ -171,7 +171,7 @@ export function readPlantings(context: PlantingContext) {
   const fields = profile.fields.ui;
   const displayRows = tables.byId(
     profile.roots.ui,
-    (row) => [tables.uint(row, fields.quality, 0), tables.uint(row, fields.description)],
+    (row) => [tables.uint(row, fields.rarity, 0), tables.uint(row, fields.description)],
     new Set(admitted.map(({ id }) => id)),
   );
   const seeds = admitted.map(({ id, crop, growth, sources }) => {

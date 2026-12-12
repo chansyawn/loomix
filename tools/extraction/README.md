@@ -70,6 +70,19 @@ vp run --no-cache resources verify --local
 
 缺少必需译文、同一字段出现冲突译文或配置与预期原文不符时，按报错中的语言、条目及字段复核来源。万礼馆等专名要核对短名与说明的对应关系。没有独立译文来源的已确认生物内联描述在其他语言留空，条目 ID 记在资源包 `validation.json` 的 `translations[].missingCreatureDescriptions` 中。换版后若补齐客户端文本，复核并移除相应例外。
 
+### 客户端固定文案
+
+[固定文案映射](src/resource-package/localization/message-sources.ts)按界面语境记录网站消息键、客户端 TextKey 或文本哈希、预期简中原文和可选的参数名。优先使用已确认的 TextKey。只知道哈希时，要核对四语原文与使用场景。图鉴条目和玩法标签仍按各自的配置提取。
+
+`refresh` 从本次提取结果同步四语文件到 [messages/client](../../apps/website/messages/client/)，再计算资源包标识。单独执行 `package` 会检查已提交的译文是否与提取结果一致。可单独检查，确认差异后加 `--write` 写入。
+
+```sh
+vp run @loomix/extraction#messages -- --extraction <提取结果ID或目录名>
+vp run @loomix/extraction#messages -- --extraction <提取结果ID或目录名> --write
+```
+
+[投影与校验](src/resource-package/localization/messages.ts)按编号把 `[#0]` 等参数映射为具名占位符，允许译文调整参数顺序。缺译、未知标记、参数不符、简中原文变化或与网站手写键重名时停止。先复核客户端来源和上下文，再修改映射并重新生成。把映射与四语文件一起提交。
+
 ## 玩法标签名称
 
 查资源包的 `validation.json` 中的 `gameplayTagNames`。`resolutions` 记录每个标签的枚举、客户端文本键与解析来源，`coverage` 按语言列出站点补译和仍缺名的 ID。对照提取结果的 `field-evidence.json` 可以定位到对应的 TextMap 行。客户端直接引用、去除多余空格的键和按枚举解析的键均由[标签名称解析](src/extraction/source/gameplay-tags/names.ts)处理。

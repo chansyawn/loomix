@@ -209,8 +209,8 @@ export async function verifyPublishedSamples(
   const locales = websiteViewLocales;
   const references = await Promise.all(
     locales.map(async (locale) => {
-      const prefix = `${locale}/details/catalog/`;
-      const listPath = viewFile(locale, "lists/plants/items");
+      const prefix = `${locale}/omnidex/details/`;
+      const listPath = viewFile(locale, "plants/items");
       const listFile = manifest.views.files.find(({ path }) => path === listPath);
       if (!listFile) throw new Error(`缺少网站资料文档：${listPath}`);
       const detailFile = manifest.views.files.find(({ path }) => path.startsWith(prefix));

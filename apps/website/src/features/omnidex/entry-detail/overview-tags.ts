@@ -1,21 +1,21 @@
 import { m } from "@/paraglide/messages.js";
 import type { GameplayTag } from "@loomix/schema/gameplay-tags";
-import { catalogSearchForTag } from "../browse/search";
+import { omnidexSearchForTag } from "../browse/search";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
-import { formatFurnitureSize, furnitureSizeTagName } from "../furniture/size";
-import type { CatalogEntryRow, CatalogIndex } from "../data/catalog";
+import { formatFurnitureSize, furnitureSizeTagName } from "@/features/furniture/size";
+import type { OmnidexEntryRow, OmnidexIndex } from "../data/omnidex";
 
 export type OverviewTag = { id: number | null; name: string; filterable: boolean };
 type TagGroup = { label: string; tags: OverviewTag[]; classification?: boolean };
 type DirectTag = { path: GameplayTag[]; tag: OverviewTag };
-type ItemRecord = Exclude<CatalogEntryRow["record"], { memberKind: string }>;
+type ItemRecord = Exclude<OmnidexEntryRow["record"], { memberKind: string }>;
 type DetailTags = {
   origin: OverviewTag[];
   furnitureType: OverviewTag[];
   furnitureSize: OverviewTag[];
 };
 
-export function catalogTagField(label: string, tags: readonly OverviewTag[]): DetailField {
+export function omnidexTagField(label: string, tags: readonly OverviewTag[]): DetailField {
   return {
     kind: "tags",
     label,
@@ -23,7 +23,7 @@ export function catalogTagField(label: string, tags: readonly OverviewTag[]): De
       key: id ?? name,
       name,
       destination:
-        filterable && id !== null ? { to: "/catalog", search: catalogSearchForTag(id) } : undefined,
+        filterable && id !== null ? { to: "/omnidex", search: omnidexSearchForTag(id) } : undefined,
     })),
   };
 }
@@ -56,7 +56,7 @@ function primaryTags(record: ItemRecord, direct: DirectTag[]) {
     branch("材质").map(({ tag }) => tag),
   );
   add(
-    m.art_style(),
+    m.style(),
     branch("艺术风格").map(({ tag }) => tag),
   );
 
@@ -83,7 +83,11 @@ function primaryTags(record: ItemRecord, direct: DirectTag[]) {
       mostSpecific(branch("烹饪原料").filter(({ path }) => path.length > 1)),
     );
   }
-  if (record.kind === "dressUp" || record.kind === "appearance" || record.kind === "neighborOutfit")
+  if (
+    record.kind === "clothing" ||
+    record.kind === "appearance" ||
+    record.kind === "neighborOutfit"
+  )
     add(
       m.outfit_design(),
       mostSpecific(branch("服装").filter(({ path }) => path.length > 2)),
@@ -111,7 +115,7 @@ function primaryTags(record: ItemRecord, direct: DirectTag[]) {
   return { tagGroups, detailTags };
 }
 
-export function overviewTags(data: CatalogIndex, record: ItemRecord) {
+export function overviewTags(data: OmnidexIndex, record: ItemRecord) {
   const direct = [...new Set(record.tagIds)].flatMap((id) => {
     const name = data.tagIndex.get(id).displayName;
     if (!name) return [];

@@ -64,7 +64,7 @@ export function createCardProjector(
   };
 }
 
-export function indexCatalogCards(catalog: Catalog, imageIndex: ImageIndex) {
+export function indexOmnidexCards(catalog: Catalog, imageIndex: ImageIndex) {
   const project = createCardProjector(
     new Map(catalog.items.map((item) => [item.id, item])),
     imageIndex,

@@ -26,7 +26,7 @@ export function localizedLabels(
 
 export interface Vocabulary {
   tagIndex: GameplayTagIndex;
-  qualityLabels: Map<number, string | null>;
+  rarityLabels: Map<number, string | null>;
   subgroups: Subgroup[];
   groupNames: Record<number, RecordType>;
   setTags: Record<string, RecordType>;
@@ -46,13 +46,13 @@ const GROUP_NAMES: Record<number, RecordType> = {
   2: "plants.item",
   3: "dishes.item",
   4: "furniture.item",
-  5: "dressUp.item",
+  5: "clothing.item",
   6: "miscellaneous.item",
 };
 
 const SET_TAGS: Record<string, RecordType> = {
   家具套组: "furniture.set",
-  服装套组: "dressUp.set",
+  服装套组: "clothing.set",
   鱼套组: "creatures.series",
   昆虫套组: "creatures.series",
   赶海生物套组: "creatures.series",
@@ -99,15 +99,15 @@ export function createVocabulary(
     return keys.length && values.every(Boolean) ? [...new Set(values)].join("，") : null;
   };
 
-  const qualityRows = tables.rows(profile.roots.qualities);
-  const qualityLabels = new Map(
-    qualityRows.map((row) => [tables.uint(row, 1, 0), tables.text(row, 2)]),
+  const rarityRows = tables.rows(profile.roots.rarities);
+  const rarityLabels = new Map(
+    rarityRows.map((row) => [tables.uint(row, 1, 0), tables.text(row, 2)]),
   );
   if (
-    [...qualityLabels].some(([id, label]) => !Number.isInteger(id) || !label) ||
-    qualityLabels.size !== 5
+    [...rarityLabels].some(([id, label]) => !Number.isInteger(id) || !label) ||
+    rarityLabels.size !== 5
   )
-    throw new Error("Quality enum changed");
+    throw new Error("Rarity enum changed");
 
   const subgroups = tables.rows(profile.roots.categories).map((row) => ({
     group: tables.id(row),
@@ -118,7 +118,7 @@ export function createVocabulary(
 
   return {
     tagIndex,
-    qualityLabels,
+    rarityLabels,
     subgroups,
     groupNames: GROUP_NAMES,
     setTags: SET_TAGS,

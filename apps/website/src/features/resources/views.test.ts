@@ -17,7 +17,7 @@ test("并发读取共享派生文档请求，失败后重试并记录实际计�
       finish: () => undefined,
     });
   });
-  const viewPath = "lists/vignettes";
+  const viewPath = "vignettes/index";
   const valid = JSON.stringify({
     viewPath,
     locale: "zh-CN",

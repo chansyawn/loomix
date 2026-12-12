@@ -130,8 +130,10 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
           .filter(({ shopId }) => shopId === "neighborWardrobe")
           .map(({ deliveredItemId }) => deliveredItemId),
       ),
-      playerDressUpIds: new Set(
-        [...context.scope.groups].filter(([, group]) => group === "dressUp.item").map(([id]) => id),
+      playerClothingIds: new Set(
+        [...context.scope.groups]
+          .filter(([, group]) => group === "clothing.item")
+          .map(([id]) => id),
       ),
     },
   });

@@ -7,7 +7,7 @@ test("小栖地列表只请求一份派生文档", async () => {
   const request = vi.fn(fixtureRequest(catalogFixture()));
   await expect(loadVignetteList(request)).resolves.toEqual([]);
   expect(request).toHaveBeenCalledExactlyOnceWith(
-    expect.stringMatching(/\/lists\/vignettes\.json$/),
+    expect.stringMatching(/\/vignettes\/index\.json$/),
   );
 });
 
@@ -17,7 +17,7 @@ test("非法及未收录的小栖地进入未找到状态", async () => {
   expect(request).not.toHaveBeenCalled();
   await expect(loadVignetteDetail("1", request)).rejects.toSatisfy(isNotFound);
   expect(request).toHaveBeenCalledExactlyOnceWith(
-    expect.stringMatching(/\/details\/vignettes\/1\.json$/),
+    expect.stringMatching(/\/vignettes\/details\/1\.json$/),
   );
 });
 

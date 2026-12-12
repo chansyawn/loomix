@@ -55,7 +55,7 @@ function cookingFixture(slots: CookingRecipe["slots"]): CookingRecipe {
 function fixture() {
   const { catalog } = catalogFixture({}, [
     { kind: "furniture", id: 1, name: "粉白陶瓷杯" },
-    { kind: "dressUp", id: 2, name: "露草农服", omnidexTab: { id: 504, label: "上装" } },
+    { kind: "clothing", id: 2, name: "露草农服", omnidexTab: { id: 504, label: "上装" } },
     { kind: "creature", id: 3, name: "虎斑蝶" },
     { kind: "creature", id: 4, name: "金翅雀鲷" },
     { kind: "dish", id: 5, name: "蒸海鲜" },
@@ -308,7 +308,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       inspoBoxId: null,
       recipe: { productId: 6, materials: null },
       front: { background: { assetId: "inspo-frame", variant: "card-background" } },
-      quality: 2,
+      rarity: 2,
     },
     {
       kind: "appearanceUnlockCard",
@@ -391,7 +391,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
           background: { file: "inspo-frame", width: 256, height: 256 },
           foreground: "bridge",
         },
-        location: { to: "/catalog/$id", params: { id: "6" }, hash: "inspo-cards" },
+        location: { to: "/omnidex/$id", params: { id: "6" }, hash: "inspo-cards" },
       },
     },
     {
@@ -399,7 +399,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       card: {
         kind: "appearanceUnlockCard",
         face: { background: { file: "appearance-frame" }, foreground: "hairstyle" },
-        location: { to: "/catalog/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
+        location: { to: "/omnidex/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
       },
     },
     {
@@ -407,7 +407,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       card: {
         kind: "cookingRecipeItem",
         face: { background: { file: "recipe" }, foreground: "dish" },
-        location: { to: "/catalog/$id", params: { id: "8" }, hash: "cooking-recipe-cards" },
+        location: { to: "/omnidex/$id", params: { id: "8" }, hash: "cooking-recipe-cards" },
       },
     },
     {
@@ -415,7 +415,7 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
       card: {
         kind: "appearanceUnlockCard",
         face: { background: null, foreground: "hairstyle" },
-        location: { to: "/catalog/$id", params: { id: "7" }, hash: undefined },
+        location: { to: "/omnidex/$id", params: { id: "7" }, hash: undefined },
       },
     },
   ]);
@@ -498,7 +498,7 @@ test("格连仅提供在售表中出现的类别，条件叠加后保留完整�
   const filters = shopFilterOptions(glenns);
   expect(filters.categories.map(({ value }) => value)).toEqual([
     "furniture",
-    "dressUp",
+    "clothing",
     "creatures",
     "dishes",
     "miscellaneous",
@@ -519,13 +519,13 @@ test("其他商店忽略不适用的条件", () => {
   const { glenns } = fixture();
   const other = { ...glenns, shop: { id: "loomixMart", name: "络米电视购" } } as const;
   const search = shopSearchSchema.parse({
-    category: "dressUp",
+    category: "clothing",
     quote: "purchase",
     wearer: "player",
   });
   expect(
     resolveShopSearch(search, shopSortOptions(glenns), shopFilterOptions(glenns)),
-  ).toMatchObject({ category: "dressUp", quote: "purchase", wearer: "" });
+  ).toMatchObject({ category: "clothing", quote: "purchase", wearer: "" });
   expect(resolveShopSearch(search, shopSortOptions(other), shopFilterOptions(other))).toMatchObject(
     { category: "", quote: "", wearer: "" },
   );

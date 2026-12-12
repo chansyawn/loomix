@@ -31,7 +31,7 @@ export const clientIconRecordsSchema = z.strictObject({
       subcategoryIcon: slot,
     })
     .array(),
-  dressUpParts: entry.array(),
+  clothingParts: entry.array(),
   fertilizer: z
     .strictObject({
       id,
@@ -61,7 +61,7 @@ export function clientIconSlots(records: ClientIconRecords): { image: ClientIcon
     ...records.habits,
     ...records.giftPreferences,
     ...records.omnidexTabs,
-    ...records.dressUpParts,
+    ...records.clothingParts,
   ];
   return [
     ...single.map((entry) => entry.icon),
