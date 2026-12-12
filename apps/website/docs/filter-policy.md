@@ -26,7 +26,9 @@
 
 ## 食材筛选
 
-菜肴图鉴的「食材」页签与「所需食材」筛选共用[食材分组配置](../src/features/dishes/ingredients/tag-filter-policy.ts)。客户端内部标签 `食材_品阶` 对应「食材品质」筛选，和物品的稀有度筛选各自独立。新增一级食材标签时，先确认归入现有分组、建立新维度，还是有明确理由排除，再更新配置和[归属检查](../scripts/release-checks/checks/tag-filter/ingredients.ts)。仅从用途展示中排除标签，仍须处理其筛选归属。
+菜肴图鉴的「食材」页签与「所需食材」筛选共用[食材分组配置](../src/features/dishes/ingredients/tag-filter-policy.ts)。`食材_颜色` 和 `食材_品阶` 的子级分别用于颜色和食材品质筛选，食材品质与物品稀有度各自独立。其他一级分支默认归入分类，同级按标签 ID 排序。物品详情展示关联的公开筛选标签及其公开祖先，食材卡片和表格只展示叶子标签。
+
+新增一级标签会触发[发布检查](../scripts/release-checks/checks/tag-filter/ingredients.ts)。确认属于分类后更新检查中的已复核名单。若代表独立维度，则调整分组和查询参数。
 
 两页筛选均为同组取任一、跨组同时满足，父级匹配包含子级。当前结果为零的可见选项置灰，旧链接中已失效的标签应忽略。[筛选匹配](../src/features/dishes/ingredients/tag-filter.ts) · [查询状态](../src/features/dishes/ingredients/search.ts)
 

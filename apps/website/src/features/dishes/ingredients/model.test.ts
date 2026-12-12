@@ -28,7 +28,7 @@ describe("ingredient relationships", () => {
   });
   it("indexes browsable ingredients with group assignments from the tag source", () => {
     const { data } = ingredientsFixture();
-    expect([...data.itemsById.keys()]).toEqual([5, 6, 1, 2, 3, 4]);
+    expect([...data.itemsById.keys()]).toEqual([1, 2, 3, 4, 5, 6]);
     expect(data.tagSource.byId.get(21)?.group).toBe("ingredientColors");
     expect(data.tagSource.byId.get(31)?.group).toBe("ingredientQualities");
     expect(data.tagSource.byId.get(11)?.group).toBe("ingredientCategories");

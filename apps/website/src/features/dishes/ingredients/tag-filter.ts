@@ -1,18 +1,10 @@
 import { m } from "@/paraglide/messages.js";
 import type { FilterGroup, FilterOption } from "@/features/omnidex/filter-types";
-import {
-  INGREDIENT_USAGE_EXCLUDED,
-  INGREDIENT_TAG_GROUPS,
-  type IngredientTagGroupKey,
-} from "./tag-filter-policy";
+import { INGREDIENT_TAG_GROUPS, type IngredientTagGroupKey } from "./tag-filter-policy";
 import type { IngredientTag, IngredientTagFilterSource } from "./tag-source";
 
 export type IngredientTagSelection = Record<IngredientTagGroupKey, string[]>;
 export type IngredientTagCounts = ReadonlyMap<number, number>;
-
-function excludedFromUsage(tag: IngredientTag): boolean {
-  return (INGREDIENT_USAGE_EXCLUDED as readonly string[]).includes(tag.internalName);
-}
 
 export function ingredientTagCounts(
   source: IngredientTagFilterSource,
@@ -156,7 +148,7 @@ export function ingredientUsageTags(
 ): IngredientTag[] {
   const closure = source.tagIdsByItemId.get(itemId);
   if (!closure) return [];
-  return source.tags.filter((tag) => closure.has(tag.id) && !excludedFromUsage(tag));
+  return source.tags.filter((tag) => closure.has(tag.id));
 }
 
 export function ingredientLeafTags(

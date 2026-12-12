@@ -60,17 +60,17 @@ test("报告没有子级的分组", () => {
   expect(result.issues).toContainEqual({ path: "颜色", message: "食材分组没有可见选项：颜色" });
 });
 
-test("报告不在食材子树内的排除标签", () => {
+test("报告已消失的一级分类", () => {
   const fixture = ingredientFixture();
-  byName(fixture, "食材_不宜使用").parentId = null;
+  byName(fixture, "食材_原料").internalName = "食材_其他";
   const result = checkIngredientTagFilter(fixture);
   expect(result.issues).toContainEqual({
-    path: "食材排除标签",
-    message: "食材排除标签不在食材子树内：食材_不宜使用",
+    path: "分类",
+    message: "食材分组根不存在：食材_原料",
   });
 });
 
-test("报告未归属分组的一级标签", () => {
+test("新增一级标签默认归入分类但仍需复核", () => {
   const fixture = ingredientFixture();
   const nextId = Math.max(...fixture.tags.map((tag) => tag.id)) + 1;
   fixture.tags.push({
@@ -82,7 +82,7 @@ test("报告未归属分组的一级标签", () => {
   const result = checkIngredientTagFilter(fixture);
   expect(result.issues).toContainEqual({
     path: "gameplay-tags:食材",
-    message: "食材一级标签未归属分组：食材_新增（新增）",
+    message: "食材一级标签默认归入分类，请复核：食材_新增（新增）",
   });
 });
 
