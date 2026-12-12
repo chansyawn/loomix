@@ -1,51 +1,83 @@
 import { SingleBar } from "cli-progress";
 import type { Writable } from "node:stream";
-import type { UploadProgress } from "./publish.ts";
+import type { UploadProgress } from "./transfer.ts";
 
 type ProgressOutput = Writable & { isTTY?: boolean };
 
-export function createUploadProgress(output: ProgressOutput = process.stderr) {
+const labels = {
+  prepare: "本地资源校验",
+  reservation: "分配版本",
+  images: "校验远程图片",
+  documents: "上传资源文档",
+  inventory: "校验远程库存",
+  marker: "写入并校验完成标记",
+  manifest: "公网验收清单与基础资料",
+  views: "公网验收页面文档",
+  sample: "公网抽查图片",
+  binding: "更新网站资源地址",
+};
+
+function elapsed(start: number) {
+  return `${((performance.now() - start) / 1000).toFixed(1)}s`;
+}
+
+export function createUploadProgress(output: ProgressOutput = process.stderr, task = "资源发布") {
+  const started = performance.now();
+  let phase: keyof typeof labels | undefined;
+  let phaseStarted = started;
+  let retries = 0;
+  let totalRetries = 0;
   let bar: SingleBar | undefined;
   let lastBucket = -1;
   let finished = false;
-  let imagesFinished = false;
 
   function stopBar(): void {
     bar?.stop();
     bar = undefined;
   }
 
+  function endPhase() {
+    stopBar();
+    if (phase) output.write(`${labels[phase]}耗时 ${elapsed(phaseStarted)}，重试 ${retries} 次\n`);
+  }
+
   function update(progress: UploadProgress): void {
     if (finished) return;
-    if (progress.phase === "complete") {
+    if (progress.phase === "retry") {
+      retries += progress.retries;
+      totalRetries += progress.retries;
       stopBar();
-      finished = true;
-      output.write("资源版本发布成功\n");
+      output.write(
+        `重试 ${progress.retries} 次 | ${progress.key}${progress.error ? ` | ${progress.error}` : ""}\n`,
+      );
       return;
     }
-    if (progress.phase === "finalizing") {
-      if (!imagesFinished) {
-        imagesFinished = true;
-        stopBar();
-        output.write("正在发布内容与完成标记…\n");
-      }
+    if (progress.phase !== phase) {
+      endPhase();
+      phase = progress.phase;
+      phaseStarted = performance.now();
+      retries = 0;
+      lastBucket = -1;
+    }
+    const label = labels[phase];
+    if (!("completed" in progress)) {
+      output.write(`${label}…\n`);
       return;
     }
-    if (imagesFinished) return;
-    const bytes = (progress.completedBytes / 1_000_000).toFixed(2);
-    const totalBytes = (progress.totalBytes / 1_000_000).toFixed(2);
+    const unit = phase === "images" ? "张" : "份";
+    const bytes = (progress.completedBytes / 1_048_576).toFixed(2);
+    const totalBytes = (progress.totalBytes / 1_048_576).toFixed(2);
     if (output.isTTY && progress.total > 0) {
       if (!bar) {
         bar = new SingleBar({
           stream: output,
-          format:
-            "校验远程图片 [{bar}] {percentage}% | {value}/{total} 张 | {bytes}/{totalBytes} MB",
+          format: `${label} [{bar}] {percentage}% | {value}/{total} ${unit} | {bytes}/{totalBytes} MiB`,
           barsize: 20,
           fps: 10,
           hideCursor: true,
           stopOnComplete: false,
         });
-        bar.start(progress.total, 0, { bytes: "0.00", totalBytes });
+        bar.start(progress.total, progress.completed, { bytes, totalBytes });
       }
       bar.update(progress.completed, { bytes, totalBytes });
       return;
@@ -57,17 +89,19 @@ export function createUploadProgress(output: ProgressOutput = process.stderr) {
     if (bucket > lastBucket) {
       lastBucket = bucket;
       output.write(
-        `校验远程图片 ${percentage}% | ${progress.completed}/${progress.total} 张 | ${bytes}/${totalBytes} MB\n`,
+        `${label} ${percentage}% | ${progress.completed}/${progress.total} ${unit} | ${bytes}/${totalBytes} MiB\n`,
       );
     }
   }
 
-  function fail(): void {
+  function finish(success = true): void {
     if (finished) return;
-    stopBar();
+    endPhase();
     finished = true;
-    output.write("资源版本发布失败\n");
+    output.write(
+      `${task}${success ? "成功" : "失败"}，总耗时 ${elapsed(started)}，共重试 ${totalRetries} 次\n`,
+    );
   }
 
-  return { update, fail };
+  return { update, finish, fail: () => finish(false) };
 }

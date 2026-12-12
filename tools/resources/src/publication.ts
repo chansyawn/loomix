@@ -1,6 +1,6 @@
 import { createReleaseId } from "./release-id.ts";
 import { configuredStore } from "./configuration.ts";
-import type { UploadProgress } from "./publish.ts";
+import type { ReportProgress } from "./transfer.ts";
 import type { ValidatedWebsiteResources } from "./validate.ts";
 
 export class PublicationError extends Error {
@@ -31,20 +31,23 @@ export function describePublication(content: ValidatedWebsiteResources, now?: Da
 
 export async function publishRelease(
   content: ValidatedWebsiteResources,
-  options: { bucket?: string; now?: Date; onProgress?: (progress: UploadProgress) => void } = {},
+  options: { bucket?: string; now?: Date; onProgress?: ReportProgress; jobs?: number } = {},
 ) {
-  const store = await configuredStore(options.bucket);
+  const store = await configuredStore(options.bucket, options.onProgress);
   const { publishValidatedContent } = await import("./publish.ts");
-  return publishValidatedContent(content, store, options.onProgress, options.now);
+  return publishValidatedContent(content, store, options.onProgress, options.now, options.jobs);
 }
 
 export async function withUploadProgress<Result>(
-  publish: (onProgress: (progress: UploadProgress) => void) => Promise<Result>,
+  publish: (onProgress: ReportProgress) => Promise<Result>,
+  task = "资源发布",
 ): Promise<Result> {
   const { createUploadProgress } = await import("./progress.ts");
-  const progress = createUploadProgress();
+  const progress = createUploadProgress(process.stderr, task);
   try {
-    return await publish(progress.update);
+    const result = await publish(progress.update);
+    progress.finish();
+    return result;
   } catch (error) {
     progress.fail();
     throw error;

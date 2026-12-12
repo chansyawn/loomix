@@ -9,6 +9,7 @@ import {
 import { SHARED_IMAGE_PREFIX } from "@loomix/schema/assets";
 import { createHash } from "node:crypto";
 import { immutableCacheControl } from "./release.ts";
+import { transferPolicy, type ReportProgress } from "./transfer.ts";
 
 export interface ReleaseStore {
   tryReserve(key: string, bytes: Uint8Array, contentType: string, hash: string): Promise<boolean>;
@@ -36,18 +37,30 @@ export interface MaintenanceStore extends Pick<ReleaseStore, "list"> {
 
 export class ObjectMissingError extends Error {}
 
-function status(error: unknown): number | undefined {
-  if (typeof error !== "object" || error === null || !("$metadata" in error)) return;
-  const metadata = error.$metadata;
-  if (typeof metadata !== "object" || metadata === null || !("httpStatusCode" in metadata)) return;
-  if (typeof metadata.httpStatusCode === "number") return metadata.httpStatusCode;
+function metadataNumber(value: unknown, field: "httpStatusCode" | "attempts"): number | undefined {
+  if (typeof value !== "object" || value === null || !("$metadata" in value)) return;
+  const metadata = value.$metadata;
+  if (typeof metadata !== "object" || metadata === null) return;
+  const number: unknown = Reflect.get(metadata, field);
+  if (typeof number === "number") return number;
+}
+
+export function reportStorageRetries(report: ReportProgress, key: string, outcome: unknown) {
+  const attempts = metadataNumber(outcome, "attempts") ?? 1;
+  if (attempts > 1)
+    report({
+      phase: "retry",
+      key,
+      retries: attempts - 1,
+      ...(outcome instanceof Error && { error: String(outcome) }),
+    });
 }
 
 function isConditionalWriteConflict(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   if (error.name === "PreconditionFailed" || error.name === "ConditionalRequestConflict")
     return true;
-  return status(error) === 412;
+  return metadataNumber(error, "httpStatusCode") === 412;
 }
 
 export function createR2Store(
@@ -55,19 +68,44 @@ export function createR2Store(
   bucket: string,
   accessKeyId: string,
   secretAccessKey: string,
+  report?: ReportProgress,
 ): ReleaseStore & MaintenanceStore {
   const client = new S3Client({
     region: "auto",
     endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
     credentials: { accessKeyId, secretAccessKey },
     requestChecksumCalculation: "WHEN_REQUIRED",
+    maxAttempts: transferPolicy.maxAttempts,
+    retryMode: transferPolicy.retryMode,
     requestHandler: {
-      httpsAgent: { keepAlive: true, maxSockets: 96 },
-      connectionTimeout: 10_000,
-      requestTimeout: 30_000,
+      httpsAgent: { keepAlive: true, maxSockets: transferPolicy.maxSockets },
+      connectionTimeout: transferPolicy.connectionTimeout,
+      requestTimeout: transferPolicy.requestTimeout,
       throwOnRequestTimeout: true,
     },
   });
+  if (report) {
+    // 在 SDK 重试层外读取最终尝试次数，包含失败请求和分页请求。
+    client.middlewareStack.add(
+      (next) => async (args) => {
+        const key =
+          "Key" in args.input
+            ? args.input.Key
+            : "Prefix" in args.input
+              ? args.input.Prefix
+              : bucket;
+        try {
+          const result = await next(args);
+          reportStorageRetries(report, key ?? bucket, result.output);
+          return result;
+        } catch (error) {
+          reportStorageRetries(report, key ?? bucket, error);
+          throw error;
+        }
+      },
+      { step: "initialize", name: "reportStorageAttempts" },
+    );
+  }
   async function put(
     key: string,
     bytes: Uint8Array,
@@ -103,7 +141,8 @@ export function createR2Store(
       const result = await client
         .send(new HeadObjectCommand({ Bucket: bucket, Key: key }))
         .catch((error: unknown) => {
-          if (status(error) === 404) throw new ObjectMissingError(`找不到对象：${key}`);
+          if (metadataNumber(error, "httpStatusCode") === 404)
+            throw new ObjectMissingError(`找不到对象：${key}`);
           throw error;
         });
       if (

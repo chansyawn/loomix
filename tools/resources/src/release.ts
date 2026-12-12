@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { forEachConcurrent } from "./concurrency.ts";
+import { transferFiles, transferPolicy, type ReportProgress } from "./transfer.ts";
 import { createViewVerifier, readImageInventory, verifyViewDocument } from "./views.ts";
 import { sha256 } from "./files.ts";
 import { readWebsiteDocuments } from "./load.ts";
@@ -54,9 +54,10 @@ async function requestResource(
   request: typeof fetch,
   origin: string,
   cache?: RequestCache,
+  report?: ReportProgress,
 ): Promise<{ headers: Headers; bytes: Buffer }> {
   for (let attempt = 0; ; attempt++) {
-    const signal = AbortSignal.timeout(30_000);
+    const signal = AbortSignal.timeout(transferPolicy.publicTimeout);
     try {
       const response = await request(url, {
         signal,
@@ -76,7 +77,18 @@ async function requestResource(
       }
       return { headers: response.headers, bytes: Buffer.from(await response.arrayBuffer()) };
     } catch (error) {
-      if (attempt === 2 || !isRetryableRequestError(error, signal)) throw error;
+      const detail =
+        error instanceof Error &&
+        error.cause &&
+        typeof error.cause === "object" &&
+        "code" in error.cause
+          ? `${error} (${String(error.cause.code)})`
+          : String(error);
+      if (attempt + 1 >= transferPolicy.publicAttempts || !isRetryableRequestError(error, signal)) {
+        if (detail.includes(url.pathname)) throw error;
+        throw new Error(`${url.pathname}：${detail}`, { cause: error });
+      }
+      report?.({ phase: "retry", key: url.pathname, retries: 1, error: detail });
       await delay(250 * 2 ** attempt + Math.random() * 150);
     }
   }
@@ -100,6 +112,7 @@ export async function verifyPublishedMarker(
   value: string,
   request: typeof fetch = fetch,
   origin = "https://loomix.fun",
+  report?: ReportProgress,
 ): Promise<ReleaseMarker> {
   const base = parseReleaseBase(value);
   const { headers, bytes } = await requestResource(
@@ -107,6 +120,7 @@ export async function verifyPublishedMarker(
     request,
     origin,
     "no-store",
+    report,
   );
   if (
     !headers
@@ -127,14 +141,18 @@ export async function verifyPublishedManifest(
   request: typeof fetch = fetch,
   origin = "https://loomix.fun",
   expectedManifestSha256?: string,
+  report?: ReportProgress,
 ) {
-  const marker = await verifyPublishedMarker(value, request, origin);
+  report?.({ phase: "manifest" });
+  const marker = await verifyPublishedMarker(value, request, origin, report);
   if (expectedManifestSha256 !== undefined && marker.manifestSha256 !== expectedManifestSha256)
     throw new Error("Remote release manifest SHA-256 does not match the expected binding");
   const { bytes } = await requestResource(
     new URL(WEBSITE_RESOURCE_MANIFEST_FILE, parseReleaseBase(value)),
     request,
     origin,
+    undefined,
+    report,
   );
   if (sha256(bytes) !== marker.manifestSha256)
     throw new Error("Website resource manifest SHA-256 mismatch");
@@ -147,11 +165,14 @@ async function verifyPublicImage(
   image: WebsiteFileDigest,
   request: typeof fetch,
   origin: string,
+  report?: ReportProgress,
 ) {
   const { headers, bytes } = await requestResource(
     new URL(`/${sharedImageKey(image.sha256)}`, base),
     request,
     origin,
+    undefined,
+    report,
   );
   const cache = headers
     .get("cache-control")
@@ -172,22 +193,38 @@ export async function verifyPublishedRelease(
   request: typeof fetch = fetch,
   origin = "https://loomix.fun",
   expectedManifestSha256?: string,
+  report?: ReportProgress,
 ) {
   const base = parseReleaseBase(value);
   const fetchFile = async (name: string): Promise<Buffer> =>
-    (await requestResource(new URL(name, base), request, origin)).bytes;
-  const release = await verifyPublishedManifest(value, request, origin, expectedManifestSha256);
+    (await requestResource(new URL(name, base), request, origin, undefined, report)).bytes;
+  const release = await verifyPublishedManifest(
+    value,
+    request,
+    origin,
+    expectedManifestSha256,
+    report,
+  );
   const { manifest } = release;
   const [{ resources }, inventoryBytes] = await Promise.all([
     readWebsiteDocuments(manifest, fetchFile),
     fetchFile(WEBSITE_IMAGE_INVENTORY_FILE),
   ]);
   const { verify, images } = createViewVerifier(resources, inventoryBytes);
-  await forEachConcurrent(manifest.views.files, 48, async (file) =>
-    verify(file, await fetchFile(file.path)),
+  await transferFiles(
+    "views",
+    manifest.views.files,
+    transferPolicy.publicViews,
+    (file) => file.bytes,
+    (file) => file.path,
+    async (file) => verify(file, await fetchFile(file.path)),
+    report,
   );
   const image = images.values().next().value;
-  if (image) await verifyPublicImage(base, image, request, origin);
+  if (image) {
+    report?.({ phase: "sample" });
+    await verifyPublicImage(base, image, request, origin, report);
+  }
   return { ...release, resources };
 }
 

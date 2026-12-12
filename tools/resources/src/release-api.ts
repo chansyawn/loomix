@@ -5,7 +5,7 @@ export {
   publishRelease,
   withUploadProgress,
 } from "./publication.ts";
-export type { UploadProgress } from "./publish.ts";
+export { documentJobs, type UploadProgress, type ReportProgress } from "./transfer.ts";
 export {
   parseReleaseBase,
   verifyPublishedManifest,

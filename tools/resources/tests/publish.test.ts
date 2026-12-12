@@ -6,10 +6,10 @@ import { S3Client } from "@aws-sdk/client-s3";
 import { WEBSITE_RESOURCE_FORMAT_VERSION } from "@loomix/schema/website-resources";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { publishValidatedContent } from "../src/publish.ts";
-import type { UploadProgress } from "../src/publish.ts";
+import type { UploadProgress } from "../src/transfer.ts";
 import { parseReleaseBase } from "../src/release.ts";
 import { sha256 } from "../src/files.ts";
-import { createR2Store, ObjectMissingError } from "../src/store.ts";
+import { createR2Store, ObjectMissingError, reportStorageRetries } from "../src/store.ts";
 import type { ReleaseStore } from "../src/store.ts";
 import { validateWebsiteResources } from "../src/website-resources.ts";
 import { writeFixture, webp, imageKey, remoteImageKey } from "./fixture.ts";
@@ -216,6 +216,26 @@ test.each([
   },
 );
 
+test("SDK 重试统计排除首次请求，并保留失败对象和错误类型", () => {
+  const events: UploadProgress[] = [];
+  const report = (event: UploadProgress) => events.push(event);
+  reportStorageRetries(report, "first", { $metadata: { attempts: 1 } });
+  reportStorageRetries(report, "unknown", new Error("no metadata"));
+  reportStorageRetries(report, "index.json", { $metadata: { attempts: 3 } });
+  reportStorageRetries(
+    report,
+    "dataset.json",
+    Object.assign(new Error("TLS"), {
+      name: "TimeoutError",
+      $metadata: { attempts: 5 },
+    }),
+  );
+  expect(events).toEqual([
+    { phase: "retry", key: "index.json", retries: 2 },
+    { phase: "retry", key: "dataset.json", retries: 4, error: "TimeoutError: TLS" },
+  ]);
+});
+
 test("并发发布通过原子预留获得不同序号", async () => {
   const directory = await fixture();
   const { store } = memoryStore();
@@ -326,10 +346,13 @@ function deferred() {
   return { promise, resolve };
 }
 
-test("JSON 上传最多同时写入 64 个对象，全部写完后才核对清单", async () => {
+test.each([
+  { jobs: undefined, limit: 16 },
+  { jobs: 3, limit: 3 },
+])("文档上传并发上限为 $limit，全部写完后才核对清单", async ({ jobs, limit }) => {
   const content = await preparedRelease(await fixture(0));
   const document = content.documents[0];
-  content.documents = Array.from({ length: 65 }, (_, index) => ({
+  content.documents = Array.from({ length: limit + 1 }, (_, index) => ({
     ...document,
     key: `document-${index}.json`,
   }));
@@ -345,15 +368,15 @@ test("JSON 上传最多同时写入 64 个对象，全部写完后才核对清�
     }
     await put(key, ...args);
   };
-  const publication = publishValidatedContent(content, store, undefined, date);
+  const publication = publishValidatedContent(content, store, undefined, date, jobs);
   try {
-    await vi.waitFor(() => expect(started).toBe(64));
+    await vi.waitFor(() => expect(started).toBe(limit));
     expect(list).not.toHaveBeenCalled();
   } finally {
     gate.resolve();
     await publication;
   }
-  expect(started).toBe(65);
+  expect(started).toBe(limit + 1);
   expect(list).toHaveBeenCalledExactlyOnceWith(firstPrefix);
 });
 
@@ -372,33 +395,38 @@ test("progress counts remotely verified images and bytes in concurrent completio
   };
   const publication = publishRelease(directory, store, (progress) => {
     updates.push(progress);
-    if (progress.completed === 2) otherImages.resolve();
+    if (progress.phase === "images" && progress.completed === 2) otherImages.resolve();
   });
   try {
     await otherImages.promise;
-    expect(updates.map((p) => p.completed)).toEqual([0, 1, 2]);
-    expect(updates.at(-1)?.completedBytes).toBe(
+    const images = updates.flatMap((event) => (event.phase === "images" ? [event] : []));
+    expect(images.map((event) => event.completed)).toEqual([0, 1, 2]);
+    expect(images.at(-1)?.completedBytes).toBe(
       content.imageFiles.slice(1).reduce((sum, image) => sum + image.size, 0),
     );
   } finally {
     gate.resolve();
     await publication;
   }
-  expect(updates.map((p) => p.phase)).toEqual([
+  expect([...new Set(updates.map(({ phase }) => phase))]).toEqual([
+    "reservation",
     "images",
-    "images",
-    "images",
-    "images",
-    "finalizing",
-    "complete",
+    "documents",
+    "inventory",
+    "marker",
   ]);
-  expect(updates.at(-1)).toEqual({
-    phase: "complete",
-    completed: 3,
-    total: 3,
-    completedBytes: content.imageFiles.reduce((sum, image) => sum + image.size, 0),
-    totalBytes: content.imageFiles.reduce((sum, image) => sum + image.size, 0),
-  });
+  for (const phase of ["documents", "inventory"]) {
+    const events = updates.filter((event) => event.phase === phase);
+    const totalBytes = content.documents.reduce((sum, file) => sum + file.bytes.length, 0);
+    expect(events).toHaveLength(content.documents.length + 1);
+    expect(events[0]).toMatchObject({ completed: 0, completedBytes: 0 });
+    expect(events.at(-1)).toMatchObject({
+      completed: content.documents.length,
+      total: content.documents.length,
+      completedBytes: totalBytes,
+      totalBytes,
+    });
+  }
 });
 
 test("a failed upload suppresses progress from in-flight images and never completes", async () => {
@@ -429,20 +457,17 @@ test("a failed upload suppresses progress from in-flight images and never comple
     await result;
   }
   expect(started).toHaveLength(32);
-  expect(updates).toHaveLength(1);
-  expect(updates[0].completed).toBe(0);
+  expect(updates).toMatchObject([{ phase: "reservation" }, { phase: "images", completed: 0 }]);
   expect(objects.has(`releases/${firstId}/_complete.json`)).toBe(false);
 });
 
 test("zero-image versions report finalization and completion without invalid totals", async () => {
   const updates: UploadProgress[] = [];
   await publishRelease(await fixture(0), memoryStore().store, (p) => updates.push(p));
-  expect(updates.map((p) => p.phase)).toEqual(["images", "finalizing", "complete"]);
-  expect(
-    updates.every(
-      (p) => p.total === 0 && p.completed === 0 && p.totalBytes === 0 && p.completedBytes === 0,
-    ),
-  ).toBe(true);
+  expect(updates.filter(({ phase }) => phase === "images")).toEqual([
+    { phase: "images", total: 0, completed: 0, totalBytes: 0, completedBytes: 0 },
+  ]);
+  expect(updates.at(-1)?.phase).toBe("marker");
 });
 
 test("failure to verify the completion marker never reports successful publication", async () => {
@@ -457,7 +482,7 @@ test("failure to verify the completion marker never reports successful publicati
   await expect(publishRelease(directory, store, (p) => updates.push(p))).rejects.toThrow(
     "Completion verification failed",
   );
-  expect(updates.at(-1)?.phase).toBe("finalizing");
+  expect(updates.at(-1)?.phase).toBe("marker");
 });
 
 test("只重试已占用序号，r999 之后停止且不上传", async () => {

@@ -7,7 +7,7 @@ import {
   publishRelease,
   verifyPublishedManifest,
   verifyPublishedRelease,
-  type UploadProgress,
+  type ReportProgress,
 } from "@loomix/resources/release";
 import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
 import {
@@ -22,7 +22,8 @@ export interface PublicationDependencies {
   check: (resources: MultilingualResources) => Promise<void>;
   request: typeof fetch;
   now: () => Date;
-  onProgress?: (progress: UploadProgress) => void;
+  onProgress?: ReportProgress;
+  jobs?: number;
   warn?: (message: string) => void;
 }
 
@@ -60,6 +61,7 @@ export async function publishWebsiteResources(
   return withResourceAddressConfig(
     root,
     async (address) => {
+      dependencies.onProgress?.({ phase: "prepare" });
       const content = await prepare();
       if (address.manifestSha256 === content.manifestSha256) {
         const { marker, manifest } = await verifyPublishedManifest(
@@ -67,6 +69,7 @@ export async function publishWebsiteResources(
           dependencies.request,
           undefined,
           address.manifestSha256,
+          dependencies.onProgress,
         );
         verifyResourceVersion(address, manifest);
         return {
@@ -79,7 +82,11 @@ export async function publishWebsiteResources(
         } as const;
       }
       const marker = await dependencies
-        .publish(content, { onProgress: dependencies.onProgress, now: dependencies.now() })
+        .publish(content, {
+          onProgress: dependencies.onProgress,
+          now: dependencies.now(),
+          jobs: dependencies.jobs,
+        })
         .catch((cause: unknown) => {
           if (cause instanceof PublicationError)
             throw new Error(
@@ -95,7 +102,9 @@ export async function publishWebsiteResources(
           dependencies.request,
           undefined,
           content.manifestSha256,
+          dependencies.onProgress,
         );
+        dependencies.onProgress?.({ phase: "binding" });
         await address.commit({
           resourceBaseUrl,
           manifestSha256: content.manifestSha256,
@@ -122,7 +131,8 @@ export async function publishWebsiteResources(
 }
 
 export function publicationDependencies(
-  onProgress: (progress: UploadProgress) => void,
+  onProgress: ReportProgress,
+  jobs: number,
 ): PublicationDependencies {
-  return { ...defaults, onProgress };
+  return { ...defaults, onProgress, jobs };
 }

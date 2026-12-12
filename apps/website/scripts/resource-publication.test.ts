@@ -123,6 +123,9 @@ test("清单摘要一致时复用已发布版本", async () => {
 
 test("从旧格式绑定发布并切换到当前格式", async () => {
   const { root, address, dependencies } = await fixture();
+  dependencies.jobs = 8;
+  const phases: string[] = [];
+  dependencies.onProgress = ({ phase }) => phases.push(phase);
   const previousFormatVersion = WEBSITE_RESOURCE_FORMAT_VERSION - 1;
   await writeFile(
     address,
@@ -140,6 +143,8 @@ test("从旧格式绑定发布并切换到当前格式", async () => {
     resourceAddressUpdated: true,
   });
   expect(dependencies.publish).toHaveBeenCalledOnce();
+  expect(vi.mocked(dependencies.publish).mock.calls[0][1]?.jobs).toBe(8);
+  expect([...new Set(phases)]).toEqual(["prepare", "manifest", "views", "binding"]);
   expect(JSON.parse(await readFile(address, "utf8"))).toMatchObject(views);
 });
 

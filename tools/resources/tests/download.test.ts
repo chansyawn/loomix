@@ -10,6 +10,7 @@ import {
 } from "../src/release.ts";
 import { writeFixture, imageKey, remoteImageKey } from "./fixture.ts";
 import { validateWebsiteResources } from "../src/validate.ts";
+import type { ReportProgress } from "../src/transfer.ts";
 
 const directories: string[] = [];
 const base = "https://assets.loomix.fun/releases/r1/";
@@ -81,7 +82,32 @@ test("公网校验重试临时 HTTP 状态和连接故障，且完成标记每�
       throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } });
     return request(input, init);
   };
-  await expect(verifyPublishedRelease(base, interrupted)).resolves.toBeDefined();
+  const report = vi.fn<ReportProgress>();
+  const { manifest } = await verifyPublishedRelease(
+    base,
+    interrupted,
+    undefined,
+    undefined,
+    report,
+  );
+  const events = report.mock.calls.map(([event]) => event);
+  expect(events.filter(({ phase }) => phase === "retry")).toEqual([
+    expect.objectContaining({
+      retries: 1,
+      key: expect.stringContaining("_complete.json"),
+      error: expect.stringContaining("503"),
+    }),
+    expect.objectContaining({
+      retries: 1,
+      key: expect.stringContaining("_complete.json"),
+      error: expect.stringContaining("fetch failed"),
+    }),
+  ]);
+  expect(events.filter(({ phase }) => phase === "views").at(-1)).toMatchObject({
+    completed: manifest.views.files.length,
+    total: manifest.views.files.length,
+    completedBytes: manifest.views.files.reduce((sum, file) => sum + file.bytes, 0),
+  });
   expect(canceled).toHaveBeenCalledOnce();
   expect(attempts.map(({ cache }) => cache)).toEqual(["no-store", "no-store", "no-store"]);
   expect(new Set(attempts.map(({ signal }) => signal)).size).toBe(3);
