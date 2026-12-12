@@ -11,9 +11,10 @@ export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [shortcutLabel, setShortcutLabel] = useState<string | null>(null);
   const previous = useRef<HTMLElement | null>(null);
-  function show() {
+  async function show() {
     previous.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    await Panel.preload?.();
     setOpen(true);
   }
   useEffect(() => {
@@ -31,7 +32,7 @@ export function GlobalSearch() {
       )
         return;
       event.preventDefault();
-      if (!event.repeat && !open) show();
+      if (!event.repeat && !open) void show();
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
@@ -41,7 +42,7 @@ export function GlobalSearch() {
       <Button
         variant="ghost"
         size="sm"
-        onClick={show}
+        onClick={() => void show()}
         aria-label={m.global_search()}
         aria-haspopup="dialog"
         aria-expanded={open}
