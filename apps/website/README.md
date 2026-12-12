@@ -15,6 +15,7 @@
 ## 接入列表或详情页
 
 - 独立功能使用一级路由和同名的 `features/<功能>/` 目录。菜单分组在[站点导航](src/features/site-shell/navigation.ts)和[工具导航](src/features/site-shell/tools-navigation.ts)中维护。语言前缀由本地化层添加。
+- [旧路由迁移](src/legacy-redirect.ts)使用 `308`，保留已有的语言前缀和查询参数。无语言前缀的导航由 Paraglide 在新路径上协商语言并返回 `307`。站内链接、分享地址和站点地图只使用新路由。
 - [物品目录](../../packages/schema/src/catalog/)保留仅供引用物品。[图鉴索引](src/features/omnidex/data/omnidex.ts)为「全部」页 `/omnidex` 和条目详情 `/omnidex/$id` 提供可浏览条目。分类页 `/furniture`、`/plants`、`/creatures`、`/clothing`、`/dishes`、`/miscellaneous` 从[共用索引](src/features/omnidex/data/indexes.ts)投影各自需要的数据。食材归入菜肴，友邻服饰归入服饰。
 - 新列表向[共享列表](src/features/wiki-pages/list-page/)提供查询结果、筛选控件、表格列和卡片内容。详情页向[共享详情布局](src/features/wiki-pages/detail-page/)提供字段和章节。参照[图鉴详情路由](src/routes/omnidex_.$id.tsx)在 `staticData` 中声明菜单选中项和返回链接，由 loader 提供标题。比如[星屿详情](src/routes/islets.$id.tsx)使用 `/islets/$id`，返回 `/starsea` 并保留筛选。
 - 商店入口 `/shops` 打开默认店铺，分享店铺或物品价格时使用 `/shops/$shopSlug`。详情报价的货币图标通过 `q` 将物品名带到商店搜索框。类别 `category`、格连商店的购买报价筛选 `quote` 和友邻衣橱的款式 `wearer` 随店铺链接分享。[商店路由映射](src/features/shops/location.ts) · [商店查询参数](src/features/shops/query.ts)

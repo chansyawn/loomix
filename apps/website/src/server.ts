@@ -7,6 +7,7 @@ import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { withPreviewHeaders } from "./features/preview/response";
 import { handleMonitoring } from "./features/monitoring/tunnel";
 import { monitoringPath } from "./features/monitoring/path";
+import { legacyRedirect } from "./legacy-redirect";
 
 defineCustomServerStrategy("custom-language-header", {
   getLocale: (request) => requestedLocale(request?.headers.get("Accept-Language") ?? null),
@@ -14,9 +15,12 @@ defineCustomServerStrategy("custom-language-header", {
 
 export default createServerEntry({
   async fetch(request, options) {
-    const pathname = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const { pathname } = url;
     const locale = appManifestLocale(pathname);
     if (locale) return withPreviewHeaders(request, appManifestResponse(request.method, locale));
+    const redirect = legacyRedirect(request.method, url);
+    if (redirect) return withPreviewHeaders(request, redirect);
     const response =
       pathname === monitoringPath
         ? await handleMonitoring(request, __WEBSITE_MONITORING__)
