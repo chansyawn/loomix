@@ -3,7 +3,21 @@ import { datasetFixture, material } from "../../../../packages/schema/tests/fixt
 import { hairDyeingFixture } from "../extraction/fixtures/hair-dyeing.ts";
 import { observeHairDyeing } from "../extraction/source/hair-dyeing/read.ts";
 import { imageCollector } from "../extraction/source/images.ts";
-import { verifyHairDyeing } from "./hair-dyeing.ts";
+import { verifyHairDyeing, verifyMissingDyeingGroups } from "./hair-dyeing.ts";
+
+test("分别核对解锁与发型区域缺失色组，资源恢复后拒绝旧预期", ({ onTestFinished }) => {
+  const { inputs, tables, cleanup } = hairDyeingFixture();
+  onTestFinished(cleanup);
+  const groups = inputs.groups.value.colorGroups;
+  const original = groups.splice(0, 2);
+  const expected = { unlocks: [262], regions: [244, 262] };
+  expect(verifyMissingDyeingGroups(inputs, tables, expected).has(244)).toBe(false);
+  expect(() => verifyMissingDyeingGroups(inputs, tables, { ...expected, regions: [] })).toThrow(
+    "缺失色组",
+  );
+  groups.push(...original);
+  expect(() => verifyMissingDyeingGroups(inputs, tables, expected)).toThrow("缺失色组");
+});
 
 test("同步改写区域数据、读取记录和依据仍无法通过冻结输入验收", ({ onTestFinished }) => {
   const { inputs, tables, hairstyleIds, cleanup } = hairDyeingFixture();

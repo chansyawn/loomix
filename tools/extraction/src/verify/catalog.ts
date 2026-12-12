@@ -38,6 +38,7 @@ export function verifyCatalogSources(
   observations: ClientReadRecords,
   tables: Tables,
   source: string,
+  availableDyeingGroups: ReadonlySet<number>,
   fieldEvidence: readonly FieldEvidence[] = [],
   relatedItemIds: readonly number[] = [],
 ): ReadonlySet<number> {
@@ -168,10 +169,13 @@ export function verifyCatalogSources(
       .rows(profile.roots.content)
       .filter((row) => tables.byte(row, 1, 0) !== 1 && !unconfirmedAppearances.has(tables.id(row)))
       .map((row) => tables.id(row)),
-    ...manual.entries.map((entry) => entry.id),
     ...appearance.keys(),
     ...mysteryDishes,
   ]);
+  for (const { id } of manual.entries) {
+    assert.ok(!expectedBase.has(id), `请移除已由客户端规则收录的补录物品 ${id}`);
+    expectedBase.add(id);
+  }
   assert.deepEqual(
     sorted(observations.diagnostics.collection.items.map((entry) => entry.id)),
     sorted(expectedBase),
@@ -541,7 +545,7 @@ export function verifyCatalogSources(
     ...dataset.catalog.sellPrices.map(({ currencyItemId }) => currencyItemId),
   ]);
   for (const row of tables.rows(profile.hairDyeing.unlockTable)) {
-    if (profile.hairDyeing.unavailableGroups.includes(tables.id(row))) continue;
+    if (!availableDyeingGroups.has(tables.id(row))) continue;
     for (const field of tables.uint(row, 4) === 2 ? [3, 5] : [3]) {
       const cost = tables.string(row, field)?.trim();
       if (cost) references.add(Number(cost.split("_")[0]));

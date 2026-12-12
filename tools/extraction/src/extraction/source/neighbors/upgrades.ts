@@ -10,6 +10,10 @@ import { profile } from "../../../profile.ts";
 
 type Upgrade = NeighborRecord["upgrades"][number];
 type Route = Upgrade["routes"][number];
+export const bondBranches = new Map([
+  [1009, { homeVariant: 1, homeTasks: [10052, 10077], isletTask: 2010003 }],
+  [1013, { homeVariant: 2, homeTasks: [12005, 12017], isletTask: 2009006 }],
+]);
 const leaf = z.union([
   z.strictObject({ taskStage: z.strictObject({ taskId: IdSchema }) }),
   z.strictObject({
@@ -30,11 +34,9 @@ function readRoute(tables: Tables, row: TableRow, npcId: number): Route {
     .leaf;
   let route: Route["route"] = "default";
   if (variant !== null) {
-    assert.ok(
-      (npcId === 1009 || npcId === 1013) && (variant === 1 || variant === 2),
-      `Unknown bond route ${npcId}:${variant}`,
-    );
-    route = variant === (npcId === 1009 ? 1 : 2) ? "homePlanet" : "islet";
+    const branch = bondBranches.get(npcId);
+    assert.ok(branch && (variant === 1 || variant === 2), `Unknown bond route ${npcId}:${variant}`);
+    route = variant === branch.homeVariant ? "homePlanet" : "islet";
   }
   if ("taskStage" in value) return { route, kind: "completeTask", taskId: value.taskStage.taskId };
   assert.equal(value.npcStateCount.npcCfgIdList[0], npcId, `Second encounter owner ${npcId}`);

@@ -30,6 +30,9 @@ test("逐语言优先选用客户端显示名，站点补译仅填补空缺并�
     displayName: null,
   });
   expect(client.index.get(1).displayName).toBe("烹饪食材");
+  expect(() => projectTagNames(client, () => "Ingredients", { Ingredients: label })).toThrow(
+    "已覆盖全部语言的标签补译：1",
+  );
 });
 
 test("拒绝补译指向失效、改名或不唯一的客户端身份以及空译文", () => {

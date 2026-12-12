@@ -113,34 +113,6 @@ export function classify(
       encyclopedia: encyclopediaEvidence(tables, encyclopedia.get(id)),
     });
   }
-  const manual = new Map<number, ManualEvidence>();
-  for (const [index, entry] of admissions.data.entries.entries()) {
-    const item = main.get(entry.id);
-    if (!item) throw new Error(`No main item ${entry.id}`);
-    if (plainText(tables.text(item, profile.fields.items.name)) !== entry.expectedName)
-      throw new Error(`Supplemental name mismatch ${entry.id}`);
-    const group = `${entry.category}.item` as RecordType;
-    if (ids.has(entry.id) && groups.get(entry.id) !== group)
-      throw new Error(`Supplemental classification conflict ${entry.id}`);
-    const source = {
-      kind: "manual" as const,
-      file: admissions.file,
-      pointer: `/entries/${index}`,
-      sha256: admissions.sha256,
-    };
-    manual.set(entry.id, source);
-    const existing = admissionEvidence.find((record) => record.id === entry.id);
-    if (existing) existing.admissionSources.push(source);
-    else
-      admissionEvidence.push({
-        id: entry.id,
-        admissionSources: [source],
-        encyclopedia: encyclopediaEvidence(tables, encyclopedia.get(entry.id)),
-      });
-    ids.add(entry.id);
-    groups.set(entry.id, group);
-    if (!categories.has(entry.id)) categories.set(entry.id, null);
-  }
   const mysteryDishes = new Map<number, TableFieldSource[]>();
   for (const recipe of recipeRows) {
     const id = tables.uint(recipe, 4);
@@ -168,6 +140,34 @@ export function classify(
     ids.add(id);
     groups.set(id, "dishes.item");
     categories.set(id, null);
+  }
+  const manual = new Map<number, ManualEvidence>();
+  for (const [index, entry] of admissions.data.entries.entries()) {
+    const item = main.get(entry.id);
+    if (!item) throw new Error(`No main item ${entry.id}`);
+    if (plainText(tables.text(item, profile.fields.items.name)) !== entry.expectedName)
+      throw new Error(`Supplemental name mismatch ${entry.id}`);
+    const group = `${entry.category}.item` as RecordType;
+    if (ids.has(entry.id)) {
+      if (groups.get(entry.id) !== group)
+        throw new Error(`Supplemental classification conflict ${entry.id}`);
+      throw new Error(`请移除已由客户端规则收录的补录物品 ${entry.id}`);
+    }
+    const source: ManualEvidence = {
+      kind: "manual",
+      file: admissions.file,
+      pointer: `/entries/${index}`,
+      sha256: admissions.sha256,
+    };
+    manual.set(entry.id, source);
+    admissionEvidence.push({
+      id: entry.id,
+      admissionSources: [source],
+      encyclopedia: encyclopediaEvidence(tables, encyclopedia.get(entry.id)),
+    });
+    ids.add(entry.id);
+    groups.set(entry.id, group);
+    categories.set(entry.id, null);
   }
   admissionEvidence.sort((a, b) => a.id - b.id);
   return {

@@ -7,6 +7,15 @@ import type { Tables } from "../../decode/tables.ts";
 
 export { fieldSource, textSource };
 
+export const magicTicketPayment = {
+  shopId: "galacticBazaar",
+  goodsId: 8101,
+  itemId: 200007,
+  currencyId: 200006,
+  textHash: 974612840,
+  text: "魔术券可用街乐果冻",
+} as const;
+
 export interface Entrance {
   shopId: Shop["id"];
   pageId: number;

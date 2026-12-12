@@ -70,7 +70,7 @@ vp run --no-cache resources verify --local
 
 提取结果封存简中原文和字段依据，打包时从同一份客户端数据生成其他语言的资料。遇到缺译、译文冲突或原文变化时，先按报错中的语言、条目与字段定位来源，再对照[逐字段投影](src/resource-package/localization/project.ts)和[物品与商店取词](src/resource-package/localization/catalog.ts)核对文本键与配置。专名要区分短名和说明。
 
-已确认没有独立译文来源的生物内联描述在其他语言留空。换版时复核资源包 `validation.json` 的 `translations[].missingCreatureDescriptions`，客户端补齐文本后移除相应例外。
+只有能核对生物表内联原文且没有匹配文本来源的描述，才允许在其他语言留空。换版时若名单变化，核对字段依据和 TextMap 后更新[投影预期](src/resource-package/localization/project.ts)。已有文本来源但个别语言缺译时，按缺译排查。
 
 ### 客户端固定文案
 

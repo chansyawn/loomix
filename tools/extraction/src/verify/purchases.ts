@@ -5,7 +5,11 @@ import type {
   FieldEvidence,
   TableFieldSource,
 } from "../extraction/evidence/domain-schema.ts";
-import { fieldSource, textSource } from "../extraction/source/catalog/purchases/channels.ts";
+import {
+  fieldSource,
+  magicTicketPayment,
+  textSource,
+} from "../extraction/source/catalog/purchases/channels.ts";
 import {
   glennsQuoteSources,
   isHistoricalGlennsPage,
@@ -330,6 +334,7 @@ export function verifyPurchaseOffers(
   for (const id of tiers.keys()) assert.ok(goods.has(id), `Orphan frozen daily price ${id}`);
   assert.equal(diagnostics.rows.length, goods.size, "Frozen goods coverage");
   const records = new Map(diagnostics.rows.map((entry) => [entry.goodsId, entry]));
+  let usedTicketText = false;
   for (const row of goods.values()) {
     const goodsId = tables.id(row);
     const groupId = tables.uint(row, 1);
@@ -364,10 +369,14 @@ export function verifyPurchaseOffers(
         if (configured) {
           payment = configured.id;
           source = configured.source;
-        } else if (shopId === "galacticBazaar" && goodsId === 8101 && itemId === 200007) {
-          payment = 200006;
-          source = textSource(tables, 974612840, "魔术券可用街乐果冻");
         }
+      }
+      if (shopId === magicTicketPayment.shopId && goodsId === magicTicketPayment.goodsId) {
+        assert.equal(itemId, magicTicketPayment.itemId, "魔术券交付物变化");
+        assert.equal(payment, null, "魔术券已有商品或店页货币，请移除文本推断");
+        payment = magicTicketPayment.currencyId;
+        source = textSource(tables, magicTicketPayment.textHash, magicTicketPayment.text);
+        usedTicketText = true;
       }
       const identity = currencyIdentity(payment);
       if (identity === null) outcomes.push({ shopId, reason: "currency_unconfirmed" });
@@ -437,6 +446,7 @@ export function verifyPurchaseOffers(
       `Frozen goods diagnostic ${goodsId}`,
     );
   }
+  assert.ok(usedTicketText, "魔术券报价入口已失效，请复核文本推断");
   assert.deepEqual(
     diagnostics.emptyGroups,
     [...groups.keys()].filter((id) => !goodsGroups.has(id)).sort((left, right) => left - right),

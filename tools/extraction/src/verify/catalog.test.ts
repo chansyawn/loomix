@@ -137,7 +137,7 @@ test("数据和证据同时篡改稀有度、分类、标签或收录，独立�
     },
   ];
   expect(() =>
-    verifyCatalogSources(dataset, observations, fixture.input.tables, source),
+    verifyCatalogSources(dataset, observations, fixture.input.tables, source, new Set()),
   ).not.toThrow();
   for (const mutation of ["rarity", "kind", "tagIds", "admission"] as const) {
     const changed = structuredClone(dataset);
@@ -166,7 +166,7 @@ test("数据和证据同时篡改稀有度、分类、标签或收录，独立�
       reasonCode: proof.reasonCode,
     });
     expect(() =>
-      verifyCatalogSources(changed, changedObservations, fixture.input.tables, source),
+      verifyCatalogSources(changed, changedObservations, fixture.input.tables, source, new Set()),
     ).toThrow();
   }
 });
@@ -279,18 +279,20 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
     sources: categoryProof.sources.slice(1),
   };
   const proofs = [kindProof, categoryProof, initialProof, tagProof];
-  expect([...verifyCatalogSources(dataset, observations, tables, source, proofs)]).toEqual([601]);
+  expect([
+    ...verifyCatalogSources(dataset, observations, tables, source, new Set(), proofs),
+  ]).toEqual([601]);
   const appearance = dataset.catalog.items[0]!;
   if (appearance.kind !== "appearance") throw new Error("测试目录应包含外观");
   delete appearance.initiallyAvailable;
-  expect(() => verifyCatalogSources(dataset, observations, tables, source, proofs)).toThrow(
-    /Initial availability 601/,
-  );
+  expect(() =>
+    verifyCatalogSources(dataset, observations, tables, source, new Set(), proofs),
+  ).toThrow(/Initial availability 601/);
   appearance.initiallyAvailable = true;
   const unrelated = { ...card, rowOffset: tables.rows(116)[1]!.rowOffset };
   const changedProof = { ...kindProof, sources: [unrelated] };
   expect(() =>
-    verifyCatalogSources(dataset, observations, tables, source, [
+    verifyCatalogSources(dataset, observations, tables, source, new Set(), [
       changedProof,
       categoryProof,
       initialProof,
@@ -301,7 +303,7 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
     { kind: "initial", rows: [unrelated] },
   ];
   expect(() =>
-    verifyCatalogSources(dataset, observations, tables, source, [
+    verifyCatalogSources(dataset, observations, tables, source, new Set(), [
       changedProof,
       categoryProof,
       initialProof,

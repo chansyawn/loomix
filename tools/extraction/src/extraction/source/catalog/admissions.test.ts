@@ -88,16 +88,12 @@ test("admission is encyclopedia union confirmed IDs, never all named main items"
     encyclopedia: { state: "absent", file: "prepared/ed.obb", table: 96 },
   });
 });
-test("overlapping admission yields one record and preserves both sources", () => {
-  const f = fixture();
-  f.data.entries = [{ ...f.data.entries[0], id: 1, expectedName: "图鉴植物" }];
-  const scope = f.run();
-  expect([...scope.ids]).toEqual([1]);
-  expect(scope.admissionEvidence[0].admissionSources.map((s) => s.kind)).toEqual([
-    "encyclopedia",
-    "manual",
-  ]);
-  expect(scope.admissionEvidence[0].encyclopedia).toMatchObject({ state: "present", listed: true });
+test("内容表或神秘菜肴已收录时拒绝冗余补录", () => {
+  const source = fixture();
+  source.data.entries = [{ id: 1, expectedName: "图鉴植物", category: "plants" }];
+  expect(source.run).toThrow("补录物品 1");
+  source.data.entries = [{ id: 3, expectedName: "未核验食物", category: "dishes" }];
+  expect(() => source.run([{ root: 125, rowOffset: 3 }])).toThrow("补录物品 3");
 });
 test("rejects overlapping category conflicts", () => {
   const f = fixture();

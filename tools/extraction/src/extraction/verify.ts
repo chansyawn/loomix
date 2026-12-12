@@ -27,7 +27,7 @@ import { verifyNeighborImages } from "../verify/neighbor-images.ts";
 import { verifyStarseaSources } from "../verify/starsea.ts";
 import { verifyVignettes } from "../verify/vignettes.ts";
 import { verifyFlowerBreeding } from "../verify/flower-breeding.ts";
-import { verifyHairDyeing } from "../verify/hair-dyeing.ts";
+import { verifyHairDyeing, verifyMissingDyeingGroups } from "../verify/hair-dyeing.ts";
 import { readFertilizerBlend } from "./source/fertilizer-blend/read.ts";
 import { loadClientGameplayTags } from "./source/gameplay-tags/client.ts";
 import { readDyeingInputs } from "./source/hair-dyeing/inputs.ts";
@@ -97,11 +97,18 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     fieldEvidence.fields,
     dataset.catalog,
   );
+  const dyeing = readDyeingInputs(source, index);
+  const availableGroups = verifyMissingDyeingGroups(
+    dyeing,
+    tables,
+    profile.hairDyeing.expectedMissingGroups,
+  );
   const hairstyleIds = verifyCatalogSources(
     dataset,
     observations,
     tables,
     source,
+    availableGroups,
     fieldEvidence.fields,
     [...unlockCardIds, ...blueprintIds],
   );
@@ -120,7 +127,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   verifyHairDyeing(
     dataset,
     tables,
-    readDyeingInputs(source, index),
+    dyeing,
     hairstyleIds,
     observations.hairDyeing.diagnostics,
     fieldEvidence.fields,

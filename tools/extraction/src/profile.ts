@@ -38,7 +38,10 @@ export const profile = {
   hairDyeing: {
     ruleTable: 113,
     unlockTable: 114,
-    unavailableGroups: [390, 392, 394, 396, 398, 400, 402, 403, 406, 408, 412, 414, 416, 418, 420],
+    expectedMissingGroups: {
+      unlocks: [412, 414, 416, 418, 420],
+      regions: [390, 392, 394, 396, 398, 400, 402, 403, 406, 408, 412, 414, 416, 418, 420],
+    },
     regionText: { base: 2263953776, partial: 2263953777 },
     spritePackage: "PetitPlanet_Data/StreamingAssets/AssetBundle/blocks/00/00516151.blk",
     groupsName: "cdf350c7",

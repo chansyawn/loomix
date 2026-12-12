@@ -4,6 +4,7 @@ import type { Neighbor } from "@loomix/schema/neighbors";
 import type { FieldEvidence } from "../extraction/evidence/domain-schema.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
 import { neighborAllowlist } from "../extraction/source/neighbors/allowlist.ts";
+import { bondBranches } from "../extraction/source/neighbors/upgrades.ts";
 import type { MemoEntry } from "../extraction/source/neighbors/memo-entries.ts";
 import type { TableRow } from "../extraction/types.ts";
 import { profile } from "../profile.ts";
@@ -29,9 +30,16 @@ function directRoute(tables: Tables, row: TableRow, id: number): Route {
   }
   const { taskId } = condition.taskStage;
   if (!branched) return { kind: "completeTask", route: "default", taskId };
-  const home = id === 1009 ? [10052, 10077] : [12005, 12017];
-  assert.ok(home.includes(taskId) || taskId === (id === 1009 ? 2010003 : 2009006));
-  return { kind: "completeTask", route: home.includes(taskId) ? "homePlanet" : "islet", taskId };
+  const branch = bondBranches.get(id);
+  assert.ok(
+    branch && (branch.homeTasks.includes(taskId) || taskId === branch.isletTask),
+    `未知友邻分支任务 ${id}:${taskId}`,
+  );
+  return {
+    kind: "completeTask",
+    route: branch.homeTasks.includes(taskId) ? "homePlanet" : "islet",
+    taskId,
+  };
 }
 
 function bondEvidence(evidence: FieldEvidence[]) {
@@ -209,6 +217,14 @@ export function verifyBond(
     neighborAllowlist.map(({ id }) => id),
   );
   verifyUnlocks(dataset, tables, proofs);
+  const branched = neighbors.filter((neighbor) =>
+    neighbor.upgrades.some(({ routes }) => routes.some(({ route }) => route !== "default")),
+  );
+  assert.deepEqual(
+    new Set(branched.map(({ id }) => id)),
+    new Set(bondBranches.keys()),
+    "请复核友邻双路线映射",
+  );
   for (const neighbor of neighbors) {
     verifyStories(neighbor, tables, proofs);
     verifyUpgrades(neighbor, tables, entries, proofs);
