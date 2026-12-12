@@ -5,7 +5,6 @@ import type { Shop, ShopId } from "@loomix/schema/catalog";
 import { categoryNames } from "@/features/omnidex/category";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { OmnidexNameCell } from "@/features/omnidex/table-columns";
-import { CardFaceImage } from "@/features/resources/card-face-image";
 import { TextCell } from "@/features/wiki-pages/list-page/table-columns";
 import { useScrollGeometry } from "@/features/wiki-pages/list-page/use-scroll-geometry";
 import { wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
@@ -191,11 +190,8 @@ function ShopPriceRows({
             <OmnidexNameCell
               record={row}
               location={
-                row.hasDetail
-                  ? priceEntryLocation(row.id, row.purchase.length > 0)
-                  : (row.card?.location ?? null)
+                row.hasDetail ? priceEntryLocation(row.id, row.purchase.length > 0) : undefined
               }
-              thumbnail={row.card ? <ShopCardThumbnail card={row.card} /> : undefined}
             />
           </TableCell>
           {categoryColumn && (
@@ -232,14 +228,6 @@ function ShopPriceRows({
       ))}
       <PriceSpacer height={below} columns={columnCount} />
     </TableBody>
-  );
-}
-
-function ShopCardThumbnail({ card }: { card: NonNullable<ShopRow["card"]> }) {
-  return (
-    <div className="grid size-10 grid-cols-1 grid-rows-1 place-items-center">
-      <CardFaceImage face={card.face} className="h-full max-w-full" />
-    </div>
   );
 }
 

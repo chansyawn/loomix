@@ -7,7 +7,7 @@ import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { listControls } from "../sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
-import { categoryNames } from "../data/omnidex";
+import { itemKindLabels } from "./kinds";
 import type { OmnidexBrowse } from "./data";
 import { ItemDisplayCard } from "../item-display-card";
 import { omnidexColumns, omnidexListPresentation } from "./presentation";
@@ -98,21 +98,25 @@ export function OmnidexPage({
         chips={chips}
         onClear={clear}
       />
-      <ListResults
-        layout={layout}
-        resultKey={resultKey}
-        rows={result.rows}
-        columns={columns}
-        getRowId={(row) => String(row.id)}
-        label={m.table_title({ title })}
-        sorting={sorting}
-        grid={grid}
-        virtualCardSize={virtualCardSize}
-        renderCard={(record) => (
-          <ItemDisplayCard item={record} subtitle={categoryNames[record.category]} />
-        )}
-        empty={<ListEmpty title={m.search_item()} onClear={data.rows.length ? clear : undefined} />}
-      />
+      <div className="contents **:data-[slot=card-face]:scale-85 **:data-[slot=card-face]:rotate-15">
+        <ListResults
+          layout={layout}
+          resultKey={resultKey}
+          rows={result.rows}
+          columns={columns}
+          getRowId={(row) => String(row.id)}
+          label={m.table_title({ title })}
+          sorting={sorting}
+          grid={grid}
+          virtualCardSize={virtualCardSize}
+          renderCard={(record) => (
+            <ItemDisplayCard item={record} subtitle={itemKindLabels[record.kind]()} />
+          )}
+          empty={
+            <ListEmpty title={m.search_item()} onClear={data.rows.length ? clear : undefined} />
+          }
+        />
+      </div>
     </ListPage>
   );
 }

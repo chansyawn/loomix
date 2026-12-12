@@ -1,3 +1,4 @@
+import { itemLocation } from "../omnidex/entry-location";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type {
   CookingRecipe,
@@ -375,7 +376,9 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
     defaultShopId,
   )!;
   expect([...rowsByItemId.keys()]).toEqual([2, 3, 4, 9]);
-  expect([...rowsByItemId.values()]).toMatchObject([
+  expect(
+    [...rowsByItemId.values()].map((row) => ({ ...row, location: itemLocation(row) })),
+  ).toMatchObject([
     {
       hasDetail: false,
       purchase: [{ price: { kind: "fixed", amount: 60 } }],
@@ -385,29 +388,29 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
           background: { file: "inspo-frame", width: 256, height: 256 },
           foreground: "bridge",
         },
-        location: { to: "/omnidex/$id", params: { id: "6" }, hash: "inspo-cards" },
       },
+      location: { to: "/omnidex/$id", params: { id: "6" }, hash: "inspo-cards" },
     },
     {
       hasDetail: false,
       card: {
         face: { background: { file: "appearance-frame" }, foreground: "hairstyle" },
-        location: { to: "/omnidex/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
       },
+      location: { to: "/omnidex/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
     },
     {
       hasDetail: false,
       card: {
         face: { background: { file: "recipe" }, foreground: "dish" },
-        location: { to: "/omnidex/$id", params: { id: "8" }, hash: "cooking-recipe-cards" },
       },
+      location: { to: "/omnidex/$id", params: { id: "8" }, hash: "cooking-recipe-cards" },
     },
     {
       hasDetail: false,
       card: {
-        face: { background: null, foreground: "hairstyle" },
-        location: { to: "/omnidex/$id", params: { id: "7" }, hash: undefined },
+        face: { background: { file: "appearance-frame" }, foreground: "hairstyle" },
       },
+      location: { to: "/omnidex/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
     },
   ]);
 });

@@ -3,6 +3,7 @@ import type { ParsedLocation } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { UsersRoundIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
+import { OmnidexReturnLink, useOmnidexOrigin } from "../omnidex/navigation";
 import { neighborsSearchSchema } from "./search";
 
 export const neighborsItem = {
@@ -47,6 +48,8 @@ export function useNeighborsOrigin() {
 export function NeighborsReturnLink({ children, ...props }: Omit<ComponentProps<"a">, "href">) {
   const router = useRouter();
   const origin = useNeighborsOrigin();
+  const omnidex = useOmnidexOrigin();
+  if (omnidex) return <OmnidexReturnLink {...props}>{children}</OmnidexReturnLink>;
   const search = neighborsSearchSchema.parse(
     origin ? defaultParseSearch(origin.href.split("?")[1] ?? "") : {},
   );

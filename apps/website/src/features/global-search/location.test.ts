@@ -50,19 +50,14 @@ test.each([
   });
 });
 
-test("无卡面的外观解锁卡搜索定位到外观概览", () => {
+test("房屋图纸跳转友邻房屋并保留图鉴来源", () => {
   const origin = from("/omnidex");
   expect(
-    searchLocation(
-      {
-        kind: "card",
-        cardKind: "appearanceUnlockCard",
-        id: 21,
-        targetId: 42,
-        name: "外观卡",
-        overviewOnly: true,
-      },
-      origin,
-    ),
-  ).toMatchObject({ to: "/omnidex/$id", params: { id: "42" }, hash: undefined });
+    searchLocation({ kind: "blueprint", id: 21, neighborId: 42, name: "小屋图纸" }, origin),
+  ).toMatchObject({
+    to: "/neighbors/$id",
+    params: { id: "42" },
+    hash: "house",
+    state: { omnidexOrigin: { href: origin.href, index: 0 } },
+  });
 });

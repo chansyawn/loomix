@@ -3,7 +3,7 @@ import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router"
 import type { CatalogCardKind } from "@loomix/schema/catalog";
 import { shopIdFromPath, shopLocation, shopsPath } from "@/features/shops/location";
 import { omnidexItem, omnidexNavigation } from "./list-navigation";
-import { hasCompleteCardFace, type CardReference } from "./cards/data";
+import { type CardReference } from "./cards/data";
 
 export const omnidexEntryPath = "/omnidex/$id";
 export const omnidexEntryRouteId = "/omnidex_/$id";
@@ -102,30 +102,30 @@ export function priceEntryLocation(id: number, hasPurchase: boolean) {
   };
 }
 
-export function omnidexCardLocation(
-  cardKind: CatalogCardKind,
-  targetId: number,
-  overviewOnly?: boolean,
-) {
+export function omnidexCardLocation(cardKind: CatalogCardKind, targetId: number) {
   return {
     ...omnidexEntryLocation({ id: targetId }),
-    hash: overviewOnly ? undefined : omnidexCardChapters[cardKind].id,
+    hash: omnidexCardChapters[cardKind].id,
   };
 }
 
-export function cardReferenceLocation({ kind, targetId, face }: CardReference) {
-  return omnidexCardLocation(
-    kind,
-    targetId,
-    kind === "appearanceUnlockCard" && !hasCompleteCardFace(face),
-  );
+export function cardReferenceLocation({ kind, targetId }: CardReference) {
+  return omnidexCardLocation(kind, targetId);
 }
 
-export function relatedItemLocation(item: {
-  id: number;
-  browsable?: boolean;
-  card?: CardReference;
-}) {
+export function houseLocation(neighborId: number) {
+  return { to: "/neighbors/$id", params: { id: String(neighborId) }, hash: "house" } as const;
+}
+
+export type ItemDestination = { id: number; card?: CardReference; houseNeighborId?: number };
+
+export function itemLocation(item: ItemDestination) {
   if (item.card) return cardReferenceLocation(item.card);
-  return item.browsable === false ? undefined : omnidexEntryLocation(item);
+  if (item.houseNeighborId !== undefined) return houseLocation(item.houseNeighborId);
+  return omnidexEntryLocation(item);
+}
+
+export function relatedItemLocation(item: ItemDestination & { browsable?: boolean }) {
+  if (item.browsable === false && !item.card && item.houseNeighborId === undefined) return;
+  return itemLocation(item);
 }

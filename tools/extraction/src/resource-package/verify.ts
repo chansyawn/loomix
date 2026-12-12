@@ -2,7 +2,7 @@ import { translatedWebsiteLocales } from "@loomix/schema/website-resources";
 import assert from "node:assert/strict";
 import path from "node:path";
 import type { Dataset } from "@loomix/schema/dataset";
-import { hasCatalogItemDetail } from "@loomix/schema/catalog";
+import { isListedItem } from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { validateWebsiteResources } from "@loomix/resources/website-resources";
 import { readProjector } from "./localization/project.ts";
@@ -52,7 +52,7 @@ export async function validatePackageWebsite(
   const index = createGameplayTagIndex(originalTags.tags);
   const catalogIds = new Set(
     dataset.catalog.items
-      .filter(hasCatalogItemDetail)
+      .filter(isListedItem)
       .flatMap((item) => item.tagIds.flatMap((id) => index.ancestors(id).map((tag) => tag.id))),
   );
   for (const [locale, expected] of tags.byLocale) {

@@ -1,6 +1,7 @@
 import type { ParsedLocation } from "@tanstack/react-router";
 import { neighborsOrigin } from "../neighbors/navigation";
 import {
+  houseLocation,
   omnidexCardLocation,
   omnidexEntryLocation,
   omnidexOrigin,
@@ -18,9 +19,14 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
     case "card":
       return {
         ...(target.kind === "card"
-          ? omnidexCardLocation(target.cardKind, target.targetId, target.overviewOnly)
+          ? omnidexCardLocation(target.cardKind, target.targetId)
           : omnidexEntryLocation(target)),
         state: { omnidexOrigin: omnidexOrigin(origin) },
+      };
+    case "blueprint":
+      return {
+        ...houseLocation(target.neighborId),
+        state: { omnidexOrigin: omnidexOrigin(origin), neighborsOrigin: neighborsOrigin(origin) },
       };
     case "neighbor":
       return {

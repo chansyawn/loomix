@@ -7,7 +7,7 @@ import { z } from "zod";
 export const sortLabels = {
   name: m.name,
   rarity: m.rarity,
-  category: m.category,
+  kind: m.type,
   members: m.label_about_members,
   harvestCount: m.label_harvest_count,
   recipes: m.related_dishes,

@@ -1,4 +1,4 @@
-import { hasCatalogItemDetail } from "@loomix/schema/catalog";
+import { isListedItem } from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { FilterOption } from "../../../../src/features/omnidex/filter-types.ts";
 import { createOmnidexTagFilter } from "../../../../src/features/omnidex/tags.ts";
@@ -53,6 +53,6 @@ export const allTagFilterCheck: ReleaseCheck = {
   run: (release) =>
     checkAllTagFilter({
       tags: release.dataset.gameplayTags.tags,
-      records: release.dataset.catalog.items.filter(hasCatalogItemDetail),
+      records: release.dataset.catalog.items.filter(isListedItem),
     }),
 };

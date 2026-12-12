@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { itemDisplayPresentation } from "../item-display-card";
 import { recordColumns } from "../table-columns";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { categoryNames } from "../data/omnidex";
+import { itemKindLabels } from "./kinds";
 import type { OmnidexBrowseRow } from "./data";
 
 export function omnidexListPresentation() {
@@ -19,12 +19,7 @@ export function omnidexListPresentation() {
 export function omnidexColumns() {
   return [
     ...recordColumns<OmnidexBrowseRow>(),
-    textColumn<OmnidexBrowseRow>(
-      "category",
-      m.category(),
-      160,
-      (record) => categoryNames[record.category],
-    ),
+    textColumn<OmnidexBrowseRow>("kind", m.type(), 160, (record) => itemKindLabels[record.kind]()),
     ...(
       [
         ["colors", m.color()],

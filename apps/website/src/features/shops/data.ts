@@ -16,7 +16,6 @@ import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import { omnidexCategory, type OmnidexCategory } from "@/features/omnidex/category";
 import { createCardProjector, type CardReference } from "@/features/omnidex/cards/data";
 import { indexListedItems } from "@/features/omnidex/data/listed-items";
-import { cardReferenceLocation } from "@/features/omnidex/entry-location";
 import { defaultShopId, shopOrder } from "./location";
 import { createSellPricePresenter, type SellDisplayPrice } from "./sell-price";
 import {
@@ -37,7 +36,8 @@ export type ShopRow = {
   clothing?: { category: Choice | null; wearer: "player" | "neighbor" };
   image: string | null;
   hasDetail: boolean;
-  card?: Pick<CardReference, "face"> & { location: ReturnType<typeof cardReferenceLocation> };
+  houseNeighborId?: number;
+  card?: CardReference;
   purchase: PurchaseQuote[];
   purchaseRangesByCurrency?: Map<number, { min: number; max: number }>;
   sell?: { price: SellDisplayPrice; currency: PriceCurrency };
@@ -65,7 +65,12 @@ function wardrobeCategory(item: ListedItem, tags: GameplayTagIndex): Choice | nu
   }
   return null;
 }
-export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: GameplayTagIndex) {
+export function buildShopData(
+  catalog: Catalog,
+  imageIndex: ImageIndex,
+  tags: GameplayTagIndex,
+  houses: ReadonlyMap<number, number> = new Map(),
+) {
   const { items } = createCatalogIndex(catalog);
   const listed = indexListedItems(catalog.items);
   const image = createImageResolver(imageIndex);
@@ -102,10 +107,8 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: Ga
           : undefined,
       image: image(item.image),
       hasDetail: hasCatalogItemDetail(item),
-      card: card && {
-        face: card.face,
-        location: cardReferenceLocation(card),
-      },
+      houseNeighborId: houses.get(item.id),
+      card: card && { kind: card.kind, targetId: card.targetId, face: card.face },
       purchase: [],
     };
     data.rowsByItemId.set(item.id, row);

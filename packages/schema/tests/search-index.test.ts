@@ -33,6 +33,34 @@ test("领域记录共用数字 ID，保留昵称与本地化名称，排除无�
   });
 });
 
+test("房屋图纸按升级需求定位友邻，缺失或歧义时拒绝生成链接", () => {
+  const dataset = datasetFixture();
+  dataset.catalog.items.push({ ...material(1), kind: "neighborHouseBlueprint" });
+  expect(() => buildSearchIndex(dataset)).toThrow("房屋图纸缺少友邻");
+  const owner = neighbor(42);
+  owner.house = {
+    stages: [
+      {
+        id: 10,
+        level: 2,
+        name: "小屋",
+        description: null,
+        image: null,
+        upgrade: {
+          blueprint: { itemId: 1, quantity: 1 },
+          materials: [{ itemId: 2, quantity: 1 }],
+        },
+      },
+    ],
+  };
+  dataset.neighbors.neighbors.push(owner);
+  expect(SearchIndexSchema.parse(buildSearchIndex(dataset))).toContainEqual(
+    expect.objectContaining({ kind: "blueprint", id: 1, neighborId: 42 }),
+  );
+  dataset.neighbors.neighbors.push({ ...owner, id: 43 });
+  expect(() => buildSearchIndex(dataset)).toThrow("房屋图纸对应多个友邻");
+});
+
 test("卡片各自可搜索，同一产物可以关联多张卡，无有效详情的目标不生成记录", () => {
   const dataset = datasetFixture();
   const craftingRecipe = { productItemId: 1, craftingMaterials: null };
@@ -109,7 +137,6 @@ test("卡片各自可搜索，同一产物可以关联多张卡，无有效详�
       cardKind: "appearanceUnlockCard",
       targetId: 5,
       aliases: ["马尾"],
-      overviewOnly: true,
     },
     { id: 8, cardKind: "cookingRecipeItem", targetId: 7, aliases: ["粥"] },
   ]);

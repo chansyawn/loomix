@@ -1,9 +1,9 @@
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
   hasCatalogItemDetail,
+  isListedItem,
   type Catalog,
   type Collection,
-  type ListedItem,
 } from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { GameplayTags } from "@loomix/schema/gameplay-tags";
@@ -14,14 +14,7 @@ import { createOmnidexTagFilter } from "../tags";
 
 export { categoryNames } from "../category.ts";
 
-export type ListedEntry =
-  | Exclude<
-      ListedItem,
-      {
-        kind: "inspoCard" | "cookingRecipeItem" | "appearanceUnlockCard" | "neighborHouseBlueprint";
-      }
-    >
-  | Collection;
+export type ListedEntry = ReturnType<typeof createOmnidexIndexes>["listed"][number] | Collection;
 
 export function createOmnidexIndex(
   catalog: Catalog,
@@ -31,18 +24,13 @@ export function createOmnidexIndex(
 ) {
   const tagIndex = createGameplayTagIndex(gameplayTags.tags, options.publicTagIds);
   const indexes = createOmnidexIndexes(catalog, imageIndex, tagIndex);
-  const { image, tagsFor, base, listed } = indexes;
-  const row = (record: ListedEntry) => {
-    const tagIds = "tagIds" in record ? record : { tagIds: [] };
-    return {
-      ...base(record),
-      category: omnidexCategory(record),
-      colors: tagsFor(tagIds, "colors") ?? [],
-      materialTags: tagsFor(tagIds, "materialTags") ?? [],
-      styles: tagsFor(tagIds, "styles") ?? [],
-      record,
-    };
-  };
+  const { image, base, listed } = indexes;
+  const browseItems = catalog.items.filter(isListedItem).sort((left, right) => left.id - right.id);
+  const row = (record: ListedEntry) => ({
+    ...base(record),
+    category: omnidexCategory(record),
+    record,
+  });
   const records = new Map([...listed, ...catalog.collections].map((record) => [record.id, record]));
   const rowCache = new Map<number, ReturnType<typeof row>>();
   const byId = {
@@ -60,11 +48,12 @@ export function createOmnidexIndex(
   let tags: ReturnType<typeof createOmnidexTagFilter> | undefined;
   return {
     indexes,
+    browseItems,
     catalog,
     tagIndex,
     image,
     get tags() {
-      return (tags ??= createOmnidexTagFilter(tagIndex, listed));
+      return (tags ??= createOmnidexTagFilter(tagIndex, browseItems));
     },
     get rows() {
       return (rows ??= [...records.keys()]

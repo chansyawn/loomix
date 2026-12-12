@@ -147,6 +147,7 @@
   "crafting_recipe": "สูตรการสร้าง",
   "materials_unconfirmed": "วัสดุยังไม่ได้ยืนยัน",
   "no_materials": "ไม่ต้องใช้วัสดุ",
+  "neighbor_house_blueprint": "แบบแปลนบ้านเพื่อนบ้าน",
   "utility_item": "เครื่องมือและอุปกรณ์",
   "source_seed": "เมล็ดที่ใช้ปลูก",
   "produce_and_drops": "ผลผลิตและไอเทมที่ดรอป",

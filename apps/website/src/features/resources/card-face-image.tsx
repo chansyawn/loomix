@@ -22,6 +22,7 @@ export function CardFaceImage({
   return (
     <span
       aria-hidden="true"
+      data-slot="card-face"
       className={cn("relative inline-grid shrink-0 place-items-center overflow-hidden", className)}
       style={{ aspectRatio: background ? `${background.width} / ${background.height}` : "1" }}
     >

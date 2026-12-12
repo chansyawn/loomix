@@ -1,4 +1,4 @@
-import { categoryNames } from "../category";
+import { itemKindLabels } from "./kinds";
 import { sortRecords } from "@/features/omnidex/sort";
 import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -12,7 +12,7 @@ export function queryOmnidex(data: OmnidexBrowse, query: OmnidexQuery) {
   const matchesName = createNameMatcher(query.q);
   const counter = createFilterCounter<FilterKey>(
     {
-      categories: query.categories,
+      kinds: query.kinds,
       rarities: query.rarities,
       tags: data.tags.acceptSelection(query.tags),
     },
@@ -22,23 +22,27 @@ export function queryOmnidex(data: OmnidexBrowse, query: OmnidexQuery) {
     (row) =>
       matchesName(row.name) &&
       counter.matches({
-        categories: [row.category],
+        kinds: [row.kind],
         rarities: [row.rarity === null ? "__missing" : String(row.rarity)],
         tags: data.tags.data.ancestryByRecord.get(row.id) ?? [],
       }),
   );
-  sortRecords(rows, query.sort, { category: (row) => categoryNames[row.category] });
-  return { rows, total: rows.length, groups: counter.groups(filterGroups(data)) };
+  sortRecords(rows, query.sort, { kind: (row) => itemKindLabels[row.kind]() });
+  return {
+    rows,
+    total: rows.length,
+    groups: counter.groups(filterGroups(data), undefined, ["kinds"]),
+  };
 }
 export function filterGroups(data: OmnidexBrowse): FilterGroup<FilterKey>[] {
+  const kinds = new Set<string>(data.rows.map((row) => row.kind));
   return [
     {
-      key: "categories",
-      label: m.category(),
-      options: [...new Set(data.rows.map((row) => row.category))].map((value) => ({
-        value,
-        label: categoryNames[value],
-      })),
+      key: "kinds",
+      label: m.type(),
+      options: Object.entries(itemKindLabels).flatMap(([value, label]) =>
+        kinds.has(value) ? [{ value, label: label() }] : [],
+      ),
     },
     {
       key: "rarities",

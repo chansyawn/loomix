@@ -1,3 +1,4 @@
+import { itemLocation } from "../entry-location";
 import { listFilterChips } from "../filter-chips";
 import { flattenFilterOptions } from "../filter-types";
 import { expect, test } from "vite-plus/test";
@@ -24,7 +25,7 @@ function groupRecords(memberIds: number[] | null) {
 }
 
 function browseFixture(index: OmnidexIndex) {
-  return restoreOmnidexBrowse(projectOmnidexBrowse(index));
+  return restoreOmnidexBrowse(projectOmnidexBrowse(index, new Map()));
 }
 
 function data(...records: object[]) {
@@ -105,11 +106,7 @@ test("标签与文本、稀有度取交集", () => {
   for (const patch of [{ q: "不存在" }]) {
     expect(queryOmnidex(source, { ...emptyQuery(), tags: ["11"], ...patch }).total).toBe(0);
   }
-  expect(filterGroups(source).map((group) => group.key)).toEqual([
-    "categories",
-    "rarities",
-    "tags",
-  ]);
+  expect(filterGroups(source).map((group) => group.key)).toEqual(["kinds", "rarities", "tags"]);
 });
 test("父级按物品去重，计数只受搜索和其他组影响", () => {
   const source = data({
@@ -123,11 +120,11 @@ test("父级按物品去重，计数只受搜索和其他组影响", () => {
   });
   const filtered = queryOmnidex(source, {
     ...emptyQuery(),
-    categories: ["miscellaneous"],
+    kinds: ["material"],
     tags: ["11"],
   });
   expect(filtered.total).toBe(2);
-  expect(filtered.groups.find((group) => group.key === "categories")?.options[0].count).toBe(2);
+  expect(filtered.groups.find((group) => group.key === "kinds")?.options[0].count).toBe(2);
   const result = queryOmnidex(source, { ...emptyQuery(), q: "花", tags: ["12"], rarities: ["1"] });
   expect(result.total).toBe(0);
   const tags = result.groups.find((group) => group.key === "tags")!;
@@ -214,6 +211,45 @@ test("外观、种子和成长阶段可按名称和类别查找", () => {
     ["发型", 30],
   ] as const)
     expect(queryOmnidex(source, { ...emptyQuery(), q }).rows.map((row) => row.id)).toEqual([id]);
+});
+
+test("卡片、图纸按自身类型和标签筛选，跳转对应章节", () => {
+  const { catalog, gameplayTags } = catalogFixture();
+  gameplayTags.tags.push({ id: 1, internalName: "卡片", parentId: null, displayName: "卡片" });
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    { id: 1, kind: "appearance", name: "短发", image: { assetId: "hair", variant: "icon" } },
+    {
+      id: 2,
+      kind: "appearanceUnlockCard",
+      name: "发型：短发",
+      unlocksAppearanceId: 1,
+      front: null,
+      tagIds: [1],
+    },
+    { id: 3, kind: "neighborHouseBlueprint", name: "小屋图纸" },
+    { id: 4, kind: "material", name: "木材" },
+  );
+  const index = createOmnidexIndex(catalog, imageIndexFixture(catalog), gameplayTags);
+  const source = restoreOmnidexBrowse(projectOmnidexBrowse(index, new Map([[3, 42]])));
+  const result = queryOmnidex(source, {
+    ...emptyQuery(),
+    kinds: ["neighborHouseBlueprint", "appearanceUnlockCard"],
+  });
+  expect(result.rows.map(itemLocation)).toMatchObject([
+    { to: "/omnidex/$id", params: { id: "1" }, hash: "appearance-unlock-cards" },
+    { to: "/neighbors/$id", params: { id: "42" }, hash: "house" },
+  ]);
+  expect(queryOmnidex(source, { ...emptyQuery(), tags: ["1"] }).rows.map((row) => row.id)).toEqual([
+    2,
+  ]);
+  expect(result.groups[0].options.map(({ value, count }) => [value, count])).toEqual([
+    ["appearance", 1],
+    ["appearanceUnlockCard", 1],
+    ["neighborHouseBlueprint", 1],
+    ["material", 1],
+  ]);
 });
 
 test("友邻服饰进入全部页搜索", () => {

@@ -2,20 +2,20 @@ import { z } from "zod";
 import type { SearchMiddleware } from "@tanstack/react-router";
 import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 import { defineSort } from "../sort";
-import { categoryNames } from "../category";
+import { itemKindLabels } from "./kinds";
 import { rarityList } from "../search-fields";
-const browseSort = defineSort("name", "category", "rarity");
+const browseSort = defineSort("name", "kind", "rarity");
 export const sortOptions = browseSort.options;
-export const filterKeys = ["categories", "rarities", "tags"] as const;
+export const filterKeys = ["kinds", "rarities", "tags"] as const;
 export type FilterKey = (typeof filterKeys)[number];
 const querySchema = z.object({
   q: z.string().catch("").default(""),
   sort: browseSort.schema,
-  categories: z
+  kinds: z
     .array(z.string())
     .catch([])
     .transform((values) => [
-      ...new Set(values.filter((value) => Object.hasOwn(categoryNames, value))),
+      ...new Set(values.filter((value) => Object.hasOwn(itemKindLabels, value))),
     ])
     .default([]),
   rarities: rarityList,

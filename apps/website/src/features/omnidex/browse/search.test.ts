@@ -47,10 +47,10 @@ test("URL 往返保留标签和模式，默认值压缩，清空后恢复 AND", 
 
 test("类别按稳定键去重并过滤无效值", () => {
   const search = defaultStringifySearch({
-    items: { categories: ["clothing", "clothing", "furniture", "clothing", "unknown"] },
+    items: { kinds: ["clothing", "clothing", "furniture", "clothing", "unknown"] },
   });
   expect(compactOmnidexSearch(defaultParseSearch(search))).toEqual({
-    items: { categories: ["clothing", "furniture"] },
+    items: { kinds: ["clothing", "furniture"] },
   });
 });
 

@@ -21,6 +21,7 @@ export type SearchTarget =
   | SearchRecord
   | { kind: "tool"; id: (typeof toolsNavigation.items)[number]["to"]; name: string };
 const kinds = {
+  blueprint: ["omnidex", m.neighbor_house_blueprint],
   neighbor: ["neighbors", m.nav_neighbors],
   region: ["starsea", m.search_region],
   islet: ["starsea", m.search_islet],

@@ -17,7 +17,7 @@ it("round trips supported sorts and clears unsupported table sorting", () => {
     "rarity-desc",
     "recipes-asc",
     "recipes-desc",
-    "category-asc",
+    "kind-asc",
   ] as const)
     expect(listSort(tableSorting(sort))).toBe(sort);
   expect(listSort([{ id: "id", desc: false }])).toBe("original");

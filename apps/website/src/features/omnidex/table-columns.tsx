@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
 import { RarityBadge } from "./rarity";
@@ -10,26 +10,31 @@ import {
   TextCell,
   type ListColumn,
 } from "@/features/wiki-pages/list-page/table-columns";
-import { omnidexEntryLocation } from "./entry-location";
+import { CardFaceImage } from "../resources/card-face-image";
+import { itemLocation, type ItemDestination } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 
-type OmnidexNameRecord = { id: number; name: string; image: string | null };
-type OmnidexNameLocation = ReturnType<typeof omnidexEntryLocation> & { hash?: string };
+type OmnidexNameRecord = ItemDestination & { name: string; image: string | null };
+type OmnidexNameLocation = ReturnType<typeof itemLocation> & { hash?: string };
 
 export function OmnidexNameCell({
   record,
-  location = omnidexEntryLocation(record),
-  thumbnail,
+  location = itemLocation(record),
 }: {
   record: OmnidexNameRecord;
   location?: OmnidexNameLocation | null;
-  thumbnail?: ReactElement;
 }) {
   const origin = useOmnidexOrigin();
   const layoutClassName = "flex min-w-0 items-center gap-3";
   const media = (
     <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
-      {thumbnail ?? <ResourceImage image={record.image} alt="" variant="thumbnail" />}
+      {record.card ? (
+        <div className="grid size-10 grid-cols-1 grid-rows-1 place-items-center">
+          <CardFaceImage face={record.card.face} className="h-full max-w-full" />
+        </div>
+      ) : (
+        <ResourceImage image={record.image} alt="" variant="thumbnail" />
+      )}
     </div>
   );
   const link = location && {
@@ -37,7 +42,7 @@ export function OmnidexNameCell({
     state: { omnidexOrigin: origin },
     title: record.name,
   };
-  if (thumbnail && link) {
+  if (record.card && link) {
     return (
       <Link {...link} className={cn(tableLinkClassName, layoutClassName, "group")}>
         {media}

@@ -28,21 +28,28 @@ export type InspoCardView = CardView & {
   inspoBoxHint: string | null;
 };
 
-export function hasCompleteCardFace(face: CardFaceData) {
-  return Boolean(face.background && face.foreground);
-}
-
 export function createCardProjector(
   items: ReadonlyMap<number, Item>,
   imageIndex: Pick<ImageIndex, "images">,
 ) {
   const images = new Map(imageIndex.images.map((image) => [imageKey(image), image]));
   const resolve = (image: Item["image"]) => (image ? images.get(imageKey(image)) : undefined);
+  const appearanceFrames = new Set<ReturnType<typeof resolve>>();
+  for (const item of items.values()) {
+    if (item.kind !== "appearanceUnlockCard" || !item.front) continue;
+    const frame = resolve(item.front.background);
+    if (frame) appearanceFrames.add(frame);
+  }
+  const [appearanceFrame] = appearanceFrames;
   return (item: Item): CardView | undefined => {
     const relation = catalogCardTarget(item, items);
     if (!relation) return;
     const { card, target } = relation;
-    const background = resolve(card.front?.background ?? null);
+    let background = resolve(card.front?.background ?? null);
+    if (!background && card.kind === "appearanceUnlockCard") {
+      if (appearanceFrames.size > 1) throw new Error("外观解锁卡存在多种卡底，需重新确认兜底卡面");
+      background = appearanceFrame;
+    }
     const foreground =
       card.kind === "cookingRecipeItem"
         ? (resolve(card.image) ?? resolve(target.image))

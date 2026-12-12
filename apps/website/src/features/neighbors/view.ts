@@ -1,7 +1,12 @@
 import { m } from "@/paraglide/messages.js";
 import type { ConceptImage } from "../omnidex/data/concept-images";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
-import type { Catalog, ItemAmount, ListedItem } from "@loomix/schema/catalog";
+import {
+  isListedItem,
+  type Catalog,
+  type ItemAmount,
+  type ListedItem,
+} from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex, GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
@@ -134,7 +139,7 @@ export function toNeighborsView(
     };
   }
   const tags = createGameplayTagIndex(gameplayTags.tags, publicTagIds);
-  const filterableTags = visibleTagIds(tags, catalog.items.filter(hasCatalogItemDetail));
+  const filterableTags = visibleTagIds(tags, catalog.items.filter(isListedItem));
   const neighbors = database.neighbors.map((neighbor) => {
     const stars = neighbor.stars.map(({ name, galaxy, galaxyIndex }) => ({
       name,

@@ -4,7 +4,8 @@ import { cn } from "cn";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import type { OmnidexEntrySummary } from "./data/entry";
-import { omnidexEntryLocation } from "./entry-location";
+import { CardFaceImage } from "../resources/card-face-image";
+import { itemLocation, type ItemDestination } from "./entry-location";
 import { useOmnidexOrigin } from "./navigation";
 import { rarityNames } from "./rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -34,7 +35,7 @@ export function ItemDisplayCard({
   variant = "list",
   imageSize = "default",
 }: {
-  item: Pick<OmnidexEntrySummary, "id" | "name" | "image" | "rarity">;
+  item: ItemDestination & Pick<OmnidexEntrySummary, "name" | "image" | "rarity">;
   subtitle?: string | null;
   variant?: "list" | "member";
   imageSize?: "default" | "compact";
@@ -45,21 +46,28 @@ export function ItemDisplayCard({
 
   return (
     <Link
-      {...omnidexEntryLocation(item)}
+      {...itemLocation(item)}
       state={{ omnidexOrigin: origin }}
       className="group block min-w-0 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span aria-hidden="true" className={`${stageClass} block`} style={stageStyle}>
         <ItemDisplayBase rarity={rarity} />
-        <ResourceImage
-          image={image}
-          alt=""
-          variant="thumbnail"
-          className={cn(
-            "absolute inset-x-[12%] top-[-9%] aspect-auto h-[95%] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1",
-            imageSize === "compact" && "scale-78",
-          )}
-        />
+        {item.card ? (
+          <CardFaceImage
+            face={item.card.face}
+            className="absolute top-[-9%] left-1/2 h-[95%] max-w-[76%] -translate-x-1/2 motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
+          />
+        ) : (
+          <ResourceImage
+            image={image}
+            alt=""
+            variant="thumbnail"
+            className={cn(
+              "absolute inset-x-[12%] top-[-9%] aspect-auto h-[95%] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1",
+              imageSize === "compact" && "scale-78",
+            )}
+          />
+        )}
       </span>
       <div className={captionClass} style={captionStyle}>
         <Title

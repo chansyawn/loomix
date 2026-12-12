@@ -53,8 +53,13 @@ export function* deriveWebsiteViews({
   const isletView = toStarseaList(starsea, imageIndex);
   const vignetteView = toVignetteList(vignettes, imageIndex);
 
+  const houses = new Map(
+    searchIndex.flatMap((row) =>
+      row.kind === "blueprint" ? [[row.id, row.neighborId] as const] : [],
+    ),
+  );
   yield ["home/birthdays", projectBirthdays(neighbors.neighbors, image)];
-  yield ["omnidex/index", projectOmnidexBrowse(index)];
+  yield ["omnidex/index", projectOmnidexBrowse(index, houses)];
   yield [
     "furniture/index",
     {
@@ -119,7 +124,7 @@ export function* deriveWebsiteViews({
       toVignetteDetail(id, { vignettes, imageIndex, catalog, gameplayTags, neighbors }),
     ];
 
-  const shopViews = buildShopData(catalog, imageIndex, index.indexes.tagIndex);
+  const shopViews = buildShopData(catalog, imageIndex, index.indexes.tagIndex, houses);
   for (const id of shopOrder)
     yield [
       `shops/${shopSlugs[id]}`,
