@@ -1,5 +1,6 @@
 import { withNameSearch } from "@/features/name-search/matcher";
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { shopHead } from "@/features/site-seo/head";
 import { useResource } from "@/features/resources/use-resource";
@@ -26,6 +27,11 @@ export const Route = createFileRoute("/shops/$shopSlug")({
   loader: async ({ params }) => {
     const id = shopIdFromSlug(params.shopSlug);
     if (!id) throw notFound();
+    if (import.meta.env.SSR && __WEBSITE_SHOPS__) {
+      const shop = __WEBSITE_SHOPS__[getLocale()].find((entry) => entry.id === id);
+      if (!shop) throw notFound();
+      return { shop, data: null };
+    }
     const data = await withNameSearch(loadShop(id));
     return { shop: data.currentShop.shop, data: import.meta.env.SSR ? null : data };
   },

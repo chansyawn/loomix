@@ -9,6 +9,7 @@ import tailwindcss from "@tailwindcss/vite";
 import svgr from "vite-plugin-svgr";
 import { lazyPlugins } from "vite-plus";
 import { localResources } from "./scripts/local-resources.ts";
+import { siteIndex } from "./scripts/site-index.ts";
 import {
   localResourceBinding,
   repoRoot,
@@ -116,6 +117,7 @@ const config = defineConfig(({ mode, command }) => {
             });
           },
         },
+        siteIndex(resources),
         resources.source === "local" &&
           localResources(resources.directory, resources.resourceRoot, resources.packageId),
         paraglideVitePlugin(paraglideOptions),

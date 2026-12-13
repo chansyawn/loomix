@@ -1,14 +1,12 @@
 import { locales } from "@/features/localization/locales";
 import { expect, test } from "vite-plus/test";
-import { catalogSection, detailHead, pages, shopHead, staticPageHead } from "./head";
-import { sitemapLocations, sitemapResponse } from "./sitemap";
+import { catalogSection, detailHead, shopHead, staticPageHead } from "./head";
+import { canonicalUrl, pages } from "./pages";
+import { deLocalizeUrl, extractLocaleFromUrl, localizeUrl } from "@/paraglide/runtime.js";
+import { sitemapLocations, sitemapXml } from "./sitemap";
 
-const root = "https://loomix.fun/sitemap.xml";
-
-test("根索引列出每种语言的站点地图", async () => {
-  const response = await sitemapResponse(new Request(root));
-  expect(response.headers.get("content-type")).toBe("application/xml; charset=utf-8");
-  const xml = await response.text();
+test("根索引列出每种语言的站点地图", () => {
+  const xml = sitemapXml();
   const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   expect(locations).toEqual(
     locales.map((locale) => `https://loomix.fun/${locale.toLowerCase()}/sitemap.xml`),
@@ -64,9 +62,28 @@ test("图鉴、系列和商店标题按页面身份组合", () => {
   }
 });
 
-test("HEAD 只返回响应头，拒绝写请求", async () => {
-  const response = await sitemapResponse(new Request(root, { method: "HEAD" }));
-  expect(await response.text()).toBe("");
-  expect(response.status).toBe(200);
-  expect((await sitemapResponse(new Request(root, { method: "POST" }))).status).toBe(405);
+test("规范网址与路由的本地化规则一致", () => {
+  for (const locale of locales)
+    for (const path of ["/", "/omnidex", "/omnidex/1", "/shops/glenns-goods"] as const)
+      expect(canonicalUrl(path, locale)).toBe(
+        localizeUrl(new URL(path, "https://loomix.fun"), { locale }).href,
+      );
+});
+
+test("站点地图禁止空列表和重复地址", () => {
+  expect(() => sitemapXml([])).toThrow();
+  expect(() => sitemapXml(["https://loomix.fun/en", "https://loomix.fun/en"])).toThrow();
+});
+
+test.each(locales)("%s 的语言前缀统一处理首页与详情，保留查询和锚点", (locale) => {
+  for (const path of ["/", "/omnidex/1"] as const) {
+    const url = new URL(`${path}?q=test#overview`, "https://loomix.fun");
+    const localized = localizeUrl(url, { locale });
+    expect(localized.href).toBe(`${canonicalUrl(path, locale)}?q=test#overview`);
+    expect(extractLocaleFromUrl(localized)).toBe(locale);
+    expect(deLocalizeUrl(localized).href).toBe(url.href);
+    expect(localizeUrl(`${canonicalUrl(path, locale)}/`, { locale }).href).toBe(
+      canonicalUrl(path, locale),
+    );
+  }
 });

@@ -17,6 +17,14 @@ export const locales = [
 ] as const;
 export type Locale = (typeof locales)[number];
 
+export function localePrefix(locale: Locale) {
+  return `/${locale.toLowerCase()}`;
+}
+
+export function resourceLocale(locale: Locale) {
+  return locale === "zh-Hans" ? "zh-CN" : locale;
+}
+
 export const languageNames = {
   "zh-Hans": "简体中文",
   "zh-Hant": "繁體中文",

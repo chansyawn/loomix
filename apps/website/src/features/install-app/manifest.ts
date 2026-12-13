@@ -1,7 +1,7 @@
-import { locales, type Locale } from "@/features/localization/locales";
+import { localePrefix, locales, type Locale } from "@/features/localization/locales";
 
 export function appManifestPath(locale: Locale) {
-  return `/${locale.toLowerCase()}/manifest.webmanifest`;
+  return `${localePrefix(locale)}/manifest.webmanifest`;
 }
 
 export function appManifestLocale(path: string) {
