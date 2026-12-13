@@ -85,13 +85,17 @@ export function requireRemoteResources(config: ResourceConfig): PublishedResourc
   return binding;
 }
 
-export function localResourceBinding(directory: string): ResourceBinding {
+export function localResourceManifest(directory: string) {
   const file = path.join(directory, WEBSITE_RESOURCE_MANIFEST_FILE);
   if (!existsSync(file)) throw new Error(`缺少本地网站资源清单，请先安装资源包：${file}`);
   const manifest = WebsiteResourceManifestSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   if (!translatedWebsiteLocales.every((locale) => manifest.languages[locale]))
     throw new Error("请重新打包并安装包含全部语言的网站资源");
-  return bindingFromManifest(manifest);
+  return manifest;
+}
+
+export function localResourceBinding(directory: string): ResourceBinding {
+  return bindingFromManifest(localResourceManifest(directory));
 }
 
 export function bindingFromManifest(manifest: WebsiteResourceManifest): ResourceBinding {

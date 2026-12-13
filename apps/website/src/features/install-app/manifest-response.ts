@@ -1,4 +1,4 @@
-import type { Locale } from "@/features/localization/locales";
+import { localePrefix, type Locale } from "@/features/localization/locales";
 import { m } from "@/paraglide/messages.js";
 
 export function appManifestResponse(method: string, locale: Locale): Response {
@@ -10,7 +10,7 @@ export function appManifestResponse(method: string, locale: Locale): Response {
     name,
     short_name: name,
     lang: locale,
-    start_url: `/${locale.toLowerCase()}`,
+    start_url: localePrefix(locale),
     scope: "/",
     display: "standalone",
     background_color: "#f2eddd",
