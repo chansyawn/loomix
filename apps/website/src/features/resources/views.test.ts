@@ -14,7 +14,11 @@ function detail(id: number, locale = "zh-CN") {
     data: {
       id,
       entry: { ...record, category: "miscellaneous" },
-      model: { category: "miscellaneous", detail: {}, navigation: [] },
+      model: {
+        category: "miscellaneous",
+        detail: {},
+        memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
+      },
       overview: { memberships: [], hasUnconfirmedMembership: false },
     },
   };

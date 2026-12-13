@@ -1,19 +1,11 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
-import { ArrowDownUpIcon } from "lucide-react";
 import { SearchInput } from "@/ui/components/search-input";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/ui/components/select";
+import { SortControl, type SortControlProps } from "./sort-control";
 import type { ListLayout } from "./layout";
 import { ToolbarLayout } from "./toolbar-layout";
 
-export function ListToolbar<S extends string>({
+export function ListToolbar({
   title,
   searchLabel,
   placeholder,
@@ -24,7 +16,7 @@ export function ListToolbar<S extends string>({
   onLayoutChange,
   filters,
   disabled = false,
-}: ListToolbarProps<S>) {
+}: ListToolbarProps) {
   return (
     <ToolbarLayout
       title={title}
@@ -42,45 +34,20 @@ export function ListToolbar<S extends string>({
         />
       }
       sort={
-        sort && (
-          <Select
-            items={sort.options}
-            value={sort.value}
-            disabled={disabled}
-            onValueChange={(value) => {
-              if (value) sort.onChange?.(value);
-            }}
-          >
-            <SelectTrigger aria-label={m.list_sort_aria({ title })}>
-              <ArrowDownUpIcon />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {Object.entries(sort.options).map(([value, label]) =>
-                  typeof label === "string" ? (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ) : null,
-                )}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        )
+        sort && <SortControl {...sort} disabled={disabled} label={m.list_sort_aria({ title })} />
       }
     />
   );
 }
 
-export interface ListToolbarProps<S extends string> {
+export interface ListToolbarProps {
   title: string;
   searchLabel: string;
   placeholder: string;
   query: string;
   onQueryChange?: (value: string, replace: boolean) => void;
-  sort?: { value: S; options: Partial<Record<S, string>>; onChange?: (value: S) => void };
-  layout: ListLayout;
+  sort?: SortControlProps;
+  layout?: ListLayout;
   onLayoutChange?: (value: ListLayout) => void;
   filters?: ReactNode;
   disabled?: boolean;

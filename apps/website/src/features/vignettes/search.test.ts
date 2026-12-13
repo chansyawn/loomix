@@ -4,11 +4,11 @@ import { filterVignettes, vignetteSearchDefaults, vignetteSearchSchema } from ".
 import type { VignetteSummary } from "./view";
 
 test("可分享小栖地的筛选状态，无效参数回退为默认值", () => {
-  const search = { q: "weifeng", site: "land", layout: "table" };
+  const search = { q: "weifeng", site: "land", sort: "name-asc" };
   expect(vignetteSearchSchema.parse(defaultParseSearch(defaultStringifySearch(search)))).toEqual(
     search,
   );
-  expect(vignetteSearchSchema.parse({ q: 4, site: "sky", layout: "invalid" })).toEqual(
+  expect(vignetteSearchSchema.parse({ q: [], site: "sky", layout: "invalid" })).toEqual(
     vignetteSearchDefaults,
   );
 });
@@ -30,14 +30,14 @@ test("拼音和地形条件同时参与筛选", () => {
     site: "water-edge",
     terrain: "水边",
   };
-  expect(filterVignettes([flowerbed, waterside], { ...vignetteSearchDefaults, q: "wf" })).toEqual([
-    flowerbed,
-  ]);
+  expect(
+    filterVignettes([flowerbed, waterside], { ...vignetteSearchDefaults, q: "wf" }).rows,
+  ).toEqual([flowerbed]);
   expect(
     filterVignettes([flowerbed, waterside], {
       ...vignetteSearchDefaults,
       q: "丛地",
       site: "water-edge",
-    }),
+    }).rows,
   ).toEqual([waterside]);
 });

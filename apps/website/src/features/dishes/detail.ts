@@ -1,20 +1,14 @@
+import { entrySummary } from "@/features/omnidex/data/entry";
 import { ingredientExpressionTagIds, recipeSlotItemIds } from "@loomix/schema/catalog";
 import { notFound } from "@tanstack/react-router";
 import type { DishesData } from "./data";
-import { indexMembership } from "@/features/omnidex/data/membership";
 import type { DishView as View } from "./search";
 import type { IngredientItem } from "@/features/omnidex/data/entry";
 
 export type RecipeIngredient = Pick<
   IngredientItem,
-  "id" | "name" | "image" | "rarity" | "browsable"
+  "id" | "name" | "aliases" | "image" | "rarity" | "browsable"
 >;
-
-export function parseDishId(value: string): number {
-  const id = Number(value);
-  if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(id)) throw notFound();
-  return id;
-}
 
 export function dishesDetail(data: DishesData, view: View, id: number) {
   if (view === "items") {
@@ -31,8 +25,8 @@ export function dishesDetail(data: DishesData, view: View, id: number) {
       [...ingredientIds].flatMap((id) => {
         const ingredient = data.ingredientItemsById.get(id);
         if (!ingredient) return [];
-        const { name, image, rarity, browsable } = ingredient;
-        return [[id, { id, name, image, rarity, browsable }] as const];
+        const { name, aliases, image, rarity, browsable } = ingredient;
+        return [[id, { id, name, aliases, image, rarity, browsable }] as const];
       }),
     );
     return {
@@ -40,8 +34,6 @@ export function dishesDetail(data: DishesData, view: View, id: number) {
       record: item,
       recipeTags,
       ingredientItemsById,
-      series: indexMembership(data.series, (group) => group.dishIds).get(id) ?? [],
-      hasUnconfirmedSeriesMembership: data.series.some((group) => group.dishIds === null),
     };
   }
   const series = data.series.find((row) => row.id === id);
@@ -50,7 +42,10 @@ export function dishesDetail(data: DishesData, view: View, id: number) {
   return {
     kind: "series" as const,
     record: series,
-    items: series.dishIds === null ? null : series.dishIds.map((dishId) => items.get(dishId)!),
+    items:
+      series.dishIds === null
+        ? null
+        : series.dishIds.map((dishId) => entrySummary(items.get(dishId)!)),
   };
 }
 

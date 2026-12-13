@@ -1,12 +1,11 @@
 import { hasCatalogItemDetail } from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import {
-  INGREDIENT_TAG_GROUPS,
-  INGREDIENT_USAGE_EXCLUDED,
-} from "../../../../src/features/dishes/ingredients/tag-filter-policy.ts";
+import { INGREDIENT_TAG_GROUPS } from "../../../../src/features/dishes/ingredients/tag-filter-policy.ts";
 import { createIngredientTagSource } from "../../../../src/features/dishes/ingredients/tag-source.ts";
 import type { ReleaseCheck, ReleaseCheckIssue, ReleaseCheckResult } from "../../types.ts";
 import type { TagFilterInput } from "./types.ts";
+
+const reviewedCategories = ["食材_荤菜", "食材_素菜", "食材_原料", "食材_不宜使用"];
 
 export function checkIngredientTagFilter({ tags, records }: TagFilterInput): ReleaseCheckResult {
   const issues: ReleaseCheckIssue[] = [];
@@ -16,51 +15,25 @@ export function checkIngredientTagFilter({ tags, records }: TagFilterInput): Rel
     return { issues: [{ path: "gameplay-tags", message: "食材根不存在" }] };
   }
 
-  const subtreeIds = new Set(tagIndex.subtree(ingredientRoot.id).map((tag) => tag.id));
   const directChildren = (id: number) => tags.filter((tag) => tag.parentId === id);
-  const claimed = new Set<number>();
-
-  for (const group of INGREDIENT_TAG_GROUPS) {
-    if (group.kind === "roots") {
-      for (const name of group.rootNames) {
-        const tag = tagIndex.findByName(name);
-        if (!tag) {
-          issues.push({ path: group.label, message: `食材分组根不存在：${name}` });
-          continue;
-        }
-        if (tag.parentId !== ingredientRoot.id)
-          issues.push({ path: group.label, message: `食材分组根不是食材的直接子级：${name}` });
-        claimed.add(tag.id);
-      }
-      continue;
+  const reviewed = new Set<string>();
+  for (const { rootName, label } of INGREDIENT_TAG_GROUPS) {
+    for (const name of rootName ? [rootName] : reviewedCategories) {
+      reviewed.add(name);
+      const tag = tagIndex.findByName(name);
+      if (!tag) issues.push({ path: label, message: `食材分组根不存在：${name}` });
+      else if (tag.parentId !== ingredientRoot.id)
+        issues.push({ path: label, message: `食材分组根不是食材的直接子级：${name}` });
+      else if (rootName && directChildren(tag.id).length === 0)
+        issues.push({ path: label, message: `食材分组没有子级：${label}` });
     }
-    const tag = tagIndex.findByName(group.rootName);
-    if (!tag) {
-      issues.push({ path: group.label, message: `食材分组根不存在：${group.rootName}` });
-      continue;
-    }
-    if (tag.parentId !== ingredientRoot.id)
-      issues.push({
-        path: group.label,
-        message: `食材分组根不是食材的直接子级：${group.rootName}`,
-      });
-    if (directChildren(tag.id).length === 0)
-      issues.push({ path: group.label, message: `食材分组没有子级：${group.label}` });
-    claimed.add(tag.id);
-  }
-
-  for (const name of INGREDIENT_USAGE_EXCLUDED) {
-    const tag = tagIndex.findByName(name);
-    if (!tag) issues.push({ path: "食材排除标签", message: `食材排除标签不存在：${name}` });
-    else if (!subtreeIds.has(tag.id))
-      issues.push({ path: "食材排除标签", message: `食材排除标签不在食材子树内：${name}` });
   }
 
   for (const tag of directChildren(ingredientRoot.id)) {
-    if (claimed.has(tag.id)) continue;
+    if (reviewed.has(tag.internalName)) continue;
     issues.push({
       path: "gameplay-tags:食材",
-      message: `食材一级标签未归属分组：${tag.internalName}（${tag.displayName ?? "无显示名"}）`,
+      message: `请复核食材一级标签 ${tag.internalName}（${tag.displayName ?? "无显示名"}）。属于分类时更新 reviewedCategories，属于独立维度时调整分组和查询参数。`,
     });
   }
 

@@ -1,19 +1,13 @@
+import { cardLink, illustratedTitle } from "@/features/wiki-pages/list-page/card-styles";
 import { m } from "@/paraglide/messages.js";
-import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { EntryLink } from "@/features/entry-relations/links";
 import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import {
-  textColumn,
-  tableLinkClassName,
-  type ListColumn,
-} from "@/features/wiki-pages/list-page/table-columns";
+import { textColumn, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
-import type { StarseaSearch } from "./search";
 import type { StarseaIslet } from "./view";
-
-type Origin = { search: StarseaSearch; index: number };
 
 const cardClass = "starsea-card-base min-w-0 text-[#fff7e6]";
 const coverClass = "starsea-cover-mask col-start-2 row-start-2 aspect-auto min-h-0 min-w-0";
@@ -40,35 +34,12 @@ function regionNames(islet: StarseaIslet) {
   return islet.regions.map(({ name }) => name).join(m.list_separator());
 }
 
-function IsletLink({
-  islet,
-  origin,
-  className,
-  children,
-}: {
-  islet: StarseaIslet;
-  origin?: Origin;
-  className?: string;
-  children?: ReactNode;
-}) {
+export function IsletCard({ islet }: { islet: StarseaIslet }) {
   return (
-    <Link
+    <EntryLink
       to="/islets/$id"
       params={{ id: String(islet.id) }}
-      state={origin && { starseaOrigin: origin }}
-      className={className}
-    >
-      {children ?? islet.name}
-    </Link>
-  );
-}
-
-export function IsletCard({ islet, origin }: { islet: StarseaIslet; origin: Origin }) {
-  return (
-    <IsletLink
-      islet={islet}
-      origin={origin}
-      className={`${cardClass} outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+      className={`${cardClass} ${cardLink}`}
     >
       <ResourceImage
         image={islet.image}
@@ -76,14 +47,17 @@ export function IsletCard({ islet, origin }: { islet: StarseaIslet; origin: Orig
         variant={islet.illustrated ? "cover" : "tile"}
         className={coverClass}
       />
-      <h2 className={`${captionClass} font-heading text-base/6 font-semibold`} title={islet.name}>
-        <span className="truncate">{islet.name}</span>
+      <h2
+        className={`${captionClass} ${illustratedTitle} font-heading text-base/6 font-semibold`}
+        title={islet.name}
+      >
+        <span className="line-clamp-2 wrap-anywhere">{islet.name}</span>
       </h2>
-    </IsletLink>
+    </EntryLink>
   );
 }
 
-export function isletColumns(origin?: Origin): ListColumn<StarseaIslet>[] {
+export function isletColumns(): ListColumn<StarseaIslet>[] {
   return [
     {
       id: "name",
@@ -91,15 +65,13 @@ export function isletColumns(origin?: Origin): ListColumn<StarseaIslet>[] {
       width: 210,
       skeleton: <WideNameCellSkeleton />,
       cell: (islet) => (
-        <div className="flex min-w-0 items-center gap-2">
-          <ResourceImage
-            image={islet.image}
-            alt=""
-            variant="thumbnail"
-            className="aspect-2/1 w-12 shrink-0 rounded-md"
-          />
-          <IsletLink islet={islet} origin={origin} className={tableLinkClassName} />
-        </div>
+        <GameplayRelationItem
+          variant="table"
+          name={islet.name}
+          media={islet.image}
+          thumbnailSize="wide"
+          destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
+        />
       ),
     },
     textColumn("region", m.starsea_region(), 160, regionNames),

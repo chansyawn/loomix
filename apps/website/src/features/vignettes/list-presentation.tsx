@@ -1,12 +1,11 @@
 import { m } from "@/paraglide/messages.js";
 import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import {
+  numericColumn,
   textColumn,
-  tableLinkClassName,
   type ListColumn,
 } from "@/features/wiki-pages/list-page/table-columns";
-import { ResourceImage } from "@/features/resources/resource-image";
-import { VignetteLink, type VignetteOrigin } from "./navigation";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { vignetteCardPresentation } from "./vignette-card";
 import { siteLabels, type VignetteSummary } from "./view";
 
@@ -21,7 +20,7 @@ export const vignetteListPresentation = () => ({
   ...vignetteCardPresentation,
 });
 
-export function vignetteColumns(origin?: VignetteOrigin): ListColumn<VignetteSummary>[] {
+export function vignetteColumns(): ListColumn<VignetteSummary>[] {
   return [
     {
       id: "name",
@@ -29,19 +28,17 @@ export function vignetteColumns(origin?: VignetteOrigin): ListColumn<VignetteSum
       width: 240,
       skeleton: <WideNameCellSkeleton />,
       cell: (entry) => (
-        <div className="flex min-w-0 items-center gap-2">
-          <ResourceImage
-            image={entry.image}
-            alt=""
-            variant="thumbnail"
-            className="aspect-2/1 w-12 shrink-0 rounded-md"
-          />
-          <VignetteLink entry={entry} origin={origin} className={tableLinkClassName} />
-        </div>
+        <GameplayRelationItem
+          variant="table"
+          name={entry.name}
+          media={entry.image}
+          thumbnailSize="wide"
+          destination={{ to: "/vignettes/$id", params: { id: String(entry.id) } }}
+        />
       ),
     },
     textColumn("size", m.size(), 110, (entry) => entry.size),
-    textColumn("stars", m.star_rank(), 80, (entry) => m.readable_stars({ stars: entry.stars })),
+    numericColumn("stars", m.star_rank(), 80, (entry) => entry.stars),
     textColumn("terrain", m.terrain(), 90, (entry) => entry.terrain),
   ];
 }

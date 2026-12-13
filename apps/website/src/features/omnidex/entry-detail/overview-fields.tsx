@@ -1,4 +1,8 @@
+import { textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
+import { Link } from "@tanstack/react-router";
+import { itemKindLabels } from "../browse/kinds";
+import { omnidexSearchForTag } from "../browse/search";
 import {
   DetailTitleMetadata,
   type DetailField,
@@ -6,29 +10,53 @@ import {
 } from "@/features/wiki-pages/detail-page/detail-fields";
 import { ingredientFiltersForTag } from "@/features/dishes/ingredients/search";
 import { categoryNames } from "../data/omnidex";
-import type { OmnidexDetailDocument } from "./entry-request";
+import type { OmnidexDetailDocument } from "./document";
 import { collectionLabels } from "../collection-labels";
-import { omnidexRelationEntry } from "../detail-relations";
+import { omnidexRelationEntry } from "./relation-fields";
 import type { EntryOverview } from "./entry-overview";
 import { omnidexTagField } from "./overview-tags";
-import type { OmnidexDetailPresentation } from "./omnidex-detail-presentation";
-import { rarityNames } from "@/features/omnidex/rarity";
+import type { OmnidexDetailPresentation } from "./presentation";
+import { rarityNames } from "../display/rarity";
 
 export function OmnidexTitleMetadata({
   row,
   classification,
+  overview,
 }: {
   row: OmnidexDetailDocument["entry"];
   classification?: string | null;
+  overview: EntryOverview;
 }) {
   const category = row.memberKind
     ? collectionLabels[row.memberKind].name
-    : categoryNames[row.category];
+    : (classification ??
+      (row.category === "miscellaneous"
+        ? itemKindLabels[row.utilityItem ? "utilityItem" : "material"]()
+        : categoryNames[row.category]));
+  const types =
+    overview.tagGroups.find((group) => group.classification)?.tags ??
+    overview.detailTags.furnitureType;
+  const subtype = types.length === 1 ? types[0] : undefined;
+  const typeLabel =
+    subtype?.filterable && subtype.id !== null ? (
+      <Link to="/omnidex" search={omnidexSearchForTag(subtype.id)} className={textLinkClass}>
+        {subtype.name}
+      </Link>
+    ) : (
+      subtype?.name
+    );
   return (
     <DetailTitleMetadata
-      id={row.id}
       category={
-        classification && classification !== category ? `${category} / ${classification}` : category
+        !subtype ? (
+          category
+        ) : subtype.name === category ? (
+          typeLabel
+        ) : (
+          <>
+            {category} · {typeLabel}
+          </>
+        )
       }
     >
       {row.rarity === null ? (
@@ -71,23 +99,32 @@ export function overviewFieldGroups(
     tags.push({
       kind: "tags",
       label: m.ingredient_tags(),
+      width: "wide",
       anchor: "item-ingredient-tags",
       value: overview.ingredientTags.map((tag) => ({
         key: tag.id,
         name: tag.name,
         destination: {
           to: "/dishes",
-          search: { view: "ingredients", ingredients: ingredientFiltersForTag(tag) },
+          search: { view: "ingredients", ...ingredientFiltersForTag(tag) },
         },
       })),
     });
-  if (overview.filterTags.length) tags.push(omnidexTagField(m.filter_tags(), overview.filterTags));
-  const fields = [...(presentation.classificationFields ?? [])];
-  const attributes: DetailField[] = [];
+  const shown = new Set(
+    [
+      ...overview.tagGroups.flatMap((group) => group.tags),
+      ...Object.values(overview.detailTags).flat(),
+    ].map((tag) => tag.id),
+  );
+  const remaining = overview.filterTags.filter((tag) => !shown.has(tag.id));
+  if (remaining.length)
+    tags.push({ ...omnidexTagField(m.filter_tags(), remaining), width: "wide" });
+  const fields = [...basicFields, ...(presentation.fields ?? [])];
   for (const group of overview.tagGroups) {
-    const target = group.classification ? fields : attributes;
-    target.push(omnidexTagField(group.label, group.tags));
+    if (group.classification && group.tags.length === 1) continue;
+    fields.push(omnidexTagField(group.label, group.tags));
   }
+  fields.push(...(presentation.resultFields ?? []), ...fertilizerFields);
   const first = overview.memberships[0];
   if (first) {
     const labels = collectionLabels[first.kind];
@@ -95,43 +132,40 @@ export function overviewFieldGroups(
     const groups = "groups" in labels ? labels.groups : group;
     fields.push({
       kind: "entries",
-      label: m.belongs_to_group({ group }),
+      label: first.playerSet ? m.player_set() : m.belongs_to_group({ group }),
       anchor,
       moreLabel: m.group_others({ group: groups }),
       value: overview.memberships.map((group) => ({
         ...omnidexRelationEntry(group),
         image: group.image ?? undefined,
+        thumbnailSize: group.kind === "furniture" ? "wide" : undefined,
       })),
       note: overview.hasUnconfirmedMembership ? m.other_memberships({ group: groups }) : undefined,
-      fullWidth: overview.memberships.length > 1 || overview.hasUnconfirmedMembership,
     });
   }
-  fields.push(...basicFields, ...(presentation.fields ?? []), ...attributes);
-  const conditions = presentation.encounterConditions;
   const groups: DetailFieldGroup[] = [
     { title: m.basic_info(), fields },
     {
-      title: conditions?.title ?? m.acquisition_requirements(),
+      title: m.acquisition_requirements(),
       fields: [
         ...acquisitionFields,
         ...(presentation.sourceFields ?? []),
         ...encounterFields,
         ...sourceFields,
-        ...(conditions?.fields ?? []),
         ...priceFields,
       ],
     },
-    presentation.consumptionEffects ?? {
-      title: m.production_and_effects(),
-      fields: presentation.resultFields ?? [],
-    },
-    { title: m.nav_fertilizer(), fields: fertilizerFields },
     {
       title: m.related_entries(),
-      fields: [...(presentation.relatedFields ?? []), ...relatedFields],
+      anchor: giftPreferences?.anchor,
+      titleHint: giftPreferences?.titleHint,
+      fields: [
+        ...(presentation.relatedFields ?? []),
+        ...relatedFields,
+        ...(giftPreferences?.fields ?? []),
+        ...tags,
+      ],
     },
-    ...(giftPreferences ? [giftPreferences] : []),
-    { title: m.browse_tags(), maxColumns: 2, fields: tags },
   ];
   return groups.filter((group) => group.fields.length);
 }

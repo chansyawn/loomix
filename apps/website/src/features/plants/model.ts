@@ -1,11 +1,11 @@
 import { m } from "@/paraglide/messages.js";
-import type { Choice } from "@/features/omnidex/filter-types";
+import type { Choice } from "@/features/omnidex/filters/filter-types";
 import type { Collection, FlowerBreedingRecipe, Growth, ItemOf } from "@loomix/schema/catalog";
 import type { OmnidexEntrySummary, IngredientItem } from "@/features/omnidex/data/entry";
 
 type ResolvedGrowth<G extends Growth = Growth> = G extends Growth
   ? Omit<G, "stages"> & {
-      stages: (G["stages"][number] & Pick<OmnidexEntrySummary, "name" | "image">)[];
+      stages: (G["stages"][number] & Pick<OmnidexEntrySummary, "name" | "image" | "rarity">)[];
     }
   : never;
 export type PlantGrowth = ResolvedGrowth;
@@ -63,11 +63,10 @@ export type PlantSeries = OmnidexEntrySummary & {
 export type FlowerBreedingSeries = {
   id: number;
   name: string;
-  members: Pick<PlantItem, "id" | "name" | "image">[];
+  members: Pick<PlantItem, "id" | "name" | "image" | "rarity">[];
   recipes: FlowerBreedingRecipe[];
 };
 export interface PlantsData {
-  groupIcons?: import("@/features/omnidex/data/concept-images").NamedImages;
   stageSeedsById: ReadonlyMap<number, StageSeed[]>;
   stocks: PlantStock[];
   items: PlantItem[];
@@ -77,7 +76,16 @@ export interface PlantsData {
   sourceTreesByItemId: ReadonlyMap<number, PlantItem[]>;
 }
 
-export type StageSeed = Pick<PlantSeed, "id" | "name" | "image">;
+export type StageSeed = Pick<PlantSeed, "id" | "name" | "image" | "rarity">;
+
+export function seedHarvestIds(seed: PlantSeed, stocks: readonly PlantStock[]) {
+  const stages = new Set(seed.growth.stages.map((stage) => stage.stageItemId));
+  return new Set(
+    stocks.flatMap((stock) =>
+      stages.has(stock.id) && "harvest" in stock ? [stock.harvest.id] : [],
+    ),
+  );
+}
 
 export function plantSeedHarvestCount(seed: PlantSeed) {
   return seed.growth.kind === "crop" ? seed.growth.harvestCount : null;
@@ -100,7 +108,7 @@ export function sourceTreesForItem(data: PlantsData, itemId: number) {
     );
     let note: string | undefined;
     if (sources.has("fruit")) note = sources.has("felling") ? m.tree_products() : m.fruit_yields();
-    const { id, name, image, browsable, card, omnidexCategory } = item;
-    return [{ id, name, image, browsable, card, omnidexCategory, note }];
+    const { id, name, image, rarity, browsable, card, omnidexCategory } = item;
+    return [{ id, name, image, rarity, browsable, card, omnidexCategory, note }];
   });
 }

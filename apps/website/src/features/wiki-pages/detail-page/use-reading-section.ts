@@ -1,5 +1,6 @@
-import { useEffect, useState, type RefObject } from "react";
-import { anchorScrollTop, findWikiScroll } from "@/features/wiki-pages/wiki-scroll";
+import { useElementScrollRestoration } from "@tanstack/react-router";
+import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
+import { anchorScrollTop, findPageScroll, pageScrollId } from "@/features/site-shell/page-scroll";
 
 function anchorOffset(target: HTMLElement) {
   return Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
@@ -19,10 +20,32 @@ export function useReadingSection({
   revisit: number;
 }) {
   const [activeId, setActiveId] = useState<string>();
+  const restore = useElementScrollRestoration({ id: pageScrollId });
+
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    const scrollport = findPageScroll(content);
+    if (!content || !scrollport || !hash || restore) return;
+    const target = content.querySelector<HTMLElement>(`#${CSS.escape(hash)}`);
+    if (!target) return;
+    scrollport.scrollTop = anchorScrollTop(scrollport, target);
+    if (
+      target.hasAttribute("data-detail-section") ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const animation = target.animate([{ opacity: 1 }, { opacity: 0.5 }], {
+      duration: 400,
+      easing: "ease-in-out",
+      direction: "alternate",
+      iterations: 2,
+    });
+    return () => animation.cancel();
+  }, [contentRef, hash, historyKey, restore, revisit]);
 
   useEffect(() => {
     const content = contentRef.current;
-    const scrollport = findWikiScroll(content);
+    const scrollport = findPageScroll(content);
     if (!content || !scrollport) return;
 
     const sections = sectionsKey.split(" ").flatMap((id) => {

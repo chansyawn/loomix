@@ -1,12 +1,15 @@
+import { Await } from "@tanstack/react-router";
 import type { ReactNode, RefObject } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
-import { DetailChapter } from "./detail-headings";
+import { DetailChapter } from "./chapter";
 
 export type ImageAspect = "aspect-square" | "aspect-video" | "aspect-2/1";
 export const overviewLayout = "@container/detail-fields flex min-w-0 flex-col gap-4";
+export const titleLayout =
+  "grid min-h-(--portrait) content-center gap-1.5 ps-[calc(var(--portrait,0px)*1.15)]";
 export const navigationLayout =
-  "sticky top-4 hidden max-h-[calc(var(--detail-scrollport-height,100svh)-2rem)] min-w-0 shrink-0 flex-col gap-2 overflow-y-auto rounded-2xl bg-card p-2.5 @min-[48rem]/detail-page:flex";
+  "sticky top-4 hidden max-h-[60svh] min-w-0 shrink-0 flex-col gap-1 overflow-y-auto rounded-2xl bg-card p-2.5 @min-[48rem]/detail-page:flex";
 
 export function DetailFrame({
   image,
@@ -29,12 +32,20 @@ export function DetailFrame({
       aria-busy={loadingLabel ? true : undefined}
       className="@container/detail-page"
     >
-      <div className="grid items-start gap-6 pb-10 @min-[48rem]/detail-page:grid-cols-[clamp(14rem,25%,18rem)_minmax(0,1fr)] @min-[48rem]/detail-page:gap-10 @min-[48rem]/detail-page:pt-6">
+      <div
+        className={cn(
+          "relative grid items-start gap-4 pb-10 @min-[48rem]/detail-page:grid-cols-[clamp(14rem,25%,18rem)_minmax(0,1fr)] @min-[48rem]/detail-page:gap-10 @min-[48rem]/detail-page:pt-6",
+          imageAspect === "aspect-square" &&
+            "@max-[48rem]/detail-page:[--portrait:clamp(5rem,24cqi,7rem)]",
+        )}
+      >
         <div className="contents @min-[48rem]/detail-page:flex @min-[48rem]/detail-page:flex-col @min-[48rem]/detail-page:self-stretch">
           <div
             className={cn(
               "mx-auto grid w-full max-w-72 items-center overflow-hidden rounded-3xl bg-muted/30 *:w-full @min-[48rem]/detail-page:mb-4",
               imageAspect,
+              imageAspect === "aspect-square" &&
+                "@max-[48rem]/detail-page:absolute @max-[48rem]/detail-page:inset-s-0 @max-[48rem]/detail-page:top-0 @max-[48rem]/detail-page:w-(--portrait)",
             )}
           >
             {image}
@@ -49,6 +60,22 @@ export function DetailFrame({
         </div>
       </div>
     </article>
+  );
+}
+
+export function PendingDetail({
+  label,
+  imageAspect,
+}: {
+  label: string;
+  imageAspect?: Promise<ImageAspect | null>;
+}) {
+  const fallback = <DetailPageLoading label={label} imageAspect={null} />;
+  if (!imageAspect) return fallback;
+  return (
+    <Await promise={imageAspect} fallback={fallback}>
+      {(aspect) => <DetailPageLoading label={label} imageAspect={aspect} />}
+    </Await>
   );
 }
 
@@ -83,13 +110,12 @@ export function DetailPageLoading({
           imageAspect === null && "hidden @min-[48rem]/detail-page:flex",
         )}
       >
-        <div className="grid gap-1.5">
+        <div className={titleLayout}>
           <Skeleton className="h-9 w-2/3 sm:h-10" />
-          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-5 w-2/5" />
         </div>
         <div className="grid gap-1">
-          <Skeleton className="h-5 w-16" />
-          <div className="grid gap-x-5 gap-y-2 @min-[27rem]/detail-fields:grid-cols-2">
+          <div className="grid gap-x-5 gap-y-2 @min-[30rem]/detail-fields:grid-cols-2">
             {Array.from({ length: 4 }, (_, index) => (
               <div key={index} className="flex min-h-8 items-center gap-2.5">
                 <Skeleton className="h-4 w-12" />
@@ -103,17 +129,13 @@ export function DetailPageLoading({
         {label}
       </span>
       {sectionTitle && (
-        <DetailChapter
-          id="pending-chapter"
-          title={sectionTitle}
-          content={
-            <div aria-hidden="true" className="grid gap-2 rounded-lg border p-3">
-              {[0, 1, 2].map((index) => (
-                <Skeleton key={index} className="h-8 w-full" />
-              ))}
-            </div>
-          }
-        />
+        <DetailChapter id="pending-chapter" title={sectionTitle}>
+          <div aria-hidden="true" className="grid gap-2 rounded-lg border p-3">
+            {[0, 1, 2].map((index) => (
+              <Skeleton key={index} className="h-8 w-full" />
+            ))}
+          </div>
+        </DetailChapter>
       )}
     </DetailFrame>
   );

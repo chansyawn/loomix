@@ -1,8 +1,8 @@
+import { textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRightIcon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
-import { ConceptIcon } from "@/features/omnidex/concept-icon";
+import { ConceptIcon } from "../display/concept-icon";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import type { FertilizerIcons, projectFertilizerItem } from "@/features/fertilizer/data";
 import {
@@ -22,7 +22,7 @@ export function fertilizerDetailFields(
       kind: "content",
       label: m.fertilizer_use(),
       anchor: "fertilizer",
-      fullWidth: true,
+      width: "wide",
       value: <IngredientUses ingredient={ingredient} icons={icons} />,
     });
   if (product)
@@ -30,6 +30,7 @@ export function fertilizerDetailFields(
       kind: "text",
       label: m.fertilizer_effects(),
       anchor: "fertilizer-effect",
+      width: "wide",
       value: fertilizerEffectDescriptions[product.effect](),
     });
   return fields;
@@ -46,13 +47,8 @@ function IngredientUses({ ingredient, icons }: { ingredient: Ingredient; icons: 
             {fertilizerEffectLabels[effect]} +{ingredient.effects[effect]}
           </span>
         ))}
-      <Link
-        to="/fertilizer"
-        search={{ itemId: ingredient.itemId }}
-        className="inline-flex items-center gap-0.5 text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
-      >
+      <Link to="/fertilizer" search={{ itemId: ingredient.itemId }} className={textLinkClass}>
         {m.fertilize_with_item()}
-        <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
       </Link>
     </div>
   );

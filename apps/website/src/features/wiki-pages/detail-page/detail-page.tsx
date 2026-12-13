@@ -1,17 +1,24 @@
+import { RelationGrid } from "./relation-grid";
 import { m } from "@/paraglide/messages.js";
-import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { prepareNameSearch } from "@/features/name-search/matcher";
 import { createPortal } from "react-dom";
-import { HeaderActionsContext } from "@/features/wiki-pages/header-actions";
-import { findWikiScroll } from "@/features/wiki-pages/wiki-scroll";
-import { DetailFrame, navigationLayout, overviewLayout, type ImageAspect } from "./layout";
-import { DetailChapter, type DetailSection } from "./detail-headings";
-import { DetailNavGroup, DetailNavMenu, type DetailNavigation } from "./detail-nav-group";
-import { DetailSectionRevisit, useDetailToc } from "./use-detail-toc";
+import { HeaderActionsContext } from "@/features/site-shell/header-actions";
+import {
+  DetailFrame,
+  navigationLayout,
+  overviewLayout,
+  titleLayout,
+  type ImageAspect,
+} from "./layout";
+import { DetailChapter, type DetailSection } from "./chapter";
+import { DetailNavLinks, DetailNavMenu } from "./detail-nav-group";
+import { DetailSectionRevisit, useDetailToc, type DetailTocEntry } from "./use-detail-toc";
 import { DetailFields, type DetailFieldGroup } from "./detail-fields";
 
 export type { DetailField } from "./detail-fields";
 
-export type { DetailSection } from "./detail-headings";
+export type { DetailSection } from "./chapter";
 
 export type DetailPageProps = {
   image: ReactNode;
@@ -25,7 +32,6 @@ export type DetailPageProps = {
   fieldGroups: readonly DetailFieldGroup[];
   overviewId?: string;
   sections: readonly DetailSection[];
-  relatedNavigation?: DetailNavigation;
 };
 
 export function DetailPage({
@@ -40,14 +46,15 @@ export function DetailPage({
   fieldGroups,
   overviewId = "detail-overview",
   sections,
-  relatedNavigation,
 }: DetailPageProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    void prepareNameSearch();
+  }, []);
   const { toc, revisitSection } = useDetailToc({
     targets: sections.length ? [{ id: overviewId, title: m.overview() }, ...sections] : [],
     contentRef,
   });
-  const groups = [toc, relatedNavigation].filter((group) => group !== undefined);
 
   return (
     <DetailSectionRevisit value={revisitSection}>
@@ -55,7 +62,7 @@ export function DetailPage({
         image={image}
         imageAspect={imageAspect}
         contentRef={contentRef}
-        navigation={groups.length > 0 && <DetailNavigationPanel groups={groups} />}
+        navigation={toc.length > 0 && <DetailNavigationPanel toc={toc} />}
       >
         <section
           id={overviewId}
@@ -63,11 +70,11 @@ export function DetailPage({
           aria-labelledby={titleId}
           className={overviewLayout}
         >
-          <div className="grid gap-1.5">
+          <div className={titleLayout}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <h1
                 id={titleId}
-                className="flex min-w-0 items-center gap-3 text-3xl/tight font-semibold tracking-tight sm:text-4xl"
+                className="flex min-w-0 items-center gap-2 text-2xl/tight font-semibold tracking-tight @min-[30rem]/detail-page:text-3xl @min-[48rem]/detail-page:text-4xl"
               >
                 {titleLeading}
                 <span className="min-w-0 wrap-anywhere">{title}</span>
@@ -79,39 +86,42 @@ export function DetailPage({
           {description && <div>{description}</div>}
           <DetailFields groups={fieldGroups} />
         </section>
-        {sections.map((section) => (
-          <DetailChapter key={section.id} {...section} />
-        ))}
+        {sections.map((section) =>
+          section.relations ? (
+            <RelationGrid key={section.id} {...section} />
+          ) : (
+            <DetailChapter key={section.id} {...section}>
+              {section.content}
+            </DetailChapter>
+          ),
+        )}
       </DetailFrame>
     </DetailSectionRevisit>
   );
 }
 
-function DetailNavigationPanel({ groups }: { groups: readonly DetailNavigation[] }) {
+function DetailNavigationPanel({ toc }: { toc: DetailTocEntry[] }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const headerActions = useContext(HeaderActionsContext);
   const [compact, setCompact] = useState(false);
 
   useLayoutEffect(() => {
     const panel = panelRef.current;
-    const scrollport = findWikiScroll(panel);
-    if (!panel || !scrollport) return;
-    const measure = () => {
-      setCompact(getComputedStyle(panel).display === "none");
-      panel.style.setProperty("--detail-scrollport-height", `${scrollport.clientHeight}px`);
-    };
+    if (!panel) return;
+    const measure = () => setCompact(getComputedStyle(panel).display === "none");
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(panel);
-    observer.observe(scrollport);
     return () => observer.disconnect();
   }, []);
 
   return (
     <div ref={panelRef} className={navigationLayout}>
-      {compact && headerActions
-        ? createPortal(<DetailNavMenu groups={groups} />, headerActions)
-        : groups.map((group) => <DetailNavGroup key={group.title} {...group} />)}
+      {compact && headerActions ? (
+        createPortal(<DetailNavMenu toc={toc} />, headerActions)
+      ) : (
+        <DetailNavLinks toc={toc} />
+      )}
     </div>
   );
 }

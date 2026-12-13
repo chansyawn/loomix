@@ -3,8 +3,8 @@ import { flowersItem } from "@/features/site-shell/tools-navigation";
 import { FlowerBreeding } from "@/features/plants/flower-breeding";
 import type { FlowerBreedingSeries } from "@/features/plants/model";
 import { Button } from "@/ui/components/button";
-import { ToolPage } from "@/features/wiki-pages/tool-page";
-import { Empty, EmptyHeader, EmptyTitle } from "@/ui/components/empty";
+import { PageFrame } from "@/features/wiki-pages/page-frame";
+import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { selectedFlowerSeries } from "./search";
 
 export function FlowersPage({
@@ -18,7 +18,7 @@ export function FlowersPage({
 }) {
   const selected = selectedFlowerSeries(series, selectedId);
   return (
-    <ToolPage title={flowersItem.title}>
+    <PageFrame title={flowersItem.title}>
       {selected ? (
         <div className="flex min-w-0 flex-col gap-4">
           <div role="group" aria-label={m.flower_species()} className="flex flex-wrap gap-2">
@@ -37,12 +37,8 @@ export function FlowersPage({
           <FlowerBreeding series={[selected]} />
         </div>
       ) : (
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>{m.no_breeding_recipes()}</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
+        <PageEmpty title={m.no_breeding_recipes()} />
       )}
-    </ToolPage>
+    </PageFrame>
   );
 }

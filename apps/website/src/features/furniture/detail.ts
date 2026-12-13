@@ -1,13 +1,8 @@
+import { formatFurnitureSize } from "./size";
 import { notFound } from "@tanstack/react-router";
-import { cardSummary, imageSummary } from "../omnidex/data/entry";
+import { entrySummary } from "@/features/omnidex/data/entry";
 import type { FurnitureDetailData } from "./data";
 import type { View } from "./search";
-
-export function parseFurnitureId(value: string): number {
-  const id = Number(value);
-  if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(id)) throw notFound();
-  return id;
-}
 
 export function furnitureDetail(data: FurnitureDetailData, view: View, id: number) {
   if (view === "items") {
@@ -16,9 +11,9 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
     return {
       kind: "item" as const,
       record: {
-        ...imageSummary(item),
+        ...entrySummary(item),
         furnitureType: item.furnitureType,
-        size: item.size,
+        size: item.size && formatFurnitureSize(item.size),
         inspoCards: item.inspoCards,
       },
       recipes: item.inspoCards.map((recipe) => {
@@ -43,9 +38,9 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
   const items = new Map(data.items.map((item) => [item.id, item]));
   return {
     kind: "set" as const,
-    record: imageSummary(set),
+    record: entrySummary(set),
     items:
-      set.componentIds === null ? null : set.componentIds.map((id) => cardSummary(items.get(id)!)),
+      set.componentIds === null ? null : set.componentIds.map((id) => entrySummary(items.get(id)!)),
   };
 }
 

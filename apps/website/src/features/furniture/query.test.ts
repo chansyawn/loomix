@@ -119,6 +119,21 @@ function options(key: string) {
 }
 
 describe("furniture catalog", () => {
+  it("按占地面积比较，等面积保持顺序，未知尺寸排末尾", () => {
+    const source = {
+      ...data,
+      items: [
+        item(1, "未知"),
+        item(2, "窄桌", { size: { width: 1, depth: 4 } }),
+        item(3, "方桌", { size: { width: 2, depth: 2 } }),
+        item(4, "长椅", { size: { width: 3, depth: 1 } }),
+      ],
+    };
+    expect(
+      ids(queryFurniture(source, "items", { ...emptyQuery(), sort: "size-asc" }).rows),
+    ).toEqual([4, 2, 3, 1]);
+  });
+
   it("returns the complete catalog in input order for either view", () => {
     expect(queryFurniture(data, "items", emptyQuery())).toMatchObject({ total: 7, rows: items });
     expect(queryFurniture(data, "sets", emptyQuery())).toMatchObject({ total: 3, rows: sets });

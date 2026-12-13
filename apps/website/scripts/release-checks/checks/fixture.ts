@@ -1,5 +1,4 @@
 import type { GameplayTag } from "@loomix/schema/gameplay-tags";
-import { INGREDIENT_TAG_GROUPS } from "../../../src/features/dishes/ingredients/tag-filter-policy.ts";
 
 export interface TagFilterFixture {
   tags: GameplayTag[];
@@ -33,22 +32,12 @@ export function ingredientFixture(): TagFilterFixture {
   const tags: GameplayTag[] = [tag(1, "食材", null, "食材")];
   const records: TagFilterFixture["records"] = [];
   let nextId = 2;
-  for (const group of INGREDIENT_TAG_GROUPS) {
-    if (group.kind === "roots") {
-      for (const name of group.rootNames) {
-        const label = name.replace(/^食材_/, "");
-        const rootId = nextId++;
-        tags.push(tag(rootId, name, 1, label));
-        const childId = nextId++;
-        tags.push(tag(childId, `${name}_子项`, rootId, `${label}子项`));
-        records.push({ id: childId, tagIds: [childId] });
-      }
-      continue;
-    }
+  for (const label of ["荤菜", "素菜", "原料", "不宜使用", "颜色", "品阶"]) {
+    const name = `食材_${label}`;
     const containerId = nextId++;
-    tags.push(tag(containerId, group.rootName, 1, group.label));
+    tags.push(tag(containerId, name, 1, label));
     const childId = nextId++;
-    tags.push(tag(childId, `${group.rootName}_子项`, containerId, `${group.label}子项`));
+    tags.push(tag(childId, `${name}_子项`, containerId, `${label}子项`));
     records.push({ id: childId, tagIds: [childId] });
   }
   return { tags, records };

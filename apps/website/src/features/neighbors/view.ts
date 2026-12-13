@@ -1,16 +1,22 @@
+import { searchAliases } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
-import type { ConceptImage } from "../omnidex/data/concept-images";
+import type { ConceptImage } from "@/features/omnidex/data/concept-images";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
-import type { Catalog, ItemAmount, ListedItem } from "@loomix/schema/catalog";
+import {
+  isListedItem,
+  type Catalog,
+  type ItemAmount,
+  type ListedItem,
+} from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { GameplayTagIndex, GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
 import { neighborAvatar, resolveNeighborPortrait } from "./portrait";
 import { bondLevelsOf } from "./bond";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
-import { indexListedItems } from "../omnidex/data/listed-items";
-import { createCardProjector } from "../omnidex/cards/data";
-import { visibleTagIds } from "../omnidex/tags";
+import { indexListedItems } from "@/features/omnidex/data/listed-items";
+import { createCardProjector } from "@/features/omnidex/cards/data";
+import { visibleTagIds } from "@/features/omnidex/filters/tags";
 
 type ImageResolver = ReturnType<typeof createImageResolver>;
 
@@ -80,6 +86,7 @@ function preferencesOf(
               name: item.name,
               recordId: hasCatalogItemDetail(item) ? id : null,
               image: image(item.image),
+              rarity: item.rarity,
               card: projectCard(item),
             },
           ]
@@ -121,6 +128,7 @@ export function toNeighborsView(
       name: item.name,
       quantity,
       image: image(item.image),
+      rarity: item.rarity,
       browsable: hasCatalogItemDetail(item),
     };
   }
@@ -134,7 +142,7 @@ export function toNeighborsView(
     };
   }
   const tags = createGameplayTagIndex(gameplayTags.tags, publicTagIds);
-  const filterableTags = visibleTagIds(tags, catalog.items.filter(hasCatalogItemDetail));
+  const filterableTags = visibleTagIds(tags, catalog.items.filter(isListedItem));
   const neighbors = database.neighbors.map((neighbor) => {
     const stars = neighbor.stars.map(({ name, galaxy, galaxyIndex }) => ({
       name,
@@ -146,6 +154,7 @@ export function toNeighborsView(
     return {
       id: neighbor.id,
       name: neighbor.name,
+      ...searchAliases(neighbor.name, neighbor.profile.nickname, neighbor.profile.englishName),
       bodyType: neighbor.bodyType ? bodyTypes[neighbor.bodyType] : null,
       stars,
       galaxies,
@@ -207,7 +216,7 @@ export function toNeighborsView(
 export type NeighborDetail = ReturnType<typeof toNeighborsView>["neighbors"][number];
 export type NeighborSummary = Pick<
   NeighborDetail,
-  "id" | "name" | "stars" | "galaxies" | "portrait"
+  "id" | "name" | "aliases" | "stars" | "galaxies" | "portrait"
 >;
 export type NeighborsData = {
   neighbors: NeighborSummary[];
@@ -219,9 +228,10 @@ export function projectNeighborList({
   galaxies,
 }: ReturnType<typeof toNeighborsView>): NeighborsData {
   return {
-    neighbors: neighbors.map(({ id, name, stars, galaxies, portrait }) => ({
+    neighbors: neighbors.map(({ id, name, aliases, stars, galaxies, portrait }) => ({
       id,
       name,
+      aliases,
       stars,
       galaxies,
       portrait,

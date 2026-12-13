@@ -1,15 +1,16 @@
 import { m } from "@/paraglide/messages.js";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog, ListedItem } from "@loomix/schema/catalog";
-import { createGameplayTagIndex, tagLabel, type GameplayTags } from "@loomix/schema/gameplay-tags";
+import { createGameplayTagIndex, type GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Vignette, Vignettes } from "@loomix/schema/vignettes";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
-import { indexListedItems } from "../omnidex/data/listed-items";
-import { createCardProjector, type CardReference } from "../omnidex/cards/data";
-import { neighborAvatar } from "../neighbors/portrait";
+import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
+import { createCardProjector, type CardReference } from "@/features/omnidex/cards/data";
+import { neighborAvatar } from "@/features/neighbors/portrait";
 import {
   createRequirementMatcher,
+  requirementTagLabel,
   resolveRequirementSize,
   type RequirementSize,
   type RequirementTarget,
@@ -29,9 +30,11 @@ export const siteLabels: Record<Vignette["site"], string> = {
 
 type ImageResolver = ReturnType<typeof createImageResolver>;
 type DisplayItem = {
+  aliases?: string[];
   id: number;
   name: string;
   image: string | null;
+  rarity: number | null;
   browsable: boolean;
   card?: CardReference;
 };
@@ -160,12 +163,15 @@ export function toVignetteDetail(
   const listedItems = [...items.values()].sort((left, right) => left.id - right.id);
 
   function describeItem(item: ListedItem): DisplayItem {
+    const card = projectCard(item);
     return {
       id: item.id,
       name: item.name,
       image: image(item.image),
+      rarity: item.rarity,
       browsable: hasCatalogItemDetail(item),
-      card: projectCard(item),
+      card,
+      ...itemAliases(item, card && items.get(card.targetId)),
     };
   }
 
@@ -173,7 +179,9 @@ export function toVignetteDetail(
     const item = items.get(itemId);
     if (item) return describeItem(item);
     const name = fallback.get(itemId);
-    return name === undefined ? null : { id: itemId, name, image: null, browsable: false };
+    return name === undefined
+      ? null
+      : { id: itemId, name, image: null, rarity: null, browsable: false };
   }
 
   function matchingItems(tagIds: number[], size?: RequirementSize) {
@@ -201,9 +209,7 @@ export function toVignetteDetail(
   function describeTargetName(target: RequirementTarget) {
     return "itemId" in target
       ? (describeItemId(target.itemId)?.name ?? m.unknown_item())
-      : target.allTagIds
-          .map((tagId) => tagLabel(tagIndex.get(tagId)))
-          .join(` ${m.operator_and()} `);
+      : requirementTagLabel(target.allTagIds, tagIndex);
   }
 
   const { rowInstructions, unassignedItemRules } = describePlacement(template, describeTargetName);

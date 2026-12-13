@@ -1,30 +1,23 @@
 import { m } from "@/paraglide/messages.js";
-import { cn } from "cn";
+import { cn } from "@/ui/lib/utils";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useId, useRef, useState } from "react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
-import { ConceptIcon } from "@/features/omnidex/concept-icon";
-import { RarityThumbnail, rarityNames } from "@/features/omnidex/rarity";
+import { ConceptIcon } from "@/features/omnidex/display/concept-icon";
+import { RarityThumbnail, rarityNames } from "@/features/omnidex/display/rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { MissingPrice, Money } from "@/features/shops/price-values";
 import { SearchInput } from "@/ui/components/search-input";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/ui/components/select";
-import { Tabs, TabsList, TabsTrigger } from "@/ui/components/tabs";
+import { SortControl } from "@/features/wiki-pages/list-page/sort-control";
+import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
+import type { ListSort } from "@/features/wiki-pages/list-page/sort";
 import type { loadFertilizerData } from "./data";
 import {
   fertilizerEffectLabels,
-  ingredientSorts,
+  ingredientSort,
   listIngredients,
   type IngredientFilter,
   type IngredientSelection,
-  type IngredientSort,
 } from "./model";
 
 type FertilizerData = Awaited<ReturnType<typeof loadFertilizerData>>;
@@ -47,13 +40,17 @@ export function IngredientPicker({
 }) {
   const { items, icons } = data;
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<IngredientFilter>("all");
-  const [sort, setSort] = useState<IngredientSort>("default");
-  const results = listIngredients([...items.values()], { filter, sort, query });
+  const [filter, setFilter] = useState<IngredientFilter>("");
+  const [sort, setSort] = useState<ListSort>("original");
+  const { rows: results, counts: filterCounts } = listIngredients([...items.values()], {
+    filter,
+    sort,
+    query,
+  });
   const counts = new Map(selected.map(({ itemId, count }) => [itemId, count]));
   return (
     <section
-      className="flex min-h-0 min-w-0 flex-col gap-3 rounded-3xl bg-card p-4 max-lg:h-[min(36rem,70dvh)] lg:h-(--blend-height)"
+      className="flex min-h-0 min-w-0 flex-col gap-3 rounded-2xl bg-card p-4 @max-[56rem]/page:h-[min(36rem,70dvh)] @max-[56rem]/page:min-h-80"
       aria-labelledby="fertilizer-picker"
     >
       <div className="flex items-baseline justify-between gap-2">
@@ -71,40 +68,25 @@ export function IngredientPicker({
         onValueChange={setQuery}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Tabs
+        <ListChoiceFilter
+          label={m.ingredient_type()}
+          allLabel={m.scope_all()}
+          options={fertilizerEffects.map((value) => ({
+            value,
+            label: fertilizerEffectLabels[value],
+          }))}
+          counts={filterCounts}
           value={filter}
-          onValueChange={(next) => setFilter(next as IngredientFilter)}
-          aria-label={m.ingredient_type()}
-        >
-          <TabsList>
-            <TabsTrigger value="all">{m.scope_all()}</TabsTrigger>
-            {fertilizerEffects.map((effect) => (
-              <TabsTrigger value={effect} key={effect}>
-                <ConceptIcon icon={icons[effect]} />
-                {fertilizerEffectLabels[effect]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        <Select
+          onChange={(value) =>
+            setFilter(fertilizerEffects.find((effect) => effect === value) ?? "")
+          }
+        />
+        <SortControl
+          label={m.ingredient_sort()}
           value={sort}
-          onValueChange={(next) => {
-            if (next !== null) setSort(next);
-          }}
-        >
-          <SelectTrigger aria-label={m.ingredient_sort()}>
-            <SelectValue>{ingredientSorts.find(({ value }) => value === sort)?.label}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {ingredientSorts.map(({ value, label }) => (
-                <SelectItem value={value} key={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+          options={ingredientSort.options()}
+          onChange={setSort}
+        />
       </div>
       {results.length ? (
         <IngredientGrid
@@ -218,8 +200,8 @@ function IngredientTile({
       aria-describedby={`${detailsId}-effects ${detailsId}-price`}
       onClick={() => onToggle(source.id)}
     >
-      <RarityThumbnail rarity={source.rarity} className="relative size-10">
-        <ResourceImage image={source.image} alt="" variant="thumbnail" className="size-8" />
+      <RarityThumbnail rarity={source.rarity} className="relative size-10 p-0.75">
+        <ResourceImage image={source.image} alt="" variant="thumbnail" className="size-full" />
       </RarityThumbnail>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center justify-between gap-2">

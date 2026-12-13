@@ -14,6 +14,7 @@ import {
   readPlacementRules,
   readRequirements,
   targetReader,
+  verifyRequirementDifferences,
 } from "./conditions.ts";
 import { vignetteHintsFile, vignetteFields, vignetteTables } from "./profile.ts";
 import { profile } from "../../../profile.ts";
@@ -132,7 +133,7 @@ export function readVignettes(
       const configured = tables.string(play, gameplay.requirements);
       const displayed = tables.string(shown, display.requirements);
       assert.ok(configured && displayed, `Missing vignette requirements ${id}`);
-      const requirements = readRequirements(id, configured, displayed, target, tagId("座椅"));
+      const requirements = readRequirements(id, configured, displayed, target);
       const ruleIds = tables.vector(shown, display.rules);
       assert.ok(ruleIds, `Missing vignette rules ${id}`);
       const ruleSources: EvidenceSource[] = [];
@@ -248,6 +249,7 @@ export function readVignettes(
     },
   );
 
+  verifyRequirementDifferences(templates, target);
   return {
     templates: templates.sort((left, right) => left.id - right.id),
     candidates: [...candidates.values()].sort((left, right) => left.id - right.id),

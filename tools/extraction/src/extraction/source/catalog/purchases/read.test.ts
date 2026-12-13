@@ -164,6 +164,20 @@ function extract(fixture = purchaseTables()) {
   return { ...fixture, ...result, verify, offerProof };
 }
 
+test("魔术券有直接货币配置或交付物变化时要求复核文本推断", () => {
+  const fixture = purchaseTables();
+  const ticket = fixture.cells(purchaseTablesByKind.goods, 8101);
+  ticket[11] = 200003;
+  const direct = extract(fixture);
+  expect(
+    direct.data.purchaseOffers.find(({ id }) => id === "galacticBazaar:8101")?.currencyItemId,
+  ).toBe(200003);
+  expect(direct.verify).toThrow("移除文本推断");
+  delete ticket[11];
+  ticket[2] = 501;
+  expect(extract(fixture).verify).toThrow("交付物变化");
+});
+
 test("同一商品按店分别报价，同店合并入口并保留同价商品各自的来源", () => {
   const { data, diagnostics, verify, offerProof } = extract();
   expect(verify).not.toThrow();

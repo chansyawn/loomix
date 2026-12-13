@@ -1,11 +1,11 @@
+import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
 import { Button } from "@/ui/components/button";
-import { PageNotFound } from "@/features/wiki-pages/page-not-found";
 import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { neighborColumns, neighborsListPresentation } from "./list-presentation";
 import { NeighborsReturnLink } from "./navigation";
@@ -19,11 +19,11 @@ export function NeighborsLoading() {
   const search = neighborsSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const { layout } = useListLayout(search.layout);
+  const { layout } = useListLayout();
   const { toolbar, choice, grid, card } = neighborsListPresentation();
   return (
     <ListLoading
-      selectedFilters={[]}
+      selectedFilters={search.galaxy ? [search.galaxy] : []}
       grid={grid}
       card={card}
       columns={neighborColumns()}
@@ -31,6 +31,7 @@ export function NeighborsLoading() {
         ...toolbar,
         layout,
         query: search.q,
+        sort: { value: search.sort, options: nameSort.options() },
         filters: <ListChoiceFilter {...choice} options={[]} value="" disabled />,
       }}
     />
@@ -38,8 +39,7 @@ export function NeighborsLoading() {
 }
 
 export function NeighborsError() {
-  const router = useRouter();
-  return <ListLoadError title={m.neighbor_error()} onRetry={() => void router.invalidate()} />;
+  return <PageLoadError title={m.neighbor_error()} />;
 }
 export function NeighborNotFound() {
   return (

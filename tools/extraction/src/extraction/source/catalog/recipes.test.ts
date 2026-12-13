@@ -1,7 +1,29 @@
 import assert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import type { IngredientCategory } from "../../schema.ts";
-import { ingredientExpressionItemIds, parseIngredientExpression } from "./recipes.ts";
+import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import {
+  buildIngredientCategories,
+  ingredientExpressionItemIds,
+  parseIngredientExpression,
+} from "./recipes.ts";
+
+test("食材分类诊断优先使用显示名，缺名时保留完整内部名", () => {
+  const tagIndex = createGameplayTagIndex([
+    { id: 1, internalName: "食材", parentId: null, displayName: null, enumName: null },
+    { id: 2, internalName: "食材_素菜", parentId: 1, displayName: "素食", enumName: null },
+    { id: 3, internalName: "食材_芒果", parentId: 2, displayName: null, enumName: null },
+  ]);
+  const result = buildIngredientCategories(
+    { rows: () => [], string: () => null, uint: () => 0 },
+    { tagIndex, tags: () => [] },
+    { groups: new Map(), ids: new Set() },
+  );
+  assert.deepEqual(
+    result.categories.map(({ name }) => name),
+    ["食材", "素食", "食材_芒果"],
+  );
+});
 
 const categories: IngredientCategory[] = [
   { id: 1, tagName: "食材_A", name: "A", parentId: null, itemIds: [1, 2] },

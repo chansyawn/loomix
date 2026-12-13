@@ -1,13 +1,13 @@
 import { creatureSizeLabel } from "./size";
 import { m } from "@/paraglide/messages.js";
-import { displayValues } from "@/features/omnidex/display-values";
+import { displayValues } from "@/features/omnidex/display/display-values";
 import { ResourceImage } from "@/features/resources/resource-image";
-import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/omnidex-detail-presentation";
-import { collectionMembers } from "@/features/omnidex/detail-relations";
-import { SeriesImage } from "@/features/omnidex/series-image";
+import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
+import { collectionMembers } from "@/features/omnidex/entry-detail/relation-fields";
+import { SeriesImage } from "@/features/omnidex/display/series-image";
 import type { CreaturesDetail } from "./detail";
 import { quantityField, textField } from "@/features/wiki-pages/detail-page/field-model";
-import { conceptField } from "@/features/omnidex/concept-icon";
+import { conceptField } from "@/features/omnidex/display/concept-icon";
 
 export function creaturesDetailPresentation(detail: CreaturesDetail): OmnidexDetailPresentation {
   if (detail.kind === "series") {
@@ -27,26 +27,18 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): OmnidexDet
   }
   const { record } = detail;
   return {
-    image: <ResourceImage image={record.image} alt={record.name} className="aspect-2/1" eager />,
+    image: <ResourceImage image={record.image} alt={record.name} eager />,
     fields: [
       quantityField(m.creature_size_range(), creatureSizeLabel(record.size)),
       textField(m.scientific_name(), record.scientificName),
     ],
     sourceFields: [
-      { ...textField(m.label_region(), displayValues(record.region)), startRow: true },
+      textField(m.label_region(), displayValues(record.region)),
       textField(m.label_habitat(), displayValues(record.habitat)),
+      textField(m.label_active_season(), displayValues(record.activeSeasons)),
+      conceptField(m.label_active_time(), record.habitValues.activeTimes),
+      conceptField(m.label_active_weather(), record.habitValues.activeWeather),
     ],
-    encounterConditions: {
-      title: m.encounter_locations(),
-      fields: [
-        {
-          ...textField(m.label_active_season(), displayValues(record.activeSeasons)),
-          startRow: true,
-        },
-        conceptField(m.label_active_time(), record.habitValues.activeTimes),
-        conceptField(m.label_active_weather(), record.habitValues.activeWeather),
-      ],
-    },
     sections: [],
   };
 }

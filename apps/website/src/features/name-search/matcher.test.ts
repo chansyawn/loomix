@@ -35,3 +35,28 @@ test("带调 ü、无调 ü 和 v 等价", () => {
     expect(createNameMatcher(term)("绿岛"), term).toBe(true);
   }
 });
+test.each([
+  ["fr", "coeur", "Cœur"],
+  ["vi", "duong", "Đường"],
+  ["de", "strasse", "Straße"],
+  ["ru", "елка", "Ёлка"],
+  ["ja", "ねこ", "ネコ"],
+  ["ko", "ㅅㄱ", "사과"],
+  ["zh-Hant", "gzt", "工作台"],
+] as const)("%s 本地化匹配 %s", (locale, term, name) => {
+  const original = getLocale;
+  try {
+    overwriteGetLocale(() => locale);
+    expect(createNameMatcher(term)(name)).toBe(true);
+  } finally {
+    overwriteGetLocale(original);
+  }
+});
+test("切换语言后不使用中文拼音，韩文初声必须连续", ({ onTestFinished }) => {
+  const original = getLocale;
+  onTestFinished(() => overwriteGetLocale(original));
+  overwriteGetLocale(() => "ja");
+  expect(createNameMatcher("gzt")("工作台")).toBe(false);
+  expect(createNameMatcher("ㅅㄱ")("사나과")).toBe(false);
+  expect(createNameMatcher("か")("が")).toBe(false);
+});

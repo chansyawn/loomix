@@ -5,8 +5,8 @@
 @import "./scrollbar.css";
 @import "./cursors.css";
 @import "../features/site-shell/sidebar.css";
-@import "../features/omnidex/filter-sheet.css";
-@import "../features/omnidex/rarity.css";
+@import "../features/omnidex/filters/filter-sheet.css";
+@import "../features/omnidex/display/rarity.css";
 @import "../features/starsea/card.css";
 @import "../features/vignettes/card.css";
 @import "../features/neighbors/story-paragraph.css";

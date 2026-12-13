@@ -1,16 +1,17 @@
-import { facetOptions, matchesFacet } from "@/features/omnidex/data/tag-facets";
-import { getLocale } from "@/paraglide/runtime.js";
+import { sortRecords } from "@/features/wiki-pages/list-page/sort";
+import { facetOptions } from "@/features/omnidex/data/tag-facets";
+import { acceptedValues, createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { m } from "@/paraglide/messages.js";
-import { choiceOptions, filterValues, withOptionIcons } from "@/features/omnidex/filter-types";
+import { choiceOptions, filterValues } from "@/features/omnidex/filters/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FurnitureRow } from "./model";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import type { FurnitureList } from "./data";
-import { missing, ungrouped } from "./search";
+import { filterKeys, missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
-import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
+import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filters/filter-panel";
 
-import { rarityNames } from "@/features/omnidex/rarity";
+import { rarityNames } from "@/features/omnidex/display/rarity";
 export type Option = { value: string; label: string };
 export type FilterGroup = ListFilterGroup<FilterKey>;
 
@@ -34,7 +35,7 @@ export function filterGroups(data: FurnitureList): FilterGroup[] {
     {
       key: "types",
       label: m.type(),
-      options: withOptionIcons(typeOptions(data), data.typeIcons),
+      options: typeOptions(data),
     },
     {
       key: "rarities",
@@ -73,46 +74,44 @@ export function filterGroups(data: FurnitureList): FilterGroup[] {
   ];
 }
 
-function matches(selected: string[], values: string[]): boolean {
-  return selected.length === 0 || selected.some((value) => values.includes(value));
-}
-
 export function queryFurniture(data: FurnitureList, view: View, query: ViewQuery) {
   const memberships = indexMembership(data.sets, (set) => set.componentIds);
   const matchesName = createNameMatcher(query.q);
   const rows: FurnitureRow[] = view === "items" ? data.items : data.sets;
-  const categoryOptions = facetOptions(data.items.flatMap((row) => row.classificationTags));
-  const types = query.types.filter((value) =>
-    typeOptions(data).some((option) => option.value === value),
-  );
-  const filtered = rows.filter((row) => {
-    if (
-      !matchesName(row.name) ||
-      !matches(query.rarities, [row.rarity === null ? missing : String(row.rarity)])
-    )
-      return false;
-    if (!("classificationTags" in row)) return true;
-    const memberSets = memberships.get(row.id);
-    return (
-      matchesFacet(query.categories, categoryOptions, row.classificationTags) &&
-      matches(types, row.furnitureType ? [String(row.furnitureType.id)] : []) &&
-      matches(query.sets, memberSets?.map((set) => String(set.id)) ?? [ungrouped]) &&
-      matches(query.colors, filterValues(row.colors, missing)) &&
-      matches(query.materialTagIds, filterValues(row.materialTags, missing))
-    );
+  const groups = filterGroups(data).filter((group) => view === "items" || group.key === "rarities");
+  const counter = createFilterCounter<FilterKey>({
+    ...query,
+    categories: acceptedValues(
+      query.categories,
+      groups.find((group) => group.key === "categories")?.options ?? [],
+    ),
+    types: acceptedValues(
+      query.types,
+      groups.find((group) => group.key === "types")?.options ?? [],
+    ),
   });
-  if (query.sort !== "original")
-    filtered.sort((a, b) => {
-      const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("name"))
-        return direction * a.name.localeCompare(b.name, getLocale());
-      if (a.rarity === null) return b.rarity === null ? 0 : 1;
-      if (b.rarity === null) return -1;
-      return direction * (a.rarity - b.rarity);
+  const filtered = rows.filter((row) => {
+    if (!matchesName(row)) return false;
+    const rarities = [row.rarity === null ? missing : String(row.rarity)];
+    if (!("classificationTags" in row)) return counter.matches({ rarities });
+    const memberSets = memberships.get(row.id);
+    return counter.matches({
+      rarities,
+      categories: row.classificationTags.map((tag) => tag.value),
+      types: row.furnitureType ? [String(row.furnitureType.id)] : [],
+      sets: memberSets?.map((set) => String(set.id)) ?? [ungrouped],
+      colors: filterValues(row.colors, missing),
+      materialTagIds: filterValues(row.materialTags, missing),
     });
+  });
+  sortRecords(filtered, query.sort, {
+    size: (row) => ("size" in row && row.size ? row.size.width * row.size.depth : null),
+    members: (row) => ("componentIds" in row ? row.componentIds?.length : null),
+  });
   return {
     rows: filtered,
     total: filtered.length,
     memberships,
+    groups: counter.groups(groups, filterKeys),
   };
 }

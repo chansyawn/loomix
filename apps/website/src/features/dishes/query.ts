@@ -1,10 +1,11 @@
+import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
-import { choiceOptions, filterValues, withOptionIcons } from "@/features/omnidex/filter-types";
+import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
+import { choiceOptions, filterValues } from "@/features/omnidex/filters/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { indexMembership } from "@/features/omnidex/data/membership";
-import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
-import { rarityNames } from "@/features/omnidex/rarity";
+import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filters/filter-panel";
+import { rarityNames } from "@/features/omnidex/display/rarity";
 import {
   dishIngredientTagCounts,
   ingredientFilterGroups as buildIngredientFilterGroups,
@@ -16,16 +17,13 @@ import type { DishesBrowserData, DishesTab } from "./data";
 import { restoreIngredientTags } from "./ingredients/model";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
 import { unlockOption, effectValues, tasteName } from "./presentation";
-import { missing, ungrouped } from "./search";
+import { filterKeys, missing, ungrouped } from "./search";
 import type { FilterKey, DishView as View, ViewQuery } from "./search";
 
 export type FilterGroup = ListFilterGroup<FilterKey>;
 
 export function dishFacets(
-  data: Pick<
-    DishesBrowserData,
-    "items" | "series" | "difficultyIcons" | "cookwareIcons" | "effectIcons"
-  >,
+  data: Pick<DishesBrowserData, "items" | "series">,
   view: View,
 ): DishesTab<"items">["facets"] {
   const rows = view === "items" ? data.items : data.series;
@@ -39,12 +37,13 @@ export function dishFacets(
     {
       key: "difficulties",
       label: m.difficulty(),
-      options: withOptionIcons(
-        choiceOptions(
-          data.items.map((row) => (row.difficulty ? [row.difficulty] : null)),
-          missing,
-        ),
-        data.difficultyIcons,
+      options: choiceOptions(
+        data.items.map((row) => (row.difficulty ? [row.difficulty] : null)),
+        missing,
+      ).sort(
+        (left, right) =>
+          (left.value === missing ? Infinity : Number(left.value)) -
+          (right.value === missing ? Infinity : Number(right.value)),
       ),
     },
     {
@@ -75,21 +74,15 @@ export function dishFacets(
     {
       key: "cookwares",
       label: m.cookware(),
-      options: withOptionIcons(
-        choiceOptions(
-          data.items.map((row) => (row.cookware ? [row.cookware] : null)),
-          missing,
-        ),
-        data.cookwareIcons,
+      options: choiceOptions(
+        data.items.map((row) => (row.cookware ? [row.cookware] : null)),
+        missing,
       ),
     },
     {
       key: "effects",
-      label: m.food_effects(),
-      options: withOptionIcons(
-        choiceOptions(data.items.map(effectValues), missing),
-        data.effectIcons,
-      ),
+      label: m.special_effects(),
+      options: choiceOptions(data.items.map(effectValues), missing),
       fullWidth: true,
     },
     { key: "rarities", label: m.rarity(), options: rarities },
@@ -109,66 +102,76 @@ export function dishFacets(
   ];
 }
 
-function matches(selected: string[], values: string[]): boolean {
-  return selected.length === 0 || selected.some((value) => values.includes(value));
-}
-
-function sortDishes<T extends { name: string; rarity: number | null }>(
-  rows: T[],
-  sort: ViewQuery["sort"],
-) {
-  if (sort === "original") return rows;
-  const direction = sort.endsWith("desc") ? -1 : 1;
-  return rows.sort((a, b) => {
-    if (sort.startsWith("name")) return direction * a.name.localeCompare(b.name, getLocale());
-    if (a.rarity === null) return b.rarity === null ? 0 : 1;
-    if (b.rarity === null) return -1;
-    return direction * (a.rarity - b.rarity);
-  });
-}
-
 export function queryDishes(data: DishesTab<View>, query: ViewQuery) {
   const matchesName = createNameMatcher(query.q);
-  const matchesRow = (row: (typeof data.rows)[number]) =>
-    matchesName(row.name) &&
-    matches(query.rarities, [row.rarity === null ? missing : String(row.rarity)]);
+  const counter = createFilterCounter<FilterKey>(query);
+  const rarities = (row: (typeof data.rows)[number]) => [
+    row.rarity === null ? missing : String(row.rarity),
+  ];
   if (data.view === "series") {
-    const rows = data.rows.filter(matchesRow);
-    return { rows: sortDishes(rows, query.sort), total: rows.length, groups: data.facets, query };
+    const rows = data.rows.filter(
+      (row) => matchesName(row) && counter.matches({ rarities: rarities(row) }),
+    );
+    return {
+      rows: sortRecords(rows, query.sort, { members: (row) => row.memberCount }),
+      total: rows.length,
+      groups: counter.groups(data.facets, filterKeys),
+      query,
+    };
   }
   const memberships = indexMembership(data.series, (group) => group.dishIds);
   const membershipDataComplete = data.series.every((group) => group.dishIds !== null);
-  const baseFiltered = data.rows.filter(
-    (row) =>
-      matchesRow(row) &&
-      matches(query.difficulties, [row.difficulty?.value ?? missing]) &&
-      matches(query.difficultyRequirements, row.unlock ? [row.unlock.value] : []) &&
-      matches(query.tastes, row.tastes?.length ? row.tastes : [missing]) &&
-      matches(query.galaxyFlavors, filterValues(row.galaxyFlavor, missing)) &&
-      matches(query.cookwares, [row.cookware?.value ?? missing]) &&
-      matches(query.effects, filterValues(row.effects, missing)) &&
-      matches(
-        query.series,
-        memberships.get(row.id)?.map((group) => String(group.id)) ??
-          (membershipDataComplete ? [ungrouped] : []),
-      ),
-  );
   const tagSource = restoreIngredientTags(data.ingredientTags);
   const candidatesById = new Map(data.ingredientCandidates);
   const selection = normalizeIngredientSelection(tagSource, query);
-  const ingredientTagCounts = dishIngredientTagCounts(tagSource, candidatesById, baseFiltered);
   const matchesIngredientTags = ingredientTagMatcher(tagSource, selection);
-  const rows = ingredientSelectedIds(selection).length
-    ? baseFiltered.filter(({ id }) => (candidatesById.get(id) ?? []).some(matchesIngredientTags))
-    : baseFiltered;
+  const hasSelection = ingredientSelectedIds(selection).length > 0;
+  const baseFiltered: { id: number }[] = [];
+  const rows = data.rows.filter((row) => {
+    if (!matchesName(row)) return false;
+    if (query.minStrength !== null && (row.strength === null || row.strength < query.minStrength))
+      return false;
+    if (query.maxStrength !== null && (row.strength === null || row.strength > query.maxStrength))
+      return false;
+    const ingredientMatch =
+      !hasSelection || (candidatesById.get(row.id) ?? []).some(matchesIngredientTags);
+    const baseMatch = counter.matches(
+      {
+        rarities: rarities(row),
+        difficulties: [row.difficulty?.value ?? missing],
+        difficultyRequirements: row.unlock ? [row.unlock.value] : [],
+        tastes: row.tastes?.length ? row.tastes : [missing],
+        galaxyFlavors: filterValues(row.galaxyFlavor, missing),
+        cookwares: [row.cookware?.value ?? missing],
+        effects: filterValues(row.effects, missing),
+        series:
+          memberships.get(row.id)?.map((group) => String(group.id)) ??
+          (membershipDataComplete ? [ungrouped] : []),
+      },
+      ingredientMatch,
+    );
+    if (baseMatch) baseFiltered.push(row);
+    return baseMatch && ingredientMatch;
+  });
+  const ingredientTagCounts = dishIngredientTagCounts(
+    tagSource,
+    candidatesById,
+    baseFiltered,
+    selection,
+  );
   const groups: FilterGroup[] = [
     ...buildIngredientFilterGroups(tagSource, ingredientTagCounts),
-    ...data.facets,
+    ...counter.groups(data.facets, undefined, ["difficulties"]),
   ];
   return {
-    rows: sortDishes(rows, query.sort),
+    rows: sortRecords(rows, query.sort, {
+      difficulty: (row) => (row.difficulty ? Number(row.difficulty.value) : null),
+      strength: (row) => row.strength,
+    }),
     total: rows.length,
-    groups,
+    groups: groups.sort(
+      (left, right) => filterKeys.indexOf(left.key) - filterKeys.indexOf(right.key),
+    ),
     query: { ...query, ...selection },
   };
 }

@@ -1,4 +1,4 @@
-import type { Choice } from "@/features/omnidex/filter-types";
+import type { Choice } from "@/features/omnidex/filters/filter-types";
 import type { OmnidexEntrySummary } from "@/features/omnidex/data/entry";
 import type {
   CookingRecipe,

@@ -1,0 +1,64 @@
+import { expect, it } from "vite-plus/test";
+import {
+  listControls,
+  defineSort,
+  sortRecords,
+  listSort,
+  recordTableSorting,
+  tableSorting,
+} from "./sort";
+
+it("排序字段与表头双向同步，忽略不支持的字段", () => {
+  for (const sort of [
+    "original",
+    "name-asc",
+    "name-desc",
+    "rarity-asc",
+    "rarity-desc",
+    "recipes-asc",
+    "recipes-desc",
+    "kind-asc",
+  ] as const)
+    expect(listSort(tableSorting(sort))).toBe(sort);
+  expect(listSort([{ id: "id", desc: false }])).toBe("original");
+  recordTableSorting("name-asc", defineSort("name").options(), (sort) =>
+    expect(sort).toBe("name-desc"),
+  ).onChange((previous) => previous.map((sort) => ({ ...sort, desc: true })));
+});
+it("相同数值保持来源顺序，空值在两个方向都排末尾", () => {
+  const rows = [null, 2, 10, 2].map((rarity, index) => ({ name: String(index), rarity }));
+  expect(sortRecords([...rows], "rarity-asc").map((row) => row.name)).toEqual(["1", "3", "2", "0"]);
+  expect(sortRecords([...rows], "rarity-desc").map((row) => row.name)).toEqual([
+    "2",
+    "1",
+    "3",
+    "0",
+  ]);
+  expect(defineSort("name").schema.parse("recipes-asc")).toBe("original");
+});
+it("清除筛选保留搜索，清除所有条件保留排序", () => {
+  const empty = () => ({ q: "", sort: "original" as const, tags: [] as string[] });
+  const query = { q: "花", sort: "name-asc" as const, tags: ["1"] };
+  const changes: unknown[] = [];
+  const controls = listControls<{ q: string; sort: import("./sort").ListSort; tags: string[] }>(
+    query,
+    empty,
+    defineSort("name").options(),
+    (next) => changes.push(next),
+  );
+  controls.clearFilters();
+  controls.clear();
+  expect(changes).toEqual([
+    { q: "花", sort: "name-asc", tags: [] },
+    { q: "", sort: "name-asc", tags: [] },
+  ]);
+});
+it("按当前语言的自然数字顺序排列名称，同名不按编号重排", () => {
+  const rows = [
+    { id: 1, name: "A10" },
+    { id: 3, name: "A2" },
+    { id: 2, name: "A2" },
+  ];
+  expect(sortRecords([...rows], "name-asc").map((row) => row.id)).toEqual([3, 2, 1]);
+  expect(sortRecords([...rows], "name-desc").map((row) => row.id)).toEqual([1, 3, 2]);
+});

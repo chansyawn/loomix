@@ -9,6 +9,8 @@ export type DetailEntry = {
   name: string;
   image?: string | null;
   cardFace?: CardFaceData;
+  rarity?: number | null;
+  thumbnailSize?: "wide";
   destination?: Destination;
   note?: string;
   links?: readonly { id: number; name: string; destination: Destination }[];
@@ -16,8 +18,7 @@ export type DetailEntry = {
 export type DetailField = {
   label: string;
   anchor?: string;
-  fullWidth?: boolean;
-  startRow?: boolean;
+  width?: "compact" | "normal" | "wide";
 } & (
   | {
       kind: "text";
@@ -36,7 +37,6 @@ export type DetailFieldGroup = {
   title: string;
   anchor?: string;
   titleHint?: string;
-  maxColumns?: 2;
   fields: readonly DetailField[];
 };
 
@@ -49,7 +49,7 @@ export function quantityField(
   value: string | number | null,
   hash?: string,
 ): DetailField {
-  return { kind: "quantity", label, value, hash };
+  return { kind: "quantity", label, value, hash, width: "compact" };
 }
 
 export function hintField(label: string, value: string | null): DetailField {

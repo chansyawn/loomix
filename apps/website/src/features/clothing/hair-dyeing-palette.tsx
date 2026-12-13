@@ -3,10 +3,7 @@ import { Table, TableBody, TableCell, TableHead } from "@/ui/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import type { HairDyeingRegion, HairDyeingSwatch } from "./hair-dyeing";
 import { SwatchFace } from "./swatch-face";
-import {
-  GameplayRelationItem,
-  RelationQuantity,
-} from "@/features/entry-relations/gameplay-relation-item";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 
 export const hairDyeingSectionId = "hair-dyeing";
@@ -112,8 +109,9 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
                 ) : cost ? (
                   <GameplayRelationItem
                     name={cost.name}
+                    rarity={cost.rarity}
                     media={cost.image}
-                    trailing={<RelationQuantity value={cost.quantity} />}
+                    quantity={cost.quantity}
                     variant="inline"
                     destination={cost.browsable === false ? undefined : omnidexEntryLocation(cost)}
                   />

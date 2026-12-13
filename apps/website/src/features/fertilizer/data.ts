@@ -1,3 +1,4 @@
+import { itemAliases } from "@/features/omnidex/data/listed-items";
 import { readWebsiteView } from "@/features/resources/views";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import { hasCatalogItemDetail, type Catalog } from "@loomix/schema/catalog";
@@ -60,6 +61,7 @@ export function projectFertilizerData(
       {
         id: item.id,
         name: item.name,
+        ...itemAliases(item),
         image: image(item.image),
         listed: hasCatalogItemDetail(item),
         rarity: ingredient.rarity,

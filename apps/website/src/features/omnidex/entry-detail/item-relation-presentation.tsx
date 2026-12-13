@@ -18,22 +18,30 @@ export function outfitOwnerFields(
 
 export function giftPreferenceGroup(gifts?: ItemRelations["gifts"]): DetailFieldGroup | undefined {
   if (!gifts?.length) return;
-  const ids = gifts.flatMap(({ neighbors }) => neighbors.map(({ id }) => id));
+  const seen = new Set<number>();
+  const repeated = new Set<number>();
+  for (const { neighbors } of gifts)
+    for (const { id } of neighbors) {
+      if (seen.has(id)) repeated.add(id);
+      seen.add(id);
+    }
   return {
     anchor: "gift-preferences",
     title: m.neighbor_preferences(),
-    titleHint: new Set(ids).size < ids.length ? m.gift_preference_hint() : undefined,
+    titleHint: repeated.size > 0 ? m.gift_preference_hint() : undefined,
     fields: gifts.map(({ level, name, neighbors }) => ({
       kind: "content",
       label: name,
       anchor: `gift-${level}`,
-      fullWidth: neighbors.length > 2,
+      width: "wide",
       value: neighbors.length ? (
         <NeighborAvatars
           hash={`preference-${level}`}
           neighbors={neighbors.map(({ specified, tags, ...neighbor }) => ({
             ...neighbor,
-            caption: [...(specified ? [m.specific_item()] : []), ...tags].join(m.list_separator()),
+            caption: repeated.has(neighbor.id)
+              ? [...(specified ? [m.specific_item()] : []), ...tags].join(m.list_separator())
+              : undefined,
           }))}
         />
       ) : null,
@@ -53,9 +61,9 @@ export function isletRelationFields(islets: ItemRelations["islets"] = []) {
     fields.push({
       kind: "inlineEntries",
       label,
-      fullWidth: matches.length > 1,
       value: matches.map(({ id, name, image, regions }) => ({
         key: id,
+        thumbnailSize: "wide",
         name,
         image,
         note: regions
@@ -74,8 +82,9 @@ export function relatedVignetteFields(vignettes?: ItemRelations["vignettes"]): D
     {
       kind: "entries",
       label: m.related_vignettes(),
-      value: vignettes.related.map((template) => ({
+      value: vignettes.map((template) => ({
         key: template.id,
+        thumbnailSize: "wide",
         name: template.name,
         image: template.image,
         destination: {

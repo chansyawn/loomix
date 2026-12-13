@@ -2,9 +2,8 @@ import { readOmnidexTab } from "@/features/resources/views";
 import type { OmnidexTabDocument } from "@loomix/schema/website-resources";
 import type { View } from "./search";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
-import { optionImages, type NamedImages } from "@/features/omnidex/data/concept-images";
 import type { DishItem, DishSeries } from "./model";
-import { cardSummary, imageSummary, type IngredientItem } from "@/features/omnidex/data/entry";
+import { entrySummary, type IngredientItem } from "@/features/omnidex/data/entry";
 import {
   buildIngredientsData,
   ingredientTabRows,
@@ -15,12 +14,9 @@ import {
 import type { IngredientTagSource } from "./ingredients/tag-source";
 import { unlockOption, effectValues } from "./presentation";
 import { dishFacets } from "./query";
-import { seriesPreview } from "@/features/omnidex/series-preview";
+import { seriesPreview } from "@/features/omnidex/display/series-preview";
 
 type DishProjection = {
-  difficultyIcons?: NamedImages;
-  cookwareIcons?: NamedImages;
-  effectIcons?: NamedImages;
   series: DishSeries[];
   items: DishItem[];
 };
@@ -46,9 +42,6 @@ export function projectDishes({
   tagsFor,
 }: OmnidexIndexes): DishProjection {
   return {
-    difficultyIcons: optionImages(icons.difficulties.byId),
-    cookwareIcons: optionImages(icons.cookware.byId),
-    effectIcons: optionImages(icons.effects.byId),
     items: listed
       .filter((item) => item.kind === "dish")
       .map((item) => ({
@@ -96,8 +89,9 @@ const projectTab: {
     view: "items",
     viewCounts,
     rows: data.items.map((item) => ({
-      ...cardSummary(item),
+      ...entrySummary(item),
       difficulty: item.difficulty,
+      strength: item.strength,
       tastes: item.tastes,
       galaxyFlavor: item.galaxyFlavor,
       cookware: item.cookware,
@@ -113,10 +107,10 @@ const projectTab: {
     view: "series",
     viewCounts,
     rows: data.series.map((entry) => ({
-      ...cardSummary(entry),
+      ...entrySummary(entry),
       description: entry.description,
       memberCount: entry.dishIds?.length ?? null,
-      preview: entry.image ? [] : seriesPreview(entry.dishIds, data.items).map(imageSummary),
+      preview: entry.image ? [] : seriesPreview(entry.dishIds, data.items).map(entrySummary),
     })),
     facets: dishFacets(data, "series"),
   }),

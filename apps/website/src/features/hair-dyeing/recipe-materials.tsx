@@ -1,3 +1,4 @@
+import { relationGrid } from "@/features/entry-relations/grid";
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
@@ -29,11 +30,7 @@ export function CandidateShades({ group }: { group: DyeGroup }) {
 }
 
 export function FlowerList({ children }: { children: ReactNode }) {
-  return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-x-3 gap-y-2 @lg/dyeing:grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))]">
-      {children}
-    </ul>
-  );
+  return <ul className={relationGrid.compact}>{children}</ul>;
 }
 
 export function ResultCount({ count }: { count: number }) {
@@ -56,8 +53,7 @@ export function MaterialGroup({
   return (
     <div className="min-w-0 only:col-span-full">
       <Heading className="mb-2 text-sm font-semibold">
-        {tag}
-        {m.match()} <ResultCount count={flowers.length} />
+        {m.dye_match({ color: tag })} <ResultCount count={flowers.length} />
       </Heading>
       <FlowerList>
         {flowers.map((flower) => (

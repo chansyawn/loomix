@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { Badge } from "@/ui/components/badge";
-import { ConceptIcon } from "@/features/omnidex/concept-icon";
+import { ConceptIcon } from "@/features/omnidex/display/concept-icon";
 import type { DishItem } from "./model";
 
 function effectMetadata(effect: NonNullable<DishItem["effects"]>[number]): string[] {

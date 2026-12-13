@@ -12,7 +12,7 @@ import {
 } from "../../../../../packages/schema/tests/fixture";
 import { findVignetteUses } from "./requirement-matching";
 import { creatureVignettes, neighborVignettes, toVignetteDetail, toVignetteList } from "./view";
-import { neighborFixture } from "../neighbors/fixture";
+import { neighborFixture } from "@/features/neighbors/fixture";
 
 const entry = vignette();
 const assets = {
@@ -181,24 +181,24 @@ test("尺寸标签约束摆放家具，详情与反查使用相同条件", () =>
     ),
   ).toEqual([
     [
-      [1, "摆放物"],
-      [1, "承载物"],
-      [4, "摆放物"],
+      [1, "placement"],
+      [1, "support"],
+      [4, "placement"],
     ],
     [
-      [1, "承载物"],
-      [2, "摆放物"],
-      [4, "摆放物"],
+      [1, "support"],
+      [2, "placement"],
+      [4, "placement"],
     ],
     [
-      [1, "承载物"],
-      [4, "摆放物"],
-      [5, "摆放物"],
+      [1, "support"],
+      [4, "placement"],
+      [5, "placement"],
     ],
     [],
     [
-      [1, "承载物"],
-      [4, "摆放物"],
+      [1, "support"],
+      [4, "placement"],
     ],
   ]);
 });

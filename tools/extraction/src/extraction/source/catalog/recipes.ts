@@ -1,3 +1,4 @@
+import { tagLabel } from "@loomix/schema/gameplay-tags";
 import type { IngredientCategory, IngredientExpression, ItemId, RecipeSlot } from "../../schema.ts";
 import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
@@ -22,13 +23,9 @@ export interface ParsedIngredientExpression {
   reason: string | null;
 }
 
-function fallbackCategoryName(tagName: string): string {
-  return tagName.replace(/^食材_?/, "") || tagName;
-}
-
 export function buildIngredientCategories(
   tables: Pick<Tables, "rows" | "string" | "uint">,
-  vocabulary: Pick<Vocabulary, "tagIndex" | "tags" | "translateTag">,
+  vocabulary: Pick<Vocabulary, "tagIndex" | "tags">,
   scope: Pick<Scope, "groups" | "ids">,
 ): IngredientCategoryBuild {
   const index = vocabulary.tagIndex;
@@ -70,7 +67,7 @@ export function buildIngredientCategories(
     .map((node): IngredientCategory => ({
       id: node.id,
       tagName: node.internalName,
-      name: vocabulary.translateTag(node.internalName) ?? fallbackCategoryName(node.internalName),
+      name: tagLabel(node),
       parentId: node.parentId !== null && categoryIds.has(node.parentId) ? node.parentId : null,
       itemIds: [...formalIdsByCategory.get(node.id)!].sort((a, b) => a - b),
     }));

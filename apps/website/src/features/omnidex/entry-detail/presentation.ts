@@ -1,0 +1,40 @@
+import type { OmnidexDetailDocument } from "./document";
+import { clothingDetailPresentation } from "@/features/clothing/detail-presentation";
+import { creaturesDetailPresentation } from "@/features/creatures/detail-presentation";
+import { dishesDetailPresentation } from "@/features/dishes/detail-presentation";
+import { furnitureDetailPresentation } from "@/features/furniture/detail-presentation";
+import { miscellaneousDetailPresentation } from "@/features/miscellaneous/detail-presentation";
+import { plantsDetailPresentation } from "@/features/plants/detail-presentation";
+import type { DetailField, DetailPageProps } from "@/features/wiki-pages/detail-page/detail-page";
+
+export type OmnidexDetailPresentation = Pick<DetailPageProps, "image" | "sections"> & {
+  classification?: string | null;
+  fields?: readonly DetailField[];
+  sourceFields?: readonly DetailField[];
+  resultFields?: readonly DetailField[];
+  relatedFields?: readonly DetailField[];
+};
+
+export function omnidexDetailPresentation({
+  model,
+  overview,
+  hairDyeing,
+  cardDetails,
+  ingredientPrices,
+}: OmnidexDetailDocument): OmnidexDetailPresentation {
+  const tags = overview.detailTags;
+  switch (model.category) {
+    case "furniture":
+      return furnitureDetailPresentation(model.detail, tags, cardDetails);
+    case "clothing":
+      return clothingDetailPresentation(model.detail, hairDyeing, cardDetails);
+    case "creatures":
+      return creaturesDetailPresentation(model.detail);
+    case "plants":
+      return plantsDetailPresentation(model.detail, tags.origin);
+    case "dishes":
+      return dishesDetailPresentation(model.detail, tags.origin, cardDetails, ingredientPrices);
+    case "miscellaneous":
+      return miscellaneousDetailPresentation(model.detail);
+  }
+}

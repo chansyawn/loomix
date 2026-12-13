@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-export const listLayoutSchema = z.enum(["grid", "table"]).optional().catch(undefined);
+const listLayoutSchema = z.enum(["grid", "table"]).optional().catch(undefined);
 export type ListLayout = "grid" | "table";
 export const layoutStorageKey = "loomix:collection-layout:v1";
 
-export function resolveLayout(explicit: unknown, preference: unknown): ListLayout {
-  return listLayoutSchema.parse(explicit) ?? listLayoutSchema.parse(preference) ?? "grid";
+export function resolveLayout(preference: unknown): ListLayout {
+  return listLayoutSchema.parse(preference) ?? "grid";
 }
 
 export interface LayoutStorage {

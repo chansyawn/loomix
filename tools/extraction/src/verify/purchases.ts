@@ -5,7 +5,11 @@ import type {
   FieldEvidence,
   TableFieldSource,
 } from "../extraction/evidence/domain-schema.ts";
-import { fieldSource, textSource } from "../extraction/source/catalog/purchases/channels.ts";
+import {
+  fieldSource,
+  magicTicketPayment,
+  textSource,
+} from "../extraction/source/catalog/purchases/channels.ts";
 import {
   glennsQuoteSources,
   isHistoricalGlennsPage,
@@ -262,15 +266,12 @@ function verifyShelfNotes(
   }
 }
 
-export function verifyPurchaseOffers(
+function verifyShopSources(
   catalog: PurchaseCatalog,
   fields: FieldEvidence[],
   tables: Tables,
-  diagnostics: Diagnostics,
   glennsShopUi: GlennsShopUi,
 ) {
-  const { groups, testGroups } = frozenEntrances(tables, diagnostics);
-  const currencyIdentity = frozenCurrencies(tables);
   const evidence = new Map<string | number, FieldEvidence[]>();
   for (const field of fields) {
     if (
@@ -299,7 +300,13 @@ export function verifyPurchaseOffers(
     if (id === "glennsGoods")
       verifyFieldSources(proofs, "catalog.shops", id, "tabs", glennsShopUi.tabEvidence);
   }
+  return evidence;
+}
 
+function createOfferCheck(
+  catalog: PurchaseCatalog,
+  evidence: ReturnType<typeof verifyShopSources>,
+) {
   const remaining = new Map(catalog.purchaseOffers.map((offer) => [offer.id, offer]));
   assert.equal(remaining.size, catalog.purchaseOffers.length, "Duplicate published purchase offer");
   function check(
@@ -322,7 +329,76 @@ export function verifyPurchaseOffers(
         value,
       );
   }
+  return { check, remaining };
+}
 
+type CheckOffer = ReturnType<typeof createOfferCheck>["check"];
+function verifyGiftOffers(
+  tables: Tables,
+  diagnostics: Diagnostics,
+  currencyIdentity: ReturnType<typeof frozenCurrencies>,
+  check: CheckOffer,
+) {
+  const giftRows = tables.rows(purchaseTables.gifts);
+  assert.equal(diagnostics.giftRows.length, giftRows.length, "Frozen gift coverage");
+  for (const [index, row] of giftRows.entries()) {
+    const goodsId = tables.id(row);
+    const itemId = tables.uint(row, 1);
+    const amount = tables.uint(row, 4);
+    const currency = tables.uint(row, 5);
+    const identity = currencyIdentity(currency);
+    const reasons = [];
+    if (!itemId) reasons.push("delivered_item_missing");
+    if (!identity) reasons.push("currency_unconfirmed");
+    if (amount === null) reasons.push("amount_missing");
+    if (!reasons.length) {
+      reasons.push("admitted");
+      check(
+        {
+          id: `giftarium:${goodsId}:${itemId}`,
+          shopId: "giftarium",
+          deliveredItemId: itemId!,
+          currencyItemId: currency!,
+          price: { kind: "fixed", amount: amount! },
+        },
+        {
+          shopId: [fieldSource(row, [0, 1, 5]), textSource(tables, 1415967509, "万礼馆")],
+          deliveredItemId: [fieldSource(row, [0, 1])],
+          price: [fieldSource(row, [0, 4])],
+          currencyItemId: [fieldSource(row, [0, 5]), ...identity!],
+        },
+      );
+    }
+    assert.deepEqual(
+      diagnostics.giftRows[index],
+      {
+        goodsId,
+        itemId,
+        amount,
+        currency,
+        reasons,
+        numericCandidates: [2, 3, 6].map((field) => ({
+          field,
+          nativeValue: tables.uint(row, field),
+        })),
+        source: fieldSource(row, [0, 1, 2, 3, 4, 5, 6]),
+      },
+      `Frozen gift diagnostic ${goodsId}:${itemId}`,
+    );
+  }
+}
+
+export function verifyPurchaseOffers(
+  catalog: PurchaseCatalog,
+  fields: FieldEvidence[],
+  tables: Tables,
+  diagnostics: Diagnostics,
+  glennsShopUi: GlennsShopUi,
+) {
+  const { groups, testGroups } = frozenEntrances(tables, diagnostics);
+  const currencyIdentity = frozenCurrencies(tables);
+  const evidence = verifyShopSources(catalog, fields, tables, glennsShopUi);
+  const { check, remaining } = createOfferCheck(catalog, evidence);
   const tiers = tables.byId(purchaseTables.tiers);
   const goods = tables.byId(purchaseTables.goods);
   const npcPages = tables.byId(purchaseTables.pages);
@@ -330,6 +406,7 @@ export function verifyPurchaseOffers(
   for (const id of tiers.keys()) assert.ok(goods.has(id), `Orphan frozen daily price ${id}`);
   assert.equal(diagnostics.rows.length, goods.size, "Frozen goods coverage");
   const records = new Map(diagnostics.rows.map((entry) => [entry.goodsId, entry]));
+  let usedTicketText = false;
   for (const row of goods.values()) {
     const goodsId = tables.id(row);
     const groupId = tables.uint(row, 1);
@@ -364,10 +441,14 @@ export function verifyPurchaseOffers(
         if (configured) {
           payment = configured.id;
           source = configured.source;
-        } else if (shopId === "galacticBazaar" && goodsId === 8101 && itemId === 200007) {
-          payment = 200006;
-          source = textSource(tables, 974612840, "魔术券可用街乐果冻");
         }
+      }
+      if (shopId === magicTicketPayment.shopId && goodsId === magicTicketPayment.goodsId) {
+        assert.equal(itemId, magicTicketPayment.itemId, "魔术券交付物变化");
+        assert.equal(payment, null, "魔术券已有商品或店页货币，请移除文本推断");
+        payment = magicTicketPayment.currencyId;
+        source = textSource(tables, magicTicketPayment.textHash, magicTicketPayment.text);
+        usedTicketText = true;
       }
       const identity = currencyIdentity(payment);
       if (identity === null) outcomes.push({ shopId, reason: "currency_unconfirmed" });
@@ -437,58 +518,13 @@ export function verifyPurchaseOffers(
       `Frozen goods diagnostic ${goodsId}`,
     );
   }
+  assert.ok(usedTicketText, "魔术券报价入口已失效，请复核文本推断");
   assert.deepEqual(
     diagnostics.emptyGroups,
     [...groups.keys()].filter((id) => !goodsGroups.has(id)).sort((left, right) => left - right),
     "Frozen empty goods groups",
   );
-  const giftRows = tables.rows(purchaseTables.gifts);
-  assert.equal(diagnostics.giftRows.length, giftRows.length, "Frozen gift coverage");
-  for (const [index, row] of giftRows.entries()) {
-    const goodsId = tables.id(row);
-    const itemId = tables.uint(row, 1);
-    const amount = tables.uint(row, 4);
-    const currency = tables.uint(row, 5);
-    const identity = currencyIdentity(currency);
-    const reasons = [];
-    if (!itemId) reasons.push("delivered_item_missing");
-    if (!identity) reasons.push("currency_unconfirmed");
-    if (amount === null) reasons.push("amount_missing");
-    if (!reasons.length) {
-      reasons.push("admitted");
-      check(
-        {
-          id: `giftarium:${goodsId}:${itemId}`,
-          shopId: "giftarium",
-          deliveredItemId: itemId!,
-          currencyItemId: currency!,
-          price: { kind: "fixed", amount: amount! },
-        },
-        {
-          shopId: [fieldSource(row, [0, 1, 5]), textSource(tables, 1415967509, "万礼馆")],
-          deliveredItemId: [fieldSource(row, [0, 1])],
-          price: [fieldSource(row, [0, 4])],
-          currencyItemId: [fieldSource(row, [0, 5]), ...identity!],
-        },
-      );
-    }
-    assert.deepEqual(
-      diagnostics.giftRows[index],
-      {
-        goodsId,
-        itemId,
-        amount,
-        currency,
-        reasons,
-        numericCandidates: [2, 3, 6].map((field) => ({
-          field,
-          nativeValue: tables.uint(row, field),
-        })),
-        source: fieldSource(row, [0, 1, 2, 3, 4, 5, 6]),
-      },
-      `Frozen gift diagnostic ${goodsId}:${itemId}`,
-    );
-  }
+  verifyGiftOffers(tables, diagnostics, currencyIdentity, check);
   assert.equal(remaining.size, 0, "Unexpected purchase records");
   verifyShelfNotes(catalog.purchaseOffers, tables, groups, evidence);
 }

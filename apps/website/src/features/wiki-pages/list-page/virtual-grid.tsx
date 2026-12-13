@@ -1,3 +1,4 @@
+import { pageScrollId } from "@/features/site-shell/page-scroll";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useLayoutEffect, useRef } from "react";
@@ -38,7 +39,7 @@ function VirtualRows<T>({
   const { width, remSize, scrollMargin, scrollElement } = geometry;
   const { columns, gap, rowHeight } = gridGeometry(width, layout, cardSize, remSize);
   const measured = useRef({ width, rowHeight });
-  const scrollEntry = useElementScrollRestoration({ id: "wiki-content" });
+  const scrollEntry = useElementScrollRestoration({ id: pageScrollId });
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
     count: Math.ceil(rows.length / columns),
     getScrollElement: () => scrollElement,

@@ -15,10 +15,9 @@ export function utilityUseSections(dyeing?: ReturnType<typeof utilityDyeingUses>
               key={`${groupId}:${field}`}
               className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-2"
             >
-              <span>{name ?? m.color_group_id({ id: groupId })}</span>
+              <span>{name ?? m.color_group()}</span>
               <span className="text-muted-foreground tabular-nums">
-                {field === "unlockCost" ? m.unlock_palette() : m.hair_dyeing()} · {quantity}{" "}
-                {m.quantity_unit()}
+                {field === "unlockCost" ? m.unlock_palette() : m.hair_dyeing()} · ×{quantity}
               </span>
             </li>
           ))}

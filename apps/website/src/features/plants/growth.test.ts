@@ -14,10 +14,10 @@ const growth: Extract<PlantGrowth, { kind: "crop" }> = {
   regrowthStageIds: [11],
   witheredStageId: 14,
   stages: [
-    { stageItemId: 11, name: "幼苗", image: null, relatedPlantId: null },
-    { stageItemId: 12, name: "成熟", image: "first", relatedPlantId: 1 },
-    { stageItemId: 13, name: "成熟", image: "second", relatedPlantId: 1 },
-    { stageItemId: 14, name: "枯萎", image: null, relatedPlantId: null },
+    { stageItemId: 11, rarity: null, name: "幼苗", image: null, relatedPlantId: null },
+    { stageItemId: 12, rarity: null, name: "成熟", image: "first", relatedPlantId: 1 },
+    { stageItemId: 13, rarity: null, name: "成熟", image: "second", relatedPlantId: 1 },
+    { stageItemId: 14, rarity: null, name: "枯萎", image: null, relatedPlantId: null },
   ],
 };
 
@@ -77,7 +77,13 @@ test("保留全部种子来源，过滤其他产物、非成熟阶段和缺失�
 
 test("仅省略与来源植株编号、名称和图片均相同的形态，保留同编号的变体", () => {
   const stock = { id: 12, name: "番茄株", image: "tomato" };
-  const stage = { stageItemId: stock.id, name: stock.name, image: stock.image, relatedPlantId: 1 };
+  const stage = {
+    stageItemId: stock.id,
+    rarity: null,
+    name: stock.name,
+    image: stock.image,
+    relatedPlantId: 1,
+  };
   const variants = [stage, { ...stage, name: "变种" }, { ...stage, image: "other" }];
   const seeds = variants.map((variant, index) =>
     plantSeedFixture({
@@ -104,8 +110,8 @@ test("每个阶段可反查全部关联种子，同一作物的初生和再生�
   });
   const sources = indexStageSeeds([first, second]);
   expect(sources.get(11)).toEqual([
-    { id: first.id, name: first.name, image: first.image },
-    { id: second.id, name: second.name, image: second.image },
+    { id: first.id, name: first.name, image: first.image, rarity: first.rarity },
+    { id: second.id, name: second.name, image: second.image, rarity: second.rarity },
   ]);
   expect(sources.get(12)).toMatchObject([{ id: first.id }]);
   expect(sources.get(14)).toMatchObject([{ id: first.id }]);

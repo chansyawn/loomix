@@ -15,7 +15,7 @@ import {
   recipeFixture,
   recipeSlot,
 } from "@/features/dishes/ingredients/fixture";
-import { buildMiscellaneousDetail, findMiscellaneousDetail, parseMiscellaneousId } from "./detail";
+import { buildMiscellaneousDetail } from "./detail";
 
 const item: MiscellaneousItem = {
   id: 30031,
@@ -24,7 +24,6 @@ const item: MiscellaneousItem = {
   description: "良好的黏合剂。",
   rarity: 1,
 };
-const data = [item];
 
 function furnitureFixture(
   id: number,
@@ -103,28 +102,6 @@ function relatedOmnidex() {
 }
 
 describe("miscellaneous details", () => {
-  it("accepts positive safe integer IDs and rejects malformed addresses", () => {
-    expect(parseMiscellaneousId("30031")).toBe(30031);
-    for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"]) {
-      try {
-        parseMiscellaneousId(value);
-        throw new Error("Expected not found");
-      } catch (error) {
-        expect(isNotFound(error)).toBe(true);
-      }
-    }
-  });
-
-  it("loads matching records and treats unknown IDs as not found", () => {
-    expect(findMiscellaneousDetail(data, "30031")).toEqual(item);
-    try {
-      findMiscellaneousDetail(data, "30032");
-      throw new Error("Expected not found");
-    } catch (error) {
-      expect(isNotFound(error)).toBe(true);
-    }
-  });
-
   it("resolves source trees in catalog order without repeating a tree for multiple drop groups", () => {
     const { catalog, gameplayTags } = relatedOmnidex();
     const collection = projectFixtureOmnidex(
@@ -148,29 +125,28 @@ describe("miscellaneous details", () => {
       imageIndexFixture(catalog),
       createGameplayTagIndex(gameplayTags.tags),
     );
-    const detail = buildMiscellaneousDetail(collection, item.id);
     expect(
-      detail.furnitureUses.map(({ furniture, recipes }) => ({ id: furniture.id, recipes })),
+      collection.furnitureUsesByMaterialId
+        .get(item.id)
+        ?.map(({ furniture, recipes }) => ({ id: furniture.id, recipes })),
     ).toEqual([
       {
         id: 100,
         recipes: [
-          { id: 12, name: "创想卡 12", quantity: 3 },
-          { id: 13, name: "创想卡 13", quantity: 5 },
+          { id: 12, quantity: 3 },
+          { id: 13, quantity: 5 },
         ],
       },
       {
         id: 101,
         recipes: [
-          { id: 14, name: "创想卡 14", quantity: 2 },
-          { id: 15, name: "创想卡 15", quantity: 2 },
+          { id: 14, quantity: 2 },
+          { id: 15, quantity: 2 },
         ],
       },
     ]);
     expect(
-      buildMiscellaneousDetail(collection, 30032).furnitureUses.map(
-        ({ furniture }) => furniture.id,
-      ),
+      collection.furnitureUsesByMaterialId.get(30032)?.map(({ furniture }) => furniture.id),
     ).toEqual([100]);
     try {
       buildMiscellaneousDetail(collection, 999);
@@ -180,28 +156,35 @@ describe("miscellaneous details", () => {
     }
   });
 
-  it("材料命中多张配方时，制作用途只链接一次对应家具", () => {
+  it("材料只命中一张配方时，保留该配方的用量和跳转目标", () => {
     const { catalog, gameplayTags } = relatedOmnidex();
     const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
-    expect(omnidexGameplayUses(data, item.id).crafting.map((entry) => entry.destination)).toEqual([
-      omnidexEntryLocation({ id: 100 }),
-      omnidexEntryLocation({ id: 101 }),
+    expect(omnidexGameplayUses(data, 30032).crafting[0]).toMatchObject({
+      destination: { hash: "recipe-11" },
+      quantity: 9,
+    });
+    expect(omnidexGameplayUses(data, item.id).cooking[0].destination.hash).toBe("slot-1");
+  });
+
+  it("多张配方跳转到制作区块，仅用量一致时展示数量", () => {
+    const { catalog, gameplayTags } = relatedOmnidex();
+    const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+    const { crafting } = omnidexGameplayUses(data, item.id);
+    expect(crafting.map((entry) => entry.destination)).toEqual([
+      { ...omnidexEntryLocation({ id: 100 }), hash: "furniture-recipes" },
+      { ...omnidexEntryLocation({ id: 101 }), hash: "furniture-recipes" },
     ]);
+    expect(crafting.map((entry) => entry.quantity)).toEqual([undefined, 2]);
   });
 
   it("loads tree sources, furniture uses and cooking uses together from the existing resources", () => {
     const { catalog, gameplayTags } = relatedOmnidex();
-    const detail = buildMiscellaneousDetail(
-      projectFixtureOmnidex(
-        catalog,
-        imageIndexFixture(catalog),
-        createGameplayTagIndex(gameplayTags.tags),
-      ),
-      item.id,
-    );
+    const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+    const detail = buildMiscellaneousDetail(data.view, item.id);
+    const uses = omnidexGameplayUses(data, item.id);
     expect(detail.record).toEqual(item);
     expect(detail.sourceTrees.map((tree) => tree.id)).toEqual([2, 1]);
-    expect(detail.furnitureUses.map(({ furniture }) => furniture.id)).toEqual([100, 101]);
-    expect(detail.cooking?.dishes.map(({ dish }) => dish.id)).toEqual([900]);
+    expect(uses.crafting.map((entry) => entry.key)).toEqual([100, 101]);
+    expect(uses.cooking.map((entry) => entry.key)).toEqual([900]);
   });
 });

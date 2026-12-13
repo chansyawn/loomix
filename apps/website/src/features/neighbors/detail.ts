@@ -2,8 +2,8 @@ import { readWebsiteView } from "@/features/resources/views";
 import type { NeighborDetail } from "./view";
 import { notFound } from "@tanstack/react-router";
 import { detailId } from "@loomix/schema/website-resources";
-import type { neighborEncounterIslets } from "../starsea/view";
-import type { neighborVignettes } from "../vignettes/view";
+import type { neighborEncounterIslets } from "@/features/starsea/view";
+import type { neighborVignettes } from "@/features/vignettes/view";
 
 export type NeighborDetailDocument = {
   id: number;
@@ -15,13 +15,5 @@ export type NeighborDetailDocument = {
 export async function loadNeighborDetail(id: string, request: typeof fetch = fetch) {
   const neighborId = detailId(id);
   if (neighborId === null) throw notFound();
-  const { neighbor, islets, vignettes } = await readWebsiteView<NeighborDetailDocument>(
-    `neighbors/details/${neighborId}`,
-    request,
-  );
-  return {
-    neighbor,
-    readIslets: () => Promise.resolve(islets),
-    readVignettes: () => Promise.resolve(vignettes),
-  };
+  return readWebsiteView<NeighborDetailDocument>(`neighbors/details/${neighborId}`, request);
 }

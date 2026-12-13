@@ -3,7 +3,7 @@ import { createImageResolver } from "@loomix/schema/assets";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { itemGiftPreferences, toNeighborsView } from "./view";
 import { neighborFixture } from "./fixture";
-import { addFixtureRecords } from "../omnidex/data/fixture";
+import { addFixtureRecords } from "@/features/omnidex/data/fixture";
 import { neighborProfileFields } from "./overview-fields";
 
 test("具体礼物按物品 ID 和偏好等级反查友邻，忽略同号标签和重复点名", () => {
@@ -204,6 +204,7 @@ test("房屋升级保留图纸大图、建材图标和可跳转的建材条目",
       blueprint: {
         itemId: 29011,
         name: "桃穗侠舍小屋图纸",
+        rarity: null,
         quantity: 1,
         image: `assets/${"6".repeat(64)}.webp`,
         browsable: false,
@@ -212,6 +213,7 @@ test("房屋升级保留图纸大图、建材图标和可跳转的建材条目",
         {
           itemId: 1201,
           name: "星星石",
+          rarity: 1,
           quantity: 8,
           image: `assets/${"5".repeat(64)}.webp`,
           browsable: true,
@@ -238,6 +240,7 @@ test("隐藏仅供引用的喜好物品、缺译标签和空分组", () => {
     {
       id: 1201,
       name: "星星石",
+      rarity: 1,
       recordId: 1201,
       image: `assets/${"5".repeat(64)}.webp`,
     },
@@ -281,8 +284,8 @@ test("多星球只列出已知的星系归属，缺失的个人资料留空", ()
     ["昵称", null],
     ["英文名", null],
     ["生日", null],
-    ["所属星球", "星球甲、星球乙"],
     ["所属星系", "星球甲 · 禾夏星系"],
+    ["所属星球", "星球甲、星球乙"],
   ]);
 });
 

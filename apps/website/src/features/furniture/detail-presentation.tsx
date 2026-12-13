@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import { collectionMembers } from "@/features/omnidex/detail-relations";
-import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/omnidex-detail-presentation";
+import { collectionMembers } from "@/features/omnidex/entry-detail/relation-fields";
+import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import { ResourceImage } from "@/features/resources/resource-image";
 import type { FurnitureDetail } from "./detail";
 import { FurnitureRecipes } from "./recipes";
@@ -18,31 +18,32 @@ export function furnitureDetailPresentation(
 ): OmnidexDetailPresentation {
   const { record } = detail;
   const fields: DetailField[] = [];
-  const classificationFields: DetailField[] = [];
   const sections: DetailSection[] = [];
   if (detail.kind === "set") {
     const members = collectionMembers("furniture", detail.items);
     fields.push(...members.fields);
     sections.push(...members.sections);
   } else {
-    classificationFields.push(
-      tags.furnitureType.length
-        ? omnidexTagField(m.furniture_type(), tags.furnitureType)
-        : textField(m.furniture_type(), detail.record.furnitureType?.label),
-    );
+    if (tags.furnitureType.length !== 1)
+      fields.push(
+        tags.furnitureType.length
+          ? omnidexTagField(m.furniture_type(), tags.furnitureType)
+          : textField(m.furniture_type(), detail.record.furnitureType?.label),
+      );
     fields.push(
       tags.furnitureSize.length
         ? omnidexTagField(m.footprint(), tags.furnitureSize)
         : quantityField(m.footprint(), detail.record.size),
     );
-    if (detail.record.inspoCards.length)
-      sections.push(omnidexCardsSection("inspoCard", detail.record.inspoCards, cards));
     if (detail.recipes.length)
       sections.push({
         id: furnitureRecipesAnchor,
         title: m.crafting_recipe(),
         content: <FurnitureRecipes recipes={detail.recipes} />,
+        count: detail.recipes.length,
       });
+    if (detail.record.inspoCards.length)
+      sections.push(omnidexCardsSection("inspoCard", detail.record.inspoCards, cards));
   }
   return {
     image: (
@@ -55,7 +56,6 @@ export function furnitureDetailPresentation(
       />
     ),
     fields,
-    classificationFields,
     sections,
   };
 }

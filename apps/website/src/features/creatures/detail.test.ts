@@ -6,7 +6,7 @@ import { omnidexDetailFixture } from "@/features/omnidex/data/fixture";
 import { entryOverview } from "@/features/omnidex/entry-detail/entry-overview";
 import { isletRelationFields } from "@/features/omnidex/entry-detail/item-relation-presentation";
 import { overviewFieldGroups } from "@/features/omnidex/entry-detail/overview-fields";
-import { creaturesDetail, parseCreaturesId } from "./detail";
+import { creaturesDetail } from "./detail";
 import { creaturesDetailPresentation } from "./detail-presentation";
 
 const first: CreatureItem = {
@@ -91,10 +91,13 @@ describe("creatures details", () => {
     expect(groups).toMatchObject([
       { title: "基础信息" },
       {
-        title: "获取与出没",
+        title: "获取方式与条件",
         fields: [
           { label: "地区", value: "全地区" },
           { label: "出没地", value: "河流、湖泊" },
+          { label: "活跃季节", value: "春、夏" },
+          { label: "出没时间", kind: "content" },
+          { label: "活跃天气", value: null },
           {
             kind: "inlineEntries",
             label: "出没星屿",
@@ -112,24 +115,10 @@ describe("creatures details", () => {
             ],
           },
           { label: "特产来源" },
-          { label: "活跃季节", value: "春、夏" },
-          { label: "出没时间", kind: "content" },
-          { label: "活跃天气", value: null },
         ],
       },
-      preferences,
+      { title: "关联条目", fields: preferences.fields },
     ]);
-  });
-  it("accepts positive safe integer IDs and rejects malformed addresses", () => {
-    expect(parseCreaturesId("1")).toBe(1);
-    for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"]) {
-      try {
-        parseCreaturesId(value);
-        throw new Error("Expected not found");
-      } catch (error) {
-        expect(isNotFound(error)).toBe(true);
-      }
-    }
   });
   it("单品保留缺失字段，所属系列与烹饪用途由详情公共模块提供", () => {
     expect(creaturesDetail(data, "items", 1)).toEqual({

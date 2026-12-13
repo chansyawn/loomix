@@ -1,18 +1,22 @@
 import { useRouterState } from "@tanstack/react-router";
-import { useLayoutEffect, useState } from "react";
-import { wikiScrollSelector } from "@/features/wiki-pages/wiki-scroll";
+import { useLayoutEffect } from "react";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
+import { pageScrollSelector } from "@/features/site-shell/page-scroll";
+import { gameplayAnchor } from "../entry-location";
 
-export type GameplayAnchorKind = "slot" | "requirement" | "vignette-support";
-
-export function gameplayAnchor(kind: GameplayAnchorKind, id: number) {
-  return `${kind}-${id}`;
-}
-
-export function useGameplayAccordion(kind: GameplayAnchorKind, ids: readonly number[]) {
+export function useGameplayAccordion(
+  kind: "slot" | "requirement",
+  ids: readonly number[],
+  keyword: string,
+  matches: ReadonlyMap<number, readonly unknown[]>,
+) {
   const hash = useRouterState({ select: (state) => state.location.hash });
-  const target = ids.map((id) => gameplayAnchor(kind, id)).find((anchor) => anchor === hash);
+  const target = ids.some((id) => gameplayAnchor(kind, id) === hash) ? hash : undefined;
   const invalidAnchor = hash.startsWith(`${kind}-`) && !target;
-  const [expansion, setExpansion] = useState({ hash, value: target ? [target] : [] });
+  const [expansion, setExpansion] = useReadingState("accordion", {
+    hash,
+    value: target ? [target] : [],
+  });
   if (hash !== expansion.hash) {
     let value = expansion.value;
     if (invalidAnchor) value = [];
@@ -20,12 +24,26 @@ export function useGameplayAccordion(kind: GameplayAnchorKind, ids: readonly num
     setExpansion({ hash, value });
   }
   useLayoutEffect(() => {
-    if (invalidAnchor) document.querySelector(wikiScrollSelector)?.scrollTo(0, 0);
+    if (invalidAnchor) document.querySelector(pageScrollSelector)?.scrollTo(0, 0);
   }, [hash, invalidAnchor]);
-  return {
+  const search = keyword.trim();
+  const [manual, setManual] = useReadingState("searchExpansion", {
+    search,
     hash,
-    target,
-    value: expansion.value,
-    onValueChange: (value: string[]) => setExpansion({ hash, value }),
+  });
+  if (manual.search !== search || manual.hash !== hash) setManual({ search, hash });
+  if (!search)
+    return {
+      value: expansion.value,
+      onValueChange: (value: string[]) => setExpansion({ hash, value }),
+    };
+  return {
+    value:
+      manual.value ??
+      Array.from(matches).flatMap(([position, items]) => {
+        const anchor = gameplayAnchor(kind, position);
+        return items.length || anchor === target ? [anchor] : [];
+      }),
+    onValueChange: (value: string[]) => setManual({ search, hash, value }),
   };
 }

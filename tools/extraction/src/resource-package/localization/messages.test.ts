@@ -8,6 +8,32 @@ import { projectMessages, syncMessages } from "./messages.ts";
 
 const size = { size: ["Codex_Creature_Size_CM", "[#0]厘", ["value"]] } as const;
 
+test("越南语礼物偏好区分喜爱和好感，客户端修正后提示复核", () => {
+  const project = (favor: string) =>
+    projectMessages(
+      (hash, locale) => {
+        if (locale === "vi") return hash === 1 ? "Yêu Thích" : favor;
+        return hash === 1 ? "喜爱" : "好感";
+      },
+      { gift_love: [1, "喜爱"], gift_favor: [2, "好感"] },
+    );
+  expect(project("Yêu Thích").find(({ locale }) => locale === "vi")?.messages).toEqual({
+    gift_love: "Yêu Thích",
+    gift_favor: "Thích",
+  });
+  expect(() => project("Thích")).toThrow("原文已变化");
+});
+
+test("客户端界面标签的排版换行转为空格，保留单词边界", () => {
+  const catalogs = projectMessages(
+    (_, locale) => (locale === "zh-Hans" ? "种植能力" : "Năng Lực\\nTrồng Trọt"),
+    { farming_skill: [123, "种植能力"] },
+  );
+  expect(catalogs.find(({ locale }) => locale === "vi")?.messages.farming_skill).toBe(
+    "Năng Lực Trồng Trọt",
+  );
+});
+
 test("按文本键或哈希读多语原文，保留语言自己的空格和参数顺序", () => {
   const units = new Map([
     ["zh-Hans", "[#0]厘"],

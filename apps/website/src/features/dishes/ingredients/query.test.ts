@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { flattenFilterOptions } from "@/features/omnidex/filter-types";
+import { flattenFilterOptions } from "@/features/omnidex/filters/filter-types";
 import { projectIngredientBrowse } from "./model";
 import { ingredientsFixture } from "./fixture";
 import { ingredientFilterGroups, queryIngredients } from "./query";
@@ -10,7 +10,7 @@ describe("ingredient browsing and filtering", () => {
     const data = projectIngredientBrowse(ingredientsFixture().data);
     const result = queryIngredients(data, ingredientsQuerySchema.parse({}));
     expect(result.active).toBe(false);
-    expect(result.items.map((item) => item.id)).toEqual([5, 6, 1, 2, 3, 4]);
+    expect(result.items.map((item) => item.id)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it("searches concrete ingredient names without matching category names", () => {
@@ -37,7 +37,7 @@ describe("ingredient browsing and filtering", () => {
         data,
         ingredientsQuerySchema.parse({ ingredientCategories: ["999"] }),
       ).items.map((item) => item.id),
-    ).toEqual([5, 6, 1, 2, 3, 4]);
+    ).toEqual([1, 2, 3, 4, 5, 6]);
     expect(
       queryIngredients(
         data,
@@ -49,7 +49,7 @@ describe("ingredient browsing and filtering", () => {
         data,
         ingredientsQuerySchema.parse({ ingredientCategories: ["13", "12"] }),
       ).items.map((item) => item.id),
-    ).toEqual([5, 6, 4]);
+    ).toEqual([4, 5, 6]);
     expect(
       queryIngredients(
         data,
@@ -75,7 +75,7 @@ describe("ingredient browsing and filtering", () => {
     });
     expect(options.find((option) => option.value === "11")).toMatchObject({
       chipLabel: "素食 / 蔬菜类 / 番茄",
-      count: 3,
+      count: 1,
     });
   });
 
@@ -84,12 +84,17 @@ describe("ingredient browsing and filtering", () => {
     expect(
       queryIngredients(data, ingredientsQuerySchema.parse({ sort: "recipes-desc" })).items[0].id,
     ).toBe(1);
+    const counts = queryIngredients(
+      data,
+      ingredientsQuerySchema.parse({ sort: "recipes-asc" }),
+    ).items.map((item) => data.recipeCounts.get(item.id) ?? 0);
+    expect(counts).toEqual([...counts].sort((left, right) => left - right));
     const names = queryIngredients(
       data,
       ingredientsQuerySchema.parse({ sort: "name-desc" }),
     ).items.map((item) => item.name);
     expect(names).toEqual([...names].sort((a, b) => b.localeCompare(a, "zh-CN")));
-    expect([...data.itemsById.keys()]).toEqual([5, 6, 1, 2, 3, 4]);
+    expect([...data.itemsById.keys()]).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it("returns an empty result for unknown names", () => {

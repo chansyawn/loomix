@@ -6,8 +6,8 @@ import {
   plantSeriesFixture,
   plantsDataFixture,
 } from "./fixture";
-import { plantsDetail, parsePlantId } from "./detail";
-import { cardSummary, imageSummary } from "../omnidex/data/entry";
+import { plantsDetail } from "./detail";
+import { entrySummary } from "@/features/omnidex/data/entry";
 
 const first = plantItemFixture({ id: 1, name: "星露花" });
 const second = plantItemFixture({ id: 2, name: "星露果" });
@@ -39,7 +39,7 @@ test("种子、普通植物与作物都有自身详情，含作物的系列仍�
   expect(plantsDetail(input, "seeds", 10)).toMatchObject({
     kind: "seed",
     record: seed,
-    relatedPlants: [imageSummary(items[0]!)],
+    relatedPlants: [entrySummary(items[0]!)],
   });
   const seriesDetail = plantsDetail(input, "series", 100);
   expect(seriesDetail).toMatchObject({ kind: "series", items: [{ id: 4 }, { id: 1 }, { id: 8 }] });
@@ -51,7 +51,7 @@ test("独立种子保留关联植物顺序，单品记录来源种子", () => {
   expect(plantsDetail(data, "seeds", 10)).toMatchObject({
     kind: "seed",
     record: seed,
-    relatedPlants: [second, first].map(imageSummary),
+    relatedPlants: [second, first].map(entrySummary),
   });
   expect(plantsDetail(data, "items", 1)).toMatchObject({
     kind: "item",
@@ -68,10 +68,16 @@ test("种子用植株的收获记录和阶段自身身份区分产出，未确�
     growth: {
       kind: "staged",
       stages: [
-        { stageItemId: 101, name: "flowerPlant", relatedPlantId: 1, image: null },
-        { stageItemId: 102, name: "另一花株", relatedPlantId: 1, image: null },
-        { stageItemId: 103, name: "阶段", relatedPlantId: 2, image: null },
-        { stageItemId: tree.id, name: tree.name, relatedPlantId: tree.id, image: null },
+        { stageItemId: 101, rarity: null, name: "flowerPlant", relatedPlantId: 1, image: null },
+        { stageItemId: 102, rarity: null, name: "另一花株", relatedPlantId: 1, image: null },
+        { stageItemId: 103, rarity: null, name: "阶段", relatedPlantId: 2, image: null },
+        {
+          stageItemId: tree.id,
+          rarity: null,
+          name: tree.name,
+          relatedPlantId: tree.id,
+          image: null,
+        },
       ],
     },
   });
@@ -79,24 +85,18 @@ test("种子用植株的收获记录和阶段自身身份区分产出，未确�
   for (const id of [101, 102])
     data.stocks.push({ ...first, id, stockCategory: "flowerPlant", harvest: first });
   expect(plantsDetail(data, "seeds", seed.id)).toMatchObject({
-    harvests: [imageSummary(first)],
-    grownPlants: [imageSummary(tree)],
-    relatedPlants: [imageSummary(second)],
+    harvests: [entrySummary(first)],
+    grownPlants: [entrySummary(tree)],
+    relatedPlants: [entrySummary(second)],
   });
 });
 
 test("系列成员保留顺序，未知成员与空列表分开表达", () => {
   expect(plantsDetail(data, "series", 100)).toMatchObject({
-    items: [second, first].map(cardSummary),
+    items: [second, first].map(entrySummary),
   });
   expect(plantsDetail(data, "series", 200)).toMatchObject({ items: [] });
   expect(plantsDetail(data, "series", 300)).toMatchObject({ items: null });
-});
-
-test("仅接受正安全整数编号", () => {
-  expect(parsePlantId("1")).toBe(1);
-  for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"])
-    expect(() => parsePlantId(value)).toThrow(expect.objectContaining({ isNotFound: true }));
 });
 
 test("错误类型和未知编号返回未找到", () => {

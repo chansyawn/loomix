@@ -4,6 +4,7 @@ import {
   readPlacementRules,
   readRequirements,
   targetReader,
+  verifyRequirementDifferences,
 } from "./conditions.ts";
 
 test("生态配置完整对应一个生物，保留零参数", () => {
@@ -34,7 +35,6 @@ test("保留承载、标签交集、面积和组合摆法", () => {
       "2,置物桌,白色&花株,4,2*2;",
       "2,置物桌,白色&花株,4,2*2:120090,1,120091,2;",
       target,
-      30008,
     ),
   ).toEqual([
     {
@@ -51,15 +51,16 @@ test("保留承载、标签交集、面积和组合摆法", () => {
 });
 
 test("只允许已登记的露营地座椅差异", () => {
-  expect(readRequirements(1007, "1,座椅,3", "1,座椅,2:1862,2", target, 30008)[0].quantity).toEqual({
-    configured: 3,
-    displayed: 2,
+  const template = (id: number, displayed: number) => ({
+    id,
+    requirements: readRequirements(id, "1,座椅,3", `1,座椅,${displayed}:1862,2`, target),
   });
-  expect(() => readRequirements(1008, "1,座椅,3", "1,座椅,2", target, 30008)).toThrow("quantity");
-  expect(() => readRequirements(1007, "1,座椅,3", "1,置物桌,2", target, 30008)).toThrow("shape");
-  expect(() => readRequirements(1007, "1,座椅,3", "1,座椅,2:1862", target, 30008)).toThrow(
-    "examples",
-  );
+  const camp = template(1007, 2);
+  verifyRequirementDifferences([camp, template(1008, 3)], target);
+  for (const changed of [[], [template(1007, 3)], [template(1007, 1)], [camp, template(1008, 2)]])
+    expect(() => verifyRequirementDifferences(changed, target)).toThrow("数量差异");
+  expect(() => readRequirements(1007, "1,座椅,3", "1,置物桌,2", target)).toThrow("shape");
+  expect(() => readRequirements(1007, "1,座椅,3", "1,座椅,2:1862", target)).toThrow("examples");
   expect(() => target("未知标签")).toThrow("Unknown vignette tag");
 });
 

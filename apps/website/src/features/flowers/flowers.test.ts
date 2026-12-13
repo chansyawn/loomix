@@ -54,7 +54,7 @@ test("专题与花朵、系列详情使用相同的成员、图片和有效配�
   expect(series[0]).toEqual({
     id: lily.id,
     name: lily.name,
-    members: [2, 1, 3].map((id) => ({ id, name: `花${id}`, image })),
+    members: [2, 1, 3].map((id) => ({ id, name: `花${id}`, image, rarity: null })),
     recipes: lily.flowerBreeding?.slice(0, 2),
   });
   for (const [view, id] of [

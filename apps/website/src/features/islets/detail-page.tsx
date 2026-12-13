@@ -4,8 +4,9 @@ import {
   DetailTitleMetadata,
   type DetailField,
 } from "@/features/wiki-pages/detail-page/detail-fields";
-import { OmnidexRelations } from "@/features/omnidex/detail-relations";
+import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { ResourceImage } from "@/features/resources/resource-image";
+import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { isletDetailImageAspect, type IsletDetail } from "@/features/starsea/view";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
@@ -23,11 +24,22 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
   }));
   const sections: DetailSection[] = [];
   for (const [id, title, items] of [
-    ["creatures", m.islet_creatures(), islet.creatures],
     ["specialties", m.islet_specialties(), islet.specialties],
+    ["creatures", m.islet_creatures(), islet.creatures],
   ] as const) {
     if (items?.length)
-      sections.push({ id, title, content: <OmnidexRelations items={items} variant="default" /> });
+      sections.push({
+        id,
+        title,
+        relations: items.map((item) => ({
+          key: item.id,
+          name: item.name,
+          aliases: item.aliases,
+          rarity: item.rarity,
+          media: cardFaceMedia(item.image, item.card?.face),
+          destination: relatedItemLocation(item),
+        })),
+      });
   }
   return (
     <DetailPage
@@ -43,7 +55,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
       }
       title={islet.name}
       titleMetadata={
-        <DetailTitleMetadata id={islet.id} category={m.search_islet()}>
+        <DetailTitleMetadata category={m.search_islet()}>
           {galaxies.length
             ? galaxies.map((galaxy) => m.galaxy_name({ name: galaxy })).join(m.list_separator())
             : m.galaxy_unknown()}

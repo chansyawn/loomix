@@ -1,4 +1,4 @@
-import { getLocale } from "@/paraglide/runtime.js";
+import { formatCount } from "./filter-count";
 import { m } from "@/paraglide/messages.js";
 import { XIcon } from "lucide-react";
 import { Badge } from "@/ui/components/badge";
@@ -11,12 +11,10 @@ export interface FilterChip {
 
 export function ListResultsSummary({
   total,
-  unit,
   chips,
   onClear,
 }: {
   total: number;
-  unit: string;
   chips: FilterChip[];
   onClear?: () => void;
 }) {
@@ -24,10 +22,7 @@ export function ListResultsSummary({
     <FilterSummary
       status={
         <p role="status" className="text-xs whitespace-nowrap text-muted-foreground">
-          {m.list_total({
-            count: new Intl.NumberFormat(getLocale()).format(total),
-            unit: unit,
-          })}
+          {m.list_total({ count: formatCount(total) })}
         </p>
       }
       chips={chips.map((chip) => (

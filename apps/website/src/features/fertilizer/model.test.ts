@@ -1,3 +1,4 @@
+import type { ListSort } from "@/features/wiki-pages/list-page/sort";
 import { emptyFertilizerBlend, parseFertilizerBlend } from "@loomix/schema/fertilizer-blend";
 import { expect, test } from "vite-plus/test";
 import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
@@ -15,7 +16,6 @@ import {
   selectableLevels,
   selectInitialIngredient,
   setIngredientCount,
-  type IngredientSort,
 } from "./model";
 
 test.each([
@@ -33,17 +33,23 @@ test.each([
   }
 });
 
-test("成品说明按效果投影，保留单日成熟限制且不改写客户端原文", ({ onTestFinished }) => {
+test.each([
+  ["fr", "sauf celles qui mûrissent en un jour"],
+  ["ko", "하루 만에 자라는 작물에는 효과가 없어요"],
+] as const)("%s 成品说明保留单日成熟限制且不改写客户端原文", (locale, limitation) => {
   const original = getLocale;
-  onTestFinished(() => overwriteGetLocale(original));
-  overwriteGetLocale(() => "fr");
-  const { catalog, fertilizerBlend } = datasetFixture();
-  catalog.items = [{ ...material(1), kind: "utilityItem", description: "原文" }, material(2)];
-  fertilizerBlend.products = [{ itemId: 1, effect: "maturity" }];
-  const result = withFertilizerDescriptions(catalog, fertilizerBlend);
-  expect(result.items[0]?.description).toContain("sauf celles qui mûrissent en un jour");
-  expect(result.items[1]).toEqual(catalog.items[1]);
-  expect(catalog.items[0]?.description).toBe("原文");
+  try {
+    overwriteGetLocale(() => locale);
+    const { catalog, fertilizerBlend } = datasetFixture();
+    catalog.items = [{ ...material(1), kind: "utilityItem", description: "原文" }, material(2)];
+    fertilizerBlend.products = [{ itemId: 1, effect: "maturity" }];
+    const result = withFertilizerDescriptions(catalog, fertilizerBlend);
+    expect(result.items[0]?.description).toContain(limitation);
+    expect(result.items[1]).toEqual(catalog.items[1]);
+    expect(catalog.items[0]?.description).toBe("原文");
+  } finally {
+    overwriteGetLocale(original);
+  }
 });
 
 const data = emptyFertilizerBlend();
@@ -121,19 +127,19 @@ test("原料列表按效果筛选，按点数或出售价排序且缺少出售�
     { id: 30128, name: "碎石", effects: data.ingredients[0]!.effects, sellAmount: 20 },
     { id: 120121, name: "玉米", effects: data.ingredients[1]!.effects, sellAmount: null },
   ];
-  const list = (filter: "all" | "yield" | "vigor" | "maturity", sort: IngredientSort, query = "") =>
-    listIngredients(items, { filter, sort, query }).map(({ id }) => id);
-  expect(list("all", "default")).toEqual([30128, 120121]);
-  expect(list("yield", "default")).toEqual([120121]);
+  const list = (filter: "" | "yield" | "vigor" | "maturity", sort: ListSort, query = "") =>
+    listIngredients(items, { filter, sort, query }).rows.map(({ id }) => id);
+  expect(list("", "original")).toEqual([30128, 120121]);
+  expect(list("yield", "original")).toEqual([120121]);
   expect(list("vigor", "points-desc")).toEqual([120121, 30128]);
   expect(list("vigor", "points-asc")).toEqual([30128, 120121]);
-  expect(list("all", "price-asc")).toEqual([30128, 120121]);
-  expect(list("all", "price-desc")).toEqual([30128, 120121]);
-  expect(list("all", "default", "玉")).toEqual([120121]);
-  expect(list("all", "default", "yumi")).toEqual([120121]);
-  expect(list("all", "default", "sui")).toEqual([30128]);
-  expect(list("all", "default", "ym")).toEqual([120121]);
-  expect(list("all", "default", "zzz")).toEqual([]);
+  expect(list("", "basePrice-asc")).toEqual([30128, 120121]);
+  expect(list("", "basePrice-desc")).toEqual([30128, 120121]);
+  expect(list("", "original", "玉")).toEqual([120121]);
+  expect(list("", "original", "yumi")).toEqual([120121]);
+  expect(list("", "original", "sui")).toEqual([30128]);
+  expect(list("", "original", "ym")).toEqual([120121]);
+  expect(list("", "original", "zzz")).toEqual([]);
 });
 
 test("旧资源按客户端档位恢复显示等级及解锁，4 级产出上限为 35 份", () => {

@@ -1,9 +1,9 @@
 import { m } from "@/paraglide/messages.js";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { SeriesImage } from "@/features/omnidex/series-image";
+import { SeriesImage } from "@/features/omnidex/display/series-image";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import { collectionMembers } from "@/features/omnidex/detail-relations";
-import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/omnidex-detail-presentation";
+import { collectionMembers } from "@/features/omnidex/entry-detail/relation-fields";
+import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import type { DishesDetail } from "./detail";
 import { DishRecipe } from "./recipe";
 import { dishRecipeAnchor } from "@/features/omnidex/entry-location";
@@ -41,16 +41,16 @@ export function dishesDetailPresentation(
   const hasRecipe = Boolean(
     record.cookware || record.difficulty || record.unlockCondition || record.slots.length,
   );
-  if (record.recipeItems.length)
-    sections.push(omnidexCardsSection("cookingRecipeItem", record.recipeItems, cards));
   if (hasRecipe)
     sections.push({
       id: dishRecipeAnchor,
       title: m.cooking_recipe(),
       content: <DishRecipe detail={detail} prices={ingredientPrices} />,
     });
+  if (record.recipeItems.length)
+    sections.push(omnidexCardsSection("cookingRecipeItem", record.recipeItems, cards));
   return {
-    image: <ResourceImage image={record.image} alt={record.name} className="aspect-2/1" eager />,
+    image: <ResourceImage image={record.image} alt={record.name} eager />,
     fields: [
       textField(m.label_taste(), formatTastes(record.tastes)),
       omnidexTagField(m.label_galactic_flavor(), origins),
@@ -58,18 +58,15 @@ export function dishesDetailPresentation(
     sourceFields: record.chanceSource
       ? [textField(m.chance_conditions(), chanceSourceLabel(record.chanceSource))]
       : [],
-    consumptionEffects: {
-      title: m.food_effects(),
-      fields: [
-        textField(m.base_effect(), strengthText(record.strength)),
-        {
-          kind: "content",
-          label: m.special_effects(),
-          fullWidth: true,
-          value: record.effects?.length ? <DishEffects effects={record.effects} /> : null,
-        },
-      ],
-    },
+    resultFields: [
+      textField(m.base_effect(), strengthText(record.strength)),
+      {
+        kind: "content",
+        label: m.special_effects(),
+        width: "wide",
+        value: record.effects?.length ? <DishEffects effects={record.effects} /> : null,
+      },
+    ],
     sections,
   };
 }

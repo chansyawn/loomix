@@ -3,7 +3,7 @@ import type { CreatureItem } from "@/features/creatures/model";
 import type { MiscellaneousItem } from "@/features/miscellaneous/model";
 import { catalogFixture, fixtureRequest } from "@/features/omnidex/data/fixture";
 import { plantItemFixture, plantsDataFixture } from "@/features/plants/fixture";
-import { prepareOmnidexEntry } from "@/features/omnidex/entry-detail/entry-request";
+import { prepareOmnidexEntry } from "@/features/omnidex/entry-detail/load";
 import { loadDishes } from "../data";
 import { categoryExpression, recipeFixture, recipeSlot } from "./fixture";
 

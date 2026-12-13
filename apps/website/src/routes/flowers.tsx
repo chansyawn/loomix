@@ -1,26 +1,29 @@
 import { m } from "@/paraglide/messages.js";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { createFileRoute } from "@tanstack/react-router";
+import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { loadFlowerBreeding } from "@/features/flowers/data";
 import { FlowersPage } from "@/features/flowers/page";
-import { ToolPage } from "@/features/wiki-pages/tool-page";
+import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { Skeleton } from "@/ui/components/skeleton";
 import { flowersSearchSchema } from "@/features/flowers/search";
-import { pageHead } from "@/features/site-seo/head";
+import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/flowers")({
   ssr: false,
-  head: ({ match }) => pageHead(match.fullPath, m.nav_flowers(), m.seo_flowers()),
+  head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: flowersSearchSchema,
   staleTime: Infinity,
   loader: () => loadFlowerBreeding(),
   pendingComponent: () => (
-    <ToolPage title={m.nav_flowers()} loading>
+    <PageFrame title={m.nav_flowers()} loading>
       <span role="status" className="sr-only">
         {m.breeding_loading()}
       </span>
-      <Skeleton aria-hidden="true" className="h-72 w-full" />
-    </ToolPage>
+      <div aria-hidden="true" className="grid gap-4">
+        <Skeleton className="h-8 w-full max-w-lg" />
+        <Skeleton className="h-72" />
+      </div>
+    </PageFrame>
   ),
   errorComponent: FlowersError,
   component: FlowersRoute,
@@ -42,11 +45,5 @@ function FlowersRoute() {
 }
 
 function FlowersError() {
-  const router = useRouter();
-  return (
-    <ListLoadError
-      title={m.flower_list_error({ name: m.nav_flowers() })}
-      onRetry={() => void router.invalidate()}
-    />
-  );
+  return <PageLoadError title={m.flower_list_error({ name: m.nav_flowers() })} />;
 }

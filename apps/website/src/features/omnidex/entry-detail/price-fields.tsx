@@ -1,3 +1,4 @@
+import { textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import type { Shop } from "@loomix/schema/catalog";
@@ -10,11 +11,19 @@ import type { DetailField } from "@/features/wiki-pages/detail-page/field-model"
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { purchaseOffersAnchor, sellPricesAnchor } from "../entry-location";
 
-function priceShopLink(shop: Shop, name: string) {
-  return {
-    ...shopLocation(shop.id, name),
-    label: m.search_in_shop({ shop: shop.name, item: name }),
-  };
+function ShopQuote({ shop, name, children }: { shop: Shop; name: string; children: ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      {children}
+      <Link
+        {...shopLocation(shop.id, name)}
+        aria-label={m.search_in_shop({ shop: shop.name, item: name })}
+        className={`text-xs ${textLinkClass}`}
+      >
+        {shop.name}
+      </Link>
+    </div>
+  );
 }
 
 export function paymentShopFields(shops: readonly Shop[]): DetailField[] {
@@ -23,14 +32,12 @@ export function paymentShopFields(shops: readonly Shop[]): DetailField[] {
     {
       kind: "content",
       label: m.applicable_shops(),
+      width: "wide",
       value: (
         <ul className="flex flex-wrap gap-x-3 gap-y-1 py-1">
           {shops.map((shop) => (
             <li key={shop.id}>
-              <Link
-                {...shopLocation(shop.id)}
-                className="text-xs text-primary underline-offset-3 hover:underline"
-              >
+              <Link {...shopLocation(shop.id)} className={`text-xs ${textLinkClass}`}>
                 {shop.name}
               </Link>
             </li>
@@ -49,14 +56,11 @@ export function ItemPurchasePrices({
   quotes: readonly ShopPurchaseQuotes[];
 }) {
   return (
-    <div className="-mx-1 flex max-w-full min-w-0 flex-nowrap items-center gap-3 overflow-x-auto p-1">
+    <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-1">
       {quotes.map((shop) => (
-        <PurchaseQuotes
-          key={shop.id}
-          quotes={shop.prices}
-          shop={shop}
-          shopLink={priceShopLink(shop, name)}
-        />
+        <ShopQuote key={shop.id} shop={shop} name={name}>
+          <PurchaseQuotes quotes={shop.prices} shop={shop} />
+        </ShopQuote>
       ))}
     </div>
   );
@@ -70,14 +74,11 @@ export function ItemSellPrices({
   quotes: readonly ShopSellQuote[];
 }) {
   return (
-    <div className="-mx-1 flex max-w-full min-w-0 flex-nowrap items-center gap-3 overflow-x-auto p-1 whitespace-nowrap">
+    <div className="-mx-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-1">
       {quotes.map(({ shop, price, currency }) => (
-        <SellValue
-          key={shop.id}
-          price={price}
-          currency={currency}
-          shopLink={priceShopLink(shop, name)}
-        />
+        <ShopQuote key={shop.id} shop={shop} name={name}>
+          <SellValue price={price} currency={currency} />
+        </ShopQuote>
       ))}
     </div>
   );
@@ -88,8 +89,8 @@ export function priceFields(
   quotes: readonly ShopPurchaseQuotes[] | undefined,
   sell: readonly ShopSellQuote[] | undefined,
 ): DetailField[] {
-  function field(label: string, anchor: string, value: ReactNode, fullWidth: boolean): DetailField {
-    return { kind: "content", label, anchor, fullWidth, value };
+  function field(label: string, anchor: string, value: ReactNode): DetailField {
+    return { kind: "content", label, anchor, width: "wide", value };
   }
 
   const fields: DetailField[] = [];
@@ -99,13 +100,12 @@ export function priceFields(
         m.purchase_offer(),
         purchaseOffersAnchor,
         <ItemPurchasePrices name={name} quotes={quotes} />,
-        quotes.length > 1,
       ),
     );
   }
   if (sell?.length) {
     fields.push(
-      field(m.sell_price(), sellPricesAnchor, <ItemSellPrices name={name} quotes={sell} />, true),
+      field(m.sell_price(), sellPricesAnchor, <ItemSellPrices name={name} quotes={sell} />),
     );
   }
   return fields;

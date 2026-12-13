@@ -51,7 +51,6 @@ export const messageSources = {
   ingredients: ["Codex_Ingredients", "食材"],
   ingredient_quality: [3655823861, "食材品质"],
   cookware: ["Codex_Cookware", "厨具"],
-  food_effects: ["Codex_FoodEffect", "食用效果"],
   label_galactic_flavor: ["Codex_FoodFlavor", "星系风味"],
 
   furniture_sets: [2867049284, "家具套组"],

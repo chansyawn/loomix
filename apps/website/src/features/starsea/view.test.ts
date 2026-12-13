@@ -2,8 +2,8 @@ import { emptyConceptIcons } from "@loomix/schema/assets";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Starsea } from "@loomix/schema/starsea";
 import { expect, test } from "vite-plus/test";
-import { addFixtureRecords, catalogFixture } from "../omnidex/data/fixture";
-import { neighborFixture } from "../neighbors/fixture";
+import { addFixtureRecords, catalogFixture } from "@/features/omnidex/data/fixture";
+import { neighborFixture } from "@/features/neighbors/fixture";
 import { filterIslets } from "./query";
 import {
   itemExplorationHints,
@@ -131,19 +131,34 @@ test("星屿按区域与探索顺序排列，候选去重并保留可筛选的�
   const list = toStarseaList(starseaFixture(), imageIndex);
   expect(list.regions.map(({ id }) => id)).toEqual([1, 2]);
   expect(list.islets.map(({ id }) => id)).toEqual([125, 24, 79, 76]);
-  expect(filterIslets(list.islets, { q: "", region: 1 }).map(({ id }) => id)).toEqual([
-    125, 24, 79, 76,
-  ]);
-  expect(filterIslets(list.islets, { q: "", region: 2 }).map(({ id }) => id)).toEqual([24, 79]);
+  expect(
+    filterIslets(list.islets, { sort: "original", q: "", region: 1 }).rows.map(({ id }) => id),
+  ).toEqual([125, 24, 79, 76]);
+  expect(
+    filterIslets(list.islets, { sort: "original", q: "", region: 2 }).rows.map(({ id }) => id),
+  ).toEqual([24, 79]);
 });
 
 test("星海按星屿名匹配，并与区域筛选取交集", () => {
   const { islets } = toStarseaList(starseaFixture(), imageIndex);
+  expect(
+    filterIslets(islets, { q: "", region: null, sort: "name-asc" }).rows.map((row) => row.id),
+  ).toEqual([24, 76, 79, 125]);
   for (const q of ["星屿 7", "xing yu 7", "xy7"]) {
-    expect(filterIslets(islets, { q, region: null }).map(({ id }) => id)).toEqual([79, 76]);
-    expect(filterIslets(islets, { q, region: 2 }).map(({ id }) => id)).toEqual([79]);
+    expect(
+      filterIslets(islets, { sort: "original", q, region: null }).rows.map(({ id }) => id),
+    ).toEqual([79, 76]);
+    const { rows, counts } = filterIslets(islets, { sort: "original", q, region: 2 });
+    expect(rows.map(({ id }) => id)).toEqual([79]);
+    expect(counts).toEqual(
+      new Map([
+        ["", 2],
+        ["1", 2],
+        ["2", 1],
+      ]),
+    );
   }
-  expect(filterIslets(islets, { q: "禾夏", region: 1 })).toEqual([]);
+  expect(filterIslets(islets, { sort: "original", q: "禾夏", region: 1 }).rows).toEqual([]);
 });
 
 test("详情按星屿关联物资与友邻，区分空配置和空条目", () => {
@@ -170,9 +185,15 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
   starsea.islets.find(({ id }) => id === 125)!.displayedCreatureIds!.push(13, 14);
   const detail = toIsletDetail(125, starsea, relatedImages, catalog, database);
   expect(detail?.creatures).toEqual([
-    { id: 11, name: "同名鱼", image: `assets/${"5".repeat(64)}.webp`, browsable: true },
-    { id: 13, name: "创想卡", image: null, browsable: false },
-    { id: 14, name: "友邻服饰", image: null, browsable: true },
+    {
+      id: 11,
+      name: "同名鱼",
+      image: `assets/${"5".repeat(64)}.webp`,
+      rarity: null,
+      browsable: true,
+    },
+    { id: 13, name: "创想卡", image: null, rarity: null, browsable: false },
+    { id: 14, name: "友邻服饰", image: null, rarity: null, browsable: true },
   ]);
   expect(detail?.specialties).toEqual([]);
   expect(detail?.regions).toMatchObject([

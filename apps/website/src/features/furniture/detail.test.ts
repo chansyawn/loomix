@@ -6,7 +6,7 @@ import {
   imageIndexFixture,
 } from "@/features/omnidex/data/fixture.ts";
 import type { FurnitureItem, FurnitureSet } from "./model.ts";
-import { furnitureDetail, parseFurnitureId } from "./detail";
+import { furnitureDetail } from "./detail";
 
 const first: FurnitureItem = {
   id: 1,
@@ -62,17 +62,6 @@ const data = {
 };
 
 describe("furniture details", () => {
-  it("accepts positive safe integer IDs and rejects malformed addresses", () => {
-    expect(parseFurnitureId("1")).toBe(1);
-    for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"]) {
-      try {
-        parseFurnitureId(value);
-        throw new Error("Expected not found");
-      } catch (error) {
-        expect(isNotFound(error)).toBe(true);
-      }
-    }
-  });
   it("家具单品保留自身字段", () => {
     expect(furnitureDetail(data, "items", 1)).toMatchObject({
       kind: "item",

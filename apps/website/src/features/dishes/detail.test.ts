@@ -1,9 +1,10 @@
+import { entrySummary } from "@/features/omnidex/data/entry";
 import { isNotFound } from "@tanstack/react-router";
 import { describe, expect, it } from "vite-plus/test";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { DishItem, DishSeries } from "./model.ts";
 import { createIngredientTagSource } from "./ingredients/tag-source";
-import { dishesDetail, parseDishId } from "./detail";
+import { dishesDetail } from "./detail";
 
 const first: DishItem = {
   id: 1,
@@ -58,35 +59,20 @@ const data = {
 };
 
 describe("dish details", () => {
-  it("accepts positive safe integer IDs and rejects malformed addresses", () => {
-    expect(parseDishId("1")).toBe(1);
-    for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"]) {
-      try {
-        parseDishId(value);
-        throw new Error("Expected not found");
-      } catch (error) {
-        expect(isNotFound(error)).toBe(true);
-      }
-    }
-  });
-
-  it("returns known series memberships and reports incomplete membership data", () => {
+  it("菜肴单品只投影自身数据与食材信息", () => {
     expect(dishesDetail(data, "items", 1)).toEqual({
       kind: "item",
       record: first,
       recipeTags: new Map(),
       ingredientItemsById: data.ingredientItemsById,
-      series: [group],
-      hasUnconfirmedSeriesMembership: true,
     });
-    expect(dishesDetail({ ...data, series: [] }, "items", 1)).toMatchObject({ series: [] });
-    expect(
-      dishesDetail({ ...data, items: [first], series: [{ ...group, dishIds: null }] }, "items", 1),
-    ).toMatchObject({ series: [], hasUnconfirmedSeriesMembership: true });
   });
 
   it("preserves member order and distinguishes unknown members from an empty series", () => {
-    expect(dishesDetail(data, "series", 3)).toMatchObject({ items: [second, first] });
+    expect(dishesDetail(data, "series", 3)).toHaveProperty(
+      "items",
+      [second, first].map(entrySummary),
+    );
     expect(dishesDetail(data, "series", 4)).toMatchObject({ items: [] });
     expect(dishesDetail(data, "series", 5)).toMatchObject({ items: null });
   });

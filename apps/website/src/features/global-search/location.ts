@@ -1,55 +1,36 @@
+import { listOrigin } from "@/features/entry-relations/list-origin";
 import type { ParsedLocation } from "@tanstack/react-router";
-import { neighborsOrigin } from "../neighbors/navigation";
 import {
+  houseLocation,
   omnidexCardLocation,
   omnidexEntryLocation,
-  omnidexOrigin,
-} from "../omnidex/entry-location";
-import { starseaSearchSchema } from "../starsea/search";
-import { vignetteSearchSchema } from "../vignettes/search";
+} from "@/features/omnidex/entry-location";
 import type { SearchTarget } from "./search";
 
 export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
   const params = { id: String(target.id) };
-  const index = origin.state.__TSR_index;
+  const state = { listOrigin: listOrigin(origin) };
   switch (target.kind) {
     case "item":
     case "collection":
     case "card":
       return {
         ...(target.kind === "card"
-          ? omnidexCardLocation(target.cardKind, target.targetId, target.overviewOnly)
+          ? omnidexCardLocation(target.cardKind, target.targetId)
           : omnidexEntryLocation(target)),
-        state: { omnidexOrigin: omnidexOrigin(origin) },
+        state,
+      };
+    case "blueprint":
+      return {
+        ...houseLocation(target.neighborId),
+        state,
       };
     case "neighbor":
-      return {
-        to: "/neighbors/$id",
-        params,
-        state: { neighborsOrigin: neighborsOrigin(origin) },
-      } as const;
+      return { to: "/neighbors/$id", params, state } as const;
     case "islet":
-      return {
-        to: "/islets/$id",
-        params,
-        state: {
-          starseaOrigin:
-            origin.pathname === "/starsea"
-              ? { index, search: starseaSearchSchema.parse(origin.search) }
-              : origin.state.starseaOrigin,
-        },
-      } as const;
+      return { to: "/islets/$id", params, state } as const;
     case "vignette":
-      return {
-        to: "/vignettes/$id",
-        params,
-        state: {
-          vignetteOrigin:
-            origin.pathname === "/vignettes"
-              ? { index, search: vignetteSearchSchema.parse(origin.search) }
-              : origin.state.vignetteOrigin,
-        },
-      } as const;
+      return { to: "/vignettes/$id", params, state } as const;
     case "region":
       return { to: "/starsea", search: { region: target.id } } as const;
     case "flowerSeries":

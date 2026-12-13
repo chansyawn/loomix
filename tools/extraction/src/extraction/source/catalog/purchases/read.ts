@@ -12,7 +12,13 @@ import type {
   TableFieldSource,
 } from "../../../evidence/domain-schema.ts";
 import type { Tables } from "../../decode/tables.ts";
-import { fieldSource, readEntrances, shopLabels, textSource } from "./channels.ts";
+import {
+  fieldSource,
+  magicTicketPayment,
+  readEntrances,
+  shopLabels,
+  textSource,
+} from "./channels.ts";
 import type { Entrance } from "./channels.ts";
 import { readShelfNotes, type ShelfOffer } from "./notes.ts";
 import { glennsQuoteSources, isHistoricalGlennsPage } from "./glenns-quotes.ts";
@@ -141,8 +147,16 @@ export function readPurchaseOffers(tables: Tables, glennsShopUi: GlennsShopUi) {
       assert.ok(pages.every((page) => page.currency?.id === entry.currency?.id));
       let payment =
         currency === null ? entry.currency : { id: currency, source: fieldSource(row, [0, 11]) };
-      if (!payment && shopId === "galacticBazaar" && goodsId === 8101 && itemId === 200007)
-        payment = { id: 200006, source: textSource(tables, 974612840, "魔术券可用街乐果冻") };
+      if (
+        !payment &&
+        shopId === magicTicketPayment.shopId &&
+        goodsId === magicTicketPayment.goodsId &&
+        itemId === magicTicketPayment.itemId
+      )
+        payment = {
+          id: magicTicketPayment.currencyId,
+          source: textSource(tables, magicTicketPayment.textHash, magicTicketPayment.text),
+        };
       const identity = payment && currencyIdentity(payment.id);
       if (!payment || !identity || !price) {
         if (!identity) outcomes.push({ shopId, reason: "currency_unconfirmed" });

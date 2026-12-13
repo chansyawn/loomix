@@ -1,5 +1,5 @@
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import type { Choice } from "../omnidex/filter-types";
+import type { Choice } from "@/features/omnidex/filters/filter-types";
 import { notFound } from "@tanstack/react-router";
 import { readWebsiteView } from "@/features/resources/views";
 import { shopSlugs } from "@loomix/schema/website-resources";
@@ -15,8 +15,7 @@ import {
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import { omnidexCategory, type OmnidexCategory } from "@/features/omnidex/category";
 import { createCardProjector, type CardReference } from "@/features/omnidex/cards/data";
-import { indexListedItems } from "@/features/omnidex/data/listed-items";
-import { cardReferenceLocation } from "@/features/omnidex/entry-location";
+import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
 import { defaultShopId, shopOrder } from "./location";
 import { createSellPricePresenter, type SellDisplayPrice } from "./sell-price";
 import {
@@ -33,11 +32,14 @@ import {
 export type ShopRow = {
   id: number;
   name: string;
+  aliases?: string[];
   category: OmnidexCategory;
   clothing?: { category: Choice | null; wearer: "player" | "neighbor" };
   image: string | null;
+  rarity: number | null;
   hasDetail: boolean;
-  card?: Pick<CardReference, "face"> & { location: ReturnType<typeof cardReferenceLocation> };
+  houseNeighborId?: number;
+  card?: CardReference;
   purchase: PurchaseQuote[];
   purchaseRangesByCurrency?: Map<number, { min: number; max: number }>;
   sell?: { price: SellDisplayPrice; currency: PriceCurrency };
@@ -65,7 +67,12 @@ function wardrobeCategory(item: ListedItem, tags: GameplayTagIndex): Choice | nu
   }
   return null;
 }
-export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: GameplayTagIndex) {
+export function buildShopData(
+  catalog: Catalog,
+  imageIndex: ImageIndex,
+  tags: GameplayTagIndex,
+  houses: ReadonlyMap<number, number> = new Map(),
+) {
   const { items } = createCatalogIndex(catalog);
   const listed = indexListedItems(catalog.items);
   const image = createImageResolver(imageIndex);
@@ -91,6 +98,7 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: Ga
     const row: ShopRow = {
       id: item.id,
       name: item.name,
+      ...itemAliases(item, card && items.get(card.targetId)),
       category: omnidexCategory(item),
       clothing:
         data.shop.id === "neighborWardrobe" &&
@@ -101,11 +109,10 @@ export function buildShopData(catalog: Catalog, imageIndex: ImageIndex, tags: Ga
             }
           : undefined,
       image: image(item.image),
+      rarity: item.rarity,
       hasDetail: hasCatalogItemDetail(item),
-      card: card && {
-        face: card.face,
-        location: cardReferenceLocation(card),
-      },
+      houseNeighborId: houses.get(item.id),
+      card: card && { kind: card.kind, targetId: card.targetId, face: card.face },
       purchase: [],
     };
     data.rowsByItemId.set(item.id, row);

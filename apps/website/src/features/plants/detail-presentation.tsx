@@ -1,8 +1,11 @@
 import { stockCategoryLabel } from "./stock-category";
 import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import { addRelationField, collectionMembers } from "@/features/omnidex/detail-relations";
-import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/omnidex-detail-presentation";
+import {
+  addRelationField,
+  collectionMembers,
+} from "@/features/omnidex/entry-detail/relation-fields";
+import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-detail/overview-tags";
@@ -21,14 +24,14 @@ function addSeedField(
 ) {
   if (!seeds.length) return;
   fields.push({
-    kind: "entries",
+    kind: seeds.length > 1 ? "inlineEntries" : "entries",
     label: m.source_seed(),
     anchor: "plant-seeds",
-    fullWidth: seeds.length > 2,
     value: seeds.map((seed) => ({
       key: seed.id,
       name: seed.name,
       image: seed.image,
+      rarity: seed.rarity,
       destination: { ...omnidexEntryLocation(seed), hash: "plant-growth-heading" },
     })),
   });
@@ -85,11 +88,11 @@ function plantOrSeriesPresentation(
         kind: "entries",
         label: m.source_mature_plant(),
         anchor: "plant-mature",
-        fullWidth: true,
         value: detail.matureForms.map(({ key, stage, seeds }) => ({
           key,
           name: stage.name,
           image: stage.image,
+          rarity: stage.rarity,
           destination: omnidexEntryLocation({ id: stage.stageItemId }),
           links: seeds.map((seed) => ({
             id: seed.id,
@@ -98,10 +101,14 @@ function plantOrSeriesPresentation(
           })),
         })),
       });
-    addRelationField(sourceFields, m.source_tree(), "plant-source-trees", detail.sourceTrees, {
-      collapsible: false,
-    });
-    addSeedField(sourceFields, detail.seeds);
+    addRelationField(sourceFields, m.source_tree(), "plant-source-trees", detail.sourceTrees);
+    const linkedSeeds = new Set(
+      detail.matureForms.flatMap((form) => form.seeds.map((seed) => seed.id)),
+    );
+    addSeedField(
+      sourceFields,
+      detail.seeds.filter((seed) => !linkedSeeds.has(seed.id)),
+    );
     if (detail.record.summary.drops.groups.length > 0)
       sections.push({
         id: plantDropsAnchor,

@@ -1,5 +1,34 @@
 import { expect, test } from "vite-plus/test";
-import { translationColumns, uniqueTranslation } from "./text.ts";
+import { createFixture } from "../../extraction/source/neighbors/fixtures/tables.ts";
+import { fieldSource } from "../../extraction/evidence/table.ts";
+import { clientTranslation, translationColumns, uniqueTranslation } from "./text.ts";
+
+test("内联描述须匹配生物原文，出现独立文本来源后拒绝旧名单", ({ onTestFinished }) => {
+  const fixture = createFixture({
+    189: [[42, null, null, null, null, null, "生物介绍"]],
+    96: [[42, null, null, null, { text: "生物介绍" }]],
+  });
+  onTestFinished(fixture.cleanup);
+  const { tables } = fixture.input;
+  const items = [{ id: 42, description: "生物介绍" }];
+  const expected = new Set([42]);
+  const inline = clientTranslation(tables, []).inlineCreatureDescriptions;
+  expect(inline(items, expected)).toEqual(expected);
+  expect(() => inline([{ id: 42, description: "其他说明" }], expected)).toThrow("内联原文");
+  expect(() => inline(items, new Set())).toThrow("请复核");
+  const linked = clientTranslation(tables, [
+    {
+      entity: { collection: "catalog.items", id: 42 },
+      fieldPath: "description",
+      status: "confirmed",
+      reasonCode: null,
+      ruleId: "client.catalog.description",
+      sources: [fieldSource(tables.rows(96)[0]!, [4])],
+    },
+  ]).inlineCreatureDescriptions;
+  expect(() => linked(items, expected)).toThrow("请复核");
+  expect(linked(items, new Set()).size).toBe(0);
+});
 
 test("客户端语言列按资源语言绑定", () => {
   expect(Object.entries(translationColumns).sort((left, right) => left[1] - right[1])).toEqual([

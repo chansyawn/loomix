@@ -2,36 +2,29 @@ import { readOmnidexTab } from "@/features/resources/views";
 import type { View } from "./search";
 import type { OmnidexTabDocument } from "@loomix/schema/website-resources";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
-import { cardSummary, imageSummary } from "@/features/omnidex/data/entry";
-import { optionImages } from "@/features/omnidex/data/concept-images";
+import { entrySummary } from "@/features/omnidex/data/entry";
 import { buildPlantsData } from "./catalog";
 import { filterGroups } from "./query";
 import { plantSeedHarvestCount, type PlantItem, type PlantsData, type PlantSeries } from "./model";
 export type { PlantsData } from "./model";
 
 export type PlantsTab<V extends View = View> = OmnidexTabDocument<`plants/${V}`>;
-type TabSource = Pick<
-  PlantsData,
-  "items" | "series" | "seeds" | "stocks" | "itemRefs" | "groupIcons"
->;
+type TabSource = Pick<PlantsData, "items" | "series" | "seeds" | "stocks" | "itemRefs">;
 export function projectPlants({
   catalog,
   imageIndex,
   ingredientItemsById,
   tagIndex,
-  icons,
 }: OmnidexIndexes): PlantsData {
-  const data = buildPlantsData(catalog, imageIndex, ingredientItemsById, tagIndex);
-  const groupIcons = icons.tabs.get(2)?.byId;
-  return { ...data, groupIcons: groupIcons && optionImages(groupIcons) };
+  return buildPlantsData(catalog, imageIndex, ingredientItemsById, tagIndex);
 }
 
 function plantRow(entry: PlantItem | PlantSeries) {
   return {
-    ...cardSummary(entry),
+    ...entrySummary(entry),
     description: entry.description,
     flowerColors: entry.summary.flowerColors,
-    seeds: entry.summary.seeds.map(imageSummary),
+    seeds: entry.summary.seeds.map(entrySummary),
   };
 }
 
@@ -72,7 +65,7 @@ const projectTab: {
     ...common,
     view: "seeds",
     rows: seeds.map((seed) => ({
-      ...cardSummary(seed),
+      ...entrySummary(seed),
       description: seed.description,
       harvestCount: plantSeedHarvestCount(seed),
       productIds: seed.plantIds,
@@ -80,16 +73,16 @@ const projectTab: {
     series: memberships(series),
     products: [...new Set(seeds.flatMap((seed) => seed.plantIds))].flatMap((id) => {
       const item = itemRefs.get(id);
-      return item ? [{ ...imageSummary(item), browsable: item.browsable, card: item.card }] : [];
+      return item ? [{ ...entrySummary(item), browsable: item.browsable, card: item.card }] : [];
     }),
   }),
   stocks: ({ stocks }, common) => ({
     ...common,
     view: "stocks",
     rows: stocks.map((stock) => ({
-      ...cardSummary(stock),
+      ...entrySummary(stock),
       stockCategory: stock.stockCategory,
-      harvest: "harvest" in stock ? imageSummary(stock.harvest) : undefined,
+      harvest: "harvest" in stock ? entrySummary(stock.harvest) : undefined,
     })),
   }),
 };

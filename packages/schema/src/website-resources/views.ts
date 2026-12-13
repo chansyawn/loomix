@@ -6,7 +6,7 @@ import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../commo
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 60;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 69;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -128,8 +128,18 @@ const ingredientPrices = z
 const detailSchemas = {
   omnidex: detailRecord.extend({
     entry: detailEntry,
-    model: z.object({ category: z.string(), detail: z.object({}), navigation: list }),
+    model: z.object({
+      category: z.string(),
+      detail: z.object({}),
+      memberRelations: z.object({
+        groups: z.array(z.object({ id: z.string(), title: z.string(), items: list })),
+        counterparts: list,
+        sourceSeeds: list,
+      }),
+    }),
     overview: z.object({ memberships: list, hasUnconfirmedMembership: z.boolean() }),
+    uses: z.object({ crafting: list, cooking: list, vignette: list }).optional(),
+    itemRelations: z.object({ vignettes: list.optional() }).optional(),
     ingredientPrices: ingredientPrices.optional(),
   }),
   neighbors: detailRecord.extend({
@@ -151,7 +161,6 @@ const clothing = z.object({
   appearances: list,
   neighborOutfit: list,
   toolSkins: list,
-  partIcons: map,
   viewCounts: counts,
 });
 const shop = z.object({
@@ -167,12 +176,10 @@ const staticViewSchemas = {
   "furniture/index": z.object({
     items: list,
     sets: list,
-    typeIcons: map,
   }),
   "creatures/index": z.object({
     items: list,
     series: list,
-    habitIcons: map,
   }),
   "miscellaneous/index": z.object({ items: list, utilities: list }),
   "neighbors/index": z.object({

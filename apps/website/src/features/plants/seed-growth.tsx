@@ -1,9 +1,9 @@
 import { m } from "@/paraglide/messages.js";
-import { Link } from "@tanstack/react-router";
-import { cn } from "cn";
+import { EntryLink } from "@/features/entry-relations/links";
+import { cn } from "@/ui/lib/utils";
 import { ArrowRightIcon } from "lucide-react";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
-import { useOmnidexOrigin } from "@/features/omnidex/navigation";
+import { RarityThumbnail } from "@/features/omnidex/display/rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { cropGrowthStages } from "./growth";
 import type { PlantGrowth, PlantSeed } from "./model";
@@ -13,24 +13,19 @@ type Stage = PlantGrowth["stages"][number];
 const stageRow = "flex items-start gap-x-2 p-1 *:w-24 *:shrink-0 sm:gap-x-7 sm:*:w-26";
 
 function StageThumbnail({ stage, position }: { stage: Stage; position?: number }) {
-  const origin = useOmnidexOrigin();
   return (
-    <Link
+    <EntryLink
       {...omnidexEntryLocation({ id: stage.stageItemId })}
-      state={{ omnidexOrigin: origin }}
       className="block rounded-md outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <ResourceImage
-        image={stage.image}
-        alt=""
-        variant="thumbnail"
-        className="mx-auto size-14 max-w-full"
-      />
+      <RarityThumbnail rarity={stage.rarity} className="mx-auto size-14 p-1">
+        <ResourceImage image={stage.image} alt="" variant="thumbnail" className="size-full" />
+      </RarityThumbnail>
       <span className="block text-center text-xs/5 wrap-anywhere">
         {stage.name}
         {position !== undefined && <span className="text-muted-foreground"> · {position}</span>}
       </span>
-    </Link>
+    </EntryLink>
   );
 }
 

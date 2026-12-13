@@ -93,6 +93,11 @@ test("筛选标签保留跨分支的同名直接引用，排除未直接引用�
     detailTags: { furnitureSize: [] },
     filterTags: [{ id: 6 }],
   });
+  const fields = overviewFieldGroups(overview(31), { image: null, sections: [] });
+  expect(fields.at(-1)?.fields.at(-1)).toMatchObject({
+    label: "其他标签",
+    value: [{ key: 1 }, { key: 3 }, { key: 8, name: "单人椅" }],
+  });
   expect(overview(33)).toMatchObject({
     tagGroups: [],
     filterTags: [],
@@ -100,7 +105,7 @@ test("筛选标签保留跨分支的同名直接引用，排除未直接引用�
   });
 });
 
-test("通用信息以单个字段按引用顺序平铺所有筛选链接，包括已单列的食品分类、原料特征与风味", () => {
+test("分类、原料特征与风味不重复出现，剩余筛选链接保留原顺序", () => {
   const { catalog, gameplayTags } = catalogFixture();
   gameplayTags.tags.push(
     tag(1, "食物"),
@@ -139,14 +144,13 @@ test("通用信息以单个字段按引用顺序平铺所有筛选链接，包�
   ]);
   const groups = overviewFieldGroups(
     overview,
-    { image: null, sections: [], consumptionEffects: effects },
+    { image: null, sections: [], resultFields: effects.fields },
     { giftPreferences: preferences },
   );
   expect(groups).toMatchObject([
-    { title: "基础信息" },
-    effects,
+    { title: "基础信息", fields: [{ label: "原料特征" }, ...effects.fields] },
     {
-      title: "友邻喜好",
+      title: "关联条目",
       anchor: "gift-preferences",
       fields: [
         {
@@ -154,19 +158,16 @@ test("通用信息以单个字段按引用顺序平铺所有筛选链接，包�
           label: "好感",
           anchor: "gift-favor",
         },
+        { label: "其他标签" },
       ],
     },
-    { title: "浏览标签" },
   ]);
   expect(groups.at(-1)?.fields.at(-1)).toMatchObject({
     kind: "tags",
-    label: "筛选标签",
+    label: "其他标签",
     value: [
-      { name: "食物", destination: { to: "/omnidex", search: { items: { tags: ["1"] } } } },
-      { name: "含水果", destination: { to: "/omnidex", search: { items: { tags: ["7"] } } } },
-      { name: "甜点", destination: { to: "/omnidex", search: { items: { tags: ["3"] } } } },
-      { name: "禾夏风味", destination: { to: "/omnidex", search: { items: { tags: ["9"] } } } },
-      { name: "容器_杯", destination: { to: "/omnidex", search: { items: { tags: ["5"] } } } },
+      { name: "食物", destination: { to: "/omnidex", search: { tags: ["1"] } } },
+      { name: "容器_杯", destination: { to: "/omnidex", search: { tags: ["5"] } } },
     ],
   });
 });
@@ -193,7 +194,7 @@ test("食材浏览保留祖先入口，筛选标签只链接全部页可筛选�
     });
   expect(groups(31)).toMatchObject([
     {
-      title: "浏览标签",
+      title: "关联条目",
       fields: [
         {
           label: "食材标签",
@@ -202,7 +203,7 @@ test("食材浏览保留祖先入口，筛选标签只链接全部页可筛选�
             { key: 3, destination: { to: "/dishes" } },
           ],
         },
-        { label: "筛选标签", value: [{ key: 3, destination: { to: "/omnidex" } }] },
+        { label: "其他标签", value: [{ key: 3, destination: { to: "/omnidex" } }] },
       ],
     },
   ]);

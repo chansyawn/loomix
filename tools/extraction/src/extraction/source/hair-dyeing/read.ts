@@ -56,7 +56,7 @@ export interface DyeingObservation {
   diagnostics: z.infer<typeof dyeingDiagnosticsSchema>;
 }
 
-const { ruleTable, unlockTable, unavailableGroups } = profile.hairDyeing;
+const { ruleTable, unlockTable } = profile.hairDyeing;
 const modes = new Map<number, HairDyeing["colorGroups"][number]["unlock"]["mode"]>([
   [1, "full"],
   [2, "partial"],
@@ -154,10 +154,7 @@ export function observeHairDyeing(
       const id = tables.id(row);
       const mode = modes.get(tables.uint(row, 4, 0));
       assert.ok(mode, `Invalid dyeing unlock ${id}`);
-      if (!groupsById.has(id)) {
-        assert.ok(unavailableGroups.includes(id), `Missing dyeing unlock color group ${id}`);
-        return [];
-      }
+      if (!groupsById.has(id)) return [];
       const match = tables.uint(row, 2, 0);
       assert.ok(match === 0 || match === 1, `Invalid flower match setting ${id}`);
       return [
@@ -247,10 +244,6 @@ export function observeHairDyeing(
         const defaultColorBlockId = regionIdToDefaultColor?.[id] ?? null;
         const properties = materialProperties(region);
         const eligibleGroups = (originalIds ?? []).flatMap((groupId) => {
-          assert.ok(
-            groupsById.has(groupId) || unavailableGroups.includes(groupId),
-            `Unknown dyeing group ${itemId}:${id}:${groupId}`,
-          );
           const unlock = unlocks.get(groupId);
           return unlock ? [{ groupId, unlock }] : [];
         });

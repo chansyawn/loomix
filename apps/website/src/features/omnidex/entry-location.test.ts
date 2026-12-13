@@ -1,10 +1,6 @@
+import { listPath, listReturnLocation } from "@/features/entry-relations/list-origin";
 import { expect, test } from "vite-plus/test";
-import {
-  omnidexEntryLocation,
-  omnidexListPath,
-  omnidexReturnLocation,
-  priceEntryLocation,
-} from "./entry-location";
+import { omnidexEntryLocation, priceEntryLocation } from "./entry-location";
 
 test.each([
   { id: 1, kind: "plant" },
@@ -23,10 +19,10 @@ test.each([
 test("商店保留详情锚点、来源商店及查询参数", () => {
   expect(priceEntryLocation(1, true)).toMatchObject({ hash: "purchase-offers" });
   expect(priceEntryLocation(1, false)).toMatchObject({ hash: "sell-prices" });
-  expect(omnidexListPath("/shops/neighbor-wardrobe")).toBe("/shops");
-  expect(omnidexListPath("/shops/invalid")).toBeUndefined();
+  expect(listPath("/shops/neighbor-wardrobe")).toBe("/shops");
+  expect(listPath("/shops/invalid")).toBeUndefined();
   expect(
-    omnidexReturnLocation({
+    listReturnLocation({
       href: "/shops/glenns-goods?category=furniture&quote=purchase&sort=purchase%3A200002&direction=desc#results",
       index: 0,
     }),

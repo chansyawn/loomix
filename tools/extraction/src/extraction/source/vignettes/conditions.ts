@@ -81,7 +81,6 @@ export function readRequirements(
   configuredText: string,
   displayedText: string,
   target: ReadTarget,
-  seatTagId: number | undefined,
 ): Requirement[] {
   const configured = requirements(configuredText, target, false);
   const displayed = requirements(displayedText, target, true);
@@ -89,25 +88,36 @@ export function readRequirements(
   return configured.map(({ quantity, examples: _examples, ...shape }, index) => {
     const { quantity: shown, examples, ...displayShape } = displayed[index];
     assert.deepEqual(shape, displayShape, `Vignette requirement shape ${id}:${index}`);
-    if (quantity !== shown) {
-      assert.ok(
-        id === 1007 &&
-          quantity === 3 &&
-          shown === 2 &&
-          shape.support === null &&
-          "allTagIds" in shape.target &&
-          seatTagId !== undefined &&
-          shape.target.allTagIds.length === 1 &&
-          shape.target.allTagIds[0] === seatTagId,
-        `Vignette requirement quantity ${id}:${index}`,
-      );
-    }
     return {
       ...shape,
       quantity: { configured: quantity, displayed: shown },
       examples,
     };
   });
+}
+
+export function verifyRequirementDifferences(
+  templates: readonly Pick<Vignette, "id" | "requirements">[],
+  target: ReadTarget,
+) {
+  const differences = templates.flatMap(({ id, requirements }) =>
+    requirements
+      .filter(({ quantity }) => quantity.configured !== quantity.displayed)
+      .map(({ target, support, area, quantity }) => ({ id, target, support, area, quantity })),
+  );
+  assert.deepEqual(
+    differences,
+    [
+      {
+        id: 1007,
+        target: target("座椅"),
+        support: null,
+        area: null,
+        quantity: { configured: 3, displayed: 2 },
+      },
+    ],
+    "请复核小栖地配置与展示的数量差异",
+  );
 }
 
 export function readPlacementRules(

@@ -1,7 +1,9 @@
+import { searchTerm } from "@/features/wiki-pages/list-page/search";
 import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+import { sortBy } from "@/features/wiki-pages/list-page/sort";
 import { stripSearchParams } from "@tanstack/react-router";
 import { createNameMatcher } from "@/features/name-search/matcher";
+import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { categoryNames, type OmnidexCategory } from "@/features/omnidex/category";
 import { z } from "zod";
 import type { ShopView, ShopRow } from "./data";
@@ -35,7 +37,6 @@ const wearers = [
     },
   },
 ] as const;
-const byName = () => new Intl.Collator(getLocale(), { numeric: true });
 
 export type PriceDirection = (typeof priceDirections)[number];
 export type PriceSort = z.output<typeof priceSort>;
@@ -43,29 +44,24 @@ export type PriceSortOption = { sort: PriceSort; label: string; currency?: Price
 
 export const shopSearchSchema = z
   .object({
-    q: z
-      .union([z.string(), z.number().transform(String)])
-      .optional()
-      .catch(undefined),
+    q: searchTerm,
     category: z.string().optional().catch(undefined),
     quote: z.enum(["", "purchase"]).optional().catch(undefined),
     wearer: z.enum(["", "player", "neighbor"]).optional().catch(undefined),
     sort: z.string().optional().catch(""),
     direction: z.enum(priceDirections).optional().catch(undefined),
   })
-  .transform(
-    ({ q = "", category = "", quote = "", wearer = "", sort = "name", direction = "asc" }) => {
-      const parsed = priceSort.safeParse(sort);
-      return {
-        q,
-        category,
-        quote,
-        wearer,
-        sort: parsed.success ? parsed.data : "name",
-        direction: parsed.success ? direction : "asc",
-      } as const;
-    },
-  );
+  .transform(({ q, category = "", quote = "", wearer = "", sort = "name", direction = "asc" }) => {
+    const parsed = priceSort.safeParse(sort);
+    return {
+      q,
+      category,
+      quote,
+      wearer,
+      sort: parsed.success ? parsed.data : "name",
+      direction: parsed.success ? direction : "asc",
+    } as const;
+  });
 
 export type ShopSearch = z.output<typeof shopSearchSchema>;
 export type ShopFilterSelection = Pick<ShopSearch, "category" | "quote" | "wearer">;
@@ -76,26 +72,30 @@ export function shopFilterOptions(data: ShopView) {
   if (id === "neighborWardrobe") {
     return {
       categoryLabel: m.clothing_category(),
-      categories: [
-        ...new Map(
-          Array.from(data.rowsByItemId.values()).flatMap(({ clothing }) => {
-            if (!clothing?.category) return [];
-            const { value, label } = clothing.category;
-            return [
-              [
-                value,
-                {
+      categories: sortBy(
+        [
+          ...new Map(
+            Array.from(data.rowsByItemId.values()).flatMap(({ clothing }) => {
+              if (!clothing?.category) return [];
+              const { value, label } = clothing.category;
+              return [
+                [
                   value,
-                  label:
-                    wearers.find((option) => option.value === clothing.wearer)!.label +
-                    " · " +
-                    label,
-                },
-              ] as const,
-            ];
-          }),
-        ).values(),
-      ].sort((left, right) => left.label.localeCompare(right.label, getLocale())),
+                  {
+                    value,
+                    label:
+                      wearers.find((option) => option.value === clothing.wearer)!.label +
+                      " · " +
+                      label,
+                  },
+                ] as const,
+              ];
+            }),
+          ).values(),
+        ],
+        (option) => option.label,
+        false,
+      ),
       quotes: [],
       wearers,
     };
@@ -163,29 +163,35 @@ function sortAmount(row: ShopRow, sort: PriceSort, bound: "min" | "max") {
 export function queryShopPrices(data: ShopView, search: ShopSearch) {
   const matchName = createNameMatcher(search.q);
   const wardrobe = data.shop.id === "neighborWardrobe";
-  const direction = search.direction === "asc" ? 1 : -1;
-  const compare = byName().compare;
-  const cmpName = (left: ShopRow, right: ShopRow) => compare(left.name, right.name);
-  const rows = Array.from(data.rowsByItemId.values()).filter(
-    (row) =>
-      matchName(row.name) &&
-      (!search.category ||
-        (wardrobe ? row.clothing?.category?.value : row.category) === search.category) &&
-      (search.quote !== "purchase" || row.purchase.length > 0) &&
-      (!search.wearer || row.clothing?.wearer === search.wearer),
-  );
-  if (search.sort === "name") {
-    return rows.sort((left, right) => direction * cmpName(left, right) || left.id - right.id);
-  }
-  const bound = search.direction === "asc" ? "min" : "max";
-  return rows
-    .map((row) => ({ row, amount: sortAmount(row, search.sort, bound) }))
-    .sort((left, right) => {
-      const amountOrder =
-        left.amount !== undefined && right.amount !== undefined
-          ? direction * (left.amount - right.amount)
-          : Number(left.amount === undefined) - Number(right.amount === undefined);
-      return amountOrder || cmpName(left.row, right.row) || left.row.id - right.row.id;
-    })
-    .map(({ row }) => row);
+  const counter = createFilterCounter({
+    category: [search.category],
+    quote: [search.quote],
+    wearer: [search.wearer],
+  });
+  const counts = {
+    category: counter.countsFor("category"),
+    quote: counter.countsFor("quote"),
+    wearer: counter.countsFor("wearer"),
+  };
+  const rows = Array.from(data.rowsByItemId.values()).filter((row) => {
+    if (!matchName(row)) return false;
+    const category = wardrobe ? row.clothing?.category?.value : row.category;
+    return counter.matches({
+      category: category ? ["", category] : [""],
+      quote: row.purchase.length ? ["", "purchase"] : [""],
+      wearer: row.clothing ? ["", row.clothing.wearer] : [""],
+    });
+  });
+  const descending = search.direction === "desc";
+  return {
+    counts,
+    rows: sortBy(
+      rows,
+      (row) =>
+        search.sort === "name"
+          ? row.name
+          : sortAmount(row, search.sort, descending ? "max" : "min"),
+      descending,
+    ),
+  };
 }

@@ -1,12 +1,16 @@
 import { m } from "@/paraglide/messages.js";
 import { isListedItem, type Item } from "@loomix/schema/catalog";
-import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { tagLabel, type GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Vignette } from "@loomix/schema/vignettes";
 import { furnitureSizeTagName } from "@/features/furniture/size";
 
 type Requirement = Vignette["requirements"][number];
 export type RequirementTarget = Requirement["target"];
 export type RequirementSize = { label: string; tagId: number | undefined };
+
+export function requirementTagLabel(ids: number[], tagIndex: GameplayTagIndex) {
+  return ids.map((id) => tagLabel(tagIndex.get(id))).join(` ${m.operator_and()} `);
+}
 
 export function resolveRequirementSize(
   area: Requirement["area"],
@@ -67,23 +71,14 @@ export function findVignetteUses(
       const position = index + 1;
       const roles = [
         {
-          role: m.placed_object(),
+          role: "placement",
           target: requirement.target,
           size: resolveRequirementSize(requirement.area, tagIndex),
         },
-        { role: m.support_object(), target: requirement.support },
-      ];
+        { role: "support", target: requirement.support, size: undefined },
+      ] as const;
       return roles.flatMap(({ role, target, size }) =>
-        target && matches(item, target, size)
-          ? [
-              {
-                position,
-                role,
-                target,
-                quantity: requirement.quantity,
-              },
-            ]
-          : [],
+        target && matches(item, target, size) ? [{ position, role }] : [],
       );
     });
     return conditions.length ? [{ template, conditions }] : [];

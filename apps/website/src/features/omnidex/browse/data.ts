@@ -1,33 +1,35 @@
+import { searchAliases } from "@loomix/schema/website-resources";
 import { readWebsiteView } from "@/features/resources/views";
-import type { OmnidexEntryRow, OmnidexIndex } from "../data/omnidex";
-import { restoreOmnidexTagFilter } from "../tags";
-import type { FilterOption } from "../filter-types";
+import { hasCatalogItemDetail, type OmnidexIndex } from "../data/omnidex";
+import { restoreOmnidexTagFilter } from "../filters/tags";
+import type { FilterOption } from "../filters/filter-types";
 
-export type OmnidexBrowseRow = Omit<
-  OmnidexEntryRow,
-  "record" | "colors" | "materialTags" | "styles"
-> & {
-  colors: string[];
-  materialTags: string[];
-  styles: string[];
-};
+export type OmnidexBrowseRow = ReturnType<typeof projectOmnidexBrowse>["rows"][number];
 export type OmnidexBrowse = { rows: readonly OmnidexBrowseRow[]; tags: OmnidexIndex["tags"] };
 
-export function projectOmnidexBrowse({ rows, tags }: OmnidexIndex) {
+export function projectOmnidexBrowse(
+  { browseItems, indexes, tags, byId }: OmnidexIndex,
+  houses: ReadonlyMap<number, number>,
+) {
   const { roots, ancestryByRecord, visibleValues } = tags.data;
+  const { base, tagsFor, cards } = indexes;
   return {
-    rows: rows.flatMap(({ record, colors, materialTags, styles, ...row }) =>
-      "memberKind" in record
-        ? []
-        : [
-            {
-              ...row,
-              colors: colors.map((tag) => tag.label),
-              materialTags: materialTags.map((tag) => tag.label),
-              styles: styles.map((tag) => tag.label),
-            },
-          ],
-    ),
+    rows: browseItems.map((item) => {
+      const card = cards.byId.get(item.id);
+      const houseNeighborId = houses.get(item.id);
+      if (!card && houseNeighborId === undefined && !hasCatalogItemDetail(item))
+        throw new Error(`物品缺少跳转目标：${item.id}`);
+      return {
+        ...base(item),
+        ...(card && searchAliases(item.name, byId.get(card.targetId)?.name)),
+        kind: item.kind,
+        card,
+        houseNeighborId,
+        colors: tagsFor(item, "colors")?.map((tag) => tag.label) ?? [],
+        materialTags: tagsFor(item, "materialTags")?.map((tag) => tag.label) ?? [],
+        styles: tagsFor(item, "styles")?.map((tag) => tag.label) ?? [],
+      };
+    }),
     tags: {
       roots,
       ancestryByRecord: new Map(

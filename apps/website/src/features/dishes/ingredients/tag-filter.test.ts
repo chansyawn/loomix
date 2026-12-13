@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
-import { listFilterChips } from "@/features/omnidex/filter-chips";
-import { flattenFilterOptions } from "@/features/omnidex/filter-types";
-import { ingredientsFixture } from "./fixture";
+import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
+import { flattenFilterOptions } from "@/features/omnidex/filters/filter-types";
+import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
+import { ingredientsFixture, ingredientFixtureTags } from "./fixture";
+import { createIngredientTagSource } from "./tag-source";
 import {
   acceptIngredientTagIds,
   dishIngredientTagCounts,
   ingredientFilterGroups,
+  ingredientUsageTags,
+  ingredientLeafTags,
   ingredientSelectedIds,
   ingredientTagCounts,
   ingredientTagMatcher,
@@ -26,6 +30,25 @@ function selection(
 }
 
 describe("ingredient tag filtering", () => {
+  it("新增分支按编号归入分类，跳过未公开父级，已引用的不宜食用标签参与展示", () => {
+    const index = createGameplayTagIndex([
+      ...ingredientFixtureTags,
+      { id: 50, internalName: "新分类", parentId: 1, displayName: "新分类" },
+      { id: 51, internalName: "中间层", parentId: 50, displayName: null },
+      { id: 52, internalName: "子项", parentId: 51, displayName: "子项" },
+    ]);
+    const source = createIngredientTagSource(index, [
+      { id: 1, tagIds: [52] },
+      { id: 2, tagIds: [40, 52] },
+    ]);
+    expect(source.groupRootIds.ingredientCategories).toEqual([40, 50]);
+    expect(source.byId.get(52)?.parentId).toBe(50);
+    expect(source.itemIds).toEqual([2, 1]);
+    expect(ingredientUsageTags(source, 2).map(({ id }) => id)).toEqual([40, 50, 52]);
+    expect(ingredientLeafTags(source, 2).map(({ id }) => id)).toEqual([40, 52]);
+    expect(ingredientTagMatcher(source, selection(["50"]))(1)).toBe(true);
+  });
+
   it("builds three independently selectable groups with pruned tags", () => {
     const { data } = ingredientsFixture();
     const counts = ingredientTagCounts(data.tagSource, data.itemsById.values());
@@ -43,7 +66,7 @@ describe("ingredient tag filtering", () => {
     const categories = flattenFilterOptions(groups[0].options);
     const colors = flattenFilterOptions(groups[1].options);
     const rarities = flattenFilterOptions(groups[2].options);
-    expect(groups[0].options.map((option) => option.label)).toEqual(["荤菜", "素食"]);
+    expect(groups[0].options.map((option) => option.label)).toEqual(["素食", "荤菜"]);
     expect(categories.find((option) => option.value === "13")).toMatchObject({
       label: "虾类",
       chipLabel: "荤菜 / 虾类",
@@ -81,11 +104,11 @@ describe("ingredient tag filtering", () => {
         ingredientTagMatcher(data.tagSource, values)(itemId),
       );
 
-    expect(matching(selection())).toEqual([5, 6, 1, 2, 3, 4]);
+    expect(matching(selection())).toEqual([1, 2, 3, 4, 5, 6]);
     expect(matching(selection(["2"]))).toEqual([1, 2, 3, 4]);
-    expect(matching(selection(["13", "12"]))).toEqual([5, 6, 4]);
+    expect(matching(selection(["13", "12"]))).toEqual([4, 5, 6]);
     expect(matching(selection(["13"], [], ["31"]))).toEqual([6]);
-    expect(matching(selection(["999"]))).toEqual([5, 6, 1, 2, 3, 4]);
+    expect(matching(selection(["999"]))).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it("drops unknown, structural, hidden and cross-group IDs", () => {
@@ -113,10 +136,7 @@ describe("ingredient tag filtering", () => {
     const { data } = ingredientsFixture();
     const counts = ingredientTagCounts(data.tagSource, data.itemsById.values());
     const groups = ingredientFilterGroups(data.tagSource, counts);
-    const chips = listFilterChips(groups, selection(["2"], ["21"], ["31"]), () => {}, {
-      value: "",
-      clear: () => {},
-    });
+    const chips = listFilterChips(groups, selection(["2"], ["21"], ["31"]), () => {});
 
     expect(chips.map((chip) => chip.label)).toEqual([
       "分类：素食",
@@ -135,5 +155,19 @@ describe("ingredient tag filtering", () => {
     expect(counts.get(11)).toBe(2);
     expect(counts.get(13)).toBe(1);
     expect(counts.get(31)).toBe(3);
+  });
+
+  it("菜肴计数由同一种候选食材满足其他组条件，不跨候选拼接", () => {
+    const { data, input } = ingredientsFixture();
+    const counts = dishIngredientTagCounts(
+      data.tagSource,
+      data.ingredientCandidatesByDishId,
+      input.dishes.items,
+      selection(["12"], [], ["31"]),
+    );
+    expect(counts.get(11)).toBe(2);
+    expect(counts.get(13)).toBe(1);
+    expect(counts.has(12)).toBe(false);
+    expect(counts.has(31)).toBe(false);
   });
 });

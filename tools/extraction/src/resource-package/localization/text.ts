@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { profile } from "../../profile.ts";
 import type { FieldEvidence, TableFieldSource } from "../../extraction/evidence/domain-schema.ts";
 import { plainText } from "../../extraction/source/catalog/model.ts";
@@ -61,13 +62,11 @@ export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence
     return position == null ? null : reader.string(position)?.text.trim() || null;
   }
 
-  function translate(
+  function matchingEntries(
     collection: string,
     id: number | string,
     field: string,
     original: string,
-    locale: TranslationLocale,
-    format: "plain" | "raw" = "plain",
   ) {
     const evidence = sources(collection, id, field);
     const matching = (possibilities: (TextEntry | undefined)[]) =>
@@ -80,13 +79,24 @@ export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence
         .filter((source) => source.table === profile.roots.textmap)
         .map((source) => rowText.get(source.rowOffset)),
     );
-    const entries = direct.length
+    return direct.length
       ? direct
       : matching(
           evidence
             .filter((source) => source.table !== profile.roots.textmap && source.fields.length <= 3)
             .flatMap((source) => source.fields.map((index) => tableText(source.rowOffset, index))),
         );
+  }
+
+  function translate(
+    collection: string,
+    id: number | string,
+    field: string,
+    original: string,
+    locale: TranslationLocale,
+    format: "plain" | "raw" = "plain",
+  ) {
+    const entries = matchingEntries(collection, id, field, original);
     return uniqueTranslation(
       entries.map((entry) => localized(entry, locale)),
       `${locale}/${collection}/${id}/${field}`,
@@ -94,7 +104,24 @@ export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence
     );
   }
 
-  return { sources, localized, tableText, translate, rowText };
+  function inlineCreatureDescriptions(
+    items: readonly { id: number; description: string | null }[],
+    expected: ReadonlySet<number>,
+  ) {
+    const creatures = tables.byId(profile.roots.creatures);
+    const inline = new Set<number>();
+    for (const { id, description } of items) {
+      if (!description || matchingEntries("catalog.items", id, "description", description).length)
+        continue;
+      const raw = tables.string(creatures.get(id), profile.fields.creatures.description);
+      assert.equal(plainText(raw), description, `生物描述缺少可核对的内联原文：${id}`);
+      inline.add(id);
+    }
+    assert.deepEqual(inline, expected, "请复核无独立译文的生物内联描述");
+    return inline;
+  }
+
+  return { sources, localized, tableText, translate, inlineCreatureDescriptions, rowText };
 }
 
 export type ClientTranslation = ReturnType<typeof clientTranslation>;

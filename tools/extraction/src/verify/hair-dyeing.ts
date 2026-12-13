@@ -167,6 +167,25 @@ function verifyHairstyles(
   return configs;
 }
 
+export function verifyMissingDyeingGroups(
+  inputs: DyeingInputs,
+  tables: Tables,
+  expected: typeof profile.hairDyeing.expectedMissingGroups,
+) {
+  const available = new Set(inputs.groups.value.colorGroups.map(({ id }) => id));
+  const missing = (ids: number[]) => sortedIds(new Set(ids.filter((id) => !available.has(id))));
+  const unlocks = tables.rows(profile.hairDyeing.unlockTable).map((row) => tables.id(row));
+  const regions = inputs.hairstyles.flatMap(({ value }) =>
+    value.regions.flatMap(({ regionId }) => value.regionToColorGroups?.[regionId] ?? []),
+  );
+  assert.deepEqual(
+    { unlocks: missing(unlocks), regions: missing(regions) },
+    expected,
+    "染发缺失色组发生变化，请复核解锁表、发型区域与色组资源",
+  );
+  return available;
+}
+
 export function verifyHairDyeing(
   dataset: Dataset,
   tables: Tables,
@@ -176,14 +195,10 @@ export function verifyHairDyeing(
   fieldEvidence: readonly FieldEvidence[],
 ): void {
   const { hairDyeing, catalog } = dataset;
-  const { ruleTable, unlockTable, unavailableGroups } = profile.hairDyeing;
+  const { ruleTable, unlockTable } = profile.hairDyeing;
   const sourceGroups = new Set(inputs.groups.value.colorGroups.map(({ id }) => id));
   const unlocks = tables.byId(unlockTable);
-  for (const id of unlocks.keys())
-    if (id !== null && !sourceGroups.has(id)) {
-      assert.ok(unavailableGroups.includes(id), `Unexpected missing color group ${id}`);
-      unlocks.delete(id);
-    }
+  for (const id of unlocks.keys()) if (id !== null && !sourceGroups.has(id)) unlocks.delete(id);
   const ruleRows = tables.rows(ruleTable);
   const prove: VerifyProof = (collection, id, field, sources, status, reason) =>
     verifyFieldSources(

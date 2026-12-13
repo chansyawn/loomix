@@ -53,14 +53,8 @@ export function omnidexCategory(entry: CategorizedEntry): OmnidexCategory {
   return categoryByKind["kind" in entry ? entry.kind : entry.memberKind];
 }
 
-export function omnidexDetailImageAspect({
-  category,
-  memberKind,
-}: {
-  category: OmnidexCategory;
-  memberKind?: CollectionMemberKind;
-}) {
-  return category === "dishes" || category === "creatures" || memberKind === "furniture"
+export function omnidexDetailImageAspect({ memberKind }: { memberKind?: CollectionMemberKind }) {
+  return memberKind === "dish" || memberKind === "creature" || memberKind === "furniture"
     ? "aspect-2/1"
     : "aspect-square";
 }

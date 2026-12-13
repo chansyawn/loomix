@@ -8,9 +8,9 @@ export function projectFlowerBreeding(catalog: Catalog, imageIndex: ImageIndex) 
   const plants = new Map(
     catalog.items
       .filter((item) => item.kind === "plant")
-      .map(({ id, name, image, plantType }) => [
+      .map(({ id, name, image, rarity, plantType }) => [
         id,
-        { name, image: resolveImage(image), plantType },
+        { name, image: resolveImage(image), rarity, plantType },
       ]),
   );
   return catalog.collections

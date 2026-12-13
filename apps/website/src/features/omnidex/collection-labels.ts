@@ -12,9 +12,6 @@ export const collectionLabels = {
     get groups() {
       return m.sets();
     },
-    get unit() {
-      return m.furniture_item_unit();
-    },
     anchor: "related-furniture",
   },
   clothing: {
@@ -27,9 +24,6 @@ export const collectionLabels = {
     get groups() {
       return m.outfits();
     },
-    get unit() {
-      return m.label_unit_clothing();
-    },
     anchor: "related-clothing",
   },
   creature: {
@@ -38,9 +32,6 @@ export const collectionLabels = {
     },
     get group() {
       return m.search_series();
-    },
-    get unit() {
-      return m.label_unit_creatures();
     },
     anchor: "related-creatures",
   },
@@ -51,9 +42,6 @@ export const collectionLabels = {
     get group() {
       return m.search_series();
     },
-    get unit() {
-      return m.label_unit_plants();
-    },
     anchor: "plant-members",
   },
   dish: {
@@ -62,9 +50,6 @@ export const collectionLabels = {
     },
     get group() {
       return m.search_series();
-    },
-    get unit() {
-      return m.label_unit_dishes();
     },
     anchor: "related-dishes",
   },

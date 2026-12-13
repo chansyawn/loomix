@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
-import { ToolPage } from "@/features/wiki-pages/tool-page";
+import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { Skeleton } from "@/ui/components/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
+import { PageTabs } from "@/features/wiki-pages/page-tabs";
+import { TabsContent } from "@/ui/components/tabs";
 import { cn } from "@/ui/lib/utils";
 
 export function DyeingLayout({
@@ -14,34 +15,33 @@ export function DyeingLayout({
   loading?: boolean;
   onOpenFlower?: () => void;
 }) {
+  const [view, setView] = useState("color");
   return (
-    <ToolPage title={m.nav_hair_dyeing()} loading={loading}>
-      <Tabs
-        className="@container/dyeing"
-        defaultValue="color"
-        onValueChange={(value) => {
-          if (value === "flower") onOpenFlower?.();
-        }}
-      >
-        <TabsList aria-label={m.hair_recipe_lookup_method()} className="mb-3">
-          <TabsTrigger value="color" disabled={loading}>
-            {m.lookup_by_hair()}
-          </TabsTrigger>
-          <TabsTrigger value="flower" disabled={loading}>
-            {m.lookup_by_flower()}
-          </TabsTrigger>
-          <TabsTrigger value="overview" disabled={loading}>
-            {m.color_overview()}
-          </TabsTrigger>
-        </TabsList>
-        {children}
-      </Tabs>
-    </ToolPage>
+    <PageFrame title={m.nav_hair_dyeing()} loading={loading}>
+      <div className="@container/dyeing">
+        <PageTabs
+          label={m.hair_recipe_lookup_method()}
+          loading={loading}
+          view={view}
+          tabs={[
+            { value: "color", label: m.lookup_by_hair() },
+            { value: "flower", label: m.lookup_by_flower() },
+            { value: "overview", label: m.color_overview() },
+          ]}
+          onViewChange={(value) => {
+            setView(value);
+            if (value === "flower") onOpenFlower?.();
+          }}
+        >
+          {children}
+        </PageTabs>
+      </div>
+    </PageFrame>
   );
 }
 
 export function LookupFilters({ children }: { children: ReactNode }) {
-  return <div className="mb-6 grid gap-2.5">{children}</div>;
+  return <div className="mb-4 grid gap-2.5">{children}</div>;
 }
 
 export function MaterialPanel({
@@ -57,8 +57,8 @@ export function MaterialPanel({
     <section
       aria-label={label}
       className={cn(
-        "mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-5 rounded-2xl bg-card py-4 @lg/dyeing:py-5",
-        inset === "default" && "px-4 @lg/dyeing:px-5",
+        "mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4 rounded-2xl bg-card py-4",
+        inset === "default" && "px-4",
       )}
     >
       {children}

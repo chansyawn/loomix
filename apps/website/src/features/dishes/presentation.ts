@@ -1,5 +1,6 @@
+import { cardSubtitle } from "@/features/omnidex/display/display-values";
 import { m } from "@/paraglide/messages.js";
-import type { Choice } from "@/features/omnidex/filter-types";
+import type { Choice } from "@/features/omnidex/filters/filter-types";
 import type { DishItem } from "./model.ts";
 
 export function tasteName(taste: NonNullable<DishItem["tastes"]>[number]) {
@@ -9,10 +10,13 @@ export function formatTastes(tastes: DishItem["tastes"]): string | null {
   return tastes?.map(tasteName).join(" / ") ?? null;
 }
 
-export function dishCardAttributes(item: Pick<DishItem, "tastes" | "difficulty" | "cookware">) {
-  return [formatTastes(item.tastes), item.difficulty?.label, item.cookware?.label]
-    .filter(Boolean)
-    .join(" · ");
+export function dishCardAttributes(
+  item: Pick<DishItem, "strength" | "difficulty">,
+  difficultyFirst: boolean,
+) {
+  const strength = strengthText(item.strength);
+  const difficulty = item.difficulty?.label;
+  return difficultyFirst ? cardSubtitle(difficulty, strength) : cardSubtitle(strength, difficulty);
 }
 
 export function strengthText(strength: DishItem["strength"]): string | null {
@@ -20,13 +24,11 @@ export function strengthText(strength: DishItem["strength"]): string | null {
 }
 
 export function effectValues(item: DishItem): Choice[] {
-  const strength = strengthText(item.strength);
-  return [
-    ...(strength ? [{ value: "strength-" + item.strength, label: strength }] : []),
-    ...(item.effects?.flatMap((effect) =>
+  return (
+    item.effects?.flatMap((effect) =>
       effect.name ? [{ value: String(effect.effectId), label: effect.name }] : [],
-    ) ?? []),
-  ];
+    ) ?? []
+  );
 }
 
 export function effectSummary(values: readonly Choice[]): string | null {
@@ -55,7 +57,7 @@ export function unlockConditionLabel(condition: DishItem["unlockCondition"]): st
     case "chefLevelGreaterOrEqual":
       return m.dish_unlock_level({ level: condition.level });
     case "learnCookRecipeInCategory":
-      return m.dish_unlock_category({ id: condition.categoryId });
+      return m.dish_unlock_category();
   }
 }
 

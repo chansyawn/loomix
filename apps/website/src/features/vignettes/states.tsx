@@ -1,11 +1,11 @@
+import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
-import { PageNotFound } from "@/features/wiki-pages/page-not-found";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
 import { Button } from "@/ui/components/button";
 import { VignetteReturnLink } from "./navigation";
 import { vignetteColumns, vignetteListPresentation } from "./list-presentation";
@@ -15,7 +15,7 @@ export function VignetteListLoading() {
   const search = vignetteSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const { layout } = useListLayout(search.layout);
+  const { layout } = useListLayout();
   const { toolbar, choice, options, grid, card } = vignetteListPresentation();
   return (
     <ListLoading
@@ -27,6 +27,7 @@ export function VignetteListLoading() {
         ...toolbar,
         layout,
         query: search.q,
+        sort: { value: search.sort, options: nameSort.options() },
         filters: (
           <ListChoiceFilter {...choice} value={search.site ?? ""} options={options} disabled />
         ),
@@ -46,8 +47,7 @@ export function VignetteDetailLoading() {
 }
 
 export function VignetteError() {
-  const router = useRouter();
-  return <ListLoadError title={m.vignettes_error()} onRetry={() => void router.invalidate()} />;
+  return <PageLoadError title={m.vignettes_error()} />;
 }
 
 export function VignetteNotFound() {

@@ -1,96 +1,73 @@
+import { EntryLink, textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
-import { Link } from "@tanstack/react-router";
-import type { ReactElement, ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
-import { cn } from "@/ui/lib/utils";
-import { RarityBadge } from "./rarity";
-import { ResourceImage } from "@/features/resources/resource-image";
-import {
-  tableLinkClassName,
-  TextCell,
-  type ListColumn,
-} from "@/features/wiki-pages/list-page/table-columns";
-import { omnidexEntryLocation } from "./entry-location";
-import { useOmnidexOrigin } from "./navigation";
+import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
+import { rarityNames } from "./display/rarity";
+import { TextCell, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
+import { cardFaceMedia } from "@/features/resources/card-face-image";
+import { itemLocation, omnidexEntryLocation, type ItemDestination } from "./entry-location";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import type { EntrySummary } from "./data/entry";
 
-type OmnidexNameRecord = { id: number; name: string; image: string | null };
-type OmnidexNameLocation = ReturnType<typeof omnidexEntryLocation> & { hash?: string };
+type OmnidexNameRecord = ItemDestination & EntrySummary;
+type OmnidexNameLocation = ReturnType<typeof itemLocation> & { hash?: string };
 
 export function OmnidexNameCell({
   record,
-  location = omnidexEntryLocation(record),
-  thumbnail,
+  location = itemLocation(record),
+  thumbnailSize,
 }: {
   record: OmnidexNameRecord;
   location?: OmnidexNameLocation | null;
-  thumbnail?: ReactElement;
+  thumbnailSize?: "wide";
 }) {
-  const origin = useOmnidexOrigin();
-  const layoutClassName = "flex min-w-0 items-center gap-3";
-  const media = (
-    <div className="w-10 shrink-0 overflow-hidden rounded-md" aria-hidden="true">
-      {thumbnail ?? <ResourceImage image={record.image} alt="" variant="thumbnail" />}
-    </div>
-  );
-  const link = location && {
-    ...location,
-    state: { omnidexOrigin: origin },
-    title: record.name,
-  };
-  if (thumbnail && link) {
-    return (
-      <Link {...link} className={cn(tableLinkClassName, layoutClassName, "group")}>
-        {media}
-        <span className="truncate group-hover:underline">{record.name}</span>
-      </Link>
-    );
-  }
   return (
-    <div className={layoutClassName}>
-      {media}
-      {link ? (
-        <Link {...link} className={tableLinkClassName}>
-          {record.name}
-        </Link>
-      ) : (
-        <span className="truncate font-medium" title={record.name}>
-          {record.name}
-        </span>
-      )}
-    </div>
+    <GameplayRelationItem
+      variant="table"
+      thumbnailSize={thumbnailSize}
+      name={record.name}
+      media={cardFaceMedia(record.image, record.card?.face)}
+      rarity={record.rarity}
+      destination={location ?? undefined}
+    />
   );
 }
 
-export function omnidexNameColumn<T extends OmnidexNameRecord>(header = m.name()): ListColumn<T> {
+export function omnidexNameColumn<T extends OmnidexNameRecord>(
+  header = m.name(),
+  thumbnailSize?: "wide",
+): ListColumn<T> {
   return {
     id: "name",
     header,
-    width: 240,
-    sortable: true,
+    width: 200,
     value: (record) => record.name,
-    cell: (record) => <OmnidexNameCell record={record} />,
-    skeleton: (
-      <div className="flex items-center gap-3">
-        <Skeleton className="size-10 shrink-0" />
-        <Skeleton className="h-4 w-24" />
-      </div>
-    ),
+    cell: (record) => <OmnidexNameCell record={record} thumbnailSize={thumbnailSize} />,
+    skeleton:
+      thumbnailSize === "wide" ? (
+        <WideNameCellSkeleton />
+      ) : (
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-10 shrink-0" />
+          <Skeleton className="h-4 w-24" />
+        </div>
+      ),
   };
 }
 
-export function recordColumns<
-  T extends OmnidexNameRecord & { rarity: number | null },
->(): ListColumn<T>[] {
+export function recordColumns<T extends OmnidexNameRecord>(
+  thumbnailSize?: "wide",
+): ListColumn<T>[] {
   return [
-    omnidexNameColumn<T>(),
+    omnidexNameColumn<T>(m.name(), thumbnailSize),
     {
       id: "rarity",
       header: m.rarity(),
       width: 112,
-      sortable: true,
       value: (record) => record.rarity,
-      cell: (record) =>
-        record.rarity === null ? <TextCell value={null} /> : <RarityBadge rarity={record.rarity} />,
+      cell: (record) => (
+        <TextCell value={record.rarity === null ? null : rarityNames[record.rarity]()} />
+      ),
       skeleton: <Skeleton className="h-5 w-14" />,
     },
   ];
@@ -104,21 +81,29 @@ export function membershipStatus(hasMemberships: boolean, complete: boolean, nou
       : m.members_unknown();
 }
 
-export function MembershipCell<T>({
+export function MembershipCell({
   groups,
   complete,
   noun,
-  renderLink,
 }: {
-  groups: T[];
+  groups: readonly { id: number; name: string }[];
   complete: boolean;
   noun: string;
-  renderLink: (group: T) => ReactNode;
 }) {
   const status = membershipStatus(groups.length > 0, complete, noun);
   return status ? (
     <span className="text-muted-foreground">{status}</span>
   ) : (
-    <div className="flex flex-wrap gap-x-3 gap-y-1">{groups.map(renderLink)}</div>
+    <div className="flex flex-wrap gap-x-3 gap-y-1">
+      {groups.map((group) => (
+        <EntryLink
+          key={group.id}
+          {...omnidexEntryLocation(group)}
+          className={`truncate ${textLinkClass}`}
+        >
+          {group.name}
+        </EntryLink>
+      ))}
+    </div>
   );
 }

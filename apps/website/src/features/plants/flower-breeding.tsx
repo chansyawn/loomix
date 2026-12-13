@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { cn } from "cn";
+import { cn } from "@/ui/lib/utils";
 import { useId, useState, type ComponentProps, type CSSProperties, type PointerEvent } from "react";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
@@ -16,11 +16,15 @@ export const flowerBreedingSectionId = "flower-breeding";
 function FlowerBreedingCard({
   name,
   media,
+  rarity,
   destination,
   style,
   highlighted,
   reference = false,
-}: Pick<ComponentProps<typeof GameplayRelationItem>, "name" | "media" | "destination"> & {
+}: Pick<
+  ComponentProps<typeof GameplayRelationItem>,
+  "name" | "media" | "rarity" | "destination"
+> & {
   style: CSSProperties;
   highlighted?: boolean;
   reference?: boolean;
@@ -36,7 +40,7 @@ function FlowerBreedingCard({
       )}
       style={{ ...style, height: flowerCardHeight, maxWidth: flowerCardMaxWidth }}
     >
-      <GameplayRelationItem name={name} media={media} destination={destination} />
+      <GameplayRelationItem name={name} media={media} rarity={rarity} destination={destination} />
     </div>
   );
 }
@@ -93,7 +97,7 @@ function FlowerBreedingGraph({
   }
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl bg-card p-2">
+    <div className="min-w-0 overflow-hidden rounded-2xl bg-card p-4">
       <FlowerBreedingViewport
         width={layout.width}
         height={layout.height}
@@ -154,6 +158,7 @@ function FlowerBreedingGraph({
               key={id}
               name={name}
               media={image}
+              rarity={members.get(id)!.rarity}
               destination={{
                 ...destinationFor(id),
                 "aria-current": current ? "page" : undefined,
@@ -183,6 +188,7 @@ function FlowerBreedingGraph({
                   reference
                   name={name}
                   media={image}
+                  rarity={members.get(id)!.rarity}
                   destination={{
                     ...destinationFor(id),
                     "aria-label": m.flower_parent({ name }),

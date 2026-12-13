@@ -1,7 +1,8 @@
+import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
-import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
-import { rarityNames } from "@/features/omnidex/rarity";
+import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
+import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filters/filter-panel";
+import { rarityNames } from "@/features/omnidex/display/rarity";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { MiscellaneousData } from "./data";
 import { missing } from "./search";
@@ -25,22 +26,13 @@ export function filterGroups(data: MiscellaneousData): FilterGroup[] {
 
 export function queryMiscellaneous(data: MiscellaneousData, query: MiscellaneousQuery) {
   const matchesName = createNameMatcher(query.q);
+  const counter = createFilterCounter<"rarities">(query);
   const rows = data.filter((item) => {
     const rarity = item.rarity === null ? missing : String(item.rarity);
-    return (
-      matchesName(item.name) && (query.rarities.length === 0 || query.rarities.includes(rarity))
-    );
+    return matchesName(item) && counter.matches({ rarities: [rarity] });
   });
 
-  if (query.sort !== "original")
-    rows.sort((a, b) => {
-      const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("name"))
-        return direction * a.name.localeCompare(b.name, getLocale());
-      if (a.rarity === null) return b.rarity === null ? 0 : 1;
-      if (b.rarity === null) return -1;
-      return direction * (a.rarity - b.rarity);
-    });
+  sortRecords(rows, query.sort, {});
 
-  return { rows, total: rows.length };
+  return { rows, total: rows.length, groups: counter.groups(filterGroups(data)) };
 }

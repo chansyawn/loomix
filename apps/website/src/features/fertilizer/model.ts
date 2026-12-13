@@ -1,3 +1,4 @@
+import { defineSort, sortRecords, type ListSort } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import {
   fertilizerDisplayLevel,
@@ -6,7 +7,7 @@ import {
   type FertilizerEffect,
 } from "@loomix/schema/fertilizer-blend";
 import { z } from "zod";
-import { createNameMatcher } from "@/features/name-search/matcher";
+import { queryChoices } from "@/features/wiki-pages/list-page/choice-query";
 
 export const fertilizerEffectDescriptions = {
   yield: m.fertilizer_yield_description,
@@ -32,44 +33,11 @@ export type FertilizerSearch = z.infer<typeof fertilizerSearch>;
 export type Ingredient = FertilizerBlend["ingredients"][number];
 export type IngredientSelection = { itemId: number; count: number };
 
-export type IngredientFilter = "all" | FertilizerEffect;
-export const ingredientSorts = [
-  {
-    value: "default",
-    get label() {
-      return m.sort_original();
-    },
-  },
-  {
-    value: "points-desc",
-    get label() {
-      return m.sort_points_desc();
-    },
-  },
-  {
-    value: "points-asc",
-    get label() {
-      return m.sort_points_asc();
-    },
-  },
-  {
-    value: "price-desc",
-    get label() {
-      return m.sort_base_price_desc();
-    },
-  },
-  {
-    value: "price-asc",
-    get label() {
-      return m.sort_base_price_asc();
-    },
-  },
-] as const;
-export type IngredientSort = (typeof ingredientSorts)[number]["value"];
-
+export type IngredientFilter = "" | FertilizerEffect;
+export const ingredientSort = defineSort("points", "basePrice");
 // “全部”页签下按三项效果点数之和比较，单项页签下只比较该项。
 function ingredientPoints(effects: Ingredient["effects"], filter: IngredientFilter) {
-  if (filter !== "all") return effects[filter];
+  if (filter) return effects[filter];
   return fertilizerEffects.reduce((sum, effect) => sum + effects[effect], 0);
 }
 
@@ -77,24 +45,18 @@ export function listIngredients<
   T extends { name: string; effects: Ingredient["effects"]; sellAmount: number | null },
 >(
   items: readonly T[],
-  { filter, sort, query }: { filter: IngredientFilter; sort: IngredientSort; query: string },
-): T[] {
-  const matchesName = createNameMatcher(query);
-  const matched = items.filter(
-    (item) => matchesName(item.name) && (filter === "all" || item.effects[filter] > 0),
+  { filter, sort, query }: { filter: IngredientFilter; sort: ListSort; query: string },
+) {
+  const { rows, counts } = queryChoices(items, { q: query }, filter, (item) =>
+    fertilizerEffects.filter((effect) => item.effects[effect] > 0),
   );
-  if (sort === "default") return matched;
-  const direction = sort.endsWith("desc") ? -1 : 1;
-  const byPoints = sort.startsWith("points");
-  // 缺少出售价的物品在两个方向下都排在最后。
-  return matched.sort((a, b) => {
-    const left = byPoints ? ingredientPoints(a.effects, filter) : a.sellAmount;
-    const right = byPoints ? ingredientPoints(b.effects, filter) : b.sellAmount;
-    if (left === right) return 0;
-    if (left === null) return 1;
-    if (right === null) return -1;
-    return (left - right) * direction;
-  });
+  return {
+    rows: sortRecords(rows, sort, {
+      points: (item) => ingredientPoints(item.effects, filter),
+      basePrice: (item) => item.sellAmount,
+    }),
+    counts,
+  };
 }
 
 export function selectableLevels(data: FertilizerBlend) {

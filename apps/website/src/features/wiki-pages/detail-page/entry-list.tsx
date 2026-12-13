@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { Link } from "@tanstack/react-router";
+import { EntryLink, textLinkClass } from "@/features/entry-relations/links";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
@@ -18,12 +18,14 @@ function EntryContent({ entry }: { entry: DetailEntry }) {
         media={cardFaceMedia(image, entry.cardFace)}
         destination={destination}
         note={note}
+        rarity={entry.rarity}
+        thumbnailSize={entry.thumbnailSize}
         variant="inline"
       />
       {links?.map(({ id, name, destination }) => (
-        <Link key={id} {...destination} className="text-xs/6 underline underline-offset-4">
+        <EntryLink key={id} {...destination} className={`text-xs/6 ${textLinkClass}`}>
           {name}
-        </Link>
+        </EntryLink>
       ))}
     </>
   );

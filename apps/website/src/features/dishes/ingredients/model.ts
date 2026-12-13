@@ -2,19 +2,14 @@ import { m } from "@/paraglide/messages.js";
 import type { IngredientExpression } from "@loomix/schema/catalog";
 import { recipeSlotItemIds } from "@loomix/schema/catalog";
 import type { DishItem } from "../model";
-import type { IngredientItem } from "@/features/omnidex/data/entry";
+import type { EntrySummary, IngredientItem } from "@/features/omnidex/data/entry";
 import type { OmnidexTabDocument } from "@loomix/schema/website-resources";
 import { ingredientLeafTags as leafTagsOf, ingredientUsageTags } from "./tag-filter";
 import type { IngredientTag, IngredientTagFilterSource, IngredientTagSource } from "./tag-source";
-import { cardSummary } from "@/features/omnidex/data/entry";
+import { entrySummary } from "@/features/omnidex/data/entry";
 import { indexIngredientTagNodes } from "./tag-source";
 
-export type IngredientCondition = {
-  position: number;
-  label: string;
-};
-type DishSummary = Pick<DishItem, "id" | "name" | "image">;
-export type IngredientDishMatch = { dish: DishSummary; conditions: IngredientCondition[] };
+export type IngredientDishMatch = { dish: EntrySummary; positions: number[] };
 export type IngredientUsage = {
   tags: IngredientTag[];
   dishes: IngredientDishMatch[];
@@ -28,20 +23,15 @@ export type IngredientsData = {
 
 type MatchIndex = Map<number, Map<number, IngredientDishMatch>>;
 
-function addMatch(
-  index: MatchIndex,
-  id: number,
-  dish: DishSummary,
-  condition: IngredientCondition,
-): void {
+function addMatch(index: MatchIndex, id: number, dish: EntrySummary, position: number): void {
   let matches = index.get(id);
   if (!matches) {
     matches = new Map();
     index.set(id, matches);
   }
   const previous = matches.get(dish.id);
-  if (previous) previous.conditions.push(condition);
-  else matches.set(dish.id, { dish, conditions: [condition] });
+  if (previous) previous.positions.push(position);
+  else matches.set(dish.id, { dish, positions: [position] });
 }
 
 function flattenIndex(index: MatchIndex): Map<number, IngredientDishMatch[]> {
@@ -65,15 +55,13 @@ export function buildIngredientsData(view: {
   const ingredientCandidatesByDishId = new Map<number, Set<number>>();
   for (const dish of view.dishes.items) {
     const candidates = new Set<number>();
-    const summary = { id: dish.id, name: dish.name, image: dish.image };
+    const summary = entrySummary(dish);
     for (const slot of dish.slots) {
-      const tagLabel =
-        slot.kind === "tags" ? ingredientConditionLabel(slot.expression, tagSource.byId) : null;
       for (const id of new Set(recipeSlotItemIds(slot))) {
         const item = view.ingredientItemsById.get(id);
         if (!item || item.browsable === false) continue;
         itemsById.set(id, item);
-        addMatch(byItem, id, summary, { position: slot.position, label: tagLabel ?? item.name });
+        addMatch(byItem, id, summary, slot.position);
         candidates.add(id);
       }
     }
@@ -137,7 +125,7 @@ export function restoreIngredientTags(data: IngredientTagDocument): IngredientTa
 
 export function ingredientTabRows(data: IngredientBrowseData): IngredientTab["rows"] {
   return [...data.itemsById.values()].map((item) => ({
-    ...cardSummary(item),
+    ...entrySummary(item),
     recipeCount: data.recipeCounts.get(item.id) ?? 0,
   }));
 }

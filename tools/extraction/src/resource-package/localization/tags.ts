@@ -38,6 +38,9 @@ export function projectTagNames(
     byLocale.set(locale, { tags });
     return { locale, translated: tags.length - missing.length, supplemented, missing };
   });
+  const used = new Set(coverage.flatMap(({ supplemented }) => supplemented));
+  const unused = [...supplements.keys()].filter((id) => !used.has(id));
+  if (unused.length) throw new Error(`请移除客户端已覆盖全部语言的标签补译：${unused.join(", ")}`);
   const resolutions = client.tags.map(({ id, enumName }) => ({
     id,
     enumName,

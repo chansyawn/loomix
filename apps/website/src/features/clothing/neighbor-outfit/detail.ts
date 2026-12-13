@@ -16,7 +16,7 @@ export function projectOutfitNeighbor(
 
 export type NeighborOutfitDetail = {
   kind: "neighborOutfit";
-  record: OmnidexEntryRow & { record: ItemOf<"neighborOutfit"> };
+  record: Pick<OmnidexEntryRow, "id" | "image" | "name">;
   slotName: string | null;
   modelSizes: string;
 };
@@ -26,7 +26,7 @@ export function neighborOutfitDetail(
 ): NeighborOutfitDetail {
   return {
     kind: "neighborOutfit",
-    record: row,
+    record: { id: row.id, name: row.name, image: row.image },
     slotName: row.record.slotName,
     modelSizes: formatNeighborOutfitBodyTypes(row.record.bodyTypes),
   };

@@ -127,13 +127,11 @@ function configuredReferences(
   return value ? [value.replaceAll("\\", "/")] : [];
 }
 
-export function verifyImages(
+function verifyImageSources(
   directory: string,
-  tables: Tables,
   observations: ClientReadRecords,
   originals: OriginalImage[],
-  bindings: ImageBinding[],
-): void {
+) {
   const source = path.join(directory, "source");
   const index = readJson<IndexedAsset[]>(path.join(source, "prepared/asset-index.json"));
   const sourceFiles = dyeingSourceFiles(source);
@@ -232,6 +230,94 @@ export function verifyImages(
       "Decoded original dimensions",
     );
   }
+  return {
+    source,
+    index,
+    dyeingIcons,
+    packages,
+    byContainer,
+    bySpriteFolderAndName,
+    objects,
+    byObject,
+  };
+}
+
+function verifyCardBackgrounds(tables: Tables, observations: ClientReadRecords) {
+  const inspoCardUses = new Map<
+    string,
+    { reference: string; source: string; pathId: string; sources: ImageNeed["sources"] }
+  >();
+  const cardDisplayRows = tables.byId(
+    profile.roots.ui,
+    uiSignature(tables),
+    new Set(
+      observations.catalog.items.filter(({ kind }) => kind === "inspoCard").map(({ id }) => id),
+    ),
+  );
+  for (const item of observations.catalog.items) {
+    if (item.kind !== "inspoCard") continue;
+    const use = `item:${item.id}:front.background`;
+    const row = cardDisplayRows.get(item.id);
+    const rarity = row ? tables.uint(row, 15, 0) : null;
+    assert.equal(item.rarity, rarity, `Creation card rarity ${item.id}`);
+    const sprite = profile.inspoCardBackgrounds.find((entry) => entry.rarity === rarity);
+    assert.deepEqual(
+      item.front.background,
+      sprite ? { use } : null,
+      `Creation card image owner ${item.id}`,
+    );
+    if (row && sprite) {
+      const source = profile.inspoCardBackgroundSource;
+      inspoCardUses.set(use, {
+        ...sprite,
+        source,
+        sources: [fieldSource(row, [15]), { kind: "asset", file: source, pathId: sprite.pathId }],
+      });
+    }
+  }
+  return inspoCardUses;
+}
+
+function verifyItemIcons(observations: ClientReadRecords) {
+  const blueprints = groupBy(
+    observations.neighborImages.flatMap(({ blueprints }) => blueprints),
+    ({ itemId }) => `item:${itemId}:image`,
+  );
+  const relatedIconUses = new Set<string>();
+  for (const item of observations.catalog.items) {
+    const use = `item:${item.id}:image`;
+    if (item.kind === "neighborHouseBlueprint") {
+      assert.ok(blueprints.has(use));
+      assert.deepEqual(item.image, { use }, `Blueprint image owner ${item.id}`);
+      continue;
+    }
+    if (item.kind === "utilityItem") {
+      assert.deepEqual(item.image, { use }, `Related item icon owner ${item.id}`);
+      relatedIconUses.add(use);
+    } else if (item.kind === "reference") {
+      assert.equal(item.image, null, `Reference image scope ${item.id}`);
+    }
+  }
+  return { blueprints, relatedIconUses };
+}
+
+export function verifyImages(
+  directory: string,
+  tables: Tables,
+  observations: ClientReadRecords,
+  originals: OriginalImage[],
+  bindings: ImageBinding[],
+): void {
+  const {
+    source,
+    index,
+    dyeingIcons,
+    packages,
+    byContainer,
+    bySpriteFolderAndName,
+    objects,
+    byObject,
+  } = verifyImageSources(directory, observations, originals);
   const resolved = (
     reference: string,
     allowAtlasName: boolean,
@@ -317,57 +403,8 @@ export function verifyImages(
           : [],
     ),
   );
-  const inspoCardUses = new Map<
-    string,
-    { reference: string; source: string; pathId: string; sources: ImageNeed["sources"] }
-  >();
-  const cardDisplayRows = tables.byId(
-    profile.roots.ui,
-    uiSignature(tables),
-    new Set(
-      observations.catalog.items.filter(({ kind }) => kind === "inspoCard").map(({ id }) => id),
-    ),
-  );
-  for (const item of observations.catalog.items) {
-    if (item.kind !== "inspoCard") continue;
-    const use = `item:${item.id}:front.background`;
-    const row = cardDisplayRows.get(item.id);
-    const rarity = row ? tables.uint(row, 15, 0) : null;
-    assert.equal(item.rarity, rarity, `Creation card rarity ${item.id}`);
-    const sprite = profile.inspoCardBackgrounds.find((entry) => entry.rarity === rarity);
-    assert.deepEqual(
-      item.front.background,
-      sprite ? { use } : null,
-      `Creation card image owner ${item.id}`,
-    );
-    if (row && sprite) {
-      const source = profile.inspoCardBackgroundSource;
-      inspoCardUses.set(use, {
-        ...sprite,
-        source,
-        sources: [fieldSource(row, [15]), { kind: "asset", file: source, pathId: sprite.pathId }],
-      });
-    }
-  }
-  const blueprints = groupBy(
-    observations.neighborImages.flatMap(({ blueprints }) => blueprints),
-    ({ itemId }) => `item:${itemId}:image`,
-  );
-  const relatedIconUses = new Set<string>();
-  for (const item of observations.catalog.items) {
-    const use = `item:${item.id}:image`;
-    if (item.kind === "neighborHouseBlueprint") {
-      assert.ok(blueprints.has(use));
-      assert.deepEqual(item.image, { use }, `Blueprint image owner ${item.id}`);
-      continue;
-    }
-    if (item.kind === "utilityItem") {
-      assert.deepEqual(item.image, { use }, `Related item icon owner ${item.id}`);
-      relatedIconUses.add(use);
-    } else if (item.kind === "reference") {
-      assert.equal(item.image, null, `Reference image scope ${item.id}`);
-    }
-  }
+  const inspoCardUses = verifyCardBackgrounds(tables, observations);
+  const { blueprints, relatedIconUses } = verifyItemIcons(observations);
   for (const need of observations.imageNeeds) {
     const blueprintUsages = blueprints.get(need.id);
     const blueprint = blueprintUsages?.[0]?.large;

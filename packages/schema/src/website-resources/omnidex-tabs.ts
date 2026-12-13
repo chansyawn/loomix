@@ -8,15 +8,11 @@ const ids = IdSchema.array();
 const image = z.string().nullable();
 const count = z.number().int().nonnegative();
 const named = z.strictObject({ id: IdSchema, name: label });
-const pictured = named.extend({ image });
-const cardRow = pictured.extend({ rarity: RaritySchema.nullable() });
+const cardRow = named.extend({ image, rarity: RaritySchema.nullable() });
 const describedRow = cardRow.extend({ description: label.nullable() });
 const choice = z.strictObject({ value: label, label });
-const plantRow = describedRow.extend({ flowerColors: choice.array(), seeds: pictured.array() });
-const option = choice.extend({
-  icon: z.strictObject({ file: label, tone: z.enum(["original", "monochrome"]) }).optional(),
-});
-const facet = z.strictObject({ label, options: option.array(), fullWidth: z.boolean().optional() });
+const plantRow = describedRow.extend({ flowerColors: choice.array(), seeds: cardRow.array() });
+const facet = z.strictObject({ label, options: choice.array(), fullWidth: z.boolean().optional() });
 const plantFacets = facet
   .extend({
     key: z.enum([
@@ -93,7 +89,7 @@ export const omnidexTabSchemas = {
     view: z.literal("seeds"),
     rows: describedRow.extend({ harvestCount: count.nullable(), productIds: ids }).array(),
     series: named.extend({ plantIds: ids.nullable() }).array(),
-    products: pictured
+    products: cardRow
       .extend({
         browsable: z.boolean().optional(),
         card: z
@@ -116,7 +112,7 @@ export const omnidexTabSchemas = {
     rows: cardRow
       .extend({
         stockCategory: z.enum(["cropPlant", "flowerPlant", "growthStage"]),
-        harvest: pictured.optional(),
+        harvest: cardRow.optional(),
       })
       .array(),
   }),
@@ -125,6 +121,7 @@ export const omnidexTabSchemas = {
     rows: cardRow
       .extend({
         difficulty: choice.nullable(),
+        strength: z.number().nullable(),
         tastes: CookingRecipeSchema.shape.tastes,
         galaxyFlavor: choice.array().nullable(),
         cookware: choice.nullable(),
@@ -142,14 +139,14 @@ export const omnidexTabSchemas = {
     rows: describedRow
       .extend({
         memberCount: count.nullable(),
-        preview: pictured.array().max(6),
+        preview: cardRow.array().max(6),
       })
       .array(),
     facets: dishFacets,
   }),
   "dishes/ingredients": dishesTab.extend({
     view: z.literal("ingredients"),
-    rows: cardRow.extend({ recipeCount: count }).array(),
+    rows: cardRow.extend({ recipeCount: count, aliases: label.array().optional() }).array(),
     ingredientTags,
   }),
 };

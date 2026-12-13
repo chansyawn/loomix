@@ -1,11 +1,11 @@
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import type { SearchRecord } from "@loomix/schema/website-resources";
-import { createNameMatcher, createSearchNormalizer } from "@/features/name-search/matcher";
+import { prepareNameQuery, createSearchNormalizer } from "@/features/name-search/matcher";
 import { toolsNavigation } from "@/features/site-shell/tools-navigation";
-import { omnidexCategory, categoryNames } from "../omnidex/category";
-import { collectionLabels } from "../omnidex/collection-labels";
-import { omnidexCardChapters } from "../omnidex/entry-location";
+import { omnidexCategory, categoryNames } from "@/features/omnidex/category";
+import { collectionLabels } from "@/features/omnidex/collection-labels";
+import { omnidexCardChapters } from "@/features/omnidex/entry-location";
 
 export const scopes = ["all", "omnidex", "neighbors", "starsea", "vignettes", "tools"] as const;
 export const scopeLabels = {
@@ -21,6 +21,7 @@ export type SearchTarget =
   | SearchRecord
   | { kind: "tool"; id: (typeof toolsNavigation.items)[number]["to"]; name: string };
 const kinds = {
+  blueprint: ["omnidex", m.neighbor_house_blueprint],
   neighbor: ["neighbors", m.nav_neighbors],
   region: ["starsea", m.search_region],
   islet: ["starsea", m.search_islet],
@@ -91,13 +92,13 @@ export function prepareSearch(records: SearchRecord[]) {
 export type SearchRows = ReturnType<typeof prepareSearch>;
 
 export function findResults(rows: SearchRows, keyword: string, scope: Scope) {
-  const term = createSearchNormalizer()(keyword.trim());
+  const { term, matches } = prepareNameQuery(keyword);
   const candidates = scope === "all" ? rows : rows.filter((row) => row.scope === scope);
   if (!term) {
     if (scope !== "all") return candidates;
     return exampleGroups.flatMap((group) => candidates.find((row) => row.group === group) ?? []);
   }
-  const matches = createNameMatcher(term);
+
   const buckets: SearchRows[] = Array.from({ length: 7 }, () => []);
   for (const row of candidates) {
     let rank: number;

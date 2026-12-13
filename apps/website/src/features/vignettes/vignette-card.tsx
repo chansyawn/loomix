@@ -1,8 +1,9 @@
+import { cardLink, illustratedTitle } from "@/features/wiki-pages/list-page/card-styles";
 import { m } from "@/paraglide/messages.js";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { Skeleton } from "@/ui/components/skeleton";
-import { VignetteLink, type VignetteOrigin } from "./navigation";
+import { EntryLink } from "@/features/entry-relations/links";
 import type { VignetteSummary } from "./view";
 
 const cardClass =
@@ -37,18 +38,12 @@ function VignetteStars({ stars }: { stars: number }) {
   );
 }
 
-export function VignetteCard({
-  entry,
-  origin,
-}: {
-  entry: VignetteSummary;
-  origin: VignetteOrigin;
-}) {
+export function VignetteCard({ entry }: { entry: VignetteSummary }) {
   return (
-    <VignetteLink
-      entry={entry}
-      origin={origin}
-      className={`${cardClass} @container outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+    <EntryLink
+      to="/vignettes/$id"
+      params={{ id: String(entry.id) }}
+      className={`${cardClass} @container ${cardLink}`}
     >
       <div className={coverClass}>
         <ResourceImage
@@ -61,13 +56,13 @@ export function VignetteCard({
       </div>
       <div className={captionClass}>
         <h2
-          className="truncate font-heading text-[clamp(0.875rem,6.5cqw,1.5rem)] leading-tight font-semibold"
+          className={`line-clamp-2 font-heading text-[min(5cqw,1.25rem)] leading-tight font-semibold wrap-anywhere ${illustratedTitle}`}
           title={entry.name}
         >
           {entry.name}
         </h2>
       </div>
-    </VignetteLink>
+    </EntryLink>
   );
 }
 

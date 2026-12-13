@@ -26,7 +26,10 @@ export const SearchIndexSchema = z
       kind: z.literal("card"),
       cardKind: z.enum(catalogCardKinds),
       targetId: IdSchema,
-      overviewOnly: z.literal(true).optional(),
+    }),
+    record.extend({
+      kind: z.literal("blueprint"),
+      neighborId: IdSchema,
     }),
     record.extend({
       kind: z.enum(["neighbor", "region", "islet", "vignette", "flowerSeries"]),
@@ -35,16 +38,46 @@ export const SearchIndexSchema = z
   .array();
 export type SearchRecord = z.infer<typeof SearchIndexSchema>[number];
 
+export function searchAliases(
+  name: string,
+  ...values: (string | null | undefined)[]
+): { aliases?: string[] } {
+  const aliases = [
+    ...new Set(values.filter((value): value is string => !!value && value !== name)),
+  ];
+  return aliases.length ? { aliases } : {};
+}
 export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
   const { catalog, neighbors, starsea, vignettes } = dataset;
   const rows: SearchRecord[] = [];
   const flowers = new Set<number>();
   const items = new Map(catalog.items.map((item) => [item.id, item]));
-  for (const item of catalog.items.filter(hasCatalogItemDetail)) {
-    const row: SearchRecord = { kind: "item", itemKind: item.kind, id: item.id, name: item.name };
-    if (item.kind === "creature" && item.scientificName) row.aliases = [item.scientificName];
+  const houses = new Map<number, number>();
+  for (const neighbor of neighbors.neighbors) {
+    for (const { upgrade } of neighbor.house?.stages ?? []) {
+      if (!upgrade) continue;
+      const id = upgrade.blueprint.itemId;
+      if (houses.has(id) && houses.get(id) !== neighbor.id)
+        throw new Error(`房屋图纸对应多个友邻：${id}`);
+      houses.set(id, neighbor.id);
+    }
+  }
+  for (const item of catalog.items) {
+    if (item.kind === "neighborHouseBlueprint") {
+      const neighborId = houses.get(item.id);
+      if (neighborId === undefined) throw new Error(`房屋图纸缺少友邻：${item.id}`);
+      rows.push({ kind: "blueprint", id: item.id, name: item.name, neighborId });
+      continue;
+    }
+    if (!hasCatalogItemDetail(item)) continue;
     if (item.kind === "plant" && item.plantType === "flower") flowers.add(item.id);
-    rows.push(row);
+    rows.push({
+      kind: "item",
+      itemKind: item.kind,
+      id: item.id,
+      name: item.name,
+      ...searchAliases(item.name, item.kind === "creature" ? item.scientificName : null),
+    });
   }
   for (const item of catalog.items) {
     const relation = catalogCardTarget(item, items);
@@ -56,9 +89,7 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
       id: card.id,
       targetId: target.id,
       name: card.name,
-      ...(card.kind === "appearanceUnlockCard" &&
-        (!card.front || !target.image) && { overviewOnly: true }),
-      ...(card.name !== target.name && { aliases: [target.name] }),
+      ...searchAliases(card.name, target.name),
     });
   }
   for (const series of catalog.collections) {
@@ -78,9 +109,7 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
       kind: "neighbor",
       id,
       name,
-      aliases: [profile.nickname, profile.englishName].filter((alias): alias is string =>
-        Boolean(alias),
-      ),
+      ...searchAliases(name, profile.nickname, profile.englishName),
     });
   for (const { id, name, galaxyName } of starsea.regions)
     rows.push({ kind: "region", id, name, keywords: [galaxyName] });

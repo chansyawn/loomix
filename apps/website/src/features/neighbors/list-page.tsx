@@ -1,3 +1,4 @@
+import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
@@ -22,29 +23,36 @@ export function NeighborsPage({
   search: NeighborsSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const results = queryNeighbors(data, search);
+  const { rows: results, counts } = queryNeighbors(data, search);
   const update = (patch: Partial<NeighborsSearch>, replace = false) =>
     void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
-  const clear = () => update(neighborsSearchDefaults);
-  const layoutState = useListLayout(search.layout, (layout) => update({ layout }));
+  const { sort, sorting, clear, clearFilters } = listControls(
+    search,
+    () => neighborsSearchDefaults,
+    nameSort.options(),
+    update,
+  );
+  const layoutState = useListLayout();
   const { toolbar, grid, choice } = neighborsListPresentation();
   const options = data.galaxies;
   const selected = options.find((option) => option.value === search.galaxy);
-  const chips = choiceFilterChips(
-    { value: search.q, clear: () => update({ q: "" }) },
-    { label: selected?.label ?? "", clear: () => update({ galaxy: "" }) },
-  );
+  const chips = choiceFilterChips({
+    label: selected?.label ?? "",
+    clear: () => update({ galaxy: "" }),
+  });
   return (
-    <ListPage title={toolbar.title}>
+    <ListPage layout={layoutState.layout} title={toolbar.title}>
       <ListToolbar
         {...toolbar}
         {...layoutState}
         query={search.q}
+        sort={sort}
         onQueryChange={(q, replace) => update({ q }, replace)}
         filters={
           <ListChoiceFilter
             {...choice}
             options={options}
+            counts={counts}
             value={selected?.value ?? ""}
             onChange={(value) =>
               update({ galaxy: neighborsSearchSchema.shape.galaxy.parse(value) })
@@ -52,15 +60,11 @@ export function NeighborsPage({
           />
         }
       />
-      <ListResultsSummary
-        total={results.length}
-        unit={m.label_unit_neighbors()}
-        chips={chips}
-        onClear={clear}
-      />
+      <ListResultsSummary total={results.length} chips={chips} onClear={clearFilters} />
       <ListResults
         layout={layoutState.layout}
-        resultKey={JSON.stringify([search.galaxy, search.q])}
+        resultKey={JSON.stringify(search)}
+        sorting={sorting}
         rows={results}
         columns={neighborColumns()}
         getRowId={(neighbor) => String(neighbor.id)}

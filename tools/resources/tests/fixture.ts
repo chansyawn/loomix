@@ -75,8 +75,8 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
   const viewData: Record<string, unknown> = {
     "home/birthdays": [],
     "omnidex/index": { rows: [], tags: { roots: [], ancestryByRecord: emptyMap } },
-    "furniture/index": { items: [], sets: [], typeIcons: emptyMap },
-    "creatures/index": { items: [], series: [], habitIcons: emptyMap },
+    "furniture/index": { items: [], sets: [] },
+    "creatures/index": { items: [], series: [] },
     "miscellaneous/index": { items: [], utilities: [] },
     "neighbors/index": { neighbors: [], galaxies: [] },
     "starsea/index": { regions: [], islets: [] },
@@ -96,7 +96,6 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     appearances: [],
     neighborOutfit: [],
     toolSkins: [],
-    partIcons: emptyMap,
     viewCounts: {},
   };
   const plants = {
@@ -137,7 +136,11 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     viewData[`omnidex/details/${id}`] = {
       id,
       entry: { ...record, category: "miscellaneous" },
-      model: { category: "miscellaneous", detail: {}, navigation: [] },
+      model: {
+        category: "miscellaneous",
+        detail: {},
+        memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
+      },
       overview: { memberships: [], hasUnconfirmedMembership: false },
     };
   }

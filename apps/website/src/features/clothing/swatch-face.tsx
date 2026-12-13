@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/ui/lib/utils";
 import { ImageOffIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { resourceUrl } from "@/features/resources/reader";

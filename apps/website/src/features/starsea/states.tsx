@@ -1,8 +1,9 @@
+import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { Skeleton } from "@/ui/components/skeleton";
 import { isletColumns, starseaListPresentation } from "./list-presentation";
 import { starseaSearchSchema } from "./search";
@@ -11,7 +12,7 @@ export function StarseaListLoading() {
   const search = starseaSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const { layout } = useListLayout(search.layout);
+  const { layout } = useListLayout();
   const { toolbar, grid, card } = starseaListPresentation();
   return (
     <ListLoading
@@ -23,6 +24,7 @@ export function StarseaListLoading() {
         ...toolbar,
         layout,
         query: search.q,
+        sort: { value: search.sort, options: nameSort.options() },
         filters: <Skeleton aria-hidden="true" className="h-8 w-36" />,
       }}
     />
@@ -30,6 +32,5 @@ export function StarseaListLoading() {
 }
 
 export function StarseaError() {
-  const router = useRouter();
-  return <ListLoadError title={m.starsea_error()} onRetry={() => void router.invalidate()} />;
+  return <PageLoadError title={m.starsea_error()} />;
 }

@@ -1,14 +1,13 @@
 import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { cn } from "cn";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
+import { cn } from "@/ui/lib/utils";
 import { LockKeyholeIcon, MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
-import { ConceptIcon } from "@/features/omnidex/concept-icon";
+import { ConceptIcon } from "@/features/omnidex/display/concept-icon";
 import type { ConceptImage } from "@/features/omnidex/data/concept-images";
-import { RarityThumbnail } from "@/features/omnidex/rarity";
-import { ResourceImage } from "@/features/resources/resource-image";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
 import {
@@ -76,9 +75,9 @@ export function BlendPanel({
   const result = calculateFertilizer(blend, index, level, selected);
   const outputCap = levelOutputCap(blend, level);
   return (
-    <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:max-h-(--blend-height) lg:[reading-flow:flex-visual]">
+    <div className="flex min-h-0 min-w-0 flex-col gap-4 @min-[56rem]/page:[reading-flow:flex-visual]">
       <section
-        className="flex min-h-0 flex-col rounded-3xl bg-card p-4"
+        className="flex min-h-40 flex-col rounded-2xl bg-card p-4"
         aria-labelledby="fertilizer-ingredients"
       >
         <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
@@ -94,7 +93,7 @@ export function BlendPanel({
           </Button>
         </div>
         {selected.length ? (
-          <ul className="flex min-h-0 flex-col gap-2 overflow-y-auto max-lg:max-h-[min(24rem,60dvh)]">
+          <ul className="flex min-h-0 flex-col gap-2 overflow-y-auto @max-[56rem]/page:max-h-[min(24rem,60dvh)]">
             {selected.map((item) => {
               const source = items.get(item.itemId);
               if (!source) return null;
@@ -103,27 +102,15 @@ export function BlendPanel({
                   className="flex min-w-0 items-center gap-2 rounded-2xl bg-muted/60 p-2"
                   key={item.itemId}
                 >
-                  <RarityThumbnail rarity={source.rarity} className="size-11">
-                    <ResourceImage
-                      image={source.image}
-                      alt=""
-                      variant="thumbnail"
-                      className="size-9"
+                  <div className="min-w-0 flex-1 text-sm">
+                    <GameplayRelationItem
+                      name={source.name}
+                      media={source.image}
+                      rarity={source.rarity}
+                      destination={source.listed ? omnidexEntryLocation(source) : undefined}
+                      variant="table"
                     />
-                  </RarityThumbnail>
-                  {source.listed ? (
-                    <Link
-                      className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
-                      to="/omnidex/$id"
-                      params={{ id: String(source.id) }}
-                    >
-                      {source.name}
-                    </Link>
-                  ) : (
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                      {source.name}
-                    </span>
-                  )}
+                  </div>
                   <Button
                     size="icon-sm"
                     variant="secondary"
@@ -166,7 +153,7 @@ export function BlendPanel({
         )}
       </section>
       <section
-        className="shrink-0 rounded-3xl bg-card p-4 lg:order-first"
+        className="shrink-0 rounded-2xl bg-card p-4 @min-[56rem]/page:order-first"
         aria-labelledby="fertilizer-preview"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

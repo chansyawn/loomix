@@ -7,18 +7,18 @@ function from(href: string) {
   return createRouter({ history, routeTree: createRootRoute() }).parseLocation(history.location);
 }
 
-test("从友邻列表搜索保留来源，跨域时使用目标领域的返回入口", () => {
+test("从友邻列表搜索跨详情保留来源", () => {
   const origin = from("/neighbors?q=Manna");
   expect(searchLocation({ kind: "neighbor", id: 1, name: "蛮蛮" }, origin)).toMatchObject({
     to: "/neighbors/$id",
     params: { id: "1" },
-    state: { neighborsOrigin: { href: origin.href, index: 0 } },
+    state: { listOrigin: { href: origin.href, index: 0 } },
   });
   expect(
     searchLocation({ kind: "item", itemKind: "furniture", id: 1, name: "桌子" }, origin),
   ).toMatchObject({
     to: "/omnidex/$id",
-    state: { omnidexOrigin: undefined },
+    state: { listOrigin: { href: origin.href, index: 0 } },
   });
 });
 
@@ -46,23 +46,18 @@ test.each([
     to: "/omnidex/$id",
     params: { id: "42" },
     hash,
-    state: { omnidexOrigin: { href: origin.href, index: 0 } },
+    state: { listOrigin: { href: origin.href, index: 0 } },
   });
 });
 
-test("无卡面的外观解锁卡搜索定位到外观概览", () => {
+test("房屋图纸跳转友邻房屋并保留图鉴来源", () => {
   const origin = from("/omnidex");
   expect(
-    searchLocation(
-      {
-        kind: "card",
-        cardKind: "appearanceUnlockCard",
-        id: 21,
-        targetId: 42,
-        name: "外观卡",
-        overviewOnly: true,
-      },
-      origin,
-    ),
-  ).toMatchObject({ to: "/omnidex/$id", params: { id: "42" }, hash: undefined });
+    searchLocation({ kind: "blueprint", id: 21, neighborId: 42, name: "小屋图纸" }, origin),
+  ).toMatchObject({
+    to: "/neighbors/$id",
+    params: { id: "42" },
+    hash: "house",
+    state: { listOrigin: { href: origin.href, index: 0 } },
+  });
 });

@@ -7,12 +7,10 @@ import {
   type IngredientSellQuotes,
 } from "@/features/dishes/ingredient-prices";
 import type { OmnidexDetailData } from "./data";
-import type { OmnidexEntryDetail } from "./omnidex-entry-detail";
+import type { OmnidexEntryDetail } from "./model";
+import { entrySummary, type EntrySummary } from "../data/entry";
 
-type CardSourceTree = {
-  id: number;
-  name: string;
-  image: string | null;
+type CardSourceTree = EntrySummary & {
   note?: string;
 };
 
@@ -46,11 +44,9 @@ export function omnidexCardDetails(data: OmnidexDetailData, model: OmnidexEntryD
     cardDetails[id] = {
       purchase: data.view.purchaseQuotes.get(id),
       sell: quotes.get(id) ?? [],
-      trees: sourceTreesForItem(data.view.plants, id).map(({ id, name, image, note }) => ({
-        id,
-        name,
-        image,
-        note,
+      trees: sourceTreesForItem(data.view.plants, id).map((tree) => ({
+        ...entrySummary(tree),
+        note: tree.note,
       })),
     };
   }

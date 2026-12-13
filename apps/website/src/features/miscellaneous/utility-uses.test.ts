@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { emptyDataset } from "@loomix/schema/dataset";
 import { buildSearchIndex } from "@loomix/schema/website-resources";
-import { omnidexEntryDetail } from "@/features/omnidex/entry-detail/omnidex-entry-detail";
+import { omnidexEntryDetail } from "@/features/omnidex/entry-detail/model";
 import { omnidexDetailFixture } from "@/features/omnidex/data/fixture";
 import { fixtureContext, fixtureSource, imageIndexFixture } from "@/features/omnidex/data/fixture";
 import { utilityDyeingUses, utilityPaymentShops } from "./utility-uses";

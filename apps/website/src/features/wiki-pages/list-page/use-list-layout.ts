@@ -1,3 +1,4 @@
+import { pageScrollSelector, tableScrollSelector } from "@/features/site-shell/page-scroll";
 import { useSyncExternalStore } from "react";
 import { createLayoutStore, layoutStorageKey, resolveLayout } from "./layout";
 import type { ListLayout } from "./layout";
@@ -14,22 +15,22 @@ const layoutStore = createLayoutStore({
   },
 });
 
-export function useListLayout(
-  explicit: ListLayout | undefined,
-  writeLayout?: (layout: ListLayout) => void,
-) {
+export function shouldResetListScroll() {
+  return resolveLayout(layoutStore.getSnapshot()) === "grid";
+}
+
+export function useListLayout() {
   const preference = useSyncExternalStore(
     layoutStore.subscribe,
     layoutStore.getSnapshot,
     () => undefined,
   );
   return {
-    layout: resolveLayout(explicit, preference),
-    onLayoutChange: writeLayout
-      ? (layout: ListLayout) => {
-          layoutStore.setLayout(layout);
-          writeLayout(layout);
-        }
-      : undefined,
+    layout: resolveLayout(preference),
+    onLayoutChange: (layout: ListLayout) => {
+      document.querySelector(pageScrollSelector)?.scrollTo(0, 0);
+      document.querySelector(tableScrollSelector)?.scrollTo(0, 0);
+      layoutStore.setLayout(layout);
+    },
   };
 }

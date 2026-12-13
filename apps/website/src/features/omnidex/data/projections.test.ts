@@ -82,7 +82,7 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
           face: { background: { file: "底纹" }, foreground: "发型图标" },
           acquisitionHints: ["络米电视购"],
         },
-        { id: 2, face: { background: null, foreground: "发型图标" } },
+        { id: 2, face: { background: { file: "底纹" }, foreground: "发型图标" } },
         { id: 3, face: { background: { file: "底纹" }, foreground: "发型图标" } },
       ],
     },
@@ -101,8 +101,21 @@ test("外观按 ID 聚合解锁卡，卡面复用目标图标，报价归各自�
   });
   expect(relatedItemLocation(view.ingredientItemsById.get(2)!)).toMatchObject({
     params: { id: "20" },
-    hash: undefined,
+    hash: "appearance-unlock-cards",
   });
+  catalog.items.push({
+    ...card,
+    id: 4,
+    front: { background: { assetId: "另一种底纹", variant: "card-background" } },
+  });
+  expect(
+    () =>
+      projectFixtureOmnidex(
+        catalog,
+        imageIndexFixture(catalog),
+        createGameplayTagIndex(gameplayTags.tags),
+      ).clothing.appearances,
+  ).toThrow("外观解锁卡存在多种卡底");
 });
 
 test("仅供引用物品保留在目录中，关联视图索引只包含正式物品", () => {
@@ -252,6 +265,7 @@ test("creature details retain scientific names", () => {
     ).creatures.items[0],
   ).toMatchObject({
     scientificName: "Cyprinus carpio",
+    aliases: ["Cyprinus carpio"],
   });
 });
 
@@ -312,7 +326,6 @@ test("dish details retain tastes, structured effects and unlock requirements", (
     index,
     createGameplayTagIndex(gameplayTags.tags),
   );
-  expect(dishes.difficultyIcons?.get("2")).toEqual(dishes.items[0].difficultyIcon);
   expect(dishes.items[0]).toMatchObject({
     strength: 40,
     difficultyIcon: { file: index.images.at(-1)?.file, tone: "monochrome" },

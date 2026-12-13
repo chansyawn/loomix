@@ -22,7 +22,7 @@ import { plainText } from "../../extraction/source/catalog/model.ts";
 import { clientTranslation, type TranslationLocale } from "./text.ts";
 import { vignetteFields, vignetteTables } from "../../extraction/source/vignettes/profile.ts";
 
-const inlineCreatureDescriptions = new Set([
+const expectedInlineDescriptions = new Set([
   41024, 41049, 41051, 41278, 41279, 43056, 43058, 44085, 44086,
 ]);
 
@@ -34,6 +34,10 @@ export function createDatasetProjection(
   display: CreatureDisplayMap,
 ) {
   const translations = clientTranslation(tables, evidence);
+  const inlineDescriptions = translations.inlineCreatureDescriptions(
+    dataset.catalog.items.filter((item) => item.kind === "creature"),
+    expectedInlineDescriptions,
+  );
   const tags = projectTagNames(
     client,
     (textId, locale) => translations.localized(tables.textmap[hashTextKey(textId)], locale),
@@ -107,7 +111,7 @@ export function createDatasetProjection(
       } else if (item.description) {
         description("catalog.items", item);
         if (!item.description) {
-          if (item.kind !== "creature" || !inlineCreatureDescriptions.has(item.id))
+          if (item.kind !== "creature" || !inlineDescriptions.has(item.id))
             throw new Error(`缺少 ${locale} 资料译文：catalog.items/${item.id}/description`);
           missingDescriptions.push(item.id);
         }

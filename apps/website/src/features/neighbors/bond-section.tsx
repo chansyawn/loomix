@@ -34,8 +34,8 @@ function UpgradeConditions({ level, conditions }: Pick<BondLevel, "level" | "con
 
 export function NeighborBondSection({ levels }: { levels: BondLevel[] }) {
   return (
-    <Table aria-label={m.bond_requirements_hint()}>
-      <TableHeader>
+    <Table aria-label={m.bond_requirements_hint()} className="@max-[34rem]/detail-content:block">
+      <TableHeader className="@max-[34rem]/detail-content:sr-only">
         <TableRow>
           <TableHead scope="col" className="w-16">
             {m.bond()}
@@ -46,18 +46,33 @@ export function NeighborBondSection({ levels }: { levels: BondLevel[] }) {
           <TableHead scope="col">{m.unlock_content()}</TableHead>
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody className="@max-[34rem]/detail-content:block">
         {levels.map((row) => (
-          <TableRow key={row.level}>
-            <TableHead scope="row" className="h-auto align-top">
+          <TableRow
+            key={row.level}
+            className="@max-[34rem]/detail-content:grid @max-[34rem]/detail-content:grid-cols-1"
+          >
+            <TableHead scope="row" className="h-auto align-top whitespace-normal">
               <span className="mt-2 block tabular-nums">
                 {m.number_level({ level: row.level })}
               </span>
             </TableHead>
             <TableCell className="align-top wrap-anywhere whitespace-normal">
+              <span
+                aria-hidden
+                className="mb-1 block text-xs text-muted-foreground @min-[34rem]/detail-content:hidden"
+              >
+                {m.bond_upgrade()}
+              </span>
               <UpgradeConditions level={row.level} conditions={row.conditions} />
             </TableCell>
             <TableCell className="align-top wrap-anywhere whitespace-normal">
+              <span
+                aria-hidden
+                className="mb-1 block text-xs text-muted-foreground @min-[34rem]/detail-content:hidden"
+              >
+                {m.unlock_content()}
+              </span>
               <div className="grid gap-2">
                 {row.unlocks.map((unlock, index) => (
                   <div key={index}>

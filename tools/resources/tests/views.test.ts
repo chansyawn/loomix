@@ -39,7 +39,11 @@ function detail(id: number, name = "材料") {
     data: {
       id,
       entry: { ...record, category: "miscellaneous" },
-      model: { category: "miscellaneous", detail: {}, navigation: [] },
+      model: {
+        category: "miscellaneous",
+        detail: {},
+        memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
+      },
       overview: { memberships: [], hasUnconfirmedMembership: false },
     },
   };

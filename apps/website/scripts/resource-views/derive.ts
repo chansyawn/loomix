@@ -12,7 +12,7 @@ import { neighborEncounterIslets, toIsletDetail, toStarseaList } from "@/feature
 import { neighborVignettes, toVignetteDetail, toVignetteList } from "@/features/vignettes/view";
 import { createOmnidexIndex } from "@/features/omnidex/data/omnidex";
 import { createOmnidexDetailData } from "@/features/omnidex/entry-detail/data";
-import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/entry-request";
+import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/document";
 import { projectOmnidexBrowse } from "@/features/omnidex/browse/data";
 import { buildShopData, selectShop } from "@/features/shops/data";
 import { shopOrder } from "@/features/shops/location";
@@ -23,6 +23,8 @@ import { projectClothingView } from "@/features/clothing/data";
 import { projectPlantsView } from "@/features/plants/data";
 import { projectDishesBrowser, projectDishesView } from "@/features/dishes/data";
 import { verifyOmnidexNavigation, verifyEncounterNavigation } from "./navigation";
+
+export { overwriteServerAsyncLocalStorage } from "@/paraglide/runtime.js";
 
 export function* deriveWebsiteViews({
   dataset,
@@ -39,7 +41,7 @@ export function* deriveWebsiteViews({
   const { gameplayTags, neighbors, starsea, vignettes } = dataset;
   const catalog = withFertilizerDescriptions(dataset.catalog, dataset.fertilizerBlend);
   const index = createOmnidexIndex(catalog, imageIndex, gameplayTags, { publicTagIds });
-  const detail = createOmnidexDetailData(index);
+  const detail = createOmnidexDetailData(index, dataset.hairDyeing);
   const view = detail.view;
   const image = createImageResolver(imageIndex);
   const neighborView = toNeighborsView(
@@ -53,8 +55,13 @@ export function* deriveWebsiteViews({
   const isletView = toStarseaList(starsea, imageIndex);
   const vignetteView = toVignetteList(vignettes, imageIndex);
 
+  const houses = new Map(
+    searchIndex.flatMap((row) =>
+      row.kind === "blueprint" ? [[row.id, row.neighborId] as const] : [],
+    ),
+  );
   yield ["home/birthdays", projectBirthdays(neighbors.neighbors, image)];
-  yield ["omnidex/index", projectOmnidexBrowse(index)];
+  yield ["omnidex/index", projectOmnidexBrowse(index, houses)];
   yield [
     "furniture/index",
     {
@@ -119,7 +126,7 @@ export function* deriveWebsiteViews({
       toVignetteDetail(id, { vignettes, imageIndex, catalog, gameplayTags, neighbors }),
     ];
 
-  const shopViews = buildShopData(catalog, imageIndex, index.indexes.tagIndex);
+  const shopViews = buildShopData(catalog, imageIndex, index.indexes.tagIndex, houses);
   for (const id of shopOrder)
     yield [
       `shops/${shopSlugs[id]}`,

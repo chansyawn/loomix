@@ -1,22 +1,23 @@
-import { m } from "@/paraglide/messages.js";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { withNameSearch } from "@/features/name-search/matcher";
+import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
+import { createFileRoute } from "@tanstack/react-router";
 import { loadMiscellaneous } from "@/features/miscellaneous/data";
-import { MiscellaneousPage } from "@/features/miscellaneous/miscellaneous-page";
+import { MiscellaneousPage } from "@/features/miscellaneous/page";
 import {
-  compactMiscellaneousSearchMiddleware,
+  miscellaneousSearchMiddleware,
   miscellaneousSearchSchema,
 } from "@/features/miscellaneous/search";
 import { MiscellaneousLoadError, MiscellaneousLoading } from "@/features/miscellaneous/states";
-import { pageHead } from "@/features/site-seo/head";
+import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/miscellaneous")({
   ssr: false,
-  head: ({ match }) => pageHead(match.fullPath, m.nav_miscellaneous(), m.seo_miscellaneous()),
+  head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: miscellaneousSearchSchema,
-  search: { middlewares: [compactMiscellaneousSearchMiddleware] },
-  loader: () => loadMiscellaneous(),
+  search: { middlewares: [miscellaneousSearchMiddleware] },
+  loader: () => withNameSearch(loadMiscellaneous()),
   pendingComponent: MiscellaneousLoading,
-  errorComponent: MiscellaneousError,
+  errorComponent: MiscellaneousLoadError,
   component: MiscellaneousRoute,
 });
 
@@ -30,13 +31,8 @@ function MiscellaneousRoute() {
       data={data}
       search={search}
       onSearchChange={(update, replace = false) =>
-        navigate({ search: update, replace, resetScroll: true })
+        navigate({ search: update, replace, resetScroll: shouldResetListScroll() })
       }
     />
   );
-}
-
-function MiscellaneousError() {
-  const router = useRouter();
-  return <MiscellaneousLoadError onRetry={() => void router.invalidate()} />;
 }

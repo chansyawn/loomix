@@ -72,6 +72,7 @@ export function plantSeedFixture(fields: Partial<PlantSeed> = {}): PlantSeed {
       kind: "staged",
       stages: plantIds.map((relatedPlantId) => ({
         stageItemId: relatedPlantId + 1000,
+        rarity: null,
         name: "植株",
         image: null,
         relatedPlantId,

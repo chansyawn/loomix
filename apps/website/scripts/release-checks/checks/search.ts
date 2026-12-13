@@ -7,6 +7,7 @@ export const searchCheck: ReleaseCheck = {
     const { catalog, neighbors, starsea, vignettes } = dataset;
     const expected = {
       item: catalog.items.filter(hasCatalogItemDetail),
+      blueprint: catalog.items.filter((item) => item.kind === "neighborHouseBlueprint"),
       collection: catalog.collections,
       neighbor: neighbors.neighbors,
       region: starsea.regions,
@@ -40,6 +41,19 @@ export const searchCheck: ReleaseCheck = {
           : validTargets.has(path);
       if (!valid || seen.has(path)) issues.push({ path, message: "搜索目的地无效或重复" });
       seen.add(path);
+    }
+    for (const { id } of expected.blueprint) {
+      const path = `blueprint/${id}`;
+      const entry = searchIndex.find((row) => row.kind === "blueprint" && row.id === id);
+      if (
+        entry?.kind !== "blueprint" ||
+        !neighbors.neighbors.some(
+          (neighbor) =>
+            neighbor.id === entry.neighborId &&
+            neighbor.house?.stages.some((stage) => stage.upgrade?.blueprint.itemId === id),
+        )
+      )
+        issues.push({ path, message: "图纸缺少对应的友邻房屋" });
     }
     for (const id of cards.keys()) {
       const path = `card/${id}`;

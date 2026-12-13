@@ -21,14 +21,14 @@ describe("ingredient relationships", () => {
     const data = buildIngredientsData(input);
     expect(ingredientUsage(data, 8)).toMatchObject({
       tags: [],
-      dishes: [{ dish: { id: 110 }, conditions: [{ position: 2 }, { position: 4 }] }],
+      dishes: [{ dish: { id: 110 }, positions: [2, 4] }],
     });
     expect(data.ingredientCandidatesByDishId.get(110)).toEqual([8]);
     expect(ingredientUsage(data, 9)).toBeNull();
   });
   it("indexes browsable ingredients with group assignments from the tag source", () => {
     const { data } = ingredientsFixture();
-    expect([...data.itemsById.keys()]).toEqual([5, 6, 1, 2, 3, 4]);
+    expect([...data.itemsById.keys()]).toEqual([1, 2, 3, 4, 5, 6]);
     expect(data.tagSource.byId.get(21)?.group).toBe("ingredientColors");
     expect(data.tagSource.byId.get(31)?.group).toBe("ingredientQualities");
     expect(data.tagSource.byId.get(11)?.group).toBe("ingredientCategories");
@@ -39,7 +39,6 @@ describe("ingredient relationships", () => {
     const { data } = ingredientsFixture();
     expect(data.dishesByItemId.get(5)).toBeUndefined();
     expect(data.dishesByItemId.get(6)?.map((match) => match.dish.id)).toEqual([101]);
-    expect(data.dishesByItemId.get(6)?.[0].conditions[0].label).toBe("虾类 且 特优");
     expect(data.dishesByItemId.get(2)?.some((match) => match.dish.id === 101)).toBe(false);
     expect(data.dishesByItemId.get(4)?.map((match) => match.dish.id)).toEqual([102]);
   });
@@ -48,14 +47,14 @@ describe("ingredient relationships", () => {
     const { data } = ingredientsFixture();
     const matches = data.dishesByItemId.get(1)!;
     expect(matches.map((match) => match.dish.id)).toEqual([100, 102]);
-    expect(matches[0].conditions.map((condition) => condition.position)).toEqual([1, 2]);
+    expect(matches[0].positions).toEqual([1, 2]);
   });
 
   it("indexes browsable recipe candidates without losing compound conditions", () => {
     const { data } = ingredientsFixture();
     expect(data.ingredientCandidatesByDishId.get(101)).toEqual([6]);
     expect(data.ingredientCandidatesByDishId.get(103)).toBeUndefined();
-    expect(data.dishesByItemId.get(6)?.[0].conditions[0].label).toBe("虾类 且 特优");
+    expect(data.dishesByItemId.get(6)?.[0].positions).toEqual([1]);
   });
 
   it("skips unconfirmed slots without discarding known slots or treating confirmed empty recipes as unknown", () => {
@@ -94,9 +93,7 @@ describe("ingredient relationships", () => {
         data.tagSource.byId,
       ),
     ).toBe("（番茄 或 水果类） 且 特优");
-    expect(ingredientConditionLabel(categoryExpression(999), data.tagSource.byId)).toBe(
-      "未收录类别",
-    );
+    expect(ingredientConditionLabel(categoryExpression(999), data.tagSource.byId)).toBe("类别未知");
   });
 
   it("按当前语言连接食材条件并保留嵌套分组", () => {

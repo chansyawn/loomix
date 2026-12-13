@@ -1,117 +1,57 @@
-import { m } from "@/paraglide/messages.js";
 import { Menu } from "@base-ui/react/menu";
 import { ListIcon } from "lucide-react";
-import { cloneElement, Fragment, type ReactElement } from "react";
+import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/ui/components/dropdown-menu";
+import { DetailSectionLink, type DetailTocEntry } from "./use-detail-toc";
 
-type DetailNavList = {
-  key: string;
-  label?: string;
-  items: readonly DetailNavLink[];
-};
-
-type DetailNavLink = {
-  key: string | number;
-  label: string;
-  link: ReactElement<{ className?: string }>;
-};
-
-const groupClass = "flex min-w-0 flex-col gap-1";
-const listClass = "flex min-w-0 flex-col gap-0.5";
-const headingClass = "block text-sm font-semibold wrap-break-word text-foreground";
-const listHeadingClass = "block text-xs font-medium wrap-break-word text-muted-foreground";
 const linkClass =
-  "flex min-h-9 min-w-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm wrap-break-word text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
-const noteClass = "px-2.5 py-1.5 text-xs/5 text-muted-foreground";
+  "flex min-h-9 items-center rounded-lg px-2.5 py-1.5 text-sm wrap-anywhere text-muted-foreground outline-hidden hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-current:bg-muted data-current:font-medium data-current:text-foreground";
 
-export type DetailNavigation = {
-  title: string;
-  label?: string;
-  lists: readonly DetailNavList[];
-  notice?: string;
-};
-
-export function DetailNavMenu({ groups }: { groups: readonly DetailNavigation[] }) {
+export function DetailNavMenu({ toc }: { toc: DetailTocEntry[] }) {
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu>
       <DropdownMenuTrigger
+        data-detail-menu=""
         aria-label={m.page_navigation()}
         render={<Button variant="ghost" className="h-11" />}
       >
         <ListIcon data-icon="inline-start" />
         {m.navigation()}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64 max-w-(--available-width)">
-        <div className="flex flex-col gap-1 p-1.5">
-          {groups.map(({ title, lists, notice }, index) => (
-            <Fragment key={title}>
-              {index > 0 && <DropdownMenuSeparator />}
-              <DropdownMenuGroup>
-                <div className={groupClass}>
-                  <DropdownMenuLabel>
-                    <span className={headingClass}>{title}</span>
-                  </DropdownMenuLabel>
-                  {lists.map((list) => (
-                    <DropdownMenuGroup key={list.key}>
-                      <div className={listClass}>
-                        {list.label && (
-                          <DropdownMenuLabel>
-                            <span className={listHeadingClass}>{list.label}</span>
-                          </DropdownMenuLabel>
-                        )}
-                        {list.items.map(({ key, label, link }) => (
-                          <Menu.LinkItem
-                            key={key}
-                            label={label}
-                            render={link}
-                            closeOnClick
-                            className={`${linkClass} hover:bg-muted/60 data-current:bg-muted data-current:text-foreground data-highlighted:bg-muted/60 data-highlighted:text-foreground`}
-                          />
-                        ))}
-                      </div>
-                    </DropdownMenuGroup>
-                  ))}
-                  {notice && <p className={noteClass}>{notice}</p>}
-                </div>
-              </DropdownMenuGroup>
-            </Fragment>
-          ))}
-        </div>
+      <DropdownMenuContent
+        align="end"
+        className="max-h-[min(60dvh,var(--available-height))] w-64 max-w-(--available-width) overscroll-contain"
+      >
+        {toc.map(({ id, title, current }) => (
+          <Menu.LinkItem
+            key={id}
+            label={title}
+            render={<DetailSectionLink section={id} currentSection={current} />}
+            closeOnClick
+            className={`${linkClass} data-highlighted:bg-muted/60 data-highlighted:text-foreground`}
+          >
+            {title}
+          </Menu.LinkItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-export function DetailNavGroup({ title, label = title, lists, notice }: DetailNavigation) {
+export function DetailNavLinks({ toc }: { toc: DetailTocEntry[] }) {
   return (
-    <nav
-      aria-label={label}
-      className={`${groupClass} not-first:border-t not-first:border-border/50 not-first:pt-2`}
-    >
-      <p className={`${headingClass} px-2 py-1`}>{title}</p>
-      {lists.map((list) => (
-        <div key={list.key} className={listClass}>
-          {list.label && <p className={`${listHeadingClass} px-2 py-1`}>{list.label}</p>}
-          <ul className={listClass} aria-label={list.label}>
-            {list.items.map(({ key, link }) => (
-              <li key={key}>
-                {cloneElement(link, {
-                  className: `${linkClass} transition-colors hover:bg-muted data-current:bg-muted data-current:font-medium data-current:text-foreground`,
-                })}
-              </li>
-            ))}
-          </ul>
-        </div>
+    <nav aria-label={m.page_contents()} className="flex flex-col gap-0.5">
+      <p className="px-2.5 py-1 text-sm font-semibold">{m.table_of_contents()}</p>
+      {toc.map(({ id, title, current }) => (
+        <DetailSectionLink key={id} section={id} currentSection={current} className={linkClass}>
+          {title}
+        </DetailSectionLink>
       ))}
-      {notice && <p className={noteClass}>{notice}</p>}
     </nav>
   );
 }

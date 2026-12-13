@@ -1,6 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { useRef, useState } from "react";
-import { ArrowDownIcon, ArrowDownUpIcon, ArrowUpIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
+import { SortLabel, sortTriggerClass } from "@/features/wiki-pages/list-page/sort-label";
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/components/popover";
 import { TableHead } from "@/ui/components/table";
@@ -17,28 +18,21 @@ export type SortChange = (sort: PriceSortState) => void;
 
 const directions = {
   asc: {
+    icon: ArrowUpIcon,
     get label() {
       return m.ascending();
     },
-    icon: ArrowUpIcon,
   },
   desc: {
+    icon: ArrowDownIcon,
     get label() {
       return m.descending();
     },
-    icon: ArrowDownIcon,
   },
 };
 
-const labelClass = "inline-flex items-center gap-1 text-left";
-
 function ariaSort(direction: PriceDirection | undefined) {
   if (direction) return direction === "asc" ? "ascending" : "descending";
-}
-
-function SortIcon({ direction }: { direction?: PriceDirection }) {
-  const Icon = direction ? directions[direction].icon : ArrowDownUpIcon;
-  return <Icon aria-hidden="true" className="size-3 shrink-0" />;
 }
 
 export function ToggleSortHeader({
@@ -52,24 +46,16 @@ export function ToggleSortHeader({
   selection: PriceSortState;
   onSort: SortChange;
 }) {
-  if (!sort)
-    return (
-      <TableHead scope="col">
-        <span className={labelClass}>{label}</span>
-      </TableHead>
-    );
+  if (!sort) return <TableHead scope="col">{label}</TableHead>;
   const direction = selection.sort === sort ? selection.direction : undefined;
   return (
     <TableHead scope="col" aria-sort={ariaSort(direction)}>
       <button
         type="button"
-        className="min-h-8 max-w-full"
+        className={sortTriggerClass}
         onClick={() => onSort({ sort, direction: direction === "asc" ? "desc" : "asc" })}
       >
-        <span className={labelClass}>
-          {label}
-          <SortIcon direction={direction} />
-        </span>
+        <SortLabel direction={direction}>{label}</SortLabel>
       </button>
     </TableHead>
   );
@@ -118,15 +104,12 @@ function PickSortHeader({ label, hint, options, selection, onSort }: PriceSortHe
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           ref={trigger}
-          className="min-h-8 max-w-full"
+          className={sortTriggerClass}
           aria-label={
             active ? `${label}，${active.label}${directions[selection.direction].label}` : label
           }
         >
-          <span className={labelClass}>
-            {label}
-            <SortIcon direction={direction} />
-          </span>
+          <SortLabel direction={direction}>{label}</SortLabel>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-56" finalFocus={trigger}>
           <PopoverTitle>{hint}</PopoverTitle>

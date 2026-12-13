@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { itemDisplayPresentation } from "@/features/omnidex/item-display-card";
+import { itemDisplayPresentation } from "@/features/omnidex/display/item-display-card";
 
 export const ingredientListPresentation = {
   toolbar: {

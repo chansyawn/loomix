@@ -12,6 +12,6 @@ export function isletDetailRequest(id: string, request: typeof fetch = fetch) {
       (islet) => isletDetailImageAspect(islet.illustrated),
       () => null,
     ),
-    load: () => detail,
+    request: detail,
   };
 }

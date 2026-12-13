@@ -1,15 +1,16 @@
+import { withNameSearch } from "@/features/name-search/matcher";
 import { m } from "@/paraglide/messages.js";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { createFileRoute } from "@tanstack/react-router";
+import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { loadHairDyeingData } from "@/features/hair-dyeing/data";
 import { DyeingPage } from "@/features/hair-dyeing/page";
 import { DyeingLoading } from "@/features/hair-dyeing/layout";
-import { pageHead } from "@/features/site-seo/head";
+import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/hair-dyeing")({
   ssr: false,
-  head: ({ match }) => pageHead(match.fullPath, m.nav_hair_dyeing(), m.seo_hair_dyeing()),
-  loader: () => loadHairDyeingData(),
+  head: ({ match }) => staticPageHead(match.fullPath),
+  loader: () => withNameSearch(loadHairDyeingData()),
   pendingComponent: DyeingLoading,
   errorComponent: DyeingError,
   component: DyeingRoute,
@@ -20,6 +21,5 @@ function DyeingRoute() {
 }
 
 function DyeingError() {
-  const router = useRouter();
-  return <ListLoadError title={m.dye_error()} onRetry={() => void router.invalidate()} />;
+  return <PageLoadError title={m.dye_error()} />;
 }

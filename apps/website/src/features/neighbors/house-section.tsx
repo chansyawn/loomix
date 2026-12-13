@@ -1,11 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { ArrowRightIcon } from "lucide-react";
-import { Fragment } from "react";
-import {
-  GameplayRelationItem,
-  RelationQuantity,
-} from "@/features/entry-relations/gameplay-relation-item";
-import { relatedItemLocation } from "../omnidex/entry-location";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import type { NeighborDetail } from "./data";
 import { ResourceImage } from "@/features/resources/resource-image";
 
@@ -28,9 +24,8 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
           />
           <figcaption className="text-sm font-medium wrap-anywhere">
             {blueprint.name}
-            {blueprint.quantity > 1 && (
-              <span className="ms-1 whitespace-nowrap tabular-nums">×{blueprint.quantity}</span>
-            )}
+
+            <span className="ms-1 whitespace-nowrap tabular-nums">×{blueprint.quantity}</span>
           </figcaption>
         </figure>
       )}
@@ -40,8 +35,9 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
             <li key={material.itemId} className="min-w-0">
               <GameplayRelationItem
                 name={material.name}
+                rarity={material.rarity}
                 media={material.image}
-                trailing={<RelationQuantity value={material.quantity} />}
+                quantity={material.quantity}
                 destination={relatedItemLocation({
                   id: material.itemId,
                   browsable: material.browsable,
@@ -84,17 +80,19 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
           </figure>
         ))}
       </div>
-      {stages.map((stage) => (
-        <Fragment key={stage.id}>
-          {stage.description && (
-            <p className="text-sm/6 wrap-anywhere whitespace-pre-line text-muted-foreground">
-              <span className="sr-only">{m.field_prefix({ label: stage.name })}</span>
-              {stage.description}
-            </p>
-          )}
-          {stage.upgrade && <HouseUpgradeRequirements upgrade={stage.upgrade} />}
-        </Fragment>
-      ))}
+      {stages
+        .filter((stage) => stage.description || stage.upgrade)
+        .map((stage) => (
+          <section key={stage.id} className="grid gap-2">
+            <h3 className="text-sm font-medium">{stage.name}</h3>
+            {stage.description && (
+              <p className="text-sm/6 wrap-anywhere whitespace-pre-line text-muted-foreground">
+                {stage.description}
+              </p>
+            )}
+            {stage.upgrade && <HouseUpgradeRequirements upgrade={stage.upgrade} />}
+          </section>
+        ))}
     </div>
   );
 }

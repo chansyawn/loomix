@@ -18,7 +18,7 @@
 
 `publish` 校验当前 worktree 安装的活动资源包，再与 [resource-address.json](../../apps/website/resource-address.json) 中的清单摘要比较。摘要一致时核对公网完成标记和清单，通过后返回 `skipped: true`。摘要变化时上传到 `loomix-assets`，通过公网全量验收后原子更新绑定，再按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)在 PR 中切换网站版本。
 
-本地校验和发布预演按[共享数据契约](../../packages/schema/README.md#资料集图片与发布)核对各语言的资料集、索引、页面文档与图片，并执行[发布契约检查](../../apps/website/docs/release-checks.md)。分片文件按文件核对摘要，按逻辑文档检查条目完整性、正文和图片引用。
+本地校验和发布预演按[共享数据契约](../../packages/schema/README.md#资料集图片与发布)核对各语言的资料集、索引、页面文档与图片，并执行[网站应用](../../apps/website/README.md#发布契约检查)的发布契约检查。
 
 发布器将资料包内的 JSON 逐文件 gzip 压缩上传，图片和发布标记保持原样。上传进度和存储端库存按实际存储字节统计。资源清单记录原始 JSON 的字节数和摘要，直接读取存储对象时应先按 `Content-Encoding` 解压。
 

@@ -25,10 +25,6 @@
 
 **稀有度（Rarity）**是物品或集合的属性。**食材品质（Ingredient quality）**是食材筛选使用的玩法标签。两者与生物星级、烹饪难度分别判断。
 
-## 近期活动
-
-**配置事件（Configured event）**是本站维护的日程事项。**活动条目（Activity entry）**是首页展示的一次具体发生，既可以来自配置事件，也可以是某一年的友邻生日。
-
 ## 游戏关系
 
 ### 交易
@@ -71,9 +67,9 @@
 
 **配肥原料（Fertilizer ingredient）**是物品参与配肥的角色。**配肥效果**表示各项预览效果值，**预计产出（Estimated output）**表示预计总份数，两者都不能确定实际结算的**成品肥料（Fertilizer product）**构成。
 
-## 提取、打包与本地安装
+## 提取与打包
 
-**客户端锁定清单（Client release lock）**确定目标版本与修订。**客户端快照（Client snapshot）**是实际封存的只读文件。**提取环境（Extraction environment）**绑定快照、版本配置与工具，区别于网站部署环境。
+**客户端锁定清单（Client release lock）**确定目标版本与修订。**客户端快照（Client snapshot）**是实际封存的只读文件。**提取环境（Extraction environment）**绑定快照、版本配置与工具。
 
 **外部资料（External data）**是与客户端版本和实体身份对应的人工补充资料。**提取结果（Extraction）**是基于固定输入生成、通过验收并封存的资料及其依据。
 
@@ -81,12 +77,12 @@
 
 **游戏资料集（Game dataset）**是同一来源、语言和格式下的完整资料。**网站资料文档（Website view document）**是从资料集派生、按逻辑路径读取的页面数据。**万象收藏详情分片（Omnidex detail shard）**是存放同一语言的一份或多份详情文档的文件。
 
-**网站资源包（Website resource package）**由已验收的提取结果生成，包含网站内容与打包验证记录。**安装本地资源（Install local resources）**使当前工作区使用包内的网站内容。
+**网站资源包（Website resource package）**由已验收的提取结果生成，包含网站内容与打包验证记录。
 
 ## 资源发布
 
-**图片引用（Image reference）**表达图片身份和用途。**图片索引（Image index）**将引用映射到实际的**网站图片文件（Website image file）**，多个引用可以共用文件。
+**图片引用（Image reference）**表达图片身份和用途。**图片索引（Image index）**可将多个引用映射到同一文件。
 
 **资源版本（Resource release）**是拥有独立发布 ID、发布后不可覆盖的一套网站资源。资源发布使版本在线可用，网站部署更新应用并决定使用哪个版本。
 
-**网站资源清单（Website resource manifest）**标识资源来源与内容完整性，供本地安装和线上发布共用。**网站资源地址配置（Website resource address config）**选择生产构建使用的已发布版本。
+**网站资源清单（Website resource manifest）**标识资源来源与内容完整性，供本地安装和线上发布共用。

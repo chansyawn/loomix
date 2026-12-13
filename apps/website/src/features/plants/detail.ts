@@ -1,16 +1,10 @@
 import { notFound } from "@tanstack/react-router";
-import { cardSummary, imageSummary } from "../omnidex/data/entry";
+import { entrySummary } from "@/features/omnidex/data/entry";
 import type { PlantsData } from "./data";
 import { flowerBreedingSeries } from "./flower-breeding-series";
 import { plantMatureForms } from "./growth";
-import { sourceTreesForItem } from "./model";
+import { seedHarvestIds, sourceTreesForItem } from "./model";
 import type { View } from "./search";
-
-export function parsePlantId(value: string): number {
-  const id = Number(value);
-  if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(id)) throw notFound();
-  return id;
-}
 
 export function plantsDetail(data: PlantsData, view: View, id: number) {
   if (view === "stocks") {
@@ -35,11 +29,9 @@ export function plantsDetail(data: PlantsData, view: View, id: number) {
       matureForms: plantMatureForms(seeds, id, stocks),
       seeds: [
         ...stageSeeds,
-        ...seeds
-          .filter((seed) => !stageSeedIds.has(seed.id))
-          .map(({ id, name, image }) => ({ id, name, image })),
+        ...seeds.filter((seed) => !stageSeedIds.has(seed.id)).map(entrySummary),
       ],
-      stocks: stocks.map(imageSummary),
+      stocks: stocks.map(entrySummary),
       sourceTrees: sourceTreesForItem(data, id),
       breeding:
         record.plantType === "flower"
@@ -53,12 +45,7 @@ export function plantsDetail(data: PlantsData, view: View, id: number) {
   if (view === "seeds") {
     const record = data.seeds.find((seed) => seed.id === id);
     if (!record) throw notFound();
-    const stages = new Set(record.growth.stages.map((stage) => stage.stageItemId));
-    const harvestIds = new Set(
-      data.stocks.flatMap((stock) =>
-        stages.has(stock.id) && "harvest" in stock ? [stock.harvest.id] : [],
-      ),
-    );
+    const harvestIds = seedHarvestIds(record, data.stocks);
     const grownIds = new Set(
       record.growth.stages
         .filter((stage) => stage.stageItemId === stage.relatedPlantId)
@@ -67,7 +54,7 @@ export function plantsDetail(data: PlantsData, view: View, id: number) {
     const resolve = (ids: Iterable<number>) =>
       Array.from(ids)
         .flatMap((plantId) => itemsById.get(plantId) ?? [])
-        .map(imageSummary);
+        .map(entrySummary);
     return {
       kind: "seed" as const,
       record,
@@ -84,7 +71,7 @@ export function plantsDetail(data: PlantsData, view: View, id: number) {
     kind: "series" as const,
     record,
     items:
-      record.plantIds?.flatMap((plantId) => itemsById.get(plantId) ?? []).map(cardSummary) ?? null,
+      record.plantIds?.flatMap((plantId) => itemsById.get(plantId) ?? []).map(entrySummary) ?? null,
     breeding: flowerBreedingSeries(record, itemsById),
   };
 }

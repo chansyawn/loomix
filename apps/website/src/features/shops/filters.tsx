@@ -1,5 +1,6 @@
 import { m } from "@/paraglide/messages.js";
-import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
+import { ListChoiceFilter, choiceDisabled } from "@/features/wiki-pages/list-page/choice-filter";
+import { FilterCount } from "@/features/wiki-pages/list-page/filter-count";
 import {
   Select,
   SelectContent,
@@ -12,10 +13,12 @@ import type { ShopFilterSelection, shopFilterOptions } from "./query";
 
 export function ShopFilters({
   options,
+  counts,
   selection,
   onChange,
 }: {
   options: ReturnType<typeof shopFilterOptions>;
+  counts: Record<keyof ShopFilterSelection, ReadonlyMap<string, number>>;
   selection: ShopFilterSelection;
   onChange: (filters: Partial<ShopFilterSelection>) => void;
 }) {
@@ -36,8 +39,13 @@ export function ShopFilters({
           <SelectContent>
             <SelectGroup>
               {categories.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
+                <SelectItem
+                  key={value}
+                  value={value}
+                  disabled={choiceDisabled(counts.category, selection.category, value)}
+                >
                   {label}
+                  <FilterCount count={counts.category.get(value) ?? 0} />
                 </SelectItem>
               ))}
             </SelectGroup>
@@ -49,6 +57,7 @@ export function ShopFilters({
           label={m.price_type()}
           allLabel={m.scope_all()}
           options={options.quotes}
+          counts={counts.quote}
           value={selection.quote}
           onChange={(value) => {
             const selected = options.quotes.find((option) => option.value === value);
@@ -61,6 +70,7 @@ export function ShopFilters({
           label={m.wardrobe_wearer()}
           allLabel={m.scope_all()}
           options={options.wearers}
+          counts={counts.wearer}
           value={selection.wearer}
           onChange={(value) => {
             const selected = options.wearers.find((option) => option.value === value);

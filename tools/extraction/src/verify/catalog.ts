@@ -38,9 +38,40 @@ export function verifyCatalogSources(
   observations: ClientReadRecords,
   tables: Tables,
   source: string,
+  availableDyeingGroups: ReadonlySet<number>,
   fieldEvidence: readonly FieldEvidence[] = [],
   relatedItemIds: readonly number[] = [],
 ): ReadonlySet<number> {
+  const tags = verifyCatalogTags(dataset, observations, tables, source, fieldEvidence);
+  const base = verifyBaseAdmissions(observations, tables, source, fieldEvidence, tags);
+  const playerClothingIds = verifyListedEntries(dataset, tables, tags, base);
+  const outfits = verifyNeighborOutfits(dataset, tables, source, playerClothingIds);
+  const formal = verifyFormalAdmissions(
+    dataset,
+    observations,
+    tables,
+    fieldEvidence,
+    relatedItemIds,
+    tags,
+    base.expectedBase,
+    outfits,
+  );
+  verifyItemTags(dataset, tables, tags);
+  const directIngredientIds = verifyDropsAndRecipes(dataset, tables, tags);
+  verifyNeighborGifts(dataset, tables);
+  verifyReferenceItems(dataset, tables, tags, formal, availableDyeingGroups, directIngredientIds);
+  const { appearance } = base;
+  return new Set([...appearance].filter(([, { tag }]) => tag === "发型").map(([id]) => id));
+}
+
+type CatalogSources = ReturnType<typeof verifyCatalogTags>;
+function verifyCatalogTags(
+  dataset: Dataset,
+  observations: ClientReadRecords,
+  tables: Tables,
+  source: string,
+  fieldEvidence: readonly FieldEvidence[],
+) {
   const manifest = readJson<BinDataAsset[]>(path.join(source, "bindata-manifest.json"));
   const asset = (name: string) => {
     const entry = manifest.find((entry) => entry.Name === name);
@@ -107,9 +138,6 @@ export function verifyCatalogSources(
   };
   const main = tables.byId(profile.roots.items),
     ui = new Map(tables.rows(profile.roots.ui).map((row) => [tables.id(row), row]));
-  const manual = readJson<SupplementalAdmissions>(
-    path.join(source, "supplemental-admissions.json"),
-  );
   const tagSources = (tag: string) => {
     const sources: EvidenceSource[] = [tagAsset, displayAsset].map((entry) => ({
       kind: "asset",
@@ -133,6 +161,19 @@ export function verifyCatalogSources(
   );
   for (const tag of tags)
     verifyFieldSources(tagProofs, "gameplayTags.tags", tag.TagId, "$", tagSources(tag.TagName));
+  return { main, ui, byName, ancestors, tagSources };
+}
+
+function verifyBaseAdmissions(
+  observations: ClientReadRecords,
+  tables: Tables,
+  source: string,
+  fieldEvidence: readonly FieldEvidence[],
+  { main, byName, ancestors }: CatalogSources,
+) {
+  const manual = readJson<SupplementalAdmissions>(
+    path.join(source, "supplemental-admissions.json"),
+  );
   const appearance = verifyAppearanceAdmissions(
     tables,
     observations.diagnostics,
@@ -168,15 +209,27 @@ export function verifyCatalogSources(
       .rows(profile.roots.content)
       .filter((row) => tables.byte(row, 1, 0) !== 1 && !unconfirmedAppearances.has(tables.id(row)))
       .map((row) => tables.id(row)),
-    ...manual.entries.map((entry) => entry.id),
     ...appearance.keys(),
     ...mysteryDishes,
   ]);
+  for (const { id } of manual.entries) {
+    assert.ok(!expectedBase.has(id), `请移除已由客户端规则收录的补录物品 ${id}`);
+    expectedBase.add(id);
+  }
   assert.deepEqual(
     sorted(observations.diagnostics.collection.items.map((entry) => entry.id)),
     sorted(expectedBase),
     "Independent encyclopedia/manual admission",
   );
+  return { expectedBase, manual, appearance, mysteryDishes };
+}
+
+function verifyListedEntries(
+  dataset: Dataset,
+  tables: Tables,
+  { main, ui, byName, ancestors }: CatalogSources,
+  { expectedBase, manual, appearance, mysteryDishes }: ReturnType<typeof verifyBaseAdmissions>,
+) {
   const memberKinds: Record<string, string> = {
     furniture: "furniture",
     clothing: "clothing",
@@ -302,6 +355,15 @@ export function verifyCatalogSources(
     if (item.kind === "appearance") assert.equal(!!item.hairstyle, hairstyle);
     if (item.kind === "clothing") assert.equal(!!item.toolSkin, subgroupId === 511);
   }
+  return playerClothingIds;
+}
+
+function verifyNeighborOutfits(
+  dataset: Dataset,
+  tables: Tables,
+  source: string,
+  playerClothingIds: ReadonlySet<number>,
+) {
   const allowed = readJson<{ id: number; name: string }[]>(
     path.join(source, "neighbor-allowlist.json"),
   );
@@ -333,6 +395,19 @@ export function verifyCatalogSources(
     sorted(outfits),
     "Independent outfit admission",
   );
+  return outfits;
+}
+
+function verifyFormalAdmissions(
+  dataset: Dataset,
+  observations: ClientReadRecords,
+  tables: Tables,
+  fieldEvidence: readonly FieldEvidence[],
+  relatedItemIds: readonly number[],
+  { main, tagSources }: CatalogSources,
+  expectedBase: Set<number>,
+  outfits: readonly number[],
+) {
   const seedIds = observations.diagnostics.collection.seeds.map((entry) => entry.id);
   const craftingProducts = new Set(
     dataset.catalog.items.filter((item) => item.kind === "furniture").map((item) => item.id),
@@ -379,7 +454,10 @@ export function verifyCatalogSources(
     ...dataset.catalog.collections,
   ].map((entry) => entry.id);
   assert.deepEqual(sorted(actualFormal), sorted(expectedFormal), "Exact formal admission union");
-  const directIngredientIds = new Set<number>();
+  return expectedFormal;
+}
+
+function verifyItemTags(dataset: Dataset, tables: Tables, { main, ui, byName }: CatalogSources) {
   const types = tables.byId(profile.roots.types, (row) =>
     tables.string(row, profile.fields.types.typetag),
   );
@@ -419,6 +497,14 @@ export function verifyCatalogSources(
     ];
     assert.deepEqual(item.tagIds, expected, `Independent ordered tag union ${item.id}`);
   }
+}
+
+function verifyDropsAndRecipes(
+  dataset: Dataset,
+  tables: Tables,
+  { main, ancestors, byName }: CatalogSources,
+) {
+  const directIngredientIds = new Set<number>();
   for (const item of dataset.catalog.items) {
     if (item.kind === "plant") {
       const treeRow = tables
@@ -509,6 +595,10 @@ export function verifyCatalogSources(
       );
     }
   }
+  return directIngredientIds;
+}
+
+function verifyNeighborGifts(dataset: Dataset, tables: Tables) {
   for (const neighbor of dataset.neighbors.neighbors)
     for (const [code, level] of [
       [1, "love"],
@@ -532,7 +622,16 @@ export function verifyCatalogSources(
         `Independent gift relationship ${neighbor.id}:${level}`,
       );
     }
-  const formal = new Set(expectedFormal);
+}
+
+function verifyReferenceItems(
+  dataset: Dataset,
+  tables: Tables,
+  { main, byName, ancestors }: CatalogSources,
+  formal: ReadonlySet<number>,
+  availableDyeingGroups: ReadonlySet<number>,
+  directIngredientIds: ReadonlySet<number>,
+) {
   const references = new Set([
     ...dataset.catalog.purchaseOffers.flatMap((offer) => [
       offer.deliveredItemId,
@@ -541,7 +640,7 @@ export function verifyCatalogSources(
     ...dataset.catalog.sellPrices.map(({ currencyItemId }) => currencyItemId),
   ]);
   for (const row of tables.rows(profile.hairDyeing.unlockTable)) {
-    if (profile.hairDyeing.unavailableGroups.includes(tables.id(row))) continue;
+    if (!availableDyeingGroups.has(tables.id(row))) continue;
     for (const field of tables.uint(row, 4) === 2 ? [3, 5] : [3]) {
       const cost = tables.string(row, field)?.trim();
       if (cost) references.add(Number(cost.split("_")[0]));
@@ -592,5 +691,4 @@ export function verifyCatalogSources(
     sorted([...references].filter((id) => !formal.has(id))),
     "Exact reference item closure",
   );
-  return new Set([...appearance].filter(([, { tag }]) => tag === "发型").map(([id]) => id));
 }

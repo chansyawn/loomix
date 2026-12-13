@@ -1,3 +1,4 @@
+import { useSearchDraft } from "@/ui/hooks/use-search-draft";
 import { m } from "@/paraglide/messages.js";
 import { useRef, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
@@ -45,6 +46,10 @@ export function SearchPanel({ close }: { close: () => void }) {
   const [keyword, setKeyword] = useState("");
   const [scope, setScope] = useState<Scope>("all");
   const [limit, setLimit] = useState(pageSize);
+  const { clear: _clear, ...draft } = useSearchDraft(keyword, (value) => {
+    setKeyword(value);
+    setLimit(pageSize);
+  });
   const data = useResource(loadSearchRows);
   const rows = data?.status === "ready" ? findResults(data.value, keyword, scope) : [];
   function select(target: SearchTarget) {
@@ -70,16 +75,7 @@ export function SearchPanel({ close }: { close: () => void }) {
             event.stopPropagation();
         }}
       >
-        <CommandInput
-          ref={input}
-          autoFocus
-          placeholder={m.search_placeholder()}
-          value={keyword}
-          onValueChange={(value) => {
-            setKeyword(value);
-            setLimit(pageSize);
-          }}
-        />
+        <CommandInput ref={input} autoFocus placeholder={m.search_placeholder()} {...draft} />
         <Tabs
           value={scope}
           onValueChange={(value) => {

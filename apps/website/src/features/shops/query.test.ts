@@ -1,3 +1,4 @@
+import { itemLocation } from "@/features/omnidex/entry-location";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type {
   CookingRecipe,
@@ -261,17 +262,20 @@ test("衣橱按页签、部位与外观标签区分同名分类，并与穿戴�
     filters,
   );
   expect(search.quote).toBe("");
-  expect(queryShopPrices(wardrobe, search).map((row) => row.id)).toEqual([8]);
-  expect(queryShopPrices(wardrobe, { ...search, wearer: "player" })).toEqual([]);
+  expect(queryShopPrices(wardrobe, search).rows.map((row) => row.id)).toEqual([8]);
+  const conflicting = queryShopPrices(wardrobe, { ...search, wearer: "player" });
+  expect(conflicting.rows).toEqual([]);
+  expect(conflicting.counts.wearer.get("neighbor")).toBe(1);
+  expect(conflicting.counts.category.get("tab-504")).toBe(1);
   expect(
-    queryShopPrices(wardrobe, { ...search, wearer: "player", category: "tab-504" }).map(
+    queryShopPrices(wardrobe, { ...search, wearer: "player", category: "tab-504" }).rows.map(
       (row) => row.id,
     ),
   ).toEqual([2]);
-  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor" })).toEqual([
+  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor" }).rows).toEqual([
     wardrobe.rowsByItemId.get(8),
   ]);
-  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor", q: "露草" })).toEqual([]);
+  expect(queryShopPrices(wardrobe, { ...search, wearer: "neighbor", q: "露草" }).rows).toEqual([]);
   expect(
     resolveShopSearch(
       shopSearchSchema.parse({ category: "plants", wearer: "neighbor" }),
@@ -367,12 +371,25 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
     });
   }
   catalog.sellPrices.push(...[2, 3, 4].map((id) => glennsSell(id, { kind: "base", amount: 24 })));
-  const { rowsByItemId } = selectShop(
-    buildShopData(catalog, imageIndexFixture(catalog), tags),
-    defaultShopId,
-  )!;
+  const shop = selectShop(buildShopData(catalog, imageIndexFixture(catalog), tags), defaultShopId)!;
+  const { rowsByItemId } = shop;
+  expect(
+    queryShopPrices(
+      shop,
+      shopSearchSchema.parse({ q: "淑女双卷", sort: "purchase:200002" }),
+    ).rows.map((row) => row.id),
+  ).toEqual([3, 9]);
+  for (const direction of ["asc", "desc"])
+    expect(
+      queryShopPrices(
+        shop,
+        shopSearchSchema.parse({ sort: "purchase:200002", direction }),
+      ).rows.map((row) => row.id),
+    ).toEqual([2, 3, 4, 9]);
   expect([...rowsByItemId.keys()]).toEqual([2, 3, 4, 9]);
-  expect([...rowsByItemId.values()]).toMatchObject([
+  expect(
+    [...rowsByItemId.values()].map((row) => ({ ...row, location: itemLocation(row) })),
+  ).toMatchObject([
     {
       hasDetail: false,
       purchase: [{ price: { kind: "fixed", amount: 60 } }],
@@ -382,29 +399,29 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
           background: { file: "inspo-frame", width: 256, height: 256 },
           foreground: "bridge",
         },
-        location: { to: "/omnidex/$id", params: { id: "6" }, hash: "inspo-cards" },
       },
+      location: { to: "/omnidex/$id", params: { id: "6" }, hash: "inspo-cards" },
     },
     {
       hasDetail: false,
       card: {
         face: { background: { file: "appearance-frame" }, foreground: "hairstyle" },
-        location: { to: "/omnidex/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
       },
+      location: { to: "/omnidex/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
     },
     {
       hasDetail: false,
       card: {
         face: { background: { file: "recipe" }, foreground: "dish" },
-        location: { to: "/omnidex/$id", params: { id: "8" }, hash: "cooking-recipe-cards" },
       },
+      location: { to: "/omnidex/$id", params: { id: "8" }, hash: "cooking-recipe-cards" },
     },
     {
       hasDetail: false,
       card: {
-        face: { background: null, foreground: "hairstyle" },
-        location: { to: "/omnidex/$id", params: { id: "7" }, hash: undefined },
+        face: { background: { file: "appearance-frame" }, foreground: "hairstyle" },
       },
+      location: { to: "/omnidex/$id", params: { id: "7" }, hash: "appearance-unlock-cards" },
     },
   ]);
 });
@@ -425,7 +442,7 @@ test.each([
       options,
       shopFilterOptions(glenns),
     );
-    const ids = queryShopPrices(glenns, search).map(({ id }) => id);
+    const ids = queryShopPrices(glenns, search).rows.map(({ id }) => id);
     expect(ids.slice(0, order.length)).toEqual(order);
     expect(ids.slice(order.length).sort((left, right) => left - right)).toEqual(missing);
   }
@@ -445,7 +462,7 @@ test("菜肴出售区间按对应方向的端点排序", () => {
     ["desc", [5, 1, 3, 4, 2, 6]],
   ] as const) {
     const search = shopSearchSchema.parse({ sort: "sell:base", direction });
-    expect(queryShopPrices(glenns, search).map(({ id }) => id)).toEqual(expected);
+    expect(queryShopPrices(glenns, search).rows.map(({ id }) => id)).toEqual(expected);
   }
 });
 
@@ -465,13 +482,13 @@ test.each([
 test("支持拼音和物品名查询，无匹配报价时返回空结果，当前商店校验排序", () => {
   const { data, glenns } = fixture();
   const wardrobe = selectShop(data, "neighborWardrobe")!;
-  expect(queryShopPrices(glenns, shopSearchSchema.parse({ q: "fb" })).map(({ id }) => id)).toEqual([
-    1,
-  ]);
   expect(
-    queryShopPrices(glenns, shopSearchSchema.parse({ q: "粉白陶瓷杯" })).map(({ id }) => id),
+    queryShopPrices(glenns, shopSearchSchema.parse({ q: "fb" })).rows.map(({ id }) => id),
   ).toEqual([1]);
-  expect(queryShopPrices(wardrobe, shopSearchSchema.parse({ q: "粉白陶瓷杯" }))).toEqual([]);
+  expect(
+    queryShopPrices(glenns, shopSearchSchema.parse({ q: "粉白陶瓷杯" })).rows.map(({ id }) => id),
+  ).toEqual([1]);
+  expect(queryShopPrices(wardrobe, shopSearchSchema.parse({ q: "粉白陶瓷杯" })).rows).toEqual([]);
   expect(
     resolveShopSearch(
       shopSearchSchema.parse({ sort: "purchase:200002", direction: "desc" }),
@@ -498,9 +515,9 @@ test("格连仅提供在售表中出现的类别，条件叠加后保留完整�
     shopSortOptions(glenns),
     filters,
   );
-  expect(queryShopPrices(glenns, search)).toEqual([glenns.rowsByItemId.get(1)]);
-  expect(queryShopPrices(glenns, { ...search, category: "creatures" })).toEqual([]);
-  expect(queryShopPrices(glenns, { ...search, q: "虎斑蝶" })).toEqual([]);
+  expect(queryShopPrices(glenns, search).rows).toEqual([glenns.rowsByItemId.get(1)]);
+  expect(queryShopPrices(glenns, { ...search, category: "creatures" }).rows).toEqual([]);
+  expect(queryShopPrices(glenns, { ...search, q: "虎斑蝶" }).rows).toEqual([]);
 });
 
 test("其他商店忽略不适用的条件", () => {

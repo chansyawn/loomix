@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { DishItem, DishSeries } from "./model.ts";
-import { flattenFilterOptions } from "@/features/omnidex/filter-types";
+import { flattenFilterOptions } from "@/features/omnidex/filters/filter-types";
 import {
   categoryExpression,
   ingredientsFixture,
@@ -161,7 +161,8 @@ it("四种语言下同名标签按实际引用的 ID 筛选", () => {
     });
     expect(result.rows.map((row) => row.id)).toEqual([1]);
     const options = filterGroups(records).find((group) => group.key === "galaxyFlavors")!.options;
-    expect(new Set(options.map((option) => option.label)).size).toBe(2);
+    expect(options.map((option) => option.label)).toEqual([label, label]);
+    expect(options.map((option) => option.count)).toEqual([1, 1]);
   }
 });
 
@@ -189,6 +190,18 @@ describe("dish catalog", () => {
     expect(search({ q: "不存在" }).total).toBe(0);
   });
 
+  it("力气区间包含端点并联动计数，难度按等级排序", () => {
+    expect(ids(search({ minStrength: 5 }).rows)).toEqual([1]);
+    expect(search({ maxStrength: 4 }).total).toBe(0);
+    expect(search({ minStrength: 6, maxStrength: 4 }).total).toBe(0);
+    expect(
+      search({ minStrength: 6 })
+        .groups.find((group) => group.key === "effects")
+        ?.options.find((option) => option.value === "1")?.count,
+    ).toBe(0);
+    expect(ids(search({ sort: "difficulty-asc" }).rows)).toEqual([2, 1, 4, 3]);
+    expect(ids(search({ sort: "strength-desc" }).rows)).toEqual([1, 2, 3, 4]);
+  });
   it("combines attributes with AND and selected values with OR", () => {
     expect(
       ids(
@@ -198,7 +211,9 @@ describe("dish catalog", () => {
           tastes: ["sweet"],
           galaxyFlavors: ["1234"],
           cookwares: ["1"],
-          effects: ["strength-5"],
+          minStrength: 5,
+          maxStrength: 5,
+          effects: ["1"],
           rarities: ["2"],
           series: ["100"],
         }).rows,
@@ -226,12 +241,17 @@ describe("dish catalog", () => {
     ).toEqual([3]);
     expect(ids(search({ series: [ungrouped] }).rows)).toEqual([]);
     const seriesOptions = filterGroups(data).find((group) => group.key === "series")?.options;
-    expect(seriesOptions).not.toContainEqual({ value: "102", label: "未定系列" });
-    expect(seriesOptions).not.toContainEqual({ value: ungrouped, label: "未归入系列" });
+    expect(seriesOptions?.map((option) => option.value)).not.toContain("102");
+    expect(seriesOptions?.map((option) => option.value)).not.toContain(ungrouped);
     const flavorOptions = filterGroups(data).find(
       (group) => group.key === "galaxyFlavors",
     )?.options;
-    expect(flavorOptions).toContainEqual({ value: "1234", label: "星屿" });
+    expect(flavorOptions).toContainEqual({
+      value: "1234",
+      label: "星屿",
+      count: 1,
+      disabled: false,
+    });
   });
 
   it("offers only rarity filters in series view", () => {
@@ -296,11 +316,13 @@ describe("dish catalog", () => {
     expect(ids(search({ ingredientCategories: ["13"] }, "101"))).toEqual([101]);
     expect(
       filterGroups(data)
-        .slice(0, 3)
+        .filter((group) => group.key.startsWith("ingredient"))
         .map((group) => group.key),
     ).toEqual(["ingredientCategories", "ingredientColors", "ingredientQualities"]);
     expect(
-      flattenFilterOptions(filterGroups(data)[0].options).map((option) => option.label),
+      flattenFilterOptions(
+        filterGroups(data).find((group) => group.key === "ingredientCategories")!.options,
+      ).map((option) => option.label),
     ).toContain("虾类");
   });
 

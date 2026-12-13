@@ -4,8 +4,8 @@ type CropGrowth = Extract<PlantGrowth, { kind: "crop" }>;
 
 export function indexStageSeeds(seeds: readonly PlantSeed[]) {
   const sources = new Map<number, StageSeed[]>();
-  for (const { id, name, image, growth } of seeds) {
-    const seed = { id, name, image };
+  for (const { id, name, image, rarity, growth } of seeds) {
+    const seed = { id, name, image, rarity };
     for (const stage of growth.stages) {
       const related = sources.get(stage.stageItemId) ?? [];
       related.push(seed);

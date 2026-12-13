@@ -1,30 +1,16 @@
 import { m } from "@/paraglide/messages.js";
 import type { Shop } from "@loomix/schema/catalog";
 import { cn } from "@/ui/lib/utils";
-import { CurrencyIcon, Money, type PriceShopLink } from "./price-values";
+import { CurrencyIcon, Money } from "./price-values";
 import { QuoteTooltip } from "./quote-tooltip";
 import { formatPurchasePrice, purchasePriceTiers, type PurchaseQuote } from "./quotes";
 
-export function PurchaseQuotes({
-  quotes,
-  shop,
-  shopLink,
-}: {
-  quotes: readonly PurchaseQuote[];
-  shop: Shop;
-  shopLink?: PriceShopLink;
-}) {
+export function PurchaseQuotes({ quotes, shop }: { quotes: readonly PurchaseQuote[]; shop: Shop }) {
   const glenns = shop.id === "glennsGoods";
   const singleLine = glenns && quotes.every(({ price }) => price.kind === "fixed");
   return (
     <ul
-      className={
-        shopLink
-          ? "flex shrink-0 flex-nowrap items-center gap-x-3 whitespace-nowrap"
-          : singleLine
-            ? "flex flex-nowrap items-center gap-x-3 whitespace-nowrap"
-            : "grid gap-1"
-      }
+      className={singleLine ? "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1" : "grid gap-1"}
     >
       {quotes.map(({ id, price, note, currency, sourceLabels }) => {
         const lines = [...sourceLabels];
@@ -47,27 +33,13 @@ export function PurchaseQuotes({
         return (
           <li
             key={id}
-            className={cn(
-              "flex items-baseline",
-              shopLink || singleLine ? "shrink-0" : "min-w-0 flex-wrap",
-            )}
+            className={cn("flex items-baseline", singleLine ? "shrink-0" : "min-w-0 flex-wrap")}
           >
             {price.kind === "fixed" ? (
-              <Money
-                amount={price.amount}
-                currency={currency}
-                tooltip={tooltip}
-                shopLink={shopLink}
-              />
+              <Money amount={price.amount} currency={currency} tooltip={tooltip} />
             ) : (
-              <span
-                className={
-                  shopLink
-                    ? "inline-flex items-center gap-x-1.5"
-                    : "inline-flex flex-wrap items-center gap-x-1.5"
-                }
-              >
-                <CurrencyIcon currency={currency} shopLink={shopLink} />
+              <span className="inline-flex flex-wrap items-center gap-x-1.5">
+                <CurrencyIcon currency={currency} />
                 {tooltip ? <QuoteTooltip {...tooltip}>{tiers}</QuoteTooltip> : tiers}
               </span>
             )}

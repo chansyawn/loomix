@@ -2,10 +2,10 @@ import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
-import { neighborAvatar } from "../neighbors/portrait";
+import { neighborAvatar } from "@/features/neighbors/portrait";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
-import { indexListedItems } from "../omnidex/data/listed-items";
-import { createCardProjector } from "../omnidex/cards/data";
+import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
+import { createCardProjector } from "@/features/omnidex/cards/data";
 
 type Islet = Starsea["islets"][number];
 type Region = Starsea["regions"][number];
@@ -181,13 +181,16 @@ export function toIsletDetail(
       ids?.flatMap((id) => {
         const item = items.get(id);
         if (!item) return [];
+        const card = projectCard(item);
         return [
           {
             id,
             name: item.name,
+            ...itemAliases(item, card && items.get(card.targetId)),
             image: image(item.image),
+            rarity: item.rarity,
             browsable: hasCatalogItemDetail(item),
-            card: projectCard(item),
+            card,
           },
         ];
       }) ?? null

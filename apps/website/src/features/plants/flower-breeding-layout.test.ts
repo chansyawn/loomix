@@ -9,7 +9,7 @@ import type { FlowerBreedingSeries } from "./model";
 const series: FlowerBreedingSeries = {
   id: 10,
   name: "系列",
-  members: [1, 2, 3, 4, 5].map((id) => ({ id, name: `花 ${id}`, image: null })),
+  members: [1, 2, 3, 4, 5].map((id) => ({ id, name: `花 ${id}`, image: null, rarity: null })),
   recipes: [
     { parentItemIds: [1, 2], productItemId: 3 },
     { parentItemIds: [1, 1], productItemId: 3 },
@@ -84,6 +84,7 @@ test("共同亲本居中，避免百子莲两条配方的连线交叉", () => {
       id,
       name: String(id),
       image: null,
+      rarity: null,
     })),
     recipes: [
       { parentItemIds: [52046, 52052], productItemId: 56231 },
@@ -104,6 +105,7 @@ test("联合调整多代顺序，避免只交换一代时无法消除的交叉",
       id,
       name: String(id),
       image: null,
+      rarity: null,
     })),
     recipes: [
       { parentItemIds: [1, 1], productItemId: 4 },
@@ -123,6 +125,7 @@ test("超过四张卡片的一代仍通过相邻换位减少交叉", () => {
       id,
       name: String(id),
       image: null,
+      rarity: null,
     })),
     recipes: [
       { parentItemIds: [1, 3], productItemId: 6 },

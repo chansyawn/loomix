@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
-import { ListEmpty } from "@/features/wiki-pages/list-page/states";
-import { ToolPage } from "@/features/wiki-pages/tool-page";
+import { PageEmpty } from "@/features/wiki-pages/page-states";
+import { FertilizerLayout, FertilizerColumns } from "./layout";
 import type { loadFertilizerData } from "./data";
 import { BlendPanel } from "./blend-panel";
 import { IngredientPicker } from "./ingredient-picker";
@@ -26,9 +26,9 @@ export function FertilizerPage({
   const levels = selectableLevels(data.blend);
   const initialLevel = levels.at(-1);
   return (
-    <ToolPage title={m.fertilizer_calculator()}>
+    <FertilizerLayout>
       {initialLevel === undefined ? (
-        <ListEmpty title={m.nav_fertilizer()} />
+        <PageEmpty title={m.list_empty({ title: m.nav_fertilizer() })} />
       ) : (
         <Calculator
           data={data}
@@ -38,7 +38,7 @@ export function FertilizerPage({
           key={search.itemId ?? ""}
         />
       )}
-    </ToolPage>
+    </FertilizerLayout>
   );
 }
 
@@ -63,11 +63,11 @@ function Calculator({
   return (
     <>
       {search.itemId !== undefined && !initial && (
-        <p className="mb-4 text-sm text-muted-foreground" role="status">
+        <p className="text-sm text-muted-foreground" role="status">
           {m.fertilizer_ingredient_invalid()}
         </p>
       )}
-      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:[--blend-height:calc(100dvh-11rem)]">
+      <FertilizerColumns>
         <IngredientPicker
           data={data}
           selected={selected}
@@ -92,7 +92,7 @@ function Calculator({
           onChange={changeCount}
           onClear={() => setSelected([])}
         />
-      </div>
+      </FertilizerColumns>
     </>
   );
 }

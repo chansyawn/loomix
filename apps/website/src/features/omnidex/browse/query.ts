@@ -1,42 +1,48 @@
+import { itemKindLabels } from "./kinds";
+import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { FilterGroup } from "../filter-types";
-import { rarityNames } from "@/features/omnidex/rarity";
+import type { FilterGroup } from "../filters/filter-types";
+import { createFilterCounter } from "../filters/filter-counts";
+import { rarityNames } from "../display/rarity";
 import type { OmnidexQuery, FilterKey } from "./search";
 import type { OmnidexBrowse } from "./data";
 
-const intersects = (selected: string[], values: string[]) =>
-  !selected.length || values.some((value) => selected.includes(value));
 export function queryOmnidex(data: OmnidexBrowse, query: OmnidexQuery) {
   const matchesName = createNameMatcher(query.q);
+  const counter = createFilterCounter<FilterKey>(
+    {
+      kinds: query.kinds,
+      rarities: query.rarities,
+      tags: data.tags.acceptSelection(query.tags),
+    },
+    query.tagMode === "and" ? "tags" : undefined,
+  );
   const rows = data.rows.filter(
     (row) =>
-      matchesName(row.name) &&
-      intersects(query.rarities, [row.rarity === null ? "__missing" : String(row.rarity)]) &&
-      data.tags.matches(row.id, query.tags, query.tagMode),
+      matchesName(row) &&
+      counter.matches({
+        kinds: [row.kind],
+        rarities: [row.rarity === null ? "__missing" : String(row.rarity)],
+        tags: data.tags.data.ancestryByRecord.get(row.id) ?? [],
+      }),
   );
-  if (query.sort !== "original")
-    rows.sort((a, b) => {
-      const direction = query.sort.endsWith("desc") ? -1 : 1;
-      if (query.sort.startsWith("name"))
-        return direction * a.name.localeCompare(b.name, getLocale()) || a.id - b.id;
-      if (a.rarity === null) return b.rarity === null ? a.id - b.id : 1;
-      if (b.rarity === null) return -1;
-      return direction * (a.rarity - b.rarity) || a.id - b.id;
-    });
-  else rows.sort((a, b) => a.id - b.id);
-  return { rows, total: rows.length };
+  sortRecords(rows, query.sort, { kind: (row) => itemKindLabels[row.kind]() });
+  return {
+    rows,
+    total: rows.length,
+    groups: counter.groups(filterGroups(data), undefined, ["kinds"]),
+  };
 }
 export function filterGroups(data: OmnidexBrowse): FilterGroup<FilterKey>[] {
+  const kinds = new Set<string>(data.rows.map((row) => row.kind));
   return [
     {
-      key: "tags",
-      label: m.tag(),
-      tree: true,
-      selectionMode: "independent",
-      description: m.tag_match_hint(),
-      options: data.tags.options(),
+      key: "kinds",
+      label: m.type(),
+      options: Object.entries(itemKindLabels).flatMap(([value, label]) =>
+        kinds.has(value) ? [{ value, label: label() }] : [],
+      ),
     },
     {
       key: "rarities",
@@ -47,6 +53,14 @@ export function filterGroups(data: OmnidexBrowse): FilterGroup<FilterKey>[] {
           ? [{ value: "__missing", label: m.missing() }]
           : []),
       ],
+    },
+    {
+      key: "tags",
+      label: m.tag(),
+      tree: true,
+      selectionMode: "independent",
+      description: m.tag_match_hint(),
+      options: data.tags.options(),
     },
   ];
 }

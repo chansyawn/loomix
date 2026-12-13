@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { useEffect, useRef, useState } from "react";
+import { useSearchDraft } from "../hooks/use-search-draft";
 import { SearchIcon, XIcon } from "lucide-react";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 
@@ -18,38 +18,20 @@ export function SearchInput({
   onValueChange?: (value: string, replace: boolean) => void;
   disabled?: boolean;
 }) {
-  const [draft, setDraft] = useState(value);
-  const isComposing = useRef(false);
-
-  useEffect(() => {
-    if (!isComposing.current) setDraft(value);
-  }, [value]);
-
-  const clear = () => {
-    setDraft("");
-    onValueChange?.("", false);
-  };
-
+  const {
+    value: draft,
+    clear,
+    onValueChange: change,
+    ...composition
+  } = useSearchDraft(value, onValueChange);
   return (
     <InputGroup className={className}>
       <InputGroupInput
         aria-label={ariaLabel}
         placeholder={placeholder}
         value={draft}
-        onChange={(event) => {
-          const next = event.currentTarget.value;
-          setDraft(next);
-          if (!isComposing.current) onValueChange?.(next, true);
-        }}
-        onCompositionStart={() => {
-          isComposing.current = true;
-        }}
-        onCompositionEnd={(event) => {
-          const next = event.currentTarget.value;
-          isComposing.current = false;
-          setDraft(next);
-          onValueChange?.(next, true);
-        }}
+        onChange={(event) => change(event.currentTarget.value)}
+        {...composition}
         disabled={disabled}
       />
       <InputGroupAddon>

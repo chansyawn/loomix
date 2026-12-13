@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "ready": "vp check && vp run test && vp run build",
+    "ready": "vp check && vp run website#check-i18n && vp run test && vp run build",
     "lint": "vp lint",
     "dev": "vp run website#dev",
     "test": "vp run -r --concurrency-limit 1 test",

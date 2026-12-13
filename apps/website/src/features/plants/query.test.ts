@@ -170,6 +170,16 @@ const search = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
   queryPlants(data, "items", { ...emptyQuery(), ...patch });
 
 describe("plant catalog", () => {
+  it("植物和种子按收获茬数排序，系列按成员数量排序", () => {
+    expect(ids(search({ sort: "harvestCount-asc" }).rows)).toEqual([2, 4, 1, 3]);
+    expect(
+      ids(queryPlants(seedData, "seeds", { ...emptyQuery(), sort: "harvestCount-asc" }).rows),
+    ).toEqual([11, 10, 12]);
+    expect(ids(queryPlants(data, "series", { ...emptyQuery(), sort: "members-asc" }).rows)).toEqual(
+      [101, 100, 102],
+    );
+  });
+
   it("returns original order and searches plant and series names", () => {
     expect(ids(queryPlants(data, "items", emptyQuery()).rows)).toEqual(ids(items));
     expect(ids(queryPlants(data, "series", emptyQuery()).rows)).toEqual(ids(series));

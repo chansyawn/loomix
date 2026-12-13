@@ -1,13 +1,7 @@
 import { notFound } from "@tanstack/react-router";
-import { cardSummary } from "../omnidex/data/entry";
+import { entrySummary } from "@/features/omnidex/data/entry";
 import type { CreaturesData } from "./data";
 import type { View } from "./search";
-
-export function parseCreaturesId(value: string): number {
-  const id = Number(value);
-  if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(id)) throw notFound();
-  return id;
-}
 
 export function creaturesDetail(data: CreaturesData, view: View, id: number) {
   if (view === "items") {
@@ -27,7 +21,7 @@ export function creaturesDetail(data: CreaturesData, view: View, id: number) {
     items:
       series.creatureIds === null
         ? null
-        : series.creatureIds.map((id) => cardSummary(items.get(id)!)),
+        : series.creatureIds.map((id) => entrySummary(items.get(id)!)),
   };
 }
 

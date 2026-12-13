@@ -1,9 +1,10 @@
 import { m } from "@/paraglide/messages.js";
-import { cn } from "cn";
+import type { LocalizedString } from "@/paraglide/runtime.js";
+import { cn } from "@/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
-import { RarityBar, rarityNames } from "@/features/omnidex/rarity";
+import { RarityBar, rarityNames } from "@/features/omnidex/display/rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Table } from "@/ui/components/table";
 import { Toggle } from "@/ui/components/toggle";
@@ -149,11 +150,11 @@ function SectionRow({
   hint,
   children,
 }: {
-  title: string;
+  title: LocalizedString;
   columns: number;
   label?: string;
   summary?: string | null;
-  hint: string;
+  hint: LocalizedString;
   children?: ReactNode;
 }) {
   return (
@@ -190,7 +191,7 @@ function RecipeRows({ data, selection, onPick }: MatrixProps) {
         columns={data.colors.length}
         label={preview?.label}
         summary={preview?.summary}
-        hint="{m.flower_pairing_explanation()}"
+        hint={m.flower_pairing_explanation()}
       >
         {preview?.swatches?.length === 0 && (
           <span className="text-muted-foreground">{m.no_color_swatches()}</span>

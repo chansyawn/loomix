@@ -241,7 +241,7 @@ test("目标发色分开统计可用配法与色调，保留客户端色卡顺�
 test("配方预览显示单花或双花公式，缺花材的配方保留标识", () => {
   const yellow = dyeing.singleByColor.get("黄色")!;
   expect(recipePreview(dyeing, pick(allColors, choose(yellow)))).toEqual({
-    label: "单花黄 → 紫色系",
+    label: "单花 · 黄 → 紫色系",
     summary: null,
     swatches: yellow.group?.swatches,
   });

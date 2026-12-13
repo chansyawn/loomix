@@ -1,5 +1,5 @@
-import { resourceUrl } from "@/features/resources/reader";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { resourceUrl } from "./reader";
+import { ResourceImage } from "./resource-image";
 import { cn } from "@/ui/lib/utils";
 
 export type CardFaceData = {
@@ -22,6 +22,7 @@ export function CardFaceImage({
   return (
     <span
       aria-hidden="true"
+      data-slot="card-face"
       className={cn("relative inline-grid shrink-0 place-items-center overflow-hidden", className)}
       style={{ aspectRatio: background ? `${background.width} / ${background.height}` : "1" }}
     >

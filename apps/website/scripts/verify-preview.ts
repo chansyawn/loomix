@@ -1,5 +1,6 @@
 import { m } from "../src/paraglide/messages.js";
 import { locales } from "../src/features/localization/locales.ts";
+import { site } from "../src/features/site-info/site.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { verifyPublishedSamples } from "@loomix/resources/release";
 import type { PublishedResourceBinding } from "./resource-address-config.ts";
@@ -50,6 +51,13 @@ export async function verifyPreview(
   });
   for (const { pathname, contentType, locale } of [
     ...pages,
+    { pathname: "/robots.txt", contentType: "text/plain", locale: undefined },
+    { pathname: "/sitemap.xml", contentType: "application/xml", locale: undefined },
+    {
+      pathname: "/zh-hans/sitemap.xml",
+      contentType: "application/xml",
+      locale: "zh-Hans" as const,
+    },
     { pathname: "/logo.png", contentType: "image/png", locale: undefined },
     {
       pathname: `/${builtResourceBindingFile}`,
@@ -72,12 +80,31 @@ export async function verifyPreview(
       if (!directives?.some((value) => value.trim().toLowerCase() === "noindex")) {
         throw new Error(`Preview ${pathname} is missing noindex`);
       }
+      const origin = `https://${site.domain}`;
+      if (locale && contentType === "text/html") {
+        const html = await response.text();
+        if (!html.includes(`<html lang="${locale}"`))
+          throw new Error(`Preview ${pathname} is missing lang=${locale}`);
+        if (
+          !html.includes(`rel="canonical" href="${origin}${pathname}"`) ||
+          !html.includes(`property="og:url" content="${origin}${pathname}"`) ||
+          !/<title>[^<]+<\/title>/.test(html)
+        )
+          throw new Error(`预览页面 ${pathname} 的标题或规范网址不正确`);
+      }
       if (
-        locale &&
-        contentType === "text/html" &&
-        !(await response.text()).includes(`<html lang="${locale}"`)
+        pathname === "/robots.txt" &&
+        !(await response.text()).includes(`Sitemap: ${origin}/sitemap.xml`)
       )
-        throw new Error(`Preview ${pathname} is missing lang=${locale}`);
+        throw new Error("robots.txt 缺少站点地图地址");
+      if (contentType === "application/xml") {
+        const xml = await response.text();
+        const expected = locale
+          ? [`/${locale.toLowerCase()}`]
+          : locales.map((language) => `/${language.toLowerCase()}/sitemap.xml`);
+        if (expected.some((path) => !xml.includes(`<loc>${origin}${path}</loc>`)))
+          throw new Error(`预览站点地图 ${pathname} 缺少公开入口`);
+      }
       if (locale && contentType === "application/manifest+json") {
         const manifest = await response.json();
         const name = m.site_name({}, { locale });
