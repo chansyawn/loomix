@@ -34,13 +34,12 @@ export function useReadingSection({
       matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       return;
-    const animation = target.animate(
-      [
-        { backgroundColor: "color-mix(in srgb, var(--accent) 60%, transparent)" },
-        { backgroundColor: getComputedStyle(target).backgroundColor },
-      ],
-      { duration: 1600, easing: "ease-out" },
-    );
+    const animation = target.animate([{ opacity: 1 }, { opacity: 0.5 }], {
+      duration: 400,
+      easing: "ease-in-out",
+      direction: "alternate",
+      iterations: 2,
+    });
     return () => animation.cancel();
   }, [contentRef, hash, historyKey, restore, revisit]);
 
