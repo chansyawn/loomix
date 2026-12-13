@@ -40,7 +40,7 @@ export const Route = createFileRoute("/shops/$shopSlug")({
   },
   pendingComponent: () => (
     <ListPage title={m.nav_shops()} loading>
-      <Skeleton className="h-64 w-full max-w-5xl" />
+      <Skeleton className="h-64 w-full" />
     </ListPage>
   ),
   errorComponent: ShopError,

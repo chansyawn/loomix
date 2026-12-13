@@ -14,6 +14,10 @@ const layoutStore = createLayoutStore({
   },
 });
 
+export function shouldResetListScroll(layout: ListLayout | undefined) {
+  return resolveLayout(layout, layoutStore.getSnapshot()) === "grid";
+}
+
 export function useListLayout(
   explicit: ListLayout | undefined,
   writeLayout?: (layout: ListLayout) => void,

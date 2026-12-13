@@ -3,14 +3,8 @@ import type { ReactNode } from "react";
 import { ArrowDownUpIcon, ChevronDownIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Skeleton } from "@/ui/components/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/ui/components/table";
+import { TableBody, TableCell, TableHead, TableRow } from "@/ui/components/table";
+import { ResultsTable } from "./results-table";
 import { ListPage } from "./page";
 import type { ListTab } from "./page";
 import type { ListToolbarProps } from "./toolbar";
@@ -73,19 +67,11 @@ export function ListLoading<V extends string, S extends string>({
           <Skeleton key={index} aria-hidden="true" className="h-6 w-20 shrink-0" />
         ))}
       />
-      <div aria-hidden="true">
+      <div aria-hidden="true" className="contents">
         {toolbar.layout === "table" ? (
-          <Table
-            stickyFirstColumn
-            className="table-fixed"
-            style={{ minWidth: columns.reduce((total, column) => total + column.width, 0) }}
-          >
-            <colgroup>
-              {columns.map((column) => (
-                <col key={column.id} style={{ width: column.width }} />
-              ))}
-            </colgroup>
-            <TableHeader>
+          <ResultsTable
+            columns={columns}
+            header={
               <TableRow>
                 {columns.map((column) => (
                   <TableHead key={column.id} className={column.numeric ? "text-right" : undefined}>
@@ -93,7 +79,8 @@ export function ListLoading<V extends string, S extends string>({
                   </TableHead>
                 ))}
               </TableRow>
-            </TableHeader>
+            }
+          >
             <TableBody>
               {Array.from({ length: 12 }, (_, index) => (
                 <TableRow key={index} className="h-16">
@@ -105,7 +92,7 @@ export function ListLoading<V extends string, S extends string>({
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </ResultsTable>
         ) : (
           <div className={grid.className}>
             {Array.from({ length: 12 }, (_, index) => (

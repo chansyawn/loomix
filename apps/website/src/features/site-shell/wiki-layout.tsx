@@ -18,7 +18,7 @@ export function WikiLayout({ children }: { children: ReactNode }) {
             <SiteHeader actionsRef={setHeaderActions} {...navigation} />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto" data-scroll-restoration-id={wikiScrollId}>
-            <div className="container mx-auto px-4 pb-[env(safe-area-inset-bottom)] md:px-6 2xl:max-w-7xl">
+            <div className="container mx-auto px-4 pb-[env(safe-area-inset-bottom)] has-data-list-table:h-full md:px-6 2xl:max-w-7xl">
               <HeaderActionsContext value={headerActions}>{children}</HeaderActionsContext>
             </div>
           </div>

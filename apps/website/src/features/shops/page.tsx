@@ -62,7 +62,6 @@ export function ShopPage({
   return (
     <ListPage title={data.shop.name}>
       <Tabs
-        className="max-w-5xl"
         value={data.shop.id}
         onValueChange={(value) => {
           const shop = shops.find(({ id }) => id === value);

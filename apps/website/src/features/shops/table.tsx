@@ -1,28 +1,18 @@
 import { m } from "@/paraglide/messages.js";
-import { useElementScrollRestoration } from "@tanstack/react-router";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import type { Shop, ShopId } from "@loomix/schema/catalog";
+import type { ShopId } from "@loomix/schema/catalog";
 import { categoryNames } from "@/features/omnidex/category";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { OmnidexNameCell } from "@/features/omnidex/table-columns";
 import { TextCell } from "@/features/wiki-pages/list-page/table-columns";
-import { useScrollGeometry } from "@/features/wiki-pages/list-page/use-scroll-geometry";
-import { wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/ui/components/table";
+import { ResultsTable } from "@/features/wiki-pages/list-page/results-table";
+import { VirtualTableBody } from "@/features/wiki-pages/list-page/virtual-table-body";
+import { TableCell, TableHead, TableRow } from "@/ui/components/table";
 import type { ShopView, ShopRow } from "./data";
 import { MissingPrice, SellValue } from "./price-values";
 import { PurchaseQuotes } from "./purchase-quotes";
 import type { ShopSearch, shopSortOptions } from "./query";
 import { PriceSortHeader, ToggleSortHeader, type SortChange } from "./sort-header";
 
-type CategoryColumn = "omnidex" | "wardrobe";
 const wearerNames = {
   get player() {
     return m.player_clothing();
@@ -74,168 +64,89 @@ export function ShopPriceTable({
       ? [{ id: "sell", width: data.sortableSellKinds.has("creatureStars") ? 176 : 96 }]
       : []),
   ];
-  const minWidth = columns.reduce((total, column) => total + column.width, 0);
-  const extraColumnWidth = `max(0px, (100cqw - ${minWidth}px) / ${columns.length})`;
   return (
-    <div
-      role="region"
-      aria-label={m.shop_table({ name: data.shop.name })}
-      tabIndex={0}
-      className="@container w-full min-w-0 overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none *:data-[slot=table-container]:overflow-visible"
-    >
-      <Table
-        aria-label={m.shop_prices({ name: data.shop.name })}
-        aria-rowcount={rows.length + 1}
-        className="table-fixed"
-        style={{ minWidth }}
-      >
-        <colgroup>
-          {columns.map(({ id, width }) => (
-            <col key={id} style={{ width: `calc(${width}px + ${extraColumnWidth})` }} />
-          ))}
-        </colgroup>
-        <TableHeader>
-          <TableRow aria-rowindex={1}>
-            <ToggleSortHeader label={m.name()} sort="name" selection={search} onSort={onSort} />
-            {categoryColumn && (
-              <TableHead scope="col">
-                {categoryColumn === "omnidex" ? m.category() : m.clothing_category()}
-              </TableHead>
-            )}
-            {wardrobe && <TableHead scope="col">{m.wardrobe_wearer()}</TableHead>}
-            {hasPurchase && (
-              <PriceSortHeader
-                label={m.purchase_offer()}
-                hint={m.currency_sort_explanation()}
-                options={options.purchase}
-                selection={search}
-                onSort={onSort}
-              />
-            )}
-            {hasSell && (
-              <ToggleSortHeader
-                label={m.sell_price()}
-                sort={options.sell}
-                selection={search}
-                onSort={onSort}
-              />
-            )}
-          </TableRow>
-        </TableHeader>
-        <ShopPriceRows
-          rows={rows}
-          categoryColumn={categoryColumn}
-          columnCount={columns.length}
-          hasPurchase={hasPurchase}
-          hasSell={hasSell}
-          shop={data.shop}
-        />
-      </Table>
-    </div>
-  );
-}
-
-function ShopPriceRows({
-  rows,
-  categoryColumn,
-  columnCount,
-  hasPurchase,
-  hasSell,
-  shop,
-}: {
-  rows: ShopRow[];
-  categoryColumn: CategoryColumn | undefined;
-  columnCount: number;
-  hasPurchase: boolean;
-  hasSell: boolean;
-  shop: Shop;
-}) {
-  "use no memo";
-  const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
-  const restore = useElementScrollRestoration({ id: wikiScrollId });
-  const estimate = hasPurchase ? 72 : 52;
-  const virtual = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
-    count: rows.length,
-    getScrollElement: () => geometry?.scrollElement ?? null,
-    getItemKey: (index) => rows[index]!.id,
-    estimateSize: () => estimate,
-    scrollMargin: geometry?.scrollMargin ?? 0,
-    initialOffset: restore?.scrollY ?? 0,
-    enabled: rows.length > 50 && geometry !== null,
-    useAnimationFrameWithResizeObserver: true,
-    overscan: 8,
-  });
-  const items = virtual.getVirtualItems();
-  const visible = items.length
-    ? items.map(({ index }) => ({ row: rows[index]!, index }))
-    : rows.slice(0, rows.length > 50 ? 24 : rows.length).map((row, index) => ({ row, index }));
-  const above = items.length ? items[0]!.start - (geometry?.scrollMargin ?? 0) : 0;
-  const below = items.length
-    ? virtual.getTotalSize() - (items.at(-1)!.end - (geometry?.scrollMargin ?? 0))
-    : rows.length > 50
-      ? (rows.length - visible.length) * estimate
-      : 0;
-
-  return (
-    <TableBody ref={container}>
-      <PriceSpacer height={above} columns={columnCount} />
-      {visible.map(({ row, index }) => (
-        <TableRow
-          key={row.id}
-          data-index={index}
-          aria-rowindex={index + 2}
-          ref={items.length ? virtual.measureElement : undefined}
-        >
-          <TableCell>
-            <OmnidexNameCell
-              record={row}
-              location={
-                row.hasDetail ? priceEntryLocation(row.id, row.purchase.length > 0) : undefined
-              }
-            />
-          </TableCell>
+    <ResultsTable
+      resultKey={JSON.stringify(search)}
+      label={m.shop_prices({ name: data.shop.name })}
+      regionLabel={m.shop_table({ name: data.shop.name })}
+      columns={columns}
+      rowCount={rows.length}
+      header={
+        <TableRow aria-rowindex={1}>
+          <ToggleSortHeader label={m.name()} sort="name" selection={search} onSort={onSort} />
           {categoryColumn && (
+            <TableHead scope="col">
+              {categoryColumn === "omnidex" ? m.category() : m.clothing_category()}
+            </TableHead>
+          )}
+          {wardrobe && <TableHead scope="col">{m.wardrobe_wearer()}</TableHead>}
+          {hasPurchase && (
+            <PriceSortHeader
+              label={m.purchase_offer()}
+              hint={m.currency_sort_explanation()}
+              options={options.purchase}
+              selection={search}
+              onSort={onSort}
+            />
+          )}
+          {hasSell && (
+            <ToggleSortHeader
+              label={m.sell_price()}
+              sort={options.sell}
+              selection={search}
+              onSort={onSort}
+            />
+          )}
+        </TableRow>
+      }
+    >
+      <VirtualTableBody
+        rows={rows}
+        columnCount={columns.length}
+        estimate={hasPurchase ? 72 : 52}
+        renderCells={(row) => (
+          <>
             <TableCell>
-              <TextCell
-                value={
-                  categoryColumn === "omnidex"
-                    ? categoryNames[row.category]
-                    : row.clothing?.category?.label
+              <OmnidexNameCell
+                record={row}
+                location={
+                  row.hasDetail ? priceEntryLocation(row.id, row.purchase.length > 0) : undefined
                 }
               />
             </TableCell>
-          )}
-          {categoryColumn === "wardrobe" && (
-            <TableCell>
-              <TextCell value={row.clothing ? wearerNames[row.clothing.wearer] : null} />
-            </TableCell>
-          )}
-          {hasPurchase && (
-            <TableCell className="wrap-anywhere whitespace-normal">
-              {row.purchase.length ? (
-                <PurchaseQuotes quotes={row.purchase} shop={shop} />
-              ) : (
-                <MissingPrice />
-              )}
-            </TableCell>
-          )}
-          {hasSell && (
-            <TableCell className="wrap-anywhere whitespace-normal">
-              {row.sell ? <SellValue {...row.sell} /> : <MissingPrice />}
-            </TableCell>
-          )}
-        </TableRow>
-      ))}
-      <PriceSpacer height={below} columns={columnCount} />
-    </TableBody>
-  );
-}
-
-function PriceSpacer({ height, columns }: { height: number; columns: number }) {
-  if (height <= 0) return null;
-  return (
-    <tr aria-hidden="true">
-      <td colSpan={columns} style={{ height }} className="p-0" />
-    </tr>
+            {categoryColumn && (
+              <TableCell>
+                <TextCell
+                  value={
+                    categoryColumn === "omnidex"
+                      ? categoryNames[row.category]
+                      : row.clothing?.category?.label
+                  }
+                />
+              </TableCell>
+            )}
+            {categoryColumn === "wardrobe" && (
+              <TableCell>
+                <TextCell value={row.clothing ? wearerNames[row.clothing.wearer] : null} />
+              </TableCell>
+            )}
+            {hasPurchase && (
+              <TableCell className="wrap-anywhere whitespace-normal">
+                {row.purchase.length ? (
+                  <PurchaseQuotes quotes={row.purchase} shop={data.shop} />
+                ) : (
+                  <MissingPrice />
+                )}
+              </TableCell>
+            )}
+            {hasSell && (
+              <TableCell className="wrap-anywhere whitespace-normal">
+                {row.sell ? <SellValue {...row.sell} /> : <MissingPrice />}
+              </TableCell>
+            )}
+          </>
+        )}
+      />
+    </ResultsTable>
   );
 }

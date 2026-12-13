@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 
 import { loadFurniture } from "@/features/furniture/data";
@@ -31,7 +32,7 @@ function FurnitureRoute() {
       data={data}
       search={search}
       onSearchChange={(update, replace = false) =>
-        navigate({ search: update, replace, resetScroll: true })
+        navigate({ search: update, replace, resetScroll: shouldResetListScroll(search.layout) })
       }
     />
   );

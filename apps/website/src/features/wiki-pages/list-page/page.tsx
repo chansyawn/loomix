@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Badge } from "@/ui/components/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { cn } from "@/ui/lib/utils";
+import "./page.css";
 
 export interface ListTab<V extends string = string> {
   value: V;
@@ -61,6 +62,7 @@ export function ListPage<V extends string>({
 
   return (
     <section
+      data-list-page=""
       className="@container pb-8"
       aria-busy={loading || undefined}
       aria-label={loading ? m.list_loading_aria({ title: title }) : undefined}

@@ -5,11 +5,19 @@ import { cn } from "cn";
 
 function Table({
   className,
+  containerProps,
   stickyFirstColumn,
   ...props
-}: React.ComponentProps<"table"> & { stickyFirstColumn?: boolean }) {
+}: React.ComponentProps<"table"> & {
+  containerProps?: React.ComponentProps<"div">;
+  stickyFirstColumn?: boolean;
+}) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      {...containerProps}
+      data-slot="table-container"
+      className={cn("relative w-full overflow-x-auto", containerProps?.className)}
+    >
       <table
         data-slot="table"
         className={cn(
