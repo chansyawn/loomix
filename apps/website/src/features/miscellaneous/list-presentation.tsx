@@ -22,7 +22,6 @@ function tabs(): PageTab<Tab>[] {
 export function listPresentation(tab: Tab) {
   const label = tab === "utilities" ? m.utility_item() : title();
   const entry = {
-    unit: m.misc_unit({ label }),
     searchLabel: m.search_name({ label }),
     placeholder: m.filter_search_text({ label }),
   };

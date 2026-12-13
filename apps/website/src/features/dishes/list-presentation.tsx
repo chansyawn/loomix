@@ -14,12 +14,10 @@ export const tabs = (): PageTab<View>[] => [
 export function listPresentation(view: DishView) {
   const entry = {
     items: {
-      unit: m.label_unit_dishes(),
       searchLabel: m.dish_search_name(),
       placeholder: m.dish_query_placeholder(),
     },
     series: {
-      unit: m.label_unit_series(),
       searchLabel: m.series_search_name(),
       placeholder: m.series_query_placeholder(),
     },

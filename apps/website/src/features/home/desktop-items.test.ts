@@ -12,7 +12,7 @@ it("首页随语言切换使用短名称，侧栏保留完整名称", () => {
     expect(titles()).toMatchObject({
       "/fertilizer": "Fertilizer",
       "/flowers": "Breeding",
-      "/hair-dyeing": "Hair Dye",
+      "/hair-dyeing": "Hair dye",
       "/miscellaneous": "Misc.",
     });
     expect(toolsNavigation.items.find((item) => item.to === "/flowers")?.title).toBe(

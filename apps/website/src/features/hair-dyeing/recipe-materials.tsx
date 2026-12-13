@@ -53,8 +53,7 @@ export function MaterialGroup({
   return (
     <div className="min-w-0 only:col-span-full">
       <Heading className="mb-2 text-sm font-semibold">
-        {tag}
-        {m.match()} <ResultCount count={flowers.length} />
+        {m.dye_match({ color: tag })} <ResultCount count={flowers.length} />
       </Heading>
       <FlowerList>
         {flowers.map((flower) => (

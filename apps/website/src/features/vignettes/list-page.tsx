@@ -60,12 +60,7 @@ export function VignetteListPage({
           />
         }
       />
-      <ListResultsSummary
-        total={visible.length}
-        unit={m.label_unit_vignettes()}
-        chips={chips}
-        onClear={clearFilters}
-      />
+      <ListResultsSummary total={visible.length} chips={chips} onClear={clearFilters} />
       <ListResults
         layout={layoutState.layout}
         resultKey={JSON.stringify(search)}

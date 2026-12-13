@@ -55,12 +55,7 @@ export function StarseaListPage({
           />
         }
       />
-      <ListResultsSummary
-        total={visible.length}
-        unit={m.label_unit_islets()}
-        chips={chips}
-        onClear={clearFilters}
-      />
+      <ListResultsSummary total={visible.length} chips={chips} onClear={clearFilters} />
       <ListResults
         layout={layoutState.layout}
         resultKey={JSON.stringify(search)}

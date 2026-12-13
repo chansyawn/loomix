@@ -64,7 +64,7 @@
   "reading_reward": "Thưởng Đọc",
   "birthday": "Sinh Nhật",
   "gift_love": "Yêu Thích",
-  "gift_favor": "Yêu Thích",
+  "gift_favor": "Thích",
   "gift_dislike": "Không Thích",
   "search_islet": "Đảo Sao",
   "vignette_requirements": "Yêu Cầu",
@@ -77,5 +77,5 @@
   "fertilizer_yield": "Sinh Trưởng",
   "fertilizer_vigor": "Khỏe Mạnh",
   "fertilizer_maturity": "Phát Triển",
-  "farming_skill": "Năng Lực\\nTrồng Trọt"
+  "farming_skill": "Năng Lực Trồng Trọt"
 }

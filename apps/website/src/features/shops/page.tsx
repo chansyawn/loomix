@@ -71,12 +71,7 @@ export function ShopPage({
           <ShopFilters options={filters} counts={counts} selection={selection} onChange={change} />
         }
       />
-      <ListResultsSummary
-        total={rows.length}
-        unit={m.label_unit_items()}
-        chips={chips}
-        onClear={() => change(emptyFilters)}
-      />
+      <ListResultsSummary total={rows.length} chips={chips} onClear={() => change(emptyFilters)} />
       {rows.length > 0 ? (
         <ShopPriceTable
           data={data}

@@ -109,12 +109,7 @@ export function DishResults({
           </FilterPanel>
         }
       />
-      <ListResultsSummary
-        total={total}
-        unit={presentation.unit}
-        chips={chips}
-        onClear={clearFilters}
-      />
+      <ListResultsSummary total={total} chips={chips} onClear={clearFilters} />
       <ListResults
         layout={layout}
         resultKey={resultKey}

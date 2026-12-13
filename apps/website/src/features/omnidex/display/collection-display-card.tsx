@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { cardLink, cardTitle } from "@/features/wiki-pages/list-page/card-styles";
 import { EntryLink } from "@/features/entry-relations/links";
 import type { ReactNode } from "react";
@@ -15,13 +16,11 @@ export function CollectionDisplayCard({
   collection,
   cover,
   memberCount,
-  unit,
   aspectRatio = seriesAspect,
 }: {
   collection: { id: number; name: string };
   cover: ReactNode;
   memberCount: number | null;
-  unit: string;
   aspectRatio?: number;
 }) {
   return (
@@ -35,7 +34,7 @@ export function CollectionDisplayCard({
         </div>
         {memberCount === null ? null : (
           <span className="absolute bottom-2 left-3 rounded-full bg-[#403931]/90 px-2.5 py-0.5 text-xs/5 font-semibold text-[#fff5d2] tabular-nums">
-            {memberCount} {unit}
+            {m.collection_size({ count: memberCount })}
           </span>
         )}
       </div>

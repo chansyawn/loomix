@@ -18,9 +18,7 @@ export function dishesTableColumns(view: View, groups: Series[] = []): ListColum
       ...common,
 
       numericColumn("members", m.label_about_members(), 128, (record) =>
-        "memberCount" in record && record.memberCount !== null
-          ? m.dish_count({ count: record.memberCount })
-          : null,
+        "memberCount" in record && record.memberCount !== null ? String(record.memberCount) : null,
       ),
     ];
   const memberships = indexMembership(groups, (group) => group.dishIds);

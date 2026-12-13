@@ -60,12 +60,7 @@ export function NeighborsPage({
           />
         }
       />
-      <ListResultsSummary
-        total={results.length}
-        unit={m.label_unit_neighbors()}
-        chips={chips}
-        onClear={clearFilters}
-      />
+      <ListResultsSummary total={results.length} chips={chips} onClear={clearFilters} />
       <ListResults
         layout={layoutState.layout}
         resultKey={JSON.stringify(search)}

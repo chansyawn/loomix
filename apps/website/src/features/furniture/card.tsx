@@ -1,4 +1,3 @@
-import { m } from "@/paraglide/messages.js";
 import {
   CollectionDisplayCard,
   collectionPresentation,
@@ -18,7 +17,6 @@ export function FurnitureSetCard({ set }: { set: FurnitureSet }) {
         <ResourceImage image={set.image} alt="" variant="cover" className="aspect-auto size-full" />
       }
       memberCount={set.componentIds?.length ?? null}
-      unit={m.furniture_item_unit()}
     />
   );
 }

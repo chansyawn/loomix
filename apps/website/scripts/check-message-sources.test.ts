@@ -1,6 +1,25 @@
 import { expect, test } from "vite-plus/test";
 import { checkMessageSources } from "./check-message-sources";
 
+test.each(["{m.flower_pairing_explanation()}", "${name}", "<b>Title</b>", "a\\nb", "Show 结果"])(
+  "拦截译文中的代码、标记和中文残留 %s",
+  (title) => {
+    expect(() =>
+      checkMessageSources(["en"], (_, source) => (source === "messages" ? { title } : {})),
+    ).toThrow("en/title");
+  },
+);
+
+test("允许合法占位符、比较式、日文汉字和客户端原文", () => {
+  expect(() =>
+    checkMessageSources(["ja", "ko"], (locale, source) =>
+      source === "messages"
+        ? { title: locale === "ja" ? "件数 ≤ {count}" : "개수 ≤ {count}" }
+        : { name: "漢字" },
+    ),
+  ).not.toThrow();
+});
+
 test("网站和客户端不能声明同一条文案", () => {
   expect(() => checkMessageSources(["en"], () => ({ name: "Name" }))).toThrow("来源冲突");
 });

@@ -22,7 +22,7 @@ export function creaturesTableColumns(
 
       numericColumn("members", m.label_about_members(), 128, (record) =>
         "creatureIds" in record && record.creatureIds !== null
-          ? m.creature_count({ count: record.creatureIds.length })
+          ? String(record.creatureIds.length)
           : null,
       ),
     ];

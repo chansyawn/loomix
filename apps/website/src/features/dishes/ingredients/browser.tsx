@@ -58,12 +58,7 @@ export function IngredientsBrowser({
           />
         }
       />
-      <ListResultsSummary
-        total={result.items.length}
-        unit={m.label_unit_ingredients()}
-        chips={chips}
-        onClear={clearFilters}
-      />
+      <ListResultsSummary total={result.items.length} chips={chips} onClear={clearFilters} />
       <ListResults
         layout={layoutState.layout}
         resultKey={JSON.stringify(normalizedQuery)}

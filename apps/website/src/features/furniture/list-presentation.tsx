@@ -14,12 +14,10 @@ export const tabs = (): PageTab<"items" | "sets">[] => [
 export function listPresentation(view: View) {
   const entry = {
     items: {
-      unit: m.furniture_item_unit(),
       searchLabel: m.furniture_item_search(),
       placeholder: m.furniture_item_placeholder(),
     },
     sets: {
-      unit: m.furniture_set_unit(),
       searchLabel: m.furniture_set_search(),
       placeholder: m.furniture_set_placeholder(),
     },

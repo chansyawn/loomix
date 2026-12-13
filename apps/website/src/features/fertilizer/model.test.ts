@@ -33,17 +33,23 @@ test.each([
   }
 });
 
-test("成品说明按效果投影，保留单日成熟限制且不改写客户端原文", ({ onTestFinished }) => {
+test.each([
+  ["fr", "sauf celles qui mûrissent en un jour"],
+  ["ko", "하루 만에 자라는 작물에는 효과가 없어요"],
+] as const)("%s 成品说明保留单日成熟限制且不改写客户端原文", (locale, limitation) => {
   const original = getLocale;
-  onTestFinished(() => overwriteGetLocale(original));
-  overwriteGetLocale(() => "fr");
-  const { catalog, fertilizerBlend } = datasetFixture();
-  catalog.items = [{ ...material(1), kind: "utilityItem", description: "原文" }, material(2)];
-  fertilizerBlend.products = [{ itemId: 1, effect: "maturity" }];
-  const result = withFertilizerDescriptions(catalog, fertilizerBlend);
-  expect(result.items[0]?.description).toContain("sauf celles qui mûrissent en un jour");
-  expect(result.items[1]).toEqual(catalog.items[1]);
-  expect(catalog.items[0]?.description).toBe("原文");
+  try {
+    overwriteGetLocale(() => locale);
+    const { catalog, fertilizerBlend } = datasetFixture();
+    catalog.items = [{ ...material(1), kind: "utilityItem", description: "原文" }, material(2)];
+    fertilizerBlend.products = [{ itemId: 1, effect: "maturity" }];
+    const result = withFertilizerDescriptions(catalog, fertilizerBlend);
+    expect(result.items[0]?.description).toContain(limitation);
+    expect(result.items[1]).toEqual(catalog.items[1]);
+    expect(catalog.items[0]?.description).toBe("原文");
+  } finally {
+    overwriteGetLocale(original);
+  }
 });
 
 const data = emptyFertilizerBlend();

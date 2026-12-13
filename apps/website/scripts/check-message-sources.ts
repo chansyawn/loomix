@@ -13,6 +13,14 @@ export function checkMessageSources(
     for (const source of ["messages", "messages/client"]) {
       for (const [key, text] of Object.entries(read(locale, source))) {
         if (typeof text !== "string") throw new Error(`界面译文必须是字符串：${locale}/${key}`);
+        if (/\$\{|\\n|<\/?[a-z][^>]*>/i.test(text) || /[{}]/.test(text.replace(/\{\w+\}/g, "")))
+          throw new Error(`界面译文含代码或未处理的标记：${locale}/${key}`);
+        if (
+          source === "messages" &&
+          !/^(zh|ja)(-|$)/.test(locale) &&
+          /\p{Script=Han}{2,}/u.test(text)
+        )
+          throw new Error(`网站译文疑似残留中文：${locale}/${key}`);
         const inputs = (text.match(/\{\w+\}/g) ?? []).sort();
         const repeated = inputs.filter((input, index) => input === inputs[index - 1]).join("");
         const expected = messages.get(key);

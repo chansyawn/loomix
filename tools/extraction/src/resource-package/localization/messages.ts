@@ -23,6 +23,7 @@ export function projectMessages(
       const address = `${locale}/${name} (${key})`;
       const text = read(hash, locale)
         ?.replace(/<\/?(?:size|color|style)(?:=[^>]+)?>/g, "")
+        .replace(/(?:\\n|\r?\n)+/g, " ")
         .trim();
       if (!text || text === "[empty]") throw new Error(`缺少客户端文案：${address}`);
       if (locale === "zh-Hans" && text !== original)
@@ -35,6 +36,11 @@ export function projectMessages(
         /\[#(\d+)\]/g,
         (_, index: string) => `{${parameters[Number(index)]}}`,
       );
+    }
+    if (locale === "vi" && messages.gift_love && messages.gift_favor) {
+      if (messages.gift_love !== "Yêu Thích" || messages.gift_favor !== "Yêu Thích")
+        throw new Error("越南语喜爱与好感原文已变化，请复核并移除不再需要的同名修正");
+      messages.gift_favor = "Thích";
     }
     return { locale, messages };
   });

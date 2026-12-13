@@ -47,7 +47,6 @@ export function PlantSeriesCard({ series }: { series: PlantsTab<"series">["rows"
         />
       }
       memberCount={series.memberCount}
-      unit={m.label_unit_plants()}
     />
   );
 }

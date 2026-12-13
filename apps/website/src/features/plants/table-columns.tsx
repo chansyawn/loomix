@@ -139,9 +139,7 @@ export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<Pla
       ),
       ...facts,
       numericColumn("members", m.label_about_members(), 128, (record) =>
-        "memberCount" in record && record.memberCount !== null
-          ? m.plant_count({ count: record.memberCount })
-          : null,
+        "memberCount" in record && record.memberCount !== null ? String(record.memberCount) : null,
       ),
     ];
   const groups = data?.view === "items" ? data.series : [];

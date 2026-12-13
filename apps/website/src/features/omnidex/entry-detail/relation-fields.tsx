@@ -34,13 +34,13 @@ export function collectionMembers(
   kind: CollectionMemberKind,
   items: readonly EntrySummary[] | null,
 ): { fields: DetailField[]; sections: DetailSection[] } {
-  const { group, anchor, unit } = collectionLabels[kind];
+  const { group, anchor } = collectionLabels[kind];
   const title = m.group_members({ group });
   return {
     fields: [
       quantityField(
         m.label_about_members(),
-        items === null ? m.not_confirmed() : `${items.length} ${unit}`,
+        items === null ? m.not_confirmed() : items.length,
         anchor,
       ),
     ],

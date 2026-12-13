@@ -62,12 +62,9 @@ export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
           {name}
         </h2>
         {componentIds === null ? null : (
-          <span className="flex items-baseline gap-1 text-xs font-medium">
-            <strong className="text-[min(8cqw,1rem)] leading-tight font-bold tabular-nums">
-              {componentIds.length}
-            </strong>
-            {m.label_unit_clothing()}
-          </span>
+          <strong className="text-[min(8cqw,1rem)] leading-tight font-bold tabular-nums">
+            {m.collection_size({ count: componentIds.length })}
+          </strong>
         )}
       </div>
       {rarity === null ? null : (

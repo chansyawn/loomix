@@ -81,12 +81,7 @@ export function OmnidexPage({
           />
         }
       />
-      <ListResultsSummary
-        total={result.total}
-        unit={m.label_unit_records()}
-        chips={chips}
-        onClear={clearFilters}
-      />
+      <ListResultsSummary total={result.total} chips={chips} onClear={clearFilters} />
       <div className="contents **:data-[slot=card-face]:scale-85 **:data-[slot=card-face]:rotate-15">
         <ListResults
           layout={layout}

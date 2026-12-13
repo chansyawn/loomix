@@ -22,8 +22,8 @@ export const pages = {
   "/starsea": [() => catalogSection(m.search_islet()), m.seo_starsea],
   "/vignettes": [() => catalogSection(m.nav_vignettes()), m.seo_vignettes],
   "/flowers": [m.seo_flowers_title, m.seo_flowers],
-  "/hair-dyeing": [m.seo_hair_dyeing_title, m.seo_hair_dyeing],
-  "/fertilizer": [m.seo_fertilizer_title, m.seo_fertilizer],
+  "/hair-dyeing": [m.nav_hair_dyeing, m.seo_hair_dyeing],
+  "/fertilizer": [m.fertilizer_calculator, m.seo_fertilizer],
 } as const satisfies Partial<Record<keyof FileRoutesByTo, readonly [() => string, () => string]>>;
 
 export type DetailPath = `/${"omnidex" | "neighbors" | "islets" | "vignettes"}/${number}`;

@@ -16,7 +16,6 @@ import { FilterPanel, type FilterGroup } from "./filters/filter-panel";
 export type ListPresentation<View extends string> = {
   title: string;
   tabs: PageTab<View>[];
-  unit: string;
   searchLabel: string;
   placeholder: string;
   options: Record<string, string>;
@@ -53,8 +52,7 @@ export function OmnidexList<
   renderCard: (row: Row) => ReactNode;
 }) {
   const layoutState = useListLayout();
-  const { title, tabs, searchLabel, placeholder, options, unit, grid, virtualCardSize } =
-    presentation;
+  const { title, tabs, searchLabel, placeholder, options, grid, virtualCardSize } = presentation;
   const { view } = search;
   const label = tabs.find((tab) => tab.value === view)!.label;
   const { groups, rows, total } = result;
@@ -97,7 +95,6 @@ export function OmnidexList<
       />
       <ListResultsSummary
         total={total}
-        unit={unit}
         chips={listFilterChips(groups, search, onFilter)}
         onClear={clearFilters}
       />

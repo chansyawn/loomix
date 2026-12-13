@@ -134,7 +134,7 @@ describe("dish recipe presentation", () => {
     );
 
     if (view?.kind !== "tags") throw new Error("Expected tag slot");
-    expect(conditionText(view.conditionTokens)).toBe("( 蔬菜 或 紫色 ) 且 未收录类别");
+    expect(conditionText(view.conditionTokens)).toBe("( 蔬菜 或 紫色 ) 且 类别未知");
     expect(view?.conditionTokens.at(-1)).toMatchObject({ kind: "tag", resolved: false });
   });
 

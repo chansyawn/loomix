@@ -20,7 +20,7 @@ export function clothingTableColumns(
 
       numericColumn("members", m.label_about_members(), 128, (record) =>
         "componentIds" in record && record.componentIds !== null
-          ? m.clothing_count({ count: record.componentIds.length })
+          ? String(record.componentIds.length)
           : null,
       ),
     ];
@@ -41,7 +41,7 @@ export function clothingTableColumns(
       textColumn("bodyTypes", m.body_types(), 176, (record) =>
         "bodyTypes" in record ? formatNeighborOutfitBodyTypes(record.bodyTypes) : null,
       ),
-      numericColumn("price", m.configured_price(), 176, (record) =>
+      numericColumn("price", m.purchase_offer(), 176, (record) =>
         "priceLabel" in record ? record.priceLabel : null,
       ),
     ];

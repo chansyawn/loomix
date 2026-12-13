@@ -18,27 +18,22 @@ export const tabs = (): PageTab<View>[] => [
 export function listPresentation(view: View) {
   const entry = {
     items: {
-      unit: m.label_unit_clothing(),
       searchLabel: m.clothing_search(),
       placeholder: m.clothing_placeholder(),
     },
     outfits: {
-      unit: m.label_unit_outfits(),
       searchLabel: m.outfit_search(),
       placeholder: m.outfit_placeholder(),
     },
     appearances: {
-      unit: m.label_unit_appearances(),
       searchLabel: m.appearance_search(),
       placeholder: m.appearance_placeholder(),
     },
     neighborOutfit: {
-      unit: m.label_unit_neighbor_outfits(),
       searchLabel: m.neighbor_outfit_search(),
       placeholder: m.neighbor_outfit_placeholder(),
     },
     toolSkins: {
-      unit: m.label_unit_tool_skins(),
       searchLabel: m.tool_skin_search(),
       placeholder: m.tool_skin_placeholder(),
     },

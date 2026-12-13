@@ -93,9 +93,7 @@ describe("ingredient relationships", () => {
         data.tagSource.byId,
       ),
     ).toBe("（番茄 或 水果类） 且 特优");
-    expect(ingredientConditionLabel(categoryExpression(999), data.tagSource.byId)).toBe(
-      "未收录类别",
-    );
+    expect(ingredientConditionLabel(categoryExpression(999), data.tagSource.byId)).toBe("类别未知");
   });
 
   it("按当前语言连接食材条件并保留嵌套分组", () => {

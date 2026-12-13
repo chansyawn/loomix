@@ -91,7 +91,7 @@ describe("creatures details", () => {
     expect(groups).toMatchObject([
       { title: "基础信息" },
       {
-        title: "获取与条件",
+        title: "获取方式与条件",
         fields: [
           { label: "地区", value: "全地区" },
           { label: "出没地", value: "河流、湖泊" },

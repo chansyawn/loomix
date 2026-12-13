@@ -1,6 +1,10 @@
 import { m } from "@/paraglide/messages.js";
 import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
-import { textColumn, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
+import {
+  numericColumn,
+  textColumn,
+  type ListColumn,
+} from "@/features/wiki-pages/list-page/table-columns";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { vignetteCardPresentation } from "./vignette-card";
 import { siteLabels, type VignetteSummary } from "./view";
@@ -34,7 +38,7 @@ export function vignetteColumns(): ListColumn<VignetteSummary>[] {
       ),
     },
     textColumn("size", m.size(), 110, (entry) => entry.size),
-    textColumn("stars", m.star_rank(), 80, (entry) => m.readable_stars({ stars: entry.stars })),
+    numericColumn("stars", m.star_rank(), 80, (entry) => entry.stars),
     textColumn("terrain", m.terrain(), 90, (entry) => entry.terrain),
   ];
 }
