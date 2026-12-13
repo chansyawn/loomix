@@ -47,9 +47,9 @@ function PlacementNotes({ requirement, position }: { requirement: Requirement; p
   if ((!examples.length || duplicate) && !sizeLabel && !support && !instructions.length)
     return null;
   return (
-    <div className="grid gap-1 px-4 pb-3 text-sm/6 text-muted-foreground">
+    <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs/5 wrap-anywhere text-muted-foreground @xl:col-span-1 @xl:col-start-2 @xl:row-start-1 @xl:gap-x-4 @xl:text-sm/6 [&_a]:relative">
       {!!examples.length && !duplicate && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-1 @xl:gap-x-2">
           {m.example()}
           {examples.map(({ item, quantity }, index) => (
             <PlacementItem key={`${item.id}-${index}`} item={item} quantity={quantity} />
@@ -95,50 +95,53 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
           onValueChange={setKeyword}
         />
       )}
-      <Accordion multiple {...expansion}>
+      <Accordion multiple className="@container" {...expansion}>
         {requirements.map((requirement, index) => {
           const { target, quantity } = requirement;
           const position = index + 1;
           const anchor = gameplayAnchor("requirement", position);
-          const notes = <PlacementNotes requirement={requirement} position={position} />;
           const items = results.get(position);
-          if (target.kind === "item" || !items)
-            return (
-              <div id={anchor} key={anchor} className="text-sm not-last:border-b">
-                <div className="flex min-h-12 items-center gap-2 px-4 py-2 font-medium">
-                  {target.kind === "item" && target.item ? (
-                    <PlacementItem item={target.item} quantity={quantity} />
+          const row = (
+            <div className="relative grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-2 text-sm has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-ring has-[button:focus-visible]:ring-inset @xl:grid-cols-[30%_minmax(0,1fr)_auto]">
+              <div className="flex min-w-0 items-center gap-2 font-medium wrap-anywhere">
+                {target.kind === "item" && target.item ? (
+                  <PlacementItem item={target.item} quantity={quantity} />
+                ) : (
+                  <>
+                    {target.kind === "tags" ? target.name : m.unknown_item()}
+                    <RelationQuantity value={quantity} />
+                  </>
+                )}
+              </div>
+              {target.kind === "tags" && (
+                <div className="-col-start-2 row-start-1 text-xs text-muted-foreground tabular-nums">
+                  {items ? (
+                    <AccordionTrigger className="static -my-2 -me-4 items-center after:absolute after:inset-0">
+                      <span className="text-xs font-normal" aria-live="polite">
+                        <span className="sr-only">
+                          {m.matching_items_label({ label: target.name })}
+                        </span>
+                        {search && `${items.length} / `}
+                        {target.matches.length}
+                      </span>
+                    </AccordionTrigger>
                   ) : (
-                    <>
-                      {target.kind === "tags" ? target.name : m.unknown_item()}{" "}
-                      <RelationQuantity value={quantity} />
-                    </>
-                  )}
-                  {target.kind === "tags" && (
-                    <span className="ms-auto text-xs text-muted-foreground">
-                      {m.matching_items()} 0
-                    </span>
+                    <span>{m.matching_items()} 0</span>
                   )}
                 </div>
-                {notes}
+              )}
+              <PlacementNotes requirement={requirement} position={position} />
+            </div>
+          );
+          if (target.kind === "item" || !items)
+            return (
+              <div id={anchor} key={anchor} className="not-last:border-b">
+                {row}
               </div>
             );
           return (
             <AccordionItem key={anchor} id={anchor} value={anchor}>
-              <AccordionTrigger className="min-h-12 items-center">
-                <span className="flex min-w-0 flex-1 items-center gap-2 wrap-anywhere">
-                  {target.name} <RelationQuantity value={quantity} />
-                  <span
-                    className="ms-auto shrink-0 text-xs font-normal text-muted-foreground tabular-nums"
-                    aria-live="polite"
-                  >
-                    <span className="sr-only">{m.matching_items()}</span>
-                    {search && `${items.length} / `}
-                    {target.matches.length}
-                  </span>
-                </span>
-              </AccordionTrigger>
-              {notes}
+              {row}
               <AccordionContent>
                 {items.length ? (
                   <ul
