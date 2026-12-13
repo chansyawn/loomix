@@ -1,11 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Locale } from "../src/features/localization/locales.ts";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
-import { compileMessages } from "../paraglide.config.ts";
+import { createServer, type ViteDevServer } from "vite";
+import { compile } from "@inlang/paraglide-js";
+import { paraglideOptions } from "../paraglide.config.ts";
 import { encodeViewFiles } from "./resource-views/files.ts";
 import { z } from "zod";
 import { DatasetSchema, parseDataset } from "@loomix/schema/dataset";
@@ -41,24 +42,25 @@ export async function generateResourceViews(
   const imageIndex = parseImageIndex(JSON.parse(indexBytes.toString("utf8")));
   const { datasetId, locale } = dataset.context;
   if (locale !== "zh-CN") throw new Error("主资料语言必须为 zh-CN");
-  await compileMessages();
   const website = fileURLToPath(new URL("../", import.meta.url));
-  const server = await createServer({
-    root: website,
-    configFile: false,
-    envDir: false,
-    server: { middlewareMode: true, watch: null, ws: false },
-    resolve: { tsconfigPaths: true },
-  });
+  const workspace = await mkdtemp(path.join(website, "node_modules/.loomix-views-"));
+  let server: ViteDevServer | undefined;
   try {
-    const runtime = (await server.ssrLoadModule(
-      "/src/paraglide/runtime.js",
-    )) as typeof import("../src/paraglide/runtime.js");
-    const scope = new AsyncLocalStorage<{ locale?: Locale; origin?: string }>();
-    runtime.overwriteServerAsyncLocalStorage(scope);
-    const { deriveWebsiteViews } = (await server.ssrLoadModule(
+    const outdir = path.join(workspace, "paraglide");
+    await compile({ ...paraglideOptions, outdir, emitTsDeclarations: false });
+    server = await createServer({
+      root: website,
+      cacheDir: path.join(workspace, "vite"),
+      configFile: false,
+      envDir: false,
+      server: { middlewareMode: true, watch: null, ws: false },
+      resolve: { tsconfigPaths: true, alias: { "@/paraglide": outdir } },
+    });
+    const { deriveWebsiteViews, overwriteServerAsyncLocalStorage } = (await server.ssrLoadModule(
       "/scripts/resource-views/derive.ts",
     )) as typeof import("./resource-views/derive.ts");
+    const scope = new AsyncLocalStorage<{ locale?: Locale; origin?: string }>();
+    overwriteServerAsyncLocalStorage(scope);
     const files: WebsiteResourceManifest["views"]["files"] = [];
     const createdDirectories = new Set<string>();
     const translations = await Promise.all(
@@ -175,7 +177,11 @@ export async function generateResourceViews(
       JSON.stringify(manifest, null, 2) + "\n",
     );
   } finally {
-    await server.close();
+    try {
+      await server?.close();
+    } finally {
+      await rm(workspace, { recursive: true, force: true });
+    }
   }
 }
 

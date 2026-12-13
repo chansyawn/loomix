@@ -45,7 +45,9 @@
 ## 多语言
 
 - 添加文案前先核对使用场景。同一简中文本在不同场景可能对应不同译法。游戏界面已有的固定文案按[客户端固定文案](../../tools/extraction/README.md#客户端固定文案)同步，不直接修改 [messages/client](messages/client/)。
-- 网站自有文案在 [messages](messages/) 下按[界面语言](src/features/localization/locales.ts)维护同名消息。把变量作为具名参数传入完整句子，让各语言决定语序、单位与空格。[Paraglide 配置](paraglide.config.ts)在编译前检查来源冲突、缺译和参数一致性。
+- 网站自有文案在 [messages](messages/) 下按[界面语言](src/features/localization/locales.ts)维护同名消息。把变量作为具名参数传入完整句子，让各语言决定语序、单位与空格。
+- 修改文案后运行 `vp run website#check-i18n` 检查来源、缺译和参数。该检查已纳入 `vp run ready` 和部署验证。开发时热更新成功不代表翻译完整。
+- 清理文案时用 `vp run website#audit-unused-messages` 查找未使用的消息。分析不完整时工具会保留诊断并跳过未使用判定，需核对源码引用后再删除。
 - 站名取意于「种星人的手帐」，中文简作「种星手帐」。新增语言时，先从客户端核对当地玩家称谓（可查 1.0.0 版 TextMap 的 `294746520`「种星人默认头像」），再按当地习惯表达「手帐」。完整站名属于网站自有文案，`site_name` 与 `site_title` 中的品牌名保持一致。
 - 组件或函数在使用时读取消息，资料投影在目标语言上下文中运行。切换语言时检查页面文案、列表筛选和详情链接，避免复用上一种语言的结果。
 - [路由器](src/router.tsx)处理语言前缀，[服务端](src/server.ts)通过 Paraglide 为无前缀导航协商语言。分享指定语言的页面时保留前缀。安装名称与启动地址由[对应语言的应用清单](src/features/install-app/manifest.ts)提供。

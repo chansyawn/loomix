@@ -24,6 +24,8 @@ import { projectPlantsView } from "@/features/plants/data";
 import { projectDishesBrowser, projectDishesView } from "@/features/dishes/data";
 import { verifyOmnidexNavigation, verifyEncounterNavigation } from "./navigation";
 
+export { overwriteServerAsyncLocalStorage } from "@/paraglide/runtime.js";
+
 export function* deriveWebsiteViews({
   dataset,
   imageIndex,

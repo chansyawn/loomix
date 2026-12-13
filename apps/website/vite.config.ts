@@ -1,4 +1,5 @@
-import { paraglide } from "./paraglide.config.ts";
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import { paraglideOptions } from "./paraglide.config.ts";
 import { defineConfig } from "vite-plus";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -28,6 +29,17 @@ const config = defineConfig(({ mode, command }) => {
     envDir: repoRoot,
     run: {
       tasks: {
+        "check-i18n": {
+          command: [
+            "node scripts/check-message-sources.ts",
+            "inlang check --project ./project.inlang --missing-translations --empty-translations --empty-variants --missing-variables --unknown-variables --missing-markup --missing-variants --missing-selectors",
+          ],
+          cache: false,
+        },
+        "audit-unused-messages": {
+          command: "inlang check --project ./project.inlang --unused-messages --source src scripts",
+          cache: false,
+        },
         "verify-build": { command: "node scripts/verify-build.ts", cache: false },
         "verify-contracts": { command: "node scripts/verify-contracts.ts", cache: false },
         deploy: {
@@ -38,6 +50,7 @@ const config = defineConfig(({ mode, command }) => {
         verify: {
           command: [
             "vp check",
+            "vp run website#check-i18n",
             "vp run test",
             "vp run website#build",
             "vp run website#verify-build",
@@ -105,7 +118,7 @@ const config = defineConfig(({ mode, command }) => {
         },
         resources.source === "local" &&
           localResources(resources.directory, resources.resourceRoot, resources.packageId),
-        paraglide(),
+        paraglideVitePlugin(paraglideOptions),
         tailwindcss(),
         mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
         tanstackStart(),
