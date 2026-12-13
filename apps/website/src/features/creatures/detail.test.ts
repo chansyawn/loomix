@@ -91,10 +91,13 @@ describe("creatures details", () => {
     expect(groups).toMatchObject([
       { title: "基础信息" },
       {
-        title: "获取与出没",
+        title: "获取与条件",
         fields: [
           { label: "地区", value: "全地区" },
           { label: "出没地", value: "河流、湖泊" },
+          { label: "活跃季节", value: "春、夏" },
+          { label: "出没时间", kind: "content" },
+          { label: "活跃天气", value: null },
           {
             kind: "inlineEntries",
             label: "出没星屿",
@@ -112,12 +115,9 @@ describe("creatures details", () => {
             ],
           },
           { label: "特产来源" },
-          { label: "活跃季节", value: "春、夏" },
-          { label: "出没时间", kind: "content" },
-          { label: "活跃天气", value: null },
         ],
       },
-      preferences,
+      { title: "关联条目", fields: preferences.fields },
     ]);
   });
   it("accepts positive safe integer IDs and rejects malformed addresses", () => {

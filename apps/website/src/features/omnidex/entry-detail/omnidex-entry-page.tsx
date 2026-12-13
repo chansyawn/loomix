@@ -136,10 +136,7 @@ export function OmnidexEntryPage({
         title={entry.name}
         titleLeading={entry.rarity !== null && <RarityMarker rarity={entry.rarity} />}
         titleMetadata={
-          <OmnidexTitleMetadata
-            row={entry}
-            classification={entry.utilityItem ? m.utility_item() : classification}
-          />
+          <OmnidexTitleMetadata row={entry} classification={classification} overview={overview} />
         }
         description={
           !related?.fertilizer.product &&
@@ -151,7 +148,11 @@ export function OmnidexEntryPage({
         }
         fieldGroups={groups}
         sections={detailSections}
-        relatedNavigation={omnidexEntryNavigation(model.navigation, origin)}
+        relatedNavigation={
+          entry.memberKind
+            ? undefined
+            : omnidexEntryNavigation(model.navigation, origin, presentation)
+        }
       />
     </div>
   );

@@ -1,6 +1,5 @@
 import { m } from "@/paraglide/messages.js";
 import { ArrowRightIcon } from "lucide-react";
-import { Fragment } from "react";
 import {
   GameplayRelationItem,
   RelationQuantity,
@@ -84,17 +83,19 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
           </figure>
         ))}
       </div>
-      {stages.map((stage) => (
-        <Fragment key={stage.id}>
-          {stage.description && (
-            <p className="text-sm/6 wrap-anywhere whitespace-pre-line text-muted-foreground">
-              <span className="sr-only">{m.field_prefix({ label: stage.name })}</span>
-              {stage.description}
-            </p>
-          )}
-          {stage.upgrade && <HouseUpgradeRequirements upgrade={stage.upgrade} />}
-        </Fragment>
-      ))}
+      {stages
+        .filter((stage) => stage.description || stage.upgrade)
+        .map((stage) => (
+          <section key={stage.id} className="grid gap-2">
+            <h3 className="text-sm font-medium">{stage.name}</h3>
+            {stage.description && (
+              <p className="text-sm/6 wrap-anywhere whitespace-pre-line text-muted-foreground">
+                {stage.description}
+              </p>
+            )}
+            {stage.upgrade && <HouseUpgradeRequirements upgrade={stage.upgrade} />}
+          </section>
+        ))}
     </div>
   );
 }

@@ -1,8 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { useState, type ReactNode } from "react";
-import { InfoIcon } from "lucide-react";
-import { Button } from "@/ui/components/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
+import type { ReactNode } from "react";
 import { DetailFieldList } from "./detail-field-list";
 import type { DetailFieldGroup } from "./field-model";
 export type { DetailField, DetailFieldGroup } from "./field-model";
@@ -11,7 +8,7 @@ export function DetailTitleMetadata({
   category,
   children,
 }: {
-  category: string;
+  category: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -26,23 +23,6 @@ export function DetailTitleMetadata({
   );
 }
 
-export function TitleHint({ title, hint }: { title: string; hint: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Tooltip open={open} onOpenChange={setOpen}>
-      <TooltipTrigger
-        aria-label={m.field_explanation({ title })}
-        closeOnClick={false}
-        onClick={() => setOpen(true)}
-        render={<Button variant="ghost" size="icon-xs" />}
-      >
-        <InfoIcon aria-hidden="true" />
-      </TooltipTrigger>
-      <TooltipContent>{hint}</TooltipContent>
-    </Tooltip>
-  );
-}
-
 export function DetailFields({ groups }: { groups: readonly DetailFieldGroup[] }) {
   return groups.map((group) => {
     const fields = group.fields.filter(({ value }) =>
@@ -54,13 +34,10 @@ export function DetailFields({ groups }: { groups: readonly DetailFieldGroup[] }
         key={group.title}
         id={group.anchor}
         aria-label={group.title}
-        className="grid min-w-0 gap-1 first-of-type:border-t first-of-type:pt-3"
+        className="grid min-w-0 gap-1 not-first-of-type:border-t not-first-of-type:pt-3"
       >
-        <div className="flex items-start gap-1 pt-1 text-muted-foreground">
-          <h2 className="text-sm font-medium">{group.title}</h2>
-          {group.titleHint && <TitleHint title={group.title} hint={group.titleHint} />}
-        </div>
-        <DetailFieldList fields={fields} maxColumns={group.maxColumns} />
+        {group.titleHint && <p className="text-xs text-muted-foreground">{group.titleHint}</p>}
+        <DetailFieldList fields={fields} />
       </section>
     );
   });

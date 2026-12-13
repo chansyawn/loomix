@@ -10,9 +10,7 @@ export function miscellaneousDetailPresentation(detail: {
   sourceTrees: MiscellaneousDetail["sourceTrees"];
 }): OmnidexDetailPresentation {
   const fields: DetailField[] = [];
-  addRelationField(fields, m.source_tree(), "miscellaneous-source-trees", detail.sourceTrees, {
-    collapsible: false,
-  });
+  addRelationField(fields, m.source_tree(), "miscellaneous-source-trees", detail.sourceTrees);
   return {
     image: <ResourceImage image={detail.record.image} alt={detail.record.name} eager />,
     sourceFields: fields,

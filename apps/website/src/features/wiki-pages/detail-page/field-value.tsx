@@ -64,7 +64,7 @@ export function FieldValue({ field }: { field: DetailField }) {
             <li className="flex min-h-8 items-center" key={key}>
               <Badge
                 variant="secondary"
-                className="h-6"
+                className="min-h-6 max-w-full wrap-anywhere whitespace-normal"
                 render={destination && <Link {...destination} />}
               >
                 {name}

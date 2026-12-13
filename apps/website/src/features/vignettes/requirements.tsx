@@ -1,221 +1,167 @@
+import { useState } from "react";
 import { m } from "@/paraglide/messages.js";
-import { ChevronDownIcon } from "lucide-react";
-import { relatedItemLocation } from "@/features/omnidex/entry-location";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/ui/components/accordion";
+import { SearchInput } from "@/ui/components/search-input";
+import { createNameMatcher } from "@/features/name-search/matcher";
 import {
   gameplayAnchor,
   useGameplayAccordion,
 } from "@/features/omnidex/entry-detail/gameplay-anchors";
+import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import {
   GameplayRelationItem,
   RelationQuantity,
 } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
-import { Button } from "@/ui/components/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/ui/components/table";
 import type { VignetteDetail } from "./view";
 
 type Requirement = VignetteDetail["requirements"][number];
 type DisplayItem = Extract<Requirement["target"], { kind: "tags" }>["matches"][number];
 
-const columns = [
-  {
-    get label() {
-      return m.search_item();
-    },
-    className: "w-1/3",
-  },
-  {
-    get label() {
-      return m.example();
-    },
-    className: "w-44",
-  },
-  {
-    get label() {
-      return m.placement_rules();
-    },
-  },
-];
-
-function MatchingItems({ id, label, items }: { id: string; label: string; items: DisplayItem[] }) {
+function PlacementItem({ item, quantity }: { item: DisplayItem; quantity?: number }) {
+  const destination = relatedItemLocation(item);
   return (
-    <ul
-      id={id}
-      aria-label={m.matching_items_label({ label })}
-      tabIndex={0}
-      className="sticky inset-s-0 grid max-h-80 w-[100cqi] scrollbar-gutter-both grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2 overflow-y-auto overscroll-y-contain py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-    >
-      {items.map((item) => (
-        <li key={item.id} className="min-w-0">
-          <GameplayRelationItem
-            name={item.name}
-            media={cardFaceMedia(item.image, item.card?.face)}
-            note={relatedItemLocation(item) ? undefined : m.no_entry()}
-            destination={relatedItemLocation(item)}
-          />
-        </li>
-      ))}
-    </ul>
+    <GameplayRelationItem
+      name={item.name}
+      media={cardFaceMedia(item.image, item.card?.face)}
+      note={destination ? undefined : m.no_entry()}
+      trailing={quantity !== undefined && <RelationQuantity value={quantity} />}
+      variant={quantity === undefined ? "default" : "inline"}
+      destination={destination}
+    />
   );
 }
 
-function RequirementRows({
-  requirement: { target, support, sizeLabel, quantity, examples, instructions },
-  position,
-  anchor,
-  open,
-  onToggle,
-}: {
-  requirement: Requirement;
-  position: number;
-  anchor: string;
-  open: boolean;
-  onToggle: () => void;
-}) {
-  const panel = `${anchor}-matches`;
-  const name = target.kind === "item" ? (target.item?.name ?? m.unknown_item()) : target.name;
-  const matches = target.kind === "tags" ? target.matches : [];
-  const matchCount = matches.length;
-  const expanded = matchCount > 0 && open;
-
+function PlacementNotes({ requirement, position }: { requirement: Requirement; position: number }) {
+  const { target, quantity, examples, sizeLabel, support, instructions } = requirement;
+  const duplicate =
+    target.kind === "item" &&
+    examples.length === 1 &&
+    examples[0].item.id === target.item?.id &&
+    examples[0].quantity === quantity;
+  if ((!examples.length || duplicate) && !sizeLabel && !support && !instructions.length)
+    return null;
   return (
-    <>
-      <TableRow id={anchor}>
-        <TableHead scope="row" className="h-auto wrap-anywhere whitespace-normal">
-          <div className="flex items-center gap-1">
-            <span className="min-w-0 font-semibold">
-              {name} <span className="whitespace-nowrap tabular-nums">x{quantity}</span>
-            </span>
-            {matchCount > 0 ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                aria-label={m.toggle_matching_items({
-                  action: expanded ? m.collapse() : m.expand(),
-                  name,
-                  count: matchCount,
-                })}
-                aria-expanded={expanded}
-                aria-controls={expanded ? panel : undefined}
-                onClick={onToggle}
-              >
-                <span className="tabular-nums">{matchCount}</span>
-                <ChevronDownIcon
-                  data-icon="inline-end"
-                  aria-hidden="true"
-                  className="group-aria-expanded/button:rotate-180"
-                />
-              </Button>
-            ) : target.kind === "tags" ? (
-              <span className="text-xs text-muted-foreground tabular-nums">
-                <span className="sr-only">{m.matching_items()}</span>
-                {matchCount}
-              </span>
-            ) : null}
-          </div>
-        </TableHead>
-        <TableCell>
-          {examples.length ? (
-            <ul className="flex flex-col gap-1.5">
-              {examples.map(({ item, quantity: exampleQuantity }, exampleIndex) => (
-                <li key={`${item.id}-${exampleIndex}`}>
-                  <GameplayRelationItem
-                    name={item.name}
-                    media={cardFaceMedia(item.image, item.card?.face)}
-                    trailing={<RelationQuantity value={exampleQuantity} />}
-                    variant="inline"
-                    destination={relatedItemLocation(item)}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <span className="text-muted-foreground">—</span>
-          )}
-        </TableCell>
-        <TableCell className="wrap-anywhere whitespace-normal">
-          {sizeLabel || support || instructions.length ? (
-            <ul className="flex flex-col gap-1">
-              {sizeLabel && (
-                <li>
-                  {m.size()} {sizeLabel}
-                </li>
-              )}
-              {support && (
-                <li id={gameplayAnchor("vignette-support", position)}>
-                  {m.put_on_support({ support })}
-                </li>
-              )}
-              {instructions.map((instruction) => (
-                <li key={instruction}>{instruction}</li>
-              ))}
-            </ul>
-          ) : (
-            <span className="text-muted-foreground">—</span>
-          )}
-        </TableCell>
-      </TableRow>
-      {expanded && (
-        <TableRow>
-          <td colSpan={columns.length}>
-            <MatchingItems id={panel} label={name} items={matches} />
-          </td>
-        </TableRow>
+    <div className="grid gap-1 px-4 pb-3 text-sm/6 text-muted-foreground">
+      {!!examples.length && !duplicate && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {m.example()}
+          {examples.map(({ item, quantity }, index) => (
+            <PlacementItem key={`${item.id}-${index}`} item={item} quantity={quantity} />
+          ))}
+        </div>
       )}
-    </>
+      {sizeLabel && (
+        <p>
+          {m.size()} {sizeLabel}
+        </p>
+      )}
+      {support && (
+        <p id={gameplayAnchor("vignette-support", position)}>{m.put_on_support({ support })}</p>
+      )}
+      {instructions.map((instruction) => (
+        <p key={instruction}>{instruction}</p>
+      ))}
+    </div>
   );
 }
 
 export function VignetteRequirements({ requirements }: { requirements: Requirement[] }) {
-  const expansion = useGameplayAccordion(
-    "requirement",
-    requirements.map((_, index) => index + 1),
-  );
-
+  const [keyword, setKeyword] = useState("");
+  const search = keyword.trim();
+  const matches = createNameMatcher(search);
+  const positions = requirements.map((_, index) => index + 1);
+  const results = new Map<number, DisplayItem[]>();
+  for (const [index, { target }] of requirements.entries()) {
+    if (target.kind === "tags" && target.matches.length)
+      results.set(
+        index + 1,
+        search ? target.matches.filter((item) => matches(item.name)) : target.matches,
+      );
+  }
+  const expansion = useGameplayAccordion("requirement", positions, keyword, results);
   return (
-    <div className="@container min-w-0">
-      <Table aria-label={m.vignette_requirements()} className="min-w-md table-fixed">
-        <TableHeader>
-          <TableRow>
-            {columns.map(({ label, className }) => (
-              <TableHead key={label} scope="col" className={className}>
-                {label}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {requirements.map((requirement, index) => {
-            const position = index + 1;
-            const anchor = gameplayAnchor("requirement", position);
-            const open = expansion.value.includes(anchor);
+    <div className="grid min-w-0 gap-2">
+      {results.size > 0 && (
+        <SearchInput
+          ariaLabel={m.item_search_name()}
+          placeholder={m.item_search_name()}
+          value={keyword}
+          onValueChange={setKeyword}
+        />
+      )}
+      <Accordion multiple {...expansion}>
+        {requirements.map((requirement, index) => {
+          const { target, quantity } = requirement;
+          const position = index + 1;
+          const anchor = gameplayAnchor("requirement", position);
+          const notes = <PlacementNotes requirement={requirement} position={position} />;
+          const items = results.get(position);
+          if (target.kind === "item" || !items)
             return (
-              <RequirementRows
-                key={anchor}
-                requirement={requirement}
-                position={position}
-                anchor={anchor}
-                open={open}
-                onToggle={() =>
-                  expansion.onValueChange(
-                    open
-                      ? expansion.value.filter((id) => id !== anchor)
-                      : [...expansion.value, anchor],
-                  )
-                }
-              />
+              <div id={anchor} key={anchor} className="text-sm not-last:border-b">
+                <div className="flex min-h-12 items-center gap-2 px-4 py-2 font-medium">
+                  {target.kind === "item" && target.item ? (
+                    <PlacementItem item={target.item} quantity={quantity} />
+                  ) : (
+                    <>
+                      {target.kind === "tags" ? target.name : m.unknown_item()}{" "}
+                      <RelationQuantity value={quantity} />
+                    </>
+                  )}
+                  {target.kind === "tags" && (
+                    <span className="ms-auto text-xs text-muted-foreground">
+                      {m.matching_items()} 0
+                    </span>
+                  )}
+                </div>
+                {notes}
+              </div>
             );
-          })}
-        </TableBody>
-      </Table>
+          return (
+            <AccordionItem key={anchor} id={anchor} value={anchor}>
+              <AccordionTrigger className="min-h-12 items-center">
+                <span className="flex min-w-0 flex-1 items-center gap-2 wrap-anywhere">
+                  {target.name} <RelationQuantity value={quantity} />
+                  <span
+                    className="ms-auto shrink-0 text-xs font-normal text-muted-foreground tabular-nums"
+                    aria-live="polite"
+                  >
+                    <span className="sr-only">{m.matching_items()}</span>
+                    {search && `${items.length} / `}
+                    {target.matches.length}
+                  </span>
+                </span>
+              </AccordionTrigger>
+              {notes}
+              <AccordionContent>
+                {items.length ? (
+                  <ul
+                    aria-label={m.matching_items_label({ label: target.name })}
+                    tabIndex={0}
+                    className="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2 overflow-y-auto overscroll-contain rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {items.map((item) => (
+                      <li key={item.id} className="min-w-0">
+                        <PlacementItem item={item} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    {m.list_no_matches({ title: m.search_item() })}
+                  </p>
+                )}
+              </AccordionContent>
+            </AccordionItem>
+          );
+        })}
+      </Accordion>
     </div>
   );
 }

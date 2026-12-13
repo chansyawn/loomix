@@ -149,23 +149,6 @@ export function DishRecipeSlots({
   );
   const [keyword, setKeyword] = useState("");
   const [sort, setSort] = useState<RecipeCandidateSort>("original");
-  const expansion = useGameplayAccordion(
-    "slot",
-    slots.map((slot) => slot.position),
-  );
-  const [searchExpansion, setSearchExpansion] = useState({
-    hash: expansion.hash,
-    overrides: new Map<string, boolean>(),
-  });
-  if (searchExpansion.hash !== expansion.hash) {
-    const overrides = new Map(searchExpansion.overrides);
-    if (expansion.target) overrides.delete(expansion.target);
-    setSearchExpansion({ hash: expansion.hash, overrides });
-  }
-
-  if (!slots.length)
-    return <p className="text-sm text-muted-foreground">{m.unconfirmed_ingredients()}</p>;
-
   const searching = keyword.trim() !== "";
   const query = recipeCandidateQuery(keyword, sort, (id) => prices?.byItem[id]?.price);
   const matchesByPosition = new Map(
@@ -173,15 +156,14 @@ export function DishRecipeSlots({
       slot.kind === "tags" ? [[slot.position, query(slot.candidates)] as const] : [],
     ),
   );
-  const value = searching
-    ? Array.from(matchesByPosition).flatMap(([position, matches]) => {
-        const anchor = gameplayAnchor("slot", position);
-        const open =
-          searchExpansion.overrides.get(anchor) ??
-          (expansion.value.includes(anchor) || matches.length > 0);
-        return open ? [anchor] : [];
-      })
-    : expansion.value;
+  const expansion = useGameplayAccordion(
+    "slot",
+    slots.map((slot) => slot.position),
+    keyword,
+    matchesByPosition,
+  );
+  if (!slots.length)
+    return <p className="text-sm text-muted-foreground">{m.unconfirmed_ingredients()}</p>;
   const hasCandidates = slots.some((slot) => slot.kind === "tags" && slot.candidates.length > 0);
   const matchCount = Array.from(matchesByPosition.values()).reduce(
     (count, items) => count + items.length,
@@ -197,11 +179,7 @@ export function DishRecipeSlots({
               ariaLabel={m.recipe_candidate_search()}
               placeholder={m.recipe_candidate_search()}
               value={keyword}
-              onValueChange={(next) => {
-                setKeyword(next);
-                if (!next.trim())
-                  setSearchExpansion({ hash: expansion.hash, overrides: new Map() });
-              }}
+              onValueChange={setKeyword}
             />
             <Select
               items={sortOptions}
@@ -229,20 +207,7 @@ export function DishRecipeSlots({
           </span>
         </div>
       )}
-      <Accordion
-        multiple
-        value={value}
-        onValueChange={(next) => {
-          if (!searching) {
-            expansion.onValueChange(next);
-            return;
-          }
-          const overrides = new Map(searchExpansion.overrides);
-          for (const anchor of value) if (!next.includes(anchor)) overrides.set(anchor, false);
-          for (const anchor of next) if (!value.includes(anchor)) overrides.set(anchor, true);
-          setSearchExpansion({ hash: expansion.hash, overrides });
-        }}
-      >
+      <Accordion multiple {...expansion}>
         {slots.map((slot) => {
           const anchor = gameplayAnchor("slot", slot.position);
           const label = (
@@ -266,6 +231,18 @@ export function DishRecipeSlots({
               </div>
             );
           const matches = matchesByPosition.get(slot.position) ?? [];
+          if (slot.candidates.length === 1 && !searching)
+            return (
+              <div
+                key={anchor}
+                id={anchor}
+                className="flex flex-wrap items-center gap-2 px-4 py-2.5 text-sm not-last:border-b"
+              >
+                {label}
+                <ConditionSummary slot={slot} />
+                <RecipeIngredient item={slot.candidates[0]} prices={prices} inline />
+              </div>
+            );
           return (
             <AccordionItem key={anchor} id={anchor} value={anchor}>
               <AccordionTrigger className="min-h-12 items-center">

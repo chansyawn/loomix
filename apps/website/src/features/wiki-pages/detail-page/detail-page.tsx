@@ -3,7 +3,13 @@ import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "r
 import { createPortal } from "react-dom";
 import { HeaderActionsContext } from "@/features/wiki-pages/header-actions";
 import { findWikiScroll } from "@/features/wiki-pages/wiki-scroll";
-import { DetailFrame, navigationLayout, overviewLayout, type ImageAspect } from "./layout";
+import {
+  DetailFrame,
+  navigationLayout,
+  overviewLayout,
+  titleLayout,
+  type ImageAspect,
+} from "./layout";
 import { DetailChapter, type DetailSection } from "./detail-headings";
 import { DetailNavGroup, DetailNavMenu, type DetailNavigation } from "./detail-nav-group";
 import { DetailSectionRevisit, useDetailToc } from "./use-detail-toc";
@@ -63,11 +69,11 @@ export function DetailPage({
           aria-labelledby={titleId}
           className={overviewLayout}
         >
-          <div className="grid gap-1.5">
+          <div className={titleLayout}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <h1
                 id={titleId}
-                className="flex min-w-0 items-center gap-3 text-3xl/tight font-semibold tracking-tight sm:text-4xl"
+                className="flex min-w-0 items-center gap-2 text-2xl/tight font-semibold tracking-tight @min-[30rem]/detail-page:text-3xl @min-[48rem]/detail-page:text-4xl"
               >
                 {titleLeading}
                 <span className="min-w-0 wrap-anywhere">{title}</span>

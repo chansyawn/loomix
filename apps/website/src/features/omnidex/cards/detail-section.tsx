@@ -19,6 +19,7 @@ export function omnidexCardsSection(
 ): DetailSection {
   return {
     ...omnidexCardChapters[kind],
+    count: cards.length,
     content: (
       <ul className="@container/card-details grid min-w-0 gap-4">
         {cards.map((card) => (
@@ -85,7 +86,7 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
           </p>
         )}
       </div>
-      {fields.length > 0 && <DetailFieldList fields={fields} maxColumns={1} />}
+      {fields.length > 0 && <DetailFieldList fields={fields} />}
     </div>
   );
 }

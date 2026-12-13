@@ -24,22 +24,25 @@ export function NeighborDetailPage({
       title: m.neighbor_preferences(),
       content: <NeighborPreferences preferences={neighbor.preferences} />,
     });
-  if (neighbor.house?.stages.length)
-    sections.push({
-      id: "house",
-      title: m.house(),
-      content: <NeighborHouseSection stages={neighbor.house.stages} />,
-    });
   if (neighbor.bondLevels.length)
     sections.push({
       id: "bond",
       title: m.bond(),
+      count: neighbor.bondLevels.length,
       content: <NeighborBondSection levels={neighbor.bondLevels} />,
+    });
+  if (neighbor.house?.stages.length)
+    sections.push({
+      id: "house",
+      title: m.house(),
+      count: neighbor.house.stages.length,
+      content: <NeighborHouseSection stages={neighbor.house.stages} />,
     });
   if (neighbor.stories.length)
     sections.push({
       id: "stories",
       title: m.neighbor_stories(),
+      count: neighbor.stories.length,
       content: <NeighborStories stories={neighbor.stories} />,
     });
   return (

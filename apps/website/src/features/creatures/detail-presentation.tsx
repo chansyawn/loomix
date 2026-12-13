@@ -33,20 +33,12 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): OmnidexDet
       textField(m.scientific_name(), record.scientificName),
     ],
     sourceFields: [
-      { ...textField(m.label_region(), displayValues(record.region)), startRow: true },
+      textField(m.label_region(), displayValues(record.region)),
       textField(m.label_habitat(), displayValues(record.habitat)),
+      textField(m.label_active_season(), displayValues(record.activeSeasons)),
+      conceptField(m.label_active_time(), record.habitValues.activeTimes),
+      conceptField(m.label_active_weather(), record.habitValues.activeWeather),
     ],
-    encounterConditions: {
-      title: m.encounter_locations(),
-      fields: [
-        {
-          ...textField(m.label_active_season(), displayValues(record.activeSeasons)),
-          startRow: true,
-        },
-        conceptField(m.label_active_time(), record.habitValues.activeTimes),
-        conceptField(m.label_active_weather(), record.habitValues.activeWeather),
-      ],
-    },
     sections: [],
   };
 }

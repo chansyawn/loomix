@@ -39,6 +39,7 @@ export function clothingDetailPresentation(
       content: <HairDyeingPalette regions={hairDyeing} />,
     });
   return {
+    classification: detail.kind === "appearance" ? m.appearance() : undefined,
     image: <ResourceImage image={record.image} alt={record.name} eager />,
     fields,
     sections,

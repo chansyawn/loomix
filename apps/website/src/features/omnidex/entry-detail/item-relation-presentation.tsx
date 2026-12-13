@@ -27,7 +27,7 @@ export function giftPreferenceGroup(gifts?: ItemRelations["gifts"]): DetailField
       kind: "content",
       label: name,
       anchor: `gift-${level}`,
-      fullWidth: neighbors.length > 2,
+      width: "wide",
       value: neighbors.length ? (
         <NeighborAvatars
           hash={`preference-${level}`}
@@ -53,7 +53,6 @@ export function isletRelationFields(islets: ItemRelations["islets"] = []) {
     fields.push({
       kind: "inlineEntries",
       label,
-      fullWidth: matches.length > 1,
       value: matches.map(({ id, name, image, regions }) => ({
         key: id,
         name,

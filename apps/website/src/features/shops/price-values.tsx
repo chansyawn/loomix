@@ -171,7 +171,7 @@ export function SellValue({ price, currency, shopLink }: SellValueProps) {
   return (
     <ul
       aria-label={m.star_sell_prices()}
-      className="inline-flex items-center gap-1.5 whitespace-nowrap"
+      className="inline-flex flex-wrap items-center gap-1.5 whitespace-nowrap"
     >
       {price.amounts.map((amount, index) => {
         const stars = index + 1;

@@ -19,9 +19,12 @@ export function neighborProfileFields({ profile, stars }: NeighborDetail): Detai
   return [
     textField(m.name_nickname(), profile.nickname),
     textField(m.name_english(), profile.englishName),
-    textField(m.birthday(), profile.birthday),
-    textField(m.home_planet(), stars.map((star) => star.name).join(m.list_separator())),
+    { ...textField(m.birthday(), profile.birthday), width: "compact" },
     textField(m.home_galaxy(), galaxies.join("\n")),
+    {
+      ...textField(m.home_planet(), stars.map((star) => star.name).join(m.list_separator())),
+      width: "wide",
+    },
   ];
 }
 

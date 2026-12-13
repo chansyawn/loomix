@@ -14,25 +14,21 @@ export function seedDetailPresentation(
   const { growth } = record;
   const relatedFields: DetailField[] = [];
   const resultFields: DetailField[] = [];
-  addRelationField(resultFields, m.harvestable(), "seed-plants", detail.harvests, {
-    collapsible: false,
-  });
+  addRelationField(resultFields, m.harvestable(), "seed-plants", detail.harvests);
   addRelationField(
     resultFields,
     m.grows_into(),
     resultFields.length ? "seed-grown-plants" : "seed-plants",
     detail.grownPlants,
-    { collapsible: false },
   );
   addRelationField(
     relatedFields,
     m.related_plants(),
     resultFields.length ? "seed-related-plants" : "seed-plants",
     detail.relatedPlants,
-    { collapsible: false },
   );
   if (growth.kind === "crop" && growth.harvestCount !== null)
-    resultFields.push(
+    resultFields.unshift(
       quantityField(m.label_harvest_count(), m.harvest_times({ count: growth.harvestCount })),
     );
   const sections: DetailSection[] = [

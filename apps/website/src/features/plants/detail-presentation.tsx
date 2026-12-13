@@ -21,10 +21,9 @@ function addSeedField(
 ) {
   if (!seeds.length) return;
   fields.push({
-    kind: "entries",
+    kind: seeds.length > 1 ? "inlineEntries" : "entries",
     label: m.source_seed(),
     anchor: "plant-seeds",
-    fullWidth: seeds.length > 2,
     value: seeds.map((seed) => ({
       key: seed.id,
       name: seed.name,
@@ -85,7 +84,6 @@ function plantOrSeriesPresentation(
         kind: "entries",
         label: m.source_mature_plant(),
         anchor: "plant-mature",
-        fullWidth: true,
         value: detail.matureForms.map(({ key, stage, seeds }) => ({
           key,
           name: stage.name,
@@ -98,10 +96,14 @@ function plantOrSeriesPresentation(
           })),
         })),
       });
-    addRelationField(sourceFields, m.source_tree(), "plant-source-trees", detail.sourceTrees, {
-      collapsible: false,
-    });
-    addSeedField(sourceFields, detail.seeds);
+    addRelationField(sourceFields, m.source_tree(), "plant-source-trees", detail.sourceTrees);
+    const linkedSeeds = new Set(
+      detail.matureForms.flatMap((form) => form.seeds.map((seed) => seed.id)),
+    );
+    addSeedField(
+      sourceFields,
+      detail.seeds.filter((seed) => !linkedSeeds.has(seed.id)),
+    );
     if (detail.record.summary.drops.groups.length > 0)
       sections.push({
         id: plantDropsAnchor,

@@ -4,8 +4,10 @@ import {
   DetailTitleMetadata,
   type DetailField,
 } from "@/features/wiki-pages/detail-page/detail-fields";
-import { OmnidexRelations } from "@/features/omnidex/detail-relations";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { ResourceImage } from "@/features/resources/resource-image";
+import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { isletDetailImageAspect, type IsletDetail } from "@/features/starsea/view";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
@@ -23,11 +25,27 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
   }));
   const sections: DetailSection[] = [];
   for (const [id, title, items] of [
-    ["creatures", m.islet_creatures(), islet.creatures],
     ["specialties", m.islet_specialties(), islet.specialties],
+    ["creatures", m.islet_creatures(), islet.creatures],
   ] as const) {
     if (items?.length)
-      sections.push({ id, title, content: <OmnidexRelations items={items} variant="default" /> });
+      sections.push({
+        id,
+        title,
+        count: items.length,
+        previewGrid: {
+          rows: 4,
+          items: items.map((item) => (
+            <li key={item.id} className="min-w-0">
+              <GameplayRelationItem
+                name={item.name}
+                media={cardFaceMedia(item.image, item.card?.face)}
+                destination={relatedItemLocation(item)}
+              />
+            </li>
+          )),
+        },
+      });
   }
   return (
     <DetailPage

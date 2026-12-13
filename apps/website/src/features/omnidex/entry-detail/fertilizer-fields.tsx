@@ -22,7 +22,7 @@ export function fertilizerDetailFields(
       kind: "content",
       label: m.fertilizer_use(),
       anchor: "fertilizer",
-      fullWidth: true,
+      width: "wide",
       value: <IngredientUses ingredient={ingredient} icons={icons} />,
     });
   if (product)
@@ -30,6 +30,7 @@ export function fertilizerDetailFields(
       kind: "text",
       label: m.fertilizer_effects(),
       anchor: "fertilizer-effect",
+      width: "wide",
       value: fertilizerEffectDescriptions[product.effect](),
     });
   return fields;

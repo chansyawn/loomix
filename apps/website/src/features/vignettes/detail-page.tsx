@@ -14,14 +14,9 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
     {
       id: "vignette-requirements",
       title: m.vignette_requirements(),
+      count: entry.requirements.length,
       content: (
         <>
-          {entry.taskPlacementHints.map((hint) => (
-            <p key={hint} className="mb-3 text-sm whitespace-pre-line">
-              <span className="font-medium">{m.quest_location()} </span>
-              {hint}
-            </p>
-          ))}
           <VignettePlacementRules rules={entry.unassignedItemRules} />
           <VignetteRequirements requirements={entry.requirements} />
         </>
@@ -49,7 +44,16 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
       fieldGroups={[
         {
           title: m.basic_info(),
-          fields: [quantityField(m.size(), entry.size), textField(m.terrain(), entry.terrain)],
+          fields: [
+            quantityField(m.size(), entry.size),
+            { ...textField(m.terrain(), entry.terrain), width: "compact" },
+            {
+              kind: "textList",
+              label: m.quest_location(),
+              value: entry.taskPlacementHints,
+              separator: " ·",
+            },
+          ],
         },
         {
           title: m.related_entries(),
@@ -63,6 +67,7 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
             {
               kind: "entries",
               label: m.related_creature(),
+              width: "normal",
               value: entry.creature ? [omnidexRelationEntry(entry.creature)] : [],
               anchor: "related-creatures",
             },

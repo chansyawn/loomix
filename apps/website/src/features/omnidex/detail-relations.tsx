@@ -5,8 +5,6 @@ import type { OmnidexEntrySummary } from "./data/entry";
 import type { CardReference } from "./cards/data";
 import { relatedItemLocation } from "./entry-location";
 import { collectionLabels } from "./collection-labels";
-import { cardFaceMedia } from "@/features/resources/card-face-image";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { ItemDisplayCard } from "./item-display-card";
 import { quantityField, type DetailEntry } from "@/features/wiki-pages/detail-page/field-model";
 
@@ -52,51 +50,18 @@ type RelatedEntry = Pick<OmnidexEntrySummary, "id" | "name" | "image"> & {
   note?: string;
 };
 
-export function OmnidexRelations({
-  items,
-  variant = "inline",
-}: {
-  items: readonly RelatedEntry[];
-  variant?: "default" | "inline";
-}) {
-  return (
-    <ul
-      className={
-        variant === "default"
-          ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-2"
-          : "flex flex-wrap gap-x-4 gap-y-2"
-      }
-    >
-      {items.map((item) => (
-        <li key={item.id} className="max-w-full min-w-0">
-          <GameplayRelationItem
-            variant={variant}
-            name={item.name}
-            media={cardFaceMedia(item.image, item.card?.face)}
-            note={item.note}
-            destination={relatedItemLocation(item)}
-          />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function addRelationField(
   fields: DetailField[],
   label: string,
   anchor: string,
   items: readonly RelatedEntry[],
-  { collapsible = true }: { collapsible?: boolean } = {},
 ) {
   if (!items.length) return;
   fields.push({
-    kind: "entries",
+    kind: items.length > 1 ? "inlineEntries" : "entries",
     label,
     anchor,
     value: items.map(omnidexRelationEntry),
-    moreLabel: collapsible ? m.group_others({ group: label }) : undefined,
-    fullWidth: items.length > 2,
   });
 }
 
