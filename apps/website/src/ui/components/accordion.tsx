@@ -1,6 +1,7 @@
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { cn } from "cn";
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 function Accordion({ className, ...props }: AccordionPrimitive.Root.Props) {
   return (
@@ -16,34 +17,39 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
-      className={cn("not-last:border-b data-open:bg-muted/50", className)}
+      className={cn("group/accordion-item not-last:border-b data-open:bg-muted/50", className)}
       {...props}
     />
   );
 }
 
-function AccordionTrigger({ className, children, ...props }: AccordionPrimitive.Trigger.Props) {
+function AccordionTrigger({
+  className,
+  action,
+  inline = false,
+  ...props
+}: AccordionPrimitive.Trigger.Props & { action?: ReactNode; inline?: boolean }) {
   return (
-    <AccordionPrimitive.Header className="flex">
-      <AccordionPrimitive.Trigger
-        data-slot="accordion-trigger"
-        className={cn(
-          "group/accordion-trigger relative flex flex-1 items-start justify-between gap-6 border border-transparent p-4 text-left text-sm font-medium transition-all outline-none aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
-          className,
-        )}
-        {...props}
-      >
-        {children}
-        <ChevronDownIcon
-          data-slot="accordion-trigger-icon"
-          className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden"
+    <div
+      className={cn("flex min-w-0 items-center gap-3", !inline && "relative min-h-12 px-4 py-3")}
+    >
+      <AccordionPrimitive.Header className="min-w-0 flex-1">
+        <AccordionPrimitive.Trigger
+          data-slot="accordion-trigger"
+          className={cn(
+            "flex w-full min-w-0 items-center gap-x-2 gap-y-1 text-start text-sm font-medium wrap-anywhere outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset disabled:after:hidden aria-disabled:pointer-events-none aria-disabled:opacity-50",
+            className,
+          )}
+          {...props}
         />
-        <ChevronUpIcon
-          data-slot="accordion-trigger-icon"
-          className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline"
-        />
-      </AccordionPrimitive.Trigger>
-    </AccordionPrimitive.Header>
+      </AccordionPrimitive.Header>
+      {action && <div className="relative shrink-0">{action}</div>}
+      <ChevronDownIcon
+        aria-hidden="true"
+        data-slot="accordion-trigger-icon"
+        className="pointer-events-none size-4 shrink-0 text-muted-foreground group-data-open/accordion-item:rotate-180"
+      />
+    </div>
   );
 }
 

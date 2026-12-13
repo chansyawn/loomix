@@ -2,6 +2,8 @@ import { m } from "@/paraglide/messages.js";
 import { TagLink, textLinkClass } from "@/features/entry-relations/links";
 import { DetailSectionLink } from "./use-detail-toc";
 import { Button } from "@/ui/components/button";
+import { ChevronDownIcon } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/components/collapsible";
 import { EntryList, InlineEntryList } from "./entry-list";
 import type { DetailField } from "./field-model";
 
@@ -68,12 +70,27 @@ export function FieldValue({ field }: { field: DetailField }) {
         <>
           <EntryList entries={moreLabel ? field.value.slice(0, 1) : field.value} />
           {moreLabel && (
-            <details>
-              <summary className="cursor-pointer py-1">
+            <Collapsible>
+              <CollapsibleTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto min-h-7 max-w-full whitespace-normal"
+                  />
+                }
+              >
                 {m.with_detail({ label: moreLabel, detail: field.value.length - 1 })}
-              </summary>
-              <EntryList entries={field.value.slice(1)} />
-            </details>
+                <ChevronDownIcon
+                  data-icon="inline-end"
+                  aria-hidden="true"
+                  className="group-aria-expanded/button:rotate-180"
+                />
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <EntryList entries={field.value.slice(1)} />
+              </CollapsibleContent>
+            </Collapsible>
           )}
           {field.note && <p className="text-xs/6 text-muted-foreground">{field.note}</p>}
         </>

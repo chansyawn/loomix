@@ -16,33 +16,31 @@ export function NeighborStories({ stories }: { stories: NeighborDetail["stories"
         <AccordionItem key={story.chapter} value={story.chapter}>
           <AccordionTrigger
             id={`neighbor-story-${story.chapter}`}
-            className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center"
+            className="flex-wrap justify-between"
           >
-            <span className="me-3 grid min-w-0 items-center gap-x-3 gap-y-1 @min-[30rem]/detail-content:grid-cols-[minmax(0,1fr)_auto]">
-              <span className="wrap-anywhere">
-                {m.story_chapter({ chapter: story.chapter, title: story.title })}
+            <span className="wrap-anywhere">
+              {m.story_chapter({ chapter: story.chapter, title: story.title })}
+            </span>
+            <span className="flex flex-wrap items-center gap-x-2 text-xs font-normal text-muted-foreground tabular-nums">
+              <span>
+                {m.bond()} {m.number_level({ level: story.unlockLevel })}
               </span>
-              <span className="flex flex-wrap items-center gap-x-2 text-xs font-normal text-muted-foreground tabular-nums">
-                <span>
-                  {m.bond()} {m.number_level({ level: story.unlockLevel })}
+              {story.readingReward && (
+                <span className="inline-flex items-center gap-1">
+                  {m.reading_reward()}
+                  {story.readingReward.image ? (
+                    <img
+                      src={resourceUrl(story.readingReward.image)}
+                      alt={story.readingReward.name}
+                      title={story.readingReward.name}
+                      className="size-5 object-contain"
+                    />
+                  ) : (
+                    story.readingReward.name
+                  )}
+                  <span>×{story.readingReward.quantity}</span>
                 </span>
-                {story.readingReward && (
-                  <span className="inline-flex items-center gap-1">
-                    {m.reading_reward()}
-                    {story.readingReward.image ? (
-                      <img
-                        src={resourceUrl(story.readingReward.image)}
-                        alt={story.readingReward.name}
-                        title={story.readingReward.name}
-                        className="size-5 object-contain"
-                      />
-                    ) : (
-                      story.readingReward.name
-                    )}
-                    <span>×{story.readingReward.quantity}</span>
-                  </span>
-                )}
-              </span>
+              )}
             </span>
           </AccordionTrigger>
           <AccordionContent>

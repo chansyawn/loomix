@@ -80,30 +80,29 @@ function FilterOptions<K extends string>({
 
   return (
     <AccordionItem value={group.key}>
-      <div className="relative flex items-center">
-        <AccordionTrigger className="min-w-0 flex-1 items-center">
-          <span className={cn("flex min-w-0 items-center gap-2", selectedCount > 0 && "pr-16")}>
-            <span>{label}</span>
-            {selectedCount > 0 && (
-              <Badge variant="secondary">
-                {m.selected()} {formatCount(selectedCount)}
-              </Badge>
-            )}
-          </span>
-        </AccordionTrigger>
+      <AccordionTrigger
+        className="flex-wrap"
+        action={
+          selectedCount > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              aria-label={m.filter_clear_group({ label })}
+              onClick={() => onChange([])}
+            >
+              {m.clear()}
+            </Button>
+          )
+        }
+      >
+        <span>{label}</span>
         {selectedCount > 0 && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className="absolute right-7"
-            aria-label={m.filter_clear_group({ label })}
-            onClick={() => onChange([])}
-          >
-            {m.clear()}
-          </Button>
+          <Badge variant="secondary">
+            {m.selected()} {formatCount(selectedCount)}
+          </Badge>
         )}
-      </div>
+      </AccordionTrigger>
       <AccordionContent>
         <FieldSet>
           <FieldLegend className="sr-only">{label}</FieldLegend>

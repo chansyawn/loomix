@@ -81,7 +81,6 @@ export function DetailChapter({
       type="button"
       size="sm"
       variant="ghost"
-      className="justify-self-start"
       aria-label={`${toggleLabel}${title}`}
       aria-expanded={expanded}
       aria-controls={contentId}
@@ -163,7 +162,6 @@ export function DetailChapter({
           content
         )}
       </div>
-      {toggleButton}
     </section>
   );
 }

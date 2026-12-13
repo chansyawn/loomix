@@ -174,7 +174,7 @@ export function DishRecipeSlots({
         {slots.map((slot) => {
           const anchor = gameplayAnchor("slot", slot.position);
           const label = (
-            <span className="w-12 shrink-0 font-medium whitespace-nowrap">
+            <span className="max-w-1/3 min-w-12 shrink-0 font-medium wrap-anywhere">
               {m.ingredients()} {slot.position}
             </span>
           );
@@ -183,7 +183,7 @@ export function DishRecipeSlots({
               <div
                 key={anchor}
                 id={anchor}
-                className={`${slotSummaryClass} min-h-12 border-x border-x-transparent px-4 py-2.5 text-sm not-last:border-b`}
+                className={`${slotSummaryClass} min-h-12 px-4 py-2.5 text-sm not-last:border-b`}
               >
                 {label}
                 {slot.item ? (
@@ -208,14 +208,12 @@ export function DishRecipeSlots({
             );
           return (
             <AccordionItem key={anchor} id={anchor} value={anchor}>
-              <AccordionTrigger className="min-h-12 items-center">
-                <span className={`${slotSummaryClass} flex-1 pr-2`}>
-                  {label}
-                  <ConditionSummary slot={slot} />
-                  <span className="shrink-0 text-xs font-normal whitespace-nowrap text-muted-foreground tabular-nums">
-                    {searching && `${matches.length} / `}
-                    {slot.candidates.length}
-                  </span>
+              <AccordionTrigger>
+                {label}
+                <ConditionSummary slot={slot} />
+                <span className="shrink-0 text-xs font-normal whitespace-nowrap text-muted-foreground tabular-nums">
+                  {searching && `${matches.length} / `}
+                  {slot.candidates.length}
                 </span>
               </AccordionTrigger>
               <AccordionContent>

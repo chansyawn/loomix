@@ -35,18 +35,16 @@ export function FlowerDyeingResults({
       <Accordion>
         {results.map(({ group, single, partners }) => (
           <AccordionItem key={group.id} value={group.id}>
-            <AccordionTrigger>
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="flex items-center gap-2">
-                  <SwatchFace shape="group" color={group.color} scaleOutline className="size-6" />
-                  {group.name}
-                </span>
-                <span className="text-xs font-normal text-muted-foreground">
-                  {[
-                    ...(single ? [m.single_dye()] : []),
-                    ...partners.map(({ tag }) => m.dye_pair({ color: tag })),
-                  ].join(" / ")}
-                </span>
+            <AccordionTrigger className="flex-wrap justify-between">
+              <span className="flex items-center gap-2">
+                <SwatchFace shape="group" color={group.color} scaleOutline className="size-6" />
+                {group.name}
+              </span>
+              <span className="text-xs font-normal text-muted-foreground">
+                {[
+                  ...(single ? [m.single_dye()] : []),
+                  ...partners.map(({ tag }) => m.dye_pair({ color: tag })),
+                ].join(" / ")}
               </span>
             </AccordionTrigger>
             <AccordionContent>

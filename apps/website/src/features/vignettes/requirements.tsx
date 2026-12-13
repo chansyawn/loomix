@@ -44,7 +44,7 @@ function PlacementNotes({ requirement, position }: { requirement: Requirement; p
   if ((!examples.length || duplicate) && !sizeLabel && !support && !instructions.length)
     return null;
   return (
-    <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs/5 wrap-anywhere text-muted-foreground @xl:col-span-1 @xl:col-start-2 @xl:row-start-1 @xl:gap-x-4 @xl:text-sm/6 [&_a]:relative">
+    <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs/5 wrap-anywhere text-muted-foreground @xl:contents @xl:text-sm/6 [&_a]:relative [&_a]:z-1">
       {!!examples.length && !duplicate && (
         <div className="flex min-w-0 flex-wrap items-center gap-1 @xl:gap-x-2">
           {m.example()}
@@ -96,21 +96,24 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
           const anchor = gameplayAnchor("requirement", position);
           const items = results.get(position);
           const row = (
-            <div className="relative grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-2 text-sm has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-ring has-[button:focus-visible]:ring-inset @xl:grid-cols-[30%_minmax(0,1fr)_auto]">
-              <div className="flex min-w-0 items-center gap-2 font-medium wrap-anywhere">
-                {target.kind === "item" && target.item ? (
-                  <PlacementItem item={target.item} quantity={quantity} />
-                ) : (
-                  <>
-                    {target.kind === "tags" ? target.name : m.unknown_item()}
-                    <RelationQuantity value={quantity} />
-                  </>
-                )}
+            <div className="relative grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2 text-sm">
+              <div className="contents @xl:flex @xl:min-w-0 @xl:flex-wrap @xl:items-center @xl:gap-x-4 @xl:gap-y-1">
+                <div className="flex min-w-0 items-center gap-2 font-medium wrap-anywhere">
+                  {target.kind === "item" && target.item ? (
+                    <PlacementItem item={target.item} quantity={quantity} />
+                  ) : (
+                    <>
+                      {target.kind === "tags" ? target.name : m.unknown_item()}
+                      <RelationQuantity value={quantity} />
+                    </>
+                  )}
+                </div>
+                <PlacementNotes requirement={requirement} position={position} />
               </div>
               {target.kind === "tags" && (
                 <div className="-col-start-2 row-start-1 text-xs text-muted-foreground tabular-nums">
                   {items ? (
-                    <AccordionTrigger className="static -my-2 -me-4 items-center after:absolute after:inset-0">
+                    <AccordionTrigger inline>
                       <span className="text-xs font-normal" aria-live="polite">
                         <span className="sr-only">
                           {m.matching_items_label({ label: target.name })}
@@ -124,7 +127,6 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
                   )}
                 </div>
               )}
-              <PlacementNotes requirement={requirement} position={position} />
             </div>
           );
           if (target.kind === "item" || !items)
