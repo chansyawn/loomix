@@ -5,7 +5,6 @@ import type { IngredientItem } from "@/features/omnidex/data/entry";
 import type { FurnitureItem, FurnitureMaterialUse, FurnitureSet } from "./model";
 
 export type FurnitureList = {
-  publicTypeIds?: readonly number[];
   sets: FurnitureSet[];
   items: Omit<FurnitureItem, "inspoCards">[];
 };
