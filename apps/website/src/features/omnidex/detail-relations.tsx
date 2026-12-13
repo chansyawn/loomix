@@ -8,6 +8,27 @@ import { collectionLabels } from "./collection-labels";
 import { ItemDisplayCard } from "./item-display-card";
 import { quantityField, type DetailEntry } from "@/features/wiki-pages/detail-page/field-model";
 
+export function memberSection(
+  id: string,
+  title: string,
+  items: readonly EntrySummary[],
+): DetailSection {
+  return {
+    id,
+    title,
+    count: items.length,
+    content: (
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,6rem),1fr))] gap-x-2 gap-y-3">
+        {items.map((item) => (
+          <li className="w-full max-w-32 min-w-0 justify-self-center" key={item.id}>
+            <ItemDisplayCard item={item} variant="member" />
+          </li>
+        ))}
+      </ul>
+    ),
+  };
+}
+
 export function collectionMembers(
   kind: CollectionMemberKind,
   items: readonly EntrySummary[] | null,
@@ -23,23 +44,17 @@ export function collectionMembers(
       ),
     ],
     sections: [
-      {
-        id: anchor,
-        title,
-        content: items?.length ? (
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-2">
-            {items.map((item) => (
-              <li className="min-w-0" key={item.id}>
-                <ItemDisplayCard item={item} variant="member" />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {items === null ? m.unconfirmed_title({ title }) : m.group_empty({ group })}
-          </p>
-        ),
-      },
+      items?.length
+        ? memberSection(anchor, title, items)
+        : {
+            id: anchor,
+            title,
+            content: (
+              <p className="text-sm text-muted-foreground">
+                {items === null ? m.unconfirmed_title({ title }) : m.group_empty({ group })}
+              </p>
+            ),
+          },
     ],
   };
 }

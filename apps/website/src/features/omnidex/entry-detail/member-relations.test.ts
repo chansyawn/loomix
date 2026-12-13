@@ -2,14 +2,23 @@ import { expect, test } from "vite-plus/test";
 import { catalogFixture, imageIndexFixture } from "../data/fixture";
 import { omnidexDetailFixture } from "../data/fixture";
 import { omnidexEntryDetail } from "./omnidex-entry-detail";
+import { omnidexDetailImageAspect } from "../category";
+
+test("单品主图方形，横向主图仅用于有横向画面的集合", () => {
+  expect(omnidexDetailImageAspect({})).toBe("aspect-square");
+  for (const memberKind of ["plant", "clothing"] as const)
+    expect(omnidexDetailImageAspect({ memberKind })).toBe("aspect-square");
+  for (const memberKind of ["furniture", "dish", "creature"] as const)
+    expect(omnidexDetailImageAspect({ memberKind })).toBe("aspect-2/1");
+});
 
 function detailGroups(...records: object[]) {
   const { catalog, gameplayTags } = catalogFixture({}, records);
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   return (id: number) =>
-    omnidexEntryDetail(data, id).navigation.map((group) => ({
-      label: group.label,
-      ids: group.entries.map((entry) => entry.id),
+    omnidexEntryDetail(data, id).relations.groups.map((group) => ({
+      label: group.title,
+      ids: group.items.map((entry) => entry.id),
     }));
 }
 
@@ -23,15 +32,14 @@ test("每个所属集合都按目录顺序展示成员，共享成员在各组�
     { id: 104, name: "空组", memberKind: "furniture", memberIds: [] },
   );
   expect(groups(1)).toEqual([
-    { label: "同套组 · 甲", ids: [101, 3, 2] },
-    { label: "同套组 · 乙", ids: [100, 4, 2] },
+    { label: "同套组 · 甲", ids: [3, 2] },
+    { label: "同套组 · 乙", ids: [4, 2] },
   ]);
   expect(groups(2)).toEqual([
-    { label: "同套组 · 甲", ids: [101, 3, 1] },
-    { label: "同套组 · 乙", ids: [100, 4, 1] },
-    { label: "同套组 · 丙", ids: [102] },
+    { label: "同套组 · 甲", ids: [3, 1] },
+    { label: "同套组 · 乙", ids: [4, 1] },
   ]);
-  expect(groups(101)).toEqual([{ label: "同套组 · 甲", ids: [3, 1, 2] }]);
+  expect(groups(101)).toEqual([]);
   expect(groups(103)).toEqual([]);
   expect(groups(104)).toEqual([]);
 });
@@ -42,7 +50,7 @@ test.each([
   ["plant", "同系列"],
   ["creature", "同系列"],
   ["dish", "同系列"],
-])("%s 的大集合在概览和每个成员页都列出所有可切换目标", (kind, groupLabel) => {
+])("%s 的成员页展示其他成员，集合页不重复生成成员章节", (kind, groupLabel) => {
   const ids = Array.from({ length: 24 }, (_, index) => 24 - index);
   const groups = detailGroups(...ids.map((id) => ({ id, name: `成员${id}`, kind })), {
     id: 100,
@@ -51,9 +59,9 @@ test.each([
     memberIds: ids,
   });
   const label = `${groupLabel} · 甲`;
-  expect(groups(100)).toEqual([{ label, ids }]);
+  expect(groups(100)).toEqual([]);
   for (const id of ids)
-    expect(groups(id)).toEqual([{ label, ids: [100, ...ids.filter((other) => other !== id)] }]);
+    expect(groups(id)).toEqual([{ label, ids: ids.filter((other) => other !== id) }]);
 });
 
 test("友邻款可同时切换同款、同一友邻的其他服饰和玩家款所属套装", () => {
@@ -66,15 +74,14 @@ test("友邻款可同时切换同款、同一友邻的其他服饰和玩家款�
     { id: 100, name: "耕种", memberKind: "clothing", memberIds: [1, 2] },
   );
   expect(groups(3)).toEqual([
-    { label: "同款服饰", ids: [1] },
     { label: "同一友邻的其他服饰", ids: [4] },
-    { label: "玩家款所属套装 · 耕种", ids: [100, 1, 2] },
+    { label: "玩家款所属套装 · 耕种", ids: [2] },
   ]);
   expect(groups(4)).toEqual([{ label: "同一友邻的其他服饰", ids: [3] }]);
   expect(groups(5)).toEqual([]);
 });
 
-test("玩家款列出全部同款友邻服饰，每件友邻款都能切回玩家款", () => {
+test("多个同款服饰也只在概览展示", () => {
   const outfitIds = Array.from({ length: 13 }, (_, index) => index + 2);
   const groups = detailGroups(
     { id: 1, name: "帽", kind: "clothing" },
@@ -85,8 +92,8 @@ test("玩家款列出全部同款友邻服饰，每件友邻款都能切回玩�
       playerItemId: 1,
     })),
   );
-  expect(groups(1)).toEqual([{ label: "同款服饰", ids: outfitIds }]);
-  for (const id of outfitIds) expect(groups(id)).toEqual([{ label: "同款服饰", ids: [1] }]);
+  expect(groups(1)).toEqual([]);
+  for (const id of outfitIds) expect(groups(id)).toEqual([]);
 });
 
 test("植物系列只含正式成员，每个花色只关联自己的种子与花株", () => {
@@ -110,15 +117,36 @@ test("植物系列只含正式成员，每个花色只关联自己的种子与�
     },
     { id: 100, name: "花", memberKind: "plant", memberIds: [2, 1] },
   );
+  expect(groups(1)).toEqual([{ label: "同系列 · 花", ids: [2] }]);
+  for (const id of [100, 3, 4, 5, 6]) expect(groups(id)).toEqual([]);
+});
+
+test("同种子的其他收获物排除已展示的系列成员和非收获阶段", () => {
+  const ids = [1, 2, 3];
+  const groups = detailGroups(
+    ...ids.map((id) => ({ id, name: `作物${id}`, kind: "plant" })),
+    ...ids.map((id) => ({
+      id: id + 10,
+      name: `作物株${id}`,
+      kind: "cropPlant",
+      harvestItemId: id,
+    })),
+    {
+      id: 20,
+      name: "作物种子",
+      kind: "seed",
+      growth: {
+        kind: "staged",
+        stages: ids.map((id) => ({ stageItemId: id + 10, relatedPlantId: id })),
+      },
+    },
+    { id: 100, name: "作物", memberKind: "plant", memberIds: [1, 2] },
+  );
   expect(groups(1)).toEqual([
-    { label: "种植与收获", ids: [6, 3] },
-    { label: "同系列 · 花", ids: [100, 2] },
+    { label: "同系列 · 作物", ids: [2] },
+    { label: "可收获 · 作物种子", ids: [3] },
   ]);
-  expect(groups(100)).toEqual([{ label: "同系列 · 花", ids: [2, 1] }]);
-  expect(groups(3)).toEqual([{ label: "种植与收获", ids: [1, 6] }]);
-  expect(groups(4)).toEqual([{ label: "种植与收获", ids: [2] }]);
-  expect(groups(5)).toEqual([{ label: "种植与收获", ids: [6] }]);
-  expect(groups(6)).toEqual([{ label: "种植与收获", ids: [1] }]);
+  expect(groups(20)).toEqual([]);
 });
 
 test("共享采摘产物可回到每棵来源树和树种，排除砍伐及仅供引用的掉落", () => {
@@ -130,9 +158,10 @@ test("共享采摘产物可回到每棵来源树和树种，排除砍伐及仅�
       { source: "fruit", itemId: 4 },
       { source: "felling", itemId: 5 },
       { source: "fruit", itemId: 6 },
+      { source: "fruit", itemId: 7 },
     ],
   }));
-  const groups = detailGroups(
+  const { catalog, gameplayTags } = catalogFixture({}, [
     ...trees,
     {
       id: 3,
@@ -143,9 +172,14 @@ test("共享采摘产物可回到每棵来源树和树种，排除砍伐及仅�
     { id: 4, name: "果", kind: "plant" },
     { id: 5, name: "碎木", kind: "material" },
     { id: 6, name: "引用果", kind: "reference" },
-  );
-  expect(groups(1)).toEqual([{ label: "种植与收获", ids: [3, 4] }]);
-  expect(groups(3)).toEqual([{ label: "种植与收获", ids: [1, 4] }]);
-  expect(groups(4)).toEqual([{ label: "种植与收获", ids: [1, 3, 2] }]);
-  expect(groups(5)).toEqual([]);
+    { id: 7, name: "另一种果", kind: "material" },
+  ]);
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  const detail = (id: number) => omnidexEntryDetail(data, id);
+  expect(detail(1).relations.groups).toEqual([]);
+  expect(detail(3).relations.groups).toMatchObject([{ items: [{ id: 4 }, { id: 7 }] }]);
+  expect(detail(4).relations.groups).toMatchObject([{ items: [{ id: 7 }] }]);
+  expect(detail(4).detail).toMatchObject({ sourceTrees: [{ id: 1 }, { id: 2 }] });
+  expect(detail(4).relations.sourceSeeds).toMatchObject([{ id: 3 }]);
+  expect(detail(5).relations.sourceSeeds).toEqual([]);
 });

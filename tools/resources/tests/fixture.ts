@@ -136,7 +136,11 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     viewData[`omnidex/details/${id}`] = {
       id,
       entry: { ...record, category: "miscellaneous" },
-      model: { category: "miscellaneous", detail: {}, navigation: [] },
+      model: {
+        category: "miscellaneous",
+        detail: {},
+        relations: { groups: [], counterparts: [], sourceSeeds: [] },
+      },
       overview: { memberships: [], hasUnconfirmedMembership: false },
     };
   }

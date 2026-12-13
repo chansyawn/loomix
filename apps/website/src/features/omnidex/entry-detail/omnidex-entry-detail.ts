@@ -26,7 +26,7 @@ function detailKind(row: OmnidexEntryRow) {
 export function omnidexEntryDetail(data: OmnidexDetailData, id: number) {
   const row = data.index.byId.get(id);
   if (!row) throw notFound();
-  return { ...categoryDetail(data, row), navigation: data.relatedNavigationFor(id) };
+  return { ...categoryDetail(data, row), relations: data.memberRelations(row) };
 }
 
 function categoryDetail(data: OmnidexDetailData, row: OmnidexEntryRow) {

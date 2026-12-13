@@ -13,7 +13,7 @@ import { miscellaneousDetailPresentation } from "@/features/miscellaneous/detail
 import { utilityUseSections } from "@/features/miscellaneous/utility-uses-presentation";
 import { plantsDetailPresentation } from "@/features/plants/detail-presentation";
 import type { OmnidexDetailPresentation } from "./omnidex-detail-presentation";
-import { omnidexEntryNavigation } from "./detail-navigation";
+import { addRelationField, memberSection } from "../detail-relations";
 import { fertilizerDetailFields } from "./fertilizer-fields";
 import { gameplayUseSections } from "./gameplay-uses";
 import type { OmnidexDetailDocument } from "./entry-request";
@@ -62,9 +62,22 @@ export function OmnidexEntryPage({
       ? m.set_hint()
       : m.outfit_hint()
     : m.acquisition();
+  const basicFields = outfitOwnerFields(owner);
+  const { counterparts, sourceSeeds, groups: memberGroups } = model.relations;
+  addRelationField(
+    basicFields,
+    model.category === "clothing" && model.detail.kind === "neighborOutfit"
+      ? m.player_model()
+      : m.neighbor_model(),
+    "matching-outfit",
+    counterparts,
+  );
+  const { sourceFields, encounterFields } = isletRelationFields(related?.islets);
+  addRelationField(sourceFields, m.source_seed(), "tree-seeds", sourceSeeds);
   const groups = overviewFieldGroups(overview, presentation, {
-    basicFields: outfitOwnerFields(owner),
-    ...isletRelationFields(related?.islets),
+    basicFields,
+    sourceFields,
+    encounterFields,
     relatedFields:
       model.category === "creatures" && model.detail.kind === "item"
         ? relatedVignetteFields(related?.vignettes)
@@ -104,6 +117,8 @@ export function OmnidexEntryPage({
         </>
       ),
     });
+  for (const group of memberGroups)
+    detailSections.push(memberSection(group.id, group.title, group.items));
   return (
     <DetailPage
       image={image}
@@ -121,9 +136,6 @@ export function OmnidexEntryPage({
       }
       fieldGroups={groups}
       sections={detailSections}
-      relatedNavigation={
-        entry.memberKind ? undefined : omnidexEntryNavigation(model.navigation, groups)
-      }
     />
   );
 }

@@ -21,6 +21,8 @@
 
 [站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动，仅在表格或操作面板需要独立滚动时使用 `fill` 占满可用高度。列表查询变化时，卡片回到页首，表格只重置纵向位置。前进和后退时沿用路由的位置恢复。
 
+详情目录只用于页内定位。把归属、来源和对应款等直接关系放在概览，配方与用途保留各自的业务信息，同系列等浏览入口在正文末尾复用[成员网格](src/features/omnidex/detail-relations.tsx)。按关系决定展示位置，避免同一物品在不同玩法中的用途被全局去重误删。
+
 支持名称搜索的路由用 [withNameSearch](src/features/name-search/matcher.ts) 并行准备页面数据与当前语言的搜索能力。全站搜索在打开时准备。拼音分包加载失败时仍可搜索普通文本。列表别名随资源投影提供，避免单独下载全站索引。
 
 路由加载态应能在页面分包到达前显示。`pendingComponent` 与正文共享布局和尺寸，避免引入完整业务页面和仅正文需要的交互逻辑。列表复用[列表加载态](src/features/wiki-pages/list-page/loading.tsx)，详情复用[详情布局](src/features/wiki-pages/detail-page/layout.tsx)，工具页复用页面框架。无数据、加载失败和页面不存在使用[公共页面状态](src/features/wiki-pages/page-states.tsx)。

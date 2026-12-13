@@ -66,12 +66,15 @@ export function ItemDisplayCard({
           />
         )}
       </span>
-      <div className={captionClass} style={captionStyle}>
+      <div
+        className={cn(captionClass, variant === "member" && "h-11 px-1")}
+        style={variant === "list" ? captionStyle : undefined}
+      >
         <Title
           className={cn(
             "max-w-full font-heading font-semibold",
             variant === "member"
-              ? "line-clamp-2 text-sm/5"
+              ? "line-clamp-2 text-sm/5 wrap-anywhere"
               : "line-clamp-2 text-base/6 wrap-anywhere",
           )}
           title={name}

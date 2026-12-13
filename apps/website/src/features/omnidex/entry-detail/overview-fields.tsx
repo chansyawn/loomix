@@ -132,7 +132,7 @@ export function overviewFieldGroups(
     const groups = "groups" in labels ? labels.groups : group;
     fields.push({
       kind: "entries",
-      label: m.belongs_to_group({ group }),
+      label: first.playerSet ? m.player_set() : m.belongs_to_group({ group }),
       anchor,
       moreLabel: m.group_others({ group: groups }),
       value: overview.memberships.map((group) => ({

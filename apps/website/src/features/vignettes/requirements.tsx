@@ -142,8 +142,7 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
                 {items.length ? (
                   <ul
                     aria-label={m.matching_items_label({ label: target.name })}
-                    tabIndex={0}
-                    className="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2 overflow-y-auto overscroll-contain rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2"
                   >
                     {items.map((item) => (
                       <li key={item.id} className="min-w-0">

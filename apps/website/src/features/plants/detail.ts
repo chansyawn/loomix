@@ -3,7 +3,7 @@ import { entrySummary } from "../omnidex/data/entry";
 import type { PlantsData } from "./data";
 import { flowerBreedingSeries } from "./flower-breeding-series";
 import { plantMatureForms } from "./growth";
-import { sourceTreesForItem } from "./model";
+import { seedHarvestIds, sourceTreesForItem } from "./model";
 import type { View } from "./search";
 
 export function parsePlantId(value: string): number {
@@ -51,12 +51,7 @@ export function plantsDetail(data: PlantsData, view: View, id: number) {
   if (view === "seeds") {
     const record = data.seeds.find((seed) => seed.id === id);
     if (!record) throw notFound();
-    const stages = new Set(record.growth.stages.map((stage) => stage.stageItemId));
-    const harvestIds = new Set(
-      data.stocks.flatMap((stock) =>
-        stages.has(stock.id) && "harvest" in stock ? [stock.harvest.id] : [],
-      ),
-    );
+    const harvestIds = seedHarvestIds(record, data.stocks);
     const grownIds = new Set(
       record.growth.stages
         .filter((stage) => stage.stageItemId === stage.relatedPlantId)

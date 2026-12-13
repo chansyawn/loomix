@@ -27,7 +27,7 @@ export function creaturesDetailPresentation(detail: CreaturesDetail): OmnidexDet
   }
   const { record } = detail;
   return {
-    image: <ResourceImage image={record.image} alt={record.name} className="aspect-2/1" eager />,
+    image: <ResourceImage image={record.image} alt={record.name} eager />,
     fields: [
       quantityField(m.creature_size_range(), creatureSizeLabel(record.size)),
       textField(m.scientific_name(), record.scientificName),

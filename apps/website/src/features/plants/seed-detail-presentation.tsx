@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import { addRelationField } from "@/features/omnidex/detail-relations";
+import { addRelationField, memberSection } from "@/features/omnidex/detail-relations";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/omnidex-detail-presentation";
 import { ResourceImage } from "@/features/resources/resource-image";
 import type { PlantsDetail } from "./detail";
@@ -14,17 +14,18 @@ export function seedDetailPresentation(
   const { growth } = record;
   const relatedFields: DetailField[] = [];
   const resultFields: DetailField[] = [];
-  addRelationField(resultFields, m.harvestable(), "seed-plants", detail.harvests);
+  if (detail.harvests.length === 1)
+    addRelationField(resultFields, m.harvestable(), "seed-plants", detail.harvests);
   addRelationField(
     resultFields,
     m.grows_into(),
-    resultFields.length ? "seed-grown-plants" : "seed-plants",
+    detail.harvests.length ? "seed-grown-plants" : "seed-plants",
     detail.grownPlants,
   );
   addRelationField(
     relatedFields,
     m.related_plants(),
-    resultFields.length ? "seed-related-plants" : "seed-plants",
+    detail.harvests.length || resultFields.length ? "seed-related-plants" : "seed-plants",
     detail.relatedPlants,
   );
   if (growth.kind === "crop" && growth.harvestCount !== null)
@@ -38,6 +39,8 @@ export function seedDetailPresentation(
       content: <SeedGrowthStages seed={record} />,
     },
   ];
+  if (detail.harvests.length > 1)
+    sections.push(memberSection("seed-plants", m.harvestable(), detail.harvests));
   return {
     image: <ResourceImage image={record.image} alt={record.name} eager />,
     classification: m.seeds(),

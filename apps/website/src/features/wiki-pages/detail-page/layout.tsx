@@ -9,7 +9,7 @@ export const overviewLayout = "@container/detail-fields flex min-w-0 flex-col ga
 export const titleLayout =
   "grid min-h-(--portrait) content-center gap-1.5 ps-[calc(var(--portrait,0px)*1.15)]";
 export const navigationLayout =
-  "sticky top-4 hidden max-h-[calc(var(--detail-scrollport-height,100svh)-2rem)] min-w-0 shrink-0 flex-col gap-2 overflow-y-auto rounded-2xl bg-card p-2.5 @min-[48rem]/detail-page:flex";
+  "sticky top-4 hidden max-h-[60svh] min-w-0 shrink-0 flex-col gap-1 overflow-y-auto rounded-2xl bg-card p-2.5 @min-[48rem]/detail-page:flex";
 
 export function DetailFrame({
   image,

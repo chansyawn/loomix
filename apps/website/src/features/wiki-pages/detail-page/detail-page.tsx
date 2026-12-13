@@ -2,7 +2,6 @@ import { m } from "@/paraglide/messages.js";
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { HeaderActionsContext } from "@/features/site-shell/header-actions";
-import { findPageScroll } from "@/features/site-shell/page-scroll";
 import {
   DetailFrame,
   navigationLayout,
@@ -11,8 +10,8 @@ import {
   type ImageAspect,
 } from "./layout";
 import { DetailChapter, type DetailSection } from "./detail-headings";
-import { DetailNavGroup, DetailNavMenu, type DetailNavigation } from "./detail-nav-group";
-import { DetailSectionRevisit, useDetailToc } from "./use-detail-toc";
+import { DetailNavLinks, DetailNavMenu } from "./detail-nav-group";
+import { DetailSectionRevisit, useDetailToc, type DetailTocEntry } from "./use-detail-toc";
 import { DetailFields, type DetailFieldGroup } from "./detail-fields";
 
 export type { DetailField } from "./detail-fields";
@@ -31,7 +30,6 @@ export type DetailPageProps = {
   fieldGroups: readonly DetailFieldGroup[];
   overviewId?: string;
   sections: readonly DetailSection[];
-  relatedNavigation?: DetailNavigation;
 };
 
 export function DetailPage({
@@ -46,14 +44,12 @@ export function DetailPage({
   fieldGroups,
   overviewId = "detail-overview",
   sections,
-  relatedNavigation,
 }: DetailPageProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const { toc, revisitSection } = useDetailToc({
     targets: sections.length ? [{ id: overviewId, title: m.overview() }, ...sections] : [],
     contentRef,
   });
-  const groups = [toc, relatedNavigation].filter((group) => group !== undefined);
 
   return (
     <DetailSectionRevisit value={revisitSection}>
@@ -61,7 +57,7 @@ export function DetailPage({
         image={image}
         imageAspect={imageAspect}
         contentRef={contentRef}
-        navigation={groups.length > 0 && <DetailNavigationPanel groups={groups} />}
+        navigation={toc.length > 0 && <DetailNavigationPanel toc={toc} />}
       >
         <section
           id={overviewId}
@@ -93,31 +89,28 @@ export function DetailPage({
   );
 }
 
-function DetailNavigationPanel({ groups }: { groups: readonly DetailNavigation[] }) {
+function DetailNavigationPanel({ toc }: { toc: DetailTocEntry[] }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const headerActions = useContext(HeaderActionsContext);
   const [compact, setCompact] = useState(false);
 
   useLayoutEffect(() => {
     const panel = panelRef.current;
-    const scrollport = findPageScroll(panel);
-    if (!panel || !scrollport) return;
-    const measure = () => {
-      setCompact(getComputedStyle(panel).display === "none");
-      panel.style.setProperty("--detail-scrollport-height", `${scrollport.clientHeight}px`);
-    };
+    if (!panel) return;
+    const measure = () => setCompact(getComputedStyle(panel).display === "none");
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(panel);
-    observer.observe(scrollport);
     return () => observer.disconnect();
   }, []);
 
   return (
     <div ref={panelRef} className={navigationLayout}>
-      {compact && headerActions
-        ? createPortal(<DetailNavMenu groups={groups} />, headerActions)
-        : groups.map((group) => <DetailNavGroup key={group.title} {...group} />)}
+      {compact && headerActions ? (
+        createPortal(<DetailNavMenu toc={toc} />, headerActions)
+      ) : (
+        <DetailNavLinks toc={toc} />
+      )}
     </div>
   );
 }

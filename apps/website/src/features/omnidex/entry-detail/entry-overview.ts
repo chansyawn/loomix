@@ -13,8 +13,9 @@ export function entryOverview(data: OmnidexDetailData, { record }: OmnidexEntryR
       ingredientTags: [],
       hasUnconfirmedMembership: false,
     };
+  const memberId = record.kind === "neighborOutfit" ? record.playerItemId : record.id;
   const memberships = data.index.catalog.collections
-    .filter((group) => group.memberIds?.includes(record.id))
+    .filter((group) => memberId !== null && group.memberIds?.includes(memberId))
     .map((group) => ({
       id: group.id,
       name: group.name,
@@ -24,6 +25,7 @@ export function entryOverview(data: OmnidexDetailData, { record }: OmnidexEntryR
           ? (data.view.plants.series.find((series) => series.id === group.id)?.image ?? null)
           : data.index.image(group.image),
       kind: group.memberKind,
+      playerSet: record.kind === "neighborOutfit",
     }));
   return {
     ...overviewTags(data.index, record),

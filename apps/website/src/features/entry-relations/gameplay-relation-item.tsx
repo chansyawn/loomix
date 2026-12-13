@@ -31,13 +31,11 @@ const labelClasses = {
   default: "line-clamp-2 text-sm/4 wrap-anywhere",
   inline: "truncate",
   table: "truncate font-medium",
-  navigation: "wrap-anywhere",
 };
 
 const thumbnailClasses = {
   default: "size-8",
   inline: "size-6",
-  navigation: "size-6",
   table: "size-10",
 };
 

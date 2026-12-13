@@ -6,7 +6,7 @@ import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../commo
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 67;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 68;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -128,7 +128,15 @@ const ingredientPrices = z
 const detailSchemas = {
   omnidex: detailRecord.extend({
     entry: detailEntry,
-    model: z.object({ category: z.string(), detail: z.object({}), navigation: list }),
+    model: z.object({
+      category: z.string(),
+      detail: z.object({}),
+      relations: z.object({
+        groups: z.array(z.object({ id: z.string(), title: z.string(), items: list })),
+        counterparts: list,
+        sourceSeeds: list,
+      }),
+    }),
     overview: z.object({ memberships: list, hasUnconfirmedMembership: z.boolean() }),
     ingredientPrices: ingredientPrices.optional(),
   }),

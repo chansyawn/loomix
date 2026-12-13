@@ -78,6 +78,15 @@ export interface PlantsData {
 
 export type StageSeed = Pick<PlantSeed, "id" | "name" | "image" | "rarity">;
 
+export function seedHarvestIds(seed: PlantSeed, stocks: readonly PlantStock[]) {
+  const stages = new Set(seed.growth.stages.map((stage) => stage.stageItemId));
+  return new Set(
+    stocks.flatMap((stock) =>
+      stages.has(stock.id) && "harvest" in stock ? [stock.harvest.id] : [],
+    ),
+  );
+}
+
 export function plantSeedHarvestCount(seed: PlantSeed) {
   return seed.growth.kind === "crop" ? seed.growth.harvestCount : null;
 }

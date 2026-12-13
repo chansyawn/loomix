@@ -199,7 +199,7 @@ test("共享目录为植物、种子和系列保留独立详情及公共字段",
   expect(entryOverview(data, data.index.byId.get(20)!).memberships).toEqual([]);
 });
 
-test("同名的玩家款和友邻款共享配对和套装导航，导航只含正式成员", () => {
+test("同款服饰进入概览，玩家套装的其他成员进入独立章节", () => {
   const { catalog, gameplayTags } = catalogFixture();
   addFixtureRecords(
     catalog,
@@ -227,27 +227,27 @@ test("同名的玩家款和友邻款共享配对和套装导航，导航只含�
       slotName: "帽子",
       modelSizes: "中型、大型",
     },
-    navigation: [
-      { label: "同款服饰", entries: [{ id: 41, label: "玩家款 · 露草斗笠" }] },
-      { label: "玩家款所属套装 · 露草耕种", entries: [{ id: 43 }, { id: 41 }, { id: 42 }] },
-    ],
+    relations: {
+      counterparts: [{ id: 41, name: "露草斗笠" }],
+      groups: [{ title: "玩家款所属套装 · 露草耕种", items: [{ id: 42 }] }],
+    },
   });
-  expect(entryOverview(data, data.index.byId.get(40)!).memberships).toEqual([]);
+  expect(entryOverview(data, data.index.byId.get(40)!).memberships).toMatchObject([
+    { id: 43, playerSet: true },
+  ]);
   expect(omnidexEntryDetail(data, 41)).toMatchObject({
     category: "clothing",
     detail: {
       kind: "item",
       record: { id: 41 },
     },
-    navigation: [
-      { label: "同款服饰", entries: [{ id: 40, label: "友邻款 · 露草斗笠", image: null }] },
-      { label: "同套装 · 露草耕种", entries: [{ id: 43 }, { id: 42 }] },
-    ],
+    relations: {
+      counterparts: [{ id: 40, name: "露草斗笠", image: null }],
+      groups: [{ title: "同套装 · 露草耕种", items: [{ id: 42 }] }],
+    },
   });
-  expect(omnidexEntryDetail(data, 43).navigation).toMatchObject([
-    { entries: [{ id: 41 }, { id: 42 }] },
-  ]);
-  expect(omnidexEntryDetail(data, 44).navigation).toEqual([]);
+  expect(omnidexEntryDetail(data, 43).detail).toMatchObject({ items: [{ id: 41 }, { id: 42 }] });
+  expect(omnidexEntryDetail(data, 44).relations.groups).toEqual([]);
 });
 
 test("多件友邻款与同一玩家款逐一互切", () => {
@@ -261,10 +261,11 @@ test("多件友邻款与同一玩家款逐一互切", () => {
   );
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   for (const id of [40, 41]) {
-    expect(omnidexEntryDetail(data, id).navigation).toMatchObject([{ entries: [{ id: 42 }] }]);
+    expect(omnidexEntryDetail(data, id).relations.counterparts).toMatchObject([{ id: 42 }]);
   }
-  expect(omnidexEntryDetail(data, 42).navigation).toMatchObject([
-    { entries: [{ id: 40 }, { id: 41 }] },
+  expect(omnidexEntryDetail(data, 42).relations.counterparts).toMatchObject([
+    { id: 40 },
+    { id: 41 },
   ]);
 });
 
@@ -280,6 +281,6 @@ test("友邻款的对应玩家物品为空、缺失或仅供引用时不生成�
   );
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   for (const id of [40, 41, 42]) {
-    expect(omnidexEntryDetail(data, id).navigation).toEqual([]);
+    expect(omnidexEntryDetail(data, id).relations.counterparts).toEqual([]);
   }
 });

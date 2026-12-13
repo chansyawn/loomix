@@ -105,8 +105,7 @@ function CandidateItems({
   return (
     <ul
       aria-label={m.ingredient_candidates({ position: slot.position })}
-      className="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2 overflow-y-auto overscroll-contain rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      tabIndex={0}
+      className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2"
     >
       {matches.map((item) => (
         <li key={item.id} className="min-w-0">

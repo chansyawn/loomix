@@ -10,9 +10,13 @@ export function verifyOmnidexNavigation(
   ids: ReadonlySet<number>,
   searchCards: readonly CardSearchRecord[],
 ) {
-  for (const { entries } of model.navigation) {
+  const { groups, counterparts, sourceSeeds } = model.relations;
+  for (const entries of [counterparts, sourceSeeds, ...groups.map((group) => group.items)]) {
+    const seen = new Set([id]);
     for (const entry of entries) {
       if (!ids.has(entry.id)) throw new Error(`目录详情 ${id} 的关联目标不存在：${entry.id}`);
+      if (seen.has(entry.id)) throw new Error(`目录详情 ${id} 的关联目标重复：${entry.id}`);
+      seen.add(entry.id);
     }
   }
   for (const card of searchCards) {

@@ -1,4 +1,3 @@
-import { m } from "@/paraglide/messages.js";
 import { createLink, useRouterState } from "@tanstack/react-router";
 import {
   createContext,
@@ -8,10 +7,9 @@ import {
   type MouseEvent,
   type RefObject,
 } from "react";
-import type { DetailNavigation } from "./detail-nav-group";
 import { useReadingSection } from "./use-reading-section";
 
-type DetailTocEntry = { id: string; title: string };
+export type DetailTocEntry = { id: string; title: string; current: boolean };
 
 const SectionLink = createLink(function SectionAnchor({
   currentSection,
@@ -34,23 +32,27 @@ export function DetailSectionLink({
   section,
   currentSection,
   children,
-  className,
-}: Pick<ComponentProps<"a">, "children" | "className"> & {
+  onClick,
+  ...props
+}: ComponentProps<"a"> & {
   section: string;
   currentSection?: boolean;
 }) {
   const revisit = use(DetailSectionRevisit);
   return (
     <SectionLink
+      {...props}
       to="."
       hash={section}
       search={true}
       state={true}
       resetScroll={false}
       preload={false}
-      onClick={(event) => revisit(event, section)}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) revisit(event, section);
+      }}
       currentSection={currentSection}
-      className={className}
     >
       {children}
     </SectionLink>
@@ -61,10 +63,10 @@ export function useDetailToc({
   targets,
   contentRef,
 }: {
-  targets: readonly DetailTocEntry[];
+  targets: readonly Pick<DetailTocEntry, "id" | "title">[];
   contentRef: RefObject<HTMLDivElement | null>;
 }): {
-  toc?: DetailNavigation;
+  toc: DetailTocEntry[];
   revisitSection: (event: MouseEvent<HTMLAnchorElement>, id: string) => void;
 } {
   const { hash, historyKey } = useRouterState({
@@ -98,25 +100,8 @@ export function useDetailToc({
     contentRef.current?.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView();
     setRevisit((previous) => previous + 1);
   }
-  function sectionLink({ id, title }: DetailTocEntry) {
-    return {
-      key: id,
-      label: title,
-      link: (
-        <DetailSectionLink section={id} currentSection={id === current}>
-          {title}
-        </DetailSectionLink>
-      ),
-    };
-  }
   return {
     revisitSection,
-    toc: targets.length
-      ? {
-          title: m.table_of_contents(),
-          label: m.page_contents(),
-          lists: [{ key: "sections", items: targets.map(sectionLink) }],
-        }
-      : undefined,
+    toc: targets.map(({ id, title }) => ({ id, title, current: id === current })),
   };
 }

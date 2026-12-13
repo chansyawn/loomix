@@ -50,7 +50,7 @@ export function dishesDetailPresentation(
   if (record.recipeItems.length)
     sections.push(omnidexCardsSection("cookingRecipeItem", record.recipeItems, cards));
   return {
-    image: <ResourceImage image={record.image} alt={record.name} className="aspect-2/1" eager />,
+    image: <ResourceImage image={record.image} alt={record.name} eager />,
     fields: [
       textField(m.label_taste(), formatTastes(record.tastes)),
       omnidexTagField(m.label_galactic_flavor(), origins),
