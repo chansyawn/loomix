@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { loadCreatures } from "@/features/creatures/data";
 import { CreaturesPage } from "@/features/creatures/creatures-page";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/creatures")({
   search: { middlewares: [compactCreaturesSearchMiddleware] },
   loader: () => loadCreatures(),
   pendingComponent: CreaturesLoading,
-  errorComponent: CreaturesError,
+  errorComponent: CreaturesLoadError,
   component: CreaturesRoute,
 });
 
@@ -36,9 +36,4 @@ function CreaturesRoute() {
       }
     />
   );
-}
-
-function CreaturesError() {
-  const router = useRouter();
-  return <CreaturesLoadError onRetry={() => void router.invalidate()} />;
 }

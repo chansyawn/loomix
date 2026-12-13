@@ -15,7 +15,7 @@ export const Route = createFileRoute("/vignettes_/$id")({
   ssr: false,
   head: unindexedPageHead,
   staticData: {
-    detailNavigation: {
+    siteNavigation: {
       resolveOriginPath: listOriginPath,
       activePath: vignettesItem.to,
       ReturnLink: VignetteReturnLink,

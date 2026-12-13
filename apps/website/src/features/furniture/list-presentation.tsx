@@ -1,12 +1,12 @@
 import { m } from "@/paraglide/messages.js";
 import { ArmchairIcon, LayersIcon } from "lucide-react";
-import type { ListTab } from "@/features/wiki-pages/list-page/page";
+import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import { furnitureSetPresentation } from "./furniture-card";
 import { itemDisplayPresentation } from "@/features/omnidex/item-display-card";
 import type { View } from "./search";
 
 export const title = m.nav_furniture;
-export const tabs = (): ListTab<"items" | "sets">[] => [
+export const tabs = (): PageTab<"items" | "sets">[] => [
   { value: "items", label: m.furniture_items(), icon: <ArmchairIcon /> },
   { value: "sets", label: m.furniture_sets(), icon: <LayersIcon /> },
 ];

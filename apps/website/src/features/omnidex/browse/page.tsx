@@ -60,7 +60,7 @@ export function OmnidexPage({
   });
   const columns = omnidexColumns();
   return (
-    <ListPage title={title}>
+    <ListPage layout={layout} title={title}>
       <ListToolbar
         {...toolbar}
         query={query.q}

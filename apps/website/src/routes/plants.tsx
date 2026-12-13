@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { loadPlants } from "@/features/plants/data";
 import { PlantsPage } from "@/features/plants/plants-page";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/plants")({
   loader: ({ deps }: { deps: unknown }): ReturnType<typeof loadPlants> =>
     loadPlants(plantsSearchSchema.parse(deps).view),
   pendingComponent: PlantsLoading,
-  errorComponent: PlantsError,
+  errorComponent: PlantsLoadError,
   component: PlantsRoute,
 });
 
@@ -35,9 +35,4 @@ function PlantsRoute() {
       }
     />
   );
-}
-
-function PlantsError() {
-  const router = useRouter();
-  return <PlantsLoadError onRetry={() => void router.invalidate()} />;
 }

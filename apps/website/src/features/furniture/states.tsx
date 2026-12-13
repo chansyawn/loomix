@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { filterKeys, furnitureSearchSchema, sortOptions } from "./search";
 import { furnitureTableColumns } from "./furniture-table-columns";
@@ -32,6 +32,6 @@ export function FurnitureLoading() {
   );
 }
 
-export function FurnitureLoadError({ onRetry }: { onRetry: () => void }) {
-  return <ListLoadError title={m.list_load_error({ title: title() })} onRetry={onRetry} />;
+export function FurnitureLoadError() {
+  return <PageLoadError title={m.list_load_error({ title: title() })} />;
 }

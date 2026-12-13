@@ -1,10 +1,10 @@
-export const wikiScrollId = "wiki-content";
+export const pageScrollId = "wiki-content";
 export const tableScrollId = "wiki-table";
 export const tableScrollSelector = `[data-scroll-restoration-id="${tableScrollId}"]`;
-export const wikiScrollSelector = `[data-scroll-restoration-id="${wikiScrollId}"]`;
+export const pageScrollSelector = `[data-scroll-restoration-id="${pageScrollId}"]`;
 
-export function findWikiScroll(element: Element | null) {
-  return element?.closest<HTMLElement>(wikiScrollSelector) ?? null;
+export function findPageScroll(element: Element | null) {
+  return element?.closest<HTMLElement>(pageScrollSelector) ?? null;
 }
 
 export function anchorScrollTop(scrollport: HTMLElement, target: HTMLElement): number {

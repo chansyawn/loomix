@@ -1,12 +1,12 @@
 import { m } from "@/paraglide/messages.js";
 import { BeanIcon, Flower2Icon, LayersIcon, SproutIcon } from "lucide-react";
-import type { ListTab } from "@/features/wiki-pages/list-page/page";
+import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import { collectionDisplayPresentation } from "@/features/omnidex/collection-display-card";
 import { itemDisplayPresentation } from "@/features/omnidex/item-display-card";
 import type { View } from "./search";
 
 export const title = m.nav_plants;
-export const tabs = (): ListTab<View>[] => [
+export const tabs = (): PageTab<View>[] => [
   { value: "items", label: m.plant_items(), icon: <SproutIcon /> },
   { value: "series", label: m.plant_series(), icon: <LayersIcon /> },
   { value: "seeds", label: m.seeds(), icon: <BeanIcon /> },

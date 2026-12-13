@@ -1,3 +1,4 @@
+import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadStarseaList } from "@/features/starsea/data";
@@ -33,7 +34,7 @@ function StarseaRoute() {
         void navigate({
           search: (previous) => ({ ...resolveStarseaSearch(data.regions, previous), ...patch }),
           replace,
-          resetScroll: false,
+          resetScroll: shouldResetListScroll(search.layout),
         })
       }
     />

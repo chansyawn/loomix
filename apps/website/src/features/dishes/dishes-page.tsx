@@ -24,6 +24,7 @@ export function DishesPage({
   );
   return (
     <ListPage
+      layout={layoutState.layout}
       title={title()}
       tabs={tabs().map((tab) => ({ ...tab, count: data.viewCounts[tab.value] }))}
       view={data.view}

@@ -1,6 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
-import { ListEmpty } from "@/features/wiki-pages/list-page/states";
+import { PageFrame } from "@/features/wiki-pages/page-frame";
+import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { TabsContent } from "@/ui/components/tabs";
 import { DyeingLayout, LookupFilters } from "./layout";
 import { ColorLookup } from "./color-lookup";
@@ -12,7 +13,12 @@ import { allColors, pickMatrixItem, type MatrixPick } from "./query";
 
 export function DyeingPage({ data }: { data: HairDyeingData }) {
   const [openedFlower, setOpenedFlower] = useState(false);
-  if (!data.colors.length) return <ListEmpty title={m.nav_hair_dyeing()} />;
+  if (!data.colors.length)
+    return (
+      <PageFrame title={m.nav_hair_dyeing()}>
+        <PageEmpty title={m.list_empty({ title: m.nav_hair_dyeing() })} />
+      </PageFrame>
+    );
   return (
     <DyeingLayout onOpenFlower={() => setOpenedFlower(true)}>
       <TabsContent value="color" keepMounted>

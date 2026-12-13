@@ -1,12 +1,12 @@
 import { m } from "@/paraglide/messages.js";
 import { BugIcon, LayersIcon } from "lucide-react";
-import type { ListTab } from "@/features/wiki-pages/list-page/page";
+import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import { collectionDisplayPresentation } from "@/features/omnidex/collection-display-card";
 import { itemDisplayPresentation } from "@/features/omnidex/item-display-card";
 import type { View } from "./search";
 
 export const title = m.nav_creatures;
-export const tabs = (): ListTab<"items" | "series">[] => [
+export const tabs = (): PageTab<"items" | "series">[] => [
   { value: "items", label: m.nav_creatures(), icon: <BugIcon /> },
   { value: "series", label: m.creature_series(), icon: <LayersIcon /> },
 ];

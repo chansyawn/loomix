@@ -53,7 +53,7 @@ export function IngredientPicker({
   const counts = new Map(selected.map(({ itemId, count }) => [itemId, count]));
   return (
     <section
-      className="flex min-h-0 min-w-0 flex-col gap-3 rounded-3xl bg-card p-4 max-lg:h-[min(36rem,70dvh)] lg:h-(--blend-height)"
+      className="flex min-h-0 min-w-0 flex-col gap-3 rounded-2xl bg-card p-4 @max-[56rem]/page:h-[min(36rem,70dvh)] @max-[56rem]/page:min-h-80"
       aria-labelledby="fertilizer-picker"
     >
       <div className="flex items-baseline justify-between gap-2">

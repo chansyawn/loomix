@@ -55,6 +55,7 @@ export function CreaturesPage({
   const columns = creaturesTableColumns(search.view, data.series);
   return (
     <ListPage
+      layout={layout}
       title={title()}
       tabs={tabs().map((tab) => ({ ...tab, count: data[tab.value].length }))}
       view={search.view}

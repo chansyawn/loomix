@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { TableBody, TableRow } from "@/ui/components/table";
-import { tableScrollId } from "../wiki-scroll";
+import { tableScrollId } from "@/features/site-shell/page-scroll";
 import { useScrollGeometry } from "./use-scroll-geometry";
 
 export function VirtualTableBody<T extends { id: string | number }>({

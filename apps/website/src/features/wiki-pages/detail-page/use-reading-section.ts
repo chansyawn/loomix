@@ -1,6 +1,6 @@
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
-import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
+import { anchorScrollTop, findPageScroll, pageScrollId } from "@/features/site-shell/page-scroll";
 
 function anchorOffset(target: HTMLElement) {
   return Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
@@ -20,11 +20,11 @@ export function useReadingSection({
   revisit: number;
 }) {
   const [activeId, setActiveId] = useState<string>();
-  const restore = useElementScrollRestoration({ id: wikiScrollId });
+  const restore = useElementScrollRestoration({ id: pageScrollId });
 
   useLayoutEffect(() => {
     const content = contentRef.current;
-    const scrollport = findWikiScroll(content);
+    const scrollport = findPageScroll(content);
     if (!content || !scrollport || !hash || restore) return;
     const target = content.querySelector<HTMLElement>(`#${CSS.escape(hash)}`);
     if (!target) return;
@@ -45,7 +45,7 @@ export function useReadingSection({
 
   useEffect(() => {
     const content = contentRef.current;
-    const scrollport = findWikiScroll(content);
+    const scrollport = findPageScroll(content);
     if (!content || !scrollport) return;
 
     const sections = sectionsKey.split(" ").flatMap((id) => {

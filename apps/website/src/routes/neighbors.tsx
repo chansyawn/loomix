@@ -1,3 +1,4 @@
+import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadNeighbors } from "@/features/neighbors/data";
@@ -25,7 +26,7 @@ function NeighborsRoute() {
       data={data}
       search={search}
       onSearchChange={(update, replace = false) =>
-        navigate({ search: update, replace, resetScroll: false })
+        navigate({ search: update, replace, resetScroll: shouldResetListScroll(search.layout) })
       }
     />
   );

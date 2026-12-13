@@ -26,9 +26,9 @@ type NavigationGroup = {
   items: readonly NavigationItem[];
 };
 
-type DetailNavigation = {
+type SiteNavigation = {
   activePath: string;
-  ReturnLink: ComponentType<Omit<ComponentProps<"a">, "href">>;
+  ReturnLink?: ComponentType<Omit<ComponentProps<"a">, "href">>;
   resolveOriginPath?: (location: ParsedLocation) => string | undefined;
 };
 
@@ -39,7 +39,7 @@ export type DetailNavigationData = {
 
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
-    detailNavigation?: DetailNavigation;
+    siteNavigation?: SiteNavigation;
   }
 }
 
@@ -60,18 +60,18 @@ export const navigationGroups = [
 
 export function resolveSiteNavigation({ location, matches }: RouterState, hydrated: boolean) {
   const match = matches.at(-1);
-  const detail = match?.staticData.detailNavigation;
+  const navigation = match?.staticData.siteNavigation;
   const loaderData = match?.loaderData;
   const data =
-    detail && loaderData && typeof loaderData === "object" && "navigation" in loaderData
+    navigation && loaderData && typeof loaderData === "object" && "navigation" in loaderData
       ? loaderData.navigation
       : undefined;
-  const originPath = hydrated ? detail?.resolveOriginPath?.(location) : undefined;
-  const activePath = originPath ?? data?.activePath ?? detail?.activePath ?? location.pathname;
+  const originPath = hydrated ? navigation?.resolveOriginPath?.(location) : undefined;
+  const activePath = originPath ?? data?.activePath ?? navigation?.activePath ?? location.pathname;
   return {
     activePath: activePath.replace(/\/$/, "") || homeItem.to,
     detailTitle: data?.title,
-    ReturnLink: detail?.ReturnLink,
+    ReturnLink: navigation?.ReturnLink,
   };
 }
 

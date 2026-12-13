@@ -56,6 +56,7 @@ export function FurniturePage({
   const columns = furnitureTableColumns(search.view, data.sets);
   return (
     <ListPage
+      layout={layout}
       title={title()}
       tabs={tabs().map((tab) => ({ ...tab, count: data[tab.value].length }))}
       view={search.view}

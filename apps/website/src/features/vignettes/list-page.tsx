@@ -38,7 +38,7 @@ export function VignetteListPage({
   );
 
   return (
-    <ListPage title={toolbar.title}>
+    <ListPage layout={layoutState.layout} title={toolbar.title}>
       <ListToolbar
         {...toolbar}
         {...layoutState}

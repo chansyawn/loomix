@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
-import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { filterKeys, dishesSearchSchema, sortOptions } from "./search";
 import { dishesTableColumns } from "./table-columns";
@@ -59,11 +59,6 @@ export function DishesLoading() {
   );
 }
 
-export function DishesLoadError({ onRetry }: { onRetry: () => void }) {
-  return <ListLoadError title={m.list_load_error({ title: title() })} onRetry={onRetry} />;
-}
-
-export function DishesDetailError() {
-  const router = useRouter();
-  return <DishesLoadError onRetry={() => void router.invalidate()} />;
+export function DishesLoadError() {
+  return <PageLoadError title={m.list_load_error({ title: title() })} />;
 }

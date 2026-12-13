@@ -1,13 +1,13 @@
 import { m } from "@/paraglide/messages.js";
 import { ShirtIcon, LayersIcon, SparklesIcon, UsersIcon, WrenchIcon } from "lucide-react";
-import type { ListTab } from "@/features/wiki-pages/list-page/page";
+import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import { categoryNames } from "@/features/omnidex/category";
 import { itemDisplayPresentation } from "@/features/omnidex/item-display-card";
 import { outfitDisplayPresentation } from "./clothing-card";
 import type { View } from "./search";
 
 export const title = m.nav_clothing;
-export const tabs = (): ListTab<View>[] => [
+export const tabs = (): PageTab<View>[] => [
   { value: "items", label: m.clothing_items(), icon: <ShirtIcon /> },
   { value: "outfits", label: m.outfits(), icon: <LayersIcon /> },
   { value: "appearances", label: m.appearance(), icon: <SparklesIcon /> },

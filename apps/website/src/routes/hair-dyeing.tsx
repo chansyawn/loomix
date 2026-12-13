@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { createFileRoute } from "@tanstack/react-router";
+import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { loadHairDyeingData } from "@/features/hair-dyeing/data";
 import { DyeingPage } from "@/features/hair-dyeing/page";
 import { DyeingLoading } from "@/features/hair-dyeing/layout";
@@ -20,6 +20,5 @@ function DyeingRoute() {
 }
 
 function DyeingError() {
-  const router = useRouter();
-  return <ListLoadError title={m.dye_error()} onRetry={() => void router.invalidate()} />;
+  return <PageLoadError title={m.dye_error()} />;
 }

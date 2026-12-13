@@ -1,8 +1,8 @@
 import { m } from "@/paraglide/messages.js";
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { HeaderActionsContext } from "@/features/wiki-pages/header-actions";
-import { findWikiScroll } from "@/features/wiki-pages/wiki-scroll";
+import { HeaderActionsContext } from "@/features/site-shell/header-actions";
+import { findPageScroll } from "@/features/site-shell/page-scroll";
 import {
   DetailFrame,
   navigationLayout,
@@ -100,7 +100,7 @@ function DetailNavigationPanel({ groups }: { groups: readonly DetailNavigation[]
 
   useLayoutEffect(() => {
     const panel = panelRef.current;
-    const scrollport = findWikiScroll(panel);
+    const scrollport = findPageScroll(panel);
     if (!panel || !scrollport) return;
     const measure = () => {
       setCompact(getComputedStyle(panel).display === "none");

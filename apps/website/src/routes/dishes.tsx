@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { loadDishes } from "@/features/dishes/data";
 import { DishesPage } from "@/features/dishes/dishes-page";
 import { compactDishesSearchMiddleware, dishesSearchSchema } from "@/features/dishes/search";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/dishes")({
   loader: ({ deps }: { deps: unknown }): ReturnType<typeof loadDishes> =>
     loadDishes(dishesSearchSchema.parse(deps).view),
   pendingComponent: DishesLoading,
-  errorComponent: DishesError,
+  errorComponent: DishesLoadError,
   component: DishesRoute,
 });
 
@@ -34,9 +34,4 @@ function DishesRoute() {
       }
     />
   );
-}
-
-function DishesError() {
-  const router = useRouter();
-  return <DishesLoadError onRetry={() => void router.invalidate()} />;
 }

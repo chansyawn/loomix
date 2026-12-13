@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { loadClothing } from "@/features/clothing/data";
 import { ClothingPage } from "@/features/clothing/clothing-page";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/clothing")({
   loader: ({ deps }: { deps: unknown }): ReturnType<typeof loadClothing> =>
     loadClothing(clothingSearchSchema.parse(deps).view),
   pendingComponent: ClothingLoading,
-  errorComponent: ClothingError,
+  errorComponent: ClothingLoadError,
   component: ClothingRoute,
 });
 
@@ -35,9 +35,4 @@ function ClothingRoute() {
       }
     />
   );
-}
-
-function ClothingError() {
-  const router = useRouter();
-  return <ClothingLoadError onRetry={() => void router.invalidate()} />;
 }

@@ -37,7 +37,7 @@ export function NeighborsPage({
     { label: selected?.label ?? "", clear: () => update({ galaxy: "" }) },
   );
   return (
-    <ListPage title={toolbar.title}>
+    <ListPage layout={layoutState.layout} title={toolbar.title}>
       <ListToolbar
         {...toolbar}
         {...layoutState}

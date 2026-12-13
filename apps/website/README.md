@@ -19,7 +19,9 @@
 3. 详情页使用[共享详情布局](src/features/wiki-pages/detail-page/)。参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 中声明菜单选中项和返回链接，由加载器提供标题。内容间跳转复用[关联链接](src/features/entry-relations/links.tsx)，跨详情保留最初的列表来源。新增列表时检查[来源路径](src/features/entry-relations/list-origin.ts)，直接访问详情时提供默认返回入口。
 4. 在公开入口的 `head` 中提供本地化标题和描述，用[共享 SEO 函数](src/features/site-seo/head.ts)生成规范 URL。要让搜索引擎收录的入口还需登记到[站点地图](src/features/site-seo/sitemap.ts)，核对初始 HTML 的 `canonical` 与站点地图一致。
 
-路由加载态应能在页面分包到达前显示。`pendingComponent` 与正文共享布局和尺寸，避免引入完整业务页面和仅正文需要的交互逻辑。列表复用[列表加载态](src/features/wiki-pages/list-page/loading.tsx)，详情复用[详情布局](src/features/wiki-pages/detail-page/layout.tsx)，工具页复用[工具页布局](src/features/wiki-pages/tool-page.tsx)。
+[站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动，仅在表格或操作面板需要独立滚动时使用 `fill` 占满可用高度。列表查询变化时，卡片回到页首，表格只重置纵向位置。前进和后退时沿用路由的位置恢复。
+
+路由加载态应能在页面分包到达前显示。`pendingComponent` 与正文共享布局和尺寸，避免引入完整业务页面和仅正文需要的交互逻辑。列表复用[列表加载态](src/features/wiki-pages/list-page/loading.tsx)，详情复用[详情布局](src/features/wiki-pages/detail-page/layout.tsx)，工具页复用页面框架。无数据、加载失败和页面不存在使用[公共页面状态](src/features/wiki-pages/page-states.tsx)。
 
 ## 多语言
 

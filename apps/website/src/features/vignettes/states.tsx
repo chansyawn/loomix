@@ -1,11 +1,10 @@
 import { m } from "@/paraglide/messages.js";
-import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
-import { PageNotFound } from "@/features/wiki-pages/page-not-found";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
 import { Button } from "@/ui/components/button";
 import { VignetteReturnLink } from "./navigation";
 import { vignetteColumns, vignetteListPresentation } from "./list-presentation";
@@ -46,8 +45,7 @@ export function VignetteDetailLoading() {
 }
 
 export function VignetteError() {
-  const router = useRouter();
-  return <ListLoadError title={m.vignettes_error()} onRetry={() => void router.invalidate()} />;
+  return <PageLoadError title={m.vignettes_error()} />;
 }
 
 export function VignetteNotFound() {

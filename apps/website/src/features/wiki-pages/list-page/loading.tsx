@@ -6,7 +6,7 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { TableBody, TableCell, TableHead, TableRow } from "@/ui/components/table";
 import { ResultsTable } from "./results-table";
 import { ListPage } from "./page";
-import type { ListTab } from "./page";
+import type { PageTab } from "../page-tabs";
 import type { ListToolbarProps } from "./toolbar";
 import { ToolbarLayout } from "./toolbar-layout";
 import { FilterSummary } from "./filter-summary";
@@ -14,6 +14,7 @@ import type { GridLayout } from "./grid-layout";
 import type { ListColumnMetadata } from "./table-columns";
 
 export function ListLoading<V extends string, S extends string>({
+  tabPlaceholder,
   title,
   tabs,
   view,
@@ -23,17 +24,25 @@ export function ListLoading<V extends string, S extends string>({
   selectedFilters,
   toolbar,
 }: {
+  tabPlaceholder?: boolean;
   title?: string;
-  tabs?: ListTab<V>[];
+  tabs?: PageTab<V>[];
   view?: V;
-  grid: GridLayout;
-  card: ReactNode;
+  grid?: GridLayout;
+  card?: ReactNode;
   columns: readonly ListColumnMetadata[];
   selectedFilters: readonly (string | number)[];
   toolbar: ListToolbarProps<S>;
 }) {
   return (
-    <ListPage title={title ?? toolbar.title} tabs={tabs} view={view} loading>
+    <ListPage
+      layout={toolbar.layout ?? "table"}
+      title={title ?? toolbar.title}
+      tabs={tabs?.map((tab) => ({ ...tab, count: tab.count ?? null }))}
+      view={view}
+      loading
+    >
+      {tabPlaceholder && <Skeleton className="h-8 w-full max-w-lg shrink-0" />}
       <ToolbarLayout
         title={toolbar.title}
         layout={toolbar.layout}
@@ -68,7 +77,7 @@ export function ListLoading<V extends string, S extends string>({
         ))}
       />
       <div aria-hidden="true" className="contents">
-        {toolbar.layout === "table" ? (
+        {toolbar.layout !== "grid" || !grid ? (
           <ResultsTable
             columns={columns}
             header={

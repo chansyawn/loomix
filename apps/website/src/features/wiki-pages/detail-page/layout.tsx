@@ -1,3 +1,4 @@
+import { Await } from "@tanstack/react-router";
 import type { ReactNode, RefObject } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
@@ -59,6 +60,22 @@ export function DetailFrame({
         </div>
       </div>
     </article>
+  );
+}
+
+export function PendingDetail({
+  label,
+  imageAspect,
+}: {
+  label: string;
+  imageAspect?: Promise<ImageAspect | null>;
+}) {
+  const fallback = <DetailPageLoading label={label} imageAspect={null} />;
+  if (!imageAspect) return fallback;
+  return (
+    <Await promise={imageAspect} fallback={fallback}>
+      {(aspect) => <DetailPageLoading label={label} imageAspect={aspect} />}
+    </Await>
   );
 }
 

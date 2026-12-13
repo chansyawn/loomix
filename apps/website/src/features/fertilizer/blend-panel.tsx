@@ -75,9 +75,9 @@ export function BlendPanel({
   const result = calculateFertilizer(blend, index, level, selected);
   const outputCap = levelOutputCap(blend, level);
   return (
-    <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:max-h-(--blend-height) lg:[reading-flow:flex-visual]">
+    <div className="flex min-h-0 min-w-0 flex-col gap-4 @min-[56rem]/page:[reading-flow:flex-visual]">
       <section
-        className="flex min-h-0 flex-col rounded-3xl bg-card p-4"
+        className="flex min-h-40 flex-col rounded-2xl bg-card p-4"
         aria-labelledby="fertilizer-ingredients"
       >
         <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
@@ -93,7 +93,7 @@ export function BlendPanel({
           </Button>
         </div>
         {selected.length ? (
-          <ul className="flex min-h-0 flex-col gap-2 overflow-y-auto max-lg:max-h-[min(24rem,60dvh)]">
+          <ul className="flex min-h-0 flex-col gap-2 overflow-y-auto @max-[56rem]/page:max-h-[min(24rem,60dvh)]">
             {selected.map((item) => {
               const source = items.get(item.itemId);
               if (!source) return null;
@@ -153,7 +153,7 @@ export function BlendPanel({
         )}
       </section>
       <section
-        className="shrink-0 rounded-3xl bg-card p-4 lg:order-first"
+        className="shrink-0 rounded-2xl bg-card p-4 @min-[56rem]/page:order-first"
         aria-labelledby="fertilizer-preview"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

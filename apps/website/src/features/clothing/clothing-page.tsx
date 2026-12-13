@@ -54,6 +54,7 @@ export function ClothingPage({
   const columns = clothingTableColumns(search.view, data.outfits);
   return (
     <ListPage
+      layout={layout}
       title={title()}
       tabs={tabs().map((tab) => ({
         ...tab,

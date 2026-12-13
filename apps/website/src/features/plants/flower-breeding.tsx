@@ -97,7 +97,7 @@ function FlowerBreedingGraph({
   }
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl bg-card p-2">
+    <div className="min-w-0 overflow-hidden rounded-2xl bg-card p-4">
       <FlowerBreedingViewport
         width={layout.width}
         height={layout.height}

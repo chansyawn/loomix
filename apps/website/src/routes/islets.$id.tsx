@@ -1,21 +1,21 @@
 import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { m } from "@/paraglide/messages.js";
 import { unindexedPageHead } from "@/features/site-seo/head";
-import { Await, createFileRoute } from "@tanstack/react-router";
-import { DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
+import { createFileRoute } from "@tanstack/react-router";
+import { PendingDetail } from "@/features/wiki-pages/detail-page/layout";
 import { isletDetailRequest } from "@/features/islets/data";
 import { IsletDetailPage } from "@/features/islets/detail-page";
 import { starseaItem, StarseaReturnLink } from "@/features/starsea/navigation";
 import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import { StarseaError } from "@/features/starsea/states";
-import { PageNotFound } from "@/features/wiki-pages/page-not-found";
+import { PageNotFound } from "@/features/wiki-pages/page-states";
 import { Button } from "@/ui/components/button";
 
 export const Route = createFileRoute("/islets/$id")({
   ssr: false,
   head: unindexedPageHead,
   staticData: {
-    detailNavigation: {
+    siteNavigation: {
       resolveOriginPath: listOriginPath,
       activePath: starseaItem.to,
       ReturnLink: StarseaReturnLink,
@@ -48,15 +48,7 @@ function IsletNotFound() {
 
 function IsletDetailLoading() {
   const imageAspect = Route.useRouteContext({ select: (context) => context.request?.imageAspect });
-  const status = <DetailPageLoading label={m.islet_loading()} imageAspect={null} />;
-  if (!imageAspect) return status;
-  return (
-    <Await promise={imageAspect} fallback={status}>
-      {(aspect) =>
-        aspect ? <DetailPageLoading label={m.islet_loading()} imageAspect={aspect} /> : status
-      }
-    </Await>
-  );
+  return <PendingDetail label={m.islet_loading()} imageAspect={imageAspect} />;
 }
 
 function IsletRoute() {

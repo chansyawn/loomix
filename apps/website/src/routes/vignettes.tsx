@@ -1,3 +1,4 @@
+import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadVignetteList } from "@/features/vignettes/data";
@@ -19,15 +20,16 @@ export const Route = createFileRoute("/vignettes")({
 
 function VignettesRoute() {
   const navigate = Route.useNavigate();
+  const search = Route.useSearch();
   return (
     <VignetteListPage
       entries={Route.useLoaderData()}
-      search={Route.useSearch()}
+      search={search}
       onChange={(patch, replace) =>
         void navigate({
           search: (previous) => ({ ...previous, ...patch }),
           replace,
-          resetScroll: false,
+          resetScroll: shouldResetListScroll(search.layout),
         })
       }
     />

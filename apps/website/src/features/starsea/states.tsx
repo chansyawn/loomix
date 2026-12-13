@@ -1,8 +1,8 @@
 import { m } from "@/paraglide/messages.js";
-import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { Skeleton } from "@/ui/components/skeleton";
 import { isletColumns, starseaListPresentation } from "./list-presentation";
 import { starseaSearchSchema } from "./search";
@@ -30,6 +30,5 @@ export function StarseaListLoading() {
 }
 
 export function StarseaError() {
-  const router = useRouter();
-  return <ListLoadError title={m.starsea_error()} onRetry={() => void router.invalidate()} />;
+  return <PageLoadError title={m.starsea_error()} />;
 }

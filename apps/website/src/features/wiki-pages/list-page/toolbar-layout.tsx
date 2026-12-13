@@ -12,7 +12,7 @@ export function ToolbarLayout({
   sort,
 }: {
   title: string;
-  layout: ListLayout;
+  layout?: ListLayout;
   onLayoutChange?: (value: ListLayout) => void;
   disabled?: boolean;
   search: ReactNode;
@@ -23,15 +23,19 @@ export function ToolbarLayout({
     <div className="flex flex-wrap items-center gap-2.5">
       <div className="min-w-48 flex-1 sm:max-w-sm">{search}</div>
       {filters}
-      <div className="ml-auto flex flex-wrap items-center gap-2.5">
-        {sort}
-        <ListLayoutToggle
-          title={title}
-          layout={layout}
-          onLayoutChange={onLayoutChange}
-          disabled={disabled}
-        />
-      </div>
+      {(sort || layout) && (
+        <div className="ml-auto flex flex-wrap items-center gap-2.5">
+          {sort}
+          {layout && (
+            <ListLayoutToggle
+              title={title}
+              layout={layout}
+              onLayoutChange={onLayoutChange}
+              disabled={disabled}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,23 +1,18 @@
 import { m } from "@/paraglide/messages.js";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { loadFertilizerData } from "@/features/fertilizer/data";
 import { fertilizerSearch } from "@/features/fertilizer/model";
 import { FertilizerPage } from "@/features/fertilizer/page";
-import { ToolPage } from "@/features/wiki-pages/tool-page";
-import { Skeleton } from "@/ui/components/skeleton";
+import { FertilizerLoading } from "@/features/fertilizer/layout";
 import { pageHead } from "@/features/site-seo/head";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { PageLoadError } from "@/features/wiki-pages/page-states";
 
 export const Route = createFileRoute("/fertilizer")({
   ssr: false,
   validateSearch: fertilizerSearch,
   head: ({ match }) => pageHead(match.fullPath, m.nav_fertilizer(), m.seo_fertilizer()),
   loader: () => loadFertilizerData(),
-  pendingComponent: () => (
-    <ToolPage title={m.fertilizer_calculator()} loading>
-      <Skeleton className="h-52 w-full" />
-    </ToolPage>
-  ),
+  pendingComponent: FertilizerLoading,
   errorComponent: FertilizerError,
   component: FertilizerRoute,
 });
@@ -27,6 +22,5 @@ function FertilizerRoute() {
 }
 
 function FertilizerError() {
-  const router = useRouter();
-  return <ListLoadError title={m.fertilizer_error()} onRetry={() => void router.invalidate()} />;
+  return <PageLoadError title={m.fertilizer_error()} />;
 }

@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
-import { PageNotFound } from "@/features/wiki-pages/page-not-found";
+import { PageNotFound } from "@/features/wiki-pages/page-states";
 import { Button } from "@/ui/components/button";
 
 export function SiteNotFound() {

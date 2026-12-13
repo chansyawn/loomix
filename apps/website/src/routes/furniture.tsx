@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { loadFurniture } from "@/features/furniture/data";
 import { FurniturePage } from "@/features/furniture/furniture-page";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/furniture")({
   search: { middlewares: [compactFurnitureSearchMiddleware] },
   loader: () => loadFurniture(),
   pendingComponent: FurnitureLoading,
-  errorComponent: FurnitureError,
+  errorComponent: FurnitureLoadError,
   component: FurnitureRoute,
 });
 
@@ -36,9 +36,4 @@ function FurnitureRoute() {
       }
     />
   );
-}
-
-function FurnitureError() {
-  const router = useRouter();
-  return <FurnitureLoadError onRetry={() => void router.invalidate()} />;
 }

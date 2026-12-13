@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { miscellaneousSearchSchema, sortOptions } from "./search";
 import { miscellaneousTableColumns } from "./table-columns";
@@ -32,6 +32,6 @@ export function MiscellaneousLoading() {
   );
 }
 
-export function MiscellaneousLoadError({ onRetry }: { onRetry: () => void }) {
-  return <ListLoadError title={m.list_load_error({ title: title() })} onRetry={onRetry} />;
+export function MiscellaneousLoadError() {
+  return <PageLoadError title={m.list_load_error({ title: title() })} />;
 }

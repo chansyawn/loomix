@@ -15,7 +15,7 @@ export const Route = createFileRoute("/neighbors_/$id")({
   ssr: false,
   head: unindexedPageHead,
   staticData: {
-    detailNavigation: {
+    siteNavigation: {
       resolveOriginPath: listOriginPath,
       activePath: neighborsItem.to,
       ReturnLink: NeighborsReturnLink,

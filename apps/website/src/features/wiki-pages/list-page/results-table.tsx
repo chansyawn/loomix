@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Table, TableHeader } from "@/ui/components/table";
-import { tableScrollId } from "../wiki-scroll";
+import { tableScrollId } from "@/features/site-shell/page-scroll";
 
 export function ResultsTable({
   columns,
@@ -29,7 +29,6 @@ export function ResultsTable({
     ref: container,
     className:
       "@container min-h-40 flex-1 scroll-pt-10 overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-    "data-list-table": "",
     "data-scroll-restoration-id": tableScrollId,
     role: "region",
     "aria-label": regionLabel,

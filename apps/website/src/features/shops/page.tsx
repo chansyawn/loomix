@@ -5,9 +5,9 @@ import {
   ListResultsSummary,
   type FilterChip,
 } from "@/features/wiki-pages/list-page/results-summary";
-import { Button } from "@/ui/components/button";
-import { SearchInput } from "@/ui/components/search-input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
+import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
+import { ListEmpty } from "@/features/wiki-pages/list-page/states";
+import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { type ShopView } from "./data";
 import { ShopFilters } from "./filters";
 import {
@@ -60,69 +60,42 @@ export function ShopPage({
     chips.push({ key: "wearer", label: wearer.label, remove: () => change({ wearer: "" }) });
 
   return (
-    <ListPage title={data.shop.name}>
-      <Tabs
-        value={data.shop.id}
-        onValueChange={(value) => {
-          const shop = shops.find(({ id }) => id === value);
-          if (shop) onShopChange(shop.id);
-        }}
-      >
-        <div className="w-fit max-w-full scrollbar-none overflow-x-auto rounded-2xl">
-          <TabsList aria-label={m.shop_switch()} className="w-max">
-            {shops.map(({ id, name }) => (
-              <TabsTrigger key={id} value={id} className="flex-none">
-                {name}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        <TabsContent key={data.shop.id} value={data.shop.id} className="min-w-0">
-          <div className="grid gap-2.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <SearchInput
-                className="min-w-48 flex-1 sm:max-w-sm"
-                ariaLabel={m.item_search_name()}
-                placeholder={m.item_query_placeholder()}
-                value={selection.q}
-                onValueChange={(q, replace) => change({ q }, replace)}
-              />
-              <ShopFilters
-                options={filters}
-                counts={counts}
-                selection={selection}
-                onChange={change}
-              />
-            </div>
-          </div>
-          <ListResultsSummary
-            total={rows.length}
-            unit={m.label_unit_items()}
-            chips={chips}
-            onClear={chips.length ? clearFilters : undefined}
-          />
-          {rows.length > 0 ? (
-            <ShopPriceTable
-              data={data}
-              rows={rows}
-              options={options}
-              search={selection}
-              onSort={change}
-            />
-          ) : (
-            <div className="flex flex-col items-center gap-2 py-10 text-sm text-muted-foreground">
-              <p role="status">
-                {data.rowsByItemId.size > 0 ? m.shop_no_items() : m.shop_no_prices()}
-              </p>
-              {chips.length > 0 && (
-                <Button variant="outline" size="sm" onClick={clearFilters}>
-                  {m.clear_conditions()}
-                </Button>
-              )}
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
+    <ListPage
+      title={m.nav_shops()}
+      layout="table"
+      tabs={shops.map(({ id, name }) => ({ value: id, label: name }))}
+      view={data.shop.id}
+      onViewChange={onShopChange}
+    >
+      <ListToolbar
+        title={m.nav_shops()}
+        searchLabel={m.item_search_name()}
+        placeholder={m.item_query_placeholder()}
+        query={selection.q}
+        onQueryChange={(q, replace) => change({ q }, replace)}
+        filters={
+          <ShopFilters options={filters} counts={counts} selection={selection} onChange={change} />
+        }
+      />
+      <ListResultsSummary
+        total={rows.length}
+        unit={m.label_unit_items()}
+        chips={chips}
+        onClear={chips.length ? clearFilters : undefined}
+      />
+      {rows.length > 0 ? (
+        <ShopPriceTable
+          data={data}
+          rows={rows}
+          options={options}
+          search={selection}
+          onSort={change}
+        />
+      ) : data.rowsByItemId.size ? (
+        <ListEmpty title={m.search_item()} onClear={clearFilters} />
+      ) : (
+        <PageEmpty title={m.shop_no_prices()} />
+      )}
     </ListPage>
   );
 }

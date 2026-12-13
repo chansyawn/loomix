@@ -1,13 +1,13 @@
 import { m } from "@/paraglide/messages.js";
 import { itemDisplayPresentation } from "@/features/omnidex/item-display-card";
 import { PackageIcon, SparklesIcon } from "lucide-react";
-import type { ListTab } from "@/features/wiki-pages/list-page/page";
+import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import type { MiscellaneousSearch } from "./search";
 
 export const title = m.nav_miscellaneous;
 type Tab = MiscellaneousSearch["tab"];
 
-export function miscellaneousTabs(counts?: Record<Tab, number>): ListTab<Tab>[] {
+export function miscellaneousTabs(counts?: Record<Tab, number>): PageTab<Tab>[] {
   return [
     { value: "items", label: m.materials(), icon: <PackageIcon />, count: counts?.items },
     {

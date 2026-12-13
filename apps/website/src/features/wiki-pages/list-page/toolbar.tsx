@@ -80,7 +80,7 @@ export interface ListToolbarProps<S extends string> {
   query: string;
   onQueryChange?: (value: string, replace: boolean) => void;
   sort?: { value: S; options: Partial<Record<S, string>>; onChange?: (value: S) => void };
-  layout: ListLayout;
+  layout?: ListLayout;
   onLayoutChange?: (value: ListLayout) => void;
   filters?: ReactNode;
   disabled?: boolean;

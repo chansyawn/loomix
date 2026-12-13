@@ -3,7 +3,7 @@ import { getClient, tanstackRouterBrowserTracingIntegration } from "@sentry/tans
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { monitoringPath } from "@/features/monitoring/path";
-import { tableScrollSelector, wikiScrollSelector } from "@/features/wiki-pages/wiki-scroll";
+import { tableScrollSelector, pageScrollSelector } from "@/features/site-shell/page-scroll";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -17,7 +17,7 @@ export function getRouter() {
       }
     }),
     scrollRestoration: true,
-    scrollToTopSelectors: [wikiScrollSelector, tableScrollSelector],
+    scrollToTopSelectors: [pageScrollSelector, tableScrollSelector],
     defaultPreload: "intent",
   });
 

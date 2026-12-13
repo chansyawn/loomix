@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { loadOmnidexBrowse } from "@/features/omnidex/browse/data";
 import { OmnidexPage } from "@/features/omnidex/browse/page";
 import {
@@ -8,7 +8,7 @@ import {
   compactOmnidexSearchMiddleware,
 } from "@/features/omnidex/browse/search";
 import { OmnidexLoading } from "@/features/omnidex/browse/states";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { pageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/omnidex")({
@@ -36,6 +36,5 @@ function OmnidexRoute() {
   );
 }
 function OmnidexError() {
-  const router = useRouter();
-  return <ListLoadError title={m.omnidex_error()} onRetry={() => void router.invalidate()} />;
+  return <PageLoadError title={m.omnidex_error()} />;
 }

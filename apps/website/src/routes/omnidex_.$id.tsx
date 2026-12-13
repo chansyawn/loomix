@@ -1,11 +1,10 @@
 import { m } from "@/paraglide/messages.js";
 import { unindexedPageHead } from "@/features/site-seo/head";
-import { Await, createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { OmnidexEntryPage } from "@/features/omnidex/entry-detail/omnidex-entry-page";
-import { DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
-import { PageNotFound } from "@/features/wiki-pages/page-not-found";
-import { ListLoadError } from "@/features/wiki-pages/list-page/states";
+import { PendingDetail } from "@/features/wiki-pages/detail-page/layout";
+import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
 import { ListReturnLink } from "@/features/entry-relations/navigation";
 import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { omnidexItem } from "@/features/omnidex/list-navigation";
@@ -17,7 +16,7 @@ export const Route = createFileRoute("/omnidex_/$id")({
   ssr: false,
   head: unindexedPageHead,
   staticData: {
-    detailNavigation: {
+    siteNavigation: {
       activePath: omnidexItem.to,
       ReturnLink: EntryReturnLink,
       resolveOriginPath: listOriginPath,
@@ -57,21 +56,12 @@ function EntryReturnLink(props: Omit<ComponentProps<"a">, "href">) {
 
 function DetailPending() {
   const imageAspect = Route.useRouteContext({ select: (context) => context.imageAspect });
-  const status = <DetailPageLoading label={m.item_loading()} imageAspect={null} />;
-  if (!imageAspect) return status;
-  return (
-    <Await promise={imageAspect} fallback={status}>
-      {(aspect) =>
-        aspect ? <DetailPageLoading label={m.item_loading()} imageAspect={aspect} /> : status
-      }
-    </Await>
-  );
+  return <PendingDetail label={m.item_loading()} imageAspect={imageAspect} />;
 }
 function DetailRoute() {
   const { detail } = Route.useLoaderData();
   return <OmnidexEntryPage key={detail.entry.id} {...detail} />;
 }
 function DetailError() {
-  const router = useRouter();
-  return <ListLoadError title={m.item_load_error()} onRetry={() => void router.invalidate()} />;
+  return <PageLoadError title={m.item_load_error()} />;
 }

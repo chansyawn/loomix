@@ -13,7 +13,7 @@ export function FilterSummary({ status, chips, onClear }: FilterSummaryProps) {
 
   return (
     <div className="@container/filter-summary">
-      <div className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 py-3 @min-[28rem]/filter-summary:grid-cols-[auto_minmax(0,1fr)_auto] @min-[28rem]/filter-summary:py-0">
+      <div className="grid min-h-8 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 @min-[28rem]/filter-summary:grid-cols-[auto_minmax(0,1fr)_auto]">
         <div className="col-start-1 row-start-1 whitespace-nowrap">{status}</div>
         {hasChips && (
           <div

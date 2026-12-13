@@ -55,6 +55,7 @@ export function PlantsPage({
   const columns = plantsTableColumns(view, data);
   return (
     <ListPage
+      layout={layout}
       title={title()}
       tabs={tabs().map((tab) => ({ ...tab, count: viewCounts[tab.value] }))}
       view={view}

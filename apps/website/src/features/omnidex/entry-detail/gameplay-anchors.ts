@@ -1,7 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect } from "react";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
-import { wikiScrollSelector } from "@/features/wiki-pages/wiki-scroll";
+import { pageScrollSelector } from "@/features/site-shell/page-scroll";
 import { gameplayAnchor } from "../entry-location";
 
 export function useGameplayAccordion(
@@ -24,7 +24,7 @@ export function useGameplayAccordion(
     setExpansion({ hash, value });
   }
   useLayoutEffect(() => {
-    if (invalidAnchor) document.querySelector(wikiScrollSelector)?.scrollTo(0, 0);
+    if (invalidAnchor) document.querySelector(pageScrollSelector)?.scrollTo(0, 0);
   }, [hash, invalidAnchor]);
   const search = keyword.trim();
   const [manual, setManual] = useReadingState("searchExpansion", {

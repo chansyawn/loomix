@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { loadMiscellaneous } from "@/features/miscellaneous/data";
 import { MiscellaneousPage } from "@/features/miscellaneous/miscellaneous-page";
 import {
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/miscellaneous")({
   search: { middlewares: [compactMiscellaneousSearchMiddleware] },
   loader: () => loadMiscellaneous(),
   pendingComponent: MiscellaneousLoading,
-  errorComponent: MiscellaneousError,
+  errorComponent: MiscellaneousLoadError,
   component: MiscellaneousRoute,
 });
 
@@ -35,9 +35,4 @@ function MiscellaneousRoute() {
       }
     />
   );
-}
-
-function MiscellaneousError() {
-  const router = useRouter();
-  return <MiscellaneousLoadError onRetry={() => void router.invalidate()} />;
 }

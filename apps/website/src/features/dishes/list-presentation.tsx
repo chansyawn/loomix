@@ -1,12 +1,12 @@
 import { m } from "@/paraglide/messages.js";
 import { CarrotIcon, CookingPotIcon, LayersIcon } from "lucide-react";
-import type { ListTab } from "@/features/wiki-pages/list-page/page";
+import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import { collectionDisplayPresentation } from "@/features/omnidex/collection-display-card";
 import { itemDisplayPresentation } from "@/features/omnidex/item-display-card";
 import type { DishView, View } from "./search";
 
 export const title = m.nav_dishes;
-export const tabs = (): ListTab<View>[] => [
+export const tabs = (): PageTab<View>[] => [
   { value: "items", label: m.nav_dishes(), icon: <CookingPotIcon /> },
   { value: "ingredients", label: m.ingredients(), icon: <CarrotIcon /> },
   { value: "series", label: m.dish_series(), icon: <LayersIcon /> },

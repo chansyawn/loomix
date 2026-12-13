@@ -57,6 +57,7 @@ export function MiscellaneousPage({
   const columns = miscellaneousTableColumns();
   return (
     <ListPage
+      layout={layout}
       title={title()}
       tabs={miscellaneousTabs({ items: data.items.length, utilities: data.utilities.length })}
       view={tab}
