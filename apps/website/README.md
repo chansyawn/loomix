@@ -8,24 +8,39 @@
 
 ## 代码与样式归属
 
-[app](src/app/) 组装根文档、全局样式和 Provider。[routes](src/routes/) 接入 URL、加载器和 HTTP 入口，路由树自动生成。[features](src/features/) 按功能维护数据、页面和样式，跨功能复用的组件由提供方维护。[ui](src/ui/) 提供基础组件。
+[app](src/app/) 组装根文档、全局样式和 Provider。[routes](src/routes/) 接入 URL、加载器和 HTTP 入口，路由树自动生成。[ui](src/ui/) 提供基础组件。
+
+[wiki-pages](src/features/wiki-pages/) 提供共享页面布局和交互。[features](src/features/) 下的各功能负责自己的数据、展示内容和业务规则。
 
 全站配色、字体和圆角在[全局样式入口](src/app/styles.css)维护。功能专属样式与页面放在一起，需要参与全局样式编译时由全局入口导入。
 
-## 接入列表或详情页
+## 页面接入
 
-1. 按[网站开发约定](../../AGENTS.md#网站开发)确定路径和目录。按需在[站点导航](src/features/site-shell/navigation.ts)、[工具导航](src/features/site-shell/tools-navigation.ts)或[首页桌面](src/features/home/desktop-items.ts)登记入口。站内链接直接使用当前路由。
-2. 新列表向[共享列表](src/features/wiki-pages/list-page/)提供查询结果、筛选控件、表格列和卡片内容。带分类页签和多选筛选器的图鉴列表复用[图鉴列表](src/features/omnidex/list.tsx)，加载态和正文共用同一份展示配置。结构化查询与详情链接共用[筛选策略](docs/filter-policy.md)。
-3. 详情页使用[共享详情布局](src/features/wiki-pages/detail-page/)。参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 中声明菜单选中项和返回链接，由加载器提供标题。内容间跳转复用[关联链接](src/features/entry-relations/links.tsx)，跨详情保留最初的列表来源。新增列表时检查[来源路径](src/features/entry-relations/list-origin.ts)，直接访问详情时提供默认返回入口。
-4. 在公开入口的 `head` 中提供本地化标题和描述，用[共享 SEO 函数](src/features/site-seo/head.ts)生成规范 URL。要让搜索引擎收录的入口还需登记到[站点地图](src/features/site-seo/sitemap.ts)，核对初始 HTML 的 `canonical` 与站点地图一致。
+### 路由与布局
 
-[站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动，仅在表格或操作面板需要独立滚动时使用 `fill` 占满可用高度。列表查询变化时，卡片回到页首，表格只重置纵向位置。前进和后退时沿用路由的位置恢复。
+按 [Agent 协作约定](../../AGENTS.md#网站开发)确定路径和目录。按需在[站点导航](src/features/site-shell/navigation.ts)、[工具导航](src/features/site-shell/tools-navigation.ts)或[首页桌面](src/features/home/desktop-items.ts)登记入口。
 
-详情目录只用于页内定位。把归属、来源和对应款等直接关系放在概览，配方与用途保留各自的业务信息，同系列等浏览入口在正文末尾复用[成员网格](src/features/omnidex/entry-detail/relation-fields.tsx)。按关系决定展示位置，避免同一物品在不同玩法中的用途被全局去重误删。
+在公开入口的 `head` 中提供本地化标题和描述，用[共享 SEO 函数](src/features/site-seo/head.ts)生成规范 URL。需要搜索引擎收录时，登记到[站点地图](src/features/site-seo/sitemap.ts)，核对初始 HTML 的 `canonical` 与站点地图一致。
 
-支持名称搜索的路由用 [withNameSearch](src/features/name-search/matcher.ts) 并行准备页面数据与当前语言的搜索能力。全站搜索在打开时准备。拼音分包加载失败时仍可搜索普通文本。列表别名随资源投影提供，避免单独下载全站索引。
+[站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动，仅在表格或操作面板需要独立滚动时使用 `fill` 占满可用高度。
 
-路由加载态应能在页面分包到达前显示。`pendingComponent` 与正文共享布局和尺寸，避免引入完整业务页面和仅正文需要的交互逻辑。列表复用[列表加载态](src/features/wiki-pages/list-page/loading.tsx)，详情复用[详情布局](src/features/wiki-pages/detail-page/layout.tsx)，工具页复用页面框架。无数据、加载失败和页面不存在使用[公共页面状态](src/features/wiki-pages/page-states.tsx)。
+`pendingComponent` 应能在页面分包到达前显示。复用[列表加载态](src/features/wiki-pages/list-page/loading.tsx)、[详情布局](src/features/wiki-pages/detail-page/layout.tsx)或工具页框架，与正文共享尺寸配置，避免引入完整业务页面。无数据、加载失败和页面不存在使用[公共页面状态](src/features/wiki-pages/page-states.tsx)。
+
+### 列表与详情
+
+向[共享列表](src/features/wiki-pages/list-page/)提供筛选控件、表格列和卡片内容。卡片和表格共用查询结果。带分类页签和多选筛选器的图鉴列表复用[图鉴列表](src/features/omnidex/list.tsx)。
+
+参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 中声明菜单选中项和返回链接，由加载器提供标题。跨详情跳转复用[关联链接](src/features/entry-relations/links.tsx)，保留最初的列表来源。新增列表时检查[来源路径](src/features/entry-relations/list-origin.ts)，为直接访问详情的用户提供默认返回入口。
+
+目录只用于页内定位。配方、获取和用途即使指向同一物品也可能表达不同关系，按业务语义去重。
+
+### 搜索与阅读状态
+
+支持名称搜索的路由用 [withNameSearch](src/features/name-search/matcher.ts) 并行准备页面数据与当前语言的搜索能力。列表别名随页面资料提供，避免下载全站索引。全站搜索在打开时准备。
+
+- 需要分享或直接访问的查询条件与章节目标放入 URL，省略默认值和空条件。
+- 跨页面沿用的[列表布局偏好](src/features/wiki-pages/list-page/layout.ts)保存在本地。
+- 前进和后退时由路由恢复滚动位置。详情内部的搜索词和展开状态通过[阅读状态](src/features/wiki-pages/detail-page/reading-state.ts)按浏览记录在内存中恢复，刷新后不保证保留。
 
 ## 多语言
 
@@ -37,8 +52,14 @@
 
 ## 数据与资源
 
-图鉴列表从[共用索引](src/features/omnidex/data/indexes.ts)投影页面数据。[图鉴索引](src/features/omnidex/data/omnidex.ts)决定可浏览条目，不能把整个物品目录直接当作列表。
+图鉴列表从[共用索引](src/features/omnidex/data/indexes.ts)投影页面数据。[「全部」页](src/features/omnidex/data/omnidex.ts)收录所有正式物品，不含集合和仅供引用物品。
 
 新增资料入口时，在[派生文档清单](../../packages/schema/src/website-resources/views.ts)登记逻辑路径，在[打包投影](scripts/resource-views/derive.ts)生成正文。页面通过[网站资料读取器](src/features/resources/views.ts)按逻辑路径加载。读取器负责界面语言到资源语言的映射、分片定位与缓存，详情调用方只需提供条目 ID。
 
-资料结构变更见[共享数据契约](../../packages/schema/README.md#资料集图片与发布)。数据或图片加载失败时，先按[根 README](../../README.md#环境配置)确认资源地址，再按[发布契约检查](docs/release-checks.md#运行方式)验证对应版本。
+资料结构变更见[共享数据契约](../../packages/schema/README.md#资料集图片与发布)。资料或图片加载失败时，先按[根 README](../../README.md#环境配置)确认资源地址。
+
+### 发布契约检查
+
+在仓库根目录运行 `vp run website#verify-contracts`，逐语言验证本地资源是否满足网站对可见性、分组和命名的假设。失败时按报告中的语言和数据位置核对来源。若 `VITE_RESOURCE_BASE_URL` 指向远端，按[网站资源管理](../../tools/resources/README.md#校验与发布)复核已发布版本。
+
+新增检查时在[检查目录](scripts/release-checks/checks/)实现并[注册](scripts/release-checks/index.ts)。关键预期应独立于生产配置，避免配置错误被同一套判断放过。测试覆盖有效和失败样例。

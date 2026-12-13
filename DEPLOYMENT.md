@@ -6,7 +6,7 @@
 
 [预览工作流](.github/workflows/preview-website.yml)使用部署凭证为同仓库分支的 PR 部署通过验证的构建，并在 PR 评论中更新 `https://pr-<编号>.preview.loomix.fun`。地址公开可访问，同一 PR 更新后继续使用。
 
-[预览检查](apps/website/scripts/verify-preview.ts)验证语言协商、各语言首页和应用清单，并从预览来源抽查资料、索引与图片的 HTTP 响应及 CORS。人工验收时打开图鉴详情，确认资料和图片都能加载。切换资源时还要验证列表页签、详情直达和从顶栏搜索进入详情。
+[预览检查](apps/website/scripts/verify-preview.ts)通过后，人工打开图鉴详情，确认资料和图片都能加载。切换资源时还要验证列表页签、详情直达和从顶栏搜索进入详情。
 
 关闭或合并 PR 后自动回收预览。回收失败时在 Actions 中重跑[预览清理工作流](.github/workflows/preview-cleanup.yml)。
 
@@ -14,7 +14,7 @@
 
 合并到 `master` 后，[Deploy website](.github/workflows/deploy-website.yml) 自动验证并部署到 `https://loomix.fun`。手动重新部署可在 GitHub **Actions → Deploy website → Run workflow** 触发。
 
-正式工作流先把本次构建的 `assets/` 和 `SHA256SUMS` 存入 GitHub Actions，归档名为 `production-assets-<run>-<attempt>`，保留 90 天。随后读取线上 `/production-assets.json`，将旧页面仍可能请求的哈希文件合入本次部署。文件最后一次随当前页面发布的版本被替换时开始计时，至少保留 7 天，到期后在下一次部署清除。首次上线从第一份清单开始覆盖。
+正式工作流按线上 `/production-assets.json` 合并旧标签页仍可能请求的分包。分包从最后一次随当前页面发布的版本被替换时起至少保留 7 天，到期后在下一次部署清除。
 
 历史归档失效时从当前正式站取回文件，核对清单中的 SHA-256；恢复或校验失败会中止部署。需要兼容旧标签页的回滚，请在 `master` 回退代码后走同一工作流重新发布。直接切换历史 Worker 或本地部署会绕过分包合并。验收时在发布前打开一个标签页，发布后首次进入尚未加载的路由，确认原分包 URL 仍返回 JavaScript。
 
@@ -35,15 +35,15 @@ vp run website#release
 
 在 GitHub Actions 仓库变量 `SENTRY_PREVIEW_DSN` 中填写 `chansyawn/loomix-website-validation` 的公开 DSN。每个同仓库 PR 的预览会自动上报到这个项目。在 Issues 中按 `environment:validation pr_number:123` 查找对应 PR 的错误，用 `release` 区分同一 PR 的不同构建。
 
-预览构建只读取公开 DSN。发布步骤核对产物身份后，使用已有的 `SENTRY_AUTH_TOKEN` 上传该产物的客户端源码映射，成功后才部署。源码映射保存在工作流产物的 `dist/preview-source-maps/`，公开静态目录是 `dist/client/`。fork PR 运行常规检查，日常本地开发无需配置 Sentry。
+预览构建只读取公开 DSN，上传源码映射所需的 `SENTRY_AUTH_TOKEN` 仅供发布步骤使用。日常本地开发无需配置 Sentry。
 
-性能验收时打开图鉴、站内进入详情，再打开顶栏搜索。在预览项目的 Explore 中按 `pr_number` 查找首屏、导航和 `resource.load` spans。用 `resource.kind` 按派生文档路径、详情类别或搜索索引分组，展开单条 span 对照各阶段耗时。Web Vitals 在支持的浏览器上采集，验收 INP 时交互后切走标签页。正式站采样率起步为 10%，预览为 100%。发布后按组织 span 用量和关键路由样本数调整采样率。需要回滚性能采集时回退对应代码并重新部署，沿用原有 DSN 保持异常上报。
+性能验收时打开图鉴、站内进入详情，再打开顶栏搜索。在预览项目的 Explore 中按 `pr_number` 查找首屏、导航和 `resource.load` spans，用 `resource.kind` 分组对照耗时。验收 INP 时交互后切走标签页。回滚性能采集时回退对应代码并重新部署，沿用原有 DSN 保持异常上报。
 
 ## 资源更新流程
 
 网站构建要求资源绑定与当前格式一致。先发布包含所有语言的完整资源包，正式站在配套代码部署时切换版本。
 
-1. 记录当前生产提交与正式站 `/resource-binding.json` 中的资源地址，留作回滚。旧构建的地址记录在 `/resource-version.json`。
+1. 记录当前生产提交与正式站 `/resource-binding.json` 中的资源地址，留作回滚。历史构建的地址核对见[网站资源管理](tools/resources/README.md#版本维护与清理)。
 2. 按[客户端资源提取](tools/extraction/README.md#提取打包与本地安装)安装本地资源，再按[网站资源管理](tools/resources/README.md#校验与发布)发布。确认公网验收通过，或发布命令已验证并复用现有版本。
 3. 移除仍指向旧版本的 `VITE_RESOURCE_BASE_URL` 覆盖。将发布命令生成的完整 [resource-address.json](apps/website/resource-address.json) 与配套网站改动一同提交 PR，按[PR 检查与预览](#pr-检查与预览)验收。
 

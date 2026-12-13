@@ -62,8 +62,6 @@ vp run --no-cache resources verify --local
 
 **查原图**时打开提取结果目录。客户端图标在 `client-icons.json` 中按业务 ID 查 `image.object`（图鉴页签需同时匹配 `groupId` 和 `id`）。友邻头像、房屋、图纸和日记在 `neighbor-images.json` 中按 `neighborId` 查槽位的 `object`。用该值匹配同目录 `originals.json` 的 `object`，按 `file` 打开 PNG。[图标索引结构](src/extraction/client-icons/model.ts) · [友邻原图索引结构](src/extraction/neighbor-images/model.ts)
 
-旧提取结果缺少索引时，运行 `vp run @loomix/extraction#init`，再用 `vp run @loomix/extraction#extract --environment <环境ID>` 重新提取。只查原图无需打包或安装。
-
 ## 多语言资料
 
 语言范围以锁定快照的 TextMap 文本列为准，不从语音包推断。换版时用「语言」和「种星人默认头像」等多条文本交叉核对[列映射](src/resource-package/localization/text.ts)，同步[资料语言](../../packages/schema/src/common/identity.ts)、[界面语言](../../apps/website/src/features/localization/locales.ts)与 [Paraglide 语言配置](../../apps/website/project.inlang/settings.json)。语言清单变化会影响资源清单和详情分片索引，需更新网站资源格式并按[资源更新流程](../../DEPLOYMENT.md#资源更新流程)切换。

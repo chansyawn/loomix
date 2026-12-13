@@ -39,9 +39,7 @@
 | [Agent 协作约定](AGENTS.md)                                        | 确认代码、文档、UI 与测试约定          |
 | [领域术语表](GLOSSARY.md)                                          | 统一项目命名、区分易混淆的概念         |
 | [CI/CD 与部署](DEPLOYMENT.md)                                      | 部署网站、切换或回滚线上资源           |
-| [网站应用](apps/website/README.md)                                 | 接入页面、读取数据或排查网站问题       |
-| [发布契约检查](apps/website/docs/release-checks.md)                | 运行、扩展或排查网站对资源的检查       |
-| [筛选策略](apps/website/docs/filter-policy.md)                     | 新增筛选维度、调整匹配规则或跨语言选择 |
+| [网站应用](apps/website/README.md)                                 | 接入页面、读取资料或检查发布契约       |
 | [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源 |
 | [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 修改提取规则或验收逻辑                 |
 | [业务确认与调查](tools/extraction/docs/business-investigation.md)  | 复核准入依据、版本证据与待确认事项     |

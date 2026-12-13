@@ -33,7 +33,7 @@ export function checkIngredientTagFilter({ tags, records }: TagFilterInput): Rel
     if (reviewed.has(tag.internalName)) continue;
     issues.push({
       path: "gameplay-tags:食材",
-      message: `食材一级标签默认归入分类，请复核：${tag.internalName}（${tag.displayName ?? "无显示名"}）`,
+      message: `请复核食材一级标签 ${tag.internalName}（${tag.displayName ?? "无显示名"}）。属于分类时更新 reviewedCategories，属于独立维度时调整分组和查询参数。`,
     });
   }
 

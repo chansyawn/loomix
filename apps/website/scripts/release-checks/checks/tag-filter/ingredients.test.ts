@@ -82,7 +82,8 @@ test("新增一级标签默认归入分类但仍需复核", () => {
   const result = checkIngredientTagFilter(fixture);
   expect(result.issues).toContainEqual({
     path: "gameplay-tags:食材",
-    message: "食材一级标签默认归入分类，请复核：食材_新增（新增）",
+    message:
+      "请复核食材一级标签 食材_新增（新增）。属于分类时更新 reviewedCategories，属于独立维度时调整分组和查询参数。",
   });
 });
 
