@@ -16,7 +16,6 @@ test("家具按字段保留有效标识并去重", () => {
     ...emptyQuery(),
     view: "items",
     categories: ["205"],
-    types: ["9"],
     colors: ["20024", "20005"],
     materialTagIds: ["31002"],
     rarities: ["0", "__missing"],
@@ -24,7 +23,9 @@ test("家具按字段保留有效标识并去重", () => {
   });
 });
 test("套组忽略单品筛选", () => {
-  expect(
-    schema.parse({ view: "sets", rarities: ["2", false, "3"], colors: ["20024"], types: ["9"] }),
-  ).toEqual({ ...emptyQuery(), view: "sets", rarities: ["2", "3"] });
+  expect(schema.parse({ view: "sets", rarities: ["2", false, "3"], colors: ["20024"] })).toEqual({
+    ...emptyQuery(),
+    view: "sets",
+    rarities: ["2", "3"],
+  });
 });

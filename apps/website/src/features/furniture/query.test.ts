@@ -149,9 +149,6 @@ describe("furniture catalog", () => {
     });
     expect(ids(result.rows)).toEqual([2, 3]);
     expect(result.total).toBe(2);
-    expect(ids(queryFurniture(data, "items", { ...emptyQuery(), types: ["5"] }).rows)).toEqual([
-      2, 4,
-    ]);
   });
 
   it("trims search terms and matches names case-insensitively", () => {
@@ -176,7 +173,7 @@ describe("furniture catalog", () => {
     expect(queryFurniture(data, "items", { ...emptyQuery(), sets: ["103"] }).rows).toEqual([]);
   });
 
-  it("exposes missing attributes and distinct category and type choices", () => {
+  it("保留缺失属性和分类选项", () => {
     expect(ids(queryFurniture(data, "items", { ...emptyQuery(), colors: [missing] }).rows)).toEqual(
       [6],
     );
@@ -186,11 +183,42 @@ describe("furniture catalog", () => {
     expect(options("colors")).toContainEqual({ value: missing, label: "未提供" });
     expect(options("rarities")).toContainEqual({ value: missing, label: "未提供" });
     expect(options("categories").map(({ value }) => value)).toEqual(["208", "202", "205", "206"]);
-    expect(options("types").map(({ value }) => value)).toEqual(
-      expect.arrayContaining(["201", "5", "30", "31", "32"]),
-    );
-    expect(options("types")).toHaveLength(5);
     expect(options("colors").filter((option) => option.value === "20024")).toHaveLength(1);
+  });
+
+  it("按路径区分同名分类，父级包含未细分家具，跨分支标签独立计数", () => {
+    const root = { value: "1", label: "基础家具", chipLabel: "基础家具" };
+    const other = { value: "2", label: "户外", chipLabel: "户外" };
+    const tables = { value: "3", label: "桌子", chipLabel: "基础家具 / 桌子" };
+    const desk = { value: "4", label: "书桌", chipLabel: "基础家具 / 桌子 / 书桌" };
+    const outside = { value: "5", label: "桌子", chipLabel: "户外 / 桌子" };
+    const source = {
+      sets: [],
+      items: [
+        item(1, "书桌", { classificationTags: [root, other, tables, desk] }),
+        item(2, "方桌", { classificationTags: [root, tables] }),
+        item(3, "石桌", { classificationTags: [other, outside] }),
+      ],
+    };
+    const query = (categories: string[]) =>
+      queryFurniture(source, "items", { ...emptyQuery(), categories });
+    const result = query(["3"]);
+    expect(ids(result.rows)).toEqual([1, 2]);
+    expect(result.groups[0]).toMatchObject({
+      tree: true,
+      selectionMode: "independent",
+      options: [
+        {
+          ...root,
+          count: 2,
+          children: [{ ...tables, count: 2, children: [{ ...desk, count: 1 }] }],
+        },
+        { ...other, count: 2, children: [{ ...outside, count: 1 }] },
+      ],
+    });
+    expect(ids(query(["4"]).rows)).toEqual([1]);
+    expect(ids(query(["4", "5"]).rows)).toEqual([1, 3]);
+    expect(query(["999"]).total).toBe(3);
   });
 
   it("sorts rarity in both directions, preserving ties, missing values last and input data", () => {
