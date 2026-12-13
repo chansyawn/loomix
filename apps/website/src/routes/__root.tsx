@@ -4,7 +4,8 @@ import { RootLayout } from "@/app/root-layout";
 import { SiteNotFound } from "@/features/site-shell/site-not-found";
 
 export const Route = createRootRoute({
-  head: documentHead,
+  head: ({ matches }) =>
+    documentHead(matches.some((match) => match.status === "notFound" || match._notFound)),
   errorComponent: ErrorComponent,
   shellComponent: RootDocument,
   component: () => (

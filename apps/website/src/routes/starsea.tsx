@@ -1,6 +1,5 @@
 import { withNameSearch } from "@/features/name-search/matcher";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
-import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadStarseaList } from "@/features/starsea/data";
 import { StarseaListPage } from "@/features/starsea/list-page";
@@ -10,11 +9,11 @@ import {
   starseaSearchSchema,
 } from "@/features/starsea/search";
 import { StarseaError, StarseaListLoading } from "@/features/starsea/states";
-import { pageHead } from "@/features/site-seo/head";
+import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/starsea")({
   ssr: false,
-  head: ({ match }) => pageHead(match.fullPath, m.nav_starsea(), m.seo_starsea()),
+  head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: starseaSearchSchema,
   search: { middlewares: [starseaSearchMiddleware] },
   loader: () => withNameSearch(loadStarseaList()),

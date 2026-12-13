@@ -1,11 +1,19 @@
 import { readTracedResourceJson, traceResource } from "@/features/monitoring/trace-resource";
 import { resourceUrl } from "./reader";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestUrl } from "@tanstack/react-start/server";
 
-const documents = new Map<string, Promise<unknown>>();
+const documents =
+  import.meta.env.SSR && !import.meta.env.TEST ? undefined : new Map<string, Promise<unknown>>();
+const requestUrl = createIsomorphicFn()
+  .client((url: string) => url)
+  .server((url: string) =>
+    url.startsWith("/") && !import.meta.env.TEST ? new URL(url, getRequestUrl()).href : url,
+  );
 
 export function invalidateResourceJson(path: string, pending: Promise<unknown>) {
   const url = resourceUrl(path);
-  if (documents.get(url) === pending) documents.delete(url);
+  if (documents?.get(url) === pending) documents.delete(url);
 }
 
 export function readResourceJson<T>(
@@ -28,7 +36,7 @@ export function readResourceJson<T>(
   if (cached) return cached as Promise<T>;
 
   const pending = traceResource(kind, async (trace) => {
-    const response = await request(url);
+    const response = await request(requestUrl(url));
     if (!response.ok) throw httpError(response.status);
     return decode(await readTracedResourceJson(response, trace));
   }).catch((error: unknown) => {

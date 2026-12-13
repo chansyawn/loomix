@@ -1,6 +1,10 @@
 import { withNameSearch } from "@/features/name-search/matcher";
 import { m } from "@/paraglide/messages.js";
-import { unindexedPageHead } from "@/features/site-seo/head";
+import { catalogSection, detailHead } from "@/features/site-seo/head";
+import { stockCategoryLabel } from "@/features/plants/stock-category";
+import type { OmnidexDetailDocument } from "@/features/omnidex/entry-detail/document";
+import { categoryNames } from "@/features/omnidex/category";
+import { collectionLabels } from "@/features/omnidex/collection-labels";
 import { createFileRoute } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
 import { OmnidexEntryPage } from "@/features/omnidex/entry-detail/page";
@@ -13,9 +17,18 @@ import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import { Button } from "@/ui/components/button";
 import { prepareOmnidexEntry } from "@/features/omnidex/entry-detail/load";
 
+function entrySection({ entry, model }: OmnidexDetailDocument) {
+  if (entry.memberKind) return collectionLabels[entry.memberKind].name;
+  if (
+    model.category === "plants" &&
+    (model.detail.kind === "growthStage" || model.detail.kind === "harvestablePlant")
+  ) {
+    return stockCategoryLabel(model.detail.record.stockCategory);
+  }
+  return catalogSection(categoryNames[entry.category]);
+}
+
 export const Route = createFileRoute("/omnidex_/$id")({
-  ssr: false,
-  head: unindexedPageHead,
   staticData: {
     siteNavigation: {
       activePath: omnidexItem.to,
@@ -23,14 +36,36 @@ export const Route = createFileRoute("/omnidex_/$id")({
       resolveOriginPath: listOriginPath,
     },
   },
-  beforeLoad: ({ params }) => prepareOmnidexEntry(params.id),
+  beforeLoad: ({ params }) => ({
+    pending: import.meta.env.SSR ? undefined : prepareOmnidexEntry(params.id),
+  }),
   loader: async ({ context, params }) => {
-    const detail = await withNameSearch(context.request ?? prepareOmnidexEntry(params.id).request);
+    const detail = await withNameSearch(
+      (context.pending ?? prepareOmnidexEntry(params.id)).request,
+    );
     const navigation: DetailNavigationData = {
       title: detail.entry.name,
       activePath: detail.defaultReturnLocation?.to,
     };
     return { detail, navigation };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const { entry, model } = loaderData.detail;
+    const label = entrySection(loaderData.detail);
+    const members =
+      "kind" in model.detail && model.detail.kind === "series"
+        ? model.detail.items
+            ?.slice(0, 6)
+            .map((item) => item.name)
+            .join(m.list_separator())
+        : undefined;
+    const summary =
+      entry.description ||
+      entry.acquisitionHints?.join(m.list_separator()) ||
+      members ||
+      (entry.initiallyAvailable ? m.initially_available() : label);
+    return detailHead(`/omnidex/${entry.id}`, entry.name, label, summary);
   },
   pendingComponent: DetailPending,
   errorComponent: DetailError,
@@ -56,7 +91,7 @@ function EntryReturnLink(props: Omit<ComponentProps<"a">, "href">) {
 }
 
 function DetailPending() {
-  const imageAspect = Route.useRouteContext({ select: (context) => context.imageAspect });
+  const imageAspect = Route.useRouteContext({ select: (context) => context.pending?.imageAspect });
   return <PendingDetail label={m.item_loading()} imageAspect={imageAspect} />;
 }
 function DetailRoute() {

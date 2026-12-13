@@ -1,6 +1,7 @@
 import { withNameSearch } from "@/features/name-search/matcher";
 import { listOriginPath } from "@/features/entry-relations/list-origin";
-import { unindexedPageHead } from "@/features/site-seo/head";
+import { catalogSection, detailHead } from "@/features/site-seo/head";
+import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadVignetteDetail } from "@/features/vignettes/data";
 import { VignetteDetailPage } from "@/features/vignettes/detail-page";
@@ -13,8 +14,6 @@ import {
 } from "@/features/vignettes/states";
 
 export const Route = createFileRoute("/vignettes_/$id")({
-  ssr: false,
-  head: unindexedPageHead,
   staticData: {
     siteNavigation: {
       resolveOriginPath: listOriginPath,
@@ -26,6 +25,19 @@ export const Route = createFileRoute("/vignettes_/$id")({
     const entry = await withNameSearch(loadVignetteDetail(params.id));
     const navigation: DetailNavigationData = { title: entry.name };
     return { entry, navigation };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const { id, name, stars, terrain, size } = loaderData.entry;
+    return detailHead(
+      `/vignettes/${id}`,
+      name,
+      catalogSection(m.nav_vignettes()),
+      m.readable_stars({ stars }),
+      terrain,
+      size,
+      m.vignette_requirements(),
+    );
   },
   pendingComponent: VignetteDetailLoading,
   errorComponent: VignetteError,

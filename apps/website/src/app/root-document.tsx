@@ -6,13 +6,16 @@ import { ThemeModeContext, themeModeScript, useRootThemeMode } from "@/features/
 import { appManifestPath } from "@/features/install-app/manifest";
 import stylesheet from "./styles.css?url";
 
-export function documentHead() {
+export function documentHead(notFound: boolean) {
   return {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: m.site_title() },
-      { name: "description", content: m.site_description() },
+      {
+        title: notFound
+          ? m.seo_not_found_title({ message: m.not_found(), site: m.site_name() })
+          : m.site_name(),
+      },
     ],
     links: [
       { rel: "icon", type: "image/png", href: "/logo.png" },

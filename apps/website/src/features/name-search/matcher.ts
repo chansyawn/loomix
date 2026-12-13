@@ -16,6 +16,7 @@ export async function prepareNameSearch() {
 }
 
 export async function withNameSearch<Data>(data: Promise<Data>) {
+  if (import.meta.env.SSR) return data;
   const [result] = await Promise.all([data, prepareNameSearch()]);
   return result;
 }

@@ -6,11 +6,11 @@ import { FlowersPage } from "@/features/flowers/page";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { Skeleton } from "@/ui/components/skeleton";
 import { flowersSearchSchema } from "@/features/flowers/search";
-import { pageHead } from "@/features/site-seo/head";
+import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/flowers")({
   ssr: false,
-  head: ({ match }) => pageHead(match.fullPath, m.nav_flowers(), m.seo_flowers()),
+  head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: flowersSearchSchema,
   staleTime: Infinity,
   loader: () => loadFlowerBreeding(),

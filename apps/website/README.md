@@ -20,7 +20,7 @@
 
 按 [Agent 协作约定](../../AGENTS.md#网站开发)确定路径和目录。按需在[站点导航](src/features/site-shell/navigation.ts)、[工具导航](src/features/site-shell/tools-navigation.ts)或[首页桌面](src/features/home/desktop-items.ts)登记入口。
 
-在公开入口的 `head` 中提供本地化标题和描述，用[共享 SEO 函数](src/features/site-seo/head.ts)生成规范 URL。需要搜索引擎收录时，登记到[站点地图](src/features/site-seo/sitemap.ts)，核对初始 HTML 的 `canonical` 与站点地图一致。
+公开静态入口在[页面定义](src/features/site-seo/head.ts)中登记本地化标题和描述，路由使用 `staticPageHead`。新增动态详情时，在服务端加载可序列化的详情数据，核对初始 HTML 的正文和 `canonical`，并检查[分语言站点地图](src/features/site-seo/sitemap.ts)只列出实际可访问的独立页面。Search Console 只需提交根索引 `/sitemap.xml`。
 
 [站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动，仅在表格或操作面板需要独立滚动时使用 `fill` 占满可用高度。
 

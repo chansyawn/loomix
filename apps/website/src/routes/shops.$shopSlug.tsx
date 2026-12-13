@@ -1,7 +1,8 @@
 import { withNameSearch } from "@/features/name-search/matcher";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { pageHead } from "@/features/site-seo/head";
+import { shopHead } from "@/features/site-seo/head";
+import { useResource } from "@/features/resources/use-resource";
 import { loadShop } from "@/features/shops/data";
 import {
   shopIdFromSlug,
@@ -16,7 +17,6 @@ import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
 import { Button } from "@/ui/components/button";
 
 export const Route = createFileRoute("/shops/$shopSlug")({
-  ssr: false,
   staticData: {
     siteNavigation: { activePath: shopsPath },
   },
@@ -26,18 +26,25 @@ export const Route = createFileRoute("/shops/$shopSlug")({
   loader: async ({ params }) => {
     const id = shopIdFromSlug(params.shopSlug);
     if (!id) throw notFound();
-    const { currentShop: data, visibleShops: shops } = await withNameSearch(loadShop(id));
-    return { data, shops };
+    const data = await withNameSearch(loadShop(id));
+    return { shop: data.currentShop.shop, data: import.meta.env.SSR ? null : data };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
-    const { shop } = loaderData.data;
-    return pageHead(shopCanonicalPath(shop.id), shop.name, m.seo_shop({ name: shop.name }));
+    const { shop } = loaderData;
+    return shopHead(shopCanonicalPath(shop.id), shop.name);
   },
-  pendingComponent: () => (
+  pendingComponent: ShopLoading,
+  errorComponent: ShopError,
+  notFoundComponent: ShopNotFound,
+  component: ShopRoute,
+});
+
+function ShopLoading({ title = m.nav_shops() }: { title?: string }) {
+  return (
     <ListLoading
       toolbar={{
-        title: m.nav_shops(),
+        title,
         searchLabel: m.item_search_name(),
         placeholder: m.item_query_placeholder(),
         query: "",
@@ -50,20 +57,21 @@ export const Route = createFileRoute("/shops/$shopSlug")({
       ]}
       tabPlaceholder
     />
-  ),
-  errorComponent: ShopError,
-  notFoundComponent: ShopNotFound,
-  component: ShopRoute,
-});
+  );
+}
 
 function ShopRoute() {
-  const { data, shops } = Route.useLoaderData();
+  const { shop, data } = Route.useLoaderData();
+  const resource = useResource(data ? undefined : () => withNameSearch(loadShop(shop.id)));
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  if (resource?.status === "error") return <ShopError />;
+  const view = data ?? (resource?.status === "ready" ? resource.value : null);
+  if (!view) return <ShopLoading title={shop.name} />;
   return (
     <ShopPage
-      data={data}
-      shops={shops}
+      data={view.currentShop}
+      shops={view.visibleShops}
       search={search}
       onChange={(next, replace) => void navigate({ search: next, replace, resetScroll: false })}
       onShopChange={(id) => void navigate(shopLocation(id))}

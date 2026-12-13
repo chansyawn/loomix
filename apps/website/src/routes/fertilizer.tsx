@@ -5,13 +5,13 @@ import { loadFertilizerData } from "@/features/fertilizer/data";
 import { fertilizerSearch } from "@/features/fertilizer/model";
 import { FertilizerPage } from "@/features/fertilizer/page";
 import { FertilizerLoading } from "@/features/fertilizer/layout";
-import { pageHead } from "@/features/site-seo/head";
+import { staticPageHead } from "@/features/site-seo/head";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 
 export const Route = createFileRoute("/fertilizer")({
   ssr: false,
   validateSearch: fertilizerSearch,
-  head: ({ match }) => pageHead(match.fullPath, m.nav_fertilizer(), m.seo_fertilizer()),
+  head: ({ match }) => staticPageHead(match.fullPath),
   loader: () => withNameSearch(loadFertilizerData()),
   pendingComponent: FertilizerLoading,
   errorComponent: FertilizerError,

@@ -36,12 +36,28 @@ function previewResponse(pathname: string, onlineBinding = binding): Response {
     return response;
   }
   if (pathname === "/resource-binding.json") return Response.json(onlineBinding, { headers });
+  if (pathname === "/robots.txt")
+    return new Response("Sitemap: https://loomix.fun/sitemap.xml", { headers });
+  if (pathname.endsWith("/sitemap.xml")) {
+    const paths =
+      pathname === "/sitemap.xml"
+        ? locales.map((locale) => `/${locale.toLowerCase()}/sitemap.xml`)
+        : ["/zh-hans"];
+    return new Response(paths.map((path) => `<loc>https://loomix.fun${path}</loc>`).join(""), {
+      headers: { ...headers, "content-type": "application/xml" },
+    });
+  }
   if (pathname === "/")
     return new Response(null, { status: 307, headers: { location: "/zh-hant" } });
   const locale = locales.find((language) => pathname === `/${language.toLowerCase()}`);
-  return new Response(locale ? `<html lang="${locale}"></html>` : null, {
-    headers: { ...headers, "content-type": locale ? "text/html" : "image/png" },
-  });
+  return new Response(
+    locale
+      ? `<html lang="${locale}"><title>首页</title><link rel="canonical" href="https://loomix.fun${pathname}"><meta property="og:url" content="https://loomix.fun${pathname}"></html>`
+      : null,
+    {
+      headers: { ...headers, "content-type": locale ? "text/html" : "image/png" },
+    },
+  );
 }
 
 test.each(["http://example.com", "https://user@example.com"])(
@@ -53,7 +69,7 @@ test.each(["http://example.com", "https://user@example.com"])(
   },
 );
 
-test.each(["/zh-hans", "/logo.png"])(
+test.each(["/zh-hans", "/logo.png", "/robots.txt", "/sitemap.xml", "/zh-hans/sitemap.xml"])(
   "rejects an unavailable Preview endpoint %s",
   async (pathname) => {
     const request = vi.fn<typeof fetch>().mockImplementation(async (input) => {
@@ -127,7 +143,7 @@ test.each([
     return previewResponse(url.pathname, { ...binding, ...patch });
   });
   await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow("资源绑定不符");
-  expect(request).toHaveBeenCalledTimes(locales.length * 2 + 3);
+  expect(request).toHaveBeenCalledTimes(locales.length * 2 + 6);
 });
 
 test("空详情和空图片的预览包以预览来源抽查各语言索引与列表", async () => {
@@ -165,6 +181,9 @@ test("空详情和空图片的预览包以预览来源抽查各语言索引与�
       [
         "/",
         "/logo.png",
+        "/robots.txt",
+        "/sitemap.xml",
+        "/zh-hans/sitemap.xml",
         ...locales.flatMap((locale) => [
           `/${locale.toLowerCase()}`,
           `/${locale.toLowerCase()}/manifest.webmanifest`,

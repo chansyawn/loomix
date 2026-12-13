@@ -1,8 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
-import { useResource } from "@/features/resources/use-resource";
-import type { loadNeighborDetail } from "./detail";
+import type { NeighborDetailDocument } from "./detail";
 import { neighborPlaceFields, neighborProfileFields } from "./overview-fields";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { NeighborPreferences } from "./preferences";
@@ -10,13 +9,7 @@ import { NeighborStories } from "./reading";
 import { NeighborBondSection } from "./bond-section";
 import { NeighborHouseSection } from "./house-section";
 
-export function NeighborDetailPage({
-  neighbor,
-  readIslets,
-  readVignettes,
-}: Awaited<ReturnType<typeof loadNeighborDetail>>) {
-  const islets = useResource(readIslets);
-  const vignettes = useResource(readVignettes);
+export function NeighborDetailPage({ neighbor, islets, vignettes }: NeighborDetailDocument) {
   const sections: DetailSection[] = [];
   if (neighbor.preferences.length)
     sections.push({

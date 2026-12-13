@@ -4,7 +4,6 @@ import {
   textField,
   type DetailField,
 } from "@/features/wiki-pages/detail-page/field-model";
-import type { ResourceState } from "@/features/resources/use-resource";
 import type { neighborEncounterIslets } from "@/features/starsea/view";
 import type { neighborVignettes } from "@/features/vignettes/view";
 import type { NeighborDetail } from "./view";
@@ -28,48 +27,36 @@ export function neighborProfileFields({ profile, stars }: NeighborDetail): Detai
   ];
 }
 
-function placeField<Value>(
-  label: string,
-  state: ResourceState<Value> | undefined,
-  describe: (value: Value) => DetailField,
-): DetailField {
-  if (state?.status === "ready") return describe(state.value);
-  if (state?.status === "error")
-    return { kind: "hint", label, value: m.load_failed(), retry: state.retry };
-  return { kind: "hint", label, value: m.loading_short(), live: true };
-}
-
 export function neighborPlaceFields(
-  islets: ResourceState<ReturnType<typeof neighborEncounterIslets>> | undefined,
-  vignettes: ResourceState<ReturnType<typeof neighborVignettes>> | undefined,
+  { islets: candidates, unconfirmedRegions }: ReturnType<typeof neighborEncounterIslets>,
+  templates: ReturnType<typeof neighborVignettes>,
 ): DetailField[] {
   const isletLabel = m.candidate_islets();
   const vignetteLabel = m.related_vignettes();
+  const note = unconfirmedRegions.length
+    ? m.unknown_islets({ regions: unconfirmedRegions.join(m.list_separator()) })
+    : undefined;
   return [
-    placeField(isletLabel, islets, ({ islets: candidates, unconfirmedRegions }) => {
-      const note = unconfirmedRegions.length
-        ? m.unknown_islets({ regions: unconfirmedRegions.join(m.list_separator()) })
-        : undefined;
-      if (!candidates.length) return hintField(isletLabel, note ?? null);
-      return {
-        kind: "entries",
-        label: isletLabel,
-        note,
-        value: candidates.map(({ id, name, image, regions, anchor }) => ({
-          key: id,
-          name,
-          image,
-          thumbnailSize: "wide",
-          note: regions.join(m.list_separator()),
-          destination: {
-            to: "/islets/$id",
-            params: { id: String(id) },
-            hash: anchor,
-          },
-        })),
-      };
-    }),
-    placeField(vignetteLabel, vignettes, (templates) => ({
+    !candidates.length
+      ? hintField(isletLabel, note ?? null)
+      : {
+          kind: "entries",
+          label: isletLabel,
+          note,
+          value: candidates.map(({ id, name, image, regions, anchor }) => ({
+            key: id,
+            name,
+            image,
+            thumbnailSize: "wide",
+            note: regions.join(m.list_separator()),
+            destination: {
+              to: "/islets/$id",
+              params: { id: String(id) },
+              hash: anchor,
+            },
+          })),
+        },
+    {
       kind: "entries",
       label: vignetteLabel,
       value: templates.map(({ id, name, image }) => ({
@@ -83,6 +70,6 @@ export function neighborPlaceFields(
           hash: "related-neighbors",
         },
       })),
-    })),
+    },
   ];
 }

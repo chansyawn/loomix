@@ -1,7 +1,7 @@
 import { withNameSearch } from "@/features/name-search/matcher";
 import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { m } from "@/paraglide/messages.js";
-import { unindexedPageHead } from "@/features/site-seo/head";
+import { catalogSection, detailHead } from "@/features/site-seo/head";
 import { createFileRoute } from "@tanstack/react-router";
 import { PendingDetail } from "@/features/wiki-pages/detail-page/layout";
 import { isletDetailRequest } from "@/features/islets/data";
@@ -13,8 +13,6 @@ import { PageNotFound } from "@/features/wiki-pages/page-states";
 import { Button } from "@/ui/components/button";
 
 export const Route = createFileRoute("/islets/$id")({
-  ssr: false,
-  head: unindexedPageHead,
   staticData: {
     siteNavigation: {
       resolveOriginPath: listOriginPath,
@@ -22,11 +20,29 @@ export const Route = createFileRoute("/islets/$id")({
       ReturnLink: StarseaReturnLink,
     },
   },
-  beforeLoad: ({ params }) => ({ request: isletDetailRequest(params.id) }),
-  loader: async ({ context }) => {
-    const islet = await withNameSearch(context.request.load());
+  beforeLoad: ({ params }) => ({
+    pending: import.meta.env.SSR ? undefined : isletDetailRequest(params.id),
+  }),
+  loader: async ({ context, params }) => {
+    const islet = await withNameSearch((context.pending ?? isletDetailRequest(params.id)).request);
     const navigation: DetailNavigationData = { title: islet.name };
     return { islet, navigation };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const { id, name, regions, specialties } = loaderData.islet;
+    return detailHead(
+      `/islets/${id}`,
+      name,
+      catalogSection(m.search_islet()),
+      regions.map((region) => region.name).join(m.list_separator()),
+      specialties?.length
+        ? m.with_detail({
+            label: m.islet_specialties(),
+            detail: specialties.map((item) => item.name).join(m.list_separator()),
+          })
+        : undefined,
+    );
   },
   pendingComponent: IsletDetailLoading,
   errorComponent: StarseaError,
@@ -48,7 +64,7 @@ function IsletNotFound() {
 }
 
 function IsletDetailLoading() {
-  const imageAspect = Route.useRouteContext({ select: (context) => context.request?.imageAspect });
+  const imageAspect = Route.useRouteContext({ select: (context) => context.pending?.imageAspect });
   return <PendingDetail label={m.islet_loading()} imageAspect={imageAspect} />;
 }
 

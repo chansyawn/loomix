@@ -7,11 +7,11 @@ import { OmnidexPage } from "@/features/omnidex/browse/page";
 import { omnidexSearchSchema, omnidexSearchMiddleware } from "@/features/omnidex/browse/search";
 import { OmnidexLoading } from "@/features/omnidex/browse/states";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
-import { pageHead } from "@/features/site-seo/head";
+import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/omnidex")({
   ssr: false,
-  head: ({ match }) => pageHead(match.fullPath, m.nav_omnidex(), m.seo_omnidex()),
+  head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: omnidexSearchSchema,
   search: { middlewares: [omnidexSearchMiddleware] },
   loader: () => withNameSearch(loadOmnidexBrowse()),

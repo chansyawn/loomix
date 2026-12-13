@@ -11,7 +11,7 @@ test("非法详情 ID 不读取资源，未知详情 ID 直接进入 404", async
   const request = vi.fn(fixtureRequest(catalogFixture()));
   await expect(async () => isletDetailRequest("01", request)).rejects.toSatisfy(isNotFound);
   expect(request).not.toHaveBeenCalled();
-  await expect(isletDetailRequest("1", request).load()).rejects.toSatisfy(isNotFound);
+  await expect(isletDetailRequest("1", request).request).rejects.toSatisfy(isNotFound);
   expect(request).toHaveBeenCalledTimes(1);
   expect(
     request.mock.calls.filter(([input]) => requestUrl(input).endsWith("/islets/details/1.json")),
@@ -71,5 +71,5 @@ test("星屿详情只在实景图可用时为骨架预留 16:9", async () => {
 
 test("资源读取失败时报告加载错误", async () => {
   const request: typeof fetch = async () => new Response(null, { status: 503 });
-  await expect(isletDetailRequest("1", request).load()).rejects.toThrow("islets/details/1：503");
+  await expect(isletDetailRequest("1", request).request).rejects.toThrow("islets/details/1：503");
 });
