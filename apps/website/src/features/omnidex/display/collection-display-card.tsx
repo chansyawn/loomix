@@ -14,20 +14,21 @@ const titleStyle = { height: `${captionHeightRem}rem` };
 
 export function CollectionDisplayCard({
   collection,
+  destination = omnidexEntryLocation(collection),
   cover,
   memberCount,
+  subtitle,
   aspectRatio = seriesAspect,
 }: {
   collection: { id: number; name: string };
+  destination?: React.ComponentProps<typeof EntryLink>;
   cover: ReactNode;
   memberCount: number | null;
+  subtitle?: string;
   aspectRatio?: number;
 }) {
   return (
-    <EntryLink
-      {...omnidexEntryLocation(collection)}
-      className={`block min-w-0 rounded-3xl text-center ${cardLink}`}
-    >
+    <EntryLink {...destination} className={`block min-w-0 rounded-3xl text-center ${cardLink}`}>
       <div className={coverClass} style={{ aspectRatio }}>
         <div aria-hidden="true" className="absolute inset-0">
           {cover}
@@ -38,13 +39,21 @@ export function CollectionDisplayCard({
           </span>
         )}
       </div>
-      <div className={titleClass} style={titleStyle}>
+      <div
+        className={subtitle ? `${titleClass} flex-col pt-1` : titleClass}
+        style={subtitle ? undefined : titleStyle}
+      >
         <h2
           className={`line-clamp-2 font-heading text-base/6 font-semibold wrap-anywhere ${cardTitle}`}
           title={collection.name}
         >
           {collection.name}
         </h2>
+        {subtitle && (
+          <span className="max-w-full text-xs text-balance wrap-anywhere text-muted-foreground">
+            {subtitle}
+          </span>
+        )}
       </div>
     </EntryLink>
   );

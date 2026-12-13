@@ -21,6 +21,29 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
   const { catalog, neighbors } = dataset;
   const tags = new Set(dataset.gameplayTags.tags.map((tag) => tag.id));
   const items = new Map(catalog.items.map((item) => [item.id, item]));
+  const { decalGroups, decals } = dataset.construction;
+  const unlocked = new Set<number>();
+  for (const [key, kind] of [
+    ["roads", "roadUnlock"],
+    ["decalGroups", "decalGroupUnlock"],
+  ] as const) {
+    const entries = dataset.construction[key];
+    unique(entries, (entry) => entry.id, ["construction", key]);
+    entries.forEach(({ unlockItemId }, index) => {
+      if (unlockItemId === null) return;
+      if (items.get(unlockItemId)?.kind !== kind || unlocked.has(unlockItemId))
+        issue(["construction", key, index, "unlockItemId"], `Invalid ${kind} ${unlockItemId}`);
+      unlocked.add(unlockItemId);
+    });
+  }
+  unique(decals, (entry) => entry.id, ["construction", "decals"]);
+  const groups = new Set(decalGroups.map((group) => group.id));
+  const usedGroups = new Set(decals.map((entry) => entry.groupId));
+  for (const groupId of usedGroups)
+    if (!groups.has(groupId)) issue(["construction", "decals"], `Unknown decal group ${groupId}`);
+  for (const groupId of groups)
+    if (!usedGroups.has(groupId))
+      issue(["construction", "decalGroups"], `Empty decal group ${groupId}`);
   for (const itemId of fertilizerBlendItemIds(dataset.fertilizerBlend))
     if (!items.has(itemId)) issue(["fertilizerBlend"], `Unknown item ${itemId}`);
   const neighborIds = new Set(neighbors.neighbors.map((neighbor) => neighbor.id));
@@ -45,6 +68,8 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
   catalog.items.forEach((item, index) => {
     const path = ["catalog", "items", index];
     if (item.kind === "reference") return;
+    if ((item.kind === "roadUnlock" || item.kind === "decalGroupUnlock") && !unlocked.has(item.id))
+      issue(path, `Unused construction item ${item.id}`);
     if (
       item.kind === "utilityItem" &&
       !utilityUses.has(item.id) &&

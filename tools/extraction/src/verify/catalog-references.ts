@@ -62,6 +62,8 @@ export function verifyCatalogReferences(
       item.kind === "reference" ||
       item.kind === "appearanceUnlockCard" ||
       item.kind === "neighborHouseBlueprint" ||
+      item.kind === "roadUnlock" ||
+      item.kind === "decalGroupUnlock" ||
       item.kind === "utilityItem"
     ) {
       const rows = displays.filter((row) => tables.id(row) === item.id);

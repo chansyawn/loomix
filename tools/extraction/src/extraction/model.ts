@@ -46,6 +46,7 @@ export interface SourceProof extends Omit<FieldEvidence, "entity" | "fieldPath">
 }
 
 export interface ClientReadRecords {
+  construction: { data: WithImageUses<Dataset["construction"]>; proofs: FieldEvidence[] };
   clientIcons: ClientIconRecords;
   neighborImages: NeighborImageRecords;
   vignettes: ReturnType<typeof readVignettes>;

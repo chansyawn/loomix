@@ -4,6 +4,7 @@ import {
   BugIcon,
   CookingPotIcon,
   PackageIcon,
+  PaintRollerIcon,
   ShirtIcon,
   SproutIcon,
 } from "lucide-react";
@@ -60,6 +61,13 @@ export const omnidexNavigation = {
       },
       to: "/dishes",
       icon: CookingPotIcon,
+    },
+    {
+      get title() {
+        return m.nav_construction();
+      },
+      to: "/construction",
+      icon: PaintRollerIcon,
     },
     {
       get title() {

@@ -157,6 +157,14 @@ export function verifyEvidence(
         covered.has(`catalog.inspoBoxes:${entry.id}:${field}`),
         `Required creation card set provenance ${entry.id}.${field}`,
       );
+  for (const [key, entries] of Object.entries(dataset.construction))
+    for (const entry of entries)
+      for (const field of Object.keys(entry))
+        if (field !== "id")
+          assert.ok(
+            covered.has(`construction.${key}:${entry.id}:${field}`),
+            `Missing construction evidence ${key}:${entry.id}.${field}`,
+          );
   for (const collection of ["regions", "islets", "iconStyles"] as const)
     for (const entry of dataset.starsea[collection])
       for (const field of Object.keys(entry)) {

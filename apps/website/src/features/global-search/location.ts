@@ -6,11 +6,30 @@ import {
   omnidexEntryLocation,
 } from "@/features/omnidex/entry-location";
 import type { SearchTarget } from "./search";
+import { constructionLocation } from "@/features/construction/location";
 
 export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
   const params = { id: String(target.id) };
   const state = { listOrigin: listOrigin(origin) };
   switch (target.kind) {
+    case "road":
+    case "decalGroup":
+      return {
+        ...constructionLocation({
+          id: target.id,
+          view: target.kind === "road" ? "roads" : "decalGroups",
+          unlockItemId: null,
+        }),
+        state,
+      };
+    case "decal":
+      return {
+        ...constructionLocation(
+          { id: target.groupId, view: "decalGroups", unlockItemId: target.unlockItemId },
+          target.id,
+        ),
+        state,
+      };
     case "item":
     case "collection":
     case "card":

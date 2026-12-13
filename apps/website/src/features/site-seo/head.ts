@@ -18,6 +18,7 @@ export const pages = {
   "/clothing": [() => catalogSection(m.nav_clothing()), m.seo_clothing],
   "/dishes": [m.seo_dishes_title, m.seo_dishes],
   "/miscellaneous": [() => catalogSection(m.nav_miscellaneous()), m.seo_miscellaneous],
+  "/construction": [() => catalogSection(m.nav_construction()), m.seo_construction],
   "/neighbors": [() => catalogSection(m.nav_neighbors()), m.seo_neighbors],
   "/starsea": [() => catalogSection(m.search_islet()), m.seo_starsea],
   "/vignettes": [() => catalogSection(m.nav_vignettes()), m.seo_vignettes],
@@ -26,7 +27,8 @@ export const pages = {
   "/fertilizer": [m.fertilizer_calculator, m.seo_fertilizer],
 } as const satisfies Partial<Record<keyof FileRoutesByTo, readonly [() => string, () => string]>>;
 
-export type DetailPath = `/${"omnidex" | "neighbors" | "islets" | "vignettes"}/${number}`;
+export type DetailPath =
+  `/${"omnidex" | "neighbors" | "islets" | "vignettes" | "construction/road" | "construction/decal-group"}/${number}`;
 type PagePath = keyof typeof pages | ShopPath | DetailPath;
 
 export function canonicalUrl(path: PagePath, locale: Locale = getLocale()): string {

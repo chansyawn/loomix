@@ -6,6 +6,9 @@ export const searchCheck: ReleaseCheck = {
   run({ dataset, searchIndex }) {
     const { catalog, neighbors, starsea, vignettes } = dataset;
     const expected = {
+      road: dataset.construction.roads.filter((entry) => entry.unlockItemId === null),
+      decalGroup: dataset.construction.decalGroups.filter((entry) => entry.unlockItemId === null),
+      decal: dataset.construction.decals,
       item: catalog.items.filter(hasCatalogItemDetail),
       blueprint: catalog.items.filter((item) => item.kind === "neighborHouseBlueprint"),
       collection: catalog.collections,
@@ -34,6 +37,15 @@ export const searchCheck: ReleaseCheck = {
     for (const record of searchIndex) {
       const { kind, id } = record;
       const path = `${kind}/${id}`;
+      if (kind === "decal") {
+        const group = dataset.construction.decalGroups.find((entry) => entry.id === record.groupId);
+        if (
+          !group ||
+          group.unlockItemId !== record.unlockItemId ||
+          !expected.decal.some((decal) => decal.id === id && decal.groupId === group.id)
+        )
+          issues.push({ path, message: "印花搜索目的地与所属组不符" });
+      }
       const card = kind === "card" ? cards.get(id) : undefined;
       const valid =
         kind === "card"
@@ -55,6 +67,10 @@ export const searchCheck: ReleaseCheck = {
       )
         issues.push({ path, message: "图纸缺少对应的友邻房屋" });
     }
+    for (const kind of ["road", "decalGroup", "decal"] as const)
+      for (const { id } of expected[kind])
+        if (!seen.has(`${kind}/${id}`))
+          issues.push({ path: `${kind}/${id}`, message: "缺少建设样式搜索记录" });
     for (const id of cards.keys()) {
       const path = `card/${id}`;
       if (!seen.has(path)) issues.push({ path, message: "缺少卡片搜索记录" });

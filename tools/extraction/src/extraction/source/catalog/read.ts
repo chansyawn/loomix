@@ -11,6 +11,7 @@ import { purchaseItemIds, recipeSlotItemIds, type PurchaseCatalog } from "@loomi
 import { readReferences } from "./references.ts";
 import { readAppearanceUnlockCards } from "./appearance-unlock-cards.ts";
 import { readHouseBlueprints } from "./house-blueprints.ts";
+import { readConstruction } from "./construction.ts";
 import { readFertilizerUses, readUtilityItems } from "./utility-items.ts";
 import type { DyeingObservation } from "../hair-dyeing/read.ts";
 import type { IndexedAsset } from "../../types.ts";
@@ -346,12 +347,13 @@ export function readCatalog({
     tagIds,
   );
   const blueprints = readHouseBlueprints(context, neighborImages, images, tagIds);
-  for (const item of [...unlockCards.items, ...blueprints.items]) {
+  const building = readConstruction(context, images, tagIds);
+  for (const item of [...unlockCards.items, ...blueprints.items, ...building.items]) {
     if (admitted.has(item.id)) throw new Error(`Conflicting ${item.kind} identity ${item.id}`);
     admitted.add(item.id);
     items.push(item);
   }
-  proofs.push(...unlockCards.proofs, ...blueprints.proofs);
+  proofs.push(...unlockCards.proofs, ...blueprints.proofs, ...building.itemProofs);
   const utility = readUtilityItems(
     context,
     admitted,
@@ -404,6 +406,7 @@ export function readCatalog({
       ...purchases,
       sellPrices: selling.prices,
     } satisfies CatalogObservation,
+    construction: building.construction,
     selling,
     proofs,
     crafting: crafting.audit,

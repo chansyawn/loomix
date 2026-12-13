@@ -21,6 +21,7 @@ import { buildHairDyeingData } from "@/features/hair-dyeing/model";
 import { projectFertilizerData, withFertilizerDescriptions } from "@/features/fertilizer/data";
 import { projectClothingView } from "@/features/clothing/data";
 import { projectPlantsView } from "@/features/plants/data";
+import { projectConstruction } from "@/features/construction/data";
 import { projectDishesBrowser, projectDishesView } from "@/features/dishes/data";
 import { verifyOmnidexNavigation, verifyEncounterNavigation } from "./navigation";
 
@@ -41,7 +42,8 @@ export function* deriveWebsiteViews({
   const { gameplayTags, neighbors, starsea, vignettes } = dataset;
   const catalog = withFertilizerDescriptions(dataset.catalog, dataset.fertilizerBlend);
   const index = createOmnidexIndex(catalog, imageIndex, gameplayTags, { publicTagIds });
-  const detail = createOmnidexDetailData(index, dataset.hairDyeing);
+  const construction = projectConstruction(dataset.construction, index);
+  const detail = createOmnidexDetailData(index, dataset.hairDyeing, construction);
   const view = detail.view;
   const image = createImageResolver(imageIndex);
   const neighborView = toNeighborsView(
@@ -71,6 +73,7 @@ export function* deriveWebsiteViews({
     },
   ];
   yield ["creatures/index", view.creatures];
+  yield ["construction/index", construction];
   yield ["miscellaneous/index", { items: view.miscellaneous, utilities: view.utilityItems }];
   yield ["neighbors/index", projectNeighborList(neighborView)];
   yield ["starsea/index", isletView];

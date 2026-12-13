@@ -101,6 +101,20 @@ function categoryDetail(data: OmnidexDetailData, row: OmnidexEntryRow) {
           id,
         ),
       };
+    case "roadUnlock":
+    case "decalGroupUnlock": {
+      const viewName = kind === "roadUnlock" ? "roads" : "decalGroups";
+      const pattern = data.construction?.[viewName].find((entry) => entry.unlockItemId === id);
+      if (!pattern) throw new Error(`找不到解锁物品对应的建设样式：${id}`);
+      return {
+        category: "construction" as const,
+        detail: {
+          record: { id, name: row.name, image: row.image },
+          view: pattern.view,
+          decals: pattern.decals,
+        },
+      };
+    }
     case "material":
     case "utilityItem": {
       const { record, sourceTrees } = buildMiscellaneousDetail(view, id);

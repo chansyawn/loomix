@@ -45,6 +45,14 @@ function configuredReferences(
   dyeingIcons: ReadonlyMap<string, string | null>,
 ): string[] {
   const { owner } = need;
+  if (owner.kind === "roads" || owner.kind === "decalGroups" || owner.kind === "decals") {
+    const { table, icon } = profile.construction[owner.kind];
+    const row = tables.byId(table).get(owner.id);
+    assert.ok(row && owner.field === "image");
+    assert.deepEqual(need.sources, [fieldSource(row, [0, icon])]);
+    const path = tables.string(row, icon);
+    return path ? [path] : [];
+  }
   if (owner.kind === "hairColorGroup" || owner.kind === "hairColorBlock") {
     const key = `${owner.kind}:${owner.id}`;
     assert.ok(
@@ -291,7 +299,11 @@ function verifyItemIcons(observations: ClientReadRecords) {
       assert.deepEqual(item.image, { use }, `Blueprint image owner ${item.id}`);
       continue;
     }
-    if (item.kind === "utilityItem") {
+    if (
+      item.kind === "utilityItem" ||
+      item.kind === "roadUnlock" ||
+      item.kind === "decalGroupUnlock"
+    ) {
       assert.deepEqual(item.image, { use }, `Related item icon owner ${item.id}`);
       relatedIconUses.add(use);
     } else if (item.kind === "reference") {

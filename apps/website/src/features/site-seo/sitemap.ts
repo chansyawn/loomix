@@ -12,6 +12,9 @@ import { canonicalUrl, pages, type DetailPath } from "./head";
 
 const detailSections = {
   item: "omnidex",
+  road: "construction/road",
+  decalGroup: "construction/decal-group",
+  decal: null,
   collection: "omnidex",
   neighbor: "neighbors",
   islet: "islets",

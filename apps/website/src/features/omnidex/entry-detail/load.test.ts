@@ -489,6 +489,7 @@ test("图鉴列表直接挂在根路径，旧路径不再匹配", () => {
   for (const path of [
     "/omnidex",
     "/furniture",
+    "/construction",
     "/plants",
     "/creatures",
     "/miscellaneous",

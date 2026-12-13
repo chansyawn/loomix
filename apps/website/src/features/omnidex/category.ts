@@ -2,6 +2,9 @@ import { m } from "@/paraglide/messages.js";
 import type { CollectionMemberKind, ItemKind } from "@loomix/schema/catalog";
 
 export const categoryNames = {
+  get construction() {
+    return m.nav_construction();
+  },
   get furniture() {
     return m.nav_furniture();
   },
@@ -27,6 +30,8 @@ export const categoryNames = {
 export type OmnidexCategory = keyof typeof categoryNames;
 
 const categoryByKind = {
+  roadUnlock: "construction",
+  decalGroupUnlock: "construction",
   furniture: "furniture",
   inspoCard: "furniture",
   clothing: "clothing",

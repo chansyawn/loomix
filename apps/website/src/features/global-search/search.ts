@@ -21,6 +21,9 @@ export type SearchTarget =
   | SearchRecord
   | { kind: "tool"; id: (typeof toolsNavigation.items)[number]["to"]; name: string };
 const kinds = {
+  road: ["omnidex", m.construction_roads],
+  decalGroup: ["omnidex", m.decal_groups],
+  decal: ["omnidex", m.construction_decals],
   blueprint: ["omnidex", m.neighbor_house_blueprint],
   neighbor: ["neighbors", m.nav_neighbors],
   region: ["starsea", m.search_region],

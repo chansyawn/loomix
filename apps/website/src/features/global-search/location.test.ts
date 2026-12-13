@@ -7,6 +7,28 @@ function from(href: string) {
   return createRouter({ history, routeTree: createRootRoute() }).parseLocation(history.location);
 }
 
+test("印花搜索定位所属组的单款，保留星球建设列表来源", () => {
+  const origin = from("/construction?view=decalGroups");
+  const target = {
+    kind: "decal",
+    id: 26,
+    groupId: 1,
+    name: "随秋之叶印花",
+    unlockItemId: null,
+  } as const;
+  expect(searchLocation(target, origin)).toMatchObject({
+    to: "/construction/$kind/$id",
+    params: { kind: "decal-group", id: "1" },
+    hash: "decal-26",
+    state: { listOrigin: { href: origin.href, index: 0 } },
+  });
+  expect(searchLocation({ ...target, unlockItemId: 100 }, origin)).toMatchObject({
+    to: "/omnidex/$id",
+    params: { id: "100" },
+    hash: "decal-26",
+  });
+});
+
 test("从友邻列表搜索跨详情保留来源", () => {
   const origin = from("/neighbors?q=Manna");
   expect(searchLocation({ kind: "neighbor", id: 1, name: "蛮蛮" }, origin)).toMatchObject({

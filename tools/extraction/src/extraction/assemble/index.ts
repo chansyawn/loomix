@@ -50,6 +50,9 @@ export function assemble(
     else if (collection === "starsea.islets") ownerKind = "starseaIslet";
     else if (collection === "starsea.iconStyles") ownerKind = "starseaIconStyle";
     else if (collection === "vignettes.templates") ownerKind = "vignette";
+    else if (collection === "construction.roads") ownerKind = "roads";
+    else if (collection === "construction.decalGroups") ownerKind = "decalGroups";
+    else if (collection === "construction.decals") ownerKind = "decals";
     else if (collection === "hairDyeing.colorGroups") ownerKind = "hairColorGroup";
     else if (collection === "hairDyeing.colorBlocks") ownerKind = "hairColorBlock";
     else {
@@ -129,7 +132,22 @@ export function assemble(
     originals,
   );
   const conceptIcons = conceptIconIndex(clientIcons);
+  const construction = observations.construction.data;
+  function patterns<Entry extends { id: number; image: { use: string } | null }>(
+    key: keyof typeof construction,
+    entries: Entry[],
+  ) {
+    return entries.map((entry) => ({
+      ...entry,
+      image: image(entry.image?.use ?? null, `construction.${key}`, entry.id, "image"),
+    }));
+  }
   const dataset = parseDataset({
+    construction: {
+      roads: patterns("roads", construction.roads),
+      decalGroups: patterns("decalGroups", construction.decalGroups),
+      decals: patterns("decals", construction.decals),
+    },
     context: observations.context,
     source: observations.source,
     gameplayTags: observations.gameplayTags,
@@ -190,6 +208,7 @@ export function assemble(
     ),
     ...plantingDomainEvidence(observations.plantProofs, dataset),
     ...observations.starsea.proofs,
+    ...observations.construction.proofs,
     ...observations.hairDyeing.proofs,
     ...observations.fertilizerBlend.proofs,
     ...observations.vignettes.proofs.filter(
