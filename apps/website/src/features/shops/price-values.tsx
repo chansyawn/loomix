@@ -174,17 +174,30 @@ export function SellValue({ price, currency }: SellValueProps) {
   );
 }
 
-export function CompactSellValue({ price, currency }: SellValueProps) {
+export function CompactSellValue({
+  price,
+  currency,
+  shopName,
+}: SellValueProps & { shopName: string }) {
   if (price.kind === "ingredients") return <MissingPrice label={m.no_fixed_sell_price()} />;
   const base = baseSellAmount(price);
+  const source = `${m.base_sell_price()} · ${shopName}`;
+  const amount = numbers().format(base);
   if (price.kind === "base") {
-    return <Money amount={base} currency={currency} />;
+    return (
+      <Money
+        amount={base}
+        currency={currency}
+        tooltip={{ label: `${source} · ${amount} ${currency.name}`, lines: [source] }}
+      />
+    );
   }
 
   const standard = matchesStandardStarMultipliers(price.amounts);
   const tooltip: QuoteTooltipDetails = {
-    label: m.price_open_breakdown({ amount: numbers().format(base), currency: currency.name }),
+    label: `${shopName} · ${m.price_open_breakdown({ amount, currency: currency.name })}`,
     lines: [
+      source,
       <span className="grid grid-cols-[max-content_auto_max-content_auto] gap-x-3 gap-y-1 whitespace-nowrap tabular-nums">
         {price.amounts.map((amount, index) => {
           const stars = index + 1;

@@ -1,9 +1,6 @@
-import { Link } from "@tanstack/react-router";
-import { textLinkClass } from "../entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
-import { shopLocation } from "@/features/shops/location";
 import { CompactSellValue, MissingPrice } from "@/features/shops/price-values";
 import {
   Accordion,
@@ -87,7 +84,7 @@ function RecipeIngredient({
       trailing={
         <span className="text-xs text-muted-foreground">
           {prices && quote && currency ? (
-            <CompactSellValue price={quote.price} currency={currency} />
+            <CompactSellValue price={quote.price} currency={currency} shopName={prices.shop.name} />
           ) : (
             <MissingPrice label={m.no_sell_price()} />
           )}
@@ -163,14 +160,6 @@ export function DishRecipeSlots({
 
   return (
     <div className="grid min-w-0 gap-2">
-      {prices && (
-        <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
-          {m.sell_price()}{" "}
-          <Link {...shopLocation(prices.shop.id)} className={textLinkClass}>
-            {prices.shop.name}
-          </Link>
-        </div>
-      )}
       {hasCandidates && (
         <div className="@container/ingredient-tools p-1">
           <div className="grid items-center gap-2 @min-[20rem]/ingredient-tools:grid-cols-[minmax(0,1fr)_10.25rem]">
