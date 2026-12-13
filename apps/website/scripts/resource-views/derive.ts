@@ -21,7 +21,7 @@ import { buildHairDyeingData } from "@/features/hair-dyeing/model";
 import { projectFertilizerData, withFertilizerDescriptions } from "@/features/fertilizer/data";
 import { projectClothingView } from "@/features/clothing/data";
 import { projectPlantsView } from "@/features/plants/data";
-import { projectConstruction } from "@/features/construction/data";
+import { projectConstruction, withDecalCovers } from "@/features/construction/data";
 import { projectDishesBrowser, projectDishesView } from "@/features/dishes/data";
 import { verifyOmnidexNavigation, verifyEncounterNavigation } from "./navigation";
 
@@ -40,7 +40,10 @@ export function* deriveWebsiteViews({
   publicSlotIds?: ReadonlySet<number>;
 }): Generator<[ViewPath, unknown]> {
   const { gameplayTags, neighbors, starsea, vignettes } = dataset;
-  const catalog = withFertilizerDescriptions(dataset.catalog, dataset.fertilizerBlend);
+  const catalog = withDecalCovers(
+    withFertilizerDescriptions(dataset.catalog, dataset.fertilizerBlend),
+    dataset.construction.decalGroups,
+  );
   const index = createOmnidexIndex(catalog, imageIndex, gameplayTags, { publicTagIds });
   const construction = projectConstruction(dataset.construction, index);
   const detail = createOmnidexDetailData(index, dataset.hairDyeing, construction);

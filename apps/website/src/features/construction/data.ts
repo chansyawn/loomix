@@ -1,10 +1,21 @@
 import type { Dataset } from "@loomix/schema/dataset";
+import type { Catalog } from "@loomix/schema/catalog";
 import type { OmnidexIndex } from "@/features/omnidex/data/omnidex";
 import { purchasePriceSummary } from "@/features/omnidex/data/purchase-quotes";
 import { readWebsiteView } from "@/features/resources/views";
 
 type Construction = Dataset["construction"];
 export type ConstructionView = "roads" | "decalGroups";
+
+export function withDecalCovers(catalog: Catalog, groups: Construction["decalGroups"]): Catalog {
+  const covers = new Map(groups.map(({ unlockItemId, image }) => [unlockItemId, image]));
+  return {
+    ...catalog,
+    items: catalog.items.map((item) =>
+      item.kind === "decalGroupUnlock" ? { ...item, image: covers.get(item.id) ?? null } : item,
+    ),
+  };
+}
 
 export function projectConstruction(data: Construction, index: OmnidexIndex) {
   function entries(view: ConstructionView) {

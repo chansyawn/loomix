@@ -13,7 +13,6 @@ export const messageSources = {
   nav_construction: [288059784, "星球建设"],
   construction_roads: [1819944006, "路面"],
   construction_decals: [1819944007, "印花"],
-  construction_roller: [1023450424, "滚筒刷"],
   construction_rotate: [592359013, "旋转"],
   nav_clothing: ["Codex_Clothes", "服饰"],
   nav_miscellaneous: ["Codex_Item", "杂物"],

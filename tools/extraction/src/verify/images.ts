@@ -427,6 +427,7 @@ export function verifyImages(
       need.owner.field === "front.background"
         ? "card-background"
         : blueprint ||
+            need.owner.kind === "decalGroups" ||
             need.owner.kind === "neighbor" ||
             need.owner.kind === "inspoBox" ||
             need.owner.kind === "starseaRegion" ||

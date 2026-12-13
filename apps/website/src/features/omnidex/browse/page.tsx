@@ -94,7 +94,11 @@ export function OmnidexPage({
           grid={grid}
           virtualCardSize={virtualCardSize}
           renderCard={(record) => (
-            <ItemDisplayCard item={record} subtitle={itemKindLabels[record.kind]()} />
+            <ItemDisplayCard
+              item={record}
+              imageSize={record.kind === "roadUnlock" ? "compact" : "default"}
+              subtitle={itemKindLabels[record.kind]()}
+            />
           )}
           empty={
             <ListEmpty title={m.search_item()} onClear={data.rows.length ? clear : undefined} />

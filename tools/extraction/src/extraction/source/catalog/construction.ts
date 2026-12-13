@@ -40,9 +40,12 @@ export function readConstruction(
     });
     const field = config[kind].icon;
     const image = {
-      use: images.configured({ kind, id, field: "image" }, tables.string(row, field), "icon", [
-        fieldSource(row, [0, field]),
-      ]),
+      use: images.configured(
+        { kind, id, field: "image" },
+        tables.string(row, field),
+        kind === "decalGroups" ? "illustration" : "icon",
+        [fieldSource(row, [0, field])],
+      ),
     };
     return { id, name, image };
   }

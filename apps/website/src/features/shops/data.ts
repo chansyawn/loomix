@@ -34,6 +34,7 @@ export type ShopRow = {
   name: string;
   aliases?: string[];
   category: OmnidexCategory;
+  thumbnailSize?: "wide";
   clothing?: { category: Choice | null; wearer: "player" | "neighbor" };
   image: string | null;
   rarity: number | null;
@@ -100,6 +101,7 @@ export function buildShopData(
       name: item.name,
       ...itemAliases(item, card && items.get(card.targetId)),
       category: omnidexCategory(item),
+      thumbnailSize: kind === "decalGroupUnlock" ? "wide" : undefined,
       clothing:
         data.shop.id === "neighborWardrobe" &&
         (kind === "clothing" || kind === "appearance" || kind === "neighborOutfit")

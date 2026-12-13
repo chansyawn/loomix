@@ -109,6 +109,7 @@ export function ShopPriceTable({
             <TableCell>
               <OmnidexNameCell
                 record={row}
+                thumbnailSize={row.thumbnailSize}
                 location={
                   row.hasDetail ? priceEntryLocation(row.id, row.purchase.length > 0) : undefined
                 }

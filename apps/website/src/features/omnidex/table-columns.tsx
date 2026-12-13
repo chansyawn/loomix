@@ -24,7 +24,9 @@ export function OmnidexNameCell({
   return (
     <GameplayRelationItem
       variant="table"
-      thumbnailSize={thumbnailSize}
+      thumbnailSize={
+        "kind" in record && record.kind === "decalGroupUnlock" ? "wide" : thumbnailSize
+      }
       name={record.name}
       media={cardFaceMedia(record.image, record.card?.face)}
       rarity={record.rarity}

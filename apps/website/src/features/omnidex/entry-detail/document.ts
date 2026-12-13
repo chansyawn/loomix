@@ -27,6 +27,7 @@ function detailEntry({ id, name, description, rarity, category, record }: Omnide
     rarity,
     category,
     acquisitionHints: record.acquisitionHints,
+    kind: "kind" in record ? record.kind : undefined,
     memberKind: "memberKind" in record ? record.memberKind : undefined,
     initiallyAvailable:
       ("kind" in record && record.kind === "appearance" && record.initiallyAvailable) || undefined,

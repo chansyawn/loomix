@@ -2,9 +2,6 @@ import { m } from "@/paraglide/messages.js";
 import type { CollectionMemberKind, ItemKind } from "@loomix/schema/catalog";
 
 export const categoryNames = {
-  get construction() {
-    return m.nav_construction();
-  },
   get furniture() {
     return m.nav_furniture();
   },
@@ -25,6 +22,9 @@ export const categoryNames = {
   },
   get miscellaneous() {
     return m.nav_miscellaneous();
+  },
+  get construction() {
+    return m.nav_construction();
   },
 } as const;
 export type OmnidexCategory = keyof typeof categoryNames;
@@ -58,8 +58,17 @@ export function omnidexCategory(entry: CategorizedEntry): OmnidexCategory {
   return categoryByKind["kind" in entry ? entry.kind : entry.memberKind];
 }
 
-export function omnidexDetailImageAspect({ memberKind }: { memberKind?: CollectionMemberKind }) {
-  return memberKind === "dish" || memberKind === "creature" || memberKind === "furniture"
+export function omnidexDetailImageAspect({
+  memberKind,
+  kind,
+}: {
+  memberKind?: CollectionMemberKind;
+  kind?: ItemKind;
+}) {
+  return kind === "decalGroupUnlock" ||
+    memberKind === "dish" ||
+    memberKind === "creature" ||
+    memberKind === "furniture"
     ? "aspect-2/1"
     : "aspect-square";
 }

@@ -1,6 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import {
   ArmchairIcon,
+  BoxesIcon,
   BugIcon,
   CookingPotIcon,
   PackageIcon,
@@ -64,20 +65,20 @@ export const omnidexNavigation = {
     },
     {
       get title() {
-        return m.nav_construction();
-      },
-      to: "/construction",
-      icon: PaintRollerIcon,
-    },
-    {
-      get title() {
         return m.nav_miscellaneous();
       },
       get compactTitle() {
         return m.nav_miscellaneous_compact();
       },
       to: "/miscellaneous",
-      icon: PackageIcon,
+      icon: BoxesIcon,
+    },
+    {
+      get title() {
+        return m.nav_construction();
+      },
+      to: "/construction",
+      icon: PaintRollerIcon,
     },
   ],
 } as const;

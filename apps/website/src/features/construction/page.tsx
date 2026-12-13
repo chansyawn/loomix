@@ -7,12 +7,8 @@ import {
   ItemDisplayCard,
   itemDisplayPresentation,
 } from "@/features/omnidex/display/item-display-card";
-import {
-  CollectionDisplayCard,
-  collectionPresentation,
-} from "@/features/omnidex/display/collection-display-card";
+import { DecalGroupCard, decalGroupPresentation } from "./decal-group-card";
 import { recordColumns } from "@/features/omnidex/table-columns";
-import { ResourceImage } from "@/features/resources/resource-image";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { recordSort } from "@/features/wiki-pages/list-page/sort";
 import type { ConstructionData, ConstructionView } from "./data";
@@ -26,7 +22,6 @@ import {
 
 type Row = ReturnType<typeof queryConstruction>["rows"][number];
 const destination = (row: Row) => constructionLocation(row, row.match?.id);
-const aspect = 2;
 function presentation(view: ConstructionView): ListPresentation<ConstructionView> {
   const label = view === "roads" ? m.construction_roads() : m.construction_decals();
   return {
@@ -38,7 +33,7 @@ function presentation(view: ConstructionView): ListPresentation<ConstructionView
     searchLabel: m.search_name({ label }),
     placeholder: m.filter_search_text({ label }),
     options: recordSort.options(),
-    ...(view === "roads" ? itemDisplayPresentation() : collectionPresentation(aspect)),
+    ...(view === "roads" ? itemDisplayPresentation() : decalGroupPresentation),
     virtualCardSize: undefined,
   };
 }
@@ -95,25 +90,14 @@ export function ConstructionPage({
       columns={columns(search.view)}
       renderCard={(row) =>
         row.view === "roads" ? (
-          <ItemDisplayCard item={row} destination={destination(row)} subtitle={row.price} />
-        ) : (
-          <CollectionDisplayCard
-            collection={row}
+          <ItemDisplayCard
+            item={row}
             destination={destination(row)}
-            aspectRatio={aspect}
-            memberCount={null}
-            subtitle={[m.variety_count({ count: row.decals.length }), row.match?.name ?? row.price]
-              .filter(Boolean)
-              .join(" · ")}
-            cover={
-              <ResourceImage
-                image={row.image}
-                alt=""
-                variant="cover"
-                className="aspect-auto size-full"
-              />
-            }
+            imageSize="compact"
+            subtitle={row.price}
           />
+        ) : (
+          <DecalGroupCard group={row} match={row.match} />
         )
       }
     />

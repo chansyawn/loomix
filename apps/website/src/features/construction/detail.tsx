@@ -5,7 +5,6 @@ import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { DetailPage } from "@/features/wiki-pages/detail-page/detail-page";
-import { textField } from "@/features/wiki-pages/detail-page/field-model";
 import type { Pattern, ConstructionView } from "./data";
 
 type Decals = Pattern["decals"];
@@ -92,11 +91,11 @@ export function constructionPresentation(
       <ResourceImage
         image={record.image}
         alt={record.name}
+        variant={view === "decalGroups" ? "thumbnail" : "tile"}
         eager
         className="aspect-auto size-full"
       />
     ),
-    fields: [textField(m.scope_tools(), m.construction_roller())],
     sections: decals.length
       ? [
           {
@@ -111,30 +110,18 @@ export function constructionPresentation(
 }
 
 export function PatternDetail({ pattern }: { pattern: Pattern }) {
-  const { image, classification, fields, sections } = constructionPresentation(
+  const { image, classification, sections } = constructionPresentation(
     pattern,
     pattern.view,
     pattern.decals,
   );
   return (
     <DetailPage
-      image={
-        pattern.view === "roads" ? (
-          image
-        ) : (
-          <ResourceImage
-            image={pattern.image}
-            alt={pattern.name}
-            variant="cover"
-            eager
-            className="aspect-auto size-full"
-          />
-        )
-      }
+      image={image}
       imageAspect={pattern.view === "roads" ? "aspect-square" : "aspect-2/1"}
       title={pattern.name}
       titleMetadata={<span className="text-sm text-muted-foreground">{classification}</span>}
-      fieldGroups={[{ title: m.basic_info(), fields }]}
+      fieldGroups={[]}
       sections={sections}
     />
   );
