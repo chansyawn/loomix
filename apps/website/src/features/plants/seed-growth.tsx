@@ -1,9 +1,9 @@
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
-import { cn } from "cn";
+import { cn } from "@/ui/lib/utils";
 import { ArrowRightIcon } from "lucide-react";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
-import { RarityThumbnail } from "@/features/omnidex/rarity";
+import { RarityThumbnail } from "@/features/omnidex/display/rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { cropGrowthStages } from "./growth";
 import type { PlantGrowth, PlantSeed } from "./model";

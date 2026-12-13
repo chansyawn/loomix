@@ -1,58 +1,30 @@
+import { omnidexDetailPresentation } from "./presentation";
 import { m } from "@/paraglide/messages.js";
-import type { EntryOverview } from "./entry-overview";
 import { OmnidexTitleMetadata, overviewFieldGroups } from "./overview-fields";
-import type { OmnidexEntryDetail } from "./omnidex-entry-detail";
 import { omnidexDetailImageAspect } from "../category";
 import { DetailPage } from "@/features/wiki-pages/detail-page/detail-page";
-import { clothingDetailPresentation } from "@/features/clothing/detail-presentation";
-import type { HairDyeingRegion } from "@/features/clothing/hair-dyeing";
-import { creaturesDetailPresentation } from "@/features/creatures/detail-presentation";
-import { dishesDetailPresentation } from "@/features/dishes/detail-presentation";
-import { furnitureDetailPresentation } from "@/features/furniture/detail-presentation";
-import { miscellaneousDetailPresentation } from "@/features/miscellaneous/detail-presentation";
 import { utilityUseSections } from "@/features/miscellaneous/utility-uses-presentation";
-import { plantsDetailPresentation } from "@/features/plants/detail-presentation";
-import type { OmnidexDetailPresentation } from "./omnidex-detail-presentation";
-import { addRelationField, memberSection } from "../detail-relations";
+import { addRelationField, memberSection } from "./relation-fields";
 import { fertilizerDetailFields } from "./fertilizer-fields";
 import { gameplayUseSections } from "./gameplay-uses";
-import type { OmnidexDetailDocument } from "./entry-request";
+import type { OmnidexDetailDocument } from "./document";
 import {
   giftPreferenceGroup,
   isletRelationFields,
   outfitOwnerFields,
   relatedVignetteFields,
 } from "./item-relation-presentation";
-import { RarityMarker } from "@/features/omnidex/rarity";
+import { RarityMarker } from "../display/rarity";
 import { paymentShopFields, priceFields } from "./price-fields";
-import type { CardDetailsIndex } from "./card-data";
-import type { IngredientSellPrices } from "@/features/dishes/ingredient-prices";
 import { FlowerDyeingResults } from "@/features/hair-dyeing/flower-dyeing-results";
 
-export function OmnidexEntryPage({
-  entry,
-  model,
-  overview,
-  owner,
-  quotes,
-  sell,
-  cardDetails,
-  ingredientPrices,
-  uses,
-  related,
-  hairDyeing,
-}: OmnidexDetailDocument) {
-  const presentation = omnidexDetailPresentation(
-    model,
-    overview.detailTags,
-    hairDyeing,
-    cardDetails,
-    ingredientPrices,
-  );
+export function OmnidexEntryPage(document: OmnidexDetailDocument) {
+  const { entry, model, overview, owner, quotes, sell, uses, itemRelations } = document;
+  const presentation = omnidexDetailPresentation(document);
   const { image, classification, sections } = presentation;
   const detailSections = [...sections];
   if (model.category === "miscellaneous")
-    detailSections.push(...utilityUseSections(related?.utilityDyeing));
+    detailSections.push(...utilityUseSections(itemRelations?.utilityDyeing));
   const { acquisitionHints } = entry;
   const acquisition = entry.initiallyAvailable
     ? [m.initially_available(), ...(acquisitionHints ?? [])]
@@ -63,7 +35,7 @@ export function OmnidexEntryPage({
       : m.outfit_hint()
     : m.acquisition();
   const basicFields = outfitOwnerFields(owner);
-  const { counterparts, sourceSeeds, groups: memberGroups } = model.relations;
+  const { counterparts, sourceSeeds, groups: memberGroups } = model.memberRelations;
   addRelationField(
     basicFields,
     model.category === "clothing" && model.detail.kind === "neighborOutfit"
@@ -72,16 +44,13 @@ export function OmnidexEntryPage({
     "matching-outfit",
     counterparts,
   );
-  const { sourceFields, encounterFields } = isletRelationFields(related?.islets);
+  const { sourceFields, encounterFields } = isletRelationFields(itemRelations?.islets);
   addRelationField(sourceFields, m.source_seed(), "tree-seeds", sourceSeeds);
   const groups = overviewFieldGroups(overview, presentation, {
     basicFields,
     sourceFields,
     encounterFields,
-    relatedFields:
-      model.category === "creatures" && model.detail.kind === "item"
-        ? relatedVignetteFields(related?.vignettes)
-        : [],
+    relatedFields: relatedVignetteFields(itemRelations?.vignettes),
     acquisitionFields: [
       {
         kind: "textList",
@@ -91,15 +60,12 @@ export function OmnidexEntryPage({
       },
       ...(model.category === "miscellaneous" ? paymentShopFields(model.paymentShops) : []),
     ],
-    fertilizerFields: fertilizerDetailFields(related?.fertilizer),
+    fertilizerFields: fertilizerDetailFields(itemRelations?.fertilizer),
     priceFields: priceFields(entry.name, quotes, sell),
-    giftPreferences: giftPreferenceGroup(related?.gifts),
+    giftPreferences: giftPreferenceGroup(itemRelations?.gifts),
   });
-  if (uses)
-    detailSections.push(
-      ...gameplayUseSections({ ...uses, vignette: related?.vignettes.placements ?? [] }),
-    );
-  const flowerDyeing = related?.flowerDyeing;
+  if (uses) detailSections.push(...gameplayUseSections(uses));
+  const flowerDyeing = itemRelations?.flowerDyeing;
   if (flowerDyeing)
     detailSections.push({
       id: "flower-dyeing",
@@ -129,7 +95,7 @@ export function OmnidexEntryPage({
         <OmnidexTitleMetadata row={entry} classification={classification} overview={overview} />
       }
       description={
-        !related?.fertilizer.product &&
+        !itemRelations?.fertilizer.product &&
         entry.description && (
           <p className="text-sm/7 whitespace-pre-line text-muted-foreground">{entry.description}</p>
         )
@@ -138,27 +104,4 @@ export function OmnidexEntryPage({
       sections={detailSections}
     />
   );
-}
-
-function omnidexDetailPresentation(
-  model: OmnidexEntryDetail,
-  tags: EntryOverview["detailTags"],
-  hairDyeing: HairDyeingRegion[] | undefined,
-  cardDetails: CardDetailsIndex | undefined,
-  ingredientPrices: IngredientSellPrices | undefined,
-): OmnidexDetailPresentation {
-  switch (model.category) {
-    case "furniture":
-      return furnitureDetailPresentation(model.detail, tags, cardDetails);
-    case "clothing":
-      return clothingDetailPresentation(model.detail, hairDyeing, cardDetails);
-    case "creatures":
-      return creaturesDetailPresentation(model.detail);
-    case "plants":
-      return plantsDetailPresentation(model.detail, tags.origin);
-    case "dishes":
-      return dishesDetailPresentation(model.detail, tags.origin, cardDetails, ingredientPrices);
-    case "miscellaneous":
-      return miscellaneousDetailPresentation(model.detail);
-  }
 }

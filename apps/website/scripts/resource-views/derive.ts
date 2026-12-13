@@ -12,7 +12,7 @@ import { neighborEncounterIslets, toIsletDetail, toStarseaList } from "@/feature
 import { neighborVignettes, toVignetteDetail, toVignetteList } from "@/features/vignettes/view";
 import { createOmnidexIndex } from "@/features/omnidex/data/omnidex";
 import { createOmnidexDetailData } from "@/features/omnidex/entry-detail/data";
-import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/entry-request";
+import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/document";
 import { projectOmnidexBrowse } from "@/features/omnidex/browse/data";
 import { buildShopData, selectShop } from "@/features/shops/data";
 import { shopOrder } from "@/features/shops/location";
@@ -39,7 +39,7 @@ export function* deriveWebsiteViews({
   const { gameplayTags, neighbors, starsea, vignettes } = dataset;
   const catalog = withFertilizerDescriptions(dataset.catalog, dataset.fertilizerBlend);
   const index = createOmnidexIndex(catalog, imageIndex, gameplayTags, { publicTagIds });
-  const detail = createOmnidexDetailData(index);
+  const detail = createOmnidexDetailData(index, dataset.hairDyeing);
   const view = detail.view;
   const image = createImageResolver(imageIndex);
   const neighborView = toNeighborsView(

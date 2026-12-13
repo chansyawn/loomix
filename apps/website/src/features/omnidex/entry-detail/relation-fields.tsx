@@ -1,11 +1,12 @@
+import { relationGrid } from "@/features/entry-relations/grid";
 import { m } from "@/paraglide/messages.js";
 import type { CollectionMemberKind } from "@loomix/schema/catalog";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import type { EntrySummary } from "./data/entry";
-import type { CardReference } from "./cards/data";
-import { relatedItemLocation } from "./entry-location";
-import { collectionLabels } from "./collection-labels";
-import { ItemDisplayCard } from "./item-display-card";
+import type { EntrySummary } from "../data/entry";
+import type { CardReference } from "../cards/data";
+import { relatedItemLocation } from "../entry-location";
+import { collectionLabels } from "../collection-labels";
+import { ItemDisplayCard } from "../display/item-display-card";
 import { quantityField, type DetailEntry } from "@/features/wiki-pages/detail-page/field-model";
 
 export function memberSection(
@@ -18,7 +19,7 @@ export function memberSection(
     title,
     count: items.length,
     content: (
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,6rem),1fr))] gap-x-2 gap-y-3">
+      <ul className={relationGrid.members}>
         {items.map((item) => (
           <li className="w-full max-w-32 min-w-0 justify-self-center" key={item.id}>
             <ItemDisplayCard item={item} variant="member" />

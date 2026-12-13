@@ -7,7 +7,7 @@ import {
   type IngredientSellQuotes,
 } from "@/features/dishes/ingredient-prices";
 import type { OmnidexDetailData } from "./data";
-import type { OmnidexEntryDetail } from "./omnidex-entry-detail";
+import type { OmnidexEntryDetail } from "./model";
 import { entrySummary, type EntrySummary } from "../data/entry";
 
 type CardSourceTree = EntrySummary & {

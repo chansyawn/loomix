@@ -1,10 +1,10 @@
 import { sortLabels } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { displayValues } from "@/features/omnidex/display-values";
+import { displayValues } from "@/features/omnidex/display/display-values";
 import type { CreatureItem, CreatureSeries } from "./model";
 import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
 import { TextCell, numericColumn, textColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { ConceptValues } from "@/features/omnidex/concept-icon";
+import { ConceptValues } from "@/features/omnidex/display/concept-icon";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import type { View } from "./search";

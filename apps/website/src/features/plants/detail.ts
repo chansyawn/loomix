@@ -1,16 +1,10 @@
 import { notFound } from "@tanstack/react-router";
-import { entrySummary } from "../omnidex/data/entry";
+import { entrySummary } from "@/features/omnidex/data/entry";
 import type { PlantsData } from "./data";
 import { flowerBreedingSeries } from "./flower-breeding-series";
 import { plantMatureForms } from "./growth";
 import { seedHarvestIds, sourceTreesForItem } from "./model";
 import type { View } from "./search";
-
-export function parsePlantId(value: string): number {
-  const id = Number(value);
-  if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(id)) throw notFound();
-  return id;
-}
 
 export function plantsDetail(data: PlantsData, view: View, id: number) {
   if (view === "stocks") {

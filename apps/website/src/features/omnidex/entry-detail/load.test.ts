@@ -1,4 +1,4 @@
-import { listOrigin } from "../../entry-relations/list-origin";
+import { listOrigin } from "@/features/entry-relations/list-origin";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -18,9 +18,9 @@ import {
 } from "@/features/plants/fixture";
 import { omnidexEntryLocation, omnidexEntryRouteId } from "../entry-location";
 import { resolveSiteNavigation } from "@/features/site-shell/navigation";
-import { prepareOmnidexEntry } from "./entry-request";
-import { parseOmnidexEntryId } from "./omnidex-entry-detail";
-import { neighborFixture } from "../../neighbors/fixture";
+import { prepareOmnidexEntry } from "./load";
+import { detailId } from "@loomix/schema/website-resources";
+import { neighborFixture } from "@/features/neighbors/fixture";
 
 function setup(
   href: string,
@@ -465,6 +465,9 @@ test("友邻款详情在同一份文档中提供角色资料", async () => {
     return request(input, init);
   });
   const entry = await prepareOmnidexEntry("51", (input, init) => fetch(input, init)).request;
+  expect(entry.model.detail.record).toEqual({ id: 51, name: "眠月睡袍", image: null });
+  expect(entry.model.memberRelations.counterparts).toMatchObject([{ id: 50 }]);
+  expect(entry.uses).toEqual({ crafting: [], cooking: [], vignette: [] });
   expect(entry.owner).toMatchObject({
     id: 1,
     name: "蛮蛮",
@@ -502,8 +505,8 @@ test("图鉴列表直接挂在根路径，旧路径不再匹配", () => {
 });
 
 test("记录编号只接受正安全整数", () => {
-  expect(parseOmnidexEntryId("1")).toBe(1);
-  expect(parseOmnidexEntryId(String(Number.MAX_SAFE_INTEGER))).toBe(Number.MAX_SAFE_INTEGER);
+  expect(detailId("1")).toBe(1);
+  expect(detailId(String(Number.MAX_SAFE_INTEGER))).toBe(Number.MAX_SAFE_INTEGER);
   for (const value of ["0", "-1", "01", "1.5", "1e2", "", "abc", "9007199254740992"])
-    expect(parseOmnidexEntryId(value)).toBeNull();
+    expect(detailId(value)).toBeNull();
 });

@@ -1,3 +1,4 @@
+import { relationGrid } from "@/features/entry-relations/grid";
 import { m } from "@/paraglide/messages.js";
 import { gameplayAnchor, relatedItemLocation } from "@/features/omnidex/entry-location";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
@@ -15,10 +16,7 @@ export function FurnitureRecipes({ recipes }: { recipes: Recipe[] }) {
           {craftingMaterials === null ? (
             <p className="text-sm text-muted-foreground">{m.materials_unconfirmed()}</p>
           ) : craftingMaterials.length > 0 ? (
-            <ul
-              aria-label={m.crafting_materials()}
-              className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2"
-            >
+            <ul aria-label={m.crafting_materials()} className={relationGrid.standard}>
               {craftingMaterials.map(({ item, itemId, quantity }) => {
                 const destination = relatedItemLocation(item);
                 return (

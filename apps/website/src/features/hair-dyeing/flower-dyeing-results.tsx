@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { cn } from "cn";
+import { cn } from "@/ui/lib/utils";
 import { SwatchFace } from "@/features/clothing/swatch-face";
 import {
   Accordion,

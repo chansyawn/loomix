@@ -1,12 +1,10 @@
 import type { Dataset } from "@loomix/schema/dataset";
-import { itemGiftPreferences } from "../../neighbors/view";
-import { itemExplorationHints } from "../../starsea/view";
-import { creatureVignettes } from "../../vignettes/view";
+import { itemGiftPreferences } from "@/features/neighbors/view";
+import { itemExplorationHints } from "@/features/starsea/view";
+import { creatureVignettes } from "@/features/vignettes/view";
 import type { OmnidexEntryRow } from "../data/omnidex";
 import type { OmnidexDetailData } from "./data";
-import { vignetteGameplayUses } from "./gameplay-uses-model";
 import { projectFertilizerItem } from "@/features/fertilizer/data";
-import { buildFlowerDyeing } from "@/features/hair-dyeing/model";
 import { flowerDyeingUses } from "@/features/hair-dyeing/query";
 import { utilityDyeingUses } from "@/features/miscellaneous/utility-uses";
 
@@ -20,16 +18,11 @@ export function projectItemRelations(
   return {
     gifts: itemGiftPreferences(dataset.neighbors, item, tagIndex, image),
     islets: itemExplorationHints(dataset.starsea, id, image),
-    vignettes: {
-      placements: vignetteGameplayUses(data, item, dataset.vignettes),
-      related: item.kind === "creature" ? creatureVignettes(dataset.vignettes, id, image) : [],
-    },
+    vignettes:
+      item.kind === "creature" ? creatureVignettes(dataset.vignettes, id, image) : undefined,
     flowerDyeing:
       item.kind === "plant" && item.plantType === "flower"
-        ? flowerDyeingUses(
-            buildFlowerDyeing(dataset.hairDyeing, data.view.ingredientItemsById, tagIndex),
-            id,
-          )
+        ? flowerDyeingUses(data.flowerDyeing, id)
         : undefined,
     fertilizer: projectFertilizerItem(
       dataset.fertilizerBlend,

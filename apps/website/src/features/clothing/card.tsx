@@ -1,9 +1,10 @@
+import { cardLink, cardTitle, cardLift } from "@/features/wiki-pages/list-page/card-styles";
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import ClothingOutfitBack from "@/assets/omnidex/clothing-outfit-back.svg?react";
 import ClothingOutfitBase from "@/assets/omnidex/clothing-outfit-base.svg?react";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
-import { rarityNames, rarityTint } from "@/features/omnidex/rarity";
+import { rarityNames, rarityTint } from "@/features/omnidex/display/rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
@@ -35,7 +36,7 @@ function OutfitCardArtwork({ rarity, image }: { rarity: number | null; image?: s
             image={image}
             alt=""
             variant="cover"
-            className="absolute bottom-[1.293%] left-1/2 w-[153.846%] -translate-x-1/2 motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
+            className={`absolute bottom-[1.293%] left-1/2 w-[153.846%] -translate-x-1/2 ${cardLift}`}
           />
         </div>
       )}
@@ -50,12 +51,12 @@ export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
   return (
     <EntryLink
       {...omnidexEntryLocation(outfit)}
-      className={`${stageClass} group block min-w-0 rounded-3xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+      className={`${stageClass} block min-w-0 rounded-3xl text-center ${cardLink}`}
     >
       <OutfitCardArtwork rarity={rarity} image={image} />
       <div className={captionClass}>
         <h2
-          className="order-last line-clamp-2 max-w-full font-heading text-[min(8cqw,1rem)] leading-tight font-bold wrap-anywhere"
+          className={`order-last line-clamp-2 max-w-full font-heading text-[min(8cqw,1rem)] leading-tight font-bold wrap-anywhere ${cardTitle}`}
           title={name}
         >
           {name}

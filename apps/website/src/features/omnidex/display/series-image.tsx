@@ -1,5 +1,5 @@
-import { cn } from "cn";
-import type { OmnidexEntrySummary } from "./data/entry.ts";
+import { cn } from "@/ui/lib/utils";
+import type { OmnidexEntrySummary } from "../data/entry.ts";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { seriesPreview } from "./series-preview";
 

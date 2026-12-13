@@ -8,8 +8,8 @@ import {
   rarityList,
   idList,
   filterList,
-} from "@/features/omnidex/search-fields";
-export { missing, ungrouped } from "@/features/omnidex/search-fields";
+} from "@/features/omnidex/filters/search-fields";
+export { missing, ungrouped } from "@/features/omnidex/filters/search-fields";
 import { z } from "zod";
 
 export const filterKeys = [

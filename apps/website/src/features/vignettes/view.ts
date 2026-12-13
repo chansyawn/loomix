@@ -5,9 +5,9 @@ import { createGameplayTagIndex, type GameplayTags } from "@loomix/schema/gamepl
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Vignette, Vignettes } from "@loomix/schema/vignettes";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
-import { indexListedItems, itemAliases } from "../omnidex/data/listed-items";
-import { createCardProjector, type CardReference } from "../omnidex/cards/data";
-import { neighborAvatar } from "../neighbors/portrait";
+import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
+import { createCardProjector, type CardReference } from "@/features/omnidex/cards/data";
+import { neighborAvatar } from "@/features/neighbors/portrait";
 import {
   createRequirementMatcher,
   requirementTagLabel,

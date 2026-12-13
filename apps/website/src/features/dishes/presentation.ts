@@ -1,6 +1,6 @@
-import { cardSubtitle } from "../omnidex/display-values";
+import { cardSubtitle } from "@/features/omnidex/display/display-values";
 import { m } from "@/paraglide/messages.js";
-import type { Choice } from "@/features/omnidex/filter-types";
+import type { Choice } from "@/features/omnidex/filters/filter-types";
 import type { DishItem } from "./model.ts";
 
 export function tasteName(taste: NonNullable<DishItem["tastes"]>[number]) {

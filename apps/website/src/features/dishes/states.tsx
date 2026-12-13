@@ -35,13 +35,12 @@ export function DishesLoading() {
         }}
       />
     );
-  const query = search;
   const presentation = listPresentation(search.view);
   return (
     <ListLoading
       selectedFilters={[
-        ...filterKeys.flatMap((key) => query[key]),
-        ...[query.minStrength, query.maxStrength].filter((value) => value !== null).map(String),
+        ...filterKeys.flatMap((key) => search[key]),
+        ...[search.minStrength, search.maxStrength].filter((value) => value !== null).map(String),
       ]}
       tabs={tabs()}
       view={search.view}
@@ -52,8 +51,8 @@ export function DishesLoading() {
         layout,
         searchLabel: presentation.searchLabel,
         placeholder: presentation.placeholder,
-        query: query.q,
-        sort: { value: query.sort, options: sortOptions(search.view) },
+        query: search.q,
+        sort: { value: search.sort, options: sortOptions(search.view) },
       }}
     />
   );

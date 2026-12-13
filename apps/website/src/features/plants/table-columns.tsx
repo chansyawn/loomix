@@ -1,6 +1,6 @@
 import { stockCategoryLabel } from "./stock-category";
 import { m } from "@/paraglide/messages.js";
-import { displayValues } from "@/features/omnidex/display-values";
+import { displayValues } from "@/features/omnidex/display/display-values";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import type { PlantsTab } from "./data";

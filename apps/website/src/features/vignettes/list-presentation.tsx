@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import { textColumn, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { GameplayRelationItem } from "../entry-relations/gameplay-relation-item";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { vignetteCardPresentation } from "./vignette-card";
 import { siteLabels, type VignetteSummary } from "./view";
 

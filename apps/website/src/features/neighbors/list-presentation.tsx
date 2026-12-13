@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { textColumn, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { GameplayRelationItem } from "../entry-relations/gameplay-relation-item";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { galaxyNames, NeighborCardSkeleton } from "./neighbor-card";
 import type { NeighborSummary } from "./view";
 

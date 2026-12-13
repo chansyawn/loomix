@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { itemDisplayPresentation } from "../item-display-card";
+import { itemDisplayPresentation } from "../display/item-display-card";
 import { recordColumns } from "../table-columns";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { itemKindLabels } from "./kinds";

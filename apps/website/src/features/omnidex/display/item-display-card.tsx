@@ -1,11 +1,12 @@
+import { cardLink, cardTitle, cardLift } from "@/features/wiki-pages/list-page/card-styles";
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
-import { cn } from "cn";
+import { cn } from "@/ui/lib/utils";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import type { OmnidexEntrySummary } from "./data/entry";
-import { CardFaceImage } from "../resources/card-face-image";
-import { itemLocation, type ItemDestination } from "./entry-location";
+import type { OmnidexEntrySummary } from "../data/entry";
+import { CardFaceImage } from "@/features/resources/card-face-image";
+import { itemLocation, type ItemDestination } from "../entry-location";
 import { rarityNames, rarityTint } from "./rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 
@@ -45,14 +46,14 @@ export function ItemDisplayCard({
   return (
     <EntryLink
       {...itemLocation(item)}
-      className="group block min-w-0 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={`block min-w-0 rounded-2xl text-center ${cardLink}`}
     >
       <span aria-hidden="true" className={`${stageClass} block`} style={stageStyle}>
         <ItemDisplayBase rarity={rarity} />
         {item.card ? (
           <CardFaceImage
             face={item.card.face}
-            className="absolute top-[-9%] left-1/2 h-[95%] max-w-[76%] -translate-x-1/2 motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"
+            className={`absolute top-[-9%] left-1/2 h-[95%] max-w-[76%] -translate-x-1/2 ${cardLift}`}
           />
         ) : (
           <ResourceImage
@@ -60,7 +61,8 @@ export function ItemDisplayCard({
             alt=""
             variant="thumbnail"
             className={cn(
-              "absolute inset-x-[12%] top-[-9%] aspect-auto h-[95%] motion-safe:transition-transform motion-safe:group-hover:-translate-y-1",
+              "absolute inset-x-[12%] top-[-9%] aspect-auto h-[95%]",
+              cardLift,
               imageSize === "compact" && "scale-78",
             )}
           />
@@ -72,6 +74,7 @@ export function ItemDisplayCard({
       >
         <Title
           className={cn(
+            cardTitle,
             "max-w-full font-heading font-semibold",
             variant === "member"
               ? "line-clamp-2 text-sm/5 wrap-anywhere"

@@ -1,6 +1,5 @@
 import { notFound } from "@tanstack/react-router";
 import type { ItemOf } from "@loomix/schema/catalog";
-import { detailId } from "@loomix/schema/website-resources";
 import type { OmnidexEntryRow } from "../data/omnidex";
 import type { OmnidexDetailData } from "./data";
 import { furnitureDetail } from "@/features/furniture/detail";
@@ -13,8 +12,6 @@ import { buildMiscellaneousDetail } from "@/features/miscellaneous/detail";
 import { neighborOutfitDetail } from "@/features/clothing/neighbor-outfit/detail";
 import { utilityPaymentShops } from "@/features/miscellaneous/utility-uses";
 
-export const parseOmnidexEntryId = detailId;
-
 // 集合按成员种类进入对应图鉴的套组、套装或系列视图。
 function detailKind(row: OmnidexEntryRow) {
   const { record } = row;
@@ -26,7 +23,7 @@ function detailKind(row: OmnidexEntryRow) {
 export function omnidexEntryDetail(data: OmnidexDetailData, id: number) {
   const row = data.index.byId.get(id);
   if (!row) throw notFound();
-  return { ...categoryDetail(data, row), relations: data.memberRelations(row) };
+  return { ...categoryDetail(data, row), memberRelations: data.memberRelations(row) };
 }
 
 function categoryDetail(data: OmnidexDetailData, row: OmnidexEntryRow) {
@@ -106,7 +103,7 @@ function categoryDetail(data: OmnidexDetailData, row: OmnidexEntryRow) {
       };
     case "material":
     case "utilityItem": {
-      const { record, sourceTrees } = buildMiscellaneousDetail(view, id, data.ingredients);
+      const { record, sourceTrees } = buildMiscellaneousDetail(view, id);
       return {
         category: "miscellaneous" as const,
         detail: { record: { id, name: record.name, image: record.image }, sourceTrees },

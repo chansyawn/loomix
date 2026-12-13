@@ -1,7 +1,7 @@
 import type { EntrySummary } from "../data/entry";
 import { m } from "@/paraglide/messages.js";
 import type { Vignettes } from "@loomix/schema/vignettes";
-import { findVignetteUses } from "../../vignettes/requirement-matching";
+import { findVignetteUses } from "@/features/vignettes/requirement-matching";
 import {
   dishRecipeAnchor,
   furnitureRecipesAnchor,

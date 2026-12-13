@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { displayValues } from "@/features/omnidex/display-values";
+import { displayValues } from "@/features/omnidex/display/display-values";
 import type { DishesTab } from "./data";
 import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
 import { numericColumn, textColumn } from "@/features/wiki-pages/list-page/table-columns";

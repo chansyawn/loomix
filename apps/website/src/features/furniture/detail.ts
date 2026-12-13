@@ -1,14 +1,8 @@
 import { formatFurnitureSize } from "./size";
 import { notFound } from "@tanstack/react-router";
-import { entrySummary } from "../omnidex/data/entry";
+import { entrySummary } from "@/features/omnidex/data/entry";
 import type { FurnitureDetailData } from "./data";
 import type { View } from "./search";
-
-export function parseFurnitureId(value: string): number {
-  const id = Number(value);
-  if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(id)) throw notFound();
-  return id;
-}
 
 export function furnitureDetail(data: FurnitureDetailData, view: View, id: number) {
   if (view === "items") {

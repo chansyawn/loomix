@@ -1,3 +1,4 @@
+import { relationGrid } from "@/features/entry-relations/grid";
 import { m } from "@/paraglide/messages.js";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
@@ -105,7 +106,7 @@ function CandidateItems({
   return (
     <ul
       aria-label={m.ingredient_candidates({ position: slot.position })}
-      className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2"
+      className={relationGrid.compact}
     >
       {matches.map((item) => (
         <li key={item.id} className="min-w-0">

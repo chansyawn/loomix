@@ -1,12 +1,12 @@
 import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
-import { GameplayRelationItem } from "../entry-relations/gameplay-relation-item";
-import { omnidexEntryLocation } from "../omnidex/entry-location";
-import { cn } from "cn";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
+import { cn } from "@/ui/lib/utils";
 import { LockKeyholeIcon, MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
-import { ConceptIcon } from "@/features/omnidex/concept-icon";
+import { ConceptIcon } from "@/features/omnidex/display/concept-icon";
 import type { ConceptImage } from "@/features/omnidex/data/concept-images";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";

@@ -1,13 +1,13 @@
 import { creatureSizeLabel } from "./size";
 import { m } from "@/paraglide/messages.js";
-import { displayValues } from "@/features/omnidex/display-values";
+import { displayValues } from "@/features/omnidex/display/display-values";
 import { ResourceImage } from "@/features/resources/resource-image";
-import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/omnidex-detail-presentation";
-import { collectionMembers } from "@/features/omnidex/detail-relations";
-import { SeriesImage } from "@/features/omnidex/series-image";
+import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
+import { collectionMembers } from "@/features/omnidex/entry-detail/relation-fields";
+import { SeriesImage } from "@/features/omnidex/display/series-image";
 import type { CreaturesDetail } from "./detail";
 import { quantityField, textField } from "@/features/wiki-pages/detail-page/field-model";
-import { conceptField } from "@/features/omnidex/concept-icon";
+import { conceptField } from "@/features/omnidex/display/concept-icon";
 
 export function creaturesDetailPresentation(detail: CreaturesDetail): OmnidexDetailPresentation {
   if (detail.kind === "series") {

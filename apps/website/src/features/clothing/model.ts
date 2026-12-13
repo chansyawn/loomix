@@ -1,4 +1,4 @@
-import type { Choice } from "@/features/omnidex/filter-types";
+import type { Choice } from "@/features/omnidex/filters/filter-types";
 import type { OmnidexEntrySummary, TaggedRecord } from "@/features/omnidex/data/entry";
 import type { ItemOf } from "@loomix/schema/catalog";
 import type { CardView } from "@/features/omnidex/cards/data";

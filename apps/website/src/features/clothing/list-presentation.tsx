@@ -1,9 +1,10 @@
+import { sortOptions } from "./search";
 import { m } from "@/paraglide/messages.js";
 import { ShirtIcon, LayersIcon, SparklesIcon, UsersIcon, WrenchIcon } from "lucide-react";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import { categoryNames } from "@/features/omnidex/category";
-import { itemDisplayPresentation } from "@/features/omnidex/item-display-card";
-import { outfitDisplayPresentation } from "./clothing-card";
+import { itemDisplayPresentation } from "@/features/omnidex/display/item-display-card";
+import { outfitDisplayPresentation } from "./card";
 import type { View } from "./search";
 
 export const title = m.nav_clothing;
@@ -43,6 +44,9 @@ export function listPresentation(view: View) {
     },
   }[view];
   return {
+    title: title(),
+    tabs: tabs(),
+    options: sortOptions(view),
     ...entry,
     ...(view === "outfits" ? outfitDisplayPresentation : itemDisplayPresentation()),
   };

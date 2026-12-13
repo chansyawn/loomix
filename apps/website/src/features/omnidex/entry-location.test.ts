@@ -1,4 +1,4 @@
-import { listPath, listReturnLocation } from "../entry-relations/list-origin";
+import { listPath, listReturnLocation } from "@/features/entry-relations/list-origin";
 import { expect, test } from "vite-plus/test";
 import { omnidexEntryLocation, priceEntryLocation } from "./entry-location";
 

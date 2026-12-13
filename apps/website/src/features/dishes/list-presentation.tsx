@@ -1,8 +1,8 @@
 import { m } from "@/paraglide/messages.js";
 import { CarrotIcon, CookingPotIcon, LayersIcon } from "lucide-react";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
-import { collectionDisplayPresentation } from "@/features/omnidex/collection-display-card";
-import { itemDisplayPresentation } from "@/features/omnidex/item-display-card";
+import { collectionDisplayPresentation } from "@/features/omnidex/display/collection-display-card";
+import { itemDisplayPresentation } from "@/features/omnidex/display/item-display-card";
 import type { DishView, View } from "./search";
 
 export const title = m.nav_dishes;

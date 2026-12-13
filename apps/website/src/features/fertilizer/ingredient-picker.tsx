@@ -1,10 +1,10 @@
 import { m } from "@/paraglide/messages.js";
-import { cn } from "cn";
+import { cn } from "@/ui/lib/utils";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useId, useRef, useState } from "react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
-import { ConceptIcon } from "@/features/omnidex/concept-icon";
-import { RarityThumbnail, rarityNames } from "@/features/omnidex/rarity";
+import { ConceptIcon } from "@/features/omnidex/display/concept-icon";
+import { RarityThumbnail, rarityNames } from "@/features/omnidex/display/rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { MissingPrice, Money } from "@/features/shops/price-values";
 import { SearchInput } from "@/ui/components/search-input";

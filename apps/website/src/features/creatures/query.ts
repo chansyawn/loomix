@@ -1,13 +1,13 @@
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
-import { acceptedValues, createFilterCounter } from "@/features/omnidex/filter-counts";
-import { choiceOptions, filterValues } from "@/features/omnidex/filter-types";
+import { acceptedValues, createFilterCounter } from "@/features/omnidex/filters/filter-counts";
+import { choiceOptions, filterValues } from "@/features/omnidex/filters/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { CreatureItem, CreatureSeries } from "./model.ts";
 import { indexMembership } from "@/features/omnidex/data/membership";
-import type { FilterGroup } from "@/features/omnidex/filter-panel";
-import { rarityNames } from "@/features/omnidex/rarity";
+import type { FilterGroup } from "@/features/omnidex/filters/filter-panel";
+import { rarityNames } from "@/features/omnidex/display/rarity";
 import type { CreaturesData } from "./data";
 import { filterKeys, missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";

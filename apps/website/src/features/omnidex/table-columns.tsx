@@ -1,12 +1,12 @@
-import { EntryLink, textLinkClass } from "../entry-relations/links";
+import { EntryLink, textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
 import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
-import { rarityNames } from "./rarity";
+import { rarityNames } from "./display/rarity";
 import { TextCell, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { cardFaceMedia } from "../resources/card-face-image";
+import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { itemLocation, omnidexEntryLocation, type ItemDestination } from "./entry-location";
-import { GameplayRelationItem } from "../entry-relations/gameplay-relation-item";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import type { EntrySummary } from "./data/entry";
 
 type OmnidexNameRecord = ItemDestination & EntrySummary;

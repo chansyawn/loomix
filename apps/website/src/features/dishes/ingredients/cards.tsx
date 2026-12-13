@@ -1,6 +1,6 @@
-import { cardSubtitle } from "../../omnidex/display-values";
+import { cardSubtitle } from "@/features/omnidex/display/display-values";
 import { m } from "@/paraglide/messages.js";
-import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
+import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { ingredientLeafTags } from "./model";
 import type { IngredientBrowseData, IngredientListRow } from "./model";
 

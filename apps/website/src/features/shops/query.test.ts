@@ -1,4 +1,4 @@
-import { itemLocation } from "../omnidex/entry-location";
+import { itemLocation } from "@/features/omnidex/entry-location";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type {
   CookingRecipe,

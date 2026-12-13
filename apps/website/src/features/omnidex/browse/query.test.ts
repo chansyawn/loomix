@@ -1,6 +1,6 @@
 import { itemLocation } from "../entry-location";
-import { listFilterChips } from "../filter-chips";
-import { flattenFilterOptions } from "../filter-types";
+import { listFilterChips } from "../filters/filter-chips";
+import { flattenFilterOptions } from "../filters/filter-types";
 import { expect, test } from "vite-plus/test";
 import { catalogFixture, imageIndexFixture, addFixtureRecords } from "../data/fixture";
 import { createOmnidexIndex, type OmnidexIndex } from "../data/omnidex";

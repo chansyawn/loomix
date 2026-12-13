@@ -1,9 +1,9 @@
 import { m } from "@/paraglide/messages.js";
-import { cn } from "cn";
+import { cn } from "@/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
-import { RarityBar, rarityNames } from "@/features/omnidex/rarity";
+import { RarityBar, rarityNames } from "@/features/omnidex/display/rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Table } from "@/ui/components/table";
 import { Toggle } from "@/ui/components/toggle";

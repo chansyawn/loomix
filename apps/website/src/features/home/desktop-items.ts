@@ -1,7 +1,7 @@
-import { neighborsItem } from "../neighbors/navigation";
-import { starseaItem } from "../starsea/navigation";
-import { vignettesItem } from "../vignettes/navigation";
-import { omnidexItem, omnidexNavigation } from "../omnidex/list-navigation";
+import { neighborsItem } from "@/features/neighbors/navigation";
+import { starseaItem } from "@/features/starsea/navigation";
+import { vignettesItem } from "@/features/vignettes/navigation";
+import { omnidexItem, omnidexNavigation } from "@/features/omnidex/list-navigation";
 import { shopsItem, toolsNavigation } from "@/features/site-shell/tools-navigation";
 
 const artwork = import.meta.glob<string>("../../assets/home/*.webp", {

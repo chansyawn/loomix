@@ -1,5 +1,5 @@
 import type { SearchRecord } from "@loomix/schema/website-resources";
-import type { OmnidexEntryDetail } from "@/features/omnidex/entry-detail/omnidex-entry-detail";
+import type { OmnidexEntryDetail } from "@/features/omnidex/entry-detail/model";
 import type { IsletDetail, neighborEncounterIslets } from "@/features/starsea/view";
 
 type CardSearchRecord = Extract<SearchRecord, { kind: "card" }>;
@@ -10,7 +10,7 @@ export function verifyOmnidexNavigation(
   ids: ReadonlySet<number>,
   searchCards: readonly CardSearchRecord[],
 ) {
-  const { groups, counterparts, sourceSeeds } = model.relations;
+  const { groups, counterparts, sourceSeeds } = model.memberRelations;
   for (const entries of [counterparts, sourceSeeds, ...groups.map((group) => group.items)]) {
     const seen = new Set([id]);
     for (const entry of entries) {

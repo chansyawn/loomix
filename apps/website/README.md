@@ -15,13 +15,13 @@
 ## 接入列表或详情页
 
 1. 按[网站开发约定](../../AGENTS.md#网站开发)确定路径和目录。按需在[站点导航](src/features/site-shell/navigation.ts)、[工具导航](src/features/site-shell/tools-navigation.ts)或[首页桌面](src/features/home/desktop-items.ts)登记入口。站内链接直接使用当前路由。
-2. 新列表向[共享列表](src/features/wiki-pages/list-page/)提供查询结果、筛选控件、表格列和卡片内容。结构化查询与详情链接共用[筛选策略](docs/filter-policy.md)。
+2. 新列表向[共享列表](src/features/wiki-pages/list-page/)提供查询结果、筛选控件、表格列和卡片内容。带分类页签和多选筛选器的图鉴列表复用[图鉴列表](src/features/omnidex/list.tsx)，加载态和正文共用同一份展示配置。结构化查询与详情链接共用[筛选策略](docs/filter-policy.md)。
 3. 详情页使用[共享详情布局](src/features/wiki-pages/detail-page/)。参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 中声明菜单选中项和返回链接，由加载器提供标题。内容间跳转复用[关联链接](src/features/entry-relations/links.tsx)，跨详情保留最初的列表来源。新增列表时检查[来源路径](src/features/entry-relations/list-origin.ts)，直接访问详情时提供默认返回入口。
 4. 在公开入口的 `head` 中提供本地化标题和描述，用[共享 SEO 函数](src/features/site-seo/head.ts)生成规范 URL。要让搜索引擎收录的入口还需登记到[站点地图](src/features/site-seo/sitemap.ts)，核对初始 HTML 的 `canonical` 与站点地图一致。
 
 [站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动，仅在表格或操作面板需要独立滚动时使用 `fill` 占满可用高度。列表查询变化时，卡片回到页首，表格只重置纵向位置。前进和后退时沿用路由的位置恢复。
 
-详情目录只用于页内定位。把归属、来源和对应款等直接关系放在概览，配方与用途保留各自的业务信息，同系列等浏览入口在正文末尾复用[成员网格](src/features/omnidex/detail-relations.tsx)。按关系决定展示位置，避免同一物品在不同玩法中的用途被全局去重误删。
+详情目录只用于页内定位。把归属、来源和对应款等直接关系放在概览，配方与用途保留各自的业务信息，同系列等浏览入口在正文末尾复用[成员网格](src/features/omnidex/entry-detail/relation-fields.tsx)。按关系决定展示位置，避免同一物品在不同玩法中的用途被全局去重误删。
 
 支持名称搜索的路由用 [withNameSearch](src/features/name-search/matcher.ts) 并行准备页面数据与当前语言的搜索能力。全站搜索在打开时准备。拼音分包加载失败时仍可搜索普通文本。列表别名随资源投影提供，避免单独下载全站索引。
 

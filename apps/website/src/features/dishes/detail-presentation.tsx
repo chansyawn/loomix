@@ -1,9 +1,9 @@
 import { m } from "@/paraglide/messages.js";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { SeriesImage } from "@/features/omnidex/series-image";
+import { SeriesImage } from "@/features/omnidex/display/series-image";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import { collectionMembers } from "@/features/omnidex/detail-relations";
-import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/omnidex-detail-presentation";
+import { collectionMembers } from "@/features/omnidex/entry-detail/relation-fields";
+import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import type { DishesDetail } from "./detail";
 import { DishRecipe } from "./recipe";
 import { dishRecipeAnchor } from "@/features/omnidex/entry-location";

@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { facetOptions } from "./data/tag-facets";
+import { facetOptions } from "../data/tag-facets";
 export type FilterOption = {
   value: string;
   label: string;

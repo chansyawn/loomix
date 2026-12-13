@@ -1,8 +1,8 @@
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { createFilterCounter } from "@/features/omnidex/filter-counts";
-import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
-import { rarityNames } from "@/features/omnidex/rarity";
+import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
+import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filters/filter-panel";
+import { rarityNames } from "@/features/omnidex/display/rarity";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { MiscellaneousData } from "./data";
 import { missing } from "./search";

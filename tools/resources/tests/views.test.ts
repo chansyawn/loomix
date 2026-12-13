@@ -42,7 +42,7 @@ function detail(id: number, name = "材料") {
       model: {
         category: "miscellaneous",
         detail: {},
-        relations: { groups: [], counterparts: [], sourceSeeds: [] },
+        memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
       },
       overview: { memberships: [], hasUnconfirmedMembership: false },
     },

@@ -1,3 +1,4 @@
+import { relationGrid } from "@/features/entry-relations/grid";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { m } from "@/paraglide/messages.js";
 import {
@@ -142,7 +143,7 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
                 {items.length ? (
                   <ul
                     aria-label={m.matching_items_label({ label: target.name })}
-                    className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2"
+                    className={relationGrid.compact}
                   >
                     {items.map((item) => (
                       <li key={item.id} className="min-w-0">

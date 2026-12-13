@@ -1,7 +1,7 @@
 import { isListedItem } from "@loomix/schema/catalog";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import type { FilterOption } from "../../../../src/features/omnidex/filter-types.ts";
-import { createOmnidexTagFilter } from "../../../../src/features/omnidex/tags.ts";
+import type { FilterOption } from "../../../../src/features/omnidex/filters/filter-types.ts";
+import { createOmnidexTagFilter } from "../../../../src/features/omnidex/filters/tags.ts";
 import type { ReleaseCheck, ReleaseCheckIssue, ReleaseCheckResult } from "../../types.ts";
 import type { TagFilterInput } from "./types.ts";
 

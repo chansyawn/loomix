@@ -5,8 +5,8 @@ import {
   type DetailField,
 } from "@/features/wiki-pages/detail-page/field-model";
 import type { ResourceState } from "@/features/resources/use-resource";
-import type { neighborEncounterIslets } from "../starsea/view";
-import type { neighborVignettes } from "../vignettes/view";
+import type { neighborEncounterIslets } from "@/features/starsea/view";
+import type { neighborVignettes } from "@/features/vignettes/view";
 import type { NeighborDetail } from "./view";
 
 export function neighborProfileFields({ profile, stars }: NeighborDetail): DetailField[] {

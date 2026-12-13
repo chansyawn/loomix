@@ -4,7 +4,7 @@ import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-
 import { createFileRoute } from "@tanstack/react-router";
 
 import { loadCreatures } from "@/features/creatures/data";
-import { CreaturesPage } from "@/features/creatures/creatures-page";
+import { CreaturesPage } from "@/features/creatures/page";
 import { creaturesSearchSchema, creaturesSearchMiddleware } from "@/features/creatures/search";
 import { CreaturesLoading, CreaturesLoadError } from "@/features/creatures/states";
 import { pageHead } from "@/features/site-seo/head";

@@ -1,8 +1,9 @@
+import { cardLink, cardTitle } from "@/features/wiki-pages/list-page/card-styles";
 import { EntryLink } from "@/features/entry-relations/links";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import { omnidexEntryLocation } from "./entry-location";
+import { omnidexEntryLocation } from "../entry-location";
 
 const seriesAspect = 7 / 4;
 const captionHeightRem = 3.5;
@@ -26,7 +27,7 @@ export function CollectionDisplayCard({
   return (
     <EntryLink
       {...omnidexEntryLocation(collection)}
-      className="block min-w-0 rounded-3xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={`block min-w-0 rounded-3xl text-center ${cardLink}`}
     >
       <div className={coverClass} style={{ aspectRatio }}>
         <div aria-hidden="true" className="absolute inset-0">
@@ -40,7 +41,7 @@ export function CollectionDisplayCard({
       </div>
       <div className={titleClass} style={titleStyle}>
         <h2
-          className="line-clamp-2 font-heading text-base/6 font-semibold wrap-anywhere"
+          className={`line-clamp-2 font-heading text-base/6 font-semibold wrap-anywhere ${cardTitle}`}
           title={collection.name}
         >
           {collection.name}

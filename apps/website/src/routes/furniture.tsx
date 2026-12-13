@@ -4,7 +4,7 @@ import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-
 import { createFileRoute } from "@tanstack/react-router";
 
 import { loadFurniture } from "@/features/furniture/data";
-import { FurniturePage } from "@/features/furniture/furniture-page";
+import { FurniturePage } from "@/features/furniture/page";
 import { furnitureSearchSchema, furnitureSearchMiddleware } from "@/features/furniture/search";
 import { FurnitureLoading, FurnitureLoadError } from "@/features/furniture/states";
 import { pageHead } from "@/features/site-seo/head";

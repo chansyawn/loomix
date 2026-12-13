@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { cn } from "cn";
+import { cn } from "@/ui/lib/utils";
 import { useId, useState, type ComponentProps, type CSSProperties, type PointerEvent } from "react";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";

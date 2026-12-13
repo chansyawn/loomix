@@ -431,5 +431,5 @@ export function projectFixtureOmnidex(
 }
 
 export function omnidexDetailFixture(...options: Parameters<typeof createOmnidexIndex>) {
-  return createOmnidexDetailData(createOmnidexIndex(...options));
+  return createOmnidexDetailData(createOmnidexIndex(...options), emptyHairDyeing());
 }

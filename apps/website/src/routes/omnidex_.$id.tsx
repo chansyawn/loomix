@@ -3,7 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import { unindexedPageHead } from "@/features/site-seo/head";
 import { createFileRoute } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
-import { OmnidexEntryPage } from "@/features/omnidex/entry-detail/omnidex-entry-page";
+import { OmnidexEntryPage } from "@/features/omnidex/entry-detail/page";
 import { PendingDetail } from "@/features/wiki-pages/detail-page/layout";
 import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
 import { ListReturnLink } from "@/features/entry-relations/navigation";
@@ -11,7 +11,7 @@ import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { omnidexItem } from "@/features/omnidex/list-navigation";
 import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import { Button } from "@/ui/components/button";
-import { prepareOmnidexEntry } from "@/features/omnidex/entry-detail/entry-request";
+import { prepareOmnidexEntry } from "@/features/omnidex/entry-detail/load";
 
 export const Route = createFileRoute("/omnidex_/$id")({
   ssr: false,

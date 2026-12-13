@@ -1,11 +1,11 @@
 import { m } from "@/paraglide/messages.js";
 import { omnidexItem } from "@/features/omnidex/list-navigation";
-import { ConceptIcon } from "@/features/omnidex/concept-icon";
-import { TagLink } from "../entry-relations/links";
+import { ConceptIcon } from "@/features/omnidex/display/concept-icon";
+import { TagLink } from "@/features/entry-relations/links";
 import { Card, CardContent, CardHeader } from "@/ui/components/card";
 import type { NeighborDetail } from "./data";
-import { omnidexSearchForTag } from "../omnidex/browse/search";
-import { relatedItemLocation } from "../omnidex/entry-location";
+import { omnidexSearchForTag } from "@/features/omnidex/browse/search";
+import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 

@@ -1,10 +1,10 @@
-import { listOrigin } from "../entry-relations/list-origin";
+import { listOrigin } from "@/features/entry-relations/list-origin";
 import type { ParsedLocation } from "@tanstack/react-router";
 import {
   houseLocation,
   omnidexCardLocation,
   omnidexEntryLocation,
-} from "../omnidex/entry-location";
+} from "@/features/omnidex/entry-location";
 import type { SearchTarget } from "./search";
 
 export function searchLocation(target: SearchTarget, origin: ParsedLocation) {

@@ -1,6 +1,6 @@
 import { searchAliases } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
-import type { ConceptImage } from "../omnidex/data/concept-images";
+import type { ConceptImage } from "@/features/omnidex/data/concept-images";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import {
   isListedItem,
@@ -14,9 +14,9 @@ import type { Neighbor, Neighbors } from "@loomix/schema/neighbors";
 import { neighborAvatar, resolveNeighborPortrait } from "./portrait";
 import { bondLevelsOf } from "./bond";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
-import { indexListedItems } from "../omnidex/data/listed-items";
-import { createCardProjector } from "../omnidex/cards/data";
-import { visibleTagIds } from "../omnidex/tags";
+import { indexListedItems } from "@/features/omnidex/data/listed-items";
+import { createCardProjector } from "@/features/omnidex/cards/data";
+import { visibleTagIds } from "@/features/omnidex/filters/tags";
 
 type ImageResolver = ReturnType<typeof createImageResolver>;
 

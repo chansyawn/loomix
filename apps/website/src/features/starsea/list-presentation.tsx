@@ -1,10 +1,11 @@
+import { cardLink, illustratedTitle } from "@/features/wiki-pages/list-page/card-styles";
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { textColumn, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { GameplayRelationItem } from "../entry-relations/gameplay-relation-item";
-import { ResourceImage } from "../resources/resource-image";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import type { StarseaIslet } from "./view";
 
@@ -38,7 +39,7 @@ export function IsletCard({ islet }: { islet: StarseaIslet }) {
     <EntryLink
       to="/islets/$id"
       params={{ id: String(islet.id) }}
-      className={`${cardClass} outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+      className={`${cardClass} ${cardLink}`}
     >
       <ResourceImage
         image={islet.image}
@@ -46,7 +47,10 @@ export function IsletCard({ islet }: { islet: StarseaIslet }) {
         variant={islet.illustrated ? "cover" : "tile"}
         className={coverClass}
       />
-      <h2 className={`${captionClass} font-heading text-base/6 font-semibold`} title={islet.name}>
+      <h2
+        className={`${captionClass} ${illustratedTitle} font-heading text-base/6 font-semibold`}
+        title={islet.name}
+      >
         <span className="line-clamp-2 wrap-anywhere">{islet.name}</span>
       </h2>
     </EntryLink>

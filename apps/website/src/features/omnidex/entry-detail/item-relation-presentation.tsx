@@ -82,7 +82,7 @@ export function relatedVignetteFields(vignettes?: ItemRelations["vignettes"]): D
     {
       kind: "entries",
       label: m.related_vignettes(),
-      value: vignettes.related.map((template) => ({
+      value: vignettes.map((template) => ({
         key: template.id,
         thumbnailSize: "wide",
         name: template.name,

@@ -10,7 +10,7 @@ import type { GameplayTags } from "@loomix/schema/gameplay-tags";
 import { createOmnidexIndexes } from "./indexes";
 import { omnidexCategory } from "../category";
 export { hasCatalogItemDetail };
-import { createOmnidexTagFilter } from "../tags";
+import { createOmnidexTagFilter } from "../filters/tags";
 
 export { categoryNames } from "../category.ts";
 

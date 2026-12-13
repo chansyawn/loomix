@@ -2,10 +2,10 @@ import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
-import { neighborAvatar } from "../neighbors/portrait";
+import { neighborAvatar } from "@/features/neighbors/portrait";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
-import { indexListedItems, itemAliases } from "../omnidex/data/listed-items";
-import { createCardProjector } from "../omnidex/cards/data";
+import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
+import { createCardProjector } from "@/features/omnidex/cards/data";
 
 type Islet = Starsea["islets"][number];
 type Region = Starsea["regions"][number];

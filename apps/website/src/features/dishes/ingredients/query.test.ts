@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { flattenFilterOptions } from "@/features/omnidex/filter-types";
+import { flattenFilterOptions } from "@/features/omnidex/filters/filter-types";
 import { projectIngredientBrowse } from "./model";
 import { ingredientsFixture } from "./fixture";
 import { ingredientFilterGroups, queryIngredients } from "./query";

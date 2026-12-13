@@ -139,7 +139,7 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
       model: {
         category: "miscellaneous",
         detail: {},
-        relations: { groups: [], counterparts: [], sourceSeeds: [] },
+        memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
       },
       overview: { memberships: [], hasUnconfirmedMembership: false },
     };

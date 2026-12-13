@@ -6,7 +6,7 @@ import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../commo
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 68;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 69;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -131,13 +131,15 @@ const detailSchemas = {
     model: z.object({
       category: z.string(),
       detail: z.object({}),
-      relations: z.object({
+      memberRelations: z.object({
         groups: z.array(z.object({ id: z.string(), title: z.string(), items: list })),
         counterparts: list,
         sourceSeeds: list,
       }),
     }),
     overview: z.object({ memberships: list, hasUnconfirmedMembership: z.boolean() }),
+    uses: z.object({ crafting: list, cooking: list, vignette: list }).optional(),
+    itemRelations: z.object({ vignettes: list.optional() }).optional(),
     ingredientPrices: ingredientPrices.optional(),
   }),
   neighbors: detailRecord.extend({

@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import type { Choice } from "@/features/omnidex/filter-types";
+import type { Choice } from "@/features/omnidex/filters/filter-types";
 import type { Collection, FlowerBreedingRecipe, Growth, ItemOf } from "@loomix/schema/catalog";
 import type { OmnidexEntrySummary, IngredientItem } from "@/features/omnidex/data/entry";
 

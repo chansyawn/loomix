@@ -1,3 +1,4 @@
+import { relationGrid } from "@/features/entry-relations/grid";
 import { m } from "@/paraglide/messages.js";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
@@ -25,7 +26,7 @@ export function PlantDropsInfo({ drops }: { drops: PlantDrops }) {
               entries.length > 0 && (
                 <div key={title} className="flex flex-col gap-3">
                   <h4 className="text-sm text-muted-foreground">{title}</h4>
-                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-2">
+                  <ul className={relationGrid.standard}>
                     {entries.map((entry) => (
                       <li key={`${entry.source}:${entry.itemId}`} className="max-w-full min-w-0">
                         <PlantDropItem drop={entry} />

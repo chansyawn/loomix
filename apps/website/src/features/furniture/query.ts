@@ -1,17 +1,17 @@
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
-import { acceptedValues, createFilterCounter } from "@/features/omnidex/filter-counts";
+import { acceptedValues, createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { m } from "@/paraglide/messages.js";
-import { choiceOptions, filterValues } from "@/features/omnidex/filter-types";
+import { choiceOptions, filterValues } from "@/features/omnidex/filters/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FurnitureRow } from "./model";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import type { FurnitureList } from "./data";
 import { filterKeys, missing, ungrouped } from "./search";
 import type { FilterKey, View, ViewQuery } from "./search";
-import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
+import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filters/filter-panel";
 
-import { rarityNames } from "@/features/omnidex/rarity";
+import { rarityNames } from "@/features/omnidex/display/rarity";
 export type Option = { value: string; label: string };
 export type FilterGroup = ListFilterGroup<FilterKey>;
 

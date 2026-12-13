@@ -1,9 +1,9 @@
-import { cardSubtitle, displayValues } from "../omnidex/display-values";
+import { cardSubtitle, displayValues } from "@/features/omnidex/display/display-values";
 import { stockCategoryLabel } from "./stock-category";
 import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
-import { CollectionDisplayCard } from "@/features/omnidex/collection-display-card";
-import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
+import { CollectionDisplayCard } from "@/features/omnidex/display/collection-display-card";
+import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { ResourceImage } from "@/features/resources/resource-image";
 
 export function PlantsCard({

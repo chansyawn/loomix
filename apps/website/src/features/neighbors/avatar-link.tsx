@@ -1,4 +1,4 @@
-import { GameplayRelationItem } from "../entry-relations/gameplay-relation-item";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 type NeighborAvatar = { id: number; name: string; avatar: string | null };
 
 export function NeighborAvatars({

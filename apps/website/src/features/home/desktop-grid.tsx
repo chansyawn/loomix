@@ -5,7 +5,7 @@ import { desktopApps } from "./desktop-items";
 import styles from "./desktop-grid.module.css";
 
 const RecentActivity = lazyRouteComponent(
-  () => import("../events/recent-activity"),
+  () => import("@/features/events/recent-activity"),
   "RecentActivity",
 );
 

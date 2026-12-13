@@ -1,5 +1,5 @@
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import type { Choice, FilterOption } from "../filter-types";
+import type { Choice, FilterOption } from "../filters/filter-types";
 
 type TagOption = Pick<FilterOption, "value" | "label" | "chipLabel">;
 

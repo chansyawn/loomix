@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
-import { cn } from "cn";
+import { cn } from "@/ui/lib/utils";
 import prismaticMarker from "@/assets/rarity-markers/prismatic.svg";
 import MarkerStar from "@/assets/rarity-markers/star.svg?react";
 

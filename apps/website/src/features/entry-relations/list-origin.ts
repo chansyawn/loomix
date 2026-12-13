@@ -1,6 +1,6 @@
 import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router";
 import { shopIdFromPath, shopLocation, shopsPath } from "@/features/shops/location";
-import { omnidexItem, omnidexNavigation } from "../omnidex/list-navigation";
+import { omnidexItem, omnidexNavigation } from "@/features/omnidex/list-navigation";
 
 export type ListOrigin = { href: string; index: number };
 declare module "@tanstack/react-router" {

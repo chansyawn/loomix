@@ -10,13 +10,13 @@ import {
 } from "@/features/wiki-pages/detail-page/detail-fields";
 import { ingredientFiltersForTag } from "@/features/dishes/ingredients/search";
 import { categoryNames } from "../data/omnidex";
-import type { OmnidexDetailDocument } from "./entry-request";
+import type { OmnidexDetailDocument } from "./document";
 import { collectionLabels } from "../collection-labels";
-import { omnidexRelationEntry } from "../detail-relations";
+import { omnidexRelationEntry } from "./relation-fields";
 import type { EntryOverview } from "./entry-overview";
 import { omnidexTagField } from "./overview-tags";
-import type { OmnidexDetailPresentation } from "./omnidex-detail-presentation";
-import { rarityNames } from "@/features/omnidex/rarity";
+import type { OmnidexDetailPresentation } from "./presentation";
+import { rarityNames } from "../display/rarity";
 
 export function OmnidexTitleMetadata({
   row,

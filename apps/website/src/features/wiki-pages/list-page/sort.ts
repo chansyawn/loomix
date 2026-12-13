@@ -97,15 +97,22 @@ export function listSort(sorting: SortingState): ListSort {
     : "original";
 }
 
+export function tableSortState(sort: ListSort, options: Record<string, string>) {
+  return {
+    value: tableSorting(sort),
+    canSort: (id: string) => id !== "original" && Object.hasOwn(options, id),
+  };
+}
+
 export function recordTableSorting(
   sort: ListSort,
   options: Record<string, string>,
   onChange: (sort: ListSort) => void,
 ) {
-  const value = tableSorting(sort);
+  const { value, canSort } = tableSortState(sort, options);
   return {
     value,
-    canSort: (id: string) => id !== "original" && Object.hasOwn(options, id),
+    canSort,
     onChange: (update: SortingState | ((previous: SortingState) => SortingState)) =>
       onChange(listSort(typeof update === "function" ? update(value) : update)),
   };

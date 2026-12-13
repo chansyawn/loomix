@@ -2,7 +2,7 @@ import { Await } from "@tanstack/react-router";
 import type { ReactNode, RefObject } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
-import { DetailChapter } from "./detail-headings";
+import { DetailChapter } from "./chapter";
 
 export type ImageAspect = "aspect-square" | "aspect-video" | "aspect-2/1";
 export const overviewLayout = "@container/detail-fields flex min-w-0 flex-col gap-4";
@@ -129,17 +129,13 @@ export function DetailPageLoading({
         {label}
       </span>
       {sectionTitle && (
-        <DetailChapter
-          id="pending-chapter"
-          title={sectionTitle}
-          content={
-            <div aria-hidden="true" className="grid gap-2 rounded-lg border p-3">
-              {[0, 1, 2].map((index) => (
-                <Skeleton key={index} className="h-8 w-full" />
-              ))}
-            </div>
-          }
-        />
+        <DetailChapter id="pending-chapter" title={sectionTitle}>
+          <div aria-hidden="true" className="grid gap-2 rounded-lg border p-3">
+            {[0, 1, 2].map((index) => (
+              <Skeleton key={index} className="h-8 w-full" />
+            ))}
+          </div>
+        </DetailChapter>
       )}
     </DetailFrame>
   );

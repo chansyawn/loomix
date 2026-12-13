@@ -1,6 +1,6 @@
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { FilterGroup } from "@/features/omnidex/filter-panel";
+import type { FilterGroup } from "@/features/omnidex/filters/filter-panel";
 import type { IngredientBrowseData } from "./model";
 import type { IngredientsQuery } from "./search";
 import {

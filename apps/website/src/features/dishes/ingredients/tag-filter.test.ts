@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { listFilterChips } from "@/features/omnidex/filter-chips";
-import { flattenFilterOptions } from "@/features/omnidex/filter-types";
+import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
+import { flattenFilterOptions } from "@/features/omnidex/filters/filter-types";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { ingredientsFixture, ingredientFixtureTags } from "./fixture";
 import { createIngredientTagSource } from "./tag-source";

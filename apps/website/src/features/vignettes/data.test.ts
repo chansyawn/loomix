@@ -1,6 +1,6 @@
 import { isNotFound } from "@tanstack/react-router";
 import { expect, test, vi } from "vite-plus/test";
-import { catalogFixture, fixtureRequest } from "../omnidex/data/fixture";
+import { catalogFixture, fixtureRequest } from "@/features/omnidex/data/fixture";
 import { loadVignetteDetail, loadVignetteList } from "./data";
 
 test("小栖地列表只请求一份派生文档", async () => {

@@ -9,7 +9,7 @@ import {
 import { omnidexDetailFixture } from "./fixture";
 import { entryOverview } from "../entry-detail/entry-overview";
 import { omnidexEntryLocation, relatedItemLocation } from "../entry-location";
-import { omnidexEntryDetail } from "../entry-detail/omnidex-entry-detail";
+import { omnidexEntryDetail } from "../entry-detail/model";
 import { omnidexCardDetails } from "../entry-detail/card-data";
 
 test("菜谱与秘方从关联入口进入产物的菜谱卡章节，缺图时使用成品前景", () => {
@@ -227,7 +227,7 @@ test("同款服饰进入概览，玩家套装的其他成员进入独立章节",
       slotName: "帽子",
       modelSizes: "中型、大型",
     },
-    relations: {
+    memberRelations: {
       counterparts: [{ id: 41, name: "露草斗笠" }],
       groups: [{ title: "玩家款所属套装 · 露草耕种", items: [{ id: 42 }] }],
     },
@@ -241,13 +241,13 @@ test("同款服饰进入概览，玩家套装的其他成员进入独立章节",
       kind: "item",
       record: { id: 41 },
     },
-    relations: {
+    memberRelations: {
       counterparts: [{ id: 40, name: "露草斗笠", image: null }],
       groups: [{ title: "同套装 · 露草耕种", items: [{ id: 42 }] }],
     },
   });
   expect(omnidexEntryDetail(data, 43).detail).toMatchObject({ items: [{ id: 41 }, { id: 42 }] });
-  expect(omnidexEntryDetail(data, 44).relations.groups).toEqual([]);
+  expect(omnidexEntryDetail(data, 44).memberRelations.groups).toEqual([]);
 });
 
 test("多件友邻款与同一玩家款逐一互切", () => {
@@ -261,9 +261,9 @@ test("多件友邻款与同一玩家款逐一互切", () => {
   );
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   for (const id of [40, 41]) {
-    expect(omnidexEntryDetail(data, id).relations.counterparts).toMatchObject([{ id: 42 }]);
+    expect(omnidexEntryDetail(data, id).memberRelations.counterparts).toMatchObject([{ id: 42 }]);
   }
-  expect(omnidexEntryDetail(data, 42).relations.counterparts).toMatchObject([
+  expect(omnidexEntryDetail(data, 42).memberRelations.counterparts).toMatchObject([
     { id: 40 },
     { id: 41 },
   ]);
@@ -281,6 +281,6 @@ test("友邻款的对应玩家物品为空、缺失或仅供引用时不生成�
   );
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   for (const id of [40, 41, 42]) {
-    expect(omnidexEntryDetail(data, id).relations.counterparts).toEqual([]);
+    expect(omnidexEntryDetail(data, id).memberRelations.counterparts).toEqual([]);
   }
 });

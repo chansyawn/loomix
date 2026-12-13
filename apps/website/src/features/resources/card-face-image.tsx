@@ -1,5 +1,5 @@
-import { resourceUrl } from "@/features/resources/reader";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { resourceUrl } from "./reader";
+import { ResourceImage } from "./resource-image";
 import { cn } from "@/ui/lib/utils";
 
 export type CardFaceData = {

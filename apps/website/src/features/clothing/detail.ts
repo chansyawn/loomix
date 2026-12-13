@@ -1,3 +1,4 @@
+import { entrySummary } from "@/features/omnidex/data/entry";
 import { notFound } from "@tanstack/react-router";
 import type { ClothingData } from "./data";
 import type { NeighborOutfitDetail } from "./neighbor-outfit/detail";
@@ -5,11 +6,6 @@ import type { NeighborOutfitDetail } from "./neighbor-outfit/detail";
 type PlayerClothingData = Pick<ClothingData, "items" | "outfits" | "appearances" | "toolSkins">;
 type PlayerClothingView = keyof PlayerClothingData;
 
-export function parseClothingId(value: string): number {
-  const id = Number(value);
-  if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(id)) throw notFound();
-  return id;
-}
 export function clothingDetail(data: PlayerClothingData, view: PlayerClothingView, id: number) {
   if (view === "items" || view === "toolSkins") {
     const record = data[view].find((row) => row.id === id);
@@ -27,7 +23,10 @@ export function clothingDetail(data: PlayerClothingData, view: PlayerClothingVie
   return {
     kind: "set" as const,
     record,
-    items: record.componentIds === null ? null : record.componentIds.map((id) => items.get(id)!),
+    items:
+      record.componentIds === null
+        ? null
+        : record.componentIds.map((id) => entrySummary(items.get(id)!)),
   };
 }
 export type ClothingDetail = ReturnType<typeof clothingDetail>;

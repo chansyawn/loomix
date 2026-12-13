@@ -1,15 +1,14 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
-import { SearchIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Skeleton } from "@/ui/components/skeleton";
-import { TableBody, TableCell, TableHead, TableRow } from "@/ui/components/table";
+import { TableBody, TableCell, TableRow } from "@/ui/components/table";
+import { ColumnHeading } from "./column-heading";
+import { tableSortState } from "./sort";
 import { ResultsTable } from "./results-table";
 import { ListPage } from "./page";
 import type { PageTab } from "../page-tabs";
-import type { ListToolbarProps } from "./toolbar";
-import { SortControl } from "./sort-control";
-import { ToolbarLayout } from "./toolbar-layout";
+import { ListToolbar, type ListToolbarProps } from "./toolbar";
 import { FilterSummary } from "./filter-summary";
 import type { GridLayout } from "./grid-layout";
 import type { ListColumnMetadata } from "./table-columns";
@@ -35,6 +34,7 @@ export function ListLoading<V extends string>({
   selectedFilters: readonly (string | number)[];
   toolbar: ListToolbarProps;
 }) {
+  const sorting = toolbar.sort && tableSortState(toolbar.sort.value, toolbar.sort.options);
   return (
     <ListPage
       layout={toolbar.layout ?? "table"}
@@ -44,30 +44,14 @@ export function ListLoading<V extends string>({
       loading
     >
       {tabPlaceholder && <Skeleton className="h-8 w-full max-w-lg shrink-0" />}
-      <ToolbarLayout
-        title={toolbar.title}
-        layout={toolbar.layout}
+      <ListToolbar
+        {...toolbar}
         disabled
-        search={
-          <div className="flex h-8 items-center gap-2 rounded-2xl bg-input/50 px-3 text-sm text-muted-foreground">
-            <SearchIcon className="size-4 shrink-0" />
-            <span className="truncate">{toolbar.query || toolbar.placeholder}</span>
-          </div>
-        }
         filters={
           toolbar.filters ?? (
             <Button variant="secondary" disabled>
               {m.filter()}
             </Button>
-          )
-        }
-        sort={
-          toolbar.sort && (
-            <SortControl
-              {...toolbar.sort}
-              disabled
-              label={m.list_sort_aria({ title: toolbar.title })}
-            />
           )
         }
       />
@@ -84,9 +68,9 @@ export function ListLoading<V extends string>({
             header={
               <TableRow>
                 {columns.map((column) => (
-                  <TableHead key={column.id} className={column.numeric ? "text-right" : undefined}>
+                  <ColumnHeading key={column.id} column={column} sorting={sorting}>
                     {column.header}
-                  </TableHead>
+                  </ColumnHeading>
                 ))}
               </TableRow>
             }

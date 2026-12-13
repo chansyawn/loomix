@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { DishItem, DishSeries } from "./model.ts";
-import { flattenFilterOptions } from "@/features/omnidex/filter-types";
+import { flattenFilterOptions } from "@/features/omnidex/filters/filter-types";
 import {
   categoryExpression,
   ingredientsFixture,

@@ -2,9 +2,9 @@ import { itemKindLabels } from "./kinds";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { FilterGroup } from "../filter-types";
-import { createFilterCounter } from "../filter-counts";
-import { rarityNames } from "@/features/omnidex/rarity";
+import type { FilterGroup } from "../filters/filter-types";
+import { createFilterCounter } from "../filters/filter-counts";
+import { rarityNames } from "../display/rarity";
 import type { OmnidexQuery, FilterKey } from "./search";
 import type { OmnidexBrowse } from "./data";
 

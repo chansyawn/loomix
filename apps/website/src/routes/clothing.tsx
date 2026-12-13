@@ -4,7 +4,7 @@ import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-
 import { createFileRoute } from "@tanstack/react-router";
 
 import { loadClothing } from "@/features/clothing/data";
-import { ClothingPage } from "@/features/clothing/clothing-page";
+import { ClothingPage } from "@/features/clothing/page";
 import { clothingSearchSchema, clothingSearchMiddleware } from "@/features/clothing/search";
 import { ClothingLoading, ClothingLoadError } from "@/features/clothing/states";
 import { pageHead } from "@/features/site-seo/head";

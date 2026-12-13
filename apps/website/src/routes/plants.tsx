@@ -4,7 +4,7 @@ import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-
 import { createFileRoute } from "@tanstack/react-router";
 
 import { loadPlants } from "@/features/plants/data";
-import { PlantsPage } from "@/features/plants/plants-page";
+import { PlantsPage } from "@/features/plants/page";
 import { plantsSearchMiddleware, plantsSearchSchema } from "@/features/plants/search";
 import { PlantsLoadError, PlantsLoading } from "@/features/plants/states";
 import { pageHead } from "@/features/site-seo/head";

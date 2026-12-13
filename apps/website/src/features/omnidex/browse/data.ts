@@ -1,8 +1,8 @@
 import { searchAliases } from "@loomix/schema/website-resources";
 import { readWebsiteView } from "@/features/resources/views";
 import { hasCatalogItemDetail, type OmnidexIndex } from "../data/omnidex";
-import { restoreOmnidexTagFilter } from "../tags";
-import type { FilterOption } from "../filter-types";
+import { restoreOmnidexTagFilter } from "../filters/tags";
+import type { FilterOption } from "../filters/filter-types";
 
 export type OmnidexBrowseRow = ReturnType<typeof projectOmnidexBrowse>["rows"][number];
 export type OmnidexBrowse = { rows: readonly OmnidexBrowseRow[]; tags: OmnidexIndex["tags"] };

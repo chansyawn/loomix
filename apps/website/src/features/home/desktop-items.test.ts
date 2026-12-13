@@ -1,7 +1,7 @@
 import { expect, it } from "vite-plus/test";
 import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
-import { toolsNavigation } from "../site-shell/tools-navigation";
-import { omnidexItem, omnidexNavigation } from "../omnidex/list-navigation";
+import { toolsNavigation } from "@/features/site-shell/tools-navigation";
+import { omnidexItem, omnidexNavigation } from "@/features/omnidex/list-navigation";
 import { desktopApps } from "./desktop-items";
 
 it("首页随语言切换使用短名称，侧栏保留完整名称", () => {

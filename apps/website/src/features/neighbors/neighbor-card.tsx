@@ -1,3 +1,4 @@
+import { cardLink, cardTitle, cardLift } from "@/features/wiki-pages/list-page/card-styles";
 import { EntryLink } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
@@ -20,7 +21,7 @@ export function NeighborCard({ neighbor }: { neighbor: NeighborSummary }) {
     <EntryLink
       to="/neighbors/$id"
       params={{ id: String(neighbor.id) }}
-      className="block min-w-0 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={`block min-w-0 rounded-2xl text-center ${cardLink}`}
     >
       <div aria-hidden="true" className={stageClass}>
         <DisplayBase />
@@ -28,12 +29,12 @@ export function NeighborCard({ neighbor }: { neighbor: NeighborSummary }) {
           image={portrait?.image ?? null}
           alt=""
           variant="thumbnail"
-          className="absolute inset-x-[5%] top-[-8%] aspect-auto h-[99%]"
+          className={`absolute inset-x-[5%] top-[-8%] aspect-auto h-[99%] ${cardLift}`}
         />
       </div>
       <div className={captionClass}>
         <h2
-          className="line-clamp-2 max-w-full font-heading text-base/6 font-semibold wrap-anywhere"
+          className={`line-clamp-2 max-w-full font-heading text-base/6 font-semibold wrap-anywhere ${cardTitle}`}
           title={name}
         >
           {name}

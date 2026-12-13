@@ -1,6 +1,6 @@
 import { Trees } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { createListReturnLink } from "../entry-relations/navigation";
+import { createListReturnLink } from "@/features/entry-relations/navigation";
 export const vignettesItem = {
   get title() {
     return m.nav_vignettes();

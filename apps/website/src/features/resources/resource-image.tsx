@@ -1,8 +1,8 @@
 import { m } from "@/paraglide/messages.js";
-import { cn } from "cn";
+import { cn } from "@/ui/lib/utils";
 import { ImageOffIcon } from "lucide-react";
 import { useState } from "react";
-import { resourceUrl } from "@/features/resources/reader";
+import { resourceUrl } from "./reader";
 
 const imageVariants = {
   tile: { frame: "relative aspect-square bg-card", image: "object-contain p-5" },

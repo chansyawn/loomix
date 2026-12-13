@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { displayValues } from "@/features/omnidex/display-values";
+import { displayValues } from "@/features/omnidex/display/display-values";
 import type { ClothingOutfit } from "./model";
 import { formatNeighborOutfitBodyTypes } from "./neighbor-outfit/presentation";
 import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";

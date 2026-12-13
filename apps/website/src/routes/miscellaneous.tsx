@@ -3,7 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadMiscellaneous } from "@/features/miscellaneous/data";
-import { MiscellaneousPage } from "@/features/miscellaneous/miscellaneous-page";
+import { MiscellaneousPage } from "@/features/miscellaneous/page";
 import {
   miscellaneousSearchMiddleware,
   miscellaneousSearchSchema,

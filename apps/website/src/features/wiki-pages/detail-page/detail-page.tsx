@@ -1,3 +1,4 @@
+import { RelationGrid } from "./relation-grid";
 import { m } from "@/paraglide/messages.js";
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -9,14 +10,14 @@ import {
   titleLayout,
   type ImageAspect,
 } from "./layout";
-import { DetailChapter, type DetailSection } from "./detail-headings";
+import { DetailChapter, type DetailSection } from "./chapter";
 import { DetailNavLinks, DetailNavMenu } from "./detail-nav-group";
 import { DetailSectionRevisit, useDetailToc, type DetailTocEntry } from "./use-detail-toc";
 import { DetailFields, type DetailFieldGroup } from "./detail-fields";
 
 export type { DetailField } from "./detail-fields";
 
-export type { DetailSection } from "./detail-headings";
+export type { DetailSection } from "./chapter";
 
 export type DetailPageProps = {
   image: ReactNode;
@@ -81,9 +82,15 @@ export function DetailPage({
           {description && <div>{description}</div>}
           <DetailFields groups={fieldGroups} />
         </section>
-        {sections.map((section) => (
-          <DetailChapter key={section.id} {...section} />
-        ))}
+        {sections.map((section) =>
+          section.relations ? (
+            <RelationGrid key={section.id} {...section} />
+          ) : (
+            <DetailChapter key={section.id} {...section}>
+              {section.content}
+            </DetailChapter>
+          ),
+        )}
       </DetailFrame>
     </DetailSectionRevisit>
   );

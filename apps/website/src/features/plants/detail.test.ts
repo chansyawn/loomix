@@ -6,8 +6,8 @@ import {
   plantSeriesFixture,
   plantsDataFixture,
 } from "./fixture";
-import { plantsDetail, parsePlantId } from "./detail";
-import { entrySummary } from "../omnidex/data/entry";
+import { plantsDetail } from "./detail";
+import { entrySummary } from "@/features/omnidex/data/entry";
 
 const first = plantItemFixture({ id: 1, name: "星露花" });
 const second = plantItemFixture({ id: 2, name: "星露果" });
@@ -97,12 +97,6 @@ test("系列成员保留顺序，未知成员与空列表分开表达", () => {
   });
   expect(plantsDetail(data, "series", 200)).toMatchObject({ items: [] });
   expect(plantsDetail(data, "series", 300)).toMatchObject({ items: null });
-});
-
-test("仅接受正安全整数编号", () => {
-  expect(parsePlantId("1")).toBe(1);
-  for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"])
-    expect(() => parsePlantId(value)).toThrow(expect.objectContaining({ isNotFound: true }));
 });
 
 test("错误类型和未知编号返回未找到", () => {

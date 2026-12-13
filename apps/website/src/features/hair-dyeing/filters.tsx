@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
-import { rarityBackgrounds, rarityNames } from "@/features/omnidex/rarity";
+import { rarityBackgrounds, rarityNames } from "@/features/omnidex/display/rarity";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import type { HairDyeingData } from "./model";
 import { shortColorName } from "./query";

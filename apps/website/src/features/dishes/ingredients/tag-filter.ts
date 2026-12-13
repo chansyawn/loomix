@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import type { FilterGroup, FilterOption } from "@/features/omnidex/filter-types";
+import type { FilterGroup, FilterOption } from "@/features/omnidex/filters/filter-types";
 import { INGREDIENT_TAG_GROUPS, type IngredientTagGroupKey } from "./tag-filter-policy";
 import type { IngredientTag, IngredientTagFilterSource } from "./tag-source";
 

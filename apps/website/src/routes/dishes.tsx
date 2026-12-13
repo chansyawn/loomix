@@ -3,7 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadDishes } from "@/features/dishes/data";
-import { DishesPage } from "@/features/dishes/dishes-page";
+import { DishesPage } from "@/features/dishes/page";
 import { dishesSearchMiddleware, dishesSearchSchema } from "@/features/dishes/search";
 import { DishesLoadError, DishesLoading } from "@/features/dishes/states";
 import { pageHead } from "@/features/site-seo/head";

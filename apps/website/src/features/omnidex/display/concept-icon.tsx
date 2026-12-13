@@ -1,4 +1,4 @@
-import type { ConceptImage, ConceptValue } from "./data/concept-images";
+import type { ConceptImage, ConceptValue } from "../data/concept-images";
 import { resourceUrl } from "@/features/resources/reader";
 import { cn } from "@/ui/lib/utils";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";

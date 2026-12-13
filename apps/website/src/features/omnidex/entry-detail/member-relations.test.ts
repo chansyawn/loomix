@@ -1,7 +1,8 @@
+import { entryOverview } from "./entry-overview";
 import { expect, test } from "vite-plus/test";
 import { catalogFixture, imageIndexFixture } from "../data/fixture";
 import { omnidexDetailFixture } from "../data/fixture";
-import { omnidexEntryDetail } from "./omnidex-entry-detail";
+import { omnidexEntryDetail } from "./model";
 import { omnidexDetailImageAspect } from "../category";
 
 test("单品主图方形，横向主图仅用于有横向画面的集合", () => {
@@ -16,7 +17,7 @@ function detailGroups(...records: object[]) {
   const { catalog, gameplayTags } = catalogFixture({}, records);
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   return (id: number) =>
-    omnidexEntryDetail(data, id).relations.groups.map((group) => ({
+    omnidexEntryDetail(data, id).memberRelations.groups.map((group) => ({
       label: group.title,
       ids: group.items.map((entry) => entry.id),
     }));
@@ -176,10 +177,29 @@ test("共享采摘产物可回到每棵来源树和树种，排除砍伐及仅�
   ]);
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   const detail = (id: number) => omnidexEntryDetail(data, id);
-  expect(detail(1).relations.groups).toEqual([]);
-  expect(detail(3).relations.groups).toMatchObject([{ items: [{ id: 4 }, { id: 7 }] }]);
-  expect(detail(4).relations.groups).toMatchObject([{ items: [{ id: 7 }] }]);
+  expect(detail(1).memberRelations.groups).toEqual([]);
+  expect(detail(3).memberRelations.groups).toMatchObject([{ items: [{ id: 4 }, { id: 7 }] }]);
+  expect(detail(4).memberRelations.groups).toMatchObject([{ items: [{ id: 7 }] }]);
   expect(detail(4).detail).toMatchObject({ sourceTrees: [{ id: 1 }, { id: 2 }] });
-  expect(detail(4).relations.sourceSeeds).toMatchObject([{ id: 3 }]);
-  expect(detail(5).relations.sourceSeeds).toEqual([]);
+  expect(detail(4).memberRelations.sourceSeeds).toMatchObject([{ id: 3 }]);
+  expect(detail(5).memberRelations.sourceSeeds).toEqual([]);
+});
+
+test("概览与关联成员使用同一套集合归属，保留未知成员的提示", () => {
+  const { catalog, gameplayTags } = catalogFixture({}, [
+    { id: 1, kind: "furniture", name: "家具" },
+    { id: 2, kind: "furniture", name: "同组家具" },
+    { id: 101, memberKind: "furniture", name: "已知", memberIds: [1, 2] },
+    { id: 102, memberKind: "furniture", name: "未知", memberIds: null },
+    { id: 103, memberKind: "furniture", name: "空组", memberIds: [] },
+  ]);
+  const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
+  const row = data.index.byId.get(1)!;
+  expect(entryOverview(data, row)).toMatchObject({
+    memberships: [{ id: 101 }],
+    hasUnconfirmedMembership: true,
+  });
+  expect(data.memberRelations(row).groups).toMatchObject([
+    { id: "collection-101", items: [{ id: 2 }] },
+  ]);
 });

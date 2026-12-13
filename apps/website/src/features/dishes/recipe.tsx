@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { ConceptValues } from "@/features/omnidex/concept-icon";
+import { ConceptValues } from "@/features/omnidex/display/concept-icon";
 import { unlockConditionLabel } from "./presentation";
 import { Card, CardContent } from "@/ui/components/card";
 import type { DishesDetail } from "./detail";

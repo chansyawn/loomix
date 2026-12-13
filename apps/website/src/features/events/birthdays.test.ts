@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import { fixtureRequest } from "../omnidex/data/fixture";
-import { neighborFixture } from "../neighbors/fixture";
+import { fixtureRequest } from "@/features/omnidex/data/fixture";
+import { neighborFixture } from "@/features/neighbors/fixture";
 import { loadBirthdays } from "./birthdays";
 
 test("生日文档读取失败可重试，从文档的图片表解析角色头像，跳过未收录的生日", async () => {

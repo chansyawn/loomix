@@ -1,8 +1,8 @@
 import { stripSearchParams } from "@tanstack/react-router";
 import { searchTerm } from "@/features/wiki-pages/list-page/search";
 import { recordSort } from "@/features/wiki-pages/list-page/sort";
-import { rarityList } from "@/features/omnidex/search-fields";
-export { missing } from "@/features/omnidex/search-fields";
+import { rarityList } from "@/features/omnidex/filters/search-fields";
+export { missing } from "@/features/omnidex/filters/search-fields";
 import { z } from "zod";
 
 export const sortOptions = recordSort.options;

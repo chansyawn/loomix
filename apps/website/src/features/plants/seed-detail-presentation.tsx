@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import { addRelationField, memberSection } from "@/features/omnidex/detail-relations";
-import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/omnidex-detail-presentation";
+import { addRelationField, memberSection } from "@/features/omnidex/entry-detail/relation-fields";
+import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import { ResourceImage } from "@/features/resources/resource-image";
 import type { PlantsDetail } from "./detail";
 import { SeedGrowthStages } from "./seed-growth";

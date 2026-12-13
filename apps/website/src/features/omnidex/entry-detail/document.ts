@@ -1,24 +1,23 @@
 import type { OmnidexDetailData } from "./data";
 import type { Dataset } from "@loomix/schema/dataset";
 import { notFound } from "@tanstack/react-router";
-import type { OmnidexEntryRow } from "@/features/omnidex/data/omnidex";
+import type { OmnidexEntryRow } from "../data/omnidex";
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
-import { entryOverview } from "@/features/omnidex/entry-detail/entry-overview";
-import {
-  parseOmnidexEntryId,
-  omnidexEntryDetail,
-  type OmnidexEntryDetail,
-} from "@/features/omnidex/entry-detail/omnidex-entry-detail";
-import { omnidexDetailImageAspect } from "@/features/omnidex/category";
+import { entryOverview } from "./entry-overview";
+import { omnidexEntryDetail, type OmnidexEntryDetail } from "./model";
 import { projectOutfitNeighbor } from "@/features/clothing/neighbor-outfit/detail";
-import { omnidexGameplayUses } from "@/features/omnidex/entry-detail/gameplay-uses-model";
-import { projectItemRelations } from "@/features/omnidex/entry-detail/item-relations";
+import {
+  omnidexGameplayUses,
+  vignetteGameplayUses,
+  type GameplayUse,
+  type GameplayUseCategory,
+} from "./gameplay-uses-model";
+import { projectItemRelations } from "./item-relations";
 import { hairstylePalette } from "@/features/clothing/hair-dyeing";
 import { isToolSkin } from "@/features/clothing/tool-skin";
 import { itemSellQuotes, type ShopSellQuote } from "@/features/shops/quotes";
 import { omnidexCardDetails, type CardDetailsIndex } from "./card-data";
 import type { IngredientSellPrices } from "@/features/dishes/ingredient-prices";
-import { readWebsiteView } from "@/features/resources/views";
 
 function detailEntry({ id, name, description, rarity, category, record }: OmnidexEntryRow) {
   return {
@@ -45,24 +44,11 @@ export type OmnidexDetailDocument = {
   sell?: ShopSellQuote[];
   cardDetails?: CardDetailsIndex;
   ingredientPrices?: IngredientSellPrices;
-  uses?: ReturnType<typeof omnidexGameplayUses>;
+  uses?: Record<GameplayUseCategory, GameplayUse[]>;
   owner?: ReturnType<typeof projectOutfitNeighbor>;
   hairDyeing?: ReturnType<typeof hairstylePalette>;
-  related?: ReturnType<typeof projectItemRelations>;
+  itemRelations?: ReturnType<typeof projectItemRelations>;
 };
-
-export function prepareOmnidexEntry(entryId: string, request: typeof fetch = fetch) {
-  const id = parseOmnidexEntryId(entryId);
-  if (id === null) throw notFound();
-  const document = readWebsiteView<OmnidexDetailDocument>(`omnidex/details/${id}`, request);
-  return {
-    request: document,
-    imageAspect: document.then(
-      ({ entry }) => omnidexDetailImageAspect(entry),
-      () => null,
-    ),
-  };
-}
 
 export function buildOmnidexDetailDocument(
   data: OmnidexDetailData,
@@ -98,7 +84,10 @@ function omnidexItemDetails(
     quotes: data.view.purchaseQuotes.get(id),
     sell: itemSellQuotes(sellPrices, id, shops, items, data.index.image),
     ...omnidexCardDetails(data, model),
-    uses: omnidexGameplayUses(data, id),
+    uses: {
+      ...omnidexGameplayUses(data, id),
+      vignette: vignetteGameplayUses(data, record, dataset.vignettes),
+    },
     owner:
       neighborId === null
         ? undefined
@@ -107,6 +96,6 @@ function omnidexItemDetails(
       record.kind === "appearance" && record.hairstyle === true
         ? hairstylePalette(dataset.hairDyeing, id, data.index.image, data.view.ingredientItemsById)
         : undefined,
-    related: projectItemRelations(dataset, data, record),
+    itemRelations: projectItemRelations(dataset, data, record),
   };
 }

@@ -2,7 +2,7 @@ import { textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
-import { ConceptIcon } from "@/features/omnidex/concept-icon";
+import { ConceptIcon } from "../display/concept-icon";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import type { FertilizerIcons, projectFertilizerItem } from "@/features/fertilizer/data";
 import {

@@ -12,7 +12,7 @@ import {
 } from "../../../../../packages/schema/tests/fixture";
 import { findVignetteUses } from "./requirement-matching";
 import { creatureVignettes, neighborVignettes, toVignetteDetail, toVignetteList } from "./view";
-import { neighborFixture } from "../neighbors/fixture";
+import { neighborFixture } from "@/features/neighbors/fixture";
 
 const entry = vignette();
 const assets = {

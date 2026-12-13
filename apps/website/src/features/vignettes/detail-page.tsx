@@ -1,8 +1,8 @@
 import { m } from "@/paraglide/messages.js";
 import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import { omnidexRelationEntry } from "../omnidex/detail-relations";
-import { vignetteRequirementsAnchor } from "../omnidex/entry-location";
+import { omnidexRelationEntry } from "@/features/omnidex/entry-detail/relation-fields";
+import { vignetteRequirementsAnchor } from "@/features/omnidex/entry-location";
 import { textField, quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { VignetteRequirements } from "./requirements";

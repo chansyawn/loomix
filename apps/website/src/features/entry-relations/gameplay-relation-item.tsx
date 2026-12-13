@@ -5,7 +5,7 @@ import { Item, ItemActions } from "@/ui/components/item";
 import { cn } from "@/ui/lib/utils";
 import { EntryLink, textLinkClass } from "./links";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { rarityNames, RarityThumbnail } from "@/features/omnidex/rarity";
+import { rarityNames, RarityThumbnail } from "@/features/omnidex/display/rarity";
 
 type RelationItemMedia = string | null | ReactElement;
 

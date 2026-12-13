@@ -3,9 +3,9 @@ import { getLocale } from "@/paraglide/runtime.js";
 import type { SearchRecord } from "@loomix/schema/website-resources";
 import { prepareNameQuery, createSearchNormalizer } from "@/features/name-search/matcher";
 import { toolsNavigation } from "@/features/site-shell/tools-navigation";
-import { omnidexCategory, categoryNames } from "../omnidex/category";
-import { collectionLabels } from "../omnidex/collection-labels";
-import { omnidexCardChapters } from "../omnidex/entry-location";
+import { omnidexCategory, categoryNames } from "@/features/omnidex/category";
+import { collectionLabels } from "@/features/omnidex/collection-labels";
+import { omnidexCardChapters } from "@/features/omnidex/entry-location";
 
 export const scopes = ["all", "omnidex", "neighbors", "starsea", "vignettes", "tools"] as const;
 export const scopeLabels = {

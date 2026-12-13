@@ -14,7 +14,7 @@ import {
 import type { IngredientTagSource } from "./ingredients/tag-source";
 import { unlockOption, effectValues } from "./presentation";
 import { dishFacets } from "./query";
-import { seriesPreview } from "@/features/omnidex/series-preview";
+import { seriesPreview } from "@/features/omnidex/display/series-preview";
 
 type DishProjection = {
   series: DishSeries[];

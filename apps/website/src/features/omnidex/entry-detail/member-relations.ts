@@ -23,6 +23,17 @@ export function createMemberRelations(index: OmnidexIndex, plants: () => PlantsD
   );
   const collections = indexMembership(index.catalog.collections, (group) => group.memberIds);
 
+  const unconfirmedMemberKinds = new Set<string>(
+    index.catalog.collections
+      .filter((group) => group.memberIds === null)
+      .map((group) => group.memberKind),
+  );
+  function memberships(record: OmnidexEntryRow["record"]) {
+    if ("memberKind" in record) return [];
+    const id = record.kind === "neighborOutfit" ? record.playerItemId : record.id;
+    return id === null ? [] : (collections.get(id) ?? []);
+  }
+
   function resolve(ids: Iterable<number>) {
     return [...new Set(ids)].flatMap((id) => {
       const row = index.byId.get(id);
@@ -30,7 +41,7 @@ export function createMemberRelations(index: OmnidexIndex, plants: () => PlantsD
     });
   }
 
-  return ({ record }: OmnidexEntryRow) => {
+  function memberRelations({ record }: OmnidexEntryRow) {
     const groups: MemberGroup[] = [];
     const counterparts: EntrySummary[] = [];
     const sourceSeeds: EntrySummary[] = [];
@@ -57,7 +68,7 @@ export function createMemberRelations(index: OmnidexIndex, plants: () => PlantsD
         (byNeighbor.get(record.neighborId) ?? []).map((item) => item.id),
       );
 
-    for (const collection of playerId === null ? [] : (collections.get(playerId) ?? [])) {
+    for (const collection of memberships(record)) {
       const name = collectionLabels[collection.memberKind].group;
       const label = neighbor ? m.player_set() : m.same_collection({ name });
       addGroup(
@@ -102,5 +113,6 @@ export function createMemberRelations(index: OmnidexIndex, plants: () => PlantsD
       }
     }
     return result;
-  };
+  }
+  return { memberships, memberRelations, unconfirmedMemberKinds };
 }

@@ -1,7 +1,8 @@
+import { entrySummary } from "@/features/omnidex/data/entry";
 import { isNotFound } from "@tanstack/react-router";
 import { describe, expect, it } from "vite-plus/test";
 import type { ClothingItem, ClothingOutfit } from "./model.ts";
-import { clothingDetail, parseClothingId } from "./detail";
+import { clothingDetail } from "./detail";
 
 const first: ClothingItem = {
   id: 1,
@@ -49,17 +50,6 @@ const data = {
 };
 
 describe("clothing details", () => {
-  it("accepts positive safe integer IDs and rejects malformed addresses", () => {
-    expect(parseClothingId("1")).toBe(1);
-    for (const value of ["0", "-1", "1.5", "1e2", "01", "", "abc", "9007199254740992"]) {
-      try {
-        parseClothingId(value);
-        throw new Error("Expected not found");
-      } catch (error) {
-        expect(isNotFound(error)).toBe(true);
-      }
-    }
-  });
   it("单品保留自身字段", () => {
     expect(clothingDetail(data, "items", 1)).toMatchObject({
       kind: "item",
@@ -67,7 +57,10 @@ describe("clothing details", () => {
     });
   });
   it("preserves member order and distinguishes unavailable from empty members", () => {
-    expect(clothingDetail(data, "outfits", 3)).toMatchObject({ items: [second, first] });
+    expect(clothingDetail(data, "outfits", 3)).toHaveProperty(
+      "items",
+      [second, first].map(entrySummary),
+    );
     expect(
       clothingDetail({ ...data, outfits: [{ ...set, componentIds: null }] }, "outfits", 3),
     ).toMatchObject({ items: null });

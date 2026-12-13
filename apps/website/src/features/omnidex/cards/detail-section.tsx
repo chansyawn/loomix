@@ -4,7 +4,7 @@ import { CardFaceImage } from "@/features/resources/card-face-image";
 import { DetailFieldList } from "@/features/wiki-pages/detail-page/detail-field-list";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { textField, type DetailField } from "@/features/wiki-pages/detail-page/field-model";
-import { omnidexRelationEntry } from "../detail-relations";
+import { omnidexRelationEntry } from "../entry-detail/relation-fields";
 import { ItemPurchasePrices, ItemSellPrices } from "../entry-detail/price-fields";
 import type { CardDetail, CardDetailsIndex } from "../entry-detail/card-data";
 import { omnidexCardChapters, omnidexEntryLocation, plantDropsAnchor } from "../entry-location";

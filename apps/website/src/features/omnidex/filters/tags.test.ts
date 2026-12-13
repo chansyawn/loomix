@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { createGameplayTagIndex, type GameplayTag } from "@loomix/schema/gameplay-tags";
 import { createOmnidexTagFilter } from "./tags";
 import { flattenFilterOptions } from "./filter-types";
-import { facetOptions, projectTagFacet } from "./data/tag-facets";
+import { facetOptions, projectTagFacet } from "../data/tag-facets";
 
 function tag(
   id: number,

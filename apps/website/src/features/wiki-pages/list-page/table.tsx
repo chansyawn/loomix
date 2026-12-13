@@ -6,9 +6,9 @@ import {
   type SortingState,
   type OnChangeFn,
 } from "@tanstack/react-table";
-import { TableCell, TableHead, TableRow } from "@/ui/components/table";
+import { TableCell, TableRow } from "@/ui/components/table";
 import { ResultsTable } from "./results-table";
-import { SortLabel, sortTriggerClass } from "./sort-label";
+import { ColumnHeading } from "./column-heading";
 import type { ListColumn } from "./table-columns";
 import { VirtualTableBody } from "./virtual-table-body";
 
@@ -65,34 +65,16 @@ export function ListTable<T extends object>({
       rowCount={rows.length}
       header={table.getHeaderGroups().map((group) => (
         <TableRow key={group.id} aria-rowindex={1}>
-          {group.headers.map((header) => {
-            const sorted = sorting?.value.find((entry) => entry.id === header.column.id);
-            const direction = sorted ? (sorted.desc ? "desc" : "asc") : undefined;
-            const numeric = definitions[header.index]?.numeric;
-            const title = <table.FlexRender header={header} />;
-            return (
-              <TableHead
-                key={header.id}
-                scope="col"
-                className={numeric ? "text-right" : undefined}
-                aria-sort={sorted ? (sorted.desc ? "descending" : "ascending") : undefined}
-              >
-                {header.column.getCanSort() ? (
-                  <button
-                    type="button"
-                    className={sortTriggerClass}
-                    onClick={header.column.getToggleSortingHandler()}
-                  >
-                    <SortLabel numeric={numeric} direction={direction}>
-                      {title}
-                    </SortLabel>
-                  </button>
-                ) : (
-                  title
-                )}
-              </TableHead>
-            );
-          })}
+          {group.headers.map((header) => (
+            <ColumnHeading
+              key={header.id}
+              column={definitions[header.index]}
+              sorting={sorting}
+              onSort={header.column.getToggleSortingHandler()}
+            >
+              <table.FlexRender header={header} />
+            </ColumnHeading>
+          ))}
         </TableRow>
       ))}
     >

@@ -1,10 +1,10 @@
 import { AppSidebar } from "./app-sidebar";
 import { SiteHeader } from "./site-header";
 import { useSiteNavigation } from "./navigation";
-import { pageScrollId } from "@/features/site-shell/page-scroll";
+import { pageScrollId } from "./page-scroll";
 import { SidebarInset, SidebarProvider } from "@/ui/components/sidebar";
 import { useState, type ReactNode } from "react";
-import { HeaderActionsContext } from "@/features/site-shell/header-actions";
+import { HeaderActionsContext } from "./header-actions";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const [headerActions, setHeaderActions] = useState<HTMLDivElement | null>(null);

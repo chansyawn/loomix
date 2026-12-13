@@ -1,5 +1,5 @@
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
-import type { Choice } from "../omnidex/filter-types";
+import type { Choice } from "@/features/omnidex/filters/filter-types";
 import { notFound } from "@tanstack/react-router";
 import { readWebsiteView } from "@/features/resources/views";
 import { shopSlugs } from "@loomix/schema/website-resources";

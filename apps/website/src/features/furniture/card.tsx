@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import {
   CollectionDisplayCard,
   collectionPresentation,
-} from "@/features/omnidex/collection-display-card";
+} from "@/features/omnidex/display/collection-display-card";
 import { ResourceImage } from "@/features/resources/resource-image";
 import type { FurnitureSet } from "./model.ts";
 

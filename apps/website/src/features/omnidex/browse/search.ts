@@ -3,7 +3,7 @@ import { searchTerm } from "@/features/wiki-pages/list-page/search";
 import { z } from "zod";
 import { defineSort } from "@/features/wiki-pages/list-page/sort";
 import { itemKindLabels } from "./kinds";
-import { rarityList } from "../search-fields";
+import { rarityList } from "../filters/search-fields";
 const browseSort = defineSort("name", "kind", "rarity");
 export const sortOptions = browseSort.options;
 export const filterKeys = ["kinds", "rarities", "tags"] as const;

@@ -17,7 +17,7 @@ function detail(id: number, locale = "zh-CN") {
       model: {
         category: "miscellaneous",
         detail: {},
-        relations: { groups: [], counterparts: [], sourceSeeds: [] },
+        memberRelations: { groups: [], counterparts: [], sourceSeeds: [] },
       },
       overview: { memberships: [], hasUnconfirmedMembership: false },
     },

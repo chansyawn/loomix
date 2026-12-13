@@ -3,7 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import { sortBy } from "@/features/wiki-pages/list-page/sort";
 import { stripSearchParams } from "@tanstack/react-router";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import { createFilterCounter } from "@/features/omnidex/filter-counts";
+import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { categoryNames, type OmnidexCategory } from "@/features/omnidex/category";
 import { z } from "zod";
 import type { ShopView, ShopRow } from "./data";
