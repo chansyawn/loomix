@@ -31,11 +31,13 @@ function ItemDisplayBase({ rarity }: { rarity: number | null }) {
 
 export function ItemDisplayCard({
   item,
+  destination = itemLocation(item),
   subtitle,
   variant = "list",
   imageSize = "default",
 }: {
   item: ItemDestination & Pick<OmnidexEntrySummary, "name" | "image" | "rarity">;
+  destination?: React.ComponentProps<typeof EntryLink>;
   subtitle?: string | null;
   variant?: "list" | "member";
   imageSize?: "default" | "compact";
@@ -44,10 +46,7 @@ export function ItemDisplayCard({
   const Title = variant === "member" ? "p" : "h2";
 
   return (
-    <EntryLink
-      {...itemLocation(item)}
-      className={`block min-w-0 rounded-2xl text-center ${cardLink}`}
-    >
+    <EntryLink {...destination} className={`block min-w-0 rounded-2xl text-center ${cardLink}`}>
       <span aria-hidden="true" className={`${stageClass} block`} style={stageStyle}>
         <ItemDisplayBase rarity={rarity} />
         {item.card ? (

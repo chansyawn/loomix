@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ClothingRouteImport } from './routes/clothing'
+import { Route as ConstructionRouteImport } from './routes/construction'
 import { Route as CreaturesRouteImport } from './routes/creatures'
 import { Route as DishesRouteImport } from './routes/dishes'
 import { Route as FertilizerRouteImport } from './routes/fertilizer'
@@ -29,6 +30,7 @@ import { Route as OmnidexIdRouteImport } from './routes/omnidex_.$id'
 import { Route as ShopsIndexRouteImport } from './routes/shops.index'
 import { Route as ShopsShopSlugRouteImport } from './routes/shops.$shopSlug'
 import { Route as VignettesIdRouteImport } from './routes/vignettes_.$id'
+import { Route as ConstructionKindIdRouteImport } from './routes/construction_.$kind.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,6 +40,11 @@ const IndexRoute = IndexRouteImport.update({
 const ClothingRoute = ClothingRouteImport.update({
   id: '/clothing',
   path: '/clothing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConstructionRoute = ConstructionRouteImport.update({
+  id: '/construction',
+  path: '/construction',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreaturesRoute = CreaturesRouteImport.update({
@@ -130,10 +137,16 @@ const VignettesIdRoute = VignettesIdRouteImport.update({
   path: '/vignettes/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConstructionKindIdRoute = ConstructionKindIdRouteImport.update({
+  id: '/construction_/$kind/$id',
+  path: '/construction/$kind/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/clothing': typeof ClothingRoute
+  '/construction': typeof ConstructionRoute
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
   '/fertilizer': typeof FertilizerRoute
@@ -152,10 +165,12 @@ export interface FileRoutesByFullPath {
   '/shops/$shopSlug': typeof ShopsShopSlugRoute
   '/vignettes/$id': typeof VignettesIdRoute
   '/shops/': typeof ShopsIndexRoute
+  '/construction/$kind/$id': typeof ConstructionKindIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/clothing': typeof ClothingRoute
+  '/construction': typeof ConstructionRoute
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
   '/fertilizer': typeof FertilizerRoute
@@ -174,11 +189,13 @@ export interface FileRoutesByTo {
   '/shops/$shopSlug': typeof ShopsShopSlugRoute
   '/vignettes/$id': typeof VignettesIdRoute
   '/shops': typeof ShopsIndexRoute
+  '/construction/$kind/$id': typeof ConstructionKindIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/clothing': typeof ClothingRoute
+  '/construction': typeof ConstructionRoute
   '/creatures': typeof CreaturesRoute
   '/dishes': typeof DishesRoute
   '/fertilizer': typeof FertilizerRoute
@@ -197,12 +214,14 @@ export interface FileRoutesById {
   '/shops/$shopSlug': typeof ShopsShopSlugRoute
   '/vignettes_/$id': typeof VignettesIdRoute
   '/shops/': typeof ShopsIndexRoute
+  '/construction_/$kind/$id': typeof ConstructionKindIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/clothing'
+    | '/construction'
     | '/creatures'
     | '/dishes'
     | '/fertilizer'
@@ -221,10 +240,12 @@ export interface FileRouteTypes {
     | '/shops/$shopSlug'
     | '/vignettes/$id'
     | '/shops/'
+    | '/construction/$kind/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/clothing'
+    | '/construction'
     | '/creatures'
     | '/dishes'
     | '/fertilizer'
@@ -243,10 +264,12 @@ export interface FileRouteTypes {
     | '/shops/$shopSlug'
     | '/vignettes/$id'
     | '/shops'
+    | '/construction/$kind/$id'
   id:
     | '__root__'
     | '/'
     | '/clothing'
+    | '/construction'
     | '/creatures'
     | '/dishes'
     | '/fertilizer'
@@ -265,11 +288,13 @@ export interface FileRouteTypes {
     | '/shops/$shopSlug'
     | '/vignettes_/$id'
     | '/shops/'
+    | '/construction_/$kind/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ClothingRoute: typeof ClothingRoute
+  ConstructionRoute: typeof ConstructionRoute
   CreaturesRoute: typeof CreaturesRoute
   DishesRoute: typeof DishesRoute
   FertilizerRoute: typeof FertilizerRoute
@@ -288,6 +313,7 @@ export interface RootRouteChildren {
   ShopsShopSlugRoute: typeof ShopsShopSlugRoute
   VignettesIdRoute: typeof VignettesIdRoute
   ShopsIndexRoute: typeof ShopsIndexRoute
+  ConstructionKindIdRoute: typeof ConstructionKindIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -304,6 +330,13 @@ declare module '@tanstack/react-router' {
       path: '/clothing'
       fullPath: '/clothing'
       preLoaderRoute: typeof ClothingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/construction': {
+      id: '/construction'
+      path: '/construction'
+      fullPath: '/construction'
+      preLoaderRoute: typeof ConstructionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/creatures': {
@@ -432,12 +465,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VignettesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/construction_/$kind/$id': {
+      id: '/construction_/$kind/$id'
+      path: '/construction/$kind/$id'
+      fullPath: '/construction/$kind/$id'
+      preLoaderRoute: typeof ConstructionKindIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ClothingRoute: ClothingRoute,
+  ConstructionRoute: ConstructionRoute,
   CreaturesRoute: CreaturesRoute,
   DishesRoute: DishesRoute,
   FertilizerRoute: FertilizerRoute,
@@ -456,6 +497,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopsShopSlugRoute: ShopsShopSlugRoute,
   VignettesIdRoute: VignettesIdRoute,
   ShopsIndexRoute: ShopsIndexRoute,
+  ConstructionKindIdRoute: ConstructionKindIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

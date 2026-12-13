@@ -5,6 +5,9 @@ import { canonicalUrl, pages, type PagePath } from "./pages.ts";
 
 const detailSections = {
   item: "omnidex",
+  road: "construction/road",
+  decalGroup: "construction/decal-group",
+  decal: null,
   collection: "omnidex",
   neighbor: "neighbors",
   islet: "islets",

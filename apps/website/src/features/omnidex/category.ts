@@ -23,10 +23,15 @@ export const categoryNames = {
   get miscellaneous() {
     return m.nav_miscellaneous();
   },
+  get construction() {
+    return m.nav_construction();
+  },
 } as const;
 export type OmnidexCategory = keyof typeof categoryNames;
 
 const categoryByKind = {
+  roadUnlock: "construction",
+  decalGroupUnlock: "construction",
   furniture: "furniture",
   inspoCard: "furniture",
   clothing: "clothing",
@@ -53,8 +58,17 @@ export function omnidexCategory(entry: CategorizedEntry): OmnidexCategory {
   return categoryByKind["kind" in entry ? entry.kind : entry.memberKind];
 }
 
-export function omnidexDetailImageAspect({ memberKind }: { memberKind?: CollectionMemberKind }) {
-  return memberKind === "dish" || memberKind === "creature" || memberKind === "furniture"
+export function omnidexDetailImageAspect({
+  memberKind,
+  kind,
+}: {
+  memberKind?: CollectionMemberKind;
+  kind?: ItemKind;
+}) {
+  return kind === "decalGroupUnlock" ||
+    memberKind === "dish" ||
+    memberKind === "creature" ||
+    memberKind === "furniture"
     ? "aspect-2/1"
     : "aspect-square";
 }

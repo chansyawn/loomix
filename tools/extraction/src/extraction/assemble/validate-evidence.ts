@@ -3,6 +3,9 @@ import type { FieldEvidence } from "../evidence/domain-schema.ts";
 
 // 证据只能指向发布数据中实际存在的实体；友邻子数据均通过友邻实体的字段路径定位。
 export const evidenceCollections = {
+  "construction.roads": (dataset: Dataset) => dataset.construction.roads,
+  "construction.decalGroups": (dataset: Dataset) => dataset.construction.decalGroups,
+  "construction.decals": (dataset: Dataset) => dataset.construction.decals,
   "catalog.shops": (dataset: Dataset) => dataset.catalog.shops,
   "catalog.purchaseOffers": (dataset: Dataset) => dataset.catalog.purchaseOffers,
   "catalog.sellPrices": (dataset: Dataset) => dataset.catalog.sellPrices,

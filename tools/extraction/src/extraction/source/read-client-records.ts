@@ -306,6 +306,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     source: { ...catalogSource, manifestId: profile.manifestId },
     gameplayTags: { tags: context.gameplayTags.tags.map(({ enumName: _enumName, ...tag }) => tag) },
     catalog: catalog.catalog,
+    construction: catalog.construction,
     purchaseProofs: purchases.proofs,
     sellProofs: selling.proofs,
     ingredientItemIds: [

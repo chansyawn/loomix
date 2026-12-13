@@ -1,4 +1,5 @@
-import { ConceptIconsSchema } from "../assets/index.ts";
+import { ConceptIconsSchema, ImageRefSchema } from "../assets/index.ts";
+import { IdSchema } from "../common/identity.ts";
 import { z } from "zod";
 import { GameplayTagsSchema } from "../gameplay-tags/index.ts";
 import { CatalogSchema } from "../catalog/index.ts";
@@ -11,7 +12,19 @@ import { ContextSchema, SourceSchema, assertValid } from "../common/identity.ts"
 import { validateDataset } from "./validate.ts";
 
 export { validateDataset } from "./validate.ts";
+const pattern = z.strictObject({
+  id: IdSchema,
+  name: z.string().min(1),
+  image: ImageRefSchema.nullable(),
+});
+const selectable = pattern.extend({ unlockItemId: IdSchema.nullable() });
+export const ConstructionSchema = z.strictObject({
+  roads: selectable.array(),
+  decalGroups: selectable.array(),
+  decals: pattern.extend({ groupId: IdSchema }).array(),
+});
 export const DatasetSchema = z.strictObject({
+  construction: ConstructionSchema,
   context: ContextSchema,
   conceptIcons: ConceptIconsSchema.optional(),
   source: SourceSchema,
@@ -29,6 +42,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
     context: { ...context },
     source: { ...source },
     gameplayTags: { tags: [] },
+    construction: { roads: [], decalGroups: [], decals: [] },
     catalog: {
       items: [],
       collections: [],

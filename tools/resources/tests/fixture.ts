@@ -78,6 +78,7 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     "furniture/index": { items: [], sets: [] },
     "creatures/index": { items: [], series: [] },
     "miscellaneous/index": { items: [], utilities: [] },
+    "construction/index": { roads: [], decalGroups: [] },
     "neighbors/index": { neighbors: [], galaxies: [] },
     "starsea/index": { regions: [], islets: [] },
     "vignettes/index": [],

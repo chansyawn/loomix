@@ -121,6 +121,8 @@ export const ItemSchema = z.discriminatedUnion("kind", [
   }),
   item.extend({ kind: z.literal("material") }),
   item.extend({ kind: z.literal("utilityItem") }),
+  item.extend({ kind: z.literal("roadUnlock") }),
+  item.extend({ kind: z.literal("decalGroupUnlock") }),
   // 仅被正式数据引用、未纳入本站正式收录范围的物品。
   z.strictObject({
     kind: z.literal("reference"),

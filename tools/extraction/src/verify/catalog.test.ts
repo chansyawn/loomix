@@ -105,6 +105,9 @@ test("数据和证据同时篡改稀有度、分类、标签或收录，独立�
     575: [],
     580: [],
     125: [],
+    164: [],
+    165: [],
+    600: [],
   });
   onTestFinished(fixture.cleanup);
   const source = path.join(fixture.directory, "independent");
@@ -195,6 +198,9 @@ test("表外外观通过独立准入，能识别指向同表无关行的证据",
     575: [],
     580: [],
     125: [],
+    164: [],
+    165: [],
+    600: [],
   });
   onTestFinished(fixture.cleanup);
   const { tables } = fixture.input;

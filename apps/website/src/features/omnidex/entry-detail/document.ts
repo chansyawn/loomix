@@ -27,6 +27,7 @@ function detailEntry({ id, name, description, rarity, category, record }: Omnide
     rarity,
     category,
     acquisitionHints: record.acquisitionHints,
+    kind: "kind" in record ? record.kind : undefined,
     memberKind: "memberKind" in record ? record.memberKind : undefined,
     initiallyAvailable:
       ("kind" in record && record.kind === "appearance" && record.initiallyAvailable) || undefined,
@@ -39,7 +40,9 @@ export type OmnidexDetailDocument = {
   entry: ReturnType<typeof detailEntry>;
   model: OmnidexEntryDetail;
   overview: ReturnType<typeof entryOverview>;
-  defaultReturnLocation?: { to: "/clothing"; search: { view: "toolSkins" } };
+  defaultReturnLocation?:
+    | { to: "/clothing"; search: { view: "toolSkins" } }
+    | { to: "/construction"; search: { view: "roads" | "decalGroups" } };
   quotes?: ShopPurchaseQuotes[];
   sell?: ShopSellQuote[];
   cardDetails?: CardDetailsIndex;
@@ -78,9 +81,12 @@ function omnidexItemDetails(
   const neighborId = record.kind === "neighborOutfit" ? record.neighborId : null;
   const { sellPrices, shops, items } = data.index.catalog;
   return {
-    defaultReturnLocation: isToolSkin(record)
-      ? ({ to: "/clothing", search: { view: "toolSkins" } } as const)
-      : undefined,
+    defaultReturnLocation:
+      model.category === "construction"
+        ? ({ to: "/construction", search: { view: model.detail.view } } as const)
+        : isToolSkin(record)
+          ? ({ to: "/clothing", search: { view: "toolSkins" } } as const)
+          : undefined,
     quotes: data.view.purchaseQuotes.get(id),
     sell: itemSellQuotes(sellPrices, id, shops, items, data.index.image),
     ...omnidexCardDetails(data, model),

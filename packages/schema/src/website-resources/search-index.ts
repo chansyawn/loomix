@@ -22,6 +22,12 @@ export const SearchIndexSchema = z
       itemKind: z.enum(ItemSchema.options.map((option) => option.shape.kind.value)),
     }),
     record.extend({ kind: z.literal("collection"), memberKind: CollectionMemberKindSchema }),
+    record.extend({ kind: z.enum(["road", "decalGroup"]) }),
+    record.extend({
+      kind: z.literal("decal"),
+      groupId: IdSchema,
+      unlockItemId: IdSchema.nullable(),
+    }),
     record.extend({
       kind: z.literal("card"),
       cardKind: z.enum(catalogCardKinds),
@@ -50,6 +56,21 @@ export function searchAliases(
 export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
   const { catalog, neighbors, starsea, vignettes } = dataset;
   const rows: SearchRecord[] = [];
+  const { roads, decalGroups, decals } = dataset.construction;
+  const patternNames = new Map<number, string>();
+  for (const [kind, entries] of [
+    ["road", roads],
+    ["decalGroup", decalGroups],
+  ] as const)
+    for (const { id, name, unlockItemId } of entries) {
+      if (unlockItemId === null) rows.push({ kind, id, name });
+      else patternNames.set(unlockItemId, name);
+    }
+  for (const { id, name, groupId } of decals) {
+    const group = decalGroups.find((entry) => entry.id === groupId);
+    if (!group) throw new Error(`印花缺少所属组：${id}`);
+    rows.push({ kind: "decal", id, name, groupId, unlockItemId: group.unlockItemId });
+  }
   const flowers = new Set<number>();
   const items = new Map(catalog.items.map((item) => [item.id, item]));
   const houses = new Map<number, number>();
@@ -76,7 +97,10 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
       itemKind: item.kind,
       id: item.id,
       name: item.name,
-      ...searchAliases(item.name, item.kind === "creature" ? item.scientificName : null),
+      ...searchAliases(
+        item.name,
+        item.kind === "creature" ? item.scientificName : patternNames.get(item.id),
+      ),
     });
   }
   for (const item of catalog.items) {

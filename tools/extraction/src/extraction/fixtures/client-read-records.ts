@@ -7,6 +7,7 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
   const dataset = datasetFixture();
   return {
     neighborImages: [],
+    construction: { data: { roads: [], decalGroups: [], decals: [] }, proofs: [] },
     clientIcons: {
       effects: [],
       cookware: [],

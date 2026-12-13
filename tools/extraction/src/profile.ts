@@ -11,6 +11,13 @@ export const profile = {
   wordMask: 0x53020253,
   shortMask: 0x5555,
   assetPrefix: "assets/moleres/rel/sres/",
+  construction: {
+    roads: { table: 600, icon: 6, unlock: 5 },
+    decalGroups: { table: 165, icon: 4, unlock: 3 },
+    decals: { table: 164, icon: 3, group: 2 },
+    unlinkedRoad: { id: 13, name: "耕种土路" },
+    unlinkedGroup: { id: 1, name: "叶中四季" },
+  },
   appearance: {
     cardType: 6,
     spriteAtlas:

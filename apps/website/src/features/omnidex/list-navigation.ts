@@ -1,9 +1,11 @@
 import { m } from "@/paraglide/messages.js";
 import {
   ArmchairIcon,
+  BoxesIcon,
   BugIcon,
   CookingPotIcon,
   PackageIcon,
+  PaintRollerIcon,
   ShirtIcon,
   SproutIcon,
 } from "lucide-react";
@@ -69,7 +71,14 @@ export const omnidexNavigation = {
         return m.nav_miscellaneous_compact();
       },
       to: "/miscellaneous",
-      icon: PackageIcon,
+      icon: BoxesIcon,
+    },
+    {
+      get title() {
+        return m.nav_construction();
+      },
+      to: "/construction",
+      icon: PaintRollerIcon,
     },
   ],
 } as const;

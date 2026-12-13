@@ -10,7 +10,7 @@ import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relati
 import type { EntrySummary } from "./data/entry";
 
 type OmnidexNameRecord = ItemDestination & EntrySummary;
-type OmnidexNameLocation = ReturnType<typeof itemLocation> & { hash?: string };
+type OmnidexNameLocation = React.ComponentProps<typeof EntryLink>;
 
 export function OmnidexNameCell({
   record,
@@ -24,7 +24,9 @@ export function OmnidexNameCell({
   return (
     <GameplayRelationItem
       variant="table"
-      thumbnailSize={thumbnailSize}
+      thumbnailSize={
+        "kind" in record && record.kind === "decalGroupUnlock" ? "wide" : thumbnailSize
+      }
       name={record.name}
       media={cardFaceMedia(record.image, record.card?.face)}
       rarity={record.rarity}
@@ -36,13 +38,20 @@ export function OmnidexNameCell({
 export function omnidexNameColumn<T extends OmnidexNameRecord>(
   header = m.name(),
   thumbnailSize?: "wide",
+  destination?: (record: T) => OmnidexNameLocation,
 ): ListColumn<T> {
   return {
     id: "name",
     header,
     width: 200,
     value: (record) => record.name,
-    cell: (record) => <OmnidexNameCell record={record} thumbnailSize={thumbnailSize} />,
+    cell: (record) => (
+      <OmnidexNameCell
+        record={record}
+        location={destination?.(record)}
+        thumbnailSize={thumbnailSize}
+      />
+    ),
     skeleton:
       thumbnailSize === "wide" ? (
         <WideNameCellSkeleton />
@@ -57,9 +66,10 @@ export function omnidexNameColumn<T extends OmnidexNameRecord>(
 
 export function recordColumns<T extends OmnidexNameRecord>(
   thumbnailSize?: "wide",
+  destination?: (record: T) => OmnidexNameLocation,
 ): ListColumn<T>[] {
   return [
-    omnidexNameColumn<T>(m.name(), thumbnailSize),
+    omnidexNameColumn<T>(m.name(), thumbnailSize, destination),
     {
       id: "rarity",
       header: m.rarity(),

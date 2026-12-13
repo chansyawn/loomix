@@ -32,6 +32,9 @@ const ImageOwnerKindSchema = z.enum([
   "vignette",
   "hairColorGroup",
   "hairColorBlock",
+  "roads",
+  "decalGroups",
+  "decals",
 ]);
 export interface ImageOwner {
   kind: z.infer<typeof ImageOwnerKindSchema>;

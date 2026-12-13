@@ -17,6 +17,10 @@ export const pages = {
     m.seo_catalog_title({ category: m.nav_miscellaneous() }),
     m.seo_miscellaneous(),
   ],
+  "/construction": (m) => [
+    m.seo_catalog_title({ category: m.nav_construction() }),
+    m.seo_construction(),
+  ],
   "/neighbors": (m) => [m.seo_catalog_title({ category: m.nav_neighbors() }), m.seo_neighbors()],
   "/starsea": (m) => [m.seo_catalog_title({ category: m.search_islet() }), m.seo_starsea()],
   "/vignettes": (m) => [m.seo_catalog_title({ category: m.nav_vignettes() }), m.seo_vignettes()],
@@ -25,7 +29,8 @@ export const pages = {
   "/fertilizer": (m) => [m.fertilizer_calculator(), m.seo_fertilizer()],
 } satisfies Partial<Record<keyof FileRoutesByTo, (m: Messages) => [string, string]>>;
 
-export type DetailPath = `/${"omnidex" | "neighbors" | "islets" | "vignettes"}/${number}`;
+export type DetailPath =
+  `/${"omnidex" | "neighbors" | "islets" | "vignettes" | "construction/road" | "construction/decal-group"}/${number}`;
 export type PagePath = keyof typeof pages | ShopPath | DetailPath;
 
 export function canonicalUrl(path: PagePath, locale: Locale) {

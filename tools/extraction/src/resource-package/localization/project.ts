@@ -118,6 +118,8 @@ export function createDatasetProjection(
       }
     }
     projectCatalog(result, locale);
+    for (const key of ["roads", "decalGroups", "decals"] as const)
+      for (const entry of result.construction[key]) name(`construction.${key}`, entry);
     const slots = tables.byId(profile.roots.neighborOutfitSlots);
     for (const item of result.catalog.items) {
       if (item.kind === "neighborOutfit") {
