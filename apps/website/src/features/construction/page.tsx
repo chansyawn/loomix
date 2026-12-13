@@ -33,7 +33,9 @@ function presentation(view: ConstructionView): ListPresentation<ConstructionView
     searchLabel: m.search_name({ label }),
     placeholder: m.filter_search_text({ label }),
     options: recordSort.options(),
-    ...(view === "roads" ? itemDisplayPresentation() : decalGroupPresentation),
+    ...(view === "roads"
+      ? itemDisplayPresentation({ showSubtitle: false })
+      : decalGroupPresentation),
     virtualCardSize: undefined,
   };
 }
@@ -44,7 +46,6 @@ function columns(view: ConstructionView) {
     textColumn<Row>("shops", m.nav_shops(), 170, (row) =>
       row.shops.map((shop) => shop.name).join(m.list_separator()),
     ),
-    textColumn<Row>("purchase", m.purchase_offer(), 180, (row) => row.price),
   );
   if (view === "decalGroups")
     columns.push(
@@ -90,12 +91,7 @@ export function ConstructionPage({
       columns={columns(search.view)}
       renderCard={(row) =>
         row.view === "roads" ? (
-          <ItemDisplayCard
-            item={row}
-            destination={destination(row)}
-            imageSize="compact"
-            subtitle={row.price}
-          />
+          <ItemDisplayCard item={row} destination={destination(row)} imageSize="compact" />
         ) : (
           <DecalGroupCard group={row} match={row.match} />
         )
