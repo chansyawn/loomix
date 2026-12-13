@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { useState } from "react";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { shopLocation } from "@/features/shops/location";
 import { CompactSellValue, MissingPrice } from "@/features/shops/price-values";
@@ -21,11 +21,8 @@ import {
 } from "@/ui/components/select";
 import type { RecipeIngredient as IngredientSummary } from "./detail";
 import type { IngredientSellPrices } from "./ingredient-prices";
-import {
-  gameplayAnchor,
-  useGameplayAccordion,
-} from "@/features/omnidex/entry-detail/gameplay-anchors";
-import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
+import { useGameplayAccordion } from "@/features/omnidex/entry-detail/gameplay-anchors";
+import { gameplayAnchor, omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import {
   recipeCandidateQuery,
   recipeCandidateSortOptions,
@@ -147,8 +144,8 @@ export function DishRecipeSlots({
   const sortOptions = (Object.keys(recipeCandidateSortOptions) as RecipeCandidateSort[]).map(
     (value) => ({ value, label: recipeCandidateSortOptions[value]() }),
   );
-  const [keyword, setKeyword] = useState("");
-  const [sort, setSort] = useState<RecipeCandidateSort>("original");
+  const [keyword, setKeyword] = useReadingState("keyword", "");
+  const [sort, setSort] = useReadingState("sort", "original");
   const searching = keyword.trim() !== "";
   const query = recipeCandidateQuery(keyword, sort, (id) => prices?.byItem[id]?.price);
   const matchesByPosition = new Map(

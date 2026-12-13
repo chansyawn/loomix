@@ -20,7 +20,7 @@ const use: GameplayUse = {
   key: 1,
   name: "示例",
   image: null,
-  destination: omnidexEntryLocation({ id: 1 }),
+  destination: { ...omnidexEntryLocation({ id: 1 }), hash: "slot-1" },
 };
 
 test("同一食材匹配多个槽位时，烹饪用途只链接一次菜肴详情", () => {
@@ -36,6 +36,7 @@ test("同一食材匹配多个槽位时，烹饪用途只链接一次菜肴详�
         recipeFixture(900, [
           recipeSlot(categoryExpression(12), [2]),
           recipeSlot(categoryExpression(12), [2], 2),
+          { kind: "item", position: 3, itemId: 2 },
         ]),
       ],
       series: [],
@@ -44,7 +45,12 @@ test("同一食材匹配多个槽位时，烹饪用途只链接一次菜肴详�
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
 
   expect(omnidexGameplayUses(data, 2).cooking).toEqual([
-    { key: 900, name: "菜肴900", image: null, destination: omnidexEntryLocation({ id: 900 }) },
+    {
+      key: 900,
+      name: "菜肴900",
+      image: null,
+      destination: { ...omnidexEntryLocation({ id: 900 }), hash: "dish-recipe" },
+    },
   ]);
 });
 
@@ -52,6 +58,7 @@ test("同时匹配摆放物和承载物时，小栖地用途只链接一次布�
   const item = { ...material(2), tagIds: [10] };
   const template = vignette();
   template.requirements[0]!.support = { allTagIds: [10] };
+  template.requirements[0]!.quantity.displayed = 2;
   const { catalog, gameplayTags } = catalogFixture();
   catalog.items.push(item);
   gameplayTags.tags.push({ id: 10, internalName: "矮桌", displayName: null, parentId: null });
@@ -62,9 +69,21 @@ test("同时匹配摆放物和承载物时，小栖地用途只链接一次布�
       key: template.id,
       name: template.name,
       image: data.index.image(template.illustration),
-      destination: { to: "/vignettes/$id", params: { id: String(template.id) } },
+      destination: {
+        to: "/vignettes/$id",
+        params: { id: String(template.id) },
+        hash: "vignette-requirements",
+      },
     },
   ]);
+  const hash = () =>
+    vignetteGameplayUses(data, item, { templates: [template], fallbackItems: [] })[0].destination
+      .hash;
+  template.requirements[0]!.target = { itemId: 3 };
+  expect(hash()).toBe("vignette-support-1");
+  template.requirements[0]!.target = { itemId: 2 };
+  template.requirements[0]!.support = null;
+  expect(hash()).toBe("requirement-1");
 });
 
 test("仅返回当前物品有命中的用途分类", () => {

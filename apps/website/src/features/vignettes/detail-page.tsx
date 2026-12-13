@@ -2,6 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { omnidexRelationEntry } from "../omnidex/detail-relations";
+import { vignetteRequirementsAnchor } from "../omnidex/entry-location";
 import { textField, quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { VignetteRequirements } from "./requirements";
@@ -12,7 +13,7 @@ import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
   const sections: DetailSection[] = [
     {
-      id: "vignette-requirements",
+      id: vignetteRequirementsAnchor,
       title: m.vignette_requirements(),
       count: entry.requirements.length,
       content: (

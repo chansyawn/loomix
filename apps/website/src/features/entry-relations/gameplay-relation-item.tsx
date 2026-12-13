@@ -9,6 +9,15 @@ import { rarityNames, rarityThumbnailBackgrounds } from "@/features/omnidex/rari
 
 type RelationItemMedia = string | null | ReactElement;
 
+export type RelationGridEntry = Pick<
+  RelationItemContentProps,
+  "name" | "media" | "thumbnailSize"
+> & {
+  key: number;
+  destination?: LinkComponentProps<"a">;
+  quantity?: number;
+};
+
 type RelationItemContentProps = {
   name: string;
   media?: RelationItemMedia;
@@ -34,16 +43,23 @@ export function GameplayRelationItem({
   destination,
   variant = "default",
   trailing,
+  quantity,
   ...contentProps
 }: RelationItemContentProps & {
   destination?: LinkComponentProps<"a">;
   variant?: "default" | "inline";
   trailing?: ReactNode;
+  quantity?: number;
 }) {
   const state = use(RelationLinkState);
   const link = destination && { ...destination, state: state ?? destination.state };
   const hasTrailing = trailing != null && typeof trailing !== "boolean";
-  const content = <RelationItemContent {...contentProps} layout={variant} />;
+  const content = (
+    <>
+      <RelationItemContent {...contentProps} layout={variant} />
+      {quantity !== undefined && <RelationQuantity value={quantity} />}
+    </>
+  );
   const inlineClass =
     "inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5 text-sm/6 whitespace-nowrap";
   const mainClass =

@@ -1,23 +1,22 @@
 import { useRouterState } from "@tanstack/react-router";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect } from "react";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { wikiScrollSelector } from "@/features/wiki-pages/wiki-scroll";
-
-export type GameplayAnchorKind = "slot" | "requirement" | "vignette-support";
-
-export function gameplayAnchor(kind: GameplayAnchorKind, id: number) {
-  return `${kind}-${id}`;
-}
+import { gameplayAnchor } from "../entry-location";
 
 export function useGameplayAccordion(
-  kind: GameplayAnchorKind,
+  kind: "slot" | "requirement",
   ids: readonly number[],
   keyword: string,
   matches: ReadonlyMap<number, readonly unknown[]>,
 ) {
   const hash = useRouterState({ select: (state) => state.location.hash });
-  const target = ids.map((id) => gameplayAnchor(kind, id)).find((anchor) => anchor === hash);
+  const target = ids.some((id) => gameplayAnchor(kind, id) === hash) ? hash : undefined;
   const invalidAnchor = hash.startsWith(`${kind}-`) && !target;
-  const [expansion, setExpansion] = useState({ hash, value: target ? [target] : [] });
+  const [expansion, setExpansion] = useReadingState("accordion", {
+    hash,
+    value: target ? [target] : [],
+  });
   if (hash !== expansion.hash) {
     let value = expansion.value;
     if (invalidAnchor) value = [];
@@ -28,7 +27,7 @@ export function useGameplayAccordion(
     if (invalidAnchor) document.querySelector(wikiScrollSelector)?.scrollTo(0, 0);
   }, [hash, invalidAnchor]);
   const search = keyword.trim();
-  const [manual, setManual] = useState<{ search: string; hash: string; value?: string[] }>({
+  const [manual, setManual] = useReadingState("searchExpansion", {
     search,
     hash,
   });

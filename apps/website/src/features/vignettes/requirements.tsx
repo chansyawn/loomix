@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { m } from "@/paraglide/messages.js";
 import {
   Accordion,
@@ -8,11 +8,8 @@ import {
 } from "@/ui/components/accordion";
 import { SearchInput } from "@/ui/components/search-input";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import {
-  gameplayAnchor,
-  useGameplayAccordion,
-} from "@/features/omnidex/entry-detail/gameplay-anchors";
-import { relatedItemLocation } from "@/features/omnidex/entry-location";
+import { useGameplayAccordion } from "@/features/omnidex/entry-detail/gameplay-anchors";
+import { gameplayAnchor, relatedItemLocation } from "@/features/omnidex/entry-location";
 import {
   GameplayRelationItem,
   RelationQuantity,
@@ -30,7 +27,7 @@ function PlacementItem({ item, quantity }: { item: DisplayItem; quantity?: numbe
       name={item.name}
       media={cardFaceMedia(item.image, item.card?.face)}
       note={destination ? undefined : m.no_entry()}
-      trailing={quantity !== undefined && <RelationQuantity value={quantity} />}
+      quantity={quantity}
       variant={quantity === undefined ? "default" : "inline"}
       destination={destination}
     />
@@ -72,7 +69,7 @@ function PlacementNotes({ requirement, position }: { requirement: Requirement; p
 }
 
 export function VignetteRequirements({ requirements }: { requirements: Requirement[] }) {
-  const [keyword, setKeyword] = useState("");
+  const [keyword, setKeyword] = useReadingState("keyword", "");
   const search = keyword.trim();
   const matches = createNameMatcher(search);
   const positions = requirements.map((_, index) => index + 1);

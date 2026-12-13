@@ -49,7 +49,7 @@ export function indexFurnitureUses(data: FurnitureData) {
     for (const card of furniture.inspoCards)
       for (const { itemId, quantity } of card.craftingMaterials ?? []) {
         const recipes = uses.get(itemId) ?? [];
-        recipes.push({ id: card.id, name: card.name, quantity });
+        recipes.push({ id: card.id, quantity });
         uses.set(itemId, recipes);
       }
     for (const [itemId, recipes] of uses) {

@@ -13,7 +13,7 @@ export type FurnitureItem = TaggedRecord & {
 
 export type FurnitureMaterialUse = {
   furniture: FurnitureItem;
-  recipes: { id: number; name: string; quantity: number }[];
+  recipes: { id: number; quantity: number }[];
 };
 
 export type FurnitureRow = Omit<FurnitureItem, "inspoCards"> | FurnitureSet;

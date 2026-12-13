@@ -40,9 +40,9 @@ test("反查按模板汇总摆放物和承载物，忽略参考物品和摆放�
   );
   expect(match?.template.id).toBe(template.id);
   expect(match?.conditions.map(({ position, role }) => [position, role])).toEqual([
-    [1, "摆放物"],
-    [1, "承载物"],
-    [2, "承载物"],
+    [1, "placement"],
+    [1, "support"],
+    [2, "support"],
   ]);
   expect(others).toEqual([]);
   expect(findVignetteUses([template], reference(2), tagIndex)).toEqual([]);

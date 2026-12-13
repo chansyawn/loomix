@@ -9,12 +9,8 @@ import type { IngredientTag, IngredientTagFilterSource, IngredientTagSource } fr
 import { cardSummary } from "@/features/omnidex/data/entry";
 import { indexIngredientTagNodes } from "./tag-source";
 
-export type IngredientCondition = {
-  position: number;
-  label: string;
-};
 type DishSummary = Pick<DishItem, "id" | "name" | "image">;
-export type IngredientDishMatch = { dish: DishSummary; conditions: IngredientCondition[] };
+export type IngredientDishMatch = { dish: DishSummary; positions: number[] };
 export type IngredientUsage = {
   tags: IngredientTag[];
   dishes: IngredientDishMatch[];
@@ -28,20 +24,15 @@ export type IngredientsData = {
 
 type MatchIndex = Map<number, Map<number, IngredientDishMatch>>;
 
-function addMatch(
-  index: MatchIndex,
-  id: number,
-  dish: DishSummary,
-  condition: IngredientCondition,
-): void {
+function addMatch(index: MatchIndex, id: number, dish: DishSummary, position: number): void {
   let matches = index.get(id);
   if (!matches) {
     matches = new Map();
     index.set(id, matches);
   }
   const previous = matches.get(dish.id);
-  if (previous) previous.conditions.push(condition);
-  else matches.set(dish.id, { dish, conditions: [condition] });
+  if (previous) previous.positions.push(position);
+  else matches.set(dish.id, { dish, positions: [position] });
 }
 
 function flattenIndex(index: MatchIndex): Map<number, IngredientDishMatch[]> {
@@ -67,13 +58,11 @@ export function buildIngredientsData(view: {
     const candidates = new Set<number>();
     const summary = { id: dish.id, name: dish.name, image: dish.image };
     for (const slot of dish.slots) {
-      const tagLabel =
-        slot.kind === "tags" ? ingredientConditionLabel(slot.expression, tagSource.byId) : null;
       for (const id of new Set(recipeSlotItemIds(slot))) {
         const item = view.ingredientItemsById.get(id);
         if (!item || item.browsable === false) continue;
         itemsById.set(id, item);
-        addMatch(byItem, id, summary, { position: slot.position, label: tagLabel ?? item.name });
+        addMatch(byItem, id, summary, slot.position);
         candidates.add(id);
       }
     }

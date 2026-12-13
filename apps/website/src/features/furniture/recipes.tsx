@@ -1,9 +1,6 @@
 import { m } from "@/paraglide/messages.js";
-import { relatedItemLocation } from "@/features/omnidex/entry-location";
-import {
-  GameplayRelationItem,
-  RelationQuantity,
-} from "@/features/entry-relations/gameplay-relation-item";
+import { gameplayAnchor, relatedItemLocation } from "@/features/omnidex/entry-location";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import type { FurnitureDetail } from "./detail";
 
@@ -13,7 +10,7 @@ export function FurnitureRecipes({ recipes }: { recipes: Recipe[] }) {
   return (
     <ul className="grid min-w-0 gap-4">
       {recipes.map(({ id, name, craftingMaterials, craftingMaterialsIncomplete }) => (
-        <li key={id} className="grid min-w-0 gap-2">
+        <li key={id} id={gameplayAnchor("recipe", id)} className="grid min-w-0 gap-2">
           {recipes.length > 1 && <h3 className="text-sm font-medium">{name}</h3>}
           {craftingMaterials === null ? (
             <p className="text-sm text-muted-foreground">{m.materials_unconfirmed()}</p>
@@ -29,7 +26,7 @@ export function FurnitureRecipes({ recipes }: { recipes: Recipe[] }) {
                     <GameplayRelationItem
                       name={item.name}
                       media={cardFaceMedia(item.image, item.card?.face)}
-                      trailing={<RelationQuantity value={quantity} />}
+                      quantity={quantity}
                       note={destination ? undefined : m.no_entry()}
                       destination={destination}
                     />

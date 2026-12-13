@@ -4,7 +4,6 @@ import {
   DetailTitleMetadata,
   type DetailField,
 } from "@/features/wiki-pages/detail-page/detail-fields";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
@@ -32,19 +31,12 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
       sections.push({
         id,
         title,
-        count: items.length,
-        previewGrid: {
-          rows: 4,
-          items: items.map((item) => (
-            <li key={item.id} className="min-w-0">
-              <GameplayRelationItem
-                name={item.name}
-                media={cardFaceMedia(item.image, item.card?.face)}
-                destination={relatedItemLocation(item)}
-              />
-            </li>
-          )),
-        },
+        relations: items.map((item) => ({
+          key: item.id,
+          name: item.name,
+          media: cardFaceMedia(item.image, item.card?.face),
+          destination: relatedItemLocation(item),
+        })),
       });
   }
   return (

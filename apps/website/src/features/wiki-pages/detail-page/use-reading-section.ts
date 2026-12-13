@@ -1,5 +1,6 @@
-import { useEffect, useState, type RefObject } from "react";
-import { anchorScrollTop, findWikiScroll } from "@/features/wiki-pages/wiki-scroll";
+import { useElementScrollRestoration } from "@tanstack/react-router";
+import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
+import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
 
 function anchorOffset(target: HTMLElement) {
   return Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
@@ -19,6 +20,29 @@ export function useReadingSection({
   revisit: number;
 }) {
   const [activeId, setActiveId] = useState<string>();
+  const restore = useElementScrollRestoration({ id: wikiScrollId });
+
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    const scrollport = findWikiScroll(content);
+    if (!content || !scrollport || !hash || restore) return;
+    const target = content.querySelector<HTMLElement>(`#${CSS.escape(hash)}`);
+    if (!target) return;
+    scrollport.scrollTop = anchorScrollTop(scrollport, target);
+    if (
+      target.hasAttribute("data-detail-section") ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const animation = target.animate(
+      [
+        { backgroundColor: "color-mix(in srgb, var(--accent) 60%, transparent)" },
+        { backgroundColor: getComputedStyle(target).backgroundColor },
+      ],
+      { duration: 1600, easing: "ease-out" },
+    );
+    return () => animation.cancel();
+  }, [contentRef, hash, historyKey, restore, revisit]);
 
   useEffect(() => {
     const content = contentRef.current;

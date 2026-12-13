@@ -3,6 +3,9 @@ import { Menu } from "@base-ui/react/menu";
 import { ListIcon } from "lucide-react";
 import { cloneElement, Fragment, type ReactElement } from "react";
 import { Button } from "@/ui/components/button";
+import { SearchInput } from "@/ui/components/search-input";
+import { filterRelations, relationSearchThreshold } from "@/features/entry-relations/model";
+import { useReadingState } from "./reading-state";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -91,13 +94,33 @@ export function DetailNavMenu({ groups }: { groups: readonly DetailNavigation[] 
 }
 
 export function DetailNavGroup({ title, label = title, lists, notice }: DetailNavigation) {
+  const [keyword, setKeyword] = useReadingState("keyword", "", `navigation-${lists[0]?.key}`);
+  const searchable = lists.some(
+    (list) => list.label && list.items.length >= relationSearchThreshold,
+  );
+  const visible =
+    searchable && keyword.trim()
+      ? lists.flatMap((list) => {
+          const items = filterRelations(list.items, keyword, (item) => item.label);
+          return items.length ? [{ ...list, items }] : [];
+        })
+      : lists;
   return (
     <nav
       aria-label={label}
       className={`${groupClass} not-first:border-t not-first:border-border/50 not-first:pt-2`}
     >
       <p className={`${headingClass} px-2 py-1`}>{title}</p>
-      {lists.map((list) => (
+      {searchable && (
+        <SearchInput
+          ariaLabel={m.search_name({ label: title })}
+          placeholder={m.search()}
+          value={keyword}
+          onValueChange={setKeyword}
+        />
+      )}
+      {!visible.length && <p className={noteClass}>{m.list_no_matches({ title })}</p>}
+      {visible.map((list) => (
         <div key={list.key} className={listClass}>
           {list.label && <p className={`${listHeadingClass} px-2 py-1`}>{list.label}</p>}
           <ul className={listClass} aria-label={list.label}>

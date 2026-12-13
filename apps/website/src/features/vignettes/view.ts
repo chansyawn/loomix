@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog, ListedItem } from "@loomix/schema/catalog";
-import { createGameplayTagIndex, tagLabel, type GameplayTags } from "@loomix/schema/gameplay-tags";
+import { createGameplayTagIndex, type GameplayTags } from "@loomix/schema/gameplay-tags";
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Vignette, Vignettes } from "@loomix/schema/vignettes";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
@@ -10,6 +10,7 @@ import { createCardProjector, type CardReference } from "../omnidex/cards/data";
 import { neighborAvatar } from "../neighbors/portrait";
 import {
   createRequirementMatcher,
+  requirementTagLabel,
   resolveRequirementSize,
   type RequirementSize,
   type RequirementTarget,
@@ -201,9 +202,7 @@ export function toVignetteDetail(
   function describeTargetName(target: RequirementTarget) {
     return "itemId" in target
       ? (describeItemId(target.itemId)?.name ?? m.unknown_item())
-      : target.allTagIds
-          .map((tagId) => tagLabel(tagIndex.get(tagId)))
-          .join(` ${m.operator_and()} `);
+      : requirementTagLabel(target.allTagIds, tagIndex);
   }
 
   const { rowInstructions, unassignedItemRules } = describePlacement(template, describeTargetName);

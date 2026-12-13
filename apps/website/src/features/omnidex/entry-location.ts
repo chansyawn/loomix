@@ -9,6 +9,12 @@ export const omnidexEntryPath = "/omnidex/$id";
 export const omnidexEntryRouteId = "/omnidex_/$id";
 export const dishRecipeAnchor = "dish-recipe";
 export const furnitureRecipesAnchor = "furniture-recipes";
+export const vignetteRequirementsAnchor = "vignette-requirements";
+export type GameplayAnchorKind = "slot" | "requirement" | "vignette-support" | "recipe";
+
+export function gameplayAnchor(kind: GameplayAnchorKind, id: number) {
+  return `${kind}-${id}`;
+}
 export const plantDropsAnchor = "plant-drops";
 export const omnidexCardChapters = {
   inspoCard: {

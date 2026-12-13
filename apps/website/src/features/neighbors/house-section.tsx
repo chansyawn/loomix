@@ -1,9 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { ArrowRightIcon } from "lucide-react";
-import {
-  GameplayRelationItem,
-  RelationQuantity,
-} from "@/features/entry-relations/gameplay-relation-item";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { relatedItemLocation } from "../omnidex/entry-location";
 import type { NeighborDetail } from "./data";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -40,7 +37,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
               <GameplayRelationItem
                 name={material.name}
                 media={material.image}
-                trailing={<RelationQuantity value={material.quantity} />}
+                quantity={material.quantity}
                 destination={relatedItemLocation({
                   id: material.itemId,
                   browsable: material.browsable,

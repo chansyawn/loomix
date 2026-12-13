@@ -4,7 +4,6 @@ import { OmnidexTitleMetadata, overviewFieldGroups } from "./overview-fields";
 import type { OmnidexEntryDetail } from "./omnidex-entry-detail";
 import { omnidexDetailImageAspect } from "../category";
 import { DetailPage } from "@/features/wiki-pages/detail-page/detail-page";
-import { anchorScrollTop, findWikiScroll, wikiScrollId } from "@/features/wiki-pages/wiki-scroll";
 import { clothingDetailPresentation } from "@/features/clothing/detail-presentation";
 import type { HairDyeingRegion } from "@/features/clothing/hair-dyeing";
 import { creaturesDetailPresentation } from "@/features/creatures/detail-presentation";
@@ -30,8 +29,6 @@ import { paymentShopFields, priceFields } from "./price-fields";
 import type { CardDetailsIndex } from "./card-data";
 import type { IngredientSellPrices } from "@/features/dishes/ingredient-prices";
 import { FlowerDyeingResults } from "@/features/hair-dyeing/flower-dyeing-results";
-import { useElementScrollRestoration, useRouterState } from "@tanstack/react-router";
-import { useLayoutEffect, useRef } from "react";
 
 export function OmnidexEntryPage({
   entry,
@@ -46,26 +43,7 @@ export function OmnidexEntryPage({
   related,
   hairDyeing,
 }: OmnidexDetailDocument) {
-  const content = useRef<HTMLDivElement>(null);
-  const restore = useElementScrollRestoration({ id: wikiScrollId });
   const origin = useOmnidexOrigin();
-  const { hash, historyKey } = useRouterState({
-    select: ({ location }) => ({ hash: location.hash, historyKey: location.state.__TSR_key }),
-    structuralSharing: true,
-  });
-  const landedChapter = useRef<{ hash: string; historyKey?: string } | undefined>(undefined);
-  useLayoutEffect(() => {
-    if (
-      !hash ||
-      (landedChapter.current?.hash === hash && landedChapter.current.historyKey === historyKey)
-    )
-      return;
-    const target = content.current?.querySelector<HTMLElement>(`#${CSS.escape(hash)}`);
-    if (!target?.hasAttribute("data-detail-section")) return;
-    landedChapter.current = { hash, historyKey };
-    const scrollport = findWikiScroll(content.current);
-    if (scrollport && !restore) scrollport.scrollTop = anchorScrollTop(scrollport, target);
-  }, [hash, historyKey, restore]);
   const presentation = omnidexDetailPresentation(
     model,
     overview.detailTags,
@@ -129,32 +107,28 @@ export function OmnidexEntryPage({
       ),
     });
   return (
-    <div ref={content}>
-      <DetailPage
-        image={image}
-        imageAspect={omnidexDetailImageAspect(entry)}
-        title={entry.name}
-        titleLeading={entry.rarity !== null && <RarityMarker rarity={entry.rarity} />}
-        titleMetadata={
-          <OmnidexTitleMetadata row={entry} classification={classification} overview={overview} />
-        }
-        description={
-          !related?.fertilizer.product &&
-          entry.description && (
-            <p className="text-sm/7 whitespace-pre-line text-muted-foreground">
-              {entry.description}
-            </p>
-          )
-        }
-        fieldGroups={groups}
-        sections={detailSections}
-        relatedNavigation={
-          entry.memberKind
-            ? undefined
-            : omnidexEntryNavigation(model.navigation, origin, presentation)
-        }
-      />
-    </div>
+    <DetailPage
+      image={image}
+      imageAspect={omnidexDetailImageAspect(entry)}
+      title={entry.name}
+      titleLeading={entry.rarity !== null && <RarityMarker rarity={entry.rarity} />}
+      titleMetadata={
+        <OmnidexTitleMetadata row={entry} classification={classification} overview={overview} />
+      }
+      description={
+        !related?.fertilizer.product &&
+        entry.description && (
+          <p className="text-sm/7 whitespace-pre-line text-muted-foreground">{entry.description}</p>
+        )
+      }
+      fieldGroups={groups}
+      sections={detailSections}
+      relatedNavigation={
+        entry.memberKind
+          ? undefined
+          : omnidexEntryNavigation(model.navigation, origin, presentation)
+      }
+    />
   );
 }
 
