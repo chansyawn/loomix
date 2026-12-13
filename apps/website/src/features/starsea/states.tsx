@@ -1,3 +1,4 @@
+import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
@@ -11,7 +12,7 @@ export function StarseaListLoading() {
   const search = starseaSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const { layout } = useListLayout(search.layout);
+  const { layout } = useListLayout();
   const { toolbar, grid, card } = starseaListPresentation();
   return (
     <ListLoading
@@ -23,6 +24,7 @@ export function StarseaListLoading() {
         ...toolbar,
         layout,
         query: search.q,
+        sort: { value: search.sort, options: nameSort.options() },
         filters: <Skeleton aria-hidden="true" className="h-8 w-36" />,
       }}
     />

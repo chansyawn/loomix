@@ -58,6 +58,7 @@ const config = defineConfig(({ mode, command }) => {
         },
       },
     },
+    test: { setupFiles: ["./src/features/name-search/setup.ts"] },
     resolve: { tsconfigPaths: true },
     plugins: lazyPlugins(() => {
       // 任务发现也会加载本文件，资源与监控配置只在启动实际 Vite 环境时解析。

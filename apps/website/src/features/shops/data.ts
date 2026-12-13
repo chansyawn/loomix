@@ -15,7 +15,7 @@ import {
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import { omnidexCategory, type OmnidexCategory } from "@/features/omnidex/category";
 import { createCardProjector, type CardReference } from "@/features/omnidex/cards/data";
-import { indexListedItems } from "@/features/omnidex/data/listed-items";
+import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-items";
 import { defaultShopId, shopOrder } from "./location";
 import { createSellPricePresenter, type SellDisplayPrice } from "./sell-price";
 import {
@@ -32,6 +32,7 @@ import {
 export type ShopRow = {
   id: number;
   name: string;
+  aliases?: string[];
   category: OmnidexCategory;
   clothing?: { category: Choice | null; wearer: "player" | "neighbor" };
   image: string | null;
@@ -97,6 +98,7 @@ export function buildShopData(
     const row: ShopRow = {
       id: item.id,
       name: item.name,
+      ...itemAliases(item, card && items.get(card.targetId)),
       category: omnidexCategory(item),
       clothing:
         data.shop.id === "neighborWardrobe" &&

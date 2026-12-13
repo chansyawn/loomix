@@ -58,10 +58,10 @@ describe("候选食材查询", () => {
 
   it("支持稀有度和名字双向排序，保留普通稀有度并将未知稀有度置末", () => {
     expect(ids(recipeCandidateQuery("", "rarity-asc", () => undefined)(candidates))).toEqual([
-      2, 1, 5, 3, 4,
+      2, 3, 1, 5, 4,
     ]);
     expect(ids(recipeCandidateQuery("", "rarity-desc", () => undefined)(candidates))).toEqual([
-      1, 5, 3, 2, 4,
+      3, 1, 5, 2, 4,
     ]);
     expect(ids(recipeCandidateQuery("", "name-asc", () => undefined)(candidates))).toEqual([
       1, 5, 2, 3, 4,

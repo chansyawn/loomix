@@ -38,17 +38,11 @@ export function ShopPage({
   const { rows, counts } = queryShopPrices(data, selection);
   const change = (patch: Partial<ShopSearch>, replace?: boolean) =>
     onChange({ ...selection, ...patch }, replace);
-  const clearFilters = () => change({ q: "", category: "", quote: "", wearer: "" });
+  const emptyFilters = { category: "", quote: "", wearer: "" } as const;
   const category = filters.categories.find(({ value }) => value === selection.category);
   const quote = filters.quotes.find(({ value }) => value === selection.quote);
   const wearer = filters.wearers.find(({ value }) => value === selection.wearer);
   const chips: FilterChip[] = [];
-  if (selection.q.trim())
-    chips.push({
-      key: "q",
-      label: m.search_chip({ query: selection.q }),
-      remove: () => change({ q: "" }),
-    });
   if (category)
     chips.push({
       key: "category",
@@ -81,7 +75,7 @@ export function ShopPage({
         total={rows.length}
         unit={m.label_unit_items()}
         chips={chips}
-        onClear={chips.length ? clearFilters : undefined}
+        onClear={() => change(emptyFilters)}
       />
       {rows.length > 0 ? (
         <ShopPriceTable
@@ -92,7 +86,7 @@ export function ShopPage({
           onSort={change}
         />
       ) : data.rowsByItemId.size ? (
-        <ListEmpty title={m.search_item()} onClear={clearFilters} />
+        <ListEmpty title={m.search_item()} onClear={() => change({ ...emptyFilters, q: "" })} />
       ) : (
         <PageEmpty title={m.shop_no_prices()} />
       )}

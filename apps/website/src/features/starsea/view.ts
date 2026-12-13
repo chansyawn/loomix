@@ -4,7 +4,7 @@ import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Starsea } from "@loomix/schema/starsea";
 import { neighborAvatar } from "../neighbors/portrait";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
-import { indexListedItems } from "../omnidex/data/listed-items";
+import { indexListedItems, itemAliases } from "../omnidex/data/listed-items";
 import { createCardProjector } from "../omnidex/cards/data";
 
 type Islet = Starsea["islets"][number];
@@ -181,14 +181,16 @@ export function toIsletDetail(
       ids?.flatMap((id) => {
         const item = items.get(id);
         if (!item) return [];
+        const card = projectCard(item);
         return [
           {
             id,
             name: item.name,
+            ...itemAliases(item, card && items.get(card.targetId)),
             image: image(item.image),
             rarity: item.rarity,
             browsable: hasCatalogItemDetail(item),
-            card: projectCard(item),
+            card,
           },
         ];
       }) ?? null

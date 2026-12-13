@@ -5,6 +5,9 @@ import { m } from "@/paraglide/messages.js";
 import { z } from "zod";
 
 export const sortLabels = {
+  price: m.sell_price,
+  basePrice: m.base_sell_price,
+  points: m.fertilizer_points,
   name: m.name,
   rarity: m.rarity,
   kind: m.type,
@@ -25,20 +28,10 @@ export function defineSort(...fields: Field[]) {
   for (const field of fields) keys.push(`${field}-asc`, `${field}-desc`);
   return {
     schema: z.enum(keys).catch("original").default("original"),
-    options: () =>
-      Object.fromEntries(
-        keys.map((key) => {
-          if (key === "original") return [key, m.sort_original()];
-          const [field, direction] = key.split("-");
-          return [
-            key,
-            m.filter_chip({
-              group: sortLabels[field as Field](),
-              value: direction === "asc" ? m.ascending() : m.descending(),
-            }),
-          ];
-        }),
-      ),
+    options: () => ({
+      original: m.sort_original(),
+      ...Object.fromEntries(fields.map((field) => [field, sortLabels[field]()])),
+    }),
   };
 }
 export function listControls<Query extends { q: string; sort: ListSort }>(
@@ -56,6 +49,7 @@ export function listControls<Query extends { q: string; sort: ListSort }>(
   };
 }
 
+export const nameSort = defineSort("name");
 export const recordSort = defineSort("name", "rarity");
 export const collectionSort = defineSort("name", "rarity", "members");
 
@@ -74,6 +68,10 @@ export function sortRecords<T extends { name: string; rarity?: number | null }>(
         ? (row: T) => row.rarity
         : fields[key as Field];
   if (!read) return rows;
+  return sortBy(rows, read, direction === "desc");
+}
+
+export function sortBy<Row>(rows: Row[], read: (row: Row) => SortValue, descending: boolean) {
   const collator = new Intl.Collator(getLocale(), { numeric: true });
   return rows.sort((left, right) => {
     const first = read(left);
@@ -84,7 +82,7 @@ export function sortRecords<T extends { name: string; rarity?: number | null }>(
       typeof first === "number" && typeof second === "number"
         ? first - second
         : collator.compare(String(first), String(second));
-    return direction === "desc" ? -result : result;
+    return descending ? -result : result;
   });
 }
 
@@ -107,7 +105,7 @@ export function recordTableSorting(
   const value = tableSorting(sort);
   return {
     value,
-    canSort: (id: string) => Object.hasOwn(options, `${id}-asc`),
+    canSort: (id: string) => id !== "original" && Object.hasOwn(options, id),
     onChange: (update: SortingState | ((previous: SortingState) => SortingState)) =>
       onChange(listSort(typeof update === "function" ? update(value) : update)),
   };

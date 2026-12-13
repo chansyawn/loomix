@@ -1,4 +1,4 @@
-import { recordTableSorting } from "../omnidex/sort";
+import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
@@ -11,7 +11,7 @@ import type { NeighborsData } from "./data";
 import { neighborColumns, neighborsListPresentation } from "./list-presentation";
 import { NeighborCard } from "./neighbor-card";
 import { queryNeighbors } from "./query";
-import { neighborSort, neighborsSearchSchema, type NeighborsSearch } from "./search";
+import { neighborsSearchDefaults, neighborsSearchSchema, type NeighborsSearch } from "./search";
 
 type SearchUpdate = NeighborsSearch | ((previous: NeighborsSearch) => NeighborsSearch);
 export function NeighborsPage({
@@ -26,23 +26,27 @@ export function NeighborsPage({
   const { rows: results, counts } = queryNeighbors(data, search);
   const update = (patch: Partial<NeighborsSearch>, replace = false) =>
     void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
-  const optionsForSort = neighborSort.options();
-  const clear = () => update({ q: "", galaxy: "" });
-  const layoutState = useListLayout(search.layout, (layout) => update({ layout }));
+  const { sort, sorting, clear, clearFilters } = listControls(
+    search,
+    () => neighborsSearchDefaults,
+    nameSort.options(),
+    update,
+  );
+  const layoutState = useListLayout();
   const { toolbar, grid, choice } = neighborsListPresentation();
   const options = data.galaxies;
   const selected = options.find((option) => option.value === search.galaxy);
-  const chips = choiceFilterChips(
-    { value: search.q, clear: () => update({ q: "" }) },
-    { label: selected?.label ?? "", clear: () => update({ galaxy: "" }) },
-  );
+  const chips = choiceFilterChips({
+    label: selected?.label ?? "",
+    clear: () => update({ galaxy: "" }),
+  });
   return (
     <ListPage layout={layoutState.layout} title={toolbar.title}>
       <ListToolbar
         {...toolbar}
         {...layoutState}
         query={search.q}
-        sort={{ value: search.sort, options: optionsForSort, onChange: (sort) => update({ sort }) }}
+        sort={sort}
         onQueryChange={(q, replace) => update({ q }, replace)}
         filters={
           <ListChoiceFilter
@@ -60,13 +64,13 @@ export function NeighborsPage({
         total={results.length}
         unit={m.label_unit_neighbors()}
         chips={chips}
-        onClear={clear}
+        onClear={clearFilters}
       />
       <ListResults
         layout={layoutState.layout}
-        resultKey={JSON.stringify([search.galaxy, search.q, search.sort])}
+        resultKey={JSON.stringify(search)}
+        sorting={sorting}
         rows={results}
-        sorting={recordTableSorting(search.sort, optionsForSort, (sort) => update({ sort }))}
         columns={neighborColumns()}
         getRowId={(neighbor) => String(neighbor.id)}
         label={m.neighbor_table()}

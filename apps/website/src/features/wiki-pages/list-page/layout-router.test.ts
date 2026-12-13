@@ -6,62 +6,188 @@ import {
   defaultParseSearch,
 } from "@tanstack/react-router";
 import { expect, test } from "vite-plus/test";
-import { neighborsSearchMiddleware, neighborsSearchSchema } from "@/features/neighbors/search";
-import { starseaSearchMiddleware, starseaSearchSchema } from "@/features/starsea/search";
-import { vignetteSearchMiddleware, vignetteSearchSchema } from "@/features/vignettes/search";
-import { resolveLayout } from "./layout";
-
+import { plantsSearchSchema, plantsSearchMiddleware } from "@/features/plants/search";
+import { dishesSearchSchema, dishesSearchMiddleware } from "@/features/dishes/search";
+import { clothingSearchSchema, clothingSearchMiddleware } from "@/features/clothing/search";
+import { creaturesSearchSchema, creaturesSearchMiddleware } from "@/features/creatures/search";
+import { furnitureSearchSchema, furnitureSearchMiddleware } from "@/features/furniture/search";
+import {
+  miscellaneousSearchSchema,
+  miscellaneousSearchMiddleware,
+} from "@/features/miscellaneous/search";
+import { omnidexSearchSchema, omnidexSearchMiddleware } from "@/features/omnidex/browse/search";
+import { neighborsSearchSchema, neighborsSearchMiddleware } from "@/features/neighbors/search";
+import { starseaSearchSchema, starseaSearchMiddleware } from "@/features/starsea/search";
+import { vignetteSearchSchema, vignetteSearchMiddleware } from "@/features/vignettes/search";
 const root = createRootRoute();
-const neighbors = createRoute({
-  getParentRoute: () => root,
-  path: "/neighbors",
-  validateSearch: neighborsSearchSchema,
-  search: { middlewares: [neighborsSearchMiddleware] },
-});
-const starsea = createRoute({
-  getParentRoute: () => root,
-  path: "/starsea",
-  validateSearch: starseaSearchSchema,
-  search: { middlewares: [starseaSearchMiddleware] },
-});
-const vignettes = createRoute({
-  getParentRoute: () => root,
-  path: "/vignettes",
-  validateSearch: vignetteSearchSchema,
-  search: { middlewares: [vignetteSearchMiddleware] },
-});
-const routeTree = root.addChildren([neighbors, starsea, vignettes]);
-const routes = [
+const routeTree = root.addChildren([
+  createRoute({
+    getParentRoute: () => root,
+    path: "/plants",
+    validateSearch: plantsSearchSchema,
+    search: { middlewares: [plantsSearchMiddleware] },
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/dishes",
+    validateSearch: dishesSearchSchema,
+    search: { middlewares: [dishesSearchMiddleware] },
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/clothing",
+    validateSearch: clothingSearchSchema,
+    search: { middlewares: [clothingSearchMiddleware] },
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/creatures",
+    validateSearch: creaturesSearchSchema,
+    search: { middlewares: [creaturesSearchMiddleware] },
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/furniture",
+    validateSearch: furnitureSearchSchema,
+    search: { middlewares: [furnitureSearchMiddleware] },
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/miscellaneous",
+    validateSearch: miscellaneousSearchSchema,
+    search: { middlewares: [miscellaneousSearchMiddleware] },
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/omnidex",
+    validateSearch: omnidexSearchSchema,
+    search: { middlewares: [omnidexSearchMiddleware] },
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/neighbors",
+    validateSearch: neighborsSearchSchema,
+    search: { middlewares: [neighborsSearchMiddleware] },
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/starsea",
+    validateSearch: starseaSearchSchema,
+    search: { middlewares: [starseaSearchMiddleware] },
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/vignettes",
+    validateSearch: vignetteSearchSchema,
+    search: { middlewares: [vignetteSearchMiddleware] },
+  }),
+]);
+test.each([
+  {
+    path: "/plants",
+    schema: plantsSearchSchema,
+    filter: { view: "seeds", series: ["2"], harvestCounts: ["3"] },
+  },
+  {
+    path: "/plants",
+    schema: plantsSearchSchema,
+    filter: { view: "stocks", categories: ["flowerPlant", "growthStage"] },
+  },
+  {
+    path: "/plants",
+    schema: plantsSearchSchema,
+    filter: { view: "series", flowerColors: ["20024"] },
+  },
+  { path: "/plants", schema: plantsSearchSchema, filter: { groups: ["301"] } },
+  {
+    path: "/dishes",
+    schema: dishesSearchSchema,
+    filter: { view: "ingredients", ingredientColors: ["21"], sort: "recipes-desc" },
+  },
+  { path: "/dishes", schema: dishesSearchSchema, filter: { view: "series", rarities: ["2"] } },
+  {
+    path: "/dishes",
+    schema: dishesSearchSchema,
+    filter: { minStrength: 0, maxStrength: 50, sort: "strength-asc" },
+  },
+  {
+    path: "/clothing",
+    schema: clothingSearchSchema,
+    filter: { view: "appearances", categories: ["508"] },
+  },
+  { path: "/clothing", schema: clothingSearchSchema, filter: { view: "outfits", rarities: ["1"] } },
+  {
+    path: "/clothing",
+    schema: clothingSearchSchema,
+    filter: { view: "neighborOutfit", categories: ["1"] },
+  },
+  {
+    path: "/clothing",
+    schema: clothingSearchSchema,
+    filter: { view: "toolSkins", rarities: ["2"] },
+  },
+  {
+    path: "/creatures",
+    schema: creaturesSearchSchema,
+    filter: { view: "series", rarities: ["2"] },
+  },
+  { path: "/furniture", schema: furnitureSearchSchema, filter: { view: "sets", rarities: ["2"] } },
+  {
+    path: "/miscellaneous",
+    schema: miscellaneousSearchSchema,
+    filter: { view: "utilities", rarities: ["1"] },
+  },
+  { path: "/omnidex", schema: omnidexSearchSchema, filter: { tags: ["1"], tagMode: "or" } },
   { path: "/neighbors", schema: neighborsSearchSchema, filter: { galaxy: "1" } },
   { path: "/starsea", schema: starseaSearchSchema, filter: { region: 12 } },
   { path: "/vignettes", schema: vignetteSearchSchema, filter: { site: "land" } },
-] as const;
-
-test.each(routes)(
-  "$path preserves explicit layouts through filter changes",
-  ({ path, schema, filter }) => {
-    const router = createRouter({
-      routeTree,
-      history: createMemoryHistory({ initialEntries: [path] }),
+] as const)("$path 只保留当前查询并省略默认值", ({ path, schema, filter }) => {
+  const router = createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: [path] }),
+  });
+  for (const q of ['花 & + # ? "', "123", "true"]) {
+    const input = { ...filter, q };
+    const search = schema.parse({
+      ...input,
+      layout: "table",
+      items: { q: "旧查询" },
+      acquisition: ["162"],
+      page: 3,
     });
-
-    for (const layout of ["grid", "table"] as const) {
-      const search = schema.parse({ ...filter, q: "测试", layout });
-      const location = router.buildLocation({ to: path, search });
-      expect(defaultParseSearch(location.searchStr)).toEqual({ ...filter, q: "测试", layout });
-      expect(schema.parse(defaultParseSearch(location.searchStr))).toEqual(search);
-      const cleared = router.buildLocation({
-        to: path,
-        search: { ...search, ...schema.parse({}), layout },
-      });
-      expect(defaultParseSearch(cleared.searchStr)).toEqual({ layout });
-    }
-
-    for (const layout of [undefined, "invalid"]) {
-      const search = schema.parse({ layout });
-      const location = router.buildLocation({ to: path, search });
-      expect(location.href).toBe(path);
-      expect(resolveLayout(search.layout, "table")).toBe("table");
-    }
-  },
-);
+    const location = router.buildLocation({ to: path, search });
+    expect(defaultParseSearch(location.searchStr)).toEqual(input);
+    expect(schema.parse(defaultParseSearch(location.searchStr))).toEqual(search);
+  }
+  expect(
+    router.buildLocation({
+      to: path,
+      search: schema.parse({ view: "invalid", sort: "invalid", q: [], layout: "grid" }),
+    }).href,
+  ).toBe(path);
+});
+test("切换页签使用默认查询，后退恢复原页签查询", async () => {
+  const router = createRouter({
+    routeTree,
+    history: createMemoryHistory({
+      initialEntries: [`/plants?view=seeds&q=${encodeURIComponent("小麦")}&sort=name-desc`],
+    }),
+  });
+  await router.load();
+  const initial = router.state.location;
+  const next = router.buildLocation({
+    to: "/plants",
+    search: plantsSearchSchema.parse({ view: "series" }),
+  });
+  router.history.push(next.href);
+  await router.load();
+  expect(router.state.location.href).toBe("/plants?view=series");
+  router.history.back();
+  await router.load();
+  expect(router.state.location.href).toBe(initial.href);
+  expect(router.state.location.search).toMatchObject({
+    view: "seeds",
+    q: "小麦",
+    sort: "name-desc",
+  });
+});

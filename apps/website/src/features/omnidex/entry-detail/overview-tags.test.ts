@@ -166,8 +166,8 @@ test("分类、原料特征与风味不重复出现，剩余筛选链接保留�
     kind: "tags",
     label: "其他标签",
     value: [
-      { name: "食物", destination: { to: "/omnidex", search: { items: { tags: ["1"] } } } },
-      { name: "容器_杯", destination: { to: "/omnidex", search: { items: { tags: ["5"] } } } },
+      { name: "食物", destination: { to: "/omnidex", search: { tags: ["1"] } } },
+      { name: "容器_杯", destination: { to: "/omnidex", search: { tags: ["5"] } } },
     ],
   });
 });

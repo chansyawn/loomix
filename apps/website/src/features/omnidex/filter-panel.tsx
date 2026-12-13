@@ -37,8 +37,9 @@ import {
 } from "./filter-types";
 import type { FilterGroup } from "./filter-types";
 import { FilterTreeOption } from "./filter-tree";
-import { FilterCount } from "@/features/wiki-pages/list-page/filter-count";
+import { FilterCount, formatCount } from "@/features/wiki-pages/list-page/filter-count";
 
+const filterSearchThreshold = 11;
 export type { FilterGroup, FilterOption } from "./filter-types";
 
 function FilterOptions<K extends string>({
@@ -85,7 +86,7 @@ function FilterOptions<K extends string>({
             <span>{label}</span>
             {selectedCount > 0 && (
               <Badge variant="secondary">
-                {m.selected()} {selectedCount}
+                {m.selected()} {formatCount(selectedCount)}
               </Badge>
             )}
           </span>
@@ -107,7 +108,7 @@ function FilterOptions<K extends string>({
         <FieldSet>
           <FieldLegend className="sr-only">{label}</FieldLegend>
           {controls}
-          {selectableCount > 10 && (
+          {selectableCount >= filterSearchThreshold && (
             <SearchInput
               ariaLabel={m.filter_search_label({ label })}
               placeholder={m.filter_search_text({ label })}
@@ -223,7 +224,7 @@ export function FilterPanel<K extends string>({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button variant="secondary" />}>
         {m.filter()}
-        {count > 0 && <Badge>{count}</Badge>}
+        {count > 0 && <Badge>{formatCount(count)}</Badge>}
       </SheetTrigger>
       <SheetContent
         className="data-[side=right]:w-full data-[side=right]:sm:max-w-md"
@@ -269,7 +270,9 @@ export function FilterPanel<K extends string>({
           <Button variant="ghost" onClick={onClear}>
             {m.clear_filters()}
           </Button>
-          <Button onClick={() => setOpen(false)}>{m.filter_view_results({ count: total })}</Button>
+          <Button onClick={() => setOpen(false)}>
+            {m.filter_view_results({ count: formatCount(total) })}
+          </Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

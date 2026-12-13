@@ -13,14 +13,14 @@ import { ingredientTableColumns } from "./ingredients/table-columns";
 export function DishesLoading() {
   const raw = useRouterState({ select: (state) => state.location.search });
   const search = dishesSearchSchema.parse(raw);
-  const { layout } = useListLayout(search.layout);
+  const { layout } = useListLayout();
   if (search.view === "ingredients")
     return (
       <ListLoading
         selectedFilters={[
-          ...search.ingredients.ingredientCategories,
-          ...search.ingredients.ingredientColors,
-          ...search.ingredients.ingredientQualities,
+          ...search.ingredientCategories,
+          ...search.ingredientColors,
+          ...search.ingredientQualities,
         ]}
         title={title()}
         tabs={tabs()}
@@ -30,12 +30,12 @@ export function DishesLoading() {
         toolbar={{
           ...ingredientListPresentation.toolbar,
           layout,
-          query: search.ingredients.q,
-          sort: { value: search.ingredients.sort, options: ingredientSortOptions() },
+          query: search.q,
+          sort: { value: search.sort, options: ingredientSortOptions() },
         }}
       />
     );
-  const query = search[search.view];
+  const query = search;
   const presentation = listPresentation(search.view);
   return (
     <ListLoading

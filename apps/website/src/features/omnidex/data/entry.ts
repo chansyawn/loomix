@@ -5,6 +5,7 @@ import type { CardReference } from "../cards/data";
 export interface OmnidexEntrySummary {
   id: number;
   name: string;
+  aliases?: string[];
   image: string | null;
   description: string | null;
   rarity: Rarity | null;
@@ -20,8 +21,11 @@ export type TaggedRecord = OmnidexEntrySummary & {
   classificationTags: { value: string; label: string }[];
 };
 
-export type EntrySummary = Pick<OmnidexEntrySummary, "id" | "name" | "image" | "rarity">;
+export type EntrySummary = Pick<
+  OmnidexEntrySummary,
+  "id" | "name" | "aliases" | "image" | "rarity"
+>;
 
-export function entrySummary({ id, name, image, rarity }: EntrySummary) {
-  return { id, name, image, rarity };
+export function entrySummary({ id, name, aliases, image, rarity }: EntrySummary) {
+  return { id, name, ...(aliases && { aliases }), image, rarity };
 }

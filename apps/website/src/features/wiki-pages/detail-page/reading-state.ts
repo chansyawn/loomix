@@ -1,11 +1,11 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useState } from "react";
-import type { RecipeCandidateSort } from "@/features/dishes/recipe-presentation";
+import type { ListSort } from "../list-page/sort";
 
 type ReadingState = {
   grid: { expanded: boolean; keyword: string };
   keyword: string;
-  sort: RecipeCandidateSort;
+  sort: ListSort;
   accordion: { hash: string; value: string[] };
   searchExpansion: { hash: string; search: string; value?: string[] };
 };

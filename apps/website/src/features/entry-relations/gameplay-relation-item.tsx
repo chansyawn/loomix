@@ -14,6 +14,7 @@ export type RelationGridEntry = Pick<
   "name" | "media" | "thumbnailSize" | "rarity"
 > & {
   key: number;
+  aliases?: string[];
   destination?: LinkComponentProps<"a">;
   quantity?: number;
 };

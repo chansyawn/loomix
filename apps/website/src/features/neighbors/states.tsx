@@ -1,3 +1,4 @@
+import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
 import { DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
@@ -8,7 +9,7 @@ import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { neighborColumns, neighborsListPresentation } from "./list-presentation";
 import { NeighborsReturnLink } from "./navigation";
-import { neighborSort, neighborsSearchSchema } from "./search";
+import { neighborsSearchSchema } from "./search";
 
 export function NeighborDetailLoading() {
   return <DetailPageLoading label={m.neighbor_loading()} imageAspect="aspect-square" />;
@@ -18,11 +19,11 @@ export function NeighborsLoading() {
   const search = neighborsSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const { layout } = useListLayout(search.layout);
+  const { layout } = useListLayout();
   const { toolbar, choice, grid, card } = neighborsListPresentation();
   return (
     <ListLoading
-      selectedFilters={[]}
+      selectedFilters={search.galaxy ? [search.galaxy] : []}
       grid={grid}
       card={card}
       columns={neighborColumns()}
@@ -30,7 +31,7 @@ export function NeighborsLoading() {
         ...toolbar,
         layout,
         query: search.q,
-        sort: { value: search.sort, options: neighborSort.options() },
+        sort: { value: search.sort, options: nameSort.options() },
         filters: <ListChoiceFilter {...choice} options={[]} value="" disabled />,
       }}
     />

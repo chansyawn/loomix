@@ -38,6 +38,15 @@ export const SearchIndexSchema = z
   .array();
 export type SearchRecord = z.infer<typeof SearchIndexSchema>[number];
 
+export function searchAliases(
+  name: string,
+  ...values: (string | null | undefined)[]
+): { aliases?: string[] } {
+  const aliases = [
+    ...new Set(values.filter((value): value is string => !!value && value !== name)),
+  ];
+  return aliases.length ? { aliases } : {};
+}
 export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
   const { catalog, neighbors, starsea, vignettes } = dataset;
   const rows: SearchRecord[] = [];
@@ -61,10 +70,14 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
       continue;
     }
     if (!hasCatalogItemDetail(item)) continue;
-    const row: SearchRecord = { kind: "item", itemKind: item.kind, id: item.id, name: item.name };
-    if (item.kind === "creature" && item.scientificName) row.aliases = [item.scientificName];
     if (item.kind === "plant" && item.plantType === "flower") flowers.add(item.id);
-    rows.push(row);
+    rows.push({
+      kind: "item",
+      itemKind: item.kind,
+      id: item.id,
+      name: item.name,
+      ...searchAliases(item.name, item.kind === "creature" ? item.scientificName : null),
+    });
   }
   for (const item of catalog.items) {
     const relation = catalogCardTarget(item, items);
@@ -76,7 +89,7 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
       id: card.id,
       targetId: target.id,
       name: card.name,
-      ...(card.name !== target.name && { aliases: [target.name] }),
+      ...searchAliases(card.name, target.name),
     });
   }
   for (const series of catalog.collections) {
@@ -96,9 +109,7 @@ export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
       kind: "neighbor",
       id,
       name,
-      aliases: [profile.nickname, profile.englishName].filter((alias): alias is string =>
-        Boolean(alias),
-      ),
+      ...searchAliases(name, profile.nickname, profile.englishName),
     });
   for (const { id, name, galaxyName } of starsea.regions)
     rows.push({ kind: "region", id, name, keywords: [galaxyName] });

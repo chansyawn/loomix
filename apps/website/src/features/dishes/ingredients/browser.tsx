@@ -6,7 +6,7 @@ import { listFilterChips } from "@/features/omnidex/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filter-panel";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { listControls } from "@/features/omnidex/sort";
+import { listControls } from "@/features/wiki-pages/list-page/sort";
 import type { IngredientBrowseData } from "./model";
 import { ingredientFilterGroups, ingredientSelection, queryIngredients } from "./query";
 import { emptyIngredientsQuery, ingredientSortOptions } from "./search";
@@ -38,10 +38,7 @@ export function IngredientsBrowser({
   );
   const filter = (key: IngredientTagGroupKey, values: string[]) =>
     onQueryChange({ [key]: values } as Partial<IngredientsQuery>);
-  const chips = listFilterChips(groups, normalizedQuery, filter, {
-    value: query.q,
-    clear: () => onQueryChange({ q: "" }),
-  });
+  const chips = listFilterChips(groups, normalizedQuery, filter);
   return (
     <>
       <ListToolbar
@@ -65,7 +62,7 @@ export function IngredientsBrowser({
         total={result.items.length}
         unit={m.label_unit_ingredients()}
         chips={chips}
-        onClear={clear}
+        onClear={clearFilters}
       />
       <ListResults
         layout={layoutState.layout}

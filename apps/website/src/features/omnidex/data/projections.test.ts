@@ -265,6 +265,7 @@ test("creature details retain scientific names", () => {
     ).creatures.items[0],
   ).toMatchObject({
     scientificName: "Cyprinus carpio",
+    aliases: ["Cyprinus carpio"],
   });
 });
 

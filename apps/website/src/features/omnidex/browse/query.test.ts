@@ -2,12 +2,11 @@ import { itemLocation } from "../entry-location";
 import { listFilterChips } from "../filter-chips";
 import { flattenFilterOptions } from "../filter-types";
 import { expect, test } from "vite-plus/test";
-import { defaultParseSearch, defaultStringifySearch } from "@tanstack/react-router";
 import { catalogFixture, imageIndexFixture, addFixtureRecords } from "../data/fixture";
 import { createOmnidexIndex, type OmnidexIndex } from "../data/omnidex";
 import { projectOmnidexBrowse, restoreOmnidexBrowse } from "./data";
 import { queryOmnidex, filterGroups } from "./query";
-import { omnidexSearchSchema, compactOmnidexSearch, emptyQuery } from "./search";
+import { omnidexSearchSchema, emptyQuery } from "./search";
 import { plantItemFixture, plantSeedFixture, plantsDataFixture } from "@/features/plants/fixture";
 
 function groupRecords(memberIds: number[] | null) {
@@ -136,21 +135,12 @@ test("父级按物品去重，计数只受搜索和其他组影响", () => {
   expect(rarities.options.find((option) => option.value === "2")?.count).toBe(1);
   expect(rarities.options.find((option) => option.value === "1")?.count).toBe(0);
 });
-test("未知稀有度在升降序都排后，查询URL可往返并压缩默认值", () => {
+test("未知稀有度在升降序都排后", () => {
   const source = data();
   for (const sort of ["rarity-asc", "rarity-desc"] as const)
     expect(queryOmnidex(source, { ...emptyQuery(), sort }).rows.map((row) => row.id)).toEqual([
       1, 2,
     ]);
-  const search = omnidexSearchSchema.parse({
-      layout: "table",
-      items: { q: "花 & #", tags: ["11", "11"], tagMode: "or" },
-    }),
-    compact = compactOmnidexSearch(search);
-  expect(omnidexSearchSchema.parse(defaultParseSearch(defaultStringifySearch(compact)))).toEqual(
-    search,
-  );
-  expect(compactOmnidexSearch({})).toEqual({});
 });
 
 test.each([{ memberIds: [] }, { memberIds: null }])(
@@ -223,7 +213,7 @@ test("卡片、图纸按自身类型和标签筛选，跳转对应章节", () =>
     {
       id: 2,
       kind: "appearanceUnlockCard",
-      name: "发型：短发",
+      name: "外观解锁卡",
       unlocksAppearanceId: 1,
       front: null,
       tagIds: [1],
@@ -237,6 +227,9 @@ test("卡片、图纸按自身类型和标签筛选，跳转对应章节", () =>
     ...emptyQuery(),
     kinds: ["neighborHouseBlueprint", "appearanceUnlockCard"],
   });
+  expect(queryOmnidex(source, { ...emptyQuery(), q: "短发" }).rows.map((row) => row.id)).toEqual([
+    1, 2,
+  ]);
   expect(result.rows.map(itemLocation)).toMatchObject([
     { to: "/omnidex/$id", params: { id: "1" }, hash: "appearance-unlock-cards" },
     { to: "/neighbors/$id", params: { id: "42" }, hash: "house" },
@@ -324,20 +317,15 @@ test("列表投影自动纳入有引用的新分支，忽略未使用和未知�
 test("标签路径生成可移除摘要并忽略未知标签", () => {
   const source = data(),
     query = omnidexSearchSchema.parse({
-      items: { tags: ["1", "11", "999"] },
-    }).items,
+      tags: ["1", "11", "999"],
+    }),
     groups = filterGroups(source);
   const removed: { key: string; values: string[] }[] = [];
-  const chips = listFilterChips(groups, query, (key, values) => removed.push({ key, values }), {
-    value: "",
-    clear: () => {},
-  });
+  const chips = listFilterChips(groups, query, (key, values) => removed.push({ key, values }));
   expect(chips.map((chip) => chip.label)).toEqual(["标签：颜色", "标签：颜色 / 红色花朵"]);
   chips[0]!.remove();
   expect(removed).toEqual([{ key: "tags", values: ["11", "999"] }]);
   expect(queryOmnidex(source, query).total).toBe(1);
   expect(queryOmnidex(source, { ...query, tagMode: "or" }).rows.map((row) => row.id)).toEqual([1]);
-  expect(listFilterChips(groups, emptyQuery(), () => {}, { value: "", clear: () => {} })).toEqual(
-    [],
-  );
+  expect(listFilterChips(groups, emptyQuery(), () => {})).toEqual([]);
 });

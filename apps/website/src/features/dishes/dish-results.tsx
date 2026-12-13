@@ -6,14 +6,14 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "@/features/omnidex/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { listControls } from "@/features/omnidex/sort";
+import { listControls } from "@/features/wiki-pages/list-page/sort";
 import type { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { DishesTab } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { DishSeriesCard } from "./dishes-card";
 import { dishCardAttributes } from "./presentation";
 import { queryDishes } from "./query";
-import { emptyQuery, sortOptions, updateViewQuery } from "./search";
+import { emptyQuery, sortOptions } from "./search";
 import type { DishesSearch, DishView, FilterKey, ViewQuery } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { dishesTableColumns } from "./table-columns";
@@ -35,10 +35,10 @@ export function DishResults({
   const { view } = data;
   const { layout } = layoutState;
   const presentation = listPresentation(view);
-  const { rows, total, groups, query } = queryDishes(data, search[view]);
+  const { rows, total, groups, query } = queryDishes(data, search);
   const resultKey = JSON.stringify([view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
-    void onSearchChange((previous) => updateViewQuery(previous, patch), replace);
+    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
   const { sort, sorting, clear, clearFilters } = listControls(
     query,
     emptyQuery,
@@ -46,10 +46,7 @@ export function DishResults({
     update,
   );
   const filter = (key: FilterKey, values: string[]) => update({ [key]: values });
-  const chips = listFilterChips(groups, query, filter, {
-    value: query.q,
-    clear: () => update({ q: "" }),
-  });
+  const chips = listFilterChips(groups, query, filter);
   const bounds = [
     ["minStrength", m.minimum(), "≥"],
     ["maxStrength", m.maximum(), "≤"],
@@ -112,7 +109,12 @@ export function DishResults({
           </FilterPanel>
         }
       />
-      <ListResultsSummary total={total} unit={presentation.unit} chips={chips} onClear={clear} />
+      <ListResultsSummary
+        total={total}
+        unit={presentation.unit}
+        chips={chips}
+        onClear={clearFilters}
+      />
       <ListResults
         layout={layout}
         resultKey={resultKey}

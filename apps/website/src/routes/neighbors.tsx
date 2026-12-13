@@ -1,3 +1,4 @@
+import { withNameSearch } from "@/features/name-search/matcher";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/neighbors")({
   head: ({ match }) => pageHead(match.fullPath, m.nav_neighbors(), m.seo_neighbors()),
   validateSearch: neighborsSearchSchema,
   search: { middlewares: [neighborsSearchMiddleware] },
-  loader: () => loadNeighbors(),
+  loader: () => withNameSearch(loadNeighbors()),
   pendingComponent: NeighborsLoading,
   errorComponent: NeighborsError,
   component: NeighborsRoute,
@@ -26,7 +27,7 @@ function NeighborsRoute() {
       data={data}
       search={search}
       onSearchChange={(update, replace = false) =>
-        navigate({ search: update, replace, resetScroll: shouldResetListScroll(search.layout) })
+        navigate({ search: update, replace, resetScroll: shouldResetListScroll() })
       }
     />
   );

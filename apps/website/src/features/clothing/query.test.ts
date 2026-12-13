@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { ClothingItem } from "./model.ts";
 import type { ClothingData } from "./data";
 import { filterGroups, queryClothing } from "./query";
-import { clothingSearchSchema, emptyQuery, missing, ungrouped, updateViewQuery } from "./search";
+import { clothingSearchSchema, emptyQuery, missing, ungrouped } from "./search";
 
 const first: ClothingItem = {
   id: 1,
@@ -156,9 +156,9 @@ describe("clothing queries", () => {
   it("材质筛选用标签 ID 保存选择，并按对应材质匹配服饰", () => {
     const group = filterGroups(data, "items").find(({ key }) => key === "materialTagIds");
     expect(group?.options).toContainEqual({ value: "31004", label: "毛线" });
-    const search = clothingSearchSchema.parse({ items: { materialTagIds: ["31004", "毛线"] } });
-    expect(search.items.materialTagIds).toEqual(["31004"]);
-    expect(query(search.items)).toEqual([1]);
+    const search = clothingSearchSchema.parse({ materialTagIds: ["31004", "毛线"] });
+    expect(search.materialTagIds).toEqual(["31004"]);
+    expect(query(search)).toEqual([1]);
   });
 
   it("combines groups with AND and selections within each group with OR", () => {
@@ -234,25 +234,17 @@ describe("clothing queries", () => {
       data.toolSkins[0],
     ]);
   });
-  it("retains independent view state and recovers malformed search parameters", () => {
-    const search = clothingSearchSchema.parse({
-      view: "appearances",
-      items: { q: "毛衣" },
-      appearances: { categories: ["508"] },
-    });
-    const updated = updateViewQuery(search, { q: "卷发" });
-    expect(updated.items.q).toBe("毛衣");
-    expect(updated.appearances.categories).toEqual(["508"]);
+  it("外观只保留适用条件，非法页签回退单品", () => {
+    expect(
+      clothingSearchSchema.parse({ view: "appearances", categories: ["508"], colors: ["1"] }),
+    ).toEqual({ ...emptyQuery(), view: "appearances", categories: ["508"] });
     expect(
       clothingSearchSchema.parse({
         view: "bad",
-        items: { q: 42, sort: "bad", rarities: ["9", 0, "1", "1"], colors: "bad" },
-        outfits: null,
+        sort: "bad",
+        rarities: ["9", 0, "1", "1"],
+        colors: "bad",
       }),
-    ).toMatchObject({
-      view: "items",
-      items: { q: "", sort: "original", rarities: ["1"], colors: [] },
-      outfits: emptyQuery(),
-    });
+    ).toEqual({ ...emptyQuery(), view: "items", rarities: ["1"] });
   });
 });

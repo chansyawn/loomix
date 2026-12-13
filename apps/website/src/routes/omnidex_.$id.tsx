@@ -1,3 +1,4 @@
+import { withNameSearch } from "@/features/name-search/matcher";
 import { m } from "@/paraglide/messages.js";
 import { unindexedPageHead } from "@/features/site-seo/head";
 import { createFileRoute } from "@tanstack/react-router";
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/omnidex_/$id")({
   },
   beforeLoad: ({ params }) => prepareOmnidexEntry(params.id),
   loader: async ({ context, params }) => {
-    const detail = await (context.request ?? prepareOmnidexEntry(params.id).request);
+    const detail = await withNameSearch(context.request ?? prepareOmnidexEntry(params.id).request);
     const navigation: DetailNavigationData = {
       title: detail.entry.name,
       activePath: detail.defaultReturnLocation?.to,

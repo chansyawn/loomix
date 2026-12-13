@@ -84,6 +84,7 @@ export function createRelatedNavigation(
         entries.push({
           id: target,
           name: entry.name,
+          aliases: entry.aliases,
           rarity: entry.rarity,
           image: seriesImages?.get(target) ?? entry.image,
           label: candidate.entryLabel?.(entry),

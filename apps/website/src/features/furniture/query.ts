@@ -1,4 +1,4 @@
-import { sortRecords } from "@/features/omnidex/sort";
+import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
 import { acceptedValues, createFilterCounter } from "@/features/omnidex/filter-counts";
 import { m } from "@/paraglide/messages.js";
@@ -91,7 +91,7 @@ export function queryFurniture(data: FurnitureList, view: View, query: ViewQuery
     ),
   });
   const filtered = rows.filter((row) => {
-    if (!matchesName(row.name)) return false;
+    if (!matchesName(row)) return false;
     const rarities = [row.rarity === null ? missing : String(row.rarity)];
     if (!("classificationTags" in row)) return counter.matches({ rarities });
     const memberSets = memberships.get(row.id);

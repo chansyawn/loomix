@@ -10,14 +10,14 @@ import { title, listPresentation, miscellaneousTabs } from "./list-presentation"
 export function MiscellaneousLoading() {
   const raw = useRouterState({ select: (state) => state.location.search });
   const search = miscellaneousSearchSchema.parse(raw);
-  const query = search[search.tab];
-  const { layout } = useListLayout(search.layout);
-  const presentation = listPresentation(search.tab);
+  const query = search;
+  const { layout } = useListLayout();
+  const presentation = listPresentation(search.view);
   return (
     <ListLoading
       selectedFilters={query.rarities}
       tabs={miscellaneousTabs()}
-      view={search.tab}
+      view={search.view}
       {...presentation}
       columns={miscellaneousTableColumns()}
       toolbar={{

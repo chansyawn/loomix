@@ -1,3 +1,4 @@
+import { withNameSearch } from "@/features/name-search/matcher";
 import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { unindexedPageHead } from "@/features/site-seo/head";
 import { createFileRoute } from "@tanstack/react-router";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/vignettes_/$id")({
     },
   },
   loader: async ({ params }) => {
-    const entry = await loadVignetteDetail(params.id);
+    const entry = await withNameSearch(loadVignetteDetail(params.id));
     const navigation: DetailNavigationData = { title: entry.name };
     return { entry, navigation };
   },

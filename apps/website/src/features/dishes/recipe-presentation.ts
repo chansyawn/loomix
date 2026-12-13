@@ -1,5 +1,6 @@
+import { defineSort, sortRecords, type ListSort } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
+
 import type { IngredientExpression, RecipeSlot } from "@loomix/schema/catalog";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { SellDisplayPrice } from "@/features/shops/sell-price";
@@ -26,51 +27,20 @@ export type DishRecipeSlotView =
   | DishTagsSlotView
   | { kind: "item"; position: number; item: RecipeIngredient | null };
 
-export const recipeCandidateSortOptions = {
-  original: m.source_order,
-  "rarity-asc": m.sort_rarity_asc,
-  "rarity-desc": m.sort_rarity_desc,
-  "name-asc": m.sort_pinyin_asc,
-  "name-desc": m.sort_pinyin_desc,
-  "price-asc": m.sort_sell_asc,
-  "price-desc": m.sort_sell_desc,
-};
-export type RecipeCandidateSort = keyof typeof recipeCandidateSortOptions;
-
-const byName = () => new Intl.Collator(getLocale(), { collation: "pinyin", numeric: true });
-
+export const recipeCandidateSort = defineSort("rarity", "name", "price");
 export function recipeCandidateQuery(
   keyword: string,
-  sort: RecipeCandidateSort,
+  sort: ListSort,
   priceFor: (id: number) => SellDisplayPrice | undefined,
 ) {
   const search = keyword.trim();
   const matches = createNameMatcher(search);
-  const descending = sort.endsWith("-desc");
-  const direction = descending ? -1 : 1;
-  const compare = byName().compare;
-  const compareName = (a: RecipeIngredient, b: RecipeIngredient) => compare(a.name, b.name);
-  const amount = (item: RecipeIngredient) =>
-    sort.startsWith("rarity")
-      ? item.rarity
-      : sellSortAmount(priceFor(item.id), descending ? "max" : "min");
-
   return <T extends RecipeIngredient>(candidates: readonly T[]) => {
-    const found = search ? candidates.filter(({ name }) => matches(name)) : candidates;
-    if (sort === "original") return found;
-    if (sort.startsWith("name")) {
-      return [...found].sort((a, b) => direction * compareName(a, b) || a.id - b.id);
-    }
-    return found
-      .map((item) => ({ item, value: amount(item) }))
-      .sort((a, b) => {
-        const byAmount =
-          a.value == null || b.value == null
-            ? Number(a.value == null) - Number(b.value == null)
-            : direction * (a.value - b.value);
-        return byAmount || compareName(a.item, b.item) || a.item.id - b.item.id;
-      })
-      .map(({ item }) => item);
+    if (!search && sort === "original") return candidates;
+    const found = search ? candidates.filter(matches) : [...candidates];
+    return sortRecords(found, sort, {
+      price: (item) => sellSortAmount(priceFor(item.id), sort === "price-desc" ? "max" : "min"),
+    });
   };
 }
 

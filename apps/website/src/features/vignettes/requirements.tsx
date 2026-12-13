@@ -76,10 +76,7 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
   const results = new Map<number, DisplayItem[]>();
   for (const [index, { target }] of requirements.entries()) {
     if (target.kind === "tags" && target.matches.length)
-      results.set(
-        index + 1,
-        search ? target.matches.filter((item) => matches(item.name)) : target.matches,
-      );
+      results.set(index + 1, search ? target.matches.filter(matches) : target.matches);
   }
   const expansion = useGameplayAccordion("requirement", positions, keyword, results);
   return (

@@ -1,3 +1,4 @@
+import { searchAliases } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import type { ConceptImage } from "../omnidex/data/concept-images";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
@@ -153,6 +154,7 @@ export function toNeighborsView(
     return {
       id: neighbor.id,
       name: neighbor.name,
+      ...searchAliases(neighbor.name, neighbor.profile.nickname, neighbor.profile.englishName),
       bodyType: neighbor.bodyType ? bodyTypes[neighbor.bodyType] : null,
       stars,
       galaxies,
@@ -214,7 +216,7 @@ export function toNeighborsView(
 export type NeighborDetail = ReturnType<typeof toNeighborsView>["neighbors"][number];
 export type NeighborSummary = Pick<
   NeighborDetail,
-  "id" | "name" | "stars" | "galaxies" | "portrait"
+  "id" | "name" | "aliases" | "stars" | "galaxies" | "portrait"
 >;
 export type NeighborsData = {
   neighbors: NeighborSummary[];
@@ -226,9 +228,10 @@ export function projectNeighborList({
   galaxies,
 }: ReturnType<typeof toNeighborsView>): NeighborsData {
   return {
-    neighbors: neighbors.map(({ id, name, stars, galaxies, portrait }) => ({
+    neighbors: neighbors.map(({ id, name, aliases, stars, galaxies, portrait }) => ({
       id,
       name,
+      aliases,
       stars,
       galaxies,
       portrait,

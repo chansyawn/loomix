@@ -1,4 +1,4 @@
-import { sortRecords } from "@/features/omnidex/sort";
+import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FilterGroup } from "@/features/omnidex/filter-panel";
 import type { IngredientBrowseData } from "./model";
@@ -32,7 +32,7 @@ export function queryIngredients(data: IngredientBrowseData, query: IngredientsQ
   const matchesName = createNameMatcher(query.q);
   const selection: IngredientTagSelection = ingredientSelection(data, query);
   const active = Boolean(query.q.trim() || ingredientSelectedIds(selection).length);
-  const searched = [...data.itemsById.values()].filter((item) => matchesName(item.name));
+  const searched = [...data.itemsById.values()].filter((item) => matchesName(item));
   const counts = ingredientTagCounts(data.tagSource, searched, selection);
   const matchesTags = ingredientTagMatcher(data.tagSource, selection);
   const items = searched.filter((item) => matchesTags(item.id));

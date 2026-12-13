@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
+import { ListChoiceFilter, choiceDisabled } from "@/features/wiki-pages/list-page/choice-filter";
 import { FilterCount } from "@/features/wiki-pages/list-page/filter-count";
 import {
   Select,
@@ -39,7 +39,11 @@ export function ShopFilters({
           <SelectContent>
             <SelectGroup>
               {categories.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
+                <SelectItem
+                  key={value}
+                  value={value}
+                  disabled={choiceDisabled(counts.category, selection.category, value)}
+                >
                   {label}
                   <FilterCount count={counts.category.get(value) ?? 0} />
                 </SelectItem>

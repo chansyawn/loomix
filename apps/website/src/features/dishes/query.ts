@@ -1,4 +1,4 @@
-import { sortRecords } from "@/features/omnidex/sort";
+import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { createFilterCounter } from "@/features/omnidex/filter-counts";
 import { choiceOptions, filterValues } from "@/features/omnidex/filter-types";
@@ -110,7 +110,7 @@ export function queryDishes(data: DishesTab<View>, query: ViewQuery) {
   ];
   if (data.view === "series") {
     const rows = data.rows.filter(
-      (row) => matchesName(row.name) && counter.matches({ rarities: rarities(row) }),
+      (row) => matchesName(row) && counter.matches({ rarities: rarities(row) }),
     );
     return {
       rows: sortRecords(rows, query.sort, { members: (row) => row.memberCount }),
@@ -128,7 +128,7 @@ export function queryDishes(data: DishesTab<View>, query: ViewQuery) {
   const hasSelection = ingredientSelectedIds(selection).length > 0;
   const baseFiltered: { id: number }[] = [];
   const rows = data.rows.filter((row) => {
-    if (!matchesName(row.name)) return false;
+    if (!matchesName(row)) return false;
     if (query.minStrength !== null && (row.strength === null || row.strength < query.minStrength))
       return false;
     if (query.maxStrength !== null && (row.strength === null || row.strength > query.maxStrength))

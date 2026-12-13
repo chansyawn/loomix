@@ -8,9 +8,8 @@ export function listFilterChips<K extends string>(
   groups: FilterGroup<K>[],
   selected: Record<K, string[]>,
   onFilter: (key: K, values: string[]) => void,
-  search: { value: string; clear: () => void },
 ): FilterChip[] {
-  const chips = groups.flatMap((group) =>
+  return groups.flatMap((group) =>
     filterSelectionValues(group, selected[group.key]).map((value) => {
       const option = flattenFilterOptions(group.options).find((item) => item.value === value)!;
       return {
@@ -24,11 +23,4 @@ export function listFilterChips<K extends string>(
       };
     }),
   );
-  if (search.value)
-    chips.unshift({
-      key: "q",
-      label: m.filter_chip({ group: m.search(), value: search.value }),
-      remove: search.clear,
-    });
-  return chips;
 }

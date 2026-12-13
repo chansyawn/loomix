@@ -1,5 +1,5 @@
 import { itemKindLabels } from "./kinds";
-import { sortRecords } from "@/features/omnidex/sort";
+import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FilterGroup } from "../filter-types";
@@ -20,7 +20,7 @@ export function queryOmnidex(data: OmnidexBrowse, query: OmnidexQuery) {
   );
   const rows = data.rows.filter(
     (row) =>
-      matchesName(row.name) &&
+      matchesName(row) &&
       counter.matches({
         kinds: [row.kind],
         rarities: [row.rarity === null ? "__missing" : String(row.rarity)],

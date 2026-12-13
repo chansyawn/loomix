@@ -7,13 +7,13 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "@/features/omnidex/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { listControls } from "@/features/omnidex/sort";
+import { listControls } from "@/features/wiki-pages/list-page/sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { CreaturesData } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { CreatureSeriesCard } from "./creatures-card";
 import { queryCreatures } from "./query";
-import { emptyQuery, sortOptions, updateViewQuery } from "./search";
+import { emptyQuery, sortOptions } from "./search";
 import type { CreaturesSearch, ViewQuery } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { creaturesTableColumns } from "./table-columns";
@@ -30,28 +30,22 @@ export function CreaturesPage({
   search: CreaturesSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const query = search[search.view];
-  const layoutState = useListLayout(
-    search.layout,
-    (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
-  );
+  const query = search;
+  const layoutState = useListLayout();
   const { layout } = layoutState;
   const presentation = listPresentation(search.view);
   const result = queryCreatures(data, search.view, query);
   const { groups } = result;
   const resultKey = JSON.stringify([search.view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
-    void onSearchChange((previous) => updateViewQuery(previous, patch), replace);
+    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
   const { sort, sorting, clear, clearFilters } = listControls(
     query,
     emptyQuery,
     sortOptions(search.view),
     update,
   );
-  const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }), {
-    value: query.q,
-    clear: () => update({ q: "" }),
-  });
+  const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }));
   const columns = creaturesTableColumns(search.view, data.series);
   return (
     <ListPage
@@ -59,7 +53,7 @@ export function CreaturesPage({
       title={title()}
       tabs={tabs().map((tab) => ({ ...tab, count: data[tab.value].length }))}
       view={search.view}
-      onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
+      onViewChange={(view) => void onSearchChange({ ...emptyQuery(), view })}
     >
       <ListToolbar
         title={title()}
@@ -84,7 +78,7 @@ export function CreaturesPage({
         total={result.total}
         unit={presentation.unit}
         chips={chips}
-        onClear={clear}
+        onClear={clearFilters}
       />
       <ListResults
         layout={layout}

@@ -28,24 +28,12 @@ function storage(initial: string | null = null) {
 }
 
 describe("collection layout preference", () => {
-  it("prefers explicit URLs over saved preferences and defaults to cards", () => {
-    expect(resolveLayout("grid", "table")).toBe("grid");
-    expect(resolveLayout("table", "grid")).toBe("table");
-    for (const invalid of [undefined, null, "invalid", 42, [], {}]) {
-      expect(resolveLayout(invalid, "table")).toBe("table");
-      expect(resolveLayout(undefined, invalid)).toBe("grid");
-    }
+  it("无有效偏好时使用卡片布局", () => {
+    expect(resolveLayout("table")).toBe("table");
+    for (const invalid of [undefined, null, "invalid", 42, [], {}])
+      expect(resolveLayout(invalid)).toBe("grid");
     expect(layoutStorageKey).toBe("loomix:collection-layout:v1");
   });
-
-  it("does not overwrite the preference when a shared URL overrides it", () => {
-    const saved = storage("table");
-    const store = createLayoutStore(saved.adapter);
-    expect(resolveLayout("grid", store.getSnapshot())).toBe("grid");
-    expect(saved.read()).toBe("table");
-    expect(resolveLayout(undefined, store.getSnapshot())).toBe("table");
-  });
-
   it("persists active choices and publishes them to all subscribers", () => {
     const saved = storage();
     const store = createLayoutStore(saved.adapter);
@@ -68,9 +56,7 @@ describe("collection layout preference", () => {
     const saved = storage("grid");
     const store = createLayoutStore(saved.adapter);
     const received: unknown[] = [];
-    const stop = store.subscribe(() =>
-      received.push(resolveLayout(undefined, store.getSnapshot())),
-    );
+    const stop = store.subscribe(() => received.push(resolveLayout(store.getSnapshot())));
     saved.externalChange("table");
     expect(received).toEqual(["table"]);
     saved.externalChange(null);
@@ -94,7 +80,7 @@ describe("collection layout preference", () => {
       },
     };
     const store = createLayoutStore(adapter);
-    expect(resolveLayout(undefined, store.getSnapshot())).toBe("grid");
+    expect(resolveLayout(store.getSnapshot())).toBe("grid");
     const stop = store.subscribe(() => {});
     store.setLayout("table");
     expect(store.getSnapshot()).toBe("table");

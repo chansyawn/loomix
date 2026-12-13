@@ -23,6 +23,7 @@ type DetailNavList = {
 
 type DetailNavLink = {
   key: string | number;
+  aliases?: string[];
   label: string;
   link: ReactElement<{ className?: string }>;
 };
@@ -101,7 +102,7 @@ export function DetailNavGroup({ title, label = title, lists, notice }: DetailNa
   const visible =
     searchable && keyword.trim()
       ? lists.flatMap((list) => {
-          const items = filterRelations(list.items, keyword, (item) => item.label);
+          const items = filterRelations(list.items, keyword);
           return items.length ? [{ ...list, items }] : [];
         })
       : lists;

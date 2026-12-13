@@ -1,3 +1,4 @@
+import { withNameSearch } from "@/features/name-search/matcher";
 import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { unindexedPageHead } from "@/features/site-seo/head";
 import { createFileRoute } from "@tanstack/react-router";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/neighbors_/$id")({
     },
   },
   loader: async ({ params }) => {
-    const detail = await loadNeighborDetail(params.id);
+    const detail = await withNameSearch(loadNeighborDetail(params.id));
     const navigation: DetailNavigationData = { title: detail.neighbor.name };
     return { detail, navigation };
   },

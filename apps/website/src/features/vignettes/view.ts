@@ -5,7 +5,7 @@ import { createGameplayTagIndex, type GameplayTags } from "@loomix/schema/gamepl
 import type { Neighbors } from "@loomix/schema/neighbors";
 import type { Vignette, Vignettes } from "@loomix/schema/vignettes";
 import { hasCatalogItemDetail } from "@/features/omnidex/data/omnidex";
-import { indexListedItems } from "../omnidex/data/listed-items";
+import { indexListedItems, itemAliases } from "../omnidex/data/listed-items";
 import { createCardProjector, type CardReference } from "../omnidex/cards/data";
 import { neighborAvatar } from "../neighbors/portrait";
 import {
@@ -30,6 +30,7 @@ export const siteLabels: Record<Vignette["site"], string> = {
 
 type ImageResolver = ReturnType<typeof createImageResolver>;
 type DisplayItem = {
+  aliases?: string[];
   id: number;
   name: string;
   image: string | null;
@@ -162,13 +163,15 @@ export function toVignetteDetail(
   const listedItems = [...items.values()].sort((left, right) => left.id - right.id);
 
   function describeItem(item: ListedItem): DisplayItem {
+    const card = projectCard(item);
     return {
       id: item.id,
       name: item.name,
       image: image(item.image),
       rarity: item.rarity,
       browsable: hasCatalogItemDetail(item),
-      card: projectCard(item),
+      card,
+      ...itemAliases(item, card && items.get(card.targetId)),
     };
   }
 

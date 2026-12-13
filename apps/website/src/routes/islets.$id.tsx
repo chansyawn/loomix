@@ -1,3 +1,4 @@
+import { withNameSearch } from "@/features/name-search/matcher";
 import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { m } from "@/paraglide/messages.js";
 import { unindexedPageHead } from "@/features/site-seo/head";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/islets/$id")({
   },
   beforeLoad: ({ params }) => ({ request: isletDetailRequest(params.id) }),
   loader: async ({ context }) => {
-    const islet = await context.request.load();
+    const islet = await withNameSearch(context.request.load());
     const navigation: DetailNavigationData = { title: islet.name };
     return { islet, navigation };
   },

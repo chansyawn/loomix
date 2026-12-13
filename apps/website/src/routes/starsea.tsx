@@ -1,3 +1,4 @@
+import { withNameSearch } from "@/features/name-search/matcher";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/starsea")({
   head: ({ match }) => pageHead(match.fullPath, m.nav_starsea(), m.seo_starsea()),
   validateSearch: starseaSearchSchema,
   search: { middlewares: [starseaSearchMiddleware] },
-  loader: () => loadStarseaList(),
+  loader: () => withNameSearch(loadStarseaList()),
   pendingComponent: StarseaListLoading,
   errorComponent: StarseaError,
   component: StarseaRoute,
@@ -34,7 +35,7 @@ function StarseaRoute() {
         void navigate({
           search: (previous) => ({ ...resolveStarseaSearch(data.regions, previous), ...patch }),
           replace,
-          resetScroll: shouldResetListScroll(search.layout),
+          resetScroll: shouldResetListScroll(),
         })
       }
     />

@@ -1,3 +1,4 @@
+import type { ListSort } from "@/features/wiki-pages/list-page/sort";
 import { emptyFertilizerBlend, parseFertilizerBlend } from "@loomix/schema/fertilizer-blend";
 import { expect, test } from "vite-plus/test";
 import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
@@ -15,7 +16,6 @@ import {
   selectableLevels,
   selectInitialIngredient,
   setIngredientCount,
-  type IngredientSort,
 } from "./model";
 
 test.each([
@@ -121,19 +121,19 @@ test("原料列表按效果筛选，按点数或出售价排序且缺少出售�
     { id: 30128, name: "碎石", effects: data.ingredients[0]!.effects, sellAmount: 20 },
     { id: 120121, name: "玉米", effects: data.ingredients[1]!.effects, sellAmount: null },
   ];
-  const list = (filter: "all" | "yield" | "vigor" | "maturity", sort: IngredientSort, query = "") =>
-    listIngredients(items, { filter, sort, query }).map(({ id }) => id);
-  expect(list("all", "default")).toEqual([30128, 120121]);
-  expect(list("yield", "default")).toEqual([120121]);
+  const list = (filter: "" | "yield" | "vigor" | "maturity", sort: ListSort, query = "") =>
+    listIngredients(items, { filter, sort, query }).rows.map(({ id }) => id);
+  expect(list("", "original")).toEqual([30128, 120121]);
+  expect(list("yield", "original")).toEqual([120121]);
   expect(list("vigor", "points-desc")).toEqual([120121, 30128]);
   expect(list("vigor", "points-asc")).toEqual([30128, 120121]);
-  expect(list("all", "price-asc")).toEqual([30128, 120121]);
-  expect(list("all", "price-desc")).toEqual([30128, 120121]);
-  expect(list("all", "default", "玉")).toEqual([120121]);
-  expect(list("all", "default", "yumi")).toEqual([120121]);
-  expect(list("all", "default", "sui")).toEqual([30128]);
-  expect(list("all", "default", "ym")).toEqual([120121]);
-  expect(list("all", "default", "zzz")).toEqual([]);
+  expect(list("", "basePrice-asc")).toEqual([30128, 120121]);
+  expect(list("", "basePrice-desc")).toEqual([30128, 120121]);
+  expect(list("", "original", "玉")).toEqual([120121]);
+  expect(list("", "original", "yumi")).toEqual([120121]);
+  expect(list("", "original", "sui")).toEqual([30128]);
+  expect(list("", "original", "ym")).toEqual([120121]);
+  expect(list("", "original", "zzz")).toEqual([]);
 });
 
 test("旧资源按客户端档位恢复显示等级及解锁，4 级产出上限为 35 份", () => {

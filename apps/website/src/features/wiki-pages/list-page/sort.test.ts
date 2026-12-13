@@ -8,7 +8,7 @@ import {
   tableSorting,
 } from "./sort";
 
-it("round trips supported sorts and clears unsupported table sorting", () => {
+it("排序字段与表头双向同步，忽略不支持的字段", () => {
   for (const sort of [
     "original",
     "name-asc",
@@ -52,4 +52,13 @@ it("清除筛选保留搜索，清除所有条件保留排序", () => {
     { q: "花", sort: "name-asc", tags: [] },
     { q: "", sort: "name-asc", tags: [] },
   ]);
+});
+it("按当前语言的自然数字顺序排列名称，同名不按编号重排", () => {
+  const rows = [
+    { id: 1, name: "A10" },
+    { id: 3, name: "A2" },
+    { id: 2, name: "A2" },
+  ];
+  expect(sortRecords([...rows], "name-asc").map((row) => row.id)).toEqual([3, 2, 1]);
+  expect(sortRecords([...rows], "name-desc").map((row) => row.id)).toEqual([1, 3, 2]);
 });

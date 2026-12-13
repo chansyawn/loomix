@@ -1,3 +1,4 @@
+import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
@@ -27,15 +28,17 @@ export function VignetteListPage({
 }) {
   const { rows: visible, counts } = filterVignettes(entries, search);
   const { toolbar, choice, options, grid } = vignetteListPresentation();
-  const layoutState = useListLayout(search.layout, (layout) => onChange({ layout }));
-  const clear = () => onChange(vignetteSearchDefaults);
-  const chips = choiceFilterChips(
-    { value: search.q, clear: () => onChange({ q: "" }) },
-    {
-      label: search.site ? siteLabels[search.site] : undefined,
-      clear: () => onChange({ site: null }),
-    },
+  const layoutState = useListLayout();
+  const { sort, sorting, clear, clearFilters } = listControls(
+    search,
+    () => vignetteSearchDefaults,
+    nameSort.options(),
+    onChange,
   );
+  const chips = choiceFilterChips({
+    label: search.site ? siteLabels[search.site] : undefined,
+    clear: () => onChange({ site: null }),
+  });
 
   return (
     <ListPage layout={layoutState.layout} title={toolbar.title}>
@@ -43,6 +46,7 @@ export function VignetteListPage({
         {...toolbar}
         {...layoutState}
         query={search.q}
+        sort={sort}
         onQueryChange={(q, replace) => onChange({ q }, replace)}
         filters={
           <ListChoiceFilter
@@ -60,11 +64,12 @@ export function VignetteListPage({
         total={visible.length}
         unit={m.label_unit_vignettes()}
         chips={chips}
-        onClear={clear}
+        onClear={clearFilters}
       />
       <ListResults
         layout={layoutState.layout}
-        resultKey={JSON.stringify([search.site, search.q])}
+        resultKey={JSON.stringify(search)}
+        sorting={sorting}
         rows={visible}
         columns={vignetteColumns()}
         getRowId={(entry) => String(entry.id)}

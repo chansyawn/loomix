@@ -5,13 +5,13 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "@/features/omnidex/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { listControls } from "@/features/omnidex/sort";
+import { listControls } from "@/features/wiki-pages/list-page/sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { PlantsTab } from "./data";
 import { PlantsCard, PlantSeriesCard } from "./plants-card";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { queryPlants } from "./query";
-import { emptyQuery, sortOptions, updateViewQuery } from "./search";
+import { emptyQuery, sortOptions } from "./search";
 import type { PlantsSearch, ViewQuery } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { plantsTableColumns } from "./table-columns";
@@ -29,11 +29,8 @@ export function PlantsPage({
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
   const { view, viewCounts } = data;
-  const query = search[view];
-  const layoutState = useListLayout(
-    search.layout,
-    (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
-  );
+  const query = search;
+  const layoutState = useListLayout();
   const { layout } = layoutState;
   const presentation = listPresentation(view);
   const viewLabel = tabs().find((tab) => tab.value === view)!.label;
@@ -41,17 +38,14 @@ export function PlantsPage({
   const { groups } = result;
   const resultKey = JSON.stringify([view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
-    void onSearchChange((previous) => updateViewQuery(previous, patch), replace);
+    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
   const { sort, sorting, clear, clearFilters } = listControls(
     query,
     emptyQuery,
     sortOptions(search.view),
     update,
   );
-  const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }), {
-    value: query.q,
-    clear: () => update({ q: "" }),
-  });
+  const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }));
   const columns = plantsTableColumns(view, data);
   return (
     <ListPage
@@ -59,7 +53,7 @@ export function PlantsPage({
       title={title()}
       tabs={tabs().map((tab) => ({ ...tab, count: viewCounts[tab.value] }))}
       view={view}
-      onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
+      onViewChange={(view) => void onSearchChange({ ...emptyQuery(), view })}
     >
       <ListToolbar
         title={title()}
@@ -84,7 +78,7 @@ export function PlantsPage({
         total={result.total}
         unit={presentation.unit}
         chips={chips}
-        onClear={clear}
+        onClear={clearFilters}
       />
       <ListResults
         layout={layout}

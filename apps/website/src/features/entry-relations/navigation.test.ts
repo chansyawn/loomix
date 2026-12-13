@@ -55,7 +55,7 @@ test("直接访问没有来源，拒绝外部地址、详情地址和无效历�
   });
 });
 
-test.each(["/", "/omnidex?q=水壶", "/clothing?view=toolSkins&layout=table"])(
+test.each(["/", "/omnidex?q=水壶", "/clothing?view=toolSkins&sort=name-desc"])(
   "工具皮肤详情优先返回 %s 中可用的列表来源",
   (href) => {
     const { history, location } = setup(href);

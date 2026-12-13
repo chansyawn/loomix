@@ -34,6 +34,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
         relations: items.map((item) => ({
           key: item.id,
           name: item.name,
+          aliases: item.aliases,
           rarity: item.rarity,
           media: cardFaceMedia(item.image, item.card?.face),
           destination: relatedItemLocation(item),

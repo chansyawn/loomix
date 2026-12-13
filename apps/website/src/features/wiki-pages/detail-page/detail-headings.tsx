@@ -42,7 +42,7 @@ export function DetailChapter({
   const count = relations?.length ?? contentCount;
   const searchable = items.length >= relationSearchThreshold;
   const search = searchable ? keyword.trim() : "";
-  const filtered = filterRelations(items, search, (item) => item.name);
+  const filtered = filterRelations(items, search);
   const visible = search || expanded ? filtered : items.slice(0, visibleCount);
   const contentId = `${id}-content`;
   const toggleLabel = expanded ? m.collapse() : m.expand();

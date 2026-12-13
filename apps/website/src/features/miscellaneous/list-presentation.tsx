@@ -5,7 +5,7 @@ import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import type { MiscellaneousSearch } from "./search";
 
 export const title = m.nav_miscellaneous;
-type Tab = MiscellaneousSearch["tab"];
+type Tab = MiscellaneousSearch["view"];
 
 export function miscellaneousTabs(counts?: Record<Tab, number>): PageTab<Tab>[] {
   return [

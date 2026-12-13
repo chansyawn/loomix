@@ -54,14 +54,9 @@ const treeGroup: FilterGroup<"tags"> = {
 
 function renderChips(selected: string[]) {
   let next: string[] | null = null;
-  const chips = listFilterChips(
-    [treeGroup],
-    { tags: selected },
-    (_key, values) => {
-      next = values;
-    },
-    { value: "", clear: () => {} },
-  );
+  const chips = listFilterChips([treeGroup], { tags: selected }, (_key, values) => {
+    next = values;
+  });
   return { chips, next: () => next };
 }
 
@@ -115,14 +110,9 @@ describe("filter chips", () => {
       ],
     };
     let next: string[] | null = null;
-    const chips = listFilterChips(
-      [group],
-      { tags: ["first", "second"] },
-      (_key, values) => {
-        next = values;
-      },
-      { value: "", clear: () => {} },
-    );
+    const chips = listFilterChips([group], { tags: ["first", "second"] }, (_key, values) => {
+      next = values;
+    });
 
     expect(chips.map((chip) => chip.label)).toEqual(["标签：第一项", "标签：第二项"]);
     chips[0].remove();

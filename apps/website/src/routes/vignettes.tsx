@@ -1,3 +1,4 @@
+import { withNameSearch } from "@/features/name-search/matcher";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/vignettes")({
   head: ({ match }) => pageHead(match.fullPath, m.nav_vignettes(), m.seo_vignettes()),
   validateSearch: vignetteSearchSchema,
   search: { middlewares: [vignetteSearchMiddleware] },
-  loader: () => loadVignetteList(),
+  loader: () => withNameSearch(loadVignetteList()),
   pendingComponent: VignetteListLoading,
   errorComponent: VignetteError,
   component: VignettesRoute,
@@ -29,7 +30,7 @@ function VignettesRoute() {
         void navigate({
           search: (previous) => ({ ...previous, ...patch }),
           replace,
-          resetScroll: shouldResetListScroll(search.layout),
+          resetScroll: shouldResetListScroll(),
         })
       }
     />

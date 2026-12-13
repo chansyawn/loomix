@@ -1,3 +1,4 @@
+import { searchAliases } from "@loomix/schema/website-resources";
 import { readWebsiteView } from "@/features/resources/views";
 import { hasCatalogItemDetail, type OmnidexIndex } from "../data/omnidex";
 import { restoreOmnidexTagFilter } from "../tags";
@@ -7,7 +8,7 @@ export type OmnidexBrowseRow = ReturnType<typeof projectOmnidexBrowse>["rows"][n
 export type OmnidexBrowse = { rows: readonly OmnidexBrowseRow[]; tags: OmnidexIndex["tags"] };
 
 export function projectOmnidexBrowse(
-  { browseItems, indexes, tags }: OmnidexIndex,
+  { browseItems, indexes, tags, byId }: OmnidexIndex,
   houses: ReadonlyMap<number, number>,
 ) {
   const { roots, ancestryByRecord, visibleValues } = tags.data;
@@ -20,6 +21,7 @@ export function projectOmnidexBrowse(
         throw new Error(`物品缺少跳转目标：${item.id}`);
       return {
         ...base(item),
+        ...(card && searchAliases(item.name, byId.get(card.targetId)?.name)),
         kind: item.kind,
         card,
         houseNeighborId,

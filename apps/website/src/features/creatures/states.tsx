@@ -10,8 +10,8 @@ import { title, tabs, listPresentation } from "./list-presentation";
 export function CreaturesLoading() {
   const raw = useRouterState({ select: (state) => state.location.search });
   const search = creaturesSearchSchema.parse(raw);
-  const query = search[search.view];
-  const { layout } = useListLayout(search.layout);
+  const query = search;
+  const { layout } = useListLayout();
   const presentation = listPresentation(search.view);
   return (
     <ListLoading

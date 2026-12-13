@@ -1,3 +1,4 @@
+import { searchAliases } from "@loomix/schema/website-resources";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import {
   createRecordTagResolver,
@@ -14,7 +15,7 @@ import { indexConceptImages } from "./concept-images";
 import { indexPurchaseQuotes } from "./purchase-quotes";
 import { omnidexCategory } from "../category";
 import type { OmnidexEntrySummary, IngredientItem } from "./entry";
-import { indexListedItems } from "./listed-items";
+import { indexListedItems, itemAliases } from "./listed-items";
 
 export function createOmnidexIndexes(
   catalog: Catalog,
@@ -48,20 +49,26 @@ export function createOmnidexIndexes(
       return (ingredientTagSource ??= createIngredientTagSource(tagIndex, listed));
     },
     get ingredientItemsById() {
-      return (ingredientItemsById ??= new Map(
-        Array.from(indexListedItems(catalog.items).values(), (item) => [
-          item.id,
-          {
-            id: item.id,
-            name: item.name,
-            description: item.description,
-            rarity: item.rarity,
-            image: image(item.image),
-            omnidexCategory: omnidexCategory(item),
-            browsable: hasCatalogItemDetail(item) && item.kind !== "neighborOutfit",
-            card: this.cards.byId.get(item.id),
-          },
-        ]),
+      if (ingredientItemsById) return ingredientItemsById;
+      const listedById = indexListedItems(catalog.items);
+      return (ingredientItemsById = new Map(
+        Array.from(listedById.values(), (item) => {
+          const card = this.cards.byId.get(item.id);
+          return [
+            item.id,
+            {
+              id: item.id,
+              name: item.name,
+              ...itemAliases(item, card && listedById.get(card.targetId)),
+              description: item.description,
+              rarity: item.rarity,
+              image: image(item.image),
+              omnidexCategory: omnidexCategory(item),
+              browsable: hasCatalogItemDetail(item) && item.kind !== "neighborOutfit",
+              card,
+            },
+          ];
+        }),
       ));
     },
     tagsFor: (record: { tagIds: readonly number[] }, facet: Parameters<typeof resolveTags>[1]) => {
@@ -72,11 +79,14 @@ export function createOmnidexIndexes(
       return options.length ? options : null;
     },
     base: (
-      record: Pick<ListedItem | Collection, "id" | "name" | "description" | "rarity" | "image">,
+      record: Pick<ListedItem | Collection, "id" | "name" | "description" | "rarity" | "image"> & {
+        scientificName?: string | null;
+      },
     ): OmnidexEntrySummary => {
       return {
         id: record.id,
         name: record.name,
+        ...searchAliases(record.name, record.scientificName),
         description: record.description,
         rarity: record.rarity,
         image: image(record.image),

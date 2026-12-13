@@ -44,6 +44,7 @@ export function omnidexEntryNavigation(
       items: group.entries.map((entry) => ({
         key: entry.id,
         label: entry.label ?? entry.name,
+        aliases: entry.label ? [entry.name, ...(entry.aliases ?? [])] : entry.aliases,
         link: (
           <EntryLink {...omnidexEntryLocation(entry)}>
             <RelationItemContent

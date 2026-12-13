@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
-import { ArrowDownUpIcon, ChevronDownIcon, SearchIcon } from "lucide-react";
+import { SearchIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Skeleton } from "@/ui/components/skeleton";
 import { TableBody, TableCell, TableHead, TableRow } from "@/ui/components/table";
@@ -8,12 +8,13 @@ import { ResultsTable } from "./results-table";
 import { ListPage } from "./page";
 import type { PageTab } from "../page-tabs";
 import type { ListToolbarProps } from "./toolbar";
+import { SortControl } from "./sort-control";
 import { ToolbarLayout } from "./toolbar-layout";
 import { FilterSummary } from "./filter-summary";
 import type { GridLayout } from "./grid-layout";
 import type { ListColumnMetadata } from "./table-columns";
 
-export function ListLoading<V extends string, S extends string>({
+export function ListLoading<V extends string>({
   tabPlaceholder,
   title,
   tabs,
@@ -32,7 +33,7 @@ export function ListLoading<V extends string, S extends string>({
   card?: ReactNode;
   columns: readonly ListColumnMetadata[];
   selectedFilters: readonly (string | number)[];
-  toolbar: ListToolbarProps<S>;
+  toolbar: ListToolbarProps;
 }) {
   return (
     <ListPage
@@ -62,17 +63,17 @@ export function ListLoading<V extends string, S extends string>({
         }
         sort={
           toolbar.sort && (
-            <span className="flex h-8 items-center gap-1.5 rounded-2xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap opacity-50">
-              <ArrowDownUpIcon className="size-4" />
-              {toolbar.sort.options[toolbar.sort.value]}
-              <ChevronDownIcon className="size-4 text-muted-foreground" />
-            </span>
+            <SortControl
+              {...toolbar.sort}
+              disabled
+              label={m.list_sort_aria({ title: toolbar.title })}
+            />
           )
         }
       />
       <FilterSummary
         status={<Skeleton className="h-4 w-24" />}
-        chips={[...(toolbar.query.trim() ? ["q"] : []), ...selectedFilters].map((_, index) => (
+        chips={selectedFilters.map((_, index) => (
           <Skeleton key={index} aria-hidden="true" className="h-6 w-20 shrink-0" />
         ))}
       />

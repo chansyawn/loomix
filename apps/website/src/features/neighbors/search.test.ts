@@ -1,22 +1,23 @@
 import { expect, test } from "vite-plus/test";
 import { neighborFixture } from "./fixture";
 import { queryNeighbors } from "./query";
-import { toNeighborsView } from "./view";
+import { projectNeighborList, toNeighborsView } from "./view";
 import { neighborsSearchSchema } from "./search";
 
 function view() {
   const { database, mapping, catalog, gameplayTags } = neighborFixture();
-  return toNeighborsView(database, mapping, catalog, gameplayTags);
+  return projectNeighborList(toNeighborsView(database, mapping, catalog, gameplayTags));
 }
 
-test("只匹配友邻显示名称及其拼音", () => {
+test("匹配友邻名称、昵称、英文名和拼音", () => {
   const data = view();
-  for (const q of ["绵朵莉", "mianduoli", "mdl"]) {
+  for (const q of ["绵朵莉", "mianduoli", "mdl", "咪朵", "miduo", "Mianduo"]) {
     expect(queryNeighbors(data, { q, galaxy: "" }).rows.map((neighbor) => neighbor.id)).toEqual([
       2,
     ]);
   }
-  for (const q of ["manna", "咪朵", "云果的星球", "幻雪"]) {
+  expect(queryNeighbors(data, { q: "manna", galaxy: "" }).rows.map((row) => row.id)).toEqual([1]);
+  for (const q of ["云果的星球", "幻雪"]) {
     expect(queryNeighbors(data, { q, galaxy: "" }).rows).toEqual([]);
   }
 });

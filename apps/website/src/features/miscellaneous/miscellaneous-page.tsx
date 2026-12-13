@@ -5,7 +5,7 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "@/features/omnidex/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { listControls } from "@/features/omnidex/sort";
+import { listControls } from "@/features/wiki-pages/list-page/sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { loadMiscellaneous } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
@@ -27,33 +27,24 @@ export function MiscellaneousPage({
   search: MiscellaneousSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const { tab } = search;
+  const { view: tab } = search;
   const items = data[tab];
-  const query = search[tab];
-  const layoutState = useListLayout(
-    search.layout,
-    (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
-  );
+  const query = search;
+  const layoutState = useListLayout();
   const { layout } = layoutState;
   const presentation = listPresentation(tab);
   const result = queryMiscellaneous(items, query);
   const { groups } = result;
   const resultKey = JSON.stringify([tab, layout, query]);
   const update = (patch: Partial<MiscellaneousQuery>, replace = false) =>
-    void onSearchChange(
-      (previous) => ({ ...previous, [tab]: { ...previous[tab], ...patch } }),
-      replace,
-    );
+    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
   const { sort, sorting, clear, clearFilters } = listControls(
     query,
     emptyQuery,
     sortOptions(),
     update,
   );
-  const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }), {
-    value: query.q,
-    clear: () => update({ q: "" }),
-  });
+  const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }));
   const columns = miscellaneousTableColumns();
   return (
     <ListPage
@@ -61,7 +52,7 @@ export function MiscellaneousPage({
       title={title()}
       tabs={miscellaneousTabs({ items: data.items.length, utilities: data.utilities.length })}
       view={tab}
-      onViewChange={(next) => void onSearchChange((previous) => ({ ...previous, tab: next }))}
+      onViewChange={(next) => void onSearchChange({ ...emptyQuery(), view: next })}
     >
       <ListToolbar
         title={title()}
@@ -86,7 +77,7 @@ export function MiscellaneousPage({
         total={result.total}
         unit={presentation.unit}
         chips={chips}
-        onClear={clear}
+        onClear={clearFilters}
       />
       <ListResults
         layout={layout}

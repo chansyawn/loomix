@@ -106,7 +106,7 @@ export function overviewFieldGroups(
         name: tag.name,
         destination: {
           to: "/dishes",
-          search: { view: "ingredients", ingredients: ingredientFiltersForTag(tag) },
+          search: { view: "ingredients", ...ingredientFiltersForTag(tag) },
         },
       })),
     });

@@ -1,13 +1,14 @@
+import { nameSort } from "@/features/wiki-pages/list-page/sort";
+import { searchTerm } from "@/features/wiki-pages/list-page/search";
 import { z } from "zod";
 import { stripSearchParams } from "@tanstack/react-router";
-import { listLayoutSchema } from "@/features/wiki-pages/list-page/layout";
 
-export const starseaSearchDefaults = { q: "", region: null } as const;
+export const starseaSearchDefaults = { sort: "original", q: "", region: null } as const;
 
 export const starseaSearchSchema = z.object({
-  q: z.string().catch(starseaSearchDefaults.q).default(starseaSearchDefaults.q),
+  q: searchTerm,
+  sort: nameSort.schema,
   region: z.number().int().positive().nullable().catch(null).default(null),
-  layout: listLayoutSchema,
 });
 
 export type StarseaSearch = z.output<typeof starseaSearchSchema>;

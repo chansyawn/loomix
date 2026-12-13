@@ -1,4 +1,4 @@
-import { getLocale } from "@/paraglide/runtime.js";
+import { formatCount } from "./filter-count";
 import { m } from "@/paraglide/messages.js";
 import { XIcon } from "lucide-react";
 import { Badge } from "@/ui/components/badge";
@@ -25,7 +25,7 @@ export function ListResultsSummary({
       status={
         <p role="status" className="text-xs whitespace-nowrap text-muted-foreground">
           {m.list_total({
-            count: new Intl.NumberFormat(getLocale()).format(total),
+            count: formatCount(total),
             unit: unit,
           })}
         </p>

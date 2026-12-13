@@ -1,4 +1,4 @@
-import { sortRecords } from "@/features/omnidex/sort";
+import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { createFilterCounter } from "@/features/omnidex/filter-counts";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filter-panel";
@@ -29,7 +29,7 @@ export function queryMiscellaneous(data: MiscellaneousData, query: Miscellaneous
   const counter = createFilterCounter<"rarities">(query);
   const rows = data.filter((item) => {
     const rarity = item.rarity === null ? missing : String(item.rarity);
-    return matchesName(item.name) && counter.matches({ rarities: [rarity] });
+    return matchesName(item) && counter.matches({ rarities: [rarity] });
   });
 
   sortRecords(rows, query.sort, {});

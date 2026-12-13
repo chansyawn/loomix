@@ -1,4 +1,5 @@
-import { defineSort } from "@/features/omnidex/sort";
+import { searchTerm } from "@/features/wiki-pages/list-page/search";
+import { defineSort } from "@/features/wiki-pages/list-page/sort";
 import { z } from "zod";
 import type { IngredientTag } from "./tag-source";
 
@@ -20,7 +21,7 @@ export const ingredientTagIdsSchema = z
   ]);
 
 export const ingredientsQuerySchema = z.object({
-  q: z.string().catch("").default(""),
+  q: searchTerm,
   sort: ingredientSort.schema,
   ingredientCategories: ingredientTagIdsSchema.default([]),
   ingredientColors: ingredientTagIdsSchema.default([]),
@@ -33,16 +34,4 @@ export function ingredientFiltersForTag(
   tag: Pick<IngredientTag, "id" | "group">,
 ): Partial<IngredientsQuery> {
   return { [tag.group]: [String(tag.id)] } as Partial<IngredientsQuery>;
-}
-
-export function compactIngredientsQuery(query: IngredientsQuery): Partial<IngredientsQuery> {
-  return {
-    ...(query.q ? { q: query.q } : {}),
-    ...(query.sort !== "original" ? { sort: query.sort } : {}),
-    ...(query.ingredientCategories.length
-      ? { ingredientCategories: query.ingredientCategories }
-      : {}),
-    ...(query.ingredientColors.length ? { ingredientColors: query.ingredientColors } : {}),
-    ...(query.ingredientQualities.length ? { ingredientQualities: query.ingredientQualities } : {}),
-  };
 }

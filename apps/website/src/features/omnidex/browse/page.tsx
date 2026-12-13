@@ -5,7 +5,7 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "../filter-chips";
 import { FilterPanel } from "../filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { listControls } from "../sort";
+import { listControls } from "@/features/wiki-pages/list-page/sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import { itemKindLabels } from "./kinds";
 import type { OmnidexBrowse } from "./data";
@@ -28,15 +28,10 @@ export function OmnidexPage({
   search: OmnidexSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const selectedTags = data.tags.acceptSelection(search.items.tags);
+  const selectedTags = data.tags.acceptSelection(search.tags);
   const query =
-    selectedTags.length === search.items.tags.length
-      ? search.items
-      : { ...search.items, tags: selectedTags };
-  const layoutState = useListLayout(
-    search.layout,
-    (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
-  );
+    selectedTags.length === search.tags.length ? search : { ...search, tags: selectedTags };
+  const layoutState = useListLayout();
   const { layout } = layoutState;
   const { grid, toolbar, virtualCardSize } = omnidexListPresentation();
   const { title } = toolbar;
@@ -44,20 +39,14 @@ export function OmnidexPage({
   const { groups } = result;
   const resultKey = JSON.stringify([layout, query]);
   const update = (patch: Partial<OmnidexQuery>, replace = false) =>
-    void onSearchChange(
-      (previous) => ({ ...previous, items: { ...previous.items, ...patch } }),
-      replace,
-    );
+    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
   const { sort, sorting, clear, clearFilters } = listControls(
     query,
     emptyQuery,
     sortOptions(),
     update,
   );
-  const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }), {
-    value: query.q,
-    clear: () => update({ q: "" }),
-  });
+  const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }));
   const columns = omnidexColumns();
   return (
     <ListPage layout={layout} title={title}>
@@ -96,7 +85,7 @@ export function OmnidexPage({
         total={result.total}
         unit={m.label_unit_records()}
         chips={chips}
-        onClear={clear}
+        onClear={clearFilters}
       />
       <div className="contents **:data-[slot=card-face]:scale-85 **:data-[slot=card-face]:rotate-15">
         <ListResults

@@ -1,3 +1,4 @@
+import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
@@ -22,17 +23,19 @@ export function StarseaListPage({
 }) {
   const { rows: visible, counts } = filterIslets(data.islets, search);
   const { toolbar, choice, grid } = starseaListPresentation();
-  const layoutState = useListLayout(search.layout, (layout) => onChange({ layout }));
+  const layoutState = useListLayout();
   const options = data.regions.map((region) => ({ value: String(region.id), label: region.name }));
   const activeValue = search.region === null ? "" : String(search.region);
-  const clear = () => onChange(starseaSearchDefaults);
-  const chips = choiceFilterChips(
-    { value: search.q, clear: () => onChange({ q: "" }) },
-    {
-      label: options.find((option) => option.value === activeValue)?.label,
-      clear: () => onChange({ region: null }),
-    },
+  const { sort, sorting, clear, clearFilters } = listControls(
+    search,
+    () => starseaSearchDefaults,
+    nameSort.options(),
+    onChange,
   );
+  const chips = choiceFilterChips({
+    label: options.find((option) => option.value === activeValue)?.label,
+    clear: () => onChange({ region: null }),
+  });
 
   return (
     <ListPage layout={layoutState.layout} title={toolbar.title}>
@@ -40,6 +43,7 @@ export function StarseaListPage({
         {...toolbar}
         {...layoutState}
         query={search.q}
+        sort={sort}
         onQueryChange={(q, replace) => onChange({ q }, replace)}
         filters={
           <ListChoiceFilter
@@ -55,11 +59,12 @@ export function StarseaListPage({
         total={visible.length}
         unit={m.label_unit_islets()}
         chips={chips}
-        onClear={clear}
+        onClear={clearFilters}
       />
       <ListResults
         layout={layoutState.layout}
-        resultKey={JSON.stringify([search.region, search.q])}
+        resultKey={JSON.stringify(search)}
+        sorting={sorting}
         rows={visible}
         columns={isletColumns()}
         getRowId={(row) => String(row.id)}

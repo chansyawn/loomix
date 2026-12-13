@@ -7,7 +7,7 @@ import type { IngredientItem } from "@/features/omnidex/data/entry";
 
 export type RecipeIngredient = Pick<
   IngredientItem,
-  "id" | "name" | "image" | "rarity" | "browsable"
+  "id" | "name" | "aliases" | "image" | "rarity" | "browsable"
 >;
 
 export function parseDishId(value: string): number {
@@ -31,8 +31,8 @@ export function dishesDetail(data: DishesData, view: View, id: number) {
       [...ingredientIds].flatMap((id) => {
         const ingredient = data.ingredientItemsById.get(id);
         if (!ingredient) return [];
-        const { name, image, rarity, browsable } = ingredient;
-        return [[id, { id, name, image, rarity, browsable }] as const];
+        const { name, aliases, image, rarity, browsable } = ingredient;
+        return [[id, { id, name, aliases, image, rarity, browsable }] as const];
       }),
     );
     return {

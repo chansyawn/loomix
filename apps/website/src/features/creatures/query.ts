@@ -1,4 +1,4 @@
-import { sortRecords } from "@/features/omnidex/sort";
+import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
 import { acceptedValues, createFilterCounter } from "@/features/omnidex/filter-counts";
@@ -107,7 +107,7 @@ export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery
   const times = condition("times", "Codex_Time_All");
   const weather = condition("weather", "WeatherMode_All");
   const filtered = rows.filter((row) => {
-    if (!matchesName(row.name)) return false;
+    if (!matchesName(row)) return false;
     const rarities = [row.rarity === null ? missing : String(row.rarity)];
     if (!("classificationTags" in row)) return counter.matches({ rarities });
     return counter.matches({

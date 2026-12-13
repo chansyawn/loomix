@@ -136,10 +136,7 @@ describe("ingredient tag filtering", () => {
     const { data } = ingredientsFixture();
     const counts = ingredientTagCounts(data.tagSource, data.itemsById.values());
     const groups = ingredientFilterGroups(data.tagSource, counts);
-    const chips = listFilterChips(groups, selection(["2"], ["21"], ["31"]), () => {}, {
-      value: "",
-      clear: () => {},
-    });
+    const chips = listFilterChips(groups, selection(["2"], ["21"], ["31"]), () => {});
 
     expect(chips.map((chip) => chip.label)).toEqual([
       "分类：素食",

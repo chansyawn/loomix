@@ -8,13 +8,13 @@ import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summ
 import { listFilterChips } from "@/features/omnidex/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { listControls } from "@/features/omnidex/sort";
+import { listControls } from "@/features/wiki-pages/list-page/sort";
 import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { FurnitureList } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/item-display-card";
 import { FurnitureSetCard } from "./furniture-card";
 import { queryFurniture } from "./query";
-import { emptyQuery, sortOptions, updateViewQuery } from "./search";
+import { emptyQuery, sortOptions } from "./search";
 import type { FurnitureSearch, ViewQuery } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { furnitureTableColumns } from "./furniture-table-columns";
@@ -31,28 +31,22 @@ export function FurniturePage({
   search: FurnitureSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const query = search[search.view];
-  const layoutState = useListLayout(
-    search.layout,
-    (layout) => void onSearchChange((previous) => ({ ...previous, layout })),
-  );
+  const query = search;
+  const layoutState = useListLayout();
   const { layout } = layoutState;
   const presentation = listPresentation(search.view);
   const result = queryFurniture(data, search.view, query);
   const { groups } = result;
   const resultKey = JSON.stringify([search.view, layout, query]);
   const update = (patch: Partial<ViewQuery>, replace = false) =>
-    void onSearchChange((previous) => updateViewQuery(previous, patch), replace);
+    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
   const { sort, sorting, clear, clearFilters } = listControls(
     query,
     emptyQuery,
     sortOptions(search.view),
     update,
   );
-  const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }), {
-    value: query.q,
-    clear: () => update({ q: "" }),
-  });
+  const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }));
   const columns = furnitureTableColumns(search.view, data.sets);
   return (
     <ListPage
@@ -60,7 +54,7 @@ export function FurniturePage({
       title={title()}
       tabs={tabs().map((tab) => ({ ...tab, count: data[tab.value].length }))}
       view={search.view}
-      onViewChange={(view) => void onSearchChange((previous) => ({ ...previous, view }))}
+      onViewChange={(view) => void onSearchChange({ ...emptyQuery(), view })}
     >
       <ListToolbar
         title={title()}
@@ -85,7 +79,7 @@ export function FurniturePage({
         total={result.total}
         unit={presentation.unit}
         chips={chips}
-        onClear={clear}
+        onClear={clearFilters}
       />
       <ListResults
         layout={layout}

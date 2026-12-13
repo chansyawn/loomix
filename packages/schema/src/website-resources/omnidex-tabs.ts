@@ -146,7 +146,7 @@ export const omnidexTabSchemas = {
   }),
   "dishes/ingredients": dishesTab.extend({
     view: z.literal("ingredients"),
-    rows: cardRow.extend({ recipeCount: count }).array(),
+    rows: cardRow.extend({ recipeCount: count, aliases: label.array().optional() }).array(),
     ingredientTags,
   }),
 };

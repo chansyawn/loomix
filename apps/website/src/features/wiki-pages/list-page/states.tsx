@@ -12,7 +12,7 @@ export function ListEmpty({ title, onClear }: { title: string; onClear?: () => v
       description={m.try_different_keywords()}
       action={
         <Button variant="secondary" onClick={onClear}>
-          {m.clear_filters()}
+          {m.clear_search_filters()}
         </Button>
       }
     />

@@ -1,4 +1,4 @@
-import { sortRecords } from "@/features/omnidex/sort";
+import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { stockCategoryLabel } from "./stock-category";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
@@ -147,7 +147,7 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
   const groups = () => counter.groups(data.facets, filterKeys, ["groups", "harvestCounts"]);
   if (data.view === "stocks") {
     const rows = data.rows.filter(
-      (stock) => matchesName(stock.name) && counter.matches({ categories: [stock.stockCategory] }),
+      (stock) => matchesName(stock) && counter.matches({ categories: [stock.stockCategory] }),
     );
     return {
       rows: sortRecords(rows, query.sort),
@@ -159,7 +159,7 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
     const seriesComplete = data.series.every((group) => group.plantIds !== null);
     const filtered = data.rows.filter((seed) => {
       return (
-        matchesName(seed.name) &&
+        matchesName(seed) &&
         counter.matches({
           harvestCounts: [seed.harvestCount === null ? missing : String(seed.harvestCount)],
           series: seriesValues(seedSeries(seed.productIds, data.series), seriesComplete),
@@ -177,7 +177,7 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
     flowerColors: filterValues(row.flowerColors, missing),
   });
   if (data.view === "series") {
-    const rows = data.rows.filter((row) => matchesName(row.name) && counter.matches(common(row)));
+    const rows = data.rows.filter((row) => matchesName(row) && counter.matches(common(row)));
     return {
       rows: sortRecords(rows, query.sort, { members: (row) => row.memberCount }),
       total: rows.length,
@@ -188,7 +188,7 @@ export function queryPlants(data: PlantsTab, query: ViewQuery) {
   const membershipDataComplete = data.series.every((group) => group.plantIds !== null);
   const filtered = data.rows.filter(
     (row) =>
-      matchesName(row.name) &&
+      matchesName(row) &&
       counter.matches({
         ...common(row),
         groups: row.group ? [row.group.value] : [],

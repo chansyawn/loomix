@@ -1,4 +1,4 @@
-import { sortLabels } from "../omnidex/sort";
+import { sortLabels } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { displayValues } from "@/features/omnidex/display-values";
 import type { CreatureItem, CreatureSeries } from "./model";

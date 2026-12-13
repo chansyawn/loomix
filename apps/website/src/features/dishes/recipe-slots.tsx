@@ -10,24 +10,16 @@ import {
 } from "@/ui/components/accordion";
 import { Badge } from "@/ui/components/badge";
 import { SearchInput } from "@/ui/components/search-input";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/ui/components/select";
+import { SortControl } from "@/features/wiki-pages/list-page/sort-control";
 import type { RecipeIngredient as IngredientSummary } from "./detail";
 import type { IngredientSellPrices } from "./ingredient-prices";
 import { useGameplayAccordion } from "@/features/omnidex/entry-detail/gameplay-anchors";
 import { gameplayAnchor, omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import {
   recipeCandidateQuery,
-  recipeCandidateSortOptions,
+  recipeCandidateSort,
   type DishRecipeSlotView,
   type DishTagsSlotView,
-  type RecipeCandidateSort,
   type RecipeConditionToken,
 } from "./recipe-presentation";
 
@@ -132,9 +124,6 @@ export function DishRecipeSlots({
   slots: DishRecipeSlotView[];
   prices?: IngredientSellPrices;
 }) {
-  const sortOptions = (Object.keys(recipeCandidateSortOptions) as RecipeCandidateSort[]).map(
-    (value) => ({ value, label: recipeCandidateSortOptions[value]() }),
-  );
   const [keyword, setKeyword] = useReadingState("keyword", "");
   const [sort, setSort] = useReadingState("sort", "original");
   const searching = keyword.trim() !== "";
@@ -162,33 +151,19 @@ export function DishRecipeSlots({
     <div className="grid min-w-0 gap-2">
       {hasCandidates && (
         <div className="@container/ingredient-tools p-1">
-          <div className="grid items-center gap-2 @min-[20rem]/ingredient-tools:grid-cols-[minmax(0,1fr)_10.25rem]">
+          <div className="grid items-center gap-2 @min-[20rem]/ingredient-tools:grid-cols-[minmax(0,1fr)_auto]">
             <SearchInput
               ariaLabel={m.recipe_candidate_search()}
               placeholder={m.recipe_candidate_search()}
               value={keyword}
               onValueChange={setKeyword}
             />
-            <Select
-              items={sortOptions}
+            <SortControl
+              label={m.recipe_candidate_sort()}
               value={sort}
-              onValueChange={(next) => {
-                if (next !== null) setSort(next);
-              }}
-            >
-              <SelectTrigger aria-label={m.recipe_candidate_sort()} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {sortOptions.map(({ value, label }) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+              options={recipeCandidateSort.options()}
+              onChange={setSort}
+            />
           </div>
           <span role="status" className="sr-only">
             {searching && m.ingredient_results({ count: matchCount })}

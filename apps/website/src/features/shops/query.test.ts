@@ -371,10 +371,21 @@ test("正式卡片沿用图鉴卡面和章节链接，报价保留在卡片自�
     });
   }
   catalog.sellPrices.push(...[2, 3, 4].map((id) => glennsSell(id, { kind: "base", amount: 24 })));
-  const { rowsByItemId } = selectShop(
-    buildShopData(catalog, imageIndexFixture(catalog), tags),
-    defaultShopId,
-  )!;
+  const shop = selectShop(buildShopData(catalog, imageIndexFixture(catalog), tags), defaultShopId)!;
+  const { rowsByItemId } = shop;
+  expect(
+    queryShopPrices(
+      shop,
+      shopSearchSchema.parse({ q: "淑女双卷", sort: "purchase:200002" }),
+    ).rows.map((row) => row.id),
+  ).toEqual([3, 9]);
+  for (const direction of ["asc", "desc"])
+    expect(
+      queryShopPrices(
+        shop,
+        shopSearchSchema.parse({ sort: "purchase:200002", direction }),
+      ).rows.map((row) => row.id),
+    ).toEqual([2, 3, 4, 9]);
   expect([...rowsByItemId.keys()]).toEqual([2, 3, 4, 9]);
   expect(
     [...rowsByItemId.values()].map((row) => ({ ...row, location: itemLocation(row) })),
