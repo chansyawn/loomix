@@ -25,8 +25,8 @@ function PlacementItem({ item, quantity }: { item: DisplayItem; quantity?: numbe
   return (
     <GameplayRelationItem
       name={item.name}
+      rarity={item.rarity}
       media={cardFaceMedia(item.image, item.card?.face)}
-      note={destination ? undefined : m.no_entry()}
       quantity={quantity}
       variant={quantity === undefined ? "default" : "inline"}
       destination={destination}

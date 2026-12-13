@@ -1,3 +1,4 @@
+import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { unindexedPageHead } from "@/features/site-seo/head";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadNeighborDetail } from "@/features/neighbors/detail";
@@ -14,7 +15,11 @@ export const Route = createFileRoute("/neighbors_/$id")({
   ssr: false,
   head: unindexedPageHead,
   staticData: {
-    detailNavigation: { activePath: neighborsItem.to, ReturnLink: NeighborsReturnLink },
+    detailNavigation: {
+      resolveOriginPath: listOriginPath,
+      activePath: neighborsItem.to,
+      ReturnLink: NeighborsReturnLink,
+    },
   },
   loader: async ({ params }) => {
     const detail = await loadNeighborDetail(params.id);

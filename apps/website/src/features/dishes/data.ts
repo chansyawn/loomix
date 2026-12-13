@@ -3,7 +3,7 @@ import type { OmnidexTabDocument } from "@loomix/schema/website-resources";
 import type { View } from "./search";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
 import type { DishItem, DishSeries } from "./model";
-import { cardSummary, imageSummary, type IngredientItem } from "@/features/omnidex/data/entry";
+import { entrySummary, type IngredientItem } from "@/features/omnidex/data/entry";
 import {
   buildIngredientsData,
   ingredientTabRows,
@@ -89,7 +89,7 @@ const projectTab: {
     view: "items",
     viewCounts,
     rows: data.items.map((item) => ({
-      ...cardSummary(item),
+      ...entrySummary(item),
       difficulty: item.difficulty,
       strength: item.strength,
       tastes: item.tastes,
@@ -107,10 +107,10 @@ const projectTab: {
     view: "series",
     viewCounts,
     rows: data.series.map((entry) => ({
-      ...cardSummary(entry),
+      ...entrySummary(entry),
       description: entry.description,
       memberCount: entry.dishIds?.length ?? null,
-      preview: entry.image ? [] : seriesPreview(entry.dishIds, data.items).map(imageSummary),
+      preview: entry.image ? [] : seriesPreview(entry.dishIds, data.items).map(entrySummary),
     })),
     facets: dishFacets(data, "series"),
   }),

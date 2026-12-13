@@ -7,18 +7,18 @@ function from(href: string) {
   return createRouter({ history, routeTree: createRootRoute() }).parseLocation(history.location);
 }
 
-test("从友邻列表搜索保留来源，跨域时使用目标领域的返回入口", () => {
+test("从友邻列表搜索跨详情保留来源", () => {
   const origin = from("/neighbors?q=Manna");
   expect(searchLocation({ kind: "neighbor", id: 1, name: "蛮蛮" }, origin)).toMatchObject({
     to: "/neighbors/$id",
     params: { id: "1" },
-    state: { neighborsOrigin: { href: origin.href, index: 0 } },
+    state: { listOrigin: { href: origin.href, index: 0 } },
   });
   expect(
     searchLocation({ kind: "item", itemKind: "furniture", id: 1, name: "桌子" }, origin),
   ).toMatchObject({
     to: "/omnidex/$id",
-    state: { omnidexOrigin: undefined },
+    state: { listOrigin: { href: origin.href, index: 0 } },
   });
 });
 
@@ -46,7 +46,7 @@ test.each([
     to: "/omnidex/$id",
     params: { id: "42" },
     hash,
-    state: { omnidexOrigin: { href: origin.href, index: 0 } },
+    state: { listOrigin: { href: origin.href, index: 0 } },
   });
 });
 
@@ -58,6 +58,6 @@ test("房屋图纸跳转友邻房屋并保留图鉴来源", () => {
     to: "/neighbors/$id",
     params: { id: "42" },
     hash: "house",
-    state: { omnidexOrigin: { href: origin.href, index: 0 } },
+    state: { listOrigin: { href: origin.href, index: 0 } },
   });
 });

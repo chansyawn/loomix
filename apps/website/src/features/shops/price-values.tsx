@@ -1,9 +1,7 @@
 import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
 import { Astroid, CoinsIcon } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import { ResourceImage } from "@/features/resources/resource-image";
-import type { shopLocation } from "./location";
 import { QuoteTooltip, type QuoteTooltipDetails } from "./quote-tooltip";
 import type { PriceCurrency } from "./quotes";
 import { baseSellAmount, cookingMasteryMultipliers, type SellDisplayPrice } from "./sell-price";
@@ -23,12 +21,9 @@ const masteryMultipliersText = cookingMasteryMultipliers
   .join(" / ");
 const [minMastery, , , maxMastery] = cookingMasteryMultipliers;
 
-export type PriceShopLink = ReturnType<typeof shopLocation> & { label: string };
-
 type SellValueProps = {
   price: SellDisplayPrice;
   currency: PriceCurrency;
-  shopLink?: PriceShopLink;
 };
 
 function matchesStandardStarMultipliers(amounts: readonly [number, number, number]) {
@@ -51,14 +46,8 @@ function SellStars({ stars }: { stars: number }) {
   );
 }
 
-export function CurrencyIcon({
-  currency,
-  shopLink,
-}: {
-  currency: PriceCurrency;
-  shopLink?: PriceShopLink;
-}) {
-  const icon = (
+export function CurrencyIcon({ currency }: { currency: PriceCurrency }) {
+  return (
     <span
       role="img"
       aria-label={currency.name}
@@ -71,35 +60,21 @@ export function CurrencyIcon({
       )}
     </span>
   );
-  if (!shopLink) return icon;
-  const { label, ...location } = shopLink;
-  return (
-    <Link
-      {...location}
-      aria-label={label}
-      title={label}
-      className="inline-flex shrink-0 rounded-sm hover:opacity-75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-    >
-      {icon}
-    </Link>
-  );
 }
 
 export function Money({
   amount,
   currency,
   tooltip,
-  shopLink,
 }: {
   amount: number;
   currency: PriceCurrency;
   tooltip?: QuoteTooltipDetails;
-  shopLink?: PriceShopLink;
 }) {
   const text = numbers().format(amount);
   return (
     <span className="inline-flex items-center gap-1 tabular-nums">
-      <CurrencyIcon currency={currency} shopLink={shopLink} />
+      <CurrencyIcon currency={currency} />
       {tooltip ? (
         <QuoteTooltip {...tooltip}>
           <span className="underline decoration-dotted underline-offset-4">{text}</span>
@@ -116,7 +91,7 @@ function dishPriceFormula(amounts: number[], multiplier: number, total: number) 
   return `R((${terms}) × ${multiplier.toFixed(2)}) = ${numbers().format(total)}`;
 }
 
-export function SellValue({ price, currency, shopLink }: SellValueProps) {
+export function SellValue({ price, currency }: SellValueProps) {
   if (price.kind === "ingredients") {
     const { estimate } = price;
     const text = estimate
@@ -126,7 +101,7 @@ export function SellValue({ price, currency, shopLink }: SellValueProps) {
       : m.price_varies();
     return (
       <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
-        <CurrencyIcon currency={currency} shopLink={shopLink} />
+        <CurrencyIcon currency={currency} />
         <QuoteTooltip
           label={
             estimate
@@ -164,8 +139,7 @@ export function SellValue({ price, currency, shopLink }: SellValueProps) {
       </span>
     );
   }
-  if (price.kind === "base")
-    return <Money amount={price.amount} currency={currency} shopLink={shopLink} />;
+  if (price.kind === "base") return <Money amount={price.amount} currency={currency} />;
 
   const showMultipliers = matchesStandardStarMultipliers(price.amounts);
   return (
@@ -192,7 +166,7 @@ export function SellValue({ price, currency, shopLink }: SellValueProps) {
         };
         return (
           <li key={stars} className="flex">
-            <Money amount={amount} currency={currency} shopLink={shopLink} tooltip={tooltip} />
+            <Money amount={amount} currency={currency} tooltip={tooltip} />
           </li>
         );
       })}
@@ -200,11 +174,11 @@ export function SellValue({ price, currency, shopLink }: SellValueProps) {
   );
 }
 
-export function CompactSellValue({ price, currency, shopLink }: SellValueProps) {
+export function CompactSellValue({ price, currency }: SellValueProps) {
   if (price.kind === "ingredients") return <MissingPrice label={m.no_fixed_sell_price()} />;
   const base = baseSellAmount(price);
   if (price.kind === "base") {
-    return <Money amount={base} currency={currency} shopLink={shopLink} />;
+    return <Money amount={base} currency={currency} />;
   }
 
   const standard = matchesStandardStarMultipliers(price.amounts);
@@ -233,7 +207,7 @@ export function CompactSellValue({ price, currency, shopLink }: SellValueProps) 
       </span>,
     ],
   };
-  return <Money amount={base} currency={currency} shopLink={shopLink} tooltip={tooltip} />;
+  return <Money amount={base} currency={currency} tooltip={tooltip} />;
 }
 
 export function MissingPrice({ label }: { label?: string }) {

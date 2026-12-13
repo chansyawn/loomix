@@ -1,7 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { cn } from "cn";
-import { Badge } from "@/ui/components/badge";
 import prismaticMarker from "@/assets/rarity-markers/prismatic.svg";
 import MarkerStar from "@/assets/rarity-markers/star.svg?react";
 
@@ -20,7 +19,7 @@ export const rarityBackgrounds = [
   "var(--rarity-miracle)",
 ];
 // 物品缩略图的稀有度底色，奇迹稀有度使用彩虹渐变。
-export const rarityThumbnailBackgrounds = [
+const rarityTints = [
   "#CBCAC6",
   "#83B4BA",
   "#9F84A5",
@@ -28,6 +27,9 @@ export const rarityThumbnailBackgrounds = [
   "radial-gradient(circle at center, #F4E9C2 0%, #F4E9C2 28%, transparent 72%), conic-gradient(from 24deg, #B8D1ED, #E2C7E8, #F3E7B7, #E9C9BA, #B8E1D6, #B8D1ED)",
 ];
 const markerFills = ["#a49e87", "#83b4ba", "#9d84a3", "#debe4a", "#a49e87"];
+export function rarityTint(rarity: number | null) {
+  return rarity === null ? undefined : rarity === 4 ? "#a2a6de" : rarityTints[rarity];
+}
 
 export function RarityMarker({ rarity }: { rarity: number }) {
   const fill = markerFills[rarity];
@@ -56,28 +58,21 @@ export function RarityThumbnail({
   className,
   children,
 }: {
-  rarity: number;
+  rarity: number | null;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <span
       aria-hidden="true"
-      className={cn("grid shrink-0 place-items-center overflow-hidden rounded-xl", className)}
-      style={{ background: rarityThumbnailBackgrounds[rarity] }}
+      className={cn(
+        "grid shrink-0 place-items-center overflow-hidden rounded-[25%] bg-muted *:max-h-full *:max-w-full",
+        className,
+      )}
+      style={{ background: rarity === null ? undefined : rarityTints[rarity] }}
     >
       {children}
     </span>
-  );
-}
-
-export function RarityBadge({ rarity }: { rarity: number | null }) {
-  if (rarity === null) return null;
-  return (
-    <Badge variant="ghost">
-      <span className="size-1.5 rounded-full" style={{ background: rarityBackgrounds[rarity] }} />
-      {rarityNames[rarity]()}
-    </Badge>
   );
 }
 

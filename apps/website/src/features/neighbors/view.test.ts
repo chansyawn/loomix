@@ -204,6 +204,7 @@ test("房屋升级保留图纸大图、建材图标和可跳转的建材条目",
       blueprint: {
         itemId: 29011,
         name: "桃穗侠舍小屋图纸",
+        rarity: null,
         quantity: 1,
         image: `assets/${"6".repeat(64)}.webp`,
         browsable: false,
@@ -212,6 +213,7 @@ test("房屋升级保留图纸大图、建材图标和可跳转的建材条目",
         {
           itemId: 1201,
           name: "星星石",
+          rarity: 1,
           quantity: 8,
           image: `assets/${"5".repeat(64)}.webp`,
           browsable: true,
@@ -238,6 +240,7 @@ test("隐藏仅供引用的喜好物品、缺译标签和空分组", () => {
     {
       id: 1201,
       name: "星星石",
+      rarity: 1,
       recordId: 1201,
       image: `assets/${"5".repeat(64)}.webp`,
     },

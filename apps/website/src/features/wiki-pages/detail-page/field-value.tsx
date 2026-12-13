@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
-import { Link } from "@tanstack/react-router";
-import { Badge } from "@/ui/components/badge";
+import { TagLink, textLinkClass } from "@/features/entry-relations/links";
+import { DetailSectionLink } from "./use-detail-toc";
 import { Button } from "@/ui/components/button";
 import { EntryList, InlineEntryList } from "./entry-list";
 import type { DetailField } from "./field-model";
@@ -28,16 +28,9 @@ export function FieldValue({ field }: { field: DetailField }) {
       return (
         <p className="py-1 tabular-nums">
           {field.hash ? (
-            <Link
-              to="."
-              hash={field.hash}
-              search={true}
-              state={true}
-              resetScroll={false}
-              className="underline underline-offset-4"
-            >
+            <DetailSectionLink section={field.hash} className={textLinkClass}>
               {field.value}
-            </Link>
+            </DetailSectionLink>
           ) : (
             field.value
           )}
@@ -62,13 +55,7 @@ export function FieldValue({ field }: { field: DetailField }) {
         <ul className="flex flex-wrap gap-x-1.5">
           {field.value.map(({ key, name, destination }) => (
             <li className="flex min-h-8 items-center" key={key}>
-              <Badge
-                variant="secondary"
-                className="min-h-6 max-w-full wrap-anywhere whitespace-normal"
-                render={destination && <Link {...destination} />}
-              >
-                {name}
-              </Badge>
+              <TagLink name={name} destination={destination} />
             </li>
           ))}
         </ul>

@@ -33,6 +33,7 @@ type DisplayItem = {
   id: number;
   name: string;
   image: string | null;
+  rarity: number | null;
   browsable: boolean;
   card?: CardReference;
 };
@@ -165,6 +166,7 @@ export function toVignetteDetail(
       id: item.id,
       name: item.name,
       image: image(item.image),
+      rarity: item.rarity,
       browsable: hasCatalogItemDetail(item),
       card: projectCard(item),
     };
@@ -174,7 +176,9 @@ export function toVignetteDetail(
     const item = items.get(itemId);
     if (item) return describeItem(item);
     const name = fallback.get(itemId);
-    return name === undefined ? null : { id: itemId, name, image: null, browsable: false };
+    return name === undefined
+      ? null
+      : { id: itemId, name, image: null, rarity: null, browsable: false };
   }
 
   function matchingItems(tagIds: number[], size?: RequirementSize) {

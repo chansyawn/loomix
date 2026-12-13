@@ -15,7 +15,7 @@ function Table({
         className={cn(
           "w-full caption-bottom text-sm",
           stickyFirstColumn &&
-            "[&_td:first-child]:bg-background [&_th:first-child]:bg-muted [&_tr>:first-child]:sticky [&_tr>:first-child]:left-0 [&_tr>:first-child]:z-10",
+            "[&_td:first-child]:bg-background [&_td:first-child]:transition-colors [&_th:first-child]:bg-muted [&_tr:hover>td:first-child]:bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))] [&_tr>:first-child]:sticky [&_tr>:first-child]:left-0 [&_tr>:first-child]:z-10",
           className,
         )}
         {...props}

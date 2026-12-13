@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { createFileRoute, useRouterState } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { loadVignetteList } from "@/features/vignettes/data";
 import { VignetteListPage } from "@/features/vignettes/list-page";
 import { vignetteSearchMiddleware, vignetteSearchSchema } from "@/features/vignettes/search";
@@ -19,12 +19,10 @@ export const Route = createFileRoute("/vignettes")({
 
 function VignettesRoute() {
   const navigate = Route.useNavigate();
-  const historyIndex = useRouterState({ select: (state) => state.location.state.__TSR_index });
   return (
     <VignetteListPage
       entries={Route.useLoaderData()}
       search={Route.useSearch()}
-      historyIndex={historyIndex}
       onChange={(patch, replace) =>
         void navigate({
           search: (previous) => ({ ...previous, ...patch }),

@@ -47,6 +47,7 @@ test("同一食材匹配多个槽位时，烹饪用途只链接一次菜肴详�
   expect(omnidexGameplayUses(data, 2).cooking).toEqual([
     {
       key: 900,
+      rarity: null,
       name: "菜肴900",
       image: null,
       destination: { ...omnidexEntryLocation({ id: 900 }), hash: "dish-recipe" },

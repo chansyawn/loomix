@@ -1,3 +1,4 @@
+import { textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { itemKindLabels } from "../browse/kinds";
@@ -38,11 +39,7 @@ export function OmnidexTitleMetadata({
   const subtype = types.length === 1 ? types[0] : undefined;
   const typeLabel =
     subtype?.filterable && subtype.id !== null ? (
-      <Link
-        to="/omnidex"
-        search={omnidexSearchForTag(subtype.id)}
-        className="underline-offset-4 hover:underline"
-      >
+      <Link to="/omnidex" search={omnidexSearchForTag(subtype.id)} className={textLinkClass}>
         {subtype.name}
       </Link>
     ) : (
@@ -141,6 +138,7 @@ export function overviewFieldGroups(
       value: overview.memberships.map((group) => ({
         ...omnidexRelationEntry(group),
         image: group.image ?? undefined,
+        thumbnailSize: group.kind === "furniture" ? "wide" : undefined,
       })),
       note: overview.hasUnconfirmedMembership ? m.other_memberships({ group: groups }) : undefined,
     });

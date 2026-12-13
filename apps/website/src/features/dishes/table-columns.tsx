@@ -1,43 +1,15 @@
 import { m } from "@/paraglide/messages.js";
 import { displayValues } from "@/features/omnidex/display-values";
-import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
-import { Link } from "@tanstack/react-router";
 import type { DishesTab } from "./data";
 import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
-import {
-  numericColumn,
-  textColumn,
-  tableLinkClassName,
-} from "@/features/wiki-pages/list-page/table-columns";
+import { numericColumn, textColumn } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import { effectSummary, formatTastes } from "./presentation";
 import type { DishView as View } from "./search";
 
 export type DishesRow = DishesTab<View>["rows"][number];
 type Series = DishesTab<"items">["series"][number];
-
-function MemberLinks({ groups, complete }: { groups: Series[]; complete: boolean }) {
-  const origin = useOmnidexOrigin();
-  return (
-    <MembershipCell
-      groups={groups}
-      complete={complete}
-      noun={m.search_series()}
-      renderLink={(entry) => (
-        <Link
-          key={entry.id}
-          {...omnidexEntryLocation(entry)}
-          state={{ omnidexOrigin: origin }}
-          className={tableLinkClassName}
-        >
-          {entry.name}
-        </Link>
-      )}
-    />
-  );
-}
 
 export function dishesTableColumns(view: View, groups: Series[] = []): ListColumn<DishesRow>[] {
   const common = recordColumns<DishesRow>();
@@ -81,7 +53,11 @@ export function dishesTableColumns(view: View, groups: Series[] = []): ListColum
       header: m.belongs_to_series(),
       width: 240,
       cell: (record) => (
-        <MemberLinks groups={memberships.get(record.id) ?? []} complete={complete} />
+        <MembershipCell
+          noun={m.search_series()}
+          groups={memberships.get(record.id) ?? []}
+          complete={complete}
+        />
       ),
     },
   ];

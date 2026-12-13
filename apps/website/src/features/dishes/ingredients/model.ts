@@ -2,15 +2,14 @@ import { m } from "@/paraglide/messages.js";
 import type { IngredientExpression } from "@loomix/schema/catalog";
 import { recipeSlotItemIds } from "@loomix/schema/catalog";
 import type { DishItem } from "../model";
-import type { IngredientItem } from "@/features/omnidex/data/entry";
+import type { EntrySummary, IngredientItem } from "@/features/omnidex/data/entry";
 import type { OmnidexTabDocument } from "@loomix/schema/website-resources";
 import { ingredientLeafTags as leafTagsOf, ingredientUsageTags } from "./tag-filter";
 import type { IngredientTag, IngredientTagFilterSource, IngredientTagSource } from "./tag-source";
-import { cardSummary } from "@/features/omnidex/data/entry";
+import { entrySummary } from "@/features/omnidex/data/entry";
 import { indexIngredientTagNodes } from "./tag-source";
 
-type DishSummary = Pick<DishItem, "id" | "name" | "image">;
-export type IngredientDishMatch = { dish: DishSummary; positions: number[] };
+export type IngredientDishMatch = { dish: EntrySummary; positions: number[] };
 export type IngredientUsage = {
   tags: IngredientTag[];
   dishes: IngredientDishMatch[];
@@ -24,7 +23,7 @@ export type IngredientsData = {
 
 type MatchIndex = Map<number, Map<number, IngredientDishMatch>>;
 
-function addMatch(index: MatchIndex, id: number, dish: DishSummary, position: number): void {
+function addMatch(index: MatchIndex, id: number, dish: EntrySummary, position: number): void {
   let matches = index.get(id);
   if (!matches) {
     matches = new Map();
@@ -56,7 +55,7 @@ export function buildIngredientsData(view: {
   const ingredientCandidatesByDishId = new Map<number, Set<number>>();
   for (const dish of view.dishes.items) {
     const candidates = new Set<number>();
-    const summary = { id: dish.id, name: dish.name, image: dish.image };
+    const summary = entrySummary(dish);
     for (const slot of dish.slots) {
       for (const id of new Set(recipeSlotItemIds(slot))) {
         const item = view.ingredientItemsById.get(id);
@@ -126,7 +125,7 @@ export function restoreIngredientTags(data: IngredientTagDocument): IngredientTa
 
 export function ingredientTabRows(data: IngredientBrowseData): IngredientTab["rows"] {
   return [...data.itemsById.values()].map((item) => ({
-    ...cardSummary(item),
+    ...entrySummary(item),
     recipeCount: data.recipeCounts.get(item.id) ?? 0,
   }));
 }

@@ -1,5 +1,5 @@
 import { notFound } from "@tanstack/react-router";
-import { cardSummary } from "../omnidex/data/entry";
+import { entrySummary } from "../omnidex/data/entry";
 import type { CreaturesData } from "./data";
 import type { View } from "./search";
 
@@ -27,7 +27,7 @@ export function creaturesDetail(data: CreaturesData, view: View, id: number) {
     items:
       series.creatureIds === null
         ? null
-        : series.creatureIds.map((id) => cardSummary(items.get(id)!)),
+        : series.creatureIds.map((id) => entrySummary(items.get(id)!)),
   };
 }
 

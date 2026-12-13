@@ -6,8 +6,8 @@ import { OmnidexEntryPage } from "@/features/omnidex/entry-detail/omnidex-entry-
 import { DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
 import { PageNotFound } from "@/features/wiki-pages/page-not-found";
 import { ListLoadError } from "@/features/wiki-pages/list-page/states";
-import { OmnidexReturnLink } from "@/features/omnidex/navigation";
-import { omnidexOriginPath } from "@/features/omnidex/entry-location";
+import { ListReturnLink } from "@/features/entry-relations/navigation";
+import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { omnidexItem } from "@/features/omnidex/list-navigation";
 import type { DetailNavigationData } from "@/features/site-shell/navigation";
 import { Button } from "@/ui/components/button";
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/omnidex_/$id")({
     detailNavigation: {
       activePath: omnidexItem.to,
       ReturnLink: EntryReturnLink,
-      resolveOriginPath: omnidexOriginPath,
+      resolveOriginPath: listOriginPath,
     },
   },
   beforeLoad: ({ params }) => prepareOmnidexEntry(params.id),
@@ -52,7 +52,7 @@ function EntryReturnLink(props: Omit<ComponentProps<"a">, "href">) {
     shouldThrow: false,
     select: (match) => match.loaderData?.detail.defaultReturnLocation,
   });
-  return <OmnidexReturnLink {...props} fallback={fallback} />;
+  return <ListReturnLink {...props} fallback={fallback} />;
 }
 
 function DetailPending() {

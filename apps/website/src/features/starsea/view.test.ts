@@ -180,9 +180,15 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
   starsea.islets.find(({ id }) => id === 125)!.displayedCreatureIds!.push(13, 14);
   const detail = toIsletDetail(125, starsea, relatedImages, catalog, database);
   expect(detail?.creatures).toEqual([
-    { id: 11, name: "同名鱼", image: `assets/${"5".repeat(64)}.webp`, browsable: true },
-    { id: 13, name: "创想卡", image: null, browsable: false },
-    { id: 14, name: "友邻服饰", image: null, browsable: true },
+    {
+      id: 11,
+      name: "同名鱼",
+      image: `assets/${"5".repeat(64)}.webp`,
+      rarity: null,
+      browsable: true,
+    },
+    { id: 13, name: "创想卡", image: null, rarity: null, browsable: false },
+    { id: 14, name: "友邻服饰", image: null, rarity: null, browsable: true },
   ]);
   expect(detail?.specialties).toEqual([]);
   expect(detail?.regions).toMatchObject([

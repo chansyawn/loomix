@@ -1,3 +1,4 @@
+import type { EntrySummary } from "../data/entry";
 import { m } from "@/paraglide/messages.js";
 import type { Vignettes } from "@loomix/schema/vignettes";
 import { findVignetteUses } from "../../vignettes/requirement-matching";
@@ -15,6 +16,7 @@ export type GameplayUse = {
   key: number;
   name: string;
   image: string | null;
+  rarity?: number | null;
   destination: (
     | ReturnType<typeof omnidexEntryLocation>
     | { to: "/vignettes/$id"; params: { id: string } }
@@ -40,15 +42,12 @@ export function gameplayUseSectionId(category: GameplayUseCategory) {
   return `${gameplayUsesSectionId}-${category}`;
 }
 
-function omnidexUse(
-  entry: Pick<OmnidexEntryRow, "id" | "name" | "image">,
-  hash: string,
-  quantity?: number,
-): GameplayUse {
+function omnidexUse(entry: EntrySummary, hash: string, quantity?: number): GameplayUse {
   return {
     key: entry.id,
     name: entry.name,
     image: entry.image,
+    rarity: entry.rarity,
     destination: { ...omnidexEntryLocation(entry), hash },
     quantity,
   };

@@ -1,3 +1,4 @@
+import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { m } from "@/paraglide/messages.js";
 import { unindexedPageHead } from "@/features/site-seo/head";
 import { Await, createFileRoute } from "@tanstack/react-router";
@@ -14,7 +15,11 @@ export const Route = createFileRoute("/islets/$id")({
   ssr: false,
   head: unindexedPageHead,
   staticData: {
-    detailNavigation: { activePath: starseaItem.to, ReturnLink: StarseaReturnLink },
+    detailNavigation: {
+      resolveOriginPath: listOriginPath,
+      activePath: starseaItem.to,
+      ReturnLink: StarseaReturnLink,
+    },
   },
   beforeLoad: ({ params }) => ({ request: isletDetailRequest(params.id) }),
   loader: async ({ context }) => {

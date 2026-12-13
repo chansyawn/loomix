@@ -1,36 +1,34 @@
-import { Link } from "@tanstack/react-router";
+import { EntryLink } from "@/features/entry-relations/links";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { omnidexEntryLocation } from "./entry-location";
-import { useOmnidexOrigin } from "./navigation";
 
-const cardSize = { aspectRatio: 7 / 4, captionHeightRem: 3.5 };
+const seriesAspect = 7 / 4;
+const captionHeightRem = 3.5;
 const coverClass = "relative isolate overflow-hidden rounded-3xl bg-muted";
-const coverStyle = { aspectRatio: cardSize.aspectRatio };
 const titleClass = "flex items-center justify-center px-2";
-const titleStyle = { height: `${cardSize.captionHeightRem}rem` };
+const titleStyle = { height: `${captionHeightRem}rem` };
 
 export function CollectionDisplayCard({
   collection,
   cover,
   memberCount,
   unit,
+  aspectRatio = seriesAspect,
 }: {
   collection: { id: number; name: string };
   cover: ReactNode;
   memberCount: number | null;
   unit: string;
+  aspectRatio?: number;
 }) {
-  const origin = useOmnidexOrigin();
-
   return (
-    <Link
+    <EntryLink
       {...omnidexEntryLocation(collection)}
-      state={{ omnidexOrigin: origin }}
       className="block min-w-0 rounded-3xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <div className={coverClass} style={coverStyle}>
+      <div className={coverClass} style={{ aspectRatio }}>
         <div aria-hidden="true" className="absolute inset-0">
           {cover}
         </div>
@@ -48,21 +46,25 @@ export function CollectionDisplayCard({
           {collection.name}
         </h2>
       </div>
-    </Link>
+    </EntryLink>
   );
 }
 
-export const collectionDisplayPresentation = {
-  grid: wideGrid,
-  virtualCardSize: cardSize,
-  card: (
-    <div aria-hidden="true">
-      <div className={coverClass} style={coverStyle}>
-        <Skeleton className="size-full" />
+export function collectionPresentation(aspectRatio: number) {
+  return {
+    grid: wideGrid,
+    virtualCardSize: { aspectRatio, captionHeightRem },
+    card: (
+      <div aria-hidden="true">
+        <div className={coverClass} style={{ aspectRatio }}>
+          <Skeleton className="size-full" />
+        </div>
+        <div className={titleClass} style={titleStyle}>
+          <Skeleton className="h-5 w-3/5" />
+        </div>
       </div>
-      <div className={titleClass} style={titleStyle}>
-        <Skeleton className="h-5 w-3/5" />
-      </div>
-    </div>
-  ),
-};
+    ),
+  };
+}
+
+export const collectionDisplayPresentation = collectionPresentation(seriesAspect);

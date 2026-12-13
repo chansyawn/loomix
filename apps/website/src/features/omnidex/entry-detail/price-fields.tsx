@@ -1,3 +1,4 @@
+import { textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import type { Shop } from "@loomix/schema/catalog";
@@ -17,7 +18,7 @@ function ShopQuote({ shop, name, children }: { shop: Shop; name: string; childre
       <Link
         {...shopLocation(shop.id, name)}
         aria-label={m.search_in_shop({ shop: shop.name, item: name })}
-        className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+        className={`text-xs ${textLinkClass}`}
       >
         {shop.name}
       </Link>
@@ -36,10 +37,7 @@ export function paymentShopFields(shops: readonly Shop[]): DetailField[] {
         <ul className="flex flex-wrap gap-x-3 gap-y-1 py-1">
           {shops.map((shop) => (
             <li key={shop.id}>
-              <Link
-                {...shopLocation(shop.id)}
-                className="text-xs text-primary underline-offset-3 hover:underline"
-              >
+              <Link {...shopLocation(shop.id)} className={`text-xs ${textLinkClass}`}>
                 {shop.name}
               </Link>
             </li>

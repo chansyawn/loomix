@@ -24,9 +24,8 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
           />
           <figcaption className="text-sm font-medium wrap-anywhere">
             {blueprint.name}
-            {blueprint.quantity > 1 && (
-              <span className="ms-1 whitespace-nowrap tabular-nums">×{blueprint.quantity}</span>
-            )}
+
+            <span className="ms-1 whitespace-nowrap tabular-nums">×{blueprint.quantity}</span>
           </figcaption>
         </figure>
       )}
@@ -36,6 +35,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
             <li key={material.itemId} className="min-w-0">
               <GameplayRelationItem
                 name={material.name}
+                rarity={material.rarity}
                 media={material.image}
                 quantity={material.quantity}
                 destination={relatedItemLocation({

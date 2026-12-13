@@ -28,6 +28,7 @@ function addSeedField(
       key: seed.id,
       name: seed.name,
       image: seed.image,
+      rarity: seed.rarity,
       destination: { ...omnidexEntryLocation(seed), hash: "plant-growth-heading" },
     })),
   });
@@ -88,6 +89,7 @@ function plantOrSeriesPresentation(
           key,
           name: stage.name,
           image: stage.image,
+          rarity: stage.rarity,
           destination: omnidexEntryLocation({ id: stage.stageItemId }),
           links: seeds.map((seed) => ({
             id: seed.id,

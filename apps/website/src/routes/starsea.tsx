@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { createFileRoute, useRouterState } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { loadStarseaList } from "@/features/starsea/data";
 import { StarseaListPage } from "@/features/starsea/list-page";
 import {
@@ -25,12 +25,10 @@ function StarseaRoute() {
   const data = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const historyIndex = useRouterState({ select: (state) => state.location.state.__TSR_index });
   return (
     <StarseaListPage
       data={data}
       search={resolveStarseaSearch(data.regions, search)}
-      historyIndex={historyIndex}
       onChange={(patch, replace) =>
         void navigate({
           search: (previous) => ({ ...resolveStarseaSearch(data.regions, previous), ...patch }),

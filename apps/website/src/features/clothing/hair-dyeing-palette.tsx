@@ -109,6 +109,7 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
                 ) : cost ? (
                   <GameplayRelationItem
                     name={cost.name}
+                    rarity={cost.rarity}
                     media={cost.image}
                     quantity={cost.quantity}
                     variant="inline"

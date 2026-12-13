@@ -66,6 +66,7 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
 test("植株分类可检索同名成长阶段，按物品编号区分并关联种子", () => {
   const stages = [50161, 50162].map((id) => ({
     stageItemId: id,
+    rarity: null,
     name: "番茄苗",
     image: null,
     relatedPlantId: null,
@@ -261,9 +262,9 @@ test("flower and tree stage mappings include formal intermediate shrubs without 
     growth: {
       kind: "staged",
       stages: [
-        { stageItemId: 10, name: "苗", image: null, relatedPlantId: null },
-        { stageItemId: 1, name: "树", image: null, relatedPlantId: 1 },
-        { stageItemId: 11, name: "后续形态", image: null, relatedPlantId: null },
+        { stageItemId: 10, rarity: null, name: "苗", image: null, relatedPlantId: null },
+        { stageItemId: 1, rarity: null, name: "树", image: null, relatedPlantId: 1 },
+        { stageItemId: 11, rarity: null, name: "后续形态", image: null, relatedPlantId: null },
       ],
     },
   });

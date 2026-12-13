@@ -2,7 +2,7 @@ import { readOmnidexTab } from "@/features/resources/views";
 import type { View } from "./search";
 import type { OmnidexTabDocument } from "@loomix/schema/website-resources";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
-import { cardSummary, imageSummary } from "@/features/omnidex/data/entry";
+import { entrySummary } from "@/features/omnidex/data/entry";
 import { buildPlantsData } from "./catalog";
 import { filterGroups } from "./query";
 import { plantSeedHarvestCount, type PlantItem, type PlantsData, type PlantSeries } from "./model";
@@ -21,10 +21,10 @@ export function projectPlants({
 
 function plantRow(entry: PlantItem | PlantSeries) {
   return {
-    ...cardSummary(entry),
+    ...entrySummary(entry),
     description: entry.description,
     flowerColors: entry.summary.flowerColors,
-    seeds: entry.summary.seeds.map(imageSummary),
+    seeds: entry.summary.seeds.map(entrySummary),
   };
 }
 
@@ -65,7 +65,7 @@ const projectTab: {
     ...common,
     view: "seeds",
     rows: seeds.map((seed) => ({
-      ...cardSummary(seed),
+      ...entrySummary(seed),
       description: seed.description,
       harvestCount: plantSeedHarvestCount(seed),
       productIds: seed.plantIds,
@@ -73,16 +73,16 @@ const projectTab: {
     series: memberships(series),
     products: [...new Set(seeds.flatMap((seed) => seed.plantIds))].flatMap((id) => {
       const item = itemRefs.get(id);
-      return item ? [{ ...imageSummary(item), browsable: item.browsable, card: item.card }] : [];
+      return item ? [{ ...entrySummary(item), browsable: item.browsable, card: item.card }] : [];
     }),
   }),
   stocks: ({ stocks }, common) => ({
     ...common,
     view: "stocks",
     rows: stocks.map((stock) => ({
-      ...cardSummary(stock),
+      ...entrySummary(stock),
       stockCategory: stock.stockCategory,
-      harvest: "harvest" in stock ? imageSummary(stock.harvest) : undefined,
+      harvest: "harvest" in stock ? entrySummary(stock.harvest) : undefined,
     })),
   }),
 };

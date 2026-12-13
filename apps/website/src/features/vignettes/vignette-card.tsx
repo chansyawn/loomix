@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { Skeleton } from "@/ui/components/skeleton";
-import { VignetteLink, type VignetteOrigin } from "./navigation";
+import { EntryLink } from "../entry-relations/links";
 import type { VignetteSummary } from "./view";
 
 const cardClass =
@@ -37,17 +37,11 @@ function VignetteStars({ stars }: { stars: number }) {
   );
 }
 
-export function VignetteCard({
-  entry,
-  origin,
-}: {
-  entry: VignetteSummary;
-  origin: VignetteOrigin;
-}) {
+export function VignetteCard({ entry }: { entry: VignetteSummary }) {
   return (
-    <VignetteLink
-      entry={entry}
-      origin={origin}
+    <EntryLink
+      to="/vignettes/$id"
+      params={{ id: String(entry.id) }}
       className={`${cardClass} @container outline-none focus-visible:ring-2 focus-visible:ring-ring`}
     >
       <div className={coverClass}>
@@ -67,7 +61,7 @@ export function VignetteCard({
           {entry.name}
         </h2>
       </div>
-    </VignetteLink>
+    </EntryLink>
   );
 }
 

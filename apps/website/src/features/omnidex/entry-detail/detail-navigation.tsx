@@ -1,17 +1,25 @@
 import { m } from "@/paraglide/messages.js";
-import { Link } from "@tanstack/react-router";
+import { EntryLink } from "@/features/entry-relations/links";
 import type { DetailNavigation } from "@/features/wiki-pages/detail-page/detail-nav-group";
-import { omnidexEntryLocation, type OmnidexOrigin } from "../entry-location";
+import { omnidexEntryLocation, omnidexEntryPath } from "../entry-location";
 import type { DetailNavigationGroup } from "./detail-navigation-model";
 import { RelationItemContent } from "@/features/entry-relations/gameplay-relation-item";
-import type { OmnidexDetailPresentation } from "./omnidex-detail-presentation";
+import type { DetailFieldGroup } from "@/features/wiki-pages/detail-page/field-model";
 
-function growthLinks({ sourceFields, resultFields, relatedFields }: OmnidexDetailPresentation) {
-  const linked = new Set<number | string>();
-  for (const field of [sourceFields, resultFields, relatedFields].flat()) {
-    if (field?.kind !== "entries" && field?.kind !== "inlineEntries") continue;
+function linkedEntries(groups: readonly DetailFieldGroup[]) {
+  const linked = new Set<number>();
+  for (const field of groups.flatMap((group) => group.fields)) {
+    if (field.kind !== "entries" && field.kind !== "inlineEntries") continue;
     for (const entry of field.value) {
-      linked.add(entry.key);
+      const destination = entry.destination;
+      const params = destination?.params;
+      if (
+        destination?.to === omnidexEntryPath &&
+        params &&
+        typeof params === "object" &&
+        "id" in params
+      )
+        linked.add(Number(params.id));
       for (const link of entry.links ?? []) linked.add(link.id);
     }
   }
@@ -20,12 +28,10 @@ function growthLinks({ sourceFields, resultFields, relatedFields }: OmnidexDetai
 
 export function omnidexEntryNavigation(
   groups: readonly DetailNavigationGroup[],
-  origin: OmnidexOrigin | undefined,
-  presentation: OmnidexDetailPresentation,
+  fields: readonly DetailFieldGroup[],
 ): DetailNavigation | undefined {
+  const linked = linkedEntries(fields);
   const lists = groups.flatMap((group) => {
-    if (group.key !== "growth") return [group];
-    const linked = growthLinks(presentation);
     const entries = group.entries.filter((entry) => !linked.has(entry.id));
     return entries.length ? [{ ...group, entries }] : [];
   });
@@ -39,17 +45,14 @@ export function omnidexEntryNavigation(
         key: entry.id,
         label: entry.label ?? entry.name,
         link: (
-          <Link
-            {...omnidexEntryLocation(entry)}
-            state={{ omnidexOrigin: origin }}
-            resetScroll={false}
-          >
+          <EntryLink {...omnidexEntryLocation(entry)}>
             <RelationItemContent
               name={entry.label ?? entry.name}
               media={entry.image}
+              rarity={entry.rarity}
               layout="navigation"
             />
-          </Link>
+          </EntryLink>
         ),
       })),
     })),

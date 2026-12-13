@@ -59,6 +59,7 @@ export function neighborPlaceFields(
           key: id,
           name,
           image,
+          thumbnailSize: "wide",
           note: regions.join(m.list_separator()),
           destination: {
             to: "/islets/$id",
@@ -75,6 +76,7 @@ export function neighborPlaceFields(
         key: id,
         name,
         image,
+        thumbnailSize: "wide",
         destination: {
           to: "/vignettes/$id",
           params: { id: String(id) },

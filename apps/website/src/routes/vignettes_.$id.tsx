@@ -1,3 +1,4 @@
+import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { unindexedPageHead } from "@/features/site-seo/head";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadVignetteDetail } from "@/features/vignettes/data";
@@ -14,7 +15,11 @@ export const Route = createFileRoute("/vignettes_/$id")({
   ssr: false,
   head: unindexedPageHead,
   staticData: {
-    detailNavigation: { activePath: vignettesItem.to, ReturnLink: VignetteReturnLink },
+    detailNavigation: {
+      resolveOriginPath: listOriginPath,
+      activePath: vignettesItem.to,
+      ReturnLink: VignetteReturnLink,
+    },
   },
   loader: async ({ params }) => {
     const entry = await loadVignetteDetail(params.id);

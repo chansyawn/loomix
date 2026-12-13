@@ -6,7 +6,7 @@ import type { IngredientItem } from "@/features/omnidex/data/entry";
 type ColorChannels = HairDyeing["colorBlocks"][number]["displayColor"];
 type ColorBlockKind = HairDyeing["colorBlocks"][number]["visualKind"];
 type ResolveImage = ReturnType<typeof createImageResolver>;
-export type DyeingItem = Pick<IngredientItem, "id" | "name" | "image" | "browsable">;
+export type DyeingItem = Pick<IngredientItem, "id" | "name" | "image" | "rarity" | "browsable">;
 type DyeingCost = (DyeingItem & { quantity: number }) | "unlisted" | null;
 
 export type HairDyeingSwatch = {

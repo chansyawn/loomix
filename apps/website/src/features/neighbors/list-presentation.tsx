@@ -1,13 +1,9 @@
 import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import {
-  tableLinkClassName,
-  textColumn,
-  type ListColumn,
-} from "@/features/wiki-pages/list-page/table-columns";
-import { ResourceImage } from "@/features/resources/resource-image";
-import { galaxyNames, NeighborCardSkeleton, NeighborLink } from "./neighbor-card";
+import { textColumn, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
+import { GameplayRelationItem } from "../entry-relations/gameplay-relation-item";
+import { galaxyNames, NeighborCardSkeleton } from "./neighbor-card";
 import type { NeighborSummary } from "./view";
 
 export const neighborsListPresentation = () => ({
@@ -27,15 +23,12 @@ export const neighborColumns = (): ListColumn<NeighborSummary>[] => [
     header: m.nav_neighbors(),
     width: 192,
     cell: (neighbor) => (
-      <div className="flex min-w-0 items-center gap-3">
-        <ResourceImage
-          image={neighbor.portrait?.image ?? null}
-          alt=""
-          variant="thumbnail"
-          className="size-10 shrink-0 rounded-md"
-        />
-        <NeighborLink neighbor={neighbor} className={tableLinkClassName} />
-      </div>
+      <GameplayRelationItem
+        variant="table"
+        name={neighbor.name}
+        media={neighbor.portrait?.image ?? null}
+        destination={{ to: "/neighbors/$id", params: { id: String(neighbor.id) } }}
+      />
     ),
     skeleton: (
       <div className="flex items-center gap-3">

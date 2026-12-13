@@ -1,6 +1,6 @@
 import { formatFurnitureSize } from "./size";
 import { notFound } from "@tanstack/react-router";
-import { cardSummary, imageSummary } from "../omnidex/data/entry";
+import { entrySummary } from "../omnidex/data/entry";
 import type { FurnitureDetailData } from "./data";
 import type { View } from "./search";
 
@@ -17,7 +17,7 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
     return {
       kind: "item" as const,
       record: {
-        ...imageSummary(item),
+        ...entrySummary(item),
         furnitureType: item.furnitureType,
         size: item.size && formatFurnitureSize(item.size),
         inspoCards: item.inspoCards,
@@ -44,9 +44,9 @@ export function furnitureDetail(data: FurnitureDetailData, view: View, id: numbe
   const items = new Map(data.items.map((item) => [item.id, item]));
   return {
     kind: "set" as const,
-    record: imageSummary(set),
+    record: entrySummary(set),
     items:
-      set.componentIds === null ? null : set.componentIds.map((id) => cardSummary(items.get(id)!)),
+      set.componentIds === null ? null : set.componentIds.map((id) => entrySummary(items.get(id)!)),
   };
 }
 

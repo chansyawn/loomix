@@ -1,11 +1,10 @@
 import { m } from "@/paraglide/messages.js";
-import { Link } from "@tanstack/react-router";
+import { EntryLink } from "@/features/entry-relations/links";
 import ClothingOutfitBack from "@/assets/omnidex/clothing-outfit-back.svg?react";
 import ClothingOutfitBase from "@/assets/omnidex/clothing-outfit-base.svg?react";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
-import { rarityNames } from "@/features/omnidex/rarity";
+import { rarityNames, rarityTint } from "@/features/omnidex/rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import type { ClothingOutfit } from "./model";
@@ -13,10 +12,9 @@ import type { ClothingOutfit } from "./model";
 const stageClass = "relative isolate aspect-312/464 @container";
 const captionClass =
   "absolute inset-x-[6%] top-[74%] bottom-[5%] flex min-w-0 flex-col items-center justify-center text-[#5a4632]";
-const outfitTints = ["#cacac6", "#83b4ba", "#9f84a6", "#d3a63b", "#a2a6de"];
 
 function OutfitCardArtwork({ rarity, image }: { rarity: number | null; image?: string | null }) {
-  const tint = rarity === null ? undefined : outfitTints[rarity];
+  const tint = rarityTint(rarity);
   return (
     <div
       aria-hidden="true"
@@ -47,13 +45,11 @@ function OutfitCardArtwork({ rarity, image }: { rarity: number | null; image?: s
 }
 
 export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
-  const origin = useOmnidexOrigin();
   const { name, image, rarity, componentIds } = outfit;
 
   return (
-    <Link
+    <EntryLink
       {...omnidexEntryLocation(outfit)}
-      state={{ omnidexOrigin: origin }}
       className={`${stageClass} group block min-w-0 rounded-3xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring`}
     >
       <OutfitCardArtwork rarity={rarity} image={image} />
@@ -78,7 +74,7 @@ export function ClothingOutfitCard({ outfit }: { outfit: ClothingOutfit }) {
           {m.rarity()} {rarityNames[rarity]()}
         </span>
       )}
-    </Link>
+    </EntryLink>
   );
 }
 

@@ -1,3 +1,4 @@
+import { listOrigin } from "../../entry-relations/list-origin";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -15,7 +16,7 @@ import {
   plantSeriesFixture,
   plantsDataFixture,
 } from "@/features/plants/fixture";
-import { omnidexEntryLocation, omnidexEntryRouteId, omnidexOrigin } from "../entry-location";
+import { omnidexEntryLocation, omnidexEntryRouteId } from "../entry-location";
 import { resolveSiteNavigation } from "@/features/site-shell/navigation";
 import { prepareOmnidexEntry } from "./entry-request";
 import { parseOmnidexEntryId } from "./omnidex-entry-detail";
@@ -304,8 +305,8 @@ test("工具皮肤沿用图鉴详情地址，并提供专属默认返回目标",
 
 test("图鉴详情的站点导航在水合后优先使用历史列表来源", async () => {
   const router = setup("/omnidex?q=水壶");
-  const origin = omnidexOrigin(router.state.location);
-  router.history.push("/omnidex/52", { omnidexOrigin: origin });
+  const origin = listOrigin(router.state.location);
+  router.history.push("/omnidex/52", { listOrigin: origin });
   await router.load();
 
   expect(resolveSiteNavigation(router.state, false).activePath).toBe("/clothing");

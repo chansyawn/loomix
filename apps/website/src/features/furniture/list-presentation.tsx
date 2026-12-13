@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { ArmchairIcon, LayersIcon } from "lucide-react";
 import type { ListTab } from "@/features/wiki-pages/list-page/page";
-import { collectionDisplayPresentation } from "@/features/omnidex/collection-display-card";
+import { furnitureSetPresentation } from "./furniture-card";
 import { itemDisplayPresentation } from "@/features/omnidex/item-display-card";
 import type { View } from "./search";
 
@@ -25,6 +25,6 @@ export function listPresentation(view: View) {
   }[view];
   return {
     ...entry,
-    ...(view === "items" ? itemDisplayPresentation() : collectionDisplayPresentation),
+    ...(view === "items" ? itemDisplayPresentation() : furnitureSetPresentation),
   };
 }

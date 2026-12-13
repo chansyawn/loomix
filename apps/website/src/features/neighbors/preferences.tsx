@@ -1,10 +1,9 @@
 import { m } from "@/paraglide/messages.js";
 import { omnidexItem } from "@/features/omnidex/list-navigation";
 import { ConceptIcon } from "@/features/omnidex/concept-icon";
-import { Badge } from "@/ui/components/badge";
+import { TagLink } from "../entry-relations/links";
 import { Card, CardContent, CardHeader } from "@/ui/components/card";
 import type { NeighborDetail } from "./data";
-import { Link } from "@tanstack/react-router";
 import { omnidexSearchForTag } from "../omnidex/browse/search";
 import { relatedItemLocation } from "../omnidex/entry-location";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
@@ -45,6 +44,7 @@ export function NeighborPreferences({
                         <li key={item.id} className="flex max-w-full min-w-0">
                           <GameplayRelationItem
                             name={item.name}
+                            rarity={item.rarity}
                             media={cardFaceMedia(item.image, item.card?.face)}
                             variant="inline"
                             destination={relatedItemLocation({
@@ -63,18 +63,15 @@ export function NeighborPreferences({
                   <dt className="text-xs text-muted-foreground">{m.tag()}</dt>
                   <dd className="flex flex-wrap gap-2">
                     {group.tags.map((tag) => (
-                      <Badge
+                      <TagLink
                         key={tag.id}
-                        variant="secondary"
-                        className="max-w-full wrap-anywhere whitespace-normal"
-                        render={
-                          tag.filterable ? (
-                            <Link to={omnidexItem.to} search={omnidexSearchForTag(tag.id)} />
-                          ) : undefined
+                        name={tag.name}
+                        destination={
+                          tag.filterable
+                            ? { to: omnidexItem.to, search: omnidexSearchForTag(tag.id) }
+                            : undefined
                         }
-                      >
-                        {tag.name}
-                      </Badge>
+                      />
                     ))}
                   </dd>
                 </div>

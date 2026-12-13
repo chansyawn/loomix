@@ -14,16 +14,13 @@ import { isletColumns, IsletCard, starseaListPresentation } from "./list-present
 export function StarseaListPage({
   data,
   search,
-  historyIndex,
   onChange,
 }: {
   data: StarseaList;
   search: StarseaSearch;
-  historyIndex: number;
   onChange: (patch: Partial<StarseaSearch>, replace?: boolean) => void;
 }) {
   const { rows: visible, counts } = filterIslets(data.islets, search);
-  const origin = { search, index: historyIndex };
   const { toolbar, choice, grid } = starseaListPresentation();
   const layoutState = useListLayout(search.layout, (layout) => onChange({ layout }));
   const options = data.regions.map((region) => ({ value: String(region.id), label: region.name }));
@@ -64,11 +61,11 @@ export function StarseaListPage({
         layout={layoutState.layout}
         resultKey={JSON.stringify([search.region, search.q])}
         rows={visible}
-        columns={isletColumns(origin)}
+        columns={isletColumns()}
         getRowId={(row) => String(row.id)}
         label={m.islet_table()}
         grid={grid}
-        renderCard={(islet) => <IsletCard islet={islet} origin={origin} />}
+        renderCard={(islet) => <IsletCard islet={islet} />}
         empty={
           <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
         }

@@ -218,8 +218,8 @@ function IngredientTile({
       aria-describedby={`${detailsId}-effects ${detailsId}-price`}
       onClick={() => onToggle(source.id)}
     >
-      <RarityThumbnail rarity={source.rarity} className="relative size-10">
-        <ResourceImage image={source.image} alt="" variant="thumbnail" className="size-8" />
+      <RarityThumbnail rarity={source.rarity} className="relative size-10 p-0.75">
+        <ResourceImage image={source.image} alt="" variant="thumbnail" className="size-full" />
       </RarityThumbnail>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center justify-between gap-2">

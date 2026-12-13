@@ -13,7 +13,7 @@ import {
   compactDishesSearchMiddleware,
   updateViewQuery,
 } from "../search";
-import { omnidexOrigin } from "@/features/omnidex/entry-location";
+import { listOrigin } from "@/features/entry-relations/list-origin";
 import { emptyIngredientsQuery, ingredientFiltersForTag, ingredientsQuerySchema } from "./search";
 
 function setup() {
@@ -85,13 +85,13 @@ describe("ingredient URL state", () => {
     const router = setup();
     await router.load();
     const initial = router.state.location;
-    const origin = omnidexOrigin(initial);
+    const origin = listOrigin(initial);
     await router.navigate({
       to: "/omnidex/$id",
       params: { id: "1" },
-      state: { omnidexOrigin: origin },
+      state: { listOrigin: origin },
     });
-    const retained = omnidexOrigin(router.state.location)!;
+    const retained = listOrigin(router.state.location)!;
     expect(retained).toEqual(origin);
     expect(
       dishesSearchSchema.parse(defaultParseSearch(retained.href.split("?")[1])).ingredients.q,

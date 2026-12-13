@@ -25,9 +25,9 @@ export function FurnitureRecipes({ recipes }: { recipes: Recipe[] }) {
                   <li key={itemId} className="min-w-0">
                     <GameplayRelationItem
                       name={item.name}
+                      rarity={item.rarity}
                       media={cardFaceMedia(item.image, item.card?.face)}
                       quantity={quantity}
-                      note={destination ? undefined : m.no_entry()}
                       destination={destination}
                     />
                   </li>

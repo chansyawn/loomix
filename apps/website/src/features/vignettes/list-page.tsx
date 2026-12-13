@@ -19,16 +19,13 @@ import { VignetteCard } from "./vignette-card";
 export function VignetteListPage({
   entries,
   search,
-  historyIndex,
   onChange,
 }: {
   entries: VignetteSummary[];
   search: VignetteSearch;
-  historyIndex: number;
   onChange: (patch: Partial<VignetteSearch>, replace?: boolean) => void;
 }) {
   const { rows: visible, counts } = filterVignettes(entries, search);
-  const origin = { search, index: historyIndex };
   const { toolbar, choice, options, grid } = vignetteListPresentation();
   const layoutState = useListLayout(search.layout, (layout) => onChange({ layout }));
   const clear = () => onChange(vignetteSearchDefaults);
@@ -69,11 +66,11 @@ export function VignetteListPage({
         layout={layoutState.layout}
         resultKey={JSON.stringify([search.site, search.q])}
         rows={visible}
-        columns={vignetteColumns(origin)}
+        columns={vignetteColumns()}
         getRowId={(entry) => String(entry.id)}
         label={m.vignette_table()}
         grid={grid}
-        renderCard={(entry) => <VignetteCard entry={entry} origin={origin} />}
+        renderCard={(entry) => <VignetteCard entry={entry} />}
         empty={<ListEmpty title={m.nav_vignettes()} onClear={entries.length ? clear : undefined} />}
       />
     </ListPage>

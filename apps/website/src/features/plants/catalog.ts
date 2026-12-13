@@ -53,7 +53,7 @@ export function buildPlantsData(
           const record = itemRefs.get(stage.stageItemId);
           if (!record)
             throw new Error(`Missing growth stage ${stage.stageItemId} for seed ${seed.id}`);
-          return { ...stage, name: record.name, image: record.image };
+          return { ...stage, name: record.name, image: record.image, rarity: record.rarity };
         }),
       },
     }));

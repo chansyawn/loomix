@@ -9,6 +9,8 @@ export type DetailEntry = {
   name: string;
   image?: string | null;
   cardFace?: CardFaceData;
+  rarity?: number | null;
+  thumbnailSize?: "wide";
   destination?: Destination;
   note?: string;
   links?: readonly { id: number; name: string; destination: Destination }[];

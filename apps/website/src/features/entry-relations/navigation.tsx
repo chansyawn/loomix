@@ -1,25 +1,28 @@
 import { Link, useHydrated, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
-import {
-  omnidexOrigin,
-  omnidexReturnLocation,
-  type OmnidexListDestination,
-} from "./entry-location";
+import { listOrigin, listReturnLocation, type ListDestination } from "./list-origin";
 
-export function useOmnidexOrigin() {
+export function useListOrigin() {
   const hydrated = useHydrated();
   return useRouterState({
-    select: (state) => (hydrated ? omnidexOrigin(state.location) : undefined),
+    select: (state) => (hydrated ? listOrigin(state.location) : undefined),
   });
 }
-export function OmnidexReturnLink({
+
+export function createListReturnLink(to: ListDestination["to"]) {
+  return function ReturnLink(props: Omit<ComponentProps<"a">, "href">) {
+    return <ListReturnLink {...props} fallback={{ to, search: {} }} />;
+  };
+}
+
+export function ListReturnLink({
   children,
   fallback,
   ...props
-}: Omit<ComponentProps<"a">, "href"> & { fallback?: OmnidexListDestination }) {
+}: Omit<ComponentProps<"a">, "href"> & { fallback?: ListDestination }) {
   const router = useRouter();
-  const origin = useOmnidexOrigin();
-  const location = omnidexReturnLocation(origin, fallback);
+  const origin = useListOrigin();
+  const location = listReturnLocation(origin, fallback);
   return (
     <Link
       {...props}

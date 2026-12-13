@@ -35,5 +35,3 @@ export function textColumn<T>(
 export function numericColumn<T>(...args: Parameters<typeof textColumn<T>>): ListColumn<T> {
   return { ...textColumn(...args), numeric: true };
 }
-export const tableLinkClassName =
-  "truncate font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";

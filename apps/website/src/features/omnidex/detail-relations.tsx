@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import type { CollectionMemberKind } from "@loomix/schema/catalog";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
-import type { OmnidexEntrySummary } from "./data/entry";
+import type { EntrySummary } from "./data/entry";
 import type { CardReference } from "./cards/data";
 import { relatedItemLocation } from "./entry-location";
 import { collectionLabels } from "./collection-labels";
@@ -10,7 +10,7 @@ import { quantityField, type DetailEntry } from "@/features/wiki-pages/detail-pa
 
 export function collectionMembers(
   kind: CollectionMemberKind,
-  items: readonly Omit<OmnidexEntrySummary, "description">[] | null,
+  items: readonly EntrySummary[] | null,
 ): { fields: DetailField[]; sections: DetailSection[] } {
   const { group, anchor, unit } = collectionLabels[kind];
   const title = m.group_members({ group });
@@ -44,7 +44,7 @@ export function collectionMembers(
   };
 }
 
-type RelatedEntry = Pick<OmnidexEntrySummary, "id" | "name" | "image"> & {
+type RelatedEntry = EntrySummary & {
   browsable?: boolean;
   card?: CardReference;
   note?: string;
@@ -70,6 +70,7 @@ export function omnidexRelationEntry(item: RelatedEntry): DetailEntry {
     key: item.id,
     name: item.name,
     image: item.image,
+    rarity: item.rarity,
     cardFace: item.card?.face,
     note: item.note,
     destination: relatedItemLocation(item),

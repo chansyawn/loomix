@@ -85,6 +85,7 @@ function preferencesOf(
               name: item.name,
               recordId: hasCatalogItemDetail(item) ? id : null,
               image: image(item.image),
+              rarity: item.rarity,
               card: projectCard(item),
             },
           ]
@@ -126,6 +127,7 @@ export function toNeighborsView(
       name: item.name,
       quantity,
       image: image(item.image),
+      rarity: item.rarity,
       browsable: hasCatalogItemDetail(item),
     };
   }

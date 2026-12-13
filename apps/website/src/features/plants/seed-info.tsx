@@ -12,6 +12,7 @@ export function PlantSeedLinks({ seeds }: { seeds: StageSeed[] }) {
           key={seed.id}
           variant="inline"
           name={seed.name}
+          rarity={seed.rarity}
           media={seed.image}
           destination={omnidexEntryLocation(seed)}
         />

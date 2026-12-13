@@ -3,12 +3,11 @@ import type { Catalog, Collection } from "@loomix/schema/catalog";
 import { createClothingNavigation } from "@/features/clothing/detail-navigation-model";
 import { createPlantNavigation } from "@/features/plants/detail-navigation-model";
 import type { PlantsData } from "@/features/plants/model";
-import type { OmnidexEntrySummary } from "../data/entry";
+import type { EntrySummary as Entry } from "../data/entry";
 import type { ListedEntry } from "../data/omnidex";
 import { collectionLabels } from "../collection-labels";
 import { indexMembership } from "../data/membership";
 
-type Entry = Pick<OmnidexEntrySummary, "id" | "name" | "image">;
 export type DetailNavigationGroup = {
   key: string;
   label: string;
@@ -85,6 +84,7 @@ export function createRelatedNavigation(
         entries.push({
           id: target,
           name: entry.name,
+          rarity: entry.rarity,
           image: seriesImages?.get(target) ?? entry.image,
           label: candidate.entryLabel?.(entry),
         });

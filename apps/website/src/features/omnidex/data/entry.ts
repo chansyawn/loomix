@@ -20,14 +20,8 @@ export type TaggedRecord = OmnidexEntrySummary & {
   classificationTags: { value: string; label: string }[];
 };
 
-export function imageSummary({
-  id,
-  name,
-  image,
-}: Pick<OmnidexEntrySummary, "id" | "name" | "image">) {
-  return { id, name, image };
-}
+export type EntrySummary = Pick<OmnidexEntrySummary, "id" | "name" | "image" | "rarity">;
 
-export function cardSummary(entry: Pick<OmnidexEntrySummary, "id" | "name" | "image" | "rarity">) {
-  return { ...imageSummary(entry), rarity: entry.rarity };
+export function entrySummary({ id, name, image, rarity }: EntrySummary) {
+  return { id, name, image, rarity };
 }

@@ -1,13 +1,12 @@
 import { m } from "@/paraglide/messages.js";
-import { Link } from "@tanstack/react-router";
+import { EntryLink } from "@/features/entry-relations/links";
 import { cn } from "cn";
 import { Skeleton } from "@/ui/components/skeleton";
 import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import type { OmnidexEntrySummary } from "./data/entry";
 import { CardFaceImage } from "../resources/card-face-image";
 import { itemLocation, type ItemDestination } from "./entry-location";
-import { useOmnidexOrigin } from "./navigation";
-import { rarityNames } from "./rarity";
+import { rarityNames, rarityTint } from "./rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 
 const cardSize = { aspectRatio: 4 / 3, captionHeightRem: 4.5 };
@@ -15,15 +14,15 @@ const stageClass = "relative isolate";
 const stageStyle = { aspectRatio: cardSize.aspectRatio };
 const captionClass = "flex min-w-0 flex-col items-center px-2 pt-1";
 const captionStyle = { height: `${cardSize.captionHeightRem}rem` };
-const rarityTints = ["#cacac6", "#83b4ba", "#a085a7", "#d3a63b"];
 
 function ItemDisplayBase({ rarity }: { rarity: number | null }) {
+  const tint = rarityTint(rarity);
   return (
     <span className="item-display-base">
       {rarity === 4 ? (
         <span className="item-display-base-prismatic" />
-      ) : rarity !== null && rarityTints[rarity] ? (
-        <span className="item-display-base-tint" style={{ background: rarityTints[rarity] }} />
+      ) : tint ? (
+        <span className="item-display-base-tint" style={{ background: tint }} />
       ) : null}
     </span>
   );
@@ -40,14 +39,12 @@ export function ItemDisplayCard({
   variant?: "list" | "member";
   imageSize?: "default" | "compact";
 }) {
-  const origin = useOmnidexOrigin();
   const { image, name, rarity } = item;
   const Title = variant === "member" ? "p" : "h2";
 
   return (
-    <Link
+    <EntryLink
       {...itemLocation(item)}
-      state={{ omnidexOrigin: origin }}
       className="group block min-w-0 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span aria-hidden="true" className={`${stageClass} block`} style={stageStyle}>
@@ -92,7 +89,7 @@ export function ItemDisplayCard({
           </span>
         )}
       </div>
-    </Link>
+    </EntryLink>
   );
 }
 

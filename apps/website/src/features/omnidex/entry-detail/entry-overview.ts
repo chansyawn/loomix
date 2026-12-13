@@ -18,6 +18,7 @@ export function entryOverview(data: OmnidexDetailData, { record }: OmnidexEntryR
     .map((group) => ({
       id: group.id,
       name: group.name,
+      rarity: group.rarity,
       image:
         group.memberKind === "plant"
           ? (data.view.plants.series.find((series) => series.id === group.id)?.image ?? null)

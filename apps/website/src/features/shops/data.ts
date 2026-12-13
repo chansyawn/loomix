@@ -35,6 +35,7 @@ export type ShopRow = {
   category: OmnidexCategory;
   clothing?: { category: Choice | null; wearer: "player" | "neighbor" };
   image: string | null;
+  rarity: number | null;
   hasDetail: boolean;
   houseNeighborId?: number;
   card?: CardReference;
@@ -106,6 +107,7 @@ export function buildShopData(
             }
           : undefined,
       image: image(item.image),
+      rarity: item.rarity,
       hasDetail: hasCatalogItemDetail(item),
       houseNeighborId: houses.get(item.id),
       card: card && { kind: card.kind, targetId: card.targetId, face: card.face },

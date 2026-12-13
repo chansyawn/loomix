@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { textLinkClass } from "../entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
@@ -36,7 +38,7 @@ const slotSummaryClass = "flex min-w-0 items-center gap-2";
 
 function ConditionToken({ token }: { token: RecipeConditionToken }) {
   if (token.kind === "tag")
-    return <Badge variant={token.resolved ? "secondary" : "ghost"}>{token.label}</Badge>;
+    return <Badge variant={token.resolved ? "outline" : "ghost"}>{token.label}</Badge>;
   return (
     <span
       className={
@@ -81,19 +83,11 @@ function RecipeIngredient({
       name={item.name}
       media={item.image}
       rarity={item.rarity}
-      note={item.browsable === false ? m.no_entry() : undefined}
       destination={item.browsable === false ? undefined : omnidexEntryLocation(item)}
       trailing={
         <span className="text-xs text-muted-foreground">
           {prices && quote && currency ? (
-            <CompactSellValue
-              price={quote.price}
-              currency={currency}
-              shopLink={{
-                ...shopLocation(prices.shop.id, item.name),
-                label: m.search_in_shop({ shop: prices.shop.name, item: item.name }),
-              }}
-            />
+            <CompactSellValue price={quote.price} currency={currency} />
           ) : (
             <MissingPrice label={m.no_sell_price()} />
           )}
@@ -169,6 +163,14 @@ export function DishRecipeSlots({
 
   return (
     <div className="grid min-w-0 gap-2">
+      {prices && (
+        <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
+          {m.sell_price()}{" "}
+          <Link {...shopLocation(prices.shop.id)} className={textLinkClass}>
+            {prices.shop.name}
+          </Link>
+        </div>
+      )}
       {hasCandidates && (
         <div className="@container/ingredient-tools p-1">
           <div className="grid items-center gap-2 @min-[20rem]/ingredient-tools:grid-cols-[minmax(0,1fr)_10.25rem]">

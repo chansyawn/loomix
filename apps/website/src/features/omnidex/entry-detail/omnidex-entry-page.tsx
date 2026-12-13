@@ -23,7 +23,6 @@ import {
   outfitOwnerFields,
   relatedVignetteFields,
 } from "./item-relation-presentation";
-import { useOmnidexOrigin } from "../navigation";
 import { RarityMarker } from "@/features/omnidex/rarity";
 import { paymentShopFields, priceFields } from "./price-fields";
 import type { CardDetailsIndex } from "./card-data";
@@ -43,7 +42,6 @@ export function OmnidexEntryPage({
   related,
   hairDyeing,
 }: OmnidexDetailDocument) {
-  const origin = useOmnidexOrigin();
   const presentation = omnidexDetailPresentation(
     model,
     overview.detailTags,
@@ -124,9 +122,7 @@ export function OmnidexEntryPage({
       fieldGroups={groups}
       sections={detailSections}
       relatedNavigation={
-        entry.memberKind
-          ? undefined
-          : omnidexEntryNavigation(model.navigation, origin, presentation)
+        entry.memberKind ? undefined : omnidexEntryNavigation(model.navigation, groups)
       }
     />
   );

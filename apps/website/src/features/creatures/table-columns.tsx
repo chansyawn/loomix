@@ -1,44 +1,15 @@
 import { sortLabels } from "../omnidex/sort";
 import { m } from "@/paraglide/messages.js";
 import { displayValues } from "@/features/omnidex/display-values";
-import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
-import { Link } from "@tanstack/react-router";
 import type { CreatureItem, CreatureSeries } from "./model";
 import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
-import {
-  TextCell,
-  numericColumn,
-  textColumn,
-  tableLinkClassName,
-} from "@/features/wiki-pages/list-page/table-columns";
+import { TextCell, numericColumn, textColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { ConceptValues } from "@/features/omnidex/concept-icon";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { useOmnidexOrigin } from "@/features/omnidex/navigation";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import type { View } from "./search";
 
 export type CreaturesRow = CreatureItem | CreatureSeries;
-
-function MemberLinks({ groups, complete }: { groups: CreatureSeries[]; complete: boolean }) {
-  const origin = useOmnidexOrigin();
-  return (
-    <MembershipCell
-      groups={groups}
-      complete={complete}
-      noun={m.search_series()}
-      renderLink={(entry) => (
-        <Link
-          key={entry.id}
-          {...omnidexEntryLocation(entry)}
-          state={{ omnidexOrigin: origin }}
-          className={tableLinkClassName}
-        >
-          {entry.name}
-        </Link>
-      )}
-    />
-  );
-}
 
 export function creaturesTableColumns(
   view: View,
@@ -96,7 +67,11 @@ export function creaturesTableColumns(
       header: m.belongs_to_series(),
       width: 240,
       cell: (record) => (
-        <MemberLinks groups={memberships.get(record.id) ?? []} complete={complete} />
+        <MembershipCell
+          noun={m.search_series()}
+          groups={memberships.get(record.id) ?? []}
+          complete={complete}
+        />
       ),
     },
   ];

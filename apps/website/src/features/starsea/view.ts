@@ -186,6 +186,7 @@ export function toIsletDetail(
             id,
             name: item.name,
             image: image(item.image),
+            rarity: item.rarity,
             browsable: hasCatalogItemDetail(item),
             card: projectCard(item),
           },
