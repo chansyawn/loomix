@@ -108,6 +108,11 @@ function isRetryableRequestError(error: unknown, signal: AbortSignal): boolean {
   );
 }
 
+export async function readPublishedDocument(base: string, path: string) {
+  return (await requestResource(new URL(path, parseReleaseBase(base)), fetch, "https://loomix.fun"))
+    .bytes;
+}
+
 export async function verifyPublishedMarker(
   value: string,
   request: typeof fetch = fetch,

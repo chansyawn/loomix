@@ -18,7 +18,7 @@ export type IngredientItem = OmnidexEntrySummary & {
 };
 
 export type TaggedRecord = OmnidexEntrySummary & {
-  classificationTags: { value: string; label: string }[];
+  classificationTags: { value: string; label: string; chipLabel?: string }[];
 };
 
 export type EntrySummary = Pick<

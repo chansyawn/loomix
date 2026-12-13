@@ -1,6 +1,6 @@
-import { locales } from "./features/localization/locales";
+import { localePrefix, locales } from "./features/localization/locales";
 
-const prefixes = locales.map((locale) => `/${locale.toLowerCase()}`);
+const prefixes = locales.map(localePrefix);
 
 function replacementPath(path: string) {
   if (path === "/catalog") return "/omnidex";

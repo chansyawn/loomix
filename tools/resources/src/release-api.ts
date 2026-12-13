@@ -8,6 +8,7 @@ export {
 export { documentJobs, type UploadProgress, type ReportProgress } from "./transfer.ts";
 export {
   parseReleaseBase,
+  readPublishedDocument,
   verifyPublishedManifest,
   verifyPublishedRelease,
   verifyPublishedSamples,

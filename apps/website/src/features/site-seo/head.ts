@@ -1,38 +1,12 @@
-import type { FileRoutesByTo } from "@/routeTree.gen";
+import { canonicalUrl, pages, type DetailPath, type PagePath } from "./pages";
 import { site } from "@/features/site-info/site";
 import type { ShopPath } from "@/features/shops/location";
-import { getLocale, localizeUrl } from "@/paraglide/runtime.js";
+import { getLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
-import { locales, type Locale } from "@/features/localization/locales";
+import { locales } from "@/features/localization/locales";
 
 export function catalogSection(category: string) {
   return m.seo_catalog_title({ category });
-}
-
-export const pages = {
-  "/": [m.site_title, m.site_description],
-  "/omnidex": [m.seo_omnidex_title, m.seo_omnidex],
-  "/furniture": [() => catalogSection(m.nav_furniture()), m.seo_furniture],
-  "/plants": [() => catalogSection(m.nav_plants()), m.seo_plants],
-  "/creatures": [() => catalogSection(m.nav_creatures()), m.seo_creatures],
-  "/clothing": [() => catalogSection(m.nav_clothing()), m.seo_clothing],
-  "/dishes": [m.seo_dishes_title, m.seo_dishes],
-  "/miscellaneous": [() => catalogSection(m.nav_miscellaneous()), m.seo_miscellaneous],
-  "/construction": [() => catalogSection(m.nav_construction()), m.seo_construction],
-  "/neighbors": [() => catalogSection(m.nav_neighbors()), m.seo_neighbors],
-  "/starsea": [() => catalogSection(m.search_islet()), m.seo_starsea],
-  "/vignettes": [() => catalogSection(m.nav_vignettes()), m.seo_vignettes],
-  "/flowers": [m.seo_flowers_title, m.seo_flowers],
-  "/hair-dyeing": [m.nav_hair_dyeing, m.seo_hair_dyeing],
-  "/fertilizer": [m.fertilizer_calculator, m.seo_fertilizer],
-} as const satisfies Partial<Record<keyof FileRoutesByTo, readonly [() => string, () => string]>>;
-
-export type DetailPath =
-  `/${"omnidex" | "neighbors" | "islets" | "vignettes" | "construction/road" | "construction/decal-group"}/${number}`;
-type PagePath = keyof typeof pages | ShopPath | DetailPath;
-
-export function canonicalUrl(path: PagePath, locale: Locale = getLocale()): string {
-  return localizeUrl(new URL(path, `https://${site.domain}`), { locale }).href;
 }
 
 function pageHead(path: PagePath, title: string, description: string) {
@@ -67,9 +41,8 @@ function sectionTitle(section: string, name?: string) {
 }
 
 export function staticPageHead(path: keyof typeof pages) {
-  const [section, description] = pages[path];
-  const title = path === "/" ? section() : sectionTitle(section());
-  return pageHead(path, title, description());
+  const [section, description] = pages[path](m);
+  return pageHead(path, path === "/" ? section : sectionTitle(section), description);
 }
 
 export function shopHead(path: ShopPath, name: string) {

@@ -1,8 +1,12 @@
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
-import { facetOptions } from "@/features/omnidex/data/tag-facets";
 import { acceptedValues, createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { m } from "@/paraglide/messages.js";
-import { choiceOptions, filterValues } from "@/features/omnidex/filters/filter-types";
+import {
+  choiceOptions,
+  filterValues,
+  flattenFilterOptions,
+  type FilterOption,
+} from "@/features/omnidex/filters/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { FurnitureRow } from "./model";
 import { indexMembership } from "@/features/omnidex/data/membership";
@@ -12,17 +16,26 @@ import type { FilterKey, View, ViewQuery } from "./search";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filters/filter-panel";
 
 import { rarityNames } from "@/features/omnidex/display/rarity";
-export type Option = { value: string; label: string };
 export type FilterGroup = ListFilterGroup<FilterKey>;
 
-function typeOptions(data: FurnitureList) {
-  return facetOptions(
-    data.items.flatMap(({ furnitureType }) =>
-      furnitureType?.label && (data.publicTypeIds?.includes(furnitureType.id) ?? true)
-        ? [{ value: String(furnitureType.id), label: furnitureType.label }]
-        : [],
-    ),
-  );
+function categoryOptions(data: FurnitureList) {
+  const options = new Map<string, FilterOption>();
+  const roots: FilterOption[] = [];
+  for (const { classificationTags } of data.items) {
+    for (const tag of classificationTags) {
+      if (options.has(tag.value)) continue;
+      const option: FilterOption = { ...tag };
+      options.set(tag.value, option);
+      const parent = classificationTags.find(
+        (candidate) =>
+          candidate.chipLabel && `${candidate.chipLabel} / ${tag.label}` === tag.chipLabel,
+      );
+      const parentOption = parent && options.get(parent.value);
+      if (parentOption) (parentOption.children ??= []).push(option);
+      else roots.push(option);
+    }
+  }
+  return roots;
 }
 
 export function filterGroups(data: FurnitureList): FilterGroup[] {
@@ -30,12 +43,9 @@ export function filterGroups(data: FurnitureList): FilterGroup[] {
     {
       key: "categories",
       label: m.category(),
-      options: facetOptions(data.items.flatMap((row) => row.classificationTags)),
-    },
-    {
-      key: "types",
-      label: m.type(),
-      options: typeOptions(data),
+      tree: true,
+      selectionMode: "independent",
+      options: categoryOptions(data),
     },
     {
       key: "rarities",
@@ -83,11 +93,7 @@ export function queryFurniture(data: FurnitureList, view: View, query: ViewQuery
     ...query,
     categories: acceptedValues(
       query.categories,
-      groups.find((group) => group.key === "categories")?.options ?? [],
-    ),
-    types: acceptedValues(
-      query.types,
-      groups.find((group) => group.key === "types")?.options ?? [],
+      flattenFilterOptions(groups.find((group) => group.key === "categories")?.options ?? []),
     ),
   });
   const filtered = rows.filter((row) => {
@@ -98,7 +104,6 @@ export function queryFurniture(data: FurnitureList, view: View, query: ViewQuery
     return counter.matches({
       rarities,
       categories: row.classificationTags.map((tag) => tag.value),
-      types: row.furnitureType ? [String(row.furnitureType.id)] : [],
       sets: memberSets?.map((set) => String(set.id)) ?? [ungrouped],
       colors: filterValues(row.colors, missing),
       materialTagIds: filterValues(row.materialTags, missing),

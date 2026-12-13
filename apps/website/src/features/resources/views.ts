@@ -1,4 +1,5 @@
 import { getLocale } from "@/paraglide/runtime.js";
+import { resourceLocale } from "../localization/locales";
 import { notFound } from "@tanstack/react-router";
 import {
   decodeView,
@@ -18,8 +19,7 @@ export function websiteResourceBinding() {
   return __WEBSITE_RESOURCE_BINDING__;
 }
 export function currentResourceLocale() {
-  const locale = getLocale();
-  return locale === "zh-Hans" ? websiteResourceBinding().locale : locale;
+  return resourceLocale(getLocale());
 }
 
 async function readOmnidexDetail<T>(locale: WebsiteViewLocale, id: number, request: typeof fetch) {

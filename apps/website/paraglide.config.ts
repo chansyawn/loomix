@@ -1,6 +1,6 @@
 import { compile, type CompilerOptions } from "@inlang/paraglide-js";
 import { fileURLToPath } from "node:url";
-import { locales } from "./src/features/localization/locales.ts";
+import { localePrefix, locales } from "./src/features/localization/locales.ts";
 
 export const paraglideOptions = {
   outputStructure: "locale-modules",
@@ -9,15 +9,15 @@ export const paraglideOptions = {
   outdir: fileURLToPath(new URL("./src/paraglide", import.meta.url)),
   strategy: ["url", "cookie", "custom-language-header", "baseLocale"],
   cookieName: "loomix-language",
+  trailingSlash: "never",
   urlPatterns: [
-    { pattern: "/", localized: locales.map((locale) => [locale, `/${locale.toLowerCase()}`]) },
     {
-      pattern: "/:path(.*)",
-      localized: locales.map((locale) => [locale, `/${locale.toLowerCase()}/:path(.*)`]),
+      pattern: "/:path(.*)?",
+      localized: locales.map((locale) => [locale, `${localePrefix(locale)}/:path(.*)?`]),
     },
   ],
   routeStrategies: [
-    ...["/sitemap.xml", "/robots.txt", "/monitoring"].map((match) => ({
+    ...["/robots.txt", "/monitoring"].map((match) => ({
       match,
       exclude: true as const,
     })),
