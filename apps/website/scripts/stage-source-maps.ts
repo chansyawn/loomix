@@ -3,18 +3,18 @@ import path from "node:path";
 import type { Plugin } from "vite-plus";
 import { websiteRoot } from "./resource-config.ts";
 
-export function stagePreviewSourceMaps(): Plugin {
+export function stageSourceMaps(): Plugin {
   return {
-    name: "website-preview-source-maps",
+    name: "website-source-maps",
     applyToEnvironment: (environment) => environment.name === "client",
     async writeBundle({ dir }) {
       if (!dir) throw new Error("Missing client output directory");
-      const staging = path.join(websiteRoot, "dist/preview-source-maps");
+      const staging = path.join(websiteRoot, "dist/source-maps");
       await rm(staging, { recursive: true, force: true });
       const files = await readdir(dir, { recursive: true, encoding: "utf8" });
       const maps = files.filter((file) => file.endsWith(".map"));
       if (!maps.some((file) => file.endsWith(".js.map")))
-        throw new Error("Missing preview JavaScript source maps");
+        throw new Error("Missing JavaScript source maps");
       await Promise.all(
         maps.map(async (map) => {
           const target = path.join(staging, map);

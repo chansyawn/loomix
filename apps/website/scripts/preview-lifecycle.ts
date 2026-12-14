@@ -90,10 +90,10 @@ async function comment(number: number, message: string): Promise<void> {
   await github(`issues/${number}/comments`, "POST", { body });
 }
 
-async function previewRequest(number: number, method: "GET" | "DELETE"): Promise<unknown> {
+export async function previewRequest(name: string, method: "GET" | "DELETE"): Promise<unknown> {
   const account = environment("CLOUDFLARE_ACCOUNT_ID");
   const response = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${account}/workers/workers/${worker}/previews/pr-${number}`,
+    `https://api.cloudflare.com/client/v4/accounts/${account}/workers/workers/${worker}/previews/${name}`,
     {
       method,
       headers: { Authorization: `Bearer ${environment("CLOUDFLARE_API_TOKEN")}` },
@@ -109,7 +109,7 @@ async function previewRequest(number: number, method: "GET" | "DELETE"): Promise
 }
 
 async function removePreview(number: number): Promise<void> {
-  await previewRequest(number, "DELETE");
+  await previewRequest(`pr-${number}`, "DELETE");
   await comment(number, "预览环境已清理。");
 }
 
@@ -143,7 +143,7 @@ async function deploy(number: number, sha: string): Promise<void> {
   );
   const output = z
     .object({ urls: z.array(z.string().url()) })
-    .parse(await previewRequest(number, "GET"));
+    .parse(await previewRequest(`pr-${number}`, "GET"));
   const url = selectPreviewUrl(number, output.urls);
   await retryPreview(() => verifyPreview(url, binding));
   const latest = await currentPullRequest(number);
