@@ -25,15 +25,9 @@
 
 初始化在后台安装依赖。`local` 模式还会校验本地资源，未安装时先从共享快照提取。没有匹配的快照时下载或导入锁定版本，有多个匹配时指定快照生成并安装资源包，再重跑初始化。见[客户端资源提取](tools/extraction/README.md#首次配置)。
 
-### T3 每日游戏数据同步
+### 游戏数据同步
 
-在一台已授权的机器上配置 T3 Worktree，主 checkout 的 `.env` 填写提取与上传配置，建议使用 `published`。换机前停用旧任务。
-
-告诉 T3 Agent「按 README 配置每日游戏数据同步」。在 Scheduled Tasks 中创建或更新本项目的「Loomix 每日游戏数据同步」，每天本机时间 09:00 在新线程运行。复用已有任务，保留启停状态，核对下次运行时间。任务提示词如下。
-
-> 在独立 worktree 刷新 chansyawn/loomix 的 origin/master，读取该提交的 AGENTS.md 和 .agents/skills/sync-game-data/SKILL.md，执行游戏数据同步。允许公开上传验收通过的资源并自动合并本任务经独立审查的小规模同步 PR。
-
-手动执行 `$sync-game-data` 具有相同发布权限。首次配置建议先说「预演游戏数据同步」。详见[游戏数据同步](.agents/skills/sync-game-data/SKILL.md)。
+在 `.env` 中配置提取和上传所需的变量，运行 `$sync-game-data` 检查客户端更新。有更新时提取并校验数据，发布资源并提交 PR。详见[游戏数据同步](.agents/skills/sync-game-data/SKILL.md)。
 
 ## 文档
 
