@@ -32,7 +32,6 @@ export const VignetteSchema = z.strictObject({
   placementRules: placementRule.array(),
   creatureItemId: IdSchema.nullable(),
   neighborId: IdSchema.nullable(),
-  taskPlacementHints: text.array(),
 });
 export const VignettesSchema = z.strictObject({
   templates: VignetteSchema.array(),

@@ -245,7 +245,7 @@ test("未收录的指定物品用补名生成示例", () => {
   expect(toVignetteDetail(9999, { ...dataset, imageIndex: assets })).toBeNull();
 });
 
-test("物品相邻和靠水规则进入对应行，保留任务指定地点", () => {
+test("物品相邻和靠水规则进入对应行", () => {
   const dataset = datasetFixture();
   const template = vignette();
   const requirement = template.requirements[0]!;
@@ -261,7 +261,6 @@ test("物品相邻和靠水规则进入对应行，保留任务指定地点", ()
     { kind: "adjacent", ruleId: 2, text: null, targets: [bench, ruleShrubs] },
     { kind: "near-water", ruleId: 4, text: null, target: ruleShrubs },
   );
-  template.taskPlacementHints.push("在指定区域布景");
   dataset.vignettes.templates.push(template);
   dataset.catalog.items = [
     { ...material(2), name: "长椅" },
@@ -279,7 +278,6 @@ test("物品相邻和靠水规则进入对应行，保留任务指定地点", ()
     [],
   ]);
   expect(detail?.unassignedItemRules).toEqual([]);
-  expect(detail?.taskPlacementHints).toEqual(["在指定区域布景"]);
 });
 
 test("成组相邻沿用客户端文案，无法唯一定位的规则保留在表格上方", () => {

@@ -26,7 +26,7 @@ const tools = { animeStudio: digest("tool") };
 const identityInputs = extractionIdentityFixture(
   inputs,
   { implementation, profileHash, tools },
-  emptyFlowerBreeding(clientReadRecordsFixture().source).sha256,
+  emptyFlowerBreeding().sha256,
 );
 
 async function build(
@@ -37,7 +37,7 @@ async function build(
   writeJson(path.join(staging, CLIENT_READ_RECORDS_FILE), observations);
   writeJson(path.join(staging, "originals.json"), []);
   freezeAdmissionsFixture(staging);
-  const flower = freezeFlowerFixture(staging, observations.source);
+  const flower = freezeFlowerFixture(staging);
   writeAssembly(staging, assemble(observations, [], flower));
   return {
     stageManifestVersion: STAGE_MANIFEST_VERSION,
@@ -135,7 +135,7 @@ test("封存要求统一的小栖地数据，且旧格式须重新提取", () =>
     const observations = clientReadRecordsFixture();
     writeJson(path.join(directory, CLIENT_READ_RECORDS_FILE), observations);
     writeJson(path.join(directory, "originals.json"), []);
-    const flower = freezeFlowerFixture(directory, observations.source);
+    const flower = freezeFlowerFixture(directory);
     writeAssembly(directory, assemble(observations, [], flower));
     const bundle = readCandidate(directory);
     expect(bundle.dataset.vignettes).toEqual({ templates: [], fallbackItems: [] });
@@ -162,7 +162,7 @@ test("读取封存时拒绝被改写的图标索引，并为缺少索引的旧�
   const observations = clientReadRecordsFixture();
   writeJson(path.join(directory, CLIENT_READ_RECORDS_FILE), observations);
   writeJson(path.join(directory, "originals.json"), []);
-  const flower = freezeFlowerFixture(directory, observations.source);
+  const flower = freezeFlowerFixture(directory);
   const assembly = assemble(observations, [], flower);
   writeAssembly(directory, assembly);
   const neighbors = path.join(directory, "neighbor-images.json");

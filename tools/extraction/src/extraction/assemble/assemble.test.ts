@@ -1,5 +1,11 @@
 import { expect, test } from "vite-plus/test";
-import { collection, material, reference } from "../../../../../packages/schema/tests/fixture.ts";
+import {
+  collection,
+  material,
+  plant,
+  reference,
+} from "../../../../../packages/schema/tests/fixture.ts";
+import { parseFlowerBreeding } from "../external/flower-breeding.ts";
 import { clientReadRecordsFixture } from "../fixtures/client-read-records.ts";
 import { emptyFlowerBreeding } from "../fixtures/flower-breeding.ts";
 import { assemble } from "./index.ts";
@@ -39,6 +45,37 @@ const need = (
   reason: "unconfigured",
 });
 
+test("客户端修订变化时复用同一份花卉配方输入", () => {
+  const observations = clientReadRecordsFixture();
+  observations.imageObjects = [object];
+  observations.imageNeeds = [
+    need("item", 1, "icon"),
+    need("item", 2, "icon"),
+    need("collection", 3, "banner"),
+  ];
+  observations.catalog.items = [1, 2].map((id) => ({
+    ...plant(id),
+    plantType: "flower",
+    image: { use: `item:${id}:image` },
+  }));
+  observations.catalog.collections = [
+    { ...collection(3, "plant", [1, 2]), image: { use: "collection:3:image" } },
+  ];
+  const recipe = { parentItemIds: [1, 1], productItemId: 2 };
+  const input = parseFlowerBreeding(
+    Buffer.from(JSON.stringify({ recipes: [{ seriesId: 3, ...recipe }] })),
+  );
+  const before = assemble(observations, [original], input).dataset;
+  observations.source = {
+    ...observations.source,
+    dataRevision: observations.source.dataRevision + 1,
+  };
+  const after = assemble(observations, [original], input).dataset;
+  expect(after.source.dataRevision).not.toBe(before.source.dataRevision);
+  expect(after.catalog.collections[0].flowerBreeding).toEqual([recipe]);
+  expect(after.catalog).toEqual(before.catalog);
+});
+
 test("报价保留直接交付物和支付货币，店铺说明不引入物品", () => {
   const observations = clientReadRecordsFixture();
   const { catalog } = observations;
@@ -54,7 +91,7 @@ test("报价保留直接交付物和支付货币，店铺说明不引入物品",
     currencyItemId: 2,
     price: { kind: "fixed", amount: 0 },
   });
-  const build = () => assemble(observations, [], emptyFlowerBreeding(observations.source));
+  const build = () => assemble(observations, [], emptyFlowerBreeding());
   expect(build().dataset.catalog.items).toEqual(catalog.items.slice(0, 2));
   catalog.items = catalog.items.filter(({ id }) => id !== 2);
   expect(build).toThrow("Missing reference identity 2");
@@ -77,7 +114,7 @@ test("同一源对象跨用途共享原图，组装同时投影图片引用和�
   observations.catalog.collections = [
     { ...collection(2, "furniture", [1]), image: { use: "collection:2:image" } },
   ];
-  const input = emptyFlowerBreeding(observations.source);
+  const input = emptyFlowerBreeding();
   const result = assemble(observations, [original], input);
   expect(result.dataset.catalog.items[0]).toMatchObject({
     image: { assetId: object.key, variant: "icon" },
@@ -160,7 +197,7 @@ test("物品与套组各自保留原序获取文案和来源，并拒绝冲突�
     hint(108, null),
     hint(111, "格连商店购买"),
   ];
-  const build = () => assemble(observations, [original], emptyFlowerBreeding(observations.source));
+  const build = () => assemble(observations, [original], emptyFlowerBreeding());
   const result = build();
   expect(result.dataset.catalog.items[0]).toMatchObject({
     acquisitionHints: ["完成相关备忘事项", "采集"],
@@ -233,7 +270,7 @@ test("种子引用正式阶段，缺图原因归属阶段物品", () => {
   plantNeed.candidates = [];
   plantNeed.references = [];
   observations.imageNeeds.push(plantNeed);
-  const result = assemble(observations, [original], emptyFlowerBreeding(observations.source));
+  const result = assemble(observations, [original], emptyFlowerBreeding());
   expect(result.imageJobs).toHaveLength(1);
   expect(result.imageBindings).toEqual(
     expect.arrayContaining([
@@ -256,14 +293,14 @@ test("同图不同 owner 不得借用对方用途，防止图片正确但来源�
   observations.imageObjects = [object];
   observations.imageNeeds = [need("item", 1, "icon"), need("item", 2, "icon")];
   observations.catalog.items = [{ ...material(1), image: { use: "item:2:image" } }];
-  expect(() =>
-    assemble(observations, [original], emptyFlowerBreeding(observations.source)),
-  ).toThrow("different owner");
+  expect(() => assemble(observations, [original], emptyFlowerBreeding())).toThrow(
+    "different owner",
+  );
   observations.catalog.items = [
     { ...material(1), image: { use: "item:1:image" } },
     { ...material(2), image: { use: "item:2:image" } },
   ];
-  const result = assemble(observations, [original], emptyFlowerBreeding(observations.source));
+  const result = assemble(observations, [original], emptyFlowerBreeding());
   expect(result.imageJobs).toHaveLength(1);
   expect(
     result.fieldEvidence.fields

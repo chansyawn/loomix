@@ -27,7 +27,7 @@
 
 ### 游戏数据同步
 
-在 `.env` 中配置提取和上传所需的变量，运行 `$sync-game-data` 检查客户端更新。有更新时提取并校验数据，发布资源并提交 PR。详见[游戏数据同步](.agents/skills/sync-game-data/SKILL.md)。
+在 `.env` 中配置提取和上传所需的变量，运行 `$sync-game-data` 同步客户端更新。也可指定仅更新外部资料或补录物品，沿用锁定快照。详见[游戏数据同步](.agents/skills/sync-game-data/SKILL.md)。
 
 ## 文档
 

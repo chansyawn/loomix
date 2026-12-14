@@ -121,7 +121,7 @@ export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence
     return inline;
   }
 
-  return { sources, localized, tableText, translate, inlineCreatureDescriptions, rowText };
+  return { sources, localized, tableText, translate, inlineCreatureDescriptions };
 }
 
 export type ClientTranslation = ReturnType<typeof clientTranslation>;

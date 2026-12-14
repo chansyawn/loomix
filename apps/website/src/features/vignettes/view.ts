@@ -216,7 +216,6 @@ export function toVignetteDetail(
 
   return {
     ...summarize(template, image),
-    taskPlacementHints: template.taskPlacementHints,
     requirements: template.requirements.map(
       ({ target, support, area, quantity, examples }, index) => {
         const size = resolveRequirementSize(area, tagIndex);
