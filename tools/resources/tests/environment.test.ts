@@ -1,44 +1,39 @@
-import { mkdtemp, mkdir, copyFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
-import { spawnSync } from "node:child_process";
-import { afterEach, expect, test } from "vite-plus/test";
-import { loadEnvironment } from "../src/environment.ts";
+import { afterEach, expect, test, vi } from "vite-plus/test";
+import { readEnvironment } from "../src/environment.ts";
 
-const directories: string[] = [];
-afterEach(async () => {
-  await Promise.all(
-    directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
-  );
-});
+afterEach(() => vi.unstubAllEnvs());
 
-test("从仓库根目录加载配置，不依赖工作目录且保留进程变量", async () => {
+test("仅解析指定文件，不合并或改写进程变量", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "loomix-env-"));
-  directories.push(root);
-  await mkdir(path.join(root, "tools/resources/src"), { recursive: true });
-  await mkdir(path.join(root, "elsewhere"));
-  const module = path.join(root, "tools/resources/src/environment.mts");
-  await copyFile(new URL("../src/environment.ts", import.meta.url), module);
-  await writeFile(
-    path.join(root, ".env"),
-    'LOOMIX_ENV_FIXTURE="from file"\nLOOMIX_ENV_OVERRIDE=file\n',
-  );
-  await writeFile(path.join(root, "tools/resources/.env"), "LOOMIX_ENV_FIXTURE=legacy\n");
-  await writeFile(path.join(root, "elsewhere/.env"), "LOOMIX_ENV_FIXTURE=wrong\n");
-  const script = `import { loadEnvironment } from ${JSON.stringify(pathToFileURL(module).href)}; loadEnvironment(); console.log(JSON.stringify([process.env.LOOMIX_ENV_FIXTURE, process.env.LOOMIX_ENV_OVERRIDE]));`;
-  const result = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
-    cwd: path.join(root, "elsewhere"),
-    env: { ...process.env, LOOMIX_ENV_OVERRIDE: "existing" },
-    encoding: "utf8",
-  });
-  expect(result.status, result.stderr).toBe(0);
-  expect(JSON.parse(result.stdout)).toEqual(["from file", "existing"]);
+  try {
+    const file = path.join(root, ".env");
+    vi.stubEnv("LOOMIX_DATA_ROOT", "shell");
+    expect(readEnvironment(file)).toEqual({});
+    await writeFile(file, 'LOOMIX_DATA_ROOT="/shared dir"\n');
+    await writeFile(`${file}.local`, "LOOMIX_DATA_ROOT=override\n");
+    expect(readEnvironment(file)).toEqual({ LOOMIX_DATA_ROOT: "/shared dir" });
+    expect(process.env.LOOMIX_DATA_ROOT).toBe("shell");
+    expect(() => readEnvironment(root)).toThrow();
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
-test("missing .env is optional but other file errors are reported", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "loomix-env-errors-"));
-  directories.push(root);
-  expect(() => loadEnvironment(path.join(root, "missing"))).not.toThrow();
-  expect(() => loadEnvironment(root)).toThrow();
+test("环境模板列出本地和 CI 手填项，凭证留空", async () => {
+  const template = new URL("../../../.env.example", import.meta.url);
+  expect(readEnvironment(template)).toEqual({
+    LOOMIX_DEV_RESOURCES: "published",
+    LOOMIX_DATA_ROOT: "",
+    CLOUDFLARE_ACCOUNT_ID: "",
+    CLOUDFLARE_API_TOKEN: "",
+    R2_ACCESS_KEY_ID: "",
+    R2_SECRET_ACCESS_KEY: "",
+    SENTRY_DSN: "",
+    SENTRY_PREVIEW_DSN: "",
+    SENTRY_AUTH_TOKEN: "",
+  });
+  expect(await readFile(template, "utf8")).not.toContain("GITHUB_TOKEN");
 });

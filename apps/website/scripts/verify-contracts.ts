@@ -1,13 +1,8 @@
 import { loadWebsiteResources } from "@loomix/resources/website-resources";
 import { releaseChecks, runReleaseChecks } from "./release-checks/index.ts";
-import { resolveResourceConfig } from "./resource-config.ts";
+import { localResourceConfig } from "./resource-config.ts";
 
-const config = resolveResourceConfig("development");
-if (config.source !== "local") {
-  throw new Error(
-    "发布契约检查需要本地资源；请检查 VITE_RESOURCE_BASE_URL，或运行 vp run resources verify 检查已发布版本。",
-  );
-}
+const config = localResourceConfig();
 
 const resources = await loadWebsiteResources(config.directory);
 console.log(

@@ -18,7 +18,7 @@
 
 历史归档失效时从当前正式站取回文件，核对清单中的 SHA-256；恢复或校验失败会中止部署。需要兼容旧标签页的回滚，请在 `master` 回退代码后走同一工作流重新发布。直接切换历史 Worker 或本地部署会绕过分包合并。验收时在发布前打开一个标签页，发布后首次进入尚未加载的路由，确认原分包 URL 仍返回 JavaScript。
 
-本地发布前先登录 Wrangler，或在根目录 `.env` 设置 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。CI 从 GitHub Secrets 读取这两个变量。本地发布命令在仓库根目录运行。
+本地发布前在根目录 `.env` 设置 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。CI 从 GitHub Secrets 读取这两个变量。本地发布命令在仓库根目录运行。
 
 ```sh
 vp install --frozen-lockfile
@@ -45,7 +45,7 @@ vp run website#release
 
 1. 记录当前生产提交与正式站 `/resource-binding.json` 中的资源地址，留作回滚。历史构建的地址核对见[网站资源管理](tools/resources/README.md#版本维护与清理)。
 2. 按[客户端资源提取](tools/extraction/README.md#提取打包与本地安装)安装本地资源，再按[网站资源管理](tools/resources/README.md#校验与发布)发布。确认公网验收通过，或发布命令已验证并复用现有版本。
-3. 移除仍指向旧版本的 `VITE_RESOURCE_BASE_URL` 覆盖。将发布命令生成的完整 [resource-address.json](apps/website/resource-address.json) 与配套网站改动一同提交 PR，按[PR 检查与预览](#pr-检查与预览)验收。
+3. 将发布命令生成的完整 [resource-address.json](apps/website/resource-address.json) 与配套网站改动一同提交 PR，按[PR 检查与预览](#pr-检查与预览)验收。网站声明中的发布时间取自资源完成标记，与网站部署时间和游戏官方更新时间无关。
 
 回滚时一并恢复记录的网站代码和资源地址，部署后复核旧数据与图片。回收旧资源前核对在用版本和宽限期，见[网站资源管理](tools/resources/README.md#版本维护与清理)。
 

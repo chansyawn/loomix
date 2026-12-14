@@ -16,6 +16,8 @@ const views = {
   formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
+  dataRevision: 1,
+  resourceRevision: 1,
   omnidexShardStarts: omnidexShardStarts([]),
 } as const;
 

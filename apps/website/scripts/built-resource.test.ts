@@ -41,6 +41,8 @@ async function fixture() {
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     locale: "zh-CN",
     gameVersion: "test",
+    dataRevision: 1,
+    resourceRevision: 1,
     omnidexShardStarts: omnidexShardStarts([]),
   } as const;
   await writeFile(file, JSON.stringify(binding));
@@ -84,6 +86,9 @@ test.each([
   ["resourceBaseUrl", "https://assets.example.com/releases/expected/", "resourceBaseUrl"],
   ["locale", "en-US", "locale"],
   ["gameVersion", "other", "gameVersion"],
+  ["resourceRevision", 2, "resourceRevision"],
+  ["dataRevision", 2, "dataRevision"],
+  ["publishedAt", "2026-12-12T00:00:00Z", "publishedAt"],
   ["manifestSha256", "a".repeat(64), "manifestSha256"],
   ["manifestSha256", undefined, "manifestSha256"],
   ["omnidexShardStarts", undefined, "omnidexShardStarts"],
@@ -128,6 +133,8 @@ test.each([
   [{ formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION - 1 }, "formatVersion"],
   [{ formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION + 1 }, "formatVersion"],
   [{ source: { gameVersion: "other" } }, "游戏版本不一致"],
+  [{ source: { dataRevision: 2 } }, "修订号不一致"],
+  [{ source: { resourceRevision: 2 } }, "修订号不一致"],
 ] as const)("拒绝与构建不一致的清单 %j", async (patch, error) => {
   const { file, manifest, binding } = await fixture();
   const parsed = JSON.parse(manifest);

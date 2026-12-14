@@ -3,7 +3,7 @@ import { mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { format } from "vite-plus/fmt";
 import { parseReleaseBase } from "@loomix/resources/release";
-import { HashSchema } from "@loomix/schema/common";
+import { HashSchema, SourceSchema } from "@loomix/schema/common";
 import {
   OmnidexShardStartsSchema,
   WEBSITE_RESOURCE_FORMAT_VERSION,
@@ -14,7 +14,10 @@ import { z } from "zod";
 const resourceBindingSchema = z.strictObject({
   formatVersion: WebsiteResourceFormatVersionSchema,
   locale: z.literal("zh-CN"),
-  gameVersion: z.string().min(1),
+  gameVersion: SourceSchema.shape.gameVersion,
+  dataRevision: SourceSchema.shape.dataRevision,
+  resourceRevision: SourceSchema.shape.resourceRevision,
+  publishedAt: z.iso.datetime().optional(),
   omnidexShardStarts: OmnidexShardStartsSchema,
 });
 export type ResourceBinding = z.infer<typeof resourceBindingSchema>;

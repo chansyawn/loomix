@@ -34,18 +34,16 @@ const shopList = z.object({
 });
 
 async function indexSource(resources: ResourceConfig) {
-  const manifest =
+  const { manifest, publishedAt } =
     resources.source === "local"
-      ? localResourceManifest(resources.directory)
-      : (
-          await verifyPublishedManifest(
-            resources.resourceBaseUrl,
-            fetch,
-            undefined,
-            resources.manifestSha256,
-          )
-        ).manifest;
-  if (resources.source === "remote") verifyResourceVersion(resources, manifest);
+      ? { manifest: localResourceManifest(resources.directory), publishedAt: undefined }
+      : await verifyPublishedManifest(
+          resources.resourceBaseUrl,
+          fetch,
+          undefined,
+          resources.manifestSha256,
+        );
+  if (resources.source === "remote") verifyResourceVersion(resources, manifest, publishedAt);
   async function read(file: string, digest: WebsiteFileDigest) {
     const bytes =
       resources.source === "local"

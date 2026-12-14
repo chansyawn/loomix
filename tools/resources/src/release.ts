@@ -4,7 +4,7 @@ import { createViewVerifier, readImageInventory, verifyViewDocument } from "./vi
 import { sha256 } from "./files.ts";
 import { readWebsiteDocuments } from "./load.ts";
 import { sharedImageKey } from "@loomix/schema/assets";
-import { ReleaseIdSchema, ReleaseMarkerSchema, type ReleaseMarker } from "@loomix/schema/release";
+import { ReleaseIdSchema, ReleaseMarkerSchema } from "@loomix/schema/release";
 import {
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
@@ -113,12 +113,12 @@ export async function readPublishedDocument(base: string, path: string) {
     .bytes;
 }
 
-export async function verifyPublishedMarker(
+async function verifyPublishedMarker(
   value: string,
   request: typeof fetch = fetch,
   origin = "https://loomix.fun",
   report?: ReportProgress,
-): Promise<ReleaseMarker> {
+) {
   const base = parseReleaseBase(value);
   const { headers, bytes } = await requestResource(
     new URL("_complete.json", base),
@@ -138,7 +138,11 @@ export async function verifyPublishedMarker(
   const marker = ReleaseMarkerSchema.parse(JSON.parse(bytes.toString("utf8")));
   if (base.pathname !== `/releases/${marker.release}/`)
     throw new Error("Resource release marker does not match the configured URL");
-  return marker;
+  const modified = Date.parse(headers.get("last-modified") ?? "");
+  return {
+    marker,
+    publishedAt: Number.isFinite(modified) ? new Date(modified).toISOString() : undefined,
+  };
 }
 
 export async function verifyPublishedManifest(
@@ -149,7 +153,7 @@ export async function verifyPublishedManifest(
   report?: ReportProgress,
 ) {
   report?.({ phase: "manifest" });
-  const marker = await verifyPublishedMarker(value, request, origin, report);
+  const { marker, publishedAt } = await verifyPublishedMarker(value, request, origin, report);
   if (expectedManifestSha256 !== undefined && marker.manifestSha256 !== expectedManifestSha256)
     throw new Error("Remote release manifest SHA-256 does not match the expected binding");
   const { bytes } = await requestResource(
@@ -162,7 +166,7 @@ export async function verifyPublishedManifest(
   if (sha256(bytes) !== marker.manifestSha256)
     throw new Error("Website resource manifest SHA-256 mismatch");
   const manifest = WebsiteResourceManifestSchema.parse(JSON.parse(bytes.toString("utf8")));
-  return { marker, manifest };
+  return { marker, manifest, publishedAt };
 }
 
 async function verifyPublicImage(

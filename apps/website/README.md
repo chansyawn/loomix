@@ -64,6 +64,6 @@
 
 ### 发布契约检查
 
-在仓库根目录运行 `vp run website#verify-contracts`，逐语言验证本地资源是否满足网站对可见性、分组和命名的假设。失败时按报告中的语言和数据位置核对来源。若 `VITE_RESOURCE_BASE_URL` 指向远端，按[网站资源管理](../../tools/resources/README.md#校验与发布)复核已发布版本。
+在仓库根目录运行 `vp run website#verify-contracts`，逐语言验证本地资源是否满足网站对可见性、分组和命名的假设。失败时按报告中的语言和数据位置核对来源。复核已发布版本时按[网站资源管理](../../tools/resources/README.md#校验与发布)操作。
 
 新增检查时在[检查目录](scripts/release-checks/checks/)实现并[注册](scripts/release-checks/index.ts)。关键预期应独立于生产配置，避免配置错误被同一套判断放过。测试覆盖有效和失败样例。

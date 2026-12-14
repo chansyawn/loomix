@@ -10,8 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { loadEnv } from "vite-plus";
-import { parseReleaseBase } from "@loomix/resources/release";
+import { developmentResources } from "@loomix/resources/environment";
 import {
   parseResourceAddressConfig,
   resourceAddressConfigPath,
@@ -35,37 +34,22 @@ export type ResourceConfig =
 
 export function resolveResourceConfig(mode: string, root: string = websiteRoot): ResourceConfig {
   const repository = path.resolve(root, "../..");
-  const env = loadEnv(mode, repository, "VITE_");
-  let value = env.VITE_RESOURCE_BASE_URL;
-  if (value === undefined) {
-    if (mode === "development" || mode === "test") {
-      value = defaultLocalResourcesPath;
-    } else {
-      return remoteResourceConfig(root);
-    }
-  }
-  if (/^https:\/\//i.test(value)) {
-    const resourceBaseUrl = parseReleaseBase(value).href;
-    const config = remoteResourceConfig(root);
-    if (config.resourceBaseUrl !== resourceBaseUrl)
-      throw new Error("远程资源覆盖值须与 resource-address.json 的派生资料绑定一致");
-    return config;
-  }
-  if (
-    !value.trim() ||
-    value !== value.trim() ||
-    value.includes("\0") ||
-    path.posix.isAbsolute(value) ||
-    path.win32.isAbsolute(value) ||
-    /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)
-  ) {
-    throw new Error(
-      "Resource base must be a repository-relative directory or an HTTPS release URL.",
-    );
-  }
-  const directory = path.resolve(repository, value);
+  const local =
+    mode === "development"
+      ? developmentResources(path.join(repository, ".env")) === "local"
+      : mode === "test" || mode === "local-resources";
+  if (!local) return remoteResourceConfig(root);
+  return localResourceConfig(repository);
+}
+
+export function localResourceConfig(repository: string = repoRoot) {
+  const directory = path.resolve(repository, defaultLocalResourcesPath);
   const installed = installedResources(directory);
-  return { source: "local", ...installed, ...(installed.packageId && { resourceRoot: directory }) };
+  return {
+    source: "local" as const,
+    ...installed,
+    ...(installed.packageId && { resourceRoot: directory }),
+  };
 }
 
 function remoteResourceConfig(root: string): Extract<ResourceConfig, { source: "remote" }> {
@@ -77,9 +61,7 @@ function remoteResourceConfig(root: string): Extract<ResourceConfig, { source: "
 
 export function requireRemoteResources(config: ResourceConfig): PublishedResourceBinding {
   if (config.source === "local") {
-    throw new Error(
-      "Deployment requires a published remote resource release. Unset the local VITE_RESOURCE_BASE_URL override or select an HTTPS release URL.",
-    );
+    throw new Error("部署需要已发布的远程资源版本");
   }
   const { source: _source, ...binding } = config;
   return binding;
@@ -98,11 +80,17 @@ export function localResourceBinding(directory: string): ResourceBinding {
   return bindingFromManifest(localResourceManifest(directory));
 }
 
-export function bindingFromManifest(manifest: WebsiteResourceManifest): ResourceBinding {
+export function bindingFromManifest(
+  manifest: WebsiteResourceManifest,
+  publishedAt?: string,
+): ResourceBinding {
   return {
     formatVersion: manifest.formatVersion,
     locale: manifest.locale,
     gameVersion: manifest.source.gameVersion,
+    dataRevision: manifest.source.dataRevision,
+    resourceRevision: manifest.source.resourceRevision,
+    ...(publishedAt && { publishedAt }),
     omnidexShardStarts: omnidexShardStarts(manifest.views.files),
   };
 }
@@ -110,6 +98,7 @@ export function bindingFromManifest(manifest: WebsiteResourceManifest): Resource
 export function verifyResourceVersion(
   binding: PublishedAddress,
   manifest: WebsiteResourceManifest,
+  publishedAt?: string,
 ) {
   const expected = bindingFromManifest(manifest);
   if (
@@ -118,6 +107,13 @@ export function verifyResourceVersion(
     binding.gameVersion !== expected.gameVersion
   )
     throw new Error("网站构建与已发布资料的格式、语言或游戏版本不一致");
+  if (
+    binding.dataRevision !== expected.dataRevision ||
+    binding.resourceRevision !== expected.resourceRevision
+  )
+    throw new Error("网站构建与已发布资料的修订号不一致");
+  if (publishedAt && binding.publishedAt && binding.publishedAt !== publishedAt)
+    throw new Error("网站构建与已发布资料的发布时间不一致");
   if (!isDeepStrictEqual(binding.omnidexShardStarts, expected.omnidexShardStarts))
     throw new Error("网站构建与已发布资料的万象收藏分片索引不一致");
 }

@@ -2,21 +2,21 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readEnvironment } from "@loomix/resources/environment";
 
 export const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 
 export const websiteDirectory = path.join(repoRoot, "resources/website");
 
-if (process.env.NODE_ENV !== "test") {
-  const localEnvironment = path.join(repoRoot, ".env");
-  if (fs.existsSync(localEnvironment)) process.loadEnvFile(localEnvironment);
-}
+const sharedDirectory =
+  process.env.NODE_ENV === "test" ? undefined : readEnvironment().LOOMIX_DATA_ROOT;
 
 export function dataRoot(): string {
-  const configured = process.env.LOOMIX_DATA_ROOT;
-  if (!configured && process.env.NODE_ENV === "test")
-    return path.join(os.tmpdir(), `loomix-test-data-${process.pid}`);
-  if (!configured) throw new Error("Set LOOMIX_DATA_ROOT to the shared Loomix data directory");
+  const configured =
+    process.env.NODE_ENV === "test"
+      ? (process.env.LOOMIX_DATA_ROOT ?? path.join(os.tmpdir(), `loomix-test-data-${process.pid}`))
+      : sharedDirectory;
+  if (!configured) throw new Error("请在仓库根目录 .env 中填写 LOOMIX_DATA_ROOT 绝对路径");
   if (!path.isAbsolute(configured)) throw new Error("LOOMIX_DATA_ROOT must be an absolute path");
   return path.resolve(configured);
 }
