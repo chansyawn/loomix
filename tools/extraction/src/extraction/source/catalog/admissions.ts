@@ -1,19 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import assert from "node:assert/strict";
 import { z } from "zod";
 import { HashSchema } from "@loomix/schema/common";
-import { CategorySchema, CatalogSourceSchema, ItemIdSchema } from "../../schema.ts";
-import type { CatalogSource } from "../../schema.ts";
-import { catalogSource, profile } from "../../../profile.ts";
+import { CategorySchema, ItemIdSchema } from "../../schema.ts";
+import { profile } from "../../../profile.ts";
 import { TableFieldSourceSchema } from "../../evidence/domain-schema.ts";
 
 export const admissionsFile = "supplemental-admissions.json";
 export const supplementalAdmissionsSchema = z
   .strictObject({
     schemaVersion: z.literal(2),
-    source: CatalogSourceSchema,
     confirmation: z.strictObject({ kind: z.literal("manual"), note: z.string().min(1) }),
     entries: z.array(
       z.strictObject({
@@ -89,12 +86,8 @@ export type AppearanceSource = z.infer<typeof appearanceSourceSchema>;
 export type AppearanceInvestigation = z.infer<typeof appearanceInvestigationSchema>;
 export type RecordEvidence = z.infer<typeof recordEvidenceSchema>;
 export type EncyclopediaEvidence = z.infer<typeof encyclopediaEvidenceSchema>;
-export function parseAdmissions(
-  bytes: Buffer,
-  expected: CatalogSource = catalogSource,
-): FrozenAdmissions {
+export function parseAdmissions(bytes: Buffer): FrozenAdmissions {
   const data = supplementalAdmissionsSchema.parse(JSON.parse(bytes.toString("utf8")));
-  assert.deepEqual(data.source, expected, "Supplemental admissions version mismatch");
   return {
     data,
     file: admissionsFile,

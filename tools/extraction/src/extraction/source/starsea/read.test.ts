@@ -67,7 +67,7 @@ test("区域关系可反查，未知候选与空候选独立，星屿物品引�
       house: null,
     }));
     observations.catalog.items = [reference(20), reference(21)];
-    const { dataset } = assemble(observations, [], emptyFlowerBreeding(observations.source));
+    const { dataset } = assemble(observations, [], emptyFlowerBreeding());
     const { starsea } = dataset;
     expect(starsea.regions.map((region) => region.encounters)).toEqual([
       [

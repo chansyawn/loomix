@@ -100,7 +100,7 @@ beforeEach(async () => {
   });
   const inputs = await stageInputs(environment, await readManifest(environment, "environment"));
   const records = clientReadRecordsFixture();
-  const flower = freezeFlowerFixture(workspace.root, records.source);
+  const flower = freezeFlowerFixture(workspace.root);
   const identityInputs = extractionIdentityFixture(inputs, stage, flower.sha256);
   extractionId = computeExtractionId(identityInputs);
   records.context.datasetId = extractionId;

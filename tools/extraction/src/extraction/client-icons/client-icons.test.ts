@@ -99,7 +99,7 @@ test("保留页签复合键、复用及空槽位，独立验收拒绝串换和�
     sha256: "c".repeat(64),
   };
   const assembleFixture = (originals: (typeof original)[]) =>
-    assemble(observations, originals, emptyFlowerBreeding(observations.source));
+    assemble(observations, originals, emptyFlowerBreeding());
   expect(() => assembleFixture([])).toThrow("Missing client icon original");
   const result = assembleFixture([original]);
   expect(result.imageJobs).toEqual([

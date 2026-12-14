@@ -38,7 +38,6 @@ export const vignette = (id = 1002): Vignette => ({
   placementRules: [],
   creatureItemId: null,
   neighborId: null,
-  taskPlacementHints: [],
 });
 
 const listed = {

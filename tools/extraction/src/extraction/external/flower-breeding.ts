@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { IdSchema, SourceSchema } from "@loomix/schema/common";
-import type { Source } from "@loomix/schema/common";
+import { IdSchema } from "@loomix/schema/common";
 import { FlowerBreedingRecipeSchema } from "@loomix/schema/catalog";
 import type { Catalog, FlowerBreedingRecipe } from "@loomix/schema/catalog";
 import { digest } from "../../workflow/hashing.ts";
@@ -8,9 +7,7 @@ import type { FieldEvidence } from "../evidence/domain-schema.ts";
 
 export const flowerBreedingFile = "external/flower-breeding.json";
 
-const targetSchema = SourceSchema.pick({ gameVersion: true, dataRevision: true });
 const inputSchema = z.strictObject({
-  target: targetSchema,
   recipes: FlowerBreedingRecipeSchema.extend({ seriesId: IdSchema }).array(),
 });
 
@@ -19,21 +16,11 @@ export interface FrozenFlowerBreeding {
   sha256: string;
 }
 
-export function parseFlowerBreeding(
-  bytes: Uint8Array,
-  expected: Pick<Source, "gameVersion" | "dataRevision">,
-): FrozenFlowerBreeding {
+export function parseFlowerBreeding(bytes: Uint8Array): FrozenFlowerBreeding {
   try {
     const data = inputSchema.parse(
       JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)),
     );
-    if (
-      data.target.gameVersion !== expected.gameVersion ||
-      data.target.dataRevision !== expected.dataRevision
-    )
-      throw new Error(
-        `目标客户端应为 ${expected.gameVersion}（数据修订 ${expected.dataRevision}），实际为 ${data.target.gameVersion}（数据修订 ${data.target.dataRevision}）`,
-      );
     const seen = new Set<string>();
     const recipes = data.recipes.map(({ seriesId, parentItemIds, productItemId }) => {
       const [first, second] = parentItemIds;

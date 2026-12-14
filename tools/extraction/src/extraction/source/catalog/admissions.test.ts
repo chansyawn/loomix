@@ -2,7 +2,6 @@ import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { expect, test } from "vite-plus/test";
 import { classify } from "./scope.ts";
 import { parseAdmissions } from "./admissions.ts";
-import { catalogSource } from "../../../profile.ts";
 import type { SupplementalAdmissions } from "./admissions.ts";
 import type { Row, TableRow } from "../../types.ts";
 
@@ -32,7 +31,6 @@ function fixture() {
   };
   const data: SupplementalAdmissions = {
     schemaVersion: 2,
-    source: { ...catalogSource },
     confirmation: { kind: "manual", note: "用户确认已实装及指定分类" },
     entries: [{ id: 2, expectedName: "苹果", category: "plants" }],
   };
@@ -108,11 +106,8 @@ test("rejects missing main identity and expected name mismatch", () => {
   f.main.delete(2);
   expect(f.run).toThrow(/No main item/);
 });
-test("rejects mismatched versions and duplicate supplemental IDs", () => {
+test("补录清单拒绝重复物品", () => {
   const f = fixture();
-  f.data.source.dataRevision++;
-  expect(f.admissions).toThrow(/version mismatch/);
-  f.data.source = { ...catalogSource };
   f.data.entries.push({ ...f.data.entries[0] });
   expect(f.admissions).toThrow(/Duplicate supplemental ID/);
 });

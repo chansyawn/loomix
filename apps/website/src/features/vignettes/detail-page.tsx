@@ -48,12 +48,6 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
           fields: [
             quantityField(m.size(), entry.size),
             { ...textField(m.terrain(), entry.terrain), width: "compact" },
-            {
-              kind: "textList",
-              label: m.quest_location(),
-              value: entry.taskPlacementHints,
-              separator: " ·",
-            },
           ],
         },
         {

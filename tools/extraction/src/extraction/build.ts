@@ -17,7 +17,6 @@ import { digest } from "../workflow/hashing.ts";
 import { implementationRevision, profileHash, toolIdentity } from "../workflow/identity.ts";
 import { extractionId } from "../workflow/extraction-identity.ts";
 import type { ExtractionIdentity } from "../workflow/extraction-identity.ts";
-import { catalogSource } from "../profile.ts";
 import { ensureAnimeStudio } from "../client/anime-studio/index.ts";
 import { checkpointSnapshot, openClientSnapshot, verifySnapshot } from "../client/snapshot.ts";
 import type { SnapshotCheckpoint } from "../client/snapshot.ts";
@@ -35,8 +34,6 @@ import { audit } from "./audit.ts";
 import { verifyCandidate } from "./verify.ts";
 import { writeAssembly, sealExtraction } from "./bundle.ts";
 import type { VerifiedExtraction } from "./bundle.ts";
-import { parseVignetteHints } from "./source/vignettes/hints.ts";
-import { vignetteHintsFile } from "./source/vignettes/profile.ts";
 import { flowerBreedingFile, parseFlowerBreeding } from "./external/flower-breeding.ts";
 
 export interface ExtractionStage extends StageLocation {
@@ -72,12 +69,10 @@ export async function extract(
     new URL("./source/catalog/supplemental-admissions.json", import.meta.url),
   );
   const admissions = parseAdmissions(admissionsBytes);
-  const vignetteBytes = fs.readFileSync(new URL("./source/vignettes/hints.json", import.meta.url));
-  const vignetteHints = parseVignetteHints(vignetteBytes);
   const flowerBytes = fs.readFileSync(
     new URL("../../data/external/flower-breeding.json", import.meta.url),
   );
-  const flowerBreeding = parseFlowerBreeding(flowerBytes, catalogSource);
+  const flowerBreeding = parseFlowerBreeding(flowerBytes);
   const identityInputs: ExtractionIdentity = {
     stageManifestVersion: STAGE_MANIFEST_VERSION,
     formatVersion: DATASET_FORMAT_VERSION,
@@ -87,7 +82,6 @@ export async function extract(
     implementation,
     tool,
     admissions: admissions.sha256,
-    vignetteHints: vignetteHints.sha256,
     external: [{ path: `source/${flowerBreedingFile}`, sha256: flowerBreeding.sha256 }],
   };
   const id = extractionId(identityInputs);
@@ -129,7 +123,6 @@ export async function extract(
       const source = path.join(staging, "source");
       copyCachedDirectory(decoded, source);
       fs.writeFileSync(path.join(source, admissionsFile), admissionsBytes);
-      fs.writeFileSync(path.join(source, vignetteHintsFile), vignetteBytes);
       const flowerFile = path.join(source, flowerBreedingFile);
       fs.mkdirSync(path.dirname(flowerFile), { recursive: true });
       fs.writeFileSync(flowerFile, flowerBytes);

@@ -41,7 +41,6 @@ import {
   appearanceInvestigationSchema,
   recordEvidenceSchema,
 } from "./source/catalog/admissions.ts";
-import { vignetteHintsFile } from "./source/vignettes/profile.ts";
 
 const validationFile = "validation.json";
 
@@ -87,7 +86,6 @@ export function readCandidate(directory: string) {
     .parse(readJson(path.join(directory, "originals.json")));
   const flowerBreeding = parseFlowerBreeding(
     fs.readFileSync(path.join(directory, "source", flowerBreedingFile)),
-    clientReadRecords.source,
   );
   const rebuilt = assemble(clientReadRecords, originals, flowerBreeding);
   assert.deepEqual(
@@ -151,15 +149,10 @@ function verifySealedContents(
   manifest: StageManifest<"extraction">,
   bundle: ReturnType<typeof readCandidate>,
 ): void {
-  const { admissions, vignetteHints, external } = manifest.identityInputs;
+  const { admissions, external } = manifest.identityInputs;
   const hashes = new Map(manifest.outputs.map((file) => [file.path, file.sha256]));
   const flowerPath = `source/${flowerBreedingFile}`;
   assert.equal(hashes.get(`source/${admissionsFile}`), admissions, "Frozen admissions identity");
-  assert.equal(
-    hashes.get(`source/${vignetteHintsFile}`),
-    vignetteHints,
-    "Frozen vignette hints identity",
-  );
   assert.deepEqual(
     external,
     [{ path: flowerPath, sha256: hashes.get(flowerPath) }],

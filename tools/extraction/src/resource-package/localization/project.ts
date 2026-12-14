@@ -4,7 +4,6 @@ import {
   type CreatureDisplayMap,
 } from "../../extraction/source/decode/bindata.ts";
 import type { BinDataAsset } from "../../extraction/types.ts";
-import { cleanVignetteHint } from "../../extraction/source/vignettes/read.ts";
 import { catalogTranslation } from "./catalog.ts";
 import { FIELD_EVIDENCE_FILE } from "../../extraction/files.ts";
 import { groupBy } from "../../workflow/group-by.ts";
@@ -320,20 +319,6 @@ export function createDatasetProjection(
         ),
         `${collection}/${template.id}/name`,
       );
-      const hints = translations
-        .sources(collection, template.id, "taskPlacementHints")
-        .filter((source) => source.table === profile.roots.textmap);
-      template.taskPlacementHints = template.taskPlacementHints.map((_, index) => {
-        const source = hints[index];
-        const text = translations.localized(
-          source && translations.rowText.get(source.rowOffset),
-          locale,
-        );
-        return required(
-          text && cleanVignetteHint(text),
-          `vignettes.templates/${template.id}/taskPlacementHints/${index}`,
-        );
-      });
       for (const rule of template.placementRules) {
         if (!rule.text) continue;
         const row = vignetteRuleRows.get(rule.ruleId);

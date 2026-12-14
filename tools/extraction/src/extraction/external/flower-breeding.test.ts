@@ -5,10 +5,9 @@ import {
   plant,
   reference,
 } from "../../../../../packages/schema/tests/fixture.ts";
-import { flowerInputFixture } from "../fixtures/flower-breeding.ts";
 import { assembleFlowerBreeding, parseFlowerBreeding } from "./flower-breeding.ts";
 
-const { source, catalog } = datasetFixture();
+const { catalog } = datasetFixture();
 catalog.items.push(
   ...[1, 2, 3, 4].map((id) => ({ ...plant(id), plantType: "flower" as const })),
   plant(5),
@@ -16,16 +15,11 @@ catalog.items.push(
 );
 catalog.collections.push(collection(10, "plant", [1, 2, 3, 4, 5, 6]));
 const recipe = { seriesId: 10, parentItemIds: [2, 1], productItemId: 3 };
-const parse = (recipes: unknown[]) =>
-  parseFlowerBreeding(Buffer.from(JSON.stringify(flowerInputFixture(source, recipes))), source);
+const parse = (recipes: unknown[]) => parseFlowerBreeding(Buffer.from(JSON.stringify({ recipes })));
 
-test("版本绑定和严格字段校验拒绝不可用的输入", () => {
-  const parseInput = (input: unknown) =>
-    parseFlowerBreeding(Buffer.from(JSON.stringify(input)), source);
-  expect(() => parseInput(flowerInputFixture({ ...source, dataRevision: 0 }))).toThrow(
-    "目标客户端",
-  );
-  expect(() => parseInput({ ...flowerInputFixture(source), sources: {} })).toThrow("sources");
+test("配方独立于客户端修订，内容变化更新摘要", () => {
+  expect(parse([recipe]).sha256).not.toBe(parse([]).sha256);
+  expect(() => parseFlowerBreeding(Buffer.from('{"recipes":[],"sources":{}}'))).toThrow("sources");
   expect(() => parse([{ ...recipe, parentItemIds: [1] }])).toThrow("parentItemIds");
   expect(() => parse([{ ...recipe, productItemId: 0 }])).toThrow("productItemId");
   expect(() => parse([recipe, { ...recipe, parentItemIds: [1, 2] }])).toThrow("重复杂交配方");

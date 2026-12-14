@@ -7,7 +7,6 @@ import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
 import type { imageCollector } from "../images.ts";
 import { admitted, readVignetteAdmissionRows } from "./admissions.ts";
-import type { readVignetteHints } from "./hints.ts";
 import type { DiscoveryEvidence } from "./inputs.ts";
 import {
   readEcologyCreature,
@@ -16,7 +15,7 @@ import {
   targetReader,
   verifyRequirementDifferences,
 } from "./conditions.ts";
-import { vignetteHintsFile, vignetteFields, vignetteTables } from "./profile.ts";
+import { vignetteFields, vignetteTables } from "./profile.ts";
 import { profile } from "../../../profile.ts";
 
 const { gameplay, display } = vignetteFields;
@@ -45,10 +44,6 @@ function localized(tables: Tables, hash: number | null) {
   };
 }
 
-export function cleanVignetteHint(text: string) {
-  return text.replace(/<\/?style(?:=[^>]+)?>|\{[^{}]+\}/g, "").trim();
-}
-
 function proof(
   collection: string,
   id: number,
@@ -70,7 +65,6 @@ export function readVignettes(
   tables: Tables,
   tags: GameplayTagIndex,
   discovery: DiscoveryEvidence,
-  vignetteHints: ReturnType<typeof readVignetteHints>,
   images: Pick<ReturnType<typeof imageCollector>, "configured">,
 ) {
   const admissionRows = readVignetteAdmissionRows(tables, discovery);
@@ -83,9 +77,6 @@ export function readVignettes(
   const templates: (Omit<Vignette, "illustration"> & { illustration: { use: string } })[] = [];
   const candidates = new Map<number, Vignettes["fallbackItems"][number]>();
   const proofs: FieldEvidence[] = [];
-  const knownIds = new Set(admissionRows.map(({ id }) => id));
-  const { taskPlacementHints: hintEntries, sha256: hintHash } = vignetteHints;
-  for (const [id] of hintEntries) assert.ok(knownIds.has(id), `Unknown vignette hint ${id}`);
   const observe = admissionRows.map(
     ({ id, play, shown, order, discoveryKey, decision, sources: discoverySources }) => {
       const playName = localized(tables, tables.uint(play, gameplay.name));
@@ -163,26 +154,6 @@ export function readVignettes(
           neighbors.has(neighborId),
           `Unknown vignette neighbor 288.14 (${id}): ${neighborId}`,
         );
-      const taskPlacementHints: Vignette["taskPlacementHints"] = [];
-      const hintSources: EvidenceSource[] = [
-        {
-          kind: "manual",
-          file: vignetteHintsFile,
-          pointer: "/taskPlacementHints",
-          sha256: hintHash,
-        },
-      ];
-      for (const [hintIndex, [templateId, hash]] of hintEntries.entries()) {
-        if (templateId !== id) continue;
-        const entry = localized(tables, hash);
-        taskPlacementHints.push(cleanVignetteHint(entry.text));
-        hintSources.push(entry.source, {
-          kind: "manual",
-          file: vignetteHintsFile,
-          pointer: `/taskPlacementHints/${hintIndex}`,
-          sha256: hintHash,
-        });
-      }
       for (const itemId of vignetteObjectIds({ requirements, placementRules })) {
         if (candidates.has(itemId)) continue;
         const row = items.get(itemId);
@@ -212,7 +183,6 @@ export function readVignettes(
         placementRules,
         creatureItemId,
         neighborId,
-        taskPlacementHints,
       });
       const sourcesByField = {
         name: [table(shown, display.name), shownName.source, ...admissionSources],
@@ -225,7 +195,6 @@ export function readVignettes(
           table(shown, display.rules),
           ...ruleSources,
         ],
-        taskPlacementHints: hintSources,
       };
       proofs.push(
         proof(

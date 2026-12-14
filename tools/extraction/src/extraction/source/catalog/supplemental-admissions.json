@@ -1,10 +1,5 @@
 {
   "schemaVersion": 2,
-  "source": {
-    "gameVersion": "1.0.0",
-    "dataRevision": 1799978,
-    "resourceRevision": 1804170
-  },
   "confirmation": {
     "kind": "manual",
     "note": "收录范围与分类由用户确认，物品 ID 和名称已在公测客户端核对。"
