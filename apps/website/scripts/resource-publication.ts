@@ -64,21 +64,28 @@ export async function publishWebsiteResources(
       dependencies.onProgress?.({ phase: "prepare" });
       const content = await prepare();
       if (address.manifestSha256 === content.manifestSha256) {
-        const { marker, manifest } = await verifyPublishedManifest(
+        const { marker, manifest, publishedAt } = await verifyPublishedManifest(
           address.resourceBaseUrl,
           dependencies.request,
           undefined,
           address.manifestSha256,
           dependencies.onProgress,
         );
-        verifyResourceVersion(address, manifest);
+        verifyResourceVersion(address, manifest, publishedAt);
+        const restoreTime = !address.publishedAt && publishedAt !== undefined;
+        if (restoreTime)
+          await address.commit({
+            resourceBaseUrl: address.resourceBaseUrl,
+            manifestSha256: marker.manifestSha256,
+            ...bindingFromManifest(manifest, publishedAt),
+          });
         return {
           releaseId: marker.release,
           manifestSha256: marker.manifestSha256,
           resourceBaseUrl: address.resourceBaseUrl,
           skipped: true,
           dryRun: false,
-          resourceAddressUpdated: false,
+          resourceAddressUpdated: restoreTime,
         } as const;
       }
       const marker = await dependencies
@@ -97,7 +104,7 @@ export async function publishWebsiteResources(
         });
       const resourceBaseUrl = resourceUrl(marker.release);
       try {
-        const { manifest } = await verifyPublishedRelease(
+        const { manifest, publishedAt } = await verifyPublishedRelease(
           resourceBaseUrl,
           dependencies.request,
           undefined,
@@ -108,7 +115,7 @@ export async function publishWebsiteResources(
         await address.commit({
           resourceBaseUrl,
           manifestSha256: content.manifestSha256,
-          ...bindingFromManifest(manifest),
+          ...bindingFromManifest(manifest, publishedAt),
         });
       } catch (cause) {
         throw new Error(

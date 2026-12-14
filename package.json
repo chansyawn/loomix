@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "ready": "vp check && vp run website#check-i18n && vp run test && vp run build",
+    "ready:local": "vp check && vp run website#check-i18n && vp run test && vp run website#verify-contracts && vp run website#build -- --mode local-resources",
     "lint": "vp lint",
     "dev": "vp run website#dev",
     "test": "vp run -r --concurrency-limit 1 test",

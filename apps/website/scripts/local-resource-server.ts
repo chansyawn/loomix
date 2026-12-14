@@ -17,6 +17,15 @@ const documentPaths = new Set([
   WEBSITE_IMAGE_INDEX_FILE,
 ]);
 
+export function isResourcePath(key: string) {
+  return (
+    documentPaths.has(key) ||
+    isViewFile(key) ||
+    isLocalizedResourceDocument(key) ||
+    /^assets\/[a-f0-9]{64}\.webp$/.test(key)
+  );
+}
+
 async function serveResource(
   request: IncomingMessage,
   response: ServerResponse,
@@ -36,12 +45,7 @@ async function serveResource(
   const relativePath = pathname.slice("/resources/".length);
   const version = /^releases\/([a-f0-9]{64})\/(.+)$/.exec(relativePath);
   const key = version?.[2] ?? relativePath;
-  if (
-    !documentPaths.has(key) &&
-    !isViewFile(key) &&
-    !isLocalizedResourceDocument(key) &&
-    !/^assets\/[a-f0-9]{64}\.webp$/.test(key)
-  ) {
+  if (!isResourcePath(key)) {
     response.writeHead(404).end();
     return;
   }

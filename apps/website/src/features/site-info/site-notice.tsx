@@ -1,14 +1,17 @@
 import { m } from "@/paraglide/messages.js";
+import { getLocale } from "@/paraglide/runtime.js";
+import { useHydrated } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
 
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
-import { useDataSourceVersion } from "./data-source-version";
+import { websiteResourceBinding } from "@/features/resources/views";
 
 const licenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans";
 
 function SiteNoticeSections() {
-  const gameVersion = useDataSourceVersion();
+  const { gameVersion, dataRevision, resourceRevision, publishedAt } = websiteResourceBinding();
+  const hydrated = useHydrated();
 
   return (
     <>
@@ -16,14 +19,33 @@ function SiteNoticeSections() {
         <h2 className="mb-2 font-heading text-sm font-semibold">{m.client_data()}</h2>
         <div className="flex flex-col gap-2 text-sm/relaxed text-muted-foreground">
           <p>{m.notice_data()}</p>
-          {gameVersion && (
-            <p>
-              {m.notice_version()}{" "}
-              <code className="rounded-sm bg-muted px-1 py-0.5 font-mono text-xs whitespace-nowrap text-foreground">
-                {gameVersion}
-              </code>
-            </p>
-          )}
+          <dl className="grid max-w-sm gap-y-1 rounded-md bg-muted/60 px-3 py-2">
+            <div className="flex flex-wrap justify-between gap-x-3">
+              <dt>{m.notice_version()}</dt>
+              <dd className="font-mono text-foreground">{gameVersion}</dd>
+            </div>
+            <div className="flex flex-wrap justify-between gap-x-3">
+              <dt>{m.notice_data_revision()}</dt>
+              <dd className="font-mono text-foreground">{dataRevision}</dd>
+            </div>
+            <div className="flex flex-wrap justify-between gap-x-3">
+              <dt>{m.notice_resource_revision()}</dt>
+              <dd className="font-mono text-foreground">{resourceRevision}</dd>
+            </div>
+            {publishedAt && hydrated && (
+              <div className="flex flex-wrap justify-between gap-x-3 border-t pt-1">
+                <dt>{m.notice_published_at()}</dt>
+                <dd className="text-foreground tabular-nums">
+                  <time dateTime={publishedAt}>
+                    {new Intl.DateTimeFormat(getLocale(), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }).format(Date.parse(publishedAt))}
+                  </time>
+                </dd>
+              </div>
+            )}
+          </dl>
           <p>{m.notice_unreleased()}</p>
         </div>
       </section>

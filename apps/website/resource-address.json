@@ -4,6 +4,9 @@
   "formatVersion": 70,
   "locale": "zh-CN",
   "gameVersion": "1.0.0",
+  "dataRevision": 1799978,
+  "resourceRevision": 1804170,
+  "publishedAt": "2026-12-13T15:25:58.000Z",
   "omnidexShardStarts": {
     "zh-CN": [
       3, 440, 1280, 1513, 1569, 1621, 1675, 1766, 1812, 1859, 1934, 1981, 2066, 2124, 2191, 2248,

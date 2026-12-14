@@ -4,32 +4,26 @@
 
 ## 本地开发
 
-在仓库根目录运行 `vp install` 安装依赖。Node 与包管理器版本由 [package.json](package.json) 指定。
+在仓库根目录运行 `vp install` 安装依赖，将 [.env.example](.env.example) 复制为 `.env`。Node 与包管理器版本由 [package.json](package.json) 指定。
 
-首次克隆只有资源占位文件。启动网站前可选择本地或已发布的资源。
+启动网站前在 `.env` 中选择开发资源来源。
 
-- 使用**本地资源**时，将兼容的资源包安装到 `resources/website/`。首次提取从[客户端资源提取](tools/extraction/README.md#首次配置)开始。
-- 使用**已发布资源**时，在根目录 `.env.development.local` 中将 `VITE_RESOURCE_BASE_URL` 设为 [resource-address.json](apps/website/resource-address.json) 中已绑定派生资料的 HTTPS 发布地址。资源域名的 CORS 须允许当前开发站点访问。
+- `LOOMIX_DEV_RESOURCES=published` 通过开发服务器代理 [resource-address.json](apps/website/resource-address.json) 绑定的资料和图片，无需下载客户端。
+- `LOOMIX_DEV_RESOURCES=local` 读取 `resources/website/`，需要先安装兼容的资源包。首次提取从[客户端资源提取](tools/extraction/README.md#首次配置)开始。
 
 运行 `vp run dev`，打开终端输出的网址。`vp run test` 运行全仓测试，`vp run build` 构建所有提供构建任务的包。单包任务使用 `vp run <包名>#<任务>`。
 
 ### 环境配置
 
-环境文件放在当前 worktree 的仓库根目录，进程环境变量优先。需要 `.env` 时从 [.env.example](.env.example) 复制并填写。凭证应避开会暴露给客户端的 `VITE_` 前缀。
+本地项目配置只读取当前 worktree 根目录的 `.env`。按 [.env.example](.env.example) 中的使用场景填写，修改后重启开发服务器。请将旧 `.env.local`、模式文件和 Shell 中的项目配置迁入 `.env`，用 `LOOMIX_DEV_RESOURCES` 代替原来的 `VITE_RESOURCE_BASE_URL`。CI 单独注入所需变量。
 
-| 使用方          | 读取的文件（从低到高优先级）                             |
-| --------------- | -------------------------------------------------------- |
-| 网站            | `.env`、`.env.local`、`.env.[mode]`、`.env.[mode].local` |
-| Wrangler 部署   | `.env`、`.env.local`                                     |
-| 提取器、R2 凭证 | `.env`                                                   |
-
-未设置 `VITE_RESOURCE_BASE_URL` 时，开发和测试使用本地资源，生产构建读取 [resource-address.json](apps/website/resource-address.json)。
+生产构建固定读取已提交的资源绑定。两种开发模式均可按[网站资源管理](tools/resources/README.md#校验与发布)上传本地资源，`publish` 始终发布 `resources/website/` 的活动包。
 
 ### T3 Worktree
 
-在 T3 的 **Settings → Projects → Actions** 导入 [t3.json](t3.json)。在主 checkout 的 `.env` 中设置 `LOOMIX_DATA_ROOT`，需要发布资源时也在这里配置发布凭证。新 worktree 缺少 `.env` 时，「初始化 Worktree」会整份复制该文件。
+在 T3 的 **Settings → Projects → Actions** 导入 [t3.json](t3.json)。新 worktree 缺少 `.env` 时，「初始化 Worktree」会整份复制主 checkout 的 `.env`，包括其中的凭证。只在可信工作区使用。副本独立维护，轮换凭证时同步更新已有副本。
 
-初始化在后台安装依赖、准备并校验本地资源。依赖就绪后即可运行「启动网站」，资料要等资源就绪才可用。如果没有匹配的快照，下载锁定的客户端或导入所需版本后重跑初始化。如果有多个匹配，指定快照生成并安装资源包，再重跑初始化。[客户端资源提取](tools/extraction/README.md#首次配置)
+初始化在后台安装依赖。`local` 模式还会校验本地资源，未安装时先从共享快照提取。没有匹配的快照时下载或导入锁定版本，有多个匹配时指定快照生成并安装资源包，再重跑初始化。见[客户端资源提取](tools/extraction/README.md#首次配置)。
 
 ## 文档
 

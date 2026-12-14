@@ -1,16 +1,20 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
-import { loadEnv } from "vite-plus";
+import { readEnvironment } from "@loomix/resources/environment";
 import { previewOrigin } from "../src/features/preview/domain.ts";
 import { repoRoot, websiteRoot } from "./resource-config.ts";
 import { stagePreviewSourceMaps } from "./preview-source-maps.ts";
 
 export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
   if (mode !== "production") return null;
-  const { SENTRY_DSN: dsn, SENTRY_AUTH_TOKEN: authToken } = loadEnv(mode, repoRoot, "SENTRY_");
+  const actions = process.env.GITHUB_ACTIONS === "true";
+  const { SENTRY_DSN: dsn, SENTRY_AUTH_TOKEN: authToken } = actions
+    ? process.env
+    : readEnvironment();
   if (!dsn) return null;
-  const prNumber = process.env.PR_NUMBER === undefined ? undefined : Number(process.env.PR_NUMBER);
+  const prNumber =
+    actions && process.env.PR_NUMBER !== undefined ? Number(process.env.PR_NUMBER) : undefined;
   const preview = prNumber !== undefined;
   const origin = preview ? previewOrigin(prNumber) : "https://loomix.fun";
   if (!preview && !authToken)

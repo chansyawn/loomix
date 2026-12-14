@@ -21,18 +21,18 @@ export async function verifyWebsiteRelease(
 ) {
   const resourceBaseUrl =
     typeof target === "string" ? parseReleaseBase(target).href : target.resourceBaseUrl;
-  const { marker, manifest, resources } = await verifyPublishedRelease(
+  const { marker, manifest, resources, publishedAt } = await verifyPublishedRelease(
     resourceBaseUrl,
     request,
     undefined,
     typeof target === "string" ? undefined : target.manifestSha256,
     report,
   );
-  if (typeof target !== "string") verifyResourceVersion(target, manifest);
+  if (typeof target !== "string") verifyResourceVersion(target, manifest, publishedAt);
   await runReleaseChecks(resources, releaseChecks, console.error);
   return {
     resourceBaseUrl,
     manifestSha256: marker.manifestSha256,
-    ...bindingFromManifest(manifest),
+    ...bindingFromManifest(manifest, publishedAt),
   };
 }

@@ -16,6 +16,8 @@ const views = {
   formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
   locale: "zh-CN",
   gameVersion: "test",
+  dataRevision: 1,
+  resourceRevision: 1,
   omnidexShardStarts: omnidexShardStarts([]),
 } as const;
 
@@ -35,7 +37,7 @@ function requestPath(input: Parameters<typeof fetch>[0]) {
   return new URL(input instanceof Request ? input.url : input).pathname;
 }
 
-async function fixture(publishedId = firstId) {
+async function fixture(publishedId = firstId, modified?: string) {
   const root = await mkdtemp(path.join(tmpdir(), "loomix-publication-"));
   roots.push(root);
   const directory = path.join(root, "resources/website");
@@ -81,6 +83,8 @@ async function fixture(publishedId = firstId) {
       headers: {
         "access-control-allow-origin": "https://loomix.fun",
         "cache-control": "no-store",
+        ...(modified &&
+          requestPath(input).endsWith("/_complete.json") && { "last-modified": modified }),
       },
     });
   });
@@ -107,7 +111,7 @@ async function fixture(publishedId = firstId) {
 test("清单摘要一致时复用已发布版本", async () => {
   const { root, address, dependencies, manifestSha256, setBaseline } = await fixture();
   const bound = await setBaseline();
-  vi.stubEnv("VITE_RESOURCE_BASE_URL", "https://unrelated.example/releases/override/");
+  await writeFile(path.join(root, ".env"), "LOOMIX_DEV_RESOURCES=published");
   const result = await publishWebsiteResources(root, false, dependencies);
   expect(result).toMatchObject({
     releaseId: "old",
@@ -119,6 +123,21 @@ test("清单摘要一致时复用已发布版本", async () => {
   expect(dependencies.check).toHaveBeenCalledTimes(1);
   expect(dependencies.request).toHaveBeenCalledTimes(2);
   expect(await readFile(address, "utf8")).toBe(bound);
+});
+
+test("复用版本时只补齐完成标记时间，重复验收不改写绑定", async () => {
+  const { root, address, dependencies, setBaseline } = await fixture(
+    firstId,
+    "Sun, 13 Dec 2026 15:25:58 GMT",
+  );
+  await setBaseline();
+  const result = await publishWebsiteResources(root, false, dependencies);
+  expect(result).toMatchObject({ skipped: true, resourceAddressUpdated: true });
+  expect(JSON.parse(await readFile(address, "utf8")).publishedAt).toBe("2026-12-13T15:25:58.000Z");
+  expect(await publishWebsiteResources(root, false, dependencies)).toMatchObject({
+    resourceAddressUpdated: false,
+  });
+  expect(dependencies.publish).not.toHaveBeenCalled();
 });
 
 test("从旧格式绑定发布并切换到当前格式", async () => {
@@ -171,7 +190,7 @@ test.each(["网络", "清单丢失", "清单损坏"])("比较基准%s时终止�
 
 test("完整发布先校验本地资料再验收远程文件，最终指向实际占号的远程资源", async () => {
   const { root, address, objects, dependencies, dataset, manifestSha256 } = await fixture(secondId);
-  vi.stubEnv("VITE_RESOURCE_BASE_URL", "https://unrelated.example/releases/override/");
+  await writeFile(path.join(root, ".env"), "LOOMIX_DEV_RESOURCES=published");
   const result = await publishWebsiteResources(root, false, dependencies);
   expect(result).toMatchObject({
     releaseId: secondId,

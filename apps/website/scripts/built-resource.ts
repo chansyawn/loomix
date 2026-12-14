@@ -19,7 +19,10 @@ export function verifyResourceBinding(
   expected: PublishedResourceBinding,
 ): PublishedResourceBinding {
   const binding = parseResourceAddressConfig(input);
-  for (const key of Object.keys(binding) as (keyof PublishedResourceBinding)[]) {
+  for (const key of Object.keys({
+    ...expected,
+    ...binding,
+  }) as (keyof PublishedResourceBinding)[]) {
     if (!isDeepStrictEqual(binding[key], expected[key]))
       throw new Error(`网站构建的资源绑定不符：${key}`);
   }
@@ -41,13 +44,13 @@ export async function verifyBuiltResource(
   requireTranslations = false,
 ) {
   const binding = await verifyLocalBuiltResource(file, expected);
-  const { manifest } = await verifyPublishedManifest(
+  const { manifest, publishedAt } = await verifyPublishedManifest(
     binding.resourceBaseUrl,
     request,
     undefined,
     binding.manifestSha256,
   );
-  verifyResourceVersion(binding, manifest);
+  verifyResourceVersion(binding, manifest, publishedAt);
   if (
     requireTranslations &&
     !translatedWebsiteLocales.every((locale) => manifest.languages[locale])

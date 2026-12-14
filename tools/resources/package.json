@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./environment": "./src/environment.ts",
     "./concurrency": "./src/concurrency.ts",
     "./website-resources": "./src/website-resources.ts",
     "./release": "./src/release-api.ts",

@@ -123,13 +123,13 @@ export async function verifyPreview(
       if (!response.bodyUsed) await response.body?.cancel();
     }
   }
-  const { manifest } = await verifyPublishedSamples(
+  const { manifest, publishedAt } = await verifyPublishedSamples(
     expectedBinding.resourceBaseUrl,
     request,
     preview.origin,
     expectedBinding.manifestSha256,
   );
-  verifyResourceVersion(expectedBinding, manifest);
+  verifyResourceVersion(expectedBinding, manifest, publishedAt);
 }
 
 export async function retryPreview(check: () => Promise<void>): Promise<void> {

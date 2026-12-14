@@ -9,10 +9,10 @@ import tailwindcss from "@tailwindcss/vite";
 import svgr from "vite-plugin-svgr";
 import { lazyPlugins } from "vite-plus";
 import { localResources } from "./scripts/local-resources.ts";
+import { resourceProxy } from "./scripts/resource-proxy.ts";
 import { siteIndex } from "./scripts/site-index.ts";
 import {
   localResourceBinding,
-  repoRoot,
   requireRemoteResources,
   resolveResourceConfig,
 } from "./scripts/resource-config.ts";
@@ -27,7 +27,8 @@ import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 
 const config = defineConfig(({ mode, command }) => {
   return {
-    envDir: repoRoot,
+    envDir: false,
+    envPrefix: [],
     run: {
       tasks: {
         "check-i18n": {
@@ -44,8 +45,7 @@ const config = defineConfig(({ mode, command }) => {
         "verify-build": { command: "node scripts/verify-build.ts", cache: false },
         "verify-contracts": { command: "node scripts/verify-contracts.ts", cache: false },
         deploy: {
-          command:
-            "node scripts/built-resource.ts && wrangler deploy --cwd ../.. --config apps/website/dist/server/wrangler.json",
+          command: "node scripts/built-resource.ts && node scripts/deploy.ts",
           cache: false,
         },
         verify: {
@@ -66,8 +66,7 @@ const config = defineConfig(({ mode, command }) => {
           cache: false,
         },
         "deploy:check": {
-          command:
-            "node scripts/built-resource.ts --local && wrangler deploy --cwd ../.. --config apps/website/dist/server/wrangler.json --dry-run",
+          command: "node scripts/built-resource.ts --local && node scripts/deploy.ts --dry-run",
           cache: false,
         },
       },
@@ -77,12 +76,18 @@ const config = defineConfig(({ mode, command }) => {
     plugins: lazyPlugins(() => {
       // 任务发现也会加载本文件，资源与监控配置只在启动实际 Vite 环境时解析。
       const resources = resolveResourceConfig(mode);
+      const proxy =
+        command === "serve" && resources.source === "remote"
+          ? resourceProxy(resources.resourceBaseUrl)
+          : undefined;
       const binding: ResourceBinding =
         mode === "test"
           ? {
               formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
               locale: "zh-CN",
               gameVersion: "test",
+              dataRevision: 1,
+              resourceRevision: 1,
               omnidexShardStarts: omnidexShardStarts(
                 websiteViewLocales.map((locale) => ({ path: `${locale}/omnidex/details/1.json` })),
               ),
@@ -93,6 +98,9 @@ const config = defineConfig(({ mode, command }) => {
                 formatVersion: resources.formatVersion,
                 locale: resources.locale,
                 gameVersion: resources.gameVersion,
+                dataRevision: resources.dataRevision,
+                resourceRevision: resources.resourceRevision,
+                publishedAt: resources.publishedAt,
                 omnidexShardStarts: resources.omnidexShardStarts,
               };
       const monitoring =
@@ -105,9 +113,14 @@ const config = defineConfig(({ mode, command }) => {
             define: {
               __WEBSITE_RESOURCE_BINDING__: JSON.stringify(binding),
               __WEBSITE_MONITORING__: JSON.stringify(monitoring?.config ?? null),
-              "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(resources.resourceBaseUrl),
+              "import.meta.env.VITE_RESOURCE_BASE_URL": JSON.stringify(
+                proxy ? "/resources/" : resources.resourceBaseUrl,
+              ),
             },
           }),
+          configureServer(server) {
+            if (proxy) server.middlewares.use(proxy);
+          },
           generateBundle() {
             if (resources.source !== "remote" || this.environment.name !== "client") return;
             this.emitFile({
