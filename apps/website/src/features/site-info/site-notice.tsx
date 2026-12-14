@@ -6,6 +6,7 @@ import { InfoIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
 import { websiteResourceBinding } from "@/features/resources/views";
+import styles from "./site-notice.module.css";
 
 const licenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans";
 
@@ -19,27 +20,30 @@ function SiteNoticeSections() {
         <h2 className="mb-2 font-heading text-sm font-semibold">{m.client_data()}</h2>
         <div className="flex flex-col gap-2 text-sm/relaxed text-muted-foreground">
           <p>{m.notice_data()}</p>
-          <dl className="grid max-w-sm gap-y-1 rounded-md bg-muted/60 px-3 py-2">
-            <div className="flex flex-wrap justify-between gap-x-3">
+          <dl className={styles.version}>
+            <div>
               <dt>{m.notice_version()}</dt>
               <dd className="font-mono text-foreground">{gameVersion}</dd>
             </div>
-            <div className="flex flex-wrap justify-between gap-x-3">
+            <div>
               <dt>{m.notice_data_revision()}</dt>
               <dd className="font-mono text-foreground">{dataRevision}</dd>
             </div>
-            <div className="flex flex-wrap justify-between gap-x-3">
+            <div>
               <dt>{m.notice_resource_revision()}</dt>
               <dd className="font-mono text-foreground">{resourceRevision}</dd>
             </div>
             {publishedAt && hydrated && (
-              <div className="flex flex-wrap justify-between gap-x-3 border-t pt-1">
+              <div>
                 <dt>{m.notice_published_at()}</dt>
                 <dd className="text-foreground tabular-nums">
                   <time dateTime={publishedAt}>
                     {new Intl.DateTimeFormat(getLocale(), {
-                      dateStyle: "medium",
-                      timeStyle: "short",
+                      year: "numeric",
+                      month: "2-digit",
+                      day: "2-digit",
+                      hour: "2-digit",
+                      minute: "2-digit",
                     }).format(Date.parse(publishedAt))}
                   </time>
                 </dd>

@@ -210,7 +210,7 @@
   "notice_version": "Client-Version",
   "notice_data_revision": "Datenrevision",
   "notice_resource_revision": "Ressourcenrevision",
-  "notice_published_at": "Daten auf dieser Website veröffentlicht am",
+  "notice_published_at": "Datenstand",
   "notice_unreleased": "Die Daten des Spielclients können Inhalte enthalten, die noch nicht veröffentlicht oder umgesetzt wurden. Wir möchten solche Inhalte nicht offenlegen. Bitte melde uns entsprechende Funde. Nach der Prüfung entfernen wir sie umgehend.",
   "notice_about": "{site} ist ein inoffizielles Petit Planet Wiki und Toolkit, das von Fans gepflegt wird. Firmennamen, Marken und Produkte gehören ihren jeweiligen Eigentümern und werden zur Identifizierung verwendet.",
   "notice_assets": "Bilder, Animationen, Tonaufnahmen und Originaltexte aus dem Spiel dienen hier ausschließlich dazu, Spielinformationen zu vermitteln und zu veranschaulichen. Die Urheberrechte liegen bei Shanghai miHoYo Network Technology Co., Ltd., den verbundenen Unternehmen oder den jeweiligen Rechteinhabern.",
