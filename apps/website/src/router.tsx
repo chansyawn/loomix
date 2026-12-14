@@ -3,12 +3,16 @@ import { getClient, tanstackRouterBrowserTracingIntegration } from "@sentry/tans
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { monitoringPath } from "@/features/monitoring/path";
+import { prepareNameSearch } from "@/features/name-search/matcher";
 import { tableScrollSelector, pageScrollSelector } from "@/features/site-shell/page-scroll";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
   const router = createTanStackRouter({
     routeTree,
+    hydrate: async () => {
+      if (deLocalizeUrl(window.location.href).pathname !== "/") await prepareNameSearch();
+    },
     rewrite: { input: ({ url }) => deLocalizeUrl(url), output: ({ url }) => localizeUrl(url) },
     defaultOnCatch: createClientOnlyFn(async (error: unknown, info: React.ErrorInfo) => {
       if (__WEBSITE_MONITORING__) {
@@ -19,6 +23,8 @@ export function getRouter() {
     scrollRestoration: true,
     scrollToTopSelectors: [pageScrollSelector, tableScrollSelector],
     defaultPreload: "intent",
+    defaultStaleTime: Infinity,
+    defaultPreloadStaleTime: Infinity,
   });
 
   if (!router.isServer) {

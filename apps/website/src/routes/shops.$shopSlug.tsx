@@ -1,9 +1,7 @@
 import { withNameSearch } from "@/features/name-search/matcher";
 import { m } from "@/paraglide/messages.js";
-import { getLocale } from "@/paraglide/runtime.js";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { shopHead } from "@/features/site-seo/head";
-import { useResource } from "@/features/resources/use-resource";
 import { loadShop } from "@/features/shops/data";
 import {
   shopIdFromSlug,
@@ -23,21 +21,14 @@ export const Route = createFileRoute("/shops/$shopSlug")({
   },
   validateSearch: shopSearchSchema,
   search: { middlewares: [compactShopSearch] },
-  staleTime: Infinity,
-  loader: async ({ params }) => {
+  loader: ({ params }) => {
     const id = shopIdFromSlug(params.shopSlug);
     if (!id) throw notFound();
-    if (import.meta.env.SSR && __WEBSITE_SHOPS__) {
-      const shop = __WEBSITE_SHOPS__[getLocale()].find((entry) => entry.id === id);
-      if (!shop) throw notFound();
-      return { shop, data: null };
-    }
-    const data = await withNameSearch(loadShop(id));
-    return { shop: data.currentShop.shop, data: import.meta.env.SSR ? null : data };
+    return withNameSearch(loadShop(id));
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
-    const { shop } = loaderData;
+    const { shop } = loaderData.currentShop;
     return shopHead(shopCanonicalPath(shop.id), shop.name);
   },
   pendingComponent: ShopLoading,
@@ -46,11 +37,11 @@ export const Route = createFileRoute("/shops/$shopSlug")({
   component: ShopRoute,
 });
 
-function ShopLoading({ title = m.nav_shops() }: { title?: string }) {
+function ShopLoading() {
   return (
     <ListLoading
       toolbar={{
-        title,
+        title: m.nav_shops(),
         searchLabel: m.item_search_name(),
         placeholder: m.item_query_placeholder(),
         query: "",
@@ -67,13 +58,9 @@ function ShopLoading({ title = m.nav_shops() }: { title?: string }) {
 }
 
 function ShopRoute() {
-  const { shop, data } = Route.useLoaderData();
-  const resource = useResource(data ? undefined : () => withNameSearch(loadShop(shop.id)));
+  const view = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  if (resource?.status === "error") return <ShopError />;
-  const view = data ?? (resource?.status === "ready" ? resource.value : null);
-  if (!view) return <ShopLoading title={shop.name} />;
   return (
     <ShopPage
       data={view.currentShop}

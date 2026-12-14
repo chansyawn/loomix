@@ -135,6 +135,7 @@ function IngredientGrid({
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
     count: Math.ceil(results.length / columns),
     getScrollElement: () => scroller.current,
+    initialRect: { width: minTileWidth, height: 512 },
     estimateSize: () => tileHeight,
     gap,
     overscan: 4,
@@ -142,29 +143,28 @@ function IngredientGrid({
   return (
     <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto rounded-2xl">
       <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
-        {width > 0 &&
-          virtualizer.getVirtualItems().map((row) => (
-            <div
-              key={row.key}
-              data-index={row.index}
-              className="absolute inset-x-0 top-0 grid gap-2"
-              style={{
-                transform: `translateY(${row.start}px)`,
-                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-              }}
-            >
-              {results.slice(row.index * columns, (row.index + 1) * columns).map((source) => (
-                <IngredientTile
-                  key={source.id}
-                  source={source}
-                  icons={icons}
-                  count={counts.get(source.id)}
-                  disabled={full && !counts.has(source.id)}
-                  onToggle={onToggle}
-                />
-              ))}
-            </div>
-          ))}
+        {virtualizer.getVirtualItems().map((row) => (
+          <div
+            key={row.key}
+            data-index={row.index}
+            className="absolute inset-x-0 top-0 grid gap-2"
+            style={{
+              transform: `translateY(${row.start}px)`,
+              gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+            }}
+          >
+            {results.slice(row.index * columns, (row.index + 1) * columns).map((source) => (
+              <IngredientTile
+                key={source.id}
+                source={source}
+                icons={icons}
+                count={counts.get(source.id)}
+                disabled={full && !counts.has(source.id)}
+                onToggle={onToggle}
+              />
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   );

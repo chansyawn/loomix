@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
-import { createMemoryHistory, createRouter } from "@tanstack/react-router";
+import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { catalogFixture, fixtureRequest } from "@/features/omnidex/data/fixture";
 import { plantsDetail } from "@/features/plants/detail";
 import { omnidexDetailFixture, imageIndexFixture } from "@/features/omnidex/data/fixture";
 import { flowerBreedingSeries } from "@/features/plants/flower-breeding-series";
 import { plantItemFixture, plantSeriesFixture, plantsDataFixture } from "@/features/plants/fixture";
-import { routeTree } from "@/routeTree.gen";
+import { getRouter } from "@/router";
 import { projectFlowerBreeding } from "./data";
 import { selectedFlowerSeries } from "./search";
 
@@ -40,10 +40,9 @@ const resources = catalogFixture({
 });
 
 function flowersRouter(href: string) {
-  return createRouter({
-    routeTree,
-    history: createMemoryHistory({ initialEntries: [href] }),
-  });
+  const router = getRouter();
+  router.update({ history: createMemoryHistory({ initialEntries: [href] }) });
+  return router;
 }
 
 afterEach(() => vi.unstubAllGlobals());

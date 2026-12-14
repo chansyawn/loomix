@@ -12,7 +12,6 @@ import { StarseaError, StarseaListLoading } from "@/features/starsea/states";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/starsea")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: starseaSearchSchema,
   search: { middlewares: [starseaSearchMiddleware] },

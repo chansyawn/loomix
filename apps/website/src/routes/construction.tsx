@@ -9,7 +9,6 @@ import { ConstructionLoading, ConstructionPage } from "@/features/construction/p
 import { constructionSearch, constructionMiddleware } from "@/features/construction/search";
 
 export const Route = createFileRoute("/construction")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: constructionSearch,
   search: { middlewares: [constructionMiddleware] },

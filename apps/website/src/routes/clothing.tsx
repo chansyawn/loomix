@@ -9,7 +9,6 @@ import { ClothingLoading, ClothingLoadError } from "@/features/clothing/states";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/clothing")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: clothingSearchSchema,
   search: { middlewares: [clothingSearchMiddleware] },

@@ -9,7 +9,6 @@ import { FurnitureLoading, FurnitureLoadError } from "@/features/furniture/state
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/furniture")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: furnitureSearchSchema,
   search: { middlewares: [furnitureSearchMiddleware] },

@@ -38,8 +38,7 @@ function subscribe(update: () => void) {
 }
 
 const getSnapshot = () => clockWindow(Date.now(), siteEvents).current;
-const serverSnapshot = () => null;
 
-export function useEventClock() {
-  return useSyncExternalStore(subscribe, getSnapshot, serverSnapshot);
+export function useEventClock(initialTime: number) {
+  return useSyncExternalStore(subscribe, getSnapshot, () => initialTime);
 }

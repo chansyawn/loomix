@@ -8,7 +8,6 @@ import { DyeingLoading } from "@/features/hair-dyeing/layout";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/hair-dyeing")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   loader: () => withNameSearch(loadHairDyeingData()),
   pendingComponent: DyeingLoading,

@@ -8,7 +8,6 @@ import { NeighborsLoading, NeighborsError } from "@/features/neighbors/states";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/neighbors")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: neighborsSearchSchema,
   search: { middlewares: [neighborsSearchMiddleware] },

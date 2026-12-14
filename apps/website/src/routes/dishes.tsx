@@ -8,7 +8,6 @@ import { DishesLoadError, DishesLoading } from "@/features/dishes/states";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/dishes")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: dishesSearchSchema,
   search: { middlewares: [dishesSearchMiddleware] },

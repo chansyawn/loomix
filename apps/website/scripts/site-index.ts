@@ -28,9 +28,7 @@ import {
 } from "./resource-config.ts";
 
 const shopList = z.object({
-  visibleShops: ShopSchema.transform(({ id, name }) => ({ id, name }))
-    .array()
-    .min(1),
+  visibleShops: ShopSchema.array().min(1),
 });
 
 async function indexSource(resources: ResourceConfig) {
@@ -80,27 +78,18 @@ async function languageIndex(
     SearchIndexSchema.parse(index),
     visibleShops.map(({ id }) => shopCanonicalPath(id)),
   );
-  return { locale, visibleShops, xml: sitemapXml(urls) };
+  return { locale, xml: sitemapXml(urls) };
 }
 
 const sitemapPath = (locale: Locale) => `${localePrefix(locale)}/sitemap.xml`;
 
 export function siteIndex(resources: ResourceConfig): Plugin {
-  let indexes: Awaited<ReturnType<typeof languageIndex>>[] = [];
   return {
     name: "website-site-index",
-    async config(_, { command }) {
-      if (command === "build") {
-        const source = await indexSource(resources);
-        indexes = await Promise.all(locales.map((locale) => languageIndex(source, locale)));
-      }
-      const shops = Object.fromEntries(
-        indexes.map(({ locale, visibleShops }) => [locale, visibleShops]),
-      );
-      return { define: { __WEBSITE_SHOPS__: JSON.stringify(indexes.length ? shops : null) } };
-    },
-    generateBundle() {
+    async generateBundle() {
       if (this.environment.name !== "client") return;
+      const source = await indexSource(resources);
+      const indexes = await Promise.all(locales.map((locale) => languageIndex(source, locale)));
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemapXml() });
       for (const { locale, xml } of indexes)
         this.emitFile({ type: "asset", fileName: sitemapPath(locale).slice(1), source: xml });

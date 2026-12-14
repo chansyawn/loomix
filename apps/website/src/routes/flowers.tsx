@@ -9,10 +9,8 @@ import { flowersSearchSchema } from "@/features/flowers/search";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/flowers")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: flowersSearchSchema,
-  staleTime: Infinity,
   loader: () => loadFlowerBreeding(),
   pendingComponent: () => (
     <PageFrame title={m.nav_flowers()} loading>

@@ -8,7 +8,6 @@ import { VignetteError, VignetteListLoading } from "@/features/vignettes/states"
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/vignettes")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: vignetteSearchSchema,
   search: { middlewares: [vignetteSearchMiddleware] },

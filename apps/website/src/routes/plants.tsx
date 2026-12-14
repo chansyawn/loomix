@@ -9,7 +9,6 @@ import { PlantsLoadError, PlantsLoading } from "@/features/plants/states";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/plants")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: plantsSearchSchema,
   search: { middlewares: [plantsSearchMiddleware] },

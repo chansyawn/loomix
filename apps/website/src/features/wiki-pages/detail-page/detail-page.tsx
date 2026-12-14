@@ -1,7 +1,6 @@
 import { RelationGrid } from "./relation-grid";
 import { m } from "@/paraglide/messages.js";
-import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { prepareNameSearch } from "@/features/name-search/matcher";
+import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { HeaderActionsContext } from "@/features/site-shell/header-actions";
 import {
@@ -48,9 +47,6 @@ export function DetailPage({
   sections,
 }: DetailPageProps) {
   const contentRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    void prepareNameSearch();
-  }, []);
   const { toc, revisitSection } = useDetailToc({
     targets: sections.length ? [{ id: overviewId, title: m.overview() }, ...sections] : [],
     contentRef,

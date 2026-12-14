@@ -9,7 +9,6 @@ import { CreaturesLoading, CreaturesLoadError } from "@/features/creatures/state
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/creatures")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: creaturesSearchSchema,
   search: { middlewares: [creaturesSearchMiddleware] },

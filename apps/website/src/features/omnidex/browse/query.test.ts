@@ -1,10 +1,15 @@
 import { itemLocation } from "../entry-location";
 import { listFilterChips } from "../filters/filter-chips";
 import { flattenFilterOptions } from "../filters/filter-types";
-import { expect, test } from "vite-plus/test";
-import { catalogFixture, imageIndexFixture, addFixtureRecords } from "../data/fixture";
+import { expect, test, vi } from "vite-plus/test";
+import {
+  catalogFixture,
+  imageIndexFixture,
+  addFixtureRecords,
+  fixtureRequest,
+} from "../data/fixture";
 import { createOmnidexIndex, type OmnidexIndex } from "../data/omnidex";
-import { projectOmnidexBrowse, restoreOmnidexBrowse } from "./data";
+import { loadOmnidexBrowse, projectOmnidexBrowse, restoreOmnidexBrowse } from "./data";
 import { queryOmnidex, filterGroups } from "./query";
 import { omnidexSearchSchema, emptyQuery } from "./search";
 import { plantItemFixture, plantSeedFixture, plantsDataFixture } from "@/features/plants/fixture";
@@ -27,7 +32,7 @@ function browseFixture(index: OmnidexIndex) {
   return restoreOmnidexBrowse(projectOmnidexBrowse(index, new Map()));
 }
 
-function data(...records: object[]) {
+function browseResources(...records: object[]) {
   const { catalog, gameplayTags } = catalogFixture();
   gameplayTags.tags.push(
     { id: 1, internalName: "颜色", parentId: null, displayName: "颜色" },
@@ -73,8 +78,25 @@ function data(...records: object[]) {
     description: null,
     image: null,
   });
+  return { catalog, gameplayTags };
+}
+
+function data(...records: object[]) {
+  const { catalog, gameplayTags } = browseResources(...records);
   return browseFixture(createOmnidexIndex(catalog, imageIndexFixture(catalog), gameplayTags));
 }
+
+test("列表资料可独立传输，恢复后支持标签和拼音联合筛选", async ({ onTestFinished }) => {
+  vi.stubGlobal("fetch", fixtureRequest(browseResources()));
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  const source = restoreOmnidexBrowse(structuredClone(await loadOmnidexBrowse()));
+  expect(source.tags.visibleOption(11)?.label).toBe("红色花朵");
+  const { rows } = queryOmnidex(source, { ...emptyQuery(), q: "hc", tags: ["11"] });
+  expect(rows.map((row) => row.name)).toEqual(["花材"]);
+});
+
 test("搜索只匹配正式物品的显示名称及其拼音", () => {
   const source = data();
   for (const q of ["花材", "huacai", "hc"]) {

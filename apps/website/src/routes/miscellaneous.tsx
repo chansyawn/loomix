@@ -11,7 +11,6 @@ import { MiscellaneousLoadError, MiscellaneousLoading } from "@/features/miscell
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/miscellaneous")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: miscellaneousSearchSchema,
   search: { middlewares: [miscellaneousSearchMiddleware] },

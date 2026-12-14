@@ -42,10 +42,8 @@ export function projectOmnidexBrowse(
   };
 }
 
-export async function loadOmnidexBrowse(): Promise<OmnidexBrowse> {
-  return restoreOmnidexBrowse(
-    await readWebsiteView<ReturnType<typeof projectOmnidexBrowse>>("omnidex/index"),
-  );
+export function loadOmnidexBrowse() {
+  return readWebsiteView<ReturnType<typeof projectOmnidexBrowse>>("omnidex/index");
 }
 
 export function restoreOmnidexBrowse({

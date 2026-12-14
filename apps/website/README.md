@@ -22,7 +22,7 @@
 
 公开静态入口在[页面定义](src/features/site-seo/pages.ts)中登记本地化标题和描述，路由使用 `staticPageHead`。新增动态详情时，在服务端加载可序列化的详情数据，核对初始 HTML 的正文和 `canonical`，并检查[分语言站点地图](src/features/site-seo/sitemap.ts)只列出实际可访问的独立页面。Search Console 只需提交根索引 `/sitemap.xml`。
 
-构建时从绑定的资料版本生成静态站点地图和服务端商店摘要。远程构建需要能访问资源发布域名。若[站点索引](scripts/site-index.ts)校验失败，先核对发布清单和对应语言的资源文件，修复后重新构建。
+构建时从绑定的资料版本生成静态站点地图。远程构建需要能访问资源发布域名。若[站点索引](scripts/site-index.ts)校验失败，先核对发布清单和对应语言的资源文件，修复后重新构建。
 
 [站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动，仅在表格或操作面板需要独立滚动时使用 `fill` 占满可用高度。
 
@@ -31,6 +31,8 @@
 ### 列表与详情
 
 向[共享列表](src/features/wiki-pages/list-page/)提供筛选控件、表格列和卡片内容。卡片和表格共用查询结果。带分类页签和多选筛选器的图鉴列表复用[图鉴列表](src/features/omnidex/list.tsx)。
+
+列表与工具页也使用默认服务端渲染。加载器只返回可序列化的数据，含方法的筛选器在组件中重建。虚拟列表在服务端和浏览器首次渲染时使用相同的首屏范围，测量后再按实际容器滚动。验收时直接打开带筛选条件的地址，核对初始 HTML 中的结果和水合后的滚动、布局切换。
 
 参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 中声明菜单选中项和返回链接，由加载器提供标题。跨详情跳转复用[关联链接](src/features/entry-relations/links.tsx)，保留最初的列表来源。新增列表时检查[来源路径](src/features/entry-relations/list-origin.ts)，为直接访问详情的用户提供默认返回入口。
 
