@@ -10,6 +10,10 @@
 
 关闭或合并 PR 后自动回收预览。回收失败时在 Actions 中重跑[预览清理工作流](.github/workflows/preview-cleanup.yml)。
 
+`Preview website` 等待 `Verify website` 成功后，按运行编号和构建批次下载产物。仅部署失败时可单独重跑部署任务。产物过期后选择 **Re-run all jobs** 重新构建。
+
+预览和正式发布共用仓库部署令牌。同仓库 PR 的部署脚本可以使用这些令牌，可能影响生产站。仅向可信协作者和自动化开放分支写入权限，外部贡献须审查后再转入同仓库分支。
+
 ## 正式发布
 
 合并到 `master` 后，[Deploy website](.github/workflows/deploy-website.yml) 自动验证并部署到 `https://loomix.fun`。手动重新部署可在 GitHub **Actions → Deploy website → Run workflow** 触发。
@@ -18,7 +22,9 @@
 
 历史归档失效时从当前正式站取回文件，核对清单中的 SHA-256；恢复或校验失败会中止部署。需要兼容旧标签页的回滚，请在 `master` 回退代码后走同一工作流重新发布。直接切换历史 Worker 或本地部署会绕过分包合并。验收时在发布前打开一个标签页，发布后首次进入尚未加载的路由，确认原分包 URL 仍返回 JavaScript。
 
-本地发布前在根目录 `.env` 设置 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。CI 从 GitHub Secrets 读取这两个变量。本地发布命令在仓库根目录运行。
+GitHub Actions 仓库 Variables 保存 `CLOUDFLARE_ACCOUNT_ID`，仓库 Secrets 保存 `CLOUDFLARE_API_TOKEN` 和 `SENTRY_AUTH_TOKEN`。正式部署使用仅允许 `master` 分支的 `web-production-publisher` 环境。网站部署不需要 R2 上传密钥。
+
+本地发布前在根目录 `.env` 设置 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`，在仓库根目录运行以下命令。
 
 ```sh
 vp install --frozen-lockfile
@@ -31,7 +37,7 @@ vp run website#release
 
 正式站浏览器将异常与性能数据发往同源 `POST /monitoring`，Worker 转发至 Sentry 的 `chansyawn/loomix-website`。在 Issues 和 Explore 中用 `release` 核对网站提交，用 `resource_release` 核对资源版本。Worker 自身的异常仍在 Cloudflare Observability 查看。
 
-在 GitHub Actions 仓库变量中设置正式项目的公开 `SENTRY_DSN`，在仓库 Secrets 中设置用于上传源码映射的 `SENTRY_AUTH_TOKEN`（组织 `org:ci` 权限）。正式构建检测到 DSN 后启用监控，使用当前检出的 Git 提交 SHA 作为 release。凭证缺失或上传失败会中止发布。要停用监控，移除 DSN 并重新构建部署；恢复 DSN 后再次发布即可启用。
+在 GitHub Actions 仓库变量中设置正式项目的公开 `SENTRY_DSN`。正式构建检测到 DSN 后启用监控，使用当前检出的 Git 提交 SHA 作为 release。构建后单独使用 `SENTRY_AUTH_TOKEN`（组织 `org:ci` 权限）创建 release、上传源码映射并完成 release。凭证缺失或上传失败会中止发布。要停用监控，移除 DSN 并重新构建部署；恢复 DSN 后再次发布即可启用。
 
 在 GitHub Actions 仓库变量 `SENTRY_PREVIEW_DSN` 中填写 `chansyawn/loomix-website-validation` 的公开 DSN。每个同仓库 PR 的预览会自动上报到这个项目。在 Issues 中按 `environment:validation pr_number:123` 查找对应 PR 的错误，用 `release` 区分同一 PR 的不同构建。
 

@@ -4,20 +4,20 @@ import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { readEnvironment } from "@loomix/resources/environment";
 import { previewOrigin } from "../src/features/preview/domain.ts";
 import { repoRoot, websiteRoot } from "./resource-config.ts";
-import { stagePreviewSourceMaps } from "./preview-source-maps.ts";
+import { stageSourceMaps } from "./stage-source-maps.ts";
 
 export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
   if (mode !== "production") return null;
   const actions = process.env.GITHUB_ACTIONS === "true";
   const { SENTRY_DSN: dsn, SENTRY_AUTH_TOKEN: authToken } = actions
-    ? process.env
+    ? { SENTRY_DSN: process.env.SENTRY_DSN, SENTRY_AUTH_TOKEN: undefined }
     : readEnvironment();
   if (!dsn) return null;
   const prNumber =
     actions && process.env.PR_NUMBER !== undefined ? Number(process.env.PR_NUMBER) : undefined;
   const preview = prNumber !== undefined;
   const origin = preview ? previewOrigin(prNumber) : "https://loomix.fun";
-  if (!preview && !authToken)
+  if (!actions && !authToken)
     throw new Error("SENTRY_AUTH_TOKEN is required for production uploads");
   const key = new URL(dsn);
   if (
@@ -53,11 +53,11 @@ export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
     release: {
       name: release,
       inject: false,
-      create: !preview,
-      finalize: !preview,
+      create: !actions,
+      finalize: !actions,
       setCommits: false,
     },
-    sourcemaps: preview
+    sourcemaps: actions
       ? { upload: false, delete: false }
       : {
           assets: [`${assets}/**/*.js`, `${assets}/**/*.js.map`],
@@ -67,5 +67,5 @@ export function websiteMonitoring(mode: string, resourceBaseUrl: string) {
     ...plugin,
     applyToEnvironment: (environment: { name: string }) => environment.name === "client",
   }));
-  return { config, plugins: preview ? [...plugins, stagePreviewSourceMaps()] : plugins };
+  return { config, plugins: actions ? [...plugins, stageSourceMaps()] : plugins };
 }

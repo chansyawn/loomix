@@ -17,6 +17,8 @@ jobs:
     name: Verify website
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      attempt: ${{ steps.build.outputs.attempt }}
     concurrency:
       group: verify-website-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -40,29 +42,30 @@ jobs:
           fi
           vp run --no-cache website#verify
       - name: Record build identity
+        id: build
         env:
           BUILD_SHA: ${{ github.sha }}
         run: |
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           jq -n --arg head "$PR_HEAD_SHA" --arg build "$BUILD_SHA" \
             --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
             '{pr_head_sha: $head, build_sha: $build, run_id: $run, run_attempt: $attempt}' \
             > apps/website/dist/preview-build.json
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: website-preview-${{ github.run_id }}
+          name: website-preview-${{ github.run_id }}-${{ github.run_attempt }}
           path: apps/website/dist
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
-          overwrite: true
 
   deploy:
     name: Preview website
+    needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     permissions:
       contents: read
-      actions: read
       pull-requests: write
     concurrency:
       group: preview-website-${{ github.event.pull_request.number }}
@@ -86,22 +89,18 @@ jobs:
           run-install: false
           cache: true
       - run: vp install --frozen-lockfile
-      - name: Wait for verified build
-        working-directory: apps/website
-        run: vp exec node scripts/preview-lifecycle.ts wait
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v8.0.2
         with:
-          name: website-preview-${{ github.run_id }}
+          name: website-preview-${{ github.run_id }}-${{ needs.verify.outputs.attempt }}
           path: apps/website/dist
       - name: Verify build identity
         env:
           BUILD_SHA: ${{ github.sha }}
+          BUILD_ATTEMPT: ${{ needs.verify.outputs.attempt }}
         run: |
           jq -e --arg head "$PR_HEAD_SHA" --arg build "$BUILD_SHA" \
-            --arg run "$GITHUB_RUN_ID" \
-            '.pr_head_sha == $head and .build_sha == $build and .run_id == $run' \
+            --arg run "$GITHUB_RUN_ID" --arg attempt "$BUILD_ATTEMPT" \
+            '.pr_head_sha == $head and .build_sha == $build and .run_id == $run and .run_attempt == $attempt' \
             apps/website/dist/preview-build.json
       - name: Upload Preview source maps
         working-directory: apps/website
@@ -109,13 +108,13 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: chansyawn
           SENTRY_PROJECT: loomix-website-validation
-        run: vp exec sentry sourcemap upload dist/preview-source-maps --release "$GITHUB_SHA" --no-rewrite
+        run: vp exec sentry sourcemap upload dist/source-maps --release "$GITHUB_SHA" --no-rewrite
       - name: Deploy and verify Preview
         working-directory: apps/website
         run: vp exec node scripts/preview-lifecycle.ts deploy
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Report failed Preview
         if: failure() && github.event.pull_request.head.repo.full_name == github.repository

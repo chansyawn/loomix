@@ -1,6 +1,5 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 import { verifyPreview, retryPreview } from "./verify-preview.ts";
 import { verifyBuiltResource } from "./built-resource.ts";
@@ -43,33 +42,6 @@ async function github(path: string, method = "GET", body?: unknown): Promise<unk
 
 async function currentPullRequest(number: number) {
   return pullRequestSchema.parse(await github(`pulls/${number}`));
-}
-
-async function waitForVerification(number: number, sha: string): Promise<void> {
-  const run = environment("GITHUB_RUN_ID");
-  const jobsSchema = z.object({
-    jobs: z.array(
-      z.object({ name: z.string(), status: z.string(), conclusion: z.string().nullable() }),
-    ),
-  });
-  const deadline = Date.now() + 20 * 60_000;
-  while (Date.now() < deadline) {
-    const current = await currentPullRequest(number);
-    if (current.state === "closed" || current.head.sha !== sha) {
-      throw new Error("PR is closed or this workflow has been superseded");
-    }
-    const { jobs } = jobsSchema.parse(
-      await github(`actions/runs/${run}/jobs?filter=latest&per_page=100`),
-    );
-    const verification = jobs.find((job) => job.name === "Verify website");
-    if (verification?.status === "completed") {
-      if (verification.conclusion !== "success")
-        throw new Error("Website verification did not succeed");
-      return;
-    }
-    await delay(5_000);
-  }
-  throw new Error("Timed out waiting for website verification");
 }
 
 async function comment(number: number, message: string): Promise<void> {
@@ -161,10 +133,9 @@ async function deploy(number: number, sha: string): Promise<void> {
 
 if (import.meta.main) {
   const number = z.coerce.number().int().positive().parse(environment("PR_NUMBER"));
-  const mode = z.enum(["deploy", "cleanup", "wait", "failure"]).parse(process.argv[2]);
+  const mode = z.enum(["deploy", "cleanup", "failure"]).parse(process.argv[2]);
   const sha = environment("PR_HEAD_SHA");
   try {
-    if (mode === "wait") await waitForVerification(number, sha);
     if (mode === "deploy") await deploy(number, sha);
     if (mode === "cleanup" && (await currentPullRequest(number)).state === "closed") {
       await removePreview(number);

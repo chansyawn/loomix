@@ -16,21 +16,35 @@ concurrency:
 jobs:
   deploy:
     if: github.ref == 'refs/heads/master'
+    environment: web-production-publisher
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: voidzero-dev/setup-vp@v1.21.2
         with:
           run-install: false
-          cache: true
+          cache: false
       - name: Install locked dependencies
         run: vp install --frozen-lockfile
       - name: Verify website for deployment
         run: vp run --no-cache website#verify
         env:
           SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+      - name: Upload production source maps
+        if: vars.SENTRY_DSN != ''
+        working-directory: apps/website
+        env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: chansyawn
+          SENTRY_PROJECT: loomix-website
+        run: |
+          test -n "$SENTRY_AUTH_TOKEN"
+          vp exec sentry release create "$SENTRY_ORG/$GITHUB_SHA" --project "$SENTRY_PROJECT"
+          vp exec sentry sourcemap upload dist/source-maps --release "$GITHUB_SHA" --no-rewrite
+          vp exec sentry release finalize "$SENTRY_ORG/$GITHUB_SHA"
       - name: Archive exact same-origin assets
         run: |
           cd apps/website/dist/client
@@ -43,16 +57,21 @@ jobs:
           path: ${{ runner.temp }}/production-assets
           if-no-files-found: error
           retention-days: 90
-      - name: Deploy website
+      - name: Retain assets and check current master
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          vp exec node apps/website/scripts/retain-production-assets.ts
           current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)
           if [[ "$current" != "$GITHUB_SHA" ]]; then
             echo "跳过已被更新提交取代的构建"
             exit 0
           fi
-          vp exec node apps/website/scripts/retain-production-assets.ts
-          vp run --no-cache website#deploy
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+      - name: Deploy website
+        if: steps.current.outputs.deploy == 'true'
+        run: vp run --no-cache website#deploy
         env:
-          GH_TOKEN: ${{ github.token }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
