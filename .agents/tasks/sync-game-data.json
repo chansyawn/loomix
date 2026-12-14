@@ -1,0 +1,10 @@
+{
+  "title": "Loomix 每日游戏数据同步",
+  "schedule": {
+    "type": "fixed_time",
+    "timeOfDay": "09:00"
+  },
+  "bindToCurrentThread": false,
+  "freshSession": false,
+  "prompt": "在独立 T3 worktree 中刷新 chansyawn/loomix 的 origin/master，从该提交读取 AGENTS.md 和 .agents/skills/sync-game-data/SKILL.md，执行游戏数据同步。仅授权公开上传通过验收的资源、创建同步 PR 和自动合并本任务经独立审查的小规模更新。无法确认来源时停止。用中文报告结果。"
+}
