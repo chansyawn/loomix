@@ -14,7 +14,9 @@ vp run @loomix/extraction#client -- download
 
 下载使用[仓库锁定清单](client-release.json)，完成后打印只读快照的 ID 和目录。中断后重跑同一命令即可续传，已有快照可以离线使用。恢复已记录的历史版本时，用 `client download --lock PATH` 指定对应清单。历史文件能否重下取决于官方 CDN 的留存，建议保留用于发布的完整快照。
 
-主动换版时，先生成候选清单，再下载候选客户端：
+检查上游是否需要换版时运行 `vp run --no-cache @loomix/extraction#client -- check`。命令刷新 `origin/master`，比较完整客户端清单，包括静默更新和各项摘要。成功时读取 JSON 中的 `changed`，有变化时 `output` 指向 `var/scratch/` 下的候选清单，可直接用于 `download --lock`。失败时查看错误，不使用之前留下的候选文件。检查不会修改仓库锁或安装新快照。
+
+手动指定候选清单位置时，先生成清单，再下载候选客户端：
 
 ```sh
 vp run @loomix/extraction#client -- resolve --output /tmp/loomix-client-release.json

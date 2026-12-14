@@ -25,6 +25,12 @@
 
 初始化在后台安装依赖。`local` 模式还会校验本地资源，未安装时先从共享快照提取。没有匹配的快照时下载或导入锁定版本，有多个匹配时指定快照生成并安装资源包，再重跑初始化。见[客户端资源提取](tools/extraction/README.md#首次配置)。
 
+### T3 每日换版
+
+在一台已授权的机器上配置每日任务，使用独立 worktree 和新会话，从最新 `origin/master` 读取 `update-game` 技能。主 checkout 的 `.env` 按提取与上传要求配置，建议使用 `published`，避免每次初始化都提取旧版本。换机前停用原任务。
+
+可手动调用 `$update-game` 检查更新，或明确要求预演、提 PR、自动发布。先用预演核对本机配置和客户端证据。提 PR 阶段会把资源公开上传到 R2，自动发布阶段还允许合并通过验收的小规模换版。异常和中断记录留在 T3 任务中。
+
 ## 文档
 
 | 文档                                                               | 何时阅读                               |
@@ -35,6 +41,7 @@
 | [CI/CD 与部署](DEPLOYMENT.md)                                      | 部署网站、切换或回滚线上资源           |
 | [网站应用](apps/website/README.md)                                 | 接入页面、读取资料或检查发布契约       |
 | [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源 |
+| [客户端换版技能](.agents/skills/update-game/SKILL.md)              | 检查更新、评估适配、自动发布与异常恢复 |
 | [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 修改提取规则或验收逻辑                 |
 | [业务确认与调查](tools/extraction/docs/business-investigation.md)  | 复核准入依据、版本证据与待确认事项     |
 | [网站资源管理](tools/resources/README.md)                          | 校验、发布或清理 R2 资源               |

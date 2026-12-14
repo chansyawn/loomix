@@ -21,6 +21,7 @@ test("帮助可从工作区之外调用，且不初始化客户端或工具", ()
   ]) {
     const help = run(...args);
     assert.equal(help.status, 0, help.stderr);
+    assert.match(help.stdout, /client check/);
     assert.match(help.stdout, /client resolve --output PATH/);
     assert.match(help.stdout, /client download \[--lock PATH\] \[--jobs 1-32\]/);
     assert.match(help.stdout, /package --extraction ID\|NAME/);

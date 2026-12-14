@@ -11,6 +11,7 @@ import * as processRunner from "../../workflow/process.ts";
 import { removeSnapshot } from "../snapshot.ts";
 import { manifestEntry, readManifestMaps } from "../versions.ts";
 import * as dispatch from "./dispatch.ts";
+import { compareReleases } from "./check.ts";
 import { downloadClient } from "./download.ts";
 import { clientReleaseSchema } from "./release.ts";
 import { resolveClientRelease } from "./resolve.ts";
@@ -262,6 +263,23 @@ test("按锁定清单下载，切换版本后能继续原任务，并可离线�
   const reordered = { base: { "zh-cn": base["zh-cn"], game: base.game }, ...rest };
   assert.equal((await downloadClient(reordered, 1)).id, older.id);
   await Promise.all([older.verify(), newer.verify()]);
+});
+
+test("换版检查忽略键顺序，但识别静默更新和同版本摘要变化", async (context) => {
+  setup(context);
+  const release = await resolveClientRelease();
+  const { base, ...rest } = release;
+  const reordered = { ...rest, base: { "zh-cn": base["zh-cn"], game: base.game } };
+  assert.equal(compareReleases(release, reordered).changed, false);
+  const silent = structuredClone(release);
+  delete silent.hotUpdate.silence_data;
+  assert.equal(compareReleases(release, silent).changed, true);
+  const revised = structuredClone(release);
+  revised.hotUpdate.res.catalogSha256 = "0".repeat(64);
+  const result = compareReleases(release, revised);
+  assert.deepEqual(result.previous, result.current);
+  assert.equal(result.changed, true);
+  assert.throws(() => compareReleases(release, {}));
 });
 
 test("拒绝锁定摘要不匹配的清单", async (context) => {
