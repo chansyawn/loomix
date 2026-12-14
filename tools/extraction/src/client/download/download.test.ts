@@ -265,7 +265,7 @@ test("按锁定清单下载，切换版本后能继续原任务，并可离线�
   await Promise.all([older.verify(), newer.verify()]);
 });
 
-test("换版检查忽略键顺序，但识别静默更新和同版本摘要变化", async (context) => {
+test("客户端更新检查忽略键顺序，但识别静默更新和同版本摘要变化", async (context) => {
   setup(context);
   const release = await resolveClientRelease();
   const { base, ...rest } = release;
