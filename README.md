@@ -27,11 +27,13 @@
 
 ### T3 每日游戏数据同步
 
-在一台已授权的机器上配置 T3 Worktree，主 checkout 的 `.env` 按提取与上传要求填写，建议使用 `published`，避免每次初始化都提取旧版本。换机前停用原任务，核对新机器的本地时区。
+在一台已授权的机器上配置 T3 Worktree，主 checkout 的 `.env` 填写提取与上传配置，建议使用 `published`。换机前停用旧任务。
 
-首次配置或[任务模板](.agents/tasks/sync-game-data.json)变更后，告诉 T3 Agent「按仓库模板注册或更新游戏数据同步任务」。模板不会自动导入。Agent 从最新 `origin/master` 读取模板，按项目和标题查找 Scheduled Tasks。没有匹配时创建，唯一匹配时只更新有差异的模板字段，保留启停状态。多项匹配或发现同一技能的旧名任务时先确认归属，避免重复注册。回读并核对任务内容、启停状态及下次执行时间。注册本身不执行同步。
+告诉 T3 Agent「按 README 配置每日游戏数据同步」。在 Scheduled Tasks 中创建或更新本项目的「Loomix 每日游戏数据同步」，每天本机时间 09:00 在新线程运行。复用已有任务，保留启停状态，核对下次运行时间。任务提示词如下。
 
-**手动执行 `$sync-game-data` 和每日任务都允许公开上传资源并合并通过验收的小规模更新。** 只想检查时说「检查游戏更新」，首次配置建议先说「预演游戏数据同步」。其他执行范围和恢复方式见[游戏数据同步](.agents/skills/sync-game-data/SKILL.md)。
+> 在独立 worktree 刷新 chansyawn/loomix 的 origin/master，读取该提交的 AGENTS.md 和 .agents/skills/sync-game-data/SKILL.md，执行游戏数据同步。允许公开上传验收通过的资源并自动合并本任务经独立审查的小规模同步 PR。
+
+手动执行 `$sync-game-data` 具有相同发布权限。首次配置建议先说「预演游戏数据同步」。详见[游戏数据同步](.agents/skills/sync-game-data/SKILL.md)。
 
 ## 文档
 
