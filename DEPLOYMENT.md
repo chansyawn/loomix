@@ -10,12 +10,9 @@
 
 关闭或合并 PR 后自动回收预览。回收失败时在 Actions 中重跑[预览清理工作流](.github/workflows/preview-cleanup.yml)。
 
-[独立预览校验](.github/workflows/trusted-preview.yml)由 `master` 在同仓库 PR 工作流成功后运行。它只安装主分支依赖，从对应运行和重试批次下载产物，核对当前 PR、分支、提交和合成提交，并从合成提交读取资源绑定。部署配置来自主分支，候选 Worker 只作为待上传文件处理。重新验证时在 PR 工作流选择 **Re-run all jobs**，让构建和产物使用同一批次。
+`Preview website` 等待 `Verify website` 成功后，按运行编号和构建批次下载产物。仅部署失败时可单独重跑部署任务。产物过期后选择 **Re-run all jobs** 重新构建。
 
-GitHub Environments `web-preview-publisher` 和 `web-production-publisher` 的部署来源都只允许 `master` 分支。`CLOUDFLARE_ACCOUNT_ID` 共用，两个环境应分别签发令牌，并核对 Cloudflare 账户及 Sentry 组织的实际授权范围。
-
-- `web-preview-publisher` 使用 `PREVIEW_CLOUDFLARE_API_TOKEN` 和 `PREVIEW_SENTRY_AUTH_TOKEN`。两者均未配置时仅执行部署演练，向 PR 最新提交报告 `Validate preview artifact`。仅配置一个时失败。两者齐全时上传验收项目源码映射，创建 `check-<运行编号>-<批次>` 临时预览，核验 HTTP 和资源后清理，报告 `Trusted preview`。临时预览与 PR 评论中的长期预览相互独立。
-- `web-production-publisher` 使用 `CLOUDFLARE_API_TOKEN` 和 `SENTRY_AUTH_TOKEN`。同名仓库 Secrets 仍可被其他工作流使用，仅配置环境不会撤销原有访问权限。
+预览和正式发布共用仓库部署令牌。同仓库 PR 的部署脚本可以使用这些令牌，可能影响生产站。仅向可信协作者和自动化开放分支写入权限，外部贡献须审查后再转入同仓库分支。
 
 ## 正式发布
 
@@ -25,7 +22,9 @@ GitHub Environments `web-preview-publisher` 和 `web-production-publisher` 的�
 
 历史归档失效时从当前正式站取回文件，核对清单中的 SHA-256；恢复或校验失败会中止部署。需要兼容旧标签页的回滚，请在 `master` 回退代码后走同一工作流重新发布。直接切换历史 Worker 或本地部署会绕过分包合并。验收时在发布前打开一个标签页，发布后首次进入尚未加载的路由，确认原分包 URL 仍返回 JavaScript。
 
-本地发布前在根目录 `.env` 设置 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。CI 从 GitHub Secrets 读取这两个变量。本地发布命令在仓库根目录运行。
+GitHub Actions 仓库 Variables 保存 `CLOUDFLARE_ACCOUNT_ID`，仓库 Secrets 保存 `CLOUDFLARE_API_TOKEN` 和 `SENTRY_AUTH_TOKEN`。正式部署使用仅允许 `master` 分支的 `web-production-publisher` 环境。网站部署不需要 R2 上传密钥。
+
+本地发布前在根目录 `.env` 设置 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`，在仓库根目录运行以下命令。
 
 ```sh
 vp install --frozen-lockfile
@@ -58,7 +57,7 @@ vp run website#release
 
 ## 资源域名与 CORS
 
-- Worker 的正式域名、预览域名和日志配置见 [wrangler.json](apps/website/wrangler.json)。
+- Worker 的正式域名、预览域名和日志配置见 [wrangler.jsonc](apps/website/wrangler.jsonc)。
 - R2 桶 `loomix-assets` 使用 Standard 存储，通过 `assets.loomix.fun` 公开资源，最低 TLS 1.3，关闭 `r2.dev` 公网访问。桶的 CORS 允许 `https://loomix.fun` 和 `https://*.preview.loomix.fun` 发起 `GET`、`HEAD` 请求。
 - 在 `loomix.fun` 区域的 **Rules → Transform Rules → Modify Response Header** 配置 `Loomix public resource timing`。对 `assets.loomix.fun` 下 `/releases/` 的 `.json` 与 `/images/` 的 `.webp` 的 `GET`、`HEAD` 响应设置 `Timing-Allow-Origin: *`，供正式站和 PR 预览取得跨域资源网络时序。用带有网站 `Origin` 的 GET 抽查该响应头及原有 CORS 头。
 

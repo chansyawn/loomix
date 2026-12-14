@@ -13,8 +13,8 @@
       "pattern": "preview.loomix.fun",
       "custom_domain": true,
       "enabled": false,
-      "previews_enabled": true
-    }
+      "previews_enabled": true,
+    },
   ],
-  "observability": { "enabled": true, "head_sampling_rate": 1 }
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
 }
