@@ -73,6 +73,8 @@
 
 **客户端锁定清单（Client release lock）**确定目标版本与修订。**客户端快照（Client snapshot）**是实际封存的只读文件。**提取环境（Extraction environment）**绑定快照、版本配置与工具。
 
+**游戏数据同步（Game data sync）**指根据客户端更新提取、核验并发布网站数据和图片的流程。游戏版本号不变时，数据或资源修订仍可能触发同步。
+
 **外部资料（External data）**是与客户端版本和实体身份对应的人工补充资料。**提取结果（Extraction）**是基于固定输入生成、通过验收并封存的资料及其依据。
 
 **客户端读取记录（Client read records）**保留事实、候选及排除项。**字段依据（Field evidence）**解释最终字段的来源与确认状态。**客户端获取提示（Client acquisition hint）**提供调查线索，不能单独证明交易、制作或掉落关系。

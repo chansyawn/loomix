@@ -14,7 +14,9 @@ vp run @loomix/extraction#client -- download
 
 下载使用[仓库锁定清单](client-release.json)，完成后打印只读快照的 ID 和目录。中断后重跑同一命令即可续传，已有快照可以离线使用。恢复已记录的历史版本时，用 `client download --lock PATH` 指定对应清单。历史文件能否重下取决于官方 CDN 的留存，建议保留用于发布的完整快照。
 
-主动换版时，先生成候选清单，再下载候选客户端：
+检查客户端更新时运行 `vp run --no-cache @loomix/extraction#client -- check`。命令刷新 `origin/master`，比较完整客户端清单，包括静默更新和各项摘要。成功时读取 JSON 中的 `changed`，有变化时 `output` 指向 `var/scratch/` 下的候选清单，可直接用于 `download --lock`。失败时查看错误，不使用之前留下的候选文件。检查不会修改仓库锁或安装新快照。
+
+手动指定候选清单位置时，先生成清单，再下载候选客户端：
 
 ```sh
 vp run @loomix/extraction#client -- resolve --output /tmp/loomix-client-release.json
@@ -46,7 +48,7 @@ vp run --no-cache resources verify --local
 
 ## 输入、缓存与产物
 
-同机 worktree 共用 `LOOMIX_DATA_ROOT`。换版时按[提取要求与规范](docs/extraction-requirements.md#外部资料)复核[外部资料](data/external/)的来源、适用版本与引用，再提取、验收和安装。
+同机 worktree 共用 `LOOMIX_DATA_ROOT`。客户端更新时按[提取要求与规范](docs/extraction-requirements.md#外部资料)复核[外部资料](data/external/)的来源、适用版本与引用，再提取、验收和安装。
 
 | 位置                          | 用途                                 |
 | ----------------------------- | ------------------------------------ |
@@ -64,11 +66,11 @@ vp run --no-cache resources verify --local
 
 ## 多语言资料
 
-语言范围以锁定快照的 TextMap 文本列为准，不从语音包推断。换版时用「语言」和「种星人默认头像」等多条文本交叉核对[列映射](src/resource-package/localization/text.ts)，同步[资料语言](../../packages/schema/src/common/identity.ts)、[界面语言](../../apps/website/src/features/localization/locales.ts)与 [Paraglide 语言配置](../../apps/website/project.inlang/settings.json)。语言清单变化会影响资源清单和详情分片索引，需更新网站资源格式并按[资源更新流程](../../DEPLOYMENT.md#资源更新流程)切换。
+语言范围以锁定快照的 TextMap 文本列为准，不从语音包推断。客户端更新时用「语言」和「种星人默认头像」等多条文本交叉核对[列映射](src/resource-package/localization/text.ts)，同步[资料语言](../../packages/schema/src/common/identity.ts)、[界面语言](../../apps/website/src/features/localization/locales.ts)与 [Paraglide 语言配置](../../apps/website/project.inlang/settings.json)。语言清单变化会影响资源清单和详情分片索引，需更新网站资源格式并按[资源更新流程](../../DEPLOYMENT.md#资源更新流程)切换。
 
 提取结果封存简中原文和字段依据，打包时从同一份客户端数据生成其他语言的资料。遇到缺译、译文冲突或原文变化时，先按报错中的语言、条目与字段定位来源，再对照[逐字段投影](src/resource-package/localization/project.ts)和[物品与商店取词](src/resource-package/localization/catalog.ts)核对文本键与配置。专名要区分短名和说明。
 
-只有能核对生物表内联原文且没有匹配文本来源的描述，才允许在其他语言留空。换版时若名单变化，核对字段依据和 TextMap 后更新[投影预期](src/resource-package/localization/project.ts)。已有文本来源但个别语言缺译时，按缺译排查。
+只有能核对生物表内联原文且没有匹配文本来源的描述，才允许在其他语言留空。客户端更新时若名单变化，核对字段依据和 TextMap 后更新[投影预期](src/resource-package/localization/project.ts)。已有文本来源但个别语言缺译时，按缺译排查。
 
 ### 客户端固定文案
 
@@ -87,7 +89,7 @@ vp run @loomix/extraction#messages -- --extraction <提取结果ID或目录名> 
 
 从资源包 `validation.json` 的 `gameplayTagNames.coverage` 找到补译或缺名的语言和 ID，按 `resolutions` 中的[解析来源](src/extraction/source/gameplay-tags/names.ts)与提取结果的 `field-evidence.json` 回查 TextMap。
 
-标签或其祖先缺名时，先核对客户端文本，再按枚举和内部名更新[站点补译词典](src/resource-package/localization/tag-labels.ts)。补译只填补缺失的显示名。换版时复核枚举推导、同名冲突与内部名变化，客户端补齐全部译文后删除对应补译。
+标签或其祖先缺名时，先核对客户端文本，再按枚举和内部名更新[站点补译词典](src/resource-package/localization/tag-labels.ts)。补译只填补缺失的显示名。客户端更新时复核枚举推导、同名冲突与内部名变化，客户端补齐全部译文后删除对应补译。
 
 ## 故障恢复与清理
 

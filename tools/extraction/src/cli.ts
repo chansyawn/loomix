@@ -5,12 +5,14 @@ import { assertIdentity, repoRoot } from "./paths.ts";
 import { importClient } from "./client/snapshot.ts";
 import { clientLayout } from "./client/versions.ts";
 import { downloadClient } from "./client/download/download.ts";
+import { checkClientRelease } from "./client/download/check.ts";
 import { readClientRelease } from "./client/download/release.ts";
 import { resolveClientRelease } from "./client/download/resolve.ts";
 import { atomicJson, readManifest, resolveStage, type StageLocation } from "./workflow/manifest.ts";
 import { defaultExportJobs, validateJobs } from "./workflow/concurrency.ts";
 
 const usage = `客户端提取
+  client check
   client resolve --output PATH
   client download [--lock PATH] [--jobs 1-32]
   client import --source PATH
@@ -27,6 +29,7 @@ LOOMIX_DATA_ROOT 必须指向共享数据目录。refresh --install 与 install-
 
 const commands = {
   client: null,
+  "client check": null,
   "client resolve": "output",
   "client download": "lock",
   "client import": "source",
@@ -85,6 +88,9 @@ async function main(): Promise<void> {
   const jobs = exportsAssets ? validateJobs(Number(values.jobs ?? defaultExportJobs)) : undefined;
 
   switch (command) {
+    case "client check":
+      console.log(JSON.stringify(checkClientRelease()));
+      break;
     case "client resolve": {
       const output = path.resolve(repoRoot, requireArgument(argument));
       atomicJson(output, await resolveClientRelease());
