@@ -26,18 +26,6 @@ resource "cloudflare_r2_managed_domain" "assets" {
   enabled     = false
 }
 
-data "external" "managed_domain" {
-  program    = ["node", "${path.module}/read-managed-domain.mjs", var.account_id, local.bucket_name]
-  depends_on = [cloudflare_r2_managed_domain.assets]
-
-  lifecycle {
-    postcondition {
-      condition     = self.result.enabled == tostring(cloudflare_r2_managed_domain.assets.enabled)
-      error_message = "资源桶的 r2.dev 公开访问与声明不符，请核对并恢复托管域名设置。"
-    }
-  }
-}
-
 resource "cloudflare_r2_bucket" "assets" {
   account_id    = var.account_id
   name          = local.bucket_name

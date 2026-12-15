@@ -78,6 +78,6 @@ Sentry 的用户数按匿名标签页会话估算，禁用会话存储时仅在�
 ### 排障与验收
 
 - 状态意外为空时先检查后端和备份，停止应用。当前 Provider 无法导入已有 CORS 和 `r2.dev`，重新接管会覆盖线上配置。
-- 当前 Provider 不回读 `r2.dev`，删除声明也不会关闭公开访问。若[独立检查](infra/cloudflare/read-managed-domain.mjs)发现意外开启，在 R2 控制台关闭公共开发 URL 后重新运行计划。
+- 当前 Provider 无法检测 `r2.dev` 开关的线上变化，删除声明也不会关闭公开访问。变更后在 R2 控制台确认资源桶的公共开发 URL 已关闭。
 - 修改缓存或跨域规则后，分别带正式站和活跃预览的 `Origin` 重复请求同一版本 JSON，确认缓存命中后仍返回匹配的 CORS 头，浏览器能读取 `CF-Ray` 和资源计时。抽查缺失 WebP 的 `404` 未被缓存。
 - 排查用量时，Workers 看每日请求与 `exceededCpuTime`，R2 分开看用户回源相关的 `GetObject` 和发布校验使用的 `HeadObject`。
