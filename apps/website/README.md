@@ -10,6 +10,8 @@
 
 [app](src/app/) 组装根文档、全局样式和 Provider。[routes](src/routes/) 接入 URL、加载器和 HTTP 入口，路由树自动生成。[ui](src/ui/) 提供基础组件。
 
+`/assets/` 仅供带内容哈希的构建产物长期缓存。需要固定网址的文件放在 `public/` 的其他路径。
+
 [wiki-pages](src/features/wiki-pages/) 提供共享页面布局和交互。[features](src/features/) 下的各功能负责自己的数据、展示内容和业务规则。
 
 全站配色、字体和圆角在[全局样式入口](src/app/styles.css)维护。功能专属样式与页面放在一起，需要参与全局样式编译时由全局入口导入。

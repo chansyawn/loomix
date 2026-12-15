@@ -26,10 +26,24 @@ import {
 import { websiteMonitoring } from "./scripts/monitoring-config.ts";
 import { prerenderPages } from "./src/features/site-seo/prerender.ts";
 
+const initialChunks = [
+  { name: "vendor", tags: ["$initial" as const], test: /node_modules/, minShareCount: 2 },
+  { name: "shared", tags: ["$initial" as const], minShareCount: 2 },
+];
+
 const config = defineConfig(({ mode, command }) => {
   return {
     envDir: false,
     envPrefix: [],
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: { codeSplitting: { groups: initialChunks } },
+          },
+        },
+      },
+    },
     run: {
       tasks: {
         "check-i18n": {

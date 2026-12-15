@@ -6,6 +6,15 @@ import { sitemapXml } from "../src/features/site-seo/sitemap.ts";
 import { prerenderFile } from "../src/features/site-seo/prerender.ts";
 
 const client = new URL("../dist/client/", import.meta.url);
+if (existsSync(new URL("../public/assets/", import.meta.url)))
+  throw new Error("长期缓存目录仅供构建产物使用，请勿在 public/assets 中放置静态文件");
+for (const file of readdirSync(new URL("assets/", client), {
+  recursive: true,
+  withFileTypes: true,
+})) {
+  if (!file.isDirectory() && !/-[\w-]{8}\.\w+$/.test(file.name))
+    throw new Error(`长期缓存的静态资源缺少文件名哈希：${file.name}`);
+}
 if (readFileSync(new URL("sitemap.xml", client), "utf8") !== sitemapXml())
   throw new Error("站点地图索引与支持语言不一致");
 for (const locale of locales) {
