@@ -1,5 +1,16 @@
 import { expect, test } from "vite-plus/test";
-import { withPreviewHeaders } from "./response";
+import { withSiteHeaders } from "./response";
+
+test.each(["loomix.fun", "pr-42.preview.loomix.fun"])("为 %s 的页面追加访问说明", (host) => {
+  const response = new Response("page", {
+    headers: { "Content-Type": "text/html; charset=utf-8", Link: "</logo.png>; rel=preload" },
+  });
+  const result = withSiteHeaders(new Request(`https://${host}/zh-hans`), response);
+  expect(result.headers.get("Link")).toBe(
+    '</logo.png>; rel=preload, </agent-access.md>; rel="describedby"',
+  );
+  expect(result.headers.get("X-Robots-Tag")).toBe(host === "loomix.fun" ? null : "noindex");
+});
 
 test.each(["pr-42", "deployment-pr-42"])("marks %s responses as noindex", async (name) => {
   const stream = new ReadableStream<Uint8Array>({
@@ -12,7 +23,8 @@ test.each(["pr-42", "deployment-pr-42"])("marks %s responses as noindex", async 
   headers.append("set-cookie", "first=one; Path=/; HttpOnly");
   headers.append("set-cookie", "second=two; Path=/; Secure");
   const response = new Response(stream, { status: 404, statusText: "Missing", headers });
-  const result = withPreviewHeaders(new Request(`https://${name}.preview.loomix.fun/`), response);
+  const result = withSiteHeaders(new Request(`https://${name}.preview.loomix.fun/`), response);
+  expect(result.headers.has("Link")).toBe(false);
   expect(result.headers.get("x-robots-tag")).toBe("noindex");
   expect(result.headers.get("x-request-id")).toBe("request-id");
   expect(result.headers.getSetCookie()).toEqual(headers.getSetCookie());
@@ -23,7 +35,7 @@ test.each(["pr-42", "deployment-pr-42"])("marks %s responses as noindex", async 
 
 test("preserves redirects", () => {
   const response = new Response(null, { status: 302, headers: { location: "/destination" } });
-  const result = withPreviewHeaders(new Request("https://pr-42.preview.loomix.fun/"), response);
+  const result = withSiteHeaders(new Request("https://pr-42.preview.loomix.fun/"), response);
   expect(result.status).toBe(302);
   expect(result.headers.get("location")).toBe("/destination");
   expect(result.headers.get("x-robots-tag")).toBe("noindex");
@@ -33,7 +45,7 @@ test.each(["loomix.fun", "assets.loomix.fun", "preview.loomix.fun"])(
   "passes through responses for %s",
   (hostname) => {
     const response = new Response("production");
-    expect(withPreviewHeaders(new Request(`https://${hostname}/`), response)).toBe(response);
+    expect(withSiteHeaders(new Request(`https://${hostname}/`), response)).toBe(response);
     expect(response.headers.has("x-robots-tag")).toBe(false);
   },
 );

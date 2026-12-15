@@ -39,7 +39,14 @@ function previewResponse(pathname: string, onlineBinding = binding): Response {
   }
   if (pathname === "/resource-binding.json") return Response.json(onlineBinding, { headers });
   if (pathname === "/robots.txt")
-    return new Response("Sitemap: https://loomix.fun/sitemap.xml", { headers });
+    return new Response(
+      "Content-Signal: search=yes, ai-input=yes, ai-train=yes\nSitemap: https://loomix.fun/sitemap.xml",
+      { headers },
+    );
+  if (pathname === "/agent-access.md")
+    return new Response("CC0 1.0 https://loomix.fun/datasets.json", {
+      headers: { ...headers, "content-type": "text/markdown" },
+    });
   if (pathname.endsWith("/sitemap.xml")) {
     const paths =
       pathname === "/sitemap.xml"
@@ -57,7 +64,11 @@ function previewResponse(pathname: string, onlineBinding = binding): Response {
       ? `<html lang="${locale}"><title>首页</title><link rel="canonical" href="https://loomix.fun${pathname}"><meta property="og:url" content="https://loomix.fun${pathname}"></html>`
       : null,
     {
-      headers: { ...headers, "content-type": locale ? "text/html" : "image/png" },
+      headers: {
+        ...headers,
+        "content-type": locale ? "text/html" : "image/png",
+        ...(locale && { link: '</agent-access.md>; rel="describedby"' }),
+      },
     },
   );
 }
@@ -76,6 +87,7 @@ test.each([
   "/zh-hans/omnidex",
   "/logo.png",
   "/robots.txt",
+  "/agent-access.md",
   "/sitemap.xml",
   "/zh-hans/sitemap.xml",
 ])("rejects an unavailable Preview endpoint %s", async (pathname) => {
@@ -188,6 +200,7 @@ test("空详情和空图片的预览包以预览来源抽查各语言索引与�
         "/",
         "/logo.png",
         "/robots.txt",
+        "/agent-access.md",
         "/sitemap.xml",
         "/zh-hans/sitemap.xml",
         "/zh-hans/omnidex",

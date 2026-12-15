@@ -1,6 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { builtResourceBindingFile } from "./built-resource.ts";
-import { localePrefix, locales } from "../src/features/localization/locales.ts";
+import { builtResourceBindingFile, verifyLocalBuiltResource } from "./built-resource.ts";
+import { localePrefix, locales, resourceLocale } from "../src/features/localization/locales.ts";
+import { datasetFile, WebsiteFileDigestSchema } from "@loomix/schema/website-resources";
+import { z } from "zod";
+import { site } from "../src/features/site-info/site.ts";
 import { canonicalUrl, pages } from "../src/features/site-seo/pages.ts";
 import { sitemapXml } from "../src/features/site-seo/sitemap.ts";
 import { prerenderFile } from "../src/features/site-seo/prerender.ts";
@@ -57,6 +60,29 @@ if (existsSync(new URL("resources/", client))) {
 }
 if (!existsSync(new URL(builtResourceBindingFile, client))) {
   throw new Error("Resource version file is missing from the client build");
+}
+const binding = await verifyLocalBuiltResource();
+const index = z
+  .object({
+    gameVersion: z.literal(binding.gameVersion),
+    dataRevision: z.literal(binding.dataRevision),
+    resourceRevision: z.literal(binding.resourceRevision),
+    datasets: WebsiteFileDigestSchema.extend({
+      locale: z.enum(locales),
+      url: z.string(),
+      versionUrl: z.string(),
+    })
+      .array()
+      .length(locales.length),
+  })
+  .parse(JSON.parse(readFileSync(new URL("datasets.json", client), "utf8")));
+for (const locale of locales) {
+  const entry = index.datasets.find((item) => item.locale === locale);
+  if (
+    entry?.url !== `https://${site.domain}/datasets${localePrefix(locale)}.json` ||
+    entry.versionUrl !== `${binding.resourceBaseUrl}${datasetFile(resourceLocale(locale))}`
+  )
+    throw new Error(`资料集索引条目不正确：${locale}`);
 }
 if (!existsSync(new URL("../server/wrangler.json", client))) {
   throw new Error("Worker build configuration is missing");

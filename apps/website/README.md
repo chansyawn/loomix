@@ -12,6 +12,10 @@
 
 `/assets/` 仅供带内容哈希的构建产物长期缓存。需要固定网址的文件放在 `public/` 的其他路径。
 
+公开页面通过 `Link` 响应头指向 [Loomix](public/agent-access.md) 的英文访问说明。调整数据授权时同步核对[网站声明](src/features/site-info/site-notice.tsx)。修改爬虫策略后检查线上 `/robots.txt`，确认边缘配置没有覆盖仓库中的声明。
+
+`/datasets.json` 随站点地图一起生成。各语言的 `url` 跟随当前网站版本，`versionUrl` 指向该次发布的资料文件。需要复现结果时，使用同一份索引中的 `versionUrl` 下载并按 `sha256` 校验。
+
 [wiki-pages](src/features/wiki-pages/) 提供共享页面布局和交互。[features](src/features/) 下的各功能负责自己的数据、展示内容和业务规则。
 
 全站配色、字体和圆角在[全局样式入口](src/app/styles.css)维护。功能专属样式与页面放在一起，需要参与全局样式编译时由全局入口导入。

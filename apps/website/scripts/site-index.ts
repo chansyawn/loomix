@@ -5,6 +5,7 @@ import type { Plugin } from "vite-plus";
 import { readPublishedDocument, verifyPublishedManifest } from "@loomix/resources/release";
 import { ShopSchema } from "@loomix/schema/catalog";
 import {
+  datasetFile,
   decodeView,
   SearchIndexSchema,
   searchIndexFile,
@@ -20,6 +21,8 @@ import {
   type Locale,
 } from "../src/features/localization/locales.ts";
 import { shopCanonicalPath } from "../src/features/shops/location.ts";
+import { datasetPath } from "../src/features/resources/datasets.ts";
+import { site } from "../src/features/site-info/site.ts";
 import { sitemapLocations, sitemapXml } from "../src/features/site-seo/sitemap.ts";
 import {
   localResourceManifest,
@@ -56,7 +59,28 @@ async function indexSource(resources: ResourceConfig) {
   }
 
   const files = new Map(manifest.views.files.map((file) => [file.path, file]));
-  return { files, languages: manifest.languages, read };
+  return { files, languages: manifest.languages, source: manifest.source, read };
+}
+
+function datasetIndex(
+  { languages, source }: Awaited<ReturnType<typeof indexSource>>,
+  base: string,
+) {
+  const { gameVersion, dataRevision, resourceRevision } = source;
+  return JSON.stringify({
+    gameVersion,
+    dataRevision,
+    resourceRevision,
+    datasets: locales.map((locale) => {
+      const language = resourceLocale(locale);
+      return {
+        locale,
+        url: `https://${site.domain}${datasetPath(locale)}`,
+        versionUrl: `${base}${datasetFile(language)}`,
+        ...languages[language].dataset,
+      };
+    }),
+  });
 }
 
 async function languageIndex(
@@ -82,31 +106,40 @@ const sitemapPath = (locale: Locale) => `${localePrefix(locale)}/sitemap.xml`;
 
 export async function buildSiteIndex(resources: ResourceConfig) {
   const source = await indexSource(resources);
-  return Promise.all(locales.map((locale) => languageIndex(source, locale)));
+  return {
+    datasets: datasetIndex(source, resources.resourceBaseUrl),
+    pages: await Promise.all(locales.map((locale) => languageIndex(source, locale))),
+  };
 }
 
 export function siteIndex(
   resources: ResourceConfig,
-  indexes: Awaited<ReturnType<typeof buildSiteIndex>>,
+  indexes: Awaited<ReturnType<typeof buildSiteIndex>> | undefined,
 ): Plugin {
   return {
     name: "website-site-index",
     generateBundle() {
-      if (this.environment.name !== "client") return;
+      if (this.environment.name !== "client" || !indexes) return;
+      this.emitFile({ type: "asset", fileName: "datasets.json", source: indexes.datasets });
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemapXml() });
-      for (const { locale, xml } of indexes)
+      for (const { locale, xml } of indexes.pages)
         this.emitFile({ type: "asset", fileName: sitemapPath(locale).slice(1), source: xml });
     },
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const pathname = request.url?.split("?")[0];
         const locale = locales.find((language) => pathname === sitemapPath(language));
-        if (!locale && pathname !== "/sitemap.xml") return next();
+        if (!locale && pathname !== "/sitemap.xml" && pathname !== "/datasets.json") return next();
         if (request.method !== "GET" && request.method !== "HEAD") {
           response.writeHead(405, { Allow: "GET, HEAD" }).end();
           return;
         }
         try {
+          if (pathname === "/datasets.json") {
+            response.setHeader("Content-Type", "application/json; charset=utf-8");
+            response.end(datasetIndex(await indexSource(resources), resources.resourceBaseUrl));
+            return;
+          }
           const xml = locale
             ? (await languageIndex(await indexSource(resources), locale)).xml
             : sitemapXml();

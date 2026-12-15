@@ -214,6 +214,7 @@
   "notice_unreleased": "Les données du client peuvent contenir des éléments encore inédits ou non implémentés. Nous n'avons pas l'intention de les divulguer. Si vous en repérez, merci de nous les signaler. Nous les retirerons dès vérification.",
   "notice_about": "{site} est un wiki non officiel de P'tite Planète et une collection d’outils entretenus par des fans. Les noms d’entreprises, marques et produits appartiennent à leurs propriétaires respectifs et servent à les identifier.",
   "notice_assets": "Les images, animations, sons et textes originaux du jeu ne servent ici qu'à présenter et illustrer les informations sur le jeu. Les droits d'auteur appartiennent à Shanghai miHoYo Network Technology Co., Ltd., à ses sociétés affiliées ou aux titulaires des droits concernés.",
+  "notice_open_data": "CC0 ne couvre que nos droits sur les données originales et les compilations. Vous pouvez les réutiliser à des fins commerciales sans citer la source. Les contenus de tiers sont exclus.",
   "notice_license": "Sauf indication contraire, les autres créations originales du site sont proposées sous la licence suivante.",
   "list_empty": "Aucune donnée pour {title}",
   "list_no_matches": "Aucun résultat correspondant pour {title}",

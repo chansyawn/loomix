@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover
 import { websiteResourceBinding } from "@/features/resources/views";
 import styles from "./site-notice.module.css";
 
-const licenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans";
+const licenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/";
 
 function SiteNoticeSections() {
   const { gameVersion, dataRevision, resourceRevision, publishedAt } = websiteResourceBinding();
@@ -58,6 +58,15 @@ function SiteNoticeSections() {
         <div className="flex flex-col gap-2 text-sm/relaxed text-muted-foreground">
           <p>{m.notice_about({ site: m.site_name() })}</p>
           <p>{m.notice_assets()}</p>
+          <p>
+            {m.notice_open_data()}{" "}
+            <a
+              href="https://creativecommons.org/publicdomain/zero/1.0/"
+              className="text-foreground underline underline-offset-2"
+            >
+              CC0 1.0
+            </a>
+          </p>
           <p>
             {m.notice_license()}{" "}
             <a href={licenseUrl} className="text-foreground underline underline-offset-2">
