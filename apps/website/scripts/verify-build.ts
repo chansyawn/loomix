@@ -1,6 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { builtResourceBindingFile, verifyLocalBuiltResource } from "./built-resource.ts";
-import { localePrefix, locales, resourceLocale } from "../src/features/localization/locales.ts";
+import {
+  languageNames,
+  localePrefix,
+  locales,
+  resourceLocale,
+} from "../src/features/localization/locales.ts";
+import { DatasetSchema } from "@loomix/schema/dataset";
 import { datasetFile, WebsiteFileDigestSchema } from "@loomix/schema/website-resources";
 import { z } from "zod";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
@@ -85,15 +91,28 @@ const schema = JSON.parse(readFileSync(new URL("datasets/schema.json", client), 
 if (
   schema.$id !== index.schemaUrl ||
   schema.properties.context.properties.formatVersion.const !== index.datasetFormatVersion ||
-  !guide.includes(`](${index.schemaUrl})`)
+  !guide.includes(`](${index.schemaUrl})`) ||
+  !guide.includes("## Data conventions") ||
+  guide.includes("{{") ||
+  guide.includes("}}")
 )
   throw new Error("公开资料说明、索引与 JSON Schema 不一致");
+const lines = guide.split("\n");
+for (const key of Object.keys(DatasetSchema.shape)) {
+  const description: unknown = schema.properties[key]?.description;
+  if (
+    typeof description !== "string" ||
+    !description.trim() ||
+    !lines.includes(`- \`${key}\` — ${description}`)
+  )
+    throw new Error(`资料领域说明缺失或与 JSON Schema 不一致：${key}`);
+}
 for (const locale of locales) {
   const entry = index.datasets.find((item) => item.locale === locale);
   if (
     entry?.url !== `https://${site.domain}/datasets${localePrefix(locale)}.json` ||
     entry.versionUrl !== `${binding.resourceBaseUrl}${datasetFile(resourceLocale(locale))}` ||
-    !guide.includes(`](${entry.versionUrl})`)
+    !lines.includes(`- [${languageNames[locale]}](${entry.url})`)
   )
     throw new Error(`资料集索引条目不正确：${locale}`);
 }

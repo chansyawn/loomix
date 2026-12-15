@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { datasetJsonSchema, datasetSections } from "@loomix/schema/dataset/json-schema";
 import { datasetFile, type WebsiteResourceManifest } from "@loomix/schema/website-resources";
@@ -13,6 +14,18 @@ export const documentTypes = new Map([
   [indexPath, "application/json"],
   [schemaPath, "application/schema+json"],
 ]);
+
+export function renderGuide(template: string, values: Record<string, string>) {
+  const missing = new Set(Object.keys(values));
+  const guide = template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
+    if (!Object.hasOwn(values, key)) throw new Error(`资料说明模板含未知占位符：${key}`);
+    missing.delete(key);
+    return values[key]!;
+  });
+  if (missing.size) throw new Error(`资料说明模板缺少占位符：${[...missing].join(", ")}`);
+  if (guide.includes("{{") || guide.includes("}}")) throw new Error("资料说明模板占位符格式错误");
+  return guide;
+}
 
 export function datasetDocuments(
   manifest: WebsiteResourceManifest,
@@ -46,47 +59,26 @@ export function datasetDocuments(
     title: `${index.name} Dataset`,
     description: index.description,
   };
-  const guide = `# ${index.name}
-
-> An unofficial multilingual wiki and toolkit for Petit Planet.
-
-AI agents and developers are welcome to explore, index and retrieve public content. No account or API key is required.
-
-## Resources
-
-- [Website](${origin}/)
-- [Sitemap](${origin}/sitemap.xml)
-- [Dataset index with stable URLs, file sizes and SHA-256 checksums](${origin}${indexPath})
-- [JSON Schema for dataset format ${index.datasetFormatVersion}](${index.schemaUrl})
-
-## Downloads
-
-Game version ${gameVersion} · Data revision ${dataRevision} · Resource revision ${resourceRevision}${publishedAt ? ` · Published ${publishedAt}` : ""}
-
-${index.datasets.map(({ locale, versionUrl }) => `- [${languageNames[locale]} (${locale})](${versionUrl})`).join("\n")}
-
-## Data structure
-
-${Object.entries(datasetSections)
-  .map(([key, description]) => `- \`${key}\` — ${description}`)
-  .join("\n")}
-
-## Relationships
-
-IDs identify records across languages within the same dataset. Names may repeat. The Simplified Chinese download uses \`zh-CN\` in \`context.locale\`.
-
-- In \`catalog.purchaseOffers\`, \`shopId\` refers to \`catalog.shops[].id\`. Both \`deliveredItemId\` and \`currencyItemId\` refer to \`catalog.items[].id\`.
-- Items store direct tag IDs. Ancestor tags follow the hierarchy in \`gameplayTags.tags\`.
-- Items with \`kind: "reference"\` support other records. A record's presence does not guarantee availability in the game.
-
-The schema describes file structure. It does not check ID uniqueness or whether references resolve.
-
-## Rights
-
-Loomix dedicates its rights in original data and compilations to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This includes commercial use and model training without attribution.
-
-Game content and other third-party materials remain subject to their respective owners’ rights. Other original site content is available under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) unless otherwise stated.
-`;
+  const guide = renderGuide(
+    readFileSync(new URL("./templates/README.md", import.meta.url), "utf8"),
+    {
+      name: index.name,
+      origin,
+      indexUrl: origin + indexPath,
+      schemaUrl: index.schemaUrl,
+      gameVersion,
+      dataRevision: String(dataRevision),
+      resourceRevision: String(resourceRevision),
+      formatVersion: String(index.datasetFormatVersion),
+      published: publishedAt ? `\n- Published: ${publishedAt.slice(0, 10)}` : "",
+      downloads: index.datasets
+        .map(({ locale, url }) => `- [${languageNames[locale]}](${url})`)
+        .join("\n"),
+      sections: Object.entries(datasetSections)
+        .map(([key, description]) => `- \`${key}\` — ${description}`)
+        .join("\n"),
+    },
+  );
   return new Map([
     [dataGuide.href, guide],
     [indexPath, JSON.stringify(index)],
