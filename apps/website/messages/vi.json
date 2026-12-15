@@ -214,6 +214,7 @@
   "notice_unreleased": "Dữ liệu ứng dụng có thể chứa nội dung chưa phát hành hoặc chưa được triển khai trong trò chơi. Chúng tôi không có ý định tiết lộ nội dung này. Nếu phát hiện, vui lòng báo cho chúng tôi. Chúng tôi sẽ gỡ bỏ ngay sau khi xác minh.",
   "notice_about": "{site} là wiki và bộ công cụ không chính thức dành cho Petit Planet do người hâm mộ duy trì. Tên công ty, nhãn hiệu và sản phẩm thuộc về chủ sở hữu tương ứng và chỉ được dùng để nhận diện.",
   "notice_assets": "Hình ảnh, hoạt ảnh, âm thanh và văn bản gốc của trò chơi chỉ được dùng để giới thiệu và minh họa thông tin về trò chơi. Bản quyền thuộc về Shanghai miHoYo Network Technology Co., Ltd., các công ty liên kết hoặc chủ sở hữu quyền tương ứng.",
+  "notice_open_data": "CC0 chỉ áp dụng cho các quyền của chúng tôi đối với dữ liệu gốc và các bộ dữ liệu do chúng tôi biên soạn. Bạn có thể dùng các dữ liệu này cho mục đích thương mại mà không cần ghi nguồn. Nội dung của bên thứ ba không thuộc phạm vi này.",
   "notice_license": "Trừ khi có ghi chú khác, các nội dung khác do trang web tự biên soạn được cấp phép theo giấy phép sau.",
   "list_empty": "Không có dữ liệu về {title}",
   "list_no_matches": "Không có kết quả tương ứng cho {title}",

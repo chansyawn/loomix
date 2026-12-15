@@ -214,6 +214,7 @@
   "notice_unreleased": "Os dados do cliente podem incluir conteúdo ainda não lançado ou implementado. Não pretendemos divulgá-lo. Se encontrar algo assim, avise-nos. Removeremos o conteúdo assim que o confirmarmos.",
   "notice_about": "{site} é uma wiki não oficial de Petit Planet com ferramentas mantidas por fãs. Nomes de empresas, marcas e produtos pertencem aos respectivos proprietários e são usados para identificação.",
   "notice_assets": "As imagens, animações, gravações de áudio e textos originais do jogo são usados apenas para apresentar e ilustrar informações sobre o jogo. Os direitos autorais pertencem à Shanghai miHoYo Network Technology Co., Ltd., às suas afiliadas ou aos respectivos titulares.",
+  "notice_open_data": "A CC0 abrange apenas os nossos direitos sobre dados originais e compilações. É permitido usá-los para fins comerciais sem atribuição. O conteúdo de terceiros fica de fora.",
   "notice_license": "Salvo indicação em contrário, os demais conteúdos originais do site estão sob a licença a seguir.",
   "list_empty": "Sem dados de {title}",
   "list_no_matches": "Nenhum resultado correspondente para {title}",

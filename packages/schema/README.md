@@ -18,3 +18,5 @@
 [`websiteViewPaths`](src/website-resources/views.ts) 列出逻辑文档路径，清单的 `views.files` 列出实际文件。一个[万象收藏详情分片](src/website-resources/omnidex-shards.ts)可以包含多个逻辑文档，条目保留各自的路径，共用片内图片表，读取单个详情无需下载全站索引。各语言独立分片，不能假设边界相同。
 
 资料集格式和网站资源格式分别演进。结构变更时更新受影响的格式版本、生成器、投影、校验器与读取器，移除旧结构和转换逻辑。按[客户端资源提取](../../tools/extraction/README.md#提取打包与本地安装)重新打包并安装本地资源。公开版本按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)切换。
+
+[公开 JSON Schema](src/dataset/json-schema.ts) 描述下载文件的输入结构。调整领域或字段含义时，复核英文领域说明、字段引用说明和[网站模板](../../apps/website/scripts/templates/README.md)中的 Data conventions。自动检查覆盖顶层领域说明的完整性及两份产物的一致性，含义是否准确仍需人工确认。跨记录引用、唯一性和解析后的派生值仍由资料集解析与校验逻辑处理。

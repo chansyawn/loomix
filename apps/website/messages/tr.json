@@ -214,6 +214,7 @@
   "notice_unreleased": "İstemci verilerinde henüz yayımlanmamış veya oyuna eklenmemiş içerikler bulunabilir. Bunları açıklama niyetimiz yok. Böyle bir içerik görürseniz lütfen bize bildirin. Doğruladıktan hemen sonra kaldıracağız.",
   "notice_about": "{site}, hayranlar tarafından hazırlanan resmî olmayan bir Petit Planet vikisi ve araç koleksiyonudur. Şirket adları, ticari markalar ve ürünler ilgili sahiplerine aittir ve yalnızca tanımlama amacıyla kullanılır.",
   "notice_assets": "Oyuna ait görseller, animasyonlar, ses kayıtları ve özgün metinler yalnızca oyun bilgilerini sunmak ve açıklamak için kullanılır. Telif hakları Shanghai miHoYo Network Technology Co., Ltd. şirketine, bağlı şirketlerine veya ilgili hak sahiplerine aittir.",
+  "notice_open_data": "CC0 yalnızca özgün veriler ve derlemeler üzerindeki haklarımızı kapsar. Bunları kaynak göstermeden ticari amaçlarla da kullanabilirsiniz. Üçüncü taraf içerikleri kapsam dışındadır.",
   "notice_license": "Aksi belirtilmedikçe sitedeki diğer özgün içerikler aşağıdaki lisans kapsamında sunulur.",
   "list_empty": "{title} için veri yok",
   "list_no_matches": "{title} için eşleşen sonuçlar yok",

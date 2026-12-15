@@ -91,7 +91,7 @@ const config = defineConfig(({ mode, command }) => {
     plugins: lazyPlugins(async () => {
       // 任务发现也会加载本文件，资源与监控配置只在启动实际 Vite 环境时解析。
       const resources = resolveResourceConfig(mode);
-      const indexes = command === "build" ? await buildSiteIndex(resources) : [];
+      const indexes = command === "build" ? await buildSiteIndex(resources) : undefined;
       const proxy =
         command === "serve" && resources.source === "remote"
           ? resourceProxy(resources.resourceBaseUrl)
@@ -153,7 +153,7 @@ const config = defineConfig(({ mode, command }) => {
         tailwindcss(),
         mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
         tanstackStart({
-          pages: indexes.flatMap(prerenderPages),
+          pages: indexes?.pages.flatMap(prerenderPages) ?? [],
           prerender: {
             enabled: true,
             autoStaticPathsDiscovery: false,

@@ -1,4 +1,5 @@
 import { appManifestLocale } from "../src/features/install-app/manifest.ts";
+import { dataGuide, dataGuideHeader } from "../src/features/site-info/site.ts";
 import { locales } from "../src/features/localization/locales.ts";
 import { appManifestResponse } from "../src/features/install-app/manifest-response.ts";
 import {
@@ -39,7 +40,18 @@ function previewResponse(pathname: string, onlineBinding = binding): Response {
   }
   if (pathname === "/resource-binding.json") return Response.json(onlineBinding, { headers });
   if (pathname === "/robots.txt")
-    return new Response("Sitemap: https://loomix.fun/sitemap.xml", { headers });
+    return new Response(
+      "Content-Signal: search=yes, ai-input=yes, ai-train=yes\nSitemap: https://loomix.fun/sitemap.xml",
+      { headers },
+    );
+  if (pathname === "/datasets/schema.json")
+    return new Response("{}", {
+      headers: { ...headers, "content-type": "application/schema+json" },
+    });
+  if (pathname === "/README.md")
+    return new Response("CC0 1.0 https://loomix.fun/datasets.json", {
+      headers: { ...headers, "content-type": "text/markdown" },
+    });
   if (pathname.endsWith("/sitemap.xml")) {
     const paths =
       pathname === "/sitemap.xml"
@@ -54,10 +66,14 @@ function previewResponse(pathname: string, onlineBinding = binding): Response {
   const locale = locales.find((language) => pathname.split("/")[1] === language.toLowerCase());
   return new Response(
     locale
-      ? `<html lang="${locale}"><title>首页</title><link rel="canonical" href="https://loomix.fun${pathname}"><meta property="og:url" content="https://loomix.fun${pathname}"></html>`
+      ? `<html lang="${locale}"><title>首页</title><link rel="canonical" href="https://loomix.fun${pathname}"><link rel="describedby" href="/README.md" type="text/markdown" hreflang="en" title="${dataGuide.title}"><meta property="og:url" content="https://loomix.fun${pathname}"></html>`
       : null,
     {
-      headers: { ...headers, "content-type": locale ? "text/html" : "image/png" },
+      headers: {
+        ...headers,
+        "content-type": locale ? "text/html" : "image/png",
+        ...(locale && { link: dataGuideHeader }),
+      },
     },
   );
 }
@@ -76,6 +92,8 @@ test.each([
   "/zh-hans/omnidex",
   "/logo.png",
   "/robots.txt",
+  "/README.md",
+  "/datasets/schema.json",
   "/sitemap.xml",
   "/zh-hans/sitemap.xml",
 ])("rejects an unavailable Preview endpoint %s", async (pathname) => {
@@ -104,6 +122,16 @@ test.each([{ lang: "en" }, { name: "wrong" }, { short_name: "wrong" }, { start_u
     );
   },
 );
+
+test("响应头正确但 HTML 指向错误大小写的 README 时拒绝预览", async () => {
+  const request: typeof fetch = async (input) => {
+    const { pathname } = new URL(input instanceof Request ? input.url : input);
+    const response = previewResponse(pathname);
+    if (pathname !== "/zh-hans") return response;
+    return new Response((await response.text()).replace("/README.md", "/readme.md"), response);
+  };
+  await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow("缺少访问说明链接");
+});
 
 test("rejects HTML fallback responses for a static asset", async () => {
   const request = vi.fn<typeof fetch>().mockImplementation(async (input) => {
@@ -188,6 +216,8 @@ test("空详情和空图片的预览包以预览来源抽查各语言索引与�
         "/",
         "/logo.png",
         "/robots.txt",
+        "/README.md",
+        "/datasets/schema.json",
         "/sitemap.xml",
         "/zh-hans/sitemap.xml",
         "/zh-hans/omnidex",

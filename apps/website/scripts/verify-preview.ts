@@ -1,6 +1,6 @@
 import { m } from "../src/paraglide/messages.js";
 import { locales } from "../src/features/localization/locales.ts";
-import { site } from "../src/features/site-info/site.ts";
+import { dataGuide, dataGuideHeader, site } from "../src/features/site-info/site.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { verifyPublishedSamples } from "@loomix/resources/release";
 import type { PublishedResourceBinding } from "./resource-address-config.ts";
@@ -53,6 +53,12 @@ export async function verifyPreview(
     ...pages,
     { pathname: "/zh-hans/omnidex", contentType: "text/html", locale: "zh-Hans" as const },
     { pathname: "/robots.txt", contentType: "text/plain", locale: undefined },
+    { pathname: dataGuide.href, contentType: dataGuide.type, locale: undefined },
+    {
+      pathname: "/datasets/schema.json",
+      contentType: "application/schema+json",
+      locale: undefined,
+    },
     { pathname: "/sitemap.xml", contentType: "application/xml", locale: undefined },
     {
       pathname: "/zh-hans/sitemap.xml",
@@ -84,6 +90,18 @@ export async function verifyPreview(
       const origin = `https://${site.domain}`;
       if (locale && contentType === "text/html") {
         const html = await response.text();
+        if (
+          !response.headers.get("link")?.includes(dataGuideHeader) ||
+          !html
+            .split("</head>", 1)[0]
+            .match(/<link\b[^>]*>/gi)
+            ?.some((tag) =>
+              Object.entries(dataGuide).every(([key, value]) =>
+                tag.replace(/\bhreflang=/gi, "hrefLang=").includes(` ${key}="${value}"`),
+              ),
+            )
+        )
+          throw new Error(`Preview ${pathname} 缺少访问说明链接`);
         if (!html.includes(`<html lang="${locale}"`))
           throw new Error(`Preview ${pathname} is missing lang=${locale}`);
         if (
@@ -93,11 +111,18 @@ export async function verifyPreview(
         )
           throw new Error(`预览页面 ${pathname} 的标题或规范网址不正确`);
       }
-      if (
-        pathname === "/robots.txt" &&
-        !(await response.text()).includes(`Sitemap: ${origin}/sitemap.xml`)
-      )
-        throw new Error("robots.txt 缺少站点地图地址");
+      if (pathname === "/robots.txt") {
+        const robots = await response.text();
+        if (!robots.includes(`Sitemap: ${origin}/sitemap.xml`))
+          throw new Error("robots.txt 缺少站点地图地址");
+        if (!/^Content-Signal: search=yes, ai-input=yes, ai-train=yes$/m.test(robots))
+          throw new Error("robots.txt 缺少开放使用声明");
+      }
+      if (pathname === dataGuide.href) {
+        const guide = await response.text();
+        if (!guide.includes("CC0 1.0") || !guide.includes(`${origin}/datasets.json`))
+          throw new Error("访问说明缺少 CC0 声明或资料集索引");
+      }
       if (contentType === "application/xml") {
         const xml = await response.text();
         const expected = locale

@@ -39,9 +39,9 @@ const PurchaseOfferSourceSchema = z.strictObject({
 });
 export const PurchaseOfferSchema = z.strictObject({
   id: z.string().min(1),
-  shopId: ShopIdSchema,
-  deliveredItemId: IdSchema,
-  currencyItemId: IdSchema,
+  shopId: ShopIdSchema.clone(),
+  deliveredItemId: IdSchema.clone(),
+  currencyItemId: IdSchema.clone(),
   price: PurchasePriceSchema,
   note: z.string().trim().min(1).optional(),
   sources: PurchaseOfferSourceSchema.array().min(1).optional(),
