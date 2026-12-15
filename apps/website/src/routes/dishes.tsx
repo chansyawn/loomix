@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { usePageView, type PageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
@@ -14,7 +13,7 @@ export const Route = createFileRoute("/dishes")({
   search: { middlewares: [dishesSearchMiddleware] },
   loaderDeps: ({ search }) => ({ view: search.view }),
   loader: ({ deps }: { deps: unknown }): Promise<PageView<DishesTab>> =>
-    withNameSearch(loadDishes(dishesSearchSchema.parse(deps).view)),
+    loadDishes(dishesSearchSchema.parse(deps).view),
   pendingComponent: DishesLoading,
   errorComponent: DishesLoadError,
   component: DishesRoute,

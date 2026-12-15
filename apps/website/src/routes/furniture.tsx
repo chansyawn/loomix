@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { usePageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
@@ -13,7 +12,7 @@ export const Route = createFileRoute("/furniture")({
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: furnitureSearchSchema,
   search: { middlewares: [furnitureSearchMiddleware] },
-  loader: () => withNameSearch(loadFurniture()),
+  loader: () => loadFurniture(),
   pendingComponent: FurnitureLoading,
   errorComponent: FurnitureLoadError,
   component: FurnitureRoute,

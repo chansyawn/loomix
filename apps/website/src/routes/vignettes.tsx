@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { usePageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
@@ -12,7 +11,7 @@ export const Route = createFileRoute("/vignettes")({
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: vignetteSearchSchema,
   search: { middlewares: [vignetteSearchMiddleware] },
-  loader: () => withNameSearch(loadVignetteList()),
+  loader: () => loadVignetteList(),
   pendingComponent: VignetteListLoading,
   errorComponent: VignetteError,
   component: VignettesRoute,

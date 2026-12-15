@@ -44,7 +44,7 @@
 
 ### 搜索与阅读状态
 
-支持名称搜索的路由用 [withNameSearch](src/features/name-search/matcher.ts) 并行准备页面数据与当前语言的搜索能力。列表别名随页面资料提供，避免下载全站索引。全站搜索在打开时准备。
+名称搜索统一使用 `q` 参数和共享搜索框。中文页面直达拼音查询时，路由与水合流程按[匹配规则](src/features/name-search/matcher.ts)准备拼音能力，普通浏览无需等待。列表别名随页面资料提供，避免下载全站索引。全站搜索在打开时准备。
 
 - 需要分享或直接访问的查询条件与章节目标放入 URL，省略默认值和空条件。
 - 跨页面沿用的[列表布局偏好](src/features/wiki-pages/list-page/layout.ts)保存在本地。

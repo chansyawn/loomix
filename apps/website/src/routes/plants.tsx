@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { usePageView, type PageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
@@ -15,7 +14,7 @@ export const Route = createFileRoute("/plants")({
   search: { middlewares: [plantsSearchMiddleware] },
   loaderDeps: ({ search }) => ({ view: search.view }),
   loader: ({ deps }: { deps: unknown }): Promise<PageView<PlantsTab>> =>
-    withNameSearch(loadPlants(plantsSearchSchema.parse(deps).view)),
+    loadPlants(plantsSearchSchema.parse(deps).view),
   pendingComponent: PlantsLoading,
   errorComponent: PlantsLoadError,
   component: PlantsRoute,

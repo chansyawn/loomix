@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { usePageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
@@ -16,7 +15,7 @@ export const Route = createFileRoute("/starsea")({
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: starseaSearchSchema,
   search: { middlewares: [starseaSearchMiddleware] },
-  loader: () => withNameSearch(loadStarseaList()),
+  loader: () => loadStarseaList(),
   pendingComponent: StarseaListLoading,
   errorComponent: StarseaError,
   component: StarseaRoute,

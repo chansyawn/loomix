@@ -19,7 +19,20 @@ test.each(locales)("%s 默认入口与可见商店可读取构建产物", (local
   }
 });
 
+test.each(["?utm_source=ego&utm_medium=link", "?gclid=1&fbclid=2", "?q=&utm_campaign=a"])(
+  "仅跟踪参数或空搜索复用默认入口 %s",
+  (search) => {
+    const url = new URL(`/zh-hans/omnidex${search}`, "https://loomix.fun");
+    expect(prerenderFile("GET", url)).toBe("/_prerender/zh-hans/omnidex.html");
+    expect(prerenderFile("HEAD", url)).toBe("/_prerender/zh-hans/omnidex.html");
+  },
+);
+
 test.each([
+  "/zh-hans/omnidex?utm_source=ego&q=shougong",
+  "/zh-hans/omnidex?q=&q=abc",
+  "/zh-hans/omnidex?utm_unknown=1",
+  "/en/shops/glenns-goods?sort=name&gclid=123",
   "/",
   "/zh-hans",
   "/omnidex",

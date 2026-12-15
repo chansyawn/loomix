@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
@@ -12,7 +11,7 @@ import { PageLoadError } from "@/features/wiki-pages/page-states";
 export const Route = createFileRoute("/fertilizer")({
   validateSearch: fertilizerSearch,
   head: ({ match }) => staticPageHead(match.fullPath),
-  loader: () => withNameSearch(loadFertilizerData()),
+  loader: () => loadFertilizerData(),
   pendingComponent: FertilizerLoading,
   errorComponent: FertilizerError,
   component: FertilizerRoute,

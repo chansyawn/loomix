@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { usePageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
@@ -15,7 +14,7 @@ export const Route = createFileRoute("/clothing")({
   search: { middlewares: [clothingSearchMiddleware] },
   loaderDeps: ({ search }) => ({ view: search.view }),
   loader: ({ deps }: { deps: unknown }): ReturnType<typeof loadClothing> =>
-    withNameSearch(loadClothing(clothingSearchSchema.parse(deps).view)),
+    loadClothing(clothingSearchSchema.parse(deps).view),
   pendingComponent: ClothingLoading,
   errorComponent: ClothingLoadError,
   component: ClothingRoute,

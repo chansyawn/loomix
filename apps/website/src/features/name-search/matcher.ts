@@ -11,13 +11,28 @@ export async function prepareNameSearch() {
   try {
     matchPinyin = (await import("pinyin-pro")).match;
   } catch {
-    // 拼音分包不可用时仍允许文本搜索，下次进入搜索页面时重试。
+    // 拼音分包不可用时仍允许文本搜索，下次需要拼音时重试。
   }
 }
 
-export async function withNameSearch<Data>(data: Promise<Data>) {
-  const [result] = await Promise.all([data, prepareNameSearch()]);
-  return result;
+export function pinyinQuery(keyword: string) {
+  if (!keyword || !isChinese(getLocale())) return "";
+  const term = keyword
+    .normalize("NFKD")
+    .toLowerCase()
+    .replaceAll("u\u0308", "v")
+    .replace(/\p{Mark}|\s/gu, "");
+  return /^[a-z0-9]*[a-z][a-z0-9]*$/.test(term) ? term : "";
+}
+
+export function prepareQuerySearch(keyword: string) {
+  if (!matchPinyin && pinyinQuery(keyword)) return prepareNameSearch();
+}
+
+export function prepareRouteSearch({ location }: { location: { search: object } }) {
+  const keyword = "q" in location.search ? location.search.q : undefined;
+  if (typeof keyword === "string" || typeof keyword === "boolean")
+    return prepareQuerySearch(String(keyword));
 }
 
 export function createSearchNormalizer() {
@@ -43,15 +58,8 @@ export function prepareNameQuery(keyword: string) {
   const normalize = createSearchNormalizer();
   const term = normalize(keyword.trim());
   const initials = /^[\u1100-\u1112]+$/u.test(term);
-  const pinyin =
-    isChinese(getLocale()) && matchPinyin
-      ? keyword
-          .normalize("NFKD")
-          .toLowerCase()
-          .replaceAll("u\u0308", "v")
-          .replace(/\p{Mark}|\s/gu, "")
-      : "";
-  const match = /^[a-z0-9]*[a-z][a-z0-9]*$/.test(pinyin) ? matchPinyin : undefined;
+  const pinyin = pinyinQuery(keyword);
+  const match = pinyin ? matchPinyin : undefined;
   function matches(text: string) {
     if (text.includes(term)) return true;
     if (initials)

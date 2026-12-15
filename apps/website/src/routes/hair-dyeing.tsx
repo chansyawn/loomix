@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
@@ -10,7 +9,7 @@ import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/hair-dyeing")({
   head: ({ match }) => staticPageHead(match.fullPath),
-  loader: () => withNameSearch(loadHairDyeingData()),
+  loader: () => loadHairDyeingData(),
   pendingComponent: DyeingLoading,
   errorComponent: DyeingError,
   component: DyeingRoute,

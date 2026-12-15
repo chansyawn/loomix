@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
@@ -14,7 +13,7 @@ export const Route = createFileRoute("/omnidex")({
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: omnidexSearchSchema,
   search: { middlewares: [omnidexSearchMiddleware] },
-  loader: () => withNameSearch(loadOmnidexBrowse()),
+  loader: () => loadOmnidexBrowse(),
   pendingComponent: OmnidexLoading,
   errorComponent: OmnidexError,
   component: OmnidexRoute,

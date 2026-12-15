@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { m } from "@/paraglide/messages.js";
-import { withNameSearch } from "@/features/name-search/matcher";
 import { usePageView } from "@/features/resources/page-view";
 import { staticPageHead } from "@/features/site-seo/head";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
@@ -13,7 +12,7 @@ export const Route = createFileRoute("/construction")({
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: constructionSearch,
   search: { middlewares: [constructionMiddleware] },
-  loader: () => withNameSearch(loadConstruction()),
+  loader: () => loadConstruction(),
   pendingComponent: ConstructionLoading,
   errorComponent: () => (
     <PageLoadError title={m.list_load_error({ title: m.nav_construction() })} />

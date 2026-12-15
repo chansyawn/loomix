@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/shops/$shopSlug")({
   loader: ({ params }) => {
     const id = shopIdFromSlug(params.shopSlug);
     if (!id) throw notFound();
-    return withNameSearch(loadShop(id));
+    return loadShop(id);
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
