@@ -12,9 +12,9 @@
 
 `/assets/` 仅供带内容哈希的构建产物长期缓存。需要固定网址的文件放在 `public/` 的其他路径。
 
-公开页面通过 `Link` 响应头指向 [Loomix](public/agent-access.md) 的英文访问说明。调整数据授权时同步核对[网站声明](src/features/site-info/site-notice.tsx)。修改爬虫策略后检查线上 `/robots.txt`，确认边缘配置没有覆盖仓库中的声明。
+公开页面通过 HTTP `Link` 和 HTML `<link>` 指向网站的英文 `/README.md`。它由[资料集文档生成器](scripts/dataset-documents.ts)随 `/datasets.json` 和 `/datasets/schema.json` 一起生成，独立于仓库根 README。调整数据授权时同步核对[网站声明](src/features/site-info/site-notice.tsx)。修改爬虫策略后检查线上 `/robots.txt`，确认边缘配置没有覆盖仓库中的声明。
 
-`/datasets.json` 随站点地图一起生成。各语言的 `url` 跟随当前网站版本，`versionUrl` 指向该次发布的资料文件。需要复现结果时，使用同一份索引中的 `versionUrl` 下载并按 `sha256` 校验。
+索引中的 `url` 跟随当前网站版本，`versionUrl` 指向该次发布的资料文件。需要复现结果时，保存同一版本的索引和 Schema，使用 `versionUrl` 下载并按 `sha256` 校验。
 
 [wiki-pages](src/features/wiki-pages/) 提供共享页面布局和交互。[features](src/features/) 下的各功能负责自己的数据、展示内容和业务规则。
 

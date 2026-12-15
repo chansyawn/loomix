@@ -7,7 +7,7 @@ test.each(["loomix.fun", "pr-42.preview.loomix.fun"])("为 %s 的页面追加访
   });
   const result = withSiteHeaders(new Request(`https://${host}/zh-hans`), response);
   expect(result.headers.get("Link")).toBe(
-    '</logo.png>; rel=preload, </agent-access.md>; rel="describedby"',
+    '</logo.png>; rel=preload, </README.md>; rel="describedby"; type="text/markdown"; hreflang="en"; title="Loomix data guide for AI agents and developers: multilingual datasets, JSON Schema and download links"',
   );
   expect(result.headers.get("X-Robots-Tag")).toBe(host === "loomix.fun" ? null : "noindex");
 });

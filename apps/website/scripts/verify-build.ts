@@ -3,7 +3,8 @@ import { builtResourceBindingFile, verifyLocalBuiltResource } from "./built-reso
 import { localePrefix, locales, resourceLocale } from "../src/features/localization/locales.ts";
 import { datasetFile, WebsiteFileDigestSchema } from "@loomix/schema/website-resources";
 import { z } from "zod";
-import { site } from "../src/features/site-info/site.ts";
+import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
+import { dataGuide, site } from "../src/features/site-info/site.ts";
 import { canonicalUrl, pages } from "../src/features/site-seo/pages.ts";
 import { sitemapXml } from "../src/features/site-seo/sitemap.ts";
 import { prerenderFile } from "../src/features/site-seo/prerender.ts";
@@ -62,8 +63,12 @@ if (!existsSync(new URL(builtResourceBindingFile, client))) {
   throw new Error("Resource version file is missing from the client build");
 }
 const binding = await verifyLocalBuiltResource();
+const guide = readFileSync(new URL("README.md", client), "utf8");
 const index = z
   .object({
+    guideUrl: z.literal(`https://${site.domain}${dataGuide.href}`),
+    schemaUrl: z.literal(`https://${site.domain}/datasets/schema.json`),
+    datasetFormatVersion: z.literal(DATASET_FORMAT_VERSION),
     gameVersion: z.literal(binding.gameVersion),
     dataRevision: z.literal(binding.dataRevision),
     resourceRevision: z.literal(binding.resourceRevision),
@@ -76,11 +81,19 @@ const index = z
       .length(locales.length),
   })
   .parse(JSON.parse(readFileSync(new URL("datasets.json", client), "utf8")));
+const schema = JSON.parse(readFileSync(new URL("datasets/schema.json", client), "utf8"));
+if (
+  schema.$id !== index.schemaUrl ||
+  schema.properties.context.properties.formatVersion.const !== index.datasetFormatVersion ||
+  !guide.includes(`](${index.schemaUrl})`)
+)
+  throw new Error("公开资料说明、索引与 JSON Schema 不一致");
 for (const locale of locales) {
   const entry = index.datasets.find((item) => item.locale === locale);
   if (
     entry?.url !== `https://${site.domain}/datasets${localePrefix(locale)}.json` ||
-    entry.versionUrl !== `${binding.resourceBaseUrl}${datasetFile(resourceLocale(locale))}`
+    entry.versionUrl !== `${binding.resourceBaseUrl}${datasetFile(resourceLocale(locale))}` ||
+    !guide.includes(`](${entry.versionUrl})`)
   )
     throw new Error(`资料集索引条目不正确：${locale}`);
 }

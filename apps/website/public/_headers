@@ -7,9 +7,14 @@ https://:deployment.preview.loomix.fun/*
 /resource-binding.json
   Cache-Control: no-store
 
-/agent-access.md
+/README.md
   Content-Type: text/markdown; charset=utf-8
   Content-Language: en
+  Cache-Control: no-store
+
+/datasets/schema.json
+  Content-Type: application/schema+json
+  Cache-Control: no-store
 
 /datasets.json
   Cache-Control: no-store

@@ -5,7 +5,6 @@ import type { Plugin } from "vite-plus";
 import { readPublishedDocument, verifyPublishedManifest } from "@loomix/resources/release";
 import { ShopSchema } from "@loomix/schema/catalog";
 import {
-  datasetFile,
   decodeView,
   SearchIndexSchema,
   searchIndexFile,
@@ -21,8 +20,7 @@ import {
   type Locale,
 } from "../src/features/localization/locales.ts";
 import { shopCanonicalPath } from "../src/features/shops/location.ts";
-import { datasetPath } from "../src/features/resources/datasets.ts";
-import { site } from "../src/features/site-info/site.ts";
+import { datasetDocuments, documentTypes } from "./dataset-documents.ts";
 import { sitemapLocations, sitemapXml } from "../src/features/site-seo/sitemap.ts";
 import {
   localResourceManifest,
@@ -59,32 +57,11 @@ async function indexSource(resources: ResourceConfig) {
   }
 
   const files = new Map(manifest.views.files.map((file) => [file.path, file]));
-  return { files, languages: manifest.languages, source: manifest.source, read };
-}
-
-function datasetIndex(
-  { languages, source }: Awaited<ReturnType<typeof indexSource>>,
-  base: string,
-) {
-  const { gameVersion, dataRevision, resourceRevision } = source;
-  return JSON.stringify({
-    gameVersion,
-    dataRevision,
-    resourceRevision,
-    datasets: locales.map((locale) => {
-      const language = resourceLocale(locale);
-      return {
-        locale,
-        url: `https://${site.domain}${datasetPath(locale)}`,
-        versionUrl: `${base}${datasetFile(language)}`,
-        ...languages[language].dataset,
-      };
-    }),
-  });
+  return { files, manifest, publishedAt, read };
 }
 
 async function languageIndex(
-  { files, languages, read }: Awaited<ReturnType<typeof indexSource>>,
+  { files, manifest, read }: Awaited<ReturnType<typeof indexSource>>,
   locale: Locale,
 ) {
   const language = resourceLocale(locale);
@@ -93,7 +70,7 @@ async function languageIndex(
   const candidates = shops.map((view) => ({ view, file: files.get(viewFile(language, view))! }));
   const { view, file } = candidates.sort((left, right) => left.file.bytes - right.file.bytes)[0]!;
   const [index, document] = await Promise.all([
-    read(searchIndexFile(language), languages[language].searchIndex),
+    read(searchIndexFile(language), manifest.languages[language].searchIndex),
     read(file.path, file),
   ]);
   const { visibleShops } = shopList.parse(decodeView(document, language, view).data);
@@ -107,7 +84,7 @@ const sitemapPath = (locale: Locale) => `${localePrefix(locale)}/sitemap.xml`;
 export async function buildSiteIndex(resources: ResourceConfig) {
   const source = await indexSource(resources);
   return {
-    datasets: datasetIndex(source, resources.resourceBaseUrl),
+    documents: datasetDocuments(source.manifest, resources.resourceBaseUrl, source.publishedAt),
     pages: await Promise.all(locales.map((locale) => languageIndex(source, locale))),
   };
 }
@@ -120,24 +97,29 @@ export function siteIndex(
     name: "website-site-index",
     generateBundle() {
       if (this.environment.name !== "client" || !indexes) return;
-      this.emitFile({ type: "asset", fileName: "datasets.json", source: indexes.datasets });
+      for (const [pathname, source] of indexes.documents)
+        this.emitFile({ type: "asset", fileName: pathname.slice(1), source });
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemapXml() });
       for (const { locale, xml } of indexes.pages)
         this.emitFile({ type: "asset", fileName: sitemapPath(locale).slice(1), source: xml });
     },
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
-        const pathname = request.url?.split("?")[0];
+        const pathname = request.url?.split("?")[0] ?? "";
+        const contentType = documentTypes.get(pathname);
         const locale = locales.find((language) => pathname === sitemapPath(language));
-        if (!locale && pathname !== "/sitemap.xml" && pathname !== "/datasets.json") return next();
+        if (!locale && pathname !== "/sitemap.xml" && !contentType) return next();
         if (request.method !== "GET" && request.method !== "HEAD") {
           response.writeHead(405, { Allow: "GET, HEAD" }).end();
           return;
         }
         try {
-          if (pathname === "/datasets.json") {
-            response.setHeader("Content-Type", "application/json; charset=utf-8");
-            response.end(datasetIndex(await indexSource(resources), resources.resourceBaseUrl));
+          if (contentType) {
+            const { manifest, publishedAt } = await indexSource(resources);
+            response.setHeader("Content-Type", `${contentType}; charset=utf-8`);
+            response.end(
+              datasetDocuments(manifest, resources.resourceBaseUrl, publishedAt).get(pathname),
+            );
             return;
           }
           const xml = locale

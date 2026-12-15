@@ -13,6 +13,7 @@
     "./hair-dyeing": "./src/hair-dyeing/index.ts",
     "./assets": "./src/assets/index.ts",
     "./dataset": "./src/dataset/index.ts",
+    "./dataset/json-schema": "./src/dataset/json-schema.ts",
     "./release": "./src/release/index.ts",
     "./website-resources": "./src/website-resources/index.ts",
     "./common": "./src/common/identity.ts",

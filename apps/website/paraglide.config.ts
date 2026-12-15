@@ -17,7 +17,7 @@ export const paraglideOptions = {
     },
   ],
   routeStrategies: [
-    ...["/robots.txt", "/agent-access.md", "/monitoring"].map((match) => ({
+    ...["/robots.txt", "/README.md", "/monitoring"].map((match) => ({
       match,
       exclude: true as const,
     })),

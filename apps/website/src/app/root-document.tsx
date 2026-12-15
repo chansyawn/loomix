@@ -4,6 +4,7 @@ import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { ThemeModeContext, themeModeScript, useRootThemeMode } from "@/features/theme/theme-mode";
 import { appManifestPath } from "@/features/install-app/manifest";
+import { dataGuide } from "@/features/site-info/site";
 import stylesheet from "./styles.css?url";
 
 export function documentHead(notFound: boolean) {
@@ -18,6 +19,7 @@ export function documentHead(notFound: boolean) {
       },
     ],
     links: [
+      ...(!notFound ? [dataGuide] : []),
       { rel: "icon", type: "image/png", href: "/logo.png" },
       { rel: "manifest", href: appManifestPath(getLocale()) },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
