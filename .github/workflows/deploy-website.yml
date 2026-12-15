@@ -3,6 +3,9 @@ name: Deploy website
 on:
   push:
     branches: [master]
+    paths-ignore:
+      - infra/cloudflare/**
+      - .github/workflows/cloudflare.yml
   workflow_dispatch:
 
 permissions:

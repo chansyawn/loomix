@@ -16,7 +16,7 @@
 
 ## 正式发布
 
-合并到 `master` 后，[Deploy website](.github/workflows/deploy-website.yml) 自动验证并部署到 `https://loomix.fun`。手动重新部署可在 GitHub **Actions → Deploy website → Run workflow** 触发。
+[Deploy website](.github/workflows/deploy-website.yml) 将 `master` 部署到 `https://loomix.fun`。手动重新部署可在 GitHub **Actions → Deploy website → Run workflow** 触发。
 
 正式工作流按线上 `/production-assets.json` 合并旧标签页仍可能请求的分包。分包从最后一次随当前页面发布的版本被替换时起至少保留 7 天，到期后在下一次部署清除。
 
@@ -61,29 +61,23 @@ Sentry 的用户数按匿名标签页会话估算，禁用会话存储时仅在�
 
 回滚时一并恢复记录的网站代码和资源地址，部署后复核旧数据与图片。回收旧资源前核对在用版本和宽限期，见[网站资源管理](tools/resources/README.md#版本维护与清理)。
 
-## 资源域名与 CORS
+## Cloudflare 基础设施
 
-- Worker 的正式域名、预览域名和日志配置见 [wrangler.jsonc](apps/website/wrangler.jsonc)。
-- R2 桶 `loomix-assets` 使用 Standard 存储，通过 `assets.loomix.fun` 公开资源，最低 TLS 1.3，关闭 `r2.dev` 公网访问。桶的 CORS 允许 `https://loomix.fun` 和 `https://*.preview.loomix.fun` 发起 `GET`、`HEAD` 请求。
-- 在 `loomix.fun` 区域的 **Rules → Transform Rules → Modify Response Header** 配置 `Loomix public resource timing`。对 `assets.loomix.fun` 下 `/releases/` 的 `.json` 与 `/images/` 的 `.webp` 的 `GET`、`HEAD` 响应设置 `Timing-Allow-Origin: *`，供正式站和 PR 预览取得跨域资源网络时序。用带有网站 `Origin` 的 GET 抽查该响应头及原有 CORS 头。
-- 同处的 `Loomix JSON response Ray ID` 仅对上述 JSON 响应追加 `Access-Control-Expose-Headers: CF-Ray`，供浏览器在加载失败时读取响应标识。验收时一并核对该头和 `CF-Ray`。
+[Terraform](infra/cloudflare/) 只管理生产环境。合并后由维护者在可信的 `master` 检出中手动应用。[Wrangler](apps/website/wrangler.jsonc) 随网站发布 Worker。Worker 和 R2 自动生成的 DNS 记录不要重复接管。状态桶、令牌、监控查询和域名注册续费在控制台维护。
 
-### 资源边缘缓存
+### 生产变更
 
-在 Cloudflare 的 `loomix.fun` 区域维护资源域名的两条规则，保存后直接生效。
+在 `infra/cloudflare/` 执行 `terraform init -lockfile=readonly` 和 `terraform plan`，需在本地注入以下环境变量。
 
-- **`Loomix versioned JSON`** 在 **Caching → Cache Rules** 中设为 **Eligible for cache**。Edge TTL 遵循源站 `Cache-Control`，缺少该头时绕过缓存。Browser TTL 遵循源站，保留默认缓存键以区分 CORS 来源。每次发布使用新路径，发布校验所用的 `_complete.json` 保持 `no-store`。
-- **`共享 WebP 图片的 404 不缓存`** 在响应缓存规则中匹配 `assets.loomix.fun/images/*.webp` 的 `404`，设置 `Cache-Control: no-store`，以便缺失图片补发后立即可用。成功响应沿用对象的不可变缓存头。
+- `TF_VAR_account_id`、`TF_VAR_zone_id` 指向 `loomix.fun` 所属账户和区域，`AWS_ENDPOINT_URL_S3` 设为 `https://<账户 ID>.r2.cloudflarestorage.com`。
+- `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` 使用[私有状态桶](infra/cloudflare/backend.tf)专用的对象读写密钥。锁文件必须可删除，不要为状态和锁设置自动过期。
+- `CLOUDFLARE_API_TOKEN` 需要区域 DNS、Cache Settings、Zone Transform Rules、Zone Settings 只读权限。读取桶配置和 CORS 还需账户级 `Workers R2 Storage Read`，该权限可读取所有桶。
 
-JSON 规则表达式如下。
+变更前将 `terraform state pull` 的输出私密备份到状态桶之外。临时授予所需写权限，核对 `terraform apply` 的计划再确认。规则集按阶段整体更新，注意遗漏的规则、顺序和 `ref`。完成后撤回写权限，用 `terraform plan -detailed-exitcode` 确认退出码为 0。
 
-```text
-(http.host eq "assets.loomix.fun"
- and starts_with(http.request.uri.path, "/releases/")
- and ends_with(http.request.uri.path, ".json")
- and not ends_with(http.request.uri.path, "/_complete.json"))
-```
+### 排障与验收
 
-修改后，分别带正式站和活跃预览的 `Origin` 连续 GET 同一版本的 `zh-CN/omnidex/index.json`，确认出现 `CF-Cache-Status: HIT` 且 CORS 响应头匹配。从清单中选取一份 `zh-CN/omnidex/details/<分片起始 ID>.json` 抽查，再检查缺失 WebP 的 `404`，运行 `vp run resources verify` 校验发布标记和资源。
-
-排查用量时，Workers 看每日请求与 `exceededCpuTime`，R2 分开看用户回源相关的 `GetObject` 和发布校验使用的 `HeadObject`。
+- 状态意外为空时先检查后端和备份，停止应用。当前 Provider 无法导入已有 CORS 和 `r2.dev`，重新接管会覆盖线上配置。
+- 当前 Provider 不回读 `r2.dev`，删除声明也不会关闭公开访问。若[独立检查](infra/cloudflare/read-managed-domain.mjs)发现意外开启，在 R2 控制台关闭公共开发 URL 后重新运行计划。
+- 修改缓存或跨域规则后，分别带正式站和活跃预览的 `Origin` 重复请求同一版本 JSON，确认缓存命中后仍返回匹配的 CORS 头，浏览器能读取 `CF-Ray` 和资源计时。抽查缺失 WebP 的 `404` 未被缓存。
+- 排查用量时，Workers 看每日请求与 `exceededCpuTime`，R2 分开看用户回源相关的 `GetObject` 和发布校验使用的 `HeadObject`。
