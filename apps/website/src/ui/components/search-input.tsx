@@ -1,5 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { prepareNameSearch } from "@/features/name-search/matcher";
 import { useEffect, useRef } from "react";
 import { useSearchDraft } from "../hooks/use-search-draft";
 import { SearchIcon, XIcon } from "lucide-react";
@@ -41,7 +40,6 @@ export function SearchInput({
         aria-label={ariaLabel}
         placeholder={placeholder}
         value={draft}
-        onFocus={() => void prepareNameSearch()}
         onChange={(event) => change(event.currentTarget.value)}
         {...composition}
         disabled={disabled}
