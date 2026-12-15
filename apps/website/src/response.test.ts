@@ -1,6 +1,19 @@
 import { expect, test } from "vite-plus/test";
 import { withSiteHeaders } from "./response";
 
+test("页面通过 Server-Timing 传递当前请求的 Ray ID，保留已有时序", () => {
+  const request = new Request("https://loomix.fun/en/omnidex", {
+    headers: { "CF-Ray": "0123456789abcdef-SIN" },
+  });
+  const response = new Response("page", {
+    headers: { "Content-Type": "text/html", "Server-Timing": "ssr;dur=12" },
+  });
+  expect(withSiteHeaders(request, response).headers.get("Server-Timing")).toBe(
+    'ssr;dur=12, cf-ray;desc="0123456789abcdef-SIN"',
+  );
+  expect(withSiteHeaders(request, Response.json({})).headers.has("Server-Timing")).toBe(false);
+});
+
 test.each(["loomix.fun", "pr-42.preview.loomix.fun"])("为 %s 的页面追加访问说明", (host) => {
   const response = new Response("page", {
     headers: { "Content-Type": "text/html; charset=utf-8", Link: "</logo.png>; rel=preload" },

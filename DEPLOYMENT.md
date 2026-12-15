@@ -37,6 +37,12 @@ vp run website#release
 
 正式站浏览器将异常与性能数据发往同源 `POST /monitoring`，Worker 转发至 Sentry 的 `chansyawn/loomix-website`。在 Issues 和 Explore 中用 `release` 核对网站提交，用 `resource_release` 核对资源版本。Worker 自身的异常仍在 Cloudflare Observability 查看。
 
+在 Cloudflare Observability 的已保存查询中，用「Loomix · 正式站业务」分析排除上报请求后的调用量与 CPU 时间，用「Loomix · Sentry 隧道」核对转发状态。两者按正式站的完整上报地址区分，修改域名或上报路径时同步调整。
+
+Sentry 的用户数按匿名标签页会话估算，禁用会话存储时仅在当前页面有效。两端保留 URL 查询参数，Sentry 沿用 SDK 的敏感字段过滤。新增自由输入或凭证相关参数时先复核两端的采集范围。
+
+排查首屏或资料加载错误时，先看异常的 `resource` 上下文，再用 `cloudflare.document_ray` 核对首屏文档的 Worker 日志。`resource` 中的 `cloudflare.response_ray` 来自资料响应，浏览器缓存可能保留较早的值。未收到响应或浏览器未提供相应信息时，无法按该标识关联。
+
 在 GitHub Actions 仓库变量中设置正式项目的公开 `SENTRY_DSN`。正式构建检测到 DSN 后启用监控，使用当前检出的 Git 提交 SHA 作为 release。构建后单独使用 `SENTRY_AUTH_TOKEN`（组织 `org:ci` 权限）创建 release、上传源码映射并完成 release。凭证缺失或上传失败会中止发布。要停用监控，移除 DSN 并重新构建部署；恢复 DSN 后再次发布即可启用。
 
 在 GitHub Actions 仓库变量 `SENTRY_PREVIEW_DSN` 中填写 `chansyawn/loomix-website-validation` 的公开 DSN。每个同仓库 PR 的预览会自动上报到这个项目。在 Issues 中按 `environment:validation pr_number:123` 查找对应 PR 的错误，用 `release` 区分同一 PR 的不同构建。
@@ -60,6 +66,7 @@ vp run website#release
 - Worker 的正式域名、预览域名和日志配置见 [wrangler.jsonc](apps/website/wrangler.jsonc)。
 - R2 桶 `loomix-assets` 使用 Standard 存储，通过 `assets.loomix.fun` 公开资源，最低 TLS 1.3，关闭 `r2.dev` 公网访问。桶的 CORS 允许 `https://loomix.fun` 和 `https://*.preview.loomix.fun` 发起 `GET`、`HEAD` 请求。
 - 在 `loomix.fun` 区域的 **Rules → Transform Rules → Modify Response Header** 配置 `Loomix public resource timing`。对 `assets.loomix.fun` 下 `/releases/` 的 `.json` 与 `/images/` 的 `.webp` 的 `GET`、`HEAD` 响应设置 `Timing-Allow-Origin: *`，供正式站和 PR 预览取得跨域资源网络时序。用带有网站 `Origin` 的 GET 抽查该响应头及原有 CORS 头。
+- 同处的 `Loomix JSON response Ray ID` 仅对上述 JSON 响应追加 `Access-Control-Expose-Headers: CF-Ray`，供浏览器在加载失败时读取响应标识。验收时一并核对该头和 `CF-Ray`。
 
 ### 资源边缘缓存
 

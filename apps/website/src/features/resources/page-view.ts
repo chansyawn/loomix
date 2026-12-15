@@ -1,6 +1,7 @@
 import { createSerializationAdapter } from "@tanstack/react-router";
 import { viewFile, type ViewPath } from "@loomix/schema/website-resources";
 import { preload } from "react-dom";
+import { markResourcePhase } from "@/features/monitoring/trace-resource";
 import { resourceUrl } from "./reader";
 import { currentResourceLocale, readWebsiteView } from "./views";
 
@@ -23,6 +24,7 @@ export class PageView<Data> {
     try {
       this.result = { data: await readWebsiteView<Data>(this.path) };
     } catch (error) {
+      markResourcePhase(error, "hydration");
       this.result = { error };
     }
   }

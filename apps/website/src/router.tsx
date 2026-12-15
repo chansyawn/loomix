@@ -3,6 +3,7 @@ import { getClient, tanstackRouterBrowserTracingIntegration } from "@sentry/tans
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { monitoringPath } from "@/features/monitoring/path";
+import { markResourcePhase } from "@/features/monitoring/trace-resource";
 import { prepareRouteSearch } from "@/features/name-search/matcher";
 import { hydratePageViews } from "@/features/resources/page-view";
 import { tableScrollSelector, pageScrollSelector } from "@/features/site-shell/page-scroll";
@@ -17,6 +18,8 @@ export function getRouter() {
     rewrite: { input: ({ url }) => deLocalizeUrl(url), output: ({ url }) => localizeUrl(url) },
     defaultOnCatch: createClientOnlyFn(async (error: unknown, info: React.ErrorInfo) => {
       if (__WEBSITE_MONITORING__) {
+        const match = router.state.matches.find((candidate) => candidate.error === error);
+        if (match) markResourcePhase(error, match.preload ? "preload" : "navigation");
         const { captureRouteError } = await import("@/features/monitoring/instrument.client");
         captureRouteError(error, info);
       }
