@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import { usePageView } from "@/features/resources/page-view";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { loadFlowerBreeding } from "@/features/flowers/data";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/flowers")({
 });
 
 function FlowersRoute() {
-  const series = Route.useLoaderData();
+  const series = usePageView(Route.useLoaderData());
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   return (

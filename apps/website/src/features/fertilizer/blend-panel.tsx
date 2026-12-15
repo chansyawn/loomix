@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/ui/components/select";
-import type { loadFertilizerData } from "./data";
+import type { FertilizerData } from "./data";
 import {
   calculateFertilizer,
   effectUnlockLevel,
@@ -28,7 +28,6 @@ import {
   type IngredientSelection,
 } from "./model";
 
-type FertilizerData = Awaited<ReturnType<typeof loadFertilizerData>>;
 const formatPercent = () => new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 3 });
 const effectArc = "M 14.56 61 A 34 34 0 1 1 73.44 61";
 

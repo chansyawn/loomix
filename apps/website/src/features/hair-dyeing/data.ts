@@ -1,6 +1,6 @@
-import { readWebsiteView } from "@/features/resources/views";
+import { loadPageView } from "@/features/resources/page-view";
 import type { buildHairDyeingData } from "./model";
 
 export function loadHairDyeingData() {
-  return readWebsiteView<ReturnType<typeof buildHairDyeingData>>("hair-dyeing/index");
+  return loadPageView<ReturnType<typeof buildHairDyeingData>>("hair-dyeing/index");
 }

@@ -91,7 +91,7 @@ test("列表资料可独立传输，恢复后支持标签和拼音联合筛选",
   onTestFinished(() => {
     vi.unstubAllGlobals();
   });
-  const source = restoreOmnidexBrowse(structuredClone(await loadOmnidexBrowse()));
+  const source = restoreOmnidexBrowse(structuredClone((await loadOmnidexBrowse()).data));
   expect(source.tags.visibleOption(11)?.label).toBe("红色花朵");
   const { rows } = queryOmnidex(source, { ...emptyQuery(), q: "hc", tags: ["11"] });
   expect(rows.map((row) => row.name)).toEqual(["花材"]);

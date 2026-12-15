@@ -1,4 +1,5 @@
 import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/omnidex")({
   component: OmnidexRoute,
 });
 function OmnidexRoute() {
-  const data = restoreOmnidexBrowse(Route.useLoaderData()),
+  const data = restoreOmnidexBrowse(usePageView(Route.useLoaderData())),
     search = Route.useSearch(),
     navigate = Route.useNavigate();
   return (

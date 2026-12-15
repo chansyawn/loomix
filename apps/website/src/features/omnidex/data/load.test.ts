@@ -6,7 +6,7 @@ afterEach(() => vi.unstubAllGlobals());
 test("loads derived documents and keeps confirmed empty collections empty", async () => {
   const { loadFurniture } = await import("@/features/furniture/data");
   vi.stubGlobal("fetch", vi.fn(fixtureRequest(catalogFixture())));
-  await expect(loadFurniture()).resolves.toMatchObject({ items: [], sets: [] });
+  expect((await loadFurniture()).data).toMatchObject({ items: [], sets: [] });
 });
 
 test("未配置卡底时仍可读取外观卡资料和目标图标", async () => {
@@ -32,8 +32,8 @@ test("未配置卡底时仍可读取外观卡资料和目标图标", async () =>
   };
   vi.stubGlobal("fetch", vi.fn(fixtureRequest({ ...fixture, imageIndex })));
 
-  await expect(loadFurniture()).resolves.toMatchObject({ items: [{ id: 1, name: "木椅" }] });
-  await expect(loadClothing("appearances")).resolves.toMatchObject({
+  expect((await loadFurniture()).data).toMatchObject({ items: [{ id: 1, name: "木椅" }] });
+  expect((await loadClothing("appearances")).data).toMatchObject({
     appearances: [
       {
         id: 3,

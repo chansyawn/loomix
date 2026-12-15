@@ -1,4 +1,5 @@
 import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/hair-dyeing")({
 });
 
 function DyeingRoute() {
-  return <DyeingPage data={Route.useLoaderData()} />;
+  return <DyeingPage data={usePageView(Route.useLoaderData())} />;
 }
 
 function DyeingError() {

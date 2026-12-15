@@ -1,5 +1,5 @@
 import { searchAliases } from "@loomix/schema/website-resources";
-import { readWebsiteView } from "@/features/resources/views";
+import { loadPageView } from "@/features/resources/page-view";
 import { hasCatalogItemDetail, type OmnidexIndex } from "../data/omnidex";
 import { restoreOmnidexTagFilter } from "../filters/tags";
 import type { FilterOption } from "../filters/filter-types";
@@ -43,7 +43,7 @@ export function projectOmnidexBrowse(
 }
 
 export function loadOmnidexBrowse() {
-  return readWebsiteView<ReturnType<typeof projectOmnidexBrowse>>("omnidex/index");
+  return loadPageView<ReturnType<typeof projectOmnidexBrowse>>("omnidex/index");
 }
 
 export function restoreOmnidexBrowse({

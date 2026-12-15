@@ -1,8 +1,9 @@
 import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView, type PageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { loadPlants } from "@/features/plants/data";
+import { loadPlants, type PlantsTab } from "@/features/plants/data";
 import { PlantsPage } from "@/features/plants/page";
 import { plantsSearchMiddleware, plantsSearchSchema } from "@/features/plants/search";
 import { PlantsLoadError, PlantsLoading } from "@/features/plants/states";
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/plants")({
   validateSearch: plantsSearchSchema,
   search: { middlewares: [plantsSearchMiddleware] },
   loaderDeps: ({ search }) => ({ view: search.view }),
-  loader: ({ deps }: { deps: unknown }): ReturnType<typeof loadPlants> =>
+  loader: ({ deps }: { deps: unknown }): Promise<PageView<PlantsTab>> =>
     withNameSearch(loadPlants(plantsSearchSchema.parse(deps).view)),
   pendingComponent: PlantsLoading,
   errorComponent: PlantsLoadError,
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/plants")({
 });
 
 function PlantsRoute() {
-  const data = Route.useLoaderData();
+  const data = usePageView(Route.useLoaderData());
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 

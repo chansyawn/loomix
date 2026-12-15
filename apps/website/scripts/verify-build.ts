@@ -26,6 +26,8 @@ for (const locale of locales) {
     const html = readFileSync(new URL(asset.slice(1), client), "utf8");
     if (!html.includes(`<html lang="${locale}"`) || !html.includes(`rel="canonical" href="${url}"`))
       throw new Error(`预渲染页面的语言或规范网址不正确：${asset}`);
+    if (!/<link [^>]*rel="preload"[^>]*as="fetch"[^>]*crossorigin=/i.test(html))
+      throw new Error(`预渲染页面缺少完整资料预加载：${asset}`);
   }
 }
 if (

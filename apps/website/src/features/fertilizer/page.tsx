@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { FertilizerLayout, FertilizerColumns } from "./layout";
-import type { loadFertilizerData } from "./data";
+import type { FertilizerData } from "./data";
 import { BlendPanel } from "./blend-panel";
 import { IngredientPicker } from "./ingredient-picker";
 import {
@@ -13,8 +13,6 @@ import {
   type FertilizerSearch,
   type IngredientSelection,
 } from "./model";
-
-type FertilizerData = Awaited<ReturnType<typeof loadFertilizerData>>;
 
 export function FertilizerPage({
   data,

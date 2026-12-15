@@ -1,4 +1,5 @@
 import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { shopHead } from "@/features/site-seo/head";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/shops/$shopSlug")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
-    const { shop } = loaderData.currentShop;
+    const { shop } = loaderData;
     return shopHead(shopCanonicalPath(shop.id), shop.name);
   },
   pendingComponent: ShopLoading,
@@ -58,7 +59,7 @@ function ShopLoading() {
 }
 
 function ShopRoute() {
-  const view = Route.useLoaderData();
+  const view = usePageView(Route.useLoaderData().view);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   return (

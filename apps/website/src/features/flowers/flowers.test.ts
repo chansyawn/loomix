@@ -100,7 +100,7 @@ test("路由按系列 ID 切换，失效或非法参数回退，切换沿用已�
   await router.invalidate();
   const current = () => {
     const match = router.state.matches.find((entry) => entry.routeId === "/flowers");
-    return selectedFlowerSeries(match?.loaderData ?? [], match?.search.series)?.id;
+    return selectedFlowerSeries(match?.loaderData?.data ?? [], match?.search.series)?.id;
   };
   expect(current()).toBe(100);
   const initialRequests = request.mock.calls.length;

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { m } from "@/paraglide/messages.js";
 import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { staticPageHead } from "@/features/site-seo/head";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
@@ -24,7 +25,7 @@ function ConstructionRoute() {
   const navigate = Route.useNavigate();
   return (
     <ConstructionPage
-      data={Route.useLoaderData()}
+      data={usePageView(Route.useLoaderData())}
       search={Route.useSearch()}
       onSearchChange={(search, replace = false) =>
         navigate({ search, replace, resetScroll: shouldResetListScroll() })

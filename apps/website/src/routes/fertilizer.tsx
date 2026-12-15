@@ -1,4 +1,5 @@
 import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadFertilizerData } from "@/features/fertilizer/data";
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/fertilizer")({
 });
 
 function FertilizerRoute() {
-  return <FertilizerPage data={Route.useLoaderData()} search={Route.useSearch()} />;
+  return <FertilizerPage data={usePageView(Route.useLoaderData())} search={Route.useSearch()} />;
 }
 
 function FertilizerError() {

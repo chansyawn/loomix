@@ -2,7 +2,7 @@ import type { Dataset } from "@loomix/schema/dataset";
 import type { Catalog } from "@loomix/schema/catalog";
 import type { OmnidexIndex } from "@/features/omnidex/data/omnidex";
 import { purchasePriceSummary } from "@/features/omnidex/data/purchase-quotes";
-import { readWebsiteView } from "@/features/resources/views";
+import { loadPageView } from "@/features/resources/page-view";
 
 type Construction = Dataset["construction"];
 export type ConstructionView = "roads" | "decalGroups";
@@ -51,5 +51,5 @@ export function projectConstruction(data: Construction, index: OmnidexIndex) {
 export type ConstructionData = ReturnType<typeof projectConstruction>;
 export type Pattern = ConstructionData[ConstructionView][number];
 export function loadConstruction() {
-  return readWebsiteView<ConstructionData>("construction/index");
+  return loadPageView<ConstructionData>("construction/index");
 }

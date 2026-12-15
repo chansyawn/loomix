@@ -1,5 +1,5 @@
 import { projectTagFacet } from "@/features/omnidex/data/tag-facets";
-import { readWebsiteView } from "@/features/resources/views";
+import { loadPageView } from "@/features/resources/page-view";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
 import { conceptValues } from "@/features/omnidex/data/concept-images";
 import type { CreatureItem, CreatureSeries } from "./model";
@@ -49,6 +49,6 @@ export function projectCreatures({
   };
 }
 
-export async function loadCreatures() {
-  return readWebsiteView<ReturnType<typeof projectCreatures>>("creatures/index");
+export function loadCreatures() {
+  return loadPageView<ReturnType<typeof projectCreatures>>("creatures/index");
 }

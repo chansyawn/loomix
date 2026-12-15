@@ -1,6 +1,7 @@
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import type { Choice } from "@/features/omnidex/filters/filter-types";
 import { notFound } from "@tanstack/react-router";
+import { PageView } from "@/features/resources/page-view";
 import { readWebsiteView } from "@/features/resources/views";
 import { shopSlugs } from "@loomix/schema/website-resources";
 import {
@@ -187,10 +188,11 @@ export function selectShop({ shops }: ShopData, shopId: ShopId) {
 }
 
 export async function loadShop(id: ShopId) {
+  const path = `shops/${shopSlugs[id]}` as const;
   const { currentShop, visibleShops } = await readWebsiteView<{
     currentShop: ShopView | null;
     visibleShops: Shop[];
-  }>(`shops/${shopSlugs[id]}`);
+  }>(path);
   if (!currentShop) throw notFound();
-  return { currentShop, visibleShops };
+  return { shop: currentShop.shop, view: new PageView(path, { currentShop, visibleShops }) };
 }

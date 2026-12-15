@@ -11,7 +11,7 @@ import { SearchInput } from "@/ui/components/search-input";
 import { SortControl } from "@/features/wiki-pages/list-page/sort-control";
 import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import type { ListSort } from "@/features/wiki-pages/list-page/sort";
-import type { loadFertilizerData } from "./data";
+import type { FertilizerData } from "./data";
 import {
   fertilizerEffectLabels,
   ingredientSort,
@@ -20,7 +20,6 @@ import {
   type IngredientSelection,
 } from "./model";
 
-type FertilizerData = Awaited<ReturnType<typeof loadFertilizerData>>;
 type Source = FertilizerData["items"] extends Map<number, infer T> ? T : never;
 
 const gap = 8;
