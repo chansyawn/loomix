@@ -19,7 +19,7 @@ export const Route = createFileRoute("/construction_/$kind/$id")({
     const id = detailId(params.id);
     const { kind } = params;
     if (id === null || (kind !== "road" && kind !== "decal-group")) throw notFound();
-    const data = await loadConstruction();
+    const { data } = await loadConstruction();
     const pattern = data[kind === "road" ? "roads" : "decalGroups"].find(
       (entry) => entry.id === id && entry.unlockItemId === null,
     );

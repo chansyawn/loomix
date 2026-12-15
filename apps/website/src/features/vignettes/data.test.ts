@@ -5,7 +5,7 @@ import { loadVignetteDetail, loadVignetteList } from "./data";
 
 test("小栖地列表只请求一份派生文档", async () => {
   const request = vi.fn(fixtureRequest(catalogFixture()));
-  await expect(loadVignetteList(request)).resolves.toEqual([]);
+  expect((await loadVignetteList(request)).data).toEqual([]);
   expect(request).toHaveBeenCalledExactlyOnceWith(
     expect.stringMatching(/\/vignettes\/index\.json$/),
   );

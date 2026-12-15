@@ -15,11 +15,30 @@ interface GridProps<T> {
   cardSize: CardSize;
 }
 
+export function CardGrid<T>({ rows, getKey, renderCard, layout }: Omit<GridProps<T>, "cardSize">) {
+  return (
+    <div className={layout.className}>
+      {rows.map((row) => (
+        <div key={getKey(row)} className="min-w-0 [&>div]:h-full">
+          {renderCard(row)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function VirtualGrid<T>(props: GridProps<T>) {
   const { container, geometry } = useScrollGeometry<HTMLDivElement>();
   return (
     <div ref={container}>
-      {geometry && geometry.width > 0 && <VirtualRows {...props} geometry={geometry} />}
+      {geometry && geometry.width > 0 ? (
+        <VirtualRows {...props} geometry={geometry} />
+      ) : (
+        <CardGrid
+          {...props}
+          rows={props.rows.slice(0, 4 * (props.layout.breakpoints.length + 1))}
+        />
+      )}
     </div>
   );
 }

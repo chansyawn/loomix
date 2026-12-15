@@ -1,4 +1,4 @@
-import { readWebsiteView } from "@/features/resources/views";
+import { loadPageView } from "@/features/resources/page-view";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import { flowerBreedingSeries } from "@/features/plants/flower-breeding-series";
@@ -22,5 +22,5 @@ export function projectFlowerBreeding(catalog: Catalog, imageIndex: ImageIndex) 
 }
 
 export function loadFlowerBreeding() {
-  return readWebsiteView<ReturnType<typeof projectFlowerBreeding>>("flowers/index");
+  return loadPageView<ReturnType<typeof projectFlowerBreeding>>("flowers/index");
 }

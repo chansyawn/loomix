@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import type { CardSize, GridLayout } from "./grid-layout";
 import type { ListLayout } from "./layout";
 import { ListTable } from "./table";
-import { VirtualGrid } from "./virtual-grid";
+import { CardGrid, VirtualGrid } from "./virtual-grid";
 
 export function ListResults<T extends object>({
   layout,
@@ -33,12 +33,6 @@ export function ListResults<T extends object>({
     );
 
   return (
-    <div className={grid.className}>
-      {table.rows.map((row) => (
-        <div key={table.getRowId(row)} className="min-w-0 [&>div]:h-full">
-          {renderCard(row)}
-        </div>
-      ))}
-    </div>
+    <CardGrid rows={table.rows} layout={grid} getKey={table.getRowId} renderCard={renderCard} />
   );
 }

@@ -1,5 +1,5 @@
 import { projectTagFacet } from "@/features/omnidex/data/tag-facets";
-import { readWebsiteView } from "@/features/resources/views";
+import { loadPageView } from "@/features/resources/page-view";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
 import type { IngredientItem } from "@/features/omnidex/data/entry";
 import type { FurnitureItem, FurnitureMaterialUse, FurnitureSet } from "./model";
@@ -60,6 +60,6 @@ export function indexFurnitureUses(data: FurnitureData) {
   return furnitureUsesByMaterialId;
 }
 
-export async function loadFurniture() {
-  return readWebsiteView<FurnitureList>("furniture/index");
+export function loadFurniture() {
+  return loadPageView<FurnitureList>("furniture/index");
 }

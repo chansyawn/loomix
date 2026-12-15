@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
-import { createMemoryHistory, createRouter } from "@tanstack/react-router";
+import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { catalogFixture, fixtureRequest } from "@/features/omnidex/data/fixture";
 import { plantsDetail } from "@/features/plants/detail";
 import { omnidexDetailFixture, imageIndexFixture } from "@/features/omnidex/data/fixture";
 import { flowerBreedingSeries } from "@/features/plants/flower-breeding-series";
 import { plantItemFixture, plantSeriesFixture, plantsDataFixture } from "@/features/plants/fixture";
-import { routeTree } from "@/routeTree.gen";
+import { getRouter } from "@/router";
 import { projectFlowerBreeding } from "./data";
 import { selectedFlowerSeries } from "./search";
 
@@ -40,10 +40,9 @@ const resources = catalogFixture({
 });
 
 function flowersRouter(href: string) {
-  return createRouter({
-    routeTree,
-    history: createMemoryHistory({ initialEntries: [href] }),
-  });
+  const router = getRouter();
+  router.update({ history: createMemoryHistory({ initialEntries: [href] }) });
+  return router;
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -101,7 +100,7 @@ test("路由按系列 ID 切换，失效或非法参数回退，切换沿用已�
   await router.invalidate();
   const current = () => {
     const match = router.state.matches.find((entry) => entry.routeId === "/flowers");
-    return selectedFlowerSeries(match?.loaderData ?? [], match?.search.series)?.id;
+    return selectedFlowerSeries(match?.loaderData?.data ?? [], match?.search.series)?.id;
   };
   expect(current()).toBe(100);
   const initialRequests = request.mock.calls.length;

@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { catalogSection, detailHead } from "@/features/site-seo/head";
 import { m } from "@/paraglide/messages.js";
@@ -22,7 +21,7 @@ export const Route = createFileRoute("/neighbors_/$id")({
     },
   },
   loader: async ({ params }) => {
-    const detail = await withNameSearch(loadNeighborDetail(params.id));
+    const detail = await loadNeighborDetail(params.id);
     const navigation: DetailNavigationData = { title: detail.neighbor.name };
     return { detail, navigation };
   },

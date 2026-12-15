@@ -1,4 +1,4 @@
-import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -9,20 +9,19 @@ import { ClothingLoading, ClothingLoadError } from "@/features/clothing/states";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/clothing")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: clothingSearchSchema,
   search: { middlewares: [clothingSearchMiddleware] },
   loaderDeps: ({ search }) => ({ view: search.view }),
   loader: ({ deps }: { deps: unknown }): ReturnType<typeof loadClothing> =>
-    withNameSearch(loadClothing(clothingSearchSchema.parse(deps).view)),
+    loadClothing(clothingSearchSchema.parse(deps).view),
   pendingComponent: ClothingLoading,
   errorComponent: ClothingLoadError,
   component: ClothingRoute,
 });
 
 function ClothingRoute() {
-  const data = Route.useLoaderData();
+  const data = usePageView(Route.useLoaderData());
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 

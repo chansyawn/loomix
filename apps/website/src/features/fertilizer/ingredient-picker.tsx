@@ -11,7 +11,7 @@ import { SearchInput } from "@/ui/components/search-input";
 import { SortControl } from "@/features/wiki-pages/list-page/sort-control";
 import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import type { ListSort } from "@/features/wiki-pages/list-page/sort";
-import type { loadFertilizerData } from "./data";
+import type { FertilizerData } from "./data";
 import {
   fertilizerEffectLabels,
   ingredientSort,
@@ -20,12 +20,12 @@ import {
   type IngredientSelection,
 } from "./model";
 
-type FertilizerData = Awaited<ReturnType<typeof loadFertilizerData>>;
 type Source = FertilizerData["items"] extends Map<number, infer T> ? T : never;
 
 const gap = 8;
 const minTileWidth = 240;
 const tileHeight = 56;
+const initialTileCount = 36;
 
 export function IngredientPicker({
   data,
@@ -139,32 +139,31 @@ function IngredientGrid({
     gap,
     overscan: 4,
   });
+  const rows = virtualizer.getVirtualItems();
+  const first = width ? rows[0] : undefined;
+  const start = first ? first.index * columns : 0;
+  const count = first ? rows.length * columns : initialTileCount;
   return (
     <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto rounded-2xl">
-      <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
-        {width > 0 &&
-          virtualizer.getVirtualItems().map((row) => (
-            <div
-              key={row.key}
-              data-index={row.index}
-              className="absolute inset-x-0 top-0 grid gap-2"
-              style={{
-                transform: `translateY(${row.start}px)`,
-                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-              }}
-            >
-              {results.slice(row.index * columns, (row.index + 1) * columns).map((source) => (
-                <IngredientTile
-                  key={source.id}
-                  source={source}
-                  icons={icons}
-                  count={counts.get(source.id)}
-                  disabled={full && !counts.has(source.id)}
-                  onToggle={onToggle}
-                />
-              ))}
-            </div>
-          ))}
+      <div
+        className="grid content-start"
+        style={{
+          gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minTileWidth}px), 1fr))`,
+          gap,
+          height: first ? virtualizer.getTotalSize() : undefined,
+          paddingTop: first?.start,
+        }}
+      >
+        {results.slice(start, start + count).map((source) => (
+          <IngredientTile
+            key={source.id}
+            source={source}
+            icons={icons}
+            count={counts.get(source.id)}
+            disabled={full && !counts.has(source.id)}
+            onToggle={onToggle}
+          />
+        ))}
       </div>
     </div>
   );

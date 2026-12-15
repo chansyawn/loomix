@@ -62,7 +62,7 @@ export function resolveSiteNavigation({ location, matches }: RouterState, hydrat
   const match = matches.at(-1);
   const navigation = match?.staticData.siteNavigation;
   const loaderData = match?.loaderData;
-  const data =
+  const data: DetailNavigationData | undefined =
     navigation && loaderData && typeof loaderData === "object" && "navigation" in loaderData
       ? loaderData.navigation
       : undefined;

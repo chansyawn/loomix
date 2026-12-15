@@ -1,5 +1,9 @@
 /// <reference types="vite-plugin-svgr/client" />
 
+declare module "cloudflare:workers" {
+  export const env: { ASSETS: { fetch(request: Request): Promise<Response> } };
+}
+
 declare const __WEBSITE_MONITORING__: {
   dsn: string;
   origin: string;
@@ -10,8 +14,3 @@ declare const __WEBSITE_MONITORING__: {
 } | null;
 
 declare const __WEBSITE_RESOURCE_BINDING__: import("../scripts/resource-address-config").ResourceBinding;
-
-declare const __WEBSITE_SHOPS__: Record<
-  import("./features/localization/locales").Locale,
-  Pick<import("@loomix/schema/catalog").Shop, "id" | "name">[]
-> | null;

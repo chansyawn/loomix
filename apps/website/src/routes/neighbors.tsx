@@ -1,4 +1,4 @@
-import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadNeighbors } from "@/features/neighbors/data";
@@ -8,17 +8,16 @@ import { NeighborsLoading, NeighborsError } from "@/features/neighbors/states";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/neighbors")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: neighborsSearchSchema,
   search: { middlewares: [neighborsSearchMiddleware] },
-  loader: () => withNameSearch(loadNeighbors()),
+  loader: () => loadNeighbors(),
   pendingComponent: NeighborsLoading,
   errorComponent: NeighborsError,
   component: NeighborsRoute,
 });
 function NeighborsRoute() {
-  const data = Route.useLoaderData();
+  const data = usePageView(Route.useLoaderData());
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   return (

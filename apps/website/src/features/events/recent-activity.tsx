@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { Link } from "@tanstack/react-router";
+import { Link, useLoaderData } from "@tanstack/react-router";
 import { CalendarDaysIcon, ChevronRightIcon } from "lucide-react";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
@@ -30,13 +30,11 @@ const statusVariants = {
 } as const;
 
 export function RecentActivity() {
-  const now = useEventClock();
-  const birthdays = useResource(loadBirthdays);
-  const entries =
-    now === null
-      ? []
-      : recentEntries(siteEvents, birthdays?.status === "ready" ? birthdays.value : [], now);
-  const loading = now === null || birthdays?.status === "loading";
+  const initial = useLoaderData({ from: "/" });
+  const now = useEventClock(initial.now);
+  const birthdays = useResource(initial.birthdays === null ? loadBirthdays : undefined);
+  const data = initial.birthdays ?? (birthdays?.status === "ready" ? birthdays.value : null);
+  const entries = recentEntries(siteEvents, data ?? [], now);
 
   return (
     <section
@@ -97,10 +95,10 @@ export function RecentActivity() {
           </ItemGroup>
         </div>
       )}
-      {entries.length === 0 && loading && (
+      {entries.length === 0 && birthdays?.status === "loading" && (
         <Skeleton className="min-h-12" role="status" aria-label={m.loading_activity()} />
       )}
-      {entries.length === 0 && now !== null && birthdays?.status === "ready" && (
+      {entries.length === 0 && data && (
         <Empty>
           <EmptyHeader>
             <EmptyTitle>{m.no_recent_activity()}</EmptyTitle>

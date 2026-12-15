@@ -3,8 +3,18 @@ import { builtResourceBindingFile } from "./built-resource.ts";
 import { localePrefix, locales } from "../src/features/localization/locales.ts";
 import { canonicalUrl, pages } from "../src/features/site-seo/pages.ts";
 import { sitemapXml } from "../src/features/site-seo/sitemap.ts";
+import { prerenderFile } from "../src/features/site-seo/prerender.ts";
 
 const client = new URL("../dist/client/", import.meta.url);
+if (existsSync(new URL("../public/assets/", import.meta.url)))
+  throw new Error("长期缓存目录仅供构建产物使用，请勿在 public/assets 中放置静态文件");
+for (const file of readdirSync(new URL("assets/", client), {
+  recursive: true,
+  withFileTypes: true,
+})) {
+  if (!file.isDirectory() && !/-[\w-]{8}\.\w+$/.test(file.name))
+    throw new Error(`长期缓存的静态资源缺少文件名哈希：${file.name}`);
+}
 if (readFileSync(new URL("sitemap.xml", client), "utf8") !== sitemapXml())
   throw new Error("站点地图索引与支持语言不一致");
 for (const locale of locales) {
@@ -19,6 +29,15 @@ for (const locale of locales) {
     sitemapXml(urls) !== xml
   )
     throw new Error(`站点地图缺少页面或语言前缀不正确：${file}`);
+  for (const url of urls) {
+    const asset = prerenderFile("GET", new URL(url));
+    if (!asset) continue;
+    const html = readFileSync(new URL(asset.slice(1), client), "utf8");
+    if (!html.includes(`<html lang="${locale}"`) || !html.includes(`rel="canonical" href="${url}"`))
+      throw new Error(`预渲染页面的语言或规范网址不正确：${asset}`);
+    if (!/<link [^>]*rel="preload"[^>]*as="fetch"[^>]*crossorigin=/i.test(html))
+      throw new Error(`预渲染页面缺少完整资料预加载：${asset}`);
+  }
 }
 if (
   readdirSync(client, { encoding: "utf8", recursive: true }).some((file) => file.endsWith(".map"))

@@ -1,4 +1,4 @@
-import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -9,18 +9,17 @@ import { CreaturesLoading, CreaturesLoadError } from "@/features/creatures/state
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/creatures")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: creaturesSearchSchema,
   search: { middlewares: [creaturesSearchMiddleware] },
-  loader: () => withNameSearch(loadCreatures()),
+  loader: () => loadCreatures(),
   pendingComponent: CreaturesLoading,
   errorComponent: CreaturesLoadError,
   component: CreaturesRoute,
 });
 
 function CreaturesRoute() {
-  const data = Route.useLoaderData();
+  const data = usePageView(Route.useLoaderData());
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 

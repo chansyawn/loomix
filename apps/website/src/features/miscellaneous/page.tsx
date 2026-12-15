@@ -1,5 +1,5 @@
 import { OmnidexList } from "@/features/omnidex/list";
-import type { loadMiscellaneous } from "./data";
+import type { projectMiscellaneous } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { queryMiscellaneous } from "./query";
 import { emptyQuery } from "./search";
@@ -14,7 +14,7 @@ export function MiscellaneousPage({
   search,
   onSearchChange,
 }: {
-  data: Awaited<ReturnType<typeof loadMiscellaneous>>;
+  data: ReturnType<typeof projectMiscellaneous>;
   search: MiscellaneousSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {

@@ -1,4 +1,4 @@
-import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadStarseaList } from "@/features/starsea/data";
@@ -12,18 +12,17 @@ import { StarseaError, StarseaListLoading } from "@/features/starsea/states";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/starsea")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: starseaSearchSchema,
   search: { middlewares: [starseaSearchMiddleware] },
-  loader: () => withNameSearch(loadStarseaList()),
+  loader: () => loadStarseaList(),
   pendingComponent: StarseaListLoading,
   errorComponent: StarseaError,
   component: StarseaRoute,
 });
 
 function StarseaRoute() {
-  const data = Route.useLoaderData();
+  const data = usePageView(Route.useLoaderData());
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   return (

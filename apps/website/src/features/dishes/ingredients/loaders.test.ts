@@ -55,7 +55,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("ingredient data loading", () => {
   it("loads the ingredient tab from its own document", async () => {
     const request = setupResources();
-    const dishes = await loadDishes("ingredients");
+    const { data: dishes } = await loadDishes("ingredients");
     expect(dishes.rows).toHaveLength(3);
     expect(dishes.rows.every((row) => row.recipeCount === 1)).toBe(true);
     expect(request).toHaveBeenCalledTimes(1);

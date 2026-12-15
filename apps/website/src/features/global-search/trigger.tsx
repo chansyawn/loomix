@@ -1,4 +1,3 @@
-import { prepareNameSearch } from "@/features/name-search/matcher";
 import { m } from "@/paraglide/messages.js";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { lazyRouteComponent } from "@tanstack/react-router";
@@ -15,7 +14,7 @@ export function GlobalSearch() {
   async function show() {
     previous.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    await Promise.all([Panel.preload?.(), prepareNameSearch()]);
+    await Panel.preload?.();
     setOpen(true);
   }
   useEffect(() => {

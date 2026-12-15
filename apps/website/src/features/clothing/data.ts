@@ -1,5 +1,5 @@
 import { projectTagFacet } from "@/features/omnidex/data/tag-facets";
-import { readWebsiteView } from "@/features/resources/views";
+import { loadPageView } from "@/features/resources/page-view";
 import { clothingViewPaths } from "@loomix/schema/website-resources";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
 import type {
@@ -103,8 +103,6 @@ export function projectClothingView(
   };
 }
 
-export async function loadClothing(
-  view: View,
-): Promise<ClothingData & { viewCounts?: Record<View, number> }> {
-  return readWebsiteView<ReturnType<typeof projectClothingView>>(clothingViewPaths[view]);
+export function loadClothing(view: View) {
+  return loadPageView<ReturnType<typeof projectClothingView>>(clothingViewPaths[view]);
 }

@@ -1,4 +1,4 @@
-import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadMiscellaneous } from "@/features/miscellaneous/data";
@@ -11,18 +11,17 @@ import { MiscellaneousLoadError, MiscellaneousLoading } from "@/features/miscell
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/miscellaneous")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: miscellaneousSearchSchema,
   search: { middlewares: [miscellaneousSearchMiddleware] },
-  loader: () => withNameSearch(loadMiscellaneous()),
+  loader: () => loadMiscellaneous(),
   pendingComponent: MiscellaneousLoading,
   errorComponent: MiscellaneousLoadError,
   component: MiscellaneousRoute,
 });
 
 function MiscellaneousRoute() {
-  const data = Route.useLoaderData();
+  const data = usePageView(Route.useLoaderData());
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 

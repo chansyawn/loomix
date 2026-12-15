@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { catalogSection, detailHead } from "@/features/site-seo/head";
 import { m } from "@/paraglide/messages.js";
@@ -22,7 +21,7 @@ export const Route = createFileRoute("/vignettes_/$id")({
     },
   },
   loader: async ({ params }) => {
-    const entry = await withNameSearch(loadVignetteDetail(params.id));
+    const entry = await loadVignetteDetail(params.id);
     const navigation: DetailNavigationData = { title: entry.name };
     return { entry, navigation };
   },

@@ -1,6 +1,18 @@
 import { expect, test } from "vite-plus/test";
-import { createNameMatcher } from "./matcher";
+import { createNameMatcher, pinyinQuery } from "./matcher";
 import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
+
+test.each([
+  ["", ""],
+  ["手工", ""],
+  ["１２３", ""],
+  ["番qie", ""],
+  ["ＦＡＮ qié", "fanqie"],
+  ["lǜdǎo", "lvdao"],
+  ["A2", "a2"],
+])("根据实际匹配规则判断是否需要拼音 %s", (keyword, expected) => {
+  expect(pinyinQuery(keyword)).toBe(expected);
+});
 
 test("土耳其语搜索分别匹配带点和不带点的 I", ({ onTestFinished }) => {
   const original = getLocale;
@@ -56,6 +68,7 @@ test("切换语言后不使用中文拼音，韩文初声必须连续", ({ onTes
   const original = getLocale;
   onTestFinished(() => overwriteGetLocale(original));
   overwriteGetLocale(() => "ja");
+  expect(pinyinQuery("gzt")).toBe("");
   expect(createNameMatcher("gzt")("工作台")).toBe(false);
   expect(createNameMatcher("ㅅㄱ")("사나과")).toBe(false);
   expect(createNameMatcher("か")("が")).toBe(false);

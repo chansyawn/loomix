@@ -1,5 +1,5 @@
 import { itemAliases } from "@/features/omnidex/data/listed-items";
-import { readWebsiteView } from "@/features/resources/views";
+import { loadPageView } from "@/features/resources/page-view";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import { hasCatalogItemDetail, type Catalog } from "@loomix/schema/catalog";
 import type { FertilizerBlend } from "@loomix/schema/fertilizer-blend";
@@ -88,6 +88,8 @@ export function projectFertilizerItem(
   };
 }
 
+export type FertilizerData = ReturnType<typeof projectFertilizerData>;
+
 export function loadFertilizerData() {
-  return readWebsiteView<ReturnType<typeof projectFertilizerData>>("fertilizer/index");
+  return loadPageView<FertilizerData>("fertilizer/index");
 }

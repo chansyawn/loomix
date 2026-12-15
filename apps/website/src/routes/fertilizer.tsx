@@ -1,4 +1,4 @@
-import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadFertilizerData } from "@/features/fertilizer/data";
@@ -9,17 +9,16 @@ import { staticPageHead } from "@/features/site-seo/head";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 
 export const Route = createFileRoute("/fertilizer")({
-  ssr: false,
   validateSearch: fertilizerSearch,
   head: ({ match }) => staticPageHead(match.fullPath),
-  loader: () => withNameSearch(loadFertilizerData()),
+  loader: () => loadFertilizerData(),
   pendingComponent: FertilizerLoading,
   errorComponent: FertilizerError,
   component: FertilizerRoute,
 });
 
 function FertilizerRoute() {
-  return <FertilizerPage data={Route.useLoaderData()} search={Route.useSearch()} />;
+  return <FertilizerPage data={usePageView(Route.useLoaderData())} search={Route.useSearch()} />;
 }
 
 function FertilizerError() {

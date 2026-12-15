@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { m } from "@/paraglide/messages.js";
 import { catalogSection, detailHead } from "@/features/site-seo/head";
 import { stockCategoryLabel } from "@/features/plants/stock-category";
@@ -40,9 +39,7 @@ export const Route = createFileRoute("/omnidex_/$id")({
     pending: import.meta.env.SSR ? undefined : prepareOmnidexEntry(params.id),
   }),
   loader: async ({ context, params }) => {
-    const detail = await withNameSearch(
-      (context.pending ?? prepareOmnidexEntry(params.id)).request,
-    );
+    const detail = await (context.pending ?? prepareOmnidexEntry(params.id)).request;
     const navigation: DetailNavigationData = {
       title: detail.entry.name,
       activePath: detail.defaultReturnLocation?.to,

@@ -10,6 +10,8 @@
 
 [app](src/app/) 组装根文档、全局样式和 Provider。[routes](src/routes/) 接入 URL、加载器和 HTTP 入口，路由树自动生成。[ui](src/ui/) 提供基础组件。
 
+`/assets/` 仅供带内容哈希的构建产物长期缓存。需要固定网址的文件放在 `public/` 的其他路径。
+
 [wiki-pages](src/features/wiki-pages/) 提供共享页面布局和交互。[features](src/features/) 下的各功能负责自己的数据、展示内容和业务规则。
 
 全站配色、字体和圆角在[全局样式入口](src/app/styles.css)维护。功能专属样式与页面放在一起，需要参与全局样式编译时由全局入口导入。
@@ -22,7 +24,9 @@
 
 公开静态入口在[页面定义](src/features/site-seo/pages.ts)中登记本地化标题和描述，路由使用 `staticPageHead`。新增动态详情时，在服务端加载可序列化的详情数据，核对初始 HTML 的正文和 `canonical`，并检查[分语言站点地图](src/features/site-seo/sitemap.ts)只列出实际可访问的独立页面。Search Console 只需提交根索引 `/sitemap.xml`。
 
-构建时从绑定的资料版本生成静态站点地图和服务端商店摘要。远程构建需要能访问资源发布域名。若[站点索引](scripts/site-index.ts)校验失败，先核对发布清单和对应语言的资源文件，修复后重新构建。
+构建时从绑定的资料版本生成静态站点地图并预渲染公共入口。远程构建需要能访问资源发布域名。若[站点索引](scripts/site-index.ts)校验失败，先核对发布清单和对应语言的资源文件，修复后重新构建。
+
+新路由默认使用 SSR。仅依赖语言和绑定资料版本的公共页面可加入[预渲染清单](src/features/site-seo/prerender.ts)。页面若需要按时间或用户生成首屏，先移出清单。预渲染文件由 Worker 按请求选取，避免静态资源按路径匹配时忽略查询参数。用生产构建预览分别直开默认地址和带筛选条件的地址，确认初始正文与 URL 一致。
 
 [站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动，仅在表格或操作面板需要独立滚动时使用 `fill` 占满可用高度。
 
@@ -32,13 +36,17 @@
 
 向[共享列表](src/features/wiki-pages/list-page/)提供筛选控件、表格列和卡片内容。卡片和表格共用查询结果。带分类页签和多选筛选器的图鉴列表复用[图鉴列表](src/features/omnidex/list.tsx)。
 
+列表与工具页通过 [loadPageView 和 usePageView](src/features/resources/page-view.ts) 加载和读取完整资料。服务端输出首屏正文、总数和资料预加载链接，水合时只传递资料路径。浏览器并行加载同一版本的 JSON 与脚本，资料就绪后接管已有页面，后续导航复用资料缓存。页面标题等需要在路由 `head` 中访问的少量字段可随加载结果单独传递。不要将完整资料再放入其他加载结果字段。
+
+虚拟列表在服务端和浏览器首次渲染时使用相同的首屏范围，测量后再按实际容器滚动。验收时直接打开带筛选条件的地址，核对初始 HTML 中的结果和水合后的滚动、布局切换。慢网下检查接管前输入的搜索词是否自动生效，阻断资料请求后检查重试是否恢复。
+
 参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 中声明菜单选中项和返回链接，由加载器提供标题。跨详情跳转复用[关联链接](src/features/entry-relations/links.tsx)，保留最初的列表来源。新增列表时检查[来源路径](src/features/entry-relations/list-origin.ts)，为直接访问详情的用户提供默认返回入口。
 
 目录只用于页内定位。配方、获取和用途即使指向同一物品也可能表达不同关系，按业务语义去重。
 
 ### 搜索与阅读状态
 
-支持名称搜索的路由用 [withNameSearch](src/features/name-search/matcher.ts) 并行准备页面数据与当前语言的搜索能力。列表别名随页面资料提供，避免下载全站索引。全站搜索在打开时准备。
+名称搜索统一使用 `q` 参数和共享搜索框。中文页面直达拼音查询时，路由与水合流程按[匹配规则](src/features/name-search/matcher.ts)准备拼音能力，普通浏览无需等待。列表别名随页面资料提供，避免下载全站索引。全站搜索在打开时准备。
 
 - 需要分享或直接访问的查询条件与章节目标放入 URL，省略默认值和空条件。
 - 跨页面沿用的[列表布局偏好](src/features/wiki-pages/list-page/layout.ts)保存在本地。

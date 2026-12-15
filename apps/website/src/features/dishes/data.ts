@@ -1,4 +1,4 @@
-import { readOmnidexTab } from "@/features/resources/views";
+import { loadPageView, type PageView } from "@/features/resources/page-view";
 import type { OmnidexTabDocument } from "@loomix/schema/website-resources";
 import type { View } from "./search";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
@@ -131,6 +131,6 @@ export function projectDishesView<V extends View>(data: DishesBrowserData, view:
   });
 }
 
-export function loadDishes<V extends View>(view: V): Promise<DishesTab<V>> {
-  return readOmnidexTab(`dishes/${view}`);
+export function loadDishes<V extends View>(view: V): Promise<PageView<DishesTab<V>>> {
+  return loadPageView<DishesTab<V>>(`dishes/${view}`);
 }

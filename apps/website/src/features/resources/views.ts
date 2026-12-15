@@ -8,8 +8,6 @@ import {
   omnidexDetailId,
   parseOmnidexShard,
   viewFile,
-  type OmnidexTabDocument,
-  type OmnidexTabPath,
   type ViewPath,
   type WebsiteViewLocale,
 } from "@loomix/schema/website-resources";
@@ -62,10 +60,4 @@ export function readWebsiteView<T>(viewPath: ViewPath, request: typeof fetch = f
     },
     request,
   );
-}
-
-export function readOmnidexTab<Path extends OmnidexTabPath>(
-  path: Path,
-): Promise<OmnidexTabDocument<Path>> {
-  return readWebsiteView<OmnidexTabDocument<Path>>(path);
 }

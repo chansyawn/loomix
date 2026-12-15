@@ -1,4 +1,4 @@
-import { withNameSearch } from "@/features/name-search/matcher";
+import { usePageView } from "@/features/resources/page-view";
 import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -9,18 +9,17 @@ import { FurnitureLoading, FurnitureLoadError } from "@/features/furniture/state
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/furniture")({
-  ssr: false,
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: furnitureSearchSchema,
   search: { middlewares: [furnitureSearchMiddleware] },
-  loader: () => withNameSearch(loadFurniture()),
+  loader: () => loadFurniture(),
   pendingComponent: FurnitureLoading,
   errorComponent: FurnitureLoadError,
   component: FurnitureRoute,
 });
 
 function FurnitureRoute() {
-  const data = Route.useLoaderData();
+  const data = usePageView(Route.useLoaderData());
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 

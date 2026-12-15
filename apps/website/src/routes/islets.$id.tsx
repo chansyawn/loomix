@@ -1,4 +1,3 @@
-import { withNameSearch } from "@/features/name-search/matcher";
 import { listOriginPath } from "@/features/entry-relations/list-origin";
 import { m } from "@/paraglide/messages.js";
 import { catalogSection, detailHead } from "@/features/site-seo/head";
@@ -24,7 +23,7 @@ export const Route = createFileRoute("/islets/$id")({
     pending: import.meta.env.SSR ? undefined : isletDetailRequest(params.id),
   }),
   loader: async ({ context, params }) => {
-    const islet = await withNameSearch((context.pending ?? isletDetailRequest(params.id)).request);
+    const islet = await (context.pending ?? isletDetailRequest(params.id)).request;
     const navigation: DetailNavigationData = { title: islet.name };
     return { islet, navigation };
   },

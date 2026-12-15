@@ -51,7 +51,7 @@ function previewResponse(pathname: string, onlineBinding = binding): Response {
   }
   if (pathname === "/")
     return new Response(null, { status: 307, headers: { location: "/zh-hant" } });
-  const locale = locales.find((language) => pathname === `/${language.toLowerCase()}`);
+  const locale = locales.find((language) => pathname.split("/")[1] === language.toLowerCase());
   return new Response(
     locale
       ? `<html lang="${locale}"><title>首页</title><link rel="canonical" href="https://loomix.fun${pathname}"><meta property="og:url" content="https://loomix.fun${pathname}"></html>`
@@ -71,20 +71,24 @@ test.each(["http://example.com", "https://user@example.com"])(
   },
 );
 
-test.each(["/zh-hans", "/logo.png", "/robots.txt", "/sitemap.xml", "/zh-hans/sitemap.xml"])(
-  "rejects an unavailable Preview endpoint %s",
-  async (pathname) => {
-    const request = vi.fn<typeof fetch>().mockImplementation(async (input) => {
-      const url = new URL(input instanceof Request ? input.url : input);
-      return url.pathname === pathname
-        ? new Response(null, { status: 503 })
-        : previewResponse(url.pathname);
-    });
-    await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow(
-      `Preview ${pathname} returned HTTP 503`,
-    );
-  },
-);
+test.each([
+  "/zh-hans",
+  "/zh-hans/omnidex",
+  "/logo.png",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/zh-hans/sitemap.xml",
+])("rejects an unavailable Preview endpoint %s", async (pathname) => {
+  const request = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    return url.pathname === pathname
+      ? new Response(null, { status: 503 })
+      : previewResponse(url.pathname);
+  });
+  await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow(
+    `Preview ${pathname} returned HTTP 503`,
+  );
+});
 
 test.each([{ lang: "en" }, { name: "wrong" }, { short_name: "wrong" }, { start_url: "/" }])(
   "拒绝日语应用清单中的错误字段 %j",
@@ -145,7 +149,7 @@ test.each([
     return previewResponse(url.pathname, { ...binding, ...patch });
   });
   await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow("资源绑定不符");
-  expect(request).toHaveBeenCalledTimes(locales.length * 2 + 6);
+  expect(request.mock.lastCall?.[0]).toEqual(new URL("/resource-binding.json", previewOrigin));
 });
 
 test("空详情和空图片的预览包以预览来源抽查各语言索引与列表", async () => {
@@ -186,6 +190,7 @@ test("空详情和空图片的预览包以预览来源抽查各语言索引与�
         "/robots.txt",
         "/sitemap.xml",
         "/zh-hans/sitemap.xml",
+        "/zh-hans/omnidex",
         ...locales.flatMap((locale) => [
           `/${locale.toLowerCase()}`,
           `/${locale.toLowerCase()}/manifest.webmanifest`,
