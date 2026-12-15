@@ -25,6 +25,7 @@ type Source = FertilizerData["items"] extends Map<number, infer T> ? T : never;
 const gap = 8;
 const minTileWidth = 240;
 const tileHeight = 56;
+const initialTileCount = 36;
 
 export function IngredientPicker({
   data,
@@ -134,35 +135,34 @@ function IngredientGrid({
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
     count: Math.ceil(results.length / columns),
     getScrollElement: () => scroller.current,
-    initialRect: { width: minTileWidth, height: 512 },
     estimateSize: () => tileHeight,
     gap,
     overscan: 4,
   });
+  const rows = virtualizer.getVirtualItems();
+  const first = width ? rows[0] : undefined;
+  const start = first ? first.index * columns : 0;
+  const count = first ? rows.length * columns : initialTileCount;
   return (
     <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto rounded-2xl">
-      <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
-        {virtualizer.getVirtualItems().map((row) => (
-          <div
-            key={row.key}
-            data-index={row.index}
-            className="absolute inset-x-0 top-0 grid gap-2"
-            style={{
-              transform: `translateY(${row.start}px)`,
-              gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-            }}
-          >
-            {results.slice(row.index * columns, (row.index + 1) * columns).map((source) => (
-              <IngredientTile
-                key={source.id}
-                source={source}
-                icons={icons}
-                count={counts.get(source.id)}
-                disabled={full && !counts.has(source.id)}
-                onToggle={onToggle}
-              />
-            ))}
-          </div>
+      <div
+        className="grid content-start"
+        style={{
+          gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minTileWidth}px), 1fr))`,
+          gap,
+          height: first ? virtualizer.getTotalSize() : undefined,
+          paddingTop: first?.start,
+        }}
+      >
+        {results.slice(start, start + count).map((source) => (
+          <IngredientTile
+            key={source.id}
+            source={source}
+            icons={icons}
+            count={counts.get(source.id)}
+            disabled={full && !counts.has(source.id)}
+            onToggle={onToggle}
+          />
         ))}
       </div>
     </div>

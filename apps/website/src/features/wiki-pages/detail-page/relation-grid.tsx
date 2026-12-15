@@ -1,13 +1,25 @@
 import { relationGrid } from "@/features/entry-relations/grid";
 import { m } from "@/paraglide/messages.js";
 import { ChevronDownIcon } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { cn } from "@/ui/lib/utils";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
 import { filterRelations, relationSearchThreshold } from "@/features/entry-relations/model";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { useReadingState } from "./reading-state";
 import { DetailChapter, type DetailSection } from "./chapter";
+
+const collapsedRows = 4;
+const columnVisibility = [
+  { item: "", toggle: "" },
+  { item: "@max-[24.5rem]:hidden", toggle: "@min-[24.5rem]:hidden" },
+  { item: "@max-[37rem]:hidden", toggle: "@min-[37rem]:hidden" },
+  { item: "@max-[49.5rem]:hidden", toggle: "@min-[49.5rem]:hidden" },
+];
+
+function visibilityForCount(count: number) {
+  return columnVisibility[Math.ceil(count / collapsedRows) - 1];
+}
 
 export function RelationGrid({
   id,
@@ -20,26 +32,13 @@ export function RelationGrid({
     { expanded: false, keyword: "" },
     id,
   );
-  const [columns, setColumns] = useState(1);
-
-  const gridRef = useRef<HTMLUListElement>(null);
-  const visibleCount = 4 * columns;
   const searchable = items.length >= relationSearchThreshold;
   const search = searchable ? keyword.trim() : "";
   const filtered = filterRelations(items, search);
-  const visible = search || expanded ? filtered : items.slice(0, visibleCount);
+  const collapsed = !search && !expanded;
+  const visible = collapsed ? items.slice(0, collapsedRows * columnVisibility.length) : filtered;
 
   const toggleLabel = expanded ? m.collapse() : m.expand();
-
-  useLayoutEffect(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
-    const measure = () => setColumns(getComputedStyle(grid).gridTemplateColumns.split(" ").length);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(grid);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <DetailChapter
@@ -62,8 +61,9 @@ export function RelationGrid({
             />
           )}
 
-          {!search && items.length > visibleCount && (
+          {!search && items.length > collapsedRows && (
             <Button
+              className={visibilityForCount(items.length)?.toggle}
               type="button"
               size="sm"
               variant="ghost"
@@ -87,9 +87,12 @@ export function RelationGrid({
       )}
     >
       <div className="grid min-w-0 gap-3">
-        <ul ref={gridRef} className={relationGrid.standard}>
-          {visible.map(({ key, ...item }) => (
-            <li key={key} className="min-w-0">
+        <ul className={relationGrid.standard}>
+          {visible.map(({ key, ...item }, index) => (
+            <li
+              key={key}
+              className={cn("min-w-0", collapsed && visibilityForCount(index + 1).item)}
+            >
               <GameplayRelationItem {...item} />
             </li>
           ))}
