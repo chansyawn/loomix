@@ -1,6 +1,6 @@
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { paraglideOptions } from "./paraglide.config.ts";
-import { defineConfig } from "vite-plus";
+import { defineConfig, type Plugin } from "vite-plus";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 
@@ -10,7 +10,7 @@ import svgr from "vite-plugin-svgr";
 import { lazyPlugins } from "vite-plus";
 import { localResources } from "./scripts/local-resources.ts";
 import { resourceProxy } from "./scripts/resource-proxy.ts";
-import { siteIndex } from "./scripts/site-index.ts";
+import { buildSiteIndex, siteIndex } from "./scripts/site-index.ts";
 import {
   localResourceBinding,
   requireRemoteResources,
@@ -24,6 +24,7 @@ import {
   WEBSITE_RESOURCE_FORMAT_VERSION,
 } from "@loomix/schema/website-resources";
 import { websiteMonitoring } from "./scripts/monitoring-config.ts";
+import { prerenderPages } from "./src/features/site-seo/prerender.ts";
 
 const config = defineConfig(({ mode, command }) => {
   return {
@@ -73,9 +74,10 @@ const config = defineConfig(({ mode, command }) => {
     },
     test: { setupFiles: ["./src/features/name-search/setup.ts"] },
     resolve: { tsconfigPaths: true },
-    plugins: lazyPlugins(() => {
+    plugins: lazyPlugins(async () => {
       // 任务发现也会加载本文件，资源与监控配置只在启动实际 Vite 环境时解析。
       const resources = resolveResourceConfig(mode);
+      const indexes = command === "build" ? await buildSiteIndex(resources) : [];
       const proxy =
         command === "serve" && resources.source === "remote"
           ? resourceProxy(resources.resourceBaseUrl)
@@ -129,14 +131,25 @@ const config = defineConfig(({ mode, command }) => {
               source: JSON.stringify(requireRemoteResources(resources)),
             });
           },
-        },
-        siteIndex(resources),
+        } satisfies Plugin,
+        siteIndex(resources, indexes),
         resources.source === "local" &&
           localResources(resources.directory, resources.resourceRoot, resources.packageId),
         paraglideVitePlugin(paraglideOptions),
         tailwindcss(),
         mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
-        tanstackStart(),
+        tanstackStart({
+          pages: indexes.flatMap(prerenderPages),
+          prerender: {
+            enabled: true,
+            autoStaticPathsDiscovery: false,
+            crawlLinks: false,
+            concurrency: 4,
+            failOnError: true,
+            retryCount: 2,
+            headers: { Accept: "text/html" },
+          },
+        }),
         svgr(),
         viteReact({ compiler: true }),
         ...(monitoring?.plugins ?? []),

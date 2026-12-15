@@ -73,23 +73,26 @@ async function languageIndex(
     read(file.path, file),
   ]);
   const { visibleShops } = shopList.parse(decodeView(document, language, view).data);
-  const urls = sitemapLocations(
-    locale,
-    SearchIndexSchema.parse(index),
-    visibleShops.map(({ id }) => shopCanonicalPath(id)),
-  );
-  return { locale, xml: sitemapXml(urls) };
+  const shopPaths = visibleShops.map(({ id }) => shopCanonicalPath(id));
+  const urls = sitemapLocations(locale, SearchIndexSchema.parse(index), shopPaths);
+  return { locale, shopPaths, xml: sitemapXml(urls) };
 }
 
 const sitemapPath = (locale: Locale) => `${localePrefix(locale)}/sitemap.xml`;
 
-export function siteIndex(resources: ResourceConfig): Plugin {
+export async function buildSiteIndex(resources: ResourceConfig) {
+  const source = await indexSource(resources);
+  return Promise.all(locales.map((locale) => languageIndex(source, locale)));
+}
+
+export function siteIndex(
+  resources: ResourceConfig,
+  indexes: Awaited<ReturnType<typeof buildSiteIndex>>,
+): Plugin {
   return {
     name: "website-site-index",
-    async generateBundle() {
+    generateBundle() {
       if (this.environment.name !== "client") return;
-      const source = await indexSource(resources);
-      const indexes = await Promise.all(locales.map((locale) => languageIndex(source, locale)));
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemapXml() });
       for (const { locale, xml } of indexes)
         this.emitFile({ type: "asset", fileName: sitemapPath(locale).slice(1), source: xml });

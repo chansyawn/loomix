@@ -3,6 +3,7 @@ import { builtResourceBindingFile } from "./built-resource.ts";
 import { localePrefix, locales } from "../src/features/localization/locales.ts";
 import { canonicalUrl, pages } from "../src/features/site-seo/pages.ts";
 import { sitemapXml } from "../src/features/site-seo/sitemap.ts";
+import { prerenderFile } from "../src/features/site-seo/prerender.ts";
 
 const client = new URL("../dist/client/", import.meta.url);
 if (readFileSync(new URL("sitemap.xml", client), "utf8") !== sitemapXml())
@@ -19,6 +20,13 @@ for (const locale of locales) {
     sitemapXml(urls) !== xml
   )
     throw new Error(`站点地图缺少页面或语言前缀不正确：${file}`);
+  for (const url of urls) {
+    const asset = prerenderFile("GET", new URL(url));
+    if (!asset) continue;
+    const html = readFileSync(new URL(asset.slice(1), client), "utf8");
+    if (!html.includes(`<html lang="${locale}"`) || !html.includes(`rel="canonical" href="${url}"`))
+      throw new Error(`预渲染页面的语言或规范网址不正确：${asset}`);
+  }
 }
 if (
   readdirSync(client, { encoding: "utf8", recursive: true }).some((file) => file.endsWith(".map"))

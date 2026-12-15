@@ -51,6 +51,7 @@ export async function verifyPreview(
   });
   for (const { pathname, contentType, locale } of [
     ...pages,
+    { pathname: "/zh-hans/omnidex", contentType: "text/html", locale: "zh-Hans" as const },
     { pathname: "/robots.txt", contentType: "text/plain", locale: undefined },
     { pathname: "/sitemap.xml", contentType: "application/xml", locale: undefined },
     {

@@ -1,13 +1,7 @@
-import { m } from "@/paraglide/messages.js";
-import { Suspense } from "react";
-import { lazyRouteComponent, Link } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
+import { RecentActivity } from "@/features/events/recent-activity";
 import { desktopApps } from "./desktop-items";
 import styles from "./desktop-grid.module.css";
-
-const RecentActivity = lazyRouteComponent(
-  () => import("@/features/events/recent-activity"),
-  "RecentActivity",
-);
 
 export function DesktopGrid() {
   return (
@@ -34,11 +28,7 @@ export function DesktopGrid() {
           </Link>
         ))}
         <div className={`${styles.activity} overflow-clip rounded-2xl`}>
-          <Suspense
-            fallback={<div className="h-full animate-pulse bg-card" aria-label={m.loading()} />}
-          >
-            <RecentActivity />
-          </Suspense>
+          <RecentActivity />
         </div>
       </div>
     </div>

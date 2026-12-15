@@ -22,7 +22,9 @@
 
 公开静态入口在[页面定义](src/features/site-seo/pages.ts)中登记本地化标题和描述，路由使用 `staticPageHead`。新增动态详情时，在服务端加载可序列化的详情数据，核对初始 HTML 的正文和 `canonical`，并检查[分语言站点地图](src/features/site-seo/sitemap.ts)只列出实际可访问的独立页面。Search Console 只需提交根索引 `/sitemap.xml`。
 
-构建时从绑定的资料版本生成静态站点地图。远程构建需要能访问资源发布域名。若[站点索引](scripts/site-index.ts)校验失败，先核对发布清单和对应语言的资源文件，修复后重新构建。
+构建时从绑定的资料版本生成静态站点地图并预渲染公共入口。远程构建需要能访问资源发布域名。若[站点索引](scripts/site-index.ts)校验失败，先核对发布清单和对应语言的资源文件，修复后重新构建。
+
+新路由默认使用 SSR。仅依赖语言和绑定资料版本的公共页面可加入[预渲染清单](src/features/site-seo/prerender.ts)。页面若需要按时间或用户生成首屏，先移出清单。预渲染文件由 Worker 按请求选取，避免静态资源按路径匹配时忽略查询参数。用生产构建预览分别直开默认地址和带筛选条件的地址，确认初始正文与 URL 一致。
 
 [站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动，仅在表格或操作面板需要独立滚动时使用 `fill` 占满可用高度。
 
