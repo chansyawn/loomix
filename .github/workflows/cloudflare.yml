@@ -24,7 +24,7 @@ defaults:
 env:
   TF_IN_AUTOMATION: "true"
   TF_VAR_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-  TF_VAR_zone_id: ${{ vars.TF_ZONE_ID }}
+  TF_VAR_zone_id: ${{ vars.CLOUDFLARE_ZONE_ID }}
   STATE_BUCKET: s3://loomix-terraform-state
   AWS_DEFAULT_REGION: auto
   AWS_REQUEST_CHECKSUM_CALCULATION: when_required

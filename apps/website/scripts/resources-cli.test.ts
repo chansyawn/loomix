@@ -14,8 +14,8 @@ import { staticViewPaths } from "@loomix/schema/website-resources";
 const cli = fileURLToPath(new URL("./resources-cli.ts", import.meta.url));
 const env = { ...process.env };
 delete env.CLOUDFLARE_ACCOUNT_ID;
-delete env.R2_ACCESS_KEY_ID;
-delete env.R2_SECRET_ACCESS_KEY;
+delete env.R2_ASSETS_ACCESS_KEY_ID;
+delete env.R2_ASSETS_SECRET_ACCESS_KEY;
 
 test("帮助列出全部子命令且无需凭证", () => {
   const result = spawnSync(process.execPath, [cli, "--help"], { env, encoding: "utf8" });
