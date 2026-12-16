@@ -26,6 +26,7 @@ export function RelationGrid({
   title,
   headingId,
   relations: items,
+  hint,
 }: Extract<DetailSection, { relations: readonly unknown[] }>) {
   const [{ expanded, keyword }, setGrid] = useReadingState(
     "grid",
@@ -95,6 +96,7 @@ export function RelationGrid({
       )}
     >
       <div className="grid min-w-0 gap-3">
+        {hint && <p className="text-xs/relaxed text-muted-foreground">{hint}</p>}
         {Array.from(groups, ([id, entries]) => (
           <div key={id ?? "default"} className="grid min-w-0 gap-2">
             {entries[0]?.group?.label && (

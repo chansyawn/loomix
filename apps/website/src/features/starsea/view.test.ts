@@ -231,11 +231,13 @@ test("学名命中保留物品，探索数量按星屿去重并排除仅邂逅�
   const starsea = starseaFixture();
   const { catalog, gameplayTags } = catalogFixture();
   const { database } = neighborFixture();
+  gameplayTags.tags.push({ id: 37, internalName: "河鱼", displayName: "河鱼", parentId: null });
   addFixtureRecords(catalog, gameplayTags, {
     id: 11,
     name: "锦鲤",
     kind: "creature",
     scientificName: "Cyprinus carpio",
+    tagIds: [37],
   });
   for (const islet of starsea.islets) islet.displayedSpecialtyIds = [11];
   const { islets } = toStarseaList(starsea, imageIndex, catalog);
@@ -257,6 +259,35 @@ test("学名命中保留物品，探索数量按星屿去重并排除仅邂逅�
   expect(toIsletDetail(79, starsea, imageIndex, catalog, database, tags)?.levelWeights).toEqual([]);
 });
 
+test("植物以标签祖先分组，重复祖先去重，缺失或冲突的分类拒绝打包", () => {
+  const starsea = starseaFixture();
+  const island = starsea.islets.find((entry) => entry.id === 125)!;
+  island.displayedSpecialtyIds = [101];
+  const { catalog, gameplayTags } = catalogFixture();
+  gameplayTags.tags.push(
+    { id: 23, internalName: "树", displayName: "树木", parentId: null },
+    { id: 31, internalName: "灌木", displayName: "灌木丛", parentId: null },
+    { id: 102, internalName: "松树", displayName: "松树", parentId: 23 },
+  );
+  const tags = createGameplayTagIndex(gameplayTags.tags);
+  const { database } = neighborFixture();
+  const project = (tagIds: number[]) => {
+    const items = { ...catalog, items: [] };
+    addFixtureRecords(items, gameplayTags, {
+      id: 101,
+      kind: "plant",
+      name: "迎客松",
+      omnidexTab: { id: 301, label: "环境植物" },
+      tagIds,
+    });
+    return toIsletDetail(125, starsea, imageIndex, items, database, tags)?.specialties;
+  };
+  expect(project([102, 23])).toMatchObject([{ group: { id: 23, label: "树木" } }]);
+  expect(project([31])).toMatchObject([{ group: { id: 31, label: "灌木丛" } }]);
+  expect(() => project([])).toThrow("实际匹配 0 个");
+  expect(() => project([102, 31])).toThrow("实际匹配 2 个");
+});
+
 test("登岛概率按权重总和换算，保留中间空等级", () => {
   expect(levelProbabilities([100, 35, 10])).toEqual([100 / 145, 35 / 145, 10 / 145]);
   expect(levelProbabilities([55, 35, 0, 10])).toEqual([0.55, 0.35, 0, 0.1]);
@@ -267,6 +298,7 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
   const starsea = starseaFixture();
   const { database, mapping } = neighborFixture();
   const { catalog, gameplayTags } = catalogFixture();
+  gameplayTags.tags.push({ id: 37, internalName: "河鱼", displayName: "河鱼", parentId: null });
   const relatedImages = {
     conceptIcons: emptyConceptIcons(),
     images: [...imageIndex.images, ...mapping.images],
@@ -274,15 +306,22 @@ test("详情按星屿关联物资与友邻，区分空配置和空条目", () =>
   addFixtureRecords(
     catalog,
     gameplayTags,
-    { id: 11, name: "同名鱼", kind: "creature", image: { assetId: "item", variant: "icon" } },
+    {
+      id: 11,
+      name: "同名鱼",
+      kind: "creature",
+      tagIds: [37],
+      image: { assetId: "item", variant: "icon" },
+    },
     { id: 12, name: "同名鱼", kind: "reference", image: icon },
     {
       id: 13,
       name: "创想卡",
       kind: "inspoCard",
+      tagIds: [37],
       craftingRecipe: { productItemId: 99, craftingMaterials: null },
     },
-    { id: 14, name: "友邻服饰", kind: "neighborOutfit" },
+    { id: 14, name: "友邻服饰", kind: "neighborOutfit", tagIds: [37] },
   );
   starsea.islets.find(({ id }) => id === 125)!.displayedCreatureIds!.push(13, 14);
   const tags = createGameplayTagIndex(gameplayTags.tags);

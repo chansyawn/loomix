@@ -11,7 +11,7 @@ type RelationItemMedia = string | null | ReactElement;
 
 export type RelationGridEntry = Pick<
   RelationItemContentProps,
-  "name" | "media" | "thumbnailSize" | "rarity" | "note"
+  "name" | "media" | "thumbnailSize" | "rarity" | "metric"
 > & {
   key: number;
   group?: { id: number; label: string | null } | null;
@@ -25,6 +25,7 @@ type RelationItemContentProps = {
   media?: RelationItemMedia;
   thumbnailSize?: "default" | "wide";
   note?: string;
+  metric?: { value: number; label: string };
   rarity?: number | null;
 };
 
@@ -124,6 +125,7 @@ export function RelationItemContent({
   media,
   thumbnailSize = "default",
   note,
+  metric,
   rarity,
   layout,
 }: RelationItemContentProps & { layout: keyof typeof labelClasses }) {
@@ -141,7 +143,7 @@ export function RelationItemContent({
     <span
       className={cn(
         "min-w-0 flex-1",
-        layout === "default" && note ? "text-sm/4 wrap-anywhere" : labelClasses[layout],
+        layout === "default" && (note || metric) ? "text-sm/4 wrap-anywhere" : labelClasses[layout],
       )}
       title={[name, note, rarityLabel].filter(Boolean).join(" · ")}
     >
@@ -175,6 +177,15 @@ export function RelationItemContent({
           </span>
         ))}
       {label}
+      {metric && (
+        <span
+          className="ml-auto shrink-0 text-sm text-muted-foreground tabular-nums"
+          title={metric.label}
+        >
+          <span aria-hidden="true">{metric.value}</span>
+          <span className="sr-only">{metric.label}</span>
+        </span>
+      )}
       {rarityLabel && <span className="sr-only">{rarityLabel}</span>}
     </>
   );

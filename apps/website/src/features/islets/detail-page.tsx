@@ -12,7 +12,6 @@ import {
   levelProbabilities,
   type IsletDetail,
 } from "@/features/starsea/view";
-import { isletCategory } from "@/features/starsea/category";
 import { getLocale } from "@/paraglide/runtime.js";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
@@ -40,18 +39,22 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
   }));
   const sections: DetailSection[] = [];
   for (const [id, title, items] of [
-    ["specialties", m.islet_specialties(), islet.specialties],
-    ["creatures", m.islet_creatures(), islet.creatures],
+    ["specialties", m.islet_specialty_heading(), islet.specialties],
+    ["creatures", m.nav_creatures(), islet.creatures],
   ] as const) {
     if (items?.length)
       sections.push({
         id,
         title,
+        hint: m.islet_count_hint(),
         relations: items.map((item) => ({
           key: item.id,
           name: item.name,
           group: item.group,
-          note: m.islet_count({ count: item.explorationCount }),
+          metric: {
+            value: item.explorationCount,
+            label: m.islet_count({ count: item.explorationCount }),
+          },
           aliases: item.aliases,
           rarity: item.rarity,
           media: cardFaceMedia(item.image, item.card?.face),
@@ -78,12 +81,14 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
             image={islet.icon}
             alt=""
             variant="thumbnail"
-            className="size-9 shrink-0"
+            className="size-10 shrink-0 rounded-full bg-[#34435c] p-1.5 ring-1 ring-foreground/10"
           />
         )
       }
       titleMetadata={
-        <DetailTitleMetadata category={isletCategory(islet)}>
+        <DetailTitleMetadata
+          category={islet.explorationRegions.length ? m.islet_explorable() : m.islet_encounter()}
+        >
           {galaxies.length
             ? galaxies.map((galaxy) => m.galaxy_name({ name: galaxy })).join(m.list_separator())
             : m.galaxy_unknown()}
@@ -93,13 +98,6 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
         {
           title: m.basic_info(),
           fields: [
-            {
-              kind: "text",
-              label: m.search_islet(),
-              value: islet.explorationRegions.length
-                ? m.islet_exploration()
-                : m.islet_encounter_only(),
-            },
             {
               kind: "tags",
               label: m.islet_region(),
@@ -121,7 +119,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
               label: m.islet_odds(),
               width: "wide",
               value: islet.levelWeights.length ? (
-                <ul className="flex flex-wrap gap-x-4 gap-y-1 tabular-nums">
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 py-1 tabular-nums">
                   {levelProbabilities(islet.levelWeights).map((chance, index) => (
                     <li key={index}>
                       {levels[index]} {percent.format(chance)}

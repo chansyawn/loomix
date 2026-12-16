@@ -7,7 +7,7 @@ export type DetailSection = {
   headingId?: string;
 } & (
   | { content: ReactNode; count?: number; relations?: never }
-  | { content?: never; count?: never; relations: readonly RelationGridEntry[] }
+  | { content?: never; count?: never; relations: readonly RelationGridEntry[]; hint?: string }
 );
 
 export function DetailChapter({

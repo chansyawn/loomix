@@ -18,7 +18,23 @@ const baseStyles = new Map([
   [13, 5],
   [15, 9],
 ]);
-const groupTags = new Set([37, 38, 21, 22, 1627209080]);
+const groupTags = new Set([37, 38, 21, 22, 1627209080, 23, 31, 34, 77]);
+
+function isletItemGroup(item: { id: number; tagIds: number[] }, tags: GameplayTagIndex) {
+  const matches = new Set(
+    item.tagIds
+      .flatMap(tags.ancestors)
+      .filter((tag) => groupTags.has(tag.id))
+      .map((tag) => tag.id),
+  );
+  const [id] = matches;
+  if (matches.size !== 1 || id === undefined) {
+    throw new Error(`星屽物品 ${item.id} 应匹配一个分类，实际匹配 ${matches.size} 个`);
+  }
+  const label = tags.get(id).displayName;
+  if (!label) throw new Error(`星屽物品分类 ${id} 缺少显示名称`);
+  return { id, label };
+}
 
 function displayedIds(islet: Islet) {
   return new Set([...(islet.displayedSpecialtyIds ?? []), ...(islet.displayedCreatureIds ?? [])]);
@@ -221,10 +237,6 @@ export function toIsletDetail(
         const item = items.get(id);
         if (!item) return [];
         const card = projectCard(item);
-        const group =
-          item.kind === "plant"
-            ? item.omnidexTab
-            : item.tagIds.flatMap(tags.ancestors).find((tag) => groupTags.has(tag.id));
         return [
           {
             id,
@@ -234,10 +246,7 @@ export function toIsletDetail(
             rarity: item.rarity,
             browsable: hasCatalogItemDetail(item),
             explorationCount: counts.get(id) ?? 0,
-            group: group && {
-              id: group.id,
-              label: "label" in group ? group.label : group.displayName,
-            },
+            group: isletItemGroup(item, tags),
             card,
           },
         ];

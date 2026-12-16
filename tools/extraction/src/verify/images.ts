@@ -358,9 +358,20 @@ export function verifyImages(
     }
     const texture = preferred(byContainer.get(`Texture2D:${key}`) ?? []);
     if (texture && !texture.Name?.startsWith("sactx-")) return texture;
-    return (
+    const configured =
       (!preferSprite ? sprite() : undefined) ??
-      (allowAtlasName ? preferred(bySpriteFolderAndName.get(key) ?? []) : undefined)
+      (allowAtlasName ? preferred(bySpriteFolderAndName.get(key) ?? []) : undefined);
+    if (
+      configured ||
+      !allowAtlasName ||
+      !reference.startsWith("UISprite/Load/MaterialStar/Icon_MaterialStar_")
+    )
+      return configured;
+    return preferred(
+      index.filter(
+        (entry) =>
+          entry.Type === "Sprite" && entry.Container && entry.Name === reference.split("/").at(-1),
+      ),
     );
   };
   const expectedBindings: ImageBinding[] = [];
