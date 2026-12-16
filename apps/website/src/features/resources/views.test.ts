@@ -96,6 +96,7 @@ test("并发读取共享派生文档请求，失败后重试并记录实际计�
     const bytes: number[] = [];
     loads.push({ kind, stages, bytes });
     return load({
+      setResponse: () => undefined,
       nextStage: (stage) => stages.push(stage),
       setBodyBytes: (size) => bytes.push(size),
       finish: () => undefined,

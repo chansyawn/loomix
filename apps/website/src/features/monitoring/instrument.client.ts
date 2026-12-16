@@ -1,9 +1,12 @@
 import { captureException, init, setAttributes } from "@sentry/tanstackstart-react";
 import { isNotFound, isRedirect } from "@tanstack/react-router";
 import { monitoringPath } from "./path";
+import { documentRay, monitoringSessionId } from "./browser-context";
+import { resourceFailure } from "./trace-resource";
 
 if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin) {
   const { prNumber, resourceRelease } = __WEBSITE_MONITORING__;
+  const session = monitoringSessionId();
   init({
     dsn: __WEBSITE_MONITORING__.dsn,
     tunnel: monitoringPath,
@@ -11,8 +14,8 @@ if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin)
     release: __WEBSITE_MONITORING__.release,
     tracesSampleRate: __WEBSITE_MONITORING__.environment === "validation" ? 1 : 0.1,
     tracePropagationTargets: [],
-    dataCollection: { urlQueryParams: false },
     initialScope: {
+      ...(session && { user: { id: session } }),
       tags: {
         resource_release: resourceRelease,
         pr_number: prNumber,
@@ -46,6 +49,15 @@ if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin)
         (error instanceof Error && error.name === "AbortError")
       )
         return null;
+      const ray = documentRay();
+      const resource = resourceFailure(error);
+      if (ray || resource) {
+        event.contexts = {
+          ...event.contexts,
+          ...(ray && { cloudflare: { document_ray: ray } }),
+          ...(resource && { resource }),
+        };
+      }
       return event;
     },
   });

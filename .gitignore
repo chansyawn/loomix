@@ -23,6 +23,15 @@ dist-ssr
 .dev.vars.*
 /apps/website/.deploy/
 
+# Terraform 工作目录、状态、计划与本地参数
+.terraform/
+*.tfstate*
+*.tfplan*
+*.tfvars
+*.tfvars.json
+*.tfbackend
+crash.*.log
+
 # 编辑器目录与文件
 .vscode/*
 !.vscode/settings.json
