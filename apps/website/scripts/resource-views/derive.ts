@@ -57,7 +57,7 @@ export function* deriveWebsiteViews({
     index.indexes.icons.giftPreferences.byId,
     publicTagIds,
   );
-  const isletView = toStarseaList(starsea, imageIndex, catalog);
+  const isletView = toStarseaList(starsea, imageIndex, catalog, neighbors);
   const vignetteView = toVignetteList(vignettes, imageIndex);
 
   const houses = new Map(

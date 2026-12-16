@@ -28,11 +28,11 @@ function StarseaRoute() {
   return (
     <StarseaListPage
       data={data}
-      search={resolveStarseaSearch(data.regions, search, data.islets)}
+      search={resolveStarseaSearch(data.regions, search)}
       onChange={(patch, replace) =>
         void navigate({
           search: (previous) => ({
-            ...resolveStarseaSearch(data.regions, previous, data.islets),
+            ...resolveStarseaSearch(data.regions, previous),
             ...patch,
           }),
           replace,

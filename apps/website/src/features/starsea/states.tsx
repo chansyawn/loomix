@@ -16,10 +16,11 @@ export function StarseaListLoading() {
   const { toolbar, grid, card } = starseaListPresentation();
   return (
     <ListLoading
-      selectedFilters={[search.region ?? "", search.category ?? "", search.scope].filter(Boolean)}
+      tabPlaceholder
+      selectedFilters={[search.scope].filter(Boolean)}
       grid={grid}
       card={card}
-      columns={isletColumns()}
+      columns={isletColumns(search.region === null)}
       toolbar={{
         ...toolbar,
         layout,

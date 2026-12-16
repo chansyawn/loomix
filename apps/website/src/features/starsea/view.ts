@@ -12,12 +12,6 @@ type Islet = Starsea["islets"][number];
 type Region = Starsea["regions"][number];
 type StarseaRegion = Pick<Region, "id" | "name" | "galaxyName">;
 
-const baseStyles = new Map([
-  [11, 8],
-  [12, 4],
-  [13, 5],
-  [15, 9],
-]);
 const groupTags = new Set([37, 38, 21, 22, 1627209080, 23, 31, 34, 77]);
 
 function isletItemGroup(item: { id: number; tagIds: number[] }, tags: GameplayTagIndex) {
@@ -88,12 +82,11 @@ function indexStarsea(starsea: Starsea, image: ReturnType<typeof createImageReso
       memberships.push(membership);
       membershipsByIslet.set(isletId, memberships);
     }
-    return region;
+    return { ...region, unlockTip: source.unlockTip };
   });
 
   function summarize(islet: Islet, memberships: RegionMembership[]) {
     const style = requireEntry(styleById, islet.iconStyleId, "icon style");
-    const category = baseStyles.get(style.id) ?? style.id;
     const explorationRegions = memberships
       .filter((entry) => entry.exploration)
       .map((entry) => entry.region.id);
@@ -105,10 +98,7 @@ function indexStarsea(starsea: Starsea, image: ReturnType<typeof createImageReso
       illustrated: illustration !== null,
       explorationRegions,
       icon: image(style.icon),
-      category,
-      categoryNames: (category === 14 ? [2, 1] : [9, 10].includes(category) ? [] : [category]).map(
-        (id) => requireEntry(styleById, id, "icon style").name,
-      ),
+      requiredDistinctVisits: islet.requiredDistinctVisits,
       regions: memberships.map(({ region }) => region),
     };
   }
@@ -116,9 +106,21 @@ function indexStarsea(starsea: Starsea, image: ReturnType<typeof createImageReso
   return { regions, isletById, membershipsByIslet, summarize };
 }
 
-export function toStarseaList(starsea: Starsea, imageIndex: ImageIndex, catalog: Catalog) {
+export function toStarseaList(
+  starsea: Starsea,
+  imageIndex: ImageIndex,
+  catalog: Catalog,
+  neighbors: Neighbors,
+) {
   const items = indexListedItems(catalog.items);
   const image = createImageResolver(imageIndex);
+  const neighborById = new Map(neighbors.neighbors.map((neighbor) => [neighbor.id, neighbor]));
+  function listItems(ids: number[] | null) {
+    return (ids ?? []).flatMap((id) => {
+      const item = items.get(id);
+      return item ? [{ id, name: item.name, image: image(item.image), ...itemAliases(item) }] : [];
+    });
+  }
   const { regions, isletById, membershipsByIslet, summarize } = indexStarsea(starsea, image);
   return {
     regions,
@@ -126,12 +128,15 @@ export function toStarseaList(starsea: Starsea, imageIndex: ImageIndex, catalog:
       const islet = requireEntry(isletById, id, "islet");
       return {
         ...summarize(islet, memberships),
-        items: [...displayedIds(islet)].flatMap((itemId) => {
-          const item = items.get(itemId);
-          return item
-            ? [{ id: item.id, name: item.name, image: image(item.image), ...itemAliases(item) }]
-            : [];
-        }),
+        specialties: listItems(islet.displayedSpecialtyIds),
+        creatures: listItems(islet.displayedCreatureIds),
+        regions: memberships.map(({ region, neighborIds }) => ({
+          ...region,
+          neighbors: Array.from(neighborIds, (id) => {
+            const avatar = neighborAvatar(requireEntry(neighborById, id, "neighbor"), image);
+            return { id, name: avatar.name, image: avatar.avatar };
+          }),
+        })),
       };
     }),
   };
@@ -256,7 +261,6 @@ export function toIsletDetail(
 
   return {
     ...summarize(islet, memberships),
-    requiredDistinctVisits: islet.requiredDistinctVisits,
     levelWeights: memberships.some((entry) => entry.exploration) ? islet.levelWeights : [],
     creatures: displayItems(islet.displayedCreatureIds),
     specialties: displayItems(islet.displayedSpecialtyIds),
