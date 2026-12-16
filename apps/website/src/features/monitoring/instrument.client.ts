@@ -2,7 +2,7 @@ import { captureException, init, setAttributes } from "@sentry/tanstackstart-rea
 import { isNotFound, isRedirect } from "@tanstack/react-router";
 import { monitoringPath } from "./path";
 import { documentRay, monitoringSessionId } from "./browser-context";
-import { resourceFailure } from "./trace-resource";
+import { resourceFailure, resourceFailureGroup } from "./trace-resource";
 
 if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin) {
   const { prNumber, resourceRelease } = __WEBSITE_MONITORING__;
@@ -51,6 +51,11 @@ if (__WEBSITE_MONITORING__ && location.origin === __WEBSITE_MONITORING__.origin)
         return null;
       const ray = documentRay();
       const resource = resourceFailure(error);
+      const group = resourceFailureGroup(error);
+      if (group) {
+        event.fingerprint = ["resource-network", group];
+        event.tags = { ...event.tags, resource_network: group };
+      }
       if (ray || resource) {
         event.contexts = {
           ...event.contexts,

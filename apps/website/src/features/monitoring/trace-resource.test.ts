@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { markResourcePhase, resourceFailure } from "./trace-resource";
+import { markResourcePhase, resourceFailure, resourceFailureGroup } from "./trace-resource";
 import { readResourceJson } from "../resources/read-json";
 
 vi.mock(import("./trace-resource"), async (importOriginal) => {
@@ -58,12 +58,15 @@ test("并发失败按原异常分别保存上下文，水合标记不会被路�
   expect(network.reason).toBe(offline);
   expect(resourceFailure(offline)?.["resource.failed_stage"]).toBe("fetch");
   expect(resourceFailure(offline)?.["http.status_code"]).toBeUndefined();
+  expect(resourceFailureGroup(offline)).toBe("fetch");
+  expect(resourceFailureGroup(json.reason)).toBeUndefined();
+  expect(resourceFailureGroup(new TypeError("Failed to fetch"))).toBeUndefined();
   expect(resourceFailure(new Error())).toBeUndefined();
 });
 
 test("HTTP 错误保留响应信息，数据校验错误与 JSON 解析分开", async () => {
-  const http = new Error("503");
-  const invalid = new Error("结构错误");
+  const http = new TypeError("503");
+  const invalid = new TypeError("结构错误");
   await expect(
     readResourceJson(
       { ...resource, httpError: () => http },
@@ -71,6 +74,7 @@ test("HTTP 错误保留响应信息，数据校验错误与 JSON 解析分开", 
     ),
   ).rejects.toBe(http);
   expect(resourceFailure(http)?.["http.status_code"]).toBe(503);
+  expect(resourceFailureGroup(http)).toBeUndefined();
   await expect(
     readResourceJson(
       {
@@ -83,4 +87,19 @@ test("HTTP 错误保留响应信息，数据校验错误与 JSON 解析分开", 
     ),
   ).rejects.toBe(invalid);
   expect(resourceFailure(invalid)?.["resource.failed_stage"]).toBe("parse");
+  expect(resourceFailureGroup(invalid)).toBeUndefined();
+});
+
+test("正文读取中断与空 JSON 分别分组", async () => {
+  const interrupted = new TypeError("Load failed");
+  const response = new Response("{}");
+  vi.spyOn(response, "arrayBuffer").mockRejectedValue(interrupted);
+  await expect(readResourceJson(resource, async () => response)).rejects.toBe(interrupted);
+  expect(resourceFailureGroup(interrupted)).toBe("body");
+
+  const [empty] = await Promise.allSettled([
+    readResourceJson(resource, async () => new Response("")),
+  ]);
+  if (empty.status !== "rejected") throw new Error("空正文应解析失败");
+  expect(resourceFailureGroup(empty.reason)).toBe("empty-json");
 });

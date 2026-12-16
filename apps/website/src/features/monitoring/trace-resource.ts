@@ -14,6 +14,20 @@ export function resourceFailure(error: unknown) {
   return error instanceof Error ? failures.get(error) : undefined;
 }
 
+export function resourceFailureGroup(error: unknown) {
+  const context = resourceFailure(error);
+  const stage = context?.["resource.failed_stage"];
+  if (
+    stage === "fetch" &&
+    error instanceof TypeError &&
+    context?.["http.status_code"] === undefined
+  )
+    return "fetch";
+  if (stage === "body" && error instanceof TypeError) return "body";
+  if (stage === "json" && error instanceof SyntaxError && context?.["resource.body_bytes"] === 0)
+    return "empty-json";
+}
+
 export function markResourcePhase(error: unknown, phase: "hydration" | "preload" | "navigation") {
   const context = resourceFailure(error);
   if (context) context["resource.phase"] ??= phase;

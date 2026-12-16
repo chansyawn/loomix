@@ -43,6 +43,8 @@ Sentry 的用户数按匿名标签页会话估算，禁用会话存储时仅在�
 
 排查首屏或资料加载错误时，先看异常的 `resource` 上下文，再用 `cloudflare.document_ray` 核对首屏文档的 Worker 日志。`resource` 中的 `cloudflare.response_ray` 来自资料响应，浏览器缓存可能保留较早的值。未收到响应或浏览器未提供相应信息时，无法按该标识关联。
 
+在 Sentry 中用 `has:resource_network` 查找按[资料加载失败阶段](apps/website/src/features/monitoring/trace-resource.ts)分组的异常。正式站仅在同一 Issue 集中发生时通知。调整标签或分组前，同步核对 Sentry 中资料加载频率告警的统计范围、新增或回归错误及已有错误升为高优先级的排除条件。
+
 在 GitHub Actions 仓库变量中设置正式项目的公开 `SENTRY_DSN`。正式构建检测到 DSN 后启用监控，使用当前检出的 Git 提交 SHA 作为 release。构建后单独使用 `SENTRY_AUTH_TOKEN`（组织 `org:ci` 权限）创建 release、上传源码映射并完成 release。凭证缺失或上传失败会中止发布。要停用监控，移除 DSN 并重新构建部署；恢复 DSN 后再次发布即可启用。
 
 在 GitHub Actions 仓库变量 `SENTRY_PREVIEW_DSN` 中填写 `chansyawn/loomix-website-validation` 的公开 DSN。每个同仓库 PR 的预览会自动上报到这个项目。在 Issues 中按 `environment:validation pr_number:123` 查找对应 PR 的错误，用 `release` 区分同一 PR 的不同构建。
