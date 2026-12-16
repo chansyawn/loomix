@@ -67,11 +67,11 @@ Sentry 的用户数按匿名标签页会话估算，禁用会话存储时仅在�
 
 ### 生产变更
 
-合并后在 [Cloudflare Terraform](.github/workflows/cloudflare.yml) 查看资源和操作，通过 **Review deployments** 批准或拒绝。规则集按阶段整体更新，注意遗漏的规则、顺序和 `ref`。需要核对具体值时，在可信的同一提交上初始化 Terraform，从状态桶下载 `plans/<运行 ID>-<计划生成时的尝试次数>.tfplan`，用 `terraform show` 私下查看。计划过期、基础设施配置更新或应用失败时从最新 `master` 手动触发新运行。
+合并基础设施变更到 `master` 或在该分支手动运行 [Cloudflare Terraform](.github/workflows/cloudflare.yml) 会直接更新生产环境，包括纠正控制台产生的配置漂移。删除或替换资源需人工复核。规则集按阶段整体更新，移除其中一条规则仍属于更新，合并前检查规则完整性、顺序和 `ref`。
 
-- GitHub 环境 `cloudflare-plan` 和 `cloudflare-production` 仅允许 `master`，后者要求维护者审批，允许本人审批，禁止管理员绕过。仓库变量 `TF_ZONE_ID` 对应 `loomix.fun`。
-- 两个环境的 `R2_STATE_ACCESS_KEY_ID`、`R2_STATE_SECRET_ACCESS_KEY` 仅授予[私有状态桶](infra/cloudflare/backend.tf)对象读写权限。控制台将 `plans/` 和 `backups/` 的过期时间分别设为 1 天和 30 天。`production/` 不设过期，锁文件必须可删除。同桶备份无法防止整个桶被误删。
-- `TF_READ_TOKEN` 和 `TF_APPLY_TOKEN` 分别授予区域 DNS、Cache Settings、Zone Transform Rules、Zone Settings 及账户级 Workers R2 Storage 的读取和编辑权限。R2 权限覆盖账户所有桶。
+- GitHub 环境 `cloudflare-production` 仅允许 `master`。仓库变量 `TF_ZONE_ID` 对应 `loomix.fun`。
+- `R2_STATE_ACCESS_KEY_ID`、`R2_STATE_SECRET_ACCESS_KEY` 仅授予[私有状态桶](infra/cloudflare/backend.tf)对象读写权限。控制台将 `backups/` 的过期时间设为 30 天。`production/` 不设过期，锁文件必须可删除。同桶备份无法防止整个桶被误删。
+- `TF_APPLY_TOKEN` 需要区域 DNS、Cache Settings、Zone Transform Rules、Zone Settings 及账户级 Workers R2 Storage 编辑权限。R2 权限覆盖账户所有桶。
 
 ### 排障与验收
 

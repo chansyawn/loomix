@@ -16,10 +16,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: cloudflare-terraform-${{ github.event_name == 'pull_request' && github.run_id || github.ref }}
-  cancel-in-progress: false
-
 defaults:
   run:
     shell: bash
@@ -52,54 +48,17 @@ jobs:
       - run: terraform init -backend=false -input=false -lockfile=readonly
       - run: terraform validate
 
-  plan:
+  deploy:
     needs: validate
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
-    environment: cloudflare-plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      digest: ${{ steps.plan.outputs.digest }}
-      plan_id: ${{ steps.plan.outputs.plan_id }}
-    steps:
-      - *checkout
-      - *setup
-      - id: plan
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.TF_READ_TOKEN }}
-        run: |
-          : "${CLOUDFLARE_API_TOKEN:?}" "${TF_VAR_zone_id:?}" "${TF_VAR_account_id:?}"
-          terraform init -input=false -lockfile=readonly
-          terraform state pull | jq -e 'any(.resources[]; .mode == "managed" and (.instances | length > 0))' >/dev/null
-          status=0
-          terraform plan -input=false -lock-timeout=1m -detailed-exitcode -out="$RUNNER_TEMP/tfplan" >"$RUNNER_TEMP/plan.log" 2>&1 || status=$?
-          if [[ $status == 0 ]]; then
-            echo 'Cloudflare 无变更。' >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          [[ $status == 2 ]] || { echo "::error::Plan 失败，请在可信环境复查。"; exit 1; }
-          terraform show -json "$RUNNER_TEMP/tfplan" | jq -r '
-            .resource_changes[]? | select(.change.actions != ["no-op"])
-            | "- `\(.type).\(.name)` · \(.change.actions | join(" → "))"
-          ' >> "$GITHUB_STEP_SUMMARY"
-          cd "$RUNNER_TEMP"
-          plan_id="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          aws s3 cp tfplan "$STATE_BUCKET/plans/$plan_id.tfplan" --only-show-errors
-          echo "digest=$(sha256sum tfplan | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          echo "plan_id=$plan_id" >> "$GITHUB_OUTPUT"
-
-  apply:
-    needs: plan
-    if: needs.plan.outputs.digest != ''
     environment: cloudflare-production
+    concurrency: cloudflare-terraform-production
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - *checkout
       - *setup
-      - name: Check infrastructure changes since approval request
+      - name: Check infrastructure against master
         working-directory: .
         run: |
           git fetch --depth=1 origin refs/heads/master
@@ -107,20 +66,32 @@ jobs:
             echo "::error::基础设施配置已更新，请从最新 master 重新运行。"
             exit 1
           }
-      - name: Apply and verify
+      - name: Plan, back up, apply and verify
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.TF_APPLY_TOKEN }}
-          DIGEST: ${{ needs.plan.outputs.digest }}
-          PLAN_ID: ${{ needs.plan.outputs.plan_id }}
         run: |
-          : "${CLOUDFLARE_API_TOKEN:?}"
-          aws s3 cp "$STATE_BUCKET/plans/$PLAN_ID.tfplan" "$RUNNER_TEMP/tfplan" --only-show-errors
-          echo "$DIGEST  $RUNNER_TEMP/tfplan" | sha256sum -c -
+          : "${CLOUDFLARE_API_TOKEN:?}" "${TF_VAR_zone_id:?}" "${TF_VAR_account_id:?}"
           terraform init -input=false -lockfile=readonly
           terraform state pull > "$RUNNER_TEMP/backup.tfstate"
-          jq -e 'any(.resources[]; .mode == "managed" and (.instances | length > 0))' "$RUNNER_TEMP/backup.tfstate" >/dev/null
+          jq -e 'any(.resources[]; .mode == "managed" and (.instances | length > 0))' "$RUNNER_TEMP/backup.tfstate" >/dev/null || {
+            echo "::error::状态为空或不可读，请检查 R2 后端和备份。"
+            exit 1
+          }
+          status=0
+          terraform plan -input=false -lock-timeout=1m -detailed-exitcode -out="$RUNNER_TEMP/tfplan" >"$RUNNER_TEMP/plan.log" 2>&1 || status=$?
+          if [[ $status == 0 ]]; then
+            echo 'Cloudflare 无变更。' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ $status == 2 ]] || { echo "::error::Plan 失败，请在可信环境复查。"; exit 1; }
+          terraform show -json "$RUNNER_TEMP/tfplan" | jq -e '
+            all(.resource_changes[].change.actions; . == ["no-op"] or . == ["create"] or . == ["update"] or . == ["read"])
+          ' >/dev/null || {
+            echo "::error::计划包含删除、替换或无法识别的操作，请在可信环境人工复核。"
+            exit 1
+          }
           aws s3 cp "$RUNNER_TEMP/backup.tfstate" "$STATE_BUCKET/backups/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tfstate" --only-show-errors
           terraform apply -input=false -lock-timeout=1m "$RUNNER_TEMP/tfplan" >"$RUNNER_TEMP/apply.log" 2>&1 || {
             echo "::error::应用失败，可能已有部分变更。请重新生成计划。"
