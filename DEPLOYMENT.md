@@ -63,17 +63,15 @@ Sentry 的用户数按匿名标签页会话估算，禁用会话存储时仅在�
 
 ## Cloudflare 基础设施
 
-[Terraform](infra/cloudflare/) 只管理生产环境。合并后由维护者在可信的 `master` 检出中手动应用。[Wrangler](apps/website/wrangler.jsonc) 随网站发布 Worker。Worker 和 R2 自动生成的 DNS 记录不要重复接管。状态桶、令牌、监控查询和域名注册续费在控制台维护。
+[Terraform](infra/cloudflare/) 只管理生产环境。[Wrangler](apps/website/wrangler.jsonc) 随网站发布 Worker。Worker 和 R2 自动生成的 DNS 记录不要重复接管。状态桶、令牌、监控查询和域名注册续费在控制台维护。
 
 ### 生产变更
 
-在 `infra/cloudflare/` 执行 `terraform init -lockfile=readonly` 和 `terraform plan`，需在本地注入以下环境变量。
+合并后在 [Cloudflare Terraform](.github/workflows/cloudflare.yml) 查看资源和操作，通过 **Review deployments** 批准或拒绝。规则集按阶段整体更新，注意遗漏的规则、顺序和 `ref`。需要核对具体值时，在可信的同一提交上初始化 Terraform，从状态桶下载 `plans/<运行 ID>-<计划生成时的尝试次数>.tfplan`，用 `terraform show` 私下查看。计划过期、基础设施配置更新或应用失败时从最新 `master` 手动触发新运行。
 
-- `TF_VAR_account_id`、`TF_VAR_zone_id` 指向 `loomix.fun` 所属账户和区域，`AWS_ENDPOINT_URL_S3` 设为 `https://<账户 ID>.r2.cloudflarestorage.com`。
-- `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` 使用[私有状态桶](infra/cloudflare/backend.tf)专用的对象读写密钥。锁文件必须可删除，不要为状态和锁设置自动过期。
-- `CLOUDFLARE_API_TOKEN` 需要区域 DNS、Cache Settings、Zone Transform Rules、Zone Settings 只读权限。读取桶配置和 CORS 还需账户级 `Workers R2 Storage Read`，该权限可读取所有桶。
-
-变更前将 `terraform state pull` 的输出私密备份到状态桶之外。临时授予所需写权限，核对 `terraform apply` 的计划再确认。规则集按阶段整体更新，注意遗漏的规则、顺序和 `ref`。完成后撤回写权限，用 `terraform plan -detailed-exitcode` 确认退出码为 0。
+- GitHub 环境 `cloudflare-plan` 和 `cloudflare-production` 仅允许 `master`，后者要求维护者审批，允许本人审批，禁止管理员绕过。仓库变量 `TF_ZONE_ID` 对应 `loomix.fun`。
+- 两个环境的 `R2_STATE_ACCESS_KEY_ID`、`R2_STATE_SECRET_ACCESS_KEY` 仅授予[私有状态桶](infra/cloudflare/backend.tf)对象读写权限。控制台将 `plans/` 和 `backups/` 的过期时间分别设为 1 天和 30 天。`production/` 不设过期，锁文件必须可删除。同桶备份无法防止整个桶被误删。
+- `TF_READ_TOKEN` 和 `TF_APPLY_TOKEN` 分别授予区域 DNS、Cache Settings、Zone Transform Rules、Zone Settings 及账户级 Workers R2 Storage 的读取和编辑权限。R2 权限覆盖账户所有桶。
 
 ### 排障与验收
 

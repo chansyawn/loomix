@@ -1,6 +1,11 @@
-name: Check Cloudflare
+name: Cloudflare Terraform
 
 on:
+  push:
+    branches: [master]
+    paths:
+      - infra/cloudflare/**
+      - .github/workflows/cloudflare.yml
   pull_request:
     branches: [master]
     paths:
@@ -11,20 +16,118 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: cloudflare-terraform-${{ github.event_name == 'pull_request' && github.run_id || github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: infra/cloudflare
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_VAR_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+  TF_VAR_zone_id: ${{ vars.TF_ZONE_ID }}
+  STATE_BUCKET: s3://loomix-terraform-state
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_ENDPOINT_URL_S3: https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: infra/cloudflare
     steps:
-      - uses: actions/checkout@v4
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - &setup
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: 1.17.3
+          terraform_wrapper: false
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false -input=false -lockfile=readonly
       - run: terraform validate
+
+  plan:
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    environment: cloudflare-plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      digest: ${{ steps.plan.outputs.digest }}
+      plan_id: ${{ steps.plan.outputs.plan_id }}
+    steps:
+      - *checkout
+      - *setup
+      - id: plan
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TF_READ_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?}" "${TF_VAR_zone_id:?}" "${TF_VAR_account_id:?}"
+          terraform init -input=false -lockfile=readonly
+          terraform state pull | jq -e 'any(.resources[]; .mode == "managed" and (.instances | length > 0))' >/dev/null
+          status=0
+          terraform plan -input=false -lock-timeout=1m -detailed-exitcode -out="$RUNNER_TEMP/tfplan" >"$RUNNER_TEMP/plan.log" 2>&1 || status=$?
+          if [[ $status == 0 ]]; then
+            echo 'Cloudflare 无变更。' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ $status == 2 ]] || { echo "::error::Plan 失败，请在可信环境复查。"; exit 1; }
+          terraform show -json "$RUNNER_TEMP/tfplan" | jq -r '
+            .resource_changes[]? | select(.change.actions != ["no-op"])
+            | "- `\(.type).\(.name)` · \(.change.actions | join(" → "))"
+          ' >> "$GITHUB_STEP_SUMMARY"
+          cd "$RUNNER_TEMP"
+          plan_id="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          aws s3 cp tfplan "$STATE_BUCKET/plans/$plan_id.tfplan" --only-show-errors
+          echo "digest=$(sha256sum tfplan | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "plan_id=$plan_id" >> "$GITHUB_OUTPUT"
+
+  apply:
+    needs: plan
+    if: needs.plan.outputs.digest != ''
+    environment: cloudflare-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *setup
+      - name: Check infrastructure changes since approval request
+        working-directory: .
+        run: |
+          git fetch --depth=1 origin refs/heads/master
+          git diff --quiet HEAD FETCH_HEAD -- infra/cloudflare .github/workflows/cloudflare.yml || {
+            echo "::error::基础设施配置已更新，请从最新 master 重新运行。"
+            exit 1
+          }
+      - name: Apply and verify
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TF_APPLY_TOKEN }}
+          DIGEST: ${{ needs.plan.outputs.digest }}
+          PLAN_ID: ${{ needs.plan.outputs.plan_id }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?}"
+          aws s3 cp "$STATE_BUCKET/plans/$PLAN_ID.tfplan" "$RUNNER_TEMP/tfplan" --only-show-errors
+          echo "$DIGEST  $RUNNER_TEMP/tfplan" | sha256sum -c -
+          terraform init -input=false -lockfile=readonly
+          terraform state pull > "$RUNNER_TEMP/backup.tfstate"
+          jq -e 'any(.resources[]; .mode == "managed" and (.instances | length > 0))' "$RUNNER_TEMP/backup.tfstate" >/dev/null
+          aws s3 cp "$RUNNER_TEMP/backup.tfstate" "$STATE_BUCKET/backups/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tfstate" --only-show-errors
+          terraform apply -input=false -lock-timeout=1m "$RUNNER_TEMP/tfplan" >"$RUNNER_TEMP/apply.log" 2>&1 || {
+            echo "::error::应用失败，可能已有部分变更。请重新生成计划。"
+            exit 1
+          }
+          terraform plan -input=false -lock-timeout=1m -detailed-exitcode >"$RUNNER_TEMP/verify.log" 2>&1 || {
+            echo "::error::无法确认零差异，请重新生成计划。"
+            exit 1
+          }
+          echo 'Cloudflare 变更已应用，复查无差异。' >> "$GITHUB_STEP_SUMMARY"
