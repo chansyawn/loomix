@@ -43,6 +43,8 @@ test("星屿详情只在实景图可用时为骨架预留 16:9", async () => {
           id: index + 1,
           name: `星屿 ${index + 1}`,
           iconStyleId: 1,
+          requiredDistinctVisits: null,
+          levelWeights: [100],
           illustration: image,
           displayedCreatureIds: null,
           displayedSpecialtyIds: null,

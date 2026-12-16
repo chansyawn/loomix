@@ -11,9 +11,10 @@ type RelationItemMedia = string | null | ReactElement;
 
 export type RelationGridEntry = Pick<
   RelationItemContentProps,
-  "name" | "media" | "thumbnailSize" | "rarity"
+  "name" | "media" | "thumbnailSize" | "rarity" | "note"
 > & {
   key: number;
+  group?: { id: number; label: string | null } | null;
   aliases?: string[];
   destination?: LinkComponentProps<"a">;
   quantity?: number;
@@ -138,14 +139,19 @@ export function RelationItemContent({
   const rarityLabel = rarityName ? m.rarity_label({ rarity: rarityName }) : undefined;
   const label = (
     <span
-      className={cn("min-w-0 flex-1", labelClasses[layout])}
+      className={cn(
+        "min-w-0 flex-1",
+        layout === "default" && note ? "text-sm/4 wrap-anywhere" : labelClasses[layout],
+      )}
       title={[name, note, rarityLabel].filter(Boolean).join(" · ")}
     >
       <span className="group-hover/relation-link:underline">{name}</span>
       {note && (
         <>
           {" "}
-          <span className="text-xs text-muted-foreground">{note}</span>
+          <span className={cn("text-xs text-muted-foreground", layout === "default" && "block")}>
+            {note}
+          </span>
         </>
       )}
     </span>

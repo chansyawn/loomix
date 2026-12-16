@@ -1,4 +1,5 @@
 import type { Starsea } from "@loomix/schema/starsea";
+import { z } from "zod";
 import { profile } from "../../../profile.ts";
 import type { FieldEvidence, EvidenceSource } from "../../evidence/domain-schema.ts";
 import type { WithImageUses } from "../../model.ts";
@@ -8,6 +9,26 @@ import type { imageCollector } from "../images.ts";
 import { readResourceGroups } from "./resources.ts";
 
 const roots = profile.starsea;
+const weightFields = [3, 6, 9, 12];
+const visitCondition = z.strictObject({
+  childList: z.strictObject({
+    nodeList: z.tuple([
+      z.strictObject({
+        leaf: z.strictObject({
+          thresh: z.number().int().positive(),
+          stellarSeaVisitDifferentStarCount: z.strictObject({}),
+        }),
+      }),
+    ]),
+  }),
+});
+
+function readVisitCondition(raw: string | null) {
+  if (!raw) return null;
+  const condition: unknown = JSON.parse(raw);
+  if (z.strictObject({}).safeParse(condition).success) return null;
+  return visitCondition.parse(condition).childList.nodeList[0].leaf.thresh;
+}
 
 export function readStarsea(
   tables: Tables,
@@ -217,6 +238,18 @@ export function readStarsea(
     const collection = "starsea.islets";
     recordProof(collection, id, "name", [tableSource(row, 1)]);
     recordProof(collection, id, "iconStyleId", [tableSource(row, 17)]);
+    const requiredDistinctVisits = readVisitCondition(islet.condition);
+    const levelWeights = weightFields.map((field) => tables.uint(row, field, 0));
+    while (levelWeights.at(-1) === 0) levelWeights.pop();
+    if (!levelWeights.length) throw new Error(`Missing starsea level weights ${id}`);
+    recordProof(collection, id, "levelWeights", [tableSource(row, ...weightFields)]);
+    recordProof(
+      collection,
+      id,
+      "requiredDistinctVisits",
+      [tableSource(row, 20)],
+      requiredDistinctVisits === null ? "no_visit_condition" : undefined,
+    );
     recordProof(
       collection,
       id,
@@ -238,7 +271,16 @@ export function readStarsea(
       [tableSource(row, display.illustration)],
     );
     return [
-      { id, name, iconStyleId, displayedCreatureIds, displayedSpecialtyIds, illustration: { use } },
+      {
+        id,
+        name,
+        iconStyleId,
+        requiredDistinctVisits,
+        levelWeights,
+        displayedCreatureIds,
+        displayedSpecialtyIds,
+        illustration: { use },
+      },
     ];
   });
 

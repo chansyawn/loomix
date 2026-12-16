@@ -16,7 +16,7 @@ export function StarseaListLoading() {
   const { toolbar, grid, card } = starseaListPresentation();
   return (
     <ListLoading
-      selectedFilters={search.region ? [search.region] : []}
+      selectedFilters={[search.region ?? "", search.category ?? "", search.scope].filter(Boolean)}
       grid={grid}
       card={card}
       columns={isletColumns()}
@@ -25,7 +25,7 @@ export function StarseaListLoading() {
         layout,
         query: search.q,
         sort: { value: search.sort, options: nameSort.options() },
-        filters: <Skeleton aria-hidden="true" className="h-8 w-36" />,
+        filters: <Skeleton aria-hidden="true" className="h-8 w-full max-w-2xl" />,
       }}
     />
   );

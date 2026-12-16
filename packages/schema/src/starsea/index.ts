@@ -22,6 +22,12 @@ const IsletSchema = z.strictObject({
   id: IdSchema,
   name: z.string().min(1),
   iconStyleId: IdSchema,
+  requiredDistinctVisits: z.number().int().positive().nullable(),
+  levelWeights: z
+    .array(z.number().int().nonnegative())
+    .min(1)
+    .max(4)
+    .refine((weights) => weights.some(Boolean)),
   illustration: ImageRefSchema.nullable(),
   displayedCreatureIds: IdSchema.array().nullable(),
   displayedSpecialtyIds: IdSchema.array().nullable(),

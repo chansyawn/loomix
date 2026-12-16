@@ -35,8 +35,16 @@ export function RelationGrid({
   const searchable = items.length >= relationSearchThreshold;
   const search = searchable ? keyword.trim() : "";
   const filtered = filterRelations(items, search);
-  const collapsed = !search && !expanded;
+  const grouped = items.some((item) => item.group);
+  const collapsed = !grouped && !search && !expanded;
   const visible = collapsed ? items.slice(0, collapsedRows * columnVisibility.length) : filtered;
+  const groups = new Map<number | undefined, (typeof items)[number][]>();
+  for (const item of visible) {
+    const key = item.group?.id;
+    const entries = groups.get(key);
+    if (entries) entries.push(item);
+    else groups.set(key, [item]);
+  }
 
   const toggleLabel = expanded ? m.collapse() : m.expand();
 
@@ -61,7 +69,7 @@ export function RelationGrid({
             />
           )}
 
-          {!search && items.length > collapsedRows && (
+          {!grouped && !search && items.length > collapsedRows && (
             <Button
               className={visibilityForCount(items.length)?.toggle}
               type="button"
@@ -87,16 +95,25 @@ export function RelationGrid({
       )}
     >
       <div className="grid min-w-0 gap-3">
-        <ul className={relationGrid.standard}>
-          {visible.map(({ key, ...item }, index) => (
-            <li
-              key={key}
-              className={cn("min-w-0", collapsed && visibilityForCount(index + 1).item)}
-            >
-              <GameplayRelationItem {...item} />
-            </li>
-          ))}
-        </ul>
+        {Array.from(groups, ([id, entries]) => (
+          <div key={id ?? "default"} className="grid min-w-0 gap-2">
+            {entries[0]?.group?.label && (
+              <h3 className="text-sm font-medium">
+                {entries[0].group.label} · {entries.length}
+              </h3>
+            )}
+            <ul className={relationGrid.standard}>
+              {entries.map(({ key, group: _group, ...item }, index) => (
+                <li
+                  key={key}
+                  className={cn("min-w-0", collapsed && visibilityForCount(index + 1).item)}
+                >
+                  <GameplayRelationItem {...item} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         {!filtered.length && (
           <p className="text-sm text-muted-foreground">{m.list_no_matches({ title })}</p>
         )}

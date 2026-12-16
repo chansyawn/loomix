@@ -19,6 +19,13 @@ function fixtureRows(): FixtureRows {
     const row: FixtureRows[number][number] = Array(29).fill(null);
     row[0] = id;
     row[1] = { text: `星屿${id}` };
+    row[3] = 100;
+    if (id === 1) {
+      row[6] = 35;
+      row[9] = 10;
+      row[20] =
+        '{"childList":{"nodeList":[{"leaf":{"thresh":8,"stellarSeaVisitDifferentStarCount":{}}}]}}';
+    }
     row[16] = id + 1000;
     row[17] = style;
     row[26] = display;
@@ -47,6 +54,19 @@ function fixtureRows(): FixtureRows {
     668: [[1, 1, null, "特产:81"]],
   };
 }
+
+test("星屿出现条件出现未知结构时拒绝提取", () => {
+  const rows = fixtureRows();
+  rows[667]![0]![20] = '{"unknown":true}';
+  const fixture = createFixture(rows);
+  try {
+    expect(() =>
+      readStarsea(fixture.input.tables, new Set([11, 12, 13, 14]), imageCollector([], new Map())),
+    ).toThrow("unknown");
+  } finally {
+    fixture.cleanup();
+  }
+});
 
 test("区域关系可反查，未知候选与空候选独立，星屿物品引用在组装中保留", () => {
   const fixture = createFixture(fixtureRows());
@@ -81,6 +101,10 @@ test("区域关系可反查，未知候选与空候选独立，星屿物品引�
       ],
     ]);
     expect(starsea.islets.map((entry) => entry.id)).toEqual([1, 2]);
+    expect(starsea.islets).toMatchObject([
+      { levelWeights: [100, 35, 10], requiredDistinctVisits: 8 },
+      { levelWeights: [100], requiredDistinctVisits: null },
+    ]);
     expect(
       starsea.islets
         .filter((entry) => entry.displayedCreatureIds?.includes(20))

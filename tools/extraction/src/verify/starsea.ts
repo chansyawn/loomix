@@ -101,6 +101,11 @@ export function verifyStarseaSources(
         id: tables.id(row),
         name: text(row, 1),
         iconStyleId: tables.uint(row, 17),
+        levelWeights: [3, 6, 9, 12]
+          .map((field) => tables.uint(row, field) ?? 0)
+          .filter((_, index, weights) => weights.slice(index).some(Boolean)),
+        requiredDistinctVisits:
+          Number(tables.string(row, 20)?.match(/"thresh"\s*:\s*(\d+)/)?.[1]) || null,
         displayedCreatureIds: readDisplayList(row, profile.fields.starseaIslets.creatures),
         displayedSpecialtyIds: readDisplayList(row, profile.fields.starseaIslets.specialties),
       })),

@@ -407,6 +407,8 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
     id: 2,
     name: "星屿",
     iconStyleId: 1,
+    requiredDistinctVisits: null,
+    levelWeights: [100],
     illustration: null,
     displayedCreatureIds: [5],
     displayedSpecialtyIds: [6],
