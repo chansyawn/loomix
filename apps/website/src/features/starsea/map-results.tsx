@@ -18,37 +18,39 @@ function RegionThumbnails({
   counts: Map<string, number>;
   onRegionChange: (id: number) => void;
 }) {
+  const rows = regions.flatMap((region) => {
+    const count = counts.get(String(region.id));
+    return count ? [{ ...region, count }] : [];
+  });
   return (
-    <div className="grid gap-3 @md/page:grid-cols-2 @3xl/page:grid-cols-3">
-      {regions.map(({ id, name, map, stationImage }) => {
-        const count = counts.get(String(id));
-        if (!count) return null;
-        return (
-          <button
-            key={id}
-            type="button"
-            onClick={() => onRegionChange(id)}
-            className="group flex min-w-0 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <span className="@container flex w-full flex-col starsea-region motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5">
-              <ResourceImage
-                image={stationImage ?? map?.background ?? null}
-                alt=""
-                variant={stationImage ? "cover" : "thumbnail"}
-                className={cn(
-                  "aspect-[2.1] w-full starsea-frame",
-                  stationImage && "[&_img]:scale-102 [&_img]:object-bottom",
-                )}
-              />
-              <span className="flex grow items-center justify-center px-2 py-[2.5%] text-center font-heading text-lg/tight font-bold wrap-anywhere @xs:text-xl/tight">
-                {name}
-                <span className="sr-only">{m.list_total({ count: formatCount(count) })}</span>
-              </span>
+    <CardGrid
+      rows={rows}
+      layout={wideGrid}
+      getKey={(region) => region.id}
+      renderCard={({ id, name, map, stationImage, count }) => (
+        <button
+          type="button"
+          onClick={() => onRegionChange(id)}
+          className="group flex size-full cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <span className="@container flex w-full flex-col starsea-region motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5">
+            <ResourceImage
+              image={stationImage ?? map?.background ?? null}
+              alt=""
+              variant={stationImage ? "cover" : "thumbnail"}
+              className={cn(
+                "aspect-[2.1] w-full starsea-frame",
+                stationImage && "[&_img]:scale-102 [&_img]:object-bottom",
+              )}
+            />
+            <span className="flex grow items-center justify-center px-2 py-[2.5%] text-center font-heading text-sm/tight font-bold wrap-anywhere @min-[190px]:text-base/tight">
+              {name}
+              <span className="sr-only">{m.list_total({ count: formatCount(count) })}</span>
             </span>
-          </button>
-        );
-      })}
-    </div>
+          </span>
+        </button>
+      )}
+    />
   );
 }
 
