@@ -2,11 +2,9 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import { formatCount } from "@/features/wiki-pages/list-page/filter-count";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { CardGrid } from "@/features/wiki-pages/list-page/virtual-grid";
-import { useLocalPreference } from "@/lib/local-preference";
 import { m } from "@/paraglide/messages.js";
 import { cn } from "@/ui/lib/utils";
 import { IsletCard } from "./list-presentation";
-import { mapLabels } from "./preferences";
 import type { IsletResult } from "./query";
 import { RegionMap } from "./region-map";
 import type { StarseaList, StarseaRegionSummary } from "./view";
@@ -57,14 +55,9 @@ function RegionThumbnails({
 function UnplacedIslets({ rows, encounter }: { rows: IsletResult[]; encounter: boolean }) {
   return (
     <section className="space-y-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold">
-          {encounter ? m.islet_encounter() : m.islet_exploration()} · {formatCount(rows.length)}
-        </h2>
-        {encounter && (
-          <span className="text-xs text-muted-foreground">{m.map_no_fixed_position()}</span>
-        )}
-      </div>
+      <h2 className="text-sm font-semibold">
+        {encounter ? m.islet_encounter() : m.islet_exploration()} · {formatCount(rows.length)}
+      </h2>
       <CardGrid
         rows={rows}
         layout={wideGrid}
@@ -81,18 +74,13 @@ export function MapResults({
   rows,
   counts,
   onRegionChange,
-  fullscreen,
-  onFullscreenChange,
 }: {
   data: StarseaList;
   region?: StarseaRegionSummary;
   rows: IsletResult[];
   counts: Map<string, number>;
   onRegionChange: (id: number) => void;
-  fullscreen: boolean;
-  onFullscreenChange: (open: boolean) => void;
 }) {
-  const labels = useLocalPreference(mapLabels);
   const exploration = rows.filter((row) => row.exploration);
   if (!exploration.length) return <UnplacedIslets rows={rows} encounter />;
   if (!region)
@@ -105,18 +93,15 @@ export function MapResults({
     <>
       {map ? (
         <RegionMap
+          key={region.id}
           data={data}
           map={map}
-          title={region.name}
+          region={region}
           matches={
             exploration.length === map.islets.length
               ? null
               : new Set(exploration.map(({ id }) => id))
           }
-          labels={labels}
-          onLabelsChange={mapLabels.set}
-          fullscreen={fullscreen}
-          onFullscreenChange={onFullscreenChange}
           onRegionChange={onRegionChange}
         />
       ) : (

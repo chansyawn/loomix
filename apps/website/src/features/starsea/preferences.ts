@@ -9,10 +9,3 @@ export const starseaLayout = createLocalPreference({
   schema: starseaLayoutSchema,
   defaultValue: "grid",
 });
-
-export const mapLabels = createLocalPreference({
-  key: "loomix:starsea:map-labels",
-  version: 1,
-  schema: z.boolean(),
-  defaultValue: true,
-});

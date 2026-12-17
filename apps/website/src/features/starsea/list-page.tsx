@@ -16,7 +16,6 @@ import {
   StarseaLayoutToggle,
   starseaListPresentation,
 } from "./list-presentation";
-import { useState } from "react";
 import { MapResults } from "./map-results";
 import { starseaLayout } from "./preferences";
 
@@ -55,17 +54,10 @@ export function StarseaListPage({
     .map(({ label }) => ({ key: "scope", label, remove: () => onChange({ scope: "" }) }));
   const showRegion = search.region === null;
   const region = data.regions.find(({ id }) => id === search.region);
-  const [fullscreenRegion, setFullscreenRegion] = useState<number | null>(null);
   const empty = (
     <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
   );
   const changeRegion = (id: number | null) => {
-    const target = data.regions.find((entry) => entry.id === id);
-    const canStayOpen =
-      fullscreenRegion === region?.id &&
-      target?.map &&
-      filterIslets(data.islets, { ...search, region: id }).rows.some((row) => row.exploration);
-    setFullscreenRegion(canStayOpen ? id : null);
     onChange({ region: id, layout: layout === "map" ? "map" : search.layout });
   };
 
@@ -107,8 +99,6 @@ export function StarseaListPage({
             rows={rows}
             counts={counts}
             onRegionChange={changeRegion}
-            fullscreen={fullscreenRegion === region?.id}
-            onFullscreenChange={(open) => setFullscreenRegion(open ? search.region : null)}
           />
         ) : (
           empty
