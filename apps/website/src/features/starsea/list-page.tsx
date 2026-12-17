@@ -35,7 +35,7 @@ export function StarseaListPage({
   ];
   const scopeOptions = [
     { value: "exploration", label: m.islet_exploration() },
-    { value: "encounter", label: m.islet_encounter_only() },
+    { value: "encounter", label: m.islet_encounter() },
   ] as const;
   const { sort, sorting, clear, clearFilters } = listControls(
     search,
@@ -89,7 +89,7 @@ export function StarseaListPage({
         getRowId={(row) => String(row.id)}
         label={m.islet_table()}
         grid={grid}
-        renderCard={(islet) => <IsletCard islet={islet} showRegion={showRegion} />}
+        renderCard={(islet) => <IsletCard islet={islet} />}
         empty={
           <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
         }

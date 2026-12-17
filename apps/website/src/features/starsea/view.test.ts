@@ -237,24 +237,25 @@ test("按所选区域区分探索和仅邂逅，保留图标和访问条件", ()
   expect(detail).toMatchObject({ requiredDistinctVisits: 8, levelWeights: [100] });
 });
 
-test("友邻检索限定到候选区域，同一友邻跨区去重", () => {
+test("仅搜索星屿名，邂逅友邻按区域展示并跨区去重", () => {
   const { islets } = toStarseaList(
     starseaFixture(),
     imageIndex,
     catalogFixture().catalog,
     neighbors,
   );
-  const search = { ...starseaSearchDefaults, q: "绵朵莉" };
-  const result = filterIslets(islets, search);
-  expect(result.rows.map(({ id }) => id)).toEqual([79, 76]);
-  expect(result.counts.get("2")).toBeUndefined();
-  expect(filterIslets(islets, { ...search, region: 2 }).rows).toEqual([]);
-  const shared = filterIslets(islets, { ...search, q: "蛮蛮" }).rows.find(({ id }) => id === 79);
-  expect(shared?.matches).toMatchObject([{ name: "蛮蛮" }]);
-  expect(shared?.regions).toHaveLength(2);
+  expect(filterIslets(islets, { ...starseaSearchDefaults, q: "绵朵莉" }).rows).toEqual([]);
+  const search = { ...starseaSearchDefaults, q: "79" };
+  expect(filterIslets(islets, search).rows[0]?.neighbors).toMatchObject([
+    { name: "蛮蛮" },
+    { name: "绵朵莉" },
+  ]);
+  expect(filterIslets(islets, { ...search, region: 2 }).rows[0]?.neighbors).toMatchObject([
+    { name: "蛮蛮" },
+  ]);
 });
 
-test("学名命中保留物品，探索数量按星屿去重并排除仅邂逅关联", () => {
+test("名称搜索排除物品及学名，探索数量按星屿去重并排除仅邂逅关联", () => {
   const starsea = starseaFixture();
   const { catalog, gameplayTags } = catalogFixture();
   const { database } = neighborFixture();
@@ -268,14 +269,15 @@ test("学名命中保留物品，探索数量按星屿去重并排除仅邂逅�
   });
   for (const islet of starsea.islets) islet.displayedSpecialtyIds = [11];
   const { islets } = toStarseaList(starsea, imageIndex, catalog, database);
+  for (const q of ["锦鲤", "cyprinus"]) {
+    expect(filterIslets(islets, { ...starseaSearchDefaults, q }).rows).toEqual([]);
+  }
   const result = filterIslets(islets, {
     ...starseaSearchDefaults,
-    q: "cyprinus",
     scope: "exploration",
     region: 1,
   });
   expect(result.rows.map((row) => row.id)).toEqual([125, 24]);
-  expect(result.rows[0]?.matches).toMatchObject([{ name: "锦鲤" }]);
   expect(result.scopes.get("encounter")).toBe(2);
   expect(result.rows[0]?.specialties).toMatchObject([{ name: "锦鲤" }]);
   expect(result.rows[0]?.creatures).toMatchObject([{ name: "锦鲤" }]);

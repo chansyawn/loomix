@@ -1,0 +1,8 @@
+@utility starsea-frame {
+  mask: url("../../assets/starsea/frame.svg") center / 100% 100% no-repeat;
+  background: #fff6d9;
+}
+
+@utility starsea-window {
+  mask: url("../../assets/starsea/window.svg") center / 100% 100% no-repeat;
+}

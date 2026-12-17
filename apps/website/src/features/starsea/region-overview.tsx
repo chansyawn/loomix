@@ -28,7 +28,7 @@ export function RegionOverview({ data, regionId }: { data: StarseaList; regionId
               {m.islet_exploration()} {formatCount(exploration)}
             </span>
             <span>
-              {m.islet_encounter_only()} {formatCount(islets.length - exploration)}
+              {m.islet_encounter()} {formatCount(islets.length - exploration)}
             </span>
             <span>
               {m.islet_specialty_heading()} {formatCount(specialties.size)}

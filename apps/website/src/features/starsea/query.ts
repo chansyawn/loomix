@@ -13,32 +13,24 @@ function uniqueById<Entry extends { id: number }>(entries: Entry[]) {
 
 export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
   const match = createNameMatcher(search.q);
-  const searching = Boolean(search.q.trim());
   const counts = new Map<string, number>();
   const scopes = new Map<string, number>();
   const rows = islets.flatMap((islet) => {
-    const items = searching
-      ? uniqueById([...islet.specialties, ...islet.creatures].filter(match))
-      : [];
-    const matchesIsland = !searching || items.length > 0 || match(islet);
-    const matching = islet.regions.filter(
-      (region) => matchesIsland || region.neighbors.some(match),
-    );
+    if (!match(islet.name)) return [];
     const scope = (id: number) =>
       islet.explorationRegions.includes(id) ? "exploration" : "encounter";
     const inScope = ({ id }: { id: number }) => !search.scope || scope(id) === search.scope;
-    const available = matching.filter(inScope);
+    const available = islet.regions.filter(inScope);
     if (available.length) increment(counts, "");
     for (const region of available) increment(counts, String(region.id));
-    const local = matching.filter((region) => !search.region || region.id === search.region);
+    const local = islet.regions.filter((region) => !search.region || region.id === search.region);
     if (local.length) increment(scopes, "");
     for (const value of new Set(local.map((region) => scope(region.id)))) increment(scopes, value);
     const regions = local.filter(inScope);
     if (!regions.length) return [];
     const neighbors = uniqueById(regions.flatMap((region) => region.neighbors));
-    const matches = searching ? [...items, ...neighbors.filter(match)] : [];
     const exploration = regions.some(({ id }) => scope(id) === "exploration");
-    return [{ ...islet, regions, neighbors, matches, exploration }];
+    return [{ ...islet, regions, neighbors, exploration }];
   });
   return { rows: sortRecords(rows, search.sort), counts, scopes };
 }
