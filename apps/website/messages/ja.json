@@ -400,6 +400,8 @@
   "islet_abundant": "豊穣",
   "islet_count": "探索先 {count}か所",
   "starsea_map": "星の海マップ",
+  "starsea_adjacent": "隣接エリア",
+  "map_no_fixed_position": "位置は固定されていません",
   "all_starsea": "星の海の全エリア",
   "map_estimate": "位置は目安です",
   "map_fullscreen": "マップを全画面で表示",

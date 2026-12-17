@@ -400,6 +400,8 @@
   "islet_abundant": "풍요",
   "islet_count": "탐사 아일랜드 {count}곳",
   "starsea_map": "별바다 지도",
+  "starsea_adjacent": "인접 지역",
+  "map_no_fixed_position": "위치가 고정되어 있지 않음",
   "all_starsea": "모든 별바다 지역",
   "map_estimate": "대략적인 위치입니다",
   "map_fullscreen": "전체 화면으로 지도 보기",

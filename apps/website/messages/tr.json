@@ -400,6 +400,8 @@
   "islet_abundant": "Bereketli",
   "islet_count": "Keşif adacıkları · {count}",
   "starsea_map": "Yıldız Denizi haritası",
+  "starsea_adjacent": "Komşu bölgeler",
+  "map_no_fixed_position": "Sabit bir konumu yok",
   "all_starsea": "Tüm Yıldız Denizi bölgeleri",
   "map_estimate": "Yaklaşık konumlar",
   "map_fullscreen": "Haritayı tam ekranda görüntüle",

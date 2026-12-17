@@ -172,7 +172,12 @@ test.each([
   expect(
     router.buildLocation({
       to: path,
-      search: schema.parse({ view: "invalid", sort: "invalid", q: [], layout: "map" }),
+      search: schema.parse({
+        view: "invalid",
+        sort: "invalid",
+        q: [],
+        layout: path === "/starsea" ? "invalid" : "map",
+      }),
     }).href,
   ).toBe(path);
 });

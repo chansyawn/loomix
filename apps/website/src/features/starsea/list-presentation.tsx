@@ -13,6 +13,29 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
 import { IsletIcon } from "./islet-icon";
 import type { IsletResult } from "./query";
+import { MapIcon } from "lucide-react";
+import { ListLayoutToggle } from "@/features/wiki-pages/list-page/layout-toggle";
+import type { StarseaSearch } from "./search";
+
+type StarseaLayout = NonNullable<StarseaSearch["layout"]>;
+
+export function StarseaLayoutToggle({
+  layout,
+  onLayoutChange,
+}: {
+  layout: StarseaLayout;
+  onLayoutChange?: (layout: StarseaLayout) => void;
+}) {
+  return (
+    <ListLayoutToggle
+      title={m.nav_starsea()}
+      layout={layout}
+      onLayoutChange={onLayoutChange}
+      disabled={!onLayoutChange}
+      extra={{ value: "map", label: m.starsea_map(), icon: <MapIcon /> }}
+    />
+  );
+}
 
 const coverClass = "aspect-30/13 w-full";
 

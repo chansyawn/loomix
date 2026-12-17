@@ -400,6 +400,8 @@
   "islet_abundant": "Abundant",
   "islet_count": "Exploration islets · {count}",
   "starsea_map": "Starsea map",
+  "starsea_adjacent": "Adjacent regions",
+  "map_no_fixed_position": "No fixed location",
   "all_starsea": "All Starsea regions",
   "map_estimate": "Approximate locations",
   "map_fullscreen": "View map in full screen",

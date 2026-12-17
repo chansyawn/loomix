@@ -14,6 +14,7 @@ export function ListToolbar({
   sort,
   layout,
   onLayoutChange,
+  layoutToggle,
   filters,
   disabled = false,
 }: ListToolbarProps) {
@@ -22,6 +23,7 @@ export function ListToolbar({
       title={title}
       layout={layout}
       onLayoutChange={onLayoutChange}
+      layoutToggle={layoutToggle}
       disabled={disabled}
       filters={filters}
       search={
@@ -49,6 +51,7 @@ export interface ListToolbarProps {
   sort?: SortControlProps;
   layout?: ListLayout;
   onLayoutChange?: (value: ListLayout) => void;
+  layoutToggle?: ReactNode;
   filters?: ReactNode;
   disabled?: boolean;
 }

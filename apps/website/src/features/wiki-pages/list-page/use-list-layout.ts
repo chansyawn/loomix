@@ -1,5 +1,5 @@
 import { pageScrollSelector, tableScrollSelector } from "@/features/site-shell/page-scroll";
-import { useLocalPreference } from "@/lib/local-preference";
+import { useLocalPreference, type createLocalPreference } from "@/lib/local-preference";
 import { layouts, type LayoutGroup, type ListLayout } from "./layout";
 
 export function useLayoutValue(group: LayoutGroup, explicit?: ListLayout) {
@@ -12,13 +12,21 @@ export function useListLayout(
   explicit: ListLayout | undefined,
   update: (patch: { layout: ListLayout }, replace: boolean) => void,
 ) {
-  const layout = useLayoutValue(group, explicit);
+  return useLayoutControls(layouts[group], explicit, update);
+}
+
+export function useLayoutControls<Layout extends string>(
+  store: ReturnType<typeof createLocalPreference<Layout>>,
+  explicit: Layout | undefined,
+  update: (patch: { layout: Layout }, replace: boolean) => void,
+) {
+  const preference = useLocalPreference(store);
   return {
-    layout,
-    onLayoutChange: (next: ListLayout) => {
+    layout: explicit ?? preference,
+    onLayoutChange: (next: Layout) => {
       document.querySelector(pageScrollSelector)?.scrollTo(0, 0);
       document.querySelector(tableScrollSelector)?.scrollTo(0, 0);
-      layouts[group].set(next);
+      store.set(next);
       update({ layout: next }, true);
     },
   };

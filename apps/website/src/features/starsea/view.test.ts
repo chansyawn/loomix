@@ -4,7 +4,7 @@ import type { Starsea } from "@loomix/schema/starsea";
 import { expect, test } from "vite-plus/test";
 import { addFixtureRecords, catalogFixture } from "@/features/omnidex/data/fixture";
 import { neighborFixture } from "@/features/neighbors/fixture";
-import { filterIslets } from "./query";
+import { filterIslets, regionContents } from "./query";
 import { starseaSearchDefaults } from "./search";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import {
@@ -69,6 +69,23 @@ function starseaFixture(): Starsea {
   };
 }
 
+test("区域概览使用车站插画，保留无候选星屿的友邻并跨区域去重", () => {
+  const starsea = starseaFixture();
+  starsea.regions[0].stationImage = illustration;
+  const list = toStarseaList(starsea, imageIndex, catalogFixture().catalog, neighbors);
+  expect(list.regions[0].stationImage).toBe(imageIndex.images[0].file);
+  expect(regionContents(list, list.regions[0]).neighbors.map(({ id }) => id)).toEqual([1, 2, 3, 4]);
+  expect(regionContents(list, list.regions[1]).neighbors.map(({ id }) => id)).toEqual([1]);
+  expect(regionContents(list).neighbors.map(({ id }) => id)).toEqual([1, 2, 3, 4]);
+  expect(regionContents(list, list.regions[0]).relatedIslets("neighbors", 3)).toEqual([]);
+  expect(regionContents(list, list.regions[1]).relatedIslets("neighbors", 2)).toEqual([]);
+  expect(
+    regionContents(list)
+      .relatedIslets("neighbors", 1)
+      .map(({ id }) => id),
+  ).toEqual([125, 79]);
+});
+
 test("区域地图保留完整底图尺寸和点位，缺少资源时拒绝打包", () => {
   const starsea = starseaFixture();
   const map = {
@@ -76,7 +93,7 @@ test("区域地图保留完整底图尺寸和点位，缺少资源时拒绝打�
     stationIcon: icon,
     gateIcon: icon,
     station: { x: 0.4, y: 0.5 },
-    gates: [],
+    gates: [{ x: 0.1, y: 0.9, targetRegionId: 2 }],
     islets: [
       { id: 125, x: 0.3, y: 0.1 },
       { id: 24, x: 0.2, y: 0.6 },
@@ -85,7 +102,9 @@ test("区域地图保留完整底图尺寸和点位，缺少资源时拒绝打�
   starsea.regions[0].map = map;
   const project = (images: ImageIndex["images"]) =>
     toStarseaList(starsea, { ...imageIndex, images }, catalogFixture().catalog, neighbors);
-  expect(project(imageIndex.images).regions[0].map).toEqual({
+  const list = project(imageIndex.images);
+  expect(regionContents(list, list.regions[0]).adjacent).toEqual([list.regions[1]]);
+  expect(list.regions[0].map).toEqual({
     ...map,
     background: imageIndex.images[0].file,
     width: 10,

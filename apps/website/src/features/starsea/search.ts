@@ -1,4 +1,4 @@
-import { layoutParam } from "@/features/wiki-pages/list-page/layout";
+import { starseaLayoutSchema } from "./preferences";
 import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { searchTerm } from "@/features/wiki-pages/list-page/search";
 import { z } from "zod";
@@ -12,7 +12,7 @@ export const starseaSearchDefaults = {
 } as const;
 
 export const starseaSearchSchema = z.object({
-  layout: layoutParam,
+  layout: starseaLayoutSchema.optional().catch(undefined),
   q: searchTerm,
   sort: nameSort.schema,
   region: z.number().int().positive().nullable().catch(null).default(null),

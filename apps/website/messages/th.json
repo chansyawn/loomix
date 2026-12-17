@@ -400,6 +400,8 @@
   "islet_abundant": "อุดมสมบูรณ์มาก",
   "islet_count": "เกาะที่สำรวจได้ {count} เกาะ",
   "starsea_map": "แผนที่ทะเลดาว",
+  "starsea_adjacent": "เขตที่อยู่ติดกัน",
+  "map_no_fixed_position": "ไม่มีตำแหน่งตายตัว",
   "all_starsea": "ทุกเขตทะเลดาว",
   "map_estimate": "ตำแหน่งโดยประมาณ",
   "map_fullscreen": "ดูแผนที่แบบเต็มหน้าจอ",

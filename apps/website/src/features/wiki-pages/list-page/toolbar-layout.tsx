@@ -6,6 +6,7 @@ export function ToolbarLayout({
   title,
   layout,
   onLayoutChange,
+  layoutToggle,
   disabled,
   search,
   filters,
@@ -14,6 +15,7 @@ export function ToolbarLayout({
   title: string;
   layout?: ListLayout;
   onLayoutChange?: (value: ListLayout) => void;
+  layoutToggle?: ReactNode;
   disabled?: boolean;
   search: ReactNode;
   filters?: ReactNode;
@@ -23,17 +25,18 @@ export function ToolbarLayout({
     <div className="flex flex-wrap items-center gap-2.5">
       <div className="min-w-48 flex-1 sm:max-w-sm">{search}</div>
       {filters}
-      {(sort || layout) && (
+      {(sort || layout || layoutToggle) && (
         <div className="ml-auto flex flex-wrap items-center gap-2.5">
           {sort}
-          {layout && (
-            <ListLayoutToggle
-              title={title}
-              layout={layout}
-              onLayoutChange={onLayoutChange}
-              disabled={disabled}
-            />
-          )}
+          {layoutToggle ??
+            (layout && (
+              <ListLayoutToggle
+                title={title}
+                layout={layout}
+                onLayoutChange={onLayoutChange}
+                disabled={disabled}
+              />
+            ))}
         </div>
       )}
     </div>

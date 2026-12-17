@@ -400,6 +400,8 @@
   "islet_abundant": "Melimpah",
   "islet_count": "Islet eksplorasi · {count}",
   "starsea_map": "Peta Starsea",
+  "starsea_adjacent": "Wilayah bersebelahan",
+  "map_no_fixed_position": "Lokasi tidak tetap",
   "all_starsea": "Semua wilayah Starsea",
   "map_estimate": "Perkiraan lokasi",
   "map_fullscreen": "Lihat peta dalam layar penuh",

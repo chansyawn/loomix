@@ -400,6 +400,8 @@
   "islet_abundant": "Abundante",
   "islet_count": "Astroilhas de exploração · {count}",
   "starsea_map": "Mapa do Mar Estelar",
+  "starsea_adjacent": "Regiões vizinhas",
+  "map_no_fixed_position": "Sem localização fixa",
   "all_starsea": "Todas as regiões do Mar Estelar",
   "map_estimate": "Localizações aproximadas",
   "map_fullscreen": "Ver mapa em tela cheia",
