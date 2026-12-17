@@ -126,38 +126,29 @@ export function toStarseaList(
   }
   const { isletById, membershipsByIslet, summarize } = indexStarsea(starsea, image);
   return {
-    regions: starsea.regions.map(
-      ({ id, name, galaxyName, unlockTip, stationImage, encounters, map }) => {
-        const region = {
-          id,
-          name,
-          galaxyName,
-          unlockTip,
-          stationImage: image(stationImage),
-          neighbors: encounters.map(({ neighborId }) => listNeighbor(neighborId)),
-        };
-        if (!map) return { ...region, map: null };
-        const background = imageIndex.images.find(
-          (entry) =>
-            entry.assetId === map.background.assetId && entry.variant === map.background.variant,
-        );
-        const stationIcon = image(map.stationIcon);
-        const gateIcon = image(map.gateIcon);
-        if (!background || !stationIcon || !gateIcon)
-          throw new Error(`星海区域 ${region.id} 缺少地图图片`);
-        return {
-          ...region,
-          map: {
-            ...map,
-            background: background.file,
-            width: background.width,
-            height: background.height,
-            stationIcon,
-            gateIcon,
-          },
-        };
-      },
-    ),
+    regions: starsea.regions.map(({ id, name, stationImage, map }) => {
+      if (!map) return { id, name, stationImage: image(stationImage), map: null };
+      const background = imageIndex.images.find(
+        (entry) =>
+          entry.assetId === map.background.assetId && entry.variant === map.background.variant,
+      );
+      const stationIcon = image(map.stationIcon);
+      const gateIcon = image(map.gateIcon);
+      if (!background || !stationIcon || !gateIcon) throw new Error(`星海区域 ${id} 缺少地图图片`);
+      return {
+        id,
+        name,
+        stationImage: null,
+        map: {
+          ...map,
+          background: background.file,
+          width: background.width,
+          height: background.height,
+          stationIcon,
+          gateIcon,
+        },
+      };
+    }),
     islets: Array.from(membershipsByIslet, ([id, memberships]) => {
       const islet = requireEntry(isletById, id, "islet");
       return {

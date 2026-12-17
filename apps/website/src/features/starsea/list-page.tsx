@@ -16,7 +16,6 @@ import {
   StarseaLayoutToggle,
   starseaListPresentation,
 } from "./list-presentation";
-import { RegionOverview } from "./region-overview";
 import { useState } from "react";
 import { MapResults } from "./map-results";
 import { starseaLayout } from "./preferences";
@@ -78,12 +77,6 @@ export function StarseaListPage({
       view={String(search.region ?? "all")}
       onViewChange={(value) => changeRegion(value === "all" ? null : Number(value))}
     >
-      <RegionOverview
-        data={data}
-        region={region}
-        onRegionChange={changeRegion}
-        compact={layout === "table"}
-      />
       <ListToolbar
         {...toolbar}
         layoutToggle={<StarseaLayoutToggle layout={layout} onLayoutChange={onLayoutChange} />}

@@ -28,8 +28,6 @@ export function StarseaListLoading() {
     return (
       <ListPage layout="grid" title={toolbar.title} loading>
         <Skeleton className="h-8 max-w-lg" />
-        {search.region && <Skeleton className="h-32" />}
-        <Skeleton className="h-20 max-w-md" />
         <ListToolbar {...controls} disabled />
         <Skeleton className="h-[clamp(300px,54dvh,560px)]" />
       </ListPage>

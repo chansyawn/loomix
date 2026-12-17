@@ -4,7 +4,7 @@ import type { Starsea } from "@loomix/schema/starsea";
 import { expect, test } from "vite-plus/test";
 import { addFixtureRecords, catalogFixture } from "@/features/omnidex/data/fixture";
 import { neighborFixture } from "@/features/neighbors/fixture";
-import { filterIslets, regionContents } from "./query";
+import { filterIslets } from "./query";
 import { starseaSearchDefaults } from "./search";
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import {
@@ -69,21 +69,11 @@ function starseaFixture(): Starsea {
   };
 }
 
-test("区域概览使用车站插画，保留无候选星屿的友邻并跨区域去重", () => {
+test("没有地图的区域保留车站插画作为缩略图", () => {
   const starsea = starseaFixture();
   starsea.regions[0].stationImage = illustration;
   const list = toStarseaList(starsea, imageIndex, catalogFixture().catalog, neighbors);
   expect(list.regions[0].stationImage).toBe(imageIndex.images[0].file);
-  expect(regionContents(list, list.regions[0]).neighbors.map(({ id }) => id)).toEqual([1, 2, 3, 4]);
-  expect(regionContents(list, list.regions[1]).neighbors.map(({ id }) => id)).toEqual([1]);
-  expect(regionContents(list).neighbors.map(({ id }) => id)).toEqual([1, 2, 3, 4]);
-  expect(regionContents(list, list.regions[0]).relatedIslets("neighbors", 3)).toEqual([]);
-  expect(regionContents(list, list.regions[1]).relatedIslets("neighbors", 2)).toEqual([]);
-  expect(
-    regionContents(list)
-      .relatedIslets("neighbors", 1)
-      .map(({ id }) => id),
-  ).toEqual([125, 79]);
 });
 
 test("区域地图保留完整底图尺寸和点位，缺少资源时拒绝打包", () => {
@@ -103,7 +93,6 @@ test("区域地图保留完整底图尺寸和点位，缺少资源时拒绝打�
   const project = (images: ImageIndex["images"]) =>
     toStarseaList(starsea, { ...imageIndex, images }, catalogFixture().catalog, neighbors);
   const list = project(imageIndex.images);
-  expect(regionContents(list, list.regions[0]).adjacent).toEqual([list.regions[1]]);
   expect(list.regions[0].map).toEqual({
     ...map,
     background: imageIndex.images[0].file,
