@@ -11,10 +11,10 @@ import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import { cn } from "@/ui/lib/utils";
+import { IsletIcon } from "./islet-icon";
 import type { IsletResult } from "./query";
 
 const coverClass = "aspect-30/13 w-full";
-const ink = "[&_img]:brightness-0 [&_img]:opacity-75 [&_img]:sepia";
 
 export const starseaListPresentation = () => ({
   toolbar: { title: m.nav_starsea(), searchLabel: m.islet_search(), placeholder: m.islet_hint() },
@@ -28,7 +28,7 @@ export const starseaListPresentation = () => ({
 });
 
 export function IsletCard({ islet }: { islet: IsletResult }) {
-  const hasBadge = islet.icon && islet.illustrated;
+  const badgeIcon = islet.illustrated && islet.icon;
   return (
     <EntryLink
       to="/islets/$id"
@@ -43,16 +43,15 @@ export function IsletCard({ islet }: { islet: IsletResult }) {
             variant={islet.illustrated ? "cover" : "tile"}
             className={cn(
               coverClass,
-              hasBadge ? "starsea-window" : "scale-95 starsea-frame",
+              badgeIcon ? "starsea-window" : "scale-95 starsea-frame",
               !islet.illustrated && "bg-[#34435c]",
             )}
           />
-          {hasBadge && (
-            <ResourceImage
-              image={islet.icon}
-              alt=""
-              variant="thumbnail"
-              className={cn(ink, "absolute! inset-s-[2.5%] top-[4%] w-[8%]")}
+          {badgeIcon && (
+            <IsletIcon
+              image={badgeIcon}
+              onCover
+              className="absolute! inset-s-[2.5%] top-[4%] w-[8%]"
             />
           )}
         </div>
@@ -86,17 +85,7 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
           params={{ id: String(islet.id) }}
           className="flex items-center gap-2 rounded-md whitespace-normal hover:text-primary focus-visible:outline-2"
         >
-          {islet.icon && (
-            <ResourceImage
-              image={islet.icon}
-              alt=""
-              variant="thumbnail"
-              className={cn(
-                ink,
-                "size-6 shrink-0 dark:[&_img]:brightness-100 dark:[&_img]:sepia-0",
-              )}
-            />
-          )}
+          {islet.icon && <IsletIcon image={islet.icon} className="size-6" />}
           <span className="min-w-0 wrap-anywhere">
             <span className="font-medium">{islet.name}</span>
             {showRegion && (

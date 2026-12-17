@@ -58,12 +58,9 @@ export function isletRelationFields(islets: ItemRelations["islets"] = []) {
   ] as const) {
     const matches = islets.filter((islet) => islet[role]);
     if (!matches.length) continue;
-    const count = matches.filter((islet) =>
-      islet.regions.some((region) => region.exploration),
-    ).length;
     fields.push({
       kind: "inlineEntries",
-      label: `${label} · ${m.islet_count({ count })}`,
+      label,
       value: matches.map(({ id, name, image, regions }) => ({
         key: id,
         thumbnailSize: "wide",

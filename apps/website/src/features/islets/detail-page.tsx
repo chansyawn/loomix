@@ -7,6 +7,7 @@ import {
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
+import { IsletIcon } from "@/features/starsea/islet-icon";
 import {
   isletDetailImageAspect,
   levelProbabilities,
@@ -75,16 +76,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
         />
       }
       title={islet.name}
-      titleLeading={
-        islet.icon && (
-          <ResourceImage
-            image={islet.icon}
-            alt=""
-            variant="thumbnail"
-            className="size-10 shrink-0 rounded-full bg-[#34435c] p-1.5 ring-1 ring-foreground/10"
-          />
-        )
-      }
+      titleLeading={islet.icon && <IsletIcon image={islet.icon} className="size-8" />}
       titleMetadata={
         <DetailTitleMetadata
           category={islet.explorationRegions.length ? m.islet_explorable() : m.islet_encounter()}

@@ -78,9 +78,7 @@ describe("creatures details", () => {
       ...relations,
       giftPreferences: preferences,
     });
-    expect(
-      groups[1].fields.find(({ label }) => label === "特产来源 · 探索星屿 1 座"),
-    ).toMatchObject({
+    expect(groups[1].fields.find(({ label }) => label === "特产来源")).toMatchObject({
       kind: "inlineEntries",
       value: [
         {
@@ -102,7 +100,7 @@ describe("creatures details", () => {
           { label: "活跃天气", value: null },
           {
             kind: "inlineEntries",
-            label: "出没星屿 · 探索星屿 2 座",
+            label: "出没星屿",
             value: [
               {
                 key: 28,
@@ -116,7 +114,7 @@ describe("creatures details", () => {
               },
             ],
           },
-          { label: "特产来源 · 探索星屿 1 座" },
+          { label: "特产来源" },
         ],
       },
       { title: "关联条目", fields: preferences.fields },
