@@ -1,3 +1,12 @@
+@utility starsea-map-icon {
+  filter: sepia(0.5);
+
+  [data-match] &,
+  [data-popup-open] > & {
+    filter: brightness(0.74) sepia(1) saturate(2);
+  }
+}
+
 @utility starsea-sky {
   background:
     url("../../assets/starsea/stars.svg") center / 420px 320px repeat,

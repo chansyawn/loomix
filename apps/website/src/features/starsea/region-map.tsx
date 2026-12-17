@@ -19,7 +19,7 @@ type MapProps = {
 };
 
 const marker =
-  "group absolute grid -translate-1/2 place-items-center rounded-full drop-shadow-[0_2px_2px_#07102c] hover:z-10 focus-within:z-10 has-data-popup-open:z-10 has-data-popup-open:ring-2 has-data-popup-open:ring-[#ffe7ae]";
+  "group absolute grid -translate-1/2 place-items-center rounded-full drop-shadow-[0_2px_2px_#07102c] hover:z-10 focus-within:z-10 has-data-popup-open:z-10";
 const position = ({ x, y }: { x: number; y: number }, size: number) => ({
   left: `${x * 100}%`,
   top: `${y * 100}%`,
@@ -44,7 +44,7 @@ function MapLabel({
       className={cn(
         "absolute flex w-max -translate-1/2 items-center gap-0.5 rounded-full bg-[#07152c]/65 px-1.5 text-xs/4.5 font-medium text-white",
         gate && "bg-[#092745]/95 text-[#a8edff]",
-        hit && "bg-[#ffe7ae] text-[#081c37]",
+        hit && "text-[#ffdf80]",
       )}
       style={{
         left: `calc(50% + ${offset.left}px)`,
@@ -212,11 +212,11 @@ export function RegionMap({ data, map, region, matches, onRegionChange }: MapPro
                 return (
                   <div
                     key={point.id}
+                    data-match={hit || undefined}
                     style={position(point, size + 4)}
                     className={cn(
                       marker,
-                      "hover:bg-white/15",
-                      hit && "z-5 bg-[#ffe7ae]/20 ring-2 ring-[#ffe7ae]",
+                      hit && "z-5",
                       hit === false &&
                         "opacity-35 focus-within:opacity-100 hover:opacity-100 has-data-popup-open:opacity-100",
                     )}
@@ -233,7 +233,7 @@ export function RegionMap({ data, map, region, matches, onRegionChange }: MapPro
                           variant="thumbnail"
                           className={cn(
                             "w-[88%] motion-safe:transition-transform motion-safe:group-hover:scale-110",
-                            islet.icon && "sepia-50",
+                            islet.icon && "starsea-map-icon",
                           )}
                         />
                         <MapLabel offset={offset} name={islet.name} hit={hit} />
