@@ -1,10 +1,10 @@
-import { ArrowUpRightIcon } from "lucide-react";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { formatCount } from "@/features/wiki-pages/list-page/filter-count";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { CardGrid } from "@/features/wiki-pages/list-page/virtual-grid";
 import { useLocalPreference } from "@/lib/local-preference";
 import { m } from "@/paraglide/messages.js";
+import { cn } from "@/ui/lib/utils";
 import { IsletCard } from "./list-presentation";
 import { mapLabels } from "./preferences";
 import type { IsletResult } from "./query";
@@ -30,20 +30,22 @@ function RegionThumbnails({
             key={id}
             type="button"
             onClick={() => onRegionChange(id)}
-            className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl bg-card text-start ring-1 ring-border hover:ring-primary"
+            className="group flex min-w-0 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <ResourceImage
-              image={map?.background ?? stationImage}
-              alt=""
-              variant="illustration"
-              className="aspect-3/2 w-full bg-radial from-[#265776] to-[#0a1935] p-3 motion-safe:[&_img]:transition-transform motion-safe:group-hover:[&_img]:scale-105"
-            />
-            <span className="flex w-full items-center gap-2 px-4 pt-3 font-heading font-semibold wrap-anywhere">
-              {name}
-              <ArrowUpRightIcon className="ms-auto size-4 shrink-0" aria-hidden />
-            </span>
-            <span className="px-4 pt-1 pb-3 text-xs text-muted-foreground">
-              {m.list_total({ count: formatCount(count) })}
+            <span className="@container flex w-full flex-col starsea-region motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5">
+              <ResourceImage
+                image={stationImage ?? map?.background ?? null}
+                alt=""
+                variant={stationImage ? "cover" : "thumbnail"}
+                className={cn(
+                  "aspect-[2.1] w-full starsea-frame",
+                  stationImage && "[&_img]:scale-102 [&_img]:object-bottom",
+                )}
+              />
+              <span className="flex grow items-center justify-center px-2 py-[2.5%] text-center font-heading text-lg/tight font-bold wrap-anywhere @xs:text-xl/tight">
+                {name}
+                <span className="sr-only">{m.list_total({ count: formatCount(count) })}</span>
+              </span>
             </span>
           </button>
         );

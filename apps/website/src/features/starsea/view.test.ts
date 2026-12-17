@@ -76,7 +76,7 @@ test("没有地图的区域保留车站插画作为缩略图", () => {
   expect(list.regions[0].stationImage).toBe(imageIndex.images[0].file);
 });
 
-test("区域地图保留完整底图尺寸和点位，缺少资源时拒绝打包", () => {
+test("区域地图同时保留车站插画、底图尺寸和点位，缺少地图资源时拒绝打包", () => {
   const starsea = starseaFixture();
   const map = {
     background: illustration,
@@ -90,9 +90,11 @@ test("区域地图保留完整底图尺寸和点位，缺少资源时拒绝打�
     ],
   };
   starsea.regions[0].map = map;
+  starsea.regions[0].stationImage = illustration;
   const project = (images: ImageIndex["images"]) =>
     toStarseaList(starsea, { ...imageIndex, images }, catalogFixture().catalog, neighbors);
   const list = project(imageIndex.images);
+  expect(list.regions[0].stationImage).toBe(imageIndex.images[0].file);
   expect(list.regions[0].map).toEqual({
     ...map,
     background: imageIndex.images[0].file,
