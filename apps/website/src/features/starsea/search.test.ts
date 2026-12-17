@@ -4,18 +4,19 @@ import { resolveStarseaSearch, starseaSearchDefaults, starseaSearchSchema } from
 import { starseaLayout } from "./preferences";
 import { layouts } from "@/features/wiki-pages/list-page/layout";
 
-test("星海地图可以分享，布局偏好独立于其他图鉴", () => {
+test("星海默认展示地图，分享链接不覆盖独立的布局偏好", () => {
+  expect(starseaLayout.getSnapshot()).toBe("map");
   const query = defaultParseSearch("?region=1&layout=map&scope=encounter");
-  expect(starseaSearchSchema.parse(query)).toMatchObject(query);
-  starseaLayout.set("map");
+  starseaLayout.set("table");
   try {
-    expect(starseaLayout.getSnapshot()).toBe("map");
+    expect(starseaSearchSchema.parse(query)).toMatchObject(query);
     expect(layouts.omnidex.getSnapshot()).toBe("grid");
     expect(starseaSearchSchema.parse({ layout: "grid" }).layout).toBe("grid");
-    expect(starseaLayout.getSnapshot()).toBe("map");
+    expect(starseaLayout.getSnapshot()).toBe("table");
   } finally {
     starseaLayout.reset();
   }
+  expect(starseaLayout.getSnapshot()).toBe("map");
 });
 
 test("星海的名称查询、区域和排序可通过 URL 还原", () => {

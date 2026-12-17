@@ -7,5 +7,5 @@ export const starseaLayout = createLocalPreference({
   key: "loomix:layout:starsea",
   version: 1,
   schema: starseaLayoutSchema,
-  defaultValue: "grid",
+  defaultValue: "map",
 });
