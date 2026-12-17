@@ -6,6 +6,7 @@ import {
   defaultParseSearch,
 } from "@tanstack/react-router";
 import { expect, test } from "vite-plus/test";
+import { constructionMiddleware, constructionSearch } from "@/features/construction/search";
 import { plantsSearchSchema, plantsSearchMiddleware } from "@/features/plants/search";
 import { dishesSearchSchema, dishesSearchMiddleware } from "@/features/dishes/search";
 import { clothingSearchSchema, clothingSearchMiddleware } from "@/features/clothing/search";
@@ -21,6 +22,12 @@ import { starseaSearchSchema, starseaSearchMiddleware } from "@/features/starsea
 import { vignetteSearchSchema, vignetteSearchMiddleware } from "@/features/vignettes/search";
 const root = createRootRoute();
 const routeTree = root.addChildren([
+  createRoute({
+    getParentRoute: () => root,
+    path: "/construction",
+    validateSearch: constructionSearch,
+    search: { middlewares: [constructionMiddleware] },
+  }),
   createRoute({
     getParentRoute: () => root,
     path: "/plants",
@@ -83,6 +90,7 @@ const routeTree = root.addChildren([
   }),
 ]);
 test.each([
+  { path: "/construction", schema: constructionSearch, filter: { view: "decalGroups" } },
   {
     path: "/plants",
     schema: plantsSearchSchema,
@@ -147,10 +155,9 @@ test.each([
     history: createMemoryHistory({ initialEntries: [path] }),
   });
   for (const q of ['花 & + # ? "', "123", "true"]) {
-    const input = { ...filter, q };
+    const input = { ...filter, q, layout: "table" };
     const search = schema.parse({
       ...input,
-      layout: "table",
       items: { q: "旧查询" },
       acquisition: ["162"],
       page: 3,
@@ -159,14 +166,17 @@ test.each([
     expect(defaultParseSearch(location.searchStr)).toEqual(input);
     expect(schema.parse(defaultParseSearch(location.searchStr))).toEqual(search);
   }
+  expect(router.buildLocation({ to: path, search: schema.parse({ layout: "grid" }) }).href).toBe(
+    `${path}?layout=grid`,
+  );
   expect(
     router.buildLocation({
       to: path,
-      search: schema.parse({ view: "invalid", sort: "invalid", q: [], layout: "grid" }),
+      search: schema.parse({ view: "invalid", sort: "invalid", q: [], layout: "map" }),
     }).href,
   ).toBe(path);
 });
-test("切换页签使用默认查询，后退恢复原页签查询", async () => {
+test("切换布局替换当前记录，切换页签保留布局，后退恢复原页签查询", async () => {
   const router = createRouter({
     routeTree,
     history: createMemoryHistory({
@@ -174,14 +184,21 @@ test("切换页签使用默认查询，后退恢复原页签查询", async () =>
     }),
   });
   await router.load();
+  const table = router.buildLocation({
+    to: "/plants",
+    search: plantsSearchSchema.parse({ ...router.state.location.search, layout: "table" }),
+  });
+  router.history.replace(table.href);
+  await router.load();
   const initial = router.state.location;
+  expect(router.history.length).toBe(1);
   const next = router.buildLocation({
     to: "/plants",
-    search: plantsSearchSchema.parse({ view: "series" }),
+    search: plantsSearchSchema.parse({ view: "series", layout: initial.search.layout }),
   });
   router.history.push(next.href);
   await router.load();
-  expect(router.state.location.href).toBe("/plants?view=series");
+  expect(router.state.location.search).toEqual({ view: "series", layout: "table" });
   router.history.back();
   await router.load();
   expect(router.state.location.href).toBe(initial.href);
@@ -189,5 +206,6 @@ test("切换页签使用默认查询，后退恢复原页签查询", async () =>
     view: "seeds",
     q: "小麦",
     sort: "name-desc",
+    layout: "table",
   });
 });

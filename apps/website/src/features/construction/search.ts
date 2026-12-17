@@ -1,3 +1,4 @@
+import { layoutParam } from "@/features/wiki-pages/list-page/layout";
 import { stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
 import { m } from "@/paraglide/messages.js";
@@ -20,6 +21,7 @@ export function emptyQuery() {
   return query.parse({});
 }
 export const constructionSearch = query.extend({
+  layout: layoutParam,
   view: z.enum(["roads", "decalGroups"]).catch("roads").default("roads"),
 });
 export type ConstructionSearch = z.output<typeof constructionSearch>;

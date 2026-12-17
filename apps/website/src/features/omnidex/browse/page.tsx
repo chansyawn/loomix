@@ -31,15 +31,15 @@ export function OmnidexPage({
   const selectedTags = data.tags.acceptSelection(search.tags);
   const query =
     selectedTags.length === search.tags.length ? search : { ...search, tags: selectedTags };
-  const layoutState = useListLayout();
+  const update = (patch: Partial<OmnidexQuery>, replace = false) =>
+    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
+  const layoutState = useListLayout("omnidex", search.layout, update);
   const { layout } = layoutState;
   const { grid, toolbar, virtualCardSize } = omnidexListPresentation();
   const { title } = toolbar;
   const result = queryOmnidex(data, query);
   const { groups } = result;
   const resultKey = JSON.stringify([layout, query]);
-  const update = (patch: Partial<OmnidexQuery>, replace = false) =>
-    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
   const { sort, sorting, clear, clearFilters } = listControls(
     query,
     emptyQuery,

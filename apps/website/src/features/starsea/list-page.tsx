@@ -27,7 +27,7 @@ export function StarseaListPage({
 }) {
   const { rows, counts, scopes } = filterIslets(data.islets, search);
   const { toolbar, grid } = starseaListPresentation();
-  const { layout, onLayoutChange } = useListLayout();
+  const { layout, onLayoutChange } = useListLayout("starsea", search.layout, onChange);
   const tabs = [
     { value: "all", label: m.all_starsea(), count: counts.get("") ?? 0 },
     ...data.regions.map(({ id, name }) => ({

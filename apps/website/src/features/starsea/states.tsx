@@ -2,7 +2,7 @@ import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
-import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import { useLayoutValue } from "@/features/wiki-pages/list-page/use-list-layout";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { Skeleton } from "@/ui/components/skeleton";
 import { isletColumns, starseaListPresentation } from "./list-presentation";
@@ -12,7 +12,7 @@ export function StarseaListLoading() {
   const search = starseaSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const { layout } = useListLayout();
+  const layout = useLayoutValue("starsea", search.layout);
   const { toolbar, grid, card } = starseaListPresentation();
   return (
     <ListLoading

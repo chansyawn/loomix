@@ -18,14 +18,18 @@ export function DishesPage({
   search: DishesSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const layoutState = useListLayout();
+  const layoutState = useListLayout(
+    "omnidex",
+    search.layout,
+    (patch, replace) => void onSearchChange((previous) => ({ ...previous, ...patch }), replace),
+  );
   return (
     <ListPage
       layout={layoutState.layout}
       title={title()}
       tabs={tabs().map((tab) => ({ ...tab, count: data.viewCounts[tab.value] }))}
       view={data.view}
-      onViewChange={(view) => void onSearchChange({ ...emptyQuery(), view })}
+      onViewChange={(view) => void onSearchChange({ ...emptyQuery(), view, layout: search.layout })}
     >
       {data.view === "ingredients" ? (
         <IngredientsBrowser

@@ -6,7 +6,7 @@ import { Button } from "@/ui/components/button";
 import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
-import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import { useLayoutValue } from "@/features/wiki-pages/list-page/use-list-layout";
 import { neighborColumns, neighborsListPresentation } from "./list-presentation";
 import { NeighborsReturnLink } from "./navigation";
 import { neighborsSearchSchema } from "./search";
@@ -19,7 +19,7 @@ export function NeighborsLoading() {
   const search = neighborsSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const { layout } = useListLayout();
+  const layout = useLayoutValue("neighbors", search.layout);
   const { toolbar, choice, grid, card } = neighborsListPresentation();
   return (
     <ListLoading

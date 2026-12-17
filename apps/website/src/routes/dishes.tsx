@@ -1,5 +1,5 @@
 import { usePageView, type PageView } from "@/features/resources/page-view";
-import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
+import { shouldResetListScroll } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadDishes, type DishesTab } from "@/features/dishes/data";
 import { DishesPage } from "@/features/dishes/page";
@@ -29,7 +29,11 @@ function DishesRoute() {
       data={data}
       search={search}
       onSearchChange={(update, replace = false) =>
-        navigate({ search: update, replace, resetScroll: shouldResetListScroll() })
+        navigate({
+          search: update,
+          replace,
+          resetScroll: shouldResetListScroll("omnidex", search.layout),
+        })
       }
     />
   );

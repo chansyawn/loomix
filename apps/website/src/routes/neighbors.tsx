@@ -1,5 +1,5 @@
 import { usePageView } from "@/features/resources/page-view";
-import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
+import { shouldResetListScroll } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadNeighbors } from "@/features/neighbors/data";
 import { NeighborsPage } from "@/features/neighbors/list-page";
@@ -25,7 +25,11 @@ function NeighborsRoute() {
       data={data}
       search={search}
       onSearchChange={(update, replace = false) =>
-        navigate({ search: update, replace, resetScroll: shouldResetListScroll() })
+        navigate({
+          search: update,
+          replace,
+          resetScroll: shouldResetListScroll("neighbors", search.layout),
+        })
       }
     />
   );

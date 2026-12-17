@@ -32,7 +32,7 @@ export function NeighborsPage({
     nameSort.options(),
     update,
   );
-  const layoutState = useListLayout();
+  const layoutState = useListLayout("neighbors", search.layout, update);
   const { toolbar, grid, choice } = neighborsListPresentation();
   const options = data.galaxies;
   const selected = options.find((option) => option.value === search.galaxy);

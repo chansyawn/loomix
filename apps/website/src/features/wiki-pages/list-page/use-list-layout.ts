@@ -1,36 +1,25 @@
 import { pageScrollSelector, tableScrollSelector } from "@/features/site-shell/page-scroll";
-import { useSyncExternalStore } from "react";
-import { createLayoutStore, layoutStorageKey, resolveLayout } from "./layout";
-import type { ListLayout } from "./layout";
+import { useLocalPreference } from "@/lib/local-preference";
+import { layouts, type LayoutGroup, type ListLayout } from "./layout";
 
-const layoutStore = createLayoutStore({
-  read: () => window.localStorage.getItem(layoutStorageKey),
-  write: (value) => window.localStorage.setItem(layoutStorageKey, value),
-  subscribe: (listener) => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === layoutStorageKey || event.key === null) listener();
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  },
-});
-
-export function shouldResetListScroll() {
-  return resolveLayout(layoutStore.getSnapshot()) === "grid";
+export function useLayoutValue(group: LayoutGroup, explicit?: ListLayout) {
+  const preference = useLocalPreference(layouts[group]);
+  return explicit ?? preference;
 }
 
-export function useListLayout() {
-  const preference = useSyncExternalStore(
-    layoutStore.subscribe,
-    layoutStore.getSnapshot,
-    () => undefined,
-  );
+export function useListLayout(
+  group: LayoutGroup,
+  explicit: ListLayout | undefined,
+  update: (patch: { layout: ListLayout }, replace: boolean) => void,
+) {
+  const layout = useLayoutValue(group, explicit);
   return {
-    layout: resolveLayout(preference),
-    onLayoutChange: (layout: ListLayout) => {
+    layout,
+    onLayoutChange: (next: ListLayout) => {
       document.querySelector(pageScrollSelector)?.scrollTo(0, 0);
       document.querySelector(tableScrollSelector)?.scrollTo(0, 0);
-      layoutStore.setLayout(layout);
+      layouts[group].set(next);
+      update({ layout: next }, true);
     },
   };
 }

@@ -1,3 +1,4 @@
+import { layoutParam } from "@/features/wiki-pages/list-page/layout";
 import { stripSearchParams } from "@tanstack/react-router";
 import { searchTerm } from "@/features/wiki-pages/list-page/search";
 import { recordSort } from "@/features/wiki-pages/list-page/sort";
@@ -20,6 +21,7 @@ export function emptyQuery(): MiscellaneousQuery {
 }
 
 export const miscellaneousSearchSchema = itemQuerySchema.extend({
+  layout: layoutParam,
   view: z.enum(["items", "utilities"]).catch("items").default("items"),
 });
 export const miscellaneousSearchMiddleware = stripSearchParams<MiscellaneousSearch>(

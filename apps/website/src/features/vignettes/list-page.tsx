@@ -28,7 +28,7 @@ export function VignetteListPage({
 }) {
   const { rows: visible, counts } = filterVignettes(entries, search);
   const { toolbar, choice, options, grid } = vignetteListPresentation();
-  const layoutState = useListLayout();
+  const layoutState = useListLayout("vignettes", search.layout, onChange);
   const { sort, sorting, clear, clearFilters } = listControls(
     search,
     () => vignetteSearchDefaults,
