@@ -32,7 +32,7 @@ test("星屿详情只在实景图可用时为骨架预留 16:9", async () => {
             name: "星海",
             galaxyName: "禾夏",
             unlockTip: null,
-            mapImage: null,
+            map: null,
             stationImage: null,
             explorationIsletIds: [1, 2, 3],
             encounters: [],

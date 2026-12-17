@@ -112,7 +112,9 @@ export function imageCollector(index: IndexedAsset[], packages: ReadonlyMap<stri
     const references = Array.isArray(reference) ? reference : reference ? [reference] : [];
     let match: IconMatch | null = null;
     for (const path of references) {
-      match = resolve(path, allowAtlasName);
+      const map = owner.kind === "starseaRegion" && owner.field.startsWith("map.");
+      match = resolve(path, allowAtlasName, map ? "Sprite" : "Texture2D");
+      if (map && match?.assetType !== "Sprite") throw new Error(`Missing map Sprite ${path}`);
       if (match?.matched) break;
     }
     return need(

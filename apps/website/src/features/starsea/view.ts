@@ -82,7 +82,7 @@ function indexStarsea(starsea: Starsea, image: ReturnType<typeof createImageReso
       memberships.push(membership);
       membershipsByIslet.set(isletId, memberships);
     }
-    return { ...region, unlockTip: source.unlockTip };
+    return { ...region, unlockTip: source.unlockTip, map: source.map };
   });
 
   function summarize(islet: Islet, memberships: RegionMembership[]) {
@@ -123,7 +123,28 @@ export function toStarseaList(
   }
   const { regions, isletById, membershipsByIslet, summarize } = indexStarsea(starsea, image);
   return {
-    regions,
+    regions: regions.map(({ map, ...region }) => {
+      if (!map) return { ...region, map: null };
+      const background = imageIndex.images.find(
+        (entry) =>
+          entry.assetId === map.background.assetId && entry.variant === map.background.variant,
+      );
+      const stationIcon = image(map.stationIcon);
+      const gateIcon = image(map.gateIcon);
+      if (!background || !stationIcon || !gateIcon)
+        throw new Error(`星海区域 ${region.id} 缺少地图图片`);
+      return {
+        ...region,
+        map: {
+          ...map,
+          background: background.file,
+          width: background.width,
+          height: background.height,
+          stationIcon,
+          gateIcon,
+        },
+      };
+    }),
     islets: Array.from(membershipsByIslet, ([id, memberships]) => {
       const islet = requireEntry(isletById, id, "islet");
       return {

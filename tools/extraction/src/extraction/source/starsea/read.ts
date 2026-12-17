@@ -7,6 +7,7 @@ import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
 import type { imageCollector } from "../images.ts";
 import { readResourceGroups } from "./resources.ts";
+import { mapBackground, regionPositions, type StarseaMaps } from "../../external/starsea-maps.ts";
 
 const roots = profile.starsea;
 const weightFields = [3, 6, 9, 12];
@@ -34,6 +35,7 @@ export function readStarsea(
   tables: Tables,
   neighborIds: ReadonlySet<number>,
   images: Pick<ReturnType<typeof imageCollector>, "configured">,
+  maps: StarseaMaps | null,
 ) {
   const rows = (root: number) =>
     [...tables.byId(root).values()].sort((first, second) => tables.id(first) - tables.id(second));
@@ -88,6 +90,7 @@ export function readStarsea(
   };
   const regionRows = rows(roots.regions);
   const regionIds = new Set(regionRows.map((row) => tables.id(row)));
+  if (maps && maps.regions.length !== regionIds.size) throw new Error("星海地图与区域数量不符");
   const isletRows = rows(roots.islets);
   const allIslets = new Set(isletRows.map((row) => tables.id(row)));
   const excluded = new Set<number>(roots.testIsletIds);
@@ -179,20 +182,39 @@ export function readStarsea(
       "illustration",
       [tableSource(row, 13)],
     );
-    proofs.push({
-      entity: { collection, id },
-      fieldPath: "mapImage",
-      sources: [tableSource(row, 12)],
-      status: "unresolved",
-      ruleId: "client.starsea.configuration",
-      reasonCode: "map_preview_binding_unconfirmed",
-    });
+    const readMap = (input: StarseaMaps) => {
+      const { positions, sources } = regionPositions(input, id);
+      proofs.push({
+        entity: { collection, id },
+        fieldPath: "map",
+        sources,
+        status: "confirmed",
+        ruleId: "external.starsea.measured_positions",
+        reasonCode: null,
+      });
+      const sprite = (field: string, reference: string, background = false) => ({
+        use: images.configured(
+          { kind: "starseaRegion", id, field: `map.${field}` },
+          reference,
+          background ? "illustration" : "icon",
+          background ? [tableSource(row, 12)] : [],
+          true,
+          !background,
+        ),
+      });
+      return {
+        ...positions,
+        background: sprite("background", mapBackground(asset(row, 12)), true),
+        stationIcon: sprite("stationIcon", "UISprite/Load/MaterialStar/Icon_MaterialStar_Station"),
+        gateIcon: sprite("gateIcon", "UISprite/Load/MaterialStar/Icon_MaterialStar_StarDoor"),
+      };
+    };
     return {
       id,
       name: localized(row, 4),
       galaxyName: localized(galaxy, 1),
       unlockTip,
-      mapImage: null,
+      map: maps ? readMap(maps) : null,
       stationImage: { use: stationImage },
       explorationIsletIds,
       encounters: regionEncounters,
@@ -307,11 +329,7 @@ export function readStarsea(
           id: tables.id(row),
           sceneId: tables.uint(row, 5),
           sdfPath,
-          mapPreviewCandidate:
-            sdfPath?.replace(
-              /Img_MaterialStarExplore_(.+)_SDF\.png$/i,
-              "Img_StarExplore_Map_$1.png",
-            ) ?? null,
+          mapPreviewCandidate: sdfPath ? mapBackground(sdfPath) : null,
           source: tableSource(row, 0, 5, 12, 13),
         };
       }),

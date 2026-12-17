@@ -61,7 +61,12 @@ test("星屿出现条件出现未知结构时拒绝提取", () => {
   const fixture = createFixture(rows);
   try {
     expect(() =>
-      readStarsea(fixture.input.tables, new Set([11, 12, 13, 14]), imageCollector([], new Map())),
+      readStarsea(
+        fixture.input.tables,
+        new Set([11, 12, 13, 14]),
+        imageCollector([], new Map()),
+        null,
+      ),
     ).toThrow("unknown");
   } finally {
     fixture.cleanup();
@@ -75,7 +80,7 @@ test("区域关系可反查，未知候选与空候选独立，星屿物品引�
     const observations = clientReadRecordsFixture();
     const ids = [11, 12, 13, 14];
     const images = imageCollector([], new Map());
-    observations.starsea = readStarsea(tables, new Set(ids), images);
+    observations.starsea = readStarsea(tables, new Set(ids), images, null);
     observations.imageNeeds = images.needs;
     observations.neighbors.neighbors = ids.map((id) => ({
       id,

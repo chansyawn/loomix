@@ -12,6 +12,9 @@ import { starseaSearchDefaults, type StarseaSearch } from "./search";
 import type { StarseaList } from "./view";
 import { isletColumns, IsletCard, starseaListPresentation } from "./list-presentation";
 import { RegionOverview } from "./region-overview";
+import { useState } from "react";
+import { ChevronDownIcon, MapIcon } from "lucide-react";
+import { RegionMap } from "./region-map";
 
 export function StarseaListPage({
   data,
@@ -47,6 +50,10 @@ export function StarseaListPage({
     .filter((option) => option.value === search.scope)
     .map(({ label }) => ({ key: "scope", label, remove: () => onChange({ scope: "" }) }));
   const showRegion = search.region === null;
+  const region = data.regions.find(({ id }) => id === search.region);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [labels, setLabels] = useState(true);
 
   return (
     <ListPage
@@ -56,7 +63,35 @@ export function StarseaListPage({
       view={String(search.region ?? "all")}
       onViewChange={(value) => onChange({ region: value === "all" ? null : Number(value) })}
     >
-      <RegionOverview data={data} regionId={search.region} />
+      <RegionOverview data={data} region={region}>
+        {region?.map && (
+          <div className="mt-2 border-t border-white/20 pt-2">
+            <button
+              type="button"
+              aria-expanded={mapOpen}
+              className="flex cursor-pointer items-center gap-2 rounded-md text-sm font-medium focus-visible:outline-2"
+              onClick={() => setMapOpen(!mapOpen)}
+            >
+              <MapIcon className="size-4" aria-hidden />
+              {m.starsea_map()}
+              <ChevronDownIcon className={mapOpen ? "size-4 rotate-180" : "size-4"} aria-hidden />
+            </button>
+            {mapOpen && (
+              <RegionMap
+                data={data}
+                map={region.map}
+                title={region.name}
+                matches={search.q.trim() || search.scope ? new Set(rows.map(({ id }) => id)) : null}
+                labels={labels}
+                onLabelsChange={setLabels}
+                fullscreen={fullscreen}
+                onFullscreenChange={setFullscreen}
+                onRegionChange={(region) => onChange({ region })}
+              />
+            )}
+          </div>
+        )}
+      </RegionOverview>
       <ListToolbar
         {...toolbar}
         layout={layout}
@@ -80,20 +115,24 @@ export function StarseaListPage({
         }
       />
       <ListResultsSummary total={rows.length} chips={chips} onClear={clearFilters} />
-      <ListResults
-        layout={layout}
-        resultKey={JSON.stringify(search)}
-        sorting={sorting}
-        rows={rows}
-        columns={isletColumns(showRegion)}
-        getRowId={(row) => String(row.id)}
-        label={m.islet_table()}
-        grid={grid}
-        renderCard={(islet) => <IsletCard islet={islet} />}
-        empty={
-          <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
-        }
-      />
+      <div
+        className={mapOpen && region?.map && layout === "table" ? "min-w-0 shrink-0" : "contents"}
+      >
+        <ListResults
+          layout={layout}
+          resultKey={JSON.stringify(search)}
+          sorting={sorting}
+          rows={rows}
+          columns={isletColumns(showRegion)}
+          getRowId={(row) => String(row.id)}
+          label={m.islet_table()}
+          grid={grid}
+          renderCard={(islet) => <IsletCard islet={islet} />}
+          empty={
+            <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
+          }
+        />
+      </div>
     </ListPage>
   );
 }

@@ -24,6 +24,26 @@ export function validateStarsea(
   starsea.regions.forEach((region, index) => {
     const path = ["regions", index];
     checkIslets(region.explorationIsletIds, [...path, "explorationIsletIds"]);
+    if (region.map) {
+      const { station, islets, gates } = region.map;
+      unique([station, ...islets, ...gates], ({ x, y }) => `${x},${y}`, [...path, "map"]);
+      unique(islets, ({ id }) => id, [...path, "map", "islets"]);
+      const mapped = new Set(islets.map(({ id }) => id));
+      if (
+        mapped.size !== region.explorationIsletIds.length ||
+        region.explorationIsletIds.some((id) => !mapped.has(id))
+      )
+        issue([...path, "map", "islets"], "Map must cover exactly the exploration islets");
+      unique(gates, ({ targetRegionId }) => targetRegionId, [...path, "map", "gates"]);
+      gates.forEach(({ targetRegionId }, gateIndex) => {
+        const target = starsea.regions.find(({ id }) => id === targetRegionId);
+        if (
+          target === region ||
+          !target?.map?.gates.some((gate) => gate.targetRegionId === region.id)
+        )
+          issue([...path, "map", "gates", gateIndex], "Missing paired gate in another region");
+      });
+    }
     unique(region.encounters, (entry) => entry.neighborId, [...path, "encounters"]);
     region.encounters.forEach((entry, encounterIndex) => {
       const encounterPath = [...path, "encounters", encounterIndex];

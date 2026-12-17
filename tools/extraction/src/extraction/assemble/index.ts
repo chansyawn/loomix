@@ -73,7 +73,10 @@ export function assemble(
         ...need.sources,
         ...(object ? [{ kind: "asset" as const, file: object.source, pathId: object.pathId }] : []),
       ],
-      ruleId: "client.images.exact_reference_then_area_rank_object",
+      ruleId:
+        collection === "starsea.regions" && fieldPath === "map.background"
+          ? "client.starsea.background_from_sdf_name"
+          : "client.images.exact_reference_then_area_rank_object",
       reasonCode: result ? null : need.reason,
     });
     return result;
@@ -163,8 +166,28 @@ export function assemble(
           region.id,
           "stationImage",
         ),
-        mapImage: region.mapImage
-          ? image(region.mapImage.use, "starsea.regions", region.id, "mapImage")
+        map: region.map
+          ? {
+              ...region.map,
+              background: image(
+                region.map.background.use,
+                "starsea.regions",
+                region.id,
+                "map.background",
+              ),
+              stationIcon: image(
+                region.map.stationIcon.use,
+                "starsea.regions",
+                region.id,
+                "map.stationIcon",
+              ),
+              gateIcon: image(
+                region.map.gateIcon.use,
+                "starsea.regions",
+                region.id,
+                "map.gateIcon",
+              ),
+            }
           : null,
       })),
       islets: observations.starsea.data.islets.map((islet) => ({

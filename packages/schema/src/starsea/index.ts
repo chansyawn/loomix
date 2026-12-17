@@ -7,12 +7,23 @@ const EncounterSchema = z.strictObject({
   candidateIsletIds: IdSchema.array().nullable(),
 });
 
+const coordinate = z.number().min(0).max(1);
+const point = z.strictObject({ x: coordinate, y: coordinate });
+const RegionMapSchema = z.strictObject({
+  background: ImageRefSchema,
+  stationIcon: ImageRefSchema,
+  gateIcon: ImageRefSchema,
+  station: point,
+  islets: point.extend({ id: IdSchema }).array(),
+  gates: point.extend({ targetRegionId: IdSchema }).array(),
+});
+
 const RegionSchema = z.strictObject({
   id: IdSchema,
   name: z.string().min(1),
   galaxyName: z.string().min(1),
   unlockTip: NullableTextSchema,
-  mapImage: ImageRefSchema.nullable(),
+  map: RegionMapSchema.nullable(),
   stationImage: ImageRefSchema.nullable(),
   explorationIsletIds: IdSchema.array(),
   encounters: EncounterSchema.array(),

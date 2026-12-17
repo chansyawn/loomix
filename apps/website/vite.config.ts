@@ -1,4 +1,6 @@
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { paraglideOptions } from "./paraglide.config.ts";
 import { defineConfig, type Plugin } from "vite-plus";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -31,7 +33,7 @@ const initialChunks = [
   { name: "shared", tags: ["$initial" as const], minShareCount: 2 },
 ];
 
-const config = defineConfig(({ mode, command }) => {
+const config = defineConfig(({ mode, command, isPreview }) => {
   return {
     envDir: false,
     envPrefix: [],
@@ -90,7 +92,14 @@ const config = defineConfig(({ mode, command }) => {
     resolve: { tsconfigPaths: true },
     plugins: lazyPlugins(async () => {
       // 任务发现也会加载本文件，资源与监控配置只在启动实际 Vite 环境时解析。
-      const resources = resolveResourceConfig(mode);
+      // TanStack 预渲染重新加载配置时未传递构建模式，按本次客户端产物识别本地资源。
+      const output = isPreview && process.env.TSS_CLIENT_OUTPUT_DIR;
+      const localPreview =
+        output &&
+        process.env.TSS_PRERENDERING === "true" &&
+        existsSync(path.join(output, "resources")) &&
+        !existsSync(path.join(output, builtResourceBindingFile));
+      const resources = resolveResourceConfig(localPreview ? "local-resources" : mode);
       const indexes = command === "build" ? await buildSiteIndex(resources) : undefined;
       const proxy =
         command === "serve" && resources.source === "remote"

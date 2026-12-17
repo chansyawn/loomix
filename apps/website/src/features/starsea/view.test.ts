@@ -34,7 +34,7 @@ function starseaFixture(): Starsea {
         name: "禾夏H83区",
         galaxyName: "禾夏",
         unlockTip: null,
-        mapImage: null,
+        map: null,
         stationImage: null,
         explorationIsletIds: [125, 24],
         encounters: [
@@ -49,7 +49,7 @@ function starseaFixture(): Starsea {
         name: "沐雪季·禾夏H84区",
         galaxyName: "禾夏",
         unlockTip: null,
-        mapImage: null,
+        map: null,
         stationImage: null,
         explorationIsletIds: [24],
         encounters: [{ neighborId: 1, candidateIsletIds: [79] }],
@@ -68,6 +68,33 @@ function starseaFixture(): Starsea {
     iconStyles: [{ id: 1, name: "水域", icon }],
   };
 }
+
+test("区域地图保留完整底图尺寸和点位，缺少资源时拒绝打包", () => {
+  const starsea = starseaFixture();
+  const map = {
+    background: illustration,
+    stationIcon: icon,
+    gateIcon: icon,
+    station: { x: 0.4, y: 0.5 },
+    gates: [],
+    islets: [
+      { id: 125, x: 0.3, y: 0.1 },
+      { id: 24, x: 0.2, y: 0.6 },
+    ],
+  };
+  starsea.regions[0].map = map;
+  const project = (images: ImageIndex["images"]) =>
+    toStarseaList(starsea, { ...imageIndex, images }, catalogFixture().catalog, neighbors);
+  expect(project(imageIndex.images).regions[0].map).toEqual({
+    ...map,
+    background: imageIndex.images[0].file,
+    width: 10,
+    height: 10,
+    stationIcon: imageIndex.images[1].file,
+    gateIcon: imageIndex.images[1].file,
+  });
+  expect(() => project([])).toThrow("缺少地图图片");
+});
 
 test("探索提示反查保留各区域探索方式、生物和特产角色，并排除无区域归属的星屿", () => {
   const starsea = starseaFixture();

@@ -36,6 +36,7 @@ import type { StageLocation, StageManifest } from "../workflow/manifest.ts";
 import type { Assembly } from "./assemble/index.ts";
 import { assemble } from "./assemble/index.ts";
 import { flowerBreedingFile, parseFlowerBreeding } from "./external/flower-breeding.ts";
+import { starseaMapsFile } from "./external/starsea-maps.ts";
 import {
   admissionsFile,
   appearanceInvestigationSchema,
@@ -155,7 +156,7 @@ function verifySealedContents(
   assert.equal(hashes.get(`source/${admissionsFile}`), admissions, "Frozen admissions identity");
   assert.deepEqual(
     external,
-    [{ path: flowerPath, sha256: hashes.get(flowerPath) }],
+    [flowerPath, `source/${starseaMapsFile}`].map((path) => ({ path, sha256: hashes.get(path) })),
     "Frozen external input identity",
   );
   assert.equal(

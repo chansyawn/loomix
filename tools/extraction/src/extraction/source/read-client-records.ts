@@ -28,6 +28,7 @@ import { readCraftingRecipes } from "./catalog/crafting/read.ts";
 import { isPlaceholderIcon } from "./catalog/card-display.ts";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { readStarsea, starseaItemIds } from "./starsea/read.ts";
+import { readStarseaMaps } from "../external/starsea-maps.ts";
 import { readVignetteDiscovery } from "./vignettes/inputs.ts";
 import { readVignettes } from "./vignettes/read.ts";
 import { readFertilizerBlend } from "./fertilizer-blend/read.ts";
@@ -195,6 +196,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     context.tables,
     new Set(neighbors.database.neighbors.map((neighbor) => neighbor.id)),
     images,
+    readStarseaMaps(source),
   );
   const hairDyeing = readHairDyeing(
     source,

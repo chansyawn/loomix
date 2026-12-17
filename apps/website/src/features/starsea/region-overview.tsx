@@ -1,10 +1,18 @@
-import { ChevronDownIcon, MapIcon, OrbitIcon } from "lucide-react";
+import { OrbitIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { formatCount } from "@/features/wiki-pages/list-page/filter-count";
 import type { StarseaList } from "./view";
 
-export function RegionOverview({ data, regionId }: { data: StarseaList; regionId: number | null }) {
-  const region = data.regions.find(({ id }) => id === regionId);
+export function RegionOverview({
+  data,
+  region,
+  children,
+}: {
+  data: StarseaList;
+  region?: StarseaList["regions"][number];
+  children?: ReactNode;
+}) {
   const islets = data.islets.filter(
     (islet) => !region || islet.regions.some(({ id }) => id === region.id),
   );
@@ -42,18 +50,7 @@ export function RegionOverview({ data, regionId }: { data: StarseaList; regionId
           <p className="max-w-full text-sm wrap-anywhere">{region.unlockTip}</p>
         )}
       </div>
-      {region && (
-        <details className="group mt-2 border-t border-white/20 pt-2">
-          <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
-            <MapIcon className="size-4" aria-hidden />
-            {m.starsea_map()}
-            <ChevronDownIcon className="size-4 group-open:rotate-180" aria-hidden />
-          </summary>
-          <p className="mt-2 rounded-xl border border-dashed border-white/30 bg-black/10 p-5 text-center text-sm">
-            {m.starsea_map_pending()}
-          </p>
-        </details>
-      )}
+      {children}
     </section>
   );
 }
