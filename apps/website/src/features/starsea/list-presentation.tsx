@@ -58,7 +58,7 @@ export function IsletCard({ islet }: { islet: IsletResult }) {
       params={{ id: String(islet.id) }}
       className={cn(cardLink, "@container block min-w-0 rounded-2xl")}
     >
-      <div className="relative drop-shadow-[0_2px_3px_#49351e30] motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5">
+      <div className="relative motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5">
         <div className="starsea-frame">
           <ResourceImage
             image={islet.image}
@@ -79,7 +79,7 @@ export function IsletCard({ islet }: { islet: IsletResult }) {
           )}
         </div>
         {!islet.exploration && islet.neighbors.length > 0 && (
-          <span className="absolute inset-e-[2%] top-[4%]">
+          <span className="absolute inset-e-[2%] top-[4%] starsea-neighbors">
             <RelationIconStack items={islet.neighbors} />
           </span>
         )}

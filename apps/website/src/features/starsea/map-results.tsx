@@ -1,10 +1,11 @@
 import { ArrowUpRightIcon } from "lucide-react";
-import { EntryLink } from "@/features/entry-relations/links";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { formatCount } from "@/features/wiki-pages/list-page/filter-count";
+import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
+import { CardGrid } from "@/features/wiki-pages/list-page/virtual-grid";
 import { useLocalPreference } from "@/lib/local-preference";
 import { m } from "@/paraglide/messages.js";
-import { IsletIcon } from "./islet-icon";
+import { IsletCard } from "./list-presentation";
 import { mapLabels } from "./preferences";
 import type { IsletResult } from "./query";
 import { RegionMap } from "./region-map";
@@ -62,30 +63,12 @@ function UnplacedIslets({ rows, encounter }: { rows: IsletResult[]; encounter: b
           <span className="text-xs text-muted-foreground">{m.map_no_fixed_position()}</span>
         )}
       </div>
-      <div className="grid gap-2 @lg/page:grid-cols-2 @4xl/page:grid-cols-3">
-        {rows.map(({ id, name, icon, neighbors }) => (
-          <EntryLink
-            key={id}
-            to="/islets/$id"
-            params={{ id: String(id) }}
-            className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm hover:border-primary hover:text-primary"
-          >
-            {icon && <IsletIcon image={icon} className="size-6" />}
-            <span className="min-w-0 wrap-anywhere">{name}</span>
-            <span className="ms-auto flex shrink-0">
-              {neighbors.map((neighbor) => (
-                <ResourceImage
-                  key={neighbor.id}
-                  image={neighbor.image}
-                  alt={neighbor.name}
-                  variant="thumbnail"
-                  className="size-8 not-first:-ms-1"
-                />
-              ))}
-            </span>
-          </EntryLink>
-        ))}
-      </div>
+      <CardGrid
+        rows={rows}
+        layout={wideGrid}
+        getKey={(islet) => islet.id}
+        renderCard={(islet) => <IsletCard islet={islet} />}
+      />
     </section>
   );
 }
