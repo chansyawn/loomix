@@ -1,4 +1,5 @@
 import type { Starsea } from "@loomix/schema/starsea";
+import { z } from "zod";
 import { profile } from "../../../profile.ts";
 import type { FieldEvidence, EvidenceSource } from "../../evidence/domain-schema.ts";
 import type { WithImageUses } from "../../model.ts";
@@ -6,13 +7,35 @@ import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
 import type { imageCollector } from "../images.ts";
 import { readResourceGroups } from "./resources.ts";
+import { mapBackground, regionPositions, type StarseaMaps } from "../../external/starsea-maps.ts";
 
 const roots = profile.starsea;
+const weightFields = [3, 6, 9, 12];
+const visitCondition = z.strictObject({
+  childList: z.strictObject({
+    nodeList: z.tuple([
+      z.strictObject({
+        leaf: z.strictObject({
+          thresh: z.number().int().positive(),
+          stellarSeaVisitDifferentStarCount: z.strictObject({}),
+        }),
+      }),
+    ]),
+  }),
+});
+
+function readVisitCondition(raw: string | null) {
+  if (!raw) return null;
+  const condition: unknown = JSON.parse(raw);
+  if (z.strictObject({}).safeParse(condition).success) return null;
+  return visitCondition.parse(condition).childList.nodeList[0].leaf.thresh;
+}
 
 export function readStarsea(
   tables: Tables,
   neighborIds: ReadonlySet<number>,
   images: Pick<ReturnType<typeof imageCollector>, "configured">,
+  maps: StarseaMaps | null,
 ) {
   const rows = (root: number) =>
     [...tables.byId(root).values()].sort((first, second) => tables.id(first) - tables.id(second));
@@ -67,6 +90,7 @@ export function readStarsea(
   };
   const regionRows = rows(roots.regions);
   const regionIds = new Set(regionRows.map((row) => tables.id(row)));
+  if (maps && maps.regions.length !== regionIds.size) throw new Error("星海地图与区域数量不符");
   const isletRows = rows(roots.islets);
   const allIslets = new Set(isletRows.map((row) => tables.id(row)));
   const excluded = new Set<number>(roots.testIsletIds);
@@ -158,20 +182,39 @@ export function readStarsea(
       "illustration",
       [tableSource(row, 13)],
     );
-    proofs.push({
-      entity: { collection, id },
-      fieldPath: "mapImage",
-      sources: [tableSource(row, 12)],
-      status: "unresolved",
-      ruleId: "client.starsea.configuration",
-      reasonCode: "map_preview_binding_unconfirmed",
-    });
+    const readMap = (input: StarseaMaps) => {
+      const { positions, sources } = regionPositions(input, id);
+      proofs.push({
+        entity: { collection, id },
+        fieldPath: "map",
+        sources,
+        status: "confirmed",
+        ruleId: "external.starsea.measured_positions",
+        reasonCode: null,
+      });
+      const sprite = (field: string, reference: string, background = false) => ({
+        use: images.configured(
+          { kind: "starseaRegion", id, field: `map.${field}` },
+          reference,
+          background ? "illustration" : "icon",
+          background ? [tableSource(row, 12)] : [],
+          true,
+          !background,
+        ),
+      });
+      return {
+        ...positions,
+        background: sprite("background", mapBackground(asset(row, 12)), true),
+        stationIcon: sprite("stationIcon", "UISprite/Load/MaterialStar/Icon_MaterialStar_Station"),
+        gateIcon: sprite("gateIcon", "UISprite/Load/MaterialStar/Icon_MaterialStar_StarDoor"),
+      };
+    };
     return {
       id,
       name: localized(row, 4),
       galaxyName: localized(galaxy, 1),
       unlockTip,
-      mapImage: null,
+      map: maps ? readMap(maps) : null,
       stationImage: { use: stationImage },
       explorationIsletIds,
       encounters: regionEncounters,
@@ -217,6 +260,18 @@ export function readStarsea(
     const collection = "starsea.islets";
     recordProof(collection, id, "name", [tableSource(row, 1)]);
     recordProof(collection, id, "iconStyleId", [tableSource(row, 17)]);
+    const requiredDistinctVisits = readVisitCondition(islet.condition);
+    const levelWeights = weightFields.map((field) => tables.uint(row, field, 0));
+    while (levelWeights.at(-1) === 0) levelWeights.pop();
+    if (!levelWeights.length) throw new Error(`Missing starsea level weights ${id}`);
+    recordProof(collection, id, "levelWeights", [tableSource(row, ...weightFields)]);
+    recordProof(
+      collection,
+      id,
+      "requiredDistinctVisits",
+      [tableSource(row, 20)],
+      requiredDistinctVisits === null ? "no_visit_condition" : undefined,
+    );
     recordProof(
       collection,
       id,
@@ -238,7 +293,16 @@ export function readStarsea(
       [tableSource(row, display.illustration)],
     );
     return [
-      { id, name, iconStyleId, displayedCreatureIds, displayedSpecialtyIds, illustration: { use } },
+      {
+        id,
+        name,
+        iconStyleId,
+        requiredDistinctVisits,
+        levelWeights,
+        displayedCreatureIds,
+        displayedSpecialtyIds,
+        illustration: { use },
+      },
     ];
   });
 
@@ -265,11 +329,7 @@ export function readStarsea(
           id: tables.id(row),
           sceneId: tables.uint(row, 5),
           sdfPath,
-          mapPreviewCandidate:
-            sdfPath?.replace(
-              /Img_MaterialStarExplore_(.+)_SDF\.png$/i,
-              "Img_StarExplore_Map_$1.png",
-            ) ?? null,
+          mapPreviewCandidate: sdfPath ? mapBackground(sdfPath) : null,
           source: tableSource(row, 0, 5, 12, 13),
         };
       }),

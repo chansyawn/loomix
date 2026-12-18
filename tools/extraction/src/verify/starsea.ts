@@ -4,6 +4,39 @@ import type { Tables } from "../extraction/source/decode/tables.ts";
 import type { TableRow } from "../extraction/types.ts";
 import type { ClientReadRecords } from "../extraction/model.ts";
 import { profile } from "../profile.ts";
+import type { StarseaMaps } from "../extraction/external/starsea-maps.ts";
+import type { OriginalImage } from "../extraction/images/model.ts";
+
+export function verifyStarseaMaps(
+  { regions }: Dataset["starsea"],
+  maps: StarseaMaps,
+  originals: OriginalImage[],
+) {
+  assert.equal(regions.length, maps.regions.length);
+  for (const { id, map } of regions) {
+    const measured = maps.regions.find((entry) => entry.id === id);
+    assert.ok(measured && map, `星海区域 ${id} 缺少地图`);
+    assert.equal(
+      originals.find(({ object }) => object === map.background.assetId)?.sha256,
+      measured.backgroundSha256,
+      `星海区域 ${id} 底图变化，请复核透明边距和点位`,
+    );
+    assert.deepEqual([map.station.x, map.station.y], measured.station);
+    assert.deepEqual(
+      map.islets.map(({ id, x, y }) => [id, x, y]),
+      measured.islets,
+    );
+    const endpoints = maps.connections.filter((pair) => pair.some(([region]) => region === id));
+    assert.equal(map.gates.length, endpoints.length);
+    for (const { targetRegionId, x, y } of map.gates) {
+      const pair = endpoints.find((entry) => entry.some(([region]) => region === targetRegionId));
+      assert.deepEqual(
+        pair?.find(([region]) => region === id),
+        [id, x, y],
+      );
+    }
+  }
+}
 
 export function verifyStarseaSources(
   { starsea, neighbors }: Dataset,
@@ -76,10 +109,7 @@ export function verifyStarseaSources(
     };
   });
   assert.deepEqual(
-    starsea.regions.map(({ stationImage: _station, mapImage, ...region }) => {
-      assert.equal(mapImage, null, "No independently confirmed map preview binding");
-      return region;
-    }),
+    starsea.regions.map(({ stationImage: _station, map: _map, ...region }) => region),
     expectedRegions,
     "Independent starsea region and encounter configuration",
   );
@@ -101,6 +131,11 @@ export function verifyStarseaSources(
         id: tables.id(row),
         name: text(row, 1),
         iconStyleId: tables.uint(row, 17),
+        levelWeights: [3, 6, 9, 12]
+          .map((field) => tables.uint(row, field) ?? 0)
+          .filter((_, index, weights) => weights.slice(index).some(Boolean)),
+        requiredDistinctVisits:
+          Number(tables.string(row, 20)?.match(/"thresh"\s*:\s*(\d+)/)?.[1]) || null,
         displayedCreatureIds: readDisplayList(row, profile.fields.starseaIslets.creatures),
         displayedSpecialtyIds: readDisplayList(row, profile.fields.starseaIslets.specialties),
       })),

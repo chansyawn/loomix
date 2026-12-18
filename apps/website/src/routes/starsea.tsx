@@ -1,5 +1,6 @@
 import { usePageView } from "@/features/resources/page-view";
-import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
+import { starseaLayout } from "@/features/starsea/preferences";
+import { shouldResetListScroll } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadStarseaList } from "@/features/starsea/data";
 import { StarseaListPage } from "@/features/starsea/list-page";
@@ -31,9 +32,12 @@ function StarseaRoute() {
       search={resolveStarseaSearch(data.regions, search)}
       onChange={(patch, replace) =>
         void navigate({
-          search: (previous) => ({ ...resolveStarseaSearch(data.regions, previous), ...patch }),
+          search: (previous) => ({
+            ...resolveStarseaSearch(data.regions, previous),
+            ...patch,
+          }),
           replace,
-          resetScroll: shouldResetListScroll(),
+          resetScroll: shouldResetListScroll(starseaLayout, patch.layout ?? search.layout),
         })
       }
     />

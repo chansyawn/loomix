@@ -55,6 +55,13 @@ export function createIconResolver(textures: IndexedAsset[], sprites: IndexedAss
     if (!preferred && allowAtlasName) {
       assetType = "Sprite";
       variants = spritesByFolderName.get(key) ?? [];
+      if (
+        !variants.length &&
+        reference.startsWith("UISprite/Load/MaterialStar/Icon_MaterialStar_")
+      ) {
+        const name = reference.split("/").at(-1);
+        variants = sprites.filter((sprite) => sprite.Container && sprite.Name === name);
+      }
       preferred = preferOverlay(variants);
       if (preferred) matchMethod = "unique_sprite_name";
     }

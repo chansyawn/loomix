@@ -1,3 +1,4 @@
+import { layoutParam } from "@/features/wiki-pages/list-page/layout";
 import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { searchTerm } from "@/features/wiki-pages/list-page/search";
 import { z } from "zod";
@@ -8,6 +9,7 @@ import type { VignetteSummary } from "./view";
 export const vignetteSearchDefaults = { sort: "original", q: "", site: null } as const;
 
 export const vignetteSearchSchema = z.object({
+  layout: layoutParam,
   q: searchTerm,
   sort: nameSort.schema,
   site: z.enum(["land", "water-edge", "beach"]).nullable().catch(null).default(null),

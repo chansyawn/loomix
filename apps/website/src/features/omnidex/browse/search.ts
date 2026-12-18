@@ -1,3 +1,4 @@
+import { layoutParam } from "@/features/wiki-pages/list-page/layout";
 import { stripSearchParams } from "@tanstack/react-router";
 import { searchTerm } from "@/features/wiki-pages/list-page/search";
 import { z } from "zod";
@@ -9,6 +10,7 @@ export const sortOptions = browseSort.options;
 export const filterKeys = ["kinds", "rarities", "tags"] as const;
 export type FilterKey = (typeof filterKeys)[number];
 export const omnidexSearchSchema = z.object({
+  layout: layoutParam,
   q: searchTerm,
   sort: browseSort.schema,
   kinds: z

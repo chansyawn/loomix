@@ -1,11 +1,44 @@
-@utility starsea-card-base {
-  display: grid;
-  aspect-ratio: 290 / 179;
-  grid-template-columns: 7fr 276fr 7fr;
-  grid-template-rows: 5fr 132fr 42fr;
-  background: url("../../assets/starsea/card-base.svg") center / 100% 100% no-repeat;
+@utility starsea-map-icon {
+  filter: sepia(0.5);
+
+  [data-match] &,
+  [data-popup-open] > & {
+    filter: brightness(0.74) sepia(1) saturate(2);
+  }
 }
 
-@utility starsea-cover-mask {
-  mask: url("../../assets/starsea/cover-mask.svg") center / 100% 100% no-repeat;
+@utility starsea-sky {
+  background:
+    url("../../assets/starsea/stars.svg") center / 420px 320px repeat,
+    radial-gradient(ellipse at 50% 115%, #4180a9, transparent 47%),
+    radial-gradient(ellipse at 28% 80%, #20426988, transparent 54%),
+    radial-gradient(ellipse at 63% 32%, #23396799, transparent 58%),
+    #060d20;
+}
+
+@utility starsea-frame {
+  mask: url("../../assets/starsea/frame.svg") center / 100% 100% no-repeat;
+  background: #fff6d9;
+}
+
+@utility starsea-region {
+  mask: url("../../assets/starsea/frame.svg") center / 100% 100% no-repeat;
+  padding: 2% 2.3% 0;
+  background: #5e554b;
+  color: #fff6d9;
+}
+
+@utility starsea-window {
+  mask: url("../../assets/starsea/window.svg") center / 100% 100% no-repeat;
+}
+
+@utility starsea-neighbors {
+  & > span {
+    filter: none;
+  }
+
+  & > span > span {
+    filter: drop-shadow(1.5px 0 0 #fff6d9) drop-shadow(-1.5px 0 0 #fff6d9)
+      drop-shadow(0 1.5px 0 #fff6d9) drop-shadow(0 -1.5px 0 #fff6d9);
+  }
 }

@@ -1,3 +1,4 @@
+import { layouts, type ListLayout } from "@/features/wiki-pages/list-page/layout";
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
@@ -9,7 +10,7 @@ import { listControls, type ListSort } from "@/features/wiki-pages/list-page/sor
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import { listFilterChips } from "./filters/filter-chips";
 import { FilterPanel, type FilterGroup } from "./filters/filter-panel";
 
@@ -40,7 +41,7 @@ export function OmnidexList<
   renderCard,
 }: {
   presentation: ListPresentation<View>;
-  search: Query & { view: View };
+  search: Query & { view: View; layout?: ListLayout };
   onSearchChange: (
     update: (previous: Query & { view: View }) => Query & { view: View },
     replace?: boolean,
@@ -51,7 +52,11 @@ export function OmnidexList<
   columns: ListColumn<Row>[];
   renderCard: (row: Row) => ReactNode;
 }) {
-  const layoutState = useListLayout();
+  const layoutState = useLayoutControls(
+    layouts.omnidex,
+    search.layout,
+    (patch, replace) => void onSearchChange((previous) => ({ ...previous, ...patch }), replace),
+  );
   const { title, tabs, searchLabel, placeholder, options, grid, virtualCardSize } = presentation;
   const { view } = search;
   const label = tabs.find((tab) => tab.value === view)!.label;
@@ -70,7 +75,9 @@ export function OmnidexList<
       layout={layoutState.layout}
       tabs={tabs.map((tab) => ({ ...tab, count: count(tab.value) }))}
       view={view}
-      onViewChange={(next) => void onSearchChange(() => ({ ...emptyQuery(), view: next }))}
+      onViewChange={(next) =>
+        void onSearchChange(() => ({ ...emptyQuery(), view: next, layout: search.layout }))
+      }
     >
       <ListToolbar
         title={title}

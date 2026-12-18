@@ -1,79 +1,169 @@
-import { cardLink, illustratedTitle } from "@/features/wiki-pages/list-page/card-styles";
+import { cardLink, cardTitle } from "@/features/wiki-pages/list-page/card-styles";
+import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
+import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
-import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
-import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import { textColumn, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import {
+  RelationIconGroup,
+  RelationIconStack,
+} from "@/features/entry-relations/relation-icon-group";
+import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
-import type { StarseaIslet } from "./view";
+import { cn } from "@/ui/lib/utils";
+import { IsletIcon } from "./islet-icon";
+import type { IsletResult } from "./query";
+import { MapIcon } from "lucide-react";
+import { ListLayoutToggle } from "@/features/wiki-pages/list-page/layout-toggle";
+import type { StarseaSearch } from "./search";
 
-const cardClass = "starsea-card-base min-w-0 text-[#fff7e6]";
-const coverClass = "starsea-cover-mask col-start-2 row-start-2 aspect-auto min-h-0 min-w-0";
-const captionClass =
-  "col-start-2 row-start-3 flex min-w-0 items-center justify-center px-2 text-center";
+type StarseaLayout = NonNullable<StarseaSearch["layout"]>;
+
+export function StarseaLayoutToggle({
+  layout,
+  onLayoutChange,
+}: {
+  layout: StarseaLayout;
+  onLayoutChange?: (layout: StarseaLayout) => void;
+}) {
+  return (
+    <ListLayoutToggle
+      title={m.nav_starsea()}
+      layout={layout}
+      onLayoutChange={onLayoutChange}
+      disabled={!onLayoutChange}
+      extra={{ value: "map", label: m.starsea_map(), icon: <MapIcon /> }}
+    />
+  );
+}
+
+const coverClass = "aspect-30/13 w-full";
 
 export const starseaListPresentation = () => ({
   toolbar: { title: m.nav_starsea(), searchLabel: m.islet_search(), placeholder: m.islet_hint() },
-  choice: { label: m.starsea_filter(), allLabel: m.all_starsea() },
   grid: wideGrid,
   card: (
-    <div aria-hidden="true" className={cardClass}>
-      <div className={`${coverClass} overflow-hidden bg-muted`}>
-        <Skeleton className="size-full" />
-      </div>
-      <div className={captionClass}>
-        <Skeleton className="h-5 w-3/5" />
-      </div>
+    <div aria-hidden="true">
+      <Skeleton className={coverClass} />
+      <Skeleton className="mx-auto mt-2 h-5 w-3/5" />
     </div>
   ),
 });
 
-function regionNames(islet: StarseaIslet) {
-  return islet.regions.map(({ name }) => name).join(m.list_separator());
-}
-
-export function IsletCard({ islet }: { islet: StarseaIslet }) {
+export function IsletCard({ islet }: { islet: IsletResult }) {
+  const badgeIcon = islet.illustrated && islet.icon;
   return (
     <EntryLink
       to="/islets/$id"
       params={{ id: String(islet.id) }}
-      className={`${cardClass} ${cardLink}`}
+      className={cn(cardLink, "@container block min-w-0 rounded-2xl")}
     >
-      <ResourceImage
-        image={islet.image}
-        alt=""
-        variant={islet.illustrated ? "cover" : "tile"}
-        className={coverClass}
-      />
+      <div className="relative motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5">
+        <div className="starsea-frame">
+          <ResourceImage
+            image={islet.image}
+            alt=""
+            variant={islet.illustrated ? "cover" : "tile"}
+            className={cn(
+              coverClass,
+              badgeIcon ? "starsea-window" : "scale-95 starsea-frame",
+              !islet.illustrated && "bg-[#34435c]",
+            )}
+          />
+          {badgeIcon && (
+            <IsletIcon
+              image={badgeIcon}
+              onCover
+              className="absolute! inset-s-[2.5%] top-[4%] w-[8%]"
+            />
+          )}
+        </div>
+        {!islet.exploration && islet.neighbors.length > 0 && (
+          <span className="absolute inset-e-[2%] top-[4%] starsea-neighbors">
+            <RelationIconStack items={islet.neighbors} />
+          </span>
+        )}
+      </div>
       <h2
-        className={`${captionClass} ${illustratedTitle} font-heading text-base/6 font-semibold`}
-        title={islet.name}
+        className={cn(
+          cardTitle,
+          "mt-1.5 text-center font-heading text-sm/5 font-semibold wrap-anywhere @min-[185px]:text-base/6",
+        )}
       >
-        <span className="line-clamp-2 wrap-anywhere">{islet.name}</span>
+        {islet.name}
       </h2>
     </EntryLink>
   );
 }
 
-export function isletColumns(): ListColumn<StarseaIslet>[] {
+export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
   return [
     {
       id: "name",
       header: m.search_islet(),
-      width: 210,
-      skeleton: <WideNameCellSkeleton />,
+      width: 190,
       cell: (islet) => (
-        <GameplayRelationItem
-          variant="table"
-          name={islet.name}
-          media={islet.image}
-          thumbnailSize="wide"
-          destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
-        />
+        <EntryLink
+          to="/islets/$id"
+          params={{ id: String(islet.id) }}
+          className="flex items-center gap-2 rounded-md whitespace-normal hover:text-primary focus-visible:outline-2"
+        >
+          {islet.icon && <IsletIcon image={islet.icon} className="size-6" />}
+          <span className="min-w-0 wrap-anywhere">
+            <span className="font-medium">{islet.name}</span>
+            {showRegion && (
+              <span className="block text-xs text-muted-foreground">
+                {islet.regions.map(({ name }) => name).join(m.list_separator())}
+              </span>
+            )}
+          </span>
+        </EntryLink>
       ),
     },
-    textColumn("region", m.starsea_region(), 160, regionNames),
+    {
+      id: "relations",
+      header: `${m.islet_specialty_heading()} / ${m.encounter_neighbors()}`,
+      width: 290,
+      cell: ({ specialties, neighbors }) => (
+        <div className="flex flex-wrap gap-2">
+          <RelationIconGroup
+            items={specialties}
+            label={m.islet_specialty_heading()}
+            destination={relatedItemLocation}
+          />
+          <RelationIconGroup
+            items={neighbors}
+            label={m.encounter_neighbors()}
+            destination={({ id }) => ({ to: "/neighbors/$id", params: { id: String(id) } })}
+          />
+          {!specialties.length && !neighbors.length && "—"}
+        </div>
+      ),
+    },
+    {
+      id: "creatures",
+      header: m.nav_creatures(),
+      width: 210,
+      cell: ({ creatures }) =>
+        creatures.length ? (
+          <RelationIconGroup
+            items={creatures}
+            label={m.nav_creatures()}
+            destination={relatedItemLocation}
+          />
+        ) : (
+          "—"
+        ),
+    },
+    {
+      id: "condition",
+      header: m.islet_condition(),
+      width: 165,
+      cell: ({ requiredDistinctVisits }) => (
+        <span className="wrap-anywhere whitespace-normal">
+          {requiredDistinctVisits ? m.islet_visits({ count: requiredDistinctVisits }) : "—"}
+        </span>
+      ),
+    },
   ];
 }

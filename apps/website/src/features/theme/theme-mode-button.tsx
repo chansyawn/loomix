@@ -8,7 +8,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/ui/components/dropdown-menu";
-import { isThemeMode, themeModes, useThemeMode } from "./theme-mode";
+import { usePreference } from "@/lib/use-preference";
+import { isThemeMode, themeMode, themeModes } from "./theme-mode";
 
 const options = {
   light: { label: m.light_mode, icon: SunIcon },
@@ -17,7 +18,7 @@ const options = {
 };
 
 export function ThemeModeButton() {
-  const { mode, setThemeMode } = useThemeMode();
+  const [mode, setThemeMode] = usePreference(themeMode);
   const { label, icon: CurrentIcon } = options[mode];
   const accessibleLabel = `${m.appearance()} · ${label()}`;
 

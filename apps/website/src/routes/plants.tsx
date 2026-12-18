@@ -1,5 +1,5 @@
 import { usePageView, type PageView } from "@/features/resources/page-view";
-import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
+import { layouts, listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { loadPlants, type PlantsTab } from "@/features/plants/data";
@@ -30,7 +30,7 @@ function PlantsRoute() {
       data={data}
       search={search}
       onSearchChange={(update, replace = false) =>
-        navigate({ search: update, replace, resetScroll: shouldResetListScroll() })
+        navigate(listNavigation(layouts.omnidex, search, update, replace))
       }
     />
   );

@@ -57,7 +57,7 @@ export function* deriveWebsiteViews({
     index.indexes.icons.giftPreferences.byId,
     publicTagIds,
   );
-  const isletView = toStarseaList(starsea, imageIndex);
+  const isletView = toStarseaList(starsea, imageIndex, catalog, neighbors);
   const vignetteView = toVignetteList(vignettes, imageIndex);
 
   const houses = new Map(
@@ -106,7 +106,7 @@ export function* deriveWebsiteViews({
   }
   const isletDetails = new Map(
     isletView.islets.map(({ id }) => {
-      const entry = toIsletDetail(id, starsea, imageIndex, catalog, neighbors);
+      const entry = toIsletDetail(id, starsea, imageIndex, catalog, neighbors, index.tagIndex);
       if (!entry) throw new Error(`星屿详情不存在：${id}`);
       return [id, entry] as const;
     }),

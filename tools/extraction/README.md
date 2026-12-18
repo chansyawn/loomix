@@ -48,7 +48,7 @@ vp run --no-cache resources verify --local
 
 ## 输入、缓存与产物
 
-同机 worktree 共用 `LOOMIX_DATA_ROOT`。按[提取要求与规范](docs/extraction-requirements.md#外部资料)复核人工资料。单独更新[花卉配方](data/external/flower-breeding.json)或[补录物品](src/extraction/source/catalog/supplemental-admissions.json)时，沿用锁定快照运行 `refresh --install`，无需更新客户端锁。
+同机 worktree 共用 `LOOMIX_DATA_ROOT`。按[提取要求与规范](docs/extraction-requirements.md#外部资料)复核人工资料。单独更新[花卉配方](data/external/flower-breeding.json)、[星海地图点位](docs/business-investigation.md#星海)或[补录物品](src/extraction/source/catalog/supplemental-admissions.json)时，沿用锁定快照运行 `refresh --install`，无需更新客户端锁。
 
 | 位置                          | 用途                                 |
 | ----------------------------- | ------------------------------------ |

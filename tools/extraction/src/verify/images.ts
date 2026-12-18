@@ -76,6 +76,20 @@ function configuredReferences(
     return value ? [value] : [];
   }
   if (owner.kind.startsWith("starsea")) {
+    if (owner.kind === "starseaRegion" && owner.field.startsWith("map.")) {
+      assert.ok(need.required);
+      if (owner.field === "map.stationIcon")
+        return ["UISprite/Load/MaterialStar/Icon_MaterialStar_Station"];
+      if (owner.field === "map.gateIcon")
+        return ["UISprite/Load/MaterialStar/Icon_MaterialStar_StarDoor"];
+      assert.equal(owner.field, "map.background");
+      const row = tables.byId(profile.starsea.regions).get(owner.id);
+      const sdf = tables.string(row, 12)?.replaceAll("\\", "/").trim();
+      assert.ok(sdf && sdf.endsWith("_SDF.png"));
+      return [
+        sdf.replace("Img_MaterialStarExplore_", "Img_StarExplore_Map_").replace("_SDF.png", ".png"),
+      ];
+    }
     const [root, field] =
       owner.kind === "starseaRegion"
         ? [profile.starsea.regions, 13]
@@ -358,9 +372,20 @@ export function verifyImages(
     }
     const texture = preferred(byContainer.get(`Texture2D:${key}`) ?? []);
     if (texture && !texture.Name?.startsWith("sactx-")) return texture;
-    return (
+    const configured =
       (!preferSprite ? sprite() : undefined) ??
-      (allowAtlasName ? preferred(bySpriteFolderAndName.get(key) ?? []) : undefined)
+      (allowAtlasName ? preferred(bySpriteFolderAndName.get(key) ?? []) : undefined);
+    if (
+      configured ||
+      !allowAtlasName ||
+      !reference.startsWith("UISprite/Load/MaterialStar/Icon_MaterialStar_")
+    )
+      return configured;
+    return preferred(
+      index.filter(
+        (entry) =>
+          entry.Type === "Sprite" && entry.Container && entry.Name === reference.split("/").at(-1),
+      ),
     );
   };
   const expectedBindings: ImageBinding[] = [];
@@ -430,7 +455,7 @@ export function verifyImages(
             need.owner.kind === "decalGroups" ||
             need.owner.kind === "neighbor" ||
             need.owner.kind === "inspoBox" ||
-            need.owner.kind === "starseaRegion" ||
+            (need.owner.kind === "starseaRegion" && !need.owner.field.endsWith("Icon")) ||
             need.owner.kind === "vignette" ||
             need.owner.kind === "starseaIslet"
           ? "illustration"
@@ -639,8 +664,10 @@ export function verifyImages(
       if (!reference.startsWith("UISprite/")) return [];
       const asset = resolved(
         reference,
-        relatedIcon || need.owner.kind.startsWith("starsea") || variant === "card-background",
-        relatedIcon,
+        relatedIcon ||
+          (need.owner.kind.startsWith("starsea") && need.owner.field !== "map.background") ||
+          variant === "card-background",
+        relatedIcon || (need.owner.kind === "starseaRegion" && need.owner.field.startsWith("map.")),
       );
       if (cardBackground) {
         assert.equal(asset?.Type, "Sprite");

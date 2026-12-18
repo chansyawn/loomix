@@ -1,16 +1,23 @@
-import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
+import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
-import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
+import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import { filterIslets } from "./query";
 import { starseaSearchDefaults, type StarseaSearch } from "./search";
 import type { StarseaList } from "./view";
-import { isletColumns, IsletCard, starseaListPresentation } from "./list-presentation";
+import {
+  isletColumns,
+  IsletCard,
+  StarseaLayoutToggle,
+  starseaListPresentation,
+} from "./list-presentation";
+import { MapResults } from "./map-results";
+import { starseaLayout } from "./preferences";
 
 export function StarseaListPage({
   data,
@@ -21,55 +28,95 @@ export function StarseaListPage({
   search: StarseaSearch;
   onChange: (patch: Partial<StarseaSearch>, replace?: boolean) => void;
 }) {
-  const { rows: visible, counts } = filterIslets(data.islets, search);
-  const { toolbar, choice, grid } = starseaListPresentation();
-  const layoutState = useListLayout();
-  const options = data.regions.map((region) => ({ value: String(region.id), label: region.name }));
-  const activeValue = search.region === null ? "" : String(search.region);
+  const { rows, counts, scopes } = filterIslets(data.islets, search);
+  const { toolbar, grid } = starseaListPresentation();
+  const { layout, onLayoutChange } = useLayoutControls(starseaLayout, search.layout, onChange);
+  const tabs = [
+    { value: "all", label: m.all_starsea(), count: counts.get("") ?? 0 },
+    ...data.regions.map(({ id, name }) => ({
+      value: String(id),
+      label: name,
+      count: counts.get(String(id)) ?? 0,
+    })),
+  ];
+  const scopeOptions = [
+    { value: "exploration", label: m.islet_exploration() },
+    { value: "encounter", label: m.islet_encounter() },
+  ] as const;
   const { sort, sorting, clear, clearFilters } = listControls(
     search,
-    () => starseaSearchDefaults,
+    () => ({ ...starseaSearchDefaults, region: search.region }),
     nameSort.options(),
     onChange,
   );
-  const chips = choiceFilterChips({
-    label: options.find((option) => option.value === activeValue)?.label,
-    clear: () => onChange({ region: null }),
-  });
+  const chips = scopeOptions
+    .filter((option) => option.value === search.scope)
+    .map(({ label }) => ({ key: "scope", label, remove: () => onChange({ scope: "" }) }));
+  const showRegion = search.region === null;
+  const region = data.regions.find(({ id }) => id === search.region);
+  const empty = (
+    <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
+  );
+  const changeRegion = (id: number | null) => {
+    onChange({ region: id, layout: layout === "map" ? "map" : search.layout });
+  };
 
   return (
-    <ListPage layout={layoutState.layout} title={toolbar.title}>
+    <ListPage
+      layout={layout === "map" ? "grid" : layout}
+      title={toolbar.title}
+      tabs={tabs}
+      view={String(search.region ?? "all")}
+      onViewChange={(value) => changeRegion(value === "all" ? null : Number(value))}
+    >
       <ListToolbar
         {...toolbar}
-        {...layoutState}
+        layoutToggle={<StarseaLayoutToggle layout={layout} onLayoutChange={onLayoutChange} />}
         query={search.q}
-        sort={sort}
+        sort={layout === "map" ? undefined : sort}
         onQueryChange={(q, replace) => onChange({ q }, replace)}
         filters={
           <ListChoiceFilter
-            {...choice}
-            options={options}
-            counts={counts}
-            value={activeValue}
-            onChange={(value) => onChange({ region: value ? Number(value) : null })}
+            label={m.search_islet()}
+            allLabel={m.scope_all()}
+            options={scopeOptions}
+            counts={scopes}
+            value={search.scope}
+            onChange={(value) =>
+              onChange({
+                scope: scopeOptions.find((option) => option.value === value)?.value ?? "",
+              })
+            }
           />
         }
       />
-      <ListResultsSummary total={visible.length} chips={chips} onClear={clearFilters} />
-      <ListResults
-        layout={layoutState.layout}
-        resultKey={JSON.stringify(search)}
-        sorting={sorting}
-        rows={visible}
-        columns={isletColumns()}
-        getRowId={(row) => String(row.id)}
-        label={m.islet_table()}
-        grid={grid}
-        renderCard={(islet) => <IsletCard islet={islet} />}
-        empty={
-          <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
-        }
-      />
+      <ListResultsSummary total={rows.length} chips={chips} onClear={clearFilters} />
+      {layout === "map" ? (
+        rows.length ? (
+          <MapResults
+            data={data}
+            region={region}
+            rows={rows}
+            counts={counts}
+            onRegionChange={changeRegion}
+          />
+        ) : (
+          empty
+        )
+      ) : (
+        <ListResults
+          layout={layout}
+          resultKey={JSON.stringify(search)}
+          sorting={sorting}
+          rows={rows}
+          columns={isletColumns(showRegion)}
+          getRowId={(row) => String(row.id)}
+          label={m.islet_table()}
+          grid={grid}
+          renderCard={(islet) => <IsletCard islet={islet} />}
+          empty={empty}
+        />
+      )}
     </ListPage>
   );
 }

@@ -1,5 +1,6 @@
+import { type ListLayout } from "@/features/wiki-pages/list-page/layout";
 import { m } from "@/paraglide/messages.js";
-import type { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import type { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
@@ -24,7 +25,7 @@ export function IngredientsBrowser({
 }: {
   data: IngredientBrowseData;
   query: IngredientsQuery;
-  layoutState: ReturnType<typeof useListLayout>;
+  layoutState: ReturnType<typeof useLayoutControls<ListLayout>>;
   onQueryChange: (patch: Partial<IngredientsQuery>, replace?: boolean) => void;
 }) {
   const normalizedQuery = { ...query, ...ingredientSelection(data, query) };

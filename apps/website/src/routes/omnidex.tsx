@@ -1,6 +1,6 @@
 import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
-import { shouldResetListScroll } from "@/features/wiki-pages/list-page/use-list-layout";
+import { layouts, listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadOmnidexBrowse, restoreOmnidexBrowse } from "@/features/omnidex/browse/data";
 import { OmnidexPage } from "@/features/omnidex/browse/page";
@@ -27,7 +27,7 @@ function OmnidexRoute() {
       data={data}
       search={search}
       onSearchChange={(update, replace = false) =>
-        navigate({ search: update, replace, resetScroll: shouldResetListScroll() })
+        navigate(listNavigation(layouts.omnidex, search, update, replace))
       }
     />
   );

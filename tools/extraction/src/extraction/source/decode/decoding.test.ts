@@ -69,6 +69,30 @@ test("atlas icon requires both exact Sprite path and exact name", () => {
   );
 });
 
+test("星屿图标优先同目录，跨图集仅接受唯一的同名精灵", () => {
+  const name = "Icon_MaterialStar_Npc_b";
+  const reference = `UISprite/Load/MaterialStar/${name}`;
+  const sprite = {
+    Container: `${profile.assetPrefix}uisprite/load/weather/icon_weather_rain.png`,
+    Name: name,
+    Source: "PetitPlanet_Data/StreamingAssets/a.blk",
+    PathID: "1",
+  };
+  const overlay = { ...sprite, Source: "PetitPlanet_Data/Persistent/b.blk", PathID: "2" };
+  const resolve = createIconResolver([], [sprite, overlay]);
+  assert.equal(resolve(reference)?.matched, false);
+  assert.equal(resolve(reference, true)?.pathId, "2");
+  const sibling = {
+    ...sprite,
+    Container: `${profile.assetPrefix}uisprite/load/materialstar/atlas.png`,
+  };
+  assert.equal(createIconResolver([], [sibling, overlay])(reference, true)?.pathId, "1");
+  assert.throws(
+    () => createIconResolver([], [sprite, { ...sprite, PathID: "3" }])(reference, true),
+    /Ambiguous/,
+  );
+});
+
 test("file ID prefixes do not produce icon matches", () => {
   const unrelated = {
     Container: profile.assetPrefix + "uisprite/load/item/16_old_shovel_s.png",

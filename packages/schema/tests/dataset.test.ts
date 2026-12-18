@@ -407,6 +407,8 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
     id: 2,
     name: "星屿",
     iconStyleId: 1,
+    requiredDistinctVisits: null,
+    levelWeights: [100],
     illustration: null,
     displayedCreatureIds: [5],
     displayedSpecialtyIds: [6],
@@ -416,7 +418,7 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
     name: "禾夏H83区",
     galaxyName: "禾夏",
     unlockTip: null,
-    mapImage: null,
+    map: null,
     stationImage: null,
     explorationIsletIds: [2],
     encounters: [{ neighborId: 11, candidateIsletIds: null }],
@@ -424,6 +426,27 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
   expect(messages(dataset)).toEqual([]);
   expect(referencedImages(dataset)).toEqual([icon]);
   const region = dataset.starsea.regions[0];
+  region.map = {
+    background: { assetId: "map", variant: "illustration" },
+    gateIcon: icon,
+    stationIcon: icon,
+    station: { x: 0.5, y: 0.5 },
+    islets: [{ id: 2, x: 0, y: 1 }],
+    gates: [],
+  };
+  expect(messages(dataset)).toEqual([]);
+  region.map.gates.push({ targetRegionId: 1, x: 0.5, y: 0.5 });
+  region.map.islets[0].id = 3;
+  expect(messages(dataset)).toEqual(
+    expect.arrayContaining([
+      "Duplicate identity 0.5,0.5",
+      "Map must cover exactly the exploration islets",
+      "Missing paired gate in another region",
+    ]),
+  );
+  region.map.station.x = 1.1;
+  expect(() => parseDataset(dataset)).toThrow();
+  region.map = null;
   region.explorationIsletIds.push(2, 9);
   region.encounters.push({ neighborId: 14, candidateIsletIds: [8] });
   dataset.starsea.islets[0].displayedCreatureIds = [6, 7];

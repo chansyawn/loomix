@@ -2,7 +2,7 @@ import { HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { ThemeModeContext, themeModeScript, useRootThemeMode } from "@/features/theme/theme-mode";
+import { themeModeScript, useThemeSync } from "@/features/theme/theme-mode";
 import { appManifestPath } from "@/features/install-app/manifest";
 import { dataGuide } from "@/features/site-info/site";
 import stylesheet from "./styles.css?url";
@@ -29,7 +29,7 @@ export function documentHead(notFound: boolean) {
 }
 
 export function RootDocument({ children }: { children: ReactNode }) {
-  const themeMode = useRootThemeMode();
+  useThemeSync();
 
   return (
     <html lang={getLocale()} suppressHydrationWarning>
@@ -52,7 +52,7 @@ export function RootDocument({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeModeScript }} />
       </head>
       <body className="antialiased">
-        <ThemeModeContext value={themeMode}>{children}</ThemeModeContext>
+        {children}
         <Scripts />
       </body>
     </html>

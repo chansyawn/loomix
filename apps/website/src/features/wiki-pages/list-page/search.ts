@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { layoutParam } from "./layout";
 
 export const searchTerm = z
   .union([z.string(), z.number(), z.boolean()])
@@ -14,8 +15,9 @@ export function viewSearch<
     .enum(Object.keys(schemas) as (keyof Views & string)[])
     .catch("items")
     .default("items");
-  return z.looseObject({ view }).transform(({ view, ...input }) => ({
+  return z.looseObject({ view, layout: layoutParam }).transform(({ view, layout, ...input }) => ({
     view,
+    ...(layout && { layout }),
     ...defaults,
     ...schemas[view].parse(input),
   }));

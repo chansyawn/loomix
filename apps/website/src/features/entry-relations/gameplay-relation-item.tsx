@@ -11,9 +11,10 @@ type RelationItemMedia = string | null | ReactElement;
 
 export type RelationGridEntry = Pick<
   RelationItemContentProps,
-  "name" | "media" | "thumbnailSize" | "rarity"
+  "name" | "media" | "thumbnailSize" | "rarity" | "metric"
 > & {
   key: number;
+  group?: { id: number; label: string | null } | null;
   aliases?: string[];
   destination?: LinkComponentProps<"a">;
   quantity?: number;
@@ -24,6 +25,7 @@ type RelationItemContentProps = {
   media?: RelationItemMedia;
   thumbnailSize?: "default" | "wide";
   note?: string;
+  metric?: { value: number; label: string };
   rarity?: number | null;
 };
 
@@ -123,6 +125,7 @@ export function RelationItemContent({
   media,
   thumbnailSize = "default",
   note,
+  metric,
   rarity,
   layout,
 }: RelationItemContentProps & { layout: keyof typeof labelClasses }) {
@@ -138,14 +141,19 @@ export function RelationItemContent({
   const rarityLabel = rarityName ? m.rarity_label({ rarity: rarityName }) : undefined;
   const label = (
     <span
-      className={cn("min-w-0 flex-1", labelClasses[layout])}
+      className={cn(
+        "min-w-0 flex-1",
+        layout === "default" && (note || metric) ? "text-sm/4 wrap-anywhere" : labelClasses[layout],
+      )}
       title={[name, note, rarityLabel].filter(Boolean).join(" · ")}
     >
       <span className="group-hover/relation-link:underline">{name}</span>
       {note && (
         <>
           {" "}
-          <span className="text-xs text-muted-foreground">{note}</span>
+          <span className={cn("text-xs text-muted-foreground", layout === "default" && "block")}>
+            {note}
+          </span>
         </>
       )}
     </span>
@@ -169,6 +177,15 @@ export function RelationItemContent({
           </span>
         ))}
       {label}
+      {metric && (
+        <span
+          className="ml-auto shrink-0 text-sm text-muted-foreground tabular-nums"
+          title={metric.label}
+        >
+          <span aria-hidden="true">{metric.value}</span>
+          <span className="sr-only">{metric.label}</span>
+        </span>
+      )}
       {rarityLabel && <span className="sr-only">{rarityLabel}</span>}
     </>
   );
