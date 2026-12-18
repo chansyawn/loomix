@@ -5,7 +5,7 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { TableBody, TableCell, TableRow } from "@/ui/components/table";
 import { ColumnHeading } from "./column-heading";
 import { tableSortState } from "./sort";
-import { ResultsTable } from "./results-table";
+import { ResultsTable, resultRowStyle } from "./results-table";
 import { ListPage } from "./page";
 import type { PageTab } from "../page-tabs";
 import { ListToolbar, type ListToolbarProps } from "./toolbar";
@@ -77,7 +77,7 @@ export function ListLoading<V extends string>({
           >
             <TableBody>
               {Array.from({ length: 12 }, (_, index) => (
-                <TableRow key={index} className="h-16">
+                <TableRow key={index} style={resultRowStyle}>
                   {columns.map((column) => (
                     <TableCell key={column.id}>
                       {column.skeleton ?? <Skeleton className="h-4 w-2/3" />}

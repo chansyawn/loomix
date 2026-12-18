@@ -2,6 +2,9 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Table, TableHeader } from "@/ui/components/table";
 import { tableScrollId } from "@/features/site-shell/page-scroll";
 
+export const resultRowHeightRem = 4;
+export const resultRowStyle = { height: `${resultRowHeightRem}rem` };
+
 export function ResultsTable({
   columns,
   label,
@@ -28,7 +31,7 @@ export function ResultsTable({
   const containerProps = {
     ref: container,
     className:
-      "@container min-h-40 flex-1 scroll-pt-10 overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+      "@container min-h-40 flex-1 scroll-pt-10 overflow-auto bg-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
     "data-scroll-restoration-id": tableScrollId,
     role: "region",
     "aria-label": regionLabel,

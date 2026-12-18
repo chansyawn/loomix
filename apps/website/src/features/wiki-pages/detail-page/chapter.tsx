@@ -66,13 +66,13 @@ export function DetailChapter({
       >
         <h2
           id={headingId}
-          className="flex min-w-0 flex-1 items-baseline gap-2 text-lg font-semibold wrap-anywhere"
+          className="flex min-w-0 flex-1 items-baseline gap-2 font-heading text-lg font-semibold wrap-anywhere"
         >
           {title}
           {count !== undefined && (
             <span
               aria-live="polite"
-              className="shrink-0 text-sm font-normal whitespace-nowrap text-muted-foreground tabular-nums"
+              className="shrink-0 font-sans text-sm font-normal whitespace-nowrap text-muted-foreground tabular-nums"
             >
               {count}
             </span>

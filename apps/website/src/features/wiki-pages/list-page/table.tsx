@@ -82,8 +82,6 @@ export function ListTable<T extends object>({
         key={resultKey}
         rows={table.getRowModel().rows}
         columnCount={definitions.length}
-        estimate={64}
-        rowClassName="h-16"
         renderCells={(row) =>
           row.getAllCells().map((cell, columnIndex) => (
             <TableCell

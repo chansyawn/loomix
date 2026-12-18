@@ -19,8 +19,9 @@ body {
 }
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: "Inter Variable", sans-serif;
+  --font-heading: "Yuanti SC", "Hiragino Maru Gothic ProN", ui-rounded, var(--font-sans);
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-link: var(--link);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -63,73 +64,93 @@ body {
 
 :root {
   color-scheme: light;
-  --background: #f2eddd;
-  --foreground: #584630;
-  --card: #eee9d7;
+  --background: #fffae9;
+  --foreground: #503921;
+  --card: #fffdf6;
   --card-foreground: var(--foreground);
-  --popover: #fffae9;
+  --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: #403931;
-  --primary-foreground: #fff5d2;
-  --secondary: #ddd2b7;
+  --primary: #49321f;
+  --primary-foreground: var(--card);
+  --secondary: #f1e3bf;
   --secondary-foreground: var(--foreground);
-  --muted: #e9e2ce;
-  --muted-foreground: #6d604a;
-  --accent: #f4cf70;
-  --accent-foreground: #48361e;
+  --muted: #f5ecd6;
+  --muted-foreground: #765b40;
+  --accent: #ffc654;
+  --accent-foreground: #50331a;
+  --link: #346745;
   --destructive: #ab402c;
-  --border: #d2c7ab;
-  --input: #c7ba9f;
-  --ring: #96691e;
+  --border: #e6d8b9;
+  --input: #c7af88;
+  --ring: #855715;
+  --paper-dot: #b3863a26;
+  --marker: #ffda79bf;
+  --sticker-edge: #fff;
+  --sticker-shadow: #81522138;
   --chart-1: #a56b19;
   --chart-2: #367989;
   --chart-3: #778544;
   --chart-4: #937196;
   --chart-5: #b35e39;
-  --radius: 0.625rem;
-  --sidebar: #443f39;
-  --sidebar-foreground: #fff5d2;
-  --sidebar-primary: #f6cf64;
-  --sidebar-primary-foreground: #3d3227;
-  --sidebar-accent: var(--sidebar-primary);
-  --sidebar-accent-foreground: var(--sidebar-primary-foreground);
-  --sidebar-border: #655b50;
-  --sidebar-ring: var(--sidebar-primary);
+  --radius: 0.75rem;
+  --sidebar: var(--muted);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #211d19;
-  --foreground: #e7d9bc;
-  --card: #27221d;
-  --card-foreground: var(--foreground);
-  --popover: #362e26;
-  --popover-foreground: var(--foreground);
-  --primary: #dab465;
+  --background: #2b2522;
+  --foreground: #fff1d8;
+  --card: #3a322d;
+  --popover: #423831;
+  --primary: #ffcb68;
   --primary-foreground: #251d14;
-  --secondary: #3c332a;
-  --secondary-foreground: var(--foreground);
-  --muted: #302923;
-  --muted-foreground: #baaa91;
-  --accent: #473923;
-  --accent-foreground: var(--foreground);
+  --secondary: #514438;
+  --muted: #433932;
+  --muted-foreground: #d1bda4;
+  --accent: var(--primary);
+  --link: #a9dca8;
   --destructive: #ff9980;
-  --border: #55483b;
-  --input: #947c63;
+  --border: #5a4c41;
+  --input: #9d856b;
   --ring: var(--primary);
+  --paper-dot: #ffda8a14;
+  --marker: #98652e99;
+  --sticker-edge: #e5d5b6;
+  --sticker-shadow: #160e0970;
   --chart-1: var(--primary);
   --chart-2: #83c8d4;
   --chart-3: #b4ce83;
   --chart-4: #c4a3ce;
   --chart-5: #efa77c;
-  --sidebar: #28231e;
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
+  --sidebar: #362e29;
+}
+
+@utility journal-paper {
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1.2px);
+  background-size: 1.1875rem 1.1875rem;
+}
+
+@utility journal-marker {
+  box-decoration-break: clone;
+  background-image: linear-gradient(
+    177deg,
+    transparent 64%,
+    var(--marker) 65% 88%,
+    transparent 89%
+  );
+}
+
+@utility journal-sticker {
+  filter: drop-shadow(1px 0 var(--sticker-edge)) drop-shadow(-1px 0 var(--sticker-edge))
+    drop-shadow(0 1px var(--sticker-edge)) drop-shadow(0 -1px var(--sticker-edge))
+    drop-shadow(0 2px 1px var(--sticker-shadow));
 }
 
 @layer base {

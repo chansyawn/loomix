@@ -62,6 +62,7 @@ export function ItemDisplayCard({
             className={cn(
               "absolute inset-x-[12%] top-[-9%] aspect-auto h-[95%]",
               cardLift,
+              image && "journal-sticker",
               imageSize === "compact" && "scale-78",
             )}
           />

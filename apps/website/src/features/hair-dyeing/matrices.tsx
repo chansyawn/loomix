@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
 import { RarityBar, rarityNames } from "@/features/omnidex/display/rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { Table } from "@/ui/components/table";
+import { Table, TableHeader } from "@/ui/components/table";
 import { Toggle } from "@/ui/components/toggle";
 import { FlowerRelation } from "./flower-relation";
 import type { HairDyeingData, DyeRecipe } from "./model";
@@ -44,8 +44,8 @@ export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
   return (
     <div className="min-w-0 *:scroll-ps-20 @md/dyeing:*:overflow-visible">
       <Table aria-label={m.hair_recipe_overview()} className="min-w-md table-fixed text-center">
-        <thead className="sticky top-0 z-30 bg-muted text-xs">
-          <tr className="*:h-8 *:font-semibold">
+        <TableHeader className="sticky top-0 z-30">
+          <tr className="text-xs *:h-8 *:font-semibold">
             <th scope="col" className={cn(rowHeadingClass, "w-20 bg-muted")}>
               {m.match_color()}
             </th>
@@ -65,7 +65,7 @@ export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
               </th>
             ))}
           </tr>
-        </thead>
+        </TableHeader>
         <RecipeRows data={data} selection={selection} onPick={onPick} />
         <FlowerRows data={data} selection={selection} onPick={onPick} tags={tags} />
       </Table>

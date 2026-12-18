@@ -57,7 +57,7 @@ export function ShopPriceTable({
   }
   const columns = [
     { id: "name", width: nameWidths[shopId] },
-    ...(categoryColumn ? [{ id: "category", width: wardrobe ? 80 : 72 }] : []),
+    ...(categoryColumn ? [{ id: "category", width: 112 }] : []),
     ...(wardrobe ? [{ id: "wearer", width: 80 }] : []),
     ...(hasPurchase ? [{ id: "purchase", width: purchaseWidth }] : []),
     ...(hasSell
@@ -103,7 +103,6 @@ export function ShopPriceTable({
       <VirtualTableBody
         rows={rows}
         columnCount={columns.length}
-        estimate={hasPurchase ? 72 : 52}
         renderCells={(row) => (
           <>
             <TableCell>

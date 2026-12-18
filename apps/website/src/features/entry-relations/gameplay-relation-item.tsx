@@ -32,7 +32,7 @@ type RelationItemContentProps = {
 const labelClasses = {
   default: "line-clamp-2 text-sm/4 wrap-anywhere",
   inline: "truncate",
-  table: "truncate font-medium",
+  table: "text-sm/5 font-medium text-pretty wrap-anywhere whitespace-normal hyphens-auto",
 };
 
 const thumbnailClasses = {
@@ -147,7 +147,9 @@ export function RelationItemContent({
       )}
       title={[name, note, rarityLabel].filter(Boolean).join(" · ")}
     >
-      <span className="group-hover/relation-link:underline">{name}</span>
+      <span className="group-hover/relation-link:text-link group-hover/relation-link:underline group-focus-visible/relation-link:text-link">
+        {name}
+      </span>
       {note && (
         <>
           {" "}

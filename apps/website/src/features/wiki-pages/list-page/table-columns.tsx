@@ -14,12 +14,15 @@ export interface ListColumn<T> extends ListColumnMetadata {
 }
 
 export function TextCell({ value }: { value: string | number | null | undefined }) {
-  return value !== null && value !== undefined && value !== "" ? (
-    <span className="block truncate tabular-nums" title={String(value)}>
+  if (value == null || value === "") return <span className="text-muted-foreground">—</span>;
+  if (typeof value === "number") return <span className="tabular-nums">{value}</span>;
+  return (
+    <span
+      className="line-clamp-2 text-sm/5 wrap-anywhere hyphens-auto whitespace-normal tabular-nums"
+      title={value}
+    >
       {value}
     </span>
-  ) : (
-    <span className="text-muted-foreground">—</span>
   );
 }
 

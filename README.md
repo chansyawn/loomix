@@ -38,6 +38,7 @@
 | [领域术语表](GLOSSARY.md)                                          | 统一项目命名、区分易混淆的概念         |
 | [CI/CD 与部署](DEPLOYMENT.md)                                      | 部署网站、切换或回滚线上资源           |
 | [网站应用](apps/website/README.md)                                 | 接入页面、读取资料或检查发布契约       |
+| [网站视觉设计](apps/website/DESIGN.md)                             | 选择样式与组件、对照验收网站界面       |
 | [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源 |
 | [游戏数据同步](.agents/skills/sync-game-data/SKILL.md)             | 检查更新、评估适配、自动发布与异常恢复 |
 | [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 修改提取规则或验收逻辑                 |

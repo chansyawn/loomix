@@ -3,23 +3,21 @@ import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { TableBody, TableRow } from "@/ui/components/table";
 import { tableScrollId } from "@/features/site-shell/page-scroll";
+import { resultRowHeightRem, resultRowStyle } from "./results-table";
 import { useScrollGeometry } from "./use-scroll-geometry";
 
 export function VirtualTableBody<T extends { id: string | number }>({
   rows,
   columnCount,
-  estimate,
-  rowClassName,
   renderCells,
 }: {
   rows: readonly T[];
   columnCount: number;
-  estimate: number;
-  rowClassName?: string;
   renderCells: (row: T) => ReactNode;
 }) {
   "use no memo";
   const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
+  const estimate = resultRowHeightRem * (geometry?.remSize ?? 16);
   const restore = useElementScrollRestoration({ id: tableScrollId });
   const virtual = rows.length > 50;
   const scrollMargin = geometry?.scrollMargin ?? 0;
@@ -51,7 +49,7 @@ export function VirtualTableBody<T extends { id: string | number }>({
           data-index={start + offset}
           aria-rowindex={start + offset + 2}
           ref={first ? virtualizer.measureElement : undefined}
-          className={rowClassName}
+          style={resultRowStyle}
         >
           {renderCells(row)}
         </TableRow>

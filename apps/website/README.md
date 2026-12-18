@@ -18,7 +18,7 @@
 
 [wiki-pages](src/features/wiki-pages/) 提供共享页面布局和交互。[features](src/features/) 下的各功能负责自己的数据、展示内容和业务规则。
 
-全站配色、字体和圆角在[全局样式入口](src/app/styles.css)维护。功能专属样式与页面放在一起，需要参与全局样式编译时由全局入口导入。
+全站样式由[全局样式入口](src/app/styles.css)编译。功能专属样式与页面放在一起。界面取舍、共享组件选择和人工验收见[网站视觉设计](DESIGN.md)。
 
 ## 页面接入
 

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { themeModeScript, useThemeSync } from "@/features/theme/theme-mode";
-import { appManifestPath } from "@/features/install-app/manifest";
+import { appBackgroundColor, appManifestPath } from "@/features/install-app/manifest";
 import { dataGuide } from "@/features/site-info/site";
 import stylesheet from "./styles.css?url";
 
@@ -38,14 +38,14 @@ export function RootDocument({ children }: { children: ReactNode }) {
         <meta
           name="theme-color"
           media="(width < 48rem)"
-          content="#f2eddd"
+          content={appBackgroundColor}
           data-theme-color="--background"
           suppressHydrationWarning
         />
         <meta
           name="theme-color"
           media="(width >= 48rem)"
-          content="#443f39"
+          content="#f5ecd6"
           data-theme-color="--sidebar"
           suppressHydrationWarning
         />

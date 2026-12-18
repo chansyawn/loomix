@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { Table, TableBody, TableCell, TableHead } from "@/ui/components/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader } from "@/ui/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import type { HairDyeingRegion, HairDyeingSwatch } from "./hair-dyeing";
 import { SwatchFace } from "./swatch-face";
@@ -63,8 +63,8 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
   const columns = Math.max(...region.groups.map(({ swatches }) => swatches.length));
   return (
     <Table aria-label={m.region_palette({ name: region.name })}>
-      <thead className="bg-muted/50">
-        <tr className="border-b">
+      <TableHeader>
+        <tr>
           <TableHead scope="col" className="min-w-28">
             <span className="pl-1">{m.color_group()}</span>
           </TableHead>
@@ -72,7 +72,7 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
           <TableHead>{m.unlock_cost()}</TableHead>
           <TableHead>{m.dye_cost()}</TableHead>
         </tr>
-      </thead>
+      </TableHeader>
       <TableBody>
         {region.groups.map((group) => (
           <tr key={group.id} className="border-b">
