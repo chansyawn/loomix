@@ -33,17 +33,17 @@
   },
   "hotUpdate": {
     "res": {
-      "revision": 1829668,
-      "directory": "https://autopatchcn.hygxbgd.com/game_res/live_1.0/output_1829668_02eeb3c972/client/StandaloneWindows64/",
-      "revisionSha256": "26ff593d91f8c8300cf6203af94a90db0362b2da7ab4511415d8eb0988fe9ec8",
-      "versionsSha256": "23a7f13d33bcf0fa79c8b3d6d83fe85454e8bc4fd5d6b00ad568a185f248f35c",
-      "catalogSha256": "02722c7123393ed0ee0aa4b596bbea0294a0727136c6f2c60f35a9530618d9cb"
+      "revision": 1839616,
+      "directory": "https://autopatchcn.hygxbgd.com/game_res/live_1.0/output_1839616_a7718a1e2f/client/StandaloneWindows64/",
+      "revisionSha256": "774915e301d48677393d7162303db732bc7117cd81b94aed29782c74ccc71ad4",
+      "versionsSha256": "7154eea4e14fe950b0cab466b13ede479c13f51ecb415f1c2c713f33981398f9",
+      "catalogSha256": "502f2d496d0ddbae1ab602508bc4538f43a559b7cc118ea037c861b240a15b72"
     },
     "data": {
-      "revision": 1831493,
-      "directory": "https://autopatchcn.hygxbgd.com/design_data/live_1.0/output_1831493_7e940a3abc/client/General/",
-      "revisionSha256": "e04559eb31af739146b73680584d7ad8d675aa97fdc6f53ddad08d8027d9e789",
-      "versionsSha256": "f365333daf857e38eaa1e39dca17eef9963c9b09a1a2f434a92b9597d725edc6",
+      "revision": 1839616,
+      "directory": "https://autopatchcn.hygxbgd.com/design_data/live_1.0/output_1839616_a7718a1e2f/client/General/",
+      "revisionSha256": "b1afe025c4e48aebe9c38c97dcf8a5d8722059391dfef0e3960b31b61573d142",
+      "versionsSha256": "26931cd08ab13b30e5da79ab2d547565a3f903fe5e7ca78d3f75b4b06deeceb0",
       "branch": "live_1.0"
     },
     "silence_data": {
