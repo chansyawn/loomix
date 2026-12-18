@@ -37,6 +37,7 @@ export function readResourceJson<T>(
 
   const pending = traceResource(kind, async (trace) => {
     const response = await request(requestUrl(url));
+    trace?.setResponse(response);
     if (!response.ok) throw httpError(response.status);
     return decode(await readTracedResourceJson(response, trace));
   }).catch((error: unknown) => {
