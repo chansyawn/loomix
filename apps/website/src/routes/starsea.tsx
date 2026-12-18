@@ -1,5 +1,6 @@
 import { usePageView } from "@/features/resources/page-view";
 import { starseaLayout } from "@/features/starsea/preferences";
+import { shouldResetListScroll } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadStarseaList } from "@/features/starsea/data";
 import { StarseaListPage } from "@/features/starsea/list-page";
@@ -36,7 +37,7 @@ function StarseaRoute() {
             ...patch,
           }),
           replace,
-          resetScroll: (search.layout ?? starseaLayout.getSnapshot()) !== "table",
+          resetScroll: shouldResetListScroll(starseaLayout, patch.layout ?? search.layout),
         })
       }
     />

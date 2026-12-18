@@ -1,3 +1,4 @@
+import { layouts } from "@/features/wiki-pages/list-page/layout";
 import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
@@ -6,7 +7,7 @@ import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
-import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import {
   filterVignettes,
   vignetteSearchDefaults,
@@ -28,7 +29,7 @@ export function VignetteListPage({
 }) {
   const { rows: visible, counts } = filterVignettes(entries, search);
   const { toolbar, choice, options, grid } = vignetteListPresentation();
-  const layoutState = useListLayout("vignettes", search.layout, onChange);
+  const layoutState = useLayoutControls(layouts.vignettes, search.layout, onChange);
   const { sort, sorting, clear, clearFilters } = listControls(
     search,
     () => vignetteSearchDefaults,

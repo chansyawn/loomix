@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
 const storedPreference = z.object({ version: z.int().positive(), value: z.unknown() });
@@ -7,8 +6,15 @@ interface PreferenceOptions<Value> {
   key: string;
   schema: z.ZodType<Value>;
   defaultValue: NoInfer<Value>;
-  version: number;
-  migrate?: (value: unknown, version: number) => unknown;
+  version?: number;
+}
+
+export interface LocalPreference<Value> {
+  getSnapshot: () => Value;
+  getServerSnapshot: () => Value;
+  set: (value: Value) => void;
+  reset: () => void;
+  subscribe: (listener: () => void) => () => void;
 }
 
 function decode(raw: string | null) {
@@ -35,7 +41,8 @@ function browserStorage(key: string): PreferenceStorage {
     },
     subscribe: (listener) => {
       const onStorage = (event: StorageEvent) => {
-        if (event.key === key || event.key === null) listener();
+        if ((event.key === key || event.key === null) && event.storageArea === window.localStorage)
+          listener();
       };
       window.addEventListener("storage", onStorage);
       return () => window.removeEventListener("storage", onStorage);
@@ -44,22 +51,23 @@ function browserStorage(key: string): PreferenceStorage {
 }
 
 export function createLocalPreference<Value>(
-  { key, schema, defaultValue: initial, version, migrate }: PreferenceOptions<Value>,
+  { key, schema, defaultValue: initial, version = 1 }: PreferenceOptions<Value>,
   storage = browserStorage(key),
-) {
+): LocalPreference<Value> {
   storedPreference.shape.version.parse(version);
   const defaultValue = schema.parse(initial);
   const listeners = new Set<() => void>();
   let snapshot = defaultValue;
   let unsubscribe: (() => void) | undefined;
   let lastRaw: string | null | undefined;
+  let readBlocked = false;
 
-  function persist(reset: boolean, source?: string | null) {
+  function persist(reset: boolean) {
+    readBlocked = true;
     try {
-      const current = storage.read();
-      if (source !== undefined && current !== source) return;
-      lastRaw = current;
-      const stored = decode(current);
+      lastRaw = storage.read();
+      readBlocked = false;
+      const stored = decode(lastRaw);
       if (stored && stored.version > version) return;
       const raw = reset ? null : JSON.stringify({ version, value: snapshot });
       storage.write(raw);
@@ -69,27 +77,22 @@ export function createLocalPreference<Value>(
     }
   }
 
-  function read() {
+  function read(external = false) {
+    if (readBlocked && !external) return;
     let raw: string | null;
     try {
       raw = storage.read();
     } catch {
       return;
     }
-    if (raw === lastRaw) return;
+    if (!readBlocked && raw === lastRaw) return;
+    readBlocked = false;
     lastRaw = raw;
     const stored = decode(raw);
     snapshot = defaultValue;
-    if (!stored || stored.version > version) return;
-    const outdated = stored.version < version;
-    try {
-      const value = outdated ? migrate?.(stored.value, stored.version) : stored.value;
-      if (value === undefined) return;
-      snapshot = schema.parse(value);
-      if (outdated) persist(false, raw);
-    } catch {
-      return;
-    }
+    if (stored?.version !== version) return;
+    const result = schema.safeParse(stored.value);
+    if (result.success) snapshot = result.data;
   }
   function notify() {
     for (const listener of listeners) listener();
@@ -111,7 +114,7 @@ export function createLocalPreference<Value>(
       listeners.add(listener);
       if (!unsubscribe) {
         unsubscribe = storage.subscribe(() => {
-          read();
+          read(true);
           notify();
         });
         read();
@@ -125,8 +128,4 @@ export function createLocalPreference<Value>(
       };
     },
   };
-}
-
-export function useLocalPreference<Value>(store: ReturnType<typeof createLocalPreference<Value>>) {
-  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
 }

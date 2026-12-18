@@ -1,5 +1,5 @@
+import { layouts, type ListLayout } from "@/features/wiki-pages/list-page/layout";
 import type { ReactNode } from "react";
-import type { ListLayout } from "@/features/wiki-pages/list-page/layout";
 import { m } from "@/paraglide/messages.js";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import type { CardSize, GridLayout } from "@/features/wiki-pages/list-page/grid-layout";
@@ -10,7 +10,7 @@ import { listControls, type ListSort } from "@/features/wiki-pages/list-page/sor
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import { listFilterChips } from "./filters/filter-chips";
 import { FilterPanel, type FilterGroup } from "./filters/filter-panel";
 
@@ -52,8 +52,8 @@ export function OmnidexList<
   columns: ListColumn<Row>[];
   renderCard: (row: Row) => ReactNode;
 }) {
-  const layoutState = useListLayout(
-    "omnidex",
+  const layoutState = useLayoutControls(
+    layouts.omnidex,
     search.layout,
     (patch, replace) => void onSearchChange((previous) => ({ ...previous, ...patch }), replace),
   );

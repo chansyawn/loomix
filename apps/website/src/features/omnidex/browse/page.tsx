@@ -1,3 +1,4 @@
+import { layouts } from "@/features/wiki-pages/list-page/layout";
 import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
@@ -6,7 +7,7 @@ import { listFilterChips } from "../filters/filter-chips";
 import { FilterPanel } from "../filters/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { listControls } from "@/features/wiki-pages/list-page/sort";
-import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import { itemKindLabels } from "./kinds";
 import type { OmnidexBrowse } from "./data";
 import { ItemDisplayCard } from "../display/item-display-card";
@@ -33,7 +34,7 @@ export function OmnidexPage({
     selectedTags.length === search.tags.length ? search : { ...search, tags: selectedTags };
   const update = (patch: Partial<OmnidexQuery>, replace = false) =>
     void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
-  const layoutState = useListLayout("omnidex", search.layout, update);
+  const layoutState = useLayoutControls(layouts.omnidex, search.layout, update);
   const { layout } = layoutState;
   const { grid, toolbar, virtualCardSize } = omnidexListPresentation();
   const { title } = toolbar;

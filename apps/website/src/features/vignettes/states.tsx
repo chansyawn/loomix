@@ -1,3 +1,4 @@
+import { layouts } from "@/features/wiki-pages/list-page/layout";
 import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
@@ -15,7 +16,7 @@ export function VignetteListLoading() {
   const search = vignetteSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const layout = useLayoutValue("vignettes", search.layout);
+  const layout = useLayoutValue(layouts.vignettes, search.layout);
   const { toolbar, choice, options, grid, card } = vignetteListPresentation();
   return (
     <ListLoading

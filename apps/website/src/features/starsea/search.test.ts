@@ -2,7 +2,7 @@ import { defaultParseSearch, defaultStringifySearch } from "@tanstack/react-rout
 import { expect, test } from "vite-plus/test";
 import { resolveStarseaSearch, starseaSearchDefaults, starseaSearchSchema } from "./search";
 import { starseaLayout } from "./preferences";
-import { layouts } from "@/features/wiki-pages/list-page/layout";
+import { layouts, shouldResetListScroll } from "@/features/wiki-pages/list-page/layout";
 
 test("星海默认展示地图，分享链接不覆盖独立的布局偏好", () => {
   expect(starseaLayout.getSnapshot()).toBe("map");
@@ -13,6 +13,8 @@ test("星海默认展示地图，分享链接不覆盖独立的布局偏好", ()
     expect(layouts.omnidex.getSnapshot()).toBe("grid");
     expect(starseaSearchSchema.parse({ layout: "grid" }).layout).toBe("grid");
     expect(starseaLayout.getSnapshot()).toBe("table");
+    expect(shouldResetListScroll(starseaLayout)).toBe(false);
+    expect(shouldResetListScroll(starseaLayout, "map")).toBe(true);
   } finally {
     starseaLayout.reset();
   }

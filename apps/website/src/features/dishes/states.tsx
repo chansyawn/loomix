@@ -1,3 +1,4 @@
+import { layouts } from "@/features/wiki-pages/list-page/layout";
 import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
@@ -13,7 +14,7 @@ import { ingredientTableColumns } from "./ingredients/table-columns";
 export function DishesLoading() {
   const raw = useRouterState({ select: (state) => state.location.search });
   const search = dishesSearchSchema.parse(raw);
-  const layout = useLayoutValue("omnidex", search.layout);
+  const layout = useLayoutValue(layouts.omnidex, search.layout);
   if (search.view === "ingredients")
     return (
       <ListLoading

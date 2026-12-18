@@ -1,3 +1,4 @@
+import { layouts } from "@/features/wiki-pages/list-page/layout";
 import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
@@ -19,7 +20,7 @@ export function NeighborsLoading() {
   const search = neighborsSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const layout = useLayoutValue("neighbors", search.layout);
+  const layout = useLayoutValue(layouts.neighbors, search.layout);
   const { toolbar, choice, grid, card } = neighborsListPresentation();
   return (
     <ListLoading

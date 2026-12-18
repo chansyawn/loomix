@@ -4,7 +4,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { useLocalPreference } from "@/lib/local-preference";
+import { useLayoutValue } from "@/features/wiki-pages/list-page/use-list-layout";
 import { starseaLayout } from "./preferences";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { Skeleton } from "@/ui/components/skeleton";
@@ -15,8 +15,7 @@ export function StarseaListLoading() {
   const search = starseaSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const preference = useLocalPreference(starseaLayout);
-  const layout = search.layout ?? preference;
+  const layout = useLayoutValue(starseaLayout, search.layout);
   const { toolbar, grid, card } = starseaListPresentation();
   const controls = {
     ...toolbar,

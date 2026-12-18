@@ -1,23 +1,40 @@
-import { createContext, use, useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
+import { z } from "zod";
+import { createLocalPreference } from "@/lib/local-preference";
 
 export const themeModes = ["light", "dark", "system"] as const;
-export type ThemeMode = (typeof themeModes)[number];
-
-const defaultMode = "system";
-const storageKey = "loomix:theme-mode:v1";
+const storageKey = "loomix:theme-mode";
+const version = 1;
+export const themeMode = createLocalPreference({
+  key: storageKey,
+  version,
+  schema: z.enum(themeModes),
+  defaultValue: "system",
+});
 const systemDarkQuery = "(prefers-color-scheme: dark)";
-const modeChangeEvent = "loomix:theme-mode-change";
 const themeColorSelector = 'meta[name="theme-color"][data-theme-color]';
 
 export const themeModeScript = `
 (() => {
-  let mode = ${JSON.stringify(defaultMode)};
+  let mode = ${JSON.stringify(themeMode.getServerSnapshot())};
   try {
-    const saved = localStorage.getItem(${JSON.stringify(storageKey)});
-    if (${JSON.stringify(themeModes)}.includes(saved)) mode = saved;
+    const key = ${JSON.stringify(storageKey)};
+    const modes = ${JSON.stringify(themeModes)};
+    const raw = localStorage.getItem(key);
+    if (raw === null) {
+      const legacyKey = "loomix:theme-mode:v1";
+      const legacy = localStorage.getItem(legacyKey);
+      if (modes.includes(legacy)) {
+        localStorage.setItem(key, JSON.stringify({ version: ${version}, value: legacy }));
+        mode = legacy;
+        localStorage.removeItem(legacyKey);
+      }
+    } else {
+      const saved = JSON.parse(raw);
+      if (saved?.version === ${version} && modes.includes(saved.value)) mode = saved.value;
+    }
   } catch {}
   const root = document.documentElement;
-  root.dataset.themeMode = mode;
   root.classList.toggle(
     "dark",
     mode === "dark" || (mode === "system" && matchMedia(${JSON.stringify(systemDarkQuery)}).matches)
@@ -30,16 +47,12 @@ export const themeModeScript = `
 })();
 `;
 
-export function isThemeMode(value: unknown): value is ThemeMode {
+export function isThemeMode(value: unknown): value is (typeof themeModes)[number] {
   return themeModes.some((mode) => mode === value);
 }
 
-function readThemeMode(): ThemeMode {
-  const mode = document.documentElement.dataset.themeMode;
-  return isThemeMode(mode) ? mode : defaultMode;
-}
-
-function applyThemeMode(mode: ThemeMode, systemIsDark: boolean) {
+function applyThemeMode(systemIsDark: boolean) {
+  const mode = themeMode.getSnapshot();
   const root = document.documentElement;
   root.classList.toggle("dark", mode === "dark" || (mode === "system" && systemIsDark));
   const styles = getComputedStyle(root);
@@ -49,45 +62,16 @@ function applyThemeMode(mode: ThemeMode, systemIsDark: boolean) {
   }
 }
 
-function setThemeMode(mode: ThemeMode) {
-  document.documentElement.dataset.themeMode = mode;
-  applyThemeMode(mode, window.matchMedia(systemDarkQuery).matches);
-  window.dispatchEvent(new Event(modeChangeEvent));
-
-  try {
-    window.localStorage.setItem(storageKey, mode);
-  } catch {
-    return;
-  }
-}
-
-function subscribe(listener: () => void) {
-  window.addEventListener(modeChangeEvent, listener);
-  return () => window.removeEventListener(modeChangeEvent, listener);
-}
-
-function getServerMode(): ThemeMode {
-  return defaultMode;
-}
-
-export function useRootThemeMode() {
-  const mode = useSyncExternalStore(subscribe, readThemeMode, getServerMode);
-
+export function useThemeSync() {
   useEffect(() => {
     const systemScheme = window.matchMedia(systemDarkQuery);
-    const syncSystemScheme = () => applyThemeMode(readThemeMode(), systemScheme.matches);
-    syncSystemScheme();
-    systemScheme.addEventListener("change", syncSystemScheme);
-    return () => systemScheme.removeEventListener("change", syncSystemScheme);
+    const sync = () => applyThemeMode(systemScheme.matches);
+    const unsubscribe = themeMode.subscribe(sync);
+    systemScheme.addEventListener("change", sync);
+    sync();
+    return () => {
+      unsubscribe();
+      systemScheme.removeEventListener("change", sync);
+    };
   }, []);
-
-  return { mode, setThemeMode };
-}
-
-export const ThemeModeContext = createContext<ReturnType<typeof useRootThemeMode> | null>(null);
-
-export function useThemeMode() {
-  const themeMode = use(ThemeModeContext);
-  if (!themeMode) throw new Error("ThemeModeContext is missing");
-  return themeMode;
 }

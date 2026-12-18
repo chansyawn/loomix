@@ -1,3 +1,4 @@
+import { layouts } from "@/features/wiki-pages/list-page/layout";
 import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
@@ -6,7 +7,7 @@ import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { NeighborsData } from "./data";
 import { neighborColumns, neighborsListPresentation } from "./list-presentation";
 import { NeighborCard } from "./neighbor-card";
@@ -32,7 +33,7 @@ export function NeighborsPage({
     nameSort.options(),
     update,
   );
-  const layoutState = useListLayout("neighbors", search.layout, update);
+  const layoutState = useLayoutControls(layouts.neighbors, search.layout, update);
   const { toolbar, grid, choice } = neighborsListPresentation();
   const options = data.galaxies;
   const selected = options.find((option) => option.value === search.galaxy);

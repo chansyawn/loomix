@@ -1,3 +1,4 @@
+import { type ListLayout } from "@/features/wiki-pages/list-page/layout";
 import { FieldGroup, Field, FieldLabel, FieldSet, FieldLegend } from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
 import { m } from "@/paraglide/messages.js";
@@ -7,7 +8,7 @@ import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filters/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { listControls } from "@/features/wiki-pages/list-page/sort";
-import type { useListLayout } from "@/features/wiki-pages/list-page/use-list-layout";
+import type { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import type { DishesTab } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { DishSeriesCard } from "./card";
@@ -29,7 +30,7 @@ export function DishResults({
 }: {
   data: DishesTab<DishView>;
   search: DishesSearch;
-  layoutState: ReturnType<typeof useListLayout>;
+  layoutState: ReturnType<typeof useLayoutControls<ListLayout>>;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
   const { view } = data;

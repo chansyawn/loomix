@@ -1,5 +1,5 @@
+import { layouts, type ListLayout } from "@/features/wiki-pages/list-page/layout";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
-import type { ListLayout } from "@/features/wiki-pages/list-page/layout";
 import type { ListSort } from "@/features/wiki-pages/list-page/sort";
 import type { ListColumnMetadata } from "@/features/wiki-pages/list-page/table-columns";
 import { useLayoutValue } from "@/features/wiki-pages/list-page/use-list-layout";
@@ -16,7 +16,7 @@ export function OmnidexListLoading<View extends string>({
   columns: readonly ListColumnMetadata[];
   selectedFilters: readonly string[];
 }) {
-  const layout = useLayoutValue("omnidex", search.layout);
+  const layout = useLayoutValue(layouts.omnidex, search.layout);
   const { title, tabs, grid, card, searchLabel, placeholder, options } = presentation;
   return (
     <ListLoading

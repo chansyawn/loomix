@@ -1,5 +1,5 @@
 import { usePageView } from "@/features/resources/page-view";
-import { shouldResetListScroll } from "@/features/wiki-pages/list-page/layout";
+import { layouts, listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { loadFurniture } from "@/features/furniture/data";
@@ -28,11 +28,7 @@ function FurnitureRoute() {
       data={data}
       search={search}
       onSearchChange={(update, replace = false) =>
-        navigate({
-          search: update,
-          replace,
-          resetScroll: shouldResetListScroll("omnidex", search.layout),
-        })
+        navigate(listNavigation(layouts.omnidex, search, update, replace))
       }
     />
   );

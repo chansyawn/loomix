@@ -6,18 +6,13 @@ function encoded(value: unknown, version = 1) {
   return JSON.stringify({ version, value });
 }
 
-function preference(
-  adapter: PreferenceStorage,
-  version = 1,
-  migrate?: (value: unknown, version: number) => unknown,
-) {
+function preference(adapter: PreferenceStorage, version = 1) {
   return createLocalPreference(
     {
       key: "test",
       schema: z.enum(["grid", "table"]),
       defaultValue: "grid",
       version,
-      migrate,
     },
     adapter,
   );
@@ -175,49 +170,39 @@ describe("本地偏好", () => {
     expect(store.getSnapshot()).toBe("table");
     expect(saved.read()).toBe(encoded("grid"));
     unsubscribe();
+    saved.externalChange(null);
+    expect(store.getSnapshot()).toBe("grid");
   });
 
-  it("从旧版本直接迁移，校验后写回，新会话无需再次迁移", () => {
-    const saved = storage(encoded(true));
-    const store = preference(saved.adapter, 3, (value, version) =>
-      version === 1 && value === true ? "table" : undefined,
-    );
-    expect(store.getSnapshot()).toBe("table");
-    expect(saved.read()).toBe(encoded("table", 3));
-    expect(preference(saved.adapter, 3).getSnapshot()).toBe("table");
+  it("读取旧版本只回退默认值，主动设置后才覆盖", () => {
+    const saved = storage(encoded("table"));
+    const store = preference(saved.adapter, 2);
+    expect(store.getSnapshot()).toBe("grid");
+    expect(saved.read()).toBe(encoded("table"));
+    store.set("table");
+    expect(saved.read()).toBe(encoded("table", 2));
   });
 
-  it("缺少迁移、迁移异常或结果不合法时保留原始数据", () => {
-    const original = encoded("table");
-    for (const migrate of [
-      undefined,
-      () => undefined,
-      () => "map",
-      () => {
-        throw new Error("failed");
+  it("存储恢复后保留内存选择，外部变更和主动写入仍生效", () => {
+    const saved = storage(encoded("grid"));
+    let blocked = true;
+    const store = preference({
+      ...saved.adapter,
+      read: () => {
+        if (blocked) throw new Error("blocked");
+        return saved.read();
       },
-    ]) {
-      const saved = storage(original);
-      expect(preference(saved.adapter, 2, migrate).getSnapshot()).toBe("grid");
-      expect(saved.read()).toBe(original);
-    }
-  });
-
-  it("迁移写回失败时仍使用已校验的新值", () => {
-    const saved = storage(encoded(true));
-    const store = preference(
-      {
-        ...saved.adapter,
-        write: () => {
-          throw new Error("quota");
-        },
-      },
-      2,
-      () => "table",
-    );
+    });
+    store.set("table");
+    blocked = false;
     expect(store.getSnapshot()).toBe("table");
+    const stop = store.subscribe(() => {});
     expect(store.getSnapshot()).toBe("table");
-    expect(saved.read()).toBe(encoded(true));
+    saved.externalChange(null);
+    expect(store.getSnapshot()).toBe("grid");
+    store.set("table");
+    expect(saved.read()).toBe(encoded("table"));
+    stop();
   });
 
   it("新版数据到达后旧标签页只在内存切换和重置", () => {
@@ -244,16 +229,5 @@ describe("本地偏好", () => {
     older.set("grid");
     expect(saved.read()).toBe(encoded("table", 2));
     stop();
-  });
-
-  it("迁移期间原值变化时不写回过期结果", () => {
-    const saved = storage(encoded(true));
-    const store = preference(saved.adapter, 2, () => {
-      saved.externalChange(encoded("grid", 2));
-      return "table";
-    });
-    store.getSnapshot();
-    expect(saved.read()).toBe(encoded("grid", 2));
-    expect(store.getSnapshot()).toBe("grid");
   });
 });
