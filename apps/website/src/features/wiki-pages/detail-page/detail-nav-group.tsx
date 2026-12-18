@@ -18,10 +18,10 @@ export function DetailNavMenu({ toc }: { toc: DetailTocEntry[] }) {
       <DropdownMenuTrigger
         data-detail-menu=""
         aria-label={m.page_navigation()}
-        render={<Button variant="ghost" className="h-11" />}
+        render={<Button variant="ghost" className="h-11 max-md:w-11" />}
       >
-        <ListIcon data-icon="inline-start" />
-        {m.navigation()}
+        <ListIcon aria-hidden="true" />
+        <span className="hidden md:inline">{m.navigation()}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"

@@ -93,14 +93,14 @@ body {
   --chart-4: #937196;
   --chart-5: #b35e39;
   --radius: 0.75rem;
-  --sidebar: var(--muted);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
+  --sidebar: #443f39;
+  --sidebar-foreground: #fff5d9;
+  --sidebar-primary: #ffda72;
+  --sidebar-primary-foreground: #443522;
+  --sidebar-accent: #585148;
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --sidebar-border: #706659;
+  --sidebar-ring: var(--sidebar-primary);
 }
 
 .dark {
@@ -129,7 +129,8 @@ body {
   --chart-3: #b4ce83;
   --chart-4: #c4a3ce;
   --chart-5: #efa77c;
-  --sidebar: #362e29;
+  --sidebar: #211d1b;
+  --sidebar-accent: #423931;
 }
 
 @utility journal-paper {

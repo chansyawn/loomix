@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { useHydrated } from "@tanstack/react-router";
-import { InfoIcon } from "lucide-react";
+import { ChevronDownIcon, InfoIcon } from "lucide-react";
 
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
@@ -81,8 +81,20 @@ function SiteNoticeSections() {
 
 export function SiteNoticeFooter() {
   return (
-    <footer aria-label={m.site_notice_label()} className="grid gap-4 border-t border-border pt-5">
-      <SiteNoticeSections />
+    <footer className="mt-8">
+      <details className="group/notice">
+        <summary className="mx-auto flex min-h-10 w-fit cursor-pointer items-center gap-2 rounded-xl px-3 text-sm text-muted-foreground hover:text-foreground">
+          <InfoIcon aria-hidden="true" className="size-4 shrink-0" />
+          {m.site_notice_label()}
+          <ChevronDownIcon
+            aria-hidden="true"
+            className="size-4 shrink-0 group-open/notice:rotate-180"
+          />
+        </summary>
+        <div className="mx-auto mt-4 grid max-w-3xl gap-4">
+          <SiteNoticeSections />
+        </div>
+      </details>
     </footer>
   );
 }

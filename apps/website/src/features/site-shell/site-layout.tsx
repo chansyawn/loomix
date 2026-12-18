@@ -13,12 +13,12 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <div className="pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:bg-sidebar">
       <SidebarProvider className="h-dvh overflow-hidden md:h-svh">
         <AppSidebar activePath={navigation.activePath} />
-        <SidebarInset className="min-h-0 min-w-0 overflow-clip">
+        <SidebarInset className="min-h-0 min-w-0 overflow-clip journal-paper">
           <div className="peer/header shrink-0 pt-[env(safe-area-inset-top)]">
             <SiteHeader actionsRef={setHeaderActions} {...navigation} />
           </div>
           <div
-            className="mb-[env(safe-area-inset-bottom)] min-h-0 flex-1 overflow-y-auto journal-paper peer-has-[[data-detail-menu][aria-expanded=true]]/header:overflow-y-hidden"
+            className="mb-[env(safe-area-inset-bottom)] min-h-0 flex-1 overflow-y-auto peer-has-[[data-detail-menu][aria-expanded=true]]/header:overflow-y-hidden"
             data-scroll-restoration-id={pageScrollId}
           >
             <div className="mx-auto size-full max-w-7xl px-4 md:px-6">

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { XIcon } from "lucide-react";
 import GithubIcon from "@/assets/icons/github.svg?react";
 import { m } from "@/paraglide/messages.js";
-import { site } from "@/features/site-info/site";
 import { InstallAppButton, useAppInstall } from "@/features/install-app/install-app-button";
 import { LocaleSwitch } from "@/features/localization/locale-switch";
 import { SiteNoticePopover } from "@/features/site-info/site-notice";
@@ -21,107 +21,94 @@ import {
   useSidebar,
 } from "@/ui/components/sidebar";
 
+const groups = [{ title: null, items: primaryNavigation }, ...navigationGroups];
+
 export function AppSidebar({ activePath }: { activePath: string }) {
   const appInstall = useAppInstall();
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { isMobile, setOpenMobile, state } = useSidebar();
+  const compact = !isMobile && state === "collapsed";
   const installButton = appInstall && <InstallAppButton {...appInstall} showLabel={isMobile} />;
+
+  function closeDrawer() {
+    if (isMobile) setOpenMobile(false);
+  }
+
   return (
-    <Sidebar variant="inset">
-      <SidebarHeader>
+    <Sidebar variant="inset" collapsible="icon">
+      <SidebarHeader className="flex-row items-center">
         <Link
           to={homeItem.to}
-          className="flex min-h-12 min-w-0 items-center gap-2 rounded-lg text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          onClick={closeDrawer}
+          className="flex min-h-10 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 outline-none group-data-[collapsible=icon]:justify-center focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <img
             src="/logo.png"
             alt=""
-            width={32}
-            height={32}
-            className="size-8 shrink-0 rounded-full object-cover"
+            width={36}
+            height={36}
+            className="size-9 shrink-0 rounded-full object-cover"
           />
-          <span className="flex min-w-0 flex-col gap-1">
-            <span className="leading-tight text-balance">{m.site_name()}</span>
-            <span className="truncate text-xs leading-none font-normal text-sidebar-foreground/65">
-              {site.domain}
-            </span>
+          <span className="min-w-0 font-heading text-lg/tight font-bold text-balance wrap-anywhere group-data-[collapsible=icon]:sr-only">
+            {m.site_name()}
           </span>
         </Link>
+        {isMobile && (
+          <Button variant="ghost" size="icon-lg" aria-label={m.close()} onClick={closeDrawer}>
+            <XIcon aria-hidden="true" strokeWidth={3} />
+          </Button>
+        )}
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            {primaryNavigation.map(({ to, title, icon: Icon }) => (
-              <SidebarMenuItem key={to}>
-                <SidebarMenuButton
-                  render={
-                    <Link
-                      to={to}
-                      data-active={activePath === to || undefined}
-                      activeOptions={{ exact: to === homeItem.to }}
-                    />
-                  }
-                >
-                  <Icon />
-                  <span>{title}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        {navigationGroups.map((group) => (
-          <SidebarGroup key={group.title}>
-            <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+        {groups.map((group) => (
+          <SidebarGroup key={group.items[0].to}>
+            {group.title && <SidebarGroupLabel>{group.title}</SidebarGroupLabel>}
             <SidebarMenu>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <SidebarMenuItem key={item.to}>
-                    <SidebarMenuButton
-                      render={
-                        <Link
-                          to={item.to}
-                          data-active={activePath === item.to || undefined}
-                          onClick={() => {
-                            if (isMobile) setOpenMobile(false);
-                          }}
-                          activeOptions={{ exact: true }}
-                        />
-                      }
-                    >
-                      <Icon />
-                      <span>{item.title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
+              {group.items.map(({ to, title, icon: Icon }) => (
+                <SidebarMenuItem key={to}>
+                  <SidebarMenuButton
+                    isActive={activePath === to}
+                    tooltip={compact ? title : undefined}
+                    render={
+                      <Link
+                        to={to}
+                        activeOptions={{
+                          exact: group.items !== primaryNavigation || to === homeItem.to,
+                        }}
+                        onClick={closeDrawer}
+                      />
+                    }
+                  >
+                    <Icon aria-hidden="true" strokeWidth={2.3} />
+                    <span className="group-data-[collapsible=icon]:sr-only">{title}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
           </SidebarGroup>
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <div className="flex items-center gap-1 px-2">
+        <div className="flex items-center justify-between gap-1 group-data-[collapsible=icon]:flex-col">
           <LocaleSwitch />
           <ThemeModeButton />
           {!isMobile && installButton}
-          <div className="ms-auto flex items-center gap-1">
-            <SiteNoticePopover />
-            <Button
-              variant="ghost"
-              size="icon"
-              nativeButton={false}
-              aria-label="GitHub"
-              title="GitHub"
-              render={
-                <a
-                  href="https://github.com/chansyawn/loomix"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              <GithubIcon aria-hidden="true" className="size-4" />
-            </Button>
-          </div>
+          <SiteNoticePopover />
+          <Button
+            variant="ghost"
+            size="icon"
+            nativeButton={false}
+            aria-label="GitHub"
+            title="GitHub"
+            render={
+              <a
+                href="https://github.com/chansyawn/loomix"
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <GithubIcon aria-hidden="true" className="size-4" />
+          </Button>
         </div>
         {isMobile && installButton}
       </SidebarFooter>

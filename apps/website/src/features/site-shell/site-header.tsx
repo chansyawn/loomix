@@ -7,7 +7,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/ui/components/breadcrumb";
-import { Separator } from "@/ui/components/separator";
 import { SidebarTrigger } from "@/ui/components/sidebar";
 import type { Ref } from "react";
 import { GlobalSearch } from "@/features/global-search/trigger";
@@ -20,33 +19,28 @@ export function SiteHeader({
   ReturnLink,
 }: ReturnType<typeof useSiteNavigation> & { actionsRef: Ref<HTMLDivElement> }) {
   const { group, item } = findNavigationItem(activePath);
+  const hideGroupOnMobile = group?.hideTitleOnMobile || !!ReturnLink;
   const parentTitle = item?.title;
   const title = ReturnLink ? (detailTitle ?? m.detail()) : (parentTitle ?? m.not_found());
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 px-4">
-      <SidebarTrigger className="-ml-1" aria-label={m.sidebar_toggle()} />
-      <Separator
-        orientation="vertical"
-        className="mr-2 data-vertical:h-4 data-vertical:self-center"
-      />
-      <Breadcrumb aria-label={m.breadcrumb()} className="min-w-0">
+    <header className="flex h-12 shrink-0 items-center gap-2 px-3 md:h-14 md:px-5">
+      <SidebarTrigger size="icon-lg" className="-ml-1" aria-label={m.sidebar_toggle()} />
+      <Breadcrumb aria-label={m.breadcrumb()} className="min-w-0 flex-1">
         <BreadcrumbList className="flex-nowrap whitespace-nowrap">
           {group && (
             <>
-              <BreadcrumbItem
-                className={group.hideTitleOnMobile ? "hidden md:inline-flex" : undefined}
-              >
+              <BreadcrumbItem className={hideGroupOnMobile ? "hidden md:inline-flex" : undefined}>
                 {group.title}
               </BreadcrumbItem>
-              <BreadcrumbSeparator
-                className={group.hideTitleOnMobile ? "hidden md:block" : undefined}
-              />
+              <BreadcrumbSeparator className={hideGroupOnMobile ? "hidden md:block" : undefined} />
             </>
           )}
           {ReturnLink && (
             <>
-              <BreadcrumbItem>
-                <BreadcrumbLink render={<ReturnLink />}>{parentTitle}</BreadcrumbLink>
+              <BreadcrumbItem className="min-w-0">
+                <BreadcrumbLink className="min-w-0" render={<ReturnLink />}>
+                  <span className="block truncate">{parentTitle}</span>
+                </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
             </>

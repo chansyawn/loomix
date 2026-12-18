@@ -45,7 +45,7 @@ export function RootDocument({ children }: { children: ReactNode }) {
         <meta
           name="theme-color"
           media="(width >= 48rem)"
-          content="#f5ecd6"
+          content="#443f39"
           data-theme-color="--sidebar"
           suppressHydrationWarning
         />

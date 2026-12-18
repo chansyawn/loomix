@@ -39,17 +39,17 @@ export function RecentActivity() {
   return (
     <section
       aria-label={m.recent_activity()}
-      className="flex h-full min-h-0 flex-col gap-2 bg-card p-3"
+      className="flex min-w-0 flex-col gap-2 rounded-3xl bg-card p-3 pt-5"
     >
-      <h2 className="px-1 font-heading text-sm font-semibold text-secondary-foreground">
-        {m.recent_activity()}
+      <h2 className="px-3 font-heading text-base font-bold">
+        <span className="journal-marker">{m.recent_activity()}</span>
       </h2>
       {entries.length > 0 && (
         <div
           role="region"
           aria-label={m.activity_list()}
           tabIndex={0}
-          className="min-h-0 flex-1 overflow-y-auto px-1 pb-0.5"
+          className="max-h-80 overflow-y-auto p-1"
         >
           <ItemGroup>
             {entries.map(({ id, title, time, status, description, neighbor }) => (
@@ -57,7 +57,6 @@ export function RecentActivity() {
                 <Item
                   size="xs"
                   className="flex-nowrap"
-                  variant="muted"
                   render={
                     neighbor && <Link to="/neighbors/$id" params={{ id: String(neighbor.id) }} />
                   }
@@ -75,8 +74,8 @@ export function RecentActivity() {
                     )}
                   </ItemMedia>
                   <ItemContent className="min-w-0">
-                    <ItemTitle className="max-w-full">
-                      <span className="min-w-0 wrap-anywhere">{title}</span>
+                    <ItemTitle className="max-w-full flex-wrap">
+                      <span className="min-w-0 wrap-anywhere whitespace-normal">{title}</span>
                       {status && (
                         <Badge variant={statusVariants[status]}>{statusLabels[status]()}</Badge>
                       )}

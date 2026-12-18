@@ -40,8 +40,8 @@ export function GlobalSearch() {
   return (
     <>
       <Button
-        variant="ghost"
-        size="sm"
+        variant="secondary"
+        size="lg"
         onClick={() => void show()}
         aria-label={m.global_search()}
         aria-haspopup="dialog"
@@ -49,7 +49,10 @@ export function GlobalSearch() {
       >
         <SearchIcon />
         <span className="hidden md:inline">{m.search()}</span>
-        <Kbd className="hidden w-11 whitespace-nowrap md:inline-flex" aria-hidden={!shortcutLabel}>
+        <Kbd
+          className="hidden w-11 whitespace-nowrap empty:invisible md:inline-flex"
+          aria-hidden={!shortcutLabel}
+        >
           {shortcutLabel}
         </Kbd>
       </Button>
