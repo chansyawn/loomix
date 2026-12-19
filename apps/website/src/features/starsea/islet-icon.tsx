@@ -1,18 +1,22 @@
 import { ResourceImage } from "@/features/resources/resource-image";
 import { cn } from "@/ui/lib/utils";
+import type { ReactNode } from "react";
 
 export function IsletIcon({
   image,
   className,
   onCover = false,
+  fallback,
 }: {
   image: string;
   className: string;
   onCover?: boolean;
+  fallback?: ReactNode;
 }) {
   return (
     <ResourceImage
       image={image}
+      fallback={fallback}
       alt=""
       variant="thumbnail"
       className={cn(

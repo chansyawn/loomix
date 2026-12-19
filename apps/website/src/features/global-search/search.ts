@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import type { SearchRecord } from "@loomix/schema/website-resources";
 import { prepareNameQuery, createSearchNormalizer } from "@/features/name-search/matcher";
-import { toolsNavigation } from "@/features/site-shell/tools-navigation";
+import { flowersItem, toolsNavigation } from "@/features/site-shell/tools-navigation";
 import { omnidexCategory, categoryNames } from "@/features/omnidex/category";
 import { collectionLabels } from "@/features/omnidex/collection-labels";
 import { omnidexCardChapters } from "@/features/omnidex/entry-location";
@@ -32,33 +32,25 @@ const kinds = {
   tool: ["tools", m.scope_tools],
   flowerSeries: ["tools", m.nav_flowers],
 } as const;
-const exampleGroups = [
-  ...Object.keys(categoryNames).map((key) => `item/${key}`),
-  ...Object.keys(collectionLabels).map((key) => `collection/${key}`),
-  ...Object.keys(omnidexCardChapters).map((key) => `card/${key}`),
-  ...Object.keys(kinds),
+const examples = [
+  "neighbor/11",
+  "item/30161",
+  "item/41001",
+  "islet/10",
+  "vignette/1002",
+  `tool/${flowersItem.to}`,
 ];
 function classification(target: SearchTarget) {
   if (target.kind === "item") {
     const category = omnidexCategory({ kind: target.itemKind });
-    return ["omnidex", `item/${category}`, categoryNames[category], m.search_item()] as const;
+    return ["omnidex", categoryNames[category], m.search_item()] as const;
   }
   if (target.kind === "collection")
-    return [
-      "omnidex",
-      `collection/${target.memberKind}`,
-      collectionLabels[target.memberKind].name,
-      m.search_series(),
-    ] as const;
+    return ["omnidex", collectionLabels[target.memberKind].name, m.search_series()] as const;
   if (target.kind === "card")
-    return [
-      "omnidex",
-      `card/${target.cardKind}`,
-      omnidexCardChapters[target.cardKind].title,
-      m.search_item(),
-    ] as const;
+    return ["omnidex", omnidexCardChapters[target.cardKind].title, m.search_item()] as const;
   const [scope, label] = kinds[target.kind];
-  return [scope, target.kind, label()] as const;
+  return [scope, label()] as const;
 }
 
 export function prepareSearch(records: SearchRecord[]) {
@@ -70,13 +62,12 @@ export function prepareSearch(records: SearchRecord[]) {
     name: title,
   }));
   const rows = [...records, ...tools].map((target) => {
-    const [scope, group, label, ...generalTerms] = classification(target);
+    const [scope, label, ...generalTerms] = classification(target);
     const name = normalizeSearchText(target.name);
     return {
       target,
       scope,
       label,
-      group,
       name,
       key: `${target.kind}/${target.id}`,
       aliases: ("aliases" in target ? (target.aliases ?? []) : []).map(normalizeSearchText),
@@ -99,7 +90,7 @@ export function findResults(rows: SearchRows, keyword: string, scope: Scope) {
   const candidates = scope === "all" ? rows : rows.filter((row) => row.scope === scope);
   if (!term) {
     if (scope !== "all") return candidates;
-    return exampleGroups.flatMap((group) => candidates.find((row) => row.group === group) ?? []);
+    return examples.flatMap((key) => candidates.find((row) => row.key === key) ?? []);
   }
 
   const buckets: SearchRows[] = Array.from({ length: 7 }, () => []);

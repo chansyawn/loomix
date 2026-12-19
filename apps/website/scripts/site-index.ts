@@ -4,7 +4,11 @@ import path from "node:path";
 import type { Plugin } from "vite-plus";
 import { readPublishedDocument, verifyPublishedManifest } from "@loomix/resources/release";
 import { ShopSchema } from "@loomix/schema/catalog";
+import { createImageResolver, parseImageIndex, type ImageRef } from "@loomix/schema/assets";
 import {
+  datasetFile,
+  WebsiteDatasetSchema,
+  WEBSITE_IMAGE_INDEX_FILE,
   decodeView,
   SearchIndexSchema,
   searchIndexFile,
@@ -81,11 +85,49 @@ async function languageIndex(
 
 const sitemapPath = (locale: Locale) => `${localePrefix(locale)}/sitemap.xml`;
 
+async function searchImages({ manifest, read }: Awaited<ReturnType<typeof indexSource>>) {
+  const [dataset, images] = await Promise.all([
+    read(datasetFile(manifest.locale), manifest.languages[manifest.locale].dataset),
+    read(WEBSITE_IMAGE_INDEX_FILE, manifest.imageIndex),
+  ]);
+  const { catalog, neighbors, construction, starsea, vignettes } =
+    WebsiteDatasetSchema.parse(dataset);
+  const resolve = createImageResolver(parseImageIndex(images));
+  const files: Record<string, string> = {};
+  function add(kind: string, id: number, image: ImageRef | null) {
+    const file = resolve(image);
+    if (file) files[`${kind}/${id}`] = file;
+  }
+  for (const item of catalog.items) add("item", item.id, item.image);
+  for (const series of catalog.collections) {
+    const cover =
+      resolve(series.image) ?? series.memberIds?.map((id) => files[`item/${id}`]).find(Boolean);
+    if (cover) files[`collection/${series.id}`] = cover;
+  }
+  for (const neighbor of neighbors.neighbors) add("neighbor", neighbor.id, neighbor.images.role);
+  for (const road of construction.roads) add("road", road.id, road.image);
+  for (const group of construction.decalGroups) {
+    if (group.unlockItemId === null) add("decalGroup", group.id, group.image);
+    else add("item", group.unlockItemId, group.image);
+  }
+  for (const decal of construction.decals) add("decal", decal.id, decal.image);
+  for (const region of starsea.regions) add("region", region.id, region.map?.stationIcon ?? null);
+  const icons = new Map(starsea.iconStyles.map(({ id, icon }) => [id, icon]));
+  for (const islet of starsea.islets) add("islet", islet.id, icons.get(islet.iconStyleId) ?? null);
+  for (const template of vignettes.templates) add("vignette", template.id, template.illustration);
+  return JSON.stringify(files);
+}
+
 export async function buildSiteIndex(resources: ResourceConfig) {
   const source = await indexSource(resources);
+  const [images, pages] = await Promise.all([
+    searchImages(source),
+    Promise.all(locales.map((locale) => languageIndex(source, locale))),
+  ]);
   return {
     documents: datasetDocuments(source.manifest, resources.resourceBaseUrl, source.publishedAt),
-    pages: await Promise.all(locales.map((locale) => languageIndex(source, locale))),
+    images,
+    pages,
   };
 }
 
@@ -93,10 +135,16 @@ export function siteIndex(
   resources: ResourceConfig,
   indexes: Awaited<ReturnType<typeof buildSiteIndex>> | undefined,
 ): Plugin {
+  const imagePath = indexes
+    ? `/assets/search-images-${createHash("sha256").update(indexes.images).digest("hex").slice(0, 8)}.json`
+    : "/search-images.json";
+  let pendingImages: Promise<string> | undefined;
   return {
     name: "website-site-index",
+    config: () => ({ define: { __SEARCH_IMAGES_URL__: JSON.stringify(imagePath) } }),
     generateBundle() {
       if (this.environment.name !== "client" || !indexes) return;
+      this.emitFile({ type: "asset", fileName: imagePath.slice(1), source: indexes.images });
       for (const [pathname, source] of indexes.documents)
         this.emitFile({ type: "asset", fileName: pathname.slice(1), source });
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemapXml() });
@@ -108,12 +156,24 @@ export function siteIndex(
         const pathname = request.url?.split("?")[0] ?? "";
         const contentType = documentTypes.get(pathname);
         const locale = locales.find((language) => pathname === sitemapPath(language));
-        if (!locale && pathname !== "/sitemap.xml" && !contentType) return next();
+        if (!locale && pathname !== "/sitemap.xml" && !contentType && pathname !== imagePath)
+          return next();
         if (request.method !== "GET" && request.method !== "HEAD") {
           response.writeHead(405, { Allow: "GET, HEAD" }).end();
           return;
         }
         try {
+          if (pathname === imagePath) {
+            pendingImages ??= indexSource(resources)
+              .then(searchImages)
+              .catch((error: unknown) => {
+                pendingImages = undefined;
+                throw error;
+              });
+            response.setHeader("Content-Type", "application/json; charset=utf-8");
+            response.end(await pendingImages);
+            return;
+          }
           if (contentType) {
             const { manifest, publishedAt } = await indexSource(resources);
             response.setHeader("Content-Type", `${contentType}; charset=utf-8`);

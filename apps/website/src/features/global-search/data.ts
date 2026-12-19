@@ -1,7 +1,32 @@
 import { searchIndexFile, SearchIndexSchema } from "@loomix/schema/website-resources";
 import { readResourceJson } from "@/features/resources/read-json";
 import { currentResourceLocale } from "@/features/resources/views";
-import { prepareSearch } from "./search";
+import { prepareSearch, type SearchTarget } from "./search";
+
+type SearchImages = Record<string, string>;
+let images: SearchImages | undefined;
+
+export async function loadSearchImages() {
+  if (images) return images;
+  const response = await fetch(__SEARCH_IMAGES_URL__);
+  if (!response.ok) throw new Error(`无法加载搜索图片索引：${response.status}`);
+  images = (await response.json()) as SearchImages;
+  return images;
+}
+
+export function searchImage(images: SearchImages | undefined, target: SearchTarget) {
+  const kind =
+    target.kind === "blueprint" || target.kind === "card"
+      ? "item"
+      : target.kind === "flowerSeries"
+        ? "collection"
+        : target.kind;
+  return (
+    images?.[`${kind}/${target.id}`] ??
+    (target.kind === "card" ? images?.[`item/${target.targetId}`] : null) ??
+    null
+  );
+}
 
 export function loadSearchRows(request: typeof fetch = fetch) {
   return readResourceJson(

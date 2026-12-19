@@ -1,3 +1,41 @@
+[data-search-panel] {
+  transition-property: opacity, transform;
+  top: min(18dvh, 10rem);
+  max-width: min(32rem, 100% - --spacing(4));
+  max-height: calc(82dvh - --spacing(4));
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+@supports (animation-timeline: scroll(self inline)) {
+  [data-search-panel] [role="tablist"] {
+    mask-image: linear-gradient(
+      to right,
+      var(--scope-start, black),
+      black 1rem calc(100% - 1rem),
+      var(--scope-end, black)
+    );
+    animation: search-scope-edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+
+  @keyframes search-scope-edges {
+    0% {
+      --scope-start: black;
+      --scope-end: transparent;
+    }
+    1%,
+    99% {
+      --scope-start: transparent;
+      --scope-end: transparent;
+    }
+    100% {
+      --scope-start: transparent;
+      --scope-end: black;
+    }
+  }
+}
+
 @media (width < 48rem), (pointer: coarse) {
   [data-search-panel] {
     --search-panel-top: max(var(--search-viewport-top, 0px), env(safe-area-inset-top));
@@ -7,28 +45,9 @@
     );
     top: calc(var(--search-panel-top) + --spacing(2));
     max-height: calc(var(--search-panel-bottom) - var(--search-panel-top) - --spacing(4));
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  [data-search-panel] :is([data-slot="command"], [data-slot="tabs"], [data-slot="tabs-content"]) {
-    min-height: 0;
-  }
-
-  [data-search-panel] [data-slot="command-input-wrapper"] {
-    flex-shrink: 0;
   }
 
   [data-search-panel] [data-slot="command-input"] {
     font-size: max(16px, var(--text-sm));
-  }
-
-  [data-search-panel] [data-slot="tabs-content"] {
-    display: flex;
-    flex-direction: column;
-  }
-
-  [data-search-panel] [data-slot="command-list"] {
-    min-height: 0;
-    overscroll-behavior: contain;
   }
 }
