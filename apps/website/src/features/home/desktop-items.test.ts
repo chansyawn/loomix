@@ -3,6 +3,14 @@ import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
 import { toolsNavigation } from "@/features/site-shell/tools-navigation";
 import { omnidexItem, omnidexNavigation } from "@/features/omnidex/list-navigation";
 import { desktopApps } from "./desktop-items";
+import { appArtwork } from "@/features/site-shell/app-artwork";
+
+it("所有工具在首页与搜索中都有彩色应用图标", () => {
+  for (const tool of toolsNavigation.items) {
+    expect(appArtwork(tool.to)).toBeTruthy();
+    expect(desktopApps().find((item) => item.to === tool.to)?.artwork).toBe(appArtwork(tool.to));
+  }
+});
 
 it("首页随语言切换使用短名称，侧栏保留完整名称", () => {
   const original = getLocale;

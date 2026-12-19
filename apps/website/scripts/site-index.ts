@@ -4,7 +4,13 @@ import path from "node:path";
 import type { Plugin } from "vite-plus";
 import { readPublishedDocument, verifyPublishedManifest } from "@loomix/resources/release";
 import { ShopSchema } from "@loomix/schema/catalog";
-import { createImageResolver, parseImageIndex, type ImageRef } from "@loomix/schema/assets";
+import {
+  createImageResolver,
+  parseImageIndex,
+  sharedImagePath,
+  type ImageRef,
+} from "@loomix/schema/assets";
+import sharp from "sharp";
 import {
   datasetFile,
   WebsiteDatasetSchema,
@@ -47,21 +53,27 @@ async function indexSource(resources: ResourceConfig) {
           resources.manifestSha256,
         );
   if (resources.source === "remote") verifyResourceVersion(resources, manifest, publishedAt);
-  async function read(file: string, digest: WebsiteFileDigest) {
+  async function readBytes(file: string, digest: WebsiteFileDigest) {
     const bytes =
       resources.source === "local"
         ? await readFile(path.join(resources.directory, file))
-        : await readPublishedDocument(resources.resourceBaseUrl, file);
+        : await readPublishedDocument(
+            resources.resourceBaseUrl,
+            file.startsWith("assets/") ? sharedImagePath(file) : file,
+          );
     if (
       bytes.length !== digest.bytes ||
       createHash("sha256").update(bytes).digest("hex") !== digest.sha256
     )
       throw new Error(`站点索引资料校验失败：${file}`);
-    return JSON.parse(bytes.toString("utf8")) as unknown;
+    return bytes;
+  }
+  async function read(file: string, digest: WebsiteFileDigest) {
+    return JSON.parse((await readBytes(file, digest)).toString("utf8")) as unknown;
   }
 
   const files = new Map(manifest.views.files.map((file) => [file.path, file]));
-  return { files, manifest, publishedAt, read };
+  return { files, manifest, publishedAt, read, readBytes };
 }
 
 async function languageIndex(
@@ -85,14 +97,18 @@ async function languageIndex(
 
 const sitemapPath = (locale: Locale) => `${localePrefix(locale)}/sitemap.xml`;
 
-async function searchImages({ manifest, read }: Awaited<ReturnType<typeof indexSource>>) {
+async function searchImages(
+  { manifest, read, readBytes }: Awaited<ReturnType<typeof indexSource>>,
+  thumbnails?: Map<string, Buffer>,
+) {
   const [dataset, images] = await Promise.all([
     read(datasetFile(manifest.locale), manifest.languages[manifest.locale].dataset),
     read(WEBSITE_IMAGE_INDEX_FILE, manifest.imageIndex),
   ]);
   const { catalog, neighbors, construction, starsea, vignettes } =
     WebsiteDatasetSchema.parse(dataset);
-  const resolve = createImageResolver(parseImageIndex(images));
+  const imageIndex = parseImageIndex(images);
+  const resolve = createImageResolver(imageIndex);
   const files: Record<string, string> = {};
   function add(kind: string, id: number, image: ImageRef | null) {
     const file = resolve(image);
@@ -101,7 +117,7 @@ async function searchImages({ manifest, read }: Awaited<ReturnType<typeof indexS
   for (const item of catalog.items) add("item", item.id, item.image);
   for (const series of catalog.collections) {
     const cover =
-      resolve(series.image) ?? series.memberIds?.map((id) => files[`item/${id}`]).find(Boolean);
+      series.memberIds?.map((id) => files[`item/${id}`]).find(Boolean) ?? resolve(series.image);
     if (cover) files[`collection/${series.id}`] = cover;
   }
   for (const neighbor of neighbors.neighbors) add("neighbor", neighbor.id, neighbor.images.role);
@@ -111,22 +127,42 @@ async function searchImages({ manifest, read }: Awaited<ReturnType<typeof indexS
     else add("item", group.unlockItemId, group.image);
   }
   for (const decal of construction.decals) add("decal", decal.id, decal.image);
-  for (const region of starsea.regions) add("region", region.id, region.map?.stationIcon ?? null);
-  const icons = new Map(starsea.iconStyles.map(({ id, icon }) => [id, icon]));
-  for (const islet of starsea.islets) add("islet", islet.id, icons.get(islet.iconStyleId) ?? null);
+  for (const region of starsea.regions) add("region", region.id, region.stationImage);
+  for (const islet of starsea.islets) add("islet", islet.id, islet.illustration);
   for (const template of vignettes.templates) add("vignette", template.id, template.illustration);
+  if (thumbnails) {
+    const sources = new Map(imageIndex.images.map((image) => [image.file, image]));
+    const scenes = Object.entries(files).filter(([key]) => /^(region|islet)\//.test(key));
+    for (let start = 0; start < scenes.length; start += 6) {
+      await Promise.all(
+        scenes.slice(start, start + 6).map(async ([key, file]) => {
+          const bytes = await readBytes(file, sources.get(file)!);
+          const thumbnail = await sharp(bytes)
+            .resize({ width: 128, withoutEnlargement: true })
+            .webp()
+            .toBuffer();
+          const hash = createHash("sha256").update(thumbnail).digest("hex").slice(0, 8);
+          const filename = `assets/search-${key.replace("/", "-")}-${hash}.webp`;
+          thumbnails.set(filename, thumbnail);
+          files[key] = `/${filename}`;
+        }),
+      );
+    }
+  }
   return JSON.stringify(files);
 }
 
 export async function buildSiteIndex(resources: ResourceConfig) {
   const source = await indexSource(resources);
+  const thumbnails = new Map<string, Buffer>();
   const [images, pages] = await Promise.all([
-    searchImages(source),
+    searchImages(source, thumbnails),
     Promise.all(locales.map((locale) => languageIndex(source, locale))),
   ]);
   return {
     documents: datasetDocuments(source.manifest, resources.resourceBaseUrl, source.publishedAt),
     images,
+    thumbnails,
     pages,
   };
 }
@@ -145,6 +181,8 @@ export function siteIndex(
     generateBundle() {
       if (this.environment.name !== "client" || !indexes) return;
       this.emitFile({ type: "asset", fileName: imagePath.slice(1), source: indexes.images });
+      for (const [fileName, source] of indexes.thumbnails)
+        this.emitFile({ type: "asset", fileName, source });
       for (const [pathname, source] of indexes.documents)
         this.emitFile({ type: "asset", fileName: pathname.slice(1), source });
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemapXml() });

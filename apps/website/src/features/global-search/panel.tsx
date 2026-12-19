@@ -3,51 +3,13 @@ import { useState, type RefObject } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/ui/components/command";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { SearchThumbnail } from "./thumbnail";
 import { useResource } from "@/features/resources/use-resource";
-import { neighborsItem } from "@/features/neighbors/navigation";
-import { starseaItem } from "@/features/starsea/navigation";
-import { IsletIcon } from "@/features/starsea/islet-icon";
-import { vignettesItem } from "@/features/vignettes/navigation";
-import { omnidexCategory } from "@/features/omnidex/category";
-import { omnidexItem, omnidexNavigation } from "@/features/omnidex/list-navigation";
-import { flowersItem, toolsNavigation } from "@/features/site-shell/tools-navigation";
 import { loadSearchImages, loadSearchRows, searchImage } from "./data";
 import { searchLocation } from "./location";
 import { findResults, scopes, scopeLabels, type Scope, type SearchTarget } from "./search";
 
 const pageSize = 20;
-
-function resultIcon(target: SearchTarget) {
-  switch (target.kind) {
-    case "tool":
-      return toolsNavigation.items.find((item) => item.to === target.id)?.icon ?? flowersItem.icon;
-    case "flowerSeries":
-      return flowersItem.icon;
-    case "neighbor":
-      return neighborsItem.icon;
-    case "region":
-    case "islet":
-      return starseaItem.icon;
-    case "vignette":
-      return vignettesItem.icon;
-    default: {
-      const category =
-        target.kind === "item"
-          ? omnidexCategory({ kind: target.itemKind })
-          : target.kind === "collection"
-            ? omnidexCategory(target)
-            : target.kind === "card"
-              ? omnidexCategory({ kind: target.cardKind })
-              : target.kind === "blueprint"
-                ? "miscellaneous"
-                : "construction";
-      return (
-        omnidexNavigation.items.find((item) => item.to === `/${category}`)?.icon ?? omnidexItem.icon
-      );
-    }
-  }
-}
 
 function revealScope(tab: HTMLElement) {
   const list = tab.parentElement;
@@ -156,32 +118,17 @@ function Results({
       heading={samples ? m.search_samples() : undefined}
       aria-label={m.search_results()}
     >
-      {rows.slice(0, limit).map(({ key, target, label }) => {
-        const Icon = resultIcon(target);
-        const image = searchImage(images, target);
-        const fallback = <Icon aria-hidden className="size-5 text-muted-foreground" />;
-        return (
-          <CommandItem key={key} value={key} onSelect={() => select(target)}>
-            {target.kind === "islet" && image ? (
-              <IsletIcon image={image} className="size-8" fallback={fallback} />
-            ) : (
-              <ResourceImage
-                variant="thumbnail"
-                className="size-8 shrink-0"
-                alt=""
-                image={image}
-                fallback={fallback}
-              />
-            )}
-            <span className="min-w-0 flex-1 font-heading font-medium wrap-anywhere">
-              {target.name}
-            </span>
-            <span className="max-w-2/5 text-right text-xs wrap-anywhere text-muted-foreground">
-              {label}
-            </span>
-          </CommandItem>
-        );
-      })}
+      {rows.slice(0, limit).map(({ key, target, label }) => (
+        <CommandItem key={key} value={key} onSelect={() => select(target)}>
+          <SearchThumbnail target={target} image={searchImage(images, target)} />
+          <span className="min-w-0 flex-1 font-heading font-medium wrap-anywhere">
+            {target.name}
+          </span>
+          <span className="max-w-2/5 text-right text-xs wrap-anywhere text-muted-foreground">
+            {label}
+          </span>
+        </CommandItem>
+      ))}
       {next && (
         <CommandItem
           className="justify-center"

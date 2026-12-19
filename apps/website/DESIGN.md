@@ -38,6 +38,7 @@
 
 - **跳转**　详情之间用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源。纯文字链接复用 `textLinkClass`，标签用 `TagLink`，图文条目用 [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx)。同一组内容中，指向同一目的地的元素合并为一个可聚焦入口。
 - **筛选**　用[列表工具栏](src/features/wiki-pages/list-page/toolbar.tsx)组织搜索、筛选与视图切换。网格和表格共用筛选结果，切换视图时保留筛选条件。
+- **混合列表**　对照[搜索缩略图](src/features/global-search/thumbnail.tsx)，统一预留图片区，让名称对齐。物品和友邻用小贴纸，系列优先展示成员图，场景插画保留原比例并沿画面加细描边，工具复用首页的彩色应用图标。缺图时保留空位。
 - **表格**　[结果表格](src/features/wiki-pages/list-page/results-table.tsx)让正文、加载占位和虚拟滚动估算共用基准行高。多行报价和较长的译文可以撑开行，避免截掉区分条目所需的信息。
 - **网格**　[网格布局](src/features/wiki-pages/list-page/grid-layout.ts)统一列数和间距。同类卡片共用图像比例和标题预留区，骨架与正文尺寸一致。对照[物品卡片](src/features/omnidex/display/item-display-card.tsx)，检查名称长短不一或缺少副标题时的对齐。
 
