@@ -22,7 +22,6 @@ type NavigationItem = {
 
 type NavigationGroup = {
   title: string;
-  hideTitleOnMobile?: boolean;
   items: readonly NavigationItem[];
 };
 

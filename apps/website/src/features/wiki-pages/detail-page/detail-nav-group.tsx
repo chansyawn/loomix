@@ -1,7 +1,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { ListIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { Button } from "@/ui/components/button";
+import { HeaderAction } from "@/features/site-shell/header-action";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,10 +18,9 @@ export function DetailNavMenu({ toc }: { toc: DetailTocEntry[] }) {
       <DropdownMenuTrigger
         data-detail-menu=""
         aria-label={m.page_navigation()}
-        render={<Button variant="ghost" className="h-11 max-md:w-11" />}
+        render={<HeaderAction label={m.navigation()} />}
       >
         <ListIcon aria-hidden="true" />
-        <span className="hidden md:inline">{m.navigation()}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"

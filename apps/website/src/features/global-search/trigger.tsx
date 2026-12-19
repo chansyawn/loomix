@@ -2,8 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { lazyRouteComponent } from "@tanstack/react-router";
 import { SearchIcon } from "lucide-react";
-import { Button } from "@/ui/components/button";
-import { Kbd } from "@/ui/components/kbd";
+import { HeaderAction } from "@/features/site-shell/header-action";
 
 const Panel = lazyRouteComponent(() => import("./panel"), "SearchPanel");
 
@@ -39,23 +38,16 @@ export function GlobalSearch() {
   }, [open]);
   return (
     <>
-      <Button
-        variant="secondary"
-        size="lg"
+      <HeaderAction
+        label={m.search()}
+        shortcut={shortcutLabel}
         onClick={() => void show()}
         aria-label={m.global_search()}
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        <SearchIcon />
-        <span className="hidden md:inline">{m.search()}</span>
-        <Kbd
-          className="hidden w-11 whitespace-nowrap empty:invisible md:inline-flex"
-          aria-hidden={!shortcutLabel}
-        >
-          {shortcutLabel}
-        </Kbd>
-      </Button>
+        <SearchIcon aria-hidden="true" />
+      </HeaderAction>
       {open && (
         <Suspense>
           <Panel
