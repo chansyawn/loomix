@@ -1,0 +1,15 @@
+[data-header-layout="labels"] [data-header-part="shortcut"],
+:is([data-header-layout="icons"], [data-header-layout="collapsed"]) [data-header-part] {
+  visibility: hidden;
+  width: 0;
+  overflow: clip;
+}
+
+[data-header-layout="collapsed"] [data-slot="breadcrumb-list"] {
+  position: absolute;
+  visibility: hidden;
+}
+
+[data-compact-path]:not([data-header-layout="collapsed"] *) {
+  display: none;
+}

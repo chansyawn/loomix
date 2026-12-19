@@ -1,13 +1,14 @@
-import { useContext, type ComponentProps } from "react";
+import { ListIcon } from "lucide-react";
+import { useContext, type ComponentProps, type ReactNode } from "react";
+import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { Kbd } from "@/ui/components/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
-import { cn } from "@/ui/lib/utils";
 import { HeaderLayoutContext } from "./header-layout";
 
 type HeaderActionProps = ComponentProps<typeof Button> & {
   label: string;
-  shortcut?: string | null;
+  shortcut?: ReactNode;
 };
 
 export function HeaderAction({
@@ -34,20 +35,14 @@ export function HeaderAction({
             <span className="flex aspect-square h-full items-center justify-center">
               {children}
             </span>
-            <span
-              data-header-part="label"
-              className={cn(iconOnly && "invisible w-0 overflow-clip")}
-            >
+            <span data-header-part="label">
               <span className="block w-max pr-2">{label}</span>
             </span>
             {shortcut && (
               <span
                 data-header-part="shortcut"
                 aria-hidden="true"
-                className={cn(
-                  "pointer-coarse:hidden",
-                  layout !== "full" && "invisible w-0 overflow-clip",
-                )}
+                className="pointer-coarse:hidden"
               >
                 <span className="flex w-max pr-2">
                   <Kbd className="h-4.5">{shortcut}</Kbd>
@@ -59,5 +54,13 @@ export function HeaderAction({
       />
       <TooltipContent side="bottom">{description}</TooltipContent>
     </Tooltip>
+  );
+}
+
+export function PageNavigationAction(props: ComponentProps<typeof Button>) {
+  return (
+    <HeaderAction label={m.navigation()} aria-label={m.page_navigation()} {...props}>
+      <ListIcon aria-hidden="true" />
+    </HeaderAction>
   );
 }

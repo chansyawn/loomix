@@ -112,7 +112,7 @@ function DetailNavigationPanel({ toc }: { toc: DetailTocEntry[] }) {
   }, []);
 
   return (
-    <div ref={panelRef} className={navigationLayout}>
+    <div ref={panelRef} data-detail-navigation="" className={navigationLayout}>
       {compact && headerActions ? (
         createPortal(<DetailNavMenu toc={toc} />, headerActions)
       ) : (

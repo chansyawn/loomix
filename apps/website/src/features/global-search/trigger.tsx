@@ -8,7 +8,6 @@ const Panel = lazyRouteComponent(() => import("./panel"), "SearchPanel");
 
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
-  const [shortcutLabel, setShortcutLabel] = useState<string | null>(null);
   const previous = useRef<HTMLElement | null>(null);
   async function show() {
     previous.current =
@@ -16,9 +15,6 @@ export function GlobalSearch() {
     await Panel.preload?.();
     setOpen(true);
   }
-  useEffect(() => {
-    setShortcutLabel(/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K");
-  }, []);
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       if (
@@ -40,7 +36,12 @@ export function GlobalSearch() {
     <>
       <HeaderAction
         label={m.search()}
-        shortcut={shortcutLabel}
+        shortcut={
+          <>
+            <span className="hidden in-data-apple:inline">⌘K</span>
+            <span className="in-data-apple:hidden">Ctrl K</span>
+          </>
+        }
         onClick={() => void show()}
         aria-label={m.global_search()}
         aria-haspopup="dialog"

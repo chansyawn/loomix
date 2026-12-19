@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { ChevronDownIcon, DownloadIcon } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SidebarToolButton } from "@/features/site-shell/sidebar-tool-button";
 import { Button } from "@/ui/components/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/components/collapsible";
@@ -30,25 +30,7 @@ interface AppInstall {
   promptInstall: () => Promise<boolean>;
 }
 
-const standaloneDisplayMode = "(display-mode: standalone)";
-
-function subscribeToDisplayMode(listener: () => void) {
-  const displayMode = window.matchMedia(standaloneDisplayMode);
-  displayMode.addEventListener("change", listener);
-  return () => displayMode.removeEventListener("change", listener);
-}
-
-function isStandalone() {
-  const navigator: Navigator & { standalone?: boolean } = window.navigator;
-  return window.matchMedia(standaloneDisplayMode).matches || navigator.standalone === true;
-}
-
 export function useAppInstall(): AppInstall | null {
-  const standaloneOrHydrating = useSyncExternalStore(
-    subscribeToDisplayMode,
-    isStandalone,
-    () => true,
-  );
   const deferredPrompt = useRef<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [prompting, setPrompting] = useState(false);
@@ -90,7 +72,7 @@ export function useAppInstall(): AppInstall | null {
     }
   }
 
-  return standaloneOrHydrating || installed ? null : { prompting, promptInstall };
+  return installed ? null : { prompting, promptInstall };
 }
 
 export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
@@ -109,7 +91,15 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
 
   return (
     <Dialog open={guideOpen} onOpenChange={handleGuideOpenChange}>
-      <DialogTrigger disabled={prompting} render={<SidebarToolButton label={m.install_app()} />}>
+      <DialogTrigger
+        disabled={prompting}
+        render={
+          <SidebarToolButton
+            label={m.install_app()}
+            className="in-data-standalone:hidden [@media(display-mode:standalone)]:hidden"
+          />
+        }
+      >
         <DownloadIcon aria-hidden="true" />
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">

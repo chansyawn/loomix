@@ -8,6 +8,12 @@ import { dataGuide } from "@/features/site-info/site";
 import { StickerFilters } from "./sticker-filters";
 import stylesheet from "./styles.css?url";
 
+const initialDisplayScript = `
+${themeModeScript}
+if (/Mac|iPhone|iPad|iPod/.test(navigator.platform)) document.documentElement.dataset.apple = "";
+if (navigator.standalone) document.documentElement.dataset.standalone = "";
+`;
+
 export function documentHead(notFound: boolean) {
   return {
     meta: [
@@ -50,7 +56,7 @@ export function RootDocument({ children }: { children: ReactNode }) {
           data-theme-color="--sidebar"
           suppressHydrationWarning
         />
-        <script dangerouslySetInnerHTML={{ __html: themeModeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: initialDisplayScript }} />
       </head>
       <body className="antialiased">
         <StickerFilters />

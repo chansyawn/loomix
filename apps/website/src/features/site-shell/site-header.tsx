@@ -14,6 +14,7 @@ import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
 import { SidebarTrigger } from "@/ui/components/sidebar";
 import { cn } from "@/ui/lib/utils";
+import { PageNavigationAction } from "./header-action";
 import { HeaderLayoutContext } from "./header-layout";
 import { findNavigationItem, type useSiteNavigation } from "./navigation";
 
@@ -26,22 +27,16 @@ function HeaderBreadcrumb({ activePath, detailTitle, ReturnLink }: Navigation) {
   const { group, item } = findNavigationItem(activePath);
   const parentTitle = item?.title;
   const title = ReturnLink ? (detailTitle ?? m.detail()) : (parentTitle ?? m.not_found());
-  const collapsed = layout === "collapsed";
+  const renderCompactPath = layout === "collapsed" || layout === "initial";
   return (
     <Breadcrumb
       aria-label={m.breadcrumb()}
       className={cn(
         "relative flex min-w-0 flex-1 items-center",
-        !collapsed && "overflow-clip [overflow-clip-margin:4px]",
+        layout !== "collapsed" && "overflow-clip [overflow-clip-margin:4px]",
       )}
     >
-      <BreadcrumbList
-        inert={collapsed}
-        className={cn(
-          "w-max shrink-0 flex-nowrap whitespace-nowrap",
-          collapsed && "invisible absolute",
-        )}
-      >
+      <BreadcrumbList className="w-max shrink-0 flex-nowrap whitespace-nowrap">
         {group && (
           <>
             <BreadcrumbItem>{group.title}</BreadcrumbItem>
@@ -64,14 +59,15 @@ function HeaderBreadcrumb({ activePath, detailTitle, ReturnLink }: Navigation) {
           </BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
-      {collapsed && !group && !ReturnLink && (
-        <span className="truncate text-sm font-medium" aria-current="page">
+      {renderCompactPath && !group && !ReturnLink && (
+        <span data-compact-path="" className="truncate text-sm font-medium" aria-current="page">
           {title}
         </span>
       )}
-      {collapsed && (group || ReturnLink) && (
+      {renderCompactPath && (group || ReturnLink) && (
         <Popover key={activePath}>
           <PopoverTrigger
+            data-compact-path=""
             render={
               <Button
                 variant="ghost"
@@ -117,14 +113,24 @@ export function SiteHeader({
   actionsRef,
   ...navigation
 }: Navigation & { ref: Ref<HTMLElement>; actionsRef: Ref<HTMLDivElement> }) {
+  const layout = useContext(HeaderLayoutContext);
   return (
-    <header ref={ref} className="flex h-12 shrink-0 items-center gap-2 px-3 md:h-14 md:px-5">
+    <header
+      ref={ref}
+      data-header-layout={layout === "initial" ? undefined : layout}
+      className="flex h-12 shrink-0 items-center gap-2 px-3 md:h-14 md:px-5"
+    >
       <SidebarTrigger
         size="icon"
         className="relative -ml-1 after:absolute after:-inset-1"
         aria-label={m.sidebar_toggle()}
       />
       <HeaderBreadcrumb {...navigation} />
+      {layout === "initial" && navigation.ReturnLink && (
+        <div inert className="hidden in-data-initial-detail-menu:flex">
+          <PageNavigationAction />
+        </div>
+      )}
       <div ref={actionsRef} className="flex shrink-0 items-center gap-2 empty:hidden" />
       <GlobalSearch />
     </header>

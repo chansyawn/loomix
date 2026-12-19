@@ -1,8 +1,22 @@
 import { createContext, useLayoutEffect, useRef, useState } from "react";
 
-type HeaderLayout = "full" | "labels" | "icons" | "collapsed";
+type HeaderLayout = "initial" | "full" | "labels" | "icons" | "collapsed";
 
 export const HeaderLayoutContext = createContext<HeaderLayout>("full");
+
+export const initialHeaderScript = `
+(() => {
+  const path = document.querySelector('[data-slot="breadcrumb-list"]');
+  if (!path) return;
+  const root = document.documentElement;
+  const panel = document.querySelector("[data-detail-navigation]");
+  if (panel && getComputedStyle(panel).display === "none") root.dataset.initialDetailMenu = "";
+  for (const layout of ["labels", "icons", "collapsed"]) {
+    if (path.getBoundingClientRect().width <= path.parentElement.getBoundingClientRect().width) break;
+    root.dataset.headerLayout = layout;
+  }
+})();
+`;
 
 function measureLayout(header: HTMLElement, breadcrumb: Element, path: Element): HeaderLayout {
   let available = breadcrumb.getBoundingClientRect().width - path.getBoundingClientRect().width;
@@ -22,7 +36,7 @@ function measureLayout(header: HTMLElement, breadcrumb: Element, path: Element):
 
 export function useHeaderLayout() {
   const headerRef = useRef<HTMLElement>(null);
-  const [layout, setLayout] = useState<HeaderLayout>("full");
+  const [layout, setLayout] = useState<HeaderLayout>("initial");
 
   useLayoutEffect(() => {
     const header = headerRef.current;
@@ -35,6 +49,8 @@ export function useHeaderLayout() {
     observer.observe(breadcrumb);
     observer.observe(path);
     measure();
+    delete document.documentElement.dataset.headerLayout;
+    delete document.documentElement.dataset.initialDetailMenu;
     return () => observer.disconnect();
   }, []);
 

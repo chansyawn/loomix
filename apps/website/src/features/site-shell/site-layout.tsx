@@ -5,7 +5,7 @@ import { pageScrollId } from "./page-scroll";
 import { SidebarInset, SidebarProvider } from "@/ui/components/sidebar";
 import { useState, type ReactNode } from "react";
 import { HeaderActionsContext } from "./header-actions";
-import { HeaderLayoutContext, useHeaderLayout } from "./header-layout";
+import { HeaderLayoutContext, initialHeaderScript, useHeaderLayout } from "./header-layout";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const [headerActions, setHeaderActions] = useState<HTMLDivElement | null>(null);
@@ -31,6 +31,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           </SidebarInset>
         </HeaderLayoutContext>
       </SidebarProvider>
+      <script dangerouslySetInnerHTML={{ __html: initialHeaderScript }} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import { useHydrated } from "@tanstack/react-router";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { SidebarToolButton } from "@/features/site-shell/sidebar-tool-button";
 import {
@@ -19,13 +20,20 @@ const options = {
 
 export function ThemeModeButton() {
   const [mode, setThemeMode] = usePreference(themeMode);
-  const { label, icon: CurrentIcon } = options[mode];
-  const accessibleLabel = `${m.appearance()} · ${label()}`;
+  const hydrated = useHydrated();
+  const accessibleLabel = hydrated
+    ? `${m.appearance()} · ${options[mode].label()}`
+    : m.appearance();
 
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger render={<SidebarToolButton label={accessibleLabel} />}>
-        <CurrentIcon aria-hidden="true" />
+        <SunIcon aria-hidden="true" className="hidden in-data-[theme-mode=light]:block" />
+        <MoonIcon aria-hidden="true" className="hidden in-data-[theme-mode=dark]:block" />
+        <MonitorIcon
+          aria-hidden="true"
+          className="in-data-[theme-mode=dark]:hidden in-data-[theme-mode=light]:hidden"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start">
         <DropdownMenuRadioGroup

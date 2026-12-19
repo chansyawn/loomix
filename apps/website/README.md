@@ -32,6 +32,8 @@
 
 新路由默认使用 SSR。仅依赖语言和绑定资料版本的公共页面可加入[预渲染清单](src/features/site-seo/prerender.ts)。页面若需要按时间或用户生成首屏，先移出清单。预渲染文件由 Worker 按请求选取，避免静态资源按路径匹配时忽略查询参数。用生产构建预览分别直开默认地址和带筛选条件的地址，确认初始正文与 URL 一致。
 
+本地偏好和设备环境只影响展示时，保持服务端和浏览器首次渲染的结构一致。优先用 CSS 适配，依赖本地存储或平台信息的状态由[根文档](src/app/root-document.tsx)在首次绘制前初始化。验收时延迟客户端脚本加载，对照接管前后的图标、文字和布局。
+
 [站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动，仅在表格或操作面板需要独立滚动时使用 `fill` 占满可用高度。
 
 `pendingComponent` 应能在页面分包到达前显示。复用[列表加载态](src/features/wiki-pages/list-page/loading.tsx)、[详情布局](src/features/wiki-pages/detail-page/layout.tsx)或工具页框架，与正文共享尺寸配置，避免引入完整业务页面。无数据、加载失败和页面不存在使用[公共页面状态](src/features/wiki-pages/page-states.tsx)。
