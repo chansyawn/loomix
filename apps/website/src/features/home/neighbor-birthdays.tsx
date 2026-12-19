@@ -41,29 +41,30 @@ export function NeighborBirthdays() {
             : m.list_empty({ title: m.neighbor_birthdays() })}
         </p>
       ) : (
-        <ul className={`${styles.birthdays} -mx-3 @min-[43rem]/home:mx-0`}>
+        <ul className={`${styles.birthdays} -mx-3`}>
           {birthdays.map(({ id, name, avatar, month, day }) => (
-            <li key={id} className="@max-[43rem]/home:px-2">
+            <li key={id} className="px-2">
               <EntryLink
                 to="/neighbors/$id"
                 params={{ id: String(id) }}
                 {...linkPressProps}
-                className="group flex h-full flex-col items-center gap-2 rounded-2xl px-0.5 py-2 hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring motion-safe:transition-colors @min-[43rem]/home:flex-row @min-[43rem]/home:px-2.5 pressed:bg-pressed"
+                className={`${styles.birthdayLink} group flex h-full flex-col items-center gap-2 rounded-2xl px-0.5 py-2 hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring motion-safe:transition-colors pressed:bg-pressed`}
               >
                 <ResourceImage
                   image={avatar}
                   alt=""
                   variant="sticker"
-                  className="size-12 shrink-0 @min-[43rem]/home:size-10"
+                  className={`${styles.avatar} size-12 shrink-0`}
                 />
                 <span
-                  className={`${cardTitle} min-w-0 flex-1 text-center text-xs font-medium wrap-anywhere hyphens-auto group-pressed:text-link @xl/home:text-sm @min-[43rem]/home:text-start`}
+                  className={`${styles.name} ${cardTitle} min-w-0 flex-1 text-center text-xs font-medium wrap-anywhere hyphens-auto group-pressed:text-link @xl/home:text-sm`}
                 >
                   {name}
                 </span>
                 <span
                   className={cn(
-                    "shrink-0 text-xs whitespace-nowrap tabular-nums @min-[43rem]/home:text-sm",
+                    styles.date,
+                    "shrink-0 text-xs whitespace-nowrap tabular-nums",
                     month === today.month && day === today.day
                       ? "journal-marker font-semibold"
                       : "text-muted-foreground",

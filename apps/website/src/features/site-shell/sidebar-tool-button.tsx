@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { Button } from "@/ui/components/button";
-import { useSidebar } from "@/ui/components/sidebar";
+import { useSidebar } from "./sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 
 export function SidebarToolButton({
@@ -8,8 +8,7 @@ export function SidebarToolButton({
   title = label,
   ...props
 }: ComponentProps<typeof Button> & { label: string }) {
-  const { isMobile, state } = useSidebar();
-  const collapsed = !isMobile && state === "collapsed";
+  const { collapsed } = useSidebar();
 
   return (
     <Tooltip disabled={!collapsed}>

@@ -1,0 +1,30 @@
+@utility journal-paper {
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1.2px);
+  background-size: 1.1875rem 1.1875rem;
+}
+
+@utility journal-marker {
+  box-decoration-break: clone;
+  background-image: linear-gradient(
+    177deg,
+    transparent 64%,
+    var(--marker) 65% 88%,
+    transparent 89%
+  );
+}
+
+@utility journal-stroke {
+  mask: url("../assets/journal/stroke.svg") center / 100% 100% no-repeat;
+}
+
+@utility journal-spot {
+  mask: url("../assets/journal/spot.svg") center / contain no-repeat;
+}
+
+@utility journal-sticker {
+  filter: url("#journal-sticker");
+}
+
+@utility journal-sticker-lg {
+  filter: url("#journal-sticker-lg");
+}

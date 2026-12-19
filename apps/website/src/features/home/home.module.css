@@ -65,9 +65,33 @@
 
   .birthdays {
     container: birthdays / size;
+    margin-inline: 0;
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: 1fr;
     min-height: 12rem;
+  }
+
+  .birthdays > li {
+    padding-inline: 0;
+  }
+
+  .birthdayLink {
+    flex-direction: row;
+    padding-inline: 0.625rem;
+  }
+
+  .avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .name {
+    text-align: start;
+  }
+
+  .date {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
   }
 }
 

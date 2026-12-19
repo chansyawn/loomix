@@ -2,7 +2,7 @@ import { AppSidebar } from "./app-sidebar";
 import { SiteHeader } from "./site-header";
 import { useSiteNavigation } from "./navigation";
 import { pageScrollId } from "./page-scroll";
-import { SidebarInset, SidebarProvider } from "@/ui/components/sidebar";
+import { SidebarProvider } from "./sidebar";
 import { useState, type ReactNode } from "react";
 import { HeaderActionsContext } from "./header-actions";
 import { HeaderLayoutContext, initialHeaderScript, useHeaderLayout } from "./header-layout";
@@ -12,11 +12,17 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const { headerRef, layout } = useHeaderLayout();
   const navigation = useSiteNavigation();
   return (
-    <div className="pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:bg-sidebar">
-      <SidebarProvider className="h-dvh overflow-hidden md:h-svh">
+    <SidebarProvider>
+      <div
+        data-slot="sidebar-wrapper"
+        className="flex h-dvh min-h-svh overflow-hidden pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:h-svh md:bg-sidebar"
+      >
         <AppSidebar activePath={navigation.activePath} />
         <HeaderLayoutContext value={layout}>
-          <SidebarInset className="min-h-0 min-w-0 overflow-clip journal-paper">
+          <main
+            data-slot="sidebar-inset"
+            className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip bg-background journal-paper md:my-2 md:mr-2"
+          >
             <div className="peer/header shrink-0 pt-[env(safe-area-inset-top)]">
               <SiteHeader ref={headerRef} actionsRef={setHeaderActions} {...navigation} />
             </div>
@@ -28,10 +34,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 <HeaderActionsContext value={headerActions}>{children}</HeaderActionsContext>
               </div>
             </div>
-          </SidebarInset>
+          </main>
         </HeaderLayoutContext>
-      </SidebarProvider>
+      </div>
       <script dangerouslySetInnerHTML={{ __html: initialHeaderScript }} />
-    </div>
+    </SidebarProvider>
   );
 }

@@ -1,4 +1,4 @@
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, PanelLeftIcon } from "lucide-react";
 import { useContext, type Ref } from "react";
 import { GlobalSearch } from "@/features/global-search/trigger";
 import { m } from "@/paraglide/messages.js";
@@ -12,7 +12,7 @@ import {
 } from "@/ui/components/breadcrumb";
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
-import { SidebarTrigger } from "@/ui/components/sidebar";
+import { useSidebar } from "./sidebar";
 import { cn } from "@/ui/lib/utils";
 import { PageNavigationAction } from "./header-action";
 import { HeaderLayoutContext } from "./header-layout";
@@ -114,17 +114,23 @@ export function SiteHeader({
   ...navigation
 }: Navigation & { ref: Ref<HTMLElement>; actionsRef: Ref<HTMLDivElement> }) {
   const layout = useContext(HeaderLayoutContext);
+  const { toggleSidebar } = useSidebar();
   return (
     <header
       ref={ref}
       data-header-layout={layout === "initial" ? undefined : layout}
       className="flex h-12 shrink-0 items-center gap-2 px-3 md:h-14 md:px-5"
     >
-      <SidebarTrigger
+      <Button
+        data-slot="sidebar-trigger"
+        variant="ghost"
+        onClick={toggleSidebar}
         size="icon"
         className="relative -ml-1 after:absolute after:-inset-1"
         aria-label={m.sidebar_toggle()}
-      />
+      >
+        <PanelLeftIcon />
+      </Button>
       <HeaderBreadcrumb {...navigation} />
       {layout === "initial" && navigation.ReturnLink && (
         <div inert className="hidden in-data-initial-detail-menu:flex">

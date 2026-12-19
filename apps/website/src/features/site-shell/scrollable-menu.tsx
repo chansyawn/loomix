@@ -2,7 +2,6 @@ import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
-import { SidebarContent } from "@/ui/components/sidebar";
 
 function observeMenuScroll(content: HTMLDivElement | null) {
   if (!content) return;
@@ -45,12 +44,16 @@ function MenuScrollButton({ direction }: { direction: "up" | "down" }) {
 
 export function ScrollableMenu({ children }: { children: ReactNode }) {
   return (
-    <SidebarContent ref={observeMenuScroll} className="motion-safe:scroll-smooth">
+    <div
+      data-sidebar="content"
+      ref={observeMenuScroll}
+      className="no-scrollbar flex min-h-0 flex-1 flex-col motion-safe:scroll-smooth"
+    >
       <div className="grid shrink-0 grid-cols-1 *:col-start-1 *:row-start-1">
         <MenuScrollButton direction="up" />
         <div className="flex flex-col gap-2 py-1">{children}</div>
         <MenuScrollButton direction="down" />
       </div>
-    </SidebarContent>
+    </div>
   );
 }

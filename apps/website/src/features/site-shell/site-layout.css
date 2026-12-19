@@ -1,0 +1,67 @@
+[data-slot="sidebar-wrapper"] {
+  --sidebar-width: 16rem;
+  --sidebar-width-icon: 3rem;
+}
+
+@media (width >= 48rem) {
+  [data-slot="sidebar-inset"] {
+    --paper-edge-depth: 1.5px;
+    --sidebar-offset: var(--sidebar-width);
+    --sidebar-motion: 180ms ease-out;
+    clip-path: inset(0 0 0 var(--sidebar-offset) round var(--radius-lg) var(--radius-sm));
+    transition: clip-path var(--sidebar-motion);
+
+    @media (prefers-reduced-motion: reduce) {
+      --sidebar-motion: 0s;
+    }
+
+    @media screen and (forced-colors: none) {
+      &::before,
+      &::after {
+        --paper-side: url("../../assets/journal/paper-edge.svg#right") top right /
+          var(--paper-edge-depth) 256px repeat-y;
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border: 3px solid var(--sidebar);
+        border-left: 0;
+      }
+
+      &::before {
+        right: auto;
+        mask: var(--paper-side);
+        rotate: 180deg;
+        translate: var(--sidebar-offset) 0;
+        transition: translate var(--sidebar-motion);
+      }
+
+      &::after {
+        mask:
+          url("../../assets/journal/paper-edge.svg#top") top left / 256px var(--paper-edge-depth)
+            repeat-x,
+          var(--paper-side),
+          url("../../assets/journal/paper-edge.svg#bottom") bottom right / 256px
+            var(--paper-edge-depth) repeat-x;
+      }
+    }
+
+    > [data-scroll-restoration-id] {
+      margin-left: var(--sidebar-offset);
+    }
+
+    [data-slot="sidebar-trigger"],
+    [data-slot="sidebar-trigger"] + [data-slot="breadcrumb"] {
+      translate: var(--sidebar-offset) 0;
+      transition: translate var(--sidebar-motion);
+    }
+
+    [data-slot="sidebar-trigger"] + [data-slot="breadcrumb"] {
+      margin-right: var(--sidebar-offset);
+    }
+  }
+
+  [data-collapsed] + [data-slot="sidebar-inset"] {
+    --sidebar-offset: calc(var(--sidebar-width-icon) + 1.5rem);
+  }
+}

@@ -4,6 +4,8 @@
 @import "@fontsource-variable/inter";
 @import "./scrollbar.css";
 @import "./cursors.css";
+@import "./journal.css";
+@import "../features/site-shell/site-layout.css";
 @import "../features/site-shell/sidebar.css";
 @import "../features/site-shell/header.css";
 @import "../features/omnidex/filters/filter-sheet.css";
@@ -24,19 +26,7 @@ body {
   --font-heading: "Yuanti SC", "Hiragino Maru Gothic ProN", ui-rounded, var(--font-sans);
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --color-link: var(--link);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -89,27 +79,11 @@ body {
   --input: #c7af88;
   --ring: #855715;
   --paper-dot: #b3863a26;
-  --paper-edge-depth: 1.5px;
   --marker: #ffda79bf;
   --sticker-edge: #fff;
   --sticker-shadow: #81522138;
-  --chart-1: #a56b19;
-  --chart-2: #367989;
-  --chart-3: #778544;
-  --chart-4: #937196;
-  --chart-5: #b35e39;
   --radius: 0.75rem;
   --sidebar: #443f39;
-  --sidebar-edge: #332e28;
-  --sidebar-foreground: #fff5d9;
-  --sidebar-primary: #ffda72;
-  --sidebar-primary-pressed: #f2c45c;
-  --sidebar-primary-foreground: #443522;
-  --sidebar-accent: #585148;
-  --sidebar-pressed: #4e473f;
-  --sidebar-accent-foreground: var(--sidebar-foreground);
-  --sidebar-border: #706659;
-  --sidebar-ring: var(--sidebar-primary);
 }
 
 .dark {
@@ -134,46 +108,7 @@ body {
   --marker: #98652e99;
   --sticker-edge: #e5d5b6;
   --sticker-shadow: #160e0970;
-  --chart-1: var(--primary);
-  --chart-2: #83c8d4;
-  --chart-3: #b4ce83;
-  --chart-4: #c4a3ce;
-  --chart-5: #efa77c;
   --sidebar: #211d1b;
-  --sidebar-edge: #151210;
-  --sidebar-accent: #423931;
-  --sidebar-pressed: #352e28;
-}
-
-@utility journal-paper {
-  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1.2px);
-  background-size: 1.1875rem 1.1875rem;
-}
-
-@utility journal-marker {
-  box-decoration-break: clone;
-  background-image: linear-gradient(
-    177deg,
-    transparent 64%,
-    var(--marker) 65% 88%,
-    transparent 89%
-  );
-}
-
-@utility journal-stroke {
-  mask: url("../assets/journal/stroke.svg") center / 100% 100% no-repeat;
-}
-
-@utility journal-spot {
-  mask: url("../assets/journal/spot.svg") center / contain no-repeat;
-}
-
-@utility journal-sticker {
-  filter: url("#journal-sticker");
-}
-
-@utility journal-sticker-lg {
-  filter: url("#journal-sticker-lg");
 }
 
 @layer base {
