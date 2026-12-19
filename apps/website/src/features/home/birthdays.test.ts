@@ -2,6 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { fixtureRequest } from "@/features/omnidex/data/fixture";
 import { neighborFixture } from "@/features/neighbors/fixture";
 import { loadBirthdays } from "./birthdays";
+import { beijingDay, upcomingBirthdays } from "./birthday-calendar";
 
 test("生日文档读取失败可重试，从文档的图片表解析角色头像，跳过未收录的生日", async () => {
   const { database: neighbors, catalog, gameplayTags, mapping: imageIndex } = neighborFixture();
@@ -33,4 +34,30 @@ test("文档没有头像时仍显示友邻生日", async () => {
     ["蛮蛮", null],
     ["绵朵莉", null],
   ]);
+});
+
+test("按北京时间从当天起排列全部生日，跨年后昨天的生日排到最后", () => {
+  const birthdays = [
+    { id: 1, name: "蛮蛮", month: 2, day: 22, avatar: null },
+    { id: 2, name: "绵朵莉", month: 7, day: 5, avatar: null },
+    { id: 3, name: "年末", month: 12, day: 31, avatar: null },
+    { id: 4, name: "新年", month: 1, day: 1, avatar: null },
+  ];
+  const midnight = Date.parse("2026-12-31T16:00:00Z");
+  const namesAt = (time: number) =>
+    upcomingBirthdays(birthdays, beijingDay(time)).map(({ name }) => name);
+  expect(namesAt(midnight - 1)).toEqual(["年末", "新年", "蛮蛮", "绵朵莉"]);
+  expect(namesAt(midnight)).toEqual(["新年", "蛮蛮", "绵朵莉", "年末"]);
+});
+
+test("跳过不存在的日期，闰日排在下一次真实生日的位置", () => {
+  const birthdays = [
+    { id: 1, name: "闰日", month: 2, day: 29, avatar: null },
+    { id: 2, name: "无效", month: 4, day: 31, avatar: null },
+    { id: 3, name: "春天", month: 3, day: 1, avatar: null },
+  ];
+  const next = (date: string) =>
+    upcomingBirthdays(birthdays, beijingDay(Date.parse(date))).map(({ name }) => name);
+  expect(next("2100-02-28")).toEqual(["春天", "闰日"]);
+  expect(next("2104-02-29")).toEqual(["闰日", "春天"]);
 });

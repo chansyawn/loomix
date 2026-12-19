@@ -13,6 +13,7 @@
 @import "../features/global-search/panel.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant pressed (&:is(:active, [data-touch-pressed]));
 
 body {
   margin: 0;
@@ -45,6 +46,7 @@ body {
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
+  --color-pressed: var(--pressed);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
@@ -53,6 +55,7 @@ body {
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --shadow-paper: 0 3px 0 var(--sticker-shadow);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -74,6 +77,7 @@ body {
   --primary-foreground: var(--card);
   --secondary: #f1e3bf;
   --secondary-foreground: var(--foreground);
+  --pressed: #ecdbad;
   --muted: #f5ecd6;
   --muted-foreground: #765b40;
   --accent: #ffc654;
@@ -112,6 +116,7 @@ body {
   --primary: #ffcb68;
   --primary-foreground: #251d14;
   --secondary: #514438;
+  --pressed: var(--background);
   --muted: #433932;
   --muted-foreground: #d1bda4;
   --accent: var(--primary);

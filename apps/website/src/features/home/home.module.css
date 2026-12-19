@@ -1,86 +1,107 @@
 .layout {
+  --columns: 3;
   display: grid;
-  align-items: center;
   gap: clamp(1.5rem, 4cqi, 2rem);
-  margin-block: auto;
+  margin-block: clamp(1.5rem, 4cqi, 2rem) 2.5rem;
 }
 
-.activity {
+.desktop,
+.birthdays {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: 0.5rem;
   min-width: 0;
-}
-
-.cottage {
-  position: relative;
-  width: 100%;
-  max-width: 20rem;
-  margin-inline: auto;
 }
 
 .desktop {
-  --columns: 3;
-  --art-size: clamp(3.25rem, 16cqi, 4.5rem);
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   grid-auto-rows: 1fr;
-  gap: clamp(1rem, 2.5cqi, 2rem) 0.5rem;
-  min-width: 0;
-  align-self: start;
+  row-gap: clamp(1rem, 2.5cqi, 2rem);
 }
 
-@container home (width < 30rem) {
-  .cottage {
-    width: 40%;
-    margin-right: 0.25rem;
-    margin-bottom: -1.25rem;
+.birthdayCard {
+  position: relative;
+}
+
+.birthdayCard::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  border: 2px dashed var(--border);
+  border-radius: calc(var(--radius-3xl) - 5px);
+}
+
+@container home (width < 20rem) {
+  .birthdays > :nth-child(4) {
+    display: none;
   }
 }
 
 @container home (width >= 20rem) {
-  .desktop {
+  .layout {
     --columns: 4;
   }
 }
 
-@container home (width >= 30rem) {
-  .desktop {
-    --columns: 5;
+@container home (width < 30rem) {
+  .birthdays > :nth-child(5) {
+    display: none;
   }
 }
 
-@container home (30rem <= width < 43rem) {
-  .activity {
-    display: grid;
-    grid-template-columns: 36% minmax(0, 1fr);
-    align-items: center;
+@container home (width >= 30rem) {
+  .layout {
+    --columns: 5;
   }
 }
 
 @container home (width >= 43rem) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) max(15.5rem, 32%);
+    grid-template-columns: minmax(0, 1fr) max(15.5rem, 31%);
   }
 
-  .activity {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  .birthdays {
+    container: birthdays / size;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    min-height: 12rem;
   }
+}
 
-  .cottage {
-    margin-bottom: -1rem;
+@container birthdays (height < 16rem) {
+  .birthdays > :nth-child(4) {
+    display: none;
   }
+}
 
-  .desktop {
-    --art-size: clamp(3.5rem, 8cqi, 5.5rem);
+@container birthdays (height < 19rem) {
+  .birthdays > :nth-child(5) {
+    display: none;
   }
 }
 
 .art {
   display: grid;
-  width: var(--art-size);
-  aspect-ratio: 1;
   place-items: center;
   overflow: hidden;
   border-radius: 31%;
   background: var(--secondary);
-  box-shadow: 0 3px 0 var(--sticker-shadow);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mark:hover {
+    animation: wiggle 420ms ease-in-out;
+  }
+}
+
+@keyframes wiggle {
+  25% {
+    transform: rotate(-8deg);
+  }
+  55% {
+    transform: rotate(6deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
 }

@@ -1,14 +1,20 @@
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { useHydrated } from "@tanstack/react-router";
-import { ChevronDownIcon, InfoIcon } from "lucide-react";
+import { InfoIcon } from "lucide-react";
 
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
+import { cn } from "@/ui/lib/utils";
+import { linkPressProps, textLinkClass } from "@/features/entry-relations/links";
 import { websiteResourceBinding } from "@/features/resources/views";
 import styles from "./site-notice.module.css";
 
 const licenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/";
+const licenseLinkClass = cn(
+  textLinkClass,
+  "text-foreground hover:text-link focus-visible:text-link focus-visible:decoration-current motion-safe:transition-colors pressed:text-link pressed:decoration-current pressed:decoration-2",
+);
 
 function SiteNoticeSections() {
   const { gameVersion, dataRevision, resourceRevision, publishedAt } = websiteResourceBinding();
@@ -62,14 +68,15 @@ function SiteNoticeSections() {
             {m.notice_open_data()}{" "}
             <a
               href="https://creativecommons.org/publicdomain/zero/1.0/"
-              className="text-foreground underline underline-offset-2"
+              {...linkPressProps}
+              className={licenseLinkClass}
             >
               CC0 1.0
             </a>
           </p>
           <p>
             {m.notice_license()}{" "}
-            <a href={licenseUrl} className="text-foreground underline underline-offset-2">
+            <a href={licenseUrl} {...linkPressProps} className={licenseLinkClass}>
               CC BY-NC-SA 4.0
             </a>
           </p>
@@ -81,20 +88,11 @@ function SiteNoticeSections() {
 
 export function SiteNoticeFooter() {
   return (
-    <footer className="mt-8">
-      <details className="group/notice">
-        <summary className="mx-auto flex min-h-10 w-fit cursor-pointer items-center gap-2 rounded-xl px-3 text-sm text-muted-foreground hover:text-foreground">
-          <InfoIcon aria-hidden="true" className="size-4 shrink-0" />
-          {m.site_notice_label()}
-          <ChevronDownIcon
-            aria-hidden="true"
-            className="size-4 shrink-0 group-open/notice:rotate-180"
-          />
-        </summary>
-        <div className="mx-auto mt-4 grid max-w-3xl gap-4">
-          <SiteNoticeSections />
-        </div>
-      </details>
+    <footer
+      aria-label={m.site_notice_label()}
+      className="grid gap-6 @min-[48rem]/home:grid-cols-[2fr_3fr]"
+    >
+      <SiteNoticeSections />
     </footer>
   );
 }
