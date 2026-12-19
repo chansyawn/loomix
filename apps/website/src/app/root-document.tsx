@@ -4,7 +4,7 @@ import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { themeModeScript, useThemeSync } from "@/features/theme/theme-mode";
 import { appBackgroundColor, appManifestPath } from "@/features/install-app/manifest";
-import { dataGuide } from "@/features/site-info/site";
+import { dataGuide, site } from "@/features/site-info/site";
 import { StickerFilters } from "./sticker-filters";
 import stylesheet from "./styles.css?url";
 
@@ -28,6 +28,7 @@ export function documentHead(notFound: boolean) {
     links: [
       ...(!notFound ? [dataGuide] : []),
       { rel: "icon", type: "image/png", href: "/logo.png" },
+      { rel: "icon", type: "image/svg+xml", sizes: "any", href: site.logo },
       { rel: "manifest", href: appManifestPath(getLocale()) },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
       { rel: "stylesheet", href: stylesheet },

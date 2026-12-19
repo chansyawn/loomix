@@ -48,6 +48,7 @@ const config = defineConfig(({ mode, command, isPreview }) => {
     },
     run: {
       tasks: {
+        "generate-icons": { command: "node scripts/generate-icons.ts", cache: false },
         "check-i18n": {
           command: [
             "node scripts/check-message-sources.ts",

@@ -1,11 +1,5 @@
-import mark from "@/assets/home/mark.webp";
+import { site } from "./site";
 
 export function SiteMark({ className }: { className: string }) {
-  return (
-    <img
-      src={mark}
-      alt=""
-      className={`shrink-0 -rotate-6 object-contain journal-sticker ${className}`}
-    />
-  );
+  return <img src={site.logo} alt="" className={`journal-sticker ${className}`} />;
 }

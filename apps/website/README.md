@@ -12,6 +12,8 @@
 
 `/assets/` 仅供带内容哈希的构建产物长期缓存。需要固定网址的文件放在 `public/` 的其他路径。
 
+站点标志和浏览器标签图标共用 [Logo 母版](public/logo.svg)。修改后在仓库根目录运行 `vp run website#generate-icons`，将生成的分享和安装图标 PNG 一并提交。
+
 公开页面通过 HTTP `Link` 和 HTML `<link>` 指向网站的英文 `/README.md`。它由[资料集文档生成器](scripts/dataset-documents.ts)随 `/datasets.json` 和 `/datasets/schema.json` 一起生成，独立于仓库根 README。调整数据授权时同步核对[网站声明](src/features/site-info/site-notice.tsx)。修改爬虫策略后检查线上 `/robots.txt`，确认边缘配置没有覆盖仓库中的声明。
 
 通用说明在 [Markdown 模板](scripts/templates/README.md) 中维护，版本信息、语言下载列表和[领域说明](../../packages/schema/src/dataset/json-schema.ts)自动填入。下载链接使用索引中的 `url`，跟随当前网站版本。需要复现结果时，保存同一版本的索引和 Schema，使用 `versionUrl` 下载并按 `sha256` 校验。

@@ -54,12 +54,15 @@ if (
 ) {
   throw new Error("Client source maps must be removed before deployment");
 }
-if (!existsSync(new URL("logo.png", client))) {
-  throw new Error("Website logo is missing from the client build");
-}
-for (const icon of ["icons/app-192.png", "icons/app-512.png", "icons/apple-touch-icon.png"]) {
+for (const icon of [
+  "logo.svg",
+  "logo.png",
+  "icons/app-192.png",
+  "icons/app-512.png",
+  "icons/apple-touch-icon.png",
+]) {
   if (!existsSync(new URL(icon, client))) {
-    throw new Error(`Website app icon is missing from the client build: ${icon}`);
+    throw new Error(`Website icon is missing from the client build: ${icon}`);
   }
 }
 if (existsSync(new URL("resources/", client))) {

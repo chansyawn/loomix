@@ -1,5 +1,6 @@
 export const site = {
   domain: "loomix.fun",
+  logo: "/logo.svg",
 } as const;
 
 export const dataGuide = {

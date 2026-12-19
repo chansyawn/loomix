@@ -42,7 +42,7 @@
 
 [全局框架](src/features/site-shell/site-layout.tsx)沿用深色封皮和点阵内页。桌面内页四边统一使用细毛边，上、右、下三边留白一致。手机正文铺满屏幕，打开导航时才露出带缝线的深色抽屉。
 
-首页和展开的侧栏使用本地化站名，域名只在首页作署名。侧栏站名可自然换行，与[站点标志](src/features/site-info/site-mark.tsx)垂直居中。鼠标悬停时，标志和站名保持原样。
+首页和展开的侧栏使用本地化站名，域名只在首页作署名。侧栏站名可自然换行，与[站点标志](src/features/site-info/site-mark.tsx)垂直居中。标志的倾斜和留白由 [SVG 母版](public/logo.svg)统一控制。鼠标悬停时，标志和站名保持原样。
 
 [顶栏](src/features/site-shell/site-header.tsx)左侧保留当前位置和返回路径，全站搜索固定在最右侧。页面级操作通过 `HeaderActionsContext` 挂载到搜索左侧，复用 [HeaderAction](src/features/site-shell/header-action.tsx)。顶栏按可用空间统一收起快捷键和按钮文字，路径放不下时从当前页展开完整层级。筛选、排序等局部操作留在对应内容区。
 

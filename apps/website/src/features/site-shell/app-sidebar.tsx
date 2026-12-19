@@ -43,7 +43,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
           aria-label={`${m.site_name()} · ${homeItem.title}`}
           className="grid min-h-12 min-w-0 flex-1 grid-cols-[3rem_1fr] items-center gap-2 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset"
         >
-          <SiteMark className="size-12 justify-self-center group-data-[collapsible=icon]:size-10" />
+          <SiteMark className="size-9 justify-self-center group-data-[collapsible=icon]:size-7" />
           <span
             data-sidebar="label"
             className="min-w-0 font-heading text-lg/tight font-bold text-balance wrap-anywhere"

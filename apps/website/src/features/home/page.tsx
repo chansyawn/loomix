@@ -9,8 +9,8 @@ import styles from "./home.module.css";
 export function HomePage() {
   return (
     <div className="@container/home mx-auto max-w-6xl pt-2 pb-6">
-      <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
-        <SiteMark className="-mx-3 size-18 max-w-none @xl/home:row-span-2 @xl/home:size-22" />
+      <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1">
+        <SiteMark className="size-13 @xl/home:row-span-2 @xl/home:size-16" />
         <div className="text-balance @xl/home:self-end">
           <span className="block w-fit text-xs tracking-wider text-muted-foreground select-all">
             {site.domain}
