@@ -43,7 +43,6 @@
   "search_empty": "見つかりませんでした。名前や検索範囲を変えてみてください。",
   "search_samples": "検索例",
   "search_results": "検索結果",
-  "search_more": "さらに表示（{shown} / {total} 件）",
   "reload": "再読み込み",
   "furniture_items": "家具単品",
   "furniture_item_search": "家具名で検索",

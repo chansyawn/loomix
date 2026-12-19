@@ -43,7 +43,6 @@
   "search_empty": "ไม่มีผลลัพธ์ ลองใช้ชื่อหรือขอบเขตการค้นหาอื่น",
   "search_samples": "ตัวอย่างการค้นหา",
   "search_results": "ผลการค้นหา",
-  "search_more": "ดูเพิ่มเติม ({shown} จาก {total})",
   "reload": "โหลดใหม่",
   "furniture_items": "เฟอร์นิเจอร์ชิ้นเดี่ยว",
   "furniture_item_search": "ค้นหาตามชื่อเฟอร์นิเจอร์",

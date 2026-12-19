@@ -10,6 +10,7 @@ import { searchLocation } from "./location";
 import { findResults, scopes, scopeLabels, type Scope, type SearchTarget } from "./search";
 
 const pageSize = 20;
+const preloadRows = 5;
 
 function revealScope(tab: HTMLElement) {
   const list = tab.parentElement;
@@ -73,7 +74,11 @@ export function SearchPanel({
         ))}
       </TabsList>
       <TabsContent value={scope} className="flex min-h-0 flex-col">
-        <CommandList label={m.search_results()} className="max-h-96 min-h-0 overscroll-contain">
+        <CommandList
+          key={`${scope}/${keyword}`}
+          label={m.search_results()}
+          className="max-h-96 min-h-0 overscroll-contain"
+        >
           {!data || data.status === "loading" ? (
             <div role="status" className="py-6 text-center">
               {m.search_loading()}
@@ -86,7 +91,6 @@ export function SearchPanel({
             </CommandGroup>
           ) : (
             <Results
-              key={`${scope}/${keyword}`}
               rows={rows}
               select={select}
               images={images?.status === "ready" ? images.value : undefined}
@@ -112,14 +116,32 @@ function Results({
 }) {
   const [limit, setLimit] = useState(pageSize);
   if (!rows.length) return <CommandEmpty>{m.search_empty()}</CommandEmpty>;
-  const next = rows[limit];
+  function observeLastRow(element: HTMLDivElement | null) {
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) setLimit(limit + pageSize);
+      },
+      {
+        root: element.closest('[data-slot="command-list"]'),
+        rootMargin: `0px 0px ${element.offsetHeight * preloadRows}px`,
+      },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }
   return (
     <CommandGroup
       heading={samples ? m.search_samples() : undefined}
       aria-label={m.search_results()}
     >
-      {rows.slice(0, limit).map(({ key, target, label }) => (
-        <CommandItem key={key} value={key} onSelect={() => select(target)}>
+      {rows.slice(0, limit).map(({ key, target, label }, index) => (
+        <CommandItem
+          key={key}
+          ref={rows.length > limit && index === limit - 1 ? observeLastRow : undefined}
+          value={key}
+          onSelect={() => select(target)}
+        >
           <SearchThumbnail target={target} image={searchImage(images, target)} />
           <span className="min-w-0 flex-1 font-heading font-medium wrap-anywhere">
             {target.name}
@@ -129,15 +151,6 @@ function Results({
           </span>
         </CommandItem>
       ))}
-      {next && (
-        <CommandItem
-          className="justify-center"
-          value={next.key}
-          onSelect={() => setLimit(limit + pageSize)}
-        >
-          {m.search_more({ shown: limit, total: rows.length })}
-        </CommandItem>
-      )}
     </CommandGroup>
   );
 }
