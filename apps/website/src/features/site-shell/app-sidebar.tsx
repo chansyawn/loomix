@@ -2,15 +2,18 @@ import { Link } from "@tanstack/react-router";
 import { XIcon } from "lucide-react";
 import GithubIcon from "@/assets/icons/github.svg?react";
 import { m } from "@/paraglide/messages.js";
+import { linkPressProps } from "@/features/entry-relations/links";
 import { InstallAppButton, useAppInstall } from "@/features/install-app/install-app-button";
 import { LocaleSwitch } from "@/features/localization/locale-switch";
+import { site } from "@/features/site-info/site";
+import { SiteMark } from "@/features/site-info/site-mark";
 import { SiteNoticePopover } from "@/features/site-info/site-notice";
 import { ThemeModeButton } from "@/features/theme/theme-mode-button";
 import { navigationGroups, homeItem, primaryNavigation } from "./navigation";
+import { ScrollableMenu } from "./scrollable-menu";
 import { Button } from "@/ui/components/button";
 import {
   Sidebar,
-  SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
@@ -25,8 +28,7 @@ const groups = [{ title: null, items: primaryNavigation }, ...navigationGroups];
 
 export function AppSidebar({ activePath }: { activePath: string }) {
   const appInstall = useAppInstall();
-  const { isMobile, setOpenMobile, state } = useSidebar();
-  const compact = !isMobile && state === "collapsed";
+  const { isMobile, setOpenMobile } = useSidebar();
   const installButton = appInstall && <InstallAppButton {...appInstall} showLabel={isMobile} />;
 
   function closeDrawer() {
@@ -39,17 +41,15 @@ export function AppSidebar({ activePath }: { activePath: string }) {
         <Link
           to={homeItem.to}
           onClick={closeDrawer}
-          className="flex min-h-10 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 outline-none group-data-[collapsible=icon]:justify-center focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          aria-label={m.site_name()}
+          className="grid min-h-12 min-w-0 flex-1 grid-cols-[3rem_1fr] items-center gap-2 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset"
         >
-          <img
-            src="/logo.png"
-            alt=""
-            width={36}
-            height={36}
-            className="size-9 shrink-0 rounded-full object-cover"
-          />
-          <span className="min-w-0 font-heading text-lg/tight font-bold text-balance wrap-anywhere group-data-[collapsible=icon]:sr-only">
-            {m.site_name()}
+          <SiteMark className="size-12 justify-self-center group-data-[collapsible=icon]:size-10" />
+          <span data-sidebar="label" className="flex min-w-0 flex-col gap-0.5">
+            <span className="font-heading text-lg/tight font-bold text-balance wrap-anywhere">
+              {m.site_name()}
+            </span>
+            <span className="text-xs text-sidebar-foreground/70">{site.domain}</span>
           </span>
         </Link>
         {isMobile && (
@@ -58,19 +58,25 @@ export function AppSidebar({ activePath }: { activePath: string }) {
           </Button>
         )}
       </SidebarHeader>
-      <SidebarContent>
+      <ScrollableMenu>
         {groups.map((group) => (
           <SidebarGroup key={group.items[0].to}>
-            {group.title && <SidebarGroupLabel>{group.title}</SidebarGroupLabel>}
+            {group.title && (
+              <SidebarGroupLabel>
+                <span data-sidebar="label">{group.title}</span>
+              </SidebarGroupLabel>
+            )}
             <SidebarMenu>
               {group.items.map(({ to, title, icon: Icon }) => (
                 <SidebarMenuItem key={to}>
                   <SidebarMenuButton
+                    className="group-data-[collapsible=icon]:size-10!"
                     isActive={activePath === to}
-                    tooltip={compact ? title : undefined}
+                    tooltip={title}
                     render={
                       <Link
                         to={to}
+                        {...linkPressProps}
                         activeOptions={{
                           exact: group.items !== primaryNavigation || to === homeItem.to,
                         }}
@@ -79,14 +85,16 @@ export function AppSidebar({ activePath }: { activePath: string }) {
                     }
                   >
                     <Icon aria-hidden="true" strokeWidth={2.3} />
-                    <span className="group-data-[collapsible=icon]:sr-only">{title}</span>
+                    <span data-sidebar="label" className="group-data-[collapsible=icon]:sr-only">
+                      {title}
+                    </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
           </SidebarGroup>
         ))}
-      </SidebarContent>
+      </ScrollableMenu>
       <SidebarFooter>
         <div className="flex items-center justify-between gap-1 group-data-[collapsible=icon]:flex-col">
           <LocaleSwitch />

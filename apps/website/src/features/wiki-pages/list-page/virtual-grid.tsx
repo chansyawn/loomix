@@ -1,7 +1,7 @@
 import { pageScrollId } from "@/features/site-shell/page-scroll";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import type { Key, ReactNode } from "react";
 import { gridGeometry, gridRow } from "./grid-layout";
 import type { CardSize, GridLayout } from "./grid-layout";
@@ -58,12 +58,16 @@ function VirtualRows<T>({
   const { width, remSize, scrollMargin, scrollElement } = geometry;
   const { columns, gap, rowHeight } = gridGeometry(width, layout, cardSize, remSize);
   const measured = useRef({ width, rowHeight });
+  const getItemKey = useCallback(
+    (index: number) => JSON.stringify(gridRow(rows, index, columns).map(getKey)),
+    [rows, columns, getKey],
+  );
   const scrollEntry = useElementScrollRestoration({ id: pageScrollId });
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
     count: Math.ceil(rows.length / columns),
     getScrollElement: () => scrollElement,
     estimateSize: () => rowHeight,
-    getItemKey: (index) => JSON.stringify(gridRow(rows, index, columns).map(getKey)),
+    getItemKey,
     initialOffset: scrollEntry?.scrollY ?? scrollElement.scrollTop,
     scrollMargin,
     gap,
@@ -80,7 +84,7 @@ function VirtualRows<T>({
       {virtualizer.getVirtualItems().map((row) => (
         <div
           key={row.key}
-          ref={(element) => virtualizer.measureElement(element)}
+          ref={virtualizer.measureElement}
           data-index={row.index}
           className="absolute top-0 left-0 grid w-full"
           style={{

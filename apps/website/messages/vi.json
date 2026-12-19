@@ -29,6 +29,8 @@
   "not_found_description": "Trang này không tồn tại hoặc đã được di chuyển.",
   "back_home": "Về trang chủ",
   "sidebar_toggle": "Hiện hoặc ẩn thanh bên",
+  "sidebar_scroll_up": "Cuộn menu lên",
+  "sidebar_scroll_down": "Cuộn menu xuống",
   "breadcrumb": "Đường dẫn",
   "home_tagline": "Wiki Petit Planet · Danh mục · Công cụ",
   "search": "Tìm kiếm",

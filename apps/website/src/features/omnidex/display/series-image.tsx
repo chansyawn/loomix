@@ -55,7 +55,7 @@ export function SeriesPreviewImage({
           key={item.id}
           image={item.image}
           alt={variant === "detail" ? item.name : ""}
-          variant="thumbnail"
+          variant={variant === "card" ? "card" : "thumbnail"}
           className="aspect-auto size-full min-h-0 min-w-0"
           eager={eager}
         />

@@ -52,17 +52,20 @@ export function ItemDisplayCard({
         {item.card ? (
           <CardFaceImage
             face={item.card.face}
-            className={`absolute top-[-9%] left-1/2 h-[95%] max-w-[76%] -translate-x-1/2 ${cardLift}`}
+            className={cn(
+              "absolute top-[-9%] left-1/2 h-[95%] max-w-[76%] -translate-x-1/2",
+              cardLift,
+              variant === "list" && "has-[img]:journal-sticker-lg",
+            )}
           />
         ) : (
           <ResourceImage
             image={image}
             alt=""
-            variant="thumbnail"
+            variant={variant === "list" ? "card" : "sticker"}
             className={cn(
               "absolute inset-x-[12%] top-[-9%] aspect-auto h-[95%]",
               cardLift,
-              image && "journal-sticker",
               imageSize === "compact" && "scale-78",
             )}
           />

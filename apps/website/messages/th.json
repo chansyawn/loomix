@@ -29,6 +29,8 @@
   "not_found_description": "หน้านี้ไม่มีอยู่หรือถูกย้ายแล้ว",
   "back_home": "กลับหน้าแรก",
   "sidebar_toggle": "แสดงหรือซ่อนแถบด้านข้าง",
+  "sidebar_scroll_up": "เลื่อนเมนูขึ้น",
+  "sidebar_scroll_down": "เลื่อนเมนูลง",
   "breadcrumb": "เส้นทางนำทาง",
   "home_tagline": "วิกิ Petit Planet · สารานุกรม · เครื่องมือ",
   "search": "ค้นหา",

@@ -38,7 +38,7 @@ export function DecalGroupCard({
         <ResourceImage
           image={group.image}
           alt=""
-          variant="thumbnail"
+          variant="card"
           className="absolute inset-x-[5.45%] top-[7.7%] aspect-294/110"
         />
         <svg

@@ -29,6 +29,8 @@
   "not_found_description": "您造訪的頁面不存在，或已移動。",
   "back_home": "返回首頁",
   "sidebar_toggle": "切換側欄",
+  "sidebar_scroll_up": "向上捲動選單",
+  "sidebar_scroll_down": "向下捲動選單",
   "breadcrumb": "頁面導覽",
   "home_tagline": "《星布谷地》Wiki · 圖鑑 · 工具",
   "search": "搜尋",

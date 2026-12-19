@@ -29,6 +29,8 @@
   "not_found_description": "페이지가 존재하지 않거나 이동되었습니다.",
   "back_home": "홈으로 돌아가기",
   "sidebar_toggle": "사이드바 표시/숨기기",
+  "sidebar_scroll_up": "메뉴 위로 스크롤",
+  "sidebar_scroll_down": "메뉴 아래로 스크롤",
   "breadcrumb": "탐색 경로",
   "home_tagline": "쁘띠플래닛 위키 · 도감 · 도구",
   "search": "검색",

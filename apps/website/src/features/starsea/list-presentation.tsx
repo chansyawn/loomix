@@ -79,7 +79,7 @@ export function IsletCard({ islet }: { islet: IsletResult }) {
           )}
         </div>
         {!islet.exploration && islet.neighbors.length > 0 && (
-          <span className="absolute inset-e-[2%] top-[4%] starsea-neighbors">
+          <span className="absolute inset-e-[2%] top-[4%]">
             <RelationIconStack items={islet.neighbors} />
           </span>
         )}

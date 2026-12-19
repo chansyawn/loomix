@@ -29,6 +29,8 @@
   "not_found_description": "Esta página não existe ou foi movida.",
   "back_home": "Voltar ao início",
   "sidebar_toggle": "Mostrar ou ocultar a barra lateral",
+  "sidebar_scroll_up": "Rolar o menu para cima",
+  "sidebar_scroll_down": "Rolar o menu para baixo",
   "breadcrumb": "Caminho de navegação",
   "home_tagline": "Wiki de Petit Planet · Catálogo · Ferramentas",
   "search": "Pesquisar",

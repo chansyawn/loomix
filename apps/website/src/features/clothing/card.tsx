@@ -36,7 +36,7 @@ function OutfitCardArtwork({ rarity, image }: { rarity: number | null; image?: s
             image={image}
             alt=""
             variant="cover"
-            className={`absolute bottom-[1.293%] left-1/2 w-[153.846%] -translate-x-1/2 ${cardLift}`}
+            className={`absolute bottom-[1.293%] left-1/2 w-[153.846%] -translate-x-1/2 has-[img]:journal-sticker-lg ${cardLift}`}
           />
         </div>
       )}

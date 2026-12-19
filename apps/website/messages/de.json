@@ -29,6 +29,8 @@
   "not_found_description": "Die Seite existiert nicht oder wurde verschoben.",
   "back_home": "Zur Startseite",
   "sidebar_toggle": "Seitenleiste ein- oder ausblenden",
+  "sidebar_scroll_up": "Im Menü nach oben scrollen",
+  "sidebar_scroll_down": "Im Menü nach unten scrollen",
   "breadcrumb": "Brotkrumennavigation",
   "home_tagline": "Petit Planet Wiki · Katalog · Werkzeuge",
   "search": "Suchen",

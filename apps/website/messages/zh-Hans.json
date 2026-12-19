@@ -29,6 +29,8 @@
   "not_found_description": "你访问的页面不存在，或者已经被移动。",
   "back_home": "返回首页",
   "sidebar_toggle": "切换侧栏",
+  "sidebar_scroll_up": "向上滚动菜单",
+  "sidebar_scroll_down": "向下滚动菜单",
   "breadcrumb": "页面导航",
   "home_tagline": "《星布谷地》Wiki · 图鉴 · 工具",
   "search": "搜索",

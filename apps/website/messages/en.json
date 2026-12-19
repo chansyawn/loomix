@@ -29,6 +29,8 @@
   "not_found_description": "This page does not exist or has moved.",
   "back_home": "Back to home",
   "sidebar_toggle": "Toggle sidebar",
+  "sidebar_scroll_up": "Scroll menu up",
+  "sidebar_scroll_down": "Scroll menu down",
   "breadcrumb": "Breadcrumbs",
   "home_tagline": "Petit Planet Wiki · Catalog · Tools",
   "search": "Search",

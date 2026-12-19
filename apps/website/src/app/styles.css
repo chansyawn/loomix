@@ -100,8 +100,10 @@ body {
   --sidebar: #443f39;
   --sidebar-foreground: #fff5d9;
   --sidebar-primary: #ffda72;
+  --sidebar-primary-pressed: #f2c45c;
   --sidebar-primary-foreground: #443522;
   --sidebar-accent: #585148;
+  --sidebar-pressed: #4e473f;
   --sidebar-accent-foreground: var(--sidebar-foreground);
   --sidebar-border: #706659;
   --sidebar-ring: var(--sidebar-primary);
@@ -136,6 +138,7 @@ body {
   --chart-5: #efa77c;
   --sidebar: #211d1b;
   --sidebar-accent: #423931;
+  --sidebar-pressed: #352e28;
 }
 
 @utility journal-paper {
@@ -153,10 +156,20 @@ body {
   );
 }
 
+@utility journal-stroke {
+  mask: url("../assets/journal/stroke.svg") center / 100% 100% no-repeat;
+}
+
+@utility journal-spot {
+  mask: url("../assets/journal/spot.svg") center / contain no-repeat;
+}
+
 @utility journal-sticker {
-  filter: drop-shadow(1px 0 var(--sticker-edge)) drop-shadow(-1px 0 var(--sticker-edge))
-    drop-shadow(0 1px var(--sticker-edge)) drop-shadow(0 -1px var(--sticker-edge))
-    drop-shadow(0 2px 1px var(--sticker-shadow));
+  filter: url("#journal-sticker");
+}
+
+@utility journal-sticker-lg {
+  filter: url("#journal-sticker-lg");
 }
 
 @layer base {

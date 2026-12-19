@@ -29,6 +29,8 @@
   "not_found_description": "La página que buscas no existe o ha sido movida.",
   "back_home": "Volver al inicio",
   "sidebar_toggle": "Mostrar u ocultar la barra lateral",
+  "sidebar_scroll_up": "Desplazar el menú hacia arriba",
+  "sidebar_scroll_down": "Desplazar el menú hacia abajo",
   "breadcrumb": "Ruta de navegación",
   "home_tagline": "Wiki de Petit Planet · Catálogo · Herramientas",
   "search": "Buscar",

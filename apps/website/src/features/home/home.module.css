@@ -84,24 +84,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
+  border: 2px solid var(--sticker-edge);
   border-radius: 31%;
   background: var(--secondary);
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .mark:hover {
-    animation: wiggle 420ms ease-in-out;
-  }
-}
-
-@keyframes wiggle {
-  25% {
-    transform: rotate(-8deg);
-  }
-  55% {
-    transform: rotate(6deg);
-  }
-  80% {
-    transform: rotate(-3deg);
-  }
 }

@@ -29,6 +29,8 @@
   "not_found_description": "このページは存在しないか、移動しました。",
   "back_home": "ホームへ戻る",
   "sidebar_toggle": "サイドバーを切り替え",
+  "sidebar_scroll_up": "メニューを上にスクロール",
+  "sidebar_scroll_down": "メニューを下にスクロール",
   "breadcrumb": "パンくずリスト",
   "home_tagline": "プチプラネット Wiki · 図鑑 · ツール",
   "search": "検索",

@@ -42,7 +42,7 @@ export function PlantSeriesCard({ series }: { series: PlantsTab<"series">["rows"
         <ResourceImage
           image={series.image}
           alt=""
-          variant="thumbnail"
+          variant="card"
           className="aspect-auto size-full"
         />
       }

@@ -29,6 +29,8 @@
   "not_found_description": "Cette page n'existe pas ou a été déplacée.",
   "back_home": "Retour à l'accueil",
   "sidebar_toggle": "Afficher ou masquer la barre latérale",
+  "sidebar_scroll_up": "Faire défiler le menu vers le haut",
+  "sidebar_scroll_down": "Faire défiler le menu vers le bas",
   "breadcrumb": "Fil d’Ariane",
   "home_tagline": "Wiki P'tite Planète · Catalogue · Outils",
   "search": "Rechercher",

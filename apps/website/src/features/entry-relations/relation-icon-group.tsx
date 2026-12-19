@@ -13,13 +13,13 @@ type RelationIcon = {
 
 export function RelationIconStack({ items }: { items: readonly RelationIcon[] }) {
   return (
-    <span className="flex drop-shadow-[0_1px_2px_#0009]">
+    <span className="flex">
       {items.map((item) => (
         <ResourceImage
           key={item.id}
           image={item.image}
           alt={item.name}
-          variant="thumbnail"
+          variant="sticker"
           className="size-[clamp(1.5rem,14cqw,2.75rem)] not-first:-ms-1"
         />
       ))}

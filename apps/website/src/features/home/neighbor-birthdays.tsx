@@ -53,7 +53,7 @@ export function NeighborBirthdays() {
                 <ResourceImage
                   image={avatar}
                   alt=""
-                  variant="thumbnail"
+                  variant="sticker"
                   className="size-12 shrink-0 @min-[43rem]/home:size-10"
                 />
                 <span

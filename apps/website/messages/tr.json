@@ -29,6 +29,8 @@
   "not_found_description": "Bu sayfa mevcut değil veya taşındı.",
   "back_home": "Ana sayfaya dön",
   "sidebar_toggle": "Kenar çubuğunu göster veya gizle",
+  "sidebar_scroll_up": "Menüyü yukarı kaydır",
+  "sidebar_scroll_down": "Menüyü aşağı kaydır",
   "breadcrumb": "Gezinti yolu",
   "home_tagline": "Petit Planet Vikisi · Katalog · Araçlar",
   "search": "Ara",

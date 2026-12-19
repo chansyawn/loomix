@@ -31,14 +31,3 @@
 @utility starsea-window {
   mask: url("../../assets/starsea/window.svg") center / 100% 100% no-repeat;
 }
-
-@utility starsea-neighbors {
-  & > span {
-    filter: none;
-  }
-
-  & > span > span {
-    filter: drop-shadow(1.5px 0 0 #fff6d9) drop-shadow(-1.5px 0 0 #fff6d9)
-      drop-shadow(0 1.5px 0 #fff6d9) drop-shadow(0 -1.5px 0 #fff6d9);
-  }
-}

@@ -5,7 +5,15 @@ import { useState } from "react";
 import { resourceUrl } from "./reader";
 
 const imageVariants = {
-  tile: { frame: "relative aspect-square bg-card", image: "object-contain p-5" },
+  tile: { frame: "relative aspect-square bg-card", image: "object-contain p-5 journal-sticker-lg" },
+  card: {
+    frame: "relative aspect-square overflow-visible",
+    image: "object-contain journal-sticker-lg",
+  },
+  sticker: {
+    frame: "relative aspect-square overflow-visible",
+    image: "object-contain journal-sticker",
+  },
   thumbnail: { frame: "relative aspect-square", image: "object-contain" },
   cover: { frame: "relative aspect-square", image: "object-cover" },
   illustration: { frame: "", image: "object-contain" },
@@ -33,8 +41,8 @@ function ImageFrame({
 }: Omit<ResourceImageProps, "image"> & { src: string | undefined }) {
   const [failed, setFailed] = useState(false);
   const styles = imageVariants[variant];
-  const iconOnly = variant === "thumbnail" || variant === "cover";
   const illustration = variant === "illustration";
+  const iconOnly = variant !== "tile" && !illustration;
   const fallbackLabel = alt ? m.image_missing_named({ name: alt }) : undefined;
   const Frame = illustration ? "div" : "span";
   return (

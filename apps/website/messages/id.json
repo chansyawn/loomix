@@ -29,6 +29,8 @@
   "not_found_description": "Halaman ini tidak ada atau telah dipindahkan.",
   "back_home": "Kembali ke beranda",
   "sidebar_toggle": "Tampilkan atau sembunyikan bilah samping",
+  "sidebar_scroll_up": "Gulir menu ke atas",
+  "sidebar_scroll_down": "Gulir menu ke bawah",
   "breadcrumb": "Jalur navigasi",
   "home_tagline": "Wiki Petit Planet · Katalog · Alat bantu",
   "search": "Cari",

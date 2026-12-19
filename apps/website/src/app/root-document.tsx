@@ -5,6 +5,7 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { themeModeScript, useThemeSync } from "@/features/theme/theme-mode";
 import { appBackgroundColor, appManifestPath } from "@/features/install-app/manifest";
 import { dataGuide } from "@/features/site-info/site";
+import { StickerFilters } from "./sticker-filters";
 import stylesheet from "./styles.css?url";
 
 export function documentHead(notFound: boolean) {
@@ -52,6 +53,7 @@ export function RootDocument({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeModeScript }} />
       </head>
       <body className="antialiased">
+        <StickerFilters />
         {children}
         <Scripts />
       </body>

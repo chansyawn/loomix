@@ -28,7 +28,7 @@ export function NeighborCard({ neighbor }: { neighbor: NeighborSummary }) {
         <ResourceImage
           image={portrait?.image ?? null}
           alt=""
-          variant="thumbnail"
+          variant="card"
           className={`absolute inset-x-[5%] top-[-8%] aspect-auto h-[99%] ${cardLift}`}
         />
       </div>
