@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, DownloadIcon } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import LayoutGridPlus from "@/assets/icons/layout-grid-plus.svg?react";
+import { SidebarToolButton } from "@/features/site-shell/sidebar-tool-button";
 import { Button } from "@/ui/components/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/components/collapsible";
 import {
@@ -93,11 +93,7 @@ export function useAppInstall(): AppInstall | null {
   return standaloneOrHydrating || installed ? null : { prompting, promptInstall };
 }
 
-export function InstallAppButton({
-  prompting,
-  promptInstall,
-  showLabel,
-}: AppInstall & { showLabel: boolean }) {
+export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
   const [guideOpen, setGuideOpen] = useState(false);
   const [guidePlatform, setGuidePlatform] = useState<InstallGuidePlatform | null>(null);
 
@@ -113,14 +109,8 @@ export function InstallAppButton({
 
   return (
     <Dialog open={guideOpen} onOpenChange={handleGuideOpenChange}>
-      <DialogTrigger
-        aria-label={m.install_app()}
-        title={m.install_app()}
-        disabled={prompting}
-        render={showLabel ? <Button variant="secondary" /> : <Button variant="ghost" size="icon" />}
-      >
-        <LayoutGridPlus aria-hidden="true" data-icon="inline-start" />
-        {showLabel && <span>{m.install_app()}</span>}
+      <DialogTrigger disabled={prompting} render={<SidebarToolButton label={m.install_app()} />}>
+        <DownloadIcon aria-hidden="true" />
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>

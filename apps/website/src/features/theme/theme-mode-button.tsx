@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
-import { Button } from "@/ui/components/button";
+import { SidebarToolButton } from "@/features/site-shell/sidebar-tool-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,11 +24,7 @@ export function ThemeModeButton() {
 
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger
-        aria-label={accessibleLabel}
-        title={accessibleLabel}
-        render={<Button variant="ghost" size="icon" />}
-      >
+      <DropdownMenuTrigger render={<SidebarToolButton label={accessibleLabel} />}>
         <CurrentIcon aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start">

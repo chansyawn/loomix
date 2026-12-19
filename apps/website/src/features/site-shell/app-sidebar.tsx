@@ -11,6 +11,7 @@ import { SiteNoticePopover } from "@/features/site-info/site-notice";
 import { ThemeModeButton } from "@/features/theme/theme-mode-button";
 import { navigationGroups, homeItem, primaryNavigation } from "./navigation";
 import { ScrollableMenu } from "./scrollable-menu";
+import { SidebarToolButton } from "./sidebar-tool-button";
 import { Button } from "@/ui/components/button";
 import {
   Sidebar,
@@ -29,7 +30,6 @@ const groups = [{ title: null, items: primaryNavigation }, ...navigationGroups];
 export function AppSidebar({ activePath }: { activePath: string }) {
   const appInstall = useAppInstall();
   const { isMobile, setOpenMobile } = useSidebar();
-  const installButton = appInstall && <InstallAppButton {...appInstall} showLabel={isMobile} />;
 
   function closeDrawer() {
     if (isMobile) setOpenMobile(false);
@@ -96,17 +96,17 @@ export function AppSidebar({ activePath }: { activePath: string }) {
         ))}
       </ScrollableMenu>
       <SidebarFooter>
-        <div className="flex items-center justify-between gap-1 group-data-[collapsible=icon]:flex-col">
+        <div
+          data-sidebar="tools"
+          className="flex items-center gap-1.5 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-1"
+        >
           <LocaleSwitch />
           <ThemeModeButton />
-          {!isMobile && installButton}
+          {appInstall && <InstallAppButton {...appInstall} />}
           <SiteNoticePopover />
-          <Button
-            variant="ghost"
-            size="icon"
+          <SidebarToolButton
+            label="GitHub"
             nativeButton={false}
-            aria-label="GitHub"
-            title="GitHub"
             render={
               <a
                 href="https://github.com/chansyawn/loomix"
@@ -115,10 +115,9 @@ export function AppSidebar({ activePath }: { activePath: string }) {
               />
             }
           >
-            <GithubIcon aria-hidden="true" className="size-4" />
-          </Button>
+            <GithubIcon aria-hidden="true" />
+          </SidebarToolButton>
         </div>
-        {isMobile && installButton}
       </SidebarFooter>
     </Sidebar>
   );

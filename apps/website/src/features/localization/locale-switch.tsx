@@ -1,7 +1,7 @@
 import { LanguagesIcon } from "lucide-react";
 import { getLocale, setLocale } from "@/paraglide/runtime.js";
 import { m } from "@/paraglide/messages.js";
-import { Button } from "@/ui/components/button";
+import { SidebarToolButton } from "@/features/site-shell/sidebar-tool-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,11 +16,7 @@ export function LocaleSwitch() {
   const label = `${m.language()} · ${languageNames[current]}`;
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger
-        aria-label={label}
-        title={label}
-        render={<Button variant="ghost" size="icon" />}
-      >
+      <DropdownMenuTrigger render={<SidebarToolButton label={label} />}>
         <LanguagesIcon aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-max">

@@ -88,6 +88,7 @@ body {
   --input: #c7af88;
   --ring: #855715;
   --paper-dot: #b3863a26;
+  --paper-edge-depth: 1.5px;
   --marker: #ffda79bf;
   --sticker-edge: #fff;
   --sticker-shadow: #81522138;
@@ -98,6 +99,7 @@ body {
   --chart-5: #b35e39;
   --radius: 0.75rem;
   --sidebar: #443f39;
+  --sidebar-edge: #332e28;
   --sidebar-foreground: #fff5d9;
   --sidebar-primary: #ffda72;
   --sidebar-primary-pressed: #f2c45c;
@@ -137,6 +139,7 @@ body {
   --chart-4: #c4a3ce;
   --chart-5: #efa77c;
   --sidebar: #211d1b;
+  --sidebar-edge: #151210;
   --sidebar-accent: #423931;
   --sidebar-pressed: #352e28;
 }

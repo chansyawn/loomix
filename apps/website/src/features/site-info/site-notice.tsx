@@ -3,7 +3,8 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { useHydrated } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
 
-import { Button } from "@/ui/components/button";
+import { SidebarToolButton } from "@/features/site-shell/sidebar-tool-button";
+import { useSidebar } from "@/ui/components/sidebar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
 import { cn } from "@/ui/lib/utils";
 import { linkPressProps, textLinkClass } from "@/features/entry-relations/links";
@@ -98,12 +99,12 @@ export function SiteNoticeFooter() {
 }
 
 export function SiteNoticePopover() {
+  const { isMobile, state } = useSidebar();
   return (
     <Popover>
       <PopoverTrigger
-        aria-label={m.site_notice_label()}
-        openOnHover
-        render={<Button variant="ghost" size="icon" />}
+        openOnHover={!isMobile && state === "expanded"}
+        render={<SidebarToolButton label={m.site_notice_label()} title="" />}
       >
         <InfoIcon aria-hidden="true" />
       </PopoverTrigger>
