@@ -79,7 +79,7 @@
   --menu-inset: 0.5rem;
   inset-block: calc(env(safe-area-inset-top) + 0.5rem) calc(env(safe-area-inset-bottom) + 0.5rem);
   height: auto;
-  min-width: min(16rem, calc(100% - 2rem));
+  min-width: min(17rem, calc(100% - 2rem));
   padding: 0 0.5rem 0 env(safe-area-inset-left);
   border-radius: 0 var(--radius-3xl) var(--radius-4xl) 0;
   border-right-width: 0;

@@ -1,5 +1,6 @@
 .layout {
   --columns: 3;
+  --column-width: 4.5rem;
   display: grid;
   gap: clamp(1.5rem, 4cqi, 2rem);
   margin-block: clamp(1.5rem, 4cqi, 2rem) 2.5rem;
@@ -8,7 +9,8 @@
 .desktop,
 .birthdays {
   display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, var(--column-width)));
+  justify-content: space-between;
   column-gap: 0.5rem;
   min-width: 0;
 }
@@ -52,6 +54,7 @@
 @container home (width >= 30rem) {
   .layout {
     --columns: 5;
+    --column-width: 5.5rem;
   }
 }
 

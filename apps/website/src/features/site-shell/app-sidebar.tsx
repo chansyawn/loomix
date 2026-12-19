@@ -5,7 +5,6 @@ import { m } from "@/paraglide/messages.js";
 import { linkPressProps } from "@/features/entry-relations/links";
 import { InstallAppButton, useAppInstall } from "@/features/install-app/install-app-button";
 import { LocaleSwitch } from "@/features/localization/locale-switch";
-import { site } from "@/features/site-info/site";
 import { SiteMark } from "@/features/site-info/site-mark";
 import { SiteNoticePopover } from "@/features/site-info/site-notice";
 import { ThemeModeButton } from "@/features/theme/theme-mode-button";
@@ -41,15 +40,15 @@ export function AppSidebar({ activePath }: { activePath: string }) {
         <Link
           to={homeItem.to}
           onClick={closeDrawer}
-          aria-label={m.site_name()}
+          aria-label={`${m.site_name()} · ${homeItem.title}`}
           className="grid min-h-12 min-w-0 flex-1 grid-cols-[3rem_1fr] items-center gap-2 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset"
         >
           <SiteMark className="size-12 justify-self-center group-data-[collapsible=icon]:size-10" />
-          <span data-sidebar="label" className="flex min-w-0 flex-col gap-0.5">
-            <span className="font-heading text-lg/tight font-bold text-balance wrap-anywhere">
-              {m.site_name()}
-            </span>
-            <span className="text-xs text-sidebar-foreground/70">{site.domain}</span>
+          <span
+            data-sidebar="label"
+            className="min-w-0 font-heading text-lg/tight font-bold text-balance wrap-anywhere"
+          >
+            {m.site_name()}
           </span>
         </Link>
         {isMobile && (
