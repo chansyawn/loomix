@@ -25,6 +25,8 @@ const tokens = [
   "control-pressed",
   "control-selected",
   "popover-shadow",
+  "popover-backing",
+  "backdrop",
   "paper-dot",
   "sticker-edge",
   "sticker-shadow",
@@ -90,7 +92,7 @@ export function Colors() {
           );
         })}
       </div>
-      <div className="grid grid-cols-2 gap-3 @xl/page:grid-cols-3 @4xl/page:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 @3xl/page:grid-cols-4">
         {tokens.map((name) => (
           <div key={name} className="flex min-w-0 items-center gap-2 font-mono text-xs">
             <span

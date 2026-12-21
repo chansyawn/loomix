@@ -75,7 +75,7 @@
   "retry": "다시 시도",
   "loading": "불러오는 중…",
   "install_app": "앱 설치",
-  "install": "설치",
+  "install_title": "{site} 설치",
   "close": "닫기",
   "neighbor_preferences": "이웃의 선물 취향",
   "neighbor_stories": "이웃 이야기",

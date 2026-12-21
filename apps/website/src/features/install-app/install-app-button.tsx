@@ -102,17 +102,18 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
       >
         <DownloadIcon aria-hidden="true" />
       </DialogTrigger>
-      <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle>
-            {m.install()}
-            {m.site_name()}
-          </DialogTitle>
+          <DialogTitle>{m.install_title({ site: m.site_name() })}</DialogTitle>
           <DialogDescription>{m.install_hint()}</DialogDescription>
         </DialogHeader>
         {guidePlatform && <InstallGuideSteps guide={installGuides[guidePlatform]} />}
         <Collapsible>
-          <CollapsibleTrigger render={<Button size="sm" />}>
+          <CollapsibleTrigger
+            render={
+              <Button size="sm" className="h-auto min-h-(--control-size) whitespace-normal" />
+            }
+          >
             {guidePlatform ? m.additional_platforms() : m.install_platforms()}
             <ChevronDownIcon
               aria-hidden="true"
@@ -142,8 +143,8 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
 
 function InstallGuideSteps({ guide }: { guide: (typeof installGuides)[InstallGuidePlatform] }) {
   return (
-    <div className="text-muted-foreground">
-      <strong className="font-medium text-foreground">{guide.label}</strong>
+    <div>
+      <strong className="font-medium">{guide.label}</strong>
       <p>{guide.steps}</p>
     </div>
   );

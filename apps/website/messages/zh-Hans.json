@@ -75,7 +75,7 @@
   "retry": "重试",
   "loading": "加载中",
   "install_app": "安装应用",
-  "install": "安装",
+  "install_title": "安装{site}",
   "close": "关闭",
   "neighbor_preferences": "友邻喜好",
   "neighbor_stories": "友邻故事",

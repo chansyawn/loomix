@@ -1,17 +1,130 @@
-@utility popup-surface {
-  @apply origin-(--transform-origin) bg-popover text-popover-foreground duration-100 outline-hidden;
-  @apply data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95;
-  @apply data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2;
-  @apply data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2;
-  border-radius: var(--radius-xl) var(--radius-lg) / var(--radius-lg) var(--radius-xl);
-  box-shadow:
-    0 2px 4px var(--popover-shadow),
-    0 8px 24px var(--popover-shadow);
+@utility popup-paper {
+  @apply bg-popover text-popover-foreground outline-hidden;
 
-  @media (prefers-reduced-motion: reduce) {
-    &:is([data-open], [data-closed]) {
-      animation: none;
+  @variant dark {
+    --field-fill: var(--background);
+  }
+}
+
+@utility popup-motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @apply origin-(--transform-origin) duration-100;
+    @apply data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95;
+    @apply data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2;
+    @apply data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2;
+  }
+}
+
+@utility popup-surface {
+  @apply popup-paper popup-motion rounded-popup shadow-popup;
+
+  &[data-size="default"] {
+    @apply rounded-panel;
+  }
+}
+
+@utility tooltip-surface {
+  @apply popup-motion rounded-popup bg-foreground text-background shadow-tooltip;
+}
+
+@utility modal-backdrop {
+  @apply fixed inset-0 isolate z-50;
+  background-color: var(--backdrop);
+  backdrop-filter: blur(2px);
+
+  @media (prefers-reduced-motion: no-preference) {
+    @apply transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0;
+  }
+}
+
+@utility modal-surface {
+  @apply popup-paper rounded-panel text-sm;
+  --backing-offset: 3px;
+  --backing-position: var(--backing-offset) var(--backing-offset);
+  box-shadow:
+    var(--backing-position) 0 var(--popover-backing),
+    var(--shadow-popup);
+
+  &:has(> .modal-close) .modal-title {
+    @apply pe-8;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 150ms,
+      transform 150ms ease-out;
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      transform: var(--modal-transform, scale(0.98));
     }
+  }
+}
+
+@utility modal-header {
+  @apply flex min-w-0 shrink-0 flex-col gap-1;
+}
+
+@utility modal-title {
+  @apply flex min-h-7 items-center font-heading text-base font-semibold wrap-anywhere;
+}
+
+@utility modal-description {
+  @apply text-sm wrap-anywhere text-muted-foreground;
+
+  > a {
+    @apply underline underline-offset-3 hover:text-foreground;
+  }
+}
+
+@utility modal-close {
+  @apply absolute top-4 end-4;
+}
+
+@utility dialog-surface {
+  @apply modal-surface;
+  --dialog-gutter: --spacing(4);
+  --dialog-top: max(var(--dialog-gutter), env(safe-area-inset-top));
+  --dialog-bottom: max(var(--dialog-gutter), env(safe-area-inset-bottom));
+  --dialog-left: max(var(--dialog-gutter), env(safe-area-inset-left));
+  --dialog-right: max(var(--dialog-gutter), env(safe-area-inset-right));
+  top: calc((100% + var(--dialog-top) - var(--dialog-bottom)) / 2);
+  left: calc((100% + var(--dialog-left) - var(--dialog-right)) / 2);
+  width: calc(100% - var(--dialog-left) - var(--dialog-right));
+  max-height: calc(100dvh - var(--dialog-top) - var(--dialog-bottom));
+}
+
+@utility sheet-surface {
+  @apply modal-surface;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+
+  & > .modal-close {
+    margin: env(safe-area-inset-top) env(safe-area-inset-right) 0 0;
+  }
+
+  &[data-side="right"] {
+    @apply inset-y-0 right-0 rounded-r-none;
+    --backing-position: calc(-1 * var(--backing-offset)) 0;
+    --modal-transform: translateX(--spacing(10));
+  }
+
+  &[data-side="left"] {
+    @apply inset-y-0 left-0 rounded-l-none;
+    --backing-position: var(--backing-offset) 0;
+    --modal-transform: translateX(calc(-1 * --spacing(10)));
+  }
+
+  &[data-side="top"] {
+    @apply inset-x-0 top-0 rounded-t-none;
+    --backing-position: 0 var(--backing-offset);
+    --modal-transform: translateY(calc(-1 * --spacing(10)));
+  }
+
+  &[data-side="bottom"] {
+    @apply inset-x-0 bottom-0 rounded-b-none;
+    --backing-position: 0 calc(-1 * var(--backing-offset));
+    --modal-transform: translateY(--spacing(10));
   }
 }
 

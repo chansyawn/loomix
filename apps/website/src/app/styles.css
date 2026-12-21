@@ -49,6 +49,10 @@ body {
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --shadow-paper: 0 3px 0 var(--sticker-shadow);
+  --shadow-tooltip: 0 2px 4px var(--popover-shadow), 0 4px 8px var(--popover-shadow);
+  --shadow-popup: 0 2px 5px var(--popover-shadow), 0 9px 20px var(--popover-shadow);
+  --radius-popup: var(--radius-xl) var(--radius-lg) / var(--radius-lg) var(--radius-xl);
+  --radius-panel: var(--radius-2xl) var(--radius-xl) / var(--radius-xl) var(--radius-2xl);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -64,8 +68,10 @@ body {
   --foreground: #503921;
   --card: #fffdf6;
   --card-foreground: var(--foreground);
-  --popover: #fcf4df;
-  --popover-shadow: #6b48151f;
+  --popover: #fff7e2;
+  --popover-shadow: #63390d25;
+  --popover-backing: #bedda6;
+  --backdrop: #34251845;
   --popover-foreground: var(--foreground);
   --primary: #49321f;
   --primary-foreground: var(--card);
@@ -98,7 +104,9 @@ body {
   --foreground: #fff1d8;
   --card: #3a322d;
   --popover: #423831;
-  --popover-shadow: #140e0a52;
+  --popover-shadow: #0e090664;
+  --popover-backing: #89a475;
+  --backdrop: #100b0861;
   --primary: #ffcb68;
   --primary-foreground: #251d14;
   --secondary: #514438;

@@ -75,7 +75,7 @@
   "retry": "Retry",
   "loading": "Loading",
   "install_app": "Install app",
-  "install": "Install",
+  "install_title": "Install {site}",
   "close": "Close",
   "neighbor_preferences": "Neighbor preferences",
   "neighbor_stories": "Neighbor stories",

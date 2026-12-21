@@ -16,6 +16,7 @@ import { FieldDescription, FieldGroup, FieldLegend, FieldSet } from "@/ui/compon
 import { SearchInput } from "@/ui/components/search-input";
 import {
   Sheet,
+  SheetBody,
   SheetClose,
   SheetContent,
   SheetFooter,
@@ -201,13 +202,13 @@ export function FilterPanel<K extends string>({
     <Sheet>
       <SheetTrigger render={<ListFilterButton count={selectedCount} />} />
       <SheetContent
-        className="@container/filter data-[side=right]:w-full data-[side=right]:sm:max-w-md"
+        className="@container/filter w-[calc(100%-(--spacing(1.5)))] max-w-md"
         data-omnidex-filter-sheet=""
       >
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>
-        <div className="min-h-0 flex-1 scroll-py-6 scrollbar-gutter-stable overflow-y-auto overscroll-contain px-6 py-1 scroll-fade-5 supports-[animation-timeline:scroll()]:scroll-fade-y">
+        <SheetBody className="scrollbar-gutter-stable">
           {children}
           <Accordion multiple defaultValue={initialGroups.map((group) => group.key)}>
             {groups.map((group) => (
@@ -220,7 +221,7 @@ export function FilterPanel<K extends string>({
               />
             ))}
           </Accordion>
-        </div>
+        </SheetBody>
         <SheetFooter className="flex-row items-center">
           <Button
             aria-label={m.clear_filters()}

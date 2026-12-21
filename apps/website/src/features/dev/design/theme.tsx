@@ -33,7 +33,6 @@ function Journal() {
         </div>
       ),
     },
-    { name: "popup-surface", sample: <span className="h-16 w-24 popup-surface" /> },
     { name: "journal-sticker", sample: <SiteMark className="size-16" /> },
     {
       name: "journal-sticker-lg",
@@ -49,10 +48,13 @@ function Journal() {
       name: "shadow-paper",
       sample: flowers && <AppIcon artwork={flowers} className="size-16 border-2 shadow-paper" />,
     },
+    { name: "tooltip-surface", sample: <span className="h-8 w-20 tooltip-surface" /> },
+    { name: "popup-surface", sample: <span className="h-16 w-24 popup-surface" /> },
+    { name: "modal-surface", sample: <span className="h-16 w-24 modal-surface" /> },
   ];
   return (
     <Section title={m.design_journal()}>
-      <div className="grid grid-cols-2 gap-3 @lg/page:grid-cols-4 @5xl/page:grid-cols-8">
+      <div className="grid grid-cols-2 gap-3 @xl/page:grid-cols-5 @6xl/page:grid-cols-10">
         {effects.map(({ name, sample }) => (
           <figure
             key={name}

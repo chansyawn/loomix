@@ -17,10 +17,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
   return (
     <CommandPrimitive
       data-slot="command"
-      className={cn(
-        "flex size-full min-h-0 flex-col overflow-hidden rounded-3xl bg-background p-2 text-foreground",
-        className,
-      )}
+      className={cn("flex size-full min-h-0 flex-col", className)}
       {...props}
     />
   );
@@ -46,10 +43,7 @@ function CommandDialog({
     <Dialog {...props}>
       <DialogContent
         ref={contentRef}
-        className={cn(
-          "top-1/3 translate-y-0 gap-0 overflow-hidden rounded-3xl! bg-background p-0",
-          className,
-        )}
+        className={cn("grid-rows-1 gap-0 overflow-hidden p-4", className)}
         showCloseButton={showCloseButton}
       >
         <DialogHeader className="sr-only">

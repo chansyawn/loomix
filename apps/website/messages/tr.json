@@ -75,7 +75,7 @@
   "retry": "Tekrar dene",
   "loading": "Yükleniyor…",
   "install_app": "Uygulamayı yükle",
-  "install": "Yükle",
+  "install_title": "{site} uygulamasını yükle",
   "close": "Kapat",
   "neighbor_preferences": "Komşu tercihleri",
   "neighbor_stories": "Komşu hikayeleri",

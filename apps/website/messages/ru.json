@@ -75,7 +75,7 @@
   "retry": "Повторить",
   "loading": "Загрузка…",
   "install_app": "Установить приложение",
-  "install": "Установить",
+  "install_title": "Установить «{site}»",
   "close": "Закрыть",
   "neighbor_preferences": "Предпочтения соседей",
   "neighbor_stories": "Истории соседей",

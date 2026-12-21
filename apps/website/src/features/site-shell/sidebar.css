@@ -34,25 +34,21 @@ aside[data-sidebar="sidebar"] {
 
 [data-sidebar="sidebar"][data-mobile="true"] {
   --menu-inset: 0.5rem;
+  --popover-backing: var(--sidebar-edge);
   width: 18rem;
   inset-block: calc(env(safe-area-inset-top) + 0.5rem) calc(env(safe-area-inset-bottom) + 0.5rem);
-  height: auto;
   min-width: min(17rem, calc(100% - 2rem));
   padding: 0 0.5rem 0 env(safe-area-inset-left);
-  border-radius: 0 var(--radius-3xl) var(--radius-4xl) 0;
-  border-right-width: 0;
-  box-shadow:
-    3px 2px 0 var(--sidebar-edge),
-    var(--shadow-xl);
 
   &::after {
+    --stitch-offset: -8px;
     content: "";
     position: absolute;
-    inset: 6px 6px 6px 0;
+    inset: 0 0 0 var(--stitch-offset);
     pointer-events: none;
-    border: 2px dashed var(--sidebar-border);
-    border-left: 0;
-    border-radius: 0 calc(var(--radius-3xl) - 6px) calc(var(--radius-4xl) - 6px) 0;
+    border-radius: inherit;
+    outline: 2px dashed var(--sidebar-border);
+    outline-offset: var(--stitch-offset);
   }
 
   [data-sidebar="header"] {

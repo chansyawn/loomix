@@ -16,8 +16,8 @@ import styles from "./site-notice.module.css";
 function NoticeSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2 font-heading text-sm font-semibold">{title}</h2>
-      <div className="flex flex-col gap-2 text-sm/relaxed text-muted-foreground">{children}</div>
+      <h2 className="mb-2 font-heading text-sm font-semibold text-foreground">{title}</h2>
+      <div className="flex flex-col gap-2 text-sm/relaxed">{children}</div>
     </section>
   );
 }
@@ -114,7 +114,7 @@ export function SiteNoticeFooter() {
   return (
     <footer
       aria-label={m.site_notice()}
-      className="grid gap-6 @min-[48rem]/home:grid-flow-col @min-[48rem]/home:grid-cols-2 @min-[48rem]/home:grid-rows-[auto_auto]"
+      className="grid gap-6 text-muted-foreground @min-[48rem]/home:grid-flow-col @min-[48rem]/home:grid-cols-2 @min-[48rem]/home:grid-rows-[auto_auto]"
     >
       <ClientData />
       <OpenData />
@@ -132,15 +132,15 @@ export function SiteNoticeDialog() {
       <DialogTrigger render={<SidebarToolButton label={m.site_notice()} />}>
         <InfoIcon aria-hidden="true" />
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)] journal-paper sm:max-w-150">
-        <DialogTitle className="mr-8">{m.site_notice()}</DialogTitle>
+      <DialogContent className="grid-rows-[auto_minmax(0,1fr)] overflow-hidden sm:max-w-150">
+        <DialogTitle>{m.site_notice()}</DialogTitle>
         <div
           tabIndex={0}
           role="region"
           aria-label={m.site_notice()}
           className="flex flex-col gap-6 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <div className="flex flex-col gap-2 text-sm/relaxed text-muted-foreground">
+          <div className="flex flex-col gap-2 text-sm/relaxed">
             <AboutSite />
           </div>
           <ClientData />

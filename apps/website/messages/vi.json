@@ -75,7 +75,7 @@
   "retry": "Thử lại",
   "loading": "Đang tải…",
   "install_app": "Cài đặt ứng dụng",
-  "install": "Cài đặt",
+  "install_title": "Cài đặt {site}",
   "close": "Đóng",
   "neighbor_preferences": "Sở thích của hàng xóm",
   "neighbor_stories": "Câu chuyện hàng xóm",

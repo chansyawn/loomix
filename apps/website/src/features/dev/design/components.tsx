@@ -37,6 +37,7 @@ import { Overlays } from "./overlays";
 import { Section } from "./section";
 
 const variants = ["default", "primary", "destructive"] as const;
+const inputNames = "Input · SearchInput · Select";
 
 function Actions({ size, disabled }: { size: ControlSize; disabled: boolean }) {
   const [layout, setLayout] = useState("grid");
@@ -122,54 +123,47 @@ function Inputs({
   const [search, setSearch] = useState("");
   const rarities = Object.fromEntries(rarityNames.map((name, index) => [String(index), name()]));
   return (
-    <Section title="Input · SearchInput · Select">
-      <div className="grid gap-4 @2xl/page:grid-cols-3">
-        <Field data-disabled={disabled || undefined} data-invalid={invalid || undefined}>
-          <FieldLabel htmlFor={`${id}-name`}>Input</FieldLabel>
-          <Input
-            size={size}
-            id={`${id}-name`}
-            defaultValue={m.site_name()}
-            disabled={disabled}
-            aria-invalid={invalid}
-          />
-        </Field>
-        <Field data-disabled={disabled || undefined} data-invalid={invalid || undefined}>
-          <FieldTitle>SearchInput</FieldTitle>
-          <SearchInput
-            size={size}
-            invalid={invalid}
-            ariaLabel={m.plant_search_name()}
-            placeholder={m.list_search_placeholder()}
-            value={search}
-            onValueChange={setSearch}
-            disabled={disabled}
-          />
-        </Field>
-        <Field data-disabled={disabled || undefined} data-invalid={invalid || undefined}>
-          <FieldLabel htmlFor={`${id}-rarity`}>Select</FieldLabel>
-          <Select items={rarities} defaultValue="0" disabled={disabled}>
-            <SelectTrigger
-              size={size}
-              id={`${id}-rarity`}
-              aria-invalid={invalid}
-              className="w-full"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {Object.entries(rarities).map(([value, label]) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </Field>
-      </div>
-    </Section>
+    <div className="grid grid-cols-1 gap-4 @2xl/page:grid-cols-3">
+      <Field data-disabled={disabled || undefined} data-invalid={invalid || undefined}>
+        <FieldLabel htmlFor={`${id}-name`}>Input</FieldLabel>
+        <Input
+          size={size}
+          id={`${id}-name`}
+          defaultValue={m.site_name()}
+          disabled={disabled}
+          aria-invalid={invalid}
+        />
+      </Field>
+      <Field data-disabled={disabled || undefined} data-invalid={invalid || undefined}>
+        <FieldTitle>SearchInput</FieldTitle>
+        <SearchInput
+          size={size}
+          invalid={invalid}
+          ariaLabel={m.plant_search_name()}
+          placeholder={m.list_search_placeholder()}
+          value={search}
+          onValueChange={setSearch}
+          disabled={disabled}
+        />
+      </Field>
+      <Field data-disabled={disabled || undefined} data-invalid={invalid || undefined}>
+        <FieldLabel htmlFor={`${id}-rarity`}>Select</FieldLabel>
+        <Select items={rarities} defaultValue="0" disabled={disabled}>
+          <SelectTrigger size={size} id={`${id}-rarity`} aria-invalid={invalid} className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {Object.entries(rarities).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </Field>
+    </div>
   );
 }
 
@@ -243,6 +237,7 @@ export function Components() {
   const [size, setSize] = useState<ControlSize>("default");
   const [disabled, setDisabled] = useState(false);
   const [invalid, setInvalid] = useState(false);
+  const inputs = <Inputs size={size} disabled={disabled} invalid={invalid} />;
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -264,7 +259,7 @@ export function Components() {
         </CheckboxField>
       </div>
       <Actions size={size} disabled={disabled} />
-      <Inputs size={size} disabled={disabled} invalid={invalid} />
+      <Section title={inputNames}>{inputs}</Section>
       <Choices disabled={disabled} invalid={invalid} />
       <Section title="Badge">
         <div className="flex flex-wrap items-center gap-3">
@@ -273,7 +268,7 @@ export function Components() {
           <TagLink name={m.nav_plants()} destination={{ to: "/plants" }} />
         </div>
       </Section>
-      <Overlays />
+      <Overlays description={inputNames}>{inputs}</Overlays>
     </>
   );
 }

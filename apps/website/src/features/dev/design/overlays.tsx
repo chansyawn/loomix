@@ -1,12 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -28,6 +26,7 @@ import {
 } from "@/ui/components/popover";
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -37,34 +36,30 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import { Section } from "./section";
 
-export function Overlays() {
+export function Overlays({ description, children }: { description: string; children: ReactNode }) {
   const [scope, setScope] = useState("items");
+  const title = m.design_components();
   return (
-    <Section title="Dialog · Sheet · Popover">
+    <Section title="Dialog · Sheet · Popover · DropdownMenu · Tooltip">
       <div className="flex flex-wrap items-center gap-3">
         <Dialog>
           <DialogTrigger render={<Button />}>Dialog</DialogTrigger>
-          <DialogContent
-            showCloseButton={false}
-            className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
-          >
+          <DialogContent>
             <DialogHeader>
-              <DialogTitle>{m.site_notice()}</DialogTitle>
-              <DialogDescription>{m.notice_about({ site: m.site_name() })}</DialogDescription>
+              <DialogTitle>{title}</DialogTitle>
+              <DialogDescription>{description}</DialogDescription>
             </DialogHeader>
-            <DialogFooter>
-              <DialogClose render={<Button variant="primary" />}>{m.close()}</DialogClose>
-            </DialogFooter>
+            {children}
           </DialogContent>
         </Dialog>
         <Sheet>
           <SheetTrigger render={<Button />}>Sheet</SheetTrigger>
-          <SheetContent className="overflow-y-auto">
+          <SheetContent className="max-w-md">
             <SheetHeader>
-              <SheetTitle>{m.site_notice()}</SheetTitle>
-              <SheetDescription>{m.notice_about({ site: m.site_name() })}</SheetDescription>
-              <p className="text-sm text-muted-foreground">{m.notice_assets()}</p>
+              <SheetTitle>{title}</SheetTitle>
+              <SheetDescription>{description}</SheetDescription>
             </SheetHeader>
+            <SheetBody>{children}</SheetBody>
           </SheetContent>
         </Sheet>
         <Popover>

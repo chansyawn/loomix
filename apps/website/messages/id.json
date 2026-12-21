@@ -75,7 +75,7 @@
   "retry": "Coba lagi",
   "loading": "Memuat…",
   "install_app": "Instal aplikasi",
-  "install": "Instal",
+  "install_title": "Instal {site}",
   "close": "Tutup",
   "neighbor_preferences": "Kesukaan tetangga",
   "neighbor_stories": "Cerita tetangga",
