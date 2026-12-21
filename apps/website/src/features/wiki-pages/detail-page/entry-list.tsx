@@ -100,7 +100,7 @@ export function InlineEntryList({
             <PopoverTrigger
               openOnHover
               aria-label={moreLabel}
-              render={<Button variant="secondary" size="xs" className="w-full" />}
+              render={<Button size="sm" className="w-full" />}
             >
               +{remaining.length}
             </PopoverTrigger>

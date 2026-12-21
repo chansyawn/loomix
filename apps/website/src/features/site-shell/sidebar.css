@@ -8,6 +8,8 @@
   --muted: #585148;
   --foreground: #fff5d9;
   --ring: var(--sidebar-primary);
+  --control-hover: var(--muted);
+  --control-pressed: var(--sidebar-pressed);
   color: var(--foreground);
   background: var(--sidebar);
 
@@ -127,8 +129,11 @@ aside[data-sidebar="sidebar"]:not([data-collapsed]) [data-sidebar="label"] {
     color: var(--foreground);
     opacity: 0.75;
 
+    &::before {
+      display: none;
+    }
+
     &:is(:hover, :focus-visible) {
-      background: transparent;
       color: var(--sidebar-primary);
       opacity: 1;
     }

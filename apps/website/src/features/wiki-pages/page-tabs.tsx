@@ -1,6 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { Badge } from "@/ui/components/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/ui/components/tabs";
+import { revealTab, Tabs, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { cn } from "@/ui/lib/utils";
 
 export interface PageTab<V extends string = string> {
@@ -38,23 +37,16 @@ export function PageTabs<V extends string>({
   const tabStripRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const strip = tabStripRef.current;
-    const list = strip?.querySelector('[role="tablist"]');
-    const selected = list?.querySelector('[role="tab"][aria-selected="true"]');
-    if (!strip || !list || !selected) return;
-
+    if (!strip) return;
     const revealSelected = () => {
-      const viewport = strip.getBoundingClientRect();
-      const tab = selected.getBoundingClientRect();
-      const inset = Number.parseFloat(getComputedStyle(strip).scrollPaddingLeft);
-      const left = tab.left - viewport.left - inset;
-      const right = tab.right - viewport.right + inset;
-      if (left < 0) strip.scrollBy({ left });
-      else if (right > 0) strip.scrollBy({ left: right });
+      const tab =
+        strip.querySelector('[role="tab"]:focus-visible') ??
+        strip.querySelector('[aria-selected="true"]');
+      if (tab) revealTab(tab);
     };
-    revealSelected();
     const observer = new ResizeObserver(revealSelected);
     observer.observe(strip);
-    observer.observe(list);
+    for (const tab of strip.children) observer.observe(tab);
     return () => observer.disconnect();
   }, [view, tabCount]);
 
@@ -67,29 +59,24 @@ export function PageTabs<V extends string>({
         if (tab) onViewChange?.(tab.value);
       }}
     >
-      <div
-        ref={tabStripRef}
-        className="mb-1 w-fit max-w-full shrink-0 scroll-px-3 scrollbar-none overflow-x-auto rounded-2xl scroll-fade-3 supports-[animation-timeline:scroll()]:not-has-focus-visible:scroll-fade-x"
-      >
-        <TabsList aria-label={label} className="w-max">
-          {tabs.map((tab) => (
-            <TabsTrigger
-              key={tab.value}
-              value={tab.value}
-              disabled={loading}
-              className={cn("flex-none [&>svg]:hidden", decoration.icon)}
-            >
-              {tab.icon}
-              {tab.label}
-              {tab.count !== undefined && (
-                <Badge variant="secondary" className={cn("hidden", decoration.count)}>
-                  {tab.count ?? "—"}
-                </Badge>
-              )}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
+      <TabsList ref={tabStripRef} aria-label={label} className="mb-1">
+        {tabs.map((tab) => (
+          <TabsTrigger
+            key={tab.value}
+            value={tab.value}
+            disabled={loading}
+            className={cn("[&>svg]:hidden", decoration.icon)}
+          >
+            {tab.icon}
+            {tab.label}
+            {tab.count !== undefined && (
+              <span className={cn("hidden text-xs font-normal tabular-nums", decoration.count)}>
+                {tab.count ?? "—"}
+              </span>
+            )}
+          </TabsTrigger>
+        ))}
+      </TabsList>
       {children}
     </Tabs>
   );

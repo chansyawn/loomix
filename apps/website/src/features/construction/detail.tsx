@@ -27,11 +27,10 @@ function DecalPreview({ selected }: { selected: Decals[number] }) {
             {selected.name}
           </strong>
           <Button
-            variant="secondary"
             disabled={!selected.image}
             onClick={() => rotate((previous) => (previous + 90) % 360)}
           >
-            <RotateCwIcon />
+            <RotateCwIcon data-icon="inline-start" />
             {m.construction_rotate()}
           </Button>
         </div>

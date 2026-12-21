@@ -128,8 +128,7 @@ function PickSortHeader({ label, hint, options, selection, onSort }: PriceSortHe
                   return (
                     <Button
                       key={nextDirection}
-                      variant={selected ? "default" : "outline"}
-                      size="icon"
+                      iconOnly
                       aria-label={`${option.label}${directionLabel}`}
                       aria-pressed={selected}
                       onClick={() => {

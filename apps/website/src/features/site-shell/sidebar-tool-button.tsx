@@ -15,7 +15,7 @@ export function SidebarToolButton({
       <TooltipTrigger
         aria-label={label}
         title={collapsed ? undefined : title}
-        render={<Button variant="ghost" size="icon" {...props} />}
+        render={<Button iconOnly {...props} />}
       />
       <TooltipContent side="right">{label}</TooltipContent>
     </Tooltip>

@@ -113,8 +113,7 @@ function SearchDialog({ close }: { close: () => void }) {
         <div className="mb-2 shrink-0">
           <CommandInput ref={input} autoFocus placeholder={m.search_placeholder()} {...draft}>
             <Button
-              variant="ghost"
-              size="icon"
+              iconOnly
               aria-label={draft.value ? m.clear_search() : m.close()}
               onClick={() => {
                 if (!draft.value) return close();

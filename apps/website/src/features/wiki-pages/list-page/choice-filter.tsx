@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import type { FilterChip } from "./results-summary";
 import { FilterCount } from "./filter-count";
@@ -36,17 +37,18 @@ export function ListChoiceFilter({
   onChange?: (value: string) => void;
   disabled?: boolean;
 }) {
+  const allValue = useId();
   return (
     <ToggleGroup
       aria-label={label}
       className="max-w-full flex-wrap"
-      value={[value]}
+      value={[value || allValue]}
       disabled={disabled}
       onValueChange={([next]) => {
-        if (next !== undefined) onChange?.(next);
+        if (next !== undefined) onChange?.(next === allValue ? "" : next);
       }}
     >
-      <ToggleGroupItem value="">
+      <ToggleGroupItem value={allValue}>
         {allLabel}
         <FilterCount count={counts && (counts.get("") ?? 0)} />
       </ToggleGroupItem>

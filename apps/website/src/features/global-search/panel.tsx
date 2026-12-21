@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { useState, type RefObject } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/ui/components/command";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
+import { revealTab, Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { SearchThumbnail } from "./thumbnail";
 import { useResource } from "@/features/resources/use-resource";
 import { loadSearchImages, loadSearchRows, searchImage } from "./data";
@@ -11,16 +11,6 @@ import { findResults, scopes, scopeLabels, type Scope, type SearchTarget } from 
 
 const pageSize = 20;
 const preloadRows = 5;
-
-function revealScope(tab: HTMLElement) {
-  const list = tab.parentElement;
-  if (!list) return;
-  const bounds = list.getBoundingClientRect();
-  const { left, right } = tab.getBoundingClientRect();
-  const inset = 16;
-  if (left < bounds.left + inset) list.scrollLeft += left - bounds.left - inset;
-  else if (right > bounds.right - inset) list.scrollLeft += right - bounds.right + inset;
-}
 
 export function SearchPanel({
   keyword,
@@ -51,10 +41,9 @@ export function SearchPanel({
       }}
     >
       <TabsList
-        variant="marker"
         aria-label={m.search_scope()}
         activateOnFocus
-        className="no-scrollbar w-full shrink-0 justify-start overflow-x-auto overflow-y-hidden"
+        className="mx-0 w-full"
         onKeyDown={(event) => {
           if (event.key !== "Escape") event.stopPropagation();
         }}
@@ -63,9 +52,9 @@ export function SearchPanel({
           <TabsTrigger
             key={value}
             value={value}
-            onFocus={(event) => revealScope(event.currentTarget)}
+            onFocus={(event) => revealTab(event.currentTarget)}
             onClick={(event) => {
-              revealScope(event.currentTarget);
+              revealTab(event.currentTarget);
               if (event.detail > 0) input.current?.focus({ preventScroll: true });
             }}
           >

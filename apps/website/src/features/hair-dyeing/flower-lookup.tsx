@@ -60,7 +60,6 @@ export function FlowerLookup({ data }: { data: HairDyeingData }) {
               </span>
             </div>
             <Button
-              variant="secondary"
               size="sm"
               autoFocus
               aria-label={m.flower_change({ name: selected.name })}
@@ -88,7 +87,6 @@ export function FlowerLookup({ data }: { data: HairDyeingData }) {
             {candidates.map((candidate) => (
               <li key={candidate.id} className="min-w-0">
                 <Button
-                  variant="ghost"
                   className="h-auto w-full justify-start"
                   ref={(button) => {
                     if (button && returnFocusTo.current === candidate.id) {

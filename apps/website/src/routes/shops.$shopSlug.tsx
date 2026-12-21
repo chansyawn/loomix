@@ -77,7 +77,7 @@ function ShopNotFound() {
     <PageNotFound
       title={m.priced_shop_missing()}
       action={
-        <Button nativeButton={false} render={<Link to={shopsPath} />}>
+        <Button variant="primary" nativeButton={false} render={<Link to={shopsPath} />}>
           {m.back_to_shops()}
         </Button>
       }

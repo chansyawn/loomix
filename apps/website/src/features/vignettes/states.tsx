@@ -56,7 +56,7 @@ export function VignetteNotFound() {
     <PageNotFound
       title={m.vignette_missing()}
       action={
-        <Button nativeButton={false} render={<VignetteReturnLink />}>
+        <Button variant="primary" nativeButton={false} render={<VignetteReturnLink />}>
           {m.back_to_vignettes()}
         </Button>
       }

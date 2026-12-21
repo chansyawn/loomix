@@ -26,29 +26,24 @@ export function HeaderAction({
       <TooltipTrigger
         aria-label={description}
         render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative w-auto after:absolute after:-inset-1"
-            {...props}
-          >
-            <span className="flex aspect-square h-full items-center justify-center">
+          <Button iconOnly={iconOnly} className="after:absolute after:-inset-1" {...props}>
+            <span className="flex items-center">
               {children}
-            </span>
-            <span data-header-part="label">
-              <span className="block w-max pr-2">{label}</span>
-            </span>
-            {shortcut && (
-              <span
-                data-header-part="shortcut"
-                aria-hidden="true"
-                className="pointer-coarse:hidden"
-              >
-                <span className="flex w-max pr-2">
-                  <Kbd className="h-4.5">{shortcut}</Kbd>
-                </span>
+              <span data-header-part="label">
+                <span className="block w-max pl-2">{label}</span>
               </span>
-            )}
+              {shortcut && (
+                <span
+                  data-header-part="shortcut"
+                  aria-hidden="true"
+                  className="pointer-coarse:hidden"
+                >
+                  <span className="flex w-max pl-2">
+                    <Kbd className="h-4.5">{shortcut}</Kbd>
+                  </span>
+                </span>
+              )}
+            </span>
           </Button>
         }
       />

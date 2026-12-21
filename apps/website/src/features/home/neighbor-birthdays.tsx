@@ -30,7 +30,7 @@ export function NeighborBirthdays() {
           <p role="status" className="text-sm text-muted-foreground">
             {m.birthdays_failed()}
           </p>
-          <Button size="xs" variant="ghost" onClick={resource.retry}>
+          <Button size="sm" onClick={resource.retry}>
             {m.retry()}
           </Button>
         </div>

@@ -1,0 +1,137 @@
+@utility control-focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@utility control {
+  --control-size: --spacing(8);
+  height: var(--control-size);
+  border-radius: 9999px;
+
+  &[data-size="sm"] {
+    --control-size: --spacing(7);
+  }
+
+  &:focus-visible,
+  &[data-slot="input-group"]:has(> [data-slot="input-group-control"]:focus-visible) {
+    @apply control-focus;
+  }
+
+  &:is(:disabled, [aria-disabled="true"], [data-disabled]),
+  &[data-slot="input-group"]:has(> [data-slot="input-group-control"]:disabled) {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  &[aria-invalid="true"],
+  &[data-slot="input-group"]:has(> [aria-invalid="true"]) {
+    box-shadow: inset 0 0 0 2px var(--destructive);
+  }
+}
+
+@utility control-action {
+  @apply control;
+  @apply relative isolate inline-flex items-center justify-center gap-1.5 px-2 text-sm font-medium whitespace-nowrap select-none;
+  --hover: var(--control-hover);
+  --down: var(--control-pressed);
+
+  svg {
+    @apply pointer-events-none shrink-0;
+  }
+
+  svg:not([class*="size-"]) {
+    @apply size-4;
+  }
+
+  &::before {
+    @apply pointer-events-none absolute inset-0 -z-10 journal-pill;
+    content: "";
+    background-color: var(--fill, transparent);
+  }
+
+  &:where([data-icon-only]) {
+    width: var(--control-size);
+    padding-inline: 0;
+
+    &::before {
+      @apply journal-spot;
+    }
+  }
+
+  &[role="tab"] {
+    @apply rounded-md text-muted-foreground;
+
+    &::before {
+      @apply inset-y-1 journal-stroke;
+    }
+  }
+
+  &[data-variant="primary"] {
+    --fill: var(--primary);
+    --hover: color-mix(in oklab, var(--primary) 90%, var(--primary-foreground));
+    --down: color-mix(in oklab, var(--primary) 82%, var(--primary-foreground));
+    color: var(--primary-foreground);
+  }
+
+  &[data-variant="destructive"] {
+    --hover: color-mix(in oklab, var(--destructive) 10%, var(--background));
+    --down: color-mix(in oklab, var(--destructive) 18%, var(--background));
+    color: var(--destructive);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      --fill: var(--hover);
+    }
+
+    &[role="tab"]:hover {
+      color: var(--foreground);
+    }
+  }
+
+  &[aria-expanded="true"] {
+    --fill: var(--hover);
+  }
+
+  &:is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"]) {
+    --fill: var(--control-selected);
+    --down: color-mix(in oklab, var(--control-selected) 80%, var(--foreground));
+    color: var(--foreground);
+
+    @media (forced-colors: active) {
+      &::before {
+        inset: 3px;
+        border: 2px solid Highlight;
+        border-radius: inherit;
+        mask: none;
+      }
+    }
+  }
+
+  @variant pressed {
+    --fill: var(--down);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:not([aria-selected], [aria-pressed])::before {
+      transition: background-color 120ms;
+    }
+  }
+}
+
+@utility control-field {
+  &:where(:not([data-slot="input-group-control"])) {
+    @apply control;
+    background-color: var(--muted);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--control-hover);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color 120ms;
+    }
+  }
+}

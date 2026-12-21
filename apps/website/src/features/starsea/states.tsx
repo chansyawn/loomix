@@ -26,7 +26,7 @@ export function StarseaListLoading() {
   if (layout === "map") {
     return (
       <ListPage layout="grid" title={toolbar.title} loading>
-        <Skeleton className="h-8 max-w-lg" />
+        <Skeleton className="h-10 max-w-lg" />
         <ListToolbar {...controls} disabled />
         <Skeleton className="h-[clamp(300px,54dvh,560px)]" />
       </ListPage>

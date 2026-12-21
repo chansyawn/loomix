@@ -65,7 +65,9 @@ export function PageLoadError({ title }: { title: string }) {
         <EmptyDescription>{m.check_connection()}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button onClick={() => void router.invalidate()}>{m.reload()}</Button>
+        <Button variant="primary" onClick={() => void router.invalidate()}>
+          {m.reload()}
+        </Button>
       </EmptyContent>
     </Empty>
   );

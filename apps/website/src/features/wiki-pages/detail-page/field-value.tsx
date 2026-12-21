@@ -46,7 +46,7 @@ export function FieldValue({ field }: { field: DetailField }) {
         >
           {field.value}
           {field.retry && (
-            <Button variant="link" size="xs" className="ml-2" onClick={field.retry}>
+            <Button size="sm" className="ml-2" onClick={field.retry}>
               {m.retry()}
             </Button>
           )}
@@ -73,11 +73,7 @@ export function FieldValue({ field }: { field: DetailField }) {
             <Collapsible>
               <CollapsibleTrigger
                 render={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-auto min-h-7 max-w-full whitespace-normal"
-                  />
+                  <Button size="sm" className="h-auto min-h-7 max-w-full whitespace-normal" />
                 }
               >
                 {m.with_detail({ label: moreLabel, detail: field.value.length - 1 })}

@@ -21,7 +21,6 @@ import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
-import { ScrollFade } from "@/ui/components/scroll-fade";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { Section } from "./section";
 
@@ -111,7 +110,11 @@ function LoadError({ retry }: { retry: () => void }) {
       title={m.list_load_error({ title: m.nav_plants() })}
       description={m.check_connection()}
       icon={<WifiOffIcon />}
-      action={<Button onClick={retry}>{m.reload()}</Button>}
+      action={
+        <Button variant="primary" onClick={retry}>
+          {m.reload()}
+        </Button>
+      }
     />
   );
 }
@@ -145,15 +148,13 @@ export function Patterns() {
             if (typeof value === "string") setState(value);
           }}
         >
-          <ScrollFade label={m.plant_items()}>
-            <TabsList variant="marker" aria-label={m.plant_items()}>
-              {states.map(({ value, label }) => (
-                <TabsTrigger key={value} value={value}>
-                  {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </ScrollFade>
+          <TabsList aria-label={m.plant_items()}>
+            {states.map(({ value, label }) => (
+              <TabsTrigger key={value} value={value}>
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
           <TabsContent value="results">
             {data?.status === "ready" ? (
               <PlantList data={data.value} />

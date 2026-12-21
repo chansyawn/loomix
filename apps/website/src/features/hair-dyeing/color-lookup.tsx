@@ -67,7 +67,7 @@ export function ColorLookup({ data }: { data: HairDyeingData }) {
       ) : (
         <Empty>
           <EmptyDescription>{m.no_recipes_for_rarity()}</EmptyDescription>
-          <Button variant="secondary" size="sm" onClick={() => setRarity(null)}>
+          <Button size="sm" onClick={() => setRarity(null)}>
             {m.all_rarities()}
           </Button>
         </Empty>

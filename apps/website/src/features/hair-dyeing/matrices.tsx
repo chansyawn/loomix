@@ -7,7 +7,7 @@ import { SwatchFace } from "@/features/clothing/swatch-face";
 import { RarityBar, rarityNames } from "@/features/omnidex/display/rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Table, TableHeader } from "@/ui/components/table";
-import { Toggle } from "@/ui/components/toggle";
+import { TableToggle } from "@/ui/components/toggle";
 import { FlowerRelation } from "./flower-relation";
 import type { HairDyeingData, DyeRecipe } from "./model";
 import {
@@ -112,9 +112,7 @@ function RecipeCell({
     .join(" · ");
   if (filtering && !enabled && recipe.group && !missing) return <FilteredMark label={label} />;
   return (
-    <Toggle
-      size="icon"
-      className="flex w-full"
+    <TableToggle
       title={label}
       aria-label={enabled && filtering ? m.dye_included({ label }) : label}
       pressed={selected}
@@ -138,7 +136,7 @@ function RecipeCell({
         )}
         {selected && <MatrixCheck />}
       </span>
-    </Toggle>
+    </TableToggle>
   );
 }
 
@@ -305,9 +303,7 @@ function FlowerRows({
               });
               return (
                 <td key={tag}>
-                  <Toggle
-                    size="icon"
-                    className="relative flex h-auto min-h-8 w-full"
+                  <TableToggle
                     aria-label={label}
                     title={label}
                     pressed={selected}
@@ -327,7 +323,7 @@ function FlowerRows({
                       ))}
                     </span>
                     {selected && <MatrixCheck />}
-                  </Toggle>
+                  </TableToggle>
                 </td>
               );
             })}

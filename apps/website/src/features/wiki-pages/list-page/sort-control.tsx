@@ -51,8 +51,7 @@ export function SortControl({
         </SelectContent>
       </Select>
       <Button
-        variant="secondary"
-        size="icon"
+        iconOnly
         disabled={disabled || !current}
         aria-label={
           current ? m.filter_chip({ group: options[current.id], value: action }) : m.sort_original()

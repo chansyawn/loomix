@@ -60,7 +60,7 @@ export function FilterTreeOption({
       >
         {children.length > 0 ? (
           <CollapsibleTrigger
-            render={<Button variant="ghost" size="icon-xs" />}
+            render={<Button iconOnly size="sm" />}
             aria-label={
               isOpen ? m.collapse_group({ label: label }) : m.expand_all({ label: label })
             }
@@ -68,7 +68,7 @@ export function FilterTreeOption({
             {isOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
           </CollapsibleTrigger>
         ) : (
-          <span aria-hidden="true" className="size-6 shrink-0" />
+          <span aria-hidden="true" className="size-7 shrink-0" />
         )}
         {selectable ? (
           <Field

@@ -27,7 +27,6 @@ export function FilterSummary({ status, chips, onClear }: FilterSummaryProps) {
         )}
         {hasChips && (
           <Button
-            variant="ghost"
             size="sm"
             className="col-start-2 row-start-1 justify-self-end whitespace-nowrap @min-[28rem]/filter-summary:col-start-3"
             disabled={!onClear}

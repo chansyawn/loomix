@@ -20,7 +20,7 @@ export function ListLayoutToggle<Extra extends string = never>({
   return (
     <ToggleGroup
       aria-label={m.view_layout({ title })}
-      spacing={1}
+      iconOnly
       value={[layout]}
       disabled={disabled}
       onValueChange={([value]) => {

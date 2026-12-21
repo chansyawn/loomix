@@ -43,7 +43,7 @@ export const Route = createFileRoute("/construction_/$kind/$id")({
     <PageNotFound
       title={m.missing_omnidex_entry()}
       action={
-        <Button nativeButton={false} render={<ReturnLink />}>
+        <Button variant="primary" nativeButton={false} render={<ReturnLink />}>
           {m.nav_construction()}
         </Button>
       }

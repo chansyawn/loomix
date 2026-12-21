@@ -1,23 +1,28 @@
 import { m } from "@/paraglide/messages.js";
 import { useEffect, useRef } from "react";
+import type { ControlSize } from "./control";
 import { useSearchDraft } from "../hooks/use-search-draft";
 import { SearchIcon, XIcon } from "lucide-react";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 
 export function SearchInput({
   className,
+  size,
   ariaLabel,
   placeholder,
   value,
   onValueChange,
   disabled = false,
+  invalid = false,
 }: {
   className?: string;
+  size?: ControlSize;
   ariaLabel: string;
   placeholder: string;
   value: string;
   onValueChange?: (value: string, replace: boolean) => void;
   disabled?: boolean;
+  invalid?: boolean;
 }) {
   const {
     value: draft,
@@ -34,10 +39,11 @@ export function SearchInput({
     if (!disabled && input.current.value !== value) void change(input.current.value);
   }, [change, disabled, value]);
   return (
-    <InputGroup className={className}>
+    <InputGroup className={className} size={size}>
       <InputGroupInput
         ref={input}
         aria-label={ariaLabel}
+        aria-invalid={invalid || undefined}
         placeholder={placeholder}
         value={draft}
         onChange={(event) => change(event.currentTarget.value)}
@@ -49,12 +55,7 @@ export function SearchInput({
       </InputGroupAddon>
       {draft && (
         <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            aria-label={m.clear_search()}
-            size="icon-xs"
-            onClick={clear}
-            disabled={disabled}
-          >
+          <InputGroupButton aria-label={m.clear_search()} onClick={clear} disabled={disabled}>
             <XIcon />
           </InputGroupButton>
         </InputGroupAddon>

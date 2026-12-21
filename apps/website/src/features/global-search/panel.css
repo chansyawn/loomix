@@ -7,35 +7,6 @@
   grid-template-rows: minmax(0, 1fr);
 }
 
-@supports (animation-timeline: scroll(self inline)) {
-  [data-search-panel] [role="tablist"] {
-    mask-image: linear-gradient(
-      to right,
-      var(--scope-start, black),
-      black 1rem calc(100% - 1rem),
-      var(--scope-end, black)
-    );
-    animation: search-scope-edges linear both;
-    animation-timeline: scroll(self inline);
-  }
-
-  @keyframes search-scope-edges {
-    0% {
-      --scope-start: black;
-      --scope-end: transparent;
-    }
-    1%,
-    99% {
-      --scope-start: transparent;
-      --scope-end: transparent;
-    }
-    100% {
-      --scope-start: transparent;
-      --scope-end: black;
-    }
-  }
-}
-
 @media (width < 48rem), (pointer: coarse) {
   [data-search-panel] {
     --search-panel-top: max(var(--search-viewport-top, 0px), env(safe-area-inset-top));

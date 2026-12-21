@@ -21,6 +21,14 @@
   mask: url("../assets/journal/spot.svg") center / contain no-repeat;
 }
 
+@utility journal-pill {
+  --cap: var(--control-size, 2rem);
+  mask:
+    url("../assets/journal/spot.svg") left / var(--cap) 100% no-repeat,
+    url("../assets/journal/spot.svg") right / var(--cap) 100% no-repeat,
+    url("../assets/journal/pill.svg") center / max(0px, 100% - var(--cap) + 2px) 100% no-repeat;
+}
+
 @utility journal-sticker {
   filter: url("#journal-sticker");
 }

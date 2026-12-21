@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { flowersItem } from "@/features/site-shell/tools-navigation";
 import { FlowerBreeding } from "@/features/plants/flower-breeding";
 import type { FlowerBreedingSeries } from "@/features/plants/model";
-import { Button } from "@/ui/components/button";
+import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { selectedFlowerSeries } from "./search";
@@ -21,19 +21,20 @@ export function FlowersPage({
     <PageFrame title={flowersItem.title}>
       {selected ? (
         <div className="flex min-w-0 flex-col gap-4">
-          <div role="group" aria-label={m.flower_species()} className="flex flex-wrap gap-2">
+          <ToggleGroup
+            aria-label={m.flower_species()}
+            className="-mx-2 max-w-[calc(100%+1rem)] flex-wrap"
+            value={[String(selected.id)]}
+            onValueChange={([value]) => {
+              if (value) onSelect(Number(value));
+            }}
+          >
             {series.map((group) => (
-              <Button
-                key={group.id}
-                type="button"
-                variant={group.id === selected.id ? "default" : "ghost"}
-                aria-pressed={group.id === selected.id}
-                onClick={() => onSelect(group.id)}
-              >
+              <ToggleGroupItem key={group.id} value={String(group.id)}>
                 {group.name}
-              </Button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
           <FlowerBreeding series={[selected]} />
         </div>
       ) : (

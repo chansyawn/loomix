@@ -26,10 +26,7 @@ export function HairDyeingPalette({ regions }: { regions: HairDyeingRegion[] }) 
 
   return (
     <Tabs defaultValue={firstRegion.id} className="min-w-0">
-      <TabsList
-        aria-label={m.dye_region()}
-        className="max-w-full flex-wrap group-data-horizontal/tabs:h-auto"
-      >
+      <TabsList aria-label={m.dye_region()}>
         {regions.map(({ id, name }) => (
           <TabsTrigger key={id} value={id}>
             {name}

@@ -57,9 +57,7 @@ export function RelationIconGroup<Item extends RelationIcon>({
           </Tooltip>
         ))}
         {remaining > 0 && (
-          <PopoverTrigger render={<Button size="xs" variant="ghost" />}>
-            +{remaining}
-          </PopoverTrigger>
+          <PopoverTrigger render={<Button size="sm" />}>+{remaining}</PopoverTrigger>
         )}
       </div>
       <PopoverContent className="max-h-(--available-height) w-88 max-w-(--available-width)">

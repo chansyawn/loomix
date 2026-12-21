@@ -112,7 +112,7 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
         </DialogHeader>
         {guidePlatform && <InstallGuideSteps guide={installGuides[guidePlatform]} />}
         <Collapsible>
-          <CollapsibleTrigger render={<Button variant="secondary" size="sm" />}>
+          <CollapsibleTrigger render={<Button size="sm" />}>
             {guidePlatform ? m.additional_platforms() : m.install_platforms()}
             <ChevronDownIcon
               aria-hidden="true"
@@ -133,7 +133,7 @@ export function InstallAppButton({ prompting, promptInstall }: AppInstall) {
           </CollapsibleContent>
         </Collapsible>
         <DialogFooter>
-          <DialogClose render={<Button variant="secondary" />}>{m.close()}</DialogClose>
+          <DialogClose render={<Button variant="primary" />}>{m.close()}</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

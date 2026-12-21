@@ -86,8 +86,7 @@ function FilterOptions<K extends string>({
           selectedCount > 0 && (
             <Button
               type="button"
-              variant="ghost"
-              size="xs"
+              size="sm"
               aria-label={m.filter_clear_group({ label })}
               onClick={() => onChange([])}
             >
@@ -221,7 +220,7 @@ export function FilterPanel<K extends string>({
     groups.reduce((sum, group) => sum + filterSelectionValues(group, query[group.key]).length, 0);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button variant="secondary" />}>
+      <SheetTrigger render={<Button />}>
         {m.filter()}
         {count > 0 && <Badge>{formatCount(count)}</Badge>}
       </SheetTrigger>
@@ -265,11 +264,9 @@ export function FilterPanel<K extends string>({
             ))}
           </Accordion>
         </div>
-        <SheetFooter className="flex-row items-center justify-between">
-          <Button variant="ghost" onClick={onClear}>
-            {m.clear_filters()}
-          </Button>
-          <Button onClick={() => setOpen(false)}>
+        <SheetFooter className="flex-row flex-wrap items-center">
+          <Button onClick={onClear}>{m.clear_filters()}</Button>
+          <Button variant="primary" className="ms-auto" onClick={() => setOpen(false)}>
             {m.filter_view_results({ count: formatCount(total) })}
           </Button>
         </SheetFooter>

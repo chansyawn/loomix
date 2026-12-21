@@ -32,13 +32,19 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = {
   isActive?: boolean;
-} & Pick<React.ComponentProps<typeof Button>, "size"> &
+} & Pick<React.ComponentProps<typeof Button>, "size" | "iconOnly"> &
   React.ComponentProps<"a">;
 
-function PaginationLink({ className, isActive, size = "icon", ...props }: PaginationLinkProps) {
+function PaginationLink({
+  className,
+  isActive,
+  iconOnly = true,
+  size,
+  ...props
+}: PaginationLinkProps) {
   return (
     <Button
-      variant={isActive ? "outline" : "ghost"}
+      iconOnly={iconOnly}
       size={size}
       className={cn(className)}
       nativeButton={false}
@@ -62,7 +68,7 @@ function PaginationPrevious({
   return (
     <PaginationLink
       aria-label="Go to previous page"
-      size="default"
+      iconOnly={false}
       className={cn("pl-1.5!", className)}
       {...props}
     >
@@ -80,7 +86,7 @@ function PaginationNext({
   return (
     <PaginationLink
       aria-label="Go to next page"
-      size="default"
+      iconOnly={false}
       className={cn("pr-1.5!", className)}
       {...props}
     >

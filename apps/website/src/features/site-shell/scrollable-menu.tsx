@@ -28,8 +28,8 @@ function MenuScrollButton({ direction }: { direction: "up" | "down" }) {
   return (
     <div data-menu-scroll={direction}>
       <Button
-        variant="ghost"
-        size="icon-sm"
+        iconOnly
+        size="sm"
         aria-label={up ? m.sidebar_scroll_up() : m.sidebar_scroll_down()}
         onClick={(event) => {
           const menu = event.currentTarget.closest<HTMLElement>('[data-sidebar="content"]');

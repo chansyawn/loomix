@@ -69,10 +69,7 @@ function HeaderBreadcrumb({ activePath, pageTitle, detailTitle, ReturnLink }: Na
           <PopoverTrigger
             data-compact-path=""
             render={
-              <Button
-                variant="ghost"
-                className="relative -ms-1 min-w-0 shrink after:absolute after:inset-x-0 after:-inset-y-1"
-              />
+              <Button className="relative -ms-1 min-w-0 shrink after:absolute after:inset-x-0 after:-inset-y-1" />
             }
           >
             <span className="truncate" aria-current="page">
@@ -123,9 +120,8 @@ export function SiteHeader({
     >
       <Button
         data-slot="sidebar-trigger"
-        variant="ghost"
         onClick={toggleSidebar}
-        size="icon"
+        iconOnly
         className="relative -ml-1 after:absolute after:-inset-1"
         aria-label={m.sidebar_toggle()}
       >

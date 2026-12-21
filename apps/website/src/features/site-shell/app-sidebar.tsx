@@ -43,7 +43,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
           </span>
         </Link>
         {isMobile && (
-          <Button variant="ghost" size="icon-lg" aria-label={m.close()} onClick={closeDrawer}>
+          <Button iconOnly aria-label={m.close()} onClick={closeDrawer}>
             <XIcon aria-hidden="true" strokeWidth={3} />
           </Button>
         )}

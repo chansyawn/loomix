@@ -43,17 +43,11 @@ export function ListLoading<V extends string>({
       view={view}
       loading
     >
-      {tabPlaceholder && <Skeleton className="h-8 w-full max-w-lg shrink-0" />}
+      {tabPlaceholder && <Skeleton className="h-10 w-full max-w-lg shrink-0" />}
       <ListToolbar
         {...toolbar}
         disabled
-        filters={
-          toolbar.filters ?? (
-            <Button variant="secondary" disabled>
-              {m.filter()}
-            </Button>
-          )
-        }
+        filters={toolbar.filters ?? <Button disabled>{m.filter()}</Button>}
       />
       <FilterSummary
         status={<Skeleton className="h-4 w-24" />}

@@ -17,20 +17,22 @@
 [全局主题](src/app/styles.css)统一明暗配色、字体、圆角和阴影。[手帐样式](src/app/journal.css)提供纸张点阵 `journal-paper` 和高亮笔 `journal-marker` 等共享效果。仅在特定区域使用的颜色和布局由所属模块维护，例如[侧栏配色](src/features/site-shell/sidebar.css)。调整页面底色时，同步核对[首屏主题色](src/app/root-document.tsx)与[安装背景](src/features/install-app/manifest.ts)。
 
 - **配色**　正文以暖色纸张和墨色文字为基调，蜂蜜黄用于选中或强调，叶绿色标识文字链接。侧栏用暖炭黑底和奶油色文字，悬停时轻微提亮底色，让当前选项始终醒目。稀有度、花色和色卡保留游戏中的颜色含义。
-- **手绘底色**　导航等需要标明当前位置的入口可用横向笔触 `journal-stroke` 或圆斑 `journal-spot`。只给底色加轮廓，悬停、按下和选中时保持形状不变，用颜色区分状态。表格行和普通按钮沿用基础组件的形状。
+- **手绘底色**　导航和页签用横向笔触 `journal-stroke`，图标用圆斑 `journal-spot`，带文字的控件用胶囊 `journal-pill`。轮廓只作用于底色，悬停、按下和选中时保持形状稳定。键盘焦点用独立的实线轮廓，与选中底色同时可见。
 - **排版**　正文和控件以 `text-sm`、常规字重为主。同组内容优先统一字号，用颜色、字重和图标区分状态与层级。只有阅读用途不同时才调整字号，例如补充说明用 `text-xs`。标题和条目名用圆润的 `font-heading`，名称和分组标题可适度加粗。用于比较的数值采用 `tabular-nums`，同列对齐。
 - **间距**　用距离表达内容的关联程度。紧密关联的图文优先用 `gap-1` 或 `gap-2`，内容组之间用 `gap-4`，章节之间用 `gap-6`。按可见轮廓判断留白。调整底色或描边后，检查悬停、选中和聚焦时相邻控件的边界是否仍清晰可分。
-- **对齐**　同一区域的文字、图标和底色各自共用对齐基准，嵌套的圆角优先保持同心。图片的透明留白或网格两端的空隙会影响视觉对齐，必要时按可见边缘微调。
+- **对齐**　有常驻底色的控件按外缘对齐，透明控件按可见的文字或图标对齐。首尾留白由整组布局处理，给点击范围、手绘底色和键盘焦点留足空间。图片和网格按可见边缘微调。
 - **贴纸**　站点标志和友邻小头像用 `journal-sticker` 细描边，列表卡片主图和详情大图用 `journal-sticker-lg` 粗描边。使用 `ResourceImage` 时，小贴纸、卡片主图和详情大图分别选 `sticker`、`card` 和 `tile`。表格和密集信息中的小图标保留原图。首页和搜索使用 [AppIcon](src/features/site-shell/app-icon.tsx) 为透明主体添加圆角底板和 `--sticker-edge` 描边，明暗主题共用底色。异形贴纸可直接复用透明主体。
 - **阴影**　普通内容靠间距和对齐分组。应用图标和手帐卡片用 `shadow-paper` 的底部硬阴影表现厚度。菜单、弹窗等浮层用柔和投影与页面区分。
 
 ## 基础组件
 
-[基础组件](src/ui/components/)基于 shadcn 和 Base UI，统一通用控件的外观及悬停、焦点、选中和禁用等状态。优先使用主题、已有变体和组件组合。只有各处都适用的行为或样式才放进基础组件。
+[基础组件](src/ui/components/)基于 shadcn 和 Base UI。[控件样式](src/ui/components/control.css)统一尺寸和交互反馈。同一组控件共用一档尺寸，工具栏和表单用默认尺寸，密集区域用 `sm`。仅含图标时使用 `iconOnly`，保留可访问名称。
 
-例如，[TableHeader](src/ui/components/table.tsx)统一表头底色，固定列与表头的交点保持不透明。正文行高取决于要比较的内容，由相应的业务组件管理。
+- [Tabs](src/ui/components/tabs.tsx) 切换内容范围，用高亮笔标出当前页签。长译文保持单行，允许横向滚动，键盘切换时让焦点项完整可见。
+- [ToggleGroup](src/ui/components/toggle-group.tsx) 切换同一内容的展示方式或局部选项。选项较多时用 [Select](src/ui/components/select.tsx) 收起列表。
+- [Button](src/ui/components/button.tsx) 执行操作，默认透明。主要操作用 `primary`，有破坏性的操作用 `destructive`。可输入文字的区域保留常驻底色。
 
-在同一组结果中切换范围时，可用 [TabsList](src/ui/components/tabs.tsx) 的 `marker` 变体，以高亮笔标出当前范围。长译文保持单行，允许横向滚动，键盘切换时让当前项完整可见。
+[TableHeader](src/ui/components/table.tsx) 统一表头底色，固定列与表头的交点保持不透明。正文行高取决于要比较的内容，由相应的业务组件管理。
 
 ## 业务组件
 

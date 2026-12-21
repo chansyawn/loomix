@@ -86,7 +86,7 @@ export function BlendPanel({
               {m.fertilizer_ingredient_limit({ count, max: blend.maxIngredients })}
             </span>
           </h2>
-          <Button variant="ghost" size="sm" disabled={!selected.length} onClick={onClear}>
+          <Button size="sm" disabled={!selected.length} onClick={onClear}>
             <Trash2Icon />
             {m.clear_ingredients()}
           </Button>
@@ -111,8 +111,8 @@ export function BlendPanel({
                     />
                   </div>
                   <Button
-                    size="icon-sm"
-                    variant="secondary"
+                    iconOnly
+                    size="sm"
                     aria-label={m.blend_less({ name: source.name })}
                     onClick={() => onChange({ ...item, count: item.count - 1 })}
                   >
@@ -125,8 +125,8 @@ export function BlendPanel({
                     onChange={(next) => onChange({ ...item, count: next })}
                   />
                   <Button
-                    size="icon-sm"
-                    variant="secondary"
+                    iconOnly
+                    size="sm"
                     aria-label={m.blend_more({ name: source.name })}
                     disabled={count >= blend.maxIngredients}
                     onClick={() => onChange({ ...item, count: item.count + 1 })}
@@ -134,8 +134,8 @@ export function BlendPanel({
                     <PlusIcon />
                   </Button>
                   <Button
-                    size="icon-sm"
-                    variant="ghost"
+                    iconOnly
+                    size="sm"
                     aria-label={m.remove_filter({ label: source.name })}
                     onClick={() => onChange({ ...item, count: 0 })}
                   >
@@ -317,6 +317,7 @@ function IngredientQuantity({
   const [empty, setEmpty] = useState(false);
   return (
     <Input
+      size="sm"
       type="text"
       inputMode="numeric"
       pattern="[0-9]*"

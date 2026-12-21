@@ -59,6 +59,7 @@ export function RelationGrid({
         <>
           {searchable && (
             <SearchInput
+              size="sm"
               className="order-last w-full @xl:order-0 @xl:w-52"
               ariaLabel={`${m.search()} · ${title}`}
               placeholder={m.search()}
@@ -75,7 +76,6 @@ export function RelationGrid({
               className={visibilityForCount(items.length)?.toggle}
               type="button"
               size="sm"
-              variant="ghost"
               aria-label={`${toggleLabel}${title}`}
               aria-expanded={expanded}
               aria-controls={contentId}

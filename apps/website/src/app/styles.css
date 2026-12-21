@@ -5,6 +5,7 @@
 @import "./scrollbar.css";
 @import "./cursors.css";
 @import "./journal.css";
+@import "../ui/components/control.css";
 @import "../features/site-shell/site-layout.css";
 @import "../features/site-shell/sidebar.css";
 @import "../features/site-shell/header.css";
@@ -80,6 +81,9 @@ body {
   --ring: #855715;
   --paper-dot: #b3863a26;
   --marker: #ffda79bf;
+  --control-hover: var(--secondary);
+  --control-pressed: var(--pressed);
+  --control-selected: var(--marker);
   --sticker-edge: #fff;
   --sticker-shadow: #81522138;
   --radius: 0.75rem;
@@ -106,6 +110,8 @@ body {
   --ring: var(--primary);
   --paper-dot: #ffda8a14;
   --marker: #98652e99;
+  --control-pressed: #625142;
+  --control-selected: #765025;
   --sticker-edge: #e5d5b6;
   --sticker-shadow: #160e0970;
   --sidebar: #211d1b;

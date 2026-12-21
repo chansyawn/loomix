@@ -83,8 +83,7 @@ export function FlowerBreedingViewport({
         className="flex flex-wrap items-center justify-end gap-1"
       >
         <Button
-          variant="ghost"
-          size="icon-lg"
+          iconOnly
           type="button"
           title={m.zoom_in()}
           aria-label={m.zoom_in()}
@@ -94,8 +93,7 @@ export function FlowerBreedingViewport({
           <ZoomInIcon aria-hidden="true" />
         </Button>
         <Button
-          variant="ghost"
-          size="icon-lg"
+          iconOnly
           type="button"
           title={m.zoom_out()}
           aria-label={m.zoom_out()}
@@ -105,8 +103,7 @@ export function FlowerBreedingViewport({
           <ZoomOutIcon aria-hidden="true" />
         </Button>
         <Button
-          variant={manualScale === undefined ? "secondary" : "ghost"}
-          size="icon-lg"
+          iconOnly
           type="button"
           title={m.fit_width()}
           aria-label={m.fit_width()}

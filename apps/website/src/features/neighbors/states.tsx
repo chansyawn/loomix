@@ -47,7 +47,7 @@ export function NeighborNotFound() {
     <PageNotFound
       title={m.neighbor_not_found()}
       action={
-        <Button nativeButton={false} render={<NeighborsReturnLink />}>
+        <Button variant="primary" nativeButton={false} render={<NeighborsReturnLink />}>
           {m.back_to_neighbors()}
         </Button>
       }

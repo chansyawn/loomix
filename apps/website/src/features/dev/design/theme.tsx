@@ -37,6 +37,15 @@ function Journal() {
         </span>
       ),
     },
+    {
+      name: "journal-pill",
+      sample: (
+        <span className="relative isolate inline-flex h-8 items-center px-3">
+          <span className="absolute inset-0 -z-10 bg-(--control-selected) journal-pill" />
+          {m.filter()}
+        </span>
+      ),
+    },
     { name: "journal-sticker", sample: <SiteMark className="size-16" /> },
     {
       name: "journal-sticker-lg",
@@ -55,7 +64,7 @@ function Journal() {
   ];
   return (
     <Section title={m.design_journal()}>
-      <div className="grid grid-cols-2 gap-3 @xl/page:grid-cols-4 @5xl/page:grid-cols-8">
+      <div className="grid grid-cols-2 gap-3 @sm/page:grid-cols-3 @5xl/page:grid-cols-9">
         {effects.map(({ name, sample }) => (
           <figure
             key={name}
