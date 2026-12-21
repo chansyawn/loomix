@@ -172,7 +172,7 @@ export function BlendPanel({
               <SelectTrigger aria-labelledby="fertilizer-farming-level">
                 <SelectValue>{m.number_level({ level })}</SelectValue>
               </SelectTrigger>
-              <SelectContent className="w-max min-w-(--anchor-width)">
+              <SelectContent>
                 <SelectGroup>
                   {levels.map((entry) => (
                     <SelectItem value={entry} key={entry}>

@@ -67,7 +67,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
                       render={
                         <Link
                           data-sidebar="menu-button"
-                          data-active={activePath === to ? "" : undefined}
+                          aria-current={activePath === to ? "page" : undefined}
                           to={to}
                           {...linkPressProps}
                           activeOptions={{

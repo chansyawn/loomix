@@ -22,7 +22,7 @@ export function TableToggle({ className, ...props }: TogglePrimitive.Props) {
   return (
     <Toggle
       className={cn(
-        "flex h-auto min-h-8 w-full rounded-md px-0 before:rounded-[inherit] before:mask-none focus-visible:-outline-offset-2",
+        "flex h-auto min-h-8 w-full px-0 [--shape-radius:var(--radius-md)] focus-visible:-outline-offset-2",
         className,
       )}
       {...props}

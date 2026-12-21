@@ -23,7 +23,7 @@ export function FlowersPage({
         <div className="flex min-w-0 flex-col gap-4">
           <ToggleGroup
             aria-label={m.flower_species()}
-            className="-mx-2 max-w-[calc(100%+1rem)] flex-wrap"
+            className="max-w-full flex-wrap"
             value={[String(selected.id)]}
             onValueChange={([value]) => {
               if (value) onSelect(Number(value));

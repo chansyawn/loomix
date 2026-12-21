@@ -5,8 +5,8 @@ import { SidebarToolButton } from "@/features/site-shell/sidebar-tool-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/ui/components/dropdown-menu";
 import { languageNames, locales } from "./locales";
@@ -19,18 +19,21 @@ export function LocaleSwitch() {
       <DropdownMenuTrigger render={<SidebarToolButton label={label} />}>
         <LanguagesIcon aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" className="w-max">
-        <DropdownMenuGroup>
+      <DropdownMenuContent side="top" align="start">
+        <DropdownMenuRadioGroup
+          aria-label={m.language()}
+          value={current}
+          onValueChange={(value: unknown) => {
+            const next = locales.find((locale) => locale === value);
+            if (next && next !== current) void setLocale(next);
+          }}
+        >
           {locales.map((locale) => (
-            <DropdownMenuItem
-              key={locale}
-              disabled={locale === current}
-              onClick={() => setLocale(locale)}
-            >
+            <DropdownMenuRadioItem key={locale} value={locale} closeOnClick>
               <span lang={locale}>{languageNames[locale]}</span>
-            </DropdownMenuItem>
+            </DropdownMenuRadioItem>
           ))}
-        </DropdownMenuGroup>
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

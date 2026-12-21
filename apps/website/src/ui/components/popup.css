@@ -1,0 +1,66 @@
+@utility popup-surface {
+  @apply origin-(--transform-origin) bg-popover text-popover-foreground duration-100 outline-hidden;
+  @apply data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95;
+  @apply data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2;
+  @apply data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2;
+  border-radius: var(--radius-xl) var(--radius-lg) / var(--radius-lg) var(--radius-xl);
+  box-shadow:
+    0 2px 4px var(--popover-shadow),
+    0 8px 24px var(--popover-shadow);
+
+  @media (prefers-reduced-motion: reduce) {
+    &:is([data-open], [data-closed]) {
+      animation: none;
+    }
+  }
+}
+
+@utility control-option {
+  @apply journal-shape flex items-center gap-2 text-sm outline-hidden select-none;
+  @apply [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
+
+  @media (hover: hover) {
+    &:where(a:not([role="menuitem"])):hover {
+      --fill: var(--control-hover);
+    }
+  }
+
+  &:is(
+    [data-highlighted],
+    [data-popup-open],
+    [data-open],
+    :where([data-slot="command-item"])[aria-selected="true"]
+  ) {
+    --fill: var(--control-hover);
+
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  &:focus-visible {
+    @apply control-focus;
+    outline-offset: -2px;
+  }
+
+  @variant pressed {
+    --fill: var(--control-pressed);
+  }
+
+  &:is([data-disabled=""], [data-disabled="true"], [aria-disabled="true"]) {
+    @apply pointer-events-none opacity-50;
+  }
+}
+
+@utility menu-option {
+  @apply control-option min-h-8 cursor-default px-2 py-1.5 wrap-anywhere data-inset:pl-7;
+
+  &[data-variant="destructive"] {
+    color: var(--destructive);
+
+    &[data-highlighted] {
+      --fill: color-mix(in oklab, var(--destructive) 12%, var(--popover));
+    }
+  }
+}

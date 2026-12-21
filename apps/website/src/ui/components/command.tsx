@@ -70,7 +70,7 @@ function CommandInput({
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex h-11 min-w-0 items-center gap-2 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-muted pr-1.5 pl-3"
+      className="control-field flex min-w-0 items-center gap-2 pr-1.5 pl-3 [--control-size:--spacing(11)]"
     >
       <SearchIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       <CommandPrimitive.Input
@@ -150,7 +150,7 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex min-h-12 cursor-pointer items-center gap-2 rounded-[1rem_0.75rem_1rem_0.75rem/0.75rem_1rem_0.75rem_1rem] px-3 py-1 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-muted [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/command-item control-option min-h-12 cursor-pointer px-3 py-1",
         className,
       )}
       {...props}

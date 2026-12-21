@@ -1,4 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
+import { CheckIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { PageNavigationAction } from "@/features/site-shell/header-action";
 import {
@@ -17,7 +18,7 @@ export function DetailNavMenu({ toc }: { toc: DetailTocEntry[] }) {
       <DropdownMenuTrigger data-detail-menu="" render={<PageNavigationAction />} />
       <DropdownMenuContent
         align="end"
-        className="max-h-[min(60dvh,var(--available-height))] w-64 max-w-(--available-width) overscroll-contain"
+        className="max-h-[min(60dvh,var(--available-height))] w-64 overscroll-contain"
       >
         {toc.map(({ id, title, current }) => (
           <Menu.LinkItem
@@ -25,9 +26,10 @@ export function DetailNavMenu({ toc }: { toc: DetailTocEntry[] }) {
             label={title}
             render={<DetailSectionLink section={id} currentSection={current} />}
             closeOnClick
-            className={`${linkClass} data-highlighted:bg-muted/60 data-highlighted:text-foreground`}
+            className="menu-option min-h-9 cursor-pointer justify-between data-current:font-medium"
           >
             {title}
+            {current && <CheckIcon aria-hidden="true" />}
           </Menu.LinkItem>
         ))}
       </DropdownMenuContent>

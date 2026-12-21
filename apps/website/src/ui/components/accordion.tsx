@@ -31,7 +31,7 @@ function AccordionTrigger({
 }: AccordionPrimitive.Trigger.Props & { action?: ReactNode; inline?: boolean }) {
   return (
     <div
-      className={cn("flex min-w-0 items-center gap-3", !inline && "relative min-h-12 px-4 py-3")}
+      className={cn("flex min-w-0 items-center gap-3", !inline && "relative min-h-12 px-4 py-2")}
     >
       <AccordionPrimitive.Header className="min-w-0 flex-1">
         <AccordionPrimitive.Trigger

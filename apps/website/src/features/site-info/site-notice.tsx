@@ -113,7 +113,7 @@ export function SiteNoticePopover() {
         side="top"
         align="start"
         sideOffset={8}
-        className="max-h-(--available-height) w-[min(24rem,var(--available-width))] overflow-y-auto"
+        className="max-h-(--available-height) w-96 overflow-y-auto"
       >
         <SiteNoticeSections />
       </PopoverContent>

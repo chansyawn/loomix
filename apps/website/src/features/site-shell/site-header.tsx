@@ -81,18 +81,11 @@ function HeaderBreadcrumb({ activePath, pageTitle, detailTitle, ReturnLink }: Na
             align="start"
             size="sm"
             aria-label={m.breadcrumb()}
-            className="max-h-(--available-height) w-fit max-w-(--available-width) min-w-40 overflow-y-auto overscroll-contain"
+            className="max-h-(--available-height) w-fit min-w-40 overflow-y-auto overscroll-contain"
           >
             {group && <p className={cn(pathRow, "text-muted-foreground")}>{group.title}</p>}
             {ReturnLink && (
-              <ReturnLink
-                className={cn(
-                  pathRow,
-                  "rounded-lg outline-hidden hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                )}
-              >
-                {parentTitle}
-              </ReturnLink>
+              <ReturnLink className={cn(pathRow, "control-option")}>{parentTitle}</ReturnLink>
             )}
             <p className={cn(pathRow, "justify-between font-medium")} aria-current="page">
               {title}

@@ -60,7 +60,7 @@ export function RelationIconGroup<Item extends RelationIcon>({
           <PopoverTrigger render={<Button size="sm" />}>+{remaining}</PopoverTrigger>
         )}
       </div>
-      <PopoverContent className="max-h-(--available-height) w-88 max-w-(--available-width)">
+      <PopoverContent className="max-h-(--available-height) w-88">
         <PopoverTitle>
           {label} · {items.length}
         </PopoverTitle>

@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { useState, type RefObject } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/ui/components/command";
-import { revealTab, Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { SearchThumbnail } from "./thumbnail";
 import { useResource } from "@/features/resources/use-resource";
 import { loadSearchImages, loadSearchRows, searchImage } from "./data";
@@ -43,7 +43,6 @@ export function SearchPanel({
       <TabsList
         aria-label={m.search_scope()}
         activateOnFocus
-        className="mx-0 w-full"
         onKeyDown={(event) => {
           if (event.key !== "Escape") event.stopPropagation();
         }}
@@ -52,9 +51,7 @@ export function SearchPanel({
           <TabsTrigger
             key={value}
             value={value}
-            onFocus={(event) => revealTab(event.currentTarget)}
             onClick={(event) => {
-              revealTab(event.currentTarget);
               if (event.detail > 0) input.current?.focus({ preventScroll: true });
             }}
           >

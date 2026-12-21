@@ -98,7 +98,8 @@ function FilterOptions<K extends string>({
         <span>{label}</span>
         {selectedCount > 0 && (
           <Badge variant="secondary">
-            {m.selected()} {formatCount(selectedCount)}
+            <span className="sr-only">{m.selected()} </span>
+            {formatCount(selectedCount)}
           </Badge>
         )}
       </AccordionTrigger>

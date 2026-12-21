@@ -6,6 +6,7 @@
 @import "./cursors.css";
 @import "./journal.css";
 @import "../ui/components/control.css";
+@import "../ui/components/popup.css";
 @import "../features/site-shell/site-layout.css";
 @import "../features/site-shell/sidebar.css";
 @import "../features/site-shell/header.css";
@@ -63,7 +64,8 @@ body {
   --foreground: #503921;
   --card: #fffdf6;
   --card-foreground: var(--foreground);
-  --popover: var(--card);
+  --popover: #fcf4df;
+  --popover-shadow: #6b48151f;
   --popover-foreground: var(--foreground);
   --primary: #49321f;
   --primary-foreground: var(--card);
@@ -96,6 +98,7 @@ body {
   --foreground: #fff1d8;
   --card: #3a322d;
   --popover: #423831;
+  --popover-shadow: #140e0a52;
   --primary: #ffcb68;
   --primary-foreground: #251d14;
   --secondary: #514438;

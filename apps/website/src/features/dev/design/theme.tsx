@@ -20,32 +20,20 @@ function Journal() {
       sample: <span className="journal-marker font-heading text-lg font-bold">{m.nav_home()}</span>,
     },
     {
-      name: "journal-stroke",
+      name: "journal-shape",
       sample: (
-        <span className="relative isolate px-4 py-2 font-medium">
-          <span className="absolute inset-0 -z-10 bg-(--marker) journal-stroke" />
-          {m.nav_plants()}
-        </span>
+        <div className="flex flex-wrap items-center justify-center gap-1 text-sm font-medium *:[--fill:var(--control-selected)]">
+          <span className="journal-shape grid size-8 place-items-center [--shape-radius:50%]">
+            <SproutIcon className="size-4" aria-hidden="true" />
+          </span>
+          <span className="journal-shape px-3 py-1.5 [--shape-radius:1rem]">{m.filter()}</span>
+          <span className="journal-shape px-3 py-1 [--shape-radius:var(--radius-sm)]">
+            {m.nav_plants()}
+          </span>
+        </div>
       ),
     },
-    {
-      name: "journal-spot",
-      sample: (
-        <span className="relative isolate p-3">
-          <span className="absolute inset-0 -z-10 bg-(--marker) journal-spot" />
-          <SproutIcon aria-hidden="true" />
-        </span>
-      ),
-    },
-    {
-      name: "journal-pill",
-      sample: (
-        <span className="relative isolate inline-flex h-8 items-center px-3">
-          <span className="absolute inset-0 -z-10 bg-(--control-selected) journal-pill" />
-          {m.filter()}
-        </span>
-      ),
-    },
+    { name: "popup-surface", sample: <span className="h-16 w-24 popup-surface" /> },
     { name: "journal-sticker", sample: <SiteMark className="size-16" /> },
     {
       name: "journal-sticker-lg",
@@ -64,13 +52,13 @@ function Journal() {
   ];
   return (
     <Section title={m.design_journal()}>
-      <div className="grid grid-cols-2 gap-3 @sm/page:grid-cols-3 @5xl/page:grid-cols-9">
+      <div className="grid grid-cols-2 gap-3 @lg/page:grid-cols-4 @5xl/page:grid-cols-8">
         {effects.map(({ name, sample }) => (
           <figure
             key={name}
             className="flex min-w-0 flex-col items-center gap-2 text-center wrap-anywhere"
           >
-            <div className="grid min-h-18 place-items-center">{sample}</div>
+            <div className="grid min-h-18 min-w-0 place-items-center">{sample}</div>
             <figcaption className="font-mono text-xs text-muted-foreground">{name}</figcaption>
           </figure>
         ))}

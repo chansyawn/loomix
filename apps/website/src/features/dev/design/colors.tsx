@@ -24,6 +24,7 @@ const tokens = [
   "control-hover",
   "control-pressed",
   "control-selected",
+  "popover-shadow",
   "paper-dot",
   "sticker-edge",
   "sticker-shadow",
