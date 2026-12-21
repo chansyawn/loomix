@@ -3,6 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import { linkPressProps } from "@/features/entry-relations/links";
 import { cardTitle } from "@/features/wiki-pages/list-page/card-styles";
 import { desktopApps } from "./desktop-items";
+import { AppIcon } from "@/features/site-shell/app-icon";
 import styles from "./home.module.css";
 
 export function DesktopGrid() {
@@ -17,15 +18,14 @@ export function DesktopGrid() {
           {...linkPressProps}
           className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl text-center font-heading text-xs font-semibold text-balance wrap-anywhere hyphens-auto outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring @min-[30rem]/desktop:text-sm"
         >
-          <span
-            className={`${styles.art} size-14 shadow-paper group-pressed:shadow-none motion-safe:transition-[translate,box-shadow] motion-safe:group-hover:translate-y-[-3px] motion-safe:group-pressed:translate-y-px @sm/desktop:size-16 @lg/desktop:size-18 @2xl/desktop:size-20`}
-          >
-            {item.artwork ? (
-              <img src={item.artwork} alt="" className="size-full object-contain" />
-            ) : (
-              <item.icon aria-hidden="true" />
-            )}
-          </span>
+          {item.artwork ? (
+            <AppIcon
+              artwork={item.artwork}
+              className="size-14 border-2 shadow-paper group-pressed:shadow-none motion-safe:transition-[translate,box-shadow] motion-safe:group-hover:translate-y-[-3px] motion-safe:group-pressed:translate-y-px @sm/desktop:size-16 @lg/desktop:size-18 @2xl/desktop:size-20"
+            />
+          ) : (
+            <item.icon aria-hidden="true" />
+          )}
           <span className={`${cardTitle} max-w-full group-pressed:text-link`}>{item.title}</span>
         </Link>
       ))}

@@ -106,12 +106,3 @@
     display: none;
   }
 }
-
-.art {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 2px solid var(--sticker-edge);
-  border-radius: 31%;
-  background: var(--secondary);
-}

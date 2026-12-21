@@ -8,7 +8,7 @@ import { appArtwork } from "@/features/site-shell/app-artwork";
 it("所有工具在首页与搜索中都有彩色应用图标", () => {
   for (const tool of toolsNavigation.items) {
     expect(appArtwork(tool.to)).toBeTruthy();
-    expect(desktopApps().find((item) => item.to === tool.to)?.artwork).toBe(appArtwork(tool.to));
+    expect(desktopApps().find((item) => item.to === tool.to)?.artwork).toEqual(appArtwork(tool.to));
   }
 });
 
@@ -46,6 +46,13 @@ it("万象收藏进入全部，各子分类独立进入对应页面", () => {
 it("服饰入口使用服饰路由和对应插图", () => {
   expect(desktopApps().find((app) => app.to === "/clothing")).toMatchObject({
     title: "服饰",
-    artwork: expect.stringContaining("clothing.webp"),
+    artwork: { src: expect.stringContaining("clothing.webp") },
   });
+});
+
+it("每个首页入口都有对应的透明插图和底色", () => {
+  for (const app of desktopApps()) {
+    expect(app.artwork?.src).toContain(`${app.to}.webp`);
+    expect(app.artwork?.color).toBeTruthy();
+  }
 });
