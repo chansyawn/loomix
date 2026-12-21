@@ -2,7 +2,15 @@
 
 > An unofficial multilingual wiki and toolkit for Petit Planet.
 
-AI agents and developers are welcome to explore, index and retrieve public content. No account or API key is required.
+Everyone, including AI agents, is welcome to use the data for tools, guides, research and analysis. Download one complete JSON file for your language instead of scraping individual pages. No account or API key is required.
+
+## Using the data
+
+1. Choose a language below or find its `locale` in the [dataset index]({{indexUrl}}). Save a local copy. The download links follow the current release and may redirect.
+2. For large files, extract only what you need before passing data to an AI model. For example, run `jq '.hairDyeing' dataset.json` to get hair colors and formulas.
+3. Import the result as static data. The structure changes as the website evolves, so we recommend against fetching these URLs at application runtime. Check the [schema]({{schemaUrl}}) and test your import before replacing a snapshot.
+
+For reproducible results, save the index and schema from the same release, download the selected entry’s `versionUrl`, and verify the file against its `sha256`.
 
 ## Resources
 
@@ -17,8 +25,6 @@ AI agents and developers are welcome to explore, index and retrieve public conte
 - Data revision: {{dataRevision}}
 - Resource revision: {{resourceRevision}}
 - Dataset format: {{formatVersion}}{{published}}
-
-Each link downloads the complete JSON dataset for one language and follows the current release. To reproduce results, save the index and schema together and use the index’s `versionUrl` and `sha256`.
 
 {{downloads}}
 
@@ -35,6 +41,6 @@ Each link downloads the complete JSON dataset for one language and follows the c
 
 ## Rights
 
-Loomix dedicates its rights in original data and compilations to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This includes commercial use and model training without attribution.
+Loomix dedicates its copyright and related rights in original site content, data and compilations to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). You may adapt, share and use this material commercially or for model training. Credit to [Loomix]({{origin}}/) is appreciated but never required.
 
-Game content and other third-party materials remain subject to their respective owners’ rights. Other original site content is available under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) unless otherwise stated.
+Game text, images and other third-party materials remain subject to their owners’ rights, even when included in a dataset. CC0 does not affect trademark rights.

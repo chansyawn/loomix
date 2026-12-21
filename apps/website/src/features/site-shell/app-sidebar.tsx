@@ -6,7 +6,7 @@ import { linkPressProps } from "@/features/entry-relations/links";
 import { InstallAppButton, useAppInstall } from "@/features/install-app/install-app-button";
 import { LocaleSwitch } from "@/features/localization/locale-switch";
 import { SiteMark } from "@/features/site-info/site-mark";
-import { SiteNoticePopover } from "@/features/site-info/site-notice";
+import { SiteNoticeDialog } from "@/features/site-info/site-notice";
 import { ThemeModeButton } from "@/features/theme/theme-mode-button";
 import { navigationGroups, homeItem, primaryNavigation } from "./navigation";
 import { ScrollableMenu } from "./scrollable-menu";
@@ -101,7 +101,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
           <LocaleSwitch />
           <ThemeModeButton />
           {appInstall && <InstallAppButton {...appInstall} />}
-          <SiteNoticePopover />
+          <SiteNoticeDialog />
           <SidebarToolButton
             label="GitHub"
             nativeButton={false}
