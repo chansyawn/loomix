@@ -14,29 +14,17 @@ export const tabs = (): PageTab<View>[] => [
   { value: "stocks", label: m.plant_stocks(), icon: <Flower2Icon /> },
 ];
 export function listPresentation(view: View) {
-  const entry = {
-    items: {
-      searchLabel: m.plant_search_name(),
-      placeholder: m.plant_query_placeholder(),
-    },
-    series: {
-      searchLabel: m.series_search_name(),
-      placeholder: m.series_query_placeholder(),
-    },
-    seeds: {
-      searchLabel: m.seed_search(),
-      placeholder: m.seed_placeholder(),
-    },
-    stocks: {
-      searchLabel: m.plant_stock_search(),
-      placeholder: m.plant_stock_placeholder(),
-    },
-  }[view];
+  const searchLabel = {
+    items: m.plant_search_name,
+    series: m.series_search_name,
+    seeds: m.seed_search,
+    stocks: m.plant_stock_search,
+  }[view]();
   return {
     title: title(),
     tabs: tabs(),
     options: sortOptions(view),
-    ...entry,
+    searchLabel,
     ...(view === "series" ? collectionDisplayPresentation : itemDisplayPresentation()),
   };
 }

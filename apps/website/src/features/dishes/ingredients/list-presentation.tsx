@@ -9,9 +9,6 @@ export const ingredientListPresentation = {
     get searchLabel() {
       return m.ingredient_search();
     },
-    get placeholder() {
-      return m.ingredient_hint();
-    },
   },
   ...itemDisplayPresentation(),
 };

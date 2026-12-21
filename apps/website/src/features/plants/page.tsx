@@ -26,7 +26,7 @@ export function PlantsPage({
       search={search}
       onSearchChange={onSearchChange}
       emptyQuery={emptyQuery}
-      count={(view) => data.viewCounts[view]}
+      hasEntries={data.rows.length > 0}
       result={queryPlants(data, search)}
       columns={plantsTableColumns(search.view, data)}
       renderCard={(row) => {

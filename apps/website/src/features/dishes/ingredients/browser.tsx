@@ -2,7 +2,6 @@ import { type ListLayout } from "@/features/wiki-pages/list-page/layout";
 import { m } from "@/paraglide/messages.js";
 import type { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filters/filter-panel";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
@@ -43,6 +42,7 @@ export function IngredientsBrowser({
   return (
     <>
       <ListToolbar
+        summary={{ total: result.items.length, chips, onClear: clearFilters }}
         {...ingredientListPresentation.toolbar}
         query={query.q}
         onQueryChange={(q, replace) => onQueryChange({ q }, replace)}
@@ -54,12 +54,12 @@ export function IngredientsBrowser({
             groups={groups}
             query={normalizedQuery}
             total={result.items.length}
+            selectedCount={chips.length}
             onFilter={filter}
             onClear={clearFilters}
           />
         }
       />
-      <ListResultsSummary total={result.items.length} chips={chips} onClear={clearFilters} />
       <ListResults
         layout={layoutState.layout}
         resultKey={JSON.stringify(normalizedQuery)}

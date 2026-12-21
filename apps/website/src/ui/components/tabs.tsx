@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, type ComponentProps } from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cn } from "cn";
+import { revealHorizontalItem } from "../lib/reveal-horizontal-item";
 
 export function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
   return (
@@ -10,21 +11,6 @@ export function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
       {...props}
     />
   );
-}
-
-function revealTab(tab: HTMLElement) {
-  const list = tab.parentElement;
-  if (!list || list.hasAttribute("data-vertical")) return;
-  const width = list.clientWidth;
-  if (!width || list.scrollWidth <= width) return;
-  const left = tab.offsetLeft;
-  const right = left + tab.offsetWidth;
-  const inset = Math.min(
-    Number.parseFloat(getComputedStyle(list).scrollPaddingLeft) || 0,
-    Math.max(0, (width - tab.offsetWidth) / 2),
-  );
-  if (tab.offsetWidth > width || left < list.scrollLeft + inset) list.scrollLeft = left - inset;
-  else if (right > list.scrollLeft + width - inset) list.scrollLeft = right - width + inset;
 }
 
 export function TabsList({ className, ref, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
@@ -38,7 +24,7 @@ export function TabsList({ className, ref, ...props }: ComponentProps<typeof Tab
       const tab =
         list.querySelector<HTMLElement>('[role="tab"]:focus-visible') ??
         list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-      if (tab) revealTab(tab);
+      if (tab) revealHorizontalItem(tab);
     };
     const resize = new ResizeObserver(revealCurrent);
     resize.observe(list);
@@ -78,11 +64,12 @@ export function TabsTrigger({ className, onClick, onFocus, ...props }: TabsPrimi
       data-slot="tabs-trigger"
       className={cn("control-action flex-none data-vertical:justify-start", className)}
       onFocus={(event) => {
-        if (event.currentTarget.matches(":focus-visible")) revealTab(event.currentTarget);
+        if (event.currentTarget.matches(":focus-visible"))
+          revealHorizontalItem(event.currentTarget);
         onFocus?.(event);
       }}
       onClick={(event) => {
-        revealTab(event.currentTarget);
+        revealHorizontalItem(event.currentTarget);
         onClick?.(event);
       }}
       {...props}

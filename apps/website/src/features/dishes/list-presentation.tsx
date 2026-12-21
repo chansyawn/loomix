@@ -12,18 +12,9 @@ export const tabs = (): PageTab<View>[] => [
   { value: "series", label: m.dish_series(), icon: <LayersIcon /> },
 ];
 export function listPresentation(view: DishView) {
-  const entry = {
-    items: {
-      searchLabel: m.dish_search_name(),
-      placeholder: m.dish_query_placeholder(),
-    },
-    series: {
-      searchLabel: m.series_search_name(),
-      placeholder: m.series_query_placeholder(),
-    },
-  }[view];
+  const searchLabel = view === "items" ? m.dish_search_name() : m.series_search_name();
   return {
-    ...entry,
+    searchLabel,
     ...(view === "items" ? itemDisplayPresentation() : collectionDisplayPresentation),
   };
 }

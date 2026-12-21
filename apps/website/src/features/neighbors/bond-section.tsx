@@ -77,7 +77,7 @@ export function NeighborBondSection({ levels }: { levels: BondLevel[] }) {
                 {row.unlocks.map((unlock, index) => (
                   <div key={index}>
                     <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-medium">
-                      {unlock.personal && <Badge>{m.exclusive()}</Badge>}
+                      {unlock.personal && <Badge variant="primary">{m.exclusive()}</Badge>}
                       <span>{unlock.name ?? m.unnamed_ability()}</span>
                     </div>
                     {unlock.description && (

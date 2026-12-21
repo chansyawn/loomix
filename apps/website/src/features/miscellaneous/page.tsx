@@ -24,7 +24,7 @@ export function MiscellaneousPage({
       search={search}
       onSearchChange={onSearchChange}
       emptyQuery={emptyQuery}
-      count={(view) => data[view].length}
+      hasEntries={data[search.view].length > 0}
       result={queryMiscellaneous(data[search.view], search)}
       columns={miscellaneousTableColumns()}
       renderCard={(row) => (

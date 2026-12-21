@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { listFilterChips } from "./filter-chips";
 import type { FilterGroup } from "./filter-types";
+import { missing } from "./search-fields";
 
 const treeGroup: FilterGroup<"tags"> = {
   key: "tags",
@@ -61,6 +62,47 @@ function renderChips(selected: string[]) {
 }
 
 describe("filter chips", () => {
+  it("简写可独立理解的选项，保留数值和缺失值的分组信息", () => {
+    const groups: FilterGroup<"rarities" | "flowerColors" | "series" | "harvestCounts">[] = [
+      {
+        key: "rarities",
+        label: "稀有度",
+        options: [
+          { value: "0", label: "普通" },
+          { value: missing, label: "无" },
+        ],
+      },
+      { key: "flowerColors", label: "花色", options: [{ value: "22", label: "红色" }] },
+      { key: "series", label: "所属系列", options: [{ value: "13", label: "小麦" }] },
+      { key: "harvestCounts", label: "收获茬数", options: [{ value: "3", label: "3" }] },
+    ];
+    const chips = listFilterChips(
+      groups,
+      { rarities: ["0", missing], flowerColors: ["22"], series: ["13"], harvestCounts: ["3"] },
+      () => {},
+    );
+    expect(chips.map((chip) => chip.shortLabel ?? chip.label)).toEqual([
+      "普通",
+      "稀有度：无",
+      "红色",
+      "小麦",
+      "收获茬数：3",
+    ]);
+    expect(chips[0].label).toBe("稀有度：普通");
+  });
+
+  it("不同分组同时选中同名选项时显示完整分组", () => {
+    const groups: FilterGroup<"colors" | "sets">[] = [
+      { key: "colors", label: "颜色", options: [{ value: "1", label: "薄荷绿" }] },
+      { key: "sets", label: "套装", options: [{ value: "2", label: "薄荷绿" }] },
+    ];
+    const chips = listFilterChips(groups, { colors: ["1"], sets: ["2"] }, () => {});
+    expect(chips.map((chip) => chip.shortLabel ?? chip.label)).toEqual([
+      "颜色：薄荷绿",
+      "套装：薄荷绿",
+    ]);
+  });
+
   it("shows only the highest fully selected tree node", () => {
     const { chips } = renderChips([
       "vegetarian",

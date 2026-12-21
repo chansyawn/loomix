@@ -31,6 +31,7 @@
 - [Tabs](src/ui/components/tabs.tsx) 切换内容范围，用高亮笔标出当前页签。横向页签默认单行，空间不足时由 `TabsList` 滚动并提示隐藏内容。切换或调整宽度时，优先露出键盘焦点项，其次是选中项。
 - [ToggleGroup](src/ui/components/toggle-group.tsx) 切换同一内容的展示方式或局部选项。选项较多时用 [Select](src/ui/components/select.tsx) 收起列表。
 - [Button](src/ui/components/button.tsx) 执行操作，默认透明。主要操作用 `primary`，有破坏性的操作用 `destructive`。可输入文字的区域保留常驻底色。
+- [Badge](src/ui/components/badge.tsx) 标记属性、计数和已选条件，默认浅底，需强调时用 `primary`。静态标签只展示信息。整枚可操作时用 `render` 渲染链接或按钮，保留紧凑的底色和完整的点击区。可移除的标签在末尾显示 ×，点击整枚即可移除。
 - [小型浮层](src/ui/components/popup.css)共用暖纸底色、轻微不规则圆角和柔和投影。菜单选项与搜索结果用浅底色标出鼠标或键盘当前指向的行。单选和多选菜单用勾号标识已选值，移动焦点时保留勾号。
 
 [TableHeader](src/ui/components/table.tsx) 统一表头底色，固定列与表头的交点保持不透明。正文行高取决于要比较的内容，由相应的业务组件管理。
@@ -40,7 +41,8 @@
 不同页面展示同一种内容或提供同一种操作时，优先复用对应的业务组件。阅读任务或数据形态确实不同时，再由功能页处理差异。
 
 - **跳转**　详情之间用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源。纯文字链接复用 `textLinkClass`，标签用 `TagLink`，图文条目用 [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx)。同一组内容中，指向同一目的地的元素合并为一个可聚焦入口。
-- **筛选**　用[列表工具栏](src/features/wiki-pages/list-page/toolbar.tsx)组织搜索、筛选与视图切换。网格和表格共用筛选结果，切换视图时保留筛选条件。
+- **列表操作**　[列表工具栏](src/features/wiki-pages/list-page/toolbar.tsx)把搜索和筛选放在一起，排序和视图切换靠右。窄屏先收起按钮文字，空间仍不足时让搜索框独占一行。页签只区分内容范围，网格和表格共享查询条件和排序。
+- **结果摘要**　操作栏下方常驻[单行摘要](src/features/wiki-pages/list-page/filter-summary.tsx)，左侧显示结果数，中间的已选条件可以横向滚动，有条件时右侧显示清除按钮。加载、增删条件和结果为空时，列表起始位置保持稳定。标签能独立理解时只显示名称，数值、缺失值和层级分类保留必要的上下文。清除筛选保留搜索词和排序。
 - **混合列表**　对照[搜索缩略图](src/features/global-search/thumbnail.tsx)，统一预留图片区，让名称对齐。物品和友邻用小贴纸，系列优先展示成员图，场景插画保留原比例并沿画面加细描边，工具复用首页的彩色应用图标。缺图时保留空位。
 - **表格**　[结果表格](src/features/wiki-pages/list-page/results-table.tsx)让正文、加载占位和虚拟滚动估算共用基准行高。多行报价和较长的译文可以撑开行，避免截掉区分条目所需的信息。
 - **网格**　[网格布局](src/features/wiki-pages/list-page/grid-layout.ts)统一列数和间距。同类卡片共用图像比例和标题预留区，骨架与正文尺寸一致。对照[物品卡片](src/features/omnidex/display/item-display-card.tsx)，检查名称长短不一或缺少副标题时的对齐。
@@ -71,7 +73,7 @@
 
 [展示页](src/features/dev/design/page.tsx)直接使用网站组件和数据。新增共享用法时，优先更新能体现差异的现有示例。按改动范围选择以下路径复核。
 
-- **浏览与比较**　从 `/zh-hans/plants?layout=grid` 切到 `layout=table`，再看 `/zh-hans/shops/glenns-goods`。比较标题、筛选、表头、图文基线和数字对齐。滚动长列表时检查固定列、首尾行和加载切换。
+- **浏览与比较**　从 `/zh-hans/plants?layout=grid` 切到 `layout=table`，再看 `/zh-hans/shops/glenns-goods`。增删筛选条件时检查结果数、工具栏位置和摘要高度。滚动长列表时检查表头、固定列、图文与数字对齐、首尾行和加载切换。
 - **全站导航**　从首页进入图鉴，收起侧栏再切换到工具，检查当前项和内容区宽度。在矮屏上确认最后一项可达，在手机上确认选择入口后抽屉关闭。
 - **跳转与返回**　从植物进入苹果详情，再打开关联菜肴，返回列表。检查焦点可见、入口可辨、筛选和阅读位置保留。用 `/zh-hans/hair-dyeing` 对照密集工具的选中态。
 - **多语言与边界状态**　覆盖桌面和窄屏、明暗主题。把同一 URL 的语言前缀换为 `/de/` 和 `/th/`，检查长词、上下附标、换行与触控可达性。结合改动检查加载、正常、空结果、缺图或缺字段及大量条目。文案检查见[网站应用](README.md#多语言)。

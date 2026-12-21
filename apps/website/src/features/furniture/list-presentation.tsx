@@ -12,21 +12,12 @@ export const tabs = (): PageTab<"items" | "sets">[] => [
   { value: "sets", label: m.furniture_sets(), icon: <LayersIcon /> },
 ];
 export function listPresentation(view: View) {
-  const entry = {
-    items: {
-      searchLabel: m.furniture_item_search(),
-      placeholder: m.furniture_item_placeholder(),
-    },
-    sets: {
-      searchLabel: m.furniture_set_search(),
-      placeholder: m.furniture_set_placeholder(),
-    },
-  }[view];
+  const searchLabel = view === "items" ? m.furniture_item_search() : m.furniture_set_search();
   return {
     title: title(),
     tabs: tabs(),
     options: sortOptions(view),
-    ...entry,
+    searchLabel,
     ...(view === "items" ? itemDisplayPresentation() : furnitureSetPresentation),
   };
 }

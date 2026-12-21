@@ -16,33 +16,18 @@ export const tabs = (): PageTab<View>[] => [
   { value: "toolSkins", label: m.tool_skins(), icon: <WrenchIcon /> },
 ];
 export function listPresentation(view: View) {
-  const entry = {
-    items: {
-      searchLabel: m.clothing_search(),
-      placeholder: m.clothing_placeholder(),
-    },
-    outfits: {
-      searchLabel: m.outfit_search(),
-      placeholder: m.outfit_placeholder(),
-    },
-    appearances: {
-      searchLabel: m.appearance_search(),
-      placeholder: m.appearance_placeholder(),
-    },
-    neighborOutfit: {
-      searchLabel: m.neighbor_outfit_search(),
-      placeholder: m.neighbor_outfit_placeholder(),
-    },
-    toolSkins: {
-      searchLabel: m.tool_skin_search(),
-      placeholder: m.tool_skin_placeholder(),
-    },
-  }[view];
+  const searchLabel = {
+    items: m.clothing_search,
+    outfits: m.outfit_search,
+    appearances: m.appearance_search,
+    neighborOutfit: m.neighbor_outfit_search,
+    toolSkins: m.tool_skin_search,
+  }[view]();
   return {
     title: title(),
     tabs: tabs(),
     options: sortOptions(view),
-    ...entry,
+    searchLabel,
     ...(view === "outfits" ? outfitDisplayPresentation : itemDisplayPresentation()),
   };
 }

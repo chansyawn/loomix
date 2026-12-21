@@ -31,12 +31,6 @@ export function TagLink({
   destination?: LinkComponentProps<"a">;
 }) {
   return (
-    <Badge
-      variant={destination ? "secondary" : "outline"}
-      className="min-h-6 max-w-full wrap-anywhere whitespace-normal"
-      render={destination && <Link {...destination} />}
-    >
-      {name}
-    </Badge>
+    <Badge render={destination && <Link {...destination} {...linkPressProps} />}>{name}</Badge>
   );
 }

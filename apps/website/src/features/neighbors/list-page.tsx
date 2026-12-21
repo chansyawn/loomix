@@ -4,7 +4,6 @@ import { m } from "@/paraglide/messages.js";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
@@ -44,6 +43,7 @@ export function NeighborsPage({
   return (
     <ListPage layout={layoutState.layout} title={toolbar.title}>
       <ListToolbar
+        summary={{ total: results.length, chips, onClear: clearFilters }}
         {...toolbar}
         {...layoutState}
         query={search.q}
@@ -61,7 +61,6 @@ export function NeighborsPage({
           />
         }
       />
-      <ListResultsSummary total={results.length} chips={chips} onClear={clearFilters} />
       <ListResults
         layout={layoutState.layout}
         resultKey={JSON.stringify(search)}

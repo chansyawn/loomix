@@ -10,7 +10,6 @@ export const neighborsListPresentation = () => ({
   toolbar: {
     title: m.nav_neighbors(),
     searchLabel: m.neighbor_name_search(),
-    placeholder: m.neighbor_name_hint(),
   },
   choice: { label: m.galaxy_filter(), allLabel: m.all_galaxies() },
   grid: compactGrid,

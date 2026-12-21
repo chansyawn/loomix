@@ -28,7 +28,7 @@ export function DishesPage({
     <ListPage
       layout={layoutState.layout}
       title={title()}
-      tabs={tabs().map((tab) => ({ ...tab, count: data.viewCounts[tab.value] }))}
+      tabs={tabs()}
       view={data.view}
       onViewChange={(view) => void onSearchChange({ ...emptyQuery(), view, layout: search.layout })}
     >

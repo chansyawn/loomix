@@ -17,7 +17,7 @@ export function OmnidexListLoading<View extends string>({
   selectedFilters: readonly string[];
 }) {
   const layout = useLayoutValue(layouts.omnidex, search.layout);
-  const { title, tabs, grid, card, searchLabel, placeholder, options } = presentation;
+  const { title, tabs, grid, card, searchLabel, options } = presentation;
   return (
     <ListLoading
       tabs={tabs}
@@ -30,7 +30,6 @@ export function OmnidexListLoading<View extends string>({
         title,
         layout,
         searchLabel,
-        placeholder,
         query: search.q,
         sort: { value: search.sort, options },
       }}

@@ -1,6 +1,16 @@
 import { useId } from "react";
+import { m } from "@/paraglide/messages.js";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
-import type { FilterChip } from "./results-summary";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/components/select";
+import type { FilterChip } from "./filter-summary";
+import { ListFilterButton } from "./filter-button";
 import { FilterCount } from "./filter-count";
 
 export type ListChoice = { value: string; label: string };
@@ -12,7 +22,7 @@ export function choiceFilterChips(choice: {
   return choice.label ? [{ key: "choice", label: choice.label, remove: choice.clear }] : [];
 }
 
-export function choiceDisabled(
+function choiceDisabled(
   counts: ReadonlyMap<string, number> | undefined,
   selected: string,
   value: string,
@@ -20,7 +30,26 @@ export function choiceDisabled(
   return !!value && selected !== value && !!counts && !counts.get(value);
 }
 
-export function ListChoiceFilter({
+interface ChoiceProps {
+  label: string;
+  allLabel?: string;
+  options: readonly ListChoice[];
+  counts?: ReadonlyMap<string, number>;
+  value: string;
+  onChange?: (value: string) => void;
+  disabled?: boolean;
+}
+
+export function ListChoiceFilter(props: ChoiceProps) {
+  return (
+    <>
+      <ListChoiceSelect {...props} inToolbar />
+      <ListChoiceToggle {...props} inToolbar />
+    </>
+  );
+}
+
+export function ListChoiceSelect({
   label,
   allLabel,
   options,
@@ -28,20 +57,72 @@ export function ListChoiceFilter({
   value,
   onChange,
   disabled,
-}: {
-  label: string;
-  allLabel: string;
-  options: readonly ListChoice[];
-  counts?: ReadonlyMap<string, number>;
-  value: string;
-  onChange?: (value: string) => void;
-  disabled?: boolean;
-}) {
+  inToolbar,
+}: ChoiceProps & { inToolbar?: boolean }) {
+  const items = [{ value: "", label: allLabel ?? label }, ...options];
+  return (
+    <Select
+      items={items}
+      value={value}
+      disabled={disabled}
+      onValueChange={(next) => {
+        if (next !== null) onChange?.(next);
+      }}
+    >
+      {inToolbar ? (
+        <SelectTrigger
+          aria-description={options.find((option) => option.value === value)?.label ?? label}
+          className="@5xl/toolbar:hidden"
+          render={<ListFilterButton count={value ? 1 : 0} />}
+        />
+      ) : (
+        <SelectTrigger aria-label={label} data-filtered={!!value || undefined} className="min-w-0">
+          <SelectValue className="grid">
+            {items.map((item) => (
+              <span
+                key={item.value}
+                aria-hidden={item.value !== value}
+                className="col-start-1 row-start-1 truncate aria-hidden:invisible"
+              >
+                {item.label}
+              </span>
+            ))}
+          </SelectValue>
+        </SelectTrigger>
+      )}
+      <SelectContent>
+        <SelectGroup>
+          {items.map((item) => (
+            <SelectItem
+              key={item.value}
+              value={item.value}
+              disabled={choiceDisabled(counts, value, item.value)}
+            >
+              {item.value ? item.label : (allLabel ?? m.scope_all())}
+              <FilterCount count={counts && (counts.get(item.value) ?? 0)} />
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+}
+
+export function ListChoiceToggle({
+  label,
+  allLabel,
+  options,
+  counts,
+  value,
+  onChange,
+  disabled,
+  inToolbar,
+}: ChoiceProps & { inToolbar?: boolean }) {
   const allValue = useId();
   return (
     <ToggleGroup
       aria-label={label}
-      className="max-w-full flex-wrap"
+      className={inToolbar ? "shrink-0 @max-5xl/toolbar:hidden" : "max-w-full flex-wrap"}
       value={[value || allValue]}
       disabled={disabled}
       onValueChange={([next]) => {
@@ -49,8 +130,8 @@ export function ListChoiceFilter({
       }}
     >
       <ToggleGroupItem value={allValue}>
-        {allLabel}
-        <FilterCount count={counts && (counts.get("") ?? 0)} />
+        {allLabel ?? m.scope_all()}
+        {!inToolbar && <FilterCount count={counts && (counts.get("") ?? 0)} />}
       </ToggleGroupItem>
       {options.map((option) => (
         <ToggleGroupItem

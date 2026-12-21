@@ -1,5 +1,6 @@
 import { CheckIcon, LayoutGridIcon, SlidersHorizontalIcon, TableIcon } from "lucide-react";
 import { useId, useState } from "react";
+import { TagLink } from "@/features/entry-relations/links";
 import { rarityNames } from "@/features/omnidex/display/rarity";
 import { m } from "@/paraglide/messages.js";
 import { Badge } from "@/ui/components/badge";
@@ -125,7 +126,7 @@ function Inputs({
             size={size}
             invalid={invalid}
             ariaLabel={m.plant_search_name()}
-            placeholder={m.plant_query_placeholder()}
+            placeholder={m.list_search_placeholder()}
             value={search}
             onValueChange={setSearch}
             disabled={disabled}
@@ -189,13 +190,9 @@ export function Components() {
       <Inputs size={size} disabled={disabled} invalid={invalid} />
       <Section title="Badge">
         <div className="flex flex-wrap items-center gap-3">
-          {(["default", "secondary", "outline", "ghost", "destructive", "link"] as const).map(
-            (variant) => (
-              <Badge key={variant} variant={variant}>
-                {variant}
-              </Badge>
-            ),
-          )}
+          <Badge>default</Badge>
+          <Badge variant="primary">primary</Badge>
+          <TagLink name={m.nav_plants()} destination={{ to: "/plants" }} />
         </div>
       </Section>
       <Overlays />

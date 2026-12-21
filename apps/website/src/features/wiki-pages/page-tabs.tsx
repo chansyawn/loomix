@@ -5,7 +5,6 @@ export interface PageTab<V extends string = string> {
   value: V;
   label: string;
   icon?: ReactNode;
-  count?: number | null;
 }
 
 export function PageTabs<V extends string>({
@@ -42,11 +41,6 @@ export function PageTabs<V extends string>({
           >
             {tab.icon}
             {tab.label}
-            {tab.count !== undefined && (
-              <span className="text-xs font-normal tabular-nums @max-lg/page:hidden">
-                {tab.count ?? "—"}
-              </span>
-            )}
           </TabsTrigger>
         ))}
       </TabsList>

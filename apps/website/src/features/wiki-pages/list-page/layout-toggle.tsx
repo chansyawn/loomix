@@ -28,10 +28,10 @@ export function ListLayoutToggle<Extra extends string = never>({
         else if (extra && value === extra.value) onLayoutChange?.(extra.value);
       }}
     >
-      <ToggleGroupItem value="grid" aria-label={m.card_view()}>
+      <ToggleGroupItem value="grid" aria-label={m.card_view()} title={m.card_view()}>
         <LayoutGridIcon />
       </ToggleGroupItem>
-      <ToggleGroupItem value="table" aria-label={m.list_view()}>
+      <ToggleGroupItem value="table" aria-label={m.list_view()} title={m.list_view()}>
         <TableIcon />
       </ToggleGroupItem>
       {extra && (

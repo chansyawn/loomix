@@ -14,7 +14,6 @@ import { useResource } from "@/features/resources/use-resource";
 import { readWebsiteView } from "@/features/resources/views";
 import type { ListLayout } from "@/features/wiki-pages/list-page/layout";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listControls } from "@/features/wiki-pages/list-page/sort";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
@@ -34,19 +33,19 @@ async function loadPlants() {
 
 function PlantList({ data }: { data: PlantsTab<"items"> }) {
   const [layout, setLayout] = useState<ListLayout>("grid");
-  const [query, setQuery] = useState(emptyQuery);
-  const { title, searchLabel, placeholder, options, grid, virtualCardSize } =
-    listPresentation("items");
+  const [query, setQuery] = useState(() => ({ ...emptyQuery(), rarities: ["0"] }));
+  const { title, searchLabel, options, grid, virtualCardSize } = listPresentation("items");
   const { rows, total, groups } = queryPlants(data, query);
   const { sort, sorting, clear, clearFilters } = listControls(query, emptyQuery, options, setQuery);
   const onFilter = (key: FilterKey, values: string[]) =>
     setQuery((previous) => ({ ...previous, [key]: values }));
+  const chips = listFilterChips(groups, query, onFilter);
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-4">
       <ListToolbar
+        summary={{ total, chips, onClear: clearFilters }}
         title={title}
         searchLabel={searchLabel}
-        placeholder={placeholder}
         query={query.q}
         onQueryChange={(q) => setQuery((previous) => ({ ...previous, q }))}
         sort={sort}
@@ -58,15 +57,11 @@ function PlantList({ data }: { data: PlantsTab<"items"> }) {
             groups={groups}
             query={query}
             total={total}
+            selectedCount={chips.length}
             onFilter={onFilter}
             onClear={clearFilters}
           />
         }
-      />
-      <ListResultsSummary
-        total={total}
-        chips={listFilterChips(groups, query, onFilter)}
-        onClear={clearFilters}
       />
       <div className={layout === "table" ? "flex h-96 min-w-0 flex-col" : "@container"}>
         <ListResults
@@ -92,9 +87,21 @@ function PlantList({ data }: { data: PlantsTab<"items"> }) {
 }
 
 function Loading() {
-  const { card, grid } = listPresentation("items");
+  const { title, searchLabel, options, card, grid } = listPresentation("items");
   return (
-    <div className="@container" role="status" aria-label={m.loading()}>
+    <div
+      className="@container flex min-w-0 flex-col gap-4"
+      aria-busy="true"
+      aria-label={m.loading()}
+    >
+      <ListToolbar
+        title={title}
+        searchLabel={searchLabel}
+        layout="grid"
+        query=""
+        sort={{ value: "original", options }}
+        summary={{ total: null, selectedCount: 0 }}
+      />
       <div className={grid.className}>
         {Array.from({ length: 6 }, (_, index) => (
           <div key={index}>{card}</div>

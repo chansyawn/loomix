@@ -3,7 +3,6 @@ import { FieldGroup, Field, FieldLabel, FieldSet, FieldLegend } from "@/ui/compo
 import { Input } from "@/ui/components/input";
 import { m } from "@/paraglide/messages.js";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filters/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
@@ -63,9 +62,9 @@ export function DishResults({
   return (
     <>
       <ListToolbar
+        summary={{ total, chips, onClear: clearFilters }}
         title={title()}
         searchLabel={presentation.searchLabel}
-        placeholder={presentation.placeholder}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
         sort={sort}
@@ -77,7 +76,7 @@ export function DishResults({
             query={query}
             total={total}
             onFilter={filter}
-            extraCount={activeBounds.length}
+            selectedCount={chips.length}
             onClear={clearFilters}
           >
             {view === "items" && (
@@ -110,7 +109,6 @@ export function DishResults({
           </FilterPanel>
         }
       />
-      <ListResultsSummary total={total} chips={chips} onClear={clearFilters} />
       <ListResults
         layout={layout}
         resultKey={resultKey}

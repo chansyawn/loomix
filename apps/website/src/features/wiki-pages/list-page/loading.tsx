@@ -1,6 +1,4 @@
-import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
-import { Button } from "@/ui/components/button";
 import { Skeleton } from "@/ui/components/skeleton";
 import { TableBody, TableCell, TableRow } from "@/ui/components/table";
 import { ColumnHeading } from "./column-heading";
@@ -9,7 +7,6 @@ import { ResultsTable, resultRowStyle } from "./results-table";
 import { ListPage } from "./page";
 import type { PageTab } from "../page-tabs";
 import { ListToolbar, type ListToolbarProps } from "./toolbar";
-import { FilterSummary } from "./filter-summary";
 import type { GridLayout } from "./grid-layout";
 import type { ListColumnMetadata } from "./table-columns";
 
@@ -39,22 +36,12 @@ export function ListLoading<V extends string>({
     <ListPage
       layout={toolbar.layout ?? "table"}
       title={title ?? toolbar.title}
-      tabs={tabs?.map((tab) => ({ ...tab, count: tab.count ?? null }))}
+      tabs={tabs}
+      tabPlaceholder={tabPlaceholder}
       view={view}
       loading
     >
-      {tabPlaceholder && <Skeleton className="h-10 w-full max-w-lg shrink-0" />}
-      <ListToolbar
-        {...toolbar}
-        disabled
-        filters={toolbar.filters ?? <Button disabled>{m.filter()}</Button>}
-      />
-      <FilterSummary
-        status={<Skeleton className="h-4 w-24" />}
-        chips={selectedFilters.map((_, index) => (
-          <Skeleton key={index} aria-hidden="true" className="h-6 w-20 shrink-0" />
-        ))}
-      />
+      <ListToolbar {...toolbar} summary={{ total: null, selectedCount: selectedFilters.length }} />
       <div aria-hidden="true" className="contents">
         {toolbar.layout !== "grid" || !grid ? (
           <ResultsTable

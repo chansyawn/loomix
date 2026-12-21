@@ -12,21 +12,12 @@ export const tabs = (): PageTab<"items" | "series">[] => [
   { value: "series", label: m.creature_series(), icon: <LayersIcon /> },
 ];
 export function listPresentation(view: View) {
-  const entry = {
-    items: {
-      searchLabel: m.creature_search_name(),
-      placeholder: m.creature_query_placeholder(),
-    },
-    series: {
-      searchLabel: m.series_search_name(),
-      placeholder: m.series_query_placeholder(),
-    },
-  }[view];
+  const searchLabel = view === "items" ? m.creature_search_name() : m.series_search_name();
   return {
     title: title(),
     tabs: tabs(),
     options: sortOptions(view),
-    ...entry,
+    searchLabel,
     ...(view === "items" ? itemDisplayPresentation() : collectionDisplayPresentation),
   };
 }

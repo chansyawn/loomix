@@ -13,7 +13,6 @@ export const vignetteListPresentation = () => ({
   toolbar: {
     title: m.nav_vignettes(),
     searchLabel: m.vignette_name_search(),
-    placeholder: m.vignette_name_hint(),
   },
   choice: { label: m.vignette_terrain_filter(), allLabel: m.all_terrain() },
   options: Object.entries(siteLabels).map(([value, label]) => ({ value, label })),

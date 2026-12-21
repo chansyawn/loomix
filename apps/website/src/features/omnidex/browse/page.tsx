@@ -2,7 +2,6 @@ import { layouts } from "@/features/wiki-pages/list-page/layout";
 import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listFilterChips } from "../filters/filter-chips";
 import { FilterPanel } from "../filters/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
@@ -52,6 +51,7 @@ export function OmnidexPage({
   return (
     <ListPage layout={layout} title={title}>
       <ListToolbar
+        summary={{ total: result.total, chips, onClear: clearFilters }}
         {...toolbar}
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
@@ -63,6 +63,7 @@ export function OmnidexPage({
             groups={groups}
             query={query}
             total={result.total}
+            selectedCount={chips.length}
             onFilter={(key, values) => update({ [key]: values })}
             onClear={clearFilters}
             renderGroupControls={(group) =>
@@ -82,7 +83,6 @@ export function OmnidexPage({
           />
         }
       />
-      <ListResultsSummary total={result.total} chips={chips} onClear={clearFilters} />
       <div className="contents **:data-[slot=card-face]:scale-85 **:data-[slot=card-face]:rotate-15">
         <ListResults
           layout={layout}

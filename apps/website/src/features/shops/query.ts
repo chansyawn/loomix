@@ -6,6 +6,7 @@ import { createNameMatcher } from "@/features/name-search/matcher";
 import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { categoryNames, type OmnidexCategory } from "@/features/omnidex/category";
 import { z } from "zod";
+import type { ShopId } from "@loomix/schema/catalog";
 import type { ShopView, ShopRow } from "./data";
 import type { PriceCurrency } from "./quotes";
 import { sellSortAmount } from "./sell-price";
@@ -67,9 +68,15 @@ export type ShopSearch = z.output<typeof shopSearchSchema>;
 export type ShopFilterSelection = Pick<ShopSearch, "category" | "quote" | "wearer">;
 export const compactShopSearch = stripSearchParams<ShopSearch>(shopSearchSchema.parse({}));
 
+export function shopFilterFields(id: ShopId | undefined): (keyof ShopFilterSelection)[] {
+  if (id === "neighborWardrobe") return ["category", "wearer"];
+  if (id === "glennsGoods") return ["category", "quote"];
+  return [];
+}
+
 export function shopFilterOptions(data: ShopView) {
-  const { id } = data.shop;
-  if (id === "neighborWardrobe") {
+  const fields = shopFilterFields(data.shop.id);
+  if (fields.includes("wearer")) {
     return {
       categoryLabel: m.clothing_category(),
       categories: sortBy(
@@ -101,7 +108,7 @@ export function shopFilterOptions(data: ShopView) {
     };
   }
   const categoryLabel = m.item_category();
-  if (id !== "glennsGoods") return { categoryLabel, categories: [], quotes: [], wearers: [] };
+  if (!fields.includes("quote")) return { categoryLabel, categories: [], quotes: [], wearers: [] };
 
   const availableCategories = new Set<OmnidexCategory>();
   let purchaseCount = 0;

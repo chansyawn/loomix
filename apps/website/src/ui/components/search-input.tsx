@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import type { ControlSize } from "./control";
 import { useSearchDraft } from "../hooks/use-search-draft";
 import { SearchIcon, XIcon } from "lucide-react";
@@ -31,13 +31,14 @@ export function SearchInput({
     ...composition
   } = useSearchDraft(value, onValueChange);
   const input = useRef<HTMLInputElement>(null);
-  const initialized = useRef(false);
+  const syncInitialInput = useEffectEvent(() => {
+    if (input.current && !disabled && input.current.value !== value)
+      void change(input.current.value);
+  });
   useEffect(() => {
-    if (initialized.current || !input.current) return;
-    initialized.current = true;
     // 水合前的原生输入尚未触发搜索，只在接管时同步，避免覆盖后续 URL 导航。
-    if (!disabled && input.current.value !== value) void change(input.current.value);
-  }, [change, disabled, value]);
+    syncInitialInput();
+  }, []);
   return (
     <InputGroup className={className} size={size}>
       <InputGroupInput

@@ -4,7 +4,6 @@ import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
-import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
@@ -44,6 +43,7 @@ export function VignetteListPage({
   return (
     <ListPage layout={layoutState.layout} title={toolbar.title}>
       <ListToolbar
+        summary={{ total: visible.length, chips, onClear: clearFilters }}
         {...toolbar}
         {...layoutState}
         query={search.q}
@@ -61,7 +61,6 @@ export function VignetteListPage({
           />
         }
       />
-      <ListResultsSummary total={visible.length} chips={chips} onClear={clearFilters} />
       <ListResults
         layout={layoutState.layout}
         resultKey={JSON.stringify(search)}

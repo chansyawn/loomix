@@ -3,6 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
+import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { useLayoutValue } from "@/features/wiki-pages/list-page/use-list-layout";
 import { starseaLayout } from "./preferences";
@@ -16,18 +17,17 @@ export function StarseaListLoading() {
     useRouterState({ select: (state) => state.location.search }),
   );
   const layout = useLayoutValue(starseaLayout, search.layout);
-  const { toolbar, grid, card } = starseaListPresentation();
+  const { toolbar, grid, card, choice } = starseaListPresentation();
   const controls = {
     ...toolbar,
     layoutToggle: <StarseaLayoutToggle layout={layout} />,
     query: search.q,
-    filters: <Skeleton aria-hidden="true" className="h-8 w-full max-w-2xl" />,
+    filters: <ListChoiceFilter {...choice} value={search.scope} disabled />,
   };
   if (layout === "map") {
     return (
-      <ListPage layout="grid" title={toolbar.title} loading>
-        <Skeleton className="h-10 max-w-lg" />
-        <ListToolbar {...controls} disabled />
+      <ListPage layout="grid" title={toolbar.title} tabPlaceholder loading>
+        <ListToolbar {...controls} summary={{ total: null, selectedCount: search.scope ? 1 : 0 }} />
         <Skeleton className="h-[clamp(300px,54dvh,560px)]" />
       </ListPage>
     );

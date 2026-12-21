@@ -16,7 +16,7 @@ export function ClothingPage({
   search,
   onSearchChange,
 }: {
-  data: ClothingData & { viewCounts?: Record<ClothingSearch["view"], number> };
+  data: ClothingData;
   search: ClothingSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
@@ -26,7 +26,7 @@ export function ClothingPage({
       search={search}
       onSearchChange={onSearchChange}
       emptyQuery={emptyQuery}
-      count={(view) => data.viewCounts?.[view] ?? data[view].length}
+      hasEntries={data[search.view].length > 0}
       result={queryClothing(data, search.view, search)}
       columns={clothingTableColumns(search.view, data.outfits)}
       renderCard={(row) =>

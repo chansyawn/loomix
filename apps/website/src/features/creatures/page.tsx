@@ -27,7 +27,7 @@ export function CreaturesPage({
       search={search}
       onSearchChange={onSearchChange}
       emptyQuery={emptyQuery}
-      count={(view) => data[view].length}
+      hasEntries={data[search.view].length > 0}
       result={queryCreatures(data, search.view, search)}
       columns={creaturesTableColumns(search.view, data.series)}
       renderCard={(row) =>

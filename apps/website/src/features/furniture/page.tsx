@@ -28,7 +28,7 @@ export function FurniturePage({
       search={search}
       onSearchChange={onSearchChange}
       emptyQuery={emptyQuery}
-      count={(view) => data[view].length}
+      hasEntries={data[search.view].length > 0}
       result={queryFurniture(data, search.view, search)}
       columns={furnitureTableColumns(search.view, data.sets)}
       renderCard={(row) =>

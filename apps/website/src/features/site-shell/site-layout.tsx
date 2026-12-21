@@ -27,7 +27,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               <SiteHeader ref={headerRef} actionsRef={setHeaderActions} {...navigation} />
             </div>
             <div
-              className="mb-[env(safe-area-inset-bottom)] min-h-0 flex-1 overflow-y-auto peer-has-[[data-detail-menu][aria-expanded=true]]/header:overflow-y-hidden"
+              className="mb-[env(safe-area-inset-bottom)] min-h-0 flex-1 overflow-y-auto peer-has-[[data-detail-menu][aria-expanded=true]]/header:overflow-y-hidden has-data-list-toolbar:scrollbar-gutter-stable"
               data-scroll-restoration-id={pageScrollId}
             >
               <div className="mx-auto size-full max-w-7xl px-4 md:px-6">

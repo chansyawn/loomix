@@ -38,6 +38,7 @@ import {
 import type { FilterGroup } from "./filter-types";
 import { FilterTreeOption } from "./filter-tree";
 import { FilterCount, formatCount } from "@/features/wiki-pages/list-page/filter-count";
+import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
 
 const filterSearchThreshold = 11;
 export type { FilterGroup, FilterOption } from "./filter-types";
@@ -97,7 +98,7 @@ function FilterOptions<K extends string>({
       >
         <span>{label}</span>
         {selectedCount > 0 && (
-          <Badge variant="secondary">
+          <Badge>
             <span className="sr-only">{m.selected()} </span>
             {formatCount(selectedCount)}
           </Badge>
@@ -190,20 +191,20 @@ export function FilterPanel<K extends string>({
   groups,
   query,
   total,
+  selectedCount,
   onFilter,
   onClear,
   renderGroupControls,
   children,
-  extraCount = 0,
 }: {
   title: string;
   groups: FilterGroup<K>[];
   query: Record<K, string[]>;
   total: number;
+  selectedCount: number;
   onFilter: (key: K, values: string[]) => void;
   onClear: () => void;
   children?: ReactNode;
-  extraCount?: number;
   renderGroupControls?: (group: FilterGroup<K>) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -216,15 +217,9 @@ export function FilterPanel<K extends string>({
         overrides.get(group.key) ?? (active.length ? active.includes(group) : group === groups[0]),
     )
     .map((group) => group.key);
-  const count =
-    extraCount +
-    groups.reduce((sum, group) => sum + filterSelectionValues(group, query[group.key]).length, 0);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button />}>
-        {m.filter()}
-        {count > 0 && <Badge>{formatCount(count)}</Badge>}
-      </SheetTrigger>
+      <SheetTrigger render={<ListFilterButton count={selectedCount} />} />
       <SheetContent
         className="data-[side=right]:w-full data-[side=right]:sm:max-w-md"
         data-omnidex-filter-sheet=""

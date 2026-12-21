@@ -10,7 +10,6 @@ export function omnidexListPresentation() {
     toolbar: {
       title: m.scope_all(),
       searchLabel: m.item_search_name(),
-      placeholder: m.item_query_placeholder(),
     },
     ...itemDisplayPresentation(),
   };

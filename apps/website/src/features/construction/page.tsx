@@ -31,7 +31,6 @@ function presentation(view: ConstructionView): ListPresentation<ConstructionView
       { value: "decalGroups", label: m.decal_groups(), icon: <StampIcon /> },
     ],
     searchLabel: m.search_name({ label }),
-    placeholder: m.filter_search_text({ label }),
     options: recordSort.options(),
     ...(view === "roads"
       ? itemDisplayPresentation({ showSubtitle: false })
@@ -86,7 +85,7 @@ export function ConstructionPage({
       search={search}
       onSearchChange={onSearchChange}
       emptyQuery={emptyQuery}
-      count={(view) => data[view].length}
+      hasEntries={data[search.view].length > 0}
       result={queryConstruction(data[search.view], search)}
       columns={columns(search.view)}
       renderCard={(row) =>

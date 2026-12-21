@@ -28,7 +28,11 @@ const slotSummaryClass = "flex min-w-0 items-center gap-2";
 
 function ConditionToken({ token }: { token: RecipeConditionToken }) {
   if (token.kind === "tag")
-    return <Badge variant={token.resolved ? "outline" : "ghost"}>{token.label}</Badge>;
+    return token.resolved ? (
+      <Badge>{token.label}</Badge>
+    ) : (
+      <span className="text-xs text-muted-foreground">{token.label}</span>
+    );
   return (
     <span
       className={

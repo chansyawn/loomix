@@ -2,7 +2,6 @@ import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
-import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
@@ -29,27 +28,22 @@ export function StarseaListPage({
   onChange: (patch: Partial<StarseaSearch>, replace?: boolean) => void;
 }) {
   const { rows, counts, scopes } = filterIslets(data.islets, search);
-  const { toolbar, grid } = starseaListPresentation();
+  const { toolbar, grid, choice } = starseaListPresentation();
   const { layout, onLayoutChange } = useLayoutControls(starseaLayout, search.layout, onChange);
   const tabs = [
-    { value: "all", label: m.all_starsea(), count: counts.get("") ?? 0 },
+    { value: "all", label: m.all_starsea() },
     ...data.regions.map(({ id, name }) => ({
       value: String(id),
       label: name,
-      count: counts.get(String(id)) ?? 0,
     })),
   ];
-  const scopeOptions = [
-    { value: "exploration", label: m.islet_exploration() },
-    { value: "encounter", label: m.islet_encounter() },
-  ] as const;
   const { sort, sorting, clear, clearFilters } = listControls(
     search,
     () => ({ ...starseaSearchDefaults, region: search.region }),
     nameSort.options(),
     onChange,
   );
-  const chips = scopeOptions
+  const chips = choice.options
     .filter((option) => option.value === search.scope)
     .map(({ label }) => ({ key: "scope", label, remove: () => onChange({ scope: "" }) }));
   const showRegion = search.region === null;
@@ -70,6 +64,7 @@ export function StarseaListPage({
       onViewChange={(value) => changeRegion(value === "all" ? null : Number(value))}
     >
       <ListToolbar
+        summary={{ total: rows.length, chips, onClear: clearFilters }}
         {...toolbar}
         layoutToggle={<StarseaLayoutToggle layout={layout} onLayoutChange={onLayoutChange} />}
         query={search.q}
@@ -77,20 +72,17 @@ export function StarseaListPage({
         onQueryChange={(q, replace) => onChange({ q }, replace)}
         filters={
           <ListChoiceFilter
-            label={m.search_islet()}
-            allLabel={m.scope_all()}
-            options={scopeOptions}
+            {...choice}
             counts={scopes}
             value={search.scope}
             onChange={(value) =>
               onChange({
-                scope: scopeOptions.find((option) => option.value === value)?.value ?? "",
+                scope: choice.options.find((option) => option.value === value)?.value ?? "",
               })
             }
           />
         }
       />
-      <ListResultsSummary total={rows.length} chips={chips} onClear={clearFilters} />
       {layout === "map" ? (
         rows.length ? (
           <MapResults

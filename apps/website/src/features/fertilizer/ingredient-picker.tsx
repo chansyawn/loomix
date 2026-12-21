@@ -9,7 +9,7 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import { MissingPrice, Money } from "@/features/shops/price-values";
 import { SearchInput } from "@/ui/components/search-input";
 import { SortControl } from "@/features/wiki-pages/list-page/sort-control";
-import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
+import { ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
 import type { ListSort } from "@/features/wiki-pages/list-page/sort";
 import type { FertilizerData } from "./data";
 import {
@@ -68,7 +68,7 @@ export function IngredientPicker({
         onValueChange={setQuery}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <ListChoiceFilter
+        <ListChoiceToggle
           label={m.ingredient_type()}
           allLabel={m.scope_all()}
           options={fertilizerEffects.map((value) => ({

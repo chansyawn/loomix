@@ -21,15 +21,11 @@ function tabs(): PageTab<Tab>[] {
 
 export function listPresentation(tab: Tab) {
   const label = tab === "utilities" ? m.utility_item() : title();
-  const entry = {
-    searchLabel: m.search_name({ label }),
-    placeholder: m.filter_search_text({ label }),
-  };
   return {
     title: title(),
     tabs: tabs(),
     options: sortOptions(),
-    ...entry,
+    searchLabel: m.search_name({ label }),
     ...itemDisplayPresentation({ showSubtitle: false }),
     virtualCardSize: undefined,
   };

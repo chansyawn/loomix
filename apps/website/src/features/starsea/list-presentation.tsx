@@ -40,7 +40,14 @@ export function StarseaLayoutToggle({
 const coverClass = "aspect-30/13 w-full";
 
 export const starseaListPresentation = () => ({
-  toolbar: { title: m.nav_starsea(), searchLabel: m.islet_search(), placeholder: m.islet_hint() },
+  toolbar: { title: m.nav_starsea(), searchLabel: m.islet_search() },
+  choice: {
+    label: m.search_islet(),
+    options: [
+      { value: "exploration", label: m.islet_exploration() },
+      { value: "encounter", label: m.islet_encounter() },
+    ] as const,
+  },
   grid: wideGrid,
   card: (
     <div aria-hidden="true">

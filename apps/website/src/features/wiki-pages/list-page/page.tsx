@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
+import { Skeleton } from "@/ui/components/skeleton";
 import { TabsContent } from "@/ui/components/tabs";
 import { PageFrame } from "../page-frame";
 import { PageTabs, type PageTab } from "../page-tabs";
@@ -9,6 +10,7 @@ export function ListPage<V extends string>({
   title,
   layout,
   tabs,
+  tabPlaceholder,
   view,
   onViewChange,
   loading,
@@ -17,14 +19,16 @@ export function ListPage<V extends string>({
   title: string;
   layout: ListLayout;
   tabs?: PageTab<V>[];
+  tabPlaceholder?: boolean;
   view?: V;
   onViewChange?: (value: V) => void;
   loading?: boolean;
   children: ReactNode;
 }) {
-  const content = <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">{children}</div>;
+  const content = <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">{children}</div>;
   return (
     <PageFrame title={title} mode={layout === "table" ? "fill" : "flow"} loading={loading}>
+      {loading && tabPlaceholder && <Skeleton className="mb-3 h-10 w-full max-w-lg shrink-0" />}
       {tabs && view !== undefined ? (
         <PageTabs
           label={m.list_views_aria({ title })}

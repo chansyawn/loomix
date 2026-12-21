@@ -185,7 +185,7 @@ aside[data-sidebar="sidebar"]:not([data-collapsed]) [data-sidebar="label"] {
 }
 
 [data-sidebar="menu-button"] {
-  @apply control-feedback flex items-center overflow-hidden text-sm whitespace-nowrap;
+  @apply journal-shape control-feedback flex items-center overflow-hidden text-sm whitespace-nowrap;
   --shape-radius: var(--radius-sm);
   height: 2.5rem;
   padding-inline: 0.75rem;

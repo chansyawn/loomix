@@ -5,7 +5,6 @@ import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import type { CardSize, GridLayout } from "@/features/wiki-pages/list-page/grid-layout";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listControls, type ListSort } from "@/features/wiki-pages/list-page/sort";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
@@ -18,7 +17,6 @@ export type ListPresentation<View extends string> = {
   title: string;
   tabs: PageTab<View>[];
   searchLabel: string;
-  placeholder: string;
   options: Record<string, string>;
   grid: GridLayout;
   virtualCardSize?: CardSize;
@@ -35,7 +33,7 @@ export function OmnidexList<
   search,
   onSearchChange,
   emptyQuery,
-  count,
+  hasEntries,
   result,
   columns,
   renderCard,
@@ -47,7 +45,7 @@ export function OmnidexList<
     replace?: boolean,
   ) => Promise<void>;
   emptyQuery: () => Query;
-  count: (view: View) => number;
+  hasEntries: boolean;
   result: { rows: Row[]; total: number; groups: FilterGroup<Key>[] };
   columns: ListColumn<Row>[];
   renderCard: (row: Row) => ReactNode;
@@ -57,7 +55,7 @@ export function OmnidexList<
     search.layout,
     (patch, replace) => void onSearchChange((previous) => ({ ...previous, ...patch }), replace),
   );
-  const { title, tabs, searchLabel, placeholder, options, grid, virtualCardSize } = presentation;
+  const { title, tabs, searchLabel, options, grid, virtualCardSize } = presentation;
   const { view } = search;
   const label = tabs.find((tab) => tab.value === view)!.label;
   const { groups, rows, total } = result;
@@ -69,20 +67,21 @@ export function OmnidexList<
   );
   const onFilter = (key: Key, values: string[]) =>
     void onSearchChange((previous) => ({ ...previous, [key]: values }));
+  const chips = listFilterChips(groups, search, onFilter);
   return (
     <ListPage
       title={title}
       layout={layoutState.layout}
-      tabs={tabs.map((tab) => ({ ...tab, count: count(tab.value) }))}
+      tabs={tabs}
       view={view}
       onViewChange={(next) =>
         void onSearchChange(() => ({ ...emptyQuery(), view: next, layout: search.layout }))
       }
     >
       <ListToolbar
+        summary={{ total, chips, onClear: clearFilters }}
         title={title}
         searchLabel={searchLabel}
-        placeholder={placeholder}
         query={search.q}
         onQueryChange={(q, replace) =>
           void onSearchChange((previous) => ({ ...previous, q }), replace)
@@ -95,15 +94,11 @@ export function OmnidexList<
             groups={groups}
             query={search}
             total={total}
+            selectedCount={chips.length}
             onFilter={onFilter}
             onClear={clearFilters}
           />
         }
-      />
-      <ListResultsSummary
-        total={total}
-        chips={listFilterChips(groups, search, onFilter)}
-        onClear={clearFilters}
       />
       <ListResults
         layout={layoutState.layout}
@@ -116,7 +111,7 @@ export function OmnidexList<
         grid={grid}
         virtualCardSize={virtualCardSize}
         renderCard={renderCard}
-        empty={<ListEmpty title={label} onClear={count(view) ? clear : undefined} />}
+        empty={<ListEmpty title={label} onClear={hasEntries ? clear : undefined} />}
       />
     </ListPage>
   );

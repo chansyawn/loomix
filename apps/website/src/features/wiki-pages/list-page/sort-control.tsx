@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowDownUpIcon, ArrowUpIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, ListOrderedIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import {
@@ -25,8 +25,9 @@ export function SortControl({
   disabled,
 }: SortControlProps & { label: string; disabled?: boolean }) {
   const [current] = tableSorting(value);
-  const Icon = !current ? ArrowDownUpIcon : current.desc ? ArrowDownIcon : ArrowUpIcon;
+  const Icon = current?.desc ? ArrowDownIcon : ArrowUpIcon;
   const action = current?.desc ? m.ascending() : m.descending();
+  const field = options[current?.id ?? "original"];
   return (
     <div className="flex max-w-full min-w-0 items-center gap-1">
       <Select
@@ -37,8 +38,14 @@ export function SortControl({
           if (id) onChange?.(listSort([{ id, desc: current?.desc ?? false }]));
         }}
       >
-        <SelectTrigger aria-label={label} className="min-w-0 flex-1">
-          <SelectValue />
+        <SelectTrigger
+          aria-label={label}
+          aria-description={field}
+          title={field}
+          className="min-w-0 flex-1 @max-2xl/toolbar:justify-center @max-2xl/toolbar:[&>svg:last-child]:hidden"
+        >
+          <ListOrderedIcon aria-hidden="true" className="hidden @max-2xl/toolbar:block" />
+          <SelectValue className="@max-2xl/toolbar:sr-only" />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
@@ -50,19 +57,17 @@ export function SortControl({
           </SelectGroup>
         </SelectContent>
       </Select>
-      <Button
-        iconOnly
-        disabled={disabled || !current}
-        aria-label={
-          current ? m.filter_chip({ group: options[current.id], value: action }) : m.sort_original()
-        }
-        title={current ? action : undefined}
-        onClick={() => {
-          if (current) onChange?.(listSort([{ ...current, desc: !current.desc }]));
-        }}
-      >
-        <Icon />
-      </Button>
+      {current && (
+        <Button
+          iconOnly
+          disabled={disabled}
+          aria-label={m.filter_chip({ group: field, value: action })}
+          title={action}
+          onClick={() => onChange?.(listSort([{ ...current, desc: !current.desc }]))}
+        >
+          <Icon />
+        </Button>
+      )}
     </div>
   );
 }

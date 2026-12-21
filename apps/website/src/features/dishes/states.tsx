@@ -51,7 +51,6 @@ export function DishesLoading() {
         title: title(),
         layout,
         searchLabel: presentation.searchLabel,
-        placeholder: presentation.placeholder,
         query: search.q,
         sort: { value: search.sort, options: sortOptions(search.view) },
       }}
