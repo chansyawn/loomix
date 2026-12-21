@@ -306,7 +306,6 @@
   "label_flower_color": "Warna bunga",
   "label_taste": "Rasa",
   "filter_search_label": "Cari {label}",
-  "filter_search_text": "Cari berdasarkan nama di {label}…",
   "filter_clear_group": "Hapus filter {label}",
   "filter_chip": "{group}: {value}",
   "filter_view_results": "Lihat {count} hasil",

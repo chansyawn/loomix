@@ -44,17 +44,15 @@ export function NeighborStories({ stories }: { stories: NeighborDetail["stories"
             </span>
           </AccordionTrigger>
           <AccordionContent>
-            <div className="@container mx-auto max-w-240 px-3 md:px-6">
-              <div className="flex flex-col gap-6 text-base [&_p]:mb-0!">
-                {story.paragraphs.map((paragraph, index) => (
-                  <StoryParagraph
-                    key={index}
-                    paragraph={paragraph}
-                    sequence={index + 1}
-                    title={story.title}
-                  />
-                ))}
-              </div>
+            <div className="@container flex max-w-240 flex-col gap-6 text-base">
+              {story.paragraphs.map((paragraph, index) => (
+                <StoryParagraph
+                  key={index}
+                  paragraph={paragraph}
+                  sequence={index + 1}
+                  title={story.title}
+                />
+              ))}
             </div>
           </AccordionContent>
         </AccordionItem>

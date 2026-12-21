@@ -47,18 +47,18 @@ export function LookupFilters({ children }: { children: ReactNode }) {
 export function MaterialPanel({
   label,
   children,
-  inset = "default",
+  embedded = false,
 }: {
   label: string;
   children: ReactNode;
-  inset?: "default" | "flush";
+  embedded?: boolean;
 }) {
   return (
     <section
       aria-label={label}
       className={cn(
-        "mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4 rounded-2xl bg-card py-4",
-        inset === "default" && "px-4",
+        "mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4",
+        !embedded && "rounded-2xl bg-card p-4",
       )}
     >
       {children}

@@ -306,7 +306,6 @@
   "label_flower_color": "花の色",
   "label_taste": "味",
   "filter_search_label": "{label}を検索",
-  "filter_search_text": "{label}を検索…",
   "filter_clear_group": "{label}の絞り込みを解除",
   "filter_chip": "{group}：{value}",
   "filter_view_results": "{count} 件の結果を表示",

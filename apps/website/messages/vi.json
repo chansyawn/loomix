@@ -306,7 +306,6 @@
   "label_flower_color": "Màu hoa",
   "label_taste": "Vị",
   "filter_search_label": "Tìm kiếm {label}",
-  "filter_search_text": "Tìm theo tên trong {label}…",
   "filter_clear_group": "Xóa bộ lọc {label}",
   "filter_chip": "{group}: {value}",
   "filter_view_results": "Xem {count} kết quả",

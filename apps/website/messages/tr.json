@@ -306,7 +306,6 @@
   "label_flower_color": "Çiçek rengi",
   "label_taste": "Tat",
   "filter_search_label": "{label} içinde ara",
-  "filter_search_text": "{label} içinde ada göre ara…",
   "filter_clear_group": "{label} filtrelerini temizle",
   "filter_chip": "{group}: {value}",
   "filter_view_results": "{count} sonuç göster",

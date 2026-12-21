@@ -56,7 +56,7 @@ export function FlowerDyeingResults({
                 </p>
               )}
               {partners.length > 0 && (
-                <MaterialPanel label={m.flower_pairing()} inset="flush">
+                <MaterialPanel label={m.flower_pairing()} embedded>
                   {partners.map(({ tag, flowers }) => (
                     <MaterialGroup
                       key={tag}

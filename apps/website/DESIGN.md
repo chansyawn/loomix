@@ -20,7 +20,7 @@
 - **手绘底色**　控件共用 `journal-shape`，由组件的尺寸和圆角决定轮廓。形状只作用于底色，悬停、按下和选中时保持稳定。键盘焦点和错误状态用独立的实线轮廓，与底色同时可见。
 - **排版**　正文和控件以 `text-sm`、常规字重为主。同组内容优先统一字号，用颜色、字重和图标区分状态与层级。只有阅读用途不同时才调整字号，例如补充说明用 `text-xs`。标题和条目名用圆润的 `font-heading`，名称和分组标题可适度加粗。用于比较的数值采用 `tabular-nums`，同列对齐。
 - **间距**　用距离表达内容的关联程度。紧密关联的图文优先用 `gap-1` 或 `gap-2`，内容组之间用 `gap-4`，章节之间用 `gap-6`。按可见轮廓判断留白。调整底色或描边后，检查悬停、选中和聚焦时相邻控件的边界是否仍清晰可分。
-- **对齐**　控件按外缘对齐，透明控件保留相同的内边距。给整组控件的首尾留足键盘焦点空间，首项选中时底色仍与正文对齐。图片和网格按可见边缘微调。
+- **对齐**　工具栏和表单控件按外缘对齐，透明控件保留内边距。折叠标题、展开内容和复选列表按可见内容对齐，整行点击区和悬停底色向两侧延伸。树形选项按层级缩进，同级预留相同的展开按钮位置。两侧留足键盘焦点空间。
 - **贴纸**　站点标志和友邻小头像用 `journal-sticker` 细描边，列表卡片主图和详情大图用 `journal-sticker-lg` 粗描边。使用 `ResourceImage` 时，小贴纸、卡片主图和详情大图分别选 `sticker`、`card` 和 `tile`。表格和密集信息中的小图标保留原图。首页和搜索使用 [AppIcon](src/features/site-shell/app-icon.tsx) 为透明主体添加圆角底板和 `--sticker-edge` 描边，明暗主题共用底色。异形贴纸可直接复用透明主体。
 - **阴影**　普通内容靠间距和对齐分组。应用图标和手帐卡片用 `shadow-paper` 的底部硬阴影表现厚度。菜单、弹窗等浮层用柔和投影与页面区分。
 
@@ -32,6 +32,8 @@
 - [ToggleGroup](src/ui/components/toggle-group.tsx) 切换同一内容的展示方式或局部选项。选项较多时用 [Select](src/ui/components/select.tsx) 收起列表。
 - [Button](src/ui/components/button.tsx) 执行操作，默认透明。主要操作用 `primary`，有破坏性的操作用 `destructive`。可输入文字的区域保留常驻底色。
 - [Badge](src/ui/components/badge.tsx) 标记属性、计数和已选条件，默认浅底，需强调时用 `primary`。静态标签只展示信息。整枚可操作时用 `render` 渲染链接或按钮，保留紧凑的底色和完整的点击区。可移除的标签在末尾显示 ×，点击整枚即可移除。
+- [Accordion](src/ui/components/accordion.tsx) 用浅色虚线分隔相邻分组，组内选项用留白区分。简短组名用 `AccordionTitle`，展开时在文字下方标记。独立操作放在标题按钮旁，预留出现时需要的空间。
+- [CheckboxField](src/ui/components/checkbox.tsx) 将复选框、名称和数量组成一个可点击的选项。勾号表示选中，短横表示部分选中。树形选项的展开按钮独立于勾选区域。
 - [小型浮层](src/ui/components/popup.css)共用暖纸底色、轻微不规则圆角和柔和投影。菜单选项与搜索结果用浅底色标出鼠标或键盘当前指向的行。单选和多选菜单用勾号标识已选值，移动焦点时保留勾号。
 
 [TableHeader](src/ui/components/table.tsx) 统一表头底色，固定列与表头的交点保持不透明。正文行高取决于要比较的内容，由相应的业务组件管理。
@@ -42,6 +44,7 @@
 
 - **跳转**　详情之间用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源。纯文字链接复用 `textLinkClass`，标签用 `TagLink`，图文条目用 [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx)。同一组内容中，指向同一目的地的元素合并为一个可聚焦入口。
 - **列表操作**　[列表工具栏](src/features/wiki-pages/list-page/toolbar.tsx)把搜索和筛选放在一起，排序和视图切换靠右。窄屏先收起按钮文字，空间仍不足时让搜索框独占一行。页签只区分内容范围，网格和表格共享查询条件和排序。
+- **筛选面板**　[筛选面板](src/features/omnidex/filters/filter-panel.tsx)打开时优先展开已选分组。勾选和清除时保持分组、选项位置和滚动位置稳定。组名旁的计数标签可清除该组，底部保留清空全部筛选和查看结果的操作。
 - **结果摘要**　操作栏下方常驻[单行摘要](src/features/wiki-pages/list-page/filter-summary.tsx)，左侧显示结果数，中间的已选条件可以横向滚动，有条件时右侧显示清除按钮。加载、增删条件和结果为空时，列表起始位置保持稳定。标签能独立理解时只显示名称，数值、缺失值和层级分类保留必要的上下文。清除筛选保留搜索词和排序。
 - **混合列表**　对照[搜索缩略图](src/features/global-search/thumbnail.tsx)，统一预留图片区，让名称对齐。物品和友邻用小贴纸，系列优先展示成员图，场景插画保留原比例并沿画面加细描边，工具复用首页的彩色应用图标。缺图时保留空位。
 - **表格**　[结果表格](src/features/wiki-pages/list-page/results-table.tsx)让正文、加载占位和虚拟滚动估算共用基准行高。多行报价和较长的译文可以撑开行，避免截掉区分条目所需的信息。

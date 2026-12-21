@@ -1,11 +1,8 @@
 import { m } from "@/paraglide/messages.js";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
-import { useId } from "react";
 import { Button } from "@/ui/components/button";
-import { Checkbox } from "@/ui/components/checkbox";
+import { CheckboxField } from "@/ui/components/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/components/collapsible";
-import { Field, FieldLabel } from "@/ui/components/field";
-import { cn } from "@/ui/lib/utils";
 import type { FilterOption } from "./filter-types";
 import { FilterCount } from "@/features/wiki-pages/list-page/filter-count";
 
@@ -21,7 +18,6 @@ export function FilterTreeOption({
   depth,
   selected,
   expanded,
-  searchActive,
   selectionMode = "cascade",
   onToggleValue,
   onExpandedChange,
@@ -30,13 +26,11 @@ export function FilterTreeOption({
   depth: number;
   selected: string[];
   expanded: ReadonlySet<string>;
-  searchActive: boolean;
   selectionMode?: "cascade" | "independent";
   onToggleValue: (value: string, checked: boolean) => void;
   onExpandedChange: (value: string, open: boolean) => void;
 }) {
   const label = option.label;
-  const id = useId();
   const selectable = option.selectable !== false;
   const children = option.children ?? [];
   const checked = selectable && selected.includes(option.value);
@@ -45,8 +39,8 @@ export function FilterTreeOption({
     selectable &&
     !checked &&
     children.some((child) => subtreeContainsSelected(child, selected));
-  const disabled = selectable && !selected.includes(option.value) && Boolean(option.disabled);
-  const isOpen = children.length > 0 && (searchActive || expanded.has(option.value));
+  const disabled = !checked && option.disabled;
+  const isOpen = children.length > 0 && expanded.has(option.value);
 
   return (
     <Collapsible
@@ -55,15 +49,13 @@ export function FilterTreeOption({
       onOpenChange={(open) => onExpandedChange(option.value, open)}
     >
       <div
-        className="flex min-h-9 items-center gap-1.5 rounded-lg pr-2 hover:bg-muted/50"
+        className="flex min-h-9 items-center"
         style={{ paddingInlineStart: `calc(var(--spacing) * ${depth * 4})` }}
       >
         {children.length > 0 ? (
           <CollapsibleTrigger
-            render={<Button iconOnly size="sm" />}
-            aria-label={
-              isOpen ? m.collapse_group({ label: label }) : m.expand_all({ label: label })
-            }
+            render={<Button iconOnly size="sm" className="focus-visible:z-1" />}
+            aria-label={isOpen ? m.collapse_group({ label }) : m.expand_all({ label })}
           >
             {isOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
           </CollapsibleTrigger>
@@ -71,31 +63,19 @@ export function FilterTreeOption({
           <span aria-hidden="true" className="size-7 shrink-0" />
         )}
         {selectable ? (
-          <Field
-            orientation="horizontal"
-            className="min-w-0 flex-1"
-            data-disabled={disabled || undefined}
+          <CheckboxField
+            inline
+            className="flex-1"
+            checked={checked}
+            indeterminate={indeterminate}
+            disabled={disabled}
+            onCheckedChange={(value) => onToggleValue(option.value, value)}
           >
-            <Checkbox
-              id={id}
-              checked={checked}
-              indeterminate={indeterminate}
-              disabled={disabled}
-              onCheckedChange={(value) => onToggleValue(option.value, value === true)}
-            />
-            <FieldLabel
-              htmlFor={id}
-              className={cn(
-                "min-w-0 wrap-anywhere",
-                disabled ? "cursor-not-allowed" : "cursor-pointer",
-              )}
-            >
-              <span className="min-w-0">{label}</span>
-              <FilterCount count={option.count} />
-            </FieldLabel>
-          </Field>
+            <span className="min-w-0">{label}</span>
+            <FilterCount count={option.count} />
+          </CheckboxField>
         ) : (
-          <span className="flex min-w-0 flex-1 gap-2 py-1.5 text-sm font-medium">
+          <span className="flex min-w-0 flex-1 items-center gap-2 py-1.5 ps-1 pe-2 text-sm font-medium wrap-anywhere">
             {label}
             <FilterCount count={option.count} />
           </span>
@@ -111,7 +91,6 @@ export function FilterTreeOption({
                 depth={depth + 1}
                 selected={selected}
                 expanded={expanded}
-                searchActive={searchActive}
                 selectionMode={selectionMode}
                 onToggleValue={onToggleValue}
                 onExpandedChange={onExpandedChange}

@@ -306,7 +306,6 @@
   "label_flower_color": "꽃 색상",
   "label_taste": "맛",
   "filter_search_label": "{label} 검색",
-  "filter_search_text": "{label} 이름 검색…",
   "filter_clear_group": "{label} 필터 초기화",
   "filter_chip": "{group}: {value}",
   "filter_view_results": "결과 {count}개 보기",

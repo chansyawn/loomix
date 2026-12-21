@@ -306,7 +306,6 @@
   "label_flower_color": "Blütenfarbe",
   "label_taste": "Geschmack",
   "filter_search_label": "In {label} suchen",
-  "filter_search_text": "In {label} nach Namen suchen…",
   "filter_clear_group": "Filter für {label} zurücksetzen",
   "filter_chip": "{group}: {value}",
   "filter_view_results": "Ergebnisse anzeigen ({count})",

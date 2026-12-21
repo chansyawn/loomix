@@ -306,7 +306,6 @@
   "label_flower_color": "花色",
   "label_taste": "口味",
   "filter_search_label": "搜索{label}",
-  "filter_search_text": "搜索{label}名称或拼音…",
   "filter_clear_group": "清除{label}筛选",
   "filter_chip": "{group}：{value}",
   "filter_view_results": "查看 {count} 个结果",

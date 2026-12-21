@@ -70,6 +70,7 @@ export function OmnidexPage({
               group.key === "tags" ? (
                 <ToggleGroup
                   aria-label={m.tag_match_mode()}
+                  className="max-w-full flex-wrap"
                   value={[query.tagMode]}
                   onValueChange={([mode]) => {
                     if (mode === "and" || mode === "or") update({ tagMode: mode });

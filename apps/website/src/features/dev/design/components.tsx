@@ -3,11 +3,25 @@ import { useId, useState } from "react";
 import { TagLink } from "@/features/entry-relations/links";
 import { rarityNames } from "@/features/omnidex/display/rarity";
 import { m } from "@/paraglide/messages.js";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTitle,
+  AccordionTrigger,
+} from "@/ui/components/accordion";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
 import type { ControlSize } from "@/ui/components/control";
-import { Checkbox } from "@/ui/components/checkbox";
-import { Field, FieldLabel, FieldTitle } from "@/ui/components/field";
+import { CheckboxField } from "@/ui/components/checkbox";
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
 import { SearchInput } from "@/ui/components/search-input";
 import {
@@ -159,8 +173,73 @@ function Inputs({
   );
 }
 
+function Choices({ disabled, invalid }: { disabled: boolean; invalid: boolean }) {
+  const [selected, setSelected] = useState([0]);
+  const all = selected.length === rarityNames.length;
+  return (
+    <Section title="Accordion · Checkbox">
+      <Accordion multiple defaultValue={["rarity"]} className="max-w-md">
+        <AccordionItem value="rarity">
+          <AccordionTrigger>
+            <AccordionTitle>{m.rarity()}</AccordionTitle>
+          </AccordionTrigger>
+          <AccordionContent>
+            <FieldSet>
+              <FieldLegend className="sr-only">{m.rarity()}</FieldLegend>
+              <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2">
+                <CheckboxField
+                  checked={all}
+                  indeterminate={!all && selected.length > 0}
+                  disabled={disabled}
+                  aria-invalid={invalid}
+                  onCheckedChange={(checked) =>
+                    setSelected(checked ? rarityNames.map((_, index) => index) : [])
+                  }
+                >
+                  {m.scope_all()}
+                </CheckboxField>
+                {rarityNames.map((name, index) => (
+                  <CheckboxField
+                    key={index}
+                    checked={selected.includes(index)}
+                    disabled={disabled}
+                    aria-invalid={invalid}
+                    onCheckedChange={(checked) =>
+                      setSelected(
+                        checked
+                          ? [...selected, index]
+                          : selected.filter((value) => value !== index),
+                      )
+                    }
+                  >
+                    {name()}
+                  </CheckboxField>
+                ))}
+              </FieldGroup>
+            </FieldSet>
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="scope">
+          <AccordionTrigger>
+            <AccordionTitle>{m.search_scope()}</AccordionTitle>
+          </AccordionTrigger>
+          <AccordionContent keepMounted>
+            <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2">
+              <CheckboxField defaultChecked disabled={disabled} aria-invalid={invalid}>
+                {m.search_item()}
+              </CheckboxField>
+              <CheckboxField disabled={disabled} aria-invalid={invalid}>
+                {m.search_series()}
+              </CheckboxField>
+            </FieldGroup>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </Section>
+  );
+}
+
 export function Components() {
-  const id = useId();
   const [size, setSize] = useState<ControlSize>("default");
   const [disabled, setDisabled] = useState(false);
   const [invalid, setInvalid] = useState(false);
@@ -177,17 +256,16 @@ export function Components() {
           <ToggleGroupItem value="default">default</ToggleGroupItem>
           <ToggleGroupItem value="sm">sm</ToggleGroupItem>
         </ToggleGroup>
-        <Field orientation="horizontal" className="w-fit">
-          <Checkbox id={`${id}-disabled`} checked={disabled} onCheckedChange={setDisabled} />
-          <FieldLabel htmlFor={`${id}-disabled`}>disabled</FieldLabel>
-        </Field>
-        <Field orientation="horizontal" className="w-fit">
-          <Checkbox id={`${id}-invalid`} checked={invalid} onCheckedChange={setInvalid} />
-          <FieldLabel htmlFor={`${id}-invalid`}>aria-invalid</FieldLabel>
-        </Field>
+        <CheckboxField className="w-fit" checked={disabled} onCheckedChange={setDisabled}>
+          disabled
+        </CheckboxField>
+        <CheckboxField className="w-fit" checked={invalid} onCheckedChange={setInvalid}>
+          aria-invalid
+        </CheckboxField>
       </div>
       <Actions size={size} disabled={disabled} />
       <Inputs size={size} disabled={disabled} invalid={invalid} />
+      <Choices disabled={disabled} invalid={invalid} />
       <Section title="Badge">
         <div className="flex flex-wrap items-center gap-3">
           <Badge>default</Badge>

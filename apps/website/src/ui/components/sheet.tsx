@@ -76,7 +76,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-6", className)}
+      className={cn("flex flex-col gap-2 px-6 py-4", className)}
       {...props}
     />
   );
@@ -86,7 +86,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-6", className)}
+      className={cn("mt-auto flex flex-col gap-4 p-4", className)}
       {...props}
     />
   );
@@ -96,7 +96,10 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("font-heading text-base font-medium text-foreground", className)}
+      className={cn(
+        "flex min-h-7 items-center pe-8 font-heading text-base font-semibold wrap-anywhere text-foreground",
+        className,
+      )}
       {...props}
     />
   );

@@ -306,7 +306,6 @@
   "label_flower_color": "Цвет цветка",
   "label_taste": "Вкус",
   "filter_search_label": "Поиск в разделе «{label}»",
-  "filter_search_text": "Поиск по названию в разделе «{label}»…",
   "filter_clear_group": "Сбросить фильтры «{label}»",
   "filter_chip": "{group}: {value}",
   "filter_view_results": "Показать результаты ({count})",

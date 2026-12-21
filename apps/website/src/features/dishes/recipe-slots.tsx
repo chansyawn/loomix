@@ -154,7 +154,7 @@ export function DishRecipeSlots({
   return (
     <div className="grid min-w-0 gap-2">
       {hasCandidates && (
-        <div className="@container/ingredient-tools p-1">
+        <div className="@container/ingredient-tools">
           <div className="grid items-center gap-2 @min-[20rem]/ingredient-tools:grid-cols-[minmax(0,1fr)_auto]">
             <SearchInput
               ariaLabel={m.recipe_candidate_search()}
@@ -187,7 +187,7 @@ export function DishRecipeSlots({
               <div
                 key={anchor}
                 id={anchor}
-                className={`${slotSummaryClass} min-h-12 px-4 py-2.5 text-sm not-last:border-b`}
+                className={`${slotSummaryClass} min-h-12 py-2.5 text-sm`}
               >
                 {label}
                 {slot.item ? (
@@ -203,7 +203,7 @@ export function DishRecipeSlots({
               <div
                 key={anchor}
                 id={anchor}
-                className="flex flex-wrap items-center gap-2 px-4 py-2.5 text-sm not-last:border-b"
+                className="flex flex-wrap items-center gap-2 py-2.5 text-sm"
               >
                 {label}
                 <ConditionSummary slot={slot} />

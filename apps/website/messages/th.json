@@ -306,7 +306,6 @@
   "label_flower_color": "สีดอกไม้",
   "label_taste": "รสชาติ",
   "filter_search_label": "ค้นหา {label}",
-  "filter_search_text": "ค้นหาตามชื่อใน{label}…",
   "filter_clear_group": "ลบตัวกรอง {label} ออก",
   "filter_chip": "{group}: {value}",
   "filter_view_results": "ดู {count} ผลลัพธ์",

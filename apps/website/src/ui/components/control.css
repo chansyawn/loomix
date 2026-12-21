@@ -45,10 +45,6 @@
     }
   }
 
-  &[aria-expanded="true"] {
-    --fill: var(--hover);
-  }
-
   &:is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [data-filtered]) {
     --fill: var(--control-selected);
     --down: var(
@@ -90,6 +86,10 @@
   @apply inline-flex items-center justify-center gap-1.5 px-2 text-sm font-medium whitespace-nowrap select-none;
   --shape-radius: calc(var(--control-size) / 2);
 
+  &:where([aria-expanded="true"]) {
+    --fill: var(--hover);
+  }
+
   svg {
     @apply pointer-events-none shrink-0;
   }
@@ -130,6 +130,39 @@
   }
 }
 
+@utility control-check {
+  @apply relative grid size-4 shrink-0 place-content-center border-2 border-muted-foreground;
+  border-radius: 35% 27% 33% 29% / 28% 32% 26% 35%;
+
+  &:is([data-checked], [data-indeterminate]) {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+
+  &[aria-invalid="true"] {
+    @apply border-destructive;
+  }
+
+  &:focus-visible {
+    @apply control-focus;
+  }
+
+  &[data-disabled] {
+    @apply cursor-not-allowed;
+
+    &:not([data-disabled] *) {
+      opacity: 0.5;
+    }
+  }
+
+  @media (forced-colors: active) {
+    border-color: ButtonText;
+
+    &[data-disabled] {
+      border-color: GrayText;
+    }
+  }
+}
+
 @utility control-badge {
   @apply journal-shape inline-flex w-fit max-w-full min-w-6 items-center justify-center gap-1 px-2 py-1 text-xs font-medium tabular-nums wrap-anywhere;
   @apply has-data-[icon=inline-start]:ps-1.5 has-data-[icon=inline-end]:pe-1.5;
@@ -159,17 +192,16 @@
 @utility control-field {
   &:where(:not([data-slot="input-group-control"])) {
     @apply control;
-    --field-fill: var(--muted);
     border-radius: calc(var(--control-size) / 2);
 
     &:is(input, textarea) {
-      background-color: var(--field-fill);
+      background-color: var(--field-fill, var(--muted));
     }
 
     &:where(:not(input, textarea)) {
       @apply journal-shape;
       --shape-radius: calc(var(--control-size) / 2);
-      --fill: var(--field-fill);
+      --fill: var(--field-fill, var(--muted));
     }
 
     &:is(:focus-visible, :has(> :is(input, textarea):focus-visible)) {

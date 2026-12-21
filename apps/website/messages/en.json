@@ -306,7 +306,6 @@
   "label_flower_color": "Flower color",
   "label_taste": "Taste",
   "filter_search_label": "Search {label}",
-  "filter_search_text": "Search {label}…",
   "filter_clear_group": "Clear {label} filters",
   "filter_chip": "{group}: {value}",
   "filter_view_results": "Show results ({count})",

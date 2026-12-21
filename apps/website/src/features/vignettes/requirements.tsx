@@ -97,7 +97,7 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
           const anchor = gameplayAnchor("requirement", position);
           const items = results.get(position);
           const row = (
-            <div className="relative grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2 text-sm">
+            <div className="relative isolate grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 text-sm">
               <div className="contents @xl:flex @xl:min-w-0 @xl:flex-wrap @xl:items-center @xl:gap-x-4 @xl:gap-y-1">
                 <div className="flex min-w-0 items-center gap-2 font-medium wrap-anywhere">
                   {target.kind === "item" && target.item ? (
@@ -132,7 +132,7 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
           );
           if (target.kind === "item" || !items)
             return (
-              <div id={anchor} key={anchor} className="not-last:border-b">
+              <div id={anchor} key={anchor}>
                 {row}
               </div>
             );

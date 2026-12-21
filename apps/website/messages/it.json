@@ -306,7 +306,6 @@
   "label_flower_color": "Colore del fiore",
   "label_taste": "Gusto",
   "filter_search_label": "Cerca in {label}",
-  "filter_search_text": "Cerca per nome in {label}…",
   "filter_clear_group": "Cancella i filtri di {label}",
   "filter_chip": "{group}: {value}",
   "filter_view_results": "Mostra risultati ({count})",
