@@ -22,10 +22,10 @@ type Navigation = ReturnType<typeof useSiteNavigation>;
 
 const pathRow = "flex min-h-9 items-center gap-2 px-2.5 py-1.5 wrap-anywhere";
 
-function HeaderBreadcrumb({ activePath, detailTitle, ReturnLink }: Navigation) {
+function HeaderBreadcrumb({ activePath, pageTitle, detailTitle, ReturnLink }: Navigation) {
   const layout = useContext(HeaderLayoutContext);
   const { group, item } = findNavigationItem(activePath);
-  const parentTitle = item?.title;
+  const parentTitle = pageTitle ?? item?.title;
   const title = ReturnLink ? (detailTitle ?? m.detail()) : (parentTitle ?? m.not_found());
   const renderCompactPath = layout === "collapsed" || layout === "initial";
   return (

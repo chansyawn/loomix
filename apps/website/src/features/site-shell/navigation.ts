@@ -27,6 +27,7 @@ type NavigationGroup = {
 
 type SiteNavigation = {
   activePath: string;
+  title?: () => string;
   ReturnLink?: ComponentType<Omit<ComponentProps<"a">, "href">>;
   resolveOriginPath?: (location: ParsedLocation) => string | undefined;
 };
@@ -69,6 +70,7 @@ export function resolveSiteNavigation({ location, matches }: RouterState, hydrat
   const activePath = originPath ?? data?.activePath ?? navigation?.activePath ?? location.pathname;
   return {
     activePath: activePath.replace(/\/$/, "") || homeItem.to,
+    pageTitle: navigation?.title?.(),
     detailTitle: data?.title,
     ReturnLink: navigation?.ReturnLink,
   };

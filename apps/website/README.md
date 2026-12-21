@@ -6,6 +6,8 @@
 
 按[根 README](../../README.md#本地开发)安装依赖、准备资源并启动网站。仓库根目录运行 `vp run website#test` 执行非 UI 测试，`vp run website#build` 构建网站。页面交互通过人工验收。
 
+开发服务器启动后，访问 [设计系统](http://localhost:3250/zh-hans/dev/design) 查看当前主题、基础组件和业务组件。可复制页签地址，用侧栏切换语言和明暗模式。此路由仅在开发环境注册，验收方式见[网站视觉设计](DESIGN.md#设计验收)。
+
 ## 代码与样式归属
 
 [app](src/app/) 组装根文档、全局样式和 Provider。[routes](src/routes/) 接入 URL、加载器和 HTTP 入口，路由树自动生成。[ui](src/ui/) 提供基础组件。
@@ -28,11 +30,11 @@
 
 按 [Agent 协作约定](../../AGENTS.md#网站开发)确定路径和目录。按需在[站点导航](src/features/site-shell/navigation.ts)、[工具导航](src/features/site-shell/tools-navigation.ts)或[首页桌面](src/features/home/desktop-items.ts)登记入口。
 
-公开静态入口在[页面定义](src/features/site-seo/pages.ts)中登记本地化标题和描述，路由使用 `staticPageHead`。新增动态详情时，在服务端加载可序列化的详情数据，核对初始 HTML 的正文和 `canonical`，并检查[分语言站点地图](src/features/site-seo/sitemap.ts)只列出实际可访问的独立页面。Search Console 只需提交根索引 `/sitemap.xml`。
+公开静态入口在[页面清单](src/features/site-seo/pages.ts)中登记路径和渲染方式，在[页面元信息](src/features/site-seo/head.ts)中维护本地化标题和描述，路由使用 `staticPageHead`。新增动态详情时，在服务端加载可序列化的详情数据，核对初始 HTML 的正文和 `canonical`，并检查[分语言站点地图](src/features/site-seo/sitemap.ts)只列出实际可访问的独立页面。Search Console 只需提交根索引 `/sitemap.xml`。
 
 构建时从绑定的资料版本生成静态站点地图并预渲染公共入口。远程构建需要能访问资源发布域名。若[站点索引](scripts/site-index.ts)校验失败，先核对发布清单和对应语言的资源文件，修复后重新构建。
 
-新路由默认使用 SSR。仅依赖语言和绑定资料版本的公共页面可加入[预渲染清单](src/features/site-seo/prerender.ts)。页面若需要按时间或用户生成首屏，先移出清单。预渲染文件由 Worker 按请求选取，避免静态资源按路径匹配时忽略查询参数。用生产构建预览分别直开默认地址和带筛选条件的地址，确认初始正文与 URL 一致。
+新路由默认使用 SSR。仅依赖语言和绑定资料版本的公共页面可在页面清单中标为 `prerender`。页面若需要按时间或用户生成首屏，使用 `ssr`。[预渲染文件](src/features/site-seo/prerender.ts)由 Worker 按请求选取，避免静态资源按路径匹配时忽略查询参数。用生产构建预览分别直开默认地址和带筛选条件的地址，确认初始正文与 URL 一致。
 
 本地偏好和设备环境只影响展示时，保持服务端和浏览器首次渲染的结构一致。优先用 CSS 适配，依赖本地存储或平台信息的状态由[根文档](src/app/root-document.tsx)在首次绘制前初始化。验收时延迟客户端脚本加载，对照接管前后的图标、文字和布局。
 

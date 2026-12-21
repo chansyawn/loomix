@@ -1,13 +1,33 @@
 import { deLocalizeUrl, localizeUrl } from "@/paraglide/runtime.js";
 import { getClient, tanstackRouterBrowserTracingIntegration } from "@sentry/tanstackstart-react";
-import { createRouter as createTanStackRouter } from "@tanstack/react-router";
+import {
+  createRoute,
+  createRouter as createTanStackRouter,
+  lazyRouteComponent,
+} from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { monitoringPath } from "@/features/monitoring/path";
 import { markResourcePhase } from "@/features/monitoring/trace-resource";
 import { prepareRouteSearch } from "@/features/name-search/matcher";
 import { hydratePageViews } from "@/features/resources/page-view";
 import { tableScrollSelector, pageScrollSelector } from "@/features/site-shell/page-scroll";
+import { m } from "@/paraglide/messages.js";
 import { routeTree } from "./routeTree.gen";
+
+if (import.meta.env.DEV) {
+  const path = "/dev/design";
+  const design = createRoute({
+    getParentRoute: () => routeTree,
+    path,
+    staticData: { siteNavigation: { activePath: path, title: m.design_system } },
+    head: () => ({ meta: [{ title: m.design_system() }, { name: "robots", content: "noindex" }] }),
+    component: lazyRouteComponent(() => import("./features/dev/design/page"), "DesignPage"),
+  });
+  const children = Object.values(routeTree.children ?? {}).filter(
+    (child) => child.options.path !== path,
+  );
+  routeTree.addChildren([...children, design]);
+}
 
 export function getRouter() {
   const router = createTanStackRouter({
