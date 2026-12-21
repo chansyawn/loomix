@@ -34,7 +34,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
           aria-label={`${m.site_name()} · ${homeItem.title}`}
           className="grid min-h-12 min-w-0 flex-1 grid-cols-[3rem_1fr] items-center gap-2 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
-          <SiteMark className="size-9 justify-self-center group-data-collapsed/sidebar:size-7" />
+          <SiteMark className="size-9 justify-self-end group-data-collapsed/sidebar:size-7 group-data-collapsed/sidebar:justify-self-center" />
           <span
             data-sidebar="label"
             className="min-w-0 font-heading text-lg/tight font-bold text-balance wrap-anywhere"
@@ -48,13 +48,13 @@ export function AppSidebar({ activePath }: { activePath: string }) {
           </Button>
         )}
       </div>
-      <ScrollableMenu>
+      <ScrollableMenu activePath={activePath}>
         {groups.map((group) => (
           <div data-sidebar="group" key={group.items[0].to}>
             {group.title && (
               <div
                 data-sidebar="group-label"
-                className="flex h-8 items-center px-3 text-xs font-medium"
+                className="flex h-7 items-center px-3 text-xs font-medium"
               >
                 <span data-sidebar="label">{group.title}</span>
               </div>
@@ -62,7 +62,13 @@ export function AppSidebar({ activePath }: { activePath: string }) {
             <ul>
               {group.items.map(({ to, title, icon: Icon }) => (
                 <li key={to}>
-                  <Tooltip disabled={!collapsed}>
+                  <Tooltip
+                    onOpenChange={(open, details) => {
+                      if (!open || collapsed) return;
+                      const label = details.trigger?.querySelector('[data-sidebar="label"]');
+                      if (!label || label.scrollWidth <= label.clientWidth) details.cancel();
+                    }}
+                  >
                     <TooltipTrigger
                       render={
                         <Link
@@ -96,7 +102,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
       <div data-sidebar="footer" className="py-2">
         <div
           data-sidebar="tools"
-          className="flex items-center gap-1.5 group-data-collapsed/sidebar:flex-col group-data-collapsed/sidebar:gap-1"
+          className="flex items-center justify-between group-data-collapsed/sidebar:flex-col group-data-collapsed/sidebar:gap-1"
         >
           <LocaleSwitch />
           <ThemeModeButton />
