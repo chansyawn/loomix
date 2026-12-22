@@ -30,7 +30,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
           aria-label={`${m.site_name()} · ${homeItem.title}`}
           className="grid min-h-12 min-w-0 flex-1 grid-cols-[3rem_1fr] items-center gap-2 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
-          <SiteMark className="size-9 justify-self-end group-data-collapsed/sidebar:size-7 group-data-collapsed/sidebar:justify-self-center" />
+          <SiteMark className="size-9 justify-self-end" />
           <span
             data-sidebar="label"
             className="min-w-0 font-heading text-lg/tight font-bold text-balance wrap-anywhere"
@@ -80,10 +80,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
                       }
                     >
                       <Icon aria-hidden="true" className="shrink-0" strokeWidth={2.3} />
-                      <span
-                        data-sidebar="label"
-                        className="truncate group-data-collapsed/sidebar:sr-only"
-                      >
+                      <span data-sidebar="label" className="truncate">
                         {title}
                       </span>
                     </TooltipTrigger>

@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/ui/components/sheet";
-import { useIsMobile } from "@/ui/hooks/use-mobile";
 
 type SidebarState = {
   isMobile: boolean;
@@ -20,13 +19,32 @@ export function useSidebar() {
 }
 
 export function SidebarProvider({ children }: { children: ReactNode }) {
-  const isMobile = useIsMobile();
-  const [collapsed, setCollapsed] = useState(false);
+  const [viewport, setViewport] = useState<"mobile" | "compact" | "wide">("wide");
+  const [mode, setMode] = useState<"auto" | "collapsed" | "expanded">("auto");
   const [openMobile, setOpenMobile] = useState(false);
+  const isMobile = viewport === "mobile";
+  const collapsed =
+    !isMobile && (mode === "collapsed" || (mode === "auto" && viewport === "compact"));
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(width >= 48rem)");
+    const wide = window.matchMedia("(width >= 72rem)");
+    function updateViewport() {
+      setViewport(!desktop.matches ? "mobile" : wide.matches ? "wide" : "compact");
+      if (desktop.matches) setOpenMobile(false);
+    }
+    updateViewport();
+    desktop.addEventListener("change", updateViewport);
+    wide.addEventListener("change", updateViewport);
+    return () => {
+      desktop.removeEventListener("change", updateViewport);
+      wide.removeEventListener("change", updateViewport);
+    };
+  }, []);
 
   function toggleSidebar() {
     if (isMobile) setOpenMobile((open) => !open);
-    else setCollapsed((value) => !value);
+    else setMode(collapsed ? "expanded" : "collapsed");
   }
 
   useEffect(() => {
@@ -44,19 +62,25 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
     <SidebarContext
       value={{
         isMobile,
-        collapsed: !isMobile && collapsed,
+        collapsed,
         openMobile,
         setOpenMobile,
         toggleSidebar,
       }}
     >
-      {children}
+      <div
+        data-slot="sidebar-wrapper"
+        data-sidebar-mode={mode}
+        className="flex h-dvh min-h-svh overflow-hidden pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:h-svh md:bg-sidebar"
+      >
+        {children}
+      </div>
     </SidebarContext>
   );
 }
 
 export function Sidebar({ children }: { children: ReactNode }) {
-  const { isMobile, collapsed, openMobile, setOpenMobile } = useSidebar();
+  const { isMobile, openMobile, setOpenMobile } = useSidebar();
   if (isMobile) {
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
@@ -76,12 +100,8 @@ export function Sidebar({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <aside
-      data-sidebar="sidebar"
-      data-collapsed={collapsed ? "" : undefined}
-      className="group/sidebar fixed hidden p-2 md:block"
-    >
-      <div data-slot="sidebar-inner" className="flex size-full flex-col overflow-clip">
+    <aside data-sidebar="sidebar" className="fixed hidden p-2 md:block">
+      <div data-slot="sidebar-inner" className="flex h-full flex-col overflow-clip">
         {children}
       </div>
     </aside>

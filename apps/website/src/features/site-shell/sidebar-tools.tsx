@@ -98,27 +98,31 @@ export function SidebarTools({ appInstall }: { appInstall: AppInstall | null }) 
 
   return (
     <div data-sidebar="footer" className="flex items-center justify-between py-2">
-      {collapsed ? (
-        <DropdownMenu modal={false}>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <DropdownMenuTrigger
-                  render={<Button ref={moreButton} iconOnly aria-label={m.sidebar_more()} />}
-                />
-              }
-            >
-              <EllipsisIcon aria-hidden="true" />
-            </TooltipTrigger>
-            <TooltipContent side="right">{m.sidebar_more()}</TooltipContent>
-          </Tooltip>
-          <DropdownMenuContent side="right" align="end" className="min-w-40">
-            <DropdownMenuGroup>{tools}</DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : (
-        tools
-      )}
+      <DropdownMenu key={collapsed ? "collapsed" : "expanded"} modal={false}>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    ref={moreButton}
+                    data-sidebar="more"
+                    iconOnly
+                    aria-label={m.sidebar_more()}
+                  />
+                }
+              />
+            }
+          >
+            <EllipsisIcon aria-hidden="true" />
+          </TooltipTrigger>
+          <TooltipContent side="right">{m.sidebar_more()}</TooltipContent>
+        </Tooltip>
+        <DropdownMenuContent side="right" align="end" className="min-w-40">
+          {collapsed && <DropdownMenuGroup>{tools}</DropdownMenuGroup>}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {!collapsed && tools}
       <Dialog open={dialog === "install"} onOpenChange={() => setDialog(null)}>
         <InstallAppDialogContent finalFocus={finalFocus} />
       </Dialog>
