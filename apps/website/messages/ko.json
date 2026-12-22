@@ -528,7 +528,6 @@
   "group_members": "{group} 구성원",
   "unconfirmed_title": "{title} 아직 확인되지 않음",
   "group_empty": "{group}에 속하는 항목이 없습니다",
-  "group_others": "기타 {group}",
   "no_membership": "{group} 미분류",
   "blend_unlock": "{effects} 잠금 해제",
   "blend_cap": "최대 생산량 {count}개",

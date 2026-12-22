@@ -528,7 +528,6 @@
   "group_members": "สมาชิกของ {group}",
   "unconfirmed_title": "{title} ยังไม่ได้ยืนยัน",
   "group_empty": "ไม่มีสมาชิกใน {group}",
-  "group_others": "{group}อื่น ๆ",
   "no_membership": "ไม่ได้จัดอยู่ใน{group}",
   "blend_unlock": "ปลดล็อก {effects}",
   "blend_cap": "ผลผลิตสูงสุด {count} ส่วน",

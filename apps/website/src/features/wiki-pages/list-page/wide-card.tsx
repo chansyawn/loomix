@@ -1,8 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { EntryLink, linkPressProps } from "@/features/entry-relations/links";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { ResourcePhoto } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
-import { cn } from "@/ui/lib/utils";
 import { CardCaption, CardCaptionSkeleton, type CardSubtitle } from "./card-caption";
 import { captionedCard, cardLift } from "./card-styles";
 import { wideCardSize, wideGrid } from "./grid-layout";
@@ -54,14 +53,7 @@ export function CardPhoto({
 }) {
   return (
     <span className={`relative block size-full drop-shadow-photo ${cardLift}`}>
-      <span className="block size-full bg-(--sticker-edge) p-[3px] card-photo-mask">
-        <ResourceImage
-          image={image}
-          alt=""
-          variant="cover"
-          className={cn("aspect-auto size-full bg-muted card-photo-mask", className)}
-        />
-      </span>
+      <ResourcePhoto image={image} alt="" className={className} />
       {children}
     </span>
   );

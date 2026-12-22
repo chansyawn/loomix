@@ -6,7 +6,9 @@ import {
   ItemDisplayCard,
   itemDisplayPresentation,
 } from "@/features/omnidex/display/item-display-card";
-import { RarityMarker, rarityNames } from "@/features/omnidex/display/rarity";
+import { prepareOmnidexEntry } from "@/features/omnidex/entry-detail/load";
+import { omnidexDetailProps } from "@/features/omnidex/entry-detail/page";
+import { RarityDot, rarityNames } from "@/features/omnidex/display/rarity";
 import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filters/filter-panel";
 import { PlantsCard } from "@/features/plants/card";
@@ -17,6 +19,8 @@ import { emptyQuery, type FilterKey } from "@/features/plants/search";
 import { plantsTableColumns } from "@/features/plants/table-columns";
 import { useResource } from "@/features/resources/use-resource";
 import { readWebsiteView } from "@/features/resources/views";
+import { DetailFrame, DetailPageLoading } from "@/features/wiki-pages/detail-page/layout";
+import { DetailOverview } from "@/features/wiki-pages/detail-page/overview";
 import type { ListLayout } from "@/features/wiki-pages/list-page/layout";
 import { ResultsTableSkeleton } from "@/features/wiki-pages/list-page/loading";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
@@ -53,7 +57,7 @@ function RarityExamples() {
           return (
             <div key={rarity} className="min-w-0">
               <div className="mb-2 flex items-center justify-center gap-2 wrap-anywhere">
-                <RarityMarker rarity={rarity} />
+                <RarityDot rarity={rarity} />
                 {name()}
               </div>
               {example && <ItemDisplayCard {...example} />}
@@ -73,6 +77,28 @@ async function loadPlants() {
     prepareNameSearch(),
   ]);
   return data;
+}
+
+async function loadDetailExample() {
+  const { rows } = await readWebsiteView<PlantsTab<"items">>("plants/items");
+  const item =
+    rows.find((row) => row.image && row.description && row.seeds.length && row.harvestCount) ??
+    rows[0];
+  return item ? prepareOmnidexEntry(String(item.id)).request : null;
+}
+
+function DetailExample() {
+  const example = useResource(loadDetailExample);
+  if (example?.status === "error") return <Button onClick={example.retry}>{m.reload()}</Button>;
+  if (example?.status !== "ready")
+    return <DetailPageLoading label={m.loading()} imageAspect="aspect-square" />;
+  if (!example.value) return null;
+  const detail = omnidexDetailProps(example.value);
+  return (
+    <DetailFrame image={detail.image} imageAspect={detail.imageAspect} navigation={null}>
+      <DetailOverview {...detail} heading="h3" />
+    </DetailFrame>
+  );
 }
 
 function ListExample({
@@ -224,6 +250,9 @@ export function Patterns() {
       </Section>
       <Section title={m.card_view()}>
         <CardExamples />
+      </Section>
+      <Section title={m.detail()}>
+        <DetailExample />
       </Section>
       <Section title={m.plant_items()}>
         <Tabs

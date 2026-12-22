@@ -5,7 +5,10 @@ import { useState, type ReactNode } from "react";
 import { resourceUrl } from "./reader";
 
 const imageVariants = {
-  tile: { frame: "relative aspect-square bg-card", image: "object-contain p-5 journal-sticker" },
+  tile: {
+    frame: "@container/tile relative aspect-square overflow-visible",
+    image: "object-contain journal-sticker",
+  },
   card: {
     frame: "relative aspect-square overflow-visible",
     image: "object-contain journal-sticker",
@@ -18,6 +21,25 @@ const imageVariants = {
   cover: { frame: "relative aspect-square", image: "object-cover" },
   illustration: { frame: "", image: "object-contain" },
 } as const;
+
+export function ResourcePhoto({
+  image,
+  alt,
+  eager,
+  className,
+}: Pick<ResourceImageProps, "image" | "alt" | "eager" | "className">) {
+  return (
+    <span className="block size-full bg-(--sticker-edge) p-[3px] card-photo-mask">
+      <ResourceImage
+        image={image}
+        alt={alt}
+        variant="cover"
+        eager={eager}
+        className={cn("aspect-auto size-full bg-muted card-photo-mask", className)}
+      />
+    </span>
+  );
+}
 
 interface ResourceImageProps {
   image: string | null;
@@ -67,7 +89,7 @@ function ImageFrame({
             aria-label={fallbackLabel}
             aria-hidden={fallbackLabel ? undefined : true}
             className={cn(
-              "flex flex-col items-center gap-2 text-muted-foreground",
+              "flex flex-col items-center gap-2 text-center wrap-anywhere text-muted-foreground",
               illustration && "min-h-32 justify-center p-4",
             )}
           >
@@ -75,7 +97,9 @@ function ImageFrame({
               aria-hidden="true"
               className={cn(iconOnly ? "size-4" : "size-7", "opacity-40")}
             />
-            {!iconOnly && <span className="type-caption">{m.image_missing()}</span>}
+            {!iconOnly && (
+              <span className="type-caption @max-[8rem]/tile:hidden">{m.image_missing()}</span>
+            )}
           </Frame>
         ))
       )}

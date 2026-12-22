@@ -44,9 +44,9 @@ export function ItemDisplayCard({
         {...destination}
         {...linkPressProps}
         className={`grid min-w-0 grid-cols-1 content-start rounded-2xl text-center ${cardLink}`}
-        style={{ height: `${cardHeightRem(Boolean(detail))}rem` }}
+        style={variant === "list" ? { height: `${cardHeightRem(Boolean(detail))}rem` } : undefined}
       >
-        <span aria-hidden="true" className={stageClass}>
+        <span aria-hidden="true" className={cn(stageClass, variant === "member" && "h-22")}>
           <span data-rarity={rarity} className={`item-display-base ${cardBloom}`} />
           {item.card ? (
             <CardFaceImage

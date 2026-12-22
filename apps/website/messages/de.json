@@ -528,7 +528,6 @@
   "group_members": "Mitglieder von {group}",
   "unconfirmed_title": "{title} noch nicht bestätigt",
   "group_empty": "{group} — noch keine Mitglieder",
-  "group_others": "Sonstige {group}",
   "no_membership": "Nicht zugeordnet — {group}",
   "blend_unlock": "Schaltet Folgendes frei: {effects}",
   "blend_cap": "Maximaler Ertrag: {count}",

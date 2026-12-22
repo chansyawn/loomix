@@ -5,6 +5,7 @@ import {
   Accordion,
   AccordionContent,
   AccordionItem,
+  AccordionTitle,
   AccordionTrigger,
 } from "@/ui/components/accordion";
 import { Empty, EmptyDescription } from "@/ui/components/empty";
@@ -38,7 +39,7 @@ export function FlowerDyeingResults({
             <AccordionTrigger className="flex-wrap justify-between">
               <span className="flex items-center gap-2">
                 <SwatchFace shape="group" color={group.color} scaleOutline className="size-6" />
-                {group.name}
+                <AccordionTitle>{group.name}</AccordionTitle>
               </span>
               <span className="type-caption text-muted-foreground">
                 {[

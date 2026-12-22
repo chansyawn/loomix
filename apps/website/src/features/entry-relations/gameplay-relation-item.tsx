@@ -4,22 +4,11 @@ import type { ReactElement } from "react";
 import { Item, ItemActions } from "@/ui/components/item";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { cn } from "@/ui/lib/utils";
-import { EntryLink } from "./links";
+import { EntryLink, linkPressProps } from "./links";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { rarityBackgrounds, rarityNames, RarityThumbnail } from "@/features/omnidex/display/rarity";
+import { RarityDot, rarityNames } from "@/features/omnidex/display/rarity";
 
 type RelationItemMedia = string | null | ReactElement;
-
-export type RelationGridEntry = Pick<
-  RelationItemContentProps,
-  "name" | "media" | "thumbnailSize" | "rarity" | "metric"
-> & {
-  key: number;
-  group?: { id: number; label: string | null } | null;
-  aliases?: string[];
-  destination?: LinkComponentProps<"a">;
-  quantity?: number;
-};
 
 type RelationItemContentProps = {
   name: string;
@@ -34,7 +23,7 @@ type RelationItemContentProps = {
 
 const thumbnailClasses = {
   default: "size-8",
-  inline: "size-6",
+  inline: "size-6.5",
   table: "size-10",
   "table-link": "size-6",
   popover: "size-7",
@@ -58,35 +47,45 @@ export function GameplayRelationItem({
       {quantity !== undefined && <RelationQuantity value={quantity} />}
     </>
   );
-  if (variant === "default" && !trailing) {
+  if (variant === "default") {
     const item = (
       <Item
         size="xs"
-        variant="muted"
-        render={destination && <EntryLink {...destination} className="group/relation-link" />}
-        className="h-full min-w-0 flex-nowrap"
+        render={
+          destination && (
+            <EntryLink {...linkPressProps} {...destination} className="group/relation-link" />
+          )
+        }
+        className="h-full min-w-0 flex-1 flex-nowrap"
       >
         {content}
       </Item>
     );
-    return destination && !contentProps.note && !contentProps.metric ? (
-      <OverflowTooltip>{item}</OverflowTooltip>
-    ) : (
-      item
+    const main =
+      destination && !contentProps.note && !contentProps.metric ? (
+        <OverflowTooltip>{item}</OverflowTooltip>
+      ) : (
+        item
+      );
+    if (!trailing) return main;
+    return (
+      <div className="flex h-full min-w-0 items-center gap-2 pe-2">
+        {main}
+        <ItemActions className="max-w-1/2 min-w-0 shrink-0">{trailing}</ItemActions>
+      </div>
     );
   }
 
-  const inlineClass =
-    "inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap";
+  const inlineClass = "inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5";
   const mainClass = {
     table: "flex min-w-0 items-center gap-2.5 rounded-md @max-lg:gap-1.5",
-    inline: cn(inlineClass, "rounded-md"),
+    inline: cn(inlineClass, "rounded-md wrap-anywhere"),
     "table-link": "flex min-h-6 w-fit max-w-full min-w-0 items-center gap-1.5 rounded-md",
     popover: "flex h-full w-full min-w-0 items-center gap-2 rounded-md p-1",
-    default: "flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md",
   }[variant];
   const link = destination && (
     <EntryLink
+      {...linkPressProps}
       {...destination}
       className={cn(
         mainClass,
@@ -104,25 +103,18 @@ export function GameplayRelationItem({
   );
   const main = !link ? (
     <div className={mainClass}>{content}</div>
-  ) : variant === "popover" ? (
+  ) : variant === "popover" || (variant === "inline" && !contentProps.lines) ? (
     link
   ) : (
     <OverflowTooltip>{link}</OverflowTooltip>
   );
 
   if (!trailing) return main;
-  const row = (
-    <>
+  return (
+    <div className={inlineClass}>
       {main}
       <ItemActions className="max-w-1/2 min-w-0 shrink-0">{trailing}</ItemActions>
-    </>
-  );
-  return variant === "default" ? (
-    <Item size="xs" variant="muted" className="h-full min-w-0 flex-nowrap">
-      {row}
-    </Item>
-  ) : (
-    <div className={inlineClass}>{row}</div>
+    </div>
   );
 }
 
@@ -135,7 +127,42 @@ export function RelationQuantity({ value }: { value: number }) {
   );
 }
 
-export function RelationItemContent({
+function RelationThumbnail({
+  media,
+  thumbnailSize,
+  rarity,
+  layout,
+}: Pick<RelationItemContentProps, "media" | "thumbnailSize" | "rarity"> & {
+  layout: keyof typeof thumbnailClasses;
+}) {
+  if (media === undefined) return null;
+  const wide = thumbnailSize === "wide";
+  const table = layout === "table" || layout === "table-link";
+  const backing = !wide && rarity !== undefined && (layout === "default" || layout === "table");
+  const size = wide ? (layout === "default" ? "h-8 w-16" : "h-6 w-12") : thumbnailClasses[layout];
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("relative isolate grid shrink-0 place-items-center", size)}
+    >
+      {backing && <span className="item-display-base" data-rarity={rarity} />}
+      <span className={cn("relative grid size-full place-items-center", backing && "p-0.5")}>
+        {typeof media === "string" || media === null ? (
+          <ResourceImage
+            image={media}
+            alt=""
+            variant={table || wide ? "thumbnail" : "sticker"}
+            className={cn("aspect-auto size-full", wide && "card-photo-mask")}
+          />
+        ) : (
+          media
+        )}
+      </span>
+    </span>
+  );
+}
+
+function RelationItemContent({
   name,
   media,
   thumbnailSize = "default",
@@ -146,14 +173,6 @@ export function RelationItemContent({
   lines,
   layout,
 }: RelationItemContentProps & { layout: keyof typeof thumbnailClasses }) {
-  const wide = thumbnailSize === "wide";
-  const size = wide ? (layout === "default" ? "h-8 w-16" : "h-6 w-12") : thumbnailClasses[layout];
-  const image =
-    typeof media === "string" || media === null ? (
-      <ResourceImage image={media} alt="" variant="thumbnail" className="aspect-auto size-full" />
-    ) : (
-      media
-    );
   const rarityName = rarity == null ? undefined : rarityNames[rarity]();
   const rarityLabel = rarityName ? m.rarity_label({ rarity: rarityName }) : undefined;
   const nameClass =
@@ -172,10 +191,7 @@ export function RelationItemContent({
           aria-hidden="true"
           className="flex items-center gap-1.5 type-caption text-muted-foreground"
         >
-          <span
-            className="size-1.75 shrink-0 rounded-full"
-            style={{ background: rarityBackgrounds[rarity] }}
-          />
+          <RarityDot rarity={rarity} />
           {rarityName && <OverflowText lines={1}>{rarityName}</OverflowText>}
         </span>
       )}
@@ -196,27 +212,12 @@ export function RelationItemContent({
   );
   return (
     <>
-      {media !== undefined &&
-        (!wide && rarity !== undefined && layout === "table" ? (
-          <span
-            aria-hidden="true"
-            className={cn("relative isolate grid shrink-0 place-items-center", size)}
-          >
-            <span className="item-display-base" data-rarity={rarity} />
-            <span className="relative grid size-9 place-items-center">{image}</span>
-          </span>
-        ) : !wide && rarity !== undefined && layout !== "table-link" && layout !== "popover" ? (
-          <RarityThumbnail rarity={rarity} className={cn(size, "p-0.5")}>
-            {image}
-          </RarityThumbnail>
-        ) : (
-          <span
-            aria-hidden="true"
-            className={cn("grid shrink-0 place-items-center overflow-hidden rounded-md", size)}
-          >
-            {image}
-          </span>
-        ))}
+      <RelationThumbnail
+        media={media}
+        thumbnailSize={thumbnailSize}
+        rarity={rarity}
+        layout={layout}
+      />
       <span
         className={cn(
           "min-w-0 flex-1",
@@ -225,8 +226,8 @@ export function RelationItemContent({
           layout === "popover" && "wrap-anywhere hyphens-auto whitespace-normal",
         )}
       >
-        {layout === "inline" ? (
-          <OverflowText lines={1} fullText={note ? `${name} · ${note}` : name}>
+        {layout === "inline" && lines ? (
+          <OverflowText lines={lines} fullText={note ? `${name} · ${note}` : name}>
             {label}
           </OverflowText>
         ) : (

@@ -5,11 +5,11 @@ import { cn } from "@/ui/lib/utils";
 import { DetailChapter } from "./chapter";
 
 export type ImageAspect = "aspect-square" | "aspect-video" | "aspect-2/1";
-export const overviewLayout = "@container/detail-fields flex min-w-0 flex-col gap-4";
+export const overviewLayout = "@container/detail-fields flex min-w-0 flex-col gap-3";
 export const titleLayout =
-  "grid min-h-(--portrait) content-center gap-1.5 ps-[calc(var(--portrait,0px)*1.15)]";
+  "grid min-h-(--portrait) content-center gap-1.5 wrap-anywhere [padding-inline-start:var(--title-inset,0px)]";
 export const navigationLayout =
-  "sticky top-4 hidden max-h-[60svh] min-w-0 shrink-0 flex-col gap-1 overflow-y-auto card-surface p-2.5 @min-[48rem]/detail-page:flex";
+  "sticky top-3 mx-auto hidden max-h-[min(70svh,32rem)] w-full min-w-0 shrink-0 flex-col gap-1 overflow-y-auto p-1 @min-[48rem]/detail-page:flex";
 
 export function DetailFrame({
   image,
@@ -34,15 +34,15 @@ export function DetailFrame({
     >
       <div
         className={cn(
-          "relative grid items-start gap-4 pb-10 @min-[48rem]/detail-page:grid-cols-[clamp(14rem,25%,18rem)_minmax(0,1fr)] @min-[48rem]/detail-page:gap-10 @min-[48rem]/detail-page:pt-6",
+          "relative grid items-start gap-4 pb-10 @min-[48rem]/detail-page:grid-cols-[clamp(12rem,22%,14rem)_minmax(0,1fr)] @min-[48rem]/detail-page:gap-6 @min-[48rem]/detail-page:pt-4",
           imageAspect === "aspect-square" &&
-            "@max-[48rem]/detail-page:[--portrait:clamp(5rem,24cqi,7rem)]",
+            "@max-[48rem]/detail-page:[--portrait:clamp(5rem,24cqi,7rem)] @max-[48rem]/detail-page:[--title-inset:calc(var(--portrait)+1rem)]",
         )}
       >
         <div className="contents @min-[48rem]/detail-page:flex @min-[48rem]/detail-page:flex-col @min-[48rem]/detail-page:self-stretch">
           <div
             className={cn(
-              "mx-auto grid w-full max-w-72 items-center overflow-hidden rounded-3xl bg-card *:w-full @min-[48rem]/detail-page:mb-4",
+              "relative isolate mx-auto grid w-full max-w-80 shrink-0 place-items-center @min-[48rem]/detail-page:mb-4",
               imageAspect,
               imageAspect === "aspect-square" &&
                 "@max-[48rem]/detail-page:absolute @max-[48rem]/detail-page:inset-s-0 @max-[48rem]/detail-page:top-0 @max-[48rem]/detail-page:w-(--portrait)",
@@ -54,7 +54,7 @@ export function DetailFrame({
         </div>
         <div
           ref={contentRef}
-          className="@container/detail-content flex min-w-0 flex-col gap-7 sm:gap-8 **:[[id]]:scroll-mt-(--detail-anchor-offset,0px)"
+          className="@container/detail-content flex min-w-0 flex-col gap-6 **:[[id]]:scroll-mt-(--detail-anchor-offset,0px)"
         >
           {children}
         </div>
@@ -92,16 +92,16 @@ export function DetailPageLoading({
     <DetailFrame
       loadingLabel={label}
       imageAspect={imageAspect ?? "aspect-2/1"}
-      image={<Skeleton className="size-full" />}
-      navigation={
-        sectionTitle && (
-          <div className={navigationLayout}>
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-8 w-full" />
-            <Skeleton className="h-8 w-full" />
-          </div>
-        )
+      image={
+        <div
+          className={
+            imageAspect === "aspect-square" ? "card-swatch" : "absolute inset-0 card-photo-mask"
+          }
+        >
+          <Skeleton className="size-full" />
+        </div>
       }
+      navigation={null}
     >
       <div
         aria-hidden="true"
@@ -130,7 +130,7 @@ export function DetailPageLoading({
       </span>
       {sectionTitle && (
         <DetailChapter id="pending-chapter" title={sectionTitle}>
-          <div aria-hidden="true" className="grid gap-2 rounded-lg border p-3">
+          <div aria-hidden="true" className="grid gap-3">
             {[0, 1, 2].map((index) => (
               <Skeleton key={index} className="h-8 w-full" />
             ))}

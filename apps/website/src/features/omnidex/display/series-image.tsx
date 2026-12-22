@@ -1,50 +1,53 @@
-import { cn } from "@/ui/lib/utils";
-import type { OmnidexEntrySummary } from "../data/entry.ts";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { seriesPreview } from "./series-preview";
+import { cardBloom, cardLift } from "@/features/wiki-pages/list-page/card-styles";
+import { seriesCardImages } from "./series-preview";
 
-type PreviewItem = Pick<OmnidexEntrySummary, "id" | "name" | "image">;
+const center = "bottom-[10%] left-[26%] z-10 h-[94%] w-[48%]";
+const left =
+  "origin-bottom -rotate-10 motion-safe:group-hover:-translate-x-1 motion-safe:group-focus-visible:-translate-x-1";
+const right =
+  "origin-bottom rotate-10 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1";
+const pair = [
+  `bottom-[6%] left-[13%] h-[90%] w-[43%] ${left}`,
+  `bottom-[6%] right-[13%] h-[90%] w-[43%] ${right}`,
+];
+const trio = [
+  center,
+  `bottom-0 left-[10%] h-[82%] w-[39%] ${left}`,
+  `bottom-0 right-[10%] h-[82%] w-[39%] ${right}`,
+];
+
+export type SeriesArtwork = {
+  images?: readonly (string | null | undefined)[];
+  tone: "blush" | "apricot" | "aqua";
+};
+
 export function SeriesImage({
-  name,
-  image,
-  memberIds,
-  items,
-  eager = false,
-}: {
-  name: string;
-  image: string | null;
-  memberIds: readonly number[] | null;
-  items: readonly PreviewItem[];
-  eager?: boolean;
-}) {
-  const preview = image ? [] : seriesPreview(memberIds, items);
-  if (image || preview.length === 0)
-    return (
-      <ResourceImage
-        image={image}
-        alt={name}
-        variant="cover"
-        className="aspect-2/1"
-        eager={eager}
-      />
-    );
+  cover,
+  images,
+  tone,
+  alt,
+}: SeriesArtwork & { cover: string | null; alt?: string }) {
+  const preview = seriesCardImages(cover, images);
+  const positions = preview.length === 2 ? pair : trio;
   return (
-    <div
-      className={cn(
-        "grid aspect-2/1 gap-1 bg-muted p-2",
-        preview.length <= 3 ? "auto-cols-fr grid-flow-col grid-rows-1" : "grid-cols-3 grid-rows-2",
-      )}
+    <span
+      className="absolute inset-0"
+      role={alt ? "img" : undefined}
+      aria-label={alt}
+      aria-hidden={!alt || undefined}
     >
-      {preview.map((item) => (
+      <span className={`series-swatch ${cardBloom}`} data-tone={tone} />
+      {(preview.length ? preview : [null]).map((image, index) => (
         <ResourceImage
-          key={item.id}
-          image={item.image}
-          alt={item.name}
-          variant="thumbnail"
-          className="aspect-auto size-full min-h-0 min-w-0"
-          eager={eager}
+          key={image ?? "missing"}
+          image={image}
+          alt=""
+          eager={Boolean(alt)}
+          variant="card"
+          className={`absolute aspect-auto ${positions[index]} ${cardLift}`}
         />
       ))}
-    </div>
+    </span>
   );
 }

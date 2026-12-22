@@ -528,7 +528,6 @@
   "group_members": "Thành viên {group}",
   "unconfirmed_title": "{title} chưa xác nhận",
   "group_empty": "Không có thành viên trong {group} này",
-  "group_others": "{group} khác",
   "no_membership": "Không thuộc {group}",
   "blend_unlock": "Mở khóa {effects}",
   "blend_cap": "Sản lượng tối đa: {count} phần",

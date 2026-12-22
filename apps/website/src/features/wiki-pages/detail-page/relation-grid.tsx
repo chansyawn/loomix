@@ -1,31 +1,23 @@
 import { relationGrid } from "@/features/entry-relations/grid";
 import { m } from "@/paraglide/messages.js";
-import { ChevronDownIcon } from "lucide-react";
-import { cn } from "@/ui/lib/utils";
-import { Button } from "@/ui/components/button";
+import { ExpandButton, relationPreviewCount } from "./expand-button";
 import { SearchInput } from "@/ui/components/search-input";
 import { filterRelations, relationSearchThreshold } from "@/features/entry-relations/model";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { useReadingState } from "./reading-state";
 import { DetailChapter, type DetailSection } from "./chapter";
 
-const collapsedRows = 4;
-const columnVisibility = [
-  { item: "", toggle: "" },
-  { item: "@max-[24.5rem]:hidden", toggle: "@min-[24.5rem]:hidden" },
-  { item: "@max-[37rem]:hidden", toggle: "@min-[37rem]:hidden" },
-  { item: "@max-[49.5rem]:hidden", toggle: "@min-[49.5rem]:hidden" },
-];
-
-function visibilityForCount(count: number) {
-  return columnVisibility[Math.ceil(count / collapsedRows) - 1];
-}
+const layouts = {
+  members: relationGrid.members,
+  uses: relationGrid.compact,
+  wideUses: relationGrid.wide,
+  standard: relationGrid.standard,
+};
 
 export function RelationGrid({
   id,
   title,
-  headingId,
   relations: items,
+  layout = "standard",
   hint,
 }: Extract<DetailSection, { relations: readonly unknown[] }>) {
   const [{ expanded, keyword }, setGrid] = useReadingState(
@@ -36,9 +28,10 @@ export function RelationGrid({
   const searchable = items.length >= relationSearchThreshold;
   const search = searchable ? keyword.trim() : "";
   const filtered = filterRelations(items, search);
-  const grouped = items.some((item) => item.group);
-  const collapsed = !grouped && !search && !expanded;
-  const visible = collapsed ? items.slice(0, collapsedRows * columnVisibility.length) : filtered;
+  const collapsible =
+    (layout === "uses" || layout === "wideUses") && items.length > relationPreviewCount;
+  const visible =
+    collapsible && !search && !expanded ? items.slice(0, relationPreviewCount) : filtered;
   const groups = new Map<number | undefined, (typeof items)[number][]>();
   for (const item of visible) {
     const key = item.group?.id;
@@ -47,53 +40,45 @@ export function RelationGrid({
     else groups.set(key, [item]);
   }
 
-  const toggleLabel = expanded ? m.collapse() : m.expand();
+  const hasActions = searchable || collapsible;
 
   return (
     <DetailChapter
       id={id}
       title={title}
-      headingId={headingId}
       count={search ? `${filtered.length} / ${items.length}` : items.length}
-      actions={(scrollToHeading, contentId) => (
-        <>
-          {searchable && (
-            <SearchInput
-              size="sm"
-              className="order-last w-full @xl:order-0 @xl:w-52"
-              ariaLabel={`${m.search()} · ${title}`}
-              placeholder={m.search()}
-              value={keyword}
-              onValueChange={(keyword) => {
-                scrollToHeading();
-                setGrid({ expanded, keyword });
-              }}
-            />
-          )}
-
-          {!grouped && !search && items.length > collapsedRows && (
-            <Button
-              className={visibilityForCount(items.length)?.toggle}
-              type="button"
-              size="sm"
-              aria-label={`${toggleLabel}${title}`}
-              aria-expanded={expanded}
-              aria-controls={contentId}
-              onClick={() => {
-                if (expanded) scrollToHeading();
-                setGrid({ expanded: !expanded, keyword: "" });
-              }}
-            >
-              {toggleLabel}
-              <ChevronDownIcon
-                data-icon="inline-end"
-                aria-hidden="true"
-                className="group-aria-expanded/button:rotate-180"
-              />
-            </Button>
-          )}
-        </>
-      )}
+      actions={
+        hasActions
+          ? (scrollToHeading, contentId) => (
+              <>
+                {collapsible && !search && (
+                  <ExpandButton
+                    label={title}
+                    expanded={expanded}
+                    contentId={contentId}
+                    onClick={() => {
+                      if (expanded) scrollToHeading();
+                      setGrid({ expanded: !expanded, keyword: "" });
+                    }}
+                  />
+                )}
+                {searchable && (
+                  <SearchInput
+                    size="sm"
+                    className="w-full @xl:w-52"
+                    ariaLabel={`${m.search()} · ${title}`}
+                    placeholder={m.search()}
+                    value={keyword}
+                    onValueChange={(keyword) => {
+                      scrollToHeading();
+                      setGrid({ expanded, keyword });
+                    }}
+                  />
+                )}
+              </>
+            )
+          : undefined
+      }
     >
       <div className="grid min-w-0 gap-3">
         {hint && <p className="type-caption text-muted-foreground">{hint}</p>}
@@ -104,13 +89,10 @@ export function RelationGrid({
                 {entries[0].group.label} · {entries.length}
               </h3>
             )}
-            <ul className={relationGrid.standard}>
-              {entries.map(({ key, group: _group, ...item }, index) => (
-                <li
-                  key={key}
-                  className={cn("min-w-0", collapsed && visibilityForCount(index + 1).item)}
-                >
-                  <GameplayRelationItem {...item} />
+            <ul className={layouts[layout]}>
+              {entries.map(({ key, content }) => (
+                <li key={key} className="min-w-0">
+                  {content}
                 </li>
               ))}
             </ul>

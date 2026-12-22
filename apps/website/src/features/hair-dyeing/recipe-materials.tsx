@@ -30,7 +30,7 @@ export function CandidateShades({ group }: { group: DyeGroup }) {
 }
 
 export function FlowerList({ children }: { children: ReactNode }) {
-  return <ul className={relationGrid.compact}>{children}</ul>;
+  return <ul className={relationGrid.standard}>{children}</ul>;
 }
 
 export function ResultCount({ count }: { count: number }) {

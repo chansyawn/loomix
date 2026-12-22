@@ -10,7 +10,7 @@ import {
 import { DetailSectionLink, type DetailTocEntry } from "./use-detail-toc";
 
 const linkClass =
-  "flex min-h-9 items-center rounded-lg px-2.5 py-1.5 type-body wrap-anywhere text-muted-foreground control-row hover:text-foreground focus-visible:control-focus-inset focus-visible:text-foreground data-current:font-medium";
+  "flex min-h-9 items-center journal-shape control-feedback px-3 py-1.5 type-body wrap-anywhere text-muted-foreground [--shape-radius:1.125rem] hover:text-foreground focus-visible:text-foreground data-current:font-semibold";
 
 export function DetailNavMenu({ toc }: { toc: DetailTocEntry[] }) {
   return (
@@ -40,10 +40,15 @@ export function DetailNavMenu({ toc }: { toc: DetailTocEntry[] }) {
 export function DetailNavLinks({ toc }: { toc: DetailTocEntry[] }) {
   return (
     <nav aria-label={m.page_contents()} className="flex flex-col gap-0.5">
-      <p className="px-2.5 py-1 type-name">{m.table_of_contents()}</p>
-      {toc.map(({ id, title, current }) => (
+      <p className="px-3 pb-1 type-caption text-muted-foreground">{m.table_of_contents()}</p>
+      {toc.map(({ id, title, current, count }) => (
         <DetailSectionLink key={id} section={id} currentSection={current} className={linkClass}>
-          {title}
+          <span className="min-w-0 hyphens-auto">{title}</span>
+          {count !== undefined && (
+            <span className="ms-auto shrink-0 ps-2 type-caption tabular-nums" aria-hidden="true">
+              {count}
+            </span>
+          )}
         </DetailSectionLink>
       ))}
     </nav>

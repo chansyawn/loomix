@@ -528,7 +528,6 @@
   "group_members": "{group} üyeleri",
   "unconfirmed_title": "{title} henüz doğrulanmadı",
   "group_empty": "{group} grubunda henüz üye yok",
-  "group_others": "Diğer {group}",
   "no_membership": "{group} grubuna dâhil değil",
   "blend_unlock": "Açılan etkiler: {effects}",
   "blend_cap": "En fazla {count} birim gübre",

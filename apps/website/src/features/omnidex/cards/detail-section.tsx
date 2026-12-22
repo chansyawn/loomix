@@ -23,16 +23,7 @@ export function omnidexCardsSection(
     content: (
       <ul className="@container/card-details grid min-w-0 gap-4">
         {cards.map((card) => (
-          <li
-            key={card.id}
-            className="grid min-w-0 items-start gap-3 @min-[26rem]/card-details:grid-cols-[7.5rem_minmax(0,1fr)] @min-[26rem]/card-details:gap-4"
-          >
-            <CardFaceImage
-              face={card.face}
-              className="mx-auto w-full max-w-30 @min-[26rem]/card-details:mx-0"
-            />
-            <CardInformation card={card} detail={details?.[card.id]} />
-          </li>
+          <CardInformation key={card.id} card={card} detail={details?.[card.id]} />
         ))}
       </ul>
     ),
@@ -77,8 +68,9 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
   }
 
   return (
-    <div className="grid min-w-0 gap-2">
-      <div className="grid min-w-0 gap-1">
+    <li className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 card-panel @md/card-details:grid-cols-[7rem_minmax(0,1fr)] @md/card-details:gap-x-4 @md/card-details:gap-y-2">
+      <CardFaceImage face={card.face} className="w-full @md/card-details:row-span-2" />
+      <div className="grid min-w-0 gap-1 @md/card-details:self-end">
         <h3 className="type-name wrap-anywhere">{card.name}</h3>
         {card.kind !== "appearanceUnlockCard" && card.description?.trim() && (
           <p className="type-body wrap-anywhere whitespace-pre-line text-muted-foreground">
@@ -86,7 +78,11 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
           </p>
         )}
       </div>
-      {fields.length > 0 && <DetailFieldList fields={fields} />}
-    </div>
+      {fields.length > 0 && (
+        <div className="col-span-full min-w-0 @md/card-details:col-span-1 @md/card-details:self-start">
+          <DetailFieldList fields={fields} />
+        </div>
+      )}
+    </li>
   );
 }

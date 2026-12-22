@@ -1,5 +1,9 @@
 import { m } from "@/paraglide/messages.js";
-import type { DetailField, DetailFieldGroup } from "@/features/wiki-pages/detail-page/field-model";
+import {
+  textField,
+  type DetailField,
+  type DetailFieldGroup,
+} from "@/features/wiki-pages/detail-page/field-model";
 import type { projectOutfitNeighbor } from "@/features/clothing/neighbor-outfit/detail";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 import type { projectItemRelations } from "./item-relations";
@@ -13,7 +17,7 @@ export function outfitOwnerFields(
   const label = m.belongs_neighbor();
   return owner
     ? [{ kind: "content", label, value: <NeighborAvatars neighbors={[owner]} /> }]
-    : [{ kind: "hint", label, value: m.neighbor_unlisted() }];
+    : [textField(label, m.neighbor_unlisted())];
 }
 
 export function giftPreferenceGroup(gifts?: ItemRelations["gifts"]): DetailFieldGroup | undefined {
@@ -33,7 +37,7 @@ export function giftPreferenceGroup(gifts?: ItemRelations["gifts"]): DetailField
       kind: "content",
       label: name,
       anchor: `gift-${level}`,
-      width: "wide",
+      wide: neighbors.length > 1 || repeated.size > 0,
       value: neighbors.length ? (
         <NeighborAvatars
           hash={`preference-${level}`}

@@ -528,7 +528,6 @@
   "group_members": "Состав: {group}",
   "unconfirmed_title": "Нет подтверждения: {title}",
   "group_empty": "В группе «{group}» нет элементов",
-  "group_others": "Ещё: {group}",
   "no_membership": "Не входит в группу «{group}»",
   "blend_unlock": "Открывается: {effects}",
   "blend_cap": "Максимальный выход: {count}",

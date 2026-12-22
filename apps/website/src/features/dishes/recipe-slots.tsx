@@ -1,4 +1,4 @@
-import { relationGrid } from "@/features/entry-relations/grid";
+import { CandidateList, CandidatePanel } from "@/features/wiki-pages/detail-page/candidate-list";
 import { m } from "@/paraglide/messages.js";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
@@ -7,11 +7,10 @@ import {
   Accordion,
   AccordionContent,
   AccordionItem,
+  AccordionTitle,
   AccordionTrigger,
 } from "@/ui/components/accordion";
 import { Badge } from "@/ui/components/badge";
-import { SearchInput } from "@/ui/components/search-input";
-import { SortControl } from "@/features/wiki-pages/list-page/sort-control";
 import type { RecipeIngredient as IngredientSummary } from "./detail";
 import type { IngredientSellPrices } from "./ingredient-prices";
 import { useGameplayAccordion } from "@/features/omnidex/entry-detail/gameplay-anchors";
@@ -91,36 +90,6 @@ function RecipeIngredient({
   );
 }
 
-function CandidateItems({
-  slot,
-  matches,
-  prices,
-}: {
-  slot: DishTagsSlotView;
-  matches: readonly IngredientSummary[];
-  prices?: IngredientSellPrices;
-}) {
-  if (!matches.length)
-    return (
-      <p className="py-4 type-body text-muted-foreground">
-        {slot.candidates.length ? m.no_ingredient_matches() : m.no_ingredients()}
-      </p>
-    );
-
-  return (
-    <ul
-      aria-label={m.ingredient_candidates({ position: slot.position })}
-      className={relationGrid.compact}
-    >
-      {matches.map((item) => (
-        <li key={item.id} className="min-w-0">
-          <RecipeIngredient item={item} prices={prices} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function DishRecipeSlots({
   slots,
   prices,
@@ -152,34 +121,31 @@ export function DishRecipeSlots({
   );
 
   return (
-    <div className="grid min-w-0 gap-2">
-      {hasCandidates && (
-        <div className="@container/ingredient-tools">
-          <div className="grid items-center gap-2 @min-[20rem]/ingredient-tools:grid-cols-[minmax(0,1fr)_auto]">
-            <SearchInput
-              ariaLabel={m.recipe_candidate_search()}
-              placeholder={m.recipe_candidate_search()}
-              value={keyword}
-              onValueChange={setKeyword}
-            />
-            <SortControl
-              label={m.recipe_candidate_sort()}
-              value={sort}
-              options={recipeCandidateSort.options()}
-              onChange={setSort}
-            />
-          </div>
-          <span role="status" className="sr-only">
-            {searching && m.ingredient_results({ count: matchCount })}
-          </span>
-        </div>
-      )}
+    <CandidatePanel
+      label={hasCandidates ? m.recipe_candidate_search() : undefined}
+      keyword={keyword}
+      onKeywordChange={setKeyword}
+      emptyMessage={
+        searching && !matchCount && !expansion.value.length ? m.no_ingredient_matches() : undefined
+      }
+      sort={{
+        label: m.recipe_candidate_sort(),
+        value: sort,
+        options: recipeCandidateSort.options(),
+        onChange: setSort,
+      }}
+    >
+      <span role="status" className="sr-only">
+        {searching && matchCount > 0 && m.ingredient_results({ count: matchCount })}
+      </span>
       <Accordion multiple {...expansion}>
         {slots.map((slot) => {
           const anchor = gameplayAnchor("slot", slot.position);
           const label = (
-            <span className="max-w-1/3 min-w-12 shrink-0 font-medium wrap-anywhere">
-              {m.ingredients()} {slot.position}
+            <span className="w-1/4 min-w-16 shrink-0 wrap-anywhere @sm:w-20">
+              <AccordionTitle>
+                {m.ingredients()} {slot.position}
+              </AccordionTitle>
             </span>
           );
           if (slot.kind === "item")
@@ -187,7 +153,7 @@ export function DishRecipeSlots({
               <div
                 key={anchor}
                 id={anchor}
-                className={`${slotSummaryClass} min-h-12 py-2.5 type-body`}
+                className={`${slotSummaryClass} min-h-12 py-2 type-body`}
               >
                 {label}
                 {slot.item ? (
@@ -203,7 +169,7 @@ export function DishRecipeSlots({
               <div
                 key={anchor}
                 id={anchor}
-                className="flex flex-wrap items-center gap-2 py-2.5 type-body"
+                className="flex flex-wrap items-center gap-2 py-2 type-body"
               >
                 {label}
                 <ConditionSummary slot={slot} />
@@ -212,7 +178,7 @@ export function DishRecipeSlots({
             );
           return (
             <AccordionItem key={anchor} id={anchor} value={anchor}>
-              <AccordionTrigger>
+              <AccordionTrigger className="min-h-12">
                 {label}
                 <ConditionSummary slot={slot} />
                 <span className="shrink-0 type-caption whitespace-nowrap text-muted-foreground tabular-nums">
@@ -221,12 +187,20 @@ export function DishRecipeSlots({
                 </span>
               </AccordionTrigger>
               <AccordionContent>
-                <CandidateItems slot={slot} matches={matches} prices={prices} />
+                <CandidateList
+                  anchor={anchor}
+                  label={m.ingredient_candidates({ position: slot.position })}
+                  items={matches}
+                  searching={searching}
+                  priced
+                  empty={slot.candidates.length ? m.no_ingredient_matches() : m.no_ingredients()}
+                  renderItem={(item) => <RecipeIngredient item={item} prices={prices} />}
+                />
               </AccordionContent>
             </AccordionItem>
           );
         })}
       </Accordion>
-    </div>
+    </CandidatePanel>
   );
 }

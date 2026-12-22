@@ -15,7 +15,7 @@ import { omnidexRelationEntry } from "./relation-fields";
 import type { EntryOverview } from "./entry-overview";
 import { omnidexTagField } from "./overview-tags";
 import type { OmnidexDetailPresentation } from "./presentation";
-import { rarityNames } from "../display/rarity";
+import { RarityDot, rarityNames } from "../display/rarity";
 
 export function OmnidexTitleMetadata({
   row,
@@ -62,6 +62,7 @@ export function OmnidexTitleMetadata({
         m.missing_rarity()
       ) : (
         <>
+          <RarityDot rarity={row.rarity} />
           <span className="sr-only">{m.rarity()}</span>
           {rarityNames[row.rarity]()}
         </>
@@ -98,7 +99,7 @@ export function overviewFieldGroups(
     tags.push({
       kind: "tags",
       label: m.ingredient_tags(),
-      width: "wide",
+      wide: true,
       anchor: "item-ingredient-tags",
       value: overview.ingredientTags.map((tag) => ({
         key: tag.id,
@@ -116,28 +117,26 @@ export function overviewFieldGroups(
     ].map((tag) => tag.id),
   );
   const remaining = overview.filterTags.filter((tag) => !shown.has(tag.id));
-  if (remaining.length)
-    tags.push({ ...omnidexTagField(m.filter_tags(), remaining), width: "wide" });
+  if (remaining.length) tags.push({ ...omnidexTagField(m.filter_tags(), remaining), wide: true });
   const fields = [...basicFields, ...(presentation.fields ?? [])];
   for (const group of overview.tagGroups) {
     if (group.classification && group.tags.length === 1) continue;
     fields.push(omnidexTagField(group.label, group.tags));
   }
-  fields.push(...(presentation.resultFields ?? []), ...fertilizerFields);
+  fields.push(...(presentation.resultFields ?? []));
   const first = overview.memberships[0];
   if (first) {
     const labels = collectionLabels[first.kind];
     const { group, anchor } = labels;
     const groups = "groups" in labels ? labels.groups : group;
     fields.push({
-      kind: "entries",
+      kind: overview.memberships.length > 1 ? "inlineEntries" : "entries",
       label: first.playerSet ? m.player_set() : m.belongs_to_group({ group }),
       anchor,
-      moreLabel: m.group_others({ group: groups }),
       value: overview.memberships.map((group) => ({
         ...omnidexRelationEntry(group),
         image: group.image ?? undefined,
-        thumbnailSize: group.kind === "furniture" ? "wide" : undefined,
+        thumbnailSize: group.kind === "furniture" ? ("wide" as const) : undefined,
       })),
       note: overview.hasUnconfirmedMembership ? m.other_memberships({ group: groups }) : undefined,
     });
@@ -152,6 +151,7 @@ export function overviewFieldGroups(
         ...encounterFields,
         ...sourceFields,
         ...priceFields,
+        ...fertilizerFields,
       ],
     },
     {

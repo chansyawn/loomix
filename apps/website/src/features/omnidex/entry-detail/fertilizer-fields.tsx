@@ -10,29 +10,26 @@ import {
   type Ingredient,
 } from "@/features/fertilizer/model";
 
-export function fertilizerDetailFields(
-  data?: ReturnType<typeof projectFertilizerItem>,
-): DetailField[] {
-  if (!data) return [];
-  const { ingredient, product, icons } = data;
-  const fields: DetailField[] = [];
-  if (ingredient && icons)
-    fields.push({
-      kind: "content",
-      label: m.fertilizer_use(),
-      anchor: "fertilizer",
-      width: "wide",
-      value: <IngredientUses ingredient={ingredient} icons={icons} />,
-    });
+export function fertilizerDetailFields(data?: ReturnType<typeof projectFertilizerItem>) {
+  const { ingredient, product, icons } = data ?? {};
+  const effects: DetailField[] = [];
+  const uses: DetailField[] = [];
   if (product)
-    fields.push({
+    effects.push({
       kind: "text",
       label: m.fertilizer_effects(),
       anchor: "fertilizer-effect",
-      width: "wide",
+      wide: true,
       value: fertilizerEffectDescriptions[product.effect](),
     });
-  return fields;
+  if (ingredient && icons)
+    uses.push({
+      kind: "content",
+      label: m.fertilizer_use(),
+      anchor: "fertilizer",
+      value: <IngredientUses ingredient={ingredient} icons={icons} />,
+    });
+  return { effects, uses };
 }
 
 function IngredientUses({ ingredient, icons }: { ingredient: Ingredient; icons: FertilizerIcons }) {

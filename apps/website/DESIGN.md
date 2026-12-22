@@ -45,7 +45,7 @@
 - [Dialog](src/ui/components/dialog.tsx) 和 [Sheet](src/ui/components/sheet.tsx) 共用标题和说明样式，标题自动为右上角的关闭按钮留位。正文用常规文字颜色，辅助说明按需添加。抽屉需要固定标题和底部操作时，用 `SheetBody` 承载可滚动的正文。
 - 菜单选项与搜索结果用浅底色标出鼠标或键盘当前指向的行。单选和多选菜单用勾号标识已选值，移动焦点时保留勾号。
 
-[Table](src/ui/components/table.tsx) 统一表头底色。长列表用 `results` 变体，表头与正文之间保留一道纸面留白。悬停或键盘聚焦时，整行沿用表头底色，保留两端圆角，与分行虚线留出间距。固定列与表头交叠处保持不透明，键盘焦点框须完整露出。
+[Table](src/ui/components/table.tsx) 统一表头底色。长列表用 `results` 变体，表头与正文之间保留一道纸面留白。悬停或键盘聚焦时，整行沿用表头底色，保留两端圆角，与分行虚线留出间距。固定列与表头交叠处保持不透明，键盘焦点框须完整露出。详情内的短表用 [DetailComparison](src/features/wiki-pages/detail-page/comparison.tsx) 组合 `comparison` 变体，窄屏按行标题分组，在每个值旁保留列名。
 
 ## 业务组件
 
@@ -62,6 +62,9 @@
 - **卡片文字**　图下先放名称，数量、星级等辅助信息在名称下方单独对齐。[角色卡与宽卡的标题](src/features/wiki-pages/list-page/card-caption.tsx)自然换行。副标题最多选两个便于比较的字段，用「·」分隔，保留数值和单位。省去当前页签已说明的信息，没有内容时不留空行。
 - **贴纸卡片**　[单品](src/features/omnidex/display/item-display-card.tsx)紧凑排列，名称最多两行，路面和道具贴图适当缩小。[角色卡](src/features/wiki-pages/list-page/portrait-card.tsx)展示完整人物。单品和服饰套装的色斑表示稀有度，奇迹使用静态渐变。[友邻](src/features/neighbors/neighbor-card.tsx)按星系配色，星系不明确时用中性底色，文字保留可识别的星系名。
 - **宽卡**　[宽卡](src/features/wiki-pages/list-page/wide-card.tsx)保留横向构图。[系列](src/features/omnidex/display/series-card.tsx)按类别选用装饰色，展示最多三张不同的成员贴纸。数量与共同属性以全部成员为准。场景横图用薄纸边，已有异形轮廓的图案保留原形。
+- **详情概览**　[概览](src/features/wiki-pages/detail-page/overview.tsx)先展示名称和分类，再展示描述与[字段](src/features/wiki-pages/detail-page/detail-field-list.tsx)。短字段两两并排，多项关联、长文本和落单字段占整行。分组之间用浅色虚线，空字段和空组随内容收起。
+- **关联内容**　[成员与用途](src/features/wiki-pages/detail-page/relation-grid.tsx)按阅读目的排布。集合成员用贴纸网格完整列出，用途和[条件候选](src/features/wiki-pages/detail-page/candidate-list.tsx)用图文行，长列表先展示一部分。搜索始终覆盖整组，清空后恢复原展开状态。横图、价格与说明需要更宽的列。
+- **阶段变化**　成长过程和房屋变化用 [DetailSequence](src/features/wiki-pages/detail-page/sequence.tsx) 按顺序排列。箭头串联相邻阶段，空间不足时按完整阶段横向滚动。
 
 ## 页面布局
 
@@ -79,6 +82,8 @@
 
 用[页面框架](src/features/wiki-pages/page-frame.tsx)、[页签](src/features/wiki-pages/page-tabs.tsx)和[详情章节](src/features/wiki-pages/detail-page/chapter.tsx)统一页面层次。功能页根据玩家的阅读顺序安排字段和操作，只保留会影响理解或操作的说明。
 
+[详情页](src/features/wiki-pages/detail-page/detail-page.tsx)共用左图右文的[布局](src/features/wiki-pages/detail-page/layout.tsx)，套组和小栖地的横图也留在主图栏。窄屏时方图与标题并排，横图置于标题上方。原图和可用空间都足够大时，点按横图可查看大图。正文有多个章节时，目录放在主图下方，窄屏改用顶栏入口。章节内的搜索、排序和预览只在本节内吸顶，矮屏随内容滚动。
+
 图标优先与名称对齐，空间不足时把补充信息移到下方，给长译文留出整行宽度。
 
 视口宽度和高度的设计适配下限均为 320 CSS 像素。空间不足时，优先重排内容、收纳次要操作或使用局部滚动，保持同类控件的尺寸和间距稳定。低于下限时保留基本的内容访问能力，无需新增布局变体。页面不强制设置最小宽高。
@@ -94,4 +99,5 @@
 - **浏览与比较**　从 `/zh-hans/plants?layout=grid` 切到 `layout=table`，再看 `/zh-hans/shops/glenns-goods`。增删筛选条件时检查结果数、工具栏位置和摘要高度。滚动长列表时检查表头、固定列、图文与数字对齐、首尾行和加载切换。
 - **全站导航**　从首页进入图鉴，收起侧栏再切换到工具，检查当前项和内容区宽度。在矮屏上确认最后一项可达，从「更多」打开并关闭弹窗，检查焦点返回位置。在手机上确认选择入口后抽屉关闭。
 - **跳转与返回**　从植物进入苹果详情，再打开关联菜肴，返回列表。检查焦点可见、入口可辨、筛选和阅读位置保留。用 `/zh-hans/hair-dyeing` 对照密集工具的选中态。
+- **详情阅读**　对照种子、套组和小栖地的主图与概览，检查友邻亲密度表格在窄屏的列名。用目录和带锚点的链接定位章节，在菜肴或小栖地里展开候选、搜索并清空，进入关联条目后返回，检查展开状态和滚动位置。
 - **多语言与边界状态**　覆盖桌面和窄屏、明暗主题。把同一 URL 的语言前缀换为 `/de/` 和 `/th/`，检查长词、上下附标、换行与触控可达性。结合改动检查加载、正常、空结果、缺图或缺字段及大量条目。文案检查见[网站应用](README.md#多语言)。

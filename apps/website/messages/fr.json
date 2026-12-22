@@ -528,7 +528,6 @@
   "group_members": "Membres de {group}",
   "unconfirmed_title": "{title} — à confirmer",
   "group_empty": "{group} — aucun membre",
-  "group_others": "Autres {group}",
   "no_membership": "Hors groupe — {group}",
   "blend_unlock": "Déverrouille {effects}",
   "blend_cap": "Production maximale : {count}",

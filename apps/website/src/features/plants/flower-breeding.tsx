@@ -33,7 +33,7 @@ function FlowerBreedingCard({
   return (
     <div
       className={cn(
-        "absolute w-max rounded-2xl *:h-full focus-within:z-10",
+        "absolute w-max rounded-2xl bg-background *:h-full focus-within:z-10",
         reference
           ? "outline-1 -outline-offset-1 outline-border outline-dashed"
           : "-translate-x-1/2",
@@ -93,6 +93,8 @@ function FlowerBreedingGraph({
         if (event.pointerType !== "touch") setHoveredId(id);
       },
       onPointerLeave: () => setHoveredId(undefined),
+      onFocus: () => setHoveredId(id),
+      onBlur: () => setHoveredId(undefined),
     };
   }
 

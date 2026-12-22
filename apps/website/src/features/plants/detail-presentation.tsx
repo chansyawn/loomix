@@ -6,7 +6,6 @@ import {
   collectionMembers,
 } from "@/features/omnidex/entry-detail/relation-fields";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
-import { ResourceImage } from "@/features/resources/resource-image";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-detail/overview-tags";
 import { omnidexEntryLocation, plantDropsAnchor } from "@/features/omnidex/entry-location";
@@ -42,15 +41,13 @@ export function plantsDetailPresentation(
   origins: readonly OverviewTag[],
 ): OmnidexDetailPresentation {
   if (detail.kind === "harvestablePlant" || detail.kind === "growthStage") {
-    const { record } = detail;
     const fields: DetailField[] = [];
     if (detail.kind === "harvestablePlant")
       addRelationField(fields, m.harvestable(), "plant-harvest", [detail.record.harvest]);
     const sourceFields: DetailField[] = [];
     addSeedField(sourceFields, detail.seeds);
     return {
-      image: <ResourceImage image={record.image} alt={record.name} eager />,
-      classification: stockCategoryLabel(record.stockCategory),
+      classification: stockCategoryLabel(detail.record.stockCategory),
       resultFields: fields,
       sourceFields,
       sections: [],
@@ -133,7 +130,6 @@ function plantOrSeriesPresentation(
     sections.unshift(...members.sections);
   }
   return {
-    image: <ResourceImage image={record.image} alt={record.name} eager />,
     fields,
     sourceFields,
     resultFields,

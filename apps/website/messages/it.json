@@ -528,7 +528,6 @@
   "group_members": "Membri di {group}",
   "unconfirmed_title": "{title} da confermare",
   "group_empty": "{group} — nessun membro",
-  "group_others": "Mostra altro — {group}",
   "no_membership": "Non assegnato a {group}",
   "blend_unlock": "Sblocca {effects}",
   "blend_cap": "Produzione massima: {count}",

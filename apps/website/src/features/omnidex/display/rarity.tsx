@@ -1,8 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { cn } from "@/ui/lib/utils";
-import prismaticMarker from "@/assets/rarity-markers/prismatic.svg";
-import MarkerStar from "@/assets/rarity-markers/star.svg?react";
 
 export const rarityNames = [
   m.label_rarity_common,
@@ -11,7 +9,7 @@ export const rarityNames = [
   m.label_rarity_stellar,
   m.label_rarity_miracle,
 ];
-export const rarityBackgrounds = [
+const rarityBackgrounds = [
   "var(--rarity-common)",
   "var(--rarity-uncommon)",
   "var(--rarity-rare)",
@@ -26,26 +24,13 @@ const rarityTints = [
   "#D3A63C",
   "radial-gradient(circle at center, #F4E9C2 0%, #F4E9C2 28%, transparent 72%), conic-gradient(from 24deg, #B8D1ED, #E2C7E8, #F3E7B7, #E9C9BA, #B8E1D6, #B8D1ED)",
 ];
-const markerFills = ["#a49e87", "#83b4ba", "#9d84a3", "#debe4a", "#a49e87"];
-
-export function RarityMarker({ rarity }: { rarity: number }) {
-  const fill = markerFills[rarity];
-  if (!fill) return null;
-
+export function RarityDot({ rarity }: { rarity: number }) {
   return (
-    <svg
+    <span
       aria-hidden="true"
-      viewBox="0 0 33 54"
-      width="33"
-      height="54"
-      className="h-9 w-auto shrink-0"
-    >
-      <rect x="1" y="1" width="31" height="52" rx="15" fill={fill} />
-      {rarity === 4 && (
-        <image href={prismaticMarker} width="33" height="54" preserveAspectRatio="none" />
-      )}
-      <MarkerStar x="6.5" y="17.4" width="20" height="19" transform="rotate(-14.2 16.5 26.9)" />
-    </svg>
+      className="size-2 shrink-0 rounded-full"
+      style={{ background: rarityBackgrounds[rarity] }}
+    />
   );
 }
 

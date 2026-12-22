@@ -528,7 +528,6 @@
   "group_members": "{group}のメンバー",
   "unconfirmed_title": "{title}は未確認です",
   "group_empty": "この{group}にメンバーはいません",
-  "group_others": "その他の{group}",
   "no_membership": "{group}に未所属",
   "blend_unlock": "{effects}を解放",
   "blend_cap": "生産上限 {count} 個",

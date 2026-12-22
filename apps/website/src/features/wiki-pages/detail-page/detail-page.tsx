@@ -3,52 +3,41 @@ import { m } from "@/paraglide/messages.js";
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { HeaderActionsContext } from "@/features/site-shell/header-actions";
-import {
-  DetailFrame,
-  navigationLayout,
-  overviewLayout,
-  titleLayout,
-  type ImageAspect,
-} from "./layout";
+import { DetailFrame, navigationLayout, type ImageAspect } from "./layout";
 import { DetailChapter, type DetailSection } from "./chapter";
 import { DetailNavLinks, DetailNavMenu } from "./detail-nav-group";
 import { DetailSectionRevisit, useDetailToc, type DetailTocEntry } from "./use-detail-toc";
-import { DetailFields, type DetailFieldGroup } from "./detail-fields";
+import { DetailOverview, type DetailOverviewProps } from "./overview";
 
 export type { DetailField } from "./detail-fields";
 
 export type { DetailSection } from "./chapter";
 
-export type DetailPageProps = {
+export type DetailPageProps = DetailOverviewProps & {
   image: ReactNode;
   imageAspect?: ImageAspect;
-  title: string;
-  titleId?: string;
-  titleLeading?: ReactNode;
-  titleActions?: ReactNode;
-  titleMetadata?: ReactNode;
-  description?: ReactNode;
-  fieldGroups: readonly DetailFieldGroup[];
-  overviewId?: string;
   sections: readonly DetailSection[];
 };
 
 export function DetailPage({
   image,
   imageAspect,
-  title,
-  titleId,
-  titleLeading,
-  titleActions,
-  titleMetadata,
-  description,
-  fieldGroups,
   overviewId = "detail-overview",
   sections,
+  ...overview
 }: DetailPageProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const { toc, revisitSection } = useDetailToc({
-    targets: sections.length ? [{ id: overviewId, title: m.overview() }, ...sections] : [],
+    targets: sections.length
+      ? [
+          { id: overviewId, title: m.overview() },
+          ...sections.map(({ id, title, count, relations }) => ({
+            id,
+            title,
+            count: count ?? relations?.length,
+          })),
+        ]
+      : [],
     contentRef,
   });
 
@@ -58,27 +47,9 @@ export function DetailPage({
         image={image}
         imageAspect={imageAspect}
         contentRef={contentRef}
-        navigation={toc.length > 0 && <DetailNavigationPanel toc={toc} />}
+        navigation={sections.length > 1 && <DetailNavigationPanel toc={toc} />}
       >
-        <section
-          id={overviewId}
-          data-detail-section={overviewId}
-          aria-labelledby={titleId}
-          className={overviewLayout}
-        >
-          <div className={titleLayout}>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <h1 id={titleId} className="flex min-w-0 items-center gap-2 type-page">
-                {titleLeading}
-                <span className="min-w-0 wrap-anywhere">{title}</span>
-              </h1>
-              {titleActions}
-            </div>
-            {titleMetadata}
-          </div>
-          {description && <div>{description}</div>}
-          <DetailFields groups={fieldGroups} />
-        </section>
+        <DetailOverview {...overview} overviewId={overviewId} />
         {sections.map((section) =>
           section.relations ? (
             <RelationGrid key={section.id} {...section} />
@@ -97,6 +68,18 @@ function DetailNavigationPanel({ toc }: { toc: DetailTocEntry[] }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const headerActions = useContext(HeaderActionsContext);
   const [compact, setCompact] = useState(false);
+  const current = toc.find((entry) => entry.current)?.id;
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || compact || panel.scrollHeight <= panel.clientHeight) return;
+    const link = panel.querySelector<HTMLElement>("[aria-current='location']");
+    if (!link || panel.matches(":focus-within")) return;
+    const offset = link.offsetTop;
+    if (offset < panel.scrollTop) panel.scrollTop = offset;
+    else if (offset + link.offsetHeight > panel.scrollTop + panel.clientHeight)
+      panel.scrollTop = offset + link.offsetHeight - panel.clientHeight;
+  }, [compact, current]);
 
   useLayoutEffect(() => {
     const panel = panelRef.current;

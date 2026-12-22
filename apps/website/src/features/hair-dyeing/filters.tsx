@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { SwatchFace } from "@/features/clothing/swatch-face";
-import { rarityBackgrounds, rarityNames } from "@/features/omnidex/display/rarity";
+import { RarityDot, rarityNames } from "@/features/omnidex/display/rarity";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import type { HairDyeingData } from "./model";
 import { shortColorName } from "./query";
@@ -81,11 +81,7 @@ export function RarityFilter({
     <FilterRow label={m.flower_rarity()} value={value} onChange={onChange}>
       {data.rarities.map((rarity) => (
         <ToggleGroupItem key={rarity} value={String(rarity)}>
-          <span
-            aria-hidden="true"
-            className="size-2 rounded-full"
-            style={{ background: rarityBackgrounds[rarity] }}
-          />
+          <RarityDot rarity={rarity} />
           {rarityNames[rarity]()}
         </ToggleGroupItem>
       ))}

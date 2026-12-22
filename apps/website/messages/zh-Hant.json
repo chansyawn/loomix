@@ -528,7 +528,6 @@
   "group_members": "{group}成員",
   "unconfirmed_title": "{title}尚未確認",
   "group_empty": "該{group}暫無成員",
-  "group_others": "其他{group}",
   "no_membership": "未歸入{group}",
   "blend_unlock": "解鎖{effects}",
   "blend_cap": "產出上限 {count} 份",

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { ConceptImage, ConceptValue } from "../data/concept-images";
 import { resourceUrl } from "@/features/resources/reader";
 import { cn } from "@/ui/lib/utils";
@@ -43,8 +44,8 @@ export function ConceptIcon({
 export function ConceptValues({ values }: { values: readonly ConceptValue[] }) {
   return values.map((value, index) => (
     <span key={value.label}>
-      {index > 0 && "，"}
-      <span className="inline-flex items-center gap-1">
+      {index > 0 && m.list_separator()}
+      <span className="inline-flex max-w-full items-center gap-1 wrap-anywhere">
         <ConceptIcon icon={value.icon} />
         <span className="self-baseline">{value.label}</span>
       </span>

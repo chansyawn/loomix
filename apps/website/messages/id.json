@@ -528,7 +528,6 @@
   "group_members": "Anggota {group}",
   "unconfirmed_title": "{title} belum dikonfirmasi",
   "group_empty": "Tidak ada anggota di {group} ini",
-  "group_others": "{group} lainnya",
   "no_membership": "Tidak termasuk dalam {group}",
   "blend_unlock": "Membuka {effects}",
   "blend_cap": "Hasil maksimal: {count} porsi",

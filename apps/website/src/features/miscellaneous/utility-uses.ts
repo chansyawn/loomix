@@ -11,6 +11,22 @@ export function utilityDyeingUses(data: HairDyeing, id: number) {
   );
 }
 
+export function groupDyeingCosts(uses: ReturnType<typeof utilityDyeingUses>) {
+  const costs = new Map<
+    string,
+    Pick<(typeof uses)[number], "field" | "quantity"> & {
+      names: Set<string | null>;
+    }
+  >();
+  for (const { field, quantity, name } of uses) {
+    const key = `${field}:${quantity}`;
+    const cost = costs.get(key);
+    if (cost) cost.names.add(name);
+    else costs.set(key, { field, quantity, names: new Set([name]) });
+  }
+  return costs;
+}
+
 export function utilityPaymentShops({ items, shops, purchaseOffers }: Catalog, id: number) {
   const listedById = indexListedItems(items);
   const shopIds = new Set(

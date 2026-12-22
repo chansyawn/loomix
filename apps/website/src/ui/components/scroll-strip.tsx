@@ -21,7 +21,8 @@ function itemBounds(item: Element) {
 
 function reveal(viewport: HTMLElement, item: Element | null) {
   if (!item || viewport.scrollWidth <= viewport.clientWidth) return;
-  viewport.scrollLeft = stripRevealTarget(itemBounds(item), bounds(viewport));
+  const entry = item.closest("[data-scroll-viewport] > * > *") ?? item;
+  viewport.scrollLeft = stripRevealTarget(itemBounds(entry), bounds(viewport));
 }
 
 function revealCurrent(viewport: HTMLElement) {

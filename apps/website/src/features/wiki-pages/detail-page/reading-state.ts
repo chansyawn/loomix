@@ -5,6 +5,9 @@ import type { ListSort } from "../list-page/sort";
 type ReadingState = {
   grid: { expanded: boolean; keyword: string };
   keyword: string;
+  stories: number[];
+  allCandidates: boolean;
+  dyeRegion: number | undefined;
   sort: ListSort;
   accordion: { hash: string; value: string[] };
   searchExpansion: { hash: string; search: string; value?: string[] };

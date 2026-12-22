@@ -4,8 +4,9 @@ import {
   DetailTitleMetadata,
   type DetailField,
 } from "@/features/wiki-pages/detail-page/detail-fields";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { DetailPhoto } from "@/features/wiki-pages/detail-page/artwork";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { IsletIcon } from "@/features/starsea/islet-icon";
 import {
@@ -51,30 +52,28 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
         relations: items.map((item) => ({
           key: item.id,
           name: item.name,
-          group: item.group,
-          metric: {
-            value: item.explorationCount,
-            label: m.islet_count({ count: item.explorationCount }),
-          },
+          group: id === "creatures" ? item.group : null,
           aliases: item.aliases,
-          rarity: item.rarity,
-          media: cardFaceMedia(item.image, item.card?.face),
-          destination: relatedItemLocation(item),
+          content: (
+            <GameplayRelationItem
+              name={item.name}
+              note={id === "specialties" ? (item.group?.label ?? undefined) : undefined}
+              metric={{
+                value: item.explorationCount,
+                label: m.islet_count({ count: item.explorationCount }),
+              }}
+              rarity={item.rarity}
+              media={cardFaceMedia(item.image, item.card?.face)}
+              destination={relatedItemLocation(item)}
+            />
+          ),
         })),
       });
   }
   return (
     <DetailPage
       imageAspect={imageAspect}
-      image={
-        <ResourceImage
-          image={islet.image}
-          alt={islet.name}
-          variant="cover"
-          eager
-          className={imageAspect}
-        />
-      }
+      image={<DetailPhoto image={islet.image} alt={islet.name} />}
       title={islet.name}
       titleLeading={islet.icon && <IsletIcon image={islet.icon} className="size-8" />}
       titleMetadata={
@@ -109,7 +108,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
             {
               kind: "content",
               label: m.islet_odds(),
-              width: "wide",
+              wide: true,
               value: islet.levelWeights.length ? (
                 <ul className="flex flex-wrap gap-x-4 gap-y-1 py-1 tabular-nums">
                   {levelProbabilities(islet.levelWeights).map((chance, index) => (

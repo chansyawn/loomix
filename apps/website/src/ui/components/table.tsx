@@ -10,7 +10,7 @@ function Table({
   ...props
 }: React.ComponentProps<"table"> & {
   containerProps?: React.ComponentProps<"div">;
-  variant?: "default" | "results";
+  variant?: "default" | "results" | "comparison";
 }) {
   return (
     <div
@@ -18,6 +18,7 @@ function Table({
       data-slot="table-container"
       className={cn(
         "relative w-full overflow-x-auto focus-visible:control-focus-inset",
+        variant === "comparison" && "@container/table",
         containerProps?.className,
       )}
     >
@@ -26,6 +27,7 @@ function Table({
         className={cn(
           "w-full caption-bottom type-body",
           variant === "results" && "results-table table-fixed",
+          variant === "comparison" && "comparison-table table-fixed",
           className,
         )}
         {...props}

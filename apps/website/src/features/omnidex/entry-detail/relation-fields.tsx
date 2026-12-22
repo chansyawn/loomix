@@ -1,4 +1,3 @@
-import { relationGrid } from "@/features/entry-relations/grid";
 import { m } from "@/paraglide/messages.js";
 import type { CollectionMemberKind } from "@loomix/schema/catalog";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
@@ -17,16 +16,13 @@ export function memberSection(
   return {
     id,
     title,
-    count: items.length,
-    content: (
-      <ul className={relationGrid.members}>
-        {items.map((item) => (
-          <li className="w-full max-w-32 min-w-0 justify-self-center" key={item.id}>
-            <ItemDisplayCard item={item} variant="member" />
-          </li>
-        ))}
-      </ul>
-    ),
+    layout: "members",
+    relations: items.map((item) => ({
+      key: item.id,
+      name: item.name,
+      aliases: item.aliases,
+      content: <ItemDisplayCard item={item} variant="member" />,
+    })),
   };
 }
 
@@ -36,11 +32,17 @@ export function collectionMembers(
 ): { fields: DetailField[]; sections: DetailSection[] } {
   const { group, anchor } = collectionLabels[kind];
   const title = m.group_members({ group });
+  const formatCount =
+    kind === "dish"
+      ? m.dish_count
+      : kind === "plant" || kind === "creature"
+        ? m.variety_count
+        : m.collection_size;
   return {
     fields: [
       quantityField(
         m.label_about_members(),
-        items === null ? m.not_confirmed() : items.length,
+        items === null ? m.not_confirmed() : formatCount({ count: items.length }),
         anchor,
       ),
     ],

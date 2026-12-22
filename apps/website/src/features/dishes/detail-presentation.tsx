@@ -1,6 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { ResourceImage } from "@/features/resources/resource-image";
-import { SeriesImage } from "@/features/omnidex/display/series-image";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { collectionMembers } from "@/features/omnidex/entry-detail/relation-fields";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
@@ -21,21 +19,7 @@ export function dishesDetailPresentation(
   cards?: CardDetailsIndex,
   ingredientPrices?: IngredientSellPrices,
 ): OmnidexDetailPresentation {
-  if (detail.kind === "series") {
-    const { record, items } = detail;
-    return {
-      image: (
-        <SeriesImage
-          name={record.name}
-          image={record.image}
-          memberIds={record.dishIds}
-          items={items ?? []}
-          eager
-        />
-      ),
-      ...collectionMembers("dish", items),
-    };
-  }
+  if (detail.kind === "series") return collectionMembers("dish", detail.items);
   const { record } = detail;
   const sections: DetailSection[] = [];
   const hasRecipe = Boolean(
@@ -50,7 +34,6 @@ export function dishesDetailPresentation(
   if (record.recipeItems.length)
     sections.push(omnidexCardsSection("cookingRecipeItem", record.recipeItems, cards));
   return {
-    image: <ResourceImage image={record.image} alt={record.name} eager />,
     fields: [
       textField(m.label_taste(), formatTastes(record.tastes)),
       omnidexTagField(m.label_galactic_flavor(), origins),
@@ -63,7 +46,7 @@ export function dishesDetailPresentation(
       {
         kind: "content",
         label: m.special_effects(),
-        width: "wide",
+        wide: true,
         value: record.effects?.length ? <DishEffects effects={record.effects} /> : null,
       },
     ],

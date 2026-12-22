@@ -4,7 +4,7 @@ import { buildSearchIndex } from "@loomix/schema/website-resources";
 import { omnidexEntryDetail } from "@/features/omnidex/entry-detail/model";
 import { omnidexDetailFixture } from "@/features/omnidex/data/fixture";
 import { fixtureContext, fixtureSource, imageIndexFixture } from "@/features/omnidex/data/fixture";
-import { utilityDyeingUses, utilityPaymentShops } from "./utility-uses";
+import { groupDyeingCosts, utilityDyeingUses, utilityPaymentShops } from "./utility-uses";
 
 test("道具同时提供染发和支付关系，并以原 ID 进入杂物详情和全站搜索", () => {
   const dataset = emptyDataset(fixtureContext, fixtureSource);
@@ -75,6 +75,21 @@ test("道具同时提供染发和支付关系，并以原 ID 进入杂物详情�
     id: 11,
     name: "花签",
   });
+});
+
+test("染发用途按操作和用量分组，重复的显示名只列一次", () => {
+  const costs = groupDyeingCosts([
+    { groupId: 1, name: "炫彩", field: "unlockCost", quantity: 1 },
+    { groupId: 2, name: "炫彩", field: "unlockCost", quantity: 1 },
+    { groupId: 3, name: "青色", field: "unlockCost", quantity: 1 },
+    { groupId: 4, name: null, field: "unlockCost", quantity: 2 },
+    { groupId: 3, name: "青色", field: "dyeCost", quantity: 1 },
+  ]);
+  expect([...costs.values()]).toEqual([
+    { field: "unlockCost", quantity: 1, names: new Set(["炫彩", "青色"]) },
+    { field: "unlockCost", quantity: 2, names: new Set([null]) },
+    { field: "dyeCost", quantity: 1, names: new Set(["青色"]) },
+  ]);
 });
 
 test("支付道具只链接有正式商品接受该货币的店铺，每家店只出现一次", () => {
