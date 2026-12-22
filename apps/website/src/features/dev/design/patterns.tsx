@@ -1,6 +1,11 @@
 import { WifiOffIcon } from "lucide-react";
 import { useState } from "react";
+import { loadMiscellaneous } from "@/features/miscellaneous/data";
 import { prepareNameSearch } from "@/features/name-search/matcher";
+import {
+  ItemDisplayCard,
+  itemDisplayPresentation,
+} from "@/features/omnidex/display/item-display-card";
 import { RarityMarker, rarityNames } from "@/features/omnidex/display/rarity";
 import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filters/filter-panel";
@@ -22,6 +27,37 @@ import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { Section } from "./section";
+
+async function loadRarityExamples() {
+  const { data } = await loadMiscellaneous();
+  const items = [...data.items, ...data.utilities];
+  return rarityNames.map((_, rarity) => items.find((item) => item.rarity === rarity && item.image));
+}
+
+function RarityExamples() {
+  const examples = useResource(loadRarityExamples);
+  const { grid, card } = itemDisplayPresentation({ showSubtitle: false });
+  return (
+    <div className="@container">
+      <div className={grid.className}>
+        {rarityNames.map((name, rarity) => {
+          const item = examples?.status === "ready" && examples.value[rarity];
+          return (
+            <div key={rarity} className="min-w-0">
+              <div className="mb-2 flex items-center justify-center gap-2 wrap-anywhere">
+                <RarityMarker rarity={rarity} />
+                {name()}
+              </div>
+              {item && <ItemDisplayCard item={item} />}
+              {examples?.status === "loading" && card}
+            </div>
+          );
+        })}
+      </div>
+      {examples?.status === "error" && <Button onClick={examples.retry}>{m.reload()}</Button>}
+    </div>
+  );
+}
 
 async function loadPlants() {
   const [data] = await Promise.all([
@@ -139,14 +175,7 @@ export function Patterns() {
   return (
     <>
       <Section title={m.rarity()}>
-        <div className="flex flex-wrap items-center gap-4">
-          {rarityNames.map((name, rarity) => (
-            <div key={rarity} className="flex items-center gap-2">
-              <RarityMarker rarity={rarity} />
-              {name()}
-            </div>
-          ))}
-        </div>
+        <RarityExamples />
       </Section>
       <Section title={m.plant_items()}>
         <Tabs

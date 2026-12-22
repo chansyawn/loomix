@@ -70,6 +70,13 @@ describe("collection grid geometry", () => {
     expect(result.rowHeight).toBeCloseTo(150 * 0.75 + 65);
   });
 
+  it("keeps fixed artwork and captions aligned when the grid changes columns", () => {
+    const size = { heightRem: 10.75 };
+    expect(gridGeometry(320, compactGrid, size, 16).rowHeight).toBe(172);
+    expect(gridGeometry(992, compactGrid, size, 16).rowHeight).toBe(172);
+    expect(gridGeometry(992, compactGrid, size, 20).rowHeight).toBe(215);
+  });
+
   it("groups partial final rows without losing records", () => {
     const rows = [1, 2, 3, 4, 5];
     expect(gridRow(rows, 0, 2)).toEqual([1, 2]);

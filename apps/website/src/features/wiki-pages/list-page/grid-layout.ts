@@ -1,12 +1,10 @@
 export interface GridLayout {
   breakpoints: readonly number[];
   className: string;
+  virtualRowClassName?: string;
 }
 
-export interface CardSize {
-  aspectRatio: number;
-  captionHeightRem: number;
-}
+export type CardSize = { aspectRatio: number; captionHeightRem: number } | { heightRem: number };
 
 export const compactGrid: GridLayout = {
   breakpoints: [256, 488, 656, 824, 992, 1160],
@@ -29,11 +27,15 @@ export function gridGeometry(
   const columns = 1 + layout.breakpoints.filter((breakpoint) => width >= breakpoint).length;
   const gap = remSize;
   const cardWidth = (width - (columns - 1) * gap) / columns;
+  const rowHeight =
+    "heightRem" in cardSize
+      ? cardSize.heightRem * remSize
+      : cardWidth / cardSize.aspectRatio + cardSize.captionHeightRem * remSize;
   return {
     columns,
     gap,
     cardWidth,
-    rowHeight: cardWidth / cardSize.aspectRatio + cardSize.captionHeightRem * remSize,
+    rowHeight,
   };
 }
 

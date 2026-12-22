@@ -1,8 +1,9 @@
 import { pageScrollId } from "@/features/site-shell/page-scroll";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { Fragment, useCallback, useLayoutEffect, useRef } from "react";
 import type { Key, ReactNode } from "react";
+import { cn } from "@/ui/lib/utils";
 import { gridGeometry, gridRow } from "./grid-layout";
 import type { CardSize, GridLayout } from "./grid-layout";
 import { useScrollGeometry } from "./use-scroll-geometry";
@@ -86,17 +87,16 @@ function VirtualRows<T>({
           key={row.key}
           ref={virtualizer.measureElement}
           data-index={row.index}
-          className="absolute top-0 left-0 grid w-full"
+          className={cn("absolute top-0 left-0 grid w-full", layout.virtualRowClassName)}
           style={{
             columnGap: gap,
+            minHeight: rowHeight,
             gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
             transform: `translateY(${row.start - scrollMargin}px)`,
           }}
         >
           {gridRow(rows, row.index, columns).map((record) => (
-            <div key={getKey(record)} className="flex min-w-0 flex-col [&>div]:h-full">
-              {renderCard(record)}
-            </div>
+            <Fragment key={getKey(record)}>{renderCard(record)}</Fragment>
           ))}
         </div>
       ))}

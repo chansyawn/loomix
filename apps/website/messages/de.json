@@ -529,7 +529,7 @@
   "flower_parents": "{first} und {second}",
   "flower_parent_combinations": "Elternpflanzen: {parents}",
   "flower_parent": "{name} (Elternpflanze)",
-  "harvest_times": "Anzahl der Ernten: {count}",
+  "harvest_times": "Ernten: {count}",
   "seed_growth": "Wachstumsstadien von {name}",
   "plant_yield": "{category} · Ergibt {name}",
   "effect_rank": "Stufe {level}",

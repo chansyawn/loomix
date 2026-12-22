@@ -14,21 +14,45 @@
 }
 
 @utility item-display-base {
+  --tint-weight: 29%;
   position: absolute;
-  inset: auto 9% 9%;
-  aspect-ratio: 240 / 156;
-  background: #ebe9d5;
-  mask: url("../../../assets/omnidex/item-base.svg") center / contain no-repeat;
+  width: min(100%, 7.75rem);
+  height: 90%;
+  mask: url("../../../assets/omnidex/item-base.svg") center / 100% 100% no-repeat;
+  background-color: color-mix(in srgb, var(--tint) var(--tint-weight), var(--background));
+
   @variant dark {
+    --tint-weight: 37%;
+  }
+
+  &:not([data-rarity]) {
     background: var(--muted);
   }
-}
 
-@utility item-display-base-prismatic {
-  position: absolute;
-  inset: 0;
-  background: url("../../../assets/omnidex/item-base-prismatic.svg") center / 100% 100% no-repeat;
-  @apply prismatic-shine;
+  &[data-rarity="0"] {
+    --tint: light-dark(var(--rarity-common), #afa896);
+  }
+
+  &[data-rarity="1"] {
+    --tint: light-dark(var(--rarity-uncommon), #74b4bc);
+  }
+
+  &[data-rarity="2"] {
+    --tint: light-dark(var(--rarity-rare), #bd91d2);
+  }
+
+  &[data-rarity="3"] {
+    --tint: light-dark(#dfaa30, #f4c45e);
+  }
+
+  &[data-rarity="4"] {
+    background: url("../../../assets/omnidex/item-base-prismatic.svg") center / 100% 100% no-repeat;
+    filter: saturate(1.24);
+
+    @variant dark {
+      opacity: 0.74;
+    }
+  }
 }
 
 @utility prismatic-shine {
@@ -54,12 +78,6 @@
   to {
     transform: translateX(calc(200% / 3));
   }
-}
-
-@utility item-display-base-tint {
-  position: absolute;
-  inset: 0;
-  mask: url("../../../assets/omnidex/item-base-tint.svg") center / 100% 100% no-repeat;
 }
 
 @utility outfit-display-panel {

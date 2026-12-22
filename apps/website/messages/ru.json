@@ -529,7 +529,7 @@
   "flower_parents": "{first} и {second}",
   "flower_parent_combinations": "Цветы для скрещивания: {parents}",
   "flower_parent": "{name} (родительский цветок)",
-  "harvest_times": "Число сборов урожая: {count}",
+  "harvest_times": "Сборов урожая: {count}",
   "seed_growth": "Стадии роста {name}",
   "plant_yield": "{category} · Урожай: {name}",
   "effect_rank": "Уровень {level}",

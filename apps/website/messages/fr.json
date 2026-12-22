@@ -529,7 +529,7 @@
   "flower_parents": "{first} et {second}",
   "flower_parent_combinations": "Fleurs à croiser : {parents}",
   "flower_parent": "{name} (fleur à croiser)",
-  "harvest_times": "Nombre de récoltes : {count}",
+  "harvest_times": "Récoltes : {count}",
   "seed_growth": "Stades de croissance de {name}",
   "plant_yield": "{category} · Récolte : {name}",
   "effect_rank": "Rang {level}",
