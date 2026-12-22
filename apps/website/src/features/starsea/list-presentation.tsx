@@ -1,6 +1,7 @@
 import { cardLink, cardTitle } from "@/features/wiki-pages/list-page/card-styles";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
+import { TextCell, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
+import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import {
@@ -110,21 +111,27 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
       header: m.search_islet(),
       width: 190,
       cell: (islet) => (
-        <EntryLink
-          to="/islets/$id"
-          params={{ id: String(islet.id) }}
-          className="flex items-center gap-2 rounded-md whitespace-normal hover:text-primary focus-visible:outline-2"
-        >
-          {islet.icon && <IsletIcon image={islet.icon} className="size-6" />}
-          <span className="min-w-0 wrap-anywhere">
-            <span className="font-medium">{islet.name}</span>
-            {showRegion && (
-              <span className="block text-xs text-muted-foreground">
-                {islet.regions.map(({ name }) => name).join(m.list_separator())}
+        <OverflowTooltip>
+          <EntryLink
+            to="/islets/$id"
+            params={{ id: String(islet.id) }}
+            className="flex items-center gap-2 rounded-md hover:text-primary focus-visible:outline-2"
+          >
+            {islet.icon && <IsletIcon image={islet.icon} className="size-6" />}
+            <span className="min-w-0">
+              <span className="text-sm/4.5 font-medium">
+                <OverflowText>{islet.name}</OverflowText>
               </span>
-            )}
-          </span>
-        </EntryLink>
+              {showRegion && (
+                <span className="text-xs text-muted-foreground">
+                  <OverflowText lines={1}>
+                    {islet.regions.map(({ name }) => name).join(m.list_separator())}
+                  </OverflowText>
+                </span>
+              )}
+            </span>
+          </EntryLink>
+        </OverflowTooltip>
       ),
     },
     {
@@ -134,11 +141,13 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
       cell: ({ specialties, neighbors }) => (
         <div className="flex flex-wrap gap-2">
           <RelationIconGroup
+            size="sm"
             items={specialties}
             label={m.islet_specialty_heading()}
             destination={relatedItemLocation}
           />
           <RelationIconGroup
+            size="sm"
             items={neighbors}
             label={m.encounter_neighbors()}
             destination={({ id }) => ({ to: "/neighbors/$id", params: { id: String(id) } })}
@@ -154,6 +163,7 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
       cell: ({ creatures }) =>
         creatures.length ? (
           <RelationIconGroup
+            size="sm"
             items={creatures}
             label={m.nav_creatures()}
             destination={relatedItemLocation}
@@ -167,9 +177,9 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
       header: m.islet_condition(),
       width: 165,
       cell: ({ requiredDistinctVisits }) => (
-        <span className="wrap-anywhere whitespace-normal">
-          {requiredDistinctVisits ? m.islet_visits({ count: requiredDistinctVisits }) : "—"}
-        </span>
+        <TextCell
+          value={requiredDistinctVisits ? m.islet_visits({ count: requiredDistinctVisits }) : null}
+        />
       ),
     },
   ];

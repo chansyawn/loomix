@@ -32,6 +32,8 @@
 - [ToggleGroup](src/ui/components/toggle-group.tsx) 切换同一内容的展示方式或局部选项。选项较多时用 [Select](src/ui/components/select.tsx) 收起列表。
 - [Button](src/ui/components/button.tsx) 执行操作，默认透明。主要操作用 `primary`，有破坏性的操作用 `destructive`。可输入文字的区域保留常驻底色。
 - [Badge](src/ui/components/badge.tsx) 标记属性、计数和已选条件，默认浅底，需强调时用 `primary`。静态标签只展示信息。整枚可操作时用 `render` 渲染链接或按钮，保留紧凑的底色和完整的点击区。可移除的标签在末尾显示 ×，点击整枚即可移除。
+- [OverflowText](src/ui/components/overflow-text.tsx) 让名称和短属性优先在两行内显示，行内并列项限一行。仅在实际截断时提示全文。链接和按钮用 `OverflowTooltip` 复用原入口，普通文字可轻触查看。详情正文和浮层中的名称自然换行。
+- [OverflowList](src/ui/components/overflow-list.tsx) 按可用宽度排列关联项，表格最多两行，详情紧凑字段一行。只有一项时优先展示全名，空间不足时也保留首项预览。`+N` 表示收起的数量，打开后按原顺序展示全部内容和总数。图文条目用自适应网格，纯文字自然排列，带说明或数值的条目逐行展示。
 - [Accordion](src/ui/components/accordion.tsx) 用浅色虚线分隔相邻分组，组内选项用留白区分。简短组名用 `AccordionTitle`，展开时在文字下方标记。独立操作放在标题按钮旁，预留出现时需要的空间。
 - [CheckboxField](src/ui/components/checkbox.tsx) 将复选框、名称和数量组成一个可点击的选项。勾号表示选中，短横表示部分选中。树形选项的展开按钮独立于勾选区域。
 - [浮层](src/ui/components/popup.css)由基础组件按用途决定外观。内页保留点阵，浮层使用干净的纸面。Popover、Select 和 DropdownMenu 用单层暖纸，Tooltip 用反色和轻投影。Dialog 和 Sheet 默认在暖纸下加一层平行错开的浅绿衬纸，抽屉只在朝向正文的一侧露出衬纸。嵌套的菜单保持单层。
@@ -49,7 +51,7 @@
 - **筛选面板**　[筛选面板](src/features/omnidex/filters/filter-panel.tsx)打开时优先展开已选分组。勾选和清除时保持分组、选项位置和滚动位置稳定。组名旁的计数标签可清除该组，底部保留清空全部筛选和查看结果的操作。
 - **结果摘要**　操作栏下方常驻[单行摘要](src/features/wiki-pages/list-page/filter-summary.tsx)，左侧显示结果数，中间的已选条件可以横向滚动，有条件时右侧显示清除按钮。加载、增删条件和结果为空时，列表起始位置保持稳定。标签能独立理解时只显示名称，数值、缺失值和层级分类保留必要的上下文。清除筛选保留搜索词和排序。
 - **混合列表**　对照[搜索缩略图](src/features/global-search/thumbnail.tsx)，统一预留图片区，让名称对齐。物品和友邻用小贴纸，系列优先展示成员图，场景插画保留原比例并沿画面加细描边，工具复用首页的彩色应用图标。缺图时保留空位。
-- **表格**　[结果表格](src/features/wiki-pages/list-page/results-table.tsx)固定表头和首列，横向放不下时在摘要末尾提供翻列按钮。正文、加载占位和虚拟滚动估算共用基准行高，长译文和多条报价可以撑开行。
+- **表格**　[结果表格](src/features/wiki-pages/list-page/results-table.tsx)固定表头和首列，横向放不下时在摘要末尾提供翻列按钮。图鉴按内容选用[共享列宽](src/features/omnidex/table-columns.tsx)。正文、加载占位和虚拟滚动估算共用基准行高，只有需要完整对照的内容（如多条报价）才撑开行。
 - **列与排序**　优先把要反复对照的内容放在名称旁。稀有度等辅助信息可放在名称下方，通常不同时出现的属性可合并为一列，同时有值时都要显示。组合表头保留各字段独立的排序入口，只标记当前排序字段和方向。
 - **网格**　[网格布局](src/features/wiki-pages/list-page/grid-layout.ts)按卡片类型统一列数和间距。物品贴纸用紧凑的物品网格，友邻和套装为大图留出更宽的空间。同类卡片共用图像区和文字区尺寸，骨架与正文等高。名称最多两行，同排副标题对齐，空间不足时优先保留数值和单位。
 - **物品卡片**　[物品卡片](src/features/omnidex/display/item-display-card.tsx)在贴纸背后用近圆的不规则色斑表示稀有度，奇迹使用静态渐变。路面和道具贴图适当缩小，留出可辨认的底色。悬停或键盘聚焦时，贴纸上浮，色斑向外绽开，文字位置和整格背景保持稳定。用户偏好减少动效时，改用名称变色提示。

@@ -494,7 +494,7 @@
   "neighbor_image": "{name} · {label}",
   "dye_pair": "{color} renkli çiçekle eşleştir",
   "category_chip": "Kategori: {category}",
-  "entry_more": "Kalanları göster — {label} ({count})",
+  "entry_more": "Tümünü göster — {label} ({count})",
   "shop_table": "{name} fiyat tablosu",
   "shop_prices": "{name} fiyatı",
   "price_tier": "{count}. satın alma",

@@ -494,7 +494,7 @@
   "neighbor_image": "{name} · {label}",
   "dye_pair": "Combinar con una flor de color {color}",
   "category_chip": "Categoría: {category}",
-  "entry_more": "Ver el resto de {label} ({count})",
+  "entry_more": "Ver todo — {label} ({count})",
   "shop_table": "Tabla de precios de {name}",
   "shop_prices": "Precios de {name}",
   "price_tier": "Compra n.º {count}",

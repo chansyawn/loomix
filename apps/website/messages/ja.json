@@ -494,7 +494,7 @@
   "neighbor_image": "{name}の{label}",
   "dye_pair": "{color}の花材と組み合わせる",
   "category_chip": "種類：{category}",
-  "entry_more": "残りの{label}を表示（{count}）",
+  "entry_more": "{label}をすべて表示（{count}）",
   "shop_table": "{name}の価格表",
   "shop_prices": "{name}の価格",
   "price_tier": "{count} 回目",

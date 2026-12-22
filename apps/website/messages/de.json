@@ -494,7 +494,7 @@
   "neighbor_image": "{name} · {label}",
   "dye_pair": "Mit Blütenfarbe {color} kombinieren",
   "category_chip": "Kategorie: {category}",
-  "entry_more": "Übrige {label} anzeigen ({count})",
+  "entry_more": "Alle anzeigen – {label} ({count})",
   "shop_table": "Preistabelle für {name}",
   "shop_prices": "Preise für {name}",
   "price_tier": "Kauf Nr. {count}",

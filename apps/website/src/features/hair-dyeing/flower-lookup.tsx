@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { Button } from "@/ui/components/button";
 import { Empty, EmptyDescription } from "@/ui/components/empty";
+import { OverflowTooltip } from "@/ui/components/overflow-text";
 import { SearchInput } from "@/ui/components/search-input";
 import { RarityFilter } from "./filters";
 import { LookupFilters } from "./layout";
@@ -86,18 +87,20 @@ export function FlowerLookup({ data }: { data: HairDyeingData }) {
           <FlowerList>
             {candidates.map((candidate) => (
               <li key={candidate.id} className="min-w-0">
-                <Button
-                  className="h-auto w-full justify-start"
-                  ref={(button) => {
-                    if (button && returnFocusTo.current === candidate.id) {
-                      returnFocusTo.current = null;
-                      button.focus();
-                    }
-                  }}
-                  onClick={() => setSelected(candidate.id)}
-                >
-                  <FlowerRelation flower={candidate} linkToDetail={false} />
-                </Button>
+                <OverflowTooltip>
+                  <Button
+                    className="h-auto w-full justify-start"
+                    ref={(button) => {
+                      if (button && returnFocusTo.current === candidate.id) {
+                        returnFocusTo.current = null;
+                        button.focus();
+                      }
+                    }}
+                    onClick={() => setSelected(candidate.id)}
+                  >
+                    <FlowerRelation flower={candidate} linkToDetail={false} />
+                  </Button>
+                </OverflowTooltip>
               </li>
             ))}
           </FlowerList>

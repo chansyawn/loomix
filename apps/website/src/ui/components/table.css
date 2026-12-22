@@ -1,11 +1,7 @@
 @utility results-table {
-  --virtual-row-rem: 3.5;
+  --virtual-row-rem: 4;
   border-collapse: separate;
   border-spacing: 0;
-
-  @container (width < 32rem) {
-    --virtual-row-rem: 4;
-  }
 
   & thead {
     background: var(--background);

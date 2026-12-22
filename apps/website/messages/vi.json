@@ -494,7 +494,7 @@
   "neighbor_image": "{name} · {label}",
   "dye_pair": "Kết hợp với hoa màu {color}",
   "category_chip": "Danh mục: {category}",
-  "entry_more": "Xem thêm: {label} ({count})",
+  "entry_more": "Xem tất cả — {label} ({count})",
   "shop_table": "Bảng giá {name}",
   "shop_prices": "Giá {name}",
   "price_tier": "Lần mua thứ {count}",

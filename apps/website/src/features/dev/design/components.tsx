@@ -34,6 +34,7 @@ import {
 } from "@/ui/components/select";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import { Overlays } from "./overlays";
+import { OverflowExamples } from "./overflow";
 import { Section } from "./section";
 
 const variants = ["default", "primary", "destructive"] as const;
@@ -269,6 +270,7 @@ export function Components() {
         </div>
       </Section>
       <Overlays description={inputNames}>{inputs}</Overlays>
+      <OverflowExamples />
     </>
   );
 }

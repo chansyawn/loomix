@@ -2,6 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import type { LinkComponentProps } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { Item, ItemActions } from "@/ui/components/item";
+import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { cn } from "@/ui/lib/utils";
 import { EntryLink, textLinkClass } from "./links";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -28,20 +29,23 @@ type RelationItemContentProps = {
   metric?: { value: number; label: string };
   rarity?: number | null;
   showRarity?: boolean;
+  lines?: 1 | 2;
 };
 
 const labelClasses = {
-  default: "line-clamp-2 text-sm/4 wrap-anywhere",
-  inline: "truncate",
-  table: "text-sm/4.5 text-pretty wrap-anywhere whitespace-normal hyphens-auto",
-  "table-link": "text-sm/5 wrap-anywhere whitespace-normal hyphens-auto",
+  default: "text-sm/4 wrap-anywhere",
+  inline: "text-sm/6",
+  table: "text-sm/4.5",
+  "table-link": "text-sm/5",
+  popover: "text-sm/5 wrap-anywhere whitespace-normal hyphens-auto",
 };
 
 const thumbnailClasses = {
   default: "size-8",
   inline: "size-6",
   table: "size-10",
-  "table-link": "size-7",
+  "table-link": "size-6",
+  popover: "size-7",
 };
 
 export function GameplayRelationItem({
@@ -63,7 +67,7 @@ export function GameplayRelationItem({
     </>
   );
   if (variant === "default" && !trailing) {
-    return (
+    const item = (
       <Item
         size="xs"
         variant="muted"
@@ -73,29 +77,42 @@ export function GameplayRelationItem({
         {content}
       </Item>
     );
+    return destination && !contentProps.note && !contentProps.metric ? (
+      <OverflowTooltip>{item}</OverflowTooltip>
+    ) : (
+      item
+    );
   }
 
   const inlineClass =
     "inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5 text-sm/6 whitespace-nowrap";
-  const mainClass =
-    variant === "table"
-      ? "flex min-w-0 items-center gap-2.5 rounded-md @max-lg:gap-1.5"
-      : variant === "inline" || variant === "table-link"
-        ? cn(inlineClass, "rounded-md")
-        : "flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md";
-  const main = destination ? (
+  const mainClass = {
+    table: "flex min-w-0 items-center gap-2.5 rounded-md @max-lg:gap-1.5",
+    inline: cn(inlineClass, "rounded-md"),
+    "table-link": "flex min-h-6 w-fit max-w-full min-w-0 items-center gap-1.5 rounded-md",
+    popover: "flex h-full w-full min-w-0 items-center gap-2 rounded-md p-1",
+    default: "flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md",
+  }[variant];
+  const link = destination && (
     <EntryLink
       {...destination}
       className={cn(
         mainClass,
-        (contentProps.media === undefined || variant === "table-link") && textLinkClass,
+        ((contentProps.media === undefined && variant !== "popover") || variant === "table-link") &&
+          textLinkClass,
+        variant === "popover" && "hover:bg-muted focus-visible:bg-muted",
         "group/relation-link outline-none focus-visible:ring-2 focus-visible:ring-ring",
       )}
     >
       {content}
     </EntryLink>
-  ) : (
+  );
+  const main = !link ? (
     <div className={mainClass}>{content}</div>
+  ) : variant === "popover" ? (
+    link
+  ) : (
+    <OverflowTooltip>{link}</OverflowTooltip>
   );
 
   if (!trailing) return main;
@@ -131,6 +148,7 @@ export function RelationItemContent({
   metric,
   rarity,
   showRarity,
+  lines,
   layout,
 }: RelationItemContentProps & { layout: keyof typeof labelClasses }) {
   const wide = thumbnailSize === "wide";
@@ -143,21 +161,16 @@ export function RelationItemContent({
     );
   const rarityName = rarity == null ? undefined : rarityNames[rarity]();
   const rarityLabel = rarityName ? m.rarity_label({ rarity: rarityName }) : undefined;
+  const nameClass = cn(
+    "group-hover/relation-link:text-link group-hover/relation-link:underline group-focus-visible/relation-link:text-link",
+    layout === "table" && "font-heading font-semibold",
+  );
+  const clamped =
+    layout === "table" || layout === "table-link" || (layout === "default" && !note && !metric);
   const label = (
-    <span
-      className={cn(
-        "min-w-0 flex-1",
-        layout === "default" && (note || metric) ? "text-sm/4 wrap-anywhere" : labelClasses[layout],
-      )}
-      title={[name, note, rarityLabel].filter(Boolean).join(" · ")}
-    >
-      <span
-        className={cn(
-          "group-hover/relation-link:text-link group-hover/relation-link:underline group-focus-visible/relation-link:text-link",
-          layout === "table" && "font-heading font-semibold",
-        )}
-      >
-        {name}
+    <>
+      <span className={nameClass}>
+        {clamped ? <OverflowText lines={lines}>{name}</OverflowText> : name}
       </span>
       {showRarity && rarity != null && (
         <span
@@ -168,18 +181,23 @@ export function RelationItemContent({
             className="size-1.75 shrink-0 rounded-full"
             style={{ background: rarityBackgrounds[rarity] }}
           />
-          {rarityName}
+          {rarityName && <OverflowText lines={1}>{rarityName}</OverflowText>}
         </span>
       )}
       {note && (
         <>
           {" "}
-          <span className={cn("text-xs text-muted-foreground", layout === "default" && "block")}>
+          <span
+            className={cn(
+              "text-xs text-muted-foreground",
+              (layout === "default" || layout === "popover") && "block",
+            )}
+          >
             {note}
           </span>
         </>
       )}
-    </span>
+    </>
   );
   return (
     <>
@@ -192,7 +210,7 @@ export function RelationItemContent({
             <span className="item-display-base" data-rarity={rarity} />
             <span className="relative grid size-9 place-items-center">{image}</span>
           </span>
-        ) : !wide && rarity !== undefined && layout !== "table-link" ? (
+        ) : !wide && rarity !== undefined && layout !== "table-link" && layout !== "popover" ? (
           <RarityThumbnail rarity={rarity} className={cn(size, "p-0.5")}>
             {image}
           </RarityThumbnail>
@@ -204,7 +222,15 @@ export function RelationItemContent({
             {image}
           </span>
         ))}
-      {label}
+      <span className={cn("min-w-0 flex-1", labelClasses[layout])}>
+        {layout === "inline" ? (
+          <OverflowText lines={1} fullText={note ? `${name} · ${note}` : name}>
+            {label}
+          </OverflowText>
+        ) : (
+          label
+        )}
+      </span>
       {metric && (
         <span
           className="ml-auto shrink-0 text-sm text-muted-foreground tabular-nums"

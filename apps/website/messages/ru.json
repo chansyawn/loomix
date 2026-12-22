@@ -494,7 +494,7 @@
   "neighbor_image": "{name} · {label}",
   "dye_pair": "Сочетать с цветком цвета «{color}»",
   "category_chip": "Категория: {category}",
-  "entry_more": "Показать остальные {label} ({count})",
+  "entry_more": "Показать всё — {label} ({count})",
   "shop_table": "Таблица цен — {name}",
   "shop_prices": "Цены — {name}",
   "price_tier": "Покупка № {count}",

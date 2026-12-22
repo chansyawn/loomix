@@ -1,6 +1,8 @@
 import { EntryLink, textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
+import { OverflowList } from "@/ui/components/overflow-list";
+import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import { rarityNames } from "./display/rarity";
 import {
@@ -15,6 +17,15 @@ import type { EntrySummary } from "./data/entry";
 
 type OmnidexNameRecord = ItemDestination & EntrySummary;
 type OmnidexNameLocation = React.ComponentProps<typeof EntryLink>;
+
+export function omnidexColumnWidths() {
+  const compact = [m.name(), m.rarity(), m.category(), m.belongs_to_series()].every(
+    (heading) => heading.length <= 4,
+  );
+  return compact
+    ? { name: 184, short: 80, attribute: 120, relation: 160, relations: 280 }
+    : { name: 240, short: 120, attribute: 160, relation: 224, relations: 360 };
+}
 
 export function OmnidexNameCell({
   record,
@@ -50,7 +61,7 @@ export function omnidexNameColumn<T extends OmnidexNameRecord>(
   return {
     id: "name",
     header,
-    width: 200,
+    width: omnidexColumnWidths().name,
     value: (record) => record.name,
     cell: (record) => (
       <OmnidexNameCell
@@ -71,11 +82,11 @@ export function omnidexNameColumn<T extends OmnidexNameRecord>(
   };
 }
 
-export function nameWithRarityColumn<T extends OmnidexNameRecord>(width: number): ListColumn<T> {
+export function nameWithRarityColumn<T extends OmnidexNameRecord>(): ListColumn<T> {
   return {
     id: "name",
     header: m.name(),
-    width,
+    width: omnidexColumnWidths().name,
     value: (record) => record.name,
     companion: {
       id: "rarity",
@@ -105,7 +116,7 @@ export function recordColumns<T extends OmnidexNameRecord>(
     {
       id: "rarity",
       header: m.rarity(),
-      width: 112,
+      width: omnidexColumnWidths().short,
       value: (record) => record.rarity,
       cell: (record) => (
         <TextCell value={record.rarity === null ? null : rarityNames[record.rarity]()} />
@@ -137,20 +148,37 @@ export function MembershipCell({
     return complete ? (
       <MissingCell label={status} />
     ) : (
-      <span className="wrap-anywhere whitespace-normal text-muted-foreground">{status}</span>
+      <span className="text-muted-foreground">
+        <OverflowText>{status}</OverflowText>
+      </span>
     );
   }
   return (
-    <div className="flex flex-wrap gap-x-3 gap-y-1">
-      {groups.map((group) => (
-        <EntryLink
-          key={group.id}
-          {...omnidexEntryLocation(group)}
-          className={`wrap-anywhere hyphens-auto whitespace-normal ${textLinkClass}`}
-        >
-          {group.name}
-        </EntryLink>
-      ))}
-    </div>
+    <OverflowList
+      label={noun}
+      items={groups}
+      layout="wrap"
+      getKey={(group) => group.id}
+      renderItem={(group, mode) => {
+        const destination = omnidexEntryLocation(group);
+        if (mode === "expanded") {
+          return (
+            <EntryLink {...destination} className={textLinkClass}>
+              {group.name}
+            </EntryLink>
+          );
+        }
+        return (
+          <OverflowTooltip>
+            <EntryLink
+              {...destination}
+              className={`block w-fit max-w-full min-w-0 ${textLinkClass}`}
+            >
+              <OverflowText lines={mode === "preview" ? 1 : 2}>{group.name}</OverflowText>
+            </EntryLink>
+          </OverflowTooltip>
+        );
+      }}
+    />
   );
 }

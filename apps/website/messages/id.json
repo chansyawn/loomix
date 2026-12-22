@@ -494,7 +494,7 @@
   "neighbor_image": "{name} · {label}",
   "dye_pair": "Padukan dengan bunga berwarna {color}",
   "category_chip": "Kategori: {category}",
-  "entry_more": "Tampilkan sisa {label} ({count})",
+  "entry_more": "Tampilkan semua — {label} ({count})",
   "shop_table": "Tabel harga {name}",
   "shop_prices": "Harga {name}",
   "price_tier": "Pembelian ke-{count}",

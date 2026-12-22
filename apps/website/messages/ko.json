@@ -494,7 +494,7 @@
   "neighbor_image": "{name} · {label}",
   "dye_pair": "{color} 꽃과 조합",
   "category_chip": "카테고리: {category}",
-  "entry_more": "나머지 {label} 보기 ({count})",
+  "entry_more": "{label} 모두 보기({count})",
   "shop_table": "{name} 가격표",
   "shop_prices": "{name} 가격",
   "price_tier": "{count}번째 구매",

@@ -494,7 +494,7 @@
   "neighbor_image": "{name} · {label}",
   "dye_pair": "จับคู่กับดอกไม้สี{color}",
   "category_chip": "ประเภท: {category}",
-  "entry_more": "ดู{label}ที่เหลือ ({count})",
+  "entry_more": "ดู{label}ทั้งหมด ({count})",
   "shop_table": "ตารางราคา {name}",
   "shop_prices": "ราคาของ {name}",
   "price_tier": "ซื้อครั้งที่ {count}",

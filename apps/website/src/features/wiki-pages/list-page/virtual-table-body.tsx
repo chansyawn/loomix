@@ -16,7 +16,7 @@ export function VirtualTableBody<T extends { id: string | number }>({
 }) {
   "use no memo";
   const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
-  const estimate = geometry?.rowHeight || 56;
+  const estimate = geometry?.rowHeight || 64;
   const restore = useElementScrollRestoration({ id: tableScrollId });
   const virtual = rows.length > 50;
   const scrollMargin = geometry?.scrollMargin ?? 0;

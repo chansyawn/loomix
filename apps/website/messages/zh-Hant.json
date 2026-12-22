@@ -494,7 +494,7 @@
   "neighbor_image": "{name}的{label}",
   "dye_pair": "配{color}花材",
   "category_chip": "類別：{category}",
-  "entry_more": "查看其餘{label}（{count}）",
+  "entry_more": "檢視全部{label}（{count}）",
   "shop_table": "{name}價格表",
   "shop_prices": "{name}價格",
   "price_tier": "第 {count} 次",

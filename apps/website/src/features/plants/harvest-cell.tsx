@@ -1,5 +1,6 @@
 import { WheatIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
+import { OverflowText } from "@/ui/components/overflow-text";
 import { MissingCell } from "@/features/wiki-pages/list-page/table-columns";
 import type { PlantsTab } from "./data";
 
@@ -29,7 +30,9 @@ export function HarvestCell({
             aria-hidden="true"
             className="size-4 shrink-0 text-[color-mix(in_srgb,var(--rarity-stellar)_70%,var(--foreground))]"
           />
-          {m.harvest_times({ count: harvestCount })}
+          <OverflowText lines={flowerColors.length ? 1 : 2}>
+            {m.harvest_times({ count: harvestCount })}
+          </OverflowText>
         </span>
       )}
       {flowerColors.length > 0 && (
@@ -45,7 +48,9 @@ export function HarvestCell({
               ))}
             </span>
           )}
-          {flowerColors.map(({ label }) => label).join(m.list_separator())}
+          <OverflowText lines={harvestCount === null ? 2 : 1}>
+            {flowerColors.map(({ label }) => label).join(m.list_separator())}
+          </OverflowText>
         </span>
       )}
     </div>

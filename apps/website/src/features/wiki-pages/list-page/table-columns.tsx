@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
+import { OverflowList } from "@/ui/components/overflow-list";
+import { OverflowText } from "@/ui/components/overflow-text";
 
 interface ColumnField<T> {
   id: string;
@@ -31,12 +33,28 @@ export function TextCell({ value }: { value: string | number | null | undefined 
   if (value == null || value === "") return <MissingCell />;
   if (typeof value === "number") return <span className="tabular-nums">{value}</span>;
   return (
-    <span
-      className="line-clamp-2 text-sm/5 wrap-anywhere hyphens-auto whitespace-normal tabular-nums"
-      title={value}
-    >
-      {value}
+    <span className="text-sm/5 tabular-nums">
+      <OverflowText>{value}</OverflowText>
     </span>
+  );
+}
+
+export function TextListCell({ label, values }: { label: string; values: readonly string[] }) {
+  if (!values.length) return <MissingCell />;
+  return (
+    <OverflowList
+      label={label}
+      items={values}
+      layout="wrap"
+      getKey={(_, index) => index}
+      renderItem={(value, mode) =>
+        mode === "expanded" ? (
+          value
+        ) : (
+          <OverflowText lines={mode === "preview" ? 1 : 2}>{value}</OverflowText>
+        )
+      }
+    />
   );
 }
 
