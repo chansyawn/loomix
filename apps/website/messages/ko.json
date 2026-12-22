@@ -328,6 +328,8 @@
   "home_galaxy": "소속 은하",
   "galaxy": "은하",
   "galaxy_name": "{name} 은하",
+  "today": "오늘",
+  "tomorrow": "내일",
   "month_day": "{month}월 {day}일",
   "loading_short": "불러오는 중…",
   "load_failed": "현재 불러올 수 없습니다",

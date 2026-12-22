@@ -328,6 +328,8 @@
   "home_galaxy": "Ana galaksi",
   "galaxy": "Galaksi",
   "galaxy_name": "{name} Galaksisi",
+  "today": "Bugün",
+  "tomorrow": "Yarın",
   "month_day": "{day}.{month}",
   "loading_short": "Yükleniyor…",
   "load_failed": "Şu anda yüklenemiyor",

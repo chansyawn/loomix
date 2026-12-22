@@ -328,6 +328,8 @@
   "home_galaxy": "Galaksi asal",
   "galaxy": "Galaksi",
   "galaxy_name": "Galaksi {name}",
+  "today": "Hari ini",
+  "tomorrow": "Besok",
   "month_day": "{day}/{month}",
   "loading_short": "Memuat…",
   "load_failed": "Tidak dapat dimuat sekarang",

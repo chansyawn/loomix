@@ -328,6 +328,8 @@
   "home_galaxy": "กาแล็กซีที่อยู่",
   "galaxy": "กาแล็กซี",
   "galaxy_name": "กาแล็กซี{name}",
+  "today": "วันนี้",
+  "tomorrow": "พรุ่งนี้",
   "month_day": "{day}/{month}",
   "loading_short": "กำลังโหลด…",
   "load_failed": "ขณะนี้ไม่สามารถโหลดได้",

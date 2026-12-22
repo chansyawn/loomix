@@ -328,6 +328,8 @@
   "home_galaxy": "Home galaxy",
   "galaxy": "Galaxy",
   "galaxy_name": "{name} Galaxy",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
   "month_day": "{month}/{day}",
   "loading_short": "Loading",
   "load_failed": "Unable to load right now",

@@ -328,6 +328,8 @@
   "home_galaxy": "Thiên hà quê hương",
   "galaxy": "Thiên hà",
   "galaxy_name": "Thiên hà {name}",
+  "today": "Hôm nay",
+  "tomorrow": "Ngày mai",
   "month_day": "{day}/{month}",
   "loading_short": "Đang tải…",
   "load_failed": "Không thể tải ngay bây giờ",

@@ -328,6 +328,8 @@
   "home_galaxy": "Heimatgalaxie",
   "galaxy": "Galaxie",
   "galaxy_name": "Galaxie {name}",
+  "today": "Heute",
+  "tomorrow": "Morgen",
   "month_day": "{day}.{month}.",
   "loading_short": "Wird geladen…",
   "load_failed": "Derzeit nicht verfügbar",

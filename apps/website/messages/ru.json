@@ -328,6 +328,8 @@
   "home_galaxy": "Родная галактика",
   "galaxy": "Галактика",
   "galaxy_name": "Галактика {name}",
+  "today": "Сегодня",
+  "tomorrow": "Завтра",
   "month_day": "{day}.{month}",
   "loading_short": "Загрузка…",
   "load_failed": "Не удается загрузить",

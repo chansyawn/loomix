@@ -328,6 +328,8 @@
   "home_galaxy": "出身星系",
   "galaxy": "星系",
   "galaxy_name": "{name}星系",
+  "today": "今日",
+  "tomorrow": "明日",
   "month_day": "{month}月{day}日",
   "loading_short": "読み込み中",
   "load_failed": "現在読み込めません",
