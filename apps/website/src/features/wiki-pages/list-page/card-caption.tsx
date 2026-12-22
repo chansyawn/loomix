@@ -19,7 +19,7 @@ export function CardCaption({
     <>
       <Title className={`mt-1.5 px-1 ${cardName}`}>{name}</Title>
       {primary && (
-        <span className="mx-1 flex min-w-0 flex-wrap items-center justify-center gap-x-3 overflow-x-clip pt-0.5 text-xs/4.5 text-balance wrap-anywhere text-muted-foreground tabular-nums">
+        <span className="mx-1 flex min-w-0 flex-wrap items-center justify-center gap-x-3 overflow-x-clip pt-0.5 type-caption text-balance wrap-anywhere text-muted-foreground tabular-nums">
           <span className="min-w-0 grow">{primary}</span>
           {secondary && (
             <span className="relative min-w-0 grow">

@@ -12,7 +12,7 @@ function StickerFilter({ id, radius }: { id: string; radius: 1 | 2 }) {
   );
 }
 
-export function StickerFilters() {
+export function ImageFilters() {
   return (
     <svg
       aria-hidden="true"
@@ -22,8 +22,12 @@ export function StickerFilters() {
       className="pointer-events-none absolute"
     >
       <defs>
-        <StickerFilter id="journal-sticker" radius={1} />
-        <StickerFilter id="journal-sticker-lg" radius={2} />
+        <filter id="journal-ink" colorInterpolationFilters="sRGB">
+          <feFlood floodColor="var(--foreground)" />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+        <StickerFilter id="journal-sticker" radius={2} />
+        <StickerFilter id="journal-sticker-sm" radius={1} />
       </defs>
     </svg>
   );

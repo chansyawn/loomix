@@ -1,4 +1,4 @@
-import { EntryLink, textLinkClass } from "@/features/entry-relations/links";
+import { EntryLink } from "@/features/entry-relations/links";
 import { OverflowList } from "@/ui/components/overflow-list";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
@@ -18,7 +18,7 @@ function EntryContent({ entry, expanded }: { entry: DetailEntry; expanded?: bool
         variant={expanded ? "popover" : "inline"}
       />
       {links?.map(({ id, name, destination }) => (
-        <EntryLink key={id} {...destination} className={`text-xs/6 ${textLinkClass}`}>
+        <EntryLink key={id} {...destination} className="inline-link type-caption">
           {name}
         </EntryLink>
       ))}

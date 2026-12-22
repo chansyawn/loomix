@@ -8,7 +8,7 @@
 
 装饰的丰富程度随信息密度变化。首页封面和独立插画可以用胶带、手绘轮廓或轻微倾斜营造剪贴簿的感觉。图鉴让物品本身成为视觉焦点，沿游戏原图的轮廓加一圈浅色描边，呈现贴纸感。表格、筛选区和工具面板少用装饰，文字、数字和控件保持水平。装饰不增加操作入口。
 
-悬停、按下和键盘聚焦时，清楚标出可操作的范围，保持周围内容稳定。文字链接用颜色和下划线提示，整行或整格操作可改变底色。以贴纸为主的入口把反馈集中在图像上。
+悬停、按下和键盘聚焦时，清楚标出可操作的范围，保持周围内容稳定。整行或整格操作由入口整体反馈，贴纸入口把反馈集中在图像上。可跳转和静态内容混排时，触屏上也应能分辨入口。
 
 动效优先用位移、裁切和透明度，并尊重用户减少动态效果的偏好。页面框架收放时，让正文按最终宽度一次排版，避免表格和网格随动画逐帧重排。
 
@@ -16,13 +16,16 @@
 
 [全局主题](src/app/styles.css)统一明暗配色、字体、圆角和阴影。[手帐样式](src/app/journal.css)提供纸张点阵 `journal-paper` 和高亮笔 `journal-marker` 等共享效果。仅在特定区域使用的颜色和布局由所属模块维护，例如[侧栏配色](src/features/site-shell/sidebar.css)。调整页面底色时，同步核对[首屏主题色](src/app/root-document.tsx)与[安装背景](src/features/install-app/manifest.ts)。
 
-- **配色**　正文以暖色纸张和墨色文字为基调，蜂蜜黄用于选中或强调，叶绿色标识文字链接。侧栏用暖炭黑底和奶油色文字，悬停时轻微提亮底色，让当前选项始终醒目。稀有度、花色和色卡保留游戏中的颜色含义。
-- **手绘底色**　控件共用 `journal-shape`，由组件的尺寸和圆角决定轮廓。形状只作用于底色，悬停、按下和选中时保持稳定。键盘焦点和错误状态用独立的实线轮廓，与底色同时可见。
-- **排版**　正文和控件以 `text-sm`、常规字重为主。同组内容优先统一字号，用颜色、字重和图标区分状态与层级。只有阅读用途不同时才调整字号，例如补充说明用 `text-xs`。标题和条目名用圆润的 `font-heading`，名称和分组标题可适度加粗。用于比较的数值采用 `tabular-nums`，同列对齐。
+- **纸面**　普通章节直接排在 `background` 上，独立信息组用 `card`，表头、输入区和浅底标签用 `muted`。三层纸面在亮色下逐级加深，在暗色下逐级提亮。浮层与内页共用 `background`，靠投影分层。组内优先用留白分隔，需要明确边界时用 `border`。
+- **文字**　正文用 `foreground`，补充信息用 `muted-foreground`，行内跳转用 `link`，错误和破坏性操作用 `destructive`。侧栏和星海地图在各自的深色背景上配色。稀有度、花色和色卡保留游戏中的颜色含义。
+- **交互**　主操作、悬停、按下和选中配色由[控件样式](src/ui/components/control.css)统一提供。手绘底色用 `journal-shape`，平整的整行入口用 `control-row`。保留 `ring` 给键盘焦点，常规用 `control-focus`，紧贴滚动或裁切边缘时用 `control-focus-inset`。焦点、选中和错误状态应能同时辨认。
+- **排版**　按阅读用途选择[文字样式](src/ui/components/typography.css)。页名和章节用 `type-page`、`type-section`，卡片与浮层标题用 `type-title`，紧凑名称用 `type-name`，正文和补充信息用 `type-body`、`type-caption`，连续阅读的故事和声明用 `type-reading`。图文对齐用容器布局和内边距，保留文字样式自带的行高。用于比较的数值加 `tabular-nums`。
+- **文字标记**　行内跳转用 `inline-link` 的绿色实线下划线，补充说明用 `TooltipTrigger` 的 `hint` 点线。仅补全截断名称时保留省略号。高亮笔用于强调和状态标记。
 - **间距**　用距离表达内容的关联程度。紧密关联的图文优先用 `gap-1` 或 `gap-2`，内容组之间用 `gap-4`，章节之间用 `gap-6`。按可见轮廓判断留白。调整底色或描边后，检查悬停、选中和聚焦时相邻控件的边界是否仍清晰可分。
 - **对齐**　工具栏和表单控件按外缘对齐，透明控件保留内边距。折叠标题、展开内容和复选列表按可见内容对齐，整行点击区和悬停底色向两侧延伸。树形选项按层级缩进，同级预留相同的展开按钮位置。两侧留足键盘焦点空间。
-- **贴纸**　站点标志和友邻小头像用 `journal-sticker` 细描边，列表卡片主图和详情大图用 `journal-sticker-lg` 粗描边。使用 `ResourceImage` 时，小贴纸、卡片主图和详情大图分别选 `sticker`、`card` 和 `tile`。表格和密集信息中的小图标保留原图。首页和搜索使用 [AppIcon](src/features/site-shell/app-icon.tsx) 为透明主体添加圆角底板和 `--sticker-edge` 描边，明暗主题共用底色。异形贴纸可直接复用透明主体。
-- **圆角与阴影**　普通内容靠间距和对齐分组。应用图标和手帐卡片用 `shadow-paper` 的底部硬阴影表现厚度。浮层用轻微不规则的圆角和柔和投影，紧凑菜单和提示用小圆角，内容浮卡和面板用大圆角。
+- **贴纸**　列表卡片主图和详情大图用 `journal-sticker`，站点标志和友邻小头像用细描边 `journal-sticker-sm`。使用 `ResourceImage` 时，卡片主图、详情大图和小贴纸分别选 `card`、`tile` 和 `sticker`。表格中的小图标保留原图，单色符号用 `journal-ink` 随主题着墨。首页和搜索复用 [AppIcon](src/features/site-shell/app-icon.tsx) 的彩色底板和贴纸边。
+- **封皮与缝线**　导航封皮和需要深底衬托的白色线稿共用 `journal-cover`。生日卡和导航封皮等独立装饰面可在定位容器上加 `journal-stitch` 内缝线。
+- **阴影**　普通信息卡只用纸面底色。应用图标和手帐卡片用 `shadow-paper` 表现厚度，薄边照片用 `drop-shadow-photo`。浮层用轻微不规则的圆角，提示用 `shadow-tooltip`，其余浮层共用 `shadow-popup`。
 
 ## 基础组件
 
@@ -32,12 +35,13 @@
 - Select 和普通下拉菜单沿用原生滚动条。局部滚动不易察觉或需要分段浏览时，只在仍有隐藏内容的边缘显示渐隐和[方向按钮](src/ui/components/scroll-button.tsx)。横排页签和标签用 [ScrollStrip](src/ui/components/scroll-strip.tsx) 按完整条目翻动。保留原生滚动，按钮显隐不挤动内容，聚焦项和操作入口应完整可见。
 - [ToggleGroup](src/ui/components/toggle-group.tsx) 切换同一内容的展示方式或局部选项。选项较多时用 [Select](src/ui/components/select.tsx) 收起列表。
 - [Button](src/ui/components/button.tsx) 执行操作，默认透明。主要操作用 `primary`，有破坏性的操作用 `destructive`。可输入文字的区域保留常驻底色。
+- [Card](src/ui/components/card.tsx) 承载可独立阅读的信息组，组内条目用 [Item](src/ui/components/item.tsx)。需要保留特定布局的工具面板复用[纸面样式](src/ui/components/surface.css)的 `card-panel`。输入框在内页、卡片和浮层中保持相同底色。
 - [Badge](src/ui/components/badge.tsx) 标记属性、计数和已选条件，默认浅底，需强调时用 `primary`。静态标签只展示信息。整枚可操作时用 `render` 渲染链接或按钮，保留紧凑的底色和完整的点击区。可移除的标签在末尾显示 ×，点击整枚即可移除。
 - [OverflowText](src/ui/components/overflow-text.tsx) 让名称和短属性优先在两行内显示，行内并列项限一行。仅在实际截断时提示全文。链接和按钮用 `OverflowTooltip` 复用原入口，普通文字可轻触查看。详情正文和浮层中的名称自然换行。
 - [OverflowList](src/ui/components/overflow-list.tsx) 按可用宽度排列关联项，表格最多两行，详情紧凑字段一行。只有一项时优先展示全名，空间不足时也保留首项预览。`+N` 表示收起的数量，打开后按原顺序展示全部内容和总数。图文条目用自适应网格，纯文字自然排列，带说明或数值的条目逐行展示。
 - [Accordion](src/ui/components/accordion.tsx) 用浅色虚线分隔相邻分组，组内选项用留白区分。简短组名用 `AccordionTitle`，展开时在文字下方标记。独立操作放在标题按钮旁，预留出现时需要的空间。
 - [CheckboxField](src/ui/components/checkbox.tsx) 将复选框、名称和数量组成一个可点击的选项。勾号表示选中，短横表示部分选中。树形选项的展开按钮独立于勾选区域。
-- [浮层](src/ui/components/popup.css)由基础组件按用途决定外观。内页保留点阵，浮层使用干净的纸面。Popover、Select 和 DropdownMenu 用单层暖纸，Tooltip 用反色和轻投影。Dialog 和 Sheet 默认在暖纸下加一层平行错开的浅绿衬纸，抽屉只在朝向正文的一侧露出衬纸。嵌套的菜单保持单层。
+- [浮层](src/ui/components/popup.css)使用干净的纸面，点阵留在内页。Popover、Select 和 DropdownMenu 用单层暖纸，高度不足时在浮层内滚动。Tooltip 用反色和轻投影。Dialog 和 Sheet 默认在暖纸下加一层平行错开的浅绿衬纸，抽屉只在朝向正文的一侧露出衬纸。嵌套的菜单保持单层。
 - [Dialog](src/ui/components/dialog.tsx) 和 [Sheet](src/ui/components/sheet.tsx) 共用标题和说明样式，标题自动为右上角的关闭按钮留位。正文用常规文字颜色，辅助说明按需添加。抽屉需要固定标题和底部操作时，用 `SheetBody` 承载可滚动的正文。
 - 菜单选项与搜索结果用浅底色标出鼠标或键盘当前指向的行。单选和多选菜单用勾号标识已选值，移动焦点时保留勾号。
 
@@ -47,7 +51,7 @@
 
 不同页面展示同一种内容或提供同一种操作时，优先复用对应的业务组件。阅读任务或数据形态确实不同时，再由功能页处理差异。
 
-- **跳转**　详情之间用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源。纯文字链接复用 `textLinkClass`，标签用 `TagLink`，图文条目用 [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx)。同一组内容中，指向同一目的地的元素合并为一个可聚焦入口。
+- **跳转**　详情之间用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源。标签用 `TagLink`，图文条目用 [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx)。同一组内容中，指向同一目的地的元素合并为一个可聚焦入口。
 - **列表操作**　[列表工具栏](src/features/wiki-pages/list-page/toolbar.tsx)把搜索和筛选放在一起，排序和视图切换靠右。窄屏先收起按钮文字，空间仍不足时让搜索框独占一行。页签只区分内容范围，网格和表格共享查询条件和排序。
 - **筛选面板**　[筛选面板](src/features/omnidex/filters/filter-panel.tsx)打开时优先展开已选分组。勾选和清除时保持分组、选项位置和滚动位置稳定。组名旁的计数标签可清除该组，底部保留清空全部筛选和查看结果的操作。
 - **结果摘要**　操作栏下方常驻[单行摘要](src/features/wiki-pages/list-page/filter-summary.tsx)，左侧显示结果数，中间的已选条件可以横向滚动，有条件时右侧显示清除按钮。加载、增删条件和结果为空时，列表起始位置保持稳定。标签能独立理解时只显示名称，数值、缺失值和层级分类保留必要的上下文。清除筛选保留搜索词和排序。
@@ -83,7 +87,7 @@
 
 ## 设计验收
 
-先选一个同类页面作参照，说明这次差异解决了什么阅读或操作问题。调整共享主题或组件时，在[设计系统](README.md#本地开发)对照不同状态，再用相同宽度和主题并排检查实际页面。
+先选一个同类页面作参照，说明这次差异解决了什么阅读或操作问题。调整共享主题时，在[设计系统](README.md#本地开发)分别检查明暗主题的常用配色、控件状态和手帐效果，核对普通文字与实际底色的对比度至少为 4.5∶1。调整共享组件时，比较同一控件在内页、卡片和浮层中的反馈，再用相同宽度和主题并排检查实际页面。
 
 [展示页](src/features/dev/design/page.tsx)直接使用网站组件和数据。新增共享用法时，优先更新能体现差异的现有示例。按改动范围选择以下路径复核。
 

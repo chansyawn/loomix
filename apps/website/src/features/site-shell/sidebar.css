@@ -1,4 +1,5 @@
 [data-sidebar="sidebar"] {
+  @apply journal-cover;
   --sidebar-edge: #332e28;
   --sidebar-border: #706659;
   --muted: #585148;
@@ -10,7 +11,6 @@
   --control-selected-foreground: #443522;
   --control-selected-pressed: #f2c45c;
   color: var(--foreground);
-  background: var(--sidebar);
 
   @variant dark {
     --sidebar-edge: #151210;
@@ -30,21 +30,16 @@ aside[data-sidebar="sidebar"] {
 }
 
 [data-sidebar="sidebar"][data-mobile="true"] {
+  @apply journal-stitch;
+  --stitch-color: var(--sidebar-border);
   --menu-inset: 0.5rem;
-  --popover-backing: var(--sidebar-edge);
+  --modal-backing: var(--sidebar-edge);
   width: min(18rem, 100% - 2rem);
   inset-block: calc(env(safe-area-inset-top) + 0.5rem) calc(env(safe-area-inset-bottom) + 0.5rem);
   padding: 0 0.5rem 0 env(safe-area-inset-left);
 
   &::after {
-    --stitch-offset: -8px;
-    content: "";
-    position: absolute;
-    inset: 0 0 0 var(--stitch-offset);
-    pointer-events: none;
-    border-radius: inherit;
-    outline: 2px dashed var(--sidebar-border);
-    outline-offset: var(--stitch-offset);
+    left: var(--stitch-offset);
   }
 
   [data-sidebar="header"] {
@@ -92,8 +87,8 @@ aside[data-sidebar="sidebar"] {
 }
 
 [data-sidebar="content"] {
-  --scroll-surface: var(--sidebar);
-  --muted-foreground: color-mix(in oklab, var(--foreground) 75%, var(--sidebar));
+  --scroll-surface: var(--cover);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 75%, var(--cover));
   overflow: hidden auto;
   overscroll-behavior: contain;
   scroll-padding-block: --spacing(9);

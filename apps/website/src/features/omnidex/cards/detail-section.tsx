@@ -79,9 +79,9 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
   return (
     <div className="grid min-w-0 gap-2">
       <div className="grid min-w-0 gap-1">
-        <h3 className="text-sm font-medium wrap-anywhere">{card.name}</h3>
+        <h3 className="type-name wrap-anywhere">{card.name}</h3>
         {card.kind !== "appearanceUnlockCard" && card.description?.trim() && (
-          <p className="text-sm/6 wrap-anywhere whitespace-pre-line text-muted-foreground">
+          <p className="type-body wrap-anywhere whitespace-pre-line text-muted-foreground">
             {card.description}
           </p>
         )}

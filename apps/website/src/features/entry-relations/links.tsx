@@ -3,9 +3,6 @@ import { use, type PointerEvent } from "react";
 import { Badge } from "@/ui/components/badge";
 import { RelationLinkState } from "./relation-link-state";
 
-export const textLinkClass =
-  "rounded-sm text-link underline decoration-current/40 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring";
-
 function clearTouchPress(event: PointerEvent<HTMLAnchorElement>) {
   delete event.currentTarget.dataset.touchPressed;
 }

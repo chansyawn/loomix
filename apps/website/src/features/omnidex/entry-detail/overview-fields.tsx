@@ -1,4 +1,3 @@
-import { textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { itemKindLabels } from "../browse/kinds";
@@ -39,7 +38,7 @@ export function OmnidexTitleMetadata({
   const subtype = types.length === 1 ? types[0] : undefined;
   const typeLabel =
     subtype?.filterable && subtype.id !== null ? (
-      <Link to="/omnidex" search={omnidexSearchForTag(subtype.id)} className={textLinkClass}>
+      <Link to="/omnidex" search={omnidexSearchForTag(subtype.id)} className="inline-link">
         {subtype.name}
       </Link>
     ) : (

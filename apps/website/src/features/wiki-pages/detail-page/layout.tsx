@@ -9,7 +9,7 @@ export const overviewLayout = "@container/detail-fields flex min-w-0 flex-col ga
 export const titleLayout =
   "grid min-h-(--portrait) content-center gap-1.5 ps-[calc(var(--portrait,0px)*1.15)]";
 export const navigationLayout =
-  "sticky top-4 hidden max-h-[60svh] min-w-0 shrink-0 flex-col gap-1 overflow-y-auto rounded-2xl bg-card p-2.5 @min-[48rem]/detail-page:flex";
+  "sticky top-4 hidden max-h-[60svh] min-w-0 shrink-0 flex-col gap-1 overflow-y-auto card-surface p-2.5 @min-[48rem]/detail-page:flex";
 
 export function DetailFrame({
   image,
@@ -42,7 +42,7 @@ export function DetailFrame({
         <div className="contents @min-[48rem]/detail-page:flex @min-[48rem]/detail-page:flex-col @min-[48rem]/detail-page:self-stretch">
           <div
             className={cn(
-              "mx-auto grid w-full max-w-72 items-center overflow-hidden rounded-3xl bg-muted/30 *:w-full @min-[48rem]/detail-page:mb-4",
+              "mx-auto grid w-full max-w-72 items-center overflow-hidden rounded-3xl bg-card *:w-full @min-[48rem]/detail-page:mb-4",
               imageAspect,
               imageAspect === "aspect-square" &&
                 "@max-[48rem]/detail-page:absolute @max-[48rem]/detail-page:inset-s-0 @max-[48rem]/detail-page:top-0 @max-[48rem]/detail-page:w-(--portrait)",
@@ -111,7 +111,7 @@ export function DetailPageLoading({
         )}
       >
         <div className={titleLayout}>
-          <Skeleton className="h-9 w-2/3 sm:h-10" />
+          <Skeleton className="h-7.5 w-2/3 @min-[30rem]/detail-fields:h-9.5" />
           <Skeleton className="h-5 w-2/5" />
         </div>
         <div className="grid gap-1">

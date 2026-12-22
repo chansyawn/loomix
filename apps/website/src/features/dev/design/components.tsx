@@ -12,6 +12,7 @@ import {
 } from "@/ui/components/accordion";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
+import { Card, CardContent } from "@/ui/components/card";
 import type { ControlSize } from "@/ui/components/control";
 import { CheckboxField } from "@/ui/components/checkbox";
 import {
@@ -261,7 +262,12 @@ export function Components() {
         </CheckboxField>
       </div>
       <Actions size={size} disabled={disabled} />
-      <Section title={inputNames}>{inputs}</Section>
+      <Section title={inputNames}>
+        {inputs}
+        <Card>
+          <CardContent>{inputs}</CardContent>
+        </Card>
+      </Section>
       <Choices disabled={disabled} invalid={invalid} />
       <Section title="Badge">
         <div className="flex flex-wrap items-center gap-3">

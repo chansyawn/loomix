@@ -25,7 +25,7 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
 
 function AccordionTitle({ children }: { children: ReactNode }) {
   return (
-    <span className="min-w-0 font-heading font-semibold">
+    <span className="min-w-0 type-name">
       <span className="group-data-open/accordion-item:journal-marker">{children}</span>
     </span>
   );
@@ -73,7 +73,7 @@ function AccordionContent({ className, children, ...props }: AccordionPrimitive.
       className="-mx-2 overflow-hidden px-2 text-sm motion-safe:data-open:animate-accordion-down motion-safe:data-closed:animate-accordion-up"
       {...props}
     >
-      <div className={cn("pt-1 pb-3 [&_a]:hover:text-foreground", className)}>{children}</div>
+      <div className={cn("pt-1 pb-3", className)}>{children}</div>
     </AccordionPrimitive.Panel>
   );
 }

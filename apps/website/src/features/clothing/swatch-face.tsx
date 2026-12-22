@@ -63,7 +63,7 @@ export function SwatchFace({
         data-slot="swatch-outline"
         d={path}
         className={cn(
-          "fill-none stroke-[color-mix(in_oklab,var(--ring)_40%,var(--background))] [stroke-linejoin:round]",
+          "fill-none stroke-border [stroke-linejoin:round]",
           scaleOutline ? "stroke-9" : "stroke-3 [vector-effect:non-scaling-stroke]",
         )}
       />

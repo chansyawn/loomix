@@ -1,3 +1,7 @@
+@utility journal-cover {
+  background-color: var(--cover);
+}
+
 @utility journal-paper {
   background-image: radial-gradient(var(--paper-dot) 1px, transparent 1.2px);
   background-size: 1.1875rem 1.1875rem;
@@ -55,10 +59,25 @@
   }
 }
 
+@utility journal-stitch {
+  &::after {
+    @apply pointer-events-none absolute inset-0;
+    --stitch-offset: -8px;
+    content: "";
+    border-radius: inherit;
+    outline: 2px dashed var(--stitch-color, var(--border));
+    outline-offset: var(--stitch-offset);
+  }
+}
+
+@utility journal-ink {
+  filter: url("#journal-ink");
+}
+
 @utility journal-sticker {
   filter: url("#journal-sticker");
 }
 
-@utility journal-sticker-lg {
-  filter: url("#journal-sticker-lg");
+@utility journal-sticker-sm {
+  filter: url("#journal-sticker-sm");
 }

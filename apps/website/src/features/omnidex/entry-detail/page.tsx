@@ -72,7 +72,7 @@ export function OmnidexEntryPage(document: OmnidexDetailDocument) {
       title: m.for_hair_dyeing(),
       content: (
         <>
-          <p className="mb-3 text-xs text-muted-foreground">
+          <p className="mb-3 type-caption text-muted-foreground">
             {m.dye_matching_color()} {flowerDyeing.tag}
           </p>
           <FlowerDyeingResults
@@ -97,7 +97,7 @@ export function OmnidexEntryPage(document: OmnidexDetailDocument) {
       description={
         !itemRelations?.fertilizer.product &&
         entry.description && (
-          <p className="text-sm/7 whitespace-pre-line text-muted-foreground">{entry.description}</p>
+          <p className="type-body whitespace-pre-line text-muted-foreground">{entry.description}</p>
         )
       }
       fieldGroups={groups}

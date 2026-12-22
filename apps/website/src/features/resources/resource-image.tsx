@@ -5,14 +5,14 @@ import { useState, type ReactNode } from "react";
 import { resourceUrl } from "./reader";
 
 const imageVariants = {
-  tile: { frame: "relative aspect-square bg-card", image: "object-contain p-5 journal-sticker-lg" },
+  tile: { frame: "relative aspect-square bg-card", image: "object-contain p-5 journal-sticker" },
   card: {
     frame: "relative aspect-square overflow-visible",
-    image: "object-contain journal-sticker-lg",
+    image: "object-contain journal-sticker",
   },
   sticker: {
     frame: "relative aspect-square overflow-visible",
-    image: "object-contain journal-sticker",
+    image: "object-contain journal-sticker-sm",
   },
   thumbnail: { frame: "relative aspect-square", image: "object-contain" },
   cover: { frame: "relative aspect-square", image: "object-cover" },
@@ -75,7 +75,7 @@ function ImageFrame({
               aria-hidden="true"
               className={cn(iconOnly ? "size-4" : "size-7", "opacity-40")}
             />
-            {!iconOnly && <span className="text-xs">{m.image_missing()}</span>}
+            {!iconOnly && <span className="type-caption">{m.image_missing()}</span>}
           </Frame>
         ))
       )}

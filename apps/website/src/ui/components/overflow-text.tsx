@@ -107,7 +107,7 @@ function StandaloneText({
       <TooltipTrigger
         closeOnClick={false}
         onClick={() => setOpen(true)}
-        className="block w-full min-w-0 cursor-help rounded-sm [text-align:inherit] focus-visible:control-focus"
+        className="block w-full min-w-0 cursor-help rounded-sm [text-align:inherit]"
       >
         {label}
       </TooltipTrigger>

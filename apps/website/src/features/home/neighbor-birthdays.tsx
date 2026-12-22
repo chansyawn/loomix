@@ -29,15 +29,13 @@ export function NeighborBirthdays() {
   }
 
   return (
-    <section
-      className={`${styles.birthdayCard} grid min-w-0 grid-rows-[auto_1fr] gap-2 rounded-panel bg-muted p-4 shadow-paper`}
-    >
-      <h2 className="px-2 font-heading text-base font-bold">
+    <section className="journal-stitch relative grid min-w-0 grid-rows-[auto_1fr] gap-2 card-panel shadow-paper">
+      <h2 className="px-2 type-title">
         <span className="journal-marker">{m.neighbor_birthdays()}</span>
       </h2>
       {resource?.status === "error" ? (
         <div className="flex flex-wrap items-center justify-between gap-1 self-center px-3">
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className="type-body text-muted-foreground">
             {m.birthdays_failed()}
           </p>
           <Button size="sm" onClick={resource.retry}>
@@ -45,7 +43,7 @@ export function NeighborBirthdays() {
           </Button>
         </div>
       ) : birthdays.length === 0 ? (
-        <p role="status" className="self-center px-3 text-sm text-muted-foreground">
+        <p role="status" className="self-center px-3 type-body text-muted-foreground">
           {resource?.status === "loading"
             ? m.loading()
             : m.list_empty({ title: m.neighbor_birthdays() })}
@@ -67,11 +65,11 @@ export function NeighborBirthdays() {
                   className="size-12 shrink-0 @min-[43rem]/home:size-11"
                 />
                 <span
-                  className={`${styles.name} ${cardTitle} min-w-0 flex-1 text-center text-xs font-medium wrap-anywhere hyphens-auto group-pressed:text-link @xl/home:text-sm`}
+                  className={`${styles.name} ${cardTitle} min-w-0 flex-1 text-center type-name wrap-anywhere hyphens-auto group-pressed:text-link`}
                 >
                   {name}
                 </span>
-                <span className={`${styles.date} shrink-0 text-xs whitespace-nowrap tabular-nums`}>
+                <span className="shrink-0 type-caption whitespace-nowrap tabular-nums">
                   {renderDate(month, day)}
                 </span>
               </EntryLink>

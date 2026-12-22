@@ -19,7 +19,7 @@ type MapProps = {
 };
 
 const marker =
-  "group absolute grid -translate-1/2 place-items-center rounded-full drop-shadow-[0_2px_2px_#07102c] hover:z-10 focus-within:z-10 has-data-popup-open:z-10";
+  "group absolute grid -translate-1/2 place-items-center rounded-full starsea-marker hover:z-10 focus-within:z-10 has-data-popup-open:z-10";
 const position = ({ x, y }: { x: number; y: number }, size: number) => ({
   left: `${x * 100}%`,
   top: `${y * 100}%`,
@@ -31,21 +31,16 @@ function MapLabel({
   offset,
   name,
   gate,
-  hit,
 }: {
   offset: ReturnType<typeof placeMapLabels>[number];
   name: string;
   gate?: boolean;
-  hit?: boolean;
 }) {
   if (!offset) return null;
   return (
     <span
-      className={cn(
-        "absolute flex w-max -translate-1/2 items-center gap-0.5 rounded-full bg-[#07152c]/65 px-1.5 text-xs/4.5 font-medium text-white",
-        gate && "bg-[#092745]/95 text-[#a8edff]",
-        hit && "text-[#ffdf80]",
-      )}
+      data-gate={gate || undefined}
+      className="absolute flex w-max -translate-1/2 items-center gap-0.5 rounded-full px-1.5 type-caption font-medium starsea-label"
       style={{
         left: `calc(50% + ${offset.left}px)`,
         top: `calc(50% + ${offset.top}px)`,
@@ -115,7 +110,7 @@ export function RegionMap({ data, map, region, matches, onRegionChange }: MapPro
     height,
   );
   return (
-    <div className="relative mt-2 overflow-hidden rounded-2xl text-[#fff8ea] starsea-sky">
+    <div className="relative mt-2 overflow-hidden rounded-2xl starsea-sky">
       <div
         {...viewportProps}
         role="region"
@@ -123,7 +118,7 @@ export function RegionMap({ data, map, region, matches, onRegionChange }: MapPro
         tabIndex={0}
         onDragStart={(event) => event.preventDefault()}
         className={cn(
-          "relative h-[clamp(360px,60dvh,640px)] touch-pan-x touch-pan-y scrollbar-none overflow-auto overscroll-x-contain select-none focus-visible:outline-2 focus-visible:-outline-offset-2",
+          "relative h-[clamp(360px,60dvh,640px)] touch-pan-x touch-pan-y scrollbar-none overflow-auto overscroll-x-contain select-none focus-visible:control-focus-inset",
           zoom > 1 && "cursor-grab active:cursor-grabbing",
         )}
       >
@@ -140,10 +135,10 @@ export function RegionMap({ data, map, region, matches, onRegionChange }: MapPro
                 alt=""
                 variant="illustration"
                 eager
-                className="pointer-events-none size-full drop-shadow-[0_0_14px_#459cef45]"
+                className="pointer-events-none size-full starsea-chart"
               />
               <div
-                className={cn(marker, "bg-radial from-[#ffcd66]/30 to-transparent to-70%")}
+                className={cn(marker, "starsea-station")}
                 style={position(map.station, stationSize)}
               >
                 <Popover>
@@ -156,7 +151,7 @@ export function RegionMap({ data, map, region, matches, onRegionChange }: MapPro
                       image={map.stationIcon}
                       alt=""
                       variant="thumbnail"
-                      className="w-full drop-shadow-[0_0_6px_#ffcb6055] motion-safe:transition-transform motion-safe:group-hover:scale-110"
+                      className="w-full motion-safe:transition-transform motion-safe:group-hover:scale-110"
                     />
                   </PopoverTrigger>
                   <PopoverContent className="w-60 max-w-[90vw]">
@@ -186,7 +181,7 @@ export function RegionMap({ data, map, region, matches, onRegionChange }: MapPro
                         image={map.gateIcon}
                         alt=""
                         variant="thumbnail"
-                        className="size-7 drop-shadow-[0_0_5px_#75daff] motion-safe:transition-transform motion-safe:group-hover:scale-110"
+                        className="size-7 starsea-gate motion-safe:transition-transform motion-safe:group-hover:scale-110"
                       />
                       <MapLabel gate name={gate.target.name} offset={offsets[index]} />
                     </TooltipTrigger>
@@ -236,7 +231,7 @@ export function RegionMap({ data, map, region, matches, onRegionChange }: MapPro
                             islet.icon && "starsea-map-icon",
                           )}
                         />
-                        <MapLabel offset={offset} name={islet.name} hit={hit} />
+                        <MapLabel offset={offset} name={islet.name} />
                       </PopoverTrigger>
                       <IsletPreview islet={islet} />
                     </Popover>
@@ -249,7 +244,7 @@ export function RegionMap({ data, map, region, matches, onRegionChange }: MapPro
       </div>
       <div
         className={cn(
-          "absolute right-3 bottom-3 flex rounded-full bg-[#09162d]/90 p-1 shadow-md ring-1 ring-white/20",
+          "absolute right-3 bottom-3 flex rounded-full p-1 starsea-controls",
           !narrow && "flex-col",
         )}
       >
@@ -267,7 +262,7 @@ export function RegionMap({ data, map, region, matches, onRegionChange }: MapPro
           <button
             key={id}
             type="button"
-            className="grid size-9 cursor-pointer place-items-center rounded-full hover:bg-white/15 focus-visible:outline-2 disabled:cursor-default disabled:opacity-35"
+            className="grid size-9 cursor-pointer place-items-center rounded-full focus-visible:control-focus-inset disabled:cursor-default disabled:opacity-35"
             aria-label={label}
             title={label}
             disabled={disabled}

@@ -71,7 +71,7 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
       <div
         data-slot="sidebar-wrapper"
         data-sidebar-mode={mode}
-        className="flex h-dvh min-h-svh overflow-hidden pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:h-svh md:bg-sidebar"
+        className="flex h-dvh min-h-svh overflow-hidden pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:h-svh md:journal-cover"
       >
         {children}
       </div>

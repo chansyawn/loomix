@@ -126,7 +126,7 @@ export function FlowerBreedingViewport({
           role="region"
           aria-label={label}
           tabIndex={0}
-          className="absolute inset-0 overflow-auto overscroll-x-contain rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          className="absolute inset-0 overflow-auto overscroll-x-contain rounded-md focus-visible:control-focus-inset"
         >
           <div className="grid min-h-full w-max min-w-full place-items-center">
             <div

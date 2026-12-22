@@ -16,7 +16,7 @@ export function VirtualTableBody<T extends { id: string | number }>({
 }) {
   "use no memo";
   const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
-  const estimate = geometry?.rowHeight || 64;
+  const estimate = geometry?.rowHeight ?? 0;
   const restore = useElementScrollRestoration({
     id: geometry?.scrollElement.dataset.scrollRestorationId ?? pageScrollId,
   });
@@ -43,7 +43,9 @@ export function VirtualTableBody<T extends { id: string | number }>({
   const above = first ? first.start - scrollMargin : 0;
   const below = last
     ? virtualizer.getTotalSize() - (last.end - scrollMargin)
-    : (rows.length - end) * estimate;
+    : rows.length > end
+      ? `calc(var(--virtual-row-rem) * ${rows.length - end}rem)`
+      : 0;
   return (
     <TableBody ref={container}>
       <Spacer height={above} columns={columnCount} />
@@ -62,8 +64,8 @@ export function VirtualTableBody<T extends { id: string | number }>({
   );
 }
 
-function Spacer({ height, columns }: { height: number; columns: number }) {
-  if (height <= 0) return null;
+function Spacer({ height, columns }: { height: number | string; columns: number }) {
+  if (typeof height === "number" && height <= 0) return null;
   return (
     <tr aria-hidden="true">
       <td colSpan={columns} className="border-0 p-0" style={{ height }} />

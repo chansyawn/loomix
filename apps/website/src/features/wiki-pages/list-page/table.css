@@ -78,7 +78,7 @@
     justify-self: start;
     z-index: 20;
     width: --spacing(2);
-    background: linear-gradient(to right, var(--popover-shadow), 30%, transparent);
+    background: linear-gradient(to right, var(--surface-shadow-color), 30%, transparent);
     mask-image: linear-gradient(
       to bottom,
       transparent,
@@ -106,8 +106,7 @@
       z-index: 22;
       margin-inline: --spacing(-1);
       width: calc(100cqw + --spacing(2));
-      outline: 2px solid var(--ring);
-      outline-offset: -2px;
+      @apply control-focus-inset;
       border-radius: var(--radius-sm);
     }
   }

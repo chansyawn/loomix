@@ -47,7 +47,7 @@ export function TextCell({ value }: { value: string | number | null | undefined 
   if (value == null || value === "") return <MissingCell />;
   if (typeof value === "number") return <span className="tabular-nums">{value}</span>;
   return (
-    <span className="text-sm/5 tabular-nums">
+    <span className="type-body tabular-nums">
       <OverflowText>{value}</OverflowText>
     </span>
   );

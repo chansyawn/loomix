@@ -131,7 +131,7 @@ function FilterOptions<K extends string>({
           )}
           {group.description && <FieldDescription>{group.description}</FieldDescription>}
           {options.length === 0 ? (
-            <p className="text-xs text-muted-foreground">{m.no_matching_options()}</p>
+            <p className="type-caption text-muted-foreground">{m.no_matching_options()}</p>
           ) : group.tree ? (
             <ul className="-mx-2 flex flex-col gap-0.5">
               {options.map((option) => (

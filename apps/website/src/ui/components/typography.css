@@ -1,0 +1,64 @@
+@utility type-page {
+  @apply font-heading text-2xl/tight font-bold;
+
+  @container (width >= 30rem) {
+    @apply text-3xl/tight;
+  }
+}
+
+@utility type-section {
+  @apply font-heading text-lg/6 font-semibold;
+}
+
+@utility type-title {
+  @apply font-heading text-base/5.5 font-semibold;
+}
+
+@utility type-name {
+  @apply font-heading text-sm/5 font-semibold;
+}
+
+@utility type-body {
+  @apply font-sans text-sm/5 font-normal;
+}
+
+@utility type-reading {
+  @apply font-sans text-sm/6 font-normal;
+}
+
+@utility type-caption {
+  @apply font-sans text-xs/4.5 font-normal;
+}
+
+@utility inline-underline {
+  @apply rounded-sm underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: text-decoration-color 120ms;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  &:is(:focus-visible, :active, [data-touch-pressed], [data-popup-open]) {
+    text-decoration-color: currentColor;
+  }
+
+  &:focus-visible {
+    @apply control-focus;
+  }
+}
+
+@utility inline-link {
+  @apply inline-underline text-link;
+}
+
+@utility inline-hint {
+  @apply inline-underline cursor-help decoration-dotted;
+}

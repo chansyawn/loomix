@@ -19,7 +19,7 @@ export function NeighborAvatars({
             destination={{ to: "/neighbors/$id", params: { id: String(neighbor.id) }, hash }}
           />
           {neighbor.caption && (
-            <span className="text-xs/5 wrap-anywhere text-muted-foreground">
+            <span className="type-caption wrap-anywhere text-muted-foreground">
               {neighbor.caption}
             </span>
           )}

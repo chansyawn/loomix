@@ -69,6 +69,7 @@ export function Overlays({ description, children }: { description: string; child
               <PopoverTitle>{m.site_name()}</PopoverTitle>
               <PopoverDescription>{m.home_tagline()}</PopoverDescription>
             </PopoverHeader>
+            {children}
           </PopoverContent>
         </Popover>
         <DropdownMenu>

@@ -5,6 +5,8 @@
 @import "./scrollbar.css";
 @import "./cursors.css";
 @import "./journal.css";
+@import "../ui/components/typography.css";
+@import "../ui/components/surface.css";
 @import "../ui/components/control.css";
 @import "../ui/components/scroll.css";
 @import "../ui/components/popup.css";
@@ -16,8 +18,7 @@
 @import "../features/wiki-pages/list-page/card.css";
 @import "../features/omnidex/filters/filter-sheet.css";
 @import "../features/omnidex/display/rarity.css";
-@import "../features/starsea/card.css";
-@import "../features/neighbors/story-paragraph.css";
+@import "../features/starsea/map.css";
 @import "../features/global-search/panel.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -30,30 +31,24 @@ body {
 @theme inline {
   --font-heading: "Yuanti SC", "Hiragino Maru Gothic ProN", ui-rounded, var(--font-sans);
   --font-sans: "Inter Variable", system-ui, sans-serif;
-  --color-link: var(--link);
-  --color-sidebar: var(--sidebar);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-pressed: var(--pressed);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-link: var(--link);
+  --color-destructive: var(--destructive);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+
   --shadow-paper: 0 3px 0 var(--sticker-shadow);
-  --shadow-tooltip: 0 2px 4px var(--popover-shadow), 0 4px 8px var(--popover-shadow);
-  --shadow-popup: 0 2px 5px var(--popover-shadow), 0 9px 20px var(--popover-shadow);
+  --drop-shadow-photo: 0 1.5px 0 var(--sticker-shadow);
+  --shadow-tooltip: 0 2px 4px var(--surface-shadow-color), 0 4px 8px var(--surface-shadow-color);
+  --shadow-popup: 0 2px 5px var(--surface-shadow-color), 0 9px 20px var(--surface-shadow-color);
+
   --radius-popup: var(--radius-xl) var(--radius-lg) / var(--radius-lg) var(--radius-xl);
   --radius-panel: var(--radius-2xl) var(--radius-xl) / var(--radius-xl) var(--radius-2xl);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -62,78 +57,70 @@ body {
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 :root {
   color-scheme: light;
+  --radius: 0.75rem;
+
   --background: #fffae9;
-  --foreground: #503921;
-  --card: #fffdf6;
-  --card-foreground: var(--foreground);
-  --popover: #fff7e2;
-  --popover-shadow: #63390d25;
-  --popover-backing: #bedda6;
-  --backdrop: #34251845;
-  --popover-foreground: var(--foreground);
-  --primary: #49321f;
-  --primary-foreground: var(--card);
-  --secondary: #f1e3bf;
-  --secondary-foreground: var(--foreground);
-  --pressed: #ecdbad;
-  --muted: #f5ecd6;
-  --muted-foreground: #765b40;
-  --accent: #ffc654;
-  --accent-foreground: #50331a;
-  --link: #346745;
-  --destructive: #ab402c;
+  --card: #f9f2df;
+  --muted: #f4ead0;
   --border: #e6d8b9;
-  --input: #c7af88;
+  --foreground: #503921;
+  --muted-foreground: #765b40;
+  --link: #107147;
+  --destructive: #bd3d29;
+
+  --primary: #49321f;
+  --primary-foreground: var(--background);
+  --control-hover: #f1e3bf;
+  --control-pressed: #efdeb2;
+  --control-selected: #ffe295;
   --ring: #855715;
+
   --paper-dot: #b3863a26;
   --marker: #ffda79bf;
-  --control-hover: var(--secondary);
-  --control-pressed: var(--pressed);
-  --control-selected: var(--marker);
   --sticker-edge: #fff;
   --sticker-shadow: #81522138;
-  --radius: 0.75rem;
-  --sidebar: #443f39;
+  --surface-shadow-color: #63390d25;
+  --modal-backing: #bedda6;
+  --backdrop: #34251845;
+  --cover: #443f39;
 }
 
 .dark {
   color-scheme: dark;
+
   --background: #2b2522;
-  --foreground: #fff1d8;
   --card: #3a322d;
-  --popover: #423831;
-  --popover-shadow: #0e090664;
-  --popover-backing: #89a475;
-  --backdrop: #100b0861;
+  --muted: #483d35;
+  --border: #665645;
+  --foreground: #fff1d8;
+  --muted-foreground: #d7c3a8;
+  --link: #a3e6ac;
+  --destructive: #ffab96;
+
   --primary: #ffcb68;
   --primary-foreground: #251d14;
-  --secondary: #514438;
-  --pressed: var(--background);
-  --muted: #433932;
-  --muted-foreground: #d1bda4;
-  --accent: var(--primary);
-  --link: #a9dca8;
-  --destructive: #ff9980;
-  --border: #5a4c41;
-  --input: #9d856b;
+  --control-hover: #514438;
+  --control-pressed: #59493c;
+  --control-selected: #6b4925;
   --ring: var(--primary);
+
   --paper-dot: #ffda8a14;
   --marker: #98652e99;
-  --control-pressed: #625142;
-  --control-selected: #765025;
   --sticker-edge: #e5d5b6;
   --sticker-shadow: #160e0970;
-  --sidebar: #211d1b;
+  --surface-shadow-color: #0e090664;
+  --modal-backing: #89a475;
+  --backdrop: #100b0861;
+  --cover: #211d1b;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;

@@ -48,11 +48,11 @@ export function DetailFieldList({ fields }: { fields: readonly DetailField[] }) 
               >
                 <dt
                   id={anchor && `${anchor}-heading`}
-                  className="py-1 text-xs/6 wrap-anywhere text-muted-foreground"
+                  className="min-h-8 content-center py-1.5 type-caption wrap-anywhere text-muted-foreground"
                 >
                   {label}
                 </dt>
-                <dd className="col-start-2 -col-end-1 min-h-8 min-w-0 text-sm/6 wrap-anywhere">
+                <dd className="col-start-2 -col-end-1 min-h-8 min-w-0 content-center type-body wrap-anywhere">
                   <FieldValue field={field} />
                 </dd>
               </div>

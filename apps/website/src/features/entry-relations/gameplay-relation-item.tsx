@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { Item, ItemActions } from "@/ui/components/item";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { cn } from "@/ui/lib/utils";
-import { EntryLink, textLinkClass } from "./links";
+import { EntryLink } from "./links";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { rarityBackgrounds, rarityNames, RarityThumbnail } from "@/features/omnidex/display/rarity";
 
@@ -32,14 +32,6 @@ type RelationItemContentProps = {
   lines?: 1 | 2;
 };
 
-const labelClasses = {
-  default: "text-sm/4 wrap-anywhere",
-  inline: "text-sm/6",
-  table: "text-sm/4.5",
-  "table-link": "text-sm/5",
-  popover: "text-sm/5 wrap-anywhere whitespace-normal hyphens-auto",
-};
-
 const thumbnailClasses = {
   default: "size-8",
   inline: "size-6",
@@ -56,7 +48,7 @@ export function GameplayRelationItem({
   ...contentProps
 }: RelationItemContentProps & {
   destination?: LinkComponentProps<"a">;
-  variant?: keyof typeof labelClasses;
+  variant?: keyof typeof thumbnailClasses;
   trailing?: ReactElement;
   quantity?: number;
 }) {
@@ -85,7 +77,7 @@ export function GameplayRelationItem({
   }
 
   const inlineClass =
-    "inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5 text-sm/6 whitespace-nowrap";
+    "inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap";
   const mainClass = {
     table: "flex min-w-0 items-center gap-2.5 rounded-md @max-lg:gap-1.5",
     inline: cn(inlineClass, "rounded-md"),
@@ -98,10 +90,13 @@ export function GameplayRelationItem({
       {...destination}
       className={cn(
         mainClass,
-        ((contentProps.media === undefined && variant !== "popover") || variant === "table-link") &&
-          textLinkClass,
-        variant === "popover" && "hover:bg-muted focus-visible:bg-muted",
-        "group/relation-link outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group/relation-link focus-visible:control-focus",
+        variant === "popover"
+          ? "control-row text-link"
+          : contentProps.media === undefined
+            ? "inline-link"
+            : (variant === "table-link" || variant === "inline") &&
+              "text-link hover:text-foreground pressed:text-foreground",
       )}
     >
       {content}
@@ -134,7 +129,7 @@ export function GameplayRelationItem({
 export function RelationQuantity({ value }: { value: number }) {
   const label = `×${value}`;
   return (
-    <span className="shrink-0 text-xs font-medium whitespace-nowrap tabular-nums" title={label}>
+    <span className="shrink-0 type-caption whitespace-nowrap tabular-nums" title={label}>
       {label}
     </span>
   );
@@ -150,7 +145,7 @@ export function RelationItemContent({
   showRarity,
   lines,
   layout,
-}: RelationItemContentProps & { layout: keyof typeof labelClasses }) {
+}: RelationItemContentProps & { layout: keyof typeof thumbnailClasses }) {
   const wide = thumbnailSize === "wide";
   const size = wide ? (layout === "default" ? "h-8 w-16" : "h-6 w-12") : thumbnailClasses[layout];
   const image =
@@ -161,10 +156,10 @@ export function RelationItemContent({
     );
   const rarityName = rarity == null ? undefined : rarityNames[rarity]();
   const rarityLabel = rarityName ? m.rarity_label({ rarity: rarityName }) : undefined;
-  const nameClass = cn(
-    "group-hover/relation-link:text-link group-hover/relation-link:underline group-focus-visible/relation-link:text-link",
-    layout === "table" && "font-heading font-semibold",
-  );
+  const nameClass =
+    layout === "table" || layout === "default"
+      ? "group-hover/relation-link:text-link group-focus-visible/relation-link:text-link"
+      : undefined;
   const clamped =
     layout === "table" || layout === "table-link" || (layout === "default" && !note && !metric);
   const label = (
@@ -175,7 +170,7 @@ export function RelationItemContent({
       {showRarity && rarity != null && (
         <span
           aria-hidden="true"
-          className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground"
+          className="flex items-center gap-1.5 type-caption text-muted-foreground"
         >
           <span
             className="size-1.75 shrink-0 rounded-full"
@@ -189,7 +184,7 @@ export function RelationItemContent({
           {" "}
           <span
             className={cn(
-              "text-xs text-muted-foreground",
+              "type-caption text-muted-foreground",
               (layout === "default" || layout === "popover" || layout === "table") && "block",
             )}
           >
@@ -222,7 +217,14 @@ export function RelationItemContent({
             {image}
           </span>
         ))}
-      <span className={cn("min-w-0 flex-1", labelClasses[layout])}>
+      <span
+        className={cn(
+          "min-w-0 flex-1",
+          layout === "table" ? "type-name" : "type-body",
+          layout === "default" && "wrap-anywhere",
+          layout === "popover" && "wrap-anywhere hyphens-auto whitespace-normal",
+        )}
+      >
         {layout === "inline" ? (
           <OverflowText lines={1} fullText={note ? `${name} · ${note}` : name}>
             {label}
@@ -233,7 +235,7 @@ export function RelationItemContent({
       </span>
       {metric && (
         <span
-          className="ml-auto shrink-0 text-sm text-muted-foreground tabular-nums"
+          className="ml-auto shrink-0 type-body text-muted-foreground tabular-nums"
           title={metric.label}
         >
           <span aria-hidden="true">{metric.value}</span>

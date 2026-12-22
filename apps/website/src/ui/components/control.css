@@ -3,6 +3,11 @@
   outline-offset: 2px;
 }
 
+@utility control-focus-inset {
+  @apply control-focus;
+  outline-offset: -2px;
+}
+
 @utility control {
   --control-size: --spacing(8);
   height: var(--control-size);
@@ -31,10 +36,22 @@
   }
 }
 
-@utility control-feedback {
+@utility control-press {
   --hover: var(--control-hover);
   --down: var(--control-pressed);
 
+  &[data-variant="destructive"] {
+    --hover: color-mix(in oklab, var(--destructive) 5%, var(--background));
+    --down: color-mix(in oklab, var(--destructive) 10%, var(--background));
+    color: var(--destructive);
+  }
+
+  @variant pressed {
+    --fill: var(--down);
+  }
+}
+
+@utility control-feedback {
   &:focus-visible {
     @apply control-focus;
   }
@@ -45,16 +62,28 @@
     }
   }
 
-  &:is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [data-filtered]) {
+  &:is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-current="page"],
+    [aria-current="location"],
+    [data-highlighted],
+    [data-filtered]
+  ) {
     --fill: var(--control-selected);
     --down: var(
       --control-selected-pressed,
-      color-mix(in oklab, var(--control-selected) 80%, var(--foreground))
+      color-mix(in oklab, var(--control-selected) 85%, var(--foreground))
     );
+    --muted-foreground: currentColor;
+    --link: currentColor;
     color: var(--control-selected-foreground, var(--foreground));
 
     @media (forced-colors: active) {
       &::before {
+        content: "";
+        position: absolute;
+        pointer-events: none;
         inset: 3px;
         border: 2px solid Highlight;
         border-radius: inherit;
@@ -63,14 +92,26 @@
     }
   }
 
-  @variant pressed {
-    --fill: var(--down);
-  }
+  @apply control-press;
 
   @media (prefers-reduced-motion: no-preference) {
     &:not([aria-selected], [aria-pressed])::before {
       transition: background-color 120ms;
     }
+  }
+}
+
+@utility control-row {
+  @apply relative control-feedback;
+  --fill: transparent;
+  background-color: var(--fill);
+
+  &:where([data-variant="muted"]) {
+    --fill: var(--muted);
+  }
+
+  &:where(:focus-visible) {
+    --fill: var(--hover);
   }
 }
 
@@ -122,12 +163,6 @@
   &:where([data-variant="primary"]) {
     @apply control-primary;
   }
-
-  &[data-variant="destructive"] {
-    --hover: color-mix(in oklab, var(--destructive) 10%, var(--background));
-    --down: color-mix(in oklab, var(--destructive) 18%, var(--background));
-    color: var(--destructive);
-  }
 }
 
 @utility control-check {
@@ -167,13 +202,11 @@
   @apply journal-shape inline-flex w-fit max-w-full min-w-6 items-center justify-center gap-1 px-2 py-1 text-xs font-medium tabular-nums wrap-anywhere;
   @apply has-data-[icon=inline-start]:ps-1.5 has-data-[icon=inline-end]:pe-1.5;
   @apply [&>svg]:pointer-events-none [&>svg]:size-3 [&>svg]:shrink-0;
-  --fill: var(--secondary);
-  color: var(--secondary-foreground);
+  --fill: var(--muted);
+  color: var(--foreground);
 
   &:where(button, a[href]) {
     @apply control-feedback min-h-7 py-1.5 select-none disabled:pointer-events-none disabled:opacity-50;
-    --fill: var(--muted);
-    color: var(--foreground);
 
     &::before {
       @apply inset-y-0.5;
@@ -192,21 +225,21 @@
 @utility control-field {
   &:where(:not([data-slot="input-group-control"])) {
     @apply control;
+    --field-fill: var(--muted);
     border-radius: calc(var(--control-size) / 2);
 
     &:is(input, textarea) {
-      background-color: var(--field-fill, var(--muted));
+      background-color: var(--field-fill);
     }
 
     &:where(:not(input, textarea)) {
       @apply journal-shape;
       --shape-radius: calc(var(--control-size) / 2);
-      --fill: var(--field-fill, var(--muted));
+      --fill: var(--field-fill);
     }
 
     &:is(:focus-visible, :has(> :is(input, textarea):focus-visible)) {
       @apply control-focus;
-      outline-color: color-mix(in oklab, var(--ring) 45%, var(--input));
     }
 
     @media (hover: hover) {

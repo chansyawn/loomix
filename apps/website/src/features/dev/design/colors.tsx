@@ -3,34 +3,17 @@ import { m } from "@/paraglide/messages.js";
 import { contrastRatio } from "./contrast";
 import { Section } from "./section";
 
-const pairs = [
-  ["background", "foreground"],
-  ["card", "card-foreground"],
-  ["popover", "popover-foreground"],
-  ["muted", "muted-foreground"],
-  ["primary", "primary-foreground"],
-  ["secondary", "secondary-foreground"],
-  ["pressed", "foreground"],
-  ["accent", "accent-foreground"],
+const papers = ["background", "card", "muted"];
+const inks = ["foreground", "muted-foreground", "link", "destructive"];
+const controls = [
+  { name: "primary", ink: "primary-foreground", "data-variant": "primary" },
+  { name: "control-hover", ink: "foreground", className: "[--fill:var(--hover)]" },
+  { name: "control-pressed", ink: "foreground", "data-touch-pressed": "" },
+  { name: "control-selected", ink: "foreground", "data-filtered": "" },
+  { name: "ring", ink: "background", className: "control-focus" },
 ];
-const tokens = [
-  "link",
-  "destructive",
-  "border",
-  "input",
-  "ring",
-  "sidebar",
-  "marker",
-  "control-hover",
-  "control-pressed",
-  "control-selected",
-  "popover-shadow",
-  "popover-backing",
-  "backdrop",
-  "paper-dot",
-  "sticker-edge",
-  "sticker-shadow",
-];
+const accents = [...inks, "border"];
+const names = [...papers, ...accents, ...controls.map(({ name }) => name), "primary-foreground"];
 
 function useColors() {
   const [colors, setColors] = useState<Record<string, string>>({});
@@ -38,7 +21,6 @@ function useColors() {
     const root = document.documentElement;
     const read = () => {
       const styles = getComputedStyle(root);
-      const names = [...pairs.flat(), ...tokens];
       setColors(
         Object.fromEntries(
           names.map((name) => [name, styles.getPropertyValue(`--${name}`).trim()]),
@@ -58,54 +40,86 @@ function useColors() {
   return colors;
 }
 
+function Contrast({ surface, ink }: { surface: string; ink: string }) {
+  const ratio = contrastRatio(surface, ink);
+  return (
+    <span className="type-caption tabular-nums" title={m.design_contrast()}>
+      <span className="sr-only">{m.design_contrast()} </span>
+      {ratio === undefined ? "—" : `${ratio.toFixed(2)}∶1`}
+    </span>
+  );
+}
+
 export function Colors() {
   const colors = useColors();
   return (
-    <Section title={m.design_colors()}>
-      <div className="grid gap-3 @lg/page:grid-cols-2 @5xl/page:grid-cols-4">
-        {pairs.map(([surface, ink]) => {
-          const ratio = contrastRatio(colors[surface], colors[ink]);
-          return (
+    <>
+      <Section title={m.design_colors()}>
+        <div className="grid gap-3 @3xl/page:grid-cols-3">
+          {papers.map((paper) => (
             <div
-              key={surface}
-              style={{ backgroundColor: `var(--${surface})`, color: `var(--${ink})` }}
-              className="flex min-w-0 flex-col gap-2 rounded-2xl p-3 ring-1 ring-border ring-inset @xs/page:@max-lg/page:flex-row"
+              key={paper}
+              style={{ backgroundColor: `var(--${paper})` }}
+              className="flex min-w-0 flex-col gap-2 rounded-2xl p-3 ring-1 ring-border ring-inset"
             >
-              <div className="flex items-center justify-between gap-1 @xs/page:@max-lg/page:flex-col">
-                <span className="font-heading text-2xl font-bold" aria-hidden="true">
-                  Aa
-                </span>
-                <span className="text-xs tabular-nums" title={m.design_contrast()}>
-                  <span className="sr-only">{m.design_contrast()} </span>
-                  {ratio === undefined ? "—" : `${ratio.toFixed(2)}∶1`}
-                </span>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 wrap-anywhere">
+                <code className="text-sm font-semibold">--{paper}</code>
+                <code className="text-xs">{colors[paper] || "—"}</code>
               </div>
-              <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 font-mono text-xs">
-                {[surface, ink].map((name) => (
-                  <div key={name} className="flex flex-wrap justify-between gap-x-1 wrap-anywhere">
-                    <code>--{name}</code>
-                    <span>{colors[name] || "—"}</span>
-                  </div>
-                ))}
+              {inks.map((ink) => (
+                <div
+                  key={ink}
+                  className="flex items-baseline gap-2"
+                  style={{ color: `var(--${ink})` }}
+                >
+                  <span className="type-name" aria-hidden="true">
+                    Aa
+                  </span>
+                  <code className="min-w-0 flex-1 text-xs wrap-anywhere">--{ink}</code>
+                  <Contrast surface={colors[paper]} ink={colors[ink]} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-3 @3xl/page:grid-cols-5">
+          {accents.map((name) => (
+            <div key={name} className="flex min-w-0 items-center gap-2 font-mono text-xs">
+              <span
+                className="size-8 shrink-0 rounded-full ring-1 ring-border ring-inset"
+                style={{ backgroundColor: `var(--${name})` }}
+              />
+              <div className="flex min-w-0 flex-col wrap-anywhere">
+                <code>--{name}</code>
+                <span className="text-muted-foreground">{colors[name] || "—"}</span>
               </div>
             </div>
-          );
-        })}
-      </div>
-      <div className="grid grid-cols-2 gap-3 @3xl/page:grid-cols-4">
-        {tokens.map((name) => (
-          <div key={name} className="flex min-w-0 items-center gap-2 font-mono text-xs">
-            <span
-              className="size-8 shrink-0 rounded-full ring-1 ring-border ring-inset"
-              style={{ backgroundColor: `var(--${name})` }}
-            />
-            <div className="flex min-w-0 flex-col wrap-anywhere">
-              <code>--{name}</code>
-              <span className="text-muted-foreground">{colors[name] || "—"}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </Section>
+          ))}
+        </div>
+      </Section>
+      <Section title={m.design_control_states()}>
+        <div className="grid grid-cols-2 gap-4 py-1 @3xl/page:grid-cols-5">
+          {controls.map(({ name, ink, className = "", ...state }) => (
+            <figure key={name} className="flex min-w-0 flex-col items-center gap-2 text-center">
+              <span
+                {...state}
+                aria-hidden="true"
+                className={`control-action pointer-events-none ${className}`}
+              >
+                {m.filter()}
+              </span>
+              <figcaption className="flex flex-1 flex-col items-center gap-0.5 text-xs wrap-anywhere">
+                <code>--{name}</code>
+                <code className="text-muted-foreground">{colors[name] || "—"}</code>
+                <code>--{ink}</code>
+                <span className="mt-auto">
+                  <Contrast surface={colors[name]} ink={colors[ink]} />
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </Section>
+    </>
   );
 }

@@ -33,7 +33,7 @@ export function ConceptIcon({
       decoding="async"
       className={cn(
         "inline-block size-5 shrink-0 object-contain align-middle",
-        icon.tone === "monochrome" && "brightness-30 dark:brightness-100",
+        icon.tone === "monochrome" && "journal-ink",
         className,
       )}
     />

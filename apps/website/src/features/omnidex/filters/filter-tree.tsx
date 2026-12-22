@@ -75,7 +75,7 @@ export function FilterTreeOption({
             <FilterCount count={option.count} />
           </CheckboxField>
         ) : (
-          <span className="flex min-w-0 flex-1 items-center gap-2 py-1.5 ps-1 pe-2 text-sm font-medium wrap-anywhere">
+          <span className="flex min-w-0 flex-1 items-center gap-2 py-1.5 ps-1 pe-2 type-name wrap-anywhere">
             {label}
             <FilterCount count={option.count} />
           </span>

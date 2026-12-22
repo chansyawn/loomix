@@ -23,7 +23,7 @@ export function StoryParagraph({
       image={paragraph.image}
       alt={m.story_illustration({ title, sequence })}
       className={cn(
-        "mx-auto w-full rounded-lg bg-story-illustration p-2 **:[[role=img]]:text-story-illustration-foreground",
+        "mx-auto w-full rounded-lg bg-muted p-2 has-[img]:journal-cover",
         layout === "portrait-image" ? "aspect-2/3" : "aspect-square",
         inline ? "max-w-40 @min-[32.5rem]:max-w-48" : "max-w-50 @min-[32.5rem]:max-w-60",
       )}

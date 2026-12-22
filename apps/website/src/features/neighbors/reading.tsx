@@ -21,7 +21,7 @@ export function NeighborStories({ stories }: { stories: NeighborDetail["stories"
             <span className="wrap-anywhere">
               {m.story_chapter({ chapter: story.chapter, title: story.title })}
             </span>
-            <span className="flex flex-wrap items-center gap-x-2 text-xs font-normal text-muted-foreground tabular-nums">
+            <span className="flex flex-wrap items-center gap-x-2 type-caption text-muted-foreground tabular-nums">
               <span>
                 {m.bond()} {m.number_level({ level: story.unlockLevel })}
               </span>
@@ -44,7 +44,7 @@ export function NeighborStories({ stories }: { stories: NeighborDetail["stories"
             </span>
           </AccordionTrigger>
           <AccordionContent>
-            <div className="@container flex max-w-240 flex-col gap-6 text-base">
+            <div className="@container flex max-w-240 flex-col gap-6 type-reading">
               {story.paragraphs.map((paragraph, index) => (
                 <StoryParagraph
                   key={index}

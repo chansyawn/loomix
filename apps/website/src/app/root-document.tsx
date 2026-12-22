@@ -5,7 +5,7 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { themeModeScript, useThemeSync } from "@/features/theme/theme-mode";
 import { appBackgroundColor, appManifestPath } from "@/features/install-app/manifest";
 import { dataGuide, site } from "@/features/site-info/site";
-import { StickerFilters } from "./sticker-filters";
+import { ImageFilters } from "./image-filters";
 import stylesheet from "./styles.css?url";
 
 const initialDisplayScript = `
@@ -54,13 +54,13 @@ export function RootDocument({ children }: { children: ReactNode }) {
           name="theme-color"
           media="(width >= 48rem)"
           content="#443f39"
-          data-theme-color="--sidebar"
+          data-theme-color="--cover"
           suppressHydrationWarning
         />
         <script dangerouslySetInnerHTML={{ __html: initialDisplayScript }} />
       </head>
       <body className="antialiased">
-        <StickerFilters />
+        <ImageFilters />
         {children}
         <Scripts />
       </body>

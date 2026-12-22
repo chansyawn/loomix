@@ -9,7 +9,7 @@ import type { StarseaIslet } from "./view";
 
 export function IsletPreview({ islet }: { islet: StarseaIslet }) {
   return (
-    <PopoverContent className="max-h-(--available-height) max-w-[90vw] overflow-y-auto overscroll-contain">
+    <PopoverContent className="max-w-[90vw]">
       {islet.illustrated && (
         <ResourceImage
           image={islet.image}
@@ -39,7 +39,7 @@ export function IsletPreview({ islet }: { islet: StarseaIslet }) {
       <EntryLink
         to="/islets/$id"
         params={{ id: String(islet.id) }}
-        className="flex items-center justify-between rounded-lg bg-secondary px-3 py-2 font-medium hover:underline"
+        className="control-row flex items-center justify-between rounded-lg px-3 py-2 type-name text-link"
       >
         {m.detail()} <ArrowRightIcon aria-hidden className="size-4" />
       </EntryLink>

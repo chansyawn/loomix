@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/ui/lib/utils";
 
 export const sortTriggerClass =
-  "group/sort inline-flex min-h-8 min-w-0 max-w-full cursor-pointer items-center rounded-sm text-inherit hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
+  "group/sort inline-flex min-h-8 min-w-0 max-w-full cursor-pointer items-center rounded-sm text-inherit hover:text-foreground focus-visible:control-focus";
 
 export function SortLabel({
   direction,

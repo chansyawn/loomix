@@ -34,14 +34,14 @@ export function ColorLookup({ data }: { data: HairDyeingData }) {
       <div className="mb-5 flex items-center gap-3">
         <SwatchFace shape="group" color={target.color} scaleOutline className="size-14 shrink-0" />
         <div className="grid min-w-0 gap-1">
-          <h2 className="font-heading text-2xl/tight font-semibold">{target.name}</h2>
+          <h2 className="type-section">{target.name}</h2>
           <CandidateShades group={target} />
         </div>
       </div>
       {selected ? (
         <>
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <h3 className="text-sm font-semibold">
+            <h3 className="type-name">
               {m.available_recipes()} <ResultCount count={recipes.length} />
             </h3>
             <ToggleGroup

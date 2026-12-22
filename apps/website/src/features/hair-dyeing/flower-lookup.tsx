@@ -56,7 +56,7 @@ export function FlowerLookup({ data }: { data: HairDyeingData }) {
           <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
             <div aria-live="polite" className="grid min-w-0 justify-items-start">
               <FlowerRelation flower={selected} />
-              <span className="text-xs text-muted-foreground">
+              <span className="type-caption text-muted-foreground">
                 {m.dye_matching_color()} {data.colorLabels.get(selected.tag)}
               </span>
             </div>
@@ -81,7 +81,7 @@ export function FlowerLookup({ data }: { data: HairDyeingData }) {
         </>
       ) : candidates.length ? (
         <section aria-label={m.choose_flower()}>
-          <h2 className="mb-2 text-xl font-semibold">
+          <h2 className="mb-2 type-section">
             {m.choose_flower()} <ResultCount count={candidates.length} />
           </h2>
           <FlowerList>

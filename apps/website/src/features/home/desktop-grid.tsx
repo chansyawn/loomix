@@ -16,7 +16,7 @@ export function DesktopGrid() {
           search={{}}
           preload={false}
           {...linkPressProps}
-          className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl text-center font-heading text-xs font-semibold text-balance wrap-anywhere hyphens-auto outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring @min-[30rem]/desktop:text-sm"
+          className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl text-center type-name text-balance wrap-anywhere hyphens-auto focus-visible:control-focus @max-[30rem]/desktop:text-xs"
         >
           {item.artwork ? (
             <AppIcon

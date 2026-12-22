@@ -16,12 +16,12 @@ function StageThumbnail({ stage, position }: { stage: Stage; position?: number }
   return (
     <EntryLink
       {...omnidexEntryLocation({ id: stage.stageItemId })}
-      className="block rounded-md outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+      className="block rounded-md hover:text-link focus-visible:text-link focus-visible:control-focus-inset"
     >
       <RarityThumbnail rarity={stage.rarity} className="mx-auto size-14 p-1">
         <ResourceImage image={stage.image} alt="" variant="thumbnail" className="size-full" />
       </RarityThumbnail>
-      <span className="block text-center text-xs/5 wrap-anywhere">
+      <span className="block text-center type-caption wrap-anywhere">
         {stage.name}
         {position !== undefined && <span className="text-muted-foreground"> · {position}</span>}
       </span>
@@ -61,11 +61,11 @@ function CropStages({ growth }: { growth: Extract<PlantGrowth, { kind: "crop" }>
   return (
     <div className="grid min-w-0 gap-4">
       <div className="grid gap-2">
-        <h3 className="text-sm font-medium text-muted-foreground">{m.growth_process()}</h3>
+        <h3 className="type-name text-muted-foreground">{m.growth_process()}</h3>
         <StageSequence stages={sequence} />
       </div>
       <div className="grid gap-2">
-        <h3 className="text-sm font-medium text-muted-foreground">{m.mature_form()}</h3>
+        <h3 className="type-name text-muted-foreground">{m.mature_form()}</h3>
         <ul className={cn(stageRow, "flex-wrap gap-y-2")}>
           {mature.map((stage) => (
             <li key={stage.stageItemId}>
@@ -76,7 +76,7 @@ function CropStages({ growth }: { growth: Extract<PlantGrowth, { kind: "crop" }>
       </div>
       {regrowth !== "repeat-initial" && regrowth.length > 0 && (
         <div className="grid gap-2">
-          <h3 className="text-sm font-medium">{m.regrowth()}</h3>
+          <h3 className="type-name">{m.regrowth()}</h3>
           <StageSequence stages={regrowth} />
         </div>
       )}

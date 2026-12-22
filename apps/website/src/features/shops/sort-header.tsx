@@ -119,7 +119,7 @@ function PickSortHeader({ label, hint, options, selection, onSort }: PriceSortHe
                 key={option.sort}
                 className="grid grid-cols-[1fr_auto_auto] items-center gap-1 px-1"
               >
-                <span className="inline-flex items-center text-sm">
+                <span className="inline-flex items-center type-body">
                   <SortBasis option={option} />
                 </span>
                 {priceDirections.map((nextDirection) => {
@@ -146,7 +146,7 @@ function PickSortHeader({ label, hint, options, selection, onSort }: PriceSortHe
         </PopoverContent>
       </Popover>
       {active && (
-        <span aria-hidden="true" className="flex text-[0.67rem] text-muted-foreground">
+        <span aria-hidden="true" className="flex type-caption text-muted-foreground">
           <SortBasis option={active} />
         </span>
       )}

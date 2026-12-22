@@ -12,7 +12,7 @@ export function DetailTitleMetadata({
   children: ReactNode;
 }) {
   return (
-    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
+    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 type-body text-muted-foreground">
       <span className="min-w-0 font-medium wrap-anywhere text-foreground">{children}</span>
       <span aria-hidden="true">·</span>
       <span className="min-w-0 wrap-anywhere">
@@ -36,7 +36,7 @@ export function DetailFields({ groups }: { groups: readonly DetailFieldGroup[] }
         aria-label={group.title}
         className="grid min-w-0 gap-1 not-first-of-type:border-t not-first-of-type:pt-3"
       >
-        {group.titleHint && <p className="text-xs text-muted-foreground">{group.titleHint}</p>}
+        {group.titleHint && <p className="type-caption text-muted-foreground">{group.titleHint}</p>}
         <DetailFieldList fields={fields} />
       </section>
     );

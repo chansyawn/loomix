@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
 import { OverflowList } from "@/ui/components/overflow-list";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
-import { EntryLink, textLinkClass } from "@/features/entry-relations/links";
+import { EntryLink } from "@/features/entry-relations/links";
 import type { ResourceState } from "@/features/resources/use-resource";
 import {
   MissingCell,
@@ -73,17 +73,14 @@ export function MembershipCell({
         const destination = omnidexEntryLocation(group);
         if (mode === "expanded") {
           return (
-            <EntryLink {...destination} className={textLinkClass}>
+            <EntryLink {...destination} className="inline-link">
               {group.name}
             </EntryLink>
           );
         }
         return (
           <OverflowTooltip>
-            <EntryLink
-              {...destination}
-              className={`block w-fit max-w-full min-w-0 ${textLinkClass}`}
-            >
+            <EntryLink {...destination} className="block w-fit max-w-full min-w-0 inline-link">
               <OverflowText lines={mode === "preview" ? 1 : 2}>{group.name}</OverflowText>
             </EntryLink>
           </OverflowTooltip>
@@ -111,7 +108,7 @@ export function collectionMembersColumn(
             <EntryLink
               {...omnidexEntryLocation(record)}
               hash={anchor}
-              className={`block w-fit max-w-full ${textLinkClass}`}
+              className="block w-fit max-w-full inline-link"
             >
               <OverflowText>{header}</OverflowText>
             </EntryLink>

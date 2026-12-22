@@ -45,23 +45,20 @@ export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
     <div className="min-w-0 *:scroll-ps-20 @md/dyeing:*:overflow-visible">
       <Table aria-label={m.hair_recipe_overview()} className="min-w-md table-fixed text-center">
         <TableHeader className="sticky top-0 z-30">
-          <tr className="text-xs *:h-8 *:font-semibold">
+          <tr className="type-caption *:h-8 *:font-semibold">
             <th scope="col" className={cn(rowHeadingClass, "w-20 bg-muted")}>
               {m.match_color()}
             </th>
             {data.colors.map((tag) => (
-              <th
-                key={tag}
-                scope="col"
-                title={data.colorLabels.get(tag)}
-                className={tags?.has(tag) ? "underline underline-offset-4" : undefined}
-              >
+              <th key={tag} scope="col" title={data.colorLabels.get(tag)}>
                 <i
                   aria-hidden="true"
                   className="me-0.5 hidden size-2 rounded-full border bg-muted @lg/dyeing:inline-block"
                   style={{ backgroundColor: data.singleByColor.get(tag)?.group?.color }}
                 />
-                {shortColorName(data.colorLabels.get(tag)!)}
+                <span className={tags?.has(tag) ? "journal-marker" : undefined}>
+                  {shortColorName(data.colorLabels.get(tag)!)}
+                </span>
               </th>
             ))}
           </tr>
@@ -157,7 +154,7 @@ function SectionRow({
 }) {
   return (
     <tr className="bg-muted">
-      <th scope="rowgroup" className={cn(rowHeadingClass, "bg-muted text-sm")}>
+      <th scope="rowgroup" className={cn(rowHeadingClass, "bg-muted type-name")}>
         {title}
       </th>
       <td colSpan={columns}>
@@ -167,8 +164,8 @@ function SectionRow({
         >
           {label ? (
             <>
-              <span className="text-sm font-semibold wrap-anywhere">{label}</span>
-              {summary && <span className="text-xs text-muted-foreground">{summary}</span>}
+              <span className="type-name wrap-anywhere">{label}</span>
+              {summary && <span className="type-caption text-muted-foreground">{summary}</span>}
               {children}
             </>
           ) : (
@@ -183,7 +180,7 @@ function SectionRow({
 function RecipeRows({ data, selection, onPick }: MatrixProps) {
   const preview = recipePreview(data, selection);
   return (
-    <tbody id="dye-pairs" aria-label={m.recipe()} className="text-xs [&_td]:p-px">
+    <tbody id="dye-pairs" aria-label={m.recipe()} className="type-caption [&_td]:p-px">
       <SectionRow
         title={m.recipe()}
         columns={data.colors.length}
@@ -250,7 +247,7 @@ function FlowerRows({
       : m.dye_select_cell();
   return (
     <>
-      <tbody id="dye-flowers" aria-label={m.flower_material()} className="text-xs [&_td]:p-px">
+      <tbody id="dye-flowers" aria-label={m.flower_material()} className="type-caption [&_td]:p-px">
         <SectionRow
           title={m.flower_material()}
           columns={data.colors.length}
@@ -330,7 +327,7 @@ function FlowerRows({
           </tr>
         ))}
       </tbody>
-      <tfoot className="bg-muted text-xs font-medium">
+      <tfoot className="bg-muted type-caption">
         <tr className="tabular-nums *:py-2">
           <th scope="row" className={cn(rowHeadingClass, "bg-muted")}>
             {m.flower_color_total()}

@@ -8,7 +8,7 @@ function VignetteStars({ stars }: { stars: number }) {
     <span
       role="img"
       aria-label={m.readable_stars({ stars })}
-      className="flex min-h-4.5 items-center justify-center gap-px text-[#df9d23] dark:text-[#ffd472]"
+      className="flex min-h-4.5 items-center justify-center gap-px"
     >
       {Array.from({ length: stars }, (_, index) => (
         <MarkerStar key={index} aria-hidden="true" className="size-3.5 [&_path]:fill-current" />

@@ -20,7 +20,8 @@ export function QuoteTooltip({
         aria-describedby={open ? tooltipId : undefined}
         closeOnClick={false}
         onClick={() => setOpen(true)}
-        className="max-w-full cursor-help text-left"
+        variant="hint"
+        className="max-w-full text-left"
       >
         {children}
       </TooltipTrigger>

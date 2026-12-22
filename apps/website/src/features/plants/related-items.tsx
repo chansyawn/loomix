@@ -11,7 +11,7 @@ export function PlantDropsInfo({ drops }: { drops: PlantDrops }) {
     <div className="flex flex-col gap-4">
       {drops.groups.map((group) => (
         <div key={group.treeId} className="flex flex-col gap-4">
-          {drops.groups.length > 1 && <h3 className="text-sm font-medium">{group.treeName}</h3>}
+          {drops.groups.length > 1 && <h3 className="type-name">{group.treeName}</h3>}
           {[
             {
               title: m.fruit_yields(),
@@ -25,7 +25,7 @@ export function PlantDropsInfo({ drops }: { drops: PlantDrops }) {
             ({ title, entries }) =>
               entries.length > 0 && (
                 <div key={title} className="flex flex-col gap-3">
-                  <h4 className="text-sm text-muted-foreground">{title}</h4>
+                  <h4 className="type-body text-muted-foreground">{title}</h4>
                   <ul className={relationGrid.standard}>
                     {entries.map((entry) => (
                       <li key={`${entry.source}:${entry.itemId}`} className="max-w-full min-w-0">

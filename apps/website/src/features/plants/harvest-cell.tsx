@@ -79,10 +79,7 @@ export function HarvestCell({
     <div className="grid grid-cols-1 gap-1 wrap-anywhere hyphens-auto whitespace-normal">
       {count !== null && (
         <span className="flex items-center gap-1.5 tabular-nums">
-          <WheatIcon
-            aria-hidden="true"
-            className="size-4 shrink-0 text-[color-mix(in_srgb,var(--rarity-stellar)_70%,var(--foreground))]"
-          />
+          <WheatIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           <OverflowText lines={flowerColors.length ? 1 : 2}>
             {m.harvest_times({ count })}
           </OverflowText>

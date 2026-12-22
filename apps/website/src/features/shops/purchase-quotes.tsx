@@ -22,7 +22,7 @@ export function PurchaseQuotes({ quotes, shop }: { quotes: readonly PurchaseQuot
         const tiers =
           price.kind === "dailyPurchaseCount" ? (
             <span className="inline-flex flex-wrap items-center gap-x-1.5 tabular-nums">
-              <span className="text-xs text-muted-foreground">{m.same_day()}</span>
+              <span className="type-caption text-muted-foreground">{m.same_day()}</span>
               {purchasePriceTiers(price).map(({ label, amount }) => (
                 <span key={label} className="whitespace-nowrap">
                   {label} {amount === 0 ? m.free() : amount}
@@ -44,7 +44,7 @@ export function PurchaseQuotes({ quotes, shop }: { quotes: readonly PurchaseQuot
               </span>
             )}
             {!glenns && note && (
-              <span className="ml-1 text-xs text-muted-foreground">
+              <span className="ml-1 type-caption text-muted-foreground">
                 {m.parenthetical_note({ note })}
               </span>
             )}

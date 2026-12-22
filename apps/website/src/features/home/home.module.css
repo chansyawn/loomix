@@ -16,19 +16,6 @@
   row-gap: clamp(1rem, 2.5cqi, 2rem);
 }
 
-.birthdayCard {
-  position: relative;
-}
-
-.birthdayCard::after {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  pointer-events: none;
-  border: 2px dashed var(--border);
-  border-radius: inherit;
-}
-
 .birthdays {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
@@ -80,11 +67,6 @@
 
   .name {
     text-align: start;
-  }
-
-  .date {
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
   }
 }
 

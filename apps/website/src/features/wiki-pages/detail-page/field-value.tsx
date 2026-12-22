@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { TagLink, textLinkClass } from "@/features/entry-relations/links";
+import { TagLink } from "@/features/entry-relations/links";
 import { DetailSectionLink } from "./use-detail-toc";
 import { Button } from "@/ui/components/button";
 import { ChevronDownIcon } from "lucide-react";
@@ -10,10 +10,10 @@ import type { DetailField } from "./field-model";
 export function FieldValue({ field }: { field: DetailField }) {
   switch (field.kind) {
     case "text":
-      return <p className="py-1 whitespace-pre-line">{field.value}</p>;
+      return <p className="py-1.5 whitespace-pre-line">{field.value}</p>;
     case "textList":
       return (
-        <ul className="flex flex-wrap gap-x-1 py-1">
+        <ul className="flex flex-wrap gap-x-1 py-1.5">
           {field.value.map((text, index) => (
             <li key={`${index}-${text}`} className="max-w-full min-w-0 whitespace-pre-line">
               {text}
@@ -28,9 +28,9 @@ export function FieldValue({ field }: { field: DetailField }) {
       );
     case "quantity":
       return (
-        <p className="py-1 tabular-nums">
+        <p className="py-1.5 tabular-nums">
           {field.hash ? (
-            <DetailSectionLink section={field.hash} className={textLinkClass}>
+            <DetailSectionLink section={field.hash} className="inline-link">
               {field.value}
             </DetailSectionLink>
           ) : (
@@ -42,7 +42,7 @@ export function FieldValue({ field }: { field: DetailField }) {
       return (
         <div
           role={field.live || field.retry ? "status" : undefined}
-          className="py-1 whitespace-pre-line"
+          className="py-1.5 whitespace-pre-line"
         >
           {field.value}
           {field.retry && (
@@ -88,7 +88,7 @@ export function FieldValue({ field }: { field: DetailField }) {
               </CollapsibleContent>
             </Collapsible>
           )}
-          {field.note && <p className="text-xs/6 text-muted-foreground">{field.note}</p>}
+          {field.note && <p className="type-caption text-muted-foreground">{field.note}</p>}
         </>
       );
     }

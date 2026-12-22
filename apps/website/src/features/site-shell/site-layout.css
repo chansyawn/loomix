@@ -57,7 +57,7 @@
         position: absolute;
         inset: 0;
         pointer-events: none;
-        border: 3px solid var(--sidebar);
+        border: 3px solid var(--cover);
         border-left: 0;
       }
 

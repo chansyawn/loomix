@@ -36,7 +36,7 @@ export function HairDyeingPalette({ regions }: { regions: HairDyeingRegion[] }) 
       {regions.map((region) => (
         <TabsContent key={region.id} value={region.id} className="min-w-0">
           {region.defaultSwatch && (
-            <div className="mb-3 flex items-center gap-2 text-sm">
+            <div className="mb-3 flex items-center gap-2 type-body">
               {m.default_color()}
               <SwatchFace
                 shape="color"

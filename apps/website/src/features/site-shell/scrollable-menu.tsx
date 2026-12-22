@@ -62,7 +62,7 @@ export function ScrollableMenu({
       tabIndex={-1}
       role="region"
       aria-label={m.navigation()}
-      className="no-scrollbar flex min-h-0 flex-1 flex-col rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      className="no-scrollbar flex min-h-0 flex-1 flex-col rounded-lg focus-visible:control-focus-inset"
       onFocus={({ currentTarget, target }) => {
         if (target !== currentTarget && target.matches(":focus-visible")) {
           revealMenuItem(currentTarget, target);

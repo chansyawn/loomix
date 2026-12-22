@@ -45,7 +45,7 @@ function PlacementNotes({ requirement, position }: { requirement: Requirement; p
   if ((!examples.length || duplicate) && !sizeLabel && !support && !instructions.length)
     return null;
   return (
-    <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs/5 wrap-anywhere text-muted-foreground @xl:contents @xl:text-sm/6 [&_a]:relative [&_a]:z-1">
+    <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 type-caption wrap-anywhere text-muted-foreground @xl:contents [&_a]:relative [&_a]:z-1">
       {!!examples.length && !duplicate && (
         <div className="flex min-w-0 flex-wrap items-center gap-1 @xl:gap-x-2">
           {m.example()}
@@ -97,7 +97,7 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
           const anchor = gameplayAnchor("requirement", position);
           const items = results.get(position);
           const row = (
-            <div className="relative isolate grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 text-sm">
+            <div className="relative isolate grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 type-body">
               <div className="contents @xl:flex @xl:min-w-0 @xl:flex-wrap @xl:items-center @xl:gap-x-4 @xl:gap-y-1">
                 <div className="flex min-w-0 items-center gap-2 font-medium wrap-anywhere">
                   {target.kind === "item" && target.item ? (
@@ -112,10 +112,10 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
                 <PlacementNotes requirement={requirement} position={position} />
               </div>
               {target.kind === "tags" && (
-                <div className="-col-start-2 row-start-1 text-xs text-muted-foreground tabular-nums">
+                <div className="-col-start-2 row-start-1 type-caption text-muted-foreground tabular-nums">
                   {items ? (
                     <AccordionTrigger inline>
-                      <span className="text-xs font-normal" aria-live="polite">
+                      <span className="type-caption" aria-live="polite">
                         <span className="sr-only">
                           {m.matching_items_label({ label: target.name })}
                         </span>
@@ -152,7 +152,7 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="type-body text-muted-foreground">
                     {m.list_no_matches({ title: m.search_item() })}
                   </p>
                 )}

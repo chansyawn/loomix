@@ -51,7 +51,7 @@ export function ItemDisplayCard({
           {item.card ? (
             <CardFaceImage
               face={item.card.face}
-              className={cn(artworkClass, variant === "list" && "has-[img]:journal-sticker-lg")}
+              className={cn(artworkClass, variant === "list" && "has-[img]:journal-sticker")}
             />
           ) : (
             <ResourceImage
@@ -64,15 +64,15 @@ export function ItemDisplayCard({
         </span>
         <Title
           className={cn(
-            "mt-1 min-w-0 self-center px-1 font-heading font-semibold text-balance group-pressed:text-link motion-reduce:group-hover:text-link motion-reduce:group-focus-visible:text-link",
-            variant === "member" ? "text-sm/5" : "text-base/5.5",
+            "mt-1 min-w-0 self-center px-1 text-balance group-pressed:text-link motion-reduce:group-hover:text-link motion-reduce:group-focus-visible:text-link",
+            variant === "member" ? "type-name" : "type-title",
           )}
         >
           <OverflowText>{name}</OverflowText>
         </Title>
         {detail && (
           <span
-            className="mt-0.5 flex h-4.5 min-w-0 flex-row-reverse flex-wrap content-start justify-center overflow-hidden px-1 text-xs/4.5 text-muted-foreground tabular-nums"
+            className="mt-0.5 flex h-4.5 min-w-0 flex-row-reverse flex-wrap content-start justify-center overflow-hidden px-1 type-caption text-muted-foreground tabular-nums"
             data-overflow-text={fullSubtitle}
             aria-hidden={!prefix && detail === rarityName}
           >

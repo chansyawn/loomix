@@ -26,7 +26,7 @@ export function DishEffects({ effects }: { effects: DishItem["effects"] }) {
                 <Badge key={value}>{value}</Badge>
               ))}
             </div>
-            <p className="text-sm/6 whitespace-pre-line text-muted-foreground">
+            <p className="type-body whitespace-pre-line text-muted-foreground">
               {effect.description || m.effect_unknown()}
             </p>
           </li>

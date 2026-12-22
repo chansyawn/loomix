@@ -77,8 +77,7 @@
   }
 
   &:has(> [data-scroll-viewport]:focus-visible) {
-    @apply control-focus rounded-md;
-    outline-offset: -2px;
+    @apply control-focus-inset rounded-md;
   }
 
   & > [data-scroll-edge] {

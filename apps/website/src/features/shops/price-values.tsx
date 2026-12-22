@@ -75,13 +75,7 @@ export function Money({
   return (
     <span className="inline-flex items-center gap-1 tabular-nums">
       <CurrencyIcon currency={currency} />
-      {tooltip ? (
-        <QuoteTooltip {...tooltip}>
-          <span className="underline decoration-dotted underline-offset-4">{text}</span>
-        </QuoteTooltip>
-      ) : (
-        <span>{text}</span>
-      )}
+      {tooltip ? <QuoteTooltip {...tooltip}>{text}</QuoteTooltip> : <span>{text}</span>}
     </span>
   );
 }
@@ -134,7 +128,7 @@ export function SellValue({ price, currency }: SellValueProps) {
               : [m.price_no_estimate()]),
           ]}
         >
-          <span className="underline decoration-dotted underline-offset-4">{text}</span>
+          {text}
         </QuoteTooltip>
       </span>
     );

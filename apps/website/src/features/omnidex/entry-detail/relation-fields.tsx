@@ -51,7 +51,7 @@ export function collectionMembers(
             id: anchor,
             title,
             content: (
-              <p className="text-sm text-muted-foreground">
+              <p className="type-body text-muted-foreground">
                 {items === null ? m.unconfirmed_title({ title }) : m.group_empty({ group })}
               </p>
             ),

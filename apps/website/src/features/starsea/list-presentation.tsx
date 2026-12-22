@@ -73,7 +73,7 @@ export function IsletCard({ islet, showRegion }: { islet: IsletResult; showRegio
       <span className="@container mx-auto block aspect-video h-full max-w-full">
         <CardPhoto
           image={islet.image}
-          className={islet.illustrated ? undefined : "bg-[#34435c] p-2 [&_img]:object-contain"}
+          className={islet.illustrated ? undefined : "p-2 starsea-sky [&_img]:object-contain"}
         >
           {!islet.exploration && islet.neighbors.length > 0 && (
             <span className="absolute inset-e-[2%] top-[4%]">

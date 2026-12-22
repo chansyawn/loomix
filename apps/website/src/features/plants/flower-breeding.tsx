@@ -29,6 +29,7 @@ function FlowerBreedingCard({
   highlighted?: boolean;
   reference?: boolean;
 }) {
+  const link = destination && { ...destination, "data-highlighted": highlighted || undefined };
   return (
     <div
       className={cn(
@@ -36,11 +37,10 @@ function FlowerBreedingCard({
         reference
           ? "outline-1 -outline-offset-1 outline-border outline-dashed"
           : "-translate-x-1/2",
-        highlighted && "outline-2 outline-ring",
       )}
       style={{ ...style, height: flowerCardHeight, maxWidth: flowerCardMaxWidth }}
     >
-      <GameplayRelationItem name={name} media={media} rarity={rarity} destination={destination} />
+      <GameplayRelationItem name={name} media={media} rarity={rarity} destination={link} />
     </div>
   );
 }
@@ -77,7 +77,7 @@ function FlowerBreedingGraph({
 }) {
   const markerId = useId();
   const [hoveredId, setHoveredId] = useState<number>();
-  if (!layout) return <p className="text-sm text-muted-foreground">{m.breeding_graph_error()}</p>;
+  if (!layout) return <p className="type-body text-muted-foreground">{m.breeding_graph_error()}</p>;
 
   const parentIds = new Set(
     group.recipes
@@ -97,7 +97,7 @@ function FlowerBreedingGraph({
   }
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-2xl bg-card p-4">
+    <div className="min-w-0 overflow-hidden card-panel">
       <FlowerBreedingViewport
         width={layout.width}
         height={layout.height}
@@ -175,7 +175,7 @@ function FlowerBreedingGraph({
           <div key={`${junction.x}:${junction.y}`}>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute flex size-5 -translate-1/2 items-center justify-center rounded-full border border-border bg-background text-[0.625rem] font-semibold text-muted-foreground"
+              className="pointer-events-none absolute flex size-5 -translate-1/2 items-center justify-center rounded-full border border-border bg-background type-caption text-muted-foreground"
               style={{ left: junction.x, top: junction.y }}
             >
               {label}

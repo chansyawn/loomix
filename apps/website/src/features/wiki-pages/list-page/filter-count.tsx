@@ -7,7 +7,7 @@ export function FilterCount({ count }: { count: number | undefined }) {
   return (
     <span
       data-slot="filter-count"
-      className="ms-auto shrink-0 text-end text-xs font-normal text-muted-foreground tabular-nums"
+      className="ms-auto shrink-0 text-end type-caption text-muted-foreground tabular-nums"
     >
       {formatCount(count)}
     </span>

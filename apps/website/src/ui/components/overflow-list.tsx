@@ -52,9 +52,9 @@ export function OverflowListContent({
         layout === "wrap" && "w-max max-w-[min(24rem,var(--available-width))]",
       )}
     >
-      <PopoverTitle className="flex shrink-0 items-baseline justify-between gap-3 px-1 text-sm wrap-anywhere">
+      <PopoverTitle className="flex shrink-0 items-baseline justify-between gap-3 px-1">
         {label}
-        <span className="shrink-0 font-normal text-muted-foreground tabular-nums">{count}</span>
+        <span className="shrink-0 type-body text-muted-foreground tabular-nums">{count}</span>
       </PopoverTitle>
       <ul
         className={cn(

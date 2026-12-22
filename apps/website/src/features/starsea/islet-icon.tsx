@@ -7,10 +7,7 @@ export function IsletIcon({ image, className }: { image: string; className: stri
       image={image}
       alt=""
       variant="thumbnail"
-      className={cn(
-        "shrink-0 [&_img]:opacity-75 [&_img]:brightness-0 [&_img]:sepia dark:[&_img]:brightness-100 dark:[&_img]:sepia-0",
-        className,
-      )}
+      className={cn("shrink-0 [&_img]:journal-ink", className)}
     />
   );
 }

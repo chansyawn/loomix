@@ -17,9 +17,9 @@ export function DishRecipe({
   const { record, recipeTags, ingredientItemsById } = detail;
   const slots = buildDishRecipeSlots(record.slots, recipeTags, ingredientItemsById);
   const requirements = (record.cookware || record.difficulty || record.unlockCondition) && (
-    <Card size="sm">
+    <Card>
       <CardContent>
-        <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm/6">
+        <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
           {[
             { label: m.cookware(), value: record.cookware?.label, icon: record.cookwareIcon },
             { label: m.difficulty(), value: record.difficulty?.label, icon: record.difficultyIcon },

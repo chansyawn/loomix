@@ -1,9 +1,5 @@
 @utility popup-paper {
-  @apply bg-popover text-popover-foreground outline-hidden;
-
-  @variant dark {
-    --field-fill: var(--background);
-  }
+  @apply bg-background text-foreground outline-hidden;
 }
 
 @utility popup-motion {
@@ -38,11 +34,11 @@
 }
 
 @utility modal-surface {
-  @apply popup-paper rounded-panel text-sm;
+  @apply popup-paper rounded-panel type-body;
   --backing-offset: 3px;
   --backing-position: var(--backing-offset) var(--backing-offset);
   box-shadow:
-    var(--backing-position) 0 var(--popover-backing),
+    var(--backing-position) 0 var(--modal-backing),
     var(--shadow-popup);
 
   &:has(> .modal-close) .modal-title {
@@ -66,14 +62,14 @@
 }
 
 @utility modal-title {
-  @apply flex min-h-7 items-center font-heading text-base font-semibold wrap-anywhere;
+  @apply type-title flex min-h-7 items-center wrap-anywhere;
 }
 
 @utility modal-description {
-  @apply text-sm wrap-anywhere text-muted-foreground;
+  @apply type-body wrap-anywhere text-muted-foreground;
 
   > a {
-    @apply underline underline-offset-3 hover:text-foreground;
+    @apply inline-link;
   }
 }
 
@@ -134,7 +130,7 @@
 
   @media (hover: hover) {
     &:where(a:not([role="menuitem"])):hover {
-      --fill: var(--control-hover);
+      --fill: var(--hover);
     }
   }
 
@@ -144,7 +140,7 @@
     [data-open],
     :where([data-slot="command-item"])[aria-selected="true"]
   ) {
-    --fill: var(--control-hover);
+    --fill: var(--hover);
 
     @media (forced-colors: active) {
       outline: 2px solid Highlight;
@@ -153,13 +149,10 @@
   }
 
   &:focus-visible {
-    @apply control-focus;
-    outline-offset: -2px;
+    @apply control-focus-inset;
   }
 
-  @variant pressed {
-    --fill: var(--control-pressed);
-  }
+  @apply control-press;
 
   &:is([data-disabled=""], [data-disabled="true"], [aria-disabled="true"]) {
     @apply pointer-events-none opacity-50;
@@ -168,12 +161,4 @@
 
 @utility menu-option {
   @apply control-option min-h-8 cursor-default px-2 py-1.5 wrap-anywhere data-inset:pl-7;
-
-  &[data-variant="destructive"] {
-    color: var(--destructive);
-
-    &[data-highlighted] {
-      --fill: color-mix(in oklab, var(--destructive) 12%, var(--popover));
-    }
-  }
 }

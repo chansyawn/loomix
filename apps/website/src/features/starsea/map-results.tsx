@@ -53,7 +53,7 @@ function UnplacedIslets({
 }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-sm font-semibold">
+      <h2 className="type-name">
         {encounter ? m.islet_encounter() : m.islet_exploration()} · {formatCount(rows.length)}
       </h2>
       <CardGrid

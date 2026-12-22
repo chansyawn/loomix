@@ -135,10 +135,8 @@ function Results({
           onSelect={() => select(target)}
         >
           <SearchThumbnail target={target} image={searchImage(images, target)} />
-          <span className="min-w-0 flex-1 font-heading font-medium wrap-anywhere">
-            {target.name}
-          </span>
-          <span className="max-w-2/5 text-right text-xs wrap-anywhere text-muted-foreground">
+          <span className="min-w-0 flex-1 type-name wrap-anywhere">{target.name}</span>
+          <span className="max-w-2/5 text-right type-caption wrap-anywhere text-muted-foreground">
             {label}
           </span>
         </CommandItem>

@@ -16,7 +16,7 @@ export function ListFilterButton({
       />
       <span className="@max-2xl/toolbar:sr-only">{m.filter()}</span>
       {count > 0 && (
-        <span className="min-w-4 text-xs tabular-nums @max-2xl/toolbar:sr-only">
+        <span className="min-w-4 type-caption tabular-nums @max-2xl/toolbar:sr-only">
           <span className="sr-only">{m.selected()} </span>
           {formatCount(count)}
         </span>

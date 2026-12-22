@@ -1,5 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { cn } from "@/ui/lib/utils";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useId, useRef, useState } from "react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
@@ -50,14 +49,14 @@ export function IngredientPicker({
   const counts = new Map(selected.map(({ itemId, count }) => [itemId, count]));
   return (
     <section
-      className="flex min-h-0 min-w-0 flex-col gap-3 rounded-2xl bg-card p-4 @max-[56rem]/page:h-[min(36rem,70dvh)] @max-[56rem]/page:min-h-80"
+      className="flex min-h-0 min-w-0 flex-col gap-3 card-panel @max-[56rem]/page:h-[min(36rem,70dvh)] @max-[56rem]/page:min-h-80"
       aria-labelledby="fertilizer-picker"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold" id="fertilizer-picker">
+        <h2 className="type-section" id="fertilizer-picker">
           {m.choose_ingredient()}
         </h2>
-        <span className="text-sm text-muted-foreground tabular-nums">
+        <span className="type-body text-muted-foreground tabular-nums">
           {m.variety_count({ count: results.length })}
         </span>
       </div>
@@ -99,7 +98,7 @@ export function IngredientPicker({
           onToggle={onToggle}
         />
       ) : (
-        <p className="py-8 text-center text-sm text-muted-foreground">
+        <p className="py-8 text-center type-body text-muted-foreground">
           {m.no_matching_ingredient()}
         </p>
       )}
@@ -188,10 +187,7 @@ function IngredientTile({
   return (
     <button
       type="button"
-      className={cn(
-        "relative flex min-w-0 items-center gap-2.5 rounded-2xl bg-muted/60 pr-3 pl-2 text-left transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50",
-        count && "bg-muted inset-ring-2 inset-ring-primary/60",
-      )}
+      className="control-row flex min-w-0 items-center gap-2.5 rounded-2xl pr-3 pl-2 text-left focus-visible:control-focus-inset disabled:opacity-50 motion-safe:transition-colors"
       style={{ height: tileHeight }}
       disabled={disabled}
       aria-pressed={count !== undefined}
@@ -204,10 +200,10 @@ function IngredientTile({
       </RarityThumbnail>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm font-medium">{source.name}</span>
+          <span className="truncate type-name">{source.name}</span>
           <span
             id={`${detailsId}-price`}
-            className="inline-flex shrink-0 items-center text-xs text-muted-foreground tabular-nums"
+            className="inline-flex shrink-0 items-center type-caption text-muted-foreground tabular-nums"
           >
             {source.currency && source.sellAmount !== null ? (
               <>
@@ -221,7 +217,7 @@ function IngredientTile({
         </span>
         <span
           id={`${detailsId}-effects`}
-          className="flex flex-wrap items-center gap-x-2.5 text-xs tabular-nums"
+          className="flex flex-wrap items-center gap-x-2.5 type-caption tabular-nums"
         >
           {active.length ? (
             active.map((effect) => (

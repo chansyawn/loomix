@@ -76,13 +76,13 @@ export function BlendPanel({
   return (
     <div className="flex min-h-0 min-w-0 flex-col gap-4 @min-[56rem]/page:[reading-flow:flex-visual]">
       <section
-        className="flex min-h-40 flex-col rounded-2xl bg-card p-4"
+        className="flex min-h-40 flex-col card-panel"
         aria-labelledby="fertilizer-ingredients"
       >
         <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold" id="fertilizer-ingredients">
+          <h2 className="type-section" id="fertilizer-ingredients">
             {m.fertilizer_ingredients()}
-            <span className="ml-2 text-sm font-normal text-muted-foreground tabular-nums">
+            <span className="ml-2 type-body text-muted-foreground tabular-nums">
               {m.fertilizer_ingredient_limit({ count, max: blend.maxIngredients })}
             </span>
           </h2>
@@ -98,10 +98,10 @@ export function BlendPanel({
               if (!source) return null;
               return (
                 <li
-                  className="flex min-w-0 items-center gap-2 rounded-2xl bg-muted/60 p-2"
+                  className="flex min-w-0 items-center gap-2 rounded-xl bg-muted p-2"
                   key={item.itemId}
                 >
-                  <div className="min-w-0 flex-1 text-sm">
+                  <div className="min-w-0 flex-1">
                     <GameplayRelationItem
                       name={source.name}
                       media={source.image}
@@ -146,21 +146,24 @@ export function BlendPanel({
             })}
           </ul>
         ) : (
-          <p className="rounded-2xl bg-muted/60 px-4 py-8 text-center text-sm text-muted-foreground">
+          <p className="rounded-2xl px-4 py-8 text-center type-body text-muted-foreground">
             {m.select_ingredients_hint()}
           </p>
         )}
       </section>
       <section
-        className="shrink-0 rounded-2xl bg-card p-4 @min-[56rem]/page:order-first"
+        className="shrink-0 card-panel @min-[56rem]/page:order-first"
         aria-labelledby="fertilizer-preview"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h2 id="fertilizer-preview" className="text-lg font-semibold">
+          <h2 id="fertilizer-preview" className="type-section">
             {m.fertilizer_preview()}
           </h2>
           <div className="flex max-w-full min-w-0 items-center gap-2">
-            <span className="shrink-0 text-sm text-muted-foreground" id="fertilizer-farming-level">
+            <span
+              className="shrink-0 type-body text-muted-foreground"
+              id="fertilizer-farming-level"
+            >
               {m.farming_skill()}
             </span>
             <Select
@@ -178,7 +181,7 @@ export function BlendPanel({
                     <SelectItem value={entry} key={entry}>
                       <span className="flex w-full items-baseline justify-between gap-4">
                         <span>{m.number_level({ level: entry })}</span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="type-caption text-muted-foreground">
                           {levelNote(blend, entry)}
                         </span>
                       </span>
@@ -192,12 +195,12 @@ export function BlendPanel({
         <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-4">
           <dl className="grid grid-cols-2 gap-x-4 text-center">
             <div>
-              <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
+              <dt className="flex items-center justify-center gap-1 type-body text-muted-foreground">
                 <ConceptIcon icon={icons.output} />
                 {m.expected_output()}
               </dt>
               <dd className="mt-1 flex flex-wrap items-baseline justify-center gap-x-2">
-                <span className="text-xl font-semibold tabular-nums">
+                <span className="type-section tabular-nums">
                   {result?.output
                     ? m.fertilizer_servings({
                         count:
@@ -208,18 +211,18 @@ export function BlendPanel({
                     : "—"}
                 </span>
                 {outputCap !== undefined && (
-                  <span className="text-xs text-muted-foreground tabular-nums">
+                  <span className="type-caption text-muted-foreground tabular-nums">
                     {m.limit()} {m.fertilizer_servings({ count: outputCap })}
                   </span>
                 )}
               </dd>
             </div>
             <div>
-              <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
+              <dt className="flex items-center justify-center gap-1 type-body text-muted-foreground">
                 <ConceptIcon icon={icons.time} />
                 {m.expected_duration()}
               </dt>
-              <dd className="mt-1 text-xl font-semibold tabular-nums">
+              <dd className="mt-1 type-section tabular-nums">
                 {minutesLabel(result?.minutes ?? 0)}
               </dd>
             </div>
@@ -257,7 +260,7 @@ function EffectGauge({
 }) {
   return (
     <div className="min-w-0 text-center">
-      <dt className="text-sm font-medium">{label}</dt>
+      <dt className="type-name">{label}</dt>
       <dd className="mt-1">
         <div className="relative mx-auto w-full max-w-24" aria-hidden="true">
           <svg
@@ -275,7 +278,7 @@ function EffectGauge({
                 strokeDasharray="100 100"
                 strokeDashoffset={100 - value}
                 opacity={value === 0 ? 0 : 1}
-                className="stroke-ring motion-safe:transition-[stroke-dashoffset]"
+                className="stroke-primary motion-safe:transition-[stroke-dashoffset]"
               />
             )}
           </svg>
@@ -288,12 +291,12 @@ function EffectGauge({
           />
         </div>
         {unlockLevel === undefined ? (
-          <div className="text-xl/tight font-semibold tabular-nums">
+          <div className="type-section tabular-nums">
             {formatPercent().format(value)}
-            <span className="ml-0.5 text-xs font-normal text-muted-foreground">%</span>
+            <span className="ml-0.5 type-caption text-muted-foreground">%</span>
           </div>
         ) : (
-          <p className="flex min-h-6 items-center justify-center gap-1 text-xs text-muted-foreground">
+          <p className="flex min-h-6 items-center justify-center gap-1 type-caption text-muted-foreground">
             <LockKeyholeIcon className="size-3 shrink-0" aria-hidden="true" />
             {m.unlocks_at_level({ level: unlockLevel })}
           </p>

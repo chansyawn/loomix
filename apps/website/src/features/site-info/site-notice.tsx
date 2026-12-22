@@ -4,8 +4,7 @@ import { useHydrated } from "@tanstack/react-router";
 import type { ComponentProps, ReactNode } from "react";
 
 import { DialogContent, DialogTitle } from "@/ui/components/dialog";
-import { cn } from "@/ui/lib/utils";
-import { linkPressProps, textLinkClass } from "@/features/entry-relations/links";
+import { linkPressProps } from "@/features/entry-relations/links";
 import { datasetPath } from "@/features/resources/datasets";
 import { websiteResourceBinding } from "@/features/resources/views";
 import { dataGuide } from "./site";
@@ -14,8 +13,8 @@ import styles from "./site-notice.module.css";
 function NoticeSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2 font-heading text-sm font-semibold text-foreground">{title}</h2>
-      <div className="flex flex-col gap-2 text-sm/relaxed">{children}</div>
+      <h2 className="mb-2 type-name text-foreground">{title}</h2>
+      <div className="flex flex-col gap-2 type-reading">{children}</div>
     </section>
   );
 }
@@ -68,14 +67,14 @@ function OpenData() {
       <p>{m.notice_invitation()}</p>
       <p>{m.notice_data_usage()}</p>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
-        <a href={datasetPath(getLocale())} download {...linkPressProps} className={textLinkClass}>
+        <a href={datasetPath(getLocale())} download {...linkPressProps} className="inline-link">
           {m.notice_download()}
         </a>
         <a
           href={dataGuide.href}
           hrefLang={dataGuide.hrefLang}
           {...linkPressProps}
-          className={textLinkClass}
+          className="inline-link"
         >
           {m.notice_guide()}
         </a>
@@ -99,7 +98,7 @@ function SiteRights() {
       <a
         href="https://creativecommons.org/publicdomain/zero/1.0/"
         {...linkPressProps}
-        className={cn(textLinkClass, "w-fit")}
+        className="w-fit inline-link"
       >
         CC0 1.0
       </a>
@@ -137,9 +136,9 @@ export function SiteNoticeDialogContent({
         tabIndex={0}
         role="region"
         aria-label={m.site_notice()}
-        className="flex flex-col gap-6 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-ring"
+        className="flex flex-col gap-6 overflow-y-auto overscroll-contain focus-visible:control-focus-inset"
       >
-        <div className="flex flex-col gap-2 text-sm/relaxed">
+        <div className="flex flex-col gap-2 type-reading">
           <AboutSite />
         </div>
         <ClientData />

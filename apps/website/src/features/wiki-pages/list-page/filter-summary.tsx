@@ -62,7 +62,7 @@ export function FilterSummary(summary: FilterSummaryProps) {
         <p
           role="status"
           tabIndex={-1}
-          className="shrink-0 rounded-sm text-xs whitespace-nowrap text-muted-foreground tabular-nums focus-visible:control-focus"
+          className="shrink-0 rounded-sm type-caption whitespace-nowrap text-muted-foreground tabular-nums focus-visible:control-focus"
         >
           {m.list_total({ count: formatCount(summary.total) })}
         </p>

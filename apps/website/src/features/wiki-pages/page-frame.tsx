@@ -21,7 +21,7 @@ export function PageFrame({
       className={cn("@container/page min-w-0", mode === "fill" ? "flex h-full flex-col" : "pb-8")}
     >
       <div className={mode === "wide" ? "table-track" : "contents"}>
-        <h1 className="sr-only shrink-0 font-heading text-3xl font-bold wrap-anywhere md:not-sr-only md:mb-4">
+        <h1 className="sr-only shrink-0 type-page wrap-anywhere md:not-sr-only md:mb-4">
           <span className="journal-marker">{title}</span>
         </h1>
         {children}

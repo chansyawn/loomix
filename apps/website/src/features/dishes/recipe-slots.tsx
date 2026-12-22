@@ -31,12 +31,12 @@ function ConditionToken({ token }: { token: RecipeConditionToken }) {
     return token.resolved ? (
       <Badge>{token.label}</Badge>
     ) : (
-      <span className="text-xs text-muted-foreground">{token.label}</span>
+      <span className="type-caption text-muted-foreground">{token.label}</span>
     );
   return (
     <span
       className={
-        token.kind === "operator" ? "px-0.5 text-xs text-foreground" : "text-muted-foreground"
+        token.kind === "operator" ? "px-0.5 type-caption text-foreground" : "text-muted-foreground"
       }
     >
       {token.value}
@@ -79,7 +79,7 @@ function RecipeIngredient({
       rarity={item.rarity}
       destination={item.browsable === false ? undefined : omnidexEntryLocation(item)}
       trailing={
-        <span className="text-xs text-muted-foreground">
+        <span className="type-caption text-muted-foreground">
           {prices && quote && currency ? (
             <CompactSellValue price={quote.price} currency={currency} shopName={prices.shop.name} />
           ) : (
@@ -102,7 +102,7 @@ function CandidateItems({
 }) {
   if (!matches.length)
     return (
-      <p className="py-4 text-sm text-muted-foreground">
+      <p className="py-4 type-body text-muted-foreground">
         {slot.candidates.length ? m.no_ingredient_matches() : m.no_ingredients()}
       </p>
     );
@@ -144,7 +144,7 @@ export function DishRecipeSlots({
     matchesByPosition,
   );
   if (!slots.length)
-    return <p className="text-sm text-muted-foreground">{m.unconfirmed_ingredients()}</p>;
+    return <p className="type-body text-muted-foreground">{m.unconfirmed_ingredients()}</p>;
   const hasCandidates = slots.some((slot) => slot.kind === "tags" && slot.candidates.length > 0);
   const matchCount = Array.from(matchesByPosition.values()).reduce(
     (count, items) => count + items.length,
@@ -187,7 +187,7 @@ export function DishRecipeSlots({
               <div
                 key={anchor}
                 id={anchor}
-                className={`${slotSummaryClass} min-h-12 py-2.5 text-sm`}
+                className={`${slotSummaryClass} min-h-12 py-2.5 type-body`}
               >
                 {label}
                 {slot.item ? (
@@ -203,7 +203,7 @@ export function DishRecipeSlots({
               <div
                 key={anchor}
                 id={anchor}
-                className="flex flex-wrap items-center gap-2 py-2.5 text-sm"
+                className="flex flex-wrap items-center gap-2 py-2.5 type-body"
               >
                 {label}
                 <ConditionSummary slot={slot} />
@@ -215,7 +215,7 @@ export function DishRecipeSlots({
               <AccordionTrigger>
                 {label}
                 <ConditionSummary slot={slot} />
-                <span className="shrink-0 text-xs font-normal whitespace-nowrap text-muted-foreground tabular-nums">
+                <span className="shrink-0 type-caption whitespace-nowrap text-muted-foreground tabular-nums">
                   {searching && `${matches.length} / `}
                   {slot.candidates.length}
                 </span>

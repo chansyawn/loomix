@@ -15,7 +15,7 @@ function DecalPreview({ selected }: { selected: Decals[number] }) {
       id={`decal-${selected.id}`}
       className="top-(--detail-heading-height) z-1 bg-background py-2 [@media(min-height:32rem)]:sticky"
     >
-      <div className="flex flex-wrap items-center gap-4 rounded-3xl bg-card p-4">
+      <div className="flex flex-wrap items-center gap-4 card-panel">
         <div
           className="size-24 overflow-hidden rounded-2xl bg-muted @sm:size-32"
           style={{ transform: `rotate(${angle}deg)` }}
@@ -53,7 +53,7 @@ function DecalSection({ decals }: { decals: Decals }) {
             key={decal.id}
             type="button"
             aria-pressed={selected.id === decal.id}
-            className="flex min-w-0 flex-col items-center gap-2 rounded-2xl p-2 text-xs font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent/25 aria-pressed:inset-ring-2 aria-pressed:inset-ring-accent"
+            className="control-row flex min-w-0 flex-col items-center gap-2 rounded-2xl p-2 type-caption motion-safe:transition-colors"
             onClick={() =>
               void navigate({
                 to: ".",
@@ -119,7 +119,7 @@ export function PatternDetail({ pattern }: { pattern: Pattern }) {
       image={image}
       imageAspect={pattern.view === "roads" ? "aspect-square" : "aspect-2/1"}
       title={pattern.name}
-      titleMetadata={<span className="text-sm text-muted-foreground">{classification}</span>}
+      titleMetadata={<span className="type-body text-muted-foreground">{classification}</span>}
       fieldGroups={[]}
       sections={sections}
     />

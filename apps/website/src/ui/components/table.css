@@ -1,5 +1,5 @@
 @utility results-table {
-  --virtual-row-rem: 4;
+  --virtual-row-rem: 4.25;
   border-collapse: separate;
   border-spacing: 0;
 

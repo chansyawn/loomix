@@ -22,7 +22,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
             alt={blueprint.name}
             className="aspect-3/2"
           />
-          <figcaption className="text-sm font-medium wrap-anywhere">
+          <figcaption className="type-name wrap-anywhere">
             {blueprint.name}
 
             <span className="ms-1 whitespace-nowrap tabular-nums">×{blueprint.quantity}</span>
@@ -48,7 +48,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
         </ul>
       )}
       {materialsIncomplete && (
-        <p className="col-span-full text-sm text-muted-foreground">{m.materials_incomplete()}</p>
+        <p className="col-span-full type-body text-muted-foreground">{m.materials_incomplete()}</p>
       )}
     </section>
   );
@@ -57,7 +57,7 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
 export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
   return (
     <div className="grid gap-3">
-      <div className="grid auto-cols-fr grid-flow-col gap-6 rounded-xl bg-card px-2 py-3 @min-[27rem]/detail-content:p-4">
+      <div className="grid auto-cols-fr grid-flow-col gap-6 card-surface px-2 py-3 @min-[27rem]/detail-content:p-4">
         {stages.map((stage, index) => (
           <figure key={stage.id} className="min-w-0 text-center">
             <div className="relative">
@@ -74,9 +74,7 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
                 className="h-[clamp(6.875rem,23cqw,10.5rem)]"
               />
             </div>
-            <figcaption className="mt-3 text-sm font-semibold wrap-anywhere">
-              {stage.name}
-            </figcaption>
+            <figcaption className="mt-3 type-name wrap-anywhere">{stage.name}</figcaption>
           </figure>
         ))}
       </div>
@@ -84,9 +82,9 @@ export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
         .filter((stage) => stage.description || stage.upgrade)
         .map((stage) => (
           <section key={stage.id} className="grid gap-2">
-            <h3 className="text-sm font-medium">{stage.name}</h3>
+            <h3 className="type-name">{stage.name}</h3>
             {stage.description && (
-              <p className="text-sm/6 wrap-anywhere whitespace-pre-line text-muted-foreground">
+              <p className="type-body wrap-anywhere whitespace-pre-line text-muted-foreground">
                 {stage.description}
               </p>
             )}

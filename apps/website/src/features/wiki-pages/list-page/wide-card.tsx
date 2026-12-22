@@ -53,9 +53,7 @@ export function CardPhoto({
   children?: ReactNode;
 }) {
   return (
-    <span
-      className={`relative block size-full drop-shadow-[0_1.5px_0_var(--sticker-shadow)] ${cardLift}`}
-    >
+    <span className={`relative block size-full drop-shadow-photo ${cardLift}`}>
       <span className="block size-full bg-(--sticker-edge) p-[3px] card-photo-mask">
         <ResourceImage
           image={image}

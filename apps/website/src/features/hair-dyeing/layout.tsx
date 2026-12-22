@@ -58,7 +58,7 @@ export function MaterialPanel({
       aria-label={label}
       className={cn(
         "mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4",
-        !embedded && "rounded-2xl bg-card p-4",
+        !embedded && "card-panel",
       )}
     >
       {children}

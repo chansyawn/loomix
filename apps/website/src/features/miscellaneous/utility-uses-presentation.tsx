@@ -9,7 +9,7 @@ export function utilityUseSections(dyeing?: ReturnType<typeof utilityDyeingUses>
       id: "dyeing-cost-uses",
       title: m.dyeing_cost(),
       content: (
-        <ul className="divide-y text-sm">
+        <ul className="divide-y type-body">
           {dyeing.map(({ groupId, name, field, quantity }) => (
             <li
               key={`${groupId}:${field}`}

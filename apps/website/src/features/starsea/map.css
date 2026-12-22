@@ -1,0 +1,63 @@
+@utility starsea-map-icon {
+  filter: sepia(0.5);
+
+  [data-match] &,
+  [data-popup-open] > & {
+    filter: brightness(0.74) sepia(1) saturate(2);
+  }
+}
+
+@utility starsea-sky {
+  --ring: #ffdf80;
+  color: #fff8ea;
+  background:
+    url("../../assets/starsea/stars.svg") center / 420px 320px repeat,
+    radial-gradient(ellipse at 50% 115%, #4180a9, transparent 47%),
+    radial-gradient(ellipse at 28% 80%, #20426988, transparent 54%),
+    radial-gradient(ellipse at 63% 32%, #23396799, transparent 58%),
+    #060d20;
+}
+
+@utility starsea-marker {
+  filter: drop-shadow(0 2px 2px #07102c);
+}
+
+@utility starsea-label {
+  background: #07152ca6;
+  color: white;
+
+  &[data-gate] {
+    background: #092745f2;
+    color: #a8edff;
+  }
+
+  [data-match] & {
+    color: #ffdf80;
+  }
+}
+
+@utility starsea-chart {
+  filter: drop-shadow(0 0 14px #459cef45);
+}
+
+@utility starsea-station {
+  background: radial-gradient(#ffcd664d, transparent 70%);
+
+  & img {
+    filter: drop-shadow(0 0 6px #ffcb6055);
+  }
+}
+
+@utility starsea-gate {
+  filter: drop-shadow(0 0 5px #75daff);
+}
+
+@utility starsea-controls {
+  @apply shadow-tooltip;
+  background: #09162de6;
+  outline: 1px solid #fff3;
+
+  & button:enabled:hover {
+    background: #ffffff26;
+  }
+}

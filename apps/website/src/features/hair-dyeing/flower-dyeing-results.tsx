@@ -28,8 +28,8 @@ export function FlowerDyeingResults({
       </Empty>
     );
   return (
-    <section aria-label={m.available_hair_color()} className="@container/dyeing text-sm">
-      <Heading className={cn("mb-2 font-semibold", Heading === "h2" ? "text-xl" : "text-sm")}>
+    <section aria-label={m.available_hair_color()} className="@container/dyeing type-body">
+      <Heading className={cn("mb-2", Heading === "h2" ? "type-section" : "type-name")}>
         {m.available_hair_color()} <ResultCount count={results.length} />
       </Heading>
       <Accordion>
@@ -40,7 +40,7 @@ export function FlowerDyeingResults({
                 <SwatchFace shape="group" color={group.color} scaleOutline className="size-6" />
                 {group.name}
               </span>
-              <span className="text-xs font-normal text-muted-foreground">
+              <span className="type-caption text-muted-foreground">
                 {[
                   ...(single ? [m.single_dye()] : []),
                   ...partners.map(({ tag }) => m.dye_pair({ color: tag })),

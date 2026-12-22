@@ -96,11 +96,11 @@ export function RelationGrid({
       )}
     >
       <div className="grid min-w-0 gap-3">
-        {hint && <p className="text-xs/relaxed text-muted-foreground">{hint}</p>}
+        {hint && <p className="type-caption text-muted-foreground">{hint}</p>}
         {Array.from(groups, ([id, entries]) => (
           <div key={id ?? "default"} className="grid min-w-0 gap-2">
             {entries[0]?.group?.label && (
-              <h3 className="text-sm font-medium">
+              <h3 className="type-name">
                 {entries[0].group.label} · {entries.length}
               </h3>
             )}
@@ -117,7 +117,7 @@ export function RelationGrid({
           </div>
         ))}
         {!filtered.length && (
-          <p className="text-sm text-muted-foreground">{m.list_no_matches({ title })}</p>
+          <p className="type-body text-muted-foreground">{m.list_no_matches({ title })}</p>
         )}
       </div>
     </DetailChapter>

@@ -21,7 +21,7 @@ function UpgradeConditions({ level, conditions }: Pick<BondLevel, "level" | "con
         <div key={index} className="grid gap-0.5">
           {condition.title && <span>{condition.title}</span>}
           {condition.routes.length > 1 && (
-            <span className="text-xs text-muted-foreground">{m.choose_one()}</span>
+            <span className="type-caption text-muted-foreground">{m.choose_one()}</span>
           )}
           {condition.routes.map((route) => (
             <span key={route}>{route}</span>
@@ -60,7 +60,7 @@ export function NeighborBondSection({ levels }: { levels: BondLevel[] }) {
             <TableCell className="align-top wrap-anywhere whitespace-normal">
               <span
                 aria-hidden
-                className="mb-1 block text-xs text-muted-foreground @min-[34rem]/detail-content:hidden"
+                className="mb-1 block type-caption text-muted-foreground @min-[34rem]/detail-content:hidden"
               >
                 {m.bond_upgrade()}
               </span>
@@ -69,7 +69,7 @@ export function NeighborBondSection({ levels }: { levels: BondLevel[] }) {
             <TableCell className="align-top wrap-anywhere whitespace-normal">
               <span
                 aria-hidden
-                className="mb-1 block text-xs text-muted-foreground @min-[34rem]/detail-content:hidden"
+                className="mb-1 block type-caption text-muted-foreground @min-[34rem]/detail-content:hidden"
               >
                 {m.unlock_content()}
               </span>

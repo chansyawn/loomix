@@ -61,7 +61,7 @@ function Calculator({
   return (
     <>
       {search.itemId !== undefined && !initial && (
-        <p className="text-sm text-muted-foreground" role="status">
+        <p className="type-body text-muted-foreground" role="status">
           {m.fertilizer_ingredient_invalid()}
         </p>
       )}

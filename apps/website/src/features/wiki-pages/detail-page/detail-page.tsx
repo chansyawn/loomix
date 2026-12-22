@@ -68,10 +68,7 @@ export function DetailPage({
         >
           <div className={titleLayout}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <h1
-                id={titleId}
-                className="flex min-w-0 items-center gap-2 font-heading text-2xl/tight font-bold @min-[30rem]/detail-page:text-3xl @min-[48rem]/detail-page:text-4xl"
-              >
+              <h1 id={titleId} className="flex min-w-0 items-center gap-2 type-page">
                 {titleLeading}
                 <span className="min-w-0 wrap-anywhere">{title}</span>
               </h1>

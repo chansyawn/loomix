@@ -1,4 +1,3 @@
-import { textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
@@ -47,7 +46,7 @@ function IngredientUses({ ingredient, icons }: { ingredient: Ingredient; icons: 
             {fertilizerEffectLabels[effect]} +{ingredient.effects[effect]}
           </span>
         ))}
-      <Link to="/fertilizer" search={{ itemId: ingredient.itemId }} className={textLinkClass}>
+      <Link to="/fertilizer" search={{ itemId: ingredient.itemId }} className="inline-link">
         {m.fertilize_with_item()}
       </Link>
     </div>

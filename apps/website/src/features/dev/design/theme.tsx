@@ -1,4 +1,6 @@
+import { Link } from "@tanstack/react-router";
 import { SproutIcon } from "lucide-react";
+import { QuoteTooltip } from "@/features/shops/quote-tooltip";
 import { appArtwork } from "@/features/site-shell/app-artwork";
 import { AppIcon } from "@/features/site-shell/app-icon";
 import { SiteMark } from "@/features/site-info/site-mark";
@@ -12,12 +14,18 @@ function Journal() {
   const flowers = appArtwork("/flowers");
   const effects = [
     {
+      name: "journal-cover",
+      sample: <span className="h-16 w-24 rounded-xl journal-cover" />,
+    },
+    {
       name: "journal-paper",
-      sample: <span className="h-16 w-24 rounded-xl bg-card journal-paper" />,
+      sample: (
+        <span className="h-16 w-24 rounded-xl bg-background journal-paper ring-1 ring-border" />
+      ),
     },
     {
       name: "journal-marker",
-      sample: <span className="journal-marker font-heading text-lg font-bold">{m.nav_home()}</span>,
+      sample: <span className="journal-marker type-section">{m.nav_home()}</span>,
     },
     {
       name: "journal-shape",
@@ -33,11 +41,19 @@ function Journal() {
         </div>
       ),
     },
-    { name: "journal-sticker", sample: <SiteMark className="size-16" /> },
     {
-      name: "journal-sticker-lg",
+      name: "journal-stitch",
+      sample: <span className="journal-stitch relative h-16 w-24 card-surface" />,
+    },
+    {
+      name: "journal-ink",
+      sample: <SproutIcon aria-hidden="true" className="size-8 journal-ink" />,
+    },
+    { name: "journal-sticker-sm", sample: <SiteMark className="size-16" /> },
+    {
+      name: "journal-sticker",
       sample: plants && (
-        <img src={plants.src} alt="" className="size-16 object-contain journal-sticker-lg" />
+        <img src={plants.src} alt="" className="size-16 object-contain journal-sticker" />
       ),
     },
     {
@@ -48,19 +64,43 @@ function Journal() {
       name: "shadow-paper",
       sample: flowers && <AppIcon artwork={flowers} className="size-16 border-2 shadow-paper" />,
     },
-    { name: "tooltip-surface", sample: <span className="h-8 w-20 tooltip-surface" /> },
+    {
+      name: "drop-shadow-photo",
+      sample: (
+        <span className="h-14 w-24 drop-shadow-photo">
+          <span className="block size-full bg-(--sticker-edge) p-[3px] card-photo-mask">
+            <span className="block size-full starsea-sky card-photo-mask" />
+          </span>
+        </span>
+      ),
+    },
+    {
+      name: "tooltip-surface",
+      sample: <span className="tooltip-surface px-3 py-1.5 type-caption">{m.filter()}</span>,
+    },
     { name: "popup-surface", sample: <span className="h-16 w-24 popup-surface" /> },
     { name: "modal-surface", sample: <span className="h-16 w-24 modal-surface" /> },
+    {
+      name: "modal-backdrop",
+      sample: (
+        <span className="grid h-16 w-24 place-items-center rounded-xl bg-card contain-[paint]">
+          <SiteMark className="size-10" />
+          <span className="modal-backdrop" />
+        </span>
+      ),
+    },
   ];
   return (
     <Section title={m.design_journal()}>
-      <div className="grid grid-cols-2 gap-3 @xl/page:grid-cols-5 @6xl/page:grid-cols-10">
+      <div className="grid grid-cols-2 gap-4 @lg/page:grid-cols-3 @2xl/page:grid-cols-5">
         {effects.map(({ name, sample }) => (
           <figure
             key={name}
             className="flex min-w-0 flex-col items-center gap-2 text-center wrap-anywhere"
           >
-            <div className="grid min-h-18 min-w-0 place-items-center">{sample}</div>
+            <div aria-hidden="true" className="grid min-h-18 min-w-0 place-items-center">
+              {sample}
+            </div>
             <figcaption className="font-mono text-xs text-muted-foreground">{name}</figcaption>
           </figure>
         ))}
@@ -71,24 +111,46 @@ function Journal() {
 
 function Typography() {
   const samples = [
-    ["font-heading text-3xl font-bold", m.site_name()],
-    ["font-heading text-lg font-semibold", m.nav_plants()],
-    ["text-sm", m.home_tagline()],
-    ["text-xs text-muted-foreground", m.notice_published_at()],
-    ["text-sm tabular-nums", "0123456789"],
+    ["type-page", m.site_name()],
+    ["type-section", m.nav_plants()],
+    ["type-title", m.plant_series()],
+    ["type-name", m.seeds()],
+    ["type-body", m.home_tagline()],
+    ["type-reading", m.notice_data()],
+    ["type-caption", m.notice_published_at()],
+    ["type-body tabular-nums", "0123456789"],
   ];
   return (
     <Section title={m.design_typography()}>
-      <dl className="grid gap-3">
+      <dl className="grid items-baseline gap-x-10 gap-y-3 @3xl/page:grid-cols-2">
         {samples.map(([style, example]) => (
           <div
             key={style}
-            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 wrap-anywhere"
+            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 wrap-anywhere @sm/page:flex-nowrap"
           >
-            <dt className="order-last font-mono text-xs text-muted-foreground">{style}</dt>
+            <dt className="order-last shrink-0 font-mono text-xs text-muted-foreground">{style}</dt>
             <dd className={style}>{example}</dd>
           </div>
         ))}
+        <div className="flex flex-wrap items-baseline justify-between gap-2 type-body">
+          <dt className="order-last font-mono text-xs text-muted-foreground">inline-link</dt>
+          <dd>
+            <Link to="/plants" className="inline-link">
+              {m.nav_plants()}
+            </Link>
+          </dd>
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 type-body">
+          <dt className="order-last font-mono text-xs text-muted-foreground">inline-hint</dt>
+          <dd>
+            <QuoteTooltip
+              label={m.price_varies_hint()}
+              lines={[m.price_ingredient_formula(), m.price_dish_formula(), m.price_rounding()]}
+            >
+              {m.price_varies()}
+            </QuoteTooltip>
+          </dd>
+        </div>
       </dl>
     </Section>
   );
@@ -103,28 +165,31 @@ function Geometry() {
     "rounded-xl",
     "rounded-2xl",
     "rounded-3xl",
-    "rounded-4xl",
   ];
   return (
     <Section title={m.design_geometry()}>
-      <div className="flex flex-wrap gap-4">
-        {gaps.map((gap) => (
-          <div key={gap} className="flex flex-col items-center gap-2">
-            <div className={`flex ${gap}`}>
-              <span className="h-8 w-4 rounded-sm bg-secondary" />
-              <span className="h-8 w-4 rounded-sm bg-secondary" />
+      <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+        <div className="flex flex-wrap gap-4">
+          {gaps.map((gap) => (
+            <div key={gap} className="flex flex-col items-center gap-2">
+              <div className={`flex ${gap}`}>
+                <span className="h-8 w-4 rounded-sm bg-muted" />
+                <span className="h-8 w-4 rounded-sm bg-muted" />
+              </div>
+              <code className="text-xs text-muted-foreground">{gap}</code>
             </div>
-            <code className="text-xs text-muted-foreground">{gap}</code>
-          </div>
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-3">
-        {corners.map((corner) => (
-          <div key={corner} className="flex flex-col items-center gap-2">
-            <span className={`size-14 bg-muted ring-1 ring-border ring-inset ${corner}`} />
-            <code className="text-xs text-muted-foreground">{corner.slice("rounded-".length)}</code>
-          </div>
-        ))}
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-3">
+          {corners.map((corner) => (
+            <div key={corner} className="flex flex-col items-center gap-2">
+              <span className={`size-14 bg-muted ring-1 ring-border ring-inset ${corner}`} />
+              <code className="text-xs text-muted-foreground">
+                {corner.slice("rounded-".length)}
+              </code>
+            </div>
+          ))}
+        </div>
       </div>
     </Section>
   );
@@ -133,12 +198,10 @@ function Geometry() {
 export function Theme() {
   return (
     <>
-      <Journal />
       <Colors />
-      <div className="grid gap-6 @4xl/page:grid-cols-2">
-        <Typography />
-        <Geometry />
-      </div>
+      <Typography />
+      <Geometry />
+      <Journal />
     </>
   );
 }

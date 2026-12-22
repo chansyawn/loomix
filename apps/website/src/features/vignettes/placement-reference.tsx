@@ -12,7 +12,7 @@ export function VignettePlacementRules({
       {rules.map(({ id, label, targets }, index) => (
         <li
           key={`${id}-${index}`}
-          className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card px-3 py-2 text-sm wrap-anywhere"
+          className="flex min-w-0 flex-col gap-1 card-surface p-3 type-body wrap-anywhere"
         >
           <span className="font-medium">{label}</span>
           {targets.length > 0 && (

@@ -81,7 +81,7 @@ function HeaderBreadcrumb({ activePath, pageTitle, detailTitle, ReturnLink }: Na
             align="start"
             size="sm"
             aria-label={m.breadcrumb()}
-            className="max-h-(--available-height) w-fit min-w-40 overflow-y-auto overscroll-contain"
+            className="w-fit min-w-40"
           >
             {group && <p className={cn(pathRow, "text-muted-foreground")}>{group.title}</p>}
             {ReturnLink && (

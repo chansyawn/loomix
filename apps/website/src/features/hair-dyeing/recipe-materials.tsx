@@ -10,7 +10,7 @@ import { flowersForRarity } from "./query";
 export function CandidateShades({ group }: { group: DyeGroup }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs text-muted-foreground">
+      <span className="type-caption text-muted-foreground">
         {m.color_candidate_count({ count: group.swatches.length })}
       </span>
       <div className="flex flex-wrap gap-1">
@@ -34,11 +34,7 @@ export function FlowerList({ children }: { children: ReactNode }) {
 }
 
 export function ResultCount({ count }: { count: number }) {
-  return (
-    <small className="text-xs font-normal text-muted-foreground">
-      {m.variety_count({ count })}
-    </small>
-  );
+  return <small className="type-caption text-muted-foreground">{m.variety_count({ count })}</small>;
 }
 
 export function MaterialGroup({
@@ -52,7 +48,7 @@ export function MaterialGroup({
 }) {
   return (
     <div className="min-w-0 only:col-span-full">
-      <Heading className="mb-2 text-sm font-semibold">
+      <Heading className="mb-2 type-name">
         {m.dye_match({ color: tag })} <ResultCount count={flowers.length} />
       </Heading>
       <FlowerList>
