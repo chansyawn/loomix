@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vite-plus/test";
-import { compactGrid, gridGeometry, gridRow, wideGrid } from "./grid-layout";
+import { compactGrid, gridGeometry, gridRow, itemGrid, wideGrid } from "./grid-layout";
 
 describe("collection grid geometry", () => {
+  it.each([2, 3, 4, 5, 6, 7, 8])("fits %i item columns at their minimum width", (columns) => {
+    const size = { heightRem: 10.75 };
+    const cardWidth = columns === 2 ? 120 : 136;
+    const width = columns * cardWidth + (columns - 1) * 16;
+    expect(gridGeometry(width - 1, itemGrid, size, 16).columns).toBe(columns - 1);
+    expect(gridGeometry(width, itemGrid, size, 16)).toEqual({
+      columns,
+      cardWidth,
+      gap: 16,
+      rowHeight: 172,
+    });
+  });
+
   it.each([
     [100, 1],
     [255, 1],
@@ -70,11 +83,17 @@ describe("collection grid geometry", () => {
     expect(result.rowHeight).toBeCloseTo(150 * 0.75 + 65);
   });
 
-  it("keeps fixed artwork and captions aligned when the grid changes columns", () => {
+  it("keeps item rows aligned from two columns to the eight-column limit", () => {
     const size = { heightRem: 10.75 };
-    expect(gridGeometry(320, compactGrid, size, 16).rowHeight).toBe(172);
-    expect(gridGeometry(992, compactGrid, size, 16).rowHeight).toBe(172);
-    expect(gridGeometry(992, compactGrid, size, 20).rowHeight).toBe(215);
+    expect(gridGeometry(320, itemGrid, size, 16).rowHeight).toBe(172);
+    expect(gridGeometry(1232, itemGrid, size, 16)).toEqual({
+      columns: 8,
+      cardWidth: 140,
+      gap: 16,
+      rowHeight: 172,
+    });
+    expect(gridGeometry(1800, itemGrid, size, 16).columns).toBe(8);
+    expect(gridGeometry(992, itemGrid, size, 20).rowHeight).toBe(215);
   });
 
   it("groups partial final rows without losing records", () => {

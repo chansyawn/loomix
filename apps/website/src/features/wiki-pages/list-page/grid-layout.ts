@@ -6,6 +6,13 @@ export interface GridLayout {
 
 export type CardSize = { aspectRatio: number; captionHeightRem: number } | { heightRem: number };
 
+export const itemGrid: GridLayout = {
+  breakpoints: [256, 440, 592, 744, 896, 1048, 1200],
+  className:
+    "grid grid-cols-1 gap-4 @min-[256px]:grid-cols-2 @min-[440px]:grid-cols-3 @min-[592px]:grid-cols-4 @min-[744px]:grid-cols-5 @min-[896px]:grid-cols-6 @min-[1048px]:grid-cols-7 @min-[1200px]:grid-cols-8",
+  virtualRowClassName: "grid-rows-[auto_auto_1fr] *:row-span-3 *:grid-rows-subgrid",
+};
+
 export const compactGrid: GridLayout = {
   breakpoints: [256, 488, 656, 824, 992, 1160],
   className:

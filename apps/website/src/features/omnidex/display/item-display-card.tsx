@@ -3,7 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import { EntryLink, linkPressProps } from "@/features/entry-relations/links";
 import { cn } from "@/ui/lib/utils";
 import { Skeleton } from "@/ui/components/skeleton";
-import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
+import { itemGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import type { OmnidexEntrySummary } from "../data/entry";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { itemLocation, type ItemDestination } from "../entry-location";
@@ -11,15 +11,11 @@ import { rarityNames } from "./rarity";
 import { cardSubtitle } from "./display-values";
 import { ResourceImage } from "@/features/resources/resource-image";
 
-const itemGrid = {
-  ...compactGrid,
-  virtualRowClassName: "grid-rows-[auto_auto_1fr] *:row-span-3 *:grid-rows-subgrid",
-};
 const cardHeightRem = (showSubtitle: boolean) => (showSubtitle ? 10.75 : 9.5);
 const stageClass = "relative isolate grid h-26 grid-cols-1 grid-rows-1 place-items-center";
 const artworkClass = cn(
   cardLift,
-  "h-[94%] max-w-full motion-safe:duration-160 motion-safe:ease-out motion-safe:group-focus-visible:-translate-y-1 motion-safe:group-pressed:-translate-y-px",
+  "h-[90%] max-w-full motion-safe:duration-165 motion-safe:ease-out motion-safe:group-focus-visible:-translate-y-1 motion-safe:group-pressed:-translate-y-px",
 );
 
 export function ItemDisplayCard({
@@ -53,7 +49,7 @@ export function ItemDisplayCard({
       <span aria-hidden="true" className={stageClass}>
         <span
           data-rarity={rarity}
-          className="item-display-base motion-safe:transition-transform motion-safe:duration-190 motion-safe:ease-out motion-safe:group-hover:rotate-7 motion-safe:group-focus-visible:rotate-7"
+          className="item-display-base motion-safe:group-hover:item-display-bloom motion-safe:group-focus-visible:item-display-bloom"
         />
         {item.card ? (
           <CardFaceImage

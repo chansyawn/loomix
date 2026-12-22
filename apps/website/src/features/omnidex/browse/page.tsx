@@ -98,7 +98,11 @@ export function OmnidexPage({
           renderCard={(record) => (
             <ItemDisplayCard
               item={record}
-              imageSize={record.kind === "roadUnlock" ? "compact" : "default"}
+              imageSize={
+                record.kind === "roadUnlock" || record.kind === "utilityItem"
+                  ? "compact"
+                  : "default"
+              }
               subtitle={itemKindLabels[record.kind]()}
             />
           )}

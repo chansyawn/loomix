@@ -30,8 +30,13 @@ import { Section } from "./section";
 
 async function loadRarityExamples() {
   const { data } = await loadMiscellaneous();
-  const items = [...data.items, ...data.utilities];
-  return rarityNames.map((_, rarity) => items.find((item) => item.rarity === rarity && item.image));
+  const examples = [
+    ...data.items.map((item) => ({ item })),
+    ...data.utilities.map((item) => ({ item, imageSize: "compact" as const })),
+  ];
+  return rarityNames.map((_, rarity) =>
+    examples.find(({ item }) => item.rarity === rarity && item.image),
+  );
 }
 
 function RarityExamples() {
@@ -41,14 +46,14 @@ function RarityExamples() {
     <div className="@container">
       <div className={grid.className}>
         {rarityNames.map((name, rarity) => {
-          const item = examples?.status === "ready" && examples.value[rarity];
+          const example = examples?.status === "ready" && examples.value[rarity];
           return (
             <div key={rarity} className="min-w-0">
               <div className="mb-2 flex items-center justify-center gap-2 wrap-anywhere">
                 <RarityMarker rarity={rarity} />
                 {name()}
               </div>
-              {item && <ItemDisplayCard item={item} />}
+              {example && <ItemDisplayCard {...example} />}
               {examples?.status === "loading" && card}
             </div>
           );

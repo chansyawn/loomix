@@ -14,15 +14,24 @@
 }
 
 @utility item-display-base {
-  --tint-weight: 29%;
+  --base-weight: 20%;
+  --tint-weight: calc(var(--base-weight) + var(--bloom-boost, 0%));
   position: absolute;
-  width: min(100%, 7.75rem);
-  height: 90%;
-  mask: url("../../../assets/omnidex/item-base.svg") center / 100% 100% no-repeat;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  mask: url("../../../assets/omnidex/item-base.svg") center / contain no-repeat;
   background-color: color-mix(in srgb, var(--tint) var(--tint-weight), var(--background));
 
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 265ms cubic-bezier(0.23, 0.84, 0.37, 1.42),
+      background-color 165ms ease-out,
+      opacity 165ms ease-out;
+  }
+
   @variant dark {
-    --tint-weight: 37%;
+    --base-weight: 23%;
   }
 
   &:not([data-rarity]) {
@@ -46,13 +55,20 @@
   }
 
   &[data-rarity="4"] {
+    --base-weight: 64%;
     background: url("../../../assets/omnidex/item-base-prismatic.svg") center / 100% 100% no-repeat;
     filter: saturate(1.24);
+    opacity: var(--tint-weight);
 
     @variant dark {
-      opacity: 0.74;
+      --base-weight: 34%;
     }
   }
+}
+
+@utility item-display-bloom {
+  --bloom-boost: 4%;
+  transform: rotate(4deg) scale(1.065);
 }
 
 @utility prismatic-shine {
