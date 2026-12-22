@@ -36,7 +36,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-32 popup-surface overflow-x-hidden overflow-y-auto p-1 data-closed:overflow-hidden",
+            "z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-32 popup-surface scroll-py-1 overflow-x-hidden overflow-y-auto p-1 data-closed:overflow-hidden",
             className,
           )}
           {...props}
@@ -114,9 +114,9 @@ function DropdownMenuSubTrigger({
 
 function DropdownMenuSubContent({
   align = "start",
-  alignOffset = -3,
+  alignOffset = -4,
   side = "right",
-  sideOffset = 0,
+  sideOffset = 8,
   className,
   ...props
 }: React.ComponentProps<typeof DropdownMenuContent>) {

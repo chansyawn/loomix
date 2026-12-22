@@ -1,11 +1,9 @@
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { useHydrated } from "@tanstack/react-router";
-import { InfoIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
-import { SidebarToolButton } from "@/features/site-shell/sidebar-tool-button";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/ui/components/dialog";
+import { DialogContent, DialogTitle } from "@/ui/components/dialog";
 import { cn } from "@/ui/lib/utils";
 import { linkPressProps, textLinkClass } from "@/features/entry-relations/links";
 import { datasetPath } from "@/features/resources/datasets";
@@ -126,28 +124,28 @@ export function SiteNoticeFooter() {
   );
 }
 
-export function SiteNoticeDialog() {
+export function SiteNoticeDialogContent({
+  finalFocus,
+}: Pick<ComponentProps<typeof DialogContent>, "finalFocus">) {
   return (
-    <Dialog>
-      <DialogTrigger render={<SidebarToolButton label={m.site_notice()} />}>
-        <InfoIcon aria-hidden="true" />
-      </DialogTrigger>
-      <DialogContent className="grid-rows-[auto_minmax(0,1fr)] overflow-hidden sm:max-w-150">
-        <DialogTitle>{m.site_notice()}</DialogTitle>
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label={m.site_notice()}
-          className="flex flex-col gap-6 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          <div className="flex flex-col gap-2 text-sm/relaxed">
-            <AboutSite />
-          </div>
-          <ClientData />
-          <OpenData />
-          <SiteRights />
+    <DialogContent
+      finalFocus={finalFocus}
+      className="grid-rows-[auto_minmax(0,1fr)] overflow-hidden sm:max-w-150"
+    >
+      <DialogTitle>{m.site_notice()}</DialogTitle>
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={m.site_notice()}
+        className="flex flex-col gap-6 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <div className="flex flex-col gap-2 text-sm/relaxed">
+          <AboutSite />
         </div>
-      </DialogContent>
-    </Dialog>
+        <ClientData />
+        <OpenData />
+        <SiteRights />
+      </div>
+    </DialogContent>
   );
 }

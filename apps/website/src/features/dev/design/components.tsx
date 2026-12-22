@@ -35,6 +35,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import { Overlays } from "./overlays";
 import { OverflowExamples } from "./overflow";
+import { ScrollExamples } from "./scroll";
 import { Section } from "./section";
 
 const variants = ["default", "primary", "destructive"] as const;
@@ -269,6 +270,7 @@ export function Components() {
           <TagLink name={m.nav_plants()} destination={{ to: "/plants" }} />
         </div>
       </Section>
+      <ScrollExamples />
       <Overlays description={inputNames}>{inputs}</Overlays>
       <OverflowExamples />
     </>

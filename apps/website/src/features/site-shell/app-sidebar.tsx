@@ -1,16 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { XIcon } from "lucide-react";
-import GithubIcon from "@/assets/icons/github.svg?react";
 import { m } from "@/paraglide/messages.js";
 import { linkPressProps } from "@/features/entry-relations/links";
-import { InstallAppButton, useAppInstall } from "@/features/install-app/install-app-button";
-import { LocaleSwitch } from "@/features/localization/locale-switch";
+import { useAppInstall } from "@/features/install-app/app-install";
 import { SiteMark } from "@/features/site-info/site-mark";
-import { SiteNoticeDialog } from "@/features/site-info/site-notice";
-import { ThemeModeButton } from "@/features/theme/theme-mode-button";
 import { navigationGroups, homeItem, primaryNavigation } from "./navigation";
 import { ScrollableMenu } from "./scrollable-menu";
-import { SidebarToolButton } from "./sidebar-tool-button";
+import { SidebarTools } from "./sidebar-tools";
 import { Button } from "@/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import { Sidebar, useSidebar } from "./sidebar";
@@ -99,30 +95,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
           </div>
         ))}
       </ScrollableMenu>
-      <div data-sidebar="footer" className="py-2">
-        <div
-          data-sidebar="tools"
-          className="flex items-center justify-between group-data-collapsed/sidebar:flex-col group-data-collapsed/sidebar:gap-1"
-        >
-          <LocaleSwitch />
-          <ThemeModeButton />
-          {appInstall && <InstallAppButton {...appInstall} />}
-          <SiteNoticeDialog />
-          <SidebarToolButton
-            label="GitHub"
-            nativeButton={false}
-            render={
-              <a
-                href="https://github.com/chansyawn/loomix"
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            <GithubIcon aria-hidden="true" />
-          </SidebarToolButton>
-        </div>
-      </div>
+      <SidebarTools appInstall={appInstall} />
     </Sidebar>
   );
 }

@@ -1,0 +1,120 @@
+@utility scroll-arrow {
+  color: var(--muted-foreground);
+
+  &:is(:hover, :focus-visible) {
+    color: var(--foreground);
+  }
+}
+
+@utility scroll-edge {
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  pointer-events: none;
+
+  [data-scroll-left] &[data-scroll-edge="left"],
+  [data-scroll-right] &[data-scroll-edge="right"],
+  [data-scroll-up] &[data-scroll-edge="up"],
+  [data-scroll-down] &[data-scroll-edge="down"] {
+    visibility: visible;
+
+    & > button {
+      pointer-events: auto;
+    }
+  }
+}
+
+@utility scroll-edge-vertical {
+  z-index: 1;
+  width: 100%;
+  height: --spacing(9);
+  background: linear-gradient(
+    var(--fade-direction),
+    var(--scroll-surface) --spacing(6),
+    transparent
+  );
+
+  &[data-scroll-edge="up"] {
+    --fade-direction: to bottom;
+    top: 0;
+    align-self: start;
+  }
+
+  &[data-scroll-edge="down"] {
+    --fade-direction: to top;
+    bottom: 0;
+    align-self: end;
+  }
+}
+
+@utility scroll-strip-item {
+  --item-start: var(--scroll-edge);
+  --item-end: var(--scroll-edge);
+  max-width: calc(100cqw - var(--item-start) - var(--item-end) - --spacing(2));
+
+  &:first-child {
+    --item-start: 0px;
+  }
+
+  &:last-child {
+    --item-end: 0px;
+  }
+}
+
+@utility scroll-strip {
+  --scroll-edge: --spacing(8);
+  --strip-start: 0px;
+  --strip-end: 0px;
+  position: relative;
+  min-width: 0;
+
+  &[data-scroll-left] {
+    --strip-start: var(--scroll-edge);
+  }
+
+  &[data-scroll-right] {
+    --strip-end: var(--scroll-edge);
+  }
+
+  &:has(> [data-scroll-viewport]:focus-visible) {
+    @apply control-focus rounded-md;
+    outline-offset: -2px;
+  }
+
+  & > [data-scroll-edge] {
+    position: absolute;
+    inset-block: 0;
+    z-index: 1;
+    width: var(--scroll-edge);
+
+    &[data-scroll-edge="left"] {
+      left: 0;
+    }
+
+    &[data-scroll-edge="right"] {
+      right: 0;
+    }
+  }
+
+  & > [data-scroll-viewport] {
+    @apply flex scrollbar-none overflow-x-auto outline-none;
+    scroll-padding-inline: calc(var(--scroll-edge) + --spacing(1));
+
+    & > * {
+      @apply relative flex w-max shrink-0 p-1;
+    }
+  }
+
+  &:is([data-scroll-left], [data-scroll-right]) > [data-scroll-viewport] {
+    clip-path: inset(
+      0 max(0px, var(--strip-end) - --spacing(2)) 0 max(0px, var(--strip-start) - --spacing(2))
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent calc(var(--strip-start) - --spacing(2)),
+      black var(--strip-start),
+      black calc(100% - var(--strip-end)),
+      transparent calc(100% - var(--strip-end) + --spacing(2))
+    );
+  }
+}

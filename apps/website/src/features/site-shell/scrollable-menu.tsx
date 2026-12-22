@@ -1,71 +1,82 @@
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
-import { Button } from "@/ui/components/button";
+import { ScrollButton } from "@/ui/components/scroll-button";
+import { scrollBehavior, useScrollEdges } from "@/ui/hooks/use-scroll-edges";
 
-function observeMenuScroll(content: HTMLDivElement) {
-  const updateEdges = () => {
-    const { scrollTop, scrollHeight, clientHeight } = content;
-    content.toggleAttribute("data-scroll-up", scrollTop > 1);
-    content.toggleAttribute("data-scroll-down", scrollHeight - clientHeight - scrollTop > 1);
-  };
-
-  const observer = new ResizeObserver(() => {
-    content.querySelector('[aria-current="page"]')?.scrollIntoView({
-      block: "nearest",
-      behavior: "instant",
-    });
-    updateEdges();
-  });
-  observer.observe(content);
-  observer.observe(content.firstElementChild!);
-  content.addEventListener("scroll", updateEdges);
-  return () => {
-    observer.disconnect();
-    content.removeEventListener("scroll", updateEdges);
-  };
+function revealMenuItem(menu: HTMLElement, item: Element | null) {
+  if (!item || item.closest("[data-scroll-edge]")) return;
+  const bounds = menu.getBoundingClientRect();
+  const entry = item.getBoundingClientRect();
+  const inset = Math.min(
+    Number.parseFloat(getComputedStyle(menu).scrollPaddingTop),
+    Math.max(0, (bounds.height - entry.height) / 2),
+  );
+  const top = entry.top - bounds.top - inset;
+  const bottom = entry.bottom - bounds.bottom + inset;
+  if (top < 0 || bottom > 0) menu.scrollTop += top < 0 ? top : bottom;
 }
 
-function MenuScrollButton({ direction }: { direction: "up" | "down" }) {
-  const up = direction === "up";
-  const Icon = up ? ChevronUpIcon : ChevronDownIcon;
-  return (
-    <div data-menu-scroll={direction}>
-      <Button
-        iconOnly
-        size="sm"
-        aria-label={up ? m.sidebar_scroll_up() : m.sidebar_scroll_down()}
-        onClick={(event) => {
-          const menu = event.currentTarget.closest<HTMLElement>('[data-sidebar="content"]');
-          if (menu) menu.scrollBy({ top: (up ? -1 : 1) * menu.clientHeight * 0.5 });
-        }}
-      >
-        <Icon aria-hidden="true" className="size-5" strokeWidth={2.5} />
-      </Button>
-    </div>
-  );
+function menuArea(viewport: HTMLDivElement) {
+  return {
+    axis: "y" as const,
+    viewport,
+    observe: [viewport.firstElementChild!],
+    measure() {
+      revealMenuItem(
+        viewport,
+        viewport.querySelector(":focus-visible") ?? viewport.querySelector('[aria-current="page"]'),
+      );
+      return viewport.scrollHeight - viewport.clientHeight;
+    },
+  };
 }
 
 export function ScrollableMenu({
   activePath,
   children,
 }: {
-  activePath: string;
+  activePath?: string;
   children: ReactNode;
 }) {
   const menu = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => observeMenuScroll(menu.current!), [activePath]);
+  useScrollEdges(menu, menuArea);
+  useLayoutEffect(() => {
+    const viewport = menu.current;
+    if (viewport) revealMenuItem(viewport, viewport.querySelector('[aria-current="page"]'));
+  }, [activePath]);
+
+  function scrollPage(direction: 1 | -1) {
+    const viewport = menu.current;
+    if (viewport) {
+      viewport.scrollBy({
+        top: direction * viewport.clientHeight * 0.5,
+        behavior: scrollBehavior(),
+      });
+    }
+  }
 
   return (
     <div
       data-sidebar="content"
       ref={menu}
-      className="no-scrollbar flex min-h-0 flex-1 flex-col motion-safe:scroll-smooth"
+      tabIndex={-1}
+      role="region"
+      aria-label={m.navigation()}
+      className="no-scrollbar flex min-h-0 flex-1 flex-col rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      onFocus={({ currentTarget, target }) => {
+        if (target !== currentTarget && target.matches(":focus-visible")) {
+          revealMenuItem(currentTarget, target);
+        }
+      }}
     >
       <div className="grid shrink-0 grid-cols-1 *:col-start-1 *:row-start-1">
-        <MenuScrollButton direction="up" />
+        <ScrollButton direction="up" label={m.sidebar_scroll_up()} onClick={() => scrollPage(-1)} />
         <div className="flex flex-col gap-3 py-1">{children}</div>
-        <MenuScrollButton direction="down" />
+        <ScrollButton
+          direction="down"
+          label={m.sidebar_scroll_down()}
+          onClick={() => scrollPage(1)}
+        />
       </div>
     </div>
   );

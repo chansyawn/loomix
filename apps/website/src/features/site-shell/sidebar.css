@@ -35,9 +35,8 @@ aside[data-sidebar="sidebar"] {
 [data-sidebar="sidebar"][data-mobile="true"] {
   --menu-inset: 0.5rem;
   --popover-backing: var(--sidebar-edge);
-  width: 18rem;
+  width: min(18rem, 100% - 2rem);
   inset-block: calc(env(safe-area-inset-top) + 0.5rem) calc(env(safe-area-inset-bottom) + 0.5rem);
-  min-width: min(17rem, calc(100% - 2rem));
   padding: 0 0.5rem 0 env(safe-area-inset-left);
 
   &::after {
@@ -75,7 +74,7 @@ aside[data-sidebar="sidebar"] {
   padding-inline: calc(var(--menu-inset) + 1px);
 }
 
-[data-sidebar="tools"] > :is(button, a) {
+[data-sidebar="footer"] > :is(button, a) {
   flex-shrink: 1;
   width: 2.5rem;
   height: 2.5rem;
@@ -98,63 +97,16 @@ aside[data-sidebar="sidebar"]:not([data-collapsed]) [data-sidebar="label"] {
 }
 
 [data-sidebar="content"] {
-  --menu-fade: 2rem;
+  --scroll-surface: var(--sidebar);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 75%, var(--sidebar));
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scroll-padding-block: var(--menu-fade);
+  scroll-padding-block: --spacing(9);
   margin-bottom: 0.5rem;
-}
 
-[data-menu-scroll] {
-  position: sticky;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-  height: var(--menu-fade);
-  background: linear-gradient(var(--fade-direction), var(--sidebar) 30%, transparent);
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 120ms,
-    visibility 120ms;
-
-  > button {
-    width: 2.5rem;
-    color: var(--foreground);
-    opacity: 0.75;
-
-    &::before {
-      display: none;
-    }
-
-    &:is(:hover, :focus-visible) {
-      color: var(--control-selected);
-      opacity: 1;
-    }
-  }
-}
-
-[data-menu-scroll="up"] {
-  --fade-direction: to bottom;
-  top: 0;
-  align-self: start;
-}
-
-[data-menu-scroll="down"] {
-  --fade-direction: to top;
-  bottom: 0;
-  align-self: end;
-  align-items: end;
-}
-
-[data-scroll-up] [data-menu-scroll="up"],
-[data-scroll-down] [data-menu-scroll="down"] {
-  visibility: visible;
-  opacity: 1;
-
-  > button {
-    pointer-events: auto;
+  & [data-scroll-edge] {
+    @apply scroll-edge-vertical;
+    position: sticky;
   }
 }
 
@@ -199,7 +151,7 @@ aside[data-sidebar="sidebar"]:not([data-collapsed]) [data-sidebar="label"] {
 }
 
 [data-sidebar="menu-button"] > svg,
-[data-sidebar="tools"] > :is(button, a) > svg {
+[data-sidebar="footer"] > :is(button, a) > svg {
   width: 1.125rem;
   height: 1.125rem;
 }

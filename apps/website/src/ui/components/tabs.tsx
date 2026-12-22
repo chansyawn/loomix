@@ -1,7 +1,7 @@
-import { useEffect, useImperativeHandle, useRef, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cn } from "cn";
-import { revealHorizontalItem } from "../lib/reveal-horizontal-item";
+import { ScrollStrip } from "./scroll-strip";
 
 export function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
   return (
@@ -13,65 +13,26 @@ export function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
   );
 }
 
-export function TabsList({ className, ref, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
-  const listRef = useRef<HTMLDivElement>(null);
-  useImperativeHandle(ref, () => listRef.current!, []);
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const revealCurrent = () => {
-      const tab =
-        list.querySelector<HTMLElement>('[role="tab"]:focus-visible') ??
-        list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-      if (tab) revealHorizontalItem(tab);
-    };
-    const resize = new ResizeObserver(revealCurrent);
-    resize.observe(list);
-    for (const tab of list.children) resize.observe(tab);
-
-    const changes = new MutationObserver((records) => {
-      for (const record of records) {
-        if (record.target !== list) continue;
-        for (const tab of record.removedNodes) if (tab instanceof Element) resize.unobserve(tab);
-        for (const tab of record.addedNodes) if (tab instanceof Element) resize.observe(tab);
-      }
-      revealCurrent();
-    });
-    changes.observe(list, { childList: true, subtree: true, attributeFilter: ["aria-selected"] });
-    return () => {
-      resize.disconnect();
-      changes.disconnect();
-    };
-  }, []);
-
+export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
   return (
-    <TabsPrimitive.List
-      ref={listRef}
-      data-slot="tabs-list"
-      className={cn(
-        "relative -mx-1 inline-flex w-fit max-w-[calc(100%+0.5rem)] shrink-0 items-center gap-1 p-1 data-horizontal:scroll-px-3 data-horizontal:scrollbar-none data-horizontal:overflow-x-auto data-horizontal:scroll-fade-3 data-horizontal:supports-[animation-timeline:scroll()]:scroll-fade-x data-vertical:flex-col data-vertical:items-stretch",
-        className,
-      )}
-      {...props}
-    />
+    <ScrollStrip
+      label={props["aria-label"]}
+      className={cn("-mx-1 w-fit max-w-[calc(100%+0.5rem)] shrink-0", className)}
+    >
+      <TabsPrimitive.List
+        data-slot="tabs-list"
+        className="items-center gap-1 data-vertical:flex-col data-vertical:items-stretch"
+        {...props}
+      />
+    </ScrollStrip>
   );
 }
 
-export function TabsTrigger({ className, onClick, onFocus, ...props }: TabsPrimitive.Tab.Props) {
+export function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn("control-action flex-none data-vertical:justify-start", className)}
-      onFocus={(event) => {
-        if (event.currentTarget.matches(":focus-visible"))
-          revealHorizontalItem(event.currentTarget);
-        onFocus?.(event);
-      }}
-      onClick={(event) => {
-        revealHorizontalItem(event.currentTarget);
-        onClick?.(event);
-      }}
       {...props}
     />
   );

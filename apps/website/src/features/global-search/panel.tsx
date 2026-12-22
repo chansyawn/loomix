@@ -35,26 +35,32 @@ export function SearchPanel({
     <Tabs
       className="min-h-0 min-w-0"
       value={scope}
+      onKeyDown={(event) => {
+        if (
+          event.key !== "Escape" &&
+          event.target instanceof Element &&
+          event.target.closest('[data-slot="scroll-strip"]')
+        ) {
+          event.stopPropagation();
+        }
+      }}
+      onClick={(event) => {
+        if (
+          event.detail > 0 &&
+          event.target instanceof Element &&
+          event.target.closest('[data-slot="scroll-strip"]')
+        ) {
+          input.current?.focus({ preventScroll: true });
+        }
+      }}
       onValueChange={(value) => {
         const next = scopes.find((item) => item === value);
         if (next) setScope(next);
       }}
     >
-      <TabsList
-        aria-label={m.search_scope()}
-        activateOnFocus
-        onKeyDown={(event) => {
-          if (event.key !== "Escape") event.stopPropagation();
-        }}
-      >
+      <TabsList aria-label={m.search_scope()} activateOnFocus>
         {scopes.map((value) => (
-          <TabsTrigger
-            key={value}
-            value={value}
-            onClick={(event) => {
-              if (event.detail > 0) input.current?.focus({ preventScroll: true });
-            }}
-          >
+          <TabsTrigger key={value} value={value}>
             {scopeLabels[value]()}
           </TabsTrigger>
         ))}

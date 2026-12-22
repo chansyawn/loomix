@@ -1,0 +1,35 @@
+import { Link } from "@tanstack/react-router";
+import { TagLink } from "@/features/entry-relations/links";
+import { omnidexNavigation } from "@/features/omnidex/list-navigation";
+import { ScrollableMenu } from "@/features/site-shell/scrollable-menu";
+import { ScrollStrip } from "@/ui/components/scroll-strip";
+import { Section } from "./section";
+
+export function ScrollExamples() {
+  const { title, items } = omnidexNavigation;
+  return (
+    <Section title="ScrollStrip · ScrollButton">
+      <div className="flex max-w-64 flex-col gap-3">
+        <ScrollStrip label={title} tabIndex={0} className="-mx-1">
+          <div className="items-center gap-2">
+            {items.map(({ to, title }) => (
+              <TagLink key={to} name={title} destination={{ to }} />
+            ))}
+          </div>
+        </ScrollStrip>
+        <div data-sidebar="sidebar" className="flex h-44 flex-col rounded-xl px-2 pt-2">
+          <ScrollableMenu>
+            <div data-sidebar="group">
+              {items.map(({ to, title, icon: Icon }) => (
+                <Link key={to} to={to} data-sidebar="menu-button">
+                  <Icon aria-hidden="true" className="shrink-0" strokeWidth={2.3} />
+                  <span className="truncate">{title}</span>
+                </Link>
+              ))}
+            </div>
+          </ScrollableMenu>
+        </div>
+      </div>
+    </Section>
+  );
+}

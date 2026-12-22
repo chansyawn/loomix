@@ -19,7 +19,7 @@
     }
   }
 
-  & [data-slot="tabs-list"] {
+  & [data-slot="tabs"] > [data-slot="scroll-strip"] {
     position: sticky;
     inset-inline-start: 0;
     max-width: calc(100cqw + --spacing(2));
@@ -108,13 +108,9 @@
   padding-inline-start: calc(var(--table-first-width) - var(--table-edge));
   pointer-events: none;
 
-  & > span {
+  & [data-scroll-edge] {
     position: relative;
-    display: grid;
-    place-items: center;
     width: var(--table-edge);
-    visibility: hidden;
-    color: var(--muted-foreground);
 
     &::before {
       content: "";
@@ -124,12 +120,12 @@
     }
   }
 
-  & [data-table-scroll="left"]::before {
+  & [data-scroll-edge="left"]::before {
     right: --spacing(-2);
     background: linear-gradient(to right, var(--muted) var(--table-edge), transparent);
   }
 
-  & [data-table-scroll="right"] {
+  & [data-scroll-edge="right"] {
     background: var(--background);
     box-shadow: var(--table-inset) 0 var(--background);
 
@@ -140,17 +136,7 @@
     }
   }
 
-  .table-region:has(thead :focus-visible) & [data-table-scroll]::before {
+  .table-region:has(thead :focus-visible) & [data-scroll-edge]::before {
     inset-inline: 0;
-  }
-
-  [data-scroll-left] & [data-table-scroll="left"],
-  [data-scroll-right] & [data-table-scroll="right"] {
-    visibility: visible;
-    pointer-events: auto;
-
-    & > button:is(:hover, :focus-visible) {
-      color: var(--foreground);
-    }
   }
 }

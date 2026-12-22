@@ -7,6 +7,7 @@ import { scrollViewport } from "./use-scroll-geometry";
 function revealTableFocus({ currentTarget, target }: FocusEvent<HTMLDivElement>) {
   if (
     target !== currentTarget &&
+    !target.closest("[data-scroll-edge]") &&
     target.matches(":focus-visible") &&
     currentTarget.contains(target)
   ) {
