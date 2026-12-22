@@ -1,12 +1,17 @@
 import { useLayoutEffect, useRef, type FocusEvent, type ReactNode } from "react";
 import { Table, TableHeader } from "@/ui/components/table";
-import { tableScrollId } from "@/features/site-shell/page-scroll";
-import { useTableViewport } from "./table-scroll";
+import { anchorScrollTop } from "@/features/site-shell/page-scroll";
+import { TableScrollControls } from "./table-scroll";
+import { scrollViewport } from "./use-scroll-geometry";
 
 function revealTableFocus({ currentTarget, target }: FocusEvent<HTMLDivElement>) {
-  if (!target.matches(":focus-visible") || !currentTarget.contains(target)) return;
-  if (target.closest("td:not(:first-child), th:not(:first-child)")) {
-    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (
+    target !== currentTarget &&
+    target.matches(":focus-visible") &&
+    currentTarget.contains(target)
+  ) {
+    const heading = target.closest("thead th:not(:first-child)");
+    (heading ?? target).scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 }
 
@@ -28,45 +33,45 @@ export function ResultsTable({
   children: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
-  const setViewport = useTableViewport();
   const previousKey = useRef(resultKey);
   const firstWidth = `min(${columns[0]?.width ?? 0}px, 48cqw)`;
+  const available = `100cqw - ${firstWidth}`;
   useLayoutEffect(() => {
-    if (!label || !setViewport) return;
-    setViewport(container.current);
-    return () => setViewport(null);
-  }, [label, setViewport]);
-  useLayoutEffect(() => {
-    if (previousKey.current !== resultKey && container.current) container.current.scrollTop = 0;
+    const element = container.current;
+    const viewport = scrollViewport(element);
+    if (previousKey.current !== resultKey && element && viewport) {
+      viewport.scrollTop = Math.min(viewport.scrollTop, anchorScrollTop(viewport, element));
+    }
     previousKey.current = resultKey;
   }, [resultKey]);
-  const containerProps = {
-    ref: container,
-    onFocus: revealTableFocus,
-    className:
-      "@container min-h-40 flex-1 scroll-pt-10 scroll-pe-5 overflow-auto scrollbar-gutter-stable focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-scroll-right:mask-r-from-[calc(100%-1.25rem)]",
-    "data-scroll-restoration-id": tableScrollId,
-    role: "region",
-    "aria-label": regionLabel,
-    tabIndex: label ? 0 : undefined,
-  };
   return (
-    <Table
-      containerProps={containerProps}
-      aria-label={label}
-      aria-rowcount={rowCount === undefined ? undefined : rowCount + 1}
-      variant="results"
+    <div
+      ref={container}
+      onFocus={revealTableFocus}
+      className="table-region"
+      role="region"
+      aria-label={regionLabel}
+      tabIndex={label ? 0 : undefined}
     >
-      <colgroup>
-        {columns.map(({ id, width }, index) => (
-          <col
-            key={id}
-            style={{ width: index === 0 ? firstWidth : `min(${width}px, 100cqw - ${firstWidth})` }}
-          />
-        ))}
-      </colgroup>
-      <TableHeader className="sticky top-0 z-20">{header}</TableHeader>
-      {children}
-    </Table>
+      {label && <TableScrollControls />}
+      <Table
+        containerProps={{ className: "overflow-visible" }}
+        className="w-[100cqw]"
+        aria-label={label}
+        aria-rowcount={rowCount === undefined ? undefined : rowCount + 1}
+        variant="results"
+      >
+        <colgroup>
+          {columns.map(({ id, width }, index) => {
+            if (index === 0) return <col key={id} style={{ width: firstWidth }} />;
+            const limit =
+              index === columns.length - 1 ? available : `${available} - var(--table-edge)`;
+            return <col key={id} style={{ width: `min(${width}px, ${limit})` }} />;
+          })}
+        </colgroup>
+        <TableHeader className="sticky top-0 z-20">{header}</TableHeader>
+        {children}
+      </Table>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import { WifiOffIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { loadMiscellaneous } from "@/features/miscellaneous/data";
 import { prepareNameSearch } from "@/features/name-search/matcher";
 import {
@@ -22,12 +22,12 @@ import { ResultsTableSkeleton } from "@/features/wiki-pages/list-page/loading";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { listControls } from "@/features/wiki-pages/list-page/sort";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
-import { ListContent } from "@/features/wiki-pages/list-page/table-scroll";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
+import { cn } from "@/ui/lib/utils";
 import { Section } from "./section";
 
 async function loadRarityExamples() {
@@ -74,6 +74,32 @@ async function loadPlants() {
   return data;
 }
 
+function ListExample({
+  layout,
+  loading = false,
+  children,
+}: {
+  layout: ListLayout;
+  loading?: boolean;
+  children: ReactNode;
+}) {
+  const table = layout === "table";
+  return (
+    <div
+      className={table ? "-mx-1 max-h-[min(30rem,70svh)] overflow-auto" : "contents"}
+      data-scroll-restoration-id={table ? "design-table" : undefined}
+    >
+      <div
+        className={cn("@container min-w-0", table && "px-1")}
+        aria-busy={loading || undefined}
+        aria-label={loading ? m.loading() : undefined}
+      >
+        <div className={cn("flex flex-col gap-4", table && "table-track")}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
 function PlantList({
   data,
   layout,
@@ -91,7 +117,7 @@ function PlantList({
     setQuery((previous) => ({ ...previous, [key]: values }));
   const chips = listFilterChips(groups, query, onFilter);
   return (
-    <ListContent>
+    <ListExample layout={layout}>
       <ListToolbar
         summary={{ total, chips, onClear: clearFilters }}
         title={title}
@@ -113,37 +139,31 @@ function PlantList({
           />
         }
       />
-      <div className={layout === "table" ? "flex h-96 min-w-0 flex-col" : "@container"}>
-        <ListResults
-          layout={layout}
-          resultKey={JSON.stringify([layout, query])}
-          rows={rows}
-          columns={plantsTableColumns("items", data)}
-          getRowId={(row) => String(row.id)}
-          label={m.table_title({ title: m.plant_items() })}
-          sorting={sorting}
-          grid={grid}
-          virtualCardSize={virtualCardSize}
-          renderCard={(row) =>
-            "classificationTags" in row && (
-              <PlantsCard item={row} showHarvest={query.sort.startsWith("harvestCount-")} />
-            )
-          }
-          empty={<ListEmpty title={m.plant_items()} onClear={clear} />}
-        />
-      </div>
-    </ListContent>
+      <ListResults
+        layout={layout}
+        resultKey={JSON.stringify([layout, query])}
+        rows={rows}
+        columns={plantsTableColumns("items", data)}
+        getRowId={(row) => String(row.id)}
+        label={m.table_title({ title: m.plant_items() })}
+        sorting={sorting}
+        grid={grid}
+        virtualCardSize={virtualCardSize}
+        renderCard={(row) =>
+          "classificationTags" in row && (
+            <PlantsCard item={row} showHarvest={query.sort.startsWith("harvestCount-")} />
+          )
+        }
+        empty={<ListEmpty title={m.plant_items()} onClear={clear} />}
+      />
+    </ListExample>
   );
 }
 
 function Loading({ layout }: { layout: ListLayout }) {
   const { title, searchLabel, options, card, grid } = listPresentation("items");
   return (
-    <div
-      className="@container flex min-w-0 flex-col gap-4"
-      aria-busy="true"
-      aria-label={m.loading()}
-    >
+    <ListExample layout={layout} loading>
       <ListToolbar
         title={title}
         searchLabel={searchLabel}
@@ -153,7 +173,7 @@ function Loading({ layout }: { layout: ListLayout }) {
         summary={{ total: null, selectedCount: 0 }}
       />
       {layout === "table" ? (
-        <div aria-hidden="true" className="flex h-96 min-w-0 flex-col">
+        <div aria-hidden="true" className="contents">
           <ResultsTableSkeleton
             columns={plantsTableColumns("items")}
             sort={{ value: "original", options }}
@@ -166,7 +186,7 @@ function Loading({ layout }: { layout: ListLayout }) {
           ))}
         </div>
       )}
-    </div>
+    </ListExample>
   );
 }
 

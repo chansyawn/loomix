@@ -45,7 +45,7 @@ export function ColumnHeading({
       aria-sort={sorted ? (sorted.desc ? "descending" : "ascending") : undefined}
     >
       {companion ? (
-        <span className="inline-flex max-w-full items-center gap-1">
+        <span data-heading-fields="" className="inline-flex max-w-full items-center gap-1">
           {heading(column)}
           <span aria-hidden="true">{companion.separator}</span>
           {heading(companion)}

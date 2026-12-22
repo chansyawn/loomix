@@ -1,5 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
+export function scrollViewport(element: Element | null) {
+  return element?.closest<HTMLDivElement>("[data-scroll-restoration-id]");
+}
+
 export function useScrollGeometry<T extends HTMLElement>() {
   const container = useRef<T>(null);
   const [geometry, setGeometry] = useState<{
@@ -12,7 +16,7 @@ export function useScrollGeometry<T extends HTMLElement>() {
 
   useLayoutEffect(() => {
     const element = container.current;
-    const scrollElement = element?.closest<HTMLDivElement>("[data-scroll-restoration-id]");
+    const scrollElement = scrollViewport(element);
     if (!element || !scrollElement) return;
     const measure = () => {
       const rect = element.getBoundingClientRect();

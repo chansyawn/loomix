@@ -2,7 +2,7 @@ import { useLayoutEffect, type ReactNode } from "react";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { TableBody, TableRow } from "@/ui/components/table";
-import { tableScrollId } from "@/features/site-shell/page-scroll";
+import { pageScrollId } from "@/features/site-shell/page-scroll";
 import { useScrollGeometry } from "./use-scroll-geometry";
 
 export function VirtualTableBody<T extends { id: string | number }>({
@@ -17,7 +17,9 @@ export function VirtualTableBody<T extends { id: string | number }>({
   "use no memo";
   const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
   const estimate = geometry?.rowHeight || 64;
-  const restore = useElementScrollRestoration({ id: tableScrollId });
+  const restore = useElementScrollRestoration({
+    id: geometry?.scrollElement.dataset.scrollRestorationId ?? pageScrollId,
+  });
   const virtual = rows.length > 50;
   const scrollMargin = geometry?.scrollMargin ?? 0;
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({

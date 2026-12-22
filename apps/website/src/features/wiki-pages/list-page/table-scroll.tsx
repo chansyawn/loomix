@@ -1,65 +1,46 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { createContext, use, useLayoutEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { tableScrollTarget } from "./table-geometry";
-
-const TableViewport = createContext<{
-  viewport: HTMLDivElement | null;
-  setViewport: (element: HTMLDivElement | null) => void;
-} | null>(null);
-
-export function ListContent({ children }: { children: ReactNode }) {
-  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
-  return (
-    <TableViewport value={{ viewport, setViewport }}>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">{children}</div>
-    </TableViewport>
-  );
-}
-
-export function useTableViewport() {
-  return use(TableViewport)?.setViewport;
-}
-
-function scrollColumns(viewport: HTMLDivElement, direction: 1 | -1) {
-  const widths = Array.from(
-    viewport.querySelectorAll("thead th"),
-    (heading) => heading.getBoundingClientRect().width,
-  );
-  viewport.scrollTo({
-    left: tableScrollTarget(widths, viewport.clientWidth, viewport.scrollLeft, direction),
-    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-  });
-}
+import { scrollViewport } from "./use-scroll-geometry";
 
 export function TableScrollControls() {
-  const viewport = use(TableViewport)?.viewport;
-  const [edges, setEdges] = useState({ left: false, right: false });
+  const group = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const table = viewport?.querySelector("table");
-    const first = table?.querySelector("th");
-    if (!viewport || !table || !first) return;
+    const controls = group.current;
+    const region = controls?.parentElement;
+    const table = region?.querySelector("table");
+    const first = table?.tHead?.rows[0]?.cells[0];
+    const viewport = scrollViewport(controls);
+    if (!controls || !region || !table || !first || !viewport) return;
     let limit = 0;
-    let previous: typeof edges | undefined;
+    let previousLeft = false;
+    let previousRight = false;
     const update = () => {
-      const { scrollLeft } = viewport;
-      const left = scrollLeft > 1;
-      const right = limit - scrollLeft > 1;
-      if (previous?.left === left && previous.right === right) return;
-      previous = { left, right };
-      viewport.toggleAttribute("data-scroll-left", left);
-      viewport.toggleAttribute("data-scroll-right", right);
-      setEdges(previous);
+      const left = viewport.scrollLeft > 1;
+      const right = limit - viewport.scrollLeft > 1;
+      if (left === previousLeft && right === previousRight) return;
+      previousLeft = left;
+      previousRight = right;
+      const focused = controls.querySelector(":focus-visible")?.parentElement?.dataset.tableScroll;
+      if ((focused === "left" && !left) || (focused === "right" && !right)) {
+        region.focus({ preventScroll: true });
+      }
+      region.toggleAttribute("data-scroll-left", left);
+      region.toggleAttribute("data-scroll-right", right);
     };
     const measure = () => {
-      limit = viewport.scrollWidth - viewport.clientWidth;
-      viewport.style.scrollPaddingInlineStart = first.offsetWidth + "px";
-      viewport.style.scrollPaddingTop = first.offsetHeight + "px";
+      limit = table.offsetWidth - controls.offsetWidth;
+      region.toggleAttribute("data-horizontal-scroll", limit > 1);
+      region.style.setProperty("--table-viewport-height", viewport.clientHeight + "px");
+      region.style.setProperty("--table-first-width", first.offsetWidth + "px");
+      region.style.setProperty("--table-heading-height", first.offsetHeight + "px");
       update();
     };
     const observer = new ResizeObserver(measure);
     observer.observe(viewport);
+    observer.observe(controls);
     observer.observe(table);
     observer.observe(first);
     measure();
@@ -68,30 +49,48 @@ export function TableScrollControls() {
       observer.disconnect();
       viewport.removeEventListener("scroll", update);
     };
-  }, [viewport]);
-  if (!viewport || (!edges.left && !edges.right)) return null;
+  }, []);
+
+  function scrollColumns(direction: 1 | -1) {
+    const controls = group.current;
+    const table = controls?.parentElement?.querySelector("table");
+    const viewport = scrollViewport(controls);
+    if (!controls || !table?.tHead || !viewport) return;
+    const widths = Array.from(
+      table.tHead.querySelectorAll("th"),
+      (heading) => heading.getBoundingClientRect().width,
+    );
+    const edge = controls.lastElementChild?.getBoundingClientRect().width ?? 0;
+    viewport.scrollTo({
+      left: tableScrollTarget(widths, controls.clientWidth, viewport.scrollLeft, direction, edge),
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
+
   return (
-    <div className="ms-auto flex shrink-0 gap-1">
-      <Button
-        iconOnly
-        size="sm"
-        disabled={!edges.left}
-        aria-label={m.table_scroll_left()}
-        title={m.table_scroll_left()}
-        onClick={() => scrollColumns(viewport, -1)}
-      >
-        <ChevronLeftIcon aria-hidden="true" />
-      </Button>
-      <Button
-        iconOnly
-        size="sm"
-        disabled={!edges.right}
-        aria-label={m.table_scroll_right()}
-        title={m.table_scroll_right()}
-        onClick={() => scrollColumns(viewport, 1)}
-      >
-        <ChevronRightIcon aria-hidden="true" />
-      </Button>
+    <div ref={group} className="table-scroll-controls">
+      <span data-table-scroll="left">
+        <Button
+          iconOnly
+          size="sm"
+          aria-label={m.table_scroll_left()}
+          title={m.table_scroll_left()}
+          onClick={() => scrollColumns(-1)}
+        >
+          <ChevronLeftIcon aria-hidden="true" className="size-5" strokeWidth={2.5} />
+        </Button>
+      </span>
+      <span data-table-scroll="right">
+        <Button
+          iconOnly
+          size="sm"
+          aria-label={m.table_scroll_right()}
+          title={m.table_scroll_right()}
+          onClick={() => scrollColumns(1)}
+        >
+          <ChevronRightIcon aria-hidden="true" className="size-5" strokeWidth={2.5} />
+        </Button>
+      </span>
     </div>
   );
 }

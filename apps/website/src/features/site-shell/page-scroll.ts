@@ -1,6 +1,4 @@
 export const pageScrollId = "wiki-content";
-export const tableScrollId = "wiki-table";
-export const tableScrollSelector = `[data-scroll-restoration-id="${tableScrollId}"]`;
 export const pageScrollSelector = `[data-scroll-restoration-id="${pageScrollId}"]`;
 
 export function findPageScroll(element: Element | null) {

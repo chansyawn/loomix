@@ -3,6 +3,23 @@
   --sidebar-width-icon: 3rem;
 }
 
+@utility page-scroll {
+  &:has([data-wide-page] [data-horizontal-scroll]) {
+    align-self: center;
+    width: calc(100% - var(--sidebar-offset, 0px));
+    max-width: var(--container-7xl);
+    border-inline: --spacing(3) solid transparent;
+
+    @media (width >= 48rem) {
+      border-inline-width: --spacing(5);
+    }
+
+    & > div {
+      padding-inline: --spacing(1);
+    }
+  }
+}
+
 @media (width >= 48rem) {
   [data-slot="sidebar-inset"] {
     --paper-edge-depth: 1.5px;

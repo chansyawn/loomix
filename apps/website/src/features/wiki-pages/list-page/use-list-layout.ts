@@ -1,4 +1,4 @@
-import { pageScrollSelector, tableScrollSelector } from "@/features/site-shell/page-scroll";
+import { pageScrollSelector } from "@/features/site-shell/page-scroll";
 import type { LocalPreference } from "@/lib/local-preference";
 import { usePreferenceValue } from "@/lib/use-preference";
 
@@ -20,7 +20,6 @@ export function useLayoutControls<Layout extends string>(
     layout,
     onLayoutChange: (next: Layout) => {
       document.querySelector(pageScrollSelector)?.scrollTo(0, 0);
-      document.querySelector(tableScrollSelector)?.scrollTo(0, 0);
       store.set(next);
       update({ layout: next }, true);
     },

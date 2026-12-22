@@ -10,7 +10,7 @@ import { monitoringPath } from "@/features/monitoring/path";
 import { markResourcePhase } from "@/features/monitoring/trace-resource";
 import { prepareRouteSearch } from "@/features/name-search/matcher";
 import { hydratePageViews } from "@/features/resources/page-view";
-import { tableScrollSelector, pageScrollSelector } from "@/features/site-shell/page-scroll";
+import { pageScrollSelector } from "@/features/site-shell/page-scroll";
 import { m } from "@/paraglide/messages.js";
 import { routeTree } from "./routeTree.gen";
 
@@ -45,7 +45,7 @@ export function getRouter() {
       }
     }),
     scrollRestoration: true,
-    scrollToTopSelectors: [pageScrollSelector, tableScrollSelector],
+    scrollToTopSelectors: [pageScrollSelector],
     defaultPreload: "intent",
     defaultStaleTime: Infinity,
     defaultPreloadStaleTime: Infinity,

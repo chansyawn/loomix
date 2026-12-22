@@ -38,7 +38,7 @@
 
 本地偏好和设备环境只影响展示时，保持服务端和浏览器首次渲染的结构一致。优先用 CSS 适配，依赖本地存储或平台信息的状态由[根文档](src/app/root-document.tsx)在首次绘制前初始化。验收时延迟客户端脚本加载，对照接管前后的图标、文字和布局。
 
-[站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动，仅在表格或操作面板需要独立滚动时使用 `fill` 占满可用高度。
+[站点布局](src/features/site-shell/site-layout.tsx)负责导航、安全区和页面滚动。列表与工具共用[页面框架](src/features/wiki-pages/page-frame.tsx)和[页签](src/features/wiki-pages/page-tabs.tsx)。默认让内容随页面滚动。表格由[列表页](src/features/wiki-pages/list-page/page.tsx)选用 `wide`，让表头和首列相对同一个页面滚动区域定位。需要独立滚动的工具面板使用 `fill` 占满可用高度。
 
 `pendingComponent` 应能在页面分包到达前显示。复用[列表加载态](src/features/wiki-pages/list-page/loading.tsx)、[详情布局](src/features/wiki-pages/detail-page/layout.tsx)或工具页框架，与正文共享尺寸配置，避免引入完整业务页面。无数据、加载失败和页面不存在使用[公共页面状态](src/features/wiki-pages/page-states.tsx)。
 

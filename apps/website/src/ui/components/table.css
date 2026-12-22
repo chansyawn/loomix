@@ -7,23 +7,25 @@
     background: var(--background);
   }
 
-  & [data-slot="table-row"] {
+  & tr[data-slot="table-row"] {
     background: transparent;
   }
 
   & [data-slot="table-row"] > :first-child {
     position: sticky;
-    inset-inline-start: 0;
+    inset-inline-start: var(--table-inset, 0px);
     z-index: 1;
   }
 
   & thead th {
     background: var(--muted);
+    border-bottom: --spacing(1) solid var(--background);
     color: var(--muted-foreground);
     white-space: normal;
     overflow-wrap: anywhere;
     hyphens: auto;
     padding-block: --spacing(1);
+    height: --spacing(11);
   }
 
   & thead th:first-child {
@@ -40,7 +42,24 @@
   }
 
   & thead th:last-child {
+    border-bottom-color: transparent;
+    background-clip: padding-box;
     border-radius: 0 var(--radius-lg) var(--radius-xl) 0;
+  }
+
+  & :is(a, button, [tabindex]) {
+    scroll-margin: --spacing(1);
+    scroll-margin-inline: calc(var(--table-inset, 0px) + --spacing(1));
+  }
+
+  & tbody :is(a, button, [tabindex]) {
+    scroll-margin-top: calc(var(--table-heading-height, --spacing(11)) + --spacing(1));
+  }
+
+  & :is(td, th):not(:first-child) :is(a, button, [tabindex]) {
+    scroll-margin-inline-start: calc(
+      var(--table-inset, 0px) + var(--table-first-width, 0px) + --spacing(1)
+    );
   }
 
   & tbody [data-slot="table-row"] {
@@ -48,17 +67,37 @@
   }
 
   & tbody [data-slot="table-cell"] {
-    background: var(--row-fill, transparent);
+    position: relative;
+    isolation: isolate;
     border-bottom: 1px dashed var(--border);
     padding-block: --spacing(1);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 3px 0;
+      z-index: -1;
+      background: var(--row-fill, transparent);
+      pointer-events: none;
+    }
+
+    &:first-child::before {
+      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    }
+
+    &:last-child::before {
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
   }
 
   [data-scroll-left] & tbody [data-slot="table-cell"]:first-child {
-    background: var(--row-fill, var(--background));
+    background: var(--background);
   }
 
   [data-scroll-left] & thead th:first-child,
   [data-scroll-left] & tbody [data-slot="table-cell"]:first-child {
+    box-shadow: calc(-1 * var(--table-inset, 0px)) 0 var(--background);
+
     &::after {
       content: "";
       position: absolute;

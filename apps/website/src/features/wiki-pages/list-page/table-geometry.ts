@@ -3,9 +3,11 @@ export function tableScrollTarget(
   viewportWidth: number,
   scrollLeft: number,
   direction: 1 | -1,
+  endInset = 0,
 ) {
   const [fixed = 0, ...columns] = widths;
-  const page = Math.max(0, viewportWidth - fixed);
+  const available = Math.max(0, viewportWidth - fixed);
+  const page = Math.max(0, available - endInset);
   let offset = 0;
   let target = scrollLeft;
   for (const width of columns) {
@@ -15,7 +17,7 @@ export function tableScrollTarget(
     }
     offset += width;
   }
-  const edge = direction === 1 ? Math.max(0, offset - page) : 0;
+  const edge = direction === 1 ? Math.max(0, offset - available) : 0;
   if (Math.abs(edge - scrollLeft) <= page + 1) return edge;
   return target === scrollLeft ? scrollLeft + direction * page * 0.9 : target;
 }
