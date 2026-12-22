@@ -190,10 +190,10 @@ export function RelationItemContent({
           <span
             className={cn(
               "text-xs text-muted-foreground",
-              (layout === "default" || layout === "popover") && "block",
+              (layout === "default" || layout === "popover" || layout === "table") && "block",
             )}
           >
-            {note}
+            {layout === "table" ? <OverflowText lines={1}>{note}</OverflowText> : note}
           </span>
         </>
       )}

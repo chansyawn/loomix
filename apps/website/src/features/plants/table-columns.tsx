@@ -4,18 +4,17 @@ import { displayValues } from "@/features/omnidex/display/display-values";
 import { RelatedItemsCell } from "@/features/omnidex/related-items-cell";
 import type { PlantsTab } from "./data";
 import {
-  nameWithRarityColumn,
-  omnidexColumnWidths,
-  omnidexNameColumn,
   MembershipCell,
-} from "@/features/omnidex/table-columns";
+  memberCountColumn,
+  membershipColumn,
+} from "@/features/omnidex/collection-columns";
+import { omnidexNameColumn } from "@/features/omnidex/table-columns";
 import {
   MissingCell,
-  TextListCell,
+  textListColumn,
   textColumn,
   type ListColumn,
 } from "@/features/wiki-pages/list-page/table-columns";
-import { indexMembership } from "@/features/omnidex/data/membership";
 import { seedSeries } from "./model";
 import type { View } from "./search";
 import { HarvestCell } from "./harvest-cell";
@@ -23,7 +22,6 @@ import { HarvestCell } from "./harvest-cell";
 export type PlantsRow = PlantsTab["rows"][number];
 
 function harvestColumn(view: Exclude<View, "stocks">): ListColumn<PlantsRow> {
-  const widths = omnidexColumnWidths();
   return {
     id: "harvestCount",
     header: m.harvest_count_short(),
@@ -31,7 +29,7 @@ function harvestColumn(view: Exclude<View, "stocks">): ListColumn<PlantsRow> {
       view === "seeds"
         ? undefined
         : { id: "flowerColors", header: m.label_flower_color(), separator: "/" },
-    width: view === "series" ? widths.relation : widths.attribute,
+    width: view === "series" ? "relation" : "attribute",
     cell: (record) =>
       "stockCategory" in record ? null : (
         <HarvestCell
@@ -42,7 +40,7 @@ function harvestColumn(view: Exclude<View, "stocks">): ListColumn<PlantsRow> {
   };
 }
 
-function seedsColumn(width: number): ListColumn<PlantsRow> {
+function seedsColumn(width: "relation" | "long"): ListColumn<PlantsRow> {
   return {
     id: "seeds",
     header: m.seeds(),
@@ -53,16 +51,15 @@ function seedsColumn(width: number): ListColumn<PlantsRow> {
 }
 
 function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
-  const widths = omnidexColumnWidths();
   const groups = data?.series ?? [];
   const products = new Map(data?.products.map((product) => [product.id, product]));
   const complete = groups.every((group) => group.plantIds !== null);
   return [
-    omnidexNameColumn<PlantsRow>(),
+    omnidexNameColumn<PlantsRow>({ showRarity: false }),
     {
       id: "products",
       header: m.related_plants(),
-      width: widths.relations,
+      width: "long",
       cell: (record) =>
         "productIds" in record ? (
           <RelatedItemsCell
@@ -74,7 +71,7 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
     {
       id: "series",
       header: m.belongs_to_series(),
-      width: widths.attribute,
+      width: "attribute",
       cell: (record) =>
         "productIds" in record ? (
           <MembershipCell
@@ -89,43 +86,28 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
 }
 
 function itemTableColumns(data?: PlantsTab<"items">): ListColumn<PlantsRow>[] {
-  const widths = omnidexColumnWidths();
   const groups = data?.series ?? [];
-  const memberships = indexMembership(groups, (group) => group.plantIds);
-  const complete = groups.every((group) => group.plantIds !== null);
   return [
-    nameWithRarityColumn<PlantsRow>(),
-    textColumn("originGalaxy", m.label_growing_region(), widths.short, (record) =>
+    omnidexNameColumn<PlantsRow>(),
+    textColumn("originGalaxy", m.label_growing_region(), "short", (record) =>
       "classificationTags" in record ? displayValues(record.originGalaxy) : null,
     ),
     harvestColumn("items"),
-    textColumn("category", m.category(), widths.short, (record) =>
+    textColumn("category", m.category(), "short", (record) =>
       "classificationTags" in record ? record.classificationTags.at(-1)?.label : null,
     ),
-    {
-      id: "series",
-      header: m.belongs_to_series(),
-      width: widths.attribute,
-      cell: (record) => (
-        <MembershipCell
-          noun={m.search_series()}
-          groups={memberships.get(record.id) ?? []}
-          complete={complete}
-        />
-      ),
-    },
-    seedsColumn(widths.relation),
+    membershipColumn("plant", groups, (group) => group.plantIds),
+    seedsColumn("relation"),
   ];
 }
 
 function stockTableColumns(): ListColumn<PlantsRow>[] {
-  const widths = omnidexColumnWidths();
   return [
-    nameWithRarityColumn<PlantsRow>(),
+    omnidexNameColumn<PlantsRow>(),
     {
       id: "harvest",
       header: m.harvestable(),
-      width: widths.relation,
+      width: "relation",
       cell: (record) =>
         "stockCategory" in record && record.harvest ? (
           <RelatedItemsCell label={m.harvestable()} items={[record.harvest]} />
@@ -133,40 +115,24 @@ function stockTableColumns(): ListColumn<PlantsRow>[] {
           <MissingCell />
         ),
     },
-    textColumn("category", m.category(), widths.attribute, (record) =>
+    textColumn("category", m.category(), "attribute", (record) =>
       "stockCategory" in record ? stockCategoryLabel(record.stockCategory) : null,
     ),
   ];
 }
 
 function seriesTableColumns(): ListColumn<PlantsRow>[] {
-  const widths = omnidexColumnWidths();
   return [
-    nameWithRarityColumn<PlantsRow>(),
-    textColumn("members", m.label_about_members(), widths.attribute, (record) =>
-      "memberCount" in record ? record.memberCount : null,
+    omnidexNameColumn<PlantsRow>(),
+    memberCountColumn((record) => ("memberCount" in record ? record.memberCount : null)),
+    textListColumn("galaxies", m.label_growing_region(), "short", (record) =>
+      "galaxies" in record ? record.galaxies : null,
     ),
-    {
-      id: "galaxies",
-      header: m.label_growing_region(),
-      width: widths.short,
-      cell: (record) =>
-        "galaxies" in record && (
-          <TextListCell
-            label={m.label_growing_region()}
-            values={record.galaxies.map(({ label }) => label)}
-          />
-        ),
-    },
     harvestColumn("series"),
-    {
-      id: "categories",
-      header: m.category(),
-      width: widths.attribute,
-      cell: (record) =>
-        "categories" in record && <TextListCell label={m.category()} values={record.categories} />,
-    },
-    seedsColumn(widths.relations),
+    textListColumn("categories", m.category(), "attribute", (record) =>
+      "categories" in record ? record.categories : null,
+    ),
+    seedsColumn("long"),
   ];
 }
 

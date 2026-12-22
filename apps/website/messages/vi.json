@@ -326,6 +326,8 @@
   "strength": "Sức Mạnh hồi phục",
   "minimum": "Tối thiểu",
   "maximum": "Tối đa",
+  "minimum_short": "Min",
+  "maximum_short": "Max",
   "dish_unlock_category": "Học cách làm món ăn trong danh mục chỉ định",
   "dish_chance": "Ở cấp độ nấu ăn {level}, bạn có cơ hội nhận được món này khi nấu {category}. Cơ hội tăng lên ở cấp độ {higher}.",
   "omnidex_group": "Nhóm trong Bộ Sưu Tập",

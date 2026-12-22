@@ -31,8 +31,8 @@ export function effectValues(item: DishItem): Choice[] {
   );
 }
 
-export function effectSummary(values: readonly Choice[]): string | null {
-  return [...new Set(values.map(({ label }) => label))].join(" · ") || null;
+export function effectLabels(values: readonly Choice[]) {
+  return [...new Set(values.map(({ label }) => label))];
 }
 
 export function unlockOption(item: DishItem): Choice | null {

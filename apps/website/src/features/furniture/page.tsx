@@ -30,7 +30,7 @@ export function FurniturePage({
       emptyQuery={emptyQuery}
       hasEntries={data[search.view].length > 0}
       result={queryFurniture(data, search.view, search)}
-      columns={furnitureTableColumns(search.view, data.sets)}
+      columns={furnitureTableColumns(search.view, data)}
       renderCard={(row) =>
         "furnitureType" in row ? (
           <ItemDisplayCard

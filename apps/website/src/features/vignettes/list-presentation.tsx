@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
+import { NameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import {
   numericColumn,
   textColumn,
@@ -24,8 +24,8 @@ export function vignetteColumns(): ListColumn<VignetteSummary>[] {
     {
       id: "name",
       header: m.name(),
-      width: 240,
-      skeleton: <WideNameCellSkeleton />,
+      width: "name",
+      skeleton: <NameCellSkeleton thumbnailSize="wide" />,
       cell: (entry) => (
         <GameplayRelationItem
           variant="table"
@@ -36,8 +36,8 @@ export function vignetteColumns(): ListColumn<VignetteSummary>[] {
         />
       ),
     },
-    textColumn("size", m.size(), 110, (entry) => entry.size),
-    numericColumn("stars", m.star_rank(), 80, (entry) => entry.stars),
-    textColumn("terrain", m.terrain(), 90, (entry) => entry.terrain),
+    numericColumn("stars", m.star_rank(), "short", (entry) => entry.stars),
+    textColumn("size", m.size(), "attribute", (entry) => entry.size),
+    textColumn("terrain", m.terrain(), "attribute", (entry) => entry.terrain),
   ];
 }

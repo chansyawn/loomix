@@ -15,6 +15,9 @@ it("排序字段与表头双向同步，忽略不支持的字段", () => {
     "name-desc",
     "rarity-asc",
     "rarity-desc",
+    "members-desc",
+    "minSize-asc",
+    "maxSize-desc",
     "recipes-asc",
     "recipes-desc",
     "kind-asc",
@@ -24,6 +27,18 @@ it("排序字段与表头双向同步，忽略不支持的字段", () => {
   recordTableSorting("name-asc", defineSort("name").options(), (sort) =>
     expect(sort).toBe("name-desc"),
   ).onChange((previous) => previous.map((sort) => ({ ...sort, desc: true })));
+});
+it("尺寸的两个排序入口各自保留完整名称，未启用的字段不提供排序", () => {
+  const sorting = recordTableSorting(
+    "maxSize-desc",
+    defineSort("minSize", "maxSize").options(),
+    () => {},
+  );
+  expect(sorting.sortLabel("minSize")).toBe("尺寸 (最小值)");
+  expect(sorting.sortLabel("maxSize")).toBe("尺寸 (最大值)");
+  expect(sorting.sortLabel("original")).toBeUndefined();
+  expect(sorting.sortLabel("rarity")).toBeUndefined();
+  expect(sorting.sortLabel("toString")).toBeUndefined();
 });
 it("相同数值保持来源顺序，空值在两个方向都排末尾", () => {
   const rows = [null, 2, 10, 2].map((rarity, index) => ({ name: String(index), rarity }));

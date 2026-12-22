@@ -326,6 +326,8 @@
   "strength": "스태미나 회복량",
   "minimum": "최솟값",
   "maximum": "최댓값",
+  "minimum_short": "최소",
+  "maximum_short": "최대",
   "dish_unlock_category": "지정된 카테고리의 요리 레시피 배우기",
   "dish_chance": "요리 레벨 {level}부터 {category} 조리 시 확률에 따라 획득할 수 있습니다. 레벨 {higher}부터 획득 확률이 증가합니다.",
   "omnidex_group": "만물 아카이브 그룹",

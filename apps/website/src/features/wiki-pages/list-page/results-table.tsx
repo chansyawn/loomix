@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type FocusEvent, type ReactNode } from "react"
 import { Table, TableHeader } from "@/ui/components/table";
 import { anchorScrollTop } from "@/features/site-shell/page-scroll";
 import { TableScrollControls } from "./table-scroll";
+import { listColumnWidths, type ListColumnMetadata } from "./table-columns";
 import { scrollViewport } from "./use-scroll-geometry";
 
 function revealTableFocus({ currentTarget, target }: FocusEvent<HTMLDivElement>) {
@@ -25,7 +26,7 @@ export function ResultsTable({
   header,
   children,
 }: {
-  columns: readonly { id: string; width: number }[];
+  columns: readonly Pick<ListColumnMetadata, "id" | "width">[];
   label?: string;
   regionLabel?: string;
   rowCount?: number;
@@ -35,8 +36,16 @@ export function ResultsTable({
 }) {
   const container = useRef<HTMLDivElement>(null);
   const previousKey = useRef(resultKey);
-  const firstWidth = `min(${columns[0]?.width ?? 0}px, 48cqw)`;
+  const widths = listColumnWidths();
+  const sizes = columns.map(({ id, width }) => ({
+    id,
+    width: typeof width === "number" ? width : widths[width],
+    grow: width === "long",
+  }));
+  const firstWidth = `min(${sizes[0]?.width ?? 0}px, 48cqw)`;
   const available = `100cqw - ${firstWidth}`;
+  const totalWidth = sizes.reduce((sum, column) => sum + column.width, 0);
+  const flexibleColumns = sizes.filter((column) => column.grow).length;
   useLayoutEffect(() => {
     const element = container.current;
     const viewport = scrollViewport(element);
@@ -63,11 +72,14 @@ export function ResultsTable({
         variant="results"
       >
         <colgroup>
-          {columns.map(({ id, width }, index) => {
+          {sizes.map(({ id, width, grow }, index) => {
             if (index === 0) return <col key={id} style={{ width: firstWidth }} />;
             const limit =
               index === columns.length - 1 ? available : `${available} - var(--table-edge)`;
-            return <col key={id} style={{ width: `min(${width}px, ${limit})` }} />;
+            const preferred = grow
+              ? `max(${width}px, ${width}px + (100cqw - ${totalWidth}px) / ${flexibleColumns})`
+              : `${width}px`;
+            return <col key={id} style={{ width: `min(${preferred}, ${limit})` }} />;
           })}
         </colgroup>
         <TableHeader className="sticky top-0 z-20">{header}</TableHeader>

@@ -326,6 +326,8 @@
   "strength": "Strength restored",
   "minimum": "Minimum",
   "maximum": "Maximum",
+  "minimum_short": "Min",
+  "maximum_short": "Max",
   "dish_unlock_category": "Learn a recipe in the specified category",
   "dish_chance": "Starting at cooking level {level}, you may get this dish when you make a dish in the {category} category. The chance increases at level {higher}.",
   "omnidex_group": "Omnidex tab",

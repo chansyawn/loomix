@@ -3,10 +3,6 @@ import { PortraitCard } from "@/features/wiki-pages/list-page/portrait-card";
 import { m } from "@/paraglide/messages.js";
 import type { NeighborSummary } from "./view";
 
-export function galaxyNames(neighbor: NeighborSummary) {
-  return neighbor.galaxies.join(m.list_separator());
-}
-
 const galaxyTones: Partial<Record<number, string>> = { 1: "leaf", 2: "apricot", 3: "aqua" };
 
 export function neighborTone({ stars }: NeighborSummary) {
@@ -27,7 +23,7 @@ export function NeighborCard({
       name={neighbor.name}
       image={neighbor.portrait?.image ?? null}
       backdrop={<span className={`card-swatch ${cardBloom}`} data-tone={neighborTone(neighbor)} />}
-      subtitle={[galaxyNames(neighbor), birthday]}
+      subtitle={[neighbor.galaxies.join(m.list_separator()), birthday]}
     />
   );
 }

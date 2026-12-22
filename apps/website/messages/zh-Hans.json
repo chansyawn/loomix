@@ -326,6 +326,8 @@
   "strength": "恢复力气",
   "minimum": "最小值",
   "maximum": "最大值",
+  "minimum_short": "最小",
+  "maximum_short": "最大",
   "dish_unlock_category": "学会指定类别菜谱",
   "dish_chance": "烹饪等级达到 {level} 级后，制作{category}时有概率获得。{higher} 级时获得概率提升。",
   "omnidex_group": "图鉴分组",

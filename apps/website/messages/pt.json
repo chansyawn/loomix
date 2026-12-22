@@ -326,6 +326,8 @@
   "strength": "Força recuperada",
   "minimum": "Mínimo",
   "maximum": "Máximo",
+  "minimum_short": "Mín.",
+  "maximum_short": "Máx.",
   "dish_unlock_category": "Aprenda uma receita da categoria indicada",
   "dish_chance": "A partir do nível de culinária {level}, há uma chance de obter este prato ao preparar um prato da categoria {category}. A chance aumenta no nível {higher}.",
   "omnidex_group": "Grupo do Omnifólio",

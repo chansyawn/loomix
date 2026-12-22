@@ -326,6 +326,8 @@
   "strength": "Yenilenen güç",
   "minimum": "En az",
   "maximum": "En fazla",
+  "minimum_short": "Min.",
+  "maximum_short": "Maks.",
   "dish_unlock_category": "Belirtilen kategoride bir tarif öğren",
   "dish_chance": "Aşçılık seviyen {level} olduğunda {category} kategorisinde yemek yaparken bu yemeği elde edebilirsin. Bu olasılık {higher}. seviyede artar.",
   "omnidex_group": "Keşif Günlüğü grubu",

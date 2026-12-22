@@ -326,6 +326,8 @@
   "strength": "Wiederhergestellte Kraft",
   "minimum": "Minimum",
   "maximum": "Maximum",
+  "minimum_short": "Min.",
+  "maximum_short": "Max.",
   "dish_unlock_category": "Ein Rezept in der angegebenen Kategorie lernen",
   "dish_chance": "Ab Kochstufe {level} besteht bei der Zubereitung von {category} eine Chance, dieses Gericht zu erhalten. Ab Stufe {higher} steigt die Chance.",
   "omnidex_group": "Omnidex-Gruppe",

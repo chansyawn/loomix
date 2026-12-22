@@ -68,7 +68,7 @@ export function NeighborsPage({
         resultKey={JSON.stringify(search)}
         sorting={sorting}
         rows={results}
-        columns={neighborColumns()}
+        columns={neighborColumns(birthdays)}
         getRowId={(neighbor) => String(neighbor.id)}
         label={m.neighbor_table()}
         grid={grid}

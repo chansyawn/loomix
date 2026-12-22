@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { itemDisplayPresentation } from "../display/item-display-card";
-import { recordColumns } from "../table-columns";
-import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
+import { omnidexNameColumn } from "../table-columns";
+import { textColumn, textListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { itemKindLabels } from "./kinds";
 import type { OmnidexBrowseRow } from "./data";
 
@@ -17,8 +17,10 @@ export function omnidexListPresentation() {
 
 export function omnidexColumns() {
   return [
-    ...recordColumns<OmnidexBrowseRow>(),
-    textColumn<OmnidexBrowseRow>("kind", m.type(), 160, (record) => itemKindLabels[record.kind]()),
+    omnidexNameColumn<OmnidexBrowseRow>(),
+    textColumn<OmnidexBrowseRow>("kind", m.type(), "attribute", (record) =>
+      itemKindLabels[record.kind](),
+    ),
     ...(
       [
         ["colors", m.color()],
@@ -26,7 +28,7 @@ export function omnidexColumns() {
         ["styles", m.style()],
       ] as const
     ).map(([key, label]) =>
-      textColumn<OmnidexBrowseRow>(key, label, 160, (record) => record[key].join(" / ")),
+      textListColumn<OmnidexBrowseRow>(key, label, "attribute", (record) => record[key]),
     ),
   ];
 }

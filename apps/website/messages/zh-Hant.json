@@ -326,6 +326,8 @@
   "strength": "恢復力氣",
   "minimum": "最小值",
   "maximum": "最大值",
+  "minimum_short": "最小",
+  "maximum_short": "最大",
   "dish_unlock_category": "學會指定類別食譜",
   "dish_chance": "烹飪等級達到 {level} 級後，製作{category}時有機率獲得。{higher} 級時獲得機率提升。",
   "omnidex_group": "圖鑑分組",

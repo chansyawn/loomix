@@ -52,8 +52,8 @@
 - **筛选面板**　[筛选面板](src/features/omnidex/filters/filter-panel.tsx)打开时优先展开已选分组。勾选和清除时保持分组、选项位置和滚动位置稳定。组名旁的计数标签可清除该组，底部保留清空全部筛选和查看结果的操作。
 - **结果摘要**　操作栏下方常驻[单行摘要](src/features/wiki-pages/list-page/filter-summary.tsx)，左侧显示结果数，中间的已选条件可以横向滚动，有条件时右侧显示清除按钮。加载、增删条件和结果为空时，列表起始位置保持稳定。标签能独立理解时只显示名称，数值、缺失值和层级分类保留必要的上下文。清除筛选保留搜索词和排序。
 - **混合列表**　对照[搜索缩略图](src/features/global-search/thumbnail.tsx)，统一预留图片区，让名称对齐。物品和友邻用小贴纸，系列优先展示成员图，场景插画保留原比例并沿画面加细描边，工具复用首页的彩色应用图标。缺图时保留空位。
-- **表格**　[结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片都随页面纵向滚动，标题、页签、工具栏和摘要一起滚出，表头到达顶栏下方时吸顶。横向滚动时，首列、页面标题、页签和工具栏保持横向位置。表头的方向按钮按整列翻动。图鉴按内容选用[共享列宽](src/features/omnidex/table-columns.tsx)。正文、加载占位和虚拟滚动估算共用基准行高，只有需要完整对照的内容（如多条报价）才撑开行。
-- **列与排序**　优先把要反复对照的内容放在名称旁。稀有度等辅助信息可放在名称下方，通常不同时出现的属性可合并为一列，同时有值时都要显示。组合表头保留各字段独立的排序入口，只标记当前排序字段和方向。
+- **表格**　[结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片都随页面纵向滚动，标题、页签、工具栏和摘要一起滚出，表头到达顶栏下方时吸顶。横向滚动时，首列、页面标题、页签和工具栏保持横向位置。表头的方向按钮按整列翻动。正文、加载占位和虚拟滚动估算共用基准行高，只有需要完整对照的内容（如多条报价）才撑开行。
+- **列与排序**　按内容选用[共享列宽](src/features/wiki-pages/list-page/table-columns.tsx)，把常用的比较项放在[名称列](src/features/omnidex/table-columns.tsx)旁，稀有度放在名称下方。[集合成员](src/features/omnidex/collection-columns.tsx)等长列表优先使用剩余宽度，数量按完整数据统计。合并相关字段时保留各自的值和排序入口。组合表头为一个排序箭头留位，切换字段时保持表头高度稳定。
 - **网格**　[网格布局](src/features/wiki-pages/list-page/grid-layout.ts)按卡片类型统一列数和间距。同排图片与标题起点对齐，骨架沿用相同的图像区。悬停或键盘聚焦时，主图上浮，色斑向外绽开，文字位置保持稳定。减少动效时用名称变色提示。
 - **卡片文字**　图下先放名称，数量、星级等辅助信息在名称下方单独对齐。[角色卡与宽卡的标题](src/features/wiki-pages/list-page/card-caption.tsx)自然换行。副标题最多选两个便于比较的字段，用「·」分隔，保留数值和单位。省去当前页签已说明的信息，没有内容时不留空行。
 - **贴纸卡片**　[单品](src/features/omnidex/display/item-display-card.tsx)紧凑排列，名称最多两行，路面和道具贴图适当缩小。[角色卡](src/features/wiki-pages/list-page/portrait-card.tsx)展示完整人物。单品和服饰套装的色斑表示稀有度，奇迹使用静态渐变。[友邻](src/features/neighbors/neighbor-card.tsx)按星系配色，星系不明确时用中性底色，文字保留可识别的星系名。

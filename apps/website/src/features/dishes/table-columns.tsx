@@ -1,62 +1,61 @@
 import { m } from "@/paraglide/messages.js";
-import { displayValues } from "@/features/omnidex/display/display-values";
+import type { CollectionMembers } from "@/features/omnidex/data/membership";
+import {
+  collectionMembersColumn,
+  memberCountColumn,
+  membershipColumn,
+} from "@/features/omnidex/collection-columns";
+import { omnidexNameColumn } from "@/features/omnidex/table-columns";
+import type { ResourceState } from "@/features/resources/use-resource";
+import {
+  numericColumn,
+  textColumn,
+  textListColumn,
+  type ListColumn,
+} from "@/features/wiki-pages/list-page/table-columns";
 import type { DishesTab } from "./data";
-import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
-import { numericColumn, textColumn } from "@/features/wiki-pages/list-page/table-columns";
-import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { indexMembership } from "@/features/omnidex/data/membership";
-import { effectSummary, formatTastes } from "./presentation";
-import type { DishView as View } from "./search";
+import { effectLabels, formatTastes } from "./presentation";
+import type { DishView } from "./search";
 
-export type DishesRow = DishesTab<View>["rows"][number];
+export type DishesRow = DishesTab<DishView>["rows"][number];
 type Series = DishesTab<"items">["series"][number];
 
-export function dishesTableColumns(view: View, groups: Series[] = []): ListColumn<DishesRow>[] {
-  const common = recordColumns<DishesRow>();
+export function dishesTableColumns(
+  view: DishView,
+  groups: Series[] = [],
+  members?: ResourceState<CollectionMembers>,
+): ListColumn<DishesRow>[] {
   if (view === "series")
     return [
-      ...common,
-
-      numericColumn("members", m.label_about_members(), 128, (record) =>
-        "memberCount" in record && record.memberCount !== null ? String(record.memberCount) : null,
-      ),
+      omnidexNameColumn<DishesRow>({
+        fallbackImage: (row) => ("preview" in row ? row.preview[0]?.image : undefined),
+      }),
+      memberCountColumn((row) => ("memberCount" in row ? row.memberCount : null)),
+      collectionMembersColumn("dish", members),
     ];
-  const memberships = indexMembership(groups, (group) => group.dishIds);
-  const complete = groups.every((entry) => entry.dishIds !== null);
   return [
-    ...common,
-    numericColumn("strength", m.strength(), 156, (row) =>
+    omnidexNameColumn<DishesRow>(),
+    numericColumn("strength", m.strength(), "attribute", (row) =>
       "strength" in row ? row.strength : null,
     ),
-    textColumn("difficulty", m.difficulty(), 144, (record) =>
-      "difficulty" in record ? (record.difficulty?.label ?? null) : null,
+    textColumn("tastes", m.label_taste(), "short", (row) =>
+      "tastes" in row ? formatTastes(row.tastes) : null,
     ),
-    textColumn("tastes", m.label_taste(), 112, (record) =>
-      "difficulty" in record ? formatTastes(record.tastes) : null,
+    textListColumn("effects", m.special_effects(), "relation", (row) =>
+      "effects" in row ? effectLabels(row.effects) : null,
     ),
-    textColumn("galaxyFlavor", m.label_galactic_flavor(), 160, (record) =>
-      "difficulty" in record ? displayValues(record.galaxyFlavor) : null,
+    textColumn("difficulty", m.difficulty(), "attribute", (row) =>
+      "difficulty" in row ? row.difficulty?.label : null,
     ),
-    textColumn("cookware", m.cookware(), 160, (record) =>
-      "difficulty" in record ? (record.cookware?.label ?? null) : null,
+    textColumn("cookware", m.cookware(), "attribute", (row) =>
+      "cookware" in row ? row.cookware?.label : null,
     ),
-    textColumn("unlockCondition", m.unlock_conditions(), 240, (record) =>
-      "unlock" in record ? (record.unlock?.label ?? "—") : null,
+    textListColumn("galaxyFlavor", m.label_galactic_flavor(), "attribute", (row) =>
+      "galaxyFlavor" in row ? row.galaxyFlavor : null,
     ),
-    textColumn("effects", m.special_effects(), 320, (record) =>
-      "effects" in record ? effectSummary(record.effects) : null,
+    textColumn("unlockCondition", m.unlock_conditions(), "relation", (row) =>
+      "unlock" in row ? row.unlock?.label : null,
     ),
-    {
-      id: "series",
-      header: m.belongs_to_series(),
-      width: 240,
-      cell: (record) => (
-        <MembershipCell
-          noun={m.search_series()}
-          groups={memberships.get(record.id) ?? []}
-          complete={complete}
-        />
-      ),
-    },
+    membershipColumn("dish", groups, (group) => group.dishIds),
   ];
 }

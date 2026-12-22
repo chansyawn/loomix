@@ -8,10 +8,12 @@ export const sortTriggerClass =
 export function SortLabel({
   direction,
   numeric,
+  reserveIcon,
   children,
 }: {
   direction?: "asc" | "desc";
   numeric?: boolean;
+  reserveIcon?: boolean;
   children: ReactNode;
 }) {
   const Icon = direction === "asc" ? ArrowUpIcon : ArrowDownIcon;
@@ -30,7 +32,12 @@ export function SortLabel({
       >
         {children}
       </span>
-      {direction && <Icon aria-hidden="true" className="size-3.5 shrink-0 text-foreground" />}
+      {(direction || reserveIcon) && (
+        <Icon
+          aria-hidden="true"
+          className={cn("size-3.5 shrink-0 text-foreground", !direction && "invisible")}
+        />
+      )}
     </span>
   );
 }

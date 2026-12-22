@@ -100,7 +100,8 @@ export function listSort(sorting: SortingState): ListSort {
 export function tableSortState(sort: ListSort, options: Record<string, string>) {
   return {
     value: tableSorting(sort),
-    canSort: (id: string) => id !== "original" && Object.hasOwn(options, id),
+    sortLabel: (id: string) =>
+      id !== "original" && Object.hasOwn(options, id) ? options[id] : undefined,
   };
 }
 
@@ -109,11 +110,10 @@ export function recordTableSorting(
   options: Record<string, string>,
   onChange: (sort: ListSort) => void,
 ) {
-  const { value, canSort } = tableSortState(sort, options);
+  const state = tableSortState(sort, options);
   return {
-    value,
-    canSort,
+    ...state,
     onChange: (update: SortingState | ((previous: SortingState) => SortingState)) =>
-      onChange(listSort(typeof update === "function" ? update(value) : update)),
+      onChange(listSort(typeof update === "function" ? update(state.value) : update)),
   };
 }

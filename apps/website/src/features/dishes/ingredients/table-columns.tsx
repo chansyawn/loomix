@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { omnidexNameColumn } from "@/features/omnidex/table-columns";
-import { numericColumn, textColumn } from "@/features/wiki-pages/list-page/table-columns";
+import { numericColumn, textListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { ingredientLeafTags } from "./model";
 import type { IngredientBrowseData, IngredientListRow } from "./model";
@@ -9,7 +9,13 @@ export function ingredientTableColumns(
   data?: IngredientBrowseData,
 ): ListColumn<IngredientListRow>[] {
   return [
-    omnidexNameColumn<IngredientListRow>(m.ingredients()),
+    omnidexNameColumn<IngredientListRow>({ header: m.ingredients(), showRarity: false }),
+    numericColumn(
+      "recipes",
+      m.related_dishes(),
+      "attribute",
+      (item) => data?.recipeCounts.get(item.id) ?? 0,
+    ),
     ...(
       [
         ["ingredientCategories", m.category()],
@@ -17,23 +23,16 @@ export function ingredientTableColumns(
         ["ingredientQualities", m.ingredient_quality()],
       ] as const
     ).map(([group, label]) =>
-      textColumn<IngredientListRow>(
+      textListColumn<IngredientListRow>(
         group,
         label,
-        176,
+        "attribute",
         (item) =>
           data &&
           ingredientLeafTags(data, item.id)
             .filter((tag) => tag.group === group)
-            .map((tag) => tag.name)
-            .join(m.list_separator()),
+            .map((tag) => tag.name),
       ),
-    ),
-    numericColumn(
-      "recipes",
-      m.related_dishes(),
-      168,
-      (item) => data?.recipeCounts.get(item.id) ?? 0,
     ),
   ];
 }

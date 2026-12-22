@@ -326,6 +326,8 @@
   "strength": "Energía recuperada",
   "minimum": "Mínimo",
   "maximum": "Máximo",
+  "minimum_short": "Mín.",
+  "maximum_short": "Máx.",
   "dish_unlock_category": "Aprende una receta de la categoría indicada",
   "dish_chance": "A partir del nivel de cocina {level}, puedes obtener este plato al preparar uno de la categoría «{category}». La probabilidad aumenta en el nivel {higher}.",
   "omnidex_group": "Grupo de la Omnipedia",

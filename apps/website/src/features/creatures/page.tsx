@@ -31,7 +31,7 @@ export function CreaturesPage({
       emptyQuery={emptyQuery}
       hasEntries={data[search.view].length > 0}
       result={queryCreatures(data, search.view, search)}
-      columns={creaturesTableColumns(search.view, data.series)}
+      columns={creaturesTableColumns(search.view, data, preview)}
       renderCard={(row) =>
         "classificationTags" in row ? (
           <ItemDisplayCard

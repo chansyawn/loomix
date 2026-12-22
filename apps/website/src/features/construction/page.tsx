@@ -9,8 +9,8 @@ import {
 } from "@/features/omnidex/display/item-display-card";
 import { wideCardPresentation } from "@/features/wiki-pages/list-page/wide-card";
 import { DecalGroupCard } from "./decal-group-card";
-import { recordColumns } from "@/features/omnidex/table-columns";
-import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
+import { omnidexNameColumn } from "@/features/omnidex/table-columns";
+import { numericColumn, textListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { recordSort } from "@/features/wiki-pages/list-page/sort";
 import type { ConstructionData, ConstructionView } from "./data";
 import { constructionLocation } from "./location";
@@ -38,17 +38,17 @@ function presentation(view: ConstructionView): ListPresentation<ConstructionView
   };
 }
 function columns(view: ConstructionView) {
-  const size = view === "roads" ? undefined : "wide";
-  const columns = recordColumns<Row>(size, destination);
-  columns.push(
-    textColumn<Row>("shops", m.nav_shops(), 170, (row) =>
-      row.shops.map((shop) => shop.name).join(m.list_separator()),
+  const columns = [
+    omnidexNameColumn<Row>({ thumbnailSize: view === "roads" ? undefined : "wide", destination }),
+    textListColumn<Row>("shops", m.nav_shops(), "relation", (row) =>
+      row.shops.map((shop) => shop.name),
     ),
-  );
+    numericColumn<Row>("price", m.purchase_offer(), "relation", (row) => row.price),
+  ];
   if (view === "decalGroups")
     columns.push(
-      textColumn<Row>("decals", m.construction_decals(), 280, (row) =>
-        row.decals.map((decal) => decal.name).join(m.list_separator()),
+      textListColumn<Row>("decals", m.construction_decals(), "long", (row) =>
+        row.decals.map((decal) => decal.name),
       ),
     );
   return columns;

@@ -8,7 +8,9 @@ import { FilterPanel } from "@/features/omnidex/filters/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { listControls } from "@/features/wiki-pages/list-page/sort";
 import type { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
-import type { DishesTab } from "./data";
+import { loadDishes, type DishesTab } from "./data";
+import { indexCollectionMembers } from "@/features/omnidex/data/membership";
+import { useResource } from "@/features/resources/use-resource";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { DishSeriesCard } from "./card";
 import { dishCardAttributes } from "./presentation";
@@ -20,6 +22,11 @@ import { dishesTableColumns } from "./table-columns";
 import { title, listPresentation } from "./list-presentation";
 
 type SearchUpdate = DishesSearch | ((previous: DishesSearch) => DishesSearch);
+
+async function loadDishMembers() {
+  const { data } = await loadDishes("items");
+  return indexCollectionMembers(data.series, (group) => group.dishIds, data.rows);
+}
 
 export function DishResults({
   data,
@@ -58,7 +65,10 @@ export function DishResults({
       label: m.filter_chip({ group: m.strength(), value: `${symbol} ${query[key]}` }),
       remove: () => update({ [key]: null }),
     });
-  const columns = dishesTableColumns(view, view === "items" ? data.series : undefined);
+  const members = useResource(
+    view === "series" && layout === "table" ? loadDishMembers : undefined,
+  );
+  const columns = dishesTableColumns(view, view === "items" ? data.series : undefined, members);
   return (
     <>
       <ListToolbar

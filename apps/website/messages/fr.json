@@ -326,6 +326,8 @@
   "strength": "Force restaurée",
   "minimum": "Minimum",
   "maximum": "Maximum",
+  "minimum_short": "Min.",
+  "maximum_short": "Max.",
   "dish_unlock_category": "Apprenez une recette de la catégorie indiquée",
   "dish_chance": "À partir du niveau de cuisine {level}, vous avez une chance d'obtenir ce plat en préparant un plat de la catégorie « {category} ». Cette chance augmente au niveau {higher}.",
   "omnidex_group": "Groupe de l'Omnidex",

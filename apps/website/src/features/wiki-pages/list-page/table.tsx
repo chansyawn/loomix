@@ -3,13 +3,12 @@ import {
   createColumnHelper,
   rowSortingFeature,
   tableFeatures,
-  type SortingState,
-  type OnChangeFn,
 } from "@tanstack/react-table";
 import { TableCell, TableRow } from "@/ui/components/table";
 import { ResultsTable } from "./results-table";
 import { ColumnHeading } from "./column-heading";
-import type { ListColumn } from "./table-columns";
+import type { recordTableSorting } from "./sort";
+import { numericCellClass, type ListColumn } from "./table-columns";
 import { VirtualTableBody } from "./virtual-table-body";
 
 const listTableFeatures = tableFeatures({ rowSortingFeature });
@@ -27,11 +26,7 @@ export function ListTable<T extends object>({
   columns: ListColumn<T>[];
   getRowId: (record: T) => string;
   label: string;
-  sorting?: {
-    canSort: (id: string) => boolean;
-    value: SortingState;
-    onChange: OnChangeFn<SortingState>;
-  };
+  sorting?: ReturnType<typeof recordTableSorting>;
 }) {
   const helper = createColumnHelper<typeof listTableFeatures, T>();
   const fields = definitions.flatMap((column) =>
@@ -41,7 +36,7 @@ export function ListTable<T extends object>({
     fields.map((field) =>
       helper.accessor((record) => field.value?.(record), {
         id: field.id,
-        enableSorting: sorting?.canSort(field.id) ?? false,
+        enableSorting: !!sorting?.sortLabel(field.id),
       }),
     ),
   );
@@ -83,7 +78,7 @@ export function ListTable<T extends object>({
         columnCount={definitions.length}
         renderCells={(row) =>
           definitions.map((column) => (
-            <TableCell key={column.id} className={column.numeric ? "text-right" : undefined}>
+            <TableCell key={column.id} className={column.numeric ? numericCellClass : undefined}>
               {column.cell(row.original)}
             </TableCell>
           ))

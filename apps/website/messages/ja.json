@@ -326,6 +326,8 @@
   "strength": "スタミナ回復量",
   "minimum": "最小値",
   "maximum": "最大値",
+  "minimum_short": "最小",
+  "maximum_short": "最大",
   "dish_unlock_category": "指定カテゴリーのレシピを覚える",
   "dish_chance": "料理レベル{level}以上で{category}を作ると、一定確率で獲得できます。レベル{higher}で確率が上がります。",
   "omnidex_group": "万象フォリオの分類",

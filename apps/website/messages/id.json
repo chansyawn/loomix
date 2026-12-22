@@ -326,6 +326,8 @@
   "strength": "Energi yang dipulihkan",
   "minimum": "Minimum",
   "maximum": "Maksimum",
+  "minimum_short": "Min.",
+  "maximum_short": "Maks.",
   "dish_unlock_category": "Pelajari resep dalam kategori yang ditentukan",
   "dish_chance": "Mulai level memasak {level}, kamu berpeluang mendapatkan hidangan ini saat memasak hidangan dalam kategori {category}. Peluangnya meningkat di level {higher}.",
   "omnidex_group": "Grup Omnidex",

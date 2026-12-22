@@ -326,6 +326,8 @@
   "strength": "Energia recuperata",
   "minimum": "Minimo",
   "maximum": "Massimo",
+  "minimum_short": "Min",
+  "maximum_short": "Max",
   "dish_unlock_category": "Impara una ricetta della categoria indicata",
   "dish_chance": "Dal livello di cucina {level}, puoi ottenere questo piatto preparando un piatto della categoria «{category}». La probabilità aumenta al livello {higher}.",
   "omnidex_group": "Gruppo dell'Omnidex",
