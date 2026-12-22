@@ -4,6 +4,7 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { TabsContent } from "@/ui/components/tabs";
 import { PageFrame } from "../page-frame";
 import { PageTabs, type PageTab } from "../page-tabs";
+import { ListContent } from "./table-scroll";
 import type { ListLayout } from "./layout";
 
 export function ListPage<V extends string>({
@@ -25,7 +26,7 @@ export function ListPage<V extends string>({
   loading?: boolean;
   children: ReactNode;
 }) {
-  const content = <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">{children}</div>;
+  const content = <ListContent>{children}</ListContent>;
   return (
     <PageFrame title={title} mode={layout === "table" ? "fill" : "flow"} loading={loading}>
       {loading && tabPlaceholder && <Skeleton className="mb-3 h-10 w-full max-w-lg shrink-0" />}

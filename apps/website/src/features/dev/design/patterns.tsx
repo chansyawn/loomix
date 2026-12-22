@@ -18,9 +18,11 @@ import { plantsTableColumns } from "@/features/plants/table-columns";
 import { useResource } from "@/features/resources/use-resource";
 import { readWebsiteView } from "@/features/resources/views";
 import type { ListLayout } from "@/features/wiki-pages/list-page/layout";
+import { ResultsTableSkeleton } from "@/features/wiki-pages/list-page/loading";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { listControls } from "@/features/wiki-pages/list-page/sort";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
+import { ListContent } from "@/features/wiki-pages/list-page/table-scroll";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { m } from "@/paraglide/messages.js";
@@ -72,8 +74,15 @@ async function loadPlants() {
   return data;
 }
 
-function PlantList({ data }: { data: PlantsTab<"items"> }) {
-  const [layout, setLayout] = useState<ListLayout>("grid");
+function PlantList({
+  data,
+  layout,
+  onLayoutChange,
+}: {
+  data: PlantsTab<"items">;
+  layout: ListLayout;
+  onLayoutChange: (layout: ListLayout) => void;
+}) {
   const [query, setQuery] = useState(() => ({ ...emptyQuery(), rarities: ["0"] }));
   const { title, searchLabel, options, grid, virtualCardSize } = listPresentation("items");
   const { rows, total, groups } = queryPlants(data, query);
@@ -82,7 +91,7 @@ function PlantList({ data }: { data: PlantsTab<"items"> }) {
     setQuery((previous) => ({ ...previous, [key]: values }));
   const chips = listFilterChips(groups, query, onFilter);
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <ListContent>
       <ListToolbar
         summary={{ total, chips, onClear: clearFilters }}
         title={title}
@@ -91,7 +100,7 @@ function PlantList({ data }: { data: PlantsTab<"items"> }) {
         onQueryChange={(q) => setQuery((previous) => ({ ...previous, q }))}
         sort={sort}
         layout={layout}
-        onLayoutChange={setLayout}
+        onLayoutChange={onLayoutChange}
         filters={
           <FilterPanel
             title={m.filter_title({ title: m.plant_items() })}
@@ -123,11 +132,11 @@ function PlantList({ data }: { data: PlantsTab<"items"> }) {
           empty={<ListEmpty title={m.plant_items()} onClear={clear} />}
         />
       </div>
-    </div>
+    </ListContent>
   );
 }
 
-function Loading() {
+function Loading({ layout }: { layout: ListLayout }) {
   const { title, searchLabel, options, card, grid } = listPresentation("items");
   return (
     <div
@@ -138,16 +147,25 @@ function Loading() {
       <ListToolbar
         title={title}
         searchLabel={searchLabel}
-        layout="grid"
+        layout={layout}
         query=""
         sort={{ value: "original", options }}
         summary={{ total: null, selectedCount: 0 }}
       />
-      <div className={grid.className}>
-        {Array.from({ length: 6 }, (_, index) => (
-          <div key={index}>{card}</div>
-        ))}
-      </div>
+      {layout === "table" ? (
+        <div aria-hidden="true" className="flex h-96 min-w-0 flex-col">
+          <ResultsTableSkeleton
+            columns={plantsTableColumns("items")}
+            sort={{ value: "original", options }}
+          />
+        </div>
+      ) : (
+        <div className={grid.className}>
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index}>{card}</div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -170,6 +188,7 @@ function LoadError({ retry }: { retry: () => void }) {
 export function Patterns() {
   const data = useResource(loadPlants);
   const [state, setState] = useState("results");
+  const [layout, setLayout] = useState<ListLayout>("grid");
   const reset = () => setState("results");
   const states = [
     { value: "results", label: m.design_results() },
@@ -198,15 +217,15 @@ export function Patterns() {
           </TabsList>
           <TabsContent value="results">
             {data?.status === "ready" ? (
-              <PlantList data={data.value} />
+              <PlantList data={data.value} layout={layout} onLayoutChange={setLayout} />
             ) : data?.status === "error" ? (
               <LoadError retry={data.retry} />
             ) : (
-              <Loading />
+              <Loading layout={layout} />
             )}
           </TabsContent>
           <TabsContent value="loading">
-            <Loading />
+            <Loading layout={layout} />
           </TabsContent>
           <TabsContent value="empty">
             <ListEmpty title={m.plant_items()} onClear={reset} />

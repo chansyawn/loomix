@@ -34,13 +34,14 @@ export function ListTable<T extends object>({
   };
 }) {
   const helper = createColumnHelper<typeof listTableFeatures, T>();
+  const fields = definitions.flatMap((column) =>
+    column.companion ? [column, column.companion] : [column],
+  );
   const columns = helper.columns(
-    definitions.map((column) =>
-      helper.accessor((record) => column.value?.(record), {
-        id: column.id,
-        header: column.header,
-        enableSorting: sorting?.canSort(column.id) ?? false,
-        cell: ({ row }) => column.cell(row.original),
+    fields.map((field) =>
+      helper.accessor((record) => field.value?.(record), {
+        id: field.id,
+        enableSorting: sorting?.canSort(field.id) ?? false,
       }),
     ),
   );
@@ -63,32 +64,27 @@ export function ListTable<T extends object>({
       label={label}
       columns={definitions}
       rowCount={rows.length}
-      header={table.getHeaderGroups().map((group) => (
-        <TableRow key={group.id} aria-rowindex={1}>
-          {group.headers.map((header) => (
+      header={
+        <TableRow aria-rowindex={1}>
+          {definitions.map((column) => (
             <ColumnHeading
-              key={header.id}
-              column={definitions[header.index]}
+              key={column.id}
+              column={column}
               sorting={sorting}
-              onSort={header.column.getToggleSortingHandler()}
-            >
-              <table.FlexRender header={header} />
-            </ColumnHeading>
+              getSortHandler={(id) => table.getColumn(id)?.getToggleSortingHandler()}
+            />
           ))}
         </TableRow>
-      ))}
+      }
     >
       <VirtualTableBody
         key={resultKey}
         rows={table.getRowModel().rows}
         columnCount={definitions.length}
         renderCells={(row) =>
-          row.getAllCells().map((cell, columnIndex) => (
-            <TableCell
-              key={cell.id}
-              className={definitions[columnIndex]?.numeric ? "text-right" : undefined}
-            >
-              <table.FlexRender cell={cell} />
+          definitions.map((column) => (
+            <TableCell key={column.id} className={column.numeric ? "text-right" : undefined}>
+              {column.cell(row.original)}
             </TableCell>
           ))
         }

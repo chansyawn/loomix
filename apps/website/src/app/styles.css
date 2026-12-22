@@ -7,6 +7,7 @@
 @import "./journal.css";
 @import "../ui/components/control.css";
 @import "../ui/components/popup.css";
+@import "../ui/components/table.css";
 @import "../features/site-shell/site-layout.css";
 @import "../features/site-shell/sidebar.css";
 @import "../features/site-shell/header.css";

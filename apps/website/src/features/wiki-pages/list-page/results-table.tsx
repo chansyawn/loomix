@@ -1,9 +1,14 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type FocusEvent, type ReactNode } from "react";
 import { Table, TableHeader } from "@/ui/components/table";
 import { tableScrollId } from "@/features/site-shell/page-scroll";
+import { useTableViewport } from "./table-scroll";
 
-export const resultRowHeightRem = 4;
-export const resultRowStyle = { height: `${resultRowHeightRem}rem` };
+function revealTableFocus({ currentTarget, target }: FocusEvent<HTMLDivElement>) {
+  if (!target.matches(":focus-visible") || !currentTarget.contains(target)) return;
+  if (target.closest("td:not(:first-child), th:not(:first-child)")) {
+    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
 
 export function ResultsTable({
   columns,
@@ -23,15 +28,22 @@ export function ResultsTable({
   children: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
+  const setViewport = useTableViewport();
   const previousKey = useRef(resultKey);
+  useLayoutEffect(() => {
+    if (!label || !setViewport) return;
+    setViewport(container.current);
+    return () => setViewport(null);
+  }, [label, setViewport]);
   useLayoutEffect(() => {
     if (previousKey.current !== resultKey && container.current) container.current.scrollTop = 0;
     previousKey.current = resultKey;
   }, [resultKey]);
   const containerProps = {
     ref: container,
+    onFocus: revealTableFocus,
     className:
-      "@container min-h-40 flex-1 scroll-pt-10 overflow-auto bg-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+      "@container min-h-40 flex-1 scroll-pt-10 scroll-pe-5 overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-scroll-right:mask-r-from-[calc(100%-1.25rem)]",
     "data-scroll-restoration-id": tableScrollId,
     role: "region",
     "aria-label": regionLabel,
@@ -42,8 +54,7 @@ export function ResultsTable({
       containerProps={containerProps}
       aria-label={label}
       aria-rowcount={rowCount === undefined ? undefined : rowCount + 1}
-      stickyFirstColumn
-      className="table-fixed"
+      variant="results"
     >
       <colgroup>
         {columns.map(({ id, width }, index) => (

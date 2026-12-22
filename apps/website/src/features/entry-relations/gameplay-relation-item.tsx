@@ -5,7 +5,7 @@ import { Item, ItemActions } from "@/ui/components/item";
 import { cn } from "@/ui/lib/utils";
 import { EntryLink, textLinkClass } from "./links";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { rarityNames, RarityThumbnail } from "@/features/omnidex/display/rarity";
+import { rarityBackgrounds, rarityNames, RarityThumbnail } from "@/features/omnidex/display/rarity";
 
 type RelationItemMedia = string | null | ReactElement;
 
@@ -27,18 +27,21 @@ type RelationItemContentProps = {
   note?: string;
   metric?: { value: number; label: string };
   rarity?: number | null;
+  showRarity?: boolean;
 };
 
 const labelClasses = {
   default: "line-clamp-2 text-sm/4 wrap-anywhere",
   inline: "truncate",
-  table: "text-sm/5 font-medium text-pretty wrap-anywhere whitespace-normal hyphens-auto",
+  table: "text-sm/4.5 text-pretty wrap-anywhere whitespace-normal hyphens-auto",
+  "table-link": "text-sm/5 wrap-anywhere whitespace-normal hyphens-auto",
 };
 
 const thumbnailClasses = {
   default: "size-8",
   inline: "size-6",
   table: "size-10",
+  "table-link": "size-7",
 };
 
 export function GameplayRelationItem({
@@ -49,7 +52,7 @@ export function GameplayRelationItem({
   ...contentProps
 }: RelationItemContentProps & {
   destination?: LinkComponentProps<"a">;
-  variant?: "default" | "inline" | "table";
+  variant?: keyof typeof labelClasses;
   trailing?: ReactElement;
   quantity?: number;
 }) {
@@ -76,8 +79,8 @@ export function GameplayRelationItem({
     "inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5 text-sm/6 whitespace-nowrap";
   const mainClass =
     variant === "table"
-      ? "flex min-w-0 items-center gap-3 rounded-md"
-      : variant === "inline"
+      ? "flex min-w-0 items-center gap-2.5 rounded-md @max-lg:gap-1.5"
+      : variant === "inline" || variant === "table-link"
         ? cn(inlineClass, "rounded-md")
         : "flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md";
   const main = destination ? (
@@ -85,7 +88,7 @@ export function GameplayRelationItem({
       {...destination}
       className={cn(
         mainClass,
-        contentProps.media === undefined && textLinkClass,
+        (contentProps.media === undefined || variant === "table-link") && textLinkClass,
         "group/relation-link outline-none focus-visible:ring-2 focus-visible:ring-ring",
       )}
     >
@@ -127,6 +130,7 @@ export function RelationItemContent({
   note,
   metric,
   rarity,
+  showRarity,
   layout,
 }: RelationItemContentProps & { layout: keyof typeof labelClasses }) {
   const wide = thumbnailSize === "wide";
@@ -147,9 +151,26 @@ export function RelationItemContent({
       )}
       title={[name, note, rarityLabel].filter(Boolean).join(" · ")}
     >
-      <span className="group-hover/relation-link:text-link group-hover/relation-link:underline group-focus-visible/relation-link:text-link">
+      <span
+        className={cn(
+          "group-hover/relation-link:text-link group-hover/relation-link:underline group-focus-visible/relation-link:text-link",
+          layout === "table" && "font-heading font-semibold",
+        )}
+      >
         {name}
       </span>
+      {showRarity && rarity != null && (
+        <span
+          aria-hidden="true"
+          className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground"
+        >
+          <span
+            className="size-1.75 shrink-0 rounded-full"
+            style={{ background: rarityBackgrounds[rarity] }}
+          />
+          {rarityName}
+        </span>
+      )}
       {note && (
         <>
           {" "}
@@ -163,11 +184,16 @@ export function RelationItemContent({
   return (
     <>
       {media !== undefined &&
-        (!wide && rarity !== undefined ? (
-          <RarityThumbnail
-            rarity={rarity}
-            className={cn(size, layout === "table" ? "p-0.75" : "p-0.5")}
+        (!wide && rarity !== undefined && layout === "table" ? (
+          <span
+            aria-hidden="true"
+            className={cn("relative isolate grid shrink-0 place-items-center", size)}
           >
+            <span className="item-display-base" data-rarity={rarity} />
+            <span className="relative grid size-9 place-items-center">{image}</span>
+          </span>
+        ) : !wide && rarity !== undefined && layout !== "table-link" ? (
+          <RarityThumbnail rarity={rarity} className={cn(size, "p-0.5")}>
             {image}
           </RarityThumbnail>
         ) : (

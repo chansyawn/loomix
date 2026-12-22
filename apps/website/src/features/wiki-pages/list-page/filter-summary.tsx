@@ -5,6 +5,7 @@ import { Button } from "@/ui/components/button";
 import { Skeleton } from "@/ui/components/skeleton";
 import { revealHorizontalItem } from "@/ui/lib/reveal-horizontal-item";
 import { formatCount } from "./filter-count";
+import { TableScrollControls } from "./table-scroll";
 
 export interface FilterChip {
   key: string;
@@ -77,6 +78,7 @@ export function FilterSummary(summary: FilterSummaryProps) {
           </Button>
         </>
       )}
+      {!loading && <TableScrollControls />}
     </div>
   );
 }

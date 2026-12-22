@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { TableBody, TableRow } from "@/ui/components/table";
 import { tableScrollId } from "@/features/site-shell/page-scroll";
-import { resultRowHeightRem, resultRowStyle } from "./results-table";
 import { useScrollGeometry } from "./use-scroll-geometry";
 
 export function VirtualTableBody<T extends { id: string | number }>({
@@ -17,7 +16,7 @@ export function VirtualTableBody<T extends { id: string | number }>({
 }) {
   "use no memo";
   const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
-  const estimate = resultRowHeightRem * (geometry?.remSize ?? 16);
+  const estimate = geometry?.rowHeight || 56;
   const restore = useElementScrollRestoration({ id: tableScrollId });
   const virtual = rows.length > 50;
   const scrollMargin = geometry?.scrollMargin ?? 0;
@@ -31,6 +30,9 @@ export function VirtualTableBody<T extends { id: string | number }>({
     overscan: 6,
     enabled: virtual && geometry !== null,
   });
+  useLayoutEffect(() => {
+    if (virtual) virtualizer.measure();
+  }, [virtualizer, virtual, estimate, geometry?.width]);
   const items = virtualizer.getVirtualItems();
   const first = items[0];
   const last = items.at(-1);
@@ -49,7 +51,6 @@ export function VirtualTableBody<T extends { id: string | number }>({
           data-index={start + offset}
           aria-rowindex={start + offset + 2}
           ref={first ? virtualizer.measureElement : undefined}
-          style={resultRowStyle}
         >
           {renderCells(row)}
         </TableRow>

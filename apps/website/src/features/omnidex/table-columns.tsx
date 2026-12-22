@@ -3,7 +3,11 @@ import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
 import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import { rarityNames } from "./display/rarity";
-import { TextCell, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
+import {
+  MissingCell,
+  TextCell,
+  type ListColumn,
+} from "@/features/wiki-pages/list-page/table-columns";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { itemLocation, omnidexEntryLocation, type ItemDestination } from "./entry-location";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
@@ -16,10 +20,12 @@ export function OmnidexNameCell({
   record,
   location = itemLocation(record),
   thumbnailSize,
+  showRarity,
 }: {
   record: OmnidexNameRecord;
   location?: OmnidexNameLocation | null;
   thumbnailSize?: "wide";
+  showRarity?: boolean;
 }) {
   return (
     <GameplayRelationItem
@@ -30,6 +36,7 @@ export function OmnidexNameCell({
       name={record.name}
       media={cardFaceMedia(record.image, record.card?.face)}
       rarity={record.rarity}
+      showRarity={showRarity}
       destination={location ?? undefined}
     />
   );
@@ -61,6 +68,31 @@ export function omnidexNameColumn<T extends OmnidexNameRecord>(
           <Skeleton className="h-4 w-24" />
         </div>
       ),
+  };
+}
+
+export function nameWithRarityColumn<T extends OmnidexNameRecord>(width: number): ListColumn<T> {
+  return {
+    id: "name",
+    header: m.name(),
+    width,
+    value: (record) => record.name,
+    companion: {
+      id: "rarity",
+      header: m.rarity(),
+      separator: "·",
+      value: (record) => record.rarity,
+    },
+    cell: (record) => <OmnidexNameCell record={record} showRarity />,
+    skeleton: (
+      <div className="flex items-center gap-2.5">
+        <Skeleton className="size-10 shrink-0" />
+        <div className="min-w-0 flex-1 space-y-1">
+          <Skeleton className="h-4 w-4/5" />
+          <Skeleton className="h-3 w-1/2" />
+        </div>
+      </div>
+    ),
   };
 }
 
@@ -101,15 +133,20 @@ export function MembershipCell({
   noun: string;
 }) {
   const status = membershipStatus(groups.length > 0, complete, noun);
-  return status ? (
-    <span className="text-muted-foreground">{status}</span>
-  ) : (
+  if (status) {
+    return complete ? (
+      <MissingCell label={status} />
+    ) : (
+      <span className="wrap-anywhere whitespace-normal text-muted-foreground">{status}</span>
+    );
+  }
+  return (
     <div className="flex flex-wrap gap-x-3 gap-y-1">
       {groups.map((group) => (
         <EntryLink
           key={group.id}
           {...omnidexEntryLocation(group)}
-          className={`truncate ${textLinkClass}`}
+          className={`wrap-anywhere hyphens-auto whitespace-normal ${textLinkClass}`}
         >
           {group.name}
         </EntryLink>

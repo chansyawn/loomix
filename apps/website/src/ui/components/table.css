@@ -1,0 +1,85 @@
+@utility results-table {
+  --virtual-row-rem: 3.5;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  @container (width < 32rem) {
+    --virtual-row-rem: 4;
+  }
+
+  & thead {
+    background: var(--background);
+  }
+
+  & [data-slot="table-row"] {
+    background: transparent;
+  }
+
+  & [data-slot="table-row"] > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+  }
+
+  & thead th {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    padding-block: --spacing(1);
+  }
+
+  & thead th:first-child {
+    background: var(--background);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--muted);
+      border-radius: var(--radius-xl) 0 0 var(--radius-lg);
+    }
+  }
+
+  & thead th:last-child {
+    border-radius: 0 var(--radius-lg) var(--radius-xl) 0;
+  }
+
+  & tbody [data-slot="table-row"] {
+    height: calc(var(--virtual-row-rem) * 1rem);
+  }
+
+  & tbody [data-slot="table-cell"] {
+    background: var(--row-fill, transparent);
+    border-bottom: 1px dashed var(--border);
+    padding-block: --spacing(1);
+  }
+
+  [data-scroll-left] & tbody [data-slot="table-cell"]:first-child {
+    background: var(--row-fill, var(--background));
+  }
+
+  [data-scroll-left] & thead th:first-child,
+  [data-scroll-left] & tbody [data-slot="table-cell"]:first-child {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 100%;
+      width: --spacing(3);
+      background: linear-gradient(to right, var(--popover-shadow), transparent);
+      pointer-events: none;
+    }
+  }
+
+  & tbody [data-slot="table-row"]:has(:focus-visible) {
+    --row-fill: var(--muted);
+  }
+
+  @media (hover: hover) {
+    & tbody [data-slot="table-row"]:hover {
+      --row-fill: var(--muted);
+    }
+  }
+}
