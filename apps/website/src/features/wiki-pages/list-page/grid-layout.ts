@@ -20,10 +20,12 @@ export const compactGrid: GridLayout = {
 };
 
 export const wideGrid: GridLayout = {
-  breakpoints: [256, 704, 944, 1184],
+  breakpoints: [256, 656, 880, 1104],
   className:
-    "grid grid-cols-1 gap-4 @min-[256px]:grid-cols-2 @min-[704px]:grid-cols-3 @min-[944px]:grid-cols-4 @min-[1184px]:grid-cols-5",
+    "grid grid-cols-1 gap-4 @min-[256px]:grid-cols-2 @min-[656px]:grid-cols-3 @min-[880px]:grid-cols-4 @min-[1104px]:grid-cols-5",
 };
+
+export const wideCardSize = { aspectRatio: 2, captionHeightRem: 3 };
 
 export function gridGeometry(
   width: number,

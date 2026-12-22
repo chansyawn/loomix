@@ -15,19 +15,3 @@
     radial-gradient(ellipse at 63% 32%, #23396799, transparent 58%),
     #060d20;
 }
-
-@utility starsea-frame {
-  mask: url("../../assets/starsea/frame.svg") center / 100% 100% no-repeat;
-  background: #fff6d9;
-}
-
-@utility starsea-region {
-  mask: url("../../assets/starsea/frame.svg") center / 100% 100% no-repeat;
-  padding: 2% 2.3% 0;
-  background: #5e554b;
-  color: #fff6d9;
-}
-
-@utility starsea-window {
-  mask: url("../../assets/starsea/window.svg") center / 100% 100% no-repeat;
-}

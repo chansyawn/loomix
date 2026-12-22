@@ -6,7 +6,7 @@ import {
   type ListColumn,
 } from "@/features/wiki-pages/list-page/table-columns";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
-import { vignetteCardPresentation } from "./vignette-card";
+import { wideCardPresentation } from "@/features/wiki-pages/list-page/wide-card";
 import { siteLabels, type VignetteSummary } from "./view";
 
 export const vignetteListPresentation = () => ({
@@ -16,7 +16,7 @@ export const vignetteListPresentation = () => ({
   },
   choice: { label: m.vignette_terrain_filter(), allLabel: m.all_terrain() },
   options: Object.entries(siteLabels).map(([value, label]) => ({ value, label })),
-  ...vignetteCardPresentation,
+  ...wideCardPresentation,
 });
 
 export function vignetteColumns(): ListColumn<VignetteSummary>[] {

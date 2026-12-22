@@ -239,6 +239,8 @@
   "label_about_members": "Количество",
   "label_description": "Описание",
   "collection_size": "Всего: {count}",
+  "dish_count": "Блюд: {count}",
+  "flower_color_count": "Расцветок: {count}",
   "install_hint": "Установите на рабочий стол или на основной экран из меню браузера.",
   "bond_requirements_hint": "Условия повышения и открываемые возможности на каждом уровне доверия",
   "bond_upgrade": "Условия повышения уровня",

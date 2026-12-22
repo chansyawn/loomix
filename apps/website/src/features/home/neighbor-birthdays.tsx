@@ -6,7 +6,7 @@ import { useResource } from "@/features/resources/use-resource";
 import { cardTitle } from "@/features/wiki-pages/list-page/card-styles";
 import { Button } from "@/ui/components/button";
 import { upcomingBirthdays } from "./birthday-calendar";
-import { loadBirthdays } from "./birthdays";
+import { loadBirthdays } from "@/features/neighbors/birthdays";
 import { useBeijingDay } from "./use-beijing-day";
 import styles from "./home.module.css";
 

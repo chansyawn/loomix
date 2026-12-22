@@ -16,10 +16,12 @@ import { neighborsSearchDefaults, neighborsSearchSchema, type NeighborsSearch } 
 type SearchUpdate = NeighborsSearch | ((previous: NeighborsSearch) => NeighborsSearch);
 export function NeighborsPage({
   data,
+  birthdays,
   search,
   onSearchChange,
 }: {
   data: NeighborsData;
+  birthdays: Partial<Record<number, string>>;
   search: NeighborsSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
@@ -70,7 +72,9 @@ export function NeighborsPage({
         getRowId={(neighbor) => String(neighbor.id)}
         label={m.neighbor_table()}
         grid={grid}
-        renderCard={(neighbor) => <NeighborCard neighbor={neighbor} />}
+        renderCard={(neighbor) => (
+          <NeighborCard neighbor={neighbor} birthday={birthdays[neighbor.id]} />
+        )}
         empty={
           <ListEmpty
             title={m.nav_neighbors()}

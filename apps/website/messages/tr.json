@@ -239,6 +239,8 @@
   "label_about_members": "Üye sayısı",
   "label_description": "Açıklama",
   "collection_size": "{count} parça",
+  "dish_count": "{count} yemek",
+  "flower_color_count": "{count} renk",
   "install_hint": "Tarayıcı menüsünden masaüstüne veya ana ekrana yükleyin.",
   "bond_requirements_hint": "Her yakınlık seviyesinin şartları ve açılan özellikler",
   "bond_upgrade": "Seviye atlama koşulları",

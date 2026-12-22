@@ -239,6 +239,8 @@
   "label_about_members": "จำนวนสมาชิก",
   "label_description": "คำอธิบาย",
   "collection_size": "{count} รายการ",
+  "dish_count": "อาหาร {count} จาน",
+  "flower_color_count": "{count} สี",
   "install_hint": "ติดตั้งบนเดสก์ท็อปหรือหน้าจอหลักผ่านเมนูเบราว์เซอร์",
   "bond_requirements_hint": "เงื่อนไขและสิ่งที่ปลดล็อกในแต่ละระดับความสนิท",
   "bond_upgrade": "เงื่อนไขการเพิ่มระดับ",

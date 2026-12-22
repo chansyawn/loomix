@@ -20,9 +20,7 @@ export function CardGrid<T>({ rows, getKey, renderCard, layout }: Omit<GridProps
   return (
     <div className={layout.className}>
       {rows.map((row) => (
-        <div key={getKey(row)} className="min-w-0 [&>div]:h-full">
-          {renderCard(row)}
-        </div>
+        <Fragment key={getKey(row)}>{renderCard(row)}</Fragment>
       ))}
     </div>
   );

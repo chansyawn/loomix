@@ -1,5 +1,5 @@
 import { Temporal } from "temporal-polyfill";
-import type { Birthday } from "./birthdays";
+import type { Birthday } from "@/features/neighbors/birthdays";
 
 const beijingOffset = "+08:00";
 

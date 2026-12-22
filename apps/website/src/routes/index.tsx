@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { HomePage } from "@/features/home/page";
-import { loadBirthdays } from "@/features/home/birthdays";
+import { loadBirthdays } from "@/features/neighbors/birthdays";
 import { staticPageHead } from "@/features/site-seo/head";
 
 export const Route = createFileRoute("/")({

@@ -17,12 +17,14 @@ export const Route = createFileRoute("/neighbors")({
   component: NeighborsRoute,
 });
 function NeighborsRoute() {
-  const data = usePageView(Route.useLoaderData());
+  const { view, birthdays } = Route.useLoaderData();
+  const data = usePageView(view);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   return (
     <NeighborsPage
       data={data}
+      birthdays={birthdays}
       search={search}
       onSearchChange={(update, replace = false) =>
         navigate(listNavigation(layouts.neighbors, search, update, replace))

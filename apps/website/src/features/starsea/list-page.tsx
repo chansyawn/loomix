@@ -105,7 +105,7 @@ export function StarseaListPage({
           getRowId={(row) => String(row.id)}
           label={m.islet_table()}
           grid={grid}
-          renderCard={(islet) => <IsletCard islet={islet} />}
+          renderCard={(islet) => <IsletCard islet={islet} showRegion={showRegion} />}
           empty={empty}
         />
       )}

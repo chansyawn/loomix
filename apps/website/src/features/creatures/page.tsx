@@ -4,6 +4,7 @@ import { creatureSizeLabel } from "./size";
 import type { CreaturesData } from "./data";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { CreatureSeriesCard } from "./card";
+import { createCreatureSeriesPreview } from "./series-preview";
 import { queryCreatures } from "./query";
 import { emptyQuery } from "./search";
 import type { CreaturesSearch } from "./search";
@@ -21,6 +22,7 @@ export function CreaturesPage({
   search: CreaturesSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
+  const preview = createCreatureSeriesPreview(search.view === "series" ? data.items : []);
   return (
     <OmnidexList
       presentation={listPresentation(search.view)}
@@ -41,7 +43,7 @@ export function CreaturesPage({
             )}
           />
         ) : (
-          <CreatureSeriesCard series={row} items={data.items} />
+          <CreatureSeriesCard series={row} {...preview(row)} />
         )
       }
     />

@@ -4,7 +4,7 @@ import { ShirtIcon, LayersIcon, SparklesIcon, UsersIcon, WrenchIcon } from "luci
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import { categoryNames } from "@/features/omnidex/category";
 import { itemDisplayPresentation } from "@/features/omnidex/display/item-display-card";
-import { outfitDisplayPresentation } from "./card";
+import { portraitCardPresentation } from "@/features/wiki-pages/list-page/portrait-card";
 import type { View } from "./search";
 
 export const title = m.nav_clothing;
@@ -28,6 +28,6 @@ export function listPresentation(view: View) {
     tabs: tabs(),
     options: sortOptions(view),
     searchLabel,
-    ...(view === "outfits" ? outfitDisplayPresentation : itemDisplayPresentation()),
+    ...(view === "outfits" ? portraitCardPresentation : itemDisplayPresentation()),
   };
 }

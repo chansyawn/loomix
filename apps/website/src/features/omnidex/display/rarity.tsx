@@ -27,9 +27,6 @@ const rarityTints = [
   "radial-gradient(circle at center, #F4E9C2 0%, #F4E9C2 28%, transparent 72%), conic-gradient(from 24deg, #B8D1ED, #E2C7E8, #F3E7B7, #E9C9BA, #B8E1D6, #B8D1ED)",
 ];
 const markerFills = ["#a49e87", "#83b4ba", "#9d84a3", "#debe4a", "#a49e87"];
-export function rarityTint(rarity: number | null) {
-  return rarity === null ? undefined : rarity === 4 ? "#a2a6de" : rarityTints[rarity];
-}
 
 export function RarityMarker({ rarity }: { rarity: number }) {
   const fill = markerFills[rarity];

@@ -4,7 +4,14 @@ import { locales } from "./locales";
 
 test.each(locales)("%s 的列表、筛选和集合数量均完整保留格式化数字", (locale) => {
   for (const count of ["0", "1", "2", "5", "21", "1 234"]) {
-    for (const message of [m.list_total, m.filter_view_results, m.collection_size]) {
+    for (const message of [
+      m.list_total,
+      m.filter_view_results,
+      m.collection_size,
+      m.variety_count,
+      m.dish_count,
+      m.flower_color_count,
+    ]) {
       expect(message({ count }, { locale }).split(count)).toHaveLength(2);
     }
   }

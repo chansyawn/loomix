@@ -239,6 +239,8 @@
   "label_about_members": "Número de membros",
   "label_description": "Descrição",
   "collection_size": "Total: {count}",
+  "dish_count": "Pratos: {count}",
+  "flower_color_count": "Cores: {count}",
   "install_hint": "Instale no seu desktop ou tela inicial a partir do menu do seu navegador.",
   "bond_requirements_hint": "Requisitos e desbloqueios por nível de afinidade",
   "bond_upgrade": "Requisitos para subir de nível",

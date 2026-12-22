@@ -1,9 +1,8 @@
-import { ResourceImage } from "@/features/resources/resource-image";
+import { CardPhoto, WideCard } from "@/features/wiki-pages/list-page/wide-card";
 import { formatCount } from "@/features/wiki-pages/list-page/filter-count";
 import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
 import { CardGrid } from "@/features/wiki-pages/list-page/virtual-grid";
 import { m } from "@/paraglide/messages.js";
-import { cn } from "@/ui/lib/utils";
 import { IsletCard } from "./list-presentation";
 import type { IsletResult } from "./query";
 import { RegionMap } from "./region-map";
@@ -28,33 +27,30 @@ function RegionThumbnails({
       layout={wideGrid}
       getKey={(region) => region.id}
       renderCard={({ id, name, map, stationImage, count }) => (
-        <button
-          type="button"
+        <WideCard
           onClick={() => onRegionChange(id)}
-          className="group flex size-full cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          name={name}
+          subtitle={m.list_total({ count: formatCount(count) })}
         >
-          <span className="@container flex w-full flex-col starsea-region motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5">
-            <ResourceImage
-              image={stationImage ?? map?.background ?? null}
-              alt=""
-              variant={stationImage ? "cover" : "thumbnail"}
-              className={cn(
-                "aspect-[2.1] w-full starsea-frame",
-                stationImage && "[&_img]:scale-102 [&_img]:object-bottom",
-              )}
-            />
-            <span className="flex grow items-center justify-center px-2 py-[2.5%] text-center font-heading text-sm/tight font-bold wrap-anywhere @min-[190px]:text-base/tight">
-              {name}
-              <span className="sr-only">{m.list_total({ count: formatCount(count) })}</span>
-            </span>
-          </span>
-        </button>
+          <CardPhoto
+            image={stationImage ?? map?.background ?? null}
+            className={stationImage ? "[&_img]:object-bottom" : "[&_img]:object-contain"}
+          />
+        </WideCard>
       )}
     />
   );
 }
 
-function UnplacedIslets({ rows, encounter }: { rows: IsletResult[]; encounter: boolean }) {
+function UnplacedIslets({
+  rows,
+  encounter,
+  showRegion = false,
+}: {
+  rows: IsletResult[];
+  encounter: boolean;
+  showRegion?: boolean;
+}) {
   return (
     <section className="space-y-2">
       <h2 className="text-sm font-semibold">
@@ -64,7 +60,7 @@ function UnplacedIslets({ rows, encounter }: { rows: IsletResult[]; encounter: b
         rows={rows}
         layout={wideGrid}
         getKey={(islet) => islet.id}
-        renderCard={(islet) => <IsletCard islet={islet} />}
+        renderCard={(islet) => <IsletCard islet={islet} showRegion={showRegion} />}
       />
     </section>
   );
@@ -84,7 +80,7 @@ export function MapResults({
   onRegionChange: (id: number) => void;
 }) {
   const exploration = rows.filter((row) => row.exploration);
-  if (!exploration.length) return <UnplacedIslets rows={rows} encounter />;
+  if (!exploration.length) return <UnplacedIslets rows={rows} encounter showRegion={!region} />;
   if (!region)
     return (
       <RegionThumbnails regions={data.regions} counts={counts} onRegionChange={onRegionChange} />

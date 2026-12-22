@@ -239,6 +239,8 @@
   "label_about_members": "Mitgliederzahl",
   "label_description": "Beschreibung",
   "collection_size": "Anzahl: {count}",
+  "dish_count": "Gerichte: {count}",
+  "flower_color_count": "Farben: {count}",
   "install_hint": "Über das Browsermenü auf dem Desktop oder Startbildschirm installieren.",
   "bond_requirements_hint": "Voraussetzungen und Freischaltungen je Vertrautheitsstufe",
   "bond_upgrade": "Voraussetzungen für den Stufenaufstieg",

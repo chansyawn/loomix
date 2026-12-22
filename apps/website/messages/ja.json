@@ -239,6 +239,8 @@
   "label_about_members": "メンバー数",
   "label_description": "説明",
   "collection_size": "{count}点",
+  "dish_count": "{count}品",
+  "flower_color_count": "{count}色",
   "install_hint": "ブラウザーのメニューから、デスクトップまたはホーム画面に追加できます。",
   "bond_requirements_hint": "親密度レベルごとの条件と解放内容",
   "bond_upgrade": "レベルアップ条件",

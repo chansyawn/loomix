@@ -7,7 +7,8 @@ import {
   ItemDisplayCard,
   itemDisplayPresentation,
 } from "@/features/omnidex/display/item-display-card";
-import { DecalGroupCard, decalGroupPresentation } from "./decal-group-card";
+import { wideCardPresentation } from "@/features/wiki-pages/list-page/wide-card";
+import { DecalGroupCard } from "./decal-group-card";
 import { recordColumns } from "@/features/omnidex/table-columns";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { recordSort } from "@/features/wiki-pages/list-page/sort";
@@ -32,9 +33,7 @@ function presentation(view: ConstructionView): ListPresentation<ConstructionView
     ],
     searchLabel: m.search_name({ label }),
     options: recordSort.options(),
-    ...(view === "roads"
-      ? itemDisplayPresentation({ showSubtitle: false })
-      : decalGroupPresentation),
+    ...(view === "roads" ? itemDisplayPresentation({ showSubtitle: false }) : wideCardPresentation),
     virtualCardSize: undefined,
   };
 }

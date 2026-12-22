@@ -239,6 +239,8 @@
   "label_about_members": "Số thành viên",
   "label_description": "Mô tả",
   "collection_size": "Gồm {count} mục",
+  "dish_count": "{count} món",
+  "flower_color_count": "{count} màu",
   "install_hint": "Cài đặt lên màn hình nền hoặc màn hình chính qua trình đơn của trình duyệt.",
   "bond_requirements_hint": "Điều kiện và nội dung mở khóa theo cấp Độ Thân Thiết",
   "bond_upgrade": "Điều kiện tăng cấp",

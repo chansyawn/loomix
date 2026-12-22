@@ -239,6 +239,8 @@
   "label_about_members": "구성원 수",
   "label_description": "설명",
   "collection_size": "{count}개",
+  "dish_count": "요리 {count}종",
+  "flower_color_count": "{count}가지 색상",
   "install_hint": "브라우저 메뉴에서 바탕 화면 또는 홈 화면에 설치합니다.",
   "bond_requirements_hint": "친밀도 레벨별 조건 및 해제 내용",
   "bond_upgrade": "레벨 업 조건",

@@ -239,6 +239,8 @@
   "label_about_members": "Jumlah anggota",
   "label_description": "Deskripsi",
   "collection_size": "Isi: {count}",
+  "dish_count": "{count} hidangan",
+  "flower_color_count": "{count} warna",
   "install_hint": "Pasang ke desktop atau layar utama dari menu peramban Anda.",
   "bond_requirements_hint": "Syarat dan fitur yang terbuka di tiap Level Persahabatan",
   "bond_upgrade": "Syarat naik level",

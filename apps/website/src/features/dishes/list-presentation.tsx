@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { CarrotIcon, CookingPotIcon, LayersIcon } from "lucide-react";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
-import { collectionDisplayPresentation } from "@/features/omnidex/display/collection-display-card";
+import { wideCardPresentation } from "@/features/wiki-pages/list-page/wide-card";
 import { itemDisplayPresentation } from "@/features/omnidex/display/item-display-card";
 import type { DishView, View } from "./search";
 
@@ -15,6 +15,6 @@ export function listPresentation(view: DishView) {
   const searchLabel = view === "items" ? m.dish_search_name() : m.series_search_name();
   return {
     searchLabel,
-    ...(view === "items" ? itemDisplayPresentation() : collectionDisplayPresentation),
+    ...(view === "items" ? itemDisplayPresentation() : wideCardPresentation),
   };
 }

@@ -239,6 +239,8 @@
   "label_about_members": "Numero di membri",
   "label_description": "Descrizione",
   "collection_size": "Totale: {count}",
+  "dish_count": "Piatti: {count}",
+  "flower_color_count": "Colori: {count}",
   "install_hint": "Installa sul tuo desktop o sulla schermata iniziale dal menu del tuo browser.",
   "bond_requirements_hint": "Requisiti e contenuti sbloccati a ogni livello di legame",
   "bond_upgrade": "Requisiti per salire di livello",

@@ -1,5 +1,8 @@
-import { cardLink, cardTitle } from "@/features/wiki-pages/list-page/card-styles";
-import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
+import {
+  CardPhoto,
+  WideCard,
+  wideCardPresentation,
+} from "@/features/wiki-pages/list-page/wide-card";
 import { TextCell, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { m } from "@/paraglide/messages.js";
@@ -9,9 +12,6 @@ import {
   RelationIconStack,
 } from "@/features/entry-relations/relation-icon-group";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
-import { ResourceImage } from "@/features/resources/resource-image";
-import { Skeleton } from "@/ui/components/skeleton";
-import { cn } from "@/ui/lib/utils";
 import { IsletIcon } from "./islet-icon";
 import type { IsletResult } from "./query";
 import { MapIcon } from "lucide-react";
@@ -38,8 +38,6 @@ export function StarseaLayoutToggle({
   );
 }
 
-const coverClass = "aspect-30/13 w-full";
-
 export const starseaListPresentation = () => ({
   toolbar: { title: m.nav_starsea(), searchLabel: m.islet_search() },
   choice: {
@@ -49,58 +47,38 @@ export const starseaListPresentation = () => ({
       { value: "encounter", label: m.islet_encounter() },
     ] as const,
   },
-  grid: wideGrid,
-  card: (
-    <div aria-hidden="true">
-      <Skeleton className={coverClass} />
-      <Skeleton className="mx-auto mt-2 h-5 w-3/5" />
-    </div>
-  ),
+  ...wideCardPresentation,
 });
 
-export function IsletCard({ islet }: { islet: IsletResult }) {
-  const badgeIcon = islet.illustrated && islet.icon;
+function regionNames(islet: IsletResult) {
+  return islet.regions.map(({ name }) => name).join(m.list_separator());
+}
+
+export function IsletCard({ islet, showRegion }: { islet: IsletResult; showRegion: boolean }) {
   return (
-    <EntryLink
-      to="/islets/$id"
-      params={{ id: String(islet.id) }}
-      className={cn(cardLink, "@container block min-w-0 rounded-2xl")}
+    <WideCard
+      destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
+      subtitle={showRegion ? regionNames(islet) : undefined}
+      name={
+        <span className="flex items-center justify-center gap-1">
+          {islet.icon && <IsletIcon image={islet.icon} className="size-4.5" />}
+          <span className="min-w-0">{islet.name}</span>
+        </span>
+      }
     >
-      <div className="relative motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5">
-        <div className="starsea-frame">
-          <ResourceImage
-            image={islet.image}
-            alt=""
-            variant={islet.illustrated ? "cover" : "tile"}
-            className={cn(
-              coverClass,
-              badgeIcon ? "starsea-window" : "scale-95 starsea-frame",
-              !islet.illustrated && "bg-[#34435c]",
-            )}
-          />
-          {badgeIcon && (
-            <IsletIcon
-              image={badgeIcon}
-              onCover
-              className="absolute! inset-s-[2.5%] top-[4%] w-[8%]"
-            />
+      <span className="@container mx-auto block aspect-video h-full max-w-full">
+        <CardPhoto
+          image={islet.image}
+          className={islet.illustrated ? undefined : "bg-[#34435c] p-2 [&_img]:object-contain"}
+        >
+          {!islet.exploration && islet.neighbors.length > 0 && (
+            <span className="absolute inset-e-[2%] top-[4%]">
+              <RelationIconStack items={islet.neighbors} />
+            </span>
           )}
-        </div>
-        {!islet.exploration && islet.neighbors.length > 0 && (
-          <span className="absolute inset-e-[2%] top-[4%]">
-            <RelationIconStack items={islet.neighbors} />
-          </span>
-        )}
-      </div>
-      <h2
-        className={cn(
-          cardTitle,
-          "mt-1.5 text-center font-heading text-sm/5 font-semibold wrap-anywhere @min-[185px]:text-base/6",
-        )}
-      >
-        {islet.name}
-      </h2>
-    </EntryLink>
+        </CardPhoto>
+      </span>
+    </WideCard>
   );
 }
 
@@ -124,9 +102,7 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
               </span>
               {showRegion && (
                 <span className="text-xs text-muted-foreground">
-                  <OverflowText lines={1}>
-                    {islet.regions.map(({ name }) => name).join(m.list_separator())}
-                  </OverflowText>
+                  <OverflowText lines={1}>{regionNames(islet)}</OverflowText>
                 </span>
               )}
             </span>

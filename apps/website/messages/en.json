@@ -239,6 +239,8 @@
   "label_about_members": "Members",
   "label_description": "Description",
   "collection_size": "Items: {count}",
+  "dish_count": "Dishes: {count}",
+  "flower_color_count": "Colors: {count}",
   "install_hint": "Install to your desktop or home screen from your browser menu.",
   "bond_requirements_hint": "Requirements and unlocks for each Bond level",
   "bond_upgrade": "Upgrade requirements",

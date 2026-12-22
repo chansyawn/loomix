@@ -239,6 +239,8 @@
   "label_about_members": "成員數量",
   "label_description": "描述",
   "collection_size": "{count} 件",
+  "dish_count": "{count} 道",
+  "flower_color_count": "{count} 色",
   "install_hint": "透過瀏覽器選單安裝到桌面或主畫面。",
   "bond_requirements_hint": "各級親密度的升級條件與解鎖內容",
   "bond_upgrade": "升級條件",

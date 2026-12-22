@@ -239,6 +239,8 @@
   "label_about_members": "Nombre de membres",
   "label_description": "Description",
   "collection_size": "Total : {count}",
+  "dish_count": "Plats : {count}",
+  "flower_color_count": "Couleurs : {count}",
   "install_hint": "Installez-le sur votre bureau ou votre écran d'accueil depuis le menu de votre navigateur.",
   "bond_requirements_hint": "Conditions et contenus débloqués à chaque niveau de lien",
   "bond_upgrade": "Conditions pour passer au niveau suivant",

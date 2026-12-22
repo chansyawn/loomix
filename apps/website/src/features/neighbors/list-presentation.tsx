@@ -1,9 +1,9 @@
 import { m } from "@/paraglide/messages.js";
 import { Skeleton } from "@/ui/components/skeleton";
-import { compactGrid } from "@/features/wiki-pages/list-page/grid-layout";
+import { portraitCardPresentation } from "@/features/wiki-pages/list-page/portrait-card";
 import { textColumn, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
-import { galaxyNames, NeighborCardSkeleton } from "./neighbor-card";
+import { galaxyNames } from "./neighbor-card";
 import type { NeighborSummary } from "./view";
 
 export const neighborsListPresentation = () => ({
@@ -12,8 +12,7 @@ export const neighborsListPresentation = () => ({
     searchLabel: m.neighbor_name_search(),
   },
   choice: { label: m.galaxy_filter(), allLabel: m.all_galaxies() },
-  grid: compactGrid,
-  card: <NeighborCardSkeleton />,
+  ...portraitCardPresentation,
 });
 
 export const neighborColumns = (): ListColumn<NeighborSummary>[] => [

@@ -28,6 +28,7 @@ import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { cn } from "@/ui/lib/utils";
+import { CardExamples } from "./card-examples";
 import { Section } from "./section";
 
 async function loadRarityExamples() {
@@ -220,6 +221,9 @@ export function Patterns() {
     <>
       <Section title={m.rarity()}>
         <RarityExamples />
+      </Section>
+      <Section title={m.card_view()}>
+        <CardExamples />
       </Section>
       <Section title={m.plant_items()}>
         <Tabs
