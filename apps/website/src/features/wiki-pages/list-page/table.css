@@ -63,34 +63,52 @@
     }
   }
 
+  &::before,
+  &::after {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: min(100%, var(--table-viewport-height));
+    pointer-events: none;
+  }
+
+  &[data-scroll-left]::after {
+    content: "";
+    inset-inline-start: calc(var(--table-inset) + var(--table-first-width));
+    justify-self: start;
+    z-index: 20;
+    width: --spacing(2);
+    background: linear-gradient(to right, var(--popover-shadow), 30%, transparent);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black --spacing(3),
+      black calc(100% - --spacing(3)),
+      transparent
+    );
+  }
+
   &[data-scroll-right]:not(:focus-visible, :has(:focus-visible))::before {
     content: "";
-    position: sticky;
     inset-inline-end: 0;
     justify-self: end;
     z-index: 2;
     width: --spacing(5);
     background: linear-gradient(to right, transparent, var(--background));
-    pointer-events: none;
   }
 
   &:focus-visible {
     outline: none;
 
-    &::after {
+    &::before {
       content: "";
-      position: sticky;
-      top: 0;
       inset-inline-start: 0;
       z-index: 22;
       margin-inline: --spacing(-1);
       width: calc(100cqw + --spacing(2));
-      height: min(100%, var(--table-viewport-height));
-      align-self: start;
       outline: 2px solid var(--ring);
       outline-offset: -2px;
       border-radius: var(--radius-sm);
-      pointer-events: none;
     }
   }
 }
@@ -111,18 +129,6 @@
   & [data-scroll-edge] {
     position: relative;
     width: var(--table-edge);
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-  }
-
-  & [data-scroll-edge="left"]::before {
-    right: --spacing(-2);
-    background: linear-gradient(to right, var(--muted) var(--table-edge), transparent);
   }
 
   & [data-scroll-edge="right"] {
@@ -130,13 +136,16 @@
     box-shadow: var(--table-inset) 0 var(--background);
 
     &::before {
-      left: --spacing(-3);
+      content: "";
+      position: absolute;
+      inset: 0 0 0 --spacing(-3);
+      pointer-events: none;
       border-radius: 0 var(--radius-lg) var(--radius-xl) 0;
       background: linear-gradient(to left, var(--muted) var(--table-edge), transparent);
     }
   }
 
-  .table-region:has(thead :focus-visible) & [data-scroll-edge]::before {
-    inset-inline: 0;
+  .table-region:has(thead :focus-visible) & [data-scroll-edge="right"]::before {
+    left: 0;
   }
 }

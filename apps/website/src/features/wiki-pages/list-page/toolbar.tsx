@@ -21,7 +21,7 @@ export function ListToolbar({
 }: ListToolbarProps & { summary: FilterSummaryProps }) {
   const loading = summary.total === null;
   return (
-    <div data-list-toolbar="" className="@container/toolbar flex shrink-0 flex-col gap-1">
+    <div data-list-toolbar="" className="@container/toolbar flex shrink-0 flex-col">
       <div className="flex flex-wrap items-center gap-2 @2xl/toolbar:flex-nowrap">
         <SearchInput
           className="flex-1 @max-xs/toolbar:flex-none @2xl/toolbar:w-1/3 @2xl/toolbar:max-w-sm @2xl/toolbar:flex-none"

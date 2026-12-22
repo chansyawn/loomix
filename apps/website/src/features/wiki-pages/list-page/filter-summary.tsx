@@ -55,7 +55,7 @@ export function FilterSummary(summary: FilterSummaryProps) {
   const loading = summary.total === null;
   const selectedCount = loading ? summary.selectedCount : summary.chips.length;
   return (
-    <div className="flex h-7 min-w-0 items-center gap-2">
+    <div className="my-2 flex h-7 min-w-0 items-center gap-2">
       {loading ? (
         <Skeleton className="h-4 w-16 shrink-0" />
       ) : (

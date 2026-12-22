@@ -97,15 +97,6 @@
   [data-scroll-left] & thead th:first-child,
   [data-scroll-left] & tbody [data-slot="table-cell"]:first-child {
     box-shadow: calc(-1 * var(--table-inset, 0px)) 0 var(--background);
-
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0 auto 0 100%;
-      width: --spacing(3);
-      background: linear-gradient(to right, var(--popover-shadow), transparent);
-      pointer-events: none;
-    }
   }
 
   & tbody [data-slot="table-row"]:has(:focus-visible) {

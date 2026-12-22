@@ -95,7 +95,7 @@ function ListExample({
         aria-busy={loading || undefined}
         aria-label={loading ? m.loading() : undefined}
       >
-        <div className={cn("flex flex-col gap-4", table && "table-track")}>{children}</div>
+        <div className={cn("flex flex-col", table && "table-track")}>{children}</div>
       </div>
     </div>
   );
