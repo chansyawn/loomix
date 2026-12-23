@@ -165,6 +165,8 @@
   "source_seed": "来源种子",
   "produce_and_drops": "产物与掉落",
   "breeding_recipe": "杂交配方",
+  "open_breeding_tool": "打开杂交工具",
+  "find_recipes_with_flower": "用此花查配方",
   "zoom_in": "放大",
   "zoom_out": "缩小",
   "fit_width": "适应宽度",

@@ -50,18 +50,19 @@ export function DetailPage({
         navigation={sections.length > 1 && <DetailNavigationPanel toc={toc} />}
       >
         <DetailOverview {...overview} overviewId={overviewId} />
-        {sections.map((section) =>
-          section.relations ? (
-            <RelationGrid key={section.id} {...section} />
-          ) : (
-            <DetailChapter key={section.id} {...section}>
-              {section.content}
-            </DetailChapter>
-          ),
-        )}
+        {sections.map((section) => (
+          <DetailPageSection key={section.id} section={section} />
+        ))}
       </DetailFrame>
     </DetailSectionRevisit>
   );
+}
+
+function DetailPageSection({ section }: { section: DetailSection }) {
+  if (section.relations) return <RelationGrid {...section} />;
+  if ("renderChapter" in section)
+    return section.renderChapter({ id: section.id, title: section.title });
+  return <DetailChapter {...section}>{section.content}</DetailChapter>;
 }
 
 function DetailNavigationPanel({ toc }: { toc: DetailTocEntry[] }) {

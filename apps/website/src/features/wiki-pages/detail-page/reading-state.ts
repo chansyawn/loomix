@@ -7,8 +7,10 @@ type ReadingState = {
   keyword: string;
   stories: number[];
   allCandidates: boolean;
+  breedingTarget: number | undefined;
+  dyeGroups: number[];
   dyeRegion: number | undefined;
-  starseaZoom: number;
+  zoom: number;
   sort: ListSort;
   accordion: { hash: string; value: string[] };
   searchExpansion: { hash: string; search: string; value?: string[] };
@@ -21,14 +23,17 @@ export function useReadingState<Key extends keyof ReadingState>(
   initial: ReadingState[Key],
   section = "",
 ) {
-  const locationKey = useRouterState({ select: ({ location }) => location.state.__TSR_key });
-  const id = `${locationKey}:${section}`;
-  const [defaultValue] = useState(initial);
-  const [value, setValue] = useState<ReadingState[Key]>(() => snapshots.get(id)?.[key] ?? initial);
+  const location = useRouterState({ select: ({ location }) => location });
+  const [page] = useState({ pathname: location.pathname, initial });
+  const locationKey = location.pathname === page.pathname ? location.state.__TSR_key : undefined;
+  const id = locationKey && `${locationKey}:${section}`;
+  const [value, setValue] = useState<ReadingState[Key]>(() =>
+    id ? (snapshots.get(id)?.[key] ?? initial) : initial,
+  );
   useLayoutEffect(() => {
-    if (!locationKey || (value === defaultValue && !snapshots.has(id))) return;
+    if (!id || (value === page.initial && !snapshots.has(id))) return;
     snapshots.set(id, { ...snapshots.get(id), [key]: value });
     if (snapshots.size > 100) snapshots.delete(snapshots.keys().next().value!);
-  }, [id, key, locationKey, value, defaultValue]);
+  }, [id, key, value, page]);
   return [value, setValue] as const;
 }

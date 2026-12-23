@@ -3,6 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { CandidateList } from "@/features/wiki-pages/detail-page/candidate-list";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import {
   Accordion,
   AccordionContent,
@@ -24,6 +25,7 @@ export function FlowerDyeingResults({
   tag: string;
   results: FlowerDyeingResult[];
 }) {
+  const [open, setOpen] = useReadingState("dyeGroups", []);
   return (
     <section aria-label={m.available_hair_color()} className="type-body">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -36,7 +38,7 @@ export function FlowerDyeingResults({
         <span className="type-caption text-muted-foreground">{m.dye_random_shade()}</span>
       </div>
       <PairingHeader detail />
-      <Accordion>
+      <Accordion value={open} onValueChange={setOpen}>
         {results.map((result) => (
           <AccordionItem key={result.group.id} value={result.group.id}>
             <AccordionTrigger>

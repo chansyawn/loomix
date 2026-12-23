@@ -1,6 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { MoveHorizontalIcon } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { ZoomControls } from "@/ui/components/zoom-controls";
 import { useDragScroll } from "@/ui/hooks/use-drag-scroll";
 import { cn } from "@/ui/lib/utils";
@@ -12,10 +13,12 @@ const minScale = 0.25;
 const maxScale = 2;
 
 export function FlowerBreedingViewport({
+  id,
   series,
   label,
   children,
 }: {
+  id: string;
   series: FlowerBreedingSeries;
   label: string;
   children: (layout: BreedingLayout) => ReactNode;
@@ -23,7 +26,7 @@ export function FlowerBreedingViewport({
   const viewportRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const center = useRef<{ x: number; y: number } | null>(null);
-  const [scale, setScale] = useState(1);
+  const [scale, setScale] = useReadingState("zoom", 1, id);
   const layout = flowerBreedingLayout(series);
   const canDrag = scale > 1;
   const drag = useDragScroll(canDrag);
@@ -75,6 +78,7 @@ export function FlowerBreedingViewport({
       <div
         {...drag}
         ref={viewportRef}
+        data-scroll-restoration-id={id}
         role="region"
         aria-label={label}
         tabIndex={canDrag ? 0 : undefined}

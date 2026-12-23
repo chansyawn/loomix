@@ -9,7 +9,7 @@ import type { FlowerBreedingSeries } from "@/features/plants/model";
 import { plantItemFixture, plantSeriesFixture, plantsDataFixture } from "@/features/plants/fixture";
 import { getRouter } from "@/router";
 import { projectFlowerBreeding } from "./data";
-import { flowersSearchSchema, selectedFlowerSeries } from "./search";
+import { flowerBreedingLocation, flowersSearchSchema, selectedFlowerSeries } from "./search";
 import { flowerLineage } from "@/features/plants/flower-lineage";
 
 const image = `assets/${"a".repeat(64)}.webp`;
@@ -89,6 +89,21 @@ test("未收录配方时返回空专题", () => {
   const series = projectFlowerBreeding(catalog, imageIndexFixture(catalog));
   expect(series).toEqual([]);
   expect(selectedFlowerSeries(series)).toBeUndefined();
+});
+
+test("从详情打开杂交工具时保留品种，仅在指定目标花色时带上目标", () => {
+  const router = flowersRouter("/omnidex/2#flower-breeding");
+  const series = projectFlowerBreeding(resources.catalog, imageIndexFixture(resources.catalog));
+  for (const target of [undefined, 4]) {
+    const location = router.buildLocation(flowerBreedingLocation(200, target));
+    expect(location.pathname).toBe("/flowers");
+    expect(location.hash).toBe("");
+    const search = flowersSearchSchema.parse(location.search);
+    const selected = selectedFlowerSeries(series, search.series)!;
+    expect(selected.id).toBe(200);
+    expect(flowerLineage(selected, search.target)?.target?.id).toBe(target);
+    expect(new URLSearchParams(location.searchStr).has("target")).toBe(target !== undefined);
+  }
 });
 
 test("默认和无效目标展示全部配方，指定目标时只保留相关路线", () => {

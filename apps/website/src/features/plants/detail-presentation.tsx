@@ -13,7 +13,7 @@ import type { PlantsDetail } from "./detail";
 import { PlantDropsInfo } from "./related-items";
 import { plantSeriesFields } from "./series-fields";
 import { seedDetailPresentation } from "./seed-detail-presentation";
-import { FlowerBreeding, flowerBreedingSectionId } from "./flower-breeding";
+import { FlowerBreedingChapter } from "./flower-breeding";
 
 type PlantOrSeriesDetail = Extract<PlantsDetail, { kind: "item" | "series" }>;
 
@@ -113,17 +113,20 @@ function plantOrSeriesPresentation(
         content: <PlantDropsInfo drops={detail.record.summary.drops} />,
       });
   }
-  if (detail.breeding.length)
+  for (const group of detail.breeding) {
+    const multiple = detail.breeding.length > 1;
     sections.push({
-      id: flowerBreedingSectionId,
-      title: m.breeding_recipe(),
-      content: (
-        <FlowerBreeding
-          series={detail.breeding}
+      id: multiple ? `flower-breeding-${group.id}` : "flower-breeding",
+      title: multiple ? m.flower_tree({ name: group.name }) : m.breeding_recipe(),
+      renderChapter: (heading) => (
+        <FlowerBreedingChapter
+          heading={heading}
+          group={group}
           currentId={detail.kind === "item" ? detail.record.id : undefined}
         />
       ),
     });
+  }
   if (detail.kind === "series") {
     const members = collectionMembers("plant", detail.items);
     fields.push(...members.fields);

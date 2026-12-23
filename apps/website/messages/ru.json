@@ -165,6 +165,8 @@
   "source_seed": "Исходные семена",
   "produce_and_drops": "Урожай и добыча",
   "breeding_recipe": "Комбинации для скрещивания",
+  "open_breeding_tool": "Открыть схему скрещивания",
+  "find_recipes_with_flower": "Найти рецепты с этим цветком",
   "zoom_in": "Увеличить",
   "zoom_out": "Уменьшить",
   "fit_width": "По ширине",

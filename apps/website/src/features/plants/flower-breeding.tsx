@@ -1,38 +1,38 @@
-import { useState } from "react";
 import { m } from "@/paraglide/messages.js";
+import { flowerBreedingLocation } from "@/features/flowers/search";
+import { DetailChapter, type DetailHeading } from "@/features/wiki-pages/detail-page/chapter";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { ListChoiceSelect, ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
 import { FlowerBreedingGraph } from "./flower-breeding-graph";
 import { FlowerBreedingViewport } from "./flower-breeding-viewport";
 import { flowerLineage, type Flower } from "./flower-lineage";
 import type { FlowerBreedingSeries } from "./model";
 
-export const flowerBreedingSectionId = "flower-breeding";
-
-export function FlowerBreeding({
-  series,
+export function FlowerBreedingChapter({
+  heading,
+  group,
   currentId,
 }: {
-  series: FlowerBreedingSeries[];
+  heading: DetailHeading;
+  group: FlowerBreedingSeries;
   currentId?: number;
 }) {
+  const [targetId, setTargetId] = useReadingState("breedingTarget", undefined, String(group.id));
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      {series.map((group) => (
-        <DetailBreeding key={`${group.id}:${currentId}`} group={group} currentId={currentId} />
-      ))}
-    </div>
-  );
-}
-
-function DetailBreeding({ group, currentId }: { group: FlowerBreedingSeries; currentId?: number }) {
-  const [targetId, setTargetId] = useState<number>();
-  return (
-    <FlowerBreedingChart
-      group={group}
-      currentId={currentId}
-      targetId={targetId}
-      onTargetChange={setTargetId}
-    />
+    <DetailChapter
+      {...heading}
+      link={{
+        label: m.open_breeding_tool(),
+        destination: flowerBreedingLocation(group.id, targetId),
+      }}
+    >
+      <FlowerBreedingChart
+        group={group}
+        currentId={currentId}
+        targetId={targetId}
+        onTargetChange={setTargetId}
+      />
+    </DetailChapter>
   );
 }
 
@@ -51,11 +51,13 @@ export function FlowerBreedingChart({
   if (!lineage) return <p className="type-body text-muted-foreground">{m.no_breeding_recipes()}</p>;
   const { recipes, targets, target } = lineage;
   const filtered = { ...group, recipes };
+  const viewportId = `flower-breeding-${group.id}-${target?.id ?? "all"}`;
   return (
     <div className="group/chart @container/chart grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-y-4">
       <FlowerTargets targets={targets} target={target} onChange={onTargetChange} />
       <FlowerBreedingViewport
-        key={`${group.id}:${target?.id}`}
+        key={viewportId}
+        id={viewportId}
         series={filtered}
         label={m.flower_tree({ name: target?.name ?? group.name })}
       >

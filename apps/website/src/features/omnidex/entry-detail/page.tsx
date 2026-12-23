@@ -17,6 +17,7 @@ import {
 import { OmnidexArtwork } from "./artwork";
 import { paymentShopFields, priceFields } from "./price-fields";
 import { FlowerDyeingResults } from "@/features/hair-dyeing/flower-dyeing-results";
+import { flowerDyeingLocation } from "@/features/hair-dyeing/search";
 
 export function OmnidexEntryPage(document: OmnidexDetailDocument) {
   return <DetailPage {...omnidexDetailProps(document)} />;
@@ -75,6 +76,10 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
     detailSections.push({
       id: "flower-dyeing",
       title: m.for_hair_dyeing(),
+      link: {
+        label: m.find_recipes_with_flower(),
+        destination: flowerDyeingLocation(entry.id, flowerDyeing.results),
+      },
       content: <FlowerDyeingResults flower={entry} {...flowerDyeing} />,
     });
   for (const group of memberGroups)

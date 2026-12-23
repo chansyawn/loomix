@@ -1,3 +1,4 @@
+import { Link, type LinkComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { DetailBlock } from "./detail-block";
 
@@ -9,30 +10,36 @@ type RelationGridEntry = {
   content: ReactNode;
 };
 
-export type DetailSection = {
+export type DetailHeading = {
   id: string;
   title: string;
-} & (
-  | { content: ReactNode; count?: number; relations?: never }
-  | {
-      content?: never;
-      count?: never;
-      relations: readonly RelationGridEntry[];
-      hint?: string;
-      layout?: "standard" | "members" | "uses" | "wideUses";
-    }
-);
+};
+
+type ChapterLink = { label: string; destination: LinkComponentProps<"a"> };
+
+export type DetailSection = DetailHeading &
+  (
+    | { content: ReactNode; count?: number; link?: ChapterLink; relations?: never }
+    | { renderChapter: (heading: DetailHeading) => ReactNode; count?: never; relations?: never }
+    | {
+        content?: never;
+        count?: never;
+        relations: readonly RelationGridEntry[];
+        hint?: string;
+        layout?: "standard" | "members" | "uses" | "wideUses";
+      }
+  );
 
 export function DetailChapter({
   id,
   title,
   count,
+  link,
   actions,
   children,
-}: {
-  id: string;
-  title: string;
+}: DetailHeading & {
   count?: ReactNode;
+  link?: ChapterLink;
   actions?: (scrollToHeading: () => void, contentId: string) => ReactNode;
   children: ReactNode;
 }) {
@@ -43,17 +50,27 @@ export function DetailChapter({
       <DetailBlock
         contentId={contentId}
         heading={
-          <h2 id={headingId} className="min-w-0 flex-1 type-section wrap-anywhere">
-            <span className="journal-marker">{title}</span>
-            {count !== undefined && (
-              <span
-                aria-live="polite"
-                className="ms-2 inline-block type-body whitespace-nowrap text-muted-foreground tabular-nums"
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+            <h2 id={headingId} className="min-w-0 flex-auto type-section wrap-anywhere">
+              <span className="journal-marker">{title}</span>
+              {count !== undefined && (
+                <span
+                  aria-live="polite"
+                  className="ms-2 inline-block type-body whitespace-nowrap text-muted-foreground tabular-nums"
+                >
+                  {count}
+                </span>
+              )}
+            </h2>
+            {link && (
+              <Link
+                {...link.destination}
+                className="inline-flex min-h-8 max-w-full items-center inline-link type-body wrap-anywhere"
               >
-                {count}
-              </span>
+                {link.label}
+              </Link>
             )}
-          </h2>
+          </div>
         }
         actions={actions && ((scrollToHeading) => actions(scrollToHeading, contentId))}
       >

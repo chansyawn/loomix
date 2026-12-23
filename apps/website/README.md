@@ -50,7 +50,7 @@
 
 虚拟列表在服务端和浏览器首次渲染时使用相同的首屏范围，测量后再按实际容器滚动。验收时直接打开带筛选条件的地址，核对初始 HTML 中的结果和水合后的滚动、布局切换。慢网下检查接管前输入的搜索词是否自动生效，阻断资料请求后检查重试是否恢复。
 
-参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 中声明菜单选中项和返回链接，由加载器提供标题。跨详情跳转复用[关联链接](src/features/entry-relations/links.tsx)，保留最初的列表来源。新增列表时检查[来源路径](src/features/entry-relations/list-origin.ts)，为直接访问详情的用户提供默认返回入口。
+参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 中声明菜单选中项和返回链接，由加载器提供标题。从列表或工具进入详情、再跳转到关联详情时，复用[关联链接](src/features/entry-relations/links.tsx)，让面包屑返回最初的列表或工具。新增入口时检查[来源路径](src/features/entry-relations/list-origin.ts)，为直接访问详情的用户提供默认返回入口。
 
 目录只用于页内定位。配方、获取和用途即使指向同一物品也可能表达不同关系，按业务语义去重。
 
@@ -62,7 +62,7 @@
 - 查询参数按当前路由和页签的定义读写，改名或调整格式时无需兼容旧写法。未知字段和无效值直接丢弃，多选只移除无效项。按当前页签的完整选项判断筛选值是否有效，合法的筛选组合即使没有匹配结果也要保留。
 - 图鉴的内容页签 `view`、展示方式 `layout`、筛选、排序和地图定位由 URL 决定。加载占位和正文共用路由解析出的默认值，确保直达和刷新时首屏一致。[列表](src/features/wiki-pages/list-page/layout.ts)默认展示卡片，[星海](src/features/starsea/search.ts)默认展示地图。
 - 工具链接保留复现结果所需的输入。配肥保留种植等级和原料用量，染发保留查法和有序花材。连续调整时[替换当前记录并保持滚动位置](src/features/wiki-pages/tool-navigation.ts)，内部搜索、排序、编辑位置和浮层开关留在页面内。
-- 前进和后退时由路由恢复滚动位置。详情内部的搜索词和展开状态通过[阅读状态](src/features/wiki-pages/detail-page/reading-state.ts)按浏览记录在内存中恢复，刷新后不保证保留。
+- 前进和后退时由路由恢复滚动位置。详情内部的搜索词、展开项和图谱视野等临时状态通过[阅读状态](src/features/wiki-pages/detail-page/reading-state.ts)按浏览记录在内存中恢复，刷新后不保证保留。
 
 ## 多语言
 

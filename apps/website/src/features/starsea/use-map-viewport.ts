@@ -17,7 +17,7 @@ export function useMapViewport(
   const viewport = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
   const id = `starsea-map-${regionId}`;
-  const [zoom, setZoom] = useReadingState("starseaZoom", 1, id);
+  const [zoom, setZoom] = useReadingState("zoom", 1, id);
   const restored = useElementScrollRestoration({ id });
   const initialScroll = useRef(restored);
   const previous = useRef(selected);

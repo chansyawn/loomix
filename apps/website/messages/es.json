@@ -165,6 +165,8 @@
   "source_seed": "Semilla de origen",
   "produce_and_drops": "Cosecha y botín",
   "breeding_recipe": "Combinaciones de cruce",
+  "open_breeding_tool": "Abrir la herramienta de cruces",
+  "find_recipes_with_flower": "Buscar recetas con esta flor",
   "zoom_in": "Acercar",
   "zoom_out": "Alejar",
   "fit_width": "Ajustar al ancho",

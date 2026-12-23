@@ -165,6 +165,8 @@
   "source_seed": "Graine d'origine",
   "produce_and_drops": "Récoltes et butin",
   "breeding_recipe": "Combinaisons de croisement",
+  "open_breeding_tool": "Ouvrir l’outil de croisement",
+  "find_recipes_with_flower": "Chercher des recettes avec cette fleur",
   "zoom_in": "Agrandir",
   "zoom_out": "Réduire",
   "fit_width": "Ajuster à la largeur",

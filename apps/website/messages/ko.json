@@ -165,6 +165,8 @@
   "source_seed": "재배에 쓰는 씨앗",
   "produce_and_drops": "수확물 및 드롭 아이템",
   "breeding_recipe": "교배 조합",
+  "open_breeding_tool": "교배 도구 열기",
+  "find_recipes_with_flower": "이 꽃으로 레시피 찾기",
   "zoom_in": "확대",
   "zoom_out": "축소",
   "fit_width": "너비에 맞추기",

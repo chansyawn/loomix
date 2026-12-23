@@ -6,7 +6,7 @@ import { dyeFlowerQuantity, emptyHairDyeing, type HairDyeing } from "@loomix/sch
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { buildHairDyeingData } from "./model";
 import { candidateShades, flowerDyeingResults, flowerDyeingUses } from "./query";
-import { dyeingSearchFor, dyeingSearchSchema } from "./search";
+import { dyeingSearchFor, dyeingSearchSchema, flowerDyeingLocation } from "./search";
 import {
   chooseFlower,
   chooseRecipe,
@@ -146,6 +146,25 @@ test("染发丢弃未知或重复鲜花，无法配对时保留可用的单花",
     second: undefined,
   });
   expect(restoreDyeSelection(dyeing, [999], initial)).toBe(initial);
+});
+
+test("从鲜花详情按花查配方，优先单花，仅能搭配时仍把当前花放在第一位", () => {
+  const pairOnly = buildHairDyeingData(
+    { ...rules, flowerRules: rules.flowerRules.filter((rule) => rule.singleTag !== "绿色") },
+    catalog,
+    resolveImage,
+    tags,
+  );
+  for (const data of [dyeing, pairOnly]) {
+    const { results } = flowerDyeingUses(data, green.id)!;
+    const location = flowerDyeingLocation(green.id, results);
+    expect(location.to).toBe("/hair-dyeing");
+    const search = dyeingSearchSchema.parse(location.search);
+    expect(search.view).toBe("flower");
+    const selection = restoreDyeSelection(data, search.flowers, defaultDyeSelection(data)!);
+    expect(selection.first.id).toBe(green.id);
+    expect(selection.second?.id).toBe(data === dyeing ? undefined : lily.id);
+  }
 });
 
 test("按花名或本地化匹配色搜索，不能搭配的鲜花排在最后", () => {
