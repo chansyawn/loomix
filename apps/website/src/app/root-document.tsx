@@ -1,5 +1,5 @@
 import { HeadContent, Scripts } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { themeModeScript, useThemeSync } from "@/features/theme/theme-mode";
@@ -36,6 +36,13 @@ export function documentHead(notFound: boolean) {
   };
 }
 
+function updateLinkPress(event: PointerEvent<HTMLBodyElement>) {
+  if (event.pointerType !== "touch" || !(event.target instanceof Element)) return;
+  event.target
+    .closest("a[href]")
+    ?.toggleAttribute("data-touch-pressed", event.type === "pointerdown");
+}
+
 export function RootDocument({ children }: { children: ReactNode }) {
   useThemeSync();
 
@@ -59,7 +66,12 @@ export function RootDocument({ children }: { children: ReactNode }) {
         />
         <script dangerouslySetInnerHTML={{ __html: initialDisplayScript }} />
       </head>
-      <body className="antialiased">
+      <body
+        className="antialiased"
+        onPointerDownCapture={updateLinkPress}
+        onPointerUpCapture={updateLinkPress}
+        onPointerCancelCapture={updateLinkPress}
+      >
         <ImageFilters />
         {children}
         <Scripts />

@@ -75,7 +75,7 @@ function DyeCost({ cost }: { cost: DyeGroup["unlockCost"] }) {
       rarity={cost.rarity}
       media={cost.image}
       quantity={cost.quantity}
-      variant="inline"
+      layout="inline"
       destination={cost.browsable === false ? undefined : omnidexEntryLocation(cost)}
     />
   );

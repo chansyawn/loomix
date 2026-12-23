@@ -1,19 +1,7 @@
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
-import { use, type PointerEvent } from "react";
+import { use } from "react";
 import { Badge } from "@/ui/components/badge";
 import { RelationLinkState } from "./relation-link-state";
-
-function clearTouchPress(event: PointerEvent<HTMLAnchorElement>) {
-  delete event.currentTarget.dataset.touchPressed;
-}
-
-export const linkPressProps = {
-  onPointerDown(event: PointerEvent<HTMLAnchorElement>) {
-    if (event.pointerType === "touch") event.currentTarget.dataset.touchPressed = "";
-  },
-  onPointerUp: clearTouchPress,
-  onPointerCancel: clearTouchPress,
-};
 
 export function EntryLink(props: LinkComponentProps<"a">) {
   const state = use(RelationLinkState);
@@ -28,6 +16,11 @@ export function TagLink({
   destination?: LinkComponentProps<"a">;
 }) {
   return (
-    <Badge render={destination && <Link {...destination} {...linkPressProps} />}>{name}</Badge>
+    <Badge
+      data-static-entry={!destination || undefined}
+      render={destination && <Link {...destination} />}
+    >
+      {name}
+    </Badge>
   );
 }

@@ -73,7 +73,7 @@ export function RelationIconGroup<Item extends RelationIcon>({
         {items.map((item) => (
           <li key={item.id}>
             <GameplayRelationItem
-              variant="popover"
+              lines="all"
               name={item.name}
               media={item.image}
               destination={destination(item)}

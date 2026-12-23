@@ -213,8 +213,8 @@
     }
   }
 
-  &:where(a[href]) {
-    color: var(--link);
+  &:where(a[href]:not([data-variant="primary"])) {
+    @apply link-label;
   }
 
   &:where([data-variant="primary"]) {

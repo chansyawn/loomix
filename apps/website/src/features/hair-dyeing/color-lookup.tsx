@@ -65,7 +65,7 @@ export function ColorLookup({
           <ItemSticker item={first} className="size-9" />
           {second && <ItemSticker item={second} className="size-9" />}
           <span className="min-w-0 flex-1 type-name wrap-anywhere hyphens-auto">{group.name}</span>
-          <span className="max-w-2/5 type-body wrap-anywhere text-link">{m.dye_view_recipe()}</span>
+          <span className="max-w-2/5 type-body wrap-anywhere">{m.dye_view_recipe()}</span>
         </span>
       }
       result={

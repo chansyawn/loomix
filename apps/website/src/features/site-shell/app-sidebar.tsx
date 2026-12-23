@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { XIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { linkPressProps } from "@/features/entry-relations/links";
 import { useAppInstall } from "@/features/install-app/app-install";
 import { SiteMark } from "@/features/site-info/site-mark";
 import { navigationGroups, homeItem, primaryNavigation } from "./navigation";
@@ -74,7 +73,6 @@ export function AppSidebar({ activePath }: { activePath: string }) {
                           data-sidebar="menu-button"
                           aria-current={activePath === to ? "page" : undefined}
                           to={to}
-                          {...linkPressProps}
                           activeOptions={{
                             exact: group.items !== primaryNavigation || to === homeItem.to,
                           }}

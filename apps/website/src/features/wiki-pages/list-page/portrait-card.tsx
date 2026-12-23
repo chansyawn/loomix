@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { EntryLink, linkPressProps } from "@/features/entry-relations/links";
+import { EntryLink } from "@/features/entry-relations/links";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { CardCaption, CardCaptionSkeleton, type CardSubtitle } from "./card-caption";
 import { captionedCard, cardLift } from "./card-styles";
@@ -22,7 +22,7 @@ export function PortraitCard({
   subtitle?: CardSubtitle;
 }) {
   return (
-    <EntryLink {...destination} {...linkPressProps} className={captionedCard}>
+    <EntryLink {...destination} className={captionedCard}>
       <span aria-hidden="true" className={stageClass}>
         <span className={backdropClass}>{backdrop}</span>
         <ResourceImage

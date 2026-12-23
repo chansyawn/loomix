@@ -90,7 +90,7 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
       skeleton: <NameCellSkeleton thumbnailSize="wide" />,
       cell: (islet) => (
         <GameplayRelationItem
-          variant="table"
+          layout="primary"
           name={islet.name}
           media={
             islet.illustrated || !islet.icon ? (

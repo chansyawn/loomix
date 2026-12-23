@@ -27,7 +27,7 @@ export function OmnidexNameCell({
 }) {
   return (
     <GameplayRelationItem
-      variant="table"
+      layout="primary"
       thumbnailSize={
         "kind" in record && record.kind === "decalGroupUnlock" ? "wide" : thumbnailSize
       }

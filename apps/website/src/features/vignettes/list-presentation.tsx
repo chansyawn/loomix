@@ -28,7 +28,7 @@ export function vignetteColumns(): ListColumn<VignetteSummary>[] {
       skeleton: <NameCellSkeleton thumbnailSize="wide" />,
       cell: (entry) => (
         <GameplayRelationItem
-          variant="table"
+          layout="primary"
           name={entry.name}
           media={entry.image}
           thumbnailSize="wide"

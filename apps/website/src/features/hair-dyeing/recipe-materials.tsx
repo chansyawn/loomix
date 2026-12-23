@@ -3,7 +3,7 @@ import { ArrowRightIcon, CheckIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { RelationQuantity } from "@/features/entry-relations/gameplay-relation-item";
-import { EntryLink, linkPressProps } from "@/features/entry-relations/links";
+import { EntryLink } from "@/features/entry-relations/links";
 import { ItemSticker } from "@/features/omnidex/display/item-sticker";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
@@ -76,9 +76,16 @@ export function FlowerChoice({
 export function FlowerSample({ flower }: { flower: MatchedFlower }) {
   return (
     <>
-      <ItemSticker item={flower} interactive className="size-14 @sm/formula:size-18" />
+      <ItemSticker
+        item={flower}
+        compact={false}
+        interactive
+        className="size-14 @sm/formula:size-18"
+      />
       <span className="flex max-w-full flex-wrap items-baseline justify-center gap-x-1 type-name @max-sm/formula:flex-col @max-sm/formula:items-center">
-        <OverflowText>{flower.name}</OverflowText>
+        <span className="min-w-0 link-label">
+          <OverflowText>{flower.name}</OverflowText>
+        </span>
         <FlowerQuantity flower={flower} />
       </span>
     </>
@@ -87,14 +94,10 @@ export function FlowerSample({ flower }: { flower: MatchedFlower }) {
 
 export function FlowerSampleLink({ flower }: { flower: MatchedFlower }) {
   const destination = relatedItemLocation(flower);
-  const layout = "group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg py-1";
+  const layout = "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg py-1";
   return destination ? (
     <OverflowTooltip>
-      <EntryLink
-        {...destination}
-        {...linkPressProps}
-        className={cn(layout, "text-link hover:text-foreground focus-visible:control-focus")}
-      >
+      <EntryLink {...destination} className={cn(layout, "group focus-visible:control-focus")}>
         <FlowerSample flower={flower} />
       </EntryLink>
     </OverflowTooltip>

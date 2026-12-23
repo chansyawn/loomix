@@ -30,35 +30,67 @@
   @apply font-sans text-xs/4.5 font-normal;
 }
 
-@utility inline-underline {
-  @apply rounded-sm underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+@utility link-emphasis {
+  @apply text-link;
+  text-decoration-color: currentColor;
+}
+
+@utility link-label {
+  :where(ul:has(> li > [data-static-entry], > li > * > [data-static-entry]))
+    > li
+    &:is(a[href], a[href] *) {
+    @apply link-underline;
+  }
 
   @media (prefers-reduced-motion: no-preference) {
-    transition: text-decoration-color 120ms;
+    transition:
+      color 120ms,
+      text-decoration-color 120ms;
   }
 
   @media (hover: hover) {
+    &:is(a[href]:hover, a[href]:hover *) {
+      @apply link-emphasis;
+    }
+  }
+
+  &:is(
+    a[href]:is(:focus-visible, :active, [data-touch-pressed]),
+    a[href]:is(:focus-visible, :active, [data-touch-pressed]) *
+  ) {
+    @apply link-emphasis;
+  }
+}
+
+@utility link-underline {
+  @apply underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+@utility inline-link {
+  @apply rounded-sm link-label link-underline text-foreground focus-visible:control-focus;
+}
+
+@utility inline-hint {
+  @apply rounded-xs cursor-help focus-visible:control-focus;
+  --hint-line: color-mix(in srgb, currentColor 55%, transparent);
+  background: linear-gradient(to right, var(--hint-line) 2px, transparent 2px) left bottom 1px / 5px
+    1px repeat-x;
+
+  @media (hover: hover) {
     &:hover {
-      text-decoration-color: currentColor;
+      --hint-line: currentColor;
     }
   }
 
   &:is(:focus-visible, :active, [data-touch-pressed], [data-popup-open]) {
-    text-decoration-color: currentColor;
+    --hint-line: currentColor;
   }
 
-  &:focus-visible {
-    @apply control-focus;
+  @media (forced-colors: active) {
+    text-decoration: underline dashed;
+    text-underline-offset: 0.2em;
   }
-}
-
-@utility inline-link {
-  @apply inline-underline text-link;
-}
-
-@utility inline-hint {
-  @apply inline-underline cursor-help decoration-dotted;
 }

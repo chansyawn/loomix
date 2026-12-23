@@ -24,6 +24,21 @@
     }
   }
 
+  &[data-compact] {
+    height: 110%;
+    max-width: 110%;
+    background-color: color-mix(
+      in srgb,
+      var(--tint, var(--foreground)) var(--tint-weight),
+      transparent
+    );
+    --base-weight: 10%;
+
+    &[data-rarity] {
+      --base-weight: 32%;
+    }
+  }
+
   &[data-rarity="0"] {
     --tint: light-dark(var(--rarity-common), #afa896);
   }
@@ -48,6 +63,14 @@
 
     @variant dark {
       --base-weight: 34%;
+    }
+
+    &[data-compact] {
+      --base-weight: 76%;
+
+      @variant dark {
+        --base-weight: 46%;
+      }
     }
   }
 }

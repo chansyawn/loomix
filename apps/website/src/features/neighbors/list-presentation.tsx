@@ -28,7 +28,7 @@ export function neighborColumns(
       width: "name",
       cell: (neighbor) => (
         <GameplayRelationItem
-          variant="table"
+          layout="primary"
           name={neighbor.name}
           media={neighbor.portrait?.image ?? null}
           destination={{ to: "/neighbors/$id", params: { id: String(neighbor.id) } }}

@@ -72,7 +72,7 @@ function RecipeIngredient({
   const currency = quote && prices?.currencies[quote.currencyIndex];
   return (
     <GameplayRelationItem
-      variant={inline ? "inline" : "default"}
+      layout={inline ? "inline" : "row"}
       name={item.name}
       media={item.image}
       rarity={item.rarity}

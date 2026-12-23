@@ -1,10 +1,9 @@
 import { useId, useState, type CSSProperties } from "react";
 import { m } from "@/paraglide/messages.js";
-import { EntryLink, linkPressProps } from "@/features/entry-relations/links";
+import { EntryLink } from "@/features/entry-relations/links";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { ItemSticker } from "@/features/omnidex/display/item-sticker";
 import { rarityNames } from "@/features/omnidex/display/rarity";
-import { cardTitle } from "@/features/wiki-pages/list-page/card-styles";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { cn } from "@/ui/lib/utils";
 import type { BreedingLayout } from "./flower-breeding-layout";
@@ -39,7 +38,6 @@ function FlowerNode({
     <OverflowTooltip>
       <EntryLink
         {...omnidexEntryLocation(flower)}
-        {...linkPressProps}
         aria-current={current ? "page" : undefined}
         aria-label={reference ? m.flower_parent({ name: flower.name }) : flower.name}
         aria-description={details.join(" · ") || undefined}
@@ -62,12 +60,20 @@ function FlowerNode({
       >
         <ItemSticker
           item={flower}
+          compact={false}
           interactive
           className={reference ? "size-6 @lg/chart:size-8" : "size-11 @lg/chart:size-14"}
         />
-        <span className={cn("max-w-full min-w-0", cardTitle, highlighted && "text-link")}>
+        <span className="max-w-full min-w-0">
           <OverflowText fullText={flower.name}>
-            <span className={cn(target && "journal-marker", current && "font-bold")}>
+            <span
+              className={cn(
+                "link-label",
+                highlighted && "text-link",
+                target && "journal-marker",
+                current && "font-bold",
+              )}
+            >
               {flower.name}
             </span>
           </OverflowText>

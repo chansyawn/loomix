@@ -1,9 +1,8 @@
 import { useLoaderData } from "@tanstack/react-router";
 import { m } from "@/paraglide/messages.js";
-import { EntryLink, linkPressProps } from "@/features/entry-relations/links";
+import { EntryLink } from "@/features/entry-relations/links";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { useResource } from "@/features/resources/use-resource";
-import { cardTitle } from "@/features/wiki-pages/list-page/card-styles";
 import { Button } from "@/ui/components/button";
 import { upcomingBirthdays } from "./birthday-calendar";
 import { loadBirthdays } from "@/features/neighbors/birthdays";
@@ -55,8 +54,7 @@ export function NeighborBirthdays() {
               <EntryLink
                 to="/neighbors/$id"
                 params={{ id: String(id) }}
-                {...linkPressProps}
-                className={`${styles.birthdayLink} group journal-shape control-feedback flex h-full flex-col items-center gap-1 py-1`}
+                className={`${styles.birthdayLink} journal-shape control-feedback flex h-full flex-col items-center gap-1 py-1`}
               >
                 <ResourceImage
                   image={avatar}
@@ -65,7 +63,7 @@ export function NeighborBirthdays() {
                   className="size-12 shrink-0 @min-[43rem]/home:size-11"
                 />
                 <span
-                  className={`${styles.name} ${cardTitle} min-w-0 flex-1 text-center type-name wrap-anywhere hyphens-auto group-pressed:text-link`}
+                  className={`${styles.name} min-w-0 flex-1 text-center type-name wrap-anywhere hyphens-auto link-label`}
                 >
                   {name}
                 </span>

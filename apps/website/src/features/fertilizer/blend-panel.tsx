@@ -215,7 +215,7 @@ export function BlendPanel({
                       media={source.image}
                       rarity={source.rarity}
                       destination={source.listed ? omnidexEntryLocation(source) : undefined}
-                      variant="table"
+                      layout="primary"
                     />
                   </div>
                   <div className="flex shrink-0 items-center">

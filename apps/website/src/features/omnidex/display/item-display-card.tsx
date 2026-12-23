@@ -1,6 +1,6 @@
 import { cardBloom, cardLink, cardLift } from "@/features/wiki-pages/list-page/card-styles";
 import { m } from "@/paraglide/messages.js";
-import { EntryLink, linkPressProps } from "@/features/entry-relations/links";
+import { EntryLink } from "@/features/entry-relations/links";
 import { cn } from "@/ui/lib/utils";
 import { Skeleton } from "@/ui/components/skeleton";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
@@ -42,7 +42,6 @@ export function ItemDisplayCard({
     <OverflowTooltip>
       <EntryLink
         {...destination}
-        {...linkPressProps}
         className={`grid min-w-0 grid-cols-1 content-start rounded-2xl text-center ${cardLink}`}
         style={variant === "list" ? { height: `${cardHeightRem(Boolean(detail))}rem` } : undefined}
       >
@@ -64,7 +63,7 @@ export function ItemDisplayCard({
         </span>
         <Title
           className={cn(
-            "mt-1 min-w-0 self-center px-1 text-balance group-pressed:text-link motion-reduce:group-hover:text-link motion-reduce:group-focus-visible:text-link",
+            "mt-1 min-w-0 self-center px-1 text-balance link-label",
             variant === "member" ? "type-name" : "grid h-11 items-center type-title",
           )}
         >

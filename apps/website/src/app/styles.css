@@ -69,8 +69,8 @@ body {
   --border: #e6d8b9;
   --foreground: #503921;
   --muted-foreground: #765b40;
-  --link: #107147;
-  --destructive: #bd3d29;
+  --link: #047236;
+  --destructive: #c52f34;
 
   --primary: #49321f;
   --primary-foreground: var(--background);

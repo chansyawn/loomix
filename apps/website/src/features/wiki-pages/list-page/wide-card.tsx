@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { EntryLink, linkPressProps } from "@/features/entry-relations/links";
+import { EntryLink } from "@/features/entry-relations/links";
 import { ResourcePhoto } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import { CardCaption, CardCaptionSkeleton, type CardSubtitle } from "./card-caption";
@@ -36,7 +36,7 @@ export function WideCard(props: WideCardProps) {
       </button>
     );
   return (
-    <EntryLink {...props.destination} {...linkPressProps} className={captionedCard}>
+    <EntryLink {...props.destination} className={captionedCard}>
       {content}
     </EntryLink>
   );

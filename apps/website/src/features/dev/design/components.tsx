@@ -270,11 +270,17 @@ export function Components() {
       </Section>
       <Choices disabled={disabled} invalid={invalid} />
       <Section title="Badge">
-        <div className="flex flex-wrap items-center gap-3">
-          <Badge>default</Badge>
-          <Badge variant="primary">primary</Badge>
-          <TagLink name={m.nav_plants()} destination={{ to: "/plants" }} />
-        </div>
+        <ul className="flex flex-wrap items-center gap-3">
+          <li>
+            <TagLink name="default" />
+          </li>
+          <li>
+            <Badge variant="primary">primary</Badge>
+          </li>
+          <li>
+            <TagLink name={m.nav_plants()} destination={{ to: "/plants" }} />
+          </li>
+        </ul>
       </Section>
       <ScrollExamples />
       <Overlays description={inputNames}>{inputs}</Overlays>

@@ -21,8 +21,8 @@ function EntryContent({
         note={note}
         rarity={entry.rarity}
         thumbnailSize={entry.thumbnailSize}
-        variant={mode === "expanded" ? "popover" : "inline"}
-        lines={mode === "preview" ? 1 : undefined}
+        layout={mode === "expanded" ? "row" : "inline"}
+        lines={mode === "preview" ? 1 : "all"}
       />
       {links?.map(({ id, name, destination }) => (
         <EntryLink key={id} {...destination} className="inline-link type-caption">

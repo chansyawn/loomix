@@ -1,7 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { m } from "@/paraglide/messages.js";
-import { linkPressProps } from "@/features/entry-relations/links";
-import { cardTitle } from "@/features/wiki-pages/list-page/card-styles";
 import { desktopApps } from "./desktop-items";
 import { AppIcon } from "@/features/site-shell/app-icon";
 import styles from "./home.module.css";
@@ -15,7 +13,6 @@ export function DesktopGrid() {
           to={item.to}
           search={{}}
           preload={false}
-          {...linkPressProps}
           className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl text-center type-name text-balance wrap-anywhere hyphens-auto focus-visible:control-focus @max-[30rem]/desktop:text-xs"
         >
           {item.artwork ? (
@@ -26,7 +23,7 @@ export function DesktopGrid() {
           ) : (
             <item.icon aria-hidden="true" />
           )}
-          <span className={`${cardTitle} max-w-full group-pressed:text-link`}>{item.title}</span>
+          <span className="max-w-full link-label">{item.title}</span>
         </Link>
       ))}
     </nav>

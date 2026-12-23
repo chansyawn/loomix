@@ -17,10 +17,10 @@
 [全局主题](src/app/styles.css)统一明暗配色、字体、圆角和阴影。[手帐样式](src/app/journal.css)提供纸张点阵 `journal-paper` 和高亮笔 `journal-marker` 等共享效果。仅在特定区域使用的颜色和布局由所属模块维护，例如[侧栏配色](src/features/site-shell/sidebar.css)。调整页面底色时，同步核对[首屏主题色](src/app/root-document.tsx)与[安装背景](src/features/install-app/manifest.ts)。
 
 - **纸面**　普通章节直接排在 `background` 上，独立信息组用 `card`，表头、输入区和浅底标签用 `muted`。三层纸面在亮色下逐级加深，在暗色下逐级提亮。浮层与内页共用 `background`，靠投影分层。组内优先用留白分隔，需要明确边界时用 `border`。
-- **文字**　正文用 `foreground`，补充信息用 `muted-foreground`，行内跳转用 `link`，错误和破坏性操作用 `destructive`。侧栏和星海地图在各自的深色背景上配色。稀有度、花色和色卡保留游戏中的颜色含义。
+- **文字**　正文与链接默认用 `foreground`，补充信息用 `muted-foreground`，错误和破坏性操作用 `destructive`。悬停、键盘聚焦或按下链接时，名称和已有的下划线统一使用 `link`，同一主题下各层纸面共用一种链接色。侧栏和星海地图在各自的深色背景上配色。稀有度、花色和色卡保留游戏中的颜色含义。
 - **交互**　主操作、悬停、按下和选中配色由[控件样式](src/ui/components/control.css)统一提供。手绘底色用 `journal-shape`，平整的整行入口用 `control-row`。保留 `ring` 给键盘焦点，常规用 `control-focus`，紧贴滚动或裁切边缘时用 `control-focus-inset`。焦点、选中和错误状态应能同时辨认。
 - **排版**　按阅读用途选择[文字样式](src/ui/components/typography.css)。页名和章节用 `type-page`、`type-section`，卡片与浮层标题用 `type-title`，紧凑名称用 `type-name`，正文和补充信息用 `type-body`、`type-caption`，连续阅读的故事和声明用 `type-reading`。图文对齐用容器布局和内边距，保留文字样式自带的行高。用于比较的数值加 `tabular-nums`。
-- **文字标记**　行内跳转用 `inline-link` 的绿色实线下划线，补充说明用 `TooltipTrigger` 的 `hint` 点线。仅补全截断名称时保留省略号。高亮笔用于强调和状态标记。
+- **文字标记**　行内跳转用 `inline-link`，图文入口的名称用 `link-label`。行内链接、与静态条目混排的链接保留浅实线，交互时下划线只变色，线宽保持不变。补充说明用 `TooltipTrigger` 的 `hint` 短虚线。仅补全截断名称时保留省略号。高亮笔用于强调和状态标记。
 - **间距**　用距离表达内容的关联程度。紧密关联的图文优先用 `gap-1` 或 `gap-2`，内容组之间用 `gap-4`，章节之间用 `gap-6`。按可见轮廓判断留白。调整底色或描边后，检查悬停、选中和聚焦时相邻控件的边界是否仍清晰可分。
 - **对齐**　工具栏和表单控件按外缘对齐，透明控件保留内边距。折叠标题、展开内容和复选列表按可见内容对齐，整行点击区和悬停底色向两侧延伸。树形选项按层级缩进，同级预留相同的展开按钮位置。两侧留足键盘焦点空间。
 - **贴纸**　列表卡片主图和详情大图用 `journal-sticker`，站点标志和友邻小头像用细描边 `journal-sticker-sm`。使用 `ResourceImage` 时，卡片主图、详情大图和小贴纸分别选 `card`、`tile` 和 `sticker`。表格中的小图标保留原图，单色符号用 `journal-ink` 随主题着墨。首页和搜索复用 [AppIcon](src/features/site-shell/app-icon.tsx) 的彩色底板和贴纸边。
@@ -52,14 +52,15 @@
 
 不同页面展示同一种内容或提供同一种操作时，优先复用对应的业务组件。阅读任务或数据形态确实不同时，再由功能页处理差异。
 
-- **跳转**　详情之间用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源。标签用 `TagLink`，图文条目用 [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx)。同一组内容中，指向同一目的地的元素合并为一个可聚焦入口。
+- **跳转**　详情之间用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源。标签用 `TagLink`。同一组内容中，指向同一目的地的元素合并为一个可聚焦入口。价格说明等独立操作放在链接外。
+- **图文条目**　[GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx) 默认用 `row` 排列关联项，表格主列用 `primary`，行内并列用 `inline`。空间受限时用 `lines` 控制名称行数，展开后的浮层用 `all` 显示全名。[物品贴纸](src/features/omnidex/display/item-sticker.tsx)的小图色斑略宽于贴图，透出所在行的底色。
 - **列表操作**　[列表工具栏](src/features/wiki-pages/list-page/toolbar.tsx)把搜索和筛选放在一起，排序和视图切换靠右。窄屏先收起按钮文字，多组单选可合并到同一筛选菜单，空间仍不足时让搜索框独占一行。各视图共享查询条件，网格和表格共用排序。
 - **筛选面板**　[筛选面板](src/features/omnidex/filters/filter-panel.tsx)打开时优先展开已选分组。勾选和清除时保持分组、选项位置和滚动位置稳定。组名旁的计数标签可清除该组，底部保留清空全部筛选和查看结果的操作。
 - **结果摘要**　操作栏下方常驻[单行摘要](src/features/wiki-pages/list-page/filter-summary.tsx)，左侧显示结果数，中间的已选条件可以横向滚动，有条件时右侧显示清除按钮。加载、增删条件和结果为空时，列表起始位置保持稳定。标签能独立理解时只显示名称，数值、缺失值和层级分类保留必要的上下文。清除筛选保留搜索词和排序。
 - **混合列表**　对照[搜索缩略图](src/features/global-search/thumbnail.tsx)，统一预留图片区，让名称对齐。物品和友邻用小贴纸，系列优先展示成员图，场景插画保留原比例并沿画面加细描边，工具复用首页的彩色应用图标。缺图时保留空位。
 - **表格**　[结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片共用页面滚动区，切换视图时保持内容宽度和左右边距。标题、页签、工具栏和摘要一起滚出，表头到达顶栏下方时吸顶。横向滚动时，首列、页面标题、页签和工具栏保持横向位置。表头的方向按钮按整列翻动。正文、加载占位和虚拟滚动估算共用基准行高，只有需要完整对照的内容（如多条报价）才撑开行。
 - **列与排序**　按内容选用[共享列宽](src/features/wiki-pages/list-page/table-columns.tsx)，把常用的比较项放在[名称列](src/features/omnidex/table-columns.tsx)旁，稀有度或类别放在名称下方。[集合成员](src/features/omnidex/collection-columns.tsx)等长列表优先使用剩余宽度，数量按完整数据统计。合并字段时保留各自的值和排序入口，组合表头为一个排序箭头留位。多笔[报价](src/features/shops/purchase-quotes.tsx)按来源和金额逐笔排布，窄屏把来源移到对应金额下方。
-- **网格**　[网格布局](src/features/wiki-pages/list-page/grid-layout.ts)按卡片类型统一列数和间距。同排图片与标题起点对齐，骨架沿用相同的图像区。悬停或键盘聚焦时，主图上浮，色斑向外绽开，文字位置保持稳定。减少动效时用名称变色提示。
+- **网格**　[网格布局](src/features/wiki-pages/list-page/grid-layout.ts)按卡片类型统一列数和间距。同排图片与标题起点对齐，骨架沿用相同的图像区。悬停或键盘聚焦时，主图上浮，色斑向外绽开，文字位置保持稳定。减少动效时仅保留名称变色和焦点提示。
 - **卡片文字**　图下先放名称，数量、星级等辅助信息在名称下方单独对齐。[角色卡与宽卡的标题](src/features/wiki-pages/list-page/card-caption.tsx)自然换行。副标题最多选两个便于比较的字段，用「·」分隔，保留数值和单位。省去当前页签已说明的信息，没有内容时不留空行。
 - **贴纸卡片**　[单品列表](src/features/omnidex/display/item-display-card.tsx)为名称预留两行，短名称垂直居中，副标题保持对齐。路面和道具贴图适当缩小。[角色卡](src/features/wiki-pages/list-page/portrait-card.tsx)展示完整人物。单品和服饰套装的色斑表示稀有度，奇迹使用静态渐变。[友邻](src/features/neighbors/neighbor-card.tsx)按星系配色，星系不明确时用中性底色，文字保留可识别的星系名。
 - **宽卡**　[宽卡](src/features/wiki-pages/list-page/wide-card.tsx)保留横向构图。[系列](src/features/omnidex/display/series-card.tsx)按类别选用装饰色，展示最多三张不同的成员贴纸。数量与共同属性以全部成员为准。场景横图用薄纸边，已有异形轮廓的图案保留原形。

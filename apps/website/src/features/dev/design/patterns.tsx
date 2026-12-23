@@ -1,5 +1,6 @@
 import { WifiOffIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { loadMiscellaneous } from "@/features/miscellaneous/data";
 import { prepareNameSearch } from "@/features/name-search/matcher";
 import {
@@ -8,6 +9,7 @@ import {
 } from "@/features/omnidex/display/item-display-card";
 import { prepareOmnidexEntry } from "@/features/omnidex/entry-detail/load";
 import { omnidexDetailProps } from "@/features/omnidex/entry-detail/page";
+import { itemLocation } from "@/features/omnidex/entry-location";
 import { RarityDot, rarityNames } from "@/features/omnidex/display/rarity";
 import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filters/filter-panel";
@@ -46,28 +48,61 @@ async function loadRarityExamples() {
   );
 }
 
-function RarityExamples() {
+function ItemExamples() {
   const examples = useResource(loadRarityExamples);
   const { grid, card } = itemDisplayPresentation({ showSubtitle: false });
+  const items =
+    examples?.status === "ready"
+      ? examples.value.flatMap((example) => (example ? [example.item] : []))
+      : [];
   return (
-    <div className="@container">
-      <div className={grid.className}>
-        {rarityNames.map((name, rarity) => {
-          const example = examples?.status === "ready" && examples.value[rarity];
-          return (
-            <div key={rarity} className="min-w-0">
-              <div className="mb-2 flex items-center justify-center gap-2 wrap-anywhere">
-                <RarityDot rarity={rarity} />
-                {name()}
+    <>
+      <Section title={m.rarity()}>
+        <div className="@container">
+          <div className={grid.className}>
+            {rarityNames.map((name, rarity) => {
+              const example = examples?.status === "ready" && examples.value[rarity];
+              return (
+                <div key={rarity} className="min-w-0">
+                  <div className="mb-2 flex items-center justify-center gap-2 wrap-anywhere">
+                    <RarityDot rarity={rarity} />
+                    {name()}
+                  </div>
+                  {example && <ItemDisplayCard {...example} />}
+                  {examples?.status === "loading" && card}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {examples?.status === "error" && <Button onClick={examples.retry}>{m.reload()}</Button>}
+      </Section>
+      {items.length > 0 && (
+        <Section title="GameplayRelationItem">
+          <div className="grid gap-4 @3xl/page:grid-cols-3">
+            {(["primary", "row", "inline"] as const).map((layout) => (
+              <div key={layout} className="flex min-w-0 flex-col gap-2">
+                <code className="type-caption text-muted-foreground">{layout}</code>
+                <ul className="grid flex-1 auto-rows-fr gap-2">
+                  {items.map((item, index) => (
+                    <li key={item.id} className="flex min-w-0 items-center">
+                      <GameplayRelationItem
+                        layout={layout}
+                        name={item.name}
+                        media={item.image}
+                        rarity={item.rarity}
+                        showRarity={layout === "primary"}
+                        destination={index === 0 ? undefined : itemLocation(item)}
+                      />
+                    </li>
+                  ))}
+                </ul>
               </div>
-              {example && <ItemDisplayCard {...example} />}
-              {examples?.status === "loading" && card}
-            </div>
-          );
-        })}
-      </div>
-      {examples?.status === "error" && <Button onClick={examples.retry}>{m.reload()}</Button>}
-    </div>
+            ))}
+          </div>
+        </Section>
+      )}
+    </>
   );
 }
 
@@ -245,9 +280,7 @@ export function Patterns() {
   ];
   return (
     <>
-      <Section title={m.rarity()}>
-        <RarityExamples />
-      </Section>
+      <ItemExamples />
       <Section title={m.card_view()}>
         <CardExamples />
       </Section>

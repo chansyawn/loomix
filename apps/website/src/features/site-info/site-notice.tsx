@@ -4,7 +4,6 @@ import { useLoaderData } from "@tanstack/react-router";
 import type { ComponentProps, ReactNode } from "react";
 
 import { DialogContent, DialogTitle } from "@/ui/components/dialog";
-import { linkPressProps } from "@/features/entry-relations/links";
 import { datasetPath } from "@/features/resources/datasets";
 import { websiteResourceBinding } from "@/features/resources/views";
 import { dataGuide } from "./site";
@@ -77,15 +76,10 @@ function OpenData() {
       <p>{m.notice_invitation()}</p>
       <p>{m.notice_data_usage()}</p>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
-        <a href={datasetPath(getLocale())} download {...linkPressProps} className="inline-link">
+        <a href={datasetPath(getLocale())} download className="inline-link">
           {m.notice_download()}
         </a>
-        <a
-          href={dataGuide.href}
-          hrefLang={dataGuide.hrefLang}
-          {...linkPressProps}
-          className="inline-link"
-        >
+        <a href={dataGuide.href} hrefLang={dataGuide.hrefLang} className="inline-link">
           {m.notice_guide()}
         </a>
       </div>
@@ -105,11 +99,7 @@ function AboutSite() {
 function SiteRights() {
   return (
     <NoticeSection title={m.notice_rights()}>
-      <a
-        href="https://creativecommons.org/publicdomain/zero/1.0/"
-        {...linkPressProps}
-        className="w-fit inline-link"
-      >
+      <a href="https://creativecommons.org/publicdomain/zero/1.0/" className="w-fit inline-link">
         CC0 1.0
       </a>
       <p>{m.notice_license()}</p>

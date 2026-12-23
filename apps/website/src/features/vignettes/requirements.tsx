@@ -29,7 +29,7 @@ function PlacementItem({ item, quantity }: { item: DisplayItem; quantity?: numbe
       rarity={item.rarity}
       media={cardFaceMedia(item.image, item.card?.face)}
       quantity={quantity}
-      variant={quantity === undefined ? "default" : "inline"}
+      layout={quantity === undefined ? "row" : "inline"}
       destination={destination}
     />
   );

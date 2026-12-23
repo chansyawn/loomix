@@ -13,7 +13,7 @@ export function NeighborAvatars({
       {neighbors.map((neighbor) => (
         <li key={neighbor.id} className="flex max-w-full min-w-0 flex-wrap items-center gap-x-1.5">
           <GameplayRelationItem
-            variant="inline"
+            layout="inline"
             name={neighbor.name}
             media={neighbor.avatar}
             destination={{ to: "/neighbors/$id", params: { id: String(neighbor.id) }, hash }}

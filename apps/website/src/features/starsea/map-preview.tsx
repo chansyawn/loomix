@@ -34,7 +34,7 @@ export function IsletPreview({ islet, single }: { islet: IsletResult; single: bo
           <EntryLink
             to="/islets/$id"
             params={{ id: String(islet.id) }}
-            className="control-row -me-1 flex min-h-7 items-center gap-1 rounded-lg px-1 type-name text-link"
+            className="control-row -me-1 flex min-h-7 items-center gap-1 rounded-lg px-1 type-name link-label"
           >
             {m.detail()} <ArrowRightIcon aria-hidden className="size-4" />
           </EntryLink>
