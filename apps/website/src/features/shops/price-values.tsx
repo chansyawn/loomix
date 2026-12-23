@@ -73,7 +73,7 @@ export function Money({
 }) {
   const text = numbers().format(amount);
   return (
-    <span className="inline-flex items-center gap-1 tabular-nums">
+    <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
       <CurrencyIcon currency={currency} />
       {tooltip ? <QuoteTooltip {...tooltip}>{text}</QuoteTooltip> : <span>{text}</span>}
     </span>
@@ -94,7 +94,7 @@ export function SellValue({ price, currency }: SellValueProps) {
         : `${numbers().format(estimate.min)} ~ ${numbers().format(estimate.max)}`
       : m.price_varies();
     return (
-      <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
+      <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 tabular-nums">
         <CurrencyIcon currency={currency} />
         <QuoteTooltip
           label={
@@ -128,7 +128,7 @@ export function SellValue({ price, currency }: SellValueProps) {
               : [m.price_no_estimate()]),
           ]}
         >
-          {text}
+          <span className="wrap-normal whitespace-normal">{text}</span>
         </QuoteTooltip>
       </span>
     );

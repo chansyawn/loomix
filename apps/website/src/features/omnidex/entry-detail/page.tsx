@@ -80,11 +80,7 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
           <p className="mb-3 type-caption text-muted-foreground">
             {m.dye_matching_color()} {flowerDyeing.tag}
           </p>
-          <FlowerDyeingResults
-            heading="h3"
-            flowerName={entry.name}
-            results={flowerDyeing.results}
-          />
+          <FlowerDyeingResults flowerName={entry.name} results={flowerDyeing.results} />
         </>
       ),
     });

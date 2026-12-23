@@ -34,6 +34,9 @@ export const shortColorName = (tag: string) => tag.replace(/色系?$|系$/u, "")
 export function recipeKey(recipe: DyeRecipe) {
   return recipe.kind === "single" ? recipe.tag : JSON.stringify([recipe.first, recipe.second]);
 }
+export function recipeTags(recipe: DyeRecipe) {
+  return recipe.kind === "single" ? [recipe.tag] : [recipe.first, recipe.second];
+}
 export function recipeName(data: FlowerDyeing, recipe: DyeRecipe) {
   const color = (key: string) => shortColorName(data.colorLabels.get(key)!);
   return recipe.kind === "single"
@@ -105,7 +108,7 @@ export function allowedFlowerTags(
 ) {
   if (choice) {
     if (!choice.count) return new Set<string>();
-    return new Set(choice.kind === "single" ? [choice.tag] : [choice.first, choice.second]);
+    return new Set(recipeTags(choice));
   }
   if (targetId === null) return null;
   const tags = new Set<string>();
@@ -156,7 +159,6 @@ export function recipePreview(data: HairDyeingData, selection: MatrixSelection) 
     return {
       label: `${recipeName(data, recipe)} → ${recipe.group.name}${recipe.count ? "" : m.dye_missing_suffix()}`,
       summary: null,
-      swatches: recipe.group.swatches,
     };
   }
   if (selection.targetId === null && selection.rarity === null && !selection.flower) return null;
@@ -167,15 +169,12 @@ export function recipePreview(data: HairDyeingData, selection: MatrixSelection) 
     return {
       label: target ? `${target.name} · ${match}` : match,
       summary: m.dye_recipe_count({ count }),
-      swatches: target?.swatches ?? null,
     };
   }
-  if (!target)
-    return { label: m.current_rarity(), summary: m.dye_recipe_count({ count }), swatches: null };
+  if (!target) return { label: m.current_rarity(), summary: m.dye_recipe_count({ count }) };
   return {
     label: target.name,
     summary: m.recipe_shade_count({ count, shades: target.swatches.length }),
-    swatches: target.swatches,
   };
 }
 

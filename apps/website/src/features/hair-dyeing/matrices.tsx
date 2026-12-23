@@ -3,18 +3,19 @@ import type { LocalizedString } from "@/paraglide/runtime.js";
 import { cn } from "@/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { SwatchFace } from "@/features/clothing/swatch-face";
 import { RarityBar, rarityNames } from "@/features/omnidex/display/rarity";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Table, TableHeader } from "@/ui/components/table";
 import { TableToggle } from "@/ui/components/toggle";
 import { FlowerRelation } from "./flower-relation";
+import { ColorSpot } from "./color-spot";
 import type { HairDyeingData, DyeRecipe } from "./model";
 import {
   allowedFlowerTags,
   canPickRecipe,
   flowerPreview,
   flowersForRarity,
+  recipeKey,
   recipePreview,
   shortColorName,
   type MatrixPick,
@@ -24,10 +25,12 @@ import {
 interface MatrixProps {
   data: HairDyeingData;
   selection: MatrixSelection;
+  preview?: DyeRecipe;
   onPick: (pick: MatrixPick) => void;
 }
 
-const rowHeadingClass = "sticky inset-s-0 z-20 bg-background ps-1.5 text-start font-semibold";
+const rowHeadingClass =
+  "sticky inset-s-0 z-20 bg-background px-1.5 text-start font-semibold wrap-anywhere hyphens-auto";
 
 function MatrixCheck() {
   return (
@@ -39,34 +42,44 @@ function MatrixCheck() {
   );
 }
 
-export function DyeingMatrix({ data, selection, onPick }: MatrixProps) {
+export function DyeingMatrix({ data, selection, preview, onPick }: MatrixProps) {
   const tags = allowedFlowerTags(data, selection);
+  const compact = data.colors.every(
+    (tag) => shortColorName(data.colorLabels.get(tag)!).length <= 3,
+  );
   return (
-    <div className="min-w-0 *:scroll-ps-20 @md/dyeing:*:overflow-visible">
-      <Table aria-label={m.hair_recipe_overview()} className="min-w-md table-fixed text-center">
-        <TableHeader className="sticky top-0 z-30">
-          <tr className="type-caption *:h-8 *:font-semibold">
-            <th scope="col" className={cn(rowHeadingClass, "w-20 bg-muted")}>
-              {m.match_color()}
+    <Table
+      aria-label={m.hair_recipe_overview()}
+      className={cn("table-fixed text-center", compact ? "min-w-md" : "min-w-lg")}
+      containerProps={{
+        className: cn(
+          "@container/matrix min-h-32 flex-1 scroll-ps-(--heading) scroll-pt-10 overflow-auto rounded-xl",
+          compact ? "[--heading:5rem]" : "[--heading:6rem]",
+        ),
+      }}
+    >
+      <TableHeader className="sticky top-0 z-30">
+        <tr className="type-caption *:h-8 *:font-semibold">
+          <th scope="col" className={cn(rowHeadingClass, "w-(--heading) bg-muted")}>
+            <span className="block wrap-anywhere">{m.match_color()}</span>
+          </th>
+          {data.colors.map((tag) => (
+            <th
+              key={tag}
+              scope="col"
+              title={data.colorLabels.get(tag)}
+              className="px-0.5 text-balance hyphens-auto"
+            >
+              <span className={cn("wrap-anywhere", tags?.has(tag) && "journal-marker")}>
+                {shortColorName(data.colorLabels.get(tag)!)}
+              </span>
             </th>
-            {data.colors.map((tag) => (
-              <th key={tag} scope="col" title={data.colorLabels.get(tag)}>
-                <i
-                  aria-hidden="true"
-                  className="me-0.5 hidden size-2 rounded-full border bg-muted @lg/dyeing:inline-block"
-                  style={{ backgroundColor: data.singleByColor.get(tag)?.group?.color }}
-                />
-                <span className={tags?.has(tag) ? "journal-marker" : undefined}>
-                  {shortColorName(data.colorLabels.get(tag)!)}
-                </span>
-              </th>
-            ))}
-          </tr>
-        </TableHeader>
-        <RecipeRows data={data} selection={selection} onPick={onPick} />
-        <FlowerRows data={data} selection={selection} onPick={onPick} tags={tags} />
-      </Table>
-    </div>
+          ))}
+        </tr>
+      </TableHeader>
+      <RecipeRows data={data} selection={selection} preview={preview} onPick={onPick} />
+      <FlowerRows data={data} selection={selection} onPick={onPick} tags={tags} />
+    </Table>
   );
 }
 
@@ -88,6 +101,7 @@ function RecipeCell({
   data,
   recipe,
   selection,
+  preview,
   onPick,
 }: MatrixProps & {
   recipe: DyeRecipe;
@@ -101,6 +115,7 @@ function RecipeCell({
       });
   const missing = Boolean(recipe.group && !recipe.count);
   const selected = selection.choice === recipe;
+  const highlighted = preview && recipeKey(preview) === recipeKey(recipe);
   const enabled = canPickRecipe(recipe, selection);
   const filtering =
     selection.targetId !== null || selection.rarity !== null || selection.flower !== null;
@@ -117,12 +132,11 @@ function RecipeCell({
       onPressedChange={() => onPick({ kind: "recipe", recipe })}
     >
       <span className="relative size-6 motion-safe:transition-transform motion-safe:group-active/toggle:scale-95">
-        <SwatchFace
-          shape="group"
+        <ColorSpot
           color={recipe.group?.color ?? "transparent"}
           className={cn(
-            "block size-full overflow-visible",
-            selected && "**:data-[slot=swatch-outline]:stroke-primary",
+            "block size-full",
+            highlighted && "outline-2 outline-offset-1 outline-foreground",
           )}
         />
         {missing && (
@@ -159,7 +173,7 @@ function SectionRow({
       </th>
       <td colSpan={columns}>
         <div
-          className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-1 py-1 text-start"
+          className="sticky inset-s-(--heading) flex min-h-9 max-w-[calc(100cqw-var(--heading))] flex-wrap items-center gap-x-2 gap-y-1 py-1 pe-1.5 text-start"
           role="status"
         >
           {label ? (
@@ -169,7 +183,7 @@ function SectionRow({
               {children}
             </>
           ) : (
-            <span className="truncate text-muted-foreground">{hint}</span>
+            <span className="wrap-anywhere text-muted-foreground">{hint}</span>
           )}
         </div>
       </td>
@@ -177,7 +191,7 @@ function SectionRow({
   );
 }
 
-function RecipeRows({ data, selection, onPick }: MatrixProps) {
+function RecipeRows({ data, selection, preview: active, onPick }: MatrixProps) {
   const preview = recipePreview(data, selection);
   return (
     <tbody id="dye-pairs" aria-label={m.recipe()} className="type-caption [&_td]:p-px">
@@ -188,20 +202,6 @@ function RecipeRows({ data, selection, onPick }: MatrixProps) {
         summary={preview?.summary}
         hint={m.flower_pairing_explanation()}
       >
-        {preview?.swatches?.length === 0 && (
-          <span className="text-muted-foreground">{m.no_color_swatches()}</span>
-        )}
-        {preview?.swatches?.map((swatch, index) => (
-          <span
-            key={swatch.id}
-            className="flex-none"
-            role="img"
-            aria-label={m.swatch_label({ index: index + 1, color: swatch.color })}
-            title={swatch.color}
-          >
-            <SwatchFace shape="color" color={swatch.color} className="block size-6" />
-          </span>
-        ))}
         <span className="text-muted-foreground">{m.filtered_indicator()}</span>
       </SectionRow>
       {data.matrix.map((row, index) => (
@@ -209,15 +209,28 @@ function RecipeRows({ data, selection, onPick }: MatrixProps) {
           <th scope="row" className={rowHeadingClass}>
             {shortColorName(data.colorLabels.get(data.colors[index])!)}
           </th>
-          {row.map((pair, column) => {
+          {data.colors.map((tag, column) => {
+            const pair = row[column] ?? data.matrix[column][index];
             const single = index === column ? data.singleByColor.get(pair.first) : null;
             return (
-              <td key={data.colors[column]}>
+              <td key={tag}>
                 {single && (
-                  <RecipeCell data={data} recipe={single} selection={selection} onPick={onPick} />
+                  <RecipeCell
+                    data={data}
+                    recipe={single}
+                    selection={selection}
+                    preview={active}
+                    onPick={onPick}
+                  />
                 )}
                 {(!single || pair.group) && (
-                  <RecipeCell data={data} recipe={pair} selection={selection} onPick={onPick} />
+                  <RecipeCell
+                    data={data}
+                    recipe={pair}
+                    selection={selection}
+                    preview={active}
+                    onPick={onPick}
+                  />
                 )}
               </td>
             );

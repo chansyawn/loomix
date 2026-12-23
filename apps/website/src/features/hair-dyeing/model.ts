@@ -60,10 +60,23 @@ function groupFlowers(flowers: Iterable<MatchedFlower>) {
   return groups;
 }
 
-function combinationCount(counts: Map<string, number>, first: string, second?: string) {
+function combinationCount(counts: ReadonlyMap<string, number>, first: string, second?: string) {
   const total = counts.get(first) ?? 0;
   if (second === undefined) return total;
   return first === second ? (total * (total - 1)) / 2 : total * (counts.get(second) ?? 0);
+}
+
+export function recipeCombinationCount(
+  data: HairDyeingData,
+  recipe: DyeRecipe,
+  rarity: number | null,
+) {
+  if (rarity === null || !recipe.count) return recipe.count;
+  const counts = data.countsByRarity.get(rarity);
+  if (!counts) return 0;
+  return recipe.kind === "single"
+    ? combinationCount(counts, recipe.tag)
+    : combinationCount(counts, recipe.first, recipe.second);
 }
 
 export function buildFlowerDyeing(

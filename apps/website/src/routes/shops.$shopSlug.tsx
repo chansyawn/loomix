@@ -4,6 +4,7 @@ import { createFileRoute, Link, notFound, useRouterState } from "@tanstack/react
 import { shopHead } from "@/features/site-seo/head";
 import { loadShop } from "@/features/shops/data";
 import { ShopFiltersLoading } from "@/features/shops/filters";
+import { shopColumns } from "@/features/shops/table-columns";
 import {
   shopIdFromPath,
   shopIdFromSlug,
@@ -42,7 +43,8 @@ export const Route = createFileRoute("/shops/$shopSlug")({
 function ShopLoading() {
   const location = useRouterState({ select: (state) => state.location });
   const search = shopSearchSchema.parse(location.search);
-  const fields = shopFilterFields(shopIdFromPath(location.pathname));
+  const id = shopIdFromPath(location.pathname);
+  const fields = shopFilterFields(id);
   return (
     <ListLoading
       toolbar={{
@@ -52,11 +54,11 @@ function ShopLoading() {
         filters: <ShopFiltersLoading fields={fields} />,
       }}
       selectedFilters={fields.map((field) => search[field]).filter(Boolean)}
-      columns={[
-        { id: "name", header: m.name(), width: 216 },
-        { id: "purchase", header: m.purchase_offer(), width: 176, numeric: true },
-        { id: "sell", header: m.sell_price(), width: 96, numeric: true },
-      ]}
+      columns={shopColumns({
+        hasPurchase: true,
+        hasSell: id === "glennsGoods" || id === "neighborWardrobe",
+        showSource: id === "glennsGoods",
+      })}
       tabPlaceholder
     />
   );

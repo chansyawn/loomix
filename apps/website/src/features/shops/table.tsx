@@ -1,33 +1,37 @@
 import { m } from "@/paraglide/messages.js";
-import type { ShopId } from "@loomix/schema/catalog";
 import { categoryNames } from "@/features/omnidex/category";
 import { priceEntryLocation } from "@/features/omnidex/entry-location";
 import { OmnidexNameCell } from "@/features/omnidex/table-columns";
-import { TextCell } from "@/features/wiki-pages/list-page/table-columns";
 import { ResultsTable } from "@/features/wiki-pages/list-page/results-table";
 import { VirtualTableBody } from "@/features/wiki-pages/list-page/virtual-table-body";
-import { TableCell, TableHead, TableRow } from "@/ui/components/table";
+import { TableCell, TableRow } from "@/ui/components/table";
 import type { ShopView, ShopRow } from "./data";
-import { MissingPrice, SellValue } from "./price-values";
-import { PurchaseQuotes } from "./purchase-quotes";
+import { CompactSellValue, MissingPrice, SellValue } from "./price-values";
+import { ShopOffers } from "./purchase-quotes";
 import type { ShopSearch, shopSortOptions } from "./query";
 import { PriceSortHeader, ToggleSortHeader, type SortChange } from "./sort-header";
+import { shopColumns } from "./table-columns";
 
-const wearerNames = {
-  get player() {
-    return m.player_clothing();
-  },
-  get neighbor() {
-    return m.neighbor_outfit();
-  },
-} as const;
-const nameWidths = {
-  glennsGoods: 240,
-  loomixMart: 216,
-  neighborWardrobe: 184,
-  galacticBazaar: 224,
-  giftarium: 160,
-} satisfies Record<ShopId, number>;
+function categoryNote(row: ShopRow) {
+  if (!row.clothing) return categoryNames[row.category];
+  const wearer = row.clothing.wearer === "neighbor" ? m.neighbor_model() : m.player_model();
+  return [wearer, row.clothing.category?.label].filter(Boolean).join(" · ");
+}
+
+function ShopSellPrice({ sell, shopName }: { sell: ShopRow["sell"]; shopName: string }) {
+  if (!sell) return <MissingPrice />;
+  if (sell.price.kind !== "creatureStars") return <SellValue {...sell} />;
+  return (
+    <div className="@container/price">
+      <div className="@min-[10rem]/price:hidden">
+        <CompactSellValue {...sell} shopName={shopName} />
+      </div>
+      <div className="@max-[10rem]/price:hidden">
+        <SellValue {...sell} />
+      </div>
+    </div>
+  );
+}
 
 export function ShopPriceTable({
   data,
@@ -43,27 +47,10 @@ export function ShopPriceTable({
   onSort: SortChange;
 }) {
   const { hasPurchase, hasSell } = data;
-  const shopId = data.shop.id;
-  const wardrobe = shopId === "neighborWardrobe";
-  const glenns = shopId === "glennsGoods";
-  const categoryColumn = glenns ? "omnidex" : wardrobe ? "wardrobe" : undefined;
-  let purchaseWidth = 96;
-  for (const { purchase } of data.rowsByItemId.values()) {
-    const needsDetailedCell = purchase.some(
-      ({ price, note }) => price.kind !== "fixed" || (!glenns && note !== undefined),
-    );
-    const width = needsDetailedCell ? 176 : glenns ? 16 + 64 * purchase.length : 96;
-    purchaseWidth = Math.max(purchaseWidth, width);
-  }
-  const columns = [
-    { id: "name", width: nameWidths[shopId] },
-    ...(categoryColumn ? [{ id: "category", width: 112 }] : []),
-    ...(wardrobe ? [{ id: "wearer", width: 80 }] : []),
-    ...(hasPurchase ? [{ id: "purchase", width: purchaseWidth }] : []),
-    ...(hasSell
-      ? [{ id: "sell", width: data.sortableSellKinds.has("creatureStars") ? 176 : 96 }]
-      : []),
-  ];
+  const showSource = rows.some(({ purchase }) =>
+    purchase.some(({ sourceLabels }) => sourceLabels.length > 0),
+  );
+  const columns = shopColumns({ hasPurchase, hasSell, showSource });
   return (
     <ResultsTable
       resultKey={JSON.stringify(search)}
@@ -73,17 +60,12 @@ export function ShopPriceTable({
       rowCount={rows.length}
       header={
         <TableRow aria-rowindex={1}>
-          <ToggleSortHeader label={m.name()} sort="name" selection={search} onSort={onSort} />
-          {categoryColumn && (
-            <TableHead scope="col">
-              {categoryColumn === "omnidex" ? m.category() : m.clothing_category()}
-            </TableHead>
-          )}
-          {wardrobe && <TableHead scope="col">{m.wardrobe_wearer()}</TableHead>}
+          <ToggleSortHeader label={m.shop_item()} sort="name" selection={search} onSort={onSort} />
           {hasPurchase && (
             <PriceSortHeader
-              label={m.purchase_offer()}
+              label={m.shop_purchase_price()}
               hint={m.currency_sort_explanation()}
+              showSource={showSource}
               options={options.purchase}
               selection={search}
               onSort={onSort}
@@ -91,7 +73,7 @@ export function ShopPriceTable({
           )}
           {hasSell && (
             <ToggleSortHeader
-              label={m.sell_price()}
+              label={m.shop_sell_price()}
               sort={options.sell}
               selection={search}
               onSort={onSort}
@@ -108,40 +90,21 @@ export function ShopPriceTable({
             <TableCell>
               <OmnidexNameCell
                 record={row}
+                note={categoryNote(row)}
                 thumbnailSize={row.thumbnailSize}
                 location={
                   row.hasDetail ? priceEntryLocation(row.id, row.purchase.length > 0) : undefined
                 }
               />
             </TableCell>
-            {categoryColumn && (
-              <TableCell>
-                <TextCell
-                  value={
-                    categoryColumn === "omnidex"
-                      ? categoryNames[row.category]
-                      : row.clothing?.category?.label
-                  }
-                />
-              </TableCell>
-            )}
-            {categoryColumn === "wardrobe" && (
-              <TableCell>
-                <TextCell value={row.clothing ? wearerNames[row.clothing.wearer] : null} />
-              </TableCell>
-            )}
             {hasPurchase && (
               <TableCell className="wrap-anywhere whitespace-normal">
-                {row.purchase.length ? (
-                  <PurchaseQuotes quotes={row.purchase} shop={data.shop} />
-                ) : (
-                  <MissingPrice />
-                )}
+                <ShopOffers quotes={row.purchase} showSource={showSource} />
               </TableCell>
             )}
             {hasSell && (
-              <TableCell className="wrap-anywhere whitespace-normal">
-                {row.sell ? <SellValue {...row.sell} /> : <MissingPrice />}
+              <TableCell className="text-center wrap-anywhere whitespace-normal">
+                <ShopSellPrice sell={row.sell} shopName={data.shop.name} />
               </TableCell>
             )}
           </>

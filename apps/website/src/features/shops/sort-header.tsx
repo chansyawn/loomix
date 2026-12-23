@@ -5,6 +5,7 @@ import { SortLabel, sortTriggerClass } from "@/features/wiki-pages/list-page/sor
 import { Button } from "@/ui/components/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/components/popover";
 import { TableHead } from "@/ui/components/table";
+import { OfferLine } from "./purchase-quotes";
 import { CurrencyIcon } from "./price-values";
 import {
   priceDirections,
@@ -38,41 +39,68 @@ function ariaSort(direction: PriceDirection | undefined) {
 export function ToggleSortHeader({
   label,
   sort,
+  showSource,
   selection,
   onSort,
 }: {
   label: string;
   sort: PriceSort | undefined;
+  showSource?: boolean;
   selection: PriceSortState;
   onSort: SortChange;
 }) {
-  if (!sort) return <TableHead scope="col">{label}</TableHead>;
   const direction = selection.sort === sort ? selection.direction : undefined;
+  const control = sort ? (
+    <button
+      type="button"
+      className={sortTriggerClass}
+      onClick={() => onSort({ sort, direction: direction === "asc" ? "desc" : "asc" })}
+    >
+      <SortLabel direction={direction}>{label}</SortLabel>
+    </button>
+  ) : (
+    label
+  );
   return (
-    <TableHead scope="col" aria-sort={ariaSort(direction)}>
-      <button
-        type="button"
-        className={sortTriggerClass}
-        onClick={() => onSort({ sort, direction: direction === "asc" ? "desc" : "asc" })}
-      >
-        <SortLabel direction={direction}>{label}</SortLabel>
-      </button>
+    <TableHead
+      className={sort === "name" ? undefined : "text-center"}
+      scope="col"
+      aria-sort={ariaSort(direction)}
+    >
+      {sort === "name" ? (
+        control
+      ) : (
+        <OfferLine source={showSource && <SourceHeading />}>{control}</OfferLine>
+      )}
     </TableHead>
   );
+}
+
+function SourceHeading() {
+  return <span className="text-start @max-xl/page:sr-only">{m.quote_source()}</span>;
 }
 
 type PriceSortHeaderProps = {
   label: string;
   hint: string;
+  showSource: boolean;
   options: readonly PriceSortOption[];
   selection: PriceSortState;
   onSort: SortChange;
 };
 
-export function PriceSortHeader({ label, hint, options, selection, onSort }: PriceSortHeaderProps) {
+export function PriceSortHeader({
+  label,
+  hint,
+  showSource,
+  options,
+  selection,
+  onSort,
+}: PriceSortHeaderProps) {
   if (options.length <= 1)
     return (
       <ToggleSortHeader
+        showSource={showSource}
         label={label}
         sort={options[0]?.sort}
         selection={selection}
@@ -81,6 +109,7 @@ export function PriceSortHeader({ label, hint, options, selection, onSort }: Pri
     );
   return (
     <PickSortHeader
+      showSource={showSource}
       label={label}
       hint={hint}
       options={options}
@@ -94,62 +123,74 @@ function SortBasis({ option }: { option: PriceSortOption }) {
   return option.currency ? <CurrencyIcon currency={option.currency} /> : option.label;
 }
 
-function PickSortHeader({ label, hint, options, selection, onSort }: PriceSortHeaderProps) {
+function PickSortHeader({
+  label,
+  hint,
+  showSource,
+  options,
+  selection,
+  onSort,
+}: PriceSortHeaderProps) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const active = options.find(({ sort }) => sort === selection.sort);
   const direction = active ? selection.direction : undefined;
   return (
-    <TableHead scope="col" aria-sort={ariaSort(direction)}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          ref={trigger}
-          className={sortTriggerClass}
-          aria-label={
-            active ? `${label}，${active.label}${directions[selection.direction].label}` : label
-          }
-        >
-          <SortLabel direction={direction}>{label}</SortLabel>
-        </PopoverTrigger>
-        <PopoverContent align="start" className="w-56" finalFocus={trigger}>
-          <PopoverTitle>{hint}</PopoverTitle>
-          <div className="grid gap-1.5">
-            {options.map((option) => (
-              <div
-                key={option.sort}
-                className="grid grid-cols-[1fr_auto_auto] items-center gap-1 px-1"
-              >
-                <span className="inline-flex items-center type-body">
-                  <SortBasis option={option} />
-                </span>
-                {priceDirections.map((nextDirection) => {
-                  const { label: directionLabel, icon: Icon } = directions[nextDirection];
-                  const selected = selection.sort === option.sort && nextDirection === direction;
-                  return (
-                    <Button
-                      key={nextDirection}
-                      iconOnly
-                      aria-label={`${option.label}${directionLabel}`}
-                      aria-pressed={selected}
-                      onClick={() => {
-                        onSort({ sort: option.sort, direction: nextDirection });
-                        setOpen(false);
-                      }}
-                    >
-                      <Icon aria-hidden="true" />
-                    </Button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </PopoverContent>
-      </Popover>
-      {active && (
-        <span aria-hidden="true" className="flex type-caption text-muted-foreground">
-          <SortBasis option={active} />
-        </span>
-      )}
+    <TableHead className="text-center" scope="col" aria-sort={ariaSort(direction)}>
+      <OfferLine source={showSource && <SourceHeading />}>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger
+            ref={trigger}
+            className={sortTriggerClass}
+            aria-label={
+              active ? `${label}，${active.label}${directions[selection.direction].label}` : label
+            }
+          >
+            <SortLabel direction={direction}>{label}</SortLabel>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-56" finalFocus={trigger}>
+            <PopoverTitle>{hint}</PopoverTitle>
+            <div className="grid gap-1.5">
+              {options.map((option) => (
+                <div
+                  key={option.sort}
+                  className="grid grid-cols-[1fr_auto_auto] items-center gap-1 px-1"
+                >
+                  <span className="inline-flex items-center type-body">
+                    <SortBasis option={option} />
+                  </span>
+                  {priceDirections.map((nextDirection) => {
+                    const { label: directionLabel, icon: Icon } = directions[nextDirection];
+                    const selected = selection.sort === option.sort && nextDirection === direction;
+                    return (
+                      <Button
+                        key={nextDirection}
+                        iconOnly
+                        aria-label={`${option.label}${directionLabel}`}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          onSort({ sort: option.sort, direction: nextDirection });
+                          setOpen(false);
+                        }}
+                      >
+                        <Icon aria-hidden="true" />
+                      </Button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
+        {active && (
+          <span
+            aria-hidden="true"
+            className="flex justify-center type-caption text-muted-foreground"
+          >
+            <SortBasis option={active} />
+          </span>
+        )}
+      </OfferLine>
     </TableHead>
   );
 }

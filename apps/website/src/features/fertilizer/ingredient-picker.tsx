@@ -1,11 +1,14 @@
 import { m } from "@/paraglide/messages.js";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useId, useRef, useState } from "react";
+import { PlusIcon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "@/features/omnidex/display/concept-icon";
-import { RarityThumbnail, rarityNames } from "@/features/omnidex/display/rarity";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { ItemSticker } from "@/features/omnidex/display/item-sticker";
+import { rarityNames } from "@/features/omnidex/display/rarity";
 import { MissingPrice, Money } from "@/features/shops/price-values";
+import { Button } from "@/ui/components/button";
+import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { SearchInput } from "@/ui/components/search-input";
 import { SortControl } from "@/features/wiki-pages/list-page/sort-control";
 import { ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
@@ -21,64 +24,40 @@ import {
 
 type Source = FertilizerData["items"] extends Map<number, infer T> ? T : never;
 
-const gap = 8;
-const minTileWidth = 240;
-const tileHeight = 56;
+const gap = 4;
+const minTileWidth = 264;
+const tileHeight = 64;
 const initialTileCount = 36;
 
 export function IngredientPicker({
   data,
   selected,
   full,
-  onToggle,
+  onChange,
 }: {
   data: FertilizerData;
   selected: readonly IngredientSelection[];
   full: boolean;
-  onToggle: (itemId: number) => void;
+  onChange: (item: IngredientSelection) => void;
 }) {
   const { items, icons } = data;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<IngredientFilter>("");
   const [sort, setSort] = useState<ListSort>("original");
-  const { rows: results, counts: filterCounts } = listIngredients([...items.values()], {
-    filter,
-    sort,
-    query,
-  });
+  const { rows: results } = listIngredients([...items.values()], { filter, sort, query });
   const counts = new Map(selected.map(({ itemId, count }) => [itemId, count]));
   return (
     <section
-      className="flex min-h-0 min-w-0 flex-col gap-3 card-panel @max-[56rem]/page:h-[min(36rem,70dvh)] @max-[56rem]/page:min-h-80"
-      aria-labelledby="fertilizer-picker"
+      className="@container/toolbar flex min-h-0 min-w-0 flex-1 flex-col gap-2"
+      aria-label={m.choose_ingredient()}
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="type-section" id="fertilizer-picker">
-          {m.choose_ingredient()}
-        </h2>
-        <span className="type-body text-muted-foreground tabular-nums">
-          {m.variety_count({ count: results.length })}
-        </span>
-      </div>
-      <SearchInput
-        placeholder={m.fertilizer_ingredient_search()}
-        ariaLabel={m.search_blend_ingredient()}
-        value={query}
-        onValueChange={setQuery}
-      />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ListChoiceToggle
-          label={m.ingredient_type()}
-          allLabel={m.scope_all()}
-          options={fertilizerEffects.map((value) => ({
-            value,
-            label: fertilizerEffectLabels[value],
-          }))}
-          counts={filterCounts}
-          value={filter}
-          onChange={(value) =>
-            setFilter(fertilizerEffects.find((effect) => effect === value) ?? "")
-          }
+      <div className="flex shrink-0 items-center gap-2">
+        <SearchInput
+          className="flex-1"
+          placeholder={m.fertilizer_ingredient_search()}
+          ariaLabel={m.search_blend_ingredient()}
+          value={query}
+          onValueChange={setQuery}
         />
         <SortControl
           label={m.ingredient_sort()}
@@ -87,20 +66,45 @@ export function IngredientPicker({
           onChange={setSort}
         />
       </div>
+      <div className="flex shrink-0 items-center justify-between gap-2">
+        <ListChoiceToggle
+          label={m.ingredient_type()}
+          allLabel={m.scope_all()}
+          options={fertilizerEffects.map((value) => ({
+            value,
+            label: fertilizerEffectLabels[value],
+          }))}
+          value={filter}
+          onChange={(value) =>
+            setFilter(fertilizerEffects.find((effect) => effect === value) ?? "")
+          }
+        />
+        <span className="shrink-0 type-caption text-muted-foreground tabular-nums" role="status">
+          {m.variety_count({ count: results.length })}
+        </span>
+      </div>
       {results.length ? (
         <IngredientGrid
-          // 切换筛选、排序或搜索后回到列表顶部。
           key={`${filter}|${sort}|${query}`}
           results={results}
           icons={icons}
           counts={counts}
           full={full}
-          onToggle={onToggle}
+          onChange={onChange}
         />
       ) : (
-        <p className="py-8 text-center type-body text-muted-foreground">
+        <div className="flex flex-col items-center gap-2 py-8 type-body text-muted-foreground">
           {m.no_matching_ingredient()}
-        </p>
+          <Button
+            size="sm"
+            onClick={() => {
+              setQuery("");
+              setFilter("");
+            }}
+          >
+            {m.clear_search_filters()}
+          </Button>
+        </div>
       )}
     </section>
   );
@@ -111,13 +115,13 @@ function IngredientGrid({
   icons,
   counts,
   full,
-  onToggle,
+  onChange,
 }: {
   results: readonly Source[];
   icons: FertilizerData["icons"];
   counts: ReadonlyMap<number, number>;
   full: boolean;
-  onToggle: (itemId: number) => void;
+  onChange: (item: IngredientSelection) => void;
 }) {
   "use no memo";
   // Virtual 实例是可变对象，每次渲染都需重新读取其可见范围。
@@ -143,7 +147,7 @@ function IngredientGrid({
   const start = first ? first.index * columns : 0;
   const count = first ? rows.length * columns : initialTileCount;
   return (
-    <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto rounded-2xl">
+    <div ref={scroller} className="min-h-32 flex-1 overflow-y-auto rounded-2xl">
       <div
         className="grid content-start"
         style={{
@@ -158,9 +162,9 @@ function IngredientGrid({
             key={source.id}
             source={source}
             icons={icons}
-            count={counts.get(source.id)}
-            disabled={full && !counts.has(source.id)}
-            onToggle={onToggle}
+            count={counts.get(source.id) ?? 0}
+            disabled={full}
+            onChange={onChange}
           />
         ))}
       </div>
@@ -173,38 +177,51 @@ function IngredientTile({
   icons,
   count,
   disabled,
-  onToggle,
+  onChange,
 }: {
   source: Source;
   icons: FertilizerData["icons"];
-  count: number | undefined;
+  count: number;
   disabled: boolean;
-  onToggle: (itemId: number) => void;
+  onChange: (item: IngredientSelection) => void;
 }) {
   const detailsId = useId();
   const { effects } = source;
   const active = fertilizerEffects.filter((effect) => effects[effect] > 0);
   return (
-    <button
-      type="button"
-      className="control-row flex min-w-0 items-center gap-2.5 rounded-2xl pr-3 pl-2 text-left focus-visible:control-focus-inset disabled:opacity-50 motion-safe:transition-colors"
-      style={{ height: tileHeight }}
-      disabled={disabled}
-      aria-pressed={count !== undefined}
-      aria-label={m.with_detail({ label: source.name, detail: rarityNames[source.rarity]() })}
-      aria-describedby={`${detailsId}-effects ${detailsId}-price`}
-      onClick={() => onToggle(source.id)}
-    >
-      <RarityThumbnail rarity={source.rarity} className="relative size-10 p-0.75">
-        <ResourceImage image={source.image} alt="" variant="thumbnail" className="size-full" />
-      </RarityThumbnail>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-center justify-between gap-2">
-          <span className="truncate type-name">{source.name}</span>
-          <span
-            id={`${detailsId}-price`}
-            className="inline-flex shrink-0 items-center type-caption text-muted-foreground tabular-nums"
-          >
+    <OverflowTooltip>
+      <button
+        type="button"
+        className="control-row flex min-w-0 items-center gap-2 rounded-2xl px-2 text-left focus-visible:control-focus-inset disabled:cursor-not-allowed disabled:not-data-highlighted:opacity-50 motion-safe:transition-colors"
+        style={{ height: tileHeight }}
+        disabled={disabled}
+        data-highlighted={count > 0 || undefined}
+        aria-label={m.with_detail({
+          label: m.blend_more({ name: source.name }),
+          detail: rarityNames[source.rarity](),
+        })}
+        aria-describedby={detailsId}
+        onClick={() => onChange({ itemId: source.id, count: count + 1 })}
+      >
+        <span className="relative shrink-0">
+          <ItemSticker item={source} />
+          {count > 0 && (
+            <span className="absolute -inset-e-1 -bottom-1 min-w-5 rounded-full bg-primary px-1 text-center type-caption text-primary-foreground tabular-nums">
+              {count}
+            </span>
+          )}
+        </span>
+        <span
+          id={detailsId}
+          className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1"
+        >
+          <span className="sr-only">
+            {m.selected()} {count}
+          </span>
+          <span className="type-name">
+            <OverflowText>{source.name}</OverflowText>
+          </span>
+          <span className="row-span-2 inline-flex items-center type-caption text-muted-foreground tabular-nums">
             {source.currency && source.sellAmount !== null ? (
               <>
                 <span className="sr-only">{m.base_sell_price()}</span>
@@ -214,26 +231,27 @@ function IngredientTile({
               <MissingPrice label={m.no_fixed_sell_price()} />
             )}
           </span>
-        </span>
-        <span
-          id={`${detailsId}-effects`}
-          className="flex flex-wrap items-center gap-x-2.5 type-caption tabular-nums"
-        >
-          {active.length ? (
-            active.map((effect) => (
-              <span className="inline-flex items-center whitespace-nowrap" key={effect}>
-                <ConceptIcon icon={icons[effect]} className="size-4" />
-                <span className={icons[effect] ? "sr-only" : undefined}>
-                  {fertilizerEffectLabels[effect]}{" "}
+          <span className="flex min-w-0 items-center gap-1 type-caption text-muted-foreground tabular-nums">
+            {active.length ? (
+              active.map((effect) => (
+                <span
+                  className="inline-flex min-w-0 items-center gap-0.5 whitespace-nowrap"
+                  key={effect}
+                >
+                  <ConceptIcon icon={icons[effect]} className="size-4" />
+                  <span className={active.length > 1 && icons[effect] ? "sr-only" : "min-w-0"}>
+                    <OverflowText lines={1}>{fertilizerEffectLabels[effect]}</OverflowText>
+                  </span>
+                  +{effects[effect]}
                 </span>
-                +{effects[effect]}
-              </span>
-            ))
-          ) : (
-            <span className="text-muted-foreground">{m.no_fertilizer_points()}</span>
-          )}
+              ))
+            ) : (
+              <OverflowText lines={1}>{m.no_fertilizer_points()}</OverflowText>
+            )}
+          </span>
         </span>
-      </span>
-    </button>
+        <PlusIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+      </button>
+    </OverflowTooltip>
   );
 }

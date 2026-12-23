@@ -1,5 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { cn } from "@/ui/lib/utils";
 import { SwatchFace } from "@/features/clothing/swatch-face";
 import {
   Accordion,
@@ -11,14 +10,11 @@ import {
 import { Empty, EmptyDescription } from "@/ui/components/empty";
 import type { FlowerDyeingResult } from "./query";
 import { CandidateShades, MaterialGroup, ResultCount } from "./recipe-materials";
-import { MaterialPanel } from "./layout";
 
 export function FlowerDyeingResults({
-  heading: Heading,
   flowerName,
   results,
 }: {
-  heading: "h2" | "h3";
   flowerName: string;
   results: FlowerDyeingResult[];
 }) {
@@ -29,10 +25,10 @@ export function FlowerDyeingResults({
       </Empty>
     );
   return (
-    <section aria-label={m.available_hair_color()} className="@container/dyeing type-body">
-      <Heading className={cn("mb-2", Heading === "h2" ? "type-section" : "type-name")}>
+    <section aria-label={m.available_hair_color()} className="type-body">
+      <h3 className="mb-2 type-name">
         {m.available_hair_color()} <ResultCount count={results.length} />
-      </Heading>
+      </h3>
       <Accordion>
         {results.map(({ group, single, partners }) => (
           <AccordionItem key={group.id} value={group.id}>
@@ -49,7 +45,7 @@ export function FlowerDyeingResults({
               </span>
             </AccordionTrigger>
             <AccordionContent>
-              <CandidateShades group={group} />
+              <CandidateShades group={group} inline />
               {single && (
                 <p className="mt-2">
                   {m.use_alone()}
@@ -57,16 +53,14 @@ export function FlowerDyeingResults({
                 </p>
               )}
               {partners.length > 0 && (
-                <MaterialPanel label={m.flower_pairing()} embedded>
+                <section
+                  aria-label={m.flower_pairing()}
+                  className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4"
+                >
                   {partners.map(({ tag, flowers }) => (
-                    <MaterialGroup
-                      key={tag}
-                      heading={Heading === "h2" ? "h4" : "h5"}
-                      tag={tag}
-                      flowers={flowers}
-                    />
+                    <MaterialGroup key={flowers[0].id} heading="h5" tag={tag} flowers={flowers} />
                   ))}
-                </MaterialPanel>
+                </section>
               )}
             </AccordionContent>
           </AccordionItem>

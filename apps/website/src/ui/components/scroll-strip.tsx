@@ -27,7 +27,8 @@ function reveal(viewport: HTMLElement, item: Element | null) {
 
 function revealCurrent(viewport: HTMLElement) {
   const item =
-    viewport.querySelector(":focus-visible") ?? viewport.querySelector('[aria-selected="true"]');
+    viewport.querySelector(":focus-visible") ??
+    viewport.querySelector('[aria-selected="true"], [aria-pressed="true"]');
   reveal(viewport, item);
 }
 
@@ -66,7 +67,11 @@ export function ScrollStrip({
     const list = element?.firstElementChild;
     if (!element || !list || list.hasAttribute("data-vertical")) return;
     const changes = new MutationObserver(() => revealCurrent(element));
-    changes.observe(list, { childList: true, subtree: true, attributeFilter: ["aria-selected"] });
+    changes.observe(list, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["aria-selected", "aria-pressed"],
+    });
     return () => changes.disconnect();
   }, []);
 
@@ -100,7 +105,8 @@ export function ScrollStrip({
           }
         }}
         onClick={({ currentTarget, target }) => {
-          if (target instanceof Element) reveal(currentTarget, target.closest('[role="tab"]'));
+          if (target instanceof Element)
+            reveal(currentTarget, target.closest('[role="tab"], [aria-pressed]'));
         }}
       >
         {children}

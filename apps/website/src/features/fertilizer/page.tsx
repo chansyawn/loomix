@@ -1,12 +1,13 @@
 import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
-import { FertilizerLayout, FertilizerColumns } from "./layout";
+import { ToolWorkspace } from "@/features/wiki-pages/tool-workspace";
+import { FertilizerLayout } from "./layout";
 import type { FertilizerData } from "./data";
-import { BlendPanel } from "./blend-panel";
+import { BlendPanel, BlendSummary, blendPreview } from "./blend-panel";
+import { FarmingLevel } from "./farming-level";
 import { IngredientPicker } from "./ingredient-picker";
 import {
-  ingredientCount,
   selectableLevels,
   selectInitialIngredient,
   setIngredientCount,
@@ -23,20 +24,20 @@ export function FertilizerPage({
 }) {
   const levels = selectableLevels(data.blend);
   const initialLevel = levels.at(-1);
-  return (
-    <FertilizerLayout>
-      {initialLevel === undefined ? (
+  if (initialLevel === undefined)
+    return (
+      <FertilizerLayout>
         <PageEmpty title={m.list_empty({ title: m.nav_fertilizer() })} />
-      ) : (
-        <Calculator
-          data={data}
-          search={search}
-          levels={levels}
-          initialLevel={initialLevel}
-          key={search.itemId ?? ""}
-        />
-      )}
-    </FertilizerLayout>
+      </FertilizerLayout>
+    );
+  return (
+    <Calculator
+      data={data}
+      search={search}
+      levels={levels}
+      initialLevel={initialLevel}
+      key={search.itemId ?? ""}
+    />
   );
 }
 
@@ -55,42 +56,38 @@ function Calculator({
   const initial = selectInitialIngredient(index, search);
   const [selected, setSelected] = useState<IngredientSelection[]>(initial ? [initial] : []);
   const [level, setLevel] = useState(initialLevel);
-  const count = ingredientCount(selected);
+  const preview = blendPreview(data, level, selected);
   const changeCount = (item: IngredientSelection) =>
     setSelected((current) => setIngredientCount(current, item, blend.maxIngredients));
   return (
-    <>
+    <FertilizerLayout
+      action={<FarmingLevel blend={blend} level={level} levels={levels} onChange={setLevel} />}
+    >
       {search.itemId !== undefined && !initial && (
         <p className="type-body text-muted-foreground" role="status">
           {m.fertilizer_ingredient_invalid()}
         </p>
       )}
-      <FertilizerColumns>
+      <ToolWorkspace
+        title={m.fertilizer_preview()}
+        summary={<BlendSummary preview={preview} />}
+        result={
+          <BlendPanel
+            data={data}
+            preview={preview}
+            selected={selected}
+            onChange={changeCount}
+            onClear={() => setSelected([])}
+          />
+        }
+      >
         <IngredientPicker
           data={data}
           selected={selected}
-          full={count >= blend.maxIngredients}
-          onToggle={(itemId) =>
-            setSelected((current) =>
-              setIngredientCount(
-                current,
-                { itemId, count: current.some((entry) => entry.itemId === itemId) ? 0 : 1 },
-                blend.maxIngredients,
-              ),
-            )
-          }
-        />
-        <BlendPanel
-          data={data}
-          selected={selected}
-          level={level}
-          levels={levels}
-          count={count}
-          onLevelChange={setLevel}
+          full={preview.count >= blend.maxIngredients}
           onChange={changeCount}
-          onClear={() => setSelected([])}
         />
-      </FertilizerColumns>
-    </>
+      </ToolWorkspace>
+    </FertilizerLayout>
   );
 }

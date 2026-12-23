@@ -4,15 +4,27 @@ import { cn } from "@/ui/lib/utils";
 
 export function PageFrame({
   title,
+  action,
   mode = "flow",
   loading = false,
   children,
 }: {
   title: string;
+  action?: ReactNode;
   mode?: "flow" | "fill" | "wide";
   loading?: boolean;
   children: ReactNode;
 }) {
+  const heading = (
+    <h1
+      className={cn(
+        "shrink-0 type-page wrap-anywhere",
+        action ? "max-w-full" : "sr-only md:not-sr-only md:mb-4",
+      )}
+    >
+      <span className="journal-marker">{title}</span>
+    </h1>
+  );
   return (
     <section
       aria-label={loading ? m.list_loading_aria({ title }) : title}
@@ -21,9 +33,14 @@ export function PageFrame({
       className={cn("@container/page min-w-0", mode === "fill" ? "flex h-full flex-col" : "pb-8")}
     >
       <div className={mode === "wide" ? "table-track" : "contents"}>
-        <h1 className="sr-only shrink-0 type-page wrap-anywhere md:not-sr-only md:mb-4">
-          <span className="journal-marker">{title}</span>
-        </h1>
+        {action ? (
+          <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 md:mb-4">
+            {heading}
+            {action}
+          </div>
+        ) : (
+          heading
+        )}
         {children}
       </div>
     </section>

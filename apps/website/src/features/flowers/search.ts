@@ -3,6 +3,7 @@ import type { FlowerBreedingSeries } from "@/features/plants/model";
 
 export const flowersSearchSchema = z.object({
   series: z.int().positive().optional().catch(undefined),
+  target: z.int().positive().optional().catch(undefined),
 });
 
 export function selectedFlowerSeries(series: FlowerBreedingSeries[], id?: number) {

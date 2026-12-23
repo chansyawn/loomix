@@ -36,8 +36,9 @@ function FlowersRoute() {
     <FlowersPage
       series={series}
       selectedId={search.series}
-      onSelect={(id) =>
-        void navigate({ search: { series: id }, replace: true, resetScroll: false })
+      targetId={search.target}
+      onSelect={(id, target) =>
+        void navigate({ search: { series: id, target }, replace: true, resetScroll: false })
       }
     />
   );

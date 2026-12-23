@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { m } from "@/paraglide/messages.js";
+import { ScrollStrip } from "@/ui/components/scroll-strip";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import {
   Select,
@@ -119,10 +120,10 @@ export function ListChoiceToggle({
   inToolbar,
 }: ChoiceProps & { inToolbar?: boolean }) {
   const allValue = useId();
-  return (
+  const choices = (
     <ToggleGroup
       aria-label={label}
-      className={inToolbar ? "shrink-0 @max-5xl/toolbar:hidden" : "max-w-full flex-wrap"}
+      className={inToolbar ? "shrink-0 @max-5xl/toolbar:hidden" : undefined}
       value={[value || allValue]}
       disabled={disabled}
       onValueChange={([next]) => {
@@ -144,5 +145,11 @@ export function ListChoiceToggle({
         </ToggleGroupItem>
       ))}
     </ToggleGroup>
+  );
+  if (inToolbar) return choices;
+  return (
+    <ScrollStrip label={label} className="-mx-1">
+      {choices}
+    </ScrollStrip>
   );
 }

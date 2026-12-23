@@ -1,0 +1,87 @@
+@utility breeding-tree {
+  --stem: --spacing(4);
+  --branch-gap: --spacing(4);
+  --flower-max: --spacing(30);
+  --leaf-space: calc(
+    (100cqw - --spacing(2) + var(--branch-gap)) / var(--leaf-count) - var(--branch-gap)
+  );
+
+  @container page (width < 40rem) {
+    --branch-gap: --spacing(2);
+    --flower-max: --spacing(22);
+  }
+
+  @container page (width < 32rem) {
+    --stem: --spacing(3);
+    --branch-gap: --spacing(1);
+    --flower-max: --spacing(19);
+  }
+
+  & [data-branch] {
+    @apply relative flex flex-col items-center;
+  }
+
+  & [data-branch] > a {
+    width: clamp(--spacing(12), var(--leaf-space), var(--flower-max));
+
+    &:not(:only-child, [data-target]) {
+      contain: inline-size;
+      width: min(100%, --spacing(30));
+    }
+
+    &[data-target] {
+      width: --spacing(36);
+    }
+  }
+
+  & [data-parents] {
+    @apply relative flex items-end justify-center;
+    gap: var(--branch-gap);
+    padding-bottom: calc(var(--stem) * 2);
+
+    & > [data-branch]::after {
+      @apply pointer-events-none absolute border-border;
+      content: "";
+      bottom: calc(-1 * var(--stem));
+      width: calc(50% + var(--branch-gap) / 2 + 1px);
+      height: var(--stem);
+      border-bottom-width: 2px;
+    }
+
+    & > :first-child::after {
+      left: calc(50% - 1px);
+      border-left-width: 2px;
+      border-bottom-left-radius: --spacing(2);
+    }
+
+    & > :last-child::after {
+      right: calc(50% - 1px);
+      border-right-width: 2px;
+      border-bottom-right-radius: --spacing(2);
+    }
+
+    & > [data-branch]:only-child::after {
+      @apply w-0 rounded-none border-r-0 border-b-0;
+    }
+
+    &::after {
+      @apply pointer-events-none absolute bottom-0 left-1/2 w-0.5 -translate-x-1/2 bg-border;
+      content: "";
+      height: calc(var(--stem) + 2px);
+    }
+
+    & + a::before {
+      @apply pointer-events-none absolute -top-2 left-1/2 size-2 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-muted-foreground;
+      content: "";
+    }
+  }
+
+  &
+    [data-branch]:has(> a:is(:hover, :focus-visible))
+    > [data-parents]
+    > [data-branch]
+    > a
+    > span:last-child {
+    @apply journal-marker;
+  }
+}

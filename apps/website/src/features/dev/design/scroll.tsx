@@ -1,12 +1,15 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { TagLink } from "@/features/entry-relations/links";
 import { omnidexNavigation } from "@/features/omnidex/list-navigation";
 import { ScrollableMenu } from "@/features/site-shell/scrollable-menu";
+import { ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
 import { ScrollStrip } from "@/ui/components/scroll-strip";
 import { Section } from "./section";
 
 export function ScrollExamples() {
   const { title, items } = omnidexNavigation;
+  const [category, setCategory] = useState("");
   return (
     <Section title="ScrollStrip · ScrollButton">
       <div className="flex max-w-64 flex-col gap-3">
@@ -17,6 +20,13 @@ export function ScrollExamples() {
             ))}
           </div>
         </ScrollStrip>
+        <ListChoiceToggle
+          label={title}
+          allLabel={items[0].title}
+          options={items.slice(1).map(({ to, title }) => ({ value: to, label: title }))}
+          value={category}
+          onChange={setCategory}
+        />
         <div data-sidebar="sidebar" className="flex h-44 flex-col rounded-xl px-2 pt-2">
           <ScrollableMenu>
             <div data-sidebar="group">

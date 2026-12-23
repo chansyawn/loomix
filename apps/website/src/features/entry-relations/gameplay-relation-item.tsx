@@ -183,7 +183,7 @@ function RelationItemContent({
     layout === "table" || layout === "table-link" || (layout === "default" && !note && !metric);
   const label = (
     <>
-      <span className={nameClass}>
+      <span className={cn(nameClass, layout === "table" && "text-balance")}>
         {clamped ? <OverflowText lines={lines}>{name}</OverflowText> : name}
       </span>
       {showRarity && rarity != null && (

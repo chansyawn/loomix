@@ -4,7 +4,7 @@ import { createImageResolver } from "@loomix/schema/assets";
 import type { Catalog } from "@loomix/schema/catalog";
 import { emptyHairDyeing, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
-import { buildHairDyeingData, type DyeRecipe } from "./model";
+import { buildHairDyeingData, recipeCombinationCount, type DyeRecipe } from "./model";
 import {
   allColors,
   allowedFlowerTags,
@@ -125,6 +125,20 @@ const target = (targetId: number): MatrixSelection => ({ ...allColors, targetId 
 const choose = (recipe: DyeRecipe) => ({ kind: "recipe", recipe }) as const;
 const pick = (state: MatrixSelection, action: MatrixPick) => pickMatrixItem(dyeing, state, action);
 
+test("花材组合数按筛选后的候选计算，同色双花排除自身和对调的重复组合", () => {
+  const purple = dyeing.singleByColor.get("紫色")!;
+  const pair = at("紫色", "绿色");
+  expect(recipeCombinationCount(dyeing, purple, null)).toBe(2);
+  expect(recipeCombinationCount(dyeing, purple, 0)).toBe(1);
+  expect(recipeCombinationCount(dyeing, pair, null)).toBe(2);
+  expect(recipeCombinationCount(dyeing, pair, 0)).toBe(0);
+  expect(recipeCombinationCount(dyeing, pair, 2)).toBe(1);
+  const same = { ...pair, first: "紫色", second: "紫色", count: 6 };
+  const four = { ...dyeing, countsByRarity: new Map([[2, new Map([["紫色", 4]])]]) };
+  expect(recipeCombinationCount(four, same, 2)).toBe(6);
+  expect(recipeCombinationCount(dyeing, same, 2)).toBe(0);
+});
+
 test("花材链接使用花朵自己的图鉴 ID，候选省略未收录条目", () => {
   const data = buildHairDyeingData(
     rules,
@@ -223,11 +237,11 @@ test("目标发色分开统计可用配法与色调，保留客户端色卡顺�
   expect(recipePreview(dyeing, target(1))).toEqual({
     label: "紫色系",
     summary: "2 种配法 · 2 个色调",
-    swatches: [
-      { id: 2, color: "#7B659F" },
-      { id: 1, color: "#010203" },
-    ],
   });
+  expect(dyeing.targets.find((group) => group.id === 1)?.swatches).toEqual([
+    { id: 2, color: "#7B659F" },
+    { id: 1, color: "#010203" },
+  ]);
   expect(recipePreview(dyeing, target(2))).toMatchObject({
     label: "黑色系",
     summary: "2 种配法 · 1 个色调",
@@ -243,7 +257,6 @@ test("配方预览显示单花或双花公式，缺花材的配方保留标识",
   expect(recipePreview(dyeing, pick(allColors, choose(yellow)))).toEqual({
     label: "单花 · 黄 → 紫色系",
     summary: null,
-    swatches: yellow.group?.swatches,
   });
   expect(recipePreview(dyeing, pick(allColors, choose(at("黄色", "紫色"))))?.label).toBe(
     "黄＋紫 → 黑色系",

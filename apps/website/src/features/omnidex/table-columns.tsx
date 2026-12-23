@@ -12,12 +12,14 @@ type OmnidexNameLocation = React.ComponentProps<typeof EntryLink>;
 
 export function OmnidexNameCell({
   record,
+  note,
   location = itemLocation(record),
   thumbnailSize,
   showRarity,
   image = record.image,
 }: {
   record: OmnidexNameRecord;
+  note?: string;
   location?: OmnidexNameLocation | null;
   thumbnailSize?: "wide";
   showRarity?: boolean;
@@ -30,6 +32,7 @@ export function OmnidexNameCell({
         "kind" in record && record.kind === "decalGroupUnlock" ? "wide" : thumbnailSize
       }
       name={record.name}
+      note={note}
       media={cardFaceMedia(image, record.card?.face)}
       rarity={record.rarity}
       showRarity={showRarity}

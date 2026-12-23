@@ -33,7 +33,7 @@
 
 - [Tabs](src/ui/components/tabs.tsx) 切换内容范围，用高亮笔标出当前页签。横向页签保持单行。切换或调整宽度时，优先露出键盘焦点项，其次是选中项。
 - Select 和普通下拉菜单沿用原生滚动条。局部滚动不易察觉或需要分段浏览时，只在仍有隐藏内容的边缘显示渐隐和[方向按钮](src/ui/components/scroll-button.tsx)。横排页签和标签用 [ScrollStrip](src/ui/components/scroll-strip.tsx) 按完整条目翻动。保留原生滚动，按钮显隐不挤动内容，聚焦项和操作入口应完整可见。
-- [ToggleGroup](src/ui/components/toggle-group.tsx) 切换同一内容的展示方式或局部选项。选项较多时用 [Select](src/ui/components/select.tsx) 收起列表。
+- [ToggleGroup](src/ui/components/toggle-group.tsx) 切换同一内容的展示方式或局部选项。需要频繁切换的单行筛选用 [ListChoiceToggle](src/features/wiki-pages/list-page/choice-filter.tsx)，空间不足时横向滚动并露出选中项。选项较多时用 [Select](src/ui/components/select.tsx) 收起列表。
 - [Button](src/ui/components/button.tsx) 执行操作，默认透明。主要操作用 `primary`，有破坏性的操作用 `destructive`。可输入文字的区域保留常驻底色。
 - [Card](src/ui/components/card.tsx) 承载可独立阅读的信息组，组内条目用 [Item](src/ui/components/item.tsx)。需要保留特定布局的工具面板复用[纸面样式](src/ui/components/surface.css)的 `card-panel`。输入框在内页、卡片和浮层中保持相同底色。
 - [Badge](src/ui/components/badge.tsx) 标记属性、计数和已选条件，默认浅底，需强调时用 `primary`。静态标签只展示信息。整枚可操作时用 `render` 渲染链接或按钮，保留紧凑的底色和完整的点击区。可移除的标签在末尾显示 ×，点击整枚即可移除。
@@ -57,7 +57,7 @@
 - **结果摘要**　操作栏下方常驻[单行摘要](src/features/wiki-pages/list-page/filter-summary.tsx)，左侧显示结果数，中间的已选条件可以横向滚动，有条件时右侧显示清除按钮。加载、增删条件和结果为空时，列表起始位置保持稳定。标签能独立理解时只显示名称，数值、缺失值和层级分类保留必要的上下文。清除筛选保留搜索词和排序。
 - **混合列表**　对照[搜索缩略图](src/features/global-search/thumbnail.tsx)，统一预留图片区，让名称对齐。物品和友邻用小贴纸，系列优先展示成员图，场景插画保留原比例并沿画面加细描边，工具复用首页的彩色应用图标。缺图时保留空位。
 - **表格**　[结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片都随页面纵向滚动，标题、页签、工具栏和摘要一起滚出，表头到达顶栏下方时吸顶。横向滚动时，首列、页面标题、页签和工具栏保持横向位置。表头的方向按钮按整列翻动。正文、加载占位和虚拟滚动估算共用基准行高，只有需要完整对照的内容（如多条报价）才撑开行。
-- **列与排序**　按内容选用[共享列宽](src/features/wiki-pages/list-page/table-columns.tsx)，把常用的比较项放在[名称列](src/features/omnidex/table-columns.tsx)旁，稀有度放在名称下方。[集合成员](src/features/omnidex/collection-columns.tsx)等长列表优先使用剩余宽度，数量按完整数据统计。合并相关字段时保留各自的值和排序入口。组合表头为一个排序箭头留位，切换字段时保持表头高度稳定。
+- **列与排序**　按内容选用[共享列宽](src/features/wiki-pages/list-page/table-columns.tsx)，把常用的比较项放在[名称列](src/features/omnidex/table-columns.tsx)旁，稀有度或类别放在名称下方。[集合成员](src/features/omnidex/collection-columns.tsx)等长列表优先使用剩余宽度，数量按完整数据统计。合并字段时保留各自的值和排序入口，组合表头为一个排序箭头留位。多笔[报价](src/features/shops/purchase-quotes.tsx)按来源和金额逐笔排布，窄屏把来源移到对应金额下方。
 - **网格**　[网格布局](src/features/wiki-pages/list-page/grid-layout.ts)按卡片类型统一列数和间距。同排图片与标题起点对齐，骨架沿用相同的图像区。悬停或键盘聚焦时，主图上浮，色斑向外绽开，文字位置保持稳定。减少动效时用名称变色提示。
 - **卡片文字**　图下先放名称，数量、星级等辅助信息在名称下方单独对齐。[角色卡与宽卡的标题](src/features/wiki-pages/list-page/card-caption.tsx)自然换行。副标题最多选两个便于比较的字段，用「·」分隔，保留数值和单位。省去当前页签已说明的信息，没有内容时不留空行。
 - **贴纸卡片**　[单品](src/features/omnidex/display/item-display-card.tsx)紧凑排列，名称最多两行，路面和道具贴图适当缩小。[角色卡](src/features/wiki-pages/list-page/portrait-card.tsx)展示完整人物。单品和服饰套装的色斑表示稀有度，奇迹使用静态渐变。[友邻](src/features/neighbors/neighbor-card.tsx)按星系配色，星系不明确时用中性底色，文字保留可识别的星系名。
@@ -82,6 +82,8 @@
 
 用[页面框架](src/features/wiki-pages/page-frame.tsx)、[页签](src/features/wiki-pages/page-tabs.tsx)和[详情章节](src/features/wiki-pages/detail-page/chapter.tsx)统一页面层次。功能页根据玩家的阅读顺序安排字段和操作，只保留会影响理解或操作的说明。
 
+需要边选边看结果的工具使用[双栏布局](src/features/wiki-pages/tool-workspace.tsx)。左侧选择，右侧预览，修改选择时保留列表位置。窄屏在底部常驻结果摘要，打开抽屉查看和编辑。连续投料时只更新摘要，选定配方后可直接打开抽屉。
+
 [详情页](src/features/wiki-pages/detail-page/detail-page.tsx)共用左图右文的[布局](src/features/wiki-pages/detail-page/layout.tsx)，套组和小栖地的横图也留在主图栏。窄屏时方图与标题并排，横图置于标题上方。原图和可用空间都足够大时，点按横图可查看大图。正文有多个章节时，目录放在主图下方，窄屏改用顶栏入口。章节内的搜索、排序和预览只在本节内吸顶，矮屏随内容滚动。
 
 图标优先与名称对齐，空间不足时把补充信息移到下方，给长译文留出整行宽度。
@@ -100,4 +102,5 @@
 - **全站导航**　从首页进入图鉴，收起侧栏再切换到工具，检查当前项和内容区宽度。在矮屏上确认最后一项可达，从「更多」打开并关闭弹窗，检查焦点返回位置。在手机上确认选择入口后抽屉关闭。
 - **跳转与返回**　从植物进入苹果详情，再打开关联菜肴，返回列表。检查焦点可见、入口可辨、筛选和阅读位置保留。用 `/zh-hans/hair-dyeing` 对照密集工具的选中态。
 - **详情阅读**　对照种子、套组和小栖地的主图与概览，检查友邻亲密度表格在窄屏的列名。用目录和带锚点的链接定位章节，在菜肴或小栖地里展开候选、搜索并清空，进入关联条目后返回，检查展开状态和滚动位置。
+- **工具联动**　在配肥计算器连续添加原料，在染发配方里切换花材和稀有度。打开结果抽屉再加宽页面，核对当前选择、预览数值和滚动位置。
 - **多语言与边界状态**　覆盖桌面和窄屏、明暗主题。把同一 URL 的语言前缀换为 `/de/` 和 `/th/`，检查长词、上下附标、换行与触控可达性。结合改动检查加载、正常、空结果、缺图或缺字段及大量条目。文案检查见[网站应用](README.md#多语言)。

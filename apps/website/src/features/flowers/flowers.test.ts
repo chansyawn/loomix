@@ -5,10 +5,12 @@ import { catalogFixture, fixtureRequest } from "@/features/omnidex/data/fixture"
 import { plantsDetail } from "@/features/plants/detail";
 import { omnidexDetailFixture, imageIndexFixture } from "@/features/omnidex/data/fixture";
 import { flowerBreedingSeries } from "@/features/plants/flower-breeding-series";
+import type { FlowerBreedingSeries } from "@/features/plants/model";
 import { plantItemFixture, plantSeriesFixture, plantsDataFixture } from "@/features/plants/fixture";
 import { getRouter } from "@/router";
 import { projectFlowerBreeding } from "./data";
-import { selectedFlowerSeries } from "./search";
+import { flowersSearchSchema, selectedFlowerSeries } from "./search";
+import { flowerLineage } from "./lineage";
 
 const image = `assets/${"a".repeat(64)}.webp`;
 const flowers = [1, 2, 3, 4].map((id) =>
@@ -87,6 +89,55 @@ test("未收录配方时返回空专题", () => {
   const series = projectFlowerBreeding(catalog, imageIndexFixture(catalog));
   expect(series).toEqual([]);
   expect(selectedFlowerSeries(series)).toBeUndefined();
+});
+
+test("按目标花色追溯亲本，合并同株输入，忽略无关的产出并去重基础花色", () => {
+  const series: FlowerBreedingSeries = {
+    id: 100,
+    name: "百合",
+    members: flowers,
+    recipes: [
+      { parentItemIds: [1, 1], productItemId: 3 },
+      { parentItemIds: [3, 1], productItemId: 4 },
+      { parentItemIds: [2, 2], productItemId: 1 },
+    ],
+  };
+  const final = flowerLineage(series, 999);
+  expect(final?.target.id).toBe(4);
+  expect(final?.sources.map(({ id }) => id)).toEqual([2]);
+  expect(final?.tree?.parents.map(({ flower }) => flower.id)).toEqual([3, 1]);
+  expect(final?.tree?.parents[0].parents).toHaveLength(1);
+  const earlier = flowerLineage(series, 1);
+  expect(earlier?.targets.map(({ id }) => id)).toEqual([3, 4, 1]);
+  expect(earlier?.recipes).toEqual(series.recipes.slice(-1));
+  expect(earlier?.tree?.parents[0].flower.id).toBe(2);
+  expect(flowerLineage({ ...series, recipes: [] })).toBeNull();
+});
+
+test("同一产物有多种配方或亲本形成循环时保留全部相关配方，交给通用图谱展示", () => {
+  const [series] = projectFlowerBreeding(resources.catalog, imageIndexFixture(resources.catalog));
+  const alternatives = flowerLineage(series, 3);
+  expect(alternatives?.tree).toBeNull();
+  expect(alternatives?.recipes).toEqual(series.recipes);
+  expect(alternatives?.sources.map(({ id }) => id)).toEqual([1, 2]);
+  const cycle = flowerLineage(
+    {
+      ...series,
+      recipes: [
+        { parentItemIds: [1, 2], productItemId: 3 },
+        { parentItemIds: [3, 3], productItemId: 1 },
+      ],
+    },
+    3,
+  );
+  expect(cycle?.tree).toBeNull();
+  expect(cycle?.recipes).toHaveLength(2);
+  expect(cycle?.sources.map(({ id }) => id)).toEqual([2]);
+  expect(flowersSearchSchema.parse({ series: 100, target: -2 })).toEqual({
+    series: 100,
+    target: undefined,
+  });
+  expect(flowersSearchSchema.parse({ series: 100, target: 3 })).toEqual({ series: 100, target: 3 });
 });
 
 test("路由按系列 ID 切换，失效或非法参数回退，切换沿用已加载的资源", async () => {
