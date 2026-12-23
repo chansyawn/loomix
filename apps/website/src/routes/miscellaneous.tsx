@@ -1,5 +1,5 @@
 import { usePageView } from "@/features/resources/page-view";
-import { layouts, listNavigation } from "@/features/wiki-pages/list-page/layout";
+import { listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadMiscellaneous } from "@/features/miscellaneous/data";
 import { MiscellaneousPage } from "@/features/miscellaneous/page";
@@ -29,9 +29,7 @@ function MiscellaneousRoute() {
     <MiscellaneousPage
       data={data}
       search={search}
-      onSearchChange={(update, replace = false) =>
-        navigate(listNavigation(layouts.omnidex, search, update, replace))
-      }
+      onSearchChange={(update, replace) => navigate(listNavigation(search, update, replace))}
     />
   );
 }

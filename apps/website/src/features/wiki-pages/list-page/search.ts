@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { layoutParam } from "./layout";
 
+export const filterId = z.int().positive().nullable().catch(null).default(null);
+
 export const searchTerm = z
   .union([z.string(), z.number(), z.boolean()])
   .transform(String)
@@ -17,7 +19,7 @@ export function viewSearch<
     .default("items");
   return z.looseObject({ view, layout: layoutParam }).transform(({ view, layout, ...input }) => ({
     view,
-    ...(layout && { layout }),
+    layout,
     ...defaults,
     ...schemas[view].parse(input),
   }));

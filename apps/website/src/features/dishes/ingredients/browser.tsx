@@ -1,6 +1,4 @@
-import { type ListLayout } from "@/features/wiki-pages/list-page/layout";
 import { m } from "@/paraglide/messages.js";
-import type { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filters/filter-panel";
@@ -11,6 +9,7 @@ import type { IngredientBrowseData } from "./model";
 import { ingredientFilterGroups, ingredientSelection, queryIngredients } from "./query";
 import { emptyIngredientsQuery, ingredientSortOptions } from "./search";
 import type { IngredientsQuery } from "./search";
+import type { DishesSearch } from "../search";
 import type { IngredientTagGroupKey } from "./tag-filter-policy";
 import { IngredientCard } from "./cards";
 import { ingredientListPresentation } from "./list-presentation";
@@ -19,13 +18,11 @@ import { ingredientTableColumns } from "./table-columns";
 export function IngredientsBrowser({
   data,
   query,
-  layoutState,
   onQueryChange,
 }: {
   data: IngredientBrowseData;
-  query: IngredientsQuery;
-  layoutState: ReturnType<typeof useLayoutControls<ListLayout>>;
-  onQueryChange: (patch: Partial<IngredientsQuery>, replace?: boolean) => void;
+  query: DishesSearch;
+  onQueryChange: (patch: Partial<DishesSearch>, replace?: boolean) => void;
 }) {
   const normalizedQuery = { ...query, ...ingredientSelection(data, query) };
   const result = queryIngredients(data, normalizedQuery);
@@ -47,7 +44,8 @@ export function IngredientsBrowser({
         query={query.q}
         onQueryChange={(q, replace) => onQueryChange({ q }, replace)}
         sort={sort}
-        {...layoutState}
+        layout={query.layout}
+        onLayoutChange={(layout) => onQueryChange({ layout })}
         filters={
           <FilterPanel
             title={m.filter_ingredients()}
@@ -61,7 +59,7 @@ export function IngredientsBrowser({
         }
       />
       <ListResults
-        layout={layoutState.layout}
+        layout={query.layout}
         resultKey={JSON.stringify(normalizedQuery)}
         rows={result.items}
         columns={ingredientTableColumns(data)}

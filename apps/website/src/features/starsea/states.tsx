@@ -5,8 +5,6 @@ import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { StarseaFilters } from "./filters";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { useLayoutValue } from "@/features/wiki-pages/list-page/use-list-layout";
-import { starseaLayout } from "./preferences";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { Skeleton } from "@/ui/components/skeleton";
 import { isletColumns, StarseaLayoutToggle, starseaListPresentation } from "./list-presentation";
@@ -16,7 +14,7 @@ export function StarseaListLoading() {
   const search = starseaSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const layout = useLayoutValue(starseaLayout, search.layout);
+  const { layout } = search;
   const { toolbar, grid, card } = starseaListPresentation();
   const selectedFilters = [search.region ?? "", search.scope].filter(Boolean);
   const controls = {

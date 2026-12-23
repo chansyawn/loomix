@@ -90,16 +90,11 @@ export function groupIslets(regions: StarseaRegionSummary[], rows: IsletResult[]
 
 export type IsletGroup = ReturnType<typeof groupIslets>[number];
 
-export function mapSelection(
-  groups: IsletGroup[],
-  search: StarseaSearch,
-  lastRegion: number | null,
-) {
+export function mapSelection(groups: IsletGroup[], search: StarseaSearch) {
   const requested = search.region ?? search.mapRegion;
   const target = groups.find(({ region }) => region.id === requested);
   const containing = groups.find(({ rows }) => rows.some(({ id }) => id === search.islet));
-  const previous = search.q ? undefined : groups.find(({ region }) => region.id === lastRegion);
-  const group = target ?? containing ?? previous ?? groups[0];
+  const group = target ?? containing ?? groups[0];
   if (!group) return null;
   const selected = group.rows.find(({ id }) => id === search.islet) ?? group.rows[0]!;
   return { group, selected };

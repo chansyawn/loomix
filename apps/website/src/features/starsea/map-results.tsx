@@ -3,7 +3,6 @@ import { CompassIcon } from "lucide-react";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { anchorScrollTop, findPageScroll } from "@/features/site-shell/page-scroll";
 import { FilterCount, formatCount } from "@/features/wiki-pages/list-page/filter-count";
-import { usePreferenceValue } from "@/lib/use-preference";
 import { m } from "@/paraglide/messages.js";
 import { OverflowText } from "@/ui/components/overflow-text";
 import {
@@ -18,7 +17,6 @@ import { scrollBehavior } from "@/ui/hooks/use-scroll-edges";
 import { cn } from "@/ui/lib/utils";
 import { MapDirectory } from "./map-directory";
 import { IsletPreview } from "./map-preview";
-import { lastStarseaRegion } from "./preferences";
 import { mapSelection, type IsletGroup } from "./query";
 import { RegionMap } from "./region-map";
 import type { StarseaSearch } from "./search";
@@ -78,16 +76,15 @@ export function MapResults({
   data,
   groups,
   search,
-  onChange,
+  onLocate,
 }: {
   data: StarseaList;
   groups: IsletGroup[];
   search: StarseaSearch;
-  onChange: (patch: Partial<StarseaSearch>, replace?: boolean) => void;
+  onLocate: (region: number, islet?: number) => void;
 }) {
   const frame = useRef<HTMLDivElement>(null);
-  const lastRegion = usePreferenceValue(lastStarseaRegion);
-  const selection = mapSelection(groups, search, lastRegion);
+  const selection = mapSelection(groups, search);
   if (!selection) return null;
   const {
     group: { region, rows },
@@ -100,18 +97,8 @@ export function MapResults({
       ? new Set(rows.filter((row) => row.exploration).map((row) => row.id))
       : null;
 
-  function locate(regionId: number, islet: number) {
-    lastStarseaRegion.set(regionId);
-    onChange({ layout: "map", mapRegion: search.region ? undefined : regionId, islet }, true);
-  }
-
-  function switchMap(id: number) {
-    const target = groups.find((group) => group.region.id === id);
-    if (target) locate(id, target.rows[0]!.id);
-  }
-
   function selectFromDirectory(regionId: number, islet: number) {
-    locate(regionId, islet);
+    onLocate(regionId, islet);
     const chart = frame.current;
     const page = findPageScroll(chart);
     if (!chart || !page) return;
@@ -124,7 +111,7 @@ export function MapResults({
   return (
     <div className="starsea-workspace">
       <div ref={frame} className="starsea-frame starsea-map-height">
-        <MapHeading groups={groups} region={region} onRegionChange={switchMap} />
+        <MapHeading groups={groups} region={region} onRegionChange={onLocate} />
         {map ? (
           <RegionMap
             key={region.id}
@@ -139,8 +126,8 @@ export function MapResults({
                 : m.islet_count({ count: map.islets.length })
             }
             availableRegions={new Set(groups.map(({ region }) => region.id))}
-            onSelect={(id) => locate(region.id, id)}
-            onRegionChange={switchMap}
+            onSelect={(id) => onLocate(region.id, id)}
+            onRegionChange={onLocate}
           />
         ) : (
           <div className="col-span-full grid min-h-0 place-items-center px-8 pb-12">
@@ -172,7 +159,7 @@ export function MapResults({
             regionId={region.id}
             selectedId={selected.id}
             onSelect={selectFromDirectory}
-            onRegionChange={switchMap}
+            onRegionChange={onLocate}
           />
         )}
       </aside>

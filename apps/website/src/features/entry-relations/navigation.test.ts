@@ -15,11 +15,12 @@ test.each([
   "plants",
   "dishes",
   "miscellaneous",
+  "construction",
   "neighbors",
   "starsea",
   "vignettes",
 ])("%s列表来源跨详情保留，历史返回恢复原筛选", (segment) => {
-  const { history, location } = setup(`/${segment}?q=保留筛选#results`),
+  const { history, location } = setup(`/${segment}?q=保留筛选&layout=table#results`),
     initial = location(),
     origin = listOrigin(initial);
   history.push("/omnidex/1", { listOrigin: origin });

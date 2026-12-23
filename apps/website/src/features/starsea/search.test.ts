@@ -6,24 +6,13 @@ import {
   starseaSearchSchema,
   updateStarseaSearch,
 } from "./search";
-import { starseaLayout } from "./preferences";
-import { layouts, shouldResetListScroll } from "@/features/wiki-pages/list-page/layout";
 
-test("星海默认展示地图，分享链接不覆盖独立的布局偏好", () => {
-  expect(starseaLayout.getSnapshot()).toBe("map");
-  const query = defaultParseSearch("?region=1&layout=map&scope=encounter");
-  starseaLayout.set("table");
-  try {
-    expect(starseaSearchSchema.parse(query)).toMatchObject(query);
-    expect(layouts.omnidex.getSnapshot()).toBe("grid");
-    expect(starseaSearchSchema.parse({ layout: "grid" }).layout).toBe("grid");
-    expect(starseaLayout.getSnapshot()).toBe("table");
-    expect(shouldResetListScroll(starseaLayout)).toBe(false);
-    expect(shouldResetListScroll(starseaLayout, "map")).toBe(true);
-  } finally {
-    starseaLayout.reset();
+test("星海无布局参数时展示地图，卡片和表格由链接指定", () => {
+  const query = defaultParseSearch("?region=1&scope=encounter");
+  expect(starseaSearchSchema.parse(query)).toMatchObject({ ...query, layout: "map" });
+  for (const layout of ["grid", "table"]) {
+    expect(starseaSearchSchema.parse({ ...query, layout }).layout).toBe(layout);
   }
-  expect(starseaLayout.getSnapshot()).toBe("map");
 });
 
 test("星海的名称查询、区域和排序可通过 URL 还原", () => {
@@ -40,7 +29,7 @@ test("星海的名称查询、区域和排序可通过 URL 还原", () => {
         sort: "name-desc",
       };
       const parsed = starseaSearchSchema.parse(defaultParseSearch(defaultStringifySearch(search)));
-      expect(resolveStarseaSearch(regions, parsed)).toEqual(search);
+      expect(resolveStarseaSearch(regions, parsed)).toEqual({ ...search, layout: "map" });
     }
   }
 });
@@ -65,9 +54,7 @@ test("无效或未知区域回到全部，保留合法关键词和排序", () =>
 
 test("星屿定位独立于区域筛选，切换视图保留定位，更改筛选时清除", () => {
   const regions = [{ id: 1 }, { id: 2 }];
-  const search = starseaSearchSchema.parse(
-    defaultParseSearch("?layout=map&mapRegion=2&islet=28&q=铁矿石"),
-  );
+  const search = starseaSearchSchema.parse(defaultParseSearch("?mapRegion=2&islet=28&q=铁矿石"));
   expect(resolveStarseaSearch(regions, search)).toMatchObject({
     region: null,
     mapRegion: 2,

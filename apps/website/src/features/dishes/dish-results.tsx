@@ -1,4 +1,3 @@
-import { type ListLayout } from "@/features/wiki-pages/list-page/layout";
 import { FieldGroup, Field, FieldLabel, FieldSet, FieldLegend } from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
 import { m } from "@/paraglide/messages.js";
@@ -7,7 +6,6 @@ import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filters/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { listControls } from "@/features/wiki-pages/list-page/sort";
-import type { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import { loadDishes, type DishesTab } from "./data";
 import { indexCollectionMembers } from "@/features/omnidex/data/membership";
 import { useResource } from "@/features/resources/use-resource";
@@ -16,12 +14,10 @@ import { DishSeriesCard } from "./card";
 import { dishCardAttributes } from "./presentation";
 import { queryDishes } from "./query";
 import { emptyQuery, sortOptions } from "./search";
-import type { DishesSearch, DishView, FilterKey, ViewQuery } from "./search";
+import type { DishesSearch, DishView, FilterKey } from "./search";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { dishesTableColumns } from "./table-columns";
 import { title, listPresentation } from "./list-presentation";
-
-type SearchUpdate = DishesSearch | ((previous: DishesSearch) => DishesSearch);
 
 async function loadDishMembers() {
   const { data } = await loadDishes("items");
@@ -31,21 +27,17 @@ async function loadDishMembers() {
 export function DishResults({
   data,
   search,
-  layoutState,
-  onSearchChange,
+  onQueryChange: update,
 }: {
   data: DishesTab<DishView>;
   search: DishesSearch;
-  layoutState: ReturnType<typeof useLayoutControls<ListLayout>>;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onQueryChange: (patch: Partial<DishesSearch>, replace?: boolean) => void;
 }) {
   const { view } = data;
-  const { layout } = layoutState;
+  const { layout } = search;
   const presentation = listPresentation(view);
   const { rows, total, groups, query } = queryDishes(data, search);
-  const resultKey = JSON.stringify([view, layout, query]);
-  const update = (patch: Partial<ViewQuery>, replace = false) =>
-    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
+  const resultKey = JSON.stringify(query);
   const { sort, sorting, clear, clearFilters } = listControls(
     query,
     emptyQuery,
@@ -78,7 +70,8 @@ export function DishResults({
         query={query.q}
         onQueryChange={(q, replace) => update({ q }, replace)}
         sort={sort}
-        {...layoutState}
+        layout={layout}
+        onLayoutChange={(layout) => update({ layout })}
         filters={
           <FilterPanel
             title={m.filter_title({ title: title() })}

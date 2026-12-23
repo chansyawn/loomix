@@ -24,7 +24,7 @@ import { MapIcon } from "lucide-react";
 import { ListLayoutToggle } from "@/features/wiki-pages/list-page/layout-toggle";
 import type { StarseaSearch } from "./search";
 
-type StarseaLayout = NonNullable<StarseaSearch["layout"]>;
+type StarseaLayout = StarseaSearch["layout"];
 
 export function StarseaLayoutToggle({
   layout,

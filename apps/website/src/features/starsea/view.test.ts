@@ -390,11 +390,12 @@ test("全部目录保留区域归属，同一座岛按所在区域展示探索�
     [24, 125, 79],
   ]);
   expect(groups[0]?.rows[0]?.exploration).toBe(true);
-  const target = mapSelection(groups, { ...starseaSearchDefaults, mapRegion: 2, islet: 125 }, 1);
+  const target = mapSelection(groups, { ...starseaSearchDefaults, mapRegion: 2, islet: 125 });
   expect(target?.selected).toMatchObject({ id: 125, exploration: false, regions: [{ id: 2 }] });
-  expect(mapSelection(groups, starseaSearchDefaults, 2)?.group.region.id).toBe(2);
-  expect(mapSelection(groups, { ...starseaSearchDefaults, islet: 76 }, 2)?.group.region.id).toBe(1);
-  expect(mapSelection([], starseaSearchDefaults, 2)).toBeNull();
+  expect(mapSelection(groups, starseaSearchDefaults)?.group.region.id).toBe(1);
+  expect(mapSelection(groups, { ...starseaSearchDefaults, mapRegion: 2 })?.selected.id).toBe(24);
+  expect(mapSelection(groups, { ...starseaSearchDefaults, islet: 76 })?.group.region.id).toBe(1);
+  expect(mapSelection([], starseaSearchDefaults)).toBeNull();
 });
 
 test("跨区查询优先定位命中结果，忽略失效的岛和区域", () => {
@@ -408,8 +409,8 @@ test("跨区查询优先定位命中结果，忽略失效的岛和区域", () =>
   const { rows } = filterIslets(islets, search);
   const groups = groupIslets(regions, rows);
   expect(groups).toHaveLength(1);
-  expect(mapSelection(groups, search, 2)?.selected.id).toBe(79);
-  expect(mapSelection(groups, search, 2)?.group.region.id).toBe(1);
+  expect(mapSelection(groups, search)?.selected.id).toBe(79);
+  expect(mapSelection(groups, search)?.group.region.id).toBe(1);
 });
 
 test("植物以标签祖先分组，重复祖先去重，缺失或冲突的分类拒绝打包", () => {

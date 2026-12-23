@@ -2,8 +2,6 @@ import { OmnidexList } from "@/features/omnidex/list";
 import { loadClothing, type ClothingData } from "./data";
 import { indexCollectionMembers } from "@/features/omnidex/data/membership";
 import { useResource } from "@/features/resources/use-resource";
-import { layouts } from "@/features/wiki-pages/list-page/layout";
-import { useLayoutValue } from "@/features/wiki-pages/list-page/use-list-layout";
 import { ClothingOutfitCard } from "./card";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { queryClothing } from "./query";
@@ -29,9 +27,8 @@ export function ClothingPage({
   search: ClothingSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const layout = useLayoutValue(layouts.omnidex, search.layout);
   const members = useResource(
-    search.view === "outfits" && layout === "table" ? loadOutfitMembers : undefined,
+    search.view === "outfits" && search.layout === "table" ? loadOutfitMembers : undefined,
   );
   return (
     <OmnidexList

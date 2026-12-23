@@ -15,6 +15,7 @@ test("家具按字段保留有效标识并去重", () => {
   ).toEqual({
     ...emptyQuery(),
     view: "items",
+    layout: "grid",
     categories: ["205"],
     colors: ["20024", "20005"],
     materialTagIds: ["31002"],
@@ -26,6 +27,7 @@ test("套组忽略单品筛选", () => {
   expect(schema.parse({ view: "sets", rarities: ["2", false, "3"], colors: ["20024"] })).toEqual({
     ...emptyQuery(),
     view: "sets",
+    layout: "grid",
     rarities: ["2", "3"],
   });
 });

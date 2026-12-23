@@ -51,11 +51,11 @@ it("相同数值保持来源顺序，空值在两个方向都排末尾", () => {
   ]);
   expect(defineSort("name").schema.parse("recipes-asc")).toBe("original");
 });
-it("清除筛选保留搜索，清除所有条件保留排序", () => {
-  const empty = () => ({ q: "", sort: "original" as const, tags: [] as string[] });
-  const query = { q: "花", sort: "name-asc" as const, tags: ["1"] };
+it("清除筛选保留搜索，清除所有条件仍保留布局和排序", () => {
+  const empty = () => ({ q: "", sort: "original" as const, layout: "grid", tags: [] as string[] });
+  const query = { q: "花", sort: "name-asc" as const, layout: "table", tags: ["1"] };
   const changes: unknown[] = [];
-  const controls = listControls<{ q: string; sort: import("./sort").ListSort; tags: string[] }>(
+  const controls = listControls<typeof query | ReturnType<typeof empty>>(
     query,
     empty,
     defineSort("name").options(),
@@ -64,8 +64,8 @@ it("清除筛选保留搜索，清除所有条件保留排序", () => {
   controls.clearFilters();
   controls.clear();
   expect(changes).toEqual([
-    { q: "花", sort: "name-asc", tags: [] },
-    { q: "", sort: "name-asc", tags: [] },
+    { q: "花", sort: "name-asc", layout: "table", tags: [] },
+    { q: "", sort: "name-asc", layout: "table", tags: [] },
   ]);
 });
 it("按当前语言的自然数字顺序排列名称，同名不按编号重排", () => {

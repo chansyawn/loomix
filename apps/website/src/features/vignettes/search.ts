@@ -6,8 +6,6 @@ import { stripSearchParams } from "@tanstack/react-router";
 import { queryChoices } from "@/features/wiki-pages/list-page/choice-query";
 import type { VignetteSummary } from "./view";
 
-export const vignetteSearchDefaults = { sort: "original", q: "", site: null } as const;
-
 export const vignetteSearchSchema = z.object({
   layout: layoutParam,
   q: searchTerm,
@@ -16,6 +14,7 @@ export const vignetteSearchSchema = z.object({
 });
 
 export type VignetteSearch = z.output<typeof vignetteSearchSchema>;
+export const vignetteSearchDefaults = vignetteSearchSchema.parse({});
 export const vignetteSearchMiddleware = stripSearchParams<VignetteSearch>(vignetteSearchDefaults);
 
 export function filterVignettes(templates: VignetteSummary[], search: VignetteSearch) {

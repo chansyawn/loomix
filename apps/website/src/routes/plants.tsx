@@ -1,5 +1,5 @@
 import { usePageView, type PageView } from "@/features/resources/page-view";
-import { layouts, listNavigation } from "@/features/wiki-pages/list-page/layout";
+import { listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { loadPlants, type PlantsTab } from "@/features/plants/data";
@@ -29,9 +29,7 @@ function PlantsRoute() {
     <PlantsPage
       data={data}
       search={search}
-      onSearchChange={(update, replace = false) =>
-        navigate(listNavigation(layouts.omnidex, search, update, replace))
-      }
+      onSearchChange={(update, replace) => navigate(listNavigation(search, update, replace))}
     />
   );
 }

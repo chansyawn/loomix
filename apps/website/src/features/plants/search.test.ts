@@ -12,6 +12,7 @@ test("按字段校验并保留有效选项", () => {
     }),
   ).toEqual({
     view: "items",
+    layout: "grid",
     ...emptyQuery(),
     categories: ["301"],
     galaxies: ["1751027780"],
@@ -29,7 +30,7 @@ test("系列丢弃单品专属条件", () => {
       galaxies: ["1"],
       sort: "harvestCount-asc",
     }),
-  ).toEqual({ view: "series", ...emptyQuery(), q: "春", rarities: ["1"] });
+  ).toEqual({ view: "series", layout: "grid", ...emptyQuery(), q: "春", rarities: ["1"] });
 });
 test("种子和植株分别校验可用字段", () => {
   expect(
@@ -43,6 +44,7 @@ test("种子和植株分别校验可用字段", () => {
   ).toEqual({
     ...emptyQuery(),
     view: "seeds",
+    layout: "grid",
     series: ["95000"],
     harvestCounts: ["3", "__missing"],
   });
@@ -52,5 +54,10 @@ test("种子和植株分别校验可用字段", () => {
       categories: ["flowerPlant", "growthStage", "302", "flowerPlant"],
       rarities: ["2"],
     }),
-  ).toEqual({ ...emptyQuery(), view: "stocks", categories: ["flowerPlant", "growthStage"] });
+  ).toEqual({
+    ...emptyQuery(),
+    view: "stocks",
+    layout: "grid",
+    categories: ["flowerPlant", "growthStage"],
+  });
 });

@@ -4,7 +4,6 @@ import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
-import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import { filterIslets, groupIslets } from "./query";
 import { isletScopes, StarseaFilters } from "./filters";
 import { starseaSearchDefaults, type StarseaSearch } from "./search";
@@ -16,20 +15,21 @@ import {
   starseaListPresentation,
 } from "./list-presentation";
 import { MapResults } from "./map-results";
-import { lastStarseaRegion, starseaLayout } from "./preferences";
 
 export function StarseaListPage({
   data,
   search,
   onChange,
+  onLocate,
 }: {
   data: StarseaList;
   search: StarseaSearch;
   onChange: (patch: Partial<StarseaSearch>, replace?: boolean) => void;
+  onLocate: (region: number, islet?: number) => void;
 }) {
   const { rows, counts, scopes } = filterIslets(data.islets, search);
   const { toolbar, grid } = starseaListPresentation();
-  const { layout, onLayoutChange } = useLayoutControls(starseaLayout, search.layout, onChange);
+  const { layout } = search;
   const { sort, sorting, clear, clearFilters } = listControls(
     search,
     () => starseaSearchDefaults,
@@ -51,7 +51,9 @@ export function StarseaListPage({
       <ListToolbar
         summary={{ total: rows.length, chips, onClear: clearFilters }}
         {...toolbar}
-        layoutToggle={<StarseaLayoutToggle layout={layout} onLayoutChange={onLayoutChange} />}
+        layoutToggle={
+          <StarseaLayoutToggle layout={layout} onLayoutChange={(layout) => onChange({ layout })} />
+        }
         query={search.q}
         sort={layout === "map" ? undefined : sort}
         onQueryChange={(q, replace) => onChange({ q }, replace)}
@@ -61,10 +63,7 @@ export function StarseaListPage({
             regions={data.regions}
             counts={counts}
             scopes={scopes}
-            onChange={(patch) => {
-              if (patch.region && layout === "map") lastStarseaRegion.set(patch.region);
-              onChange(patch);
-            }}
+            onChange={onChange}
           />
         }
       />
@@ -74,7 +73,7 @@ export function StarseaListPage({
             data={data}
             groups={groupIslets(data.regions, rows)}
             search={search}
-            onChange={onChange}
+            onLocate={onLocate}
           />
         ) : (
           empty

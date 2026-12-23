@@ -4,8 +4,6 @@ import type { PlantsTab } from "./data";
 import { PlantsCard, PlantSeriesCard } from "./card";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { useResource } from "@/features/resources/use-resource";
-import { layouts } from "@/features/wiki-pages/list-page/layout";
-import { useLayoutValue } from "@/features/wiki-pages/list-page/use-list-layout";
 import { loadPlantSeriesPreviews } from "./series-preview";
 import { queryPlants } from "./query";
 import { emptyQuery } from "./search";
@@ -24,9 +22,8 @@ export function PlantsPage({
   search: PlantsSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const layout = useLayoutValue(layouts.omnidex, search.layout);
   const previews = useResource(
-    data.view === "series" && layout === "grid" ? loadPlantSeriesPreviews : undefined,
+    data.view === "series" && search.layout === "grid" ? loadPlantSeriesPreviews : undefined,
   );
   return (
     <OmnidexList

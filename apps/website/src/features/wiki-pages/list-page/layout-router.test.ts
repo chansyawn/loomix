@@ -18,7 +18,14 @@ import {
 } from "@/features/miscellaneous/search";
 import { omnidexSearchSchema, omnidexSearchMiddleware } from "@/features/omnidex/browse/search";
 import { neighborsSearchSchema, neighborsSearchMiddleware } from "@/features/neighbors/search";
-import { starseaSearchSchema, starseaSearchMiddleware } from "@/features/starsea/search";
+import {
+  isletMapLocation,
+  resolveStarseaSearch,
+  starseaMapNavigation,
+  starseaSearchSchema,
+  starseaSearchMiddleware,
+  updateStarseaSearch,
+} from "@/features/starsea/search";
 import { vignetteSearchSchema, vignetteSearchMiddleware } from "@/features/vignettes/search";
 const root = createRootRoute();
 const routeTree = root.addChildren([
@@ -146,7 +153,7 @@ test.each([
     filter: { view: "utilities", rarities: ["1"] },
   },
   { path: "/omnidex", schema: omnidexSearchSchema, filter: { tags: ["1"], tagMode: "or" } },
-  { path: "/neighbors", schema: neighborsSearchSchema, filter: { galaxy: "1" } },
+  { path: "/neighbors", schema: neighborsSearchSchema, filter: { galaxy: 1 } },
   { path: "/starsea", schema: starseaSearchSchema, filter: { region: 12 } },
   { path: "/vignettes", schema: vignetteSearchSchema, filter: { site: "land" } },
 ] as const)("$path 只保留当前查询并省略默认值", ({ path, schema, filter }) => {
@@ -166,9 +173,11 @@ test.each([
     expect(defaultParseSearch(location.searchStr)).toEqual(input);
     expect(schema.parse(defaultParseSearch(location.searchStr))).toEqual(search);
   }
-  expect(router.buildLocation({ to: path, search: schema.parse({ layout: "grid" }) }).href).toBe(
-    `${path}?layout=grid`,
-  );
+  const defaultLayout = path === "/starsea" ? "map" : "grid";
+  expect(schema.parse({}).layout).toBe(defaultLayout);
+  expect(
+    router.buildLocation({ to: path, search: schema.parse({ layout: defaultLayout }) }).href,
+  ).toBe(path);
   expect(
     router.buildLocation({
       to: path,
@@ -181,6 +190,36 @@ test.each([
     }).href,
   ).toBe(path);
 });
+test("星海分享链接只记录主动选择的区域和星屿，地图布局省略", () => {
+  const router = createRouter({ routeTree, history: createMemoryHistory() });
+  const initial = starseaSearchSchema.parse({ q: "铁矿石", mapRegion: 1, islet: 24 });
+  const switched = starseaMapNavigation(initial, 2);
+  expect(switched).toMatchObject({ replace: true, resetScroll: false });
+  expect(
+    defaultParseSearch(router.buildLocation({ to: "/starsea", ...switched }).searchStr),
+  ).toEqual({ q: "铁矿石", mapRegion: 2 });
+  const selected = starseaMapNavigation(switched.search, 2, 79);
+  expect(
+    defaultParseSearch(router.buildLocation({ to: "/starsea", ...selected }).searchStr),
+  ).toEqual({ q: "铁矿石", mapRegion: 2, islet: 79 });
+  expect(router.buildLocation(isletMapLocation(2, 79)).href).toBe("/starsea?region=2&islet=79");
+  const filtered = starseaSearchSchema.parse({ region: 2 });
+  expect(
+    router.buildLocation({ to: "/starsea", ...starseaMapNavigation(filtered, 2, 79) }).href,
+  ).toBe("/starsea?region=2&islet=79");
+  expect(router.buildLocation({ to: "/starsea", search: { layout: "grid" } }).href).toBe(
+    "/starsea?layout=grid",
+  );
+});
+test("星海跨区定位后切换布局再返回地图，分享地址保持一致", () => {
+  const router = createRouter({ routeTree, history: createMemoryHistory() });
+  const regions = [{ id: 1 }, { id: 2 }];
+  const initial = "?mapRegion=2&islet=23";
+  const search = starseaSearchSchema.parse(defaultParseSearch(initial));
+  const table = updateStarseaSearch(resolveStarseaSearch(regions, search), { layout: "table" });
+  const map = updateStarseaSearch(resolveStarseaSearch(regions, table), { layout: "map" });
+  expect(router.buildLocation({ to: "/starsea", search: map }).searchStr).toBe(initial);
+});
 test("切换布局替换当前记录，切换页签保留布局，后退恢复原页签查询", async () => {
   const router = createRouter({
     routeTree,
@@ -189,10 +228,8 @@ test("切换布局替换当前记录，切换页签保留布局，后退恢复�
     }),
   });
   await router.load();
-  const table = router.buildLocation({
-    to: "/plants",
-    search: plantsSearchSchema.parse({ ...router.state.location.search, layout: "table" }),
-  });
+  const current = plantsSearchSchema.parse(router.state.location.search);
+  const table = router.buildLocation({ to: "/plants", search: { ...current, layout: "table" } });
   router.history.replace(table.href);
   await router.load();
   const initial = router.state.location;

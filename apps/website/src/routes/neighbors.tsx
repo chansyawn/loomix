@@ -1,5 +1,5 @@
 import { usePageView } from "@/features/resources/page-view";
-import { layouts, listNavigation } from "@/features/wiki-pages/list-page/layout";
+import { listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadNeighbors } from "@/features/neighbors/data";
 import { NeighborsPage } from "@/features/neighbors/list-page";
@@ -26,9 +26,7 @@ function NeighborsRoute() {
       data={data}
       birthdays={birthdays}
       search={search}
-      onSearchChange={(update, replace = false) =>
-        navigate(listNavigation(layouts.neighbors, search, update, replace))
-      }
+      onSearchChange={(update, replace) => navigate(listNavigation(search, update, replace))}
     />
   );
 }

@@ -1,11 +1,11 @@
 import { usePageView } from "@/features/resources/page-view";
-import { starseaLayout } from "@/features/starsea/preferences";
-import { shouldResetListScroll } from "@/features/wiki-pages/list-page/layout";
+import { listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadStarseaList } from "@/features/starsea/data";
 import { StarseaListPage } from "@/features/starsea/list-page";
 import {
   resolveStarseaSearch,
+  starseaMapNavigation,
   starseaSearchMiddleware,
   starseaSearchSchema,
   updateStarseaSearch,
@@ -25,21 +25,22 @@ export const Route = createFileRoute("/starsea")({
 
 function StarseaRoute() {
   const data = usePageView(Route.useLoaderData());
-  const search = Route.useSearch();
+  const search = resolveStarseaSearch(data.regions, Route.useSearch());
   const navigate = Route.useNavigate();
   return (
     <StarseaListPage
       data={data}
-      search={resolveStarseaSearch(data.regions, search)}
+      search={search}
       onChange={(patch, replace) =>
-        void navigate({
-          search: (previous) =>
-            updateStarseaSearch(resolveStarseaSearch(data.regions, previous), patch),
-          replace,
-          resetScroll:
-            !patch.islet && shouldResetListScroll(starseaLayout, patch.layout ?? search.layout),
-        })
+        void navigate(
+          listNavigation(
+            search,
+            (previous) => updateStarseaSearch(resolveStarseaSearch(data.regions, previous), patch),
+            replace,
+          ),
+        )
       }
+      onLocate={(region, islet) => void navigate(starseaMapNavigation(search, region, islet))}
     />
   );
 }

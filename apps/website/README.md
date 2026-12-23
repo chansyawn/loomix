@@ -59,7 +59,7 @@
 名称搜索统一使用 `q` 参数和共享搜索框。中文页面直达拼音查询时，路由与水合流程按[匹配规则](src/features/name-search/matcher.ts)准备拼音能力，普通浏览无需等待。列表别名随页面资料提供，避免下载全站索引。全站搜索在打开时准备。
 
 - 需要分享或直接访问的查询条件与章节目标放入 URL，省略默认值和空条件。
-- `view` 表示内容页签，`layout` 指定卡片或表格布局，[星海](src/features/starsea/preferences.ts)还支持 `layout=map`。分享链接可以指定布局，只有主动切换才更新[本地偏好](src/features/wiki-pages/list-page/layout.ts)。万象收藏各页共用一组偏好，友邻、小栖地和星海各自记忆。
+- 图鉴的内容页签 `view`、展示方式 `layout`、筛选、排序和地图定位由 URL 决定。加载占位和正文共用路由解析出的默认值，确保直达和刷新时首屏一致。[列表](src/features/wiki-pages/list-page/layout.ts)默认展示卡片，[星海](src/features/starsea/search.ts)默认展示地图。
 - 前进和后退时由路由恢复滚动位置。详情内部的搜索词和展开状态通过[阅读状态](src/features/wiki-pages/detail-page/reading-state.ts)按浏览记录在内存中恢复，刷新后不保证保留。
 
 ## 多语言

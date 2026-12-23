@@ -41,11 +41,13 @@ export function listControls<Query extends { q: string; sort: ListSort }>(
   update: (patch: Query) => void,
 ) {
   const onChange = (sort: ListSort) => update({ ...query, sort });
+  const reset = (q: string) =>
+    update({ ...empty(), q, sort: query.sort, ...("layout" in query && { layout: query.layout }) });
   return {
     sort: { value: query.sort, options, onChange },
     sorting: recordTableSorting(query.sort, options, onChange),
-    clear: () => update({ ...empty(), sort: query.sort }),
-    clearFilters: () => update({ ...empty(), q: query.q, sort: query.sort }),
+    clear: () => reset(""),
+    clearFilters: () => reset(query.q),
   };
 }
 

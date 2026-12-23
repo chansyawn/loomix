@@ -1,7 +1,5 @@
-import { layouts } from "@/features/wiki-pages/list-page/layout";
 import { restoreIngredientBrowse } from "./ingredients/model";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
-import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import { IngredientsBrowser } from "./ingredients/browser";
 import type { DishesTab } from "./data";
 import { emptyQuery, type DishesSearch } from "./search";
@@ -19,14 +17,11 @@ export function DishesPage({
   search: DishesSearch;
   onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
 }) {
-  const layoutState = useLayoutControls(
-    layouts.omnidex,
-    search.layout,
-    (patch, replace) => void onSearchChange((previous) => ({ ...previous, ...patch }), replace),
-  );
+  const update = (patch: Partial<DishesSearch>, replace?: boolean) =>
+    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
   return (
     <ListPage
-      layout={layoutState.layout}
+      layout={search.layout}
       title={title()}
       tabs={tabs()}
       view={data.view}
@@ -36,18 +31,10 @@ export function DishesPage({
         <IngredientsBrowser
           data={restoreIngredientBrowse(data)}
           query={search}
-          layoutState={layoutState}
-          onQueryChange={(patch, replace) =>
-            void onSearchChange((previous) => ({ ...previous, ...patch }), replace)
-          }
+          onQueryChange={update}
         />
       ) : (
-        <DishResults
-          data={data}
-          search={search}
-          layoutState={layoutState}
-          onSearchChange={onSearchChange}
-        />
+        <DishResults data={data} search={search} onQueryChange={update} />
       )}
     </ListPage>
   );

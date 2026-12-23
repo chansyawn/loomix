@@ -237,7 +237,7 @@ describe("clothing queries", () => {
   it("外观只保留适用条件，非法页签回退单品", () => {
     expect(
       clothingSearchSchema.parse({ view: "appearances", categories: ["508"], colors: ["1"] }),
-    ).toEqual({ ...emptyQuery(), view: "appearances", categories: ["508"] });
+    ).toEqual({ ...emptyQuery(), view: "appearances", layout: "grid", categories: ["508"] });
     expect(
       clothingSearchSchema.parse({
         view: "bad",
@@ -245,6 +245,6 @@ describe("clothing queries", () => {
         rarities: ["9", 0, "1", "1"],
         colors: "bad",
       }),
-    ).toEqual({ ...emptyQuery(), view: "items", rarities: ["1"] });
+    ).toEqual({ ...emptyQuery(), view: "items", layout: "grid", rarities: ["1"] });
   });
 });
