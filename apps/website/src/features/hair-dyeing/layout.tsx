@@ -1,4 +1,7 @@
 import { useState, type ReactNode } from "react";
+import { BookOpenIcon } from "lucide-react";
+import { Button } from "@/ui/components/button";
+import { Dialog, DialogTrigger } from "@/ui/components/dialog";
 import { m } from "@/paraglide/messages.js";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { PageTabs } from "@/features/wiki-pages/page-tabs";
@@ -8,15 +11,28 @@ import { TabsContent } from "@/ui/components/tabs";
 export function DyeingLayout({
   children,
   loading = false,
-  onOpenFlower,
+  guide,
 }: {
   children: ReactNode;
   loading?: boolean;
-  onOpenFlower?: () => void;
+  guide?: ReactNode;
 }) {
   const [view, setView] = useState("color");
   return (
-    <PageFrame title={m.nav_hair_dyeing()} mode="fill" loading={loading}>
+    <PageFrame
+      title={m.nav_hair_dyeing()}
+      action={
+        <Dialog>
+          <DialogTrigger disabled={loading} render={<Button />}>
+            <BookOpenIcon aria-hidden="true" />
+            <span className="@max-xs/page:sr-only">{m.dye_guide()}</span>
+          </DialogTrigger>
+          {guide}
+        </Dialog>
+      }
+      mode="fill"
+      loading={loading}
+    >
       <div className="flex min-h-0 flex-1 flex-col pb-4">
         <PageTabs
           label={m.hair_recipe_lookup_method()}
@@ -25,12 +41,8 @@ export function DyeingLayout({
           tabs={[
             { value: "color", label: m.lookup_by_hair() },
             { value: "flower", label: m.lookup_by_flower() },
-            { value: "overview", label: m.color_overview() },
           ]}
-          onViewChange={(value) => {
-            setView(value);
-            if (value === "flower") onOpenFlower?.();
-          }}
+          onViewChange={setView}
         >
           {children}
         </PageTabs>
@@ -46,7 +58,7 @@ export function DyeingLoading() {
         <span role="status" className="sr-only">
           {m.dyeing_recipes_loading()}
         </span>
-        <ToolWorkspaceLoading />
+        <ToolWorkspaceLoading layout="index" />
       </TabsContent>
     </DyeingLayout>
   );

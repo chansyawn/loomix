@@ -1,11 +1,9 @@
+import { linearRgb } from "@/ui/lib/color";
+
 function luminance(color: string) {
   if (!/^#(?:[\da-f]{3}){1,2}$/i.test(color)) return;
-  const hex = color.length === 4 ? color.replace(/[\da-f]/gi, "$&$&") : color;
-  const channel = (start: number) => {
-    const value = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  const [red, green, blue] = linearRgb(color);
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
 export function contrastRatio(background: string, foreground: string) {

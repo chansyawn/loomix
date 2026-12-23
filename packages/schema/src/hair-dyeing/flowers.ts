@@ -1,5 +1,11 @@
 import type { HairDyeing } from "./index.ts";
 
+export const dyeFlowerQuantities = [30, 3, 2, 1] as const;
+
+export function dyeFlowerQuantity(rarity: number | null): number | undefined {
+  return rarity === null ? undefined : dyeFlowerQuantities[rarity];
+}
+
 type FlowerRule = HairDyeing["flowerRules"][number];
 
 function pairKey(first: string, second: string): string {

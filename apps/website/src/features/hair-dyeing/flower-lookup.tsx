@@ -1,238 +1,181 @@
-import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
-import { ArrowRightIcon } from "lucide-react";
-import { createNameMatcher } from "@/features/name-search/matcher";
-import { ItemSticker } from "@/features/omnidex/display/item-sticker";
-import { ResourceImage } from "@/features/resources/resource-image";
-import { ListChoiceSelect } from "@/features/wiki-pages/list-page/choice-filter";
+import { CheckIcon, ChevronRightIcon, PlusIcon, XIcon } from "lucide-react";
+import { m } from "@/paraglide/messages.js";
 import { ToolWorkspace } from "@/features/wiki-pages/tool-workspace";
 import { Button } from "@/ui/components/button";
-import { Empty, EmptyDescription } from "@/ui/components/empty";
-import { SearchInput } from "@/ui/components/search-input";
-import { ColorSpot } from "./color-spot";
-import { RarityFilter } from "./filters";
-import { FlowerRelation } from "./flower-relation";
-import type { HairDyeingData, MatchedFlower } from "./model";
-import { flowerDyeingResults, type FlowerDyeingResult } from "./query";
-import { FlowerList, ResultCount, ShadeDots } from "./recipe-materials";
+import { OverflowTooltip } from "@/ui/components/overflow-text";
+import { FlowerPicker } from "./flower-picker";
+import type { DyeGroup, HairDyeingData, MatchedFlower } from "./model";
+import { PairingHeader, PairingRow } from "./pairing-row";
+import { MatchColor } from "./palette";
+import { flowerDyeingResults } from "./query";
+import { DyeFormula, FlowerSample, revealSelection } from "./recipe-materials";
+import { chooseFlower, recipeForFlowers, type DyeSelection, type FlowerSlot } from "./selection";
 
-function FlowerMatch({ data, flower }: { data: HairDyeingData; flower: MatchedFlower }) {
-  const color = data.singleByColor.get(flower.tag)?.group?.color;
+function FlowerPosition({
+  data,
+  flower,
+  label,
+  active,
+  onPick,
+  onRemove,
+}: {
+  data: HairDyeingData;
+  flower?: MatchedFlower;
+  label: string;
+  active?: boolean;
+  onPick: () => void;
+  onRemove?: () => void;
+}) {
   return (
-    <span className="inline-flex min-w-0 items-center gap-1 type-caption wrap-anywhere text-muted-foreground">
-      {color && <ColorSpot color={color} className="size-3.5" />}
-      {data.colorLabels.get(flower.tag)}
-    </span>
+    <div className="relative flex min-w-0 flex-1 self-stretch">
+      <OverflowTooltip>
+        <button
+          type="button"
+          aria-pressed={active}
+          aria-haspopup={active === undefined ? "dialog" : undefined}
+          onClick={onPick}
+          className="group control-row flex w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 focus-visible:control-focus-inset"
+        >
+          <span className="sr-only">{label}</span>
+          {flower ? (
+            <>
+              <FlowerSample flower={flower} />
+              <span className="flex max-w-full flex-wrap items-center justify-center gap-x-1 type-caption text-muted-foreground">
+                <span className="@max-sm/formula:sr-only">{m.match_color()}</span>
+                <MatchColor data={data} tag={flower.tag} />
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="grid size-14 place-items-center rounded-xl border border-dashed border-muted-foreground text-muted-foreground @sm/formula:size-18">
+                <PlusIcon className="size-5" />
+              </span>
+              <span className="type-name wrap-anywhere">{m.dye_add_flower()}</span>
+            </>
+          )}
+        </button>
+      </OverflowTooltip>
+      {onRemove && (
+        <Button
+          size="sm"
+          iconOnly
+          aria-label={m.dye_remove_second()}
+          onClick={onRemove}
+          className="absolute inset-e-0 top-0"
+        >
+          <XIcon />
+        </Button>
+      )}
+    </div>
   );
 }
 
-type Pairing = {
-  id: string;
-  group: FlowerDyeingResult["group"];
-  partner?: FlowerDyeingResult["partners"][number];
-};
-
-function FlowerPairings({
+export function FlowerLookup({
   data,
-  flower,
-  pairings,
-  choice,
+  selection,
   onChange,
 }: {
   data: HairDyeingData;
-  flower: MatchedFlower;
-  pairings: Pairing[];
-  choice?: string;
-  onChange: (choice: string) => void;
+  selection: DyeSelection;
+  onChange: (value: DyeSelection) => void;
 }) {
-  const picked = pairings.find(({ id }) => id === choice) ?? pairings[0];
-  return (
-    <>
-      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <FlowerRelation flower={flower} detailed />
-        <span className="inline-flex flex-wrap items-center gap-1.5 type-caption text-muted-foreground">
-          {m.dye_matching_color()} <FlowerMatch data={data} flower={flower} />
-        </span>
-      </div>
-      {picked ? (
-        <>
-          <div className="grid min-h-36 flex-1 auto-rows-max content-start gap-1 overflow-y-auto">
-            {pairings.map(({ id, group, partner }) => (
-              <button
-                type="button"
-                key={id}
-                aria-pressed={id === picked.id}
-                onClick={() => onChange(id)}
-                className="control-row grid min-h-13 grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-2xl px-2 py-1 text-start wrap-anywhere focus-visible:control-focus-inset"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  {partner ? (
-                    <>
-                      <ResourceImage
-                        image={partner.flowers[0].image}
-                        variant="sticker"
-                        alt=""
-                        className="size-9 shrink-0"
-                      />
-                      <span className="grid min-w-0">
-                        <span className="sr-only">{m.dye_pair({ color: partner.tag })}</span>
-                        <span className="type-name" aria-hidden="true">
-                          {partner.tag}
-                        </span>
-                        <ResultCount count={partner.flowers.length} />
-                      </span>
-                    </>
-                  ) : (
-                    <span className="type-name">{m.single_dye()}</span>
-                  )}
-                </span>
-                <ArrowRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-                <span className="flex min-w-0 items-center justify-end gap-1.5 text-end text-balance hyphens-auto">
-                  <ColorSpot color={group.color} className="size-5" />
-                  {group.name}
-                </span>
-              </button>
-            ))}
-          </div>
-          <section className="flex max-h-[42%] min-h-24 flex-col gap-3 border-t border-dashed pt-3">
-            <h3 className="flex shrink-0 flex-wrap items-center justify-between gap-2 type-title wrap-anywhere">
-              {picked.group.name} <ShadeDots group={picked.group} variant="summary" />
-            </h3>
-            <div key={picked.id} className="-m-1 min-h-0 overflow-y-auto p-1">
-              {picked.partner ? (
-                <FlowerList flowers={picked.partner.flowers} />
-              ) : (
-                <p className="type-body text-muted-foreground">
-                  {m.hair_color_use_flower({ name: flower.name })}
-                </p>
-              )}
-            </div>
-          </section>
-        </>
-      ) : (
-        <p className="text-muted-foreground">{m.no_matching_dye()}</p>
-      )}
-    </>
-  );
-}
+  const [picker, setPicker] = useState<{ slot: FlowerSlot; target?: DyeGroup }>({ slot: "first" });
+  const { slot, target } = picker;
+  const { first, second, recipe } = selection;
+  const results = flowerDyeingResults(data, first);
+  const canUseAlone = !!recipeForFlowers(data, first);
 
-export function FlowerLookup({ data }: { data: HairDyeingData }) {
-  const [keyword, setKeyword] = useState("");
-  const [match, setMatch] = useState("");
-  const [rarity, setRarity] = useState<number | null>(null);
-  const [selectedId, setSelected] = useState<number | null>(null);
-  const [choice, setChoice] = useState<string>();
-  const matches = createNameMatcher(keyword);
-  const candidates = (match ? [match] : data.colors).flatMap((tag) =>
-    data.flowersByColor
-      .get(tag)!
-      .filter((flower) => (rarity === null || flower.rarity === rarity) && matches(flower.name)),
-  );
-  const selected = candidates.find((flower) => flower.id === selectedId) ?? candidates[0];
-  const results = selected ? flowerDyeingResults(data, selected, rarity) : [];
-  const pairings: Pairing[] = results.flatMap(({ group, single, partners }) => [
-    ...(single ? [{ id: `${selected.id}:single`, group }] : []),
-    ...partners.map((partner) => ({
-      id: `${selected.id}:${partner.flowers[0].id}`,
-      group,
-      partner,
-    })),
-  ]);
+  function removeSecond() {
+    onChange(chooseFlower(data, selection, "second", undefined));
+    setPicker({ slot: "second" });
+  }
+
   return (
     <ToolWorkspace
-      title={m.available_hair_color()}
-      summary={
-        selected && (
-          <>
-            <ItemSticker item={selected} className="size-10" />
-            <span className="min-w-0 flex-1 truncate type-name">{selected.name}</span>
-            <span className="type-caption text-muted-foreground">
-              {m.dye_recipe_count({ count: pairings.length })}
-            </span>
-          </>
-        )
-      }
-      result={
-        selected ? (
-          <FlowerPairings
-            key={`${selected.id}:${rarity}`}
-            data={data}
-            flower={selected}
-            pairings={pairings}
-            choice={choice}
-            onChange={setChoice}
-          />
-        ) : (
-          <p className="type-body text-muted-foreground">{m.no_matching_flowers()}</p>
-        )
-      }
-    >
-      {(showResult) => (
-        <>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <SearchInput
-              ariaLabel={m.flower_search()}
-              placeholder={m.flower_name_search()}
-              className="flex-1 basis-full @md/tool:basis-36"
-              value={keyword}
-              onValueChange={setKeyword}
-            />
-            <div className="flex min-w-0 items-center gap-1 @md/tool:max-w-2/3">
-              <ListChoiceSelect
-                label={m.match_color()}
-                allLabel={m.any_match_color()}
-                options={data.colors.map((tag) => ({
-                  value: tag,
-                  label: data.colorLabels.get(tag)!,
-                }))}
-                value={match}
-                onChange={setMatch}
-              />
-              <RarityFilter data={data} value={rarity} onChange={setRarity} />
-            </div>
-          </div>
-          <h2 className="flex shrink-0 items-baseline gap-2 type-title">
-            {m.choose_flower()} <ResultCount count={candidates.length} />
-          </h2>
-          {selected ? (
-            <div
-              key={`${keyword}:${match}:${rarity}`}
-              className="grid min-h-32 auto-rows-max content-start gap-1 overflow-y-auto"
-            >
-              {candidates.map((flower) => (
-                <button
-                  type="button"
-                  key={flower.id}
-                  aria-pressed={selected === flower}
-                  onClick={() => {
-                    setSelected(flower.id);
-                    showResult();
-                  }}
-                  className="control-row flex min-w-0 items-center gap-2 rounded-2xl px-2 py-1.5 text-start focus-visible:control-focus-inset"
-                >
-                  <ItemSticker item={flower} />
-                  <span className="min-w-0 flex-1 type-name wrap-anywhere">{flower.name}</span>
-                  <FlowerMatch data={data} flower={flower} />
-                </button>
-              ))}
-            </div>
-          ) : (
-            <Empty>
-              <EmptyDescription>{m.no_matching_flowers()}</EmptyDescription>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setKeyword("");
-                  setMatch("");
-                  setRarity(null);
-                }}
-              >
-                {m.clear_search_filters()}
-              </Button>
-            </Empty>
-          )}
-        </>
+      title={slot === "first" ? m.dye_choose_first() : m.dye_choose_second()}
+      result={(close) => (
+        <FlowerPicker
+          key={slot + (target?.id ?? "")}
+          data={data}
+          selection={selection}
+          slot={slot}
+          target={target}
+          onClearTarget={() => setPicker({ slot })}
+          onChoose={(flower) => {
+            onChange(chooseFlower(data, selection, slot, flower));
+            close();
+          }}
+        />
       )}
+    >
+      {(showPicker, compact) => {
+        function pick(position: FlowerSlot, group?: DyeGroup) {
+          setPicker({ slot: position, target: group });
+          showPicker();
+        }
+        return (
+          <>
+            <h2 className="type-title">{m.dye_current_flowers()}</h2>
+            <DyeFormula
+              group={recipe.group}
+              first={
+                <FlowerPosition
+                  data={data}
+                  flower={first}
+                  label={m.dye_choose_first()}
+                  active={compact ? undefined : slot === "first"}
+                  onPick={() => pick("first")}
+                />
+              }
+              second={
+                <FlowerPosition
+                  data={data}
+                  flower={second}
+                  label={m.dye_choose_second()}
+                  active={compact ? undefined : slot === "second"}
+                  onPick={() => pick("second")}
+                  onRemove={second && canUseAlone ? removeSecond : undefined}
+                />
+              }
+            />
+            <section className="flex min-h-40 flex-1 flex-col gap-2 border-t border-dashed pt-3">
+              <h3 className="flex flex-wrap items-baseline justify-between gap-x-2 type-title wrap-anywhere">
+                {m.dye_flower_recipes({ name: first.name })}
+                <span className="type-caption text-muted-foreground tabular-nums">
+                  {m.dye_group_count({ count: results.length })}
+                </span>
+              </h3>
+              <PairingHeader />
+              <div
+                ref={revealSelection}
+                key={first.id}
+                className="relative flex min-h-0 flex-col gap-1 overflow-y-auto"
+              >
+                {results.map((result) => {
+                  const selected = recipe.group.id === result.group.id;
+                  const Icon = selected ? CheckIcon : ChevronRightIcon;
+                  return (
+                    <button
+                      key={result.group.id}
+                      type="button"
+                      aria-pressed={selected}
+                      aria-haspopup={compact && result.partners.length ? "dialog" : undefined}
+                      onClick={() =>
+                        result.partners.length ? pick("second", result.group) : removeSecond()
+                      }
+                      className="control-row flex min-h-12 shrink-0 items-center gap-2 rounded-xl px-2 py-1.5 text-start focus-visible:control-focus-inset"
+                    >
+                      <PairingRow result={result} data={data} />
+                      <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </>
+        );
+      }}
     </ToolWorkspace>
   );
 }

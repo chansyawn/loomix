@@ -1,117 +1,150 @@
 import { m } from "@/paraglide/messages.js";
-import { useState } from "react";
-import { ChevronRightIcon, PlusIcon } from "lucide-react";
-import { ResourceImage } from "@/features/resources/resource-image";
-import { Button } from "@/ui/components/button";
-import { Empty, EmptyDescription } from "@/ui/components/empty";
-import { RarityFilter, TargetPalette } from "./filters";
-import { recipeCombinationCount, type DyeRecipe, type HairDyeingData } from "./model";
-import { flowersForRarity, matchesRarity, recipeKey, recipeName, recipeTags } from "./query";
-import { RecipeWorkspace, ResultCount } from "./recipe-materials";
+import { ToolWorkspace } from "@/features/wiki-pages/tool-workspace";
+import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
+import { ItemSticker } from "@/features/omnidex/display/item-sticker";
+import { cn } from "@/ui/lib/utils";
+import type { DyeRecipe, HairDyeingData, MatchedFlower } from "./model";
+import { GroupName, MatchColor, RecipeColors, ResultCount, ShadeSamples } from "./palette";
+import { DyeFormula, FlowerChoice, FlowerSampleLink, revealSelection } from "./recipe-materials";
+import {
+  chooseFlower,
+  chooseRecipe,
+  recipeKey,
+  type DyeSelection,
+  type FlowerSlot,
+} from "./selection";
 
-function RecipeIllustration({
+export function ColorLookup({
   data,
-  recipe,
-  rarity,
+  selection,
+  onChange,
 }: {
   data: HairDyeingData;
-  recipe: DyeRecipe;
-  rarity: number | null;
+  selection: DyeSelection;
+  onChange: (value: DyeSelection) => void;
 }) {
-  const tags = recipeTags(recipe);
-  return (
-    <span aria-hidden="true" className="flex w-24 shrink-0 items-center justify-center gap-0.5">
-      {tags.map((tag, index) => {
-        const flowers = flowersForRarity(data.flowersByColor.get(tag) ?? [], rarity);
-        const sample = flowers[index === 1 && tag === tags[0] ? 1 : 0];
-        return (
-          <span className="flex items-center gap-0.5" key={index}>
-            {index > 0 && <PlusIcon className="size-3 text-muted-foreground" />}
-            <ResourceImage
-              image={sample?.image ?? null}
-              variant="sticker"
-              alt=""
-              className="size-10"
-            />
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
-export function ColorLookup({ data }: { data: HairDyeingData }) {
-  const [targetId, setTargetId] = useState<number | null>(data.targets[0]?.id ?? null);
-  const [rarity, setRarity] = useState<number | null>(null);
-  const [choice, setChoice] = useState<string>();
-  const target = data.targets.find((group) => group.id === targetId);
-  const recipes = data.availableRecipes.filter(
-    (recipe) => recipe.group?.id === targetId && matchesRarity(recipe, rarity),
-  );
-  const selected = recipes.find((recipe) => recipeKey(recipe) === choice) ?? recipes[0];
-  if (!target)
+  const { first, second, recipe } = selection;
+  const { group } = recipe;
+  const recipes = data.availableRecipes.filter((item) => item.group.id === group.id);
+  function select(next: DyeRecipe) {
+    onChange(chooseRecipe(data, next, selection));
+  }
+  function materials(slot: FlowerSlot, chosen: MatchedFlower, other?: MatchedFlower) {
+    const flowers = data.flowersByColor.get(chosen.tag)!.filter(({ id }) => id !== other?.id);
     return (
-      <Empty>
-        <EmptyDescription>{m.no_hair_colors()}</EmptyDescription>
-      </Empty>
-    );
-  return (
-    <RecipeWorkspace data={data} group={target} recipe={selected} rarity={rarity}>
-      {(showResult) => (
-        <>
-          <div className="flex shrink-0 items-center justify-between gap-2">
-            <h2 className="type-title wrap-anywhere">{m.target_hair_color()}</h2>
-            <RarityFilter data={data} value={rarity} onChange={setRarity} />
-          </div>
-          <TargetPalette data={data} value={targetId} onChange={setTargetId} />
-          <h2 className="flex shrink-0 flex-wrap items-baseline gap-x-2 border-t border-dashed pt-3 type-title">
-            {m.available_recipes()} <ResultCount count={recipes.length} />
-          </h2>
-          {selected ? (
-            <div
-              className="grid min-h-32 auto-rows-max content-start gap-1 overflow-y-auto"
-              key={`${target.id}:${rarity}`}
-            >
-              {recipes.map((recipe) => {
-                const key = recipeKey(recipe);
-                return (
-                  <button
-                    type="button"
-                    key={key}
-                    aria-pressed={recipe === selected}
-                    onClick={() => {
-                      setChoice(key);
-                      showResult();
-                    }}
-                    className="control-row flex min-h-15 min-w-0 items-center gap-2 rounded-2xl px-2 py-1.5 text-start focus-visible:control-focus-inset"
-                  >
-                    <RecipeIllustration data={data} recipe={recipe} rarity={rarity} />
-                    <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 wrap-anywhere">
-                      <span className="type-name">{recipeName(data, recipe)}</span>
-                      <span className="type-caption text-muted-foreground tabular-nums">
-                        {m.dye_combination_count({
-                          count: recipeCombinationCount(data, recipe, rarity),
-                        })}
-                      </span>
-                    </span>
-                    <ChevronRightIcon
-                      aria-hidden="true"
-                      className="size-4 shrink-0 text-muted-foreground"
-                    />
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <Empty>
-              <EmptyDescription>{m.no_recipes_for_rarity()}</EmptyDescription>
-              <Button size="sm" onClick={() => setRarity(null)}>
-                {m.all_rarities()}
-              </Button>
-            </Empty>
+      <section className="flex min-h-0 min-w-0 flex-col gap-1" key={chosen.tag + slot}>
+        <h4 className="flex shrink-0 flex-wrap items-center gap-x-2 px-2 type-name">
+          <MatchColor data={data} tag={chosen.tag} />
+          <ResultCount count={flowers.length} />
+        </h4>
+        <div
+          ref={revealSelection}
+          className={cn(
+            "relative grid min-h-0 auto-rows-max gap-1 overflow-y-auto",
+            !second && "grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))]",
           )}
+        >
+          {flowers.map((flower) => (
+            <FlowerChoice
+              key={flower.id}
+              flower={flower}
+              selected={flower.id === chosen.id}
+              onSelect={() => onChange(chooseFlower(data, selection, slot, flower))}
+            />
+          ))}
+        </div>
+      </section>
+    );
+  }
+  return (
+    <ToolWorkspace
+      layout="index"
+      title={m.dye_group_recipe({ name: group.name })}
+      summary={
+        <span className="flex min-w-0 flex-1 items-center gap-2">
+          <ItemSticker item={first} className="size-9" />
+          {second && <ItemSticker item={second} className="size-9" />}
+          <span className="min-w-0 flex-1 type-name wrap-anywhere hyphens-auto">{group.name}</span>
+          <span className="max-w-2/5 type-body wrap-anywhere text-link">{m.dye_view_recipe()}</span>
+        </span>
+      }
+      result={
+        <>
+          <ToggleGroup
+            aria-label={m.available_recipes()}
+            className="max-w-full shrink-0 flex-wrap"
+            value={[recipeKey(recipe)]}
+            onValueChange={([key]) => {
+              const next = recipes.find((item) => recipeKey(item) === key);
+              if (next) select(next);
+            }}
+          >
+            <span className="pe-1 type-caption text-muted-foreground">{m.match_color()}</span>
+            {recipes.map((item) => (
+              <ToggleGroupItem key={recipeKey(item)} value={recipeKey(item)}>
+                <RecipeColors data={data} recipe={item} leadingTag={first.tag} />
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <div className="shrink-0 rounded-xl bg-background p-2">
+            <DyeFormula
+              group={group}
+              first={<FlowerSampleLink flower={first} />}
+              second={second && <FlowerSampleLink flower={second} />}
+            />
+          </div>
+          <section className="flex min-h-44 flex-1 flex-col gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+              <h3 className="type-title">{m.available_flowers()}</h3>
+              <span className="type-caption text-muted-foreground">
+                {second ? m.dye_pick_each() : m.dye_pick_one()}
+              </span>
+            </div>
+            <div
+              className={cn(
+                "grid min-h-0 flex-1 grid-rows-1 gap-2",
+                second && "@container/duo grid-cols-2",
+              )}
+            >
+              {materials("first", first, second)}
+              {second && materials("second", second, first)}
+            </div>
+          </section>
+        </>
+      }
+    >
+      {(showResult, compact) => (
+        <>
+          <div className="flex shrink-0 items-baseline justify-between gap-2">
+            <h2 className="type-title">{m.target_hair_color()}</h2>
+            <span className="type-caption text-muted-foreground">{m.dye_candidate_shades()}</span>
+          </div>
+          <div
+            ref={revealSelection}
+            className="relative grid max-h-144 min-h-40 flex-none auto-rows-[minmax(2.75rem,1fr)] gap-1 overflow-y-auto [@media(min-height:32rem)]:flex-1"
+          >
+            {data.targets.map((target) => (
+              <button
+                key={target.id}
+                type="button"
+                className="control-row grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-2 rounded-xl px-2 py-1 text-start focus-visible:control-focus-inset"
+                aria-pressed={target.id === group.id}
+                aria-haspopup={compact ? "dialog" : undefined}
+                onClick={() => {
+                  const next =
+                    selection.recipes.get(target.id) ??
+                    data.availableRecipes.find((item) => item.group.id === target.id);
+                  if (next && target.id !== group.id) select(next);
+                  showResult();
+                }}
+              >
+                <GroupName group={target} />
+                <ShadeSamples group={target} className="justify-self-end" />
+              </button>
+            ))}
+          </div>
         </>
       )}
-    </RecipeWorkspace>
+    </ToolWorkspace>
   );
 }

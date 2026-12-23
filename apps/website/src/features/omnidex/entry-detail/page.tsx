@@ -75,14 +75,7 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
     detailSections.push({
       id: "flower-dyeing",
       title: m.for_hair_dyeing(),
-      content: (
-        <>
-          <p className="mb-3 type-caption text-muted-foreground">
-            {m.dye_matching_color()} {flowerDyeing.tag}
-          </p>
-          <FlowerDyeingResults flowerName={entry.name} results={flowerDyeing.results} />
-        </>
-      ),
+      content: <FlowerDyeingResults flower={entry} {...flowerDyeing} />,
     });
   for (const group of memberGroups)
     detailSections.push(memberSection(group.id, group.title, group.items));

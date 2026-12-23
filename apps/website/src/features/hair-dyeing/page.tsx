@@ -1,76 +1,35 @@
-import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
+import { m } from "@/paraglide/messages.js";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { TabsContent } from "@/ui/components/tabs";
-import { DyeingLayout } from "./layout";
 import { ColorLookup } from "./color-lookup";
-import { RarityFilter, TargetFilter } from "./filters";
+import { DyeingGuide } from "./dyeing-guide";
 import { FlowerLookup } from "./flower-lookup";
-import { DyeingMatrix } from "./matrices";
+import { DyeingLayout } from "./layout";
 import type { HairDyeingData } from "./model";
-import { allColors, canPickRecipe, pickMatrixItem, type MatrixPick } from "./query";
-import { RecipeWorkspace } from "./recipe-materials";
+import { chooseRecipe } from "./selection";
 
 export function DyeingPage({ data }: { data: HairDyeingData }) {
-  const [openedFlower, setOpenedFlower] = useState(false);
-  if (!data.colors.length)
+  const [selection, setSelection] = useState(() => {
+    const initial =
+      data.availableRecipes.find((recipe) => recipe.kind === "pair") ?? data.availableRecipes[0];
+    return initial && chooseRecipe(data, initial);
+  });
+  if (!selection)
     return (
       <PageFrame title={m.nav_hair_dyeing()}>
         <PageEmpty title={m.list_empty({ title: m.nav_hair_dyeing() })} />
       </PageFrame>
     );
   return (
-    <DyeingLayout onOpenFlower={() => setOpenedFlower(true)}>
-      <TabsContent value="color" className="min-h-0" keepMounted>
-        <ColorLookup data={data} />
+    <DyeingLayout guide={<DyeingGuide data={data} selection={selection} />}>
+      <TabsContent value="color" className="min-h-0">
+        <ColorLookup data={data} selection={selection} onChange={setSelection} />
       </TabsContent>
-      <TabsContent value="flower" className="min-h-0" keepMounted={openedFlower}>
-        <FlowerLookup data={data} />
-      </TabsContent>
-      <TabsContent value="overview" className="min-h-0">
-        <Overview data={data} />
+      <TabsContent value="flower" className="min-h-0">
+        <FlowerLookup data={data} selection={selection} onChange={setSelection} />
       </TabsContent>
     </DyeingLayout>
-  );
-}
-
-function Overview({ data }: { data: HairDyeingData }) {
-  const [selection, setSelection] = useState(allColors);
-  function select(next: MatrixPick) {
-    setSelection((current) => pickMatrixItem(data, current, next));
-  }
-
-  const active =
-    selection.choice ?? data.availableRecipes.find((recipe) => canPickRecipe(recipe, selection));
-  const group = active?.group ?? data.targets.find(({ id }) => id === selection.targetId);
-  return (
-    <RecipeWorkspace data={data} group={group} recipe={active} rarity={selection.rarity}>
-      {(showResult) => (
-        <>
-          <div className="flex shrink-0 items-center justify-between gap-2">
-            <TargetFilter
-              data={data}
-              value={selection.targetId}
-              onChange={(groupId) => select({ kind: "target", groupId })}
-            />
-            <RarityFilter
-              data={data}
-              value={selection.rarity}
-              onChange={(rarity) => select({ kind: "rarity", rarity })}
-            />
-          </div>
-          <DyeingMatrix
-            data={data}
-            selection={selection}
-            preview={active}
-            onPick={(pick) => {
-              select(pick);
-              if (pick.kind === "recipe" && selection.choice !== pick.recipe) showResult();
-            }}
-          />
-        </>
-      )}
-    </RecipeWorkspace>
   );
 }

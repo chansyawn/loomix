@@ -1,181 +1,134 @@
-import { m } from "@/paraglide/messages.js";
+import { dyeFlowerQuantity } from "@loomix/schema/hair-dyeing";
+import { ArrowRightIcon, CheckIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { SwatchFace } from "@/features/clothing/swatch-face";
-import { ToolWorkspace } from "@/features/wiki-pages/tool-workspace";
-import { ColorSpot } from "./color-spot";
-import { FlowerRelation } from "./flower-relation";
-import type { DyeFlower, DyeGroup, HairDyeingData, DyeRecipe } from "./model";
-import { flowersForRarity, recipeKey, recipeName, recipeTags } from "./query";
+import { m } from "@/paraglide/messages.js";
+import { RelationQuantity } from "@/features/entry-relations/gameplay-relation-item";
+import { EntryLink, linkPressProps } from "@/features/entry-relations/links";
+import { ItemSticker } from "@/features/omnidex/display/item-sticker";
+import { relatedItemLocation } from "@/features/omnidex/entry-location";
+import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
+import { cn } from "@/ui/lib/utils";
+import type { DyeFlower, DyeGroup, FlowerDyeing, MatchedFlower } from "./model";
+import { MatchColor, ShadeSamples } from "./palette";
 
-export function ShadeDots({
-  group,
-  variant = "preview",
+export function revealSelection(list: HTMLDivElement | null) {
+  if (!list || list.scrollHeight <= list.clientHeight) return;
+  const selected = list.querySelector<HTMLElement>('[aria-pressed="true"]');
+  if (selected && selected.offsetTop + selected.offsetHeight > list.clientHeight) {
+    list.scrollTop = selected.offsetTop - (list.clientHeight - selected.offsetHeight) / 2;
+  }
+}
+
+export function FlowerQuantity({ flower }: { flower: Pick<DyeFlower, "rarity"> }) {
+  const quantity = dyeFlowerQuantity(flower.rarity);
+  return quantity && <RelationQuantity value={quantity} />;
+}
+
+export function FlowerChoice({
+  data,
+  flower,
+  selected,
+  disabled,
+  onSelect,
 }: {
-  group: DyeGroup;
-  variant?: "preview" | "summary" | "detail";
+  data?: FlowerDyeing;
+  flower: MatchedFlower;
+  selected: boolean;
+  disabled?: boolean;
+  onSelect: () => void;
 }) {
-  if (!group.swatches.length) return <span className="type-caption">{m.no_color_swatches()}</span>;
   return (
-    <span
-      className={
-        variant === "detail" ? "flex flex-wrap gap-1" : "flex flex-wrap items-center gap-1.5"
-      }
-    >
-      {group.swatches.map(({ id, color }, index) => (
-        <span
-          key={id}
-          role="img"
-          className="flex"
-          aria-label={m.swatch_label({ index: index + 1, color })}
-          title={color}
-        >
-          {variant === "detail" ? (
-            <SwatchFace shape="color" color={color} scaleOutline className="block size-5" />
-          ) : (
-            <ColorSpot color={color} className={variant === "summary" ? "size-4" : "size-8"} />
+    <OverflowTooltip>
+      <button
+        type="button"
+        className="group control-row grid min-h-14 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 rounded-xl px-2 py-1 text-start focus-visible:control-focus-inset disabled:pointer-events-none disabled:opacity-50 @max-sm/duo:min-h-16 @max-sm/duo:grid-cols-[auto_minmax(0,1fr)] @max-sm/duo:gap-x-1 @max-sm/duo:px-1"
+        aria-pressed={selected}
+        disabled={disabled}
+        onClick={onSelect}
+      >
+        <span className="relative @max-sm/duo:row-span-2">
+          <ItemSticker item={flower} interactive className="size-10 @max-sm/duo:size-9" />
+          {selected && (
+            <CheckIcon
+              aria-hidden="true"
+              className="absolute inset-e-0 bottom-0 size-4 rounded-full bg-primary p-0.5 text-primary-foreground"
+            />
           )}
         </span>
-      ))}
+        <span className="flex min-w-0 flex-col gap-0.5 @max-sm/duo:self-end">
+          <span className="type-name">
+            <OverflowText>{flower.name}</OverflowText>
+          </span>
+          {data && (
+            <span className="type-caption text-muted-foreground">
+              {disabled ? m.dye_incompatible() : <MatchColor data={data} tag={flower.tag} />}
+            </span>
+          )}
+        </span>
+        <span className="@max-sm/duo:self-start">
+          <FlowerQuantity flower={flower} />
+        </span>
+      </button>
+    </OverflowTooltip>
+  );
+}
+
+export function FlowerSample({ flower }: { flower: MatchedFlower }) {
+  return (
+    <>
+      <ItemSticker item={flower} interactive className="size-14 @sm/formula:size-18" />
+      <span className="flex max-w-full flex-wrap items-baseline justify-center gap-x-1 type-name @max-sm/formula:flex-col @max-sm/formula:items-center">
+        <OverflowText>{flower.name}</OverflowText>
+        <FlowerQuantity flower={flower} />
+      </span>
+    </>
+  );
+}
+
+export function FlowerSampleLink({ flower }: { flower: MatchedFlower }) {
+  const destination = relatedItemLocation(flower);
+  const layout = "group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg py-1";
+  return destination ? (
+    <OverflowTooltip>
+      <EntryLink
+        {...destination}
+        {...linkPressProps}
+        className={cn(layout, "text-link hover:text-foreground focus-visible:control-focus")}
+      >
+        <FlowerSample flower={flower} />
+      </EntryLink>
+    </OverflowTooltip>
+  ) : (
+    <span className={layout}>
+      <FlowerSample flower={flower} />
     </span>
   );
 }
 
-export function CandidateShades({ group, inline }: { group: DyeGroup; inline?: boolean }) {
-  return (
-    <div className={inline ? "flex flex-wrap items-center gap-2" : "grid shrink-0 gap-2"}>
-      {group.swatches.length > 0 && (
-        <span className="type-caption text-muted-foreground">
-          {m.color_candidate_count({ count: group.swatches.length })}
-        </span>
-      )}
-      <ShadeDots group={group} variant={inline ? "detail" : "preview"} />
-    </div>
-  );
-}
-
-export function ResultCount({ count }: { count: number }) {
-  return (
-    <small className="type-caption text-muted-foreground tabular-nums">
-      {m.variety_count({ count })}
-    </small>
-  );
-}
-
-export function FlowerList({ flowers, detailed }: { flowers: DyeFlower[]; detailed?: boolean }) {
-  return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-2">
-      {flowers.map((flower) => (
-        <li key={flower.id} className="min-w-0">
-          <FlowerRelation flower={flower} detailed={detailed} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function MaterialGroup({
-  tag,
-  flowers,
-  heading: Heading = "h4",
-  detailed,
-  color,
-}: {
-  tag: string;
-  flowers: DyeFlower[];
-  heading?: "h4" | "h5";
-  detailed?: boolean;
-  color?: string;
-}) {
-  return (
-    <div className="min-w-0 only:col-span-full">
-      <Heading className="mb-2 flex flex-wrap items-center gap-x-1.5 type-name wrap-anywhere">
-        {color && <ColorSpot color={color} className="size-3.5" />}
-        {m.dye_match({ color: tag })} <ResultCount count={flowers.length} />
-      </Heading>
-      <FlowerList flowers={flowers} detailed={detailed} />
-    </div>
-  );
-}
-
-function RecipeMaterials({
-  data,
-  recipe,
-  rarity,
-}: {
-  data: HairDyeingData;
-  recipe: DyeRecipe;
-  rarity: number | null;
-}) {
-  return (
-    <section className="flex min-h-40 flex-auto flex-col gap-3 border-t border-dashed pt-3">
-      <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-2">
-        <h3 className="type-title">{m.available_flowers()}</h3>
-        <span className="type-body wrap-anywhere text-muted-foreground">
-          {recipeName(data, recipe)}
-        </span>
-      </div>
-      <div
-        className="-m-1 grid min-h-0 content-start gap-5 overflow-y-auto p-1"
-        key={`${recipeKey(recipe)}:${rarity}`}
-      >
-        {[...new Set(recipeTags(recipe))].map((tag) => (
-          <MaterialGroup
-            key={tag}
-            tag={data.colorLabels.get(tag)!}
-            flowers={flowersForRarity(data.flowersByColor.get(tag) ?? [], rarity)}
-            color={data.singleByColor.get(tag)?.group?.color}
-            detailed
-          />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function RecipeWorkspace({
-  data,
+export function DyeFormula({
   group,
-  recipe,
-  rarity,
-  children,
+  first,
+  second,
 }: {
-  data: HairDyeingData;
-  group?: DyeGroup | null;
-  recipe?: DyeRecipe | null;
-  rarity: number | null;
-  children: (showResult: () => void) => ReactNode;
+  group: DyeGroup;
+  first: ReactNode;
+  second?: ReactNode;
 }) {
   return (
-    <ToolWorkspace
-      title={group?.name ?? m.available_flowers()}
-      summary={
-        group && (
-          <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-            <span className="grid min-w-0 gap-1">
-              <span className="truncate type-name">
-                {group.name}
-                {recipe && ` · ${recipeName(data, recipe)}`}
-              </span>
-              <ShadeDots group={group} variant="summary" />
-            </span>
-            <span className="type-body text-muted-foreground">{m.flower_material()}</span>
-          </span>
-        )
-      }
-      result={
+    <div className="@container/formula flex shrink-0 items-center justify-evenly gap-1 text-center">
+      {first}
+      {second && (
         <>
-          {group && <CandidateShades group={group} />}
-          {recipe?.count ? (
-            <RecipeMaterials data={data} recipe={recipe} rarity={rarity} />
-          ) : (
-            <p className="type-body text-muted-foreground">
-              {recipe ? m.need_flowers() : m.dye_no_materials()}
-            </p>
-          )}
+          <PlusIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          {second}
         </>
-      }
-    >
-      {children}
-    </ToolWorkspace>
+      )}
+      <ArrowRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <div role="status" className="flex min-w-0 flex-1 flex-col items-center gap-1 wrap-anywhere">
+        <ShadeSamples group={group} className="mb-1 max-w-36 @sm/formula:h-8" />
+        <span className="type-name">{group.name}</span>
+        <span className="type-caption text-muted-foreground">{m.dye_random_shade()}</span>
+      </div>
+    </div>
   );
 }

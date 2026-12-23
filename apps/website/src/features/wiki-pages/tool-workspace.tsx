@@ -10,20 +10,31 @@ import {
 } from "@/ui/components/sheet";
 import { Item } from "@/ui/components/item";
 import { Skeleton } from "@/ui/components/skeleton";
+import { cn } from "@/ui/lib/utils";
 
-const columns =
-  "grid h-full min-h-0 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-3 @3xl/page:grid-cols-[minmax(0,5fr)_minmax(20rem,4fr)] @3xl/page:grid-rows-1 @3xl/page:gap-6";
+type WorkspaceLayout = "balanced" | "index";
+
+function columns(layout: WorkspaceLayout) {
+  return cn(
+    "grid h-full min-h-0 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-3 @3xl/page:grid-rows-1 @3xl/page:gap-6",
+    layout === "index"
+      ? "@3xl/page:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]"
+      : "@3xl/page:grid-cols-[minmax(0,5fr)_minmax(20rem,4fr)]",
+  );
+}
 
 export function ToolWorkspace({
   title,
+  layout = "balanced",
   summary,
   result,
   children,
 }: {
   title: string;
-  summary: ReactNode;
-  result: ReactNode;
-  children: ReactNode | ((showResult: () => void) => ReactNode);
+  layout?: WorkspaceLayout;
+  summary?: ReactNode;
+  result: ReactNode | ((closeResult: () => void) => ReactNode);
+  children: ReactNode | ((showResult: () => void, compact: boolean) => ReactNode);
 }) {
   const panel = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(false);
@@ -43,16 +54,16 @@ export function ToolWorkspace({
   }, []);
   const details = (
     <div className="flex flex-none flex-col gap-4 [@media(min-height:32rem)]:min-h-0 [@media(min-height:32rem)]:flex-auto">
-      {result}
+      {typeof result === "function" ? result(() => setOpen(false)) : result}
     </div>
   );
   return (
-    <div className={columns}>
+    <div className={cn(columns(layout), !summary && "grid-rows-1")}>
       <div className="@container/tool -m-1 flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto p-1">
         {typeof children === "function"
           ? children(() => {
               if (compact) setOpen(true);
-            })
+            }, compact)
           : children}
       </div>
       <section
@@ -69,24 +80,29 @@ export function ToolWorkspace({
           </>
         )}
       </section>
-      {summary && (
+      {(summary || typeof children === "function") && (
         <Sheet open={open} onOpenChange={setOpen}>
-          <div className="min-w-0 card-surface @3xl/page:hidden">
-            <SheetTrigger
-              aria-label={title}
-              render={
-                <Item
-                  size="xs"
-                  className="min-w-0 flex-nowrap text-start"
-                  render={<button type="button" />}
-                />
-              }
-            >
-              {summary}
-              <ChevronUpIcon aria-hidden="true" className="size-4 shrink-0" />
-            </SheetTrigger>
-          </div>
-          <SheetContent side="bottom" className="max-h-[90dvh]">
+          {summary && (
+            <div className="min-w-0 card-surface @3xl/page:hidden">
+              <SheetTrigger
+                aria-label={title}
+                render={
+                  <Item
+                    size="xs"
+                    className="min-w-0 flex-nowrap text-start"
+                    render={<button type="button" />}
+                  />
+                }
+              >
+                {summary}
+                <ChevronUpIcon aria-hidden="true" className="size-4 shrink-0" />
+              </SheetTrigger>
+            </div>
+          )}
+          <SheetContent
+            side="bottom"
+            className={cn("max-h-[90dvh]", typeof children === "function" && "h-[90dvh]")}
+          >
             <SheetHeader>
               <SheetTitle>{title}</SheetTitle>
             </SheetHeader>
@@ -98,9 +114,9 @@ export function ToolWorkspace({
   );
 }
 
-export function ToolWorkspaceLoading() {
+export function ToolWorkspaceLoading({ layout = "balanced" }: { layout?: WorkspaceLayout }) {
   return (
-    <div aria-hidden="true" className={columns}>
+    <div aria-hidden="true" className={columns(layout)}>
       <div className="grid content-start gap-3">
         <Skeleton className="h-8" />
         <Skeleton className="h-8 w-2/3" />

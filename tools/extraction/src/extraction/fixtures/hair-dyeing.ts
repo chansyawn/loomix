@@ -15,6 +15,12 @@ const rgba = { r: 1, g: 2, b: 3, a: 255 };
 
 export function hairDyeingFixture() {
   const fixture = createFixture({
+    244: [
+      [1, null, 30],
+      [2, null, 3],
+      [3, null, 2],
+      [4, null, 1],
+    ],
     327: [[50199, null, null, null, null, null, null, null, null, "白色"]],
     113: [
       [1, { text: "白色系" }, 262, "白色", "白色"],
