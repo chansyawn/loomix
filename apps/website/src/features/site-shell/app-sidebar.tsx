@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { createLink, Link } from "@tanstack/react-router";
 import { XIcon } from "lucide-react";
+import type { ComponentProps } from "react";
 import { m } from "@/paraglide/messages.js";
 import { useAppInstall } from "@/features/install-app/app-install";
 import { SiteMark } from "@/features/site-info/site-mark";
@@ -11,6 +12,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip
 import { Sidebar, useSidebar } from "./sidebar";
 
 const groups = [{ title: null, items: primaryNavigation }, ...navigationGroups];
+
+const MenuLink = createLink(function MenuAnchor({
+  current,
+  ...props
+}: ComponentProps<"a"> & { current: boolean }) {
+  return <a {...props} data-sidebar="menu-button" aria-current={current ? "page" : undefined} />;
+});
 
 export function AppSidebar({ activePath }: { activePath: string }) {
   const appInstall = useAppInstall();
@@ -69,15 +77,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
                   >
                     <TooltipTrigger
                       render={
-                        <Link
-                          data-sidebar="menu-button"
-                          aria-current={activePath === to ? "page" : undefined}
-                          to={to}
-                          activeOptions={{
-                            exact: group.items !== primaryNavigation || to === homeItem.to,
-                          }}
-                          onClick={closeDrawer}
-                        />
+                        <MenuLink current={activePath === to} to={to} onClick={closeDrawer} />
                       }
                     >
                       <Icon aria-hidden="true" className="shrink-0" strokeWidth={2.3} />

@@ -1,6 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { useState, type RefObject } from "react";
 import { useRouter } from "@tanstack/react-router";
+import { pageLocation } from "@/features/site-shell/page-location";
 import { CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/ui/components/command";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import { SearchThumbnail } from "./thumbnail";
@@ -27,7 +28,7 @@ export function SearchPanel({
   const images = useResource(loadSearchImages);
   const rows = data?.status === "ready" ? findResults(data.value, keyword, scope) : [];
   function select(target: SearchTarget) {
-    const location = searchLocation(target, router.state.location);
+    const location = searchLocation(target, pageLocation(router.state));
     close();
     void router.navigate(location);
   }

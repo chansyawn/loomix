@@ -1,7 +1,10 @@
 import { createMemoryHistory, defaultParseSearch } from "@tanstack/react-router";
 import { expect, test } from "vite-plus/test";
+import { listOrigin } from "./features/entry-relations/list-origin";
 import { fertilizerSearchFor } from "./features/fertilizer/search";
 import type { DyeingSearch } from "./features/hair-dyeing/search";
+import { resolveSiteNavigation } from "./features/site-shell/navigation";
+import { pageLocation } from "./features/site-shell/page-location";
 import { toolNavigation } from "./features/wiki-pages/tool-navigation";
 import { getRouter } from "./router";
 
@@ -10,6 +13,32 @@ function routerAt(path: string) {
   router.update({ history: createMemoryHistory({ initialEntries: [path] }) });
   return router;
 }
+
+test("从列表进入详情再切换栏目时，导航和返回来源跟随当前显示的页面", () => {
+  const router = routerAt("/plants?view=seeds&layout=table");
+  const list = router.state.location;
+  router.history.push("/omnidex/30212", { listOrigin: listOrigin(list) });
+  const detail = router.parseLocation(router.history.location);
+  const entering = {
+    ...router.state,
+    resolvedLocation: list,
+    location: detail,
+    matches: router.matchRoutes(list.pathname, list.search),
+  };
+  expect(resolveSiteNavigation(entering, true).activePath).toBe("/plants");
+  expect(listOrigin(pageLocation(entering))).toEqual(listOrigin(list));
+
+  const matches = router.matchRoutes(detail.pathname, detail.search);
+  expect(pageLocation({ ...entering, matches })).toBe(detail);
+  const leaving = {
+    ...router.state,
+    resolvedLocation: detail,
+    location: router.buildLocation({ to: "/furniture" }),
+    matches,
+  };
+  expect(resolveSiteNavigation(leaving, true).activePath).toBe("/plants");
+  expect(listOrigin(pageLocation(leaving))).toEqual(listOrigin(list));
+});
 
 test.each([
   ["/plants?view=seeds&layout=old&legacy=1&rarities=%5B%222%22%5D", { view: "seeds" }],

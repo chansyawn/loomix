@@ -1,11 +1,12 @@
 import { Link, useHydrated, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
+import { pageLocation } from "@/features/site-shell/page-location";
 import { listOrigin, listReturnLocation, type ListDestination } from "./list-origin";
 
 export function useListOrigin() {
   const hydrated = useHydrated();
   return useRouterState({
-    select: (state) => (hydrated ? listOrigin(state.location) : undefined),
+    select: (state) => (hydrated ? listOrigin(pageLocation(state)) : undefined),
   });
 }
 

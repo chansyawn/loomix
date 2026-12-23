@@ -10,6 +10,7 @@ import type { ComponentProps, ComponentType } from "react";
 import { omnidexNavigation } from "@/features/omnidex/list-navigation";
 import { neighborsItem } from "@/features/neighbors/navigation";
 import { starseaItem } from "@/features/starsea/navigation";
+import { pageLocation } from "./page-location";
 import { toolsNavigation } from "./tools-navigation";
 import { vignettesItem } from "@/features/vignettes/navigation";
 
@@ -58,8 +59,9 @@ export const navigationGroups = [
   toolsNavigation,
 ] as const satisfies readonly NavigationGroup[];
 
-export function resolveSiteNavigation({ location, matches }: RouterState, hydrated: boolean) {
-  const match = matches.at(-1);
+export function resolveSiteNavigation(state: RouterState, hydrated: boolean) {
+  const location = pageLocation(state);
+  const match = state.matches.at(-1);
   const navigation = match?.staticData.siteNavigation;
   const loaderData = match?.loaderData;
   const data: DetailNavigationData | undefined =
