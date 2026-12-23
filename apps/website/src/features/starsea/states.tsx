@@ -3,7 +3,7 @@ import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
-import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
+import { StarseaFilters } from "./filters";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { useLayoutValue } from "@/features/wiki-pages/list-page/use-list-layout";
 import { starseaLayout } from "./preferences";
@@ -17,25 +17,31 @@ export function StarseaListLoading() {
     useRouterState({ select: (state) => state.location.search }),
   );
   const layout = useLayoutValue(starseaLayout, search.layout);
-  const { toolbar, grid, card, choice } = starseaListPresentation();
+  const { toolbar, grid, card } = starseaListPresentation();
+  const selectedFilters = [search.region ?? "", search.scope].filter(Boolean);
   const controls = {
     ...toolbar,
     layoutToggle: <StarseaLayoutToggle layout={layout} />,
     query: search.q,
-    filters: <ListChoiceFilter {...choice} value={search.scope} disabled />,
+    filters: <StarseaFilters search={search} />,
   };
   if (layout === "map") {
     return (
-      <ListPage layout="grid" title={toolbar.title} tabPlaceholder loading>
-        <ListToolbar {...controls} summary={{ total: null, selectedCount: search.scope ? 1 : 0 }} />
-        <Skeleton className="h-[clamp(300px,54dvh,560px)]" />
+      <ListPage layout="grid" title={toolbar.title} loading>
+        <ListToolbar
+          {...controls}
+          summary={{ total: null, selectedCount: selectedFilters.length }}
+        />
+        <div className="starsea-workspace">
+          <Skeleton className="starsea-map-height" />
+          <Skeleton className="h-48 @2xl/page:h-auto" />
+        </div>
       </ListPage>
     );
   }
   return (
     <ListLoading
-      tabPlaceholder
-      selectedFilters={[search.scope].filter(Boolean)}
+      selectedFilters={selectedFilters}
       grid={grid}
       card={card}
       columns={isletColumns(search.region === null)}

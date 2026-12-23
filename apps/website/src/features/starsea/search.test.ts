@@ -1,6 +1,11 @@
 import { defaultParseSearch, defaultStringifySearch } from "@tanstack/react-router";
 import { expect, test } from "vite-plus/test";
-import { resolveStarseaSearch, starseaSearchDefaults, starseaSearchSchema } from "./search";
+import {
+  resolveStarseaSearch,
+  starseaSearchDefaults,
+  starseaSearchSchema,
+  updateStarseaSearch,
+} from "./search";
 import { starseaLayout } from "./preferences";
 import { layouts, shouldResetListScroll } from "@/features/wiki-pages/list-page/layout";
 
@@ -56,4 +61,28 @@ test("无效或未知区域回到全部，保留合法关键词和排序", () =>
     ...starseaSearchDefaults,
     q: "123",
   });
+});
+
+test("星屿定位独立于区域筛选，切换视图保留定位，更改筛选时清除", () => {
+  const regions = [{ id: 1 }, { id: 2 }];
+  const search = starseaSearchSchema.parse(
+    defaultParseSearch("?layout=map&mapRegion=2&islet=28&q=铁矿石"),
+  );
+  expect(resolveStarseaSearch(regions, search)).toMatchObject({
+    region: null,
+    mapRegion: 2,
+    islet: 28,
+  });
+  expect(updateStarseaSearch(search, { layout: "table" })).toMatchObject({
+    mapRegion: 2,
+    islet: 28,
+  });
+  for (const patch of [{ q: "" }, { region: 1 }, { scope: "exploration" }] as const) {
+    const next = updateStarseaSearch(search, patch);
+    expect(next.islet).toBeUndefined();
+    expect(next.mapRegion).toBeUndefined();
+  }
+  expect(resolveStarseaSearch(regions, { ...search, region: 1 }).mapRegion).toBeUndefined();
+  expect(resolveStarseaSearch(regions, { ...search, mapRegion: 3 }).mapRegion).toBeUndefined();
+  expect(starseaSearchSchema.parse({ islet: -1 }).islet).toBeUndefined();
 });

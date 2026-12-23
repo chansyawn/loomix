@@ -36,12 +36,14 @@ function menuArea(viewport: HTMLDivElement) {
 
 export function ScrollableMenu({
   activeValue,
+  arrows = false,
   label,
   className,
   children,
   ...props
 }: {
   activeValue?: string | number;
+  arrows?: boolean;
   label: string;
   className?: string;
   children: ReactNode;
@@ -63,6 +65,7 @@ export function ScrollableMenu({
     }
   }
 
+  const content = <div className="flex shrink-0 flex-col gap-3 py-1">{children}</div>;
   return (
     <div
       {...props}
@@ -71,7 +74,8 @@ export function ScrollableMenu({
       role="region"
       aria-label={label}
       className={cn(
-        "scroll-menu flex min-h-0 flex-col rounded-lg focus-visible:control-focus-inset",
+        "flex min-h-0 flex-col rounded-lg focus-visible:control-focus-inset",
+        arrows ? "scroll-menu" : "scroll-py-1 overflow-x-hidden overflow-y-auto",
         className,
       )}
       onFocus={({ currentTarget, target }) => {
@@ -80,15 +84,23 @@ export function ScrollableMenu({
         }
       }}
     >
-      <div className="grid shrink-0 grid-cols-1 *:col-start-1 *:row-start-1">
-        <ScrollButton direction="up" label={m.sidebar_scroll_up()} onClick={() => scrollPage(-1)} />
-        <div className="flex flex-col gap-3 py-1">{children}</div>
-        <ScrollButton
-          direction="down"
-          label={m.sidebar_scroll_down()}
-          onClick={() => scrollPage(1)}
-        />
-      </div>
+      {arrows ? (
+        <div className="grid shrink-0 grid-cols-1 *:col-start-1 *:row-start-1">
+          <ScrollButton
+            direction="up"
+            label={m.sidebar_scroll_up()}
+            onClick={() => scrollPage(-1)}
+          />
+          {content}
+          <ScrollButton
+            direction="down"
+            label={m.sidebar_scroll_down()}
+            onClick={() => scrollPage(1)}
+          />
+        </div>
+      ) : (
+        content
+      )}
     </div>
   );
 }

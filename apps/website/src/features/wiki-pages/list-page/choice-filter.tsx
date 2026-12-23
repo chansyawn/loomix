@@ -3,6 +3,12 @@ import { m } from "@/paraglide/messages.js";
 import { ScrollStrip } from "@/ui/components/scroll-strip";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import {
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from "@/ui/components/dropdown-menu";
+import {
   Select,
   SelectContent,
   SelectGroup,
@@ -50,6 +56,32 @@ export function ListChoiceFilter(props: ChoiceProps) {
   );
 }
 
+export function ListChoiceMenuGroup({ label, options, counts, value, onChange }: ChoiceProps) {
+  return (
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>{label}</DropdownMenuLabel>
+      <DropdownMenuRadioGroup
+        aria-label={label}
+        value={value}
+        onValueChange={(next: unknown) => {
+          if (typeof next === "string") onChange?.(next);
+        }}
+      >
+        {[{ value: "", label: m.scope_all() }, ...options].map((item) => (
+          <DropdownMenuRadioItem
+            key={item.value}
+            value={item.value}
+            disabled={choiceDisabled(counts, value, item.value)}
+          >
+            {item.label}
+            <FilterCount count={counts && (counts.get(item.value) ?? 0)} />
+          </DropdownMenuRadioItem>
+        ))}
+      </DropdownMenuRadioGroup>
+    </DropdownMenuGroup>
+  );
+}
+
 export function ListChoiceSelect({
   label,
   allLabel,
@@ -61,6 +93,7 @@ export function ListChoiceSelect({
   inToolbar,
 }: ChoiceProps & { inToolbar?: boolean }) {
   const items = [{ value: "", label: allLabel ?? label }, ...options];
+  const selection = items.find((option) => option.value === value)?.label ?? label;
   return (
     <Select
       items={items}
@@ -72,12 +105,17 @@ export function ListChoiceSelect({
     >
       {inToolbar ? (
         <SelectTrigger
-          aria-description={options.find((option) => option.value === value)?.label ?? label}
+          aria-description={selection}
           className="@5xl/toolbar:hidden"
           render={<ListFilterButton count={value ? 1 : 0} />}
         />
       ) : (
-        <SelectTrigger aria-label={label} data-filtered={!!value || undefined} className="min-w-0">
+        <SelectTrigger
+          aria-label={label}
+          title={selection}
+          data-filtered={!!value || undefined}
+          className="min-w-0"
+        >
           <SelectValue className="grid">
             {items.map((item) => (
               <span

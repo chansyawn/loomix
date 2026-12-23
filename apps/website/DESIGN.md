@@ -31,15 +31,16 @@
 
 [基础组件](src/ui/components/)基于 shadcn 和 Base UI。[控件样式](src/ui/components/control.css)统一尺寸和交互反馈。同一组控件共用一档尺寸，工具栏和表单用默认尺寸，密集区域用 `sm`。仅含图标时使用 `iconOnly`，保留可访问名称。导航、全站搜索和图文行按内容与操作空间确定高度，为按需出现的操作预留空间。
 
-- [Tabs](src/ui/components/tabs.tsx) 切换内容范围，用高亮笔标出当前页签。横向页签保持单行。切换或调整宽度时，优先露出键盘焦点项，其次是选中项。
-- Select 和普通下拉菜单沿用原生滚动条。局部滚动不易察觉时，只在仍有隐藏内容的边缘显示渐隐和[方向按钮](src/ui/components/scroll-button.tsx)。横排页签和标签用 [ScrollStrip](src/ui/components/scroll-strip.tsx) 按完整条目翻动，纵向菜单用 [ScrollableMenu](src/ui/components/scrollable-menu.tsx) 每次滚动半屏。按钮显隐不挤动内容，选中项和聚焦项应完整可见。内容未溢出时，滚轮和触控滑动仍能滚动页面。
+- [Tabs](src/ui/components/tabs.tsx) 切换独立的内容或任务，用高亮笔标出当前页签。缩小同一份结果的范围时用筛选。横向页签保持单行，切换或调整宽度时优先露出键盘焦点项，其次是选中项。
+- 默认保留原生滚动条。隐藏滚动条后难以察觉溢出，或需要按条目、按列翻动时，才在仍有隐藏内容的边缘显示[方向按钮](src/ui/components/scroll-button.tsx)。横排页签和标签用 [ScrollStrip](src/ui/components/scroll-strip.tsx) 按完整条目翻动。纵向选项用 [ScrollableMenu](src/ui/components/scrollable-menu.tsx) 露出选中项和聚焦项，侧栏显式启用方向按钮。按钮显隐不挤动内容，未溢出时滚轮和触控滑动仍能滚动页面。
 - [ToggleGroup](src/ui/components/toggle-group.tsx) 切换同一内容的展示方式或局部选项。需要频繁切换的单行筛选用 [ListChoiceToggle](src/features/wiki-pages/list-page/choice-filter.tsx)，空间不足时横向滚动并露出选中项。选项较多时用 [Select](src/ui/components/select.tsx) 收起列表。
 - [Button](src/ui/components/button.tsx) 执行操作，默认透明。主要操作用 `primary`，有破坏性的操作用 `destructive`。可输入文字的区域保留常驻底色。
 - [Card](src/ui/components/card.tsx) 承载可独立阅读的信息组，组内条目用 [Item](src/ui/components/item.tsx)。需要保留特定布局的工具面板复用[纸面样式](src/ui/components/surface.css)的 `card-panel`。输入框在内页、卡片和浮层中保持相同底色。
 - [Badge](src/ui/components/badge.tsx) 标记属性、计数和已选条件，默认浅底，需强调时用 `primary`。静态标签只展示信息。整枚可操作时用 `render` 渲染链接或按钮，保留紧凑的底色和完整的点击区。可移除的标签在末尾显示 ×，点击整枚即可移除。
 - [OverflowText](src/ui/components/overflow-text.tsx) 让名称和短属性优先在两行内显示，行内并列项限一行。仅在实际截断时提示全文。链接和按钮用 `OverflowTooltip` 复用原入口，普通文字可轻触查看。详情正文和浮层中的名称自然换行。
 - [OverflowList](src/ui/components/overflow-list.tsx) 按可用宽度排列关联项，表格最多两行，详情紧凑字段一行。只有一项时优先展示全名，空间不足时也保留首项预览。`+N` 表示收起的数量，打开后按原顺序展示全部内容和总数。图文条目用自适应网格，纯文字自然排列，带说明或数值的条目逐行展示。
-- [Accordion](src/ui/components/accordion.tsx) 用浅色虚线分隔相邻分组，组内选项用留白区分。简短组名用 `AccordionTitle`，展开时在文字下方标记。独立操作放在标题按钮旁，预留出现时需要的空间。
+- [Accordion](src/ui/components/accordion.tsx) 用浅色虚线分隔相邻分组，组内选项用留白区分。简短组名用 `AccordionTitle`，展开时在文字下方标记。独立操作放在标题按钮旁。高度受限的单开目录用 `contained` 保留各组标题，只滚动展开组的内容。
+- 地图和图谱在右上角共用[缩放控件](src/ui/components/zoom-controls.tsx)，依次放大、缩小、适应视野。最后一项用图标和提示明确是显示全图还是适应宽度。按需显示时保留按钮空间，触屏和键盘聚焦时可见。
 - [CheckboxField](src/ui/components/checkbox.tsx) 将复选框、名称和数量组成一个可点击的选项。勾号表示选中，短横表示部分选中。树形选项的展开按钮独立于勾选区域。
 - [浮层](src/ui/components/popup.css)使用干净的纸面，点阵留在内页。Popover、Select 和 DropdownMenu 用单层暖纸，高度不足时在浮层内滚动。Tooltip 用反色和轻投影。Dialog 和 Sheet 默认在暖纸下加一层平行错开的浅绿衬纸，抽屉只在朝向正文的一侧露出衬纸。嵌套的菜单保持单层。
 - [Dialog](src/ui/components/dialog.tsx) 和 [Sheet](src/ui/components/sheet.tsx) 共用标题和说明样式，标题自动为右上角的关闭按钮留位。正文用常规文字颜色，辅助说明按需添加。抽屉需要固定标题和底部操作时，用 `SheetBody` 承载可滚动的正文。
@@ -52,7 +53,7 @@
 不同页面展示同一种内容或提供同一种操作时，优先复用对应的业务组件。阅读任务或数据形态确实不同时，再由功能页处理差异。
 
 - **跳转**　详情之间用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源。标签用 `TagLink`，图文条目用 [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx)。同一组内容中，指向同一目的地的元素合并为一个可聚焦入口。
-- **列表操作**　[列表工具栏](src/features/wiki-pages/list-page/toolbar.tsx)把搜索和筛选放在一起，排序和视图切换靠右。窄屏先收起按钮文字，空间仍不足时让搜索框独占一行。页签只区分内容范围，网格和表格共享查询条件和排序。
+- **列表操作**　[列表工具栏](src/features/wiki-pages/list-page/toolbar.tsx)把搜索和筛选放在一起，排序和视图切换靠右。窄屏先收起按钮文字，多组单选可合并到同一筛选菜单，空间仍不足时让搜索框独占一行。各视图共享查询条件，网格和表格共用排序。
 - **筛选面板**　[筛选面板](src/features/omnidex/filters/filter-panel.tsx)打开时优先展开已选分组。勾选和清除时保持分组、选项位置和滚动位置稳定。组名旁的计数标签可清除该组，底部保留清空全部筛选和查看结果的操作。
 - **结果摘要**　操作栏下方常驻[单行摘要](src/features/wiki-pages/list-page/filter-summary.tsx)，左侧显示结果数，中间的已选条件可以横向滚动，有条件时右侧显示清除按钮。加载、增删条件和结果为空时，列表起始位置保持稳定。标签能独立理解时只显示名称，数值、缺失值和层级分类保留必要的上下文。清除筛选保留搜索词和排序。
 - **混合列表**　对照[搜索缩略图](src/features/global-search/thumbnail.tsx)，统一预留图片区，让名称对齐。物品和友邻用小贴纸，系列优先展示成员图，场景插画保留原比例并沿画面加细描边，工具复用首页的彩色应用图标。缺图时保留空位。
@@ -87,6 +88,8 @@
 
 [染发配方](src/features/hair-dyeing/page.tsx)的两种查法共享当前用花。按色系查时先选色系，再挑配方和鲜花。按鲜花查时先选花位或可染色系，再挑鲜花。工具和鲜花详情共用[圆形色样](src/features/hair-dyeing/palette.tsx)，每个色系内按感知明度从浅到深展示候选发色。色样只作预览，按色系整组选择。
 
+[星海](src/features/starsea/map-results.tsx)在明暗主题下都用靛蓝星图。暖白线稿表示星屿，薄荷绿表示星门，搜索命中用金色，当前星屿另加手绘圈和名称标记。区域筛选决定查询范围，切换地图只改变查看位置。目录只展开当前区域，跨区搜索平铺命中项。卡片和表格连续展示星屿，跨区时标明归属。预览放在图外，窄屏紧跟地图。仅邂逅的星屿保留所属区域与候选友邻，没有坐标时不推测位置。
+
 [详情页](src/features/wiki-pages/detail-page/detail-page.tsx)共用左图右文的[布局](src/features/wiki-pages/detail-page/layout.tsx)，套组和小栖地的横图也留在主图栏。窄屏时方图与标题并排，横图置于标题上方。原图和可用空间都足够大时，点按横图可查看大图。正文有多个章节时，目录放在主图下方，窄屏改用顶栏入口。章节内的搜索、排序和预览只在本节内吸顶，矮屏随内容滚动。
 
 图标优先与名称对齐，空间不足时把补充信息移到下方，给长译文留出整行宽度。
@@ -104,6 +107,7 @@
 - **浏览与比较**　从 `/zh-hans/plants?layout=grid` 切到 `layout=table`，再看 `/zh-hans/shops/glenns-goods`。增删筛选条件时检查结果数、工具栏位置和摘要高度。滚动长列表时检查表头、固定列、图文与数字对齐、首尾行和加载切换。
 - **全站导航**　从首页进入图鉴，收起侧栏再切换到工具，检查当前项和内容区宽度。在矮屏上确认最后一项可达，从「更多」打开并关闭弹窗，检查焦点返回位置。在手机上确认选择入口后抽屉关闭。
 - **跳转与返回**　从植物进入苹果详情，再打开关联菜肴，返回列表。检查焦点可见、入口可辨、筛选和阅读位置保留。用 `/zh-hans/hair-dyeing` 对照密集工具的选中态。
+- **星海定位**　在全部区域切换目录分组和星门，核对地图与展开项，确认结果总数不变。按特产跨区定位，放大并拖动后进详情再返回，检查查询、选中项和视野。按区域和仅邂逅筛选，切换卡片与表格，核对筛选摘要和区域信息。
 - **详情阅读**　对照种子、套组和小栖地的主图与概览，检查友邻亲密度表格在窄屏的列名。用目录和带锚点的链接定位章节，在菜肴或小栖地里展开候选、搜索并清空，进入关联条目后返回，检查展开状态和滚动位置。
 - **工具联动**　在配肥计算器连续添加原料，在染发配方里切换查法、增减第二种鲜花，对照详情页的用量和候选发色。打开抽屉再加宽页面，核对当前选择、预览数值和滚动位置。在花卉杂交里切换品种和目标花色，放大后从贴纸开始拖动，再单击进入详情，对照两处的亲本和产物。
 - **多语言与边界状态**　覆盖桌面和窄屏、明暗主题。把同一 URL 的语言前缀换为 `/de/` 和 `/th/`，检查长词、上下附标、换行与触控可达性。结合改动检查加载、正常、空结果、缺图或缺字段及大量条目。文案检查见[网站应用](README.md#多语言)。

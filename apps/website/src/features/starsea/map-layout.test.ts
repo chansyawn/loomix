@@ -16,3 +16,11 @@ test("星门和星屿共用标注空间，优先安排靠近边缘的星门", ()
   expect(destination?.top).toBeLessThan(0);
   expect(name?.top).toBeLessThan(0);
 });
+
+test("无查询结果的星门只留图标，不占名称位置", () => {
+  const gate = { x: 0.5, y: 0.5, size: 30, labelWidth: 0, priority: 2 };
+  const islet = { x: 0.5, y: 0.25, size: 28, labelWidth: 52 };
+  const [destination, name] = placeMapLabels([gate, islet], { x: 0.8, y: 0.8, size: 40 }, 320, 320);
+  expect(destination).toBeNull();
+  expect(name).not.toBeNull();
+});

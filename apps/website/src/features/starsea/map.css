@@ -1,63 +1,112 @@
-@utility starsea-map-icon {
-  filter: sepia(0.5);
+@utility starsea-workspace {
+  @apply grid min-w-0 grid-cols-1 gap-4;
+  --map-height: clamp(32rem, 100svh - 15rem, 44rem);
 
-  [data-match] &,
-  [data-popup-open] > & {
-    filter: brightness(0.74) sepia(1) saturate(2);
+  @container page (width >= 42rem) {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
+}
+
+@utility starsea-map-height {
+  height: clamp(21rem, 50svh, 28rem);
+
+  @container page (width >= 42rem) {
+    height: var(--map-height);
   }
 }
 
 @utility starsea-sky {
-  --ring: #ffdf80;
-  color: #fff8ea;
+  --sky-ink: #fff2d2;
+  --sky-gate: #b9f3dc;
+  --sky-mark: #ffdc7c;
+  --muted-foreground: var(--sky-ink);
+  --ring: var(--sky-mark);
+  --control-hover: #56667c;
+  --control-pressed: #64738a;
+  color: var(--sky-ink);
   background:
     url("../../assets/starsea/stars.svg") center / 420px 320px repeat,
-    radial-gradient(ellipse at 50% 115%, #4180a9, transparent 47%),
-    radial-gradient(ellipse at 28% 80%, #20426988, transparent 54%),
-    radial-gradient(ellipse at 63% 32%, #23396799, transparent 58%),
-    #060d20;
+    radial-gradient(#f4d89513 0.9px, transparent 1.1px) 0 0 / 1.1875rem 1.1875rem,
+    radial-gradient(ellipse at 30% 77%, #465974, transparent 78%),
+    #303e5b;
 }
 
-@utility starsea-marker {
-  filter: drop-shadow(0 2px 2px #07102c);
-}
+@utility starsea-frame {
+  @apply relative isolate grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden journal-stitch starsea-sky;
+  --stitch-color: #f9db9c52;
+  border-radius: 1.25rem 1rem 1.3125rem 1.125rem;
 
-@utility starsea-label {
-  background: #07152ca6;
-  color: white;
-
-  &[data-gate] {
-    background: #092745f2;
-    color: #a8edff;
-  }
-
-  [data-match] & {
-    color: #ffdf80;
+  &::after {
+    outline-width: 1px;
   }
 }
 
 @utility starsea-chart {
-  filter: drop-shadow(0 0 14px #459cef45);
+  filter: url("#starsea-contours");
 }
 
-@utility starsea-station {
-  background: radial-gradient(#ffcd664d, transparent 70%);
+@utility starsea-marker {
+  --marker-ink: url("#starsea-ink");
+  @apply absolute grid -translate-1/2 place-items-center rounded-full select-none;
 
-  & img {
-    filter: drop-shadow(0 0 6px #ffcb6055);
+  &:not([data-photo]) img {
+    filter: var(--marker-ink);
+  }
+
+  &[data-gate] {
+    color: var(--sky-gate);
+    --marker-ink: url("#starsea-gate");
+  }
+
+  &:is([disabled], [data-inactive]) {
+    opacity: 0.68;
+  }
+
+  &:enabled {
+    cursor: pointer;
+  }
+
+  &:focus-visible {
+    @apply control-focus;
+    outline-offset: 5px;
+  }
+
+  &:is([data-match], [aria-pressed="true"], :focus-visible, :has(:focus-visible)) {
+    color: var(--sky-mark);
+    --marker-ink: url("#starsea-highlight");
+    z-index: 1;
+  }
+
+  @media (hover: hover) {
+    &:is(:enabled:hover, :has(:enabled:hover)) {
+      color: var(--sky-mark);
+      --marker-ink: url("#starsea-highlight");
+      z-index: 2;
+    }
+  }
+
+  &[aria-pressed="true"] {
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      background: var(--sky-mark);
+      mask: url("../../assets/starsea/selection.svg") center / 100% 100% no-repeat;
+    }
+
+    & [data-map-label] {
+      @apply journal-shape;
+      --fill: #ffdd8d;
+      --shape-radius: 0.375rem;
+      color: #49351e;
+      font-weight: 700;
+      position: absolute;
+      text-shadow: none;
+    }
   }
 }
 
-@utility starsea-gate {
-  filter: drop-shadow(0 0 5px #75daff);
-}
-
-@utility starsea-controls {
-  @apply shadow-tooltip;
-  background: #09162de6;
-  outline: 1px solid #fff3;
-
-  & button:enabled:hover {
-    background: #ffffff26;
-  }
+@utility starsea-label {
+  @apply absolute flex w-max -translate-1/2 items-center gap-0.5 rounded-md px-1.5 type-caption font-medium;
+  text-shadow: 0 0 3px #354766;
 }

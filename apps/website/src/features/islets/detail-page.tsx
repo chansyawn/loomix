@@ -9,6 +9,7 @@ import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { DetailPhoto } from "@/features/wiki-pages/detail-page/artwork";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { IsletIcon } from "@/features/starsea/islet-icon";
+import { isletMapLocation } from "@/features/starsea/search";
 import {
   isletDetailImageAspect,
   levelProbabilities,
@@ -95,7 +96,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
               value: islet.regions.map(({ id, name }) => ({
                 key: id,
                 name,
-                destination: { to: "/starsea", search: { region: id } },
+                destination: isletMapLocation(id, islet.id),
               })),
             },
             {

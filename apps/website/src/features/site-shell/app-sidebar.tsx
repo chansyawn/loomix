@@ -42,6 +42,7 @@ export function AppSidebar({ activePath }: { activePath: string }) {
         )}
       </div>
       <ScrollableMenu
+        arrows
         data-sidebar="content"
         className="flex-1"
         label={m.navigation()}

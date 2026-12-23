@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
-import { MoveHorizontalIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
+import { MoveHorizontalIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/ui/components/button";
+import { ZoomControls } from "@/ui/components/zoom-controls";
 import { useDragScroll } from "@/ui/hooks/use-drag-scroll";
 import { cn } from "@/ui/lib/utils";
 import { flowerBreedingLayout, type BreedingLayout } from "./flower-breeding-layout";
@@ -81,47 +81,18 @@ export function FlowerBreedingViewport({
   const { width, height } = layout;
   return (
     <>
-      <div
-        role="group"
-        aria-label={m.breeding_graph_controls()}
-        className={cn(
-          "ms-2 flex gap-1",
-          !layout.small &&
-            scale === fit &&
-            "group-focus-within/chart:opacity-100 group-hover/chart:opacity-100 [@media(hover:hover)]:opacity-0",
-        )}
-      >
-        <Button
-          iconOnly
-          size="sm"
-          title={m.zoom_in()}
-          aria-label={m.zoom_in()}
-          disabled={scale >= maxScale}
-          onClick={() => zoomBy(zoomStep)}
-        >
-          <ZoomInIcon aria-hidden="true" />
-        </Button>
-        <Button
-          iconOnly
-          size="sm"
-          title={m.zoom_out()}
-          aria-label={m.zoom_out()}
-          disabled={scale <= minScale}
-          onClick={() => zoomBy(-zoomStep)}
-        >
-          <ZoomOutIcon aria-hidden="true" />
-        </Button>
-        <Button
-          iconOnly
-          size="sm"
-          title={m.fit_width()}
-          aria-label={m.fit_width()}
-          disabled={scale === fit}
-          onClick={() => setZoom(fit)}
-        >
-          <MoveHorizontalIcon aria-hidden="true" />
-        </Button>
-      </div>
+      <ZoomControls
+        label={m.breeding_graph_controls()}
+        className="ms-2"
+        autoHide={!layout.small && scale === fit}
+        onZoomIn={scale < maxScale ? () => zoomBy(zoomStep) : undefined}
+        onZoomOut={scale > minScale ? () => zoomBy(-zoomStep) : undefined}
+        fit={{
+          label: m.fit_width(),
+          icon: <MoveHorizontalIcon aria-hidden />,
+          onClick: scale === fit ? undefined : () => setZoom(fit),
+        }}
+      />
       <div
         {...drag}
         ref={viewportRef}

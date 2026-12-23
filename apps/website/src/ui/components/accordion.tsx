@@ -43,7 +43,7 @@ function AccordionTrigger({
         <AccordionPrimitive.Trigger
           data-slot="accordion-trigger"
           className={cn(
-            "journal-shape control-feedback flex w-full min-w-0 items-center gap-x-2 gap-y-1 text-start text-sm font-medium wrap-anywhere before:inset-y-0.5 disabled:after:hidden aria-disabled:pointer-events-none aria-disabled:opacity-50",
+            "journal-shape control-feedback flex w-full min-w-0 items-center gap-x-2 gap-y-1 text-start text-sm font-medium wrap-anywhere before:inset-y-0.5 disabled:after:hidden aria-disabled:pointer-events-none aria-disabled:not-aria-expanded:opacity-50",
             inline
               ? "static isolation-auto before:-inset-x-2 after:absolute after:-inset-x-2 after:inset-y-0 after:rounded-lg focus-visible:outline-none focus-visible:after:control-focus"
               : "min-h-11 py-2 ps-2 pe-8",
@@ -66,14 +66,26 @@ function AccordionTrigger({
   );
 }
 
-function AccordionContent({ className, children, ...props }: AccordionPrimitive.Panel.Props) {
+function AccordionContent({
+  className,
+  children,
+  contained = false,
+  ...props
+}: AccordionPrimitive.Panel.Props & { contained?: boolean }) {
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
-      className="-mx-2 overflow-hidden px-2 text-sm motion-safe:data-open:animate-accordion-down motion-safe:data-closed:animate-accordion-up"
+      className={cn(
+        "-mx-2 overflow-hidden px-2 text-sm",
+        contained
+          ? "flex min-h-0 flex-col"
+          : "motion-safe:data-open:animate-accordion-down motion-safe:data-closed:animate-accordion-up",
+      )}
       {...props}
     >
-      <div className={cn("pt-1 pb-3", className)}>{children}</div>
+      <div className={cn(contained ? "flex min-h-0 flex-col pb-1" : "pt-1 pb-3", className)}>
+        {children}
+      </div>
     </AccordionPrimitive.Panel>
   );
 }

@@ -8,6 +8,7 @@ type ReadingState = {
   stories: number[];
   allCandidates: boolean;
   dyeRegion: number | undefined;
+  starseaZoom: number;
   sort: ListSort;
   accordion: { hash: string; value: string[] };
   searchExpansion: { hash: string; search: string; value?: string[] };

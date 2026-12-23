@@ -6,6 +6,7 @@ import {
 import {
   MissingCell,
   textColumn,
+  textListColumn,
   type ListColumn,
 } from "@/features/wiki-pages/list-page/table-columns";
 import { NameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
@@ -17,6 +18,7 @@ import {
 } from "@/features/entry-relations/relation-icon-group";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { IsletIcon } from "./islet-icon";
+import { isletSummary } from "./islet-summary";
 import type { IsletResult } from "./query";
 import { MapIcon } from "lucide-react";
 import { ListLayoutToggle } from "@/features/wiki-pages/list-page/layout-toggle";
@@ -43,26 +45,19 @@ export function StarseaLayoutToggle({
 }
 
 export const starseaListPresentation = () => ({
-  toolbar: { title: m.nav_starsea(), searchLabel: m.islet_search() },
-  choice: {
-    label: m.search_islet(),
-    options: [
-      { value: "exploration", label: m.islet_exploration() },
-      { value: "encounter", label: m.islet_encounter() },
-    ] as const,
+  toolbar: {
+    title: m.nav_starsea(),
+    searchLabel: m.with_detail({ label: m.search(), detail: m.islet_search() }),
+    searchPlaceholder: m.islet_search(),
   },
   ...wideCardPresentation,
 });
-
-function regionNames(islet: IsletResult) {
-  return islet.regions.map(({ name }) => name).join(m.list_separator());
-}
 
 export function IsletCard({ islet, showRegion }: { islet: IsletResult; showRegion: boolean }) {
   return (
     <WideCard
       destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
-      subtitle={showRegion ? regionNames(islet) : undefined}
+      subtitle={isletSummary(islet, showRegion)}
       name={
         <span className="flex items-center justify-center gap-1">
           {islet.icon && <IsletIcon image={islet.icon} className="size-4.5" />}
@@ -105,11 +100,18 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
             )
           }
           thumbnailSize="wide"
-          note={showRegion ? regionNames(islet) : undefined}
+          note={islet.matched?.name ?? (islet.exploration ? undefined : m.islet_encounter())}
           destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
         />
       ),
     },
+    ...(showRegion
+      ? [
+          textListColumn<IsletResult>("region", m.islet_region(), "relation", (islet) =>
+            islet.regions.map(({ name }) => name),
+          ),
+        ]
+      : []),
     {
       id: "relations",
       header: `${m.islet_specialty_heading()} / ${m.encounter_neighbors()}`,

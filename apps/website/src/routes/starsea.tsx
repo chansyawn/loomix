@@ -8,6 +8,7 @@ import {
   resolveStarseaSearch,
   starseaSearchMiddleware,
   starseaSearchSchema,
+  updateStarseaSearch,
 } from "@/features/starsea/search";
 import { StarseaError, StarseaListLoading } from "@/features/starsea/states";
 import { staticPageHead } from "@/features/site-seo/head";
@@ -32,12 +33,11 @@ function StarseaRoute() {
       search={resolveStarseaSearch(data.regions, search)}
       onChange={(patch, replace) =>
         void navigate({
-          search: (previous) => ({
-            ...resolveStarseaSearch(data.regions, previous),
-            ...patch,
-          }),
+          search: (previous) =>
+            updateStarseaSearch(resolveStarseaSearch(data.regions, previous), patch),
           replace,
-          resetScroll: shouldResetListScroll(starseaLayout, patch.layout ?? search.layout),
+          resetScroll:
+            !patch.islet && shouldResetListScroll(starseaLayout, patch.layout ?? search.layout),
         })
       }
     />
