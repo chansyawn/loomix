@@ -10,8 +10,7 @@ import { emptyQuery } from "./search";
 import type { CreaturesSearch } from "./search";
 import { creaturesTableColumns } from "./table-columns";
 import { listPresentation } from "./list-presentation";
-
-type SearchUpdate = CreaturesSearch | ((previous: CreaturesSearch) => CreaturesSearch);
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 
 export function CreaturesPage({
   data,
@@ -20,7 +19,7 @@ export function CreaturesPage({
 }: {
   data: CreaturesData;
   search: CreaturesSearch;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onSearchChange: ListSearchChange<CreaturesSearch>;
 }) {
   const preview = createCreatureSeriesPreview(search.view === "series" ? data.items : []);
   return (

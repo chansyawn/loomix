@@ -10,8 +10,7 @@ import type { ClothingSearch } from "./search";
 import { clothingTableColumns } from "./table-columns";
 import { listPresentation } from "./list-presentation";
 import { cardSubtitle, displayValues } from "@/features/omnidex/display/display-values";
-
-type SearchUpdate = ClothingSearch | ((previous: ClothingSearch) => ClothingSearch);
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 
 async function loadOutfitMembers() {
   const { data } = await loadClothing("items");
@@ -25,7 +24,7 @@ export function ClothingPage({
 }: {
   data: ClothingData;
   search: ClothingSearch;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onSearchChange: ListSearchChange<ClothingSearch>;
 }) {
   const members = useResource(
     search.view === "outfits" && search.layout === "table" ? loadOutfitMembers : undefined,

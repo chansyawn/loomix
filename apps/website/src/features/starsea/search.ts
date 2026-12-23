@@ -36,12 +36,23 @@ export function starseaMapNavigation(search: StarseaSearch, region: number, isle
 }
 
 export function resolveStarseaSearch(
-  regions: readonly { id: number }[],
+  {
+    regions,
+    islets,
+  }: {
+    regions: readonly { id: number }[];
+    islets: readonly { id: number; regions: readonly { id: number }[] }[];
+  },
   search: StarseaSearch,
 ): StarseaSearch {
   const next = { ...search };
   if (!regions.some(({ id }) => id === next.region)) next.region = null;
   if (next.region || !regions.some(({ id }) => id === next.mapRegion)) delete next.mapRegion;
+  if (next.islet !== undefined) {
+    const region = next.region ?? next.mapRegion;
+    const islet = islets.find(({ id }) => id === next.islet);
+    if (!islet || (region && !islet.regions.some(({ id }) => id === region))) delete next.islet;
+  }
   return next;
 }
 

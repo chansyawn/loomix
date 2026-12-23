@@ -6,6 +6,7 @@ import {
   lazyRouteComponent,
 } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { monitoringPath } from "@/features/monitoring/path";
 import { markResourcePhase } from "@/features/monitoring/trace-resource";
 import { prepareRouteSearch } from "@/features/name-search/matcher";
@@ -19,6 +20,9 @@ if (import.meta.env.DEV) {
   const design = createRoute({
     getParentRoute: () => routeTree,
     path,
+    validateSearch: z.object({
+      section: z.enum(["components", "patterns"]).optional().catch(undefined),
+    }),
     staticData: { siteNavigation: { activePath: path, title: m.design_system } },
     head: () => ({ meta: [{ title: m.design_system() }, { name: "robots", content: "noindex" }] }),
     component: lazyRouteComponent(() => import("./features/dev/design/page"), "DesignPage"),
@@ -32,6 +36,7 @@ if (import.meta.env.DEV) {
 export function getRouter() {
   const router = createTanStackRouter({
     routeTree,
+    search: { strict: true },
     hydrate: async () => {
       await Promise.all([prepareRouteSearch(router.state), hydratePageViews()]);
     },

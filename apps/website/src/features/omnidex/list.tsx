@@ -1,4 +1,4 @@
-import type { ListLayout } from "@/features/wiki-pages/list-page/layout";
+import type { ListLayout, ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
@@ -29,7 +29,7 @@ export function OmnidexList<
   Row extends { id: number },
 >({
   presentation,
-  search,
+  search: { view, layout },
   onSearchChange,
   emptyQuery,
   hasEntries,
@@ -38,29 +38,26 @@ export function OmnidexList<
   renderCard,
 }: {
   presentation: ListPresentation<View>;
-  search: Query & { view: View; layout: ListLayout };
-  onSearchChange: (
-    update: (previous: typeof search) => typeof search,
-    replace?: boolean,
-  ) => Promise<void>;
+  search: { view: View; layout: ListLayout };
+  onSearchChange: ListSearchChange<Query & { view: View; layout: ListLayout }>;
   emptyQuery: () => Query;
   hasEntries: boolean;
-  result: { rows: Row[]; total: number; groups: FilterGroup<Key>[] };
+  result: { query: Query; rows: Row[]; total: number; groups: FilterGroup<Key>[] };
   columns: ListColumn<Row>[];
   renderCard: (row: Row) => ReactNode;
 }) {
   const { title, tabs, searchLabel, options, grid, virtualCardSize } = presentation;
-  const { view, layout } = search;
   const label = tabs.find((tab) => tab.value === view)!.label;
-  const { groups, rows, total } = result;
+  const { query, groups, rows, total } = result;
+  const search = { ...query, view, layout };
   const { sort, sorting, clear, clearFilters } = listControls<Query>(
     search,
     emptyQuery,
     options,
-    (patch) => void onSearchChange((previous) => ({ ...previous, ...patch })),
+    (patch) => void onSearchChange({ ...search, ...patch }),
   );
   const onFilter = (key: Key, values: string[]) =>
-    void onSearchChange((previous) => ({ ...previous, [key]: values }));
+    void onSearchChange({ ...search, [key]: values });
   const chips = listFilterChips(groups, search, onFilter);
   return (
     <ListPage
@@ -68,19 +65,17 @@ export function OmnidexList<
       layout={layout}
       tabs={tabs}
       view={view}
-      onViewChange={(next) => void onSearchChange(() => ({ ...emptyQuery(), view: next, layout }))}
+      onViewChange={(next) => void onSearchChange({ ...emptyQuery(), view: next, layout })}
     >
       <ListToolbar
         summary={{ total, chips, onClear: clearFilters }}
         title={title}
         searchLabel={searchLabel}
         query={search.q}
-        onQueryChange={(q, replace) =>
-          void onSearchChange((previous) => ({ ...previous, q }), replace)
-        }
+        onQueryChange={(q, replace) => void onSearchChange({ ...search, q }, replace)}
         sort={sort}
         layout={layout}
-        onLayoutChange={(layout) => void onSearchChange((previous) => ({ ...previous, layout }))}
+        onLayoutChange={(layout) => void onSearchChange({ ...search, layout })}
         filters={
           <FilterPanel
             title={m.filter_title({ title: label })}

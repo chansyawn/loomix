@@ -12,6 +12,7 @@ import { DecalGroupCard } from "./decal-group-card";
 import { omnidexNameColumn } from "@/features/omnidex/table-columns";
 import { numericColumn, textListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { recordSort } from "@/features/wiki-pages/list-page/sort";
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 import type { ConstructionData, ConstructionView } from "./data";
 import { constructionLocation } from "./location";
 import {
@@ -73,10 +74,7 @@ export function ConstructionPage({
 }: {
   data: ConstructionData;
   search: ConstructionSearch;
-  onSearchChange: (
-    update: (previous: ConstructionSearch) => ConstructionSearch,
-    replace?: boolean,
-  ) => Promise<void>;
+  onSearchChange: ListSearchChange<ConstructionSearch>;
 }) {
   return (
     <OmnidexList

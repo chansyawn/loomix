@@ -5,6 +5,7 @@ import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { loadFlowerBreeding } from "@/features/flowers/data";
 import { FlowersPage } from "@/features/flowers/page";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
+import { toolNavigation } from "@/features/wiki-pages/tool-navigation";
 import { Skeleton } from "@/ui/components/skeleton";
 import { flowersSearchSchema } from "@/features/flowers/search";
 import { staticPageHead } from "@/features/site-seo/head";
@@ -43,9 +44,7 @@ function FlowersRoute() {
       series={series}
       selectedId={search.series}
       targetId={search.target}
-      onSelect={(id, target) =>
-        void navigate({ search: { series: id, target }, replace: true, resetScroll: false })
-      }
+      onSelect={(id, target) => void navigate(toolNavigation({ series: id, target }))}
     />
   );
 }

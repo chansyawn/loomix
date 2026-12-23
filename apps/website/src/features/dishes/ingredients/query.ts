@@ -37,5 +37,5 @@ export function queryIngredients(data: IngredientBrowseData, query: IngredientsQ
   const matchesTags = ingredientTagMatcher(data.tagSource, selection);
   const items = searched.filter((item) => matchesTags(item.id));
   sortRecords(items, query.sort, { recipes: (item) => data.recipeCounts.get(item.id) ?? 0 });
-  return { items, active, counts };
+  return { items, active, counts, selection };
 }

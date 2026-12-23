@@ -1,6 +1,7 @@
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
+import { resolveFilterQuery } from "@/features/omnidex/filters/filter-types";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filters/filter-panel";
 import { rarityNames } from "@/features/omnidex/display/rarity";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -24,7 +25,9 @@ export function filterGroups(data: MiscellaneousData): FilterGroup[] {
   ];
 }
 
-export function queryMiscellaneous(data: MiscellaneousData, query: MiscellaneousQuery) {
+export function queryMiscellaneous(data: MiscellaneousData, search: MiscellaneousQuery) {
+  const groups = filterGroups(data);
+  const query = resolveFilterQuery(groups, search);
   const matchesName = createNameMatcher(query.q);
   const counter = createFilterCounter<"rarities">(query);
   const rows = data.filter((item) => {
@@ -34,5 +37,5 @@ export function queryMiscellaneous(data: MiscellaneousData, query: Miscellaneous
 
   sortRecords(rows, query.sort, {});
 
-  return { rows, total: rows.length, groups: counter.groups(filterGroups(data)) };
+  return { query, rows, total: rows.length, groups: counter.groups(groups) };
 }

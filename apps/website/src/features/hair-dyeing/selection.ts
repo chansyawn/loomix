@@ -3,12 +3,15 @@ import { groupForColors, type DyeRecipe, type HairDyeingData, type MatchedFlower
 
 export type FlowerSlot = "first" | "second";
 
-export interface DyeSelection {
+export interface DyePreferences {
+  preferred: Map<string, number>;
+  recipes: Map<number, DyeRecipe>;
+}
+
+export interface DyeSelection extends DyePreferences {
   recipe: DyeRecipe;
   first: MatchedFlower;
   second?: MatchedFlower;
-  preferred: Map<string, number>;
-  recipes: Map<number, DyeRecipe>;
 }
 
 export function recipeTags(recipe: DyeRecipe, leadingTag?: string): [string] | [string, string] {
@@ -58,7 +61,7 @@ export function flowerChoices(
 }
 
 function remember(
-  previous: DyeSelection | undefined,
+  previous: DyePreferences | undefined,
   recipe: DyeRecipe,
   first: MatchedFlower,
   second?: MatchedFlower,
@@ -69,6 +72,30 @@ function remember(
   const recipes = new Map(previous?.recipes);
   recipes.set(recipe.group.id, recipe);
   return { recipe, first, second, preferred, recipes };
+}
+
+export function defaultDyeSelection(data: HairDyeingData) {
+  const initial =
+    data.availableRecipes.find((recipe) => recipe.kind === "pair") ?? data.availableRecipes[0];
+  return initial && chooseRecipe(data, initial);
+}
+
+export function restoreDyeSelection(
+  data: HairDyeingData,
+  ids: number[],
+  initial: DyeSelection,
+  preferences?: DyePreferences,
+) {
+  const [first, second] = ids.flatMap((id) => data.flowersById.get(id) ?? []);
+  if (first) {
+    const recipe = recipeForFlowers(data, first, second);
+    if (recipe) return remember(preferences, recipe, first, second);
+    const single = recipeForFlowers(data, first);
+    if (single) return remember(preferences, single, first);
+  }
+  return preferences
+    ? remember(preferences, initial.recipe, initial.first, initial.second)
+    : initial;
 }
 
 export function chooseRecipe(

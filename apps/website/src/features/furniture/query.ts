@@ -1,10 +1,10 @@
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
-import { acceptedValues, createFilterCounter } from "@/features/omnidex/filters/filter-counts";
+import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { m } from "@/paraglide/messages.js";
 import {
   choiceOptions,
   filterValues,
-  flattenFilterOptions,
+  resolveFilterQuery,
   type FilterOption,
 } from "@/features/omnidex/filters/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
@@ -84,18 +84,13 @@ export function filterGroups(data: FurnitureList): FilterGroup[] {
   ];
 }
 
-export function queryFurniture(data: FurnitureList, view: View, query: ViewQuery) {
+export function queryFurniture(data: FurnitureList, view: View, search: ViewQuery) {
   const memberships = indexMembership(data.sets, (set) => set.componentIds);
-  const matchesName = createNameMatcher(query.q);
   const rows: FurnitureRow[] = view === "items" ? data.items : data.sets;
   const groups = filterGroups(data).filter((group) => view === "items" || group.key === "rarities");
-  const counter = createFilterCounter<FilterKey>({
-    ...query,
-    categories: acceptedValues(
-      query.categories,
-      flattenFilterOptions(groups.find((group) => group.key === "categories")?.options ?? []),
-    ),
-  });
+  const query = resolveFilterQuery(groups, search);
+  const matchesName = createNameMatcher(query.q);
+  const counter = createFilterCounter<FilterKey>(query);
   const filtered = rows.filter((row) => {
     if (!matchesName(row)) return false;
     const rarities = [row.rarity === null ? missing : String(row.rarity)];
@@ -114,6 +109,7 @@ export function queryFurniture(data: FurnitureList, view: View, query: ViewQuery
     members: (row) => ("componentIds" in row ? row.componentIds?.length : null),
   });
   return {
+    query,
     rows: filtered,
     total: filtered.length,
     memberships,

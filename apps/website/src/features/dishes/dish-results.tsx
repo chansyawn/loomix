@@ -6,6 +6,7 @@ import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
 import { FilterPanel } from "@/features/omnidex/filters/filter-panel";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { listControls } from "@/features/wiki-pages/list-page/sort";
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 import { loadDishes, type DishesTab } from "./data";
 import { indexCollectionMembers } from "@/features/omnidex/data/membership";
 import { useResource } from "@/features/resources/use-resource";
@@ -27,16 +28,18 @@ async function loadDishMembers() {
 export function DishResults({
   data,
   search,
-  onQueryChange: update,
+  onSearchChange,
 }: {
   data: DishesTab<DishView>;
   search: DishesSearch;
-  onQueryChange: (patch: Partial<DishesSearch>, replace?: boolean) => void;
+  onSearchChange: ListSearchChange<DishesSearch>;
 }) {
   const { view } = data;
   const { layout } = search;
   const presentation = listPresentation(view);
   const { rows, total, groups, query } = queryDishes(data, search);
+  const update = (patch: Partial<DishesSearch>, replace?: boolean) =>
+    void onSearchChange({ ...query, view, layout, ...patch }, replace);
   const resultKey = JSON.stringify(query);
   const { sort, sorting, clear, clearFilters } = listControls(
     query,

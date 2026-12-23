@@ -5,8 +5,9 @@ import { FilterPanel } from "@/features/omnidex/filters/filter-panel";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { listControls } from "@/features/wiki-pages/list-page/sort";
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 import type { IngredientBrowseData } from "./model";
-import { ingredientFilterGroups, ingredientSelection, queryIngredients } from "./query";
+import { ingredientFilterGroups, queryIngredients } from "./query";
 import { emptyIngredientsQuery, ingredientSortOptions } from "./search";
 import type { IngredientsQuery } from "./search";
 import type { DishesSearch } from "../search";
@@ -17,15 +18,17 @@ import { ingredientTableColumns } from "./table-columns";
 
 export function IngredientsBrowser({
   data,
-  query,
-  onQueryChange,
+  search,
+  onSearchChange,
 }: {
   data: IngredientBrowseData;
-  query: DishesSearch;
-  onQueryChange: (patch: Partial<DishesSearch>, replace?: boolean) => void;
+  search: DishesSearch;
+  onSearchChange: ListSearchChange<DishesSearch>;
 }) {
-  const normalizedQuery = { ...query, ...ingredientSelection(data, query) };
-  const result = queryIngredients(data, normalizedQuery);
+  const result = queryIngredients(data, search);
+  const query = { ...search, ...result.selection };
+  const onQueryChange = (patch: Partial<DishesSearch>, replace?: boolean) =>
+    void onSearchChange({ ...query, ...patch }, replace);
   const groups = ingredientFilterGroups(data, result.counts);
   const { sort, sorting, clear, clearFilters } = listControls(
     query,
@@ -35,7 +38,7 @@ export function IngredientsBrowser({
   );
   const filter = (key: IngredientTagGroupKey, values: string[]) =>
     onQueryChange({ [key]: values } as Partial<IngredientsQuery>);
-  const chips = listFilterChips(groups, normalizedQuery, filter);
+  const chips = listFilterChips(groups, query, filter);
   return (
     <>
       <ListToolbar
@@ -50,7 +53,7 @@ export function IngredientsBrowser({
           <FilterPanel
             title={m.filter_ingredients()}
             groups={groups}
-            query={normalizedQuery}
+            query={query}
             total={result.items.length}
             selectedCount={chips.length}
             onFilter={filter}
@@ -60,7 +63,7 @@ export function IngredientsBrowser({
       />
       <ListResults
         layout={query.layout}
-        resultKey={JSON.stringify(normalizedQuery)}
+        resultKey={JSON.stringify(query)}
         rows={result.items}
         columns={ingredientTableColumns(data)}
         getRowId={(item) => String(item.id)}

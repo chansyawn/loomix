@@ -14,8 +14,7 @@ import { queryOmnidex } from "./query";
 import { emptyQuery, sortOptions } from "./search";
 import type { OmnidexSearch, OmnidexQuery } from "./search";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
-
-type SearchUpdate = OmnidexSearch | ((previous: OmnidexSearch) => OmnidexSearch);
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 
 export function OmnidexPage({
   data,
@@ -24,18 +23,15 @@ export function OmnidexPage({
 }: {
   data: OmnidexBrowse;
   search: OmnidexSearch;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onSearchChange: ListSearchChange<OmnidexSearch>;
 }) {
-  const selectedTags = data.tags.acceptSelection(search.tags);
-  const query =
-    selectedTags.length === search.tags.length ? search : { ...search, tags: selectedTags };
+  const result = queryOmnidex(data, search);
+  const { groups, query } = result;
   const update = (patch: Partial<OmnidexQuery>, replace = false) =>
-    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
-  const { layout } = search;
+    void onSearchChange({ ...query, ...patch }, replace);
+  const { layout } = query;
   const { grid, toolbar, virtualCardSize } = omnidexListPresentation();
   const { title } = toolbar;
-  const result = queryOmnidex(data, query);
-  const { groups } = result;
   const resultKey = JSON.stringify(query);
   const { sort, sorting, clear, clearFilters } = listControls(
     query,

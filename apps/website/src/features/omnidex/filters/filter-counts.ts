@@ -2,11 +2,6 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { missing, ungrouped } from "./search-fields";
 import type { FilterGroup, FilterOption } from "./filter-types";
 
-export function acceptedValues(selected: string[], options: readonly FilterOption[]) {
-  const allowed = new Set(options.map((option) => option.value));
-  return selected.filter((value) => allowed.has(value));
-}
-
 export function createFilterCounter<Key extends string>(
   selection: Record<Key, readonly string[]>,
   requireAll?: Key,

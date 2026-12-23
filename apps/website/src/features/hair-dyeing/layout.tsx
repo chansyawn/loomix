@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { BookOpenIcon } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { Dialog, DialogTrigger } from "@/ui/components/dialog";
@@ -7,17 +8,21 @@ import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { PageTabs } from "@/features/wiki-pages/page-tabs";
 import { ToolWorkspaceLoading } from "@/features/wiki-pages/tool-workspace";
 import { TabsContent } from "@/ui/components/tabs";
+import { dyeingSearchSchema, type DyeingSearch } from "./search";
 
 export function DyeingLayout({
+  view,
+  onViewChange,
   children,
   loading = false,
   guide,
 }: {
+  view: DyeingSearch["view"];
+  onViewChange?: (view: DyeingSearch["view"]) => void;
   children: ReactNode;
   loading?: boolean;
   guide?: ReactNode;
 }) {
-  const [view, setView] = useState("color");
   return (
     <PageFrame
       title={m.nav_hair_dyeing()}
@@ -42,7 +47,7 @@ export function DyeingLayout({
             { value: "color", label: m.lookup_by_hair() },
             { value: "flower", label: m.lookup_by_flower() },
           ]}
-          onViewChange={setView}
+          onViewChange={onViewChange}
         >
           {children}
         </PageTabs>
@@ -52,13 +57,16 @@ export function DyeingLayout({
 }
 
 export function DyeingLoading() {
+  const { view } = dyeingSearchSchema.parse(
+    useRouterState({ select: (state) => state.location.search }),
+  );
   return (
-    <DyeingLayout loading>
-      <TabsContent value="color" className="min-h-0">
+    <DyeingLayout loading view={view}>
+      <TabsContent value={view} className="min-h-0">
         <span role="status" className="sr-only">
           {m.dyeing_recipes_loading()}
         </span>
-        <ToolWorkspaceLoading layout="index" />
+        <ToolWorkspaceLoading layout={view === "color" ? "index" : "balanced"} />
       </TabsContent>
     </DyeingLayout>
   );

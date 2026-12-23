@@ -4,6 +4,7 @@ import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "../display/concept-icon";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import type { FertilizerIcons, projectFertilizerItem } from "@/features/fertilizer/data";
+import { fertilizerSearchFor } from "@/features/fertilizer/search";
 import {
   fertilizerEffectDescriptions,
   fertilizerEffectLabels,
@@ -43,7 +44,11 @@ function IngredientUses({ ingredient, icons }: { ingredient: Ingredient; icons: 
             {fertilizerEffectLabels[effect]} +{ingredient.effects[effect]}
           </span>
         ))}
-      <Link to="/fertilizer" search={{ itemId: ingredient.itemId }} className="inline-link">
+      <Link
+        to="/fertilizer"
+        search={fertilizerSearchFor([{ itemId: ingredient.itemId, count: 1 }])}
+        className="inline-link"
+      >
         {m.fertilize_with_item()}
       </Link>
     </div>

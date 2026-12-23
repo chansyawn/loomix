@@ -10,8 +10,7 @@ import { emptyQuery } from "./search";
 import type { FurnitureSearch } from "./search";
 import { furnitureTableColumns } from "./table-columns";
 import { listPresentation } from "./list-presentation";
-
-type SearchUpdate = FurnitureSearch | ((previous: FurnitureSearch) => FurnitureSearch);
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 
 export function FurniturePage({
   data,
@@ -20,7 +19,7 @@ export function FurniturePage({
 }: {
   data: FurnitureList;
   search: FurnitureSearch;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onSearchChange: ListSearchChange<FurnitureSearch>;
 }) {
   return (
     <OmnidexList

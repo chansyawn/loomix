@@ -213,11 +213,11 @@ test("星海分享链接只记录主动选择的区域和星屿，地图布局�
 });
 test("星海跨区定位后切换布局再返回地图，分享地址保持一致", () => {
   const router = createRouter({ routeTree, history: createMemoryHistory() });
-  const regions = [{ id: 1 }, { id: 2 }];
+  const data = { regions: [{ id: 1 }, { id: 2 }], islets: [{ id: 23, regions: [{ id: 2 }] }] };
   const initial = "?mapRegion=2&islet=23";
   const search = starseaSearchSchema.parse(defaultParseSearch(initial));
-  const table = updateStarseaSearch(resolveStarseaSearch(regions, search), { layout: "table" });
-  const map = updateStarseaSearch(resolveStarseaSearch(regions, table), { layout: "map" });
+  const table = updateStarseaSearch(resolveStarseaSearch(data, search), { layout: "table" });
+  const map = updateStarseaSearch(resolveStarseaSearch(data, table), { layout: "map" });
   expect(router.buildLocation({ to: "/starsea", search: map }).searchStr).toBe(initial);
 });
 test("切换布局替换当前记录，切换页签保留布局，后退恢复原页签查询", async () => {

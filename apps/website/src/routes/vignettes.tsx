@@ -25,7 +25,7 @@ function VignettesRoute() {
       entries={usePageView(Route.useLoaderData())}
       search={search}
       onChange={(patch, replace) =>
-        void navigate(listNavigation(search, (previous) => ({ ...previous, ...patch }), replace))
+        void navigate(listNavigation(search, { ...search, ...patch }, replace))
       }
     />
   );

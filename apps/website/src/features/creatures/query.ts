@@ -1,8 +1,12 @@
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
-import { acceptedValues, createFilterCounter } from "@/features/omnidex/filters/filter-counts";
-import { choiceOptions, filterValues } from "@/features/omnidex/filters/filter-types";
+import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
+import {
+  choiceOptions,
+  filterValues,
+  resolveFilterQuery,
+} from "@/features/omnidex/filters/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import type { CreatureItem, CreatureSeries } from "./model.ts";
 import { indexMembership } from "@/features/omnidex/data/membership";
@@ -84,20 +88,16 @@ export function filterGroups(data: CreaturesData): FilterGroup<FilterKey>[] {
     },
   ];
 }
-export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery) {
+export function queryCreatures(data: CreaturesData, view: View, search: ViewQuery) {
   const memberships = indexMembership(data.series, (group) => group.creatureIds);
-  const matchesName = createNameMatcher(query.q);
   const rows: (CreatureItem | CreatureSeries)[] = view === "items" ? data.items : data.series;
   const groups = filterGroups(data).filter((group) => view === "items" || group.key === "rarities");
-  const options = (key: FilterKey) => groups.find((group) => group.key === key)?.options ?? [];
-  const counter = createFilterCounter<FilterKey>({
-    ...query,
-    categories: acceptedValues(query.categories, options("categories")),
-  });
+  const query = resolveFilterQuery(groups, search);
+  const matchesName = createNameMatcher(query.q);
+  const counter = createFilterCounter<FilterKey>(query);
   function condition(key: "seasons" | "times" | "weather", universal: string) {
-    const all = [...options(key).map((option) => option.value), ...query[key]].filter(
-      (value) => value !== missing,
-    );
+    const options = groups.find((group) => group.key === key)?.options ?? [];
+    const all = options.map((option) => option.value).filter((value) => value !== missing);
     return (raw: CreatureItem["activeTimes"]) => {
       const values = filterValues(raw, missing);
       return values.includes(universal) ? all : values;
@@ -127,6 +127,7 @@ export function queryCreatures(data: CreaturesData, view: View, query: ViewQuery
     members: (row) => ("creatureIds" in row ? row.creatureIds?.length : null),
   });
   return {
+    query,
     rows: filtered,
     total: filtered.length,
     groups: counter.groups(groups, filterKeys, ["seasons"]),

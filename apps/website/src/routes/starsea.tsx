@@ -25,20 +25,14 @@ export const Route = createFileRoute("/starsea")({
 
 function StarseaRoute() {
   const data = usePageView(Route.useLoaderData());
-  const search = resolveStarseaSearch(data.regions, Route.useSearch());
+  const search = resolveStarseaSearch(data, Route.useSearch());
   const navigate = Route.useNavigate();
   return (
     <StarseaListPage
       data={data}
       search={search}
       onChange={(patch, replace) =>
-        void navigate(
-          listNavigation(
-            search,
-            (previous) => updateStarseaSearch(resolveStarseaSearch(data.regions, previous), patch),
-            replace,
-          ),
-        )
+        void navigate(listNavigation(search, updateStarseaSearch(search, patch), replace))
       }
       onLocate={(region, islet) => void navigate(starseaMapNavigation(search, region, islet))}
     />

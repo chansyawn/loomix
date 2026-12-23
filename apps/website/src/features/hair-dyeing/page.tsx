@@ -8,27 +8,47 @@ import { DyeingGuide } from "./dyeing-guide";
 import { FlowerLookup } from "./flower-lookup";
 import { DyeingLayout } from "./layout";
 import type { HairDyeingData } from "./model";
-import { chooseRecipe } from "./selection";
+import { dyeingSearchFor, type DyeingSearch } from "./search";
+import {
+  defaultDyeSelection,
+  restoreDyeSelection,
+  type DyePreferences,
+  type DyeSelection,
+} from "./selection";
 
-export function DyeingPage({ data }: { data: HairDyeingData }) {
-  const [selection, setSelection] = useState(() => {
-    const initial =
-      data.availableRecipes.find((recipe) => recipe.kind === "pair") ?? data.availableRecipes[0];
-    return initial && chooseRecipe(data, initial);
-  });
-  if (!selection)
+export function DyeingPage({
+  data,
+  search,
+  onChange,
+}: {
+  data: HairDyeingData;
+  search: DyeingSearch;
+  onChange: (search: DyeingSearch) => void;
+}) {
+  const [preferences, setPreferences] = useState<DyePreferences>();
+  const initial = defaultDyeSelection(data);
+  if (!initial)
     return (
       <PageFrame title={m.nav_hair_dyeing()}>
         <PageEmpty title={m.list_empty({ title: m.nav_hair_dyeing() })} />
       </PageFrame>
     );
+  const selection = restoreDyeSelection(data, search.flowers, initial, preferences);
+  const select = (next: DyeSelection) => {
+    setPreferences({ preferred: next.preferred, recipes: next.recipes });
+    onChange(dyeingSearchFor(search.view, next, initial));
+  };
   return (
-    <DyeingLayout guide={<DyeingGuide data={data} selection={selection} />}>
+    <DyeingLayout
+      view={search.view}
+      onViewChange={(view) => onChange(dyeingSearchFor(view, selection, initial))}
+      guide={<DyeingGuide data={data} selection={selection} />}
+    >
       <TabsContent value="color" className="min-h-0">
-        <ColorLookup data={data} selection={selection} onChange={setSelection} />
+        <ColorLookup data={data} selection={selection} onChange={select} />
       </TabsContent>
       <TabsContent value="flower" className="min-h-0">
-        <FlowerLookup data={data} selection={selection} onChange={setSelection} />
+        <FlowerLookup data={data} selection={selection} onChange={select} />
       </TabsContent>
     </DyeingLayout>
   );

@@ -199,9 +199,12 @@ describe("plant catalog", () => {
     expect(ids(search({ galaxies: ["1751027780"] }).rows)).toEqual([1, 2]);
   });
 
-  it("matches overlapping memberships and ungrouped plants", () => {
+  it("系列归属不完整时忽略未开放的筛选值，保留有效系列", () => {
     expect(ids(search({ series: ["100", "101"] }).rows)).toEqual([1, 2]);
-    expect(ids(search({ series: [ungrouped] }).rows)).toEqual([]);
+    const invalid = search({ series: [ungrouped, "102", "999"] });
+    expect(invalid.query.series).toEqual([]);
+    expect(ids(invalid.rows)).toEqual(ids(items));
+    expect(search({ series: ["999", "101"] }).query.series).toEqual(["101"]);
     const groups = filterGroups(data).find((group) => group.key === "series")?.options;
     expect(groups).not.toContainEqual({ value: "102", label: "未定系列" });
     expect(groups).not.toContainEqual({ value: ungrouped, label: "未归入系列" });
@@ -247,7 +250,12 @@ describe("plant catalog", () => {
     const query = { ...emptyQuery(), flowerColors: ["20024"] };
     expect(ids(queryPlants(entries, "items", query).rows)).toEqual([5]);
     expect(ids(queryPlants(entries, "series", query).rows)).toEqual([105]);
-    expect(queryPlants(entries, "items", { ...query, flowerColors: ["20002"] }).total).toBe(0);
+    const withoutColor = queryPlants(entries, "items", { ...query, flowerColors: ["20002"] });
+    expect(withoutColor.query.flowerColors).toEqual([]);
+    expect(withoutColor.total).toBe(entries.items.length);
+    const empty = queryPlants(entries, "items", { ...query, q: "甜果" });
+    expect(empty.total).toBe(0);
+    expect(empty.query.flowerColors).toEqual(["20024"]);
     const groups = filterGroups(entries);
     expect(groups.find((group) => group.key === "flowerColors")?.options).toContainEqual({
       value: "20024",

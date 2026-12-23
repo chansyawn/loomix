@@ -6,8 +6,7 @@ import { emptyQuery } from "./search";
 import type { MiscellaneousSearch } from "./search";
 import { miscellaneousTableColumns } from "./table-columns";
 import { listPresentation } from "./list-presentation";
-
-type SearchUpdate = MiscellaneousSearch | ((previous: MiscellaneousSearch) => MiscellaneousSearch);
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 
 export function MiscellaneousPage({
   data,
@@ -16,7 +15,7 @@ export function MiscellaneousPage({
 }: {
   data: ReturnType<typeof projectMiscellaneous>;
   search: MiscellaneousSearch;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onSearchChange: ListSearchChange<MiscellaneousSearch>;
 }) {
   return (
     <OmnidexList

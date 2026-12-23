@@ -29,7 +29,10 @@ test("星海的名称查询、区域和排序可通过 URL 还原", () => {
         sort: "name-desc",
       };
       const parsed = starseaSearchSchema.parse(defaultParseSearch(defaultStringifySearch(search)));
-      expect(resolveStarseaSearch(regions, parsed)).toEqual({ ...search, layout: "map" });
+      expect(resolveStarseaSearch({ regions, islets: [] }, parsed)).toEqual({
+        ...search,
+        layout: "map",
+      });
     }
   }
 });
@@ -38,7 +41,7 @@ test("无效或未知区域回到全部，保留合法关键词和排序", () =>
   const regions = [{ id: 1 }];
   for (const query of ["?region=-1", "?region=2", "?region=invalid", "?region=1.5"]) {
     const search = starseaSearchSchema.parse(defaultParseSearch(`${query}&q=xy&sort=name-asc`));
-    expect(resolveStarseaSearch(regions, search)).toEqual({
+    expect(resolveStarseaSearch({ regions, islets: [] }, search)).toEqual({
       ...starseaSearchDefaults,
       q: "xy",
       sort: "name-asc",
@@ -53,9 +56,9 @@ test("无效或未知区域回到全部，保留合法关键词和排序", () =>
 });
 
 test("星屿定位独立于区域筛选，切换视图保留定位，更改筛选时清除", () => {
-  const regions = [{ id: 1 }, { id: 2 }];
+  const data = { regions: [{ id: 1 }, { id: 2 }], islets: [{ id: 28, regions: [{ id: 2 }] }] };
   const search = starseaSearchSchema.parse(defaultParseSearch("?mapRegion=2&islet=28&q=铁矿石"));
-  expect(resolveStarseaSearch(regions, search)).toMatchObject({
+  expect(resolveStarseaSearch(data, search)).toMatchObject({
     region: null,
     mapRegion: 2,
     islet: 28,
@@ -69,7 +72,10 @@ test("星屿定位独立于区域筛选，切换视图保留定位，更改筛�
     expect(next.islet).toBeUndefined();
     expect(next.mapRegion).toBeUndefined();
   }
-  expect(resolveStarseaSearch(regions, { ...search, region: 1 }).mapRegion).toBeUndefined();
-  expect(resolveStarseaSearch(regions, { ...search, mapRegion: 3 }).mapRegion).toBeUndefined();
+  const other = resolveStarseaSearch(data, { ...search, region: 1 });
+  expect(other.mapRegion).toBeUndefined();
+  expect(other.islet).toBeUndefined();
+  expect(resolveStarseaSearch(data, { ...search, mapRegion: 3 }).mapRegion).toBeUndefined();
+  expect(resolveStarseaSearch(data, { ...search, islet: 999 }).islet).toBeUndefined();
   expect(starseaSearchSchema.parse({ islet: -1 }).islet).toBeUndefined();
 });

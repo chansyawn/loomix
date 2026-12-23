@@ -5,8 +5,7 @@ import type { DishesTab } from "./data";
 import { emptyQuery, type DishesSearch } from "./search";
 import { DishResults } from "./dish-results";
 import { title, tabs } from "./list-presentation";
-
-type SearchUpdate = DishesSearch | ((previous: DishesSearch) => DishesSearch);
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 
 export function DishesPage({
   data,
@@ -15,10 +14,8 @@ export function DishesPage({
 }: {
   data: DishesTab;
   search: DishesSearch;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onSearchChange: ListSearchChange<DishesSearch>;
 }) {
-  const update = (patch: Partial<DishesSearch>, replace?: boolean) =>
-    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
   return (
     <ListPage
       layout={search.layout}
@@ -30,11 +27,11 @@ export function DishesPage({
       {data.view === "ingredients" ? (
         <IngredientsBrowser
           data={restoreIngredientBrowse(data)}
-          query={search}
-          onQueryChange={update}
+          search={search}
+          onSearchChange={onSearchChange}
         />
       ) : (
-        <DishResults data={data} search={search} onQueryChange={update} />
+        <DishResults data={data} search={search} onSearchChange={onSearchChange} />
       )}
     </ListPage>
   );

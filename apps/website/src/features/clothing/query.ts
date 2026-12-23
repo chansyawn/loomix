@@ -1,8 +1,12 @@
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
-import { acceptedValues, createFilterCounter } from "@/features/omnidex/filters/filter-counts";
-import { choiceOptions, filterValues } from "@/features/omnidex/filters/filter-types";
+import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
+import {
+  choiceOptions,
+  filterValues,
+  resolveFilterQuery,
+} from "@/features/omnidex/filters/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import type { FilterGroup } from "@/features/omnidex/filters/filter-panel";
@@ -66,18 +70,13 @@ export function filterGroups(data: ClothingData, view: View): FilterGroup<Filter
   }
   return groups;
 }
-export function queryClothing(data: ClothingData, view: View, query: ViewQuery) {
+export function queryClothing(data: ClothingData, view: View, search: ViewQuery) {
   const memberships =
     view === "items" ? indexMembership(data.outfits, (set) => set.componentIds) : null;
-  const matchesName = createNameMatcher(query.q);
   const groups = filterGroups(data, view);
-  const counter = createFilterCounter<FilterKey>({
-    ...query,
-    categories: acceptedValues(
-      query.categories,
-      groups.find((group) => group.key === "categories")?.options ?? [],
-    ),
-  });
+  const query = resolveFilterQuery(groups, search);
+  const matchesName = createNameMatcher(query.q);
+  const counter = createFilterCounter<FilterKey>(query);
   const rows = data[view].filter((row) => {
     if (!matchesName(row)) return false;
     const rarities = [row.rarity === null ? missing : String(row.rarity)];
@@ -98,5 +97,5 @@ export function queryClothing(data: ClothingData, view: View, query: ViewQuery) 
   sortRecords(rows, query.sort, {
     members: (row) => ("componentIds" in row ? row.componentIds?.length : null),
   });
-  return { rows, total: rows.length, groups: counter.groups(groups, filterKeys) };
+  return { query, rows, total: rows.length, groups: counter.groups(groups, filterKeys) };
 }

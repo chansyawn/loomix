@@ -6,13 +6,16 @@ import { dyeFlowerQuantity, emptyHairDyeing, type HairDyeing } from "@loomix/sch
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { buildHairDyeingData } from "./model";
 import { candidateShades, flowerDyeingResults, flowerDyeingUses } from "./query";
+import { dyeingSearchFor, dyeingSearchSchema } from "./search";
 import {
   chooseFlower,
   chooseRecipe,
+  defaultDyeSelection,
   flowerChoices,
   recipeForFlowers,
   recipeKey,
   recipeTags,
+  restoreDyeSelection,
 } from "./selection";
 
 const group = (id: number, name: string): HairDyeing["colorGroups"][number] => ({
@@ -115,6 +118,35 @@ const lily = dyeing.flowersById.get(1)!;
 const purple = dyeing.flowersById.get(2)!;
 const yellow = dyeing.flowersById.get(3)!;
 const green = dyeing.flowersById.get(4)!;
+
+test("染发链接还原查法、花位顺序和单花，默认配方省略花材", () => {
+  const initial = defaultDyeSelection(dyeing)!;
+  expect(dyeingSearchFor("color", initial, initial)).toEqual({ view: "color", flowers: [] });
+  for (const flowers of [[purple.id, green.id], [green.id, purple.id], [purple.id]]) {
+    const search = dyeingSearchSchema.parse({ view: "flower", flowers });
+    const selection = restoreDyeSelection(dyeing, search.flowers, initial);
+    expect(dyeingSearchFor(search.view, selection, initial)).toEqual({ view: "flower", flowers });
+    expect(selection.recipe).toEqual(recipeForFlowers(dyeing, selection.first, selection.second));
+  }
+});
+
+test("染发丢弃未知或重复鲜花，无法配对时保留可用的单花", () => {
+  const initial = defaultDyeSelection(dyeing)!;
+  const search = dyeingSearchSchema.parse({
+    view: "unknown",
+    flowers: [null, -1, 999, purple.id, false, purple.id, 2.5],
+  });
+  expect(search).toEqual({ view: "color", flowers: [999, purple.id] });
+  expect(restoreDyeSelection(dyeing, search.flowers, initial)).toMatchObject({
+    first: purple,
+    second: undefined,
+  });
+  expect(restoreDyeSelection(dyeing, [green.id, yellow.id], initial)).toMatchObject({
+    first: green,
+    second: undefined,
+  });
+  expect(restoreDyeSelection(dyeing, [999], initial)).toBe(initial);
+});
 
 test("按花名或本地化匹配色搜索，不能搭配的鲜花排在最后", () => {
   const localized = { ...dyeing, colorLabels: new Map(dyeing.colorLabels).set("紫色", "Violet") };

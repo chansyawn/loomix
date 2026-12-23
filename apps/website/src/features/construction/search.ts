@@ -3,8 +3,13 @@ import { stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
 import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import { acceptedValues, createFilterCounter } from "@/features/omnidex/filters/filter-counts";
-import { choiceOptions, filterValues } from "@/features/omnidex/filters/filter-types";
+import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
+import {
+  choiceOptions,
+  filterValues,
+  resolveFilterQuery,
+  type FilterGroup,
+} from "@/features/omnidex/filters/filter-types";
 import { filterList, missing, rarityList } from "@/features/omnidex/filters/search-fields";
 import { rarityNames } from "@/features/omnidex/display/rarity";
 import { searchTerm } from "@/features/wiki-pages/list-page/search";
@@ -34,11 +39,21 @@ export function queryConstruction(entries: Pattern[], search: ConstructionSearch
   const shops = entries.map((entry) =>
     entry.shops.map((shop) => ({ value: shop.id, label: shop.name })),
   );
-  const shopOptions = choiceOptions(shops, missing);
-  const counter = createFilterCounter<"rarities" | "shops">({
-    rarities: search.rarities,
-    shops: acceptedValues(search.shops, shopOptions),
-  });
+  const groups: FilterGroup<"rarities" | "shops">[] = [
+    {
+      key: "rarities",
+      label: m.rarity(),
+      options: [
+        ...rarityNames.map((label, value) => ({ label: label(), value: String(value) })),
+        ...(entries.some((entry) => entry.rarity === null)
+          ? [{ label: m.missing(), value: missing }]
+          : []),
+      ],
+    },
+    { key: "shops", label: m.nav_shops(), options: choiceOptions(shops, missing) },
+  ];
+  const query = resolveFilterQuery(groups, search);
+  const counter = createFilterCounter<"rarities" | "shops">(query);
   const rows = entries.flatMap((entry, index) => {
     const direct = matches(entry);
     const match = direct ? undefined : entry.decals.find(matches);
@@ -53,18 +68,5 @@ export function queryConstruction(entries: Pattern[], search: ConstructionSearch
     return [{ ...entry, match }];
   });
   sortRecords(rows, search.sort);
-  const groups = counter.groups([
-    {
-      key: "rarities",
-      label: m.rarity(),
-      options: [
-        ...rarityNames.map((label, value) => ({ label: label(), value: String(value) })),
-        ...(entries.some((entry) => entry.rarity === null)
-          ? [{ label: m.missing(), value: missing }]
-          : []),
-      ],
-    },
-    { key: "shops", label: m.nav_shops(), options: shopOptions },
-  ]);
-  return { rows, groups, total: rows.length };
+  return { query, rows, groups: counter.groups(groups), total: rows.length };
 }

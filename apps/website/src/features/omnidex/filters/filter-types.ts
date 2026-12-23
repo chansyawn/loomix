@@ -76,12 +76,29 @@ export function summarizeFilterTreeSelection(
   return summary;
 }
 
+function acceptedValues(options: FilterOption[], selected: string[]) {
+  if (!selected.length) return selected;
+  const allowed = new Set(options.flatMap(selectableSubtreeValues));
+  return selected.filter((value) => allowed.has(value));
+}
+
+export function resolveFilterQuery<Key extends string, Query extends Record<Key, string[]>>(
+  groups: FilterGroup<Key>[],
+  query: Query,
+): Query {
+  const filters: Partial<Record<Key, string[]>> = {};
+  for (const group of groups) {
+    const selected = query[group.key];
+    if (selected.length) filters[group.key] = acceptedValues(group.options, selected);
+  }
+  return { ...query, ...filters };
+}
+
 export function filterSelectionValues<K extends string>(
   group: FilterGroup<K>,
   selected: string[],
 ): string[] {
-  const allowed = new Set(flattenFilterOptions(group.options).map((option) => option.value));
-  const valid = selected.filter((value) => allowed.has(value));
+  const valid = acceptedValues(group.options, selected);
   return group.tree && group.selectionMode !== "independent"
     ? summarizeFilterTreeSelection(group.options, valid)
     : valid;

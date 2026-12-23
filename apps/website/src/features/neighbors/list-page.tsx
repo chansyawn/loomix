@@ -10,22 +10,22 @@ import { neighborColumns, neighborsListPresentation } from "./list-presentation"
 import { NeighborCard } from "./neighbor-card";
 import { queryNeighbors } from "./query";
 import { neighborsSearchDefaults, type NeighborsSearch } from "./search";
-
-type SearchUpdate = NeighborsSearch | ((previous: NeighborsSearch) => NeighborsSearch);
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 export function NeighborsPage({
   data,
   birthdays,
-  search,
+  search: input,
   onSearchChange,
 }: {
   data: NeighborsData;
   birthdays: Partial<Record<number, string>>;
   search: NeighborsSearch;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onSearchChange: ListSearchChange<NeighborsSearch>;
 }) {
-  const { rows: results, counts, galaxy } = queryNeighbors(data, search);
+  const { rows: results, counts, galaxy } = queryNeighbors(data, input);
+  const search = { ...input, galaxy: galaxy ? input.galaxy : null };
   const update = (patch: Partial<NeighborsSearch>, replace = false) =>
-    void onSearchChange((previous) => ({ ...previous, ...patch }), replace);
+    void onSearchChange({ ...search, ...patch }, replace);
   const { sort, sorting, clear, clearFilters } = listControls(
     search,
     () => neighborsSearchDefaults,

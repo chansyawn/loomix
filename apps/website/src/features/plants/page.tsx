@@ -10,8 +10,7 @@ import { emptyQuery } from "./search";
 import type { PlantsSearch } from "./search";
 import { plantsTableColumns } from "./table-columns";
 import { listPresentation } from "./list-presentation";
-
-type SearchUpdate = PlantsSearch | ((previous: PlantsSearch) => PlantsSearch);
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 
 export function PlantsPage({
   data,
@@ -20,7 +19,7 @@ export function PlantsPage({
 }: {
   data: PlantsTab;
   search: PlantsSearch;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onSearchChange: ListSearchChange<PlantsSearch>;
 }) {
   const previews = useResource(
     data.view === "series" && search.layout === "grid" ? loadPlantSeriesPreviews : undefined,
