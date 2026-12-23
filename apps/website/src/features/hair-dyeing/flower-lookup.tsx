@@ -119,6 +119,7 @@ export function FlowerLookup({
             <h2 className="type-title">{m.dye_current_flowers()}</h2>
             <DyeFormula
               group={recipe.group}
+              showPlus={!!second}
               first={
                 <FlowerPosition
                   data={data}
@@ -164,7 +165,7 @@ export function FlowerLookup({
                       onClick={() =>
                         result.partners.length ? pick("second", result.group) : removeSecond()
                       }
-                      className="control-row flex min-h-12 shrink-0 items-center gap-2 rounded-xl px-2 py-1.5 text-start focus-visible:control-focus-inset"
+                      className="control-feedback relative flex min-h-12 shrink-0 items-center gap-2 rounded-xl px-2 py-1 text-start focus-visible:control-focus-inset"
                     >
                       <PairingRow result={result} data={data} />
                       <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />

@@ -2,33 +2,69 @@ import { useRef } from "react";
 import { m } from "@/paraglide/messages.js";
 import { ScrollButton } from "@/ui/components/scroll-button";
 import { scrollBehavior, useScrollEdges } from "@/ui/hooks/use-scroll-edges";
-import { tableScrollTarget } from "./table-geometry";
+import {
+  fitTableColumns,
+  maxFirstColumnPercent,
+  resizedTableOffset,
+  tableScrollTarget,
+} from "./table-geometry";
 import { scrollViewport } from "./use-scroll-geometry";
 
-function tableArea(controls: HTMLDivElement) {
+type TableColumns = readonly { width: number }[];
+
+function tableArea(controls: HTMLDivElement, columns: TableColumns) {
   const container = controls.parentElement;
   const table = container?.querySelector("table");
   const first = table?.tHead?.rows[0]?.cells[0];
   const viewport = scrollViewport(controls);
   if (!container || !table || !first || !viewport) return;
+  const [preferredFirst, ...widths] = columns.map(({ width }) => width);
+  const cells = table.querySelectorAll<HTMLTableColElement>("col:not(:first-child)");
+  const edge = controls.lastElementChild;
+  let previousWidth = 0;
+  let previousInset = 0;
+  let previousColumns: number[] = [];
   return {
     axis: "x" as const,
     container,
     viewport,
-    observe: [controls, table, first],
+    observe: [controls, table, first, ...(edge ? [edge] : [])],
     measure() {
-      const limit = table.offsetWidth - controls.offsetWidth;
+      const width = controls.clientWidth;
+      const inset = edge?.clientWidth ?? 0;
+      if (width !== previousWidth || inset !== previousInset) {
+        const available = width - Math.min(preferredFirst, (width * maxFirstColumnPercent) / 100);
+        const fitted = fitTableColumns(widths, available, inset);
+        const left = viewport.scrollLeft;
+        const atEnd = left + Math.max(width, previousWidth) >= table.offsetWidth - 1;
+        cells.forEach((column, index) => {
+          column.style.setProperty("--fitted-width", fitted.length ? `${fitted[index]}px` : "");
+        });
+        if (previousColumns.length && left > 1) {
+          viewport.scrollLeft = resizedTableOffset(
+            previousColumns,
+            fitted,
+            left,
+            available,
+            inset,
+            atEnd,
+          );
+        }
+        previousWidth = width;
+        previousInset = inset;
+        previousColumns = fitted;
+      }
       container.style.setProperty("--table-viewport-height", viewport.clientHeight + "px");
       container.style.setProperty("--table-first-width", first.offsetWidth + "px");
       container.style.setProperty("--table-heading-height", first.offsetHeight + "px");
-      return limit;
+      return table.offsetWidth - controls.offsetWidth;
     },
   };
 }
 
-export function TableScrollControls() {
+export function TableScrollControls({ columns }: { columns: TableColumns }) {
   const group = useRef<HTMLDivElement>(null);
-  useScrollEdges(group, tableArea);
+  useScrollEdges(group, (controls) => tableArea(controls, columns));
 
   function scrollColumns(direction: 1 | -1) {
     const controls = group.current;
@@ -47,17 +83,20 @@ export function TableScrollControls() {
   }
 
   return (
-    <div ref={group} className="table-scroll-controls">
-      <ScrollButton
-        direction="left"
-        label={m.table_scroll_left()}
-        onClick={() => scrollColumns(-1)}
-      />
-      <ScrollButton
-        direction="right"
-        label={m.table_scroll_right()}
-        onClick={() => scrollColumns(1)}
-      />
-    </div>
+    <>
+      <div ref={group} className="table-scroll-controls">
+        <ScrollButton
+          direction="left"
+          label={m.table_scroll_left()}
+          onClick={() => scrollColumns(-1)}
+        />
+        <ScrollButton
+          direction="right"
+          label={m.table_scroll_right()}
+          onClick={() => scrollColumns(1)}
+        />
+      </div>
+      <div data-table-mask="" aria-hidden="true" />
+    </>
   );
 }

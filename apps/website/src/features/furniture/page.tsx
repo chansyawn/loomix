@@ -46,5 +46,5 @@ export function FurniturePage({
 function furnitureSubtitle(row: Pick<FurnitureItem, "size" | "furnitureType">, sizeFirst: boolean) {
   const size = row.size && formatFurnitureSize(row.size);
   const type = row.furnitureType?.label;
-  return sizeFirst ? cardSubtitle(size, type) : cardSubtitle(type, size);
+  return sizeFirst ? cardSubtitle([size, type]) : cardSubtitle([type, size], "second");
 }

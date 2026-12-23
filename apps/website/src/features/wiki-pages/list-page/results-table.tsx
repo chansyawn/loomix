@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type FocusEvent, type ReactNode } from "react"
 import { Table, TableHeader } from "@/ui/components/table";
 import { anchorScrollTop } from "@/features/site-shell/page-scroll";
 import { TableScrollControls } from "./table-scroll";
+import { maxFirstColumnPercent } from "./table-geometry";
 import { listColumnWidths, type ListColumnMetadata } from "./table-columns";
 import { scrollViewport } from "./use-scroll-geometry";
 
@@ -12,8 +13,8 @@ function revealTableFocus({ currentTarget, target }: FocusEvent<HTMLDivElement>)
     target.matches(":focus-visible") &&
     currentTarget.contains(target)
   ) {
-    const heading = target.closest("thead th:not(:first-child)");
-    (heading ?? target).scrollIntoView({ block: "nearest", inline: "nearest" });
+    const cell = target.closest("th:not(:first-child), td:not(:first-child)");
+    (cell ?? target).scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 }
 
@@ -42,7 +43,7 @@ export function ResultsTable({
     width: typeof width === "number" ? width : widths[width],
     grow: width === "long",
   }));
-  const firstWidth = `min(${sizes[0]?.width ?? 0}px, 48cqw)`;
+  const firstWidth = `min(${sizes[0]?.width ?? 0}px, ${maxFirstColumnPercent}cqw)`;
   const available = `100cqw - ${firstWidth}`;
   const totalWidth = sizes.reduce((sum, column) => sum + column.width, 0);
   const flexibleColumns = sizes.filter((column) => column.grow).length;
@@ -63,7 +64,7 @@ export function ResultsTable({
       aria-label={regionLabel}
       tabIndex={label ? 0 : undefined}
     >
-      {label && <TableScrollControls />}
+      {label && <TableScrollControls columns={sizes} />}
       <Table
         containerProps={{ className: "overflow-visible" }}
         className="w-[100cqw]"
@@ -79,7 +80,9 @@ export function ResultsTable({
             const preferred = grow
               ? `max(${width}px, ${width}px + (100cqw - ${totalWidth}px) / ${flexibleColumns})`
               : `${width}px`;
-            return <col key={id} style={{ width: `min(${preferred}, ${limit})` }} />;
+            return (
+              <col key={id} style={{ width: `var(--fitted-width, min(${preferred}, ${limit}))` }} />
+            );
           })}
         </colgroup>
         <TableHeader className="sticky top-0 z-20">{header}</TableHeader>

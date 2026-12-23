@@ -7,32 +7,59 @@ import { groupForColors, type DyeGroup, type DyeRecipe, type FlowerDyeing } from
 import { candidateShades } from "./query";
 import { recipeTags } from "./selection";
 
-export function ShadeSamples({ group, className }: { group: DyeGroup; className?: string }) {
+export function ShadeSample({ color }: { color: string }) {
+  return (
+    <span
+      title={color}
+      className="aspect-square w-full max-w-6 rounded-full border border-border"
+      style={{ backgroundColor: color }}
+    />
+  );
+}
+
+export function ShadeSamples({
+  group,
+  className,
+  detailed = false,
+}: {
+  group: DyeGroup;
+  className?: string;
+  detailed?: boolean;
+}) {
   if (!group.swatches.length) return <span className="type-caption">{m.no_color_swatches()}</span>;
+  const shades = candidateShades(group);
   return (
     <span
       role="img"
-      aria-label={m.color_candidate_count({ count: group.swatches.length })}
+      aria-label={
+        detailed
+          ? shades
+              .map(({ color }, index) =>
+                m.group_swatch({ name: group.name, index: index + 1, color }),
+              )
+              .join(m.list_separator())
+          : m.color_candidate_count({ count: shades.length })
+      }
       className={cn(
         "grid h-6 w-full max-w-44 min-w-0 auto-cols-fr grid-flow-col place-items-center gap-0.5",
         className,
       )}
     >
-      {candidateShades(group).map(({ id, color }) => (
-        <span
-          key={id}
-          title={color}
-          className="aspect-square w-full max-w-6 rounded-full border border-border"
-          style={{ backgroundColor: color }}
-        />
+      {shades.map(({ id, color }) => (
+        <ShadeSample key={id} color={color} />
       ))}
     </span>
   );
 }
 
-export function GroupName({ group }: { group: DyeGroup }) {
+export function GroupName({ group, selectable }: { group: DyeGroup; selectable?: boolean }) {
   return (
-    <span className="flex min-w-0 items-center gap-1.5 type-name wrap-anywhere hyphens-auto">
+    <span
+      className={cn(
+        "flex min-w-0 items-center gap-1.5 type-name wrap-anywhere hyphens-auto",
+        selectable && "self-stretch rounded-xl bg-(--fill) px-2 py-1",
+      )}
+    >
       <SwatchFace
         shape="group"
         color={group.color}

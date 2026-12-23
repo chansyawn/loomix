@@ -127,7 +127,7 @@ export function ColorLookup({
               <button
                 key={target.id}
                 type="button"
-                className="control-row grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-2 rounded-xl px-2 py-1 text-start focus-visible:control-focus-inset"
+                className="control-feedback relative grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-2 rounded-xl pe-2 text-start focus-visible:control-focus-inset"
                 aria-pressed={target.id === group.id}
                 aria-haspopup={compact ? "dialog" : undefined}
                 onClick={() => {
@@ -138,7 +138,7 @@ export function ColorLookup({
                   showResult();
                 }}
               >
-                <GroupName group={target} />
+                <GroupName group={target} selectable />
                 <ShadeSamples group={target} className="justify-self-end" />
               </button>
             ))}

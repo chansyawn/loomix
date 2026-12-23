@@ -16,7 +16,7 @@ export function dishCardAttributes(
 ) {
   const strength = strengthText(item.strength);
   const difficulty = item.difficulty?.label;
-  return difficultyFirst ? cardSubtitle(difficulty, strength) : cardSubtitle(strength, difficulty);
+  return cardSubtitle(difficultyFirst ? [difficulty, strength] : [strength, difficulty]);
 }
 
 export function strengthText(strength: DishItem["strength"]): string | null {

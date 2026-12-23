@@ -112,17 +112,22 @@ export function DyeFormula({
   group,
   first,
   second,
+  showPlus = true,
 }: {
   group: DyeGroup;
   first: ReactNode;
   second?: ReactNode;
+  showPlus?: boolean;
 }) {
   return (
     <div className="@container/formula flex shrink-0 items-center justify-evenly gap-1 text-center">
       {first}
       {second && (
         <>
-          <PlusIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <PlusIcon
+            className={cn("size-4 shrink-0 text-muted-foreground", !showPlus && "invisible")}
+            aria-hidden="true"
+          />
           {second}
         </>
       )}

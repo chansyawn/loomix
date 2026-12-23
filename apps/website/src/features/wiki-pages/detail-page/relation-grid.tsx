@@ -46,6 +46,7 @@ export function RelationGrid({
     <DetailChapter
       id={id}
       title={title}
+      hint={hint}
       count={search ? `${filtered.length} / ${items.length}` : items.length}
       actions={
         hasActions
@@ -81,7 +82,6 @@ export function RelationGrid({
       }
     >
       <div className="grid min-w-0 gap-3">
-        {hint && <p className="type-caption text-muted-foreground">{hint}</p>}
         {Array.from(groups, ([id, entries]) => (
           <div key={id ?? "default"} className="grid min-w-0 gap-2">
             {entries[0]?.group?.label && (

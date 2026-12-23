@@ -9,7 +9,7 @@ import type { OmnidexEntrySummary } from "../data/entry";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { itemLocation, type ItemDestination } from "../entry-location";
 import { rarityNames } from "./rarity";
-import { cardSubtitle } from "./display-values";
+import type { CardSubtitle } from "./display-values";
 import { ResourceImage } from "@/features/resources/resource-image";
 
 const cardHeightRem = (showSubtitle: boolean) => (showSubtitle ? 10.75 : 9.5);
@@ -20,22 +20,20 @@ export function ItemDisplayCard({
   item,
   destination = itemLocation(item),
   subtitle,
-  subtitlePrefix,
   variant = "list",
   imageSize = "default",
 }: {
   item: ItemDestination & Pick<OmnidexEntrySummary, "name" | "image" | "rarity">;
   destination?: React.ComponentProps<typeof EntryLink>;
-  subtitle?: string | null;
-  subtitlePrefix?: string | null;
+  subtitle?: CardSubtitle | null;
   variant?: "list" | "member";
   imageSize?: "default" | "compact";
 }) {
   const { image, name, rarity } = item;
   const rarityName = rarity === null ? null : rarityNames[rarity]();
-  const detail = subtitle?.trim();
-  const prefix = subtitlePrefix !== detail ? subtitlePrefix : null;
-  const fullSubtitle = prefix ? cardSubtitle(prefix, detail) : detail;
+  const { primary, prefix, suffix } =
+    typeof subtitle === "object" && subtitle ? subtitle : { primary: subtitle?.trim() };
+  const fullSubtitle = [prefix, primary, suffix].filter(Boolean).join(" · ");
   const Title = variant === "member" ? "p" : "h2";
 
   return (
@@ -43,7 +41,7 @@ export function ItemDisplayCard({
       <EntryLink
         {...destination}
         className={`grid min-w-0 grid-cols-1 content-start rounded-2xl text-center ${cardLink}`}
-        style={variant === "list" ? { height: `${cardHeightRem(Boolean(detail))}rem` } : undefined}
+        style={variant === "list" ? { height: `${cardHeightRem(Boolean(primary))}rem` } : undefined}
       >
         <span aria-hidden="true" className={cn(stageClass, variant === "member" && "h-22")}>
           <span data-rarity={rarity} className={`item-display-base ${cardBloom}`} />
@@ -69,16 +67,20 @@ export function ItemDisplayCard({
         >
           <OverflowText>{name}</OverflowText>
         </Title>
-        {detail && (
+        {primary && (
           <span
-            className="mt-0.5 flex h-4.5 min-w-0 flex-row-reverse flex-wrap content-start justify-center overflow-hidden px-1 type-caption text-muted-foreground tabular-nums"
+            className={cn(
+              "mt-0.5 flex h-4.5 min-w-0 flex-wrap content-start justify-center overflow-hidden px-1 type-caption text-muted-foreground tabular-nums",
+              prefix && "flex-row-reverse",
+            )}
             data-overflow-text={fullSubtitle}
-            aria-hidden={!prefix && detail === rarityName}
+            aria-hidden={fullSubtitle === rarityName}
           >
             {prefix && <span className="shrink-0 whitespace-nowrap">{prefix} ·&nbsp;</span>}
             <span className="order-first max-w-full truncate" data-overflow-text={fullSubtitle}>
-              {detail}
+              {primary}
             </span>
+            {suffix && <span className="shrink-0 whitespace-nowrap">&nbsp;· {suffix}</span>}
           </span>
         )}
         {rarityName && (

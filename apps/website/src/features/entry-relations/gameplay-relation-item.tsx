@@ -23,7 +23,6 @@ type RelationContentProps = {
   media?: string | null | ReactElement;
   thumbnailSize?: "default" | "wide";
   note?: string;
-  metric?: { value: number; label: string };
   quantity?: number;
   rarity?: number | null;
   showRarity?: boolean;
@@ -44,8 +43,7 @@ export function GameplayRelationItem({
   ...props
 }: RelationItemProps) {
   const lines =
-    lineLimit ??
-    (layout === "primary" || (layout === "row" && !props.note && !props.metric) ? 2 : "all");
+    lineLimit ?? (layout === "primary" || (layout === "row" && !props.note) ? 2 : "all");
   const content = (
     <RelationContent {...props} layout={layout} lines={lines} linked={!!destination} />
   );
@@ -136,7 +134,6 @@ function RelationContent({
   media,
   thumbnailSize,
   note,
-  metric,
   quantity,
   rarity,
   showRarity,
@@ -147,7 +144,7 @@ function RelationContent({
   const rarityName = rarity == null ? undefined : rarityNames[rarity]();
   const inline = layout === "inline";
   const description = note && (
-    <span className={cn("type-caption text-muted-foreground", !inline && "block")}>
+    <span className={cn("type-caption text-muted-foreground tabular-nums", !inline && "block")}>
       {layout === "primary" && lines !== "all" ? (
         <OverflowText lines={1}>{note}</OverflowText>
       ) : (
@@ -199,15 +196,6 @@ function RelationContent({
         )}
         {!inline && description}
       </span>
-      {metric && (
-        <span
-          className="ml-auto shrink-0 type-body text-muted-foreground tabular-nums"
-          title={metric.label}
-        >
-          <span aria-hidden="true">{metric.value}</span>
-          <span className="sr-only">{metric.label}</span>
-        </span>
-      )}
       {quantity !== undefined && <RelationQuantity value={quantity} />}
       {rarityName && <span className="sr-only">{m.rarity_label({ rarity: rarityName })}</span>}
     </>

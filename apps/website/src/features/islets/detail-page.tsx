@@ -1,4 +1,14 @@
 import { m } from "@/paraglide/messages.js";
+import { InfoIcon } from "lucide-react";
+import { Button } from "@/ui/components/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/ui/components/popover";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import {
   DetailTitleMetadata,
@@ -17,6 +27,22 @@ import {
 } from "@/features/starsea/view";
 import { getLocale } from "@/paraglide/runtime.js";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
+
+function IsletCountHint() {
+  return (
+    <Popover>
+      <PopoverTrigger render={<Button size="sm" iconOnly aria-label={m.islet_exploration()} />}>
+        <InfoIcon />
+      </PopoverTrigger>
+      <PopoverContent>
+        <PopoverHeader>
+          <PopoverTitle>{m.islet_exploration()}</PopoverTitle>
+          <PopoverDescription>{m.islet_count_hint()}</PopoverDescription>
+        </PopoverHeader>
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
   const imageAspect = isletDetailImageAspect(islet.illustrated);
@@ -49,7 +75,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
       sections.push({
         id,
         title,
-        hint: m.islet_count_hint(),
+        hint: sections.length === 0 && <IsletCountHint />,
         relations: items.map((item) => ({
           key: item.id,
           name: item.name,
@@ -58,11 +84,12 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
           content: (
             <GameplayRelationItem
               name={item.name}
-              note={id === "specialties" ? (item.group?.label ?? undefined) : undefined}
-              metric={{
-                value: item.explorationCount,
-                label: m.islet_count({ count: item.explorationCount }),
-              }}
+              note={[
+                id === "specialties" && item.group?.label,
+                m.islet_count({ count: item.explorationCount }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
               rarity={item.rarity}
               media={cardFaceMedia(item.image, item.card?.face)}
               destination={relatedItemLocation(item)}

@@ -1,4 +1,4 @@
-import { displayValues } from "@/features/omnidex/display/display-values";
+import { cardSubtitle, displayValues } from "@/features/omnidex/display/display-values";
 import { stockCategoryLabel } from "./stock-category";
 import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
@@ -23,8 +23,7 @@ export function PlantsCard({
     return (
       <ItemDisplayCard
         item={item}
-        subtitlePrefix={detail ? category : null}
-        subtitle={detail ?? category ?? rarity}
+        subtitle={cardSubtitle([category, detail], "second") ?? rarity}
       />
     );
   }

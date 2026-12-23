@@ -44,6 +44,7 @@
 
 @utility table-region {
   --table-edge: --spacing(8);
+  --table-fade: --spacing(2);
   display: grid;
 
   & > *,
@@ -56,7 +57,7 @@
     padding-inline-end: calc(var(--table-edge) + --spacing(1));
   }
 
-  & thead th:not(:first-child) {
+  & :is(th, td):not(:first-child) {
     scroll-margin-inline-start: calc(var(--table-first-width) + var(--table-inset));
     scroll-margin-inline-end: calc(var(--table-edge) + var(--table-inset));
 
@@ -66,7 +67,8 @@
   }
 
   &::before,
-  &::after {
+  &::after,
+  & > [data-table-mask] {
     position: sticky;
     top: 0;
     align-self: start;
@@ -90,13 +92,17 @@
     );
   }
 
-  &[data-scroll-right]:not(:focus-visible, :has(:focus-visible))::before {
-    content: "";
+  &[data-scroll-right] > [data-table-mask] {
     inset-inline-end: 0;
     justify-self: end;
     z-index: 2;
-    width: --spacing(5);
-    background: linear-gradient(to right, transparent, var(--background));
+    width: calc(var(--table-edge) + var(--table-inset) + var(--table-fade));
+    background: linear-gradient(to right, transparent, var(--background) var(--table-fade));
+    pointer-events: auto;
+  }
+
+  & tbody td:not(:first-child) {
+    scroll-margin-top: var(--table-heading-height);
   }
 
   &:focus-visible {
@@ -139,7 +145,7 @@
     &::before {
       content: "";
       position: absolute;
-      inset: 0 0 0 --spacing(-3);
+      inset: 0 0 0 calc(-1 * var(--table-fade));
       pointer-events: none;
       border-radius: 0 var(--radius-lg) var(--radius-xl) 0;
       background: linear-gradient(to left, var(--muted) var(--table-edge), transparent);

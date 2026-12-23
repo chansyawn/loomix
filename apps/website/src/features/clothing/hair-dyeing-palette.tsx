@@ -4,6 +4,7 @@ import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/components/tabs";
 import type { HairDyeingRegion, HairDyeingSwatch } from "./hair-dyeing";
 import { SwatchFace } from "./swatch-face";
+import { ShadeSample, ShadeSamples } from "@/features/hair-dyeing/palette";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 
@@ -46,12 +47,7 @@ export function HairDyeingPalette({ regions }: { regions: HairDyeingRegion[] }) 
           {region.defaultSwatch && (
             <div className="mb-3 flex flex-wrap items-center gap-2 type-body wrap-anywhere">
               {m.default_color()}
-              <SwatchFace
-                shape="color"
-                color={region.defaultSwatch.color}
-                image={region.defaultSwatch.image}
-                material={region.defaultSwatch.kind !== "tint"}
-              />
+              <ColorPreview swatch={region.defaultSwatch} />
               <span className="text-muted-foreground">
                 {swatchDescription(region.defaultSwatch)}
               </span>
@@ -65,6 +61,20 @@ export function HairDyeingPalette({ regions }: { regions: HairDyeingRegion[] }) 
 }
 
 type DyeGroup = HairDyeingRegion["groups"][number];
+
+function ColorPreview({ swatch }: { swatch: HairDyeingSwatch }) {
+  return swatch.kind === "tint" ? (
+    <ShadeSample color={swatch.color} />
+  ) : (
+    <SwatchFace
+      shape="color"
+      className="size-8"
+      color={swatch.color}
+      image={swatch.image}
+      material
+    />
+  );
+}
 
 function DyeCost({ cost }: { cost: DyeGroup["unlockCost"] }) {
   if (cost === "unlisted") return m.materials_incomplete();
@@ -101,28 +111,25 @@ function HairDyeingRegionTable({ region }: { region: HairDyeingRegion }) {
         {
           label: m.color(),
           width: "32%",
-          render: (group) => (
-            <ul className="flex flex-wrap gap-1">
-              {group.swatches.map((swatch, index) => (
-                <li key={swatch.id}>
-                  <SwatchFace
-                    shape="color"
-                    className="size-8"
-                    color={swatch.color}
-                    image={swatch.kind === "tint" ? null : swatch.image}
-                    material={swatch.kind !== "tint"}
-                  />
-                  <span className="sr-only">
-                    {m.group_swatch({
-                      name: group.name,
-                      index: index + 1,
-                      color: swatchDescription(swatch),
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ),
+          render: (group) =>
+            group.swatches.every((swatch) => swatch.kind === "tint") ? (
+              <ShadeSamples group={group} detailed />
+            ) : (
+              <ul className="flex flex-wrap gap-1">
+                {group.swatches.map((swatch, index) => (
+                  <li key={swatch.id} className="flex size-8 items-center justify-center">
+                    <ColorPreview swatch={swatch} />
+                    <span className="sr-only">
+                      {m.group_swatch({
+                        name: group.name,
+                        index: index + 1,
+                        color: swatchDescription(swatch),
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ),
         },
         { label: m.unlock_cost(), render: (group) => <DyeCost cost={group.unlockCost} /> },
         { label: m.dye_cost(), render: (group) => <DyeCost cost={group.dyeCost} /> },

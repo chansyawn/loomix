@@ -17,7 +17,9 @@ export function IngredientCard({
     (tag) => tag.group === "ingredientCategories",
   );
   const category = tags.map((tag) => tag.name).join(m.list_separator());
-  const count = m.related_dish_count({ count: data.recipeCounts.get(item.id) ?? 0 });
-  const subtitle = showCountFirst ? cardSubtitle(count, category) : cardSubtitle(category, count);
+  const count = m.dish_count({ count: data.recipeCounts.get(item.id) ?? 0 });
+  const subtitle = showCountFirst
+    ? cardSubtitle([count, category])
+    : cardSubtitle([category, count], "second");
   return <ItemDisplayCard item={item} subtitle={subtitle} />;
 }

@@ -25,7 +25,7 @@ export type DetailSection = DetailHeading &
         content?: never;
         count?: never;
         relations: readonly RelationGridEntry[];
-        hint?: string;
+        hint?: ReactNode;
         layout?: "standard" | "members" | "uses" | "wideUses";
       }
   );
@@ -35,11 +35,13 @@ export function DetailChapter({
   title,
   count,
   link,
+  hint,
   actions,
   children,
 }: DetailHeading & {
   count?: ReactNode;
   link?: ChapterLink;
+  hint?: ReactNode;
   actions?: (scrollToHeading: () => void, contentId: string) => ReactNode;
   children: ReactNode;
 }) {
@@ -51,7 +53,7 @@ export function DetailChapter({
         contentId={contentId}
         heading={
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
-            <h2 id={headingId} className="min-w-0 flex-auto type-section wrap-anywhere">
+            <h2 id={headingId} className="min-w-0 type-section wrap-anywhere">
               <span className="journal-marker">{title}</span>
               {count !== undefined && (
                 <span
@@ -62,10 +64,11 @@ export function DetailChapter({
                 </span>
               )}
             </h2>
+            {hint}
             {link && (
               <Link
                 {...link.destination}
-                className="inline-flex min-h-8 max-w-full items-center inline-link type-body wrap-anywhere"
+                className="ms-auto inline-flex min-h-8 max-w-full items-center inline-link type-body wrap-anywhere"
               >
                 {link.label}
               </Link>

@@ -35,11 +35,11 @@ export function CreaturesPage({
         "classificationTags" in row ? (
           <ItemDisplayCard
             item={row}
-            subtitle={cardSubtitle(
+            subtitle={cardSubtitle([
               search.sort.includes("Size-") ? creatureSizeLabel(row.size) : null,
               displayValues(row.habitat),
               displayValues(row.activeTimes),
-            )}
+            ])}
           />
         ) : (
           <CreatureSeriesCard series={row} {...preview(row)} />

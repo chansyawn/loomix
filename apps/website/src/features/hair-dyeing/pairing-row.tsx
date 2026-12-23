@@ -59,7 +59,7 @@ export function PairingRow({ result, data }: { result: FlowerDyeingResult; data?
           })}
         </span>
       }
-      second={<GroupName group={group} />}
+      second={<GroupName group={group} selectable={!!data} />}
       third={<ShadeSamples group={group} />}
     />
   );

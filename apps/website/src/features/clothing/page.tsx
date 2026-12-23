@@ -50,10 +50,10 @@ export function ClothingPage({
                 : "slotName" in row
                   ? row.slotName
                   : "classificationTags" in row
-                    ? cardSubtitle(
+                    ? cardSubtitle([
                         row.classificationTags.at(-1)?.label,
                         "styles" in row ? displayValues(row.styles) : null,
-                      )
+                      ])
                     : null
             }
           />
