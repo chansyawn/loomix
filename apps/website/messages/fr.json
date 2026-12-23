@@ -353,8 +353,6 @@
   "today": "Aujourd’hui",
   "tomorrow": "Demain",
   "month_day": "{day}/{month}",
-  "loading_short": "Chargement…",
-  "load_failed": "Chargement impossible pour le moment",
   "candidate_islets": "Îlots où une rencontre est possible",
   "unknown_islets": "Les îlots de rencontre restent à confirmer dans les régions suivantes : {regions}",
   "missing_rarity": "Rareté indisponible",

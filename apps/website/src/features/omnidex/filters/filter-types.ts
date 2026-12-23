@@ -33,6 +33,13 @@ export type FilterGroup<K extends string> = {
   description?: string;
 };
 
+export function selectedFilterCount<Key extends string>(
+  query: Record<Key, string[]>,
+  keys: readonly Key[],
+) {
+  return keys.reduce((count, key) => count + query[key].length, 0);
+}
+
 export function flattenFilterOptions(options: FilterOption[]): FilterOption[] {
   return options.flatMap((option) => [option, ...flattenFilterOptions(option.children ?? [])]);
 }

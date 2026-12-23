@@ -353,8 +353,6 @@
   "today": "Bugün",
   "tomorrow": "Yarın",
   "month_day": "{day}.{month}",
-  "loading_short": "Yükleniyor…",
-  "load_failed": "Şu anda yüklenemiyor",
   "candidate_islets": "Karşılaşmanın mümkün olduğu adacıklar",
   "unknown_islets": "{regions} için olası adacıklar henüz doğrulanmadı",
   "missing_rarity": "Nadirlik mevcut değil",

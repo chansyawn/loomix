@@ -353,8 +353,6 @@
   "today": "Today",
   "tomorrow": "Tomorrow",
   "month_day": "{month}/{day}",
-  "loading_short": "Loading",
-  "load_failed": "Unable to load right now",
   "candidate_islets": "Possible encounter islets",
   "unknown_islets": "Possible islets not confirmed in {regions}",
   "missing_rarity": "Rarity unavailable",

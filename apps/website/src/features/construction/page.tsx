@@ -1,4 +1,3 @@
-import { useRouterState } from "@tanstack/react-router";
 import { PaintRollerIcon, StampIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { OmnidexList, type ListPresentation } from "@/features/omnidex/list";
@@ -55,15 +54,12 @@ function columns(view: ConstructionView) {
   return columns;
 }
 export function ConstructionLoading() {
-  const search = constructionSearch.parse(
-    useRouterState({ select: (state) => state.location.search }),
-  );
   return (
     <OmnidexListLoading
-      presentation={presentation(search.view)}
-      search={search}
-      columns={columns(search.view)}
-      selectedFilters={[...search.shops, ...search.rarities]}
+      schema={constructionSearch}
+      presentation={presentation}
+      columns={columns}
+      filterKeys={["shops", "rarities"]}
     />
   );
 }

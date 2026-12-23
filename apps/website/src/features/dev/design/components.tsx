@@ -37,7 +37,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import { Overlays } from "./overlays";
 import { OverflowExamples } from "./overflow";
 import { ScrollExamples } from "./scroll";
-import { Section } from "./section";
+import { DesignSections } from "./section";
 
 const variants = ["default", "primary", "destructive"] as const;
 const inputNames = "Input · SearchInput · Select";
@@ -46,7 +46,7 @@ function Actions({ size, disabled }: { size: ControlSize; disabled: boolean }) {
   const [layout, setLayout] = useState("grid");
   const [preview, setPreview] = useState<(typeof variants)[number]>("default");
   return (
-    <Section title="Button · ToggleGroup">
+    <>
       <div className="flex flex-wrap items-center gap-4">
         <ToggleGroup
           iconOnly
@@ -109,7 +109,7 @@ function Actions({ size, disabled }: { size: ControlSize; disabled: boolean }) {
           </div>
         ))}
       </div>
-    </Section>
+    </>
   );
 }
 
@@ -174,65 +174,61 @@ function Choices({ disabled, invalid }: { disabled: boolean; invalid: boolean })
   const [selected, setSelected] = useState([0]);
   const all = selected.length === rarityNames.length;
   return (
-    <Section title="Accordion · Checkbox">
-      <Accordion multiple defaultValue={["rarity"]} className="max-w-md">
-        <AccordionItem value="rarity">
-          <AccordionTrigger>
-            <AccordionTitle>{m.rarity()}</AccordionTitle>
-          </AccordionTrigger>
-          <AccordionContent>
-            <FieldSet>
-              <FieldLegend className="sr-only">{m.rarity()}</FieldLegend>
-              <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2">
+    <Accordion multiple defaultValue={["rarity"]} className="max-w-md">
+      <AccordionItem value="rarity">
+        <AccordionTrigger>
+          <AccordionTitle>{m.rarity()}</AccordionTitle>
+        </AccordionTrigger>
+        <AccordionContent>
+          <FieldSet>
+            <FieldLegend className="sr-only">{m.rarity()}</FieldLegend>
+            <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2">
+              <CheckboxField
+                checked={all}
+                indeterminate={!all && selected.length > 0}
+                disabled={disabled}
+                aria-invalid={invalid}
+                onCheckedChange={(checked) =>
+                  setSelected(checked ? rarityNames.map((_, index) => index) : [])
+                }
+              >
+                {m.scope_all()}
+              </CheckboxField>
+              {rarityNames.map((name, index) => (
                 <CheckboxField
-                  checked={all}
-                  indeterminate={!all && selected.length > 0}
+                  key={index}
+                  checked={selected.includes(index)}
                   disabled={disabled}
                   aria-invalid={invalid}
                   onCheckedChange={(checked) =>
-                    setSelected(checked ? rarityNames.map((_, index) => index) : [])
+                    setSelected(
+                      checked ? [...selected, index] : selected.filter((value) => value !== index),
+                    )
                   }
                 >
-                  {m.scope_all()}
+                  {name()}
                 </CheckboxField>
-                {rarityNames.map((name, index) => (
-                  <CheckboxField
-                    key={index}
-                    checked={selected.includes(index)}
-                    disabled={disabled}
-                    aria-invalid={invalid}
-                    onCheckedChange={(checked) =>
-                      setSelected(
-                        checked
-                          ? [...selected, index]
-                          : selected.filter((value) => value !== index),
-                      )
-                    }
-                  >
-                    {name()}
-                  </CheckboxField>
-                ))}
-              </FieldGroup>
-            </FieldSet>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="scope">
-          <AccordionTrigger>
-            <AccordionTitle>{m.search_scope()}</AccordionTitle>
-          </AccordionTrigger>
-          <AccordionContent keepMounted>
-            <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2">
-              <CheckboxField defaultChecked disabled={disabled} aria-invalid={invalid}>
-                {m.search_item()}
-              </CheckboxField>
-              <CheckboxField disabled={disabled} aria-invalid={invalid}>
-                {m.search_series()}
-              </CheckboxField>
+              ))}
             </FieldGroup>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    </Section>
+          </FieldSet>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="scope">
+        <AccordionTrigger>
+          <AccordionTitle>{m.search_scope()}</AccordionTitle>
+        </AccordionTrigger>
+        <AccordionContent keepMounted>
+          <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2">
+            <CheckboxField defaultChecked disabled={disabled} aria-invalid={invalid}>
+              {m.search_item()}
+            </CheckboxField>
+            <CheckboxField disabled={disabled} aria-invalid={invalid}>
+              {m.search_series()}
+            </CheckboxField>
+          </FieldGroup>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
 
@@ -242,7 +238,7 @@ export function Components() {
   const [invalid, setInvalid] = useState(false);
   const inputs = <Inputs size={size} disabled={disabled} invalid={invalid} />;
   return (
-    <>
+    <div className="flex min-w-0 flex-col gap-6">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <ToggleGroup
           aria-label={m.size()}
@@ -261,30 +257,64 @@ export function Components() {
           aria-invalid
         </CheckboxField>
       </div>
-      <Actions size={size} disabled={disabled} />
-      <Section title={inputNames}>
-        {inputs}
-        <Card>
-          <CardContent>{inputs}</CardContent>
-        </Card>
-      </Section>
-      <Choices disabled={disabled} invalid={invalid} />
-      <Section title="Badge">
-        <ul className="flex flex-wrap items-center gap-3">
-          <li>
-            <TagLink name="default" />
-          </li>
-          <li>
-            <Badge variant="primary">primary</Badge>
-          </li>
-          <li>
-            <TagLink name={m.nav_plants()} destination={{ to: "/plants" }} />
-          </li>
-        </ul>
-      </Section>
-      <ScrollExamples />
-      <Overlays description={inputNames}>{inputs}</Overlays>
-      <OverflowExamples />
-    </>
+      <DesignSections
+        sections={[
+          {
+            id: "actions",
+            title: "Button · ToggleGroup",
+            content: <Actions size={size} disabled={disabled} />,
+          },
+          {
+            id: "inputs",
+            title: inputNames,
+            content: (
+              <>
+                {inputs}
+                <Card>
+                  <CardContent>{inputs}</CardContent>
+                </Card>
+              </>
+            ),
+          },
+          {
+            id: "choices",
+            title: "Accordion · Checkbox",
+            content: <Choices disabled={disabled} invalid={invalid} />,
+          },
+          {
+            id: "badges",
+            title: "Badge",
+            content: (
+              <ul className="flex flex-wrap items-center gap-3">
+                <li>
+                  <TagLink name="default" />
+                </li>
+                <li>
+                  <Badge variant="primary">primary</Badge>
+                </li>
+                <li>
+                  <TagLink name={m.nav_plants()} destination={{ to: "/plants" }} />
+                </li>
+              </ul>
+            ),
+          },
+          {
+            id: "overlays",
+            title: "Dialog · Sheet · Popover · DropdownMenu · Tooltip",
+            content: <Overlays description={inputNames}>{inputs}</Overlays>,
+          },
+          {
+            id: "scroll",
+            title: "ScrollStrip · ScrollableMenu · ScrollButton · ZoomControls",
+            content: <ScrollExamples />,
+          },
+          {
+            id: "overflow",
+            title: "OverflowText · OverflowList · Card",
+            content: <OverflowExamples />,
+          },
+        ]}
+      />
+    </div>
   );
 }

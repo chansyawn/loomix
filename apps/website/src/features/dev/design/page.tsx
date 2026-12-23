@@ -29,25 +29,23 @@ export function DesignPage() {
       panel: <Patterns />,
     },
   ];
-  const view = tabs.find((tab) => tab.value === section)?.value ?? "theme";
+  const current = tabs.find((tab) => tab.value === section) ?? tabs[0]!;
   return (
     <PageFrame title={m.design_system()}>
       <PageTabs
         label={m.design_system()}
         tabs={tabs}
-        view={view}
+        view={current.value}
         onViewChange={(value) =>
           void navigate({
             to: ".",
-            search: (previous) => ({ ...previous, section: value === "theme" ? undefined : value }),
+            search: () => (value === "theme" ? {} : { section: value }),
           })
         }
       >
-        {tabs.map(({ value, panel }) => (
-          <TabsContent key={value} value={value}>
-            <div className="flex min-w-0 flex-col gap-6 pt-2">{panel}</div>
-          </TabsContent>
-        ))}
+        <TabsContent key={current.value} value={current.value} className="mt-2 min-w-0">
+          {current.panel}
+        </TabsContent>
       </PageTabs>
     </PageFrame>
   );

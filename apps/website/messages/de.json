@@ -353,8 +353,6 @@
   "today": "Heute",
   "tomorrow": "Morgen",
   "month_day": "{day}.{month}.",
-  "loading_short": "Wird geladen…",
-  "load_failed": "Derzeit nicht verfügbar",
   "candidate_islets": "Sterneninseln mit möglichen Begegnungen",
   "unknown_islets": "Mögliche Sterneninseln in {regions} sind noch nicht bestätigt",
   "missing_rarity": "Seltenheit nicht angegeben",

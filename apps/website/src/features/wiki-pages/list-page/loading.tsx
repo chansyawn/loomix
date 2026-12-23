@@ -10,7 +10,7 @@ import { ListToolbar, type ListToolbarProps } from "./toolbar";
 import type { GridLayout } from "./grid-layout";
 import { numericCellClass, type ListColumnMetadata } from "./table-columns";
 
-export function ResultsTableSkeleton({
+function ResultsTableSkeleton({
   columns,
   sort,
 }: {
@@ -46,38 +46,25 @@ export function ResultsTableSkeleton({
   );
 }
 
-export function ListLoading<V extends string>({
-  tabPlaceholder,
-  title,
-  tabs,
-  view,
-  grid,
-  card,
-  columns,
-  selectedFilters,
-  toolbar,
-}: {
-  tabPlaceholder?: boolean;
-  title?: string;
-  tabs?: PageTab<V>[];
-  view?: V;
+type ListPlaceholderProps = {
   grid?: GridLayout;
   card?: ReactNode;
   columns: readonly ListColumnMetadata[];
-  selectedFilters: readonly (string | number)[];
+  selectedCount: number;
   toolbar: ListToolbarProps;
-}) {
+};
+
+export function ListPlaceholder({
+  grid,
+  card,
+  columns,
+  selectedCount,
+  toolbar,
+}: ListPlaceholderProps) {
   return (
-    <ListPage
-      layout={toolbar.layout ?? "table"}
-      title={title ?? toolbar.title}
-      tabs={tabs}
-      tabPlaceholder={tabPlaceholder}
-      view={view}
-      loading
-    >
-      <ListToolbar {...toolbar} summary={{ total: null, selectedCount: selectedFilters.length }} />
-      <div aria-hidden="true" className="contents">
+    <>
+      <ListToolbar {...toolbar} summary={{ total: null, selectedCount }} />
+      <div inert className="contents [&_.scroll-arrow]:invisible">
         {toolbar.layout !== "grid" || !grid ? (
           <ResultsTableSkeleton columns={columns} sort={toolbar.sort} />
         ) : (
@@ -90,6 +77,32 @@ export function ListLoading<V extends string>({
           </div>
         )}
       </div>
+    </>
+  );
+}
+
+export function ListLoading<View extends string>({
+  tabPlaceholder,
+  title,
+  tabs,
+  view,
+  ...placeholder
+}: ListPlaceholderProps & {
+  tabPlaceholder?: boolean;
+  title?: string;
+  tabs?: PageTab<View>[];
+  view?: View;
+}) {
+  return (
+    <ListPage
+      layout={placeholder.toolbar.layout ?? "table"}
+      title={title ?? placeholder.toolbar.title}
+      tabs={tabs}
+      tabPlaceholder={tabPlaceholder}
+      view={view}
+      loading
+    >
+      <ListPlaceholder {...placeholder} />
     </ListPage>
   );
 }

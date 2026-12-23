@@ -16,7 +16,6 @@ import { Button } from "@/ui/components/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/ui/components/card";
 import { OverflowText } from "@/ui/components/overflow-text";
 import { SearchInput } from "@/ui/components/search-input";
-import { Section } from "./section";
 
 async function loadExamples() {
   const [{ rows, products }] = await Promise.all([
@@ -93,9 +92,9 @@ export function OverflowExamples() {
   const data = useResource(loadExamples);
   const examples = data?.status === "ready" ? data.value : undefined;
   return (
-    <Section title="OverflowText · OverflowList · Card">
+    <>
       {examples && <SeedCard rows={examples.rows} />}
-      <div className="flex flex-wrap items-start gap-6 text-sm">
+      <div className="flex flex-wrap items-start gap-6 type-body">
         {examples?.longest && (
           <div className="grid w-36 min-w-0 gap-1">
             <div className="w-20 type-name">
@@ -124,6 +123,6 @@ export function OverflowExamples() {
         )}
         {data?.status === "error" && <Button onClick={data.retry}>{m.reload()}</Button>}
       </div>
-    </Section>
+    </>
   );
 }

@@ -39,6 +39,8 @@ for (const locale of locales) {
     sitemapXml(urls) !== xml
   )
     throw new Error(`站点地图缺少页面或语言前缀不正确：${file}`);
+  if (urls.some((url) => url.startsWith(`${home}/dev/`)))
+    throw new Error(`站点地图包含开发页面：${file}`);
   for (const url of urls) {
     const asset = prerenderFile("GET", new URL(url));
     if (!asset) continue;

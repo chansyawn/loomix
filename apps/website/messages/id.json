@@ -353,8 +353,6 @@
   "today": "Hari ini",
   "tomorrow": "Besok",
   "month_day": "{day}/{month}",
-  "loading_short": "Memuat…",
-  "load_failed": "Tidak dapat dimuat sekarang",
   "candidate_islets": "Islet tempat pertemuan bisa terjadi",
   "unknown_islets": "Islet yang mungkin menjadi lokasi pertemuan di {regions} belum dikonfirmasi",
   "missing_rarity": "Kelangkaan tidak tersedia",

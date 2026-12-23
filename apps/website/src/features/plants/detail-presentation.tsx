@@ -70,12 +70,7 @@ function plantOrSeriesPresentation(
       : plantSeriesFields(detail.record);
   const sourceFields: DetailField[] = [];
   const resultFields: DetailField[] = summary.harvestCounts.length
-    ? [
-        quantityField(
-          m.label_harvest_count(),
-          m.harvest_times({ count: summary.harvestCounts.join(m.list_separator()) }),
-        ),
-      ]
+    ? [quantityField(m.label_harvest_count(), summary.harvestCounts.join(m.list_separator()))]
     : [];
   const sections: DetailSection[] = [];
   if (detail.kind === "item") {

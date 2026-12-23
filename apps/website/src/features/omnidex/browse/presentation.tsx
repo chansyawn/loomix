@@ -2,15 +2,15 @@ import { m } from "@/paraglide/messages.js";
 import { itemDisplayPresentation } from "../display/item-display-card";
 import { omnidexNameColumn } from "../table-columns";
 import { textColumn, textListColumn } from "@/features/wiki-pages/list-page/table-columns";
+import { sortOptions } from "./search";
 import { itemKindLabels } from "./kinds";
 import type { OmnidexBrowseRow } from "./data";
 
 export function omnidexListPresentation() {
   return {
-    toolbar: {
-      title: m.scope_all(),
-      searchLabel: m.item_search_name(),
-    },
+    title: m.scope_all(),
+    searchLabel: m.item_search_name(),
+    options: sortOptions(),
     ...itemDisplayPresentation(),
   };
 }

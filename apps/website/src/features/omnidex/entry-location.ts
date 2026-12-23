@@ -2,12 +2,11 @@ import { m } from "@/paraglide/messages.js";
 import type { CatalogCardKind } from "@loomix/schema/catalog";
 import { type CardReference } from "./cards/data";
 
-export const omnidexEntryPath = "/omnidex/$id";
 export const omnidexEntryRouteId = "/omnidex_/$id";
 export const dishRecipeAnchor = "dish-recipe";
 export const furnitureRecipesAnchor = "furniture-recipes";
 export const vignetteRequirementsAnchor = "vignette-requirements";
-export type GameplayAnchorKind = "slot" | "requirement" | "vignette-support" | "recipe";
+type GameplayAnchorKind = "slot" | "requirement" | "vignette-support" | "recipe";
 
 export function gameplayAnchor(kind: GameplayAnchorKind, id: number) {
   return `${kind}-${id}`;
@@ -38,7 +37,7 @@ export const sellPricesAnchor = "sell-prices";
 
 export function omnidexEntryLocation(entry: { id: number }) {
   return {
-    to: omnidexEntryPath as typeof omnidexEntryPath,
+    to: "/omnidex/$id" as const,
     params: { id: String(entry.id) },
     search: {},
   };
@@ -58,10 +57,6 @@ export function omnidexCardLocation(cardKind: CatalogCardKind, targetId: number)
   };
 }
 
-export function cardReferenceLocation({ kind, targetId }: CardReference) {
-  return omnidexCardLocation(kind, targetId);
-}
-
 export function houseLocation(neighborId: number) {
   return { to: "/neighbors/$id", params: { id: String(neighborId) }, hash: "house" } as const;
 }
@@ -69,7 +64,7 @@ export function houseLocation(neighborId: number) {
 export type ItemDestination = { id: number; card?: CardReference; houseNeighborId?: number };
 
 export function itemLocation(item: ItemDestination) {
-  if (item.card) return cardReferenceLocation(item.card);
+  if (item.card) return omnidexCardLocation(item.card.kind, item.card.targetId);
   if (item.houseNeighborId !== undefined) return houseLocation(item.houseNeighborId);
   return omnidexEntryLocation(item);
 }

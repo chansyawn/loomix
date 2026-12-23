@@ -17,15 +17,3 @@ export function Toggle({
     />
   );
 }
-
-export function TableToggle({ className, ...props }: TogglePrimitive.Props) {
-  return (
-    <Toggle
-      className={cn(
-        "flex h-auto min-h-8 w-full px-0 [--shape-radius:var(--radius-md)] focus-visible:control-focus-inset",
-        className,
-      )}
-      {...props}
-    />
-  );
-}

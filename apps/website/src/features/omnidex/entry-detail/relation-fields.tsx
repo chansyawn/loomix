@@ -32,20 +32,8 @@ export function collectionMembers(
 ): { fields: DetailField[]; sections: DetailSection[] } {
   const { group, anchor } = collectionLabels[kind];
   const title = m.group_members({ group });
-  const formatCount =
-    kind === "dish"
-      ? m.dish_count
-      : kind === "plant" || kind === "creature"
-        ? m.variety_count
-        : m.collection_size;
   return {
-    fields: [
-      quantityField(
-        m.label_about_members(),
-        items === null ? m.not_confirmed() : formatCount({ count: items.length }),
-        anchor,
-      ),
-    ],
+    fields: [quantityField(m.label_about_members(), items?.length ?? m.not_confirmed(), anchor)],
     sections: [
       items?.length
         ? memberSection(anchor, title, items)

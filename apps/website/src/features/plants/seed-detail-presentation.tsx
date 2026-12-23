@@ -28,9 +28,7 @@ export function seedDetailPresentation(
     detail.relatedPlants,
   );
   if (growth.kind === "crop" && growth.harvestCount !== null)
-    resultFields.unshift(
-      quantityField(m.label_harvest_count(), m.harvest_times({ count: growth.harvestCount })),
-    );
+    resultFields.unshift(quantityField(m.label_harvest_count(), growth.harvestCount));
   const sections: DetailSection[] = [
     {
       id: "plant-growth-heading",

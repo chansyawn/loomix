@@ -53,7 +53,7 @@ function ShopLoading() {
         query: search.q,
         filters: <ShopFiltersLoading fields={fields} />,
       }}
-      selectedFilters={fields.map((field) => search[field]).filter(Boolean)}
+      selectedCount={fields.filter((field) => search[field]).length}
       columns={shopColumns({
         hasPurchase: true,
         hasSell: id === "glennsGoods" || id === "neighborWardrobe",

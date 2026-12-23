@@ -353,8 +353,6 @@
   "today": "今日",
   "tomorrow": "明日",
   "month_day": "{month}月{day}日",
-  "loading_short": "読み込み中",
-  "load_failed": "現在読み込めません",
   "candidate_islets": "出会える可能性のあるスターランド",
   "unknown_islets": "{regions}で出会えるスターランドは未確認です",
   "missing_rarity": "レア度不明",

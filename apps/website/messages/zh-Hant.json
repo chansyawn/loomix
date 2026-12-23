@@ -353,8 +353,6 @@
   "today": "今天",
   "tomorrow": "明天",
   "month_day": "{month} 月 {day} 日",
-  "loading_short": "正在載入",
-  "load_failed": "暫時無法載入",
   "candidate_islets": "候選邂逅星嶼",
   "unknown_islets": "{regions}的候選星嶼尚未確認",
   "missing_rarity": "未提供稀有度",

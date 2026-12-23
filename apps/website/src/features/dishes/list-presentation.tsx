@@ -3,7 +3,8 @@ import { CarrotIcon, CookingPotIcon, LayersIcon } from "lucide-react";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import { wideCardPresentation } from "@/features/wiki-pages/list-page/wide-card";
 import { itemDisplayPresentation } from "@/features/omnidex/display/item-display-card";
-import type { DishView, View } from "./search";
+import { sortOptions, type View } from "./search";
+import { ingredientSortOptions } from "./ingredients/search";
 
 export const title = m.nav_dishes;
 export const tabs = (): PageTab<View>[] => [
@@ -11,10 +12,16 @@ export const tabs = (): PageTab<View>[] => [
   { value: "ingredients", label: m.ingredients(), icon: <CarrotIcon /> },
   { value: "series", label: m.dish_series(), icon: <LayersIcon /> },
 ];
-export function listPresentation(view: DishView) {
-  const searchLabel = view === "items" ? m.dish_search_name() : m.series_search_name();
+export function listPresentation(view: View) {
+  const ingredients = view === "ingredients";
   return {
-    searchLabel,
-    ...(view === "items" ? itemDisplayPresentation() : wideCardPresentation),
+    title: ingredients ? m.ingredients() : title(),
+    searchLabel: {
+      items: m.dish_search_name,
+      ingredients: m.ingredient_search,
+      series: m.series_search_name,
+    }[view](),
+    options: ingredients ? ingredientSortOptions() : sortOptions(view),
+    ...(view === "series" ? wideCardPresentation : itemDisplayPresentation()),
   };
 }

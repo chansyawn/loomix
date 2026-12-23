@@ -353,8 +353,6 @@
   "today": "Hoy",
   "tomorrow": "Mañana",
   "month_day": "{day}/{month}",
-  "loading_short": "Cargando…",
-  "load_failed": "No se puede cargar ahora",
   "candidate_islets": "Islastros donde puede darse el encuentro",
   "unknown_islets": "Aún no se han confirmado los posibles islastros de {regions}",
   "missing_rarity": "Rareza no disponible",

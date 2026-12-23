@@ -16,7 +16,7 @@ export function StarseaListLoading() {
   );
   const { layout } = search;
   const { toolbar, grid, card } = starseaListPresentation();
-  const selectedFilters = [search.region ?? "", search.scope].filter(Boolean);
+  const selectedCount = [search.region, search.scope].filter(Boolean).length;
   const controls = {
     ...toolbar,
     layoutToggle: <StarseaLayoutToggle layout={layout} />,
@@ -26,10 +26,7 @@ export function StarseaListLoading() {
   if (layout === "map") {
     return (
       <ListPage layout="grid" title={toolbar.title} loading>
-        <ListToolbar
-          {...controls}
-          summary={{ total: null, selectedCount: selectedFilters.length }}
-        />
+        <ListToolbar {...controls} summary={{ total: null, selectedCount }} />
         <div className="starsea-workspace">
           <Skeleton className="starsea-map-height" />
           <Skeleton className="h-48 @2xl/page:h-auto" />
@@ -39,7 +36,7 @@ export function StarseaListLoading() {
   }
   return (
     <ListLoading
-      selectedFilters={selectedFilters}
+      selectedCount={selectedCount}
       grid={grid}
       card={card}
       columns={isletColumns(search.region === null)}

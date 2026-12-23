@@ -353,8 +353,6 @@
   "today": "Hoje",
   "tomorrow": "Amanhã",
   "month_day": "{day}/{month}",
-  "loading_short": "Carregando…",
-  "load_failed": "Não é possível carregar agora",
   "candidate_islets": "Astroilhas onde pode ocorrer o encontro",
   "unknown_islets": "As possíveis astroilhas de {regions} ainda não foram confirmadas",
   "missing_rarity": "Raridade indisponível",

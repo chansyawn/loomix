@@ -2,8 +2,7 @@ import { useState } from "react";
 import { XIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { Badge } from "@/ui/components/badge";
-import { Button } from "@/ui/components/button";
-import { Empty, EmptyDescription } from "@/ui/components/empty";
+import { PickerEmpty } from "@/features/wiki-pages/page-states";
 import { SearchInput } from "@/ui/components/search-input";
 import type { DyeGroup, HairDyeingData, MatchedFlower } from "./model";
 import { ResultCount } from "./palette";
@@ -71,18 +70,13 @@ export function FlowerPicker({
           ))}
         </div>
       ) : (
-        <Empty>
-          <EmptyDescription>{m.no_matching_flowers()}</EmptyDescription>
-          <Button
-            size="sm"
-            onClick={() => {
-              setKeyword("");
-              onClearTarget();
-            }}
-          >
-            {m.clear_search_filters()}
-          </Button>
-        </Empty>
+        <PickerEmpty
+          message={m.no_matching_flowers()}
+          onClear={() => {
+            setKeyword("");
+            onClearTarget();
+          }}
+        />
       )}
     </>
   );

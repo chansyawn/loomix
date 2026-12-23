@@ -33,6 +33,27 @@ const initialChunks = [
   { name: "shared", tags: ["$initial" as const], minShareCount: 2 },
 ];
 
+const excludeDevPages: Plugin = {
+  name: "website-exclude-dev-pages",
+  apply: "build",
+  enforce: "pre",
+  transform: {
+    filter: { id: /\/src\/app\/styles\.css(?:\?|$)/, code: /@import\b/ },
+    handler(css) {
+      return `${css}\n@source not "../features/dev";`;
+    },
+  },
+  generateBundle(_, bundle) {
+    for (const output of Object.values(bundle)) {
+      if (output.type !== "chunk") continue;
+      const module = output.moduleIds.find((id) => id.includes("/src/features/dev/"));
+      if (module || output.code.includes("/dev/design")) {
+        this.error(`构建产物 ${output.fileName} 包含开发页面：${module ?? "/dev/design"}`);
+      }
+    }
+  },
+};
+
 const config = defineConfig(({ mode, command, isPreview }) => {
   return {
     envDir: false,
@@ -160,6 +181,7 @@ const config = defineConfig(({ mode, command, isPreview }) => {
         resources.source === "local" &&
           localResources(resources.directory, resources.resourceRoot, resources.packageId),
         paraglideVitePlugin(paraglideOptions),
+        excludeDevPages,
         tailwindcss(),
         mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
         tanstackStart({

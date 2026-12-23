@@ -48,7 +48,10 @@ export function ItemDisplayCard({
           {item.card ? (
             <CardFaceImage
               face={item.card.face}
-              className={cn(artworkClass, variant === "list" && "has-[img]:journal-sticker")}
+              className={cn(
+                artworkClass,
+                variant === "list" && "scale-85 rotate-15 has-[img]:journal-sticker",
+              )}
             />
           ) : (
             <ResourceImage

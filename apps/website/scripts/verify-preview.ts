@@ -38,6 +38,15 @@ export async function verifyPreview(
     new URL(target, preview).href !== new URL("/zh-hant", preview).href
   )
     throw new Error(`Preview / did not negotiate zh-Hant (HTTP ${negotiated.status})`);
+  const design = await request(new URL("/zh-hans/dev/design", preview), {
+    headers: { Accept: "text/html" },
+    signal: AbortSignal.timeout(30_000),
+    redirect: "manual",
+    cache: "no-store",
+  });
+  await design.body?.cancel();
+  if (design.status !== 404)
+    throw new Error(`预览环境的设计系统应返回 404，实际返回 ${design.status}`);
   const pages = locales.flatMap((locale) => {
     const pathname = `/${locale.toLowerCase()}`;
     return [

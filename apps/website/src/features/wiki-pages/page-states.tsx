@@ -12,15 +12,25 @@ import {
   EmptyTitle,
 } from "@/ui/components/empty";
 
-type PageMessage = { title: string; description?: string; action?: ReactNode; icon?: ReactNode };
+type MessageProps = { title: string; description?: string; action?: ReactNode; icon?: ReactNode };
 
-export function PageEmpty({ title, description, action, icon }: PageMessage) {
+function PageMessage({
+  title,
+  description,
+  action,
+  icon,
+  heading: Heading,
+  alert,
+}: MessageProps & { heading: "h1" | "h2"; alert?: boolean }) {
   return (
-    <Empty className="min-h-40">
+    <Empty
+      className={Heading === "h1" ? "min-h-80" : "min-h-40"}
+      role={alert ? "alert" : undefined}
+    >
       <EmptyHeader>
         {icon && <EmptyMedia variant="icon">{icon}</EmptyMedia>}
         <EmptyTitle>
-          <h2>{title}</h2>
+          <Heading>{title}</Heading>
         </EmptyTitle>
         {description && <EmptyDescription>{description}</EmptyDescription>}
       </EmptyHeader>
@@ -29,46 +39,51 @@ export function PageEmpty({ title, description, action, icon }: PageMessage) {
   );
 }
 
-export function PageNotFound({
-  title,
-  description,
-  action,
-}: {
-  title: string;
-  description?: string;
-  action: ReactNode;
-}) {
+export function PageEmpty(props: MessageProps) {
+  return <PageMessage heading="h2" {...props} />;
+}
+
+export function PickerEmpty({ message, onClear }: { message: string; onClear: () => void }) {
   return (
-    <Empty className="min-h-80">
-      <EmptyHeader>
-        <EmptyTitle>
-          <h1>{title}</h1>
-        </EmptyTitle>
-        {description && <EmptyDescription>{description}</EmptyDescription>}
-      </EmptyHeader>
-      <EmptyContent>{action}</EmptyContent>
+    <Empty>
+      <EmptyDescription>{message}</EmptyDescription>
+      <EmptyContent>
+        <Button onClick={onClear}>{m.clear_search_filters()}</Button>
+      </EmptyContent>
     </Empty>
   );
 }
 
+export function PageNotFound(props: { title: string; description?: string; action: ReactNode }) {
+  return <PageMessage heading="h1" {...props} />;
+}
+
 export function PageLoadError({ title }: { title: string }) {
   const router = useRouter();
+  return <LoadError title={title} heading="h1" retry={() => void router.invalidate()} />;
+}
+
+export function LoadError({
+  title,
+  heading,
+  retry,
+}: {
+  title: string;
+  heading: "h1" | "h2";
+  retry: () => void;
+}) {
   return (
-    <Empty role="alert" className="min-h-80">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <WifiOffIcon />
-        </EmptyMedia>
-        <EmptyTitle>
-          <h1>{title}</h1>
-        </EmptyTitle>
-        <EmptyDescription>{m.check_connection()}</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button variant="primary" onClick={() => void router.invalidate()}>
+    <PageMessage
+      heading={heading}
+      alert
+      title={title}
+      icon={<WifiOffIcon />}
+      description={m.check_connection()}
+      action={
+        <Button variant="primary" onClick={retry}>
           {m.reload()}
         </Button>
-      </EmptyContent>
-    </Empty>
+      }
+    />
   );
 }

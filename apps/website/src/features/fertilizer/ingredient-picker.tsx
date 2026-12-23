@@ -1,15 +1,16 @@
 import { m } from "@/paraglide/messages.js";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { PlusIcon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "@/features/omnidex/display/concept-icon";
 import { ItemSticker } from "@/features/omnidex/display/item-sticker";
 import { rarityNames } from "@/features/omnidex/display/rarity";
 import { MissingPrice, Money } from "@/features/shops/price-values";
-import { Button } from "@/ui/components/button";
+import { PickerEmpty } from "@/features/wiki-pages/page-states";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { SearchInput } from "@/ui/components/search-input";
+import { useScrollGeometry } from "@/features/wiki-pages/list-page/use-scroll-geometry";
 import { SortControl } from "@/features/wiki-pages/list-page/sort-control";
 import { ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
 import type { ListSort } from "@/features/wiki-pages/list-page/sort";
@@ -48,40 +49,43 @@ export function IngredientPicker({
   const counts = new Map(selected.map(({ itemId, count }) => [itemId, count]));
   return (
     <section
-      className="@container/toolbar flex min-h-0 min-w-0 flex-1 flex-col gap-2"
+      data-scroll-restoration-id="fertilizer-ingredients"
+      className="@container/toolbar -m-1 flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-1 pb-1 [@media(min-height:32rem)]:scroll-pt-24"
       aria-label={m.choose_ingredient()}
     >
-      <div className="flex shrink-0 items-center gap-2">
-        <SearchInput
-          className="flex-1"
-          placeholder={m.fertilizer_ingredient_search()}
-          ariaLabel={m.search_blend_ingredient()}
-          value={query}
-          onValueChange={setQuery}
-        />
-        <SortControl
-          label={m.ingredient_sort()}
-          value={sort}
-          options={ingredientSort.options()}
-          onChange={setSort}
-        />
-      </div>
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <ListChoiceToggle
-          label={m.ingredient_type()}
-          allLabel={m.scope_all()}
-          options={fertilizerEffects.map((value) => ({
-            value,
-            label: fertilizerEffectLabels[value],
-          }))}
-          value={filter}
-          onChange={(value) =>
-            setFilter(fertilizerEffects.find((effect) => effect === value) ?? "")
-          }
-        />
-        <span className="shrink-0 type-caption text-muted-foreground tabular-nums" role="status">
-          {m.variety_count({ count: results.length })}
-        </span>
+      <div className="top-0 z-10 -mx-1 flex shrink-0 flex-col gap-2 bg-background journal-paper px-1 pt-1 pb-2 outline outline-background [@media(min-height:32rem)]:sticky">
+        <div className="flex items-center gap-2">
+          <SearchInput
+            className="flex-1"
+            placeholder={m.fertilizer_ingredient_search()}
+            ariaLabel={m.search_blend_ingredient()}
+            value={query}
+            onValueChange={setQuery}
+          />
+          <SortControl
+            label={m.ingredient_sort()}
+            value={sort}
+            options={ingredientSort.options()}
+            onChange={setSort}
+          />
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <ListChoiceToggle
+            label={m.ingredient_type()}
+            allLabel={m.scope_all()}
+            options={fertilizerEffects.map((value) => ({
+              value,
+              label: fertilizerEffectLabels[value],
+            }))}
+            value={filter}
+            onChange={(value) =>
+              setFilter(fertilizerEffects.find((effect) => effect === value) ?? "")
+            }
+          />
+          <span className="shrink-0 type-caption text-muted-foreground tabular-nums" role="status">
+            {m.variety_count({ count: results.length })}
+          </span>
+        </div>
       </div>
       {results.length ? (
         <IngredientGrid
@@ -93,18 +97,13 @@ export function IngredientPicker({
           onChange={onChange}
         />
       ) : (
-        <div className="flex flex-col items-center gap-2 py-8 type-body text-muted-foreground">
-          {m.no_matching_ingredient()}
-          <Button
-            size="sm"
-            onClick={() => {
-              setQuery("");
-              setFilter("");
-            }}
-          >
-            {m.clear_search_filters()}
-          </Button>
-        </div>
+        <PickerEmpty
+          message={m.no_matching_ingredient()}
+          onClear={() => {
+            setQuery("");
+            setFilter("");
+          }}
+        />
       )}
     </section>
   );
@@ -125,19 +124,14 @@ function IngredientGrid({
 }) {
   "use no memo";
   // Virtual 实例是可变对象，每次渲染都需重新读取其可见范围。
-  const scroller = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const element = scroller.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+  const { container, geometry } = useScrollGeometry<HTMLDivElement>();
+  const { width = 0, scrollMargin = 0 } = geometry ?? {};
   const columns = Math.max(1, Math.floor((width + gap) / (minTileWidth + gap)));
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
     count: Math.ceil(results.length / columns),
-    getScrollElement: () => scroller.current,
+    getScrollElement: () => geometry?.scrollElement ?? null,
+    enabled: geometry !== null,
+    scrollMargin,
     estimateSize: () => tileHeight,
     gap,
     overscan: 4,
@@ -147,27 +141,26 @@ function IngredientGrid({
   const start = first ? first.index * columns : 0;
   const count = first ? rows.length * columns : initialTileCount;
   return (
-    <div ref={scroller} className="min-h-32 flex-1 overflow-y-auto rounded-2xl">
-      <div
-        className="grid content-start"
-        style={{
-          gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minTileWidth}px), 1fr))`,
-          gap,
-          height: first ? virtualizer.getTotalSize() : undefined,
-          paddingTop: first?.start,
-        }}
-      >
-        {results.slice(start, start + count).map((source) => (
-          <IngredientTile
-            key={source.id}
-            source={source}
-            icons={icons}
-            count={counts.get(source.id) ?? 0}
-            disabled={full}
-            onChange={onChange}
-          />
-        ))}
-      </div>
+    <div
+      ref={container}
+      className="grid shrink-0 content-start"
+      style={{
+        gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minTileWidth}px), 1fr))`,
+        gap,
+        height: first ? virtualizer.getTotalSize() : undefined,
+        paddingTop: first && first.start - scrollMargin,
+      }}
+    >
+      {results.slice(start, start + count).map((source) => (
+        <IngredientTile
+          key={source.id}
+          source={source}
+          icons={icons}
+          count={counts.get(source.id) ?? 0}
+          disabled={full}
+          onChange={onChange}
+        />
+      ))}
     </div>
   );
 }

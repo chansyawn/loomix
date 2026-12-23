@@ -353,8 +353,6 @@
   "today": "Сегодня",
   "tomorrow": "Завтра",
   "month_day": "{day}.{month}",
-  "loading_short": "Загрузка…",
-  "load_failed": "Не удается загрузить",
   "candidate_islets": "Островки, где возможна встреча",
   "unknown_islets": "Возможные островки в регионах {regions} ещё не подтверждены",
   "missing_rarity": "Редкость недоступна",

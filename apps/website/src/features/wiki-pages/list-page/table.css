@@ -72,7 +72,7 @@
     position: sticky;
     top: 0;
     align-self: start;
-    height: min(100%, var(--table-viewport-height));
+    height: min(100%, var(--table-viewport-height, 100svh));
     pointer-events: none;
   }
 

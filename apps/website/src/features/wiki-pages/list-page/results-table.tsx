@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, type FocusEvent, type ReactNode } from "react";
+import { ScriptOnce } from "@tanstack/react-router";
 import { Table, TableHeader } from "@/ui/components/table";
 import { anchorScrollTop } from "@/features/site-shell/page-scroll";
-import { TableScrollControls } from "./table-scroll";
+import { initialTableScript, TableScrollControls } from "./table-scroll";
 import { maxFirstColumnPercent } from "./table-geometry";
 import { listColumnWidths, type ListColumnMetadata } from "./table-columns";
 import { scrollViewport } from "./use-scroll-geometry";
@@ -58,13 +59,14 @@ export function ResultsTable({
   return (
     <div
       ref={container}
+      suppressHydrationWarning
       onFocus={revealTableFocus}
       className="table-region"
       role="region"
       aria-label={regionLabel}
       tabIndex={label ? 0 : undefined}
     >
-      {label && <TableScrollControls columns={sizes} />}
+      <TableScrollControls columns={sizes} />
       <Table
         containerProps={{ className: "overflow-visible" }}
         className="w-[100cqw]"
@@ -80,14 +82,16 @@ export function ResultsTable({
             const preferred = grow
               ? `max(${width}px, ${width}px + (100cqw - ${totalWidth}px) / ${flexibleColumns})`
               : `${width}px`;
-            return (
-              <col key={id} style={{ width: `var(--fitted-width, min(${preferred}, ${limit}))` }} />
-            );
+            const fallback = `min(${preferred}, ${limit})`;
+            return <col key={id} style={{ width: `var(--table-col-${index}, ${fallback})` }} />;
           })}
         </colgroup>
         <TableHeader className="sticky top-0 z-20">{header}</TableHeader>
         {children}
       </Table>
+      {import.meta.env.SSR && sizes.length > 2 && (
+        <ScriptOnce>{initialTableScript(sizes)}</ScriptOnce>
+      )}
     </div>
   );
 }

@@ -353,8 +353,6 @@
   "today": "오늘",
   "tomorrow": "내일",
   "month_day": "{month}월 {day}일",
-  "loading_short": "불러오는 중…",
-  "load_failed": "현재 불러올 수 없습니다",
   "candidate_islets": "이웃을 만날 수 있는 아일랜드",
   "unknown_islets": "{regions} 지역에서 이웃을 만날 수 있는 아일랜드는 아직 확인되지 않았습니다",
   "missing_rarity": "희귀도 정보 없음",

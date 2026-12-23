@@ -140,7 +140,7 @@ export function FlowerLookup({
                 />
               }
             />
-            <section className="flex min-h-40 flex-1 flex-col gap-2 border-t border-dashed pt-3">
+            <section className="flex min-h-40 flex-none flex-col gap-2 border-t border-dashed pt-3 [@media(min-height:32rem)]:flex-1">
               <h3 className="flex flex-wrap items-baseline justify-between gap-x-2 type-title wrap-anywhere">
                 {m.dye_flower_recipes({ name: first.name })}
                 <span className="type-caption text-muted-foreground tabular-nums">

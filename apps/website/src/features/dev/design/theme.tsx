@@ -5,8 +5,8 @@ import { appArtwork } from "@/features/site-shell/app-artwork";
 import { AppIcon } from "@/features/site-shell/app-icon";
 import { SiteMark } from "@/features/site-info/site-mark";
 import { m } from "@/paraglide/messages.js";
-import { Colors } from "./colors";
-import { Section } from "./section";
+import { Colors, ControlColors, useColors } from "./colors";
+import { DesignSections } from "./section";
 
 function Journal() {
   const plants = appArtwork("/plants");
@@ -30,7 +30,7 @@ function Journal() {
     {
       name: "journal-shape",
       sample: (
-        <div className="flex flex-wrap items-center justify-center gap-1 text-sm font-medium *:[--fill:var(--control-selected)]">
+        <div className="flex flex-wrap items-center justify-center gap-1 type-name *:[--fill:var(--control-selected)]">
           <span className="journal-shape grid size-8 place-items-center [--shape-radius:50%]">
             <SproutIcon className="size-4" aria-hidden="true" />
           </span>
@@ -91,21 +91,19 @@ function Journal() {
     },
   ];
   return (
-    <Section title={m.design_journal()}>
-      <div className="grid grid-cols-2 gap-4 @lg/page:grid-cols-3 @2xl/page:grid-cols-5">
-        {effects.map(({ name, sample }) => (
-          <figure
-            key={name}
-            className="flex min-w-0 flex-col items-center gap-2 text-center wrap-anywhere"
-          >
-            <div aria-hidden="true" className="grid min-h-18 min-w-0 place-items-center">
-              {sample}
-            </div>
-            <figcaption className="font-mono text-xs text-muted-foreground">{name}</figcaption>
-          </figure>
-        ))}
-      </div>
-    </Section>
+    <div className="grid grid-cols-2 gap-4 @lg/page:grid-cols-3 @2xl/page:grid-cols-5">
+      {effects.map(({ name, sample }) => (
+        <figure
+          key={name}
+          className="flex min-w-0 flex-col items-center gap-2 text-center wrap-anywhere"
+        >
+          <div aria-hidden="true" className="grid min-h-18 min-w-0 place-items-center">
+            {sample}
+          </div>
+          <figcaption className="font-mono text-xs text-muted-foreground">{name}</figcaption>
+        </figure>
+      ))}
+    </div>
   );
 }
 
@@ -121,38 +119,36 @@ function Typography() {
     ["type-body tabular-nums", "0123456789"],
   ];
   return (
-    <Section title={m.design_typography()}>
-      <dl className="grid items-baseline gap-x-10 gap-y-3 @3xl/page:grid-cols-2">
-        {samples.map(([style, example]) => (
-          <div
-            key={style}
-            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 wrap-anywhere @sm/page:flex-nowrap"
+    <dl className="grid items-baseline gap-x-10 gap-y-3 @3xl/page:grid-cols-2">
+      {samples.map(([style, example]) => (
+        <div
+          key={style}
+          className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 wrap-anywhere @sm/page:flex-nowrap"
+        >
+          <dt className="order-last shrink-0 font-mono text-xs text-muted-foreground">{style}</dt>
+          <dd className={style}>{example}</dd>
+        </div>
+      ))}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 type-body">
+        <dt className="order-last font-mono text-xs text-muted-foreground">inline-link</dt>
+        <dd>
+          <Link to="/plants" className="inline-link">
+            {m.nav_plants()}
+          </Link>
+        </dd>
+      </div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 type-body">
+        <dt className="order-last font-mono text-xs text-muted-foreground">inline-hint</dt>
+        <dd>
+          <QuoteTooltip
+            label={m.price_varies_hint()}
+            lines={[m.price_ingredient_formula(), m.price_dish_formula(), m.price_rounding()]}
           >
-            <dt className="order-last shrink-0 font-mono text-xs text-muted-foreground">{style}</dt>
-            <dd className={style}>{example}</dd>
-          </div>
-        ))}
-        <div className="flex flex-wrap items-baseline justify-between gap-2 type-body">
-          <dt className="order-last font-mono text-xs text-muted-foreground">inline-link</dt>
-          <dd>
-            <Link to="/plants" className="inline-link">
-              {m.nav_plants()}
-            </Link>
-          </dd>
-        </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-2 type-body">
-          <dt className="order-last font-mono text-xs text-muted-foreground">inline-hint</dt>
-          <dd>
-            <QuoteTooltip
-              label={m.price_varies_hint()}
-              lines={[m.price_ingredient_formula(), m.price_dish_formula(), m.price_rounding()]}
-            >
-              {m.price_varies()}
-            </QuoteTooltip>
-          </dd>
-        </div>
-      </dl>
-    </Section>
+            {m.price_varies()}
+          </QuoteTooltip>
+        </dd>
+      </div>
+    </dl>
   );
 }
 
@@ -167,41 +163,45 @@ function Geometry() {
     "rounded-3xl",
   ];
   return (
-    <Section title={m.design_geometry()}>
-      <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
-        <div className="flex flex-wrap gap-4">
-          {gaps.map((gap) => (
-            <div key={gap} className="flex flex-col items-center gap-2">
-              <div className={`flex ${gap}`}>
-                <span className="h-8 w-4 rounded-sm bg-muted" />
-                <span className="h-8 w-4 rounded-sm bg-muted" />
-              </div>
-              <code className="text-xs text-muted-foreground">{gap}</code>
+    <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+      <div className="flex flex-wrap gap-4">
+        {gaps.map((gap) => (
+          <div key={gap} className="flex flex-col items-center gap-2">
+            <div className={`flex ${gap}`}>
+              <span className="h-8 w-4 rounded-sm bg-muted" />
+              <span className="h-8 w-4 rounded-sm bg-muted" />
             </div>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {corners.map((corner) => (
-            <div key={corner} className="flex flex-col items-center gap-2">
-              <span className={`size-14 bg-muted ring-1 ring-border ring-inset ${corner}`} />
-              <code className="text-xs text-muted-foreground">
-                {corner.slice("rounded-".length)}
-              </code>
-            </div>
-          ))}
-        </div>
+            <code className="text-xs text-muted-foreground">{gap}</code>
+          </div>
+        ))}
       </div>
-    </Section>
+      <div className="flex flex-wrap gap-3">
+        {corners.map((corner) => (
+          <div key={corner} className="flex flex-col items-center gap-2">
+            <span className={`size-14 bg-muted ring-1 ring-border ring-inset ${corner}`} />
+            <code className="text-xs text-muted-foreground">{corner.slice("rounded-".length)}</code>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
 export function Theme() {
+  const colors = useColors();
   return (
-    <>
-      <Colors />
-      <Typography />
-      <Geometry />
-      <Journal />
-    </>
+    <DesignSections
+      sections={[
+        { id: "colors", title: m.design_colors(), content: <Colors colors={colors} /> },
+        {
+          id: "states",
+          title: m.design_control_states(),
+          content: <ControlColors colors={colors} />,
+        },
+        { id: "typography", title: m.design_typography(), content: <Typography /> },
+        { id: "geometry", title: m.design_geometry(), content: <Geometry /> },
+        { id: "journal", title: m.design_journal(), content: <Journal /> },
+      ]}
+    />
   );
 }

@@ -17,7 +17,7 @@ export function VignetteListLoading() {
   const { toolbar, choice, options, grid, card } = vignetteListPresentation();
   return (
     <ListLoading
-      selectedFilters={search.site ? [search.site] : []}
+      selectedCount={search.site ? 1 : 0}
       grid={grid}
       card={card}
       columns={vignetteColumns()}

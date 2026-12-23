@@ -1,20 +1,14 @@
 import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
-import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { listFilterChips } from "../filters/filter-chips";
-import { FilterPanel } from "../filters/filter-panel";
-import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { listControls } from "@/features/wiki-pages/list-page/sort";
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
+import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
+import { ItemDisplayCard } from "../display/item-display-card";
+import { OmnidexResults } from "../list";
 import { itemKindLabels } from "./kinds";
 import type { OmnidexBrowse } from "./data";
-import { ItemDisplayCard } from "../display/item-display-card";
 import { omnidexColumns, omnidexListPresentation } from "./presentation";
-import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { queryOmnidex } from "./query";
-import { emptyQuery, sortOptions } from "./search";
-import type { OmnidexSearch, OmnidexQuery } from "./search";
-import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
-import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
+import { emptyQuery, type OmnidexSearch } from "./search";
 
 export function OmnidexPage({
   data,
@@ -26,85 +20,46 @@ export function OmnidexPage({
   onSearchChange: ListSearchChange<OmnidexSearch>;
 }) {
   const result = queryOmnidex(data, search);
-  const { groups, query } = result;
-  const update = (patch: Partial<OmnidexQuery>, replace = false) =>
-    void onSearchChange({ ...query, ...patch }, replace);
-  const { layout } = query;
-  const { grid, toolbar, virtualCardSize } = omnidexListPresentation();
-  const { title } = toolbar;
-  const resultKey = JSON.stringify(query);
-  const { sort, sorting, clear, clearFilters } = listControls(
-    query,
-    emptyQuery,
-    sortOptions(),
-    update,
-  );
-  const chips = listFilterChips(groups, query, (key, values) => update({ [key]: values }));
-  const columns = omnidexColumns();
+  const { query } = result;
+  const presentation = omnidexListPresentation();
   return (
-    <ListPage layout={layout} title={title}>
-      <ListToolbar
-        summary={{ total: result.total, chips, onClear: clearFilters }}
-        {...toolbar}
-        query={query.q}
-        onQueryChange={(q, replace) => update({ q }, replace)}
-        sort={sort}
-        layout={layout}
-        onLayoutChange={(layout) => update({ layout })}
-        filters={
-          <FilterPanel
-            title={m.filter_title({ title })}
-            groups={groups}
-            query={query}
-            total={result.total}
-            selectedCount={chips.length}
-            onFilter={(key, values) => update({ [key]: values })}
-            onClear={clearFilters}
-            renderGroupControls={(group) =>
-              group.key === "tags" ? (
-                <ToggleGroup
-                  aria-label={m.tag_match_mode()}
-                  className="max-w-full flex-wrap"
-                  value={[query.tagMode]}
-                  onValueChange={([mode]) => {
-                    if (mode === "and" || mode === "or") update({ tagMode: mode });
-                  }}
-                >
-                  <ToggleGroupItem value="and">{m.match_all_tags()}</ToggleGroupItem>
-                  <ToggleGroupItem value="or">{m.match_any_tag()}</ToggleGroupItem>
-                </ToggleGroup>
-              ) : null
-            }
-          />
+    <ListPage layout={query.layout} title={presentation.title}>
+      <OmnidexResults
+        presentation={presentation}
+        label={presentation.title}
+        layout={query.layout}
+        onChange={(next, replace) => void onSearchChange(next, replace)}
+        emptyQuery={emptyQuery}
+        hasEntries={data.rows.length > 0}
+        result={result}
+        columns={omnidexColumns()}
+        emptyTitle={m.search_item()}
+        renderGroupControls={(group) =>
+          group.key === "tags" && (
+            <ToggleGroup
+              aria-label={m.tag_match_mode()}
+              className="max-w-full flex-wrap"
+              value={[query.tagMode]}
+              onValueChange={([mode]) => {
+                if (mode === "and" || mode === "or")
+                  void onSearchChange({ ...query, tagMode: mode });
+              }}
+            >
+              <ToggleGroupItem value="and">{m.match_all_tags()}</ToggleGroupItem>
+              <ToggleGroupItem value="or">{m.match_any_tag()}</ToggleGroupItem>
+            </ToggleGroup>
+          )
         }
+        renderCard={(record) => (
+          <ItemDisplayCard
+            item={record}
+            imageSize={
+              record.kind === "roadUnlock" || record.kind === "utilityItem" ? "compact" : "default"
+            }
+            subtitle={itemKindLabels[record.kind]()}
+          />
+        )}
       />
-      <div className="contents **:data-[slot=card-face]:scale-85 **:data-[slot=card-face]:rotate-15">
-        <ListResults
-          layout={layout}
-          resultKey={resultKey}
-          rows={result.rows}
-          columns={columns}
-          getRowId={(row) => String(row.id)}
-          label={m.table_title({ title })}
-          sorting={sorting}
-          grid={grid}
-          virtualCardSize={virtualCardSize}
-          renderCard={(record) => (
-            <ItemDisplayCard
-              item={record}
-              imageSize={
-                record.kind === "roadUnlock" || record.kind === "utilityItem"
-                  ? "compact"
-                  : "default"
-              }
-              subtitle={itemKindLabels[record.kind]()}
-            />
-          )}
-          empty={
-            <ListEmpty title={m.search_item()} onClear={data.rows.length ? clear : undefined} />
-          }
-        />
-      </div>
     </ListPage>
   );
 }

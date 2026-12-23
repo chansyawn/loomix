@@ -21,7 +21,7 @@ export function NeighborsLoading() {
   const { toolbar, choice, grid, card } = neighborsListPresentation();
   return (
     <ListLoading
-      selectedFilters={search.galaxy ? [search.galaxy] : []}
+      selectedCount={search.galaxy ? 1 : 0}
       grid={grid}
       card={card}
       columns={neighborColumns()}

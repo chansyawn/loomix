@@ -353,8 +353,6 @@
   "today": "Hôm nay",
   "tomorrow": "Ngày mai",
   "month_day": "{day}/{month}",
-  "loading_short": "Đang tải…",
-  "load_failed": "Không thể tải ngay bây giờ",
   "candidate_islets": "Đảo Sao có thể gặp hàng xóm",
   "unknown_islets": "Chưa xác nhận các Đảo Sao có thể gặp hàng xóm ở {regions}",
   "missing_rarity": "Chưa có thông tin về độ hiếm",

@@ -9,7 +9,6 @@ import { ScrollableMenu } from "@/ui/components/scrollable-menu";
 import { ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
 import { ScrollStrip } from "@/ui/components/scroll-strip";
 import { ZoomControls } from "@/ui/components/zoom-controls";
-import { Section } from "./section";
 
 function ZoomExample() {
   const [zoom, setZoom] = useState(1);
@@ -47,7 +46,7 @@ export function ScrollExamples() {
   const { title, items } = omnidexNavigation;
   const [category, setCategory] = useState("");
   return (
-    <Section title="ScrollStrip · ScrollableMenu · ScrollButton · ZoomControls">
+    <>
       <div className="flex max-w-64 flex-col gap-3">
         <ScrollStrip label={title} tabIndex={0} className="-mx-1">
           <div className="items-center gap-2">
@@ -92,6 +91,6 @@ export function ScrollExamples() {
         </div>
         <ZoomExample />
       </div>
-    </Section>
+    </>
   );
 }

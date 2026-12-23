@@ -12,6 +12,24 @@ import { scrollViewport } from "./use-scroll-geometry";
 
 type TableColumns = readonly { width: number }[];
 
+export function initialTableScript(columns: TableColumns) {
+  const [first, ...widths] = columns.map(({ width }) => width);
+  return `(() => {
+    const region = document.currentScript.parentElement;
+    const controls = region.querySelector(".table-scroll-controls");
+    const width = controls.clientWidth;
+    const inset = controls.lastElementChild.clientWidth;
+    const available = width - Math.min(${first}, width * ${maxFirstColumnPercent} / 100);
+    const fitted = (${fitTableColumns.toString()})(${JSON.stringify(widths)}, available, inset);
+    if (!fitted.length) return;
+    fitted.forEach((size, index) => region.style.setProperty("--table-col-" + (index + 1), size + "px"));
+    if (region.querySelector("table").offsetWidth > width + 1) {
+      region.dataset.scrollRight = "";
+      region.style.setProperty("--table-heading-height", region.querySelector("th").offsetHeight + "px");
+    }
+  })();`;
+}
+
 function tableArea(controls: HTMLDivElement, columns: TableColumns) {
   const container = controls.parentElement;
   const table = container?.querySelector("table");
@@ -19,7 +37,6 @@ function tableArea(controls: HTMLDivElement, columns: TableColumns) {
   const viewport = scrollViewport(controls);
   if (!container || !table || !first || !viewport) return;
   const [preferredFirst, ...widths] = columns.map(({ width }) => width);
-  const cells = table.querySelectorAll<HTMLTableColElement>("col:not(:first-child)");
   const edge = controls.lastElementChild;
   let previousWidth = 0;
   let previousInset = 0;
@@ -37,8 +54,9 @@ function tableArea(controls: HTMLDivElement, columns: TableColumns) {
         const fitted = fitTableColumns(widths, available, inset);
         const left = viewport.scrollLeft;
         const atEnd = left + Math.max(width, previousWidth) >= table.offsetWidth - 1;
-        cells.forEach((column, index) => {
-          column.style.setProperty("--fitted-width", fitted.length ? `${fitted[index]}px` : "");
+        widths.forEach((_, index) => {
+          const size = fitted.length ? `${fitted[index]}px` : "";
+          container.style.setProperty(`--table-col-${index + 1}`, size);
         });
         if (previousColumns.length && left > 1) {
           viewport.scrollLeft = resizedTableOffset(

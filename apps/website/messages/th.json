@@ -353,8 +353,6 @@
   "today": "วันนี้",
   "tomorrow": "พรุ่งนี้",
   "month_day": "{day}/{month}",
-  "loading_short": "กำลังโหลด…",
-  "load_failed": "ขณะนี้ไม่สามารถโหลดได้",
   "candidate_islets": "เกาะดวงดาวที่อาจพบเพื่อนบ้าน",
   "unknown_islets": "ยังไม่ได้ยืนยันเกาะดวงดาวที่อาจพบเพื่อนบ้านใน {regions}",
   "missing_rarity": "ไม่ระบุระดับความหายาก",

@@ -20,7 +20,6 @@ export const omnidexSearchSchema = z.object({
 });
 export const emptyQuery = () => omnidexSearchSchema.parse({});
 export type OmnidexSearch = z.output<typeof omnidexSearchSchema>;
-export type OmnidexQuery = OmnidexSearch;
 export function omnidexSearchForTag(id: number) {
   return omnidexSearchSchema.parse({ tags: [String(id)] });
 }

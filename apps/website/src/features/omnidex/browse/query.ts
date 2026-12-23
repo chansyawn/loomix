@@ -4,11 +4,12 @@ import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { resolveFilterQuery, type FilterGroup } from "../filters/filter-types";
 import { createFilterCounter } from "../filters/filter-counts";
+import { missing } from "../filters/search-fields";
 import { rarityNames } from "../display/rarity";
-import type { OmnidexQuery, FilterKey } from "./search";
+import type { OmnidexSearch, FilterKey } from "./search";
 import type { OmnidexBrowse } from "./data";
 
-export function queryOmnidex(data: OmnidexBrowse, search: OmnidexQuery) {
+export function queryOmnidex(data: OmnidexBrowse, search: OmnidexSearch) {
   const groups = filterGroups(data);
   const query = resolveFilterQuery(groups, search);
   const matchesName = createNameMatcher(query.q);
@@ -21,7 +22,7 @@ export function queryOmnidex(data: OmnidexBrowse, search: OmnidexQuery) {
       matchesName(row) &&
       counter.matches({
         kinds: [row.kind],
-        rarities: [row.rarity === null ? "__missing" : String(row.rarity)],
+        rarities: [row.rarity === null ? missing : String(row.rarity)],
         tags: data.tags.data.ancestryByRecord.get(row.id) ?? [],
       }),
   );
@@ -49,7 +50,7 @@ export function filterGroups(data: OmnidexBrowse): FilterGroup<FilterKey>[] {
       options: [
         ...rarityNames.map((label, id) => ({ value: String(id), label: label() })),
         ...(data.rows.some((row) => row.rarity === null)
-          ? [{ value: "__missing", label: m.missing() }]
+          ? [{ value: missing, label: m.missing() }]
           : []),
       ],
     },
