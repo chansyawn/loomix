@@ -18,7 +18,6 @@ function tableArea(controls: HTMLDivElement) {
     observe: [controls, table, first],
     measure() {
       const limit = table.offsetWidth - controls.offsetWidth;
-      container.toggleAttribute("data-horizontal-scroll", limit > 1);
       container.style.setProperty("--table-viewport-height", viewport.clientHeight + "px");
       container.style.setProperty("--table-first-width", first.offsetWidth + "px");
       container.style.setProperty("--table-heading-height", first.offsetHeight + "px");

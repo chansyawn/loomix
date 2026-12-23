@@ -1,8 +1,11 @@
 import { orderFlowerBreedingRows } from "./flower-breeding-order";
 import type { FlowerBreedingSeries } from "./model";
 
-const regular = { cardWidth: 132, cardHeight: 100, referenceHeight: 44, gap: 20, stem: 24 };
-const compact = { cardWidth: 84, cardHeight: 84, referenceHeight: 40, gap: 6, stem: 20 };
+const cardWidth = 132;
+const cardHeight = 100;
+const referenceHeight = 44;
+const gap = 20;
+const stem = 24;
 const horizontalPadding = 8;
 const verticalPadding = 16;
 const recipeGap = 10;
@@ -35,7 +38,7 @@ function flowerGenerations(orderedIds: number[], recipesByProduct: ReadonlyMap<n
   return generations;
 }
 
-function flowerSlot({ id, routes }: Branch, cardWidth: number, leftSide: boolean) {
+function flowerSlot({ id, routes }: Branch, leftSide: boolean) {
   const referenceSpan = referenceOffset + cardWidth;
   const junctionXs: number[] = [];
   let end = 0;
@@ -59,28 +62,17 @@ function flowerSlot({ id, routes }: Branch, cardWidth: number, leftSide: boolean
   };
 }
 
-function measureRows(rows: readonly (readonly Branch[])[], size: typeof regular) {
+function measureRows(rows: readonly (readonly Branch[])[]) {
   const slots = rows.map((row) =>
-    row.map((branch, index) => flowerSlot(branch, size.cardWidth, index < (row.length - 1) / 2)),
+    row.map((branch, index) => flowerSlot(branch, index < (row.length - 1) / 2)),
   );
-  const widths = slots.map((row) =>
-    row.reduce((total, slot) => total + slot.width + size.gap, -size.gap),
-  );
-  return { slots, widths, width: Math.max(...widths), size };
-}
-
-function fitRows(rows: readonly (readonly Branch[])[], available: number) {
-  for (const size of [regular, { ...compact, cardWidth: 100 }]) {
-    const layout = measureRows(rows, size);
-    if (layout.width + horizontalPadding * 2 <= available) return layout;
-  }
-  return measureRows(rows, compact);
+  const widths = slots.map((row) => row.reduce((total, slot) => total + slot.width + gap, -gap));
+  return { slots, widths, width: Math.max(...widths) };
 }
 
 function positionRow(
   row: ReturnType<typeof flowerSlot>[],
   nodes: ReadonlyMap<number, FlowerNode>,
-  gap: number,
   free: number,
 ) {
   let left = horizontalPadding;
@@ -110,10 +102,7 @@ function curveDownTo(start: Point, end: Point) {
   return `C ${start.x} ${middleY} ${end.x} ${middleY} ${end.x} ${end.y}`;
 }
 
-export function flowerBreedingLayout(
-  { members, recipes }: FlowerBreedingSeries,
-  available = Infinity,
-) {
+export function flowerBreedingLayout({ members, recipes }: FlowerBreedingSeries) {
   if (!recipes.length) return null;
 
   const recipesByProduct = new Map<number, Recipe[]>();
@@ -141,8 +130,7 @@ export function flowerBreedingLayout(
     rows[generation].push({ id, routes });
   }
 
-  const { slots, widths, width, size } = fitRows(orderFlowerBreedingRows(rows), available);
-  const { cardWidth, cardHeight, referenceHeight, gap, stem } = size;
+  const { slots, widths, width } = measureRows(orderFlowerBreedingRows(rows));
   const nodes = new Map<number, FlowerNode>();
   const links = [];
   let y = verticalPadding;
@@ -154,7 +142,7 @@ export function flowerBreedingLayout(
     const junctionY = y + stem + clearance;
     if (routes.length) y = junctionY + stem + clearance;
 
-    for (const { slot, x } of positionRow(row, nodes, gap, width - widths[generation])) {
+    for (const { slot, x } of positionRow(row, nodes, width - widths[generation])) {
       const centerX = x + slot.center;
       nodes.set(slot.id, { id: slot.id, generation, centerX, y });
       for (const [index, { parentIds, referenceIds }] of slot.routes.entries()) {
@@ -202,7 +190,6 @@ export function flowerBreedingLayout(
     cardWidth,
     cardHeight,
     referenceHeight,
-    small: size !== regular,
     nodes: [...nodes.values()],
     links,
   };

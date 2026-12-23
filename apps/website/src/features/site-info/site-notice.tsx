@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { useHydrated } from "@tanstack/react-router";
+import { useLoaderData } from "@tanstack/react-router";
 import type { ComponentProps, ReactNode } from "react";
 
 import { DialogContent, DialogTitle } from "@/ui/components/dialog";
@@ -19,9 +19,27 @@ function NoticeSection({ title, children }: { title: string; children: ReactNode
   );
 }
 
-function ClientData() {
-  const { gameVersion, dataRevision, resourceRevision, publishedAt } = websiteResourceBinding();
-  const hydrated = useHydrated();
+export function resourcePublication() {
+  const { publishedAt } = websiteResourceBinding();
+  if (!publishedAt) return null;
+  const label = new Intl.DateTimeFormat(getLocale(), {
+    timeZone: "Asia/Shanghai",
+    timeZoneName: "shortOffset",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(Date.parse(publishedAt));
+  return { publishedAt, label };
+}
+
+function ClientData({
+  publication = resourcePublication(),
+}: {
+  publication?: ReturnType<typeof resourcePublication>;
+}) {
+  const { gameVersion, dataRevision, resourceRevision } = websiteResourceBinding();
 
   return (
     <NoticeSection title={m.client_data()}>
@@ -39,19 +57,11 @@ function ClientData() {
           <dt>{m.notice_resource_revision()}</dt>
           <dd className="font-mono text-foreground">{resourceRevision}</dd>
         </div>
-        {publishedAt && hydrated && (
+        {publication && (
           <div>
             <dt>{m.notice_published_at()}</dt>
             <dd className="text-foreground tabular-nums">
-              <time dateTime={publishedAt}>
-                {new Intl.DateTimeFormat(getLocale(), {
-                  year: "numeric",
-                  month: "2-digit",
-                  day: "2-digit",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }).format(Date.parse(publishedAt))}
-              </time>
+              <time dateTime={publication.publishedAt}>{publication.label}</time>
             </dd>
           </div>
         )}
@@ -108,12 +118,13 @@ function SiteRights() {
 }
 
 export function SiteNoticeFooter() {
+  const { publication } = useLoaderData({ from: "/" });
   return (
     <footer
       aria-label={m.site_notice()}
       className="grid gap-6 text-muted-foreground @min-[48rem]/home:grid-flow-col @min-[48rem]/home:grid-cols-2 @min-[48rem]/home:grid-rows-[auto_auto]"
     >
-      <ClientData />
+      <ClientData publication={publication} />
       <OpenData />
       <NoticeSection title={m.site_notice()}>
         <AboutSite />

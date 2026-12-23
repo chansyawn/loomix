@@ -65,7 +65,7 @@ export function ItemDisplayCard({
         <Title
           className={cn(
             "mt-1 min-w-0 self-center px-1 text-balance group-pressed:text-link motion-reduce:group-hover:text-link motion-reduce:group-focus-visible:text-link",
-            variant === "member" ? "type-name" : "type-title",
+            variant === "member" ? "type-name" : "grid h-11 items-center type-title",
           )}
         >
           <OverflowText>{name}</OverflowText>
@@ -102,8 +102,10 @@ export function itemDisplayPresentation({ showSubtitle = true }: { showSubtitle?
         <div className={stageClass}>
           <span className="card-swatch" />
         </div>
-        <div className="flex flex-col items-center gap-1 pt-1">
-          <Skeleton className="h-5 w-3/5" />
+        <div className="flex flex-col items-center gap-0.5 pt-1">
+          <div className="grid h-11 w-full place-items-center">
+            <Skeleton className="h-5 w-3/5" />
+          </div>
           {showSubtitle ? <Skeleton className="h-3 w-1/3" /> : null}
         </div>
       </div>

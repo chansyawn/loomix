@@ -57,11 +57,11 @@
 - **筛选面板**　[筛选面板](src/features/omnidex/filters/filter-panel.tsx)打开时优先展开已选分组。勾选和清除时保持分组、选项位置和滚动位置稳定。组名旁的计数标签可清除该组，底部保留清空全部筛选和查看结果的操作。
 - **结果摘要**　操作栏下方常驻[单行摘要](src/features/wiki-pages/list-page/filter-summary.tsx)，左侧显示结果数，中间的已选条件可以横向滚动，有条件时右侧显示清除按钮。加载、增删条件和结果为空时，列表起始位置保持稳定。标签能独立理解时只显示名称，数值、缺失值和层级分类保留必要的上下文。清除筛选保留搜索词和排序。
 - **混合列表**　对照[搜索缩略图](src/features/global-search/thumbnail.tsx)，统一预留图片区，让名称对齐。物品和友邻用小贴纸，系列优先展示成员图，场景插画保留原比例并沿画面加细描边，工具复用首页的彩色应用图标。缺图时保留空位。
-- **表格**　[结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片都随页面纵向滚动，标题、页签、工具栏和摘要一起滚出，表头到达顶栏下方时吸顶。横向滚动时，首列、页面标题、页签和工具栏保持横向位置。表头的方向按钮按整列翻动。正文、加载占位和虚拟滚动估算共用基准行高，只有需要完整对照的内容（如多条报价）才撑开行。
+- **表格**　[结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片共用页面滚动区，切换视图时保持内容宽度和左右边距。标题、页签、工具栏和摘要一起滚出，表头到达顶栏下方时吸顶。横向滚动时，首列、页面标题、页签和工具栏保持横向位置。表头的方向按钮按整列翻动。正文、加载占位和虚拟滚动估算共用基准行高，只有需要完整对照的内容（如多条报价）才撑开行。
 - **列与排序**　按内容选用[共享列宽](src/features/wiki-pages/list-page/table-columns.tsx)，把常用的比较项放在[名称列](src/features/omnidex/table-columns.tsx)旁，稀有度或类别放在名称下方。[集合成员](src/features/omnidex/collection-columns.tsx)等长列表优先使用剩余宽度，数量按完整数据统计。合并字段时保留各自的值和排序入口，组合表头为一个排序箭头留位。多笔[报价](src/features/shops/purchase-quotes.tsx)按来源和金额逐笔排布，窄屏把来源移到对应金额下方。
 - **网格**　[网格布局](src/features/wiki-pages/list-page/grid-layout.ts)按卡片类型统一列数和间距。同排图片与标题起点对齐，骨架沿用相同的图像区。悬停或键盘聚焦时，主图上浮，色斑向外绽开，文字位置保持稳定。减少动效时用名称变色提示。
 - **卡片文字**　图下先放名称，数量、星级等辅助信息在名称下方单独对齐。[角色卡与宽卡的标题](src/features/wiki-pages/list-page/card-caption.tsx)自然换行。副标题最多选两个便于比较的字段，用「·」分隔，保留数值和单位。省去当前页签已说明的信息，没有内容时不留空行。
-- **贴纸卡片**　[单品](src/features/omnidex/display/item-display-card.tsx)紧凑排列，名称最多两行，路面和道具贴图适当缩小。[角色卡](src/features/wiki-pages/list-page/portrait-card.tsx)展示完整人物。单品和服饰套装的色斑表示稀有度，奇迹使用静态渐变。[友邻](src/features/neighbors/neighbor-card.tsx)按星系配色，星系不明确时用中性底色，文字保留可识别的星系名。
+- **贴纸卡片**　[单品列表](src/features/omnidex/display/item-display-card.tsx)为名称预留两行，短名称垂直居中，副标题保持对齐。路面和道具贴图适当缩小。[角色卡](src/features/wiki-pages/list-page/portrait-card.tsx)展示完整人物。单品和服饰套装的色斑表示稀有度，奇迹使用静态渐变。[友邻](src/features/neighbors/neighbor-card.tsx)按星系配色，星系不明确时用中性底色，文字保留可识别的星系名。
 - **宽卡**　[宽卡](src/features/wiki-pages/list-page/wide-card.tsx)保留横向构图。[系列](src/features/omnidex/display/series-card.tsx)按类别选用装饰色，展示最多三张不同的成员贴纸。数量与共同属性以全部成员为准。场景横图用薄纸边，已有异形轮廓的图案保留原形。
 - **详情概览**　[概览](src/features/wiki-pages/detail-page/overview.tsx)先展示名称和分类，再展示描述与[字段](src/features/wiki-pages/detail-page/detail-field-list.tsx)。短字段两两并排，多项关联、长文本和落单字段占整行。分组之间用浅色虚线，空字段和空组随内容收起。
 - **关联内容**　[成员与用途](src/features/wiki-pages/detail-page/relation-grid.tsx)按阅读目的排布。集合成员用贴纸网格完整列出，用途和[条件候选](src/features/wiki-pages/detail-page/candidate-list.tsx)用图文行，长列表先展示一部分。搜索始终覆盖整组，清空后恢复原展开状态。横图、价格与说明需要更宽的列。
@@ -104,6 +104,7 @@
 
 [展示页](src/features/dev/design/page.tsx)直接使用网站组件和数据。新增共享用法时，优先更新能体现差异的现有示例。按改动范围选择以下路径复核。
 
+- **首屏稳定性**　按[网站应用](README.md#路由与布局)延迟加载客户端脚本，对照接管前后的列表首行、滚动条长度、地图点位和图谱连线。名称标注等依赖测量的内容出现时，主体位置应保持稳定。
 - **浏览与比较**　从 `/zh-hans/plants` 切到 `layout=table`，刷新后核对布局和筛选条件，切回卡片时检查地址已省略默认布局。对照 `/zh-hans/shops/glenns-goods`，增删筛选条件时检查结果数、工具栏位置和摘要高度。滚动长列表时检查表头、固定列、图文与数字对齐、首尾行和加载切换。
 - **全站导航**　从首页进入图鉴，收起侧栏再切换到工具，检查当前项和内容区宽度。在矮屏上确认最后一项可达，从「更多」打开并关闭弹窗，检查焦点返回位置。在手机上确认选择入口后抽屉关闭。
 - **跳转与返回**　从植物进入苹果详情，再打开关联菜肴，返回列表。检查焦点可见、入口可辨、筛选和阅读位置保留。用 `/zh-hans/hair-dyeing` 对照密集工具的选中态。

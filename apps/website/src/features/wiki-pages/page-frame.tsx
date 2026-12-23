@@ -29,7 +29,6 @@ export function PageFrame({
     <section
       aria-label={loading ? m.list_loading_aria({ title }) : title}
       aria-busy={loading || undefined}
-      data-wide-page={mode === "wide" ? "" : undefined}
       className={cn("@container/page min-w-0", mode === "fill" ? "flex h-full flex-col" : "pb-8")}
     >
       <div className={mode === "wide" ? "table-track" : "contents"}>

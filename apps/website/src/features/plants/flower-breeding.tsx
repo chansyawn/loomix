@@ -1,7 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { m } from "@/paraglide/messages.js";
-import { ListChoiceSelect } from "@/features/wiki-pages/list-page/choice-filter";
-import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
+import { ListChoiceSelect, ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
 import { FlowerBreedingGraph } from "./flower-breeding-graph";
 import { FlowerBreedingViewport } from "./flower-breeding-viewport";
 import { flowerLineage, type Flower } from "./flower-lineage";
@@ -53,7 +52,7 @@ export function FlowerBreedingChart({
   const { recipes, targets, target } = lineage;
   const filtered = { ...group, recipes };
   return (
-    <div className="group/chart grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-y-4">
+    <div className="group/chart @container/chart grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-y-4">
       <FlowerTargets targets={targets} target={target} onChange={onTargetChange} />
       <FlowerBreedingViewport
         key={`${group.id}:${target?.id}`}
@@ -83,55 +82,24 @@ function FlowerTargets({
   onChange: (id?: number) => void;
 }) {
   const label = m.target_flower_color();
-  const value = target ? String(target.id) : "";
-  const options = targets.map(({ id, name }) => ({ value: String(id), label: name }));
-  const select = (next: string) => onChange(next ? Number(next) : undefined);
-  const available = useRef<HTMLDivElement>(null);
-  const choices = useRef<HTMLDivElement>(null);
-  const [collapsed, setCollapsed] = useState(true);
-  useLayoutEffect(() => {
-    const space = available.current;
-    const row = choices.current;
-    if (!space || !row) return;
-    const measure = () => setCollapsed(row.offsetWidth > space.clientWidth);
-    const observer = new ResizeObserver(measure);
-    observer.observe(space);
-    observer.observe(row);
-    measure();
-    return () => observer.disconnect();
-  }, []);
+  const choices = {
+    label,
+    allLabel: m.scope_all(),
+    options: targets.map(({ id, name }) => ({ value: String(id), label: name })),
+    value: target ? String(target.id) : "",
+    onChange: (next: string) => onChange(next ? Number(next) : undefined),
+  };
 
   return (
     <div className="flex min-w-0 items-center gap-2">
       <span className="max-w-1/2 shrink-0 type-title wrap-anywhere">{label}</span>
-      <div ref={available} className="relative flex min-w-0 flex-1">
-        <div className={collapsed ? "invisible absolute inset-0 overflow-clip" : undefined}>
-          <ToggleGroup
-            ref={choices}
-            aria-label={label}
-            value={[value || "all"]}
-            className="w-max"
-            onValueChange={([next]) => {
-              if (next !== undefined) select(next === "all" ? "" : next);
-            }}
-          >
-            <ToggleGroupItem value="all">{m.scope_all()}</ToggleGroupItem>
-            {options.map((option) => (
-              <ToggleGroupItem key={option.value} value={option.value}>
-                {option.label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+      <div className="@container/targets min-w-0 flex-1">
+        <div className="flex @sm/targets:hidden">
+          <ListChoiceSelect {...choices} />
         </div>
-        {collapsed && (
-          <ListChoiceSelect
-            label={label}
-            allLabel={m.scope_all()}
-            options={options}
-            value={value}
-            onChange={select}
-          />
-        )}
+        <div className="@max-sm/targets:hidden">
+          <ListChoiceToggle {...choices} />
+        </div>
       </div>
     </div>
   );

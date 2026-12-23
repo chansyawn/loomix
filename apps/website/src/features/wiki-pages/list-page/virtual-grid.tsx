@@ -3,8 +3,7 @@ import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Fragment, useCallback, useLayoutEffect, useRef } from "react";
 import type { Key, ReactNode } from "react";
-import { cn } from "@/ui/lib/utils";
-import { gridGeometry, gridRow } from "./grid-layout";
+import { gridGeometry, gridRow, initialGridHeight } from "./grid-layout";
 import type { CardSize, GridLayout } from "./grid-layout";
 import { useScrollGeometry } from "./use-scroll-geometry";
 
@@ -13,12 +12,19 @@ interface GridProps<T> {
   getKey: (row: T) => Key;
   renderCard: (row: T) => ReactNode;
   layout: GridLayout;
-  cardSize: CardSize;
 }
 
-export function CardGrid<T>({ rows, getKey, renderCard, layout }: Omit<GridProps<T>, "cardSize">) {
+type VirtualGridProps<T> = GridProps<T> & { cardSize: CardSize };
+
+export function CardGrid<T>({
+  rows,
+  getKey,
+  renderCard,
+  layout,
+  minHeight,
+}: GridProps<T> & { minHeight?: string }) {
   return (
-    <div className={layout.className}>
+    <div className={layout.className} style={{ minHeight }}>
       {rows.map((row) => (
         <Fragment key={getKey(row)}>{renderCard(row)}</Fragment>
       ))}
@@ -26,8 +32,9 @@ export function CardGrid<T>({ rows, getKey, renderCard, layout }: Omit<GridProps
   );
 }
 
-export function VirtualGrid<T>(props: GridProps<T>) {
+export function VirtualGrid<T>(props: VirtualGridProps<T>) {
   const { container, geometry } = useScrollGeometry<HTMLDivElement>();
+  const initialCount = 6 * (props.layout.breakpoints.length + 1);
   return (
     <div ref={container}>
       {geometry && geometry.width > 0 ? (
@@ -35,7 +42,12 @@ export function VirtualGrid<T>(props: GridProps<T>) {
       ) : (
         <CardGrid
           {...props}
-          rows={props.rows.slice(0, 4 * (props.layout.breakpoints.length + 1))}
+          rows={props.rows.slice(0, initialCount)}
+          minHeight={
+            props.rows.length > initialCount
+              ? initialGridHeight(props.rows.length, props.cardSize)
+              : undefined
+          }
         />
       )}
     </div>
@@ -49,7 +61,7 @@ function VirtualRows<T>({
   layout,
   cardSize,
   geometry,
-}: GridProps<T> & {
+}: VirtualGridProps<T> & {
   geometry: { width: number; remSize: number; scrollMargin: number; scrollElement: HTMLDivElement };
 }) {
   "use no memo";
@@ -85,7 +97,7 @@ function VirtualRows<T>({
           key={row.key}
           ref={virtualizer.measureElement}
           data-index={row.index}
-          className={cn("absolute top-0 left-0 grid w-full", layout.virtualRowClassName)}
+          className="absolute top-0 left-0 grid w-full"
           style={{
             columnGap: gap,
             minHeight: rowHeight,

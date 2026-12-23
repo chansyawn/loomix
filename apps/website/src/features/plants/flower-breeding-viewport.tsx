@@ -23,26 +23,10 @@ export function FlowerBreedingViewport({
   const viewportRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const center = useRef<{ x: number; y: number } | null>(null);
-  const [available, setAvailable] = useState(Infinity);
-  const [manualScale, setManualScale] = useState<number>();
-  const layout = flowerBreedingLayout(series, available);
-  const fit = layout ? Math.min(1, available / layout.width) : 1;
-  const scale = manualScale ?? fit;
-  const canDrag = scale > fit;
+  const [scale, setScale] = useState(1);
+  const layout = flowerBreedingLayout(series);
+  const canDrag = scale > 1;
   const drag = useDragScroll(canDrag);
-
-  useLayoutEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-    const measure = () => {
-      const width = viewport.getBoundingClientRect().width;
-      if (width > 0) setAvailable(Math.floor(width));
-    };
-    const observer = new ResizeObserver(measure);
-    measure();
-    observer.observe(viewport);
-    return () => observer.disconnect();
-  }, []);
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
@@ -65,32 +49,27 @@ export function FlowerBreedingViewport({
         y: (viewport.scrollTop + viewport.clientHeight / 2 - stage.offsetTop) / scale,
       };
     }
-    setManualScale(next === fit ? undefined : next);
-  }
-
-  function zoomBy(step: number) {
-    const next = Math.min(maxScale, Math.max(minScale, scale + step));
-    const crossesFit = (next - fit) * (scale - fit) < 0;
-    setZoom(crossesFit ? fit : next);
+    setScale(next);
   }
 
   if (!layout)
     return (
       <p className="col-span-full type-body text-muted-foreground">{m.breeding_graph_error()}</p>
     );
-  const { width, height } = layout;
+  const width = `min(100cqw, ${layout.width}px)`;
+  const height = `calc(${layout.height}px * var(--chart-height-scale))`;
   return (
     <>
       <ZoomControls
         label={m.breeding_graph_controls()}
         className="ms-2"
-        autoHide={!layout.small && scale === fit}
-        onZoomIn={scale < maxScale ? () => zoomBy(zoomStep) : undefined}
-        onZoomOut={scale > minScale ? () => zoomBy(-zoomStep) : undefined}
+        autoHide={scale === 1}
+        onZoomIn={scale < maxScale ? () => setZoom(scale + zoomStep) : undefined}
+        onZoomOut={scale > minScale ? () => setZoom(scale - zoomStep) : undefined}
         fit={{
           label: m.fit_width(),
           icon: <MoveHorizontalIcon aria-hidden />,
-          onClick: scale === fit ? undefined : () => setZoom(fit),
+          onClick: scale === 1 ? undefined : () => setZoom(1),
         }}
       />
       <div
@@ -103,17 +82,17 @@ export function FlowerBreedingViewport({
           if (canDrag) event.preventDefault();
         }}
         className={cn(
-          "relative col-span-full min-w-0 overflow-auto overscroll-x-contain card-surface focus-visible:control-focus-inset",
+          "relative col-span-full min-w-0 overflow-auto overscroll-x-contain card-surface [--chart-height-scale:0.85] focus-visible:control-focus-inset @lg/chart:[--chart-height-scale:1]",
           canDrag &&
             "cursor-grab select-none data-dragging:cursor-grabbing data-dragging:**:cursor-grabbing",
         )}
-        style={{ height: Math.ceil(height * Math.min(scale, fit)) }}
+        style={{ maxHeight: height }}
       >
-        <div className="grid min-h-full w-max min-w-full place-items-center">
+        <div className="grid w-max min-w-full place-items-center">
           <div
             ref={stageRef}
             className="relative overflow-clip"
-            style={{ width: width * scale, height: height * scale }}
+            style={{ width: `calc(${width} * ${scale})`, height: `calc(${height} * ${scale})` }}
           >
             <div
               className="absolute top-0 left-0 origin-top-left"

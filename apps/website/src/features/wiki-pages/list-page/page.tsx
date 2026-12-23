@@ -25,7 +25,11 @@ export function ListPage<V extends string>({
   loading?: boolean;
   children: ReactNode;
 }) {
-  const content = <div className="flex min-w-0 flex-col">{children}</div>;
+  const content = (
+    <div data-list-page="" className="flex min-w-0 flex-col">
+      {children}
+    </div>
+  );
   return (
     <PageFrame title={title} mode={layout === "table" ? "wide" : "flow"} loading={loading}>
       {loading && tabPlaceholder && <Skeleton className="mb-3 h-10 w-full max-w-lg shrink-0" />}

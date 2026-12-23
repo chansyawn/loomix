@@ -10,7 +10,7 @@ import {
 import { DetailSectionLink, type DetailTocEntry } from "./use-detail-toc";
 
 const linkClass =
-  "flex min-h-9 items-center journal-shape control-feedback px-3 py-1.5 type-body wrap-anywhere text-muted-foreground [--shape-radius:1.125rem] hover:text-foreground focus-visible:text-foreground data-current:font-semibold";
+  "flex min-h-9 items-center journal-shape control-feedback px-3 py-1.5 type-body wrap-anywhere text-muted-foreground [--shape-radius:1.125rem] hover:text-foreground focus-visible:text-foreground";
 
 export function DetailNavMenu({ toc }: { toc: DetailTocEntry[] }) {
   return (

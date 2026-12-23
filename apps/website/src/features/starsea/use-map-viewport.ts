@@ -23,12 +23,9 @@ export function useMapViewport(
   const previous = useRef(selected);
   const drag = useDragScroll(zoom > 1);
   const anchor = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
-  const scale = Math.max(
-    0,
-    Math.min((bounds.width - 32) / map.width, (bounds.height - 32) / map.height),
-  );
-  const width = map.width * scale * zoom;
-  const height = map.height * scale * zoom;
+  const aspectRatio = map.width / map.height;
+  const width = Math.min(bounds.width, bounds.height * aspectRatio) * zoom;
+  const height = width / aspectRatio;
 
   useLayoutEffect(() => {
     const element = viewport.current!;
@@ -43,8 +40,8 @@ export function useMapViewport(
   function resize(next: number, left?: number, top?: number) {
     const element = viewport.current!;
     if (clampZoom(next) === zoom || !width) return;
-    const centerX = left ?? bounds.width / 2;
-    const centerY = top ?? bounds.height / 2;
+    const centerX = left ?? element.clientWidth / 2;
+    const centerY = top ?? element.clientHeight / 2;
     const point =
       zoom === 1 && left === undefined && selected
         ? selected
@@ -68,7 +65,11 @@ export function useMapViewport(
       element.scrollTo(scrollX, scrollY);
     }
     if (selected && (selected !== previous.current || resized) && zoom > 1) {
-      anchor.current = { ...selected, left: bounds.width / 2, top: bounds.height / 2 };
+      anchor.current = {
+        ...selected,
+        left: element.clientWidth / 2,
+        top: element.clientHeight / 2,
+      };
     }
     previous.current = selected;
     if (!anchor.current) return;
@@ -111,6 +112,7 @@ export function useMapViewport(
     width,
     height,
     zoom,
+    chartStyle: { width: `calc(min(100cqw, 100cqh * ${aspectRatio}) * ${zoom})`, aspectRatio },
     controls: {
       zoomIn: zoom < maxZoom ? () => resize(zoom + zoomStep) : undefined,
       zoomOut: zoom > 1 ? () => resize(zoom - zoomStep) : undefined,

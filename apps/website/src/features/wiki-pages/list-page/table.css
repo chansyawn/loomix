@@ -25,17 +25,19 @@
     max-width: calc(100cqw + --spacing(2));
   }
 
-  & [data-horizontal-scroll] th:first-child [data-heading-fields] {
-    flex-wrap: wrap;
-    gap: 0 --spacing(3);
-    min-width: 0;
+  @container page (width < 32rem) {
+    & th:first-child [data-heading-fields] {
+      flex-wrap: wrap;
+      gap: 0 --spacing(3);
+      min-width: 0;
 
-    & > [aria-hidden] {
-      display: none;
-    }
+      & > [aria-hidden] {
+        display: none;
+      }
 
-    & > button {
-      min-height: --spacing(6);
+      & > button {
+        min-height: --spacing(6);
+      }
     }
   }
 }
@@ -50,11 +52,11 @@
     grid-area: 1 / 1;
   }
 
-  &[data-horizontal-scroll] thead th:first-child {
+  & thead th:first-child {
     padding-inline-end: calc(var(--table-edge) + --spacing(1));
   }
 
-  &[data-horizontal-scroll] thead th:not(:first-child) {
+  & thead th:not(:first-child) {
     scroll-margin-inline-start: calc(var(--table-first-width) + var(--table-inset));
     scroll-margin-inline-end: calc(var(--table-edge) + var(--table-inset));
 

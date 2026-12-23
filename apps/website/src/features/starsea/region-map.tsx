@@ -23,11 +23,11 @@ type MapProps = {
   onSelect: (id: number) => void;
 };
 
-const position = ({ x, y }: { x: number; y: number }, size: number) => ({
+const position = ({ x, y }: { x: number; y: number }, size: number | string) => ({
   left: `${x * 100}%`,
   top: `${y * 100}%`,
   width: size,
-  height: size,
+  aspectRatio: "1",
 });
 
 function MapLabel({
@@ -91,9 +91,14 @@ export function RegionMap({
   onSelect,
 }: MapProps) {
   const selected = map.islets.find(({ id }) => id === selectedId);
-  const { width, height, zoom, controls, viewportProps } = useMapViewport(map, region.id, selected);
+  const { width, height, zoom, controls, viewportProps, chartStyle } = useMapViewport(
+    map,
+    region.id,
+    selected,
+  );
   const widths = useLabelWidths(data);
   const size = Math.max(24, Math.min(40, width * 0.072));
+  const markerWidth = "clamp(24px, 7.2%, 40px)";
   const stationSize = size * 1.45;
   const gates = map.gates.map((gate) => {
     const target = data.regions.find(({ id }) => id === gate.targetRegionId)!;
@@ -121,18 +126,15 @@ export function RegionMap({
       priority: active ? 3 : hit ? 1 : 0,
     };
   });
-  const offsets = placeMapLabels(
-    [...gates, ...points],
-    { ...map.station, size: stationSize },
-    width,
-    height,
-  );
+  const offsets = width
+    ? placeMapLabels([...gates, ...points], { ...map.station, size: stationSize }, width, height)
+    : [];
   const selectedIndex = points.findIndex((point) => point.active);
   const current = points[selectedIndex];
   const label = offsets[gates.length + selectedIndex];
   const caption = !current
     ? m.map_unplaced()
-    : !label || label.maxWidth < current.labelWidth
+    : width && (!label || label.maxWidth < current.labelWidth)
       ? current.islet.name
       : summary;
   const gateIcon = (
@@ -155,118 +157,116 @@ export function RegionMap({
         tabIndex={0}
         onDragStart={(event) => event.preventDefault()}
         className={cn(
-          "col-span-full min-h-0 touch-pan-x touch-pan-y scrollbar-none overflow-auto overscroll-x-contain select-none focus-visible:control-focus-inset",
+          "@container-size col-span-full min-h-0 touch-pan-x touch-pan-y scrollbar-none overflow-auto overscroll-x-contain p-4 select-none focus-visible:control-focus-inset",
           zoom > 1 && "cursor-grab active:cursor-grabbing",
         )}
       >
-        {width > 0 && (
-          <div className="grid min-h-full w-max min-w-full place-items-center p-4">
-            <div className="relative" style={{ width, height }}>
-              <ResourceImage
-                image={map.background}
-                alt=""
-                variant="illustration"
-                eager
-                className="pointer-events-none size-full starsea-chart"
-              />
-              <div
-                style={position(map.station, stationSize)}
-                className="absolute -translate-1/2 rounded-full"
-              >
-                <Popover>
-                  <PopoverTrigger
-                    aria-label={m.map_station()}
-                    title={m.map_station()}
-                    className="grid size-full cursor-pointer place-items-center"
-                  >
-                    <ResourceImage
-                      image={map.stationIcon}
-                      alt=""
-                      variant="thumbnail"
-                      className="w-full motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
-                    />
-                  </PopoverTrigger>
-                  <PopoverContent className="w-60 max-w-[90vw]">
-                    {region.stationImage && (
-                      <ResourceImage
-                        image={region.stationImage}
-                        alt=""
-                        variant="cover"
-                        className="aspect-video rounded-xl"
-                      />
-                    )}
-                    <PopoverTitle>
-                      {region.name} · {m.map_station()}
-                    </PopoverTitle>
-                  </PopoverContent>
-                </Popover>
-              </div>
-              {gates.map((gate, index) => (
-                <div
-                  key={gate.target.id}
-                  className="starsea-marker"
-                  style={position(gate, gate.size)}
-                  data-gate=""
-                  data-inactive={!gate.enabled || undefined}
+        <div className="grid min-h-full w-max min-w-full place-items-center">
+          <div className="relative min-h-0" style={chartStyle}>
+            <ResourceImage
+              image={map.background}
+              alt=""
+              variant="illustration"
+              eager
+              className="pointer-events-none absolute inset-0 size-full starsea-chart"
+            />
+            <div
+              style={position(map.station, `calc(${markerWidth} * 1.45)`)}
+              className="absolute -translate-1/2 rounded-full"
+            >
+              <Popover>
+                <PopoverTrigger
+                  aria-label={m.map_station()}
+                  title={m.map_station()}
+                  className="grid size-full cursor-pointer place-items-center"
                 >
-                  {gate.enabled ? (
-                    <Tooltip>
-                      <TooltipTrigger
-                        className="grid size-full place-items-center enabled:cursor-pointer"
-                        aria-label={m.map_gate({ name: gate.target.name })}
-                        onClick={() => onRegionChange(gate.target.id)}
-                      >
-                        {gateIcon}
-                        <MapLabel gate name={gate.target.name} offset={offsets[index]} />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <span className="grid max-w-44 gap-1">
-                          {gate.target.stationImage && (
-                            <ResourceImage
-                              image={gate.target.stationImage}
-                              alt=""
-                              variant="cover"
-                              className="aspect-video w-40 rounded-lg"
-                            />
-                          )}
-                          {m.map_gate({ name: gate.target.name })}
-                        </span>
-                      </TooltipContent>
-                    </Tooltip>
-                  ) : (
-                    gateIcon
-                  )}
-                </div>
-              ))}
-              {points.map(({ islet, hit, active, ...point }, index) => {
-                const offset = offsets[gates.length + index];
-                return (
-                  <button
-                    key={islet.id}
-                    type="button"
-                    aria-label={islet.name}
-                    aria-pressed={active}
-                    title={islet.name}
-                    disabled={hit === false}
-                    data-match={hit || undefined}
-                    data-photo={!islet.icon || undefined}
-                    style={position(point, size + 4)}
-                    className="starsea-marker"
-                    onClick={() => onSelect(islet.id)}
-                  >
+                  <ResourceImage
+                    image={map.stationIcon}
+                    alt=""
+                    variant="thumbnail"
+                    className="w-full motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
+                  />
+                </PopoverTrigger>
+                <PopoverContent className="w-60 max-w-[90vw]">
+                  {region.stationImage && (
                     <ResourceImage
-                      image={islet.icon ?? islet.image}
+                      image={region.stationImage}
                       alt=""
-                      variant="thumbnail"
-                      className="w-[88%]"
+                      variant="cover"
+                      className="aspect-video rounded-xl"
                     />
-                    <MapLabel offset={offset} name={islet.name} />
-                  </button>
-                );
-              })}
+                  )}
+                  <PopoverTitle>
+                    {region.name} · {m.map_station()}
+                  </PopoverTitle>
+                </PopoverContent>
+              </Popover>
             </div>
+            {gates.map((gate, index) => (
+              <div
+                key={gate.target.id}
+                className="starsea-marker"
+                style={position(gate, gate.size)}
+                data-gate=""
+                data-inactive={!gate.enabled || undefined}
+              >
+                {gate.enabled ? (
+                  <Tooltip>
+                    <TooltipTrigger
+                      className="grid size-full place-items-center enabled:cursor-pointer"
+                      aria-label={m.map_gate({ name: gate.target.name })}
+                      onClick={() => onRegionChange(gate.target.id)}
+                    >
+                      {gateIcon}
+                      <MapLabel gate name={gate.target.name} offset={offsets[index]} />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <span className="grid max-w-44 gap-1">
+                        {gate.target.stationImage && (
+                          <ResourceImage
+                            image={gate.target.stationImage}
+                            alt=""
+                            variant="cover"
+                            className="aspect-video w-40 rounded-lg"
+                          />
+                        )}
+                        {m.map_gate({ name: gate.target.name })}
+                      </span>
+                    </TooltipContent>
+                  </Tooltip>
+                ) : (
+                  gateIcon
+                )}
+              </div>
+            ))}
+            {points.map(({ islet, hit, active, ...point }, index) => {
+              const offset = offsets[gates.length + index];
+              return (
+                <button
+                  key={islet.id}
+                  type="button"
+                  aria-label={islet.name}
+                  aria-pressed={active}
+                  title={islet.name}
+                  disabled={hit === false}
+                  data-match={hit || undefined}
+                  data-photo={!islet.icon || undefined}
+                  style={position(point, `calc(${markerWidth} + 4px)`)}
+                  className="starsea-marker"
+                  onClick={() => onSelect(islet.id)}
+                >
+                  <ResourceImage
+                    image={islet.icon ?? islet.image}
+                    alt=""
+                    variant="thumbnail"
+                    className="w-[88%]"
+                  />
+                  <MapLabel offset={offset} name={islet.name} />
+                </button>
+              );
+            })}
           </div>
-        )}
+        </div>
       </div>
       <p className="col-span-full flex min-w-0 items-center gap-1.5 px-5 pb-4 type-caption wrap-anywhere tabular-nums">
         <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-(--sky-mark)" />

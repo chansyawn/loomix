@@ -4,11 +4,10 @@
 }
 
 @utility page-scroll {
-  &:has([data-wide-page] [data-horizontal-scroll]) {
+  &:has([data-list-page]) {
     align-self: center;
     width: calc(100% - var(--sidebar-offset, 0px));
     max-width: var(--container-7xl);
-    overflow-y: scroll;
     border-inline: --spacing(3) solid transparent;
 
     @media (width >= 48rem) {

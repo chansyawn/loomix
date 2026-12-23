@@ -18,7 +18,6 @@ function FlowerNode({
   target,
   highlighted,
   reference,
-  small,
   description,
   onHoverChange,
   onFocusChange,
@@ -29,7 +28,6 @@ function FlowerNode({
   target?: boolean;
   highlighted: boolean;
   reference?: "left" | "right";
-  small: boolean;
   description?: string;
   onHoverChange: (id?: number) => void;
   onFocusChange: (id?: number) => void;
@@ -57,16 +55,15 @@ function FlowerNode({
         onBlur={() => onFocusChange()}
         className={cn(
           "group absolute flex items-center gap-1 rounded-xl text-balance [hyphenate-limit-chars:12_4_4] focus-visible:z-10 focus-visible:control-focus",
-          reference ? "type-caption" : "flex-col text-center",
+          reference ? "type-caption" : "flex-col text-center type-caption @lg/chart:type-name",
           reference === "left" && "flex-row-reverse text-end",
-          !reference && (small ? "type-caption" : "type-name"),
         )}
         style={style}
       >
         <ItemSticker
           item={flower}
           interactive
-          className={reference ? (small ? "size-6" : "size-8") : small ? "size-11" : "size-14"}
+          className={reference ? "size-6 @lg/chart:size-8" : "size-11 @lg/chart:size-14"}
         />
         <span className={cn("max-w-full min-w-0", cardTitle, highlighted && "text-link")}>
           <OverflowText fullText={flower.name}>
@@ -86,9 +83,9 @@ function Connections({ layout, active }: { layout: BreedingLayout; active?: numb
   return (
     <svg
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0"
-      width={layout.width}
-      height={layout.height}
+      className="pointer-events-none absolute inset-0 size-full"
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      preserveAspectRatio="none"
       fill="none"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -151,7 +148,9 @@ export function FlowerBreedingGraph({
       .filter((link) => link.productItemId === active)
       .flatMap((link) => link.inputs.map(({ id }) => id)),
   );
-  const { cardWidth, cardHeight, referenceHeight, small } = layout;
+  const { cardWidth, cardHeight, referenceHeight } = layout;
+  const horizontal = (value: number) => `${(value / layout.width) * 100}%`;
+  const vertical = (value: number) => `${(value / layout.height) * 100}%`;
   return (
     <>
       <Connections layout={layout} active={active} />
@@ -171,7 +170,6 @@ export function FlowerBreedingGraph({
             current={currentId === id}
             target={targetId === id}
             highlighted={highlighted.has(id)}
-            small={small}
             description={
               combinations.length
                 ? m.flower_parent_combinations({
@@ -181,7 +179,12 @@ export function FlowerBreedingGraph({
             }
             onHoverChange={setHovered}
             onFocusChange={setFocused}
-            style={{ left: centerX - cardWidth / 2, top: y, width: cardWidth, height: cardHeight }}
+            style={{
+              left: horizontal(centerX - cardWidth / 2),
+              top: vertical(y),
+              width: horizontal(cardWidth),
+              height: vertical(cardHeight),
+            }}
           />
         );
       })}
@@ -194,7 +197,7 @@ export function FlowerBreedingGraph({
                 "pointer-events-none absolute flex h-5 -translate-1/2 items-center rounded-full bg-muted px-1 type-caption tabular-nums",
                 active === productItemId && "text-link",
               )}
-              style={{ left: junction.x, top: junction.y }}
+              style={{ left: horizontal(junction.x), top: vertical(junction.y) }}
             >
               {label}
             </span>
@@ -206,14 +209,13 @@ export function FlowerBreedingGraph({
               reference={edgeX < junction.x ? "left" : "right"}
               current={currentId === id}
               highlighted={active === productItemId}
-              small={small}
               onHoverChange={setHovered}
               onFocusChange={setFocused}
               style={{
-                left: edgeX < junction.x ? edgeX - cardWidth : edgeX,
-                top: junction.y - referenceHeight / 2,
-                width: cardWidth,
-                height: referenceHeight,
+                left: horizontal(edgeX < junction.x ? edgeX - cardWidth : edgeX),
+                top: vertical(junction.y - referenceHeight / 2),
+                width: horizontal(cardWidth),
+                height: vertical(referenceHeight),
               }}
             />
           ))}
