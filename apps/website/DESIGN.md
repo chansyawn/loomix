@@ -32,7 +32,7 @@
 [基础组件](src/ui/components/)基于 shadcn 和 Base UI。[控件样式](src/ui/components/control.css)统一尺寸和交互反馈。同一组控件共用一档尺寸，工具栏和表单用默认尺寸，密集区域用 `sm`。仅含图标时使用 `iconOnly`，保留可访问名称。导航、全站搜索和图文行按内容与操作空间确定高度，为按需出现的操作预留空间。
 
 - [Tabs](src/ui/components/tabs.tsx) 切换内容范围，用高亮笔标出当前页签。横向页签保持单行。切换或调整宽度时，优先露出键盘焦点项，其次是选中项。
-- Select 和普通下拉菜单沿用原生滚动条。局部滚动不易察觉或需要分段浏览时，只在仍有隐藏内容的边缘显示渐隐和[方向按钮](src/ui/components/scroll-button.tsx)。横排页签和标签用 [ScrollStrip](src/ui/components/scroll-strip.tsx) 按完整条目翻动。保留原生滚动，按钮显隐不挤动内容，聚焦项和操作入口应完整可见。
+- Select 和普通下拉菜单沿用原生滚动条。局部滚动不易察觉时，只在仍有隐藏内容的边缘显示渐隐和[方向按钮](src/ui/components/scroll-button.tsx)。横排页签和标签用 [ScrollStrip](src/ui/components/scroll-strip.tsx) 按完整条目翻动，纵向菜单用 [ScrollableMenu](src/ui/components/scrollable-menu.tsx) 每次滚动半屏。按钮显隐不挤动内容，选中项和聚焦项应完整可见。内容未溢出时，滚轮和触控滑动仍能滚动页面。
 - [ToggleGroup](src/ui/components/toggle-group.tsx) 切换同一内容的展示方式或局部选项。需要频繁切换的单行筛选用 [ListChoiceToggle](src/features/wiki-pages/list-page/choice-filter.tsx)，空间不足时横向滚动并露出选中项。选项较多时用 [Select](src/ui/components/select.tsx) 收起列表。
 - [Button](src/ui/components/button.tsx) 执行操作，默认透明。主要操作用 `primary`，有破坏性的操作用 `destructive`。可输入文字的区域保留常驻底色。
 - [Card](src/ui/components/card.tsx) 承载可独立阅读的信息组，组内条目用 [Item](src/ui/components/item.tsx)。需要保留特定布局的工具面板复用[纸面样式](src/ui/components/surface.css)的 `card-panel`。输入框在内页、卡片和浮层中保持相同底色。
@@ -65,6 +65,7 @@
 - **详情概览**　[概览](src/features/wiki-pages/detail-page/overview.tsx)先展示名称和分类，再展示描述与[字段](src/features/wiki-pages/detail-page/detail-field-list.tsx)。短字段两两并排，多项关联、长文本和落单字段占整行。分组之间用浅色虚线，空字段和空组随内容收起。
 - **关联内容**　[成员与用途](src/features/wiki-pages/detail-page/relation-grid.tsx)按阅读目的排布。集合成员用贴纸网格完整列出，用途和[条件候选](src/features/wiki-pages/detail-page/candidate-list.tsx)用图文行，长列表先展示一部分。搜索始终覆盖整组，清空后恢复原展开状态。横图、价格与说明需要更宽的列。
 - **阶段变化**　成长过程和房屋变化用 [DetailSequence](src/features/wiki-pages/detail-page/sequence.tsx) 按顺序排列。箭头串联相邻阶段，空间不足时按完整阶段横向滚动。
+- **杂交配方**　工具和详情页共用[花卉杂交图谱](src/features/plants/flower-breeding.tsx)。默认展示整个品种的配方，选择目标后只保留相关路线。花朵沿用单品贴纸的稀有度色斑和动效。高亮笔标记目标花色，粗体标记当前详情，悬停或键盘聚焦时突出直接亲本和连线。放大后支持[鼠标拖动](src/ui/hooks/use-drag-scroll.ts)和触控滚动，拖动结束时不触发节点链接。
 
 ## 页面布局
 
@@ -102,5 +103,5 @@
 - **全站导航**　从首页进入图鉴，收起侧栏再切换到工具，检查当前项和内容区宽度。在矮屏上确认最后一项可达，从「更多」打开并关闭弹窗，检查焦点返回位置。在手机上确认选择入口后抽屉关闭。
 - **跳转与返回**　从植物进入苹果详情，再打开关联菜肴，返回列表。检查焦点可见、入口可辨、筛选和阅读位置保留。用 `/zh-hans/hair-dyeing` 对照密集工具的选中态。
 - **详情阅读**　对照种子、套组和小栖地的主图与概览，检查友邻亲密度表格在窄屏的列名。用目录和带锚点的链接定位章节，在菜肴或小栖地里展开候选、搜索并清空，进入关联条目后返回，检查展开状态和滚动位置。
-- **工具联动**　在配肥计算器连续添加原料，在染发配方里切换花材和稀有度。打开结果抽屉再加宽页面，核对当前选择、预览数值和滚动位置。
+- **工具联动**　在配肥计算器连续添加原料，在染发配方里切换花材和稀有度。打开结果抽屉再加宽页面，核对当前选择、预览数值和滚动位置。在花卉杂交里切换品种和目标花色，放大后从贴纸开始拖动，再单击进入详情，对照两处的亲本和产物。
 - **多语言与边界状态**　覆盖桌面和窄屏、明暗主题。把同一 URL 的语言前缀换为 `/de/` 和 `/th/`，检查长词、上下附标、换行与触控可达性。结合改动检查加载、正常、空结果、缺图或缺字段及大量条目。文案检查见[网站应用](README.md#多语言)。

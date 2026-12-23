@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useDragScroll } from "@/ui/hooks/use-drag-scroll";
 
 const clampZoom = (value: number) => Math.min(3, Math.max(1, value));
 
@@ -6,7 +7,7 @@ export function useMapViewport(map: { width: number; height: number }) {
   const viewport = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
   const [zoom, setZoom] = useState(1);
-  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const drag = useDragScroll(zoom > 1);
   const anchor = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const narrow = bounds.width < 580;
   const bottom = narrow ? 64 : 24;
@@ -80,27 +81,6 @@ export function useMapViewport(map: { width: number; height: number }) {
     };
   }, [resize, zoom]);
 
-  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== "mouse" || event.button !== 0 || zoom === 1) return;
-    drag.current = {
-      x: event.clientX,
-      y: event.clientY,
-      left: event.currentTarget.scrollLeft,
-      top: event.currentTarget.scrollTop,
-    };
-  }
-  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (!drag.current || event.buttons !== 1 || event.pointerType !== "mouse") return;
-    const deltaX = drag.current.x - event.clientX;
-    const deltaY = drag.current.y - event.clientY;
-    if (Math.hypot(deltaX, deltaY) < 4 && !event.currentTarget.hasPointerCapture(event.pointerId))
-      return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    event.currentTarget.scrollTo(drag.current.left + deltaX, drag.current.top + deltaY);
-  }
-  function stopDrag() {
-    drag.current = null;
-  }
   return {
     width,
     height,
@@ -109,10 +89,7 @@ export function useMapViewport(map: { width: number; height: number }) {
     narrow,
     viewportProps: {
       ref: viewport,
-      onPointerDown,
-      onPointerMove,
-      onPointerUp: stopDrag,
-      onPointerCancel: stopDrag,
+      ...drag,
     },
   };
 }

@@ -5,7 +5,7 @@ import { linkPressProps } from "@/features/entry-relations/links";
 import { useAppInstall } from "@/features/install-app/app-install";
 import { SiteMark } from "@/features/site-info/site-mark";
 import { navigationGroups, homeItem, primaryNavigation } from "./navigation";
-import { ScrollableMenu } from "./scrollable-menu";
+import { ScrollableMenu } from "@/ui/components/scrollable-menu";
 import { SidebarTools } from "./sidebar-tools";
 import { Button } from "@/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
@@ -41,7 +41,12 @@ export function AppSidebar({ activePath }: { activePath: string }) {
           </Button>
         )}
       </div>
-      <ScrollableMenu activePath={activePath}>
+      <ScrollableMenu
+        data-sidebar="content"
+        className="flex-1"
+        label={m.navigation()}
+        activeValue={activePath}
+      >
         {groups.map((group) => (
           <div data-sidebar="group" key={group.items[0].to}>
             {group.title && (

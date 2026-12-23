@@ -18,9 +18,15 @@ export const Route = createFileRoute("/flowers")({
       <span role="status" className="sr-only">
         {m.breeding_loading()}
       </span>
-      <div aria-hidden="true" className="grid gap-4">
-        <Skeleton className="h-8 w-full max-w-lg" />
-        <Skeleton className="h-72" />
+      <div
+        aria-hidden="true"
+        className="grid gap-4 @3xl/page:grid-cols-[17rem_minmax(0,1fr)] @3xl/page:gap-6"
+      >
+        <Skeleton className="h-56 @3xl/page:h-96" />
+        <div className="grid content-start gap-4">
+          <Skeleton className="h-8 w-full max-w-lg" />
+          <Skeleton className="h-72" />
+        </div>
       </div>
     </PageFrame>
   ),

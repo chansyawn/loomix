@@ -2,6 +2,9 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { ScrollButton } from "@/ui/components/scroll-button";
 import { scrollBehavior, useScrollEdges } from "@/ui/hooks/use-scroll-edges";
+import { cn } from "@/ui/lib/utils";
+
+const selectedItem = '[aria-current="page"], [aria-pressed="true"]';
 
 function revealMenuItem(menu: HTMLElement, item: Element | null) {
   if (!item || item.closest("[data-scroll-edge]")) return;
@@ -24,7 +27,7 @@ function menuArea(viewport: HTMLDivElement) {
     measure() {
       revealMenuItem(
         viewport,
-        viewport.querySelector(":focus-visible") ?? viewport.querySelector('[aria-current="page"]'),
+        viewport.querySelector(":focus-visible") ?? viewport.querySelector(selectedItem),
       );
       return viewport.scrollHeight - viewport.clientHeight;
     },
@@ -32,18 +35,23 @@ function menuArea(viewport: HTMLDivElement) {
 }
 
 export function ScrollableMenu({
-  activePath,
+  activeValue,
+  label,
+  className,
   children,
+  ...props
 }: {
-  activePath?: string;
+  activeValue?: string | number;
+  label: string;
+  className?: string;
   children: ReactNode;
 }) {
   const menu = useRef<HTMLDivElement>(null);
   useScrollEdges(menu, menuArea);
   useLayoutEffect(() => {
     const viewport = menu.current;
-    if (viewport) revealMenuItem(viewport, viewport.querySelector('[aria-current="page"]'));
-  }, [activePath]);
+    if (viewport) revealMenuItem(viewport, viewport.querySelector(selectedItem));
+  }, [activeValue]);
 
   function scrollPage(direction: 1 | -1) {
     const viewport = menu.current;
@@ -57,12 +65,15 @@ export function ScrollableMenu({
 
   return (
     <div
-      data-sidebar="content"
+      {...props}
       ref={menu}
       tabIndex={-1}
       role="region"
-      aria-label={m.navigation()}
-      className="no-scrollbar flex min-h-0 flex-1 flex-col rounded-lg focus-visible:control-focus-inset"
+      aria-label={label}
+      className={cn(
+        "scroll-menu flex min-h-0 flex-col rounded-lg focus-visible:control-focus-inset",
+        className,
+      )}
       onFocus={({ currentTarget, target }) => {
         if (target !== currentTarget && target.matches(":focus-visible")) {
           revealMenuItem(currentTarget, target);

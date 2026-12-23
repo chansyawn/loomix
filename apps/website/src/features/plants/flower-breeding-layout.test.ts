@@ -1,9 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import {
-  flowerCardHeight,
-  flowerCardMaxWidth,
-  flowerBreedingLayout,
-} from "./flower-breeding-layout";
+import { flowerBreedingLayout } from "./flower-breeding-layout";
 import type { FlowerBreedingSeries } from "./model";
 
 const series: FlowerBreedingSeries = {
@@ -53,14 +49,16 @@ test("花卉按世代从上往下排列，跨代亲本显示在加号侧边", ()
   } of layout.links) {
     const target = layout.nodes.find(({ id }) => id === productItemId)!;
     expect(junction.y).toBeLessThan(target.y);
-    expect(outputPath).toMatch(new RegExp(` C .* [\\d.]+ ${target.y - 2}$`));
+    const linkGap = target.y - Number(outputPath.split(" ").at(-1));
+    expect(linkGap).toBeGreaterThan(4);
+    expect(linkGap).toBeLessThan(target.y - junction.y);
     for (const { id, path } of inputs) {
       const parent = layout.nodes.find((node) => node.id === id)!;
       expect(parent.generation + 1).toBe(target.generation);
-      expect(parent.y + flowerCardHeight).toBeLessThan(junction.y);
+      expect(parent.y + layout.cardHeight).toBeLessThan(junction.y);
       expect(path).toMatch(
         new RegExp(
-          `^M ${parent.centerX} ${parent.y + flowerCardHeight} C .* ${junction.x} [\\d.]+ V ${junction.y}$`,
+          `^M ${parent.centerX} ${parent.y + layout.cardHeight + linkGap} C .* ${junction.x} [\\d.]+ V ${junction.y}$`,
         ),
       );
     }
@@ -68,11 +66,13 @@ test("花卉按世代从上往下排列，跨代亲本显示在加号侧边", ()
       expect(references[0].edgeX).toBeLessThan(junction.x);
       expect(references[1].edgeX).toBeGreaterThan(junction.x);
     }
-    expect(referenceStem).toBe(
-      references.length
-        ? references.map(({ edgeX }) => `M ${junction.x} ${junction.y} H ${edgeX}`).join(" ")
-        : null,
-    );
+    const stems = referenceStem?.split(" M ") ?? [];
+    expect(stems).toHaveLength(references.length);
+    for (const [index, { edgeX }] of references.entries()) {
+      const end = Number(stems[index].split(" ").at(-1));
+      expect(Math.abs(end - edgeX)).toBe(linkGap);
+      expect(Math.abs(end - junction.x)).toBeLessThan(Math.abs(edgeX - junction.x));
+    }
   }
 });
 
@@ -96,6 +96,45 @@ test("共同亲本居中，避免百子莲两条配方的连线交叉", () => {
   expect(layout.nodes.map(({ id }) => id)).toEqual([
     52046, 52052, 52049, 56231, 56232, 56233, 56234,
   ]);
+  const [left, right] = layout.links.slice(-2);
+  expect(left.references[0].edgeX).toBeLessThan(left.junction.x);
+  expect(right.references[0].edgeX).toBeGreaterThan(right.junction.x);
+});
+
+test.each([Infinity, 350, 278])("两支独立配方分别对齐各自亲本（可用宽度 %s）", (available) => {
+  const layout = flowerBreedingLayout(
+    {
+      ...series,
+      recipes: [
+        { parentItemIds: [1, 2], productItemId: 4 },
+        { parentItemIds: [3, 3], productItemId: 5 },
+      ],
+    },
+    available,
+  )!;
+  const [first, second, third, hybrid, repeated] = layout.nodes;
+  expect(hybrid.centerX).toBe((first.centerX + second.centerX) / 2);
+  expect(repeated.centerX).toBe(third.centerX);
+  expect(layout.small).toBe(Number.isFinite(available));
+});
+
+test("两条分支共用上一代亲本时，在亲本两侧均衡排布", () => {
+  const layout = flowerBreedingLayout({
+    ...series,
+    members: [
+      ...series.members,
+      ...[6, 7].map((id) => ({ ...series.members[0], id, name: `花 ${id}` })),
+    ],
+    recipes: [
+      { parentItemIds: [1, 2], productItemId: 4 },
+      { parentItemIds: [2, 3], productItemId: 5 },
+      { parentItemIds: [4, 4], productItemId: 6 },
+      { parentItemIds: [4, 3], productItemId: 7 },
+    ],
+  })!;
+  const parent = layout.nodes.find(({ id }) => id === 4)!;
+  const [first, second] = layout.nodes.slice(-2);
+  expect(parent.centerX).toBe((first.centerX + second.centerX) / 2);
 });
 
 test("联合调整多代顺序，避免只交换一代时无法消除的交叉", () => {
@@ -138,32 +177,40 @@ test("超过四张卡片的一代仍通过相邻换位减少交叉", () => {
   expect(flowerBreedingLayout(input)).toEqual(layout);
 });
 
-test("标签与花卉节点互不遮挡，共享产物的配方各自占据空间", () => {
-  const layout = flowerBreedingLayout(series)!;
-  const rectangles = [
-    ...layout.nodes.map(({ centerX, y }) => ({ x: centerX - flowerCardMaxWidth / 2, y })),
-    ...layout.links.flatMap(({ junction, references }) =>
-      references.map(({ edgeX }) => ({
-        x: edgeX < junction.x ? edgeX - flowerCardMaxWidth : edgeX,
-        y: junction.y - flowerCardHeight / 2,
+test.each([Infinity, 390, 280])(
+  "标签与花卉节点互不遮挡，共享产物的配方各自占据空间（可用宽度 %s）",
+  (available) => {
+    const layout = flowerBreedingLayout(series, available)!;
+    const rectangles = [
+      ...layout.nodes.map(({ centerX, y }) => ({
+        x: centerX - layout.cardWidth / 2,
+        y,
+        height: layout.cardHeight,
       })),
-    ),
-  ];
-  for (const [index, box] of rectangles.entries()) {
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.x + flowerCardMaxWidth).toBeLessThanOrEqual(layout.width);
-    expect(box.y + flowerCardHeight).toBeLessThanOrEqual(layout.height);
-    for (const other of rectangles.slice(index + 1)) {
-      expect(
-        box.x + flowerCardMaxWidth <= other.x ||
-          other.x + flowerCardMaxWidth <= box.x ||
-          box.y + flowerCardHeight <= other.y ||
-          other.y + flowerCardHeight <= box.y,
-      ).toBe(true);
+      ...layout.links.flatMap(({ junction, references }) =>
+        references.map(({ edgeX }) => ({
+          x: edgeX < junction.x ? edgeX - layout.cardWidth : edgeX,
+          y: junction.y - layout.referenceHeight / 2,
+          height: layout.referenceHeight,
+        })),
+      ),
+    ];
+    for (const [index, box] of rectangles.entries()) {
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + layout.cardWidth).toBeLessThanOrEqual(layout.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(layout.height);
+      for (const other of rectangles.slice(index + 1)) {
+        expect(
+          box.x + layout.cardWidth <= other.x ||
+            other.x + layout.cardWidth <= box.x ||
+            box.y + box.height <= other.y ||
+            other.y + other.height <= box.y,
+        ).toBe(true);
+      }
     }
-  }
-});
+  },
+);
 
 test("多条配方的连线落在产物卡片内", () => {
   const layout = flowerBreedingLayout({

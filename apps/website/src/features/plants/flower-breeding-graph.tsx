@@ -1,0 +1,224 @@
+import { useId, useState, type CSSProperties } from "react";
+import { m } from "@/paraglide/messages.js";
+import { EntryLink, linkPressProps } from "@/features/entry-relations/links";
+import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
+import { ItemSticker } from "@/features/omnidex/display/item-sticker";
+import { rarityNames } from "@/features/omnidex/display/rarity";
+import { cardTitle } from "@/features/wiki-pages/list-page/card-styles";
+import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
+import { cn } from "@/ui/lib/utils";
+import type { BreedingLayout } from "./flower-breeding-layout";
+import type { Flower } from "./flower-lineage";
+import type { FlowerBreedingSeries } from "./model";
+
+function FlowerNode({
+  flower,
+  style,
+  current,
+  target,
+  highlighted,
+  reference,
+  small,
+  description,
+  onHoverChange,
+  onFocusChange,
+}: {
+  flower: Flower;
+  style: CSSProperties;
+  current: boolean;
+  target?: boolean;
+  highlighted: boolean;
+  reference?: "left" | "right";
+  small: boolean;
+  description?: string;
+  onHoverChange: (id?: number) => void;
+  onFocusChange: (id?: number) => void;
+}) {
+  const rarity =
+    flower.rarity === null ? undefined : m.rarity_label({ rarity: rarityNames[flower.rarity]() });
+  const details = [target && m.target_flower_color(), rarity, description].filter(Boolean);
+  return (
+    <OverflowTooltip>
+      <EntryLink
+        {...omnidexEntryLocation(flower)}
+        {...linkPressProps}
+        aria-current={current ? "page" : undefined}
+        aria-label={reference ? m.flower_parent({ name: flower.name }) : flower.name}
+        aria-description={details.join(" · ") || undefined}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "touch" && !event.buttons) onHoverChange(flower.id);
+        }}
+        onPointerLeave={() => onHoverChange()}
+        onFocus={({ currentTarget }) => {
+          if (!currentTarget.matches(":focus-visible")) return;
+          onHoverChange();
+          onFocusChange(flower.id);
+        }}
+        onBlur={() => onFocusChange()}
+        className={cn(
+          "group absolute flex items-center gap-1 rounded-xl text-balance [hyphenate-limit-chars:12_4_4] focus-visible:z-10 focus-visible:control-focus",
+          reference ? "type-caption" : "flex-col text-center",
+          reference === "left" && "flex-row-reverse text-end",
+          !reference && (small ? "type-caption" : "type-name"),
+        )}
+        style={style}
+      >
+        <ItemSticker
+          item={flower}
+          interactive
+          className={reference ? (small ? "size-6" : "size-8") : small ? "size-11" : "size-14"}
+        />
+        <span className={cn("max-w-full min-w-0", cardTitle, highlighted && "text-link")}>
+          <OverflowText fullText={flower.name}>
+            <span className={cn(target && "journal-marker", current && "font-bold")}>
+              {flower.name}
+            </span>
+          </OverflowText>
+        </span>
+      </EntryLink>
+    </OverflowTooltip>
+  );
+}
+
+function Connections({ layout, active }: { layout: BreedingLayout; active?: number }) {
+  const markerId = useId();
+  const activeMarkerId = useId();
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0"
+      width={layout.width}
+      height={layout.height}
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <defs>
+        {[markerId, activeMarkerId].map((id) => (
+          <marker
+            key={id}
+            id={id}
+            viewBox="0 0 8 8"
+            refX="7"
+            refY="4"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+            className={id === activeMarkerId ? "text-link" : "text-muted-foreground"}
+          >
+            <path d="M 2 1 L 6 4 L 2 7" stroke="currentColor" />
+          </marker>
+        ))}
+      </defs>
+      {layout.links.map(({ junction, inputs, referenceStem, outputPath, productItemId }) => (
+        <g
+          key={`${junction.x}:${junction.y}`}
+          className={active === productItemId ? "text-link" : "text-muted-foreground"}
+          stroke="currentColor"
+          strokeWidth={active === productItemId ? 2 : 1.25}
+        >
+          {inputs.map(({ id, path }) => (
+            <path key={id} d={path} strokeLinecap="butt" />
+          ))}
+          {referenceStem && <path d={referenceStem} strokeDasharray="2 3" />}
+          <path
+            d={outputPath}
+            markerEnd={`url(#${active === productItemId ? activeMarkerId : markerId})`}
+          />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export function FlowerBreedingGraph({
+  group,
+  layout,
+  currentId,
+  targetId,
+}: {
+  group: FlowerBreedingSeries;
+  layout: BreedingLayout;
+  currentId?: number;
+  targetId?: number;
+}) {
+  const [hovered, setHovered] = useState<number>();
+  const [focused, setFocused] = useState<number>();
+  const active = hovered ?? focused;
+  const members = new Map(group.members.map((flower) => [flower.id, flower]));
+  const highlighted = new Set(
+    layout.links
+      .filter((link) => link.productItemId === active)
+      .flatMap((link) => link.inputs.map(({ id }) => id)),
+  );
+  const { cardWidth, cardHeight, referenceHeight, small } = layout;
+  return (
+    <>
+      <Connections layout={layout} active={active} />
+      {layout.nodes.map(({ id, centerX, y }) => {
+        const combinations = group.recipes
+          .filter(({ productItemId }) => productItemId === id)
+          .map(({ parentItemIds: [first, second] }) => {
+            const firstName = members.get(first)!.name;
+            return first === second
+              ? `${firstName} ×2`
+              : m.flower_parents({ first: firstName, second: members.get(second)!.name });
+          });
+        return (
+          <FlowerNode
+            key={id}
+            flower={members.get(id)!}
+            current={currentId === id}
+            target={targetId === id}
+            highlighted={highlighted.has(id)}
+            small={small}
+            description={
+              combinations.length
+                ? m.flower_parent_combinations({
+                    parents: combinations.join(` ${m.operator_or()} `),
+                  })
+                : undefined
+            }
+            onHoverChange={setHovered}
+            onFocusChange={setFocused}
+            style={{ left: centerX - cardWidth / 2, top: y, width: cardWidth, height: cardHeight }}
+          />
+        );
+      })}
+      {layout.links.map(({ junction, label, references, productItemId }) => (
+        <div key={`${junction.x}:${junction.y}`}>
+          {(references.length > 0 || label === "×2") && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute flex h-5 -translate-1/2 items-center rounded-full bg-muted px-1 type-caption tabular-nums",
+                active === productItemId && "text-link",
+              )}
+              style={{ left: junction.x, top: junction.y }}
+            >
+              {label}
+            </span>
+          )}
+          {references.map(({ id, edgeX }) => (
+            <FlowerNode
+              key={id}
+              flower={members.get(id)!}
+              reference={edgeX < junction.x ? "left" : "right"}
+              current={currentId === id}
+              highlighted={active === productItemId}
+              small={small}
+              onHoverChange={setHovered}
+              onFocusChange={setFocused}
+              style={{
+                left: edgeX < junction.x ? edgeX - cardWidth : edgeX,
+                top: junction.y - referenceHeight / 2,
+                width: cardWidth,
+                height: referenceHeight,
+              }}
+            />
+          ))}
+        </div>
+      ))}
+    </>
+  );
+}

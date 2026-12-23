@@ -10,7 +10,7 @@ import { plantItemFixture, plantSeriesFixture, plantsDataFixture } from "@/featu
 import { getRouter } from "@/router";
 import { projectFlowerBreeding } from "./data";
 import { flowersSearchSchema, selectedFlowerSeries } from "./search";
-import { flowerLineage } from "./lineage";
+import { flowerLineage } from "@/features/plants/flower-lineage";
 
 const image = `assets/${"a".repeat(64)}.webp`;
 const flowers = [1, 2, 3, 4].map((id) =>
@@ -91,7 +91,25 @@ test("未收录配方时返回空专题", () => {
   expect(selectedFlowerSeries(series)).toBeUndefined();
 });
 
-test("按目标花色追溯亲本，合并同株输入，忽略无关的产出并去重基础花色", () => {
+test("默认和无效目标展示全部配方，指定目标时只保留相关路线", () => {
+  const series: FlowerBreedingSeries = {
+    id: 100,
+    name: "百合",
+    members: flowers,
+    recipes: [
+      { parentItemIds: [1, 1], productItemId: 3 },
+      { parentItemIds: [1, 2], productItemId: 4 },
+    ],
+  };
+  for (const target of [undefined, 1, 999]) {
+    const result = flowerLineage(series, target);
+    expect(result?.target).toBeUndefined();
+    expect(result?.recipes).toEqual(series.recipes);
+  }
+  expect(flowerLineage(series, 4)?.recipes).toEqual(series.recipes.slice(1));
+});
+
+test("按目标花色追溯亲本，保留同株配方并排除无关产出", () => {
   const series: FlowerBreedingSeries = {
     id: 100,
     name: "百合",
@@ -102,24 +120,20 @@ test("按目标花色追溯亲本，合并同株输入，忽略无关的产出�
       { parentItemIds: [2, 2], productItemId: 1 },
     ],
   };
-  const final = flowerLineage(series, 999);
-  expect(final?.target.id).toBe(4);
-  expect(final?.sources.map(({ id }) => id)).toEqual([2]);
-  expect(final?.tree?.parents.map(({ flower }) => flower.id)).toEqual([3, 1]);
-  expect(final?.tree?.parents[0].parents).toHaveLength(1);
+  const final = flowerLineage(series, 4);
+  expect(final?.target?.id).toBe(4);
+  expect(final?.recipes).toEqual(series.recipes);
   const earlier = flowerLineage(series, 1);
   expect(earlier?.targets.map(({ id }) => id)).toEqual([3, 4, 1]);
   expect(earlier?.recipes).toEqual(series.recipes.slice(-1));
-  expect(earlier?.tree?.parents[0].flower.id).toBe(2);
   expect(flowerLineage({ ...series, recipes: [] })).toBeNull();
 });
 
-test("同一产物有多种配方或亲本形成循环时保留全部相关配方，交给通用图谱展示", () => {
+test("同一产物有多种配方或亲本形成循环时保留全部相关配方", () => {
   const [series] = projectFlowerBreeding(resources.catalog, imageIndexFixture(resources.catalog));
   const alternatives = flowerLineage(series, 3);
-  expect(alternatives?.tree).toBeNull();
+  expect(alternatives?.targets.map(({ id }) => id)).toEqual([3]);
   expect(alternatives?.recipes).toEqual(series.recipes);
-  expect(alternatives?.sources.map(({ id }) => id)).toEqual([1, 2]);
   const cycle = flowerLineage(
     {
       ...series,
@@ -130,9 +144,7 @@ test("同一产物有多种配方或亲本形成循环时保留全部相关配�
     },
     3,
   );
-  expect(cycle?.tree).toBeNull();
   expect(cycle?.recipes).toHaveLength(2);
-  expect(cycle?.sources.map(({ id }) => id)).toEqual([2]);
   expect(flowersSearchSchema.parse({ series: 100, target: -2 })).toEqual({
     series: 100,
     target: undefined,

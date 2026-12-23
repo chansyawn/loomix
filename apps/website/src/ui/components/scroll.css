@@ -47,6 +47,20 @@
   }
 }
 
+@utility scroll-menu {
+  @apply scrollbar-none overflow-x-hidden overflow-y-auto scroll-py-9;
+  --scroll-surface: var(--background);
+
+  &[data-scroll-up],
+  &[data-scroll-down] {
+    @apply overscroll-contain;
+  }
+
+  & [data-scroll-edge] {
+    @apply sticky scroll-edge-vertical;
+  }
+}
+
 @utility scroll-strip-item {
   --item-start: var(--scroll-edge);
   --item-end: var(--scroll-edge);

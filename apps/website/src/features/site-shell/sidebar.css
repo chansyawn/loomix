@@ -89,15 +89,7 @@ aside[data-sidebar="sidebar"] {
 [data-sidebar="content"] {
   --scroll-surface: var(--cover);
   --muted-foreground: color-mix(in oklab, var(--foreground) 75%, var(--cover));
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scroll-padding-block: --spacing(9);
   margin-bottom: 0.5rem;
-
-  & [data-scroll-edge] {
-    @apply scroll-edge-vertical;
-    position: sticky;
-  }
 }
 
 [data-sidebar="group"] {

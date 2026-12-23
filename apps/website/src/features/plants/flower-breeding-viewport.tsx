@@ -2,144 +2,153 @@ import { m } from "@/paraglide/messages.js";
 import { MoveHorizontalIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/ui/components/button";
+import { useDragScroll } from "@/ui/hooks/use-drag-scroll";
+import { cn } from "@/ui/lib/utils";
+import { flowerBreedingLayout, type BreedingLayout } from "./flower-breeding-layout";
+import type { FlowerBreedingSeries } from "./model";
 
-const zoomStep = 0.15;
-const minManualScale = 0.25;
-const maxManualScale = 1.5;
-const minViewportHeight = 180;
-
-type Point = { x: number; y: number };
-
-function scrollToGraphPoint(
-  viewport: HTMLDivElement,
-  stage: HTMLDivElement,
-  scale: number,
-  point: Point,
-) {
-  viewport.scrollTo({
-    left: point.x * scale + stage.offsetLeft - viewport.clientWidth / 2,
-    top: point.y * scale + stage.offsetTop - viewport.clientHeight / 2,
-  });
-}
+const zoomStep = 0.25;
+const minScale = 0.25;
+const maxScale = 2;
 
 export function FlowerBreedingViewport({
-  width,
-  height,
+  series,
   label,
   children,
 }: {
-  width: number;
-  height: number;
+  series: FlowerBreedingSeries;
   label: string;
-  children: ReactNode;
+  children: (layout: BreedingLayout) => ReactNode;
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const zoomCenterRef = useRef<Point>(null);
-  const [availableWidth, setAvailableWidth] = useState<number>();
+  const center = useRef<{ x: number; y: number } | null>(null);
+  const [available, setAvailable] = useState(Infinity);
   const [manualScale, setManualScale] = useState<number>();
-  const fitScale = Math.min(1, (availableWidth ?? width) / width);
-  const scale = manualScale ?? fitScale;
-  const minScale = Math.min(minManualScale, fitScale);
+  const layout = flowerBreedingLayout(series, available);
+  const fit = layout ? Math.min(1, available / layout.width) : 1;
+  const scale = manualScale ?? fit;
+  const canDrag = scale > fit;
+  const drag = useDragScroll(canDrag);
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
     const measure = () => {
-      const viewportWidth = Math.floor(viewport.getBoundingClientRect().width);
-      if (viewportWidth > 0) setAvailableWidth(viewportWidth);
+      const width = viewport.getBoundingClientRect().width;
+      if (width > 0) setAvailable(Math.floor(width));
     };
     const observer = new ResizeObserver(measure);
     measure();
-    observer.observe(viewport, { box: "border-box" });
+    observer.observe(viewport);
     return () => observer.disconnect();
   }, []);
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
     const stage = stageRef.current;
-    const center = zoomCenterRef.current;
-    zoomCenterRef.current = null;
-    if (viewport && stage && center) scrollToGraphPoint(viewport, stage, scale, center);
+    const point = center.current;
+    if (!viewport || !stage || !point) return;
+    center.current = null;
+    viewport.scrollTo(
+      point.x * scale + stage.offsetLeft - viewport.clientWidth / 2,
+      point.y * scale + stage.offsetTop - viewport.clientHeight / 2,
+    );
   }, [scale]);
 
-  function setZoom(nextScale?: number) {
+  function setZoom(next: number) {
     const viewport = viewportRef.current;
     const stage = stageRef.current;
-    if (viewport && stage && (nextScale ?? fitScale) !== scale) {
-      zoomCenterRef.current = {
+    if (viewport && stage && next !== scale) {
+      center.current = {
         x: (viewport.scrollLeft + viewport.clientWidth / 2 - stage.offsetLeft) / scale,
         y: (viewport.scrollTop + viewport.clientHeight / 2 - stage.offsetTop) / scale,
       };
     }
-    setManualScale(nextScale);
+    setManualScale(next === fit ? undefined : next);
   }
 
+  function zoomBy(step: number) {
+    const next = Math.min(maxScale, Math.max(minScale, scale + step));
+    const crossesFit = (next - fit) * (scale - fit) < 0;
+    setZoom(crossesFit ? fit : next);
+  }
+
+  if (!layout)
+    return (
+      <p className="col-span-full type-body text-muted-foreground">{m.breeding_graph_error()}</p>
+    );
+  const { width, height } = layout;
   return (
     <>
       <div
         role="group"
         aria-label={m.breeding_graph_controls()}
-        className="flex flex-wrap items-center justify-end gap-1"
+        className={cn(
+          "ms-2 flex gap-1",
+          !layout.small &&
+            scale === fit &&
+            "group-focus-within/chart:opacity-100 group-hover/chart:opacity-100 [@media(hover:hover)]:opacity-0",
+        )}
       >
         <Button
           iconOnly
-          type="button"
+          size="sm"
           title={m.zoom_in()}
           aria-label={m.zoom_in()}
-          disabled={scale >= maxManualScale}
-          onClick={() => setZoom(Math.min(maxManualScale, scale + zoomStep))}
+          disabled={scale >= maxScale}
+          onClick={() => zoomBy(zoomStep)}
         >
           <ZoomInIcon aria-hidden="true" />
         </Button>
         <Button
           iconOnly
-          type="button"
+          size="sm"
           title={m.zoom_out()}
           aria-label={m.zoom_out()}
           disabled={scale <= minScale}
-          onClick={() => setZoom(Math.max(minScale, scale - zoomStep))}
+          onClick={() => zoomBy(-zoomStep)}
         >
           <ZoomOutIcon aria-hidden="true" />
         </Button>
         <Button
           iconOnly
-          type="button"
+          size="sm"
           title={m.fit_width()}
           aria-label={m.fit_width()}
-          aria-pressed={manualScale === undefined}
-          onClick={() => setZoom(undefined)}
+          disabled={scale === fit}
+          onClick={() => setZoom(fit)}
         >
           <MoveHorizontalIcon aria-hidden="true" />
         </Button>
       </div>
       <div
-        className="relative w-full"
-        style={{
-          aspectRatio: `${width} / ${height}`,
-          minHeight: Math.min(height, minViewportHeight),
-          maxHeight: height,
+        {...drag}
+        ref={viewportRef}
+        role="region"
+        aria-label={label}
+        tabIndex={canDrag ? 0 : undefined}
+        onDragStart={(event) => {
+          if (canDrag) event.preventDefault();
         }}
+        className={cn(
+          "relative col-span-full min-w-0 overflow-auto overscroll-x-contain card-surface focus-visible:control-focus-inset",
+          canDrag &&
+            "cursor-grab select-none data-dragging:cursor-grabbing data-dragging:**:cursor-grabbing",
+        )}
+        style={{ height: Math.ceil(height * Math.min(scale, fit)) }}
       >
-        <div
-          ref={viewportRef}
-          role="region"
-          aria-label={label}
-          tabIndex={0}
-          className="absolute inset-0 overflow-auto overscroll-x-contain rounded-md focus-visible:control-focus-inset"
-        >
-          <div className="grid min-h-full w-max min-w-full place-items-center">
+        <div className="grid min-h-full w-max min-w-full place-items-center">
+          <div
+            ref={stageRef}
+            className="relative overflow-clip"
+            style={{ width: width * scale, height: height * scale }}
+          >
             <div
-              ref={stageRef}
-              className="relative overflow-clip"
-              style={{ width: width * scale, height: height * scale }}
+              className="absolute top-0 left-0 origin-top-left"
+              style={{ width, height, transform: `scale(${scale})` }}
             >
-              <div
-                className="absolute top-0 left-0 origin-top-left"
-                style={{ width, height, transform: `scale(${scale})` }}
-              >
-                {children}
-              </div>
+              {children(layout)}
             </div>
           </div>
         </div>
