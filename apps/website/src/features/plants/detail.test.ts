@@ -33,12 +33,12 @@ test("种子、普通植物与作物都有自身详情，含作物的系列仍�
   for (const item of items) {
     const detail = plantsDetail(input, "items", item.id);
     if (detail.kind !== "item") throw new Error("应为单品详情");
-    expect(detail.record).toBe(item);
+    expect(detail.record).toMatchObject(entrySummary(item));
     expect(detail).not.toHaveProperty("cooking");
   }
   expect(plantsDetail(input, "seeds", 10)).toMatchObject({
     kind: "seed",
-    record: seed,
+    record: entrySummary(seed),
     relatedPlants: [entrySummary(items[0]!)],
   });
   const seriesDetail = plantsDetail(input, "series", 100);
@@ -50,13 +50,12 @@ test("种子、普通植物与作物都有自身详情，含作物的系列仍�
 test("独立种子保留关联植物顺序，单品记录来源种子", () => {
   expect(plantsDetail(data, "seeds", 10)).toMatchObject({
     kind: "seed",
-    record: seed,
+    record: entrySummary(seed),
     relatedPlants: [second, first].map(entrySummary),
   });
   expect(plantsDetail(data, "items", 1)).toMatchObject({
     kind: "item",
-    record: first,
-    matureForms: [],
+    record: entrySummary(first),
     seeds: [{ id: seed.id }],
   });
 });

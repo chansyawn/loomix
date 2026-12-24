@@ -7,23 +7,23 @@ export function DetailSequence({
   label,
   steps,
   large = false,
+  ordered = true,
 }: {
   label: string;
   steps: readonly { key: string | number; content: ReactNode }[];
   large?: boolean;
+  ordered?: boolean;
 }) {
+  const List = ordered ? "ol" : "ul";
+  const stepWidth = large
+    ? "w-28 max-w-56 @sm:w-44"
+    : cn("max-w-32", steps.length > 3 ? "w-24" : "w-19");
   return (
     <ScrollStrip label={label} className="-mx-1" tabIndex={large ? 0 : undefined}>
-      <ol aria-label={label} className={cn("gap-6", large && "min-w-full justify-center")}>
+      <List aria-label={label} className={cn("min-w-full gap-6", large && "justify-center")}>
         {steps.map(({ key, content }, index) => (
-          <li
-            key={key}
-            className={cn(
-              "relative min-w-0",
-              large ? "w-28 max-w-56 grow @sm:w-44" : "w-22 @sm:w-24",
-            )}
-          >
-            {index > 0 && (
+          <li key={key} className={cn("relative min-w-0 grow", stepWidth)}>
+            {ordered && index > 0 && (
               <ArrowRightIcon
                 aria-hidden="true"
                 className={cn(
@@ -35,7 +35,7 @@ export function DetailSequence({
             {content}
           </li>
         ))}
-      </ol>
+      </List>
     </ScrollStrip>
   );
 }

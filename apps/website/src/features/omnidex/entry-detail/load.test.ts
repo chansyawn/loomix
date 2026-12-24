@@ -438,16 +438,21 @@ test.each([1, 20, 100])("非花朵或无配方详情 %s 不提供谱系", async 
   expect(detail && "breeding" in detail ? detail.breeding : []).toEqual([]);
 });
 
+const cropGrowth = [
+  { kind: "sequence", seed: { id: 20 }, stages: [{ id: 1001, harvest: { id: 1 } }] },
+];
+const flowerGrowth = [
+  { kind: "forms", stages: [{ id: 56600 }, { id: 56400 }, { id: 56000, harvest: { id: 2 } }] },
+];
+
 test.each([
-  [1, { stocks: [{ id: 1001 }], seeds: [{ id: 20 }] }],
-  [1001, { seeds: [{ id: 20 }], record: { harvest: { id: 1 } } }],
-  [2, { stocks: [{ id: 56000 }], flowerStages: [{ id: 56600 }, { id: 56400 }] }],
-  [
-    56000,
-    { seeds: [], record: { harvest: { id: 2 } }, flowerStages: [{ id: 56600 }, { id: 56400 }] },
-  ],
-  [56600, { seeds: [], relatedStocks: [{ id: 56400 }, { id: 56000 }], relatedPlants: [{ id: 2 }] }],
-  [56400, { seeds: [], relatedStocks: [{ id: 56600 }, { id: 56000 }], relatedPlants: [{ id: 2 }] }],
+  [1, { stocks: [{ id: 1001 }], seeds: [{ id: 20 }], growth: cropGrowth }],
+  [20, { harvests: [{ id: 1 }], growth: cropGrowth }],
+  [1001, { seeds: [{ id: 20 }], record: { harvest: { id: 1 } }, growth: cropGrowth }],
+  [2, { stocks: [{ id: 56000 }], seeds: [], growth: flowerGrowth }],
+  [56000, { seeds: [], record: { harvest: { id: 2 } }, growth: flowerGrowth }],
+  [56600, { seeds: [], growth: flowerGrowth }],
+  [56400, { seeds: [], growth: flowerGrowth }],
 ])("植物反查按植株自身身份与收获物关系返回 %i 的资料", async (id, expected) => {
   const router = setup(`/omnidex/${id}`);
   await router.load();

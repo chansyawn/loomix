@@ -1,5 +1,5 @@
 import type { PlantItem, PlantSeed, PlantSeries, PlantSummary, PlantsData } from "./model";
-import { indexStageSeeds } from "./growth";
+import { indexPlantSeeds } from "./growth";
 
 export function plantSummaryFixture(fields: Partial<PlantSummary> = {}): PlantSummary {
   return {
@@ -8,7 +8,6 @@ export function plantSummaryFixture(fields: Partial<PlantSummary> = {}): PlantSu
     flowerColors: [],
     harvestCounts: [],
     seeds: [],
-    growths: [],
     drops: { groups: [] },
     ...fields,
   };
@@ -89,7 +88,7 @@ export function plantsDataFixture(
     ...fields,
     stocks: [],
     breeding: [],
-    stageSeedsById: indexStageSeeds(fields.seeds ?? []),
+    seedsByPlantId: indexPlantSeeds(fields.seeds ?? []),
     flowerStagesById: new Map(),
     seeds: fields.seeds ?? [],
     itemRefs: new Map(

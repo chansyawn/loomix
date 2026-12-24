@@ -6,7 +6,7 @@ import { createImageResolver } from "@loomix/schema/assets";
 import type { ImageIndex } from "@loomix/schema/assets";
 import { entrySummary, type IngredientItem } from "@/features/omnidex/data/entry";
 import { flowerBreedingSeries } from "./flower-breeding-series";
-import { indexStageSeeds, isNormalMatureForm } from "./growth";
+import { indexPlantSeeds, isNormalMatureForm } from "./growth";
 import type {
   FlowerBreedingImages,
   PlantItem,
@@ -45,7 +45,7 @@ function indexFlowerStages(catalog: Catalog, itemRefs: ReadonlyMap<number, Ingre
 export function plantSeriesImage(name: string, members: PlantItem[]): string | null {
   const normalIds = new Set(
     members.flatMap((member) =>
-      member.summary.growths.flatMap(({ growth }) =>
+      member.summary.seeds.flatMap(({ growth }) =>
         growth.kind === "crop"
           ? growth.matureStages
               .filter(isNormalMatureForm)
@@ -90,9 +90,7 @@ export function buildPlantsData(
         }),
       },
     }));
-  const seedsByPlant = new Map<number, PlantSeed[]>();
-  for (const seed of seeds)
-    for (const id of seed.plantIds) seedsByPlant.set(id, [...(seedsByPlant.get(id) ?? []), seed]);
+  const seedsByPlantId = indexPlantSeeds(seeds);
   const records = new Map(
     catalog.items
       .filter((item): item is ItemOf<"plant"> => item.kind === "plant")
@@ -102,16 +100,9 @@ export function buildPlantsData(
     const ids = new Set(items.map((item) => item.id));
     const relatedSeeds = [
       ...new Map(
-        [...ids].flatMap((id) => seedsByPlant.get(id) ?? []).map((seed) => [seed.id, seed]),
+        [...ids].flatMap((id) => seedsByPlantId.get(id) ?? []).map((seed) => [seed.id, seed]),
       ).values(),
     ];
-    const configurations = new Map<number, PlantSummary["growths"][number]>();
-    for (const seed of relatedSeeds)
-      configurations.set(seed.id, {
-        id: seed.id,
-        name: seed.name,
-        growth: seed.growth,
-      });
     return {
       categories: unique(
         items.flatMap((item) => item.classificationTags.map(({ label }) => label)),
@@ -119,12 +110,11 @@ export function buildPlantsData(
       galaxies: uniqueChoices(items.flatMap((item) => item.originGalaxy ?? [])),
       flowerColors: uniqueChoices(items.flatMap((item) => item.flowerColors ?? [])),
       harvestCounts: unique(
-        [...configurations.values()].flatMap(({ growth }) =>
+        relatedSeeds.flatMap(({ growth }) =>
           growth.kind === "crop" && growth.harvestCount !== null ? [growth.harvestCount] : [],
         ),
       ),
       seeds: relatedSeeds,
-      growths: [...configurations.values()],
       drops: {
         groups: items.flatMap((item) =>
           item.treeDrops?.length
@@ -144,7 +134,7 @@ export function buildPlantsData(
     };
   };
   const items: PlantItem[] = [...records.values()].map((record) => {
-    const related = seedsByPlant.get(record.id) ?? [];
+    const related = seedsByPlantId.get(record.id) ?? [];
     const harvestCounts = unique(
       related.flatMap((seed) =>
         seed.growth.kind === "crop" && seed.growth.harvestCount !== null
@@ -193,7 +183,7 @@ export function buildPlantsData(
       if (stock.kind === "growthStage") return { ...record, stockCategory: "growthStage" };
       const harvest = itemsById.get(stock.harvestItemId);
       if (!harvest) throw new Error(`Missing harvest ${stock.harvestItemId} for ${stock.id}`);
-      return { ...record, stockCategory: stock.kind, harvest };
+      return { ...record, stockCategory: stock.kind, harvest: entrySummary(harvest) };
     });
   const series = catalog.collections
     .filter((group) => group.memberKind === "plant")
@@ -223,7 +213,7 @@ export function buildPlantsData(
     stocks,
     itemRefs,
     sourceTreesByItemId,
-    stageSeedsById: indexStageSeeds(seeds),
+    seedsByPlantId,
     flowerStagesById,
     breeding: series
       .flatMap((group) => flowerBreedingSeries(group, itemsById, imagesByFlowerId))

@@ -29,18 +29,12 @@ export interface PlantDrops {
     entries: PlantDrop[];
   }[];
 }
-export interface PlantGrowthGroup {
-  id: number;
-  name: string;
-  growth: PlantGrowth;
-}
 export interface PlantSummary {
   categories: string[];
   galaxies: Choice[];
   flowerColors: Choice[];
   harvestCounts: number[];
   seeds: PlantSeed[];
-  growths: PlantGrowthGroup[];
   drops: PlantDrops;
 }
 export type PlantItem = OmnidexEntrySummary & {
@@ -55,7 +49,7 @@ export type PlantItem = OmnidexEntrySummary & {
 };
 export type PlantStock = OmnidexEntrySummary &
   (
-    | { stockCategory: "cropPlant" | "flowerPlant"; harvest: PlantItem }
+    | { stockCategory: "cropPlant" | "flowerPlant"; harvest: EntrySummary }
     | { stockCategory: "growthStage" }
   );
 export type PlantSeries = OmnidexEntrySummary & {
@@ -76,7 +70,7 @@ export type FlowerBreedingSeries = {
 };
 export interface PlantsData {
   breeding: FlowerBreedingSeries[];
-  stageSeedsById: ReadonlyMap<number, StageSeed[]>;
+  seedsByPlantId: ReadonlyMap<number, PlantSeed[]>;
   flowerStagesById: ReadonlyMap<
     number,
     {
@@ -92,8 +86,6 @@ export interface PlantsData {
   itemRefs: ReadonlyMap<number, IngredientItem>;
   sourceTreesByItemId: ReadonlyMap<number, PlantItem[]>;
 }
-
-export type StageSeed = Pick<PlantSeed, "id" | "name" | "image" | "rarity">;
 
 export function seedHarvestIds(seed: PlantSeed, stocks: readonly PlantStock[]) {
   const stages = new Set(seed.growth.stages.map((stage) => stage.stageItemId));

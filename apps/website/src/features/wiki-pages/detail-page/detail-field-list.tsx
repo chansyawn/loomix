@@ -5,8 +5,7 @@ import { FieldValue } from "./field-value";
 
 function spansRow(field: DetailField) {
   if (field.wide !== undefined) return field.wide;
-  if (field.kind === "entries")
-    return field.value.length > 1 || Boolean(field.note || field.value[0]?.links?.length);
+  if (field.kind === "entries") return field.value.length > 1 || Boolean(field.note);
   return field.kind === "textList" || field.kind === "inlineEntries";
 }
 

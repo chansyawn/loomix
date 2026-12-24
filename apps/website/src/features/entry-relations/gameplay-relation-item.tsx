@@ -58,12 +58,12 @@ export function GameplayRelationItem({
         size="xs"
         render={destination && <EntryLink {...destination} />}
         data-static-entry={!destination || undefined}
-        className="h-full min-w-0 flex-1 flex-nowrap"
+        className={cn("h-full min-w-0 flex-1 flex-nowrap", destination && "group")}
       >
         {content}
       </Item>
     ) : destination ? (
-      <EntryLink {...destination} className={cn(className, "focus-visible:control-focus")}>
+      <EntryLink {...destination} className={cn(className, "group focus-visible:control-focus")}>
         {content}
       </EntryLink>
     ) : (
@@ -95,7 +95,11 @@ function RelationThumbnail({
   thumbnailSize,
   rarity,
   layout,
-}: Pick<RelationContentProps, "media" | "thumbnailSize" | "rarity"> & { layout: RelationLayout }) {
+  linked,
+}: Pick<RelationContentProps, "media" | "thumbnailSize" | "rarity"> & {
+  layout: RelationLayout;
+  linked: boolean;
+}) {
   if (media === undefined) return null;
   if (thumbnailSize === "wide") {
     return (
@@ -122,6 +126,7 @@ function RelationThumbnail({
   return (
     <ItemSticker
       item={{ image: media, rarity }}
+      interactive={linked}
       variant={layout === "row" ? "sticker" : "thumbnail"}
       className={thumbnailSizes[layout]}
     />
@@ -174,6 +179,7 @@ function RelationContent({
         thumbnailSize={thumbnailSize}
         rarity={rarity}
         layout={layout}
+        linked={linked}
       />
       <span
         className={cn(

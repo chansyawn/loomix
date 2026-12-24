@@ -82,7 +82,7 @@ const projectTab: {
     rows: stocks.map((stock) => ({
       ...entrySummary(stock),
       stockCategory: stock.stockCategory,
-      harvest: "harvest" in stock ? entrySummary(stock.harvest) : undefined,
+      harvest: "harvest" in stock ? stock.harvest : undefined,
     })),
   }),
 };
