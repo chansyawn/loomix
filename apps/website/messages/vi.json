@@ -292,6 +292,8 @@
   "dyeing_cost": "Chi phí nhuộm tóc",
   "source_mature_plant": "Dạng trưởng thành của cây gốc",
   "breeding_graph_controls": "Điều khiển sơ đồ lai hoa",
+  "breeding_wheel_zoom": "Lăn con lăn chuột để phóng to hoặc thu nhỏ sơ đồ",
+  "breeding_alt_wheel_zoom": "Giữ Alt (Option trên máy Mac) và lăn con lăn chuột để phóng to hoặc thu nhỏ sơ đồ",
   "breeding_graph_error": "Tạm thời không thể hiển thị sơ đồ lai hoa.",
   "seed_search": "Tìm tên hạt giống",
   "plant_stock_search": "Tìm kiếm tên cây",

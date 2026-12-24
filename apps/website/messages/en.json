@@ -292,6 +292,8 @@
   "dyeing_cost": "Hair dye cost",
   "source_mature_plant": "Mature source plant",
   "breeding_graph_controls": "Breeding chart controls",
+  "breeding_wheel_zoom": "Use the mouse wheel to zoom the chart",
+  "breeding_alt_wheel_zoom": "Hold Alt (Option on Mac) and scroll to zoom the chart",
   "breeding_graph_error": "Could not display the breeding chart.",
   "seed_search": "Search seed names",
   "plant_stock_search": "Search plants and seedlings by name",

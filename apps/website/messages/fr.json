@@ -292,6 +292,8 @@
   "dyeing_cost": "Ressources nécessaires à la coloration",
   "source_mature_plant": "Plant d'origine à maturité",
   "breeding_graph_controls": "Commandes du schéma de croisement",
+  "breeding_wheel_zoom": "Utilisez la molette pour zoomer sur le schéma",
+  "breeding_alt_wheel_zoom": "Maintenez Alt (Option sur Mac) et tournez la molette pour zoomer sur le schéma",
   "breeding_graph_error": "Impossible d'afficher la lignée de croisement.",
   "seed_search": "Rechercher une graine par nom",
   "plant_stock_search": "Rechercher un plant par nom",

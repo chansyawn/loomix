@@ -101,6 +101,29 @@ test("共同亲本居中，避免百子莲两条配方的连线交叉", () => {
   expect(right.references[0].edgeX).toBeGreaterThan(right.junction.x);
 });
 
+test("单条跨代配方把亲本小图放在能让主线竖直的一侧，两侧都合适时优先放右边", () => {
+  for (const [first, second] of [
+    [1, 1],
+    [2, 2],
+    [1, 2],
+  ] as const) {
+    const reference = first === 1 ? 2 : 1;
+    const layout = flowerBreedingLayout({
+      ...series,
+      recipes: [
+        { parentItemIds: [first, second], productItemId: 3 },
+        { parentItemIds: [reference, 3], productItemId: 4 },
+      ],
+    })!;
+    const parent = layout.nodes.find(({ id }) => id === 3)!;
+    const product = layout.nodes.find(({ id }) => id === 4)!;
+    const { junction, references } = layout.links.at(-1)!;
+    expect(junction.x).toBe(parent.centerX);
+    expect(product.centerX).toBe(parent.centerX);
+    expect(references[0].edgeX < junction.x).toBe(first === 2);
+  }
+});
+
 test("两支独立配方分别对齐各自亲本", () => {
   const layout = flowerBreedingLayout({
     ...series,

@@ -292,6 +292,8 @@
   "dyeing_cost": "Bedarf fürs Haarefärben",
   "source_mature_plant": "Ursprungspflanze im reifen Zustand",
   "breeding_graph_controls": "Steuerung des Kreuzungsdiagramms",
+  "breeding_wheel_zoom": "Mit dem Mausrad im Diagramm zoomen",
+  "breeding_alt_wheel_zoom": "Alt (auf dem Mac die Wahltaste) gedrückt halten und mit dem Mausrad im Diagramm zoomen",
   "breeding_graph_error": "Das Kreuzungsdiagramm kann derzeit nicht angezeigt werden.",
   "seed_search": "Samen nach Namen suchen",
   "plant_stock_search": "Pflanzen nach Namen suchen",

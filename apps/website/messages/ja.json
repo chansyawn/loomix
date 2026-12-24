@@ -292,6 +292,8 @@
   "dyeing_cost": "ヘアカラーの消費量",
   "source_mature_plant": "元の植物の成熟形態",
   "breeding_graph_controls": "交配図の操作",
+  "breeding_wheel_zoom": "マウスホイールで交配図を拡大・縮小",
+  "breeding_alt_wheel_zoom": "Alt キー（Mac では Option キー）を押しながらマウスホイールを回して交配図を拡大・縮小",
   "breeding_graph_error": "交配図を表示できませんでした。",
   "seed_search": "種の名前で検索",
   "plant_stock_search": "株の名前で検索",

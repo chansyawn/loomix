@@ -1,11 +1,11 @@
 import { orderFlowerBreedingRows } from "./flower-breeding-order";
 import type { FlowerBreedingSeries } from "./model";
 
-const cardWidth = 132;
-const cardHeight = 120;
-const referenceWidth = 100;
-const referenceHeight = 92;
-const gap = 20;
+const cardWidth = 144;
+const cardHeight = 132;
+const referenceWidth = 108;
+const referenceHeight = 100;
+const gap = 16;
 const horizontalPadding = 8;
 const verticalPadding = 16;
 const recipeGap = 10;
@@ -82,10 +82,16 @@ function positionRow(
     const parents = slot.routes.flatMap((route) =>
       route.parentIds.map((id) => nodes.get(id)!.centerX),
     );
-    const offset = parents.length
-      ? (Math.min(...parents) + Math.max(...parents)) / 2 - slot.center - left
-      : free / 2;
-    const position = { slot, left, offset };
+    const center = parents.length
+      ? (Math.min(...parents) + Math.max(...parents)) / 2 - left
+      : slot.center + free / 2;
+    // 单条跨代配方左右翻转占宽相同，优先让产物和上一代亲本对齐。
+    if (row.length === 1 && slot.routes.length === 1 && slot.routes[0].referenceIds.length === 1) {
+      const mirrored = flowerSlot(slot, true);
+      const deviation = (origin: number) => Math.max(0, origin - center, center - origin - free);
+      if (deviation(mirrored.center) < deviation(slot.center)) slot = mirrored;
+    }
+    const position = { slot, left, offset: center - slot.center };
     left += slot.width + gap;
     return position;
   });

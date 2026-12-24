@@ -3,7 +3,9 @@ import { flowerBreedingLocation } from "@/features/flowers/search";
 import { DetailChapter, type DetailHeading } from "@/features/wiki-pages/detail-page/chapter";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { ListChoiceSelect, ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
+import { cn } from "@/ui/lib/utils";
 import { FlowerBreedingGraph } from "./flower-breeding-graph";
+import { flowerBreedingLayout } from "./flower-breeding-layout";
 import { FlowerBreedingViewport } from "./flower-breeding-viewport";
 import { flowerLineage, type Flower } from "./flower-lineage";
 import type { FlowerBreedingSeries } from "./model";
@@ -38,11 +40,13 @@ export function FlowerBreedingChapter({
 
 export function FlowerBreedingChart({
   group,
+  tool = false,
   currentId,
   targetId,
   onTargetChange,
 }: {
   group: FlowerBreedingSeries;
+  tool?: boolean;
   currentId?: number;
   targetId?: number;
   onTargetChange: (id?: number) => void;
@@ -51,25 +55,37 @@ export function FlowerBreedingChart({
   if (!lineage) return <p className="type-body text-muted-foreground">{m.no_breeding_recipes()}</p>;
   const { recipes, targets, target } = lineage;
   const filtered = { ...group, recipes };
-  const viewportId = `flower-breeding-${group.id}-${target?.id ?? "all"}`;
+  const layout = flowerBreedingLayout(filtered);
+  // 路由会在同名滚动区域之间传递位置，工具和不同详情的视野应各自恢复。
+  const source = tool ? "tool" : (currentId ?? "series");
+  const viewportId = `flower-breeding-${source}-${group.id}-${target?.id ?? "all"}`;
   return (
-    <div className="group/chart @container/chart grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-y-4">
+    <div
+      className={cn(
+        "group/chart @container/chart grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-y-4",
+        tool && "min-h-0 grid-rows-[auto_minmax(0,1fr)]",
+      )}
+    >
       <FlowerTargets targets={targets} target={target} onChange={onTargetChange} />
-      <FlowerBreedingViewport
-        key={viewportId}
-        id={viewportId}
-        series={filtered}
-        label={m.flower_tree({ name: target?.name ?? group.name })}
-      >
-        {(layout) => (
+      {layout ? (
+        <FlowerBreedingViewport
+          key={viewportId}
+          id={viewportId}
+          layout={layout}
+          tool={tool}
+          targetId={target?.id}
+          label={m.flower_tree({ name: target?.name ?? group.name })}
+        >
           <FlowerBreedingGraph
             group={filtered}
             currentId={currentId}
             targetId={target?.id}
             layout={layout}
           />
-        )}
-      </FlowerBreedingViewport>
+        </FlowerBreedingViewport>
+      ) : (
+        <p className="col-span-full type-body text-muted-foreground">{m.breeding_graph_error()}</p>
+      )}
     </div>
   );
 }

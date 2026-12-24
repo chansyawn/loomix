@@ -292,6 +292,8 @@
   "dyeing_cost": "染发消耗",
   "source_mature_plant": "来源植株的成熟形态",
   "breeding_graph_controls": "杂交图谱操作",
+  "breeding_wheel_zoom": "使用鼠标滚轮缩放图谱",
+  "breeding_alt_wheel_zoom": "按住 Alt（Mac 上为 Option）并使用鼠标滚轮缩放图谱",
   "breeding_graph_error": "暂时无法显示杂交谱系。",
   "seed_search": "搜索种子名称",
   "plant_stock_search": "搜索植株名称",

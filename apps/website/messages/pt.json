@@ -292,6 +292,8 @@
   "dyeing_cost": "Recursos para tingir o cabelo",
   "source_mature_plant": "Planta de origem na fase adulta",
   "breeding_graph_controls": "Controles do diagrama de cruzamentos",
+  "breeding_wheel_zoom": "Use a roda do mouse para ajustar o zoom do diagrama",
+  "breeding_alt_wheel_zoom": "Segure Alt (Option no Mac) e gire a roda do mouse para ajustar o zoom do diagrama",
   "breeding_graph_error": "Não foi possível exibir o diagrama de cruzamentos.",
   "seed_search": "Pesquisar sementes por nome",
   "plant_stock_search": "Pesquisar plantas por nome",

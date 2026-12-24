@@ -292,6 +292,8 @@
   "dyeing_cost": "Saç boyamak için gerekenler",
   "source_mature_plant": "Kaynak bitkinin olgun hâli",
   "breeding_graph_controls": "Melezleme şeması kontrolleri",
+  "breeding_wheel_zoom": "Şemayı yakınlaştırmak veya uzaklaştırmak için fare tekerleğini çevirin",
+  "breeding_alt_wheel_zoom": "Şemayı yakınlaştırmak veya uzaklaştırmak için Alt (Mac’te Option) tuşunu basılı tutarak fare tekerleğini çevirin",
   "breeding_graph_error": "Melezleme şeması şu anda gösterilemiyor.",
   "seed_search": "Tohum adı ara",
   "plant_stock_search": "Bitki isimleri ara",

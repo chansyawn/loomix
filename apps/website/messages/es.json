@@ -292,6 +292,8 @@
   "dyeing_cost": "Recursos necesarios para teñirse el pelo",
   "source_mature_plant": "Planta de origen madura",
   "breeding_graph_controls": "Controles del diagrama de cruces",
+  "breeding_wheel_zoom": "Usa la rueda del ratón para ajustar el zoom del diagrama",
+  "breeding_alt_wheel_zoom": "Mantén pulsada la tecla Alt (Opción en Mac) y gira la rueda del ratón para ajustar el zoom del diagrama",
   "breeding_graph_error": "No se puede mostrar el diagrama de cruces en este momento.",
   "seed_search": "Buscar semillas por nombre",
   "plant_stock_search": "Buscar nombres de plantas",

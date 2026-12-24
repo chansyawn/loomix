@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
@@ -27,7 +27,7 @@ function FlowerArtwork({ flower, reference }: { flower: Flower; reference: boole
       aria-hidden="true"
       className={cn(
         "relative isolate block aspect-3/2 max-w-full shrink-0",
-        reference ? "w-15 @lg/chart:w-20" : "w-22 @lg/chart:w-28",
+        reference ? "w-17 @lg/chart:w-23" : "w-25 @lg/chart:w-33",
       )}
     >
       <span data-rarity={flower.rarity} data-wide className="item-display-base artwork-bloom" />
@@ -50,7 +50,7 @@ function FlowerArtwork({ flower, reference }: { flower: Flower; reference: boole
           image={budImage}
           variant="sticker"
           alt=""
-          className="absolute right-0 bottom-0 w-2/5 artwork-lift"
+          className="absolute right-0 bottom-0 w-2/5 origin-[50%_57%] artwork-lift rotate-22"
         />
       )}
     </span>
@@ -62,6 +62,7 @@ function FlowerNode({
   style,
   current,
   target,
+  active,
   highlighted,
   reference = false,
   description,
@@ -72,6 +73,7 @@ function FlowerNode({
   style: CSSProperties;
   current: boolean;
   target?: boolean;
+  active?: boolean;
   highlighted: boolean;
   reference?: boolean;
   description?: string;
@@ -88,6 +90,7 @@ function FlowerNode({
         aria-current={current ? "page" : undefined}
         aria-label={reference ? m.flower_parent({ name: flower.name }) : flower.name}
         aria-description={details.join(" · ") || undefined}
+        data-artwork-active={active || undefined}
         onPointerEnter={(event) => {
           if (event.pointerType !== "touch" && !event.buttons) onHoverChange(flower.id);
         }}
@@ -110,7 +113,7 @@ function FlowerNode({
             <span
               className={cn(
                 "link-label",
-                highlighted && "text-link",
+                (active || highlighted) && "text-link",
                 target && "journal-marker",
                 current && "font-bold",
               )}
@@ -125,8 +128,6 @@ function FlowerNode({
 }
 
 function Connections({ layout, active }: { layout: BreedingLayout; active?: number }) {
-  const markerId = useId();
-  const activeMarkerId = useId();
   return (
     <svg
       aria-hidden="true"
@@ -134,26 +135,8 @@ function Connections({ layout, active }: { layout: BreedingLayout; active?: numb
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       preserveAspectRatio="none"
       fill="none"
-      strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <defs>
-        {[markerId, activeMarkerId].map((id) => (
-          <marker
-            key={id}
-            id={id}
-            viewBox="0 0 8 8"
-            refX="7"
-            refY="4"
-            markerWidth="6"
-            markerHeight="6"
-            orient="auto"
-            className={id === activeMarkerId ? "text-link" : "text-muted-foreground"}
-          >
-            <path d="M 2 1 L 6 4 L 2 7" stroke="currentColor" />
-          </marker>
-        ))}
-      </defs>
       {layout.links.map(({ junction, inputs, referenceStem, outputPath, productItemId }) => (
         <g
           key={`${junction.x}:${junction.y}`}
@@ -162,13 +145,11 @@ function Connections({ layout, active }: { layout: BreedingLayout; active?: numb
           strokeWidth={active === productItemId ? 2 : 1.25}
         >
           {inputs.map(({ id, path }) => (
-            <path key={id} d={path} strokeLinecap="butt" />
+            <path key={id} d={path} />
           ))}
-          {referenceStem && <path d={referenceStem} strokeDasharray="2 3" />}
-          <path
-            d={outputPath}
-            markerEnd={`url(#${active === productItemId ? activeMarkerId : markerId})`}
-          />
+          {referenceStem && <path d={referenceStem} strokeDasharray="2 3" strokeLinecap="round" />}
+          {/* 输出线竖直收尾，箭头以线段终点为尖端，高亮加粗时仍共用同一坐标。 */}
+          <path d={`${outputPath} m -4 -4 l 4 4 4 -4`} />
         </g>
       ))}
     </svg>
@@ -216,6 +197,7 @@ export function FlowerBreedingGraph({
             flower={members.get(id)!}
             current={currentId === id}
             target={targetId === id}
+            active={active === id}
             highlighted={highlighted.has(id)}
             description={
               combinations.length

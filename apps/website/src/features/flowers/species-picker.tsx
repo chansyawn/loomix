@@ -79,18 +79,18 @@ export function SpeciesPicker({ series, selected, onChange }: SpeciesPickerProps
   }, [open]);
 
   return (
-    <div className="min-w-0 @3xl/page:sticky @3xl/page:top-3">
+    <div className="min-h-0 min-w-0">
       <div
         className={cn(
-          "flex min-w-0 flex-col gap-3",
-          crowded ? "@max-3xl/page:hidden" : "@max-3xl/page:[@media(height<36rem)]:hidden",
+          "flex min-w-0 flex-col gap-3 @3xl/page:h-full",
+          crowded ? "@max-3xl/page:hidden" : "@max-3xl/page:[@media(height<45rem)]:hidden",
         )}
       >
         <h2 className="flex min-h-8 items-center type-title @max-3xl/page:sr-only">{label}</h2>
         <ScrollableMenu
           label={label}
           activeValue={selected.id}
-          className="-mx-1 @3xl/page:max-h-[calc(100svh-12rem)]"
+          className="-mx-1 @max-3xl/page:max-h-[34svh]"
         >
           <SpeciesGrid series={series} selected={selected} onChange={choose} />
         </ScrollableMenu>
@@ -99,7 +99,7 @@ export function SpeciesPicker({ series, selected, onChange }: SpeciesPickerProps
         <div
           className={cn(
             "flex min-w-0 items-center justify-between gap-1 @3xl/page:hidden",
-            !crowded && "[@media(height>=36rem)]:hidden",
+            !crowded && "[@media(height>=45rem)]:hidden",
           )}
         >
           <h2 className="max-w-1/2 shrink-0 type-title wrap-anywhere">{label}</h2>
