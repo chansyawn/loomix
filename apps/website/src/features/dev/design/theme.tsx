@@ -24,10 +24,6 @@ function Journal() {
       ),
     },
     {
-      name: "journal-marker",
-      sample: <span className="journal-marker type-section">{m.nav_home()}</span>,
-    },
-    {
       name: "journal-shape",
       sample: (
         <div className="flex flex-wrap items-center justify-center gap-1 type-name *:[--fill:var(--control-selected)]">
@@ -92,6 +88,23 @@ function Journal() {
   ];
   return (
     <div className="grid grid-cols-2 gap-4 @lg/page:grid-cols-3 @2xl/page:grid-cols-5">
+      <figure className="col-span-full grid gap-2 text-center wrap-anywhere">
+        <div
+          aria-hidden="true"
+          className="flex flex-wrap items-center justify-evenly gap-4 type-section"
+        >
+          <div>
+            <span className="journal-marker">{m.nav_home()}</span>
+          </div>
+          <div>
+            <span className="journal-marker">{m.home_tagline()}</span>
+          </div>
+          <div className="max-w-[10em] text-balance">
+            <span className="journal-marker">{m.home_tagline()}</span>
+          </div>
+        </div>
+        <figcaption className="font-mono text-xs text-muted-foreground">journal-marker</figcaption>
+      </figure>
       {effects.map(({ name, sample }) => (
         <figure
           key={name}

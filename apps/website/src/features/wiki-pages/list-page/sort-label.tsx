@@ -24,13 +24,15 @@ export function SortLabel({
         numeric && "flex-row-reverse text-right",
       )}
     >
-      <span
-        className={cn(
-          "group-hover/sort:journal-marker",
-          direction && "journal-marker text-foreground",
-        )}
-      >
-        {children}
+      <span className="min-w-0">
+        <span
+          className={cn(
+            "group-hover/sort:journal-marker",
+            direction && "journal-marker text-foreground",
+          )}
+        >
+          {children}
+        </span>
       </span>
       {(direction || reserveIcon) && (
         <Icon

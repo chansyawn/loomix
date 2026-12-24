@@ -9,12 +9,13 @@
 
 @utility journal-marker {
   box-decoration-break: clone;
-  background-image: linear-gradient(
-    177deg,
-    transparent 64%,
-    var(--marker) 65% 88%,
-    transparent 89%
-  );
+  background: linear-gradient(
+      to bottom right,
+      transparent 31%,
+      var(--marker) 35% 65%,
+      transparent 69%
+    )
+    center bottom 0.1em / 350% 0.44em no-repeat;
 }
 
 @utility journal-shape {

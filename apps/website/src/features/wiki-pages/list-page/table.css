@@ -26,7 +26,7 @@
   }
 
   @container page (width < 32rem) {
-    & th:first-child [data-heading-fields] {
+    & [data-heading-fields] {
       flex-wrap: wrap;
       gap: 0 --spacing(3);
       min-width: 0;
