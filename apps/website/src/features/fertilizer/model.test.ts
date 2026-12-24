@@ -114,7 +114,10 @@ test("效果位保留小数，累加后显示封顶，限制整桶原料件数",
 });
 
 test("配肥从详情带入一份原料，分享时保留用量、选择顺序和零级", () => {
-  const blend = { ...data, levels: [...data.levels, { ...data.levels[0]!, displayLevel: 0 }] };
+  const blend = {
+    ...data,
+    levels: [...data.levels, { ...data.levels[0]!, level: 1, displayLevel: 0 }],
+  };
   const resolve = (raw: unknown) =>
     resolveFertilizerSearch({ blend, index }, fertilizerSearchSchema.parse(raw));
   expect(resolve(fertilizerSearchFor([stone(1)]))).toMatchObject({
@@ -170,18 +173,18 @@ test("原料列表按效果筛选，按点数或出售价排序且缺少出售�
   expect(list("", "original", "zzz")).toEqual([]);
 });
 
-test("旧资源按客户端档位恢复显示等级及解锁，4 级产出上限为 35 份", () => {
+test("配肥显示等级和解锁等级从零开始，4 级产出上限为 35 份", () => {
   const blend = parseFertilizerBlend({
     ...data,
     levels: [
       ...[1, 2, 3, 4, 13].map((level) => ({
         ...data.levels[0]!,
         level,
-        displayLevel: Math.min(level, 12),
+        displayLevel: level - 1,
       })),
       {
         level: 5,
-        displayLevel: 5,
+        displayLevel: 4,
         output: [{ scorebar: 35, min: 35, max: 35 }, ...data.levels[0]!.output],
         time: [...data.levels[0]!.time, { max: 35, minutes: 560 }],
       },
@@ -200,6 +203,13 @@ test("旧资源按客户端档位恢复显示等级及解锁，4 级产出上限
     output: { min: 35, max: 35 },
     minutes: 560,
   });
+});
+
+test("资源拒绝与客户端档位不一致的显示等级", () => {
+  const tier = data.levels[0]!;
+  expect(() =>
+    parseFertilizerBlend({ ...data, levels: [{ ...tier, displayLevel: tier.level }] }),
+  ).toThrow(/displayLevel/);
 });
 
 test("资源拒绝乱序和缺失的产出或耗时档位", () => {

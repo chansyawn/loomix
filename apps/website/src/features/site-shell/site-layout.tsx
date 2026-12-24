@@ -17,7 +17,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <HeaderLayoutContext value={layout}>
         <main
           data-slot="sidebar-inset"
-          className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip bg-background journal-paper md:my-2 md:mr-2"
+          className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip bg-background journal-paper"
         >
           <div className="shrink-0 pt-[env(safe-area-inset-top)]">
             <SiteHeader ref={headerRef} actionsRef={setHeaderActions} {...navigation} />

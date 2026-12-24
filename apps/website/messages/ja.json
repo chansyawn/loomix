@@ -120,6 +120,8 @@
   "shop_purchase_price": "購入価格",
   "shop_sell_price": "売却価格",
   "client_data": "クライアントデータ",
+  "feedback": "ヘルプとフィードバック",
+  "feedback_community": "フィードバック掲示板",
   "site_notice": "当サイトについて",
   "islet_region": "星の海のエリア",
   "starsea_error": "星の海のデータを読み込めませんでした",

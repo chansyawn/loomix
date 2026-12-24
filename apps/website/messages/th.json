@@ -120,6 +120,8 @@
   "shop_purchase_price": "ราคาซื้อ",
   "shop_sell_price": "ราคาขาย",
   "client_data": "ข้อมูลไคลเอนต์เกม",
+  "feedback": "ช่วยเหลือและส่งความเห็น",
+  "feedback_community": "ชุมชนผู้ใช้สำหรับแลกเปลี่ยนความคิดเห็น",
   "site_notice": "เกี่ยวกับเว็บไซต์",
   "islet_region": "เขตทะเลดาว",
   "starsea_error": "โหลดข้อมูลทะเลดาวไม่ได้",

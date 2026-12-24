@@ -50,7 +50,7 @@ aside[data-sidebar="sidebar"] {
   }
 
   [data-sidebar="footer"] {
-    padding-block: 0 1rem;
+    padding-block: 0.5rem 1rem;
   }
 }
 

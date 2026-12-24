@@ -13,18 +13,24 @@
     scrollbar-gutter: stable;
   }
 
+  /* 滚动区延伸到纸面右缘，表格仍按居中内容的宽度翻列。 */
   &:has([data-list-page]) {
-    align-self: center;
-    width: calc(100% - var(--sidebar-offset, 0px));
-    max-width: var(--container-7xl);
-    border-inline: --spacing(3) solid transparent;
+    --list-gutter: --spacing(3);
 
     @media (width >= 48rem) {
-      border-inline-width: --spacing(5);
+      --page-width: calc(
+        100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - var(--sidebar-offset) -
+          var(--paper-margin)
+      );
+      --list-gutter: calc(--spacing(5) + max(0px, (var(--page-width) - var(--container-7xl)) / 2));
     }
 
+    margin-left: calc(var(--sidebar-offset, 0px) + var(--list-gutter));
+    scroll-padding-right: var(--list-gutter);
+
     & > div {
-      padding-inline: --spacing(1);
+      max-width: none;
+      padding-inline: --spacing(1) calc(--spacing(1) + var(--list-gutter));
     }
   }
 }
@@ -57,6 +63,8 @@
   }
 
   [data-slot="sidebar-inset"] {
+    --paper-margin: --spacing(2);
+    margin: var(--paper-margin) var(--paper-margin) var(--paper-margin) 0;
     --paper-edge-depth: 1.5px;
     clip-path: inset(0 0 0 var(--sidebar-offset) round var(--radius-lg) var(--radius-sm));
     transition: clip-path var(--sidebar-motion);

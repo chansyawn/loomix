@@ -1,6 +1,7 @@
 import { createLink, Link } from "@tanstack/react-router";
-import { XIcon } from "lucide-react";
-import type { ComponentProps } from "react";
+import { LoaderCircleIcon, MessagesSquareIcon, XIcon } from "lucide-react";
+import { useState, type ComponentProps } from "react";
+import { feedbackCommunity, openFeedback } from "@/features/site-info/feedback";
 import { m } from "@/paraglide/messages.js";
 import { useAppInstall } from "@/features/install-app/app-install";
 import { SiteMark } from "@/features/site-info/site-mark";
@@ -22,6 +23,7 @@ const MenuLink = createLink(function MenuAnchor({
 
 export function AppSidebar({ activePath }: { activePath: string }) {
   const appInstall = useAppInstall();
+  const [loadingFeedback, setLoadingFeedback] = useState(false);
   const { isMobile, collapsed, setOpenMobile } = useSidebar();
 
   function closeDrawer() {
@@ -93,6 +95,41 @@ export function AppSidebar({ activePath }: { activePath: string }) {
           </div>
         ))}
       </ScrollableMenu>
+      <Tooltip disabled={!collapsed}>
+        <TooltipTrigger
+          render={
+            <a
+              data-sidebar="menu-button"
+              className="mx-(--menu-inset) shrink-0 [--menu-height:2.25rem]"
+              href={feedbackCommunity()}
+              rel="noreferrer"
+              aria-busy={loadingFeedback}
+              aria-label={loadingFeedback ? m.loading() : m.feedback()}
+              onClick={async (event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                if (loadingFeedback) return;
+                setLoadingFeedback(true);
+                try {
+                  await openFeedback(closeDrawer);
+                } finally {
+                  setLoadingFeedback(false);
+                }
+              }}
+            />
+          }
+        >
+          {loadingFeedback ? (
+            <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
+          ) : (
+            <MessagesSquareIcon aria-hidden="true" className="shrink-0" strokeWidth={2.3} />
+          )}
+          <span data-sidebar="label" className="truncate">
+            {m.feedback()}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="right">{m.feedback()}</TooltipContent>
+      </Tooltip>
       <SidebarTools appInstall={appInstall} />
     </Sidebar>
   );

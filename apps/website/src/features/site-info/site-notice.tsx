@@ -7,6 +7,7 @@ import { DialogContent, DialogTitle } from "@/ui/components/dialog";
 import { datasetPath } from "@/features/resources/datasets";
 import { websiteResourceBinding } from "@/features/resources/views";
 import { dataGuide } from "./site";
+import { feedbackCommunity } from "./feedback";
 
 function NoticeSection({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -91,6 +92,14 @@ function AboutSite() {
     <>
       <p>{m.notice_about({ site: m.site_name() })}</p>
       <p>{m.notice_assets()}</p>
+      <a
+        href={feedbackCommunity()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="w-fit inline-link"
+      >
+        {m.feedback_community()}
+      </a>
     </>
   );
 }

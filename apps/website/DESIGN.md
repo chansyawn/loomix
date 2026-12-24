@@ -58,7 +58,7 @@
 
 ### 页面与跳转
 
-- [站点框架](src/features/site-shell/site-layout.tsx)保留深色封皮与点阵内页。手机使用导航抽屉。侧栏固定品牌和底部工具，只滚动菜单。收起时将工具并入「更多」。首页与搜索共用 [AppIcon](src/features/site-shell/app-icon.tsx)，域名只在首页署名。
+- [站点框架](src/features/site-shell/site-layout.tsx)保留深色封皮与点阵内页。手机使用导航抽屉。侧栏固定品牌、「帮助与反馈」和底部工具，只滚动菜单。收起时保留反馈图标，将底部工具并入「更多」。首页与搜索共用 [AppIcon](src/features/site-shell/app-icon.tsx)，域名只在首页署名。
 - [顶栏](src/features/site-shell/site-header.tsx)左侧是路径，最右是全站搜索。页面操作通过 `HeaderActionsContext` 挂载 [HeaderAction](src/features/site-shell/header-action.tsx)，筛选排序留在内容区。空间不足时先收起快捷键和按钮文字，路径可从当前页展开。
 - 详情用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源，标签用 `TagLink`。同组同目的地合为一个焦点，独立操作放在链接外。章节入口放在标题旁，字段入口紧跟内容。从详情打开工具时带入当前选择。
 - [详情锚点](src/features/wiki-pages/detail-page/use-reading-section.ts)默认只定位。跨页指向具体字段或条目时，用 `highlightAnchor` 或 `data-anchor-highlight` 让目标行的底色短暂渐隐，展开的候选列表保持原样。
@@ -70,7 +70,7 @@
 - [摘要](src/features/wiki-pages/list-page/filter-summary.tsx)常驻一行，依次展示总数、可滚动的条件、清除操作。数值、缺失值和层级标签保留上下文。清除筛选保留搜索词和排序。加载、空结果与正常状态保持列表起点一致。
 - [卡片网格](src/features/wiki-pages/list-page/grid-layout.ts)按类型统一列数、间距和骨架。单品名称预留两行，角色与宽卡自然换行。同排图像和标题起点对齐。副标题另起一行，最多两个字段，用「·」分隔。优先完整展示当前比较项和单位，省去次要字段时一起省去分隔符。
 - [稀有度](src/features/omnidex/display/rarity.tsx)在详情标题前用星标，标题下保留稀有度名称。[贴纸色块](src/features/omnidex/display/rarity.css)以半透明颜色叠在所在区域的底色上，紧凑贴纸加深并扩大色块。表格用贴纸底色区分，横图条目在物品名称下展示稀有度或业务备注。筛选选项用色点和名称对照。
-- [结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片共用页面滚动区。仅表头吸顶，横滚时固定首列和上方操作区。首屏和箭头翻页展示完整列，手势可自由滚动。固定列不透底，焦点完整可见。
+- [结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片共用页面滚动区。纵向滚动条靠内页右缘，横向翻列以居中内容区为准。仅表头吸顶，横滚时固定首列和上方操作区。首屏和箭头翻页展示完整列，手势可自由滚动。固定列不透底，焦点完整可见。
 - 按[共享列宽](src/features/wiki-pages/list-page/table-columns.tsx)把常用比较项放在名称旁，类别等放在名称下。合并字段保留独立排序。正文、占位和虚拟列表共用基准行高，仅需完整对照的多笔报价等内容撑开行。详情短表用 [DetailComparison](src/features/wiki-pages/detail-page/comparison.tsx)，窄屏按行标题分组并保留列名。
 
 ### 详情与工具
