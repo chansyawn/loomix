@@ -1,9 +1,12 @@
+@reference "../../../app/styles.css";
+
 .track {
   --table-inset: 0.25rem;
+  --end-gutter: var(--list-gutter, 0px);
   width: min-content;
-  min-width: calc(100% + 2 * var(--table-inset));
+  min-width: calc(100% + 2 * var(--table-inset) + var(--end-gutter));
   margin-inline: calc(-1 * var(--table-inset));
-  padding-inline: var(--table-inset);
+  padding-inline: var(--table-inset) calc(var(--table-inset) + var(--end-gutter));
 
   & [data-list-toolbar] {
     position: sticky;
@@ -137,12 +140,24 @@
   }
 
   &[data-scroll-right] > .mask {
-    inset-inline-end: 0;
+    inset-inline-end: var(--end-gutter);
     justify-self: end;
-    z-index: 2;
+    z-index: 21;
     width: calc(var(--table-edge) + var(--table-inset) + var(--table-fade));
     background: linear-gradient(to right, transparent, var(--background) var(--table-fade));
     pointer-events: auto;
+
+    &::after {
+      /* 遮住横滚到右侧留白中的列，点阵与页面纸面保持对齐。 */
+      @apply journal-paper;
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 100%;
+      width: var(--end-gutter);
+      background-color: var(--background);
+      background-attachment: fixed;
+      background-position: env(safe-area-inset-left) var(--paper-margin, 0px);
+    }
   }
 
   & tbody td:not(:first-child) {
@@ -167,7 +182,7 @@
   position: sticky;
   top: 0;
   inset-inline-start: var(--table-inset);
-  z-index: 21;
+  z-index: 22;
   display: flex;
   justify-content: space-between;
   align-self: start;
