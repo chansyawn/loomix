@@ -1,30 +1,25 @@
 import type { ItemOf } from "@loomix/schema/catalog";
 import { profile } from "../../../../profile.ts";
 import type { TableFieldSource } from "../../../evidence/domain-schema.ts";
+import { fieldSource } from "../../../evidence/table.ts";
 import type { ObservedItemOf, SourceProof } from "../../../model.ts";
 import type { TableRow } from "../../../types.ts";
 import type { imageCollector } from "../../images.ts";
 import { localizedSources, tableSource } from "../collection/evidence.ts";
 import type { ContentContext } from "../context.ts";
 import { plainText } from "../model.ts";
+import { flowerStageReader } from "./flower-stages.ts";
 import { plantIcons } from "./images.ts";
 import type { PlantExclusion } from "./read.ts";
 import type { ObservedGrowth } from "./schema.ts";
 
-type Stock = ItemOf<"cropPlant" | "flowerPlant">;
-type Admission = (Pick<Stock, "kind" | "harvestItemId"> | { kind: "growthStage" }) & {
+type Admission = (
+  | Pick<ItemOf<"cropPlant">, "kind" | "harvestItemId">
+  | Pick<ItemOf<"flowerPlant">, "kind" | "harvestItemId" | "seedlingItemId" | "budItemId">
+  | { kind: "growthStage" }
+) & {
   sources: TableFieldSource[];
 };
-
-function source(row: TableRow, fields: number[]): TableFieldSource {
-  return {
-    kind: "table",
-    file: "prepared/ed.obb",
-    table: row.root,
-    rowOffset: row.rowOffset,
-    fields,
-  };
-}
 
 export function readPlantStages(
   context: ContentContext,
@@ -35,6 +30,7 @@ export function readPlantStages(
 ) {
   const { tables, main, scope } = context;
   const admissions = new Map<number, Admission>();
+  const proofs: SourceProof[] = [];
   const exclusions: PlantExclusion[] = [];
   const crops = tables.byId(profile.roots.crops),
     mature = tables.byId(profile.roots.matureCrops);
@@ -52,7 +48,7 @@ export function readPlantStages(
         scope.subgroupIds.get(harvestItemId) !== 301
       )
         throw new Error(`Invalid crop harvest ${growth.id}:${stageId}`);
-      const sources = [source(crop, [0, 8, 10]), source(stage, [0, 1])];
+      const sources = [fieldSource(crop, [0, 8, 10]), fieldSource(stage, [0, 1])];
       const previous = admissions.get(stageId);
       if (previous && (previous.kind !== "cropPlant" || previous.harvestItemId !== harvestItemId))
         throw new Error(`Conflicting crop harvest ${stageId}`);
@@ -69,6 +65,8 @@ export function readPlantStages(
         sources: [tableSource(tables, row, [0, 1])],
       });
   }
+  const readFlowerStages = flowerStageReader(context);
+  const flowerStages = new Map<number, TableFieldSource[]>();
   for (const row of tables.byId(profile.roots.flowerStages).values()) {
     const id = tables.id(row);
     const targets = new Set([1, 2].flatMap((field) => tables.uint(row, field) ?? []));
@@ -76,7 +74,6 @@ export function readPlantStages(
       (target) =>
         scope.groups.get(target) === "plants.item" && scope.subgroupIds.get(target) === 302,
     );
-    const proof = source(row, [0, 1, 2]);
     if (harvestItemId === undefined) {
       exclusions.push({
         id,
@@ -87,7 +84,33 @@ export function readPlantStages(
     }
     if (targets.size !== 1 || admissions.has(id))
       throw new Error(`Conflicting flower harvest ${id}`);
-    admissions.set(id, { kind: "flowerPlant", harvestItemId, sources: [proof] });
+    const { seedlingItemId, seedlingSources, budItemId, budSources } = readFlowerStages(
+      row,
+      harvestItemId,
+    );
+    admissions.set(id, {
+      kind: "flowerPlant",
+      harvestItemId,
+      seedlingItemId,
+      budItemId,
+      sources: [fieldSource(row, [0, 1, 2])],
+    });
+    for (const [field, stageId, sources] of [
+      ["seedlingItemId", seedlingItemId, seedlingSources],
+      ["budItemId", budItemId, budSources],
+    ] as const) {
+      if (flowerStages.has(stageId)) throw new Error(`Conflicting flower stage ${stageId}`);
+      flowerStages.set(stageId, sources);
+      proofs.push({
+        owner: "item",
+        id,
+        field,
+        sources,
+        status: "confirmed",
+        ruleId: "client.plants.flower_stage",
+        reasonCode: null,
+      });
+    }
   }
   for (const growth of growths) {
     for (const { stageItemId: id } of growth.stages) {
@@ -97,6 +120,13 @@ export function readPlantStages(
           throw new Error(`Conflicting ${kind} identity for seed ${growth.id}, stage ${id}`);
       } else if (!admissions.has(id)) admissions.set(id, { kind: "growthStage", sources: [] });
     }
+  }
+  for (const [id, sources] of flowerStages) {
+    const admission = admissions.get(id);
+    if (existing.has(id) || (admission && admission.kind !== "growthStage"))
+      throw new Error(`Conflicting flower stage identity ${id}`);
+    // 种子链内阶段已有准入依据，链外阶段使用花株的关联依据。
+    if (!admission) admissions.set(id, { kind: "growthStage", sources });
   }
   const display = tables.byId(
     profile.roots.ui,
@@ -108,7 +138,6 @@ export function readPlantStages(
     ],
     new Set(admissions.keys()),
   );
-  const proofs: SourceProof[] = [];
   const items = [...admissions].map(
     ([id, admission]): ObservedItemOf<"cropPlant" | "flowerPlant" | "growthStage"> => {
       const { sources, ...identity } = admission;
@@ -127,15 +156,13 @@ export function readPlantStages(
           fields,
         }));
       for (const [field, value, evidence] of [
+        ...(sources.length ? [["kind", identity.kind, sources] as const] : []),
         ...(identity.kind === "growthStage"
           ? []
-          : [
-              ["kind", identity.kind, sources] as const,
-              ["harvestItemId", identity.harvestItemId, sources] as const,
-            ]),
+          : [["harvestItemId", identity.harvestItemId, sources] as const]),
         ["name", name, localized(row, [0, 1])],
         ["description", description, localized(ui, [0, 27])],
-        ["rarity", rarity, ui ? [source(ui, [0, 15])] : []],
+        ["rarity", rarity, ui ? [fieldSource(ui, [0, 15])] : []],
       ] as const) {
         proofs.push({
           owner: "item",
@@ -156,7 +183,7 @@ export function readPlantStages(
         icons.matches,
         "icon",
         ui
-          ? [source(ui, [0, 4, 5])]
+          ? [fieldSource(ui, [0, 4, 5])]
           : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }],
         "plant_image_not_configured_or_matched",
         false,

@@ -103,9 +103,26 @@ test("植物系列只含正式成员，每个花色只关联自己的种子与�
   const groups = detailGroups(
     { id: 1, name: "白花", kind: "plant" },
     { id: 2, name: "紫花", kind: "plant" },
-    { id: 3, name: "白花株", kind: "flowerPlant", harvestItemId: 1 },
-    { id: 4, name: "紫花株", kind: "flowerPlant", harvestItemId: 2 },
+    {
+      id: 3,
+      name: "白花株",
+      kind: "flowerPlant",
+      harvestItemId: 1,
+      seedlingItemId: 5,
+      budItemId: 7,
+    },
+    {
+      id: 4,
+      name: "紫花株",
+      kind: "flowerPlant",
+      harvestItemId: 2,
+      seedlingItemId: 8,
+      budItemId: 9,
+    },
     { id: 5, name: "花苗", kind: "growthStage" },
+    { id: 7, name: "白花苞", kind: "growthStage" },
+    { id: 8, name: "紫花苗", kind: "growthStage" },
+    { id: 9, name: "紫花苞", kind: "growthStage" },
     {
       id: 6,
       name: "白花种子",
@@ -114,6 +131,7 @@ test("植物系列只含正式成员，每个花色只关联自己的种子与�
         kind: "staged",
         stages: [
           { stageItemId: 5, relatedPlantId: null },
+          { stageItemId: 7, relatedPlantId: null },
           { stageItemId: 3, relatedPlantId: 1 },
         ],
       },
@@ -121,7 +139,7 @@ test("植物系列只含正式成员，每个花色只关联自己的种子与�
     { id: 100, name: "花", memberKind: "plant", memberIds: [2, 1] },
   );
   expect(groups(1)).toEqual([{ label: "同系列 · 花", ids: [2] }]);
-  for (const id of [100, 3, 4, 5, 6]) expect(groups(id)).toEqual([]);
+  for (const id of [100, 3, 4, 5, 6, 7, 8, 9]) expect(groups(id)).toEqual([]);
 });
 
 test("同种子的其他收获物排除已展示的系列成员和非收获阶段", () => {

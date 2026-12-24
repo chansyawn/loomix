@@ -13,6 +13,7 @@ import { readJson } from "../workflow/json.ts";
 import type { SupplementalAdmissions } from "../extraction/source/catalog/admissions.ts";
 import { verifyAppearanceAdmissions } from "./appearance.ts";
 import { verifyHarvestablePlants } from "./harvestable-plants.ts";
+import { verifyFlowerStages } from "./flower-stages.ts";
 import { verifyCookingItems } from "./cooking.ts";
 import { verifyUtilityItems } from "./utility-items.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
@@ -439,6 +440,8 @@ function verifyFormalAdmissions(
       growth.stages.map((stage) => stage.stageItemId),
     ),
   );
+  for (const id of verifyFlowerStages(tables, dataset.catalog, fieldEvidence, expectedStages))
+    expectedStages.add(id);
   const extraStages = [...expectedStages].filter((id) => !expectedFormal.has(id));
   assert.deepEqual(
     sorted(

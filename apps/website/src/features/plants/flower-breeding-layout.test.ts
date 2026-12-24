@@ -192,12 +192,14 @@ test("标签与花卉节点互不遮挡，共享产物的配方各自占据空�
     ...layout.nodes.map(({ centerX, y }) => ({
       x: centerX - layout.cardWidth / 2,
       y,
+      width: layout.cardWidth,
       height: layout.cardHeight,
     })),
     ...layout.links.flatMap(({ junction, references }) =>
       references.map(({ edgeX }) => ({
-        x: edgeX < junction.x ? edgeX - layout.cardWidth : edgeX,
+        x: edgeX < junction.x ? edgeX - layout.referenceWidth : edgeX,
         y: junction.y - layout.referenceHeight / 2,
+        width: layout.referenceWidth,
         height: layout.referenceHeight,
       })),
     ),
@@ -205,12 +207,12 @@ test("标签与花卉节点互不遮挡，共享产物的配方各自占据空�
   for (const [index, box] of rectangles.entries()) {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.x + layout.cardWidth).toBeLessThanOrEqual(layout.width);
+    expect(box.x + box.width).toBeLessThanOrEqual(layout.width);
     expect(box.y + box.height).toBeLessThanOrEqual(layout.height);
     for (const other of rectangles.slice(index + 1)) {
       expect(
-        box.x + layout.cardWidth <= other.x ||
-          other.x + layout.cardWidth <= box.x ||
+        box.x + box.width <= other.x ||
+          other.x + other.width <= box.x ||
           box.y + box.height <= other.y ||
           other.y + other.height <= box.y,
       ).toBe(true);

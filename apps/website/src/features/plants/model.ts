@@ -1,7 +1,11 @@
 import { m } from "@/paraglide/messages.js";
 import type { Choice } from "@/features/omnidex/filters/filter-types";
 import type { Collection, FlowerBreedingRecipe, Growth, ItemOf } from "@loomix/schema/catalog";
-import type { OmnidexEntrySummary, IngredientItem } from "@/features/omnidex/data/entry";
+import type {
+  EntrySummary,
+  OmnidexEntrySummary,
+  IngredientItem,
+} from "@/features/omnidex/data/entry";
 
 type ResolvedGrowth<G extends Growth = Growth> = G extends Growth
   ? Omit<G, "stages"> & {
@@ -60,14 +64,27 @@ export type PlantSeries = OmnidexEntrySummary & {
   flowerBreeding: Collection["flowerBreeding"];
   summary: PlantSummary;
 };
+export type FlowerBreedingImages = {
+  stockImage: string | null;
+  budImage: string | null;
+};
 export type FlowerBreedingSeries = {
   id: number;
   name: string;
-  members: Pick<PlantItem, "id" | "name" | "image" | "rarity">[];
+  members: (Pick<PlantItem, "id" | "name" | "image" | "rarity"> & Partial<FlowerBreedingImages>)[];
   recipes: FlowerBreedingRecipe[];
 };
 export interface PlantsData {
+  breeding: FlowerBreedingSeries[];
   stageSeedsById: ReadonlyMap<number, StageSeed[]>;
+  flowerStagesById: ReadonlyMap<
+    number,
+    {
+      stages: EntrySummary[];
+      stock: EntrySummary;
+      flower: EntrySummary;
+    }
+  >;
   stocks: PlantStock[];
   items: PlantItem[];
   series: PlantSeries[];

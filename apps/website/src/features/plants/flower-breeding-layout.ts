@@ -2,16 +2,18 @@ import { orderFlowerBreedingRows } from "./flower-breeding-order";
 import type { FlowerBreedingSeries } from "./model";
 
 const cardWidth = 132;
-const cardHeight = 100;
-const referenceHeight = 44;
+const cardHeight = 120;
+const referenceWidth = 100;
+const referenceHeight = 92;
 const gap = 20;
-const stem = 24;
 const horizontalPadding = 8;
 const verticalPadding = 16;
 const recipeGap = 10;
 const junctionRadius = 10;
 const linkGap = 6;
-const referenceOffset = junctionRadius + 8 + linkGap;
+// 窄屏会缩短连线，固定高度的 ×2 标记上下仍要露出箭头和线段。
+const stem = junctionRadius + 10 + linkGap;
+const referenceOffset = junctionRadius + 20 + linkGap;
 
 type Point = { x: number; y: number };
 type FlowerNode = { id: number; generation: number; centerX: number; y: number };
@@ -39,7 +41,7 @@ function flowerGenerations(orderedIds: number[], recipesByProduct: ReadonlyMap<n
 }
 
 function flowerSlot({ id, routes }: Branch, leftSide: boolean) {
-  const referenceSpan = referenceOffset + cardWidth;
+  const referenceSpan = referenceOffset + referenceWidth;
   const junctionXs: number[] = [];
   let end = 0;
   for (const { referenceIds } of routes) {
@@ -189,6 +191,7 @@ export function flowerBreedingLayout({ members, recipes }: FlowerBreedingSeries)
     height: y + verticalPadding,
     cardWidth,
     cardHeight,
+    referenceWidth,
     referenceHeight,
     nodes: [...nodes.values()],
     links,

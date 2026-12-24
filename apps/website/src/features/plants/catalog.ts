@@ -4,11 +4,44 @@ import type { Catalog, ItemOf } from "@loomix/schema/catalog";
 import type { GameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { createImageResolver } from "@loomix/schema/assets";
 import type { ImageIndex } from "@loomix/schema/assets";
-import type { IngredientItem } from "@/features/omnidex/data/entry";
+import { entrySummary, type IngredientItem } from "@/features/omnidex/data/entry";
+import { flowerBreedingSeries } from "./flower-breeding-series";
 import { indexStageSeeds, isNormalMatureForm } from "./growth";
-import type { PlantItem, PlantSeed, PlantStock, PlantSummary, PlantsData } from "./model";
+import type {
+  FlowerBreedingImages,
+  PlantItem,
+  PlantSeed,
+  PlantStock,
+  PlantSummary,
+  PlantsData,
+} from "./model";
 
 const unique = <T>(values: T[]): T[] => [...new Set(values)];
+
+function indexFlowerStages(catalog: Catalog, itemRefs: ReadonlyMap<number, IngredientItem>) {
+  const imagesByFlowerId = new Map<number, FlowerBreedingImages>();
+  const summary = (id: number) => {
+    const item = itemRefs.get(id);
+    if (!item) throw new Error(`Missing flower item ${id}`);
+    return entrySummary(item);
+  };
+  const entries = catalog.items.flatMap((stock) => {
+    if (stock.kind !== "flowerPlant") return [];
+    const bud = summary(stock.budItemId);
+    const group = {
+      stages: [summary(stock.seedlingItemId), bud],
+      stock: summary(stock.id),
+      flower: summary(stock.harvestItemId),
+    };
+    imagesByFlowerId.set(stock.harvestItemId, {
+      stockImage: group.stock.image,
+      budImage: bud.image,
+    });
+    return [stock.id, stock.seedlingItemId, stock.budItemId].map((id) => [id, group] as const);
+  });
+  return { flowerStagesById: new Map(entries), imagesByFlowerId };
+}
+
 export function plantSeriesImage(name: string, members: PlantItem[]): string | null {
   const normalIds = new Set(
     members.flatMap((member) =>
@@ -182,6 +215,7 @@ export function buildPlantsData(
   for (const tree of items)
     for (const id of unique(tree.treeDrops?.map((drop) => drop.itemId) ?? []))
       sourceTreesByItemId.set(id, [...(sourceTreesByItemId.get(id) ?? []), tree]);
+  const { flowerStagesById, imagesByFlowerId } = indexFlowerStages(catalog, itemRefs);
   return {
     items,
     series,
@@ -190,5 +224,9 @@ export function buildPlantsData(
     itemRefs,
     sourceTreesByItemId,
     stageSeedsById: indexStageSeeds(seeds),
+    flowerStagesById,
+    breeding: series
+      .flatMap((group) => flowerBreedingSeries(group, itemsById, imagesByFlowerId))
+      .sort((left, right) => left.id - right.id),
   };
 }

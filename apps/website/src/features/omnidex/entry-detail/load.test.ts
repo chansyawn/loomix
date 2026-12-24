@@ -81,7 +81,16 @@ function setup(
       category: "工具",
       acquisitionHints: ["活动奖励"],
     },
-    { kind: "flowerPlant", id: 56000, name: "百合株", harvestItemId: 2 },
+    {
+      kind: "flowerPlant",
+      id: 56000,
+      name: "百合株",
+      harvestItemId: 2,
+      seedlingItemId: 56600,
+      budItemId: 56400,
+    },
+    { kind: "growthStage", id: 56600, name: "百合花苗" },
+    { kind: "growthStage", id: 56400, name: "百合花苞" },
     { kind: "neighborOutfit", id: 51, name: "眠月睡袍", playerItemId: 50, neighborId: 1 },
     {
       kind: "furniture",
@@ -432,7 +441,13 @@ test.each([1, 20, 100])("非花朵或无配方详情 %s 不提供谱系", async 
 test.each([
   [1, { stocks: [{ id: 1001 }], seeds: [{ id: 20 }] }],
   [1001, { seeds: [{ id: 20 }], record: { harvest: { id: 1 } } }],
-  [56000, { seeds: [], record: { harvest: { id: 2 } } }],
+  [2, { stocks: [{ id: 56000 }], flowerStages: [{ id: 56600 }, { id: 56400 }] }],
+  [
+    56000,
+    { seeds: [], record: { harvest: { id: 2 } }, flowerStages: [{ id: 56600 }, { id: 56400 }] },
+  ],
+  [56600, { seeds: [], relatedStocks: [{ id: 56400 }, { id: 56000 }], relatedPlants: [{ id: 2 }] }],
+  [56400, { seeds: [], relatedStocks: [{ id: 56600 }, { id: 56000 }], relatedPlants: [{ id: 2 }] }],
 ])("植物反查按植株自身身份与收获物关系返回 %i 的资料", async (id, expected) => {
   const router = setup(`/omnidex/${id}`);
   await router.load();

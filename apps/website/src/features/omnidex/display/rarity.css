@@ -9,6 +9,11 @@
 @utility item-display-base {
   @apply artwork-swatch;
 
+  &[data-wide] {
+    @apply artwork-swatch-wide;
+    inset: 0;
+  }
+
   &[data-rarity] {
     --base-weight: 20%;
 

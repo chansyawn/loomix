@@ -1,26 +1,6 @@
 import { loadPageView } from "@/features/resources/page-view";
-import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
-import type { Catalog } from "@loomix/schema/catalog";
-import { flowerBreedingSeries } from "@/features/plants/flower-breeding-series";
-
-export function projectFlowerBreeding(catalog: Catalog, imageIndex: ImageIndex) {
-  const resolveImage = createImageResolver(imageIndex);
-  const plants = new Map(
-    catalog.items
-      .filter((item) => item.kind === "plant")
-      .map(({ id, name, image, rarity, plantType }) => [
-        id,
-        { name, image: resolveImage(image), rarity, plantType },
-      ]),
-  );
-  return catalog.collections
-    .filter((collection) => collection.memberKind === "plant")
-    .flatMap(({ id, name, memberIds, flowerBreeding }) =>
-      flowerBreedingSeries({ id, name, plantIds: memberIds, flowerBreeding }, plants),
-    )
-    .sort((left, right) => left.id - right.id);
-}
+import type { FlowerBreedingSeries } from "@/features/plants/model";
 
 export function loadFlowerBreeding() {
-  return loadPageView<ReturnType<typeof projectFlowerBreeding>>("flowers/index");
+  return loadPageView<FlowerBreedingSeries[]>("flowers/index");
 }

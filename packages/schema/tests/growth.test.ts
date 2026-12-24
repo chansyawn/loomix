@@ -31,20 +31,61 @@ test("植株使用独立物品 ID，收获物分类及阶段关联必须一致",
   const tomato = { ...plant(1), plantType: "crop" as const };
   const flower = { ...plant(2), plantType: "flower" as const };
   const stock = { ...material(21), kind: "cropPlant" as const, harvestItemId: 1 };
-  const flowerStock = { ...material(50), kind: "flowerPlant" as const, harvestItemId: 2 };
-  const stages = [20, 22].map((id) => ({ ...material(id), kind: "growthStage" as const }));
+  const flowerStock = {
+    ...material(50),
+    kind: "flowerPlant" as const,
+    harvestItemId: 2,
+    seedlingItemId: 51,
+    budItemId: 52,
+  };
+  const stages = [20, 22, 51, 52].map((id) => ({ ...material(id), kind: "growthStage" as const }));
   const valid = [tomato, flower, seed(30, crop), ...stages, stock, flowerStock];
   expect(validateCatalog({ ...catalog, items: valid })).toEqual([]);
   for (const changed of [
     [...valid, stock],
     [...valid.filter((item) => item.id !== 21), { ...stock, harvestItemId: 2 }],
-    [tomato, flower, { ...flowerStock, harvestItemId: 99 }],
+    [...valid.filter((item) => item.id !== 50), { ...flowerStock, harvestItemId: 99 }],
     [...valid.filter((item) => item.id !== 21), { ...flowerStock, id: 21 }],
     valid.filter((item) => item.id !== 20),
     [...valid.filter((item) => item.id !== 20), material(20)],
     [...valid, { ...stages[0]!, id: 99 }],
   ])
     expect(validateCatalog({ ...catalog, items: changed })).not.toEqual([]);
+});
+
+test("花株独立关联花苗和花苞，有种子时还须与生长配置对应", () => {
+  const { catalog } = datasetFixture();
+  const stock = {
+    ...material(100),
+    kind: "flowerPlant" as const,
+    harvestItemId: 1,
+    seedlingItemId: 25,
+    budItemId: 12,
+  };
+  const items = [
+    { ...plant(1), plantType: "flower" as const },
+    ...[25, 12].map((id) => ({ ...material(id), kind: "growthStage" as const })),
+    stock,
+  ];
+  const flowerSeed = (ids: number[]) =>
+    seed(40, {
+      kind: "staged",
+      stages: ids.map((stageItemId) => ({
+        stageItemId,
+        relatedPlantId: stageItemId === 100 ? 1 : null,
+      })),
+    });
+  expect(validateCatalog({ ...catalog, items })).toEqual([]);
+  expect(validateCatalog({ ...catalog, items: [...items, flowerSeed([25, 12, 100])] })).toEqual([]);
+  for (const broken of [
+    [...items, { ...stock, id: 101 }],
+    [...items, flowerSeed([12, 25, 100])],
+    [...items, flowerSeed([25, 100])],
+    items.filter((item) => item.id !== 12),
+    [...items.slice(0, -1), { ...stock, budItemId: 25 }],
+    [...items.filter((item) => item.id !== 25), material(25)],
+  ])
+    expect(validateCatalog({ ...catalog, items: broken })).not.toEqual([]);
 });
 
 test("阶段物品可以关联植物自身，无需另设收获物", () => {

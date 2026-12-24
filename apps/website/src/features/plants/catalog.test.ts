@@ -35,7 +35,17 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
     },
     [
       { id: 1001, kind: "cropPlant", name: "番茄株", harvestItemId: 1, rarity: 0 },
-      { id: 56000, kind: "flowerPlant", name: "灿黄百合株", harvestItemId: 2, rarity: 3 },
+      {
+        id: 56000,
+        kind: "flowerPlant",
+        name: "灿黄百合株",
+        harvestItemId: 2,
+        rarity: 3,
+        seedlingItemId: 56600,
+        budItemId: 56400,
+      },
+      { id: 56600, kind: "growthStage", name: "灿黄百合花苗", rarity: 1 },
+      { id: 56400, kind: "growthStage", name: "灿黄百合花苞", rarity: 2 },
     ],
   );
   const { plants } = projectFixtureOmnidex(
@@ -50,17 +60,21 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
   expect(plants.stocks).toMatchObject([
     { id: 1001, harvest: { id: 1 } },
     { id: 56000, harvest: { id: 2 } },
+    { id: 56600, stockCategory: "growthStage" },
+    { id: 56400, stockCategory: "growthStage" },
   ]);
   const rows = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
     queryPlants(plants, "stocks", { ...emptyQuery(), ...patch }).rows.map((row) => row.id);
-  expect(rows({})).toEqual([1001, 56000]);
+  expect(rows({})).toEqual([1001, 56000, 56600, 56400]);
+  expect(rows({ q: "百合花苗" })).toEqual([56600]);
+  expect(rows({ q: "百合花苞" })).toEqual([56400]);
   expect(rows({ categories: ["cropPlant"] })).toEqual([1001]);
   expect(rows({ categories: ["flowerPlant"] })).toEqual([56000]);
   for (const q of ["百合株", "canhuangbaihezhu"]) expect(rows({ q })).toEqual([56000]);
   expect(rows({ q: "灿黄", categories: ["cropPlant"] })).toEqual([]);
-  expect(rows({ sort: "rarity-asc" })).toEqual([1001, 56000]);
-  expect(rows({ sort: "rarity-desc" })).toEqual([56000, 1001]);
-  expect(rows({ sort: "name-asc" })).toEqual([56000, 1001]);
+  expect(rows({ sort: "rarity-asc" })).toEqual([1001, 56600, 56400, 56000]);
+  expect(rows({ sort: "rarity-desc" })).toEqual([56000, 56400, 56600, 1001]);
+  expect(rows({ sort: "name-asc" })).toEqual([56400, 56600, 56000, 1001]);
 });
 
 test("植株分类可检索同名成长阶段，按物品编号区分并关联种子", () => {

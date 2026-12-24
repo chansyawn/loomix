@@ -4,11 +4,58 @@ import { EntryLink } from "@/features/entry-relations/links";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { ItemSticker } from "@/features/omnidex/display/item-sticker";
 import { rarityNames } from "@/features/omnidex/display/rarity";
+import { ResourceImage } from "@/features/resources/resource-image";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { cn } from "@/ui/lib/utils";
 import type { BreedingLayout } from "./flower-breeding-layout";
 import type { Flower } from "./flower-lineage";
 import type { FlowerBreedingSeries } from "./model";
+
+function FlowerArtwork({ flower, reference }: { flower: Flower; reference: boolean }) {
+  const { stockImage, budImage } = flower;
+  if (!stockImage && !budImage)
+    return (
+      <ItemSticker
+        item={flower}
+        compact={false}
+        interactive
+        className={reference ? "size-6 @lg/chart:size-8" : "size-11 @lg/chart:size-14"}
+      />
+    );
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "relative isolate block aspect-3/2 max-w-full shrink-0",
+        reference ? "w-15 @lg/chart:w-20" : "w-22 @lg/chart:w-28",
+      )}
+    >
+      <span data-rarity={flower.rarity} data-wide className="item-display-base artwork-bloom" />
+      <ResourceImage
+        image={stockImage ?? flower.image}
+        variant="sticker"
+        alt=""
+        className="absolute top-0 left-1/2 z-10 w-[54%] -translate-x-1/2 artwork-lift p-0.5"
+      />
+      {stockImage && flower.image && (
+        <ResourceImage
+          image={flower.image}
+          variant="sticker"
+          alt=""
+          className="absolute bottom-0 left-0 w-2/5 artwork-lift"
+        />
+      )}
+      {budImage && (
+        <ResourceImage
+          image={budImage}
+          variant="sticker"
+          alt=""
+          className="absolute right-0 bottom-0 w-2/5 artwork-lift"
+        />
+      )}
+    </span>
+  );
+}
 
 function FlowerNode({
   flower,
@@ -16,7 +63,7 @@ function FlowerNode({
   current,
   target,
   highlighted,
-  reference,
+  reference = false,
   description,
   onHoverChange,
   onFocusChange,
@@ -26,7 +73,7 @@ function FlowerNode({
   current: boolean;
   target?: boolean;
   highlighted: boolean;
-  reference?: "left" | "right";
+  reference?: boolean;
   description?: string;
   onHoverChange: (id?: number) => void;
   onFocusChange: (id?: number) => void;
@@ -52,18 +99,12 @@ function FlowerNode({
         }}
         onBlur={() => onFocusChange()}
         className={cn(
-          "group absolute flex items-center gap-1 rounded-xl text-balance [hyphenate-limit-chars:12_4_4] focus-visible:z-10 focus-visible:control-focus",
-          reference ? "type-caption" : "flex-col text-center type-caption @lg/chart:type-name",
-          reference === "left" && "flex-row-reverse text-end",
+          "group absolute flex flex-col items-center rounded-xl text-center type-caption text-balance [hyphenate-limit-chars:12_4_4] focus-visible:z-10 focus-visible:control-focus",
+          reference ? "justify-center gap-0.5" : "gap-1 @lg/chart:type-name",
         )}
         style={style}
       >
-        <ItemSticker
-          item={flower}
-          compact={false}
-          interactive
-          className={reference ? "size-6 @lg/chart:size-8" : "size-11 @lg/chart:size-14"}
-        />
+        <FlowerArtwork flower={flower} reference={reference} />
         <span className="max-w-full min-w-0">
           <OverflowText fullText={flower.name}>
             <span
@@ -154,7 +195,7 @@ export function FlowerBreedingGraph({
       .filter((link) => link.productItemId === active)
       .flatMap((link) => link.inputs.map(({ id }) => id)),
   );
-  const { cardWidth, cardHeight, referenceHeight } = layout;
+  const { cardWidth, cardHeight, referenceWidth, referenceHeight } = layout;
   const horizontal = (value: number) => `${(value / layout.width) * 100}%`;
   const vertical = (value: number) => `${(value / layout.height) * 100}%`;
   return (
@@ -212,15 +253,15 @@ export function FlowerBreedingGraph({
             <FlowerNode
               key={id}
               flower={members.get(id)!}
-              reference={edgeX < junction.x ? "left" : "right"}
+              reference
               current={currentId === id}
               highlighted={active === productItemId}
               onHoverChange={setHovered}
               onFocusChange={setFocused}
               style={{
-                left: horizontal(edgeX < junction.x ? edgeX - cardWidth : edgeX),
+                left: horizontal(edgeX < junction.x ? edgeX - referenceWidth : edgeX),
                 top: vertical(junction.y - referenceHeight / 2),
-                width: horizontal(cardWidth),
+                width: horizontal(referenceWidth),
                 height: vertical(referenceHeight),
               }}
             />

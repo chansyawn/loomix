@@ -1,16 +1,17 @@
-import type { FlowerBreedingSeries, PlantItem, PlantSeries } from "./model";
+import type { FlowerBreedingImages, FlowerBreedingSeries, PlantItem, PlantSeries } from "./model";
 import { flowerSeriesRecipes } from "@loomix/schema/catalog";
 
 export function flowerBreedingSeries(
   series: Pick<PlantSeries, "id" | "name" | "plantIds" | "flowerBreeding">,
   itemsById: ReadonlyMap<number, Pick<PlantItem, "name" | "image" | "rarity" | "plantType">>,
+  imagesByFlowerId: ReadonlyMap<number, FlowerBreedingImages>,
 ): FlowerBreedingSeries[] {
   if (!series.flowerBreeding) return [];
   const members = [...new Set(series.plantIds)].flatMap((id) => {
     const item = itemsById.get(id);
-    return item?.plantType === "flower"
-      ? [{ id, name: item.name, image: item.image, rarity: item.rarity }]
-      : [];
+    if (item?.plantType !== "flower") return [];
+    const { name, image, rarity } = item;
+    return [{ id, name, image, rarity, ...imagesByFlowerId.get(id) }];
   });
   const memberIds = new Set(members.map(({ id }) => id));
   const recipes = flowerSeriesRecipes(series.flowerBreeding, memberIds);

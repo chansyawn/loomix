@@ -1,18 +1,23 @@
 // @vitest-environment happy-dom
 import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { catalogFixture, fixtureRequest } from "@/features/omnidex/data/fixture";
+import {
+  catalogFixture,
+  fixtureRequest,
+  imageIndexFixture,
+  omnidexDetailFixture,
+} from "@/features/omnidex/data/fixture";
 import { plantsDetail } from "@/features/plants/detail";
-import { omnidexDetailFixture, imageIndexFixture } from "@/features/omnidex/data/fixture";
 import { flowerBreedingSeries } from "@/features/plants/flower-breeding-series";
 import type { FlowerBreedingSeries } from "@/features/plants/model";
 import { plantItemFixture, plantSeriesFixture, plantsDataFixture } from "@/features/plants/fixture";
 import { getRouter } from "@/router";
-import { projectFlowerBreeding } from "./data";
 import { flowerBreedingLocation, flowersSearchSchema, selectedFlowerSeries } from "./search";
 import { flowerLineage } from "@/features/plants/flower-lineage";
 
 const image = `assets/${"a".repeat(64)}.webp`;
+const stockImage = `assets/${"b".repeat(64)}.webp`;
+const budImage = `assets/${"c".repeat(64)}.webp`;
 const flowers = [1, 2, 3, 4].map((id) =>
   plantItemFixture({ id, name: `花${id}`, plantType: "flower", image }),
 );
@@ -26,20 +31,39 @@ const lily = plantSeriesFixture({
     { parentItemIds: [1, 5], productItemId: 3 },
   ],
 });
-const resources = catalogFixture({
-  plants: plantsDataFixture({
-    items: [...flowers, plantItemFixture({ id: 5, plantType: "crop" })],
-    series: [
-      plantSeriesFixture({
-        id: 200,
-        plantIds: [2, 4],
-        flowerBreeding: [{ parentItemIds: [2, 2], productItemId: 4 }],
-      }),
-      plantSeriesFixture({ id: 300, plantIds: [1] }),
-      lily,
-    ],
-  }),
-});
+const resources = catalogFixture(
+  {
+    plants: plantsDataFixture({
+      items: [...flowers, plantItemFixture({ id: 5, plantType: "crop" })],
+      series: [
+        plantSeriesFixture({
+          id: 200,
+          plantIds: [2, 4],
+          flowerBreeding: [{ parentItemIds: [2, 2], productItemId: 4 }],
+        }),
+        plantSeriesFixture({ id: 300, plantIds: [1] }),
+        lily,
+      ],
+    }),
+  },
+  [
+    {
+      kind: "flowerPlant",
+      id: 50,
+      name: "花株",
+      harvestItemId: 1,
+      budItemId: 12,
+      seedlingItemId: 39,
+      image: { assetId: stockImage, variant: "icon" },
+    },
+    { kind: "growthStage", id: 39, name: "花苗", image: { assetId: image, variant: "icon" } },
+    { kind: "growthStage", id: 12, name: "花苞", image: { assetId: budImage, variant: "icon" } },
+  ],
+);
+
+function projectPlants({ catalog, gameplayTags }: typeof resources) {
+  return omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags).view.plants;
+}
 
 function flowersRouter(href: string) {
   const router = getRouter();
@@ -49,28 +73,25 @@ function flowersRouter(href: string) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-test("专题与花朵、系列详情使用相同的成员、图片和有效配方", () => {
-  const series = projectFlowerBreeding(resources.catalog, imageIndexFixture(resources.catalog));
+test("专题与花朵、系列详情按花色关联花株和花苞，缺少植株时仍展示花朵", () => {
+  const plants = projectPlants(resources);
+  const series = plants.breeding;
   expect(series.map(({ id }) => id)).toEqual([100, 200]);
   expect(series[0]).toEqual({
     id: lily.id,
     name: lily.name,
-    members: [2, 1, 3].map((id) => ({ id, name: `花${id}`, image, rarity: null })),
+    members: [
+      { id: 2, name: "花2", image, rarity: null },
+      { id: 1, name: "花1", image, rarity: null, stockImage, budImage },
+      { id: 3, name: "花3", image, rarity: null },
+    ],
     recipes: lily.flowerBreeding?.slice(0, 2),
   });
   for (const [view, id] of [
-    ["items", "1"],
-    ["series", "100"],
+    ["items", 1],
+    ["series", 100],
   ] as const) {
-    const detail = plantsDetail(
-      omnidexDetailFixture(
-        resources.catalog,
-        imageIndexFixture(resources.catalog),
-        resources.gameplayTags,
-      ).view.plants,
-      view,
-      Number(id),
-    );
+    const detail = plantsDetail(plants, view, id);
     expect(detail).toMatchObject({ breeding: [series[0]] });
   }
 });
@@ -78,22 +99,21 @@ test("专题与花朵、系列详情使用相同的成员、图片和有效配�
 test("组图时去重成员并过滤无法解析的亲本和产物", () => {
   const incomplete = { ...lily, plantIds: [1, 1, 3, 9] };
   const items = new Map(flowers.map((item) => [item.id, item]));
-  const [series] = flowerBreedingSeries(incomplete, items);
+  const [series] = flowerBreedingSeries(incomplete, items, new Map());
   expect(series.members.map(({ id }) => id)).toEqual([1, 3]);
   expect(series.recipes).toEqual([{ parentItemIds: [1, 1], productItemId: 3 }]);
-  expect(flowerBreedingSeries({ ...incomplete, plantIds: [1, 9] }, items)).toEqual([]);
+  expect(flowerBreedingSeries({ ...incomplete, plantIds: [1, 9] }, items, new Map())).toEqual([]);
 });
 
 test("未收录配方时返回空专题", () => {
-  const { catalog } = catalogFixture();
-  const series = projectFlowerBreeding(catalog, imageIndexFixture(catalog));
+  const series = projectPlants(catalogFixture()).breeding;
   expect(series).toEqual([]);
   expect(selectedFlowerSeries(series)).toBeUndefined();
 });
 
 test("从详情打开杂交工具时保留品种，仅在指定目标花色时带上目标", () => {
   const router = flowersRouter("/omnidex/2#flower-breeding");
-  const series = projectFlowerBreeding(resources.catalog, imageIndexFixture(resources.catalog));
+  const series = projectPlants(resources).breeding;
   for (const target of [undefined, 4]) {
     const location = router.buildLocation(flowerBreedingLocation(200, target));
     expect(location.pathname).toBe("/flowers");
@@ -145,7 +165,7 @@ test("按目标花色追溯亲本，保留同株配方并排除无关产出", ()
 });
 
 test("同一产物有多种配方或亲本形成循环时保留全部相关配方", () => {
-  const [series] = projectFlowerBreeding(resources.catalog, imageIndexFixture(resources.catalog));
+  const [series] = projectPlants(resources).breeding;
   const alternatives = flowerLineage(series, 3);
   expect(alternatives?.targets.map(({ id }) => id)).toEqual([3]);
   expect(alternatives?.recipes).toEqual(series.recipes);

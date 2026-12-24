@@ -42,13 +42,20 @@ export function plantsDetailPresentation(
 ): OmnidexDetailPresentation {
   if (detail.kind === "harvestablePlant" || detail.kind === "growthStage") {
     const fields: DetailField[] = [];
-    if (detail.kind === "harvestablePlant")
+    const relatedFields: DetailField[] = [];
+    if (detail.kind === "harvestablePlant") {
       addRelationField(fields, m.harvestable(), "plant-harvest", [detail.record.harvest]);
+      addRelationField(relatedFields, m.growth_stage(), "flower-stages", detail.flowerStages);
+    } else {
+      addRelationField(relatedFields, m.plant_stocks(), "plant-stocks", detail.relatedStocks);
+      addRelationField(relatedFields, m.related_plants(), "plant-related", detail.relatedPlants);
+    }
     const sourceFields: DetailField[] = [];
     addSeedField(sourceFields, detail.seeds);
     return {
       classification: stockCategoryLabel(detail.record.stockCategory),
       resultFields: fields,
+      relatedFields,
       sourceFields,
       sections: [],
     };
@@ -75,6 +82,7 @@ function plantOrSeriesPresentation(
   const sections: DetailSection[] = [];
   if (detail.kind === "item") {
     addRelationField(sourceFields, m.source_plant(), "plant-stocks", detail.stocks);
+    addRelationField(sourceFields, m.growth_stage(), "flower-stages", detail.flowerStages);
     if (detail.matureForms.length)
       sourceFields.push({
         kind: "entries",
