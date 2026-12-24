@@ -4,7 +4,7 @@
 
 ## 配置凭证
 
-操作 R2 桶需要在当前工作区根目录 `.env` 中填写 `CLOUDFLARE_ACCOUNT_ID`、`R2_ASSETS_ACCESS_KEY_ID` 和 `R2_ASSETS_SECRET_ACCESS_KEY`。离线预演无需凭证。[根 README](../../README.md#环境配置)
+操作 R2 桶需要在当前工作区根目录 `.env` 中填写 `CLOUDFLARE_ACCOUNT_ID`、`R2_ASSETS_ACCESS_KEY_ID` 和 `R2_ASSETS_SECRET_ACCESS_KEY`。离线预演无需凭证。配置文件的读取规则见[贡献指南](../../CONTRIBUTING.md#环境配置)。
 
 ## 校验与发布
 
