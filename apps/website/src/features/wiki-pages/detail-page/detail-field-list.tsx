@@ -23,17 +23,20 @@ function fieldRows(fields: readonly DetailField[]) {
 export function DetailRow({
   label,
   anchor,
+  highlightAnchor,
   children,
   paired = false,
 }: {
   label: ReactNode;
   anchor?: string;
+  highlightAnchor?: boolean;
   paired?: boolean;
   children: ReactNode;
 }) {
   return (
     <div
       id={anchor}
+      data-anchor-highlight={highlightAnchor ? "" : undefined}
       className={cn(
         "col-span-full grid min-w-0 grid-cols-[min(5rem,26cqi)_minmax(0,1fr)] items-start gap-x-2.5",
         paired && "@min-[30rem]/detail-fields:col-span-1",
@@ -60,6 +63,7 @@ export function DetailFieldList({ fields }: { fields: readonly DetailField[] }) 
           <DetailRow
             key={field.anchor ?? `${rowIndex}-${columnIndex}`}
             anchor={field.anchor}
+            highlightAnchor={field.highlightAnchor}
             label={field.label}
             paired={row.length === 2}
           >

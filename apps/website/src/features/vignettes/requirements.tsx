@@ -60,7 +60,9 @@ function PlacementNotes({ requirement, position }: { requirement: Requirement; p
         </p>
       )}
       {support && (
-        <p id={gameplayAnchor("vignette-support", position)}>{m.put_on_support({ support })}</p>
+        <p id={gameplayAnchor("vignette-support", position)} data-anchor-highlight="">
+          {m.put_on_support({ support })}
+        </p>
       )}
       {instructions.map((instruction) => (
         <p key={instruction}>{instruction}</p>
@@ -99,7 +101,12 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
           const anchor = gameplayAnchor("requirement", position);
           const items = results.get(position);
           const row = (
-            <div className="relative isolate grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 type-body">
+            <div
+              key={anchor}
+              id={anchor}
+              data-anchor-highlight=""
+              className="relative isolate grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 type-body"
+            >
               <div className="contents @xl:flex @xl:min-w-0 @xl:items-center @xl:gap-x-4">
                 <div className="flex min-w-0 items-center gap-2 wrap-anywhere @xl:min-w-24">
                   {target.kind === "item" && target.item ? (
@@ -134,14 +141,9 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
               )}
             </div>
           );
-          if (target.kind === "item" || !items)
-            return (
-              <div id={anchor} key={anchor}>
-                {row}
-              </div>
-            );
+          if (target.kind === "item" || !items) return row;
           return (
-            <AccordionItem key={anchor} id={anchor} value={anchor}>
+            <AccordionItem key={anchor} value={anchor}>
               {row}
               <AccordionContent>
                 <CandidateList

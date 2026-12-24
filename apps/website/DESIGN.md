@@ -61,6 +61,7 @@
 - [站点框架](src/features/site-shell/site-layout.tsx)保留深色封皮与点阵内页。手机使用导航抽屉。侧栏固定品牌和底部工具，只滚动菜单。收起时将工具并入「更多」。首页与搜索共用 [AppIcon](src/features/site-shell/app-icon.tsx)，域名只在首页署名。
 - [顶栏](src/features/site-shell/site-header.tsx)左侧是路径，最右是全站搜索。页面操作通过 `HeaderActionsContext` 挂载 [HeaderAction](src/features/site-shell/header-action.tsx)，筛选排序留在内容区。空间不足时先收起快捷键和按钮文字，路径可从当前页展开。
 - 详情用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源，标签用 `TagLink`。同组同目的地合为一个焦点，独立操作放在链接外。章节入口放在标题旁，字段入口紧跟内容。从详情打开工具时带入当前选择。
+- [详情锚点](src/features/wiki-pages/detail-page/use-reading-section.ts)默认只定位。跨页指向具体字段或条目时，用 `highlightAnchor` 或 `data-anchor-highlight` 让目标行的底色短暂渐隐，展开的候选列表保持原样。
 - [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx) 默认用 `row`，表格主列用 `primary`，行内并列用 `inline`，展开后用 `lines="all"`。混合列表参照[搜索缩略图](src/features/global-search/thumbnail.tsx)统一预留图位，横图保留原比例，缺图仍对齐名称。
 
 ### 列表与比较

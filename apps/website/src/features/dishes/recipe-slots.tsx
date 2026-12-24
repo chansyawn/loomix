@@ -141,6 +141,7 @@ export function DishRecipeSlots({
       <Accordion multiple {...expansion}>
         {slots.map((slot) => {
           const anchor = gameplayAnchor("slot", slot.position);
+          const rowProps = { id: anchor, "data-anchor-highlight": "" };
           const label = (
             <span className="w-1/4 min-w-16 shrink-0 wrap-anywhere @sm:w-20">
               <AccordionTitle>
@@ -152,7 +153,7 @@ export function DishRecipeSlots({
             return (
               <div
                 key={anchor}
-                id={anchor}
+                {...rowProps}
                 className={`${slotSummaryClass} min-h-12 py-2 type-body`}
               >
                 {label}
@@ -168,7 +169,7 @@ export function DishRecipeSlots({
             return (
               <div
                 key={anchor}
-                id={anchor}
+                {...rowProps}
                 className="flex flex-wrap items-center gap-2 py-2 type-body"
               >
                 {label}
@@ -177,15 +178,17 @@ export function DishRecipeSlots({
               </div>
             );
           return (
-            <AccordionItem key={anchor} id={anchor} value={anchor}>
-              <AccordionTrigger className="min-h-12">
-                {label}
-                <ConditionSummary slot={slot} />
-                <span className="shrink-0 type-caption whitespace-nowrap text-muted-foreground tabular-nums">
-                  {searching && `${matches.length} / `}
-                  {slot.candidates.length}
-                </span>
-              </AccordionTrigger>
+            <AccordionItem key={anchor} value={anchor}>
+              <div {...rowProps}>
+                <AccordionTrigger className="min-h-12">
+                  {label}
+                  <ConditionSummary slot={slot} />
+                  <span className="shrink-0 type-caption whitespace-nowrap text-muted-foreground tabular-nums">
+                    {searching && `${matches.length} / `}
+                    {slot.candidates.length}
+                  </span>
+                </AccordionTrigger>
+              </div>
               <AccordionContent>
                 <CandidateList
                   anchor={anchor}

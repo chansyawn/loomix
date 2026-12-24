@@ -9,7 +9,12 @@ export function FurnitureRecipes({ recipes }: { recipes: Recipe[] }) {
   return (
     <ul className="grid min-w-0 gap-4">
       {recipes.map(({ id, name, craftingMaterials, craftingMaterialsIncomplete }) => (
-        <li key={id} id={gameplayAnchor("recipe", id)} className="grid min-w-0 gap-2">
+        <li
+          key={id}
+          id={gameplayAnchor("recipe", id)}
+          data-anchor-highlight=""
+          className="grid min-w-0 gap-2"
+        >
           {recipes.length > 1 && <h3 className="type-name">{name}</h3>}
           {craftingMaterials === null ? (
             <p className="type-body text-muted-foreground">{m.materials_unconfirmed()}</p>

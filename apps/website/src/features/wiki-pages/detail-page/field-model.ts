@@ -18,6 +18,7 @@ export type DetailEntry = {
 export type DetailField = {
   label: string;
   anchor?: string;
+  highlightAnchor?: boolean;
   wide?: boolean;
 } & (
   | {

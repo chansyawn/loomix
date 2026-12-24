@@ -64,6 +64,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
         ? m.encounter_in_region({ region: region.name })
         : m.encounter_neighbors(),
     anchor: region.encounterAnchor,
+    highlightAnchor: true,
     value: region.neighbors.length ? <NeighborAvatars neighbors={region.neighbors} /> : null,
   }));
   const sections: DetailSection[] = [];

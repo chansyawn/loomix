@@ -95,6 +95,7 @@ export function priceFields(
       kind: "content",
       label: m.purchase_offer(),
       anchor: purchaseOffersAnchor,
+      highlightAnchor: true,
       wide:
         quotes.length > 1 ||
         prices.length > 1 ||
@@ -108,6 +109,7 @@ export function priceFields(
       kind: "content",
       label: m.sell_price(),
       anchor: sellPricesAnchor,
+      highlightAnchor: true,
       wide: sell.length > 1 || sell[0].price.kind !== "base",
       value: <ItemSellPrices name={name} quotes={sell} />,
     });

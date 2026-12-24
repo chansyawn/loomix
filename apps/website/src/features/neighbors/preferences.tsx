@@ -19,6 +19,7 @@ export function NeighborPreferences({
         <DetailRow
           key={level}
           anchor={`preference-${level}`}
+          highlightAnchor
           label={
             <span className="flex items-center gap-1.5 type-name text-foreground">
               <ConceptIcon icon={icon} />
