@@ -33,24 +33,24 @@
   },
   "hotUpdate": {
     "res": {
-      "revision": 1839616,
-      "directory": "https://autopatchcn.hygxbgd.com/game_res/live_1.0/output_1839616_a7718a1e2f/client/StandaloneWindows64/",
-      "revisionSha256": "774915e301d48677393d7162303db732bc7117cd81b94aed29782c74ccc71ad4",
-      "versionsSha256": "7154eea4e14fe950b0cab466b13ede479c13f51ecb415f1c2c713f33981398f9",
-      "catalogSha256": "502f2d496d0ddbae1ab602508bc4538f43a559b7cc118ea037c861b240a15b72"
+      "revision": 1882322,
+      "directory": "https://autopatchcn.hygxbgd.com/game_res/live_1.0/output_1882322_904e8b4ec1/client/StandaloneWindows64/",
+      "revisionSha256": "85287cacbdcc4d5f3700d4a07c375a81a408f28722ef2619b78e3c6d69afbd5a",
+      "versionsSha256": "1479b634bfbd7101f25f003b8db54286f91530c067bf5c594452517de45a50eb",
+      "catalogSha256": "b136ec5d9f9c89c6784c313a00ff5a232f145caba5c27267f04c2d2051e80c75"
     },
     "data": {
-      "revision": 1839616,
-      "directory": "https://autopatchcn.hygxbgd.com/design_data/live_1.0/output_1839616_a7718a1e2f/client/General/",
-      "revisionSha256": "b1afe025c4e48aebe9c38c97dcf8a5d8722059391dfef0e3960b31b61573d142",
-      "versionsSha256": "26931cd08ab13b30e5da79ab2d547565a3f903fe5e7ca78d3f75b4b06deeceb0",
+      "revision": 1885934,
+      "directory": "https://autopatchcn.hygxbgd.com/design_data/live_1.0/output_1885934_3d5fcabc90/client/General/",
+      "revisionSha256": "e36d98df0b08530f70c91ef993a63606ee2f14aed15e19d091a823fadca16c8c",
+      "versionsSha256": "116275bada154715e5359ce08393a6f86011852751086ddd4e0caa9a4dd8b5ee",
       "branch": "live_1.0"
     },
     "silence_data": {
-      "revision": 1829668,
-      "directory": "https://autopatchcn.hygxbgd.com/design_data/live_1.0/output_1829668_02eeb3c972/client_silence/StandaloneWindows64/",
-      "revisionSha256": "21df211deb1df5af6df93394ec1f8836c30c6ab4468540e25b004ab9fb404036",
-      "versionsSha256": "282b2bb60d4a7c48bd01624b2288e816cf86aa2a98bcdfb297fb709dc6c2e19c"
+      "revision": 1882322,
+      "directory": "https://autopatchcn.hygxbgd.com/design_data/live_1.0/output_1882322_904e8b4ec1/client_silence/StandaloneWindows64/",
+      "revisionSha256": "326fec9362f67aadd239e8c1393ac464cf1ead237e77e0c0c77262323b26e7c1",
+      "versionsSha256": "29666d859dbd49bc7b2a51492753c36edd1be1921ac7688e0bde2c63f40d094d"
     }
   }
 }
