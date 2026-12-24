@@ -16,7 +16,6 @@ import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/docu
 import { projectOmnidexBrowse } from "@/features/omnidex/browse/data";
 import { buildShopData, selectShop } from "@/features/shops/data";
 import { shopOrder } from "@/features/shops/location";
-import { projectFlowerBreeding } from "@/features/flowers/data";
 import { buildHairDyeingData } from "@/features/hair-dyeing/model";
 import { projectFertilizerData, withFertilizerDescriptions } from "@/features/fertilizer/data";
 import { projectClothingView } from "@/features/clothing/data";
@@ -138,7 +137,7 @@ export function* deriveWebsiteViews({
       `shops/${shopSlugs[id]}`,
       { currentShop: selectShop(shopViews, id) ?? null, visibleShops: shopViews.visibleShops },
     ];
-  yield ["flowers/index", projectFlowerBreeding(catalog, imageIndex)];
+  yield ["flowers/index", view.plants.breeding];
   yield [
     "hair-dyeing/index",
     buildHairDyeingData(dataset.hairDyeing, catalog, image, index.indexes.tagIndex),

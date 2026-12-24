@@ -112,7 +112,12 @@ export const ItemSchema = z.discriminatedUnion("kind", [
   item.extend({ kind: z.literal("seed"), growth: GrowthSchema }),
   item.extend({ kind: z.literal("growthStage") }),
   item.extend({ kind: z.literal("cropPlant"), harvestItemId: IdSchema }),
-  item.extend({ kind: z.literal("flowerPlant"), harvestItemId: IdSchema }),
+  item.extend({
+    kind: z.literal("flowerPlant"),
+    harvestItemId: IdSchema.describe("Harvested flower. References catalog.items[].id."),
+    seedlingItemId: IdSchema.describe("Matching seedling. References catalog.items[].id."),
+    budItemId: IdSchema.describe("Matching bud. References catalog.items[].id."),
+  }),
   item.extend({
     kind: z.literal("dish"),
     strength: z.number().int().positive().nullable(),

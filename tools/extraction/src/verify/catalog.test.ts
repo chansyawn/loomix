@@ -32,12 +32,14 @@ test("花株的收获物及字段依据均与冻结行核对", ({ onTestFinished
     kind: "flowerPlant" as const,
     name: "白花株",
     harvestItemId: 10,
+    seedlingItemId: 30,
+    budItemId: 40,
   };
   catalog.items = [
     { ...plant(10), plantType: "flower" as const },
     { ...plant(11), plantType: "flower" as const },
     stock,
-    { ...stock, id: 21, name: "红花株", harvestItemId: 11 },
+    { ...stock, id: 21, name: "红花株", harvestItemId: 11, seedlingItemId: 31, budItemId: 41 },
   ];
   const [white, red, other] = tables.rows(245);
   const proofs: FieldEvidence[] = [white, red].flatMap((row) =>

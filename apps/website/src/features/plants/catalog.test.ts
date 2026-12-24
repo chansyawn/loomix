@@ -35,7 +35,17 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
     },
     [
       { id: 1001, kind: "cropPlant", name: "番茄株", harvestItemId: 1, rarity: 0 },
-      { id: 56000, kind: "flowerPlant", name: "灿黄百合株", harvestItemId: 2, rarity: 3 },
+      {
+        id: 56000,
+        kind: "flowerPlant",
+        name: "灿黄百合株",
+        harvestItemId: 2,
+        rarity: 3,
+        seedlingItemId: 56600,
+        budItemId: 56400,
+      },
+      { id: 56600, kind: "growthStage", name: "灿黄百合花苗", rarity: 1 },
+      { id: 56400, kind: "growthStage", name: "灿黄百合花苞", rarity: 2 },
     ],
   );
   const { plants } = projectFixtureOmnidex(
@@ -50,17 +60,61 @@ test("按植株自身身份检索种子链内作物和链外花株", () => {
   expect(plants.stocks).toMatchObject([
     { id: 1001, harvest: { id: 1 } },
     { id: 56000, harvest: { id: 2 } },
+    { id: 56600, stockCategory: "growthStage" },
+    { id: 56400, stockCategory: "growthStage" },
   ]);
   const rows = (patch: Partial<ReturnType<typeof emptyQuery>>) =>
     queryPlants(plants, "stocks", { ...emptyQuery(), ...patch }).rows.map((row) => row.id);
-  expect(rows({})).toEqual([1001, 56000]);
+  expect(rows({})).toEqual([1001, 56000, 56600, 56400]);
+  expect(rows({ q: "百合花苗" })).toEqual([56600]);
+  expect(rows({ q: "百合花苞" })).toEqual([56400]);
   expect(rows({ categories: ["cropPlant"] })).toEqual([1001]);
   expect(rows({ categories: ["flowerPlant"] })).toEqual([56000]);
   for (const q of ["百合株", "canhuangbaihezhu"]) expect(rows({ q })).toEqual([56000]);
   expect(rows({ q: "灿黄", categories: ["cropPlant"] })).toEqual([]);
-  expect(rows({ sort: "rarity-asc" })).toEqual([1001, 56000]);
-  expect(rows({ sort: "rarity-desc" })).toEqual([56000, 1001]);
-  expect(rows({ sort: "name-asc" })).toEqual([56000, 1001]);
+  expect(rows({ sort: "rarity-asc" })).toEqual([1001, 56600, 56400, 56000]);
+  expect(rows({ sort: "rarity-desc" })).toEqual([56000, 56400, 56600, 1001]);
+  expect(rows({ sort: "name-asc" })).toEqual([56400, 56600, 56000, 1001]);
+});
+
+test("有种子配置的花卉在花苗、花苞、花株和收获物详情只展示一次有序阶段", () => {
+  const { catalog, gameplayTags } = catalogFixture({}, [
+    { id: 1, kind: "plant", plantType: "flower", name: "白百合" },
+    { id: 2, kind: "growthStage", name: "白百合花苗" },
+    { id: 3, kind: "growthStage", name: "白百合花苞" },
+    {
+      id: 4,
+      kind: "flowerPlant",
+      name: "白百合株",
+      harvestItemId: 1,
+      seedlingItemId: 2,
+      budItemId: 3,
+    },
+    {
+      id: 5,
+      kind: "seed",
+      name: "白百合种子",
+      growth: {
+        kind: "staged",
+        stages: [
+          { stageItemId: 2, relatedPlantId: null },
+          { stageItemId: 3, relatedPlantId: null },
+          { stageItemId: 4, relatedPlantId: 1 },
+        ],
+      },
+    },
+  ]);
+  const { plants } = projectFixtureOmnidex(
+    catalog,
+    imageIndexFixture(catalog),
+    createGameplayTagIndex(gameplayTags.tags),
+  );
+  for (const id of [1, 2, 3, 4]) {
+    expect(plantsDetail(plants, id === 1 ? "items" : "stocks", id)).toMatchObject({
+      seeds: [{ id: 5 }],
+      growth: [{ kind: "sequence", stages: [{ id: 2 }, { id: 3 }, { id: 4, harvest: { id: 1 } }] }],
+    });
+  }
 });
 
 test("植株分类可检索同名成长阶段，按物品编号区分并关联种子", () => {
@@ -171,7 +225,7 @@ test("derives every seed for a plant from stage references without duplicate pro
     createGameplayTagIndex(gameplayTags.tags),
   ).plants;
   expect(data.items[0].summary.seeds.map((seed) => seed.id)).toEqual([10, 11]);
-  expect(data.items[0].summary.growths).toHaveLength(2);
+  expect(data.seedsByPlantId.get(1)?.map((seed) => seed.id)).toEqual([10, 11]);
   expect(data.seeds[0].growth.kind).toBe("staged");
   expect(catalog.items.find((item) => item.kind === "seed")).not.toHaveProperty("productIds");
 });
@@ -293,10 +347,11 @@ test("flower and tree stage mappings include formal intermediate shrubs without 
   expect(data.items[0].summary.seeds.map((seed) => seed.id)).toEqual([20]);
   expect(data.items[1].summary.seeds).toEqual([]);
   expect(data.items[2].summary.seeds.map((seed) => seed.id)).toEqual([21]);
-  expect(data.series[0].summary.growths).toHaveLength(2);
-  expect(data.items[0].summary.growths[0].growth.stages.at(-1)?.stageItemId).toBe(11);
+  expect(data.series[0].summary.seeds).toHaveLength(2);
   expect(plantsDetail(data, "items", 1)).toMatchObject({
     seeds: [{ id: 20 }],
+    growth: [{ kind: "sequence", stages: [{ id: 10 }, { id: 1 }, { id: 11 }] }],
   });
-  expect(data.stageSeedsById.get(11)).toMatchObject([{ id: 20 }]);
+  expect(plantsDetail(data, "items", 2)).toMatchObject({ seeds: [], growth: [] });
+  expect(data.seedsByPlantId.get(11)).toMatchObject([{ id: 20 }]);
 });

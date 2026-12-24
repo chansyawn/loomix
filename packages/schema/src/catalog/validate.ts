@@ -12,6 +12,16 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const usedInspoBoxs = new Set<number>();
   const items = new Map<number, Item>(catalog.items.map((item) => [item.id, item]));
   const stageIds = new Set<number>();
+  const flowerStages = new Map<number, number>();
+  for (const [index, stock] of catalog.items.entries()) {
+    if (stock.kind !== "flowerPlant") continue;
+    for (const field of ["seedlingItemId", "budItemId"] as const) {
+      const id = stock[field];
+      if (items.get(id)?.kind !== "growthStage" || flowerStages.has(id))
+        issue(["items", index, field], `Expected a distinct flower growth stage ${id}`);
+      flowerStages.set(id, field === "seedlingItemId" ? stock.budItemId : stock.id);
+    }
+  }
   unique(catalog.shops, (shop) => shop.id, ["shops"]);
   unique(catalog.purchaseOffers, (offer) => offer.id, ["purchaseOffers"]);
   const shops = new Map(
@@ -153,6 +163,13 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
         for (const [stageIndex, stage] of item.growth.stages.entries()) {
           const stock = items.get(stage.stageItemId);
           stageIds.add(stage.stageItemId);
+          const next = flowerStages.get(stage.stageItemId);
+          if (
+            next !== undefined &&
+            (item.growth.kind !== "staged" ||
+              item.growth.stages[stageIndex + 1]?.stageItemId !== next)
+          )
+            issue([...path, "growth", "stages", stageIndex], "Flower stage order mismatch");
           if (!stock || !["growthStage", "plant", "cropPlant", "flowerPlant"].includes(stock.kind))
             issue(
               [...path, "growth", "stages", stageIndex, "stageItemId"],
@@ -181,8 +198,8 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
     }
   });
   catalog.items.forEach((item, index) => {
-    if (item.kind === "growthStage" && !stageIds.has(item.id))
-      issue(["items", index, "id"], `Growth stage ${item.id} has no seed`);
+    if (item.kind === "growthStage" && !stageIds.has(item.id) && !flowerStages.has(item.id))
+      issue(["items", index, "id"], `Growth stage ${item.id} has no seed or flower plant`);
   });
   catalog.collections.forEach((collection, index) => {
     const hasAcquisitionHints =

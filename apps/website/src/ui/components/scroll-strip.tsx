@@ -28,7 +28,7 @@ function reveal(viewport: HTMLElement, item: Element | null) {
 function revealCurrent(viewport: HTMLElement) {
   const item =
     viewport.querySelector(":focus-visible") ??
-    viewport.querySelector('[aria-selected="true"], [aria-pressed="true"]');
+    viewport.querySelector('[aria-selected="true"], [aria-pressed="true"], [aria-current="page"]');
   reveal(viewport, item);
 }
 
@@ -70,7 +70,7 @@ export function ScrollStrip({
     changes.observe(list, {
       childList: true,
       subtree: true,
-      attributeFilter: ["aria-selected", "aria-pressed"],
+      attributeFilter: ["aria-selected", "aria-pressed", "aria-current"],
     });
     return () => changes.disconnect();
   }, []);

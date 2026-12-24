@@ -101,6 +101,29 @@ test("共同亲本居中，避免百子莲两条配方的连线交叉", () => {
   expect(right.references[0].edgeX).toBeGreaterThan(right.junction.x);
 });
 
+test("单条跨代配方把亲本小图放在能让主线竖直的一侧，两侧都合适时优先放右边", () => {
+  for (const [first, second] of [
+    [1, 1],
+    [2, 2],
+    [1, 2],
+  ] as const) {
+    const reference = first === 1 ? 2 : 1;
+    const layout = flowerBreedingLayout({
+      ...series,
+      recipes: [
+        { parentItemIds: [first, second], productItemId: 3 },
+        { parentItemIds: [reference, 3], productItemId: 4 },
+      ],
+    })!;
+    const parent = layout.nodes.find(({ id }) => id === 3)!;
+    const product = layout.nodes.find(({ id }) => id === 4)!;
+    const { junction, references } = layout.links.at(-1)!;
+    expect(junction.x).toBe(parent.centerX);
+    expect(product.centerX).toBe(parent.centerX);
+    expect(references[0].edgeX < junction.x).toBe(first === 2);
+  }
+});
+
 test("两支独立配方分别对齐各自亲本", () => {
   const layout = flowerBreedingLayout({
     ...series,
@@ -192,12 +215,14 @@ test("标签与花卉节点互不遮挡，共享产物的配方各自占据空�
     ...layout.nodes.map(({ centerX, y }) => ({
       x: centerX - layout.cardWidth / 2,
       y,
+      width: layout.cardWidth,
       height: layout.cardHeight,
     })),
     ...layout.links.flatMap(({ junction, references }) =>
       references.map(({ edgeX }) => ({
-        x: edgeX < junction.x ? edgeX - layout.cardWidth : edgeX,
+        x: edgeX < junction.x ? edgeX - layout.referenceWidth : edgeX,
         y: junction.y - layout.referenceHeight / 2,
+        width: layout.referenceWidth,
         height: layout.referenceHeight,
       })),
     ),
@@ -205,12 +230,12 @@ test("标签与花卉节点互不遮挡，共享产物的配方各自占据空�
   for (const [index, box] of rectangles.entries()) {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.x + layout.cardWidth).toBeLessThanOrEqual(layout.width);
+    expect(box.x + box.width).toBeLessThanOrEqual(layout.width);
     expect(box.y + box.height).toBeLessThanOrEqual(layout.height);
     for (const other of rectangles.slice(index + 1)) {
       expect(
-        box.x + layout.cardWidth <= other.x ||
-          other.x + layout.cardWidth <= box.x ||
+        box.x + box.width <= other.x ||
+          other.x + other.width <= box.x ||
           box.y + box.height <= other.y ||
           other.y + other.height <= box.y,
       ).toBe(true);

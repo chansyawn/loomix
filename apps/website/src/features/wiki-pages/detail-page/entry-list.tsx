@@ -1,4 +1,3 @@
-import { EntryLink } from "@/features/entry-relations/links";
 import { OverflowList } from "@/ui/components/overflow-list";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
@@ -11,25 +10,18 @@ function EntryContent({
   entry: DetailEntry;
   mode?: "single" | "preview" | "expanded";
 }) {
-  const { name, image, destination, note, links } = entry;
+  const { name, image, destination, note } = entry;
   return (
-    <>
-      <GameplayRelationItem
-        name={name}
-        media={cardFaceMedia(image, entry.cardFace)}
-        destination={destination}
-        note={note}
-        rarity={entry.rarity}
-        thumbnailSize={entry.thumbnailSize}
-        layout={mode === "expanded" ? "row" : "inline"}
-        lines={mode === "preview" ? 1 : "all"}
-      />
-      {links?.map(({ id, name, destination }) => (
-        <EntryLink key={id} {...destination} className="inline-link type-caption">
-          {name}
-        </EntryLink>
-      ))}
-    </>
+    <GameplayRelationItem
+      name={name}
+      media={cardFaceMedia(image, entry.cardFace)}
+      destination={destination}
+      note={note}
+      rarity={entry.rarity}
+      thumbnailSize={entry.thumbnailSize}
+      layout={mode === "expanded" ? "row" : "inline"}
+      lines={mode === "preview" ? 1 : "all"}
+    />
   );
 }
 
@@ -61,9 +53,7 @@ export function InlineEntryList({
       items={entries}
       lines={1}
       layout={
-        entries.some((entry) => entry.note || entry.links?.length || entry.thumbnailSize === "wide")
-          ? "list"
-          : "grid"
+        entries.some((entry) => entry.note || entry.thumbnailSize === "wide") ? "list" : "grid"
       }
       getKey={(entry) => entry.key}
       renderItem={(entry, mode) => <EntryContent entry={entry} mode={mode} />}

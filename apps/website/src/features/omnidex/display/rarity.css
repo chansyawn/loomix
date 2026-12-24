@@ -9,6 +9,20 @@
 @utility item-display-base {
   @apply artwork-swatch;
 
+  &[data-wide] {
+    @apply artwork-swatch-wide;
+    inset: 0;
+  }
+
+  &[data-rarity],
+  &[data-compact] {
+    --swatch-color: color-mix(
+      in srgb,
+      var(--tint, var(--foreground)) var(--tint-weight),
+      transparent
+    );
+  }
+
   &[data-rarity] {
     --base-weight: 20%;
 
@@ -20,11 +34,6 @@
   &[data-compact] {
     height: 110%;
     max-width: 110%;
-    background-color: color-mix(
-      in srgb,
-      var(--tint, var(--foreground)) var(--tint-weight),
-      transparent
-    );
     --base-weight: 10%;
 
     &[data-rarity] {

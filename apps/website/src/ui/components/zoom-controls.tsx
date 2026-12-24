@@ -8,6 +8,7 @@ export function ZoomControls({
   label,
   className,
   autoHide = false,
+  zoomHint,
   onZoomIn,
   onZoomOut,
   fit,
@@ -15,6 +16,7 @@ export function ZoomControls({
   label: string;
   className?: string;
   autoHide?: boolean;
+  zoomHint?: string;
   onZoomIn?: () => void;
   onZoomOut?: () => void;
   fit: { label: string; icon: ReactNode; onClick?: () => void };
@@ -40,7 +42,7 @@ export function ZoomControls({
           key={id}
           iconOnly
           size="sm"
-          title={label}
+          title={zoomHint && id !== "fit" ? `${label} · ${zoomHint}` : label}
           aria-label={label}
           disabled={!onClick}
           onClick={onClick}

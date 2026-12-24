@@ -13,7 +13,6 @@ export type DetailEntry = {
   thumbnailSize?: "wide";
   destination?: Destination;
   note?: string;
-  links?: readonly { id: number; name: string; destination: Destination }[];
 };
 export type DetailField = {
   label: string;

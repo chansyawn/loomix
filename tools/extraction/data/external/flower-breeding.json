@@ -47,6 +47,9 @@
     { "seriesId": 95113, "parentItemIds": [52064, 52070], "productItemId": 56244 },
     { "seriesId": 95113, "parentItemIds": [52067, 52070], "productItemId": 56245 },
     { "seriesId": 95113, "parentItemIds": [52070, 56244], "productItemId": 56246 },
-    { "seriesId": 95113, "parentItemIds": [52070, 56246], "productItemId": 56247 }
+    { "seriesId": 95113, "parentItemIds": [52070, 56246], "productItemId": 56247 },
+    { "seriesId": 95114, "parentItemIds": [52073, 52076], "productItemId": 56249 },
+    { "seriesId": 95114, "parentItemIds": [52079, 52079], "productItemId": 56248 },
+    { "seriesId": 95114, "parentItemIds": [56248, 56249], "productItemId": 56250 }
   ]
 }

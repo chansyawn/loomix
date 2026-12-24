@@ -51,10 +51,14 @@
 }
 
 @utility artwork-bloom {
-  @apply motion-safe:group-hover:artwork-expanded motion-safe:group-focus-visible:artwork-expanded;
+  @apply motion-safe:group-hover:artwork-expanded motion-safe:group-focus-visible:artwork-expanded motion-safe:group-data-artwork-active:artwork-expanded;
+}
+
+@utility artwork-raised {
+  @apply -translate-y-[min(5%,0.25rem)];
 }
 
 @utility artwork-lift {
   @apply motion-safe:transition-transform motion-safe:duration-165 motion-safe:ease-out;
-  @apply motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1 motion-safe:group-pressed:-translate-y-px;
+  @apply motion-safe:group-hover:artwork-raised motion-safe:group-focus-visible:artwork-raised motion-safe:group-data-artwork-active:artwork-raised motion-safe:group-pressed:-translate-y-px;
 }
