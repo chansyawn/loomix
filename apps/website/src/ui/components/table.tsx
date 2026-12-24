@@ -25,7 +25,7 @@ function Table({
       <table
         data-slot="table"
         className={cn(
-          "w-full caption-bottom type-body",
+          "data-table w-full caption-bottom type-body",
           variant === "results" && "results-table table-fixed",
           variant === "comparison" && "comparison-table table-fixed",
           className,
@@ -36,47 +36,26 @@ function Table({
   );
 }
 
-function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return (
-    <thead
-      data-slot="table-header"
-      className={cn("bg-muted [&_tr]:border-b", className)}
-      {...props}
-    />
-  );
+function TableHeader(props: React.ComponentProps<"thead">) {
+  return <thead data-slot="table-header" {...props} />;
 }
 
-function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
-  return (
-    <tbody
-      data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
-      {...props}
-    />
-  );
+function TableBody(props: React.ComponentProps<"tbody">) {
+  return <tbody data-slot="table-body" {...props} />;
 }
 
 function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("border-t bg-muted font-medium [&>tr]:last:border-b-0", className)}
+      className={cn("border-t bg-muted font-medium", className)}
       {...props}
     />
   );
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
-  return (
-    <tr
-      data-slot="table-row"
-      className={cn(
-        "border-b transition-colors hover:bg-muted has-aria-expanded:bg-muted data-[state=selected]:bg-muted",
-        className,
-      )}
-      {...props}
-    />
-  );
+function TableRow(props: React.ComponentProps<"tr">) {
+  return <tr data-slot="table-row" {...props} />;
 }
 
 function TableHead({ className, ...props }: React.ComponentProps<"th">) {

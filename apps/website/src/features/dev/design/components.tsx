@@ -1,7 +1,7 @@
 import { CheckIcon, LayoutGridIcon, SlidersHorizontalIcon, TableIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { TagLink } from "@/features/entry-relations/links";
-import { rarityNames } from "@/features/omnidex/display/rarity";
+import { RarityDot, rarityNames } from "@/features/omnidex/display/rarity";
 import { m } from "@/paraglide/messages.js";
 import {
   Accordion,
@@ -206,6 +206,7 @@ function Choices({ disabled, invalid }: { disabled: boolean; invalid: boolean })
                     )
                   }
                 >
+                  <RarityDot rarity={index} />
                   {name()}
                 </CheckboxField>
               ))}

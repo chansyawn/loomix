@@ -4,7 +4,7 @@ import {
   ItemDisplayCard,
   itemDisplayPresentation,
 } from "@/features/omnidex/display/item-display-card";
-import { RarityDot, rarityNames } from "@/features/omnidex/display/rarity";
+import { RarityMarker, rarityNames } from "@/features/omnidex/display/rarity";
 import { prepareOmnidexEntry } from "@/features/omnidex/entry-detail/load";
 import { omnidexDetailProps } from "@/features/omnidex/entry-detail/page";
 import { itemLocation } from "@/features/omnidex/entry-location";
@@ -19,19 +19,29 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { CardExamples } from "./card-examples";
 import { ListExample } from "./list-example";
 import { DesignSections } from "./section";
+import { TableExamples } from "./table-examples";
 
-async function loadRarityExamples() {
+async function loadItemExamples() {
   const { data } = await loadMiscellaneous();
   const examples = [
     ...data.items.map((item) => ({ item })),
     ...data.utilities.map((item) => ({ item, imageSize: "compact" as const })),
   ];
-  return rarityNames.map((_, rarity) =>
+  const rarities = rarityNames.map((_, rarity) =>
     examples.find(({ item }) => item.rarity === rarity && item.image),
   );
+  const rows = data.items.filter((item) => item.description && item.image);
+  const longest = rows.reduce(
+    (best, item) => (item.description!.length > best.description!.length ? item : best),
+    rows[0],
+  );
+  return {
+    rarities,
+    rows: longest ? [longest, ...rows.filter((item) => item !== longest).slice(0, 2)] : [],
+  };
 }
 
-type RarityExamples = Awaited<ReturnType<typeof loadRarityExamples>>;
+type RarityExamples = Awaited<ReturnType<typeof loadItemExamples>>["rarities"];
 
 function ItemExamples({ examples }: { examples?: RarityExamples }) {
   const { grid, card } = itemDisplayPresentation({ showSubtitle: false });
@@ -43,7 +53,9 @@ function ItemExamples({ examples }: { examples?: RarityExamples }) {
           return (
             <div key={rarity} className="flex min-w-0 flex-col justify-between gap-2">
               <div className="flex items-center justify-center gap-2 type-name wrap-anywhere">
-                <RarityDot rarity={rarity} />
+                <span className="flex h-lh type-page">
+                  <RarityMarker rarity={rarity} />
+                </span>
                 {name()}
               </div>
               {example && <ItemDisplayCard {...example} />}
@@ -76,7 +88,6 @@ function RelationExamples({ examples }: { examples?: RarityExamples }) {
                   name={item.name}
                   media={item.image}
                   rarity={item.rarity}
-                  showRarity={layout === "primary"}
                   quantity={index === 2 ? 3 : undefined}
                   destination={index === 0 ? undefined : itemLocation(item)}
                 />
@@ -112,8 +123,9 @@ function DetailExample() {
 }
 
 export function Patterns() {
-  const examples = useResource(loadRarityExamples);
-  const items = examples?.status === "ready" ? examples.value : undefined;
+  const examples = useResource(loadItemExamples);
+  const data = examples?.status === "ready" ? examples.value : undefined;
+  const items = data?.rarities;
   const retry = examples?.status === "error" && (
     <Button onClick={examples.retry}>{m.reload()}</Button>
   );
@@ -131,6 +143,7 @@ export function Patterns() {
           content: retry || <RelationExamples examples={items} />,
         },
         { id: "cards", title: m.card_view(), content: <CardExamples /> },
+        { id: "tables", title: "Table", content: retry || <TableExamples rows={data?.rows} /> },
         { id: "detail", title: m.detail(), content: <DetailExample /> },
         { id: "list", title: m.plant_items(), content: <ListExample /> },
       ]}

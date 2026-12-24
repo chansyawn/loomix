@@ -15,7 +15,7 @@ import { omnidexRelationEntry } from "./relation-fields";
 import type { EntryOverview } from "./entry-overview";
 import { omnidexTagField } from "./overview-tags";
 import type { OmnidexDetailPresentation } from "./presentation";
-import { RarityDot, rarityNames } from "../display/rarity";
+import { rarityNames } from "../display/rarity";
 
 export function OmnidexTitleMetadata({
   row,
@@ -62,7 +62,6 @@ export function OmnidexTitleMetadata({
         m.missing_rarity()
       ) : (
         <>
-          <RarityDot rarity={row.rarity} />
           <span className="sr-only">{m.rarity()}</span>
           {rarityNames[row.rarity]()}
         </>

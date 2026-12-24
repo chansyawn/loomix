@@ -1,50 +1,85 @@
-@utility results-table {
-  --virtual-row-rem: 4.25;
+@utility data-table {
   border-collapse: separate;
   border-spacing: 0;
 
-  & thead {
-    background: var(--background);
-  }
-
-  & tr[data-slot="table-row"] {
-    background: transparent;
-  }
-
-  & [data-slot="table-row"] > :first-child {
-    position: sticky;
-    inset-inline-start: var(--table-inset, 0px);
-    z-index: 1;
-  }
-
-  & thead th {
-    background: var(--muted);
-    border-bottom: --spacing(1) solid var(--background);
-    color: var(--muted-foreground);
-    white-space: normal;
-    overflow-wrap: anywhere;
-    hyphens: auto;
-    padding-block: --spacing(1);
-    height: --spacing(11);
-  }
-
-  & thead th:first-child {
-    background: var(--background);
+  & > :is(thead, tbody) > [data-slot="table-row"] > * {
+    position: relative;
+    isolation: isolate;
 
     &::before {
       content: "";
       position: absolute;
       inset: 0;
       z-index: -1;
-      background: var(--muted);
-      border-radius: var(--radius-xl) 0 0 var(--radius-lg);
+      pointer-events: none;
+    }
+
+    &:not(:first-child)::before {
+      inset-inline-start: -1px;
     }
   }
 
-  & thead th:last-child {
-    border-bottom-color: transparent;
-    background-clip: padding-box;
-    border-radius: 0 var(--radius-lg) var(--radius-xl) 0;
+  & > thead th {
+    @apply h-11 py-1 whitespace-normal text-muted-foreground;
+    border-bottom: --spacing(1) solid transparent;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+
+    &::before {
+      background: var(--muted);
+    }
+
+    &:first-child::before {
+      @apply rounded-ss-xl rounded-es-lg;
+    }
+
+    &:last-child::before {
+      @apply rounded-se-lg rounded-ee-xl;
+    }
+  }
+
+  & > tbody > :where([data-slot="table-row"]:not(:last-child)) > * {
+    border-bottom: 1px dashed var(--border);
+  }
+
+  & > tbody > [data-slot="table-row"] {
+    &:is(:focus-visible, [data-state="selected"], :has(:focus-visible, [aria-expanded="true"])) {
+      --row-fill: var(--muted);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        --row-fill: var(--muted);
+      }
+    }
+
+    & > *::before {
+      inset-block: 3px;
+      background: var(--row-fill, transparent);
+    }
+
+    & > :first-child::before {
+      @apply rounded-s-sm;
+    }
+
+    & > :last-child::before {
+      @apply rounded-e-sm;
+    }
+  }
+}
+
+@utility results-table {
+  --virtual-row-rem: 4.25;
+
+  & thead,
+  & thead th:first-child {
+    background: var(--background);
+  }
+
+  & [data-slot="table-row"] > :first-child {
+    position: sticky;
+    inset-inline-start: var(--table-inset, 0px);
+    z-index: 1;
   }
 
   & :is(a, button, [tabindex]) {
@@ -67,27 +102,7 @@
   }
 
   & tbody [data-slot="table-cell"] {
-    position: relative;
-    isolation: isolate;
-    border-bottom: 1px dashed var(--border);
     padding-block: --spacing(1);
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 3px 0;
-      z-index: -1;
-      background: var(--row-fill, transparent);
-      pointer-events: none;
-    }
-
-    &:first-child::before {
-      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-    }
-
-    &:last-child::before {
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    }
   }
 
   [data-scroll-left] & tbody [data-slot="table-cell"]:first-child {
@@ -98,56 +113,14 @@
   [data-scroll-left] & tbody [data-slot="table-cell"]:first-child {
     box-shadow: calc(-1 * var(--table-inset, 0px)) 0 var(--background);
   }
-
-  & tbody [data-slot="table-row"]:has(:focus-visible) {
-    --row-fill: var(--muted);
-  }
-
-  @media (hover: hover) {
-    & tbody [data-slot="table-row"]:hover {
-      --row-fill: var(--muted);
-    }
-  }
 }
 
 @utility comparison-table {
-  border-collapse: separate;
-  border-spacing: 0;
-
-  & :is(th, td) {
+  & tbody :is(th, td) {
+    @apply h-auto py-3 align-top;
     white-space: normal;
     overflow-wrap: anywhere;
     hyphens: auto;
-  }
-
-  & thead {
-    background-color: transparent;
-  }
-
-  & thead th {
-    @apply bg-muted py-2 text-muted-foreground;
-  }
-
-  & thead th:first-child {
-    @apply rounded-s-xl;
-  }
-
-  & thead th:last-child {
-    @apply rounded-e-xl;
-  }
-
-  & tbody :is(th, td) {
-    @apply h-auto py-3 align-top;
-  }
-
-  & tbody tr {
-    background: transparent;
-  }
-
-  @container table (width >= 36rem) {
-    & tbody tr:not(:last-child) > * {
-      border-bottom: 1px dashed var(--border);
-    }
   }
 
   & [data-slot="table-label"] {
@@ -170,11 +143,15 @@
     }
 
     & tbody tr {
-      @apply grid grid-cols-1 gap-1 border-dashed py-3 first:pt-0;
+      @apply grid grid-cols-1 gap-1 border-dashed py-3 first:pt-0 not-last:border-b;
     }
 
     & tbody tr > :is(th, td) {
-      @apply p-0;
+      @apply border-0 p-0;
+    }
+
+    & tbody [data-slot="table-row"] > :is(th, td)::before {
+      content: none;
     }
 
     & tbody td {

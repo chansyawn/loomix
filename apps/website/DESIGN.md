@@ -39,6 +39,7 @@
 - [Button](src/ui/components/button.tsx) 执行操作，默认透明。主操作用 `primary`，破坏性操作用 `destructive`。[Badge](src/ui/components/badge.tsx) 展示属性、计数或已选条件。可操作时用 `render` 渲染链接或按钮，可移除时显示 ×，整枚可点。
 - [Accordion](src/ui/components/accordion.tsx) 分隔可展开的组。独立操作放在标题按钮旁。单开目录需要保留各组标题时用 `contained`。[CheckboxField](src/ui/components/checkbox.tsx) 将名称和数量纳入点击区，树形展开按钮独立，同级预留相同位置。
 - [Card](src/ui/components/card.tsx) 容纳独立信息组，组内条目用 [Item](src/ui/components/item.tsx)。自定义工具面板复用 [card-panel](src/ui/components/surface.css)。输入区在内页、卡片和浮层里保持同一底色。
+- [Table](src/ui/components/table.tsx) 统一表头、行反馈和虚线分隔。表头与行反馈共用 `muted`，中间留出纸面间隙。窄屏转为字段组后，仅保留组内控件的交互反馈。
 
 ### 溢出与浮层
 
@@ -61,7 +62,8 @@
 - [工具栏](src/features/wiki-pages/list-page/toolbar.tsx)左侧放搜索和筛选，右侧放排序和视图。窄屏先收起文字，再合并单选，必要时搜索独占一行。[筛选面板](src/features/omnidex/filters/filter-panel.tsx)优先展开已选组，增删条件保持标题、选项和滚动位置稳定。
 - [摘要](src/features/wiki-pages/list-page/filter-summary.tsx)常驻一行，依次展示总数、可滚动的条件、清除操作。数值、缺失值和层级标签保留上下文。清除筛选保留搜索词和排序。加载、空结果与正常状态保持列表起点一致。
 - [卡片网格](src/features/wiki-pages/list-page/grid-layout.ts)按类型统一列数、间距和骨架。单品名称预留两行，角色与宽卡自然换行。同排图像和标题起点对齐。副标题另起一行，最多两个字段，用「·」分隔。优先完整展示当前比较项和单位，省去次要字段时一起省去分隔符。
-- [结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片共用页面滚动区。仅表头吸顶，横滚时固定首列和上方操作区。表头、行反馈共用 `muted`，中间保留纸面间隙。首屏和箭头翻页展示完整列，手势可自由滚动。固定列不透底，焦点完整可见。
+- [稀有度](src/features/omnidex/display/rarity.tsx)在详情标题前用星标，标题下保留稀有度名称。表格用贴纸底色区分，横图条目在物品名称下展示稀有度或业务备注。筛选选项用色点和名称对照。
+- [结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片共用页面滚动区。仅表头吸顶，横滚时固定首列和上方操作区。首屏和箭头翻页展示完整列，手势可自由滚动。固定列不透底，焦点完整可见。
 - 按[共享列宽](src/features/wiki-pages/list-page/table-columns.tsx)把常用比较项放在名称旁，类别等放在名称下。合并字段保留独立排序。正文、占位和虚拟列表共用基准行高，仅需完整对照的多笔报价等内容撑开行。详情短表用 [DetailComparison](src/features/wiki-pages/detail-page/comparison.tsx)，窄屏按行标题分组并保留列名。
 
 ### 详情与工具

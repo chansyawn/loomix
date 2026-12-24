@@ -55,7 +55,7 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
   const products = new Map(data?.products.map((product) => [product.id, product]));
   const complete = groups.every((group) => group.plantIds !== null);
   return [
-    omnidexNameColumn<PlantsRow>({ showRarity: false }),
+    omnidexNameColumn<PlantsRow>({ sortableRarity: false }),
     {
       id: "products",
       header: m.related_plants(),

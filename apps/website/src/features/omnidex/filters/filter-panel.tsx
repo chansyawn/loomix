@@ -33,6 +33,8 @@ import {
 } from "./filter-types";
 import type { FilterGroup } from "./filter-types";
 import { FilterTreeOption } from "./filter-tree";
+import { missing } from "./search-fields";
+import { RarityDot } from "../display/rarity";
 import { FilterCount, formatCount } from "@/features/wiki-pages/list-page/filter-count";
 import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
 
@@ -162,6 +164,9 @@ function FilterOptions<K extends string>({
                     disabled={!checked && option.disabled}
                     onCheckedChange={(value) => toggleOption(option.value, value)}
                   >
+                    {group.key === "rarities" && (
+                      <RarityDot rarity={option.value === missing ? null : Number(option.value)} />
+                    )}
                     <span className="min-w-0">{option.label}</span>
                     <FilterCount count={option.count} />
                   </CheckboxField>

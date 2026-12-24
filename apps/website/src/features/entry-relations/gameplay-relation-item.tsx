@@ -7,7 +7,7 @@ import { cn } from "@/ui/lib/utils";
 import { EntryLink } from "./links";
 import { ItemSticker } from "@/features/omnidex/display/item-sticker";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { RarityDot, rarityNames } from "@/features/omnidex/display/rarity";
+import { rarityNames } from "@/features/omnidex/display/rarity";
 
 const thumbnailSizes = {
   primary: "size-10",
@@ -25,7 +25,6 @@ type RelationContentProps = {
   note?: string;
   quantity?: number;
   rarity?: number | null;
-  showRarity?: boolean;
 };
 
 type RelationItemProps = RelationContentProps & {
@@ -136,19 +135,23 @@ function RelationContent({
   note,
   quantity,
   rarity,
-  showRarity,
   layout,
   lines,
   linked,
 }: RelationContentProps & { layout: RelationLayout; lines: RelationLines; linked: boolean }) {
   const rarityName = rarity == null ? undefined : rarityNames[rarity]();
   const inline = layout === "inline";
-  const description = note && (
-    <span className={cn("type-caption text-muted-foreground tabular-nums", !inline && "block")}>
+  const caption =
+    note ?? (layout === "primary" && thumbnailSize === "wide" ? rarityName : undefined);
+  const description = caption && (
+    <span
+      aria-hidden={note === undefined}
+      className={cn("type-caption text-muted-foreground tabular-nums", !inline && "block")}
+    >
       {layout === "primary" && lines !== "all" ? (
-        <OverflowText lines={1}>{note}</OverflowText>
+        <OverflowText lines={1}>{caption}</OverflowText>
       ) : (
-        note
+        caption
       )}
     </span>
   );
@@ -184,15 +187,6 @@ function RelationContent({
           <OverflowText lines={lines} fullText={inline && note ? `${name} · ${note}` : name}>
             {label}
           </OverflowText>
-        )}
-        {showRarity && rarity != null && rarityName && (
-          <span
-            aria-hidden="true"
-            className="flex items-center gap-1.5 type-caption text-muted-foreground"
-          >
-            <RarityDot rarity={rarity} />
-            {lines === "all" ? rarityName : <OverflowText lines={1}>{rarityName}</OverflowText>}
-          </span>
         )}
         {!inline && description}
       </span>

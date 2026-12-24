@@ -15,14 +15,12 @@ export function OmnidexNameCell({
   note,
   location = itemLocation(record),
   thumbnailSize,
-  showRarity,
   image = record.image,
 }: {
   record: OmnidexNameRecord;
   note?: string;
   location?: OmnidexNameLocation | null;
   thumbnailSize?: "wide";
-  showRarity?: boolean;
   image?: string | null;
 }) {
   return (
@@ -35,7 +33,6 @@ export function OmnidexNameCell({
       note={note}
       media={cardFaceMedia(image, record.card?.face)}
       rarity={record.rarity}
-      showRarity={showRarity}
       destination={location ?? undefined}
     />
   );
@@ -43,13 +40,13 @@ export function OmnidexNameCell({
 
 export function omnidexNameColumn<T extends OmnidexNameRecord>({
   header = m.name(),
-  showRarity = true,
+  sortableRarity = true,
   thumbnailSize,
   destination,
   fallbackImage,
 }: {
   header?: string;
-  showRarity?: boolean;
+  sortableRarity?: boolean;
   thumbnailSize?: "wide";
   destination?: (record: T) => OmnidexNameLocation;
   fallbackImage?: (record: T) => string | null | undefined;
@@ -59,7 +56,7 @@ export function omnidexNameColumn<T extends OmnidexNameRecord>({
     header,
     width: "name",
     value: (record) => record.name,
-    companion: showRarity
+    companion: sortableRarity
       ? { id: "rarity", header: m.rarity(), separator: "·", value: (record) => record.rarity }
       : undefined,
     cell: (record) => (
@@ -67,10 +64,11 @@ export function omnidexNameColumn<T extends OmnidexNameRecord>({
         record={record}
         location={destination?.(record)}
         thumbnailSize={thumbnailSize}
-        showRarity={showRarity}
         image={record.image ?? fallbackImage?.(record)}
       />
     ),
-    skeleton: <NameCellSkeleton thumbnailSize={thumbnailSize} showRarity={showRarity} />,
+    skeleton: (
+      <NameCellSkeleton thumbnailSize={thumbnailSize} showNote={thumbnailSize === "wide"} />
+    ),
   };
 }

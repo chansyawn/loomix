@@ -9,7 +9,7 @@ export function ingredientTableColumns(
   data?: IngredientBrowseData,
 ): ListColumn<IngredientListRow>[] {
   return [
-    omnidexNameColumn<IngredientListRow>({ header: m.ingredients(), showRarity: false }),
+    omnidexNameColumn<IngredientListRow>({ header: m.ingredients(), sortableRarity: false }),
     numericColumn(
       "recipes",
       m.related_dishes(),

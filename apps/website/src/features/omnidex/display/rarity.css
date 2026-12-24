@@ -3,14 +3,7 @@
   --rarity-uncommon: #5a9aa2;
   --rarity-rare: #8e66a1;
   --rarity-stellar: #fac827;
-  --rarity-miracle: linear-gradient(
-    90deg,
-    #787cde 0%,
-    #95ccdd 25%,
-    #f5ddae 50%,
-    #d9b9b0 75%,
-    #787cde 100%
-  );
+  --rarity-miracle: url("../../../assets/rarity-markers/prismatic.svg") center / 100% 100% no-repeat;
 }
 
 @utility item-display-base {

@@ -2,6 +2,7 @@ import { omnidexDetailPresentation } from "./presentation";
 import { m } from "@/paraglide/messages.js";
 import { OmnidexTitleMetadata, overviewFieldGroups } from "./overview-fields";
 import { omnidexDetailImageAspect } from "../category";
+import { RarityMarker } from "../display/rarity";
 import { DetailPage, type DetailPageProps } from "@/features/wiki-pages/detail-page/detail-page";
 import { utilityUseSections } from "@/features/miscellaneous/utility-uses-presentation";
 import { addRelationField, memberSection } from "./relation-fields";
@@ -88,6 +89,7 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
     image: <OmnidexArtwork entry={entry} model={model} />,
     imageAspect: omnidexDetailImageAspect(entry),
     title: entry.name,
+    titleLeading: entry.rarity !== null && <RarityMarker rarity={entry.rarity} />,
     titleMetadata: (
       <OmnidexTitleMetadata row={entry} classification={classification} overview={overview} />
     ),
