@@ -120,6 +120,8 @@
   "shop_purchase_price": "Compra",
   "shop_sell_price": "Venta",
   "client_data": "Datos del cliente del juego",
+  "feedback": "Ayuda y comentarios",
+  "feedback_community": "Foro de sugerencias y errores",
   "site_notice": "Acerca del sitio",
   "islet_region": "Región estelar",
   "starsea_error": "No se pudieron cargar los datos del Mar de Estrellas",
