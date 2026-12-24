@@ -97,11 +97,8 @@ export function RegionMap({
   onSelect,
 }: MapProps) {
   const selected = map.islets.find(({ id }) => id === selectedId);
-  const { width, height, zoom, controls, viewportProps, chartStyle } = useMapViewport(
-    map,
-    region.id,
-    selected,
-  );
+  const { width, height, zoom, controls, fit, viewportProps, stageRef, chartStyle } =
+    useMapViewport(map, region.id, selected);
   const widths = useLabelWidths(data);
   const size = Math.max(24, Math.min(40, width * 0.072));
   const markerWidth = "clamp(24px, 7.2%, 40px)";
@@ -152,9 +149,8 @@ export function RegionMap({
       <ZoomControls
         label={m.starsea_map()}
         className="me-3 mt-3 self-center"
-        onZoomIn={controls.zoomIn}
-        onZoomOut={controls.zoomOut}
-        fit={{ label: m.map_fit(), icon: <ScanIcon aria-hidden />, onClick: controls.fit }}
+        {...controls}
+        fit={{ label: m.map_fit(), icon: <ScanIcon aria-hidden />, onClick: fit }}
       />
       <div
         {...viewportProps}
@@ -168,7 +164,7 @@ export function RegionMap({
         )}
       >
         <div className="grid min-h-full w-max min-w-full place-items-center">
-          <div className="relative min-h-0" style={chartStyle}>
+          <div ref={stageRef} className="relative min-h-0" style={chartStyle}>
             <ResourceImage
               image={map.background}
               alt=""

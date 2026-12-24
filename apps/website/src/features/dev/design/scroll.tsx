@@ -8,11 +8,17 @@ import mapStyles from "@/features/starsea/map.module.css";
 import { m } from "@/paraglide/messages.js";
 import { ScrollableMenu } from "@/ui/components/scrollable-menu";
 import { ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
+import { useZoomViewport } from "@/features/wiki-pages/use-zoom-viewport";
 import { ScrollStrip } from "@/ui/components/scroll-strip";
 import { ZoomControls } from "@/ui/components/zoom-controls";
 
 function ZoomExample() {
-  const [zoom, setZoom] = useState(1);
+  const { viewportProps, stageRef, zoom, controls, reset } = useZoomViewport({
+    id: "design-zoom",
+    min: 1,
+    max: 2,
+    step: 0.5,
+  });
   const artwork = appArtwork("/starsea");
   return (
     <div className={`flex h-44 flex-col rounded-xl p-3 ${mapStyles.sky}`}>
@@ -20,24 +26,25 @@ function ZoomExample() {
         <span className="min-w-0 truncate type-name">{m.starsea_map()}</span>
         <ZoomControls
           label={m.starsea_map()}
-          onZoomIn={zoom < 2 ? () => setZoom(zoom + 0.5) : undefined}
-          onZoomOut={zoom > 1 ? () => setZoom(zoom - 0.5) : undefined}
+          {...controls}
           fit={{
             label: m.map_fit(),
             icon: <ScanIcon aria-hidden />,
-            onClick: zoom > 1 ? () => setZoom(1) : undefined,
+            onClick: zoom > 1 ? reset : undefined,
           }}
         />
       </div>
-      <div className="grid flex-1 place-items-center overflow-clip">
-        {artwork && (
-          <img
-            src={artwork.src}
-            alt=""
-            className="size-24 object-contain"
-            style={{ scale: zoom }}
-          />
-        )}
+      <div
+        {...viewportProps}
+        role="region"
+        aria-label={m.starsea_map()}
+        className="grid min-h-0 flex-1 overflow-auto"
+      >
+        <div className="grid min-h-full w-max min-w-full place-items-center">
+          <div ref={stageRef} className="aspect-square" style={{ width: `${6 * zoom}rem` }}>
+            {artwork && <img src={artwork.src} alt="" className="size-full object-contain" />}
+          </div>
+        </div>
       </div>
     </div>
   );

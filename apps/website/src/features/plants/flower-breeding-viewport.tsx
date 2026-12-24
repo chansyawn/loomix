@@ -1,24 +1,11 @@
 import { m } from "@/paraglide/messages.js";
-import { useElementScrollRestoration } from "@tanstack/react-router";
 import { MoveHorizontalIcon } from "lucide-react";
-import { useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
+import { useLayoutEffect, useState, type ReactNode } from "react";
+import { useZoomViewport } from "@/features/wiki-pages/use-zoom-viewport";
 import { ZoomControls } from "@/ui/components/zoom-controls";
 import { useDragScroll } from "@/ui/hooks/use-drag-scroll";
 import { cn } from "@/ui/lib/utils";
 import type { BreedingLayout } from "./flower-breeding-layout";
-
-const zoomStep = 0.25;
-const minScale = 0.25;
-const maxScale = 2;
-
-type ZoomAnchor = { x: number; y: number; left: number; top: number };
-
-function wheelSteps({ deltaMode, deltaY }: WheelEvent) {
-  if (deltaMode === WheelEvent.DOM_DELTA_LINE) return deltaY / 3;
-  if (deltaMode === WheelEvent.DOM_DELTA_PAGE) return deltaY;
-  return deltaY / 100;
-}
 
 export function FlowerBreedingViewport({
   id,
@@ -35,53 +22,20 @@ export function FlowerBreedingViewport({
   label: string;
   children: ReactNode;
 }) {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const anchor = useRef<ZoomAnchor | null>(null);
-  const restored = useElementScrollRestoration({ id });
-  const initialScroll = useRef(restored);
-  const [scale, setScale] = useReadingState("zoom", 1, id);
+  const { viewportProps, stageRef, zoom, controls, reset } = useZoomViewport({
+    id,
+    min: 0.25,
+    max: 2,
+    step: 0.25,
+    requireAlt: !tool,
+  });
+  const viewportRef = viewportProps.ref;
   const [canDrag, setCanDrag] = useState(false);
   const drag = useDragScroll(canDrag);
-
-  function zoom(update: (value: number) => number, pointer?: WheelEvent) {
-    const viewport = viewportRef.current!;
-    const stage = stageRef.current!;
-    const bounds = viewport.getBoundingClientRect();
-    const left = pointer ? pointer.clientX - bounds.left : viewport.clientWidth / 2;
-    const top = pointer ? pointer.clientY - bounds.top : viewport.clientHeight / 2;
-    anchor.current = {
-      x: (viewport.scrollLeft + left - stage.offsetLeft) / scale,
-      y: (viewport.scrollTop + top - stage.offsetTop) / scale,
-      left,
-      top,
-    };
-    setScale((current) => Math.min(maxScale, Math.max(minScale, update(current))));
-  }
-
-  function fitWidth() {
-    if (scale === 1) {
-      viewportRef.current!.scrollTo(0, stageRef.current!.offsetTop);
-      return;
-    }
-    anchor.current = { x: 0, y: 0, left: 0, top: 0 };
-    setScale(1);
-  }
-
-  const handleWheel = useEffectEvent((event: WheelEvent) => {
-    if (!event.cancelable || event.ctrlKey || event.metaKey || (!tool && !event.altKey)) return;
-    const steps = wheelSteps(event);
-    if (!steps || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    event.preventDefault();
-    zoom((current) => current * 1.1 ** -steps, event);
-  });
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current!;
     const stage = stageRef.current!;
-    const saved = initialScroll.current;
-    if (saved) viewport.scrollTo(saved.scrollX, saved.scrollY);
-
     const observer = new ResizeObserver(() => {
       setCanDrag(
         viewport.scrollWidth > viewport.clientWidth ||
@@ -90,49 +44,29 @@ export function FlowerBreedingViewport({
     });
     observer.observe(viewport);
     observer.observe(stage);
-    viewport.addEventListener("wheel", handleWheel, { passive: false });
-    return () => {
-      observer.disconnect();
-      viewport.removeEventListener("wheel", handleWheel);
-    };
-  }, []);
-
-  useLayoutEffect(() => {
-    const point = anchor.current;
-    if (!point) return;
-    anchor.current = null;
-    const stage = stageRef.current!;
-    viewportRef.current!.scrollTo(
-      point.x * scale + stage.offsetLeft - point.left,
-      point.y * scale + stage.offsetTop - point.top,
-    );
-  }, [scale]);
+    return () => observer.disconnect();
+  }, [viewportRef, stageRef]);
 
   const width = `min(100cqw, ${layout.width}px)`;
   const height = `calc(${layout.height}px * var(--chart-height-scale))`;
-  const wheelHint = tool ? m.breeding_wheel_zoom() : m.breeding_alt_wheel_zoom();
   return (
     <>
       <ZoomControls
         label={m.breeding_graph_controls()}
         className="ms-2"
-        autoHide={scale === 1}
-        zoomHint={wheelHint}
-        onZoomIn={scale < maxScale ? () => zoom((value) => value + zoomStep) : undefined}
-        onZoomOut={scale > minScale ? () => zoom((value) => value - zoomStep) : undefined}
+        autoHide={zoom === 1}
+        {...controls}
         fit={{
           label: m.fit_width(),
           icon: <MoveHorizontalIcon aria-hidden />,
-          onClick: scale === 1 && !canDrag ? undefined : fitWidth,
+          onClick: zoom === 1 && !canDrag ? undefined : reset,
         }}
       />
       <div
         {...drag}
-        ref={viewportRef}
-        data-scroll-restoration-id={id}
+        {...viewportProps}
         role="region"
         aria-label={label}
-        aria-description={wheelHint}
         tabIndex={canDrag ? 0 : undefined}
         onDragStart={(event) => {
           if (canDrag) event.preventDefault();
@@ -148,17 +82,23 @@ export function FlowerBreedingViewport({
         )}
         style={{ height }}
       >
-        <div className="@container/viewport grid min-h-full shrink-0 place-items-center">
-          <div
-            ref={stageRef}
-            className="relative overflow-clip"
-            style={{ width: `calc(${width} * ${scale})`, height: `calc(${height} * ${scale})` }}
-          >
+        <div className="@container/viewport grid min-h-full shrink-0">
+          <div className="grid w-max min-w-full place-items-center">
             <div
-              className="absolute top-0 left-0 origin-top-left"
-              style={{ width, height, transform: `scale(${scale})` }}
+              ref={stageRef}
+              className="relative overflow-clip"
+              style={{
+                width: `calc(${width} * ${zoom})`,
+                height: `calc(${height} * ${zoom})`,
+                marginInline: `calc((100cqw - ${width}) / 2)`,
+              }}
             >
-              {children}
+              <div
+                className="absolute top-0 left-0 origin-top-left"
+                style={{ width, height, transform: `scale(${zoom})` }}
+              >
+                {children}
+              </div>
             </div>
           </div>
         </div>
