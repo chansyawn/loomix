@@ -66,10 +66,9 @@ export function useZoomViewport({
   }
 
   function reset() {
-    const { left, top } = viewportRef.current!.getBoundingClientRect();
-    const origin = { x: 0, y: 0, clientX: left, clientY: top };
-    if (zoom === 1) return align(origin);
-    anchor.current = origin;
+    anchor.current = null;
+    // 筛选后的图谱从底部开始滚动，滚动原点与图像左上角不同。
+    viewportRef.current!.scrollTo(0, 0);
     setZoom(1);
   }
 
