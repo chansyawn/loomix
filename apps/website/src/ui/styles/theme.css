@@ -1,6 +1,21 @@
-@theme inline {
-  --font-heading: "Yuanti SC", "Hiragino Maru Gothic ProN", ui-rounded, var(--font-sans);
+@theme {
   --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+}
+
+:root:lang(zh-Hans) {
+  --font-heading: "Yuanti SC", var(--font-sans);
+}
+
+:root:lang(zh-Hant) {
+  --font-heading: "Yuanti TC", var(--font-sans);
+}
+
+:root:lang(ja) {
+  --font-heading: "Hiragino Maru Gothic ProN", var(--font-sans);
+}
+
+@theme inline {
   --color-background: var(--background);
   --color-card: var(--card);
   --color-muted: var(--muted);
