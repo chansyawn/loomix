@@ -1,0 +1,105 @@
+@import "./sidebar.css";
+@import "./header.css";
+
+[data-slot="sidebar-wrapper"] {
+  --sidebar-width: 16rem;
+  --sidebar-compact-offset: 4.5rem;
+}
+
+[data-slot="sidebar-inset"] > [data-scroll-restoration-id] {
+  margin-left: var(--sidebar-offset, 0px);
+
+  &:has([data-detail-section], [data-list-toolbar]) {
+    scrollbar-gutter: stable;
+  }
+
+  &:has([data-list-page]) {
+    align-self: center;
+    width: calc(100% - var(--sidebar-offset, 0px));
+    max-width: var(--container-7xl);
+    border-inline: --spacing(3) solid transparent;
+
+    @media (width >= 48rem) {
+      border-inline-width: --spacing(5);
+    }
+
+    & > div {
+      padding-inline: --spacing(1);
+    }
+  }
+}
+
+[data-slot="sidebar-inset"]:has([data-detail-menu][aria-expanded="true"])
+  > [data-scroll-restoration-id] {
+  overflow-y: hidden;
+}
+
+@media (width >= 48rem) {
+  [data-slot="sidebar-wrapper"] {
+    --sidebar-offset: var(--sidebar-width);
+    --sidebar-motion: 0s;
+
+    &[data-sidebar-mode="collapsed"] {
+      --sidebar-offset: var(--sidebar-compact-offset);
+    }
+
+    @media (width < 72rem) {
+      &[data-sidebar-mode="auto"] {
+        --sidebar-offset: var(--sidebar-compact-offset);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sidebar-mode]:not([data-sidebar-mode="auto"]) > aside + [data-slot="sidebar-inset"] {
+      --sidebar-motion: 180ms ease-out;
+    }
+  }
+
+  [data-slot="sidebar-inset"] {
+    --paper-edge-depth: 1.5px;
+    clip-path: inset(0 0 0 var(--sidebar-offset) round var(--radius-lg) var(--radius-sm));
+    transition: clip-path var(--sidebar-motion);
+
+    @media screen and (forced-colors: none) {
+      &::before,
+      &::after {
+        --paper-side: url("../../assets/journal/paper-edge.svg#right") top right /
+          var(--paper-edge-depth) 256px repeat-y;
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border: 3px solid var(--cover);
+        border-left: 0;
+      }
+
+      &::before {
+        right: auto;
+        mask: var(--paper-side);
+        rotate: 180deg;
+        translate: var(--sidebar-offset) 0;
+        transition: translate var(--sidebar-motion);
+      }
+
+      &::after {
+        mask:
+          url("../../assets/journal/paper-edge.svg#top") top left / 256px var(--paper-edge-depth)
+            repeat-x,
+          var(--paper-side),
+          url("../../assets/journal/paper-edge.svg#bottom") bottom right / 256px
+            var(--paper-edge-depth) repeat-x;
+      }
+    }
+
+    [data-slot="sidebar-trigger"],
+    [data-slot="sidebar-trigger"] + [data-slot="breadcrumb"] {
+      translate: var(--sidebar-offset) 0;
+      transition: translate var(--sidebar-motion);
+    }
+
+    [data-slot="sidebar-trigger"] + [data-slot="breadcrumb"] {
+      margin-right: var(--sidebar-offset);
+    }
+  }
+}

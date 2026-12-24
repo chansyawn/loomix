@@ -1,34 +1,23 @@
-@media (width < 48rem), (pointer: coarse) {
-  [data-search-panel] {
+[data-slot="dialog-content"]:has(> [data-search-panel]) {
+  translate: -50% 0;
+  --dialog-gutter: --spacing(2);
+  top: min(18dvh, 10rem);
+  max-width: 32rem;
+  max-height: calc(82dvh - 2 * var(--dialog-gutter));
+
+  @media (width < 48rem), (pointer: coarse) {
     --search-panel-top: max(var(--search-viewport-top, 0px), env(safe-area-inset-top));
     --search-panel-bottom: min(
       calc(var(--search-viewport-top, 0px) + var(--search-viewport-height, 100dvh)),
       calc(100dvh - env(safe-area-inset-bottom))
     );
-    top: calc(var(--search-panel-top) + --spacing(2));
-    max-height: calc(var(--search-panel-bottom) - var(--search-panel-top) - --spacing(4));
-    grid-template-rows: minmax(0, 1fr);
-  }
+    top: calc(var(--search-panel-top) + var(--dialog-gutter));
+    max-height: calc(
+      var(--search-panel-bottom) - var(--search-panel-top) - 2 * var(--dialog-gutter)
+    );
 
-  [data-search-panel] :is([data-slot="command"], [data-slot="tabs"], [data-slot="tabs-content"]) {
-    min-height: 0;
-  }
-
-  [data-search-panel] [data-slot="command-input-wrapper"] {
-    flex-shrink: 0;
-  }
-
-  [data-search-panel] [data-slot="command-input"] {
-    font-size: max(16px, var(--text-sm));
-  }
-
-  [data-search-panel] [data-slot="tabs-content"] {
-    display: flex;
-    flex-direction: column;
-  }
-
-  [data-search-panel] [data-slot="command-list"] {
-    min-height: 0;
-    overscroll-behavior: contain;
+    & [data-slot="command-input"] {
+      font-size: max(16px, var(--text-sm));
+    }
   }
 }

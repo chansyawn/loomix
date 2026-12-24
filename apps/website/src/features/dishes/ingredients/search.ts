@@ -1,4 +1,5 @@
 import { searchTerm } from "@/features/wiki-pages/list-page/search";
+import { idList } from "@/features/omnidex/filters/search-fields";
 import { defineSort } from "@/features/wiki-pages/list-page/sort";
 import { z } from "zod";
 import type { IngredientTag } from "./tag-source";
@@ -6,26 +7,15 @@ import type { IngredientTag } from "./tag-source";
 const ingredientSort = defineSort("name", "recipes");
 export const ingredientSortOptions = ingredientSort.options;
 
-export const ingredientTagIdsSchema = z
-  .array(z.unknown())
-  .catch([])
-  .transform((values) => [
-    ...new Set(
-      values.filter(
-        (value): value is string =>
-          typeof value === "string" &&
-          /^[1-9]\d*$/.test(value) &&
-          Number.isSafeInteger(Number(value)),
-      ),
-    ),
-  ]);
-
+export const ingredientFilters = {
+  ingredientCategories: idList,
+  ingredientColors: idList,
+  ingredientQualities: idList,
+};
 export const ingredientsQuerySchema = z.object({
   q: searchTerm,
   sort: ingredientSort.schema,
-  ingredientCategories: ingredientTagIdsSchema.default([]),
-  ingredientColors: ingredientTagIdsSchema.default([]),
-  ingredientQualities: ingredientTagIdsSchema.default([]),
+  ...ingredientFilters,
 });
 export type IngredientsQuery = z.output<typeof ingredientsQuerySchema>;
 export const emptyIngredientsQuery = (): IngredientsQuery => ingredientsQuerySchema.parse({});

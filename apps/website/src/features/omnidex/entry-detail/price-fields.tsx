@@ -1,4 +1,3 @@
-import { textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import type { Shop } from "@loomix/schema/catalog";
@@ -18,7 +17,7 @@ function ShopQuote({ shop, name, children }: { shop: Shop; name: string; childre
       <Link
         {...shopLocation(shop.id, name)}
         aria-label={m.search_in_shop({ shop: shop.name, item: name })}
-        className={`text-xs ${textLinkClass}`}
+        className="inline-link type-caption"
       >
         {shop.name}
       </Link>
@@ -32,12 +31,12 @@ export function paymentShopFields(shops: readonly Shop[]): DetailField[] {
     {
       kind: "content",
       label: m.applicable_shops(),
-      width: "wide",
+      wide: true,
       value: (
         <ul className="flex flex-wrap gap-x-3 gap-y-1 py-1">
           {shops.map((shop) => (
             <li key={shop.id}>
-              <Link {...shopLocation(shop.id)} className={`text-xs ${textLinkClass}`}>
+              <Link {...shopLocation(shop.id)} className="inline-link type-caption">
                 {shop.name}
               </Link>
             </li>
@@ -89,24 +88,31 @@ export function priceFields(
   quotes: readonly ShopPurchaseQuotes[] | undefined,
   sell: readonly ShopSellQuote[] | undefined,
 ): DetailField[] {
-  function field(label: string, anchor: string, value: ReactNode): DetailField {
-    return { kind: "content", label, anchor, width: "wide", value };
-  }
-
   const fields: DetailField[] = [];
   if (quotes?.length) {
-    fields.push(
-      field(
-        m.purchase_offer(),
-        purchaseOffersAnchor,
-        <ItemPurchasePrices name={name} quotes={quotes} />,
-      ),
-    );
+    const prices = quotes[0].prices;
+    fields.push({
+      kind: "content",
+      label: m.purchase_offer(),
+      anchor: purchaseOffersAnchor,
+      highlightAnchor: true,
+      wide:
+        quotes.length > 1 ||
+        prices.length > 1 ||
+        prices[0]?.price.kind !== "fixed" ||
+        Boolean(prices[0]?.note),
+      value: <ItemPurchasePrices name={name} quotes={quotes} />,
+    });
   }
   if (sell?.length) {
-    fields.push(
-      field(m.sell_price(), sellPricesAnchor, <ItemSellPrices name={name} quotes={sell} />),
-    );
+    fields.push({
+      kind: "content",
+      label: m.sell_price(),
+      anchor: sellPricesAnchor,
+      highlightAnchor: true,
+      wide: sell.length > 1 || sell[0].price.kind !== "base",
+      value: <ItemSellPrices name={name} quotes={sell} />,
+    });
   }
   return fields;
 }

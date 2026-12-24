@@ -1,11 +1,18 @@
 import { HeadContent, Scripts } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { themeModeScript, useThemeSync } from "@/features/theme/theme-mode";
-import { appManifestPath } from "@/features/install-app/manifest";
-import { dataGuide } from "@/features/site-info/site";
+import { appBackgroundColor, appManifestPath } from "@/features/install-app/manifest";
+import { dataGuide, site } from "@/features/site-info/site";
+import { ImageFilters } from "./image-filters";
 import stylesheet from "./styles.css?url";
+
+const initialDisplayScript = `
+${themeModeScript}
+if (/Mac|iPhone|iPad|iPod/.test(navigator.platform)) document.documentElement.dataset.apple = "";
+if (navigator.standalone) document.documentElement.dataset.standalone = "";
+`;
 
 export function documentHead(notFound: boolean) {
   return {
@@ -21,11 +28,19 @@ export function documentHead(notFound: boolean) {
     links: [
       ...(!notFound ? [dataGuide] : []),
       { rel: "icon", type: "image/png", href: "/logo.png" },
+      { rel: "icon", type: "image/svg+xml", sizes: "any", href: site.logo },
       { rel: "manifest", href: appManifestPath(getLocale()) },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
       { rel: "stylesheet", href: stylesheet },
     ],
   };
+}
+
+function updateLinkPress(event: PointerEvent<HTMLBodyElement>) {
+  if (event.pointerType !== "touch" || !(event.target instanceof Element)) return;
+  event.target
+    .closest("a[href]")
+    ?.toggleAttribute("data-touch-pressed", event.type === "pointerdown");
 }
 
 export function RootDocument({ children }: { children: ReactNode }) {
@@ -38,7 +53,7 @@ export function RootDocument({ children }: { children: ReactNode }) {
         <meta
           name="theme-color"
           media="(width < 48rem)"
-          content="#f2eddd"
+          content={appBackgroundColor}
           data-theme-color="--background"
           suppressHydrationWarning
         />
@@ -46,12 +61,18 @@ export function RootDocument({ children }: { children: ReactNode }) {
           name="theme-color"
           media="(width >= 48rem)"
           content="#443f39"
-          data-theme-color="--sidebar"
+          data-theme-color="--cover"
           suppressHydrationWarning
         />
-        <script dangerouslySetInnerHTML={{ __html: themeModeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: initialDisplayScript }} />
       </head>
-      <body className="antialiased">
+      <body
+        className="antialiased"
+        onPointerDownCapture={updateLinkPress}
+        onPointerUpCapture={updateLinkPress}
+        onPointerCancelCapture={updateLinkPress}
+      >
+        <ImageFilters />
         {children}
         <Scripts />
       </body>

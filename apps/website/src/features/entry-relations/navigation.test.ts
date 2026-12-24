@@ -15,11 +15,12 @@ test.each([
   "plants",
   "dishes",
   "miscellaneous",
+  "construction",
   "neighbors",
   "starsea",
   "vignettes",
 ])("%s列表来源跨详情保留，历史返回恢复原筛选", (segment) => {
-  const { history, location } = setup(`/${segment}?q=保留筛选#results`),
+  const { history, location } = setup(`/${segment}?q=保留筛选&layout=table#results`),
     initial = location(),
     origin = listOrigin(initial);
   history.push("/omnidex/1", { listOrigin: origin });
@@ -31,6 +32,23 @@ test.each([
   expect(location().href).toBe(initial.href);
   expect(location().state.__TSR_key).toBe(initial.state.__TSR_key);
 });
+
+test.each([
+  ["/flowers?series=95100&target=56202", { series: 95100, target: 56202 }],
+  ["/hair-dyeing?view=flower&flowers=[50199,50197]", { view: "flower", flowers: [50199, 50197] }],
+  ["/fertilizer?level=0&ingredients=[[30031,12]]", { level: 0, ingredients: [[30031, 12]] }],
+] as const)("从工具 %s 连续查看详情后，面包屑保留工具输入和原浏览记录", (href, search) => {
+  const { history, location } = setup(href);
+  const tool = location();
+  history.push("/omnidex/1", { listOrigin: listOrigin(tool) });
+  history.push("/omnidex/2#flower-dyeing", { listOrigin: listOrigin(location()) });
+  const origin = listOrigin(location())!;
+  expect(listReturnLocation(origin)).toEqual({ to: tool.pathname, search, hash: "" });
+  history.go(origin.index - location().state.__TSR_index);
+  expect(location().state.__TSR_key).toBe(tool.state.__TSR_key);
+  expect(location().href).toBe(tool.href);
+});
+
 test("直接访问没有来源，拒绝外部地址、详情地址和无效历史索引", () => {
   const { location } = setup("/omnidex/1"),
     current = location();

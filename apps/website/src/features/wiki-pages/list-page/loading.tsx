@@ -1,6 +1,4 @@
-import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
-import { Button } from "@/ui/components/button";
 import { Skeleton } from "@/ui/components/skeleton";
 import { TableBody, TableCell, TableRow } from "@/ui/components/table";
 import { ColumnHeading } from "./column-heading";
@@ -9,84 +7,66 @@ import { ResultsTable } from "./results-table";
 import { ListPage } from "./page";
 import type { PageTab } from "../page-tabs";
 import { ListToolbar, type ListToolbarProps } from "./toolbar";
-import { FilterSummary } from "./filter-summary";
 import type { GridLayout } from "./grid-layout";
-import type { ListColumnMetadata } from "./table-columns";
+import { numericCellClass, type ListColumnMetadata } from "./table-columns";
 
-export function ListLoading<V extends string>({
-  tabPlaceholder,
-  title,
-  tabs,
-  view,
-  grid,
-  card,
+function ResultsTableSkeleton({
   columns,
-  selectedFilters,
-  toolbar,
+  sort,
 }: {
-  tabPlaceholder?: boolean;
-  title?: string;
-  tabs?: PageTab<V>[];
-  view?: V;
+  columns: readonly ListColumnMetadata[];
+  sort?: ListToolbarProps["sort"];
+}) {
+  const sorting = sort && tableSortState(sort.value, sort.options);
+  return (
+    <ResultsTable
+      columns={columns}
+      header={
+        <TableRow>
+          {columns.map((column) => (
+            <ColumnHeading key={column.id} column={column} sorting={sorting} />
+          ))}
+        </TableRow>
+      }
+    >
+      <TableBody>
+        {Array.from({ length: 12 }, (_, index) => (
+          <TableRow key={index}>
+            {columns.map((column) => (
+              <TableCell key={column.id} className={column.numeric ? numericCellClass : undefined}>
+                {column.skeleton ?? (
+                  <Skeleton className={column.numeric ? "ms-auto h-4 w-1/3" : "h-4 w-2/3"} />
+                )}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </ResultsTable>
+  );
+}
+
+type ListPlaceholderProps = {
   grid?: GridLayout;
   card?: ReactNode;
   columns: readonly ListColumnMetadata[];
-  selectedFilters: readonly (string | number)[];
+  selectedCount: number;
   toolbar: ListToolbarProps;
-}) {
-  const sorting = toolbar.sort && tableSortState(toolbar.sort.value, toolbar.sort.options);
+};
+
+export function ListPlaceholder({
+  grid,
+  card,
+  columns,
+  selectedCount,
+  toolbar,
+}: ListPlaceholderProps) {
   return (
-    <ListPage
-      layout={toolbar.layout ?? "table"}
-      title={title ?? toolbar.title}
-      tabs={tabs?.map((tab) => ({ ...tab, count: tab.count ?? null }))}
-      view={view}
-      loading
-    >
-      {tabPlaceholder && <Skeleton className="h-8 w-full max-w-lg shrink-0" />}
-      <ListToolbar
-        {...toolbar}
-        disabled
-        filters={
-          toolbar.filters ?? (
-            <Button variant="secondary" disabled>
-              {m.filter()}
-            </Button>
-          )
-        }
-      />
-      <FilterSummary
-        status={<Skeleton className="h-4 w-24" />}
-        chips={selectedFilters.map((_, index) => (
-          <Skeleton key={index} aria-hidden="true" className="h-6 w-20 shrink-0" />
-        ))}
-      />
-      <div aria-hidden="true" className="contents">
+    <>
+      <ListToolbar {...toolbar} summary={{ total: null, selectedCount }} />
+      <div inert className="contents [&_.scroll-arrow]:invisible">
         {toolbar.layout !== "grid" || !grid ? (
-          <ResultsTable
-            columns={columns}
-            header={
-              <TableRow>
-                {columns.map((column) => (
-                  <ColumnHeading key={column.id} column={column} sorting={sorting}>
-                    {column.header}
-                  </ColumnHeading>
-                ))}
-              </TableRow>
-            }
-          >
-            <TableBody>
-              {Array.from({ length: 12 }, (_, index) => (
-                <TableRow key={index} className="h-16">
-                  {columns.map((column) => (
-                    <TableCell key={column.id}>
-                      {column.skeleton ?? <Skeleton className="h-4 w-2/3" />}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </ResultsTable>
+          <ResultsTableSkeleton columns={columns} sort={toolbar.sort} />
         ) : (
           <div className={grid.className}>
             {Array.from({ length: 12 }, (_, index) => (
@@ -97,6 +77,32 @@ export function ListLoading<V extends string>({
           </div>
         )}
       </div>
+    </>
+  );
+}
+
+export function ListLoading<View extends string>({
+  tabPlaceholder,
+  title,
+  tabs,
+  view,
+  ...placeholder
+}: ListPlaceholderProps & {
+  tabPlaceholder?: boolean;
+  title?: string;
+  tabs?: PageTab<View>[];
+  view?: View;
+}) {
+  return (
+    <ListPage
+      layout={placeholder.toolbar.layout ?? "table"}
+      title={title ?? placeholder.toolbar.title}
+      tabs={tabs}
+      tabPlaceholder={tabPlaceholder}
+      view={view}
+      loading
+    >
+      <ListPlaceholder {...placeholder} />
     </ListPage>
   );
 }

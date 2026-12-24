@@ -1,4 +1,4 @@
-import { canonicalUrl, pages, type DetailPath, type PagePath } from "./pages";
+import { canonicalUrl, type pages, type DetailPath, type PagePath } from "./pages";
 import { site } from "@/features/site-info/site";
 import type { ShopPath } from "@/features/shops/location";
 import { getLocale } from "@/paraglide/runtime.js";
@@ -40,8 +40,32 @@ function sectionTitle(section: string, name?: string) {
   return name ? m.seo_detail_title({ name, section: title }) : title;
 }
 
+const pageCopy = {
+  "/": () => [m.site_title(), m.site_description()],
+  "/omnidex": () => [m.seo_omnidex_title(), m.seo_omnidex()],
+  "/furniture": () => [m.seo_catalog_title({ category: m.nav_furniture() }), m.seo_furniture()],
+  "/plants": () => [m.seo_catalog_title({ category: m.nav_plants() }), m.seo_plants()],
+  "/creatures": () => [m.seo_catalog_title({ category: m.nav_creatures() }), m.seo_creatures()],
+  "/clothing": () => [m.seo_catalog_title({ category: m.nav_clothing() }), m.seo_clothing()],
+  "/dishes": () => [m.seo_dishes_title(), m.seo_dishes()],
+  "/miscellaneous": () => [
+    m.seo_catalog_title({ category: m.nav_miscellaneous() }),
+    m.seo_miscellaneous(),
+  ],
+  "/construction": () => [
+    m.seo_catalog_title({ category: m.nav_construction() }),
+    m.seo_construction(),
+  ],
+  "/neighbors": () => [m.seo_catalog_title({ category: m.nav_neighbors() }), m.seo_neighbors()],
+  "/starsea": () => [m.seo_catalog_title({ category: m.search_islet() }), m.seo_starsea()],
+  "/vignettes": () => [m.seo_catalog_title({ category: m.nav_vignettes() }), m.seo_vignettes()],
+  "/flowers": () => [m.seo_flowers_title(), m.seo_flowers()],
+  "/hair-dyeing": () => [m.nav_hair_dyeing(), m.seo_hair_dyeing()],
+  "/fertilizer": () => [m.fertilizer_calculator(), m.seo_fertilizer()],
+} satisfies Record<keyof typeof pages, () => [string, string]>;
+
 export function staticPageHead(path: keyof typeof pages) {
-  const [section, description] = pages[path](m);
+  const [section, description] = pageCopy[path]();
   return pageHead(path, path === "/" ? section : sectionTitle(section), description);
 }
 

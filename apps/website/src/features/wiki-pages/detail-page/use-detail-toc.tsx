@@ -2,6 +2,7 @@ import { createLink, useRouterState } from "@tanstack/react-router";
 import {
   createContext,
   use,
+  useLayoutEffect,
   useState,
   type ComponentProps,
   type MouseEvent,
@@ -9,7 +10,7 @@ import {
 } from "react";
 import { useReadingSection } from "./use-reading-section";
 
-export type DetailTocEntry = { id: string; title: string; current: boolean };
+export type DetailTocEntry = { id: string; title: string; count?: number; current: boolean };
 
 const SectionLink = createLink(function SectionAnchor({
   currentSection,
@@ -63,16 +64,21 @@ export function useDetailToc({
   targets,
   contentRef,
 }: {
-  targets: readonly Pick<DetailTocEntry, "id" | "title">[];
+  targets: readonly Omit<DetailTocEntry, "current">[];
   contentRef: RefObject<HTMLDivElement | null>;
 }): {
   toc: DetailTocEntry[];
   revisitSection: (event: MouseEvent<HTMLAnchorElement>, id: string) => void;
 } {
-  const { hash, historyKey } = useRouterState({
-    select: ({ location }) => ({ hash: location.hash, historyKey: location.state.__TSR_key }),
+  const { hash, state } = useRouterState({
+    select: ({ location }) => ({ hash: location.hash, state: location.state }),
     structuralSharing: true,
   });
+  useLayoutEffect(() => {
+    if (hash && window.history.state === null && state.__TSR_key)
+      window.history.replaceState(state, "");
+  }, [hash, state]);
+
   const [revisit, setRevisit] = useState(0);
   const targetIds = targets.map(({ id }) => id);
   const sectionsKey = targetIds.join(" ");
@@ -80,12 +86,12 @@ export function useDetailToc({
     contentRef,
     sectionsKey,
     hash,
-    historyKey,
+    historyKey: state.__TSR_key,
     revisit,
   });
   const current =
     (readingSection && targetIds.includes(readingSection) ? readingSection : undefined) ??
-    (targetIds.includes(hash) ? hash : targetIds[0]);
+    targetIds[0];
   function revisitSection(event: MouseEvent<HTMLAnchorElement>, id: string) {
     if (
       id !== hash ||
@@ -102,6 +108,6 @@ export function useDetailToc({
   }
   return {
     revisitSection,
-    toc: targets.map(({ id, title }) => ({ id, title, current: id === current })),
+    toc: targets.map((target) => ({ ...target, current: target.id === current })),
   };
 }

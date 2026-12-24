@@ -1,111 +1,150 @@
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { useHydrated } from "@tanstack/react-router";
-import { InfoIcon } from "lucide-react";
+import { useLoaderData } from "@tanstack/react-router";
+import type { ComponentProps, ReactNode } from "react";
 
-import { Button } from "@/ui/components/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
+import { DialogContent, DialogTitle } from "@/ui/components/dialog";
+import { datasetPath } from "@/features/resources/datasets";
 import { websiteResourceBinding } from "@/features/resources/views";
-import styles from "./site-notice.module.css";
+import { dataGuide } from "./site";
 
-const licenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/";
+function NoticeSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-2 type-name text-foreground">{title}</h2>
+      <div className="flex flex-col gap-2 type-reading">{children}</div>
+    </section>
+  );
+}
 
-function SiteNoticeSections() {
-  const { gameVersion, dataRevision, resourceRevision, publishedAt } = websiteResourceBinding();
-  const hydrated = useHydrated();
+export function resourcePublication() {
+  const { publishedAt } = websiteResourceBinding();
+  if (!publishedAt) return null;
+  const label = new Intl.DateTimeFormat(getLocale(), {
+    timeZone: "Asia/Shanghai",
+    timeZoneName: "shortOffset",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(Date.parse(publishedAt));
+  return { publishedAt, label };
+}
+
+function ClientData({
+  publication = resourcePublication(),
+}: {
+  publication?: ReturnType<typeof resourcePublication>;
+}) {
+  const { gameVersion, dataRevision, resourceRevision } = websiteResourceBinding();
 
   return (
+    <NoticeSection title={m.client_data()}>
+      <p>{m.notice_data()}</p>
+      <dl data-site-version="">
+        <div>
+          <dt>{m.notice_version()}</dt>
+          <dd className="font-mono text-foreground">{gameVersion}</dd>
+        </div>
+        <div>
+          <dt>{m.notice_data_revision()}</dt>
+          <dd className="font-mono text-foreground">{dataRevision}</dd>
+        </div>
+        <div>
+          <dt>{m.notice_resource_revision()}</dt>
+          <dd className="font-mono text-foreground">{resourceRevision}</dd>
+        </div>
+        {publication && (
+          <div>
+            <dt>{m.notice_published_at()}</dt>
+            <dd className="text-foreground tabular-nums">
+              <time dateTime={publication.publishedAt}>{publication.label}</time>
+            </dd>
+          </div>
+        )}
+      </dl>
+      <p>{m.notice_unreleased()}</p>
+    </NoticeSection>
+  );
+}
+
+function OpenData() {
+  return (
+    <NoticeSection title={m.notice_open_data()}>
+      <p>{m.notice_invitation()}</p>
+      <p>{m.notice_data_usage()}</p>
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        <a href={datasetPath(getLocale())} download className="inline-link">
+          {m.notice_download()}
+        </a>
+        <a href={dataGuide.href} hrefLang={dataGuide.hrefLang} className="inline-link">
+          {m.notice_guide()}
+        </a>
+      </div>
+    </NoticeSection>
+  );
+}
+
+function AboutSite() {
+  return (
     <>
-      <section>
-        <h2 className="mb-2 font-heading text-sm font-semibold">{m.client_data()}</h2>
-        <div className="flex flex-col gap-2 text-sm/relaxed text-muted-foreground">
-          <p>{m.notice_data()}</p>
-          <dl className={styles.version}>
-            <div>
-              <dt>{m.notice_version()}</dt>
-              <dd className="font-mono text-foreground">{gameVersion}</dd>
-            </div>
-            <div>
-              <dt>{m.notice_data_revision()}</dt>
-              <dd className="font-mono text-foreground">{dataRevision}</dd>
-            </div>
-            <div>
-              <dt>{m.notice_resource_revision()}</dt>
-              <dd className="font-mono text-foreground">{resourceRevision}</dd>
-            </div>
-            {publishedAt && hydrated && (
-              <div>
-                <dt>{m.notice_published_at()}</dt>
-                <dd className="text-foreground tabular-nums">
-                  <time dateTime={publishedAt}>
-                    {new Intl.DateTimeFormat(getLocale(), {
-                      year: "numeric",
-                      month: "2-digit",
-                      day: "2-digit",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    }).format(Date.parse(publishedAt))}
-                  </time>
-                </dd>
-              </div>
-            )}
-          </dl>
-          <p>{m.notice_unreleased()}</p>
-        </div>
-      </section>
-      <section>
-        <h2 className="mb-2 font-heading text-sm font-semibold">{m.site_notice()}</h2>
-        <div className="flex flex-col gap-2 text-sm/relaxed text-muted-foreground">
-          <p>{m.notice_about({ site: m.site_name() })}</p>
-          <p>{m.notice_assets()}</p>
-          <p>
-            {m.notice_open_data()}{" "}
-            <a
-              href="https://creativecommons.org/publicdomain/zero/1.0/"
-              className="text-foreground underline underline-offset-2"
-            >
-              CC0 1.0
-            </a>
-          </p>
-          <p>
-            {m.notice_license()}{" "}
-            <a href={licenseUrl} className="text-foreground underline underline-offset-2">
-              CC BY-NC-SA 4.0
-            </a>
-          </p>
-        </div>
-      </section>
+      <p>{m.notice_about({ site: m.site_name() })}</p>
+      <p>{m.notice_assets()}</p>
     </>
   );
 }
 
-export function SiteNoticeFooter() {
+function SiteRights() {
   return (
-    <footer aria-label={m.site_notice_label()} className="grid gap-4 border-t border-border pt-5">
-      <SiteNoticeSections />
+    <NoticeSection title={m.notice_rights()}>
+      <a href="https://creativecommons.org/publicdomain/zero/1.0/" className="w-fit inline-link">
+        CC0 1.0
+      </a>
+      <p>{m.notice_license()}</p>
+    </NoticeSection>
+  );
+}
+
+export function SiteNoticeFooter() {
+  const { publication } = useLoaderData({ from: "/" });
+  return (
+    <footer
+      aria-label={m.site_notice()}
+      className="grid gap-6 text-muted-foreground @min-[48rem]/home:grid-flow-col @min-[48rem]/home:grid-cols-2 @min-[48rem]/home:grid-rows-[auto_auto]"
+    >
+      <ClientData publication={publication} />
+      <OpenData />
+      <NoticeSection title={m.site_notice()}>
+        <AboutSite />
+      </NoticeSection>
+      <SiteRights />
     </footer>
   );
 }
 
-export function SiteNoticePopover() {
+export function SiteNoticeDialogContent({
+  finalFocus,
+}: Pick<ComponentProps<typeof DialogContent>, "finalFocus">) {
   return (
-    <Popover>
-      <PopoverTrigger
-        aria-label={m.site_notice_label()}
-        openOnHover
-        render={<Button variant="ghost" size="icon" />}
+    <DialogContent
+      finalFocus={finalFocus}
+      className="grid-rows-[auto_minmax(0,1fr)] overflow-hidden sm:max-w-150"
+    >
+      <DialogTitle>{m.site_notice()}</DialogTitle>
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={m.site_notice()}
+        className="flex flex-col gap-6 overflow-y-auto overscroll-contain focus-visible:control-focus-inset"
       >
-        <InfoIcon aria-hidden="true" />
-      </PopoverTrigger>
-      <PopoverContent
-        aria-label={m.site_notice_label()}
-        side="top"
-        align="start"
-        sideOffset={8}
-        className="max-h-(--available-height) w-[min(24rem,var(--available-width))] overflow-y-auto"
-      >
-        <SiteNoticeSections />
-      </PopoverContent>
-    </Popover>
+        <div className="flex flex-col gap-2 type-reading">
+          <AboutSite />
+        </div>
+        <ClientData />
+        <OpenData />
+        <SiteRights />
+      </div>
+    </DialogContent>
   );
 }

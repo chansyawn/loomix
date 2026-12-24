@@ -1,33 +1,29 @@
 import { m } from "@/paraglide/messages.js";
-import { useId, useState, type ReactNode } from "react";
+import { FunnelXIcon, XIcon } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
+  AccordionTitle,
   AccordionTrigger,
 } from "@/ui/components/accordion";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
-import { Checkbox } from "@/ui/components/checkbox";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from "@/ui/components/field";
-import { SearchInput } from "@/ui/components/search-input";
+import { CheckboxField } from "@/ui/components/checkbox";
+import { FieldDescription, FieldGroup, FieldLegend, FieldSet } from "@/ui/components/field";
+import { SearchInput } from "@/features/name-search/search-input";
 import {
   Sheet,
+  SheetBody,
+  SheetClose,
   SheetContent,
   SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/ui/components/sheet";
-import { cn } from "@/ui/lib/utils";
 import {
   filterSelectionValues,
   filterTree,
@@ -37,7 +33,10 @@ import {
 } from "./filter-types";
 import type { FilterGroup } from "./filter-types";
 import { FilterTreeOption } from "./filter-tree";
+import { missing } from "./search-fields";
+import { RarityDot } from "../display/rarity";
 import { FilterCount, formatCount } from "@/features/wiki-pages/list-page/filter-count";
+import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
 
 const filterSearchThreshold = 11;
 export type { FilterGroup, FilterOption } from "./filter-types";
@@ -47,23 +46,17 @@ function FilterOptions<K extends string>({
   selected,
   onChange,
   controls,
-  expansionOverrides,
-  setExpandedValue,
 }: {
   group: FilterGroup<K>;
   selected: string[];
   onChange: (values: string[]) => void;
   controls?: ReactNode;
-  expansionOverrides: ReadonlyMap<string, boolean>;
-  setExpandedValue: (value: string, open: boolean) => void;
 }) {
   const [term, setTerm] = useState("");
-  const expanded = expandedFilterTreeValues(group.options, filterSelectionValues(group, selected));
-  for (const [value, open] of expansionOverrides) {
-    if (open) expanded.add(value);
-    else expanded.delete(value);
-  }
-  const id = useId();
+  const values = filterSelectionValues(group, selected);
+  const [expanded, setExpanded] = useState(() => expandedFilterTreeValues(group.options, values));
+  const [searchExpanded, setSearchExpanded] = useState(() => new Set<string>());
+  const trigger = useRef<HTMLButtonElement>(null);
   const searchActive = Boolean(term.trim());
   const match = createNameMatcher(term);
   const label = group.label;
@@ -72,35 +65,58 @@ function FilterOptions<K extends string>({
     : group.tree
       ? filterTree(group.options, match)
       : group.options.filter((option) => match(option.label));
-  const selectedCount = filterSelectionValues(group, selected).length;
-  const selectableCount = flattenFilterOptions(group.options).filter(
-    (option) => option.selectable !== false,
-  ).length;
-  const description = group.description && <FieldDescription>{group.description}</FieldDescription>;
+  const selectedCount = values.length;
+  const allOptions = group.tree ? flattenFilterOptions(group.options) : group.options;
+  const selectableCount = allOptions.filter((option) => option.selectable !== false).length;
+  const clearLabel = m.filter_clear_group({ label });
+  const searchOptions = (value: string) => {
+    setTerm(value);
+    if (group.tree && value.trim())
+      setSearchExpanded(
+        new Set(
+          allOptions.filter((option) => option.children?.length).map((option) => option.value),
+        ),
+      );
+  };
+  const toggleOption = (value: string, checked: boolean) =>
+    onChange(toggleFilterSelection(group, value, checked, selected));
+  const toggleBranch = (value: string, open: boolean) => {
+    const update = searchActive ? setSearchExpanded : setExpanded;
+    update((previous) => {
+      const next = new Set(previous);
+      if (open) next.add(value);
+      else next.delete(value);
+      return next;
+    });
+  };
 
   return (
     <AccordionItem value={group.key}>
       <AccordionTrigger
-        className="flex-wrap"
+        ref={trigger}
         action={
           selectedCount > 0 && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              aria-label={m.filter_clear_group({ label })}
-              onClick={() => onChange([])}
+            <Badge
+              render={<button type="button" />}
+              variant="primary"
+              title={clearLabel}
+              aria-label={clearLabel}
+              onClick={() => {
+                trigger.current?.focus({ preventScroll: true });
+                onChange([]);
+              }}
             >
-              {m.clear()}
-            </Button>
+              {formatCount(selectedCount)}
+              <XIcon aria-hidden="true" data-icon="inline-end" />
+            </Badge>
           )
         }
       >
-        <span>{label}</span>
+        <AccordionTitle>{label}</AccordionTitle>
         {selectedCount > 0 && (
-          <Badge variant="secondary">
+          <span className="sr-only">
             {m.selected()} {formatCount(selectedCount)}
-          </Badge>
+          </span>
         )}
       </AccordionTrigger>
       <AccordionContent>
@@ -110,74 +126,53 @@ function FilterOptions<K extends string>({
           {selectableCount >= filterSearchThreshold && (
             <SearchInput
               ariaLabel={m.filter_search_label({ label })}
-              placeholder={m.filter_search_text({ label })}
+              placeholder={m.list_search_placeholder()}
               value={term}
-              onValueChange={setTerm}
+              onValueChange={searchOptions}
             />
           )}
-          {group.tree ? (
-            <div className="flex flex-col gap-3 [&>p]:mb-0!">
-              {description}
-              <ul className="flex flex-col gap-0.5 pb-1">
-                {options.map((option) => (
-                  <FilterTreeOption
-                    key={option.value}
-                    option={option}
-                    depth={0}
-                    selected={selected}
-                    expanded={expanded}
-                    searchActive={searchActive}
-                    selectionMode={group.selectionMode}
-                    onToggleValue={(value, checked) =>
-                      onChange(toggleFilterSelection(group, value, checked, selected))
-                    }
-                    onExpandedChange={setExpandedValue}
-                  />
-                ))}
-              </ul>
-            </div>
+          {group.description && <FieldDescription>{group.description}</FieldDescription>}
+          {options.length === 0 ? (
+            <p className="type-caption text-muted-foreground">{m.no_matching_options()}</p>
+          ) : group.tree ? (
+            <ul className="-mx-2 flex flex-col gap-0.5">
+              {options.map((option) => (
+                <FilterTreeOption
+                  key={option.value}
+                  option={option}
+                  depth={0}
+                  selected={selected}
+                  expanded={searchActive ? searchExpanded : expanded}
+                  selectionMode={group.selectionMode}
+                  onToggleValue={toggleOption}
+                  onExpandedChange={toggleBranch}
+                />
+              ))}
+            </ul>
           ) : (
-            <>
-              {description}
-              <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2">
-                {options.map((option) => {
-                  const checked = selected.includes(option.value);
-                  const disabled = !checked && option.disabled;
-                  return (
-                    <Field
-                      key={option.value}
-                      orientation="horizontal"
-                      data-disabled={disabled || undefined}
-                      className={cn("min-w-0", group.fullWidth && "col-span-2")}
-                    >
-                      <Checkbox
-                        id={`${id}-${option.value}`}
-                        checked={checked}
-                        disabled={disabled}
-                        onCheckedChange={(checked) =>
-                          onChange(
-                            toggleFilterSelection(group, option.value, checked === true, selected),
-                          )
-                        }
-                      />
-                      <FieldLabel
-                        htmlFor={`${id}-${option.value}`}
-                        className={cn(
-                          "min-w-0 wrap-anywhere",
-                          disabled ? "cursor-not-allowed" : "cursor-pointer",
-                        )}
-                      >
-                        <span className="min-w-0">{option.label}</span>
-                        <FilterCount count={option.count} />
-                      </FieldLabel>
-                    </Field>
-                  );
-                })}
-              </FieldGroup>
-            </>
-          )}
-          {options.length === 0 && (
-            <p className="text-xs text-muted-foreground">{m.no_matching_options()}</p>
+            <FieldGroup
+              data-slot="checkbox-group"
+              className="grid grid-cols-1 @sm/filter:grid-cols-2"
+            >
+              {options.map((option) => {
+                const checked = selected.includes(option.value);
+                return (
+                  <CheckboxField
+                    key={option.value}
+                    className={group.fullWidth ? "col-span-full" : undefined}
+                    checked={checked}
+                    disabled={!checked && option.disabled}
+                    onCheckedChange={(value) => toggleOption(option.value, value)}
+                  >
+                    {group.key === "rarities" && (
+                      <RarityDot rarity={option.value === missing ? null : Number(option.value)} />
+                    )}
+                    <span className="min-w-0">{option.label}</span>
+                    <FilterCount count={option.count} />
+                  </CheckboxField>
+                );
+              })}
+            </FieldGroup>
           )}
         </FieldSet>
       </AccordionContent>
@@ -190,88 +185,60 @@ export function FilterPanel<K extends string>({
   groups,
   query,
   total,
+  selectedCount,
   onFilter,
   onClear,
   renderGroupControls,
   children,
-  extraCount = 0,
 }: {
   title: string;
   groups: FilterGroup<K>[];
   query: Record<K, string[]>;
   total: number;
+  selectedCount: number;
   onFilter: (key: K, values: string[]) => void;
   onClear: () => void;
   children?: ReactNode;
-  extraCount?: number;
   renderGroupControls?: (group: FilterGroup<K>) => ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
-  const [overrides, setOverrides] = useState(() => new Map<string, boolean>());
-  const [trees, setTrees] = useState(() => new Map<K, Map<string, boolean>>());
   const active = groups.filter((group) => query[group.key].length > 0);
-  const expanded = groups
-    .filter(
-      (group) =>
-        overrides.get(group.key) ?? (active.length ? active.includes(group) : group === groups[0]),
-    )
-    .map((group) => group.key);
-  const count =
-    extraCount +
-    groups.reduce((sum, group) => sum + filterSelectionValues(group, query[group.key]).length, 0);
+  const initialGroups = active.length ? active : groups.slice(0, 1);
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button variant="secondary" />}>
-        {m.filter()}
-        {count > 0 && <Badge>{formatCount(count)}</Badge>}
-      </SheetTrigger>
-      <SheetContent
-        className="data-[side=right]:w-full data-[side=right]:sm:max-w-md"
-        data-omnidex-filter-sheet=""
-      >
+    <Sheet>
+      <SheetTrigger render={<ListFilterButton count={selectedCount} />} />
+      <SheetContent className="@container/filter w-[calc(100%-(--spacing(1.5)))] max-w-md **:data-[slot=filter-count]:min-w-[4.5ch]">
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4">
+        <SheetBody className="scrollbar-gutter-stable">
           {children}
-          <Accordion
-            value={expanded}
-            onValueChange={(values) => {
-              const next = new Map(overrides);
-              for (const { key } of groups)
-                if (expanded.includes(key) !== values.includes(key))
-                  next.set(key, values.includes(key));
-              setOverrides(next);
-            }}
-            multiple
-          >
+          <Accordion multiple defaultValue={initialGroups.map((group) => group.key)}>
             {groups.map((group) => (
               <FilterOptions
                 key={group.key}
                 group={group}
-                expansionOverrides={trees.get(group.key) ?? new Map()}
-                setExpandedValue={(value, open) =>
-                  setTrees((previous) =>
-                    new Map(previous).set(
-                      group.key,
-                      new Map(previous.get(group.key)).set(value, open),
-                    ),
-                  )
-                }
                 selected={query[group.key]}
                 controls={renderGroupControls?.(group)}
                 onChange={(values) => onFilter(group.key, values)}
               />
             ))}
           </Accordion>
-        </div>
-        <SheetFooter className="flex-row items-center justify-between">
-          <Button variant="ghost" onClick={onClear}>
-            {m.clear_filters()}
+        </SheetBody>
+        <SheetFooter className="flex-row items-center">
+          <Button
+            aria-label={m.clear_filters()}
+            title={m.clear_filters()}
+            disabled={!selectedCount}
+            onClick={onClear}
+          >
+            <FunnelXIcon className="@sm/filter:hidden" aria-hidden="true" />
+            <span className="@max-sm/filter:hidden">{m.clear()}</span>
           </Button>
-          <Button onClick={() => setOpen(false)}>
-            {m.filter_view_results({ count: formatCount(total) })}
-          </Button>
+          <SheetClose render={<Button variant="primary" className="ms-auto" />}>
+            <span className="tabular-nums">
+              {m.filter_view_results({ count: formatCount(total) })}
+            </span>
+          </SheetClose>
         </SheetFooter>
       </SheetContent>
     </Sheet>

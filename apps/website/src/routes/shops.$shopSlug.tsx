@@ -1,9 +1,12 @@
 import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useRouterState } from "@tanstack/react-router";
 import { shopHead } from "@/features/site-seo/head";
 import { loadShop } from "@/features/shops/data";
+import { ShopFiltersLoading } from "@/features/shops/filters";
+import { shopColumns } from "@/features/shops/table-columns";
 import {
+  shopIdFromPath,
   shopIdFromSlug,
   shopCanonicalPath,
   shopLocation,
@@ -11,7 +14,7 @@ import {
 } from "@/features/shops/location";
 import { ShopPage } from "@/features/shops/page";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
-import { compactShopSearch, shopSearchSchema } from "@/features/shops/query";
+import { compactShopSearch, shopFilterFields, shopSearchSchema } from "@/features/shops/query";
 import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
 import { Button } from "@/ui/components/button";
 
@@ -38,20 +41,23 @@ export const Route = createFileRoute("/shops/$shopSlug")({
 });
 
 function ShopLoading() {
+  const location = useRouterState({ select: (state) => state.location });
+  const search = shopSearchSchema.parse(location.search);
+  const id = shopIdFromPath(location.pathname);
+  const fields = shopFilterFields(id);
   return (
     <ListLoading
       toolbar={{
         title: m.nav_shops(),
         searchLabel: m.item_search_name(),
-        placeholder: m.item_query_placeholder(),
-        query: "",
+        query: search.q,
+        filters: <ShopFiltersLoading fields={fields} />,
       }}
-      selectedFilters={[]}
-      columns={[
-        { id: "name", header: m.name(), width: 216 },
-        { id: "purchase", header: m.purchase_offer(), width: 176, numeric: true },
-        { id: "sell", header: m.sell_price(), width: 96, numeric: true },
-      ]}
+      selectedCount={fields.filter((field) => search[field]).length}
+      columns={shopColumns({
+        hasPurchase: true,
+        hasSell: id === "glennsGoods" || id === "neighborWardrobe",
+      })}
       tabPlaceholder
     />
   );
@@ -77,7 +83,7 @@ function ShopNotFound() {
     <PageNotFound
       title={m.priced_shop_missing()}
       action={
-        <Button nativeButton={false} render={<Link to={shopsPath} />}>
+        <Button variant="primary" nativeButton={false} render={<Link to={shopsPath} />}>
           {m.back_to_shops()}
         </Button>
       }

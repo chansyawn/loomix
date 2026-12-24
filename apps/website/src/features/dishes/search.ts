@@ -10,7 +10,7 @@ import {
 } from "@/features/omnidex/filters/search-fields";
 export { missing, ungrouped } from "@/features/omnidex/filters/search-fields";
 import { z } from "zod";
-import { ingredientTagIdsSchema, ingredientsQuerySchema } from "./ingredients/search";
+import { ingredientFilters, ingredientsQuerySchema } from "./ingredients/search";
 
 export const filterKeys = [
   "tastes",
@@ -45,9 +45,7 @@ const viewQuerySchema = z.object({
   minStrength: strengthBound,
   maxStrength: strengthBound,
   series: membershipList,
-  ingredientCategories: ingredientTagIdsSchema.default([]),
-  ingredientColors: ingredientTagIdsSchema.default([]),
-  ingredientQualities: ingredientTagIdsSchema.default([]),
+  ...ingredientFilters,
 });
 
 export type ViewQuery = z.output<typeof viewQuerySchema>;

@@ -67,23 +67,20 @@ export function Money({
   currency,
   tooltip,
 }: {
-  amount: number;
+  amount: number | string;
   currency: PriceCurrency;
   tooltip?: QuoteTooltipDetails;
 }) {
-  const text = numbers().format(amount);
-  return (
-    <span className="inline-flex items-center gap-1 tabular-nums">
+  const fixed = typeof amount === "number";
+  const value = (
+    <span className="inline-flex max-w-full items-center gap-1 tabular-nums">
       <CurrencyIcon currency={currency} />
-      {tooltip ? (
-        <QuoteTooltip {...tooltip}>
-          <span className="underline decoration-dotted underline-offset-4">{text}</span>
-        </QuoteTooltip>
-      ) : (
-        <span>{text}</span>
-      )}
+      <span className={fixed ? "whitespace-nowrap" : "text-center wrap-normal whitespace-normal"}>
+        <span data-hint-label>{fixed ? numbers().format(amount) : amount}</span>
+      </span>
     </span>
   );
+  return tooltip ? <QuoteTooltip {...tooltip}>{value}</QuoteTooltip> : value;
 }
 
 function dishPriceFormula(amounts: number[], multiplier: number, total: number) {
@@ -100,15 +97,14 @@ export function SellValue({ price, currency }: SellValueProps) {
         : `${numbers().format(estimate.min)} ~ ${numbers().format(estimate.max)}`
       : m.price_varies();
     return (
-      <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
-        <CurrencyIcon currency={currency} />
-        <QuoteTooltip
-          label={
-            estimate
-              ? m.price_estimate({ amount: text, currency: currency.name })
-              : m.price_varies_hint()
-          }
-          lines={[
+      <Money
+        amount={text}
+        currency={currency}
+        tooltip={{
+          label: estimate
+            ? m.price_estimate({ amount: text, currency: currency.name })
+            : m.price_varies_hint(),
+          lines: [
             m.price_ingredient_formula(),
             m.price_dish_formula(),
             m.price_rounding(),
@@ -132,11 +128,9 @@ export function SellValue({ price, currency }: SellValueProps) {
                   }),
                 ]
               : [m.price_no_estimate()]),
-          ]}
-        >
-          <span className="underline decoration-dotted underline-offset-4">{text}</span>
-        </QuoteTooltip>
-      </span>
+          ],
+        }}
+      />
     );
   }
   if (price.kind === "base") return <Money amount={price.amount} currency={currency} />;

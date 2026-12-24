@@ -1,54 +1,53 @@
 import { stockCategoryLabel } from "./stock-category";
 import { m } from "@/paraglide/messages.js";
 import { displayValues } from "@/features/omnidex/display/display-values";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
-import { cardFaceMedia } from "@/features/resources/card-face-image";
+import { RelatedItemsCell } from "@/features/omnidex/related-items-cell";
 import type { PlantsTab } from "./data";
-import { omnidexNameColumn, recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
-import { numericColumn, textColumn } from "@/features/wiki-pages/list-page/table-columns";
-import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { indexMembership } from "@/features/omnidex/data/membership";
+import {
+  MembershipCell,
+  memberCountColumn,
+  membershipColumn,
+} from "@/features/omnidex/collection-columns";
+import { omnidexNameColumn } from "@/features/omnidex/table-columns";
+import {
+  MissingCell,
+  textListColumn,
+  textColumn,
+  type ListColumn,
+} from "@/features/wiki-pages/list-page/table-columns";
 import { seedSeries } from "./model";
 import type { View } from "./search";
-import { omnidexEntryLocation, relatedItemLocation } from "@/features/omnidex/entry-location";
-import { PlantSeedLinks } from "./seed-info";
+import { HarvestCell } from "./harvest-cell";
 
 export type PlantsRow = PlantsTab["rows"][number];
-type SeedRow = PlantsTab<"seeds">["rows"][number];
-type Product = PlantsTab<"seeds">["products"][number];
 
-function isSeedRow(record: PlantsRow): record is SeedRow {
-  return "productIds" in record;
+function harvestColumn(view: Exclude<View, "stocks">): ListColumn<PlantsRow> {
+  return {
+    id: "harvestCount",
+    header: m.harvest_count_short(),
+    companion:
+      view === "seeds"
+        ? undefined
+        : { id: "flowerColors", header: m.label_flower_color(), separator: "/" },
+    width: view === "series" ? "relation" : "attribute",
+    cell: (record) =>
+      "stockCategory" in record ? null : (
+        <HarvestCell
+          harvestCount={"harvestCounts" in record ? record.harvestCounts : record.harvestCount}
+          flowerColors={"flowerColors" in record ? record.flowerColors : undefined}
+        />
+      ),
+  };
 }
 
-function SeedProductLinks({
-  seed,
-  itemRefs,
-}: {
-  seed: SeedRow;
-  itemRefs: ReadonlyMap<number, Product>;
-}) {
-  return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-      {seed.productIds.map((id) => {
-        const product = itemRefs.get(id);
-        return product ? (
-          <GameplayRelationItem
-            key={id}
-            variant="inline"
-            name={product.name}
-            rarity={product.rarity}
-            media={cardFaceMedia(product.image, product.card?.face)}
-            destination={relatedItemLocation(product)}
-          />
-        ) : (
-          <span key={id} className="text-muted-foreground">
-            {m.not_listed()}
-          </span>
-        );
-      })}
-    </div>
-  );
+function seedsColumn(width: "relation" | "long"): ListColumn<PlantsRow> {
+  return {
+    id: "seeds",
+    header: m.seeds(),
+    width,
+    cell: (record) =>
+      "seeds" in record ? <RelatedItemsCell label={m.seeds()} items={record.seeds} /> : null,
+  };
 }
 
 function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
@@ -56,13 +55,25 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
   const products = new Map(data?.products.map((product) => [product.id, product]));
   const complete = groups.every((group) => group.plantIds !== null);
   return [
-    omnidexNameColumn<PlantsRow>(),
+    omnidexNameColumn<PlantsRow>({ sortableRarity: false }),
+    {
+      id: "products",
+      header: m.related_plants(),
+      width: "long",
+      cell: (record) =>
+        "productIds" in record ? (
+          <RelatedItemsCell
+            label={m.related_plants()}
+            items={record.productIds.map((id) => products.get(id) ?? { id })}
+          />
+        ) : null,
+    },
     {
       id: "series",
       header: m.belongs_to_series(),
-      width: 200,
+      width: "attribute",
       cell: (record) =>
-        isSeedRow(record) ? (
+        "productIds" in record ? (
           <MembershipCell
             noun={m.search_series()}
             groups={seedSeries(record.productIds, groups)}
@@ -70,104 +81,70 @@ function seedTableColumns(data?: PlantsTab<"seeds">): ListColumn<PlantsRow>[] {
           />
         ) : null,
     },
-    numericColumn("harvestCount", m.label_harvest_count(), 112, (record) =>
-      isSeedRow(record) && record.harvestCount !== null
-        ? m.harvest_times({ count: record.harvestCount })
-        : null,
+    harvestColumn("seeds"),
+  ];
+}
+
+function itemTableColumns(data?: PlantsTab<"items">): ListColumn<PlantsRow>[] {
+  const groups = data?.series ?? [];
+  return [
+    omnidexNameColumn<PlantsRow>(),
+    textColumn("originGalaxy", m.label_growing_region(), "short", (record) =>
+      "classificationTags" in record ? displayValues(record.originGalaxy) : null,
     ),
+    harvestColumn("items"),
+    textColumn("category", m.category(), "short", (record) =>
+      "classificationTags" in record ? record.classificationTags.at(-1)?.label : null,
+    ),
+    membershipColumn("plant", groups, (group) => group.plantIds),
+    seedsColumn("relation"),
+  ];
+}
+
+function stockTableColumns(): ListColumn<PlantsRow>[] {
+  return [
+    omnidexNameColumn<PlantsRow>(),
     {
-      id: "products",
-      header: m.related_plants(),
-      width: 360,
+      id: "harvest",
+      header: m.harvestable(),
+      width: "relation",
       cell: (record) =>
-        isSeedRow(record) ? <SeedProductLinks seed={record} itemRefs={products} /> : null,
+        "stockCategory" in record && record.harvest ? (
+          <RelatedItemsCell label={m.harvestable()} items={[record.harvest]} />
+        ) : (
+          <MissingCell />
+        ),
     },
+    textColumn("category", m.category(), "attribute", (record) =>
+      "stockCategory" in record ? stockCategoryLabel(record.stockCategory) : null,
+    ),
+  ];
+}
+
+function seriesTableColumns(): ListColumn<PlantsRow>[] {
+  return [
+    omnidexNameColumn<PlantsRow>(),
+    memberCountColumn((record) => ("memberCount" in record ? record.memberCount : null)),
+    textListColumn("galaxies", m.label_growing_region(), "short", (record) =>
+      "galaxies" in record ? record.galaxies : null,
+    ),
+    harvestColumn("series"),
+    textListColumn("categories", m.category(), "attribute", (record) =>
+      "categories" in record ? record.categories : null,
+    ),
+    seedsColumn("long"),
   ];
 }
 
 export function plantsTableColumns(view: View, data?: PlantsTab): ListColumn<PlantsRow>[] {
-  if (view === "seeds") return seedTableColumns(data?.view === "seeds" ? data : undefined);
-  const common = recordColumns<PlantsRow>();
-  if (view === "stocks")
-    return [
-      ...common,
-      textColumn("category", m.category(), 112, (row) =>
-        "stockCategory" in row ? stockCategoryLabel(row.stockCategory) : null,
-      ),
-      {
-        id: "harvest",
-        header: m.harvestable(),
-        width: 180,
-        cell: (row) =>
-          "harvest" in row && row.harvest ? (
-            <GameplayRelationItem
-              variant="inline"
-              name={row.harvest.name}
-              rarity={row.harvest.rarity}
-              media={row.harvest.image}
-              destination={omnidexEntryLocation(row.harvest)}
-            />
-          ) : null,
-      },
-    ];
-  const facts: ListColumn<PlantsRow>[] = [
-    textColumn("flowerColors", m.label_flower_color(), 168, (record) =>
-      "flowerColors" in record
-        ? record.flowerColors.map(({ label }) => label).join(m.list_separator()) || null
-        : null,
-    ),
-    {
-      id: "seeds",
-      header: m.seeds(),
-      width: 192,
-      cell: (record) => ("seeds" in record ? <PlantSeedLinks seeds={record.seeds} /> : null),
-    },
-  ];
-  if (view === "series")
-    return [
-      ...common,
-      textColumn("categories", m.category(), 144, (record) =>
-        "categories" in record ? record.categories.join(m.list_separator()) || null : null,
-      ),
-      textColumn("galaxies", m.label_growing_region(), 160, (record) =>
-        "galaxies" in record
-          ? record.galaxies.map(({ label }) => label).join(m.list_separator()) || null
-          : null,
-      ),
-      textColumn("harvestCounts", m.label_harvest_count(), 112, (record) =>
-        "harvestCounts" in record ? record.harvestCounts.join(" / ") || null : null,
-      ),
-      ...facts,
-      numericColumn("members", m.label_about_members(), 128, (record) =>
-        "memberCount" in record && record.memberCount !== null ? String(record.memberCount) : null,
-      ),
-    ];
-  const groups = data?.view === "items" ? data.series : [];
-  const memberships = indexMembership(groups, (group) => group.plantIds);
-  const complete = groups.every((entry) => entry.plantIds !== null);
-  return [
-    ...common,
-    textColumn("category", m.category(), 160, (row) =>
-      "classificationTags" in row ? row.classificationTags.at(-1)?.label : null,
-    ),
-    textColumn("originGalaxy", m.label_growing_region(), 160, (record) =>
-      "classificationTags" in record ? displayValues(record.originGalaxy) : null,
-    ),
-    numericColumn("harvestCount", m.label_harvest_count(), 112, (record) =>
-      "classificationTags" in record ? record.harvestCount : null,
-    ),
-    {
-      id: "series",
-      header: m.belongs_to_series(),
-      width: 240,
-      cell: (record) => (
-        <MembershipCell
-          noun={m.search_series()}
-          groups={memberships.get(record.id) ?? []}
-          complete={complete}
-        />
-      ),
-    },
-    ...facts,
-  ];
+  switch (view) {
+    case "items":
+      return itemTableColumns(data?.view === "items" ? data : undefined);
+    case "series":
+      return seriesTableColumns();
+    case "seeds":
+      return seedTableColumns(data?.view === "seeds" ? data : undefined);
+    case "stocks":
+      return stockTableColumns();
+  }
 }

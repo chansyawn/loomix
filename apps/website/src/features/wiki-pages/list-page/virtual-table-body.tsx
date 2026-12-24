@@ -1,26 +1,25 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { useElementScrollRestoration } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { TableBody, TableRow } from "@/ui/components/table";
-import { tableScrollId } from "@/features/site-shell/page-scroll";
+import { pageScrollId } from "@/features/site-shell/page-scroll";
 import { useScrollGeometry } from "./use-scroll-geometry";
 
 export function VirtualTableBody<T extends { id: string | number }>({
   rows,
   columnCount,
-  estimate,
-  rowClassName,
   renderCells,
 }: {
   rows: readonly T[];
   columnCount: number;
-  estimate: number;
-  rowClassName?: string;
   renderCells: (row: T) => ReactNode;
 }) {
   "use no memo";
   const { container, geometry } = useScrollGeometry<HTMLTableSectionElement>();
-  const restore = useElementScrollRestoration({ id: tableScrollId });
+  const estimate = geometry?.rowHeight ?? 0;
+  const restore = useElementScrollRestoration({
+    id: geometry?.scrollElement.dataset.scrollRestorationId ?? pageScrollId,
+  });
   const virtual = rows.length > 50;
   const scrollMargin = geometry?.scrollMargin ?? 0;
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
@@ -33,6 +32,9 @@ export function VirtualTableBody<T extends { id: string | number }>({
     overscan: 6,
     enabled: virtual && geometry !== null,
   });
+  useLayoutEffect(() => {
+    if (virtual) virtualizer.measure();
+  }, [virtualizer, virtual, estimate, geometry?.width]);
   const items = virtualizer.getVirtualItems();
   const first = items[0];
   const last = items.at(-1);
@@ -41,7 +43,9 @@ export function VirtualTableBody<T extends { id: string | number }>({
   const above = first ? first.start - scrollMargin : 0;
   const below = last
     ? virtualizer.getTotalSize() - (last.end - scrollMargin)
-    : (rows.length - end) * estimate;
+    : rows.length > end
+      ? `calc(var(--virtual-row-rem) * ${rows.length - end}rem)`
+      : 0;
   return (
     <TableBody ref={container}>
       <Spacer height={above} columns={columnCount} />
@@ -51,7 +55,6 @@ export function VirtualTableBody<T extends { id: string | number }>({
           data-index={start + offset}
           aria-rowindex={start + offset + 2}
           ref={first ? virtualizer.measureElement : undefined}
-          className={rowClassName}
         >
           {renderCells(row)}
         </TableRow>
@@ -61,8 +64,8 @@ export function VirtualTableBody<T extends { id: string | number }>({
   );
 }
 
-function Spacer({ height, columns }: { height: number; columns: number }) {
-  if (height <= 0) return null;
+function Spacer({ height, columns }: { height: number | string; columns: number }) {
+  if (typeof height === "number" && height <= 0) return null;
   return (
     <tr aria-hidden="true">
       <td colSpan={columns} className="border-0 p-0" style={{ height }} />

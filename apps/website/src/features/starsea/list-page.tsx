@@ -1,104 +1,75 @@
 import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
-import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
-import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
-import { filterIslets } from "./query";
+import { filterIslets, groupIslets } from "./query";
+import { isletScopes, StarseaFilters } from "./filters";
 import { starseaSearchDefaults, type StarseaSearch } from "./search";
 import type { StarseaList } from "./view";
-import {
-  isletColumns,
-  IsletCard,
-  StarseaLayoutToggle,
-  starseaListPresentation,
-} from "./list-presentation";
+import { IsletCard } from "./islet-card";
+import { isletColumns, StarseaLayoutToggle, starseaListPresentation } from "./list-presentation";
 import { MapResults } from "./map-results";
-import { starseaLayout } from "./preferences";
 
 export function StarseaListPage({
   data,
   search,
   onChange,
+  onLocate,
 }: {
   data: StarseaList;
   search: StarseaSearch;
   onChange: (patch: Partial<StarseaSearch>, replace?: boolean) => void;
+  onLocate: (region: number, islet?: number) => void;
 }) {
   const { rows, counts, scopes } = filterIslets(data.islets, search);
   const { toolbar, grid } = starseaListPresentation();
-  const { layout, onLayoutChange } = useLayoutControls(starseaLayout, search.layout, onChange);
-  const tabs = [
-    { value: "all", label: m.all_starsea(), count: counts.get("") ?? 0 },
-    ...data.regions.map(({ id, name }) => ({
-      value: String(id),
-      label: name,
-      count: counts.get(String(id)) ?? 0,
-    })),
-  ];
-  const scopeOptions = [
-    { value: "exploration", label: m.islet_exploration() },
-    { value: "encounter", label: m.islet_encounter() },
-  ] as const;
+  const { layout } = search;
   const { sort, sorting, clear, clearFilters } = listControls(
     search,
-    () => ({ ...starseaSearchDefaults, region: search.region }),
+    () => starseaSearchDefaults,
     nameSort.options(),
     onChange,
   );
-  const chips = scopeOptions
-    .filter((option) => option.value === search.scope)
-    .map(({ label }) => ({ key: "scope", label, remove: () => onChange({ scope: "" }) }));
-  const showRegion = search.region === null;
   const region = data.regions.find(({ id }) => id === search.region);
+  const scope = isletScopes().find(({ value }) => value === search.scope);
+  const chips = [];
+  if (region)
+    chips.push({ key: "region", label: region.name, remove: () => onChange({ region: null }) });
+  if (scope)
+    chips.push({ key: "scope", label: scope.label, remove: () => onChange({ scope: "" }) });
   const empty = (
     <ListEmpty title={m.search_islet()} onClear={data.islets.length ? clear : undefined} />
   );
-  const changeRegion = (id: number | null) => {
-    onChange({ region: id, layout: layout === "map" ? "map" : search.layout });
-  };
-
   return (
-    <ListPage
-      layout={layout === "map" ? "grid" : layout}
-      title={toolbar.title}
-      tabs={tabs}
-      view={String(search.region ?? "all")}
-      onViewChange={(value) => changeRegion(value === "all" ? null : Number(value))}
-    >
+    <ListPage layout={layout === "map" ? "grid" : layout} title={toolbar.title}>
       <ListToolbar
+        summary={{ total: rows.length, chips, onClear: clearFilters }}
         {...toolbar}
-        layoutToggle={<StarseaLayoutToggle layout={layout} onLayoutChange={onLayoutChange} />}
+        layoutToggle={
+          <StarseaLayoutToggle layout={layout} onLayoutChange={(layout) => onChange({ layout })} />
+        }
         query={search.q}
         sort={layout === "map" ? undefined : sort}
         onQueryChange={(q, replace) => onChange({ q }, replace)}
         filters={
-          <ListChoiceFilter
-            label={m.search_islet()}
-            allLabel={m.scope_all()}
-            options={scopeOptions}
-            counts={scopes}
-            value={search.scope}
-            onChange={(value) =>
-              onChange({
-                scope: scopeOptions.find((option) => option.value === value)?.value ?? "",
-              })
-            }
+          <StarseaFilters
+            search={search}
+            regions={data.regions}
+            counts={counts}
+            scopes={scopes}
+            onChange={onChange}
           />
         }
       />
-      <ListResultsSummary total={rows.length} chips={chips} onClear={clearFilters} />
       {layout === "map" ? (
         rows.length ? (
           <MapResults
             data={data}
-            region={region}
-            rows={rows}
-            counts={counts}
-            onRegionChange={changeRegion}
+            groups={groupIslets(data.regions, rows)}
+            search={search}
+            onLocate={onLocate}
           />
         ) : (
           empty
@@ -106,15 +77,15 @@ export function StarseaListPage({
       ) : (
         <ListResults
           layout={layout}
+          grid={grid}
+          empty={empty}
           resultKey={JSON.stringify(search)}
           sorting={sorting}
           rows={rows}
-          columns={isletColumns(showRegion)}
+          columns={isletColumns(!region)}
           getRowId={(row) => String(row.id)}
+          renderCard={(row) => <IsletCard islet={row} showRegion={!region} />}
           label={m.islet_table()}
-          grid={grid}
-          renderCard={(islet) => <IsletCard islet={islet} />}
-          empty={empty}
         />
       )}
     </ListPage>

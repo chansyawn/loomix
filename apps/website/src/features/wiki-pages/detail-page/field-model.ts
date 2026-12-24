@@ -18,7 +18,8 @@ export type DetailEntry = {
 export type DetailField = {
   label: string;
   anchor?: string;
-  width?: "compact" | "normal" | "wide";
+  highlightAnchor?: boolean;
+  wide?: boolean;
 } & (
   | {
       kind: "text";
@@ -26,10 +27,8 @@ export type DetailField = {
     }
   | { kind: "textList"; value: readonly string[]; separator: string }
   | { kind: "quantity"; value: string | number | null; hash?: string }
-  | { kind: "hint"; value: string | null; retry?: () => void; live?: boolean }
   | { kind: "tags"; value: readonly DetailTag[] }
-  | { kind: "entries"; value: readonly DetailEntry[]; moreLabel?: string; note?: string }
-  | { kind: "inlineEntries"; value: readonly DetailEntry[] }
+  | { kind: "entries" | "inlineEntries"; value: readonly DetailEntry[]; note?: string }
   | { kind: "content"; value: ReactNode }
 );
 
@@ -49,9 +48,5 @@ export function quantityField(
   value: string | number | null,
   hash?: string,
 ): DetailField {
-  return { kind: "quantity", label, value, hash, width: "compact" };
-}
-
-export function hintField(label: string, value: string | null): DetailField {
-  return { kind: "hint", label, value };
+  return { kind: "quantity", label, value, hash };
 }

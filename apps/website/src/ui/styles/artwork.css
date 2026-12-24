@@ -1,0 +1,60 @@
+@utility photo-mask {
+  mask: url("../../assets/journal/photo.svg") center / 100% 100% no-repeat;
+}
+
+@utility artwork-swatch {
+  --base-weight: 26%;
+  --tint-weight: calc(var(--base-weight) + var(--bloom-boost, 0%));
+  position: absolute;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  mask: url("../../assets/omnidex/item-base.svg") center / contain no-repeat;
+  --swatch-color: color-mix(in srgb, var(--tint) var(--tint-weight), var(--background));
+  background-color: var(--swatch-color, var(--muted));
+
+  &[data-tone="leaf"] {
+    --tint: #a5c879;
+  }
+
+  &[data-tone="blush"] {
+    --tint: #e69c8f;
+  }
+
+  &[data-tone="apricot"] {
+    --tint: #f3b464;
+  }
+
+  &[data-tone="aqua"] {
+    --tint: #81bfc3;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 265ms cubic-bezier(0.23, 0.84, 0.37, 1.42),
+      background-color 165ms ease-out,
+      opacity 165ms ease-out;
+  }
+}
+
+@utility artwork-swatch-wide {
+  @apply artwork-swatch;
+  inset: 8% 9% 1%;
+  height: auto;
+  aspect-ratio: auto;
+  mask: url("../../assets/journal/series-base.svg") center / 100% 100% no-repeat;
+}
+
+@utility artwork-expanded {
+  --bloom-boost: 4%;
+  transform: rotate(4deg) scale(1.065);
+}
+
+@utility artwork-bloom {
+  @apply motion-safe:group-hover:artwork-expanded motion-safe:group-focus-visible:artwork-expanded;
+}
+
+@utility artwork-lift {
+  @apply motion-safe:transition-transform motion-safe:duration-165 motion-safe:ease-out;
+  @apply motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1 motion-safe:group-pressed:-translate-y-px;
+}

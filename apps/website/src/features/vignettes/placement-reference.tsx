@@ -8,11 +8,11 @@ export function VignettePlacementRules({
 }) {
   if (!rules.length) return null;
   return (
-    <ul id="vignette-rules" aria-label={m.placement_rules()} className="flex flex-wrap gap-2">
+    <ul id="vignette-rules" aria-label={m.placement_rules()} className="mb-3 grid gap-2 card-panel">
       {rules.map(({ id, label, targets }, index) => (
         <li
           key={`${id}-${index}`}
-          className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card px-3 py-2 text-sm wrap-anywhere"
+          className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 type-body wrap-anywhere"
         >
           <span className="font-medium">{label}</span>
           {targets.length > 0 && (

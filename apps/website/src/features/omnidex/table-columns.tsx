@@ -1,119 +1,74 @@
-import { EntryLink, textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
-import { Skeleton } from "@/ui/components/skeleton";
-import { WideNameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
-import { rarityNames } from "./display/rarity";
-import { TextCell, type ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { cardFaceMedia } from "@/features/resources/card-face-image";
-import { itemLocation, omnidexEntryLocation, type ItemDestination } from "./entry-location";
+import type { EntryLink } from "@/features/entry-relations/links";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { cardFaceMedia } from "@/features/resources/card-face-image";
+import { NameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
+import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import type { EntrySummary } from "./data/entry";
+import { itemLocation, type ItemDestination } from "./entry-location";
 
 type OmnidexNameRecord = ItemDestination & EntrySummary;
 type OmnidexNameLocation = React.ComponentProps<typeof EntryLink>;
 
 export function OmnidexNameCell({
   record,
+  note,
   location = itemLocation(record),
   thumbnailSize,
+  image = record.image,
 }: {
   record: OmnidexNameRecord;
+  note?: string;
   location?: OmnidexNameLocation | null;
   thumbnailSize?: "wide";
+  image?: string | null;
 }) {
   return (
     <GameplayRelationItem
-      variant="table"
+      layout="primary"
       thumbnailSize={
         "kind" in record && record.kind === "decalGroupUnlock" ? "wide" : thumbnailSize
       }
       name={record.name}
-      media={cardFaceMedia(record.image, record.card?.face)}
+      note={note}
+      media={cardFaceMedia(image, record.card?.face)}
       rarity={record.rarity}
       destination={location ?? undefined}
     />
   );
 }
 
-export function omnidexNameColumn<T extends OmnidexNameRecord>(
+export function omnidexNameColumn<T extends OmnidexNameRecord>({
   header = m.name(),
-  thumbnailSize?: "wide",
-  destination?: (record: T) => OmnidexNameLocation,
-): ListColumn<T> {
+  sortableRarity = true,
+  thumbnailSize,
+  destination,
+  fallbackImage,
+}: {
+  header?: string;
+  sortableRarity?: boolean;
+  thumbnailSize?: "wide";
+  destination?: (record: T) => OmnidexNameLocation;
+  fallbackImage?: (record: T) => string | null | undefined;
+} = {}): ListColumn<T> {
   return {
     id: "name",
     header,
-    width: 200,
+    width: "name",
     value: (record) => record.name,
+    companion: sortableRarity
+      ? { id: "rarity", header: m.rarity(), separator: "·", value: (record) => record.rarity }
+      : undefined,
     cell: (record) => (
       <OmnidexNameCell
         record={record}
         location={destination?.(record)}
         thumbnailSize={thumbnailSize}
+        image={record.image ?? fallbackImage?.(record)}
       />
     ),
-    skeleton:
-      thumbnailSize === "wide" ? (
-        <WideNameCellSkeleton />
-      ) : (
-        <div className="flex items-center gap-3">
-          <Skeleton className="size-10 shrink-0" />
-          <Skeleton className="h-4 w-24" />
-        </div>
-      ),
+    skeleton: (
+      <NameCellSkeleton thumbnailSize={thumbnailSize} showNote={thumbnailSize === "wide"} />
+    ),
   };
-}
-
-export function recordColumns<T extends OmnidexNameRecord>(
-  thumbnailSize?: "wide",
-  destination?: (record: T) => OmnidexNameLocation,
-): ListColumn<T>[] {
-  return [
-    omnidexNameColumn<T>(m.name(), thumbnailSize, destination),
-    {
-      id: "rarity",
-      header: m.rarity(),
-      width: 112,
-      value: (record) => record.rarity,
-      cell: (record) => (
-        <TextCell value={record.rarity === null ? null : rarityNames[record.rarity]()} />
-      ),
-      skeleton: <Skeleton className="h-5 w-14" />,
-    },
-  ];
-}
-
-export function membershipStatus(hasMemberships: boolean, complete: boolean, noun: string) {
-  return hasMemberships
-    ? undefined
-    : complete
-      ? m.no_membership({ group: noun })
-      : m.members_unknown();
-}
-
-export function MembershipCell({
-  groups,
-  complete,
-  noun,
-}: {
-  groups: readonly { id: number; name: string }[];
-  complete: boolean;
-  noun: string;
-}) {
-  const status = membershipStatus(groups.length > 0, complete, noun);
-  return status ? (
-    <span className="text-muted-foreground">{status}</span>
-  ) : (
-    <div className="flex flex-wrap gap-x-3 gap-y-1">
-      {groups.map((group) => (
-        <EntryLink
-          key={group.id}
-          {...omnidexEntryLocation(group)}
-          className={`truncate ${textLinkClass}`}
-        >
-          {group.name}
-        </EntryLink>
-      ))}
-    </div>
-  );
 }

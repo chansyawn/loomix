@@ -2,14 +2,16 @@ import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadFertilizerData } from "@/features/fertilizer/data";
-import { fertilizerSearch } from "@/features/fertilizer/model";
+import { fertilizerSearchMiddleware, fertilizerSearchSchema } from "@/features/fertilizer/search";
+import { toolNavigation } from "@/features/wiki-pages/tool-navigation";
 import { FertilizerPage } from "@/features/fertilizer/page";
 import { FertilizerLoading } from "@/features/fertilizer/layout";
 import { staticPageHead } from "@/features/site-seo/head";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 
 export const Route = createFileRoute("/fertilizer")({
-  validateSearch: fertilizerSearch,
+  validateSearch: fertilizerSearchSchema,
+  search: { middlewares: [fertilizerSearchMiddleware] },
   head: ({ match }) => staticPageHead(match.fullPath),
   loader: () => loadFertilizerData(),
   pendingComponent: FertilizerLoading,
@@ -18,7 +20,14 @@ export const Route = createFileRoute("/fertilizer")({
 });
 
 function FertilizerRoute() {
-  return <FertilizerPage data={usePageView(Route.useLoaderData())} search={Route.useSearch()} />;
+  const navigate = Route.useNavigate();
+  return (
+    <FertilizerPage
+      data={usePageView(Route.useLoaderData())}
+      search={Route.useSearch()}
+      onChange={(search) => void navigate(toolNavigation(search))}
+    />
+  );
 }
 
 function FertilizerError() {

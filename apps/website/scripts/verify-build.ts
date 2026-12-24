@@ -39,6 +39,8 @@ for (const locale of locales) {
     sitemapXml(urls) !== xml
   )
     throw new Error(`站点地图缺少页面或语言前缀不正确：${file}`);
+  if (urls.some((url) => url.startsWith(`${home}/dev/`)))
+    throw new Error(`站点地图包含开发页面：${file}`);
   for (const url of urls) {
     const asset = prerenderFile("GET", new URL(url));
     if (!asset) continue;
@@ -54,12 +56,15 @@ if (
 ) {
   throw new Error("Client source maps must be removed before deployment");
 }
-if (!existsSync(new URL("logo.png", client))) {
-  throw new Error("Website logo is missing from the client build");
-}
-for (const icon of ["icons/app-192.png", "icons/app-512.png", "icons/apple-touch-icon.png"]) {
+for (const icon of [
+  "logo.svg",
+  "logo.png",
+  "icons/app-192.png",
+  "icons/app-512.png",
+  "icons/apple-touch-icon.png",
+]) {
   if (!existsSync(new URL(icon, client))) {
-    throw new Error(`Website app icon is missing from the client build: ${icon}`);
+    throw new Error(`Website icon is missing from the client build: ${icon}`);
   }
 }
 if (existsSync(new URL("resources/", client))) {

@@ -1,7 +1,7 @@
 import { Menu } from "@base-ui/react/menu";
-import { ListIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { Button } from "@/ui/components/button";
+import { PageNavigationAction } from "@/features/site-shell/header-action";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,22 +10,15 @@ import {
 import { DetailSectionLink, type DetailTocEntry } from "./use-detail-toc";
 
 const linkClass =
-  "flex min-h-9 items-center rounded-lg px-2.5 py-1.5 text-sm wrap-anywhere text-muted-foreground outline-hidden hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-current:bg-muted data-current:font-medium data-current:text-foreground";
+  "flex min-h-9 items-center journal-shape control-feedback px-3 py-1.5 type-body wrap-anywhere text-muted-foreground [--shape-radius:1.125rem] hover:text-foreground focus-visible:text-foreground";
 
 export function DetailNavMenu({ toc }: { toc: DetailTocEntry[] }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        data-detail-menu=""
-        aria-label={m.page_navigation()}
-        render={<Button variant="ghost" className="h-11" />}
-      >
-        <ListIcon data-icon="inline-start" />
-        {m.navigation()}
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger data-detail-menu="" render={<PageNavigationAction />} />
       <DropdownMenuContent
         align="end"
-        className="max-h-[min(60dvh,var(--available-height))] w-64 max-w-(--available-width) overscroll-contain"
+        className="max-h-[min(60dvh,var(--available-height))] w-64 overscroll-contain"
       >
         {toc.map(({ id, title, current }) => (
           <Menu.LinkItem
@@ -33,9 +26,10 @@ export function DetailNavMenu({ toc }: { toc: DetailTocEntry[] }) {
             label={title}
             render={<DetailSectionLink section={id} currentSection={current} />}
             closeOnClick
-            className={`${linkClass} data-highlighted:bg-muted/60 data-highlighted:text-foreground`}
+            className="menu-option min-h-9 cursor-pointer justify-between data-current:font-medium"
           >
             {title}
+            {current && <CheckIcon aria-hidden="true" />}
           </Menu.LinkItem>
         ))}
       </DropdownMenuContent>
@@ -46,10 +40,15 @@ export function DetailNavMenu({ toc }: { toc: DetailTocEntry[] }) {
 export function DetailNavLinks({ toc }: { toc: DetailTocEntry[] }) {
   return (
     <nav aria-label={m.page_contents()} className="flex flex-col gap-0.5">
-      <p className="px-2.5 py-1 text-sm font-semibold">{m.table_of_contents()}</p>
-      {toc.map(({ id, title, current }) => (
+      <p className="px-3 pb-1 type-caption text-muted-foreground">{m.table_of_contents()}</p>
+      {toc.map(({ id, title, current, count }) => (
         <DetailSectionLink key={id} section={id} currentSection={current} className={linkClass}>
-          {title}
+          <span className="min-w-0 hyphens-auto">{title}</span>
+          {count !== undefined && (
+            <span className="ms-auto shrink-0 ps-2 type-caption tabular-nums" aria-hidden="true">
+              {count}
+            </span>
+          )}
         </DetailSectionLink>
       ))}
     </nav>

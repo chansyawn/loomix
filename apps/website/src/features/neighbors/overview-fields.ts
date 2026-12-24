@@ -1,9 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import {
-  hintField,
-  textField,
-  type DetailField,
-} from "@/features/wiki-pages/detail-page/field-model";
+import { textField, type DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import type { neighborEncounterIslets } from "@/features/starsea/view";
 import type { neighborVignettes } from "@/features/vignettes/view";
 import type { NeighborDetail } from "./view";
@@ -18,11 +14,11 @@ export function neighborProfileFields({ profile, stars }: NeighborDetail): Detai
   return [
     textField(m.name_nickname(), profile.nickname),
     textField(m.name_english(), profile.englishName),
-    { ...textField(m.birthday(), profile.birthday), width: "compact" },
+    textField(m.birthday(), profile.birthday),
     textField(m.home_galaxy(), galaxies.join("\n")),
     {
       ...textField(m.home_planet(), stars.map((star) => star.name).join(m.list_separator())),
-      width: "wide",
+      wide: true,
     },
   ];
 }
@@ -38,7 +34,7 @@ export function neighborPlaceFields(
     : undefined;
   return [
     !candidates.length
-      ? hintField(isletLabel, note ?? null)
+      ? textField(isletLabel, note)
       : {
           kind: "entries",
           label: isletLabel,

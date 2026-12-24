@@ -89,7 +89,9 @@ test("植株分类可检索同名成长阶段，按物品编号区分并关联�
   ]);
   const query = { ...emptyQuery(), categories: ["growthStage"], q: "fanqiemiao" };
   expect(queryPlants(plants, "stocks", query).rows.map((row) => row.id)).toEqual([50161, 50162]);
-  expect(queryPlants(plants, "stocks", { ...query, categories: ["cropPlant"] }).total).toBe(0);
+  const absent = queryPlants(plants, "stocks", { ...query, categories: ["cropPlant"] });
+  expect(absent.query.categories).toEqual([]);
+  expect(absent.total).toBe(2);
   const detail = plantsDetail(plants, "stocks", 50162);
   expect(detail).toMatchObject({
     kind: "growthStage",

@@ -41,11 +41,8 @@
     </linearGradient>
     <mask id="center-mask"><rect width="32" height="54" fill="url(#fade-center)"/></mask>
     <mask id="right-mask"><rect width="32" height="54" fill="url(#fade-right)"/></mask>
-    <clipPath id="capsule"><rect x="1" y="1" width="30" height="52" rx="15"/></clipPath>
   </defs>
-  <g clip-path="url(#capsule)">
-    <rect width="32" height="54" fill="url(#left)"/>
-    <rect width="32" height="54" fill="url(#center)" mask="url(#center-mask)"/>
-    <rect width="32" height="54" fill="url(#right)" mask="url(#right-mask)"/>
-  </g>
+  <rect width="32" height="54" fill="url(#left)"/>
+  <rect width="32" height="54" fill="url(#center)" mask="url(#center-mask)"/>
+  <rect width="32" height="54" fill="url(#right)" mask="url(#right-mask)"/>
 </svg>

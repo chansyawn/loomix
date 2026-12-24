@@ -1,0 +1,131 @@
+import { m } from "@/paraglide/messages.js";
+import { ChevronDownIcon } from "lucide-react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { Button } from "@/ui/components/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/components/collapsible";
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/ui/components/dialog";
+import {
+  detectInstallGuidePlatform,
+  installGuides,
+  type InstallGuidePlatform,
+} from "./install-guide";
+
+interface InstallPromptEvent extends Event {
+  prompt(): Promise<unknown>;
+  readonly userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+export interface AppInstall {
+  prompting: boolean;
+  promptInstall: () => Promise<boolean>;
+}
+
+export function useAppInstall(): AppInstall | null {
+  const deferredPrompt = useRef<InstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(false);
+  const [prompting, setPrompting] = useState(false);
+
+  useEffect(() => {
+    function handleBeforeInstallPrompt(event: Event) {
+      event.preventDefault();
+      deferredPrompt.current = event as InstallPromptEvent;
+    }
+
+    function handleAppInstalled() {
+      deferredPrompt.current = null;
+      setInstalled(true);
+    }
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("appinstalled", handleAppInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", handleAppInstalled);
+    };
+  }, []);
+
+  async function promptInstall() {
+    const event = deferredPrompt.current;
+    if (!event) return false;
+
+    deferredPrompt.current = null;
+    setPrompting(true);
+    try {
+      await event.prompt();
+      const { outcome } = await event.userChoice;
+      if (outcome === "accepted") setInstalled(true);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setPrompting(false);
+    }
+  }
+
+  return installed ? null : { prompting, promptInstall };
+}
+
+export function InstallAppDialogContent({
+  finalFocus,
+}: Pick<ComponentProps<typeof DialogContent>, "finalFocus">) {
+  return (
+    <DialogContent finalFocus={finalFocus} showCloseButton={false}>
+      <DialogHeader>
+        <DialogTitle>{m.install_title({ site: m.site_name() })}</DialogTitle>
+        <DialogDescription>{m.install_hint()}</DialogDescription>
+      </DialogHeader>
+      <InstallGuide />
+      <DialogFooter>
+        <DialogClose render={<Button variant="primary" />}>{m.close()}</DialogClose>
+      </DialogFooter>
+    </DialogContent>
+  );
+}
+
+function InstallGuide() {
+  const guidePlatform = detectInstallGuidePlatform(window.navigator);
+  return (
+    <>
+      {guidePlatform && <InstallGuideSteps guide={installGuides[guidePlatform]} />}
+      <Collapsible>
+        <CollapsibleTrigger
+          render={<Button size="sm" className="h-auto min-h-(--control-size) whitespace-normal" />}
+        >
+          {guidePlatform ? m.additional_platforms() : m.install_platforms()}
+          <ChevronDownIcon
+            aria-hidden="true"
+            data-icon="inline-end"
+            className="group-aria-expanded/button:rotate-180"
+          />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <ul className="mt-2 flex flex-col gap-2">
+            {Object.entries(installGuides)
+              .filter(([platform]) => platform !== guidePlatform)
+              .map(([platform, guide]) => (
+                <li key={platform}>
+                  <InstallGuideSteps guide={guide} />
+                </li>
+              ))}
+          </ul>
+        </CollapsibleContent>
+      </Collapsible>
+    </>
+  );
+}
+
+function InstallGuideSteps({ guide }: { guide: (typeof installGuides)[InstallGuidePlatform] }) {
+  return (
+    <div>
+      <strong className="font-medium">{guide.label}</strong>
+      <p>{guide.steps}</p>
+    </div>
+  );
+}

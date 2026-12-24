@@ -1,0 +1,84 @@
+@utility journal-cover {
+  background-color: var(--cover);
+}
+
+@utility journal-paper {
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1.2px);
+  background-size: 1.1875rem 1.1875rem;
+}
+
+@utility journal-marker {
+  box-decoration-break: clone;
+  background: linear-gradient(
+      to bottom right,
+      transparent 31%,
+      var(--marker) 35% 65%,
+      transparent 69%
+    )
+    center bottom 0.1em / 350% 0.44em no-repeat;
+}
+
+@utility journal-shape {
+  @apply relative isolate;
+  --shape-radius: var(--radius-lg);
+  --fill: transparent;
+  border-radius: var(--shape-radius);
+
+  &::before {
+    @apply pointer-events-none absolute inset-0 -z-10;
+    content: "";
+    border-radius: inherit;
+    background-color: var(--fill);
+
+    @supports (clip-path: shape(from 0 0, curve to 1px 1px with 0 1px, close)) {
+      --corner: min(50%, var(--shape-radius));
+      --far: calc(100% - var(--corner));
+      --near-bend: calc(var(--corner) * 0.47);
+      --far-bend: calc(100% - var(--near-bend));
+      --early: calc(25% + var(--corner) * 0.5);
+      --late: calc(100% - var(--early));
+      border-radius: 0;
+      clip-path: shape(
+        from var(--corner) 1.4px,
+        curve to var(--far) 0.6px with var(--early) 0 / var(--late) 2px,
+        curve to calc(100% - 1.2px) var(--corner) with var(--far-bend) 0 / 100% var(--near-bend),
+        curve to calc(100% - 1.6px) 50% with 100% var(--early),
+        line to calc(100% - 0.5px) 50%,
+        curve to calc(100% - 1.4px) var(--far) with calc(100% - 2px) var(--late),
+        curve to var(--far) calc(100% - 1.6px) with calc(100% - 1px) var(--far-bend) /
+          var(--far-bend) 100%,
+        curve to var(--corner) calc(100% - 0.7px) with var(--late) 100% / var(--early)
+          calc(100% - 2px),
+        curve to 0.8px var(--far) with var(--near-bend) 100% / 0 var(--far-bend),
+        curve to 1.7px 50% with 0 var(--late),
+        line to 0.5px 50%,
+        curve to 1.5px var(--corner) with 2px var(--early),
+        curve to var(--corner) 1.4px with 0 var(--near-bend) / var(--near-bend) 1px,
+        close
+      );
+    }
+  }
+}
+
+@utility journal-stitch {
+  &::after {
+    @apply pointer-events-none absolute inset-0;
+    --stitch-offset: -8px;
+    content: "";
+    border-radius: inherit;
+    outline: 2px dashed var(--stitch-color, var(--border));
+    outline-offset: var(--stitch-offset);
+  }
+}
+
+@utility journal-ink {
+  filter: url("#journal-ink");
+}
+
+@utility journal-sticker {
+  filter: url("#journal-sticker");
+}
+
+@utility journal-sticker-sm {
+  filter: url("#journal-sticker-sm");
+}

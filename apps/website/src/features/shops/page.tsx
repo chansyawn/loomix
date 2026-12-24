@@ -1,10 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import type { Shop, ShopId } from "@loomix/schema/catalog";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
-import {
-  ListResultsSummary,
-  type FilterChip,
-} from "@/features/wiki-pages/list-page/results-summary";
+import type { FilterChip } from "@/features/wiki-pages/list-page/filter-summary";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
@@ -62,16 +59,15 @@ export function ShopPage({
       onViewChange={onShopChange}
     >
       <ListToolbar
+        summary={{ total: rows.length, chips, onClear: () => change(emptyFilters) }}
         title={m.nav_shops()}
         searchLabel={m.item_search_name()}
-        placeholder={m.item_query_placeholder()}
         query={selection.q}
         onQueryChange={(q, replace) => change({ q }, replace)}
         filters={
           <ShopFilters options={filters} counts={counts} selection={selection} onChange={change} />
         }
       />
-      <ListResultsSummary total={rows.length} chips={chips} onClear={() => change(emptyFilters)} />
       {rows.length > 0 ? (
         <ShopPriceTable
           data={data}

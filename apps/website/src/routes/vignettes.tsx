@@ -1,5 +1,5 @@
 import { usePageView } from "@/features/resources/page-view";
-import { layouts, shouldResetListScroll } from "@/features/wiki-pages/list-page/layout";
+import { listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadVignetteList } from "@/features/vignettes/data";
 import { VignetteListPage } from "@/features/vignettes/list-page";
@@ -25,11 +25,7 @@ function VignettesRoute() {
       entries={usePageView(Route.useLoaderData())}
       search={search}
       onChange={(patch, replace) =>
-        void navigate({
-          search: (previous) => ({ ...previous, ...patch }),
-          replace,
-          resetScroll: shouldResetListScroll(layouts.vignettes, patch.layout ?? search.layout),
-        })
+        void navigate(listNavigation(search, { ...search, ...patch }, replace))
       }
     />
   );

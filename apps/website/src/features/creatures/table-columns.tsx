@@ -1,78 +1,99 @@
-import { sortLabels } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { displayValues } from "@/features/omnidex/display/display-values";
+import { OverflowText } from "@/ui/components/overflow-text";
+import { ConceptIcon } from "@/features/omnidex/display/concept-icon";
+import { indexCollectionMembers } from "@/features/omnidex/data/membership";
+import {
+  collectionMembersColumn,
+  memberCountColumn,
+  membershipColumn,
+} from "@/features/omnidex/collection-columns";
+import { omnidexNameColumn } from "@/features/omnidex/table-columns";
+import {
+  MissingCell,
+  numericColumn,
+  textColumn,
+  textListColumn,
+  type ListColumn,
+} from "@/features/wiki-pages/list-page/table-columns";
+import type { CreaturesData } from "./data";
 import type { CreatureItem, CreatureSeries } from "./model";
-import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
-import { TextCell, numericColumn, textColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { ConceptValues } from "@/features/omnidex/display/concept-icon";
-import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { indexMembership } from "@/features/omnidex/data/membership";
 import type { View } from "./search";
+import { createCreatureSeriesPreview } from "./series-preview";
+import { creatureSizeLabel } from "./size";
 
 export type CreaturesRow = CreatureItem | CreatureSeries;
 
+function habitColumn(
+  id: keyof CreatureItem["habitValues"],
+  header: string,
+): ListColumn<CreaturesRow> {
+  return {
+    id,
+    header,
+    width: "attribute",
+    cell: (record) => {
+      const values = "habitValues" in record ? record.habitValues[id] : [];
+      if (!values.length) return <MissingCell />;
+      return (
+        <OverflowText fullText={values.map(({ label }) => label).join(m.list_separator())}>
+          {values.map(({ icon, label }, index) => (
+            <span key={label}>
+              {index > 0 && m.list_separator()}
+              {icon && <ConceptIcon icon={icon} className="me-1" />}
+              {label}
+            </span>
+          ))}
+        </OverflowText>
+      );
+    },
+  };
+}
+
 export function creaturesTableColumns(
   view: View,
-  groups: CreatureSeries[] = [],
+  data?: CreaturesData,
+  preview = createCreatureSeriesPreview(data?.items ?? []),
 ): ListColumn<CreaturesRow>[] {
-  const common = recordColumns<CreaturesRow>();
-  if (view === "series")
+  if (view === "series") {
+    const members = indexCollectionMembers(
+      data?.series ?? [],
+      (group) => group.creatureIds,
+      data?.items ?? [],
+    );
     return [
-      ...common,
-
-      numericColumn("members", m.label_about_members(), 128, (record) =>
-        "creatureIds" in record && record.creatureIds !== null
-          ? String(record.creatureIds.length)
-          : null,
+      omnidexNameColumn<CreaturesRow>({
+        fallbackImage: (row) =>
+          "creatureIds" in row ? preview(row).images.find(Boolean) : undefined,
+      }),
+      memberCountColumn((row) => ("creatureIds" in row ? row.creatureIds?.length : null)),
+      textColumn("category", m.category(), "attribute", (row) =>
+        "creatureIds" in row ? preview(row).category : null,
       ),
+      collectionMembersColumn("creature", { status: "ready", value: members }),
     ];
-  const memberships = indexMembership(groups, (group) => group.creatureIds);
-  const complete = groups.every((entry) => entry.creatureIds !== null);
+  }
   return [
-    ...common,
-    textColumn("category", m.category(), 160, (row) =>
+    omnidexNameColumn<CreaturesRow>(),
+    textListColumn("habitat", m.label_habitat(), "attribute", (row) =>
+      "habitat" in row ? row.habitat : null,
+    ),
+    textListColumn("region", m.label_region(), "relation", (row) =>
+      "region" in row ? row.region : null,
+    ),
+    textListColumn("activeSeasons", m.label_active_season(), "attribute", (row) =>
+      "activeSeasons" in row ? row.activeSeasons : null,
+    ),
+    habitColumn("activeTimes", m.label_active_time()),
+    habitColumn("activeWeather", m.label_active_weather()),
+    {
+      ...numericColumn<CreaturesRow>("minSize", m.minimum_short(), "relation", (row) =>
+        "size" in row ? creatureSizeLabel(row.size) : null,
+      ),
+      companion: { id: "maxSize", header: m.maximum_short(), separator: "/", group: m.size() },
+    },
+    textColumn("category", m.category(), "attribute", (row) =>
       "classificationTags" in row ? row.classificationTags.at(-1)?.label : null,
     ),
-    textColumn("region", m.label_region(), 160, (record) =>
-      "classificationTags" in record ? displayValues(record.region) : null,
-    ),
-    textColumn("habitat", m.label_habitat(), 160, (record) =>
-      "classificationTags" in record ? displayValues(record.habitat) : null,
-    ),
-    textColumn("activeSeasons", m.label_active_season(), 144, (record) =>
-      "classificationTags" in record ? displayValues(record.activeSeasons) : null,
-    ),
-    ...(["activeTimes", "activeWeather"] as const).map((id) => ({
-      id,
-      header: id === "activeTimes" ? m.label_active_time() : m.label_active_weather(),
-      width: 144,
-      cell: (record: CreaturesRow) => {
-        const values = "classificationTags" in record && record.habitValues[id];
-        return values && values.length ? (
-          <ConceptValues values={values} />
-        ) : (
-          <TextCell value={null} />
-        );
-      },
-    })),
-    ...(["min", "max"] as const).map((bound) =>
-      numericColumn<CreaturesRow>(bound + "Size", sortLabels[`${bound}Size`](), 156, (record) =>
-        "size" in record && record.size
-          ? m.creature_size_value({ value: String(record.size[bound]) })
-          : null,
-      ),
-    ),
-    {
-      id: "series",
-      header: m.belongs_to_series(),
-      width: 240,
-      cell: (record) => (
-        <MembershipCell
-          noun={m.search_series()}
-          groups={memberships.get(record.id) ?? []}
-          complete={complete}
-        />
-      ),
-    },
+    membershipColumn("creature", data?.series ?? [], (group) => group.creatureIds),
   ];
 }

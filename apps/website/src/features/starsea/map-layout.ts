@@ -22,6 +22,7 @@ export function placeMapLabels(
   const candidates = markers.map(({ x, y, size, labelWidth, priority = 0 }, index) => {
     const center = { x: x * width, y: y * height };
     const options: Box[] = [];
+    if (!labelWidth) return { index, center, options, priority };
     for (const length of new Set([Math.min(168, labelWidth), Math.min(72, labelWidth)])) {
       const vertical = size / 2 + 11;
       const horizontal = (size + length) / 2 + 2;

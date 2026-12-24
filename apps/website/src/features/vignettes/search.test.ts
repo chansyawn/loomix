@@ -4,7 +4,7 @@ import { filterVignettes, vignetteSearchDefaults, vignetteSearchSchema } from ".
 import type { VignetteSummary } from "./view";
 
 test("可分享小栖地的筛选状态，无效参数回退为默认值", () => {
-  const search = { q: "weifeng", site: "land", sort: "name-asc" };
+  const search = { q: "weifeng", site: "land", sort: "name-asc", layout: "table" };
   expect(vignetteSearchSchema.parse(defaultParseSearch(defaultStringifySearch(search)))).toEqual(
     search,
   );

@@ -2,7 +2,6 @@ import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import { collectionMembers } from "@/features/omnidex/entry-detail/relation-fields";
-import { ResourceImage } from "@/features/resources/resource-image";
 import type { ClothingPageDetail } from "./detail";
 import { HairDyeingPalette, hairDyeingSectionId } from "./hair-dyeing-palette";
 import type { HairDyeingRegion } from "./hair-dyeing";
@@ -15,14 +14,10 @@ export function clothingDetailPresentation(
   hairDyeing?: HairDyeingRegion[],
   cards?: CardDetailsIndex,
 ): OmnidexDetailPresentation {
-  const { record } = detail;
+  if (detail.kind === "set") return collectionMembers("clothing", detail.items);
   const fields: DetailField[] = [];
   const sections: DetailSection[] = [];
-  if (detail.kind === "set") {
-    const members = collectionMembers("clothing", detail.items);
-    fields.push(...members.fields);
-    sections.push(...members.sections);
-  } else if (detail.kind === "neighborOutfit") {
+  if (detail.kind === "neighborOutfit") {
     fields.push(
       textField(m.outfit_slot(), detail.slotName),
       textField(m.body_types(), detail.modelSizes),
@@ -40,7 +35,6 @@ export function clothingDetailPresentation(
     });
   return {
     classification: detail.kind === "appearance" ? m.appearance() : undefined,
-    image: <ResourceImage image={record.image} alt={record.name} eager />,
     fields,
     sections,
   };

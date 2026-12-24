@@ -1,36 +1,31 @@
 import { Link } from "@tanstack/react-router";
-import { RecentActivity } from "@/features/events/recent-activity";
+import { m } from "@/paraglide/messages.js";
 import { desktopApps } from "./desktop-items";
-import styles from "./desktop-grid.module.css";
+import { AppIcon } from "@/features/site-shell/app-icon";
+import styles from "./home.module.css";
 
 export function DesktopGrid() {
   return (
-    <div className="@container/home">
-      <div className={styles.desktop}>
-        {desktopApps().map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            search={{}}
-            preload={false}
-            className={`${styles.app} flex min-w-0 flex-col items-center gap-1 rounded-[1rem] text-xs font-[550] md:text-sm`}
-          >
-            <span className={styles.art}>
-              {item.artwork ? (
-                <img src={item.artwork} alt="" className="size-full object-contain" />
-              ) : (
-                <item.icon aria-hidden="true" />
-              )}
-            </span>
-            <span className="line-clamp-2 max-w-full text-center text-balance wrap-anywhere">
-              {item.title}
-            </span>
-          </Link>
-        ))}
-        <div className={`${styles.activity} overflow-clip rounded-2xl`}>
-          <RecentActivity />
-        </div>
-      </div>
-    </div>
+    <nav aria-label={m.navigation()} className={`@container/desktop ${styles.desktop}`}>
+      {desktopApps().map((item) => (
+        <Link
+          key={item.to}
+          to={item.to}
+          search={{}}
+          preload={false}
+          className="group flex min-w-0 flex-col items-center gap-2 rounded-2xl text-center type-name text-balance wrap-anywhere hyphens-auto focus-visible:control-focus @max-[30rem]/desktop:text-xs"
+        >
+          {item.artwork ? (
+            <AppIcon
+              artwork={item.artwork}
+              className="size-14 border-2 shadow-paper group-pressed:shadow-none motion-safe:transition-[translate,box-shadow] motion-safe:group-hover:translate-y-[-3px] motion-safe:group-pressed:translate-y-px @sm/desktop:size-16 @lg/desktop:size-18 @2xl/desktop:size-20"
+            />
+          ) : (
+            <item.icon aria-hidden="true" />
+          )}
+          <span className="max-w-full link-label">{item.title}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }

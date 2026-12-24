@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { MiscellaneousItem } from "./model";
-import { recordColumns } from "@/features/omnidex/table-columns";
+import { omnidexNameColumn } from "@/features/omnidex/table-columns";
 import { textColumn } from "@/features/wiki-pages/list-page/table-columns";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 
@@ -8,7 +8,7 @@ export type MiscellaneousRow = MiscellaneousItem;
 
 export function miscellaneousTableColumns(): ListColumn<MiscellaneousRow>[] {
   return [
-    ...recordColumns<MiscellaneousRow>(),
-    textColumn("description", m.label_description(), 320, (record) => record.description),
+    omnidexNameColumn<MiscellaneousRow>(),
+    textColumn("description", m.label_description(), "long", (record) => record.description),
   ];
 }

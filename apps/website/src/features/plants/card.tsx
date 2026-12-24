@@ -2,9 +2,9 @@ import { cardSubtitle, displayValues } from "@/features/omnidex/display/display-
 import { stockCategoryLabel } from "./stock-category";
 import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
-import { CollectionDisplayCard } from "@/features/omnidex/display/collection-display-card";
+import { SeriesCard } from "@/features/omnidex/display/series-card";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { rarityNames } from "@/features/omnidex/display/rarity";
 
 export function PlantsCard({
   item,
@@ -16,13 +16,14 @@ export function PlantsCard({
   if ("classificationTags" in item) {
     const category = item.group?.label ?? item.classificationTags.at(-1)?.label;
     const harvest =
-      showHarvest && item.harvestCount !== null
-        ? m.harvest_times({ count: item.harvestCount })
-        : null;
+      item.harvestCount === null ? null : m.harvest_times({ count: item.harvestCount });
+    const origin = displayValues(item.originGalaxy);
+    const detail = showHarvest ? (harvest ?? origin) : (origin ?? harvest);
+    const rarity = item.rarity === null ? null : rarityNames[item.rarity]();
     return (
       <ItemDisplayCard
         item={item}
-        subtitle={cardSubtitle(harvest, category, displayValues(item.originGalaxy))}
+        subtitle={cardSubtitle([category, detail], "second") ?? rarity}
       />
     );
   }
@@ -34,19 +35,19 @@ export function PlantsCard({
   return <ItemDisplayCard item={item} subtitle={subtitle} />;
 }
 
-export function PlantSeriesCard({ series }: { series: PlantsTab<"series">["rows"][number] }) {
-  return (
-    <CollectionDisplayCard
-      collection={series}
-      cover={
-        <ResourceImage
-          image={series.image}
-          alt=""
-          variant="thumbnail"
-          className="aspect-auto size-full"
-        />
-      }
-      memberCount={series.memberCount}
-    />
-  );
+export function PlantSeriesCard({
+  series,
+  images,
+}: {
+  series: PlantsTab<"series">["rows"][number];
+  images?: readonly (string | null | undefined)[];
+}) {
+  const { memberCount, harvestCounts, flowerColors } = series;
+  const count = memberCount === null ? null : m.variety_count({ count: memberCount });
+  const detail = harvestCounts.length
+    ? m.harvest_times({ count: harvestCounts.join(m.list_separator()) })
+    : flowerColors.length
+      ? m.flower_color_count({ count: flowerColors.length })
+      : null;
+  return <SeriesCard series={series} subtitle={[count, detail]} images={images} tone="blush" />;
 }

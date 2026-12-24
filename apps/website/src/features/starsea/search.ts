@@ -1,33 +1,66 @@
-import { starseaLayoutSchema } from "./preferences";
+import { layoutSchema } from "@/features/wiki-pages/list-page/layout";
 import { nameSort } from "@/features/wiki-pages/list-page/sort";
-import { searchTerm } from "@/features/wiki-pages/list-page/search";
+import { filterId, searchTerm } from "@/features/wiki-pages/list-page/search";
 import { z } from "zod";
 import { stripSearchParams } from "@tanstack/react-router";
 
-export const starseaSearchDefaults = {
-  sort: "original",
-  q: "",
-  region: null,
-  scope: "",
-} as const;
+const positionId = z.int().positive().optional().catch(undefined);
 
 export const starseaSearchSchema = z.object({
-  layout: starseaLayoutSchema.optional().catch(undefined),
+  layout: z
+    .enum([...layoutSchema.options, "map"])
+    .catch("map")
+    .default("map"),
   q: searchTerm,
   sort: nameSort.schema,
-  region: z.number().int().positive().nullable().catch(null).default(null),
+  region: filterId,
+  mapRegion: positionId,
+  islet: positionId,
   scope: z.enum(["", "exploration", "encounter"]).catch("").default(""),
 });
 
 export type StarseaSearch = z.output<typeof starseaSearchSchema>;
+export const starseaSearchDefaults = starseaSearchSchema.parse({});
 export const starseaSearchMiddleware = stripSearchParams<StarseaSearch>(starseaSearchDefaults);
 
+export function isletMapLocation(region: number, islet: number) {
+  return { to: "/starsea", search: { region, islet } } as const;
+}
+
+export function starseaMapNavigation(search: StarseaSearch, region: number, islet?: number) {
+  return {
+    search: { ...search, mapRegion: search.region ? undefined : region, islet },
+    replace: true,
+    resetScroll: false,
+  };
+}
+
 export function resolveStarseaSearch(
-  regions: readonly { id: number }[],
+  {
+    regions,
+    islets,
+  }: {
+    regions: readonly { id: number }[];
+    islets: readonly { id: number; regions: readonly { id: number }[] }[];
+  },
   search: StarseaSearch,
 ): StarseaSearch {
-  return {
-    ...search,
-    region: regions.some((region) => region.id === search.region) ? search.region : null,
-  };
+  const next = { ...search };
+  if (!regions.some(({ id }) => id === next.region)) next.region = null;
+  if (next.region || !regions.some(({ id }) => id === next.mapRegion)) delete next.mapRegion;
+  if (next.islet !== undefined) {
+    const region = next.region ?? next.mapRegion;
+    const islet = islets.find(({ id }) => id === next.islet);
+    if (!islet || (region && !islet.regions.some(({ id }) => id === region))) delete next.islet;
+  }
+  return next;
+}
+
+export function updateStarseaSearch(previous: StarseaSearch, patch: Partial<StarseaSearch>) {
+  const next = { ...previous, ...patch };
+  if (next.region !== previous.region || next.q !== previous.q || next.scope !== previous.scope) {
+    delete next.islet;
+    delete next.mapRegion;
+  }
+  return next;
 }

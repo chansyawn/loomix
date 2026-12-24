@@ -1,0 +1,80 @@
+import { useLoaderData } from "@tanstack/react-router";
+import { m } from "@/paraglide/messages.js";
+import { EntryLink } from "@/features/entry-relations/links";
+import { ResourceImage } from "@/features/resources/resource-image";
+import { useResource } from "@/features/resources/use-resource";
+import { Button } from "@/ui/components/button";
+import { upcomingBirthdays } from "./birthday-calendar";
+import { loadBirthdays } from "@/features/neighbors/birthdays";
+import { useBeijingDay } from "./use-beijing-day";
+import styles from "./home.module.css";
+
+export function NeighborBirthdays() {
+  const initial = useLoaderData({ from: "/" });
+  const today = useBeijingDay(initial.now);
+  const tomorrow = today.add({ days: 1 });
+  const resource = useResource(initial.birthdays === null ? loadBirthdays : undefined);
+  const data = initial.birthdays ?? (resource?.status === "ready" ? resource.value : []);
+  const birthdays = upcomingBirthdays(data, today).slice(0, 5);
+
+  function renderDate(month: number, day: number) {
+    if (month === today.month && day === today.day) {
+      return <span className="journal-marker font-semibold">{m.today()}</span>;
+    }
+    if (month === tomorrow.month && day === tomorrow.day) {
+      return <span className="font-medium">{m.tomorrow()}</span>;
+    }
+    return <span className="text-muted-foreground">{m.month_day({ month, day })}</span>;
+  }
+
+  return (
+    <section className="journal-stitch relative grid min-w-0 grid-rows-[auto_1fr] gap-2 card-panel shadow-paper">
+      <h2 className="px-2 type-title">
+        <span className="journal-marker">{m.neighbor_birthdays()}</span>
+      </h2>
+      {resource?.status === "error" ? (
+        <div className="flex flex-wrap items-center justify-between gap-1 self-center px-3">
+          <p role="status" className="type-body text-muted-foreground">
+            {m.birthdays_failed()}
+          </p>
+          <Button size="sm" onClick={resource.retry}>
+            {m.retry()}
+          </Button>
+        </div>
+      ) : birthdays.length === 0 ? (
+        <p role="status" className="self-center px-3 type-body text-muted-foreground">
+          {resource?.status === "loading"
+            ? m.loading()
+            : m.list_empty({ title: m.neighbor_birthdays() })}
+        </p>
+      ) : (
+        <ul className={styles.birthdays}>
+          {birthdays.map(({ id, name, avatar, month, day }) => (
+            <li key={id}>
+              <EntryLink
+                to="/neighbors/$id"
+                params={{ id: String(id) }}
+                className={`${styles.birthdayLink} journal-shape control-feedback flex h-full items-center py-1`}
+              >
+                <ResourceImage
+                  image={avatar}
+                  alt=""
+                  variant="sticker"
+                  className={`${styles.avatar} shrink-0`}
+                />
+                <span
+                  className={`${styles.name} min-w-0 flex-1 type-name wrap-anywhere hyphens-auto link-label`}
+                >
+                  {name}
+                </span>
+                <span className="shrink-0 type-caption whitespace-nowrap tabular-nums">
+                  {renderDate(month, day)}
+                </span>
+              </EntryLink>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

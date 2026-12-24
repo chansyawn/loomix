@@ -3,7 +3,8 @@ import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-pag
 import { DetailTitleMetadata } from "@/features/wiki-pages/detail-page/detail-fields";
 import type { NeighborDetailDocument } from "./detail";
 import { neighborPlaceFields, neighborProfileFields } from "./overview-fields";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { DetailSticker } from "@/features/wiki-pages/detail-page/artwork";
+import { neighborTone } from "./neighbor-card";
 import { NeighborPreferences } from "./preferences";
 import { NeighborStories } from "./reading";
 import { NeighborBondSection } from "./bond-section";
@@ -49,13 +50,13 @@ export function NeighborDetailPage({ neighbor, islets, vignettes }: NeighborDeta
         </DetailTitleMetadata>
       }
       image={
-        <ResourceImage
+        <DetailSticker
+          backdrop={<span className="artwork-swatch" data-tone={neighborTone(neighbor)} />}
           image={neighbor.portrait?.image ?? null}
           alt={m.neighbor_image({
             name: neighbor.name,
             label: neighbor.portrait?.label ?? m.portrait(),
           })}
-          eager
         />
       }
       fieldGroups={[

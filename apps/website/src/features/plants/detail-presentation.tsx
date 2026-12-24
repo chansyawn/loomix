@@ -6,7 +6,6 @@ import {
   collectionMembers,
 } from "@/features/omnidex/entry-detail/relation-fields";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
-import { ResourceImage } from "@/features/resources/resource-image";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-detail/overview-tags";
 import { omnidexEntryLocation, plantDropsAnchor } from "@/features/omnidex/entry-location";
@@ -14,7 +13,7 @@ import type { PlantsDetail } from "./detail";
 import { PlantDropsInfo } from "./related-items";
 import { plantSeriesFields } from "./series-fields";
 import { seedDetailPresentation } from "./seed-detail-presentation";
-import { FlowerBreeding, flowerBreedingSectionId } from "./flower-breeding";
+import { FlowerBreedingChapter } from "./flower-breeding";
 
 type PlantOrSeriesDetail = Extract<PlantsDetail, { kind: "item" | "series" }>;
 
@@ -42,15 +41,13 @@ export function plantsDetailPresentation(
   origins: readonly OverviewTag[],
 ): OmnidexDetailPresentation {
   if (detail.kind === "harvestablePlant" || detail.kind === "growthStage") {
-    const { record } = detail;
     const fields: DetailField[] = [];
     if (detail.kind === "harvestablePlant")
       addRelationField(fields, m.harvestable(), "plant-harvest", [detail.record.harvest]);
     const sourceFields: DetailField[] = [];
     addSeedField(sourceFields, detail.seeds);
     return {
-      image: <ResourceImage image={record.image} alt={record.name} eager />,
-      classification: stockCategoryLabel(record.stockCategory),
+      classification: stockCategoryLabel(detail.record.stockCategory),
       resultFields: fields,
       sourceFields,
       sections: [],
@@ -73,12 +70,7 @@ function plantOrSeriesPresentation(
       : plantSeriesFields(detail.record);
   const sourceFields: DetailField[] = [];
   const resultFields: DetailField[] = summary.harvestCounts.length
-    ? [
-        quantityField(
-          m.label_harvest_count(),
-          m.harvest_times({ count: summary.harvestCounts.join(m.list_separator()) }),
-        ),
-      ]
+    ? [quantityField(m.label_harvest_count(), summary.harvestCounts.join(m.list_separator()))]
     : [];
   const sections: DetailSection[] = [];
   if (detail.kind === "item") {
@@ -116,24 +108,26 @@ function plantOrSeriesPresentation(
         content: <PlantDropsInfo drops={detail.record.summary.drops} />,
       });
   }
-  if (detail.breeding.length)
+  for (const group of detail.breeding) {
+    const multiple = detail.breeding.length > 1;
     sections.push({
-      id: flowerBreedingSectionId,
-      title: m.breeding_recipe(),
-      content: (
-        <FlowerBreeding
-          series={detail.breeding}
+      id: multiple ? `flower-breeding-${group.id}` : "flower-breeding",
+      title: multiple ? m.flower_tree({ name: group.name }) : m.breeding_recipe(),
+      renderChapter: (heading) => (
+        <FlowerBreedingChapter
+          heading={heading}
+          group={group}
           currentId={detail.kind === "item" ? detail.record.id : undefined}
         />
       ),
     });
+  }
   if (detail.kind === "series") {
     const members = collectionMembers("plant", detail.items);
     fields.push(...members.fields);
     sections.unshift(...members.sections);
   }
   return {
-    image: <ResourceImage image={record.image} alt={record.name} eager />,
     fields,
     sourceFields,
     resultFields,

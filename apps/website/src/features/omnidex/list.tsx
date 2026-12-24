@@ -1,123 +1,150 @@
-import { layouts, type ListLayout } from "@/features/wiki-pages/list-page/layout";
+import type { ListLayout, ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
+import type { FilterChip } from "@/features/wiki-pages/list-page/filter-summary";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
 import type { CardSize, GridLayout } from "@/features/wiki-pages/list-page/grid-layout";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
-import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { listControls, type ListSort } from "@/features/wiki-pages/list-page/sort";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import { listFilterChips } from "./filters/filter-chips";
 import { FilterPanel, type FilterGroup } from "./filters/filter-panel";
 
-export type ListPresentation<View extends string> = {
+type Presentation = {
   title: string;
-  tabs: PageTab<View>[];
   searchLabel: string;
-  placeholder: string;
   options: Record<string, string>;
   grid: GridLayout;
   virtualCardSize?: CardSize;
+};
+
+export type ListPresentation<View extends string> = Presentation & {
+  tabs: PageTab<View>[];
   card: ReactNode;
+};
+
+type FilterQuery<Key extends string> = { q: string; sort: ListSort } & Record<Key, string[]>;
+
+type ResultsProps<Key extends string, Query, Row> = {
+  emptyQuery: () => Query;
+  hasEntries: boolean;
+  result: { query: Query; rows: Row[]; total: number; groups: FilterGroup<Key>[] };
+  columns: ListColumn<Row>[];
+  renderCard: (row: Row) => ReactNode;
 };
 
 export function OmnidexList<
   View extends string,
   Key extends string,
-  Query extends { q: string; sort: ListSort } & Record<Key, string[]>,
+  Query extends FilterQuery<Key>,
   Row extends { id: number },
 >({
   presentation,
-  search,
+  search: { view, layout },
   onSearchChange,
-  emptyQuery,
-  count,
-  result,
-  columns,
-  renderCard,
-}: {
+  ...results
+}: ResultsProps<Key, Query, Row> & {
   presentation: ListPresentation<View>;
-  search: Query & { view: View; layout?: ListLayout };
-  onSearchChange: (
-    update: (previous: Query & { view: View }) => Query & { view: View },
-    replace?: boolean,
-  ) => Promise<void>;
-  emptyQuery: () => Query;
-  count: (view: View) => number;
-  result: { rows: Row[]; total: number; groups: FilterGroup<Key>[] };
-  columns: ListColumn<Row>[];
-  renderCard: (row: Row) => ReactNode;
+  search: { view: View; layout: ListLayout };
+  onSearchChange: ListSearchChange<Query & { view: View; layout: ListLayout }>;
 }) {
-  const layoutState = useLayoutControls(
-    layouts.omnidex,
-    search.layout,
-    (patch, replace) => void onSearchChange((previous) => ({ ...previous, ...patch }), replace),
-  );
-  const { title, tabs, searchLabel, placeholder, options, grid, virtualCardSize } = presentation;
-  const { view } = search;
-  const label = tabs.find((tab) => tab.value === view)!.label;
-  const { groups, rows, total } = result;
-  const { sort, sorting, clear, clearFilters } = listControls<Query>(
-    search,
-    emptyQuery,
-    options,
-    (patch) => void onSearchChange((previous) => ({ ...previous, ...patch })),
-  );
-  const onFilter = (key: Key, values: string[]) =>
-    void onSearchChange((previous) => ({ ...previous, [key]: values }));
+  const { title, tabs } = presentation;
   return (
     <ListPage
       title={title}
-      layout={layoutState.layout}
-      tabs={tabs.map((tab) => ({ ...tab, count: count(tab.value) }))}
+      layout={layout}
+      tabs={tabs}
       view={view}
-      onViewChange={(next) =>
-        void onSearchChange(() => ({ ...emptyQuery(), view: next, layout: search.layout }))
-      }
+      onViewChange={(next) => void onSearchChange({ ...results.emptyQuery(), view: next, layout })}
     >
+      <OmnidexResults
+        {...results}
+        presentation={presentation}
+        label={tabs.find((tab) => tab.value === view)!.label}
+        layout={layout}
+        onChange={(next, replace) => void onSearchChange({ ...next, view }, replace)}
+      />
+    </ListPage>
+  );
+}
+
+export function OmnidexResults<
+  Key extends string,
+  Query extends FilterQuery<Key>,
+  Row extends { id: number },
+>({
+  presentation: { title, searchLabel, options, grid, virtualCardSize },
+  label,
+  layout,
+  onChange,
+  emptyQuery,
+  hasEntries,
+  result: { query, groups, rows, total },
+  columns,
+  renderCard,
+  extraFilters,
+  renderGroupControls,
+  emptyTitle = label,
+  filterTitle = m.filter_title({ title: label }),
+  tableLabel = m.table_title({ title: label }),
+}: ResultsProps<Key, Query, Row> & {
+  presentation: Presentation;
+  label: string;
+  layout: ListLayout;
+  onChange: (next: Query & { layout: ListLayout }, replace?: boolean) => void;
+  extraFilters?: { fields: ReactNode; chips: FilterChip[] };
+  renderGroupControls?: (group: FilterGroup<Key>) => ReactNode;
+  emptyTitle?: string;
+  filterTitle?: string;
+  tableLabel?: string;
+}) {
+  const update = (next: Query, replace?: boolean) => onChange({ ...next, layout }, replace);
+  const { sort, sorting, clear, clearFilters } = listControls(query, emptyQuery, options, update);
+  const onFilter = (key: Key, values: string[]) => update({ ...query, [key]: values });
+  const chips = listFilterChips(groups, query, onFilter);
+  if (extraFilters) chips.push(...extraFilters.chips);
+  return (
+    <>
       <ListToolbar
+        summary={{ total, chips, onClear: clearFilters }}
         title={title}
         searchLabel={searchLabel}
-        placeholder={placeholder}
-        query={search.q}
-        onQueryChange={(q, replace) =>
-          void onSearchChange((previous) => ({ ...previous, q }), replace)
-        }
+        query={query.q}
+        onQueryChange={(q, replace) => update({ ...query, q }, replace)}
         sort={sort}
-        {...layoutState}
+        layout={layout}
+        onLayoutChange={(next) => onChange({ ...query, layout: next })}
         filters={
           <FilterPanel
-            title={m.filter_title({ title: label })}
+            title={filterTitle}
             groups={groups}
-            query={search}
+            query={query}
             total={total}
+            selectedCount={chips.length}
             onFilter={onFilter}
             onClear={clearFilters}
-          />
+            renderGroupControls={renderGroupControls}
+          >
+            {extraFilters?.fields}
+          </FilterPanel>
         }
       />
-      <ListResultsSummary
-        total={total}
-        chips={listFilterChips(groups, search, onFilter)}
-        onClear={clearFilters}
-      />
       <ListResults
-        layout={layoutState.layout}
-        resultKey={JSON.stringify([layoutState.layout, search])}
+        layout={layout}
+        resultKey={JSON.stringify({ ...query, layout })}
         rows={rows}
         columns={columns}
         getRowId={(row) => String(row.id)}
-        label={m.table_title({ title: label })}
+        label={tableLabel}
         sorting={sorting}
         grid={grid}
         virtualCardSize={virtualCardSize}
         renderCard={renderCard}
-        empty={<ListEmpty title={label} onClear={count(view) ? clear : undefined} />}
+        empty={<ListEmpty title={emptyTitle} onClear={hasEntries ? clear : undefined} />}
       />
-    </ListPage>
+    </>
   );
 }

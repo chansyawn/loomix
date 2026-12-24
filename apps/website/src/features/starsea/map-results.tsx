@@ -1,115 +1,178 @@
+import { useRef } from "react";
+import { CompassIcon } from "lucide-react";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { formatCount } from "@/features/wiki-pages/list-page/filter-count";
-import { wideGrid } from "@/features/wiki-pages/list-page/grid-layout";
-import { CardGrid } from "@/features/wiki-pages/list-page/virtual-grid";
+import { anchorScrollTop, findPageScroll } from "@/features/site-shell/page-scroll";
+import { FilterCount, formatCount } from "@/features/wiki-pages/list-page/filter-count";
 import { m } from "@/paraglide/messages.js";
+import { OverflowText } from "@/ui/components/overflow-text";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/components/select";
+import { scrollBehavior } from "@/ui/hooks/use-scroll-edges";
 import { cn } from "@/ui/lib/utils";
-import { IsletCard } from "./list-presentation";
-import type { IsletResult } from "./query";
+import { MapDirectory } from "./map-directory";
+import mapStyles from "./map.module.css";
+import styles from "./workspace.module.css";
+import { IsletPreview } from "./map-preview";
+import { mapSelection, type IsletGroup } from "./query";
 import { RegionMap } from "./region-map";
+import type { StarseaSearch } from "./search";
 import type { StarseaList, StarseaRegionSummary } from "./view";
 
-function RegionThumbnails({
-  regions,
-  counts,
+function MapHeading({
+  groups,
+  region,
   onRegionChange,
 }: {
-  regions: StarseaRegionSummary[];
-  counts: Map<string, number>;
+  groups: IsletGroup[];
+  region: StarseaRegionSummary;
   onRegionChange: (id: number) => void;
 }) {
-  const rows = regions.flatMap((region) => {
-    const count = counts.get(String(region.id));
-    return count ? [{ ...region, count }] : [];
-  });
+  const compass = <CompassIcon aria-hidden className="size-4 shrink-0 text-(--sky-mark)" />;
+  const items = groups.map(({ region: entry }) => ({ label: entry.name, value: entry.id }));
   return (
-    <CardGrid
-      rows={rows}
-      layout={wideGrid}
-      getKey={(region) => region.id}
-      renderCard={({ id, name, map, stationImage, count }) => (
-        <button
-          type="button"
-          onClick={() => onRegionChange(id)}
-          className="group flex size-full cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          <span className="@container flex w-full flex-col starsea-region motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5">
-            <ResourceImage
-              image={stationImage ?? map?.background ?? null}
-              alt=""
-              variant={stationImage ? "cover" : "thumbnail"}
-              className={cn(
-                "aspect-[2.1] w-full starsea-frame",
-                stationImage && "[&_img]:scale-102 [&_img]:object-bottom",
-              )}
-            />
-            <span className="flex grow items-center justify-center px-2 py-[2.5%] text-center font-heading text-sm/tight font-bold wrap-anywhere @min-[190px]:text-base/tight">
-              {name}
-              <span className="sr-only">{m.list_total({ count: formatCount(count) })}</span>
-            </span>
-          </span>
-        </button>
-      )}
-    />
-  );
-}
-
-function UnplacedIslets({ rows, encounter }: { rows: IsletResult[]; encounter: boolean }) {
-  return (
-    <section className="space-y-2">
-      <h2 className="text-sm font-semibold">
-        {encounter ? m.islet_encounter() : m.islet_exploration()} · {formatCount(rows.length)}
+    <div className="min-w-0 ps-3 pt-3">
+      <h2
+        className={cn(
+          "flex h-8 items-center gap-1.5 px-2 type-name",
+          groups.length > 1 && styles.switchableHeading,
+        )}
+      >
+        {compass}
+        <OverflowText lines={1}>{region.name}</OverflowText>
       </h2>
-      <CardGrid
-        rows={rows}
-        layout={wideGrid}
-        getKey={(islet) => islet.id}
-        renderCard={(islet) => <IsletCard islet={islet} />}
-      />
-    </section>
+      {groups.length > 1 && (
+        <Select
+          items={items}
+          value={region.id}
+          onValueChange={(value) => {
+            if (value !== null) onRegionChange(value);
+          }}
+        >
+          <SelectTrigger
+            aria-label={m.starsea_map()}
+            className={cn("max-w-full", styles.regionPicker)}
+          >
+            {compass}
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {groups.map(({ region: entry, rows }) => (
+                <SelectItem key={entry.id} value={entry.id}>
+                  {entry.name}
+                  <FilterCount count={rows.length} />
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      )}
+    </div>
   );
 }
 
 export function MapResults({
   data,
-  region,
-  rows,
-  counts,
-  onRegionChange,
+  groups,
+  search,
+  onLocate,
 }: {
   data: StarseaList;
-  region?: StarseaRegionSummary;
-  rows: IsletResult[];
-  counts: Map<string, number>;
-  onRegionChange: (id: number) => void;
+  groups: IsletGroup[];
+  search: StarseaSearch;
+  onLocate: (region: number, islet?: number) => void;
 }) {
-  const exploration = rows.filter((row) => row.exploration);
-  if (!exploration.length) return <UnplacedIslets rows={rows} encounter />;
-  if (!region)
-    return (
-      <RegionThumbnails regions={data.regions} counts={counts} onRegionChange={onRegionChange} />
-    );
-  const encounters = rows.filter((row) => !row.exploration);
+  const frame = useRef<HTMLDivElement>(null);
+  const selection = mapSelection(groups, search);
+  if (!selection) return null;
+  const {
+    group: { region, rows },
+    selected,
+  } = selection;
   const { map } = region;
+  const single = groups.length === 1 && rows.length === 1;
+  const matches =
+    search.q || search.scope === "encounter"
+      ? new Set(rows.filter((row) => row.exploration).map((row) => row.id))
+      : null;
+
+  function selectFromDirectory(regionId: number, islet: number) {
+    onLocate(regionId, islet);
+    const chart = frame.current;
+    const page = findPageScroll(chart);
+    if (!chart || !page) return;
+    const top = anchorScrollTop(page, chart);
+    if (page.scrollTop > top) {
+      page.scrollTo({ top, behavior: scrollBehavior() });
+    }
+  }
+
   return (
-    <>
-      {map ? (
-        <RegionMap
-          key={region.id}
-          data={data}
-          map={map}
-          region={region}
-          matches={
-            exploration.length === map.islets.length
-              ? null
-              : new Set(exploration.map(({ id }) => id))
-          }
-          onRegionChange={onRegionChange}
-        />
-      ) : (
-        <UnplacedIslets rows={exploration} encounter={false} />
-      )}
-      {encounters.length > 0 && <UnplacedIslets rows={encounters} encounter />}
-    </>
+    <div className={styles.workspace}>
+      <div
+        ref={frame}
+        className={cn(
+          "journal-stitch relative isolate overflow-hidden",
+          styles.canvas,
+          mapStyles.frame,
+          mapStyles.sky,
+        )}
+      >
+        <MapHeading groups={groups} region={region} onRegionChange={onLocate} />
+        {map ? (
+          <RegionMap
+            key={region.id}
+            data={data}
+            region={region}
+            map={map}
+            selectedId={selected.id}
+            matches={matches}
+            summary={
+              search.q
+                ? m.map_matches({ count: formatCount(rows.length) })
+                : m.islet_count({ count: map.islets.length })
+            }
+            availableRegions={new Set(groups.map(({ region }) => region.id))}
+            onSelect={(id) => onLocate(region.id, id)}
+            onRegionChange={onLocate}
+          />
+        ) : (
+          <div className="col-span-full grid min-h-0 place-items-center px-8 pb-12">
+            {region.stationImage ? (
+              <ResourceImage
+                image={region.stationImage}
+                alt={region.name}
+                variant="cover"
+                className="aspect-video max-h-full w-full max-w-md rounded-xl"
+              />
+            ) : (
+              <span>{m.map_unavailable()}</span>
+            )}
+          </div>
+        )}
+      </div>
+      <aside
+        aria-label={m.search_islet()}
+        className={cn("flex min-w-0 flex-col gap-3 self-start card-panel", !single && styles.panel)}
+      >
+        <IsletPreview islet={selected} single={single} />
+        {!single && (
+          <MapDirectory
+            groups={groups}
+            searching={!!search.q}
+            regionId={region.id}
+            selectedId={selected.id}
+            onSelect={selectFromDirectory}
+            onRegionChange={onLocate}
+          />
+        )}
+      </aside>
+    </div>
   );
 }

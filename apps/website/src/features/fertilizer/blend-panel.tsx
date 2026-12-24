@@ -3,303 +3,265 @@ import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
-import { cn } from "@/ui/lib/utils";
-import { LockKeyholeIcon, MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { LockKeyholeIcon, MinusIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "@/features/omnidex/display/concept-icon";
-import type { ConceptImage } from "@/features/omnidex/data/concept-images";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/ui/components/select";
 import type { FertilizerData } from "./data";
 import {
   calculateFertilizer,
   effectUnlockLevel,
   fertilizerEffectLabels,
+  ingredientCount,
   levelOutputCap,
-  levelUnlockedEffects,
   type IngredientSelection,
 } from "./model";
 
-const formatPercent = () => new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 3 });
-const effectArc = "M 14.56 61 A 34 34 0 1 1 73.44 61";
-
-// 等级选项的小字注释：有新解锁的效果就写解锁，否则写产出上限。
-function levelNote(blend: FertilizerData["blend"], level: number) {
-  const unlocked = levelUnlockedEffects(blend, level);
-  if (unlocked.length)
-    return m.blend_unlock({
-      effects: unlocked.map((effect) => fertilizerEffectLabels[effect]).join(m.list_separator()),
-    });
-  const cap = levelOutputCap(blend, level);
-  return cap === undefined ? "" : m.blend_cap({ count: cap });
+function minutesLabel(minutes: number) {
+  if (!minutes) return "—";
+  return [
+    Math.floor(minutes / 60) ? m.blend_hours({ count: Math.floor(minutes / 60) }) : "",
+    minutes % 60 ? m.blend_minutes({ count: minutes % 60 }) : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
-const minutesLabel = (minutes: number) =>
-  minutes
-    ? [
-        Math.floor(minutes / 60) ? m.blend_hours({ count: Math.floor(minutes / 60) }) : "",
-        minutes % 60 ? m.blend_minutes({ count: minutes % 60 }) : "",
-      ]
-        .filter(Boolean)
-        .join(" ")
-    : "—";
+
+export function blendPreview(
+  data: FertilizerData,
+  level: number,
+  selected: readonly IngredientSelection[],
+) {
+  const { blend, index, icons } = data;
+  const result = calculateFertilizer(blend, index, level, selected);
+  const output = result?.output;
+  const count = ingredientCount(selected);
+  const percent = new Intl.NumberFormat(getLocale(), {
+    maximumFractionDigits: 3,
+    style: "percent",
+  });
+  return {
+    count,
+    limit: m.fertilizer_ingredient_limit({ count, max: blend.maxIngredients }),
+    cap: levelOutputCap(blend, level),
+    quantity: output
+      ? m.fertilizer_servings({
+          count: output.min === output.max ? output.min : `${output.min}–${output.max}`,
+        })
+      : "—",
+    duration: minutesLabel(result?.minutes ?? 0),
+    effects: fertilizerEffects.map((effect) => {
+      const unlock = effectUnlockLevel(blend, effect);
+      const locked = level < unlock;
+      const value = locked ? 0 : (result?.effects[effect] ?? 0);
+      return {
+        effect,
+        icon: icons[effect],
+        name: fertilizerEffectLabels[effect],
+        value,
+        locked,
+        label: locked ? m.unlocks_at_level({ level: unlock }) : percent.format(value / 100),
+      };
+    }),
+  };
+}
+
+type Preview = ReturnType<typeof blendPreview>;
+
+export function BlendSummary({ preview }: { preview: Preview }) {
+  return (
+    <span
+      className="flex min-w-0 flex-1 flex-col gap-1 tabular-nums"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <span className="flex items-baseline gap-2">
+        {preview.count ? (
+          <>
+            <span className="type-name">
+              <span className="sr-only">{m.expected_output()} </span>
+              {preview.quantity}
+            </span>
+            <span className="type-caption text-muted-foreground">
+              <span className="sr-only">{m.expected_duration()} </span>
+              {preview.duration}
+            </span>
+          </>
+        ) : (
+          <span className="type-name">{m.fertilizer_preview()}</span>
+        )}
+        <span className="ms-auto shrink-0 type-name">
+          <span className="@max-xs/page:sr-only">{m.selected()} </span>
+          {preview.limit}
+        </span>
+      </span>
+      <span className="flex flex-wrap gap-x-3 type-caption text-muted-foreground">
+        {preview.effects.map(({ effect, name, icon, label, locked }) => (
+          <span className="flex items-center gap-1" key={effect}>
+            <ConceptIcon icon={icon} className="size-4" />
+            <span className={icon ? "sr-only" : undefined}>{name}</span>
+            {locked && <LockKeyholeIcon aria-hidden="true" className="size-3" />}
+            <span className={locked ? "sr-only" : undefined}>{label}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
 
 export function BlendPanel({
   data,
+  preview,
   selected,
-  level,
-  levels,
-  count,
-  onLevelChange,
   onChange,
   onClear,
 }: {
   data: FertilizerData;
+  preview: Preview;
   selected: readonly IngredientSelection[];
-  level: number;
-  levels: readonly number[];
-  count: number;
-  onLevelChange: (level: number) => void;
   onChange: (item: IngredientSelection) => void;
   onClear: () => void;
 }) {
-  const { blend, index, items, icons } = data;
-  const result = calculateFertilizer(blend, index, level, selected);
-  const outputCap = levelOutputCap(blend, level);
+  const { blend, items, icons } = data;
   return (
-    <div className="flex min-h-0 min-w-0 flex-col gap-4 @min-[56rem]/page:[reading-flow:flex-visual]">
-      <section
-        className="flex min-h-40 flex-col rounded-2xl bg-card p-4"
-        aria-labelledby="fertilizer-ingredients"
+    <>
+      <div
+        className="flex shrink-0 flex-col gap-4 tabular-nums"
+        aria-live="polite"
+        aria-atomic="true"
       >
-        <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold" id="fertilizer-ingredients">
+        <dl className="grid grid-cols-2 gap-3 wrap-anywhere">
+          <div>
+            <dt className="flex items-center gap-1 type-caption text-muted-foreground">
+              <ConceptIcon icon={icons.output} className="size-4" />
+              {m.expected_output()}
+            </dt>
+            <dd className="mt-1 flex flex-wrap items-baseline gap-x-2">
+              <span className="type-section">{preview.quantity}</span>
+              {preview.cap !== undefined && (
+                <span className="type-caption text-muted-foreground">
+                  {m.limit()} {m.fertilizer_servings({ count: preview.cap })}
+                </span>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt className="flex items-center gap-1 type-caption text-muted-foreground">
+              <ConceptIcon icon={icons.time} className="size-4" />
+              {m.expected_duration()}
+            </dt>
+            <dd className="mt-1 type-section">{preview.duration}</dd>
+          </div>
+        </dl>
+        <dl className="grid grid-cols-[fit-content(42%)_minmax(0,1fr)_fit-content(35%)] items-center gap-x-2.5 gap-y-2 type-body">
+          {preview.effects.map(({ effect, name, icon, label, locked, value }) => (
+            <div key={effect} className="col-span-full grid grid-cols-subgrid items-center">
+              <dt className="flex items-center gap-1 wrap-anywhere">
+                <ConceptIcon icon={icon} /> {name}
+              </dt>
+              <dd className="col-span-2 grid grid-cols-subgrid items-center">
+                <span className="h-2 overflow-hidden rounded-full bg-border" aria-hidden="true">
+                  <span
+                    className="block size-full origin-left rounded-full bg-link motion-safe:transition-transform"
+                    style={{ transform: `scaleX(${value / 100})` }}
+                  />
+                </span>
+                {locked ? (
+                  <span className="flex items-center justify-end gap-1 text-end type-caption wrap-anywhere text-muted-foreground">
+                    <LockKeyholeIcon className="size-3 shrink-0" aria-hidden="true" />
+                    {label}
+                  </span>
+                ) : (
+                  <span className="text-end type-name">{label}</span>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <section
+        className="flex min-h-32 flex-auto flex-col gap-2 border-t border-dashed pt-3"
+        aria-label={m.fertilizer_ingredients()}
+      >
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          <h3 className="flex flex-wrap items-baseline gap-x-2 type-title wrap-anywhere">
             {m.fertilizer_ingredients()}
-            <span className="ml-2 text-sm font-normal text-muted-foreground tabular-nums">
-              {m.fertilizer_ingredient_limit({ count, max: blend.maxIngredients })}
-            </span>
-          </h2>
-          <Button variant="ghost" size="sm" disabled={!selected.length} onClick={onClear}>
+            <span className="type-caption text-muted-foreground tabular-nums">{preview.limit}</span>
+          </h3>
+          <Button
+            iconOnly
+            size="sm"
+            disabled={!selected.length}
+            onClick={onClear}
+            aria-label={m.clear_ingredients()}
+            title={m.clear_ingredients()}
+          >
             <Trash2Icon />
-            {m.clear_ingredients()}
           </Button>
         </div>
         {selected.length ? (
-          <ul className="flex min-h-0 flex-col gap-2 overflow-y-auto @max-[56rem]/page:max-h-[min(24rem,60dvh)]">
+          <ul className="-mx-1 flex min-h-0 flex-col gap-1 overflow-y-auto p-1">
             {selected.map((item) => {
               const source = items.get(item.itemId);
               if (!source) return null;
+              const max = blend.maxIngredients - preview.count + item.count;
+              const update = (count: number) => onChange({ ...item, count });
               return (
-                <li
-                  className="flex min-w-0 items-center gap-2 rounded-2xl bg-muted/60 p-2"
-                  key={item.itemId}
-                >
-                  <div className="min-w-0 flex-1 text-sm">
+                <li className="flex min-w-0 items-center gap-1.5 py-1" key={item.itemId}>
+                  <div className="min-w-0 flex-1">
                     <GameplayRelationItem
                       name={source.name}
                       media={source.image}
                       rarity={source.rarity}
                       destination={source.listed ? omnidexEntryLocation(source) : undefined}
-                      variant="table"
+                      layout="primary"
                     />
                   </div>
+                  <div className="flex shrink-0 items-center">
+                    <Button
+                      iconOnly
+                      size="sm"
+                      aria-label={m.blend_less({ name: source.name })}
+                      onClick={() => update(item.count - 1)}
+                    >
+                      <MinusIcon />
+                    </Button>
+                    <IngredientQuantity
+                      label={m.blend_quantity({ name: source.name })}
+                      count={item.count}
+                      max={max}
+                      onChange={update}
+                    />
+                    <Button
+                      iconOnly
+                      size="sm"
+                      aria-label={m.blend_more({ name: source.name })}
+                      disabled={item.count >= max}
+                      onClick={() => update(item.count + 1)}
+                    >
+                      <PlusIcon />
+                    </Button>
+                  </div>
                   <Button
-                    size="icon-sm"
-                    variant="secondary"
-                    aria-label={m.blend_less({ name: source.name })}
-                    onClick={() => onChange({ ...item, count: item.count - 1 })}
-                  >
-                    <MinusIcon />
-                  </Button>
-                  <IngredientQuantity
-                    label={m.blend_quantity({ name: source.name })}
-                    count={item.count}
-                    max={blend.maxIngredients - count + item.count}
-                    onChange={(next) => onChange({ ...item, count: next })}
-                  />
-                  <Button
-                    size="icon-sm"
-                    variant="secondary"
-                    aria-label={m.blend_more({ name: source.name })}
-                    disabled={count >= blend.maxIngredients}
-                    onClick={() => onChange({ ...item, count: item.count + 1 })}
-                  >
-                    <PlusIcon />
-                  </Button>
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
+                    iconOnly
+                    size="sm"
                     aria-label={m.remove_filter({ label: source.name })}
-                    onClick={() => onChange({ ...item, count: 0 })}
+                    onClick={() => update(0)}
                   >
-                    <Trash2Icon />
+                    <XIcon className="text-muted-foreground" />
                   </Button>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="rounded-2xl bg-muted/60 px-4 py-8 text-center text-sm text-muted-foreground">
+          <p className="py-6 text-center type-body text-muted-foreground">
             {m.select_ingredients_hint()}
           </p>
         )}
       </section>
-      <section
-        className="shrink-0 rounded-2xl bg-card p-4 @min-[56rem]/page:order-first"
-        aria-labelledby="fertilizer-preview"
-      >
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h2 id="fertilizer-preview" className="text-lg font-semibold">
-            {m.fertilizer_preview()}
-          </h2>
-          <div className="flex max-w-full min-w-0 items-center gap-2">
-            <span className="shrink-0 text-sm text-muted-foreground" id="fertilizer-farming-level">
-              {m.farming_skill()}
-            </span>
-            <Select
-              value={level}
-              onValueChange={(next) => {
-                if (next !== null) onLevelChange(next);
-              }}
-            >
-              <SelectTrigger aria-labelledby="fertilizer-farming-level">
-                <SelectValue>{m.number_level({ level })}</SelectValue>
-              </SelectTrigger>
-              <SelectContent className="w-max min-w-(--anchor-width)">
-                <SelectGroup>
-                  {levels.map((entry) => (
-                    <SelectItem value={entry} key={entry}>
-                      <span className="flex w-full items-baseline justify-between gap-4">
-                        <span>{m.number_level({ level: entry })}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {levelNote(blend, entry)}
-                        </span>
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-4">
-          <dl className="grid grid-cols-2 gap-x-4 text-center">
-            <div>
-              <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
-                <ConceptIcon icon={icons.output} />
-                {m.expected_output()}
-              </dt>
-              <dd className="mt-1 flex flex-wrap items-baseline justify-center gap-x-2">
-                <span className="text-xl font-semibold tabular-nums">
-                  {result?.output
-                    ? m.fertilizer_servings({
-                        count:
-                          result.output.min === result.output.max
-                            ? result.output.min
-                            : `${result.output.min}–${result.output.max}`,
-                      })
-                    : "—"}
-                </span>
-                {outputCap !== undefined && (
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    {m.limit()} {m.fertilizer_servings({ count: outputCap })}
-                  </span>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
-                <ConceptIcon icon={icons.time} />
-                {m.expected_duration()}
-              </dt>
-              <dd className="mt-1 text-xl font-semibold tabular-nums">
-                {minutesLabel(result?.minutes ?? 0)}
-              </dd>
-            </div>
-          </dl>
-          <dl className="grid grid-cols-3 gap-2 border-t pt-4">
-            {fertilizerEffects.map((effect) => {
-              const unlockLevel = effectUnlockLevel(blend, effect);
-              return (
-                <EffectGauge
-                  key={effect}
-                  label={fertilizerEffectLabels[effect]}
-                  icon={icons[effect]}
-                  value={result?.effects[effect] ?? 0}
-                  unlockLevel={level < unlockLevel ? unlockLevel : undefined}
-                />
-              );
-            })}
-          </dl>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function EffectGauge({
-  label,
-  icon,
-  value,
-  unlockLevel,
-}: {
-  label: string;
-  icon: ConceptImage | null;
-  value: number;
-  unlockLevel?: number;
-}) {
-  return (
-    <div className="min-w-0 text-center">
-      <dt className="text-sm font-medium">{label}</dt>
-      <dd className="mt-1">
-        <div className="relative mx-auto w-full max-w-24" aria-hidden="true">
-          <svg
-            viewBox="0 0 88 70"
-            fill="none"
-            strokeWidth={9}
-            strokeLinecap="round"
-            className="h-auto w-full"
-          >
-            <path d={effectArc} className="stroke-border" />
-            {unlockLevel === undefined && (
-              <path
-                d={effectArc}
-                pathLength={100}
-                strokeDasharray="100 100"
-                strokeDashoffset={100 - value}
-                opacity={value === 0 ? 0 : 1}
-                className="stroke-ring motion-safe:transition-[stroke-dashoffset]"
-              />
-            )}
-          </svg>
-          <ConceptIcon
-            icon={icon}
-            className={cn(
-              "absolute top-[63%] left-1/2 size-7 -translate-1/2",
-              unlockLevel !== undefined && "opacity-50",
-            )}
-          />
-        </div>
-        {unlockLevel === undefined ? (
-          <div className="text-xl/tight font-semibold tabular-nums">
-            {formatPercent().format(value)}
-            <span className="ml-0.5 text-xs font-normal text-muted-foreground">%</span>
-          </div>
-        ) : (
-          <p className="flex min-h-6 items-center justify-center gap-1 text-xs text-muted-foreground">
-            <LockKeyholeIcon className="size-3 shrink-0" aria-hidden="true" />
-            {m.unlocks_at_level({ level: unlockLevel })}
-          </p>
-        )}
-      </dd>
-    </div>
+    </>
   );
 }
 
@@ -317,12 +279,14 @@ function IngredientQuantity({
   const [empty, setEmpty] = useState(false);
   return (
     <Input
+      size="sm"
       type="text"
       inputMode="numeric"
       pattern="[0-9]*"
-      className="w-14 shrink-0 text-center"
+      className="w-11 shrink-0 text-center"
       value={empty ? "" : count}
       aria-label={label}
+      onFocus={(event) => event.currentTarget.select()}
       onBlur={() => setEmpty(false)}
       onChange={(event) => {
         const text = event.target.value.replace(/\D/g, "");

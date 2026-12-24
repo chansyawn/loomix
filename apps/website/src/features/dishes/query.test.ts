@@ -239,7 +239,9 @@ describe("dish catalog", () => {
         }).rows,
       ),
     ).toEqual([3]);
-    expect(ids(search({ series: [ungrouped] }).rows)).toEqual([]);
+    const absent = search({ series: [ungrouped, "102", "999"] });
+    expect(absent.query.series).toEqual([]);
+    expect(ids(absent.rows)).toEqual(ids(items));
     const seriesOptions = filterGroups(data).find((group) => group.key === "series")?.options;
     expect(seriesOptions?.map((option) => option.value)).not.toContain("102");
     expect(seriesOptions?.map((option) => option.value)).not.toContain(ungrouped);

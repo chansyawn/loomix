@@ -15,6 +15,7 @@ test("按字段校验并保留有效选项", () => {
     }),
   ).toEqual({
     view: "items",
+    layout: "grid",
     ...emptyQuery(),
     categories: ["101"],
     seasons: ["Spring", "AllSeason"],
@@ -34,5 +35,5 @@ test("系列丢弃单品专属条件", () => {
       regions: ["Codex_Galaxy_Hexia"],
       sort: "minSize-desc",
     }),
-  ).toEqual({ view: "series", ...emptyQuery(), q: "春", rarities: ["1"] });
+  ).toEqual({ view: "series", layout: "grid", ...emptyQuery(), q: "春", rarities: ["1"] });
 });

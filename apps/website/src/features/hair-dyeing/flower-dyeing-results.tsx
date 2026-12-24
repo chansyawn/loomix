@@ -1,71 +1,80 @@
+import { dyeFlowerQuantity } from "@loomix/schema/hair-dyeing";
 import { m } from "@/paraglide/messages.js";
-import { cn } from "@/ui/lib/utils";
-import { SwatchFace } from "@/features/clothing/swatch-face";
+import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { relatedItemLocation } from "@/features/omnidex/entry-location";
+import { CandidateList } from "@/features/wiki-pages/detail-page/candidate-list";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/ui/components/accordion";
-import { Empty, EmptyDescription } from "@/ui/components/empty";
+import type { DyeFlower } from "./model";
+import { PairingHeader, PairingRow } from "./pairing-row";
+import { ResultCount } from "./palette";
 import type { FlowerDyeingResult } from "./query";
-import { CandidateShades, MaterialGroup, ResultCount } from "./recipe-materials";
-import { MaterialPanel } from "./layout";
+import { FlowerQuantity } from "./recipe-materials";
 
 export function FlowerDyeingResults({
-  heading: Heading,
-  flowerName,
+  flower,
+  tag,
   results,
 }: {
-  heading: "h2" | "h3";
-  flowerName: string;
+  flower: Pick<DyeFlower, "name" | "rarity">;
+  tag: string;
   results: FlowerDyeingResult[];
 }) {
-  if (!results.length)
-    return (
-      <Empty>
-        <EmptyDescription>{m.no_matching_dye()}</EmptyDescription>
-      </Empty>
-    );
+  const [open, setOpen] = useReadingState("dyeGroups", []);
   return (
-    <section aria-label={m.available_hair_color()} className="@container/dyeing text-sm">
-      <Heading className={cn("mb-2 font-semibold", Heading === "h2" ? "text-xl" : "text-sm")}>
-        {m.available_hair_color()} <ResultCount count={results.length} />
-      </Heading>
-      <Accordion>
-        {results.map(({ group, single, partners }) => (
-          <AccordionItem key={group.id} value={group.id}>
-            <AccordionTrigger className="flex-wrap justify-between">
-              <span className="flex items-center gap-2">
-                <SwatchFace shape="group" color={group.color} scaleOutline className="size-6" />
-                {group.name}
-              </span>
-              <span className="text-xs font-normal text-muted-foreground">
-                {[
-                  ...(single ? [m.single_dye()] : []),
-                  ...partners.map(({ tag }) => m.dye_pair({ color: tag })),
-                ].join(" / ")}
-              </span>
+    <section aria-label={m.available_hair_color()} className="type-body">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 className="inline-flex flex-wrap items-baseline gap-x-1.5 type-name">
+          {flower.name} <FlowerQuantity flower={flower} />
+          <span className="type-caption text-muted-foreground">
+            {m.match_color()} · {tag}
+          </span>
+        </h3>
+        <span className="type-caption text-muted-foreground">{m.dye_random_shade()}</span>
+      </div>
+      <PairingHeader detail />
+      <Accordion value={open} onValueChange={setOpen}>
+        {results.map((result) => (
+          <AccordionItem key={result.group.id} value={result.group.id}>
+            <AccordionTrigger>
+              <PairingRow result={result} />
             </AccordionTrigger>
             <AccordionContent>
-              <CandidateShades group={group} />
-              {single && (
-                <p className="mt-2">
-                  {m.use_alone()}
-                  {m.hair_color_use_flower({ name: flowerName })}
-                </p>
-              )}
-              {partners.length > 0 && (
-                <MaterialPanel label={m.flower_pairing()} inset="flush">
-                  {partners.map(({ tag, flowers }) => (
-                    <MaterialGroup
-                      key={tag}
-                      heading={Heading === "h2" ? "h4" : "h5"}
-                      tag={tag}
-                      flowers={flowers}
-                    />
+              {result.single && <p>{m.hair_color_use_flower({ name: flower.name })}</p>}
+              {result.partners.length > 0 && (
+                <section
+                  aria-label={m.flower_pairing()}
+                  className="@container grid gap-4 not-first:mt-3"
+                >
+                  {result.partners.map(({ tag: partner, flowers }) => (
+                    <section key={flowers[0].id}>
+                      <h4 className="mb-1 flex flex-wrap items-baseline gap-2 type-name">
+                        {partner} <ResultCount count={flowers.length} />
+                      </h4>
+                      <CandidateList
+                        anchor={`dye-${result.group.id}-${flowers[0].id}`}
+                        label={partner}
+                        empty={m.no_matching_flowers()}
+                        items={flowers}
+                        searching={false}
+                        renderItem={(item) => (
+                          <GameplayRelationItem
+                            name={item.name}
+                            media={item.image}
+                            rarity={item.rarity}
+                            quantity={dyeFlowerQuantity(item.rarity)}
+                            destination={relatedItemLocation(item)}
+                          />
+                        )}
+                      />
+                    </section>
                   ))}
-                </MaterialPanel>
+                </section>
               )}
             </AccordionContent>
           </AccordionItem>

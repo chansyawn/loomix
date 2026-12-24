@@ -45,6 +45,7 @@ export const profile = {
   hairDyeing: {
     ruleTable: 113,
     unlockTable: 114,
+    flowerCostTable: 244,
     expectedMissingGroups: {
       unlocks: [412, 414, 416, 418, 420],
       regions: [390, 392, 394, 396, 398, 400, 402, 403, 406, 408, 412, 414, 416, 418, 420],

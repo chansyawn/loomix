@@ -50,14 +50,11 @@ it("含中文逗号的一个颜色标签始终是一个筛选项", () => {
   };
   const options = filterGroups(clothing, "items").find((group) => group.key === "colors")!.options;
   expect(options.map(({ value }) => value).sort()).toEqual(["20001", "20006"]);
-  for (const [value, total] of [
-    ["20001", 1],
-    ["20006", 1],
-    ["甲", 0],
-  ] as const)
-    expect(queryClothing(clothing, "items", { ...emptyQuery(), colors: [value] }).total).toBe(
-      total,
-    );
+  for (const value of ["20001", "20006", "甲"]) {
+    const result = queryClothing(clothing, "items", { ...emptyQuery(), colors: [value] });
+    expect(result.query.colors).toEqual(value === "甲" ? [] : [value]);
+    expect(result.total).toBe(1);
+  }
 });
 const third: ClothingItem = {
   ...first,
@@ -237,7 +234,7 @@ describe("clothing queries", () => {
   it("外观只保留适用条件，非法页签回退单品", () => {
     expect(
       clothingSearchSchema.parse({ view: "appearances", categories: ["508"], colors: ["1"] }),
-    ).toEqual({ ...emptyQuery(), view: "appearances", categories: ["508"] });
+    ).toEqual({ ...emptyQuery(), view: "appearances", layout: "grid", categories: ["508"] });
     expect(
       clothingSearchSchema.parse({
         view: "bad",
@@ -245,6 +242,6 @@ describe("clothing queries", () => {
         rarities: ["9", 0, "1", "1"],
         colors: "bad",
       }),
-    ).toEqual({ ...emptyQuery(), view: "items", rarities: ["1"] });
+    ).toEqual({ ...emptyQuery(), view: "items", layout: "grid", rarities: ["1"] });
   });
 });

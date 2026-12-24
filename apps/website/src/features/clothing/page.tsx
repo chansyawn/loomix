@@ -1,5 +1,7 @@
 import { OmnidexList } from "@/features/omnidex/list";
-import type { ClothingData } from "./data";
+import { loadClothing, type ClothingData } from "./data";
+import { indexCollectionMembers } from "@/features/omnidex/data/membership";
+import { useResource } from "@/features/resources/use-resource";
 import { ClothingOutfitCard } from "./card";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { queryClothing } from "./query";
@@ -8,27 +10,34 @@ import type { ClothingSearch } from "./search";
 import { clothingTableColumns } from "./table-columns";
 import { listPresentation } from "./list-presentation";
 import { cardSubtitle, displayValues } from "@/features/omnidex/display/display-values";
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 
-type SearchUpdate = ClothingSearch | ((previous: ClothingSearch) => ClothingSearch);
+async function loadOutfitMembers() {
+  const { data } = await loadClothing("items");
+  return indexCollectionMembers(data.outfits, (group) => group.componentIds, data.items);
+}
 
 export function ClothingPage({
   data,
   search,
   onSearchChange,
 }: {
-  data: ClothingData & { viewCounts?: Record<ClothingSearch["view"], number> };
+  data: ClothingData;
   search: ClothingSearch;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onSearchChange: ListSearchChange<ClothingSearch>;
 }) {
+  const members = useResource(
+    search.view === "outfits" && search.layout === "table" ? loadOutfitMembers : undefined,
+  );
   return (
     <OmnidexList
       presentation={listPresentation(search.view)}
       search={search}
       onSearchChange={onSearchChange}
       emptyQuery={emptyQuery}
-      count={(view) => data.viewCounts?.[view] ?? data[view].length}
+      hasEntries={data[search.view].length > 0}
       result={queryClothing(data, search.view, search)}
-      columns={clothingTableColumns(search.view, data.outfits)}
+      columns={clothingTableColumns(search.view, data.outfits, members)}
       renderCard={(row) =>
         "componentIds" in row ? (
           <ClothingOutfitCard outfit={row} />
@@ -41,10 +50,10 @@ export function ClothingPage({
                 : "slotName" in row
                   ? row.slotName
                   : "classificationTags" in row
-                    ? cardSubtitle(
+                    ? cardSubtitle([
                         row.classificationTags.at(-1)?.label,
                         "styles" in row ? displayValues(row.styles) : null,
-                      )
+                      ])
                     : null
             }
           />

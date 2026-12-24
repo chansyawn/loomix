@@ -6,7 +6,7 @@ import {
   type ViewPath,
   type WebsiteResources,
 } from "@loomix/schema/website-resources";
-import { projectBirthdays } from "@/features/events/birthdays";
+import { projectBirthdays } from "@/features/neighbors/birthdays";
 import { projectNeighborList, toNeighborsView } from "@/features/neighbors/view";
 import { neighborEncounterIslets, toIsletDetail, toStarseaList } from "@/features/starsea/view";
 import { neighborVignettes, toVignetteDetail, toVignetteList } from "@/features/vignettes/view";

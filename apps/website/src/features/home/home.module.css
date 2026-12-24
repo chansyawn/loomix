@@ -1,0 +1,102 @@
+.layout {
+  --columns: 3;
+  --column-width: 4.5rem;
+  display: grid;
+  gap: clamp(1.5rem, 4cqi, 2rem);
+  margin-block: clamp(1.5rem, 4cqi, 2rem) 2.5rem;
+}
+
+.desktop {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, var(--column-width)));
+  justify-content: space-between;
+  column-gap: 0.5rem;
+  min-width: 0;
+  grid-auto-rows: 1fr;
+  row-gap: clamp(1rem, 2.5cqi, 2rem);
+}
+
+.birthdays {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: 0.25rem;
+}
+
+.birthdayLink {
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.avatar {
+  width: 3rem;
+  height: 3rem;
+}
+
+.name {
+  text-align: center;
+}
+
+@container home (width < 20rem) {
+  .birthdays > :nth-child(4) {
+    display: none;
+  }
+}
+
+@container home (width >= 20rem) {
+  .layout {
+    --columns: 4;
+  }
+}
+
+@container home (width < 30rem) {
+  .birthdays > :nth-child(5) {
+    display: none;
+  }
+}
+
+@container home (width >= 30rem) {
+  .layout {
+    --columns: 5;
+    --column-width: 5.5rem;
+  }
+}
+
+@container home (width >= 43rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) max(15.5rem, 31%);
+  }
+
+  .birthdays {
+    container: birthdays / size;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    min-height: 10.5rem;
+  }
+
+  .birthdayLink {
+    flex-direction: row;
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  .avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .name {
+    text-align: start;
+  }
+}
+
+@container birthdays (height < 14rem) {
+  .birthdays > :nth-child(4) {
+    display: none;
+  }
+}
+
+@container birthdays (height < 17.5rem) {
+  .birthdays > :nth-child(5) {
+    display: none;
+  }
+}

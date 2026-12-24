@@ -63,6 +63,7 @@ function previewResponse(pathname: string, onlineBinding = binding): Response {
   }
   if (pathname === "/")
     return new Response(null, { status: 307, headers: { location: "/zh-hant" } });
+  if (pathname === "/zh-hans/dev/design") return new Response(null, { status: 404 });
   const locale = locales.find((language) => pathname.split("/")[1] === language.toLowerCase());
   return new Response(
     locale
@@ -86,6 +87,18 @@ test.each(["http://example.com", "https://user@example.com"])(
     expect(request).not.toHaveBeenCalled();
   },
 );
+
+test.each([200, 302, 500])("设计系统路由返回 %i 时拒绝预览", async (status) => {
+  const request = vi.fn<typeof fetch>(async (input) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    return url.pathname === "/zh-hans/dev/design"
+      ? new Response(null, { status })
+      : previewResponse(url.pathname);
+  });
+  await expect(verifyPreview(previewOrigin, binding, request)).rejects.toThrow(
+    "设计系统应返回 404",
+  );
+});
 
 test.each([
   "/zh-hans",
@@ -221,6 +234,7 @@ test("空详情和空图片的预览包以预览来源抽查各语言索引与�
         "/sitemap.xml",
         "/zh-hans/sitemap.xml",
         "/zh-hans/omnidex",
+        "/zh-hans/dev/design",
         ...locales.flatMap((locale) => [
           `/${locale.toLowerCase()}`,
           `/${locale.toLowerCase()}/manifest.webmanifest`,

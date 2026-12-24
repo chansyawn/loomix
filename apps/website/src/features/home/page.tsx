@@ -1,19 +1,32 @@
-import mark from "@/assets/home/mark.webp";
 import { m } from "@/paraglide/messages.js";
+import { site } from "@/features/site-info/site";
+import { SiteMark } from "@/features/site-info/site-mark";
 import { SiteNoticeFooter } from "@/features/site-info/site-notice";
+import { NeighborBirthdays } from "./neighbor-birthdays";
 import { DesktopGrid } from "./desktop-grid";
+import styles from "./home.module.css";
 
 export function HomePage() {
   return (
-    <div className="grid gap-6 pb-4">
-      <header className="flex items-center gap-3">
-        <img src={mark} alt="" className="size-12 shrink-0 object-contain md:size-14" />
-        <div className="min-w-0 text-balance">
-          <h1 className="font-heading text-xl font-bold md:text-2xl">{m.site_name()}</h1>
-          <p className="text-sm break-keep text-muted-foreground">{m.home_tagline()}</p>
+    <div className="@container/home mx-auto max-w-6xl pt-2 pb-6">
+      <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1">
+        <SiteMark className="size-13 @xl/home:row-span-2 @xl/home:size-19" />
+        <div className="text-balance @xl/home:self-end">
+          <span className="block w-fit type-caption tracking-wider text-muted-foreground select-all">
+            {site.domain}
+          </span>
+          <h1 className="type-page wrap-anywhere">
+            <span className="journal-marker">{m.site_name()}</span>
+          </h1>
         </div>
+        <p className="col-span-full type-body text-balance text-muted-foreground @xl/home:col-span-1 @xl/home:self-start">
+          {m.home_tagline()}
+        </p>
       </header>
-      <DesktopGrid />
+      <div className={styles.layout}>
+        <DesktopGrid />
+        <NeighborBirthdays />
+      </div>
       <SiteNoticeFooter />
     </div>
   );

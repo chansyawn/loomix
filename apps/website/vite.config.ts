@@ -1,7 +1,7 @@
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { paraglideOptions } from "./paraglide.config.ts";
+import { paraglideBuildOptions, paraglideOptions } from "./paraglide.config.ts";
 import { defineConfig, type Plugin } from "vite-plus";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -33,7 +33,29 @@ const initialChunks = [
   { name: "shared", tags: ["$initial" as const], minShareCount: 2 },
 ];
 
+const excludeDevPages: Plugin = {
+  name: "website-exclude-dev-pages",
+  apply: "build",
+  enforce: "pre",
+  transform: {
+    filter: { id: /\/src\/app\/styles\.css(?:\?|$)/, code: /@import\b/ },
+    handler(css) {
+      return `${css}\n@source not "../features/dev";`;
+    },
+  },
+  generateBundle(_, bundle) {
+    for (const output of Object.values(bundle)) {
+      if (output.type !== "chunk") continue;
+      const module = output.moduleIds.find((id) => id.includes("/src/features/dev/"));
+      if (module || output.code.includes("/dev/design")) {
+        this.error(`构建产物 ${output.fileName} 包含开发页面：${module ?? "/dev/design"}`);
+      }
+    }
+  },
+};
+
 const config = defineConfig(({ mode, command, isPreview }) => {
+  const paraglide = command === "build" ? paraglideBuildOptions : paraglideOptions;
   return {
     envDir: false,
     envPrefix: [],
@@ -48,6 +70,7 @@ const config = defineConfig(({ mode, command, isPreview }) => {
     },
     run: {
       tasks: {
+        "generate-icons": { command: "node scripts/generate-icons.ts", cache: false },
         "check-i18n": {
           command: [
             "node scripts/check-message-sources.ts",
@@ -89,7 +112,7 @@ const config = defineConfig(({ mode, command, isPreview }) => {
       },
     },
     test: { setupFiles: ["./src/features/name-search/setup.ts"] },
-    resolve: { tsconfigPaths: true },
+    resolve: { tsconfigPaths: true, alias: { "@/paraglide": paraglide.outdir } },
     plugins: lazyPlugins(async () => {
       // 任务发现也会加载本文件，资源与监控配置只在启动实际 Vite 环境时解析。
       // TanStack 预渲染重新加载配置时未传递构建模式，按本次客户端产物识别本地资源。
@@ -158,7 +181,8 @@ const config = defineConfig(({ mode, command, isPreview }) => {
         siteIndex(resources, indexes),
         resources.source === "local" &&
           localResources(resources.directory, resources.resourceRoot, resources.packageId),
-        paraglideVitePlugin(paraglideOptions),
+        paraglideVitePlugin(paraglide),
+        excludeDevPages,
         tailwindcss(),
         mode !== "test" && cloudflare({ viteEnvironment: { name: "ssr" } }),
         tanstackStart({

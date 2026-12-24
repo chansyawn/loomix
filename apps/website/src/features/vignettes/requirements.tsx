@@ -1,13 +1,13 @@
-import { relationGrid } from "@/features/entry-relations/grid";
+import { CandidateList, CandidatePanel } from "@/features/wiki-pages/detail-page/candidate-list";
 import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { m } from "@/paraglide/messages.js";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
+  AccordionTitle,
   AccordionTrigger,
 } from "@/ui/components/accordion";
-import { SearchInput } from "@/ui/components/search-input";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { useGameplayAccordion } from "@/features/omnidex/entry-detail/gameplay-anchors";
 import { gameplayAnchor, relatedItemLocation } from "@/features/omnidex/entry-location";
@@ -29,7 +29,7 @@ function PlacementItem({ item, quantity }: { item: DisplayItem; quantity?: numbe
       rarity={item.rarity}
       media={cardFaceMedia(item.image, item.card?.face)}
       quantity={quantity}
-      variant={quantity === undefined ? "default" : "inline"}
+      layout={quantity === undefined ? "row" : "inline"}
       destination={destination}
     />
   );
@@ -45,7 +45,7 @@ function PlacementNotes({ requirement, position }: { requirement: Requirement; p
   if ((!examples.length || duplicate) && !sizeLabel && !support && !instructions.length)
     return null;
   return (
-    <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs/5 wrap-anywhere text-muted-foreground @xl:contents @xl:text-sm/6 [&_a]:relative [&_a]:z-1">
+    <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 type-caption wrap-anywhere text-muted-foreground @xl:flex-1 [&_a]:relative [&_a]:z-1">
       {!!examples.length && !duplicate && (
         <div className="flex min-w-0 flex-wrap items-center gap-1 @xl:gap-x-2">
           {m.example()}
@@ -60,7 +60,9 @@ function PlacementNotes({ requirement, position }: { requirement: Requirement; p
         </p>
       )}
       {support && (
-        <p id={gameplayAnchor("vignette-support", position)}>{m.put_on_support({ support })}</p>
+        <p id={gameplayAnchor("vignette-support", position)} data-anchor-highlight="">
+          {m.put_on_support({ support })}
+        </p>
       )}
       {instructions.map((instruction) => (
         <p key={instruction}>{instruction}</p>
@@ -80,16 +82,18 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
       results.set(index + 1, search ? target.matches.filter(matches) : target.matches);
   }
   const expansion = useGameplayAccordion("requirement", positions, keyword, results);
+  const empty = m.list_no_matches({ title: m.search_item() });
+  const noMatches =
+    search &&
+    !expansion.value.length &&
+    !Array.from(results.values()).some((items) => items.length);
   return (
-    <div className="grid min-w-0 gap-2">
-      {results.size > 0 && (
-        <SearchInput
-          ariaLabel={m.item_search_name()}
-          placeholder={m.item_search_name()}
-          value={keyword}
-          onValueChange={setKeyword}
-        />
-      )}
+    <CandidatePanel
+      label={results.size ? m.item_search_name() : undefined}
+      keyword={keyword}
+      onKeywordChange={setKeyword}
+      emptyMessage={noMatches ? empty : undefined}
+    >
       <Accordion multiple className="@container" {...expansion}>
         {requirements.map((requirement, index) => {
           const { target, quantity } = requirement;
@@ -97,14 +101,21 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
           const anchor = gameplayAnchor("requirement", position);
           const items = results.get(position);
           const row = (
-            <div className="relative grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2 text-sm">
-              <div className="contents @xl:flex @xl:min-w-0 @xl:flex-wrap @xl:items-center @xl:gap-x-4 @xl:gap-y-1">
-                <div className="flex min-w-0 items-center gap-2 font-medium wrap-anywhere">
+            <div
+              key={anchor}
+              id={anchor}
+              data-anchor-highlight=""
+              className="relative isolate grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 type-body"
+            >
+              <div className="contents @xl:flex @xl:min-w-0 @xl:items-center @xl:gap-x-4">
+                <div className="flex min-w-0 items-center gap-2 wrap-anywhere @xl:min-w-24">
                   {target.kind === "item" && target.item ? (
                     <PlacementItem item={target.item} quantity={quantity} />
                   ) : (
                     <>
-                      {target.kind === "tags" ? target.name : m.unknown_item()}
+                      <AccordionTitle>
+                        {target.kind === "tags" ? target.name : m.unknown_item()}
+                      </AccordionTitle>
                       <RelationQuantity value={quantity} />
                     </>
                   )}
@@ -112,10 +123,10 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
                 <PlacementNotes requirement={requirement} position={position} />
               </div>
               {target.kind === "tags" && (
-                <div className="-col-start-2 row-start-1 text-xs text-muted-foreground tabular-nums">
+                <div className="-col-start-2 row-start-1 type-caption text-muted-foreground tabular-nums">
                   {items ? (
                     <AccordionTrigger inline>
-                      <span className="text-xs font-normal" aria-live="polite">
+                      <span className="type-caption" aria-live="polite">
                         <span className="sr-only">
                           {m.matching_items_label({ label: target.name })}
                         </span>
@@ -130,37 +141,24 @@ export function VignetteRequirements({ requirements }: { requirements: Requireme
               )}
             </div>
           );
-          if (target.kind === "item" || !items)
-            return (
-              <div id={anchor} key={anchor} className="not-last:border-b">
-                {row}
-              </div>
-            );
+          if (target.kind === "item" || !items) return row;
           return (
-            <AccordionItem key={anchor} id={anchor} value={anchor}>
+            <AccordionItem key={anchor} value={anchor}>
               {row}
               <AccordionContent>
-                {items.length ? (
-                  <ul
-                    aria-label={m.matching_items_label({ label: target.name })}
-                    className={relationGrid.compact}
-                  >
-                    {items.map((item) => (
-                      <li key={item.id} className="min-w-0">
-                        <PlacementItem item={item} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    {m.list_no_matches({ title: m.search_item() })}
-                  </p>
-                )}
+                <CandidateList
+                  anchor={anchor}
+                  label={m.matching_items_label({ label: target.name })}
+                  items={items}
+                  searching={Boolean(search)}
+                  empty={empty}
+                  renderItem={(item) => <PlacementItem item={item} />}
+                />
               </AccordionContent>
             </AccordionItem>
           );
         })}
       </Accordion>
-    </div>
+    </CandidatePanel>
   );
 }

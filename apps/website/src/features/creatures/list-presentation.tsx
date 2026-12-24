@@ -2,7 +2,7 @@ import { sortOptions } from "./search";
 import { m } from "@/paraglide/messages.js";
 import { BugIcon, LayersIcon } from "lucide-react";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
-import { collectionDisplayPresentation } from "@/features/omnidex/display/collection-display-card";
+import { wideCardPresentation } from "@/features/wiki-pages/list-page/wide-card";
 import { itemDisplayPresentation } from "@/features/omnidex/display/item-display-card";
 import type { View } from "./search";
 
@@ -12,21 +12,12 @@ export const tabs = (): PageTab<"items" | "series">[] => [
   { value: "series", label: m.creature_series(), icon: <LayersIcon /> },
 ];
 export function listPresentation(view: View) {
-  const entry = {
-    items: {
-      searchLabel: m.creature_search_name(),
-      placeholder: m.creature_query_placeholder(),
-    },
-    series: {
-      searchLabel: m.series_search_name(),
-      placeholder: m.series_query_placeholder(),
-    },
-  }[view];
+  const searchLabel = view === "items" ? m.creature_search_name() : m.series_search_name();
   return {
     title: title(),
     tabs: tabs(),
     options: sortOptions(view),
-    ...entry,
-    ...(view === "items" ? itemDisplayPresentation() : collectionDisplayPresentation),
+    searchLabel,
+    ...(view === "items" ? itemDisplayPresentation() : wideCardPresentation),
   };
 }

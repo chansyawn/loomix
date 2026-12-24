@@ -1,0 +1,99 @@
+.sky {
+  --sky-ink: #fff2d2;
+  --sky-gate: #b9f3dc;
+  --sky-mark: #ffdc7c;
+  --muted-foreground: var(--sky-ink);
+  --ring: var(--sky-mark);
+  --control-hover: #56667c;
+  --control-pressed: #64738a;
+  color: var(--sky-ink);
+  background:
+    url("../../assets/starsea/stars.svg") center / 420px 320px repeat,
+    radial-gradient(#f4d89513 0.9px, transparent 1.1px) 0 0 / 1.1875rem 1.1875rem,
+    radial-gradient(ellipse at 30% 77%, #465974, transparent 78%),
+    #303e5b;
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  --stitch-color: #f9db9c52;
+  border-radius: 1.25rem 1rem 1.3125rem 1.125rem;
+
+  &::after {
+    outline-width: 1px;
+  }
+}
+
+.chart {
+  filter: url("#starsea-contours");
+}
+
+.marker {
+  --marker-ink: url("#starsea-ink");
+  position: absolute;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+  border-radius: 50%;
+  user-select: none;
+
+  &:not([data-photo]) img {
+    filter: var(--marker-ink);
+  }
+
+  &[data-gate] {
+    color: var(--sky-gate);
+    --marker-ink: url("#starsea-gate");
+  }
+
+  &:is([disabled], [data-inactive]) {
+    opacity: 0.68;
+  }
+
+  &:enabled {
+    cursor: pointer;
+  }
+
+  &:focus-visible {
+    outline-offset: 5px;
+  }
+
+  &:is([data-match], [aria-pressed="true"], :focus-visible, :has(:focus-visible)) {
+    color: var(--sky-mark);
+    --marker-ink: url("#starsea-highlight");
+    z-index: 1;
+  }
+
+  @media (hover: hover) {
+    &:is(:enabled:hover, :has(:enabled:hover)) {
+      color: var(--sky-mark);
+      --marker-ink: url("#starsea-highlight");
+      z-index: 2;
+    }
+  }
+
+  &[aria-pressed="true"] {
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      background: var(--sky-mark);
+      mask: url("../../assets/starsea/selection.svg") center / 100% 100% no-repeat;
+    }
+
+    & .label {
+      --fill: #ffdd8d;
+      --shape-radius: 0.375rem;
+      color: #49351e;
+      font-weight: 700;
+      text-shadow: none;
+    }
+  }
+}
+
+.label {
+  position: absolute;
+  text-shadow: 0 0 3px #354766;
+}

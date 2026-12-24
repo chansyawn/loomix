@@ -4,7 +4,7 @@ import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-pag
 import { omnidexRelationEntry } from "@/features/omnidex/entry-detail/relation-fields";
 import { vignetteRequirementsAnchor } from "@/features/omnidex/entry-location";
 import { textField, quantityField } from "@/features/wiki-pages/detail-page/field-model";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { DetailPhoto } from "@/features/wiki-pages/detail-page/artwork";
 import { VignetteRequirements } from "./requirements";
 import { VignettePlacementRules } from "./placement-reference";
 import type { VignetteDetail } from "./view";
@@ -27,15 +27,7 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
   return (
     <DetailPage
       imageAspect="aspect-2/1"
-      image={
-        <ResourceImage
-          image={entry.image}
-          alt={entry.name}
-          variant="cover"
-          eager
-          className="aspect-2/1"
-        />
-      }
+      image={<DetailPhoto image={entry.image} alt={entry.name} />}
       title={entry.name}
       titleMetadata={
         <DetailTitleMetadata category={m.nav_vignettes()}>
@@ -45,10 +37,7 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
       fieldGroups={[
         {
           title: m.basic_info(),
-          fields: [
-            quantityField(m.size(), entry.size),
-            { ...textField(m.terrain(), entry.terrain), width: "compact" },
-          ],
+          fields: [quantityField(m.size(), entry.size), textField(m.terrain(), entry.terrain)],
         },
         {
           title: m.related_entries(),
@@ -58,13 +47,14 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
               label: m.related_neighbor(),
               value: entry.neighbor ? <NeighborAvatars neighbors={[entry.neighbor]} /> : null,
               anchor: "related-neighbors",
+              highlightAnchor: true,
             },
             {
               kind: "entries",
               label: m.related_creature(),
-              width: "normal",
               value: entry.creature ? [omnidexRelationEntry(entry.creature)] : [],
               anchor: "related-creatures",
+              highlightAnchor: true,
             },
           ],
         },

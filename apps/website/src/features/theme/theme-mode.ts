@@ -35,6 +35,7 @@ export const themeModeScript = `
     }
   } catch {}
   const root = document.documentElement;
+  root.dataset.themeMode = mode;
   root.classList.toggle(
     "dark",
     mode === "dark" || (mode === "system" && matchMedia(${JSON.stringify(systemDarkQuery)}).matches)
@@ -54,6 +55,7 @@ export function isThemeMode(value: unknown): value is (typeof themeModes)[number
 function applyThemeMode(systemIsDark: boolean) {
   const mode = themeMode.getSnapshot();
   const root = document.documentElement;
+  root.dataset.themeMode = mode;
   root.classList.toggle("dark", mode === "dark" || (mode === "system" && systemIsDark));
   const styles = getComputedStyle(root);
   for (const meta of document.querySelectorAll<HTMLMetaElement>(themeColorSelector)) {

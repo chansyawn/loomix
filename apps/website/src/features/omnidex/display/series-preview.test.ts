@@ -1,10 +1,26 @@
 import { describe, expect, it } from "vite-plus/test";
-import { seriesPreview } from "./series-preview";
+import { seriesCardImages, seriesPreview } from "./series-preview";
 
 const items = Array.from({ length: 8 }, (_, index) => ({
   id: index + 1,
   image: index === 1 ? null : `image-${index}`,
 }));
+
+describe("系列卡片贴纸", () => {
+  it("封面居中，按成员顺序补足三张不同的图", () => {
+    expect(seriesCardImages("rose", [null, "pink", "rose", "pink", "red", "blue"])).toEqual([
+      "rose",
+      "pink",
+      "red",
+    ]);
+  });
+
+  it("没有封面时使用首个有图的成员，不重复少量图片", () => {
+    expect(seriesCardImages(null, [undefined, "one", null, "two", "one"])).toEqual(["one", "two"]);
+    expect(seriesCardImages("cover")).toEqual(["cover"]);
+    expect(seriesCardImages(null, [null, undefined])).toEqual([]);
+  });
+});
 
 describe("系列图片预览", () => {
   it("按成员顺序选取前六个有图成员，跳过缺失条目", () => {

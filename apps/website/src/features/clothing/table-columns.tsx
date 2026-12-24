@@ -1,84 +1,77 @@
 import { m } from "@/paraglide/messages.js";
-import { displayValues } from "@/features/omnidex/display/display-values";
+import type { CollectionMembers } from "@/features/omnidex/data/membership";
+import {
+  collectionMembersColumn,
+  memberCountColumn,
+  membershipColumn,
+} from "@/features/omnidex/collection-columns";
+import { omnidexNameColumn } from "@/features/omnidex/table-columns";
+import type { ResourceState } from "@/features/resources/use-resource";
+import {
+  numericColumn,
+  textColumn,
+  textListColumn,
+  type ListColumn,
+} from "@/features/wiki-pages/list-page/table-columns";
 import type { ClothingOutfit } from "./model";
 import { formatNeighborOutfitBodyTypes } from "./neighbor-outfit/presentation";
-import { recordColumns, MembershipCell } from "@/features/omnidex/table-columns";
-import { numericColumn, textColumn } from "@/features/wiki-pages/list-page/table-columns";
-import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
-import { indexMembership } from "@/features/omnidex/data/membership";
 import type { View } from "./search";
 import type { ClothingRow } from "./data";
 
 export function clothingTableColumns(
   view: View,
   groups: ClothingOutfit[] = [],
+  members?: ResourceState<CollectionMembers>,
 ): ListColumn<ClothingRow>[] {
-  const common = recordColumns<ClothingRow>();
+  const name = omnidexNameColumn<ClothingRow>();
   if (view === "outfits")
     return [
-      ...common,
-
-      numericColumn("members", m.label_about_members(), 128, (record) =>
-        "componentIds" in record && record.componentIds !== null
-          ? String(record.componentIds.length)
-          : null,
-      ),
+      name,
+      memberCountColumn((row) => ("componentIds" in row ? row.componentIds?.length : null)),
+      collectionMembersColumn("clothing", members),
     ];
   if (view === "appearances")
     return [
-      ...common,
-      textColumn("category", m.category(), 160, (row) =>
-        "classificationTags" in row ? displayValues(row.classificationTags) : null,
+      name,
+      textListColumn("category", m.category(), "relation", (row) =>
+        "classificationTags" in row ? row.classificationTags : null,
       ),
-      textColumn("description", m.label_description(), 320, (record) => record.description),
+      textColumn("description", m.label_description(), "long", (row) => row.description),
     ];
   if (view === "neighborOutfit")
     return [
-      ...common,
-      textColumn("category", m.outfit_slot(), 112, (record) =>
-        "slotName" in record ? record.slotName : null,
+      name,
+      textColumn("category", m.outfit_slot(), "attribute", (row) =>
+        "slotName" in row ? row.slotName : null,
       ),
-      textColumn("bodyTypes", m.body_types(), 176, (record) =>
-        "bodyTypes" in record ? formatNeighborOutfitBodyTypes(record.bodyTypes) : null,
+      textColumn("bodyTypes", m.body_types(), "relation", (row) =>
+        "bodyTypes" in row ? formatNeighborOutfitBodyTypes(row.bodyTypes) : null,
       ),
-      numericColumn("price", m.purchase_offer(), 176, (record) =>
-        "priceLabel" in record ? record.priceLabel : null,
+      numericColumn("price", m.purchase_offer(), "relation", (row) =>
+        "priceLabel" in row ? row.priceLabel : null,
       ),
     ];
   if (view === "toolSkins")
     return [
-      ...common,
-      textColumn("acquisition", m.acquisition(), 320, (record) =>
-        "acquisitionHints" in record ? displayValues(record.acquisitionHints) : null,
+      name,
+      textListColumn("acquisition", m.acquisition(), "long", (row) =>
+        "acquisitionHints" in row ? row.acquisitionHints : null,
       ),
     ];
-  const memberships = indexMembership(groups, (group) => group.componentIds);
-  const complete = groups.every((entry) => entry.componentIds !== null);
   return [
-    ...common,
-    textColumn("category", m.category(), 160, (row) =>
+    name,
+    textColumn("category", m.category(), "attribute", (row) =>
       "classificationTags" in row ? row.classificationTags.at(-1)?.label : null,
     ),
-    textColumn("colors", m.color(), 144, (record) =>
-      "styles" in record ? displayValues(record.colors) : null,
+    textListColumn("colors", m.color(), "attribute", (row) =>
+      "colors" in row ? row.colors : null,
     ),
-    textColumn("materialTags", m.material(), 144, (record) =>
-      "styles" in record ? displayValues(record.materialTags) : null,
+    textListColumn("materialTags", m.material(), "attribute", (row) =>
+      "materialTags" in row ? row.materialTags : null,
     ),
-    textColumn("styles", m.style(), 144, (record) =>
-      "styles" in record ? displayValues(record.styles) : null,
+    textListColumn("styles", m.style(), "attribute", (row) =>
+      "styles" in row ? row.styles : null,
     ),
-    {
-      id: "outfits",
-      header: m.belongs_to_outfit(),
-      width: 240,
-      cell: (record) => (
-        <MembershipCell
-          noun={m.outfit()}
-          groups={memberships.get(record.id) ?? []}
-          complete={complete}
-        />
-      ),
-    },
+    membershipColumn("clothing", groups, (group) => group.componentIds),
   ];
 }

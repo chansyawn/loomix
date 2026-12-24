@@ -1,39 +1,36 @@
-import { textLinkClass } from "@/features/entry-relations/links";
 import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { fertilizerEffects } from "@loomix/schema/fertilizer-blend";
 import { ConceptIcon } from "../display/concept-icon";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import type { FertilizerIcons, projectFertilizerItem } from "@/features/fertilizer/data";
+import { fertilizerSearchFor } from "@/features/fertilizer/search";
 import {
   fertilizerEffectDescriptions,
   fertilizerEffectLabels,
   type Ingredient,
 } from "@/features/fertilizer/model";
 
-export function fertilizerDetailFields(
-  data?: ReturnType<typeof projectFertilizerItem>,
-): DetailField[] {
-  if (!data) return [];
-  const { ingredient, product, icons } = data;
-  const fields: DetailField[] = [];
-  if (ingredient && icons)
-    fields.push({
-      kind: "content",
-      label: m.fertilizer_use(),
-      anchor: "fertilizer",
-      width: "wide",
-      value: <IngredientUses ingredient={ingredient} icons={icons} />,
-    });
+export function fertilizerDetailFields(data?: ReturnType<typeof projectFertilizerItem>) {
+  const { ingredient, product, icons } = data ?? {};
+  const effects: DetailField[] = [];
+  const uses: DetailField[] = [];
   if (product)
-    fields.push({
+    effects.push({
       kind: "text",
       label: m.fertilizer_effects(),
       anchor: "fertilizer-effect",
-      width: "wide",
+      wide: true,
       value: fertilizerEffectDescriptions[product.effect](),
     });
-  return fields;
+  if (ingredient && icons)
+    uses.push({
+      kind: "content",
+      label: m.fertilizer_use(),
+      anchor: "fertilizer",
+      value: <IngredientUses ingredient={ingredient} icons={icons} />,
+    });
+  return { effects, uses };
 }
 
 function IngredientUses({ ingredient, icons }: { ingredient: Ingredient; icons: FertilizerIcons }) {
@@ -47,7 +44,11 @@ function IngredientUses({ ingredient, icons }: { ingredient: Ingredient; icons: 
             {fertilizerEffectLabels[effect]} +{ingredient.effects[effect]}
           </span>
         ))}
-      <Link to="/fertilizer" search={{ itemId: ingredient.itemId }} className={textLinkClass}>
+      <Link
+        to="/fertilizer"
+        search={fertilizerSearchFor([{ itemId: ingredient.itemId, count: 1 }])}
+        className="inline-link"
+      >
         {m.fertilize_with_item()}
       </Link>
     </div>

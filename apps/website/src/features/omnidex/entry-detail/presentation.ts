@@ -8,7 +8,7 @@ import { constructionPresentation } from "@/features/construction/detail";
 import { plantsDetailPresentation } from "@/features/plants/detail-presentation";
 import type { DetailField, DetailPageProps } from "@/features/wiki-pages/detail-page/detail-page";
 
-export type OmnidexDetailPresentation = Pick<DetailPageProps, "image" | "sections"> & {
+export type OmnidexDetailPresentation = Pick<DetailPageProps, "sections"> & {
   classification?: string | null;
   fields?: readonly DetailField[];
   sourceFields?: readonly DetailField[];
@@ -26,7 +26,7 @@ export function omnidexDetailPresentation({
   const tags = overview.detailTags;
   switch (model.category) {
     case "construction":
-      return constructionPresentation(model.detail.record, model.detail.view, model.detail.decals);
+      return constructionPresentation(model.detail.view, model.detail.decals);
     case "furniture":
       return furnitureDetailPresentation(model.detail, tags, cardDetails);
     case "clothing":

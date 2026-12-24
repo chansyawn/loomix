@@ -2,7 +2,6 @@ import { m } from "@/paraglide/messages.js";
 import type { DetailField, DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { addRelationField, memberSection } from "@/features/omnidex/entry-detail/relation-fields";
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
-import { ResourceImage } from "@/features/resources/resource-image";
 import type { PlantsDetail } from "./detail";
 import { SeedGrowthStages } from "./seed-growth";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
@@ -29,9 +28,7 @@ export function seedDetailPresentation(
     detail.relatedPlants,
   );
   if (growth.kind === "crop" && growth.harvestCount !== null)
-    resultFields.unshift(
-      quantityField(m.label_harvest_count(), m.harvest_times({ count: growth.harvestCount })),
-    );
+    resultFields.unshift(quantityField(m.label_harvest_count(), growth.harvestCount));
   const sections: DetailSection[] = [
     {
       id: "plant-growth-heading",
@@ -39,10 +36,17 @@ export function seedDetailPresentation(
       content: <SeedGrowthStages seed={record} />,
     },
   ];
-  if (detail.harvests.length > 1)
+  if (detail.harvests.length > 1) {
+    resultFields.push(
+      quantityField(
+        m.harvestable(),
+        m.variety_count({ count: detail.harvests.length }),
+        "seed-plants",
+      ),
+    );
     sections.push(memberSection("seed-plants", m.harvestable(), detail.harvests));
+  }
   return {
-    image: <ResourceImage image={record.image} alt={record.name} eager />,
     classification: m.seeds(),
     resultFields,
     relatedFields,

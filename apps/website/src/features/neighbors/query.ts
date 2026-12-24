@@ -6,8 +6,9 @@ export function queryNeighbors(
   data: NeighborsData,
   search: Pick<NeighborsSearch, "q" | "galaxy"> & Partial<Pick<NeighborsSearch, "sort">>,
 ) {
-  const galaxy = data.galaxies.find((option) => option.value === search.galaxy);
-  return queryChoices(data.neighbors, search, galaxy?.value ?? "", (neighbor) =>
+  const galaxy = data.galaxies.find((option) => option.value === String(search.galaxy ?? ""));
+  const result = queryChoices(data.neighbors, search, galaxy?.value ?? "", (neighbor) =>
     neighbor.stars.map((star) => String(star.galaxyIndex)),
   );
+  return { ...result, galaxy };
 }

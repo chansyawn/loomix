@@ -1,0 +1,119 @@
+@utility data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+
+  & > :is(thead, tbody) > [data-slot="table-row"] > * {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    &:not(:first-child)::before {
+      inset-inline-start: -1px;
+    }
+  }
+
+  & > thead th {
+    @apply h-11 py-1 whitespace-normal text-muted-foreground;
+    border-bottom: --spacing(1) solid transparent;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+
+    &::before {
+      background: var(--muted);
+    }
+
+    &:first-child::before {
+      @apply rounded-ss-xl rounded-es-lg;
+    }
+
+    &:last-child::before {
+      @apply rounded-se-lg rounded-ee-xl;
+    }
+  }
+
+  & > tbody > :where([data-slot="table-row"]:not(:last-child)) > * {
+    border-bottom: 1px dashed var(--border);
+  }
+
+  & > tbody > [data-slot="table-row"] {
+    &:is(:focus-visible, [data-state="selected"], :has(:focus-visible, [aria-expanded="true"])) {
+      --row-fill: var(--muted);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        --row-fill: var(--muted);
+      }
+    }
+
+    & > *::before {
+      inset-block: 3px;
+      background: var(--row-fill, transparent);
+    }
+
+    & > :first-child::before {
+      @apply rounded-s-sm;
+    }
+
+    & > :last-child::before {
+      @apply rounded-e-sm;
+    }
+  }
+}
+
+@utility comparison-table {
+  & tbody :is(th, td) {
+    @apply h-auto py-3 align-top;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  & [data-slot="table-label"] {
+    display: none;
+  }
+
+  @container table (width < 36rem) {
+    display: block;
+
+    & colgroup {
+      display: none;
+    }
+
+    & thead {
+      @apply sr-only;
+    }
+
+    & tbody {
+      display: block;
+    }
+
+    & tbody tr {
+      @apply grid grid-cols-1 gap-1 border-dashed py-3 first:pt-0 not-last:border-b;
+    }
+
+    & tbody tr > :is(th, td) {
+      @apply border-0 p-0;
+    }
+
+    & tbody [data-slot="table-row"] > :is(th, td)::before {
+      content: none;
+    }
+
+    & tbody td {
+      @apply grid items-start gap-2.5;
+      grid-template-columns: min(5rem, 26cqi) minmax(0, 1fr);
+    }
+
+    & [data-slot="table-label"] {
+      @apply block py-1.5 type-caption text-muted-foreground;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import { cn } from "@/ui/lib/utils";
 import type { CatalogCardKind } from "@loomix/schema/catalog";
 import { CardFaceImage } from "@/features/resources/card-face-image";
 import { DetailFieldList } from "@/features/wiki-pages/detail-page/detail-field-list";
@@ -23,16 +24,7 @@ export function omnidexCardsSection(
     content: (
       <ul className="@container/card-details grid min-w-0 gap-4">
         {cards.map((card) => (
-          <li
-            key={card.id}
-            className="grid min-w-0 items-start gap-3 @min-[26rem]/card-details:grid-cols-[7.5rem_minmax(0,1fr)] @min-[26rem]/card-details:gap-4"
-          >
-            <CardFaceImage
-              face={card.face}
-              className="mx-auto w-full max-w-30 @min-[26rem]/card-details:mx-0"
-            />
-            <CardInformation card={card} detail={details?.[card.id]} />
-          </li>
+          <CardInformation key={card.id} card={card} detail={details?.[card.id]} />
         ))}
       </ul>
     ),
@@ -76,17 +68,34 @@ function CardInformation({ card, detail }: { card: DetailCard; detail?: CardDeta
     });
   }
 
+  const description = card.kind === "appearanceUnlockCard" ? undefined : card.description?.trim();
+  const hasFields = fields.length > 0;
   return (
-    <div className="grid min-w-0 gap-2">
-      <div className="grid min-w-0 gap-1">
-        <h3 className="text-sm font-medium wrap-anywhere">{card.name}</h3>
-        {card.kind !== "appearanceUnlockCard" && card.description?.trim() && (
-          <p className="text-sm/6 wrap-anywhere whitespace-pre-line text-muted-foreground">
-            {card.description}
+    <li
+      className={cn(
+        "grid min-w-0 items-center gap-3 card-panel",
+        description || hasFields
+          ? "grid-cols-[5rem_minmax(0,1fr)] @md/card-details:grid-cols-[7rem_minmax(0,1fr)] @md/card-details:gap-x-4 @md/card-details:gap-y-2"
+          : "grid-cols-[3.5rem_minmax(0,1fr)]",
+      )}
+    >
+      <CardFaceImage
+        face={card.face}
+        className={cn("w-full", hasFields && "@md/card-details:row-span-2")}
+      />
+      <div className={cn("grid min-w-0 gap-1", hasFields && "@md/card-details:self-end")}>
+        <h3 className="type-name wrap-anywhere">{card.name}</h3>
+        {description && (
+          <p className="type-body wrap-anywhere whitespace-pre-line text-muted-foreground">
+            {description}
           </p>
         )}
       </div>
-      {fields.length > 0 && <DetailFieldList fields={fields} />}
-    </div>
+      {hasFields && (
+        <div className="col-span-full min-w-0 @md/card-details:col-span-1 @md/card-details:self-start">
+          <DetailFieldList fields={fields} />
+        </div>
+      )}
+    </li>
   );
 }

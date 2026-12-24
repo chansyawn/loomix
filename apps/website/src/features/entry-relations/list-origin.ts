@@ -1,6 +1,9 @@
 import { defaultParseSearch, type ParsedLocation } from "@tanstack/react-router";
 import { shopIdFromPath, shopLocation, shopsPath } from "@/features/shops/location";
 import { omnidexItem, omnidexNavigation } from "@/features/omnidex/list-navigation";
+import { toolsNavigation } from "@/features/site-shell/tools-navigation";
+
+const originItems = [...omnidexNavigation.items, ...toolsNavigation.items];
 
 export type ListOrigin = { href: string; index: number };
 declare module "@tanstack/react-router" {
@@ -14,7 +17,7 @@ export function listPath(href: string) {
   if (pathname && shopIdFromPath(pathname)) return shopsPath;
   if (pathname === "/neighbors" || pathname === "/starsea" || pathname === "/vignettes")
     return pathname;
-  return omnidexNavigation.items.find((item) => item.to === pathname)?.to;
+  return originItems.find((item) => item.to === pathname)?.to;
 }
 
 export function listOrigin(location: ParsedLocation): ListOrigin | undefined {

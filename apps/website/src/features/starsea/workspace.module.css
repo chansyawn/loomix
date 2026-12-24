@@ -1,0 +1,65 @@
+.workspace {
+  --map-height: clamp(21rem, 50svh, 28rem);
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.canvas {
+  height: var(--map-height);
+}
+
+.directory {
+  max-height: 20rem;
+}
+
+.preview {
+  border-block-style: dashed;
+  border-block-width: 0 1px;
+  padding-block-end: 0.75rem;
+}
+
+@container page (width < 42rem) {
+  .switchableHeading {
+    display: none;
+  }
+
+  .pendingPanel {
+    height: 12rem;
+  }
+}
+
+@container page (width >= 42rem) {
+  .workspace {
+    --map-height: clamp(32rem, 100svh - 15rem, 44rem);
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
+
+  .regionPicker {
+    display: none;
+  }
+
+  .panel {
+    max-height: var(--map-height);
+  }
+
+  .directory {
+    max-height: none;
+  }
+
+  .preview {
+    order: 1;
+    border-block-width: 1px 0;
+    padding-block: 0.75rem 0;
+  }
+
+  .previewHeader {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .previewPhoto {
+    width: 100%;
+  }
+}

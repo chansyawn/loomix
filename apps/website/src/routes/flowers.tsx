@@ -5,6 +5,7 @@ import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { loadFlowerBreeding } from "@/features/flowers/data";
 import { FlowersPage } from "@/features/flowers/page";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
+import { toolNavigation } from "@/features/wiki-pages/tool-navigation";
 import { Skeleton } from "@/ui/components/skeleton";
 import { flowersSearchSchema } from "@/features/flowers/search";
 import { staticPageHead } from "@/features/site-seo/head";
@@ -18,9 +19,15 @@ export const Route = createFileRoute("/flowers")({
       <span role="status" className="sr-only">
         {m.breeding_loading()}
       </span>
-      <div aria-hidden="true" className="grid gap-4">
-        <Skeleton className="h-8 w-full max-w-lg" />
-        <Skeleton className="h-72" />
+      <div
+        aria-hidden="true"
+        className="grid gap-4 @3xl/page:grid-cols-[17rem_minmax(0,1fr)] @3xl/page:gap-6"
+      >
+        <Skeleton className="h-56 @3xl/page:h-96" />
+        <div className="grid content-start gap-4">
+          <Skeleton className="h-8 w-full max-w-lg" />
+          <Skeleton className="h-72" />
+        </div>
       </div>
     </PageFrame>
   ),
@@ -36,9 +43,8 @@ function FlowersRoute() {
     <FlowersPage
       series={series}
       selectedId={search.series}
-      onSelect={(id) =>
-        void navigate({ search: { series: id }, replace: true, resetScroll: false })
-      }
+      targetId={search.target}
+      onSelect={(id, target) => void navigate(toolNavigation({ series: id, target }))}
     />
   );
 }

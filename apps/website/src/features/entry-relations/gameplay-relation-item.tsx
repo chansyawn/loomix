@@ -2,191 +2,196 @@ import { m } from "@/paraglide/messages.js";
 import type { LinkComponentProps } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { Item, ItemActions } from "@/ui/components/item";
+import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { cn } from "@/ui/lib/utils";
-import { EntryLink, textLinkClass } from "./links";
+import { EntryLink } from "./links";
+import { ItemSticker } from "@/features/omnidex/display/item-sticker";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { rarityNames, RarityThumbnail } from "@/features/omnidex/display/rarity";
+import { rarityNames } from "@/features/omnidex/display/rarity";
 
-type RelationItemMedia = string | null | ReactElement;
-
-export type RelationGridEntry = Pick<
-  RelationItemContentProps,
-  "name" | "media" | "thumbnailSize" | "rarity" | "metric"
-> & {
-  key: number;
-  group?: { id: number; label: string | null } | null;
-  aliases?: string[];
-  destination?: LinkComponentProps<"a">;
-  quantity?: number;
+const thumbnailSizes = {
+  primary: "size-10",
+  row: "size-8",
+  inline: "size-6",
 };
 
-type RelationItemContentProps = {
+type RelationLayout = keyof typeof thumbnailSizes;
+type RelationLines = 1 | 2 | "all";
+
+type RelationContentProps = {
   name: string;
-  media?: RelationItemMedia;
+  media?: string | null | ReactElement;
   thumbnailSize?: "default" | "wide";
   note?: string;
-  metric?: { value: number; label: string };
+  quantity?: number;
   rarity?: number | null;
 };
 
-const labelClasses = {
-  default: "line-clamp-2 text-sm/4 wrap-anywhere",
-  inline: "truncate",
-  table: "truncate font-medium",
-};
-
-const thumbnailClasses = {
-  default: "size-8",
-  inline: "size-6",
-  table: "size-10",
+type RelationItemProps = RelationContentProps & {
+  layout?: RelationLayout;
+  destination?: LinkComponentProps<"a">;
+  lines?: RelationLines;
+  trailing?: ReactElement;
 };
 
 export function GameplayRelationItem({
   destination,
-  variant = "default",
+  layout = "row",
+  lines: lineLimit,
   trailing,
-  quantity,
-  ...contentProps
-}: RelationItemContentProps & {
-  destination?: LinkComponentProps<"a">;
-  variant?: "default" | "inline" | "table";
-  trailing?: ReactElement;
-  quantity?: number;
-}) {
+  ...props
+}: RelationItemProps) {
+  const lines =
+    lineLimit ?? (layout === "primary" || (layout === "row" && !props.note) ? 2 : "all");
   const content = (
-    <>
-      <RelationItemContent {...contentProps} layout={variant} />
-      {quantity !== undefined && <RelationQuantity value={quantity} />}
-    </>
+    <RelationContent {...props} layout={layout} lines={lines} linked={!!destination} />
   );
-  if (variant === "default" && !trailing) {
-    return (
+  const className = cn(
+    "min-w-0 items-center rounded-md",
+    layout === "inline"
+      ? "inline-flex min-h-6 w-fit max-w-full gap-1.5 wrap-anywhere"
+      : "flex gap-2.5 @max-lg:gap-1.5",
+  );
+  const entry =
+    layout === "row" ? (
       <Item
         size="xs"
-        variant="muted"
-        render={destination && <EntryLink {...destination} className="group/relation-link" />}
-        className="h-full min-w-0 flex-nowrap"
+        render={destination && <EntryLink {...destination} />}
+        data-static-entry={!destination || undefined}
+        className="h-full min-w-0 flex-1 flex-nowrap"
       >
         {content}
       </Item>
+    ) : destination ? (
+      <EntryLink {...destination} className={cn(className, "focus-visible:control-focus")}>
+        {content}
+      </EntryLink>
+    ) : (
+      <span data-static-entry="" className={className}>
+        {content}
+      </span>
     );
-  }
-
-  const inlineClass =
-    "inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5 text-sm/6 whitespace-nowrap";
-  const mainClass =
-    variant === "table"
-      ? "flex min-w-0 items-center gap-3 rounded-md"
-      : variant === "inline"
-        ? cn(inlineClass, "rounded-md")
-        : "flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md";
-  const main = destination ? (
-    <EntryLink
-      {...destination}
-      className={cn(
-        mainClass,
-        contentProps.media === undefined && textLinkClass,
-        "group/relation-link outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      )}
-    >
-      {content}
-    </EntryLink>
-  ) : (
-    <div className={mainClass}>{content}</div>
-  );
-
+  const main = destination && lines !== "all" ? <OverflowTooltip>{entry}</OverflowTooltip> : entry;
   if (!trailing) return main;
-  const row = (
-    <>
+  return (
+    <div className={cn("flex min-w-0 items-center gap-2", layout === "row" && "h-full pe-2")}>
       {main}
       <ItemActions className="max-w-1/2 min-w-0 shrink-0">{trailing}</ItemActions>
-    </>
-  );
-  return variant === "default" ? (
-    <Item size="xs" variant="muted" className="h-full min-w-0 flex-nowrap">
-      {row}
-    </Item>
-  ) : (
-    <div className={inlineClass}>{row}</div>
+    </div>
   );
 }
 
 export function RelationQuantity({ value }: { value: number }) {
   const label = `×${value}`;
   return (
-    <span className="shrink-0 text-xs font-medium whitespace-nowrap tabular-nums" title={label}>
+    <span className="shrink-0 type-caption whitespace-nowrap tabular-nums" title={label}>
       {label}
     </span>
   );
 }
 
-export function RelationItemContent({
-  name,
+function RelationThumbnail({
   media,
-  thumbnailSize = "default",
-  note,
-  metric,
+  thumbnailSize,
   rarity,
   layout,
-}: RelationItemContentProps & { layout: keyof typeof labelClasses }) {
-  const wide = thumbnailSize === "wide";
-  const size = wide ? (layout === "default" ? "h-8 w-16" : "h-6 w-12") : thumbnailClasses[layout];
-  const image =
-    typeof media === "string" || media === null ? (
-      <ResourceImage image={media} alt="" variant="thumbnail" className="aspect-auto size-full" />
-    ) : (
-      media
+}: Pick<RelationContentProps, "media" | "thumbnailSize" | "rarity"> & { layout: RelationLayout }) {
+  if (media === undefined) return null;
+  if (thumbnailSize === "wide") {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn(
+          "grid shrink-0 place-items-center",
+          layout === "row" ? "h-8 w-16" : "h-6 w-12",
+        )}
+      >
+        {typeof media === "string" || media === null ? (
+          <ResourceImage
+            image={media}
+            alt=""
+            variant="thumbnail"
+            className="aspect-auto size-full photo-mask"
+          />
+        ) : (
+          media
+        )}
+      </span>
     );
+  }
+  return (
+    <ItemSticker
+      item={{ image: media, rarity }}
+      variant={layout === "row" ? "sticker" : "thumbnail"}
+      className={thumbnailSizes[layout]}
+    />
+  );
+}
+
+function RelationContent({
+  name,
+  media,
+  thumbnailSize,
+  note,
+  quantity,
+  rarity,
+  layout,
+  lines,
+  linked,
+}: RelationContentProps & { layout: RelationLayout; lines: RelationLines; linked: boolean }) {
   const rarityName = rarity == null ? undefined : rarityNames[rarity]();
-  const rarityLabel = rarityName ? m.rarity_label({ rarity: rarityName }) : undefined;
-  const label = (
+  const inline = layout === "inline";
+  const caption =
+    note ?? (layout === "primary" && thumbnailSize === "wide" ? rarityName : undefined);
+  const description = caption && (
     <span
-      className={cn(
-        "min-w-0 flex-1",
-        layout === "default" && (note || metric) ? "text-sm/4 wrap-anywhere" : labelClasses[layout],
-      )}
-      title={[name, note, rarityLabel].filter(Boolean).join(" · ")}
+      aria-hidden={note === undefined}
+      className={cn("type-caption text-muted-foreground tabular-nums", !inline && "block")}
     >
-      <span className="group-hover/relation-link:underline">{name}</span>
-      {note && (
-        <>
-          {" "}
-          <span className={cn("text-xs text-muted-foreground", layout === "default" && "block")}>
-            {note}
-          </span>
-        </>
+      {layout === "primary" && lines !== "all" ? (
+        <OverflowText lines={1}>{caption}</OverflowText>
+      ) : (
+        caption
       )}
     </span>
   );
+  const label = (
+    <>
+      {linked ? (
+        <span className={cn("link-label", (inline || media === undefined) && "link-underline")}>
+          {name}
+        </span>
+      ) : (
+        name
+      )}
+      {inline && note && <> {description}</>}
+    </>
+  );
   return (
     <>
-      {media !== undefined &&
-        (!wide && rarity !== undefined ? (
-          <RarityThumbnail
-            rarity={rarity}
-            className={cn(size, layout === "table" ? "p-0.75" : "p-0.5")}
-          >
-            {image}
-          </RarityThumbnail>
+      <RelationThumbnail
+        media={media}
+        thumbnailSize={thumbnailSize}
+        rarity={rarity}
+        layout={layout}
+      />
+      <span
+        className={cn(
+          "min-w-0 flex-1 wrap-anywhere hyphens-auto whitespace-normal",
+          layout === "primary" ? "type-name text-balance" : "type-body",
+        )}
+      >
+        {lines === "all" ? (
+          label
         ) : (
-          <span
-            aria-hidden="true"
-            className={cn("grid shrink-0 place-items-center overflow-hidden rounded-md", size)}
-          >
-            {image}
-          </span>
-        ))}
-      {label}
-      {metric && (
-        <span
-          className="ml-auto shrink-0 text-sm text-muted-foreground tabular-nums"
-          title={metric.label}
-        >
-          <span aria-hidden="true">{metric.value}</span>
-          <span className="sr-only">{metric.label}</span>
-        </span>
-      )}
-      {rarityLabel && <span className="sr-only">{rarityLabel}</span>}
+          <OverflowText lines={lines} fullText={inline && note ? `${name} · ${note}` : name}>
+            {label}
+          </OverflowText>
+        )}
+        {!inline && description}
+      </span>
+      {quantity !== undefined && <RelationQuantity value={quantity} />}
+      {rarityName && <span className="sr-only">{m.rarity_label({ rarity: rarityName })}</span>}
     </>
   );
 }

@@ -70,7 +70,7 @@ export const Route = createFileRoute("/omnidex_/$id")({
     <PageNotFound
       title={m.missing_omnidex_entry()}
       action={
-        <Button nativeButton={false} render={<EntryReturnLink />}>
+        <Button variant="primary" nativeButton={false} render={<EntryReturnLink />}>
           {m.back_to_omnidex()}
         </Button>
       }

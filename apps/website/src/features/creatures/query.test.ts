@@ -179,7 +179,9 @@ describe("creature catalog", () => {
   it("matches individual seasons and includes year-round creatures", () => {
     expect(ids(search({ seasons: ["Spring"] }).rows)).toEqual([1, 2, 3]);
     expect(ids(search({ seasons: ["Summer"] }).rows)).toEqual([1, 2, 5]);
-    expect(ids(search({ seasons: ["Autumn"] }).rows)).toEqual([2]);
+    const absent = search({ seasons: ["Autumn"] });
+    expect(absent.query.seasons).toEqual([]);
+    expect(ids(absent.rows)).toEqual(ids(items));
     expect(ids(search({ seasons: ["AllSeason"] }).rows)).toEqual([2]);
     expect(ids(search({ seasons: ["Summer", "Winter"] }).rows)).toEqual([1, 2, 3, 5]);
   });

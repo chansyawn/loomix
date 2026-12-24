@@ -36,10 +36,9 @@ export const gameplayUseLabels = {
   },
 };
 export type GameplayUseCategory = keyof typeof gameplayUseLabels;
-export const gameplayUsesSectionId = "gameplay-uses";
 
 export function gameplayUseSectionId(category: GameplayUseCategory) {
-  return `${gameplayUsesSectionId}-${category}`;
+  return `gameplay-uses-${category}`;
 }
 
 function omnidexUse(entry: EntrySummary, hash: string, quantity?: number): GameplayUse {

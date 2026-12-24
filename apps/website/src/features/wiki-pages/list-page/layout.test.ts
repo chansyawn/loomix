@@ -1,26 +1,26 @@
 import { expect, test } from "vite-plus/test";
-import { layouts, listNavigation, shouldResetListScroll, type ListLayout } from "./layout";
+import { listNavigation, type ListLayout } from "./layout";
 
-test("路由根据目标布局决定是否重置页面滚动", () => {
-  const current: { layout: ListLayout } = { layout: "table" };
-  const grid = listNavigation(layouts.omnidex, current, () => ({ layout: "grid" }), true);
-  expect(grid.resetScroll).toBe(true);
-  expect(grid.replace).toBe(true);
-  expect(listNavigation(layouts.omnidex, { layout: "grid" }, current).resetScroll).toBe(false);
+test("切换布局替换历史记录并回到页首", () => {
+  for (const layout of ["grid", "table"] as const) {
+    const current: { layout: ListLayout } = { layout };
+    const next = layout === "grid" ? "table" : "grid";
+    expect(listNavigation(current, { layout: next })).toMatchObject({
+      replace: true,
+      resetScroll: true,
+    });
+  }
 });
 
-test("万象收藏共享布局，独立功能不受影响，显式布局不写入偏好", () => {
-  layouts.omnidex.set("table");
-  try {
-    expect(shouldResetListScroll(layouts.omnidex)).toBe(false);
-    expect(shouldResetListScroll(layouts.omnidex, "grid")).toBe(true);
-    expect(layouts.omnidex.getSnapshot()).toBe("table");
-    for (const group of ["neighbors", "vignettes"] as const) {
-      expect(shouldResetListScroll(layouts[group])).toBe(true);
-      expect(shouldResetListScroll(layouts[group], "table")).toBe(false);
-      expect(layouts[group].getSnapshot()).toBe("grid");
-    }
-  } finally {
-    layouts.omnidex.reset();
-  }
+test("同一布局内表格自行管理滚动，连续输入替换历史记录", () => {
+  const table = { layout: "table", q: "" };
+  const grid = { layout: "grid", q: "" };
+  expect(listNavigation(table, { ...table, q: "花" })).toMatchObject({
+    replace: false,
+    resetScroll: false,
+  });
+  expect(listNavigation(grid, { ...grid, q: "花" }, true)).toMatchObject({
+    replace: true,
+    resetScroll: true,
+  });
 });

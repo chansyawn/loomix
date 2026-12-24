@@ -1,13 +1,8 @@
 import { m } from "@/paraglide/messages.js";
+import { useHydrated } from "@tanstack/react-router";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
-import { Button } from "@/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/ui/components/dropdown-menu";
+import { SidebarToolMenu } from "@/features/site-shell/sidebar-tool-menu";
+import { DropdownMenuRadioGroup, DropdownMenuRadioItem } from "@/ui/components/dropdown-menu";
 import { usePreference } from "@/lib/use-preference";
 import { isThemeMode, themeMode, themeModes } from "./theme-mode";
 
@@ -19,37 +14,39 @@ const options = {
 
 export function ThemeModeButton() {
   const [mode, setThemeMode] = usePreference(themeMode);
-  const { label, icon: CurrentIcon } = options[mode];
-  const accessibleLabel = `${m.appearance()} · ${label()}`;
-
+  const hydrated = useHydrated();
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger
-        aria-label={accessibleLabel}
-        title={accessibleLabel}
-        render={<Button variant="ghost" size="icon" />}
+    <SidebarToolMenu
+      label={m.appearance()}
+      value={hydrated ? options[mode].label() : undefined}
+      icon={
+        <>
+          <SunIcon aria-hidden="true" className="hidden in-data-[theme-mode=light]:block" />
+          <MoonIcon aria-hidden="true" className="hidden in-data-[theme-mode=dark]:block" />
+          <MonitorIcon
+            aria-hidden="true"
+            className="in-data-[theme-mode=dark]:hidden in-data-[theme-mode=light]:hidden"
+          />
+        </>
+      }
+    >
+      <DropdownMenuRadioGroup
+        aria-label={m.appearance()}
+        value={mode}
+        onValueChange={(value: unknown) => {
+          if (isThemeMode(value)) setThemeMode(value);
+        }}
       >
-        <CurrentIcon aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start">
-        <DropdownMenuRadioGroup
-          aria-label={m.appearance()}
-          value={mode}
-          onValueChange={(value: unknown) => {
-            if (isThemeMode(value)) setThemeMode(value);
-          }}
-        >
-          {themeModes.map((value) => {
-            const { icon: Icon, label } = options[value];
-            return (
-              <DropdownMenuRadioItem key={value} value={value} closeOnClick>
-                <Icon aria-hidden="true" />
-                {label()}
-              </DropdownMenuRadioItem>
-            );
-          })}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        {themeModes.map((value) => {
+          const { icon: Icon, label } = options[value];
+          return (
+            <DropdownMenuRadioItem key={value} value={value} closeOnClick>
+              <Icon aria-hidden="true" />
+              {label()}
+            </DropdownMenuRadioItem>
+          );
+        })}
+      </DropdownMenuRadioGroup>
+    </SidebarToolMenu>
   );
 }

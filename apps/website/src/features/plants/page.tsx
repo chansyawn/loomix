@@ -3,13 +3,14 @@ import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
 import { PlantsCard, PlantSeriesCard } from "./card";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
+import { useResource } from "@/features/resources/use-resource";
+import { loadPlantSeriesPreviews } from "./series-preview";
 import { queryPlants } from "./query";
 import { emptyQuery } from "./search";
 import type { PlantsSearch } from "./search";
 import { plantsTableColumns } from "./table-columns";
 import { listPresentation } from "./list-presentation";
-
-type SearchUpdate = PlantsSearch | ((previous: PlantsSearch) => PlantsSearch);
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 
 export function PlantsPage({
   data,
@@ -18,15 +19,18 @@ export function PlantsPage({
 }: {
   data: PlantsTab;
   search: PlantsSearch;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onSearchChange: ListSearchChange<PlantsSearch>;
 }) {
+  const previews = useResource(
+    data.view === "series" && search.layout === "grid" ? loadPlantSeriesPreviews : undefined,
+  );
   return (
     <OmnidexList
       presentation={listPresentation(search.view)}
       search={search}
       onSearchChange={onSearchChange}
       emptyQuery={emptyQuery}
-      count={(view) => data.viewCounts[view]}
+      hasEntries={data.rows.length > 0}
       result={queryPlants(data, search)}
       columns={plantsTableColumns(search.view, data)}
       renderCard={(row) => {
@@ -45,7 +49,8 @@ export function PlantsPage({
           );
         if ("stockCategory" in row || "classificationTags" in row)
           return <PlantsCard item={row} showHarvest={search.sort.startsWith("harvestCount-")} />;
-        return <PlantSeriesCard series={row} />;
+        const images = previews?.status === "ready" ? previews.value.get(row.id) : undefined;
+        return <PlantSeriesCard series={row} images={images} />;
       }}
     />
   );

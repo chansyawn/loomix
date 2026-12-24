@@ -1,17 +1,41 @@
 import { deLocalizeUrl, localizeUrl } from "@/paraglide/runtime.js";
 import { getClient, tanstackRouterBrowserTracingIntegration } from "@sentry/tanstackstart-react";
-import { createRouter as createTanStackRouter } from "@tanstack/react-router";
+import {
+  createRoute,
+  createRouter as createTanStackRouter,
+  lazyRouteComponent,
+} from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { designPath } from "@/features/dev/navigation";
 import { monitoringPath } from "@/features/monitoring/path";
 import { markResourcePhase } from "@/features/monitoring/trace-resource";
 import { prepareRouteSearch } from "@/features/name-search/matcher";
 import { hydratePageViews } from "@/features/resources/page-view";
-import { tableScrollSelector, pageScrollSelector } from "@/features/site-shell/page-scroll";
+import { pageScrollSelector } from "@/features/site-shell/page-scroll";
+import { m } from "@/paraglide/messages.js";
 import { routeTree } from "./routeTree.gen";
+
+if (import.meta.env.DEV) {
+  const design = createRoute({
+    getParentRoute: () => routeTree,
+    path: designPath,
+    validateSearch: z.object({
+      section: z.enum(["components", "patterns"]).optional().catch(undefined),
+    }),
+    head: () => ({ meta: [{ title: m.design_system() }, { name: "robots", content: "noindex" }] }),
+    component: lazyRouteComponent(() => import("./features/dev/design/page"), "DesignPage"),
+  });
+  const children = Object.values(routeTree.children ?? {}).filter(
+    (child) => child.options.path !== designPath,
+  );
+  routeTree.addChildren([...children, design]);
+}
 
 export function getRouter() {
   const router = createTanStackRouter({
     routeTree,
+    search: { strict: true },
     hydrate: async () => {
       await Promise.all([prepareRouteSearch(router.state), hydratePageViews()]);
     },
@@ -25,7 +49,7 @@ export function getRouter() {
       }
     }),
     scrollRestoration: true,
-    scrollToTopSelectors: [pageScrollSelector, tableScrollSelector],
+    scrollToTopSelectors: [pageScrollSelector],
     defaultPreload: "intent",
     defaultStaleTime: Infinity,
     defaultPreloadStaleTime: Infinity,

@@ -1,7 +1,6 @@
 import { m } from "@/paraglide/messages.js";
-import { ArrowRightIcon } from "lucide-react";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
-import { relatedItemLocation } from "@/features/omnidex/entry-location";
+import { DetailSequence } from "@/features/wiki-pages/detail-page/sequence";
+import { MaterialList } from "@/features/entry-relations/material-list";
 import type { NeighborDetail } from "./data";
 import { ResourceImage } from "@/features/resources/resource-image";
 
@@ -12,17 +11,17 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
   return (
     <section
       aria-label={m.upgrade_requirements()}
-      className="grid items-start gap-4 @min-[26rem]/detail-content:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+      className="grid min-w-0 items-center gap-4 card-panel @md/detail-content:has-[figure]:grid-cols-[10rem_minmax(0,1fr)]"
     >
       {blueprint && (
-        <figure className="mx-auto grid w-full max-w-56 gap-2 text-center">
+        <figure className="mx-auto grid w-full max-w-40 gap-1 text-center">
           <ResourceImage
             variant="illustration"
             image={blueprint.image}
             alt={blueprint.name}
-            className="aspect-3/2"
+            className="aspect-3/2 has-[img]:journal-sticker"
           />
-          <figcaption className="text-sm font-medium wrap-anywhere">
+          <figcaption className="type-name wrap-anywhere">
             {blueprint.name}
 
             <span className="ms-1 whitespace-nowrap tabular-nums">×{blueprint.quantity}</span>
@@ -30,25 +29,16 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
         </figure>
       )}
       {materials.length > 0 && (
-        <ul aria-label={m.building_materials()} className="grid gap-2">
-          {materials.map((material) => (
-            <li key={material.itemId} className="min-w-0">
-              <GameplayRelationItem
-                name={material.name}
-                rarity={material.rarity}
-                media={material.image}
-                quantity={material.quantity}
-                destination={relatedItemLocation({
-                  id: material.itemId,
-                  browsable: material.browsable,
-                })}
-              />
-            </li>
-          ))}
-        </ul>
+        <MaterialList
+          label={m.building_materials()}
+          materials={materials.map(({ itemId, quantity, ...item }) => ({
+            item: { ...item, id: itemId },
+            quantity,
+          }))}
+        />
       )}
       {materialsIncomplete && (
-        <p className="col-span-full text-sm text-muted-foreground">{m.materials_incomplete()}</p>
+        <p className="col-span-full type-body text-muted-foreground">{m.materials_incomplete()}</p>
       )}
     </section>
   );
@@ -56,37 +46,34 @@ function HouseUpgradeRequirements({ upgrade }: { upgrade: NonNullable<HouseStage
 
 export function NeighborHouseSection({ stages }: { stages: HouseStage[] }) {
   return (
-    <div className="grid gap-3">
-      <div className="grid auto-cols-fr grid-flow-col gap-6 rounded-xl bg-card px-2 py-3 @min-[27rem]/detail-content:p-4">
-        {stages.map((stage, index) => (
-          <figure key={stage.id} className="min-w-0 text-center">
-            <div className="relative">
-              {index > 0 && (
-                <ArrowRightIcon
-                  aria-hidden="true"
-                  className="absolute top-1/2 -left-3 size-5 -translate-1/2 text-muted-foreground"
-                />
-              )}
+    <div className="grid min-w-0 gap-4">
+      <DetailSequence
+        large
+        label={m.house()}
+        steps={stages.map((stage) => ({
+          key: stage.id,
+          content: (
+            <figure className="grid min-w-0 gap-2 text-center">
               <ResourceImage
                 variant="illustration"
                 image={stage.image}
                 alt={m.stage_illustration({ name: stage.name })}
-                className="h-[clamp(6.875rem,23cqw,10.5rem)]"
+                className="h-28 has-[img]:journal-sticker @sm:h-36"
               />
-            </div>
-            <figcaption className="mt-3 text-sm font-semibold wrap-anywhere">
-              {stage.name}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
+              <figcaption className="type-name wrap-anywhere">{stage.name}</figcaption>
+            </figure>
+          ),
+        }))}
+      />
       {stages
         .filter((stage) => stage.description || stage.upgrade)
         .map((stage) => (
           <section key={stage.id} className="grid gap-2">
-            <h3 className="text-sm font-medium">{stage.name}</h3>
+            <h3 className="type-name wrap-anywhere">
+              {stage.upgrade ? `${stage.name} · ${m.upgrade_requirements()}` : stage.name}
+            </h3>
             {stage.description && (
-              <p className="text-sm/6 wrap-anywhere whitespace-pre-line text-muted-foreground">
+              <p className="type-reading wrap-anywhere whitespace-pre-line text-muted-foreground">
                 {stage.description}
               </p>
             )}

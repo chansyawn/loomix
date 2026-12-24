@@ -1,27 +1,24 @@
-import type { CreatureItem, CreatureSeries } from "./model.ts";
-import { CollectionDisplayCard } from "@/features/omnidex/display/collection-display-card";
-import { SeriesImage } from "@/features/omnidex/display/series-image";
+import { SeriesCard } from "@/features/omnidex/display/series-card";
+import { m } from "@/paraglide/messages.js";
+import type { CreatureSeries } from "./model";
 
 export function CreatureSeriesCard({
   series,
-  items,
+  images,
+  category,
 }: {
   series: CreatureSeries;
-  items: CreatureItem[];
+  images: readonly (string | null | undefined)[];
+  category?: string;
 }) {
   return (
-    <CollectionDisplayCard
-      collection={series}
-      cover={
-        <SeriesImage
-          name={series.name}
-          image={series.image}
-          memberIds={series.creatureIds}
-          items={items}
-          variant="card"
-        />
+    <SeriesCard
+      series={series}
+      images={images}
+      subtitle={
+        series.creatureIds && [m.variety_count({ count: series.creatureIds.length }), category]
       }
-      memberCount={series.creatureIds?.length ?? null}
+      tone="aqua"
     />
   );
 }

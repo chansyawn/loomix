@@ -1,7 +1,11 @@
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
-import { choiceOptions, filterValues } from "@/features/omnidex/filters/filter-types";
+import {
+  choiceOptions,
+  filterValues,
+  resolveFilterQuery,
+} from "@/features/omnidex/filters/filter-types";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { indexMembership } from "@/features/omnidex/data/membership";
 import type { FilterGroup as ListFilterGroup } from "@/features/omnidex/filters/filter-panel";
@@ -102,7 +106,8 @@ export function dishFacets(
   ];
 }
 
-export function queryDishes(data: DishesTab<View>, query: ViewQuery) {
+export function queryDishes(data: DishesTab<View>, search: ViewQuery) {
+  const query = resolveFilterQuery(data.facets, search);
   const matchesName = createNameMatcher(query.q);
   const counter = createFilterCounter<FilterKey>(query);
   const rarities = (row: (typeof data.rows)[number]) => [

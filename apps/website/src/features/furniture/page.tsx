@@ -10,8 +10,7 @@ import { emptyQuery } from "./search";
 import type { FurnitureSearch } from "./search";
 import { furnitureTableColumns } from "./table-columns";
 import { listPresentation } from "./list-presentation";
-
-type SearchUpdate = FurnitureSearch | ((previous: FurnitureSearch) => FurnitureSearch);
+import type { ListSearchChange } from "@/features/wiki-pages/list-page/layout";
 
 export function FurniturePage({
   data,
@@ -20,7 +19,7 @@ export function FurniturePage({
 }: {
   data: FurnitureList;
   search: FurnitureSearch;
-  onSearchChange: (update: SearchUpdate, replace?: boolean) => Promise<void>;
+  onSearchChange: ListSearchChange<FurnitureSearch>;
 }) {
   return (
     <OmnidexList
@@ -28,9 +27,9 @@ export function FurniturePage({
       search={search}
       onSearchChange={onSearchChange}
       emptyQuery={emptyQuery}
-      count={(view) => data[view].length}
+      hasEntries={data[search.view].length > 0}
       result={queryFurniture(data, search.view, search)}
-      columns={furnitureTableColumns(search.view, data.sets)}
+      columns={furnitureTableColumns(search.view, data)}
       renderCard={(row) =>
         "furnitureType" in row ? (
           <ItemDisplayCard
@@ -47,5 +46,5 @@ export function FurniturePage({
 function furnitureSubtitle(row: Pick<FurnitureItem, "size" | "furnitureType">, sizeFirst: boolean) {
   const size = row.size && formatFurnitureSize(row.size);
   const type = row.furnitureType?.label;
-  return sizeFirst ? cardSubtitle(size, type) : cardSubtitle(type, size);
+  return sizeFirst ? cardSubtitle([size, type]) : cardSubtitle([type, size], "second");
 }

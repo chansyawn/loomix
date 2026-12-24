@@ -7,23 +7,27 @@ import {
   type RouterState,
 } from "@tanstack/react-router";
 import type { ComponentProps, ComponentType } from "react";
+import type { FileRoutesByTo } from "@/routeTree.gen";
+import { developmentNavigation, type designPath } from "@/features/dev/navigation";
 import { omnidexNavigation } from "@/features/omnidex/list-navigation";
 import { neighborsItem } from "@/features/neighbors/navigation";
 import { starseaItem } from "@/features/starsea/navigation";
+import { pageLocation } from "./page-location";
 import { toolsNavigation } from "./tools-navigation";
 import { vignettesItem } from "@/features/vignettes/navigation";
 
-type NavigationItem = {
+type MenuPath = Exclude<keyof FileRoutesByTo, `${string}$${string}`> | typeof designPath;
+
+type NavigationItem<Path extends string = string> = {
   title: string;
-  to: string;
+  to: Path;
   icon: LucideIcon;
   compactTitle?: string;
 };
 
-type NavigationGroup = {
+type NavigationGroup<Path extends string = string> = {
   title: string;
-  hideTitleOnMobile?: boolean;
-  items: readonly NavigationItem[];
+  items: readonly NavigationItem<Path>[];
 };
 
 type SiteNavigation = {
@@ -51,15 +55,22 @@ export const homeItem = {
   icon: HomeIcon,
 } as const;
 
-export const primaryNavigation = [homeItem, neighborsItem, starseaItem, vignettesItem] as const;
+export const primaryNavigation: readonly NavigationItem[] = [
+  homeItem,
+  neighborsItem,
+  starseaItem,
+  vignettesItem,
+] satisfies readonly NavigationItem<MenuPath>[];
 
-export const navigationGroups = [
+export const navigationGroups: readonly NavigationGroup[] = [
   omnidexNavigation,
   toolsNavigation,
-] as const satisfies readonly NavigationGroup[];
+  ...(import.meta.env.DEV ? [developmentNavigation] : []),
+] satisfies readonly NavigationGroup<MenuPath>[];
 
-export function resolveSiteNavigation({ location, matches }: RouterState, hydrated: boolean) {
-  const match = matches.at(-1);
+export function resolveSiteNavigation(state: RouterState, hydrated: boolean) {
+  const location = pageLocation(state);
+  const match = state.matches.at(-1);
   const navigation = match?.staticData.siteNavigation;
   const loaderData = match?.loaderData;
   const data: DetailNavigationData | undefined =
@@ -81,9 +92,9 @@ export function useSiteNavigation() {
 }
 
 export function findNavigationItem(activePath: string) {
-  const groups: readonly NavigationGroup[] = navigationGroups;
-  const primary: readonly NavigationItem[] = primaryNavigation;
-  const group = groups.find((entry) => entry.items.some((item) => item.to === activePath));
-  const item = (group?.items ?? primary).find((entry) => entry.to === activePath);
+  const group = navigationGroups.find((entry) =>
+    entry.items.some((item) => item.to === activePath),
+  );
+  const item = (group?.items ?? primaryNavigation).find((entry) => entry.to === activePath);
   return { group, item };
 }

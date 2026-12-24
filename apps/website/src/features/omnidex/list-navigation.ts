@@ -22,7 +22,6 @@ export const omnidexItem = {
 } as const;
 
 export const omnidexNavigation = {
-  hideTitleOnMobile: true,
   get title() {
     return m.nav_omnidex();
   },

@@ -54,7 +54,7 @@ function IsletNotFound() {
     <PageNotFound
       title={m.islet_missing()}
       action={
-        <Button nativeButton={false} render={<StarseaReturnLink />}>
+        <Button variant="primary" nativeButton={false} render={<StarseaReturnLink />}>
           {m.back_to_starsea()}
         </Button>
       }

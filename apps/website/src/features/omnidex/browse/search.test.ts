@@ -30,6 +30,15 @@ test("类别按稳定键去重并过滤无效值", () => {
     omnidexSearchSchema.parse({ kinds: ["clothing", "clothing", "furniture", "unknown"] }).kinds,
   ).toEqual(["clothing", "furniture"]);
 });
+test("同组出现非字符串时保留有效类别、标签和稀有度", () => {
+  expect(
+    omnidexSearchSchema.parse({
+      kinds: ["plant", false, "plant", "dish"],
+      tags: [null, "12", 13, "11"],
+      rarities: ["1", {}, "2"],
+    }),
+  ).toMatchObject({ kinds: ["plant", "dish"], tags: ["12", "11"], rarities: ["1", "2"] });
+});
 test("从友邻进入全部页只携带单标签，不继承已有查询", async () => {
   const root = createRootRoute();
   const all = createRoute({

@@ -11,7 +11,7 @@ export function ListEmpty({ title, onClear }: { title: string; onClear?: () => v
       icon={<SearchXIcon />}
       description={m.try_different_keywords()}
       action={
-        <Button variant="secondary" onClick={onClear}>
+        <Button variant="primary" onClick={onClear}>
           {m.clear_search_filters()}
         </Button>
       }

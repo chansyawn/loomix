@@ -1,5 +1,7 @@
 /// <reference types="vite-plugin-svgr/client" />
 
+declare const __SEARCH_IMAGES_URL__: string;
+
 declare module "cloudflare:workers" {
   export const env: { ASSETS: { fetch(request: Request): Promise<Response> } };
 }

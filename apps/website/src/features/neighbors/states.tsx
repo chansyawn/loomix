@@ -1,4 +1,3 @@
-import { layouts } from "@/features/wiki-pages/list-page/layout";
 import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
@@ -7,7 +6,6 @@ import { Button } from "@/ui/components/button";
 import { ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
-import { useLayoutValue } from "@/features/wiki-pages/list-page/use-list-layout";
 import { neighborColumns, neighborsListPresentation } from "./list-presentation";
 import { NeighborsReturnLink } from "./navigation";
 import { neighborsSearchSchema } from "./search";
@@ -20,17 +18,16 @@ export function NeighborsLoading() {
   const search = neighborsSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const layout = useLayoutValue(layouts.neighbors, search.layout);
   const { toolbar, choice, grid, card } = neighborsListPresentation();
   return (
     <ListLoading
-      selectedFilters={search.galaxy ? [search.galaxy] : []}
+      selectedCount={search.galaxy ? 1 : 0}
       grid={grid}
       card={card}
       columns={neighborColumns()}
       toolbar={{
         ...toolbar,
-        layout,
+        layout: search.layout,
         query: search.q,
         sort: { value: search.sort, options: nameSort.options() },
         filters: <ListChoiceFilter {...choice} options={[]} value="" disabled />,
@@ -47,7 +44,7 @@ export function NeighborNotFound() {
     <PageNotFound
       title={m.neighbor_not_found()}
       action={
-        <Button nativeButton={false} render={<NeighborsReturnLink />}>
+        <Button variant="primary" nativeButton={false} render={<NeighborsReturnLink />}>
           {m.back_to_neighbors()}
         </Button>
       }

@@ -1,4 +1,5 @@
 import { listOrigin } from "@/features/entry-relations/list-origin";
+import { flowerBreedingLocation } from "@/features/flowers/search";
 import type { ParsedLocation } from "@tanstack/react-router";
 import {
   houseLocation,
@@ -53,7 +54,7 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
     case "region":
       return { to: "/starsea", search: { region: target.id } } as const;
     case "flowerSeries":
-      return { to: "/flowers", search: { series: target.id } } as const;
+      return flowerBreedingLocation(target.id);
     case "tool":
       return { to: target.id, search: {} } as const;
   }

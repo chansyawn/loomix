@@ -1,7 +1,7 @@
 import { appManifestLocale } from "./features/install-app/manifest";
 import { appManifestResponse } from "./features/install-app/manifest-response";
-import { paraglideMiddleware } from "./paraglide/server.js";
-import { defineCustomServerStrategy } from "./paraglide/runtime.js";
+import { paraglideMiddleware } from "@/paraglide/server.js";
+import { defineCustomServerStrategy } from "@/paraglide/runtime.js";
 import { requestedLocale } from "./features/localization/locales";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { withSiteHeaders } from "./response";

@@ -3,39 +3,41 @@ import { m } from "@/paraglide/messages.js";
 import { useRouterState } from "@tanstack/react-router";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
+import { StarseaFilters } from "./filters";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
-import { useLayoutValue } from "@/features/wiki-pages/list-page/use-list-layout";
-import { starseaLayout } from "./preferences";
 import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { Skeleton } from "@/ui/components/skeleton";
 import { isletColumns, StarseaLayoutToggle, starseaListPresentation } from "./list-presentation";
 import { starseaSearchSchema } from "./search";
+import styles from "./workspace.module.css";
 
 export function StarseaListLoading() {
   const search = starseaSearchSchema.parse(
     useRouterState({ select: (state) => state.location.search }),
   );
-  const layout = useLayoutValue(starseaLayout, search.layout);
+  const { layout } = search;
   const { toolbar, grid, card } = starseaListPresentation();
+  const selectedCount = [search.region, search.scope].filter(Boolean).length;
   const controls = {
     ...toolbar,
     layoutToggle: <StarseaLayoutToggle layout={layout} />,
     query: search.q,
-    filters: <Skeleton aria-hidden="true" className="h-8 w-full max-w-2xl" />,
+    filters: <StarseaFilters search={search} />,
   };
   if (layout === "map") {
     return (
       <ListPage layout="grid" title={toolbar.title} loading>
-        <Skeleton className="h-8 max-w-lg" />
-        <ListToolbar {...controls} disabled />
-        <Skeleton className="h-[clamp(300px,54dvh,560px)]" />
+        <ListToolbar {...controls} summary={{ total: null, selectedCount }} />
+        <div className={styles.workspace}>
+          <Skeleton className={styles.canvas} />
+          <Skeleton className={styles.pendingPanel} />
+        </div>
       </ListPage>
     );
   }
   return (
     <ListLoading
-      tabPlaceholder
-      selectedFilters={[search.scope].filter(Boolean)}
+      selectedCount={selectedCount}
       grid={grid}
       card={card}
       columns={isletColumns(search.region === null)}

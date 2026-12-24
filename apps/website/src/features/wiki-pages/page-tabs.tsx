@@ -1,21 +1,11 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { Badge } from "@/ui/components/badge";
+import type { ReactNode } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/components/tabs";
-import { cn } from "@/ui/lib/utils";
 
 export interface PageTab<V extends string = string> {
   value: V;
   label: string;
   icon?: ReactNode;
-  count?: number | null;
 }
-
-const tabDecorationBreakpoints = {
-  2: { icon: "@min-[16rem]:[&>svg]:block", count: "@min-[18rem]:inline-flex" },
-  3: { icon: "@min-[19rem]:[&>svg]:block", count: "@sm:inline-flex" },
-  4: { icon: "@min-[26rem]:[&>svg]:block", count: "@lg:inline-flex" },
-  5: { icon: "@lg:[&>svg]:block", count: "@min-[38rem]:inline-flex" },
-};
 
 export function PageTabs<V extends string>({
   label,
@@ -32,32 +22,6 @@ export function PageTabs<V extends string>({
   loading?: boolean;
   children: ReactNode;
 }) {
-  const tabCount = tabs.length;
-  const decoration =
-    tabDecorationBreakpoints[tabCount === 3 || tabCount === 4 ? tabCount : tabCount >= 5 ? 5 : 2];
-  const tabStripRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const strip = tabStripRef.current;
-    const list = strip?.querySelector('[role="tablist"]');
-    const selected = list?.querySelector('[role="tab"][aria-selected="true"]');
-    if (!strip || !list || !selected) return;
-
-    const revealSelected = () => {
-      const viewport = strip.getBoundingClientRect();
-      const tab = selected.getBoundingClientRect();
-      const inset = Number.parseFloat(getComputedStyle(strip).scrollPaddingLeft);
-      const left = tab.left - viewport.left - inset;
-      const right = tab.right - viewport.right + inset;
-      if (left < 0) strip.scrollBy({ left });
-      else if (right > 0) strip.scrollBy({ left: right });
-    };
-    revealSelected();
-    const observer = new ResizeObserver(revealSelected);
-    observer.observe(strip);
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [view, tabCount]);
-
   return (
     <Tabs
       className="min-h-0 flex-1"
@@ -67,29 +31,19 @@ export function PageTabs<V extends string>({
         if (tab) onViewChange?.(tab.value);
       }}
     >
-      <div
-        ref={tabStripRef}
-        className="mb-1 w-fit max-w-full shrink-0 scroll-px-3 scrollbar-none overflow-x-auto rounded-2xl scroll-fade-3 supports-[animation-timeline:scroll()]:not-has-focus-visible:scroll-fade-x"
-      >
-        <TabsList aria-label={label} className="w-max">
-          {tabs.map((tab) => (
-            <TabsTrigger
-              key={tab.value}
-              value={tab.value}
-              disabled={loading}
-              className={cn("flex-none [&>svg]:hidden", decoration.icon)}
-            >
-              {tab.icon}
-              {tab.label}
-              {tab.count !== undefined && (
-                <Badge variant="secondary" className={cn("hidden", decoration.count)}>
-                  {tab.count ?? "—"}
-                </Badge>
-              )}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
+      <TabsList aria-label={label} className="mb-1">
+        {tabs.map((tab) => (
+          <TabsTrigger
+            key={tab.value}
+            value={tab.value}
+            disabled={loading}
+            className="@max-lg/page:[&>svg]:hidden"
+          >
+            {tab.icon}
+            {tab.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
       {children}
     </Tabs>
   );

@@ -1,24 +1,31 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useElementScrollRestoration } from "@tanstack/react-router";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
+import { useDragScroll } from "@/ui/hooks/use-drag-scroll";
 
-const clampZoom = (value: number) => Math.min(3, Math.max(1, value));
+const maxZoom = 3;
+const zoomStep = 0.5;
+const clampZoom = (value: number) => Math.min(maxZoom, Math.max(1, value));
 
-export function useMapViewport(map: { width: number; height: number }) {
+type Point = { x: number; y: number };
+
+export function useMapViewport(
+  map: { width: number; height: number },
+  regionId: number,
+  selected: Point | undefined,
+) {
   const viewport = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
-  const [zoom, setZoom] = useState(1);
-  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const id = `starsea-map-${regionId}`;
+  const [zoom, setZoom] = useReadingState("zoom", 1, id);
+  const restored = useElementScrollRestoration({ id });
+  const initialScroll = useRef(restored);
+  const previous = useRef(selected);
+  const drag = useDragScroll(zoom > 1);
   const anchor = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
-  const narrow = bounds.width < 580;
-  const bottom = narrow ? 64 : 24;
-  const scale = Math.max(
-    0,
-    Math.min(
-      (bounds.width - (narrow ? 32 : 112)) / map.width,
-      (bounds.height - 24 - bottom) / map.height,
-    ),
-  );
-  const width = map.width * scale * zoom;
-  const height = map.height * scale * zoom;
+  const aspectRatio = map.width / map.height;
+  const width = Math.min(bounds.width, bounds.height * aspectRatio) * zoom;
+  const height = width / aspectRatio;
 
   useLayoutEffect(() => {
     const element = viewport.current!;
@@ -30,28 +37,49 @@ export function useMapViewport(map: { width: number; height: number }) {
     return () => observer.disconnect();
   }, []);
 
-  function resize(next: number, left = bounds.width / 2, top = (bounds.height + 24 - bottom) / 2) {
+  function resize(next: number, left?: number, top?: number) {
     const element = viewport.current!;
     if (clampZoom(next) === zoom || !width) return;
-    anchor.current = {
-      x: (element.scrollLeft + left - (element.scrollWidth - width) / 2) / width,
-      y: (element.scrollTop + top - (element.scrollHeight - height + 24 - bottom) / 2) / height,
-      left,
-      top,
-    };
+    const centerX = left ?? element.clientWidth / 2;
+    const centerY = top ?? element.clientHeight / 2;
+    const point =
+      zoom === 1 && left === undefined && selected
+        ? selected
+        : {
+            x: (element.scrollLeft + centerX - (element.scrollWidth - width) / 2) / width,
+            y: (element.scrollTop + centerY - (element.scrollHeight - height) / 2) / height,
+          };
+    anchor.current = { ...point, left: centerX, top: centerY };
     setZoom(clampZoom(next));
   }
 
+  const previousBounds = useRef(bounds);
   useLayoutEffect(() => {
     const element = viewport.current!;
+    if (!width) return;
+    const resized = previousBounds.current.width > 0 && previousBounds.current !== bounds;
+    previousBounds.current = bounds;
+    if (initialScroll.current) {
+      const { scrollX, scrollY } = initialScroll.current;
+      initialScroll.current = undefined;
+      element.scrollTo(scrollX, scrollY);
+    }
+    if (selected && (selected !== previous.current || resized) && zoom > 1) {
+      anchor.current = {
+        ...selected,
+        left: element.clientWidth / 2,
+        top: element.clientHeight / 2,
+      };
+    }
+    previous.current = selected;
     if (!anchor.current) return;
     const { x, y, left, top } = anchor.current;
     element.scrollTo(
       (element.scrollWidth - width) / 2 + x * width - left,
-      (element.scrollHeight - height + 24 - bottom) / 2 + y * height - top,
+      (element.scrollHeight - height) / 2 + y * height - top,
     );
     anchor.current = null;
-  }, [width, height, bottom]);
+  }, [width, height, bounds, selected, zoom]);
 
   const pinch = useRef<number | null>(null);
   useLayoutEffect(() => {
@@ -80,39 +108,20 @@ export function useMapViewport(map: { width: number; height: number }) {
     };
   }, [resize, zoom]);
 
-  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== "mouse" || event.button !== 0 || zoom === 1) return;
-    drag.current = {
-      x: event.clientX,
-      y: event.clientY,
-      left: event.currentTarget.scrollLeft,
-      top: event.currentTarget.scrollTop,
-    };
-  }
-  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (!drag.current || event.buttons !== 1 || event.pointerType !== "mouse") return;
-    const deltaX = drag.current.x - event.clientX;
-    const deltaY = drag.current.y - event.clientY;
-    if (Math.hypot(deltaX, deltaY) < 4 && !event.currentTarget.hasPointerCapture(event.pointerId))
-      return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    event.currentTarget.scrollTo(drag.current.left + deltaX, drag.current.top + deltaY);
-  }
-  function stopDrag() {
-    drag.current = null;
-  }
   return {
     width,
     height,
     zoom,
-    resize,
-    narrow,
+    chartStyle: { width: `calc(min(100cqw, 100cqh * ${aspectRatio}) * ${zoom})`, aspectRatio },
+    controls: {
+      zoomIn: zoom < maxZoom ? () => resize(zoom + zoomStep) : undefined,
+      zoomOut: zoom > 1 ? () => resize(zoom - zoomStep) : undefined,
+      fit: zoom > 1 ? () => resize(1) : undefined,
+    },
     viewportProps: {
       ref: viewport,
-      onPointerDown,
-      onPointerMove,
-      onPointerUp: stopDrag,
-      onPointerCancel: stopDrag,
+      "data-scroll-restoration-id": id,
+      ...drag,
     },
   };
 }

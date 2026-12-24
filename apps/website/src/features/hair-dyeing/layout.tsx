@@ -1,24 +1,44 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
+import { BookOpenIcon } from "lucide-react";
+import { Button } from "@/ui/components/button";
+import { Dialog, DialogTrigger } from "@/ui/components/dialog";
 import { m } from "@/paraglide/messages.js";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
-import { Skeleton } from "@/ui/components/skeleton";
 import { PageTabs } from "@/features/wiki-pages/page-tabs";
+import { ToolWorkspaceLoading } from "@/features/wiki-pages/tool-workspace";
 import { TabsContent } from "@/ui/components/tabs";
-import { cn } from "@/ui/lib/utils";
+import { dyeingSearchSchema, type DyeingSearch } from "./search";
 
 export function DyeingLayout({
+  view,
+  onViewChange,
   children,
   loading = false,
-  onOpenFlower,
+  guide,
 }: {
+  view: DyeingSearch["view"];
+  onViewChange?: (view: DyeingSearch["view"]) => void;
   children: ReactNode;
   loading?: boolean;
-  onOpenFlower?: () => void;
+  guide?: ReactNode;
 }) {
-  const [view, setView] = useState("color");
   return (
-    <PageFrame title={m.nav_hair_dyeing()} loading={loading}>
-      <div className="@container/dyeing">
+    <PageFrame
+      title={m.nav_hair_dyeing()}
+      action={
+        <Dialog>
+          <DialogTrigger disabled={loading} render={<Button />}>
+            <BookOpenIcon aria-hidden="true" />
+            <span className="@max-xs/page:sr-only">{m.dye_guide()}</span>
+          </DialogTrigger>
+          {guide}
+        </Dialog>
+      }
+      mode="fill"
+      loading={loading}
+    >
+      <div className="flex min-h-0 flex-1 flex-col pb-4">
         <PageTabs
           label={m.hair_recipe_lookup_method()}
           loading={loading}
@@ -26,12 +46,8 @@ export function DyeingLayout({
           tabs={[
             { value: "color", label: m.lookup_by_hair() },
             { value: "flower", label: m.lookup_by_flower() },
-            { value: "overview", label: m.color_overview() },
           ]}
-          onViewChange={(value) => {
-            setView(value);
-            if (value === "flower") onOpenFlower?.();
-          }}
+          onViewChange={onViewChange}
         >
           {children}
         </PageTabs>
@@ -40,61 +56,17 @@ export function DyeingLayout({
   );
 }
 
-export function LookupFilters({ children }: { children: ReactNode }) {
-  return <div className="mb-4 grid gap-2.5">{children}</div>;
-}
-
-export function MaterialPanel({
-  label,
-  children,
-  inset = "default",
-}: {
-  label: string;
-  children: ReactNode;
-  inset?: "default" | "flush";
-}) {
-  return (
-    <section
-      aria-label={label}
-      className={cn(
-        "mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4 rounded-2xl bg-card py-4",
-        inset === "default" && "px-4",
-      )}
-    >
-      {children}
-    </section>
-  );
-}
-
 export function DyeingLoading() {
+  const { view } = dyeingSearchSchema.parse(
+    useRouterState({ select: (state) => state.location.search }),
+  );
   return (
-    <DyeingLayout loading>
-      <TabsContent value="color">
+    <DyeingLayout loading view={view}>
+      <TabsContent value={view} className="min-h-0">
         <span role="status" className="sr-only">
           {m.dyeing_recipes_loading()}
         </span>
-        <div aria-hidden="true">
-          <LookupFilters>
-            <Skeleton className="h-8 w-full max-w-96" />
-            <Skeleton className="h-8 w-full max-w-64" />
-          </LookupFilters>
-          <div className="mb-5 flex items-center gap-3">
-            <Skeleton className="size-14 shrink-0" />
-            <div className="grid gap-1">
-              <Skeleton className="h-7 w-24" />
-              <Skeleton className="h-5 w-36" />
-            </div>
-          </div>
-          <Skeleton className="mb-3 h-8 w-full max-w-64" />
-          <MaterialPanel label={m.available_flowers()}>
-            {[0, 1].map((index) => (
-              <div key={index} className="grid gap-2">
-                <Skeleton className="h-6 w-2/3" />
-                <Skeleton className="h-12 w-full" />
-              </div>
-            ))}
-          </MaterialPanel>
-        </div>
+        <ToolWorkspaceLoading layout={view === "color" ? "index" : "balanced"} />
       </TabsContent>
     </DyeingLayout>
   );

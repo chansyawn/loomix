@@ -2,7 +2,7 @@ import { sortOptions } from "./search";
 import { m } from "@/paraglide/messages.js";
 import { BeanIcon, Flower2Icon, LayersIcon, SproutIcon } from "lucide-react";
 import type { PageTab } from "@/features/wiki-pages/page-tabs";
-import { collectionDisplayPresentation } from "@/features/omnidex/display/collection-display-card";
+import { wideCardPresentation } from "@/features/wiki-pages/list-page/wide-card";
 import { itemDisplayPresentation } from "@/features/omnidex/display/item-display-card";
 import type { View } from "./search";
 
@@ -14,29 +14,17 @@ export const tabs = (): PageTab<View>[] => [
   { value: "stocks", label: m.plant_stocks(), icon: <Flower2Icon /> },
 ];
 export function listPresentation(view: View) {
-  const entry = {
-    items: {
-      searchLabel: m.plant_search_name(),
-      placeholder: m.plant_query_placeholder(),
-    },
-    series: {
-      searchLabel: m.series_search_name(),
-      placeholder: m.series_query_placeholder(),
-    },
-    seeds: {
-      searchLabel: m.seed_search(),
-      placeholder: m.seed_placeholder(),
-    },
-    stocks: {
-      searchLabel: m.plant_stock_search(),
-      placeholder: m.plant_stock_placeholder(),
-    },
-  }[view];
+  const searchLabel = {
+    items: m.plant_search_name,
+    series: m.series_search_name,
+    seeds: m.seed_search,
+    stocks: m.plant_stock_search,
+  }[view]();
   return {
     title: title(),
     tabs: tabs(),
     options: sortOptions(view),
-    ...entry,
-    ...(view === "series" ? collectionDisplayPresentation : itemDisplayPresentation()),
+    searchLabel,
+    ...(view === "series" ? wideCardPresentation : itemDisplayPresentation()),
   };
 }

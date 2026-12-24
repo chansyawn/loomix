@@ -1,0 +1,38 @@
+import { RelationIconStack } from "@/features/entry-relations/relation-icon-group";
+import { CardPhoto, WideCard } from "@/features/wiki-pages/list-page/wide-card";
+import { IsletIcon } from "./islet-icon";
+import { isletSummary } from "./islet-summary";
+import styles from "./map.module.css";
+import type { IsletResult } from "./query";
+
+export function IsletCard({ islet, showRegion }: { islet: IsletResult; showRegion: boolean }) {
+  return (
+    <WideCard
+      destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
+      subtitle={isletSummary(islet, showRegion)}
+      name={
+        <>
+          {islet.icon && (
+            <span className="relative me-1 ps-4.5">
+              <IsletIcon image={islet.icon} className="absolute inset-0 m-auto size-4.5" />
+            </span>
+          )}
+          {islet.name}
+        </>
+      }
+    >
+      <span className="@container mx-auto block aspect-video h-full max-w-full">
+        <CardPhoto
+          image={islet.image}
+          className={islet.illustrated ? undefined : `p-2 ${styles.sky} [&_img]:object-contain`}
+        >
+          {!islet.exploration && islet.neighbors.length > 0 && (
+            <span className="absolute inset-e-[2%] top-[4%]">
+              <RelationIconStack items={islet.neighbors} />
+            </span>
+          )}
+        </CardPhoto>
+      </span>
+    </WideCard>
+  );
+}

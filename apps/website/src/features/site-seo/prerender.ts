@@ -1,23 +1,10 @@
 import { localePrefix, locales, type Locale } from "../localization/locales.ts";
 import { shopIdFromPath, type ShopPath } from "../shops/location.ts";
-import type { pages } from "./pages.ts";
+import { pages } from "./pages.ts";
 
-const entries = [
-  "/omnidex",
-  "/furniture",
-  "/plants",
-  "/creatures",
-  "/clothing",
-  "/dishes",
-  "/miscellaneous",
-  "/construction",
-  "/neighbors",
-  "/starsea",
-  "/vignettes",
-  "/flowers",
-  "/hair-dyeing",
-  "/fertilizer",
-] satisfies (keyof typeof pages)[];
+const entries = Object.entries(pages).flatMap(([path, mode]) =>
+  mode === "prerender" ? [path] : [],
+);
 
 const prefixes = new Set(locales.map(localePrefix));
 const staticPaths = new Set<string>(entries);

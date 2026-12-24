@@ -24,7 +24,7 @@ test("所属集合优先展示自身图，只有植物使用代表图，无图�
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   const memberships = (id: number) => {
     const overview = entryOverview(data, data.index.byId.get(id)!);
-    return overviewFieldGroups(overview, { image: null, sections: [] })[0].fields.find(
+    return overviewFieldGroups(overview, { sections: [] })[0].fields.find(
       (field) => field.label === "所属系列",
     );
   };
@@ -93,7 +93,7 @@ test("筛选标签保留跨分支的同名直接引用，排除未直接引用�
     detailTags: { furnitureSize: [] },
     filterTags: [{ id: 6 }],
   });
-  const fields = overviewFieldGroups(overview(31), { image: null, sections: [] });
+  const fields = overviewFieldGroups(overview(31), { sections: [] });
   expect(fields.at(-1)?.fields.at(-1)).toMatchObject({
     label: "其他标签",
     value: [{ key: 1 }, { key: 3 }, { key: 8, name: "单人椅" }],
@@ -144,7 +144,7 @@ test("分类、原料特征与风味不重复出现，剩余筛选链接保留�
   ]);
   const groups = overviewFieldGroups(
     overview,
-    { image: null, sections: [], resultFields: effects.fields },
+    { sections: [], resultFields: effects.fields },
     { giftPreferences: preferences },
   );
   expect(groups).toMatchObject([
@@ -189,7 +189,6 @@ test("食材浏览保留祖先入口，筛选标签只链接全部页可筛选�
   const data = omnidexDetailFixture(catalog, imageIndexFixture(catalog), gameplayTags);
   const groups = (id: number) =>
     overviewFieldGroups(entryOverview(data, data.index.byId.get(id)!), {
-      image: null,
       sections: [],
     });
   expect(groups(31)).toMatchObject([

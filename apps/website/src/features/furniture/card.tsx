@@ -1,22 +1,16 @@
-import {
-  CollectionDisplayCard,
-  collectionPresentation,
-} from "@/features/omnidex/display/collection-display-card";
-import { ResourceImage } from "@/features/resources/resource-image";
-import type { FurnitureSet } from "./model.ts";
-
-const coverAspect = 2;
-export const furnitureSetPresentation = collectionPresentation(coverAspect);
+import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
+import { collectionSubtitle } from "@/features/omnidex/display/display-values";
+import { CardPhoto, WideCard } from "@/features/wiki-pages/list-page/wide-card";
+import type { FurnitureSet } from "./model";
 
 export function FurnitureSetCard({ set }: { set: FurnitureSet }) {
   return (
-    <CollectionDisplayCard
-      collection={set}
-      aspectRatio={coverAspect}
-      cover={
-        <ResourceImage image={set.image} alt="" variant="cover" className="aspect-auto size-full" />
-      }
-      memberCount={set.componentIds?.length ?? null}
-    />
+    <WideCard
+      destination={omnidexEntryLocation(set)}
+      name={set.name}
+      subtitle={collectionSubtitle(set)}
+    >
+      <CardPhoto image={set.image} />
+    </WideCard>
   );
 }

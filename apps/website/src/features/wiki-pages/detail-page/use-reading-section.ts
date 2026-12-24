@@ -1,6 +1,7 @@
 import { useElementScrollRestoration } from "@tanstack/react-router";
-import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useState, type RefObject } from "react";
 import { anchorScrollTop, findPageScroll, pageScrollId } from "@/features/site-shell/page-scroll";
+import styles from "./layout.module.css";
 
 function anchorOffset(target: HTMLElement) {
   return Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
@@ -21,27 +22,26 @@ export function useReadingSection({
 }) {
   const [activeId, setActiveId] = useState<string>();
   const restore = useElementScrollRestoration({ id: pageScrollId });
+  const savedScrollTop = useEffectEvent(() => restore?.scrollY);
 
   useLayoutEffect(() => {
     const content = contentRef.current;
     const scrollport = findPageScroll(content);
-    if (!content || !scrollport || !hash || restore) return;
+    if (!content || !scrollport || !hash) return;
+    const saved = savedScrollTop();
+    if (saved !== undefined) {
+      const frame = requestAnimationFrame(() => {
+        scrollport.scrollTop = saved;
+      });
+      return () => cancelAnimationFrame(frame);
+    }
     const target = content.querySelector<HTMLElement>(`#${CSS.escape(hash)}`);
     if (!target) return;
     scrollport.scrollTop = anchorScrollTop(scrollport, target);
-    if (
-      target.hasAttribute("data-detail-section") ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const animation = target.animate([{ opacity: 1 }, { opacity: 0.5 }], {
-      duration: 400,
-      easing: "ease-in-out",
-      direction: "alternate",
-      iterations: 2,
-    });
-    return () => animation.cancel();
-  }, [contentRef, hash, historyKey, restore, revisit]);
+    if (!target.hasAttribute("data-anchor-highlight")) return;
+    target.classList.add(styles.anchorHighlight);
+    return () => target.classList.remove(styles.anchorHighlight);
+  }, [contentRef, hash, historyKey]);
 
   useEffect(() => {
     const content = contentRef.current;

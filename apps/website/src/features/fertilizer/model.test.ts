@@ -4,17 +4,16 @@ import { expect, test } from "vite-plus/test";
 import { getLocale, overwriteGetLocale } from "@/paraglide/runtime.js";
 import { datasetFixture, material } from "../../../../../packages/schema/tests/fixture";
 import { withFertilizerDescriptions } from "./data";
+import { fertilizerSearchFor, fertilizerSearchSchema, resolveFertilizerSearch } from "./search";
 import {
   calculateFertilizer,
   effectUnlockLevel,
   fertilizerEffectLabels,
-  fertilizerSearch,
   indexFertilizer,
   levelOutputCap,
   levelUnlockedEffects,
   listIngredients,
   selectableLevels,
-  selectInitialIngredient,
   setIngredientCount,
 } from "./model";
 
@@ -114,12 +113,41 @@ test("效果位保留小数，累加后显示封顶，限制整桶原料件数",
   expect(calculateFertilizer(data, index, 2, [stone(51)])).toBeNull();
 });
 
-test("详情带入只接受已配置的原料并初始化一份", () => {
-  expect(selectInitialIngredient(index, fertilizerSearch.parse({ itemId: 30128 }))).toEqual(
-    stone(1),
-  );
-  expect(selectInitialIngredient(index, fertilizerSearch.parse({ itemId: 1 }))).toBeUndefined();
-  expect(selectInitialIngredient(index, fertilizerSearch.parse({ itemId: -1 }))).toBeUndefined();
+test("配肥从详情带入一份原料，分享时保留用量、选择顺序和零级", () => {
+  const blend = { ...data, levels: [...data.levels, { ...data.levels[0]!, displayLevel: 0 }] };
+  const resolve = (raw: unknown) =>
+    resolveFertilizerSearch({ blend, index }, fertilizerSearchSchema.parse(raw));
+  expect(resolve(fertilizerSearchFor([stone(1)]))).toMatchObject({
+    level: 2,
+    selected: [stone(1)],
+  });
+  const selected = [{ itemId: 120121, count: 8 }, stone(42)];
+  expect(resolve(fertilizerSearchFor(selected, 0))).toMatchObject({ level: 0, selected });
+  expect(resolve({ level: 1, itemId: 30128 })).toMatchObject({ level: 2, selected: [] });
+});
+
+test("配肥逐项舍弃无效、重复和超量原料，剩余配方仍可计算", () => {
+  const search = fertilizerSearchSchema.parse({
+    level: -1,
+    ingredients: [
+      null,
+      [1, 1],
+      ["30128", 1],
+      [30128, 0],
+      [30128, -1],
+      [30128, 1.5],
+      [30128, 25, 1],
+      [30128, 51],
+      [30128, 40],
+      [30128, 1],
+      [120121, 11],
+      [120121, 2],
+    ],
+  });
+  const { selected, level } = resolveFertilizerSearch({ blend: data, index }, search);
+  expect(selected).toEqual([stone(40), { itemId: 120121, count: 2 }]);
+  expect(level).toBe(2);
+  expect(calculateFertilizer(data, index, level!, selected)?.output?.max).toBe(15);
 });
 
 test("原料列表按效果筛选，按点数或出售价排序且缺少出售价的排在最后", () => {

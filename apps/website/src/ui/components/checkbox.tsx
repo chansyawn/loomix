@@ -1,25 +1,50 @@
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { cn } from "cn";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, MinusIcon } from "lucide-react";
+import { Field, FieldLabel } from "./field";
 
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
-      className={cn(
-        "peer relative flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-transparent bg-input/90 transition-shadow outline-none group-has-focus-visible/field-label:ring-0 group-has-focus-visible/field-label:not-data-checked:border-transparent group-has-disabled/field:opacity-50 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-focus-visible/field-label:data-checked:border-primary dark:data-checked:bg-primary",
-        className,
-      )}
+      className={cn("peer control-check", className)}
       {...props}
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
+        className="grid place-content-center [&>svg]:size-3.5 [&>svg]:stroke-3"
       >
-        <CheckIcon />
+        {props.indeterminate ? <MinusIcon /> : <CheckIcon />}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );
 }
 
-export { Checkbox };
+function CheckboxField({
+  children,
+  className,
+  disabled,
+  inline = false,
+  ...props
+}: Omit<CheckboxPrimitive.Root.Props, "className"> & { className?: string; inline?: boolean }) {
+  return (
+    <Field
+      orientation="horizontal"
+      data-disabled={disabled || undefined}
+      className={cn("min-w-0", className)}
+    >
+      <FieldLabel
+        className={cn(
+          "min-h-9 w-full min-w-0 self-stretch py-1.5 pe-2 font-normal wrap-anywhere hyphens-auto",
+          inline ? "ps-1" : "ps-2",
+          disabled ? "cursor-not-allowed" : "journal-shape control-feedback cursor-pointer",
+        )}
+      >
+        <Checkbox {...props} disabled={disabled} />
+        <span className="flex min-w-0 flex-1 items-center gap-1">{children}</span>
+      </FieldLabel>
+    </Field>
+  );
+}
+
+export { Checkbox, CheckboxField };

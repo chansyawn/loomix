@@ -4,6 +4,7 @@ import {
   filterTree,
   flattenFilterOptions,
   filterSelectionValues,
+  selectedFilterCount,
   summarizeFilterTreeSelection,
   toggleFilterTreeSelection,
   toggleFilterSelection,
@@ -33,6 +34,12 @@ const options: FilterOption[] = [
     ],
   },
 ];
+
+it("加载占位只统计指定分组里的筛选条件", () => {
+  const query = { q: "花", tags: ["1", "2"], groups: ["5"], rarities: [] };
+  expect(selectedFilterCount(query, ["tags", "groups"])).toBe(3);
+  expect(selectedFilterCount(query, ["rarities"])).toBe(0);
+});
 
 it("按拼音搜索选项名称并保留祖先路径与匹配分支", () => {
   const matchedValues = (term: string) =>

@@ -1,0 +1,258 @@
+@utility control-focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@utility control-focus-inset {
+  @apply control-focus;
+  outline-offset: -2px;
+}
+
+@utility control {
+  --control-size: --spacing(8);
+  height: var(--control-size);
+
+  &[data-size="sm"] {
+    --control-size: --spacing(7);
+  }
+
+  &:is(:disabled, [aria-disabled="true"], [data-disabled]),
+  &[data-slot="input-group"]:has(> [data-slot="input-group-control"]:disabled) {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  &[aria-invalid="true"],
+  &[data-slot="input-group"]:has(> [aria-invalid="true"]) {
+    &:is(input, textarea) {
+      box-shadow: inset 0 0 0 2px var(--destructive);
+    }
+
+    &:not(input, textarea)::after {
+      @apply pointer-events-none absolute inset-0 border-2 border-destructive;
+      content: "";
+      border-radius: inherit;
+    }
+  }
+}
+
+@utility control-press {
+  --hover: var(--control-hover);
+  --down: var(--control-pressed);
+
+  &[data-variant="destructive"] {
+    --hover: color-mix(in oklab, var(--destructive) 5%, var(--background));
+    --down: color-mix(in oklab, var(--destructive) 10%, var(--background));
+    color: var(--destructive);
+  }
+
+  @variant pressed {
+    --fill: var(--down);
+  }
+}
+
+@utility control-feedback {
+  &:focus-visible {
+    @apply control-focus;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      --fill: var(--hover);
+    }
+  }
+
+  &:is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-current="page"],
+    [aria-current="location"],
+    [data-highlighted],
+    [data-filtered]
+  ) {
+    --fill: var(--control-selected);
+    --down: var(
+      --control-selected-pressed,
+      color-mix(in oklab, var(--control-selected) 85%, var(--foreground))
+    );
+    --muted-foreground: currentColor;
+    --link: currentColor;
+    color: var(--control-selected-foreground, var(--foreground));
+
+    @media (forced-colors: active) {
+      &::before {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        inset: 3px;
+        border: 2px solid Highlight;
+        border-radius: inherit;
+        clip-path: none;
+      }
+    }
+  }
+
+  @apply control-press;
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:not([aria-selected], [aria-pressed])::before {
+      transition: background-color 120ms;
+    }
+  }
+}
+
+@utility control-row {
+  @apply relative control-feedback;
+  --fill: transparent;
+  background-color: var(--fill);
+
+  &:where([data-variant="muted"]) {
+    --fill: var(--muted);
+  }
+
+  &:where(:focus-visible) {
+    --fill: var(--hover);
+  }
+}
+
+@utility control-primary {
+  --fill: var(--primary);
+  --hover: color-mix(in oklab, var(--primary) 90%, var(--primary-foreground));
+  --down: color-mix(in oklab, var(--primary) 82%, var(--primary-foreground));
+  color: var(--primary-foreground);
+}
+
+@utility control-action {
+  @apply control journal-shape control-feedback;
+  @apply inline-flex items-center justify-center gap-1.5 px-2 text-sm font-medium whitespace-nowrap select-none;
+  --shape-radius: calc(var(--control-size) / 2);
+
+  &:where([aria-expanded="true"]) {
+    --fill: var(--hover);
+  }
+
+  svg {
+    @apply pointer-events-none shrink-0;
+  }
+
+  svg:not([class*="size-"]) {
+    @apply size-4;
+  }
+
+  &:where([data-icon-only]) {
+    --shape-radius: 50%;
+    width: var(--control-size);
+    padding-inline: 0;
+  }
+
+  &:where([role="tab"]) {
+    --shape-radius: var(--radius-sm);
+    color: var(--muted-foreground);
+
+    &::before {
+      @apply inset-y-1;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--foreground);
+      }
+    }
+  }
+
+  &:where([data-variant="primary"]) {
+    @apply control-primary;
+  }
+}
+
+@utility control-check {
+  @apply relative grid size-4 shrink-0 place-content-center border-2 border-muted-foreground;
+  border-radius: 35% 27% 33% 29% / 28% 32% 26% 35%;
+
+  &:is([data-checked], [data-indeterminate]) {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+
+  &[aria-invalid="true"] {
+    @apply border-destructive;
+  }
+
+  &:focus-visible {
+    @apply control-focus;
+  }
+
+  &[data-disabled] {
+    @apply cursor-not-allowed;
+
+    &:not([data-disabled] *) {
+      opacity: 0.5;
+    }
+  }
+
+  @media (forced-colors: active) {
+    border-color: ButtonText;
+
+    &[data-disabled] {
+      border-color: GrayText;
+    }
+  }
+}
+
+@utility control-badge {
+  @apply journal-shape inline-flex w-fit max-w-full min-w-6 items-center justify-center gap-1 px-2 py-1 text-xs font-medium tabular-nums wrap-anywhere;
+  @apply has-data-[icon=inline-start]:ps-1.5 has-data-[icon=inline-end]:pe-1.5;
+  @apply [&>svg]:pointer-events-none [&>svg]:size-3 [&>svg]:shrink-0;
+  --fill: var(--muted);
+  color: var(--foreground);
+
+  &:where(button, a[href]) {
+    @apply control-feedback min-h-7 py-1.5 select-none disabled:pointer-events-none disabled:opacity-50;
+
+    &::before {
+      @apply inset-y-0.5;
+    }
+  }
+
+  &:where(a[href]:not([data-variant="primary"])) {
+    @apply link-label;
+  }
+
+  &:where([data-variant="primary"]) {
+    @apply control-primary;
+  }
+}
+
+@utility control-field {
+  &:where(:not([data-slot="input-group-control"])) {
+    @apply control;
+    --field-fill: var(--muted);
+    border-radius: calc(var(--control-size) / 2);
+
+    &:is(input, textarea) {
+      background-color: var(--field-fill);
+    }
+
+    &:where(:not(input, textarea)) {
+      @apply journal-shape;
+      --shape-radius: calc(var(--control-size) / 2);
+      --fill: var(--field-fill);
+    }
+
+    &:is(:focus-visible, :has(> :is(input, textarea):focus-visible)) {
+      @apply control-focus;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:has(button:hover)) {
+        --field-fill: var(--control-hover);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &,
+      &::before {
+        transition: background-color 120ms;
+      }
+    }
+  }
+}

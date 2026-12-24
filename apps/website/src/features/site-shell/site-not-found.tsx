@@ -9,7 +9,7 @@ export function SiteNotFound() {
       title={`404 · ${m.not_found()}`}
       description={m.not_found_description()}
       action={
-        <Button nativeButton={false} render={<Link to="/" />}>
+        <Button variant="primary" nativeButton={false} render={<Link to="/" />}>
           {m.back_home()}
         </Button>
       }

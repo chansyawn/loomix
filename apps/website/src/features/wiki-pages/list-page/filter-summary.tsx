@@ -1,42 +1,109 @@
+import { FunnelXIcon, XIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import type { ReactNode } from "react";
+import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
+import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
+import { ScrollStrip } from "@/ui/components/scroll-strip";
+import { Skeleton } from "@/ui/components/skeleton";
+import { formatCount } from "./filter-count";
 
-export interface FilterSummaryProps {
-  status: ReactNode;
-  chips: ReactNode[];
-  onClear?: () => void;
+export interface FilterChip {
+  key: string;
+  label: string;
+  shortLabel?: string;
+  remove: () => void;
 }
 
-export function FilterSummary({ status, chips, onClear }: FilterSummaryProps) {
-  const hasChips = chips.length > 0;
+export type FilterSummaryProps =
+  | { total: number; chips: FilterChip[]; onClear: () => void }
+  | { total: null; selectedCount: number };
 
+function FilterChipButton({ chip }: { chip: FilterChip }) {
   return (
-    <div className="@container/filter-summary">
-      <div className="grid min-h-8 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 @min-[28rem]/filter-summary:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <div className="col-start-1 row-start-1 whitespace-nowrap">{status}</div>
-        {hasChips && (
-          <div
-            role="region"
-            aria-label={m.current_filters()}
-            tabIndex={0}
-            className="col-span-2 col-start-1 row-start-2 min-w-0 scroll-px-6 overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-ring supports-[animation-timeline:scroll()]:scrollbar-none supports-[animation-timeline:scroll()]:not-focus-within:scroll-fade-x @min-[28rem]/filter-summary:col-span-1 @min-[28rem]/filter-summary:col-start-2 @min-[28rem]/filter-summary:row-start-1"
-          >
-            <div className="flex w-max min-w-full items-center gap-2 p-1">{chips}</div>
-          </div>
-        )}
-        {hasChips && (
+    <OverflowTooltip>
+      <Badge
+        render={<button type="button" />}
+        className="scroll-strip-item shrink-0 whitespace-nowrap"
+        aria-label={m.remove_filter({ label: chip.label })}
+        onClick={({ currentTarget }) => {
+          if (currentTarget.matches(":focus-visible")) {
+            const next = currentTarget.nextElementSibling ?? currentTarget.previousElementSibling;
+            if (next instanceof HTMLElement) next.focus({ preventScroll: true });
+            else focusTotal(currentTarget);
+          }
+          chip.remove();
+        }}
+      >
+        <span className="min-w-0" dir={chip.shortLabel ? "auto" : "rtl"}>
+          <OverflowText lines={1} fullText={chip.label}>
+            <bdi>{chip.shortLabel ?? chip.label}</bdi>
+          </OverflowText>
+        </span>
+        <XIcon data-icon="inline-end" aria-hidden="true" />
+      </Badge>
+    </OverflowTooltip>
+  );
+}
+
+function focusTotal(element: HTMLElement) {
+  element.closest("[data-list-toolbar]")?.querySelector<HTMLElement>('[role="status"]')?.focus({
+    preventScroll: true,
+  });
+}
+
+export function FilterSummary(summary: FilterSummaryProps) {
+  const loading = summary.total === null;
+  const selectedCount = loading ? summary.selectedCount : summary.chips.length;
+  return (
+    <div className="my-2 flex h-7 min-w-0 items-center gap-2">
+      {loading ? (
+        <Skeleton className="h-4 w-16 shrink-0" />
+      ) : (
+        <p
+          role="status"
+          tabIndex={-1}
+          className="shrink-0 rounded-sm type-caption whitespace-nowrap text-muted-foreground tabular-nums focus-visible:control-focus"
+        >
+          {m.list_total({ count: formatCount(summary.total) })}
+        </p>
+      )}
+      {selectedCount > 0 && (
+        <>
+          {loading ? (
+            <div className="flex min-w-0 flex-1 gap-2 overflow-clip">
+              {Array.from({ length: Math.min(selectedCount, 12) }, (_, index) => (
+                <Skeleton key={index} className="h-7 w-20 shrink-0" />
+              ))}
+            </div>
+          ) : (
+            <ScrollStrip
+              label={m.current_filters()}
+              tabIndex={0}
+              className="@container -m-1 flex-1"
+            >
+              <div className="items-center gap-2">
+                {summary.chips.map((chip) => (
+                  <FilterChipButton key={chip.key} chip={chip} />
+                ))}
+              </div>
+            </ScrollStrip>
+          )}
           <Button
-            variant="ghost"
             size="sm"
-            className="col-start-2 row-start-1 justify-self-end whitespace-nowrap @min-[28rem]/filter-summary:col-start-3"
-            disabled={!onClear}
-            onClick={onClear}
+            title={m.clear_filters()}
+            aria-label={m.clear_filters()}
+            disabled={loading}
+            onClick={({ currentTarget }) => {
+              if (loading) return;
+              if (currentTarget.matches(":focus-visible")) focusTotal(currentTarget);
+              summary.onClear();
+            }}
           >
-            {m.clear_filters()}
+            <FunnelXIcon aria-hidden="true" className="@sm/toolbar:hidden" />
+            <span className="@max-sm/toolbar:hidden">{m.clear()}</span>
           </Button>
-        )}
-      </div>
+        </>
+      )}
     </div>
   );
 }

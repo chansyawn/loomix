@@ -3,52 +3,42 @@ import { m } from "@/paraglide/messages.js";
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { HeaderActionsContext } from "@/features/site-shell/header-actions";
-import {
-  DetailFrame,
-  navigationLayout,
-  overviewLayout,
-  titleLayout,
-  type ImageAspect,
-} from "./layout";
+import { DetailFrame, type ImageAspect } from "./layout";
+import styles from "./layout.module.css";
 import { DetailChapter, type DetailSection } from "./chapter";
 import { DetailNavLinks, DetailNavMenu } from "./detail-nav-group";
 import { DetailSectionRevisit, useDetailToc, type DetailTocEntry } from "./use-detail-toc";
-import { DetailFields, type DetailFieldGroup } from "./detail-fields";
+import { DetailOverview, type DetailOverviewProps } from "./overview";
 
 export type { DetailField } from "./detail-fields";
 
 export type { DetailSection } from "./chapter";
 
-export type DetailPageProps = {
+export type DetailPageProps = DetailOverviewProps & {
   image: ReactNode;
   imageAspect?: ImageAspect;
-  title: string;
-  titleId?: string;
-  titleLeading?: ReactNode;
-  titleActions?: ReactNode;
-  titleMetadata?: ReactNode;
-  description?: ReactNode;
-  fieldGroups: readonly DetailFieldGroup[];
-  overviewId?: string;
   sections: readonly DetailSection[];
 };
 
 export function DetailPage({
   image,
   imageAspect,
-  title,
-  titleId,
-  titleLeading,
-  titleActions,
-  titleMetadata,
-  description,
-  fieldGroups,
   overviewId = "detail-overview",
   sections,
+  ...overview
 }: DetailPageProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const { toc, revisitSection } = useDetailToc({
-    targets: sections.length ? [{ id: overviewId, title: m.overview() }, ...sections] : [],
+    targets: sections.length
+      ? [
+          { id: overviewId, title: m.overview() },
+          ...sections.map(({ id, title, count, relations }) => ({
+            id,
+            title,
+            count: count ?? relations?.length,
+          })),
+        ]
+      : [],
     contentRef,
   });
 
@@ -58,48 +48,40 @@ export function DetailPage({
         image={image}
         imageAspect={imageAspect}
         contentRef={contentRef}
-        navigation={toc.length > 0 && <DetailNavigationPanel toc={toc} />}
+        navigation={sections.length > 1 && <DetailNavigationPanel toc={toc} />}
       >
-        <section
-          id={overviewId}
-          data-detail-section={overviewId}
-          aria-labelledby={titleId}
-          className={overviewLayout}
-        >
-          <div className={titleLayout}>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <h1
-                id={titleId}
-                className="flex min-w-0 items-center gap-2 text-2xl/tight font-semibold tracking-tight @min-[30rem]/detail-page:text-3xl @min-[48rem]/detail-page:text-4xl"
-              >
-                {titleLeading}
-                <span className="min-w-0 wrap-anywhere">{title}</span>
-              </h1>
-              {titleActions}
-            </div>
-            {titleMetadata}
-          </div>
-          {description && <div>{description}</div>}
-          <DetailFields groups={fieldGroups} />
-        </section>
-        {sections.map((section) =>
-          section.relations ? (
-            <RelationGrid key={section.id} {...section} />
-          ) : (
-            <DetailChapter key={section.id} {...section}>
-              {section.content}
-            </DetailChapter>
-          ),
-        )}
+        <DetailOverview {...overview} overviewId={overviewId} />
+        {sections.map((section) => (
+          <DetailPageSection key={section.id} section={section} />
+        ))}
       </DetailFrame>
     </DetailSectionRevisit>
   );
+}
+
+function DetailPageSection({ section }: { section: DetailSection }) {
+  if (section.relations) return <RelationGrid {...section} />;
+  if ("renderChapter" in section)
+    return section.renderChapter({ id: section.id, title: section.title });
+  return <DetailChapter {...section}>{section.content}</DetailChapter>;
 }
 
 function DetailNavigationPanel({ toc }: { toc: DetailTocEntry[] }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const headerActions = useContext(HeaderActionsContext);
   const [compact, setCompact] = useState(false);
+  const current = toc.find((entry) => entry.current)?.id;
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || compact || panel.scrollHeight <= panel.clientHeight) return;
+    const link = panel.querySelector<HTMLElement>("[aria-current='location']");
+    if (!link || panel.matches(":focus-within")) return;
+    const offset = link.offsetTop;
+    if (offset < panel.scrollTop) panel.scrollTop = offset;
+    else if (offset + link.offsetHeight > panel.scrollTop + panel.clientHeight)
+      panel.scrollTop = offset + link.offsetHeight - panel.clientHeight;
+  }, [compact, current]);
 
   useLayoutEffect(() => {
     const panel = panelRef.current;
@@ -112,7 +94,11 @@ function DetailNavigationPanel({ toc }: { toc: DetailTocEntry[] }) {
   }, []);
 
   return (
-    <div ref={panelRef} className={navigationLayout}>
+    <div
+      ref={panelRef}
+      data-detail-navigation=""
+      className={`${styles.navigation} sticky top-3 mx-auto max-h-[min(70svh,32rem)] w-full min-w-0 shrink-0 flex-col gap-1 overflow-y-auto p-1`}
+    >
       {compact && headerActions ? (
         createPortal(<DetailNavMenu toc={toc} />, headerActions)
       ) : (

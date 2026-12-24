@@ -1,54 +1,34 @@
-import { relationGrid } from "@/features/entry-relations/grid";
 import { m } from "@/paraglide/messages.js";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
-import { cardFaceMedia } from "@/features/resources/card-face-image";
-import { relatedItemLocation } from "@/features/omnidex/entry-location";
+import { DetailFieldList } from "@/features/wiki-pages/detail-page/detail-field-list";
+import { omnidexRelationEntry } from "@/features/omnidex/entry-detail/relation-fields";
+import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
 import type { PlantDrop, PlantDrops } from "./model";
 
+function dropFields(entries: PlantDrop[]): DetailField[] {
+  const fields: DetailField[] = [];
+  for (const source of ["fruit", "felling"] as const) {
+    const items = entries.filter((entry) => entry.source === source);
+    if (!items.length) continue;
+    fields.push({
+      kind: "entries",
+      label: source === "fruit" ? m.fruit_yields() : m.tree_drops(),
+      value: items.map(({ itemId, item }) =>
+        item ? omnidexRelationEntry(item) : { key: itemId, name: m.unknown_item(), image: null },
+      ),
+    });
+  }
+  return fields;
+}
+
 export function PlantDropsInfo({ drops }: { drops: PlantDrops }) {
-  if (!drops.groups.length) return null;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid min-w-0 gap-4">
       {drops.groups.map((group) => (
-        <div key={group.treeId} className="flex flex-col gap-4">
-          {drops.groups.length > 1 && <h3 className="text-sm font-medium">{group.treeName}</h3>}
-          {[
-            {
-              title: m.fruit_yields(),
-              entries: group.entries.filter((entry) => entry.source === "fruit"),
-            },
-            {
-              title: m.tree_drops(),
-              entries: group.entries.filter((entry) => entry.source === "felling"),
-            },
-          ].map(
-            ({ title, entries }) =>
-              entries.length > 0 && (
-                <div key={title} className="flex flex-col gap-3">
-                  <h4 className="text-sm text-muted-foreground">{title}</h4>
-                  <ul className={relationGrid.standard}>
-                    {entries.map((entry) => (
-                      <li key={`${entry.source}:${entry.itemId}`} className="max-w-full min-w-0">
-                        <PlantDropItem drop={entry} />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ),
-          )}
+        <div key={group.treeId} className="grid min-w-0 gap-2">
+          {drops.groups.length > 1 && <h3 className="type-name">{group.treeName}</h3>}
+          <DetailFieldList fields={dropFields(group.entries)} />
         </div>
       ))}
     </div>
-  );
-}
-
-function PlantDropItem({ drop: { item } }: { drop: PlantDrop }) {
-  return (
-    <GameplayRelationItem
-      rarity={item?.rarity}
-      name={item?.name ?? m.unknown_item()}
-      destination={item ? relatedItemLocation(item) : undefined}
-      media={cardFaceMedia(item?.image, item?.card?.face)}
-    />
   );
 }

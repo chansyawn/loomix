@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Dataset } from "@loomix/schema/dataset";
-import type { HairDyeing } from "@loomix/schema/hair-dyeing";
+import { dyeFlowerQuantities, type HairDyeing } from "@loomix/schema/hair-dyeing";
 import type { EvidenceSource, FieldEvidence } from "../extraction/evidence/domain-schema.ts";
 import type { Row, TableRow } from "../extraction/types.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
@@ -195,7 +195,14 @@ export function verifyHairDyeing(
   fieldEvidence: readonly FieldEvidence[],
 ): void {
   const { hairDyeing, catalog } = dataset;
-  const { ruleTable, unlockTable } = profile.hairDyeing;
+  const { ruleTable, unlockTable, flowerCostTable } = profile.hairDyeing;
+  assert.deepEqual(
+    [...tables.rows(flowerCostTable)]
+      .sort((left, right) => tables.id(left) - tables.id(right))
+      .map((row) => [tables.id(row), tables.uint(row, 2)]),
+    dyeFlowerQuantities.map((quantity, rarity) => [rarity + 1, quantity]),
+    "鲜花染发消耗发生变化，请复核品质与每种鲜花的用量",
+  );
   const sourceGroups = new Set(inputs.groups.value.colorGroups.map(({ id }) => id));
   const unlocks = tables.byId(unlockTable);
   for (const id of unlocks.keys()) if (id !== null && !sourceGroups.has(id)) unlocks.delete(id);

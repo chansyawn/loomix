@@ -1,65 +1,76 @@
+import type { ReactNode } from "react";
 import { cn } from "@/ui/lib/utils";
 import type { DetailField } from "./field-model";
 import { FieldValue } from "./field-value";
 
-function fieldWidth(field: DetailField) {
-  if (field.width) return field.width;
-  return field.kind === "textList" || field.kind === "entries" || field.kind === "inlineEntries"
-    ? "wide"
-    : "normal";
+function spansRow(field: DetailField) {
+  if (field.wide !== undefined) return field.wide;
+  if (field.kind === "entries")
+    return field.value.length > 1 || Boolean(field.note || field.value[0]?.links?.length);
+  return field.kind === "textList" || field.kind === "inlineEntries";
 }
 
 function fieldRows(fields: readonly DetailField[]) {
   const rows: DetailField[][] = [];
-  let pending: DetailField[] = [];
   for (const field of fields) {
-    if (fieldWidth(field) === "wide") {
-      rows.push([field]);
-      pending = [];
-    } else {
-      if (!pending.length) rows.push(pending);
-      pending.push(field);
-    }
+    const last = rows.at(-1);
+    if (last?.length === 1 && !spansRow(last[0]) && !spansRow(field)) last.push(field);
+    else rows.push([field]);
   }
   return rows;
 }
 
+export function DetailRow({
+  label,
+  anchor,
+  highlightAnchor,
+  children,
+  paired = false,
+}: {
+  label: ReactNode;
+  anchor?: string;
+  highlightAnchor?: boolean;
+  paired?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      id={anchor}
+      data-anchor-highlight={highlightAnchor ? "" : undefined}
+      className={cn(
+        "col-span-full grid min-w-0 grid-cols-[min(5rem,26cqi)_minmax(0,1fr)] items-start gap-x-2.5",
+        paired && "@min-[30rem]/detail-fields:col-span-1",
+      )}
+    >
+      <dt
+        id={anchor && `${anchor}-heading`}
+        className="min-h-8 content-center py-1.5 type-caption wrap-anywhere hyphens-auto text-muted-foreground"
+      >
+        {label}
+      </dt>
+      <dd className="min-h-8 min-w-0 content-center type-body wrap-anywhere hyphens-auto">
+        {children}
+      </dd>
+    </div>
+  );
+}
+
 export function DetailFieldList({ fields }: { fields: readonly DetailField[] }) {
   return (
-    <div className="grid min-w-0 gap-1">
-      {fieldRows(fields).map((row) => (
-        <dl
-          key={row[0].anchor ?? row[0].label}
-          className={cn(
-            "grid min-w-0 grid-cols-1 gap-x-5 gap-y-1",
-            row.length > 1 && "@min-[30rem]/detail-fields:grid-cols-2",
-            row.length >= 3 &&
-              row.every((field) => fieldWidth(field) === "compact") &&
-              "@min-[48rem]/detail-fields:grid-cols-3",
-          )}
-        >
-          {row.map((field) => {
-            const { label, anchor } = field;
-            return (
-              <div
-                key={anchor ?? label}
-                id={anchor}
-                className="grid min-w-0 grid-cols-[min(5.5rem,28cqi)_minmax(0,1fr)] items-start gap-x-3"
-              >
-                <dt
-                  id={anchor && `${anchor}-heading`}
-                  className="py-1 text-xs/6 wrap-anywhere text-muted-foreground"
-                >
-                  {label}
-                </dt>
-                <dd className="col-start-2 -col-end-1 min-h-8 min-w-0 text-sm/6 wrap-anywhere">
-                  <FieldValue field={field} />
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-      ))}
-    </div>
+    <dl className="@container/detail-fields grid min-w-0 grid-cols-2 gap-x-5 gap-y-1">
+      {fieldRows(fields).flatMap((row, rowIndex) =>
+        row.map((field, columnIndex) => (
+          <DetailRow
+            key={field.anchor ?? `${rowIndex}-${columnIndex}`}
+            anchor={field.anchor}
+            highlightAnchor={field.highlightAnchor}
+            label={field.label}
+            paired={row.length === 2}
+          >
+            <FieldValue field={field} />
+          </DetailRow>
+        )),
+      )}
+    </dl>
   );
 }

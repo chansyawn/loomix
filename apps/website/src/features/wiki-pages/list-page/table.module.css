@@ -1,0 +1,201 @@
+.track {
+  --table-inset: 0.25rem;
+  width: min-content;
+  min-width: calc(100% + 2 * var(--table-inset));
+  margin-inline: calc(-1 * var(--table-inset));
+  padding-inline: var(--table-inset);
+
+  & [data-list-toolbar] {
+    position: sticky;
+    inset-inline-start: var(--table-inset);
+    width: 100cqw;
+  }
+
+  @media (width >= 48rem) {
+    & > h1 {
+      position: sticky;
+      inset-inline-start: var(--table-inset);
+      width: 100cqw;
+    }
+  }
+
+  & [data-slot="tabs"] > [data-slot="scroll-strip"] {
+    position: sticky;
+    inset-inline-start: 0;
+    max-width: calc(100cqw + 2 * var(--table-inset));
+  }
+
+  @container page (width < 32rem) {
+    & [data-heading-fields] {
+      flex-wrap: wrap;
+      gap: 0 0.75rem;
+      min-width: 0;
+
+      & > [aria-hidden] {
+        display: none;
+      }
+
+      & > button {
+        min-height: 1.5rem;
+      }
+    }
+  }
+}
+
+.region {
+  --virtual-row-rem: 4.25;
+  --table-heading-height: 2.75rem;
+  --table-first-width: 0px;
+  --table-edge: 2rem;
+  --table-fade: 0.5rem;
+  display: grid;
+
+  & > *,
+  &::before,
+  &::after {
+    grid-area: 1 / 1;
+  }
+
+  & thead,
+  & thead th:first-child {
+    background: var(--background);
+  }
+
+  & [data-slot="table-row"] > :first-child {
+    position: sticky;
+    inset-inline-start: var(--table-inset);
+    z-index: 1;
+  }
+
+  & table :is(a, button, [tabindex]) {
+    scroll-margin: var(--table-inset);
+    scroll-margin-inline: calc(2 * var(--table-inset));
+  }
+
+  & tbody :is(a, button, [tabindex]) {
+    scroll-margin-top: calc(var(--table-heading-height) + var(--table-inset));
+  }
+
+  & :is(td, th):not(:first-child) :is(a, button, [tabindex]) {
+    scroll-margin-inline-start: calc(var(--table-first-width) + 2 * var(--table-inset));
+  }
+
+  & tbody [data-slot="table-row"] {
+    height: calc(var(--virtual-row-rem) * 1rem);
+  }
+
+  & tbody [data-slot="table-cell"] {
+    padding-block: 0.25rem;
+  }
+
+  &[data-scroll-left] tbody [data-slot="table-cell"]:first-child {
+    background: var(--background);
+  }
+
+  &[data-scroll-left] thead th:first-child,
+  &[data-scroll-left] tbody [data-slot="table-cell"]:first-child {
+    box-shadow: calc(-1 * var(--table-inset)) 0 var(--background);
+  }
+
+  & thead th:first-child {
+    padding-inline-end: calc(var(--table-edge) + var(--table-inset));
+  }
+
+  & :is(th, td):not(:first-child) {
+    scroll-margin-inline-start: calc(var(--table-first-width) + var(--table-inset));
+    scroll-margin-inline-end: calc(var(--table-edge) + var(--table-inset));
+
+    &:last-child {
+      scroll-margin-inline-end: var(--table-inset);
+    }
+  }
+
+  &::before,
+  &::after,
+  & > .mask {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: min(100%, var(--table-viewport-height, 100svh));
+    pointer-events: none;
+  }
+
+  &[data-scroll-left]::after {
+    content: "";
+    inset-inline-start: calc(var(--table-inset) + var(--table-first-width));
+    justify-self: start;
+    z-index: 20;
+    width: var(--table-fade);
+    background: linear-gradient(to right, var(--surface-shadow-color), 30%, transparent);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black 0.75rem,
+      black calc(100% - 0.75rem),
+      transparent
+    );
+  }
+
+  &[data-scroll-right] > .mask {
+    inset-inline-end: 0;
+    justify-self: end;
+    z-index: 2;
+    width: calc(var(--table-edge) + var(--table-inset) + var(--table-fade));
+    background: linear-gradient(to right, transparent, var(--background) var(--table-fade));
+    pointer-events: auto;
+  }
+
+  & tbody td:not(:first-child) {
+    scroll-margin-top: var(--table-heading-height);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::before {
+      content: "";
+      inset-inline-start: 0;
+      z-index: 22;
+      margin-inline: calc(-1 * var(--table-inset));
+      width: calc(100cqw + 2 * var(--table-inset));
+      border-radius: var(--radius-sm);
+    }
+  }
+}
+
+.controls {
+  position: sticky;
+  top: 0;
+  inset-inline-start: var(--table-inset);
+  z-index: 21;
+  display: flex;
+  justify-content: space-between;
+  align-self: start;
+  width: 100cqw;
+  height: calc(var(--table-heading-height) - var(--table-inset));
+  padding-inline-start: calc(var(--table-first-width) - var(--table-edge));
+  pointer-events: none;
+
+  & [data-scroll-edge] {
+    position: relative;
+    width: var(--table-edge);
+  }
+
+  & [data-scroll-edge="right"] {
+    background: var(--background);
+    box-shadow: var(--table-inset) 0 var(--background);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 calc(-1 * var(--table-fade));
+      pointer-events: none;
+      border-radius: 0 var(--radius-lg) var(--radius-xl) 0;
+      background: linear-gradient(to left, var(--muted) var(--table-edge), transparent);
+    }
+  }
+
+  .region:has(thead :focus-visible) > & [data-scroll-edge="right"]::before {
+    left: 0;
+  }
+}

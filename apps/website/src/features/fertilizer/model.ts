@@ -6,7 +6,6 @@ import {
   type FertilizerBlend,
   type FertilizerEffect,
 } from "@loomix/schema/fertilizer-blend";
-import { z } from "zod";
 import { queryChoices } from "@/features/wiki-pages/list-page/choice-query";
 
 export const fertilizerEffectDescriptions = {
@@ -26,10 +25,6 @@ export const fertilizerEffectLabels = {
     return m.fertilizer_maturity();
   },
 } as const;
-export const fertilizerSearch = z.object({
-  itemId: z.int().positive().optional().catch(undefined),
-});
-export type FertilizerSearch = z.infer<typeof fertilizerSearch>;
 export type Ingredient = FertilizerBlend["ingredients"][number];
 export type IngredientSelection = { itemId: number; count: number };
 
@@ -103,14 +98,6 @@ export function setIngredientCount(
   if (!Number.isSafeInteger(count) || count <= 0) return items.filter((_, i) => i !== index);
   if (index < 0) return [...items, { ...item, count }];
   return items.map((entry, i) => (i === index ? { ...entry, count } : entry));
-}
-
-export function selectInitialIngredient(
-  index: ReturnType<typeof indexFertilizer>,
-  search: FertilizerSearch,
-): IngredientSelection | undefined {
-  const { itemId } = search;
-  if (itemId !== undefined && index.ingredients.has(itemId)) return { itemId, count: 1 };
 }
 
 export function calculateFertilizer(

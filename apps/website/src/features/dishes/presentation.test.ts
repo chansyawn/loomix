@@ -4,7 +4,7 @@ import {
   chanceSourceLabel,
   dishUnlockLabel,
   unlockConditionLabel,
-  effectSummary,
+  effectLabels,
   effectValues,
   formatTastes,
 } from "./presentation";
@@ -51,8 +51,9 @@ describe("dish presentation", () => {
     expect(formatTastes(dish.tastes)).toBe("甜 / 咸");
     expect(formatTastes(null)).toBeNull();
     expect(effectValues(dish)).toEqual([{ value: "1", label: "大力播洒 一阶" }]);
-    expect(effectSummary(effectValues(dish))).toBe("大力播洒 一阶");
-    expect(effectSummary(effectValues({ ...dish, strength: null, effects: null }))).toBeNull();
+    const effects = effectValues(dish);
+    expect(effectLabels([...effects, ...effects])).toEqual(["大力播洒 一阶"]);
+    expect(effectLabels(effectValues({ ...dish, strength: null, effects: null }))).toEqual([]);
   });
 
   it("formats known and absent unlock conditions", () => {

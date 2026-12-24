@@ -30,7 +30,7 @@ export interface SingleColor extends RecipeResult {
   tag: string;
 }
 
-export type DyeRecipe = SingleColor | ColorPair;
+export type DyeRecipe = (SingleColor | ColorPair) & { group: DyeGroup };
 
 export interface DyeFlower {
   id: number;
@@ -60,7 +60,7 @@ function groupFlowers(flowers: Iterable<MatchedFlower>) {
   return groups;
 }
 
-function combinationCount(counts: Map<string, number>, first: string, second?: string) {
+function combinationCount(counts: ReadonlyMap<string, number>, first: string, second?: string) {
   const total = counts.get(first) ?? 0;
   if (second === undefined) return total;
   return first === second ? (total * (total - 1)) / 2 : total * (counts.get(second) ?? 0);
@@ -198,9 +198,9 @@ export function buildHairDyeingData(
     })),
   );
   const availableRecipes = [...singleByColor.values(), ...matrix.flat()].filter(
-    (recipe) => recipe.count > 0,
+    (recipe): recipe is DyeRecipe => recipe.group !== null && recipe.count > 0,
   );
-  const targets = [...new Set(availableRecipes.flatMap((recipe) => recipe.group ?? []))];
+  const targets = [...new Set(availableRecipes.map((recipe) => recipe.group))];
   return {
     ...catalogData,
     families,

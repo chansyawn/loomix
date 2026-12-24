@@ -1,9 +1,46 @@
 import { m } from "@/paraglide/messages.js";
 import type { Shop } from "@loomix/schema/catalog";
 import { cn } from "@/ui/lib/utils";
-import { CurrencyIcon, Money } from "./price-values";
-import { QuoteTooltip } from "./quote-tooltip";
+import { CurrencyIcon, MissingPrice, Money } from "./price-values";
+import { QuoteTooltip, type QuoteTooltipDetails } from "./quote-tooltip";
 import { formatPurchasePrice, purchasePriceTiers, type PurchaseQuote } from "./quotes";
+
+function QuotePrice({
+  quote,
+  includeNote = false,
+  side,
+}: {
+  quote: PurchaseQuote;
+  includeNote?: boolean;
+  side?: QuoteTooltipDetails["side"];
+}) {
+  const { price, currency, note, sourceLabels } = quote;
+  const lines = includeNote && note ? [...sourceLabels, note] : sourceLabels;
+  let tooltip: QuoteTooltipDetails | undefined;
+  if (lines.length) {
+    const label = formatPurchasePrice(price, currency.name);
+    tooltip = {
+      label: sourceLabels.length ? m.with_detail({ label, detail: m.quote_source() }) : label,
+      lines,
+      side,
+    };
+  }
+  if (price.kind === "fixed")
+    return <Money amount={price.amount} currency={currency} tooltip={tooltip} />;
+
+  const tiers = (
+    <span className="inline-flex flex-wrap items-center gap-x-1.5 tabular-nums">
+      <CurrencyIcon currency={currency} />
+      <span className="type-caption text-muted-foreground">{m.same_day()}</span>
+      {purchasePriceTiers(price).map(({ label, amount }) => (
+        <span key={label} className="whitespace-nowrap">
+          {label} <span data-hint-label>{amount === 0 ? m.free() : amount}</span>
+        </span>
+      ))}
+    </span>
+  );
+  return tooltip ? <QuoteTooltip {...tooltip}>{tiers}</QuoteTooltip> : tiers;
+}
 
 export function PurchaseQuotes({ quotes, shop }: { quotes: readonly PurchaseQuote[]; shop: Shop }) {
   const glenns = shop.id === "glennsGoods";
@@ -12,45 +49,35 @@ export function PurchaseQuotes({ quotes, shop }: { quotes: readonly PurchaseQuot
     <ul
       className={singleLine ? "flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1" : "grid gap-1"}
     >
-      {quotes.map(({ id, price, note, currency, sourceLabels }) => {
-        const lines = [...sourceLabels];
-        if (glenns && note) lines.push(note);
-        const tooltip =
-          lines.length > 0
-            ? { label: formatPurchasePrice(price, currency.name), lines }
-            : undefined;
-        const tiers =
-          price.kind === "dailyPurchaseCount" ? (
-            <span className="inline-flex flex-wrap items-center gap-x-1.5 tabular-nums">
-              <span className="text-xs text-muted-foreground">{m.same_day()}</span>
-              {purchasePriceTiers(price).map(({ label, amount }) => (
-                <span key={label} className="whitespace-nowrap">
-                  {label} {amount === 0 ? m.free() : amount}
-                </span>
-              ))}
+      {quotes.map((quote) => (
+        <li
+          key={quote.id}
+          className={cn("flex items-baseline", singleLine ? "shrink-0" : "min-w-0 flex-wrap")}
+        >
+          <QuotePrice quote={quote} includeNote={glenns} />
+          {!glenns && quote.note && (
+            <span className="ml-1 type-caption text-muted-foreground">
+              {m.parenthetical_note({ note: quote.note })}
             </span>
-          ) : null;
-        return (
-          <li
-            key={id}
-            className={cn("flex items-baseline", singleLine ? "shrink-0" : "min-w-0 flex-wrap")}
-          >
-            {price.kind === "fixed" ? (
-              <Money amount={price.amount} currency={currency} tooltip={tooltip} />
-            ) : (
-              <span className="inline-flex flex-wrap items-center gap-x-1.5">
-                <CurrencyIcon currency={currency} />
-                {tooltip ? <QuoteTooltip {...tooltip}>{tiers}</QuoteTooltip> : tiers}
-              </span>
-            )}
-            {!glenns && note && (
-              <span className="ml-1 text-xs text-muted-foreground">
-                {m.parenthetical_note({ note })}
-              </span>
-            )}
-          </li>
-        );
-      })}
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ShopOffers({ quotes }: { quotes: readonly PurchaseQuote[] }) {
+  if (!quotes.length) return <MissingPrice />;
+  return (
+    <ul className="grid gap-1.5">
+      {quotes.map((quote, index) => (
+        <li key={quote.id} className="min-w-0">
+          <QuotePrice quote={quote} side={index < quotes.length / 2 ? "top" : "bottom"} />
+          {quote.note && (
+            <span className="block type-caption text-muted-foreground">{quote.note}</span>
+          )}
+        </li>
+      ))}
     </ul>
   );
 }

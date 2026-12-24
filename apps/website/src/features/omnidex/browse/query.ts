@@ -2,20 +2,19 @@ import { itemKindLabels } from "./kinds";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import type { FilterGroup } from "../filters/filter-types";
+import { resolveFilterQuery, type FilterGroup } from "../filters/filter-types";
 import { createFilterCounter } from "../filters/filter-counts";
+import { missing } from "../filters/search-fields";
 import { rarityNames } from "../display/rarity";
-import type { OmnidexQuery, FilterKey } from "./search";
+import type { OmnidexSearch, FilterKey } from "./search";
 import type { OmnidexBrowse } from "./data";
 
-export function queryOmnidex(data: OmnidexBrowse, query: OmnidexQuery) {
+export function queryOmnidex(data: OmnidexBrowse, search: OmnidexSearch) {
+  const groups = filterGroups(data);
+  const query = resolveFilterQuery(groups, search);
   const matchesName = createNameMatcher(query.q);
   const counter = createFilterCounter<FilterKey>(
-    {
-      kinds: query.kinds,
-      rarities: query.rarities,
-      tags: data.tags.acceptSelection(query.tags),
-    },
+    query,
     query.tagMode === "and" ? "tags" : undefined,
   );
   const rows = data.rows.filter(
@@ -23,15 +22,16 @@ export function queryOmnidex(data: OmnidexBrowse, query: OmnidexQuery) {
       matchesName(row) &&
       counter.matches({
         kinds: [row.kind],
-        rarities: [row.rarity === null ? "__missing" : String(row.rarity)],
+        rarities: [row.rarity === null ? missing : String(row.rarity)],
         tags: data.tags.data.ancestryByRecord.get(row.id) ?? [],
       }),
   );
   sortRecords(rows, query.sort, { kind: (row) => itemKindLabels[row.kind]() });
   return {
+    query,
     rows,
     total: rows.length,
-    groups: counter.groups(filterGroups(data), undefined, ["kinds"]),
+    groups: counter.groups(groups, undefined, ["kinds"]),
   };
 }
 export function filterGroups(data: OmnidexBrowse): FilterGroup<FilterKey>[] {
@@ -50,7 +50,7 @@ export function filterGroups(data: OmnidexBrowse): FilterGroup<FilterKey>[] {
       options: [
         ...rarityNames.map((label, id) => ({ value: String(id), label: label() })),
         ...(data.rows.some((row) => row.rarity === null)
-          ? [{ value: "__missing", label: m.missing() }]
+          ? [{ value: missing, label: m.missing() }]
           : []),
       ],
     },

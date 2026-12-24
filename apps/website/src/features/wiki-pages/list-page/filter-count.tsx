@@ -5,7 +5,10 @@ export function formatCount(count: number) {
 export function FilterCount({ count }: { count: number | undefined }) {
   if (count === undefined) return null;
   return (
-    <span className="ms-auto shrink-0 text-xs font-normal text-muted-foreground tabular-nums">
+    <span
+      data-slot="filter-count"
+      className="ms-auto shrink-0 text-end type-caption text-muted-foreground tabular-nums"
+    >
       {formatCount(count)}
     </span>
   );

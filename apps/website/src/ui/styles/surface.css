@@ -1,0 +1,7 @@
+@utility card-surface {
+  @apply rounded-2xl bg-card;
+}
+
+@utility card-panel {
+  @apply card-surface p-4;
+}

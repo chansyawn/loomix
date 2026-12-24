@@ -46,17 +46,25 @@ export function ToggleSortHeader({
   selection: PriceSortState;
   onSort: SortChange;
 }) {
-  if (!sort) return <TableHead scope="col">{label}</TableHead>;
   const direction = selection.sort === sort ? selection.direction : undefined;
+  const control = sort ? (
+    <button
+      type="button"
+      className={sortTriggerClass}
+      onClick={() => onSort({ sort, direction: direction === "asc" ? "desc" : "asc" })}
+    >
+      <SortLabel direction={direction}>{label}</SortLabel>
+    </button>
+  ) : (
+    label
+  );
   return (
-    <TableHead scope="col" aria-sort={ariaSort(direction)}>
-      <button
-        type="button"
-        className={sortTriggerClass}
-        onClick={() => onSort({ sort, direction: direction === "asc" ? "desc" : "asc" })}
-      >
-        <SortLabel direction={direction}>{label}</SortLabel>
-      </button>
+    <TableHead
+      className={sort === "name" ? undefined : "text-center"}
+      scope="col"
+      aria-sort={ariaSort(direction)}
+    >
+      {control}
     </TableHead>
   );
 }
@@ -69,7 +77,8 @@ type PriceSortHeaderProps = {
   onSort: SortChange;
 };
 
-export function PriceSortHeader({ label, hint, options, selection, onSort }: PriceSortHeaderProps) {
+export function PriceSortHeader(props: PriceSortHeaderProps) {
+  const { label, options, selection, onSort } = props;
   if (options.length <= 1)
     return (
       <ToggleSortHeader
@@ -79,15 +88,7 @@ export function PriceSortHeader({ label, hint, options, selection, onSort }: Pri
         onSort={onSort}
       />
     );
-  return (
-    <PickSortHeader
-      label={label}
-      hint={hint}
-      options={options}
-      selection={selection}
-      onSort={onSort}
-    />
-  );
+  return <PickSortHeader {...props} />;
 }
 
 function SortBasis({ option }: { option: PriceSortOption }) {
@@ -100,7 +101,7 @@ function PickSortHeader({ label, hint, options, selection, onSort }: PriceSortHe
   const active = options.find(({ sort }) => sort === selection.sort);
   const direction = active ? selection.direction : undefined;
   return (
-    <TableHead scope="col" aria-sort={ariaSort(direction)}>
+    <TableHead className="text-center" scope="col" aria-sort={ariaSort(direction)}>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           ref={trigger}
@@ -119,7 +120,7 @@ function PickSortHeader({ label, hint, options, selection, onSort }: PriceSortHe
                 key={option.sort}
                 className="grid grid-cols-[1fr_auto_auto] items-center gap-1 px-1"
               >
-                <span className="inline-flex items-center text-sm">
+                <span className="inline-flex items-center type-body">
                   <SortBasis option={option} />
                 </span>
                 {priceDirections.map((nextDirection) => {
@@ -128,8 +129,7 @@ function PickSortHeader({ label, hint, options, selection, onSort }: PriceSortHe
                   return (
                     <Button
                       key={nextDirection}
-                      variant={selected ? "default" : "outline"}
-                      size="icon"
+                      iconOnly
                       aria-label={`${option.label}${directionLabel}`}
                       aria-pressed={selected}
                       onClick={() => {
@@ -147,7 +147,7 @@ function PickSortHeader({ label, hint, options, selection, onSort }: PriceSortHe
         </PopoverContent>
       </Popover>
       {active && (
-        <span aria-hidden="true" className="flex text-[0.67rem] text-muted-foreground">
+        <span aria-hidden="true" className="flex justify-center type-caption text-muted-foreground">
           <SortBasis option={active} />
         </span>
       )}

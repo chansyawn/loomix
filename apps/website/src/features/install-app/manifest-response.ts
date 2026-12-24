@@ -1,5 +1,6 @@
 import { localePrefix, type Locale } from "@/features/localization/locales";
 import { m } from "@/paraglide/messages.js";
+import { appBackgroundColor } from "./manifest";
 
 export function appManifestResponse(method: string, locale: Locale): Response {
   if (method !== "GET" && method !== "HEAD")
@@ -13,8 +14,8 @@ export function appManifestResponse(method: string, locale: Locale): Response {
     start_url: localePrefix(locale),
     scope: "/",
     display: "standalone",
-    background_color: "#f2eddd",
-    theme_color: "#f2eddd",
+    background_color: appBackgroundColor,
+    theme_color: appBackgroundColor,
     icons: [192, 512].map((size) => ({
       src: `/icons/app-${size}.png`,
       sizes: `${size}x${size}`,

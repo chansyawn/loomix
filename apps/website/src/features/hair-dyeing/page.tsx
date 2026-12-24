@@ -1,60 +1,55 @@
-import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
+import { m } from "@/paraglide/messages.js";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { TabsContent } from "@/ui/components/tabs";
-import { DyeingLayout, LookupFilters } from "./layout";
 import { ColorLookup } from "./color-lookup";
-import { RarityFilter, TargetFilter } from "./filters";
+import { DyeingGuide } from "./dyeing-guide";
 import { FlowerLookup } from "./flower-lookup";
-import { DyeingMatrix } from "./matrices";
+import { DyeingLayout } from "./layout";
 import type { HairDyeingData } from "./model";
-import { allColors, pickMatrixItem, type MatrixPick } from "./query";
+import { dyeingSearchFor, type DyeingSearch } from "./search";
+import {
+  defaultDyeSelection,
+  restoreDyeSelection,
+  type DyePreferences,
+  type DyeSelection,
+} from "./selection";
 
-export function DyeingPage({ data }: { data: HairDyeingData }) {
-  const [openedFlower, setOpenedFlower] = useState(false);
-  if (!data.colors.length)
+export function DyeingPage({
+  data,
+  search,
+  onChange,
+}: {
+  data: HairDyeingData;
+  search: DyeingSearch;
+  onChange: (search: DyeingSearch) => void;
+}) {
+  const [preferences, setPreferences] = useState<DyePreferences>();
+  const initial = defaultDyeSelection(data);
+  if (!initial)
     return (
       <PageFrame title={m.nav_hair_dyeing()}>
         <PageEmpty title={m.list_empty({ title: m.nav_hair_dyeing() })} />
       </PageFrame>
     );
+  const selection = restoreDyeSelection(data, search.flowers, initial, preferences);
+  const select = (next: DyeSelection) => {
+    setPreferences({ preferred: next.preferred, recipes: next.recipes });
+    onChange(dyeingSearchFor(search.view, next, initial));
+  };
   return (
-    <DyeingLayout onOpenFlower={() => setOpenedFlower(true)}>
-      <TabsContent value="color" keepMounted>
-        <ColorLookup data={data} />
+    <DyeingLayout
+      view={search.view}
+      onViewChange={(view) => onChange(dyeingSearchFor(view, selection, initial))}
+      guide={<DyeingGuide data={data} selection={selection} />}
+    >
+      <TabsContent value="color" className="min-h-0">
+        <ColorLookup data={data} selection={selection} onChange={select} />
       </TabsContent>
-      <TabsContent value="flower" keepMounted={openedFlower}>
-        <FlowerLookup data={data} />
-      </TabsContent>
-      <TabsContent value="overview">
-        <Overview data={data} />
+      <TabsContent value="flower" className="min-h-0">
+        <FlowerLookup data={data} selection={selection} onChange={select} />
       </TabsContent>
     </DyeingLayout>
-  );
-}
-
-function Overview({ data }: { data: HairDyeingData }) {
-  const [selection, setSelection] = useState(allColors);
-  function select(next: MatrixPick) {
-    setSelection((current) => pickMatrixItem(data, current, next));
-  }
-
-  return (
-    <>
-      <LookupFilters>
-        <TargetFilter
-          data={data}
-          value={selection.targetId}
-          onChange={(groupId) => select({ kind: "target", groupId })}
-        />
-        <RarityFilter
-          data={data}
-          value={selection.rarity}
-          onChange={(rarity) => select({ kind: "rarity", rarity })}
-        />
-      </LookupFilters>
-      <DyeingMatrix data={data} selection={selection} onPick={select} />
-    </>
   );
 }

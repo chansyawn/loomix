@@ -1,0 +1,101 @@
+@utility type-page {
+  @apply font-heading text-2xl/tight font-bold;
+
+  @container (width >= 30rem) {
+    @apply text-3xl/tight;
+  }
+}
+
+@utility type-section {
+  @apply font-heading text-lg/6 font-semibold;
+}
+
+@utility type-title {
+  @apply font-heading text-base/5.5 font-semibold;
+}
+
+@utility type-name {
+  @apply font-heading text-sm/5 font-semibold;
+}
+
+@utility type-body {
+  @apply font-sans text-sm/5 font-normal;
+}
+
+@utility type-reading {
+  @apply font-sans text-sm/6 font-normal;
+}
+
+@utility type-caption {
+  @apply font-sans text-xs/4.5 font-normal;
+}
+
+@utility link-emphasis {
+  @apply text-link;
+  text-decoration-color: currentColor;
+}
+
+@utility link-label {
+  :where(ul:has(> li > [data-static-entry], > li > * > [data-static-entry]))
+    > li
+    &:is(a[href], a[href] *) {
+    @apply link-underline;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      color 120ms,
+      text-decoration-color 120ms;
+  }
+
+  @media (hover: hover) {
+    &:is(a[href]:hover, a[href]:hover *) {
+      @apply link-emphasis;
+    }
+  }
+
+  &:is(
+    a[href]:is(:focus-visible, :active, [data-touch-pressed]),
+    a[href]:is(:focus-visible, :active, [data-touch-pressed]) *
+  ) {
+    @apply link-emphasis;
+  }
+}
+
+@utility link-underline {
+  @apply underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+@utility inline-link {
+  @apply rounded-sm link-label link-underline text-foreground focus-visible:control-focus;
+}
+
+@utility inline-hint {
+  @apply rounded-xs cursor-help focus-visible:control-focus;
+  --hint-line: color-mix(in srgb, currentColor 55%, transparent);
+
+  &:not(:has([data-hint-label])),
+  & [data-hint-label] {
+    box-decoration-break: clone;
+    background: linear-gradient(to right, var(--hint-line) 2px, transparent 2px) left bottom 1px /
+      5px 1px repeat-x;
+
+    @media (forced-colors: active) {
+      text-decoration: underline dashed;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      --hint-line: currentColor;
+    }
+  }
+
+  &:is(:focus-visible, :active, [data-touch-pressed], [data-popup-open]) {
+    --hint-line: currentColor;
+  }
+}

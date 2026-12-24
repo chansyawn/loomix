@@ -1,13 +1,10 @@
-import { layouts } from "@/features/wiki-pages/list-page/layout";
 import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
-import { ListResultsSummary } from "@/features/wiki-pages/list-page/results-summary";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
-import { useLayoutControls } from "@/features/wiki-pages/list-page/use-list-layout";
 import {
   filterVignettes,
   vignetteSearchDefaults,
@@ -29,7 +26,6 @@ export function VignetteListPage({
 }) {
   const { rows: visible, counts } = filterVignettes(entries, search);
   const { toolbar, choice, options, grid } = vignetteListPresentation();
-  const layoutState = useLayoutControls(layouts.vignettes, search.layout, onChange);
   const { sort, sorting, clear, clearFilters } = listControls(
     search,
     () => vignetteSearchDefaults,
@@ -42,10 +38,12 @@ export function VignetteListPage({
   });
 
   return (
-    <ListPage layout={layoutState.layout} title={toolbar.title}>
+    <ListPage layout={search.layout} title={toolbar.title}>
       <ListToolbar
+        summary={{ total: visible.length, chips, onClear: clearFilters }}
         {...toolbar}
-        {...layoutState}
+        layout={search.layout}
+        onLayoutChange={(layout) => onChange({ layout })}
         query={search.q}
         sort={sort}
         onQueryChange={(q, replace) => onChange({ q }, replace)}
@@ -61,9 +59,8 @@ export function VignetteListPage({
           />
         }
       />
-      <ListResultsSummary total={visible.length} chips={chips} onClear={clearFilters} />
       <ListResults
-        layout={layoutState.layout}
+        layout={search.layout}
         resultKey={JSON.stringify(search)}
         sorting={sorting}
         rows={visible}

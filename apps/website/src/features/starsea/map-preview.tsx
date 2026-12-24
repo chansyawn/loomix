@@ -1,26 +1,47 @@
-import { ArrowRightIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRightIcon, MapIcon } from "lucide-react";
 import { EntryLink } from "@/features/entry-relations/links";
 import { RelationIconGroup } from "@/features/entry-relations/relation-icon-group";
+import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
-import { ResourceImage } from "@/features/resources/resource-image";
+import { ResourcePhoto } from "@/features/resources/resource-image";
 import { m } from "@/paraglide/messages.js";
-import { PopoverContent, PopoverTitle } from "@/ui/components/popover";
-import type { StarseaIslet } from "./view";
+import { Button } from "@/ui/components/button";
+import { cn } from "@/ui/lib/utils";
+import type { IsletResult } from "./query";
+import { isletMapLocation } from "./search";
+import styles from "./workspace.module.css";
 
-export function IsletPreview({ islet }: { islet: StarseaIslet }) {
+export function IsletPreview({ islet, single }: { islet: IsletResult; single: boolean }) {
   return (
-    <PopoverContent className="max-h-(--available-height) max-w-[90vw] overflow-y-auto overscroll-contain">
-      {islet.illustrated && (
-        <ResourceImage
-          image={islet.image}
-          alt=""
-          variant="cover"
-          className="aspect-30/13 w-full shrink-0 rounded-xl"
-        />
+    <section aria-label={islet.name} className={cn("min-w-0 space-y-2", !single && styles.preview)}>
+      <div className={cn("flex items-center gap-3", styles.previewHeader)}>
+        {single && islet.illustrated && (
+          <div className={cn("aspect-video w-1/3 shrink-0 drop-shadow-photo", styles.previewPhoto)}>
+            <ResourcePhoto image={islet.image} alt="" />
+          </div>
+        )}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <h2 aria-live="polite" className="min-w-0 type-title wrap-anywhere">
+            {islet.name}
+          </h2>
+          <EntryLink
+            to="/islets/$id"
+            params={{ id: String(islet.id) }}
+            className="control-row -me-1 flex min-h-7 items-center gap-1 rounded-lg px-1 type-name link-label"
+          >
+            {m.detail()} <ArrowRightIcon aria-hidden className="size-4" />
+          </EntryLink>
+        </div>
+      </div>
+      {single && (
+        <p className="type-caption wrap-anywhere text-muted-foreground">
+          {islet.regions[0]!.name} ·{" "}
+          {islet.exploration ? m.islet_exploration() : m.islet_encounter()}
+        </p>
       )}
-      <PopoverTitle className="wrap-anywhere">{islet.name}</PopoverTitle>
       {islet.requiredDistinctVisits && (
-        <p className="text-muted-foreground">
+        <p className="type-caption text-muted-foreground">
           {m.islet_visits({ count: islet.requiredDistinctVisits })}
         </p>
       )}
@@ -30,19 +51,35 @@ export function IsletPreview({ islet }: { islet: StarseaIslet }) {
       ].map(
         ({ id, label, items }) =>
           items.length > 0 && (
-            <div key={id} className="flex flex-wrap items-center justify-between gap-1">
-              <span className="text-muted-foreground">{label}</span>
+            <div key={id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <span className="type-caption wrap-anywhere text-muted-foreground">
+                {label}
+                {islet.matched?.kind === id && (
+                  <span className="ms-2 journal-marker text-foreground">{islet.matched.name}</span>
+                )}
+              </span>
               <RelationIconGroup items={items} label={label} destination={relatedItemLocation} />
             </div>
           ),
       )}
-      <EntryLink
-        to="/islets/$id"
-        params={{ id: String(islet.id) }}
-        className="flex items-center justify-between rounded-lg bg-secondary px-3 py-2 font-medium hover:underline"
-      >
-        {m.detail()} <ArrowRightIcon aria-hidden className="size-4" />
-      </EntryLink>
-    </PopoverContent>
+      {islet.neighbors.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <span className="type-caption text-muted-foreground">{m.encounter_neighbors()}</span>
+          <NeighborAvatars
+            neighbors={islet.neighbors.map(({ id, name, image }) => ({ id, name, avatar: image }))}
+          />
+        </div>
+      )}
+      {single && (
+        <Button
+          nativeButton={false}
+          render={<Link {...isletMapLocation(islet.regions[0]!.id, islet.id)} />}
+          className="w-full"
+        >
+          <MapIcon />
+          <span className="truncate">{m.map_browse_region()}</span>
+        </Button>
+      )}
+    </section>
   );
 }

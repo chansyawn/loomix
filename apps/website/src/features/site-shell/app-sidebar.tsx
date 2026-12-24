@@ -1,130 +1,99 @@
-import { Link } from "@tanstack/react-router";
-import GithubIcon from "@/assets/icons/github.svg?react";
+import { createLink, Link } from "@tanstack/react-router";
+import { XIcon } from "lucide-react";
+import type { ComponentProps } from "react";
 import { m } from "@/paraglide/messages.js";
-import { site } from "@/features/site-info/site";
-import { InstallAppButton, useAppInstall } from "@/features/install-app/install-app-button";
-import { LocaleSwitch } from "@/features/localization/locale-switch";
-import { SiteNoticePopover } from "@/features/site-info/site-notice";
-import { ThemeModeButton } from "@/features/theme/theme-mode-button";
+import { useAppInstall } from "@/features/install-app/app-install";
+import { SiteMark } from "@/features/site-info/site-mark";
 import { navigationGroups, homeItem, primaryNavigation } from "./navigation";
+import { ScrollableMenu } from "@/ui/components/scrollable-menu";
+import { SidebarTools } from "./sidebar-tools";
 import { Button } from "@/ui/components/button";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/ui/components/sidebar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
+import { Sidebar, useSidebar } from "./sidebar";
+
+const groups = [{ title: null, items: primaryNavigation }, ...navigationGroups];
+
+const MenuLink = createLink(function MenuAnchor({
+  current,
+  ...props
+}: ComponentProps<"a"> & { current: boolean }) {
+  return <a {...props} data-sidebar="menu-button" aria-current={current ? "page" : undefined} />;
+});
 
 export function AppSidebar({ activePath }: { activePath: string }) {
   const appInstall = useAppInstall();
-  const { isMobile, setOpenMobile } = useSidebar();
-  const installButton = appInstall && <InstallAppButton {...appInstall} showLabel={isMobile} />;
+  const { isMobile, collapsed, setOpenMobile } = useSidebar();
+
+  function closeDrawer() {
+    if (isMobile) setOpenMobile(false);
+  }
+
   return (
-    <Sidebar variant="inset">
-      <SidebarHeader>
+    <Sidebar>
+      <div data-sidebar="header" className="flex items-center gap-2 py-2">
         <Link
           to={homeItem.to}
-          className="flex min-h-12 min-w-0 items-center gap-2 rounded-lg text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          onClick={closeDrawer}
+          aria-label={`${m.site_name()} · ${homeItem.title}`}
+          className="grid min-h-12 min-w-0 flex-1 grid-cols-[3rem_1fr] items-center gap-2 rounded-xl focus-visible:control-focus-inset"
         >
-          <img
-            src="/logo.png"
-            alt=""
-            width={32}
-            height={32}
-            className="size-8 shrink-0 rounded-full object-cover"
-          />
-          <span className="flex min-w-0 flex-col gap-1">
-            <span className="leading-tight text-balance">{m.site_name()}</span>
-            <span className="truncate text-xs leading-none font-normal text-sidebar-foreground/65">
-              {site.domain}
-            </span>
+          <SiteMark className="size-9 justify-self-end" />
+          <span data-sidebar="label" className="min-w-0 type-section text-balance wrap-anywhere">
+            {m.site_name()}
           </span>
         </Link>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            {primaryNavigation.map(({ to, title, icon: Icon }) => (
-              <SidebarMenuItem key={to}>
-                <SidebarMenuButton
-                  render={
-                    <Link
-                      to={to}
-                      data-active={activePath === to || undefined}
-                      activeOptions={{ exact: to === homeItem.to }}
-                    />
-                  }
-                >
-                  <Icon />
-                  <span>{title}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        {navigationGroups.map((group) => (
-          <SidebarGroup key={group.title}>
-            <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
-            <SidebarMenu>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <SidebarMenuItem key={item.to}>
-                    <SidebarMenuButton
+        {isMobile && (
+          <Button iconOnly aria-label={m.close()} onClick={closeDrawer}>
+            <XIcon aria-hidden="true" strokeWidth={3} />
+          </Button>
+        )}
+      </div>
+      <ScrollableMenu
+        arrows
+        data-sidebar="content"
+        className="flex-1"
+        label={m.navigation()}
+        activeValue={activePath}
+      >
+        {groups.map((group) => (
+          <div data-sidebar="group" key={group.items[0].to}>
+            {group.title && (
+              <div
+                data-sidebar="group-label"
+                className="flex h-7 items-center px-3 text-xs font-medium"
+              >
+                <span data-sidebar="label">{group.title}</span>
+              </div>
+            )}
+            <ul>
+              {group.items.map(({ to, title, icon: Icon }) => (
+                <li key={to}>
+                  <Tooltip
+                    onOpenChange={(open, details) => {
+                      if (!open || collapsed) return;
+                      const label = details.trigger?.querySelector('[data-sidebar="label"]');
+                      if (!label || label.scrollWidth <= label.clientWidth) details.cancel();
+                    }}
+                  >
+                    <TooltipTrigger
                       render={
-                        <Link
-                          to={item.to}
-                          data-active={activePath === item.to || undefined}
-                          onClick={() => {
-                            if (isMobile) setOpenMobile(false);
-                          }}
-                          activeOptions={{ exact: true }}
-                        />
+                        <MenuLink current={activePath === to} to={to} onClick={closeDrawer} />
                       }
                     >
-                      <Icon />
-                      <span>{item.title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
-      <SidebarFooter>
-        <div className="flex items-center gap-1 px-2">
-          <LocaleSwitch />
-          <ThemeModeButton />
-          {!isMobile && installButton}
-          <div className="ms-auto flex items-center gap-1">
-            <SiteNoticePopover />
-            <Button
-              variant="ghost"
-              size="icon"
-              nativeButton={false}
-              aria-label="GitHub"
-              title="GitHub"
-              render={
-                <a
-                  href="https://github.com/chansyawn/loomix"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              <GithubIcon aria-hidden="true" className="size-4" />
-            </Button>
+                      <Icon aria-hidden="true" className="shrink-0" strokeWidth={2.3} />
+                      <span data-sidebar="label" className="truncate">
+                        {title}
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent side="right">{title}</TooltipContent>
+                  </Tooltip>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-        {isMobile && installButton}
-      </SidebarFooter>
+        ))}
+      </ScrollableMenu>
+      <SidebarTools appInstall={appInstall} />
     </Sidebar>
   );
 }

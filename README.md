@@ -2,6 +2,22 @@
 
 [种星手帐](https://loomix.fun)是《星布谷地》的非官方工具与资料站，提供家具、服饰、生物、植物、菜肴、杂物和友邻等资料查询。
 
+## 使用游戏数据
+
+欢迎下载资料制作工具、整理攻略，或让 AI 帮你分析。每种语言都有一份完整的 JSON 文件，包含物品、商店报价、友邻、染发配方等资料。无需启动网站或逐页抓取。
+
+- [下载简体中文资料集](https://loomix.fun/datasets/zh-hans.json) · [其他语言与字段说明（英文）](https://loomix.fun/README.md)
+- [版本与下载索引](https://loomix.fun/datasets.json) · [JSON Schema](https://loomix.fun/datasets/schema.json)
+
+建议把文件下载到本地，按需提取字段，作为静态数据导入项目。资料结构会随网站功能调整，不建议在应用运行时直接请求本站。更新时先对照新版 Schema 检查用到的字段，再替换本地文件。
+
+例如，下载简体中文资料并从中提取染发配方，交给 AI 分析或导入自己的工具。
+
+```sh
+curl -fsSL https://loomix.fun/datasets/zh-hans.json -o dataset.json
+jq '.hairDyeing' dataset.json > hair-dyeing.json
+```
+
 ## 本地开发
 
 在仓库根目录运行 `vp install` 安装依赖，将 [.env.example](.env.example) 复制为 `.env`。Node 与包管理器版本由 [package.json](package.json) 指定。
@@ -38,6 +54,7 @@
 | [领域术语表](GLOSSARY.md)                                          | 统一项目命名、区分易混淆的概念         |
 | [CI/CD 与部署](DEPLOYMENT.md)                                      | 部署网站、切换或回滚线上资源           |
 | [网站应用](apps/website/README.md)                                 | 接入页面、读取资料或检查发布契约       |
+| [网站视觉设计](apps/website/DESIGN.md)                             | 选择样式与组件、对照验收网站界面       |
 | [客户端资源提取](tools/extraction/README.md)                       | 导入快照、提取资料、安装或恢复本地资源 |
 | [游戏数据同步](.agents/skills/sync-game-data/SKILL.md)             | 检查更新、评估适配、自动发布与异常恢复 |
 | [提取要求与规范](tools/extraction/docs/extraction-requirements.md) | 修改提取规则或验收逻辑                 |
@@ -47,4 +64,6 @@
 
 ## 许可
 
-本仓库中项目作者有权授权的原创源代码和文档采用 [MIT 许可](LICENSE)。授权范围排除游戏素材、从游戏客户端提取的资源包、站点名称和标志。第三方内容遵循各自的许可，网站原创内容的授权见[网站声明](apps/website/src/features/site-info/site-notice.tsx)。
+网站原创内容、数据和汇编中属于本站的版权及相关权利按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 开放，可自由修改、分享、商用和用于模型训练。欢迎注明来源「种星手帐（loomix.fun）」，不署名也可以。游戏原文、图片等第三方内容仍归各自权利人所有，即使收录在资料集中也不适用 CC0。商标权不受影响。
+
+本仓库中项目作者有权授权的原创源代码和文档采用 [MIT 许可](LICENSE)。MIT 许可不涵盖游戏素材、从游戏客户端提取的资源包、站点名称和标志。

@@ -1,3 +1,6 @@
+import { CheckIcon, ChevronDownIcon, PanelLeftIcon } from "lucide-react";
+import { useContext, type Ref } from "react";
+import { GlobalSearch } from "@/features/global-search/trigger";
 import { m } from "@/paraglide/messages.js";
 import {
   Breadcrumb,
@@ -7,68 +10,124 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/ui/components/breadcrumb";
-import { Separator } from "@/ui/components/separator";
-import { SidebarTrigger } from "@/ui/components/sidebar";
-import type { Ref } from "react";
-import { GlobalSearch } from "@/features/global-search/trigger";
+import { Button } from "@/ui/components/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
+import { useSidebar } from "./sidebar";
+import { cn } from "@/ui/lib/utils";
+import { PageNavigationAction } from "./header-action";
+import { HeaderLayoutContext } from "./header-layout";
 import { findNavigationItem, type useSiteNavigation } from "./navigation";
 
-export function SiteHeader({
-  actionsRef,
-  activePath,
-  detailTitle,
-  ReturnLink,
-}: ReturnType<typeof useSiteNavigation> & { actionsRef: Ref<HTMLDivElement> }) {
+type Navigation = ReturnType<typeof useSiteNavigation>;
+
+const pathRow = "flex min-h-9 items-center gap-2 px-2.5 py-1.5 wrap-anywhere";
+
+function HeaderBreadcrumb({ activePath, detailTitle, ReturnLink }: Navigation) {
+  const layout = useContext(HeaderLayoutContext);
   const { group, item } = findNavigationItem(activePath);
   const parentTitle = item?.title;
   const title = ReturnLink ? (detailTitle ?? m.detail()) : (parentTitle ?? m.not_found());
+  const renderCompactPath = layout === "collapsed" || layout === "initial";
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 px-4">
-      <SidebarTrigger className="-ml-1" aria-label={m.sidebar_toggle()} />
-      <Separator
-        orientation="vertical"
-        className="mr-2 data-vertical:h-4 data-vertical:self-center"
-      />
-      <Breadcrumb aria-label={m.breadcrumb()} className="min-w-0">
-        <BreadcrumbList className="flex-nowrap whitespace-nowrap">
-          {group && (
-            <>
-              <BreadcrumbItem
-                className={group.hideTitleOnMobile ? "hidden md:inline-flex" : undefined}
-              >
-                {group.title}
-              </BreadcrumbItem>
-              <BreadcrumbSeparator
-                className={group.hideTitleOnMobile ? "hidden md:block" : undefined}
-              />
-            </>
-          )}
-          {ReturnLink && (
-            <>
-              <BreadcrumbItem>
-                <BreadcrumbLink render={<ReturnLink />}>{parentTitle}</BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-            </>
-          )}
-          <BreadcrumbItem className="min-w-0">
-            <BreadcrumbPage className="min-w-0">
-              {!ReturnLink && item?.compactTitle ? (
-                <>
-                  <span className="block truncate md:hidden">{item.compactTitle}</span>
-                  <span className="hidden truncate md:block">{title}</span>
-                </>
-              ) : (
-                <span className="block truncate">{title}</span>
-              )}
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="ms-auto flex shrink-0 items-center gap-2">
-        <GlobalSearch />
-        <div ref={actionsRef} className="empty:hidden" />
-      </div>
+    <Breadcrumb
+      aria-label={m.breadcrumb()}
+      className={cn(
+        "relative flex min-w-0 flex-1 items-center",
+        layout !== "collapsed" && "overflow-clip [overflow-clip-margin:4px]",
+      )}
+    >
+      <BreadcrumbList className="w-max shrink-0 flex-nowrap whitespace-nowrap">
+        {group && (
+          <>
+            <BreadcrumbItem>{group.title}</BreadcrumbItem>
+            <BreadcrumbSeparator />
+          </>
+        )}
+        {ReturnLink && (
+          <>
+            <BreadcrumbItem>
+              <BreadcrumbLink className="flex min-h-10 items-center" render={<ReturnLink />}>
+                {parentTitle}
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+          </>
+        )}
+        <BreadcrumbItem>
+          <BreadcrumbPage>
+            <span className="font-medium">{title}</span>
+          </BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+      {renderCompactPath && !group && !ReturnLink && (
+        <span data-compact-path="" className="truncate text-sm font-medium" aria-current="page">
+          {title}
+        </span>
+      )}
+      {renderCompactPath && (group || ReturnLink) && (
+        <Popover key={activePath}>
+          <PopoverTrigger
+            data-compact-path=""
+            render={
+              <Button className="relative -ms-1 min-w-0 shrink after:absolute after:inset-x-0 after:-inset-y-1" />
+            }
+          >
+            <span className="truncate" aria-current="page">
+              {title}
+            </span>
+            <ChevronDownIcon aria-hidden="true" data-icon="inline-end" />
+          </PopoverTrigger>
+          <PopoverContent
+            align="start"
+            size="sm"
+            aria-label={m.breadcrumb()}
+            className="w-fit min-w-40"
+          >
+            {group && <p className={cn(pathRow, "text-muted-foreground")}>{group.title}</p>}
+            {ReturnLink && (
+              <ReturnLink className={cn(pathRow, "control-option")}>{parentTitle}</ReturnLink>
+            )}
+            <p className={cn(pathRow, "justify-between font-medium")} aria-current="page">
+              {title}
+              <CheckIcon className="size-4 shrink-0" aria-hidden="true" />
+            </p>
+          </PopoverContent>
+        </Popover>
+      )}
+    </Breadcrumb>
+  );
+}
+
+export function SiteHeader({
+  ref,
+  actionsRef,
+  ...navigation
+}: Navigation & { ref: Ref<HTMLElement>; actionsRef: Ref<HTMLDivElement> }) {
+  const layout = useContext(HeaderLayoutContext);
+  const { toggleSidebar } = useSidebar();
+  return (
+    <header
+      ref={ref}
+      data-header-layout={layout === "initial" ? undefined : layout}
+      className="flex h-12 shrink-0 items-center gap-2 px-3 md:h-14 md:px-5"
+    >
+      <Button
+        data-slot="sidebar-trigger"
+        onClick={toggleSidebar}
+        iconOnly
+        className="relative -ml-1 after:absolute after:-inset-1"
+        aria-label={m.sidebar_toggle()}
+      >
+        <PanelLeftIcon />
+      </Button>
+      <HeaderBreadcrumb {...navigation} />
+      {layout === "initial" && navigation.ReturnLink && (
+        <div inert className="hidden in-data-initial-detail-menu:flex">
+          <PageNavigationAction />
+        </div>
+      )}
+      <div ref={actionsRef} className="flex shrink-0 items-center gap-2 empty:hidden" />
+      <GlobalSearch />
     </header>
   );
 }

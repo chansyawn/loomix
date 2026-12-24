@@ -3,9 +3,6 @@ import { use } from "react";
 import { Badge } from "@/ui/components/badge";
 import { RelationLinkState } from "./relation-link-state";
 
-export const textLinkClass =
-  "rounded-sm underline decoration-current/40 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring";
-
 export function EntryLink(props: LinkComponentProps<"a">) {
   const state = use(RelationLinkState);
   return <Link {...props} state={state} />;
@@ -20,8 +17,7 @@ export function TagLink({
 }) {
   return (
     <Badge
-      variant={destination ? "secondary" : "outline"}
-      className="min-h-6 max-w-full wrap-anywhere whitespace-normal"
+      data-static-entry={!destination || undefined}
       render={destination && <Link {...destination} />}
     >
       {name}

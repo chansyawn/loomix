@@ -17,6 +17,7 @@ test("按字段校验并保留有效选项", () => {
     }),
   ).toEqual({
     view: "items",
+    layout: "grid",
     ...emptyQuery(),
     difficulties: ["1"],
     difficultyRequirements: ["level-5"],
@@ -38,11 +39,12 @@ test("系列丢弃单品专属条件", () => {
       minStrength: 0,
       sort: "strength-asc",
     }),
-  ).toEqual({ view: "series", ...emptyQuery(), q: "春", rarities: ["1"] });
+  ).toEqual({ view: "series", layout: "grid", ...emptyQuery(), q: "春", rarities: ["1"] });
 });
 test("忽略非法力气范围和效果", () => {
   expect(schema.parse({ minStrength: -2, maxStrength: 2.5, effects: ["strength-5"] })).toEqual({
     view: "items",
+    layout: "grid",
     ...emptyQuery(),
   });
 });

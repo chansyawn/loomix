@@ -1,5 +1,23 @@
+import { useId } from "react";
+import { m } from "@/paraglide/messages.js";
+import { ScrollStrip } from "@/ui/components/scroll-strip";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
-import type { FilterChip } from "./results-summary";
+import {
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from "@/ui/components/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/components/select";
+import type { FilterChip } from "./filter-summary";
+import { ListFilterButton } from "./filter-button";
 import { FilterCount } from "./filter-count";
 
 export type ListChoice = { value: string; label: string };
@@ -11,7 +29,7 @@ export function choiceFilterChips(choice: {
   return choice.label ? [{ key: "choice", label: choice.label, remove: choice.clear }] : [];
 }
 
-export function choiceDisabled(
+function choiceDisabled(
   counts: ReadonlyMap<string, number> | undefined,
   selected: string,
   value: string,
@@ -19,7 +37,52 @@ export function choiceDisabled(
   return !!value && selected !== value && !!counts && !counts.get(value);
 }
 
-export function ListChoiceFilter({
+interface ChoiceProps {
+  label: string;
+  allLabel?: string;
+  options: readonly ListChoice[];
+  counts?: ReadonlyMap<string, number>;
+  value: string;
+  onChange?: (value: string) => void;
+  disabled?: boolean;
+}
+
+export function ListChoiceFilter(props: ChoiceProps) {
+  return (
+    <>
+      <ListChoiceSelect {...props} inToolbar />
+      <ListChoiceToggle {...props} inToolbar />
+    </>
+  );
+}
+
+export function ListChoiceMenuGroup({ label, options, counts, value, onChange }: ChoiceProps) {
+  return (
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>{label}</DropdownMenuLabel>
+      <DropdownMenuRadioGroup
+        aria-label={label}
+        value={value}
+        onValueChange={(next: unknown) => {
+          if (typeof next === "string") onChange?.(next);
+        }}
+      >
+        {[{ value: "", label: m.scope_all() }, ...options].map((item) => (
+          <DropdownMenuRadioItem
+            key={item.value}
+            value={item.value}
+            disabled={choiceDisabled(counts, value, item.value)}
+          >
+            {item.label}
+            <FilterCount count={counts && (counts.get(item.value) ?? 0)} />
+          </DropdownMenuRadioItem>
+        ))}
+      </DropdownMenuRadioGroup>
+    </DropdownMenuGroup>
+  );
+}
+
+export function ListChoiceSelect({
   label,
   allLabel,
   options,
@@ -27,28 +90,87 @@ export function ListChoiceFilter({
   value,
   onChange,
   disabled,
-}: {
-  label: string;
-  allLabel: string;
-  options: readonly ListChoice[];
-  counts?: ReadonlyMap<string, number>;
-  value: string;
-  onChange?: (value: string) => void;
-  disabled?: boolean;
-}) {
+  inToolbar,
+}: ChoiceProps & { inToolbar?: boolean }) {
+  const items = [{ value: "", label: allLabel ?? label }, ...options];
+  const selection = items.find((option) => option.value === value)?.label ?? label;
   return (
-    <ToggleGroup
-      aria-label={label}
-      className="max-w-full flex-wrap"
-      value={[value]}
+    <Select
+      items={items}
+      value={value}
       disabled={disabled}
-      onValueChange={([next]) => {
-        if (next !== undefined) onChange?.(next);
+      onValueChange={(next) => {
+        if (next !== null) onChange?.(next);
       }}
     >
-      <ToggleGroupItem value="">
-        {allLabel}
-        <FilterCount count={counts && (counts.get("") ?? 0)} />
+      {inToolbar ? (
+        <SelectTrigger
+          aria-description={selection}
+          className="@5xl/toolbar:hidden"
+          render={<ListFilterButton count={value ? 1 : 0} />}
+        />
+      ) : (
+        <SelectTrigger
+          aria-label={label}
+          title={selection}
+          data-filtered={!!value || undefined}
+          className="min-w-0"
+        >
+          <SelectValue className="grid">
+            {items.map((item) => (
+              <span
+                key={item.value}
+                aria-hidden={item.value !== value}
+                className="col-start-1 row-start-1 truncate aria-hidden:invisible"
+              >
+                {item.label}
+              </span>
+            ))}
+          </SelectValue>
+        </SelectTrigger>
+      )}
+      <SelectContent>
+        <SelectGroup>
+          {items.map((item) => (
+            <SelectItem
+              key={item.value}
+              value={item.value}
+              disabled={choiceDisabled(counts, value, item.value)}
+            >
+              {item.value ? item.label : (allLabel ?? m.scope_all())}
+              <FilterCount count={counts && (counts.get(item.value) ?? 0)} />
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+}
+
+export function ListChoiceToggle({
+  label,
+  allLabel,
+  options,
+  counts,
+  value,
+  onChange,
+  disabled,
+  inToolbar,
+}: ChoiceProps & { inToolbar?: boolean }) {
+  const allValue = useId();
+  const choices = (
+    <ToggleGroup
+      aria-label={label}
+      className={inToolbar ? "shrink-0 @max-5xl/toolbar:hidden" : undefined}
+      value={[value || allValue]}
+      disabled={disabled}
+      onValueChange={([next]) => {
+        if (next !== undefined) onChange?.(next === allValue ? "" : next);
+      }}
+    >
+      <ToggleGroupItem value={allValue}>
+        {allLabel ?? m.scope_all()}
+        {!inToolbar && <FilterCount count={counts && (counts.get("") ?? 0)} />}
       </ToggleGroupItem>
       {options.map((option) => (
         <ToggleGroupItem
@@ -61,5 +183,11 @@ export function ListChoiceFilter({
         </ToggleGroupItem>
       ))}
     </ToggleGroup>
+  );
+  if (inToolbar) return choices;
+  return (
+    <ScrollStrip label={label} className="-mx-1">
+      {choices}
+    </ScrollStrip>
   );
 }

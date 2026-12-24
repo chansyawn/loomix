@@ -16,7 +16,7 @@ export function dishCardAttributes(
 ) {
   const strength = strengthText(item.strength);
   const difficulty = item.difficulty?.label;
-  return difficultyFirst ? cardSubtitle(difficulty, strength) : cardSubtitle(strength, difficulty);
+  return cardSubtitle(difficultyFirst ? [difficulty, strength] : [strength, difficulty]);
 }
 
 export function strengthText(strength: DishItem["strength"]): string | null {
@@ -31,8 +31,8 @@ export function effectValues(item: DishItem): Choice[] {
   );
 }
 
-export function effectSummary(values: readonly Choice[]): string | null {
-  return [...new Set(values.map(({ label }) => label))].join(" · ") || null;
+export function effectLabels(values: readonly Choice[]) {
+  return [...new Set(values.map(({ label }) => label))];
 }
 
 export function unlockOption(item: DishItem): Choice | null {

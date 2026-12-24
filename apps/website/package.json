@@ -48,6 +48,7 @@
     "@vitejs/plugin-react": "catalog:",
     "oxc-transform-react": "catalog:",
     "sentry": "catalog:",
+    "sharp": "catalog:",
     "typescript": "catalog:website",
     "vite": "catalog:",
     "vite-plugin-svgr": "catalog:",

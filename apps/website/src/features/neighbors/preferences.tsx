@@ -1,13 +1,12 @@
 import { m } from "@/paraglide/messages.js";
 import { omnidexItem } from "@/features/omnidex/list-navigation";
 import { ConceptIcon } from "@/features/omnidex/display/concept-icon";
-import { TagLink } from "@/features/entry-relations/links";
-import { Card, CardContent, CardHeader } from "@/ui/components/card";
+import { DetailTags } from "@/features/wiki-pages/detail-page/field-value";
+import { DetailRow } from "@/features/wiki-pages/detail-page/detail-field-list";
+import { EntryList } from "@/features/wiki-pages/detail-page/entry-list";
 import type { NeighborDetail } from "./data";
 import { omnidexSearchForTag } from "@/features/omnidex/browse/search";
-import { relatedItemLocation } from "@/features/omnidex/entry-location";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
-import { cardFaceMedia } from "@/features/resources/card-face-image";
+import { omnidexRelationEntry } from "@/features/omnidex/entry-detail/relation-fields";
 
 export function NeighborPreferences({
   preferences,
@@ -15,71 +14,41 @@ export function NeighborPreferences({
   preferences: NeighborDetail["preferences"];
 }) {
   return (
-    <div className="grid gap-4 @min-[30rem]/detail-content:grid-cols-2 @min-[42rem]/detail-content:grid-cols-3">
-      {preferences.map((group) => (
-        <Card
-          key={group.level}
-          size="sm"
-          role="region"
-          aria-labelledby={`preference-${group.level}`}
-          className="min-w-0"
+    <dl className="@container grid min-w-0 divide-y divide-dashed *:py-2 *:first:pt-0 *:last:pb-0">
+      {preferences.map(({ level, icon, name, items, tags }) => (
+        <DetailRow
+          key={level}
+          anchor={`preference-${level}`}
+          highlightAnchor
+          label={
+            <span className="flex items-center gap-1.5 type-name text-foreground">
+              <ConceptIcon icon={icon} />
+              {name}
+            </span>
+          }
         >
-          <CardHeader>
-            <h3
-              id={`preference-${group.level}`}
-              className="flex items-center gap-1.5 text-sm font-medium"
-            >
-              <ConceptIcon icon={group.icon} />
-              {group.name}
-            </h3>
-          </CardHeader>
-          <CardContent>
-            <dl className="flex flex-col gap-3">
-              {group.items.length > 0 && (
-                <div className="flex flex-col gap-2">
-                  <dt className="text-xs text-muted-foreground">{m.specific_items()}</dt>
-                  <dd>
-                    <ul className="flex flex-wrap gap-x-3 gap-y-2">
-                      {group.items.map((item) => (
-                        <li key={item.id} className="flex max-w-full min-w-0">
-                          <GameplayRelationItem
-                            name={item.name}
-                            rarity={item.rarity}
-                            media={cardFaceMedia(item.image, item.card?.face)}
-                            variant="inline"
-                            destination={relatedItemLocation({
-                              ...item,
-                              browsable: item.recordId !== null,
-                            })}
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
+          {items.length > 0 && (
+            <EntryList
+              label={m.specific_items()}
+              entries={items.map((item) =>
+                omnidexRelationEntry({ ...item, browsable: item.recordId !== null }),
               )}
-              {group.tags.length > 0 && (
-                <div className="flex flex-col gap-2">
-                  <dt className="text-xs text-muted-foreground">{m.tag()}</dt>
-                  <dd className="flex flex-wrap gap-2">
-                    {group.tags.map((tag) => (
-                      <TagLink
-                        key={tag.id}
-                        name={tag.name}
-                        destination={
-                          tag.filterable
-                            ? { to: omnidexItem.to, search: omnidexSearchForTag(tag.id) }
-                            : undefined
-                        }
-                      />
-                    ))}
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </CardContent>
-        </Card>
+            />
+          )}
+          {tags.length > 0 && (
+            <DetailTags
+              label={m.tag()}
+              tags={tags.map((tag) => ({
+                key: tag.id,
+                name: tag.name,
+                destination: tag.filterable
+                  ? { to: omnidexItem.to, search: omnidexSearchForTag(tag.id) }
+                  : undefined,
+              }))}
+            />
+          )}
+        </DetailRow>
       ))}
-    </div>
+    </dl>
   );
 }

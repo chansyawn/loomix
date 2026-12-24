@@ -2,7 +2,8 @@ import { omnidexDetailPresentation } from "./presentation";
 import { m } from "@/paraglide/messages.js";
 import { OmnidexTitleMetadata, overviewFieldGroups } from "./overview-fields";
 import { omnidexDetailImageAspect } from "../category";
-import { DetailPage } from "@/features/wiki-pages/detail-page/detail-page";
+import { RarityMarker } from "../display/rarity";
+import { DetailPage, type DetailPageProps } from "@/features/wiki-pages/detail-page/detail-page";
 import { utilityUseSections } from "@/features/miscellaneous/utility-uses-presentation";
 import { addRelationField, memberSection } from "./relation-fields";
 import { fertilizerDetailFields } from "./fertilizer-fields";
@@ -14,14 +15,19 @@ import {
   outfitOwnerFields,
   relatedVignetteFields,
 } from "./item-relation-presentation";
-import { RarityMarker } from "../display/rarity";
+import { OmnidexArtwork } from "./artwork";
 import { paymentShopFields, priceFields } from "./price-fields";
 import { FlowerDyeingResults } from "@/features/hair-dyeing/flower-dyeing-results";
+import { flowerDyeingLocation } from "@/features/hair-dyeing/search";
 
 export function OmnidexEntryPage(document: OmnidexDetailDocument) {
+  return <DetailPage {...omnidexDetailProps(document)} />;
+}
+
+export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageProps {
   const { entry, model, overview, owner, quotes, sell, uses, itemRelations } = document;
   const presentation = omnidexDetailPresentation(document);
-  const { image, classification, sections } = presentation;
+  const { classification, sections } = presentation;
   const detailSections = [...sections];
   if (model.category === "miscellaneous")
     detailSections.push(...utilityUseSections(itemRelations?.utilityDyeing));
@@ -34,7 +40,8 @@ export function OmnidexEntryPage(document: OmnidexDetailDocument) {
       ? m.set_hint()
       : m.outfit_hint()
     : m.acquisition();
-  const basicFields = outfitOwnerFields(owner);
+  const fertilizer = fertilizerDetailFields(itemRelations?.fertilizer);
+  const basicFields = [...outfitOwnerFields(owner), ...fertilizer.effects];
   const { counterparts, sourceSeeds, groups: memberGroups } = model.memberRelations;
   addRelationField(
     basicFields,
@@ -60,7 +67,7 @@ export function OmnidexEntryPage(document: OmnidexDetailDocument) {
       },
       ...(model.category === "miscellaneous" ? paymentShopFields(model.paymentShops) : []),
     ],
-    fertilizerFields: fertilizerDetailFields(itemRelations?.fertilizer),
+    fertilizerFields: fertilizer.uses,
     priceFields: priceFields(entry.name, quotes, sell),
     giftPreferences: giftPreferenceGroup(itemRelations?.gifts),
   });
@@ -70,38 +77,24 @@ export function OmnidexEntryPage(document: OmnidexDetailDocument) {
     detailSections.push({
       id: "flower-dyeing",
       title: m.for_hair_dyeing(),
-      content: (
-        <>
-          <p className="mb-3 text-xs text-muted-foreground">
-            {m.dye_matching_color()} {flowerDyeing.tag}
-          </p>
-          <FlowerDyeingResults
-            heading="h3"
-            flowerName={entry.name}
-            results={flowerDyeing.results}
-          />
-        </>
-      ),
+      link: {
+        label: m.find_recipes_with_flower(),
+        destination: flowerDyeingLocation(entry.id, flowerDyeing.results),
+      },
+      content: <FlowerDyeingResults flower={entry} {...flowerDyeing} />,
     });
   for (const group of memberGroups)
     detailSections.push(memberSection(group.id, group.title, group.items));
-  return (
-    <DetailPage
-      image={image}
-      imageAspect={omnidexDetailImageAspect(entry)}
-      title={entry.name}
-      titleLeading={entry.rarity !== null && <RarityMarker rarity={entry.rarity} />}
-      titleMetadata={
-        <OmnidexTitleMetadata row={entry} classification={classification} overview={overview} />
-      }
-      description={
-        !itemRelations?.fertilizer.product &&
-        entry.description && (
-          <p className="text-sm/7 whitespace-pre-line text-muted-foreground">{entry.description}</p>
-        )
-      }
-      fieldGroups={groups}
-      sections={detailSections}
-    />
-  );
+  return {
+    image: <OmnidexArtwork entry={entry} model={model} />,
+    imageAspect: omnidexDetailImageAspect(entry),
+    title: entry.name,
+    titleLeading: entry.rarity !== null && <RarityMarker rarity={entry.rarity} />,
+    titleMetadata: (
+      <OmnidexTitleMetadata row={entry} classification={classification} overview={overview} />
+    ),
+    description: !itemRelations?.fertilizer.product && entry.description,
+    fieldGroups: groups,
+    sections: detailSections,
+  };
 }

@@ -23,12 +23,10 @@ export function DishEffects({ effects }: { effects: DishItem["effects"] }) {
               <ConceptIcon icon={effect.icon} />
               <span className="font-medium">{effect.name || m.effect_unnamed()}</span>
               {metadata.map((value) => (
-                <Badge key={value} variant="secondary" className="h-6">
-                  {value}
-                </Badge>
+                <Badge key={value}>{value}</Badge>
               ))}
             </div>
-            <p className="text-sm/6 whitespace-pre-line text-muted-foreground">
+            <p className="type-body whitespace-pre-line text-muted-foreground">
               {effect.description || m.effect_unknown()}
             </p>
           </li>
