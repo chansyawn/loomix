@@ -8,7 +8,7 @@
 
 本机对照首屏和水合结果时，安装本地资源后运行 `vp run website#build -- --mode local-resources`，再到 `apps/website` 运行 `vp preview --mode local-resources`。远程资源的跨域加载在 PR 预览中验收。
 
-本地[设计系统](http://localhost:3250/zh-hans/dev/design)直接使用网站组件与数据。通过顶栏目录定位章节，可复制[浮层](http://localhost:3250/zh-hans/dev/design?section=components#overlays)和[列表状态](http://localhost:3250/zh-hans/dev/design?section=patterns#list)等地址。用侧栏切换语言和主题。新增共享用法时优先更新[已有示例](src/features/dev/design/)。
+开发时从侧栏「开发」分组打开[设计系统](http://localhost:3250/zh-hans/dev/design)，使用网站组件与真实数据对照效果。通过顶栏目录定位章节，可复制[浮层](http://localhost:3250/zh-hans/dev/design?section=components#overlays)和[列表状态](http://localhost:3250/zh-hans/dev/design?section=patterns#list)等地址。用侧栏切换语言和主题。新增共享用法时优先更新[已有示例](src/features/dev/design/)。
 
 [路由](src/router.tsx)仅在开发时注册。[生产构建](vite.config.ts)排除开发示例的样式来源并检查产物，`vp run website#verify-build` 核对站点地图。[PR 预览检查](scripts/verify-preview.ts)要求 `/zh-hans/dev/design` 直接返回 404。
 
