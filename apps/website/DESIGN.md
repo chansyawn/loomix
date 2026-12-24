@@ -22,7 +22,7 @@
 | 阴影 | 普通卡片只铺底色，应用图标和手帐卡片用 `shadow-paper`，薄边照片用 `drop-shadow-photo`。浮层靠投影分层，提示用 `shadow-tooltip`，其余用 `shadow-popup`。                                           |
 
 - **排版**　按[阅读用途](src/ui/components/typography.css)选用 `type-page`、`type-section`、`type-title`、`type-name`、`type-body`、`type-caption` 或 `type-reading`，保留自带行高。居中标题的前置图标与首行文字一起居中，续行独立居中。左对齐的图文列表为图标预留独立列。比较数值加 `tabular-nums`。
-- **标记**　行内链接用 `inline-link`，图文入口的名称用 `link-label`。行内链接和与静态条目混排的链接保留浅实线，交互时只变色。补充说明用 `TooltipTrigger` 的 `hint` 短虚线。补全截断名称仅保留省略号。
+- **标记**　行内链接用 `inline-link`，图文入口的名称用 `link-label`。行内链接和与静态条目混排的链接保留浅实线，交互时只变色。补充说明用 `TooltipTrigger` 的 `hint` 短虚线。图标和文字整组触发提示，用 `data-hint-label` 只给金额等文字加虚线。补全截断名称仅保留省略号。
 - **间距**　紧密图文优先 `gap-1` 或 `gap-2`，组间 `gap-4`，章节间 `gap-6`。工具栏按外缘对齐，透明控件保留内边距。折叠标题、内容和选项按可见文字对齐，点击区向两侧延伸。按悬停底色、描边和焦点的实际轮廓复核留白。
 - **贴纸**　[ResourceImage](src/features/resources/resource-image.tsx) 的列表主图、详情大图和小贴纸分别用 `card`、`tile` 和 `sticker`。大图用 `journal-sticker`，标志和小头像用 `journal-sticker-sm`。表格小图保留原图，单色符号用 `journal-ink`。封皮等独立装饰面可加 `journal-stitch`。
 - **反馈**　整行或整格入口整体反馈，贴纸入口只让主图上浮、色斑绽开。文字位置稳定，触屏也能辨认入口。动效优先位移、裁切和透明度，尊重减少动态效果偏好。框架收放时正文按最终宽度一次排版。

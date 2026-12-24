@@ -10,7 +10,6 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 const InTrigger = createContext(false);
-const tooltipClass = "max-w-[min(20rem,var(--available-width))] wrap-anywhere whitespace-normal";
 
 function isClipped(element: Element) {
   return (
@@ -36,7 +35,7 @@ export function OverflowTooltip({ children }: { children: ReactElement }) {
       <InTrigger value>
         <TooltipTrigger render={children} />
       </InTrigger>
-      <TooltipContent className={tooltipClass}>{text}</TooltipContent>
+      <TooltipContent>{text}</TooltipContent>
     </Tooltip>
   );
 }
@@ -111,7 +110,7 @@ function StandaloneText({
       >
         {label}
       </TooltipTrigger>
-      <TooltipContent className={tooltipClass}>{fullText}</TooltipContent>
+      <TooltipContent>{fullText}</TooltipContent>
     </Tooltip>
   );
 }

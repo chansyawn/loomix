@@ -47,10 +47,7 @@ export function ShopPriceTable({
   onSort: SortChange;
 }) {
   const { hasPurchase, hasSell } = data;
-  const showSource = rows.some(({ purchase }) =>
-    purchase.some(({ sourceLabels }) => sourceLabels.length > 0),
-  );
-  const columns = shopColumns({ hasPurchase, hasSell, showSource });
+  const columns = shopColumns(data);
   return (
     <ResultsTable
       resultKey={JSON.stringify(search)}
@@ -65,7 +62,6 @@ export function ShopPriceTable({
             <PriceSortHeader
               label={m.shop_purchase_price()}
               hint={m.currency_sort_explanation()}
-              showSource={showSource}
               options={options.purchase}
               selection={search}
               onSort={onSort}
@@ -98,8 +94,8 @@ export function ShopPriceTable({
               />
             </TableCell>
             {hasPurchase && (
-              <TableCell className="wrap-anywhere whitespace-normal">
-                <ShopOffers quotes={row.purchase} showSource={showSource} />
+              <TableCell className="text-center wrap-anywhere whitespace-normal">
+                <ShopOffers quotes={row.purchase} />
               </TableCell>
             )}
             {hasSell && (

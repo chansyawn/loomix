@@ -76,8 +76,18 @@
 @utility inline-hint {
   @apply rounded-xs cursor-help focus-visible:control-focus;
   --hint-line: color-mix(in srgb, currentColor 55%, transparent);
-  background: linear-gradient(to right, var(--hint-line) 2px, transparent 2px) left bottom 1px / 5px
-    1px repeat-x;
+
+  &:not(:has([data-hint-label])),
+  & [data-hint-label] {
+    box-decoration-break: clone;
+    background: linear-gradient(to right, var(--hint-line) 2px, transparent 2px) left bottom 1px /
+      5px 1px repeat-x;
+
+    @media (forced-colors: active) {
+      text-decoration: underline dashed;
+      text-underline-offset: 0.2em;
+    }
+  }
 
   @media (hover: hover) {
     &:hover {
@@ -87,10 +97,5 @@
 
   &:is(:focus-visible, :active, [data-touch-pressed], [data-popup-open]) {
     --hint-line: currentColor;
-  }
-
-  @media (forced-colors: active) {
-    text-decoration: underline dashed;
-    text-underline-offset: 0.2em;
   }
 }

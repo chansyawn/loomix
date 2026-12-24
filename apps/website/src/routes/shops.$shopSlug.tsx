@@ -57,7 +57,6 @@ function ShopLoading() {
       columns={shopColumns({
         hasPurchase: true,
         hasSell: id === "glennsGoods" || id === "neighborWardrobe",
-        showSource: id === "glennsGoods",
       })}
       tabPlaceholder
     />

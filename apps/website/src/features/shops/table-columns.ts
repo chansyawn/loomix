@@ -1,17 +1,13 @@
 import { m } from "@/paraglide/messages.js";
 import type { ShopView } from "./data";
 
-export function shopColumns({
-  hasPurchase,
-  hasSell,
-  showSource,
-}: Pick<ShopView, "hasPurchase" | "hasSell"> & { showSource: boolean }) {
+export function shopColumns({ hasPurchase, hasSell }: Pick<ShopView, "hasPurchase" | "hasSell">) {
   const buy = m.shop_purchase_price();
   const sell = m.shop_sell_price();
   const compact = buy.length <= 3 && sell.length <= 3;
   const sizes = compact
     ? { name: 118, purchase: 84, sell: 76 }
-    : { name: 176, purchase: showSource ? 172 : 132, sell: 132 };
+    : { name: 176, purchase: 132, sell: 132 };
   return [
     { id: "name", header: m.shop_item(), width: sizes.name },
     ...(hasPurchase
