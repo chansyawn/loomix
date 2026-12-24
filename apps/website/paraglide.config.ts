@@ -28,4 +28,11 @@ export const paraglideOptions = {
   ],
 } satisfies CompilerOptions;
 
+export const paraglideBuildOptions = {
+  ...paraglideOptions,
+  outputStructure: "message-modules",
+  emitTsDeclarations: false,
+  outdir: fileURLToPath(new URL("./.paraglide-build", import.meta.url)),
+} satisfies CompilerOptions;
+
 if (import.meta.main) await compile(paraglideOptions);
