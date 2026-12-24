@@ -20,15 +20,16 @@ type UserJot = {
   open: (target: { to: "home" }) => Promise<void>;
 };
 
-function widgetLocale() {
+function feedbackLocale() {
   const locale = getLocale();
   if (locale === "zh-Hans" || locale === "zh-Hant") return "zh";
-  return ["de", "es", "fr", "it", "pt", "ru"].includes(locale) ? locale : "en";
+  if (locale === "pt") return "pt-BR";
+  return ["de", "es", "fr", "it", "ru", "tr"].includes(locale) ? locale : "en";
 }
 
 export function feedbackCommunity() {
-  // 公开社区仅启用了中文和英文，Widget 可独立指定语言。
-  return widgetLocale() === "zh" ? "https://loomix.userjot.com/" : "https://loomix.userjot.com/en";
+  const locale = feedbackLocale();
+  return `https://loomix.userjot.com/${locale === "zh" ? "" : locale.toLowerCase()}`;
 }
 
 async function prepareWidget() {
@@ -37,7 +38,7 @@ async function prepareWidget() {
   if (!uj) throw new Error("UserJot SDK 加载失败");
 
   const theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
-  const locale = widgetLocale();
+  const locale = feedbackLocale();
   if (uj.getState().status === "ready") {
     uj.setTheme(theme);
     await uj.setLocale(locale);
