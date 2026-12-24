@@ -56,7 +56,13 @@ export const FertilizerBlendSchema = z
       data.levels.map(({ level }) => level),
       ["levels"],
     );
-    data.levels.forEach(({ output, time }, index) => {
+    data.levels.forEach(({ level, displayLevel, output, time }, index) => {
+      if (displayLevel !== fertilizerDisplayLevel(level))
+        ctx.addIssue({
+          code: "custom",
+          path: ["levels", index, "displayLevel"],
+          message: "Fertilizer display level must match the client tier",
+        });
       if (output.some(({ scorebar }, i) => i > 0 && scorebar >= output[i - 1]!.scorebar))
         ctx.addIssue({
           code: "custom",
@@ -76,15 +82,7 @@ export const FertilizerBlendSchema = z
           message: "Inverted fertilizer output range",
         });
     });
-  })
-  .transform((data) => ({
-    ...data,
-    // 早期格式 47 资源已写入显示等级，按原始档位恢复正确映射。
-    levels: data.levels.map((tier) => ({
-      ...tier,
-      displayLevel: fertilizerDisplayLevel(tier.level),
-    })),
-  }));
+  });
 export type FertilizerBlend = z.infer<typeof FertilizerBlendSchema>;
 export const parseFertilizerBlend = (input: unknown) => FertilizerBlendSchema.parse(input);
 export const emptyFertilizerBlend = (): FertilizerBlend => ({

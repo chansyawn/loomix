@@ -5,7 +5,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout } from "node:timers/promises";
-import { spawnSync } from "node:child_process";
 import { test } from "vite-plus/test";
 import { buildAssetIndex } from "../asset-map.ts";
 import { createAnimeStudio } from "./tool.ts";
@@ -238,22 +237,6 @@ test("lock timeouts explain where to inspect a blocked initialization", async (t
     withLock(directory, () => assert.fail(), { timeout: 10, interval: 5 }),
     /Timed out.*cache.lock/,
   );
-});
-
-test("an interrupted process does not leave an unrecoverable initialization lock", async (t) => {
-  const env = environment(t),
-    directory = path.join(env.root, "cache.lock");
-  const child = spawnSync(process.execPath, ["-e", "console.log(process.pid)"], {
-    encoding: "utf8",
-  });
-  assert.equal(child.status, 0);
-  fs.mkdirSync(directory);
-  fs.writeFileSync(
-    path.join(directory, "owner.json"),
-    JSON.stringify({ pid: Number(child.stdout.trim()) }),
-  );
-  assert.equal(await withLock(directory, () => "recovered", { timeout: 0 }), "recovered");
-  assert.ok(!fs.existsSync(directory));
 });
 
 test("changed cached dependency bytes invalidate a probeable tool", async (t) => {

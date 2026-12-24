@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { test, vi } from "vite-plus/test";
+import { test, vi, type TestContext } from "vite-plus/test";
 import { withLock } from "./lock.ts";
 
 function deferred() {
@@ -14,7 +14,7 @@ function deferred() {
   return { promise, resolve };
 }
 
-test("两个等待者同时回收已退出进程的锁，只能有一个进入临界区", async (context) => {
+async function abandonedLock(context: TestContext) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "loomix-lock-"));
   context.onTestFinished(() => fs.rm(root, { recursive: true, force: true }));
   const directory = path.join(root, "sync.lock");
@@ -27,6 +27,17 @@ test("两个等待者同时回收已退出进程的锁，只能有一个进入�
     directory,
   ]);
   assert.equal(child.status, 0, child.stderr.toString());
+  return { root, directory };
+}
+
+test("进程中断后可以立即回收锁并在完成后释放", async (context) => {
+  const { root, directory } = await abandonedLock(context);
+  assert.equal(await withLock(directory, () => "recovered", { timeout: 0 }), "recovered");
+  assert.deepEqual(await fs.readdir(root), []);
+});
+
+test("两个等待者同时回收已退出进程的锁，只能有一个进入临界区", async (context) => {
+  const { root, directory } = await abandonedLock(context);
   const [owner] = await fs.readdir(directory);
   const stale = path.join(directory, owner!);
   const firstObserved = deferred();

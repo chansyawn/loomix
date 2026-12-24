@@ -22,12 +22,8 @@ async function canAcquire(directory: string): Promise<boolean> {
       if (names.length !== 1) return false;
       const name = names[0]!;
       const owner = path.join(directory, name);
-      let pid: unknown = Number(/^(\d+)-[\da-f-]{36}$/.exec(name)?.[1]);
-      if (name === "owner.json") {
-        const legacy: unknown = JSON.parse(await fs.readFile(owner, "utf8"));
-        pid = legacy && typeof legacy === "object" && "pid" in legacy && legacy.pid;
-      }
-      if (typeof pid !== "number" || !Number.isSafeInteger(pid) || pid <= 0) return false;
+      const pid = Number(/^(\d+)-[\da-f-]{36}$/.exec(name)?.[1]);
+      if (!Number.isSafeInteger(pid) || pid <= 0) return false;
       try {
         process.kill(pid, 0);
         return false;
@@ -39,7 +35,6 @@ async function canAcquire(directory: string): Promise<boolean> {
     await removeEmptyDirectory(directory);
     return true;
   } catch (error) {
-    if (error instanceof SyntaxError) return false;
     if (errorCode(error) !== "ENOENT") throw error;
     return true;
   }
