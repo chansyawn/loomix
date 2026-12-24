@@ -10,7 +10,7 @@ function Table({
   ...props
 }: React.ComponentProps<"table"> & {
   containerProps?: React.ComponentProps<"div">;
-  variant?: "default" | "results" | "comparison";
+  variant?: "default" | "comparison";
 }) {
   return (
     <div
@@ -26,7 +26,6 @@ function Table({
         data-slot="table"
         className={cn(
           "data-table w-full caption-bottom type-body",
-          variant === "results" && "results-table table-fixed",
           variant === "comparison" && "comparison-table table-fixed",
           className,
         )}

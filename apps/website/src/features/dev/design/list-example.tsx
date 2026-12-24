@@ -12,6 +12,7 @@ import { useResource } from "@/features/resources/use-resource";
 import { readWebsiteView } from "@/features/resources/views";
 import { ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
 import { ListPlaceholder } from "@/features/wiki-pages/list-page/loading";
+import tableStyles from "@/features/wiki-pages/list-page/table.module.css";
 import { LoadError } from "@/features/wiki-pages/page-states";
 import { m } from "@/paraglide/messages.js";
 import { cn } from "@/ui/lib/utils";
@@ -54,7 +55,7 @@ export function ListExample() {
         aria-busy={loading}
       >
         <div className="@container min-w-0 px-1">
-          <div className={cn("flex flex-col", layout === "table" && "table-track")}>
+          <div className={cn("flex flex-col", layout === "table" && tableStyles.track)}>
             {state === "error" || data?.status === "error" ? (
               <LoadError
                 heading="h2"

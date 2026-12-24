@@ -3,7 +3,8 @@ import { m } from "@/paraglide/messages.js";
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { HeaderActionsContext } from "@/features/site-shell/header-actions";
-import { DetailFrame, navigationLayout, type ImageAspect } from "./layout";
+import { DetailFrame, type ImageAspect } from "./layout";
+import styles from "./layout.module.css";
 import { DetailChapter, type DetailSection } from "./chapter";
 import { DetailNavLinks, DetailNavMenu } from "./detail-nav-group";
 import { DetailSectionRevisit, useDetailToc, type DetailTocEntry } from "./use-detail-toc";
@@ -93,7 +94,11 @@ function DetailNavigationPanel({ toc }: { toc: DetailTocEntry[] }) {
   }, []);
 
   return (
-    <div ref={panelRef} data-detail-navigation="" className={navigationLayout}>
+    <div
+      ref={panelRef}
+      data-detail-navigation=""
+      className={`${styles.navigation} sticky top-3 mx-auto max-h-[min(70svh,32rem)] w-full min-w-0 shrink-0 flex-col gap-1 overflow-y-auto p-1`}
+    >
       {compact && headerActions ? (
         createPortal(<DetailNavMenu toc={toc} />, headerActions)
       ) : (

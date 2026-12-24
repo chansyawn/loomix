@@ -3,7 +3,7 @@ import { XIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { Badge } from "@/ui/components/badge";
 import { PickerEmpty } from "@/features/wiki-pages/page-states";
-import { SearchInput } from "@/ui/components/search-input";
+import { SearchInput } from "@/features/name-search/search-input";
 import type { DyeGroup, HairDyeingData, MatchedFlower } from "./model";
 import { ResultCount } from "./palette";
 import { FlowerChoice, revealSelection } from "./recipe-materials";

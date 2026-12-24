@@ -9,6 +9,7 @@ import {
   tableScrollTarget,
 } from "./table-geometry";
 import { scrollViewport } from "./use-scroll-geometry";
+import styles from "./table.module.css";
 
 type TableColumns = readonly { width: number }[];
 
@@ -16,7 +17,7 @@ export function initialTableScript(columns: TableColumns) {
   const [first, ...widths] = columns.map(({ width }) => width);
   return `(() => {
     const region = document.currentScript.parentElement;
-    const controls = region.querySelector(".table-scroll-controls");
+    const controls = region.querySelector("[data-table-controls]");
     const width = controls.clientWidth;
     const inset = controls.lastElementChild.clientWidth;
     const available = width - Math.min(${first}, width * ${maxFirstColumnPercent} / 100);
@@ -102,7 +103,7 @@ export function TableScrollControls({ columns }: { columns: TableColumns }) {
 
   return (
     <>
-      <div ref={group} className="table-scroll-controls">
+      <div ref={group} data-table-controls="" className={styles.controls}>
         <ScrollButton
           direction="left"
           label={m.table_scroll_left()}
@@ -114,7 +115,7 @@ export function TableScrollControls({ columns }: { columns: TableColumns }) {
           onClick={() => scrollColumns(1)}
         />
       </div>
-      <div data-table-mask="" aria-hidden="true" />
+      <div className={styles.mask} aria-hidden="true" />
     </>
   );
 }

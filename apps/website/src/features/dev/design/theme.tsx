@@ -4,6 +4,7 @@ import { QuoteTooltip } from "@/features/shops/quote-tooltip";
 import { appArtwork } from "@/features/site-shell/app-artwork";
 import { AppIcon } from "@/features/site-shell/app-icon";
 import { SiteMark } from "@/features/site-info/site-mark";
+import mapStyles from "@/features/starsea/map.module.css";
 import { m } from "@/paraglide/messages.js";
 import { Colors, ControlColors, useColors } from "./colors";
 import { DesignSections } from "./section";
@@ -64,8 +65,8 @@ function Journal() {
       name: "drop-shadow-photo",
       sample: (
         <span className="h-14 w-24 drop-shadow-photo">
-          <span className="block size-full bg-(--sticker-edge) p-[3px] card-photo-mask">
-            <span className="block size-full starsea-sky card-photo-mask" />
+          <span className="block size-full bg-(--sticker-edge) p-[3px] photo-mask">
+            <span className={`block size-full ${mapStyles.sky} photo-mask`} />
           </span>
         </span>
       ),

@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from "react";
 import { ExpandButton, relationPreviewCount } from "./expand-button";
 import { useReadingState } from "./reading-state";
 import { relationGrid } from "@/features/entry-relations/grid";
-import { SearchInput } from "@/ui/components/search-input";
+import { SearchInput } from "@/features/name-search/search-input";
 import { SortControl, type SortControlProps } from "../list-page/sort-control";
 import { DetailBlock } from "./detail-block";
 

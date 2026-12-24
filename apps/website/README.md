@@ -15,7 +15,7 @@
 ## 代码与样式归属
 
 - [app](src/app/) 组装根文档、全局样式和 Provider。[routes](src/routes/) 接入 URL、加载器和 HTTP 入口，路由树自动生成。
-- [ui](src/ui/) 提供基础组件，[wiki-pages](src/features/wiki-pages/) 共享布局和交互。各[功能](src/features/)就近维护数据、规则和专属样式。全站样式从 [styles.css](src/app/styles.css) 编译，设计取舍见[网站视觉设计](DESIGN.md)。
+- [ui](src/ui/) 提供基础组件和共享样式，保持独立于业务。[wiki-pages](src/features/wiki-pages/) 共享页面布局和交互，各[功能](src/features/)就近维护数据、规则和专属样式。选择样式写法见[网站视觉设计](DESIGN.md#样式组织)。
 - `/assets/` 仅存放带内容哈希的构建产物。固定网址的文件放在 `public/` 的其他路径。修改 [Logo 母版](public/logo.svg)后运行 `vp run website#generate-icons`，一并提交分享和安装图标。
 
 ### 公开数据说明
@@ -49,7 +49,7 @@
 
 ### 搜索与阅读状态
 
-名称搜索共用搜索框和 `q`。列表别名随页面资料提供。中文拼音直达由路由和水合流程按[匹配规则](src/features/name-search/matcher.ts)准备，普通浏览无需等待。全站搜索在打开时准备。
+名称搜索共用[搜索框](src/features/name-search/search-input.tsx)和 `q`。列表别名随页面资料提供。中文拼音直达由路由和水合流程按[匹配规则](src/features/name-search/matcher.ts)准备，普通浏览无需等待。全站搜索在打开时准备。
 
 - **分享与刷新**　查询条件、章节目标、内容页签 `view`、布局 `layout`、排序和地图定位写入 URL，省略空值和默认值。[列表](src/features/wiki-pages/list-page/layout.ts)默认卡片，[星海](src/features/starsea/search.ts)默认地图。
 - **校验**　以当前路由和页签的完整选项为准，参数改名或格式变更无需兼容。丢弃未知字段和无效值，多选仅移除无效项，保留合法但无结果的组合。

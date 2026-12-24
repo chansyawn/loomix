@@ -13,7 +13,7 @@ import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
 import { CheckboxField } from "@/ui/components/checkbox";
 import { FieldDescription, FieldGroup, FieldLegend, FieldSet } from "@/ui/components/field";
-import { SearchInput } from "@/ui/components/search-input";
+import { SearchInput } from "@/features/name-search/search-input";
 import {
   Sheet,
   SheetBody,
@@ -206,10 +206,7 @@ export function FilterPanel<K extends string>({
   return (
     <Sheet>
       <SheetTrigger render={<ListFilterButton count={selectedCount} />} />
-      <SheetContent
-        className="@container/filter w-[calc(100%-(--spacing(1.5)))] max-w-md"
-        data-omnidex-filter-sheet=""
-      >
+      <SheetContent className="@container/filter w-[calc(100%-(--spacing(1.5)))] max-w-md **:data-[slot=filter-count]:min-w-[4.5ch]">
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>

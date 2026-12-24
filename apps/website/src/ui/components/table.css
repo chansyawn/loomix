@@ -68,53 +68,6 @@
   }
 }
 
-@utility results-table {
-  --virtual-row-rem: 4.25;
-
-  & thead,
-  & thead th:first-child {
-    background: var(--background);
-  }
-
-  & [data-slot="table-row"] > :first-child {
-    position: sticky;
-    inset-inline-start: var(--table-inset, 0px);
-    z-index: 1;
-  }
-
-  & :is(a, button, [tabindex]) {
-    scroll-margin: --spacing(1);
-    scroll-margin-inline: calc(var(--table-inset, 0px) + --spacing(1));
-  }
-
-  & tbody :is(a, button, [tabindex]) {
-    scroll-margin-top: calc(var(--table-heading-height, --spacing(11)) + --spacing(1));
-  }
-
-  & :is(td, th):not(:first-child) :is(a, button, [tabindex]) {
-    scroll-margin-inline-start: calc(
-      var(--table-inset, 0px) + var(--table-first-width, 0px) + --spacing(1)
-    );
-  }
-
-  & tbody [data-slot="table-row"] {
-    height: calc(var(--virtual-row-rem) * 1rem);
-  }
-
-  & tbody [data-slot="table-cell"] {
-    padding-block: --spacing(1);
-  }
-
-  [data-scroll-left] & tbody [data-slot="table-cell"]:first-child {
-    background: var(--background);
-  }
-
-  [data-scroll-left] & thead th:first-child,
-  [data-scroll-left] & tbody [data-slot="table-cell"]:first-child {
-    box-shadow: calc(-1 * var(--table-inset, 0px)) 0 var(--background);
-  }
-}
-
 @utility comparison-table {
   & tbody :is(th, td) {
     @apply h-auto py-3 align-top;

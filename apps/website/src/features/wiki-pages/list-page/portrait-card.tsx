@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { EntryLink } from "@/features/entry-relations/links";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { CardCaption, CardCaptionSkeleton, type CardSubtitle } from "./card-caption";
-import { captionedCard, cardLift } from "./card-styles";
+import { captionedCard } from "./card-styles";
 import { compactGrid } from "./grid-layout";
 
 const stageClass = "relative isolate flex h-32 w-full shrink-0 justify-center";
@@ -29,7 +29,7 @@ export function PortraitCard({
           image={image}
           alt=""
           variant="card"
-          className={`aspect-auto size-full max-w-40 [&_img]:object-bottom ${cardLift}`}
+          className="aspect-auto size-full max-w-40 artwork-lift [&_img]:object-bottom"
         />
       </span>
       <CardCaption name={name} subtitle={subtitle} />
@@ -44,7 +44,7 @@ export const portraitCardPresentation = {
     <div aria-hidden="true" className="flex flex-col items-center">
       <div className={stageClass}>
         <div className={backdropClass}>
-          <span className="card-swatch" />
+          <span className="artwork-swatch" />
         </div>
       </div>
       <CardCaptionSkeleton />

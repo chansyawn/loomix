@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CompositionEvent } from "react";
-import { prepareQuerySearch } from "@/features/name-search/matcher";
+import { prepareQuerySearch } from "./matcher";
 
 export function useSearchDraft(value: string, commit?: (value: string, replace: boolean) => void) {
   const [draft, setDraft] = useState(value);

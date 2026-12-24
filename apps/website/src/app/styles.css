@@ -2,121 +2,27 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+
 @import "./scrollbar.css";
 @import "./cursors.css";
-@import "./journal.css";
-@import "../ui/components/typography.css";
-@import "../ui/components/surface.css";
-@import "../ui/components/control.css";
-@import "../ui/components/scroll.css";
-@import "../ui/components/popup.css";
+
+@import "../ui/styles/theme.css";
+@import "../ui/styles/journal.css";
+@import "../ui/styles/artwork.css";
+@import "../ui/styles/typography.css";
+@import "../ui/styles/surface.css";
+@import "../ui/styles/control.css";
+@import "../ui/styles/scroll.css";
+@import "../ui/styles/popup.css";
 @import "../ui/components/table.css";
+
 @import "../features/site-shell/site-layout.css";
-@import "../features/site-shell/sidebar.css";
-@import "../features/site-shell/header.css";
-@import "../features/wiki-pages/list-page/table.css";
-@import "../features/wiki-pages/list-page/card.css";
-@import "../features/omnidex/filters/filter-sheet.css";
-@import "../features/omnidex/display/rarity.css";
-@import "../features/starsea/map.css";
+@import "../features/site-info/site-notice.css";
 @import "../features/global-search/panel.css";
+@import "../features/omnidex/display/rarity.css";
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant pressed (&:is(:active, [data-touch-pressed]));
-
-body {
-  margin: 0;
-}
-
-@theme inline {
-  --font-heading: "Yuanti SC", "Hiragino Maru Gothic ProN", ui-rounded, var(--font-sans);
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-  --color-background: var(--background);
-  --color-card: var(--card);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-foreground: var(--foreground);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-link: var(--link);
-  --color-destructive: var(--destructive);
-
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-ring: var(--ring);
-
-  --shadow-paper: 0 3px 0 var(--sticker-shadow);
-  --drop-shadow-photo: 0 1.5px 0 var(--sticker-shadow);
-  --shadow-tooltip: 0 2px 4px var(--surface-shadow-color), 0 4px 8px var(--surface-shadow-color);
-  --shadow-popup: 0 2px 5px var(--surface-shadow-color), 0 9px 20px var(--surface-shadow-color);
-
-  --radius-popup: var(--radius-xl) var(--radius-lg) / var(--radius-lg) var(--radius-xl);
-  --radius-panel: var(--radius-2xl) var(--radius-xl) / var(--radius-xl) var(--radius-2xl);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-}
-
-:root {
-  color-scheme: light;
-  --radius: 0.75rem;
-
-  --background: #fffae9;
-  --card: #f9f2df;
-  --muted: #f4ead0;
-  --border: #e6d8b9;
-  --foreground: #503921;
-  --muted-foreground: #765b40;
-  --link: #047236;
-  --destructive: #c52f34;
-
-  --primary: #49321f;
-  --primary-foreground: var(--background);
-  --control-hover: #f1e3bf;
-  --control-pressed: #efdeb2;
-  --control-selected: #ffe295;
-  --ring: #855715;
-
-  --paper-dot: #b3863a26;
-  --marker: #ffda79bf;
-  --sticker-edge: #fff;
-  --sticker-shadow: #81522138;
-  --surface-shadow-color: #63390d25;
-  --modal-backing: #bedda6;
-  --backdrop: #34251845;
-  --cover: #443f39;
-}
-
-.dark {
-  color-scheme: dark;
-
-  --background: #2b2522;
-  --card: #3a322d;
-  --muted: #483d35;
-  --border: #665645;
-  --foreground: #fff1d8;
-  --muted-foreground: #d7c3a8;
-  --link: #a3e6ac;
-  --destructive: #ffab96;
-
-  --primary: #ffcb68;
-  --primary-foreground: #251d14;
-  --control-hover: #514438;
-  --control-pressed: #59493c;
-  --control-selected: #6b4925;
-  --ring: var(--primary);
-
-  --paper-dot: #ffda8a14;
-  --marker: #98652e99;
-  --sticker-edge: #e5d5b6;
-  --sticker-shadow: #160e0970;
-  --surface-shadow-color: #0e090664;
-  --modal-backing: #89a475;
-  --backdrop: #100b0861;
-  --cover: #211d1b;
-}
 
 @layer base {
   * {

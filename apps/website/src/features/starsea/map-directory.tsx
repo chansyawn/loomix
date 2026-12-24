@@ -13,6 +13,7 @@ import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
 import { ScrollableMenu } from "@/ui/components/scrollable-menu";
 import { IsletIcon } from "./islet-icon";
 import { isletSummary } from "./islet-summary";
+import styles from "./workspace.module.css";
 import type { IsletGroup, IsletResult } from "./query";
 
 function DirectoryEntry({
@@ -75,7 +76,7 @@ export function MapDirectory({
       <ScrollableMenu
         label={visible.length === 1 ? visible[0]!.region.name : m.search_islet()}
         activeValue={`${regionId}:${selectedId}`}
-        className="-mx-2 max-h-80 @2xl/page:max-h-none"
+        className={`-mx-2 ${styles.directory}`}
       >
         <div className="flex min-w-0 flex-col gap-1">
           {visible.flatMap(({ region, rows }) =>

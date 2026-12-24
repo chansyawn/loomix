@@ -10,22 +10,28 @@
 
 宽高分别适配到 **320 CSS 像素**，页面不强制最小宽高。优先复用断点，按可用空间重排、收纳次要操作或局部滚动。同组控件保持同档尺寸，避免逐项缩放。更小的视口保持基本内容可达。
 
+## 样式组织
+
+先复用组件。元素自身的布局和简单状态用 Tailwind，多个元素随同一断点重排或联动时，把规则集中到功能目录的 CSS Module，正文和加载占位共用。模块内优先写原生 CSS、引用主题变量，运行时的坐标、尺寸和颜色由组件传入。
+
+[全局入口](src/app/styles.css)组装主题、基础规则和全站组件的样式。跨场景的视觉效果放在[共享样式](src/ui/styles/)，需要组合时用 `@utility`。专属样式跟随组件，共同的结构和交互由组件封装。
+
 ## 主题
 
-[全局主题](src/app/styles.css)管理明暗配色、字体、圆角和阴影，[手帐样式](src/app/journal.css)提供装饰。共性问题在共享实现中处理。侧栏、星图的专属配色留在对应模块，稀有度、花色和色样保留游戏含义。
+[全局主题](src/ui/styles/theme.css)管理明暗配色、字体、圆角和阴影，[手帐样式](src/ui/styles/journal.css)提供装饰。共性问题在共享实现中处理。侧栏、星图的专属配色留在对应模块，稀有度、花色和色样保留游戏含义。
 
-| 用途 | 选择                                                                                                                                                                                              |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 纸面 | 章节直接排在 `background` 上，独立信息组用 `card`，表头、输入区和浅底标签用 `muted`。亮色逐级加深，暗色逐级提亮。确需边界时用 `border`。                                                          |
-| 文字 | 正文和链接默认用 `foreground`，辅助信息用 `muted-foreground`，错误和破坏性操作用 `destructive`。链接悬停、聚焦或按下时统一变为 `link`。                                                           |
-| 交互 | [控件样式](src/ui/components/control.css)管理主操作、悬停、按下与选中。手绘底色用 `journal-shape`，平整的整行入口用 `control-row`。聚焦用 `control-focus`，紧贴裁切边缘用 `control-focus-inset`。 |
-| 阴影 | 普通卡片只铺底色，应用图标和手帐卡片用 `shadow-paper`，薄边照片用 `drop-shadow-photo`。浮层靠投影分层，提示用 `shadow-tooltip`，其余用 `shadow-popup`。                                           |
+| 用途 | 选择                                                                                                                                                                                          |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 纸面 | 章节直接排在 `background` 上，独立信息组用 `card`，表头、输入区和浅底标签用 `muted`。亮色逐级加深，暗色逐级提亮。确需边界时用 `border`。                                                      |
+| 文字 | 正文和链接默认用 `foreground`，辅助信息用 `muted-foreground`，错误和破坏性操作用 `destructive`。链接悬停、聚焦或按下时统一变为 `link`。                                                       |
+| 交互 | [控件样式](src/ui/styles/control.css)管理主操作、悬停、按下与选中。手绘底色用 `journal-shape`，平整的整行入口用 `control-row`。聚焦用 `control-focus`，紧贴裁切边缘用 `control-focus-inset`。 |
+| 阴影 | 普通卡片只铺底色，应用图标和手帐卡片用 `shadow-paper`，薄边照片用 `drop-shadow-photo`。浮层靠投影分层，提示用 `shadow-tooltip`，其余用 `shadow-popup`。                                       |
 
-- **排版**　按[阅读用途](src/ui/components/typography.css)选用 `type-page`、`type-section`、`type-title`、`type-name`、`type-body`、`type-caption` 或 `type-reading`，保留自带行高。居中标题的前置图标与首行文字一起居中，续行独立居中。左对齐的图文列表为图标预留独立列。比较数值加 `tabular-nums`。
+- **排版**　按[阅读用途](src/ui/styles/typography.css)选用 `type-page`、`type-section`、`type-title`、`type-name`、`type-body`、`type-caption` 或 `type-reading`，保留自带行高。居中标题的前置图标与首行文字一起居中，续行独立居中。左对齐的图文列表为图标预留独立列。比较数值加 `tabular-nums`。
 - **标记**　荧光笔 `journal-marker` 加在包裹文字的行内元素上，换行时逐行绘制。行内链接用 `inline-link`，图文入口的名称用 `link-label`。行内链接和与静态条目混排的链接保留浅实线，交互时只变色。补充说明用 `TooltipTrigger` 的 `hint` 短虚线。图标和文字整组触发提示，用 `data-hint-label` 只给金额等文字加虚线。补全截断名称仅保留省略号。
 - **间距**　紧密图文优先 `gap-1` 或 `gap-2`，组间 `gap-4`，章节间 `gap-6`。工具栏按外缘对齐，透明控件保留内边距。折叠标题、内容和选项按可见文字对齐，点击区向两侧延伸。按悬停底色、描边和焦点的实际轮廓复核留白。
 - **贴纸**　[ResourceImage](src/features/resources/resource-image.tsx) 的列表主图、详情大图和小贴纸分别用 `card`、`tile` 和 `sticker`。大图用 `journal-sticker`，标志和小头像用 `journal-sticker-sm`。表格小图保留原图，单色符号用 `journal-ink`。封皮等独立装饰面可加 `journal-stitch`。
-- **反馈**　整行或整格入口整体反馈，贴纸入口只让主图上浮、色斑绽开。文字位置稳定，触屏也能辨认入口。动效优先位移、裁切和透明度，尊重减少动态效果偏好。框架收放时正文按最终宽度一次排版。
+- **反馈**　整行或整格入口整体反馈，贴纸入口复用[主图上浮和色斑绽开](src/ui/styles/artwork.css)。文字位置稳定，触屏也能辨认入口。动效优先位移、裁切和透明度，尊重减少动态效果偏好。框架收放时正文按最终宽度一次排版。
 
 修改纸面时同步核对[首屏主题色](src/app/root-document.tsx)和[安装背景](src/features/install-app/manifest.ts)。
 
@@ -38,7 +44,7 @@
 - [Tabs](src/ui/components/tabs.tsx) 切换独立内容或任务，[ToggleGroup](src/ui/components/toggle-group.tsx) 切换同一内容的呈现方式或局部选项。缩小结果范围用筛选，高频单选用 [ListChoiceToggle](src/features/wiki-pages/list-page/choice-filter.tsx)，选项多时用 [Select](src/ui/components/select.tsx)。
 - [Button](src/ui/components/button.tsx) 执行操作，默认透明。主操作用 `primary`，破坏性操作用 `destructive`。[Badge](src/ui/components/badge.tsx) 展示属性、计数或已选条件。可操作时用 `render` 渲染链接或按钮，可移除时显示 ×，整枚可点。
 - [Accordion](src/ui/components/accordion.tsx) 分隔可展开的组。独立操作放在标题按钮旁。单开目录需要保留各组标题时用 `contained`。[CheckboxField](src/ui/components/checkbox.tsx) 将名称和数量纳入点击区，树形展开按钮独立，同级预留相同位置。
-- [Card](src/ui/components/card.tsx) 容纳独立信息组，组内条目用 [Item](src/ui/components/item.tsx)。自定义工具面板复用 [card-panel](src/ui/components/surface.css)。输入区在内页、卡片和浮层里保持同一底色。
+- [Card](src/ui/components/card.tsx) 容纳独立信息组，组内条目用 [Item](src/ui/components/item.tsx)。自定义工具面板复用 [card-panel](src/ui/styles/surface.css)。输入区在内页、卡片和浮层里保持同一底色。
 - [Table](src/ui/components/table.tsx) 统一表头、行反馈和虚线分隔。表头与行反馈共用 `muted`，中间留出纸面间隙。窄屏转为字段组后，仅保留组内控件的交互反馈。
 
 ### 溢出与浮层
@@ -46,7 +52,7 @@
 - [OverflowText](src/ui/components/overflow-text.tsx) 优先在两行内展示名称，行内并列限一行。实际截断时才提示全文，链接或按钮用 `OverflowTooltip` 复用入口。详情正文和浮层中的名称自然换行。
 - [OverflowList](src/ui/components/overflow-list.tsx) 在表格中最多两行，紧凑字段一行。保留首项，单项优先展示全名。`+N` 指收起的数量，打开后按原序列出全部内容和总数。图文用网格，纯文字自然排列，带数值或说明时逐行展示。
 - 默认保留原生滚动条。隐藏滚动条后难以发现溢出，或需要按条目、按列翻动时，才在有隐藏内容的一侧显示[方向按钮](src/ui/components/scroll-button.tsx)。横排页签和标签用 [ScrollStrip](src/ui/components/scroll-strip.tsx)，纵向选项用 [ScrollableMenu](src/ui/components/scrollable-menu.tsx)。优先露出焦点项，其次是选中项。按钮显隐保持内容位置稳定。
-- [浮层](src/ui/components/popup.css)用干净纸面，点阵留在内页。菜单、Select 和 Popover 用单层 `background`，Tooltip 用反色。Dialog 和 Sheet 共用标题、关闭位置和错开的衬纸。抽屉固定首尾时用 `SheetBody` 滚动正文。菜单和搜索结果用底色标出当前指向，用勾号保留已选值。
+- [浮层](src/ui/styles/popup.css)用干净纸面，点阵留在内页。菜单、Select 和 Popover 用单层 `background`，Tooltip 用反色。Dialog 和 Sheet 共用标题、关闭位置和错开的衬纸。抽屉固定首尾时用 `SheetBody` 滚动正文。菜单和搜索结果用底色标出当前指向，用勾号保留已选值。
 
 ## 业务组件
 

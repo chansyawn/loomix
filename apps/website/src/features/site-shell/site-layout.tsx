@@ -19,11 +19,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           data-slot="sidebar-inset"
           className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip bg-background journal-paper md:my-2 md:mr-2"
         >
-          <div className="peer/header shrink-0 pt-[env(safe-area-inset-top)]">
+          <div className="shrink-0 pt-[env(safe-area-inset-top)]">
             <SiteHeader ref={headerRef} actionsRef={setHeaderActions} {...navigation} />
           </div>
           <div
-            className="mb-[env(safe-area-inset-bottom)] min-h-0 page-scroll flex-1 overflow-y-auto peer-has-[[data-detail-menu][aria-expanded=true]]/header:overflow-y-hidden has-data-detail-section:scrollbar-gutter-stable has-data-list-toolbar:scrollbar-gutter-stable"
+            className="mb-[env(safe-area-inset-bottom)] min-h-0 flex-1 overflow-y-auto"
             data-scroll-restoration-id={pageScrollId}
           >
             <div className="mx-auto size-full max-w-7xl px-4 md:px-6">

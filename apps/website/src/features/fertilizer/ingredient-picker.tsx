@@ -9,7 +9,7 @@ import { rarityNames } from "@/features/omnidex/display/rarity";
 import { MissingPrice, Money } from "@/features/shops/price-values";
 import { PickerEmpty } from "@/features/wiki-pages/page-states";
 import { OverflowText, OverflowTooltip } from "@/ui/components/overflow-text";
-import { SearchInput } from "@/ui/components/search-input";
+import { SearchInput } from "@/features/name-search/search-input";
 import { useScrollGeometry } from "@/features/wiki-pages/list-page/use-scroll-geometry";
 import { SortControl } from "@/features/wiki-pages/list-page/sort-control";
 import { ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";

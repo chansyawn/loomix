@@ -1,5 +1,4 @@
 import { ResourceImage } from "@/features/resources/resource-image";
-import { cardLift } from "@/features/wiki-pages/list-page/card-styles";
 import { WideCard } from "@/features/wiki-pages/list-page/wide-card";
 import { m } from "@/paraglide/messages.js";
 import type { Pattern } from "./data";
@@ -22,7 +21,7 @@ export function DecalGroupCard({
         image={group.image}
         alt=""
         variant="card"
-        className={`aspect-auto size-full ${cardLift}`}
+        className="aspect-auto size-full artwork-lift"
       />
     </WideCard>
   );

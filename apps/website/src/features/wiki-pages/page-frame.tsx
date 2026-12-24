@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { cn } from "@/ui/lib/utils";
+import tableStyles from "./list-page/table.module.css";
 
 export function PageFrame({
   title,
@@ -31,7 +32,7 @@ export function PageFrame({
       aria-busy={loading || undefined}
       className={cn("@container/page min-w-0", mode === "fill" ? "flex h-full flex-col" : "pb-8")}
     >
-      <div className={mode === "wide" ? "table-track" : "contents"}>
+      <div className={mode === "wide" ? tableStyles.track : "contents"}>
         {action ? (
           <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 md:mb-4">
             {heading}

@@ -111,7 +111,7 @@ function RelationThumbnail({
             image={media}
             alt=""
             variant="thumbnail"
-            className="aspect-auto size-full card-photo-mask"
+            className="aspect-auto size-full photo-mask"
           />
         ) : (
           media

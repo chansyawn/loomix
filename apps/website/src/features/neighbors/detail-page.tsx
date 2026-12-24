@@ -51,7 +51,7 @@ export function NeighborDetailPage({ neighbor, islets, vignettes }: NeighborDeta
       }
       image={
         <DetailSticker
-          backdrop={<span className="card-swatch" data-tone={neighborTone(neighbor)} />}
+          backdrop={<span className="artwork-swatch" data-tone={neighborTone(neighbor)} />}
           image={neighbor.portrait?.image ?? null}
           alt={m.neighbor_image({
             name: neighbor.name,

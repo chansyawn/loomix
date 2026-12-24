@@ -8,12 +8,8 @@ import { filterIslets, groupIslets } from "./query";
 import { isletScopes, StarseaFilters } from "./filters";
 import { starseaSearchDefaults, type StarseaSearch } from "./search";
 import type { StarseaList } from "./view";
-import {
-  isletColumns,
-  IsletCard,
-  StarseaLayoutToggle,
-  starseaListPresentation,
-} from "./list-presentation";
+import { IsletCard } from "./islet-card";
+import { isletColumns, StarseaLayoutToggle, starseaListPresentation } from "./list-presentation";
 import { MapResults } from "./map-results";
 
 export function StarseaListPage({

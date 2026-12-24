@@ -29,13 +29,13 @@ export function ResourcePhoto({
   className,
 }: Pick<ResourceImageProps, "image" | "alt" | "eager" | "className">) {
   return (
-    <span className="block size-full bg-(--sticker-edge) p-[3px] card-photo-mask">
+    <span className="block size-full bg-(--sticker-edge) p-[3px] photo-mask">
       <ResourceImage
         image={image}
         alt={alt}
         variant="cover"
         eager={eager}
-        className={cn("aspect-auto size-full bg-muted card-photo-mask", className)}
+        className={cn("aspect-auto size-full bg-muted photo-mask", className)}
       />
     </span>
   );

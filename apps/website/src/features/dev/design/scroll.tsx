@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TagLink } from "@/features/entry-relations/links";
 import { omnidexNavigation } from "@/features/omnidex/list-navigation";
 import { appArtwork } from "@/features/site-shell/app-artwork";
+import mapStyles from "@/features/starsea/map.module.css";
 import { m } from "@/paraglide/messages.js";
 import { ScrollableMenu } from "@/ui/components/scrollable-menu";
 import { ListChoiceToggle } from "@/features/wiki-pages/list-page/choice-filter";
@@ -14,7 +15,7 @@ function ZoomExample() {
   const [zoom, setZoom] = useState(1);
   const artwork = appArtwork("/starsea");
   return (
-    <div className="flex h-44 flex-col rounded-xl p-3 starsea-sky">
+    <div className={`flex h-44 flex-col rounded-xl p-3 ${mapStyles.sky}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="min-w-0 truncate type-name">{m.starsea_map()}</span>
         <ZoomControls

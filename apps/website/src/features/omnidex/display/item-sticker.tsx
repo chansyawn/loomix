@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { cardBloom, cardLift } from "@/features/wiki-pages/list-page/card-styles";
 import { cn } from "@/ui/lib/utils";
 
 export function ItemSticker({
@@ -16,7 +15,7 @@ export function ItemSticker({
   interactive?: boolean;
   className?: string;
 }) {
-  const artwork = cn("size-full", rarity !== undefined && "p-0.5", interactive && cardLift);
+  const artwork = cn("size-full", rarity !== undefined && "p-0.5", interactive && "artwork-lift");
   return (
     <span
       aria-hidden="true"
@@ -26,7 +25,7 @@ export function ItemSticker({
         <span
           data-rarity={rarity}
           data-compact={compact || undefined}
-          className={cn("item-display-base", interactive && cardBloom)}
+          className={cn("item-display-base", interactive && "artwork-bloom")}
         />
       )}
       {typeof image === "string" || image === null ? (

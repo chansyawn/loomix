@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/ui/lib/utils";
+import styles from "./layout.module.css";
 
 export function DetailBlock({
   contentId,
@@ -44,30 +45,19 @@ export function DetailBlock({
       ref={blockRef}
       className={cn(
         "@container grid min-w-0 items-start gap-3",
-        aside && "@xl/detail-content:grid-cols-[11rem_minmax(0,1fr)] @xl/detail-content:gap-4",
+        aside && styles.aside,
+        sticky && styles.sticky,
       )}
     >
       <div
         ref={headingRef}
         id={toolbarId}
-        className={cn(
-          "flex min-w-0 flex-wrap items-center gap-2",
-          sticky && "top-0 z-10 -my-1 bg-background py-2 [@media(min-height:32rem)]:sticky",
-          aside && "@xl/detail-content:my-0 @xl/detail-content:py-0",
-        )}
+        className={cn("flex min-w-0 flex-wrap items-center gap-2", styles.heading)}
       >
         {heading}
         {actions?.(scrollToHeading)}
       </div>
-      <div
-        id={contentId}
-        className={cn(
-          aside && "@xl/detail-content:[--detail-heading-height:0px]",
-          "min-w-0",
-          sticky &&
-            "[&_:is(a,button,input)]:scroll-mt-[calc(var(--detail-anchor-offset,0px)+0.25rem)] [@media(min-height:32rem)]:[--detail-anchor-offset:var(--detail-heading-height,0px)]",
-        )}
-      >
+      <div id={contentId} className={cn("min-w-0", styles.body)}>
         {children}
       </div>
     </div>

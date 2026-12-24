@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Skeleton } from "@/ui/components/skeleton";
-import { cardName } from "./card-styles";
 
 export type CardSubtitle = string | readonly [ReactNode, ReactNode] | null;
 
@@ -17,7 +16,9 @@ export function CardCaption({
     typeof subtitle === "string" ? [subtitle] : (subtitle?.filter(Boolean) ?? []);
   return (
     <>
-      <Title className={`mt-1.5 px-1 ${cardName}`}>{name}</Title>
+      <Title className="mt-1.5 max-w-full min-w-0 px-1 type-title text-balance wrap-anywhere hyphens-auto link-label [hyphenate-limit-chars:12_4_4]">
+        {name}
+      </Title>
       {primary && (
         <span className="mx-1 flex min-w-0 flex-wrap items-center justify-center gap-x-3 overflow-x-clip pt-0.5 type-caption text-balance wrap-anywhere text-muted-foreground tabular-nums">
           <span className="min-w-0 grow">{primary}</span>

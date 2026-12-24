@@ -1,0 +1,116 @@
+.frame {
+  position: relative;
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+  padding-bottom: 2.5rem;
+}
+
+.rail {
+  display: contents;
+}
+
+.navigation {
+  display: none;
+}
+
+.overview {
+  container: detail-fields / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.75rem;
+}
+
+.title {
+  display: grid;
+  align-content: center;
+  gap: 0.375rem;
+  overflow-wrap: anywhere;
+}
+
+@container detail-page (width < 48rem) {
+  .square {
+    --portrait: clamp(5rem, 24cqi, 7rem);
+  }
+
+  .square .artwork {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    width: var(--portrait);
+  }
+
+  .square .title {
+    min-height: var(--portrait);
+    padding-inline-start: calc(var(--portrait) + 1rem);
+  }
+
+  .pendingOverview {
+    display: none;
+  }
+}
+
+@container detail-page (width >= 48rem) {
+  .frame {
+    grid-template-columns: clamp(12rem, 22%, 14rem) minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-top: 1rem;
+  }
+
+  .rail {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .artwork {
+    margin-bottom: 1rem;
+  }
+
+  .navigation {
+    display: flex;
+  }
+}
+
+.content :where([id]) {
+  scroll-margin-top: var(--detail-anchor-offset, 0px);
+}
+
+.sticky > .heading {
+  top: 0;
+  z-index: 10;
+  margin-block: -0.25rem;
+  padding-block: 0.5rem;
+  background: var(--background);
+}
+
+.sticky > .body :is(a, button, input) {
+  scroll-margin-top: calc(var(--detail-anchor-offset, 0px) + 0.25rem);
+}
+
+@media (height >= 32rem) {
+  .sticky > .heading {
+    position: sticky;
+  }
+
+  .sticky > .body {
+    --detail-anchor-offset: var(--detail-heading-height, 0px);
+  }
+}
+
+@container detail-content (width >= 36rem) {
+  .aside {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .aside > .heading {
+    margin-block: 0;
+    padding-block: 0;
+  }
+
+  .aside > .body {
+    --detail-heading-height: 0px;
+  }
+}

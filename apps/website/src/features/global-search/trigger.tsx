@@ -5,7 +5,7 @@ import { CircleXIcon, SearchIcon, XIcon } from "lucide-react";
 import { HeaderAction } from "@/features/site-shell/header-action";
 import { Button } from "@/ui/components/button";
 import { Command, CommandDialog, CommandInput } from "@/ui/components/command";
-import { useSearchDraft } from "@/ui/hooks/use-search-draft";
+import { useSearchDraft } from "@/features/name-search/use-search-draft";
 
 const Panel = lazyRouteComponent(() => import("./panel"), "SearchPanel");
 
@@ -67,9 +67,7 @@ export function GlobalSearch() {
 
 function fitSearchViewport(panel: HTMLDivElement | null) {
   const viewport = window.visualViewport;
-  if (!panel) return;
-  panel.dataset.searchPanel = "";
-  if (!viewport) return;
+  if (!panel || !viewport) return;
   const update = () => {
     panel.style.setProperty("--search-viewport-top", `${viewport.offsetTop}px`);
     panel.style.setProperty("--search-viewport-height", `${viewport.height}px`);
@@ -98,6 +96,7 @@ function SearchDialog({ close }: { close: () => void }) {
       description={m.search_help()}
     >
       <Command
+        data-search-panel=""
         shouldFilter={false}
         label={m.global_search()}
         onKeyDownCapture={(event) => {

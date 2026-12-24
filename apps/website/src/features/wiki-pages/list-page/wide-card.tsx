@@ -3,7 +3,7 @@ import { EntryLink } from "@/features/entry-relations/links";
 import { ResourcePhoto } from "@/features/resources/resource-image";
 import { Skeleton } from "@/ui/components/skeleton";
 import { CardCaption, CardCaptionSkeleton, type CardSubtitle } from "./card-caption";
-import { captionedCard, cardLift } from "./card-styles";
+import { captionedCard } from "./card-styles";
 import { wideCardSize, wideGrid } from "./grid-layout";
 
 const stageClass = "relative isolate block aspect-2/1 w-full shrink-0";
@@ -52,7 +52,7 @@ export function CardPhoto({
   children?: ReactNode;
 }) {
   return (
-    <span className={`relative block size-full drop-shadow-photo ${cardLift}`}>
+    <span className="relative block size-full artwork-lift drop-shadow-photo">
       <ResourcePhoto image={image} alt="" className={className} />
       {children}
     </span>

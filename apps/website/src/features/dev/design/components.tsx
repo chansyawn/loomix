@@ -24,7 +24,7 @@ import {
   FieldTitle,
 } from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
-import { SearchInput } from "@/ui/components/search-input";
+import { SearchInput } from "@/features/name-search/search-input";
 import {
   Select,
   SelectContent,

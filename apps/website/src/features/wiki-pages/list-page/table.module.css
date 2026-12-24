@@ -1,9 +1,9 @@
-@utility table-track {
-  --table-inset: --spacing(1);
+.track {
+  --table-inset: 0.25rem;
   width: min-content;
-  min-width: calc(100% + --spacing(2));
-  margin-inline: --spacing(-1);
-  padding-inline: --spacing(1);
+  min-width: calc(100% + 2 * var(--table-inset));
+  margin-inline: calc(-1 * var(--table-inset));
+  padding-inline: var(--table-inset);
 
   & [data-list-toolbar] {
     position: sticky;
@@ -22,13 +22,13 @@
   & [data-slot="tabs"] > [data-slot="scroll-strip"] {
     position: sticky;
     inset-inline-start: 0;
-    max-width: calc(100cqw + --spacing(2));
+    max-width: calc(100cqw + 2 * var(--table-inset));
   }
 
   @container page (width < 32rem) {
     & [data-heading-fields] {
       flex-wrap: wrap;
-      gap: 0 --spacing(3);
+      gap: 0 0.75rem;
       min-width: 0;
 
       & > [aria-hidden] {
@@ -36,15 +36,18 @@
       }
 
       & > button {
-        min-height: --spacing(6);
+        min-height: 1.5rem;
       }
     }
   }
 }
 
-@utility table-region {
-  --table-edge: --spacing(8);
-  --table-fade: --spacing(2);
+.region {
+  --virtual-row-rem: 4.25;
+  --table-heading-height: 2.75rem;
+  --table-first-width: 0px;
+  --table-edge: 2rem;
+  --table-fade: 0.5rem;
   display: grid;
 
   & > *,
@@ -53,8 +56,49 @@
     grid-area: 1 / 1;
   }
 
+  & thead,
   & thead th:first-child {
-    padding-inline-end: calc(var(--table-edge) + --spacing(1));
+    background: var(--background);
+  }
+
+  & [data-slot="table-row"] > :first-child {
+    position: sticky;
+    inset-inline-start: var(--table-inset);
+    z-index: 1;
+  }
+
+  & table :is(a, button, [tabindex]) {
+    scroll-margin: var(--table-inset);
+    scroll-margin-inline: calc(2 * var(--table-inset));
+  }
+
+  & tbody :is(a, button, [tabindex]) {
+    scroll-margin-top: calc(var(--table-heading-height) + var(--table-inset));
+  }
+
+  & :is(td, th):not(:first-child) :is(a, button, [tabindex]) {
+    scroll-margin-inline-start: calc(var(--table-first-width) + 2 * var(--table-inset));
+  }
+
+  & tbody [data-slot="table-row"] {
+    height: calc(var(--virtual-row-rem) * 1rem);
+  }
+
+  & tbody [data-slot="table-cell"] {
+    padding-block: 0.25rem;
+  }
+
+  &[data-scroll-left] tbody [data-slot="table-cell"]:first-child {
+    background: var(--background);
+  }
+
+  &[data-scroll-left] thead th:first-child,
+  &[data-scroll-left] tbody [data-slot="table-cell"]:first-child {
+    box-shadow: calc(-1 * var(--table-inset)) 0 var(--background);
+  }
+
+  & thead th:first-child {
+    padding-inline-end: calc(var(--table-edge) + var(--table-inset));
   }
 
   & :is(th, td):not(:first-child) {
@@ -68,7 +112,7 @@
 
   &::before,
   &::after,
-  & > [data-table-mask] {
+  & > .mask {
     position: sticky;
     top: 0;
     align-self: start;
@@ -81,18 +125,18 @@
     inset-inline-start: calc(var(--table-inset) + var(--table-first-width));
     justify-self: start;
     z-index: 20;
-    width: --spacing(2);
+    width: var(--table-fade);
     background: linear-gradient(to right, var(--surface-shadow-color), 30%, transparent);
     mask-image: linear-gradient(
       to bottom,
       transparent,
-      black --spacing(3),
-      black calc(100% - --spacing(3)),
+      black 0.75rem,
+      black calc(100% - 0.75rem),
       transparent
     );
   }
 
-  &[data-scroll-right] > [data-table-mask] {
+  &[data-scroll-right] > .mask {
     inset-inline-end: 0;
     justify-self: end;
     z-index: 2;
@@ -112,15 +156,14 @@
       content: "";
       inset-inline-start: 0;
       z-index: 22;
-      margin-inline: --spacing(-1);
-      width: calc(100cqw + --spacing(2));
-      @apply control-focus-inset;
+      margin-inline: calc(-1 * var(--table-inset));
+      width: calc(100cqw + 2 * var(--table-inset));
       border-radius: var(--radius-sm);
     }
   }
 }
 
-@utility table-scroll-controls {
+.controls {
   position: sticky;
   top: 0;
   inset-inline-start: var(--table-inset);
@@ -129,7 +172,7 @@
   justify-content: space-between;
   align-self: start;
   width: 100cqw;
-  height: calc(var(--table-heading-height, --spacing(11)) - --spacing(1));
+  height: calc(var(--table-heading-height) - var(--table-inset));
   padding-inline-start: calc(var(--table-first-width) - var(--table-edge));
   pointer-events: none;
 
@@ -152,7 +195,7 @@
     }
   }
 
-  .table-region:has(thead :focus-visible) & [data-scroll-edge="right"]::before {
+  .region:has(thead :focus-visible) > & [data-scroll-edge="right"]::before {
     left: 0;
   }
 }

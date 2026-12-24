@@ -1,9 +1,14 @@
 import { m } from "@/paraglide/messages.js";
 import { useEffect, useEffectEvent, useRef } from "react";
-import type { ControlSize } from "./control";
-import { useSearchDraft } from "../hooks/use-search-draft";
 import { SearchIcon, XIcon } from "lucide-react";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
+import type { ControlSize } from "@/ui/components/control";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/ui/components/input-group";
+import { useSearchDraft } from "./use-search-draft";
 
 export function SearchInput({
   className,

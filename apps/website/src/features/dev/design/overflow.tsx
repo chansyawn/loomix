@@ -15,7 +15,7 @@ import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/ui/components/card";
 import { OverflowText } from "@/ui/components/overflow-text";
-import { SearchInput } from "@/ui/components/search-input";
+import { SearchInput } from "@/features/name-search/search-input";
 
 async function loadExamples() {
   const [{ rows, products }] = await Promise.all([

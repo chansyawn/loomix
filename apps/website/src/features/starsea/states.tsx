@@ -9,6 +9,7 @@ import { PageLoadError } from "@/features/wiki-pages/page-states";
 import { Skeleton } from "@/ui/components/skeleton";
 import { isletColumns, StarseaLayoutToggle, starseaListPresentation } from "./list-presentation";
 import { starseaSearchSchema } from "./search";
+import styles from "./workspace.module.css";
 
 export function StarseaListLoading() {
   const search = starseaSearchSchema.parse(
@@ -27,9 +28,9 @@ export function StarseaListLoading() {
     return (
       <ListPage layout="grid" title={toolbar.title} loading>
         <ListToolbar {...controls} summary={{ total: null, selectedCount }} />
-        <div className="starsea-workspace">
-          <Skeleton className="starsea-map-height" />
-          <Skeleton className="h-48 @2xl/page:h-auto" />
+        <div className={styles.workspace}>
+          <Skeleton className={styles.canvas} />
+          <Skeleton className={styles.pendingPanel} />
         </div>
       </ListPage>
     );

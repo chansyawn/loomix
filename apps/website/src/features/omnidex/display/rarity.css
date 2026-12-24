@@ -7,7 +7,7 @@
 }
 
 @utility item-display-base {
-  @apply card-swatch;
+  @apply artwork-swatch;
 
   &[data-rarity] {
     --base-weight: 20%;

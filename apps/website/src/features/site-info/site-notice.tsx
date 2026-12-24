@@ -7,7 +7,6 @@ import { DialogContent, DialogTitle } from "@/ui/components/dialog";
 import { datasetPath } from "@/features/resources/datasets";
 import { websiteResourceBinding } from "@/features/resources/views";
 import { dataGuide } from "./site";
-import styles from "./site-notice.module.css";
 
 function NoticeSection({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -43,7 +42,7 @@ function ClientData({
   return (
     <NoticeSection title={m.client_data()}>
       <p>{m.notice_data()}</p>
-      <dl className={styles.version}>
+      <dl data-site-version="">
         <div>
           <dt>{m.notice_version()}</dt>
           <dd className="font-mono text-foreground">{gameVersion}</dd>

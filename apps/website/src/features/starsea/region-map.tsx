@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/ui/comp
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
 import { MapArt } from "./map-art";
+import styles from "./map.module.css";
 import { placeMapLabels } from "./map-layout";
 import { useMapViewport } from "./use-map-viewport";
 import type { StarseaList, StarseaRegionSummary } from "./view";
@@ -34,16 +35,21 @@ function MapLabel({
   offset,
   name,
   gate,
+  active,
 }: {
   offset: ReturnType<typeof placeMapLabels>[number];
   name: string;
   gate?: boolean;
+  active?: boolean;
 }) {
   if (!offset) return null;
   return (
     <span
-      data-map-label=""
-      className="starsea-label"
+      className={cn(
+        "flex w-max -translate-1/2 items-center gap-0.5 px-1.5 type-caption font-medium",
+        styles.label,
+        active ? "journal-shape" : "rounded-md",
+      )}
       style={{
         left: `calc(50% + ${offset.left}px)`,
         top: `calc(50% + ${offset.top}px)`,
@@ -168,7 +174,7 @@ export function RegionMap({
               alt=""
               variant="illustration"
               eager
-              className="pointer-events-none absolute inset-0 size-full starsea-chart"
+              className={cn("pointer-events-none absolute inset-0 size-full", styles.chart)}
             />
             <div
               style={position(map.station, `calc(${markerWidth} * 1.45)`)}
@@ -205,7 +211,7 @@ export function RegionMap({
             {gates.map((gate, index) => (
               <div
                 key={gate.target.id}
-                className="starsea-marker"
+                className={styles.marker}
                 style={position(gate, gate.size)}
                 data-gate=""
                 data-inactive={!gate.enabled || undefined}
@@ -252,7 +258,7 @@ export function RegionMap({
                   data-match={hit || undefined}
                   data-photo={!islet.icon || undefined}
                   style={position(point, `calc(${markerWidth} + 4px)`)}
-                  className="starsea-marker"
+                  className={cn(styles.marker, "focus-visible:control-focus")}
                   onClick={() => onSelect(islet.id)}
                 >
                   <ResourceImage
@@ -261,7 +267,7 @@ export function RegionMap({
                     variant="thumbnail"
                     className="w-[88%]"
                   />
-                  <MapLabel offset={offset} name={islet.name} />
+                  <MapLabel offset={offset} name={islet.name} active={active} />
                 </button>
               );
             })}

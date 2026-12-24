@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { DetailFields, type DetailFieldGroup } from "./detail-fields";
-import { overviewLayout, titleLayout } from "./layout";
+import styles from "./layout.module.css";
 
 export type DetailOverviewProps = {
   title: string;
@@ -27,9 +27,9 @@ export function DetailOverview({
       id={overviewId}
       data-detail-section={overviewId}
       aria-labelledby={titleId}
-      className={overviewLayout}
+      className={styles.overview}
     >
-      <div className={titleLayout}>
+      <div className={styles.title}>
         <Heading id={titleId} className="flex min-w-0 items-center gap-2 type-page">
           {titleLeading}
           <span className="min-w-0">{title}</span>

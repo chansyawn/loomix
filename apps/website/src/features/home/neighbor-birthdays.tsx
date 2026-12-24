@@ -54,16 +54,16 @@ export function NeighborBirthdays() {
               <EntryLink
                 to="/neighbors/$id"
                 params={{ id: String(id) }}
-                className={`${styles.birthdayLink} journal-shape control-feedback flex h-full flex-col items-center gap-1 py-1`}
+                className={`${styles.birthdayLink} journal-shape control-feedback flex h-full items-center py-1`}
               >
                 <ResourceImage
                   image={avatar}
                   alt=""
                   variant="sticker"
-                  className="size-12 shrink-0 @min-[43rem]/home:size-11"
+                  className={`${styles.avatar} shrink-0`}
                 />
                 <span
-                  className={`${styles.name} min-w-0 flex-1 text-center type-name wrap-anywhere hyphens-auto link-label`}
+                  className={`${styles.name} min-w-0 flex-1 type-name wrap-anywhere hyphens-auto link-label`}
                 >
                   {name}
                 </span>

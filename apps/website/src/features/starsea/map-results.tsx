@@ -16,6 +16,8 @@ import {
 import { scrollBehavior } from "@/ui/hooks/use-scroll-edges";
 import { cn } from "@/ui/lib/utils";
 import { MapDirectory } from "./map-directory";
+import mapStyles from "./map.module.css";
+import styles from "./workspace.module.css";
 import { IsletPreview } from "./map-preview";
 import { mapSelection, type IsletGroup } from "./query";
 import { RegionMap } from "./region-map";
@@ -38,7 +40,7 @@ function MapHeading({
       <h2
         className={cn(
           "flex h-8 items-center gap-1.5 px-2 type-name",
-          groups.length > 1 && "@max-2xl/page:hidden",
+          groups.length > 1 && styles.switchableHeading,
         )}
       >
         {compass}
@@ -52,7 +54,10 @@ function MapHeading({
             if (value !== null) onRegionChange(value);
           }}
         >
-          <SelectTrigger aria-label={m.starsea_map()} className="max-w-full @2xl/page:hidden">
+          <SelectTrigger
+            aria-label={m.starsea_map()}
+            className={cn("max-w-full", styles.regionPicker)}
+          >
             {compass}
             <SelectValue />
           </SelectTrigger>
@@ -109,8 +114,16 @@ export function MapResults({
   }
 
   return (
-    <div className="starsea-workspace">
-      <div ref={frame} className="starsea-frame starsea-map-height">
+    <div className={styles.workspace}>
+      <div
+        ref={frame}
+        className={cn(
+          "journal-stitch relative isolate overflow-hidden",
+          styles.canvas,
+          mapStyles.frame,
+          mapStyles.sky,
+        )}
+      >
         <MapHeading groups={groups} region={region} onRegionChange={onLocate} />
         {map ? (
           <RegionMap
@@ -146,10 +159,7 @@ export function MapResults({
       </div>
       <aside
         aria-label={m.search_islet()}
-        className={cn(
-          "flex min-w-0 flex-col gap-3 self-start card-panel",
-          !single && "@2xl/page:max-h-(--map-height)",
-        )}
+        className={cn("flex min-w-0 flex-col gap-3 self-start card-panel", !single && styles.panel)}
       >
         <IsletPreview islet={selected} single={single} />
         {!single && (

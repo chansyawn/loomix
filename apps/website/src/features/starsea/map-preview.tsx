@@ -10,20 +10,14 @@ import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/lib/utils";
 import type { IsletResult } from "./query";
 import { isletMapLocation } from "./search";
+import styles from "./workspace.module.css";
 
 export function IsletPreview({ islet, single }: { islet: IsletResult; single: boolean }) {
   return (
-    <section
-      aria-label={islet.name}
-      className={cn(
-        "min-w-0 space-y-2",
-        !single &&
-          "border-b border-dashed pb-3 @2xl/page:order-last @2xl/page:border-t @2xl/page:border-b-0 @2xl/page:pt-3 @2xl/page:pb-0",
-      )}
-    >
-      <div className="flex items-center gap-3 @2xl/page:flex-col @2xl/page:items-stretch">
+    <section aria-label={islet.name} className={cn("min-w-0 space-y-2", !single && styles.preview)}>
+      <div className={cn("flex items-center gap-3", styles.previewHeader)}>
         {single && islet.illustrated && (
-          <div className="aspect-video w-1/3 shrink-0 drop-shadow-photo @2xl/page:w-full">
+          <div className={cn("aspect-video w-1/3 shrink-0 drop-shadow-photo", styles.previewPhoto)}>
             <ResourcePhoto image={islet.image} alt="" />
           </div>
         )}

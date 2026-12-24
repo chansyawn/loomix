@@ -1,13 +1,11 @@
-[data-search-panel] {
-  @apply translate-y-0;
+[data-slot="dialog-content"]:has(> [data-search-panel]) {
+  translate: -50% 0;
   --dialog-gutter: --spacing(2);
   top: min(18dvh, 10rem);
   max-width: 32rem;
-  max-height: calc(82dvh - --spacing(4));
-}
+  max-height: calc(82dvh - 2 * var(--dialog-gutter));
 
-@media (width < 48rem), (pointer: coarse) {
-  [data-search-panel] {
+  @media (width < 48rem), (pointer: coarse) {
     --search-panel-top: max(var(--search-viewport-top, 0px), env(safe-area-inset-top));
     --search-panel-bottom: min(
       calc(var(--search-viewport-top, 0px) + var(--search-viewport-height, 100dvh)),
@@ -17,9 +15,9 @@
     max-height: calc(
       var(--search-panel-bottom) - var(--search-panel-top) - 2 * var(--dialog-gutter)
     );
-  }
 
-  [data-search-panel] [data-slot="command-input"] {
-    font-size: max(16px, var(--text-sm));
+    & [data-slot="command-input"] {
+      font-size: max(16px, var(--text-sm));
+    }
   }
 }

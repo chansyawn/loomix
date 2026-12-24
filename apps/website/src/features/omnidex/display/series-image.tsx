@@ -1,5 +1,4 @@
 import { ResourceImage } from "@/features/resources/resource-image";
-import { cardBloom, cardLift } from "@/features/wiki-pages/list-page/card-styles";
 import { seriesCardImages } from "./series-preview";
 
 const center = "bottom-[10%] left-[26%] z-10 h-[94%] w-[48%]";
@@ -37,7 +36,7 @@ export function SeriesImage({
       aria-label={alt}
       aria-hidden={!alt || undefined}
     >
-      <span className={`series-swatch ${cardBloom}`} data-tone={tone} />
+      <span className="artwork-swatch-wide artwork-bloom" data-tone={tone} />
       {(preview.length ? preview : [null]).map((image, index) => (
         <ResourceImage
           key={image ?? "missing"}
@@ -45,7 +44,7 @@ export function SeriesImage({
           alt=""
           eager={Boolean(alt)}
           variant="card"
-          className={`absolute aspect-auto ${positions[index]} ${cardLift}`}
+          className={`absolute aspect-auto ${positions[index]} artwork-lift`}
         />
       ))}
     </span>

@@ -1,4 +1,4 @@
-import { cardBloom, cardLink, cardLift } from "@/features/wiki-pages/list-page/card-styles";
+import { cardLink } from "@/features/wiki-pages/list-page/card-styles";
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import { cn } from "@/ui/lib/utils";
@@ -14,7 +14,7 @@ import { ResourceImage } from "@/features/resources/resource-image";
 
 const cardHeightRem = (showSubtitle: boolean) => (showSubtitle ? 10.75 : 9.5);
 const stageClass = "relative isolate grid h-26 grid-cols-1 grid-rows-1 place-items-center";
-const artworkClass = `h-[90%] max-w-full ${cardLift}`;
+const artworkClass = "h-[90%] max-w-full artwork-lift";
 
 export function ItemDisplayCard({
   item,
@@ -44,7 +44,7 @@ export function ItemDisplayCard({
         style={variant === "list" ? { height: `${cardHeightRem(Boolean(primary))}rem` } : undefined}
       >
         <span aria-hidden="true" className={cn(stageClass, variant === "member" && "h-22")}>
-          <span data-rarity={rarity} className={`item-display-base ${cardBloom}`} />
+          <span data-rarity={rarity} className="item-display-base artwork-bloom" />
           {item.card ? (
             <CardFaceImage
               face={item.card.face}
@@ -104,7 +104,7 @@ export function itemDisplayPresentation({ showSubtitle = true }: { showSubtitle?
     card: (
       <div aria-hidden="true" style={{ height: `${heightRem}rem` }}>
         <div className={stageClass}>
-          <span className="card-swatch" />
+          <span className="artwork-swatch" />
         </div>
         <div className="flex flex-col items-center gap-0.5 pt-1">
           <div className="grid h-11 w-full place-items-center">

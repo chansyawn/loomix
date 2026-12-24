@@ -6,6 +6,7 @@ import { initialTableScript, TableScrollControls } from "./table-scroll";
 import { maxFirstColumnPercent } from "./table-geometry";
 import { listColumnWidths, type ListColumnMetadata } from "./table-columns";
 import { scrollViewport } from "./use-scroll-geometry";
+import styles from "./table.module.css";
 
 function revealTableFocus({ currentTarget, target }: FocusEvent<HTMLDivElement>) {
   if (
@@ -61,7 +62,7 @@ export function ResultsTable({
       ref={container}
       suppressHydrationWarning
       onFocus={revealTableFocus}
-      className="table-region"
+      className={`${styles.region} focus-visible:before:control-focus-inset`}
       role="region"
       aria-label={regionLabel}
       tabIndex={label ? 0 : undefined}
@@ -69,10 +70,9 @@ export function ResultsTable({
       <TableScrollControls columns={sizes} />
       <Table
         containerProps={{ className: "overflow-visible" }}
-        className="w-[100cqw]"
+        className="w-[100cqw] table-fixed"
         aria-label={label}
         aria-rowcount={rowCount === undefined ? undefined : rowCount + 1}
-        variant="results"
       >
         <colgroup>
           {sizes.map(({ id, width, grow }, index) => {

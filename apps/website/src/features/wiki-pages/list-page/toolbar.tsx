@@ -1,6 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
-import { SearchInput } from "@/ui/components/search-input";
+import { SearchInput } from "@/features/name-search/search-input";
 import { ListFilterButton } from "./filter-button";
 import { FilterSummary, type FilterSummaryProps } from "./filter-summary";
 import { ListLayoutToggle } from "./layout-toggle";

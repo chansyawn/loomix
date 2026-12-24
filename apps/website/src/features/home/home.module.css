@@ -22,6 +22,20 @@
   column-gap: 0.25rem;
 }
 
+.birthdayLink {
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.avatar {
+  width: 3rem;
+  height: 3rem;
+}
+
+.name {
+  text-align: center;
+}
+
 @container home (width < 20rem) {
   .birthdays > :nth-child(4) {
     display: none;
@@ -63,6 +77,11 @@
     flex-direction: row;
     gap: 0.5rem;
     padding-inline: 0.5rem;
+  }
+
+  .avatar {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   .name {

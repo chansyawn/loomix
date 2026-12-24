@@ -1,4 +1,3 @@
-import { cardBloom } from "@/features/wiki-pages/list-page/card-styles";
 import { PortraitCard } from "@/features/wiki-pages/list-page/portrait-card";
 import { m } from "@/paraglide/messages.js";
 import type { NeighborSummary } from "./view";
@@ -22,7 +21,9 @@ export function NeighborCard({
       destination={{ to: "/neighbors/$id", params: { id: String(neighbor.id) } }}
       name={neighbor.name}
       image={neighbor.portrait?.image ?? null}
-      backdrop={<span className={`card-swatch ${cardBloom}`} data-tone={neighborTone(neighbor)} />}
+      backdrop={
+        <span className="artwork-swatch artwork-bloom" data-tone={neighborTone(neighbor)} />
+      }
       subtitle={[neighbor.galaxies.join(m.list_separator()), birthday]}
     />
   );

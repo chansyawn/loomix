@@ -1,7 +1,7 @@
 import { relationGrid } from "@/features/entry-relations/grid";
 import { m } from "@/paraglide/messages.js";
 import { ExpandButton, relationPreviewCount } from "./expand-button";
-import { SearchInput } from "@/ui/components/search-input";
+import { SearchInput } from "@/features/name-search/search-input";
 import { filterRelations, relationSearchThreshold } from "@/features/entry-relations/model";
 import { useReadingState } from "./reading-state";
 import { DetailChapter, type DetailSection } from "./chapter";
