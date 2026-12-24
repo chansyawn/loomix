@@ -59,10 +59,14 @@ export function IsletCard({ islet, showRegion }: { islet: IsletResult; showRegio
       destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
       subtitle={isletSummary(islet, showRegion)}
       name={
-        <span className="flex items-center justify-center gap-1">
-          {islet.icon && <IsletIcon image={islet.icon} className="size-4.5" />}
-          <span className="min-w-0">{islet.name}</span>
-        </span>
+        <>
+          {islet.icon && (
+            <span className="relative me-1 ps-4.5">
+              <IsletIcon image={islet.icon} className="absolute inset-0 m-auto size-4.5" />
+            </span>
+          )}
+          {islet.name}
+        </>
       }
     >
       <span className="@container mx-auto block aspect-video h-full max-w-full">
