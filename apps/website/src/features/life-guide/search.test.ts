@@ -53,7 +53,7 @@ const data: GuideView = {
 
 test("目录遵循篇目顺序，按分类区分相同组号，上次阅读位置仅对当前列表生效", () => {
   const defaults = guideSearchSchema.parse({});
-  const model = resolveGuide(data, defaults, "keyboard", 41);
+  const model = resolveGuide(data, defaults, "keyboard", { bookmark: 41 });
   expect(model.groups.map((group) => group.results.map((result) => result.target.id))).toEqual([
     [1],
     [36, 41],
@@ -61,7 +61,37 @@ test("目录遵循篇目顺序，按分类区分相同组号，上次阅读位�
   expect(model.page).toBe(1);
   expect(model.reading).toBe(false);
   expect(model.article?.switchable).toBe(false);
-  expect(resolveGuide(data, { ...defaults, category: 2 }, "keyboard", 41).page).toBe(41);
+  expect(resolveGuide(data, { ...defaults, category: 2 }, "keyboard", { bookmark: 41 }).page).toBe(
+    41,
+  );
+});
+
+test("窄屏默认收起目录，分类链接只展开指定组，返回目录时恢复点选的篇目", () => {
+  const search = guideSearchSchema.parse({});
+  const initial = resolveGuide(data, search, "touch", { compact: true });
+  expect(initial.category).toBeUndefined();
+  expect(initial.article).toBeUndefined();
+  const category = resolveGuide(data, { ...search, category: 2 }, "touch", { compact: true });
+  expect(category.category?.id).toBe(2);
+  expect(category.article).toBeUndefined();
+  const back = resolveGuide(data, { ...search, category: 1 }, "touch", {
+    compact: true,
+    bookmark: 41,
+  });
+  expect(back).toMatchObject({ category: { id: 2 }, page: 41, reading: false });
+  const results = resolveGuide(data, { ...search, q: "收竿" }, "touch", {
+    compact: true,
+    bookmark: 37,
+  });
+  expect(results).toMatchObject({ category: { id: 2 }, page: 37, reading: false });
+});
+
+test("窄屏目录搜索时保留直达分页，即使搜索没有命中当前篇目", () => {
+  const search = guideSearchSchema.parse({ category: 1, page: 37 });
+  for (const q of ["移动", "无匹配", ""]) {
+    const model = resolveGuide(data, { ...search, q }, "touch", { compact: true, bookmark: 1 });
+    expect(model).toMatchObject({ category: { id: 2 }, page: 37, reading: true });
+  }
 });
 
 test("匹配标题优先于正文，同篇仅返回一次，按键和文字可连续搜索", () => {
@@ -73,7 +103,7 @@ test("匹配标题优先于正文，同篇仅返回一次，按键和文字可�
   expect(model.results).toMatchObject([{ target: { id: 37 }, excerpt: "按住F拉扯鱼线" }]);
   expect(model.page).toBe(37);
   expect(model.article?.switchable).toBe(true);
-  expect(resolveGuide(data, { ...query, q: "钓鱼" }, "keyboard", 1).page).toBe(1);
+  expect(resolveGuide(data, { ...query, q: "钓鱼" }, "keyboard", { bookmark: 1 }).page).toBe(1);
   expect(resolveGuide(data, { ...query, q: "diao yu" }, "keyboard").page).toBe(36);
 });
 

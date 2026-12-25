@@ -4,9 +4,9 @@ import { m } from "@/paraglide/messages.js";
 import { PageFrame } from "@/features/wiki-pages/page-frame";
 import { ToolWorkspaceLoading } from "@/features/wiki-pages/tool-workspace";
 import { cn } from "@/ui/lib/utils";
-import { GuideDirectory } from "./directory";
+import { GuideDirectory, GuideDirectorySheet } from "./directory";
 import { GuideReader } from "./reader";
-import { resolveGuide, type GuideSearch } from "./search";
+import { resolveGuide, type GuideResult, type GuideSearch } from "./search";
 
 const coarsePointer = "(pointer: coarse)";
 function subscribePointer(update: () => void) {
@@ -38,67 +38,82 @@ export function GuidePage({
     () => false,
   );
   const input = search.input ?? (touch ? "touch" : "keyboard");
+  const [compact, setCompact] = useState<boolean>();
   const [bookmark, setBookmark] = useState<number | null>(null);
-  const model = resolveGuide(data, search, input, bookmark);
+  const [expanded, setExpanded] = useState<number | null>();
+  const model = resolveGuide(data, search, input, { compact, bookmark });
   const { article, page, reading } = model;
+  const workspace = useRef<HTMLDivElement>(null);
   const directory = useRef<HTMLElement>(null);
   const reader = useRef<HTMLElement>(null);
-  const selected = useRef<HTMLButtonElement | null>(null);
   useLayoutEffect(() => {
-    if (reading) {
-      if (directory.current && getComputedStyle(directory.current).visibility === "hidden")
-        reader.current?.focus({ preventScroll: true });
-    } else if (selected.current) {
-      if (reader.current?.offsetWidth === 0) selected.current.focus({ preventScroll: true });
-      selected.current = null;
+    const element = workspace.current;
+    if (!element) return;
+    const measure = () => setCompact(getComputedStyle(element).display === "flex");
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    setExpanded(undefined);
+  }, [search.page, search.category]);
+  useLayoutEffect(() => {
+    if (!compact) return;
+    if (reading) reader.current?.focus({ preventScroll: true });
+    else if (bookmark) {
+      const current = directory.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+      current?.focus({ preventScroll: true });
+      current?.scrollIntoView({ block: "nearest" });
     }
-  }, [reading]);
+  }, [reading, compact, bookmark]);
+
+  const directoryProps = {
+    model,
+    search,
+    expanded: expanded === undefined ? (model.category?.id ?? null) : expanded,
+    onExpand: setExpanded,
+    onSearch: (q: string) => onChange({ ...search, q }, true),
+    onSelect: (result: GuideResult) => {
+      if (compact && !reading) setBookmark(result.target.id);
+      onChange({ ...search, category: result.article.category.id, page: result.target.id });
+    },
+  };
+
   return (
     <PageFrame title={m.nav_life_guide()} mode="fill">
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 gap-5 pb-4 @3xl/page:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
+      <div
+        ref={workspace}
+        className="flex min-h-0 flex-1 flex-col gap-5 pb-4 @3xl/page:grid @3xl/page:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)] @3xl/page:grid-rows-1"
+      >
         <nav
           ref={directory}
-          aria-label={m.page_navigation()}
+          aria-label={m.table_of_contents()}
           className={cn(
-            "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col gap-3",
-            reading && "invisible @3xl/page:visible",
+            "flex min-h-0 min-w-0 flex-1 flex-col gap-3",
+            reading && "hidden @3xl/page:flex",
           )}
         >
-          <GuideDirectory
-            search={search}
-            model={model}
-            onChange={(next, replace) => {
-              setBookmark(null);
-              onChange(next, replace);
-            }}
-            onSelect={(result, button) => {
-              if (!reader.current?.offsetWidth) {
-                selected.current = button;
-                setBookmark(result.target.id);
-              }
-              onChange({ ...search, category: result.article.category.id, page: result.target.id });
-            }}
-          />
+          {(!compact || !reading) && <GuideDirectory {...directoryProps} compact={compact} />}
         </nav>
         {article && page && (
           <article
             ref={reader}
             tabIndex={-1}
             className={cn(
-              "@container/reader col-start-1 row-start-1 min-h-0 min-w-0 flex-col focus:outline-none @3xl/page:col-start-2 @3xl/page:card-panel",
+              "@container/reader min-h-0 min-w-0 flex-1 flex-col focus:outline-none @3xl/page:card-panel",
               reading ? "flex" : "hidden @3xl/page:flex",
             )}
           >
             <GuideReader
-              key={`${article.pages[0]!.id}/${reading}`}
+              key={String(reading)}
               article={article}
               page={page}
               input={input}
               onInput={(input) => onChange({ ...search, input }, true)}
-              onBack={() =>
-                onChange({ ...search, category: article.category.id, page: null }, true)
-              }
-            />
+            >
+              {compact !== false && reading && <GuideDirectorySheet {...directoryProps} />}
+            </GuideReader>
           </article>
         )}
       </div>

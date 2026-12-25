@@ -58,7 +58,7 @@ const pageCopy = {
   ],
   "/neighbors": () => [m.seo_catalog_title({ category: m.nav_neighbors() }), m.seo_neighbors()],
   "/starsea": () => [m.seo_catalog_title({ category: m.search_islet() }), m.seo_starsea()],
-  "/life-guide": () => [m.nav_life_guide(), m.seo_life_guide()],
+  "/life-guide": () => [m.seo_life_guide_title({ guide: m.nav_life_guide() }), m.seo_life_guide()],
   "/vignettes": () => [m.seo_catalog_title({ category: m.nav_vignettes() }), m.seo_vignettes()],
   "/flowers": () => [m.seo_flowers_title(), m.seo_flowers()],
   "/hair-dyeing": () => [m.nav_hair_dyeing(), m.seo_hair_dyeing()],

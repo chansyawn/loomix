@@ -70,14 +70,17 @@ export function resolveGuide(
   data: GuideView,
   search: GuideSearch,
   input: GuideInput,
-  bookmark: number | null = null,
+  { compact = false, bookmark }: { compact?: boolean; bookmark?: number | null } = {},
 ) {
   const articles = articlesFor(data, input);
-  const selected = articles.find((article) => article.pages.some(({ id }) => id === search.page));
+  // 窄屏返回目录时定位上次点选的篇目，只有链接中的分页会打开阅读页。
+  const targetPage = search.page ?? (compact ? bookmark : null);
+  const current = articles.find((article) => article.pages.some(({ id }) => id === targetPage));
+  const selected = search.page ? current : undefined;
   const category =
-    selected?.category ??
+    current?.category ??
     data.categories.find(({ id }) => id === search.category) ??
-    data.categories[0];
+    (compact ? undefined : data.categories[0]);
   const groups = data.categories.map((entry) => ({
     category: entry,
     results: articles
@@ -86,13 +89,14 @@ export function resolveGuide(
   }));
   const results = search.q.trim() ? findArticles(articles, search.q) : null;
   const visible = results ?? groups.find((group) => group.category === category)?.results ?? [];
-  const first = visible.find(({ target }) => target.id === bookmark) ?? visible[0];
+  const preview =
+    visible.find(({ target }) => target.id === bookmark) ?? (compact ? undefined : visible[0]);
   return {
     groups,
     category,
     results,
-    article: selected ?? first?.article,
-    page: selected ? search.page : first?.target.id,
+    article: selected ?? preview?.article,
+    page: selected ? search.page : preview?.target.id,
     reading: !!selected,
   };
 }

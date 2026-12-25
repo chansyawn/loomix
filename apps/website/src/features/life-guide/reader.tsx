@@ -1,8 +1,7 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { GuideInput } from "@loomix/schema/life-guide";
-import { ArrowLeftIcon, KeyboardIcon, SmartphoneIcon } from "lucide-react";
+import { KeyboardIcon, SmartphoneIcon } from "lucide-react";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { Button } from "@/ui/components/button";
 import { Kbd } from "@/ui/components/kbd";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import { cn } from "@/ui/lib/utils";
@@ -30,13 +29,13 @@ export function GuideReader({
   page,
   input,
   onInput,
-  onBack,
+  children,
 }: {
   article: Article;
   page: number;
   input: GuideInput;
   onInput: (input: GuideInput) => void;
-  onBack: () => void;
+  children: ReactNode;
 }) {
   const scroll = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
@@ -47,10 +46,7 @@ export function GuideReader({
   return (
     <>
       <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
-        <Button size="sm" className="@3xl/page:hidden" onClick={onBack}>
-          <ArrowLeftIcon aria-hidden />
-          {m.life_guide_back()}
-        </Button>
+        {children}
         <span className="hidden items-center gap-1.5 type-name text-muted-foreground @3xl/page:flex">
           <ResourceImage
             image={article.category.icon}
