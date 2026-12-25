@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
+  VideoFileSchema,
   WEBSITE_IMAGE_INDEX_FILE,
   isViewFile,
   isLocalizedResourceDocument,
@@ -14,7 +15,7 @@ import {
 } from "@loomix/schema/website-resources";
 import { repoRoot } from "../paths.ts";
 
-const resourceDirectories = new Set<string>(["assets", ...websiteViewLocales]);
+const resourceDirectories = new Set<string>(["assets", "videos", ...websiteViewLocales]);
 for (const locale of websiteViewLocales) {
   for (const folder of [
     ...staticViewPaths.map((file) => path.posix.dirname(file)),
@@ -95,6 +96,7 @@ export function safeOutput(output: string) {
         else if (
           !stat.isFile() ||
           (!resourceDocuments.has(key) &&
+            !VideoFileSchema.safeParse(key).success &&
             !isViewFile(key) &&
             !isLocalizedResourceDocument(key) &&
             !/^assets\/[a-f0-9]{64}\.webp$/.test(key))

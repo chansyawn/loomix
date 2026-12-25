@@ -1,0 +1,115 @@
+import { expect, test } from "vite-plus/test";
+import { groupGuideRecords, guideText, guideVideoReferences, type GuideRecord } from "./rows.ts";
+import { guideBody, guideLabel } from "./text.ts";
+
+const first: GuideRecord = {
+  row: { root: 725, rowOffset: 42 },
+  id: 1,
+  categoryId: 1,
+  groupId: 3,
+  order: 1,
+  page: 1,
+  title: "移动",
+  body: "使用摇杆",
+  category: "基础功能",
+  device: 1,
+  icon: "icon",
+  image: "move",
+  video: null,
+  categoryKey: 10,
+  titleKey: 11,
+  bodyKey: 12,
+};
+const second = { ...first, page: 2, id: 2, order: 4, image: "move2" };
+const touch = { ...first, id: 3, device: 2, titleKey: 13, body: null, bodyKey: 0 };
+
+test("以首条分页排序，保留同文异图、触屏继承和未投放依据", () => {
+  const excluded = { ...first, groupId: 5, id: 5, body: "[test]暂未投放此游戏" };
+  const other = { ...first, groupId: 4, id: 4, order: 2 };
+  const result = groupGuideRecords([second, other, touch, excluded, first]);
+  expect(result.excluded).toEqual([5]);
+  expect(result.pages.map(({ keyboard }) => keyboard.id)).toEqual([1, 2, 4]);
+  const translations = new Map([
+    [11, "Mover"],
+    [13, "Andar"],
+    [12, "[LAYOUT_TOUCH#Toque][LAYOUT_KEYMOUSE#Clique]"],
+  ]);
+  const text = guideText(result.pages[0], "pt", (key) => translations.get(key) ?? null);
+  expect(text.touch).toEqual({ title: "Andar", body: [{ text: "Toque" }] });
+  expect(text.keyboard).toEqual({ title: "Mover", body: [{ text: "Clique" }] });
+});
+
+test("逐语言比较触屏内容，继承或相同内容不重复展示，同文异图保留切换", () => {
+  const pair = { keyboard: first, touch: { ...touch, image: null } };
+  const shared = (key: number) => (key === 12 ? "按住" : "移动");
+  expect(guideText(pair, "zh-CN", shared).hasTouch).toBe(false);
+  expect(guideText(pair, "en", (key) => (key === 13 ? "Move" : "Walk")).hasTouch).toBe(true);
+  expect(
+    guideText({ keyboard: first, touch: { ...touch, image: "touch" } }, "zh-CN", shared).hasTouch,
+  ).toBe(true);
+});
+
+test("视频优先取热更新的实际文件，保留同一来源的两条设备引用", () => {
+  const keyboard = { ...first, image: null, video: "Tutorial/Example.usm" };
+  const pair = { keyboard, touch: { ...keyboard, device: 2, id: 3 } };
+  const base = {
+    path: "PetitPlanet_Data/StreamingAssets/GenerateAssets/VideoAssets/Tutorial/Example.usm",
+    sha256: "a".repeat(64),
+    bytes: 200,
+  };
+  const update = {
+    path: base.path.replace("StreamingAssets", "Persistent"),
+    sha256: "b".repeat(64),
+    bytes: 300,
+  };
+  expect(guideVideoReferences([pair], [base, update])).toMatchObject([
+    { id: update.sha256, recordId: 1, pageId: 1, input: "keyboard", bytes: 300 },
+    { id: update.sha256, recordId: 3, pageId: 1, input: "touch", bytes: 300 },
+  ]);
+  expect(guideVideoReferences([pair], [base])[0]?.path).toBe(base.path);
+  expect(() => guideVideoReferences([pair], [])).toThrow("缺少客户端视频");
+});
+
+test("孤立设备、重复、断页或部分未投放的篇目需要复核", () => {
+  for (const rows of [
+    [touch],
+    [first, first],
+    [first, { ...first, id: 6 }],
+    [second],
+    [first, { ...second, body: "[test]暂未投放此游戏" }],
+  ])
+    expect(() => groupGuideRecords(rows)).toThrow();
+});
+
+test("先选设备分支再处理跨分支强调、按键、换行和词形", () => {
+  const body =
+    "<color=#be6106>[LAYOUT_KEYMOUSE#按[key_display:F]][LAYOUT_TOUCH#点击]</color>[LAYOUT_JOYPAD#按钮]\n<i>1</i>";
+  expect(guideBody(body, 1, "zh-CN", "keyboard")).toEqual([
+    { text: "按", highlight: true },
+    { text: "F", key: true, highlight: true },
+    { text: "\n" },
+    { text: "1", italic: true },
+  ]);
+  expect(guideBody(body, 1, "zh-CN", "touch")[0]).toEqual({ text: "点击", highlight: true });
+  expect(guideLabel("segur{M#o}{F#a}")).toBe("seguro");
+  expect(() => guideBody("<unknown>内容", 1, "zh-CN", "touch")).toThrow();
+});
+
+test("限定来源修正嵌套分支、截断按键与反向标签", () => {
+  const french =
+    "[LAYOUT_KEYMOUSE#<dynamicsprite=UISprite/Load/Common/ShortCut/PC/KeyIcon_F.png>[LAYOUT_TOUCH#le bouton pour récupération]]";
+  expect(guideBody(french, 10, "fr", "touch")[0].text).toBe("le bouton pour récupération");
+  expect(guideBody(french, 10, "fr", "keyboard")[0].text).toBe("F");
+  expect(guideBody("<dynamicsprite=…KeyIcon_Tab.png>", 11, "ru", "keyboard")[0].text).toBe("Tab");
+  expect(guideBody("oppure </color>Riponi</color>", 92, "it", "touch").at(-1)?.highlight).toBe(
+    true,
+  );
+  expect(
+    guideBody(
+      "<color=#be6106>等待<color=#be6106>、<color=#be6106>跟随</color>",
+      193,
+      "zh-CN",
+      "touch",
+    )[1],
+  ).toEqual({ text: "、" });
+});

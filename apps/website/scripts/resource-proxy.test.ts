@@ -50,6 +50,34 @@ test("代理仅转发绑定文档和共享图片，不传递凭证、查询参�
     }
     expect((await fetch(local + key, { method: "POST" })).status).toBe(405);
     expect(request).toHaveBeenCalledTimes(2);
+    const video = `videos/${"c".repeat(64)}.mp4`;
+    request.mockResolvedValueOnce(
+      new Response("45", {
+        status: 206,
+        headers: {
+          "Content-Range": "bytes 4-5/9",
+          "Content-Length": "2",
+          "Accept-Ranges": "bytes",
+        },
+      }),
+    );
+    const part = await fetch(local + video, {
+      headers: { Range: "bytes=4-5", Cookie: "ignore=1" },
+    });
+    expect(request).toHaveBeenLastCalledWith(
+      new URL("/" + video, base),
+      expect.objectContaining({ headers: { Range: "bytes=4-5" } }),
+    );
+    expect(part.status).toBe(206);
+    expect(part.headers.get("content-range")).toBe("bytes 4-5/9");
+    expect(part.headers.get("content-type")).toBe("video/mp4");
+    expect(await part.text()).toBe("45");
+    request.mockResolvedValueOnce(
+      new Response(null, { status: 416, headers: { "Content-Range": "bytes */9" } }),
+    );
+    const invalid = await fetch(local + video, { headers: { Range: "bytes=12-" } });
+    expect(invalid.status).toBe(416);
+    expect(invalid.headers.get("content-range")).toBe("bytes */9");
     request.mockResolvedValueOnce(new Response(null, { status: 404 }));
     expect((await fetch(local + key)).status).toBe(404);
     request.mockRejectedValueOnce(new Error("network"));

@@ -154,7 +154,9 @@ export function createR2Store(
         result.ContentEncoding !== encoding ||
         result.Metadata?.sha256 !== hash ||
         (key.startsWith(SHARED_IMAGE_PREFIX) &&
-          (result.ContentType !== "image/webp" || result.CacheControl !== immutableCacheControl))
+          (result.ContentType !== "image/webp" || result.CacheControl !== immutableCacheControl)) ||
+        (key.startsWith("videos/") &&
+          (result.ContentType !== "video/mp4" || result.CacheControl !== immutableCacheControl))
       ) {
         throw new Error(`Remote object verification failed: ${key}`);
       }

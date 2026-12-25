@@ -8,11 +8,12 @@ import {
   transferPolicy,
   type ReportProgress,
 } from "./transfer.ts";
+import { assertPlayableVideos } from "@loomix/schema/website-resources";
 import { sharedImageKey } from "@loomix/schema/assets";
-import { SHARED_IMAGE_LAYOUT } from "@loomix/schema/release";
+import { SHARED_MEDIA_LAYOUT } from "@loomix/schema/release";
 import { readRegularFile, sha256 } from "./files.ts";
 import type { DocumentFile } from "./load.ts";
-import type { LocalImageFile, ValidatedWebsiteResources } from "./validate.ts";
+import type { LocalMediaFile, ValidatedWebsiteResources } from "./validate.ts";
 import { createReleaseId } from "./release-id.ts";
 import { PublicationError } from "./publication.ts";
 import type { ReleaseMarker } from "@loomix/schema/release";
@@ -40,7 +41,7 @@ async function reserveRelease(
     const marker = {
       release,
       manifestSha256: content.manifestSha256,
-      storageLayout: SHARED_IMAGE_LAYOUT,
+      storageLayout: SHARED_MEDIA_LAYOUT,
     } satisfies ReleaseMarker;
     const bytes = Buffer.from(JSON.stringify(marker));
     try {
@@ -69,6 +70,7 @@ export async function publishValidatedContent(
   date = new Date(),
   jobs?: number,
 ) {
+  assertPlayableVideos(content.manifest.videos, content.dataset.lifeGuide);
   const concurrency = documentJobs(jobs);
   onProgress?.({ phase: "reservation" });
   const marker = await reserveRelease(content, store, date);
@@ -79,19 +81,25 @@ export async function publishValidatedContent(
   }
 }
 
-async function ensureImage(image: LocalImageFile, store: ReleaseStore): Promise<boolean> {
-  const key = sharedImageKey(image.sha256);
+async function ensureMedia(file: LocalMediaFile, store: ReleaseStore): Promise<boolean> {
+  const video = file.key.startsWith("videos/");
+  const key = video ? file.key : sharedImageKey(file.sha256);
   try {
-    await store.verify(key, image.size, image.sha256);
+    await store.verify(key, file.size, file.sha256);
     return false;
   } catch (error) {
     if (!(error instanceof ObjectMissingError)) throw error;
   }
-  const bytes = await readRegularFile(image.path);
-  if (sha256(bytes) !== image.sha256)
-    throw new Error(`Image changed during publication: ${image.key}`);
-  const created = await store.tryReserve(key, bytes, "image/webp", image.sha256);
-  await store.verify(key, image.size, image.sha256);
+  const bytes = await readRegularFile(file.path);
+  if (sha256(bytes) !== file.sha256)
+    throw new Error(`${video ? "Video" : "Image"} changed during publication: ${file.key}`);
+  const created = await store.tryReserve(
+    key,
+    bytes,
+    video ? "video/mp4" : "image/webp",
+    file.sha256,
+  );
+  await store.verify(key, file.size, file.sha256);
   return created;
 }
 
@@ -161,10 +169,23 @@ async function uploadContent(
     (image) => image.size,
     (image) => sharedImageKey(image.sha256),
     async (image) => {
-      if (await ensureImage(image, store)) uploadedImageCount++;
+      if (await ensureMedia(image, store)) uploadedImageCount++;
     },
     onProgress,
   );
+  let uploadedVideoCount = 0;
+  if (content.videoFiles.length)
+    await transferFiles(
+      "videos",
+      content.videoFiles,
+      transferPolicy.videos,
+      (video) => video.size,
+      (video) => video.key,
+      async (video) => {
+        if (await ensureMedia(video, store)) uploadedVideoCount++;
+      },
+      onProgress,
+    );
   const documents = await compressDocuments(content.documents, jobs);
   await transferFiles(
     "documents",
@@ -180,5 +201,10 @@ async function uploadContent(
   onProgress?.({ phase: "marker" });
   await store.put(`${prefix}_complete.json`, bytes, "application/json", sha256(bytes), "no-store");
   await store.verify(`${prefix}_complete.json`, bytes.length, sha256(bytes));
-  return { uploadedImageCount, reusedImageCount: content.imageFiles.length - uploadedImageCount };
+  return {
+    uploadedImageCount,
+    reusedImageCount: content.imageFiles.length - uploadedImageCount,
+    uploadedVideoCount,
+    reusedVideoCount: content.videoFiles.length - uploadedVideoCount,
+  };
 }

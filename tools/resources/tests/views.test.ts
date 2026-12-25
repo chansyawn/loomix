@@ -85,6 +85,7 @@ function fixture(detail: Buffer) {
       formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
       source: dataset.source,
       imageIndex: views.imageInventory,
+      videos: [],
       languages: WebsiteResourceManifestSchema.shape.languages.parse(
         Object.fromEntries(websiteViewLocales.map((locale) => [locale, language])),
       ),

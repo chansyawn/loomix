@@ -48,6 +48,30 @@ test("提供全量资料、图片索引及正确的 WebP 响应类型", async ()
     expect(head.headers.get("content-length")).toBe(String(bytes.length));
     expect(await head.text()).toBe("");
     expect((await fetch(base + key.replace(".webp", ".png"))).status).toBe(404);
+    const video = `videos/${"b".repeat(64)}.mp4`;
+    await mkdir(path.join(directory, "videos"));
+    await writeFile(path.join(directory, video), "0123456789");
+    const metadata = await fetch(base + video, { method: "HEAD" });
+    expect(metadata.headers.get("content-type")).toBe("video/mp4");
+    expect(metadata.headers.get("accept-ranges")).toBe("bytes");
+    expect(metadata.headers.get("content-length")).toBe("10");
+    for (const [range, result, span] of [
+      ["0-1", "01", "0-1"],
+      ["4-", "456789", "4-9"],
+      ["-3", "789", "7-9"],
+      ["6-18", "6789", "6-9"],
+    ]) {
+      const part = await fetch(base + video, { headers: { Range: "bytes=" + range } });
+      expect(part.status).toBe(206);
+      expect(part.headers.get("content-range")).toBe(`bytes ${span}/10`);
+      expect(part.headers.get("content-length")).toBe(String(result.length));
+      expect(await part.text()).toBe(result);
+    }
+    for (const range of ["10-", "3-2", "-0", "3-8,9-10"]) {
+      const invalid = await fetch(base + video, { headers: { Range: "bytes=" + range } });
+      expect(invalid.status).toBe(416);
+      expect(invalid.headers.get("content-range")).toBe("bytes */10");
+    }
   } finally {
     await new Promise<void>((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));

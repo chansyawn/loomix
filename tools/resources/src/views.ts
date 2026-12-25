@@ -1,5 +1,8 @@
+import { isDeepStrictEqual } from "node:util";
+import type { MultilingualResources } from "./load.ts";
 import {
   decodeView,
+  projectLifeGuide,
   findOmnidexShard,
   isViewPath,
   OMNIDEX_SHARD_BYTES,
@@ -85,7 +88,10 @@ export function verifyViewDocument(
   return { images };
 }
 
-export function createViewVerifier(resources: WebsiteResources, inventory: Uint8Array) {
+export function createViewVerifier(
+  resources: WebsiteResources & Partial<Pick<MultilingualResources, "byLocale">>,
+  inventory: Uint8Array,
+) {
   const shards = verifyViewInventory(resources);
   const { manifest, imageIndex } = resources;
   const images = new Map(imageIndex.images.map((entry) => [entry.sha256, entry]));
@@ -105,6 +111,12 @@ export function createViewVerifier(resources: WebsiteResources, inventory: Uint8
   function verify(file: WebsiteResourceManifest["views"]["files"][number], bytes: Buffer) {
     const locale = file.path.split("/", 1)[0] as WebsiteViewLocale;
     const view = verifyViewDocument(locale, file, bytes, shards.get(file.path));
+    if (file.path === viewFile(locale, "life-guide/index")) {
+      const source = resources.byLocale?.get(locale) ?? resources;
+      const expected = projectLifeGuide(source.dataset.lifeGuide, imageIndex, manifest.videos);
+      if (!("data" in view) || !isDeepStrictEqual(view.data, expected))
+        throw new Error(`生活指南页面与资料集不一致 ${locale}`);
+    }
     for (const image of view.images) {
       const actual = declared.get(image.sha256);
       if (!actual || actual.width !== image.width || actual.height !== image.height)

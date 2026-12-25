@@ -34,6 +34,7 @@ import {
 } from "../workflow/manifest.ts";
 import type { StageLocation, StageManifest } from "../workflow/manifest.ts";
 import type { Assembly } from "./assemble/index.ts";
+import { readVideos } from "./videos/build.ts";
 import { assemble } from "./assemble/index.ts";
 import { flowerBreedingFile, parseFlowerBreeding } from "./external/flower-breeding.ts";
 import { starseaMapsFile } from "./external/starsea-maps.ts";
@@ -115,7 +116,8 @@ export function readCandidate(directory: string) {
     rebuilt.imageJobs,
     "Image jobs cover the exact reference graph",
   );
-  return { directory, clientReadRecords, originals, flowerBreeding, ...rebuilt };
+  const guideVideos = readVideos(directory, dataset.lifeGuide, clientReadRecords.lifeGuide);
+  return { directory, clientReadRecords, originals, flowerBreeding, guideVideos, ...rebuilt };
 }
 
 export async function readVerifiedExtraction(directory: string, expectedId?: string) {
@@ -156,7 +158,10 @@ function verifySealedContents(
   assert.equal(hashes.get(`source/${admissionsFile}`), admissions, "Frozen admissions identity");
   assert.deepEqual(
     external,
-    [flowerPath, `source/${starseaMapsFile}`].map((path) => ({ path, sha256: hashes.get(path) })),
+    [flowerPath, `source/${starseaMapsFile}`, ...bundle.guideVideos.sources].map((path) => ({
+      path,
+      sha256: hashes.get(path),
+    })),
     "Frozen external input identity",
   );
   assert.equal(

@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { MultilingualResources } from "@loomix/resources/website-resources";
+import { assertPlayableVideos } from "@loomix/schema/website-resources";
 import { installedResources, validateWebsiteResources } from "@loomix/resources/website-resources";
 import {
   describePublication,
@@ -48,6 +49,7 @@ export async function publishWebsiteResources(
     const content = await validateWebsiteResources(
       installedResources(path.join(root, defaultLocalResourcesPath)).directory,
     );
+    assertPlayableVideos(content.manifest.videos, content.dataset.lifeGuide);
     await dependencies.check(content);
     return content;
   };

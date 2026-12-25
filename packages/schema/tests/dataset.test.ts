@@ -308,6 +308,7 @@ function websiteManifest() {
     formatVersion: WEBSITE_RESOURCE_FORMAT_VERSION,
     source,
     imageIndex: file,
+    videos: [],
     languages: Object.fromEntries(
       websiteViewLocales.map((locale) => [locale, { dataset: file, searchIndex: file }]),
     ),

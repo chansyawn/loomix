@@ -20,6 +20,9 @@ import {
   viewFile,
   WebsiteResourceFormatVersionSchema,
 } from "./views.ts";
+import { guideVideoIds } from "../life-guide/index.ts";
+import { VideoInventorySchema } from "./life-guide.ts";
+export * from "./life-guide.ts";
 export * from "./search-index.ts";
 export * from "./views.ts";
 export * from "./omnidex-tabs.ts";
@@ -58,6 +61,7 @@ export const WebsiteResourceManifestSchema = ContextSchema.pick({ datasetId: tru
     formatVersion: WebsiteResourceFormatVersionSchema,
     source: SourceSchema,
     imageIndex: WebsiteFileDigestSchema,
+    videos: VideoInventorySchema,
     languages: z.record(
       WebsiteViewLocaleSchema,
       z.strictObject({
@@ -106,6 +110,18 @@ function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[
     if (manifest.source[field] !== dataset.source[field])
       issue(["manifest", "source", field], "Website resource source mismatch");
   const expected = new Set(referencedImages(dataset).map(imageKey));
+  if (
+    JSON.stringify(guideVideoIds(dataset.lifeGuide)) !==
+    JSON.stringify(manifest.videos.map(({ id }) => id))
+  )
+    issue(["manifest", "videos"], "生活指南视频清单与分页引用不符");
+  const posters = new Map<string, (typeof manifest.videos)[number]>();
+  for (const video of manifest.videos) {
+    if (!video.media) continue;
+    const key = imageKey(video.media.poster);
+    posters.set(key, video);
+    expected.add(key);
+  }
   for (const image of conceptImages(imageIndex.conceptIcons)) expected.add(imageKey(image));
   const seen = new Set<string>();
   const files = new Map<string, (typeof imageIndex.images)[number]>();
@@ -114,6 +130,9 @@ function validateWebsiteResources(resources: WebsiteResources): ValidationIssue[
     if (seen.has(key) || !expected.has(key))
       issue(["imageIndex", "images", index], "Duplicate or unreferenced image");
     seen.add(key);
+    const video = posters.get(key);
+    if (video && (image.width !== video.width || image.height !== video.height))
+      issue(["imageIndex", "images", index], "生活指南视频与封面尺寸不符");
     const previous = files.get(image.file);
     if (
       previous &&

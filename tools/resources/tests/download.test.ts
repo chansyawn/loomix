@@ -11,13 +11,13 @@ import {
   verifyPublishedSamples,
   immutableCacheControl,
 } from "../src/release.ts";
-import { writeFixture, imageKey, remoteImageKey } from "./fixture.ts";
+import { writeFixture, writeGuideFixture, imageKey, remoteImageKey, videoKey } from "./fixture.ts";
 import { validateWebsiteResources } from "../src/validate.ts";
 import type { ReportProgress } from "../src/transfer.ts";
 
 const directories: string[] = [];
 const base = "https://assets.loomix.fun/releases/r1/";
-const storageLayout = "shared-images-v1" as const;
+const storageLayout = "shared-media-v1" as const;
 
 function requestPath(input: Parameters<typeof fetch>[0]): string {
   return new URL(input instanceof Request ? input.url : input).pathname;
@@ -28,10 +28,11 @@ afterEach(async () => {
     directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
   );
 });
-async function fixture() {
+async function fixture(withVideo = false) {
   const directory = await mkdtemp(path.join(tmpdir(), "loomix-download-"));
   directories.push(directory);
-  await writeFixture(directory, 1);
+  if (withVideo) await writeGuideFixture(directory);
+  else await writeFixture(directory, 1);
   const release = await validateWebsiteResources(directory);
   const files = new Map(release.documents.map(({ key, bytes }) => [key, bytes]));
   files.set(remoteImageKey, await readFile(path.join(directory, imageKey)));
@@ -45,8 +46,24 @@ async function fixture() {
       }),
     ),
   );
-  const request: typeof fetch = (input) => {
+  if (withVideo) files.set(videoKey, await readFile(path.join(directory, videoKey)));
+  const request: typeof fetch = (input, init) => {
     const pathname = requestPath(input);
+    if (pathname === `/${videoKey}` && withVideo) {
+      const bytes = files.get(videoKey)!;
+      const range = new Headers(init?.headers).get("Range");
+      return Promise.resolve(
+        new Response(new Uint8Array(range ? bytes.subarray(0, 2) : bytes), {
+          status: range ? 206 : 200,
+          headers: {
+            "access-control-allow-origin": "https://loomix.fun",
+            "cache-control": immutableCacheControl,
+            "content-type": "video/mp4",
+            ...(range && { "content-range": `bytes 0-1/${bytes.length}` }),
+          },
+        }),
+      );
+    }
     const name = pathname.startsWith("/images/")
       ? pathname.slice(1)
       : pathname.slice("/releases/r1/".length);
@@ -66,6 +83,46 @@ async function fixture() {
   };
   return { ...release, directory, files, request };
 }
+
+test("公网逐个校验视频原文件和 206 响应", async () => {
+  const { request } = await fixture(true);
+  const ranges: (string | null)[] = [];
+  const counted: typeof fetch = (input, init) => {
+    if (requestPath(input) === `/${videoKey}`) ranges.push(new Headers(init?.headers).get("Range"));
+    return request(input, init);
+  };
+  await verifyPublishedRelease(base, counted);
+  expect(ranges).toEqual([null, "bytes=0-1"]);
+});
+
+test.each([
+  ["摘要", "公网视频校验失败"],
+  ["MIME", "公网视频校验失败"],
+  ["缓存", "公网视频校验失败"],
+  ["忽略范围", "未响应字节范围"],
+  ["Content-Range", "视频范围响应不符"],
+  ["分段内容", "视频范围响应不符"],
+  ["跨域", "CORS"],
+])("拒绝不符合播放要求的公网视频响应 %s", async (kind, error) => {
+  const { request } = await fixture(true);
+  const edited: typeof fetch = async (input, init) => {
+    const response = await request(input, init);
+    if (requestPath(input) !== `/${videoKey}`) return response;
+    const { headers, status } = response;
+    if (status === 200) {
+      if (kind === "摘要") return new Response("bad", { headers });
+      if (kind === "MIME") headers.set("content-type", "application/octet-stream");
+      if (kind === "缓存") headers.set("cache-control", "no-store");
+    } else {
+      if (kind === "忽略范围") return new Response("all", { headers });
+      if (kind === "Content-Range") headers.set("content-range", "bytes 1-2/99");
+      if (kind === "分段内容") return new Response("xx", { headers, status });
+      if (kind === "跨域") headers.delete("access-control-allow-origin");
+    }
+    return response;
+  };
+  await expect(verifyPublishedRelease(base, edited)).rejects.toThrow(error);
+});
 
 test("downloads and validates every document declared by the immutable release", async () => {
   const { request, manifest } = await fixture();

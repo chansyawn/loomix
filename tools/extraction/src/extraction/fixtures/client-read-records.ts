@@ -6,6 +6,14 @@ import { emptyHairDyeing } from "@loomix/schema/hair-dyeing";
 export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientReadRecords {
   const dataset = datasetFixture();
   return {
+    lifeGuide: {
+      data: { categories: [], pages: [] },
+      proofs: [],
+      records: [],
+      excluded: [],
+      categoryConflicts: [],
+      videos: [],
+    },
     neighborImages: [],
     construction: { data: { roads: [], decalGroups: [], decals: [] }, proofs: [] },
     clientIcons: {

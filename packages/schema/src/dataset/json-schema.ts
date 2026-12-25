@@ -5,6 +5,8 @@ import { DatasetSchema, type Dataset } from "./index.ts";
 export const datasetSections = {
   context: "Dataset identity, format version and language.",
   source: "Game version and source revisions.",
+  lifeGuide:
+    "Life Guide categories and ordered tutorial pages with keyboard and touch instructions.",
   catalog: "Items, collections, card sets, shops, purchase offers and sell prices.",
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
   construction: "Roads, decal groups and individual decals.",
@@ -20,6 +22,16 @@ export function datasetJsonSchema() {
   const metadata = z.registry<{ description: string }>();
   for (const key of Object.keys(datasetSections) as (keyof Dataset)[])
     metadata.add(DatasetSchema.shape[key], { description: datasetSections[key] });
+  const guidePage = DatasetSchema.shape.lifeGuide.shape.pages.element.shape;
+  metadata.add(guidePage.categoryId, { description: "References lifeGuide.categories[].id." });
+  metadata.add(guidePage.groupId, { description: "Identifies an article within its category." });
+  metadata.add(guidePage.page, { description: "One-based page number within this article." });
+  metadata.add(guidePage.touch, {
+    description: "Touch instructions for this language. Use keyboard when null.",
+  });
+  metadata.add(guidePage.keyboard.shape.videoId, {
+    description: "SHA-256 of the source clip, shared across languages. May be null.",
+  });
   const offer = PurchaseOfferSchema.shape;
   metadata.add(offer.shopId, {
     description: "Shop offering the item. References catalog.shops[].id.",

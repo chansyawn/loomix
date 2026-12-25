@@ -12,7 +12,8 @@ resource "cloudflare_ruleset" "headers" {
       expression = chomp(<<-EOT
         (http.host eq "${local.domain}" and http.request.method in {"GET" "HEAD"} and (
           (starts_with(http.request.uri.path, "/releases/") and ends_with(http.request.uri.path, ".json")) or
-          (starts_with(http.request.uri.path, "/images/") and ends_with(http.request.uri.path, ".webp"))
+          (starts_with(http.request.uri.path, "/images/") and ends_with(http.request.uri.path, ".webp")) or
+          (starts_with(http.request.uri.path, "/videos/") and ends_with(http.request.uri.path, ".mp4"))
         ))
       EOT
       )

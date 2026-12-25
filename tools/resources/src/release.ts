@@ -6,6 +6,7 @@ import { readWebsiteDocuments } from "./load.ts";
 import { sharedImageKey } from "@loomix/schema/assets";
 import { ReleaseIdSchema, ReleaseMarkerSchema } from "@loomix/schema/release";
 import {
+  assertPlayableVideos,
   WEBSITE_IMAGE_INVENTORY_FILE,
   WEBSITE_RESOURCE_MANIFEST_FILE,
   SearchIndexSchema,
@@ -55,13 +56,14 @@ async function requestResource(
   origin: string,
   cache?: RequestCache,
   report?: ReportProgress,
+  range?: string,
 ): Promise<{ headers: Headers; bytes: Buffer }> {
   for (let attempt = 0; ; attempt++) {
     const signal = AbortSignal.timeout(transferPolicy.publicTimeout);
     try {
       const response = await request(url, {
         signal,
-        headers: { Origin: origin },
+        headers: { Origin: origin, ...(range && { Range: range }) },
         cache,
       });
       if (!response.ok) {
@@ -69,6 +71,10 @@ async function requestResource(
         const message = `Resource ${url.pathname} returned HTTP ${response.status}`;
         if (retryableStatuses.has(response.status)) throw new RetryableResourceError(message);
         throw new Error(message);
+      }
+      if (range && response.status !== 206) {
+        await response.body?.cancel().catch(() => {});
+        throw new Error("视频未响应字节范围请求 " + url.pathname);
       }
       const allowedOrigin = response.headers.get("access-control-allow-origin");
       if (allowedOrigin !== "*" && allowedOrigin !== origin) {
@@ -166,6 +172,7 @@ export async function verifyPublishedManifest(
   if (sha256(bytes) !== marker.manifestSha256)
     throw new Error("Website resource manifest SHA-256 mismatch");
   const manifest = WebsiteResourceManifestSchema.parse(JSON.parse(bytes.toString("utf8")));
+  assertPlayableVideos(manifest.videos);
   return { marker, manifest, publishedAt };
 }
 
@@ -229,6 +236,39 @@ export async function verifyPublishedRelease(
     async (file) => verify(file, await fetchFile(file.path)),
     report,
   );
+  const videos = new Map(manifest.videos.map(({ media }) => [media!.file, media!]));
+  if (videos.size)
+    await transferFiles(
+      "videos",
+      [...videos.values()],
+      transferPolicy.videos,
+      (video) => video.bytes,
+      (video) => video.file,
+      async (video) => {
+        const url = new URL("/" + video.file, base);
+        const full = await requestResource(url, request, origin, undefined, report);
+        const cache = full.headers
+          .get("cache-control")
+          ?.split(",")
+          .map((value) => value.trim());
+        if (
+          full.headers.get("content-type") !== "video/mp4" ||
+          !cache?.includes("immutable") ||
+          !cache.includes("max-age=31536000") ||
+          full.bytes.length !== video.bytes ||
+          sha256(full.bytes) !== video.sha256
+        )
+          throw new Error(`公网视频校验失败 ${video.file}`);
+        const part = await requestResource(url, request, origin, undefined, report, "bytes=0-1");
+        if (
+          part.headers.get("content-range") !== `bytes 0-1/${video.bytes}` ||
+          part.headers.get("content-type") !== "video/mp4" ||
+          !part.bytes.equals(full.bytes.subarray(0, 2))
+        )
+          throw new Error(`视频范围响应不符 ${video.file}`);
+      },
+      report,
+    );
   const image = images.values().next().value;
   if (image) {
     report?.({ phase: "sample" });

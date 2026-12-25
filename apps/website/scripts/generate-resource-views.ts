@@ -22,6 +22,7 @@ import {
   WEBSITE_RESOURCE_MANIFEST_FILE,
   WEBSITE_RESOURCE_FORMAT_VERSION,
   WebsiteResourceManifestSchema,
+  VideoInventorySchema,
   type WebsiteResourceManifest,
 } from "@loomix/schema/website-resources";
 
@@ -40,6 +41,11 @@ export async function generateResourceViews(
   ]);
   const dataset = parseDataset(JSON.parse(sourceBytes.toString("utf8")));
   const imageIndex = parseImageIndex(JSON.parse(indexBytes.toString("utf8")));
+  const videos = dataset.lifeGuide.pages.length
+    ? VideoInventorySchema.parse(
+        JSON.parse(await readFile(path.join(translationDirectory, "videos.json"), "utf8")),
+      )
+    : [];
   const { datasetId, locale } = dataset.context;
   if (locale !== "zh-CN") throw new Error("主资料语言必须为 zh-CN");
   const website = fileURLToPath(new URL("../", import.meta.url));
@@ -110,6 +116,7 @@ export async function generateResourceViews(
     ) {
       const views = deriveWebsiteViews({
         dataset: data,
+        videos,
         imageIndex,
         searchIndex: index,
         publicTagIds,
@@ -169,6 +176,7 @@ export async function generateResourceViews(
       locale,
       source: dataset.source,
       imageIndex: fileDigest(indexBytes),
+      videos,
       languages,
       views: { files, imageInventory: fileDigest(inventoryBytes) },
     };

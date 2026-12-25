@@ -26,7 +26,10 @@ import { verifyOmnidexNavigation, verifyEncounterNavigation } from "./navigation
 
 export { overwriteServerAsyncLocalStorage } from "@/paraglide/runtime.js";
 
+import { projectLifeGuide, type WebsiteVideo } from "@loomix/schema/website-resources";
+
 export function* deriveWebsiteViews({
+  videos = [],
   dataset,
   imageIndex,
   searchIndex,
@@ -34,6 +37,7 @@ export function* deriveWebsiteViews({
   publicSlotIds,
   publicTagIds,
 }: Pick<WebsiteResources, "dataset" | "imageIndex" | "searchIndex"> & {
+  videos?: WebsiteVideo[];
   publicTagIds?: ReadonlySet<number>;
   publicFurnitureTypeIds?: ReadonlySet<number>;
   publicSlotIds?: ReadonlySet<number>;
@@ -142,5 +146,6 @@ export function* deriveWebsiteViews({
     "hair-dyeing/index",
     buildHairDyeingData(dataset.hairDyeing, catalog, image, index.indexes.tagIndex),
   ];
+  yield ["life-guide/index", projectLifeGuide(dataset.lifeGuide, imageIndex, videos)];
   yield ["fertilizer/index", projectFertilizerData(dataset.fertilizerBlend, catalog, imageIndex)];
 }

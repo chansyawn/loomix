@@ -15,6 +15,10 @@
 
 [网站资源清单](src/website-resources/index.ts)须覆盖全部[资源语言](src/website-resources/views.ts)。各语言的资料集共用提取结果 ID 和客户端来源，`context.locale` 与目录一致。[搜索索引](src/website-resources/search-index.ts)与页面文档须对应同一语言的资料集。图片按身份与用途引用，各语言共用[图片索引](src/assets/index.ts)。
 
+[生活指南](src/life-guide/index.ts)的 `pages` 按目录顺序平铺。`categoryId` 与 `groupId` 共同确定篇目，`id` 指向默认分页。`touch` 为当前语言的完整触屏差异版，值为 `null` 时使用 `keyboard`。按顺序读取 `body` 文本片段，`key` 标记的按键名由界面本地化。
+
+`videoId` 指向[视频清单](src/website-resources/life-guide.ts)中的来源摘要。`videoId: null` 表示该页没有视频引用，`media: null` 表示已有引用但缺少可播放文件。MP4 按转码后文件摘要存放，封面走图片索引。各语言的 `life-guide/index.json` 包含当前语言的说明、图片路径与共用视频信息。
+
 [`websiteViewPaths`](src/website-resources/views.ts) 列出逻辑文档路径，清单的 `views.files` 列出实际文件。一个[万象收藏详情分片](src/website-resources/omnidex-shards.ts)可以包含多个逻辑文档，条目保留各自的路径，共用片内图片表，读取单个详情无需下载全站索引。各语言独立分片，不能假设边界相同。
 
 资料集格式和网站资源格式分别演进。结构变更时更新受影响的格式版本、生成器、投影、校验器与读取器，移除旧结构和转换逻辑。按[客户端资源提取](../../tools/extraction/README.md#提取打包与本地安装)重新打包并安装本地资源。公开版本按[CI/CD 与部署](../../DEPLOYMENT.md#资源更新流程)切换。

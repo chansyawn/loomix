@@ -35,6 +35,7 @@ For reproducible results, save the index and schema from the same release, downl
 ## Data conventions
 
 - Use IDs to follow references and match records across languages within a release. Names may repeat.
+- For `lifeGuide.pages`, group consecutive pages by `categoryId` and `groupId`. Use `touch` when present for touchscreen instructions, otherwise use `keyboard`. A `videoId` identifies the source clip by its hash.
 - A missing field or an unknown value can mean something different from an empty list.
 - Some items exist only to support references. A record’s presence does not guarantee availability in the game.
 - The schema describes file structure. It does not check ID uniqueness or whether references resolve.

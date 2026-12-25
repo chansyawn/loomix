@@ -2,6 +2,7 @@ import { ConceptIconsSchema, ImageRefSchema } from "../assets/index.ts";
 import { IdSchema } from "../common/identity.ts";
 import { z } from "zod";
 import { GameplayTagsSchema } from "../gameplay-tags/index.ts";
+import { LifeGuideSchema } from "../life-guide/index.ts";
 import { CatalogSchema } from "../catalog/index.ts";
 import { NeighborsSchema } from "../neighbors/index.ts";
 import { StarseaSchema } from "../starsea/index.ts";
@@ -30,6 +31,7 @@ export const DatasetSchema = z.strictObject({
   source: SourceSchema,
   gameplayTags: GameplayTagsSchema,
   catalog: CatalogSchema,
+  lifeGuide: LifeGuideSchema,
   neighbors: NeighborsSchema,
   starsea: StarseaSchema,
   vignettes: VignettesSchema,
@@ -43,6 +45,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
     source: { ...source },
     gameplayTags: { tags: [] },
     construction: { roads: [], decalGroups: [], decals: [] },
+    lifeGuide: { categories: [], pages: [] },
     catalog: {
       items: [],
       collections: [],

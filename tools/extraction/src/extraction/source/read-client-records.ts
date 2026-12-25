@@ -30,6 +30,7 @@ import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { readStarsea, starseaItemIds } from "./starsea/read.ts";
 import { readStarseaMaps } from "../external/starsea-maps.ts";
 import { readVignetteDiscovery } from "./vignettes/inputs.ts";
+import { readLifeGuide } from "./life-guide/read.ts";
 import { readVignettes } from "./vignettes/read.ts";
 import { readFertilizerBlend } from "./fertilizer-blend/read.ts";
 import { dyeMaterialIds, readHairDyeing } from "./hair-dyeing/read.ts";
@@ -296,6 +297,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     neighborImages,
     hairDyeing,
     fertilizerBlend,
+    lifeGuide: readLifeGuide(context.tables, source, images),
     vignettes: readVignettes(context.tables, context.gameplayTags.index, discovery, images),
     context: { formatVersion: DATASET_FORMAT_VERSION, datasetId, locale: "zh-CN" },
     source: { ...catalogSource, manifestId: profile.manifestId },

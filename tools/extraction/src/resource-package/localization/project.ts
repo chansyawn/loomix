@@ -4,6 +4,7 @@ import {
   type CreatureDisplayMap,
 } from "../../extraction/source/decode/bindata.ts";
 import type { BinDataAsset } from "../../extraction/types.ts";
+import { guideTranslation } from "./life-guide.ts";
 import { catalogTranslation } from "./catalog.ts";
 import { FIELD_EVIDENCE_FILE } from "../../extraction/files.ts";
 import { groupBy } from "../../workflow/group-by.ts";
@@ -42,6 +43,7 @@ export function createDatasetProjection(
     (textId, locale) => translations.localized(tables.textmap[hashTextKey(textId)], locale),
     tagLabels,
   );
+  const projectGuide = guideTranslation(tables, translations.localized);
   const projectCatalog = catalogTranslation(tables, translations, client, display);
   const villagerRows = tables.byId(profile.roots.neighborsNpc);
   const npcStoryRows = groupBy(
@@ -62,6 +64,7 @@ export function createDatasetProjection(
   function project(locale: TranslationLocale) {
     const result = structuredClone(dataset);
     result.context.locale = locale;
+    projectGuide(result.lifeGuide, locale);
     result.gameplayTags = tags.byLocale.get(locale)!;
     const missingDescriptions: number[] = [];
     function required(value: string | null | undefined, address: string): string {

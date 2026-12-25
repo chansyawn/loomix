@@ -1,0 +1,98 @@
+import { stripSearchParams } from "@tanstack/react-router";
+import { z } from "zod";
+import type { GuideInput } from "@loomix/schema/life-guide";
+import type { GuideView } from "@loomix/schema/website-resources";
+import { prepareNameQuery } from "@/features/name-search/matcher";
+import { filterId, searchTerm } from "@/features/wiki-pages/list-page/search";
+import { keyLabel } from "./keys";
+
+export const guideSearchSchema = z.object({
+  q: searchTerm,
+  category: filterId,
+  page: filterId,
+  input: z.enum(["keyboard", "touch"]).nullable().catch(null).default(null),
+});
+export type GuideSearch = z.output<typeof guideSearchSchema>;
+export const guideSearchMiddleware = stripSearchParams<GuideSearch>(guideSearchSchema.parse({}));
+
+type Page = GuideView["pages"][number];
+export type GuideSection = Page["keyboard"] & { id: number };
+export type Article = {
+  category: GuideView["categories"][number];
+  pages: GuideSection[];
+  switchable: boolean;
+};
+
+export type GuideResult = {
+  article: Article;
+  target: GuideSection;
+  excerpt?: string;
+};
+
+function articlesFor(data: GuideView, input: GuideInput): Article[] {
+  const categories = new Map(data.categories.map((category) => [category.id, category]));
+  const articles: Article[] = [];
+  for (const page of data.pages) {
+    if (page.page === 1)
+      articles.push({ category: categories.get(page.categoryId)!, pages: [], switchable: false });
+    const article = articles.at(-1)!;
+    const content = page[input] ?? page.keyboard;
+    article.pages.push({ ...content, id: page.id });
+    if (page.touch) article.switchable = true;
+  }
+  return articles;
+}
+
+function findArticles(articles: Article[], keyword: string) {
+  const { normalize, term, matches } = prepareNameQuery(keyword);
+  const titles: GuideResult[] = [];
+  const bodies: GuideResult[] = [];
+  for (const article of articles) {
+    const title = article.pages.find((page) => matches(normalize(page.title)));
+    if (title) {
+      titles.push({ article, target: title });
+      continue;
+    }
+    for (const page of article.pages) {
+      const text = page.body.map((part) => (part.key ? keyLabel(part.text) : part.text)).join("");
+      const line = text.split("\n").find((line) => normalize(line).includes(term));
+      if (!line) continue;
+      const start = Math.max(0, normalize(line).indexOf(term) - 14);
+      const excerpt = (start ? "…" : "") + line.slice(start);
+      bodies.push({ article, target: page, excerpt });
+      break;
+    }
+  }
+  return [...titles, ...bodies];
+}
+
+export function resolveGuide(
+  data: GuideView,
+  search: GuideSearch,
+  input: GuideInput,
+  bookmark: number | null = null,
+) {
+  const articles = articlesFor(data, input);
+  const selected = articles.find((article) => article.pages.some(({ id }) => id === search.page));
+  const category =
+    selected?.category ??
+    data.categories.find(({ id }) => id === search.category) ??
+    data.categories[0];
+  const groups = data.categories.map((entry) => ({
+    category: entry,
+    results: articles
+      .filter((article) => article.category.id === entry.id)
+      .map((article) => ({ article, target: article.pages[0]! })),
+  }));
+  const results = search.q.trim() ? findArticles(articles, search.q) : null;
+  const visible = results ?? groups.find((group) => group.category === category)?.results ?? [];
+  const first = visible.find(({ target }) => target.id === bookmark) ?? visible[0];
+  return {
+    groups,
+    category,
+    results,
+    article: selected ?? first?.article,
+    page: selected ? search.page : first?.target.id,
+    reading: !!selected,
+  };
+}

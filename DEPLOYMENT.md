@@ -1,12 +1,12 @@
 # CI/CD 与部署
 
-正式站运行在 Cloudflare Worker `loomix-website`，与 PR 预览共用 R2 上按版本发布的数据和图片。预览与正式发布共用部署令牌，仅向可信人员和自动化开放分支写入权限。外部代码转入同仓库分支前须审查部署脚本。
+正式站运行在 Cloudflare Worker `loomix-website`，与 PR 预览共用 R2 上按版本发布的数据、图片和视频。预览与正式发布共用部署令牌，仅向可信人员和自动化开放分支写入权限。外部代码转入同仓库分支前须审查部署脚本。
 
 ## PR 检查与预览
 
 [预览工作流](.github/workflows/preview-website.yml)为同仓库分支的 PR 部署通过验证的构建。PR 评论提供公开地址 `https://pr-<编号>.preview.loomix.fun`，后续提交复用该地址。
 
-- **验收**　[预览检查](apps/website/scripts/verify-preview.ts)通过后，打开图鉴详情确认资料和图片加载正常。切换资源时加测列表页签、详情直达和顶栏搜索跳转。
+- **验收**　[预览检查](apps/website/scripts/verify-preview.ts)通过后，打开图鉴详情确认资料和图片加载正常。切换资源时加测列表页签、详情直达、顶栏搜索跳转和生活指南视频的播放与拖动。
 - **重试**　仅部署失败时重跑 `Preview website`，复用 `Verify website` 的构建产物。产物过期时选择 **Re-run all jobs**。
 - **回收**　关闭或合并 PR 后自动清理。失败时重跑[预览清理工作流](.github/workflows/preview-cleanup.yml)。
 
@@ -30,7 +30,7 @@
 2. 按[客户端资源提取](tools/extraction/README.md#提取打包与本地安装)安装完整的多语言资源包，再按[网站资源管理](tools/resources/README.md#校验与发布)发布。确认公网验收通过，或发布命令已验证并复用现有版本。
 3. 将生成的完整 [resource-address.json](apps/website/resource-address.json) 与配套代码一同提交 PR，按[PR 检查与预览](#pr-检查与预览)验收。正式部署时切换版本。网站显示的资源发布时间取自资源完成标记。
 
-回滚时一并恢复代码和资源地址，重新发布后复核旧数据与图片。清理前核对在用版本和宽限期，见[网站资源管理](tools/resources/README.md#版本维护与清理)。
+回滚时一并恢复代码和资源地址，重新发布后复核旧数据和媒体。清理前核对在用版本和宽限期，见[网站资源管理](tools/resources/README.md#版本维护与清理)。
 
 ## 浏览器错误监控
 
@@ -67,5 +67,5 @@
 
 - 状态意外为空时先检查后端和备份，停止应用。当前 Provider 无法导入已有 CORS 和 `r2.dev`，重新接管会覆盖线上配置。
 - 当前 Provider 无法检测 `r2.dev` 开关的线上变化，删除声明也不会关闭公开访问。变更后在 R2 控制台确认资源桶的公共开发 URL 已关闭。
-- 修改缓存或跨域规则后，分别带正式站和活跃预览的 `Origin` 重复请求同一版本 JSON，确认缓存命中后仍返回匹配的 CORS 头，浏览器能读取 `CF-Ray` 和资源计时。抽查缺失 WebP 的 `404` 未被缓存。
+- 修改缓存或跨域规则后，分别带正式站和活跃预览的 `Origin` 重复请求同一版本 JSON，确认缓存命中后仍返回匹配的 CORS 头，浏览器能读取 `CF-Ray` 和资源计时。抽查缺失 WebP 和 MP4 的 `404` 未被缓存。
 - 排查用量时，Workers 看每日请求与 `exceededCpuTime`，R2 分开看用户回源相关的 `GetObject` 和发布校验使用的 `HeadObject`。

@@ -1,4 +1,5 @@
 import {
+  VideoFileSchema,
   WEBSITE_IMAGE_INDEX_FILE,
   isViewFile,
   isLocalizedResourceDocument,
@@ -21,9 +22,18 @@ export function isResourcePath(key: string) {
   return (
     documentPaths.has(key) ||
     isViewFile(key) ||
+    VideoFileSchema.safeParse(key).success ||
     isLocalizedResourceDocument(key) ||
     /^assets\/[a-f0-9]{64}\.webp$/.test(key)
   );
+}
+
+function byteRange(value: string, size: number) {
+  const match = /^bytes=(\d*)-(\d*)$/iu.exec(value.trim());
+  if (!match || (!match[1] && !match[2])) return null;
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+  return start <= end ? { start, end } : null;
 }
 
 async function serveResource(
@@ -72,14 +82,27 @@ async function serveResource(
     }
     throw error;
   }
-  response.writeHead(200, {
-    "Content-Type": key.endsWith(".json") ? "application/json; charset=utf-8" : "image/webp",
-    "Content-Length": size,
+  const video = key.startsWith("videos/");
+  const requested = video && request.method === "GET" && request.headers.range;
+  const range = requested ? byteRange(requested, size) : null;
+  if (video) response.setHeader("Accept-Ranges", "bytes");
+  if (requested && !range) {
+    response.writeHead(416, { "Content-Range": `bytes */${size}`, "Content-Length": 0 }).end();
+    return;
+  }
+  if (range) response.setHeader("Content-Range", `bytes ${range.start}-${range.end}/${size}`);
+  response.writeHead(range ? 206 : 200, {
+    "Content-Type": video
+      ? "video/mp4"
+      : key.endsWith(".json")
+        ? "application/json; charset=utf-8"
+        : "image/webp",
+    "Content-Length": range ? range.end - range.start + 1 : size,
     "Cache-Control": "no-cache",
     "X-Content-Type-Options": "nosniff",
   });
   if (request.method === "HEAD") response.end();
-  else await pipeline(createReadStream(file), response);
+  else await pipeline(createReadStream(file, range ?? undefined), response);
 }
 
 export function localResourceMiddleware(
