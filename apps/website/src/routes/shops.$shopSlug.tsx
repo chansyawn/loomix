@@ -3,7 +3,6 @@ import { m } from "@/paraglide/messages.js";
 import { createFileRoute, Link, notFound, useRouterState } from "@tanstack/react-router";
 import { shopHead } from "@/features/site-seo/head";
 import { loadShop } from "@/features/shops/data";
-import { ShopFiltersLoading } from "@/features/shops/filters";
 import { shopColumns } from "@/features/shops/table-columns";
 import {
   shopIdFromPath,
@@ -13,6 +12,7 @@ import {
   shopsPath,
 } from "@/features/shops/location";
 import { ShopPage } from "@/features/shops/page";
+import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
 import { ListLoading } from "@/features/wiki-pages/list-page/loading";
 import { compactShopSearch, shopFilterFields, shopSearchSchema } from "@/features/shops/query";
 import { PageLoadError, PageNotFound } from "@/features/wiki-pages/page-states";
@@ -52,12 +52,13 @@ function ShopLoading() {
         title: m.nav_shops(),
         searchLabel: m.item_search_name(),
         query: search.q,
-        filters: <ShopFiltersLoading fields={fields} selectedCount={selectedCount} />,
+        filters: fields.length > 0 && <ListFilterButton count={selectedCount} disabled />,
       }}
       selectedCount={selectedCount}
       columns={shopColumns({
         hasPurchase: true,
         hasSell: id === "glennsGoods" || id === "neighborWardrobe",
+        multipleOffers: id === "glennsGoods",
       })}
       tabPlaceholder
     />

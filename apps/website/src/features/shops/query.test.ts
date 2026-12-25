@@ -22,7 +22,9 @@ import {
   compactShopSearch,
   queryShopPrices,
   resolveShopSearch,
+  selectedShopQuote,
   shopFilterOptions,
+  shopQuoteChange,
   shopSearchSchema,
   shopSortOptions,
 } from "./query";
@@ -521,17 +523,15 @@ test("格连仅提供在售表中出现的类别，条件叠加后保留完整�
     "dishes",
     "miscellaneous",
   ]);
-  expect(filters.quotes.map(({ value }) => value)).toEqual([
-    "purchase",
-    "dailyRefresh",
-    "fixedShelf",
+  expect(filters.quotes).toEqual([
+    { value: "purchase", label: "有购入价" },
+    { value: "dailyRefresh", label: "每日刷新" },
   ]);
   expect(filters.positions).toEqual([
     { value: "display", label: "店内陈列" },
     { value: "tab-3", label: "服饰家居" },
     { value: "tab-5", label: "备忘所需" },
   ]);
-  expect(filters.levels.map(({ label }) => label)).toEqual(["1 级", "2 级", "3 级"]);
 
   const search = resolveShopSearch(
     shopSearchSchema.parse({ category: "furniture", quote: "purchase", q: "fb" }),
@@ -553,52 +553,94 @@ test("商店筛选和报价提示都将客户端页签换行显示为空格", ()
   ).toEqual(["固定货架 · 1 级 · Đồ Cần Chuẩn Bị"]);
 });
 
-test("格连的购买来源、位置和等级仅匹配同一报价来源，按物品统计可选项", () => {
+test("格连选中位置时默认显示有购入价，移除后只保留主动选择的范围", () => {
   const { glenns } = fixture();
-  const query = (params: Record<string, string | number>) =>
+  const display = shopSearchSchema.parse({ position: "display" });
+  expect(selectedShopQuote(display)).toBe("purchase");
+  expect(selectedShopQuote({ ...display, quote: "dailyRefresh" })).toBe("dailyRefresh");
+  const { rows, counts } = queryShopPrices(glenns, display);
+  expect(rows.map(({ id }) => id)).toEqual([1]);
+  expect(counts.quote.get("")).toBe(6);
+  expect(counts.quote.get("purchase")).toBe(1);
+  expect(counts.quote.get("dailyRefresh")).toBe(1);
+
+  const all = { ...display, position: "" };
+  expect(selectedShopQuote(all)).toBe("");
+  expect(queryShopPrices(glenns, all).rows).toHaveLength(6);
+  const explicit = { ...display, ...shopQuoteChange("purchase"), position: "" };
+  expect(selectedShopQuote(explicit)).toBe("purchase");
+  expect(queryShopPrices(glenns, explicit).rows).toHaveLength(3);
+});
+
+test("格连选择全部时同时清除位置，保留类别、搜索和排序", () => {
+  const { glenns } = fixture();
+  const search = shopSearchSchema.parse({
+    category: "creatures",
+    q: "虎斑",
+    quote: "dailyRefresh",
+    position: "tab-5",
+    sort: "sell:base",
+    direction: "desc",
+  });
+  const { counts, rows } = queryShopPrices(glenns, search);
+  expect(rows).toEqual([]);
+  expect(counts.quote.get("")).toBe(1);
+  const purchase = { ...search, ...shopQuoteChange("purchase") };
+  expect(purchase).toMatchObject({ quote: "purchase", position: "tab-5" });
+  const all = { ...purchase, ...shopQuoteChange("") };
+  expect(all).toEqual({ ...search, quote: "", position: "" });
+  expect(queryShopPrices(glenns, all).rows.map(({ id }) => id)).toEqual([3]);
+});
+
+test("格连按物品计数，查看范围与位置匹配同一报价来源，提示保留对应等级", () => {
+  const { glenns } = fixture();
+  const query = (params: Record<string, string>) =>
     queryShopPrices(glenns, shopSearchSchema.parse({ q: "粉白陶瓷杯", ...params }));
   const all = query({});
   expect(all.counts.quote).toEqual(
     new Map([
       ["", 1],
       ["purchase", 1],
-      ["fixedShelf", 1],
       ["dailyRefresh", 1],
     ]),
   );
   expect(all.counts.position.get("display")).toBe(1);
-  expect(all.counts.level.get("1")).toBe(1);
-  const daily = query({ quote: "dailyRefresh", level: 3 });
+  const daily = query({ quote: "dailyRefresh" });
   expect(daily.rows).toHaveLength(1);
   expect(daily.rows[0]?.purchase).toMatchObject([
     {
       price: { kind: "fixed", amount: 120 },
-      sources: [{ kind: "dailyRefresh", shopLevel: 3, onDisplay: true }],
+      sources: [
+        { kind: "dailyRefresh", shopLevel: 1, onDisplay: false },
+        { kind: "dailyRefresh", shopLevel: 2, onDisplay: true },
+        { kind: "dailyRefresh", shopLevel: 3, onDisplay: true },
+      ],
     },
   ]);
   expect(daily.counts.position).toEqual(
     new Map([
       ["", 1],
+      ["tab-3", 1],
       ["display", 1],
     ]),
   );
-  expect(daily.counts.level.get("1")).toBe(1);
   expect(daily.rows[0]?.sell?.price).toEqual({ kind: "base", amount: 24 });
+  const display = query({ quote: "dailyRefresh", position: "display" });
+  expect(purchaseSourceLabels(glenns.shop, display.rows[0]!.purchase[0]!.sources)).toEqual([
+    "每日刷新 · 2–3 级 · 店内陈列",
+  ]);
   const conflict = query({ quote: "dailyRefresh", position: "tab-5" });
   expect(conflict.rows).toEqual([]);
-  expect(conflict.counts.quote.get("fixedShelf")).toBe(1);
+  expect(conflict.counts.quote.get("purchase")).toBe(1);
   expect(conflict.counts.position.get("tab-3")).toBe(1);
-  expect(conflict.counts.level.size).toBe(0);
-  expect(query({ level: 1, position: "display" }).rows).toEqual([]);
-  expect(query({ level: 3, position: "tab-3" }).rows).toEqual([]);
-  expect(query({ quote: "fixedShelf" }).rows[0]?.purchase.map(({ price }) => price)).toEqual([
+  expect(query({ position: "tab-5" }).rows[0]?.purchase.map(({ price }) => price)).toEqual([
     { kind: "fixed", amount: 60 },
     { kind: "fixed", amount: 15 },
   ]);
   expect(query({}).rows).toEqual(all.rows);
 });
 
-test("同价的固定与种子货架可分别筛选，按选中来源的金额排序", () => {
+test("同价的固定与种子货架保留两种提示，按所选位置的报价排序和计数", () => {
   const { catalog } = fixture();
   catalog.purchaseOffers.push({
     id: "glennsGoods:seeds",
@@ -615,9 +657,10 @@ test("同价的固定与种子货架可分别筛选，按选中来源的金额�
     buildShopData(catalog, imageIndexFixture(catalog), tags),
     defaultShopId,
   )!;
-  const seeds = queryShopPrices(glenns, shopSearchSchema.parse({ quote: "cropSeed" }));
-  expect(seeds.rows.map(({ id }) => id)).toEqual([6]);
-  expect(seeds.rows[0]?.purchase).toMatchObject([{ sources: [{ kind: "cropSeed" }] }]);
+  expect(shopFilterOptions(glenns).quotes.map(({ value }) => value)).toEqual([
+    "purchase",
+    "dailyRefresh",
+  ]);
   for (const [direction, expected] of [
     ["asc", [6, 1]],
     ["desc", [1, 6]],
@@ -630,7 +673,13 @@ test("同价的固定与种子货架可分别筛选，按选中来源的金额�
     const { rows, counts } = queryShopPrices(glenns, search);
     expect(rows.map(({ id }) => id)).toEqual(expected);
     expect(counts.quote.get("purchase")).toBe(2);
-    expect(counts.quote.get("cropSeed")).toBe(1);
+    expect(counts.quote.get("dailyRefresh")).toBe(1);
+    const seeds = rows.find(({ id }) => id === 6)!;
+    expect(seeds.purchase).toHaveLength(1);
+    expect(purchaseSourceLabels(glenns.shop, seeds.purchase[0]!.sources)).toEqual([
+      "固定货架 · 2 级 · 服饰家居",
+      "种子货架 · 2 级 · 服饰家居",
+    ]);
   }
 });
 
@@ -641,25 +690,24 @@ test("其他商店忽略不适用的条件", () => {
     category: "clothing",
     quote: "purchase",
     position: "display",
-    level: 3,
     wearer: "player",
   });
   expect(
     resolveShopSearch(search, shopSortOptions(glenns), shopFilterOptions(glenns)),
   ).toMatchObject({ category: "clothing", quote: "purchase", wearer: "" });
   expect(resolveShopSearch(search, shopSortOptions(other), shopFilterOptions(other))).toMatchObject(
-    { category: "", quote: "", position: "", level: null, wearer: "" },
+    { category: "", quote: "", position: "", wearer: "" },
   );
   expect(
     resolveShopSearch(
-      shopSearchSchema.parse({ level: 4, position: "tab-99", quote: "cropSeed" }),
+      shopSearchSchema.parse({ position: "tab-99", quote: "invalid" }),
       shopSortOptions(glenns),
       shopFilterOptions(glenns),
     ),
-  ).toMatchObject({ quote: "", position: "", level: null });
+  ).toMatchObject({ quote: "", position: "" });
 });
 
-test("详情购买链接限定格连的唯一来源，多来源保留全部购买报价，出售链接只带名称", () => {
+test("仅每日刷新商品从详情跳转时限定刷新范围，其他购买链接保留完整报价", () => {
   const { catalog } = fixture();
   const neighbor = catalog.items.find(({ id }) => id === 8)!;
   neighbor.name = "露草农服";
@@ -675,10 +723,17 @@ test("详情购买链接限定格连的唯一来源，多来源保留全部购�
     q: "粉白陶瓷杯",
     quote: "purchase",
   });
+  const daily = cup.prices.filter(({ sources }) =>
+    sources.some(({ kind }) => kind === "dailyRefresh"),
+  );
+  expect(purchaseShopLocation(cup.id, "粉白陶瓷杯", daily).search).toEqual({
+    q: "粉白陶瓷杯",
+    quote: "dailyRefresh",
+  });
   const buy = purchaseShopLocation(shirt.id, "露草农服", shirt.prices);
   expect(buy.search).toEqual({
     q: "露草农服",
-    quote: "fixedShelf",
+    quote: "purchase",
   });
   const sell = shopLocation(shirt.id, "露草农服");
   expect(sell.search).toEqual({ q: "露草农服" });
@@ -704,6 +759,7 @@ test("商店 URL 校验与默认参数压缩", () => {
   const router = createRouter({
     routeTree: root.addChildren([shops]),
     history: createMemoryHistory(),
+    search: { strict: true },
   });
   expect(
     router.buildLocation({ ...shopLocation(defaultShopId), _includeValidateSearch: true }).href,
@@ -720,16 +776,24 @@ test("商店 URL 校验与默认参数压缩", () => {
     _includeValidateSearch: true,
   });
   expect(filtered.href).toBe("/shops/glenns-goods?category=furniture&quote=purchase");
+  expect(shopSearchSchema.parse({ level: 2 })).toEqual(shopSearchSchema.parse({}));
+  for (const quote of ["fixedShelf", "cropSeed"] as const) {
+    const legacy = router.buildLocation({
+      ...shopLocation(defaultShopId),
+      search: { quote, position: "tab-3" },
+      _includeValidateSearch: true,
+    });
+    expect(legacy.href).toBe("/shops/glenns-goods?quote=purchase&position=tab-3");
+  }
   const display = router.buildLocation({
     ...shopLocation(defaultShopId),
-    search: { quote: "dailyRefresh", position: "display", level: 3 },
+    search: { quote: "dailyRefresh", position: "display" },
     _includeValidateSearch: true,
   });
-  expect(display.href).toBe("/shops/glenns-goods?quote=dailyRefresh&position=display&level=3");
+  expect(display.href).toBe("/shops/glenns-goods?quote=dailyRefresh&position=display");
   expect(shopSearchSchema.parse(display.search)).toMatchObject({
     quote: "dailyRefresh",
     position: "display",
-    level: 3,
   });
   const wardrobe = router.buildLocation({
     ...shopLocation("neighborWardrobe"),
@@ -744,7 +808,6 @@ test("商店 URL 校验与默认参数压缩", () => {
     category: "",
     quote: "",
     position: "",
-    level: null,
     wearer: "",
     sort: "name",
     direction: "asc",

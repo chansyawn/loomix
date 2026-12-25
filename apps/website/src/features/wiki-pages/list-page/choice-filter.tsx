@@ -22,7 +22,7 @@ import type { FilterChip } from "./filter-summary";
 import { ListFilterButton } from "./filter-button";
 import { FilterCount } from "./filter-count";
 
-export type ListChoice = { value: string; label: string };
+export type ListChoice<Value extends string = string> = { value: Value; label: string };
 
 export function choiceFilterChips(choice: {
   label: string | undefined;
@@ -39,13 +39,13 @@ function choiceDisabled(
   return !!value && selected !== value && !!counts && !counts.get(value);
 }
 
-interface ChoiceProps {
+interface ChoiceProps<Value extends string = string> {
   label: string;
   allLabel?: string;
-  options: readonly ListChoice[];
+  options: readonly ListChoice<Value>[];
   counts?: ReadonlyMap<string, number>;
-  value: string;
-  onChange?: (value: string) => void;
+  value: Value | "";
+  onChange?: (value: Value | "") => void;
   disabled?: boolean;
 }
 
@@ -58,21 +58,23 @@ export function ListChoiceFilter(props: ChoiceProps) {
   );
 }
 
-export function ListChoiceRadios({
+export function ListChoiceRadios<Value extends string>({
   label,
   allLabel,
+  columns = 2,
   options,
   counts,
   value,
   onChange,
+  onReselect,
   disabled,
-}: ChoiceProps) {
+}: ChoiceProps<Value> & { columns?: 1 | 2; onReselect?: () => void }) {
   const labelId = useId();
   return (
     <RadioGroup
       render={<FieldSet />}
       aria-labelledby={labelId}
-      className="-mx-2 @sm/filter:grid-cols-2"
+      className={columns === 1 ? "-mx-2 grid-cols-1" : "-mx-2 @sm/filter:grid-cols-2"}
       value={value}
       onValueChange={onChange}
       disabled={disabled}
@@ -88,11 +90,12 @@ export function ListChoiceRadios({
           <FieldChoice
             key={option.value}
             disabled={unavailable}
+            onClick={!unavailable && option.value === value ? onReselect : undefined}
             control={
               <RadioGroupItem value={option.value} disabled={unavailable} tabIndex={tabIndex} />
             }
           >
-            <span className="min-w-0">{option.label}</span>
+            <span className="min-w-0 text-balance">{option.label}</span>
             <FilterCount count={counts && (counts.get(option.value) ?? 0)} />
           </FieldChoice>
         );
@@ -201,8 +204,7 @@ export function ListChoiceToggle({
   onChange,
   disabled,
   inToolbar,
-  showCounts = true,
-}: ChoiceProps & { inToolbar?: boolean; showCounts?: boolean }) {
+}: ChoiceProps & { inToolbar?: boolean }) {
   const allValue = useId();
   const choices = (
     <ToggleGroup
@@ -216,7 +218,7 @@ export function ListChoiceToggle({
     >
       <ToggleGroupItem value={allValue}>
         {allLabel ?? m.scope_all()}
-        {showCounts && !inToolbar && <FilterCount count={counts && (counts.get("") ?? 0)} />}
+        {!inToolbar && <FilterCount count={counts && (counts.get("") ?? 0)} />}
       </ToggleGroupItem>
       {options.map((option) => (
         <ToggleGroupItem
@@ -225,7 +227,7 @@ export function ListChoiceToggle({
           disabled={choiceDisabled(counts, value, option.value)}
         >
           {option.label}
-          {showCounts && <FilterCount count={counts && (counts.get(option.value) ?? 0)} />}
+          <FilterCount count={counts && (counts.get(option.value) ?? 0)} />
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

@@ -14,12 +14,10 @@ function QuotePrice({
   quote,
   shop,
   includeNote = false,
-  side,
 }: {
   quote: PurchaseQuote;
   shop: Shop;
   includeNote?: boolean;
-  side?: QuoteTooltipDetails["side"];
 }) {
   const { price, currency, note } = quote;
   const sourceLabels = purchaseSourceLabels(shop, quote.sources);
@@ -30,7 +28,6 @@ function QuotePrice({
     tooltip = {
       label: sourceLabels.length ? m.with_detail({ label, detail: m.quote_source() }) : label,
       lines,
-      side,
     };
   }
   if (price.kind === "fixed")
@@ -77,14 +74,13 @@ export function PurchaseQuotes({ quotes, shop }: { quotes: readonly PurchaseQuot
 export function ShopOffers({ quotes, shop }: { quotes: readonly PurchaseQuote[]; shop: Shop }) {
   if (!quotes.length) return <MissingPrice />;
   return (
-    <ul className="grid gap-1.5">
-      {quotes.map((quote, index) => (
-        <li key={quote.id} className="min-w-0">
-          <QuotePrice
-            quote={quote}
-            shop={shop}
-            side={index < quotes.length / 2 ? "top" : "bottom"}
-          />
+    <ul className="@container/offers -mx-2 -my-1 flex items-center justify-center-safe gap-1.5 overflow-x-auto p-1 @xs/page:gap-2 @sm/page:gap-3">
+      {quotes.map((quote) => (
+        <li
+          key={quote.id}
+          className="max-w-full shrink-0 @max-[7.25rem]/offers:not-only:type-caption"
+        >
+          <QuotePrice quote={quote} shop={shop} />
           {quote.note && (
             <span className="block type-caption text-muted-foreground">{quote.note}</span>
           )}

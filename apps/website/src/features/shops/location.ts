@@ -28,13 +28,16 @@ export function shopLocation(id: ShopId, query?: string) {
 export function purchaseShopLocation(id: ShopId, name: string, prices: readonly PurchaseQuote[]) {
   const location = shopLocation(id, name);
   if (id !== "glennsGoods") return location;
-  const kind = prices[0]?.sources[0]?.kind;
-  const unique =
-    kind &&
+  const dailyOnly =
+    prices.length > 0 &&
     prices.every(
-      ({ sources }) => sources.length > 0 && sources.every((source) => source.kind === kind),
+      ({ sources }) =>
+        sources.length > 0 && sources.every((source) => source.kind === "dailyRefresh"),
     );
-  return { ...location, search: { q: name, quote: unique ? kind : ("purchase" as const) } };
+  return {
+    ...location,
+    search: { q: name, quote: dailyOnly ? "dailyRefresh" : "purchase" } as const,
+  };
 }
 
 export type ShopPath = `/shops/${(typeof shopSlugs)[ShopId]}`;

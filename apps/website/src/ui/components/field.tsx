@@ -109,12 +109,14 @@ function FieldChoice({
   children,
   className,
   disabled,
+  onClick,
   inline = false,
 }: {
   control: React.ReactElement;
   children: React.ReactNode;
   className?: string;
   disabled?: boolean;
+  onClick?: () => void;
   inline?: boolean;
 }) {
   return (
@@ -124,6 +126,7 @@ function FieldChoice({
       className={cn("min-w-0", className)}
     >
       <FieldLabel
+        onClick={onClick}
         className={cn(
           "min-h-9 w-full min-w-0 self-stretch py-1.5 pe-2 font-normal wrap-anywhere hyphens-auto",
           inline ? "ps-1" : "ps-2",
