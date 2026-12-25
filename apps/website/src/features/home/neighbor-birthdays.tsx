@@ -28,7 +28,9 @@ export function NeighborBirthdays() {
   }
 
   return (
-    <section className="journal-stitch relative grid min-w-0 gap-2 self-start card-panel shadow-paper">
+    <section
+      className={`${styles.birthdayCard} journal-stitch relative grid min-w-0 gap-2 card-panel shadow-paper`}
+    >
       <h2 className="px-2 type-title">
         <span className="journal-marker">{m.neighbor_birthdays()}</span>
       </h2>
@@ -54,13 +56,13 @@ export function NeighborBirthdays() {
               <EntryLink
                 to="/neighbors/$id"
                 params={{ id: String(id) }}
-                className="journal-shape control-feedback flex h-full flex-col items-center gap-1 py-1 text-center"
+                className={`${styles.birthdayLink} journal-shape control-feedback flex h-full flex-col items-center gap-1 py-1 text-center`}
               >
                 <ResourceImage
                   image={avatar}
                   alt=""
                   variant="sticker"
-                  className="size-12 shrink-0"
+                  className="w-(--avatar-size) shrink-0"
                 />
                 <span className="max-w-full flex-1 type-name wrap-anywhere hyphens-auto link-label">
                   {name}

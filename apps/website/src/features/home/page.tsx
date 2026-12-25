@@ -2,9 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { site } from "@/features/site-info/site";
 import { SiteMark } from "@/features/site-info/site-mark";
 import { SiteNoticeFooter } from "@/features/site-info/site-notice";
-import { NeighborBirthdays } from "./neighbor-birthdays";
 import { DesktopGrid } from "./desktop-grid";
-import styles from "./home.module.css";
 
 export function HomePage() {
   return (
@@ -23,10 +21,7 @@ export function HomePage() {
           {m.home_tagline()}
         </p>
       </header>
-      <div className={styles.layout}>
-        <DesktopGrid />
-        <NeighborBirthdays />
-      </div>
+      <DesktopGrid />
       <SiteNoticeFooter />
     </div>
   );
