@@ -45,11 +45,7 @@ export function verifyProofSources(proof: CollectionEvidence, tables: Tables): v
       if (tree) {
         rows.push({ row: tree, fields: [0, 1, 2, 3, 5] });
         const groupId = tables.uint(tree, 5);
-        add(
-          profile.starsea.dropGroups,
-          (row) => tables.uint(row, 0) === groupId,
-          [0, 1, 2, 3, 4, 5, 15],
-        );
+        add(roots.randomPools, (row) => tables.uint(row, 0) === groupId, [0, 1, 2, 3, 4, 5, 15]);
       }
     }
   } else {

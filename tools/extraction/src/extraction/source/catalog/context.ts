@@ -3,6 +3,8 @@ import type { TableRow, BinDataAsset, IndexedAsset, IconMatch } from "../../type
 import { readJson } from "../../../workflow/json.ts";
 import { profile } from "../../../profile.ts";
 import { Tables } from "../decode/tables.ts";
+import { readPoolIndex } from "../random-pools/read.ts";
+import type { RandomPool } from "../random-pools/model.ts";
 import { parseCreatureDisplay } from "../decode/bindata.ts";
 import { loadClientGameplayTags } from "../gameplay-tags/client.ts";
 import type { ClientGameplayTags } from "../gameplay-tags/client.ts";
@@ -18,6 +20,7 @@ import type { IngredientCategoryBuild } from "./recipes.ts";
 
 export interface ContentContext {
   tables: Tables;
+  randomPools: ReadonlyMap<number, RandomPool>;
   vocabulary: Vocabulary;
   gameplayTags: ClientGameplayTags;
   scope: Scope;
@@ -94,6 +97,7 @@ export function createContentContext(work: string): ContentContext {
 
   return {
     tables,
+    randomPools: readPoolIndex(tables),
     vocabulary,
     gameplayTags,
     scope,

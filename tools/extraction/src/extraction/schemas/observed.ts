@@ -9,7 +9,7 @@ export const ObservedCookingRecipeSchema = CookingRecipeSchema.extend({
 });
 export const ObservedDropSchema = z.strictObject({
   itemId: IdSchema,
-  dropGroupId: IdSchema.nullable(),
+  poolId: IdSchema.nullable(),
   weight: z.number().nonnegative().nullable(),
 });
 

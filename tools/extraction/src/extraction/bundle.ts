@@ -10,6 +10,7 @@ import { parseDataset } from "@loomix/schema/dataset";
 import { FieldEvidenceReportSchema } from "./evidence/domain-schema.ts";
 import type { ClientReadRecords } from "./model.ts";
 import { acquisitionHintsSchema } from "./source/catalog/acquisition-hints.ts";
+import { randomPoolRecordsSchema } from "./source/random-pools/model.ts";
 import { dyeingDiagnosticsSchema } from "./source/hair-dyeing/read.ts";
 import {
   CLIENT_READ_RECORDS_FILE,
@@ -60,6 +61,8 @@ export function readCandidate(directory: string) {
   );
   if (!ContextSchema.safeParse(clientReadRecords.context).success)
     throw new Error("封存的提取结果与当前契约不符，请重新提取。");
+  if (!clientReadRecords.randomPools) throw new Error("封存结果缺少随机池记录，请重新提取。");
+  randomPoolRecordsSchema.parse(clientReadRecords.randomPools);
   if (!clientReadRecords.clientIcons || !fs.existsSync(path.join(directory, "client-icons.json")))
     throw new Error("封存结果缺少客户端图标索引，请重新提取。");
   clientReadRecords.clientIcons = clientIconRecordsSchema.parse(clientReadRecords.clientIcons);

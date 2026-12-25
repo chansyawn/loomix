@@ -25,6 +25,9 @@ import { verifyNeighborDetails } from "./source/neighbors/verify-details.ts";
 import { verifyHouseUpgrades } from "../verify/house-upgrades.ts";
 import { verifyNeighborImages } from "../verify/neighbor-images.ts";
 import { verifyStarseaMaps, verifyStarseaSources } from "../verify/starsea.ts";
+import { verifyRandomPools } from "../verify/random-pools.ts";
+import { verifyTreeInvestigation } from "../verify/tree-drops.ts";
+import { detailInvestigationSchema } from "./source/catalog/collection/details/investigation.ts";
 import { readStarseaMaps } from "./external/starsea-maps.ts";
 import { verifyVignettes } from "../verify/vignettes.ts";
 import { verifyFlowerBreeding } from "../verify/flower-breeding.ts";
@@ -72,6 +75,11 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   verifySellPrices(dataset.catalog, fieldEvidence.fields, tables);
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
   verifyPublishedAcquisitionHints(dataset.catalog, fieldEvidence.fields, tables);
+  verifyRandomPools(observations.randomPools, tables, dataset.catalog, discovery);
+  verifyTreeInvestigation(
+    tables,
+    detailInvestigationSchema.parse(observations.diagnostics.investigation.details).records,
+  );
   verifyStarseaSources(dataset, observations.starsea.diagnostics, tables);
   verifyStarseaMaps(dataset.starsea, readStarseaMaps(source), originals);
   verifyVignettes(

@@ -1,8 +1,31 @@
 import type { ContentContext } from "../../context.ts";
+import type { Drop } from "@loomix/schema/catalog";
 import type { CollectionDetail } from "../../../../schema.ts";
-import { tableSource } from "../evidence.ts";
+import { tableSource, type CollectionSource } from "../evidence.ts";
+import type { RandomPool } from "../../../random-pools/model.ts";
 import type { DetailResult } from "./client.ts";
 import { profile } from "../../../../../profile.ts";
+
+// 图鉴按来源与物品记录关系，同一物品作为果实和伐木产物时分别保留。
+export function projectTreeDrops(entries: CollectionDetail["treeDrops"]): Drop[] | null {
+  if (!entries) return null;
+  const drops = new Map<string, Drop>();
+  for (const { itemId, poolId } of entries) {
+    const source = poolId === null ? "fruit" : "felling";
+    drops.set(`${source}:${itemId}`, { itemId, source });
+  }
+  return [...drops.values()];
+}
+
+export function treePoolSources(pool: RandomPool): CollectionSource[] {
+  return pool.entries.map(({ source }) => ({
+    file: "prepared/ed.obb",
+    table: source.table,
+    row: pool.id,
+    rowOffset: source.rowOffset,
+    fields: [0, 1, 2, 3, 4, 5, 15],
+  }));
+}
 
 export function treeDrops(
   context: ContentContext,
@@ -12,42 +35,28 @@ export function treeDrops(
   const tree = tables.byId(profile.roots.treeGrowth).get(id);
   if (!tree) return { value: null, sources: [], reason: "no_tree_configuration" };
   const sources = [tableSource(tables, tree, [0, 1, 2, 3, 5])];
-  const groupId = tables.uint(tree, 5);
-  const rows =
-    groupId === null
-      ? []
-      : tables.rows(profile.starsea.dropGroups).filter((row) => tables.id(row) === groupId);
-  if (groupId !== null && !rows.length) throw new Error(`Missing tree drop group ${id}:${groupId}`);
-  const weights = rows.map((row) => {
-    const weight = tables.uint(row, 5);
-    if (weight === null || !Number.isSafeInteger(weight) || weight < 0)
-      throw new Error(`Invalid tree drop weight ${id}:${row.rowOffset}`);
-    return weight;
-  });
-  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
-  if (!Number.isSafeInteger(totalWeight)) throw new Error(`Invalid tree drop total ${id}`);
-  const weighted = rows.every((row) => tables.uint(row, 1) === 2) && totalWeight > 0;
+  const poolId = tables.uint(tree, 5);
   const value: NonNullable<CollectionDetail["treeDrops"]> = [];
   const fruitId = tables.uint(tree, 1);
   if (fruitId !== null) {
     if (!context.main.has(fruitId)) throw new Error(`Unresolved tree fruit ${id}:${fruitId}`);
-    value.push({
-      itemId: fruitId,
-      dropGroupId: null,
-      weight: null,
-    });
+    value.push({ itemId: fruitId, poolId: null, weight: null });
   }
-  for (const [index, row] of rows.entries()) {
-    const itemId = tables.uint(row, 2);
-    if (!itemId || !context.main.has(itemId))
-      throw new Error(`Unresolved tree drop item ${id}:${itemId}`);
-    sources.push(tableSource(tables, row, [0, 1, 2, 3, 4, 5, 15]));
-    const weight = weights[index]!;
-    value.push({
-      itemId,
-      dropGroupId: groupId,
-      weight,
-    });
+  let weighted = false;
+  if (poolId !== null) {
+    const pool = context.randomPools.get(poolId);
+    if (!pool) throw new Error(`Missing tree drop group ${id}:${poolId}`);
+    sources.push(...treePoolSources(pool));
+    let total = 0;
+    for (const { itemId, weight, source } of pool.entries) {
+      if (!context.main.has(itemId)) throw new Error(`Unresolved tree drop item ${id}:${itemId}`);
+      if (weight === null || !Number.isSafeInteger(weight) || weight < 0)
+        throw new Error(`Invalid tree drop weight ${id}:${source.rowOffset}`);
+      total += weight;
+      value.push({ itemId, poolId, weight });
+    }
+    if (!Number.isSafeInteger(total)) throw new Error(`Invalid tree drop total ${id}`);
+    weighted = total > 0 && pool.entries.every(({ policy }) => policy === 2);
   }
   return {
     value: value.length ? value : null,

@@ -146,46 +146,4 @@ export function verifyStarseaSources(
     byId(roots.iconStyles).map((row) => ({ id: tables.id(row), name: text(row, 1) })),
     "Independent starsea icon styles",
   );
-  const rawResources = tables.rows(roots.resourceProfiles).map((row) => ({
-    id: tables.id(row),
-    field1: tables.uint(row, 1),
-    field2: tables.uint(row, 2),
-    mappings: tables
-      .string(row, 3)
-      ?.split(",")
-      .map((pair) => {
-        const [label, id] = pair.split(":");
-        return { label, dropGroupId: Number(id) };
-      }),
-  }));
-  assert.deepEqual(
-    observed.resourceProfiles.map(({ source: _source, ...entry }) => entry),
-    rawResources,
-    "Independent starsea resource mappings",
-  );
-  const groupIds = [
-    ...new Set(
-      rawResources.flatMap((row) => row.mappings?.map((entry) => entry.dropGroupId) ?? []),
-    ),
-  ].sort((first, second) => first - second);
-  const items = tables.byId(profile.roots.items, (row) => text(row, 1));
-  assert.deepEqual(
-    observed.resourceGroups.map((group) => ({
-      id: group.id,
-      entries: group.entries.map(({ source: _source, ...entry }) => entry),
-    })),
-    groupIds.map((id) => ({
-      id,
-      entries: tables
-        .rows(roots.dropGroups)
-        .filter((row) => tables.id(row) === id)
-        .map((row) => ({
-          itemId: tables.uint(row, 2),
-          name: tables.text(items.get(tables.uint(row, 2)), 1),
-          field4: tables.uint(row, 4),
-          field5: tables.uint(row, 5),
-        })),
-    })),
-    "Independent starsea drop groups",
-  );
 }

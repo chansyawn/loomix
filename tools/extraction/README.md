@@ -60,6 +60,8 @@ vp run --no-cache resources verify --local
 
 产物位置见阶段清单的 `outputs`。查候选和排除项用 `client-read-records.json`，查最终字段依据用 `field-evidence.json`。客户端源路径以快照根目录为准。
 
+查[随机池](../../GLOSSARY.md#随机池)时，在客户端读取记录的 `randomPools` 中按物品 ID 搜索 `pools[].entries`，再用命中的池号查 `references`。生态刷新还需按 `selectionId` 查 `ecology.mappings`，再按 `ruleId` 回溯 `ecology.rules`。
+
 关联目标或名称未解析时，可从字段依据中的 `rawUint` 回查客户端原值。判断证据是否充分见[提取要求与规范](docs/extraction-requirements.md)，具体准入及未决事项见[业务确认与调查](docs/business-investigation.md)。
 
 **查原图**时打开提取结果目录。客户端图标在 `client-icons.json` 中按业务 ID 查 `image.object`（图鉴页签需同时匹配 `groupId` 和 `id`）。友邻头像、房屋、图纸和日记在 `neighbor-images.json` 中按 `neighborId` 查槽位的 `object`。用该值匹配同目录 `originals.json` 的 `object`，按 `file` 打开 PNG。[图标索引结构](src/extraction/client-icons/model.ts) · [友邻原图索引结构](src/extraction/neighbor-images/model.ts)

@@ -33,7 +33,6 @@ function fixtureRows(): FixtureRows {
   };
   return {
     327: [[20, { text: "贝壳" }]],
-    575: [[81, 2, 20, null, 1, 100]],
     641: [
       [1, { text: "昆虫" }],
       [10, { text: "NPC岛" }],
@@ -51,7 +50,6 @@ function fixtureRows(): FixtureRows {
       [14, 100, null, { vector: [] }, { vector: [2] }],
     ],
     667: [islet(1, 1, "20,20"), islet(2, 10, null), islet(3, 10, null), islet(101, 1, null)],
-    668: [[1, 1, null, "特产:81"]],
   };
 }
 

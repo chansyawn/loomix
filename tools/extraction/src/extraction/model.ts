@@ -12,6 +12,7 @@ import type { PlantExclusion } from "./source/catalog/plants/read.ts";
 import type { NeighborEvidence } from "./source/neighbors/types.ts";
 import type { CollectionObservations } from "./schema.ts";
 import type { readStarsea } from "./source/starsea/read.ts";
+import type { RandomPoolRecords } from "./source/random-pools/model.ts";
 import type { readVignettes } from "./source/vignettes/read.ts";
 import type { FertilizerBlendObservation } from "./source/fertilizer-blend/read.ts";
 import type { DyeingObservation } from "./source/hair-dyeing/read.ts";
@@ -46,6 +47,7 @@ export interface SourceProof extends Omit<FieldEvidence, "entity" | "fieldPath">
 }
 
 export interface ClientReadRecords {
+  randomPools: RandomPoolRecords;
   construction: { data: WithImageUses<Dataset["construction"]>; proofs: FieldEvidence[] };
   clientIcons: ClientIconRecords;
   neighborImages: NeighborImageRecords;

@@ -6,7 +6,6 @@ import type { WithImageUses } from "../../model.ts";
 import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
 import type { imageCollector } from "../images.ts";
-import { readResourceGroups } from "./resources.ts";
 import { mapBackground, regionPositions, type StarseaMaps } from "../../external/starsea-maps.ts";
 
 const roots = profile.starsea;
@@ -348,7 +347,6 @@ export function readStarsea(
         variantPath: asset(row, 4),
         source: tableSource(row, 0, 2, 3, 4),
       })),
-      ...readResourceGroups(tables, tableSource),
     },
   };
 }

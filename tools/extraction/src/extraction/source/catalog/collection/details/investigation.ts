@@ -102,6 +102,6 @@ export function detailInvestigation(context: ContentContext) {
         });
     }
   }
-  records.push(...treeInvestigation(tables));
+  records.push(...treeInvestigation(context));
   return detailInvestigationSchema.parse({ source: catalogSource, records });
 }

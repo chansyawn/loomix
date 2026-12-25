@@ -554,12 +554,13 @@ function verifyDropsAndRecipes(
         .find((row) => tables.id(row) === item.id);
       const fruit = tables.uint(treeRow, 1),
         group = tables.uint(treeRow, 5);
+      const products = tables
+        .rows(profile.roots.randomPools)
+        .filter((row) => group !== null && tables.id(row) === group)
+        .map((row) => tables.uint(row, 2));
       const expected = [
         ...(fruit === null ? [] : [{ itemId: fruit, source: "fruit" }]),
-        ...tables
-          .rows(profile.starsea.dropGroups)
-          .filter((row) => group !== null && tables.id(row) === group)
-          .map((row) => ({ itemId: tables.uint(row, 2), source: "felling" })),
+        ...[...new Set(products)].map((itemId) => ({ itemId, source: "felling" })),
       ];
       assert.deepEqual(
         item.drops,

@@ -28,6 +28,7 @@ import { readCraftingRecipes } from "./catalog/crafting/read.ts";
 import { isPlaceholderIcon } from "./catalog/card-display.ts";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
 import { readStarsea, starseaItemIds } from "./starsea/read.ts";
+import { readRandomPoolRecords } from "./random-pools/read.ts";
 import { readStarseaMaps } from "../external/starsea-maps.ts";
 import { readVignetteDiscovery } from "./vignettes/inputs.ts";
 import { readVignettes } from "./vignettes/read.ts";
@@ -288,6 +289,11 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     reasonCode: null,
   }));
   return {
+    randomPools: readRandomPoolRecords(
+      context,
+      new Set(catalog.catalog.items.filter(({ kind }) => kind === "plant").map(({ id }) => id)),
+      discovery,
+    ),
     clientIcons: readClientIcons(
       context.tables,
       context.recipesByProduct,
