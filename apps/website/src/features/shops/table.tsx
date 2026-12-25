@@ -95,7 +95,7 @@ export function ShopPriceTable({
             </TableCell>
             {hasPurchase && (
               <TableCell className="text-center wrap-anywhere whitespace-normal">
-                <ShopOffers quotes={row.purchase} />
+                <ShopOffers quotes={row.purchase} shop={data.shop} />
               </TableCell>
             )}
             {hasSell && (

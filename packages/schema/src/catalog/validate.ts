@@ -38,9 +38,14 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
       if (!items.has(offer[key]))
         issue(["purchaseOffers", index, key], `Unknown item ${offer[key]}`);
     const sources = offer.sources ?? [];
-    unique(sources, (source) => source.kind, ["purchaseOffers", index, "sources"]);
-    for (const [sourceIndex, { tabIds }] of sources.entries()) {
+    unique(sources, ({ kind, shopLevel }) => `${kind}:${shopLevel}`, [
+      "purchaseOffers",
+      index,
+      "sources",
+    ]);
+    for (const [sourceIndex, { tabIds, onDisplay }] of sources.entries()) {
       const path = ["purchaseOffers", index, "sources", sourceIndex, "tabIds"];
+      if (onDisplay && tabIds.length) issue(path, "Display sources cannot have shop tabs");
       unique(tabIds, String, path);
       for (const [tabIndex, tabId] of tabIds.entries())
         if (shopTabs && !shopTabs.has(tabId))

@@ -30,5 +30,9 @@ export function datasetJsonSchema() {
   metadata.add(offer.currencyItemId, {
     description: "Item used as currency. References catalog.items[].id.",
   });
+  metadata.add(offer.sources, {
+    description:
+      "Each source pairs a purchase method with a shop level and its location. onDisplay indicates an in-store display. tabIds reference the shop's tabs. An empty tab list alone does not identify a display.",
+  });
   return z.toJSONSchema(DatasetSchema, { target: "draft-2020-12", io: "input", metadata });
 }

@@ -1,6 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { SearchInput } from "@/features/name-search/search-input";
+import { cn } from "@/ui/lib/utils";
 import { ListFilterButton } from "./filter-button";
 import { FilterSummary, type FilterSummaryProps } from "./filter-summary";
 import { ListLayoutToggle } from "./layout-toggle";
@@ -21,15 +22,19 @@ export function ListToolbar({
   filters,
 }: ListToolbarProps & { summary: FilterSummaryProps }) {
   const loading = summary.total === null;
+  const hasViewControls = Boolean(sort || layout || layoutToggle);
   return (
     <div data-list-toolbar="" className="@container/toolbar flex shrink-0 flex-col">
       <div className="flex flex-wrap items-center gap-2 @2xl/toolbar:flex-nowrap">
         <SearchInput
-          className={
-            searchPlaceholder
-              ? "flex-1 @max-lg/toolbar:flex-none @2xl/toolbar:max-w-sm @2xl/toolbar:min-w-48"
-              : "flex-1 @max-xs/toolbar:flex-none @2xl/toolbar:w-1/3 @2xl/toolbar:max-w-sm @2xl/toolbar:flex-none"
-          }
+          className={cn(
+            "flex-1 @2xl/toolbar:max-w-sm",
+            searchPlaceholder && "@max-lg/toolbar:flex-none @2xl/toolbar:min-w-48",
+            !searchPlaceholder &&
+              hasViewControls &&
+              "@max-xs/toolbar:flex-none @2xl/toolbar:w-1/3 @2xl/toolbar:flex-none",
+            !searchPlaceholder && !hasViewControls && "@2xl/toolbar:min-w-36",
+          )}
           ariaLabel={searchLabel}
           placeholder={searchPlaceholder ?? m.list_search_placeholder()}
           value={query}
@@ -37,7 +42,7 @@ export function ListToolbar({
           disabled={loading}
         />
         {filters ?? (loading && <ListFilterButton count={summary.selectedCount} disabled />)}
-        {(sort || layout || layoutToggle) && (
+        {hasViewControls && (
           <div className="ms-auto flex shrink-0 items-center gap-2">
             {sort && (
               <SortControl {...sort} disabled={loading} label={m.list_sort_aria({ title })} />

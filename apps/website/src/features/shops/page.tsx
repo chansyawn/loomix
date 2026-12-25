@@ -59,9 +59,11 @@ export function ShopPage({
   const { rows, counts } = queryShopPrices(data, selection);
   const change = (patch: Partial<ShopSearch>, replace?: boolean) =>
     onChange({ ...selection, ...patch }, replace);
-  const emptyFilters = { category: "", quote: "", wearer: "" } as const;
+  const emptyFilters = { category: "", quote: "", position: "", level: null, wearer: "" } as const;
   const category = filters.categories.find(({ value }) => value === selection.category);
   const quote = filters.quotes.find(({ value }) => value === selection.quote);
+  const position = filters.positions.find(({ value }) => value === selection.position);
+  const level = filters.levels.find(({ value }) => Number(value) === selection.level);
   const wearer = filters.wearers.find(({ value }) => value === selection.wearer);
   const chips: FilterChip[] = [];
   if (category)
@@ -71,6 +73,10 @@ export function ShopPage({
       remove: () => change({ category: "" }),
     });
   if (quote) chips.push({ key: "quote", label: quote.label, remove: () => change({ quote: "" }) });
+  if (position)
+    chips.push({ key: "position", label: position.label, remove: () => change({ position: "" }) });
+  if (level)
+    chips.push({ key: "level", label: level.label, remove: () => change({ level: null }) });
   if (wearer)
     chips.push({ key: "wearer", label: wearer.label, remove: () => change({ wearer: "" }) });
 
@@ -82,7 +88,7 @@ export function ShopPage({
       view={data.shop.id}
       onViewChange={onShopChange}
     >
-      <ShopMarketAction />
+      {data.shop.id === "glennsGoods" && <ShopMarketAction />}
       <ListToolbar
         summary={{ total: rows.length, chips, onClear: () => change(emptyFilters) }}
         title={m.nav_shops()}

@@ -79,7 +79,9 @@
 
 公测礼帽魔术券的商品和店页均未指定货币。客户端说明「魔术券可用街乐果冻」仅支持[已核对的商品与交付物](../src/extraction/source/catalog/purchases/channels.ts)。若出现直接货币配置，核对差异后移除文本推断。
 
-格连报价的来源类型取自客户端店页，页签归属由商品组与商店界面配置直接关联。商品组缺少明确映射时只记录来源类型。已结束的限时店页仍保留在提取诊断中，排除判定使用[版本配置](../src/profile.ts)中的固定截止时间。[报价读取](../src/extraction/source/catalog/purchases/read.ts) · [格连商店页签读取](../src/extraction/source/catalog/purchases/glenns-ui.ts)
+格连报价按店页关联来源类型与商店等级。商品组与商店界面配置确定页签，店页引用的陈列组确定店内陈列。陈列位置数须与店页配置一致，陈列组和页签同时出现时须复核。缺少两种依据时保留未知位置。陈列组只能确认候选位置，具体商品的陈列格与当日库存仍取决于游戏内状态。[格连报价来源](../src/extraction/source/catalog/purchases/glenns-quotes.ts) · [格连商店页签读取](../src/extraction/source/catalog/purchases/glenns-ui.ts)
+
+已结束的限时店页仍保留在提取诊断中，排除判定使用[版本配置](../src/profile.ts)中的固定截止时间。[报价读取](../src/extraction/source/catalog/purchases/read.ts)
 
 ## 出售价格
 

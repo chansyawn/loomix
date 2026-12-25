@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import type { Shop } from "@loomix/schema/catalog";
 import type { ReactNode } from "react";
-import { shopLocation } from "@/features/shops/location";
+import { purchaseShopLocation, shopLocation } from "@/features/shops/location";
 import { SellValue } from "@/features/shops/price-values";
 import { PurchaseQuotes } from "@/features/shops/purchase-quotes";
 import type { ShopSellQuote } from "@/features/shops/quotes";
@@ -10,12 +10,24 @@ import type { DetailField } from "@/features/wiki-pages/detail-page/field-model"
 import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { purchaseOffersAnchor, sellPricesAnchor } from "../entry-location";
 
-function ShopQuote({ shop, name, children }: { shop: Shop; name: string; children: ReactNode }) {
+function ShopQuote({
+  shop,
+  name,
+  children,
+}: {
+  shop: Shop | ShopPurchaseQuotes;
+  name: string;
+  children: ReactNode;
+}) {
+  const location =
+    "prices" in shop
+      ? purchaseShopLocation(shop.id, name, shop.prices)
+      : shopLocation(shop.id, name);
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       {children}
       <Link
-        {...shopLocation(shop.id, name)}
+        {...location}
         aria-label={m.search_in_shop({ shop: shop.name, item: name })}
         className="inline-link type-caption"
       >

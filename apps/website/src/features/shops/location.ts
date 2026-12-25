@@ -1,5 +1,6 @@
 import type { ShopId } from "@loomix/schema/catalog";
 import { shopSlugs } from "@loomix/schema/website-resources";
+import type { PurchaseQuote } from "./quotes";
 
 export const shopsPath = "/shops";
 export const shopDetailPath = "/shops/$shopSlug";
@@ -22,6 +23,18 @@ export function shopLocation(id: ShopId, query?: string) {
     params: { shopSlug: shopSlugs[id] },
     search: query === undefined ? {} : { q: query },
   };
+}
+
+export function purchaseShopLocation(id: ShopId, name: string, prices: readonly PurchaseQuote[]) {
+  const location = shopLocation(id, name);
+  if (id !== "glennsGoods") return location;
+  const kind = prices[0]?.sources[0]?.kind;
+  const unique =
+    kind &&
+    prices.every(
+      ({ sources }) => sources.length > 0 && sources.every((source) => source.kind === kind),
+    );
+  return { ...location, search: { q: name, quote: unique ? kind : ("purchase" as const) } };
 }
 
 export type ShopPath = `/shops/${(typeof shopSlugs)[ShopId]}`;
