@@ -92,14 +92,24 @@ function AboutSite() {
     <>
       <p>{m.notice_about({ site: m.site_name() })}</p>
       <p>{m.notice_assets()}</p>
-      <a
-        href={feedbackCommunity()}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="w-fit inline-link"
-      >
-        {m.feedback_community()}
-      </a>
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        <a
+          href={feedbackCommunity()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-link"
+        >
+          {m.feedback_community()}
+        </a>
+        <a
+          href="https://github.com/chansyawn/loomix"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-link"
+        >
+          GitHub
+        </a>
+      </div>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { useLoaderData } from "@tanstack/react-router";
+import type { Temporal } from "temporal-polyfill";
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -6,12 +7,10 @@ import { useResource } from "@/features/resources/use-resource";
 import { Button } from "@/ui/components/button";
 import { upcomingBirthdays } from "./birthday-calendar";
 import { loadBirthdays } from "@/features/neighbors/birthdays";
-import { useBeijingDay } from "./use-beijing-day";
 import styles from "./home.module.css";
 
-export function NeighborBirthdays() {
+export function NeighborBirthdays({ today }: { today: Temporal.PlainDate }) {
   const initial = useLoaderData({ from: "/" });
-  const today = useBeijingDay(initial.now);
   const tomorrow = today.add({ days: 1 });
   const resource = useResource(initial.birthdays === null ? loadBirthdays : undefined);
   const data = initial.birthdays ?? (resource?.status === "ready" ? resource.value : []);

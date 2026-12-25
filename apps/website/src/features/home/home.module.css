@@ -1,8 +1,40 @@
+.overview,
+.layout {
+  display: grid;
+  gap: clamp(1.5rem, 4cqi, 2rem);
+}
+
+.overview {
+  row-gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.market {
+  --stitch-color: color-mix(in oklab, var(--border), var(--link) 12%);
+  background-color: color-mix(in oklab, var(--card), var(--link) 8%);
+}
+
+[data-initial-server="pending"] {
+  .serverSwitch,
+  .market,
+  .serverPanel > *,
+  .birthdays {
+    visibility: hidden;
+  }
+
+  .serverPanel::before {
+    content: attr(data-loading);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--muted-foreground);
+  }
+}
+
 .layout {
   --columns: 3;
   --column-width: 4.5rem;
-  display: grid;
-  gap: clamp(1.5rem, 4cqi, 2rem);
   margin-block: clamp(1.5rem, 4cqi, 2rem) 2.5rem;
 }
 
@@ -62,6 +94,7 @@
 }
 
 @container home (width >= 43rem) {
+  .overview,
   .layout {
     grid-template-columns: minmax(0, 1fr) max(15.5rem, 31%);
   }
