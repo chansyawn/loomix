@@ -55,7 +55,7 @@ export const homeItem = {
   icon: HomeIcon,
 } as const;
 
-export const primaryNavigation: readonly NavigationItem[] = [
+export const primaryNavigation = [
   homeItem,
   neighborsItem,
   starseaItem,
@@ -67,7 +67,7 @@ export const primaryNavigation: readonly NavigationItem[] = [
     to: "/life-guide",
     icon: BookOpenIcon,
   },
-] satisfies readonly NavigationItem<MenuPath>[];
+] as const satisfies readonly NavigationItem<MenuPath>[];
 
 export const navigationGroups: readonly NavigationGroup[] = [
   omnidexNavigation,

@@ -1,15 +1,11 @@
-import { neighborsItem } from "@/features/neighbors/navigation";
-import { starseaItem } from "@/features/starsea/navigation";
-import { vignettesItem } from "@/features/vignettes/navigation";
 import { omnidexItem, omnidexNavigation } from "@/features/omnidex/list-navigation";
+import { homeItem, primaryNavigation } from "@/features/site-shell/navigation";
 import { shopsItem, toolsNavigation } from "@/features/site-shell/tools-navigation";
 import { appArtwork } from "@/features/site-shell/app-artwork";
 
 const entries = [
   omnidexItem,
-  neighborsItem,
-  starseaItem,
-  vignettesItem,
+  ...primaryNavigation.filter((item) => item.to !== homeItem.to),
   ...toolsNavigation.items.filter((item) => item.to !== shopsItem.to),
   shopsItem,
   ...omnidexNavigation.items.filter((item) => item.to !== omnidexItem.to),
