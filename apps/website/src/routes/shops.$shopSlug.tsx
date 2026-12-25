@@ -45,15 +45,16 @@ function ShopLoading() {
   const search = shopSearchSchema.parse(location.search);
   const id = shopIdFromPath(location.pathname);
   const fields = shopFilterFields(id);
+  const selectedCount = fields.filter((field) => search[field]).length;
   return (
     <ListLoading
       toolbar={{
         title: m.nav_shops(),
         searchLabel: m.item_search_name(),
         query: search.q,
-        filters: <ShopFiltersLoading fields={fields} />,
+        filters: <ShopFiltersLoading fields={fields} selectedCount={selectedCount} />,
       }}
-      selectedCount={fields.filter((field) => search[field]).length}
+      selectedCount={selectedCount}
       columns={shopColumns({
         hasPurchase: true,
         hasSell: id === "glennsGoods" || id === "neighborWardrobe",

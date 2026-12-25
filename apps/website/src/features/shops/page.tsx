@@ -60,6 +60,7 @@ export function ShopPage({
   const change = (patch: Partial<ShopSearch>, replace?: boolean) =>
     onChange({ ...selection, ...patch }, replace);
   const emptyFilters = { category: "", quote: "", position: "", level: null, wearer: "" } as const;
+  const clearFilters = () => change(emptyFilters);
   const category = filters.categories.find(({ value }) => value === selection.category);
   const quote = filters.quotes.find(({ value }) => value === selection.quote);
   const position = filters.positions.find(({ value }) => value === selection.position);
@@ -90,13 +91,21 @@ export function ShopPage({
     >
       {data.shop.id === "glennsGoods" && <ShopMarketAction />}
       <ListToolbar
-        summary={{ total: rows.length, chips, onClear: () => change(emptyFilters) }}
+        summary={{ total: rows.length, chips, onClear: clearFilters }}
         title={m.nav_shops()}
         searchLabel={m.item_search_name()}
         query={selection.q}
         onQueryChange={(q, replace) => change({ q }, replace)}
         filters={
-          <ShopFilters options={filters} counts={counts} selection={selection} onChange={change} />
+          <ShopFilters
+            options={filters}
+            counts={counts}
+            selection={selection}
+            total={rows.length}
+            selectedCount={chips.length}
+            onChange={change}
+            onClear={clearFilters}
+          />
         }
       />
       {rows.length > 0 ? (

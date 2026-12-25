@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { m } from "@/paraglide/messages.js";
+import { FieldChoice, FieldLegend, FieldSet } from "@/ui/components/field";
 import { ScrollStrip } from "@/ui/components/scroll-strip";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import {
@@ -53,6 +54,50 @@ export function ListChoiceFilter(props: ChoiceProps) {
       <ListChoiceSelect {...props} inToolbar />
       <ListChoiceToggle {...props} inToolbar />
     </>
+  );
+}
+
+export function ListChoiceRadios({
+  label,
+  allLabel,
+  options,
+  counts,
+  value,
+  onChange,
+  disabled,
+}: ChoiceProps) {
+  const name = useId();
+  return (
+    <FieldSet>
+      <FieldLegend variant="label" className="mb-1">
+        {label}
+      </FieldLegend>
+      <div className="-mx-2 grid gap-x-2 gap-y-0.5 @sm/filter:grid-cols-2">
+        {[{ value: "", label: allLabel ?? m.scope_all() }, ...options].map((option) => {
+          const unavailable = disabled || choiceDisabled(counts, value, option.value);
+          return (
+            <FieldChoice
+              key={option.value}
+              disabled={unavailable}
+              control={
+                <input
+                  type="radio"
+                  name={name}
+                  value={option.value}
+                  className="size-4 shrink-0 cursor-pointer accent-primary focus-visible:control-focus disabled:cursor-not-allowed"
+                  checked={value === option.value}
+                  disabled={unavailable}
+                  onChange={() => onChange?.(option.value)}
+                />
+              }
+            >
+              <span className="min-w-0">{option.label}</span>
+              <FilterCount count={counts && (counts.get(option.value) ?? 0)} />
+            </FieldChoice>
+          );
+        })}
+      </div>
+    </FieldSet>
   );
 }
 
@@ -156,7 +201,8 @@ export function ListChoiceToggle({
   onChange,
   disabled,
   inToolbar,
-}: ChoiceProps & { inToolbar?: boolean }) {
+  showCounts = true,
+}: ChoiceProps & { inToolbar?: boolean; showCounts?: boolean }) {
   const allValue = useId();
   const choices = (
     <ToggleGroup
@@ -170,7 +216,7 @@ export function ListChoiceToggle({
     >
       <ToggleGroupItem value={allValue}>
         {allLabel ?? m.scope_all()}
-        {!inToolbar && <FilterCount count={counts && (counts.get("") ?? 0)} />}
+        {showCounts && !inToolbar && <FilterCount count={counts && (counts.get("") ?? 0)} />}
       </ToggleGroupItem>
       {options.map((option) => (
         <ToggleGroupItem
@@ -179,7 +225,7 @@ export function ListChoiceToggle({
           disabled={choiceDisabled(counts, value, option.value)}
         >
           {option.label}
-          <FilterCount count={counts && (counts.get(option.value) ?? 0)} />
+          {showCounts && <FilterCount count={counts && (counts.get(option.value) ?? 0)} />}
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

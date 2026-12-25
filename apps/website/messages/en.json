@@ -405,7 +405,7 @@
   "daily_refresh": "Daily rotation",
   "fixed_shelf": "Regular stock",
   "seed_shelf": "Seed shelf",
-  "has_price": "Has a purchase offer",
+  "has_price": "Has a buy price",
   "player_model": "Player",
   "neighbor_model": "Neighbor",
   "clothing_category": "Clothing category",
