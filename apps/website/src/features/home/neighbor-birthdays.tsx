@@ -14,7 +14,7 @@ export function NeighborBirthdays({ today }: { today: Temporal.PlainDate }) {
   const tomorrow = today.add({ days: 1 });
   const resource = useResource(initial.birthdays === null ? loadBirthdays : undefined);
   const data = initial.birthdays ?? (resource?.status === "ready" ? resource.value : []);
-  const birthdays = upcomingBirthdays(data, today).slice(0, 5);
+  const birthdays = upcomingBirthdays(data, today).slice(0, 6);
 
   function renderDate(month: number, day: number) {
     if (month === today.month && day === today.day) {
@@ -27,7 +27,9 @@ export function NeighborBirthdays({ today }: { today: Temporal.PlainDate }) {
   }
 
   return (
-    <section className="journal-stitch relative grid min-w-0 grid-rows-[auto_1fr] gap-2 card-panel shadow-paper">
+    <section
+      className={`${styles.birthdayCard} journal-stitch relative grid min-w-0 gap-2 card-panel shadow-paper`}
+    >
       <h2 className="px-2 type-title">
         <span className="journal-marker">{m.neighbor_birthdays()}</span>
       </h2>
@@ -53,17 +55,15 @@ export function NeighborBirthdays({ today }: { today: Temporal.PlainDate }) {
               <EntryLink
                 to="/neighbors/$id"
                 params={{ id: String(id) }}
-                className={`${styles.birthdayLink} journal-shape control-feedback flex h-full items-center py-1`}
+                className={`${styles.birthdayLink} journal-shape control-feedback flex h-full flex-col items-center gap-1 py-1 text-center`}
               >
                 <ResourceImage
                   image={avatar}
                   alt=""
                   variant="sticker"
-                  className={`${styles.avatar} shrink-0`}
+                  className="w-(--avatar-size) shrink-0"
                 />
-                <span
-                  className={`${styles.name} min-w-0 flex-1 type-name wrap-anywhere hyphens-auto link-label`}
-                >
+                <span className="max-w-full flex-1 type-name wrap-anywhere hyphens-auto link-label">
                   {name}
                 </span>
                 <span className="shrink-0 type-caption whitespace-nowrap tabular-nums">

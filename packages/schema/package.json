@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./gameplay-tags": "./src/gameplay-tags/index.ts",
+    "./life-guide": "./src/life-guide/index.ts",
     "./catalog": "./src/catalog/index.ts",
     "./neighbors": "./src/neighbors/index.ts",
     "./starsea": "./src/starsea/index.ts",

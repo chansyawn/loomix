@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { HomeIcon, type LucideIcon } from "lucide-react";
+import { BookOpenIcon, HomeIcon, type LucideIcon } from "lucide-react";
 import {
   useHydrated,
   useRouterState,
@@ -55,12 +55,19 @@ export const homeItem = {
   icon: HomeIcon,
 } as const;
 
-export const primaryNavigation: readonly NavigationItem[] = [
+export const primaryNavigation = [
   homeItem,
   neighborsItem,
   starseaItem,
   vignettesItem,
-] satisfies readonly NavigationItem<MenuPath>[];
+  {
+    get title() {
+      return m.nav_life_guide();
+    },
+    to: "/life-guide",
+    icon: BookOpenIcon,
+  },
+] as const satisfies readonly NavigationItem<MenuPath>[];
 
 export const navigationGroups: readonly NavigationGroup[] = [
   omnidexNavigation,

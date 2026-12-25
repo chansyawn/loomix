@@ -62,6 +62,33 @@ function configuredReferences(
     const reference = dyeingIcons.get(key);
     return reference ? [reference] : [];
   }
+  if (owner.kind === "guidePage" || owner.kind === "guideCategory") {
+    const category = owner.kind === "guideCategory";
+    const row = tables
+      .rows(725)
+      .find((entry) =>
+        category ? tables.id(entry) === owner.id : tables.uint(entry, 1) === owner.id,
+      );
+    assert.ok(row, `生活指南图片来源缺失 ${need.id}`);
+    if (category) {
+      assert.equal(owner.field, "icon");
+      assert.equal(need.required, true);
+      return [tables.string(row, 3)!];
+    }
+    assert.match(owner.field, /^(?:keyboard|touch)\.image$/u);
+    const variant =
+      owner.field === "touch.image" &&
+      tables
+        .rows(725)
+        .find(
+          (entry) =>
+            tables.uint(entry, 15) === 2 &&
+            [0, 5, 10].every((field) => tables.uint(entry, field) === tables.uint(row, field)),
+        );
+    const illustration = variant && tables.string(variant, 13) ? variant : row;
+    assert.deepEqual(need.sources, [fieldSource(illustration, [1, 13, 15])]);
+    return [tables.string(illustration, 13)!];
+  }
   if (owner.kind === "vignette") {
     const row = tables.byId(vignetteTables.display).get(owner.id);
     assert.ok(row && owner.field === "illustration", `Independent vignette image owner ${need.id}`);
@@ -457,6 +484,7 @@ export function verifyImages(
             need.owner.kind === "inspoBox" ||
             (need.owner.kind === "starseaRegion" && !need.owner.field.endsWith("Icon")) ||
             need.owner.kind === "vignette" ||
+            need.owner.kind === "guidePage" ||
             need.owner.kind === "starseaIslet"
           ? "illustration"
           : need.owner.kind === "collection" &&
@@ -665,6 +693,7 @@ export function verifyImages(
       const asset = resolved(
         reference,
         relatedIcon ||
+          need.owner.kind === "guideCategory" ||
           (need.owner.kind.startsWith("starsea") && need.owner.field !== "map.background") ||
           variant === "card-background",
         relatedIcon || (need.owner.kind === "starseaRegion" && need.owner.field.startsWith("map.")),

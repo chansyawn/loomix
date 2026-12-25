@@ -19,6 +19,7 @@ import { verifyClientIconSources } from "../verify/client-icons.ts";
 import { verifyCollectionFields } from "../verify/collection-fields.ts";
 import { verifyProofSources } from "../verify/collection.ts";
 import { verifyPlantings } from "../verify/plants.ts";
+import { verifyLifeGuide } from "../verify/life-guide.ts";
 import { verifyImages } from "../verify/images.ts";
 import { verifyEvidence } from "../verify/evidence.ts";
 import { verifyNeighborDetails } from "./source/neighbors/verify-details.ts";
@@ -197,6 +198,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   );
   verifyClientIconSources(observations.clientIcons, dataset.catalog, tables);
   verifyCraftingRelations(dataset.catalog, tables, observations.diagnostics.crafting);
+  verifyLifeGuide(tables, dataset.lifeGuide, observations.lifeGuide);
   verifyImages(directory, tables, observations, originals, imageBindings);
   verifyEvidence(directory, dataset, fieldEvidence, tables);
   // 可重现性与独立来源断言分开；此比较不能代替上面的来源验收。

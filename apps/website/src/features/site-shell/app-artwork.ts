@@ -21,6 +21,7 @@ const tileColors: Record<string, string> = {
   "/flowers": palette.lilac,
   "/furniture": palette.mint,
   "/hair-dyeing": palette.lilac,
+  "/life-guide": palette.lilac,
   "/miscellaneous": palette.sand,
   "/neighbors": palette.peach,
   "/omnidex": palette.leaf,

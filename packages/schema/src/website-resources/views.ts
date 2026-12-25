@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GuideViewSchema } from "./life-guide.ts";
 import { hasCatalogItemDetail, SellPriceSchema, ShopIdSchema } from "../catalog/index.ts";
 import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
@@ -6,7 +7,7 @@ import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../commo
 import type { ImageIndex } from "../assets/index.ts";
 import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 79;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 81;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -42,6 +43,7 @@ export const staticViewPaths = [
   "neighbors/index",
   "starsea/index",
   "vignettes/index",
+  "life-guide/index",
   ...Object.values(clothingViewPaths),
   ...omnidexTabPaths,
   ...Object.values(shopSlugs).map((slug) => `shops/${slug}` as const),
@@ -192,6 +194,7 @@ const staticViewSchemas = {
   }),
   "starsea/index": z.object({ regions: list, islets: list }),
   "vignettes/index": list,
+  "life-guide/index": GuideViewSchema,
   [clothingViewPaths.items]: clothing,
   [clothingViewPaths.outfits]: clothing,
   [clothingViewPaths.appearances]: clothing,

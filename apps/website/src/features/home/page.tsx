@@ -6,7 +6,6 @@ import { initialGameServerScript, useGameServer } from "@/features/game-server/u
 import { site } from "@/features/site-info/site";
 import { SiteMark } from "@/features/site-info/site-mark";
 import { SiteNoticeFooter } from "@/features/site-info/site-notice";
-import { NeighborBirthdays } from "./neighbor-birthdays";
 import { DesktopGrid } from "./desktop-grid";
 import { ServerPanel } from "./server-panel";
 import { useServerClock } from "./use-server-clock";
@@ -64,10 +63,7 @@ export function HomePage() {
           </span>
         </a>
       </div>
-      <div className={styles.layout}>
-        <DesktopGrid />
-        <NeighborBirthdays today={clock.today} />
-      </div>
+      <DesktopGrid today={clock.today} />
       <SiteNoticeFooter />
     </div>
   );
