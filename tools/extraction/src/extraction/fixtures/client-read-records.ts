@@ -13,6 +13,14 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
       excluded: [],
       categoryConflicts: [],
     },
+    randomPools: {
+      pools: [],
+      items: [],
+      trackers: [],
+      ecology: { rules: [], mappings: [] },
+      references: [],
+      treasureGifts: [],
+    },
     neighborImages: [],
     construction: { data: { roads: [], decalGroups: [], decals: [] }, proofs: [] },
     clientIcons: {
@@ -64,8 +72,6 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
         islets: [],
         encounters: [],
         iconStyles: [],
-        resourceProfiles: [],
-        resourceGroups: [],
       },
     },
     additionalImages: [],
