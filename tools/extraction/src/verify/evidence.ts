@@ -151,6 +151,32 @@ export function verifyEvidence(
         `Required collection provenance ${entry.id}.${field}`,
       );
     }
+  for (const [collection, entries] of [
+    ["themeSeasons", dataset.themeSeasons],
+    ["catalog.rewardDisplays", dataset.catalog.rewardDisplays],
+  ] as const)
+    for (const entry of entries)
+      for (const field of Object.keys(entry))
+        if (
+          field !== "id" &&
+          !(
+            (field === "calendar" || field === "endReturnItemId") &&
+            "calendar" in entry &&
+            entry.calendar === null
+          )
+        )
+          assert.ok(
+            covered.has(`${collection}:${entry.id}:${field}`),
+            `Missing reward evidence ${collection}:${entry.id}.${field}`,
+          );
+  for (const tier of dataset.catalog.categoryRewards)
+    assert.ok(covered.has(`catalog.categoryRewards:${tier.id}:$`));
+  for (const neighbor of dataset.neighbors.neighbors) {
+    if (neighbor.keepsakes.length)
+      assert.ok(covered.has(`neighbors.neighbors:${neighbor.id}:keepsakes`));
+    if (neighbor.exclusiveRewards)
+      assert.ok(covered.has(`neighbors.neighbors:${neighbor.id}:exclusiveRewards`));
+  }
   for (const entry of dataset.catalog.inspoBoxes)
     for (const field of ["name", "acquisitionHint", "image"])
       assert.ok(

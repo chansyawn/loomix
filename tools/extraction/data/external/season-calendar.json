@@ -1,0 +1,17 @@
+{
+  "seasons": [
+    {
+      "id": 1,
+      "eventId": 40001,
+      "calendar": {
+        "server": "CN",
+        "startsAt": "2026-12-11T06:00:00+08:00",
+        "endsAt": "2027-02-22T05:59:59+08:00",
+        "purchaseEndsAt": "2027-02-22T02:59:59+08:00",
+        "announcement": "https://www.miyoushe.com/planet/article/80151618",
+        "passAnnouncement": "https://planet.hoyoverse.com/m/zh-cn/news/168255"
+      },
+      "endReturnItemId": 200003
+    }
+  ]
+}

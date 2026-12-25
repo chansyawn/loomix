@@ -4,7 +4,7 @@ import { creaturesDetailPresentation } from "@/features/creatures/detail-present
 import { dishesDetailPresentation } from "@/features/dishes/detail-presentation";
 import { furnitureDetailPresentation } from "@/features/furniture/detail-presentation";
 import { miscellaneousDetailPresentation } from "@/features/miscellaneous/detail-presentation";
-import { constructionPresentation } from "@/features/construction/detail";
+import { constructionPresentation, fruitPresentation } from "@/features/construction/detail";
 import { plantsDetailPresentation } from "@/features/plants/detail-presentation";
 import type { DetailField, DetailPageProps } from "@/features/wiki-pages/detail-page/detail-page";
 
@@ -26,6 +26,7 @@ export function omnidexDetailPresentation({
   const tags = overview.detailTags;
   switch (model.category) {
     case "construction":
+      if (model.detail.view === "lucaFruits") return fruitPresentation(model.detail.record);
       return constructionPresentation(model.detail.view, model.detail.decals);
     case "furniture":
       return furnitureDetailPresentation(model.detail, tags, cardDetails);

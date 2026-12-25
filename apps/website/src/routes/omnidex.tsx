@@ -2,7 +2,8 @@ import { usePageView } from "@/features/resources/page-view";
 import { m } from "@/paraglide/messages.js";
 import { listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
-import { loadOmnidexBrowse, restoreOmnidexBrowse } from "@/features/omnidex/browse/data";
+import { loadOmnidexView, restoreOmnidexBrowse } from "@/features/omnidex/browse/data";
+import { RewardPage } from "@/features/omnidex/rewards/page";
 import { OmnidexPage } from "@/features/omnidex/browse/page";
 import { omnidexSearchSchema, omnidexSearchMiddleware } from "@/features/omnidex/browse/search";
 import { OmnidexLoading } from "@/features/omnidex/browse/states";
@@ -13,18 +14,28 @@ export const Route = createFileRoute("/omnidex")({
   head: ({ match }) => staticPageHead(match.fullPath),
   validateSearch: omnidexSearchSchema,
   search: { middlewares: [omnidexSearchMiddleware] },
-  loader: () => loadOmnidexBrowse(),
+  loaderDeps: ({ search }) => ({ view: search.view }),
+  loader: ({ deps }: { deps: unknown }): ReturnType<typeof loadOmnidexView> =>
+    loadOmnidexView(omnidexSearchSchema.parse(deps).view),
   pendingComponent: OmnidexLoading,
   errorComponent: OmnidexError,
   component: OmnidexRoute,
 });
 function OmnidexRoute() {
-  const data = restoreOmnidexBrowse(usePageView(Route.useLoaderData())),
-    search = Route.useSearch(),
-    navigate = Route.useNavigate();
+  const data = usePageView(Route.useLoaderData());
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  if ("collections" in data)
+    return (
+      <RewardPage
+        data={data}
+        search={search}
+        onSearchChange={(update, replace) => navigate(listNavigation(search, update, replace))}
+      />
+    );
   return (
     <OmnidexPage
-      data={data}
+      data={restoreOmnidexBrowse(data)}
       search={search}
       onSearchChange={(update, replace) => navigate(listNavigation(search, update, replace))}
     />

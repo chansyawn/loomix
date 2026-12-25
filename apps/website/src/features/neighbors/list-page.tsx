@@ -1,6 +1,19 @@
 import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
-import { choiceFilterChips, ListChoiceFilter } from "@/features/wiki-pages/list-page/choice-filter";
+import {
+  choiceFilterChips,
+  ListChoiceMenuGroup,
+  ListChoiceToggle,
+} from "@/features/wiki-pages/list-page/choice-filter";
+import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
+import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
+import { SeasonMenuGroup } from "@/features/seasons/filter-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/ui/components/dropdown-menu";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
@@ -22,8 +35,8 @@ export function NeighborsPage({
   search: NeighborsSearch;
   onSearchChange: ListSearchChange<NeighborsSearch>;
 }) {
-  const { rows: results, counts, galaxy } = queryNeighbors(data, input);
-  const search = { ...input, galaxy: galaxy ? input.galaxy : null };
+  const { rows: results, counts, galaxy, themeSeasons, groups } = queryNeighbors(data, input);
+  const search = { ...input, themeSeasons, galaxy: galaxy ? input.galaxy : null };
   const update = (patch: Partial<NeighborsSearch>, replace = false) =>
     void onSearchChange({ ...search, ...patch }, replace);
   const { sort, sorting, clear, clearFilters } = listControls(
@@ -37,6 +50,17 @@ export function NeighborsPage({
     label: galaxy?.label,
     clear: () => update({ galaxy: null }),
   });
+  const galaxyFilter = {
+    ...choice,
+    options: data.galaxies,
+    counts,
+    value: galaxy?.value ?? "",
+    onChange: (value: string) => update({ galaxy: value ? Number(value) : null }),
+  };
+  const [seasonGroup] = groups;
+  chips.push(
+    ...listFilterChips(groups, search, (_key, values) => update({ themeSeasons: values })),
+  );
   return (
     <ListPage layout={search.layout} title={toolbar.title}>
       <ListToolbar
@@ -48,13 +72,32 @@ export function NeighborsPage({
         sort={sort}
         onQueryChange={(q, replace) => update({ q }, replace)}
         filters={
-          <ListChoiceFilter
-            {...choice}
-            options={data.galaxies}
-            counts={counts}
-            value={galaxy?.value ?? ""}
-            onChange={(value) => update({ galaxy: value ? Number(value) : null })}
-          />
+          <>
+            <ListChoiceToggle {...galaxyFilter} inToolbar />
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <ListFilterButton
+                    count={chips.length}
+                    className={seasonGroup ? undefined : "@5xl/toolbar:hidden"}
+                  />
+                }
+              />
+              <DropdownMenuContent>
+                <ListChoiceMenuGroup {...galaxyFilter} />
+                {seasonGroup && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <SeasonMenuGroup
+                      group={seasonGroup}
+                      selected={themeSeasons}
+                      onChange={(values) => update({ themeSeasons: values })}
+                    />
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
         }
       />
       <ListResults

@@ -1,3 +1,4 @@
+import { SeasonMarked } from "@/features/seasons/marks";
 import { PortraitCard } from "@/features/wiki-pages/list-page/portrait-card";
 import { m } from "@/paraglide/messages.js";
 import type { NeighborSummary } from "./view";
@@ -17,14 +18,16 @@ export function NeighborCard({
   birthday?: string;
 }) {
   return (
-    <PortraitCard
-      destination={{ to: "/neighbors/$id", params: { id: String(neighbor.id) } }}
-      name={neighbor.name}
-      image={neighbor.portrait?.image ?? null}
-      backdrop={
-        <span className="artwork-swatch artwork-bloom" data-tone={neighborTone(neighbor)} />
-      }
-      subtitle={[neighbor.galaxies.join(m.list_separator()), birthday]}
-    />
+    <SeasonMarked themeSeasons={neighbor.themeSeasons}>
+      <PortraitCard
+        destination={{ to: "/neighbors/$id", params: { id: String(neighbor.id) } }}
+        name={neighbor.name}
+        image={neighbor.portrait?.image ?? null}
+        backdrop={
+          <span className="artwork-swatch artwork-bloom" data-tone={neighborTone(neighbor)} />
+        }
+        subtitle={[neighbor.galaxies.join(m.list_separator()), birthday]}
+      />
+    </SeasonMarked>
   );
 }

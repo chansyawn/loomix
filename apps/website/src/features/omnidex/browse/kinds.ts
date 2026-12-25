@@ -18,6 +18,7 @@ export const itemKindLabels = {
   dish: m.nav_dishes,
   cookingRecipeItem: m.recipe_card,
   material: m.materials,
+  lucaFruit: m.luca_fruits,
   roadUnlock: m.construction_roads,
   decalGroupUnlock: m.decal_groups,
   utilityItem: m.utility_item,

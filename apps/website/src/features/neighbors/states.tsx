@@ -21,7 +21,7 @@ export function NeighborsLoading() {
   const { toolbar, choice, grid, card } = neighborsListPresentation();
   return (
     <ListLoading
-      selectedCount={search.galaxy ? 1 : 0}
+      selectedCount={Number(!!search.galaxy) + search.themeSeasons.length}
       grid={grid}
       card={card}
       columns={neighborColumns()}

@@ -45,6 +45,42 @@ function configuredReferences(
   dyeingIcons: ReadonlyMap<string, string | null>,
 ): string[] {
   const { owner } = need;
+  if (owner.kind === "rewardDisplay") {
+    const row = tables.rows(profile.roots.ui).find((entry) => tables.id(entry) === owner.id);
+    assert.ok(row && owner.field === "image");
+    assert.deepEqual(need.sources, [fieldSource(row, [0, 4, 5])]);
+    const reference = tables.string(row, 5) || tables.string(row, 4);
+    return reference ? [reference] : [];
+  }
+  if (owner.kind === "themeSeason") {
+    const season = tables.byId(693).get(owner.id);
+    assert.ok(season && need.required);
+    if (owner.field === "image") return [tables.string(season, 8)!];
+    const indices = /^volumes\.(\d+)\.chapters\.(\d+)\.cover$/.exec(owner.field);
+    assert.ok(indices);
+    const volumeId = Number(tables.string(season, 21)?.split(",")[Number(indices[1])]);
+    const chapterId = Number(
+      tables.string(tables.byId(699).get(volumeId), 3)?.split(",")[Number(indices[2])],
+    );
+    const chapter = tables.byId(700).get(chapterId);
+    assert.ok(chapter);
+    assert.deepEqual(need.sources, [fieldSource(chapter, [6])]);
+    return [tables.string(chapter, 6)!];
+  }
+  if (
+    owner.kind === "item" &&
+    observations.catalog.items.some((item) => item.id === owner.id && item.kind === "lucaFruit")
+  ) {
+    const row = tables.byId(369).get(owner.id);
+    assert.ok(row && need.required && ["image", "preview"].includes(owner.field));
+    const field = owner.field === "image" ? 4 : 6;
+    const reference = tables.string(row, field);
+    assert.ok(reference);
+    assert.deepEqual(need.sources, [fieldSource(row, [field])]);
+    if (owner.id !== 201000 || field !== 6) return [reference];
+    assert.ok(reference.includes("/2201000_"), "星纹草地预览已变化，复核并移除原路径修正");
+    return [reference, reference.replace("/2201000_", "/201000_")];
+  }
   if (owner.kind === "roads" || owner.kind === "decalGroups" || owner.kind === "decals") {
     const { table, icon } = profile.construction[owner.kind];
     const row = tables.byId(table).get(owner.id);
@@ -452,6 +488,8 @@ export function verifyImages(
       need.owner.field === "front.background"
         ? "card-background"
         : blueprint ||
+            need.owner.field === "preview" ||
+            (need.owner.kind === "themeSeason" && need.owner.field.endsWith(".cover")) ||
             need.owner.kind === "decalGroups" ||
             need.owner.kind === "neighbor" ||
             need.owner.kind === "inspoBox" ||
@@ -665,6 +703,9 @@ export function verifyImages(
       const asset = resolved(
         reference,
         relatedIcon ||
+          need.owner.kind === "themeSeason" ||
+          need.owner.kind === "rewardDisplay" ||
+          need.sources.some((source) => source.kind === "table" && source.table === 369) ||
           (need.owner.kind.startsWith("starsea") && need.owner.field !== "map.background") ||
           variant === "card-background",
         relatedIcon || (need.owner.kind === "starseaRegion" && need.owner.field.startsWith("map.")),

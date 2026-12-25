@@ -1,3 +1,4 @@
+import { seasonFilter, seasonValues } from "@/features/seasons/filter";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { m } from "@/paraglide/messages.js";
 import { facetOptions } from "@/features/omnidex/data/tag-facets";
@@ -92,6 +93,7 @@ export function queryCreatures(data: CreaturesData, view: View, search: ViewQuer
   const memberships = indexMembership(data.series, (group) => group.creatureIds);
   const rows: (CreatureItem | CreatureSeries)[] = view === "items" ? data.items : data.series;
   const groups = filterGroups(data).filter((group) => view === "items" || group.key === "rarities");
+  groups.push(seasonFilter(rows));
   const query = resolveFilterQuery(groups, search);
   const matchesName = createNameMatcher(query.q);
   const counter = createFilterCounter<FilterKey>(query);
@@ -109,9 +111,11 @@ export function queryCreatures(data: CreaturesData, view: View, search: ViewQuer
   const filtered = rows.filter((row) => {
     if (!matchesName(row)) return false;
     const rarities = [row.rarity === null ? missing : String(row.rarity)];
-    if (!("classificationTags" in row)) return counter.matches({ rarities });
+    if (!("classificationTags" in row))
+      return counter.matches({ rarities, themeSeasons: seasonValues(row) });
     return counter.matches({
       rarities,
+      themeSeasons: seasonValues(row),
       categories: row.classificationTags.map((tag) => tag.value),
       regions: filterValues(row.region, missing),
       habitats: filterValues(row.habitat, missing),

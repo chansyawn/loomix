@@ -3,19 +3,24 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import { cn } from "@/ui/lib/utils";
 
 export function ItemSticker({
-  item: { image, rarity },
+  item: { id, image, rarity },
   variant = "sticker",
   compact = true,
   interactive,
   className,
 }: {
-  item: { image: string | null | ReactElement; rarity?: number | null };
+  item: { id?: number; image: string | null | ReactElement; rarity?: number | null };
   variant?: "thumbnail" | "sticker";
   compact?: boolean;
   interactive?: boolean;
   className?: string;
 }) {
-  const artwork = cn("size-full", rarity !== undefined && "p-0.5", interactive && "artwork-lift");
+  const utility = id !== undefined && __UTILITY_ITEM_IDS__.includes(id);
+  const artwork = cn(
+    utility ? "size-3/4" : "size-full",
+    !utility && rarity !== undefined && "p-0.5",
+    interactive && "artwork-lift",
+  );
   return (
     <span
       aria-hidden="true"

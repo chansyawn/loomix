@@ -2,6 +2,8 @@ import { searchAliases } from "@loomix/schema/website-resources";
 import { loadPageView } from "@/features/resources/page-view";
 import { hasCatalogItemDetail, type OmnidexIndex } from "../data/omnidex";
 import { restoreOmnidexTagFilter } from "../filters/tags";
+import type { CollectionRewards } from "../rewards/data";
+import type { OmnidexSearch } from "./search";
 import type { FilterOption } from "../filters/filter-types";
 
 export type OmnidexBrowseRow = ReturnType<typeof projectOmnidexBrowse>["rows"][number];
@@ -42,8 +44,10 @@ export function projectOmnidexBrowse(
   };
 }
 
-export function loadOmnidexBrowse() {
-  return loadPageView<ReturnType<typeof projectOmnidexBrowse>>("omnidex/index");
+export function loadOmnidexView(view: OmnidexSearch["view"]) {
+  return loadPageView<ReturnType<typeof projectOmnidexBrowse> | CollectionRewards>(
+    view === "rewards" ? "omnidex/rewards" : "omnidex/index",
+  );
 }
 
 export function restoreOmnidexBrowse({

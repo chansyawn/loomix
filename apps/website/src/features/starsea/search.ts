@@ -1,3 +1,7 @@
+import { idList } from "@/features/omnidex/filters/search-fields";
+import { resolveFilterQuery } from "@/features/omnidex/filters/filter-types";
+import { seasonFilter } from "@/features/seasons/filter";
+import type { SeasonTagged } from "@/features/seasons/relations";
 import { layoutSchema } from "@/features/wiki-pages/list-page/layout";
 import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { filterId, searchTerm } from "@/features/wiki-pages/list-page/search";
@@ -14,6 +18,7 @@ export const starseaSearchSchema = z.object({
   q: searchTerm,
   sort: nameSort.schema,
   region: filterId,
+  themeSeasons: idList,
   mapRegion: positionId,
   islet: positionId,
   scope: z.enum(["", "exploration", "encounter"]).catch("").default(""),
@@ -40,12 +45,12 @@ export function resolveStarseaSearch(
     regions,
     islets,
   }: {
-    regions: readonly { id: number }[];
+    regions: readonly ({ id: number } & SeasonTagged)[];
     islets: readonly { id: number; regions: readonly { id: number }[] }[];
   },
   search: StarseaSearch,
 ): StarseaSearch {
-  const next = { ...search };
+  const next = resolveFilterQuery([seasonFilter(regions)], search);
   if (!regions.some(({ id }) => id === next.region)) next.region = null;
   if (next.region || !regions.some(({ id }) => id === next.mapRegion)) delete next.mapRegion;
   if (next.islet !== undefined) {
@@ -58,7 +63,12 @@ export function resolveStarseaSearch(
 
 export function updateStarseaSearch(previous: StarseaSearch, patch: Partial<StarseaSearch>) {
   const next = { ...previous, ...patch };
-  if (next.region !== previous.region || next.q !== previous.q || next.scope !== previous.scope) {
+  if (
+    next.region !== previous.region ||
+    next.q !== previous.q ||
+    next.scope !== previous.scope ||
+    next.themeSeasons.join() !== previous.themeSeasons.join()
+  ) {
     delete next.islet;
     delete next.mapRegion;
   }

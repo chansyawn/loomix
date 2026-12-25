@@ -15,7 +15,12 @@ declare module "@tanstack/react-router" {
 export function listPath(href: string) {
   const pathname = href.split(/[?#]/)[0];
   if (pathname && shopIdFromPath(pathname)) return shopsPath;
-  if (pathname === "/neighbors" || pathname === "/starsea" || pathname === "/vignettes")
+  if (
+    pathname === "/seasons" ||
+    pathname === "/neighbors" ||
+    pathname === "/starsea" ||
+    pathname === "/vignettes"
+  )
     return pathname;
   return originItems.find((item) => item.to === pathname)?.to;
 }

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { IdSchema, NullableTextSchema } from "../common/identity.ts";
 import { ImageRefSchema } from "../assets/index.ts";
 import { BodyTypeSchema } from "../catalog/items.ts";
+import { RewardSchema } from "../catalog/rewards.ts";
 import { ItemAmountSchema } from "../catalog/recipes.ts";
 
 export const StoryLayoutSchema = z.enum([
@@ -72,7 +73,35 @@ export const BondUpgradeSchema = z
       ctx.addIssue({ code: "custom", path: ["memoTitle"], message: "Expected named memo" });
   });
 
+export const KeepsakeSchema = z.strictObject({
+  id: IdSchema,
+  rank: IdSchema,
+  requiresPass: z.boolean(),
+  cost: ItemAmountSchema.extend({ quantity: z.number().int().nonnegative() }),
+  repeatCost: ItemAmountSchema.nullable(),
+  reward: RewardSchema,
+});
+
+// 全部友邻共用的事件与称号等级，提取时核对客户端的事件配置和解锁提示。
+export const neighborRewardLevels = {
+  inspoCard: 3,
+  recipe: 5,
+  clothing: 8,
+  title: 8,
+} as const;
+
+export const ExclusiveRewardsSchema = z.strictObject({
+  furnitureCollectionId: IdSchema.nullable().describe("References catalog.collections[].id."),
+  recipeItemId: IdSchema.nullable().describe("References a cooking recipe in catalog.items[].id."),
+  clothingItemIds: IdSchema.array(),
+  titleIds: IdSchema.array().describe("Title parts in catalog.rewardDisplays[].id."),
+});
+export type Keepsake = z.infer<typeof KeepsakeSchema>;
+export type ExclusiveRewards = z.infer<typeof ExclusiveRewardsSchema>;
+
 export const NeighborSchema = z.strictObject({
+  keepsakes: KeepsakeSchema.array(),
+  exclusiveRewards: ExclusiveRewardsSchema.nullable(),
   id: IdSchema,
   name: z.string().min(1),
   bodyType: BodyTypeSchema.nullable(),

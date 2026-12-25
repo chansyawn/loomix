@@ -74,11 +74,13 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
   const emptyMap = new Map();
   const viewData: Record<string, unknown> = {
     "home/birthdays": [],
+    "seasons/index": { seasons: [], ordinaryCurrencies: [] },
+    "omnidex/rewards": { collections: [], categories: [] },
     "omnidex/index": { rows: [], tags: { roots: [], ancestryByRecord: emptyMap } },
     "furniture/index": { items: [], sets: [] },
     "creatures/index": { items: [], series: [] },
     "miscellaneous/index": { items: [], utilities: [] },
-    "construction/index": { roads: [], decalGroups: [] },
+    "construction/index": { roads: [], decalGroups: [], lucaFruits: [] },
     "neighbors/index": { neighbors: [], galaxies: [] },
     "starsea/index": { regions: [], islets: [] },
     "vignettes/index": [],
@@ -149,6 +151,7 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     viewData[`neighbors/details/${neighbor.id}`] = {
       id: neighbor.id,
       neighbor: { ...neighbor, bondLevels: [] },
+      rewards: { keepsakes: [], exclusive: null },
       islets: { islets: [], unconfirmedRegions: [] },
       vignettes: [],
     };

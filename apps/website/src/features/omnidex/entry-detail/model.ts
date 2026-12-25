@@ -101,6 +101,14 @@ function categoryDetail(data: OmnidexDetailData, row: OmnidexEntryRow) {
           id,
         ),
       };
+    case "lucaFruit": {
+      const fruit = data.construction?.lucaFruits.find((entry) => entry.id === id);
+      if (!fruit) throw new Error(`找不到露卡果实 ${id}`);
+      return {
+        category: "construction" as const,
+        detail: { record: fruit, view: "lucaFruits" as const },
+      };
+    }
     case "roadUnlock":
     case "decalGroupUnlock": {
       const viewName = kind === "roadUnlock" ? "roads" : "decalGroups";

@@ -10,29 +10,91 @@ import {
   resolveFilterQuery,
   type FilterGroup,
 } from "@/features/omnidex/filters/filter-types";
-import { filterList, missing, rarityList } from "@/features/omnidex/filters/search-fields";
+import { seasonFilter, seasonValues } from "@/features/seasons/filter";
+import { filterList, idList, missing, rarityList } from "@/features/omnidex/filters/search-fields";
 import { rarityNames } from "@/features/omnidex/display/rarity";
 import { searchTerm } from "@/features/wiki-pages/list-page/search";
 import { recordSort, sortRecords } from "@/features/wiki-pages/list-page/sort";
-import type { Pattern } from "./data";
+import type { Pattern, LucaFruit } from "./data";
 
 const query = z.object({
   q: searchTerm,
   sort: recordSort.schema,
   rarities: rarityList,
+  positions: filterList(/^(grass|coast|river|cliff|sky)$/),
+  sources: filterList(/^(neighbor|tree|galaxy|wonder)$/),
+  themeSeasons: idList,
   shops: filterList(/^[a-zA-Z]+$/, missing),
 });
 export function emptyQuery() {
   return query.parse({});
 }
-export const constructionSearch = query.extend({
-  layout: layoutParam,
-  view: z.enum(["roads", "decalGroups"]).catch("roads").default("roads"),
-});
+export const constructionSearch = query
+  .extend({
+    layout: layoutParam,
+    view: z.enum(["roads", "decalGroups", "lucaFruits"]).catch("roads").default("roads"),
+  })
+  .transform((search): typeof search =>
+    search.view === "lucaFruits"
+      ? { ...search, shops: [] }
+      : { ...search, positions: [], sources: [], themeSeasons: [] },
+  );
 export type ConstructionSearch = z.output<typeof constructionSearch>;
 export const constructionMiddleware = stripSearchParams<ConstructionSearch>(
   constructionSearch.parse({}),
 );
+
+export const fruitSource = {
+  neighbor: m.neighbor_keepsakes,
+  tree: m.luca_tree,
+  galaxy: m.visit_galaxy,
+  wonder: m.wonder_keepsakes,
+};
+export function queryFruits(entries: LucaFruit[], search: ConstructionSearch) {
+  type Key = "positions" | "sources" | "themeSeasons" | "rarities";
+  const positions = new Map(entries.map((entry) => [entry.position, entry.positionName]));
+  const sources = new Set(entries.map((entry) => entry.source));
+  const groups: FilterGroup<Key>[] = [
+    {
+      key: "positions",
+      label: m.fruit_position(),
+      options: Array.from(positions, ([value, label]) => ({ value, label })),
+    },
+    {
+      key: "sources",
+      label: m.acquisition(),
+      options: Array.from(sources, (value) => ({ value, label: fruitSource[value]() })),
+    },
+    seasonFilter(entries),
+    {
+      key: "rarities",
+      label: m.rarity(),
+      options: choiceOptions(
+        entries.map((entry) =>
+          entry.rarity === null
+            ? null
+            : [{ value: String(entry.rarity), label: rarityNames[entry.rarity]() }],
+        ),
+        missing,
+      ),
+    },
+  ];
+  const query = resolveFilterQuery(groups, search);
+  const matches = createNameMatcher(query.q);
+  const counter = createFilterCounter<Key>(query);
+  const rows = entries.filter(
+    (entry) =>
+      matches(entry) &&
+      counter.matches({
+        positions: [entry.position],
+        sources: [entry.source],
+        themeSeasons: seasonValues(entry),
+        rarities: [entry.rarity === null ? missing : String(entry.rarity)],
+      }),
+  );
+  sortRecords(rows, query.sort);
+  return { query, rows, total: rows.length, groups: counter.groups(groups) };
+}
 
 export function queryConstruction(entries: Pattern[], search: ConstructionSearch) {
   const matches = createNameMatcher(search.q);

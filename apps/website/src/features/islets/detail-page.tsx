@@ -9,6 +9,8 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/ui/components/popover";
+import { distinctSeasons } from "@/features/seasons/filter";
+import { SeasonTags } from "@/features/seasons/marks";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import {
   DetailTitleMetadata,
@@ -56,6 +58,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
     m.islet_abundant(),
     m.number_level({ level: 4 }),
   ];
+  const seasons = distinctSeasons(islet.regions);
   const galaxies = [...new Set(islet.regions.map(({ galaxyName }) => galaxyName))];
   const neighborFields = islet.regions.map<DetailField>((region) => ({
     kind: "content",
@@ -84,6 +87,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
           aliases: item.aliases,
           content: (
             <GameplayRelationItem
+              itemId={item.id}
               name={item.name}
               note={[
                 id === "specialties" && item.group?.label,
@@ -126,6 +130,11 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
                 name,
                 destination: isletMapLocation(id, islet.id),
               })),
+            },
+            {
+              kind: "content",
+              label: m.nav_seasons(),
+              value: seasons.length ? <SeasonTags themeSeasons={seasons} /> : null,
             },
             {
               kind: "text",

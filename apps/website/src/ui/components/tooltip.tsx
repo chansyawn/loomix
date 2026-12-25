@@ -1,4 +1,6 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import { InfoIcon } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
 import { cn } from "cn";
 
 function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
@@ -65,6 +67,49 @@ function TooltipContent({
         </TooltipPrimitive.Popup>
       </TooltipPrimitive.Positioner>
     </TooltipPrimitive.Portal>
+  );
+}
+
+export function HintTooltip({
+  label,
+  content,
+  children,
+  side,
+}: {
+  label: string;
+  content: ReactNode;
+  children?: ReactNode;
+  side?: "top" | "bottom";
+}) {
+  const [open, setOpen] = useState(false);
+  const tooltipId = useId();
+  return (
+    <Tooltip open={open} onOpenChange={setOpen}>
+      <TooltipTrigger
+        type="button"
+        aria-label={label}
+        aria-describedby={open ? tooltipId : undefined}
+        closeOnClick={false}
+        onClick={(event) => {
+          const touch =
+            event.nativeEvent instanceof PointerEvent && event.nativeEvent.pointerType === "touch";
+          if (touch) event.currentTarget.focus({ preventScroll: true });
+          setOpen(touch ? !open : true);
+        }}
+        onBlur={() => setOpen(false)}
+        variant={children ? "hint" : undefined}
+        className={
+          children
+            ? "inline-flex max-w-full items-center text-start wrap-anywhere"
+            : "inline-grid size-8 shrink-0 cursor-help place-items-center rounded-full align-middle text-muted-foreground hover:text-foreground data-popup-open:text-link"
+        }
+      >
+        {children ?? <InfoIcon aria-hidden="true" className="size-4" />}
+      </TooltipTrigger>
+      <TooltipContent id={tooltipId} role="tooltip" side={side} sideOffset={8}>
+        {content}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 

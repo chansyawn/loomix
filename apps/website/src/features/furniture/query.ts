@@ -1,3 +1,4 @@
+import { seasonFilter, seasonValues } from "@/features/seasons/filter";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import { createFilterCounter } from "@/features/omnidex/filters/filter-counts";
 import { m } from "@/paraglide/messages.js";
@@ -88,6 +89,7 @@ export function queryFurniture(data: FurnitureList, view: View, search: ViewQuer
   const memberships = indexMembership(data.sets, (set) => set.componentIds);
   const rows: FurnitureRow[] = view === "items" ? data.items : data.sets;
   const groups = filterGroups(data).filter((group) => view === "items" || group.key === "rarities");
+  if (view === "items") groups.push(seasonFilter(rows));
   const query = resolveFilterQuery(groups, search);
   const matchesName = createNameMatcher(query.q);
   const counter = createFilterCounter<FilterKey>(query);
@@ -98,6 +100,7 @@ export function queryFurniture(data: FurnitureList, view: View, search: ViewQuer
     const memberSets = memberships.get(row.id);
     return counter.matches({
       rarities,
+      themeSeasons: seasonValues(row),
       categories: row.classificationTags.map((tag) => tag.value),
       sets: memberSets?.map((set) => String(set.id)) ?? [ungrouped],
       colors: filterValues(row.colors, missing),

@@ -1,3 +1,4 @@
+import { idList } from "@/features/omnidex/filters/search-fields";
 import { layoutParam } from "@/features/wiki-pages/list-page/layout";
 import { nameSort } from "@/features/wiki-pages/list-page/sort";
 import { filterId, searchTerm } from "@/features/wiki-pages/list-page/search";
@@ -9,6 +10,7 @@ export const neighborsSearchSchema = z.object({
   q: searchTerm,
   sort: nameSort.schema,
   galaxy: filterId,
+  themeSeasons: idList,
 });
 export type NeighborsSearch = z.output<typeof neighborsSearchSchema>;
 export const neighborsSearchDefaults = neighborsSearchSchema.parse({});

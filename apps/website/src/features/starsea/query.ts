@@ -1,3 +1,4 @@
+import { distinctSeasons, seasonValues } from "@/features/seasons/filter";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import type { StarseaSearch } from "./search";
@@ -27,6 +28,7 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
   const match = createNameMatcher(search.q);
   const counts = new Map<string, number>();
   const scopes = new Map<string, number>();
+  const seasonCounts = new Map<string, number>();
   const rows = islets.flatMap((islet) => {
     const byName = match(islet.name);
     const specialty = byName ? undefined : islet.specialties.find(match);
@@ -49,10 +51,22 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
       region.exploration ? "exploration" : "encounter";
     const inScope = (region: (typeof regions)[number]) =>
       !search.scope || scope(region) === search.scope;
-    const available = regions.filter(inScope);
+    // 同一星屿可能属于多个区域。先在同一条区域关系上匹配全部条件，再按星屿计数。
+    const inRegion = (region: (typeof regions)[number]) =>
+      !search.region || region.id === search.region;
+    const seasonIds = regions
+      .filter((region) => inRegion(region) && inScope(region))
+      .flatMap(seasonValues);
+    for (const id of new Set(seasonIds)) increment(seasonCounts, id);
+    const seasonal = regions.filter(
+      (region) =>
+        !search.themeSeasons.length ||
+        seasonValues(region).some((id) => search.themeSeasons.includes(id)),
+    );
+    const available = seasonal.filter(inScope);
     if (available.length) increment(counts, "");
     for (const region of available) increment(counts, String(region.id));
-    const local = regions.filter((region) => !search.region || region.id === search.region);
+    const local = seasonal.filter(inRegion);
     if (local.length) increment(scopes, "");
     for (const value of new Set(local.map(scope))) increment(scopes, value);
     const visible = local.filter(inScope);
@@ -61,6 +75,7 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
       {
         ...islet,
         regions: visible,
+        themeSeasons: distinctSeasons(visible),
         specialties: prioritize(islet.specialties, specialty),
         creatures: prioritize(islet.creatures, creature),
         neighbors: uniqueById(visible.flatMap((region) => region.neighbors)),
@@ -69,7 +84,7 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
       },
     ];
   });
-  return { rows: sortRecords(rows, search.sort), counts, scopes };
+  return { rows: sortRecords(rows, search.sort), counts, scopes, seasonCounts };
 }
 
 export type IsletResult = ReturnType<typeof filterIslets>["rows"][number];
@@ -80,7 +95,16 @@ export function groupIslets(regions: StarseaRegionSummary[], rows: IsletResult[]
       const membership = row.regions.find(({ id }) => id === region.id);
       if (!membership) return [];
       const { neighbors, exploration, matched } = membership;
-      return [{ ...row, regions: [membership], neighbors, exploration, matched }];
+      return [
+        {
+          ...row,
+          regions: [membership],
+          themeSeasons: membership.themeSeasons ?? [],
+          neighbors,
+          exploration,
+          matched,
+        },
+      ];
     });
     if (!local.length) return [];
     local.sort((first, second) => Number(second.exploration) - Number(first.exploration));
@@ -89,6 +113,22 @@ export function groupIslets(regions: StarseaRegionSummary[], rows: IsletResult[]
 }
 
 export type IsletGroup = ReturnType<typeof groupIslets>[number];
+
+export function resolveMapPosition(rows: IsletResult[], search: StarseaSearch) {
+  const next = { ...search };
+  if (next.mapRegion && !rows.some((row) => row.regions.some(({ id }) => id === next.mapRegion)))
+    delete next.mapRegion;
+  const region = next.region ?? next.mapRegion;
+  if (
+    next.islet &&
+    !rows.some(
+      (row) =>
+        row.id === next.islet && (!region || row.regions.some((entry) => entry.id === region)),
+    )
+  )
+    delete next.islet;
+  return next;
+}
 
 export function mapSelection(groups: IsletGroup[], search: StarseaSearch) {
   const requested = search.region ?? search.mapRegion;

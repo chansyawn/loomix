@@ -1,0 +1,27 @@
+import type { RewardCategory } from "@loomix/schema/catalog";
+import { m } from "@/paraglide/messages.js";
+
+export const rewardCategoryLabels = {
+  aquatic: m.reward_aquatic,
+  coastal: m.reward_coastal,
+  terrestrial: m.reward_land,
+  furniture: m.nav_furniture,
+  clothing: m.nav_clothing,
+  crop: m.reward_crops,
+  flower: m.reward_flowers,
+  dish: m.nav_dishes,
+} satisfies Record<RewardCategory, () => string>;
+export function rewardThreshold(category: RewardCategory, threshold: number) {
+  return category === "furniture" || category === "clothing"
+    ? m.collection_size({ count: threshold })
+    : m.variety_count({ count: threshold });
+}
+export const categoryAnchor = (id: number) => `category-${id}`;
+export const collectionAnchor = (id: number) => `collection-${id}`;
+export function rewardsLocation(scope: "categories" | "collections" = "collections", id?: number) {
+  return {
+    to: "/omnidex",
+    search: { view: "rewards", scope },
+    hash: id ? (scope === "categories" ? categoryAnchor(id) : collectionAnchor(id)) : undefined,
+  } as const;
+}

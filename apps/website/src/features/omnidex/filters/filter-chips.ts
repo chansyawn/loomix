@@ -6,6 +6,7 @@ import { missing } from "./search-fields";
 
 const standaloneValues = new Set([
   "rarities",
+  "themeSeasons",
   "flowerColors",
   "colors",
   "series",

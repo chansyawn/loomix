@@ -11,6 +11,7 @@ import type { FileRoutesByTo } from "@/routeTree.gen";
 import { developmentNavigation, type designPath } from "@/features/dev/navigation";
 import { omnidexNavigation } from "@/features/omnidex/list-navigation";
 import { neighborsItem } from "@/features/neighbors/navigation";
+import { seasonsItem } from "@/features/seasons/navigation";
 import { starseaItem } from "@/features/starsea/navigation";
 import { pageLocation } from "./page-location";
 import { toolsNavigation } from "./tools-navigation";
@@ -58,6 +59,7 @@ export const homeItem = {
 export const primaryNavigation: readonly NavigationItem[] = [
   homeItem,
   neighborsItem,
+  seasonsItem,
   starseaItem,
   vignettesItem,
 ] satisfies readonly NavigationItem<MenuPath>[];

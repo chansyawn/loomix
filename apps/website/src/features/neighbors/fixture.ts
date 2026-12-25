@@ -29,6 +29,8 @@ export function neighborFixture() {
   const neighbors = ["蛮蛮", "绵朵莉", "云果", "纳蕾娜"].map((name, index): Neighbor => ({
     id: index + 1,
     name,
+    keepsakes: [],
+    exclusiveRewards: null,
     bodyType: "medium",
     profile: profiles[index] ?? { englishName: null, nickname: null, birthday: null },
     images: {
@@ -153,6 +155,8 @@ export function neighborFixture() {
     items: [],
     collections: [],
     inspoBoxes: [],
+    rewardDisplays: [],
+    categoryRewards: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],

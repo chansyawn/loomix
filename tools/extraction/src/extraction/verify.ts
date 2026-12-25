@@ -27,6 +27,7 @@ import { verifyNeighborImages } from "../verify/neighbor-images.ts";
 import { verifyStarseaMaps, verifyStarseaSources } from "../verify/starsea.ts";
 import { readStarseaMaps } from "./external/starsea-maps.ts";
 import { verifyVignettes } from "../verify/vignettes.ts";
+import { verifyRewards } from "../verify/rewards.ts";
 import { verifyFlowerBreeding } from "../verify/flower-breeding.ts";
 import { verifyHairDyeing, verifyMissingDyeingGroups } from "../verify/hair-dyeing.ts";
 import { readFertilizerBlend } from "./source/fertilizer-blend/read.ts";
@@ -134,6 +135,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     observations.hairDyeing.diagnostics,
     fieldEvidence.fields,
   );
+  verifyRewards(dataset, tables, bundle.calendar);
   verifyFlowerBreeding(dataset.catalog, fieldEvidence.fields, bundle.flowerBreeding);
   verifyCollectionFields(observations.diagnostics.collection, tables);
   for (const proof of observations.detailProofs) verifyProofSources(proof, tables);

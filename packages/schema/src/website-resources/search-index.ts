@@ -38,7 +38,7 @@ export const SearchIndexSchema = z
       neighborId: IdSchema,
     }),
     record.extend({
-      kind: z.enum(["neighbor", "region", "islet", "vignette", "flowerSeries"]),
+      kind: z.enum(["neighbor", "region", "islet", "vignette", "flowerSeries", "themeSeason"]),
     }),
   ])
   .array();
@@ -55,7 +55,12 @@ export function searchAliases(
 }
 export function buildSearchIndex(dataset: Dataset): SearchRecord[] {
   const { catalog, neighbors, starsea, vignettes } = dataset;
-  const rows: SearchRecord[] = [];
+  const rows: SearchRecord[] = dataset.themeSeasons.map(({ id, name, subtitle }) => ({
+    kind: "themeSeason",
+    id,
+    name,
+    ...searchAliases(name, subtitle),
+  }));
   const { roads, decalGroups, decals } = dataset.construction;
   const patternNames = new Map<number, string>();
   for (const [kind, entries] of [

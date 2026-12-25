@@ -223,7 +223,9 @@ describe("clothing queries", () => {
     ]);
   });
   it("工具皮肤可用拼音搜索并按稀有度筛选和排序", () => {
-    expect(filterGroups(data, "toolSkins").map(({ key }) => key)).toEqual(["rarities"]);
+    expect(queryClothing(data, "toolSkins", emptyQuery()).groups.map(({ key }) => key)).toEqual([
+      "rarities",
+    ]);
     expect(
       queryClothing(data, "toolSkins", { ...emptyQuery(), q: "shuihu", sort: "rarity-desc" }).rows,
     ).toEqual([data.toolSkins[1], data.toolSkins[0]]);

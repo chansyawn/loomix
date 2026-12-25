@@ -1,3 +1,4 @@
+import type { SeasonMarks } from "@/features/seasons/relations";
 import { searchAliases } from "@loomix/schema/website-resources";
 import { createImageResolver, type ImageIndex } from "@loomix/schema/assets";
 import {
@@ -21,6 +22,7 @@ export function createOmnidexIndexes(
   catalog: Catalog,
   imageIndex: ImageIndex,
   tagIndex: GameplayTagIndex,
+  seasons?: SeasonMarks,
 ) {
   const image = createImageResolver(imageIndex);
   const listed = catalog.items.filter(hasCatalogItemDetail);
@@ -86,6 +88,7 @@ export function createOmnidexIndexes(
       return {
         id: record.id,
         name: record.name,
+        ...(seasons?.has(record.id) && { themeSeasons: seasons.get(record.id) }),
         ...searchAliases(record.name, record.scientificName),
         description: record.description,
         rarity: record.rarity,

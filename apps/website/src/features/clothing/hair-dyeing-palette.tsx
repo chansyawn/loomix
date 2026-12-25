@@ -81,6 +81,7 @@ function DyeCost({ cost }: { cost: DyeGroup["unlockCost"] }) {
   if (!cost) return <span className="text-muted-foreground">{m.not_configured()}</span>;
   return (
     <GameplayRelationItem
+      itemId={cost.id}
       name={cost.name}
       rarity={cost.rarity}
       media={cost.image}

@@ -42,7 +42,7 @@ test("房屋阶段保留共用建材和各自的图纸，独立验收核对来�
   onTestFinished(fixture.cleanup);
   const { database, audit } = extractNeighborBundle(fixture.input);
   const dataset = datasetFixture();
-  dataset.neighbors = buildNeighbors(database, () => null, []);
+  dataset.neighbors = buildNeighbors(database, [], () => null, []);
   const evidence = buildDomainEvidence(dataset, [], [], audit.records);
   for (const proof of evidence) {
     for (const source of proof.sources) source.file = `source/${source.file}`;

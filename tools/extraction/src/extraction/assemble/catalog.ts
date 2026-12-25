@@ -1,10 +1,11 @@
 import type { Catalog, InspoBox, Item } from "@loomix/schema/catalog";
 import { purchaseItemIds, recipeSlotItemIds } from "@loomix/schema/catalog";
 import type { ImageRef } from "@loomix/schema/assets";
-import type { CatalogObservation } from "../model.ts";
+import type { CatalogObservation, ClientReadRecords } from "../model.ts";
 
 export function assembleCatalog(
   observed: CatalogObservation,
+  rewards: ClientReadRecords["rewards"],
   image: (use: string | null, collection: string, id: number, field: string) => ImageRef | null,
   ingredientIds: readonly number[],
   referencedItemIds: readonly number[],
@@ -18,6 +19,13 @@ export function assembleCatalog(
       (item.kind === "reference" || item.kind === "appearanceUnlockCard") && !item.image
         ? null
         : image(item.image?.use ?? null, "catalog.items", item.id, "image");
+    if (item.kind === "lucaFruit")
+      return {
+        ...item,
+        image: art,
+        preview: image(item.preview?.use ?? null, "catalog.items", item.id, "preview"),
+        acquisitionHints: acquisitionHints("catalog.items", item.id),
+      };
     if (item.kind === "inspoCard") {
       const background = image(
         item.front.background?.use ?? null,
@@ -59,7 +67,9 @@ export function assembleCatalog(
     }
     return { ...item, image: art, acquisitionHints: acquisitionHints("catalog.items", item.id) };
   });
+  const completion = new Map(rewards.collections.map((row) => [row.id, row.completionRewards]));
   const collections = observed.collections.map((entry) => ({
+    completionRewards: completion.get(entry.id) ?? [],
     ...entry,
     image: image(entry.image?.use ?? null, "catalog.collections", entry.id, "image"),
     flowerBreeding: null,
@@ -102,6 +112,11 @@ export function assembleCatalog(
     )
     .sort((a, b) => a.id - b.id);
   return {
+    categoryRewards: rewards.categoryRewards,
+    rewardDisplays: rewards.displays.map((entry) => ({
+      ...entry,
+      image: image(entry.image?.use ?? null, "catalog.rewardDisplays", entry.id, "image"),
+    })),
     shops: observed.shops,
     purchaseOffers: observed.purchaseOffers,
     sellPrices: observed.sellPrices,

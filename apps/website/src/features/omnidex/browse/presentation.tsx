@@ -1,3 +1,4 @@
+import { BookOpenIcon, GiftIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { itemDisplayPresentation } from "../display/item-display-card";
 import { omnidexNameColumn } from "../table-columns";
@@ -6,9 +7,15 @@ import { sortOptions } from "./search";
 import { itemKindLabels } from "./kinds";
 import type { OmnidexBrowseRow } from "./data";
 
+export function omnidexTabs() {
+  return [
+    { value: "items" as const, label: m.nav_all_items(), icon: <BookOpenIcon /> },
+    { value: "rewards" as const, label: m.collection_rewards(), icon: <GiftIcon /> },
+  ];
+}
 export function omnidexListPresentation() {
   return {
-    title: m.scope_all(),
+    title: m.nav_omnidex(),
     searchLabel: m.item_search_name(),
     options: sortOptions(),
     ...itemDisplayPresentation(),

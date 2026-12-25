@@ -36,6 +36,7 @@ import type { StageLocation, StageManifest } from "../workflow/manifest.ts";
 import type { Assembly } from "./assemble/index.ts";
 import { assemble } from "./assemble/index.ts";
 import { flowerBreedingFile, parseFlowerBreeding } from "./external/flower-breeding.ts";
+import { seasonCalendarFile, readSeasonCalendar } from "./external/season-calendar.ts";
 import { starseaMapsFile } from "./external/starsea-maps.ts";
 import {
   admissionsFile,
@@ -88,6 +89,7 @@ export function readCandidate(directory: string) {
   const flowerBreeding = parseFlowerBreeding(
     fs.readFileSync(path.join(directory, "source", flowerBreedingFile)),
   );
+  const calendar = readSeasonCalendar(path.join(directory, "source"));
   const rebuilt = assemble(clientReadRecords, originals, flowerBreeding);
   assert.deepEqual(
     readJson(path.join(directory, NEIGHBOR_IMAGES_FILE)),
@@ -115,7 +117,7 @@ export function readCandidate(directory: string) {
     rebuilt.imageJobs,
     "Image jobs cover the exact reference graph",
   );
-  return { directory, clientReadRecords, originals, flowerBreeding, ...rebuilt };
+  return { directory, clientReadRecords, originals, flowerBreeding, calendar, ...rebuilt };
 }
 
 export async function readVerifiedExtraction(directory: string, expectedId?: string) {
@@ -156,13 +158,21 @@ function verifySealedContents(
   assert.equal(hashes.get(`source/${admissionsFile}`), admissions, "Frozen admissions identity");
   assert.deepEqual(
     external,
-    [flowerPath, `source/${starseaMapsFile}`].map((path) => ({ path, sha256: hashes.get(path) })),
+    [flowerPath, `source/${starseaMapsFile}`, `source/${seasonCalendarFile}`].map((path) => ({
+      path,
+      sha256: hashes.get(path),
+    })),
     "Frozen external input identity",
   );
   assert.equal(
     bundle.flowerBreeding.sha256,
     hashes.get(flowerPath),
     "Frozen external input changed during acceptance",
+  );
+  assert.equal(
+    bundle.calendar.sha256,
+    hashes.get(`source/${seasonCalendarFile}`),
+    "Frozen calendar identity",
   );
   assert.equal(bundle.dataset.context.datasetId, manifest.id, "Sealed dataset identity");
   const validation = readJson<{ passed: boolean; datasetId: string }>(

@@ -30,6 +30,7 @@ export const categoryNames = {
 export type OmnidexCategory = keyof typeof categoryNames;
 
 const categoryByKind = {
+  lucaFruit: "construction",
   roadUnlock: "construction",
   decalGroupUnlock: "construction",
   furniture: "furniture",

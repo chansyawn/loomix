@@ -5,10 +5,11 @@ import { DatasetSchema, type Dataset } from "./index.ts";
 export const datasetSections = {
   context: "Dataset identity, format version and language.",
   source: "Game version and source revisions.",
-  catalog: "Items, collections, card sets, shops, purchase offers and sell prices.",
+  catalog: "Items, collections, card sets, trades, collection rewards and display-only prizes.",
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
   construction: "Roads, decal groups and individual decals.",
-  neighbors: "Neighbor profiles and unlock conditions.",
+  neighbors: "Neighbor profiles, keepsakes, exclusive rewards and unlock conditions.",
+  themeSeasons: "Seasonal events, regional schedules, story chapters, pass benefits and rewards.",
   starsea: "Regions, islets and map icon styles.",
   vignettes: "Vignette templates and fallback items.",
   hairDyeing: "Hair dye colors and formulas.",

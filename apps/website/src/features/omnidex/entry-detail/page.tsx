@@ -1,3 +1,5 @@
+import { rewardSections } from "./reward-sections";
+import { markLocation } from "@/features/seasons/search";
 import { omnidexDetailPresentation } from "./presentation";
 import { m } from "@/paraglide/messages.js";
 import { OmnidexTitleMetadata, overviewFieldGroups } from "./overview-fields";
@@ -28,13 +30,19 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
   const { entry, model, overview, owner, quotes, sell, uses, itemRelations } = document;
   const presentation = omnidexDetailPresentation(document);
   const { classification, sections } = presentation;
-  const detailSections = [...sections];
+  const detailSections = [...sections, ...rewardSections(document.rewards, entry)];
   if (model.category === "miscellaneous")
     detailSections.push(...utilityUseSections(itemRelations?.utilityDyeing));
   const { acquisitionHints } = entry;
-  const acquisition = entry.initiallyAvailable
-    ? [m.initially_available(), ...(acquisitionHints ?? [])]
-    : (acquisitionHints ?? []);
+  const fruit =
+    model.category === "construction" && model.detail.view === "lucaFruits"
+      ? model.detail.record
+      : null;
+  const acquisition = fruit
+    ? [fruit.sourceHint, ...(fruit.source === "galaxy" ? (acquisitionHints ?? []) : [])]
+    : entry.initiallyAvailable
+      ? [m.initially_available(), ...(acquisitionHints ?? [])]
+      : (acquisitionHints ?? []);
   const acquisitionLabel = entry.memberKind
     ? entry.memberKind === "furniture"
       ? m.set_hint()
@@ -42,6 +50,16 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
     : m.acquisition();
   const fertilizer = fertilizerDetailFields(itemRelations?.fertilizer);
   const basicFields = [...outfitOwnerFields(owner), ...fertilizer.effects];
+  if (entry.themeSeasons?.length)
+    basicFields.unshift({
+      kind: "tags",
+      label: m.nav_seasons(),
+      value: entry.themeSeasons.map((mark) => ({
+        key: mark.id,
+        name: mark.name,
+        destination: markLocation(mark),
+      })),
+    });
   const { counterparts, sourceSeeds, groups: memberGroups } = model.memberRelations;
   addRelationField(
     basicFields,

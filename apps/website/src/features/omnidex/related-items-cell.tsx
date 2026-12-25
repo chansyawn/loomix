@@ -27,6 +27,7 @@ export function RelatedItemsCell({
           <GameplayRelationItem
             layout={mode === "expanded" ? "row" : "inline"}
             lines={mode === "expanded" ? "all" : mode === "preview" ? 1 : 2}
+            itemId={item.id}
             name={item.name}
             rarity={item.rarity}
             media={cardFaceMedia(item.image, item.card?.face)}

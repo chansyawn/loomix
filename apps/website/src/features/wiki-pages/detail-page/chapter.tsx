@@ -1,4 +1,6 @@
-import { Link, type LinkComponentProps } from "@tanstack/react-router";
+import type { LinkComponentProps } from "@tanstack/react-router";
+import { ChevronRightIcon } from "lucide-react";
+import { EntryLink } from "@/features/entry-relations/links";
 import type { ReactNode } from "react";
 import { DetailBlock } from "./detail-block";
 
@@ -53,7 +55,12 @@ export function DetailChapter({
         contentId={contentId}
         heading={
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
-            <h2 id={headingId} className="min-w-0 type-section wrap-anywhere">
+            <h2
+              id={headingId}
+              tabIndex={-1}
+              data-anchor-highlight=""
+              className="min-w-0 type-section wrap-anywhere"
+            >
               <span className="journal-marker">{title}</span>
               {count !== undefined && (
                 <span
@@ -66,12 +73,10 @@ export function DetailChapter({
             </h2>
             {hint}
             {link && (
-              <Link
-                {...link.destination}
-                className="ms-auto inline-flex min-h-8 max-w-full items-center inline-link type-body wrap-anywhere"
-              >
+              <EntryLink {...link.destination} className="ms-auto chapter-link">
                 {link.label}
-              </Link>
+                <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0" />
+              </EntryLink>
             )}
           </div>
         }

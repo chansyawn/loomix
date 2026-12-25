@@ -6,7 +6,7 @@ import { ItemDisplayCard } from "../display/item-display-card";
 import { OmnidexResults } from "../list";
 import { itemKindLabels } from "./kinds";
 import type { OmnidexBrowse } from "./data";
-import { omnidexColumns, omnidexListPresentation } from "./presentation";
+import { omnidexColumns, omnidexListPresentation, omnidexTabs } from "./presentation";
 import { queryOmnidex } from "./query";
 import { emptyQuery, type OmnidexSearch } from "./search";
 
@@ -23,7 +23,13 @@ export function OmnidexPage({
   const { query } = result;
   const presentation = omnidexListPresentation();
   return (
-    <ListPage layout={query.layout} title={presentation.title}>
+    <ListPage
+      layout={query.layout}
+      title={presentation.title}
+      tabs={omnidexTabs()}
+      view={query.view}
+      onViewChange={(view) => void onSearchChange({ ...emptyQuery(), view })}
+    >
       <OmnidexResults
         presentation={presentation}
         label={presentation.title}

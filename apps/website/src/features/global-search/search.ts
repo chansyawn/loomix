@@ -7,11 +7,20 @@ import { omnidexCategory, categoryNames } from "@/features/omnidex/category";
 import { collectionLabels } from "@/features/omnidex/collection-labels";
 import { omnidexCardChapters } from "@/features/omnidex/entry-location";
 
-export const scopes = ["all", "omnidex", "neighbors", "starsea", "vignettes", "tools"] as const;
+export const scopes = [
+  "all",
+  "omnidex",
+  "neighbors",
+  "seasons",
+  "starsea",
+  "vignettes",
+  "tools",
+] as const;
 export const scopeLabels = {
   all: m.scope_all,
   omnidex: m.nav_omnidex,
   neighbors: m.nav_neighbors,
+  seasons: m.nav_seasons,
   starsea: m.nav_starsea,
   vignettes: m.nav_vignettes,
   tools: m.scope_tools,
@@ -26,6 +35,7 @@ const kinds = {
   decal: ["omnidex", m.construction_decals],
   blueprint: ["omnidex", m.neighbor_house_blueprint],
   neighbor: ["neighbors", m.nav_neighbors],
+  themeSeason: ["seasons", m.nav_seasons],
   region: ["starsea", m.search_region],
   islet: ["starsea", m.search_islet],
   vignette: ["vignettes", m.nav_vignettes],

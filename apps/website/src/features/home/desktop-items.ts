@@ -1,4 +1,5 @@
 import { neighborsItem } from "@/features/neighbors/navigation";
+import { seasonsItem } from "@/features/seasons/navigation";
 import { starseaItem } from "@/features/starsea/navigation";
 import { vignettesItem } from "@/features/vignettes/navigation";
 import { omnidexItem, omnidexNavigation } from "@/features/omnidex/list-navigation";
@@ -8,6 +9,7 @@ import { appArtwork } from "@/features/site-shell/app-artwork";
 const entries = [
   omnidexItem,
   neighborsItem,
+  seasonsItem,
   starseaItem,
   vignettesItem,
   ...toolsNavigation.items.filter((item) => item.to !== shopsItem.to),

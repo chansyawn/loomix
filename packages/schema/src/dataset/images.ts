@@ -5,7 +5,13 @@ import type { Dataset } from "./index.ts";
 export function referencedImages(
   dataset: Pick<
     Dataset,
-    "catalog" | "neighbors" | "starsea" | "vignettes" | "hairDyeing" | "construction"
+    | "catalog"
+    | "neighbors"
+    | "starsea"
+    | "vignettes"
+    | "hairDyeing"
+    | "construction"
+    | "themeSeasons"
   >,
 ): ImageRef[] {
   const images = new Map<string, ImageRef>();

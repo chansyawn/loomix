@@ -4,7 +4,9 @@ import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
 import { ListResults } from "@/features/wiki-pages/list-page/results";
 import { ListEmpty } from "@/features/wiki-pages/list-page/states";
 import { nameSort, listControls } from "@/features/wiki-pages/list-page/sort";
-import { filterIslets, groupIslets } from "./query";
+import { listFilterChips } from "@/features/omnidex/filters/filter-chips";
+import { seasonFilter } from "@/features/seasons/filter";
+import { type filterIslets, groupIslets } from "./query";
 import { isletScopes, StarseaFilters } from "./filters";
 import { starseaSearchDefaults, type StarseaSearch } from "./search";
 import type { StarseaList } from "./view";
@@ -14,16 +16,26 @@ import { MapResults } from "./map-results";
 
 export function StarseaListPage({
   data,
+  result,
   search,
   onChange,
   onLocate,
 }: {
   data: StarseaList;
+  result: ReturnType<typeof filterIslets>;
   search: StarseaSearch;
   onChange: (patch: Partial<StarseaSearch>, replace?: boolean) => void;
   onLocate: (region: number, islet?: number) => void;
 }) {
-  const { rows, counts, scopes } = filterIslets(data.islets, search);
+  const { rows, counts, scopes, seasonCounts } = result;
+  const group = seasonFilter(data.regions);
+  const seasons = {
+    ...group,
+    options: group.options.map((option) => ({
+      ...option,
+      count: seasonCounts.get(option.value) ?? 0,
+    })),
+  };
   const { toolbar, grid } = starseaListPresentation();
   const { layout } = search;
   const { sort, sorting, clear, clearFilters } = listControls(
@@ -34,7 +46,9 @@ export function StarseaListPage({
   );
   const region = data.regions.find(({ id }) => id === search.region);
   const scope = isletScopes().find(({ value }) => value === search.scope);
-  const chips = [];
+  const chips = listFilterChips([seasons], search, (_key, themeSeasons) =>
+    onChange({ themeSeasons }),
+  );
   if (region)
     chips.push({ key: "region", label: region.name, remove: () => onChange({ region: null }) });
   if (scope)
@@ -59,6 +73,7 @@ export function StarseaListPage({
             regions={data.regions}
             counts={counts}
             scopes={scopes}
+            seasons={seasons}
             onChange={onChange}
           />
         }

@@ -46,6 +46,8 @@ export function assemble(
     if (collection === "catalog.collections") ownerKind = "collection";
     else if (collection === "catalog.inspoBoxes") ownerKind = "inspoBox";
     else if (collection === "neighbors.neighbors") ownerKind = "neighbor";
+    else if (collection === "themeSeasons") ownerKind = "themeSeason";
+    else if (collection === "catalog.rewardDisplays") ownerKind = "rewardDisplay";
     else if (collection === "starsea.regions") ownerKind = "starseaRegion";
     else if (collection === "starsea.islets") ownerKind = "starseaIslet";
     else if (collection === "starsea.iconStyles") ownerKind = "starseaIconStyle";
@@ -87,6 +89,7 @@ export function assemble(
   const acquisitionProofs: FieldEvidence[] = [];
   const clientCatalog = assembleCatalog(
     observations.catalog,
+    observations.rewards,
     image,
     observations.ingredientItemIds,
     [
@@ -104,6 +107,7 @@ export function assemble(
   const { catalog, fields: flowerProofs } = assembleFlowerBreeding(clientCatalog, flowerBreeding);
   const neighbors = buildNeighbors(
     observations.neighbors,
+    observations.rewards.neighbors,
     (use, id, fieldPath) => image(use, "neighbors.neighbors", id, fieldPath),
     observations.additionalImages.map((entry) => {
       const result = image(
@@ -155,6 +159,22 @@ export function assemble(
     source: observations.source,
     gameplayTags: observations.gameplayTags,
     conceptIcons,
+    themeSeasons: observations.rewards.data.map((season) => ({
+      ...season,
+      image: image(season.image?.use ?? null, "themeSeasons", season.id, "image"),
+      volumes: season.volumes.map((volume, i) => ({
+        ...volume,
+        chapters: volume.chapters.map((chapter, j) => ({
+          ...chapter,
+          cover: image(
+            chapter.cover?.use ?? null,
+            "themeSeasons",
+            season.id,
+            `volumes.${i}.chapters.${j}.cover`,
+          ),
+        })),
+      })),
+    })),
     catalog,
     neighbors,
     starsea: {
@@ -230,6 +250,7 @@ export function assemble(
       observations.neighborProofs,
     ),
     ...plantingDomainEvidence(observations.plantProofs, dataset),
+    ...observations.rewards.proofs,
     ...observations.starsea.proofs,
     ...observations.construction.proofs,
     ...observations.hairDyeing.proofs,

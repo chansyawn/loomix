@@ -74,6 +74,7 @@ export function addRelationField(
 export function omnidexRelationEntry(item: RelatedEntry): DetailEntry {
   return {
     key: item.id,
+    itemId: item.id,
     name: item.name,
     image: item.image,
     rarity: item.rarity,

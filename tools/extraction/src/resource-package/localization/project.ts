@@ -95,6 +95,13 @@ export function createDatasetProjection(
     }
     for (const item of result.catalog.items) {
       name("catalog.items", item);
+      if (item.kind === "lucaFruit") {
+        for (const key of ["positionName", "sourceHint"] as const)
+          item[key] = required(
+            field("catalog.items", item.id, key, item[key]),
+            `catalog.items/${item.id}/${key}`,
+          );
+      }
       if ("acquisitionHints" in item)
         item.acquisitionHints = localizedHints("catalog.items", item.id, item.acquisitionHints);
       if (item.kind === "neighborOutfit" && item.description) {
@@ -115,6 +122,31 @@ export function createDatasetProjection(
           missingDescriptions.push(item.id);
         }
       }
+    }
+    for (const display of result.catalog.rewardDisplays) {
+      name("catalog.rewardDisplays", display);
+      if (display.description)
+        display.description = required(
+          field("catalog.rewardDisplays", display.id, "description", display.description),
+          `catalog.rewardDisplays/${display.id}/description`,
+        );
+    }
+    for (const season of result.themeSeasons) {
+      const localize = (path: string, original: string) =>
+        required(
+          field("themeSeasons", season.id, path, original),
+          `themeSeasons/${season.id}/${path}`,
+        );
+      for (const key of ["name", "subtitle", "passDescription"] as const)
+        season[key] = localize(key, season[key]);
+      season.volumes.forEach((volume, i) => {
+        for (const key of ["name", "summary"] as const) {
+          volume[key] = localize(`volumes.${i}.${key}`, volume[key]);
+          volume.chapters.forEach((chapter, j) => {
+            chapter[key] = localize(`volumes.${i}.chapters.${j}.${key}`, chapter[key]);
+          });
+        }
+      });
     }
     projectCatalog(result, locale);
     for (const key of ["roads", "decalGroups", "decals"] as const)

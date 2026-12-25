@@ -1,3 +1,4 @@
+import type { SeasonMarks } from "@/features/seasons/relations";
 import { searchAliases } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import type { ConceptImage } from "@/features/omnidex/data/concept-images";
@@ -116,6 +117,7 @@ export function toNeighborsView(
   gameplayTags: GameplayTags,
   icons: ReadonlyMap<number, ConceptImage | null> = new Map(),
   publicTagIds?: ReadonlySet<number>,
+  seasons?: SeasonMarks,
 ) {
   const listedItems = indexListedItems(catalog.items);
   const image = createImageResolver(imageIndex);
@@ -154,6 +156,7 @@ export function toNeighborsView(
     return {
       id: neighbor.id,
       name: neighbor.name,
+      ...(seasons?.has(neighbor.id) && { themeSeasons: seasons.get(neighbor.id) }),
       ...searchAliases(neighbor.name, neighbor.profile.nickname, neighbor.profile.englishName),
       bodyType: neighbor.bodyType ? bodyTypes[neighbor.bodyType] : null,
       stars,
@@ -216,7 +219,7 @@ export function toNeighborsView(
 export type NeighborDetail = ReturnType<typeof toNeighborsView>["neighbors"][number];
 export type NeighborSummary = Pick<
   NeighborDetail,
-  "id" | "name" | "aliases" | "stars" | "galaxies" | "portrait"
+  "id" | "name" | "aliases" | "stars" | "galaxies" | "portrait" | "themeSeasons"
 >;
 export type NeighborsData = {
   neighbors: NeighborSummary[];
@@ -228,7 +231,8 @@ export function projectNeighborList({
   galaxies,
 }: ReturnType<typeof toNeighborsView>): NeighborsData {
   return {
-    neighbors: neighbors.map(({ id, name, aliases, stars, galaxies, portrait }) => ({
+    neighbors: neighbors.map(({ id, name, aliases, stars, galaxies, portrait, themeSeasons }) => ({
+      ...(themeSeasons && { themeSeasons }),
       id,
       name,
       aliases,

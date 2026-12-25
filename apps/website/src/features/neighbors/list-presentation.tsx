@@ -1,3 +1,4 @@
+import { SeasonMarked } from "@/features/seasons/marks";
 import { m } from "@/paraglide/messages.js";
 import { NameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import { portraitCardPresentation } from "@/features/wiki-pages/list-page/portrait-card";
@@ -27,12 +28,14 @@ export function neighborColumns(
       header: m.nav_neighbors(),
       width: "name",
       cell: (neighbor) => (
-        <GameplayRelationItem
-          layout="primary"
-          name={neighbor.name}
-          media={neighbor.portrait?.image ?? null}
-          destination={{ to: "/neighbors/$id", params: { id: String(neighbor.id) } }}
-        />
+        <SeasonMarked table themeSeasons={neighbor.themeSeasons}>
+          <GameplayRelationItem
+            layout="primary"
+            name={neighbor.name}
+            media={neighbor.portrait?.image ?? null}
+            destination={{ to: "/neighbors/$id", params: { id: String(neighbor.id) } }}
+          />
+        </SeasonMarked>
       ),
       skeleton: <NameCellSkeleton />,
     },

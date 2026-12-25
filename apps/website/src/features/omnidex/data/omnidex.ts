@@ -1,3 +1,4 @@
+import type { SeasonMarks } from "@/features/seasons/relations";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
   hasCatalogItemDetail,
@@ -20,10 +21,10 @@ export function createOmnidexIndex(
   catalog: Catalog,
   imageIndex: ImageIndex,
   gameplayTags: GameplayTags,
-  options: { publicTagIds?: ReadonlySet<number> } = {},
+  options: { publicTagIds?: ReadonlySet<number>; seasons?: SeasonMarks } = {},
 ) {
   const tagIndex = createGameplayTagIndex(gameplayTags.tags, options.publicTagIds);
-  const indexes = createOmnidexIndexes(catalog, imageIndex, tagIndex);
+  const indexes = createOmnidexIndexes(catalog, imageIndex, tagIndex, options.seasons);
   const { image, base, listed } = indexes;
   const browseItems = catalog.items.filter(isListedItem).sort((left, right) => left.id - right.id);
   const row = (record: ListedEntry) => ({

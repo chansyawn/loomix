@@ -3,6 +3,8 @@ import {
   ListChoiceSelect,
   ListChoiceToggle,
 } from "@/features/wiki-pages/list-page/choice-filter";
+import type { FilterGroup } from "@/features/omnidex/filters/filter-types";
+import { SeasonMenuGroup } from "@/features/seasons/filter-menu";
 import { ListFilterButton } from "@/features/wiki-pages/list-page/filter-button";
 import { m } from "@/paraglide/messages.js";
 import {
@@ -25,12 +27,14 @@ export function StarseaFilters({
   regions = [],
   counts,
   scopes,
+  seasons,
   onChange,
 }: {
   search: StarseaSearch;
   regions?: StarseaRegionSummary[];
   counts?: ReadonlyMap<string, number>;
   scopes?: ReadonlyMap<string, number>;
+  seasons?: FilterGroup<"themeSeasons">;
   onChange?: (patch: Partial<StarseaSearch>) => void;
 }) {
   const region = {
@@ -64,8 +68,8 @@ export function StarseaFilters({
           disabled={!onChange}
           render={
             <ListFilterButton
-              className="@3xl/toolbar:hidden"
-              count={Number(!!search.region) + Number(!!search.scope)}
+              className={seasons?.options.length ? undefined : "@3xl/toolbar:hidden"}
+              count={Number(!!search.region) + Number(!!search.scope) + search.themeSeasons.length}
             />
           }
         />
@@ -73,6 +77,16 @@ export function StarseaFilters({
           <ListChoiceMenuGroup {...region} />
           <DropdownMenuSeparator />
           <ListChoiceMenuGroup {...scope} />
+          {!!seasons?.options.length && (
+            <>
+              <DropdownMenuSeparator />
+              <SeasonMenuGroup
+                group={seasons}
+                selected={search.themeSeasons}
+                onChange={(themeSeasons) => onChange?.({ themeSeasons })}
+              />
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </>

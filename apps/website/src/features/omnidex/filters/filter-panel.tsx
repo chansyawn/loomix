@@ -180,6 +180,16 @@ function FilterOptions<K extends string>({
   );
 }
 
+function FilterAccordion({ initial, children }: { initial: string[]; children: ReactNode }) {
+  // 每次打开时根据已选条件展开，面板内勾选或清除条件时保留手动展开状态。
+  const [defaultValue] = useState(initial);
+  return (
+    <Accordion multiple defaultValue={defaultValue}>
+      {children}
+    </Accordion>
+  );
+}
+
 export function FilterPanel<K extends string>({
   title,
   groups,
@@ -212,7 +222,7 @@ export function FilterPanel<K extends string>({
         </SheetHeader>
         <SheetBody className="scrollbar-gutter-stable">
           {children}
-          <Accordion multiple defaultValue={initialGroups.map((group) => group.key)}>
+          <FilterAccordion initial={initialGroups.map((group) => group.key)}>
             {groups.map((group) => (
               <FilterOptions
                 key={group.key}
@@ -222,7 +232,7 @@ export function FilterPanel<K extends string>({
                 onChange={(values) => onFilter(group.key, values)}
               />
             ))}
-          </Accordion>
+          </FilterAccordion>
         </SheetBody>
         <SheetFooter className="flex-row items-center">
           <Button

@@ -7,6 +7,7 @@
     "./gameplay-tags": "./src/gameplay-tags/index.ts",
     "./catalog": "./src/catalog/index.ts",
     "./neighbors": "./src/neighbors/index.ts",
+    "./seasons": "./src/seasons/index.ts",
     "./starsea": "./src/starsea/index.ts",
     "./vignettes": "./src/vignettes/index.ts",
     "./fertilizer-blend": "./src/fertilizer-blend/index.ts",

@@ -18,6 +18,7 @@ import {
   decodeView,
   SearchIndexSchema,
   searchIndexFile,
+  type WebsiteViewLocale,
   shopSlugs,
   viewFile,
   type WebsiteFileDigest,
@@ -76,23 +77,38 @@ async function indexSource(resources: ResourceConfig) {
   return { files, manifest, publishedAt, read, readBytes };
 }
 
-async function languageIndex(
-  { files, manifest, read }: Awaited<ReturnType<typeof indexSource>>,
-  locale: Locale,
+type IndexSource = Awaited<ReturnType<typeof indexSource>>;
+
+async function searchRecords(
+  { manifest, read }: IndexSource,
+  language: WebsiteViewLocale = manifest.locale,
 ) {
+  const index = await read(searchIndexFile(language), manifest.languages[language].searchIndex);
+  return SearchIndexSchema.parse(index);
+}
+
+// 奖励、材料和商店等投影共用物品 ID。只向页面提供道具的 ID，避免为每个图文引用重复传输类型。
+function utilityItemIds(records: Awaited<ReturnType<typeof searchRecords>>) {
+  return records.flatMap((record) =>
+    record.kind === "item" && record.itemKind === "utilityItem" ? [record.id] : [],
+  );
+}
+
+async function languageIndex(source: IndexSource, locale: Locale) {
+  const { files, read } = source;
   const language = resourceLocale(locale);
   // 所有商店视图包含同一份可见商店列表，选取传输量最小的一份。
   const shops = Object.values(shopSlugs).map((slug) => `shops/${slug}` as const);
   const candidates = shops.map((view) => ({ view, file: files.get(viewFile(language, view))! }));
   const { view, file } = candidates.sort((left, right) => left.file.bytes - right.file.bytes)[0]!;
   const [index, document] = await Promise.all([
-    read(searchIndexFile(language), manifest.languages[language].searchIndex),
+    searchRecords(source, language),
     read(file.path, file),
   ]);
   const { visibleShops } = shopList.parse(decodeView(document, language, view).data);
   const shopPaths = visibleShops.map(({ id }) => shopCanonicalPath(id));
-  const urls = sitemapLocations(locale, SearchIndexSchema.parse(index), shopPaths);
-  return { locale, shopPaths, xml: sitemapXml(urls) };
+  const urls = sitemapLocations(locale, index, shopPaths);
+  return { locale, shopPaths, xml: sitemapXml(urls), utilityItemIds: utilityItemIds(index) };
 }
 
 const sitemapPath = (locale: Locale) => `${localePrefix(locale)}/sitemap.xml`;
@@ -105,7 +121,7 @@ async function searchImages(
     read(datasetFile(manifest.locale), manifest.languages[manifest.locale].dataset),
     read(WEBSITE_IMAGE_INDEX_FILE, manifest.imageIndex),
   ]);
-  const { catalog, neighbors, construction, starsea, vignettes } =
+  const { catalog, neighbors, construction, starsea, vignettes, themeSeasons } =
     WebsiteDatasetSchema.parse(dataset);
   const imageIndex = parseImageIndex(images);
   const resolve = createImageResolver(imageIndex);
@@ -114,6 +130,7 @@ async function searchImages(
     const file = resolve(image);
     if (file) files[`${kind}/${id}`] = file;
   }
+  for (const season of themeSeasons) add("themeSeason", season.id, season.image);
   for (const item of catalog.items) add("item", item.id, item.image);
   for (const series of catalog.collections) {
     const cover =
@@ -177,7 +194,17 @@ export function siteIndex(
   let pendingImages: Promise<string> | undefined;
   return {
     name: "website-site-index",
-    config: () => ({ define: { __SEARCH_IMAGES_URL__: JSON.stringify(imagePath) } }),
+    async config(_, { mode }) {
+      const ids =
+        indexes?.pages[0]?.utilityItemIds ??
+        (mode === "test" ? [] : utilityItemIds(await searchRecords(await indexSource(resources))));
+      return {
+        define: {
+          __SEARCH_IMAGES_URL__: JSON.stringify(imagePath),
+          __UTILITY_ITEM_IDS__: JSON.stringify(ids),
+        },
+      };
+    },
     generateBundle() {
       if (this.environment.name !== "client" || !indexes) return;
       this.emitFile({ type: "asset", fileName: imagePath.slice(1), source: indexes.images });

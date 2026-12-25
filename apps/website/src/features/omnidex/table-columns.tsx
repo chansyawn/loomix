@@ -1,13 +1,15 @@
+import { SeasonMarked } from "@/features/seasons/marks";
 import { m } from "@/paraglide/messages.js";
 import type { EntryLink } from "@/features/entry-relations/links";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
 import { NameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import type { ListColumn } from "@/features/wiki-pages/list-page/table-columns";
+import type { SeasonTagged } from "@/features/seasons/relations";
 import type { EntrySummary } from "./data/entry";
 import { itemLocation, type ItemDestination } from "./entry-location";
 
-type OmnidexNameRecord = ItemDestination & EntrySummary;
+type OmnidexNameRecord = ItemDestination & EntrySummary & SeasonTagged;
 type OmnidexNameLocation = React.ComponentProps<typeof EntryLink>;
 
 export function OmnidexNameCell({
@@ -24,17 +26,20 @@ export function OmnidexNameCell({
   image?: string | null;
 }) {
   return (
-    <GameplayRelationItem
-      layout="primary"
-      thumbnailSize={
-        "kind" in record && record.kind === "decalGroupUnlock" ? "wide" : thumbnailSize
-      }
-      name={record.name}
-      note={note}
-      media={cardFaceMedia(image, record.card?.face)}
-      rarity={record.rarity}
-      destination={location ?? undefined}
-    />
+    <SeasonMarked table themeSeasons={record.themeSeasons}>
+      <GameplayRelationItem
+        itemId={record.id}
+        layout="primary"
+        thumbnailSize={
+          "kind" in record && record.kind === "decalGroupUnlock" ? "wide" : thumbnailSize
+        }
+        name={record.name}
+        note={note}
+        media={cardFaceMedia(image, record.card?.face)}
+        rarity={record.rarity}
+        destination={location ?? undefined}
+      />
+    </SeasonMarked>
   );
 }
 

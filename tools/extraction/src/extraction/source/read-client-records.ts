@@ -27,6 +27,8 @@ import { readGlennsShopUi } from "./catalog/purchases/glenns-ui.ts";
 import { readCraftingRecipes } from "./catalog/crafting/read.ts";
 import { isPlaceholderIcon } from "./catalog/card-display.ts";
 import { DATASET_FORMAT_VERSION } from "@loomix/schema/common";
+import { readSeasonRewards } from "./seasons/read.ts";
+import { readSeasonCalendar } from "../external/season-calendar.ts";
 import { readStarsea, starseaItemIds } from "./starsea/read.ts";
 import { readStarseaMaps } from "../external/starsea-maps.ts";
 import { readVignetteDiscovery } from "./vignettes/inputs.ts";
@@ -301,6 +303,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     source: { ...catalogSource, manifestId: profile.manifestId },
     gameplayTags: { tags: context.gameplayTags.tags.map(({ enumName: _enumName, ...tag }) => tag) },
     catalog: catalog.catalog,
+    rewards: readSeasonRewards(context.tables, catalog.catalog, images, readSeasonCalendar(source)),
     construction: catalog.construction,
     purchaseProofs: purchases.proofs,
     sellProofs: selling.proofs,

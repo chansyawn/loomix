@@ -9,6 +9,7 @@ import { validateCatalog } from "../catalog/validate.ts";
 import { createIssueCollector } from "../common/identity.ts";
 import type { ValidationIssue } from "../common/identity.ts";
 import { GiftLevelSchema } from "../neighbors/index.ts";
+import { validateRewards } from "./rewards.ts";
 import { validateStarsea } from "../starsea/validate.ts";
 import { validateVignettes } from "../vignettes/validate.ts";
 import { fertilizerBlendItemIds } from "../fertilizer-blend/index.ts";
@@ -52,6 +53,7 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
   issues.push(...validateVignettes(dataset.vignettes, items, tags, neighborIds));
   issues.push(...validateHairDyeing(dataset.hairDyeing, items));
   const utilityUses = new Set(catalog.purchaseOffers.map(({ currencyItemId }) => currencyItemId));
+  issues.push(...validateRewards(dataset, items, utilityUses));
   for (const { unlock } of dataset.hairDyeing.colorGroups) {
     if (unlock.unlockCost) utilityUses.add(unlock.unlockCost.itemId);
     if (unlock.dyeCost) utilityUses.add(unlock.dyeCost.itemId);

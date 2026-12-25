@@ -1,3 +1,4 @@
+import { SeasonTags } from "@/features/seasons/marks";
 import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon, MapIcon } from "lucide-react";
 import { EntryLink } from "@/features/entry-relations/links";
@@ -25,6 +26,7 @@ export function IsletPreview({ islet, single }: { islet: IsletResult; single: bo
           <h2 aria-live="polite" className="min-w-0 type-title wrap-anywhere">
             {islet.name}
           </h2>
+          <SeasonTags themeSeasons={islet.themeSeasons} />
           <EntryLink
             to="/islets/$id"
             params={{ id: String(islet.id) }}

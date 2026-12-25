@@ -36,12 +36,6 @@
 }
 
 @utility link-label {
-  :where(ul:has(> li > [data-static-entry], > li > * > [data-static-entry]))
-    > li
-    &:is(a[href], a[href] *) {
-    @apply link-underline;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     transition:
       color 120ms,
@@ -67,6 +61,35 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+@utility chapter-link {
+  @apply inline-flex min-h-8 max-w-full items-center gap-1 rounded-sm link-label type-body wrap-anywhere focus-visible:control-focus;
+}
+
+@layer components {
+  :where(
+      ul:has(> li > [data-static-entry], > li > * > [data-static-entry]),
+      [data-entry-list]:has([data-static-entry])
+    )
+    :is(a[data-image-entry], a[data-slot="badge"]) {
+    &:where([data-slot="badge"]),
+    & .link-label {
+      color: color-mix(in srgb, var(--link) 75%, var(--foreground));
+    }
+
+    &::after {
+      content: "";
+      flex: none;
+      width: 0.36em;
+      height: 0.36em;
+      margin-inline-end: 0.12em;
+      color: var(--link);
+      border-block-start: 1.5px solid;
+      border-inline-end: 1.5px solid;
+      transform: rotate(45deg);
+    }
+  }
 }
 
 @utility inline-link {

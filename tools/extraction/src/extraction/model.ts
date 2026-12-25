@@ -11,6 +11,7 @@ import type { CollectionEvidence } from "./source/catalog/collection/evidence.ts
 import type { PlantExclusion } from "./source/catalog/plants/read.ts";
 import type { NeighborEvidence } from "./source/neighbors/types.ts";
 import type { CollectionObservations } from "./schema.ts";
+import type { readSeasonRewards } from "./source/seasons/read.ts";
 import type { readStarsea } from "./source/starsea/read.ts";
 import type { readVignettes } from "./source/vignettes/read.ts";
 import type { FertilizerBlendObservation } from "./source/fertilizer-blend/read.ts";
@@ -34,8 +35,11 @@ export type ObservedItemOf<Kind extends ObservedItem["kind"]> = Extract<
   { kind: Kind }
 >;
 export type CatalogObservation = WithImageUses<
-  Omit<Catalog, "collections" | "items"> & {
-    collections: Omit<Catalog["collections"][number], "flowerBreeding" | "acquisitionHints">[];
+  Omit<Catalog, "collections" | "items" | "categoryRewards" | "rewardDisplays"> & {
+    collections: Omit<
+      Catalog["collections"][number],
+      "flowerBreeding" | "acquisitionHints" | "completionRewards"
+    >[];
   }
 > & { items: ObservedItem[] };
 
@@ -59,6 +63,7 @@ export interface ClientReadRecords {
   ingredientItemIds: number[];
   neighbors: NeighborDatabase;
   starsea: ReturnType<typeof readStarsea>;
+  rewards: ReturnType<typeof readSeasonRewards>;
   additionalImages: { category: string; neighborId: number; use: string }[];
   imageNeeds: ImageNeed[];
   imageObjects: ImageObject[];

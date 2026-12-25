@@ -10,7 +10,14 @@ import {
 export { missing, ungrouped } from "@/features/omnidex/filters/search-fields";
 import { z } from "zod";
 
-export const filterKeys = ["categories", "colors", "materialTagIds", "rarities", "sets"] as const;
+export const filterKeys = [
+  "categories",
+  "colors",
+  "materialTagIds",
+  "rarities",
+  "themeSeasons",
+  "sets",
+] as const;
 export type FilterKey = (typeof filterKeys)[number];
 
 const itemSort = defineSort("name", "rarity", "size");
@@ -21,6 +28,7 @@ const viewQuerySchema = z.object({
   sort: itemSort.schema,
   categories: idList,
   rarities: rarityList,
+  themeSeasons: idList,
   sets: membershipList,
   colors: optionalIdList,
   materialTagIds: optionalIdList,

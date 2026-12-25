@@ -15,6 +15,7 @@ export const filterKeys = [
   "categories",
   "regions",
   "habitats",
+  "themeSeasons",
   "seasons",
   "times",
   "weather",
@@ -34,6 +35,7 @@ const viewQuerySchema = z.object({
   categories: idList,
   regions: filterList(/^Codex_Galaxy_\w+$/, missing),
   habitats: filterList(/^CHabitat_Habitat_\w+$/, missing),
+  themeSeasons: idList,
   seasons: filterList(/^(Spring|Summer|Autumn|Winter|AllSeason)$/, missing),
   times: filterList(/^Codex_Time_(All|Day|Night)$/, missing),
   weather: filterList(/^WeatherMode_(All|Rain|Snow|Sunny)$/, missing),
@@ -45,7 +47,7 @@ export function emptyQuery(): ViewQuery {
   return viewQuerySchema.parse({});
 }
 const seriesQuerySchema = viewQuerySchema
-  .pick({ q: true, sort: true, rarities: true })
+  .pick({ q: true, sort: true, rarities: true, themeSeasons: true })
   .extend({ sort: collectionSort.schema });
 export const creaturesSearchSchema = viewSearch({
   items: viewQuerySchema,

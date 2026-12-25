@@ -2,6 +2,7 @@ import { usePageView } from "@/features/resources/page-view";
 import { listNavigation } from "@/features/wiki-pages/list-page/layout";
 import { createFileRoute } from "@tanstack/react-router";
 import { loadStarseaList } from "@/features/starsea/data";
+import { filterIslets, resolveMapPosition } from "@/features/starsea/query";
 import { StarseaListPage } from "@/features/starsea/list-page";
 import {
   resolveStarseaSearch,
@@ -25,11 +26,14 @@ export const Route = createFileRoute("/starsea")({
 
 function StarseaRoute() {
   const data = usePageView(Route.useLoaderData());
-  const search = resolveStarseaSearch(data, Route.useSearch());
+  const input = resolveStarseaSearch(data, Route.useSearch());
+  const result = filterIslets(data.islets, input);
+  const search = resolveMapPosition(result.rows, input);
   const navigate = Route.useNavigate();
   return (
     <StarseaListPage
       data={data}
+      result={result}
       search={search}
       onChange={(patch, replace) =>
         void navigate(listNavigation(search, updateStarseaSearch(search, patch), replace))

@@ -25,6 +25,7 @@ function PlacementItem({ item, quantity }: { item: DisplayItem; quantity?: numbe
   const destination = relatedItemLocation(item);
   return (
     <GameplayRelationItem
+      itemId={item.id}
       name={item.name}
       rarity={item.rarity}
       media={cardFaceMedia(item.image, item.card?.face)}

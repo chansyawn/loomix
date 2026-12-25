@@ -5,7 +5,7 @@ import { purchasePriceSummary } from "@/features/omnidex/data/purchase-quotes";
 import { loadPageView } from "@/features/resources/page-view";
 
 type Construction = Dataset["construction"];
-export type ConstructionView = "roads" | "decalGroups";
+export type ConstructionView = "roads" | "decalGroups" | "lucaFruits";
 
 export function withDecalCovers(catalog: Catalog, groups: Construction["decalGroups"]): Catalog {
   const covers = new Map(groups.map(({ unlockItemId, image }) => [unlockItemId, image]));
@@ -18,7 +18,7 @@ export function withDecalCovers(catalog: Catalog, groups: Construction["decalGro
 }
 
 export function projectConstruction(data: Construction, index: OmnidexIndex) {
-  function entries(view: ConstructionView) {
+  function entries(view: Exclude<ConstructionView, "lucaFruits">) {
     return data[view].map(({ id, name, image, unlockItemId }) => {
       const item = unlockItemId === null ? null : index.byId.get(unlockItemId);
       const quotes = item && index.indexes.purchaseQuotes.get(item.id);
@@ -46,10 +46,22 @@ export function projectConstruction(data: Construction, index: OmnidexIndex) {
       };
     });
   }
-  return { roads: entries("roads"), decalGroups: entries("decalGroups") };
+  const lucaFruits = index.catalog.items
+    .filter((item) => item.kind === "lucaFruit")
+    .map((item) => ({
+      ...index.indexes.base(item),
+      position: item.position,
+      positionName: item.positionName,
+      source: item.source,
+      sourceHint: item.sourceHint,
+      preview: index.image(item.preview),
+      neighborId: item.neighborId,
+    }));
+  return { roads: entries("roads"), decalGroups: entries("decalGroups"), lucaFruits };
 }
 export type ConstructionData = ReturnType<typeof projectConstruction>;
-export type Pattern = ConstructionData[ConstructionView][number];
+export type Pattern = ConstructionData["roads" | "decalGroups"][number];
+export type LucaFruit = ConstructionData["lucaFruits"][number];
 export function loadConstruction() {
   return loadPageView<ConstructionData>("construction/index");
 }

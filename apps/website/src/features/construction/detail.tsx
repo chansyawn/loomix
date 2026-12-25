@@ -7,7 +7,8 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import { DetailBlock } from "@/features/wiki-pages/detail-page/detail-block";
 import { DetailSticker } from "@/features/wiki-pages/detail-page/artwork";
 import { DetailPage } from "@/features/wiki-pages/detail-page/detail-page";
-import type { Pattern, ConstructionView } from "./data";
+import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
+import type { Pattern, ConstructionView, LucaFruit } from "./data";
 
 type Decals = Pattern["decals"];
 function DecalPreview({ selected }: { selected: Decals[number] }) {
@@ -108,7 +109,28 @@ export function PatternImage({
   );
 }
 
-export function constructionPresentation(view: ConstructionView, decals: Decals) {
+export function fruitPresentation(fruit: LucaFruit): OmnidexDetailPresentation {
+  return {
+    classification: m.luca_fruits(),
+    fields: [{ kind: "text", label: m.fruit_position(), value: fruit.positionName }],
+    sections: [
+      {
+        id: "effect-preview",
+        title: m.effect_preview(),
+        content: (
+          <ResourceImage
+            image={fruit.preview}
+            alt={fruit.name}
+            variant="illustration"
+            className="mx-auto w-full max-w-2xl rounded-xl [&_img]:max-h-96"
+          />
+        ),
+      },
+    ],
+  };
+}
+
+export function constructionPresentation(view: Pattern["view"], decals: Decals) {
   return {
     classification: view === "roads" ? m.construction_roads() : m.decal_groups(),
     sections: decals.length

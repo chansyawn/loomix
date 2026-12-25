@@ -6,6 +6,7 @@ type ReadingState = {
   grid: { expanded: boolean; keyword: string };
   keyword: string;
   stories: number[];
+  paymentNeighbors: number[];
   allCandidates: boolean;
   breedingTarget: number | undefined;
   dyeGroups: number[];

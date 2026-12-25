@@ -6,6 +6,7 @@ type Destination = LinkComponentProps<"a">;
 export type DetailTag = { key: string | number; name: string; destination?: Destination };
 export type DetailEntry = {
   key: string | number;
+  itemId?: number;
   name: string;
   image?: string | null;
   cardFace?: CardFaceData;

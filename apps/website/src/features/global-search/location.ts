@@ -1,3 +1,4 @@
+import { seasonLocation } from "@/features/seasons/search";
 import { listOrigin } from "@/features/entry-relations/list-origin";
 import { flowerBreedingLocation } from "@/features/flowers/search";
 import type { ParsedLocation } from "@tanstack/react-router";
@@ -51,6 +52,8 @@ export function searchLocation(target: SearchTarget, origin: ParsedLocation) {
       return { to: "/islets/$id", params, state } as const;
     case "vignette":
       return { to: "/vignettes/$id", params, state } as const;
+    case "themeSeason":
+      return seasonLocation(target.id);
     case "region":
       return { to: "/starsea", search: { region: target.id } } as const;
     case "flowerSeries":

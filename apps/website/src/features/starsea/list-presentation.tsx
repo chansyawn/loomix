@@ -1,3 +1,4 @@
+import { SeasonMarked } from "@/features/seasons/marks";
 import { wideCardPresentation } from "@/features/wiki-pages/list-page/wide-card";
 import {
   MissingCell,
@@ -53,20 +54,22 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
       width: "name",
       skeleton: <NameCellSkeleton thumbnailSize="wide" />,
       cell: (islet) => (
-        <GameplayRelationItem
-          layout="primary"
-          name={islet.name}
-          media={
-            islet.illustrated || !islet.icon ? (
-              islet.image
-            ) : (
-              <IsletIcon image={islet.icon} className="size-6" />
-            )
-          }
-          thumbnailSize="wide"
-          note={islet.matched?.name ?? (islet.exploration ? undefined : m.islet_encounter())}
-          destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
-        />
+        <SeasonMarked table themeSeasons={islet.themeSeasons}>
+          <GameplayRelationItem
+            layout="primary"
+            name={islet.name}
+            media={
+              islet.illustrated || !islet.icon ? (
+                islet.image
+              ) : (
+                <IsletIcon image={islet.icon} className="size-6" />
+              )
+            }
+            thumbnailSize="wide"
+            note={islet.matched?.name ?? (islet.exploration ? undefined : m.islet_encounter())}
+            destination={{ to: "/islets/$id", params: { id: String(islet.id) } }}
+          />
+        </SeasonMarked>
       ),
     },
     ...(showRegion

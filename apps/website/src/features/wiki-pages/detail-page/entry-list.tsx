@@ -14,6 +14,7 @@ function EntryContent({
   return (
     <GameplayRelationItem
       name={name}
+      itemId={entry.itemId}
       media={cardFaceMedia(image, entry.cardFace)}
       destination={destination}
       note={note}

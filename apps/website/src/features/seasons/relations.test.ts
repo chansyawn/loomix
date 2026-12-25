@@ -1,0 +1,305 @@
+import { createImageResolver } from "@loomix/schema/assets";
+import { emptyDataset } from "@loomix/schema/dataset";
+import type { ThemeSeason } from "@loomix/schema/seasons";
+import { expect, test } from "vite-plus/test";
+import { projectConstruction } from "@/features/construction/data";
+import { constructionSearch, queryFruits } from "@/features/construction/search";
+import { indexRewards } from "@/features/entry-relations/reward-index";
+import { neighborFixture } from "@/features/neighbors/fixture";
+import { keepsakeTiers } from "@/features/neighbors/keepsake-tiers";
+import { projectOmnidexBrowse, restoreOmnidexBrowse } from "@/features/omnidex/browse/data";
+import { queryOmnidex } from "@/features/omnidex/browse/query";
+import { omnidexSearchSchema } from "@/features/omnidex/browse/search";
+import { addFixtureRecords, fixtureContext, fixtureSource } from "@/features/omnidex/data/fixture";
+import { createOmnidexIndex } from "@/features/omnidex/data/omnidex";
+import { queryRewards } from "@/features/omnidex/rewards/query";
+import { indexSeasons } from "./relations";
+import { markLocation, seasonLocation, seasonsSearch, selectSeason } from "./search";
+
+function fixture() {
+  const dataset = emptyDataset(fixtureContext, fixtureSource);
+  const { database, mapping } = neighborFixture();
+  dataset.neighbors = database;
+  const { catalog, gameplayTags } = dataset;
+  const amount = (itemId: number, quantity = 1) => ({ itemId, quantity });
+  const fruit = { kind: "lucaFruit", sourceHint: "果实来源", preview: null, neighborId: null };
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    { kind: "creature", id: 1, name: "白金龟" },
+    { kind: "creature", id: 2, name: "同区域其他生物" },
+    { kind: "furniture", id: 3, name: "双人椅" },
+    { kind: "furniture", id: 4, name: "日常赠礼", acquisitionHints: ["开启沐雪季旅行惊喜箱"] },
+    { kind: "utilityItem", id: 5, name: "白色阿奇宝" },
+    { kind: "utilityItem", id: 6, name: "雪泉阿奇宝" },
+    { kind: "utilityItem", id: 7, name: "奇迹星铃" },
+    { kind: "utilityItem", id: 8, name: "万象礼券" },
+    { kind: "utilityItem", id: 9, name: "足迹" },
+    {
+      id: 10,
+      name: "沐雪系列",
+      memberKind: "creature",
+      memberIds: [1],
+      completionRewards: [amount(8, 15)],
+    },
+    { ...fruit, id: 11, name: "温泉水", position: "river", positionName: "河流", source: "wonder" },
+    {
+      ...fruit,
+      id: 12,
+      name: "云",
+      position: "sky",
+      positionName: "天空",
+      source: "neighbor",
+      neighborId: 2,
+    },
+    { ...fruit, id: 13, name: "星座", position: "sky", positionName: "天空", source: "tree" },
+  );
+  catalog.rewardDisplays.push({
+    id: 19,
+    name: "称号",
+    kind: "title",
+    description: null,
+    image: null,
+  });
+  catalog.categoryRewards.push({
+    id: 22,
+    category: "aquatic",
+    threshold: 100,
+    rewards: [amount(8, 5)],
+  });
+  const row = { rank: 1, requiresPass: false, cost: amount(6), repeatCost: null };
+  database.neighbors[0]!.keepsakes = [{ ...row, id: 21, cost: amount(5), reward: amount(4) }];
+  database.neighbors[1]!.keepsakes = [
+    { ...row, id: 31, reward: amount(12) },
+    {
+      ...row,
+      id: 32,
+      requiresPass: true,
+      cost: amount(6, 0),
+      repeatCost: amount(6, 5),
+      reward: amount(3),
+    },
+    { ...row, id: 33, rank: 2, requiresPass: true, cost: amount(6, 13), reward: amount(7) },
+  ];
+  dataset.starsea.regions.push({
+    id: 20,
+    name: "星海",
+    galaxyName: "禾夏",
+    map: null,
+    unlockTip: null,
+    stationImage: null,
+    explorationIsletIds: [2],
+    encounters: [],
+  });
+  const season: ThemeSeason = {
+    id: 1,
+    name: "沐雪季",
+    subtitle: "冬日得闲时",
+    eventId: 40001,
+    regionId: 20,
+    image: null,
+    calendar: null,
+    creatureIds: [1],
+    collectionIds: [10],
+    neighborIds: [2],
+    currencyItemId: 6,
+    bellItemId: 7,
+    endReturnItemId: 9,
+    volumes: [],
+    wonderKeepsakes: [{ id: 41, cost: amount(7), reward: amount(11) }],
+    passDescription: "季卡",
+    wonderPassRewards: [amount(19), amount(6, 30)],
+    dailyPassRewards: [amount(6)],
+    milestones: [
+      { id: 1, threshold: 5, rewards: [amount(8, 5)] },
+      { id: 2, threshold: 15, rewards: [amount(8, 10)] },
+    ],
+  };
+  dataset.themeSeasons.push(season);
+  return { dataset, season, mapping };
+}
+
+function project() {
+  const { dataset, mapping } = fixture();
+  const seasons = indexSeasons(dataset, createImageResolver(mapping));
+  const index = createOmnidexIndex(dataset.catalog, mapping, dataset.gameplayTags, {
+    seasons: seasons.entries,
+  });
+  const rewards = indexRewards(dataset, index, seasons, new Map());
+  return { index, rewards, dataset, season: rewards.seasons.seasons[0]! };
+}
+
+test("物品按直接关系去重，通用物品、同区域生物和日常赠礼不随奇季标记", () => {
+  const { index, season } = project();
+  const data = restoreOmnidexBrowse(projectOmnidexBrowse(index, new Map()));
+  const result = queryOmnidex(
+    data,
+    omnidexSearchSchema.parse({ themeSeasons: ["1", "1", "2", 1, "01"] }),
+  );
+  expect(result.query.themeSeasons).toEqual(["1"]);
+  expect(result.rows.map((item) => item.id)).toEqual([1, 3, 6, 7, 11, 12]);
+  expect(season.groups.reduce((total, group) => total + group.count, 0)).toBe(result.total);
+  expect(season.collections[0]).toMatchObject({
+    id: 10,
+    memberCount: 1,
+    rewards: [{ quantity: 15 }],
+  });
+  expect(markLocation(index.byId.get(3)!.themeSeasons![0]!)).toEqual({
+    to: "/seasons",
+    search: { view: "keepsakes", neighbor: 2, season: 1 },
+    hash: "keepsake-32",
+  });
+  expect(markLocation(index.byId.get(7)!.themeSeasons![0]!)).toEqual(seasonLocation(1));
+});
+
+test("纪念礼按货币分档，季卡赠品沿用普通首价，季卡独立档和再次兑换各自计价", () => {
+  const { rewards } = project();
+  const ordinary = rewards.byNeighbor.get(1)!.keepsakes[0]!;
+  const seasonal = rewards.byNeighbor.get(2)!.keepsakes;
+  const groups = keepsakeTiers([...seasonal].reverse().concat(ordinary));
+  expect(groups).toMatchObject([
+    {
+      currency: { id: 6 },
+      hasPass: true,
+      tiers: [
+        {
+          rank: 1,
+          first: { quantity: 1 },
+          standard: { id: 31 },
+          pass: { id: 32, cost: { quantity: 0 }, repeatCost: { quantity: 5 } },
+        },
+        { rank: 2, first: { quantity: 13 }, pass: { id: 33 } },
+      ],
+    },
+    { currency: { id: 5 }, hasPass: false, tiers: [{ rank: 1, standard: { id: 21 } }] },
+  ]);
+  expect(groups[0]!.tiers[1]!.standard).toBeUndefined();
+});
+
+test("同一奖品有多个兑换档位时保留所有来源，分季定位", () => {
+  const { dataset, mapping, season } = fixture();
+  const rows = dataset.neighbors.neighbors[1]!.keepsakes;
+  rows.push({ ...rows[1]!, rank: 3, id: 34, cost: { itemId: 6, quantity: 8 } });
+  dataset.themeSeasons.push({
+    ...season,
+    id: 2,
+    eventId: 40002,
+    name: "另一季",
+    neighborIds: [],
+    currencyItemId: 5,
+  });
+  const seasons = indexSeasons(dataset, createImageResolver(mapping));
+  expect(seasons.entries.get(1)?.map((mark) => mark.id)).toEqual([1, 2]);
+  expect(markLocation(seasons.entries.get(3)![0]!)).toEqual(seasonLocation(1));
+  const index = createOmnidexIndex(dataset.catalog, mapping, dataset.gameplayTags, {
+    seasons: seasons.entries,
+  });
+  const rewards = indexRewards(dataset, index, seasons, new Map());
+  expect(rewards.byEntry.get(3)?.keepsakes?.map(({ row }) => row.id)).toEqual([32, 34]);
+});
+
+test("奖励、兑换消耗、称号与季末返还各自保留跳转依据", () => {
+  const { rewards, season } = project();
+  const entries = rewards.byEntry;
+  expect(entries.get(3)?.keepsakes?.[0]?.row).toMatchObject({
+    requiresPass: true,
+    cost: { quantity: 0 },
+    repeatCost: { quantity: 5 },
+  });
+  expect(entries.get(6)?.payments).toHaveLength(3);
+  expect(entries.get(6)?.passes?.map((row) => row.quantity)).toEqual([1, 30]);
+  expect(entries.get(7)?.keepsakes?.[0]?.row.id).toBe(33);
+  expect(entries.get(7)?.wonderPayments?.[0]?.row.reward.item.id).toBe(11);
+  expect(entries.get(11)?.wonder?.[0]?.row.cost.item.id).toBe(7);
+  expect(entries.get(9)?.returnsFrom?.[0]?.currency.id).toBe(6);
+  expect(rewards.seasons.ordinaryCurrencies.map((item) => item.id)).toEqual([5]);
+  expect(entries.get(8)?.milestones?.map((row) => row.tier.threshold)).toEqual([5, 15]);
+  expect(entries.get(8)?.collections?.[0]?.item.id).toBe(10);
+  expect(entries.get(8)?.categories?.[0]?.threshold).toBe(100);
+  expect(season.wonderPassRewards[0]?.item.browsable).toBe(false);
+  expect(entries.has(19)).toBe(false);
+});
+
+test("按集合成员、奖品和门槛找奖励，切换范围清除旧视图的条件", () => {
+  const { rewards } = project();
+  for (const q of ["沐雪系列", "白金龟", "万象礼券"]) {
+    const query = omnidexSearchSchema.parse({
+      view: "rewards",
+      q,
+      themeSeasons: ["1"],
+      kinds: ["clothing"],
+    });
+    expect(query.kinds).toEqual([]);
+    expect(queryRewards(rewards.rewards, query).collections.map((c) => c.id)).toEqual([10]);
+  }
+  const query = omnidexSearchSchema.parse({
+    view: "rewards",
+    scope: "categories",
+    themeSeasons: ["1"],
+    memberKinds: ["creature"],
+    q: "100",
+  });
+  expect(query).toMatchObject({ memberKinds: [], themeSeasons: [] });
+  expect(queryRewards(rewards.rewards, query).categories.map((t) => t.id)).toEqual([22]);
+});
+
+test("果实叠加位置、来源和奇季，合法的零结果保留选择", () => {
+  const { dataset, index } = project();
+  const data = projectConstruction(dataset.construction, index);
+  const search = constructionSearch.parse({
+    view: "lucaFruits",
+    themeSeasons: ["1"],
+    positions: ["sky"],
+  });
+  expect(queryFruits(data.lucaFruits, search).rows.map((item) => item.id)).toEqual([12]);
+  const empty = queryFruits(data.lucaFruits, { ...search, sources: ["wonder", "galaxy"] });
+  expect(empty.total).toBe(0);
+  expect(empty.query).toMatchObject({
+    sources: ["wonder"],
+    themeSeasons: ["1"],
+    positions: ["sky"],
+  });
+  expect(constructionSearch.parse({ ...empty.query, view: "roads" })).toMatchObject({
+    sources: [],
+    themeSeasons: [],
+    positions: [],
+  });
+});
+
+test("奇季按开始时间和编号回退，显式选择优先，分区切换清除失效定位", () => {
+  const { season } = project();
+  const dated = {
+    ...season,
+    id: 5,
+    calendar: {
+      server: "CN" as const,
+      startsAt: "2026-12-11T06:00:00+08:00",
+      endsAt: "2027-02-22T05:59:59+08:00",
+      purchaseEndsAt: "2027-02-22T02:59:59+08:00",
+      announcement: "https://example.org/event",
+      passAnnouncement: "https://example.org/pass",
+    },
+  };
+  const future = {
+    ...dated,
+    id: 9,
+    calendar: { ...dated.calendar, startsAt: "2027-02-12T06:00:00+08:00" },
+  };
+  const now = Date.parse("2026-12-10T22:00:00Z");
+  expect(selectSeason([future, dated, season], 999, now)?.id).toBe(5);
+  expect(selectSeason([future, dated, season], 9, now)?.id).toBe(9);
+  expect(selectSeason([season, { ...season, id: 2 }], null, now)?.id).toBe(2);
+  expect(selectSeason([], null, now)).toBeUndefined();
+  expect(seasonsSearch.parse({ season: 1, view: "story", chapter: 12, neighbor: 2 })).toEqual({
+    season: 1,
+    view: "story",
+    chapter: 12,
+    neighbor: null,
+  });
+  expect(seasonsSearch.parse({ season: 0, view: "bad", chapter: 12 })).toEqual({
+    season: null,
+    view: "overview",
+    chapter: null,
+    neighbor: null,
+  });
+});

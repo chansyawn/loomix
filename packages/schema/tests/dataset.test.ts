@@ -239,6 +239,8 @@ test("物品和集合的正式契约拒绝旧获取字段", () => {
     items: [item],
     collections: [group],
     inspoBoxes: [],
+    rewardDisplays: [],
+    categoryRewards: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],

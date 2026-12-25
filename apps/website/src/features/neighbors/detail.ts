@@ -1,3 +1,4 @@
+import type { NeighborRewards } from "./reward-data";
 import { readWebsiteView } from "@/features/resources/views";
 import type { NeighborDetail } from "./view";
 import { notFound } from "@tanstack/react-router";
@@ -8,6 +9,7 @@ import type { neighborVignettes } from "@/features/vignettes/view";
 export type NeighborDetailDocument = {
   id: number;
   neighbor: NeighborDetail;
+  rewards: NeighborRewards;
   islets: ReturnType<typeof neighborEncounterIslets>;
   vignettes: ReturnType<typeof neighborVignettes>;
 };

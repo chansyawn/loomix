@@ -20,6 +20,7 @@ type RelationLines = 1 | 2 | "all";
 
 type RelationContentProps = {
   name: string;
+  itemId?: number;
   media?: string | null | ReactElement;
   thumbnailSize?: "default" | "wide";
   note?: string;
@@ -58,12 +59,17 @@ export function GameplayRelationItem({
         size="xs"
         render={destination && <EntryLink {...destination} />}
         data-static-entry={!destination || undefined}
+        data-image-entry={props.media != null || undefined}
         className={cn("h-full min-w-0 flex-1 flex-nowrap", destination && "group")}
       >
         {content}
       </Item>
     ) : destination ? (
-      <EntryLink {...destination} className={cn(className, "group focus-visible:control-focus")}>
+      <EntryLink
+        {...destination}
+        data-image-entry={props.media != null || undefined}
+        className={cn(className, "group focus-visible:control-focus")}
+      >
         {content}
       </EntryLink>
     ) : (
@@ -91,12 +97,13 @@ export function RelationQuantity({ value }: { value: number }) {
 }
 
 function RelationThumbnail({
+  itemId,
   media,
   thumbnailSize,
   rarity,
   layout,
   linked,
-}: Pick<RelationContentProps, "media" | "thumbnailSize" | "rarity"> & {
+}: Pick<RelationContentProps, "itemId" | "media" | "thumbnailSize" | "rarity"> & {
   layout: RelationLayout;
   linked: boolean;
 }) {
@@ -125,7 +132,7 @@ function RelationThumbnail({
   }
   return (
     <ItemSticker
-      item={{ image: media, rarity }}
+      item={{ id: itemId, image: media, rarity }}
       interactive={linked}
       variant={layout === "row" ? "sticker" : "thumbnail"}
       className={thumbnailSizes[layout]}
@@ -135,6 +142,7 @@ function RelationThumbnail({
 
 function RelationContent({
   name,
+  itemId,
   media,
   thumbnailSize,
   note,
@@ -163,9 +171,7 @@ function RelationContent({
   const label = (
     <>
       {linked ? (
-        <span className={cn("link-label", (inline || media === undefined) && "link-underline")}>
-          {name}
-        </span>
+        <span className={cn("link-label", media == null && "link-underline")}>{name}</span>
       ) : (
         name
       )}
@@ -175,6 +181,7 @@ function RelationContent({
   return (
     <>
       <RelationThumbnail
+        itemId={itemId}
         media={media}
         thumbnailSize={thumbnailSize}
         rarity={rarity}
