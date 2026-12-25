@@ -203,7 +203,7 @@ test("空详情和空图片的预览包以预览来源抽查各语言索引与�
     const marker = {
       release: "current",
       manifestSha256: release.manifestSha256,
-      storageLayout: "shared-media-v1",
+      storageLayout: "shared-images-v1",
     } as const;
     const request = vi.fn<typeof fetch>(async (input, init) => {
       const url = new URL(input instanceof Request ? input.url : input);

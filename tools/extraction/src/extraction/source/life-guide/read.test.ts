@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { groupGuideRecords, guideText, guideVideoReferences, type GuideRecord } from "./rows.ts";
+import { groupGuideRecords, guideText, type GuideRecord } from "./rows.ts";
 import { guideBody, guideLabel } from "./text.ts";
 
 const first: GuideRecord = {
@@ -15,7 +15,6 @@ const first: GuideRecord = {
   device: 1,
   icon: "icon",
   image: "move",
-  video: null,
   categoryKey: 10,
   titleKey: 11,
   bodyKey: 12,
@@ -47,27 +46,6 @@ test("逐语言比较触屏内容，继承或相同内容不重复展示，同�
   expect(
     guideText({ keyboard: first, touch: { ...touch, image: "touch" } }, "zh-CN", shared).hasTouch,
   ).toBe(true);
-});
-
-test("视频优先取热更新的实际文件，保留同一来源的两条设备引用", () => {
-  const keyboard = { ...first, image: null, video: "Tutorial/Example.usm" };
-  const pair = { keyboard, touch: { ...keyboard, device: 2, id: 3 } };
-  const base = {
-    path: "PetitPlanet_Data/StreamingAssets/GenerateAssets/VideoAssets/Tutorial/Example.usm",
-    sha256: "a".repeat(64),
-    bytes: 200,
-  };
-  const update = {
-    path: base.path.replace("StreamingAssets", "Persistent"),
-    sha256: "b".repeat(64),
-    bytes: 300,
-  };
-  expect(guideVideoReferences([pair], [base, update])).toMatchObject([
-    { id: update.sha256, recordId: 1, pageId: 1, input: "keyboard", bytes: 300 },
-    { id: update.sha256, recordId: 3, pageId: 1, input: "touch", bytes: 300 },
-  ]);
-  expect(guideVideoReferences([pair], [base])[0]?.path).toBe(base.path);
-  expect(() => guideVideoReferences([pair], [])).toThrow("缺少客户端视频");
 });
 
 test("孤立设备、重复、断页或部分未投放的篇目需要复核", () => {

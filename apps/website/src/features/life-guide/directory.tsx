@@ -1,4 +1,4 @@
-import { ChevronRightIcon, VideoIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import { SearchInput } from "@/features/name-search/search-input";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { FilterCount } from "@/features/wiki-pages/list-page/filter-count";
@@ -50,12 +50,6 @@ export function GuideDirectory({
                     </span>
                   )}
                 </span>
-                {article.pages.some(({ videoId }) => videoId) && (
-                  <VideoIcon
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-label={m.life_guide_video()}
-                  />
-                )}
                 {selected && <ChevronRightIcon className="size-4 shrink-0" aria-hidden />}
               </button>
             );

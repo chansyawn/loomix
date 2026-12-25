@@ -8,7 +8,6 @@ import type { ImageIndex } from "@loomix/schema/assets";
 import {
   createViewEncoder,
   projectLifeGuide,
-  type WebsiteVideo,
   omnidexDetailId,
   websiteViewLocales,
   WebsiteResourceManifestSchema,
@@ -65,50 +64,7 @@ export async function writeFixture(directory: string, imageCount = 1, payloads?:
   return { dataset, imageIndex, manifest: await writeDocuments(directory, dataset, imageIndex) };
 }
 
-// 256 × 256 的单帧黑色视频，用于校验真实 MP4 封装及字节范围传输。
-const clip = Buffer.from(
-  "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMXbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAkF0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAQAAAAEAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAAAAABAAAAAAG5bWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAQABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABZG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAASRzdGJsAAAAwHN0c2QAAAAAAAAAAQAAALBhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAQABAABIAAAASAAAAAAAAAABFUxhdmM2Mi4yOC4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANmF2Y0MBZAAM/+EAGWdkAAys2UEAhsBEAAADAAQAAAMACDxQplgBAAZo6+PLIsD9+PgAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAAAgAAAAAAAAAAGHN0dHMAAAAAAAAAAQAAAAEAAEAAAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAABAAAAAQAAABRzdHN6AAAAAAAAAEAAAAABAAAAFHN0Y28AAAAAAAAAAQAAA0cAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYyLjEyLjEwMgAAAAhmcmVlAAAASG1kYXQAAAA8ZYiEABX//vfJ78Cm69vetb+Tz0j8LLc+wio/blsTtO/xEbfZFkCEjyLnMQAAAwCGAIxBKs7e1DEJyoSB",
-  "base64",
-);
-const clipHash = sha256(clip);
-export const videoKey = `videos/${clipHash}.mp4`;
-
-export async function writeGuideFixture(directory: string, available = true) {
-  const { dataset, imageIndex } = await writeFixture(directory);
-  const icon = { assetId: "image-0", variant: "icon" as const };
-  const id = "d".repeat(64);
-  dataset.lifeGuide = {
-    categories: [{ id: 1, name: "基础", icon }],
-    pages: [
-      {
-        id: 1,
-        categoryId: 1,
-        groupId: 1,
-        page: 1,
-        touch: null,
-        keyboard: { title: "如何移动？", body: [{ text: "移动" }], image: null, videoId: id },
-      },
-    ],
-  };
-  const poster = { assetId: sha256(webp), variant: "illustration" as const };
-  const media = { file: videoKey, bytes: clip.length, sha256: clipHash, poster };
-  if (available) {
-    imageIndex.images.push({ ...imageIndex.images[0]!, ...poster });
-    await mkdir(path.join(directory, "videos"), { recursive: true });
-    await writeFile(path.join(directory, videoKey), clip);
-  }
-  await writeDocuments(directory, dataset, imageIndex, [
-    { id, width: 256, height: 256, durationMs: 1000, media: available ? media : null },
-  ]);
-  return { bytes: clip, hash: clipHash, file: videoKey };
-}
-
-export async function writeDocuments(
-  directory: string,
-  dataset: Dataset,
-  imageIndex: ImageIndex,
-  videos: WebsiteVideo[] = [],
-) {
+export async function writeDocuments(directory: string, dataset: Dataset, imageIndex: ImageIndex) {
   const { datasetId } = dataset.context;
   async function writeDocument(key: string, data: unknown) {
     const bytes = Buffer.from(JSON.stringify(data));
@@ -127,7 +83,7 @@ export async function writeDocuments(
     "neighbors/index": { neighbors: [], galaxies: [] },
     "starsea/index": { regions: [], islets: [] },
     "vignettes/index": [],
-    "life-guide/index": projectLifeGuide(dataset.lifeGuide, imageIndex, videos),
+    "life-guide/index": projectLifeGuide(dataset.lifeGuide, imageIndex),
     "flowers/index": [],
     "hair-dyeing/index": {
       colors: [],
@@ -241,7 +197,6 @@ export async function writeDocuments(
     datasetId,
     locale: "zh-CN",
     source: dataset.source,
-    videos,
     imageIndex: await writeDocument(WEBSITE_IMAGE_INDEX_FILE, imageIndex),
     languages: WebsiteResourceManifestSchema.shape.languages.parse(Object.fromEntries(languages)),
     views: { files, imageInventory: await writeDocument(WEBSITE_IMAGE_INVENTORY_FILE, inventory) },

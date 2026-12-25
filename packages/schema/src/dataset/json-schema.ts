@@ -29,9 +29,6 @@ export function datasetJsonSchema() {
   metadata.add(guidePage.touch, {
     description: "Touch instructions for this language. Use keyboard when null.",
   });
-  metadata.add(guidePage.keyboard.shape.videoId, {
-    description: "SHA-256 of the source clip, shared across languages. May be null.",
-  });
   const offer = PurchaseOfferSchema.shape;
   metadata.add(offer.shopId, {
     description: "Shop offering the item. References catalog.shops[].id.",

@@ -28,8 +28,6 @@ import { neighborAllowlist } from "./source/neighbors/allowlist.ts";
 import { admissionsFile, parseAdmissions } from "./source/catalog/admissions.ts";
 import { readClientRecords } from "./source/read-client-records.ts";
 import { CLIENT_READ_RECORDS_FILE } from "./files.ts";
-import { prepareVideoInputs } from "./videos/inputs.ts";
-import { buildVideos } from "./videos/build.ts";
 import { assemble } from "./assemble/index.ts";
 import { exportOriginals } from "./images/originals.ts";
 import { audit } from "./audit.ts";
@@ -78,26 +76,6 @@ export async function extract(
   const flowerBreeding = parseFlowerBreeding(flowerBytes);
   const mapBytes = fs.readFileSync(new URL(`../../data/${starseaMapsFile}`, import.meta.url));
   const maps = parseStarseaMaps(mapBytes);
-  const decoded = await cachedDirectory(
-    path.join(cacheRoot(), "decode"),
-    {
-      inputs,
-      clientSnapshotId: snapshot.id,
-      profileHash,
-      implementation,
-      tool,
-    },
-    async (work) => {
-      await prepareSource({
-        work,
-        environment: environmentDirectory,
-        resolvePath: snapshot.resolvePath,
-        jobs,
-      });
-      fs.rmSync(path.join(work, "logs"), { recursive: true, force: true });
-    },
-  );
-  const videoInputs = prepareVideoInputs(snapshot, decoded);
   const identityInputs: ExtractionIdentity = {
     stageManifestVersion: STAGE_MANIFEST_VERSION,
     formatVersion: DATASET_FORMAT_VERSION,
@@ -110,7 +88,6 @@ export async function extract(
     external: [
       { path: `source/${flowerBreedingFile}`, sha256: flowerBreeding.sha256 },
       { path: `source/${starseaMapsFile}`, sha256: maps.sha256 },
-      ...videoInputs.inputs,
     ],
   };
   const id = extractionId(identityInputs);
@@ -130,6 +107,25 @@ export async function extract(
   const sealed = await sealExtraction(
     destination,
     async (staging) => {
+      const decoded = await cachedDirectory(
+        path.join(cacheRoot(), "decode"),
+        {
+          inputs,
+          clientSnapshotId: snapshot.id,
+          profileHash,
+          implementation,
+          tool,
+        },
+        async (work) => {
+          await prepareSource({
+            work,
+            environment: environmentDirectory,
+            resolvePath: snapshot.resolvePath,
+            jobs,
+          });
+          fs.rmSync(path.join(work, "logs"), { recursive: true, force: true });
+        },
+      );
       const source = path.join(staging, "source");
       copyCachedDirectory(decoded, source);
       fs.writeFileSync(path.join(source, admissionsFile), admissionsBytes);
@@ -155,8 +151,6 @@ export async function extract(
       writeJson(path.join(source, "packages.json"), packages);
       const clientReadRecords = readClientRecords(source, id);
       writeJson(path.join(staging, CLIENT_READ_RECORDS_FILE), clientReadRecords);
-      videoInputs.freeze(staging);
-      await buildVideos(staging, videoInputs, clientReadRecords.lifeGuide);
       const originals = await exportOriginals({
         objects: clientReadRecords.imageObjects,
         index: assetIndex,
@@ -170,7 +164,7 @@ export async function extract(
       writeJson(path.join(staging, "originals.json"), originals);
       writeAssembly(staging, assemble(clientReadRecords, originals, flowerBreeding));
       snapshotCheckpoint = await checkpointSnapshot(snapshot, () =>
-        audit(staging, snapshot, source, clientReadRecords),
+        audit(staging, snapshot, source, clientReadRecords.imageObjects),
       );
       return metadata;
     },

@@ -4,7 +4,7 @@
 
 ## 首次配置
 
-按[贡献指南](../../CONTRIBUTING.md#本地开发)安装依赖，在根目录 `.env` 中将 `LOOMIX_DATA_ROOT` 设为共享数据目录的绝对路径。首次准备工具需要网络、Git 和归档解压工具，支持平台见 [AnimeStudio 配置](src/client/anime-studio/config.ts)。提取生活指南视频还需在 `PATH` 中提供 `ffprobe` 和带 `libx264` 的 `ffmpeg`。
+按[贡献指南](../../CONTRIBUTING.md#本地开发)安装依赖，在根目录 `.env` 中将 `LOOMIX_DATA_ROOT` 设为共享数据目录的绝对路径。首次准备工具需要网络、Git 和归档解压工具，支持平台见 [AnimeStudio 配置](src/client/anime-studio/config.ts)。
 
 在 Mac 上获取当前分支锁定的国服 PC 客户端，运行：
 
@@ -63,25 +63,6 @@ vp run --no-cache resources verify --local
 关联目标或名称未解析时，可从字段依据中的 `rawUint` 回查客户端原值。判断证据是否充分见[提取要求与规范](docs/extraction-requirements.md)，具体准入及未决事项见[业务确认与调查](docs/business-investigation.md)。
 
 **查原图**时打开提取结果目录。客户端图标在 `client-icons.json` 中按业务 ID 查 `image.object`（图鉴页签需同时匹配 `groupId` 和 `id`）。友邻头像、房屋、图纸和日记在 `neighbor-images.json` 中按 `neighborId` 查槽位的 `object`。用该值匹配同目录 `originals.json` 的 `object`，按 `file` 打开 PNG。[图标索引结构](src/extraction/client-icons/model.ts) · [友邻原图索引结构](src/extraction/neighbor-images/model.ts)
-
-### 生活指南视频
-
-在提取结果的 `source/life-guide/videos.json` 中，`references` 按分页列出标题、设备、客户端路径、字节数和来源摘要 `id`。`clips` 按来源去重，记录帧数、帧率、有效尺寸和时长。筛选 `available: false`，用 `id` 回查对应分页。`videos/index.json` 记录生成结果，`vp run resources publish --dry-run` 会列出当前安装包缺片的分页与设备。
-
-优先使用可完整解码的客户端视频。需补片时，将同版本官方 MP4 放在共享根 `external/life-guide/` 下，并在该目录的 `sources.json` 数组中登记每个来源。以下占位值需替换为实际信息。
-
-```json
-[
-  {
-    "videoId": "<客户端视频的 SHA-256>",
-    "file": "originals/fishing-keyboard.mp4",
-    "sha256": "<对应 MP4 的 SHA-256>",
-    "source": "<官方来源、版本、篇目、分页和设备的核对依据>"
-  }
-]
-```
-
-`file` 相对 `sources.json` 所在目录。使用单视频流原片，逐项核对画面、按键和设备。运行 [`refresh --install`](#提取打包与本地安装) 重新生成。提取器核对来源摘要、规格、帧数和时长，封存映射、外部原片及工具参数。输出无声 H.264 MP4 和首帧封面。更新后若出现多余的来源映射，应重新核对客户端文件和对应画面。
 
 ## 多语言资料
 

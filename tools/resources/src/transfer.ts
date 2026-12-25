@@ -2,7 +2,6 @@ import { forEachConcurrent } from "./concurrency.ts";
 
 export const transferPolicy = {
   images: 32,
-  videos: 4,
   documents: 16,
   publicViews: 48,
   publicAttempts: 3,
@@ -21,7 +20,7 @@ export function documentJobs(value: string | number = transferPolicy.documents):
   return jobs;
 }
 
-type BatchPhase = "videos" | "images" | "documents" | "inventory" | "views";
+type BatchPhase = "images" | "documents" | "inventory" | "views";
 export interface BatchProgress {
   phase: BatchPhase;
   completed: number;

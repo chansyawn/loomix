@@ -13,7 +13,7 @@ import { sha256 } from "../src/files.ts";
 import { createR2Store, ObjectMissingError, reportStorageRetries } from "../src/store.ts";
 import type { ReleaseStore } from "../src/store.ts";
 import { validateWebsiteResources } from "../src/website-resources.ts";
-import { writeFixture, writeGuideFixture, webp, imageKey, remoteImageKey } from "./fixture.ts";
+import { writeFixture, webp, imageKey, remoteImageKey } from "./fixture.ts";
 const directories: string[] = [];
 const date = new Date("2026-11-17T06:30:00Z");
 const firstId = `20261117-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r001`;
@@ -75,23 +75,6 @@ function memoryStore(failKey?: string): { store: ReleaseStore; objects: Map<stri
   };
 }
 
-test("生活指南原片缺失时在占号前停止，补齐后跨版本复用未压缩的视频", async () => {
-  const directory = await fixture();
-  const { store, objects } = memoryStore();
-  await writeGuideFixture(directory, false);
-  await expect(publishRelease(directory, store)).rejects.toThrow("如何移动？ 第 1 页");
-  expect(objects.size).toBe(0);
-
-  const { bytes, file, hash } = await writeGuideFixture(directory);
-  const reserve = vi.spyOn(store, "tryReserve");
-  expect((await publishRelease(directory, store)).uploadedVideoCount).toBe(1);
-  expect(reserve).toHaveBeenCalledWith(file, bytes, "video/mp4", hash);
-  expect(objects.get(file)).toEqual(bytes);
-  expect((await publishRelease(directory, store)).reusedVideoCount).toBe(1);
-  await writeFile(path.join(directory, file), "corrupt");
-  await expect(validateWebsiteResources(directory)).rejects.toThrow("MP4");
-});
-
 test("发布完整版本，再次发布时占用新序号而不覆盖旧版本", async () => {
   const directory = await fixture();
   const { store, objects } = memoryStore();
@@ -99,9 +82,7 @@ test("发布完整版本，再次发布时占用新序号而不覆盖旧版本",
   expect(marker).toEqual({
     release: firstId,
     manifestSha256: sha256(gunzipSync(objects.get(`${firstPrefix}resource-manifest.json`)!)),
-    storageLayout: "shared-media-v1",
-    uploadedVideoCount: 0,
-    reusedVideoCount: 0,
+    storageLayout: "shared-images-v1",
     uploadedImageCount: 1,
     reusedImageCount: 0,
   });

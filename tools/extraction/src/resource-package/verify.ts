@@ -21,10 +21,8 @@ export async function validatePackageWebsite(
   directory: string,
   dataset: Dataset,
   { project, tags }: ReturnType<typeof readProjector>,
-  videos: VerifiedExtraction["guideVideos"]["videos"] = [],
 ) {
   const content = await validateWebsiteResources(path.join(directory, WEBSITE_RESOURCE_DIRECTORY));
-  assert.deepEqual(content.manifest.videos, videos, "网站视频清单与提取结果不一致");
   const translations = translatedWebsiteLocales.map((locale) => {
     const expected = project(locale);
     assert.deepEqual(
@@ -74,7 +72,7 @@ export async function validatePackageWebsite(
       sha256,
       bytes: bytes.length,
     })),
-    ...[...content.imageFiles, ...content.videoFiles].map(({ key, size, sha256 }) => ({
+    ...content.imageFiles.map(({ key, size, sha256 }) => ({
       path: `${WEBSITE_RESOURCE_DIRECTORY}/${key}`,
       sha256,
       bytes: size,
@@ -86,8 +84,6 @@ export async function validatePackageWebsite(
       datasetId: dataset.context.datasetId,
       items: dataset.catalog.items.length,
       imageFileCount: content.imageFiles.length,
-      videoFileCount: content.videoFiles.length,
-      missingVideos: content.manifest.videos.filter(({ media }) => !media).map(({ id }) => id),
       translations,
       gameplayTagNames: { ...tags.report, catalog: catalogIds.size },
     },
@@ -131,7 +127,6 @@ export async function verifySealedResourcePackage(
     directory,
     extraction.dataset,
     readProjector(extraction.directory, extraction.dataset),
-    extraction.guideVideos.videos,
   );
   assert.deepEqual(
     manifest.outputs.map((file) => file.path).sort(),

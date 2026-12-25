@@ -44,7 +44,6 @@ function fixture() {
     id: string,
     images: ReturnType<typeof image>[],
     format: "current" | "previous-views" | "legacy-manifest" = "current",
-    videoHashes?: string[],
   ) => {
     const prefix = `releases/${id}/`;
     const inventory = Buffer.from(
@@ -55,20 +54,6 @@ function fixture() {
     const manifest = Buffer.from(
       JSON.stringify({
         ...context,
-        ...(videoHashes && {
-          videos: videoHashes.map((hash) => ({
-            id: hash,
-            width: 980,
-            height: 540,
-            durationMs: 2500,
-            media: {
-              file: `videos/${hash}.mp4`,
-              sha256: hash,
-              bytes: 100,
-              poster: { assetId: hash, variant: "illustration" },
-            },
-          })),
-        }),
         formatVersion: format === "previous-views" ? 47 : WEBSITE_RESOURCE_FORMAT_VERSION,
         source,
         languages: { "zh-CN": { dataset: digest, searchIndex: digest } },
@@ -92,38 +77,12 @@ function fixture() {
     json(`${prefix}_complete.json`, {
       release: id,
       manifestSha256: sha256(manifest),
-      storageLayout: videoHashes ? "shared-media-v1" : "shared-images-v1",
+      storageLayout: "shared-images-v1",
     });
     json(`${prefix}_upload.json`, {});
   };
   return { store, objects, json, image, release };
 }
-
-test("共享视频回收兼读旧图片库存，保留其他版本和近期上传的引用", async () => {
-  const { store, objects, json, image, release } = fixture();
-  const keep = "1".repeat(64);
-  const remove = "2".repeat(64);
-  const fresh = "3".repeat(64);
-  const key = (hash: string) => `videos/${hash}.mp4`;
-  const legacy = image("legacy");
-  release("legacy", [legacy], "previous-views");
-  release("live", [], "current", [keep]);
-  release("delete", [], "current", [keep, remove]);
-  json(key(keep), {});
-  json(key(remove), {});
-  json(key(fresh), {}, recent);
-  const plan = await planCleanup(store, ["delete"], now);
-  expect(plan.orphanVideos).toEqual([key(remove)]);
-  await applyCleanup(store, plan);
-  expect(objects.has(key(remove))).toBe(false);
-  expect(objects.has(key(keep))).toBe(true);
-  expect(objects.has(key(fresh))).toBe(true);
-  expect(objects.has(legacy.key)).toBe(true);
-  const marker = "releases/live/_complete.json";
-  const value = JSON.parse(Buffer.from(objects.get(marker)!.bytes).toString());
-  json(marker, { ...value, storageLayout: "unknown" });
-  await expect(planCleanup(store, [], now)).rejects.toThrow();
-});
 
 test("清理指定版本和超龄孤儿，保留跨版本图片、占号和较新的对象", async () => {
   const { store, objects, json, image, release } = fixture();

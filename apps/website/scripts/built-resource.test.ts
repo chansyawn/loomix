@@ -55,7 +55,7 @@ function remote(manifest: string, manifestSha256 = sha256(Buffer.from(manifest))
     const headers = { "access-control-allow-origin": "https://loomix.fun" };
     if (url.pathname === "/releases/current/_complete.json") {
       return Response.json(
-        { release: "current", manifestSha256, storageLayout: "shared-media-v1" },
+        { release: "current", manifestSha256, storageLayout: "shared-images-v1" },
         {
           headers: { ...headers, "cache-control": "no-store" },
         },

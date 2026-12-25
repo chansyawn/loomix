@@ -1,29 +1,19 @@
 import assert from "node:assert/strict";
-import path from "node:path";
 import type { GuideContent, LifeGuide, GuideInput } from "@loomix/schema/life-guide";
-import type { FileHash } from "../../../workflow/hashing.ts";
-import { readJson } from "../../../workflow/json.ts";
 import type { FieldEvidence } from "../../evidence/domain-schema.ts";
 import { fieldSource, textSource } from "../../evidence/table.ts";
 import type { WithImageUses } from "../../model.ts";
 import type { Tables } from "../decode/tables.ts";
 import type { imageCollector } from "../images.ts";
-import { guideRows, guideText, guideVideoReferences, type GuideRecord } from "./rows.ts";
+import { guideRows, guideText, type GuideRecord } from "./rows.ts";
 import { guideLabel } from "./text.ts";
 
-export function readLifeGuide(
-  tables: Tables,
-  source: string,
-  images: ReturnType<typeof imageCollector>,
-) {
-  const files = readJson<FileHash[]>(path.join(source, "client-files.json"));
+export function readLifeGuide(tables: Tables, images: ReturnType<typeof imageCollector>) {
   const { records, pages, excluded } = guideRows(tables);
   const data: WithImageUses<LifeGuide> = { categories: [], pages: [] };
   const proofs: FieldEvidence[] = [];
   const categories = new Map<number, GuideRecord>();
   const categoryConflicts: number[] = [];
-  const videos = guideVideoReferences(pages, files);
-  const videoIds = new Map(videos.map(({ recordId, id }) => [recordId, id]));
 
   for (const pair of pages) {
     const { keyboard, touch } = pair;
@@ -77,13 +67,13 @@ export function readLifeGuide(
     function content(input: GuideInput): WithImageUses<GuideContent> {
       const entry = input === "touch" && touch ? touch : keyboard;
       const body = entry.bodyKey ? entry : keyboard;
-      const media = entry.image || entry.video ? entry : keyboard;
+      const illustration = entry.image ? entry : keyboard;
       const sources = [
-        fieldSource(entry.row, [1, 7, 12, 13, 14, 15]),
+        fieldSource(entry.row, [1, 7, 12, 13, 15]),
         textSource(tables, entry.titleKey, entry.title),
         textSource(tables, body.bodyKey, body.body!),
       ];
-      if (entry !== keyboard) sources.push(fieldSource(row, [1, 5, 10, 12, 13, 14, 15]));
+      if (entry !== keyboard) sources.push(fieldSource(row, [1, 5, 10, 12, 13, 15]));
       proofs.push({
         entity,
         fieldPath: input,
@@ -92,18 +82,17 @@ export function readLifeGuide(
         sources,
         ruleId: "client.life_guide.device_content",
       });
-      const videoId = videoIds.get(media.id) ?? null;
       let image = null;
-      if (media.image) {
+      if (illustration.image) {
         const use = images.configured(
           { kind: "guidePage", id, field: `${input}.image` },
-          media.image,
+          illustration.image,
           "illustration",
-          [fieldSource(media.row, [1, 13, 15])],
+          [fieldSource(illustration.row, [1, 13, 15])],
         );
         image = { use };
       }
-      return { ...text[input], videoId, image };
+      return { ...text[input], image };
     }
     data.pages.push({
       id,
@@ -114,5 +103,5 @@ export function readLifeGuide(
       touch: text.hasTouch ? content("touch") : null,
     });
   }
-  return { data, proofs, records, excluded, categoryConflicts, videos };
+  return { data, proofs, records, excluded, categoryConflicts };
 }

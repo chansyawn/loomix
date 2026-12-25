@@ -93,7 +93,6 @@ export function GuidePage({
               key={`${article.pages[0]!.id}/${reading}`}
               article={article}
               page={page}
-              videos={data.videos}
               input={input}
               onInput={(input) => onChange({ ...search, input }, true)}
               onBack={() =>

@@ -1,5 +1,10 @@
-import type { BinDataAsset, ConfigSource, SourceCheck, SourceAudit } from "./types.ts";
-import type { ClientReadRecords } from "./model.ts";
+import type {
+  BinDataAsset,
+  ConfigSource,
+  SourceCheck,
+  SourceAudit,
+  SelectedImage,
+} from "./types.ts";
 import path from "node:path";
 import { profile } from "../profile.ts";
 import type { ClientSnapshot } from "../client/snapshot.ts";
@@ -13,15 +18,13 @@ export async function audit(
   work: string,
   snapshot: ClientSnapshot,
   sourceRoot: string,
-  { imageObjects, lifeGuide }: Pick<ClientReadRecords, "imageObjects" | "lifeGuide">,
+  images: readonly Pick<SelectedImage, "source">[],
 ) {
   const root = snapshot.resolvePath(profile.paths.gameRoot);
   const manifests = readManifestMaps(root, profile.manifestId);
   const bindata = readJson<BinDataAsset[]>(path.join(sourceRoot, "bindata-manifest.json"));
-  const videos = new Set(lifeGuide.videos.map((video) => video.path));
   const sourceFiles = new Set([
-    ...imageObjects.map((image) => image.source),
-    ...videos,
+    ...images.map((image) => image.source),
     ...bindata.map((asset) => asset.Source),
     ...dyeingSourceFiles(sourceRoot),
     ...vignetteSourceFiles(sourceRoot),
@@ -48,10 +51,7 @@ export async function audit(
     return {
       source,
       file: snapshot.resolvePath(source),
-      expected: videos.has(source)
-        ? (manifestEntry(manifests, "Persistent", relative) ??
-          manifestEntry(manifests, scope, relative))
-        : manifestEntry(manifests, scope, relative),
+      expected: manifestEntry(manifests, scope, relative),
     };
   });
   const verified = await snapshot.verify(

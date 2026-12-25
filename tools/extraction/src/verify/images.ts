@@ -85,9 +85,9 @@ function configuredReferences(
             tables.uint(entry, 15) === 2 &&
             [0, 5, 10].every((field) => tables.uint(entry, field) === tables.uint(row, field)),
         );
-    const media = variant && tables.string(variant, 13) ? variant : row;
-    assert.deepEqual(need.sources, [fieldSource(media, [1, 13, 15])]);
-    return [tables.string(media, 13)!];
+    const illustration = variant && tables.string(variant, 13) ? variant : row;
+    assert.deepEqual(need.sources, [fieldSource(illustration, [1, 13, 15])]);
+    return [tables.string(illustration, 13)!];
   }
   if (owner.kind === "vignette") {
     const row = tables.byId(vignetteTables.display).get(owner.id);
@@ -213,7 +213,6 @@ function verifyImageSources(
   const expectedPackages = [
     ...new Set([
       ...observations.imageObjects.map((object) => object.source),
-      ...observations.lifeGuide.videos.map((video) => video.path),
       ...bindata.map((asset) => asset.Source),
       ...sourceFiles,
     ]),

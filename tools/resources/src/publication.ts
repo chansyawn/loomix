@@ -1,4 +1,3 @@
-import { assertPlayableVideos } from "@loomix/schema/website-resources";
 import { createReleaseId } from "./release-id.ts";
 import { configuredStore } from "./configuration.ts";
 import type { ReportProgress } from "./transfer.ts";
@@ -20,12 +19,10 @@ export class PublicationError extends Error {
 }
 
 export function describePublication(content: ValidatedWebsiteResources, now?: Date) {
-  assertPlayableVideos(content.manifest.videos, content.dataset.lifeGuide);
   return {
     releaseId: createReleaseId(content.manifest, 1, now),
     manifestSha256: content.manifestSha256,
     imageFileCount: content.imageFiles.length,
-    videoFileCount: content.videoFiles.length,
     documentCount: content.documents.length,
     dryRun: true,
     reserved: false,
@@ -36,7 +33,6 @@ export async function publishRelease(
   content: ValidatedWebsiteResources,
   options: { bucket?: string; now?: Date; onProgress?: ReportProgress; jobs?: number } = {},
 ) {
-  assertPlayableVideos(content.manifest.videos, content.dataset.lifeGuide);
   const store = await configuredStore(options.bucket, options.onProgress);
   const { publishValidatedContent } = await import("./publish.ts");
   return publishValidatedContent(content, store, options.onProgress, options.now, options.jobs);

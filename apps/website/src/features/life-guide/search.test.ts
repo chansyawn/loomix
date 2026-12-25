@@ -3,7 +3,7 @@ import type { GuideView } from "@loomix/schema/website-resources";
 import { guideSearchSchema, resolveGuide } from "./search";
 
 function content(title: string, text: string) {
-  return { title, body: [{ text }], image: null, videoId: null };
+  return { title, body: [{ text }], image: null };
 }
 
 const icon = `assets/${"a".repeat(64)}.webp`;
@@ -49,7 +49,6 @@ const data: GuideView = {
       touch: null,
     },
   ],
-  videos: [],
 };
 
 test("目录遵循篇目顺序，按分类区分相同组号，上次阅读位置仅对当前列表生效", () => {

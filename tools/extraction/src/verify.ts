@@ -1,7 +1,6 @@
 import { readManifestHeader, resolveStage, verifyStageInputs } from "./workflow/manifest.ts";
 import type { StageLocation, StageManifest } from "./workflow/manifest.ts";
 import { verifyEnvironment } from "./environment/verify.ts";
-import { verifyVideoExport } from "./extraction/videos/build.ts";
 import { verifyCandidate } from "./extraction/verify.ts";
 import { readVerifiedExtraction, verifyUnchangedExtraction } from "./extraction/bundle.ts";
 import type { ExtractionStage } from "./extraction/build.ts";
@@ -107,7 +106,6 @@ export async function verifyResourcePackage(
       fs.rmSync(work, { recursive: true, force: true });
     }
     await verifyBinDataExport(source, index, snapshot.resolvePath);
-    verifyVideoExport(extractionStage.directory, snapshot);
   }
   await verifySealedResourcePackage(resourcePackage.directory, manifest, extraction);
   return manifest;

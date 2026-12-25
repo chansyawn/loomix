@@ -92,22 +92,10 @@ async function packageExtraction(extraction: VerifiedExtraction, messages: "writ
     }
     const staging = fs.mkdtempSync(`${directory}.staging-`);
     try {
-      const { posters, videos } = extraction.guideVideos;
-      await renderImages(staging, {
-        ...extraction,
-        imageJobs: [...extraction.imageJobs, ...posters],
-      });
-      const website = path.join(staging, WEBSITE_RESOURCE_DIRECTORY);
-      for (const { id, media } of videos) {
-        if (!media) continue;
-        const output = path.join(website, media.file);
-        fs.mkdirSync(path.dirname(output), { recursive: true });
-        fs.copyFileSync(path.join(extractionDirectory, "videos", id, "demo.mp4"), output);
-      }
+      await renderImages(staging, extraction);
       const projector = readProjector(extractionDirectory, extraction.dataset);
       const translations = path.join(staging, "translations");
       fs.mkdirSync(translations);
-      writeJson(path.join(translations, "videos.json"), videos);
       const base = path.join(translations, DATASET_FILE);
       writeJson(base, {
         ...extraction.dataset,
@@ -129,7 +117,6 @@ async function packageExtraction(extraction: VerifiedExtraction, messages: "writ
         staging,
         extraction.dataset,
         projector,
-        videos,
       );
       writeJson(path.join(staging, VALIDATION_FILE), validation);
       assertPackageFileSet(staging, files);

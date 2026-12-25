@@ -1,8 +1,5 @@
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
-import type { GuideInput } from "@loomix/schema/life-guide";
-import { profile } from "../../../profile.ts";
-import type { FileHash } from "../../../workflow/hashing.ts";
 import { groupBy } from "../../../workflow/group-by.ts";
 import type { TableRow } from "../../types.ts";
 import type { Tables } from "../decode/tables.ts";
@@ -24,11 +21,9 @@ function record(tables: Tables, row: TableRow) {
   const category = tables.text(row, 2);
   const body = tables.text(row, 12);
   const image = tables.string(row, 13) || null;
-  const video = tables.string(row, 14) || null;
   assert.ok(device === 1 || device === 2, `未知生活指南设备 ${id}`);
   assert.ok(title && category && icon, `生活指南缺少分类或标题 ${id}`);
   assert.ok(body || (device === 2 && !tables.uint(row, 12)), `生活指南正文缺失 ${id}`);
-  assert.ok(!(image && video), `生活指南媒体冲突 ${id}`);
   const unknownTag = /\[(?!LAYOUT_|key_display:|keymouse_img:)/u;
   if (unknownTag.test(title) || (body && body !== notReleased && unknownTag.test(body)))
     throw new Error(`复核生活指南未知标记 ${id}`);
@@ -45,7 +40,6 @@ function record(tables: Tables, row: TableRow) {
     title,
     body,
     image,
-    video,
     categoryKey: number(2),
     titleKey: number(7),
     bodyKey: tables.uint(row, 12, 0),
@@ -100,33 +94,6 @@ export function guideRows(tables: Tables) {
   return { ...groupGuideRecords(records), records };
 }
 
-export function guideVideoReferences(pages: GuidePair[], files: readonly FileHash[]) {
-  const byPath = new Map(files.map((file) => [file.path.toLowerCase(), file]));
-  return pages.flatMap(({ keyboard, touch }) =>
-    [keyboard, touch].flatMap((entry) => {
-      if (!entry?.video) return [];
-      const relative = `GenerateAssets/VideoAssets/${entry.video}`;
-      const find = (scope: string) =>
-        byPath.get(`${profile.paths.gameRoot}/${scope}/${relative}`.toLowerCase());
-      const file = find("Persistent") ?? find("StreamingAssets");
-      assert.ok(file, `缺少客户端视频 ${relative}`);
-      const input: GuideInput = entry.device === 1 ? "keyboard" : "touch";
-      return [
-        {
-          id: file.sha256,
-          path: file.path,
-          bytes: file.bytes,
-          recordId: entry.id,
-          pageId: keyboard.id,
-          title: guideLabel(entry.title),
-          page: entry.page,
-          input,
-        },
-      ];
-    }),
-  );
-}
-
 export function guideText(
   { keyboard, touch }: GuidePair,
   locale: string,
@@ -146,10 +113,7 @@ export function guideText(
     title: guideLabel(required(touch?.titleKey ?? keyboard.titleKey)),
     body: guideBody(required(body.bodyKey), body.id, locale, "touch"),
   };
-  const media = touch?.image || touch?.video ? touch : keyboard;
   const hasTouch =
-    media.image !== keyboard.image ||
-    media.video !== keyboard.video ||
-    !isDeepStrictEqual(base, mobile);
+    (touch?.image ?? keyboard.image) !== keyboard.image || !isDeepStrictEqual(base, mobile);
   return { keyboard: base, touch: mobile, hasTouch };
 }

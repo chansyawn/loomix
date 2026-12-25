@@ -113,7 +113,7 @@ export function createViewVerifier(
     const view = verifyViewDocument(locale, file, bytes, shards.get(file.path));
     if (file.path === viewFile(locale, "life-guide/index")) {
       const source = resources.byLocale?.get(locale) ?? resources;
-      const expected = projectLifeGuide(source.dataset.lifeGuide, imageIndex, manifest.videos);
+      const expected = projectLifeGuide(source.dataset.lifeGuide, imageIndex);
       if (!("data" in view) || !isDeepStrictEqual(view.data, expected))
         throw new Error(`生活指南页面与资料集不一致 ${locale}`);
     }

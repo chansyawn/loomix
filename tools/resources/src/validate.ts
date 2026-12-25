@@ -10,7 +10,7 @@ import {
 import { createViewVerifier } from "./views.ts";
 import { forEachConcurrent } from "./concurrency.ts";
 
-export interface LocalMediaFile {
+export interface LocalImageFile {
   key: string;
   path: string;
   sha256: string;
@@ -19,8 +19,7 @@ export interface LocalMediaFile {
 export interface ValidatedWebsiteResources extends MultilingualResources {
   manifestSha256: string;
   documents: DocumentFile[];
-  imageFiles: LocalMediaFile[];
-  videoFiles: LocalMediaFile[];
+  imageFiles: LocalImageFile[];
 }
 
 async function filesWithin(directory: string): Promise<string[]> {
@@ -41,29 +40,6 @@ async function filesWithin(directory: string): Promise<string[]> {
   };
   await visit("");
   return files.filter((file) => file !== ".gitkeep").sort();
-}
-
-// 完整解码在提取时执行。安装与发布按盒边界检查封装，避免将画面字节误识别为索引。
-function hasFastStartVideo(bytes: Buffer) {
-  if (bytes.toString("ascii", 4, 8) !== "ftyp") return false;
-  let hasIndex = false;
-  let hasData = false;
-  for (let offset = 0; offset < bytes.length;) {
-    if (offset + 8 > bytes.length) return false;
-    const size = bytes.readUInt32BE(offset);
-    if (size < 8 || size > bytes.length - offset) return false;
-    const type = bytes.toString("ascii", offset + 4, offset + 8);
-    if (type === "moov") {
-      if (hasIndex || !bytes.subarray(offset + 8, offset + size).includes("avc1")) return false;
-      hasIndex = true;
-    }
-    if (type === "mdat") {
-      if (!hasIndex || size === 8) return false;
-      hasData = true;
-    }
-    offset += size;
-  }
-  return hasData;
 }
 
 export async function validateWebsiteResources(
@@ -89,19 +65,12 @@ export async function validateWebsiteResources(
   });
   documents.push(...views.values());
   const expectedImages = new Map(imageIndex.images.map((image) => [image.file, image]));
-  const expectedVideos = new Map(
-    manifest.videos.flatMap(({ media }) => (media ? [[media.file, media] as const] : [])),
-  );
-  const expected = [
-    ...documents.map(({ key }) => key),
-    ...expectedImages.keys(),
-    ...expectedVideos.keys(),
-  ].sort();
+  const expected = [...documents.map(({ key }) => key), ...expectedImages.keys()].sort();
   if (JSON.stringify(actual) !== JSON.stringify(expected))
     throw new Error(
-      "Website resource directory must contain exactly the declared documents and images or videos",
+      "Website resource directory must contain exactly the declared documents and images",
     );
-  const imageFiles: LocalMediaFile[] = [];
+  const imageFiles: LocalImageFile[] = [];
   for (const [key, image] of expectedImages) {
     const file = path.join(directory, key);
     const bytes = await readRegularFile(file);
@@ -131,13 +100,5 @@ export async function validateWebsiteResources(
     }
     imageFiles.push({ key, path: file, sha256: image.sha256, size: bytes.length });
   }
-  const videoFiles: LocalMediaFile[] = [];
-  for (const [key, video] of expectedVideos) {
-    const file = path.join(directory, key);
-    const bytes = await readRegularFile(file);
-    if (bytes.length !== video.bytes || sha256(bytes) !== video.sha256 || !hasFastStartVideo(bytes))
-      throw new Error("MP4 文件或摘要异常 " + key);
-    videoFiles.push({ key, path: file, sha256: video.sha256, size: bytes.length });
-  }
-  return { ...resources, manifestSha256, documents, imageFiles, videoFiles };
+  return { ...resources, manifestSha256, documents, imageFiles };
 }

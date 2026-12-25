@@ -297,7 +297,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     neighborImages,
     hairDyeing,
     fertilizerBlend,
-    lifeGuide: readLifeGuide(context.tables, source, images),
+    lifeGuide: readLifeGuide(context.tables, images),
     vignettes: readVignettes(context.tables, context.gameplayTags.index, discovery, images),
     context: { formatVersion: DATASET_FORMAT_VERSION, datasetId, locale: "zh-CN" },
     source: { ...catalogSource, manifestId: profile.manifestId },

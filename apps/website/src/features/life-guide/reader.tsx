@@ -1,6 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { GuideInput } from "@loomix/schema/life-guide";
-import type { GuideView } from "@loomix/schema/website-resources";
 import { ArrowLeftIcon, KeyboardIcon, SmartphoneIcon } from "lucide-react";
 import { ResourceImage } from "@/features/resources/resource-image";
 import { Button } from "@/ui/components/button";
@@ -10,7 +9,6 @@ import { cn } from "@/ui/lib/utils";
 import { m } from "@/paraglide/messages.js";
 import type { Article, GuideSection } from "./search";
 import { keyLabel } from "./keys";
-import { GuideVideo } from "./video";
 
 function Instructions({ body }: Pick<GuideSection, "body">) {
   return (
@@ -30,35 +28,22 @@ function Instructions({ body }: Pick<GuideSection, "body">) {
 export function GuideReader({
   article,
   page,
-  videos,
   input,
   onInput,
   onBack,
 }: {
   article: Article;
   page: number;
-  videos: GuideView["videos"];
   input: GuideInput;
   onInput: (input: GuideInput) => void;
   onBack: () => void;
 }) {
   const scroll = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
-  const [playing, setPlaying] = useState<number>();
   useLayoutEffect(() => {
     const viewport = scroll.current;
     if (viewport) viewport.scrollTop = section.current?.offsetTop ?? 0;
-    setPlaying(undefined);
   }, [page, input]);
-  useLayoutEffect(() => {
-    const viewport = scroll.current;
-    if (!viewport || playing === undefined) return;
-    const observer = new ResizeObserver(() => {
-      if (!viewport.offsetWidth) setPlaying(undefined);
-    });
-    observer.observe(viewport);
-    return () => observer.disconnect();
-  }, [playing]);
   return (
     <>
       <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
@@ -106,42 +91,30 @@ export function GuideReader({
         ref={scroll}
       >
         <div className="mx-auto max-w-184 divide-y divide-dashed pb-2">
-          {article.pages.map((part, index) => {
-            const video = part.videoId ? videos.find(({ id }) => id === part.videoId) : null;
-            return (
-              <section
-                key={part.id}
-                ref={page === part.id ? section : null}
-                className="flex min-w-0 flex-col gap-3 py-5 first:pt-0 last:pb-1"
-              >
-                {part.title !== article.pages[index - 1]?.title && (
-                  <h2 className="type-section wrap-anywhere">
-                    <span className={cn(page === part.id && index > 0 && "journal-marker")}>
-                      {part.title}
-                    </span>
-                  </h2>
-                )}
-                {part.image && (
-                  <ResourceImage
-                    variant="illustration"
-                    image={part.image}
-                    alt={part.title}
-                    className="aspect-video w-full overflow-hidden rounded-xl"
-                  />
-                )}
-                {video && (
-                  <GuideVideo
-                    key={input + video.id}
-                    video={video}
-                    title={part.title}
-                    active={playing === part.id}
-                    onActivate={() => setPlaying(part.id)}
-                  />
-                )}
-                <Instructions body={part.body} />
-              </section>
-            );
-          })}
+          {article.pages.map((part, index) => (
+            <section
+              key={part.id}
+              ref={page === part.id ? section : null}
+              className="flex min-w-0 flex-col gap-3 py-5 first:pt-0 last:pb-1"
+            >
+              {part.title !== article.pages[index - 1]?.title && (
+                <h2 className="type-section wrap-anywhere">
+                  <span className={cn(page === part.id && index > 0 && "journal-marker")}>
+                    {part.title}
+                  </span>
+                </h2>
+              )}
+              {part.image && (
+                <ResourceImage
+                  variant="illustration"
+                  image={part.image}
+                  alt={part.title}
+                  className="aspect-video w-full overflow-hidden rounded-xl"
+                />
+              )}
+              <Instructions body={part.body} />
+            </section>
+          ))}
         </div>
       </div>
     </>

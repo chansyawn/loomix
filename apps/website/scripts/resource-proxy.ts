@@ -20,33 +20,20 @@ export function resourceProxy(baseUrl: string, request: typeof fetch = fetch) {
       return;
     }
     const image = key.startsWith("assets/");
-    const video = key.startsWith("videos/");
-    const target = new URL(image ? sharedImagePath(key) : video ? "/" + key : key, base);
-    const range = video && method === "GET" && incoming.headers.range;
+    const target = new URL(image ? sharedImagePath(key) : key, base);
     try {
       const upstream = await request(target, {
         method,
-        ...(range && { headers: { Range: range } }),
         redirect: "error",
         signal: AbortSignal.timeout(30_000),
       });
-      if (video && (upstream.ok || upstream.status === 416)) {
-        for (const name of ["Accept-Ranges", "Content-Range", "Content-Length"]) {
-          const value = upstream.headers.get(name);
-          if (value && (upstream.ok || name !== "Content-Length")) response.setHeader(name, value);
-        }
-      }
       if (!upstream.ok) {
         await upstream.body?.cancel();
         response.writeHead(upstream.status).end();
         return;
       }
-      response.writeHead(upstream.status, {
-        "Content-Type": video
-          ? "video/mp4"
-          : image
-            ? "image/webp"
-            : "application/json; charset=utf-8",
+      response.writeHead(200, {
+        "Content-Type": image ? "image/webp" : "application/json; charset=utf-8",
         "Cache-Control": "no-cache",
         "X-Content-Type-Options": "nosniff",
       });

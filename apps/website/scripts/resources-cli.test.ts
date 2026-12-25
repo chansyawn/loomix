@@ -42,7 +42,6 @@ test("dry run from another directory returns only JSON without credentials or pr
         new RegExp(`^\\d{8}-gtest-f${WEBSITE_RESOURCE_FORMAT_VERSION}-r001$`),
       ),
       imageFileCount: 0,
-      videoFileCount: 0,
       documentCount: (staticViewPaths.length + 2) * websiteViewLocales.length + 3,
       manifestSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
       dryRun: true,

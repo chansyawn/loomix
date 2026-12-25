@@ -56,7 +56,7 @@ async function fixture(publishedId = firstId, modified?: string) {
     objects.set(
       "releases/old/_complete.json",
       Buffer.from(
-        JSON.stringify({ release: "old", manifestSha256, storageLayout: "shared-media-v1" }),
+        JSON.stringify({ release: "old", manifestSha256, storageLayout: "shared-images-v1" }),
       ),
     );
     const bound = JSON.stringify({ resourceBaseUrl: oldBase, manifestSha256, ...views }) + "\n";
@@ -67,19 +67,13 @@ async function fixture(publishedId = firstId, modified?: string) {
     const marker = {
       release: publishedId,
       manifestSha256: content.manifestSha256,
-      storageLayout: "shared-media-v1",
+      storageLayout: "shared-images-v1",
     } as const;
     const prefix = `releases/${publishedId}/`;
     for (const document of content.documents)
       objects.set(`${prefix}${document.key}`, document.bytes);
     objects.set(`${prefix}_complete.json`, Buffer.from(JSON.stringify(marker)));
-    return {
-      ...marker,
-      uploadedImageCount: 0,
-      reusedImageCount: 0,
-      uploadedVideoCount: 0,
-      reusedVideoCount: 0,
-    };
+    return { ...marker, uploadedImageCount: 0, reusedImageCount: 0 };
   });
   const request = vi.fn<typeof fetch>(async (input, init) => {
     expect(new Headers(init?.headers).get("Origin")).toBe("https://loomix.fun");
@@ -308,7 +302,7 @@ test.each(["网络", "哈希", "派生文档"])(
               JSON.stringify({
                 release: firstId,
                 manifestSha256: "b".repeat(64),
-                storageLayout: "shared-media-v1",
+                storageLayout: "shared-images-v1",
               }),
             ),
           );
