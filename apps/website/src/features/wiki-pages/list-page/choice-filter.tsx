@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { m } from "@/paraglide/messages.js";
 import { FieldChoice, FieldLegend, FieldSet } from "@/ui/components/field";
+import { RadioGroup, RadioGroupItem } from "@/ui/components/radio-group";
 import { ScrollStrip } from "@/ui/components/scroll-strip";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import {
@@ -66,38 +67,37 @@ export function ListChoiceRadios({
   onChange,
   disabled,
 }: ChoiceProps) {
-  const name = useId();
+  const labelId = useId();
   return (
-    <FieldSet>
-      <FieldLegend variant="label" className="mb-1">
+    <RadioGroup
+      render={<FieldSet />}
+      aria-labelledby={labelId}
+      className="-mx-2 @sm/filter:grid-cols-2"
+      value={value}
+      onValueChange={onChange}
+      disabled={disabled}
+    >
+      <FieldLegend id={labelId} variant="label" className="mx-2 mb-1">
         {label}
       </FieldLegend>
-      <div className="-mx-2 grid gap-x-2 gap-y-0.5 @sm/filter:grid-cols-2">
-        {[{ value: "", label: allLabel ?? m.scope_all() }, ...options].map((option) => {
-          const unavailable = disabled || choiceDisabled(counts, value, option.value);
-          return (
-            <FieldChoice
-              key={option.value}
-              disabled={unavailable}
-              control={
-                <input
-                  type="radio"
-                  name={name}
-                  value={option.value}
-                  className="size-4 shrink-0 cursor-pointer accent-primary focus-visible:control-focus disabled:cursor-not-allowed"
-                  checked={value === option.value}
-                  disabled={unavailable}
-                  onChange={() => onChange?.(option.value)}
-                />
-              }
-            >
-              <span className="min-w-0">{option.label}</span>
-              <FilterCount count={counts && (counts.get(option.value) ?? 0)} />
-            </FieldChoice>
-          );
-        })}
-      </div>
-    </FieldSet>
+      {[{ value: "", label: allLabel ?? m.scope_all() }, ...options].map((option) => {
+        const unavailable = disabled || choiceDisabled(counts, value, option.value);
+        // 从组外清除筛选时，Tab 入口也要跟随选中项回到「全部」。
+        const tabIndex = value === option.value ? 0 : -1;
+        return (
+          <FieldChoice
+            key={option.value}
+            disabled={unavailable}
+            control={
+              <RadioGroupItem value={option.value} disabled={unavailable} tabIndex={tabIndex} />
+            }
+          >
+            <span className="min-w-0">{option.label}</span>
+            <FilterCount count={counts && (counts.get(option.value) ?? 0)} />
+          </FieldChoice>
+        );
+      })}
+    </RadioGroup>
   );
 }
 

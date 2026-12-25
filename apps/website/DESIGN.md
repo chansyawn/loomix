@@ -43,7 +43,8 @@
 
 - [Tabs](src/ui/components/tabs.tsx) 切换独立内容或任务，[ToggleGroup](src/ui/components/toggle-group.tsx) 切换同一内容的呈现方式或局部选项。缩小结果范围用筛选，高频单选用 [ListChoiceToggle](src/features/wiki-pages/list-page/choice-filter.tsx)，选项多时用 [Select](src/ui/components/select.tsx)。
 - [Button](src/ui/components/button.tsx) 执行操作，默认透明。主操作用 `primary`，破坏性操作用 `destructive`。[Badge](src/ui/components/badge.tsx) 展示属性、计数或已选条件。可操作时用 `render` 渲染链接或按钮，可移除时显示 ×，整枚可点。
-- [Accordion](src/ui/components/accordion.tsx) 分隔可展开的组。独立操作放在标题按钮旁。单开目录需要保留各组标题时用 `contained`。[CheckboxField](src/ui/components/checkbox.tsx) 将名称和数量纳入点击区，树形展开按钮独立，同级预留相同位置。
+- [Accordion](src/ui/components/accordion.tsx) 分隔可展开的组。独立操作放在标题按钮旁。单开目录需要保留各组标题时用 `contained`。
+- 平铺选项用 [RadioGroup](src/ui/components/radio-group.tsx) 单选、[CheckboxField](src/ui/components/checkbox.tsx) 多选。两者通过 [FieldChoice](src/ui/components/field.tsx) 将名称和数量纳入整行点击区。树形展开按钮独立，同级预留相同位置。
 - [Card](src/ui/components/card.tsx) 容纳独立信息组，组内条目用 [Item](src/ui/components/item.tsx)。自定义工具面板复用 [card-panel](src/ui/styles/surface.css)。输入区在内页、卡片和浮层里保持同一底色。
 - [Table](src/ui/components/table.tsx) 统一表头、行反馈和虚线分隔。表头与行反馈共用 `muted`，中间留出纸面间隙。窄屏转为字段组后，仅保留组内控件的交互反馈。
 
