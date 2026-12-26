@@ -5,6 +5,7 @@ import { omnidexRelationEntry } from "@/features/omnidex/entry-detail/relation-f
 import { vignetteRequirementsAnchor } from "@/features/omnidex/entry-location";
 import { textField, quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { DetailPhoto } from "@/features/wiki-pages/detail-page/artwork";
+import { vignetteGuides } from "./guides";
 import { VignetteRequirements } from "./requirements";
 import { VignettePlacementRules } from "./placement-reference";
 import type { VignetteDetail } from "./view";
@@ -15,6 +16,7 @@ export function VignetteDetailPage({ entry }: { entry: VignetteDetail }) {
     {
       id: vignetteRequirementsAnchor,
       title: m.vignette_requirements(),
+      guides: vignetteGuides(entry),
       count: entry.requirements.length,
       content: (
         <>

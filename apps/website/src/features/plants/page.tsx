@@ -1,6 +1,7 @@
 import { OmnidexList } from "@/features/omnidex/list";
 import { m } from "@/paraglide/messages.js";
 import type { PlantsTab } from "./data";
+import { plantingGuides } from "./guides";
 import { PlantsCard, PlantSeriesCard } from "./card";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { useResource } from "@/features/resources/use-resource";
@@ -26,6 +27,7 @@ export function PlantsPage({
   );
   return (
     <OmnidexList
+      guides={plantingGuides}
       presentation={listPresentation(search.view)}
       search={search}
       onSearchChange={onSearchChange}

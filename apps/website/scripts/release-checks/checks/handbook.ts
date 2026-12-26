@@ -1,5 +1,6 @@
 import { createGameplayTagIndex } from "@loomix/schema/gameplay-tags";
 import { projectTagFacet } from "../../../src/features/omnidex/data/tag-facets.ts";
+import { indexCultivation } from "../../../src/features/plants/cultivation.ts";
 import { captureGuides } from "../../../src/features/creatures/guides.ts";
 import { guidePages, matchesGuidePage } from "../../../src/features/handbook/guide-pages.ts";
 import { activityIds } from "../../../src/features/handbook/location.ts";
@@ -38,6 +39,33 @@ export const handbookCheck: ReleaseCheck = {
         issues.push({
           path: `creatures/${item.id}`,
           message: "生物的捕获教程缺失或存在多种匹配，请复核分类",
+        });
+    }
+    const seeds = catalog.items.filter((item) => item.kind === "seed");
+    const plants = new Map(
+      catalog.items.filter((item) => item.kind === "plant").map((item) => [item.id, item]),
+    );
+    const cultivation = indexCultivation(seeds, plants, index);
+    for (const seed of seeds)
+      if (!cultivation.get(seed.id))
+        issues.push({
+          path: `seeds/${seed.id}`,
+          message: "种子的种植类型无法确认，请复核生长配置与产物",
+        });
+    for (const item of catalog.items) {
+      if (item.kind !== "cropPlant") continue;
+      const colorful = item.tagIds.some((tag) =>
+        index.ancestors(tag).some((parent) => parent.id === 1223778064),
+      );
+      const type = cultivation.get(item.id);
+      if (
+        !type ||
+        type !== cultivation.get(item.harvestItemId) ||
+        colorful !== (type === "colorfulKingCrop")
+      )
+        issues.push({
+          path: `plants/${item.id}`,
+          message: "植株与果实的成熟形态或焕彩果王分类不符，请复核种植教程",
         });
     }
     return { issues };

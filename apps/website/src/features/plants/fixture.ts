@@ -88,6 +88,7 @@ export function plantsDataFixture(
     ...fields,
     stocks: [],
     breeding: [],
+    cultivation: new Map(),
     seedsByPlantId: indexPlantSeeds(fields.seeds ?? []),
     flowerStagesById: new Map(),
     seeds: fields.seeds ?? [],

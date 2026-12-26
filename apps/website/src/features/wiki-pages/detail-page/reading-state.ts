@@ -1,11 +1,13 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useState } from "react";
+import type { FertilizerEffect } from "@loomix/schema/fertilizer-blend";
 import type { ListSort } from "../list-page/sort";
 
 type ReadingState = {
   expanded: boolean;
   grid: { expanded: boolean; keyword: string };
   keyword: string;
+  ingredientFilter: "" | FertilizerEffect;
   stories: number[];
   paymentNeighbors: number[];
   allCandidates: boolean;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { VignetteQuantitySchema } from "../vignettes/index.ts";
+import { VignetteQuantitySchema, VignetteSchema } from "../vignettes/index.ts";
 import { GuideViewSchema } from "./life-guide.ts";
 import {
   CatchActivitySchema,
@@ -21,7 +21,7 @@ import type { ImageIndex } from "../assets/index.ts";
 import { SeasonCalendarSchema, SeasonInvitationSchema } from "../seasons/index.ts";
 import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 92;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 93;
 export const seasonGroupKinds = [
   "creature",
   "furniture",
@@ -313,18 +313,40 @@ const ingredientPrices = z
       Object.values(byItem).every(({ currencyIndex }) => currencyIndex < currencies.length),
     "食材出售报价引用了未知货币",
   );
+const plantCultivation = z.enum([
+  "tree",
+  "fruitTree",
+  "shrub",
+  "flower",
+  "crop",
+  "largeCrop",
+  "unusualCrop",
+  "kingCrop",
+  "colorfulKingCrop",
+]);
+export type PlantCultivation = z.infer<typeof plantCultivation>;
+
 const detailSchemas = {
   omnidex: detailRecord.extend({
     entry: detailEntry,
-    model: z.object({
-      category: z.string(),
-      detail: z.object({}),
-      memberRelations: z.object({
-        groups: z.array(z.object({ id: z.string(), title: z.string(), items: list })),
-        counterparts: list,
-        sourceSeeds: list,
-      }),
-    }),
+    model: z
+      .object({
+        category: z.string(),
+        detail: z.object({
+          kind: z.string().optional(),
+          cultivation: plantCultivation.nullable().optional(),
+        }),
+        memberRelations: z.object({
+          groups: z.array(z.object({ id: z.string(), title: z.string(), items: list })),
+          counterparts: list,
+          sourceSeeds: list,
+        }),
+      })
+      .refine(
+        ({ category, detail }) =>
+          category !== "plants" || detail.kind === "series" || detail.cultivation !== undefined,
+        "单品植物详情缺少种植类型",
+      ),
     overview: z.object({ memberships: list, hasUnconfirmedMembership: z.boolean() }),
     uses: z.object({ crafting: list, cooking: list, vignette: list }).optional(),
     itemRelations: z
@@ -363,7 +385,11 @@ const detailSchemas = {
     specialties: list.nullable(),
   }),
   vignettes: namedRecord.extend({
-    requirements: z.object({ quantity: VignetteQuantitySchema }).array(),
+    site: VignetteSchema.shape.site,
+    requiresAdjacency: z.boolean(),
+    requirements: z
+      .object({ quantity: VignetteQuantitySchema, sizeLabel: z.string().nullable() })
+      .array(),
     unassignedItemRules: list,
   }),
 };

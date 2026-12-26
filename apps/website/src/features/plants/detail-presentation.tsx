@@ -8,6 +8,8 @@ import {
 import type { OmnidexDetailPresentation } from "@/features/omnidex/entry-detail/presentation";
 import { quantityField } from "@/features/wiki-pages/detail-page/field-model";
 import { omnidexTagField, type OverviewTag } from "@/features/omnidex/entry-detail/overview-tags";
+import { guidePages } from "@/features/handbook/guide-pages";
+import { flowerGuides, growthGuides } from "./guides";
 import { activityLocation } from "@/features/handbook/location";
 import { plantDropsAnchor } from "@/features/omnidex/entry-location";
 import type { PlantsDetail } from "./detail";
@@ -25,18 +27,30 @@ export function plantsDetailPresentation(
 
   const sourceFields: DetailField[] = [];
   const resultFields: DetailField[] = [];
-  const sections = detail.kind === "series" ? [] : growthSections(detail.growth, detail.record.id);
+  const sections =
+    detail.kind === "series"
+      ? []
+      : growthSections(
+          detail.growth,
+          detail.record.id,
+          growthGuides(detail.cultivation, detail.kind === "item" && detail.breeding.length > 0),
+        );
   if (detail.kind === "item") {
     addRelationField(sourceFields, m.source_plant(), "plant-stocks", detail.stocks);
     addRelationField(sourceFields, m.source_tree(), "plant-source-trees", detail.sourceTrees);
     const { drops } = detail.record.summary;
-    if (drops.groups.length > 0)
+    if (drops.groups.length > 0) {
+      const felling = drops.groups.some((group) =>
+        group.entries.some((entry) => entry.source === "felling"),
+      );
       sections.push({
         id: plantDropsAnchor,
         title: m.produce_and_drops(),
-        link: drops.groups.some((group) =>
-          group.entries.some((entry) => entry.source === "felling"),
-        )
+        guides: [
+          ...(detail.cultivation === "fruitTree" ? [guidePages.shakingTrees] : []),
+          ...(felling ? [guidePages.felling] : []),
+        ],
+        link: felling
           ? {
               label: m.handbook_open(),
               destination: activityLocation("felling", { source: detail.record.id }),
@@ -44,6 +58,7 @@ export function plantsDetailPresentation(
           : undefined,
         content: <PlantDropsInfo drops={drops} />,
       });
+    }
   }
   if (detail.kind !== "series")
     addRelationField(sourceFields, m.source_seed(), "plant-seeds", detail.seeds);
@@ -78,6 +93,7 @@ export function plantsDetailPresentation(
     sections.push({
       id: multiple ? `flower-breeding-${group.id}` : "flower-breeding",
       title: multiple ? m.flower_tree({ name: group.name }) : m.breeding_recipe(),
+      guides: flowerGuides,
       renderChapter: (heading) => (
         <FlowerBreedingChapter
           heading={heading}

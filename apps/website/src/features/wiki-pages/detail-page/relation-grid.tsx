@@ -16,6 +16,7 @@ const layouts = {
 export function RelationGrid({
   id,
   title,
+  guides,
   relations: items,
   layout = "standard",
   hint,
@@ -47,6 +48,7 @@ export function RelationGrid({
     <DetailChapter
       id={id}
       title={title}
+      guides={guides}
       hint={hint}
       count={search ? `${filtered.length} / ${items.length}` : items.length}
       actions={

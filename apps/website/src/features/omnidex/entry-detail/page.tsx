@@ -85,6 +85,7 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
   addRelationField(sourceFields, m.source_seed(), "tree-seeds", sourceSeeds);
   const groups = overviewFieldGroups(overview, presentation, {
     basicFields,
+    basicGuides: fertilizer.guides,
     completion: rewards.completion,
     sourceFields,
     encounterFields,

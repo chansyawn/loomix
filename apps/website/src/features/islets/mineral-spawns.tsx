@@ -8,16 +8,14 @@ import { SpawnDisclosure } from "@/features/starsea/spawn-comparison";
 import type { IsletDetail } from "@/features/starsea/view";
 
 export function MineralSpawns({
-  id,
-  title,
   groups,
+  ...heading
 }: DetailHeading & {
   groups: IsletDetail["mineralSpawns"];
 }) {
   return (
     <DetailChapter
-      id={id}
-      title={title}
+      {...heading}
       link={{ label: m.starsea_view_mining(), destination: activityLocation("mining") }}
     >
       <SpawnDisclosure label={m.starsea_spawn_shares()}>

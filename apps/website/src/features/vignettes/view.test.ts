@@ -11,6 +11,7 @@ import {
   vignette,
 } from "../../../../../packages/schema/tests/fixture";
 import { findVignetteUses } from "./requirement-matching";
+import { vignetteGuides } from "./guides";
 import { creatureVignettes, neighborVignettes, toVignetteDetail, toVignetteList } from "./view";
 import { neighborFixture } from "@/features/neighbors/fixture";
 
@@ -160,6 +161,7 @@ test("尺寸标签约束摆放家具，详情与反查使用相同条件", () =>
   ];
 
   const detail = toVignetteDetail(template.id, { ...dataset, imageIndex: assets });
+  expect(vignetteGuides(detail!).map((page) => page.id)).toEqual([96, 103, 104]);
   expect(detail?.requirements).toMatchObject([
     {
       sizeLabel: "1 × 1",
@@ -276,6 +278,12 @@ test("物品相邻和靠水规则进入对应行", () => {
   ];
 
   const detail = toVignetteDetail(template.id, { ...dataset, imageIndex: assets });
+  expect(vignetteGuides({ ...detail!, site: "water-edge" }).map((page) => page.id)).toEqual([
+    98, 103, 106,
+  ]);
+  expect(vignetteGuides({ ...detail!, site: "beach" }).map((page) => page.id)).toEqual([
+    102, 103, 106,
+  ]);
   expect(detail?.requirements.map(({ instructions }) => instructions)).toEqual([
     ["与花植 且 灌木相邻摆放"],
     ["与长椅相邻摆放", "靠近水域"],

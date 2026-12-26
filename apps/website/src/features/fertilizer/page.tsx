@@ -1,4 +1,6 @@
 import { m } from "@/paraglide/messages.js";
+import { guidePages } from "@/features/handbook/guide-pages";
+import { GuideLinks } from "@/features/handbook/guide-links";
 import { PageEmpty } from "@/features/wiki-pages/page-states";
 import { ToolWorkspace } from "@/features/wiki-pages/tool-workspace";
 import { FertilizerLayout } from "./layout";
@@ -42,6 +44,14 @@ export function FertilizerPage({
         />
       }
     >
+      <GuideLinks
+        header
+        pages={[
+          guidePages.fertilizer,
+          guidePages.mixingFertilizer,
+          guidePages.fertilizerIngredients,
+        ]}
+      />
       <ToolWorkspace
         title={m.fertilizer_preview()}
         summary={<BlendSummary preview={preview} />}

@@ -1,4 +1,5 @@
 import { m } from "@/paraglide/messages.js";
+import type { PlantCultivation } from "@loomix/schema/website-resources";
 import type { Choice } from "@/features/omnidex/filters/filter-types";
 import type { Collection, FlowerBreedingRecipe, Growth, ItemOf } from "@loomix/schema/catalog";
 import type {
@@ -69,6 +70,7 @@ export type FlowerBreedingSeries = {
   recipes: FlowerBreedingRecipe[];
 };
 export interface PlantsData {
+  cultivation: ReadonlyMap<number, PlantCultivation | null>;
   breeding: FlowerBreedingSeries[];
   seedsByPlantId: ReadonlyMap<number, PlantSeed[]>;
   flowerStagesById: ReadonlyMap<

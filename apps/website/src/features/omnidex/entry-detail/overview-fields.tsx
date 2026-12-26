@@ -12,6 +12,7 @@ import { categoryNames } from "../data/omnidex";
 import type { OmnidexDetailDocument } from "./document";
 import { collectionLabels } from "../collection-labels";
 import { omnidexRelationEntry } from "./relation-fields";
+import type { GuideTarget } from "@/features/handbook/guide-pages";
 import type { EntryOverview } from "./entry-overview";
 import { omnidexTagField } from "./overview-tags";
 import type { OmnidexDetailPresentation } from "./presentation";
@@ -75,6 +76,7 @@ export function overviewFieldGroups(
   presentation: OmnidexDetailPresentation,
   {
     basicFields = [],
+    basicGuides,
     completion,
     acquisitionFields = [],
     sourceFields = [],
@@ -85,6 +87,7 @@ export function overviewFieldGroups(
     giftPreferences,
   }: {
     basicFields?: readonly DetailField[];
+    basicGuides?: readonly GuideTarget[];
     completion?: DetailField;
     acquisitionFields?: readonly DetailField[];
     sourceFields?: readonly DetailField[];
@@ -145,7 +148,7 @@ export function overviewFieldGroups(
     });
   }
   const groups: DetailFieldGroup[] = [
-    { title: m.basic_info(), fields },
+    { title: m.basic_info(), fields, guides: basicGuides },
     {
       title: m.acquisition_requirements(),
       guides: presentation.sourceGuides,

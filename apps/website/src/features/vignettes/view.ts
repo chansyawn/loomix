@@ -216,6 +216,7 @@ export function toVignetteDetail(
 
   return {
     ...summarize(template, image),
+    requiresAdjacency: template.placementRules.some((rule) => rule.kind === "adjacent"),
     requirements: template.requirements.map(
       ({ target, support, area, quantity, examples }, index) => {
         const size = resolveRequirementSize(area, tagIndex);

@@ -1,5 +1,7 @@
 import type { LinkComponentProps } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
+import type { GuideTarget } from "@/features/handbook/guide-pages";
+import { GuideLinks } from "@/features/handbook/guide-links";
 import { EntryLink } from "@/features/entry-relations/links";
 import type { ReactNode } from "react";
 import { HintTooltip } from "@/ui/components/tooltip";
@@ -17,6 +19,7 @@ type RelationGridEntry = {
 export type DetailHeading = {
   id: string;
   title: string;
+  guides?: readonly GuideTarget[];
 };
 
 type ChapterLink = { label: string; destination: LinkComponentProps<"a"> };
@@ -44,6 +47,7 @@ export type DetailSection = DetailHeading &
 export function DetailChapter({
   id,
   title,
+  guides,
   count,
   link,
   hint,
@@ -64,7 +68,12 @@ export function DetailChapter({
       <DetailBlock
         contentId={contentId}
         heading={
-          <div className={cn("flex min-w-0 flex-1 items-center gap-x-2", link && "flex-wrap")}>
+          <div
+            className={cn(
+              "flex min-w-0 flex-1 items-center gap-x-2",
+              (link || guides?.length) && "flex-wrap gap-y-1",
+            )}
+          >
             <h2
               id={headingId}
               tabIndex={-1}
@@ -87,11 +96,16 @@ export function DetailChapter({
                 </span>
               )}
             </h2>
-            {link && (
-              <EntryLink {...link.destination} className="ms-auto chapter-link">
-                {link.label}
-                <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0" />
-              </EntryLink>
+            {(link || !!guides?.length) && (
+              <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                {link && (
+                  <EntryLink {...link.destination} className="chapter-link">
+                    {link.label}
+                    <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0" />
+                  </EntryLink>
+                )}
+                {guides && <GuideLinks pages={guides} />}
+              </div>
             )}
           </div>
         }
