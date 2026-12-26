@@ -217,7 +217,9 @@
 
 花株表 `245` 的字段 `3` 指向花苞，阶段表 `723` 的字段 `2` 从花苞指回花株。有前序阶段时，沿该表回查花苗。1.0.0 数据修订 1885934 中，部分杂交花苗缺少这条记录。此时以客户端物品说明「意外产生的……的花苗」指明的正式花朵确认归属，同时核对花株类物品、杂交花标签、产地和颜色。该依据只支持同花色关联。配置补全时优先使用配置，说明缺失、匹配不唯一或标签冲突时需复核。[花卉阶段读取](../src/extraction/source/catalog/plants/flower-stages.ts) · [独立校验](../src/verify/flower-stages.ts)
 
-人工维护配方已核对公测花色归属。矮牵牛的三组亲本按 2026 年 12 月 24 日查阅的两份攻略补录，与 1.0.0 客户端的中英文物品身份逐一核对。两份记录一致，Tooltip 标注来源较少。客户端的「花朵培育」提示只说明获取方式，实际产出与成功率仍待实机复核。获得新的种植记录或客户端调整杂交规则时复查。[GameWith 矮牵牛组合](https://gamewith.ai/petitplanet/zh-hans/articles/flower-guide) · [Tooltip 花卉杂交表](https://tooltip.gg/petit-planet/guides/flower-breeding/)
+2026 年 12 月 27 日按 1.0.0 数据修订 1885934 的中英文物品身份核对两份社区记录。按系列、产物与无序的两株亲本比较，14 个系列已收录的 51 组均可在两份记录中找到。Tooltip 将矮牵牛的三组标为来源较少，另列有白风铃草配黄风铃草得淡蓝、绯粉配绯粉得星漫，后两组仅保留为调查线索。
+
+生活指南「如何培育鲜花？」说明相邻种植同品种、浇水和空地条件，具体花色组合仍需探索。客户端用于核对物品身份，玩家记录支持展示候选配方。实际产出与成功率待实测。新种植记录、资料来源或客户端规则有变化时，重新核对亲本与产物。[GameWith 花卉杂交表](https://gamewith.ai/petitplanet/zh-hans/articles/flower-guide) · [Tooltip 花卉杂交表](https://tooltip.gg/petit-planet/guides/flower-breeding/)
 
 ## 配肥
 

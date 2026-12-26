@@ -1,6 +1,9 @@
 import type { FlowerBreedingImages, FlowerBreedingSeries, PlantItem, PlantSeries } from "./model";
 import { flowerSeriesRecipes } from "@loomix/schema/catalog";
 
+// Tooltip.GG 将这几种矮牵牛的亲本组合标为记录较少。来源变化时按业务调查记录复核。
+export const limitedSourceProducts: ReadonlySet<number> = new Set([56248, 56249, 56250]);
+
 export function flowerBreedingSeries(
   series: Pick<PlantSeries, "id" | "name" | "plantIds" | "flowerBreeding">,
   itemsById: ReadonlyMap<number, Pick<PlantItem, "name" | "image" | "rarity" | "plantType">>,
