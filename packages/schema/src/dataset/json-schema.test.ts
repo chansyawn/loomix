@@ -26,6 +26,12 @@ test("商店报价的关联说明只作用于对应字段", () => {
             shopId: { description: expect.stringContaining("catalog.shops[].id") },
             deliveredItemId: { description: expect.stringContaining("catalog.items[].id") },
             currencyItemId: { description: expect.stringContaining("catalog.items[].id") },
+            sources: {
+              description: expect.stringContaining("shop level"),
+              items: {
+                required: expect.arrayContaining(["kind", "shopLevel", "onDisplay", "tabIds"]),
+              },
+            },
           },
         },
       },

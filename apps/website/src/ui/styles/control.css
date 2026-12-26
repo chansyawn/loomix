@@ -68,7 +68,8 @@
     [aria-current="page"],
     [aria-current="location"],
     [data-highlighted],
-    [data-filtered]
+    [data-filtered],
+    :has(> [data-slot="radio-group-item"]:where([data-checked]))
   ) {
     --fill: var(--control-selected);
     --down: var(
@@ -196,6 +197,11 @@
       border-color: GrayText;
     }
   }
+}
+
+@utility control-radio {
+  @apply control-check;
+  border-radius: 46% 54% 48% 52% / 53% 47% 54% 46%;
 }
 
 @utility control-badge {

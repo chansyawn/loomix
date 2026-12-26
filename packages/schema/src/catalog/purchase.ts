@@ -35,6 +35,8 @@ export const PurchasePriceSchema = z.discriminatedUnion("kind", [
 ]);
 const PurchaseOfferSourceSchema = z.strictObject({
   kind: z.enum(["dailyRefresh", "fixedShelf", "cropSeed"]),
+  shopLevel: IdSchema.clone(),
+  onDisplay: z.boolean(),
   tabIds: IdSchema.array(),
 });
 export const PurchaseOfferSchema = z.strictObject({

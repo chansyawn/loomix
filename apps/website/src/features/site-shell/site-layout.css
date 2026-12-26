@@ -13,6 +13,11 @@
     scrollbar-gutter: stable;
   }
 
+  /* 短表没有纵向溢出时也占满滚动条槽，避免横滚终点比末列少一个槽宽。 */
+  &:has(:is([data-scroll-left], [data-scroll-right]) > [data-table-controls]) {
+    overflow-y: scroll;
+  }
+
   /* 滚动区延伸到纸面右缘，表格仍按居中内容的宽度翻列。 */
   &:has([data-list-page]) {
     --list-gutter: --spacing(3);

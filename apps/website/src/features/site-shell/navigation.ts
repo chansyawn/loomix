@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { HomeIcon, type LucideIcon } from "lucide-react";
+import { BookOpenIcon, HomeIcon, type LucideIcon } from "lucide-react";
 import {
   useHydrated,
   useRouterState,
@@ -10,6 +10,7 @@ import type { ComponentProps, ComponentType } from "react";
 import type { FileRoutesByTo } from "@/routeTree.gen";
 import { developmentNavigation, type designPath } from "@/features/dev/navigation";
 import { listReturnLocation } from "@/features/entry-relations/list-origin";
+import type { GameServer } from "@/features/game-server/servers";
 import {
   omnidexItem,
   omnidexNavigation,
@@ -25,17 +26,36 @@ import { vignettesItem } from "@/features/vignettes/navigation";
 
 type MenuPath = Exclude<keyof FileRoutesByTo, `${string}$${string}`> | typeof designPath;
 
-type NavigationItem<Path extends string = string> = {
+type MenuLabel = {
   title: string;
-  to: Path;
   icon: LucideIcon;
   compactTitle?: string;
+};
+
+type NavigationItem<Path extends string = string> = MenuLabel & { to: Path };
+
+type ExternalItem = MenuLabel & {
+  id: string;
+  link: { href: string; target: string; rel: string };
+  description: string;
 };
 
 type NavigationGroup<Path extends string = string> = {
   title: string;
   items: readonly NavigationItem<Path>[];
+  externalItems?: (server: GameServer) => readonly ExternalItem[];
 };
+
+// 只在展示菜单时合并外链，站内路径匹配和详情返回仍使用页面列表。
+export function menuItems(
+  group: Pick<NavigationGroup, "items" | "externalItems">,
+  server: GameServer,
+) {
+  return [
+    ...group.items.map((item) => ({ ...item, id: item.to })),
+    ...(group.externalItems?.(server) ?? []),
+  ];
+}
 
 type SiteNavigation = {
   activePath: string;
@@ -62,13 +82,20 @@ export const homeItem = {
   icon: HomeIcon,
 } as const;
 
-export const primaryNavigation: readonly NavigationItem[] = [
+export const primaryNavigation = [
   homeItem,
   neighborsItem,
   seasonsItem,
   starseaItem,
   vignettesItem,
-] satisfies readonly NavigationItem<MenuPath>[];
+  {
+    get title() {
+      return m.nav_life_guide();
+    },
+    to: "/life-guide",
+    icon: BookOpenIcon,
+  },
+] as const satisfies readonly NavigationItem<MenuPath>[];
 
 export const navigationGroups: readonly NavigationGroup[] = [
   omnidexNavigation,

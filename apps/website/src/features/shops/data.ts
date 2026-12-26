@@ -20,12 +20,11 @@ import { indexListedItems, itemAliases } from "@/features/omnidex/data/listed-it
 import { defaultShopId, shopOrder } from "./location";
 import { createSellPricePresenter, type SellDisplayPrice } from "./sell-price";
 import {
-  commonPurchaseNote,
   groupOffers,
   listedPurchaseOffers,
   priceCurrency,
   purchasePriceKey,
-  purchaseSourceLabels,
+  purchaseQuote,
   type PriceCurrency,
   type PurchaseQuote,
 } from "./quotes";
@@ -43,7 +42,6 @@ export type ShopRow = {
   houseNeighborId?: number;
   card?: CardReference;
   purchase: PurchaseQuote[];
-  purchaseRangesByCurrency?: Map<number, { min: number; max: number }>;
   sell?: { price: SellDisplayPrice; currency: PriceCurrency };
 };
 
@@ -133,30 +131,14 @@ export function buildShopData(
       ]),
   );
   for (const offers of purchaseGroups.values()) {
-    const { id, deliveredItemId, shopId, currencyItemId, price } = offers[0]!;
+    const { deliveredItemId, shopId, currencyItemId } = offers[0]!;
     const data = shops.get(shopId);
     if (!data) continue;
     const currency = priceCurrency(items.get(currencyItemId)!, image);
     const row = shopRow(data, listed.get(deliveredItemId)!);
-    row.purchase.push({
-      id,
-      price,
-      note: commonPurchaseNote(offers),
-      currency,
-      sourceLabels: purchaseSourceLabels(data.shop, offers),
-    });
+    row.purchase.push(purchaseQuote(offers, currency));
     data.hasPurchase = true;
     data.purchaseCurrencies.set(currencyItemId, currency);
-    row.purchaseRangesByCurrency ??= new Map();
-    const range = row.purchaseRangesByCurrency.get(currencyItemId) ?? {
-      min: Infinity,
-      max: -Infinity,
-    };
-    for (const { amount } of price.kind === "fixed" ? [price] : price.entries) {
-      range.min = Math.min(range.min, amount);
-      range.max = Math.max(range.max, amount);
-    }
-    row.purchaseRangesByCurrency.set(currencyItemId, range);
   }
 
   const presentSellPrice = createSellPricePresenter(catalog.sellPrices);

@@ -35,6 +35,7 @@ For reproducible results, save the index and schema from the same release, downl
 ## Data conventions
 
 - Use IDs to follow references and match records across languages within a release. Names may repeat.
+- For `lifeGuide.pages`, group consecutive pages by `categoryId` and `groupId`. Use `touch` when present for touchscreen instructions, otherwise use `keyboard`.
 - A missing field or an unknown value can mean something different from an empty list.
 - Event-linked seasons in `themeSeasons` are independent of creature activity seasons. Calendar timestamps include the server’s UTC offset.
 - Reward item IDs link to listed items or to `catalog.rewardDisplays` for prizes such as titles and actions. A zero first cost marks an additional pass reward for the same tier. A null repeat cost means the tier has no repeat offer.

@@ -14,6 +14,13 @@ export function clientReadRecordsFixture(datasetId = "c".repeat(64)): ClientRead
       displays: [],
       proofs: [],
     },
+    lifeGuide: {
+      data: { categories: [], pages: [] },
+      proofs: [],
+      records: [],
+      excluded: [],
+      categoryConflicts: [],
+    },
     neighborImages: [],
     construction: { data: { roads: [], decalGroups: [], decals: [] }, proofs: [] },
     clientIcons: {

@@ -1,5 +1,11 @@
-import { m } from "@/paraglide/messages.js";
+import { useContext } from "react";
+import { createPortal } from "react-dom";
 import type { Shop, ShopId } from "@loomix/schema/catalog";
+import { starmigoMarket } from "@/features/game-server/starmigo-market";
+import { useGameServer } from "@/features/game-server/use-game-server";
+import { HeaderAction } from "@/features/site-shell/header-action";
+import { HeaderActionsContext } from "@/features/site-shell/header-actions";
+import { m } from "@/paraglide/messages.js";
 import { ListPage } from "@/features/wiki-pages/list-page/page";
 import type { FilterChip } from "@/features/wiki-pages/list-page/filter-summary";
 import { ListToolbar } from "@/features/wiki-pages/list-page/toolbar";
@@ -15,6 +21,24 @@ import {
   type ShopSearch,
 } from "./query";
 import { ShopPriceTable } from "./table";
+
+function ShopMarketAction() {
+  const header = useContext(HeaderActionsContext);
+  const market = starmigoMarket(useGameServer());
+  if (!header) return null;
+  return createPortal(
+    <HeaderAction
+      label={m.starmigo_market()}
+      external
+      nativeButton={false}
+      role="link"
+      render={<a {...market.link} />}
+    >
+      <img src={market.icon} alt="" className="size-7 shrink-0" />
+    </HeaderAction>,
+    header,
+  );
+}
 
 export function ShopPage({
   data,
@@ -35,9 +59,11 @@ export function ShopPage({
   const { rows, counts } = queryShopPrices(data, selection);
   const change = (patch: Partial<ShopSearch>, replace?: boolean) =>
     onChange({ ...selection, ...patch }, replace);
-  const emptyFilters = { category: "", quote: "", wearer: "" } as const;
+  const emptyFilters = { category: "", quote: "", position: "", wearer: "" } as const;
+  const clearFilters = () => change(emptyFilters);
   const category = filters.categories.find(({ value }) => value === selection.category);
   const quote = filters.quotes.find(({ value }) => value === selection.quote);
+  const position = filters.positions.find(({ value }) => value === selection.position);
   const wearer = filters.wearers.find(({ value }) => value === selection.wearer);
   const chips: FilterChip[] = [];
   if (category)
@@ -47,6 +73,8 @@ export function ShopPage({
       remove: () => change({ category: "" }),
     });
   if (quote) chips.push({ key: "quote", label: quote.label, remove: () => change({ quote: "" }) });
+  if (position)
+    chips.push({ key: "position", label: position.label, remove: () => change({ position: "" }) });
   if (wearer)
     chips.push({ key: "wearer", label: wearer.label, remove: () => change({ wearer: "" }) });
 
@@ -58,14 +86,23 @@ export function ShopPage({
       view={data.shop.id}
       onViewChange={onShopChange}
     >
+      {data.shop.id === "glennsGoods" && <ShopMarketAction />}
       <ListToolbar
-        summary={{ total: rows.length, chips, onClear: () => change(emptyFilters) }}
+        summary={{ total: rows.length, chips, onClear: clearFilters }}
         title={m.nav_shops()}
         searchLabel={m.item_search_name()}
         query={selection.q}
         onQueryChange={(q, replace) => change({ q }, replace)}
         filters={
-          <ShopFilters options={filters} counts={counts} selection={selection} onChange={change} />
+          <ShopFilters
+            options={filters}
+            counts={counts}
+            selection={selection}
+            total={rows.length}
+            selectedCount={chips.length}
+            onChange={change}
+            onClear={clearFilters}
+          />
         }
       />
       {rows.length > 0 ? (

@@ -75,8 +75,8 @@ function purchaseTables() {
     purchaseTablesByKind;
   add(stores, { 0: 1, 1: "STORE_TYPE_NPC" });
   add(stores, { 0: 8, 1: "STORE_TYPE_NPC_FRIEND" });
-  add(pages, { 0: 1, 1: 1, 4: "STORE_PAGE_DAILY_REFRESH", 6: 101 });
-  add(pages, { 0: 2, 1: 1, 4: "STORE_PAGE_DAILY_REFRESH", 6: 101 });
+  add(pages, { 0: 1, 1: 1, 2: 1, 4: "STORE_PAGE_DAILY_REFRESH", 6: 101 });
+  add(pages, { 0: 2, 1: 1, 2: 2, 4: "STORE_PAGE_DAILY_REFRESH", 6: 101 });
   add(pages, { 0: 502, 1: 8, 6: 504 });
   add(tvStores, { 0: 1, 2: 21, 3: 200003 });
   add(tvStores, { 0: 2, 2: 22, 3: 200003 });
@@ -240,7 +240,15 @@ test("同店按直接交付物、币种和完整价格规则比较；零价、�
   const fixture = purchaseTables();
   const { add, cells } = fixture;
   const { pages, goods, tiers } = purchaseTablesByKind;
-  add(pages, { 0: 70, 1: 1, 4: "STORE_PAGE_DAILY_REFRESH", 6: 3114, 11: startsAt, 12: endsAt });
+  add(pages, {
+    0: 70,
+    1: 1,
+    2: 1,
+    4: "STORE_PAGE_DAILY_REFRESH",
+    6: 3114,
+    11: startsAt,
+    12: endsAt,
+  });
   add(goods, { 0: 21, 1: 3114, 2: 800, 10: 0 });
   add(goods, { 0: 22, 1: 101, 2: 800, 10: 0 });
   add(tiers, { 0: 21, 1: "SHOP_GOODS_PRICE_TYPE_DAILY_COUNT", 2: "0:0,1:2" });
@@ -266,7 +274,7 @@ test("同店按直接交付物、币种和完整价格规则比较；零价、�
   proof.sources = original;
   noted[0]!.note = "常驻货架";
   expect(mixed.verify).toThrow("Frozen shelf note glennsGoods:21");
-  add(pages, { 0: 71, 1: 1, 4: "STORE_PAGE_DAILY_REFRESH", 6: 3114 });
+  add(pages, { 0: 71, 1: 1, 2: 1, 4: "STORE_PAGE_DAILY_REFRESH", 6: 3114 });
   const mixedPages = extract(fixture);
   expect(mixedPages.data.purchaseOffers.every((offer) => !offer.note)).toBe(true);
   expect(mixedPages.verify).not.toThrow();
@@ -284,9 +292,9 @@ test("格连报价保留有效入口及页签，并记录已结束的限时排�
   };
   add(pages, { ...historical, 0: 70, 6: 700 });
   add(pages, { ...historical, 0: 71, 6: 701 });
-  add(pages, { 0: 72, 1: 1, 4: "STORE_PAGE_FIXED", 6: 701 });
-  add(pages, { 0: 73, 1: 1, 4: "STORE_PAGE_CROP_SEED", 6: 701 });
-  add(pages, { 0: 74, 1: 1, 4: "STORE_PAGE_DAILY_REFRESH", 6: 702 });
+  add(pages, { 0: 72, 1: 1, 2: 1, 4: "STORE_PAGE_FIXED", 6: 701 });
+  add(pages, { 0: 73, 1: 1, 2: 3, 4: "STORE_PAGE_CROP_SEED", 6: 701 });
+  add(pages, { 0: 74, 1: 1, 2: 2, 4: "STORE_PAGE_DAILY_REFRESH", 6: 702 });
   add(goods, { 0: 21, 1: 700, 2: 800, 10: 150 });
   add(goods, { 0: 22, 1: 701, 2: 800, 10: 60 });
   add(goods, { 0: 23, 1: 702, 2: 801, 10: 870 });
@@ -300,8 +308,8 @@ test("格连报价保留有效入口及页签，并记录已结束的限时排�
       currencyItemId: 200002,
       price: { kind: "fixed", amount: 60 },
       sources: [
-        { kind: "cropSeed", tabIds: [5] },
-        { kind: "fixedShelf", tabIds: [5] },
+        { kind: "cropSeed", shopLevel: 3, onDisplay: false, tabIds: [5] },
+        { kind: "fixedShelf", shopLevel: 1, onDisplay: false, tabIds: [5] },
       ],
     },
   ]);
@@ -309,12 +317,50 @@ test("格连报价保留有效入口及页签，并记录已结束的限时排�
     { shopId: "glennsGoods", reason: "historical_shelf" },
   ]);
   expect(data.purchaseOffers.find(({ id }) => id === "glennsGoods:23")?.sources).toEqual([
-    { kind: "dailyRefresh", tabIds: [] },
+    { kind: "dailyRefresh", shopLevel: 2, onDisplay: false, tabIds: [] },
   ]);
   expect(verify).not.toThrow();
   const proof = offerProof("glennsGoods:22", "sources");
   proof.sources = proof.sources.filter((source) => source.kind !== "assetJson");
   expect(verify).toThrow("Independent field evidence sources");
+});
+
+test("格连报价按店页等级去重，只有明确的陈列组才标为店内陈列", () => {
+  const fixture = purchaseTables();
+  const { add, cells } = fixture;
+  const { pages, goods, displayGroups } = purchaseTablesByKind;
+  add(goods, { 0: 21, 1: 702, 2: 800, 10: 120 });
+  for (const [pageId, level] of [
+    [70, 3],
+    [71, 2],
+    [72, 2],
+  ] as const)
+    add(pages, { 0: pageId, 1: 1, 2: level, 4: "STORE_PAGE_DAILY_REFRESH", 6: 702, 7: 2, 15: 9 });
+  expect(() => extract(fixture)).toThrow("Missing display group");
+  const display = add(displayGroups, { 0: 9, 1: "1,1" }).cells;
+  expect(() => extract(fixture)).toThrow("Duplicate display slot");
+  display[1] = "1,2,3";
+  expect(() => extract(fixture)).toThrow("Display count mismatch");
+  display[1] = "1,2";
+  const { data, verify, offerProof } = extract(fixture);
+  const sources = data.purchaseOffers.find(({ id }) => id === "glennsGoods:21")!.sources!;
+  expect(sources).toEqual([
+    { kind: "dailyRefresh", shopLevel: 2, onDisplay: true, tabIds: [] },
+    { kind: "dailyRefresh", shopLevel: 3, onDisplay: true, tabIds: [] },
+  ]);
+  expect(verify).not.toThrow();
+  sources[0]!.shopLevel = 1;
+  expect(verify).toThrow("Frozen purchase glennsGoods:21");
+  sources[0]!.shopLevel = 2;
+  const proof = offerProof("glennsGoods:21", "sources");
+  proof.sources = proof.sources.filter(
+    (source) => source.kind !== "table" || source.table !== displayGroups,
+  );
+  expect(verify).toThrow("Independent field evidence sources");
+  Object.assign(cells(pages, 1), { 7: 2, 15: 9 });
+  expect(() => extract(fixture)).toThrow("also references a shop tab");
+  delete cells(pages, 1)[2];
+  expect(() => extract(fixture)).toThrow("Missing shop level");
 });
 
 test("万礼馆按复合 ID 保留礼品，缺价、缺币和同名假币保留原值与各自原因", () => {

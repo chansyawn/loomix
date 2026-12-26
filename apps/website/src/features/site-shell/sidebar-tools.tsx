@@ -1,7 +1,6 @@
-import { Menu } from "@base-ui/react/menu";
 import { DownloadIcon, EllipsisIcon, InfoIcon } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
-import GithubIcon from "@/assets/icons/github.svg?react";
+import { SidebarServerSwitch } from "@/features/game-server/server-switch";
 import { InstallAppDialogContent, type AppInstall } from "@/features/install-app/app-install";
 import { LocaleSwitch } from "@/features/localization/locale-switch";
 import { SiteNoticeDialogContent } from "@/features/site-info/site-notice";
@@ -46,12 +45,6 @@ function ToolAction({
   );
 }
 
-const github = {
-  href: "https://github.com/chansyawn/loomix",
-  target: "_blank",
-  rel: "noopener noreferrer",
-};
-
 export function SidebarTools({ appInstall }: { appInstall: AppInstall | null }) {
   const { collapsed } = useSidebar();
   const moreButton = useRef<HTMLButtonElement>(null);
@@ -60,6 +53,7 @@ export function SidebarTools({ appInstall }: { appInstall: AppInstall | null }) 
 
   const tools = (
     <>
+      <SidebarServerSwitch />
       <LocaleSwitch />
       <ThemeModeButton />
       {appInstall && (
@@ -77,22 +71,6 @@ export function SidebarTools({ appInstall }: { appInstall: AppInstall | null }) 
       <ToolAction label={m.site_notice()} onClick={() => setDialog("notice")}>
         <InfoIcon aria-hidden="true" />
       </ToolAction>
-      {collapsed ? (
-        <Menu.LinkItem {...github} closeOnClick className="menu-option">
-          <GithubIcon aria-hidden="true" />
-          GitHub
-        </Menu.LinkItem>
-      ) : (
-        <Button
-          iconOnly
-          nativeButton={false}
-          aria-label="GitHub"
-          title="GitHub"
-          render={<a {...github} />}
-        >
-          <GithubIcon aria-hidden="true" />
-        </Button>
-      )}
     </>
   );
 

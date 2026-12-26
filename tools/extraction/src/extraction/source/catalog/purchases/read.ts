@@ -108,6 +108,7 @@ export function readPurchaseOffers(tables: Tables, glennsShopUi: GlennsShopUi) {
   }
   const goods = tables.byId(profile.purchases.goods);
   const npcPages = tables.byId(profile.purchases.pages);
+  const displayGroups = tables.byId(profile.purchases.displayGroups);
   const shelfOffers: ShelfOffer[] = [];
   const seenGroups = new Set<number>();
   for (const key of tiers.keys()) assert.ok(goods.has(key), `Unknown daily price goods ${key}`);
@@ -185,6 +186,7 @@ export function readPurchaseOffers(tables: Tables, glennsShopUi: GlennsShopUi) {
         const { sources, proof } = glennsQuoteSources(
           tables,
           npcPages,
+          displayGroups,
           pages,
           glennsShopUi.tabIdsByGroup.get(groupId) ?? [],
         );

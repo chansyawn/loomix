@@ -7,6 +7,7 @@ import type { Dataset } from "@loomix/schema/dataset";
 import type { ImageIndex } from "@loomix/schema/assets";
 import {
   createViewEncoder,
+  projectLifeGuide,
   omnidexDetailId,
   websiteViewLocales,
   WebsiteResourceManifestSchema,
@@ -84,6 +85,7 @@ export async function writeDocuments(directory: string, dataset: Dataset, imageI
     "neighbors/index": { neighbors: [], galaxies: [] },
     "starsea/index": { regions: [], islets: [] },
     "vignettes/index": [],
+    "life-guide/index": projectLifeGuide(dataset.lifeGuide, imageIndex),
     "flowers/index": [],
     "hair-dyeing/index": {
       colors: [],

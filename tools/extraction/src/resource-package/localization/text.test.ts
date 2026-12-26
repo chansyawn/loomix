@@ -1,7 +1,8 @@
 import { expect, test } from "vite-plus/test";
 import { createFixture } from "../../extraction/source/neighbors/fixtures/tables.ts";
 import { fieldSource } from "../../extraction/evidence/table.ts";
-import { clientTranslation, translationColumns, uniqueTranslation } from "./text.ts";
+import { translationColumns } from "../../extraction/source/decode/textmap.ts";
+import { clientTranslation, uniqueTranslation } from "./text.ts";
 
 test("内联描述须匹配生物原文，出现独立文本来源后拒绝旧名单", ({ onTestFinished }) => {
   const fixture = createFixture({

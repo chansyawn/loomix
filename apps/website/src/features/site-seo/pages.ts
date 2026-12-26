@@ -17,6 +17,7 @@ export const pages = {
   "/seasons": "ssr",
   "/starsea": "prerender",
   "/vignettes": "prerender",
+  "/life-guide": "prerender",
   "/flowers": "prerender",
   "/hair-dyeing": "prerender",
   "/fertilizer": "prerender",

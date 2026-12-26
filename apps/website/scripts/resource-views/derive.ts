@@ -1,6 +1,7 @@
 import { createImageResolver } from "@loomix/schema/assets";
 import {
   clothingViewPaths,
+  projectLifeGuide,
   shopSlugs,
   type SearchRecord,
   type ViewPath,
@@ -161,5 +162,6 @@ export function* deriveWebsiteViews({
     "hair-dyeing/index",
     buildHairDyeingData(dataset.hairDyeing, catalog, image, index.indexes.tagIndex),
   ];
+  yield ["life-guide/index", projectLifeGuide(dataset.lifeGuide, imageIndex)];
   yield ["fertilizer/index", projectFertilizerData(dataset.fertilizerBlend, catalog, imageIndex)];
 }

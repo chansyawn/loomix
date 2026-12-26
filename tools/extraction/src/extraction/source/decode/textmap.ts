@@ -3,6 +3,31 @@ import type { ObbReader } from "./obb.ts";
 import type { TextEntry, TextMap } from "../../types.ts";
 import { profile } from "../../../profile.ts";
 
+export const translationColumns = {
+  "zh-Hant": 2,
+  en: 0,
+  ja: 8,
+  fr: 3,
+  de: 4,
+  es: 5,
+  pt: 6,
+  ru: 7,
+  ko: 9,
+  th: 10,
+  vi: 11,
+  id: 12,
+  tr: 13,
+  it: 14,
+} as const;
+export type TranslationLocale = keyof typeof translationColumns;
+
+export function textMapTranslator(reader: ObbReader) {
+  return (entry: TextEntry | undefined, locale: TranslationLocale) => {
+    const position = entry && reader.requiredFields(entry.rowOffset)[translationColumns[locale]];
+    return position == null ? null : reader.string(position)?.text.trim() || null;
+  };
+}
+
 export interface DecodedTextMap {
   count: number;
   bucketCount: number;

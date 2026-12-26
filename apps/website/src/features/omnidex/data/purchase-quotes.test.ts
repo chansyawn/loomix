@@ -1,6 +1,7 @@
 import { createImageResolver } from "@loomix/schema/assets";
 import type { PurchaseOffer } from "@loomix/schema/catalog";
 import { expect, test } from "vite-plus/test";
+import { purchaseSourceLabels } from "@/features/shops/quotes";
 import { addFixtureRecords, catalogFixture, imageIndexFixture } from "./fixture";
 import { indexPurchaseQuotes, purchasePriceSummary } from "./purchase-quotes";
 
@@ -43,7 +44,7 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
     deliveredItemId: 1,
     currencyItemId: 200002,
     price: { kind: "fixed", amount: 290 },
-    sources: [{ kind: "cropSeed", tabIds: [6] }],
+    sources: [{ kind: "cropSeed", shopLevel: 1, onDisplay: false, tabIds: [6] }],
   };
   catalog.purchaseOffers.push(
     offer,
@@ -51,8 +52,8 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
       ...offer,
       id: "glennsGoods:2",
       sources: [
-        { kind: "fixedShelf", tabIds: [6, 5] },
-        { kind: "dailyRefresh", tabIds: [] },
+        { kind: "fixedShelf", shopLevel: 1, onDisplay: false, tabIds: [6, 5] },
+        { kind: "dailyRefresh", shopLevel: 2, onDisplay: true, tabIds: [] },
       ],
     },
     { ...offer, id: "glennsGoods:3", price: { kind: "fixed", amount: 360 }, note: "任务/限时货架" },
@@ -71,14 +72,12 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
           priceLabel: "290 碎钱",
           currency: { image: "coin.webp" },
           note: null,
-          sourceLabels: ["每日刷新", "固定货架 · 备忘所需、缤纷园艺", "种子货架 · 缤纷园艺"],
         },
         { priceLabel: "290 碎钱", currency: { image: "other-coin.webp" }, note: null },
         {
           priceLabel: "360 碎钱",
           currency: { image: "coin.webp" },
           note: "任务/限时货架",
-          sourceLabels: ["种子货架 · 缤纷园艺"],
         },
       ],
     },
@@ -86,6 +85,16 @@ test("同店同物同币种的同价只展示一次，异价、跨店和同名�
       id: "neighborWardrobe",
       prices: [{ priceLabel: "290 碎钱", currency: { image: "coin.webp" }, note: null }],
     },
+  ]);
+  const glenns = quotes![0]!;
+  expect(glenns.prices.map(({ sources }) => purchaseSourceLabels(glenns, sources))).toEqual([
+    [
+      "每日刷新 · 2 级 · 店内陈列",
+      "固定货架 · 1 级 · 备忘所需、缤纷园艺",
+      "种子货架 · 1 级 · 缤纷园艺",
+    ],
+    ["种子货架 · 1 级 · 缤纷园艺"],
+    ["种子货架 · 1 级 · 缤纷园艺"],
   ]);
   expect(purchasePriceSummary(quotes)).toBe(
     "格连 290 碎钱 / 格连 290 碎钱 / 格连 360 碎钱 / 友邻衣橱 290 碎钱",

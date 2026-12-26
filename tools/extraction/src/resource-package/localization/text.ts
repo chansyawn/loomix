@@ -3,25 +3,13 @@ import { profile } from "../../profile.ts";
 import type { FieldEvidence, TableFieldSource } from "../../extraction/evidence/domain-schema.ts";
 import { plainText } from "../../extraction/source/catalog/model.ts";
 import type { Tables } from "../../extraction/source/decode/tables.ts";
+import {
+  textMapTranslator,
+  type TranslationLocale,
+} from "../../extraction/source/decode/textmap.ts";
 import type { TextEntry } from "../../extraction/types.ts";
 
-export const translationColumns = {
-  "zh-Hant": 2,
-  en: 0,
-  ja: 8,
-  fr: 3,
-  de: 4,
-  es: 5,
-  pt: 6,
-  ru: 7,
-  ko: 9,
-  th: 10,
-  vi: 11,
-  id: 12,
-  tr: 13,
-  it: 14,
-} as const;
-export type TranslationLocale = keyof typeof translationColumns;
+export type { TranslationLocale };
 
 export function uniqueTranslation(
   values: (string | null)[],
@@ -57,10 +45,7 @@ export function clientTranslation(tables: Tables, proofs: readonly FieldEvidence
     return position == null ? undefined : tables.textmap[reader.u32(position)];
   }
 
-  function localized(entry: TextEntry | undefined, locale: TranslationLocale) {
-    const position = entry && reader.requiredFields(entry.rowOffset)[translationColumns[locale]];
-    return position == null ? null : reader.string(position)?.text.trim() || null;
-  }
+  const localized = textMapTranslator(reader);
 
   function matchingEntries(
     collection: string,

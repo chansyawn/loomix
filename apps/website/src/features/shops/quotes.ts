@@ -4,18 +4,20 @@ import type {
   Item,
   ListedItem,
   PurchaseOffer,
+  PurchaseOfferSource,
   PurchasePrice,
   SellPrice,
   Shop,
+  ShopTab,
 } from "@loomix/schema/catalog";
 import { createSellPricePresenter, type SellDisplayPrice } from "./sell-price";
 
 export type ResolveImage = ReturnType<typeof createImageResolver>;
 export type PriceCurrency = { name: string; image: string | null };
-export type PurchaseQuote = Pick<PurchaseOffer, "id" | "price"> & {
+export type PurchaseQuote = Pick<PurchaseOffer, "id" | "price" | "currencyItemId"> & {
   note?: string | null;
   currency: PriceCurrency;
-  sourceLabels: string[];
+  sources: PurchaseOfferSource[];
 };
 
 export function priceCurrency(item: Item, image: ResolveImage): PriceCurrency {
@@ -55,35 +57,75 @@ export function groupOffers<Key>(
   return groups;
 }
 
-export function commonPurchaseNote(offers: readonly PurchaseOffer[]) {
-  const note = offers[0]?.note;
-  return note && offers.every((offer) => offer.note === note) ? note : undefined;
+export const purchaseSourceKinds = ["dailyRefresh", "fixedShelf", "cropSeed"] as const;
+export const sourceNames = {
+  dailyRefresh: m.daily_refresh,
+  fixedShelf: m.fixed_shelf,
+  cropSeed: m.seed_shelf,
+} satisfies Record<PurchaseOfferSource["kind"], () => string>;
+
+export function shopTabLabel({ name }: ShopTab) {
+  return name.replace(/(?:\\n|\r?\n)+/g, " ").trim();
 }
 
-type SourceKind = NonNullable<PurchaseOffer["sources"]>[number]["kind"];
-
-const sourceNames = new Map<SourceKind, () => string>([
-  ["dailyRefresh", m.daily_refresh],
-  ["fixedShelf", m.fixed_shelf],
-  ["cropSeed", m.seed_shelf],
-]);
-
-export function purchaseSourceLabels(shop: Shop, offers: readonly PurchaseOffer[]): string[] {
-  const tabsByKind = new Map<SourceKind, Set<number>>();
+export function purchaseQuote(
+  offers: readonly PurchaseOffer[],
+  currency: PriceCurrency,
+): PurchaseQuote {
+  const { id, price, currencyItemId, note } = offers[0]!;
+  const sources = new Map<string, PurchaseOfferSource>();
   for (const offer of offers) {
-    for (const { kind, tabIds } of offer.sources ?? []) {
-      const ids = tabsByKind.get(kind) ?? new Set<number>();
-      for (const id of tabIds) ids.add(id);
-      tabsByKind.set(kind, ids);
+    for (const source of offer.sources ?? []) {
+      const { kind, shopLevel, onDisplay, tabIds } = source;
+      const key = JSON.stringify([kind, shopLevel, onDisplay, tabIds]);
+      sources.set(key, source);
     }
   }
-  return Array.from(sourceNames).flatMap(([kind, label]) => {
-    const name = label();
-    const ids = tabsByKind.get(kind);
-    if (!ids) return [];
-    const tabs = shop.tabs?.filter(({ id }) => ids.has(id)).map((tab) => tab.name) ?? [];
-    return [tabs.length ? `${name} · ${tabs.join(m.list_separator())}` : name];
-  });
+  return {
+    id,
+    price,
+    currencyItemId,
+    currency,
+    note: note && offers.every((offer) => offer.note === note) ? note : undefined,
+    sources: [...sources.values()],
+  };
+}
+
+export function purchaseSourceLabels(
+  shop: Shop,
+  sources: readonly PurchaseOfferSource[],
+): string[] {
+  if (!sources.length) return [];
+  const lines: string[] = [];
+  for (const kind of purchaseSourceKinds) {
+    const locations = new Map<string, { source: PurchaseOfferSource; levels: Set<number> }>();
+    for (const source of sources) {
+      if (source.kind !== kind) continue;
+      const key = JSON.stringify([source.onDisplay, source.tabIds]);
+      const location = locations.get(key) ?? { source, levels: new Set<number>() };
+      location.levels.add(source.shopLevel);
+      locations.set(key, location);
+    }
+    for (const { source, levels } of locations.values()) {
+      const position = source.onDisplay
+        ? m.in_store_display()
+        : shop.tabs
+            ?.filter(({ id }) => source.tabIds.includes(id))
+            .map(shopTabLabel)
+            .join(m.list_separator());
+      const ordered = [...levels].sort((a, b) => a - b);
+      const first = ordered[0]!;
+      const last = ordered.at(-1)!;
+      const level =
+        ordered.length > 1 && last - first + 1 === ordered.length
+          ? `${first}–${last}`
+          : ordered.join(m.list_separator());
+      lines.push(
+        [sourceNames[kind](), m.number_level({ level }), position].filter(Boolean).join(" · "),
+      );
+    }
+  }
+  return lines;
 }
 
 export function purchasePriceTiers(price: Extract<PurchasePrice, { kind: "dailyPurchaseCount" }>) {

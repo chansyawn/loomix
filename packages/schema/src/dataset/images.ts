@@ -6,6 +6,7 @@ export function referencedImages(
   dataset: Pick<
     Dataset,
     | "catalog"
+    | "lifeGuide"
     | "neighbors"
     | "starsea"
     | "vignettes"

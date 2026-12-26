@@ -65,6 +65,7 @@ export const profile = {
     stores: 674,
     tiers: 676,
     pages: 678,
+    displayGroups: 680,
     gifts: 685,
     tvStores: 726,
     tvPages: 727,

@@ -1,4 +1,4 @@
-import { ListIcon } from "lucide-react";
+import { ArrowUpRightIcon, ListIcon } from "lucide-react";
 import { useContext, type ComponentProps, type ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
@@ -8,11 +8,13 @@ import { HeaderLayoutContext } from "./header-layout";
 
 type HeaderActionProps = ComponentProps<typeof Button> & {
   label: string;
+  external?: boolean;
   shortcut?: ReactNode;
 };
 
 export function HeaderAction({
   label,
+  external,
   shortcut,
   "aria-label": description = label,
   children,
@@ -30,7 +32,10 @@ export function HeaderAction({
             <span className="flex items-center">
               {children}
               <span data-header-part="label">
-                <span className="block w-max pl-2">{label}</span>
+                <span className="flex w-max items-center pl-2">
+                  {label}
+                  {external && <ArrowUpRightIcon aria-hidden className="-me-1 size-4" />}
+                </span>
               </span>
               {shortcut && (
                 <span

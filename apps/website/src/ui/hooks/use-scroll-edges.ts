@@ -42,13 +42,22 @@ export function useScrollEdges<T extends HTMLElement>(
       limit = measure();
       update();
     };
-    const observer = new ResizeObserver(resize);
+    // 表格测量会回写列宽，等本轮尺寸通知结束后再统一更新，避免触发观察循环。
+    let pending: number | undefined;
+    const observer = new ResizeObserver(() => {
+      if (pending !== undefined) return;
+      pending = requestAnimationFrame(() => {
+        pending = undefined;
+        resize();
+      });
+    });
     observer.observe(viewport);
     for (const target of observe) observer.observe(target);
     resize();
     viewport.addEventListener("scroll", update);
     return () => {
       observer.disconnect();
+      if (pending !== undefined) cancelAnimationFrame(pending);
       viewport.removeEventListener("scroll", update);
     };
   }, [ref, resolve]);

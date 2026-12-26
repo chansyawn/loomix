@@ -1,5 +1,7 @@
 import { useId } from "react";
 import { m } from "@/paraglide/messages.js";
+import { FieldChoice, FieldLegend, FieldSet } from "@/ui/components/field";
+import { RadioGroup, RadioGroupItem } from "@/ui/components/radio-group";
 import { ScrollStrip } from "@/ui/components/scroll-strip";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/components/toggle-group";
 import {
@@ -20,7 +22,7 @@ import type { FilterChip } from "./filter-summary";
 import { ListFilterButton } from "./filter-button";
 import { FilterCount } from "./filter-count";
 
-export type ListChoice = { value: string; label: string };
+export type ListChoice<Value extends string = string> = { value: Value; label: string };
 
 export function choiceFilterChips(choice: {
   label: string | undefined;
@@ -37,13 +39,13 @@ function choiceDisabled(
   return !!value && selected !== value && !!counts && !counts.get(value);
 }
 
-interface ChoiceProps {
+interface ChoiceProps<Value extends string = string> {
   label: string;
   allLabel?: string;
-  options: readonly ListChoice[];
+  options: readonly ListChoice<Value>[];
   counts?: ReadonlyMap<string, number>;
-  value: string;
-  onChange?: (value: string) => void;
+  value: Value | "";
+  onChange?: (value: Value | "") => void;
   disabled?: boolean;
 }
 
@@ -53,6 +55,52 @@ export function ListChoiceFilter(props: ChoiceProps) {
       <ListChoiceSelect {...props} inToolbar />
       <ListChoiceToggle {...props} inToolbar />
     </>
+  );
+}
+
+export function ListChoiceRadios<Value extends string>({
+  label,
+  allLabel,
+  columns = 2,
+  options,
+  counts,
+  value,
+  onChange,
+  onReselect,
+  disabled,
+}: ChoiceProps<Value> & { columns?: 1 | 2; onReselect?: () => void }) {
+  const labelId = useId();
+  return (
+    <RadioGroup
+      render={<FieldSet />}
+      aria-labelledby={labelId}
+      className={columns === 1 ? "-mx-2 grid-cols-1" : "-mx-2 @sm/filter:grid-cols-2"}
+      value={value}
+      onValueChange={onChange}
+      disabled={disabled}
+    >
+      <FieldLegend id={labelId} variant="label" className="mx-2 mb-1">
+        {label}
+      </FieldLegend>
+      {[{ value: "", label: allLabel ?? m.scope_all() }, ...options].map((option) => {
+        const unavailable = disabled || choiceDisabled(counts, value, option.value);
+        // 从组外清除筛选时，Tab 入口也要跟随选中项回到「全部」。
+        const tabIndex = value === option.value ? 0 : -1;
+        return (
+          <FieldChoice
+            key={option.value}
+            disabled={unavailable}
+            onClick={!unavailable && option.value === value ? onReselect : undefined}
+            control={
+              <RadioGroupItem value={option.value} disabled={unavailable} tabIndex={tabIndex} />
+            }
+          >
+            <span className="min-w-0 text-balance">{option.label}</span>
+            <FilterCount count={counts && (counts.get(option.value) ?? 0)} />
+          </FieldChoice>
+        );
+      })}
+    </RadioGroup>
   );
 }
 

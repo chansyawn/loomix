@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import type { PurchaseCatalog, PurchaseOffer, PurchasePrice, Shop } from "@loomix/schema/catalog";
+import type {
+  PurchaseCatalog,
+  PurchaseOffer,
+  PurchaseOfferSource,
+  PurchasePrice,
+  Shop,
+} from "@loomix/schema/catalog";
 import type {
   EvidenceSource,
   FieldEvidence,
@@ -10,10 +16,7 @@ import {
   magicTicketPayment,
   textSource,
 } from "../extraction/source/catalog/purchases/channels.ts";
-import {
-  glennsQuoteSources,
-  isHistoricalGlennsPage,
-} from "../extraction/source/catalog/purchases/glenns-quotes.ts";
+import { isHistoricalGlennsPage } from "../extraction/source/catalog/purchases/glenns-quotes.ts";
 import type { GlennsShopUi } from "../extraction/source/catalog/purchases/glenns-ui.ts";
 import type { readPurchaseOffers } from "../extraction/source/catalog/purchases/read.ts";
 import type { Tables } from "../extraction/source/decode/tables.ts";
@@ -388,6 +391,46 @@ function verifyGiftOffers(
   }
 }
 
+function frozenGlennsSources(tables: Tables, ui: GlennsShopUi) {
+  const pages = tables.byId(purchaseTables.pages);
+  const displays = tables.byId(purchaseTables.displayGroups);
+  const kinds: Record<string, PurchaseOfferSource["kind"]> = {
+    STORE_PAGE_DAILY_REFRESH: "dailyRefresh",
+    STORE_PAGE_FIXED: "fixedShelf",
+    STORE_PAGE_CROP_SEED: "cropSeed",
+  };
+  return (entrances: readonly Entrance[]) => {
+    const sources: PurchaseOfferSource[] = [];
+    const proof: TableFieldSource[] = [];
+    for (const { pageId, groupId } of entrances) {
+      const page = pages.get(pageId)!;
+      const kind = kinds[tables.string(page, 4)!];
+      const shopLevel = tables.uint(page, 2);
+      assert.ok(kind && shopLevel);
+      const displayId = tables.uint(page, 15);
+      proof.push(fieldSource(page, [0, 2, 4, 6, 7, 11, 12, 15]));
+      if (displayId !== null) {
+        const display = displays.get(displayId);
+        assert.ok(display);
+        const slots = tables.string(display, 1)!.split(",").map(Number);
+        assert.ok(slots.every((slot) => Number.isSafeInteger(slot) && slot > 0));
+        assert.equal(slots.length, new Set(slots).size);
+        assert.equal(slots.length, tables.uint(page, 7));
+        proof.push(fieldSource(display, [0, 1]));
+      }
+      const tabIds = [...(ui.tabIdsByGroup.get(groupId) ?? [])];
+      const source = { kind, shopLevel, onDisplay: displayId !== null, tabIds };
+      const existing = sources.find(
+        (entry) => entry.kind === kind && entry.shopLevel === shopLevel,
+      );
+      if (existing) assert.deepEqual(existing, source);
+      else sources.push(source);
+    }
+    sources.sort((a, b) => a.kind.localeCompare(b.kind) || a.shopLevel - b.shopLevel);
+    return { sources, proof };
+  };
+}
+
 export function verifyPurchaseOffers(
   catalog: PurchaseCatalog,
   fields: FieldEvidence[],
@@ -401,7 +444,7 @@ export function verifyPurchaseOffers(
   const { check, remaining } = createOfferCheck(catalog, evidence);
   const tiers = tables.byId(purchaseTables.tiers);
   const goods = tables.byId(purchaseTables.goods);
-  const npcPages = tables.byId(purchaseTables.pages);
+  const glennsSourcesFor = frozenGlennsSources(tables, glennsShopUi);
   const goodsGroups = new Set<number>();
   for (const id of tiers.keys()) assert.ok(goods.has(id), `Orphan frozen daily price ${id}`);
   assert.equal(diagnostics.rows.length, goods.size, "Frozen goods coverage");
@@ -454,14 +497,7 @@ export function verifyPurchaseOffers(
       if (identity === null) outcomes.push({ shopId, reason: "currency_unconfirmed" });
       if (price === null) outcomes.push({ shopId, reason: "amount_missing" });
       if (identity && payment !== null && price) {
-        const glennsSources = glenns
-          ? glennsQuoteSources(
-              tables,
-              npcPages,
-              pages,
-              glennsShopUi.tabIdsByGroup.get(groupId) ?? [],
-            )
-          : undefined;
+        const glennsSources = glenns ? glennsSourcesFor(pages) : undefined;
         check(
           {
             id: `${shopId}:${goodsId}`,

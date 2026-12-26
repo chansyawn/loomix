@@ -47,7 +47,12 @@ export function ShopPriceTable({
   onSort: SortChange;
 }) {
   const { hasPurchase, hasSell } = data;
-  const columns = shopColumns(data);
+  // 用整家商店的报价确定列宽，避免切换购买来源时表格跳动。
+  const columns = shopColumns({
+    hasPurchase,
+    hasSell,
+    multipleOffers: Array.from(data.rowsByItemId.values()).some((row) => row.purchase.length > 1),
+  });
   return (
     <ResultsTable
       resultKey={JSON.stringify(search)}
@@ -95,7 +100,7 @@ export function ShopPriceTable({
             </TableCell>
             {hasPurchase && (
               <TableCell className="text-center wrap-anywhere whitespace-normal">
-                <ShopOffers quotes={row.purchase} />
+                <ShopOffers quotes={row.purchase} shop={data.shop} />
               </TableCell>
             )}
             {hasSell && (
