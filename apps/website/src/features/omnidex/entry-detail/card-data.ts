@@ -18,6 +18,7 @@ export type CardDetail = {
   purchase: ShopPurchaseQuotes[] | undefined;
   sell: ShopSellQuote[];
   trees: CardSourceTree[];
+  sourceGiftBoxes?: EntrySummary[];
 };
 export type CardDetailsIndex = Partial<Record<number, CardDetail>>;
 
@@ -42,6 +43,7 @@ export function omnidexCardDetails(data: OmnidexDetailData, model: OmnidexEntryD
   const quotes = indexItemSellQuotes(sellPrices, ids, shops, items, data.index.image);
   for (const { id } of cards) {
     cardDetails[id] = {
+      sourceGiftBoxes: data.giftBoxes.byReward.get(id),
       purchase: data.view.purchaseQuotes.get(id),
       sell: quotes.get(id) ?? [],
       trees: sourceTreesForItem(data.view.plants, id).map((tree) => ({

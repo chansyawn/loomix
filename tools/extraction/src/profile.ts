@@ -102,6 +102,7 @@ export const profile = {
     mineralDrops: 192,
     sceneRewards: 573,
     neighborHangouts: 459,
+    visitorGifts: 285,
     ui: 334,
     types: 730,
     creatures: 189,

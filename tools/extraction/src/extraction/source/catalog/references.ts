@@ -1,10 +1,29 @@
-import type { ItemOf } from "@loomix/schema/catalog";
+import { recipeSlotItemIds, type Item, type ItemOf } from "@loomix/schema/catalog";
 import type { ContentContext } from "./context.ts";
-import type { SourceProof, WithImageUses } from "../../model.ts";
+import type { ObservedItem, SourceProof, WithImageUses } from "../../model.ts";
 import { readItemDescription } from "./related-item-details.ts";
 import { plainText } from "./model.ts";
 import { localizedSources } from "./collection/evidence.ts";
 import { profile } from "../../../profile.ts";
+
+export function catalogItemReferences(items: readonly (ObservedItem | Item)[]) {
+  const references = new Set<number>();
+  for (const item of items) {
+    if (item.kind === "utilityItem" && item.giftBox)
+      for (const source of item.giftBox.sources)
+        if ("itemId" in source) references.add(source.itemId);
+    if (item.kind === "dish")
+      for (const id of item.cookingRecipe?.slots.flatMap(recipeSlotItemIds) ?? [])
+        references.add(id);
+    if (item.kind === "inspoCard")
+      for (const material of item.craftingRecipe.craftingMaterials ?? [])
+        references.add(material.itemId);
+    if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
+    if (item.kind === "neighborOutfit" && item.playerItemId !== null)
+      references.add(item.playerItemId);
+  }
+  return references;
+}
 
 export function readReferences(
   context: Pick<ContentContext, "tables" | "main">,

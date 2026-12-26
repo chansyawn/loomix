@@ -38,6 +38,7 @@ For reproducible results, save the index and schema from the same release, downl
 - For `lifeGuide.pages`, group consecutive pages by `categoryId` and `groupId`. Use `touch` when present for touchscreen instructions, otherwise use `keyboard`.
 - A missing field or an unknown value can mean something different from an empty list.
 - Some items exist only to support references. A record’s presence does not guarantee availability in the game.
+- For a utility item with a `giftBox`, follow `rewards[].itemId` to the actual reward. A card and the furniture it teaches have separate IDs. Weights are relative to the other candidates in that box.
 - The schema describes file structure. It does not check ID uniqueness or whether references resolve.
 
 ## Rights

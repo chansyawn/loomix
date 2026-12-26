@@ -5,10 +5,13 @@ import type {
   ImageUse,
   SourceProof,
 } from "../../model.ts";
-import type { EvidenceSource, FieldEvidence } from "../../evidence/domain-schema.ts";
+import type { EvidenceSource } from "../../evidence/domain-schema.ts";
 import { readOutfits } from "./outfits.ts";
-import { purchaseItemIds, recipeSlotItemIds, type PurchaseCatalog } from "@loomix/schema/catalog";
-import { readReferences } from "./references.ts";
+import { purchaseItemIds } from "@loomix/schema/catalog";
+import type { readPurchaseOffers } from "./purchases/read.ts";
+import type { RandomPoolRecords } from "../random-pools/model.ts";
+import { readGiftBoxes } from "./gift-boxes.ts";
+import { catalogItemReferences, readReferences } from "./references.ts";
 import { readAppearanceUnlockCards } from "./appearance-unlock-cards.ts";
 import { readHouseBlueprints } from "./house-blueprints.ts";
 import { readConstruction } from "./construction.ts";
@@ -70,7 +73,7 @@ function toGrowth(growth: ObservedGrowth): Growth {
 
 export function readCatalog({
   purchases,
-  purchaseProofs,
+  randomPools,
   hairDyeing,
   observations,
   context,
@@ -83,8 +86,8 @@ export function readCatalog({
   neighborImage,
   outfitSourcesById,
 }: {
-  purchases: PurchaseCatalog;
-  purchaseProofs: readonly FieldEvidence[];
+  purchases: ReturnType<typeof readPurchaseOffers>;
+  randomPools: RandomPoolRecords;
   hairDyeing: Pick<DyeingObservation, "data" | "proofs">;
   observations: CollectionObservations;
   context: ContentContext;
@@ -355,11 +358,19 @@ export function readCatalog({
     context,
     admitted,
     hairDyeing,
-    purchases,
-    purchaseProofs,
+    purchases.data,
+    purchases.proofs,
     images,
     tagIds,
-    readFertilizerUses(context),
+    {
+      fertilizers: readFertilizerUses(context),
+      giftBoxes: readGiftBoxes(
+        context,
+        randomPools,
+        purchases,
+        new Set(items.map((item) => item.id)),
+      ),
+    },
   );
   for (const item of utility.items) admitted.add(item.id);
   items.push(...utility.items);
@@ -371,22 +382,12 @@ export function readCatalog({
   verifyIngredientMemberships(context, items);
   const selling = readSellPrices(tables, items);
   const references = new Set<number>([
-    ...purchaseItemIds(purchases),
+    ...catalogItemReferences(items),
+    ...purchaseItemIds(purchases.data),
     ...selling.prices.map(({ currencyItemId }) => currencyItemId),
     ...referencedItemIds,
     ...context.ingredientCategoryBuild.associations.map((association) => association.itemId),
   ]);
-  for (const item of items) {
-    if (item.kind === "dish")
-      for (const id of item.cookingRecipe?.slots.flatMap(recipeSlotItemIds) ?? [])
-        references.add(id);
-    if (item.kind === "inspoCard")
-      for (const material of item.craftingRecipe.craftingMaterials ?? [])
-        references.add(material.itemId);
-    if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
-    if (item.kind === "neighborOutfit" && item.playerItemId !== null)
-      references.add(item.playerItemId);
-  }
   const referenced = readReferences(
     context,
     [...references].filter((id) => !formal.has(id)).sort((a, b) => a - b),
@@ -400,7 +401,7 @@ export function readCatalog({
       items,
       collections,
       inspoBoxes: sets,
-      ...purchases,
+      ...purchases.data,
       sellPrices: selling.prices,
     } satisfies CatalogObservation,
     construction: building.construction,

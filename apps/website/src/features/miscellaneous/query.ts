@@ -9,10 +9,11 @@ import type { MiscellaneousData } from "./data";
 import { missing } from "./search";
 import type { MiscellaneousQuery } from "./search";
 
-export type FilterGroup = ListFilterGroup<"rarities">;
+type FilterKey = "rarities" | "utilityTypes";
+export type FilterGroup = ListFilterGroup<FilterKey>;
 
 export function filterGroups(data: MiscellaneousData): FilterGroup[] {
-  return [
+  const groups: FilterGroup[] = [
     {
       key: "rarities",
       label: m.rarity(),
@@ -23,16 +24,32 @@ export function filterGroups(data: MiscellaneousData): FilterGroup[] {
         ),
     },
   ];
+  if (data.some((item) => item.utilityType === "giftBox"))
+    groups.unshift({
+      key: "utilityTypes",
+      label: m.type(),
+      options: [
+        { value: "giftBox", label: m.gift_boxes() },
+        { value: "other", label: m.other_utility_items() },
+      ],
+    });
+  return groups;
 }
 
 export function queryMiscellaneous(data: MiscellaneousData, search: MiscellaneousQuery) {
   const groups = filterGroups(data);
   const query = resolveFilterQuery(groups, search);
   const matchesName = createNameMatcher(query.q);
-  const counter = createFilterCounter<"rarities">(query);
+  const counter = createFilterCounter<FilterKey>(query);
   const rows = data.filter((item) => {
     const rarity = item.rarity === null ? missing : String(item.rarity);
-    return matchesName(item) && counter.matches({ rarities: [rarity] });
+    return (
+      matchesName(item) &&
+      counter.matches({
+        rarities: [rarity],
+        ...(item.utilityType && { utilityTypes: [item.utilityType] }),
+      })
+    );
   });
 
   sortRecords(rows, query.sort, {});

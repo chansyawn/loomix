@@ -2,7 +2,7 @@ import { emptyConceptIcons } from "../src/assets/index.ts";
 import { expect, test } from "vite-plus/test";
 import { parseDataset, validateDataset } from "../src/dataset/index.ts";
 import { CatalogSchema, CookingRecipeSchema } from "../src/catalog/index.ts";
-import type { ItemOf } from "../src/catalog/index.ts";
+import type { GiftBox, ItemOf } from "../src/catalog/index.ts";
 import {
   staticViewPaths,
   websiteViewLocales,
@@ -39,6 +39,53 @@ test("小栖地的生物和友邻只能是单个 ID 或空值", () => {
 
 const messages = (dataset: ReturnType<typeof datasetFixture>) =>
   validateDataset(dataset).map((issue) => issue.message);
+
+test("礼盒要求可追溯的来源与完整的正式奖励，赠送物可仅供引用", () => {
+  const dataset = datasetFixture();
+  const reward = { itemId: 2, quantity: 1, weight: 20 };
+  const giftBox: GiftBox = {
+    kind: "random",
+    rewards: [reward],
+    sources: [{ kind: "visitorGift", itemId: 3 }],
+  };
+  dataset.catalog.items = [
+    { ...material(1), kind: "utilityItem", giftBox },
+    material(2),
+    reference(3),
+  ];
+  expect(parseDataset(dataset).catalog.items[0]).toMatchObject({ giftBox });
+  for (const rewards of [
+    [],
+    [reward, reward],
+    [{ ...reward, weight: 0 }],
+    [{ ...reward, quantity: 0 }],
+    ...[1, 3, 4].map((itemId) => [{ ...reward, itemId }]),
+  ]) {
+    giftBox.rewards = rewards;
+    expect(() => parseDataset(dataset)).toThrow();
+  }
+  giftBox.rewards = [reward];
+  giftBox.sources = [{ kind: "otherBox", itemId: 4 }];
+  expect(messages(dataset)).toContain("Invalid source item 4");
+  giftBox.sources = [{ kind: "otherBox", itemId: 3 }];
+  expect(messages(dataset)).toContain("Gift box has no acquisition source");
+  giftBox.sources = [{ kind: "hangoutTreasure" }, { kind: "hangoutTreasure" }];
+  expect(() => parseDataset(dataset)).toThrow();
+  giftBox.sources = [{ kind: "shop", shopId: "galacticBazaar" }];
+  expect(messages(dataset)).toContain("Unknown shop");
+  dataset.catalog.shops = [{ id: "galacticBazaar", name: "星空街市" }];
+  expect(messages(dataset)).toEqual([]);
+  giftBox.sources = [];
+  expect(messages(dataset)).toContain("Gift box has no acquisition source");
+  dataset.catalog.purchaseOffers.push({
+    id: "galacticBazaar:1",
+    shopId: "galacticBazaar",
+    deliveredItemId: 1,
+    currencyItemId: 2,
+    price: { kind: "fixed", amount: 30 },
+  });
+  expect(messages(dataset)).toEqual([]);
+});
 
 test("施肥道具须有肥料分支的用途标签及说明", () => {
   const dataset = datasetFixture();

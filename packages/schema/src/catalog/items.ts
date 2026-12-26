@@ -2,7 +2,8 @@ import { z } from "zod";
 import { IdSchema, NullableTextSchema } from "../common/identity.ts";
 import { ImageRefSchema } from "../assets/index.ts";
 import { GrowthSchema } from "./growth.ts";
-import { CookingRecipeSchema, CraftingRecipeSchema } from "./recipes.ts";
+import { CookingRecipeSchema, CraftingRecipeSchema, ItemAmountSchema } from "./recipes.ts";
+import { ShopIdSchema } from "./purchase.ts";
 
 const tab = z.strictObject({ id: IdSchema, label: z.string().min(1) }).optional();
 const displays = z
@@ -41,6 +42,27 @@ const listed = {
   rarity: RaritySchema.nullable(),
 };
 const item = z.strictObject({ ...listed, tagIds: IdSchema.array(), acquisitionHints });
+
+const giftBoxSource = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("hangoutWin"), activity: z.enum(["fish", "insect", "beach"]) }),
+  z.strictObject({ kind: z.literal("hangoutTreasure") }),
+  z.strictObject({ kind: z.literal("visitorGift"), itemId: IdSchema }),
+  z.strictObject({ kind: z.literal("otherBox"), itemId: IdSchema }),
+  z.strictObject({ kind: z.literal("shop"), shopId: ShopIdSchema }),
+]);
+
+export const GiftBoxSchema = z.strictObject({
+  kind: z.literal("random"),
+  rewards: ItemAmountSchema.extend({
+    itemId: IdSchema.clone(),
+    weight: IdSchema.clone(),
+  })
+    .array()
+    .min(1),
+  sources: giftBoxSource.array(),
+});
+export type GiftBox = z.infer<typeof GiftBoxSchema>;
+export type GiftBoxSource = GiftBox["sources"][number];
 
 const cardFront = z.strictObject({
   background: ImageRefSchema.extend({ variant: z.literal("card-background") }),
@@ -125,7 +147,7 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     cookingRecipe: CookingRecipeSchema.nullable(),
   }),
   item.extend({ kind: z.literal("material") }),
-  item.extend({ kind: z.literal("utilityItem") }),
+  item.extend({ kind: z.literal("utilityItem"), giftBox: GiftBoxSchema.optional() }),
   item.extend({ kind: z.literal("roadUnlock") }),
   item.extend({ kind: z.literal("decalGroupUnlock") }),
   // 仅被正式数据引用、未纳入本站正式收录范围的物品。

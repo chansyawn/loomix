@@ -77,6 +77,7 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
       issue(path, `Unused construction item ${item.id}`);
     if (
       item.kind === "utilityItem" &&
+      !item.giftBox &&
       !utilityUses.has(item.id) &&
       !(item.description?.trim() && item.tagIds.some((id) => fertilizerTags?.has(id)))
     )

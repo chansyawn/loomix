@@ -226,6 +226,15 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     ),
   );
   const discovery = readVignetteDiscovery(source, index);
+  const randomPools = readRandomPoolRecords(
+    context,
+    new Set(
+      collection.catalog.items
+        .filter((record) => record.kind === "item" && record.category === "plants")
+        .map(({ id }) => id),
+    ),
+    discovery,
+  );
   const neighborImages = readNeighborImages(
     context.tables,
     neighbors.database.neighbors,
@@ -234,8 +243,8 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
   );
   const catalog = readCatalog({
     assetIndex: index,
-    purchases: purchases.data,
-    purchaseProofs: purchases.proofs,
+    purchases,
+    randomPools,
     hairDyeing,
     observations: collection.catalog,
     context,
@@ -290,11 +299,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     reasonCode: null,
   }));
   return {
-    randomPools: readRandomPoolRecords(
-      context,
-      new Set(catalog.catalog.items.filter(({ kind }) => kind === "plant").map(({ id }) => id)),
-      discovery,
-    ),
+    randomPools,
     clientIcons: readClientIcons(
       context.tables,
       context.recipesByProduct,

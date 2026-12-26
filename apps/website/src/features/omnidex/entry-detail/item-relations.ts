@@ -16,6 +16,8 @@ export function projectItemRelations(
   const { id } = item;
   const { image, tagIndex } = data.index;
   return {
+    giftBox: data.giftBoxes.boxes.get(id),
+    sourceGiftBoxes: data.giftBoxes.byReward.get(id),
     gifts: itemGiftPreferences(dataset.neighbors, item, tagIndex, image),
     islets: itemExplorationHints(dataset.starsea, id, image),
     vignettes:

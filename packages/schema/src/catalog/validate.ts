@@ -100,6 +100,31 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
     if (item.kind === "reference") return;
     unique(item.tagIds, (id) => id, [...path, "tagIds"]);
     switch (item.kind) {
+      case "utilityItem": {
+        if (!item.giftBox) break;
+        const { rewards, sources } = item.giftBox;
+        const boxPath = [...path, "giftBox"];
+        if (
+          !sources.some((source) => source.kind !== "otherBox") &&
+          !catalog.purchaseOffers.some((offer) => offer.deliveredItemId === item.id)
+        )
+          issue([...boxPath, "sources"], "Gift box has no acquisition source");
+        unique(rewards, (reward) => reward.itemId, [...boxPath, "rewards"]);
+        rewards.forEach(({ itemId }, position) => {
+          const reward = items.get(itemId);
+          if (!reward || reward.kind === "reference" || itemId === item.id)
+            issue([...boxPath, "rewards", position, "itemId"], `Invalid gift box reward ${itemId}`);
+        });
+        unique(sources, (source) => JSON.stringify(source), [...boxPath, "sources"]);
+        sources.forEach((source, position) => {
+          const sourcePath = [...boxPath, "sources", position];
+          if ("itemId" in source && (source.itemId === item.id || !items.has(source.itemId)))
+            issue([...sourcePath, "itemId"], `Invalid source item ${source.itemId}`);
+          if (source.kind === "shop" && !shops.has(source.shopId))
+            issue([...sourcePath, "shopId"], "Unknown shop");
+        });
+        break;
+      }
       case "appearanceUnlockCard": {
         const appearance = items.get(item.unlocksAppearanceId);
         if (appearance?.kind !== "appearance")

@@ -16,6 +16,7 @@ import { verifyHarvestablePlants } from "./harvestable-plants.ts";
 import { verifyFlowerStages } from "./flower-stages.ts";
 import { verifyCookingItems } from "./cooking.ts";
 import { verifyUtilityItems } from "./utility-items.ts";
+import { verifyGiftBoxes } from "./gift-boxes.ts";
 import { fieldSource } from "../extraction/evidence/table.ts";
 import { verifyFieldSources } from "./evidence.ts";
 import { profile } from "../profile.ts";
@@ -451,7 +452,15 @@ function verifyFormalAdmissions(
     "Exact additional growth stage admission",
   );
   for (const id of extraStages) expectedFormal.add(id);
-  for (const id of verifyUtilityItems(dataset, tables, fieldEvidence, expectedFormal, tagSources))
+  const giftBoxes = verifyGiftBoxes(dataset.catalog, observations, tables, fieldEvidence);
+  for (const id of verifyUtilityItems(
+    dataset,
+    tables,
+    fieldEvidence,
+    expectedFormal,
+    tagSources,
+    giftBoxes,
+  ))
     expectedFormal.add(id);
   const actualFormal = [
     ...dataset.catalog.items.filter((entry) => entry.kind !== "reference"),
@@ -724,6 +733,9 @@ function verifyReferenceItems(
       for (const material of item.craftingRecipe.craftingMaterials ?? [])
         references.add(material.itemId);
     if (item.kind === "plant") for (const drop of item.drops ?? []) references.add(drop.itemId);
+    if (item.kind === "utilityItem" && item.giftBox)
+      for (const source of item.giftBox.sources)
+        if ("itemId" in source) references.add(source.itemId);
     if (item.kind === "neighborOutfit" && item.playerItemId !== null)
       references.add(item.playerItemId);
   }

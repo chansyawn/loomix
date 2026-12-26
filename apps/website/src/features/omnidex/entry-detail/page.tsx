@@ -8,6 +8,11 @@ import { utilityUseSections } from "@/features/miscellaneous/utility-uses-presen
 import { addRelationField, memberSection } from "./relation-fields";
 import { fertilizerDetailFields } from "./fertilizer-fields";
 import { gameplayUseSections } from "./gameplay-uses";
+import {
+  giftBoxAcquisitionFields,
+  giftBoxRewardsSection,
+  sourceGiftBoxFields,
+} from "./gift-box-fields";
 import type { OmnidexDetailDocument } from "./document";
 import {
   giftPreferenceGroup,
@@ -31,7 +36,13 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
   const detailSections = [...sections];
   if (model.category === "miscellaneous")
     detailSections.push(...utilityUseSections(itemRelations?.utilityDyeing));
-  const { acquisitionHints } = entry;
+  const box = itemRelations?.giftBox;
+  if (box) detailSections.push(giftBoxRewardsSection(box));
+  const acquisitionHints = box
+    ? entry.acquisitionHints?.filter(
+        (hint) => hint.replace(/\p{P}+$/u, "") !== entry.description?.replace(/\p{P}+$/u, ""),
+      )
+    : entry.acquisitionHints;
   const acquisition = entry.initiallyAvailable
     ? [m.initially_available(), ...(acquisitionHints ?? [])]
     : (acquisitionHints ?? []);
@@ -52,6 +63,8 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
     counterparts,
   );
   const { sourceFields, encounterFields } = isletRelationFields(itemRelations?.islets);
+  if (box) sourceFields.push(...giftBoxAcquisitionFields(box));
+  sourceFields.push(...sourceGiftBoxFields(itemRelations?.sourceGiftBoxes));
   addRelationField(sourceFields, m.source_seed(), "tree-seeds", sourceSeeds);
   const groups = overviewFieldGroups(overview, presentation, {
     basicFields,

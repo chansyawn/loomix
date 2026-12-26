@@ -3,6 +3,7 @@ import { material, plant } from "../../../../../../packages/schema/tests/fixture
 import { verifyRandomPools } from "../../../verify/random-pools.ts";
 import { createFixture, type FixtureRows } from "../neighbors/fixtures/tables.ts";
 import type { Tables } from "../decode/tables.ts";
+import { readGiftBoxes } from "../catalog/gift-boxes.ts";
 import { randomPoolRecordsSchema, type RandomPoolRecords } from "./model.ts";
 import { readPoolIndex, readRandomPoolRecords } from "./read.ts";
 
@@ -100,6 +101,71 @@ const creature = (id: number) => ({
   size: null,
 });
 const catalog = { items: [plant(13), creature(10), creature(11)] };
+
+test("只正式收录有来源的随机礼盒，完整保留奖励及送出、收到和上游礼盒的方向", ({
+  onTestFinished,
+}) => {
+  const rows = fixtureRows();
+  rows[327] = [
+    [10],
+    [11],
+    [12],
+    [13],
+    [14, null, 37],
+    [15, null, 87],
+    [16, null, 6, null, null, null, "可开启礼物"],
+    [17, null, 37],
+    [18, null, 6, null, null, null, "可赠送礼物"],
+  ];
+  rows[285] = [[18, 16]];
+  rows[343] = [
+    [14, "ITEM_USE_EFFECT_OPEN_RANDOM_BOX", "105"],
+    [15, "ITEM_USE_EFFECT_OPEN_N_CHOOSE_K_BOX", "105,1"],
+    [16, "ITEM_USE_EFFECT_OPEN_RANDOM_BOX", "105"],
+    [17, "ITEM_USE_EFFECT_OPEN_RANDOM_BOX", "101"],
+  ];
+  rows[575].push([105, 2, 10, null, 2, 20], [105, 2, 11, null, 1, 40]);
+  const fixture = createFixture(rows);
+  onTestFinished(fixture.cleanup);
+  const { tables } = fixture.input;
+  const randomPools = readPoolIndex(tables);
+  const context = { tables, main: tables.byId(327), randomPools };
+  const links = read(tables);
+  const purchases = {
+    data: { shops: [], purchaseOffers: [] },
+    proofs: [],
+    diagnostics: { rows: [], entrances: [] },
+  };
+  const project = (ids = [10, 11]) => readGiftBoxes(context, links, purchases, new Set(ids));
+  const boxes = project();
+  expect([...boxes.keys()]).toEqual([14, 16]);
+  expect(boxes.get(14)?.giftBox).toEqual({
+    kind: "random",
+    rewards: [
+      { itemId: 10, quantity: 2, weight: 20 },
+      { itemId: 11, quantity: 1, weight: 40 },
+    ],
+    sources: [
+      { kind: "hangoutWin", activity: "fish" },
+      { kind: "hangoutTreasure" },
+      { kind: "otherBox", itemId: 17 },
+    ],
+  });
+  expect(boxes.get(16)?.giftBox.sources).toEqual([{ kind: "visitorGift", itemId: 18 }]);
+  expect(() => project([10])).toThrow("候选 11");
+  const entries = randomPools.get(105)!.entries;
+  const original = entries[1];
+  for (const change of [
+    { trackerId: 35 },
+    { field14: 1 },
+    { itemId: 10 },
+    { weight: null },
+    { policy: 1 },
+  ]) {
+    entries[1] = { ...original, ...change };
+    expect(() => project()).toThrow("礼盒池 105");
+  }
+});
 
 function read(tables: Tables) {
   return readRandomPoolRecords(

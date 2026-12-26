@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GiftBoxSchema } from "../catalog/items.ts";
 import { PurchaseOfferSchema } from "../catalog/purchase.ts";
 import { DatasetSchema, type Dataset } from "./index.ts";
 
@@ -7,7 +8,8 @@ export const datasetSections = {
   source: "Game version and source revisions.",
   lifeGuide:
     "Life Guide categories and ordered tutorial pages with keyboard and touch instructions.",
-  catalog: "Items, collections, card sets, shops, purchase offers and sell prices.",
+  catalog:
+    "Items, gift box rewards, collections, card sets, shops, purchase offers and sell prices.",
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
   construction: "Roads, decal groups and individual decals.",
   neighbors: "Neighbor profiles and unlock conditions.",
@@ -42,6 +44,17 @@ export function datasetJsonSchema() {
   metadata.add(offer.sources, {
     description:
       "Each source pairs a purchase method with a shop level and its location. onDisplay indicates an in-store display. tabIds reference the shop's tabs. An empty tab list alone does not identify a display.",
+  });
+  const box = GiftBoxSchema.shape;
+  metadata.add(box.rewards.element.shape.itemId, {
+    description: "Possible reward. References the item or card itself in catalog.items[].id.",
+  });
+  metadata.add(box.rewards.element.shape.weight, {
+    description: "Relative selection weight within this box.",
+  });
+  metadata.add(box.sources, {
+    description:
+      "Extra ways to obtain this box. Item IDs identify the gift sent by a visitor or the box containing this one. See catalog.purchaseOffers for confirmed prices.",
   });
   return z.toJSONSchema(DatasetSchema, { target: "draft-2020-12", io: "input", metadata });
 }

@@ -13,6 +13,7 @@ export function verifyUtilityItems(
   evidence: readonly FieldEvidence[],
   existing: ReadonlySet<number>,
   tagSources: (name: string) => EvidenceSource[],
+  giftBoxes: ReadonlyMap<number, EvidenceSource[]>,
 ): number[] {
   const candidates = new Map<number, EvidenceSource[]>();
   const fields = new Map(
@@ -75,6 +76,8 @@ export function verifyUtilityItems(
       }),
     ]);
   }
+  for (const [id, sources] of giftBoxes)
+    candidates.set(id, [...(candidates.get(id) ?? []), ...sources]);
   const expected: number[] = [];
   for (const [id, sources] of candidates) {
     const row = main.get(id);

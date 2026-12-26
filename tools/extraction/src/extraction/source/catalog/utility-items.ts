@@ -6,6 +6,7 @@ import type { ObservedItemOf, SourceProof } from "../../model.ts";
 import type { DyeingObservation } from "../hair-dyeing/read.ts";
 import type { imageCollector } from "../images.ts";
 import type { ContentContext } from "./context.ts";
+import type { ObservedGiftBox } from "./gift-boxes.ts";
 import { readItemDescription, readRelatedItemDetails } from "./related-item-details.ts";
 import { plainText, splitTags } from "./model.ts";
 import { fertilizerUseTags } from "@loomix/schema/gameplay-tags";
@@ -51,7 +52,13 @@ export function readUtilityItems(
   purchaseProofs: readonly FieldEvidence[],
   images: Pick<ReturnType<typeof imageCollector>, "itemIcon">,
   tagIds: (id: number) => number[],
-  fertilizers: ReadonlyMap<number, EvidenceSource[]> = new Map(),
+  {
+    fertilizers = new Map(),
+    giftBoxes = new Map(),
+  }: {
+    fertilizers?: ReadonlyMap<number, EvidenceSource[]>;
+    giftBoxes?: ReadonlyMap<number, ObservedGiftBox>;
+  } = {},
 ) {
   const unlockProofs = new Map(
     hairDyeing.proofs
@@ -86,7 +93,7 @@ export function readUtilityItems(
   const proofs: SourceProof[] = [];
   const items: ObservedItemOf<"utilityItem">[] = [];
   const ruleId = "client.catalog.utility_item";
-  for (const id of new Set([...uses.keys(), ...fertilizers.keys()])) {
+  for (const id of new Set([...uses.keys(), ...fertilizers.keys(), ...giftBoxes.keys()])) {
     const entries = uses.get(id) ?? [];
     const mainRow = main.get(id);
     const type = tables.uint(mainRow, profile.fields.items.type);
@@ -96,6 +103,8 @@ export function readUtilityItems(
       return proof.sources;
     });
     sources.push(...(fertilizers.get(id) ?? []));
+    const box = giftBoxes.get(id);
+    if (box) sources.push(...box.evidence);
     if (
       !mainRow ||
       !plainText(tables.text(mainRow, profile.fields.items.name)) ||
@@ -108,6 +117,16 @@ export function readUtilityItems(
     if (admitted.has(id)) continue;
     const rows = displays.get(id) ?? [];
     const details = readRelatedItemDetails(tables, id, mainRow, rows, proofs, ruleId);
+    if (box)
+      proofs.push({
+        owner: "item",
+        id,
+        field: "giftBox",
+        status: "confirmed",
+        sources: box.evidence,
+        ruleId: "client.catalog.gift_box",
+        reasonCode: null,
+      });
     proofs.push({
       owner: "item",
       id,
@@ -132,7 +151,13 @@ export function readUtilityItems(
           : [{ kind: "tableScan", file: "prepared/ed.obb", table: profile.roots.ui }],
       ),
     };
-    items.push({ ...details, kind: "utilityItem", tagIds: tagIds(id), image });
+    items.push({
+      ...details,
+      kind: "utilityItem",
+      tagIds: tagIds(id),
+      image,
+      ...(box && { giftBox: box.giftBox }),
+    });
   }
   return { items, proofs };
 }
