@@ -40,14 +40,9 @@ export function GuideVideo({
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting && !element.paused) element.pause();
     });
-    const pauseWhenHidden = () => {
-      if (document.hidden && !element.paused) element.pause();
-    };
     observer.observe(element);
-    document.addEventListener("visibilitychange", pauseWhenHidden);
     return () => {
       observer.disconnect();
-      document.removeEventListener("visibilitychange", pauseWhenHidden);
       if (!element.hasAttribute("src")) return;
       element.pause();
       element.removeAttribute("src");

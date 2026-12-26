@@ -110,6 +110,24 @@ function GuidePages({
     const viewport = scroll.current;
     if (viewport) viewport.scrollTop = initialOffset.current ?? section.current?.offsetTop ?? 0;
   }, [page]);
+  useLayoutEffect(() => {
+    function pauseWhenHidden(event: Event) {
+      const video = playing.current;
+      if (!video || video.paused) return;
+      // 目录抽屉和全站搜索会遮住正文，但视频仍在滚动视口内。
+      const target = event.target;
+      if (document.hidden || (target instanceof Element && target.closest('[role="dialog"]'))) {
+        video.pause();
+      }
+    }
+    document.addEventListener("visibilitychange", pauseWhenHidden);
+    document.addEventListener("focusin", pauseWhenHidden, true);
+    return () => {
+      document.removeEventListener("visibilitychange", pauseWhenHidden);
+      document.removeEventListener("focusin", pauseWhenHidden, true);
+    };
+  }, []);
+
   function onPlay(video: HTMLVideoElement) {
     if (playing.current !== video) playing.current?.pause();
     playing.current = video;
