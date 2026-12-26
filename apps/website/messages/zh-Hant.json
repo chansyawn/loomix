@@ -164,7 +164,7 @@
   "handbook_single_drop_chance": "單次掉落機率",
   "handbook_mining_count": "通常可敲擊 {count} 次",
   "handbook_felling_count": "每天可採集 {count} 次",
-  "handbook_mighty_strike": "「大力敲伐」生效期間，只要揮一下鎬斧，樹木或礦點就會掉落所有產物。",
+  "handbook_mighty_strike": "「大力敲伐」生效期間，只要揮一下斧鎬，樹木或礦點就會掉落所有產物。",
   "handbook_mineral_chance_hint": "依遊戲設定的獎勵權重推算。部分礦物有特殊掉落標記，實際機率可能有所差異。",
   "handbook_card_chance_hint": "依仍可取得創想卡時的獎勵權重推算。每天可取得的創想卡可能有上限，達到上限後的掉落方式仍待確認。",
   "handbook_unknown_chance_hint": "這組獎勵另有掉落條件，目前只能確認物品與數量。",

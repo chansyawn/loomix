@@ -242,7 +242,7 @@ test("全天区域候选分别计入昼夜，选定时段缩小查找范围，�
   expect(Object.fromEntries(acrossRegions.timeCounts)).toEqual({ "": 4, day: 3, night: 1 });
 });
 
-test("花色按资源档位和完整的三色名单匹配，第四级复用丰饶，单档和混色不推算", () => {
+test("花色按资源档位和完整的三色名单匹配，第四级复用丰饶，单档和混色不推断花色", () => {
   const starsea = starseaFixture();
   const island = starsea.islets.find(({ id }) => id === 125)!;
   starsea.flowerSpawns = [
