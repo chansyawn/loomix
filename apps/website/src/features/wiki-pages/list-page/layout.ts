@@ -6,7 +6,7 @@ export const layoutParam = layoutSchema.catch("grid").default("grid");
 
 export type ListSearchChange<Search> = (search: Search, replace?: boolean) => Promise<void>;
 
-export function listNavigation<Search extends { layout: string }>(
+export function listNavigation<Search extends { layout: string; view?: string }>(
   current: Search,
   target: Search,
   replace = false,
@@ -14,7 +14,7 @@ export function listNavigation<Search extends { layout: string }>(
   const layoutChanged = target.layout !== current.layout;
   return {
     search: target,
-    replace: layoutChanged || replace,
+    replace: replace || (layoutChanged && current.view === target.view),
     resetScroll: layoutChanged || target.layout !== "table",
   };
 }

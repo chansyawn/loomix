@@ -25,7 +25,9 @@ export function memberSection(
     relations: items.map((item) => ({
       key: item.id,
       name: item.name,
-      aliases: item.aliases,
+      aliases: item.inspoCard
+        ? [...(item.aliases ?? []), item.inspoCard.name, ...(item.inspoCard.aliases ?? [])]
+        : item.aliases,
       content: (
         <ItemWithCornerSticker sticker={item.inspoCard}>
           <ItemDisplayCard item={item} variant="member" />

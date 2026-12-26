@@ -1,13 +1,9 @@
 import type { ReactNode } from "react";
-import { EntryLink, TagLink } from "@/features/entry-relations/links";
+import { EntryIconLink, TagLink } from "@/features/entry-relations/links";
 import { ResourceImage } from "@/features/resources/resource-image";
-import {
-  artworkGroup,
-  captionedCardGrid,
-  cornerLink,
-} from "@/features/wiki-pages/list-page/card-styles";
+import { artworkGroup, captionedCardGrid } from "@/features/wiki-pages/list-page/card-styles";
 import { cn } from "@/ui/lib/utils";
-import { markLocation } from "./search";
+import { markLink, seasonLocation } from "./search";
 import type { SeasonTagged } from "./relations";
 
 const captionedPositions = {
@@ -30,7 +26,7 @@ export function SeasonTags({ themeSeasons }: SeasonTagged) {
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       {themeSeasons.map((mark) => (
-        <TagLink key={mark.id} name={mark.name} destination={markLocation(mark)} />
+        <TagLink key={mark.id} name={mark.name} destination={seasonLocation(mark.id)} />
       ))}
     </span>
   );
@@ -86,13 +82,7 @@ export function SeasonIcons({
   corner?: boolean;
 }) {
   return themeSeasons?.map((mark) => (
-    <EntryLink
-      key={mark.id}
-      {...markLocation(mark, itemId)}
-      title={mark.name}
-      aria-label={mark.name}
-      className={`${cornerLink} min-h-6 max-w-full min-w-6`}
-    >
+    <EntryIconLink key={mark.id} {...markLink(mark, itemId)} className="min-h-6 max-w-full min-w-6">
       {mark.image ? (
         <ResourceImage
           image={mark.image}
@@ -103,6 +93,6 @@ export function SeasonIcons({
       ) : (
         <span className="max-w-full truncate px-1 type-caption link-label">{mark.name}</span>
       )}
-    </EntryLink>
+    </EntryIconLink>
   ));
 }

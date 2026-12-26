@@ -1,4 +1,4 @@
-import { OrbitIcon } from "lucide-react";
+import { CalendarHeartIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 
 export const seasonsItem = {
@@ -6,5 +6,5 @@ export const seasonsItem = {
     return m.nav_seasons();
   },
   to: "/seasons",
-  icon: OrbitIcon,
+  icon: CalendarHeartIcon,
 } as const;

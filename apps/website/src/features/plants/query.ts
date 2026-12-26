@@ -143,7 +143,9 @@ export function queryPlants(data: PlantsTab, search: ViewQuery) {
   const groups = () => counter.groups(data.facets, filterKeys, ["groups", "harvestCounts"]);
   if (data.view === "stocks") {
     const rows = data.rows.filter(
-      (stock) => matchesName(stock) && counter.matches({ categories: [stock.stockCategory] }),
+      (stock) =>
+        (matchesName(stock) || (stock.harvest && matchesName(stock.harvest))) &&
+        counter.matches({ categories: [stock.stockCategory] }),
     );
     return {
       query,

@@ -38,11 +38,56 @@ test("奇季搜索按季和卷区分同名章节，季卡自动定位说明，�
   });
   expect(findResults(rows, "奇季故事", "seasons")[0]?.target.name).toBe("奇季故事");
   expect(findResults(rows, "纪念礼", "all")).toEqual([]);
+  expect(findResults(rows, "奖励", "seasons")).toEqual([]);
   expect(findResults(rows, "空青矿谷", "omnidex")).toEqual([]);
   expect(searchLocation(findResults(rows, "旅行季卡", "all")[0]!.target, origin)).toMatchObject({
     search: { season: 1, view: "keepsakes" },
     hash: "passes",
   });
+});
+
+test("奇季收集奖励可按页签名打开，也可按章节名直达对应奖励", () => {
+  const rows = prepareTargets(
+    seasonTargets({
+      id: 1,
+      name: "沐雪季",
+      image: null,
+      volumes: [],
+      passDescription: "",
+      neighbors: [],
+      wonderKeepsakes: [],
+      dailyPassRewards: [],
+      wonderPassRewards: [],
+      milestones: [{ id: 21, threshold: 48, rewards: [] }],
+      collections: [
+        {
+          id: 10,
+          name: "沐雪系列",
+          image: null,
+          rarity: null,
+          memberKind: "creature",
+          memberCount: 1,
+          members: [],
+          rewards: [],
+        },
+      ],
+    }),
+  );
+  const origin = from("/starsea");
+  for (const [keyword, hash] of [
+    ["收集奖励", undefined],
+    ["数量奖励", "milestones"],
+    ["集齐奖励", "series"],
+  ] as const) {
+    const results = findResults(rows, keyword, "all");
+    expect(results).toHaveLength(1);
+    expect(findResults(rows, keyword, "seasons")).toEqual(results);
+    expect(searchLocation(results[0]!.target, origin)).toEqual({
+      to: "/seasons",
+      search: { season: 1, view: "rewards" },
+      hash,
+    });
+  }
 });
 
 test("印花搜索定位所属组的单款，保留星球建设列表来源", () => {

@@ -398,7 +398,7 @@
   "breeding_graph_controls": "交配図の操作",
   "breeding_graph_error": "交配図を表示できませんでした。",
   "seed_search": "種の名前で検索",
-  "plant_stock_search": "株の名前で検索",
+  "plant_stock_search": "株や収穫物の名前で検索",
   "fertilizer_ingredient_search": "材料名で検索",
   "search_blend_ingredient": "材料を検索",
   "no_fertilizer_points": "肥料ポイントなし",

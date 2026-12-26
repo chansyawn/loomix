@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import {
   ArrowUpRightIcon,
   BookOpenTextIcon,
@@ -17,6 +17,7 @@ import {
 } from "@/ui/components/select";
 import { cn } from "@/ui/lib/utils";
 import { ResourceImage } from "@/features/resources/resource-image";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { seasonsByDate, seasonStatus } from "./calendar";
 import type { Season } from "./data";
 import styles from "./season.module.css";
@@ -118,7 +119,7 @@ function SeasonName({ season, seasons, now, onSelect }: HeaderProps) {
 }
 
 function Instructions({ season }: { season: Season }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useReadingState("expanded", false, `instructions-${season.id}`);
   const id = useId();
   const { calendar, entryQuest, postSeasonInvitation } = season;
   if (!calendar) return null;

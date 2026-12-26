@@ -398,7 +398,7 @@
   "breeding_graph_controls": "Breeding chart controls",
   "breeding_graph_error": "Could not display the breeding chart.",
   "seed_search": "Search seed names",
-  "plant_stock_search": "Search plants and seedlings by name",
+  "plant_stock_search": "Search by plant name or harvest",
   "fertilizer_ingredient_search": "Search ingredient names",
   "search_blend_ingredient": "Search ingredients",
   "no_fertilizer_points": "No fertilizer points",

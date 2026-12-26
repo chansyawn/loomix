@@ -63,8 +63,9 @@
 - [站点框架](src/features/site-shell/site-layout.tsx)保留深色封皮与点阵内页。手机使用导航抽屉。侧栏固定品牌、「帮助与反馈」和底部工具，只滚动菜单。收起时保留反馈图标，将底部工具并入「更多」。首页与搜索共用 [AppIcon](src/features/site-shell/app-icon.tsx)，域名只在首页署名。
 - [顶栏](src/features/site-shell/site-header.tsx)左侧是路径，最右是全站搜索。页面操作通过 `HeaderActionsContext` 挂载 [HeaderAction](src/features/site-shell/header-action.tsx)，筛选排序留在内容区。空间不足时先收起快捷键和按钮文字，路径可从当前页展开。
 - [PageFrame](src/features/wiki-pages/page-frame.tsx) 默认以页面名称为主标题。正文以当前条目为主时，通过 `heading` 提供包含唯一 `h1` 的页头，`title` 保留页面名称供辅助技术使用。
-- 页签负责切换同页内容。同一图鉴内切换页签时，保留目标页签能等价表达的奇季筛选。已列全且可逐项查看详情的集合，省去重复的列表入口。简短的条件和来源直接写明，优先保留能预选对象、带入筛选或定位具体条目的快捷入口。
-- 详情用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源，标签用 `TagLink`。同组同目的地的图文合为一个可聚焦的链接，独立操作放在链接外。章节入口放在标题旁，字段入口紧跟内容。从详情打开工具时带入当前选择。
+- 切换内容页签时新增历史记录，保留目标页签能等价表达的奇季筛选。只切换列表布局时替换当前记录。返回时恢复筛选、布局、说明的展开状态和阅读位置。
+- 已列全且可逐项查看详情的集合，省去重复的列表入口。简短的条件和来源直接写明，优先保留能预选对象、带入筛选或定位具体条目的快捷入口。
+- 详情用 [EntryLink](src/features/entry-relations/links.tsx) 保留来源，标签用 `TagLink`。季标和友邻头像等独立小图入口用 `EntryIconLink`，让提示和可访问名称一致。同组同目的地的图文合为一个可聚焦的链接，独立操作放在链接外。章节入口放在标题旁，字段入口紧跟内容。从详情打开工具时带入当前选择。
 - [详情锚点](src/features/wiki-pages/detail-page/use-reading-section.ts)默认只定位。跨页指向具体字段或条目时，用 `highlightAnchor` 或 `data-anchor-highlight` 让目标行的底色短暂渐隐，展开的候选列表保持原样。
 - [GameplayRelationItem](src/features/entry-relations/gameplay-relation-item.tsx) 默认用 `row`，表格主列用 `primary`，行内并列用 `inline`，展开后用 `lines="all"`。物品传入 `itemId`，由 [ItemSticker](src/features/omnidex/display/item-sticker.tsx) 统一收小道具原图，保留图位、稀有度底色和点击范围。悬停或键盘聚焦时，贴纸与名称同步反馈。混合列表参照[搜索缩略图](src/features/global-search/thumbnail.tsx)统一预留图位，横图保留原比例，缺图仍对齐名称。
 
@@ -75,9 +76,9 @@
 - [摘要](src/features/wiki-pages/list-page/filter-summary.tsx)常驻一行，依次展示总数、可滚动的条件、清除操作。数值、缺失值和层级标签保留上下文。清除筛选保留搜索词和排序。加载、空结果与正常状态保持列表起点一致。
 - [卡片网格](src/features/wiki-pages/list-page/grid-layout.ts)按类型统一列数、间距和骨架。单品名称预留两行，角色与宽卡自然换行。同排图像和标题起点对齐。副标题另起一行，最多两个字段，用「·」分隔。优先完整展示当前比较项和单位，省去次要字段时一起省去分隔符。
 - [稀有度](src/features/omnidex/display/rarity.tsx)在详情标题前用星标，标题下保留稀有度名称。[贴纸色块](src/features/omnidex/display/rarity.css)以半透明颜色叠在所在区域的底色上，紧凑贴纸加深并扩大色块。表格用贴纸底色区分，横图条目在物品名称下展示稀有度或业务备注。筛选选项用色点和名称对照。
-- [季标](src/features/seasons/marks.tsx)和条目各自可聚焦和点击。卡片的季标对齐主图色斑或照片的左上角，表格叠放在缩略图左上角，悬停显示季名。列表季标优先[定位唯一奖励来源](src/features/seasons/search.ts)，详情中的季名标签进入概览。区域名已包含季名时配季标图案。角色与宽卡沿用主图、标题和副标题的三行子网格。多个奇季按各自的关联保留入口。
-- [邂逅星屿](src/features/starsea/islet-card.tsx)的友邻头像放在照片右上角，沿用小贴纸描边。多人头像可轻微叠放，点击区各自独立，悬停和聚焦提示友邻名。照片进入星屿，头像进入对应友邻。
-- 主物品只有一个可独立查看的附属物品时，用 [ItemWithCornerSticker](src/features/omnidex/display/item-with-corner-sticker.tsx) 把收获物、创想卡或秘方贴在主图右下角，按列表、成员或行内图位定位。贴纸沿用物品稀有度底色，提供可访问名称，提示放在整项外侧。两个入口各自聚焦，效果图与贴纸指向同一物品时改用 `CornerStickerArtwork` 共用入口。多个附属物品或同等重要的奖励并列展示。
+- [季标](src/features/seasons/marks.tsx)和条目各自可聚焦和点击。卡片的季标对齐主图色斑或照片的左上角，表格叠放在缩略图左上角。悬停或聚焦时用 Tooltip 显示季名，能[直达唯一奖励来源](src/features/seasons/search.ts)时附上目标栏目。详情中的季名标签进入概览。区域名已包含季名时配季标图案。角色与宽卡沿用主图、标题和副标题的三行子网格。多个奇季按各自的关联保留入口。
+- [邂逅星屿](src/features/starsea/islet-card.tsx)的友邻头像用 [RelationIconLinks](src/features/entry-relations/relation-icon-group.tsx) 逐个直达友邻，悬停和聚焦提示姓名。卡片中放在照片右上角，沿用小贴纸描边，多人可轻微叠放。表格中并排显示。
+- 主物品只有一个可独立查看的附属物品时，用 [ItemWithCornerSticker](src/features/omnidex/display/item-with-corner-sticker.tsx) 把收获物、创想卡或秘方贴在主图右下角，按列表、成员或行内图位定位。贴纸沿用物品稀有度底色，提供可访问名称，提示放在整项外侧。两个入口各自聚焦，效果图与贴纸指向同一物品时改用 `CornerStickerArtwork` 共用入口。多个附属物品或同等重要的奖励并列展示。列表和成员搜索覆盖附属贴纸的名称和别名，按主物品计数。
 - [结果表格](src/features/wiki-pages/list-page/results-table.tsx)和卡片共用页面滚动区。纵向滚动条靠内页右缘，横向翻列以居中内容区为准。仅表头吸顶，横滚时固定首列和上方操作区。首屏和箭头翻页展示完整列，手势可自由滚动。固定列不透底，焦点完整可见。
 - 按[共享列宽](src/features/wiki-pages/list-page/table-columns.tsx)把常用比较项放在名称旁，类别等放在名称下。合并字段保留独立排序。正文、占位和虚拟列表共用基准行高，仅需完整对照的多笔报价等内容撑开行。
 - 详情短表用 [DetailComparison](src/features/wiki-pages/detail-page/comparison.tsx)。窄屏按行标题分组，长列名可用 `shortLabel`，内容自明时设为 `null` 让字段占整行。空字段返回 `null`，宽屏显示占位，窄屏收起。行内有独立锚点时用 `data-anchor-context` 标明所属行，由详情页定位整行并高亮目标。

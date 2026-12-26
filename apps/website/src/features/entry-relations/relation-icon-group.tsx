@@ -1,12 +1,11 @@
 import type { LinkComponentProps } from "@tanstack/react-router";
 import { ResourceImage } from "@/features/resources/resource-image";
-import { cornerLink } from "@/features/wiki-pages/list-page/card-styles";
 import { Popover, PopoverTrigger } from "@/ui/components/popover";
 import { OverflowListContent, OverflowListTrigger } from "@/ui/components/overflow-list";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
 import { GameplayRelationItem } from "./gameplay-relation-item";
-import { EntryLink } from "./links";
+import { EntryIconLink } from "./links";
 
 type RelationIcon = {
   id: number;
@@ -14,35 +13,37 @@ type RelationIcon = {
   image: string | null;
 };
 
-export function RelationIconStack({
+export function RelationIconLinks({
   items,
+  label,
+  layout,
   destination,
 }: {
   items: readonly RelationIcon[];
+  label: string;
+  layout: "corner" | "inline";
   destination: (item: RelationIcon) => LinkComponentProps<"a">;
 }) {
+  if (!items.length) return null;
+  const corner = layout === "corner";
   return (
-    <span className="flex">
+    <span role="group" aria-label={label} className={cn("flex", !corner && "flex-wrap gap-0.5")}>
       {items.map((item) => (
-        <Tooltip key={item.id}>
-          <TooltipTrigger
-            render={
-              <EntryLink
-                {...destination(item)}
-                aria-label={item.name}
-                className={`${cornerLink} size-[clamp(1.5rem,13cqw,2.5rem)] hover:z-10 focus-visible:z-10`}
-              />
-            }
-          >
-            <ResourceImage
-              image={item.image}
-              alt=""
-              variant="sticker"
-              className="artwork-corner absolute size-[110%]"
-            />
-          </TooltipTrigger>
-          <TooltipContent sideOffset={8}>{item.name}</TooltipContent>
-        </Tooltip>
+        <EntryIconLink
+          key={item.id}
+          label={item.name}
+          destination={destination(item)}
+          className={
+            corner ? "size-[clamp(1.5rem,13cqw,2.5rem)] hover:z-10 focus-visible:z-10" : "size-6"
+          }
+        >
+          <ResourceImage
+            image={item.image}
+            alt=""
+            variant={corner ? "sticker" : "thumbnail"}
+            className={cn("artwork-corner", corner ? "absolute size-[110%]" : "size-full")}
+          />
+        </EntryIconLink>
       ))}
     </span>
   );

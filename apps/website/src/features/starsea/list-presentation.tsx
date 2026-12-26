@@ -9,7 +9,10 @@ import {
 import { NameCellSkeleton } from "@/features/wiki-pages/list-page/card-skeleton";
 import { m } from "@/paraglide/messages.js";
 import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
-import { RelationIconGroup } from "@/features/entry-relations/relation-icon-group";
+import {
+  RelationIconGroup,
+  RelationIconLinks,
+} from "@/features/entry-relations/relation-icon-group";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { IsletIcon } from "./islet-icon";
 import type { IsletResult } from "./query";
@@ -95,8 +98,8 @@ export function isletColumns(showRegion: boolean): ListColumn<IsletResult>[] {
             label={m.islet_specialty_heading()}
             destination={relatedItemLocation}
           />
-          <RelationIconGroup
-            size="sm"
+          <RelationIconLinks
+            layout="inline"
             items={neighbors}
             label={m.encounter_neighbors()}
             destination={({ id }) => ({ to: "/neighbors/$id", params: { id: String(id) } })}

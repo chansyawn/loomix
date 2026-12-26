@@ -56,6 +56,8 @@ export function seasonTargets(
     section("keepsakes", m.travel_pass(), "passes", [m.wonder_pass(), m.season_exchange_guide()]);
   if (season.milestones.length || season.collections.length)
     section("rewards", m.collection_rewards());
+  if (season.milestones.length) section("rewards", m.quantity_rewards(), "milestones");
+  if (season.collections.length) section("rewards", m.completion_rewards(), "series");
   if (volumes.length) section("story", m.season_story());
   for (const volume of volumes) {
     for (const chapter of volume.chapters) {

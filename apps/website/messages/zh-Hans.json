@@ -398,7 +398,7 @@
   "breeding_graph_controls": "杂交图谱操作",
   "breeding_graph_error": "暂时无法显示杂交谱系。",
   "seed_search": "搜索种子名称",
-  "plant_stock_search": "搜索植株名称",
+  "plant_stock_search": "搜索植株或收获物名称",
   "fertilizer_ingredient_search": "搜索原料名称",
   "search_blend_ingredient": "搜索原料",
   "no_fertilizer_points": "无肥料点数",

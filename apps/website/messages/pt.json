@@ -398,7 +398,7 @@
   "breeding_graph_controls": "Controles do diagrama de cruzamentos",
   "breeding_graph_error": "Não foi possível exibir o diagrama de cruzamentos.",
   "seed_search": "Pesquisar sementes por nome",
-  "plant_stock_search": "Pesquisar plantas por nome",
+  "plant_stock_search": "Pesquisar pelo nome da planta ou do produto colhido",
   "fertilizer_ingredient_search": "Pesquisar nomes de ingredientes",
   "search_blend_ingredient": "Pesquisar ingredientes",
   "no_fertilizer_points": "Sem pontos de fertilizante",

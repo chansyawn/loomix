@@ -398,7 +398,7 @@
   "breeding_graph_controls": "Commandes du schéma de croisement",
   "breeding_graph_error": "Impossible d'afficher la lignée de croisement.",
   "seed_search": "Rechercher une graine par nom",
-  "plant_stock_search": "Rechercher un plant par nom",
+  "plant_stock_search": "Rechercher un plant ou sa récolte par nom",
   "fertilizer_ingredient_search": "Rechercher un ingrédient par nom",
   "search_blend_ingredient": "Recherche d'ingrédients",
   "no_fertilizer_points": "Pas de points d'engrais",

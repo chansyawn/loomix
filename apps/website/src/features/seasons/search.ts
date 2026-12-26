@@ -1,6 +1,7 @@
 import { stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
 import { filterId } from "@/features/wiki-pages/list-page/search";
+import { m } from "@/paraglide/messages.js";
 import type { SeasonMark } from "./relations";
 
 export const seasonsSearch = z
@@ -29,23 +30,32 @@ export function seasonViewSearch(season: number, view: SeasonsSearch["view"]): S
 export function seasonLocation(season: number, view: SeasonsSearch["view"] = "overview") {
   return { to: "/seasons", search: { season, view } } as const;
 }
-export function markLocation(
-  { id, exchange }: SeasonMark,
+export function markLink(
+  { id, name, exchange }: SeasonMark,
   itemId?: number,
   index = __SEASON_NAVIGATION__,
 ) {
   const target = itemId === undefined ? undefined : index[id]?.rewards[itemId];
-  if (target === null) return seasonLocation(id);
   if (target?.kind === "wonder")
-    return { ...seasonLocation(id, "keepsakes"), hash: wonderAnchor(target.id) };
+    return {
+      label: `${name} · ${m.wonder_keepsakes()}`,
+      destination: { ...seasonLocation(id, "keepsakes"), hash: wonderAnchor(target.id) },
+    };
   if (target?.kind === "milestone")
-    return { ...seasonLocation(id, "rewards"), hash: milestoneAnchor(target.id) };
-  if (!exchange) return seasonLocation(id);
-  return {
-    to: "/seasons",
-    search: { season: id, view: "keepsakes", neighbor: exchange.neighborId },
-    hash: keepsakeAnchor(exchange.keepsakeId),
-  } as const;
+    return {
+      label: `${name} · ${m.collection_rewards()}`,
+      destination: { ...seasonLocation(id, "rewards"), hash: milestoneAnchor(target.id) },
+    };
+  if (target !== null && exchange)
+    return {
+      label: `${name} · ${m.neighbor_keepsakes()}`,
+      destination: {
+        to: "/seasons",
+        search: { season: id, view: "keepsakes", neighbor: exchange.neighborId },
+        hash: keepsakeAnchor(exchange.keepsakeId),
+      } as const,
+    };
+  return { label: name, destination: seasonLocation(id) };
 }
 export function keepsakeAnchor(id: number) {
   return `keepsake-${id}`;

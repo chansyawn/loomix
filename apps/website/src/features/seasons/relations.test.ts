@@ -25,7 +25,7 @@ import { regionSeasonEnded, seasonsByDate, seasonStatus, selectSeason } from "./
 import { indexSeasons } from "./relations";
 import { seasonNavigation } from "./navigation-index";
 import { keepsakeDifferences, sharedCompletion, wonderExchange } from "./reward-comparison";
-import { markLocation, seasonLocation, seasonsSearch, seasonViewSearch } from "./search";
+import { markLink, seasonLocation, seasonsSearch, seasonViewSearch } from "./search";
 
 function fixture() {
   const dataset = emptyDataset(fixtureContext, fixtureSource);
@@ -171,12 +171,18 @@ test("物品按直接关系去重，通用物品、同区域生物和日常赠�
     memberCount: 1,
     rewards: [{ quantity: 15 }],
   });
-  expect(markLocation(index.byId.get(3)!.themeSeasons![0]!)).toEqual({
-    to: "/seasons",
-    search: { view: "keepsakes", neighbor: 2, season: 1 },
-    hash: "keepsake-32",
+  expect(markLink(index.byId.get(3)!.themeSeasons![0]!)).toEqual({
+    label: "沐雪季 · 友邻纪念礼",
+    destination: {
+      to: "/seasons",
+      search: { view: "keepsakes", neighbor: 2, season: 1 },
+      hash: "keepsake-32",
+    },
   });
-  expect(markLocation(index.byId.get(6)!.themeSeasons![0]!)).toEqual(seasonLocation(1));
+  expect(markLink(index.byId.get(6)!.themeSeasons![0]!)).toEqual({
+    label: "沐雪季",
+    destination: seasonLocation(1),
+  });
   expect(index.byId.get(7)?.themeSeasons).toBeUndefined();
 });
 
@@ -186,9 +192,9 @@ test("季标直达本季唯一的奇遇纪念礼或收集档位，跨来源冲�
   const wonder = index.byId.get(11)!.themeSeasons![0]!;
   const furniture = index.byId.get(3)!.themeSeasons![0]!;
   const navigation = seasonNavigation([season]);
-  expect(markLocation(wonder, 11, navigation)).toEqual({
-    ...seasonLocation(1, "keepsakes"),
-    hash: "wonder-41",
+  expect(markLink(wonder, 11, navigation)).toEqual({
+    label: "沐雪季 · 奇遇纪念礼",
+    destination: { ...seasonLocation(1, "keepsakes"), hash: "wonder-41" },
   });
   const milestone = { id: 21, threshold: 48, rewards: [gift.reward] };
   const other = { ...season, id: 2, wonderKeepsakes: [], milestones: [milestone] };
@@ -204,11 +210,12 @@ test("季标直达本季唯一的奇遇纪念礼或收集档位，跨来源冲�
     ],
   };
   const multiple = seasonNavigation([mixed, other]);
-  expect(markLocation(wonder, 11, multiple)).toEqual(seasonLocation(1));
-  expect(markLocation(furniture, 3, multiple)).toEqual(seasonLocation(1));
-  expect(markLocation({ ...wonder, id: 2 }, 11, multiple)).toEqual({
-    ...seasonLocation(2, "rewards"),
-    hash: "milestone-21",
+  const overview = { label: "沐雪季", destination: seasonLocation(1) };
+  expect(markLink(wonder, 11, multiple)).toEqual(overview);
+  expect(markLink(furniture, 3, multiple)).toEqual(overview);
+  expect(markLink({ ...wonder, id: 2 }, 11, multiple)).toEqual({
+    label: "沐雪季 · 收集奖励",
+    destination: { ...seasonLocation(2, "rewards"), hash: "milestone-21" },
   });
 });
 
@@ -351,7 +358,7 @@ test("同一奖品有多个兑换档位时保留所有来源，分季定位", ()
   });
   const seasons = indexSeasons(dataset, createImageResolver(mapping));
   expect(seasons.entries.get(1)?.map((mark) => mark.id)).toEqual([1, 2]);
-  expect(markLocation(seasons.entries.get(3)![0]!)).toEqual(seasonLocation(1));
+  expect(markLink(seasons.entries.get(3)![0]!).destination).toEqual(seasonLocation(1));
   const index = createOmnidexIndex(dataset.catalog, mapping, dataset.gameplayTags, {
     seasons: seasons.entries,
   });

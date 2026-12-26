@@ -398,7 +398,7 @@
   "breeding_graph_controls": "ตัวควบคุมแผนผังการผสมพันธุ์ดอกไม้",
   "breeding_graph_error": "ขณะนี้ไม่สามารถแสดงแผนผังการผสมพันธุ์ดอกไม้ได้",
   "seed_search": "ค้นหาชื่อเมล็ดพันธุ์",
-  "plant_stock_search": "ค้นหาชื่อพืช",
+  "plant_stock_search": "ค้นหาด้วยชื่อพืชหรือผลผลิต",
   "fertilizer_ingredient_search": "ค้นหาชื่อส่วนผสม",
   "search_blend_ingredient": "ค้นหาส่วนผสม",
   "no_fertilizer_points": "ไม่มีคะแนนปุ๋ย",

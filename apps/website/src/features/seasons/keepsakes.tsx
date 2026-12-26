@@ -1,10 +1,10 @@
 import { ChevronDownIcon, TicketIcon } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import { m } from "@/paraglide/messages.js";
 import { Button } from "@/ui/components/button";
 import { RewardLink, Rewards } from "@/features/entry-relations/reward-item";
 import { DetailChapter } from "@/features/wiki-pages/detail-page/chapter";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import { useAnchorHash } from "@/features/wiki-pages/detail-page/use-reading-section";
 import type { Season } from "./data";
 import { SeasonTime } from "./header";
@@ -72,7 +72,7 @@ function WonderKeepsakes({ season }: { season: Season }) {
 function Passes({ season }: { season: Season }) {
   const hash = useAnchorHash();
   const navigate = useNavigate();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useReadingState("expanded", false, `passes-${season.id}`);
   const linked = hash === "passes" || hash === "pass-panel";
   const open = expanded || linked;
   function toggle() {

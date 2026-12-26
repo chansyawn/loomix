@@ -3,6 +3,7 @@ import { useLayoutEffect, useState } from "react";
 import type { ListSort } from "../list-page/sort";
 
 type ReadingState = {
+  expanded: boolean;
   grid: { expanded: boolean; keyword: string };
   keyword: string;
   stories: number[];

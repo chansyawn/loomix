@@ -398,7 +398,7 @@
   "breeding_graph_controls": "교배 계통도 조작",
   "breeding_graph_error": "현재 교배 계통도를 표시할 수 없습니다.",
   "seed_search": "씨앗 이름 검색",
-  "plant_stock_search": "식물 이름 검색",
+  "plant_stock_search": "식물 또는 수확물 이름으로 검색",
   "fertilizer_ingredient_search": "원료 이름 검색",
   "search_blend_ingredient": "원료 검색",
   "no_fertilizer_points": "비료 포인트 없음",

@@ -1,5 +1,6 @@
 import { SeasonMarked } from "@/features/seasons/marks";
-import { RelationIconStack } from "@/features/entry-relations/relation-icon-group";
+import { RelationIconLinks } from "@/features/entry-relations/relation-icon-group";
+import { m } from "@/paraglide/messages.js";
 import { CardPhoto, WideCard } from "@/features/wiki-pages/list-page/wide-card";
 import { IsletIcon } from "./islet-icon";
 import { isletSummary } from "./islet-summary";
@@ -14,7 +15,9 @@ export function IsletCard({ islet, showRegion }: { islet: IsletResult; showRegio
       endMark={
         !islet.exploration &&
         islet.neighbors.length > 0 && (
-          <RelationIconStack
+          <RelationIconLinks
+            layout="corner"
+            label={m.encounter_neighbors()}
             items={islet.neighbors}
             destination={({ id }) => ({ to: "/neighbors/$id", params: { id: String(id) } })}
           />
