@@ -11,6 +11,7 @@ import { purchaseItemIds } from "@loomix/schema/catalog";
 import type { readPurchaseOffers } from "./purchases/read.ts";
 import type { RandomPoolRecords } from "../random-pools/model.ts";
 import { readGiftBoxes } from "./gift-boxes.ts";
+import { readGathering } from "./gathering.ts";
 import { readHangoutGames } from "./hangouts.ts";
 import { catalogItemReferences, readReferences } from "./references.ts";
 import { readAppearanceUnlockCards } from "./appearance-unlock-cards.ts";
@@ -355,6 +356,7 @@ export function readCatalog({
     items.push(item);
   }
   proofs.push(...unlockCards.proofs, ...blueprints.proofs, ...building.itemProofs);
+  const gathering = readGathering(context, randomPools);
   const hangouts = readHangoutGames(context.randomPools, randomPools);
   const utility = readUtilityItems(
     context,
@@ -385,7 +387,7 @@ export function readCatalog({
   verifyIngredientMemberships(context, items);
   const selling = readSellPrices(tables, items);
   const references = new Set<number>([
-    ...catalogItemReferences(items),
+    ...catalogItemReferences(items, gathering.groups),
     ...purchaseItemIds(purchases.data),
     ...selling.prices.map(({ currencyItemId }) => currencyItemId),
     ...referencedItemIds,
@@ -407,8 +409,9 @@ export function readCatalog({
       ...purchases.data,
       sellPrices: selling.prices,
       hangoutGames: hangouts.games,
+      gathering: gathering.groups,
     } satisfies CatalogObservation,
-    hangoutProofs: hangouts.proofs,
+    activityProofs: [...gathering.proofs, ...hangouts.proofs],
     construction: building.construction,
     selling,
     proofs,

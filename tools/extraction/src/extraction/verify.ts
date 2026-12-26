@@ -27,6 +27,7 @@ import { verifyHouseUpgrades } from "../verify/house-upgrades.ts";
 import { verifyNeighborImages } from "../verify/neighbor-images.ts";
 import { verifyStarseaMaps, verifyStarseaSources } from "../verify/starsea.ts";
 import { verifyRandomPools } from "../verify/random-pools.ts";
+import { verifyGathering } from "../verify/gathering.ts";
 import { verifyHangoutGames } from "../verify/hangouts.ts";
 import { verifyTreeInvestigation } from "../verify/tree-drops.ts";
 import { detailInvestigationSchema } from "./source/catalog/collection/details/investigation.ts";
@@ -78,6 +79,12 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
   verifyAcquisitionHints(observations.diagnostics.investigation.acquisitionHints, tables);
   verifyPublishedAcquisitionHints(dataset.catalog, fieldEvidence.fields, tables);
   verifyRandomPools(observations.randomPools, tables, dataset.catalog, discovery);
+  verifyGathering(
+    dataset.catalog.gathering,
+    observations.randomPools,
+    fieldEvidence.fields,
+    tables,
+  );
   verifyHangoutGames(dataset.catalog.hangoutGames, observations.randomPools, fieldEvidence.fields);
   verifyTreeInvestigation(
     tables,

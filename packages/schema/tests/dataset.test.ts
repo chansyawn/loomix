@@ -90,6 +90,26 @@ test("礼盒要求可追溯的来源与完整的正式奖励，赠送物可仅�
   expect(messages(dataset)).toEqual([]);
 });
 
+test("采集奖励允许同物不同数量，拒绝部分权重、未收录的产物和与树木冲突的来源", () => {
+  const dataset = datasetFixture();
+  const { catalog } = dataset;
+  const reward = { itemId: 2, quantity: 1, weight: 80 };
+  const group = { id: "mining:1", activity: "mining" as const, itemId: 1, rewards: [reward] };
+  catalog.items = [reference(1), material(2), plant(3)];
+  catalog.gathering = [{ ...group, rewards: [reward, { ...reward, quantity: 2, weight: 20 }] }];
+  expect(parseDataset(dataset).catalog.gathering).toEqual(catalog.gathering);
+  for (const entry of [
+    reward,
+    { ...reward, itemId: 1 },
+    { ...reward, quantity: 3, weight: null },
+  ]) {
+    catalog.gathering = [{ ...group, rewards: [reward, entry] }];
+    expect(() => parseDataset(dataset)).toThrow();
+  }
+  catalog.gathering = [{ ...group, id: "felling:3", activity: "felling", itemId: 3 }];
+  expect(() => parseDataset(dataset)).toThrow("Felling rewards");
+});
+
 test("小游戏直接提供礼盒获取依据，每种玩法和结果下的正式奖励必须唯一", () => {
   const dataset = datasetFixture();
   const { catalog } = dataset;
@@ -330,6 +350,7 @@ test("物品和集合的正式契约拒绝旧获取字段", () => {
     collections: [group],
     inspoBoxes: [],
     hangoutGames: [],
+    gathering: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],

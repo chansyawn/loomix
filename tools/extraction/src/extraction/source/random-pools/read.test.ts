@@ -1,6 +1,8 @@
 import { expect, test } from "vite-plus/test";
 import { material, plant } from "../../../../../../packages/schema/tests/fixture.ts";
 import { verifyRandomPools } from "../../../verify/random-pools.ts";
+import { readGathering } from "../catalog/gathering.ts";
+import { verifyGathering } from "../../../verify/gathering.ts";
 import { verifyHangoutGames } from "../../../verify/hangouts.ts";
 import { readHangoutGames } from "../catalog/hangouts.ts";
 import { createFixture, type FixtureRows } from "../neighbors/fixtures/tables.ts";
@@ -175,6 +177,58 @@ function read(tables: Tables) {
     conditions,
   );
 }
+
+test("采集只认有生成来源的矿点，按土包规则分组，附加条件影响整个奖励组", ({ onTestFinished }) => {
+  const rows = fixtureRows();
+  rows[327][2][2] = 15;
+  rows[192] = [
+    [12, null, null, null, 100],
+    [11, null, null, null, 101],
+  ];
+  rows[722][0][5] = 104;
+  rows[200][1][2] = "ECOLOGY_SOURCE_MAIN_LAND_BURIED_PIT";
+  rows[200][1][24] = "105";
+  rows[575].push([105, 2, 11, null, 2, 5], [105, 2, 11, null, 1, 15], [105, 2, 11, null, 2, 80]);
+  const fixture = createFixture(rows);
+  onTestFinished(fixture.cleanup);
+  const { tables } = fixture.input;
+  const records = read(tables);
+  const randomPools = readPoolIndex(tables);
+  const project = () => readGathering({ tables, main: tables.byId(327), randomPools }, records);
+  const { groups, proofs } = project();
+  expect(groups).toEqual([
+    {
+      id: "digging:2",
+      activity: "digging",
+      ruleId: 2,
+      rewards: [
+        { itemId: 11, quantity: 2, weight: 85 },
+        { itemId: 11, quantity: 1, weight: 15 },
+      ],
+    },
+    {
+      id: "felling:13",
+      activity: "felling",
+      itemId: 13,
+      rewards: [{ itemId: 17, quantity: 1, weight: 10 }],
+    },
+    {
+      id: "mining:12",
+      activity: "mining",
+      itemId: 12,
+      rewards: [
+        { itemId: 10, quantity: 1, weight: null },
+        { itemId: 10, quantity: 2, weight: null },
+      ],
+    },
+  ]);
+  verifyGathering(groups, records, proofs, tables);
+  expect(() => verifyGathering(groups, records, proofs.slice(1), tables)).toThrow("evidence");
+  groups[0].rewards[0].weight = 5;
+  expect(() => verifyGathering(groups, records, proofs, tables)).toThrow();
+  randomPools.get(104)!.entries[0].policy = 1;
+  expect(project).toThrow("采集池 104");
+});
 
 test("按比赛结果完整提取奖励，挖宝直接交付，拒绝附加条件和非必得的独立判定", ({
   onTestFinished,

@@ -1,5 +1,5 @@
 import { m } from "@/paraglide/messages.js";
-import { BookOpenIcon, HomeIcon, type LucideIcon } from "lucide-react";
+import { BookOpenTextIcon, HomeIcon, type LucideIcon } from "lucide-react";
 import {
   useHydrated,
   useRouterState,
@@ -82,10 +82,10 @@ export const primaryNavigation = [
   vignettesItem,
   {
     get title() {
-      return m.nav_life_guide();
+      return m.nav_handbook();
     },
-    to: "/life-guide",
-    icon: BookOpenIcon,
+    to: "/handbook",
+    icon: BookOpenTextIcon,
   },
 ] as const satisfies readonly NavigationItem<MenuPath>[];
 

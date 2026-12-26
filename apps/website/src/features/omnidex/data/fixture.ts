@@ -66,6 +66,7 @@ export function catalogFixture(
     collections: [],
     inspoBoxes: [],
     hangoutGames: [],
+    gathering: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],

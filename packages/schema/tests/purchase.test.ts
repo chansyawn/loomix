@@ -7,6 +7,7 @@ const catalog: Catalog = {
   collections: [],
   inspoBoxes: [],
   hangoutGames: [],
+  gathering: [],
   sellPrices: [],
   shops: [
     {

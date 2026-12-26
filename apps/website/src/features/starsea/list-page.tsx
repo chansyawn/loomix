@@ -11,7 +11,7 @@ import type { StarseaList } from "./view";
 import { IsletCard } from "./islet-card";
 import { isletColumns, StarseaLayoutToggle, starseaListPresentation } from "./list-presentation";
 import { MapResults } from "./map-results";
-import { HangoutHeaderAction } from "./hangouts/trigger";
+import { HangoutHeaderAction } from "@/features/handbook/activities/hangouts/trigger";
 
 export function StarseaListPage({
   data,

@@ -111,7 +111,7 @@ export function createViewVerifier(
   function verify(file: WebsiteResourceManifest["views"]["files"][number], bytes: Buffer) {
     const locale = file.path.split("/", 1)[0] as WebsiteViewLocale;
     const view = verifyViewDocument(locale, file, bytes, shards.get(file.path));
-    if (file.path === viewFile(locale, "life-guide/index")) {
+    if (file.path === viewFile(locale, "handbook/guide")) {
       const source = resources.byLocale?.get(locale) ?? resources;
       const expected = projectLifeGuide(source.dataset.lifeGuide, imageIndex);
       if (!("data" in view) || !isDeepStrictEqual(view.data, expected))

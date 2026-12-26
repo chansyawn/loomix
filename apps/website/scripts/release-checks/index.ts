@@ -1,12 +1,14 @@
 import { allTagFilterCheck } from "./checks/tag-filter/all.ts";
 import { ingredientTagFilterCheck } from "./checks/tag-filter/ingredients.ts";
 import type { ReleaseCheck } from "./types.ts";
+import { handbookCheck } from "./checks/handbook.ts";
 import { searchCheck } from "./checks/search.ts";
 
 export const releaseChecks: readonly ReleaseCheck[] = [
   allTagFilterCheck,
   ingredientTagFilterCheck,
   searchCheck,
+  handbookCheck,
 ];
 
 export {

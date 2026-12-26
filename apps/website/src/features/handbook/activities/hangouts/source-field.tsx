@@ -1,4 +1,6 @@
 import type { HangoutSource } from "@loomix/schema/website-resources";
+import { EntryLink } from "@/features/entry-relations/links";
+import { activityLocation, treasureAnchor } from "../../location";
 import { m } from "@/paraglide/messages.js";
 import { formatProbability } from "@/features/localization/probability";
 import { RelationQuantity } from "@/features/entry-relations/gameplay-relation-item";
@@ -10,7 +12,7 @@ export function hangoutSourceField(itemId: number, sources: readonly HangoutSour
   return {
     kind: "content",
     wide: true,
-    label: m.hangout_games(),
+    label: m.handbook_hangouts(),
     value: (
       <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
         <ul className="grid min-w-0 gap-1 py-1">
@@ -23,14 +25,18 @@ export function hangoutSourceField(itemId: number, sources: readonly HangoutSour
               }
               className="flex flex-wrap items-baseline gap-x-2"
             >
-              <span>
+              <EntryLink
+                {...activityLocation("hangouts", { item: itemId })}
+                hash={source.outcome === "participate" ? treasureAnchor : undefined}
+                className="link-label"
+              >
                 {source.outcome === "participate"
                   ? m.hangout_treasure()
                   : m.hangout_result({
                       games: activityNames(source.activities),
                       result: outcomeLabels[source.outcome](),
                     })}
-              </span>
+              </EntryLink>
               <span className="type-caption text-muted-foreground tabular-nums">
                 <RelationQuantity value={source.quantity} />
                 {source.outcome !== "participate" && source.probability < 1 && (

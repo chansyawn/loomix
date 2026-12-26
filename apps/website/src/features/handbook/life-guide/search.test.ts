@@ -109,12 +109,22 @@ test("匹配标题优先于正文，同篇仅返回一次，按键和文字可�
 
 test("切换设备后使用对应分页的标题和正文，直达页优先于筛选条件", () => {
   const search = guideSearchSchema.parse({ q: "收竿", category: 1 });
-  expect(resolveGuide(data, search, "keyboard").results).toEqual([]);
+  expect(resolveGuide(data, search, "keyboard")).toMatchObject({ page: 37, input: "touch" });
   const model = resolveGuide(data, { ...search, page: 37 }, "touch");
   expect(model).toMatchObject({ page: 37, category: { id: 2 }, reading: true });
   expect(model.results?.[0]?.target.title).toBe("怎样收竿？");
   expect(model.article?.pages.map((page) => page.title)).toEqual(["如何钓鱼？", "怎样收竿？"]);
   expect(resolveGuide(data, { ...search, page: 37 }, "keyboard").page).toBe(37);
+});
+
+test("手册搜索同时覆盖两套操作说明，同篇去重并指向命中的设备与分页", () => {
+  const find = (q: string) => resolveGuide(data, guideSearchSchema.parse({ q }), "keyboard");
+  expect(find("拉扯鱼线").results).toHaveLength(1);
+  expect(find("长按按钮")).toMatchObject({
+    page: 37,
+    input: "touch",
+    results: [{ target: { id: 37 }, input: "touch" }],
+  });
 });
 
 test("无效参数与已移除分页安全回退，空查询恢复目录", () => {

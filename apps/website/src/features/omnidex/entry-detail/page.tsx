@@ -24,7 +24,8 @@ import { OmnidexArtwork } from "./artwork";
 import { paymentShopFields, priceFields } from "./price-fields";
 import { FlowerDyeingResults } from "@/features/hair-dyeing/flower-dyeing-results";
 import { flowerDyeingLocation } from "@/features/hair-dyeing/search";
-import { hangoutSourceField } from "@/features/starsea/hangouts/source-field";
+import { gatheringSourceFields } from "@/features/handbook/activities/gathering/source-fields";
+import { hangoutSourceField } from "@/features/handbook/activities/hangouts/source-field";
 
 export function OmnidexEntryPage(document: OmnidexDetailDocument) {
   return <DetailPage {...omnidexDetailProps(document)} />;
@@ -65,6 +66,7 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
   );
   const { sourceFields, encounterFields } = isletRelationFields(itemRelations?.islets);
   if (box) sourceFields.push(...giftBoxAcquisitionFields(box));
+  sourceFields.push(...gatheringSourceFields(entry.id, itemRelations?.gatheringSources));
   if (itemRelations?.hangoutSources)
     sourceFields.push(hangoutSourceField(entry.id, itemRelations.hangoutSources));
   sourceFields.push(...sourceGiftBoxFields(itemRelations?.sourceGiftBoxes));

@@ -68,7 +68,7 @@ export interface ClientReadRecords {
   proofs: SourceProof[];
   purchaseProofs: FieldEvidence[];
   sellProofs: FieldEvidence[];
-  hangoutProofs: FieldEvidence[];
+  activityProofs: FieldEvidence[];
   recordProofs: EvidenceRecord[];
   detailProofs: CollectionEvidence[];
   plantProofs: CollectionEvidence[];

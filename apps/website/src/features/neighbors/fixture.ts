@@ -154,6 +154,7 @@ export function neighborFixture() {
     collections: [],
     inspoBoxes: [],
     hangoutGames: [],
+    gathering: [],
     shops: [],
     purchaseOffers: [],
     sellPrices: [],

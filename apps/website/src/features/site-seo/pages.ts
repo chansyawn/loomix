@@ -16,7 +16,7 @@ export const pages = {
   "/neighbors": "prerender",
   "/starsea": "prerender",
   "/vignettes": "prerender",
-  "/life-guide": "prerender",
+  "/handbook": "prerender",
   "/flowers": "prerender",
   "/hair-dyeing": "prerender",
   "/fertilizer": "prerender",

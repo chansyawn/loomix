@@ -26,7 +26,7 @@ import {
   type IsletDetail,
 } from "@/features/starsea/view";
 import { formatProbability } from "@/features/localization/probability";
-import { HangoutRewardsButton } from "@/features/starsea/hangouts/trigger";
+import { HangoutRewardsButton } from "@/features/handbook/activities/hangouts/trigger";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
 
 function IsletCountHint() {

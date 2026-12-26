@@ -34,6 +34,10 @@ test.each([
 });
 
 test.each([
+  [
+    "/handbook?activity=mining&source=39001&item=30130",
+    { activity: "mining", source: 39001, item: 30130 },
+  ],
   ["/flowers?series=95100&target=56202", { series: 95100, target: 56202 }],
   ["/hair-dyeing?view=flower&flowers=[50199,50197]", { view: "flower", flowers: [50199, 50197] }],
   ["/fertilizer?level=0&ingredients=[[30031,12]]", { level: 0, ingredients: [[30031, 12]] }],

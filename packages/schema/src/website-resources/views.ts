@@ -12,9 +12,9 @@ import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
 import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
-import { omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
+import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 84;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 85;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -49,9 +49,10 @@ export const staticViewPaths = [
   "construction/index",
   "neighbors/index",
   "starsea/index",
-  "starsea/hangout-rewards",
   "vignettes/index",
-  "life-guide/index",
+  "handbook/gathering",
+  "handbook/hangouts",
+  "handbook/guide",
   ...Object.values(clothingViewPaths),
   ...omnidexTabPaths,
   ...Object.values(shopSlugs).map((slug) => `shops/${slug}` as const),
@@ -123,6 +124,27 @@ const hangoutReward = namedRecord.extend({
   quantity: IdSchema,
   probability,
 });
+const gatheringReward = hangoutReward.extend({
+  probability: probability.nullable(),
+  aliases: z.string().array().optional(),
+  card: cardReferenceSchema.optional(),
+});
+const gatheringGroup = z.strictObject({
+  id: IdSchema,
+  activity: z.enum(["mining", "felling", "digging"]),
+  name: z.string().nullable(),
+  image: z.string().nullable(),
+  rewards: gatheringReward.array().min(1),
+});
+const gatheringSources = z
+  .strictObject({
+    mining: namedRecord.array().min(1).optional(),
+    felling: z.literal(true).optional(),
+    digging: z.literal(true).optional(),
+  })
+  .optional();
+export type GatheringGroup = z.infer<typeof gatheringGroup>;
+export type GatheringSources = NonNullable<z.infer<typeof gatheringSources>>;
 const matchRewards = hangoutReward.array().min(1);
 const hangoutRewards = z.strictObject({
   matches: z
@@ -188,10 +210,11 @@ const detailSchemas = {
         vignettes: list.optional(),
         giftBox: giftBox.optional(),
         sourceGiftBoxes,
+        gatheringSources,
         hangoutSources: hangoutSource.array().min(1).optional(),
       })
       .optional(),
-    cardDetails: z.record(z.string(), z.object({ sourceGiftBoxes })).optional(),
+    cardDetails: z.record(z.string(), z.object({ sourceGiftBoxes, gatheringSources })).optional(),
     ingredientPrices: ingredientPrices.optional(),
   }),
   neighbors: detailRecord.extend({
@@ -242,9 +265,10 @@ const staticViewSchemas = {
       .array(),
   }),
   "starsea/index": z.object({ regions: list, islets: list }),
-  "starsea/hangout-rewards": hangoutRewards,
+  "handbook/gathering": gatheringGroup.array(),
+  "handbook/hangouts": hangoutRewards,
   "vignettes/index": list,
-  "life-guide/index": GuideViewSchema,
+  "handbook/guide": GuideViewSchema,
   [clothingViewPaths.items]: clothing,
   [clothingViewPaths.outfits]: clothing,
   [clothingViewPaths.appearances]: clothing,

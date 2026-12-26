@@ -1,72 +1,24 @@
+import { useRouterState } from "@tanstack/react-router";
 import type { HangoutRewards } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { GameplayRelationItem } from "@/features/entry-relations/gameplay-relation-item";
+import { treasureAnchor } from "../../location";
+import { RewardItems } from "../reward-items";
 import { formatProbability } from "@/features/localization/probability";
-import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { useResource } from "@/features/resources/use-resource";
 import { readWebsiteView } from "@/features/resources/views";
-import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/lib/utils";
+import { Button } from "@/ui/components/button";
 import { activityNames, outcomeLabels } from "./labels";
 
 type ListProps = { itemId?: number; close: () => void };
-type Reward = NonNullable<HangoutRewards["treasure"]>;
 
 function loadRewards() {
-  return readWebsiteView<HangoutRewards>("starsea/hangout-rewards");
+  return readWebsiteView<HangoutRewards>("handbook/hangouts");
 }
 
 function revealReward(list: HTMLDivElement | null) {
   list?.querySelector("[data-current]")?.scrollIntoView({ block: "nearest" });
-}
-
-function RewardItems({
-  items,
-  itemId,
-  close,
-  uniformChance,
-}: ListProps & { items: readonly Reward[]; uniformChance?: number | null }) {
-  return (
-    <ul
-      className={cn(
-        "-mx-2.5 grid min-w-0",
-        items.length > 1 && "gap-x-1 @2xs:grid-cols-2 @min-[29rem]:grid-cols-3",
-      )}
-    >
-      {items.map((reward) => {
-        const current = reward.id === itemId;
-        return (
-          <li
-            key={reward.id}
-            data-current={current || undefined}
-            className="min-w-0 rounded-lg data-current:bg-(--control-selected)"
-          >
-            <GameplayRelationItem
-              name={reward.name}
-              media={reward.image}
-              rarity={reward.rarity}
-              quantity={reward.quantity}
-              lines="all"
-              note={
-                !uniformChance && reward.probability < 1
-                  ? formatProbability(reward.probability)
-                  : undefined
-              }
-              destination={{
-                ...omnidexEntryLocation(reward),
-                onClick: (event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                  if (current) event.preventDefault();
-                  close();
-                },
-              }}
-            />
-          </li>
-        );
-      })}
-    </ul>
-  );
 }
 
 export function HangoutRewardList(props: ListProps) {
@@ -84,9 +36,23 @@ export function HangoutRewardList(props: ListProps) {
         <Button onClick={resource.retry}>{m.retry()}</Button>
       </div>
     );
-  const { matches, treasure } = resource.value;
+  return <HangoutRewardContent data={resource.value} {...props} />;
+}
+
+export function HangoutRewardContent({
+  data: { matches, treasure },
+  ...props
+}: {
+  data: HangoutRewards;
+  itemId?: number;
+  close?: () => void;
+}) {
+  const atTreasure = useRouterState({ select: (state) => state.location.hash === treasureAnchor });
   return (
-    <div ref={revealReward} className="@container grid gap-4 wrap-anywhere hyphens-auto">
+    <div
+      ref={props.close ? revealReward : undefined}
+      className="@container grid gap-4 wrap-anywhere hyphens-auto"
+    >
       {matches.map((match) => (
         <section
           key={match.activities.join("-")}
@@ -100,7 +66,11 @@ export function HangoutRewardList(props: ListProps) {
                 className={cn("min-w-0", match[outcome].length > 1 && "col-span-full")}
               >
                 <h4 className="type-caption text-muted-foreground">{outcomeLabels[outcome]()}</h4>
-                <RewardItems items={match[outcome]} {...props} />
+                <RewardItems
+                  items={match[outcome]}
+                  showProbability={match[outcome].length > 1}
+                  {...props}
+                />
               </div>
             ))}
           </div>
@@ -118,7 +88,7 @@ export function HangoutRewardList(props: ListProps) {
             </div>
             <RewardItems
               items={match.lose}
-              uniformChance={match.uniformMaterialChance}
+              showProbability={match.uniformMaterialChance === null && match.lose.length > 1}
               {...props}
             />
           </div>
@@ -126,8 +96,14 @@ export function HangoutRewardList(props: ListProps) {
       ))}
       {treasure && (
         <section className="grid min-w-0 gap-1 not-first:border-t not-first:border-dashed not-first:pt-4">
-          <h3 className="type-name">{m.hangout_treasure()}</h3>
-          <RewardItems items={[treasure]} {...props} />
+          <h3
+            id={props.close ? undefined : treasureAnchor}
+            data-current={(!props.close && atTreasure) || undefined}
+            className="w-fit type-name data-current:journal-marker"
+          >
+            {m.hangout_treasure()}
+          </h3>
+          <RewardItems items={[treasure]} showProbability={false} {...props} />
         </section>
       )}
     </div>

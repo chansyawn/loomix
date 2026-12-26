@@ -12,6 +12,35 @@ export function validateCatalog(catalog: Catalog): ValidationIssue[] {
   const inspoBoxs = new Set(catalog.inspoBoxes.map((entry) => entry.id));
   const usedInspoBoxs = new Set<number>();
   const items = new Map<number, Item>(catalog.items.map((item) => [item.id, item]));
+  unique(catalog.gathering, (group) => group.id, ["gathering"]);
+  catalog.gathering.forEach((group, index) => {
+    const path = ["gathering", index];
+    const target = group.activity === "digging" ? group.ruleId : group.itemId;
+    if (group.id !== `${group.activity}:${target}`)
+      issue([...path, "id"], "Gathering identity must match its activity and target");
+    if (group.activity !== "digging") {
+      const item = items.get(group.itemId);
+      if (group.activity === "mining" ? item?.kind !== "reference" : item?.kind !== "plant")
+        issue([...path, "itemId"], `Invalid gathering target ${group.itemId}`);
+      if (item?.kind === "plant") {
+        const drops = new Set(
+          item.drops?.filter((drop) => drop.source === "felling").map((drop) => drop.itemId),
+        );
+        const rewards = new Set(group.rewards.map((reward) => reward.itemId));
+        if (drops.size !== rewards.size || [...drops].some((id) => !rewards.has(id)))
+          issue([...path, "rewards"], "Felling rewards must match plant drops");
+      }
+    }
+    unique(group.rewards, (reward) => `${reward.itemId}:${reward.quantity}`, [...path, "rewards"]);
+    const weighted = group.rewards[0]?.weight != null;
+    group.rewards.forEach(({ itemId, weight }, position) => {
+      const item = items.get(itemId);
+      if (!item || item.kind === "reference")
+        issue([...path, "rewards", position, "itemId"], `Invalid gathering reward ${itemId}`);
+      if (weighted !== (weight !== null))
+        issue([...path, "rewards", position, "weight"], "Partial gathering weights");
+    });
+  });
   const hangoutItems = new Set<number>();
   unique(catalog.hangoutGames, (game) => game.id, ["hangoutGames"]);
   unique(catalog.hangoutGames, (game) => game.activity, ["hangoutGames"]);

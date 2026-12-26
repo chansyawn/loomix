@@ -9,6 +9,7 @@ export const evidenceCollections = {
   "catalog.shops": (dataset: Dataset) => dataset.catalog.shops,
   "catalog.purchaseOffers": (dataset: Dataset) => dataset.catalog.purchaseOffers,
   "catalog.sellPrices": (dataset: Dataset) => dataset.catalog.sellPrices,
+  "catalog.gathering": (dataset: Dataset) => dataset.catalog.gathering,
   "catalog.hangoutGames": (dataset: Dataset) => dataset.catalog.hangoutGames,
   "catalog.items": (dataset: Dataset) => dataset.catalog.items,
   "catalog.collections": (dataset: Dataset) => dataset.catalog.collections,

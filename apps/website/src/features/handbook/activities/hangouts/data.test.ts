@@ -53,7 +53,7 @@ test("相同比赛合并，挖宝独立，反查仅指向直接奖励且保留�
   const data = build();
   const { rewards } = data.hangouts;
   const encode = createViewEncoder(images, "zh-CN");
-  const path = "starsea/hangout-rewards";
+  const path = "handbook/hangouts";
   expect(decodeView(encode(path, rewards), "zh-CN", path).data).toEqual(rewards);
   const activities = ["fish", "insect", "beach"];
   expect(rewards.matches).toMatchObject([

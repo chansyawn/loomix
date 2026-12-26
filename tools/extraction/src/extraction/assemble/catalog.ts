@@ -78,7 +78,7 @@ export function assembleCatalog(
     [...items.filter((item) => item.kind !== "reference"), ...collections].map((entry) => entry.id),
   );
   const references = new Set([
-    ...catalogItemReferences(items),
+    ...catalogItemReferences(items, observed.gathering),
     ...ingredientIds,
     ...referencedItemIds,
     ...purchaseItemIds(observed),
@@ -97,6 +97,7 @@ export function assembleCatalog(
     purchaseOffers: observed.purchaseOffers,
     sellPrices: observed.sellPrices,
     hangoutGames: observed.hangoutGames,
+    gathering: observed.gathering,
     items: selectedItems,
     collections: collections.sort((a, b) => a.id - b.id),
     inspoBoxes: inspoBoxes.sort((a, b) => a.id - b.id),

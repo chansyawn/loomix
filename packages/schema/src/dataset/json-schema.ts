@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GatheringRewardSchema } from "../catalog/gathering.ts";
 import { GiftBoxSchema } from "../catalog/items.ts";
 import { HangoutGameSchema, HangoutRewardsSchema } from "../catalog/hangouts.ts";
 import { PurchaseOfferSchema } from "../catalog/purchase.ts";
@@ -10,7 +11,7 @@ export const datasetSections = {
   lifeGuide:
     "Life Guide categories and ordered tutorial pages with keyboard and touch instructions.",
   catalog:
-    "Items, gift box and neighbor minigame rewards, collections, card sets, shops, purchase offers and sell prices.",
+    "Items, gathering, gift box and neighbor minigame rewards, collections, card sets, shops, purchase offers and sell prices.",
   gameplayTags: "Gameplay tags and their hierarchy. Items list direct tags only.",
   construction: "Roads, decal groups and individual decals.",
   neighbors: "Neighbor profiles and unlock conditions.",
@@ -45,6 +46,18 @@ export function datasetJsonSchema() {
   metadata.add(offer.sources, {
     description:
       "Each source pairs a purchase method with a shop level and its location. onDisplay indicates an in-store display. tabIds reference the shop's tabs. An empty tab list alone does not identify a display.",
+  });
+  metadata.add(DatasetSchema.shape.catalog.shape.gathering, {
+    description:
+      "Mining and felling target an item. Digging uses separate buried-pit rules whose trigger conditions are unknown. Felling excludes fruit.",
+  });
+  metadata.add(GatheringRewardSchema.shape.itemId, {
+    description:
+      "References catalog.items[].id. Different quantities of the same item are separate outcomes.",
+  });
+  metadata.add(GatheringRewardSchema.shape.weight, {
+    description:
+      "Relative weight for one draw within this group, or null across the group when extra conditions are unresolved.",
   });
   const box = GiftBoxSchema.shape;
   metadata.add(box.rewards.element.shape.itemId, {

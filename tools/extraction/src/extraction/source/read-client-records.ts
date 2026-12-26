@@ -317,7 +317,7 @@ export function readClientRecords(source: string, datasetId: string): ClientRead
     construction: catalog.construction,
     purchaseProofs: purchases.proofs,
     sellProofs: selling.proofs,
-    hangoutProofs: catalog.hangoutProofs,
+    activityProofs: catalog.activityProofs,
     ingredientItemIds: [
       ...new Set(context.ingredientCategoryBuild.associations.map((entry) => entry.itemId)),
     ].sort((a, b) => a - b),

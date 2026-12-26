@@ -1,4 +1,4 @@
-import { recipeSlotItemIds, type Item, type ItemOf } from "@loomix/schema/catalog";
+import { recipeSlotItemIds, type Gathering, type Item, type ItemOf } from "@loomix/schema/catalog";
 import type { ContentContext } from "./context.ts";
 import type { ObservedItem, SourceProof, WithImageUses } from "../../model.ts";
 import { readItemDescription } from "./related-item-details.ts";
@@ -6,8 +6,12 @@ import { plainText } from "./model.ts";
 import { localizedSources } from "./collection/evidence.ts";
 import { profile } from "../../../profile.ts";
 
-export function catalogItemReferences(items: readonly (ObservedItem | Item)[]) {
+export function catalogItemReferences(
+  items: readonly (ObservedItem | Item)[],
+  gathering: readonly Gathering[],
+) {
   const references = new Set<number>();
+  for (const group of gathering) if (group.activity === "mining") references.add(group.itemId);
   for (const item of items) {
     if (item.kind === "utilityItem" && item.giftBox)
       for (const source of item.giftBox.sources)

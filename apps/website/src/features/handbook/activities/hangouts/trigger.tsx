@@ -1,5 +1,7 @@
 import { ChevronRightIcon, Gamepad2Icon } from "lucide-react";
 import { useContext, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { activityLocation } from "../../location";
 import { createPortal } from "react-dom";
 import { m } from "@/paraglide/messages.js";
 import { HeaderAction } from "@/features/site-shell/header-action";
@@ -27,11 +29,18 @@ export function HangoutRewardsButton(props: TriggerProps) {
   const { isMobile } = useSidebar();
   const [open, setOpen] = useState(false);
   const title = m.hangout_rewards_title();
+  const itemId = props.from === "item" ? props.itemId : undefined;
   const body = (
-    <HangoutRewardList
-      itemId={props.from === "item" ? props.itemId : undefined}
-      close={() => setOpen(false)}
-    />
+    <>
+      <HangoutRewardList itemId={itemId} close={() => setOpen(false)} />
+      <Link
+        {...activityLocation("hangouts", { item: itemId })}
+        onClick={() => setOpen(false)}
+        className="control-row mt-3 inline-flex min-h-9 items-center gap-1 rounded-lg px-2 link-label"
+      >
+        {m.handbook_open()} <ChevronRightIcon className="size-4" aria-hidden />
+      </Link>
+    </>
   );
   return (
     <Dialog open={open} onOpenChange={setOpen}>

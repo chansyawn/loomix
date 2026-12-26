@@ -685,6 +685,9 @@ function verifyReferenceItems(
   directIngredientIds: ReadonlySet<number>,
 ) {
   const references = new Set([
+    ...dataset.catalog.gathering.flatMap((group) =>
+      group.activity === "mining" ? [group.itemId] : [],
+    ),
     ...dataset.catalog.purchaseOffers.flatMap((offer) => [
       offer.deliveredItemId,
       offer.currencyItemId,

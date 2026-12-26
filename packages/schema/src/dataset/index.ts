@@ -51,6 +51,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
       collections: [],
       inspoBoxes: [],
       hangoutGames: [],
+      gathering: [],
       shops: [],
       purchaseOffers: [],
       sellPrices: [],
