@@ -1,14 +1,14 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useElementScrollRestoration } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import type { GuideInput } from "@loomix/schema/life-guide";
 import type { GuideView } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
-import { activityLocation, relatedLocation, treasureAnchor } from "../location";
+import { activityGuidePages, activityLocation, relatedLocation, treasureAnchor } from "../location";
 import { activityLabels, activityTool, type ActivitiesData, type ActivitySelection } from "./model";
 import { GatheringContent } from "./gathering/content";
 import { HangoutRewardContent } from "./hangouts/reward-list";
-import { RelatedGuides } from "./related";
+import { GuideLinks } from "../guide-links";
 
 export function ActivityReader({
   selected,
@@ -29,12 +29,14 @@ export function ActivityReader({
   const tool = activityTool(activity);
   const title = activityLabels[activity]();
   const scroll = useRef<HTMLDivElement>(null);
+  const scrollId = `handbook-activity-${activity}-${source ?? ""}-${item ?? ""}`;
+  const restored = useElementScrollRestoration({ id: scrollId });
   useLayoutEffect(() => {
     const viewport = scroll.current;
     if (!viewport) return;
-    viewport.scrollTop = 0;
-    viewport.querySelector("[data-current]")?.scrollIntoView({ block: "nearest" });
-  }, [activity, item, source]);
+    viewport.scrollTop = restored?.scrollY ?? 0;
+    if (!restored) viewport.querySelector("[data-current]")?.scrollIntoView({ block: "nearest" });
+  }, [scrollId, restored]);
 
   return (
     <>
@@ -50,6 +52,7 @@ export function ActivityReader({
       </div>
       <div
         ref={scroll}
+        data-scroll-restoration-id={scrollId}
         role="region"
         aria-label={title}
         tabIndex={0}
@@ -75,7 +78,9 @@ export function ActivityReader({
               <ChevronRightIcon aria-hidden className="size-4 shrink-0" />
             </Link>
           )}
-          <RelatedGuides activity={activity} guide={guide} input={input} />
+          <div className="border-t border-dashed pt-3">
+            <GuideLinks pages={activityGuidePages[activity]} handbook={{ guide, input }} />
+          </div>
         </div>
       </div>
     </>

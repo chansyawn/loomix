@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useElementScrollRestoration } from "@tanstack/react-router";
 import type { GuideInput } from "@loomix/schema/life-guide";
 import { KeyboardIcon, SmartphoneIcon } from "lucide-react";
 import { ResourceImage } from "@/features/resources/resource-image";
@@ -77,7 +78,13 @@ export function GuideReader({
           </ToggleGroup>
         )}
       </div>
-      <GuidePages key={`${page}/${input}`} article={article} page={page} markTarget={markTarget} />
+      <GuidePages
+        key={`${page}/${input}`}
+        input={input}
+        article={article}
+        page={page}
+        markTarget={markTarget}
+      />
     </>
   );
 }
@@ -85,18 +92,23 @@ export function GuideReader({
 function GuidePages({
   article,
   page,
+  input,
   markTarget,
 }: {
   article: Article;
+  input: GuideInput;
   page: number;
   markTarget: boolean;
 }) {
   const playing = useRef<HTMLVideoElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
+  const scrollId = `handbook-guide-${page}-${input}`;
+  const restored = useElementScrollRestoration({ id: scrollId });
+  const initialOffset = useRef(restored?.scrollY);
   useLayoutEffect(() => {
     const viewport = scroll.current;
-    if (viewport) viewport.scrollTop = section.current?.offsetTop ?? 0;
+    if (viewport) viewport.scrollTop = initialOffset.current ?? section.current?.offsetTop ?? 0;
   }, [page]);
   function onPlay(video: HTMLVideoElement) {
     if (playing.current !== video) playing.current?.pause();
@@ -109,6 +121,7 @@ function GuidePages({
       aria-label={article.pages[0]!.title}
       tabIndex={0}
       ref={scroll}
+      data-scroll-restoration-id={scrollId}
     >
       <div className="mx-auto max-w-184 divide-y divide-dashed pb-2">
         {article.pages.map((part, index) => (

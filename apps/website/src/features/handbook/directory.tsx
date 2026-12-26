@@ -72,6 +72,7 @@ function DirectoryList({
           compact ? "@3xl/page:hidden" : "hidden flex-col @3xl/page:flex",
         ),
       };
+  const directoryId = sheetBody ? "sheet" : compact ? "mobile" : "desktop";
   function entries(results: GuideResult[], label: string) {
     const showMatch = results === model.results;
     const current = !selected && (!model.results || showMatch) ? model.article : undefined;
@@ -106,7 +107,12 @@ function DirectoryList({
     );
     if (compact || showMatch) return list;
     return (
-      <ScrollableMenu label={label} activeValue={current?.pages[0]?.id} className="-mx-1">
+      <ScrollableMenu
+        data-scroll-restoration-id={`handbook-articles-${results[0]?.article.category.id}`}
+        label={label}
+        activeValue={current?.pages[0]?.id}
+        className="-mx-1"
+      >
         {list}
       </ScrollableMenu>
     );
@@ -117,7 +123,12 @@ function DirectoryList({
   return (
     <>
       {/* 搜索时隐藏原目录，保留分类和篇目列表各自的滚动位置。 */}
-      <Viewport {...viewportProps} ref={model.results ? null : sheetBody} hidden={!!model.results}>
+      <Viewport
+        {...viewportProps}
+        data-scroll-restoration-id={`handbook-${search.view}-${directoryId}`}
+        ref={model.results ? null : sheetBody}
+        hidden={!!model.results}
+      >
         {search.view === "activities" ? (
           activities
         ) : (
@@ -154,7 +165,11 @@ function DirectoryList({
         )}
       </Viewport>
       {model.results && (
-        <Viewport {...viewportProps} ref={sheetBody}>
+        <Viewport
+          {...viewportProps}
+          data-scroll-restoration-id={`handbook-results-${directoryId}`}
+          ref={sheetBody}
+        >
           {!!activityResults?.length && (
             <section className="grid gap-1 pb-3">
               <h2 className="px-2 py-1 type-name">{m.handbook_activities()}</h2>

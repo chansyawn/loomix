@@ -1,4 +1,4 @@
-import type { GatheringGroup, GuideView, HangoutRewards } from "@loomix/schema/website-resources";
+import type { GatheringGroup, HangoutRewards } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { activityNames, outcomeLabels } from "./hangouts/labels";
@@ -19,12 +19,10 @@ export function activityTool(activity: Activity) {
   return activity === "digging" ? m.handbook_shovel() : m.handbook_mattock();
 }
 
-export function relatedGuides(activity: Activity, guide: GuideView) {
-  return activityGuidePages[activity].flatMap((id) => guide.pages.filter((page) => page.id === id));
-}
-
 export function relatedActivities(page: number) {
-  return activityIds.filter((activity) => activityGuidePages[activity].includes(page));
+  return activityIds.filter((activity) =>
+    activityGuidePages[activity].some(({ id }) => id === page),
+  );
 }
 
 export type ActivitySelection = {

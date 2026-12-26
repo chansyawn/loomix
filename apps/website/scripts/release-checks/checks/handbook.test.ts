@@ -1,5 +1,6 @@
 import type { WebsiteResources } from "@loomix/schema/website-resources";
 import { expect, test } from "vite-plus/test";
+import { guidePages } from "../../../src/features/handbook/guide-pages.ts";
 import { handbookCheck } from "./handbook.ts";
 
 function resources() {
@@ -9,7 +10,18 @@ function resources() {
         gathering: [{ activity: "mining" }, { activity: "felling" }, { activity: "digging" }],
         hangoutGames: [{ activity: "fish" }, { activity: "treasure" }],
       },
-      lifeGuide: { pages: [13, 15, 79, 105, 18, 908].map((id) => ({ id })) },
+      lifeGuide: {
+        pages: Object.values(guidePages).map((target) => ({
+          ...target,
+          keyboard: {
+            title: "如何用镐斧？",
+            body: [{ text: "使用镐斧" }],
+            image: null,
+            video: null,
+          },
+          touch: null,
+        })),
+      },
     },
   } as WebsiteResources;
 }
@@ -26,16 +38,32 @@ test("分别报告采集和小游戏的奖励缺失", async () => {
   expect(issues.map((issue) => issue.path)).toEqual(["digging", "hangouts"]);
 });
 
-test("关联分页缺失时能区分同名指南中的砍树和敲矿，并报告各玩法的失效链接", async () => {
+test("关联检查区分同名指南中的砍树和敲矿，发现已移除及移位的分页", async () => {
   const input = resources();
-  input.dataset.lifeGuide.pages = [];
+  const guide = input.dataset.lifeGuide;
+  guide.pages = guide.pages.filter((page) => page.id !== 13);
+  guide.pages.find((page) => page.id === 15)!.page = 1;
+  guide.pages.find((page) => page.id === 908)!.groupId = 10;
+  guide.pages.find((page) => page.id === 79)!.categoryId = 1;
   const { issues } = await handbookCheck.run(input);
-  expect(issues.map((issue) => issue.path)).toEqual([
-    "mining/15",
-    "mining/908",
+  expect(issues.map((issue) => issue.path).sort((a = "", b = "") => a.localeCompare(b))).toEqual([
     "felling/13",
-    "digging/79",
-    "hangouts/18",
-    "hangouts/105",
+    "lucaArbor/79",
+    "mining/15",
+    "stoneAppraisal/908",
+  ]);
+});
+
+test("校验当前设备实际读取的标题和正文，触屏缺页沿用键鼠", async () => {
+  const input = resources();
+  const mining = input.dataset.lifeGuide.pages.find((page) => page.id === 15)!;
+  mining.touch = { ...mining.keyboard, title: "  " };
+  const felling = input.dataset.lifeGuide.pages.find((page) => page.id === 13)!;
+  felling.keyboard.body = [{ text: "\n" }];
+  const { issues } = await handbookCheck.run(input);
+  expect(issues.map((i) => i.path).sort((a = "", b = "") => a.localeCompare(b))).toEqual([
+    "felling/13/keyboard",
+    "felling/13/touch",
+    "mining/15/touch",
   ]);
 });

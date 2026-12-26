@@ -47,6 +47,8 @@
 
 参照[图鉴详情](src/routes/omnidex_.$id.tsx)在 `staticData` 声明菜单选中项和返回链接，加载器提供标题。[关联链接](src/features/entry-relations/links.tsx)保留最初的列表或工具来源。检查[来源路径](src/features/entry-relations/list-origin.ts)并为直达详情提供默认返回入口。目录只做页内定位，配方、获取和用途按关系含义去重。
 
+关联生活指南时，先按[领域术语与核对步骤](../../AGENTS.md#领域术语)连读同篇各页。将对应的分页编号、分类、分组和篇内页码登记在[指南分页](src/features/handbook/guide-pages.ts)，由业务页面按对象和条件选取。标题、正文和媒体统一使用当前语言的指南视图。客户端更新后运行[手册发布检查](scripts/release-checks/checks/handbook.ts)，同名分页和名称相近的不同玩法还需按正文复核。
+
 ### 搜索与阅读状态
 
 名称搜索共用[搜索框](src/features/name-search/search-input.tsx)和 `q`。列表别名随页面资料提供。中文拼音直达由路由和水合流程按[匹配规则](src/features/name-search/matcher.ts)准备，普通浏览无需等待。全站搜索在打开时准备。

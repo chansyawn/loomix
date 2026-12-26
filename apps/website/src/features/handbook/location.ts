@@ -1,14 +1,15 @@
+import { guidePages, type GuideTarget } from "./guide-pages.ts";
 import type { GuideSearch } from "./life-guide/search";
 
 export const activityIds = ["mining", "felling", "digging", "hangouts"] as const;
 export type Activity = (typeof activityIds)[number];
 
 // 同一篇里不同分页可能对应不同操作，链接定位到讲解该操作的分页。
-export const activityGuidePages: Record<Activity, readonly number[]> = {
-  mining: [15, 908],
-  felling: [13],
-  digging: [79],
-  hangouts: [18, 105],
+export const activityGuidePages: Record<Activity, readonly GuideTarget[]> = {
+  mining: [guidePages.mining, guidePages.stoneAppraisal],
+  felling: [guidePages.felling],
+  digging: [guidePages.lucaArbor],
+  hangouts: [guidePages.encounters, guidePages.voyage],
 };
 
 export function activityLocation(

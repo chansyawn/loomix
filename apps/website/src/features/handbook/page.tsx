@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import type { GuideView } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
@@ -8,6 +8,7 @@ import { ToolWorkspaceLoading } from "@/features/wiki-pages/tool-workspace";
 import { TabsContent } from "@/ui/components/tabs";
 import { cn } from "@/ui/lib/utils";
 import { HandbookDirectory, HandbookDirectorySheet } from "./directory";
+import { useGuideInput } from "./life-guide/use-guide-input";
 import { GuideReader } from "./life-guide/reader";
 import { resolveGuide, type GuideResult } from "./life-guide/search";
 import { ActivityReader } from "./activities/reader";
@@ -18,14 +19,6 @@ import {
   type ActivitySelection,
 } from "./activities/model";
 import { handbookSearchSchema, type HandbookSearch } from "./search";
-
-const coarsePointer = "(pointer: coarse)";
-
-function subscribePointer(update: () => void) {
-  const pointer = matchMedia(coarsePointer);
-  pointer.addEventListener("change", update);
-  return () => pointer.removeEventListener("change", update);
-}
 
 function handbookTabs() {
   return [
@@ -71,12 +64,7 @@ function currentActivity(
 }
 
 export function HandbookPage({ guide, gathering, hangouts, search, onChange }: HandbookProps) {
-  const touch = useSyncExternalStore(
-    subscribePointer,
-    () => matchMedia(coarsePointer).matches,
-    () => false,
-  );
-  const input = search.input ?? (touch ? "touch" : "keyboard");
+  const input = useGuideInput(search.input);
   const [compact, setCompact] = useState<boolean>();
   const [bookmark, setBookmark] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<number | null>();

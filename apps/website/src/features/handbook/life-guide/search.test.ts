@@ -1,5 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import type { GuideView } from "@loomix/schema/website-resources";
+import { resolveGuideLinks } from "../guide-pages";
 import { guideSearchSchema, resolveGuide, type GuideSection } from "./search";
 
 function content(title: string, text: string, video: GuideSection["video"] = null) {
@@ -62,6 +63,20 @@ const data: GuideView = {
     },
   ],
 };
+
+test("按关联顺序定位分页并去重，触屏目录取对应的标题、封面与视频", () => {
+  const fishing = data.pages[1]!;
+  const reeling = data.pages[2]!;
+  expect(resolveGuideLinks([reeling, fishing, reeling], data, "touch")).toEqual([
+    { id: 37, title: "怎样收竿？", video: touchVideo },
+    { id: 36, title: "如何钓鱼？", video: keyboardVideo },
+  ]);
+  expect(resolveGuideLinks([reeling], data, "keyboard")).toEqual([
+    { id: 37, title: "如何钓鱼？", video: keyboardVideo },
+  ]);
+  expect(resolveGuideLinks([{ ...fishing, page: 2 }], data, "touch")).toEqual([]);
+  expect(resolveGuideLinks([], data, "keyboard")).toEqual([]);
+});
 
 test("目录遵循篇目顺序，按分类区分相同组号，上次阅读位置仅对当前列表生效", () => {
   const defaults = guideSearchSchema.parse({});

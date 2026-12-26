@@ -5,15 +5,11 @@ import { ResourceImage } from "@/features/resources/resource-image";
 import { m } from "@/paraglide/messages.js";
 import { cn } from "@/ui/lib/utils";
 import type { GuideSection } from "./search";
+import { durationLabel } from "./duration";
 import { VideoProgress } from "./video-progress";
 import styles from "./video.module.css";
 
 type Playback = "playing" | "paused" | "ended" | "error";
-
-function durationLabel(durationMs: number) {
-  const seconds = Math.max(1, Math.round(durationMs / 1000));
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-}
 
 export function GuideVideo({
   video,
