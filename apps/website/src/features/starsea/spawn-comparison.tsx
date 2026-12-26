@@ -5,6 +5,7 @@ import { formatProbability } from "@/features/localization/probability";
 import { vignetteRequirementsAnchor } from "@/features/omnidex/entry-location";
 import { ConfirmationBadge } from "@/features/wiki-pages/confirmation-badge";
 import { DetailComparison } from "@/features/wiki-pages/detail-page/comparison";
+import { useReadingState } from "@/features/wiki-pages/detail-page/reading-state";
 import {
   Accordion,
   AccordionContent,
@@ -15,10 +16,22 @@ import {
 import { landingLevelName } from "./landing-level";
 import styles from "./spawn-comparison.module.css";
 
-export function SpawnDisclosure({ label, children }: { label: string; children: ReactNode }) {
+export function SpawnDisclosure({
+  section,
+  label,
+  children,
+}: {
+  section: string;
+  label: string;
+  children: ReactNode;
+}) {
+  const [expanded, setExpanded] = useReadingState("expanded", false, section);
   return (
-    <Accordion>
-      <AccordionItem>
+    <Accordion
+      value={expanded ? [section] : []}
+      onValueChange={(value) => setExpanded(value.length > 0)}
+    >
+      <AccordionItem value={section}>
         <AccordionTrigger>
           <AccordionTitle>{label}</AccordionTitle>
         </AccordionTrigger>

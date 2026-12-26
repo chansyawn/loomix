@@ -45,7 +45,7 @@ export function CreatureSpawnSources({
       {!hasIslets && (
         <p className="type-caption text-muted-foreground">{m.starsea_region_hint()}</p>
       )}
-      <SpawnDisclosure label={m.starsea_spawn_shares()}>
+      <SpawnDisclosure section="starsea-spawns" label={m.starsea_spawn_shares()}>
         <SpawnWeightHint />
         <SpawnComparison
           label={m.islet_region()}

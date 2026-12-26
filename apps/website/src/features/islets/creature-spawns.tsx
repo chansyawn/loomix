@@ -52,7 +52,7 @@ export function IsletSpawnWeights({ islet }: { islet: IsletDetail }) {
   const listed = new Map(islet.creatures?.map((item) => [item.id, item]));
   const others = new Map(islet.regionalCreatures.map((item) => [item.id, item]));
   return (
-    <SpawnDisclosure label={m.starsea_regional_weights()}>
+    <SpawnDisclosure section="creatures" label={m.starsea_regional_weights()}>
       <SpawnWeightHint />
       {regions.map(({ id, name, groups }) => (
         <Fragment key={id}>

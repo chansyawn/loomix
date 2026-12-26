@@ -18,7 +18,7 @@ export function MineralSpawns({
       {...heading}
       link={{ label: m.starsea_view_mining(), destination: activityLocation("mining") }}
     >
-      <SpawnDisclosure label={m.starsea_spawn_shares()}>
+      <SpawnDisclosure section={heading.id} label={m.starsea_spawn_shares()}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 type-caption text-muted-foreground">
           {m.starsea_mineral_spawns()}
           <ConfirmationBadge
