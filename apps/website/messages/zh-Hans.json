@@ -563,7 +563,7 @@
   "islet_visits": "访问 {count} 座不同的星屿",
   "islet_odds": "登岛等级基础概率",
   "starsea_flower_levels": "登岛等级与花色",
-  "starsea_flower_hint": "实测确认花色与登岛等级有关。各级对应的花色根据资源配置推断，第 4 级与丰饶相同。",
+  "starsea_flower_hint": "实测确认花色与登岛等级有关。各等级对应的花色根据游戏中的资源配置推断。",
   "starsea_regional_spawns": "出没区域",
   "starsea_region_hint": "可在本区同类星屿寻找，具体出没星屿待确认。",
   "starsea_find_islets": "查看本区{category}星屿（{count}）",

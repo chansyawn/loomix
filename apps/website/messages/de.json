@@ -563,7 +563,7 @@
   "islet_visits": "{count} verschiedene Sterneninseln besuchen",
   "islet_odds": "Basischance je Landestufe",
   "starsea_flower_levels": "Blütenfarben je Landestufe",
-  "starsea_flower_hint": "Im Spiel wurde ein Zusammenhang zwischen Landestufe und Blütenfarbe beobachtet. Die Zuordnung der Farben zu den Stufen ist aus den Ressourcendaten abgeleitet. Stufe 4 hat dieselbe Farbe wie „Üppig“.",
+  "starsea_flower_hint": "Im Spiel wurde bestätigt, dass die Blütenfarbe mit der Landestufe zusammenhängt. Welche Farbe zu welcher Stufe gehört, ist aus den Ressourcendaten abgeleitet.",
   "starsea_regional_spawns": "Fundregionen",
   "starsea_region_hint": "Diese Inseln grenzen die Suche ein. Der genaue Fundort ist noch unbekannt.",
   "starsea_find_islets": "Inseln in dieser Region anzeigen · {category} ({count})",
