@@ -170,6 +170,14 @@ aside[data-sidebar="sidebar"] {
     [data-sidebar="label"] {
       @apply sr-only;
     }
+
+    [data-sidebar="external"] {
+      @apply absolute inset-e-1 top-1;
+
+      svg {
+        @apply size-2.5;
+      }
+    }
   }
 
   [data-sidebar="footer"] {

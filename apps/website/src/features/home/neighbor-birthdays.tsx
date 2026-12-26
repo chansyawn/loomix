@@ -28,9 +28,9 @@ export function NeighborBirthdays({ today }: { today: Temporal.PlainDate }) {
 
   return (
     <section
-      className={`${styles.birthdayCard} journal-stitch relative grid min-w-0 gap-2 card-panel shadow-paper`}
+      className={`${styles.birthdayCard} journal-stitch relative grid min-w-0 card-panel shadow-paper`}
     >
-      <h2 className="px-2 type-title">
+      <h2 className="px-2 type-title wrap-anywhere hyphens-auto">
         <span className="journal-marker">{m.neighbor_birthdays()}</span>
       </h2>
       {resource?.status === "error" ? (
@@ -55,7 +55,7 @@ export function NeighborBirthdays({ today }: { today: Temporal.PlainDate }) {
               <EntryLink
                 to="/neighbors/$id"
                 params={{ id: String(id) }}
-                className={`${styles.birthdayLink} journal-shape control-feedback flex h-full flex-col items-center gap-1 py-1 text-center`}
+                className="journal-shape control-feedback flex h-full flex-col items-center gap-1 py-1 text-center"
               >
                 <ResourceImage
                   image={avatar}
@@ -66,7 +66,7 @@ export function NeighborBirthdays({ today }: { today: Temporal.PlainDate }) {
                 <span className="max-w-full flex-1 type-name wrap-anywhere hyphens-auto link-label">
                   {name}
                 </span>
-                <span className="shrink-0 type-caption whitespace-nowrap tabular-nums">
+                <span className="max-w-full shrink-0 type-caption wrap-anywhere hyphens-auto tabular-nums">
                   {renderDate(month, day)}
                 </span>
               </EntryLink>

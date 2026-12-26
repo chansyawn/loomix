@@ -54,13 +54,13 @@ export function ServerSwitch({ server }: { server: GameServer }) {
         render={
           <Button
             aria-label={`${m.select_server()} · ${serverLabel(server)}`}
-            className="max-w-full @xl/home:h-auto @xl/home:min-h-8 @xl/home:whitespace-normal"
+            className="h-auto min-h-8 max-w-full justify-self-end whitespace-normal"
           />
         }
       >
-        <GlobeIcon aria-hidden="true" className="hidden @min-[24rem]/home:block" />
-        <span className="wrap-anywhere @max-xl/home:truncate @xl/home:text-balance">
-          <span className="hidden @min-[43rem]/home:inline">{regionName(server)} · </span>
+        <GlobeIcon aria-hidden="true" className="hidden @min-[16rem]/clock:block" />
+        <span className="text-balance wrap-anywhere">
+          <span className="hidden @min-[18rem]/clock:inline">{regionName(server)} · </span>
           {serverNames[server]()}
         </span>
         <ChevronDownIcon aria-hidden="true" />

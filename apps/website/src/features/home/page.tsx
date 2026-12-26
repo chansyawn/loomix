@@ -1,13 +1,11 @@
 import { ScriptOnce, useHydrated, useLoaderData } from "@tanstack/react-router";
-import { ExternalLinkIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
-import { ServerSwitch } from "@/features/game-server/server-switch";
-import { starmigoMarket } from "@/features/game-server/starmigo-market";
 import { initialGameServerScript, useGameServer } from "@/features/game-server/use-game-server";
 import { site } from "@/features/site-info/site";
 import { SiteMark } from "@/features/site-info/site-mark";
 import { SiteNoticeFooter } from "@/features/site-info/site-notice";
 import { DesktopGrid } from "./desktop-grid";
+import { NeighborBirthdays } from "./neighbor-birthdays";
 import { ServerPanel } from "./server-panel";
 import { useServerClock } from "./use-server-clock";
 import styles from "./home.module.css";
@@ -16,7 +14,6 @@ export function HomePage() {
   const { now } = useLoaderData({ from: "/" });
   const hydrated = useHydrated();
   const server = useGameServer();
-  const market = starmigoMarket(server);
   const clock = useServerClock(server, now);
   return (
     <div
@@ -25,42 +22,27 @@ export function HomePage() {
       suppressHydrationWarning
     >
       {import.meta.env.SSR && <ScriptOnce>{initialGameServerScript()}</ScriptOnce>}
-      <header className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-2 @xl/home:grid-cols-[auto_minmax(0,1fr)_min(31%,15.5rem)]">
-        <SiteMark className="row-span-2 size-13 @xl/home:row-span-3 @xl/home:size-19" />
-        <span className="w-fit type-caption tracking-wider text-muted-foreground select-all">
-          {site.domain}
-        </span>
-        <h1 className="col-span-2 type-page text-balance wrap-anywhere @xl/home:col-span-1">
-          <span className="journal-marker">{m.site_name()}</span>
-        </h1>
-        <p className="col-span-full mt-1 type-body text-balance text-muted-foreground @xl/home:col-span-1">
-          {m.home_tagline()}
-        </p>
-        <div
-          className={`${styles.serverSwitch} col-start-3 row-start-1 max-w-full justify-self-end @max-xl/home:-mt-2 @xl/home:row-end-4`}
-        >
-          <ServerSwitch server={server} />
+      <header className="mb-3 flex items-center gap-2 @min-[46rem]/home:mb-4 @min-[46rem]/home:gap-3">
+        <SiteMark className="size-12 shrink-0 @min-[46rem]/home:size-14" />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h1 className="type-page text-balance wrap-anywhere">
+              <span className="journal-marker">{m.site_name()}</span>
+            </h1>
+            <span className="type-caption tracking-wider text-muted-foreground select-all @max-[30rem]/home:hidden">
+              {site.domain}
+            </span>
+          </div>
+          <p className="type-body text-balance text-muted-foreground @max-[30rem]/home:text-[0.8125rem]">
+            {m.home_tagline()}
+          </p>
         </div>
       </header>
-      <div className={styles.overview}>
-        <ServerPanel clock={clock} />
-        <a
-          {...market.link}
-          className={`${styles.market} @container/market journal-shape control-feedback journal-stitch flex min-w-0 items-center gap-2 card-surface px-4 py-2 shadow-paper @min-[43rem]/home:py-3`}
-        >
-          <img src={market.icon} alt="" className="size-12 shrink-0" />
-          <span className="min-w-0 flex-1 wrap-anywhere">
-            <span className="block type-name text-balance link-label @min-[15rem]/market:type-title">
-              {m.starmigo_market()}
-              <ExternalLinkIcon aria-hidden className="ml-1 inline-block size-3.5 align-[-0.1em]" />
-            </span>
-            <span className="block type-caption text-pretty hyphens-auto text-muted-foreground">
-              {m.starmigo_market_description({ platform: market.platform })}
-            </span>
-          </span>
-        </a>
+      <div className={styles.content}>
+        <ServerPanel server={server} clock={clock} />
+        <DesktopGrid server={server} />
+        <NeighborBirthdays today={clock.today} />
       </div>
-      <DesktopGrid today={clock.today} />
       <SiteNoticeFooter />
     </div>
   );
