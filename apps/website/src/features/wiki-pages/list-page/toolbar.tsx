@@ -1,5 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
+import { cn } from "@/ui/lib/utils";
 import { SearchInput } from "@/features/name-search/search-input";
 import { ListFilterButton } from "./filter-button";
 import { FilterSummary, type FilterSummaryProps } from "./filter-summary";
@@ -21,13 +22,17 @@ export function ListToolbar({
   filters,
 }: ListToolbarProps & { summary: FilterSummaryProps }) {
   const loading = summary.total === null;
+  const hasActions = Boolean(sort || layout || layoutToggle);
   return (
     <div data-list-toolbar="" className="@container/toolbar flex shrink-0 flex-col">
       <div className="flex flex-wrap items-center gap-2 @2xl/toolbar:flex-nowrap">
         <SearchInput
           className={
             searchPlaceholder
-              ? "flex-1 @max-lg/toolbar:flex-none @2xl/toolbar:max-w-sm @2xl/toolbar:min-w-48"
+              ? cn(
+                  "flex-1 @2xl/toolbar:max-w-sm @2xl/toolbar:min-w-48",
+                  hasActions && "@max-lg/toolbar:flex-none",
+                )
               : "flex-1 @max-xs/toolbar:flex-none @2xl/toolbar:w-1/3 @2xl/toolbar:max-w-sm @2xl/toolbar:flex-none"
           }
           ariaLabel={searchLabel}
@@ -37,7 +42,7 @@ export function ListToolbar({
           disabled={loading}
         />
         {filters ?? (loading && <ListFilterButton count={summary.selectedCount} disabled />)}
-        {(sort || layout || layoutToggle) && (
+        {hasActions && (
           <div className="ms-auto flex shrink-0 items-center gap-2">
             {sort && (
               <SortControl {...sort} disabled={loading} label={m.list_sort_aria({ title })} />

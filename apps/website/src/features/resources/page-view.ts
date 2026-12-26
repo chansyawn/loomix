@@ -52,7 +52,12 @@ export const pageViewAdapter = createSerializationAdapter({
   },
 });
 
-export function usePageView<Data>(view: Pick<PageView<Data>, "path" | "data">): Data {
+type LoadedView<Data> = Pick<PageView<Data>, "path" | "data">;
+
+export function usePageView<Data>(view: LoadedView<Data>): Data;
+export function usePageView<Data>(view: LoadedView<Data> | undefined): Data | undefined;
+export function usePageView<Data>(view: LoadedView<Data> | undefined) {
+  if (!view) return;
   if (import.meta.env.SSR) {
     preload(resourceUrl(viewFile(currentResourceLocale(), view.path)), {
       as: "fetch",

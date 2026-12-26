@@ -313,14 +313,21 @@ test("工具皮肤沿用图鉴详情地址，并提供专属默认返回目标",
   });
 });
 
-test("图鉴详情的站点导航在水合后优先使用历史列表来源", async () => {
-  const router = setup("/omnidex?q=水壶");
+test.each([
+  ["/omnidex?q=水壶", "全部物品"],
+  ["/omnidex?view=rewards&q=水壶", "集齐奖励"],
+  ["/omnidex?view=rewards&scope=categories#category-17", "数量奖励"],
+])("图鉴详情在水合后使用历史列表来源和页签 %s", async (href, listTitle) => {
+  const router = setup(href);
   const origin = listOrigin(router.state.location);
   router.history.push("/omnidex/52", { listOrigin: origin });
   await router.load();
 
   expect(resolveSiteNavigation(router.state, false).activePath).toBe("/clothing");
-  expect(resolveSiteNavigation(router.state, true).activePath).toBe("/omnidex");
+  expect(resolveSiteNavigation(router.state, true)).toMatchObject({
+    activePath: "/omnidex",
+    listTitle,
+  });
 });
 
 test.each([

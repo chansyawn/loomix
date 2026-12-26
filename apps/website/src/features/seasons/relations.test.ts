@@ -243,7 +243,11 @@ test("按集合成员、奖品和门槛找奖励，切换范围清除旧视图�
       kinds: ["clothing"],
     });
     expect(query.kinds).toEqual([]);
-    expect(queryRewards(rewards.rewards, query).collections.map((c) => c.id)).toEqual([10]);
+    const result = queryRewards(rewards.rewards, query);
+    expect(result.collections.map((c) => c.id)).toEqual([10]);
+    expect(result.collections[0]?.matchingMembers.map((item) => item.name)).toEqual(
+      q === "白金龟" ? ["白金龟"] : [],
+    );
   }
   const query = omnidexSearchSchema.parse({
     view: "rewards",
@@ -253,7 +257,59 @@ test("按集合成员、奖品和门槛找奖励，切换范围清除旧视图�
     q: "100",
   });
   expect(query).toMatchObject({ memberKinds: [], themeSeasons: [] });
-  expect(queryRewards(rewards.rewards, query).categories.map((t) => t.id)).toEqual([22]);
+  expect(queryRewards(rewards.rewards, query).sections).toMatchObject([
+    { value: "aquatic", tiers: [{ id: 22 }] },
+  ]);
+});
+
+test("集合和成员同名时只展示集合，单独命中成员时保留成员入口", () => {
+  const { rewards } = project();
+  const collection = rewards.rewards.collections[0]!;
+  const data = { ...rewards.rewards, collections: [{ ...collection, name: "白金龟系列" }] };
+  const search = omnidexSearchSchema.parse({ view: "rewards", q: "白金龟" });
+  expect(queryRewards(data, search).collections).toMatchObject([{ id: 10, matchingMembers: [] }]);
+  expect(queryRewards(rewards.rewards, search).collections).toMatchObject([
+    { id: 10, matchingMembers: [{ id: 1 }] },
+  ]);
+});
+
+test("数量奖励按各季独立分组，纯数字仅匹配完整门槛，筛选按档计数", () => {
+  const { rewards, season } = project();
+  const seasons = [season, { ...season, id: 2, name: "另一季" }];
+  const search = (q: string, categories: string[] = []) =>
+    queryRewards(
+      rewards.rewards,
+      omnidexSearchSchema.parse({ view: "rewards", scope: "categories", q, categories }),
+      seasons,
+    );
+  expect(search("万象礼券").total).toBe(5);
+  expect(search("沐雪季").total).toBe(2);
+  expect(search("1").total).toBe(0);
+  expect(search(" ５ ").sections).toMatchObject([
+    { value: "season-1", tiers: [{ threshold: 5 }] },
+    { value: "season-2", tiers: [{ threshold: 5 }] },
+  ]);
+  const selection = search("", ["season-2", "aquatic", "season-99"]);
+  expect(selection.query.categories).toEqual(["season-2", "aquatic"]);
+  expect(selection.sections.map((section) => section.value)).toEqual(["aquatic", "season-2"]);
+  expect(selection.groups[0]?.options.find(({ value }) => value === "season-1")?.count).toBe(2);
+  expect(selection.total).toBe(3);
+  expect(search("沐雪季", ["aquatic"]).total).toBe(0);
+});
+
+test("称号类型或名称命中时保留同档全部奖品，整档只计一次", () => {
+  const { rewards, season } = project();
+  const tier = season.milestones[0]!;
+  tier.rewards.push({
+    item: { ...season.wonderPassRewards[0]!.item, name: "探索者", displayKind: "titleSuffix" },
+    quantity: 1,
+  });
+  for (const q of ["称号后缀", "探索者"]) {
+    const query = omnidexSearchSchema.parse({ view: "rewards", scope: "categories", q });
+    const result = queryRewards(rewards.rewards, query, [season]);
+    expect(result.total).toBe(1);
+    expect(result.sections[0]?.tiers).toEqual([tier]);
+  }
 });
 
 test("果实叠加位置、来源和奇季，合法的零结果保留选择", () => {

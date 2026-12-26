@@ -1,5 +1,6 @@
 import type { RewardCategory } from "@loomix/schema/catalog";
 import { m } from "@/paraglide/messages.js";
+import type { RewardCollection } from "./data";
 
 export const rewardCategoryLabels = {
   aquatic: m.reward_aquatic,
@@ -11,10 +12,25 @@ export const rewardCategoryLabels = {
   flower: m.reward_flowers,
   dish: m.nav_dishes,
 } satisfies Record<RewardCategory, () => string>;
-export function rewardThreshold(category: RewardCategory, threshold: number) {
+export function rewardThreshold(
+  category: RewardCategory | RewardCollection["memberKind"],
+  threshold: number,
+) {
   return category === "furniture" || category === "clothing"
     ? m.collection_size({ count: threshold })
     : m.variety_count({ count: threshold });
+}
+export function completionRequirement({ memberKind, members }: RewardCollection) {
+  const count = members.length;
+  if (!count) return m.members_unknown();
+  return memberKind === "dish" ? m.dish_count({ count }) : rewardThreshold(memberKind, count);
+}
+export function seasonRewardLabel(name: string) {
+  return `${name} · ${m.nav_creatures()}`;
+}
+
+export function rewardSearchLabel(scope: "categories" | "collections") {
+  return scope === "collections" ? m.collection_reward_search() : m.category_reward_search();
 }
 export const categoryAnchor = (id: number) => `category-${id}`;
 export const collectionAnchor = (id: number) => `collection-${id}`;

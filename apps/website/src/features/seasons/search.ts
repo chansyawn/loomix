@@ -51,6 +51,6 @@ export function keepsakeAnchor(id: number) {
 export function wonderAnchor(id: number) {
   return `wonder-${id}`;
 }
-export function milestoneAnchor(id: number) {
-  return `milestone-${id}`;
+export function milestoneAnchor(id: number, seasonId?: number) {
+  return seasonId === undefined ? `milestone-${id}` : `milestone-${seasonId}-${id}`;
 }

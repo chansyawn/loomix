@@ -205,7 +205,7 @@ export function Overview({ season, ordinaryCurrencies }: { season: Season } & Cu
           {m.completion_rewards()}
         </Link>
         <Link {...rewardsLocation("categories")} className="inline-link">
-          {m.category_rewards()}
+          {m.quantity_rewards()}
         </Link>
         <Link {...seasonLocation(season.id, "story")} className="inline-link">
           {m.season_story()}

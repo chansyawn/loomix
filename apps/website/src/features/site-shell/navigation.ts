@@ -9,7 +9,13 @@ import {
 import type { ComponentProps, ComponentType } from "react";
 import type { FileRoutesByTo } from "@/routeTree.gen";
 import { developmentNavigation, type designPath } from "@/features/dev/navigation";
-import { omnidexNavigation } from "@/features/omnidex/list-navigation";
+import { listReturnLocation } from "@/features/entry-relations/list-origin";
+import {
+  omnidexItem,
+  omnidexNavigation,
+  omnidexTab,
+  omnidexTabLabels,
+} from "@/features/omnidex/list-navigation";
 import { neighborsItem } from "@/features/neighbors/navigation";
 import { seasonsItem } from "@/features/seasons/navigation";
 import { starseaItem } from "@/features/starsea/navigation";
@@ -81,8 +87,14 @@ export function resolveSiteNavigation(state: RouterState, hydrated: boolean) {
       : undefined;
   const originPath = hydrated ? navigation?.resolveOriginPath?.(location) : undefined;
   const activePath = originPath ?? data?.activePath ?? navigation?.activePath ?? location.pathname;
+  const listSearch =
+    originPath === omnidexItem.to
+      ? listReturnLocation(location.state.listOrigin).search
+      : location.search;
   return {
     activePath: activePath.replace(/\/$/, "") || homeItem.to,
+    listTitle:
+      activePath === omnidexItem.to ? omnidexTabLabels[omnidexTab(listSearch)]() : undefined,
     detailTitle: data?.title,
     ReturnLink: navigation?.ReturnLink,
   };

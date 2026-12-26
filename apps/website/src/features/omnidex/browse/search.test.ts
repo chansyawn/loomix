@@ -8,11 +8,36 @@ import {
   defaultStringifySearch,
 } from "@tanstack/react-router";
 import {
+  omnidexTabSearch,
   omnidexSearchForTag,
   omnidexSearchSchema,
   omnidexSearchMiddleware,
   emptyQuery,
 } from "./search";
+import { omnidexTab } from "../list-navigation";
+
+test("万象收藏页签沿用奖励地址，只有在奖励间切换时保留关键词", () => {
+  const items = omnidexSearchSchema.parse({ q: "白金龟", kinds: ["creature"] });
+  expect(omnidexTab(items)).toBe("items");
+  const collections = omnidexTabSearch("collections", items);
+  expect(collections).toEqual(omnidexSearchSchema.parse({ view: "rewards" }));
+  expect(omnidexTab(collections)).toBe("collections");
+  const categories = omnidexTabSearch("categories", {
+    ...collections,
+    memberKinds: ["creature"],
+    themeSeasons: ["1"],
+    q: "万象礼券",
+  });
+  expect(categories).toEqual(
+    omnidexSearchSchema.parse({ view: "rewards", scope: "categories", q: "万象礼券" }),
+  );
+  expect(omnidexTab(categories)).toBe("categories");
+  expect(omnidexTabSearch("collections", { ...categories, categories: ["aquatic"] })).toEqual({
+    ...collections,
+    q: "万象礼券",
+  });
+  expect(omnidexTabSearch("items", categories)).toEqual(emptyQuery());
+});
 
 test("标签只接受正安全整数的十进制字符串并去重，非法模式回退 AND", () => {
   const search = omnidexSearchSchema.parse({

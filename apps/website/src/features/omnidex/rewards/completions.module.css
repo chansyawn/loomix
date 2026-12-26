@@ -1,0 +1,60 @@
+@reference "../../../app/styles.css";
+
+.table {
+  table-layout: fixed;
+
+  & thead {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--background);
+  }
+
+  & tbody :is(tr, a, button) {
+    scroll-margin-top: 3.5rem;
+  }
+
+  & tbody :is(th, td) {
+    height: auto;
+    padding-block: 0.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  & .withMatches > * {
+    border-bottom: none;
+  }
+
+  & .matches td {
+    padding-top: 0;
+  }
+}
+
+@container page (width < 36rem) {
+  .table thead th {
+    height: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .table thead th > span {
+    @apply sr-only;
+  }
+
+  .table tbody :is(tr, a, button) {
+    scroll-margin-top: 1rem;
+  }
+
+  .table tbody th {
+    padding-inline-start: 0;
+  }
+
+  .table tbody td {
+    padding-inline: 0;
+  }
+
+  .table tbody :is(th, td)::before {
+    content: none;
+  }
+}

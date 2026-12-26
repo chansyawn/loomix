@@ -8,7 +8,7 @@ import { itemKindLabels } from "./kinds";
 import type { OmnidexBrowse } from "./data";
 import { omnidexColumns, omnidexListPresentation, omnidexTabs } from "./presentation";
 import { queryOmnidex } from "./query";
-import { emptyQuery, type OmnidexSearch } from "./search";
+import { emptyQuery, omnidexTabSearch, type OmnidexSearch } from "./search";
 
 export function OmnidexPage({
   data,
@@ -27,8 +27,8 @@ export function OmnidexPage({
       layout={query.layout}
       title={presentation.title}
       tabs={omnidexTabs()}
-      view={query.view}
-      onViewChange={(view) => void onSearchChange({ ...emptyQuery(), view })}
+      view="items"
+      onViewChange={(tab) => void onSearchChange(omnidexTabSearch(tab, query))}
     >
       <OmnidexResults
         presentation={presentation}

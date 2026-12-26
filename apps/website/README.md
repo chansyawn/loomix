@@ -68,7 +68,7 @@
 
 ## 数据与资源
 
-图鉴列表从[共用索引](src/features/omnidex/data/indexes.ts)投影页面数据。[「全部」页](src/features/omnidex/data/omnidex.ts)收录所有正式物品，不含集合和仅供引用物品。
+图鉴列表从[共用索引](src/features/omnidex/data/indexes.ts)投影页面数据。[「全部物品」页](src/features/omnidex/data/omnidex.ts)收录所有正式物品，不含集合和仅供引用物品。
 
 新增资料入口时，在[派生文档清单](../../packages/schema/src/website-resources/views.ts)登记逻辑路径，在[打包投影](scripts/resource-views/derive.ts)生成正文。页面通过[网站资料读取器](src/features/resources/views.ts)按逻辑路径加载。读取器负责界面语言到资源语言的映射、分片定位与缓存，详情调用方只需提供条目 ID。
 

@@ -26,7 +26,8 @@ export function SeriesImage({
   images,
   tone,
   alt,
-}: SeriesArtwork & { cover: string | null; alt?: string }) {
+  variant = "card",
+}: SeriesArtwork & { cover: string | null; alt?: string; variant?: "card" | "thumbnail" }) {
   const preview = seriesCardImages(cover, images);
   const positions = preview.length === 2 ? pair : trio;
   return (
@@ -43,7 +44,7 @@ export function SeriesImage({
           image={image}
           alt=""
           eager={Boolean(alt)}
-          variant="card"
+          variant={variant}
           className={`absolute aspect-auto ${positions[index]} artwork-lift`}
         />
       ))}

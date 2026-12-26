@@ -1,5 +1,6 @@
 import { searchAliases } from "@loomix/schema/website-resources";
 import { loadPageView } from "@/features/resources/page-view";
+import type { SeasonsData } from "@/features/seasons/data";
 import { hasCatalogItemDetail, type OmnidexIndex } from "../data/omnidex";
 import { restoreOmnidexTagFilter } from "../filters/tags";
 import type { CollectionRewards } from "../rewards/data";
@@ -48,6 +49,16 @@ export function loadOmnidexView(view: OmnidexSearch["view"]) {
   return loadPageView<ReturnType<typeof projectOmnidexBrowse> | CollectionRewards>(
     view === "rewards" ? "omnidex/rewards" : "omnidex/index",
   );
+}
+
+export async function loadOmnidexPage({ view, scope }: Pick<OmnidexSearch, "view" | "scope">) {
+  const [main, seasons] = await Promise.all([
+    loadOmnidexView(view),
+    view === "rewards" && scope === "categories"
+      ? loadPageView<SeasonsData>("seasons/index")
+      : undefined,
+  ]);
+  return { main, seasons };
 }
 
 export function restoreOmnidexBrowse({

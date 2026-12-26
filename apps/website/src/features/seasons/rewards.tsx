@@ -68,7 +68,7 @@ export function SeasonRewards({ season }: { season: Season }) {
         <DetailChapter
           id="milestones"
           title={m.omnidex_reward()}
-          link={{ label: m.category_rewards(), destination: rewardsLocation("categories") }}
+          link={{ label: m.quantity_rewards(), destination: rewardsLocation("categories") }}
         >
           <p className="type-body text-muted-foreground">
             {m.season_threshold({ season: season.name })}
