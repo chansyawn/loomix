@@ -2,6 +2,8 @@ import type { LinkComponentProps } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import { EntryLink } from "@/features/entry-relations/links";
 import type { ReactNode } from "react";
+import { HintTooltip } from "@/ui/components/tooltip";
+import { cn } from "@/ui/lib/utils";
 import { DetailBlock } from "./detail-block";
 
 type RelationGridEntry = {
@@ -21,13 +23,19 @@ type ChapterLink = { label: string; destination: LinkComponentProps<"a"> };
 
 export type DetailSection = DetailHeading &
   (
-    | { content: ReactNode; count?: number; link?: ChapterLink; relations?: never }
+    | {
+        content: ReactNode;
+        count?: number;
+        link?: ChapterLink;
+        hint?: string;
+        relations?: never;
+      }
     | { renderChapter: (heading: DetailHeading) => ReactNode; count?: never; relations?: never }
     | {
         content?: never;
         count?: never;
         relations: readonly RelationGridEntry[];
-        hint?: ReactNode;
+        hint?: string;
         layout?: "standard" | "members" | "uses" | "wideUses";
       }
   );
@@ -43,25 +51,32 @@ export function DetailChapter({
 }: DetailHeading & {
   count?: ReactNode;
   link?: ChapterLink;
-  hint?: ReactNode;
+  hint?: string;
   actions?: (scrollToHeading: () => void, contentId: string) => ReactNode;
   children: ReactNode;
 }) {
   const headingId = `${id}-heading`;
   const contentId = `${id}-content`;
+  const heading = <span className="journal-marker">{title}</span>;
   return (
     <section id={id} data-detail-section={id} aria-labelledby={headingId} className="min-w-0">
       <DetailBlock
         contentId={contentId}
         heading={
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+          <div className={cn("flex min-w-0 flex-1 items-center gap-x-2", link && "flex-wrap")}>
             <h2
               id={headingId}
               tabIndex={-1}
               data-anchor-highlight=""
               className="min-w-0 type-section wrap-anywhere"
             >
-              <span className="journal-marker">{title}</span>
+              {hint ? (
+                <HintTooltip label={title} content={hint}>
+                  <span data-hint-label>{heading}</span>
+                </HintTooltip>
+              ) : (
+                heading
+              )}
               {count !== undefined && (
                 <span
                   aria-live="polite"
@@ -71,7 +86,6 @@ export function DetailChapter({
                 </span>
               )}
             </h2>
-            {hint}
             {link && (
               <EntryLink {...link.destination} className="ms-auto chapter-link">
                 {link.label}

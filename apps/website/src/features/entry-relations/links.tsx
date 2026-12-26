@@ -15,12 +15,5 @@ export function TagLink({
   name: string;
   destination?: LinkComponentProps<"a">;
 }) {
-  return (
-    <Badge
-      data-static-entry={!destination || undefined}
-      render={destination && <Link {...destination} />}
-    >
-      {name}
-    </Badge>
-  );
+  return <Badge render={destination && <Link {...destination} />}>{name}</Badge>;
 }

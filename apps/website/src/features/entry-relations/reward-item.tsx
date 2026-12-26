@@ -1,7 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { relatedItemLocation } from "@/features/omnidex/entry-location";
 import { cardFaceMedia } from "@/features/resources/card-face-image";
-import { GameplayRelationItem } from "./gameplay-relation-item";
+import { GameplayRelationItem, type RelationLayout } from "./gameplay-relation-item";
 import type { RewardItem, RewardAmount } from "./reward-data";
 import { rewardTitleForms } from "./reward-title";
 
@@ -15,19 +15,19 @@ export function RewardLink({
   item,
   quantity,
   note,
-  inline = false,
+  layout,
   linked = true,
 }: {
   item: RewardItem;
   quantity?: number;
   note?: string;
-  inline?: boolean;
+  layout?: RelationLayout;
   linked?: boolean;
 }) {
   return (
     <GameplayRelationItem
       itemId={item.id}
-      layout={inline ? "inline" : "row"}
+      layout={layout}
       lines="all"
       name={item.displayKind?.startsWith("title") ? rewardTitleForms(item.name) : item.name}
       media={cardFaceMedia(item.image, item.card?.face)}
@@ -41,9 +41,9 @@ export function RewardLink({
 
 export function Rewards({ entries }: { entries: RewardAmount[] }) {
   return (
-    <div data-entry-list="" className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
       {entries.map(({ item, quantity }) => (
-        <RewardLink key={item.id} item={item} quantity={quantity} inline />
+        <RewardLink key={item.id} item={item} quantity={quantity} layout="inline" />
       ))}
     </div>
   );

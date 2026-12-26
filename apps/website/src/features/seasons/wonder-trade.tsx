@@ -11,10 +11,10 @@ export function WonderTrade({
 }) {
   return (
     <div className="grid min-w-0 gap-1.5">
-      <RewardLink {...row.reward} linked={row.reward.item.id !== current} inline />
+      <RewardLink {...row.reward} linked={row.reward.item.id !== current} layout="inline" />
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <span className="type-caption text-muted-foreground">{m.redeem_cost()}</span>
-        <RewardLink {...row.cost} linked={row.cost.item.id !== current} inline />
+        <RewardLink {...row.cost} linked={row.cost.item.id !== current} layout="inline" />
       </div>
     </div>
   );

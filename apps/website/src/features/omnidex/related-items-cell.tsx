@@ -34,7 +34,7 @@ export function RelatedItemsCell({
             destination={relatedItemLocation(item)}
           />
         ) : (
-          <span data-static-entry="" className="text-muted-foreground">
+          <span className="text-muted-foreground">
             {mode === "expanded" ? (
               m.not_listed()
             ) : (

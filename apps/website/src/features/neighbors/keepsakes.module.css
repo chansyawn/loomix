@@ -1,23 +1,10 @@
 @reference "../../app/styles.css";
 
-.table {
-  table-layout: fixed;
-}
-
 .table tbody :is(th, td) {
   height: auto;
   white-space: normal;
   overflow-wrap: anywhere;
   hyphens: auto;
-}
-
-.rank > span {
-  display: block;
-  width: fit-content;
-}
-
-.rank > span + span {
-  margin-top: 0.25rem;
 }
 
 .first,
@@ -59,17 +46,6 @@
 
   .table tbody :is(th, td)::before {
     content: none;
-  }
-
-  .rank {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.375rem;
-  }
-
-  .rank > span + span {
-    margin-top: 0;
   }
 
   .first {

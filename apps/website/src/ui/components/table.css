@@ -107,9 +107,13 @@
       content: none;
     }
 
-    & tbody td {
+    & tbody td:has(> [data-slot="table-label"]) {
       @apply grid items-start gap-2.5;
       grid-template-columns: min(5rem, 26cqi) minmax(0, 1fr);
+    }
+
+    & tbody td[data-empty] {
+      display: none;
     }
 
     & [data-slot="table-label"] {

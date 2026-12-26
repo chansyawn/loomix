@@ -1,71 +1,17 @@
-import { useRef, useState, type RefObject } from "react";
 import { m } from "@/paraglide/messages.js";
 import { EntryLink } from "@/features/entry-relations/links";
 import { relationGrid } from "@/features/entry-relations/grid";
-import type { EntrySummary } from "@/features/omnidex/data/entry";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
 import { ItemSticker } from "@/features/omnidex/display/item-sticker";
+import { ItemWithCornerSticker } from "@/features/omnidex/display/item-with-corner-sticker";
 import { rarityNames } from "@/features/omnidex/display/rarity";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { DetailSequence } from "@/features/wiki-pages/detail-page/sequence";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
 import { cn } from "@/ui/lib/utils";
 import type { GrowthGroup, GrowthStep } from "./growth";
 
-function HarvestSticker({
-  item,
-  current,
-  anchor,
-}: {
-  item: EntrySummary;
-  current: boolean;
-  anchor: RefObject<HTMLDivElement | null>;
-}) {
-  const [open, setOpen] = useState(false);
-  const label = `${m.harvestable()} · ${item.name}`;
-  return (
-    <span className="absolute inset-e-1.5 top-15 rounded-full">
-      <Tooltip open={open} onOpenChange={setOpen}>
-        <TooltipTrigger
-          render={
-            current ? undefined : (
-              <EntryLink
-                {...omnidexEntryLocation(item)}
-                className="rounded-full focus-visible:control-focus"
-              />
-            )
-          }
-          aria-label={label}
-          aria-current={current ? "page" : undefined}
-          aria-description={
-            item.rarity === null
-              ? undefined
-              : m.rarity_label({ rarity: rarityNames[item.rarity]() })
-          }
-          closeOnClick={!current}
-          onClick={current ? () => setOpen(true) : undefined}
-          className="group grid size-8 place-items-center aria-[current=page]:cursor-help"
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none artwork-swatch scale-110 bg-background",
-              !current && "artwork-bloom",
-            )}
-          />
-          <ItemSticker item={item} interactive={!current} className="size-7" />
-        </TooltipTrigger>
-        <TooltipContent anchor={anchor} side="bottom" sideOffset={8}>
-          {label}
-        </TooltipContent>
-      </Tooltip>
-    </span>
-  );
-}
-
 function GrowthCard({ item, currentId }: { item: GrowthStep; currentId: number }) {
-  const card = useRef<HTMLDivElement>(null);
   const current = item.id === currentId;
   const currentHarvest = item.harvest?.id === currentId;
   const className = "flex min-w-0 flex-col items-center gap-1 rounded-xl text-center type-name";
@@ -87,27 +33,29 @@ function GrowthCard({ item, currentId }: { item: GrowthStep; currentId: number }
   );
   return (
     <div
-      ref={card}
       className={cn(
-        "relative mx-auto -my-1 w-[calc(100%-0.5rem)] max-w-28 rounded-xl py-1",
+        "mx-auto -my-1 w-[calc(100%-0.5rem)] max-w-28 rounded-xl py-1",
         (current || currentHarvest) && "bg-muted",
       )}
     >
-      {current ? (
-        <div aria-current="page" className={className}>
-          {content}
-        </div>
-      ) : (
-        <EntryLink
-          {...omnidexEntryLocation(item)}
-          className={cn("group focus-visible:control-focus", className)}
-        >
-          {content}
-        </EntryLink>
-      )}
-      {item.harvest && (
-        <HarvestSticker item={item.harvest} current={currentHarvest} anchor={card} />
-      )}
+      <ItemWithCornerSticker
+        sticker={item.harvest}
+        current={currentHarvest}
+        label={item.harvest ? `${m.harvestable()} · ${item.harvest.name}` : undefined}
+      >
+        {current ? (
+          <div aria-current="page" className={className}>
+            {content}
+          </div>
+        ) : (
+          <EntryLink
+            {...omnidexEntryLocation(item)}
+            className={cn("group focus-visible:control-focus", className)}
+          >
+            {content}
+          </EntryLink>
+        )}
+      </ItemWithCornerSticker>
     </div>
   );
 }

@@ -51,7 +51,7 @@ function Payments({ entries }: { entries: Exchanges }) {
                   >
                     {keepsakeLabel(row)}
                   </EntryLink>
-                  <RewardLink {...row.reward} inline />
+                  <RewardLink {...row.reward} layout="inline" />
                   <ExchangeCost row={row} />
                 </li>
               ))}

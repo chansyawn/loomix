@@ -1,14 +1,4 @@
 import { m } from "@/paraglide/messages.js";
-import { InfoIcon } from "lucide-react";
-import { Button } from "@/ui/components/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@/ui/components/popover";
 import { distinctSeasons } from "@/features/seasons/filter";
 import { SeasonTags } from "@/features/seasons/marks";
 import { DetailPage, type DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
@@ -29,22 +19,6 @@ import {
 } from "@/features/starsea/view";
 import { getLocale } from "@/paraglide/runtime.js";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
-
-function IsletCountHint() {
-  return (
-    <Popover>
-      <PopoverTrigger render={<Button size="sm" iconOnly aria-label={m.islet_exploration()} />}>
-        <InfoIcon />
-      </PopoverTrigger>
-      <PopoverContent>
-        <PopoverHeader>
-          <PopoverTitle>{m.islet_exploration()}</PopoverTitle>
-          <PopoverDescription>{m.islet_count_hint()}</PopoverDescription>
-        </PopoverHeader>
-      </PopoverContent>
-    </Popover>
-  );
-}
 
 export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
   const imageAspect = isletDetailImageAspect(islet.illustrated);
@@ -79,7 +53,7 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
       sections.push({
         id,
         title,
-        hint: sections.length === 0 && <IsletCountHint />,
+        hint: sections.length === 0 ? m.islet_count_hint() : undefined,
         relations: items.map((item) => ({
           key: item.id,
           name: item.name,

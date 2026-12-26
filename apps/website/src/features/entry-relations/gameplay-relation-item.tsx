@@ -15,7 +15,7 @@ const thumbnailSizes = {
   inline: "size-6",
 };
 
-type RelationLayout = keyof typeof thumbnailSizes;
+export type RelationLayout = keyof typeof thumbnailSizes;
 type RelationLines = 1 | 2 | "all";
 
 type RelationContentProps = {
@@ -58,24 +58,16 @@ export function GameplayRelationItem({
       <Item
         size="xs"
         render={destination && <EntryLink {...destination} />}
-        data-static-entry={!destination || undefined}
-        data-image-entry={props.media != null || undefined}
         className={cn("h-full min-w-0 flex-1 flex-nowrap", destination && "group")}
       >
         {content}
       </Item>
     ) : destination ? (
-      <EntryLink
-        {...destination}
-        data-image-entry={props.media != null || undefined}
-        className={cn(className, "group focus-visible:control-focus")}
-      >
+      <EntryLink {...destination} className={cn(className, "group focus-visible:control-focus")}>
         {content}
       </EntryLink>
     ) : (
-      <span data-static-entry="" className={className}>
-        {content}
-      </span>
+      <span className={className}>{content}</span>
     );
   const main = destination && lines !== "all" ? <OverflowTooltip>{entry}</OverflowTooltip> : entry;
   if (!trailing) return main;
@@ -189,6 +181,7 @@ function RelationContent({
         linked={linked}
       />
       <span
+        data-slot="relation-name"
         className={cn(
           "min-w-0 flex-1 wrap-anywhere hyphens-auto whitespace-normal",
           layout === "primary" ? "type-name text-balance" : "type-body",

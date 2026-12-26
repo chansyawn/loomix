@@ -46,8 +46,8 @@ function Passes({ season }: { season: Season }) {
         )}
         <div className="grid min-w-0 gap-2 border-t pt-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <RewardLink item={currency} inline />
-            {endReturn && <RewardLink item={endReturn} inline />}
+            <RewardLink item={currency} layout="inline" />
+            {endReturn && <RewardLink item={endReturn} layout="inline" />}
           </div>
           {endReturn && (
             <p>{m.season_return({ currency: currency.name, footprints: endReturn.name })}</p>

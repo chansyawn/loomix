@@ -1,27 +1,17 @@
-import { EntryLink } from "@/features/entry-relations/links";
 import type { RewardItem } from "@/features/entry-relations/reward-data";
-import { itemLocation } from "@/features/omnidex/entry-location";
-import { CardFaceImage } from "@/features/resources/card-face-image";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip";
+import { RewardLink } from "@/features/entry-relations/reward-item";
 
 export const exclusiveAnchor = (id: number) => `exclusive-${id}`;
 
-export function RewardCardLink({ item }: { item: RewardItem }) {
-  if (!item.card) return null;
+export function ExclusiveLink({ item }: { item: RewardItem }) {
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={<EntryLink {...itemLocation(item)} />}
-        className="group grid shrink-0"
-        id={exclusiveAnchor(item.id)}
-        data-anchor-highlight=""
-        aria-label={item.name}
-      >
-        <span className="grid size-9 place-items-center rounded-full bg-background shadow-paper group-hover:bg-muted group-focus-visible:control-focus">
-          <CardFaceImage face={item.card.face} className="h-7 max-w-7 artwork-lift rotate-10" />
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>{item.name}</TooltipContent>
-    </Tooltip>
+    <div
+      id={exclusiveAnchor(item.id)}
+      tabIndex={-1}
+      data-anchor-highlight=""
+      className="w-fit max-w-full min-w-0 rounded-md"
+    >
+      <RewardLink item={item} layout="primary" />
+    </div>
   );
 }

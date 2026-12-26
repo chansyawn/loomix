@@ -1,11 +1,13 @@
 import { ChevronRightIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
+import { relationGrid } from "@/features/entry-relations/grid";
 import { EntryLink } from "@/features/entry-relations/links";
 import type { DetailSection } from "@/features/wiki-pages/detail-page/detail-page";
 import { ItemDisplayCard } from "@/features/omnidex/display/item-display-card";
+import { ItemWithCornerSticker } from "@/features/omnidex/display/item-with-corner-sticker";
 import { omnidexEntryLocation } from "@/features/omnidex/entry-location";
 import { ResourcePhoto } from "@/features/resources/resource-image";
-import { exclusiveAnchor, RewardCardLink } from "./exclusive-link";
+import { exclusiveAnchor, ExclusiveLink } from "./exclusive-link";
 import type { NeighborRewards } from "./reward-data";
 import { Keepsakes } from "./keepsakes";
 
@@ -48,27 +50,29 @@ function CompanionGifts({ furniture: { set, members } }: { furniture: Furniture 
           className="size-4 shrink-0 text-muted-foreground group-hover:text-link"
         />
       </EntryLink>
-      <p className="type-body text-muted-foreground">{m.companion_hint()}</p>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-4 @min-[22rem]:grid-cols-3 @min-[30rem]:grid-cols-4">
+      <ul className={relationGrid.members}>
         {members.map(({ item, cards }) => (
-          <li
-            key={item.id}
-            data-anchor-context=""
-            className="relative w-full max-w-40 min-w-0 justify-self-center text-center"
-          >
-            <div
-              id={exclusiveAnchor(item.id)}
-              tabIndex={-1}
-              data-anchor-highlight=""
-              className="rounded-lg"
+          <li key={item.id} data-anchor-context="" className="text-center">
+            <ItemWithCornerSticker
+              sticker={cards.length === 1 ? cards[0] : undefined}
+              anchorId={cards.length === 1 ? exclusiveAnchor(cards[0].id) : undefined}
             >
-              <ItemDisplayCard item={item} variant="member" />
-            </div>
-            <div className="absolute inset-e-0 top-13 flex flex-wrap justify-end gap-1">
-              {cards.map((card) => (
-                <RewardCardLink key={card.id} item={card} />
-              ))}
-            </div>
+              <div
+                id={exclusiveAnchor(item.id)}
+                tabIndex={-1}
+                data-anchor-highlight=""
+                className="rounded-lg"
+              >
+                <ItemDisplayCard item={item} variant="member" />
+              </div>
+            </ItemWithCornerSticker>
+            {cards.length > 1 && (
+              <div className="mt-1 flex flex-wrap justify-center gap-1">
+                {cards.map((card) => (
+                  <ExclusiveLink key={card.id} item={card} />
+                ))}
+              </div>
+            )}
             {item.hints
               ?.filter((hint) => hint !== giftHint)
               .map((hint) => (
@@ -102,6 +106,7 @@ export function neighborRewardSections(
     sections.push({
       id: "companion-gifts",
       title: m.companion_gifts(),
+      hint: m.companion_hint(),
       content: <CompanionGifts furniture={furniture} />,
     });
   if (keepsakes.length)

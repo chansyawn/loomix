@@ -41,7 +41,6 @@ export const messageSources = {
   reward_flowers: [1639191840, "花朵"],
   neighbor_event: [180227323, "完成友邻事件"],
   bond_tasks: [180227414, "完成友邻亲密度事项"],
-  secret_recipe: [4267779024, "秘方"],
   player_title: [1975480030, "称号"],
   first_starsea_voyage: [1173767633, "初次星海旅行"],
   new_planet_station: [2618105046, "崭新的星球站点"],
