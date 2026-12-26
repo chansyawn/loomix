@@ -58,7 +58,7 @@
   "until_daily_reset": "До ежедневного сброса",
   "server_reset_countdown": "{hours} ч {minutes} мин",
   "starmigo_market": "Ярмарка звёздных друзей",
-  "starmigo_market_description": "Сравните цены на урожай и узнайте, что есть в продаже",
+  "starmigo_market_description": "Помощник по ценам на урожай и торговле товарами на {platform}",
   "search": "Поиск",
   "global_search": "Поиск по сайту",
   "search_help": "Введите название и выберите результат, чтобы посмотреть подробности.",

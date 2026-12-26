@@ -58,7 +58,7 @@
   "until_daily_reset": "Günlük yenilenmeye kalan süre",
   "server_reset_countdown": "{hours} sa. {minutes} dk.",
   "starmigo_market": "Yıldız Dostları Pazarı",
-  "starmigo_market_description": "Mahsul fiyatlarını karşılaştır, dükkândaki ürünlere bak",
+  "starmigo_market_description": "{platform} mahsul fiyatları ve eşya ticareti asistanı",
   "search": "Ara",
   "global_search": "Sitede ara",
   "search_help": "Ada göre ara ve ayrıntıları görmek için bir sonuç seç.",

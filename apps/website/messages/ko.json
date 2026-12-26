@@ -58,7 +58,7 @@
   "until_daily_reset": "일일 초기화까지",
   "server_reset_countdown": "{hours}시간 {minutes}분",
   "starmigo_market": "별친구 장터",
-  "starmigo_market_description": "작물 매입가 비교와 상점 판매 상품 확인",
+  "starmigo_market_description": "{platform} 작물 시세·상품 거래 도우미",
   "search": "검색",
   "global_search": "사이트 검색",
   "search_help": "이름으로 검색한 후 결과를 선택하면 상세 정보가 표시됩니다.",

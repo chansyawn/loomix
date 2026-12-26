@@ -1,4 +1,5 @@
 import { ScriptOnce, useHydrated, useLoaderData } from "@tanstack/react-router";
+import { ExternalLinkIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import { ServerSwitch } from "@/features/game-server/server-switch";
 import { starmigoMarket } from "@/features/game-server/starmigo-market";
@@ -49,16 +50,12 @@ export function HomePage() {
         >
           <img src={market.icon} alt="" className="size-12 shrink-0" />
           <span className="min-w-0 flex-1 wrap-anywhere">
-            <span className="flex flex-wrap items-baseline justify-between gap-x-1">
-              <span className="type-name text-balance link-label @min-[15rem]/market:type-title">
-                {m.starmigo_market()}
-              </span>
-              <span className="type-caption whitespace-nowrap text-muted-foreground">
-                {market.platform} <span aria-hidden="true">↗</span>
-              </span>
+            <span className="block type-name text-balance link-label @min-[15rem]/market:type-title">
+              {m.starmigo_market()}
+              <ExternalLinkIcon aria-hidden className="ml-1 inline-block size-3.5 align-[-0.1em]" />
             </span>
             <span className="block type-caption text-pretty hyphens-auto text-muted-foreground">
-              {m.starmigo_market_description()}
+              {m.starmigo_market_description({ platform: market.platform })}
             </span>
           </span>
         </a>

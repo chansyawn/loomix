@@ -58,7 +58,7 @@
   "until_daily_reset": "Avant la réinitialisation quotidienne",
   "server_reset_countdown": "{hours} h {minutes} min",
   "starmigo_market": "Marché des stellamis",
-  "starmigo_market_description": "Comparez les prix des récoltes et consultez les stocks",
+  "starmigo_market_description": "Assistant {platform} pour les prix des récoltes et le commerce d’objets",
   "search": "Rechercher",
   "global_search": "Rechercher sur le site",
   "search_help": "Recherchez un nom, puis sélectionnez un résultat pour en voir les détails.",

@@ -58,7 +58,7 @@
   "until_daily_reset": "Bis zum Tagesreset",
   "server_reset_countdown": "{hours} h {minutes} min",
   "starmigo_market": "Sternenfreunde-Markt",
-  "starmigo_market_description": "Erntepreise vergleichen und Waren finden",
+  "starmigo_market_description": "Hilfe zu Erntepreisen und Warenhandel auf {platform}",
   "search": "Suchen",
   "global_search": "Website durchsuchen",
   "search_help": "Nach Namen suchen und ein Ergebnis auswählen, um Details anzuzeigen.",

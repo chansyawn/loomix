@@ -58,7 +58,7 @@
   "until_daily_reset": "Đến lần làm mới hằng ngày",
   "server_reset_countdown": "{hours} giờ {minutes} phút",
   "starmigo_market": "Hội Chợ Bạn Sao",
-  "starmigo_market_description": "So sánh giá thu mua nông sản và xem hàng đang bán",
+  "starmigo_market_description": "Trợ lý tra giá nông sản và mua bán hàng hóa trên {platform}",
   "search": "Tìm kiếm",
   "global_search": "Tìm kiếm toàn trang",
   "search_help": "Tìm theo tên rồi chọn kết quả để xem chi tiết.",

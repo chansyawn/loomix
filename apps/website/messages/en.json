@@ -58,7 +58,7 @@
   "until_daily_reset": "Time to daily reset",
   "server_reset_countdown": "{hours}h {minutes}m",
   "starmigo_market": "Starmigo Market",
-  "starmigo_market_description": "Compare crop prices and see what’s in stock",
+  "starmigo_market_description": "{platform} crop price and item trading assistant",
   "search": "Search",
   "global_search": "Search the site",
   "search_help": "Search by name and select a result to open its details.",

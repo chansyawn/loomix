@@ -28,8 +28,8 @@ function ShopMarketAction() {
   if (!header) return null;
   return createPortal(
     <HeaderAction
-      label={`${m.starmigo_market()} ↗`}
-      aria-label={`${m.starmigo_market()} · ${market.platform}`}
+      label={m.starmigo_market()}
+      external
       nativeButton={false}
       role="link"
       render={<a {...market.link} />}

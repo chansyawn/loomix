@@ -58,7 +58,7 @@
   "until_daily_reset": "Até a redefinição diária",
   "server_reset_countdown": "{hours} h {minutes} min",
   "starmigo_market": "Feira da Amizade Estelar",
-  "starmigo_market_description": "Compare os preços das colheitas e veja os produtos à venda",
+  "starmigo_market_description": "Assistente do {platform} para preços das colheitas e comércio de itens",
   "search": "Pesquisar",
   "global_search": "Pesquisar no site",
   "search_help": "Pesquise pelo nome e selecione um resultado para ver os detalhes.",

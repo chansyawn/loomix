@@ -58,7 +58,7 @@
   "until_daily_reset": "距每日刷新",
   "server_reset_countdown": "{hours} 小时 {minutes} 分",
   "starmigo_market": "好星友市集",
-  "starmigo_market_description": "比菜价，查在售商品",
+  "starmigo_market_description": "{platform}菜价/商品交易助手",
   "search": "搜索",
   "global_search": "全站搜索",
   "search_help": "按名称或拼音搜索，选择结果查看详情",

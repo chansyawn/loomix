@@ -58,7 +58,7 @@
   "until_daily_reset": "Menuju reset harian",
   "server_reset_countdown": "{hours} jam {minutes} menit",
   "starmigo_market": "Starmigo Market",
-  "starmigo_market_description": "Bandingkan harga panen dan cek stok toko",
+  "starmigo_market_description": "Asisten cek harga panen dan jual beli barang di {platform}",
   "search": "Cari",
   "global_search": "Cari di situs",
   "search_help": "Cari berdasarkan nama, lalu pilih hasil untuk melihat detailnya.",

@@ -58,7 +58,7 @@
   "until_daily_reset": "Hasta el reinicio diario",
   "server_reset_countdown": "{hours} h {minutes} min",
   "starmigo_market": "Mercado de amigos planetarios",
-  "starmigo_market_description": "Compara precios de cultivos y consulta las existencias",
+  "starmigo_market_description": "Asistente de {platform} para precios de cultivos y comercio de objetos",
   "search": "Buscar",
   "global_search": "Buscar en el sitio",
   "search_help": "Busca por nombre y elige un resultado para ver los detalles.",

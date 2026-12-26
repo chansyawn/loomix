@@ -58,7 +58,7 @@
   "until_daily_reset": "ก่อนรีเซ็ตรายวัน",
   "server_reset_countdown": "{hours} ชม. {minutes} นาที",
   "starmigo_market": "ตลาดสหายดวงดาว",
-  "starmigo_market_description": "เทียบราคารับซื้อพืชผลและดูสินค้าในร้าน",
+  "starmigo_market_description": "ตัวช่วยดูราคาพืชผลและซื้อขายสินค้าบน {platform}",
   "search": "ค้นหา",
   "global_search": "ค้นหาในเว็บไซต์",
   "search_help": "ค้นหาด้วยชื่อแล้วเลือกผลลัพธ์เพื่อดูรายละเอียด",
