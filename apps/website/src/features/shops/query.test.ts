@@ -14,7 +14,7 @@ import {
 } from "@tanstack/react-router";
 import { expect, test } from "vite-plus/test";
 import { catalogFixture, imageIndexFixture } from "@/features/omnidex/data/fixture";
-import { indexPurchaseQuotes } from "@/features/omnidex/data/purchase-quotes";
+import { hasMarketLink, indexPurchaseQuotes } from "@/features/omnidex/data/purchase-quotes";
 import { buildShopData, selectShop } from "./data";
 import { defaultShopId, purchaseShopLocation, shopIdFromPath, shopLocation } from "./location";
 import { itemSellQuotes, purchaseSourceLabels } from "./quotes";
@@ -707,7 +707,7 @@ test("其他商店忽略不适用的条件", () => {
   ).toMatchObject({ quote: "", position: "" });
 });
 
-test("仅每日刷新商品从详情跳转时限定刷新范围，其他购买链接保留完整报价", () => {
+test("格连每日刷新商品可跳转市集，混合来源的站内商店链接保留完整报价", () => {
   const { catalog } = fixture();
   const neighbor = catalog.items.find(({ id }) => id === 8)!;
   neighbor.name = "露草农服";
@@ -719,6 +719,9 @@ test("仅每日刷新商品从详情跳转时限定刷新范围，其他购买�
   const quotes = indexPurchaseQuotes(catalog, () => null);
   const cup = quotes.get(1)![0]!;
   const shirt = quotes.get(2)![0]!;
+  expect(hasMarketLink(cup)).toBe(true);
+  expect(hasMarketLink(shirt)).toBe(false);
+  expect(hasMarketLink({ ...cup, id: "neighborWardrobe" })).toBe(false);
   expect(purchaseShopLocation(cup.id, "粉白陶瓷杯", cup.prices).search).toEqual({
     q: "粉白陶瓷杯",
     quote: "purchase",
@@ -726,6 +729,7 @@ test("仅每日刷新商品从详情跳转时限定刷新范围，其他购买�
   const daily = cup.prices.filter(({ sources }) =>
     sources.some(({ kind }) => kind === "dailyRefresh"),
   );
+  expect(hasMarketLink({ ...cup, prices: daily })).toBe(true);
   expect(purchaseShopLocation(cup.id, "粉白陶瓷杯", daily).search).toEqual({
     q: "粉白陶瓷杯",
     quote: "dailyRefresh",

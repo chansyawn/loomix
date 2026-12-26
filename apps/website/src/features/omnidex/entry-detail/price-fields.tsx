@@ -1,14 +1,32 @@
 import { m } from "@/paraglide/messages.js";
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 import type { Shop } from "@loomix/schema/catalog";
+import { ArrowUpRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { starmigoMarket } from "@/features/game-server/starmigo-market";
+import { useGameServer } from "@/features/game-server/use-game-server";
 import { purchaseShopLocation, shopLocation } from "@/features/shops/location";
 import { SellValue } from "@/features/shops/price-values";
 import { PurchaseQuotes } from "@/features/shops/purchase-quotes";
 import type { ShopSellQuote } from "@/features/shops/quotes";
 import type { DetailField } from "@/features/wiki-pages/detail-page/field-model";
-import type { ShopPurchaseQuotes } from "../data/purchase-quotes";
+import { hasMarketLink, type ShopPurchaseQuotes } from "../data/purchase-quotes";
 import { purchaseOffersAnchor, sellPricesAnchor } from "../entry-location";
+
+function MarketLink() {
+  const market = starmigoMarket(useGameServer());
+  const hydrated = useHydrated();
+  return (
+    <a
+      {...(hydrated && market.link)}
+      aria-description={m.starmigo_market_description({ platform: market.platform })}
+      className="inline-flex max-w-full items-center inline-link type-caption"
+    >
+      {m.starmigo_market()}
+      <ArrowUpRightIcon aria-hidden className="size-3.5 shrink-0" />
+    </a>
+  );
+}
 
 function ShopQuote({
   shop,
@@ -19,10 +37,10 @@ function ShopQuote({
   name: string;
   children: ReactNode;
 }) {
-  const location =
-    "prices" in shop
-      ? purchaseShopLocation(shop.id, name, shop.prices)
-      : shopLocation(shop.id, name);
+  const purchase = "prices" in shop;
+  const location = purchase
+    ? purchaseShopLocation(shop.id, name, shop.prices)
+    : shopLocation(shop.id, name);
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       {children}
@@ -33,6 +51,7 @@ function ShopQuote({
       >
         {shop.name}
       </Link>
+      {purchase && hasMarketLink(shop) && <MarketLink />}
     </div>
   );
 }
@@ -110,6 +129,7 @@ export function priceFields(
       highlightAnchor: true,
       wide:
         quotes.length > 1 ||
+        hasMarketLink(quotes[0]) ||
         prices.length > 1 ||
         prices[0]?.price.kind !== "fixed" ||
         Boolean(prices[0]?.note),
