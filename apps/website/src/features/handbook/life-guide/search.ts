@@ -3,6 +3,7 @@ import type { GuideInput } from "@loomix/schema/life-guide";
 import type { GuideView } from "@loomix/schema/website-resources";
 import { prepareNameQuery } from "@/features/name-search/matcher";
 import { filterId, searchTerm } from "@/features/wiki-pages/list-page/search";
+import { getLocale } from "@/paraglide/runtime.js";
 import { guideText } from "./page-text";
 
 export const guideSearchSchema = z.object({
@@ -42,22 +43,39 @@ function articlesFor(data: GuideView, input: GuideInput): Article[] {
   return articles;
 }
 
+function bodyExcerpt(
+  page: GuideSection,
+  { normalize, term }: ReturnType<typeof prepareNameQuery>,
+  words: Intl.Segmenter,
+) {
+  for (const line of guideText(page).split("\n")) {
+    const match = normalize(line).indexOf(term);
+    if (match < 0) continue;
+    const start = match - 14;
+    if (start <= 0) return line;
+    // 规范化会改变文本长度（如 ß → ss）。按原文分词累计偏移，避免截断组合字符。
+    let offset = 0;
+    for (const { segment, index } of words.segment(line)) {
+      offset += normalize(segment).length;
+      if (offset > start) return index ? "…" + line.slice(index).trimStart() : line;
+    }
+  }
+}
+
 function findArticles(articles: Article[], keyword: string) {
-  const { normalize, term, matches } = prepareNameQuery(keyword);
+  const query = prepareNameQuery(keyword);
+  const words = new Intl.Segmenter(getLocale(), { granularity: "word" });
   const titles: GuideResult[] = [];
   const bodies: GuideResult[] = [];
   for (const article of articles) {
-    const title = article.pages.find((page) => matches(normalize(page.title)));
+    const title = article.pages.find((page) => query.matches(query.normalize(page.title)));
     if (title) {
       titles.push({ article, target: title });
       continue;
     }
     for (const page of article.pages) {
-      const text = guideText(page);
-      const line = text.split("\n").find((line) => normalize(line).includes(term));
-      if (!line) continue;
-      const start = Math.max(0, normalize(line).indexOf(term) - 14);
-      const excerpt = (start ? "…" : "") + line.slice(start);
+      const excerpt = bodyExcerpt(page, query, words);
+      if (!excerpt) continue;
       bodies.push({ article, target: page, excerpt });
       break;
     }
