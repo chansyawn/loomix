@@ -2,12 +2,19 @@ import type { Item } from "@loomix/schema/catalog";
 import type { GameplayTag } from "@loomix/schema/gameplay-tags";
 import type { WebsiteResources } from "@loomix/schema/website-resources";
 import { expect, test } from "vite-plus/test";
+import { personalGuides } from "../../../src/features/neighbors/guides.ts";
 import { guidePages } from "../../../src/features/handbook/guide-pages.ts";
 import { handbookCheck } from "./handbook.ts";
 
 function resources() {
   return {
     dataset: {
+      neighbors: {
+        neighbors: [...personalGuides].map(([id, { level }]) => ({
+          id,
+          abilities: [{ unlockLevel: level }],
+        })),
+      },
       gameplayTags: { tags: [] as GameplayTag[] },
       catalog: {
         items: [] as Item[],
@@ -35,6 +42,14 @@ function resources() {
 
 test("手册玩法有奖励且关联的指南分页齐全时通过", async () => {
   expect((await handbookCheck.run(resources())).issues).toEqual([]);
+});
+
+test("友邻专属指南复核具体解锁等级，不能用同一友邻的其他能力替代", async () => {
+  const input = resources();
+  const garden = input.dataset.neighbors.neighbors.find((neighbor) => neighbor.id === 1010)!;
+  garden.abilities[0]!.unlockLevel = 5;
+  const { issues } = await handbookCheck.run(input);
+  expect(issues.map((issue) => issue.path)).toEqual(["neighbors/1010/275"]);
 });
 
 test("分别报告采集和小游戏的奖励缺失", async () => {
