@@ -81,6 +81,23 @@ test("相同比赛合并，挖宝独立，反查仅指向直接奖励且保留�
   expect(relations(5)?.sourceGiftBoxes).toMatchObject([{ id: 1 }]);
 });
 
+test("各比赛结果独立校验概率总和与等概率提示，挖宝直接发放礼盒", () => {
+  const { images, build } = fixture();
+  const { rewards } = build().hangouts;
+  const path = "handbook/hangouts";
+  const encode = createViewEncoder(images, "zh-CN");
+  const decode = () => decodeView(encode(path, rewards), "zh-CN", path);
+  const match = rewards.matches[0]!;
+  match.win[0]!.probability = 0.5;
+  expect(decode).toThrow("奖励概率之和");
+  match.win[0]!.probability = 1;
+  match.uniformMaterialChance = 0.2;
+  expect(decode).toThrow("材料概率");
+  match.uniformMaterialChance = null;
+  rewards.treasure!.probability = 0.25;
+  expect(decode).toThrow("挖宝");
+});
+
 test("单个结果的数量或权重变化即拆分玩法，按各自总权重反查", () => {
   const { dataset, build } = fixture();
   const first = dataset.catalog.hangoutGames[0];

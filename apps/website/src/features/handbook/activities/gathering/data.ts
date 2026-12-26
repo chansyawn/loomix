@@ -1,5 +1,6 @@
 import type { GatheringGroup, GatheringSources } from "@loomix/schema/website-resources";
 import type { OmnidexIndexes } from "@/features/omnidex/data/indexes";
+import { rewardProbabilities } from "@/features/omnidex/data/reward-probabilities";
 import { entrySummary } from "@/features/omnidex/data/entry";
 
 export function indexGathering({ catalog, ingredientItemsById, image }: OmnidexIndexes) {
@@ -7,8 +8,7 @@ export function indexGathering({ catalog, ingredientItemsById, image }: OmnidexI
   const byReward = new Map<number, GatheringSources>();
   const groups = catalog.gathering.map((group): GatheringGroup => {
     const target = group.activity === "digging" ? null : items.get(group.itemId);
-    const total = group.rewards.reduce((sum, reward) => sum + (reward.weight ?? 0), 0);
-    const rewards = group.rewards.map(({ itemId, quantity, weight }) => {
+    const rewards = rewardProbabilities(group.rewards).map(({ itemId, quantity, probability }) => {
       const item = ingredientItemsById.get(itemId);
       if (!item?.browsable && !item?.card)
         throw new Error(`采集来源 ${group.id} 的奖励 ${itemId} 缺少详情入口`);
@@ -25,7 +25,7 @@ export function indexGathering({ catalog, ingredientItemsById, image }: OmnidexI
         ...entrySummary(item),
         card: item.card,
         quantity,
-        probability: weight === null ? null : weight / total,
+        probability,
       };
     });
     const common = { probabilityConfirmation: group.probabilityConfirmation, rewards };

@@ -129,6 +129,16 @@ const detailRecord = z.object({ id: IdSchema });
 const namedRecord = detailRecord.extend({ name: z.string() });
 const detailEntry = namedRecord.extend({ category: z.string() });
 const probability = z.number().positive().max(1);
+// 只校验同一组完整候选。反向来源中的占比可能来自多个不同的池。
+function isCompleteDistribution(values: number[]) {
+  const total = values.reduce((sum, value) => sum + value, 0);
+  return Math.abs(total - 1) <= values.length * Number.EPSILON;
+}
+
+function completeRewardChances(rewards: { probability: number | null }[]) {
+  return isCompleteDistribution(rewards.map((reward) => reward.probability ?? 0));
+}
+
 const spawnSummary = z.object({
   categories: namedRecord.array().min(1),
 });
@@ -153,7 +163,17 @@ const resourceRegion = spawnSummary.extend({
   groups: z
     .object({
       tagId: IdSchema,
-      candidates: spawnShares.extend({ itemId: IdSchema }).array().min(1),
+      candidates: spawnShares
+        .extend({ itemId: IdSchema })
+        .array()
+        .min(1)
+        .refine(
+          (rows) =>
+            rows[0]?.shares.every((_, tier) =>
+              isCompleteDistribution(rows.map((row) => row.shares[tier]!)),
+            ),
+          "各资源档位的组内权重占比之和应为 1",
+        ),
     })
     .array(),
 });
@@ -162,12 +182,20 @@ const mineralSpawns = z.object({
   candidates: namedRecord
     .extend({ image: z.string().nullable(), share: probability })
     .array()
-    .min(1),
+    .min(1)
+    .refine(
+      (rows) => isCompleteDistribution(rows.map((row) => row.share)),
+      "矿点池内的权重占比之和应为 1",
+    ),
 });
 const giftBoxRelation = namedRecord.extend({ probability });
 const sourceGiftBoxes = giftBoxRelation.array().min(1).optional();
 const giftBox = z.object({
-  rewards: giftBoxRelation.extend({ quantity: IdSchema }).array().min(1),
+  rewards: giftBoxRelation
+    .extend({ quantity: IdSchema })
+    .array()
+    .min(1)
+    .refine(completeRewardChances, "同一礼盒的直接奖励概率之和应为 1"),
   sources: list,
 });
 const activities = CatchActivitySchema.array().min(1);
@@ -201,11 +229,13 @@ const gatheringGroup = z
     }),
   ])
   .refine(matchesGatheringActivity)
-  .refine(({ rewards, probabilityConfirmation }) =>
-    rewards.every(
-      ({ probability }) =>
-        (probability === null) === (probabilityConfirmation.status === "unresolved"),
-    ),
+  .refine(
+    ({ rewards, probabilityConfirmation }) =>
+      probabilityConfirmation.status === "unresolved"
+        ? rewards.every(({ probability }) => probability === null)
+        : rewards.every(({ probability }) => probability !== null) &&
+          completeRewardChances(rewards),
+    "采集组的单次抽取概率应全部待确认或合计为 1",
   );
 const gatheringSources = z
   .strictObject({
@@ -216,7 +246,10 @@ const gatheringSources = z
   .optional();
 export type GatheringGroup = z.infer<typeof gatheringGroup>;
 export type GatheringSources = NonNullable<z.infer<typeof gatheringSources>>;
-const matchRewards = hangoutReward.array().min(1);
+const matchRewards = hangoutReward
+  .array()
+  .min(1)
+  .refine(completeRewardChances, "同一比赛结果的奖励概率之和应为 1");
 const hangoutRewards = z.strictObject({
   matches: z
     .strictObject({
@@ -226,8 +259,16 @@ const hangoutRewards = z.strictObject({
       lose: matchRewards,
       uniformMaterialChance: probability.nullable(),
     })
+    .refine(
+      ({ lose, uniformMaterialChance }) =>
+        uniformMaterialChance === null ||
+        (lose.length > 1 && lose.every((reward) => reward.probability === uniformMaterialChance)),
+      "合并的材料概率与奖励不符",
+    )
     .array(),
-  treasure: hangoutReward.nullable(),
+  treasure: hangoutReward
+    .refine((reward) => reward.probability === 1, "挖宝直接给予礼盒")
+    .nullable(),
 });
 const hangoutSource = z.discriminatedUnion("outcome", [
   z.strictObject({ outcome: CatchOutcomeSchema, activities, quantity: IdSchema, probability }),

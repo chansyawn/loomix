@@ -170,6 +170,30 @@ test("礼盒奖励、物品来源和创想卡来源都需要大于 0 且不超�
   }
 });
 
+test("只累加同一礼盒的直接奖励概率，反向来源分盒计算", () => {
+  const entry = detail(1);
+  const sourceGiftBoxes = [
+    { id: 2, name: "甲", probability: 0.75 },
+    { id: 3, name: "乙", probability: 0.5 },
+  ];
+  const verify = (chance: number) => {
+    const rewards = [{ id: 4, name: "木材", quantity: 1, probability: chance }];
+    const bytes = shard([
+      {
+        ...entry,
+        data: {
+          ...entry.data,
+          itemRelations: { giftBox: { rewards, sources: [] }, sourceGiftBoxes },
+        },
+      },
+    ]);
+    const { resources, file } = fixture(bytes);
+    createViewVerifier(resources, inventory).verify(file, bytes);
+  };
+  expect(() => verify(1)).not.toThrow();
+  expect(() => verify(0.5)).toThrow("直接奖励概率之和");
+});
+
 test("只允许单条详情独占超出目标大小的分片", () => {
   const large = detail(1, "a".repeat(OMNIDEX_SHARD_BYTES));
   const single = shard([large]);

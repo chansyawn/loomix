@@ -151,6 +151,26 @@ test("手册资料拒绝待确认的数值、缺少概率的推算和错误的�
   }
 });
 
+test("采集视图按组检查单次抽取概率之和，允许浮点误差", () => {
+  const { gathering, images } = fixture();
+  const path = "handbook/gathering";
+  const encode = createViewEncoder(images, "zh-CN");
+  const group = gathering[0];
+  const decode = (chances: number[]) =>
+    decodeView(
+      encode(path, [
+        {
+          ...group,
+          rewards: chances.map((probability, index) => ({ ...group.rewards[index], probability })),
+        },
+      ]),
+      "zh-CN",
+      path,
+    );
+  expect(() => decode([0.7, 0.2, 0.1])).not.toThrow();
+  expect(() => decode([0.75, 0.24, 0.02])).toThrow("合计为 1");
+});
+
 test("按土包名称或任务名定位，区分等级解锁和结束聚会后当天的奖励", () => {
   const data = fixture();
   const [, , regular, party] = data.gathering;
