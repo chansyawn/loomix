@@ -2,6 +2,11 @@ import { expect, test } from "vite-plus/test";
 import { projectDishesView } from "@/features/dishes/data";
 import { queryDishes } from "@/features/dishes/query";
 import { emptyQuery } from "@/features/dishes/search";
+import { createRewardProjector } from "@/features/entry-relations/reward-data";
+import { omnidexSearchSchema } from "../browse/search";
+import { projectCollectionRewards } from "../rewards/data";
+import { queryRewards } from "../rewards/query";
+import { createOmnidexIndex } from "./omnidex";
 import { addFixtureRecords, imageIndexFixture, catalogFixture } from "./fixture";
 import {
   plantItemFixture,
@@ -90,6 +95,37 @@ test("用秘方全名可找到菜肴列表、系列与同系列中的同一成�
   const member = { id: 2010056, aliases: [q] };
   expect(omnidexEntryDetail(data, 3).detail).toMatchObject({ items: [member, { id: 2010065 }] });
   expect(omnidexEntryDetail(data, 2010065).memberRelations.groups[0].items).toMatchObject([member]);
+});
+
+test("集齐奖励按创想卡和秘方全名搜索时只列出对应的成品成员", () => {
+  const { catalog, gameplayTags } = recipeCardCatalog();
+  const completionRewards = [{ itemId: 2010065, quantity: 1 }];
+  addFixtureRecords(
+    catalog,
+    gameplayTags,
+    { id: 1, kind: "furniture", name: "木椅" },
+    {
+      id: 2,
+      kind: "inspoCard",
+      name: "创想卡：木椅",
+      inspoBoxId: null,
+      front: { background: null },
+      craftingRecipe: { productItemId: 1, craftingMaterials: null },
+    },
+    { id: 3, name: "木制套组", memberKind: "furniture", memberIds: [1], completionRewards },
+    { id: 4, name: "料理系列", memberKind: "dish", memberIds: [2010056], completionRewards },
+  );
+  const index = createOmnidexIndex(catalog, imageIndexFixture(catalog), gameplayTags);
+  const rewards = projectCollectionRewards(catalog, createRewardProjector(index, new Map()));
+  for (const [q, collection, member] of [
+    ["创想卡：木椅", 3, 1],
+    ["秘方：竹香苹果冰", 4, 2010056],
+  ] as const) {
+    const search = omnidexSearchSchema.parse({ view: "rewards", q });
+    expect(queryRewards(rewards, search).collections).toMatchObject([
+      { id: collection, matchingMembers: [{ id: member }] },
+    ]);
+  }
 });
 
 test("花色按 ID 去重并链接，保留独立的通用颜色", () => {
