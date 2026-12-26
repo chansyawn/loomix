@@ -42,6 +42,7 @@ For reproducible results, save the index and schema from the same release, downl
 - In `catalog.gathering`, `gatherCount` gives the usual hits per deposit or daily harvests per tree. Plant drops also include fruit. Each digging rule has its own trigger. The meteor shower party changes mound spawns for the rest of the day when the party ends.
 - Check `probabilityConfirmation` before dividing a weight by its group total. The result applies to a single draw. Label inferred chances as estimates and include the reason. Unresolved groups have null weights. Keep different quantities of the same item separate.
 - In `catalog.hangoutGames`, calculate each reward's chance within its own match outcome. Treasure hunting awards a box directly. Opening that box is a separate draw.
+- In `starsea.regions[].creatureSpawns`, divide each tier's weights by the total for that tier across the full group. Regional membership is inferred. Keep these candidates separate from each islet's display list. The tiers have no confirmed mapping to landing levels. `starsea.mineralSpawns` gives deposit weights, and `catalog.gathering` gives mining rewards.
 - The schema describes file structure. It does not check ID uniqueness or whether references resolve.
 
 ## Rights

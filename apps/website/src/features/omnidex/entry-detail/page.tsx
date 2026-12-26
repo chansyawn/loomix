@@ -26,6 +26,7 @@ import { FlowerDyeingResults } from "@/features/hair-dyeing/flower-dyeing-result
 import { flowerDyeingLocation } from "@/features/hair-dyeing/search";
 import { gatheringSourceFields } from "@/features/handbook/activities/gathering/source-fields";
 import { hangoutSourceField } from "@/features/handbook/activities/hangouts/source-field";
+import { CreatureSpawnSources } from "./creature-spawns";
 
 export function OmnidexEntryPage(document: OmnidexDetailDocument) {
   return <DetailPage {...omnidexDetailProps(document)} />;
@@ -36,6 +37,12 @@ export function omnidexDetailProps(document: OmnidexDetailDocument): DetailPageP
   const presentation = omnidexDetailPresentation(document);
   const { classification, sections } = presentation;
   const detailSections = [...sections];
+  if (itemRelations?.creatureSpawns)
+    detailSections.push({
+      id: "starsea-spawns",
+      title: m.starsea_regional_spawns(),
+      content: <CreatureSpawnSources sources={itemRelations.creatureSpawns} />,
+    });
   if (model.category === "miscellaneous")
     detailSections.push(...utilityUseSections(itemRelations?.utilityDyeing));
   const box = itemRelations?.giftBox;

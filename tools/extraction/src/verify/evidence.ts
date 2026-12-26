@@ -165,7 +165,7 @@ export function verifyEvidence(
             covered.has(`construction.${key}:${entry.id}:${field}`),
             `Missing construction evidence ${key}:${entry.id}.${field}`,
           );
-  for (const collection of ["regions", "islets", "iconStyles"] as const)
+  for (const collection of ["regions", "islets", "iconStyles", "mineralSpawns"] as const)
     for (const entry of dataset.starsea[collection])
       for (const field of Object.keys(entry)) {
         if (field === "id") continue;

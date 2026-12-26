@@ -20,6 +20,7 @@ export const evidenceCollections = {
   "starsea.regions": (dataset: Dataset) => dataset.starsea.regions,
   "starsea.islets": (dataset: Dataset) => dataset.starsea.islets,
   "starsea.iconStyles": (dataset: Dataset) => dataset.starsea.iconStyles,
+  "starsea.mineralSpawns": (dataset: Dataset) => dataset.starsea.mineralSpawns,
   "lifeGuide.categories": (dataset: Dataset) => dataset.lifeGuide.categories,
   "lifeGuide.pages": (dataset: Dataset) => dataset.lifeGuide.pages,
   "vignettes.templates": (dataset: Dataset) => dataset.vignettes.templates,

@@ -13,11 +13,12 @@ import {
 } from "../catalog/index.ts";
 import type { ShopId } from "../catalog/index.ts";
 import type { Dataset } from "../dataset/index.ts";
+import { MineralGroupSchema, SpawnVariantSchema } from "../starsea/index.ts";
 import { ContextSchema, HashSchema, IdSchema, translatedLocales } from "../common/identity.ts";
 import type { ImageIndex } from "../assets/index.ts";
 import { cardReferenceSchema, omnidexTabPaths, omnidexTabSchemas } from "./omnidex-tabs.ts";
 
-export const WEBSITE_RESOURCE_FORMAT_VERSION = 86;
+export const WEBSITE_RESOURCE_FORMAT_VERSION = 87;
 export const translatedWebsiteLocales = translatedLocales;
 export const TranslatedWebsiteLocaleSchema = z.enum(translatedWebsiteLocales);
 export type TranslatedWebsiteLocale = (typeof translatedWebsiteLocales)[number];
@@ -114,6 +115,37 @@ const detailRecord = z.object({ id: IdSchema });
 const namedRecord = detailRecord.extend({ name: z.string() });
 const detailEntry = namedRecord.extend({ category: z.string() });
 const probability = z.number().positive().max(1);
+const spawnSummary = z.object({
+  categories: namedRecord.array().min(1),
+  variant: SpawnVariantSchema.nullable(),
+});
+const spawnShares = z.object({
+  shares: z.tuple([probability, probability, probability]),
+  vignette: namedRecord.nullable(),
+});
+const creatureSpawnSource = spawnShares.extend({
+  region: namedRecord,
+  tagId: IdSchema,
+  variant: SpawnVariantSchema,
+});
+const resourceRegion = spawnSummary.extend({
+  id: IdSchema,
+  name: z.string(),
+  groups: z
+    .object({
+      tagId: IdSchema,
+      variant: SpawnVariantSchema,
+      candidates: spawnShares.extend({ itemId: IdSchema }).array().min(1),
+    })
+    .array(),
+});
+const mineralSpawns = z.object({
+  id: MineralGroupSchema,
+  candidates: namedRecord
+    .extend({ image: z.string().nullable(), share: probability })
+    .array()
+    .min(1),
+});
 const giftBoxRelation = namedRecord.extend({ probability });
 const sourceGiftBoxes = giftBoxRelation.array().min(1).optional();
 const giftBox = z.object({
@@ -229,6 +261,7 @@ const detailSchemas = {
     itemRelations: z
       .object({
         vignettes: list.optional(),
+        creatureSpawns: creatureSpawnSource.array().min(1).optional(),
         giftBox: giftBox.optional(),
         sourceGiftBoxes,
         gatheringSources,
@@ -247,6 +280,9 @@ const detailSchemas = {
     illustrated: z.boolean(),
     regions: list,
     creatures: list.nullable(),
+    resources: resourceRegion.array(),
+    regionalCreatures: namedRecord.array(),
+    mineralSpawns: mineralSpawns.array(),
     specialties: list.nullable(),
   }),
   vignettes: namedRecord.extend({ requirements: list, unassignedItemRules: list }),
@@ -285,7 +321,14 @@ const staticViewSchemas = {
       .strictObject({ value: z.string().regex(/^[1-9]\d*$/), label: z.string().min(1) })
       .array(),
   }),
-  "starsea/index": z.object({ regions: list, islets: list }),
+  "starsea/index": z.object({
+    regions: list,
+    islets: namedRecord
+      .extend({
+        regions: namedRecord.extend({ resources: spawnSummary.nullable() }).array(),
+      })
+      .array(),
+  }),
   "handbook/gathering": gatheringGroup.array(),
   "handbook/hangouts": hangoutRewards,
   "vignettes/index": list,

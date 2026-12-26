@@ -15,6 +15,7 @@ import { neighborReferencedItemIds } from "../source/neighbors/references.ts";
 import { buildDomainEvidence } from "./evidence.ts";
 import { validateDomainEvidence } from "./validate-evidence.ts";
 import { assembleCatalog } from "./catalog.ts";
+import { assembleStarseaSpawns } from "./starsea-spawns.ts";
 import { plantingDomainEvidence } from "./planting-evidence.ts";
 import { starseaItemIds } from "../source/starsea/read.ts";
 import { assembleFlowerBreeding } from "../external/flower-breeding.ts";
@@ -104,6 +105,11 @@ export function assemble(
     },
   );
   const { catalog, fields: flowerProofs } = assembleFlowerBreeding(clientCatalog, flowerBreeding);
+  const spawns = assembleStarseaSpawns(
+    observations.randomPools,
+    catalog,
+    observations.gameplayTags,
+  );
   const neighbors = buildNeighbors(
     observations.neighbors,
     (use, id, fieldPath) => image(use, "neighbors.neighbors", id, fieldPath),
@@ -160,8 +166,10 @@ export function assemble(
     catalog,
     neighbors,
     starsea: {
+      mineralSpawns: spawns.minerals,
       regions: observations.starsea.data.regions.map((region) => ({
         ...region,
+        creatureSpawns: spawns.creatures.get(region.id) ?? [],
         stationImage: image(
           region.stationImage?.use ?? null,
           "starsea.regions",
@@ -253,6 +261,7 @@ export function assemble(
     ),
     ...plantingDomainEvidence(observations.plantProofs, dataset),
     ...observations.starsea.proofs,
+    ...spawns.proofs,
     ...observations.lifeGuide.proofs,
     ...observations.construction.proofs,
     ...observations.hairDyeing.proofs,

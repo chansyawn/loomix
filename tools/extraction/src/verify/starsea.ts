@@ -109,7 +109,9 @@ export function verifyStarseaSources(
     };
   });
   assert.deepEqual(
-    starsea.regions.map(({ stationImage: _station, map: _map, ...region }) => region),
+    starsea.regions.map(
+      ({ stationImage: _station, map: _map, creatureSpawns: _spawns, ...region }) => region,
+    ),
     expectedRegions,
     "Independent starsea region and encounter configuration",
   );

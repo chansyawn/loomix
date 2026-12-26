@@ -25,12 +25,16 @@ export function StarseaFilters({
   regions = [],
   counts,
   scopes,
+  resources = [],
+  resourceCounts,
   onChange,
 }: {
   search: StarseaSearch;
   regions?: StarseaRegionSummary[];
   counts?: ReadonlyMap<string, number>;
   scopes?: ReadonlyMap<string, number>;
+  resources?: { id: number; name: string }[];
+  resourceCounts?: ReadonlyMap<string, number>;
   onChange?: (patch: Partial<StarseaSearch>) => void;
 }) {
   const region = {
@@ -42,6 +46,13 @@ export function StarseaFilters({
     onChange: (value: string) => onChange?.({ region: value ? Number(value) : null }),
   };
   const options = isletScopes();
+  const resource = {
+    label: m.starsea_resource_type(),
+    options: resources.map(({ id, name }) => ({ value: String(id), label: name })),
+    value: String(search.resource ?? ""),
+    counts: resourceCounts,
+    onChange: (value: string) => onChange?.({ resource: value ? Number(value) : null }),
+  };
   const scope = {
     label: m.search_islet(),
     options,
@@ -52,8 +63,9 @@ export function StarseaFilters({
   };
   return (
     <>
-      <div className="flex min-w-0 items-center gap-2 @max-3xl/toolbar:hidden">
+      <div className="flex min-w-0 items-center gap-2 @max-4xl/toolbar:hidden">
         <ListChoiceSelect {...region} disabled={!onChange} />
+        <ListChoiceSelect {...resource} disabled={!onChange} />
         <div className="contents @5xl/toolbar:hidden">
           <ListChoiceSelect {...scope} disabled={!onChange} />
         </div>
@@ -64,13 +76,15 @@ export function StarseaFilters({
           disabled={!onChange}
           render={
             <ListFilterButton
-              className="@3xl/toolbar:hidden"
-              count={Number(!!search.region) + Number(!!search.scope)}
+              className="@4xl/toolbar:hidden"
+              count={[search.region, search.scope, search.resource].filter(Boolean).length}
             />
           }
         />
         <DropdownMenuContent>
           <ListChoiceMenuGroup {...region} />
+          <DropdownMenuSeparator />
+          <ListChoiceMenuGroup {...resource} />
           <DropdownMenuSeparator />
           <ListChoiceMenuGroup {...scope} />
         </DropdownMenuContent>

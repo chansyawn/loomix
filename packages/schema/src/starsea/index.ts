@@ -18,6 +18,28 @@ const RegionMapSchema = z.strictObject({
   gates: point.extend({ targetRegionId: IdSchema }).array(),
 });
 
+export const SpawnVariantSchema = z.enum(["regular", "night"]);
+export const MineralGroupSchema = z.enum(["standard", "rare"]);
+export const CreatureSpawnSchema = z.strictObject({
+  tagId: IdSchema.clone(),
+  variant: SpawnVariantSchema,
+  candidates: z
+    .strictObject({
+      itemId: IdSchema.clone(),
+      weights: z.tuple([IdSchema, IdSchema, IdSchema]),
+      vignetteId: IdSchema.nullable(),
+    })
+    .array()
+    .min(1),
+});
+export type CreatureSpawn = z.infer<typeof CreatureSpawnSchema>;
+export type SpawnVariant = CreatureSpawn["variant"];
+
+export const MineralSpawnSchema = z.strictObject({
+  id: MineralGroupSchema,
+  candidates: z.strictObject({ itemId: IdSchema.clone(), weight: IdSchema }).array().min(1),
+});
+
 const RegionSchema = z.strictObject({
   id: IdSchema,
   name: z.string().min(1),
@@ -26,6 +48,7 @@ const RegionSchema = z.strictObject({
   map: RegionMapSchema.nullable(),
   stationImage: ImageRefSchema.nullable(),
   explorationIsletIds: IdSchema.array(),
+  creatureSpawns: CreatureSpawnSchema.array(),
   encounters: EncounterSchema.array(),
 });
 
@@ -54,6 +77,7 @@ export const StarseaSchema = z.strictObject({
   regions: RegionSchema.array(),
   islets: IsletSchema.array(),
   iconStyles: IconStyleSchema.array(),
+  mineralSpawns: MineralSpawnSchema.array(),
 });
 
 export type Starsea = z.infer<typeof StarseaSchema>;

@@ -555,6 +555,7 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
     map: null,
     stationImage: null,
     explorationIsletIds: [2],
+    creatureSpawns: [],
     encounters: [{ neighborId: 11, candidateIsletIds: null }],
   });
   expect(messages(dataset)).toEqual([]);
@@ -583,6 +584,18 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
   region.map = null;
   region.explorationIsletIds.push(2, 9);
   region.encounters.push({ neighborId: 14, candidateIsletIds: [8] });
+  region.creatureSpawns.push({
+    tagId: 37,
+    variant: "regular",
+    candidates: [
+      { itemId: 5, weights: [1, 2, 3], vignetteId: 2001 },
+      { itemId: 5, weights: [1, 2, 3], vignetteId: null },
+    ],
+  });
+  dataset.starsea.mineralSpawns.push({
+    id: "standard",
+    candidates: [{ itemId: 6, weight: 1 }],
+  });
   dataset.starsea.islets[0].displayedCreatureIds = [6, 7];
   expect(messages(dataset)).toEqual(
     expect.arrayContaining([
@@ -590,6 +603,11 @@ test("星海引用校验检查归属、展示类型和图片覆盖", () => {
       "Unknown islet 9",
       "Unknown neighbor 14",
       "Unknown islet 8",
+      "Unknown spawn category 37",
+      "Duplicate identity 5",
+      "Expected creature 5",
+      "Unknown vignette 2001",
+      "Unknown mining target 6",
       "Expected creature or reference item 6",
       "Unknown item 7",
     ]),

@@ -53,7 +53,7 @@ export function validateDataset(dataset: Dataset): ValidationIssue[] {
     if (!items.has(itemId)) issue(["fertilizerBlend"], `Unknown item ${itemId}`);
   const neighborIds = new Set(neighbors.neighbors.map((neighbor) => neighbor.id));
   const upgradeBlueprintIds = new Set<number>();
-  issues.push(...validateStarsea(dataset.starsea, items, neighborIds));
+  issues.push(...validateStarsea(dataset, items, neighborIds));
   issues.push(...validateVignettes(dataset.vignettes, items, tags, neighborIds));
   issues.push(...validateHairDyeing(dataset.hairDyeing, items));
   const utilityUses = new Set(catalog.purchaseOffers.map(({ currencyItemId }) => currencyItemId));

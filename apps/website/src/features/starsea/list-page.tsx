@@ -11,6 +11,7 @@ import type { StarseaList } from "./view";
 import { IsletCard } from "./islet-card";
 import { isletColumns, StarseaLayoutToggle, starseaListPresentation } from "./list-presentation";
 import { MapResults } from "./map-results";
+import { mineralTagId } from "./spawns";
 import { HangoutHeaderAction } from "@/features/handbook/activities/hangouts/links";
 
 export function StarseaListPage({
@@ -24,7 +25,16 @@ export function StarseaListPage({
   onChange: (patch: Partial<StarseaSearch>, replace?: boolean) => void;
   onLocate: (region: number, islet?: number) => void;
 }) {
-  const { rows, counts, scopes } = filterIslets(data.islets, search);
+  const {
+    rows,
+    counts,
+    scopes,
+    resources: categories,
+    resourceCounts,
+  } = filterIslets(data.islets, search);
+  const resources = categories.map((category) =>
+    category.id === mineralTagId ? { ...category, name: m.starsea_deposits() } : category,
+  );
   const { toolbar, grid } = starseaListPresentation();
   const { layout } = search;
   const { sort, sorting, clear, clearFilters } = listControls(
@@ -35,9 +45,16 @@ export function StarseaListPage({
   );
   const region = data.regions.find(({ id }) => id === search.region);
   const scope = isletScopes().find(({ value }) => value === search.scope);
+  const resource = resources.find(({ id }) => id === search.resource);
   const chips = [];
   if (region)
     chips.push({ key: "region", label: region.name, remove: () => onChange({ region: null }) });
+  if (resource)
+    chips.push({
+      key: "resource",
+      label: resource.name,
+      remove: () => onChange({ resource: null }),
+    });
   if (scope)
     chips.push({ key: "scope", label: scope.label, remove: () => onChange({ scope: "" }) });
   const empty = (
@@ -60,6 +77,8 @@ export function StarseaListPage({
             search={search}
             regions={data.regions}
             counts={counts}
+            resources={resources}
+            resourceCounts={resourceCounts}
             scopes={scopes}
             onChange={onChange}
           />

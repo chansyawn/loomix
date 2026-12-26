@@ -57,7 +57,7 @@ export function emptyDataset(context: Dataset["context"], source: Dataset["sourc
       sellPrices: [],
     },
     neighbors: { commonUnlocks: [], neighbors: [] },
-    starsea: { regions: [], islets: [], iconStyles: [] },
+    starsea: { regions: [], islets: [], iconStyles: [], mineralSpawns: [] },
     vignettes: { templates: [], fallbackItems: [] },
     hairDyeing: emptyHairDyeing(),
     fertilizerBlend: emptyFertilizerBlend(),

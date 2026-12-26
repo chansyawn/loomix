@@ -1,6 +1,7 @@
 import { createNameMatcher } from "@/features/name-search/matcher";
 import { sortRecords } from "@/features/wiki-pages/list-page/sort";
 import type { StarseaSearch } from "./search";
+import { resourceTagIds } from "./spawns";
 import type { StarseaIslet, StarseaRegionSummary } from "./view";
 
 function increment(counts: Map<string, number>, value: string) {
@@ -27,6 +28,12 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
   const match = createNameMatcher(search.q);
   const counts = new Map<string, number>();
   const scopes = new Map<string, number>();
+  const resourceCounts = new Map<string, number>();
+  const resources = uniqueById(
+    islets.flatMap(({ regions }) =>
+      regions.flatMap(({ resources }) => resources?.categories ?? []),
+    ),
+  ).sort((a, b) => resourceTagIds.indexOf(a.id) - resourceTagIds.indexOf(b.id));
   const rows = islets.flatMap((islet) => {
     const byName = match(islet.name);
     const specialty = byName ? undefined : islet.specialties.find(match);
@@ -49,13 +56,22 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
       region.exploration ? "exploration" : "encounter";
     const inScope = (region: (typeof regions)[number]) =>
       !search.scope || scope(region) === search.scope;
-    const available = regions.filter(inScope);
+    const hasResource = (region: (typeof regions)[number]) =>
+      !search.resource || region.resources?.categories.some(({ id }) => id === search.resource);
+    const local = regions.filter((region) => !search.region || region.id === search.region);
+    const scoped = local.filter(inScope);
+    if (scoped.length) increment(resourceCounts, "");
+    const categories = new Set(
+      scoped.flatMap(({ resources }) => resources?.categories.map(({ id }) => id) ?? []),
+    );
+    for (const id of categories) increment(resourceCounts, String(id));
+    const available = regions.filter(inScope).filter(hasResource);
     if (available.length) increment(counts, "");
     for (const region of available) increment(counts, String(region.id));
-    const local = regions.filter((region) => !search.region || region.id === search.region);
-    if (local.length) increment(scopes, "");
-    for (const value of new Set(local.map(scope))) increment(scopes, value);
-    const visible = local.filter(inScope);
+    const matching = local.filter(hasResource);
+    if (matching.length) increment(scopes, "");
+    for (const value of new Set(matching.map(scope))) increment(scopes, value);
+    const visible = scoped.filter(hasResource);
     if (!visible.length) return [];
     return [
       {
@@ -69,7 +85,7 @@ export function filterIslets(islets: StarseaIslet[], search: StarseaSearch) {
       },
     ];
   });
-  return { rows: sortRecords(rows, search.sort), counts, scopes };
+  return { rows: sortRecords(rows, search.sort), counts, scopes, resources, resourceCounts };
 }
 
 export type IsletResult = ReturnType<typeof filterIslets>["rows"][number];

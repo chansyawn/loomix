@@ -10,9 +10,11 @@ import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/lib/utils";
 import type { IsletResult } from "./query";
 import { isletMapLocation } from "./search";
+import { SpawnSummary } from "./spawn-comparison";
 import styles from "./workspace.module.css";
 
 export function IsletPreview({ islet, single }: { islet: IsletResult; single: boolean }) {
+  const resources = islet.regions[0]?.resources;
   return (
     <section aria-label={islet.name} className={cn("min-w-0 space-y-2", !single && styles.preview)}>
       <div className={cn("flex items-center gap-3", styles.previewHeader)}>
@@ -43,6 +45,11 @@ export function IsletPreview({ islet, single }: { islet: IsletResult; single: bo
       {islet.requiredDistinctVisits && (
         <p className="type-caption text-muted-foreground">
           {m.islet_visits({ count: islet.requiredDistinctVisits })}
+        </p>
+      )}
+      {resources && (
+        <p className="type-caption">
+          <SpawnSummary resources={resources} showMinerals />
         </p>
       )}
       {[

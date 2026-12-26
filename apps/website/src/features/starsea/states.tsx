@@ -17,7 +17,7 @@ export function StarseaListLoading() {
   );
   const { layout } = search;
   const { toolbar, grid, card } = starseaListPresentation();
-  const selectedCount = [search.region, search.scope].filter(Boolean).length;
+  const selectedCount = [search.region, search.scope, search.resource].filter(Boolean).length;
   const controls = {
     ...toolbar,
     layoutToggle: <StarseaLayoutToggle layout={layout} />,

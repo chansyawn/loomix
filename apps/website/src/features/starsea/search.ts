@@ -14,6 +14,7 @@ export const starseaSearchSchema = z.object({
   q: searchTerm,
   sort: nameSort.schema,
   region: filterId,
+  resource: filterId,
   mapRegion: positionId,
   islet: positionId,
   scope: z.enum(["", "exploration", "encounter"]).catch("").default(""),
@@ -41,12 +42,25 @@ export function resolveStarseaSearch(
     islets,
   }: {
     regions: readonly { id: number }[];
-    islets: readonly { id: number; regions: readonly { id: number }[] }[];
+    islets: readonly {
+      id: number;
+      regions: readonly {
+        id: number;
+        resources?: { categories: readonly { id: number }[] } | null;
+      }[];
+    }[];
   },
   search: StarseaSearch,
 ): StarseaSearch {
   const next = { ...search };
   if (!regions.some(({ id }) => id === next.region)) next.region = null;
+  if (
+    next.resource &&
+    !islets.some(({ regions }) =>
+      regions.some(({ resources }) => resources?.categories.some(({ id }) => id === next.resource)),
+    )
+  )
+    next.resource = null;
   if (next.region || !regions.some(({ id }) => id === next.mapRegion)) delete next.mapRegion;
   if (next.islet !== undefined) {
     const region = next.region ?? next.mapRegion;
@@ -58,7 +72,12 @@ export function resolveStarseaSearch(
 
 export function updateStarseaSearch(previous: StarseaSearch, patch: Partial<StarseaSearch>) {
   const next = { ...previous, ...patch };
-  if (next.region !== previous.region || next.q !== previous.q || next.scope !== previous.scope) {
+  if (
+    next.region !== previous.region ||
+    next.q !== previous.q ||
+    next.scope !== previous.scope ||
+    next.resource !== previous.resource
+  ) {
     delete next.islet;
     delete next.mapRegion;
   }

@@ -26,6 +26,7 @@ test("星屿详情只在实景图可用时为骨架预留 16:9", async () => {
     fixtureRequest({
       ...catalogFixture(),
       starsea: {
+        mineralSpawns: [],
         regions: [
           {
             id: 1,
@@ -35,6 +36,7 @@ test("星屿详情只在实景图可用时为骨架预留 16:9", async () => {
             map: null,
             stationImage: null,
             explorationIsletIds: [1, 2, 3],
+            creatureSpawns: [],
             encounters: [],
           },
         ],

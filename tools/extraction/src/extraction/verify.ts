@@ -28,6 +28,7 @@ import { verifyNeighborDetails } from "./source/neighbors/verify-details.ts";
 import { verifyHouseUpgrades } from "../verify/house-upgrades.ts";
 import { verifyNeighborImages } from "../verify/neighbor-images.ts";
 import { verifyStarseaMaps, verifyStarseaSources } from "../verify/starsea.ts";
+import { verifyStarseaSpawns } from "../verify/starsea-spawns.ts";
 import { verifyRandomPools } from "../verify/random-pools.ts";
 import { verifyDiggingRules, verifyGathering } from "../verify/gathering.ts";
 import { verifyHangoutGames } from "../verify/hangouts.ts";
@@ -97,6 +98,7 @@ export function verifyCandidate(bundle: ReturnType<typeof readCandidate>): void 
     detailInvestigationSchema.parse(observations.diagnostics.investigation.details).records,
   );
   verifyStarseaSources(dataset, observations.starsea.diagnostics, tables);
+  verifyStarseaSpawns(dataset, observations.randomPools, fieldEvidence.fields);
   verifyStarseaMaps(dataset.starsea, readStarseaMaps(source), originals);
   verifyVignettes(
     tables,

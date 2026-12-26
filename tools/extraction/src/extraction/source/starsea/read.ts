@@ -9,6 +9,7 @@ import type { imageCollector } from "../images.ts";
 import { mapBackground, regionPositions, type StarseaMaps } from "../../external/starsea-maps.ts";
 
 const roots = profile.starsea;
+type Region = Omit<Starsea["regions"][number], "creatureSpawns">;
 const weightFields = [3, 6, 9, 12];
 const visitCondition = z.strictObject({
   childList: z.strictObject({
@@ -117,7 +118,7 @@ export function readStarsea(
 
   const activeIslets = new Set<number>();
   const display = profile.fields.starseaIslets;
-  const regions: WithImageUses<Starsea["regions"]> = regionRows.map((row) => {
+  const regions: WithImageUses<Region[]> = regionRows.map((row) => {
     const id = tables.id(row);
     const galaxyId = tables.uint(row, 1);
     const layer = tables.uint(row, 3);

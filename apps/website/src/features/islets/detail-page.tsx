@@ -28,6 +28,9 @@ import {
 import { formatProbability } from "@/features/localization/probability";
 import { HangoutRewardsLink } from "@/features/handbook/activities/hangouts/links";
 import { NeighborAvatars } from "@/features/neighbors/avatar-link";
+import { SpawnSummary } from "@/features/starsea/spawn-comparison";
+import { IsletCreatureChapter } from "./creature-spawns";
+import { MineralSpawns } from "./mineral-spawns";
 
 function IsletCountHint() {
   return (
@@ -72,10 +75,19 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
     ),
   }));
   const sections: DetailSection[] = [];
+  const spawnRegions = islet.resources.filter(({ groups }) => groups.length);
   for (const [id, title, items] of [
     ["specialties", m.islet_specialty_heading(), islet.specialties],
     ["creatures", m.nav_creatures(), islet.creatures],
   ] as const) {
+    if (id === "creatures" && spawnRegions.length) {
+      sections.push({
+        id,
+        title,
+        renderChapter: (heading) => <IsletCreatureChapter {...heading} islet={islet} />,
+      });
+      continue;
+    }
     if (items?.length)
       sections.push({
         id,
@@ -103,6 +115,12 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
         })),
       });
   }
+  if (islet.mineralSpawns.length)
+    sections.push({
+      id: "mineral-spawns",
+      title: m.starsea_mineral_spawns(),
+      renderChapter: (heading) => <MineralSpawns {...heading} groups={islet.mineralSpawns} />,
+    });
   return (
     <DetailPage
       imageAspect={imageAspect}
@@ -150,6 +168,21 @@ export function IsletDetailPage({ islet }: { islet: IsletDetail }) {
                     </li>
                   ))}
                 </ul>
+              ) : null,
+            },
+            {
+              kind: "content",
+              label: m.starsea_creature_spawns(),
+              wide: true,
+              value: spawnRegions.length ? (
+                <div className="grid gap-1 py-1">
+                  {spawnRegions.map((region) => (
+                    <div key={region.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      {spawnRegions.length > 1 && <span>{region.name}</span>}
+                      <SpawnSummary resources={region} />
+                    </div>
+                  ))}
+                </div>
               ) : null,
             },
           ],
