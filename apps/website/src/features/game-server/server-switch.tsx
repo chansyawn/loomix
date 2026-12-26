@@ -48,19 +48,28 @@ function ServerOptions({ server }: { server: GameServer }) {
 }
 
 export function ServerSwitch({ server }: { server: GameServer }) {
+  const label = serverLabel(server);
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger
         render={
           <Button
-            aria-label={`${m.select_server()} · ${serverLabel(server)}`}
+            aria-label={`${m.select_server()} · ${label}`}
             className="h-auto min-h-8 max-w-full justify-self-end whitespace-normal"
           />
         }
       >
-        <GlobeIcon aria-hidden="true" className="hidden @min-[16rem]/clock:block" />
+        <GlobeIcon aria-hidden="true" className="hidden @min-[9rem]/server:block" />
         <span className="text-balance wrap-anywhere">
-          <span className="hidden @min-[18rem]/clock:inline">{regionName(server)} · </span>
+          <span
+            className={
+              label.length > 16
+                ? "hidden @min-[14rem]/server:inline"
+                : "hidden @min-[9.75rem]/server:inline"
+            }
+          >
+            {regionName(server)} ·{" "}
+          </span>
           {serverNames[server]()}
         </span>
         <ChevronDownIcon aria-hidden="true" />

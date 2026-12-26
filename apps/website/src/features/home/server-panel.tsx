@@ -1,3 +1,4 @@
+import { AlarmClockIcon } from "lucide-react";
 import { m } from "@/paraglide/messages.js";
 import type { GameServer } from "@/features/game-server/servers";
 import { ServerSwitch } from "@/features/game-server/server-switch";
@@ -11,38 +12,48 @@ type ServerPanelProps = {
 
 export function ServerPanel({ server, clock }: ServerPanelProps) {
   const { today, time, zone, minutesUntilRefresh } = clock;
+  const countdown = m.server_reset_countdown({
+    hours: Math.floor(minutesUntilRefresh / 60),
+    minutes: String(minutesUntilRefresh % 60).padStart(2, "0"),
+  });
   return (
     <div
-      className={`${styles.serverPanel} @container/clock journal-stitch relative grid min-w-0 items-center card-panel shadow-paper`}
+      className={`${styles.serverPanel} @container/clock relative min-w-0 card-surface tabular-nums shadow-paper`}
       data-loading={m.loading()}
     >
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 ps-1">
-        <time dateTime={today.toString()} className="type-name tabular-nums">
-          {m.month_day({ month: today.month, day: today.day })}
-        </time>
-        <ServerSwitch server={server} />
+      <div className={styles.clockLayout}>
+        <div className="flex items-center gap-[clamp(0.5rem,3cqi,0.875rem)]">
+          <time
+            dateTime={clock.dateTime}
+            className={`${styles.clockTime} font-heading font-bold tracking-tight`}
+          >
+            <span className="journal-marker">{time}</span>
+          </time>
+          <div className="grid gap-0.5">
+            <time dateTime={today.toString()} className="type-name whitespace-nowrap">
+              {m.month_day({ month: today.month, day: today.day })}
+            </time>
+            <span className="type-caption text-balance text-muted-foreground">
+              <span className="@max-[23.75rem]/clock:sr-only">{m.server_time()} · </span>
+              <span className="whitespace-nowrap">{zone}</span>
+            </span>
+          </div>
+        </div>
+        <div className="@container/server -me-2 grid min-w-0">
+          <ServerSwitch server={server} />
+        </div>
+        <dl className={`${styles.dailyReset} type-caption text-balance text-muted-foreground`}>
+          <dt className="flex items-center gap-1.5">
+            <AlarmClockIcon aria-hidden className="size-4 shrink-0 @min-[37rem]/clock:size-3.5" />
+            {m.server_daily_reset({ time: dailyRefreshTime })}
+          </dt>
+          <dd className="shrink-0">
+            {countdown
+              .split(/(\d+)/)
+              .map((part, index) => (index % 2 === 1 ? <strong key={index}>{part}</strong> : part))}
+          </dd>
+        </dl>
       </div>
-      <dl className="grid grid-cols-2 gap-x-2 gap-y-1 text-center type-name wrap-anywhere hyphens-auto tabular-nums @min-[17rem]/clock:type-title @min-[21rem]/clock:type-section">
-        <div className="row-span-2 grid grid-rows-subgrid">
-          <dt className="self-end type-caption text-balance text-muted-foreground">
-            {m.server_time()} <span className="whitespace-nowrap">· {zone}</span>
-          </dt>
-          <dd>
-            <time dateTime={clock.dateTime}>{time}</time>
-          </dd>
-        </div>
-        <div className="row-span-2 grid grid-rows-subgrid">
-          <dt className="self-end type-caption text-balance text-muted-foreground">
-            {m.until_daily_reset()} <span className="whitespace-nowrap">· {dailyRefreshTime}</span>
-          </dt>
-          <dd className="text-balance">
-            {m.server_reset_countdown({
-              hours: Math.floor(minutesUntilRefresh / 60),
-              minutes: String(minutesUntilRefresh % 60).padStart(2, "0"),
-            })}
-          </dd>
-        </div>
-      </dl>
     </div>
   );
 }
