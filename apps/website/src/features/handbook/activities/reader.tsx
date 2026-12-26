@@ -25,18 +25,21 @@ export function ActivityReader({
   onSelect: (result: ActivitySelection) => void;
   children: ReactNode;
 }) {
-  const { activity, item, source } = selected;
+  const { activity, item, source, anchor } = selected;
   const tool = activityTool(activity);
   const title = activityLabels[activity]();
   const scroll = useRef<HTMLDivElement>(null);
-  const scrollId = `handbook-activity-${activity}-${source ?? ""}-${item ?? ""}`;
+  const scrollId = `handbook-activity-${activity}-${source ?? ""}-${item ?? ""}-${encodeURIComponent(anchor ?? "")}`;
   const restored = useElementScrollRestoration({ id: scrollId });
   useLayoutEffect(() => {
     const viewport = scroll.current;
     if (!viewport) return;
     viewport.scrollTop = restored?.scrollY ?? 0;
-    if (!restored) viewport.querySelector("[data-current]")?.scrollIntoView({ block: "nearest" });
-  }, [scrollId, restored]);
+    if (!restored)
+      viewport
+        .querySelector("[data-current]")
+        ?.scrollIntoView({ block: anchor ? "start" : "nearest" });
+  }, [scrollId, restored, anchor]);
 
   return (
     <>
@@ -60,7 +63,7 @@ export function ActivityReader({
       >
         <div className="mx-auto grid max-w-184 gap-4 pb-2 wrap-anywhere hyphens-auto">
           {activity === "hangouts" ? (
-            <HangoutRewardContent data={hangouts} itemId={item} />
+            <HangoutRewardContent data={hangouts} itemId={item} anchor={anchor} />
           ) : (
             <GatheringContent groups={gathering} selection={selected} onSelect={onSelect} />
           )}

@@ -25,9 +25,13 @@ export function ActivityDirectory({
   function row(entry: ActivityResult) {
     const { activity, name, item, source } = entry;
     const Icon = icons[activity];
+    const caption = item || source ? activityLabels[activity]() : entry.caption;
     const current =
       selected?.activity === activity &&
-      (!results || (selected.item === item && selected.source === source));
+      (!results ||
+        (selected.item === item &&
+          selected.source === source &&
+          (!entry.anchor || entry.anchor === selected.anchor)));
     return (
       <button
         type="button"
@@ -39,9 +43,7 @@ export function ActivityDirectory({
         <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         <span className="grid min-w-0 flex-1 gap-0.5 wrap-anywhere">
           <span className="type-body">{name}</span>
-          {(item || source) && (
-            <span className="type-caption text-muted-foreground">{activityLabels[activity]()}</span>
-          )}
+          {caption && <span className="type-caption text-muted-foreground">{caption}</span>}
         </span>
         {current && <ChevronRightIcon aria-hidden className="size-4 shrink-0" />}
       </button>

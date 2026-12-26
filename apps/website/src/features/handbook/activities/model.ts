@@ -1,7 +1,7 @@
 import type { GatheringGroup, HangoutRewards } from "@loomix/schema/website-resources";
 import { m } from "@/paraglide/messages.js";
 import { createNameMatcher } from "@/features/name-search/matcher";
-import { activityNames, outcomeLabels } from "./hangouts/labels";
+import { matchHeadings, treasureHeading } from "./hangouts/labels";
 import { gatheringTitle } from "./gathering/labels";
 import { activityGuidePages, activityIds, type Activity } from "../location";
 
@@ -29,22 +29,23 @@ export type ActivitySelection = {
   activity: Activity;
   source?: number;
   item?: number;
+  anchor?: string;
 };
 
-export type ActivityResult = ActivitySelection & { name: string };
+export type ActivityResult = ActivitySelection & { name: string; caption?: string };
 
 export function findActivities({ gathering, hangouts }: ActivitiesData, query: string) {
   const matches = createNameMatcher(query);
   const results: ActivityResult[] = [];
   for (const activity of activityIds) {
     const name = activityLabels[activity]();
-    const tool = activityTool(activity);
-    if (
-      matches(name) ||
-      (tool && matches(tool)) ||
-      (activity === "digging" && matches(m.handbook_mound()))
-    ) {
+    if (matches(name) || (activity === "digging" && matches(m.handbook_mound()))) {
       results.push({ activity, name });
+      continue;
+    }
+    const tool = activityTool(activity);
+    if (tool && matches(tool)) {
+      results.push({ activity, name, caption: tool });
       continue;
     }
     const seen = new Set<number>();
@@ -55,12 +56,12 @@ export function findActivities({ gathering, hangouts }: ActivitiesData, query: s
       }
     }
     if (activity === "hangouts") {
-      const labels = [
-        m.hangout_treasure(),
-        ...Object.values(outcomeLabels).map((label) => label()),
-        ...hangouts.matches.map((match) => activityNames(match.activities)),
-      ];
-      if (labels.some(matches)) results.push({ activity, name });
+      const headings = hangouts.matches.flatMap(({ activities }) =>
+        Object.values(matchHeadings(activities)),
+      );
+      if (hangouts.treasure) headings.push(treasureHeading());
+      const hit = headings.find(({ label }) => matches(label));
+      if (hit) results.push({ activity, name, caption: hit.label, anchor: hit.anchor });
       for (const match of hangouts.matches)
         for (const reward of [...match.win, ...match.draw, ...match.lose]) matchItem(reward);
       if (hangouts.treasure) matchItem(hangouts.treasure);

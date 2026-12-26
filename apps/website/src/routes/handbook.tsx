@@ -31,7 +31,7 @@ function HandbookRoute() {
       hangouts={usePageView(hangouts)}
       guide={usePageView(guide)}
       search={Route.useSearch()}
-      onChange={(search, replace = false) => void navigate({ search, replace, resetScroll: false })}
+      onChange={(search, options) => void navigate({ search, ...options, resetScroll: false })}
     />
   );
 }

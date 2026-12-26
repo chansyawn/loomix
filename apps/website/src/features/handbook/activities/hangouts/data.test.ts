@@ -9,6 +9,8 @@ import {
   omnidexDetailFixture,
 } from "@/features/omnidex/data/fixture";
 import { buildOmnidexDetailDocument } from "@/features/omnidex/entry-detail/document";
+import { findActivities } from "../model";
+import { treasureAnchor } from "../../location";
 
 function fixture() {
   const dataset = emptyDataset(fixtureContext, fixtureSource);
@@ -79,6 +81,25 @@ test("相同比赛合并，挖宝独立，反查仅指向直接奖励且保留�
   ]);
   expect(relations(5)?.hangoutSources).toBeUndefined();
   expect(relations(5)?.sourceGiftBoxes).toMatchObject([{ id: 1 }]);
+});
+
+test("搜索结果列出命中的实际玩法和赛果，按组定位且跳过没有配置的挖宝", () => {
+  const { rewards } = fixture().build().hangouts;
+  const search = (term: string) => findActivities({ gathering: [], hangouts: rewards }, term);
+  expect(search("挖宝")).toMatchObject([
+    { activity: "hangouts", caption: "参与挖宝", anchor: treasureAnchor },
+  ]);
+  expect(search("钓鱼")).toMatchObject([
+    { caption: "钓鱼、捕虫、赶海", anchor: "hangout-fish-insect-beach" },
+  ]);
+  expect(search("失败")).toMatchObject([
+    { caption: "失败", anchor: "hangout-fish-insect-beach-lose" },
+  ]);
+  expect(search("家具礼盒")).toEqual([{ activity: "hangouts", name: "家具礼盒", item: 1 }]);
+  rewards.treasure = null;
+  expect(search("挖宝")).toEqual([]);
+  rewards.matches = [];
+  expect(search("失败")).toEqual([]);
 });
 
 test("各比赛结果独立校验概率总和与等概率提示，挖宝直接发放礼盒", () => {

@@ -1,5 +1,6 @@
-import type { CatchActivity } from "@loomix/schema/catalog";
+import type { CatchActivity, CatchOutcome } from "@loomix/schema/catalog";
 import { m } from "@/paraglide/messages.js";
+import { treasureAnchor } from "../../location";
 
 const activityLabels = {
   fish: m.hangout_fish,
@@ -15,4 +16,22 @@ export const outcomeLabels = {
 
 export function activityNames(activities: readonly CatchActivity[]) {
   return activities.map((activity) => activityLabels[activity]()).join(m.list_separator());
+}
+
+export function matchHeadings(activities: readonly CatchActivity[]) {
+  const anchor = `hangout-${activities.join("-")}`;
+  const outcome = (key: CatchOutcome) => ({
+    anchor: `${anchor}-${key}`,
+    label: outcomeLabels[key](),
+  });
+  return {
+    games: { anchor, label: activityNames(activities) },
+    win: outcome("win"),
+    draw: outcome("draw"),
+    lose: outcome("lose"),
+  };
+}
+
+export function treasureHeading() {
+  return { anchor: treasureAnchor, label: m.hangout_treasure() };
 }

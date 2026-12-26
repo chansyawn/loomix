@@ -45,12 +45,13 @@ export function HandbookLoading() {
 type HandbookProps = ActivitiesData & {
   guide: GuideView;
   search: HandbookSearch;
-  onChange: (next: HandbookSearch, replace?: boolean) => void;
+  onChange: (next: HandbookSearch, options?: { replace?: boolean; hash?: string }) => void;
 };
 
 function currentActivity(
   search: HandbookSearch,
   results: ActivityResult[] | null,
+  hash: string,
   compact = false,
 ): ActivitySelection | undefined {
   if (search.activity)
@@ -58,6 +59,7 @@ function currentActivity(
       activity: search.activity,
       item: search.item ?? undefined,
       source: search.source ?? undefined,
+      anchor: search.activity === "hangouts" && hash ? hash : undefined,
     };
   if (compact) return;
   return results ? results[0] : { activity: "mining" };
@@ -73,7 +75,8 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
   const activityResults = search.q.trim()
     ? findActivities({ gathering, hangouts }, search.q)
     : null;
-  const selected = currentActivity(search, activityResults, compact);
+  const hash = useRouterState({ select: (state) => state.location.hash });
+  const selected = currentActivity(search, activityResults, hash, compact);
   // 桌面搜索优先预览当前页签的结果。只有另一页签命中时也能直接阅读，点选后再切换页签。
   const reading = search.view === "guide" ? model.reading : !!search.activity;
   const isGuide =
@@ -119,11 +122,12 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
         compact || !q.trim()
           ? { ...search, q }
           : handbookSearchSchema.parse({ view: search.view, input: search.input, q });
-      onChange(next, true);
+      onChange(next, { replace: true, hash: next.activity ? hash : undefined });
     },
-    onActivity: ({ activity, item, source }: ActivitySelection) =>
+    onActivity: ({ activity, item, source, anchor }: ActivitySelection) =>
       onChange(
         handbookSearchSchema.parse({ ...search, view: "activities", activity, item, source }),
+        { hash: anchor },
       ),
     onSelect: (result: GuideResult) => {
       if (compact) setBookmark(result.target.id);
@@ -186,7 +190,7 @@ export function HandbookPage({ guide, gathering, hangouts, search, onChange }: H
                     onInput={(input) =>
                       onChange(
                         handbookSearchSchema.parse({ ...search, view: "guide", input, page }),
-                        true,
+                        { replace: true },
                       )
                     }
                   >

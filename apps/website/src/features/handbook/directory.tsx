@@ -175,13 +175,17 @@ function DirectoryList({
         >
           {!!activityResults?.length && (
             <section className="grid gap-1 pb-3">
-              <h2 className="px-2 py-1 type-name">{m.handbook_activities()}</h2>
+              <h2 className="flex items-center gap-2 px-2 py-1 type-name">
+                {m.handbook_activities()} <FilterCount count={activityResults.length} />
+              </h2>
               {activities}
             </section>
           )}
           {!!model.results.length && (
             <section className="grid gap-1 not-first:border-t not-first:border-dashed not-first:pt-3">
-              <h2 className="px-2 py-1 type-name">{m.nav_life_guide()}</h2>
+              <h2 className="flex items-center gap-2 px-2 py-1 type-name">
+                {m.nav_life_guide()} <FilterCount count={model.results.length} />
+              </h2>
               {entries(model.results, m.nav_life_guide())}
             </section>
           )}
